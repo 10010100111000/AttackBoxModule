@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shoppy Wait Page</title>
+  <link rel="stylesheet" href="/css/shoppy.css">
+  <script src="/js/main.js" defer></script>
+</head>
+<body class="wait-page">
+  <div class="preloader" aria-hidden="true">
+    <div class="loading">
+      <h2>Loading...</h2>
+      <span class="progress"></span>
+    </div>
+  </div>
+
+  <main class="wrapper">
+    <ul class="scene" data-friction-x="0.1" data-friction-y="0.1" data-scalar-x="25" data-scalar-y="15" id="scene">
+      <li class="layer layer-background" data-depth="0.10"><div class="background"></div></li>
+      <li class="layer" data-depth="0.20">
+        <div class="title">
+          <h2>SHOPPY</h2>
+          <span class="line"></span>
+        </div>
+      </li>
+      <li class="layer" data-depth="0.30">
+        <section class="hero">
+          <h1 id="countdown" aria-label="Countdown to Shoppy beta"></h1>
+          <p class="sub-title">Shoppy beta coming soon ! Stay tuned for beta access !</p>
+        </section>
+      </li>
+    </ul>
+  </main>
+</body>
+</html>

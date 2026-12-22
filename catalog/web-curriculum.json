@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-12-22",
+  "updated_on": "2026-12-23",
   "main_snapshot_commit": "1ab9910d41d1a2a9c014a48fa513539bb7a8b491",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
@@ -4493,6 +4493,46 @@
       "source_lock": "labs/htb-time/SOURCE-LOCK.md",
       "source_url": "https://www.hackthebox.com/machines/time",
       "writeup_url": "https://0xdf.gitlab.io/2021/04/03/htb-time.html"
+    },
+    {
+      "id": "shoppy",
+      "path": "labs/shoppy",
+      "track": "web",
+      "provisional_difficulty": "easy",
+      "primary_category": "nosql",
+      "secondary_categories": [
+        "auth_session",
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "nosql.syntax-injection",
+        "auth_session.login-bypass",
+        "information_disclosure.authenticated-private-resource"
+      ],
+      "implemented_skills": [
+        "nosql.syntax-injection",
+        "auth_session.login-bypass",
+        "information_disclosure.authenticated-private-resource"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "e2e_ci_status": "passed",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "e2e_ci_workflow": ".github/workflows/shoppy-e2e.yml",
+      "challenge_slugs": [
+        "shoppy"
+      ],
+      "note": "Shoppy Web-only reconstruction. Restores the original Beta wait page and countdown, admin login, six-product listing, and user search/export workflow using public page captures and database-export evidence. Admin/Josh ObjectIds and MD5 hashes match the public records. The TTP-only Web Flag is explicitly added to the josh notes field and is returned through the vulnerable export flow. Fresh-image CI #51103762089 passed Docker build, healthcheck, original business-data assertions, NoSQLi login bypass, full user export and exact Flag retrieval, Chromium page/download checks, and restart persistence. Mattermost, SSH, jaeger/deploy, password-manager, Docker group, and host privilege escalation are intentionally out of scope.",
+      "variant_profile": {
+        "technology": "debian:bookworm-slim, Nginx, Node.js 20.18.1, Express 4.21.2, MongoDB 8.0",
+        "initial_discovery": "TCP/80 public Shoppy Beta wait page; /login is discovered through content enumeration.",
+        "key_constraint_or_mechanism": "Unparameterized MongoDB $where JavaScript expression in /login and /admin/search-users",
+        "attack_path": "Storefront enumeration -> /login ($where NoSQL injection bypass) -> /admin/search-users ($where dump) -> /exports/export-search.json",
+        "incremental_learning_value": "Demonstrates string-concatenated MongoDB $where JavaScript expression injection (distinct from JSON operator injection in Stocker) and post-auth data export leakage.",
+        "confidence": "latest_pr_head_http_chromium_restart_e2e_passed"
+      },
+      "skill_mapping_stage": "full_web_chain_http_chromium_restart_e2e_passed",
+      "e2e_ci_commit": "13c45450494d5c4d5ce620221075399b57cdd351",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51103762089"
     }
   ],
   "backlog": [

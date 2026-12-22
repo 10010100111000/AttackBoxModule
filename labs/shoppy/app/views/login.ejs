@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shoppy Admin</title>
+  <link rel="stylesheet" href="/css/shoppy.css">
+</head>
+<body class="login-page">
+  <main class="login-wrap">
+    <section class="login-panel">
+      <h1>Shoppy Admin</h1>
+      <svg class="lock-icon" viewBox="0 0 80 92" role="img" aria-label="Lock">
+        <path d="M17 39V27C17 12 27 3 40 3s23 9 23 24v12" fill="none" stroke="currentColor" stroke-width="3.5"/>
+        <path d="M8 38h64v47H8z" fill="none" stroke="currentColor" stroke-width="3.5"/>
+        <circle cx="40" cy="57" r="5" fill="none" stroke="currentColor" stroke-width="3"/>
+        <path d="M40 62v10" stroke="currentColor" stroke-width="3"/>
+      </svg>
+
+      <% if (error) { %>
+        <p class="login-error" role="alert">Wrong Credentials</p>
+      <% } %>
+
+      <form action="/login" method="POST">
+        <label class="visually-hidden" for="username">Username</label>
+        <input id="username" name="username" type="text" placeholder="Username" autocomplete="username" required>
+        <label class="visually-hidden" for="password">Password</label>
+        <input id="password" name="password" type="password" placeholder="Password" autocomplete="current-password" required>
+        <button type="submit">Log In</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

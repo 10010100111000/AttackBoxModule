@@ -2147,6 +2147,18 @@
       "published_image_digest": "sha256:3c71a3c0d43b65a6181f735a91484dfe8d43816fc7babc2ea2a77f0b19e70ffe",
       "published_image_version": "1.0.0",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51082665222"
+    },
+    {
+      "slug": "shoppy",
+      "path": "labs/shoppy",
+      "dockerfile": "labs/shoppy/Dockerfile",
+      "status": "unpublished",
+      "published_image": null,
+      "published_image_immutable_tag": null,
+      "published_image_digest": null,
+      "published_image_version": null,
+      "published_image_history": [],
+      "image_migration_status": "pending"
     }
   ]
 }

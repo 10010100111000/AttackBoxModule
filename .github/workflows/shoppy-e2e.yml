@@ -1,0 +1,78 @@
+name: Shoppy Lab E2E
+
+on:
+  push:
+    branches:
+      - feat/lab-shoppy
+    paths:
+      - 'labs/shoppy/**'
+      - 'challenges/shoppy/**'
+      - '.github/workflows/shoppy-e2e.yml'
+  pull_request:
+    paths:
+      - 'labs/shoppy/**'
+      - 'challenges/shoppy/**'
+      - '.github/workflows/shoppy-e2e.yml'
+  workflow_dispatch:
+
+jobs:
+  shoppy-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check generated curriculum reports
+        run: python3 scripts/generate_lab_skill_coverage.py --check
+
+      - name: Verify Shoppy catalog, inventory, and skill evidence
+        run: python3 labs/shoppy/tests/verify_catalog.py
+
+      - name: Build Shoppy Docker image
+        run: docker build -t shoppy-lab -f labs/shoppy/Dockerfile labs/shoppy
+
+      - name: Start container and wait for healthcheck
+        run: |
+          docker run -d --name shoppy-e2e -p 127.0.0.1:18080:80 shoppy-lab
+          for i in $(seq 1 45); do
+            STATUS=$(docker inspect --format '{{.State.Health.Status}}' shoppy-e2e 2>/dev/null || echo starting)
+            if [ "$STATUS" = "healthy" ]; then break; fi
+            sleep 2
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' shoppy-e2e)" = "healthy"
+
+      - name: Run HTTP, normal-business, NoSQLi, and Flag verification
+        run: SHOPPY_URL=http://127.0.0.1:18080 python3 labs/shoppy/tests/verify_shoppy.py
+
+      - name: Install Chromium for browser acceptance
+        run: |
+          npm install --prefix "$RUNNER_TEMP/shoppy-browser" --no-save --no-audit --no-fund playwright@1.49.1
+          "$RUNNER_TEMP/shoppy-browser/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Run real browser acceptance
+        env:
+          SHOPPY_URL: http://127.0.0.1:18080
+          NODE_PATH: ${{ runner.temp }}/shoppy-browser/node_modules
+        run: node labs/shoppy/tests/verify_shoppy_browser.js
+
+      - name: Upload browser screenshots for visual review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shoppy-browser-review
+          path: artifacts/
+          if-no-files-found: ignore
+
+      - name: Verify container restart and persisted business data
+        run: |
+          docker restart shoppy-e2e
+          for i in $(seq 1 45); do
+            STATUS=$(docker inspect --format '{{.State.Health.Status}}' shoppy-e2e 2>/dev/null || echo starting)
+            if [ "$STATUS" = "healthy" ]; then break; fi
+            sleep 2
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' shoppy-e2e)" = "healthy"
+          SHOPPY_URL=http://127.0.0.1:18080 python3 labs/shoppy/tests/verify_shoppy_restart.py
+
+      - name: Cleanup container
+        if: always()
+        run: docker rm -f shoppy-e2e || true

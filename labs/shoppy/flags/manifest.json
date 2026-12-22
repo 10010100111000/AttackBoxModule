@@ -1,0 +1,11 @@
+{
+  "lab": "shoppy",
+  "version": "1.0.0",
+  "flags": [
+    {
+      "id": "web",
+      "value": "TTP{shoppy_web_4f8a2c91}",
+      "location": "mongodb:shoppy.users (admin/josh export via /admin/search-users)"
+    }
+  ]
+}
