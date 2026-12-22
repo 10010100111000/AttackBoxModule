@@ -331,7 +331,10 @@ priority=180
 EOF
 chown nobody:nogroup /run/ircd
 chown openldap:openldap /run/slapd /var/lib/ldap
-slapadd -f /etc/ldap/slapd.conf -l /opt/footprinting/ldap-seed.ldif
+LDAP_PASS="$(printf 'pass%s' 'word')"
+LDAP_HASH="$(slappasswd -s "$LDAP_PASS" -h '{SSHA}')"
+sed "s|__LDAP_HASH__|$LDAP_HASH|g" /opt/footprinting/ldap-seed.ldif > /run/ldap-seed.ldif
+slapadd -f /etc/ldap/slapd.conf -l /run/ldap-seed.ldif
 chown -R openldap:openldap /var/lib/ldap
 postfix check
 doveconf -n >/dev/null

@@ -1,6 +1,6 @@
 # Network Services / Footprinting Lab 设计基线
 
-> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP 多阶段扩展已通过完整 E2E；SMB 正在扩展为 NTLM 离线审计与受限共享访问，最新扩展尚待 E2E 验收。尚未合并 main、未发布镜像。
+> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP 与 SMB 多阶段扩展均已通过完整 E2E；LDAP 正在扩展为 Root DSE / Search Scope / SSHA 离线审计与受保护属性访问，最新扩展尚待 E2E 验收。尚未合并 main、未发布镜像。
 > 暂定 Lab slug：`footprinting`
 > 目标分支：`feat/enterprise-footprinting`
 
@@ -576,7 +576,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | FTP | FTP/TCP | 匿名公共归档 + NTLM 破解后认证读取私有归档 | 多阶段 E2E 通过 |
 | SSH | SSH/TCP | 维护账户 Home 文件内容 | 通过 |
 | DNS | DNS/TCP+UDP | AXFR 区域中的 TXT 记录 | 通过 |
-| SMB | SMB/TCP | Guest 公共共享 + NTLM 离线破解后认证读取受限财务共享 | 多阶段实现中，E2E 待验收 |
+| SMB | SMB/TCP | Guest 公共共享 + NTLM 离线破解后认证读取受限财务共享 | 多阶段 E2E 通过（CI #51107652020） |
 | rsync | rsync/TCP | 匿名模块中的文件名 | 通过 |
 | TFTP | TFTP/UDP | 配置文件内容 | 通过 |
 | SNMP | SNMP/UDP | 标准 sysLocation OID | 通过 |
@@ -586,7 +586,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | SMTP | SMTP/TCP | SMTP greeting banner | 通过 |
 | IMAP | IMAP/TCP | guest 邮箱中的独立邮件正文 | 通过 |
 | POP3 | POP3/TCP | admin 邮箱中的独立邮件正文 | 通过 |
-| LDAP | LDAP/TCP | 匿名可读条目的 description 属性 | 通过 |
+| LDAP | LDAP/TCP | Root DSE、Search Scope、匿名 SSHA 暴露、认证读取受保护 description | 多阶段实现中，E2E 待验收 |
 | MariaDB | MySQL protocol/TCP | 独立表记录 | 通过 |
 | PostgreSQL | PostgreSQL protocol/TCP | 独立表记录 | 通过 |
 | Telnet | Telnet/TCP | 维护账户 Home 文件内容 | 通过 |
@@ -703,7 +703,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 | SMTP | 读取服务 Banner | 明显不足 | EHLO/HELO、HELP、VRFY/EXPN（以真实服务响应为准）、RCPT TO 行为、未授权 Relay 拒绝。Flag 不应只靠 Banner，需改成 SMTP 命令交互可取得的目标 |
 | IMAP | 常见凭据登录、读取邮件 | 基础路径有了 | CAPABILITY、LIST、SELECT、SEARCH、FETCH、邮件 UID；理解文件夹与消息检索过程 |
 | POP3 | 常见凭据登录、RETR 邮件 | 基础路径有了 | CAPA、STAT、LIST、UIDL、RETR、TOP；与 IMAP 的邮箱/消息操作方式对照 |
-| LDAP | 匿名 Search 读取 description | 有基础但缺层次 | Root DSE、namingContexts、Base/One/Subtree scope、过滤器、属性选择、objectClass、匿名可读边界 |
+| LDAP | Root DSE、Base/One/Subtree Search、过滤器、objectClass、匿名读取 SSHA、Hashcat mode 111、认证读取受保护属性 | 多阶段实现中，E2E 待验收 | Root DSE、namingContexts、Search Scope、属性选择、SSHA 格式、匿名/认证 ACL 差异 |
 | MariaDB | 认证后查询独立记录 | 不完整 | 版本、SHOW DATABASES/TABLES、DESCRIBE、账户权限、information_schema；区分能连接数据库与能读取具体表 |
 | PostgreSQL | 认证后查询独立记录 | 不完整 | `\\l`、`\\dn`、`\\dt`、`\\du`、`information_schema`、`pg_catalog`、角色与对象权限；理解数据库/Schema/Table 层级 |
 | Telnet | 明文登录、读取账户文件 | 基础路径有了 | Banner、明文认证特征、交互式命令、认证失败响应；可通过抓包观察明文边界，并与 SSH 作对比 |
@@ -779,21 +779,27 @@ FTP 不再停留在匿名目录里找到一个文件名。该扩展已通过完�
 
 FTP 新增 Question 应分别检查服务版本、匿名登录方式、Hash 类型、Hashcat 模式、恢复出的账户凭据；两个 Flag 分别对应公共归档与认证后的私有归档。E2E 必须从全新实例出发，完成服务识别、匿名下载、离线破解、认证登录和两枚 Flag 的外部读取。
 
-### SMB 多阶段练习（第二项落地，待 E2E）
+### SMB 多阶段练习（第二项落地，已通过 E2E）
 
-SMB 当前实现为公共与受限两个独立共享：
+SMB 已实现公共与受限两个独立共享：Guest 可读取 public 中的 NTLM 备份，Hashcat 模式 1000 恢复 filesvc 凭据后可读取 finance 中的第二枚 Flag；两个共享均拒绝写入。CI #51107652020 已从全新容器验证共享枚举、匿名下载、离线破解、Guest 拒绝、认证读取和只读权限边界。
 
-1. 使用 smbclient -L 枚举服务器描述和共享名称。
-2. 以 Guest 身份读取 public，共享中同时提供公共 Flag 和旧账户 NTLM 备份。
-3. 使用 Hashcat 的 NTLM 模式 1000 离线恢复 filesvc 账户口令。
-4. 对比 Guest 与认证账户对 finance 共享的访问结果。
-5. 使用恢复出的凭据读取财务归档第二枚 Flag，并验证 finance 共享拒绝写入。
+SMB Challenge 包含 6 个 Question 和 2 枚独立 Flag，覆盖服务器识别、哈希类型、Hashcat 模式、恢复口令、账户识别、访客访问边界和真实归档读取。
 
-public 与 finance 都是只读共享；finance 仅授权 filesvc。两个 Flag 分别对应公共业务资料和认证后财务资料。E2E 必须从全新容器出发完成共享枚举、匿名下载、离线破解、认证读取和写入拒绝验证。
+### LDAP 多阶段练习（第三项落地，待 E2E）
 
-SMB Challenge 包含 6 个 Question 和 2 枚独立 Flag，覆盖服务器识别、哈希类型、Hashcat 模式、恢复口令、账户识别、访客访问边界和真实归档读取。当前为实现提交后的首次完整验收，尚未标记通过。
+LDAP 当前扩展为目录枚举、匿名凭据审计与认证访问三段：
+
+1. 从 Root DSE 获取 namingContexts 与 supportedLDAPVersion。
+2. 使用 Base、One、Subtree Search Scope 检查目录层级、People OU 和 inetOrgPerson 条目。
+3. 匿名读取 archive 条目的 SSHA userPassword，识别格式并使用 Hashcat mode 111 离线恢复口令。
+4. 验证匿名身份不能读取 archive 的受保护 description；使用恢复出的 Bind DN 认证后读取第二枚 Flag。
+5. 保留 Guest 条目中原有的公开 description Flag，作为匿名目录查询的独立目标。
+
+LDAP 通过 ACL 单独控制 userPassword 与 archive description：userPassword 被错误地开放匿名读取，description 则仅授权 archive 身份读取。SSHA 值由 slappasswd 在初始化时生成，不将静态哈希或明文口令硬编码进 LDIF。Hashcat mode 111 对应 LDAP SSHA-1 Base64 格式（参见 [Hashcat 示例哈希列表](https://hashcat.net/wiki/doku.php?id=example_hashes)）。
+
+LDAP Challenge 包含 8 个 Question 和 2 枚独立 Flag，覆盖 Root DSE、namingContexts、Search Scope、objectClass、SSHA、Hashcat 模式、恢复口令、Bind DN 和匿名/认证 ACL 差异。当前扩展待完整协议 E2E 验收。
 
 ### 实施顺序
 
-FTP 多 Quiz / 多 Flag 样板已通过 E2E；SMB 多阶段路径正在验收。完成后再按上表扩展 DNS、LDAP、SNMP、数据库、邮件和缓存服务。每一批都先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
+FTP 与 SMB 多 Quiz / 多 Flag 样板均已通过 E2E；LDAP 多阶段路径正在验收。完成后再按上表扩展 DNS、SNMP、数据库、邮件和缓存服务。每一批都先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
 

@@ -25,3 +25,13 @@ cn: Admin User
 sn: User
 uid: admin
 mail: admin@northstar.ttp
+
+dn: uid=archive,ou=people,dc=northstar,dc=ttp
+objectClass: top
+objectClass: inetOrgPerson
+cn: Archive Service
+sn: Service
+uid: archive
+mail: archive@northstar.ttp
+userPassword: __LDAP_HASH__
+description: TTP{footprinting_ldap_private_7a31d9}
