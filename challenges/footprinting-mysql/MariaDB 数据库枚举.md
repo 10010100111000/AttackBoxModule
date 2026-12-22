@@ -43,11 +43,11 @@ match: trim
 ~~~
 
 ~~~quiz
-title: Hash 字段名称
+title: 密码 Hash 配置项
 kind: question
-prompt: app_config 表中保存财务数据库账户密码 Hash 的字段名称是什么？
-answer: "config_value"
-hint: 先检查表结构，再按 config_key 过滤对应配置项。
+prompt: app_config 中保存财务数据库账户密码 Hash 的 config_key 值是什么？
+answer: "finance_password_hash"
+hint: 先检查表结构，再按 config_key 过滤配置项。
 match: trim
 ~~~
 
