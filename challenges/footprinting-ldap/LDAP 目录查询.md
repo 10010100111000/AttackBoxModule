@@ -24,11 +24,20 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 目录 Base DN
+title: Base Scope 组织名称
 kind: question
-prompt: 执行 Base Scope 查询时，Northstar 目录根条目的 DN 是什么？
-answer: "dc=northstar,dc=ttp"
-hint: 从 namingContexts 确定目录搜索的起始 DN。
+prompt: 对目录根条目执行 Base Scope 查询时，o 属性返回的组织名称是什么？
+answer: "Northstar"
+hint: 从 namingContexts 确定搜索基准，再请求目录根条目的 o 属性。
+match: trim
+~~~
+
+~~~quiz
+title: One-level Search 组织单元
+kind: question
+prompt: 对目录根 DN 执行 One-level Search 时，返回的组织单元名称是什么？
+answer: "people"
+hint: 使用 One-level Scope 查询 organizationalUnit 条目并读取 ou 属性。
 match: trim
 ~~~
 

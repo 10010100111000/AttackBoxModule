@@ -1,6 +1,6 @@
 # Network Services / Footprinting Lab 设计基线
 
-> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP 与 SMB 多阶段扩展均已通过完整 E2E；LDAP 正在扩展为 Root DSE / Search Scope / SSHA 离线审计与受保护属性访问，最新扩展尚待 E2E 验收。尚未合并 main、未发布镜像。
+> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP 三项多阶段扩展均已通过完整 E2E（LDAP CI #51110071949）。当前未合并 main、未发布镜像。
 > 暂定 Lab slug：`footprinting`
 > 目标分支：`feat/enterprise-footprinting`
 
@@ -586,7 +586,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | SMTP | SMTP/TCP | SMTP greeting banner | 通过 |
 | IMAP | IMAP/TCP | guest 邮箱中的独立邮件正文 | 通过 |
 | POP3 | POP3/TCP | admin 邮箱中的独立邮件正文 | 通过 |
-| LDAP | LDAP/TCP | Root DSE、Search Scope、匿名 SSHA 暴露、认证读取受保护 description | 多阶段实现中，E2E 待验收 |
+| LDAP | LDAP/TCP | Root DSE、Search Scope、匿名 SSHA 暴露、认证读取受保护 description | 多阶段 E2E 通过（CI #51110071949） |
 | MariaDB | MySQL protocol/TCP | 独立表记录 | 通过 |
 | PostgreSQL | PostgreSQL protocol/TCP | 独立表记录 | 通过 |
 | Telnet | Telnet/TCP | 维护账户 Home 文件内容 | 通过 |
@@ -703,7 +703,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 | SMTP | 读取服务 Banner | 明显不足 | EHLO/HELO、HELP、VRFY/EXPN（以真实服务响应为准）、RCPT TO 行为、未授权 Relay 拒绝。Flag 不应只靠 Banner，需改成 SMTP 命令交互可取得的目标 |
 | IMAP | 常见凭据登录、读取邮件 | 基础路径有了 | CAPABILITY、LIST、SELECT、SEARCH、FETCH、邮件 UID；理解文件夹与消息检索过程 |
 | POP3 | 常见凭据登录、RETR 邮件 | 基础路径有了 | CAPA、STAT、LIST、UIDL、RETR、TOP；与 IMAP 的邮箱/消息操作方式对照 |
-| LDAP | Root DSE、Base/One/Subtree Search、过滤器、objectClass、匿名读取 SSHA、Hashcat mode 111、认证读取受保护属性 | 多阶段实现中，E2E 待验收 | Root DSE、namingContexts、Search Scope、属性选择、SSHA 格式、匿名/认证 ACL 差异 |
+| LDAP | Root DSE、Base/One/Subtree Search、过滤器、objectClass、匿名读取 SSHA、Hashcat mode 111、认证读取受保护属性 | 多阶段实现已通过 E2E | Root DSE、namingContexts、Search Scope、属性选择、SSHA 格式、匿名/认证 ACL 差异 |
 | MariaDB | 认证后查询独立记录 | 不完整 | 版本、SHOW DATABASES/TABLES、DESCRIBE、账户权限、information_schema；区分能连接数据库与能读取具体表 |
 | PostgreSQL | 认证后查询独立记录 | 不完整 | `\\l`、`\\dn`、`\\dt`、`\\du`、`information_schema`、`pg_catalog`、角色与对象权限；理解数据库/Schema/Table 层级 |
 | Telnet | 明文登录、读取账户文件 | 基础路径有了 | Banner、明文认证特征、交互式命令、认证失败响应；可通过抓包观察明文边界，并与 SSH 作对比 |
@@ -785,7 +785,7 @@ SMB 已实现公共与受限两个独立共享：Guest 可读取 public 中的 N
 
 SMB Challenge 包含 6 个 Question 和 2 枚独立 Flag，覆盖服务器识别、哈希类型、Hashcat 模式、恢复口令、账户识别、访客访问边界和真实归档读取。
 
-### LDAP 多阶段练习（第三项落地，待 E2E）
+### LDAP 多阶段练习（第三项落地，已通过 E2E）
 
 LDAP 当前扩展为目录枚举、匿名凭据审计与认证访问三段：
 
@@ -797,9 +797,9 @@ LDAP 当前扩展为目录枚举、匿名凭据审计与认证访问三段：
 
 LDAP 通过 ACL 单独控制 userPassword 与 archive description：userPassword 被错误地开放匿名读取，description 则仅授权 archive 身份读取。SSHA 值由 slappasswd 在初始化时生成，不将静态哈希或明文口令硬编码进 LDIF。Hashcat mode 111 对应 LDAP SSHA-1 Base64 格式（参见 [Hashcat 示例哈希列表](https://hashcat.net/wiki/doku.php?id=example_hashes)）。
 
-LDAP Challenge 包含 8 个 Question 和 2 枚独立 Flag，覆盖 Root DSE、namingContexts、Search Scope、objectClass、SSHA、Hashcat 模式、恢复口令、Bind DN 和匿名/认证 ACL 差异。当前扩展待完整协议 E2E 验收。
+LDAP Challenge 包含 9 个 Question 和 2 枚独立 Flag，覆盖 Root DSE、namingContexts、Base/One/Subtree Search Scope、objectClass、SSHA、Hashcat 模式、恢复口令、Bind DN 和匿名/认证 ACL 差异。CI #51110071949 已从全新容器验证完整路径。
 
 ### 实施顺序
 
-FTP 与 SMB 多 Quiz / 多 Flag 样板均已通过 E2E；LDAP 多阶段路径正在验收。完成后再按上表扩展 DNS、SNMP、数据库、邮件和缓存服务。每一批都先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
+FTP、SMB 与 LDAP 多 Quiz / 多 Flag 样板均已通过 E2E。下一步扩展 DNS、SNMP、数据库、邮件和缓存服务。每一批都先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
 
