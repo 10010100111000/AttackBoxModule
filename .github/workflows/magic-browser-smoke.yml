@@ -22,7 +22,7 @@ jobs:
       - name: Validate the versioned Flags and Challenge contracts
         run: |
           python3 scripts/validate_magic_release.py
-          python3 -m py_compile scripts/validate_magic_release.py labs/magic/tests/browser_acceptance.py
+          python3 -m py_compile scripts/validate_magic_release.py labs/magic/tests/browser_acceptance.py labs/magic/tests/attack_chain.py
       - name: Build the Magic target and browser test client
         run: |
           docker build --pull --progress=plain -t ttp-magic:ci -f labs/magic/Dockerfile labs/magic
