@@ -125,7 +125,7 @@
           "Local SSH user access through the disclosed service credential",
           "Sudo-authorized symlink cleanup permission boundary and root-stage access"
         ],
-        "note": "CI 51031399307 passed the full external Ghost CVE-2023-40028 -> Bob SSH -> Root SSH player chain, exact User/Root Flags, Chromium, restart persistence and original filesystem permissions. Standalone Web-to-User and cumulative Root Challenges are authored. Final curriculum validation/user review remains; no PR, merge or image publication."
+        "note": "CI 51031399307 passed the full external Ghost CVE-2023-40028 -> Bob SSH -> Root SSH player chain, exact User/Root Flags, Chromium, restart persistence and original filesystem permissions. Image 336,080,329 bytes; runtime sample 582.9 MiB / 115 PIDs. Standalone Web-to-User and cumulative Root Challenges are authored. Final curriculum consistency/user review remains; no PR, merge or image publication."
       },
       {
         "platform": "htb",
@@ -2394,7 +2394,7 @@
         ],
         "writeup_url": "https://0xdf.gitlab.io/2025/04/12/htb-linkvortex.html",
         "branch": "lab/htb-linkvortex-rebuild-20261222",
-        "note": "Full external Ghost CVE-2023-40028 -> SMTP credential -> Bob SSH/User Flag -> double-symlink sudo cleanup -> root SSH/Root Flag passed CI 51031399307. Normal Ghost business, desktop Chromium, restart persistence and original filesystem permissions pass. Two standalone Challenge files authored; no PR/merge/image publication."
+        "note": "Full external Ghost CVE-2023-40028 -> SMTP credential -> Bob SSH/User Flag -> double-symlink sudo cleanup -> root SSH/Root Flag passed CI 51031399307. Normal Ghost business, desktop Chromium, restart persistence and original filesystem permissions pass. Image 336,080,329 bytes; runtime sample 582.9 MiB / 115 PIDs. Two standalone Challenge files authored; no PR/merge/image publication."
       },
       {
         "id": "blockblock",
@@ -13819,6 +13819,6 @@
       "linkvortex-root"
     ],
     "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51031399307",
-    "note": "CI 51031399307 passed the complete external Ghost CVE-2023-40028 -> disclosed SMTP credential -> Bob SSH/User Flag -> original double-symlink cleanup-script flaw -> root SSH private key -> Root Flag chain. Chromium public/Admin smoke, restart persistence, exact Manifest values and original filesystem permissions also pass. Two standalone Challenge files are authored; final curriculum validation and user review remain. No PR, main merge or GHCR publication."
+    "note": "CI 51031399307 passed the complete external Ghost CVE-2023-40028 -> disclosed SMTP credential -> Bob SSH/User Flag -> original double-symlink cleanup-script flaw -> root SSH private key -> Root Flag chain. Chromium public/Admin smoke, restart persistence, exact Manifest values and original filesystem permissions also pass. Image 336,080,329 bytes; runtime sample 582.9 MiB / 115 PIDs. Two standalone Challenge files are authored; final curriculum consistency run and user review remain. No PR, main merge or GHCR publication."
   }
 }
