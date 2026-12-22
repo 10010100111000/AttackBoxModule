@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -12,6 +13,8 @@ import java.util.regex.Pattern;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.SpringApplication;
+import org.springframework.boot.actuate.endpoint.annotation.Endpoint;
+import org.springframework.boot.actuate.endpoint.annotation.ReadOperation;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -46,7 +49,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.http.HttpStatus;
 
-@SpringBootApplication
+@SpringBootApplication(excludeName = "org.springframework.boot.actuate.autoconfigure.session.SessionsEndpointAutoConfiguration")
 @EnableScheduling
 @EnableJdbcHttpSession
 public class CozyHostingApp {
@@ -222,6 +225,31 @@ class CozySiteController {
         }
         SecurityContextHolder.clearContext();
         return "redirect:/";
+    }
+}
+
+@Component
+@Endpoint(id = "sessions")
+class CozySessionsEndpoint {
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    CozySessionsEndpoint(org.springframework.jdbc.core.JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    @ReadOperation
+    public Map<String, String> sessions() {
+        Map<String, String> result = new LinkedHashMap<>();
+        jdbc.query(
+            "SELECT SESSION_ID, PRINCIPAL_NAME FROM SPRING_SESSION WHERE EXPIRY_TIME > ? ORDER BY LAST_ACCESS_TIME DESC",
+            statement -> statement.setLong(1, System.currentTimeMillis()),
+            row -> {
+                String sessionId = row.getString("SESSION_ID").trim();
+                String principal = row.getString("PRINCIPAL_NAME");
+                result.put(sessionId, principal == null ? "UNAUTHORIZED" : principal);
+            }
+        );
+        return result;
     }
 }
 
