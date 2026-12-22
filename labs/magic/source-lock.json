@@ -1,8 +1,125 @@
 {
- "schema_version":1,"lab":"magic",
- "machine":{"platform":"Hack The Box","name":"Magic","os":"Linux","difficulty":"Medium","references":["https://www.hackthebox.com/machines/magic","https://0xdf.gitlab.io/2020/08/22/htb-magic.html"],"original_application_source":"No public upstream source tree was located. PHP routes, SQL query, upload checks, Apache FilesMatch behavior and sysinfo are behavior-based reconstructions from public evidence."},
- "runtime":{"base_image":"ubuntu:18.04","apache":"Ubuntu 18.04 package family","php":"7.3","mysql":"5.7.42-0ubuntu0.18.04.1 (available 18.04 patch release; original machine used 5.7.29)","openssh":"Ubuntu 18.04 package family","public_services":["TCP/80 Apache + PHP","TCP/22 OpenSSH"],"internal_services":["MySQL bound to 127.0.0.1:3306"],"hosts_mapping_required":false},
- "frontend":{"template":"HTML5 UP Phantom-inspired gallery layout; base CSS adapted, not original Magic source","repository":"https://github.com/zce/html5up","commit":"f32c95cd40e42659857e2318b6deb1f6be43da5d","license":"CC BY 3.0"},
- "attack_path":[{"stage":"authentication_bypass","identity":"unauthenticated","mechanism":"login.php concatenates submitted values into a SQL query"},{"stage":"image_upload_php_execution","identity":"www-data","mechanism":"extension and EXIF checks; PHP payload with valid image magic bytes; .htaccess FilesMatch has no end anchor","flag":"/var/www/Magic-private/web.flag"},{"stage":"credential_disclosure","identity":"www-data","mechanism":"readable db.php5 exposes local DB credentials; login table contains reusable application password"},{"stage":"ssh_user","identity":"theseus","mechanism":"credential reuse for SSH","flag":"/home/theseus/user.txt"},{"stage":"suid_path_hijack","identity":"root in target container","mechanism":"SUID sysinfo uses popen on lshw/fdisk/cat/free without absolute paths","flag":"/root/root.txt"}],
- "reconstruction_boundaries":["The original PHP source and original photographs were not located publicly.","Web Flag is an additional TryToPwn checkpoint; original machine has User and Root flags.","MySQL 5.7.42 substitutes the original 5.7.29 patch version.","Root is container UID 0, not Docker host root; no privileged mode, host mounts, host network, extra capabilities or Docker socket."]
+  "schema_version": 1,
+  "lab": "magic",
+  "machine": {
+    "platform": "Hack The Box",
+    "name": "Magic",
+    "os": "Linux",
+    "difficulty": "Medium",
+    "references": [
+      "https://www.hackthebox.com/machines/magic",
+      "https://0xdf.gitlab.io/2020/08/22/htb-magic.html",
+      "https://flast101.github.io/HTB-writeups/magic/"
+    ],
+    "original_application_source": "No public upstream repository for the original PHP application was located. The login, upload, database configuration, .htaccess and sysinfo behavior are reconstructed from public technical evidence and the original component behavior; this is not represented as the original source tree."
+  },
+  "runtime": {
+    "base_image": "ubuntu:18.04",
+    "apache": "Ubuntu 18.04 Apache 2.4.29 package family",
+    "php": "7.3.33 from ppa:ondrej/php",
+    "mysql": "5.7.42-0ubuntu0.18.04.1; original machine evidence reports 5.7.29",
+    "openssh": "Ubuntu 18.04 OpenSSH 7.6p1 package family",
+    "public_services": [
+      "TCP/80 Apache with mod_php 7.3",
+      "TCP/22 OpenSSH password authentication"
+    ],
+    "internal_services": [
+      "MySQL 5.7 bound to 127.0.0.1:3306"
+    ],
+    "hosts_mapping_required": false,
+    "database_client": "mysqldump retained; interactive mysql client removed after initial database seed"
+  },
+  "frontend": {
+    "template": "HTML5 UP Phantom",
+    "repository": "https://github.com/zce/html5up",
+    "path": "phantom",
+    "commit": "f32c95cd40e42659857e2318b6deb1f6be43da5d",
+    "license": "Creative Commons Attribution 3.0 Unported",
+    "font": "Source Sans 3",
+    "font_repository": "https://github.com/google/fonts",
+    "font_path": "ofl/sourcesans3",
+    "font_commit": "ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9",
+    "font_license": "SIL Open Font License 1.1",
+    "runtime_cdn_dependencies": []
+  },
+  "attack_path": [
+    {
+      "stage": "authentication_bypass",
+      "identity": "unauthenticated",
+      "mechanism": "login.php concatenates submitted username and password into a MySQL query, allowing a boolean SQL injection authentication bypass.",
+      "status": "implemented; pending full-chain E2E"
+    },
+    {
+      "stage": "image_upload_to_php_execution",
+      "identity": "www-data",
+      "mechanism": "The upload handler accepts jpg/jpeg/png extensions and EXIF image signatures. A PHP payload can be embedded after valid image bytes and uploaded with a .php.png name; the root .htaccess FilesMatch expression has no end anchor and maps that filename to mod_php.",
+      "flag": "/var/www/Magic-private/web.flag",
+      "status": "implemented; pending full-chain E2E"
+    },
+    {
+      "stage": "database_credential_discovery",
+      "identity": "www-data",
+      "mechanism": "The readable db.php5 application configuration exposes the local MySQL account. mysqldump can read the login table and recover the password stored for the admin record.",
+      "status": "implemented; pending full-chain E2E"
+    },
+    {
+      "stage": "user_account",
+      "identity": "theseus",
+      "mechanism": "The password stored in the application login record is reused for the local theseus account; the original route uses su from the www-data shell. SSH remains an exposed service but is not required by the original main chain.",
+      "flag": "/home/theseus/user.txt",
+      "status": "implemented; pending full-chain E2E"
+    },
+    {
+      "stage": "suid_path_hijack",
+      "identity": "root inside target container",
+      "mechanism": "/bin/sysinfo is root:users mode 4750 and uses popen to invoke lshw, fdisk, cat and free without absolute paths. A writable earlier PATH entry is executed with UID 0.",
+      "flag": "/root/root.txt",
+      "status": "implemented; pending full-chain E2E"
+    }
+  ],
+  "reconstruction_boundaries": [
+    "The original PHP source and original HTB Magic photo binaries were not located publicly.",
+    "The gallery uses the upstream Phantom template and its six local sample images, not the original Magic photographs.",
+    "The Web Flag is an additional TryToPwn teaching checkpoint; the original HTB machine has User and Root flags.",
+    "MySQL 5.7.42 substitutes the original 5.7.29 patch release because the former is the available Ubuntu 18.04 package revision used by this build.",
+    "The target is one non-privileged Linux container. Root means container UID 0, not Docker host root.",
+    "The target receives no Docker socket, host mounts, host networking or additional Linux capabilities.",
+    "Browser acceptance is CI-only and is not included in the target image."
+  ],
+  "flag_contract": {
+    "version": "0.1.0",
+    "manifest": "labs/magic/flags/releases/0.1.0.json",
+    "flags": {
+      "web": {
+        "path": "/var/www/Magic-private/web.flag",
+        "owner": "www-data:www-data",
+        "mode": "0400"
+      },
+      "user": {
+        "path": "/home/theseus/user.txt",
+        "owner": "theseus:theseus",
+        "mode": "0400"
+      },
+      "root": {
+        "path": "/root/root.txt",
+        "owner": "root:root",
+        "mode": "0600"
+      }
+    },
+    "challenge_mapping": {
+      "challenges/magic-web/Magic Web.md": ["web"],
+      "challenges/magic/Magic.md": ["web", "user", "root"]
+    }
+  },
+  "validation": {
+    "flag_validator": "scripts/validate_magic_release.py",
+    "browser_workflow": ".github/workflows/magic-browser-smoke.yml",
+    "browser_scope": "Desktop gallery, local images/font, invalid and valid login, normal image upload and gallery persistence",
+    "full_attack_chain": "Pending external-player E2E; browser business smoke is not represented as exploit-chain acceptance"
+  },
+  "reproducibility_gaps": [
+    "Ubuntu 18.04 base image is tag-pinned rather than digest-pinned.",
+    "Apache and OpenSSH package revisions follow the Ubuntu 18.04 archive and are not individually pinned.",
+    "The original PHP application source and original photograph binaries were not publicly located."
+  ]
 }

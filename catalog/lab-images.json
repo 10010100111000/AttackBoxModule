@@ -2072,21 +2072,13 @@
       "published_image_immutable_tag": null,
       "published_image_digest": null,
       "published_image_version": null,
-      "published_image_history": [
-        {
-          "image": "ghcr.io/10010100111000/attackbox-labs:photobomb-latest",
-          "immutable_tag": null,
-          "commit": null,
-          "digest": "sha256:a318b6febfcd89f2e721170177fbe3cde4dddabb861b26fdc24d06bffd28817a",
-          "version": "legacy-unversioned",
-          "evidence": null
-        }
-      ],
-      "image_migration_status": "complete",
-      "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
+      "published_image_history": [],
+      "image_migration_status": "not_applicable",
+      "image_migration_evidence": null,
+      "image_publish_evidence": null,
       "published_commit": null,
-      "note": "Magic HTB reconstruction in progress; no image has been built or published."
+      "note": "HTB Magic reconstruction; browser business acceptance is being added. No image has been built or published.",
+      "image_migration_error": null
     }
   ]
 }

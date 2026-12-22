@@ -1,0 +1,68 @@
+name: Magic browser business acceptance
+
+on:
+  pull_request:
+    paths:
+      - "labs/magic/**"
+      - "challenges/magic/**"
+      - "challenges/magic-web/**"
+      - "scripts/validate_magic_release.py"
+      - ".github/workflows/magic-browser-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-business-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate the versioned Flags and Challenge contracts
+        run: |
+          python3 scripts/validate_magic_release.py
+          python3 -m py_compile scripts/validate_magic_release.py labs/magic/tests/browser_acceptance.py
+      - name: Build the Magic target and browser test client
+        run: |
+          docker build --pull --progress=plain -t ttp-magic:ci -f labs/magic/Dockerfile labs/magic
+          docker build --pull --progress=plain -t ttp-magic-browser:ci -f labs/magic/tests/Dockerfile.browser labs/magic/tests
+      - name: Start an isolated target
+        run: |
+          docker network create magic-smoke
+          docker run -d --name magic-target --network magic-smoke --network-alias magic-target \
+            --memory=512m --cpus=2 --pids-limit=256 ttp-magic:ci
+      - name: Wait for target health
+        run: |
+          for attempt in $(seq 1 120); do
+            health=$(docker inspect -f '{{.State.Health.Status}}' magic-target 2>/dev/null || true)
+            if [ "$health" = healthy ]; then exit 0; fi
+            if [ "$health" = unhealthy ] || [ "$(docker inspect -f '{{.State.Status}}' magic-target)" = exited ]; then
+              docker logs magic-target
+              exit 1
+            fi
+            sleep 2
+          done
+          docker logs magic-target
+          exit 1
+      - name: Run desktop browser business acceptance
+        run: |
+          mkdir -p artifacts/magic-browser
+          docker run --name magic-browser --network magic-smoke -e TARGET_URL=http://magic-target \
+            -v "$PWD/artifacts/magic-browser:/artifacts" ttp-magic-browser:ci
+      - name: Capture logs on failure
+        if: failure()
+        run: docker logs magic-target || true
+      - name: Upload browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: magic-browser-business-evidence
+          path: artifacts/magic-browser/
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rm -f magic-browser magic-target 2>/dev/null || true
+          docker network rm magic-smoke 2>/dev/null || true

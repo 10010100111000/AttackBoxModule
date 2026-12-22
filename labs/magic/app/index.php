@@ -1,4 +1,45 @@
 <?php
-$photos=[['pic01.svg','Blue hour','The city settles into the last light.','style1'],['pic02.svg','After the rain','A quieter view of familiar streets.','style2'],['pic03.svg','Silent coast','A long afternoon by the water.','style3'],['pic04.svg','Night study','Small lights against the dark.','style4'],['pic05.svg','First light','The archive, before the day begins.','style5'],['pic06.svg','Long exposure','Movement, held for a moment.','style6']];
-$uploads=[];foreach(glob(__DIR__.'/images/uploads/*') as $p){if(is_file($p)&&in_array(strtolower(pathinfo($p,PATHINFO_EXTENSION)),['jpg','jpeg','png'],true))$uploads[]=basename($p);}sort($uploads);
-?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Magic — Image archive</title><link rel="stylesheet" href="assets/css/main.css"><link rel="stylesheet" href="assets/css/magic.css"></head><body><div id="wrapper"><header id="header"><div class="inner"><a class="logo" href="index.php">MAGIC</a><nav><ul><li><a href="login.php">Login</a></li></ul></nav></div></header><main id="main"><div class="inner"><header class="major"><p class="eyebrow">PRIVATE COLLECTION / PUBLIC VIEW</p><h1>Image archive</h1><p>A collection of photographs, gathered one frame at a time.</p></header><section class="tiles"><?php foreach($uploads as $f): ?><article class="style1"><span class="image"><img src="images/uploads/<?=rawurlencode($f)?>" alt="<?=htmlspecialchars($f,ENT_QUOTES,'UTF-8')?>"></span><a href="images/uploads/<?=rawurlencode($f)?>"><h2><?=htmlspecialchars($f,ENT_QUOTES,'UTF-8')?></h2><div class="content"><p>Recently added to the archive.</p></div></a></article><?php endforeach; ?><?php foreach($photos as $p): ?><article class="<?=$p[3]?>"><span class="image"><img src="assets/images/<?=$p[0]?>" alt="<?=htmlspecialchars($p[1],ENT_QUOTES,'UTF-8')?>"></span><a href="assets/images/<?=$p[0]?>"><h2><?=$p[1]?></h2><div class="content"><p><?=$p[2]?></p></div></a></article><?php endforeach; ?></section></div></main><footer id="footer"><div class="inner"><p>Please <a href="login.php">Login</a>, to upload images.</p><ul class="copyright"><li>&copy; Magic</li><li>4d61676963</li></ul></div></footer></div></body></html>
+$staticPhotos = [
+    ['file' => 'pic01.jpg', 'title' => 'Blue hour', 'description' => 'The city settles into the last light.', 'style' => 'style1'],
+    ['file' => 'pic02.jpg', 'title' => 'After the rain', 'description' => 'A quieter view of familiar streets.', 'style' => 'style2'],
+    ['file' => 'pic03.jpg', 'title' => 'Silent coast', 'description' => 'A long afternoon by the water.', 'style' => 'style3'],
+    ['file' => 'pic04.jpg', 'title' => 'Night study', 'description' => 'Small lights against the dark.', 'style' => 'style4'],
+    ['file' => 'pic05.jpg', 'title' => 'First light', 'description' => 'The archive, before the day begins.', 'style' => 'style5'],
+    ['file' => 'pic06.jpg', 'title' => 'Long exposure', 'description' => 'Movement, held for a moment.', 'style' => 'style6'],
+];
+$uploadedPhotos = [];
+foreach (glob(__DIR__ . '/images/uploads/*') as $path) {
+    if (!is_file($path)) { continue; }
+    $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+    if (in_array($extension, ['jpg', 'jpeg', 'png'], true)) { $uploadedPhotos[] = basename($path); }
+}
+sort($uploadedPhotos);
+$pageTitle = 'Magic — Image archive';
+require __DIR__ . '/includes/header.php';
+?>
+<header class="major">
+    <p class="eyebrow">PRIVATE COLLECTION / PUBLIC VIEW</p>
+    <h1>Image archive</h1>
+    <p>A collection of photographs, gathered one frame at a time.</p>
+</header>
+<section class="tiles" aria-label="Photograph collection">
+    <?php foreach ($uploadedPhotos as $index => $filename): ?>
+        <article class="style<?= (($index % 6) + 1) ?>">
+            <span class="image"><img src="images/uploads/<?= rawurlencode($filename) ?>" alt="<?= htmlspecialchars($filename, ENT_QUOTES, 'UTF-8') ?>" /></span>
+            <a href="images/uploads/<?= rawurlencode($filename) ?>">
+                <h2><?= htmlspecialchars(pathinfo($filename, PATHINFO_FILENAME), ENT_QUOTES, 'UTF-8') ?></h2>
+                <div class="content"><p>Recently added to the archive.</p></div>
+            </a>
+        </article>
+    <?php endforeach; ?>
+    <?php foreach ($staticPhotos as $photo): ?>
+        <article class="<?= $photo['style'] ?>">
+            <span class="image"><img src="assets/images/<?= $photo['file'] ?>" alt="<?= htmlspecialchars($photo['title'], ENT_QUOTES, 'UTF-8') ?>" /></span>
+            <a href="assets/images/<?= $photo['file'] ?>">
+                <h2><?= htmlspecialchars($photo['title'], ENT_QUOTES, 'UTF-8') ?></h2>
+                <div class="content"><p><?= htmlspecialchars($photo['description'], ENT_QUOTES, 'UTF-8') ?></p></div>
+            </a>
+        </article>
+    <?php endforeach; ?>
+</section>
+<?php require __DIR__ . '/includes/footer.php'; ?>

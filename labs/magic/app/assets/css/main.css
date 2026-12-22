@@ -1,5 +1,5 @@
-@import url(font-awesome.min.css);
-/* Remote Google Fonts import removed; system font fallback keeps this build self-contained. */
+@font-face { font-family: "Source Sans 3"; src: url("../fonts/SourceSans3[wght].ttf") format("truetype"); font-style: normal; font-weight: 200 900; font-display: swap; }
+
 
 /*
 	Phantom by HTML5 UP
@@ -117,7 +117,7 @@ input, select, textarea {
 
 	body, input, select, textarea {
 		color: #585858;
-		font-family: "Source Sans Pro", Helvetica, sans-serif;
+		font-family: "Source Sans 3", Helvetica, sans-serif;
 		font-size: 16pt;
 		font-weight: 300;
 		line-height: 1.75;
