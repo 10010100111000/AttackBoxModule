@@ -4187,7 +4187,7 @@
         "confidence": "docker_build_and_first_start_verified_full_chain_pending"
       },
       "skill_mapping_stage": "two_flag_two_challenge_e2e_workflow_added",
-      "e2e_ci_status": "configured",
+      "e2e_ci_status": "pending",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
         "pc-user",
