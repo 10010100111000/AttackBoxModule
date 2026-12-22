@@ -47,10 +47,15 @@ require(flag_answers == [flags["web"], flags["user"], flags["root"]],
 dockerfile = (LAB / "Dockerfile").read_text(encoding="utf-8")
 require("COPY flags/releases/0.1.0.json /etc/networked/release.json" in dockerfile,
         "Dockerfile is not bound to the versioned release Manifest")
-require("AddHandler php5-script .php" in dockerfile,
-        "The original package PHP handler behavior is not verified")
+require("COPY config/php-legacy-handler.conf /etc/httpd/conf.d/zz-networked-php-handler.conf" in dockerfile,
+        "The original Networked PHP handler override is not installed")
+php_handler = (LAB / "config" / "php-legacy-handler.conf").read_text(encoding="utf-8")
+require("AddHandler php5-script .php" in php_handler,
+        "The original unanchored PHP handler behavior is missing")
+require("AddType text/html .php" in php_handler,
+        "The original PHP MIME handler is missing")
 require("COPY config/php.conf" not in dockerfile,
-        "Do not replace the original CentOS PHP handler configuration")
+        "Do not replace the package PHP module configuration")
 
 checker = (LAB / "system" / "check_attack.php").read_text(encoding="utf-8")
 require('exec("nohup /bin/rm -f $path$value > /dev/null 2>&1 &");' in checker,
