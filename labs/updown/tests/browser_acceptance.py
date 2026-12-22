@@ -2,7 +2,7 @@
 import os
 from playwright.sync_api import sync_playwright
 
-BASE = os.getenv("UPDOWN_BROWSER_BASE", "http://127.0.0.1:18080")
+BASE = os.getenv("UPDOWN_BROWSER_BASE", "http://updown-target")
 
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
