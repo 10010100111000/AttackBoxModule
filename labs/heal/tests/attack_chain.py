@@ -82,7 +82,7 @@ def register_service_check(service_id: str, args: list[str], password: str, cons
         + "-H 'X-Consul-Token: " + consul_key + "' "
         + "-H 'Content-Type: application/json' --data-binary @- "
         + "http://127.0.0.1:8500/v1/agent/service/register >/dev/null; "
-        + "sleep 3; curl -fsS http://127.0.0.1:8500/v1/agent/checks"
+        + "sleep 3; curl -fsS -H 'X-Consul-Token: " + consul_key + "' http://127.0.0.1:8500/v1/agent/checks"
     )
     checks = json.loads(ssh(remote, password))
     matching = [

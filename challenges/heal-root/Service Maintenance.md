@@ -34,7 +34,7 @@ title: 受保护的系统文件
 kind: flag
 prompt: |
   提交通过本机内部服务以 Root 身份读取到的完整 Flag。
-hint: 取得普通 SSH 会话后，枚举回环地址上的监听服务，并检查其管理 API、健康检查策略及命令执行身份。
+hint: 取得普通 SSH 会话后，枚举回环地址上的 Consul 管理 API，检查 ACL 默认策略、集群通信配置及脚本健康检查的执行身份。
 answer: "TTP{z6h3k5m2v7q4p6bc}"
 match: trim
 ~~~

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate Heal's real service versions, process identities, flags, and HTTP surfaces."""
 
+import base64
 import json
 import os
 import subprocess
@@ -34,7 +35,16 @@ def main():
 
     consul_config = run("docker", "exec", CONTAINER, "cat", "/etc/consul.d/heal.hcl")
     require("enable_script_checks = true" in consul_config, "Consul script checks are disabled")
-    require('default_policy = "allow"' in consul_config, "Consul ACL default policy is not allow")
+    require('acl_datacenter = "heal-server"' in consul_config, "Consul ACL datacenter setting is missing")
+    require('acl_default_policy = "allow"' in consul_config, "Consul ACL default policy is not allow")
+    encrypt_line = next(
+        (line.strip() for line in consul_config.splitlines() if line.strip().startswith("encrypt =")),
+        "",
+    )
+    require(bool(encrypt_line), "Consul gossip encryption key is missing")
+    encrypt_key = encrypt_line.split("=", 1)[1].strip().strip('"')
+    require(len(base64.b64decode(encrypt_key, validate=True)) == 32,
+            "Consul gossip encryption key is not a valid 32-byte base64 key")
 
     agent = json.loads(run("docker", "exec", CONTAINER, "curl", "-fsS", "http://127.0.0.1:8500/v1/agent/self"))
     require("1.19.2" in agent.get("Config", {}).get("Version", ""), "Consul Agent API reports the wrong version")
