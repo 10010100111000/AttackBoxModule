@@ -1,0 +1,33 @@
+name: Jarmis full-chain E2E
+
+on:
+  pull_request:
+    paths:
+      - "labs/jarmis/**"
+      - "challenges/jarmis/**"
+      - ".github/workflows/jarmis-e2e.yml"
+      - "catalog/web-curriculum.json"
+      - "catalog/lab-images.json"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  full-chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build isolated target and attacker
+        run: |
+          docker compose -f labs/jarmis/tests/compose.yaml up \
+            --build --abort-on-container-exit --exit-code-from attacker
+      - name: Show service logs on failure
+        if: failure()
+        run: docker compose -f labs/jarmis/tests/compose.yaml logs --no-color
+      - name: Cleanup
+        if: always()
+        run: |
+          docker compose -f labs/jarmis/tests/compose.yaml down --volumes --remove-orphans

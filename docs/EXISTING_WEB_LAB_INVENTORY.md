@@ -124,6 +124,7 @@
 ## 其余 main Lab
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
+| Jarmis | Web | `labs/jarmis` | configured | 原版 222 条 JARM 数据；恶意指纹命中后第十一次元数据请求，经 Gopher 到达内部 OMI/SCX。专用完整链 E2E 已配置。 |
 |---|---|---|---|---|
 
 
