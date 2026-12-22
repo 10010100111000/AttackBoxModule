@@ -1,6 +1,6 @@
 # LinkVortex production plan
 
-Status: implementation branch active. CI run 51026354707 passes the pinned image build, first-boot Ghost/MySQL initialization, component-version checks, both HTTP vhosts and exposed Git metadata, Bob SSH login with the recovered SMTP credential, exact User Flag, sudo allow-list and benign symlink-cleanup boundary test, desktop Chromium public/Admin smoke, restart persistence and exact Flag contents/modes. The real CVE-2023-40028 file-read, vulnerable nested-symlink Root transition and Challenge authoring remain unverified.
+Status: implementation branch active. CI run 51028679897 passes the pinned image build, first-boot Ghost/MySQL initialization, component-version checks, both HTTP vhosts and exposed Git metadata, Bob SSH login with the recovered SMTP credential, exact User Flag, original Bob home/.cache/.bash_history and User Flag ownership/modes, sudo allow-list and a harmless double-symlink cleanup-boundary test, desktop Chromium public/Admin smoke, restart persistence and exact Flag contents/modes. The real CVE-2023-40028 file-read, nested-symlink disclosure of the root SSH key, Root SSH transition and Challenge authoring remain unverified.
 
 ## Verified reference scope
 
