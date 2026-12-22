@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-22",
-  "main_snapshot_commit": "bbfb0665ab16275806f5af0c34262a674deb6723",
+  "main_snapshot_commit": "e2d14ac28a3f223804d36cf5a3def12b1024792d",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -3659,7 +3659,7 @@
         "stocker-root"
       ],
       "e2e_ci_workflow": ".github/workflows/stocker-e2e.yml",
-      "note": "Stocker evidence-based single-container reconstruction. The dedicated CI built and started a fresh Ubuntu 20.04 target, verified public and Host-based development-site discovery, NoSQL operator authentication bypass, real MongoDB-backed catalog/orders, Puppeteer/Chromium script execution and local application-source disclosure, SSH User Flag, sudo Node.js wildcard Root Flag, and post-restart order retrieval through a fresh application session. All release Flags and cumulative Challenge mappings passed. Original custom app source is not confirmed publicly; MongoDB 4.4.29 is a documented reconstruction pin. Final implementation E2E passed; awaiting merge and main-branch image publication.",
+      "note": "Stocker evidence-based single-container reconstruction. Final PR-head E2E on 611af13237039fa67c962c69bb63f1b64c5ea439 passed: fresh Ubuntu 20.04 target, public and Host-based development-site discovery, NoSQL operator authentication bypass, real MongoDB-backed catalog/orders, Puppeteer/Chromium script execution and local source disclosure, SSH User Flag, sudo Node.js wildcard Root Flag, and post-restart order retrieval. All release Flags and cumulative Challenge mappings passed. PR #383 merged; GHCR v1.0.0 published. Original custom app source is not confirmed publicly; MongoDB 4.4.29 is a documented reconstruction pin.",
       "variant_profile": {
         "technology": "Ubuntu 20.04, Nginx 1.18, Node.js 18.12.1, Express 4.18.2, MongoDB 4.4.29 (reconstruction pin), Mongoose 6.7.5, Puppeteer 19.3.0 / Chromium 108",
         "initial_discovery": "TCP/22 and TCP/80; IP-based HTTP redirects to stocker.ttp; Host enumeration reveals dev.stocker.ttp",
@@ -3668,8 +3668,8 @@
         "incremental_learning_value": "Adds a genuine MongoDB operator-authentication scenario and server-side Chromium document-rendering/file-disclosure chain to the Web curriculum.",
         "confidence": "source_locked_evidence_based_reconstruction_full_chain_e2e_passed"
       },
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51052200493",
-      "e2e_ci_commit": "b7274b60864fb0b0209dc212fe97078b0592ff74"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51055655194",
+      "e2e_ci_commit": "611af13237039fa67c962c69bb63f1b64c5ea439"
     },
     {
       "id": "timing",
