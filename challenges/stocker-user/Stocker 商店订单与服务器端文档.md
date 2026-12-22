@@ -6,10 +6,9 @@ summary: "一间家居用品商店开放了新的库存与订单系统。检查�
 tags:
   - NoSQLi
   - XSS
-  - Path Traversal
 ---
 
-Stocker 的线上商店刚刚开放，负责维护的团队希望确认新订单系统是否按预期处理用户输入。请检查商店的登录与购买流程，并核实生成的采购单是否只包含用户本应看到的内容。
+请先将平台分配的目标 IP 映射为 `stocker.ttp`，再检查这家线上商店的公开页面与开发站点。维护团队希望确认登录、购买和采购单生成流程是否按预期处理用户输入。请核实订单文档是否只包含用户本应看到的内容，并取得普通主机账户的验证记录。
 
 ~~~quiz
 title: 开发商店使用的服务端框架
@@ -42,4 +41,15 @@ answer: "Chromium"
 match: trim
 hint: |
   检查 PDF 的 Creator 与 Producer 元数据，而不只观察页面外观。
+~~~
+
+~~~quiz
+title: 普通主机用户的验证记录
+kind: flag
+prompt: |
+  提交通过应用配置与远程登录链路取得的 User Flag。
+answer: "TTP{stocker_user_6c2e9a41}"
+match: trim
+hint: |
+  从应用运行配置中确认远程维护账户的凭据，再核实该账户的个人验证记录。
 ~~~
