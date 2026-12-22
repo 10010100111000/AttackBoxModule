@@ -4,6 +4,8 @@ class ApplicationController < ActionController::API
   def authorize_request
     header = request.headers["Authorization"]
     token = header.to_s.split(" ").last
+    raise JWT::DecodeError if token.blank? || TokenBlacklist.exists?(token: token)
+
     decoded = JWT.decode(
       token,
       Rails.application.credentials.secret_key_base,

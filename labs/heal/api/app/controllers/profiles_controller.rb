@@ -3,15 +3,15 @@ class ProfilesController < ApplicationController
 
   def show
     return if performed?
-    render json: @current_user.as_json(only: [:id, :username, :email, :role])
+    render json: @current_user.as_json(only: [:id, :fullname, :username, :email, :is_admin])
   end
 
   def resume
     return if performed?
     render json: {
-      profile: @current_user.as_json(only: [:username, :email]),
+      profile: @current_user.as_json(only: [:fullname, :username, :email, :is_admin]),
       resume: {
-        full_name: "",
+        full_name: @current_user.fullname.to_s,
         summary: "",
         experience: "",
         education: "",
