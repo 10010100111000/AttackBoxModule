@@ -3,7 +3,7 @@ ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC
 ARG PHP_PACKAGE_VERSION=7.3.33-5+ubuntu18.04.1+deb.sury.org+1
 ARG MYSQL_PACKAGE_VERSION=5.7.42-0ubuntu0.18.04.1
 RUN set -eux; \
-    sed -i -e 's|archive.ubuntu.com/ubuntu|old-releases.ubuntu.com/ubuntu|g' -e 's|security.ubuntu.com/ubuntu|old-releases.ubuntu.com/ubuntu|g' /etc/apt/sources.list; \
+    sed -i -e 's|archive.ubuntu.com/ubuntu|archive.ubuntu.com/ubuntu|g' -e 's|security.ubuntu.com/ubuntu|archive.ubuntu.com/ubuntu|g' /etc/apt/sources.list; \
     apt-get update -o Acquire::Check-Valid-Until=false; \
     apt-get install -y --no-install-recommends software-properties-common ca-certificates gnupg; \
     add-apt-repository -y ppa:ondrej/php; \
