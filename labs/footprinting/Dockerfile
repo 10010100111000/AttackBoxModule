@@ -1,16 +1,14 @@
 FROM debian:bookworm-slim
 ENV DEBIAN_FRONTEND=noninteractive
 
-RUN echo 'postfix postfix/mailname string northstar.ttp' | debconf-set-selections \
- && echo 'postfix postfix/main_mailer_type select Internet Site' | debconf-set-selections \
- && echo 'slapd slapd/no_configuration boolean true' | debconf-set-selections \
- && echo 'slapd slapd/domain string northstar.ttp' | debconf-set-selections
-RUN printf '%s\n' \
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends debconf-utils \
+ && printf '%s\n' \
     'postfix postfix/mailname string northstar.ttp' \
     'postfix postfix/main_mailer_type select Internet Site' \
     'slapd slapd/no_configuration boolean true' \
     'slapd slapd/domain string northstar.ttp' | debconf-set-selections \
- && apt-get update && apt-get install -y --no-install-recommends apache2 bind9 bind9-utils openssh-server vsftpd samba rsync tftpd-hpa snmpd redis-server memcached supervisor procps bash ca-certificates postfix dovecot-imapd dovecot-pop3d slapd ldap-utils postfix dovecot-imapd dovecot-pop3d slapd ldap-utils \
+ && apt-get install -y --no-install-recommends apache2 bind9 bind9-utils openssh-server vsftpd samba rsync tftpd-hpa snmpd redis-server memcached supervisor procps bash ca-certificates postfix dovecot-imapd dovecot-pop3d slapd ldap-utils \
  && a2enmod dav dav_fs \
  && rm -rf /var/lib/apt/lists/* /var/www/html/* \
  && useradd --create-home --shell /bin/bash test \
