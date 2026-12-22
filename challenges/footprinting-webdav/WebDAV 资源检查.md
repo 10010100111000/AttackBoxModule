@@ -17,6 +17,6 @@ title: WebDAV 维护标记
 kind: flag
 prompt: 提交你从 WebDAV 资源中取得的完整标记值。
 answer: "TTP{footprinting_webdav_8d10b4}"
-hint: 除了普通资源读取，还要检查 WebDAV 自身的资源枚举方法。
+hint: 使用 PROPFIND 检查资源集合；注意响应中的 href 可能对文件名进行 URL 编码。
 match: trim
 ~~~
