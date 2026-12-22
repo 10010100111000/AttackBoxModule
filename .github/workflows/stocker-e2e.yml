@@ -68,6 +68,8 @@ jobs:
           done
           docker logs stocker-e2e
           exit 1
+      - name: Verify Host-based discovery
+        run: python3 labs/stocker/tests/host_discovery_test.py
       - name: Run one complete external player path
         run: python3 labs/stocker/tests/player_path_test.py
       - name: Restart and verify database persistence
