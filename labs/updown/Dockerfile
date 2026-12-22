@@ -16,16 +16,16 @@ RUN apt-get update \
       /home/developer/dev /home/developer/.ssh /var/www/html/releases \
  && a2enmod php7.4 setenvif access_compat \
  && sed -i '/<Directory \/var\/www\/>/,/<\/Directory>/ s/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf \
- && printf '%s\\n' \
+ && printf '%s\n' \
       'disable_functions = pcntl_alarm,pcntl_fork,pcntl_exec,system,exec,shell_exec,popen,passthru,link,symlink,syslog,dl,mail,stream_socket_sendto,stream_socket_client,fsockopen' \
       > /etc/php/7.4/apache2/conf.d/99-updown.ini \
  && cp /etc/php/7.4/apache2/conf.d/99-updown.ini /etc/php/7.4/cli/conf.d/99-updown.ini \
- && printf '%s\\n' 'PasswordAuthentication no' 'PubkeyAuthentication yes' 'PermitRootLogin no' 'AllowUsers developer' >> /etc/ssh/sshd_config \
+ && printf '%s\n' 'PasswordAuthentication no' 'PubkeyAuthentication yes' 'PermitRootLogin no' 'AllowUsers developer' >> /etc/ssh/sshd_config \
  && ssh-keygen -A \
  && ssh-keygen -q -m PEM -t rsa -b 2048 -N '' -f /home/developer/.ssh/id_rsa \
  && cat /home/developer/.ssh/id_rsa.pub > /home/developer/.ssh/authorized_keys \
  && ln -sf /usr/bin/easy_install /usr/local/bin/easy_install \
- && printf '%s\\n' 'developer ALL=(ALL) NOPASSWD: /usr/local/bin/easy_install' > /etc/sudoers.d/developer \
+ && printf '%s\n' 'developer ALL=(ALL) NOPASSWD: /usr/local/bin/easy_install' > /etc/sudoers.d/developer \
  && chmod 0440 /etc/sudoers.d/developer \
  && visudo -cf /etc/sudoers
 
