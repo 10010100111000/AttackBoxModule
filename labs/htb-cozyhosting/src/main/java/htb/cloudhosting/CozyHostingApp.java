@@ -150,6 +150,10 @@ class CozySiteController {
         model.addAttribute("displayName",
             "kanderson".equals(authentication.getName()) ? "K. Anderson" : authentication.getName());
         model.addAttribute("managedHostCount", hosts.size());
+        model.addAttribute("scheduledCount",
+            jdbc.queryForObject("SELECT COUNT(*) FROM hosts WHERE status = 'Scheduled'", Integer.class));
+        model.addAttribute("pendingCount",
+            jdbc.queryForObject("SELECT COUNT(*) FROM hosts WHERE status = 'Pending'", Integer.class));
         model.addAttribute("hosts", hosts);
         return "admin";
     }
