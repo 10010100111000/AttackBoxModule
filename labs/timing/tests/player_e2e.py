@@ -119,6 +119,8 @@ def check_timing_and_login():
     with opener.open(f"{BASE_URL}/profile.php", timeout=10) as resp:
         profile = resp.read().decode("utf-8")
         assert "js/profile.js" in profile and "Update" in profile, profile
+        for marker in ("bootstrap snippets bootdey", "col-md-9 personal-info", "col-lg-3 control-label", "glyphicon-user"):
+            assert marker in profile, f"Original profile layout marker missing: {marker}"
     print("timing_and_login passed")
     return opener
 
