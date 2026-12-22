@@ -116,6 +116,8 @@ OWASP Web 安全分类不适合直接套到 Linux、Windows、AD 提权上。仍
 
 没有适用名称时应核对可信技术分类或正式资料后再扩充此表，不盲目改用宽泛自造词。
 
+`Consul` 用于实际考核 HashiCorp Consul Agent/HTTP API、服务注册、健康检查或 ACL 配置的 Lab；仅仅在主机上安装 Consul 不足以使用该 Tag。术语与功能边界参照 [Consul 官方文档](https://developer.hashicorp.com/consul/docs/agent)。
+
 ### AI 选取流程与验收
 
 1. **确定考点**：对照该 Challenge 的 Quiz/Flag 和已经实现的利用阶段，选它实际考核的漏洞；不按整台 Lab 的所有组件选，不因 Web 使用 Linux 就自动增加 Linux 类 Tag。
