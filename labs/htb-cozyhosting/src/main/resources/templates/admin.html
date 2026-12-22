@@ -15,8 +15,8 @@
     <div th:if="${param.success}" class="alert alert-success console-alert" role="alert"><i class="bi bi-check-circle"></i><span th:text="${param.success}">Host added.</span></div>
     <div class="row g-3 metric-row">
       <div class="col-md-4"><div class="metric-box"><div class="metric-top"><span>Managed hosts</span><i class="bi bi-hdd-stack"></i></div><strong th:text="${managedHostCount}">1</strong><small>Registered in your workspace</small></div></div>
-      <div class="col-md-4"><div class="metric-box"><div class="metric-top"><span>Platform status</span><i class="bi bi-activity"></i></div><strong class="metric-status"><span></span>Operational</strong><small>Services are responding normally</small></div></div>
-      <div class="col-md-4"><div class="metric-box"><div class="metric-top"><span>Maintenance queue</span><i class="bi bi-calendar-check"></i></div><strong th:text="${#lists.size(hosts)}">1</strong><small>Hosts currently on your list</small></div></div>
+      <div class="col-md-4"><div class="metric-box"><div class="metric-top"><span>Scheduled maintenance</span><i class="bi bi-calendar-check"></i></div><strong th:text="${scheduledCount}">1</strong><small>Approved maintenance windows</small></div></div>
+      <div class="col-md-4"><div class="metric-box"><div class="metric-top"><span>Pending review</span><i class="bi bi-hourglass-split"></i></div><strong th:text="${pendingCount}">0</strong><small>Hosts awaiting review</small></div></div>
     </div>
     <section id="managed-hosts" class="content-panel">
       <div class="panel-heading"><div><h2>Managed hosts</h2><p>Review the servers registered for maintenance.</p></div><a href="/addhost" class="small-action">Add host <i class="bi bi-arrow-up-right"></i></a></div>
