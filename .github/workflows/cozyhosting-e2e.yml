@@ -96,6 +96,23 @@ jobs:
           test "$(wc -c < /tmp/cozy-bootstrap.css)" -gt 10000
           test "$(wc -c < /tmp/cozy-icons.css)" -gt 10000
 
+      - name: Install Playwright Chromium for browser acceptance
+        run: |
+          set -euo pipefail
+          npm install --prefix labs/htb-cozyhosting/tests --no-audit --no-fund
+          labs/htb-cozyhosting/tests/node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Verify desktop and mobile browser experience
+        run: node labs/htb-cozyhosting/tests/browser-smoke.mjs
+
+      - name: Upload browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cozyhosting-browser-smoke
+          path: labs/htb-cozyhosting/tests/artifacts/
+          if-no-files-found: ignore
+
       - name: Verify the exposed Actuator endpoints
         run: |
           set -euo pipefail
