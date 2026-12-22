@@ -10,7 +10,6 @@ from pathlib import Path
 import requests
 
 ROOT = Path(__file__).resolve().parents[3]
-FLAGS = json.loads((ROOT / "labs/heal/flags/releases/0.1.0.json").read_text())["flags"]
 CONTAINER = os.environ.get("HEAL_CONTAINER", "heal-e2e")
 
 
@@ -55,12 +54,14 @@ def main():
     version_file = run("docker", "exec", CONTAINER, "cat", "/var/www/limesurvey/application/config/version.php")
     require("'6.6.4'" in version_file, "LimeSurvey source is not version 6.6.4")
 
-    web_flag = run("docker", "exec", "--user", "www-data", CONTAINER, "cat", "/var/lib/ttp/heal/web.txt")
-    user_flag = run("docker", "exec", "--user", "ron", CONTAINER, "cat", "/home/ron/user.txt")
-    root_flag = run("docker", "exec", CONTAINER, "cat", "/root/root.txt")
-    require(web_flag == FLAGS["web"], "Web Flag differs from the release manifest")
-    require(user_flag == FLAGS["user"], "User Flag differs from the release manifest")
-    require(root_flag == FLAGS["root"], "Root Flag differs from the release manifest")
+    # Internal checks validate placement and permissions only. Flag values are
+    # verified exclusively through the external player path in attack_chain.py.
+    web_meta = run("docker", "exec", CONTAINER, "stat", "-c", "%U:%G %a", "/var/lib/ttp/heal/web.txt")
+    user_meta = run("docker", "exec", CONTAINER, "stat", "-c", "%U:%G %a", "/home/ron/user.txt")
+    root_meta = run("docker", "exec", CONTAINER, "stat", "-c", "%U:%G %a", "/root/root.txt")
+    require(web_meta == "www-data:www-data 640", "Web Flag ownership or mode is incorrect")
+    require(user_meta == "ron:ron 600", "User Flag ownership or mode is incorrect")
+    require(root_meta == "root:root 600", "Root Flag ownership or mode is incorrect")
 
     homepage = requests.get("http://127.0.0.1/", headers={"Host": "heal.ttp"}, timeout=20)
     api = requests.get("http://127.0.0.1/", headers={"Host": "api.heal.ttp"}, timeout=20)
