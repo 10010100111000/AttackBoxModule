@@ -35,17 +35,19 @@ RUN set -eux; yum -y install \
  && httpd -v 2>&1 | grep -q 'Apache/2.4.6' \
  && php -v | grep -q 'PHP 5.4.16' \
  && ssh -V 2>&1 | grep -q 'OpenSSH_7.4p1' \
- && grep -Fq 'AddHandler php5-script .php' /etc/httpd/conf.d/php.conf \
- && grep -Fq 'AddType text/html .php' /etc/httpd/conf.d/php.conf
+ && httpd -M 2>&1 | grep -q 'php5_module' \
+ && grep -Fq 'AddHandler php5-script .php' /etc/httpd/conf.d/zz-networked-php-handler.conf \
+ && grep -Fq 'AddType text/html .php' /etc/httpd/conf.d/zz-networked-php-handler.conf
 
 RUN useradd -m -u 1000 -s /bin/bash guly \
  && passwd -l guly \
  && chmod 0755 /home/guly \
  && mkdir -p /etc/networked
 
-# Keep the CentOS package's original php.conf: AddHandler php5-script .php
-# intentionally interprets a filename containing ".php", including .php.gif.
+# Keep the CentOS package PHP module configuration, then restore Networked's
+# original unanchored handler rule in a separate Apache configuration file.
 COPY config/networked.conf /etc/httpd/conf.d/networked.conf
+COPY config/php-legacy-handler.conf /etc/httpd/conf.d/zz-networked-php-handler.conf
 COPY config/sshd_config /etc/ssh/sshd_config
 
 COPY site/ /var/www/html/
