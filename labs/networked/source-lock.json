@@ -7,7 +7,7 @@
     "difficulty": "Easy",
     "operating_system": "Linux",
     "references": [
-      "https://0xdf.gitlab.io/2019/06/29/htb-networked.html",
+      "https://0xdf.gitlab.io/2019/11/16/htb-networked.html",
       "https://www.hackthebox.com/machines/networked"
     ]
   },
@@ -15,14 +15,22 @@
     "upstream_repository": "https://github.com/artikrh/HackTheBox/tree/930bd6bfb167f98d609933661dff234b21772b3b/Networked/files/www",
     "upstream_commit": "930bd6bfb167f98d609933661dff234b21772b3b",
     "license": "MIT",
-    "reused_files": ["index.php", "lib.php", "photos.php", "upload.php"],
+    "reused_files": [
+      "index.php",
+      "lib.php",
+      "photos.php",
+      "upload.php"
+    ],
     "note": "Original minimal PHP application reused from a public source mirror."
   },
   "system_scripts": {
     "upstream_repository": "https://github.com/thomaslaurenson/trophyroom/tree/a8130256326d3a7fd2d4bea2833135c73973ca9e/hackthebox/networked/files",
     "upstream_commit": "a8130256326d3a7fd2d4bea2833135c73973ca9e",
     "license": "MIT",
-    "reused_files": ["check_attack.php", "changename.sh"],
+    "reused_files": [
+      "check_attack.php",
+      "changename.sh"
+    ],
     "note": "The cron checker is reused. The public changename.sh source fragment is completed with its original ifcfg-guly here-document preamble and validated through CentOS network-scripts."
   },
   "runtime": {
@@ -37,7 +45,10 @@
       "network_scripts": "CentOS 7 initscripts/network-scripts",
       "php_handler": "Package-provided AddHandler php5-script .php"
     },
-    "ports": [22, 80],
+    "ports": [
+      22,
+      80
+    ],
     "host_mapping_required": false
   },
   "attack_path": [
