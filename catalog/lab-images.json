@@ -1028,6 +1028,18 @@
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
+      "slug": "mailroom",
+      "path": "labs/mailroom",
+      "dockerfile": "labs/mailroom/Dockerfile",
+      "status": "unpublished",
+      "published_image": null,
+      "published_image_immutable_tag": null,
+      "published_image_digest": null,
+      "published_image_version": null,
+      "published_image_history": [],
+      "image_migration_status": "pending"
+    },
+    {
       "slug": "nibbles",
       "path": "labs/nibbles",
       "dockerfile": "labs/nibbles/Dockerfile",
