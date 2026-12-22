@@ -18,6 +18,7 @@
     "mysql": "TTP{footprinting_mysql_1e72d4}",
     "postgres": "TTP{footprinting_postgres_7a2f1c}",
     "telnet": "TTP{footprinting_telnet_4f82b9}",
-    "rsh": "TTP{footprinting_rsh_6c91e4}"
+    "rsh": "TTP{footprinting_rsh_6c91e4}",
+    "finger": "TTP{footprinting_finger_3d91a7}"
   }
 }
