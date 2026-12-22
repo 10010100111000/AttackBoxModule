@@ -28,6 +28,7 @@ RUN set -eux; \
     mkdir -p /etc/apache2/mods-available; \
     make install; \
     install -D -m 0644 php.ini-production /opt/php-build/php.ini; \
+    printf '%s\\n' 'mysqli.default_socket=/run/mysqld/mysqld.sock' 'pdo_mysql.default_socket=/run/mysqld/mysqld.sock' >> /opt/php-build/php.ini; \
     php -r 'if (PHP_VERSION !== "7.3.33") { exit(1); }'; \
     php -m | grep -qi '^exif$'; \
     php -m | grep -qi '^mysqli$'; \
@@ -60,7 +61,37 @@ RUN set -eux; \
     test "$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION.".".PHP_RELEASE_VERSION;')" = "7.3.33"; \
     php -m | grep -qi '^exif$'; \
     php -m | grep -qi '^mysqli$'; \
-    php -m | grep -qi '^pdo_mysql$'; \
+    php -m | grep -qi '^pdo_mysqlCOPY app/ /var/www/Magic/
+COPY config/ /opt/magic-config/
+COPY scripts/ /opt/magic/
+COPY flags/ /opt/magic-flags/
+RUN set -eux; \
+    g++ -std=c++11 -O2 -Wall -Wextra -o /bin/sysinfo /opt/magic/sysinfo.cpp; strip /bin/sysinfo; \
+    groupadd -f users; useradd -m -s /bin/bash theseus; usermod -aG users theseus; \
+    echo 'theseus:Th3s3usW4sK1ng' | chpasswd; \
+    install -o theseus -g theseus -m 0400 /opt/magic-flags/user.txt /home/theseus/user.txt; \
+    install -o root -g root -m 0600 /opt/magic-flags/root.txt /root/root.txt; \
+    install -d -o www-data -g www-data -m 0700 /var/www/Magic-private; \
+    install -o www-data -g www-data -m 0400 /opt/magic-flags/web.txt /var/www/Magic-private/web.flag; \
+    chown -R root:root /var/www/Magic; \
+    install -d -o www-data -g www-data -m 0775 /var/www/Magic/images/uploads; \
+    chown www-data:www-data /var/www/Magic/.htaccess; chmod 0755 /var/www/Magic/.htaccess; \
+    chown root:users /bin/sysinfo; chmod 4750 /bin/sysinfo; \
+    install -o root -g root -m 0600 /opt/magic/sysinfo.cpp /root/info.c; \
+    cp /opt/magic-config/apache.conf /etc/apache2/sites-available/magic.conf; \
+    cp /opt/magic-config/mysql.cnf /etc/mysql/mysql.conf.d/zz-magic.cnf; \
+    cp /opt/magic-config/sshd_config /etc/ssh/sshd_config; \
+    cp /opt/magic-config/supervisord.conf /etc/supervisor/supervisord.conf; \
+    a2ensite magic; \
+    test "$(stat -c '%U:%G:%a' /bin/sysinfo)" = "root:users:4750"; \
+    rm -rf /opt/magic-flags; chmod 0700 /opt/magic
+EXPOSE 22 80
+HEALTHCHECK --interval=20s --timeout=8s --start-period=90s --retries=5 CMD ["/opt/magic/healthcheck.sh"]
+WORKDIR /var/www/Magic
+ENTRYPOINT ["/opt/magic/entrypoint.sh"]
+; \
+    php -i | grep -F 'mysqli.default_socket => /run/mysqld/mysqld.sock'; \
+    php -i | grep -F 'pdo_mysql.default_socket => /run/mysqld/mysqld.sock'; \
     apache2ctl -t
 COPY app/ /var/www/Magic/
 COPY config/ /opt/magic-config/
