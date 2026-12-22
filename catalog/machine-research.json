@@ -111,6 +111,7 @@
     "items": [
       {
         "id": "networked",
+        "slug": "networked",
         "name": "Networked",
         "platform": "HTB",
         "status": "in_progress",
@@ -118,7 +119,7 @@
         "branch": "feat/networked-lab",
         "source_lock": "labs/networked/source-lock.json",
         "challenge": "challenges/networked/Networked.md",
-        "note": "Original source reuse; complete Web/User/Root chain and visual/browser acceptance pending."
+        "note": "Original source reuse; complete Web/User/Root chain and browser acceptance pending."
       },
       {
         "platform": "htb",
@@ -14046,24 +14047,34 @@
   },
   "selected_next_new_lab": {
     "platform": "Hack The Box",
+    "id": "networked",
+    "slug": "networked",
+    "name": "Networked",
     "machine": "Networked",
     "lab_id": "networked",
     "branch": "feat/networked-lab",
     "status": "in_progress",
+    "source_url": "https://www.hackthebox.com/machines/networked",
+    "writeup_url": "https://0xdf.gitlab.io/2019/11/16/htb-networked.html",
     "source_lock": "labs/networked/source-lock.json",
     "challenge": "challenges/networked/Networked.md",
     "scope": "One integrated Challenge covering the original Web -> User -> Root chain; no separate privilege-escalation-only Challenge.",
-    "note": "Original PHP pages and cron checker are reused; package-default PHP handler and CentOS network-scripts are being validated in Docker."
+    "note": "Original PHP pages and cron checker are reused; package-default PHP handler and CentOS network-scripts behavior are under Docker/E2E validation."
   },
   "active_lab": {
     "platform": "Hack The Box",
+    "id": "networked",
+    "slug": "networked",
+    "name": "Networked",
     "machine": "Networked",
     "lab_id": "networked",
     "branch": "feat/networked-lab",
     "status": "in_progress",
+    "source_url": "https://www.hackthebox.com/machines/networked",
+    "writeup_url": "https://0xdf.gitlab.io/2019/11/16/htb-networked.html",
     "source_lock": "labs/networked/source-lock.json",
     "challenge": "challenges/networked/Networked.md",
     "scope": "One integrated Challenge covering the original Web -> User -> Root chain; no separate privilege-escalation-only Challenge.",
-    "note": "Original PHP pages and cron checker are reused; package-default PHP handler and CentOS network-scripts are being validated in Docker."
+    "note": "Original PHP pages and cron checker are reused; package-default PHP handler and CentOS network-scripts behavior are under Docker/E2E validation."
   }
 }
