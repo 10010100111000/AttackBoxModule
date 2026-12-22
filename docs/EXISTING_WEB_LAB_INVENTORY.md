@@ -58,6 +58,7 @@
 | Forge | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46298078823) | 单靶机五道复用 Challenge、四枚独立版本化 Flag：真实重定向 SSRF 读取内部公告 Flag；第二层 urllib FTP 读取 ftp.txt Flag；FTP chroot 内的 SSH 私钥登录后读取 user.txt Flag；sudo Python pdb 提取 Root Flag；另有综合题。镜像 92,356,422 bytes，运行内存 35.96 MiB，61 PIDs。只交付靶机镜像。 |
 | Funnel | [历史 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46305308041) / [复审 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/48907548426) | 单靶机真实服务及数据库 Flag 网络验收通过；复审检查公开文档、预期账户认证、数据库监听边界和 Flag 一致性。保留单一版本化 Flag；独立候选身份发现不在该次测试范围内。 |
 | Forgot | [两 Flag 独立玩家完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/48474124125) | 单一 Ubuntu 20.04 Linux Docker 目标；Host Header 密码重置回调 → Varnish Web Cache Deception / 管理员会话泄露 → Diego SSH User Flag → TensorFlow 2.6.3 ML 审查脚本 Root Flag。两枚精确 Flag 与 Manifest、Challenge 答案一致；正常业务、外部重置回调、缓存匿名/管理员对照、TensorFlow 2.6.4 修复负向对照及重启持久性全部通过。镜像 614,384,547 bytes，稳态 430.0 MiB / 262 PIDs。原 Flask 源码未公开，重建边界见 SOURCE-LOCK；未发布 GHCR，Worker 部署不在本次验收范围。 / [Catalog E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/49418891325) |
+| FriendZone | [完整外部玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/50990839465) | 单一 Alpine 3.20 目标；DNS AXFR、SMB 139/445、FTP friend 认证、HTTPS 多 VHost、PHP LFI/RCE as www-data、mysql_data.conf 凭据枢轴、SSH friend/User Flag、Python os.py/root cron/Root Flag。www-data 无法读取 friend 的 0600 User Flag；正常业务、权限边界、重启与清理均通过。原版 Ubuntu/PHP/Python 版本及 Cron 周期差异已披露。 |
 | Gavel | [4-Flag independent E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46954403407) | 单目标、独立非 root 攻击端依次通过 PDO sort SQLi 读取数据库 Flag 01、Runkit `www-data` Web Flag、PTY 认证 `su` User Flag、原生 `gaveld` `RULE_PATH` Root Flag；四枚版本化 Flag 与镜像种子、累计 Challenge 答案一致。原始 ELF 未公开，原生工具仍属于协议/行为重建，不冒充原始二进制。 / [Catalog E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/49448879117) |
 | Guardian | [七枚 Flag 独立玩家完整攻击链与工程回归](https://github.com/10010100111000/AttackBoxModule/actions/runs/48360842517) | 单一 Ubuntu 22.04 Linux Docker 目标；学生门户 → Gitea 源码与凭据 → XLSX 存储型 XSS / Chromium → 讲师会话 → 管理员公告审阅 → PHP Filter Chain / www-data → Jamil SSH → Mark Python import → safeapache2ctl / Root。七枚 Flag 均由独立非 root 玩家在连续攻击链中取得并与 Manifest 精确比对；正常业务、课程隔离、公告审批、重启持久性、包版本和漏洞修复对照全部通过。镜像 970,726,267 bytes，稳态内存 576.6 MiB / 127 PIDs。Web Curriculum 与 Writeup consistency 均通过。Guardian 目标验收完成。 |
 | Goodgames | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46011059390) / [Catalog E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/49447397604) |
@@ -115,7 +116,6 @@
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
-| `friendzone` | `web` | `labs/friendzone` | pending | 本地全链路 E2E 已通过；待 PR CI 完成后更新为 `passed` |
 
 > 当前快照：2026-12-12，已同步 main `b1855b5558e1f6e4b6a3a011d047423a2b524306`。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
