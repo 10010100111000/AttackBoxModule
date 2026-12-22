@@ -12,6 +12,10 @@ SNMP_FLAG='TTP{footprinting_snmp_3a80d2}'
 REDIS_FLAG='TTP{footprinting_redis_1c72f0}'
 MEMCACHED_FLAG='TTP{footprinting_memcached_5b84e3}'
 WEBDAV_FLAG='TTP{footprinting_webdav_8d10b4}'
+SMTP_FLAG='TTP{footprinting_smtp_4d81a7}'
+IMAP_FLAG='TTP{footprinting_imap_7c20b5}'
+POP3_FLAG='TTP{footprinting_pop3_9a31e6}'
+LDAP_FLAG='TTP{footprinting_ldap_2f64c8}'
 
 ftp_listing="$(curl --fail --silent --show-error "ftp://${HOST}/public/")"
 grep -Fq "$FTP_FLAG" <<<"$ftp_listing"
@@ -62,5 +66,21 @@ if ! grep -Fq "$WEBDAV_FLAG" <<<"$dav_listing_decoded"; then
 fi
 grep -q 'HTTP_STATUS:207' <<<"$dav_listing"
 echo "PASS WebDAV: PROPFIND resource enumeration"
+
+smtp_output="$(printf 'QUIT\\r\\n' | nc -w 3 "$HOST" 25)"
+grep -Fq "$SMTP_FLAG" <<<"$smtp_output"
+echo "PASS SMTP: service banner inspection"
+
+imap_output="$(curl --silent --show-error --user 'guest:12345' "imap://$HOST/INBOX")"
+grep -Fq "$IMAP_FLAG" <<<"$imap_output"
+echo "PASS IMAP: authenticated mailbox retrieval"
+
+pop3_output="$(curl --silent --show-error --user 'admin:password' "pop3://$HOST/1")"
+grep -Fq "$POP3_FLAG" <<<"$pop3_output"
+echo "PASS POP3: authenticated message retrieval"
+
+ldap_output="$(ldapsearch -x -H "ldap://$HOST" -b 'dc=northstar,dc=ttp' '(uid=guest)' description)"
+grep -Fq "$LDAP_FLAG" <<<"$ldap_output"
+echo "PASS LDAP: anonymous directory attribute query"
 
 echo "FOOTPRINTING_ALL_SERVICE_FLAGS=PASS"
