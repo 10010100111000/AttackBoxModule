@@ -292,7 +292,7 @@ FTP、SSH、Telnet、DNS、SMTP、IMAP、POP3、SMB/Samba、rsync、TFTP、SNMP�
 
 ### B 组：先做可行性验证，再决定是否纳入
 
-- **NFS**：真实 NFS Server 依赖宿主机内核 NFS 模块，常见容器方案需要 `CAP_SYS_ADMIN` 或 privileged。当前平台不应为了 NFS 给靶机开放特权或宿主机挂载。先确认生产 Worker 的目标容器权限；不能在既定隔离边界内安全运行就暂缓，不做用户态假 NFS。
+- **NFS**：不使用依赖宿主机内核 NFS Server 模块的 `nfs-kernel-server`，因为当前目标容器没有额外 Capabilities。优先验证真实用户态实现 `NFS-Ganesha`（Debian Bookworm 有 `nfs-ganesha` 与 VFS FSAL 包）；如果固定端口和外部 E2E 可行，则作为正式 NFS 服务纳入。它是完整 NFS 服务端，不是假协议。
 - **distccd**：Metasploitable 2 的代表性服务；需要固定真实版本、限制服务运行身份，并确认外部操作只影响靶机容器。
 - **R-services**：先确定究竟选 rlogin、rsh 还是 rexec；每个真正开放的协议都必须有自己的 Flag，避免为了开 512/513/514 而无目标地同时运行三个服务。
 - **RMI**：需要 JVM 和真实 Registry/Remote Object，资源开销及维护复杂度高于轻量守护进程。
@@ -423,7 +423,7 @@ FTP、SSH、Telnet、DNS、SMTP、IMAP、POP3、SMB/Samba、rsync、TFTP、SNMP�
 - **RMI**：只有在 JVM 内存开销满足默认目标预算、且 Registry/Object 有真实交互目标时才纳入。
 - **VNC**：只有桌面访问本身具有教学意义，且 Xvfb/窗口管理器/VNC 的资源实测可接受时才纳入。
 - **AJP**：需要真实 Tomcat Connector，且要有独立 AJP 协议 Flag；不能依赖普通 HTTP 访问替代。
-- **NFS**：当前目标容器权限不支持所需的 NFS Server 运行方式，第一版排除。不能用假服务或改变 Worker 隔离策略来凑覆盖。
+- **NFS（内核服务端）**：当前目标容器权限不支持常见内核 NFS Server 运行方式，第一版不使用 `nfs-kernel-server`。但新增研究 `NFS-Ganesha` 用户态服务端候选；它是真实 NFS 协议实现，不要求把内核 NFS Server 塞进容器。需要验证 VFS FSAL、固定端口、NFSv3/v4 访问、资源开销和外部客户端 E2E，验证通过后可纳入。
 
 ### 继续排除
 
@@ -536,3 +536,19 @@ Windows RDP、WinRM、AD/Kerberos、IPMI、Oracle TNS、MSSQL。它们不属于�
 - 工具考察必须服务于真实协议操作：例如 Nmap 做发现和版本识别，dig 做 DNS 查询/AXFR，smbclient 做共享交互，ldapsearch 做目录查询，snmpwalk 做 OID 枚举，Hydra 做有限在线认证审计，John/Hashcat 做可获取 Hash 的离线分析。
 - 工具输出必须能支持学员做出下一步判断，不能只要求机械运行命令或记忆参数。
 - 如果某项工具在平台 AttackBox 上以后确实不可用，那属于 AttackBox 工具环境的独立问题，不改变靶机服务端的实现范围，也不允许把攻击工具塞进靶机来解决。
+
+
+## 26. NFS 用户态服务端重新评估
+
+先前将 NFS 整体排除过于绝对。当前容器不具备运行内核 NFS Server 所需的额外权限，但 NFS 协议并不只有内核服务端一种实现。
+
+Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空间的 NFS Server，并提供 VFS 等后端模块。它可以通过 VFS FSAL 导出普通目录，不需要把宿主机 NFS 内核服务端或 `CAP_SYS_ADMIN` 暴露给目标容器。
+
+- 组件候选：`nfs-ganesha` + `nfs-ganesha-vfs`。
+- 协议目标：先做 NFSv4（固定 TCP 2049），确认客户端能枚举导出、访问目录和读取独立 Flag。
+- 若要覆盖 NFSv3，再评估 rpcbind/mountd 的固定端口和 UDP/TCP 行为；不要默认把动态 RPC 端口全部开放。
+- Flag 放在 NFS Export 中专用文件内容或文件名；独立于 SMB/FTP/rsync，不依赖其他服务凭据。
+- 必须用外部 NFS 客户端做 E2E；不能只检查 Ganesha 进程存活。
+- 若 NFS-Ganesha 的资源或配置成本不合理，则暂缓，不退回特权内核 NFS 方案。
+
+来源：[Debian Bookworm - NFS-Ganesha package](https://packages.debian.org/bookworm/net/nfs-ganesha)；[Debian source package and VFS backend](https://packages.debian.org/source/bookworm/nfs-ganesha)。
