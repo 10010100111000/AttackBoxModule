@@ -11,11 +11,11 @@ on:
       - "catalog/lab-images.json"
       - "catalog/web-curriculum.json"
       - "catalog/web-competencies.json"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+      - "docs/LAB_SKILL_COVERAGE.md"
       - "scripts/validate_lab_image_catalog.py"
       - "scripts/validate_web_curriculum.py"
       - "scripts/generate_lab_skill_coverage.py"
-      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
-      - "docs/LAB_SKILL_COVERAGE.md"
       - ".github/workflows/cozyhosting-e2e.yml"
   pull_request:
     branches: [main]
@@ -27,6 +27,8 @@ on:
       - "catalog/lab-images.json"
       - "catalog/web-curriculum.json"
       - "catalog/web-competencies.json"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+      - "docs/LAB_SKILL_COVERAGE.md"
       - "scripts/validate_lab_image_catalog.py"
       - "scripts/validate_web_curriculum.py"
       - "scripts/generate_lab_skill_coverage.py"
@@ -61,35 +63,64 @@ jobs:
           docker build --pull --progress=plain -t ttp-cozyhosting-target:e2e -f labs/htb-cozyhosting/Dockerfile labs/htb-cozyhosting
           docker build --pull --progress=plain -t ttp-cozyhosting-attacker:e2e -f labs/htb-cozyhosting/tests/Dockerfile labs/htb-cozyhosting/tests
 
-      - name: Smoke normal website, login, Actuator and service boundaries
+      - name: Start fresh smoke instance
         run: |
           set -euo pipefail
           docker run -d --name cozy-smoke \
             -p 127.0.0.1:18080:80 -p 127.0.0.1:12222:22 \
             ttp-cozyhosting-target:e2e
+
+      - name: Wait for the real web and database services
+        run: |
+          set -euo pipefail
           ready=0
           for attempt in $(seq 1 40); do
             if curl --max-time 3 -fsS http://127.0.0.1:18080/actuator/health | grep -q '"status":"UP"'; then
               ready=1
               break
             fi
-            if [ $((attempt % 10)) -eq 0 ]; then docker logs --tail 60 cozy-smoke || true; fi
+            if [ $((attempt % 10)) -eq 0 ]; then
+              echo "Waiting for CozyHosting services (attempt $attempt/40)"
+              docker logs --tail 80 cozy-smoke || true
+            fi
             sleep 2
           done
           if [ "$ready" != 1 ]; then
-            docker logs cozy-smoke
+            docker logs --tail 250 cozy-smoke
             exit 1
           fi
-          curl --max-time 15 -fsS http://127.0.0.1:18080/ | grep -F "Hosting that feels"
-          curl --max-time 15 -fsS http://127.0.0.1:18080/login | grep -F 'name="username"'
-          curl --max-time 15 -fsS http://127.0.0.1:18080/actuator/beans | grep -F "application"
-          curl --max-time 15 -fsS http://127.0.0.1:18080/actuator/env | grep -F "spring.datasource.url"
-          curl --max-time 15 -fsS http://127.0.0.1:18080/actuator/mappings | grep -F "/executessh"
-          curl --max-time 15 -fsS http://127.0.0.1:18080/actuator/sessions | grep -F "kanderson"
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/admin)" = "401"
+
+      - name: Verify public landing page and login
+        run: |
+          set -euo pipefail
+          curl --max-time 10 -fsS http://127.0.0.1:18080/ | grep -F "Hosting that feels"
+          curl --max-time 10 -fsS http://127.0.0.1:18080/login | grep -F 'name="username"'
+
+      - name: Verify the exposed Actuator endpoints
+        run: |
+          set -euo pipefail
+          curl --max-time 15 -fsS http://127.0.0.1:18080/actuator/beans -o /tmp/cozy-beans.json
+          grep -F "application" /tmp/cozy-beans.json
+          curl --max-time 15 -fsS http://127.0.0.1:18080/actuator/env -o /tmp/cozy-env.json
+          grep -F "spring.datasource.url" /tmp/cozy-env.json
+          curl --max-time 15 -fsS http://127.0.0.1:18080/actuator/mappings -o /tmp/cozy-mappings.json
+          grep -F "/executessh" /tmp/cozy-mappings.json
+          curl --max-time 15 -fsS http://127.0.0.1:18080/actuator/sessions -o /tmp/cozy-sessions.json
+          grep -F "kanderson" /tmp/cozy-sessions.json
+
+      - name: Verify the dashboard and database stay private
+        run: |
+          set -euo pipefail
+          test "$(curl --max-time 10 -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/admin)" = "401"
           test -z "$(docker port cozy-smoke 5432/tcp)"
           test -z "$(docker port cozy-smoke 8080/tcp)"
           docker stats --no-stream cozy-smoke --format 'CozyHosting target memory={{.MemUsage}} pids={{.PIDs}}'
+
+      - name: Diagnose smoke failure
+        if: failure()
+        run: |
+          docker logs --tail 250 cozy-smoke 2>/dev/null || true
+          docker inspect cozy-smoke --format 'state={{.State.Status}} exit={{.State.ExitCode}}' 2>/dev/null || true
 
       - name: Clean smoke instance
         if: always()
@@ -109,11 +140,14 @@ jobs:
               ready=1
               break
             fi
-            if [ $((attempt % 10)) -eq 0 ]; then docker logs --tail 60 cozy-target || true; fi
+            if [ $((attempt % 10)) -eq 0 ]; then
+              echo "Waiting for internal CozyHosting target (attempt $attempt/40)"
+              docker logs --tail 80 cozy-target || true
+            fi
             sleep 2
           done
           if [ "$ready" != 1 ]; then
-            docker logs cozy-target
+            docker logs --tail 250 cozy-target
             exit 1
           fi
           WEB_FLAG="$(python3 -c 'import json; print(json.load(open("labs/htb-cozyhosting/flags/releases/0.1.0.json"))["flags"]["web"])')"
@@ -127,7 +161,7 @@ jobs:
             -e COZY_EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
             ttp-cozyhosting-attacker:e2e
 
-      - name: Diagnostics on failure
+      - name: Diagnostics on full-chain failure
         if: failure()
         run: |
           docker logs --tail 250 cozy-target 2>/dev/null || true
