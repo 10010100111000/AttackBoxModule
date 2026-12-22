@@ -1,6 +1,6 @@
 FROM debian:bookworm-slim
 ENV DEBIAN_FRONTEND=noninteractive
-RUN apt-get update && apt-get install -y --no-install-recommends apache2 bind9 openssh-server vsftpd samba rsync tftpd-hpa snmpd redis-server memcached supervisor procps bash ca-certificates \
+RUN apt-get update && apt-get install -y --no-install-recommends apache2 bind9 bind9-utils openssh-server vsftpd samba rsync tftpd-hpa snmpd redis-server memcached supervisor procps bash ca-certificates \
  && a2enmod dav dav_fs \
  && rm -rf /var/lib/apt/lists/* /var/www/html/* \
  && useradd --create-home --shell /bin/bash test \
