@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-22",
-  "main_snapshot_commit": "e2d14ac28a3f223804d36cf5a3def12b1024792d",
+  "main_snapshot_commit": "3f25e676c1b70a6c885b66ce1d0f5289c9cb8723",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -4287,6 +4287,55 @@
       "e2e_ci_workflow": ".github/workflows/pc-e2e.yml",
       "e2e_ci_commit": "d2f02e4482c39de03c3d3f45fd54ffda4ff719a3",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51057913891"
+    },
+    {
+      "id": "networked",
+      "path": "labs/networked",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "file_upload",
+      "secondary_categories": [
+        "information_disclosure",
+        "command_injection"
+      ],
+      "validated_skills": [
+        "file_upload.extension-bypass",
+        "file_upload.parser-mismatch",
+        "file_upload.polyglot",
+        "information_disclosure.backup-files",
+        "command_injection.basic-rce"
+      ],
+      "implemented_skills": [
+        "file_upload.extension-bypass",
+        "file_upload.parser-mismatch",
+        "file_upload.polyglot",
+        "information_disclosure.backup-files",
+        "command_injection.basic-rce"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51074428064",
+      "note": "HTB Networked 0.1.0 reconstructed from pinned MIT-licensed PHP/cron source mirrors on CentOS 7.9.2009. Browser normal upload/gallery acceptance and one uninterrupted external-player Web -> apache -> guly cron -> sudo/ifup -> root E2E passed. Three Flags match the release Manifest and integrated Challenge. Web Flag is an additional TryToPwn checkpoint, not an original HTB Flag.",
+      "variant_profile": {
+        "technology": "CentOS 7.9.2009, Apache 2.4.6, PHP 5.4.16, OpenSSH 7.4p1, cronie, initscripts/network-scripts",
+        "initial_discovery": "HTTP FaceMash homepage, unlinked upload/gallery pages and public source archive",
+        "key_constraint_or_mechanism": "Original unanchored AddHandler php5-script .php compatibility rule executes .php.gif uploads; cron filename shell injection; sudo changename.sh PROXY_METHOD config injection through real /sbin/ifup",
+        "attack_path": "Public backup archive -> GIF/PHP upload -> apache Web Flag -> guly cron filename injection -> User Flag -> sudo changename.sh -> ifup -> Root Flag",
+        "incremental_learning_value": "One continuous, realistic chain combining source disclosure, file upload parser/handler mismatch, scheduled filename handling and legacy network-scripts configuration loading",
+        "confidence": "Pinned original PHP and cron source, real CentOS package PHP module, original unanchored handler compatibility rule, Cronie and initscripts ifup verified by browser and full external-player E2E."
+      },
+      "skill_mapping_stage": "full_chain_web_user_root_e2e_passed",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/networked-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51074428064",
+      "e2e_ci_commit": "4ac7d3f3ac5a4b6b2675acd917cba6d61a3c652f",
+      "challenge_path": "challenges/networked/Networked.md",
+      "source_lock": "labs/networked/source-lock.json",
+      "name": "Networked",
+      "title": "Networked",
+      "slug": "networked",
+      "machine_name": "Networked",
+      "source_url": "https://www.hackthebox.com/machines/networked",
+      "writeup_url": "https://0xdf.gitlab.io/2019/11/16/htb-networked.html"
     }
   ],
   "backlog": [

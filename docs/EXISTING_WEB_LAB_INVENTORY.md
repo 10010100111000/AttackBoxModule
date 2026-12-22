@@ -31,6 +31,7 @@
 <!-- END GENERATED WEB COVERAGE SUMMARY -->
 
 ## 已通过 E2E（统一或 Lab 专用）
+| Networked | [浏览器与独立玩家完整 Web → User → Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51074428064) / [内容与 Flag 合约](https://github.com/10010100111000/AttackBoxModule/actions/runs/51074428188) | HTB Networked；真实 PHP 上传处理差异、guly Cron 文件名命令注入、sudo PROXY_METHOD / ifup Root。Web/User/Root 三枚 Manifest Flag 一致；桌面 Chromium 正常上传与图库通过。 |
 | PC | [完整外部玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51057913891) | gRPC Reflection → SQLite UNION → SSH User → SSH 本地转发 → pyLoad CVE-2023-0297 Root；两枚 Flag、容器重启、Seed 幂等及回环服务边界全部通过。镜像 96,945,322 bytes。 |
 | GreenHorn | [Web-only full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51054017618) | Pluck CMS 4.7.18 + Gitea 1.21.11；公开源码/SHA-512 摘要、管理员认证、真实 ZIP 模块上传、www-data PHP 执行、Web Flag、正常业务与重启持久性全部通过。仅 Web 阶段，不含 SSH/User/PDF/Depix/Root。 |
 | Stocker | [主分支完整 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51055655194) / [GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/51056686091) | **已合并 PR #383 并发布。** NoSQL operator bypass → Puppeteer/Chromium PDF HTML/JavaScript 与本地源码读取 → SSH User → sudo Node.js wildcard Root；两枚 Flag、订单重启持久性、Docker Healthcheck 均通过。GHCR `stocker-v1.0.0`；不可变标签 `stocker-sha-3ef40f08e3e9`；digest `sha256:cc6bb5022c4a3286db7e9893aaac096c67ac6465d1fc0f9405fc097a57a43ec9`。原应用源码未确认公开，属于证据驱动重建。 |
@@ -142,7 +143,7 @@
 
 ## 下一步
 
-**当前 catalog 共 82 台 Lab，82 台已有对应范围的 E2E 通过证据。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
+**当前 catalog 共 86 台 Lab，86 台已有对应范围的 E2E 通过证据。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
 
 ## Race 发布门槛
 

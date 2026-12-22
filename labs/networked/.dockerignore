@@ -1,0 +1,4 @@
+tests/
+source-lock.json
+UPSTREAM-NOTICES.md
+*.md

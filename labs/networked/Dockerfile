@@ -24,7 +24,7 @@ gpgcheck=1
 gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-CentOS-7
 EOF
 RUN set -eux; yum -y install \
-      httpd php php-cli openssh-server sudo cronie \
+      httpd php php-cli openssh-server openssh-clients sudo cronie \
       initscripts python curl tar procps-ng iproute \
  && yum clean all \
  && rm -rf /var/cache/yum \
@@ -34,20 +34,22 @@ RUN set -eux; yum -y install \
  && php -m | grep -qi '^fileinfo$' \
  && httpd -v 2>&1 | grep -q 'Apache/2.4.6' \
  && php -v | grep -q 'PHP 5.4.16' \
- && ssh -V 2>&1 | grep -q 'OpenSSH_7.4p1' \
- && httpd -M 2>&1 | grep -q 'php5_module' \
- && grep -Fq 'AddHandler php5-script .php' /etc/httpd/conf.d/zz-networked-php-handler.conf \
- && grep -Fq 'AddType text/html .php' /etc/httpd/conf.d/zz-networked-php-handler.conf
+ && ssh -V 2>&1 | grep -q 'OpenSSH_7.4p1'
 
 RUN useradd -m -u 1000 -s /bin/bash guly \
  && passwd -l guly \
  && chmod 0755 /home/guly \
  && mkdir -p /etc/networked
 
-# Keep the CentOS package's original php.conf: AddHandler php5-script .php
-# intentionally interprets a filename containing ".php", including .php.gif.
+# Keep the CentOS package PHP module configuration, then restore Networked's
+# original unanchored handler rule in a separate Apache configuration file.
 COPY config/networked.conf /etc/httpd/conf.d/networked.conf
 COPY config/php-legacy-handler.conf /etc/httpd/conf.d/zz-networked-php-handler.conf
+RUN set -eux; \
+    httpd -M 2>&1 | grep -q 'php5_module'; \
+    grep -Fq 'AddHandler php5-script .php' /etc/httpd/conf.d/zz-networked-php-handler.conf; \
+    grep -Fq 'AddType text/html .php' /etc/httpd/conf.d/zz-networked-php-handler.conf; \
+    httpd -t
 COPY config/sshd_config /etc/ssh/sshd_config
 
 COPY site/ /var/www/html/
@@ -79,7 +81,7 @@ RUN set -eux; \
     chown root:root /usr/local/sbin/changename.sh; \
     chmod 0755 /usr/local/sbin/changename.sh; \
     printf '%s\n' '*/3 * * * * php /home/guly/check_attack.php' > /home/guly/crontab.guly; \
-    chown guly:guly /home/guly/crontab.guly; \
+    chown root:root /home/guly/crontab.guly; \
     chmod 0644 /home/guly/crontab.guly; \
     printf '%s\n' '*/3 * * * * php /home/guly/check_attack.php' > /var/spool/cron/guly; \
     chown guly:guly /var/spool/cron/guly; \
@@ -93,7 +95,7 @@ RUN set -eux; \
     php -l /var/www/html/upload.php; \
     php -l /home/guly/check_attack.php; \
     bash -n /usr/local/sbin/changename.sh; \
-    rpm -q httpd php openssh-server cronie initscripts
+    rpm -q httpd php openssh-server openssh-clients cronie initscripts
 
 COPY scripts/entrypoint.sh /usr/local/bin/networked-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/networked-healthcheck
