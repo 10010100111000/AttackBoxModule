@@ -71,10 +71,10 @@
       "by_status": {
         "candidate_recorded": 77,
         "existing_lab": 51,
-        "not_reviewed": 203,
+        "not_reviewed": 202,
         "completed": 3,
         "merged_main_ghcr_published": 2,
-        "e2e_passed_pending_merge": 4,
+        "e2e_passed_pending_merge": 5,
         "implementation_in_progress": 1
       }
     },
@@ -5001,13 +5001,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "14 Jan 2023",
-        "status": "not_reviewed",
+        "status": "e2e_passed_pending_merge",
         "existing_lab_id": null,
-        "priority": null,
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "high",
+        "selection_note": "HTB Easy Web-to-Root target. Distinct MongoDB NoSQL operator login bypass, server-side Chromium PDF HTML/JavaScript execution and local source disclosure. Single Ubuntu 20.04 container preserves Nginx, Express, MongoDB, Puppeteer and SSH. Original custom app source unavailable; reconstruction boundary documented. Final implementation full external player-path E2E and post-restart business persistence passed; awaiting merge and main-branch image publication.",
         "tags": [
           "ubuntu",
           "ffuf",
@@ -5026,7 +5026,31 @@
           "pdf",
           "file-read"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2023/06/24/htb-stocker.html"
+        "writeup_url": "https://0xdf.gitlab.io/2023/06/24/htb-stocker.html",
+        "branch": "lab/htb-stocker-release",
+        "source_lock": "labs/stocker/SOURCE-LOCK.md",
+        "merge_status": "e2e_passed_pending_merge",
+        "challenges": [
+          "stocker-user",
+          "stocker-root"
+        ],
+        "implementation_evidence": {
+          "workflow": "https://github.com/10010100111000/AttackBoxModule/actions/workflows/stocker-e2e.yml",
+          "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51052200493",
+          "ci_commit": "b7274b60864fb0b0209dc212fe97078b0592ff74",
+          "status": "full_chain_e2e_passed_pending_merge",
+          "ci_scope": "Fresh isolated target; external player verifies public site and Host discovery, real MongoDB NoSQL operator login bypass, normal catalog/order/PDF workflow, Chromium JavaScript execution and local source disclosure, SSH angoose User Flag, sudo Node.js wildcard Root Flag, and a persisted order retrieved through a fresh application session after container restart.",
+          "flags": [
+            "user",
+            "root"
+          ],
+          "challenges": [
+            "stocker-user",
+            "stocker-root"
+          ],
+          "ghcr_published": false,
+          "worker_deployed": false
+        }
       },
       {
         "id": "soccer",
