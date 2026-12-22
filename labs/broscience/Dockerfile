@@ -1,5 +1,6 @@
 # syntax=docker/dockerfile:1.7
 FROM php:7.4.33-apache-bullseye
+# Single-container reconstruction: Apache/PHP, PostgreSQL, SSH and cron.
 
 ENV DEBIAN_FRONTEND=noninteractive TZ=UTC
 RUN set -eux; \
