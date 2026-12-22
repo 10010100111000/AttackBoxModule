@@ -218,7 +218,11 @@ if (is_resource($process)) {
         headers=DEV_HEADERS,
         timeout=10,
     )
-    assert phpinfo.status_code == 200 and "PHP Version" in phpinfo.text and "proc_open" in phpinfo.text
+    if phpinfo.status_code != 200 or "PHP Version" not in phpinfo.text or "proc_open" not in phpinfo.text:
+        print("PHAR_PHPINFO_STATUS=%s" % phpinfo.status_code)
+        print("PHAR_PHPINFO_URL=%s" % phpinfo.url)
+        print("PHAR_PHPINFO_BODY=%r" % phpinfo.text[:2400])
+        raise AssertionError("PHAR inclusion did not return phpinfo with proc_open")
     disabled_match = re.search(r"disable_functions.{0,500}?<td class=\"v\">(.*?)</td>", phpinfo.text, re.I | re.S)
     if disabled_match:
         assert "proc_open" not in disabled_match.group(1)
