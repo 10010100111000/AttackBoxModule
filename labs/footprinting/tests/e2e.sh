@@ -39,7 +39,7 @@ curl --fail --silent --show-error --user 'anonymous:anonymous' "ftp://${HOST}/pu
 test -s "$tmp/legacy-admin.ntlm"
 echo "PASS FTP: anonymous credential backup download"
 john --format=NT --pot="$tmp/john.pot" --wordlist=/usr/local/share/footprinting-ftp-wordlist.txt "$tmp/legacy-admin.ntlm" >"$tmp/john.log" 2>&1 || true
-john_show="$(john --show --pot="$tmp/john.pot" --format=NT "$tmp/legacy-admin.ntlm" 2>&1)"
+john_show="$(john --show --pot="$tmp/john.pot" --format=NT "$tmp/legacy-admin.ntlm" 2>&1 || true)"
 if ! grep -Eq '(^|:)password(:|$)' <<<"$john_show"; then
   printf 'John did not recover the expected NTLM password. John output:\\n%s\\n' "$(cat "$tmp/john.log")" "$john_show" >&2
   exit 1
