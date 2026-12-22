@@ -24,10 +24,10 @@
 |---|---:|---|
 | SQL injection (`sqli`) | 12 / 15 | `cat`、`cronos`、`gavel`、`goodgames`、`health`、`intense`、`pebbles`、`shared`、`soccer`、`trick`、`union`、`usage`、`validation`、`yummy`、`zipping` |
 | Authentication vulnerabilities (`auth_session`) | 5 / 10 | `base`、`devvortex`、`environment`、`facts`、`horizontall`、`intense`、`nocturnal`、`previous`、`previse`、`race`、`soulmate`、`timing` |
-| Path traversal (`file_read`) | 7 / 9 | `alert`、`caption`、`code`、`forge`、`guardian`、`imagery`、`inject`、`intense`、`overgraph`、`pollution`、`previous`、`timing`、`titanic`、`trick`、`variatype`、`yummy`、`zipping` |
+| Path traversal (`file_read`) | 7 / 9 | `alert`、`caption`、`code`、`forge`、`friendzone`、`guardian`、`imagery`、`inject`、`intense`、`overgraph`、`pollution`、`previous`、`timing`、`titanic`、`trick`、`variatype`、`yummy`、`zipping` |
 | OS command injection (`command_injection`) | 5 / 7 | `caption`、`cronos`、`crossfit`、`down`、`environment`、`horizontall`、`htb-headless`、`imagery`、`inject`、`nocturnal`、`oouch`、`openadmin`、`photobomb`、`precious`、`previse`、`sau`、`shocker`、`union`、`variatype` |
 | Business logic vulnerabilities (`business_logic`) | 2 / 6 | `delivery`、`timing` |
-| Information disclosure (`information_disclosure`) | 5 / 7 | `artificial`、`boardlight`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`crossfit`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`forgot`、`guardian`、`hacknet`、`health`、`horizontall`、`nocturnal`、`oouch`、`outbound`、`perfection`、`previse`、`principal`、`race`、`shared`、`soulmate`、`timing`、`titanic`、`variatype` |
+| Information disclosure (`information_disclosure`) | 5 / 7 | `artificial`、`boardlight`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`crossfit`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`forgot`、`friendzone`、`guardian`、`hacknet`、`health`、`horizontall`、`nocturnal`、`oouch`、`outbound`、`perfection`、`previse`、`principal`、`race`、`shared`、`soulmate`、`timing`、`titanic`、`variatype` |
 | Access control (`idor`) | 4 / 7 | `cap`、`era`、`facts`、`guardian`、`ledger`、`nocturnal` |
 | File upload vulnerabilities (`file_upload`) | 6 / 8 | `base`、`environment`、`nibbles`、`soccer`、`soulmate`、`usage`、`variatype`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
