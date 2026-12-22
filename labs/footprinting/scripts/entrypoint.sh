@@ -7,7 +7,6 @@ DNS_FLAG='TTP{footprinting_dns_6f31c9}'
 SMB_FLAG='TTP{footprinting_smb_7b20d1}'
 RSYNC_FLAG='TTP{footprinting_rsync_2c83e5}'
 TFTP_FLAG='TTP{footprinting_tftp_93f6a1}'
-SNMP_FLAG='TTP{footprinting_snmp_3a80d2}'
 REDIS_FLAG='TTP{footprinting_redis_1c72f0}'
 MEMCACHED_FLAG='TTP{footprinting_memcached_5b84e3}'
 WEBDAV_FLAG='TTP{footprinting_webdav_8d10b4}'
@@ -18,7 +17,6 @@ printf '# Northstar legacy network configuration\nmanagement_vlan=24\naudit_mark
 printf 'Northstar WebDAV maintenance document.\n' > "/srv/webdav/maintenance_${WEBDAV_FLAG}.txt"
 printf 'Northstar maintenance account notes.\nSSH service flag: %s\n' "$SSH_FLAG" > /home/test/connection-notes.txt
 printf '%s\n' "$DNS_FLAG" > /etc/footprinting/dns.flag
-printf '%s\n' "$SNMP_FLAG" > /etc/footprinting/snmp.flag
 printf '%s\n' "$REDIS_FLAG" > /etc/footprinting/redis.flag
 printf '%s\n' "$MEMCACHED_FLAG" > /etc/footprinting/memcached.flag
 chown -R ftp:ftp /srv/ftp
@@ -28,11 +26,10 @@ chown test:test /home/test/connection-notes.txt
 chmod 0640 /home/test/connection-notes.txt
 chmod 0755 /srv/ftp /srv/ftp/public /srv/samba /srv/samba/public /srv/rsync /srv/rsync/releases /srv/tftp /srv/webdav
 chmod 0644 /etc/footprinting/*.flag
-chown Debian-snmp:Debian-snmp /etc/footprinting/snmp.flag
 chown redis:redis /etc/footprinting/redis.flag
 chown bind:bind /etc/footprinting/dns.flag
 chown memcache:memcache /etc/footprinting/memcached.flag
-chmod 0640 /etc/footprinting/redis.flag /etc/footprinting/snmp.flag /etc/footprinting/dns.flag /etc/footprinting/memcached.flag
+chmod 0640 /etc/footprinting/redis.flag /etc/footprinting/dns.flag /etc/footprinting/memcached.flag
 cat > /etc/ssh/sshd_config <<'EOF'
 Port 22
 AddressFamily any
