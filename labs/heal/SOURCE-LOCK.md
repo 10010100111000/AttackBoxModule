@@ -1,0 +1,53 @@
+# Heal source and behavior lock
+
+This file records the original machine's observable components and the behavior the reconstruction must preserve. It is not a walkthrough.
+
+## Locked component baseline
+
+| Component | Original baseline | Reconstruction |
+|---|---|---|
+| OS | Ubuntu 22.04 | Ubuntu 22.04 |
+| Nginx | 1.18.0 | Jammy package |
+| OpenSSH | 8.9p1 | Jammy package |
+| Ruby | 3.3.5 | Exact Ruby release |
+| Rails | 7.1.4 | Exact Rails release |
+| SQLite | 3.46.1 | Jammy-compatible SQLite |
+| React | Create React App | React frontend with development source maps |
+| SockJS client | 1.4.0 | Exact frontend dependency |
+| LimeSurvey | 6.6.4 | Upstream release source |
+| PostgreSQL | 14 series | Jammy package |
+| Consul | 1.19.2 | Pinned official binary |
+
+## Original service topology
+
+- `heal.ttp`: React resume-builder frontend.
+- `api.heal.ttp`: Rails API.
+- `take-survey.heal.ttp`: LimeSurvey 6.6.4.
+- Public ports: HTTP 80 and SSH 22.
+- Internal services: PostgreSQL and Consul Agent API on loopback.
+
+## Intended player path
+
+1. Register a normal resume-builder account and use the real resume export/download workflow.
+2. Discover the authenticated file disclosure in the Rails download handler. The disclosed Rails SQLite database contains the Ralph account's bcrypt hash.
+3. Audit the hash with a small, controlled password list. The recovered password is reused for the LimeSurvey administrator account.
+4. Use LimeSurvey's actual plugin manager to upload a ZIP extension, install it, and activate it. The extension is loaded by the real LimeSurvey plugin manager and executes in the web application process.
+5. Read the LimeSurvey application configuration and identify the database password. That password is reused by the local SSH account `ron`.
+6. Enumerate local services. The root-owned Consul 1.19.2 agent exposes its HTTP API on loopback and permits script checks. Registering a check causes its configured program to run as the agent's OS user.
+
+## Accuracy constraints
+
+- The Rails download weakness is an application-level path traversal/file disclosure, not a named Rails CVE.
+- LimeSurvey's relevant path is authenticated plugin installation and activation. Do not mislabel it as an unauthenticated vulnerability or claim CVE-2021-44967 affects 6.6.4.
+- CVE-2021-41805 is not the Consul script-check path used by this machine.
+- Do not substitute a custom PHP upload endpoint for LimeSurvey's real plugin manager.
+- Do not replace Consul with a mock API, a scheduled shell script, or a synthetic SUID shortcut.
+- The User account is `ron`; the Rails/LimeSurvey administrator is `ralph`.
+- Each Challenge starts from a fresh copy of the same single-container Lab and accumulates all earlier Flags.
+
+## Source references
+
+- https://writeups.csirt.muni.cz/content/htb/Machines/Heal/writeup/
+- https://blog.ryuki.dev/ctf/htb/machines/heal
+- https://github.com/LimeSurvey/LimeSurvey/tree/6.6.4%2B240923
+- https://developer.hashicorp.com/consul/docs/agent/config/cli-flags#_enable_script_checks
