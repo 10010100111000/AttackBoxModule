@@ -69,11 +69,12 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 81,
-        "existing_lab": 48,
-        "not_reviewed": 206,
-        "e2e_passed_pending_merge": 4,
-        "implementation_in_progress": 2
+        "candidate_recorded": 78,
+        "existing_lab": 50,
+        "not_reviewed": 204,
+        "completed": 3,
+        "e2e_passed_pending_merge": 5,
+        "implementation_in_progress": 1
       }
     },
     "offsec_pg_linux": {
@@ -104,8 +105,8 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": null,
-    "note": "Previse 已完成并合并到 main（PR #269）。完整玩家 E2E、23 项 PR 全仓回归、主分支课程一致性和镜像构建检查均通过。GHCR 尚未发布；发布需显式 workflow dispatch。当前没有正在制作的 Lab，下一台靶机待选择。",
+    "recommended_next": "broscience",
+    "note": "当前选定 HTB BroScience：完整 Web → User → Root、桌面 Chromium 与重启验收均通过，PR #377 待合并；GHCR 尚未发布。当前其他已选项目保持原有队列状态。",
     "items": [
       {
         "platform": "htb",
@@ -664,6 +665,46 @@
           "Sudo-authorized symlink cleanup permission boundary and root-stage access"
         ],
         "note": "CI 51033843269 passed the full external Ghost CVE-2023-40028 -> Bob SSH -> Root SSH player chain, exact User/Root Flags, Chromium, restart persistence and original filesystem permissions. Image 336,201,761 bytes; runtime sample 581 MiB / 115 PIDs. Standalone Web-to-User and cumulative Root Challenges plus their contract validator pass. Awaiting user review before creating a draft PR; no PR, merge or image publication."
+      },
+      {
+        "platform": "htb",
+        "id": "broscience",
+        "name": "BroScience",
+        "status": "e2e_passed_pending_merge",
+        "priority": "P1",
+        "queue_order": 22,
+        "scope": "faithful_single_machine_reconstruction",
+        "source_url": "https://www.hackthebox.com/machines/broscience",
+        "writeup_url": "https://0xdf.gitlab.io/2023/04/08/htb-broscience.html",
+        "branch": "lab/htb-broscience",
+        "intended_stages": [
+          "Double URL decoding in the real image reader discloses PHP source",
+          "Time-seeded activation token and authenticated PHP user-prefs deserialization provide a www-data foothold",
+          "PostgreSQL MD5(NaCl + password) hash recovery and credential reuse provide SSH bill User access",
+          "Root cron renew_cert.sh reparses certificate Subject CN through bash -c, yielding Root"
+        ],
+        "skill_mapping": [
+          "file_read.double-decode",
+          "deserialization.magic-methods",
+          "information_disclosure.config-leak",
+          "information_disclosure.chain-credential",
+          "command_injection.basic-rce"
+        ],
+        "note": "HTB BroScience 原题复刻、正常业务、三道独立起步 Challenge、三枚版本化 Flag 和完整玩家链均已完成；Actions #51039028158 在一台全新目标上通过 Web → User → Root、桌面 Chromium 与重启持久性。PR #377 待合并；GHCR 尚未发布。",
+        "challenges": [
+          "broscience-web",
+          "broscience-user",
+          "broscience-root"
+        ],
+        "verification": {
+          "full_chain_e2e": "passed",
+          "normal_business": "passed",
+          "restart_persistence": "passed",
+          "desktop_chromium": "passed",
+          "ghcr_publication": "not_started",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039028158",
+          "commit": "b97dc8d0e26d5838129f4fa645bac48a8f882367"
+        }
       }
     ],
     "selected_next_new_lab": "previse",
@@ -5179,38 +5220,6 @@
           "parse-url"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2023/04/15/htb-encoding.html"
-      },
-      {
-        "id": "broscience",
-        "name": "BroScience",
-        "platform": "htb",
-        "os": "Linux",
-        "difficulty": "Medium",
-        "release_date": "07 Jan 2023",
-        "status": "candidate_recorded",
-        "existing_lab_id": null,
-        "priority": null,
-        "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
-        "tags": [
-          "php",
-          "feroxbuster",
-          "file-read",
-          "directory-traversal",
-          "filter",
-          "wfuzz",
-          "dotdotpwn",
-          "psql",
-          "postgresql",
-          "php-deserialization",
-          "deserialization",
-          "hashcat",
-          "command-injection",
-          "openssl"
-        ],
-        "writeup_url": "https://0xdf.gitlab.io/2023/04/08/htb-broscience.html"
       },
       {
         "id": "vessel",
@@ -12541,6 +12550,44 @@
         },
         "note": "PR #255 open and mergeable. Facts 1.1.0 three-Flag / seven-question extension passed independent player Web-to-Root E2E after syncing latest main (run 47979338121). GHCR has not been published.",
         "merge_status": "e2e_passed_pending_merge"
+      },
+      {
+        "id": "broscience",
+        "name": "BroScience",
+        "platform": "htb",
+        "os": "Linux",
+        "difficulty": "Medium",
+        "release_date": "07 Jan 2023",
+        "status": "e2e_passed_pending_merge",
+        "existing_lab_id": null,
+        "priority": "P1",
+        "queue_order": 22,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "用户于 2026-12-22 选定；HTB BroScience 已在 lab/htb-broscience 完成单容器复刻，并通过一个全新目标上的完整 Web → User → Root E2E、桌面 Chromium 业务检查和重启持久性。PR #377 待合并。",
+        "tags": [
+          "php",
+          "feroxbuster",
+          "file-read",
+          "directory-traversal",
+          "filter",
+          "wfuzz",
+          "dotdotpwn",
+          "psql",
+          "postgresql",
+          "php-deserialization",
+          "deserialization",
+          "hashcat",
+          "command-injection",
+          "openssl"
+        ],
+        "writeup_url": "https://0xdf.gitlab.io/2023/04/08/htb-broscience.html",
+        "branch": "lab/htb-broscience",
+        "challenge_slugs": [
+          "challenges/broscience-web/健身社区的图片服务.md",
+          "challenges/broscience-user/社区账户与主机访问.md",
+          "challenges/broscience-root/证书维护任务审查.md"
+        ]
       }
     ],
     "offsec_pg_linux": [
@@ -13809,24 +13856,17 @@
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation",
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
-  "selected_next_new_lab": null,
+  "selected_next_new_lab": "broscience",
   "active_lab": {
-    "id": "previse",
-    "branch": "lab/htb-previse",
-    "status": "completed",
+    "id": "broscience",
+    "branch": "lab/htb-broscience",
+    "status": "e2e_passed_pending_merge",
     "challenges": [
-      "previse-web",
-      "previse-user",
-      "previse-root"
+      "challenges/broscience-web/健身社区的图片服务.md",
+      "challenges/broscience-user/社区账户与主机访问.md",
+      "challenges/broscience-root/证书维护任务审查.md"
     ],
-    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48520720822",
-    "note": "Previse 已通过 PR #269 合并到 main（commit 134f02c3a031530ce91c721de17454174f924ce6）。专用完整玩家 E2E #126、PR-wide 23/23 检查和主分支课程一致性通过。五枚 Flag、七道 Quiz、三个累计 Challenge、正常业务、桌面 Chromium、重启与镜像安全验收全部完成。GHCR 未发布，需显式 workflow dispatch；Worker 部署不在本次范围。",
-    "pull_request": {
-      "number": 269,
-      "url": "https://github.com/10010100111000/AttackBoxModule/pull/269",
-      "draft": false,
-      "merged": true,
-      "merge_commit": "134f02c3a031530ce91c721de17454174f924ce6"
-    }
+    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039028158",
+    "note": "最终 PR head 完整 Web → User → Root 玩家 E2E、正常业务、桌面 Chromium、重启持久性均通过；PR #377 待合并，镜像未发布。"
   }
 }
