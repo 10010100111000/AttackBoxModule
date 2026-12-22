@@ -27,14 +27,14 @@ printf 'Northstar legacy remote access note.\nTelnet service flag: TTP{footprint
 chown pi:pi /home/pi/telnet-note.txt
 chmod 0640 /home/pi/telnet-note.txt
 
-useradd --create-home --shell /bin/bash backup
-printf 'backup:Northstar-Backup-Only-2026\n' | chpasswd
-printf '+ +\n' > /home/backup/.rhosts
-chown backup:backup /home/backup/.rhosts
-chmod 0600 /home/backup/.rhosts
-printf 'Northstar backup access note.\nRSH trust marker: %s\n' "$RSH_FLAG" > /home/backup/rsh-note.txt
-chown backup:backup /home/backup/rsh-note.txt
-chmod 0640 /home/backup/rsh-note.txt
+useradd --create-home --shell /bin/bash support
+printf 'support:Northstar-Backup-Only-2026\n' | chpasswd
+printf '+ +\n' > /home/support/.rhosts
+chown support:support /home/support/.rhosts
+chmod 0600 /home/support/.rhosts
+printf 'Northstar support access note.\nRSH trust marker: %s\n' "$RSH_FLAG" > /home/support/rsh-note.txt
+chown support:support /home/support/rsh-note.txt
+chmod 0640 /home/support/rsh-note.txt
 
 useradd --create-home --shell /bin/bash guest
 useradd --create-home --shell /bin/bash admin
