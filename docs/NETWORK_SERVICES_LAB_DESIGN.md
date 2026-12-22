@@ -1,6 +1,6 @@
 # Network Services / Footprinting Lab 设计基线
 
-> 状态：方案阶段；尚未实现 Dockerfile、服务配置、Flag Manifest、Challenge 或 CI。
+> 状态：第一版服务实现与协议验收阶段；21 项独立服务目标及对应 Challenge 已实现，独立协议 E2E 已全部通过；尚未合并 main、未发布镜像。
 > 暂定 Lab slug：`footprinting`
 > 目标分支：`feat/enterprise-footprinting`
 
@@ -622,7 +622,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 - 新增 Challenge：`footprinting-rsh`；E2E 攻击端使用独立的 `rsh-redone-client`。
 - 目标镜像不保留 RSH/Rlogin 客户端，客户端只放在独立攻击端。
 
-**状态：已完成独立协议 E2E，并计入上面的 19 项已验证基线。** 测试确认客户端通过 TCP 514 建立 RSH 会话，在目标端以 `support` 身份执行命令并读取独立 Flag；保留了 RSH 对保留源端口及 `.rhosts` 文件所有权/权限的实际检查。
+**状态：已完成独立协议 E2E，并计入上面的 20 项已验证基线。** 测试确认客户端通过 TCP 514 建立 RSH 会话，在目标端以 `support` 身份执行命令并读取独立 Flag；保留了 RSH 对保留源端口及 `.rhosts` 文件所有权/权限的实际检查。
 
 
 ## 29. Finger 用户信息服务（已完成协议验收）
@@ -651,7 +651,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 来源：[Debian Bookworm FreeRADIUS](https://packages.debian.org/bookworm/freeradius)、[Debian Bookworm FreeRADIUS client utilities](https://packages.debian.org/bookworm/freeradius-utils)、[radclient manual](https://www.freeradius.org/radiusd/man/radclient.html)。
 
 
-## 31. IRC 服务原型（待完整协议验收）
+## 31. IRC 服务（已完成协议验收）
 
 - 使用 Debian Bookworm 的真实 ngIRCd 服务端，监听 TCP 6667。
 - MOTD 文件包含独立 Flag；客户端需要完成 `NICK` / `USER` 注册，再查询 `MOTD`。
@@ -659,4 +659,4 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 - 新增 Challenge：`footprinting-irc`；Flag 独立于其他服务。
 - 目标镜像已加入 Supervisor 管理和 Healthcheck 计数；Dockerfile 已执行 ngIRCd 配置检查。
 
-**状态：原型代码和 Challenge 已加入，但最新前台启动参数修正尚未取得完整协议 E2E 结果。** 因此暂不计入上面的 20 项已验证基线。下一步需确认客户端注册、MOTD 返回、唯一监听端口和默认资源配额。
+**状态：已通过独立协议 E2E。** 已确认 ngIRCd 在默认 512 MB / 1 CPU / 256 PIDs 限制下正常启动，客户端可完成注册并读取 MOTD 中的独立 Flag。
