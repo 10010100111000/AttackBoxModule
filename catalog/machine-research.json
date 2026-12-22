@@ -73,8 +73,8 @@
         "existing_lab": 51,
         "not_reviewed": 201,
         "completed": 3,
-        "merged_main_ghcr_published": 4,
-        "e2e_passed_pending_merge": 4,
+        "merged_main_ghcr_published": 5,
+        "e2e_passed_pending_merge": 3,
         "implementation_in_progress": 1
       }
     },
@@ -107,14 +107,14 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": null,
-    "note": "HTB UpDown 已完成、合并 main 并发布 GHCR 1.0.0。尚未选定下一台新靶机。",
+    "note": "HTB UpDown 已合并 main、完成主分支完整 E2E 并发布 GHCR 1.0.0；尚未选定下一台新 Lab。",
     "items": [
       {
         "id": "updown",
         "slug": "updown",
         "name": "UpDown",
         "platform": "HTB",
-        "status": "e2e_passed_pending_merge",
+        "status": "merged_main_ghcr_published",
         "priority": "selected",
         "branch": "lab/htb-updown-final",
         "source_lock": "labs/updown/SOURCE-LOCK.md",
@@ -122,7 +122,7 @@
           "updown-web",
           "updown"
         ],
-        "note": "完整外部玩家 Web → User → Root E2E 与桌面 Chromium 通过；等待合并和 GHCR 发布。"
+        "note": "PR #388 已合并并发布 ghcr.io/10010100111000/attackbox-labs:updown-v1.0.0；主分支 E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664325 通过。"
       },
       {
         "id": "networked",
@@ -5764,7 +5764,7 @@
         "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "用户已选择 HTB UpDown。独立外部玩家 Web → User → Root E2E 已通过；采用公开部署源码备份替代原 .git 泄露入口，保留 PHP 源码审计前置、PHAR/LFI/proc_open Web 链、SUID Python setresgid/setresuid 身份归一与 PYTHONPATH、sudo easy_install Root 路径。Web 专项与 Web→User→Root 综合 Challenge 分开；目标 IP 直连，不依赖 VHost。",
+        "selection_note": "用户已选择 HTB UpDown。独立 Web 与 Web→User→Root Challenge 已制作，保留 PHP 源码分析前置、PHAR/LFI/proc_open、SUID Python/PYTHONPATH 与 sudo easy_install Root 路径。PR #388 已合并 main，主分支 E2E 通过并发布 GHCR 1.0.0。",
         "tags": [
           "ssrf",
           "feroxbuster",
@@ -5825,7 +5825,7 @@
           "steady_state_memory": "14.54 MiB",
           "pids": 8
         },
-        "note": "HTB UpDown 已通过 PR #388 合并 main（commit 614910d7337085e29781e3bc44ecd7383b99294d），并发布 GHCR v1.0.0。主分支独立外部玩家 Web → User → Root E2E #51080664325 通过；PR-head E2E #51080174123 通过。桌面 Chromium、正常业务、开发入口权限边界、PHAR/LFI + proc_open、SUID Python setresgid/setresuid / PYTHONPATH、sudo easy_install、三枚 Manifest Flag 均验证通过。镜像 178,270,106 bytes；稳态 14.54 MiB / 8 PIDs。",
+        "note": "HTB UpDown 已合并 main（PR #388，614910d7337085e29781e3bc44ecd7383b99294d），主分支完整玩家 E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664325 通过并发布 GHCR 1.0.0：ghcr.io/10010100111000/attackbox-labs:updown-v1.0.0；不可变标签 ghcr.io/10010100111000/attackbox-labs:updown-sha-614910d73370；digest sha256:7575538ae43ede594750572f207dd5d30f5d1bf66b5656ecae96c54f831732fa。镜像 178,268,986 bytes，稳态 14.55 MiB / 8 PIDs。",
         "merge_status": "merged_main_ghcr_published",
         "pr_number": 388,
         "merge_commit": "614910d7337085e29781e3bc44ecd7383b99294d",
