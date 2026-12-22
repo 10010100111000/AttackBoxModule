@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-12-17",
+  "updated_on": "2026-12-22",
   "purpose": "TryToPwn 完整单机靶机候选与制作队列索引。机器元数据和状态用 JSON 管理；不在本文件保存攻击步骤或 Writeup 摘要。",
   "policy": {
     "source_priority": [
@@ -69,8 +69,8 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 83,
-        "existing_lab": 47,
+        "candidate_recorded": 82,
+        "existing_lab": 48,
         "not_reviewed": 206,
         "e2e_passed_pending_merge": 4,
         "implementation_in_progress": 1
@@ -8862,13 +8862,13 @@
         "os": "Linux",
         "difficulty": "Insane",
         "release_date": "19 Sep 2020",
-        "status": "candidate_recorded",
-        "existing_lab_id": null,
+        "status": "existing_lab",
+        "existing_lab_id": "crossfit",
         "priority": null,
         "queue_order": null,
         "product_fit": null,
         "implementation_risk": null,
-        "selection_note": null,
+        "selection_note": "Existing Lab completed and merged into main. Main full-chain player E2E plus separate desktop Chromium review #50964627862 both passed; Web/User/Root cumulative Challenges each start from a fresh target. GHCR crossfit-v1.0.0 published with digest sha256:917bd4cced88ef46172dc778f88d0d36feca465dd598977f542afc2cc6a9683d. Worker deployment remains a separate platform operation.",
         "tags": [
           "ftp-tls",
           "openssl",
