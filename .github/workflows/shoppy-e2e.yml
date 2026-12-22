@@ -3,6 +3,7 @@ name: Shoppy Lab E2E
 on:
   push:
     branches:
+      - main
       - feat/lab-shoppy
     paths:
       - 'labs/shoppy/**'

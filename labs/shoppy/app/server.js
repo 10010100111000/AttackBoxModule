@@ -10,9 +10,9 @@ const MONGO_URL = process.env.MONGO_URL || 'mongodb://127.0.0.1:27017/shoppy';
 const DB_NAME = process.env.MONGO_DB || 'shoppy';
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 const PUBLIC_DIR = process.env.PUBLIC_DIR || path.join(__dirname, '..', 'public');
-const EXPORTS_DIR = path.join(PUBLIC_DIR, 'exports');
+const EXPORTS_DIR = process.env.EXPORTS_DIR || path.join(__dirname, '..', 'data', 'exports');
 
-fs.mkdirSync(EXPORTS_DIR, { recursive: true });
+fs.mkdirSync(EXPORTS_DIR, { recursive: true, mode: 0o700 });
 
 const app = express();
 app.disable('x-powered-by');
@@ -108,12 +108,24 @@ app.get('/admin/search-users', requireAuth, async (req, res) => {
     fs.writeFileSync(
       path.join(EXPORTS_DIR, 'export-search.json'),
       JSON.stringify(results, null, 2),
-      { encoding: 'utf8', mode: 0o644 }
+      { encoding: 'utf8', mode: 0o600 }
     );
     return res.render('search-users', { exportReady: true, error: null });
   } catch (_err) {
     return res.render('search-users', { exportReady: false, error: 'Search query failed.' });
   }
+});
+
+app.get('/admin/search-users/export', requireAuth, (req, res, next) => {
+  const exportPath = path.join(EXPORTS_DIR, 'export-search.json');
+  if (!fs.existsSync(exportPath)) {
+    return res.status(404).type('text/plain').send('Not Found');
+  }
+  res.set('Cache-Control', 'private, no-store');
+  res.set('X-Content-Type-Options', 'nosniff');
+  return res.download(exportPath, 'export-search.json', (err) => {
+    if (err && !res.headersSent) next(err);
+  });
 });
 
 app.use((_req, res) => res.status(404).type('text/plain').send('Not Found'));

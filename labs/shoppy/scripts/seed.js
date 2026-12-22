@@ -1,12 +1,38 @@
 const fs = require('fs');
+const path = require('path');
 const { MongoClient, ObjectId } = require('mongodb');
 
 const MONGO_URL = process.env.MONGO_URL || 'mongodb://127.0.0.1:27017/shoppy';
 const DB_NAME = process.env.MONGO_DB || 'shoppy';
-const FLAG_FILE = process.env.FLAG_FILE || '/opt/shoppy/flags/web.txt';
+const MANIFEST_FILE = process.env.MANIFEST_FILE || '/opt/shoppy/flags/manifest.json';
+const RELEASE_DIR = process.env.RELEASE_DIR || '/opt/shoppy/flags/releases';
+
+function readWebFlag() {
+  const manifest = JSON.parse(fs.readFileSync(MANIFEST_FILE, 'utf8'));
+  if (manifest.lab !== 'shoppy' || !manifest.version) {
+    throw new Error('Invalid Shoppy Flag manifest identity or version');
+  }
+
+  const releaseFile = path.join(RELEASE_DIR, manifest.version + '.json');
+  const release = JSON.parse(fs.readFileSync(releaseFile, 'utf8'));
+  if (JSON.stringify(manifest) !== JSON.stringify(release)) {
+    throw new Error('Current Flag manifest does not match its versioned release');
+  }
+
+  if (!Array.isArray(manifest.flags) || manifest.flags.length !== 1 || manifest.flags[0].id !== 'web') {
+    throw new Error('Shoppy must define exactly one Web Flag');
+  }
+
+  const value = manifest.flags[0].value;
+  if (typeof value !== 'string' || !/^TTP\{[^}]+\}$/.test(value)) {
+    throw new Error('Invalid Shoppy Web Flag value');
+  }
+  return value;
+}
 
 async function main() {
-  const webFlag = fs.readFileSync(FLAG_FILE, 'utf8').trim();
+  // The versioned Manifest is the sole Flag source of truth.
+  const webFlag = readWebFlag();
   const client = new MongoClient(MONGO_URL);
   await client.connect();
   const db = client.db(DB_NAME);
@@ -41,7 +67,6 @@ async function main() {
     );
   }
 
-  // These six product rows and prices match the original Shoppy admin screenshot.
   const products = [
     { name: 'PC', price: 1145 },
     { name: 'Smartphone', price: 200 },
@@ -54,10 +79,7 @@ async function main() {
   for (const product of products) {
     await db.collection('products').updateOne(
       { name: product.name },
-      {
-        $set: { price: product.price },
-        $unset: { category: '', status: '', sku: '', featured: '', order: '' },
-      },
+      { $set: { price: product.price }, $unset: { category: '', status: '', sku: '', featured: '', order: '' } },
       { upsert: true }
     );
   }

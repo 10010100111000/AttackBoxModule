@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-mkdir -p /var/lib/mongodb /var/log/mongodb /home/jaeger/ShoppyApp/public/exports
+mkdir -p /var/lib/mongodb /var/log/mongodb /var/lib/shoppy/exports
+install -d -o jaeger -g jaeger -m 0700 /var/lib/shoppy/exports
 chown -R mongodb:mongodb /var/lib/mongodb /var/log/mongodb
 chown -R jaeger:jaeger /home/jaeger/ShoppyApp
 
@@ -30,7 +31,8 @@ fi
 NODE_PATH=/home/jaeger/ShoppyApp/app/node_modules \
   MONGO_URL=mongodb://127.0.0.1:27017/shoppy \
   MONGO_DB=shoppy \
-  FLAG_FILE=/opt/shoppy/flags/web.txt \
+  MANIFEST_FILE=/opt/shoppy/flags/manifest.json \
+  RELEASE_DIR=/opt/shoppy/flags/releases \
   node /home/jaeger/ShoppyApp/scripts/seed.js
 
 nginx
@@ -40,6 +42,7 @@ runuser -u jaeger -- env \
   MONGO_URL=mongodb://127.0.0.1:27017/shoppy \
   MONGO_DB=shoppy \
   PUBLIC_DIR=/home/jaeger/ShoppyApp/public \
+  EXPORTS_DIR=/var/lib/shoppy/exports \
   node /home/jaeger/ShoppyApp/app/server.js >> /var/log/shoppy-app.log 2>&1 &
 APP_PID=$!
 

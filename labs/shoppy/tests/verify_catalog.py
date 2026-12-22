@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Check Shoppy's published catalog metadata against its verified Web-only scope."""
+"""Check Shoppy Web-only scope, published image metadata, and evidence."""
 import json
+import re
 from pathlib import Path
 
 root = Path(".")
@@ -21,9 +22,15 @@ assert machine["implemented_skills"] == expected_skills
 assert machine["e2e_ci_workflow"] == ".github/workflows/shoppy-e2e.yml"
 assert len(machine["e2e_ci_commit"]) == 40
 assert machine["e2e_ci_evidence"].startswith("https://github.com/10010100111000/AttackBoxModule/actions/runs/")
-assert image["status"] == "unpublished"
-assert image["published_image"] is None
-assert image["published_image_digest"] is None
+assert image["status"] == "versioned"
+version = image["published_image_version"]
+assert re.fullmatch(r"\d+\.\d+\.\d+", version)
+assert image["published_image"] == f"ghcr.io/10010100111000/attackbox-labs:shoppy-v{version}"
+assert image["published_image_immutable_tag"] == (
+    "ghcr.io/10010100111000/attackbox-labs:shoppy-sha-" + image["published_commit"][:12]
+)
+assert len(image["published_commit"]) == 40
+assert re.fullmatch(r"sha256:[0-9a-f]{64}", image["published_image_digest"])
 
 inventory = (root / "docs/EXISTING_WEB_LAB_INVENTORY.md").read_text(encoding="utf-8")
 passed = inventory.split("## 已通过 E2E（统一或 Lab 专用）", 1)[1].split("## 其余 main Lab", 1)[0]

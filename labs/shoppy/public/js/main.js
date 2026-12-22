@@ -1,3 +1,12 @@
+/*
+ * Source selection record:
+ * - The archived Shoppy wait-page HTML is documented in 7RU7H/CTFs
+ *   (commit dc835283b6e68fb380c3831f986baee50e6ab88a; repository GPL-3.0).
+ * - A separate CTF mirror containing the original JS bundle has no declared
+ *   repository license, so its scripts are not copied into this Lab.
+ * - This local script independently reproduces the observed preloader,
+ *   2030-10-31 countdown, and pointer-driven parallax behavior.
+ */
 (function () {
   const preloader = document.querySelector('.preloader');
   const scene = document.getElementById('scene');
