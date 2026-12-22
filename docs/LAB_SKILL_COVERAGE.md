@@ -9,7 +9,7 @@
 
 ## Overall coverage
 
-- **87** Labs in the current catalog: **83 Web Labs** and **4 non-Web/service Labs.
+- **87** Labs in the current catalog: **83 Web Labs** and **4 non-Web/service Labs**.
 - **80 / 83** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **98 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
