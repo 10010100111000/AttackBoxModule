@@ -62,6 +62,7 @@ EXCLUDE
 
 git -C "$SOURCE" add -- Dockerfile.ghost ghost/core/test/regression/api/admin/authentication.test.js
 git -C "$SOURCE" gc
+git -C "$SOURCE" update-server-info
 git -C "$SOURCE" show :ghost/core/test/regression/api/admin/authentication.test.js | grep -F 'OctopiFociPilfer45'
 git -C "$SOURCE" status --short | grep -F 'Dockerfile.ghost'
 git -C "$SOURCE" status --short | grep -F 'authentication.test.js'
