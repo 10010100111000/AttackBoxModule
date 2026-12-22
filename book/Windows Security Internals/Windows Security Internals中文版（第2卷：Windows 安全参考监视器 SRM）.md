@@ -556,7 +556,7 @@ SeTakeOwnershipPrivilege 和 SeRelabelPrivilege  这两项特权分别支持
 
 可以使用 `NtFilterToken` 系统调用或 Win32 API `CreateRestrictedToken` 创建受限令牌。其中一种限制方式是为令牌添加限制 SID（Restricting SID），这些 SID 不必预先存在于原令牌的普通组列表中。原书举出的 Chrome 沙盒示例使用 NULL SID（S-1-0-0）作为限制 SID，以展示如何构造访问能力极为有限的令牌。
 
-对于具有适用限制 SID 列表的令牌，普通自主访问检查之外还需要执行限制 SID 检查；两次检查均满足要求才能获得对应权限。过滤令牌时，还可以将普通组设置为仅拒绝（`UseForDenyOnly`），或删除特权。删除特权、禁用组和添加限制 SID 是不同的权限限制手段，可以组合使用。
+对于具有适用限制 SID 列表的令牌，普通自主访问检查之外还需要执行限制 SID 检查；两次检查均满足要求才能获得对应权限。创建受限令牌时，可以把现有 SID 标记为仅拒绝、删除特权，或加入限制 SID。这三项分别改变现有身份参与检查的方式、令牌持有的特权，以及用于额外检查的身份列表，可以组合使用。第 7 章会进一步区分未启用的普通组和仅拒绝 SID。
 
 如果将令牌限制得过于严格，进程启动过程中所需的资源也可能无法访问。因此，沙盒设计需要在隔离能力与应用程序正常运行所需的权限之间取得平衡。代码清单 4-18 演示了受限令牌的创建及相关属性。
 
@@ -918,11 +918,11 @@ Auth ID       : 00000000-0009369B
 
 我们首先获取当前令牌的句柄，并使用与代码清单 4-24 中相同的格式对其进行格式化 ❶。在组列表中，我们可以看到 *BUILTIN\Administrators* 已被转换为 UseForDenyOnly 组 ❷。任何其他符合提升 RID 检查的组也会以相同方式转换。
 
-特权列表仅显示五项 ❸。这是受限令牌可以拥有的仅有的五项特权。令牌的完整性级别设置为中，从完整令牌中的高降低而来 ❹。在令牌信息中，我们可以看到该令牌未被提升 ❺，并且提升类型表明这是受限令牌 ❻。
+这台机器上的筛选令牌保留了示例列出的五项特权❸。这是本例的输出，不是所有受限令牌的固定特权清单。令牌的完整性级别从完整令牌的 High 降为 Medium❹；它未被提升❺，提升类型为 `TokenElevationTypeLimited`❻，表示这是 UAC 关联令牌中的筛选一侧。
 
-最后，请注意标志包含值 IsFiltered ❼。此标志表示该令牌已通过 `NtFilterToken` 系统调用进行了过滤。这是因为，要创建受限令牌，LSASS 首先会创建一个新的完整令牌，以便其认证 ID 具有唯一值。（如果比较代码清单 4-24 和 4-25 中的 Auth ID 值，您会注意到它们确实不同。）这允许 SRM 将这两个令牌视为处于不同的登录会话中。然后，LSASS 将令牌传递给 `NtFilterToken`，并带有 LuaToken 参数标志，以将任何提升的组转换为 UseForDenyOnly，并删除除允许的五项之外的所有特权。不过，`NtFilterToken` 不会将完整性级别从高降低到中；这必须单独完成。最后，LSASS 调用 `NtSetInformationToken`，使用 TokenLinkedToken 信息类将两个令牌链接在一起。
+`IsFiltered`❼表示此令牌经过筛选。对照两份输出还可以看到，两枚令牌的 Authentication ID 不同，说明它们关联到不同的登录会话；是否为一对，则应看令牌之间的链接，而不能凭 Authentication ID 的差异推断。筛选组与特权、降低完整性级别、链接两枚令牌是不同步骤。关于普通应用为何默认使用筛选令牌，参见 [Microsoft 的 UAC 机制说明](https://learn.microsoft.com/windows/security/identity-protection/user-account-control/how-user-account-control-works)。
 
-还有第三种提升类型，*默认*，用于任何与拆分令牌管理员无关的令牌：
+第三种提升类型是 `TokenElevationTypeDefault`，表示当前令牌没有关联令牌。这个值本身不说明令牌是否拥有管理员权限：仍须查看组、特权和相关的访问策略。
 
 ```
 PS> Use-NtObject($token = Get-NtToken -Anonymous) {$token.ElevationType}
