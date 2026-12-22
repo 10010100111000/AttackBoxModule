@@ -2322,21 +2322,21 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51029431398",
-      "note": "Mailroom one-target cumulative Web -> User -> Root E2E #97 passed from one fresh target with an independent non-root network player. It verified the real Chromium stored-XSS review, credentialed CORS/XSRF path, MongoDB operator/regex authentication bypass, Tristan SSH and mailbox 2FA, inquiry command injection, Gitea remote credential disclosure, Matthew credential reuse, live kpcli strace including the original backspace input, all five KeePass Root-group entries, and the actual Root Flag. The same run restarted that target and verified MongoDB inquiries/files, runtime secrets, KeePass database, public pages, Gitea repository and external Staff Panel denial. Image size 646,393,542 bytes; peak full-chain memory 387.7 MiB and 169 PIDs; after restart 382.5 MiB and 147 PIDs. Hostnames are mapped to the platform's .ttp namespace.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51033760038",
+      "note": "Mailroom one-target cumulative Web -> User -> Root main-branch E2E #101 passed from one fresh target with an independent non-root network player. It verified the real Chromium stored-XSS review, credentialed CORS/XSRF path, MongoDB operator/regex authentication bypass, Tristan SSH and mailbox 2FA, inquiry command injection, Gitea remote credential disclosure, Matthew credential reuse, live kpcli strace including the original backspace input, all five KeePass Root-group entries, and the actual Root Flag. The same run restarted that target and verified MongoDB inquiries/files, runtime secrets, KeePass database, public pages, Gitea repository and external Staff Panel denial. Image size 646,393,542 bytes; peak full-chain memory 387.7 MiB and 169 PIDs; after restart 382.5 MiB and 147 PIDs. Hostnames are mapped to the platform's .ttp namespace.",
       "variant_profile": {
         "technology": "Debian 12, Apache/PHP, MongoDB 7.0, Gitea 1.22.0, Chromium reviewer, OpenSSH, kpcli 3.8.1, KDBX3 and strace",
         "initial_discovery": "Public mailroom business website and customer inquiry form; a real Chromium reviewer processes submitted inquiries",
         "key_constraint_or_mechanism": "Stored XSS in reviewed inquiry -> credentialed cross-origin staff-panel access -> MongoDB operator/regex authentication bypass -> local mailbox 2FA -> inquiry command injection -> Gitea remote credential disclosure -> credential reuse -> strace of a live kpcli password read with backspace interpretation -> KeePass Root entry",
         "attack_path": "Public mailroom site -> stored inquiry XSS in Chromium -> credentialed CORS/XSRF -> NoSQL operator/regex auth bypass -> Tristan SSH -> mailbox 2FA -> staff review session -> inquiry command injection -> Gitea staffroom remote credential -> Matthew SSH/User Flag -> live kpcli strace -> KeePass KDBX3 -> root acc credential -> su/Root Flag",
         "incremental_learning_value": "One coherent Web-to-Linux chain combining real browser review, CORS trust, NoSQL authentication bypass, regex side-channel, mailbox-backed 2FA, command injection, Git credential reuse and Linux process tracing. The Web Challenge and Root Challenge can each start from a fresh initial target; one cumulative full-chain E2E verifies the shared prefix and every Flag.",
-        "confidence": "One independent non-root player completed Web, User and Root Flags in a single fresh-target E2E; the same CI run passed restart persistence and external service-boundary checks."
+        "confidence": "Main-branch independent non-root player E2E #101 passed all Web, User and Root Flags in one uninterrupted fresh-target run; same-run restart persistence and external service-boundary checks passed. GHCR v1.0.0 was published by main image workflow #3385."
       },
       "skill_mapping_stage": "single_target_cumulative_web_user_root_player_e2e_and_restart_persistence_passed",
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/mailroom-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51029431398",
-      "e2e_ci_commit": "ed99dee609404ad549e2b1050f9ce75d58c65dd7",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51033760038",
+      "e2e_ci_commit": "9647768affff8b173cb14b5d973a1222c0824981",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
         "challenges/mailroom-web/Mailroom Web.md",
@@ -2351,14 +2351,16 @@
         "web": "passed",
         "user": "passed",
         "root": "passed",
-        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51029431398",
-        "scope": "One fresh Mailroom target and one independent non-root network player. The uninterrupted Root Challenge path starts at the public Web entry and obtains Web, User and Root Flags in order; the Web Challenge is the same independently playable initial prefix. The same run restarts the target and checks service/data persistence."
+        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51033760038",
+        "scope": "Main-branch independent non-root player E2E #101 passed on one fresh target. The uninterrupted Root Challenge path starts at the public Web entry and obtains Web, User and Root Flags in order; the Web Challenge is the same independently playable initial prefix. The same run restarts the target and checks service/data persistence."
       },
       "release_version": "1.0.0",
       "release_manifest": "labs/mailroom/flags/releases/1.0.0.json",
-      "image_size_bytes": 646393542,
-      "runtime_memory_mib": 387.7,
-      "runtime_pids": 169
+      "image_size_bytes": 646392606,
+      "runtime_memory_mib": 385.9,
+      "runtime_pids": 165,
+      "post_restart_memory_mib": 381,
+      "post_restart_pids": 147
     },
     {
       "id": "metatwo",
