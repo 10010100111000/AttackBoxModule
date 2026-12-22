@@ -25,7 +25,7 @@ gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-CentOS-7
 EOF
 RUN yum -y install \
       httpd php php-cli openssh-server sudo cronie \
-      initscripts network-scripts python curl tar procps-ng iproute \
+      initscripts python curl tar procps-ng iproute \
  && yum clean all \
  && rm -rf /var/cache/yum \
  && test -x /sbin/ifup \
@@ -89,7 +89,7 @@ RUN set -eux; \
     php -l /var/www/html/upload.php; \
     php -l /home/guly/check_attack.php; \
     bash -n /usr/local/sbin/changename.sh; \
-    rpm -q httpd php openssh-server cronie initscripts network-scripts
+    rpm -q httpd php openssh-server cronie initscripts
 
 COPY scripts/entrypoint.sh /usr/local/bin/networked-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/networked-healthcheck
