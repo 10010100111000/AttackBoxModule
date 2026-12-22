@@ -71,11 +71,11 @@
       "by_status": {
         "candidate_recorded": 77,
         "existing_lab": 51,
-        "not_reviewed": 202,
+        "not_reviewed": 201,
         "completed": 3,
         "merged_main_ghcr_published": 3,
         "e2e_passed_pending_merge": 4,
-        "implementation_in_progress": 1
+        "implementation_in_progress": 2
       }
     },
     "offsec_pg_linux": {
@@ -106,8 +106,8 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": null,
-    "note": "HTB BroScience 已完成、合并 main 并发布 GHCR 1.0.0。尚未选定下一台新靶机。",
+    "recommended_next": "updown",
+    "note": "用户已选择 HTB UpDown；当前只推进这一台，完成独立 E2E、正常业务和镜像验收后再更新队列。",
     "items": [
       {
         "platform": "htb",
@@ -5719,13 +5719,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "03 Sep 2022",
-        "status": "not_reviewed",
+        "status": "implementation_in_progress",
         "existing_lab_id": null,
-        "priority": null,
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "用户已选择 HTB UpDown。独立分支 lab/htb-updown-current-main 正在制作；采用公开部署源码备份替代原 .git 泄露入口，但保留 PHP 源码分析前置、PHAR/LFI/proc_open Web 链、SUID Python/PYTHONPATH 与 sudo easy_install Root 路径。Web 专项与 Web→User→Root 综合 Challenge 分开；目标 IP 直连，不依赖 VHost。",
         "tags": [
           "ssrf",
           "feroxbuster",
@@ -5747,7 +5747,22 @@
           "dfunc-bypasser",
           "oscp-like-v3"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2023/01/21/htb-updown.html"
+        "writeup_url": "https://0xdf.gitlab.io/2023/01/21/htb-updown.html",
+        "branch": "lab/htb-updown-current-main",
+        "scope": "single_container_web_to_root_reconstruction",
+        "challenges": [
+          "updown-web",
+          "updown"
+        ],
+        "intended_stages": [
+          "IP 直连站点可用性检查与部署源码备份发现",
+          "分析 PHP 访问控制、上传过滤、页面包含与 proc_open 运行时边界",
+          "真实 PHAR/LFI 利用取得 www-data 并读取 Web Flag",
+          "SUID Python/PYTHONPATH 模块劫持取得 developer 与 User Flag",
+          "sudo easy_install 执行本地安装脚本取得 Root Flag"
+        ],
+        "implementation_status": "in_progress",
+        "e2e_ci_status": "configured_pending_first_run"
       },
       {
         "id": "shoppy",
@@ -14033,26 +14048,22 @@
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation",
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
-  "selected_next_new_lab": null,
+  "selected_next_new_lab": {
+    "id": "updown",
+    "name": "UpDown",
+    "branch": "lab/htb-updown-current-main",
+    "status": "implementation_in_progress",
+    "selected_on": "2026-12-22",
+    "note": "用户明确选择；制作期间保持单台 Lab 独立分支，不并行启动其他新 Lab。"
+  },
   "active_lab": {
-    "id": "stocker",
-    "branch": "lab/htb-stocker-release",
-    "status": "completed",
+    "id": "updown",
+    "branch": "lab/htb-updown-current-main",
+    "status": "implementation_in_progress",
     "challenges": [
-      "challenges/stocker-user/Stocker 商店订单与服务器端文档.md",
-      "challenges/stocker-root/Stocker Linux 权限边界.md"
+      "challenges/updown-web/UpDown PHP 部署与文件处理.md",
+      "challenges/updown/UpDown 从 Web 到系统权限.md"
     ],
-    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51055655194",
-    "note": "PR #383 merged into main; final external player-path Web → User → Root E2E, post-restart order persistence and Docker build/Healthcheck passed. GHCR v1.0.0 published successfully.",
-    "pull_request": {
-      "number": 383,
-      "url": "https://github.com/10010100111000/AttackBoxModule/pull/383",
-      "merged": true,
-      "merge_commit": "3ef40f08e3e9ffb194e23df6419d27bdc690a0b9"
-    },
-    "published_image": "ghcr.io/10010100111000/attackbox-labs:stocker-v1.0.0",
-    "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:stocker-sha-3ef40f08e3e9",
-    "image_digest": "sha256:cc6bb5022c4a3286db7e9893aaac096c67ac6465d1fc0f9405fc097a57a43ec9",
-    "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51056686091"
+    "note": "已建立 Ubuntu 20.04 / Apache / PHP / Python 2 / OpenSSH 实现骨架、三枚 Flag、Web 专项与累计综合 Challenge；E2E 和镜像验收待完成。"
   }
 }
