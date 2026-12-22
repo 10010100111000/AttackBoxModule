@@ -34,6 +34,10 @@ RUN apt-get update \
  && visudo -cf /etc/sudoers
 
 COPY site/ /var/www/html/
+RUN php -l /var/www/html/index.php \
+ && php -l /var/www/html/dev/index.php \
+ && php -l /var/www/html/dev/checker.php \
+ && php -l /var/www/html/dev/admin.php
 COPY host/siteisup_test.py /home/developer/dev/siteisup_test.py
 COPY host/siteisup.c /opt/updown/host/siteisup.c
 COPY scripts/entrypoint.sh /usr/local/bin/updown-entrypoint
