@@ -18,21 +18,13 @@ python3 /opt/app/app.py &
 APP_PID=$!
 
 shutdown() {
-    local status="\${1:-0}"
+    local status="${1:-0}"
     trap - TERM INT
 
     kill -TERM "$APP_PID" "$SSHD_PID" 2>/dev/null || true
     # pyLoad is a Python process; SIGINT follows its normal interactive shutdown path.
     kill -INT "$PYLOAD_PID" 2>/dev/null || true
-
-    for _ in $(seq 1 10); do
-        local alive=0
-        kill -0 "$APP_PID" 2>/dev/null && alive=1
-        kill -0 "$SSHD_PID" 2>/dev/null && alive=1
-        kill -0 "$PYLOAD_PID" 2>/dev/null && alive=1
-        [ "$alive" -eq 0 ] && break
-        sleep 1
-    done
+    sleep 5
 
     kill -KILL "$APP_PID" "$SSHD_PID" "$PYLOAD_PID" 2>/dev/null || true
     wait "$APP_PID" 2>/dev/null || true
