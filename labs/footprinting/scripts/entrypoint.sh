@@ -201,7 +201,7 @@ command=/usr/sbin/in.tftpd --foreground --listen --address 0.0.0.0:69 --user tft
 autorestart=true
 priority=60
 [program:snmpd]
-command=/usr/sbin/snmpd -f -Lo -c /etc/snmp/snmpd.conf
+command=/usr/sbin/snmpd -f -Lo
 autorestart=true
 priority=70
 [program:redis]
