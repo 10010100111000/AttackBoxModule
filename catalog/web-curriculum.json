@@ -3792,7 +3792,7 @@
         "service_pivot.ssh-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50990420549",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50990839465",
       "note": "HTB FriendZone single-container reconstruction: Alpine 3.20 / Apache 2.4 (HTTP 80 + HTTPS 443, CN=friendzone.red, 9 VHosts) / BIND 9.18 TCP+UDP 53 open AXFR / Samba 4.19 (Files maps to /etc/Files and denies guest access; general is anonymous read-only; Development is anonymous writable) / vsftpd / OpenSSH / PHP 8.3 authenticated LFI to RCE as www-data / www-data cannot read the 0600 friend-owned user.txt /var/www/mysql_data.conf credential pivot to friend / root crond -X frozen_modules=off /opt/server_admin/reporter.py with friend-writable /usr/lib/python3.12/os.py. Two versioned Flags (user, root) and two independent Challenges. PR-head external full-chain E2E verifies FTP local authentication, SMB 139/445, DNS AXFR, VHosts, www-data and friend permission boundaries, both Flags, and restart idempotency.",
       "variant_profile": {
         "technology": "Alpine 3.20, BIND 9.18, Samba 4.19, vsftpd, Apache 2.4/PHP 8.3, OpenSSH, Python 3.12, BusyBox crond",
@@ -3810,7 +3810,8 @@
         "friendzone-root"
       ],
       "e2e_ci_type": "dedicated_lab_full_chain",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50990420549"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50990839465",
+      "e2e_ci_commit": "edcb413583727b2020d8ac3ddff68f0a700cdb1b"
     }
   ],
   "backlog": [
