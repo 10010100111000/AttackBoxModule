@@ -9,8 +9,8 @@
 
 ## Overall coverage
 
-- **84** Labs in the current catalog: **80 Web Labs** and **4 non-Web/service Labs**.
-- **77 / 80** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
+- **85** Labs in the current catalog: **81 Web Labs** and **4 non-Web/service Labs**.
+- **77 / 81** Web Labs declare `validated_skills`; **4** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **98 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
 - **259** passing Lab-to-skill mappings across those 98 skills.
@@ -144,6 +144,7 @@
 | **yummy** | jwt, file_read, sqli, information_disclosure, auth_session | Combines authenticated file disclosure, asymmetric JWT key weakness, stacked SQLi and database file operations with a real Linux service-identity chain. Cron scheduling is not Web Race Conditions coverage. | `file_read.path-traversal`<br>`sqli.file-operations`<br>`sqli.stacked-query`<br>`jwt.claim-validation` | — | E2E 通过 |
 | **zipping** | file_read, sqli, file_upload, command_injection | Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed. | `file_upload.parser-mismatch`<br>`file_read.path-traversal`<br>`sqli.union`<br>`sqli.filter-bypass`<br>`sqli.file-operations`<br>`file_read.file-to-rce` | — | E2E 通过 |
 | **pc** | api_testing, sqli, service_pivot, information_disclosure | First gRPC-first entry lab in the curriculum paired with SQLite UNION injection and loopback-only pyLoad code evaluation escalation. | `api_testing.api-recon`<br>`sqli.union`<br>`sqli.db-enumeration`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
+| **updown** | file_upload, file_read, information_disclosure | 保留源码审计、文件上传与 PHAR 包装器组合的 Web 学习目标；Web 专项仅验证 Web 服务权限，另一道综合 Challenge 从全新实例独立完成 Web → User → Root。 | — | `file_upload.extension-bypass`<br>`file_read.lfi`<br>`file_read.wrapper-abuse` | E2E 已配置 |
 
 ## Supplemental tags outside the 31 Academy topics
 
