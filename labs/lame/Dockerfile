@@ -1,3 +1,4 @@
+# Rebuild the original vulnerable service versions from checksum-pinned upstream source archives.
 FROM debian:bookworm-slim AS samba-build
 
 ENV DEBIAN_FRONTEND=noninteractive
