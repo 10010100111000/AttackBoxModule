@@ -439,7 +439,7 @@ Windows RDP、WinRM、AD/Kerberos、IPMI、Oracle TNS、MSSQL。它们不属于�
 |---|---|---|---|---|
 | MongoDB | MongoDB Community Server | 未授权/认证连接、Database/Collection 枚举、文档查询 | 独立 Collection 中的专用文档字段 | 教学价值高；内存成本需测，列入 B 组 |
 | Memcached | memcached | 协议识别、统计信息、Key/Value 读取、访问控制 | 专用 Key 的 Value | 轻量，列入 A 组原型评估 |
-| RADIUS | FreeRADIUS | Access-Request/Accept/Reject、用户认证、属性解析、共享密钥配置 | 独立认证响应中的 Reply-Message 或 Vendor-Specific Attribute | 列入 B 组；需要 AttackBox 侧 radclient 等客户端 |
+| RADIUS | FreeRADIUS | Access-Request/Accept/Reject、用户认证、属性解析、共享密钥配置 | 独立认证响应中的 Reply-Message 属性 | 已纳入第一版并通过协议 E2E；AttackBox 侧使用 radclient |
 
 对应 AttackBox 工具候选：
 - MongoDB：`mongosh`。
@@ -450,11 +450,11 @@ Windows RDP、WinRM、AD/Kerberos、IPMI、Oracle TNS、MSSQL。它们不属于�
 
 ### 修订后的候选范围
 
-- **A 组原型池**：FTP、SSH、Telnet、DNS、SMTP、IMAP、POP3、SMB/Samba、rsync、TFTP、SNMP、LDAP、MariaDB/MySQL、PostgreSQL、Redis、Memcached、WebDAV、RSH、Finger。
-- **B 组验证池**：MongoDB、RADIUS、distccd、rlogin / rexec、IRC、RMI、VNC、AJP。
+- **A 组原型池**：FTP、SSH、Telnet、DNS、SMTP、IMAP、POP3、SMB/Samba、rsync、TFTP、SNMP、LDAP、MariaDB/MySQL、PostgreSQL、Redis、Memcached、WebDAV、RSH、Finger、RADIUS。
+- **B 组验证池**：MongoDB、distccd、rlogin / rexec、IRC、RMI、VNC、AJP。
 - **当前排除**：NFS Server（运行权限不满足）、Windows RDP、WinRM、AD/Kerberos、IPMI、Oracle TNS、MSSQL。
 
-上述 A 组仍是原型优先级，不表示 19 个服务可以在默认 512 MB 下无条件同时运行。若资源测试不达标，应先优化服务配置或将高开销组件移入 B 组；不能牺牲每个服务独立 Flag 和真实协议行为来降低成本。
+上述 A 组仍是原型优先级，不表示 20 个服务可以在默认 512 MB 下无条件同时运行。若资源测试不达标，应先优化服务配置或将高开销组件移入 B 组；不能牺牲每个服务独立 Flag 和真实协议行为来降低成本。
 
 
 ## 22. 字典来源锁定（研究基线）
@@ -555,7 +555,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 
 ## 27. 当前已实现服务基线（2026-12-22）
 
-第一轮服务端实现已扩展为 19 个独立服务目标。每项均有单独 Challenge、独立 Flag Manifest 项和外部协议 E2E 检查；没有把服务利用路径串成强制依赖。
+第一轮服务端实现已扩展为 20 个独立服务目标。每项均有单独 Challenge、独立 Flag Manifest 项和外部协议 E2E 检查；没有把服务利用路径串成强制依赖。
 
 | 服务 | 对外协议 | 独立 Flag 承载方式 | 独立 E2E 结果 |
 |---|---|---|---|
@@ -578,8 +578,9 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | Telnet | Telnet/TCP | 维护账户 Home 文件内容 | 通过 |
 | RSH | RSH/TCP | support 账户 Home 文件内容 | 通过 |
 | Finger | Finger/TCP | operator 用户资料响应 | 通过 |
+| RADIUS | RADIUS/UDP | Access-Accept 中的 Reply-Message | 通过 |
 
-已验证的最新完整协议 E2E：19 项全部通过，运行对应提交为 `8b0fdb60ae3cffe6332edc899b63773fdf234128`。默认资源限制（512 MB / 1 CPU / 256 PIDs）下实测：215.4 MiB 内存、0.22% CPU、123 PIDs；目标容器正常启动，19 项协议 Flag 全部可从独立攻击端取得。
+已验证的最新完整协议 E2E：20 项全部通过，运行对应提交为 `bafdad9cc637437d01f1adc0d77ce0b1275655c2`。默认资源限制（512 MB / 1 CPU / 256 PIDs）下实测：292.9 MiB 内存、0.13% CPU、131 PIDs；目标容器正常启动，20 项协议 Flag 全部可从独立攻击端取得。
 
 ### 目标镜像工具隔离
 
@@ -606,6 +607,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 - `footprinting-telnet`
 - `footprinting-rsh`
 - `footprinting-finger`
+- `footprinting-radius`
 
 每道 Challenge 都使用 `lab: footprinting` 关联同一镜像，但各自从新实例独立开始，答案只对应本服务目标。当前没有 User/Root 强制阶段，也没有终极综合链。
 
@@ -634,3 +636,16 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 **状态：已通过独立协议 E2E。** 测试先查询远端用户目录，再查询 `operator` 的详细资料并取得完整 Flag。
 
 来源：[Debian Bookworm efingerd package](https://packages.debian.org/bookworm/efingerd)、[efingerd manual](https://manpages.debian.org/bullseye/efingerd/efingerd.8.en.html)。
+
+
+## 30. RADIUS 认证服务（已完成协议验收）
+
+- 使用 Debian Bookworm 的真实 FreeRADIUS 3.2 服务端，独立监听 UDP 1812（Authentication）；没有开放 UDP 1813 Accounting，因此不存在未配置 Flag 的第二个 RADIUS 入口。
+- 认证数据使用 FreeRADIUS 本地 files 模块：独立 RADIUS 用户 `guest` 使用常见弱口令，客户端共享密钥采用公开默认值 `testing123`。
+- 正确认证后，服务器返回真实的 `Access-Accept`，并在 `Reply-Message` 属性中携带独立 Flag。
+- AttackBox / E2E 攻击端使用 `radclient` 构造 Access-Request、提交用户凭据并解析响应属性；目标镜像不安装 `freeradius-utils`、`radclient` 或其他 RADIUS 客户端。
+- 新增 Challenge：`footprinting-radius`；不依赖 Linux 系统账户、LDAP、邮件服务或其他服务的认证结果。
+
+**状态：已通过独立协议 E2E。** 测试确认 RADIUS 客户端使用共享密钥发送认证请求，服务端返回 Access-Accept，并从 Reply-Message 读取完整 Flag。
+
+来源：[Debian Bookworm FreeRADIUS](https://packages.debian.org/bookworm/freeradius)、[Debian Bookworm FreeRADIUS client utilities](https://packages.debian.org/bookworm/freeradius-utils)、[radclient manual](https://www.freeradius.org/radiusd/man/radclient.html)。
