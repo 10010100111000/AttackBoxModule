@@ -83,6 +83,10 @@ jobs:
         run: |
           LINKVORTEX_EXPECTED_USER="$(cat labs/linkvortex/flags/user.txt)" python3 labs/linkvortex/tests/ssh_access_e2e.py
 
+      - name: Remove the harmless cleanup-boundary test artifact
+        if: always()
+        run: docker exec linkvortex-e2e rm -f /var/quarantined/smoke.png || true
+
       - name: Desktop Chromium public and Admin UI smoke
         run: |
           docker run --rm --network host --ipc=host \
