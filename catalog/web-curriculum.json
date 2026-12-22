@@ -2112,7 +2112,6 @@
       "provisional_difficulty": "intermediate",
       "primary_category": "file_read",
       "secondary_categories": [
-        "file_upload",
         "information_disclosure",
         "service_pivot"
       ],
@@ -2123,12 +2122,12 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "unverified",
-      "note": "HTB Heal 0.1.0 正在 lab/htb-heal 重建。已建立 Rails 文件读取、LimeSurvey 插件安装/PHP 文件执行、SSH 凭据复用与 Consul Script Check 的实现及完整攻击链 CI；当前尚无完整玩家链通过证据，因此 validated_skills 保持为空，不宣称覆盖已验证。",
+      "note": "HTB Heal 0.1.0 正在 lab/htb-heal 重建。已实现 Rails 文件读取、LimeSurvey PluginManager 插件安装/PHP 文件执行、SSH 凭据复用，以及 Consul 1.19.2 Gossip Key、ACL 默认策略和 Script Check 路径；完整玩家链仍在 CI 验收，validated_skills 暂保持为空。",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Ruby 3.3.5/Rails 7.1.4, React 17/Create React App, LimeSurvey 6.6.4, PostgreSQL 14, Consul 1.19.2",
         "initial_discovery": "Resume Builder 前端、浏览器资源与源映射",
-        "key_constraint_or_mechanism": "认证后的 Rails 导出路径遍历、SQLite bcrypt 凭据恢复、LimeSurvey ZIP 插件管理与 PHP 文件执行、服务凭据复用、root-owned Consul Script Checks",
-        "attack_path": "Resume Builder export -> Rails SQLite disclosure -> bcrypt audit -> LimeSurvey plugin upload/PHP execution -> SSH ron -> Consul script check -> Root",
+        "key_constraint_or_mechanism": "认证后的 Rails 文件读取、SQLite bcrypt 凭据恢复、LimeSurvey PluginManager ZIP 安装与 PHP 文件执行、服务凭据复用、Consul Gossip Key/ACL 默认策略与 root-owned Script Checks",
+        "attack_path": "Resume Builder export -> Rails SQLite disclosure -> bcrypt audit -> LimeSurvey plugin upload/PHP execution -> SSH ron -> read Consul gossip key/config -> X-Consul-Token Agent API script check -> Root",
         "incremental_learning_value": "将 Web API 文件读取、凭据审计、真实 CMS 扩展管理与本机服务权限边界串成一条单容器教学链",
         "confidence": "Implementation and full-chain CI are in progress. No full player-path E2E pass is claimed yet."
       },
