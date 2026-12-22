@@ -73,8 +73,8 @@
         "existing_lab": 50,
         "not_reviewed": 205,
         "completed": 3,
-        "implementation_in_progress": 2,
-        "e2e_passed_pending_merge": 3
+        "implementation_in_progress": 1,
+        "e2e_passed_pending_merge": 4
       }
     },
     "offsec_pg_linux": {
@@ -106,7 +106,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "broscience",
-    "note": "当前单机制作项：HTB BroScience（lab/htb-broscience）。完成原题复刻、正常业务和一次完整 Web→User→Root 玩家 E2E 后再选择下一台。",
+    "note": "当前单机制作项 HTB BroScience 已通过完整玩家 E2E、桌面 Chromium 和重启验收；PR #377 待合并，GHCR 尚未发布。合并并完成 main 镜像发布验收后再选择下一台。",
     "items": [
       {
         "platform": "htb",
@@ -650,7 +650,7 @@
         "platform": "htb",
         "id": "broscience",
         "name": "BroScience",
-        "status": "implementation_in_progress",
+        "status": "e2e_passed_pending_merge",
         "priority": "P1",
         "queue_order": 22,
         "scope": "faithful_single_machine_reconstruction",
@@ -670,17 +670,20 @@
           "information_disclosure.chain-credential",
           "command_injection.basic-rce"
         ],
-        "note": "用户已同意选题。原题来源锁、单容器 Docker 初稿、真实 PHP 业务页面/数据库结构、三枚 Flag 和三个独立起步 Challenge 已建立；实现正在修正和补齐。当前没有构建或完整 E2E 通过证据，不发布、不创建 PR。",
+        "note": "HTB BroScience 原题复刻、正常业务、三道独立起步 Challenge、三枚版本化 Flag 和完整玩家链均已完成；Actions #51036022982 在一台全新目标上通过 Web → User → Root、桌面 Chromium 与重启持久性。PR #377 待合并；GHCR 尚未发布。",
         "challenges": [
           "broscience-web",
           "broscience-user",
           "broscience-root"
         ],
         "verification": {
-          "full_chain_e2e": "pending",
-          "normal_business": "pending",
-          "restart_persistence": "pending",
-          "ghcr_publication": "not_started"
+          "full_chain_e2e": "passed",
+          "normal_business": "passed",
+          "restart_persistence": "passed",
+          "desktop_chromium": "passed",
+          "ghcr_publication": "not_started",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51036022982",
+          "commit": "f1f8e65fdd1eee1114bc62cbd3d4ba401e12c5c0"
         }
       }
     ],
@@ -5203,13 +5206,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "07 Jan 2023",
-        "status": "implementation_in_progress",
+        "status": "e2e_passed_pending_merge",
         "existing_lab_id": null,
         "priority": "P1",
         "queue_order": 22,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "用户于 2026-12-22 选定；已建立 lab/htb-broscience，按单容器原题复刻推进。",
+        "selection_note": "用户于 2026-12-22 选定；HTB BroScience 已在 lab/htb-broscience 完成单容器复刻，并通过一个全新目标上的完整 Web → User → Root E2E、桌面 Chromium 业务检查和重启持久性。PR #377 待合并。",
         "tags": [
           "php",
           "feroxbuster",
@@ -5229,9 +5232,9 @@
         "writeup_url": "https://0xdf.gitlab.io/2023/04/08/htb-broscience.html",
         "branch": "lab/htb-broscience",
         "challenge_slugs": [
-          "broscience-web",
-          "broscience-user",
-          "broscience-root"
+          "challenges/broscience-web/健身社区的图片服务.md",
+          "challenges/broscience-user/社区账户与主机访问.md",
+          "challenges/broscience-root/证书维护任务审查.md"
         ]
       },
       {
@@ -13835,13 +13838,13 @@
   "active_lab": {
     "id": "broscience",
     "branch": "lab/htb-broscience",
-    "status": "implementation_in_progress",
+    "status": "e2e_passed_pending_merge",
     "challenges": [
-      "broscience-web",
-      "broscience-user",
-      "broscience-root"
+      "challenges/broscience-web/健身社区的图片服务.md",
+      "challenges/broscience-user/社区账户与主机访问.md",
+      "challenges/broscience-root/证书维护任务审查.md"
     ],
-    "evidence": null,
-    "note": "2026-12-22 用户同意制作 HTB BroScience。原题证据、Docker 基础、PHP 业务、数据库、三枚 Flag 与三个 Challenge 已提交到独立分支；完整构建与 E2E 尚待执行。"
+    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51036022982",
+    "note": "完整 Web → User → Root 玩家 E2E、正常业务、桌面 Chromium、重启持久性均通过；PR #377 待合并，镜像未发布。"
   }
 }
