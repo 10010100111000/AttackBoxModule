@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-mkdir -p /run/sshd /run/samba /run/vsftpd/empty /run/redis /var/cache/bind /etc/bind/zones /srv/ftp/public /srv/samba/public /srv/rsync/releases /srv/tftp /srv/webdav /etc/footprinting /var/lib/redis /var/lib/dav /var/lib/ldap /run/slapd
+mkdir -p /run/sshd /run/samba /run/vsftpd/empty /run/redis /var/cache/bind /etc/bind/zones /srv/ftp/public /srv/samba/public /srv/rsync/releases /srv/tftp /srv/webdav /etc/footprinting /var/lib/redis /var/lib/dav /var/lib/ldap /run/slapd /run/mysqld
 FTP_FLAG='TTP{footprinting_ftp_4a91c2}'
 SSH_FLAG='TTP{footprinting_ssh_5e21a8}'
 DNS_FLAG='TTP{footprinting_dns_6f31c9}'
@@ -255,6 +255,10 @@ command=/usr/sbin/slapd -f /etc/ldap/slapd.conf -h ldap://0.0.0.0:389 -d 0
 user=openldap
 autorestart=true
 priority=130
+[program:mariadb]
+command=/usr/local/bin/footprinting-start-mariadb
+autorestart=true
+priority=140
 EOF
 chown openldap:openldap /run/slapd /var/lib/ldap
 slapadd -f /etc/ldap/slapd.conf -l /opt/footprinting/ldap-seed.ldif
