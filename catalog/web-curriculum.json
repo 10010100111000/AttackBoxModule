@@ -2593,49 +2593,6 @@
       "post_restart_pids": 32
     },
     {
-      "id": "networked",
-      "path": "labs/networked",
-      "track": "web",
-      "provisional_difficulty": "beginner",
-      "primary_category": "file_upload",
-      "secondary_categories": [
-        "information_disclosure",
-        "command_injection"
-      ],
-      "validated_skills": [],
-      "implemented_skills": [
-        "file_upload.extension-bypass",
-        "file_upload.parser-mismatch",
-        "file_upload.polyglot",
-        "information_disclosure.backup-files",
-        "command_injection.basic-rce"
-      ],
-      "lab_ci_status": "partial",
-      "evidence": null,
-      "note": "HTB Networked faithful reconstruction. Original PHP pages and cron checker reused from public MIT-licensed source mirrors; CentOS 7.9.2009 package PHP handler and network-scripts behavior retained. Full browser and external-player Web/User/Root E2E is pending.",
-      "variant_profile": {
-        "technology": "CentOS 7.9.2009, Apache 2.4.6, PHP 5.4.16, OpenSSH 7.4p1, cronie, network-scripts",
-        "initial_discovery": "HTTP FaceMash homepage, unlinked upload/gallery pages and public source archive",
-        "key_constraint_or_mechanism": "Image MIME validation plus .php.gif suffix interpreted by package AddHandler; cron filename command injection; sudo script writes ifcfg data consumed by real ifup",
-        "attack_path": "Public backup archive -> GIF/PHP upload -> apache Web Flag -> guly cron callback -> User Flag -> sudo changename.sh -> ifup -> Root Flag",
-        "incremental_learning_value": "One continuous, realistic chain combining source disclosure, file upload parser/handler mismatch, scheduled filename handling and legacy network-scripts configuration loading",
-        "confidence": "Source files pinned and reused; runtime build and complete external-player E2E pending"
-      },
-      "skill_mapping_stage": "source_reuse_and_implementation_in_progress",
-      "e2e_ci_status": "pending",
-      "e2e_ci_workflow": ".github/workflows/networked-e2e.yml",
-      "e2e_ci_evidence": null,
-      "e2e_ci_commit": null,
-      "challenge_path": "challenges/networked/Networked.md",
-      "source_lock": "labs/networked/source-lock.json",
-      "name": "Networked",
-      "title": "Networked",
-      "slug": "networked",
-      "machine_name": "Networked",
-      "source_url": "https://www.hackthebox.com/machines/networked",
-      "writeup_url": "https://0xdf.gitlab.io/2019/11/16/htb-networked.html"
-    },
-    {
       "id": "nibbles",
       "path": "labs/nibbles",
       "track": "web",
@@ -2969,53 +2926,6 @@
       "image_size_bytes": 434039205,
       "runtime_memory_mib": 423.2,
       "runtime_pids": 198
-    },
-    {
-      "id": "pc",
-      "path": "labs/pc",
-      "track": "web",
-      "provisional_difficulty": "easy",
-      "primary_category": "api_testing",
-      "secondary_categories": [
-        "sqli",
-        "service_pivot",
-        "information_disclosure"
-      ],
-      "validated_skills": [
-        "api_testing.api-recon",
-        "sqli.union",
-        "sqli.db-enumeration",
-        "information_disclosure.chain-credential",
-        "service_pivot.ssh-credential"
-      ],
-      "implemented_skills": [
-        "api_testing.api-recon",
-        "sqli.union",
-        "sqli.db-enumeration",
-        "information_disclosure.chain-credential",
-        "service_pivot.ssh-credential"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "Dedicated external player E2E passed on 2026-12-22: Docker build, first-start health, loopback-only pyLoad/ClickNLoad, graceful restart and idempotent SQLite Seed, gRPC reflection/business flow, JWT metadata auth, SQLite UNION table/credential enumeration, SSH User Flag, direct Root Flag permission boundary, real SSH local forwarding, upstream pyLoad 0.5.0b3.dev30 CVE-2023-0297 and exact Root Flag. Image size: 96,945,322 bytes.",
-      "note": "HTB PC single-container reconstruction: Python 3.10, OpenSSH (port 22, user sau), Python gRPC SimpleApp (port 50051, reflection enabled, JWT trailing metadata auth, SQLite with intentional integer SQL injection in getInfo), and upstream pyload-ng==0.5.0b3.dev30 bound strictly to loopback (127.0.0.1:8000, ClickNLoad 127.0.0.1:9666 with extern=False). Two versioned Flags and two standalone cumulative Challenges. Full external player E2E and container restart pass.",
-      "variant_profile": {
-        "technology": "python:3.10-slim-bookworm, OpenSSH, Python gRPC (SimpleApp + reflection), SQLite, PyJWT, pyload-ng 0.5.0b3.dev30 (upstream)",
-        "initial_discovery": "Ports 22/50051; plaintext HTTP/2 gRPC reflection exposing SimpleApp",
-        "key_constraint_or_mechanism": "JWT trailing metadata authentication + unparameterized integer SQLite query in SimpleApp.getInfo + loopback-only pyLoad 0.5.0b3.dev30 (extern=False on ClickNLoad)",
-        "attack_path": "gRPC reflection -> Register/Login (JWT trailer) -> SQLite UNION injection in getInfo -> SSH sau (user.txt) -> loopback pyLoad 0.5.0b3.dev30 CVE-2023-0297 (root.txt)",
-        "incremental_learning_value": "First gRPC-first entry lab in the curriculum paired with SQLite UNION injection and loopback-only pyLoad code evaluation escalation.",
-        "confidence": "full_chain_e2e_verified"
-      },
-      "skill_mapping_stage": "single_instance_full_chain_e2e_verified",
-      "e2e_ci_status": "passed",
-      "e2e_ci_type": "dedicated_lab_full_chain",
-      "challenge_slugs": [
-        "pc-user",
-        "pc-root"
-      ],
-      "e2e_ci_workflow": ".github/workflows/pc-e2e.yml",
-      "e2e_ci_commit": "d2f02e4482c39de03c3d3f45fd54ffda4ff719a3",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51057913891"
     },
     {
       "id": "pebbles",
@@ -3688,6 +3598,38 @@
       "image_digest": "sha256:f90026587b82a6ac922b126d620b97448d2b48ad05229e5c8f79ad5e894a5136"
     },
     {
+      "id": "strutted",
+      "path": "labs/strutted",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "file_upload",
+      "secondary_categories": [
+        "service_pivot",
+        "command_injection"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "file_upload.path-override",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47365660283",
+      "note": "Strutted 已完成完整玩家链验收。Run #49758950947 全绿：真实 Struts 6.3.0.1 上传 RCE → Tomcat 配置凭据 → SSH james → sudo tcpdump helper → Root；并分别在三个全新目标验收 Web、User、Root Challenge 的停止点与累计 Flag。正常 Web 业务、漏洞上传、权限边界、Manifest 与重启健康检查通过。该 Run 后 labs/strutted/** 与相关 Challenge 无运行时或 Flag 变化，可复用此证据。",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04, Apache Struts 6.3.0.1, Tomcat 9, Nginx, SQLite, OpenSSH, tcpdump",
+        "initial_discovery": "图片分享应用和文件上传入口",
+        "key_constraint_or_mechanism": "Struts FileUploadInterceptor 参数绑定、Tomcat 配置凭据复用、受限 sudo tcpdump post-rotation helper",
+        "attack_path": "Struts upload RCE -> Tomcat configuration -> SSH james -> sudo tcpdump helper -> Root",
+        "incremental_learning_value": "真实 Struts 文件上传漏洞与 sudo tcpdump 权限边界；目前按分阶段验证记录，不把独立阶段冒称完整链",
+        "confidence": "Continuous player-side Web RCE to SSH User to tcpdump Root chain and three independent Challenge targets passed in Run #49758950947; current runtime and Flag sources unchanged."
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/strutted-lab.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49758950947",
+      "e2e_ci_commit": "a3070df61911d0b510f3eae016a24729a7991c7a",
+      "e2e_ci_type": "dedicated_lab_full_chain"
+    },
+    {
       "id": "stocker",
       "path": "labs/stocker",
       "track": "web",
@@ -3728,38 +3670,6 @@
       },
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51055655194",
       "e2e_ci_commit": "611af13237039fa67c962c69bb63f1b64c5ea439"
-    },
-    {
-      "id": "strutted",
-      "path": "labs/strutted",
-      "track": "web",
-      "provisional_difficulty": "intermediate",
-      "primary_category": "file_upload",
-      "secondary_categories": [
-        "service_pivot",
-        "command_injection"
-      ],
-      "validated_skills": [],
-      "implemented_skills": [
-        "file_upload.path-override",
-        "service_pivot.ssh-credential"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47365660283",
-      "note": "Strutted 已完成完整玩家链验收。Run #49758950947 全绿：真实 Struts 6.3.0.1 上传 RCE → Tomcat 配置凭据 → SSH james → sudo tcpdump helper → Root；并分别在三个全新目标验收 Web、User、Root Challenge 的停止点与累计 Flag。正常 Web 业务、漏洞上传、权限边界、Manifest 与重启健康检查通过。该 Run 后 labs/strutted/** 与相关 Challenge 无运行时或 Flag 变化，可复用此证据。",
-      "variant_profile": {
-        "technology": "Ubuntu 22.04, Apache Struts 6.3.0.1, Tomcat 9, Nginx, SQLite, OpenSSH, tcpdump",
-        "initial_discovery": "图片分享应用和文件上传入口",
-        "key_constraint_or_mechanism": "Struts FileUploadInterceptor 参数绑定、Tomcat 配置凭据复用、受限 sudo tcpdump post-rotation helper",
-        "attack_path": "Struts upload RCE -> Tomcat configuration -> SSH james -> sudo tcpdump helper -> Root",
-        "incremental_learning_value": "真实 Struts 文件上传漏洞与 sudo tcpdump 权限边界；目前按分阶段验证记录，不把独立阶段冒称完整链",
-        "confidence": "Continuous player-side Web RCE to SSH User to tcpdump Root chain and three independent Challenge targets passed in Run #49758950947; current runtime and Flag sources unchanged."
-      },
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/strutted-lab.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49758950947",
-      "e2e_ci_commit": "a3070df61911d0b510f3eae016a24729a7991c7a",
-      "e2e_ci_type": "dedicated_lab_full_chain"
     },
     {
       "id": "timing",
@@ -4287,6 +4197,96 @@
       "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
       "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783"
+    },
+    {
+      "id": "pc",
+      "path": "labs/pc",
+      "track": "web",
+      "provisional_difficulty": "easy",
+      "primary_category": "api_testing",
+      "secondary_categories": [
+        "sqli",
+        "service_pivot",
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "api_testing.api-recon",
+        "sqli.union",
+        "sqli.db-enumeration",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "api_testing.api-recon",
+        "sqli.union",
+        "sqli.db-enumeration",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "Dedicated external player E2E passed on 2026-12-22: Docker build, first-start health, loopback-only pyLoad/ClickNLoad, graceful restart and idempotent SQLite Seed, gRPC reflection/business flow, JWT metadata auth, SQLite UNION table/credential enumeration, SSH User Flag, direct Root Flag permission boundary, real SSH local forwarding, upstream pyLoad 0.5.0b3.dev30 CVE-2023-0297 and exact Root Flag. Image size: 96,945,322 bytes.",
+      "note": "HTB PC single-container reconstruction: Python 3.10, OpenSSH (port 22, user sau), Python gRPC SimpleApp (port 50051, reflection enabled, JWT trailing metadata auth, SQLite with intentional integer SQL injection in getInfo), and upstream pyload-ng==0.5.0b3.dev30 bound strictly to loopback (127.0.0.1:8000, ClickNLoad 127.0.0.1:9666 with extern=False). Two versioned Flags and two standalone cumulative Challenges. Full external player E2E and container restart pass.",
+      "variant_profile": {
+        "technology": "python:3.10-slim-bookworm, OpenSSH, Python gRPC (SimpleApp + reflection), SQLite, PyJWT, pyload-ng 0.5.0b3.dev30 (upstream)",
+        "initial_discovery": "Ports 22/50051; plaintext HTTP/2 gRPC reflection exposing SimpleApp",
+        "key_constraint_or_mechanism": "JWT trailing metadata authentication + unparameterized integer SQLite query in SimpleApp.getInfo + loopback-only pyLoad 0.5.0b3.dev30 (extern=False on ClickNLoad)",
+        "attack_path": "gRPC reflection -> Register/Login (JWT trailer) -> SQLite UNION injection in getInfo -> SSH sau (user.txt) -> loopback pyLoad 0.5.0b3.dev30 CVE-2023-0297 (root.txt)",
+        "incremental_learning_value": "First gRPC-first entry lab in the curriculum paired with SQLite UNION injection and loopback-only pyLoad code evaluation escalation.",
+        "confidence": "full_chain_e2e_verified"
+      },
+      "skill_mapping_stage": "single_instance_full_chain_e2e_verified",
+      "e2e_ci_status": "passed",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "pc-user",
+        "pc-root"
+      ],
+      "e2e_ci_workflow": ".github/workflows/pc-e2e.yml",
+      "e2e_ci_commit": "d2f02e4482c39de03c3d3f45fd54ffda4ff719a3",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51057913891"
+    },
+    {
+      "id": "networked",
+      "path": "labs/networked",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "file_upload",
+      "secondary_categories": [
+        "information_disclosure",
+        "command_injection"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "file_upload.extension-bypass",
+        "file_upload.parser-mismatch",
+        "file_upload.polyglot",
+        "information_disclosure.backup-files",
+        "command_injection.basic-rce"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": null,
+      "note": "HTB Networked faithful reconstruction. Original PHP pages and cron checker reused from public MIT-licensed source mirrors; CentOS 7.9.2009 package PHP handler and network-scripts behavior retained. Full browser and external-player Web/User/Root E2E is pending.",
+      "variant_profile": {
+        "technology": "CentOS 7.9.2009, Apache 2.4.6, PHP 5.4.16, OpenSSH 7.4p1, cronie, network-scripts",
+        "initial_discovery": "HTTP FaceMash homepage, unlinked upload/gallery pages and public source archive",
+        "key_constraint_or_mechanism": "Image MIME validation plus .php.gif suffix interpreted by package AddHandler; cron filename command injection; sudo script writes ifcfg data consumed by real ifup",
+        "attack_path": "Public backup archive -> GIF/PHP upload -> apache Web Flag -> guly cron callback -> User Flag -> sudo changename.sh -> ifup -> Root Flag",
+        "incremental_learning_value": "One continuous, realistic chain combining source disclosure, file upload parser/handler mismatch, scheduled filename handling and legacy network-scripts configuration loading",
+        "confidence": "Source files pinned and reused; runtime build and complete external-player E2E pending"
+      },
+      "skill_mapping_stage": "source_reuse_and_implementation_in_progress",
+      "e2e_ci_status": "pending",
+      "e2e_ci_workflow": ".github/workflows/networked-e2e.yml",
+      "e2e_ci_evidence": null,
+      "e2e_ci_commit": null,
+      "challenge_path": "challenges/networked/Networked.md",
+      "source_lock": "labs/networked/source-lock.json",
+      "name": "Networked",
+      "title": "Networked",
+      "slug": "networked",
+      "machine_name": "Networked",
+      "source_url": "https://www.hackthebox.com/machines/networked",
+      "writeup_url": "https://0xdf.gitlab.io/2019/06/29/htb-networked.html"
     }
   ],
   "backlog": [
