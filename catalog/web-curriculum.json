@@ -3464,6 +3464,48 @@
       "image_digest": "sha256:f90026587b82a6ac922b126d620b97448d2b48ad05229e5c8f79ad5e894a5136"
     },
     {
+      "id": "stocker",
+      "path": "labs/stocker",
+      "track": "web",
+      "provisional_difficulty": "easy",
+      "primary_category": "nosql",
+      "secondary_categories": [
+        "xss",
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "nosql.operator-auth-bypass",
+        "xss.stored",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential"
+      ],
+      "implemented_skills": [
+        "nosql.operator-auth-bypass",
+        "xss.stored",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "e2e_ci_status": "passed",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "stocker-user",
+        "stocker-root"
+      ],
+      "e2e_ci_workflow": ".github/workflows/stocker-e2e.yml",
+      "note": "Stocker evidence-based single-container reconstruction. The dedicated CI built and started a fresh Ubuntu 20.04 target, verified public and Host-based development-site discovery, NoSQL operator authentication bypass, real MongoDB-backed catalog/orders, Puppeteer/Chromium script execution and local application-source disclosure, SSH User Flag, sudo Node.js wildcard Root Flag, and post-restart order retrieval through a fresh application session. All release Flags and cumulative Challenge mappings passed. Original custom app source is not confirmed publicly; MongoDB 4.4.29 is a documented reconstruction pin. E2E passed; awaiting PR and main-branch image publication.",
+      "variant_profile": {
+        "technology": "Ubuntu 20.04, Nginx 1.18, Node.js 18.12.1, Express 4.18.2, MongoDB 4.4.29 (reconstruction pin), Mongoose 6.7.5, Puppeteer 19.3.0 / Chromium 108",
+        "initial_discovery": "TCP/22 and TCP/80; IP-based HTTP redirects to stocker.ttp; Host enumeration reveals dev.stocker.ttp",
+        "key_constraint_or_mechanism": "JSON NoSQL operator authentication bypass; order title rendered as unescaped HTML in a real Puppeteer PDF; Chromium local-file access; source credential reuse for SSH; sudo Node.js wildcard command",
+        "attack_path": "Public site -> development Host discovery -> NoSQL authentication bypass -> store/order PDF -> PDF renderer script execution and source disclosure -> SSH angoose / User Flag -> sudo Node.js wildcard -> Root Flag",
+        "incremental_learning_value": "Adds a genuine MongoDB operator-authentication scenario and server-side Chromium document-rendering/file-disclosure chain to the Web curriculum.",
+        "confidence": "source_locked_evidence_based_reconstruction_full_chain_e2e_passed"
+      },
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039316469",
+      "e2e_ci_commit": "ee1cd938ef9917e658a8ac7413d0bc65bb391b25"
+    },
+    {
       "id": "strutted",
       "path": "labs/strutted",
       "track": "web",
@@ -4021,8 +4063,7 @@
       "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
       "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783"
-    },
-    null
+    }
   ],
   "backlog": [
     {
