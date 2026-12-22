@@ -19,6 +19,7 @@
     "postgres": "TTP{footprinting_postgres_7a2f1c}",
     "telnet": "TTP{footprinting_telnet_4f82b9}",
     "rsh": "TTP{footprinting_rsh_6c91e4}",
-    "finger": "TTP{footprinting_finger_3d91a7}"
+    "finger": "TTP{footprinting_finger_3d91a7}",
+    "radius": "TTP{footprinting_radius_6b20d4}"
   }
 }
