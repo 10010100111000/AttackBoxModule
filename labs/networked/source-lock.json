@@ -44,7 +44,8 @@
       "cron": "cronie",
       "network_scripts": "CentOS 7 initscripts (provides /sbin/ifup and /etc/sysconfig/network-scripts)",
       "php_handler": "Networked-specific unanchored AddHandler php5-script .php override; CentOS package php.conf loads mod_php",
-      "network_scripts_package": "initscripts"
+      "network_scripts_package": "initscripts",
+      "openssh_clients": "7.4p1"
     },
     "ports": [
       22,
