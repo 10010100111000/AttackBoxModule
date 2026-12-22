@@ -198,8 +198,7 @@ command=/usr/sbin/in.tftpd --foreground --listen --address 0.0.0.0:69 --secure /
 autorestart=true
 priority=60
 [program:snmpd]
-command=/usr/sbin/snmpd -f -Lo -c /etc/snmp/snmpd.conf
-user=Debian-snmp
+command=/usr/sbin/snmpd -f -Lo -u Debian-snmp -g Debian-snmp -c /etc/snmp/snmpd.conf
 autorestart=true
 priority=70
 [program:redis]
