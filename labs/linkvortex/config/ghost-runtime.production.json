@@ -21,7 +21,7 @@
       "port": 587,
       "auth": {
         "user": "bob@linkvortex.ttp",
-        "pass": "__GENERATED_BOB_PASSWORD__"
+        "pass": "fibber-talented-worth"
       }
     }
   },
