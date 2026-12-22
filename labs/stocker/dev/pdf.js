@@ -20,7 +20,7 @@ function formatHTML(order) {
 async function generatePDF(order) {
   const browser = await puppeteer.launch({
     headless: true,
-    args: ["--no-sandbox", "--disable-setuid-sandbox", "--allow-file-access-from-files", "--disable-dev-shm-usage"]
+    args: ["--no-sandbox", "--disable-setuid-sandbox", "--allow-file-access-from-files", "--disable-web-security", "--disable-dev-shm-usage"]
   });
   try {
     const page = await browser.newPage();
