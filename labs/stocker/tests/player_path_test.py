@@ -3,6 +3,7 @@ import os
 import paramiko
 import requests
 import fitz
+from pdf_payloads import script_marker_payload, local_file_iframe_payload
 
 HOST=os.getenv("STOCKER_HOST","127.0.0.1")
 HTTP=int(os.getenv("STOCKER_HTTP_PORT","18080"))
@@ -46,14 +47,14 @@ def main():
     assert "Normal purchase order item" in pdf_text(normal)
 
     marker="STOCKER_PDF_SCRIPT_EXECUTED"
-    injected=make_order_pdf(session,"<script>document.body.insertAdjacentHTML('beforeend','<p>"+marker+"</p>')</script>")
+    injected=make_order_pdf(session,script_marker_payload(marker))
     assert marker in pdf_text(injected),"The PDF browser did not execute the submitted script"
 
-    source=make_order_pdf(session,"<iframe src='file:///var/www/dev/index.js' width='1100' height='1400'></iframe>")
+    source=make_order_pdf(session,local_file_iframe_payload("/var/www/dev/index.js"))
     source_text=pdf_text(source)
     assert "IHeardPassphrasesArePrettySecure" in source_text and "mongoose" in source_text,source_text[:800]
 
-    protected=make_order_pdf(session,"<iframe src='file:///root/root.txt' width='1000' height='1000'></iframe>")
+    protected=make_order_pdf(session,local_file_iframe_payload("/root/root.txt"))
     assert ROOT_FLAG not in pdf_text(protected),"The web process can read the root-only file"
 
     client=paramiko.SSHClient()
