@@ -39,7 +39,7 @@ This file records the original machine's observable components and the behavior 
 ## Accuracy constraints
 
 - The Rails download weakness is an application-level path traversal/file disclosure, not a named Rails CVE.
-- LimeSurvey's relevant path is authenticated plugin installation and activation. Do not mislabel it as an unauthenticated vulnerability or claim CVE-2021-44967 affects 6.6.4.
+- LimeSurvey's relevant path is authenticated plugin upload and installation through the real PluginManager. The uploaded PHP file is directly requested below the installed plugin directory; plugin activation is not required for this file-execution behavior. Do not mislabel it as an unauthenticated vulnerability or claim CVE-2021-44967 affects 6.6.4.
 - CVE-2021-41805 is not the Consul script-check path used by this machine.
 - Do not substitute a custom PHP upload endpoint for LimeSurvey's real plugin manager.
 - Do not replace Consul with a mock API, a scheduled shell script, or a synthetic SUID shortcut.
