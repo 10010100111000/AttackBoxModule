@@ -1,15 +1,20 @@
 <?php
 include_once "header.php";
+
 include_once "db_conn.php";
 
 $id = $_SESSION['userid'];
+
+// fetch updated user
 $statement = $pdo->prepare("SELECT * FROM users WHERE id = :id");
-$statement->execute(array('id' => $id));
-$user = $statement->fetch(PDO::FETCH_ASSOC);
+$result = $statement->execute(array('id' => $id));
+$user = $statement->fetch();
+
 ?>
 <script src="js/profile.js"></script>
 
 <div class="container bootstrap snippets bootdey">
+
     <div class="alert alert-success" id="alert-profile-update" style="display: none">
         <strong>Success!</strong> Profile was updated.
     </div>
@@ -18,7 +23,8 @@ $user = $statement->fetch(PDO::FETCH_ASSOC);
     <hr>
     <div class="row">
         <!-- left column -->
-        <div class="col-md-1"></div>
+        <div class="col-md-1">
+        </div>
 
         <!-- edit form column -->
         <div class="col-md-9 personal-info">
@@ -28,28 +34,28 @@ $user = $statement->fetch(PDO::FETCH_ASSOC);
                     <label class="col-lg-3 control-label">First name:</label>
                     <div class="col-lg-8">
                         <input class="form-control" type="text" name="firstName" id="firstName"
-                               value="<?php if (!empty($user['firstName'])) echo htmlspecialchars($user['firstName'], ENT_QUOTES, 'UTF-8'); ?>">
+                               value="<?php if (!empty($user['firstName'])) echo $user['firstName']; ?>">
                     </div>
                 </div>
                 <div class="form-group">
                     <label class="col-lg-3 control-label">Last name:</label>
                     <div class="col-lg-8">
                         <input class="form-control" type="text" name="lastName" id="lastName"
-                               value="<?php if (!empty($user['lastName'])) echo htmlspecialchars($user['lastName'], ENT_QUOTES, 'UTF-8'); ?>">
+                               value="<?php if (!empty($user['lastName'])) echo $user['lastName']; ?>">
                     </div>
                 </div>
                 <div class="form-group">
                     <label class="col-lg-3 control-label">Company:</label>
                     <div class="col-lg-8">
                         <input class="form-control" type="text" name="company" id="company"
-                               value="<?php if (!empty($user['company'])) echo htmlspecialchars($user['company'], ENT_QUOTES, 'UTF-8'); ?>">
+                               value="<?php if (!empty($user['company'])) echo $user['company']; ?>">
                     </div>
                 </div>
                 <div class="form-group">
                     <label class="col-lg-3 control-label">Email:</label>
                     <div class="col-lg-8">
                         <input class="form-control" type="text" name="email" id="email"
-                               value="<?php if (!empty($user['email'])) echo htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8'); ?>">
+                               value="<?php if (!empty($user['email'])) echo $user['email']; ?>">
                     </div>
                 </div>
 
@@ -62,10 +68,13 @@ $user = $statement->fetch(PDO::FETCH_ASSOC);
                         </div>
                     </div>
                 </div>
+
             </form>
         </div>
     </div>
 </div>
 <hr>
 
-<?php include_once "footer.php"; ?>
+<?php
+include_once "footer.php";
+?>
