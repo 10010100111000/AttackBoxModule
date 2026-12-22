@@ -6,6 +6,19 @@ install -d -o root -g root -m 0700 /var/lib/linkvortex
 install -d -o root -g root -m 0755 /var/quarantined /opt/ghost
 install -d -o root -g root -m 0700 /root/.ssh
 
+CONTENT_ORIG=/var/lib/ghost/content.orig
+CONTENT_DIR=/var/lib/ghost/content
+for source in "$CONTENT_ORIG"/*/ "$CONTENT_ORIG"/themes/*; do
+  [ -e "$source" ] || continue
+  source="${source%/}"
+  target="$CONTENT_DIR/${source#"$CONTENT_ORIG"/}"
+  install -d "$(dirname "$target")"
+  if [ ! -e "$target" ]; then
+    tar -cC "$(dirname "$source")" "$(basename "$source")" | tar -xC "$(dirname "$target")"
+  fi
+done
+chown -R node:node "$CONTENT_DIR"
+
 if [ ! -d /var/lib/mysql/mysql ]; then
   mysqld --initialize-insecure --user=mysql --datadir=/var/lib/mysql
 fi
