@@ -2627,7 +2627,13 @@
       "e2e_ci_evidence": null,
       "e2e_ci_commit": null,
       "challenge_path": "challenges/networked/Networked.md",
-      "source_lock": "labs/networked/source-lock.json"
+      "source_lock": "labs/networked/source-lock.json",
+      "name": "Networked",
+      "title": "Networked",
+      "slug": "networked",
+      "machine_name": "Networked",
+      "source_url": "https://www.hackthebox.com/machines/networked",
+      "writeup_url": "https://0xdf.gitlab.io/2019/11/16/htb-networked.html"
     },
     {
       "id": "nibbles",
