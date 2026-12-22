@@ -33,8 +33,10 @@ RUN apt-get update \
  && visudo -cf /etc/sudoers
 
 COPY site/ /var/www/html/
-# Reject broken PHP entrypoints during the image build, before runtime smoke tests.
-RUN php -l /var/www/html/index.php \
+# Remove Apache's packaged welcome page so the reconstructed PHP application is the real root entrypoint.
+RUN rm -f /var/www/html/index.html \
+ && test ! -e /var/www/html/index.html \
+ && php -l /var/www/html/index.php \
  && php -l /var/www/html/dev/index.php \
  && php -l /var/www/html/dev/checker.php \
  && php -l /var/www/html/dev/admin.php
