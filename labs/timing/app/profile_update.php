@@ -1,8 +1,9 @@
 <?php
-include_once "auth_check.php";
-include "db_conn.php";
+
+include "auth_check.php";
 
 $error = "";
+
 if (empty($_POST['firstName'])) {
     $error = 'First Name is required.';
 } else if (empty($_POST['lastName'])) {
@@ -13,44 +14,53 @@ if (empty($_POST['firstName'])) {
     $error = 'Company is required.';
 }
 
-if ($error !== "") {
-    http_response_code(400);
-    echo json_encode(array('error' => $error));
-    exit;
-}
+if (!empty($error)) {
+    die("Error updating profile, reason: " . $error);
+} else {
 
-$id = $_SESSION['userid'];
-$statement = $pdo->prepare("SELECT * FROM users WHERE id = :id");
-$statement->execute(array('id' => $id));
-$user = $statement->fetch();
+    include "db_conn.php";
 
-if ($user !== false) {
-    ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);
-
-    $firstName = $_POST['firstName'];
-    $lastName = $_POST['lastName'];
-    $email = $_POST['email'];
-    $company = $_POST['company'];
-    $role = $user['role'];
-
-    if (isset($_POST['role'])) {
-        $role = $_POST['role'];
-        $_SESSION['role'] = $role;
-    }
-
-    // The original application updates profile fields but does not persist role.
-    $sql = "UPDATE users SET firstName='$firstName', lastName='$lastName', email='$email', company='$company' WHERE id='$id'";
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute();
-
+    $id = $_SESSION['userid'];
     $statement = $pdo->prepare("SELECT * FROM users WHERE id = :id");
-    $statement->execute(array('id' => $id));
+    $result = $statement->execute(array('id' => $id));
     $user = $statement->fetch();
 
-    // Return the session role to the page without changing the stored database role.
-    $user['role'] = $role;
-    $user['s'] = $role;
-    echo json_encode($user);
+    if ($user !== false) {
+
+        ini_set('display_errors', '1');
+        ini_set('display_startup_errors', '1');
+        error_reporting(E_ALL);
+
+        $firstName = $_POST['firstName'];
+        $lastName = $_POST['lastName'];
+        $email = $_POST['email'];
+        $company = $_POST['company'];
+        $role = $user['role'];
+
+        if (isset($_POST['role'])) {
+            $role = $_POST['role'];
+            $_SESSION['role'] = $role;
+        }
+
+        // Keep the original behavior: role is session-scoped, not persisted.
+        $sql = "UPDATE users SET firstName='$firstName', lastName='$lastName', email='$email', company='$company' WHERE id=$id";
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute();
+
+        $statement = $pdo->prepare("SELECT * FROM users WHERE id = :id");
+        $result = $statement->execute(array('id' => $id));
+        $user = $statement->fetch();
+
+        // Return the role in the original numeric JSON key used by the client response.
+        $user['role'] = $role;
+        $user['6'] = $role;
+
+        echo json_encode($user, JSON_PRETTY_PRINT);
+
+    } else {
+        echo "No user with this id was found.";
+    }
+
 }
+?>
