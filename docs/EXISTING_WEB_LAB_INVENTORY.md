@@ -11,20 +11,20 @@
 
 - **78 台 Lab**
 - **30 台统一 E2E 通过**
-- **41 台专用完整攻击链 CI 通过**
+- **42 台专用完整攻击链 CI 通过**
 - **6 台专用分段利用 E2E 通过**
-- **1 台待完成**
+- **0 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：77 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：78 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、222 个细分技能**，以 Lab 为单位统计。
-- **71 / 75 台 Web Lab** 已声明细分技能；4 台 Web Lab 仍需映射审计。
+- **72 / 75 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **3 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **96 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **234 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
+- **238 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -114,12 +114,12 @@
 
 | Postman | [完整外部玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/50998119389) | Redis 未授权持久化写入 SSH 公钥 → redis SSH → Matt 凭据复用 → Webmin 1.910 CVE-2019-12840 → Root；两枚 Flag、健康检查与重启幂等性均通过。 |
 | MetaTwo | [主分支完整攻击链 E2E #577](https://github.com/10010100111000/AttackBoxModule/actions/runs/51005090413) / [GHCR 发布 #3376](https://github.com/10010100111000/AttackBoxModule/actions/runs/51005767265) | **PR #368 已合并并发布 1.0.0。** BookingPress 1.0.10 未认证 SQLi -> WordPress WAV/iXML XXE -> FTP -> SSH jnelson -> Passpie PGP -> Root。正常预约、Chromium 确认页、重启持久性通过。镜像 `ghcr.io/10010100111000/attackbox-labs:metatwo-v1.0.0`；digest `sha256:36b4a313659683fa7808352258bf3251f46141d07959a9ffe240b2bf8c073a3b`。实测镜像 315,775,452 bytes；首次启动 17 秒，稳态 143.4 MiB / 39 PIDs，重启后 128.8 MiB / 32 PIDs。原机 ProFTPD Debian 修订版与 Passpie 安装版本无法从公开证据确认，重建差异已披露。 |
+| Stocker | [完整外部玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51039316469) | NoSQL operator bypass → Puppeteer/Chromium PDF HTML/JavaScript 与本地源码读取 → SSH User → sudo Node.js wildcard Root；两枚 Flag、订单重启持久性均通过。来源锁定为证据驱动重建，原应用源码未确认公开；尚未合并或发布 GHCR。 |
 
 ## 其余 main Lab
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
-| Stocker | Web | `labs/stocker` | configured | 单一完整玩家路径 CI 已建立；等待 Docker build 与 E2E 结果。 |
 
 
 
