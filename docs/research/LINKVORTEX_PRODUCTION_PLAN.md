@@ -1,6 +1,6 @@
 # LinkVortex production plan
 
-Status: implementation branch active. The pinned Docker image builds successfully; first-boot Ghost/MySQL initialization, component-version checks, both HTTP vhosts and initial normal-business setup have passed in CI run 51000849735. Desktop Chromium and restart persistence passed in CI run 51003243968, including exact Flag contents and Unix ownership/modes. The real CVE-2023-40028 player path, Bob SSH transition, Root-stage E2E and Challenge authoring remain unverified.
+Status: implementation branch active. CI run 51026354707 passes the pinned image build, first-boot Ghost/MySQL initialization, component-version checks, both HTTP vhosts and exposed Git metadata, Bob SSH login with the recovered SMTP credential, exact User Flag, sudo allow-list and benign symlink-cleanup boundary test, desktop Chromium public/Admin smoke, restart persistence and exact Flag contents/modes. The real CVE-2023-40028 file-read, vulnerable nested-symlink Root transition and Challenge authoring remain unverified.
 
 ## Verified reference scope
 
