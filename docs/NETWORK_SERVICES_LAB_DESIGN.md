@@ -573,7 +573,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 
 | 服务 | 对外协议 | 独立 Flag 承载方式 | 独立 E2E 结果 |
 |---|---|---|---|
-| FTP | FTP/TCP | 匿名目录中的文件名 | 通过 |
+| FTP | FTP/TCP | 匿名公共归档 + NTLM 破解后认证读取私有归档 | 多阶段 E2E 待完成 |
 | SSH | SSH/TCP | 维护账户 Home 文件内容 | 通过 |
 | DNS | DNS/TCP+UDP | AXFR 区域中的 TXT 记录 | 通过 |
 | SMB | SMB/TCP | Guest 共享文件名 | 通过 |
@@ -595,7 +595,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | RADIUS | RADIUS/UDP | Access-Accept 中的 Reply-Message | 通过 |
 | IRC | IRC/TCP | MOTD 公告内容 | 通过 |
 
-已验证的最新完整协议 E2E：21 项全部通过，运行对应提交为 `5638a97255e77de2edfe851a3d05a70ffaffeae4`。前一轮默认资源限制（512 MB / 1 CPU / 256 PIDs）测得约 293 MiB 内存、0.16% CPU、130 PIDs；IRC 配置随后修正并通过完整协议 E2E。
+基础服务版本的最新完整协议 E2E：21 项全部通过，运行对应提交为 `5638a97255e77de2edfe851a3d05a70ffaffeae4`。FTP 已扩展为双 Flag 多阶段路径，当前正在重新验收，不能沿用旧 E2E 结果作为扩展路径通过证据。前一轮默认资源限制（512 MB / 1 CPU / 256 PIDs）测得约 293 MiB 内存、0.16% CPU、130 PIDs。
 
 ### 当前独立 Challenge
 
@@ -690,7 +690,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 
 | 服务 | 当前实际考点 | 基础覆盖评价 | 建议补充的考点 |
 |---|---|---|---|
-| FTP | 匿名登录、目录枚举、文件名 Flag | 偏窄 | Banner/版本、PWD/CWD、LIST 与下载、主动/被动模式、写入权限是否被拒绝 |
+| FTP | Nmap 版本识别、匿名目录枚举、下载 NTLM 备份、John 离线破解、认证读取私有归档 | 多阶段实现中，E2E 待完成 | PWD/CWD、LIST/RETR、匿名与认证访问差异、Hash 类型与工具模式、只读权限边界 |
 | SSH | 常见口令登录、读取账户文件 | 基础路径有了 | 版本与主机密钥识别、密码/公钥认证方式、认证失败信息；选择性使用 Hydra 做有限口令审计，不要求每题都爆破 |
 | DNS | AXFR 区域传送、TXT Flag | 只覆盖区域传送 | A/NS/SOA/TXT 查询、权威应答、递归行为、TCP/UDP 查询差异；理解 AXFR 成功或拒绝的意义 |
 | SMB | Guest 共享枚举、文件名 Flag | 偏窄 | 工作组/服务器信息、匿名与 Guest 的区别、共享权限、文件下载、写入权限验证；使用 smbclient/smbmap 等交叉确认 |
@@ -768,7 +768,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 
 ### FTP 多阶段练习（第一项落地）
 
-FTP 不再停留在匿名目录里找到一个文件名。建议路径为：
+FTP 不再停留在匿名目录里找到一个文件名。当前已提交服务端数据、第二枚 Flag、Challenge Question 和独立 E2E 测试；最新 E2E 仍未通过，以下是实现路径而非验收结论：
 
 1. 使用 Nmap 识别 FTP 服务及版本。
 2. 验证匿名登录，枚举公共目录并取得第一枚 Flag。
