@@ -109,6 +109,8 @@ jobs:
           grep -F "/executessh" /tmp/cozy-mappings.json
           curl --max-time 15 -fsS http://127.0.0.1:18080/actuator/sessions -o /tmp/cozy-sessions.json
           grep -F "kanderson" /tmp/cozy-sessions.json
+          SESSION_ID="$(python3 -c 'import json; d=json.load(open("/tmp/cozy-sessions.json")); print(next(k for k,v in d.items() if v == "kanderson"))')"
+          curl --max-time 10 -fsS --cookie "JSESSIONID=$SESSION_ID" http://127.0.0.1:18080/admin | grep -F "patch-node-01"
 
       - name: Verify the dashboard and database stay private
         run: |
@@ -118,6 +120,25 @@ jobs:
           test -z "$(docker port cozy-smoke 8080/tcp)"
           docker stats --no-stream cozy-smoke --format 'CozyHosting target memory={{.MemUsage}} pids={{.PIDs}}'
 
+      - name: Verify database, seeded session and host inventory survive restart
+        run: |
+          set -euo pipefail
+          docker restart cozy-smoke
+          ready=0
+          for attempt in $(seq 1 40); do
+            if curl --max-time 3 -fsS http://127.0.0.1:18080/actuator/health | grep -q '"status":"UP"'; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" != 1 ]; then
+            docker logs --tail 250 cozy-smoke
+            exit 1
+          fi
+          curl --max-time 15 -fsS http://127.0.0.1:18080/actuator/sessions -o /tmp/cozy-sessions-after-restart.json
+          SESSION_ID="$(python3 -c 'import json; d=json.load(open("/tmp/cozy-sessions-after-restart.json")); print(next(k for k,v in d.items() if v == "kanderson"))')"
+          curl --max-time 10 -fsS --cookie "JSESSIONID=$SESSION_ID" http://127.0.0.1:18080/admin | grep -F "patch-node-01"
       - name: Diagnose smoke failure
         if: failure()
         run: |
