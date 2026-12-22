@@ -59,7 +59,7 @@
     {
       "stage": "image_upload_to_php_execution",
       "identity": "www-data",
-      "mechanism": "The upload handler accepts jpg/jpeg/png extensions and EXIF image signatures. A PHP payload can be embedded after valid image bytes and uploaded with a .php.png name; the root .htaccess FilesMatch expression has no end anchor and maps that filename to mod_php.",
+      "mechanism": "The upload handler accepts jpg/jpeg/png extensions and EXIF image signatures. A PHP payload can be embedded after valid image bytes and uploaded with a .php.jpg name; the root .htaccess FilesMatch expression has no end anchor and maps that filename to mod_php.",
       "flag": "/var/www/Magic-private/web.flag",
       "status": "implemented; full-chain external-player test added, pending CI"
     },
@@ -128,7 +128,7 @@
     "flag_validator": "scripts/validate_magic_release.py",
     "browser_workflow": ".github/workflows/magic-browser-smoke.yml",
     "browser_scope": "Desktop gallery, local images/font, invalid and valid login, normal image upload and gallery persistence",
-    "full_attack_chain": "labs/magic/tests/attack_chain.py; external HTTP SQLi -> image/PHP upload -> DB credential recovery -> su -> SUID PATH hijack -> all three Flags"
+    "full_attack_chain": "labs/magic/tests/attack_chain.py; external HTTP SQLi -> valid JPEG/PHP polyglot upload -> marked www-data command execution -> DB credential recovery -> su -> SUID PATH hijack -> all three Manifest Flags"
   },
   "reproducibility_gaps": [
     "Ubuntu 18.04 base image is tag-pinned rather than digest-pinned.",
