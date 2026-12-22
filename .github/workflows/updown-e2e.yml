@@ -43,7 +43,7 @@ jobs:
               "root": "TTP{updown_root_7b3e1d95}",
           }
           for name, value in flags.items():
-              assert re.fullmatch(r"TTP\\{[a-z0-9_]+\\}", value)
+              assert re.fullmatch(r"TTP\{[a-z0-9_]+\}", value)
               assert (root / "flags" / (name + ".txt")).read_text().strip() == value
               print("::add-mask::" + value)
           web = pathlib.Path("challenges/updown-web/UpDown PHP 部署与文件处理.md").read_text()
