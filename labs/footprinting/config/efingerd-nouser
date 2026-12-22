@@ -1,0 +1,2 @@
+#!/bin/sh
+printf 'No public directory entry exists for %s.\n' "$3"
