@@ -112,11 +112,11 @@
 | Underpass | [E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/50346274344) | Catalog records the latest IP-first full player chain from SNMP discovery through daloRADIUS credential recovery, SSH User and Mosh UDP Root; independent stage checks also passed. |
 | Timing | [E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/50794243733) | Single Ubuntu 18.04 container; LFI `php://filter` source read, login timing oracle, Mass Assignment `role=1`, predictable `.jpg` upload + LFI execution as `www-data`, `/opt/source-files-backup.zip` git history credential reuse (`aaron` SSH), and `sudo /usr/bin/netutils` (`axel`) root SSH key write; all 4 Flags, Challenges, and restart idempotency passed. |
 
+| Postman | [完整外部玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/50998119389) | Redis 未授权持久化写入 SSH 公钥 → redis SSH → Matt 凭据复用 → Webmin 1.910 CVE-2019-12840 → Root；两枚 Flag、健康检查与重启幂等性均通过。 |
 ## 其余 main Lab
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
-| `postman` | `web` | `labs/postman` | passed | [完整外部玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/50998119389)；Redis → SSH → Matt → Webmin CVE-2019-12840 → Root。 |
 
 > 当前快照：2026-12-12，已同步 main `b1855b5558e1f6e4b6a3a011d047423a2b524306`。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
