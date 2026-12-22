@@ -19,6 +19,10 @@ on:
       - ".github/workflows/magic-browser-smoke.yml"
   workflow_dispatch:
 
+concurrency:
+  group: magic-browser-acceptance-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
