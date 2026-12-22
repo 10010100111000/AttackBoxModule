@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: heal-lockfiles-\${{ github.ref }}
+  group: heal-lockfiles
   cancel-in-progress: true
 
 jobs:
@@ -41,5 +41,5 @@ jobs:
           git add labs/heal/api/Gemfile.lock labs/heal/frontend/package-lock.json
           if ! git diff --cached --quiet; then
             git commit -m "build(heal): lock Ruby and frontend dependencies"
-            git push origin "HEAD:\${GITHUB_REF_NAME}"
+            git push origin "HEAD:$GITHUB_REF_NAME"
           fi
