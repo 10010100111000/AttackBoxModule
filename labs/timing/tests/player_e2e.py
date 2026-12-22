@@ -54,7 +54,13 @@ def check_normal_paths():
         assert marker in body, f"Original login layout marker missing: {marker}"
     status, _, _ = http_get_raw("/footer.php")
     assert status == 200
-    status, _, _ = http_get_raw("/css/style.css")
+    status, _, _ = http_get_raw("/css/bootstrap.min.css")
+    assert status == 200
+    status, _, _ = http_get_raw("/css/login.css")
+    assert status == 200
+    status, _, _ = http_get_raw("/js/jquery.min.js")
+    assert status == 200
+    status, _, _ = http_get_raw("/js/bootstrap.min.js")
     assert status == 200
     status, _, body = http_get_raw("/image.php?img=images/user-icon.png")
     assert status == 200 and len(body) > 50
