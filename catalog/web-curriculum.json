@@ -2259,16 +2259,16 @@
       "implemented_skills": [],
       "lab_ci_status": "partial",
       "evidence": null,
-      "note": "HTB Lame single-container reconstruction: Debian bookworm-slim runtime with real upstream Samba 3.0.20 compiled from source (pinned SHA-256), vsftpd (anonymous empty rabbit hole, vsFTPd 2.3.4 banner), and OpenSSH. Local image built (154 MB, 5.7 MiB RAM, 5 PIDs), healthcheck, restart idempotency, FTP, SSH 22, and SMB 139/445 share/permission checks pass. Full E2E verification of username map script (CVE-2007-2447) is pending; original 3632/tcp distccd route is omitted in this initial version.",
+      "note": "HTB Lame reconstruction now includes real upstream Samba 3.0.20, DistCC 2.18.3, Nmap 4.53 and clean upstream vsftpd 2.3.4 builds. Samba username-map RCE and the DistCC -> daemon -> SUID Nmap interactive path are both under external player E2E verification. Known variances: Debian Bookworm rather than Ubuntu 8.04; OpenSSH 9.2p1 rather than 4.7p1; clean vsftpd 2.3.4 source reproduces the externally visible FTP behavior but not the compromised archive's local 6200 listener (closed rather than firewall-filtered); zsh is used as /bin/sh to preserve the historical SUID shell behavior under the modern base.",
       "variant_profile": {
-        "technology": "Debian bookworm-slim, Samba 3.0.20 (source build), vsftpd, OpenSSH",
-        "initial_discovery": "Port/version scan revealing anonymous FTP (vsFTPd 2.3.4 rabbit hole) and Samba 3.0.20 (NT1) shares",
-        "key_constraint_or_mechanism": "Anonymous writable /tmp share, access-denied /opt share, and Samba 3.0.20 username map script (CVE-2007-2447)",
-        "attack_path": "Enumerate FTP/SMB -> identify Samba 3.0.20 -> username map script -> read user.txt and root.txt",
-        "incremental_learning_value": "Teaches distinguishing rabbit-hole banners from real reachable attack surface and working with legacy SMBv1/NT1 services.",
-        "confidence": "local_build_and_service_checks_passed_rce_e2e_pending"
+        "technology": "Debian bookworm-slim; Samba 3.0.20; DistCC 2.18.3; Nmap 4.53; vsftpd 2.3.4; OpenSSH 9.2p1",
+        "initial_discovery": "Port and version reconnaissance across FTP 21, SSH 22, SMB 139/445 and DistCC 3632; anonymous FTP is an empty rabbit hole",
+        "key_constraint_or_mechanism": "Samba 3.0.20 username map script command execution (CVE-2007-2447), DistCC remote command execution as daemon, and SUID Nmap 4.53 interactive shell escape",
+        "attack_path": "Independent routes from a fresh target: SMB username-map script -> root; or DistCC -> daemon -> SUID Nmap interactive mode -> root",
+        "incremental_learning_value": "Distinguishes a misleading legacy FTP entry from reachable attack surface, then compares two independent network-service footholds and a local SUID privilege boundary.",
+        "confidence": "upstream_components_locked_and_building_external_full_chain_e2e_pending"
       },
-      "skill_mapping_stage": "local_build_complete_e2e_pending",
+      "skill_mapping_stage": "source_verified_full_chain_e2e_pending",
       "e2e_ci_status": "pending",
       "e2e_ci_workflow": ".github/workflows/lame-e2e.yml",
       "challenge_slugs": [
