@@ -1606,6 +1606,23 @@
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
     },
     {
+      "slug": "stocker",
+      "path": "labs/stocker",
+      "dockerfile": "labs/stocker/Dockerfile",
+      "status": "unpublished",
+      "published_image": null,
+      "published_image_immutable_tag": null,
+      "published_image_digest": null,
+      "published_image_version": null,
+      "published_image_history": [],
+      "image_migration_status": "pending",
+      "image_migration_error": null,
+      "release_gate": "e2e_passed_pending_merge",
+      "release_gate_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039316469",
+      "release_gate_commit": "ee1cd938ef9917e658a8ac7413d0bc65bb391b25",
+      "note": "Dedicated full-chain external player E2E and post-restart order persistence passed on lab/htb-stocker. Not yet merged to main; no GHCR image has been published. Main-branch lab-images workflow will build, health-check and publish the first immutable v1.0.0 release after merge."
+    },
+    {
       "slug": "strutted",
       "path": "labs/strutted",
       "dockerfile": "labs/strutted/Dockerfile",
@@ -1987,7 +2004,6 @@
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
-    },
-    null
+    }
   ]
 }
