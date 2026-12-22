@@ -62,6 +62,11 @@ dns_output="$(dig +time=3 +tries=1 +tcp @"$HOST" AXFR northstar.ttp)"
 grep -Fq "$DNS_FLAG" <<<"$dns_output"
 echo "PASS DNS: AXFR and TXT record retrieval"
 
+smb_shares="$(smbclient -N -L "//${HOST}" 2>&1)"
+grep -Fq 'NORTHSTAR' <<<"$smb_shares"
+grep -Fq 'public' <<<"$smb_shares"
+echo "PASS SMB: workgroup and share enumeration"
+
 smb_output="$(smbclient -N "//${HOST}/public" -c 'ls')"
 grep -Fq "$SMB_FLAG" <<<"$smb_output"
 echo "PASS SMB: guest share enumeration"
