@@ -3,6 +3,7 @@ name: Magic browser business acceptance
 on:
   push:
     branches:
+      - "main"
       - "lab/htb-magic"
     paths:
       - "labs/magic/**"
