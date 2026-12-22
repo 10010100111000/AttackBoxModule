@@ -289,7 +289,6 @@ autorestart=true
 priority=160
 [program:freeradius]
 command=/usr/sbin/freeradius -f
-user=freerad
 autorestart=true
 priority=170
 EOF
