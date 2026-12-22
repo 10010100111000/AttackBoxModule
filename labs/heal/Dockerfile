@@ -65,6 +65,8 @@ RUN chown -R ralph:ralph /home/ralph/resume-builder \
 COPY api/ /home/ralph/resume-builder/
 COPY frontend/package.json /home/ralph/resume-builder-frontend/package.json
 COPY frontend/package-lock.json /home/ralph/resume-builder-frontend/package-lock.json
+COPY frontend/src/ /home/ralph/resume-builder-frontend/src/
+COPY frontend/public/ /home/ralph/resume-builder-frontend/public/
 RUN chown -R ralph:ralph /home/ralph/resume-builder /home/ralph/resume-builder-frontend \
     && runuser -u ralph -- bash -lc 'cd /home/ralph/resume-builder-frontend && npm ci --no-audit --no-fund --legacy-peer-deps' \
     && runuser -u ralph -- bash -lc 'cd /home/ralph/resume-builder && bundle exec ruby scripts/create_credentials.rb'

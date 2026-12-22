@@ -8,7 +8,7 @@ key_path = File.join(config_dir, "master.key")
 content_path = File.join(config_dir, "credentials.yml.enc")
 
 unless File.exist?(content_path) && File.exist?(key_path)
-  key = SecureRandom.hex(32)
+  key = SecureRandom.hex(16)
   File.write(key_path, key)
   File.chmod(0600, key_path)
 
