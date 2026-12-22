@@ -53,13 +53,14 @@ def main() -> None:
 
     smoke, _error, status = run(
         client,
-        "printf 'linkvortex-cleanup-smoke\\n' > /home/bob/safe-target.txt && "
-        "ln -sfn /home/bob/safe-target.txt /home/bob/smoke.png && "
-        "CHECK_CONTENT=true sudo -n /usr/bin/bash /opt/ghost/clean_symlink.sh /home/bob/smoke.png",
+        "printf 'linkvortex-cleanup-smoke\\n' > /home/bob/.cache/safe-target.txt && "
+        "ln -sfn /home/bob/.cache/safe-target.txt /home/bob/.cache/target-link && "
+        "ln -sfn /home/bob/.cache/target-link /home/bob/.cache/smoke.png && "
+        "CHECK_CONTENT=true sudo -n /usr/bin/bash /opt/ghost/clean_symlink.sh /home/bob/.cache/smoke.png",
     )
     check(status == 0 and "linkvortex-cleanup-smoke" in smoke, "the original cleanup script moves and reads a harmless Bob-owned symbolic link")
 
-    run(client, "rm -f /home/bob/safe-target.txt /var/quarantined/smoke.png")
+    run(client, "rm -f /home/bob/.cache/safe-target.txt /home/bob/.cache/target-link")
     client.close()
     print("LINKVORTEX BOB SSH AND CLEANUP BOUNDARY ACCEPTANCE PASSED", flush=True)
 
