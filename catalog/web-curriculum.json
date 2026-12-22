@@ -4438,29 +4438,35 @@
         "auth_session",
         "information_disclosure"
       ],
-      "validated_skills": [],
+      "validated_skills": [
+        "nosql.syntax-injection",
+        "auth_session.login-bypass",
+        "information_disclosure.authenticated-private-resource"
+      ],
       "implemented_skills": [
         "nosql.syntax-injection",
         "auth_session.login-bypass",
         "information_disclosure.authenticated-private-resource"
       ],
-      "lab_ci_status": "partial",
-      "e2e_ci_status": "configured",
+      "lab_ci_status": "full_chain_ci",
+      "e2e_ci_status": "passed",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "e2e_ci_workflow": ".github/workflows/shoppy-e2e.yml",
       "challenge_slugs": [
         "shoppy"
       ],
-      "note": "Shoppy Web-only reconstruction. Restores the original Beta wait page, admin login, product listing, and user search/export workflow using publicly documented page captures and user records. Admin/Josh ObjectIds and MD5 hashes match the public export evidence. The sole TTP Web Flag is an explicitly added marker in the josh notes field and is returned through the vulnerable export flow. Mattermost, SSH, jaeger/deploy, password-manager, Docker group, and host privilege escalation are intentionally out of scope. HTTP, Chromium, and restart acceptance are configured; no CI or E2E pass is claimed yet.",
+      "note": "Shoppy Web-only reconstruction. Restores the original Beta wait page and countdown, admin login, six-product listing, and user search/export workflow using public page captures and database-export evidence. Admin/Josh ObjectIds and MD5 hashes match the public records. The TTP-only Web Flag is explicitly added to the josh notes field and is returned through the vulnerable export flow. Fresh-image CI #51101539630 passed Docker build, healthcheck, original business-data assertions, NoSQLi login bypass, full user export and exact Flag retrieval, Chromium page/download checks, and restart persistence. Mattermost, SSH, jaeger/deploy, password-manager, Docker group, and host privilege escalation are intentionally out of scope.",
       "variant_profile": {
         "technology": "debian:bookworm-slim, Nginx, Node.js 20.18.1, Express 4.21.2, MongoDB 8.0",
         "initial_discovery": "TCP/80 public Shoppy Beta wait page; /login is discovered through content enumeration.",
         "key_constraint_or_mechanism": "Unparameterized MongoDB $where JavaScript expression in /login and /admin/search-users",
         "attack_path": "Storefront enumeration -> /login ($where NoSQL injection bypass) -> /admin/search-users ($where dump) -> /exports/export-search.json",
         "incremental_learning_value": "Demonstrates string-concatenated MongoDB $where JavaScript expression injection (distinct from JSON operator injection in Stocker) and post-auth data export leakage.",
-        "confidence": "implementation_pending_ci_validation"
+        "confidence": "fresh_image_http_chromium_restart_e2e_passed"
       },
-      "skill_mapping_stage": "original_web_scope_restored_pending_ci"
+      "skill_mapping_stage": "full_web_chain_http_chromium_restart_e2e_passed",
+      "e2e_ci_commit": "67dd9ecc7cb0a69b6fcce4760a0a198da908681d",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51101539630"
     }
   ],
   "backlog": [

@@ -11,20 +11,20 @@
 
 - **89 台 Lab**
 - **30 台统一 E2E 通过**
-- **52 台专用完整攻击链 CI 通过**
+- **53 台专用完整攻击链 CI 通过**
 - **6 台专用分段利用 E2E 通过**
-- **1 台待完成**
+- **0 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：88 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：89 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、222 个细分技能**，以 Lab 为单位统计。
-- **81 / 85 台 Web Lab** 已声明细分技能；4 台 Web Lab 仍需映射审计。
+- **82 / 85 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **4 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **100 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **276 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
+- **101 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
+- **279 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -126,11 +126,12 @@
 | MetaTwo | [主分支完整攻击链 E2E #577](https://github.com/10010100111000/AttackBoxModule/actions/runs/51005090413) / [GHCR 发布 #3376](https://github.com/10010100111000/AttackBoxModule/actions/runs/51005767265) | **PR #368 已合并并发布 1.0.0。** BookingPress 1.0.10 未认证 SQLi -> WordPress WAV/iXML XXE -> FTP -> SSH jnelson -> Passpie PGP -> Root。正常预约、Chromium 确认页、重启持久性通过。镜像 `ghcr.io/10010100111000/attackbox-labs:metatwo-v1.0.0`；digest `sha256:36b4a313659683fa7808352258bf3251f46141d07959a9ffe240b2bf8c073a3b`。实测镜像 315,775,452 bytes；首次启动 17 秒，稳态 143.4 MiB / 39 PIDs，重启后 128.8 MiB / 32 PIDs。原机 ProFTPD Debian 修订版与 Passpie 安装版本无法从公开证据确认，重建差异已披露。 |
 
 | Time | [Web-only full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049) | PHP → JRuby → Jackson readValue/writeValueAsString → Logback/H2 Getter side effect → pericles Web Flag；仅 Web Security，不制作 SSH/User/Root/systemd 阶段。 |
+| Shoppy | [Web-only full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51101539630) | 原版 Beta 首页与倒计时、登录、六项产品目录、员工检索/导出；NoSQLi 登录绕过 → 全量用户导出 → TTP Web Flag。HTTP、Chromium、Manifest/Quiz/Seed 一致性及容器重启持久性全部通过。明确仅包含 Web 专项，不含 Mattermost、SSH 或主机提权。 |
+
 ## 其余 main Lab
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
-| Shoppy | web | `labs/shoppy` | configured | Web-only；原版首页、登录、产品目录、员工检索/导出已按公开页面和记录还原；HTTP/Chromium/重启验收待 CI。 |
 
 
 
@@ -146,7 +147,7 @@
 
 ## 下一步
 
-**当前 catalog 共 89 台 Lab，88 台已有对应范围的 E2E 通过证据；Shoppy Web-only 正在验收。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
+**当前 catalog 共 89 台 Lab，89 台已有对应范围的 E2E 通过证据。Shoppy Web-only 已完成独立验收。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
 
 ## Race 发布门槛
 
