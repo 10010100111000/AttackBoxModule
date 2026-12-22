@@ -54,7 +54,7 @@ The reference exposes these endpoints publicly:
 
 /actuator/sessions returns a map from active session IDs to principal names. The original administrator-side session is associated with kanderson. Replacing the browser's JSESSIONID with that live ID opens /admin as K. Anderson.
 
-The reconstruction uses genuine Spring Session JDBC storage and Spring Boot's Sessions actuator endpoint. It seeds a real authenticated kanderson SecurityContext in the session repository and refreshes that session on a schedule so it remains available during a lab session. This is a deterministic training seed for the original session-disclosure behavior; it is not a mock /actuator/sessions response or a custom shortcut endpoint.
+The reconstruction uses genuine Spring Session JDBC storage. The stock Spring Boot 3.0.2 Sessions endpoint requires a username query parameter and returns a list of session descriptors, which does not match the observed CozyHosting response. To preserve the original public contract, the stock SessionsEndpoint auto-configuration is excluded and a custom Actuator endpoint with the same ID reads the actual SPRING_SESSION table. It returns a map of active session IDs to principal names, using UNAUTHORIZED for sessions without a principal. No session IDs or principal values are hardcoded in the response: the endpoint queries real JDBC-backed Spring Session rows. It seeds a real authenticated kanderson SecurityContext in that repository and refreshes the session on a schedule so it remains available during a lab session.
 
 ## Command execution boundary
 
