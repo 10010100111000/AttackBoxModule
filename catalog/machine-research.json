@@ -738,7 +738,7 @@
         "platform": "htb",
         "id": "greenhorn",
         "name": "GreenHorn",
-        "status": "e2e_passed_pending_merge",
+        "status": "merged_main_ghcr_published",
         "priority": "P1",
         "queue_order": null,
         "scope": "web_only",
@@ -758,7 +758,7 @@
         ],
         "e2e_workflow": ".github/workflows/greenhorn-e2e.yml",
         "e2e_policy": "one complete external player path from Web reconnaissance to www-data Web Flag; no SSH, User, PDF, Depix, or Root stage",
-        "note": "Dedicated full Web-only player E2E and restart checks passed. Awaiting PR/merge and image release; no Linux User/Root/PDF/Depix stages."
+        "note": "PR #382 merged as d3201f802ad6efa524aa5ee80b32172a2822cf63; main-branch full Web-only E2E passed (https://github.com/10010100111000/AttackBoxModule/actions/runs/51054017618); GHCR v1.0.0 published (https://github.com/10010100111000/AttackBoxModule/actions/runs/51054017710). Image: ghcr.io/10010100111000/attackbox-labs:greenhorn-v1.0.0; immutable tag: ghcr.io/10010100111000/attackbox-labs:greenhorn-sha-d3201f802ad6; digest: sha256:5af7dc42e199440d8ce17da4f7a1966292063e8e04db927156c3149eed5ca73e. No SSH/User/PDF/Depix/Root stages."
       }
     ],
     "selected_next_new_lab": null,
@@ -2966,13 +2966,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "20 Jul 2024",
-        "status": "e2e_passed_pending_merge",
+        "status": "merged_main_ghcr_published",
         "existing_lab_id": null,
         "priority": "P1",
         "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "Selected for a Web-only reconstruction. The full external Gitea -> Pluck -> www-data -> Web Flag path, normal service checks, exact Flag comparison and restart persistence passed. SSH/User/PDF/Depix/Root are explicitly excluded.",
+        "selection_note": "GreenHorn Web-only reconstruction merged to main and published to GHCR. Main-branch complete external player path and restart checks passed. Original SSH/User/PDF/Depix/Root stages intentionally excluded.",
         "tags": [
           "ubuntu",
           "pluck-cms",
@@ -2993,8 +2993,19 @@
           "normal_services": "passed",
           "restart_persistence": "passed",
           "non_root_player": "passed",
-          "note": "No SSH, Linux User, PDF, Depix, or Root stage."
-        }
+          "note": "Merged PR #382 and published GHCR v1.0.0. Main-branch full Web-only player E2E, exact Flag/Manifest comparison, normal services and restart persistence passed. No SSH, Linux User, PDF, Depix or Root stage.",
+          "main_full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51054017618",
+          "main_commit": "d3201f802ad6efa524aa5ee80b32172a2822cf63",
+          "main_curriculum": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51054017693",
+          "image_publish": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51054017710",
+          "ghcr_image": "ghcr.io/10010100111000/attackbox-labs:greenhorn-v1.0.0",
+          "ghcr_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:greenhorn-sha-d3201f802ad6",
+          "digest": "sha256:5af7dc42e199440d8ce17da4f7a1966292063e8e04db927156c3149eed5ca73e",
+          "image_version": "1.0.0"
+        },
+        "merge_status": "merged",
+        "pr_number": 382,
+        "merge_commit": "d3201f802ad6efa524aa5ee80b32172a2822cf63"
       },
       {
         "id": "lantern",
