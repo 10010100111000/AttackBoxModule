@@ -1,14 +1,3 @@
-document.addEventListener("DOMContentLoaded", function () {
-    function setBackground() {
-        var main = document.getElementById("main");
-        if (main) {
-            main.style.backgroundImage = "linear-gradient(135deg, #f5f7fa 0%, #e8edf3 100%)";
-        }
-    }
-
-    setBackground();
-});
-
 function doUpload() {
     var fileInput = document.getElementById("fileToUpload");
     var errorAlert = document.getElementById("alert-uploaded-error");
