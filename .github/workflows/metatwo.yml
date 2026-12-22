@@ -1,0 +1,146 @@
+name: MetaTwo runtime feasibility
+
+on:
+  push:
+    branches: [feat/metatwo-lab]
+    paths:
+      - "labs/metatwo/**"
+      - ".github/workflows/metatwo.yml"
+  pull_request:
+    paths:
+      - "labs/metatwo/**"
+      - ".github/workflows/metatwo.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Static contract
+        run: |
+          set -euo pipefail
+          bash -n labs/metatwo/scripts/entrypoint.sh
+          bash -n labs/metatwo/scripts/healthcheck.sh
+          bash -n labs/metatwo/scripts/seed.sh
+          sh -n labs/metatwo/scripts/runtime_checks.sh
+          python3 -m py_compile labs/metatwo/tests/*.py
+          python3 labs/metatwo/tests/validate_flags.py
+          bash -n labs/metatwo/tests/external-smoke.sh
+          grep -q 'passpie_db=/home/jnelson/.passpie' labs/metatwo/scripts/entrypoint.sh
+          ! grep -E 'Cb4_|p7qfAZt4|9NYS_|blink182|partylike' labs/metatwo/scripts/entrypoint.sh
+          grep -q 'SECRET_DIR=/run/metatwo-secrets' labs/metatwo/scripts/entrypoint.sh
+          grep -q 'unset METATWO_JNELSON_PASSWORD' labs/metatwo/scripts/entrypoint.sh
+          ! grep -q '^export METATWO_' labs/metatwo/scripts/entrypoint.sh
+          grep -q 'bootstrap secret isolation' labs/metatwo/scripts/runtime_checks.sh
+          grep -q 'SimpleXML external PHP entity can read wp-config' labs/metatwo/scripts/runtime_checks.sh
+          grep -q 'callback_query_lengths.clear' labs/metatwo/tests/xxe-media.py
+          grep -q 'PHP-FPM secret isolation passed' labs/metatwo/scripts/runtime_checks.sh
+          grep -q 'METATWO_ROOT_PASSWORD=' labs/metatwo/Dockerfile
+          grep -q 'Startup meeting' labs/metatwo/scripts/seed.sh
+          grep -q 'bookingpress-appointment-booking.1.0.10' labs/metatwo/source-lock.json
+          python3 -m json.tool labs/metatwo/source-lock.json >/dev/null
+          ! grep -R "release_pending\|TTP{metatwo_" labs/metatwo
+      - name: Build pinned vulnerable runtime
+        run: |
+          set -euo pipefail
+          docker build --pull --progress=plain -t metatwo:ci labs/metatwo
+          docker image inspect metatwo:ci --format 'METATWO_IMAGE_BYTES={{.Size}}'
+          docker run --rm --entrypoint php metatwo:ci -v | grep -F 'PHP 8.0.24'
+          docker run --rm --entrypoint sh metatwo:ci -lc "grep -F '\$wp_version = '\''5.6.2' /var/www/metapress.htb/blog/wp-includes/version.php"
+          docker run --rm --entrypoint test metatwo:ci -d /var/www/metapress.htb/blog/wp-content/plugins/bookingpress-appointment-booking
+          docker run --rm --entrypoint test metatwo:ci -f /var/www/metapress.htb/blog/wp-content/themes/twentytwentyone/style.css
+          docker run --rm --entrypoint passpie metatwo:ci --version | grep -F '1.6.1'
+      - name: Boot and verify seeded runtime data
+        run: |
+          set -euo pipefail
+          trap 'docker logs metatwo-ci || true; docker rm -f metatwo-ci >/dev/null 2>&1 || true' EXIT
+          boot_started=$(date +%s)
+          docker run -d --name metatwo-ci -p 127.0.0.1:18080:80 -p 127.0.0.1:10021:21 -p 127.0.0.1:10022:22 -p 127.0.0.1:30000-30009:30000-30009 metatwo:ci
+
+          for attempt in $(seq 1 60); do
+            state=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}starting{{end}}' metatwo-ci)
+            [ "$state" = healthy ] && break
+            [ "$state" != unhealthy ] || exit 1
+            sleep 2
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' metatwo-ci)" = healthy
+          boot_ready=$(date +%s)
+          echo "METATWO_BOOT_SECONDS=$((boot_ready - boot_started))"
+          docker stats --no-stream --format 'METATWO_IDLE_MEMORY={{.MemUsage}} METATWO_IDLE_PIDS={{.PIDs}}' metatwo-ci
+
+          docker exec metatwo-ci curl -fsS http://127.0.0.1/ | grep -F 'MetaPress'
+          docker exec metatwo-ci curl -fsS http://127.0.0.1/events/ | grep -F 'Startup meeting'
+          # The WordPress page can display a static description while the
+          # actual BookingPress service catalog remains empty. Verify both.
+          docker exec metatwo-ci sh -lc "runuser -u www-data -- wp --path=/var/www/metapress.htb/blog db query \"SELECT bookingpress_service_id, bookingpress_service_name FROM wp_bookingpress_services\""
+          docker exec metatwo-ci sh -lc "curl -fsS http://127.0.0.1/events/ | grep -Eo '.{0,80}Startup meeting.{0,80}' | head -n 3"
+
+          docker exec metatwo-ci sh -lc "curl -fsS --user 'metapress.htb:9NYS_ii@FyL_p5M2NvJ' ftp://127.0.0.1/mailer/send_email.php" | grep -F 'jnelson@metapress.htb'
+          # Passpie list prints login and name in separate table columns, not 'root@ssh'.
+          # Verify the actual decrypted root credential instead of grepping display text.
+          docker exec metatwo-ci sh -lc "runuser -u jnelson -- env HOME=/home/jnelson passpie --database=/home/jnelson/.passpie copy root@ssh --passphrase=blink182 --to=stdout" | grep -Fxq 'p7qfAZt4_A1xo_0x'
+          docker exec metatwo-ci sh -lc "runuser -u jnelson -- env HOME=/home/jnelson passpie --database=/home/jnelson/.passpie export --passphrase=blink182 /tmp/passpie-export.yml >/dev/null"
+          docker exec metatwo-ci grep -Fq 'p7qfAZt4_A1xo_0x' /tmp/passpie-export.yml
+
+      - name: External player-side full-chain E2E
+        run: |
+          set -euo pipefail
+          trap 'docker logs metatwo-external-ci || true; docker rm -f metatwo-external-ci >/dev/null 2>&1 || true' EXIT
+          docker run -d --add-host=host.docker.internal:host-gateway --name metatwo-external-ci -p 127.0.0.1:18080:80 -p 127.0.0.1:10021:21 -p 127.0.0.1:10022:22 -p 127.0.0.1:30000-30009:30000-30009 metatwo:ci
+          for attempt in $(seq 1 60); do
+            state=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}starting{{end}}' metatwo-external-ci)
+            [ "$state" = healthy ] && break
+            [ "$state" != unhealthy ] || exit 1
+            sleep 2
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' metatwo-external-ci)" = healthy
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq sshpass python3-pexpect gnupg python3-venv
+          rm -f /tmp/metatwo-appointment.json
+          bash labs/metatwo/tests/external-smoke.sh
+          # Diagnose BookingPress runtime assets and Vue initialization in real Chrome.
+          python3 -m venv /tmp/metatwo-playwright
+          /tmp/metatwo-playwright/bin/pip install --no-cache-dir playwright==1.50.0
+          mkdir -p artifacts/metatwo-browser
+          METATWO_BROWSER_ARTIFACT_DIR="$PWD/artifacts/metatwo-browser" /tmp/metatwo-playwright/bin/python labs/metatwo/tests/browser-diagnostics.py
+
+          # Render the real public business pages in headless Chrome and retain evidence.
+          google-chrome --version
+          mkdir -p artifacts/metatwo-browser
+
+          # Verify the booking row survives a full container restart. The
+          # seed marker must prevent the initial catalog from being recreated
+          # over the live database.
+          appointment_id=$(python3 -c 'import json; print(json.load(open("/tmp/metatwo-appointment.json"))["appointment_id"])')
+          case "$appointment_id" in
+            ''|*[!0-9]*) echo "Invalid appointment ID from player-side test" >&2; exit 1 ;;
+          esac
+          appointment_count=$(docker exec metatwo-external-ci sh -lc "runuser -u www-data -- wp --path=/var/www/metapress.htb/blog db query \"SELECT COUNT(*) FROM wp_bookingpress_appointment_bookings WHERE bookingpress_entry_id = ${appointment_id}\" --skip-column-names")
+          [ "$appointment_count" = "1" ] || { echo "Created appointment row missing before restart" >&2; exit 1; }
+          restart_started=$(date +%s)
+          docker restart metatwo-external-ci >/dev/null
+          for attempt in $(seq 1 60); do
+            state=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}starting{{end}}' metatwo-external-ci)
+            [ "$state" = healthy ] && break
+            [ "$state" != unhealthy ] || exit 1
+            sleep 2
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' metatwo-external-ci)" = healthy
+          restart_ready=$(date +%s)
+          echo "METATWO_RESTART_SECONDS=$((restart_ready - restart_started))"
+          docker stats --no-stream --format 'METATWO_POST_RESTART_MEMORY={{.MemUsage}} METATWO_POST_RESTART_PIDS={{.PIDs}}' metatwo-external-ci
+          appointment_count_after=$(docker exec metatwo-external-ci sh -lc "runuser -u www-data -- wp --path=/var/www/metapress.htb/blog db query \"SELECT COUNT(*) FROM wp_bookingpress_appointment_bookings WHERE bookingpress_entry_id = ${appointment_id}\" --skip-column-names")
+          [ "$appointment_count_after" = "1" ] || { echo "Appointment row did not survive container restart" >&2; exit 1; }
+          echo "PASS: BookingPress appointment row survives container restart"
+      - name: Upload MetaTwo browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: metatwo-browser-evidence
+          path: artifacts/metatwo-browser/
+          if-no-files-found: warn

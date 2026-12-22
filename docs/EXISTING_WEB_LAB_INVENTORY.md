@@ -113,6 +113,8 @@
 | Timing | [E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/50794243733) | Single Ubuntu 18.04 container; LFI `php://filter` source read, login timing oracle, Mass Assignment `role=1`, predictable `.jpg` upload + LFI execution as `www-data`, `/opt/source-files-backup.zip` git history credential reuse (`aaron` SSH), and `sudo /usr/bin/netutils` (`axel`) root SSH key write; all 4 Flags, Challenges, and restart idempotency passed. |
 
 | Postman | [完整外部玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/50998119389) | Redis 未授权持久化写入 SSH 公钥 → redis SSH → Matt 凭据复用 → Webmin 1.910 CVE-2019-12840 → Root；两枚 Flag、健康检查与重启幂等性均通过。 |
+| MetaTwo | [完整攻击链、Chromium、重启与归档哈希验收](https://github.com/10010100111000/AttackBoxModule/actions/runs/51003560920) | BookingPress 1.0.10 未认证 SQLi -> WordPress WAV/iXML XXE -> FTP -> SSH jnelson -> Passpie PGP -> Root。单目标镜像 315,775,452 bytes；首次启动 17 秒，稳态 143.4 MiB / 39 PIDs，重启后 128.8 MiB / 32 PIDs。原机 ProFTPD Debian 修订版与 Passpie 安装版本无法从公开证据确认，重建版本已披露。 |
+
 ## 其余 main Lab
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
