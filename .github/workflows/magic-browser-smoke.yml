@@ -1,6 +1,15 @@
 name: Magic browser business acceptance
 
 on:
+  push:
+    branches:
+      - "lab/htb-magic"
+    paths:
+      - "labs/magic/**"
+      - "challenges/magic/**"
+      - "challenges/magic-web/**"
+      - "scripts/validate_magic_release.py"
+      - ".github/workflows/magic-browser-smoke.yml"
   pull_request:
     paths:
       - "labs/magic/**"
