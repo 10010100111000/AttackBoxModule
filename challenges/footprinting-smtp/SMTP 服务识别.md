@@ -10,9 +10,9 @@ tags:
 ---
 # 邮件传输入口
 
-Northstar 保留了一台用于接收业务邮件的 SMTP 网关。迁移复核需要确认网关是否泄露有效邮箱信息，以及未认证客户端能否借助该服务向外部域投递邮件。
+Northstar 保留了一台用于接收业务邮件的 SMTP 网关。迁移复核需要确认网关是否泄露有效邮箱信息，以及未认证客户端能否借助该服务向外部域投递邮件。网关还保留了一个遗留审计收件人 \`audit@northstar.ttp\`，其拒绝响应需要单独核查。
 
-请检查 SMTP 欢迎响应与 ESMTP 能力，验证收件人查询行为，并确认服务器是否允许未认证的外部中继。
+请检查 SMTP 欢迎响应与 ESMTP 能力，验证收件人查询行为，检查审计收件人的策略响应，并确认服务器是否允许未认证的外部中继。
 
 ~~~quiz
 title: SMTP 欢迎响应
@@ -44,7 +44,7 @@ match: trim
 ~~~quiz
 title: 有效邮箱验证响应
 kind: question
-prompt: 对已配置的 guest 邮箱执行 VRFY 时，服务器返回的成功状态码是什么？
+prompt: 对已配置的 guest 邮箱执行 VRFY 时，服务器返回的状态码是什么？
 answer: "252"
 hint: Postfix 对已配置邮箱返回 252，表示无法完全确认但会尝试投递；与未知邮箱的 550 响应对比。
 match: trim
@@ -60,6 +60,15 @@ match: trim
 ~~~
 
 ~~~quiz
+title: 审计收件人地址
+kind: question
+prompt: 哪个遗留收件人会触发自定义的审计策略拒绝响应？
+answer: "audit@northstar.ttp"
+hint: 使用 MAIL FROM 后，对题面给出的审计收件人执行 RCPT TO。
+match: trim
+~~~
+
+~~~quiz
 title: 外部中继边界
 kind: question
 prompt: 未认证客户端尝试向外部域发送邮件时，服务器返回的拒绝原因短语是什么？
@@ -71,8 +80,8 @@ match: trim
 ~~~quiz
 title: SMTP 网关标记
 kind: flag
-prompt: 提交你从 SMTP 欢迎 Banner 中取得的完整标记值。
+prompt: 提交对 audit@northstar.ttp 执行 RCPT TO 时，服务器拒绝响应中包含的完整标记值。
 answer: "TTP{footprinting_smtp_4d81a7}"
-hint: 连接 25/TCP 后先读取服务器主动发送的 220 响应。
+hint: 该标记不在 SMTP Banner 中；检查遗留审计收件人的自定义拒绝响应。
 match: trim
 ~~~

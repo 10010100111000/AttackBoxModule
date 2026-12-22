@@ -15,6 +15,7 @@ MEMCACHED_FLAG='TTP{footprinting_memcached_5b84e3}'
 WEBDAV_FLAG='TTP{footprinting_webdav_8d10b4}'
 RSH_FLAG='TTP{footprinting_rsh_6c91e4}'
 FINGER_FLAG='TTP{footprinting_finger_3d91a7}'
+SMTP_FLAG='TTP{footprinting_smtp_4d81a7}'
 IMAP_PRIVATE_FLAG='TTP{footprinting_imap_private_4c82d1}'
 POP3_PRIVATE_FLAG='TTP{footprinting_pop3_private_8b31e5}'
 SNMP_FLAG='TTP{footprinting_snmp_3a80d2}'
@@ -368,6 +369,10 @@ LDAP_HASH="$(slappasswd -s "$LDAP_PASS" -h '{SSHA}')"
 sed "s|__LDAP_HASH__|$LDAP_HASH|g" /opt/footprinting/ldap-seed.ldif > /run/ldap-seed.ldif
 slapadd -f /etc/ldap/slapd.conf -l /run/ldap-seed.ldif
 chown -R openldap:openldap /var/lib/ldap
+cat > /etc/postfix/recipient_access <<EOF
+audit@northstar.ttp REJECT 550 5.1.1 $SMTP_FLAG
+EOF
+postmap /etc/postfix/recipient_access
 postfix check
 doveconf -n >/dev/null
 /usr/local/bin/footprinting-seed-postgres

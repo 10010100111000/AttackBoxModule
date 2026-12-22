@@ -212,18 +212,22 @@ fi
 grep -q 'HTTP_STATUS:207' <<<"$dav_listing"
 echo "PASS WebDAV: PROPFIND resource enumeration"
 
-smtp_output="$(printf 'EHLO audit.ttp\r\nVRFY guest\r\nVRFY missing-user\r\nQUIT\r\n' | nc -w 3 "$HOST" 25)"
-grep -Fq "$SMTP_FLAG" <<<"$smtp_output"
+smtp_output="$(printf 'EHLO audit.ttp\r\nVRFY guest\r\nVRFY missing-user\r\nMAIL FROM:<guest@northstar.ttp>\r\nRCPT TO:<audit@northstar.ttp>\r\nQUIT\r\n' | nc -w 3 "$HOST" 25)"
+grep -Fq '220 mail.northstar.ttp ESMTP' <<<"$smtp_output"
 grep -Fq '250-PIPELINING' <<<"$smtp_output"
 if ! grep -Eq '^252 .*guest' <<<"$smtp_output"; then
-  printf 'SMTP VRFY did not identify the configured guest mailbox. Response:\n%s\n' "$smtp_output" >&2
+  printf 'SMTP VRFY did not return the expected guest response. Response:\n%s\n' "$smtp_output" >&2
   exit 1
 fi
 if ! grep -Eq '^550 .*unknown' <<<"$smtp_output"; then
   printf 'SMTP VRFY did not reject the unknown mailbox. Response:\n%s\n' "$smtp_output" >&2
   exit 1
 fi
-echo "PASS SMTP: ESMTP banner, EHLO capability and VRFY user enumeration"
+if ! grep -Fq '550 5.1.1' <<<"$smtp_output" || ! grep -Fq "$SMTP_FLAG" <<<"$smtp_output"; then
+  printf 'SMTP recipient policy response did not expose the expected audit marker. Response:\n%s\n' "$smtp_output" >&2
+  exit 1
+fi
+echo "PASS SMTP: ESMTP capability, VRFY enumeration and recipient-policy flag retrieval"
 
 smtp_relay="$(printf 'EHLO audit.ttp\r\nMAIL FROM:<guest@northstar.ttp>\r\nRCPT TO:<outside@example.net>\r\nQUIT\r\n' | nc -w 3 "$HOST" 25)"
 if ! grep -Fq 'Relay access denied' <<<"$smtp_relay"; then
