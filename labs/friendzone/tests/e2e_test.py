@@ -39,19 +39,23 @@ def check_manifest_and_challenges() -> dict[str, str]:
     flags = {item["id"]: item["value"] for item in manifest["flags"]}
     assert "user" in flags and "root" in flags, "Manifest missing user/root flags"
 
-    web_md = (CHALLENGES_DIR / "friendzone-web" / "FriendZone 门户上线.md").read_text(encoding="utf-8")
-    root_md = (CHALLENGES_DIR / "friendzone-root" / "FriendZone 运维交接.md").read_text(encoding="utf-8")
+    challenge = (CHALLENGES_DIR / "friendzone" / "FriendZone.md").read_text(encoding="utf-8")
 
-    # Verify exact flag synchronization
-    assert "kind: flag" not in web_md, "Web challenge must stop at the www-data execution boundary"
-    assert 'answer: "www-data"' in web_md, "Web execution identity question is missing"
-    assert f'answer: "{flags["user"]}"' in root_md, "User flag mismatch in friendzone-root challenge"
-    assert f'answer: "{flags["root"]}"' in root_md, "Root flag mismatch in friendzone-root challenge"
+    # One integrated Linux/network-services Challenge; no standalone Web Challenge.
+    assert "category: Linux Privilege Escalation" in challenge, "FriendZone must not be categorized as a Web Challenge"
+    assert 'answer: "AXFR"' in challenge, "DNS zone-transfer checkpoint is missing"
+    assert 'answer: "general"' in challenge, "SMB share checkpoint is missing"
+    assert 'answer: "pagename"' in challenge, "LFI parameter checkpoint is missing"
+    assert 'answer: "www-data"' in challenge, "Web execution identity checkpoint is missing"
+    assert 'answer: "friend"' in challenge, "SSH account pivot checkpoint is missing"
+    assert 'answer: "/opt/server_admin/reporter.py"' in challenge, "Root task checkpoint is missing"
 
-    # Verify no exact username/path spoiler in Flag prompts
-    assert "/home/friend/user.txt" not in web_md, "friendzone-web prompt leaks exact user path"
-    assert "/home/friend/user.txt" not in root_md, "friendzone-root prompt leaks exact user path"
-    print("[PASS] Manifest and Challenge quiz answers are synchronized")
+    # Verify exact Flag synchronization and avoid disclosing the protected path.
+    assert f'answer: "{flags["user"]}"' in challenge, "User Flag mismatch in FriendZone Challenge"
+    assert f'answer: "{flags["root"]}"' in challenge, "Root Flag mismatch in FriendZone Challenge"
+    assert "/home/friend/user.txt" not in challenge, "FriendZone prompt leaks exact User Flag path"
+    assert "FriendZone 门户上线" not in challenge, "Obsolete standalone Web Challenge reference remains"
+    print("[PASS] One integrated Challenge and both Manifest Flags are synchronized")
     return flags
 
 
