@@ -36,20 +36,13 @@ async function main() {
     },
   ];
 
-  for (const user of users) {
-    const { _id, username, ...fields } = user;
-    await db.collection('users').updateOne(
-      { username },
-      {
-        $set: fields,
-        $setOnInsert: { _id, username },
-        $unset: { role: '', email: '' },
-      },
-      { upsert: true }
-    );
-  }
+  // The collections contain only fixed lab seed data. Replacing them on each
+  // startup removes stale records from earlier image builds and is deterministic.
+  await db.collection('users').deleteMany({});
+  await db.collection('products').deleteMany({});
+  await db.collection('users').insertMany(users);
 
-  // Product names and prices are taken from the original Shoppy admin page.
+  // These six product rows and prices match the original Shoppy admin screenshot.
   const products = [
     { name: 'PC', price: 1145 },
     { name: 'Smartphone', price: 200 },
@@ -58,14 +51,7 @@ async function main() {
     { name: 'Ventilator', price: 2 },
     { name: 'Controller', price: 15 },
   ];
-
-  for (const product of products) {
-    await db.collection('products').updateOne(
-      { name: product.name },
-      { $set: product },
-      { upsert: true }
-    );
-  }
+  await db.collection('products').insertMany(products);
 
   await db.collection('users').createIndex({ username: 1 }, { unique: true });
   await db.collection('products').createIndex({ name: 1 }, { unique: true });
