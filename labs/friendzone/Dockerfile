@@ -30,7 +30,7 @@ RUN apk add --no-cache \
              /var/www/friendzoneportal \
              /var/www/friendzoneportaladmin \
              /var/www/empty404 \
-             /etc/hole \
+             /etc/Files \
              /etc/general \
              /etc/Development \
              /etc/bind/zones \
@@ -76,10 +76,10 @@ RUN set -eux; \
     sed -i 's/^#PasswordAuthentication.*/PasswordAuthentication yes/; s/^PasswordAuthentication.*/PasswordAuthentication yes/' /etc/ssh/sshd_config; \
     chmod 0644 /var/www/mysql_data.conf /etc/general/creds.txt /opt/server_admin/reporter.py; \
     chmod 0777 /etc/Development; \
-    chmod 0755 /etc/general /etc/hole /home/friend /usr/local/bin/friendzone-entrypoint /usr/local/bin/friendzone-healthcheck; \
+    chmod 0755 /etc/general /etc/Files /home/friend /usr/local/bin/friendzone-entrypoint /usr/local/bin/friendzone-healthcheck; \
     printf '%s\n' 'TTP{friendzone_user_e4a1c9b2}' > /home/friend/user.txt; \
     chown friend:friend /home/friend/user.txt; \
-    chmod 0644 /home/friend/user.txt; \
+    chmod 0600 /home/friend/user.txt; \
     printf '%s\n' 'TTP{friendzone_root_7f3d8a05}' > /root/root.txt; \
     chown root:root /root/root.txt; \
     chmod 0600 /root/root.txt; \
