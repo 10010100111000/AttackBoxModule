@@ -1,0 +1,22 @@
+#!/bin/sh
+case "$3" in
+  operator)
+    cat <<'EOF'
+Login: operator
+Name: Northstar Monitoring Operator
+Office: Network Operations
+Project: Legacy Service Inventory
+Contact: noc@northstar.ttp
+Audit note: TTP{footprinting_finger_3d91a7}
+EOF
+    ;;
+  guest)
+    printf 'Login: guest\nName: Northstar Visitor Desk\nOffice: Reception\n'
+    ;;
+  support)
+    printf 'Login: support\nName: Northstar Backup Operations\nOffice: Infrastructure\n'
+    ;;
+  *)
+    printf 'No public profile is available for %s.\n' "$3"
+    ;;
+esac
