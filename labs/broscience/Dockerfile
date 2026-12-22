@@ -10,10 +10,11 @@ RUN set -eux; \
     printf '%s\n' 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99snapshot; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
-      postgresql-13 postgresql-client-13 openssh-server cron openssl ca-certificates \
+      postgresql-13 postgresql-client-13 openssh-server cron openssl ssl-cert ca-certificates \
       curl procps iproute2 netcat-openbsd; \
     docker-php-ext-install pgsql pdo_pgsql; \
     a2enmod ssl rewrite headers; \
+    printf '%s\n' 'allow_url_fopen=1' > /usr/local/etc/php/conf.d/broscience.ini; \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*; \
     rm -f /etc/ssh/ssh_host_* /etc/apt/apt.conf.d/99snapshot
 
@@ -39,6 +40,8 @@ COPY flags/user.txt /home/bill/user.txt
 COPY flags/root.txt /root/root.txt
 
 RUN set -eux; \
+    base64 -d /var/www/html/images/bench.png.b64 > /var/www/html/images/bench.png; \
+    rm -f /var/www/html/images/bench.png.b64; \
     a2dissite 000-default default-ssl; \
     a2ensite broscience; \
     chown root:root /opt/renew_cert.sh /root/cron.sh /root/root.txt; \
@@ -51,7 +54,7 @@ RUN set -eux; \
     chown www-data:www-data /var/www/html /var/www/html/images; \
     chmod 0775 /var/www/html /var/www/html/images; \
     chmod -R a+rX /var/www/html; \
-    php -r 'if (!extension_loaded("pgsql") || !extension_loaded("pdo_pgsql")) exit(1);'; \
+    php -r 'if (!extension_loaded("pgsql") || !extension_loaded("pdo_pgsql") || ini_get("allow_url_fopen") != "1") exit(1);'; \
     apache2ctl configtest
 
 EXPOSE 22 80 443
