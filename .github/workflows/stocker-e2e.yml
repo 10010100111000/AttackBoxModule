@@ -75,6 +75,8 @@ jobs:
           exit 1
       - name: Verify Host-based discovery
         run: python3 labs/stocker/tests/host_discovery_test.py
+      - name: Verify Challenge Quiz evidence through the application
+        run: python3 labs/stocker/tests/quiz_evidence_test.py
       - name: Run one complete external player path
         run: python3 labs/stocker/tests/player_path_test.py
       - name: Create an order before restart
