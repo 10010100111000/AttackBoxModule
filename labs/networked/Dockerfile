@@ -34,10 +34,7 @@ RUN set -eux; yum -y install \
  && php -m | grep -qi '^fileinfo$' \
  && httpd -v 2>&1 | grep -q 'Apache/2.4.6' \
  && php -v | grep -q 'PHP 5.4.16' \
- && ssh -V 2>&1 | grep -q 'OpenSSH_7.4p1' \
- && httpd -M 2>&1 | grep -q 'php5_module' \
- && grep -Fq 'AddHandler php5-script .php' /etc/httpd/conf.d/zz-networked-php-handler.conf \
- && grep -Fq 'AddType text/html .php' /etc/httpd/conf.d/zz-networked-php-handler.conf
+ && ssh -V 2>&1 | grep -q 'OpenSSH_7.4p1'
 
 RUN useradd -m -u 1000 -s /bin/bash guly \
  && passwd -l guly \
@@ -48,6 +45,11 @@ RUN useradd -m -u 1000 -s /bin/bash guly \
 # original unanchored handler rule in a separate Apache configuration file.
 COPY config/networked.conf /etc/httpd/conf.d/networked.conf
 COPY config/php-legacy-handler.conf /etc/httpd/conf.d/zz-networked-php-handler.conf
+RUN set -eux; \
+    httpd -M 2>&1 | grep -q 'php5_module'; \
+    grep -Fq 'AddHandler php5-script .php' /etc/httpd/conf.d/zz-networked-php-handler.conf; \
+    grep -Fq 'AddType text/html .php' /etc/httpd/conf.d/zz-networked-php-handler.conf; \
+    httpd -t
 COPY config/sshd_config /etc/ssh/sshd_config
 
 COPY site/ /var/www/html/
