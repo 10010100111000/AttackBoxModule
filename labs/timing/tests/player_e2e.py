@@ -146,7 +146,7 @@ def check_mass_assignment_and_www_data(opener):
     with opener.open(upd_req, timeout=10) as resp:
         data = json.loads(resp.read().decode("utf-8"))
         assert str(data["role"]) == "1", data
-        assert str(data["s"]) == "1", data
+        assert str(data["6"]) == "1", data
 
     with opener.open(f"{BASE_URL}/avatar_uploader.php", timeout=10) as resp:
         page = resp.read().decode("utf-8", errors="replace")
