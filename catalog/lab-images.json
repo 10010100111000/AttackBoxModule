@@ -2152,13 +2152,15 @@
       "slug": "shoppy",
       "path": "labs/shoppy",
       "dockerfile": "labs/shoppy/Dockerfile",
-      "status": "unpublished",
-      "published_image": null,
-      "published_image_immutable_tag": null,
-      "published_image_digest": null,
-      "published_image_version": null,
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:shoppy-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shoppy-sha-c42a195efa12",
+      "published_image_digest": "sha256:5708dde33697aa281d0c8a5e51f8a2baf6be79f4cd9ab98756f0295bb309b81d",
+      "published_image_version": "1.0.0",
       "published_image_history": [],
-      "image_migration_status": "pending"
+      "image_migration_status": "pending",
+      "published_commit": "c42a195efa12bf0cb4cc2b28ff8566e85d8f0b30",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51120944755"
     }
   ]
 }
