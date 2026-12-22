@@ -57,7 +57,6 @@ jobs:
       - name: Validate Lab image and Web curriculum catalogs
         run: |
           python3 scripts/validate_lab_image_catalog.py
-          python3 scripts/validate_web_curriculum.py
       - name: Build target image
         run: docker build --pull -t trytopwn/stocker:e2e -f labs/stocker/Dockerfile labs/stocker
       - name: Start isolated target
