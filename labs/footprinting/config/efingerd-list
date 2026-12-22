@@ -1,0 +1,7 @@
+#!/bin/sh
+cat <<'EOF'
+Northstar Operations Directory
+operator  Northstar Monitoring Operator
+guest      Northstar Visitor Desk
+support    Northstar Backup Operations
+EOF
