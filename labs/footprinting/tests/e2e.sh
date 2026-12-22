@@ -134,7 +134,7 @@ finger_output="$(finger "operator@$HOST")"
 grep -Fq "$FINGER_FLAG" <<<"$finger_output"
 echo "PASS Finger: user enumeration and profile disclosure"
 
-radius_output="$(printf 'User-Name = \"guest\"\nUser-Password = \"password\"\nNAS-IP-Address = 127.0.0.1\n' | radclient -x -t 3 -r 1 "$HOST:1812" auth testing123 2>&1)"
+radius_output="$(printf 'User-Name = "guest"\nUser-Password = "password"\nNAS-IP-Address = 127.0.0.1\n' | radclient -x -t 3 -r 1 "$HOST:1812" auth testing123 2>&1)"
 grep -Fq 'Access-Accept' <<<"$radius_output"
 grep -Fq "$RADIUS_FLAG" <<<"$radius_output"
 echo "PASS RADIUS: Access-Request authentication and Reply-Message"
