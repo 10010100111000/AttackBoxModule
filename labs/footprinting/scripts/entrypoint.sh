@@ -291,6 +291,10 @@ priority=160
 command=/usr/sbin/freeradius -f
 autorestart=true
 priority=170
+[program:irc]
+command=/usr/local/bin/footprinting-start-irc
+autorestart=true
+priority=180
 EOF
 chown nobody:nogroup /run/ircd
 chown openldap:openldap /run/slapd /var/lib/ldap
