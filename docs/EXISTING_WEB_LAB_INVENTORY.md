@@ -9,22 +9,22 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **78 台 Lab**
+- **79 台 Lab**
 - **30 台统一 E2E 通过**
-- **42 台专用完整攻击链 CI 通过**
+- **43 台专用完整攻击链 CI 通过**
 - **6 台专用分段利用 E2E 通过**
 - **0 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：78 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：79 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、222 个细分技能**，以 Lab 为单位统计。
-- **72 / 75 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **73 / 76 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **3 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **97 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **241 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
+- **98 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
+- **246 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -120,6 +120,7 @@
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
+| BroScience | Web | `labs/broscience` | E2E 通过（PR #377） | HTB BroScience 单容器；一个全新目标完成 Web → User → Root 完整玩家链，桌面 Chromium 正常业务与重启持久性通过。[Actions #51036022982](https://github.com/10010100111000/AttackBoxModule/actions/runs/51036022982)。PR #377 待合并，GHCR 未发布。 |
 
 
 
@@ -135,7 +136,7 @@
 
 ## 下一步
 
-**当前 main catalog 共 77 台 Lab，均有对应范围的 E2E 通过证据（30 台统一 E2E、41 台专用完整攻击链、6 台专用分段利用 E2E），当前没有待完成项。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
+**当前 catalog 共 79 台 Lab，均有对应范围的 E2E 通过证据（30 台统一 E2E、43 台专用完整攻击链、6 台专用分段利用 E2E），当前没有待完成项。BroScience 的完整链、正常业务、桌面 Chromium 和重启验收见 [Actions #51036022982](https://github.com/10010100111000/AttackBoxModule/actions/runs/51036022982)；PR #377 待合并。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
 
 ## Race 发布门槛
 
