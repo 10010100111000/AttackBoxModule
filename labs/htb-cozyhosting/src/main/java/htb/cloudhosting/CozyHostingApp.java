@@ -115,6 +115,7 @@ public class CozyHostingApp {
         DefaultCookieSerializer serializer = new DefaultCookieSerializer();
         serializer.setCookieName("JSESSIONID");
         serializer.setCookiePath("/");
+        serializer.setUseBase64Encoding(false);
         serializer.setUseHttpOnlyCookie(true);
         return serializer;
     }
@@ -132,17 +133,17 @@ class CozySiteController {
     }
 
     @GetMapping({"/", "/index"})
-    String index() {
+    public String index() {
         return "index";
     }
 
     @GetMapping("/login")
-    String login() {
+    public String login() {
         return "login";
     }
 
     @GetMapping("/admin")
-    String admin(Authentication authentication, Model model) {
+    public String admin(Authentication authentication, Model model) {
         List<Map<String, Object>> hosts = jdbc.queryForList(
             "SELECT hostname, username, status, maintenance_note, created_at FROM hosts ORDER BY id"
         );
@@ -154,14 +155,14 @@ class CozySiteController {
     }
 
     @GetMapping("/addhost")
-    String addHostPage() {
+    public String addHostPage() {
         return "addhost";
     }
 
     @PostMapping("/addhost")
-    String addHost(
-        @RequestParam String hostname,
-        @RequestParam String username,
+    public String addHost(
+        @RequestParam("hostname") String hostname,
+        @RequestParam("username") String username,
         RedirectAttributes redirect
     ) {
         if (!HOST_PATTERN.matcher(hostname).matches()) {
@@ -181,9 +182,9 @@ class CozySiteController {
     }
 
     @PostMapping("/executessh")
-    String executeOverSsh(
-        @RequestParam String host,
-        @RequestParam String username,
+    public String executeOverSsh(
+        @RequestParam("host") String host,
+        @RequestParam("username") String username,
         RedirectAttributes redirect
     ) throws IOException, InterruptedException {
         if (!HOST_PATTERN.matcher(host).matches()) {
@@ -210,7 +211,7 @@ class CozySiteController {
     }
 
     @GetMapping("/logout")
-    String logout(jakarta.servlet.http.HttpServletRequest request) {
+    public String logout(jakarta.servlet.http.HttpServletRequest request) {
         jakarta.servlet.http.HttpSession session = request.getSession(false);
         if (session != null) {
             session.invalidate();
