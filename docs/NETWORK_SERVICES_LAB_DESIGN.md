@@ -649,3 +649,14 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 **状态：已通过独立协议 E2E。** 测试确认 RADIUS 客户端使用共享密钥发送认证请求，服务端返回 Access-Accept，并从 Reply-Message 读取完整 Flag。
 
 来源：[Debian Bookworm FreeRADIUS](https://packages.debian.org/bookworm/freeradius)、[Debian Bookworm FreeRADIUS client utilities](https://packages.debian.org/bookworm/freeradius-utils)、[radclient manual](https://www.freeradius.org/radiusd/man/radclient.html)。
+
+
+## 31. IRC 服务原型（待完整协议验收）
+
+- 使用 Debian Bookworm 的真实 ngIRCd 服务端，监听 TCP 6667。
+- MOTD 文件包含独立 Flag；客户端需要完成 `NICK` / `USER` 注册，再查询 `MOTD`。
+- AttackBox / E2E 攻击端使用 IRC 客户端或原始 TCP 客户端；目标镜像不安装 irssi、WeeChat 等 IRC 客户端。
+- 新增 Challenge：`footprinting-irc`；Flag 独立于其他服务。
+- 目标镜像已加入 Supervisor 管理和 Healthcheck 计数；Dockerfile 已执行 ngIRCd 配置检查。
+
+**状态：原型代码和 Challenge 已加入，但最新前台启动参数修正尚未取得完整协议 E2E 结果。** 因此暂不计入上面的 20 项已验证基线。下一步需确认客户端注册、MOTD 返回、唯一监听端口和默认资源配额。
