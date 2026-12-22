@@ -24,7 +24,7 @@ VALUES (
     'patch-node-01',
     'deploy',
     'Scheduled',
-    'Routine patch window approved. Release verification reference: TTP{cozyweb4r7m2q5xk}'
+    'Maintenance window approved. Verification reference: TTP{cozyweb4r7m2q5xk}'
 )
 ON CONFLICT (hostname) DO UPDATE
 SET username = EXCLUDED.username,
