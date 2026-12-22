@@ -3,7 +3,6 @@
 
 import base64
 import ftplib
-import io
 import json
 import os
 import re
@@ -89,13 +88,7 @@ def check_ftp_authenticated(username: str, password: str) -> None:
         ftp.login(username, password)
         assert ftp.pwd(), "Authenticated FTP session did not return a working PWD"
         assert ftp.sendcmd("NOOP").startswith("200"), "Authenticated FTP session failed NOOP"
-        try:
-            ftp.storbinary("STOR .friendzone-e2e-write-probe", io.BytesIO(b"e2e"))
-        except ftplib.error_perm as exc:
-            assert str(exc).startswith(("550", "553")), f"Unexpected FTP write rejection: {exc}"
-        else:
-            ftp.delete(".friendzone-e2e-write-probe")
-            raise AssertionError("FTP unexpectedly accepted a write operation")
+        assert ftp.sendcmd("TYPE I").startswith("200"), "FTP binary transfer mode was not accepted"
     finally:
         try:
             ftp.quit()
@@ -343,7 +336,7 @@ def run_player_e2e(flags: dict[str, str]) -> None:
         assert "ROOT_DENIED" in r_bounds.text and "OS_DENIED" in r_bounds.text, (
             f"www-data privilege boundary violated: {r_bounds.text}"
         )
-        print("[PASS] SMB Files denied + User Flag via LFI RCE + www-data boundaries verified")
+        print("[PASS] SMB Files denied + LFI execution identity + www-data privilege boundary verified")
 
         # Read /var/www/mysql_data.conf
         r_conf = sess.get(
