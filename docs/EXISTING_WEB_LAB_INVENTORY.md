@@ -142,7 +142,7 @@
 
 ## 下一步
 
-**当前 catalog 共 82 台 Lab，82 台已有对应范围的 E2E 通过证据。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
+**当前 catalog 共 85 台 Lab，84 台已有对应范围的 E2E 通过证据；Networked 正在实现与独立玩家验收中。** GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
 
 ## Race 发布门槛
 
