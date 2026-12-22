@@ -1,0 +1,51 @@
+name: Footprinting service E2E
+
+on:
+  pull_request:
+    paths:
+      - "labs/footprinting/**"
+      - ".github/workflows/footprinting-e2e.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build target image
+        run: docker build -t footprinting-target:ci labs/footprinting
+      - name: Start isolated target network
+        run: |
+          set -euo pipefail
+          docker network create footprinting-e2e
+          docker run -d --name footprinting-target --network footprinting-e2e --network-alias footprinting footprinting-target:ci
+      - name: Wait for all target services
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 90); do
+            state="$(docker inspect --format '{{.State.Health.Status}}' footprinting-target)"
+            if [ "$state" = healthy ]; then
+              echo "All target services report healthy."
+              exit 0
+            fi
+            if [ "$state" = unhealthy ]; then
+              docker logs footprinting-target
+              exit 1
+            fi
+            sleep 2
+          done
+          docker logs footprinting-target
+          echo "Target did not become healthy." >&2
+          exit 1
+      - name: Build isolated attacker tool image
+        run: docker build -f labs/footprinting/tests/attacker.Dockerfile -t footprinting-attacker:ci labs/footprinting
+      - name: Verify every service flag through its protocol
+        run: docker run --rm --network footprinting-e2e -e TARGET_HOST=footprinting footprinting-attacker:ci
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rm -f footprinting-target >/dev/null 2>&1 || true
+          docker network rm footprinting-e2e >/dev/null 2>&1 || true
