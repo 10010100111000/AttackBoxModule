@@ -4391,15 +4391,15 @@ PS> Remove-LocalUser $user
 
 *代码清单 12-10：为新用户分配账户权限*
 
-我们首先创建一个新用户❶，并测试我们能否进行交互式身份验证❷。之所以能够这样做，是因为该用户自动成为*BUILTIN\Users*组的成员，该组默认拥有`SeInteractiveLogonRight`权限。我们还通过查看`ElevationType`参数来检查令牌是否因用户账户控制（UAC）而被过滤，该参数显示为`Default`，表明未发生过滤。
+先创建一个本地用户❶，再验证它能否进行交互式登录❷。在本例的设置中，该账户通过 `BUILTIN\Users` 组获得 `SeInteractiveLogonRight`（允许本地登录）。返回令牌的 `ElevationType` 为 `Default`。按 [Microsoft 的定义](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ne-winnt-token_elevation_type)，这只表示令牌没有关联的配对令牌；它本身不说明账户是否有管理权限。
 
 接下来，我们为用户分配`SeDebugPrivilege`特权❸。这是一个可赋予进程强大调试能力的管理特权。UAC 的令牌筛选并不只看账户是否属于 *Administrators* 组；某些被视为管理等效的特权也会触发交互式登录的令牌筛选。因此，即使本例中的 *Test* 用户属于普通 *BUILTIN\\Users* 组，加入`SeDebugPrivilege`后，交互式登录仍可能产生完整与筛选两种令牌。当我们再次进行交互式身份验证时，发现`SeDebugPrivilege`已从当前筛选令牌中移除❹，且`ElevationType`显示为`Limited`。
 
 然而，我们可以改用网络身份验证❺。本例展示的 `Network` 登录不会走相同的交互式 UAC 令牌拆分路径，因此该特权会保留在返回的令牌中❻，`ElevationType`显示为`Default`。这不表示网络登录绕过所有安全检查：它仍受网络登录权利、拒绝登录权利及其他适用策略约束；此外，远程网络登录还可能受到本地账户远程 UAC 限制。
 
-然后，我们测试登录账户权限。请记住，用户因是*BUILTIN\Users*组的成员而获得`SeInteractiveLogonRight`权限。我们不能在不将其从该组移除的情况下删除该登录权限，因此我们改为通过将其SID添加到`SeDenyInteractiveLogonRight`来明确拒绝该特定用户的此权限❼。然后，我们通过尝试交互式登录❽来验证预期行为，此时会返回错误。
+接下来观察允许和拒绝同时适用的情况。该用户仍通过 `BUILTIN\Users` 组获得 `SeInteractiveLogonRight`。本例不修改组成员或其允许设置，而是给这个用户的 SID 单独分配 `SeDenyInteractiveLogonRight`❼。按 [Microsoft 的本地登录策略](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/deny-log-on-locally)，拒绝优先，所以再次尝试本地交互式登录时返回错误❽。这并不表示密码错误。
 
-我们还将用户的SID添加到`SeBatchLogonRight`，这允许他们以批处理登录会话进行身份验证。通常，只有*Administrators*组的成员才能获得此访问权限。我们通过检查LSA分配的*NT AUTHORITY\BATCH*组来验证我们已作为批处理登录会话进行身份验证❾。
+随后，示例向用户的 SID 分配 `SeBatchLogonRight`，再进行批处理登录❾。是否具有这项登录权利取决于有效策略，并不要求账户属于 `Administrators` 组。返回令牌中的 `NT AUTHORITY\BATCH` 是系统在这次登录时加入的标识，并非管理员手动添加的常驻组成员关系。参见 Microsoft 的[作为批处理作业登录](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/log-on-as-a-batch-job)。
 
 最后，我们使用`Remove-NtAccountRight`命令清理账户权限分配❿。这并非严格必要，因为当本地用户被删除时，LSA会清理这些分配，但我在此包含这些操作是为了演示该命令的使用。
 
