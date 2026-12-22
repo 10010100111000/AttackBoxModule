@@ -4,12 +4,17 @@ set -Eeuo pipefail
 mkdir -p /run/sshd /root/.pyload/settings
 python3 /opt/app/init_db.py
 
+# pyLoad can leave its PID/lock markers behind after a forced container stop.
+# The previous container process is gone before Docker starts this entrypoint,
+# so only stale markers are removed; downloaded data and settings are preserved.
+find /root/.pyload -maxdepth 2 -type f \( -name '*.pid' -o -name '*.lock' \) -delete
+
 if [ ! -f /etc/ssh/ssh_host_rsa_key ]; then
     ssh-keygen -A >/dev/null 2>&1
 fi
 
 # Keep every long-running service in the foreground so PID 1 can supervise
-# its lifecycle and Docker stop/restart cannot leave pyLoad runtime state behind.
+# its lifecycle and Docker stop/restart is deterministic.
 /usr/sbin/sshd -D &
 SSHD_PID=$!
 pyload --userdir /root/.pyload &

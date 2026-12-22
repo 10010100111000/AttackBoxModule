@@ -112,7 +112,7 @@ jobs:
       - name: Verify graceful container restart and idempotent Seed
         run: |
           set -euo pipefail
-          docker restart --time 20 pc-e2e
+          docker restart --timeout 20 pc-e2e
           ready=false
           for attempt in $(seq 1 60); do
             state="$(docker inspect --format='{{.State.Status}}' pc-e2e)"
