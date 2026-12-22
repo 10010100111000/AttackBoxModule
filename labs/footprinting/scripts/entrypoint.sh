@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-mkdir -p /run/sshd /run/samba /run/vsftpd/empty /run/redis /var/cache/bind /etc/bind/zones /srv/ftp/public /srv/samba/public /srv/rsync/releases /srv/tftp /srv/webdav /etc/footprinting /var/lib/redis /var/lib/dav /var/lib/ldap /run/slapd /run/mysqld
+mkdir -p /run/sshd /run/samba /run/vsftpd/empty /run/redis /var/cache/bind /etc/bind/zones /srv/ftp/public /srv/samba/public /srv/rsync/releases /srv/tftp /srv/webdav /etc/footprinting /var/lib/redis /var/lib/dav /var/lib/ldap /run/slapd /run/mysqld /var/lib/postgresql/15/main
 FTP_FLAG='TTP{footprinting_ftp_4a91c2}'
 SSH_FLAG='TTP{footprinting_ssh_5e21a8}'
 DNS_FLAG='TTP{footprinting_dns_6f31c9}'
@@ -265,5 +265,6 @@ slapadd -f /etc/ldap/slapd.conf -l /opt/footprinting/ldap-seed.ldif
 chown -R openldap:openldap /var/lib/ldap
 postfix check
 doveconf -n >/dev/null
+/usr/local/bin/footprinting-seed-postgres
 
 exec /usr/bin/supervisord -n -c /etc/supervisor/conf.d/footprinting.conf
