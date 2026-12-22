@@ -2122,7 +2122,7 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "unverified",
-      "note": "HTB Heal 0.1.0 正在 lab/htb-heal 重建。已实现 Rails 文件读取、LimeSurvey PluginManager 插件安装/PHP 文件执行、SSH 凭据复用，以及 Consul 1.19.2 默认允许的 ACL 策略与未认证 Agent Script Check 路径；完整玩家链仍在 CI 验收，validated_skills 暂保持为空。",
+      "note": "原版差异复核进行中。已恢复 Survey ID 552933 与 Consul syslog 运行依赖；当前 E2E 的 HealProof JSON fixture 和 check/register API 尚未达到原版攻击链一致性，前端页面/版本及 Rails 用户表/token blacklist 也有待修复。TryToPwn 额外 Web Flag 仅作为 www-data 阶段检查点；validated_skills 保持为空。",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Ruby 3.3.5/Rails 7.1.4, React 17/Create React App, LimeSurvey 6.6.4, PostgreSQL 14, Consul 1.19.2",
         "initial_discovery": "Resume Builder 前端、浏览器资源与源映射",
@@ -2141,7 +2141,9 @@
       "slug": "heal",
       "machine_name": "Heal",
       "source_url": "https://www.hackthebox.com/machines/heal",
-      "writeup_url": "https://writeups.csirt.muni.cz/content/htb/Machines/Heal/writeup/"
+      "writeup_url": "https://writeups.csirt.muni.cz/content/htb/Machines/Heal/writeup/",
+      "key_constraint_or_mechanism": "认证后的 Rails 下载路径遍历、SQLite bcrypt 凭据恢复、LimeSurvey PluginManager 上传/安装/激活与 PHP 文件执行、服务凭据复用、Consul 1.19.2 ACL 默认允许策略与 service/register Check.Args",
+      "attack_path": "Resume Builder export -> Rails SQLite disclosure -> bcrypt audit -> LimeSurvey PluginManager upload/install/activate -> direct PHP file execution as www-data -> read config and reuse credential for SSH ron -> Consul unauthenticated PUT /v1/agent/service/register with Check.Args -> Root"
     },
     {
       "id": "health",

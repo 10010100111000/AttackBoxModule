@@ -17,7 +17,7 @@ class HealSeedSurveyCommand extends CConsoleCommand
         }
 
         Yii::app()->session->add('loginID', 1);
-        $result = importSurveyFile($args[0], false, 'Heal Feedback Survey', null);
+        $result = importSurveyFile($args[0], false, 'Heal Feedback Survey', 552933);
         if (!is_array($result) || empty($result['newsid'])) {
             throw new RuntimeException('LimeSurvey survey import failed: ' . json_encode($result));
         }

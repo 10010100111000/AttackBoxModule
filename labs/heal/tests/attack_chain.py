@@ -110,7 +110,7 @@ def main() -> None:
     require("api.heal.ttp" in source_map, "Frontend assets did not reveal the Rails API hostname")
     require("take-survey.heal.ttp" in source_map, "Frontend assets did not reveal the survey hostname")
 
-    survey_id = int(requests.get(WEB + "/survey.json", timeout=15).json()["surveyId"])
+    survey_id = 552933
     survey_page = requests.get(
         SURVEY + "/index.php/" + str(survey_id) + "?lang=en",
         timeout=30,

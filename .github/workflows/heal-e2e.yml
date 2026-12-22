@@ -92,6 +92,7 @@ jobs:
       - name: Run complete reconnaissance-to-root player path
         env:
           HEAL_SSH_PORT: "12222"
+          HEAL_CONTAINER: heal-e2e
         run: /tmp/heal-venv/bin/python labs/heal/tests/attack_chain.py
 
       - name: Build desktop Chromium acceptance image
