@@ -23,7 +23,9 @@ RUN set -eux; \
   NODE_VERSION=20.18.1; \
   curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/SHASUMS256.txt" -o /tmp/SHASUMS256.txt; \
   curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz" -o /tmp/node.tar.xz; \
-  grep " node-v${NODE_VERSION}-linux-x64.tar.xz$" /tmp/SHASUMS256.txt | sha256sum -c -; \
+  EXPECTED_SHA=$(awk '$2 == "node-v${NODE_VERSION}-linux-x64.tar.xz" { print $1 }' /tmp/SHASUMS256.txt); \
+  test -n "$EXPECTED_SHA"; \
+  printf '%s  %s\n' "$EXPECTED_SHA" /tmp/node.tar.xz | sha256sum -c -; \
   tar -xJf /tmp/node.tar.xz --strip-components=1 -C /usr/local; \
   node --version | grep -Fx "v${NODE_VERSION}"; \
   rm -f /tmp/SHASUMS256.txt /tmp/node.tar.xz
