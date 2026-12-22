@@ -1,6 +1,6 @@
 # LinkVortex production plan
 
-Status: source-first implementation branch. No Docker image, Challenge, Flag Manifest or player E2E is claimed complete yet.
+Status: implementation branch active. The pinned Docker image builds successfully; first-boot Ghost/MySQL initialization, component-version checks, both HTTP vhosts and initial normal-business setup have passed in CI run 51000849735. Desktop Chromium and restart persistence are running. The real CVE player path, Bob SSH transition, Root-stage E2E and Challenge authoring remain unverified.
 
 ## Verified reference scope
 
