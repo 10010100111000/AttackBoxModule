@@ -729,3 +729,57 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 - John/Hashcat 在当前 21 项服务中没有自然的 Hash 获取目标，不应为了“工具覆盖率”强行加入。Hydra 也应只用于适合的认证服务，不把所有服务都改成爆破题。
 
 以上是基于当前 Challenge 题面、服务配置、Flag Manifest 和已通过的协议 E2E 做出的覆盖审查；建议补充项尚未代表已经实现或验收。
+
+## 33. 多阶段 Quiz 与多 Flag 扩展方案
+
+本 Lab 不把“一项服务等于一个 Flag”当成上限。Challenge 应围绕一项服务的真实操作过程设计多个可观察里程碑：
+
+- 每道 Challenge 可包含约 4–8 个高价值 Question，以及 1–3 个独立 Flag；平台阶段上限仍以 30 个 Quiz 为准。
+- Question 检查服务识别、协议操作、工具输出、认证机制、权限判断和结果解释；Flag 证明完成了真实资源访问或操作。
+- 多个 Flag 必须代表不同的业务对象、权限边界或协议操作，不能把同一个值复制到多个文件/字段凑数。
+- 不要求每道题都必须有多个 Flag。若协议天然只支持一个有意义的目标（例如 TFTP 无目录列表、Memcached 无可靠通用键枚举），保留一个 Flag，增加有价值的 Question 即可。
+- 通用 Nmap 发现可以在多题中复用，但不要 21 道题都重复考相同扫描命令；每道题还要考察该服务特有的协议行为。
+
+### 21 项服务的扩展目标
+
+| 服务 | 目标 Flag 数 | 建议增加的 Question / 操作 |
+|---|---:|---|
+| FTP | 2 | 服务版本、匿名登录、目录与文件下载、NTLM 格式识别、Hashcat 模式 / John 格式、离线破解、认证登录与只读边界 |
+| SSH | 1 | Banner/版本、主机密钥指纹、认证方式、公钥与密码认证差异、认证失败响应、登录后文件权限 |
+| DNS | 2 | A/NS/SOA/TXT 查询、权威应答、递归行为、TCP/UDP 差异、AXFR 允许或拒绝、区域记录分析 |
+| SMB | 2 | 工作组与服务器信息、共享枚举、Guest 与匿名区别、文件下载、认证共享、读写权限边界 |
+| rsync | 2 | 模块枚举、模块描述、文件列表与下载、daemon 模式与 SSH 模式区别、只读/写入权限 |
+| TFTP | 1 | UDP 识别、RRQ、传输模式、文件名发现、WRQ 写入边界；明确没有标准目录列表 |
+| SNMP | 2 | Community、版本、OID 树、walk/get、sysDescr/sysName/sysLocation、接口表和管理信息 |
+| Redis | 2 | PING/INFO/DBSIZE/SCAN、Key 类型、GET/HGET/LRANGE、认证与保护模式 |
+| Memcached | 1 | version、stats、文本协议结构、Key/Value 读取；不要求不存在的通用全键枚举 |
+| WebDAV | 2 | OPTIONS/Allow、DAV 响应头、PROPFIND Depth、href 编码、GET 下载、PUT 写入边界 |
+| SMTP | 1 | Banner、EHLO 能力、HELP、VRFY/EXPN 实际行为、RCPT TO、未授权 Relay 拒绝与 SMTP 会话状态 |
+| IMAP | 2 | CAPABILITY、LIST、SELECT、SEARCH、FETCH、UID、文件夹与消息检索 |
+| POP3 | 2 | CAPA、STAT、LIST、UIDL、RETR、TOP，以及与 IMAP 的操作差异 |
+| LDAP | 2 | Root DSE、namingContexts、Base/One/Subtree、过滤器、属性选择、objectClass、匿名访问边界 |
+| MariaDB | 2 | 版本、Schema/Table/Column、SHOW、DESCRIBE、information_schema、账户与表权限 |
+| PostgreSQL | 2 | 数据库/Schema/Table/Role 层级、\\l/\\dn/\\dt/\\du、information_schema、pg_catalog、对象权限 |
+| Telnet | 1 | Banner、明文认证、交互式会话、认证失败、抓包识别明文与 SSH 对照 |
+| RSH | 1 | 本地/远端用户名、来源主机信任、保留源端口、.rhosts 权限与远程命令身份 |
+| Finger | 1 | 用户列表、单用户查询、短格式/详细资料、存在与不存在的响应差异 |
+| RADIUS | 2 | Access-Request、Access-Accept/Reject、共享密钥与用户密码区别、Reply-Message 和其他属性 |
+| IRC | 2 | NICK/USER、注册数值响应、PING/PONG、LIST/JOIN、WHO/WHOIS、TOPIC 与 MOTD |
+
+### FTP 多阶段练习（第一项落地）
+
+FTP 不再停留在匿名目录里找到一个文件名。建议路径为：
+
+1. 使用 Nmap 识别 FTP 服务及版本。
+2. 验证匿名登录，枚举公共目录并取得第一枚 Flag。
+3. 下载遗留账户 Hash 文件，识别其哈希类型。
+4. 使用 John 或 Hashcat 做离线密码审计；根据哈希类型选择正确格式或模式。
+5. 使用恢复出的账户凭据登录 FTP，验证匿名访问与认证访问的资源差异。
+6. 读取受限归档中的第二枚 Flag，并确认该账户只有读取权限。
+
+FTP 新增 Question 应分别检查服务版本、匿名登录方式、Hash 类型、Hashcat 模式、恢复出的账户凭据；两个 Flag 分别对应公共归档与认证后的私有归档。E2E 必须从全新实例出发，完成服务识别、匿名下载、离线破解、认证登录和两枚 Flag 的外部读取。
+
+### 实施顺序
+
+先完成 FTP 作为多 Quiz / 多 Flag 的样板，再按上表扩展 DNS、SMB、LDAP、SNMP、数据库、邮件和缓存服务。每一批都先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
+
