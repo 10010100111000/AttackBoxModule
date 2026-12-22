@@ -682,7 +682,7 @@
         "command_injection.basic-rce"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51040322616",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51041029587",
       "note": "HTB BroScience 单容器复刻，已通过一台全新目标上的完整 Web → User → Root 玩家攻击链。真实双重 URL 解码读取 PHP 源码、时间种子激活码、已认证 AvatarInterface::__wakeup 文件写入、PostgreSQL MD5(NaCl + password) 离线恢复、bill SSH、证书 Subject CN 二次 Bash 解析均取得对应 Flag。桌面 Chromium 正常页面/导航、注册激活、评论、资料修改、登出重登、容器重启持久性均通过。Web Flag 是 TryToPwn 新增业务记录；原题 User/Root 权限边界保留。PR #377 待合并，GHCR 尚未发布。",
       "variant_profile": {
         "technology": "Debian Bullseye, Apache, PHP 7.4, PostgreSQL 13, OpenSSH, cron, OpenSSL",
@@ -690,11 +690,11 @@
         "key_constraint_or_mechanism": "双重 URL 解码绕过路径过滤；登录后 user-prefs 反序列化；srand(time()) 激活码；MD5(NaCl + password)；Root 证书 Subject CN 被二次 Bash 解析",
         "attack_path": "Image path double-decode -> PHP source disclosure -> time-seeded activation -> authenticated AvatarInterface::__wakeup -> www-data Web Flag -> PostgreSQL hash -> offline recovery -> SSH bill/User Flag -> Root cron certificate CN command injection -> Root Flag",
         "incremental_learning_value": "三道独立起步的渐进 Challenge，覆盖真实 PHP 文件读取与反序列化、账户/凭据分析、SSH 初始访问和 Linux Cron/证书处理权限边界",
-        "confidence": "The final main-synchronized PR head passed one fresh-target Web -> User -> Root player path, normal business flows, desktop Chromium smoke and restart persistence in Actions run #51040322616."
+        "confidence": "The final main-synchronized PR head passed one fresh-target Web -> User -> Root player path, normal business flows, desktop Chromium smoke and restart persistence in Actions run #51041029587."
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/broscience-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51040322616",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51041029587",
       "challenge_slugs": [
         "challenges/broscience-web/健身社区的图片服务.md",
         "challenges/broscience-user/社区账户与主机访问.md",
@@ -705,12 +705,12 @@
         "web": "passed",
         "user": "passed",
         "root": "passed",
-        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51040322616",
+        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51041029587",
         "scope": "One fresh target, one uninterrupted player path: public Web entry -> Web Flag -> PostgreSQL hash recovery and SSH bill/User Flag -> certificate CN command injection/Root Flag. The same run verifies normal community business, desktop Chromium navigation, service health and restart persistence. The integrated Root Challenge accumulates Web, User and Root Flags; Web and User Challenges remain independently startable from the public entry."
       },
       "e2e_ci_type": "dedicated_lab_full_chain",
       "skill_mapping_stage": "single_target_cumulative_web_user_root_player_e2e_and_restart_persistence_passed",
-      "e2e_ci_commit": "4e2d3da54ee315f7f38e0a576d63cfff314f23f9",
+      "e2e_ci_commit": "d21b57f8e84fef4fb09538d6c2fcc2aa7e519898",
       "challenge_categories": {
         "challenges/broscience-web/健身社区的图片服务.md": "Web Security",
         "challenges/broscience-user/社区账户与主机访问.md": "Linux Fundamentals",
@@ -4067,13 +4067,13 @@
         "service_pivot.double-symlink-to-root"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51033843269",
-      "note": "CI 51033843269 passes the pinned Ghost 5.58.0 / @tryghost/zip 1.1.34 image, fresh Ghost/MySQL initialization, both HTTP vhosts and exposed Git metadata, real authenticated CVE-2023-40028 ZIP-symlink file read of the live production configuration, SMTP credential recovery, Bob SSH login and exact User Flag, original Bob home/.cache/.bash_history and User Flag ownership/modes, sudo allow-list, Ubuntu protected_symlinks=1, intended double-symlink disclosure of the root SSH private key, Root SSH login and exact Root Flag, desktop Chromium public/Admin smoke, restart persistence and Manifest checks. Two independent Challenge files cover Web-to-User and the cumulative path to Root; the standalone Challenge contract validator and Web curriculum consistency workflow pass. Image 336,201,761 bytes; runtime sample 581 MiB / 115 PIDs. No image has been published; no PR or main merge has been created.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039698599",
+      "note": "Main-branch CI #51039698599 passes the complete external Ghost CVE-2023-40028 -> SMTP credential -> Bob SSH/User Flag -> original double-symlink sudo cleanup -> root SSH/Root Flag chain, plus Ghost normal business, Chromium, restart persistence and exact Manifest checks. PR #379 merged as f7930768cdf9024a236d25cad83edc63c6354b4c; curriculum CI #51039698762 passed. GHCR v1.0.1 and immutable SHA tag published; digest sha256:d46b396b04d015089e76c27a40e3cc4dfcca064836a08db8d4b911f58d7996b0.",
       "skill_mapping_stage": "full_chain_e2e_and_standalone_challenge_contracts_validated",
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/linkvortex-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51033843269",
-      "e2e_ci_commit": "7e279c16c1552b29f9ccc75aed7148adb2465bed",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039698599",
+      "e2e_ci_commit": "f7930768cdf9024a236d25cad83edc63c6354b4c",
       "variant_profile": {
         "technology": "Ghost CMS 5.58.0 on Ubuntu 22.04, MySQL, Apache and OpenSSH",
         "initial_discovery": "Public BitByBit Hardware blog and separate development VHost exposing Git metadata",
