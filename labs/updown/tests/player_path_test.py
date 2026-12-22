@@ -218,14 +218,14 @@ if (is_resource($process)) {
         headers=DEV_HEADERS,
         timeout=10,
     )
-    if phpinfo.status_code != 200 or "PHP Version" not in phpinfo.text or "proc_open" not in phpinfo.text:
+    if phpinfo.status_code != 200 or "PHP Version" not in phpinfo.text:
         print("PHAR_PHPINFO_STATUS=%s" % phpinfo.status_code)
         print("PHAR_PHPINFO_URL=%s" % phpinfo.url)
         print("PHAR_PHPINFO_BODY=%r" % phpinfo.text[:2400])
-        raise AssertionError("PHAR inclusion did not return phpinfo with proc_open")
-    disabled_match = re.search(r"disable_functions.{0,500}?<td class=\"v\">(.*?)</td>", phpinfo.text, re.I | re.S)
-    if disabled_match:
-        assert "proc_open" not in disabled_match.group(1)
+        raise AssertionError("PHAR inclusion did not return phpinfo")
+    disabled_match = re.search(r'disable_functions.{0,1000}?<td class="v">(.*?)</td>', phpinfo.text, re.I | re.S)
+    assert disabled_match, "phpinfo did not expose the disable_functions setting"
+    assert "proc_open" not in disabled_match.group(1), disabled_match.group(1)
 
     include_result = {}
     def include_shell():
