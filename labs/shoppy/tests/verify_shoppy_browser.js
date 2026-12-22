@@ -42,6 +42,7 @@ async function search(page, username) {
     await publicPage.goto(baseUrl + '/');
     assert.equal(await publicPage.title(), 'Shoppy Wait Page');
     await publicPage.locator('#countdown .time-part').first().waitFor();
+    await publicPage.locator('.preloader').waitFor({ state: 'hidden' });
     assert.equal(await publicPage.locator('#countdown .time-part').count(), 4);
     assert.equal(await publicPage.getByText('Shoppy beta coming soon ! Stay tuned for beta access !').count(), 1);
     assert.equal(await publicPage.locator('form').count(), 0);
