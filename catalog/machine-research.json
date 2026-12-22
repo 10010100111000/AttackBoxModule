@@ -69,10 +69,10 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 80,
-        "existing_lab": 48,
+        "candidate_recorded": 79,
+        "existing_lab": 49,
         "not_reviewed": 206,
-        "e2e_passed_pending_merge": 5,
+        "e2e_passed_pending_merge": 4,
         "implementation_in_progress": 2
       }
     },
@@ -10621,7 +10621,7 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "14 Mar 2017",
-        "status": "e2e_passed_pending_merge",
+        "status": "existing_lab",
         "existing_lab_id": null,
         "priority": "P1",
         "queue_order": null,
@@ -10651,15 +10651,26 @@
         },
         "implementation_evidence": {
           "workflow": ".github/workflows/lame-e2e.yml",
-          "status": "full_chain_e2e_passed_pending_merge",
+          "status": "merged_main_full_chain_e2e_passed",
           "ci_scope": "Fresh-target external player E2E verifies FTP anonymous empty directory, SSH reachability, SMB 139/445 and anonymous tmp share behavior, Samba CVE-2007-2447 direct Root path, DistCC remote execution as daemon, User Flag retrieval, Nmap 4.53 SUID root mode, Nmap interactive Root path, and exact User/Root Manifest Flag values.",
           "samba_full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039019416",
           "distcc_full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51039019416",
-          "ci_commit": "770cdf3f80e53107a888aab7729390658417ba12",
+          "ci_commit": "fc2227956ec58dbb852024514b2e2ca62f669920",
           "ghcr_published": false,
-          "worker_deployed": false
+          "worker_deployed": false,
+          "merge_commit": "688807f82e73b302dbc86031eb08091dcaa608a3",
+          "pr_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51045527091",
+          "main_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51046932575",
+          "curriculum": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51045526582",
+          "image_build": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51045526614",
+          "image_bytes": 46536792,
+          "runtime_memory_mib": 5.898,
+          "runtime_pids": 12
         },
-        "merge_status": "e2e_passed_pending_merge"
+        "merge_status": "merged_main_full_chain_e2e_passed",
+        "pr_number": 376,
+        "merge_commit": "688807f82e73b302dbc86031eb08091dcaa608a3",
+        "note": "PR #376 已合并到 main，merge commit 688807f82e73b302dbc86031eb08091dcaa608a3。两条独立外部玩家 Root 路径均通过完整 E2E：Samba 3.0.20 username-map RCE -> Root；DistCC 2.18.3 -> daemon -> Nmap 4.53 SUID interactive -> Root。PR-head E2E #35 与同步 main 后 E2E 均通过；User/Root Manifest Flag 精确匹配，镜像构建、Healthcheck、重启幂等和课程/Challenge 合同校验通过。镜像 46,536,792 bytes，稳态内存 5.898 MiB，12 PIDs。重建差异：Debian Bookworm / OpenSSH 9.2p1；使用干净 vsftpd 2.3.4 上游源码，6200/tcp 关闭而非原机 firewall-filtered；使用 zsh sh-compatibility 保留 Nmap SUID effective-UID 行为。GHCR 未发布，按用户要求暂不执行发布。"
       },
       {
         "id": "registry",
