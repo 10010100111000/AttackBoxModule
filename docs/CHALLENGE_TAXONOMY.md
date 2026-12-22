@@ -112,7 +112,7 @@ OWASP Web 安全分类不适合直接套到 Linux、Windows、AD 提权上。仍
 |---|---|---|
 | Linux | `Sudo`、`SUID`、`Capabilities`、`Cron`、`TOCTOU`、`PATH Hijacking` | 确实考核对应权限边界，不因系统存在 cron 就标注 |
 | Windows / AD | `Kerberos`、`ADCS`、`Delegation`、`ACL`、`UAC`、`Token Impersonation` | 确实参与认证、委派、权限控制或提权考核 |
-| 网络与服务 | `DNS`、`SMB`、`FTP`、`SSH`、`PCAP Analysis` | 服务或协议的枚举/利用是具体考点，而不是仅仅端口开放 |
+| 网络与服务 | `DNS`、`SMB`、`FTP`、`SSH`、`Consul`、`PCAP Analysis` | 服务或协议的枚举/利用是具体考点，而不是仅仅端口开放 |
 
 没有适用名称时应核对可信技术分类或正式资料后再扩充此表，不盲目改用宽泛自造词。
 

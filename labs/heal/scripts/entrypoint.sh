@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+DB_PASSWORD='AdmiDi0_pA$w0rd'
+
 DB_PASSWORD='AdmiDi0_pA$$w0rd'
 
 service postgresql start
@@ -11,9 +13,13 @@ done
 pg_isready -h 127.0.0.1 -p 5432
 
 if ! runuser -u postgres -- psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='db_user'" | grep -q 1; then
-    runuser -u postgres -- psql -v db_password="$DB_PASSWORD" -c "CREATE ROLE db_user LOGIN PASSWORD :'db_password';"
+    runuser -u postgres -- psql <<SQL
+CREATE ROLE db_user LOGIN PASSWORD '${DB_PASSWORD}';
+SQL
 else
-    runuser -u postgres -- psql -v db_password="$DB_PASSWORD" -c "ALTER ROLE db_user WITH PASSWORD :'db_password';" >/dev/null
+    runuser -u postgres -- psql <<SQL
+ALTER ROLE db_user WITH PASSWORD '${DB_PASSWORD}';
+SQL
 fi
 
 if ! runuser -u postgres -- psql -tAc "SELECT 1 FROM pg_database WHERE datname='survey'" | grep -q 1; then

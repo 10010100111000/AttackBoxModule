@@ -1,47 +1,38 @@
 ---
 category: Linux Fundamentals
 tags:
-  - Linux Basics
-  - Credential Auditing
+  - Password Cracking
   - Credential Reuse
   - SSH
-summary: Continue the service assessment and obtain a normal local account.
+summary: 简历与问卷服务保存着不同形式的账户凭据。检查这些凭据是否跨越了应用与主机账户边界。
 level: medium
 lab: heal
 ---
 
 # SSH Access
 
-The resume service is only one part of the platform. Continue examining the data and configuration exposed by its connected services, then determine whether any recovered credentials are also trusted by the Linux host.
+平台的简历业务和问卷管理服务都保存着账户资料。检查这些数据的存储方式与使用范围，判断应用凭据是否也被主机账户信任。
 
-Obtain an SSH session as a normal user and recover the User Flag. This Challenge starts from a fresh instance, so reproduce the earlier Web path as needed.
-
-~~~hint
-id: heal-user-hint-1
-title: Review the application data
-content: The Rails application stores account records in its local database. Identify the password-hash format and audit the administrator's hash with a small wordlist.
-~~~
-
-~~~hint
-id: heal-user-hint-2
-title: Compare service credentials
-content: The survey service has its own database configuration. Check whether the credentials used by that service are reused by a local account.
-~~~
+取得普通 Linux 账户访问，并提交该账户对应的 Flag。
 
 ~~~quiz
-title: Web Flag
+title: 平台应用数据
 kind: flag
 prompt: |
-  Submit the Web Flag recovered from the earlier application stage.
+  提交从平台应用服务中取得的完整 Flag。
 answer: "TTP{m7q2v5k3n6x4p2ra}"
+hint: |
+  检查应用数据库中的账户记录，识别密码摘要格式，并用受控字典验证弱口令是否可以恢复。
 match: trim
 ~~~
 
 ~~~quiz
-title: User Flag
+title: 主机账户访问
 kind: flag
 prompt: |
-  Submit the User Flag from the normal Linux account.
+  提交从普通 Linux 账户中读取的完整 Flag。
 answer: "TTP{c4n7p2w5r6x3m7qa}"
+hint: |
+  对照问卷服务的数据库连接配置，判断其中的凭据是否也被主机账户使用。
 match: trim
 ~~~

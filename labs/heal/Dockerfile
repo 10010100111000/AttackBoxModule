@@ -32,11 +32,13 @@ RUN curl -fsSL https://cache.ruby-lang.org/pub/ruby/3.3/ruby-$RUBY_VERSION.tar.g
 
 RUN curl -fsSL https://nodejs.org/dist/v$NODE_VERSION/SHASUMS256.txt -o /tmp/node-shasums.txt \
     && curl -fsSL https://nodejs.org/dist/v$NODE_VERSION/node-v$NODE_VERSION-linux-x64.tar.xz -o /tmp/node.tar.xz \
-    && grep " node-v$NODE_VERSION-linux-x64.tar.xz$" /tmp/node-shasums.txt | sha256sum -c - \
+    && expected="$(awk -v file="node-v$NODE_VERSION-linux-x64.tar.xz" '$2 == file {print $1}' /tmp/node-shasums.txt)" \
+    && test -n "$expected" \
+    && echo "$expected  /tmp/node.tar.xz" | sha256sum -c - \
     && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 \
     && rm -f /tmp/node.tar.xz /tmp/node-shasums.txt
 
-RUN curl -fsSL https://releases.hashicorp.com/consul/$CONSUL_VERSION/consul_\${CONSUL_VERSION}_linux_amd64.zip -o /tmp/consul.zip \
+RUN curl -fsSL https://releases.hashicorp.com/consul/$CONSUL_VERSION/consul_${CONSUL_VERSION}_linux_amd64.zip -o /tmp/consul.zip \
     && echo "9315d95b19cf851f8fb0013b583ede6f61d591a9024a7dbb9b37eee45270abd2  /tmp/consul.zip" | sha256sum -c - \
     && unzip -q /tmp/consul.zip -d /usr/local/bin \
     && chmod 0755 /usr/local/bin/consul && rm -f /tmp/consul.zip

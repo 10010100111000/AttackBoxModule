@@ -13,7 +13,7 @@ FLAG_DIR = ROOT / "labs/heal/flags"
 CHALLENGES = {
     "web": ROOT / "challenges/heal-web/Resume Builder.md",
     "user": ROOT / "challenges/heal-user/SSH Access.md",
-    "root": ROOT / "challenges/heal-root/Consul.md",
+    "root": ROOT / "challenges/heal-root/Service Maintenance.md",
 }
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 

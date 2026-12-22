@@ -1,51 +1,28 @@
 ---
 category: Web Security
 tags:
-  - Web
   - Path Traversal
-  - Information Disclosure
-  - Credential Auditing
   - File Upload
-summary: A resume export feature connects several internal services. Review its file handling, credential boundaries, and extension management.
+  - Password Cracking
+  - Credential Reuse
+summary: Heal 将简历编辑与反馈问卷放在同一套业务平台中。检查导出文件和后台扩展管理之间的数据与账户边界。
 level: medium
 lab: heal
 ---
 
 # Resume Builder
 
-Heal provides an online resume editor and a feedback survey for job seekers. The platform recently brought its frontend, API, and survey administration service together. The maintainers want an assessment of the boundaries between these components.
+Heal 提供在线简历编辑和反馈问卷服务。维护人员希望了解导出文件与后台扩展管理的安全边界。
 
-Start at `http://heal.ttp` and map the hostname to the target address. Use the application as an ordinary user, investigate its export workflow, and recover the Web Flag.
-
-~~~hint
-id: heal-web-hint-1
-title: Follow the browser
-content: Inspect the requests made by the frontend and the assets it downloads. The browser may reveal more than the rendered page.
-~~~
-
-~~~hint
-id: heal-web-hint-2
-title: Export a normal resume
-content: Generate a document first, then review how the API handles the filename when returning that document.
-~~~
-
-~~~hint
-id: heal-web-hint-3
-title: Follow the recovered account
-content: The platform also operates a survey administration service. Check whether the recovered account material is accepted there.
-~~~
-
-~~~hint
-id: heal-web-hint-4
-title: Inspect installed extensions
-content: Review the survey service's plugin installation flow and where the uploaded extension files are stored.
-~~~
+从 `http://heal.ttp` 开始，将域名映射到目标地址。使用普通账户完成一次简历导出，检查平台处理导出文件的方式，并完成 Web 目标。
 
 ~~~quiz
-title: Web Flag
+title: 平台应用执行权限
 kind: flag
 prompt: |
-  Submit the Web Flag recovered from the application.
+  提交从平台应用服务器中取得的完整 Flag。
 answer: "TTP{m7q2v5k3n6x4p2ra}"
+hint: |
+  先按正常流程注册账户并导出简历，再观察浏览器请求中下载接口如何处理客户端提供的文件名。平台还提供问卷管理服务，检查恢复的账户资料是否也被该后台接受。
 match: trim
 ~~~
