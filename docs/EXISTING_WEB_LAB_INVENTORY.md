@@ -38,7 +38,7 @@
 | Bashed | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46172107125) |
 | Bike | [历史 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/45899322346) / [复审 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/48716516173) |
 | BoardLight | [连续 Web→SSH→Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47132270054) / [GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47132990252) | **已合并 main 并发布。** 原版 Dolibarr 17.0.0 Website PHP 大小写权限绕过取得 Web Flag；同一 Web RCE 读取真实 CRM 凭据并通过 SSH 登录 larissa 取得 User Flag；保持同一 SSH 身份调用原生 Enlightenment SUID 程序取得 Root Flag。单一 CI 客户端、单一目标容器、连续攻击路径；镜像 285,143,425 bytes、运行内存 110.6 MiB。GHCR：`ghcr.io/10010100111000/attackbox-labs:boardlight-latest`. / [Catalog E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/50232100473) |
-| BroScience | [单容器完整 Web → User → Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51039028158) | `labs/broscience`：三个独立起步 Challenge；Web、User、Root 三枚 Flag 累计验收。桌面 Chromium、正常业务和重启持久性通过。 |
+| BroScience | [单容器完整 Web → User → Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51040322616) | `labs/broscience`：三个独立起步 Challenge；Web、User、Root 三枚 Flag 累计验收。桌面 Chromium、正常业务和重启持久性通过。 |
 | Bountyhunter | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46288465048) | 单靶机、三个复用 Challenge、两枚版本化 Flag。真实 PHP/libxml XXE + php://filter -> development SSH/User Flag -> sudo Skytrain Python eval/Root Flag。Flag 由 CI 生成并烘焙进镜像，Manifest 与三个 Challenge 答案同步；entrypoint 不接受运行时 Flag 注入。镜像 30,141,287 bytes，运行内存 9.238 MiB，31 PIDs。只交付靶机镜像。 |
 | Cap | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46066988029) |
 | Cat | [完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47202837446)、[main 最新复验](https://github.com/10010100111000/AttackBoxModule/actions/runs/47426870173) | 单靶机 Debian Bullseye / PHP 7.4 / SQLite / Apache / OpenSSH / Postfix / Gitea 1.22.0 / Chromium；注册投稿、管理员 Stored XSS、SQLite stacked-query 文件写入、Rosa/Axel SSH、Apache 日志凭据、sendmail、Gitea CVE-2024-6886 至 root 完整通过。三枚 1.0.0 Flag 与三个 Challenge 答案一致；镜像 352,325,657 bytes，运行样本 238.9 MiB / 86 PIDs。私有 Employee Management dashboard 的重建边界见 SOURCE-LOCK。 |
@@ -137,7 +137,7 @@
 
 ## 下一步
 
-**当前 catalog 共 80 台 Lab，均有对应范围的 E2E 通过证据（30 台统一 E2E、44 台专用完整攻击链、6 台专用分段利用 E2E），当前没有待完成项。BroScience 最终 PR head 完整验收见 [Actions #51039028158](https://github.com/10010100111000/AttackBoxModule/actions/runs/51039028158)。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
+**当前 catalog 共 80 台 Lab，均有对应范围的 E2E 通过证据（30 台统一 E2E、44 台专用完整攻击链、6 台专用分段利用 E2E），当前没有待完成项。BroScience 最终 PR head 完整验收见 [Actions #51040322616](https://github.com/10010100111000/AttackBoxModule/actions/runs/51040322616)。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
 
 ## Race 发布门槛
 
