@@ -75,19 +75,13 @@ jobs:
         run: python3 labs/stocker/tests/host_discovery_test.py
       - name: Run one complete external player path
         run: python3 labs/stocker/tests/player_path_test.py
-      - name: Restart and verify database persistence
+      - name: Create an order before restart
+        run: python3 labs/stocker/tests/persistence_test.py before
+      - name: Restart and verify database persistence through the application
         run: |
           docker restart stocker-e2e
-          for attempt in $(seq 1 60); do
-            state="$(docker inspect --format='{{.State.Health.Status}}' stocker-e2e)"
-            [ "$state" = "healthy" ] && break
-            sleep 3
-          done
-          test "$(docker inspect --format='{{.State.Health.Status}}' stocker-e2e)" = "healthy"
-          count="$(docker exec stocker-e2e mongo --quiet dev -u dev -p 'IHeardPassphrasesArePrettySecure' --authenticationDatabase admin --eval 'db.orders.countDocuments()')"
-          test "$count" -ge 4
+          python3 labs/stocker/tests/persistence_test.py after
           docker stats --no-stream stocker-e2e
-          echo "Order records after restart: $count"
       - name: Cleanup
         if: always()
         run: docker rm -f stocker-e2e >/dev/null 2>&1 || true
