@@ -41,6 +41,33 @@ RUN set -eux; \
     make -j"$(nproc)"; \
     make install
 
+FROM debian:bookworm-slim AS nmap-build
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    bzip2 build-essential ca-certificates curl gnupg \
+ && rm -rf /var/lib/apt/lists/*
+
+COPY scripts/nmap-project-signing-key.asc /tmp/nmap-project-signing-key.asc
+
+RUN set -eux; \
+    curl -fsSL "https://nmap.org/dist-old/nmap-4.53.tar.bz2" -o /tmp/nmap-4.53.tar.bz2; \
+    curl -fsSL "https://nmap.org/dist-old/sigs/nmap-4.53.tar.bz2.gpg.txt" -o /tmp/nmap-4.53.tar.bz2.gpg.txt; \
+    gpg --batch --import /tmp/nmap-project-signing-key.asc; \
+    fingerprint="$(gpg --batch --with-colons --fingerprint 6B9355D0 | awk -F: '$1 == "fpr" { print $10; exit }')"; \
+    test "$fingerprint" = "436D66AB9A798425FDA0E3F801AF9F036B9355D0"; \
+    gpg --batch --verify /tmp/nmap-4.53.tar.bz2.gpg.txt /tmp/nmap-4.53.tar.bz2; \
+    mkdir -p /src/nmap; \
+    tar -xjf /tmp/nmap-4.53.tar.bz2 --strip-components=1 -C /src/nmap; \
+    rm -f /tmp/nmap-4.53.tar.bz2 /tmp/nmap-4.53.tar.bz2.gpg.txt; \
+    cd /src/nmap; \
+    CFLAGS="-O2 -std=gnu89 -fcommon -Wno-error" \
+    CXXFLAGS="-O2 -std=gnu++98 -fpermissive -Wno-error" \
+    ./configure --prefix=/usr/local/nmap --without-zenmap --without-openssl --with-libpcap=included; \
+    make -j"$(nproc)"; \
+    make install
+
 FROM debian:bookworm-slim
 
 ENV DEBIAN_FRONTEND=noninteractive
@@ -53,6 +80,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY --from=samba-build /usr/local/samba /usr/local/samba
 COPY --from=distcc-build /usr/local/distcc /usr/local/distcc
+COPY --from=nmap-build /usr/local/nmap /usr/local/nmap
 COPY config/smb.conf /usr/local/samba/lib/smb.conf
 COPY config/vsftpd.conf /etc/vsftpd.conf
 COPY scripts/mapusers.sh /usr/local/samba/bin/mapusers.sh
@@ -62,6 +90,9 @@ COPY scripts/healthcheck.sh /usr/local/bin/lame-healthcheck
 RUN set -eux; \
     chmod 0644 /usr/local/samba/lib/smb.conf /etc/vsftpd.conf; \
     chmod 0755 /usr/local/samba/bin/mapusers.sh /usr/local/bin/lame-entrypoint /usr/local/bin/lame-healthcheck /srv/ftp; \
+    ln -s /usr/local/nmap/bin/nmap /usr/bin/nmap; \
+    chown root:root /usr/local/nmap/bin/nmap; \
+    chmod 4755 /usr/local/nmap/bin/nmap; \
     printf '%s\\n' 'TTP{lame_user_4d8a1e7c}' > /home/makis/user.txt; \
     chown makis:makis /home/makis/user.txt; \
     chmod 0644 /home/makis/user.txt; \
