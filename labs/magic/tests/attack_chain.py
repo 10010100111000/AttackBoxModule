@@ -109,23 +109,35 @@ chmod 0755 /tmp/magic-path/lshw
 echo '[SUID sysinfo]'
 PATH=/tmp/magic-path:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin /bin/sysinfo
 """
-su_command = "su -s /bin/bash -c " + shlex.quote(inner) + " theseus"
-pty_command = (
-    "printf '%s\\n' "
-    + shlex.quote(user_password)
-    + " | script -q -e -c "
-    + shlex.quote(su_command)
-    + " /dev/null"
+import pexpect
+
+child = pexpect.spawn(
+    "su",
+    ["-s", "/bin/bash", "-c", inner, "theseus"],
+    encoding="utf-8",
+    timeout=30,
+    echo=False,
 )
-privilege_output = web_command(pty_command)
+try:
+    child.expect(r"(?i)password:")
+    child.sendline(user_password)
+    child.expect(pexpect.EOF)
+    privilege_output = child.before
+finally:
+    child.close()
 require(
-    re.search(r"uid=\d+\(theseus\)", privilege_output) is not None
+    child.exitstatus == 0,
+    "su failed (exit " + str(child.exitstatus) + "): " + privilege_output[-2000:],
+)
+require(
+    re.search(r"uid=\\d+\\(theseus\\)", privilege_output) is not None
     and EXPECTED_USER in privilege_output,
-    "su did not reach theseus or the User Flag was unreadable; output=" + privilege_output[-2000:],
+    "su did not reach theseus or the User Flag was unreadable: " + privilege_output[-2000:],
 )
 require(
     "uid=0(root)" in privilege_output and EXPECTED_ROOT in privilege_output,
-    "SUID PATH hijack did not execute as root or read the Root Flag",
+    "SUID PATH hijack did not execute as root or read the Root Flag: " + privilege_output[-2000:],
 )
 print("PASS: www-data -> theseus -> SUID PATH hijack -> root Flag")
+
 print("PASS: complete Magic external-player attack chain")
