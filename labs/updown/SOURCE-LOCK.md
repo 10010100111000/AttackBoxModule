@@ -21,7 +21,7 @@ The public evidence consistently identifies the original sequence: site-availabi
 | Ubuntu 20.04 family | \`ubuntu:20.04\` target image | Image build and package inventory |
 | Apache 2.4.41 family with PHP | Apache + mod_php 7.4 | HTTP smoke and PHP runtime inspection |
 | OpenSSH 8.2p1 family | OpenSSH server | Port 22 health and independent player path |
-| Public site-availability checker | Real PHP page using cURL | Normal URL-check business test |
+| Public site-availability checker | Real PHP page using cURL, with locally vendored Bootstrap 4.6.2 presentation assets | Normal URL-check business test and desktop Chromium review |
 | Development-only access header | \`Special-Dev: only4dev\` on \`/dev/\` | Header-negative and header-positive HTTP checks |
 | PHP upload and page inclusion | Real multipart upload, extension deny-list, PHP include parameter | Source review and external PHAR/LFI E2E |
 | \`proc_open\` remains available | PHP runtime disables common command functions but not \`proc_open\` | phpinfo evidence and real process creation |
