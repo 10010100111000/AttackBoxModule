@@ -2368,25 +2368,32 @@
         "ssrf.redirect-bypass",
         "ssrf.internal-service-chain"
       ],
-      "validated_skills": [],
-      "lab_ci_status": "partial",
-      "e2e_ci_status": "configured",
+      "validated_skills": [
+        "ssrf.basic",
+        "ssrf.internal-enumeration",
+        "ssrf.redirect-bypass",
+        "ssrf.internal-service-chain"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/jarmis-e2e.yml",
       "e2e_ci_type": "dedicated_lab_full_chain",
-      "skill_mapping_stage": "awaiting_dedicated_full_chain_e2e",
+      "skill_mapping_stage": "full_chain_e2e_passed",
       "challenge_slugs": [
         "jarmis"
       ],
       "evidence": "https://github.com/IppSec/Jarmis/tree/c6b5c6c3d3f6e0b2b3006532f817ac666b9df2db; https://0xdf.gitlab.io/2021/09/27/htb-jarmis.html; https://github.com/microsoft/omi/releases/tag/v1.6.8-0; https://github.com/microsoft/SCXcore/releases/tag/1.6.6-0",
-      "note": "恢复 IppSec/Jarmis 上游 222 条记录（ID 0–222，原数据缺少 ID 168），10 条恶意指纹完整保留。攻击链为 JARM 十次 TLS 探测、命中后第十一次元数据 GET、HTTPS 重定向至 Gopher、内部 OMI/SCX CVE-2021-38647 Root 执行；没有独立 User 立足点。",
+      "note": "已恢复 IppSec/Jarmis 上游 222 条记录（ID 0–222，原数据缺少 ID 168），10 条恶意指纹完整保留。专用独立攻击端完整 E2E 已通过：https://github.com/10010100111000/AttackBoxModule/actions/runs/51066349952。验证 JARM 十次 TLS 探测、恶意指纹命中后的第十一次元数据 GET、HTTPS 重定向至 Gopher、内部 OMI/SCX CVE-2021-38647 Root 执行，以及 User/Root Manifest 精确匹配。原版没有独立 User 立足点。",
       "variant_profile": {
         "technology": "Ubuntu 20.04, Nginx 1.18.0, FastAPI 0.68.0, Uvicorn 0.11.3, Salesforce JARM, Microsoft OMI 1.6.8-0, SCXCore 1.6.6-0, OpenSSH",
         "initial_discovery": "Jarmis Search Engine 提供按 ID 查询、签名片段检索、实时端点 JARM 采集及 FastAPI 文档。",
         "key_constraint_or_mechanism": "十次 TLS ClientHello 后，只有命中恶意数据库指纹才触发额外元数据 GET；该请求跟随 HTTPS 重定向并通过 Gopher 发送原始 HTTP/SOAP 请求。",
         "attack_path": "JARM 指纹识别 -> localhost 端口探测 -> 条件式第十一次元数据请求 -> HTTPS 重定向 -> Gopher -> 内部 OMI/SCX ExecuteShellCommand -> Root。",
         "incremental_learning_value": "一个完整 Web 综合挑战覆盖 TLS 指纹识别、服务端端口探测、条件式 SSRF、跨协议重定向和内部管理服务 RCE。原版没有独立 SSH/User 提权阶段，User 与 Root 文件均在最终 Root 执行权限下读取。",
-        "confidence": "source_recovered_full_222_record_dataset_pending_full_chain_e2e"
-      }
+        "confidence": "full_chain_e2e_passed_on_clean_target_with_original_dataset"
+      },
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51066349952",
+      "e2e_ci_commit": "4c6c9b1611b1e3f8626e47ac9b4c2196d179511c"
     },
     {
       "id": "lame",
