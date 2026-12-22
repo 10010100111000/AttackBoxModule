@@ -69,7 +69,7 @@ jobs:
             ttp-cozyhosting-target:e2e
           ready=0
           for attempt in $(seq 1 60); do
-            if curl -fsS http://127.0.0.1:18080/actuator/health | grep -q '"status":"UP"'; then
+            if curl --max-time 5 -fsS http://127.0.0.1:18080/actuator/health | grep -q '"status":"UP"'; then
               ready=1
               break
             fi
@@ -79,12 +79,12 @@ jobs:
             docker logs cozy-smoke
             exit 1
           fi
-          curl -fsS http://127.0.0.1:18080/ | grep -F "Hosting that feels"
-          curl -fsS http://127.0.0.1:18080/login | grep -F 'name="username"'
-          curl -fsS http://127.0.0.1:18080/actuator/beans | grep -F "application"
-          curl -fsS http://127.0.0.1:18080/actuator/env | grep -F "spring.datasource.url"
-          curl -fsS http://127.0.0.1:18080/actuator/mappings | grep -F "/executessh"
-          curl -fsS http://127.0.0.1:18080/actuator/sessions | grep -F "kanderson"
+          curl --max-time 15 -fsS http://127.0.0.1:18080/ | grep -F "Hosting that feels"
+          curl --max-time 15 -fsS http://127.0.0.1:18080/login | grep -F 'name="username"'
+          curl --max-time 15 -fsS http://127.0.0.1:18080/actuator/beans | grep -F "application"
+          curl --max-time 15 -fsS http://127.0.0.1:18080/actuator/env | grep -F "spring.datasource.url"
+          curl --max-time 15 -fsS http://127.0.0.1:18080/actuator/mappings | grep -F "/executessh"
+          curl --max-time 15 -fsS http://127.0.0.1:18080/actuator/sessions | grep -F "kanderson"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/admin)" = "401"
           test -z "$(docker port cozy-smoke 5432/tcp)"
           test -z "$(docker port cozy-smoke 8080/tcp)"
@@ -104,7 +104,7 @@ jobs:
             ttp-cozyhosting-target:e2e
           ready=0
           for attempt in $(seq 1 60); do
-            if docker exec cozy-target curl -fsS http://127.0.0.1/actuator/health | grep -q '"status":"UP"'; then
+            if docker exec cozy-target curl --max-time 5 -fsS http://127.0.0.1/actuator/health | grep -q '"status":"UP"'; then
               ready=1
               break
             fi
