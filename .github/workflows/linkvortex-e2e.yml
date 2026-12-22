@@ -6,12 +6,28 @@ on:
       - main
       - lab/htb-linkvortex-rebuild-20261222
     paths:
-      - "labs/linkvortex/**"
+      - "labs/linkvortex/Dockerfile"
+      - "labs/linkvortex/config/**"
+      - "labs/linkvortex/scripts/**"
+      - "labs/linkvortex/web/**"
+      - "labs/linkvortex/flags/**"
+      - "labs/linkvortex/tests/browser_smoke.py"
+      - "labs/linkvortex/tests/manifest_check.py"
+      - "labs/linkvortex/tests/ssh_access_e2e.py"
+      - "labs/linkvortex/tests/player_chain_e2e.py"
       - ".github/workflows/linkvortex-e2e.yml"
   pull_request:
     branches: [main]
     paths:
-      - "labs/linkvortex/**"
+      - "labs/linkvortex/Dockerfile"
+      - "labs/linkvortex/config/**"
+      - "labs/linkvortex/scripts/**"
+      - "labs/linkvortex/web/**"
+      - "labs/linkvortex/flags/**"
+      - "labs/linkvortex/tests/browser_smoke.py"
+      - "labs/linkvortex/tests/manifest_check.py"
+      - "labs/linkvortex/tests/ssh_access_e2e.py"
+      - "labs/linkvortex/tests/player_chain_e2e.py"
       - ".github/workflows/linkvortex-e2e.yml"
   workflow_dispatch:
 
