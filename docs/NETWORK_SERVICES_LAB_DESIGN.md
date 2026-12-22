@@ -540,15 +540,65 @@ Windows RDP、WinRM、AD/Kerberos、IPMI、Oracle TNS、MSSQL。它们不属于�
 
 ## 26. NFS 用户态服务端重新评估
 
-先前将 NFS 整体排除过于绝对。当前容器不具备运行内核 NFS Server 所需的额外权限，但 NFS 协议并不只有内核服务端一种实现。
+先前将 NFS 整体排除过于绝对。当前容器不具备运行内核 NFS Server 所需的额外权限，但 NFS 协议并不只有内核服务端一种实现；不过不能因此假设所有用户态 FSAL 都能在当前容器权限下运行。
 
-Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空间的 NFS Server，并提供 VFS 等后端模块。它可以通过 VFS FSAL 导出普通目录，不需要把宿主机 NFS 内核服务端或 `CAP_SYS_ADMIN` 暴露给目标容器。
+Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空间的 NFS Server，并提供 VFS 等后端模块。VFS FSAL 虽然是用户态服务端，但仍依赖 `name_to_handle_at` / `open_by_handle_at`，需要 root 和 `CAP_DAC_READ_SEARCH`；当前 Worker 不授予该能力，因此不能用 VFS FSAL 导出普通目录。
 
 - 组件候选：`nfs-ganesha` + `nfs-ganesha-vfs`。
-- 协议目标：先做 NFSv4（固定 TCP 2049），确认客户端能枚举导出、访问目录和读取独立 Flag。
-- 若要覆盖 NFSv3，再评估 rpcbind/mountd 的固定端口和 UDP/TCP 行为；不要默认把动态 RPC 端口全部开放。
-- Flag 放在 NFS Export 中专用文件内容或文件名；独立于 SMB/FTP/rsync，不依赖其他服务凭据。
-- 必须用外部 NFS 客户端做 E2E；不能只检查 Ganesha 进程存活。
-- 若 NFS-Ganesha 的资源或配置成本不合理，则暂缓，不退回特权内核 NFS 方案。
+- VFS FSAL 当前不满足权限约束，不能纳入当前容器。
+- 可选研究 FSAL_MEM：使用 NFS-Ganesha 的真实 NFS 协议栈和内存文件系统；先验证 Debian 包是否提供该 FSAL、NFSv4 客户端交互、Flag 持久性和资源开销。
+- 若 FSAL_MEM 只能提供临时内存对象而无法形成足够真实的文件权限/目录练习，则不纳入；不为了端口数量牺牲教学真实性。
+- 不使用需要额外 Capabilities、宿主机 NFS 模块或 privileged 的内核 NFS Server。
 
 来源：[Debian Bookworm - NFS-Ganesha package](https://packages.debian.org/bookworm/net/nfs-ganesha)；[Debian source package and VFS backend](https://packages.debian.org/source/bookworm/nfs-ganesha)。
+
+
+## 27. 当前已实现服务基线（2026-12-22）
+
+第一轮服务端实现已扩展为 16 个独立服务目标。每项均有单独 Challenge、独立 Flag Manifest 项和外部协议 E2E 检查；没有把服务利用路径串成强制依赖。
+
+| 服务 | 对外协议 | 独立 Flag 承载方式 | 独立 E2E 结果 |
+|---|---|---|---|
+| FTP | FTP/TCP | 匿名目录中的文件名 | 通过 |
+| SSH | SSH/TCP | 维护账户 Home 文件内容 | 通过 |
+| DNS | DNS/TCP+UDP | AXFR 区域中的 TXT 记录 | 通过 |
+| SMB | SMB/TCP | Guest 共享文件名 | 通过 |
+| rsync | rsync/TCP | 匿名模块中的文件名 | 通过 |
+| TFTP | TFTP/UDP | 配置文件内容 | 通过 |
+| SNMP | SNMP/UDP | 标准 sysLocation OID | 通过 |
+| Redis | RESP/TCP | 独立 Key/Value | 通过 |
+| Memcached | Memcached/TCP | 独立 Key/Value | 通过 |
+| WebDAV | HTTP/WebDAV | PROPFIND 返回的资源文件名 | 通过 |
+| SMTP | SMTP/TCP | SMTP greeting banner | 通过 |
+| IMAP | IMAP/TCP | guest 邮箱中的独立邮件正文 | 通过 |
+| POP3 | POP3/TCP | admin 邮箱中的独立邮件正文 | 通过 |
+| LDAP | LDAP/TCP | 匿名可读条目的 description 属性 | 通过 |
+| MariaDB | MySQL protocol/TCP | 独立表记录 | 通过 |
+| PostgreSQL | PostgreSQL protocol/TCP | 独立表记录 | 通过 |
+
+已验证的最新完整协议 E2E：16 项全部通过，运行对应提交为 `37315c32f6f9136e1eac2e1cfbdec8830fa7deb0`。后续加入默认资源限制（512 MB / 1 CPU / 256 PIDs）的 E2E 验收，只有该项也通过后才能确认默认资源预算。
+
+### 目标镜像工具隔离
+
+目标镜像构建时显式移除并断言缺失 Nmap、Hydra、John、Hashcat、smbclient、ldapsearch、snmpwalk、redis-cli、dig、tftp、ssh、ftp、curl、nc、openssl、MariaDB/PostgreSQL 客户端等工具。数据库初始化所需的服务端管理脚本只用于首次初始化；玩家侧客户端只存在于独立 E2E 攻击端镜像/AttackBox，不进入目标镜像。
+
+### 当前独立 Challenge
+
+- `footprinting-ftp`
+- `footprinting-ssh`
+- `footprinting-dns`
+- `footprinting-smb`
+- `footprinting-rsync`
+- `footprinting-tftp`
+- `footprinting-snmp`
+- `footprinting-redis`
+- `footprinting-memcached`
+- `footprinting-webdav`
+- `footprinting-smtp`
+- `footprinting-imap`
+- `footprinting-pop3`
+- `footprinting-ldap`
+- `footprinting-mysql`
+- `footprinting-postgres`
+
+每道 Challenge 都使用 `lab: footprinting` 关联同一镜像，但各自从新实例独立开始，答案只对应本服务目标。当前没有 User/Root 强制阶段，也没有终极综合链。
