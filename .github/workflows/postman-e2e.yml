@@ -1,0 +1,97 @@
+name: Postman image and player E2E
+
+on:
+  push:
+    branches:
+      - main
+      - lab/htb-postman
+    paths:
+      - "labs/postman/**"
+      - "challenges/postman-user/**"
+      - "challenges/postman-root/**"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "labs/postman/**"
+      - "challenges/postman-user/**"
+      - "challenges/postman-root/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postman:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install E2E client dependencies
+        run: |
+          python3 -m venv .venv
+          . .venv/bin/activate
+          pip install --disable-pip-version-check requests paramiko urllib3
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Build single-container target
+        run: docker build --pull -t trytopwn/postman:e2e -f labs/postman/Dockerfile labs/postman
+
+      - name: Ensure image history does not disclose Matt password
+        run: |
+          if docker history --no-trunc --format='{{.CreatedBy}}' trytopwn/postman:e2e | grep -F 'computer2008'; then
+            echo 'Plaintext password leaked into image build history' >&2
+            exit 1
+          fi
+
+      - name: Start target
+        run: |
+          docker run -d --name postman-e2e \
+            -p 12222:22 -p 18080:80 -p 16379:6379 -p 10000:10000 \
+            trytopwn/postman:e2e
+
+      - name: Wait for target health
+        run: |
+          for attempt in $(seq 1 40); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' postman-e2e)"
+            if [ "$status" = "healthy" ]; then
+              break
+            fi
+            if [ "$status" = "unhealthy" ]; then
+              docker logs postman-e2e
+              exit 1
+            fi
+            sleep 3
+          done
+          test "$(docker inspect --format='{{.State.Health.Status}}' postman-e2e)" = "healthy"
+
+      - name: Verify container restart idempotency
+        run: |
+          docker restart postman-e2e
+          for attempt in $(seq 1 40); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' postman-e2e)"
+            if [ "$status" = "healthy" ]; then
+              break
+            fi
+            if [ "$status" = "unhealthy" ]; then
+              docker logs postman-e2e
+              exit 1
+            fi
+            sleep 3
+          done
+          test "$(docker inspect --format='{{.State.Health.Status}}' postman-e2e)" = "healthy"
+
+      - name: Run external player E2E
+        env:
+          POSTMAN_HOST: 127.0.0.1
+          POSTMAN_SSH_PORT: "12222"
+          POSTMAN_HTTP_PORT: "18080"
+          POSTMAN_REDIS_PORT: "16379"
+          POSTMAN_WEBMIN_PORT: "10000"
+        run: python3 labs/postman/tests/e2e_test.py
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f postman-e2e >/dev/null 2>&1 || true

@@ -1,0 +1,16 @@
+{
+  "lab": "postman",
+  "version": "v1.0.0",
+  "flags": [
+    {
+      "id": "user",
+      "value": "TTP{postman_user_c7d2a9f4}",
+      "location": "/home/Matt/user.txt"
+    },
+    {
+      "id": "root",
+      "value": "TTP{postman_root_9b1e6c38}",
+      "location": "/root/root.txt"
+    }
+  ]
+}

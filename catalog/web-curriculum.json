@@ -3811,6 +3811,47 @@
       "e2e_ci_type": "dedicated_lab_full_chain",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50993927832",
       "e2e_ci_commit": "b567db158ddfbc4160cd19f65cf9892dcaa5f058"
+    },
+    {
+      "id": "postman",
+      "path": "labs/postman",
+      "track": "web",
+      "provisional_difficulty": "easy",
+      "primary_category": "command_injection",
+      "secondary_categories": [
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "command_injection.basic-rce",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "command_injection.basic-rce",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "Dedicated external player-path E2E passed on the rebased PR commit; Redis-to-SSH-to-Matt-to-Webmin CVE-2019-12840-to-Root chain, both Flags, healthcheck and restart idempotency verified. https://github.com/10010100111000/AttackBoxModule/actions/runs/50998119389",
+      "note": "HTB Postman single-container reconstruction: debian:bookworm-slim / Apache 2.4 (port 80 under-construction + 5 indexed rabbit-hole dirs) / Redis 7.0 (unauth, enable-protected-configs yes, MODULE disabled matching original Redis 4.0.9) / OpenSSH (DenyUsers Matt, redis bash shell) / real upstream Webmin 1.910 (SHA-256 pinned, passwd_mode=0, referers_none=1, Matt restricted to package-updates, genuine CVE-2019-12840). Image 448,469,979 bytes, 34.16 MiB RAM, 64 PIDs. Two versioned Flags (user, root) and two standalone Challenges.",
+      "variant_profile": {
+        "technology": "debian:bookworm-slim, Apache 2.4, Redis 7.0, OpenSSH, Webmin 1.910 (upstream)",
+        "initial_discovery": "Ports 22/80/6379/10000; unauthenticated Redis and Webmin MiniServ/1.910 HTTPS",
+        "key_constraint_or_mechanism": "Redis MODULE disabled (SSH authorized_keys RDB write) + encrypted /opt/id_rsa.bak + DenyUsers Matt + Webmin 1.910 package-updates/update.cgi command injection (CVE-2019-12840)",
+        "attack_path": "Redis RDB write SSH key -> SSH redis -> /opt/id_rsa.bak (computer2008) -> su Matt (user.txt) -> Webmin 1.910 CVE-2019-12840 (root.txt)",
+        "incremental_learning_value": "Dedicated Redis unauthenticated persistence service lab paired with a genuine upstream Webmin 1.910 CVE-2019-12840 privilege escalation.",
+        "confidence": "local_docker_full_chain_e2e_passed"
+      },
+      "skill_mapping_stage": "two_flag_two_challenge_full_e2e_passed",
+      "e2e_ci_status": "passed",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "postman-user",
+        "postman-root"
+      ],
+      "e2e_ci_workflow": ".github/workflows/postman-e2e.yml",
+      "e2e_ci_commit": "57384e0d1a76e3cad987a9158954335f08d44dd8"
     }
   ],
   "backlog": [
