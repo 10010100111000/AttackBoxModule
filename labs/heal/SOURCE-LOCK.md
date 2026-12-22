@@ -13,10 +13,10 @@ This file records the original machine's observable components and the behavior 
 | Rails | 7.1.4 | Exact Rails release |
 | SQLite | 3.x | Jammy package used by the pinned Rails sqlite3 gem |
 | PHP | 8.1 | Jammy PHP runtime for LimeSurvey |
-| React | 18.3.1 / ReactDOM 18.3.1 | current reconstruction is 17.0.2 (mismatch) |
-| React Router | 6.24.1 | not yet restored |
-| React Scripts | 3.0.1 | current reconstruction is 4.0.3 (mismatch) |
-| Axios | 1.7.2 | not yet restored |
+| React | 18.3.1 / ReactDOM 18.3.1 | Exact frontend version restored |
+| React Router | 6.24.1 | Exact frontend version restored |
+| React Scripts | 3.0.1 | Exact frontend version restored |
+| Axios | 1.7.2 | Exact frontend version restored |
 | LimeSurvey | 6.6.4 | Upstream release source |
 | PostgreSQL | 14 series | Jammy package |
 | Consul | 1.19.2 | Pinned official binary |
@@ -46,7 +46,7 @@ This file records the original machine's observable components and the behavior 
 - Do not substitute a custom PHP upload endpoint for LimeSurvey's real plugin manager.
 - Preserve the real Consul 1.19.2 Agent API, legacy ACL datacenter/default-policy behavior, exposed gossip key, and script-check execution. Do not replace it with a mock API, a scheduled shell script, or a synthetic SUID shortcut.
 - The original SQLite `users` schema has `fullname`, `username`, and `is_admin`; it also has a `token_blacklists` table. The current Rails reconstruction substitutes `role` for `fullname` and omits token blacklisting; this remains a normal-business parity gap.
-- The original React bundle uses React/ReactDOM 18.3.1, React Router 6.24.1, React Scripts 3.0.1, and Axios 1.7.2. Its source map identifies `App`, `Error`, `Home`, `Profile`, `ResumeForm`, and `TakeSurvey`; the current frontend omits `Error`, `Home`, and `Profile` and has no router/logout workflow.
+- The original React bundle uses React/ReactDOM 18.3.1, React Router 6.24.1, React Scripts 3.0.1, and Axios 1.7.2. Its source map identifies `App`, `Error`, `Home`, `Profile`, `ResumeForm`, and `TakeSurvey`; the frontend now restores `Error`, `Home`, and `Profile`, React Router navigation, API-backed profile/resume loading, and logout.
 - The User account is `ron`; the Rails/LimeSurvey administrator is `ralph`.
 - The original survey ID is `552933`; the reconstruction now pins that ID.
 - Each Challenge starts from a fresh copy of the same single-container Lab and accumulates all earlier Flags.

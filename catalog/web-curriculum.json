@@ -2122,7 +2122,7 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "unverified",
-      "note": "原版差异复核进行中。已恢复 Survey ID 552933 与 Consul syslog 运行依赖；当前 E2E 的 HealProof JSON fixture 和 check/register API 尚未达到原版攻击链一致性，前端页面/版本及 Rails 用户表/token blacklist 也有待修复。TryToPwn 额外 Web Flag 仅作为 www-data 阶段检查点；validated_skills 保持为空。",
+      "note": "已恢复原版 React 18 页面/路由、Rails fullname/username/is_admin 用户字段、token_blacklists/logout，以及 Survey ID 552933。仍有两项关键原版差距待修：LimeSurvey E2E 使用 HealProof JSON fixture 而非原始插件激活/PHP 执行；Consul E2E 使用 check/register 而非原版 service/register + Check.Args。完整玩家链仍未通过，validated_skills 保持为空。",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Ruby 3.3.5/Rails 7.1.4, React 17/Create React App, LimeSurvey 6.6.4, PostgreSQL 14, Consul 1.19.2",
         "initial_discovery": "Resume Builder 前端、浏览器资源与源映射",

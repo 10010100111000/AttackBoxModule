@@ -15,12 +15,20 @@ def main():
 
         page.goto(BASE, wait_until="domcontentloaded", timeout=60000)
         page.get_by_role("button", name="New here? Create an account").click()
+        page.get_by_label("Full name").fill("Browser Acceptance")
         page.get_by_label("Username").fill("browser-check")
         page.get_by_label("Email address").fill("browser-check@example.test")
         page.get_by_label("Password").fill("BrowserCheck-2026!")
         page.get_by_role("button", name="Create account").click()
-        page.get_by_role("heading", name="Build your resume").wait_for(timeout=30000)
+        page.get_by_role("heading", name="Welcome to Fast Resume Builder").wait_for(timeout=30000)
 
+        page.get_by_role("link", name="Profile").click()
+        page.get_by_text("Admin", exact=True).wait_for(timeout=30000)
+        if page.locator("dd").nth(3).inner_text().strip() != "No":
+            raise AssertionError("A newly registered account was incorrectly marked as an administrator")
+
+        page.get_by_role("link", name="Resume").click()
+        page.get_by_role("heading", name="Build your resume").wait_for(timeout=30000)
         page.get_by_label("Full name").fill("Browser Acceptance")
         page.get_by_label("Email").fill("browser-check@example.test")
         page.get_by_label("Phone").fill("+1 555 0100")
@@ -37,8 +45,11 @@ def main():
             raise AssertionError("Resume export did not produce a valid PDF")
 
         survey_url = page.locator("a.survey-link").get_attribute("href")
-        if not survey_url or "take-survey.heal.ttp" not in survey_url:
-            raise AssertionError("Survey navigation did not reveal its expected hostname")
+        if survey_url != "http://take-survey.heal.ttp/index.php/552933?lang=en":
+            raise AssertionError("Survey navigation did not preserve the original survey ID")
+        page.get_by_role("button", name="Sign out").click()
+        page.get_by_role("heading", name="Sign in").wait_for(timeout=30000)
+
         page.goto(survey_url, wait_until="domcontentloaded", timeout=60000)
         body = page.locator("body").inner_text(timeout=30000)
         if "Heal Feedback Survey" not in body:
@@ -46,7 +57,7 @@ def main():
         if errors:
             raise AssertionError("Browser errors: " + "; ".join(errors))
         browser.close()
-    print("PASS: account registration, resume PDF export, and LimeSurvey navigation.")
+    print("PASS: registration, profile, resume load/export, logout, and original-ID LimeSurvey navigation.")
 
 
 if __name__ == "__main__":
