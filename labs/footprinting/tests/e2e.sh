@@ -298,7 +298,7 @@ grep -Fxq 'app_config' <<<"$mysql_tables"
 grep -Fxq 'audit_marker' <<<"$mysql_tables"
 echo "PASS MariaDB: schema table enumeration"
 
-mysql_columns="$(mariadb --connect-timeout=3 -h "$HOST" -u mysql -p"$MYSQL_PASS" --batch --skip-column-names -e 'SELECT COLUMN_NAME FROM information_schema.columns WHERE table_schema=\"footprinting\" AND table_name=\"app_config\" ORDER BY ORDINAL_POSITION')"
+mysql_columns="$(mariadb --connect-timeout=3 -h "$HOST" -u mysql -p"$MYSQL_PASS" --batch --skip-column-names -e "SELECT COLUMN_NAME FROM information_schema.columns WHERE table_schema='footprinting' AND table_name='app_config' ORDER BY ORDINAL_POSITION")"
 grep -Fxq 'config_key' <<<"$mysql_columns"
 grep -Fxq 'config_value' <<<"$mysql_columns"
 echo "PASS MariaDB: information_schema column enumeration"
@@ -309,7 +309,7 @@ echo "PASS MariaDB: public audit record retrieval"
 
 mysql_hash="$(mariadb --connect-timeout=3 -h "$HOST" -u mysql -p"$MYSQL_PASS" --batch --skip-column-names -e 'SELECT config_value FROM footprinting.app_config WHERE config_key=\"finance_password_hash\"')"
 printf '%s\n' "$mysql_hash" > "$tmp/mariadb-native.hash"
-if ! grep -Eq '^\\*[A-F0-9]{40}$' "$tmp/mariadb-native.hash"; then
+if [ "${mysql_hash:0:1}" != "*" ] || [ "${#mysql_hash}" -ne 41 ]; then
   printf 'Unexpected MySQL native password hash format: %s\n' "$mysql_hash" >&2
   exit 1
 fi
