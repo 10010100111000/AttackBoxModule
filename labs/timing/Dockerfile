@@ -11,6 +11,20 @@ WORKDIR /build
 COPY netutils/NetUtils.java /build/NetUtils.java
 RUN javac NetUtils.java && jar cfe /tmp/netutils.jar NetUtils NetUtils.class
 
+# Verify that the two menu choices preserve the original downloader split:
+# FTP uses wget; HTTP uses Axel. Fake binaries keep this check network-free.
+RUN set -eux; \
+    mkdir -p /tmp/netutils-test-bin; \
+    printf '#!/bin/sh\\nprintf "wget %%s\\\\n" "$*" >> "$NETUTILS_CALL_LOG"\\n' > /tmp/netutils-test-bin/wget; \
+    printf '#!/bin/sh\\nprintf "axel %%s\\\\n" "$*" >> "$NETUTILS_CALL_LOG"\\n' > /tmp/netutils-test-bin/axel; \
+    chmod +x /tmp/netutils-test-bin/wget /tmp/netutils-test-bin/axel; \
+    : > /tmp/netutils-call.log; \
+    printf '0\\n10.10.14.12/id_rsa.pub\\n1\\nhttp://10.10.14.12/\\n2\\n' | \
+      env PATH="/tmp/netutils-test-bin:$PATH" NETUTILS_CALL_LOG=/tmp/netutils-call.log java -jar /tmp/netutils.jar; \
+    grep -Fx 'wget ftp://10.10.14.12/id_rsa.pub' /tmp/netutils-call.log; \
+    grep -Fx 'axel http://10.10.14.12/' /tmp/netutils-call.log; \
+    rm -rf /tmp/netutils-test-bin /tmp/netutils-call.log
+
 FROM ubuntu:18.04 AS timing-base
 
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 LC_ALL=C.UTF-8
