@@ -65,48 +65,13 @@ jobs:
             }
             console.log("Ghost=" + p.version + " @tryghost/zip=" + z.version);
           '
-          docker exec linkvortex-e2e dpkg-query -W -f='${binary:Package}=${Version}\n' apache2 mysql-server openssh-server supervisor
+          docker exec linkvortex-e2e dpkg-query -W apache2 mysql-server openssh-server supervisor
 
       - name: Verify public and development vhosts
         run: |
           curl -fsS -H 'Host: linkvortex.ttp' http://127.0.0.1:18080/ | grep -F 'BitByBit Hardware'
           curl -fsS -H 'Host: dev.linkvortex.ttp' http://127.0.0.1:18080/ | grep -F 'Launching Soon'
-          curl -fsS -H 'Host: dev.linkvortex.ttp' http://127.0.0.1:18080/.git/HEAD | grep -E '^[0-9a-f]{40}
-          curl -fsS -H 'Host: dev.linkvortex.ttp' http://127.0.0.1:18080/.git/objects/pack/ | grep -F '.pack'
-
-      - name: Desktop Chromium public and Admin UI smoke
-        run: |
-          docker run --rm --network host --ipc=host \
-            -v "$GITHUB_WORKSPACE:/workspace" -w /workspace \
-            mcr.microsoft.com/playwright/python:v1.56.0-noble \
-            bash -lc 'python labs/linkvortex/tests/browser_smoke.py'
-
-      - name: Restart and verify persisted application and Flags
-        run: |
-          docker restart linkvortex-e2e
-          for attempt in $(seq 1 90); do
-            status="$(docker inspect --format='{{.State.Health.Status}}' linkvortex-e2e)"
-            if [ "$status" = healthy ]; then break; fi
-            sleep 3
-          done
-          test "$(docker inspect --format='{{.State.Health.Status}}' linkvortex-e2e)" = healthy
-          python3 labs/linkvortex/tests/manifest_check.py
-          docker exec linkvortex-e2e sh -ec 'test -s /home/bob/user.txt; test -s /root/root.txt; test -s /root/.ssh/id_rsa; test -f /var/lib/linkvortex/seed-complete'
-
-      - name: Measure image and runtime
-        if: always()
-        run: |
-          docker image inspect trytopwn/linkvortex:e2e --format='image_bytes={{.Size}}' || true
-          docker stats --no-stream linkvortex-e2e || true
-
-      - name: Target logs
-        if: always()
-        run: docker logs linkvortex-e2e || true
-
-      - name: Remove target
-        if: always()
-        run: docker rm -f linkvortex-e2e || true
-
+          curl -fsS -H 'Host: dev.linkvortex.ttp' http://127.0.0.1:18080/.git/HEAD | grep -E '^[0-9a-f]{40}$'
           curl -fsS -H 'Host: dev.linkvortex.ttp' http://127.0.0.1:18080/.git/packed-refs | grep -F 'refs/tags/v5.58.0'
           curl -fsS -H 'Host: dev.linkvortex.ttp' http://127.0.0.1:18080/.git/objects/pack/ | grep -F '.pack'
 
