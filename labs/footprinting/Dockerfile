@@ -5,7 +5,7 @@ RUN echo 'postfix postfix/mailname string northstar.ttp' | debconf-set-selection
  && echo 'postfix postfix/main_mailer_type select Internet Site' | debconf-set-selections \
  && echo 'slapd slapd/no_configuration boolean true' | debconf-set-selections \
  && echo 'slapd slapd/domain string northstar.ttp' | debconf-set-selections
-RUN apt-get update && apt-get install -y --no-install-recommends apache2 bind9 bind9-utils openssh-server vsftpd samba rsync tftpd-hpa snmpd redis-server memcached supervisor procps bash ca-certificates postfix dovecot-imapd dovecot-pop3d slapd ldap-utils \
+RUN apt-get update && apt-get install -y --no-install-recommends apache2 bind9 bind9-utils openssh-server vsftpd samba rsync tftpd-hpa snmpd redis-server memcached supervisor procps bash ca-certificates postfix dovecot-imapd dovecot-pop3d slapd ldap-utils postfix dovecot-imapd dovecot-pop3d slapd ldap-utils \
  && a2enmod dav dav_fs \
  && rm -rf /var/lib/apt/lists/* /var/www/html/* \
  && useradd --create-home --shell /bin/bash test \
