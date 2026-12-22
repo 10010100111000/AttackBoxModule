@@ -1,0 +1,136 @@
+name: BroScience single-container full-chain E2E
+
+on:
+  push:
+    branches: [main, lab/htb-broscience]
+    paths:
+      - "labs/broscience/**"
+      - "challenges/broscience-web/**"
+      - "challenges/broscience-user/**"
+      - "challenges/broscience-root/**"
+      - ".github/workflows/broscience-e2e.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "labs/broscience/**"
+      - "challenges/broscience-web/**"
+      - "challenges/broscience-user/**"
+      - "challenges/broscience-root/**"
+      - ".github/workflows/broscience-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: broscience-e2e-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  full-chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate release flags and Challenge mappings
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import re
+
+          manifest = json.loads(pathlib.Path("labs/broscience/flags/releases/0.1.0.json").read_text())
+          flags = manifest["flags"]
+          assert set(flags) == {"web", "user", "root"}
+          assert len(set(flags.values())) == 3
+          for name, value in flags.items():
+              assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", value), (name, value)
+              text = next(pathlib.Path(f"challenges/broscience-{name}").glob("*.md")).read_text()
+              assert f'answer: "{value}"' in text, name
+              assert "~~~quiz" in text, name
+          for name in ("web", "user", "root"):
+              assert pathlib.Path(f"labs/broscience/flags/{name}.txt").read_text().strip() == flags[name]
+          print("BroScience release manifest and three Challenge answers are synchronized.")
+          PY
+          bash -n labs/broscience/scripts/entrypoint.sh
+          bash -n labs/broscience/scripts/renew_cert.sh
+          bash -n labs/broscience/scripts/cron.sh
+          python3 -m py_compile labs/broscience/tests/full_chain.py
+
+      - name: Build the single target image
+        run: docker build --pull --progress=plain -t ttp-broscience:ci -f labs/broscience/Dockerfile labs/broscience
+
+      - name: Check PHP syntax in the target image
+        run: |
+          set -euo pipefail
+          docker run --rm --entrypoint bash ttp-broscience:ci -ec '
+            find /var/www/html -type f -name "*.php" -print0 | xargs -0 -n1 php -l
+            php -m | grep -qx pgsql
+            php -m | grep -qx pdo_pgsql
+          '
+
+      - name: Build the independent attacker and E2E runner
+        run: docker build --pull --progress=plain -t ttp-broscience-attacker:ci -f labs/broscience/tests/Dockerfile.attacker .
+
+      - name: Create isolated network and start one target
+        run: |
+          set -euo pipefail
+          docker network create --internal broscience-e2e
+          docker run -d --name broscience-target --network broscience-e2e \
+            --network-alias broscience-target \
+            --memory 1024m --cpus 1.5 --pids-limit 256 \
+            ttp-broscience:ci
+
+      - name: Wait for the target health check
+        run: |
+          set -euo pipefail
+          ready=0
+          for attempt in $(seq 1 90); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' broscience-target)"
+            if [ "$status" = "healthy" ]; then ready=1; break; fi
+            if [ "$status" = "unhealthy" ]; then
+              docker logs broscience-target
+              exit 1
+            fi
+            sleep 3
+          done
+          if [ "$ready" != 1 ]; then docker logs broscience-target; exit 1; fi
+
+      - name: Run one fresh-target Web to User to Root player path
+        run: |
+          set -euo pipefail
+          docker run --rm --network broscience-e2e \
+            -e BROSCIENCE_TARGET=broscience-target \
+            ttp-broscience-attacker:ci
+
+      - name: Verify restart persistence and service health
+        run: |
+          set -euo pipefail
+          docker restart -t 20 broscience-target
+          ready=0
+          for attempt in $(seq 1 60); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' broscience-target)"
+            if [ "$status" = "healthy" ]; then ready=1; break; fi
+            if [ "$status" = "unhealthy" ]; then docker logs broscience-target; exit 1; fi
+            sleep 3
+          done
+          test "$ready" = 1
+          docker exec broscience-target test -s /home/bill/user.txt
+          docker exec broscience-target test -s /root/root.txt
+          docker exec broscience-target runuser -u postgres -- psql -d broscience -Atc "SELECT COUNT(*) FROM comments WHERE is_private = TRUE" | grep -qx 1
+          docker stats --no-stream broscience-target --format 'BroScience memory={{.MemUsage}} pids={{.PIDs}}'
+
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          docker logs --tail 200 broscience-target 2>/dev/null || true
+          docker image inspect ttp-broscience:ci --format 'image_bytes={{.Size}}' || true
+
+      - name: Clean up
+        if: always()
+        run: |
+          docker rm -f broscience-target >/dev/null 2>&1 || true
+          docker network rm broscience-e2e >/dev/null 2>&1 || true
