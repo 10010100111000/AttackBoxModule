@@ -2,7 +2,7 @@
 set -eu
 
 chmod 0777 /etc/Development
-chmod 0755 /etc/general /etc/hole
+chmod 0755 /etc/general /etc/Files
 
 # Start BIND9 DNS (TCP/UDP 53)
 named -u named -c /etc/bind/named.conf
