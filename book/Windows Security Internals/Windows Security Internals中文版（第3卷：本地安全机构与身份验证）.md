@@ -4148,11 +4148,11 @@ LogonId           UserName         LogonType SessionId
 
 不要直接在命令行中输入密码。这里使用 `Read-Host` 的 `AsSecureString` 参数，将密码读取为安全字符串。
 
-然后调用 `Get-NtToken`，指定用户名、域名和密码。本例将域设置为本地计算机名，表示要使用本地账户进行身份验证。可以指定不同的登录类型；这里选择 `Network`，因为它会返回模拟令牌，适合演示身份验证与令牌检查，而不要求创建交互式桌面进程。但这不表示它绕过登录权利检查：调用者仍须满足适用的网络登录权限，并且不能被 `SeDenyNetworkLogonRight` 等拒绝权利阻止。其他登录类型还会受到各自登录权利及策略的约束。
+然后调用 `Get-NtToken`，指定用户名、域名和密码。本例将域设置为本地计算机名，表示要使用本地账户进行身份验证。可以指定不同的登录类型；这里选择 `Network`，因为它会返回模拟令牌，适合演示身份验证与令牌检查，而不要求创建交互式桌面进程。是否允许这次登录，取决于被验证的账户在本机是否获授 `SeNetworkLogonRight`（从网络访问此计算机）。如果同一账户也适用 `SeDenyNetworkLogonRight`，拒绝优先。这里检查的是被验证账户的登录权利，不是调用者令牌中的特权。其他登录类型适用各自的登录权利及策略。参见 Microsoft 的[网络登录拒绝策略](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/deny-access-to-this-computer-from-the-network)。
 
 > **注意**
 >
-> 默认情况下，`LsaLogonUser` 不允许在物理控制台以外的场景中使用空密码账户进行身份验证。如果尝试使用空密码账户执行该命令，调用会失败。
+> 如果目标计算机启用了[使用空密码的本地账户只允许进行控制台登录](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/accounts-limit-local-account-use-of-blank-passwords-to-console-logon-only)策略，本例中的本地账户不能用空密码完成 `Network` 登录。这是对本地账户的策略限制，不是 `LsaLogonUser` 对所有账户一概施加的限制；这项策略不影响物理控制台登录，也不适用于域账户。
 
 登录类型会影响登录会话的建立方式、令牌类型以及后续凭据处理，但不能把它理解为只负责选择主令牌或模拟令牌。Microsoft 对 LsaLogonUser 明确说明：Interactive 和 Batch 会生成主令牌，Network 会生成模拟令牌；其他类型的具体行为还应结合相应登录路径理解。表 12-5 总结常见行为，不应被当作所有 Windows 版本和所有身份验证包都必须遵守的无例外映射。主令牌与模拟令牌也可在满足访问权限和模拟级别要求时通过复制或转换得到。
 
@@ -4171,8 +4171,6 @@ LogonId           UserName         LogonType SessionId
 | CachedInteractive | 主令牌 | 使用本机缓存的域登录信息完成适用的交互式登录，不代表完成在线域控制器或 KDC 认证。 |
 
 **注意：** 上表描述的是典型登录语义，而不是仅由登录类型决定的全部安全结果。令牌中的组、特权、完整性级别和会话信息还取决于账户、认证包、本机策略及登录流程。
-
-还要区分“登录类型”和“登录会话中是否保留可重用凭据”。例如，Network 登录通常不会在目标计算机的 LSA 登录会话中保留可供再次向其他网络资源认证的用户凭据；NetworkCleartext、Batch、Service 和 RemoteInteractive 等场景则可能保留可重用凭据，具体形式可能是密码、密码哈希或 Kerberos 票据。NewCredentials 会为出站连接使用另一组凭据，而不改变本地令牌所代表的用户身份。缓存交互式登录则是使用本机缓存完成登录，并不表示本次登录已经联系域控制器。此处的“保留”描述 LSASS 中登录会话的凭据暴露面，不等于应用程序可以直接读取明文密码。可参阅 Microsoft 的[登录类型与凭据暴露参考](https://learn.microsoft.com/en-us/windows-server/identity/securing-privileged-access/reference-tools-logon-types)。
 
 还要区分“登录类型”和“登录会话中是否保留可重用凭据”。例如，Network 登录通常不会在目标计算机的 LSA 登录会话中保留可供再次向其他网络资源认证的用户凭据；NetworkCleartext、Batch、Service 和 RemoteInteractive 等场景则可能保留可重用凭据，具体形式可能是密码、密码哈希或 Kerberos 票据。NewCredentials 会为出站连接使用另一组凭据，而不改变本地令牌所代表的用户身份。缓存交互式登录则是使用本机缓存完成登录，并不表示本次登录已经联系域控制器。此处的“保留”描述 LSASS 中登录会话的凭据暴露面，不等于应用程序可以直接读取明文密码。可参阅 Microsoft 的[登录类型与凭据暴露参考](https://learn.microsoft.com/en-us/windows-server/identity/securing-privileged-access/reference-tools-logon-types)。
 
