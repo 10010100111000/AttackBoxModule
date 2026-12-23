@@ -27,7 +27,7 @@ try {
   assert.match(await desktop.locator("main h1").first().innerText(), /modern solutions for growing your business/i);
   assert.equal(await desktop.locator("#services").count(), 1);
   assert.equal(await desktop.locator("#pricing").count(), 1);
-  assert.ok(await desktop.locator(".brand-logo").evaluate((element) => element.complete && element.naturalWidth > 0), "original Cozy Hosting logo must load");
+  assert.ok(await desktop.locator("#header .brand-logo").evaluate((element) => element.complete && element.naturalWidth > 0), "original Cozy Hosting logo must load");
   assert.ok(await desktop.locator(".hero-image").evaluate((element) => element.complete && element.naturalWidth > 0), "original hero illustration must load");
   assert.equal(await desktop.locator(".service-image").count(), 3);
   assert.equal(await desktop.locator(".plan-image").count(), 4);
