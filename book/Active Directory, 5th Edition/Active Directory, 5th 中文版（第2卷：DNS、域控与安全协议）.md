@@ -2818,9 +2818,7 @@ Web 应用使用自身服务账户连接数据库时，数据库看到的是应�
 
 2. 选择"信任此计算机以委派给指定服务"。
 
-   > **警告**：图 10-9 中所示的"信任此计算机以委派给任何服务(仅 Kerberos)"选项称为*无约束委派( Unconstrained Delegation )*。这是 Windows 2000 中唯一受支持的选项，极其危险。如果启用此选项，前端服务可以将经过身份验证的用户模拟到网络上的任何服务！
-
-   未经全面的风险评估，不应使用无约束委派。
+   图 10-9 中的“信任此计算机以委派给任何服务（仅 Kerberos）”选项启用*无约束委派（Unconstrained Delegation）*。Windows 2000 只支持这种委派模式。启用后，前端服务可以代表已通过身份验证的用户访问网络中的任意服务，委派范围不再受目标 SPN 列表限制；前端主机被攻陷时，攻击者也可能滥用该主机持有的可转发用户 TGT。现代域环境应优先使用传统 KCD 或 RBCD，将委派范围限制在明确授权的后端服务。
 
 3. 单击"添加"，然后单击"用户或计算机"。
 
@@ -3176,7 +3174,7 @@ New-ADServiceAccount `
 - **ServicePrincipalNames**：注册到 gMSA 的 SPN。客户端请求 `HTTP/www.cohovines.com` 服务票据时，KDC 根据该 SPN 定位到 gMSA。
 - **KerberosEncryptionType**：设置账户声明支持的 Kerberos 加密类型。本例选择 AES128 和 AES256。该属性是加密能力标志，不等于实际密钥；客户端、服务端和域控制器仍须支持相应加密类型。
 - **ManagedPasswordIntervalInDays**：指定托管密码的轮换周期。本例设为 30 天，也是默认值。该参数只能在创建账户时设置，创建后不能直接修改；若要改变轮换周期，需要创建新的 gMSA。
-- **PrincipalsAllowedToRetrieveManagedPassword**：设置允许使用该 gMSA 的主机成员资格策略，对应目录中的 `msDS-GroupMSAMembership` 属性。通常应指定包含计算机账户的安全组，而不是把它当作服务访问资源的 ACL。只有获授权的主机才能取得托管密码并以该服务身份运行。
+- **PrincipalsAllowedToRetrieveManagedPassword**：设置允许使用该 gMSA 的主机授权策略，对应目录中的 `msDS-GroupMSAMembership` 属性。应指定包含获授权计算机账户的安全组；该属性控制主机检索托管密码的资格，不是服务访问资源的 ACL。只有获授权的主机才能取得托管密码并以该服务身份运行。
 
 `msDS-GroupMSAMembership` 是单值 NT 安全描述符属性，不是 LDAP `member` 多值链接。目录访问检查依据该安全描述符判断请求主机是否有权检索托管密码。PowerShell 的 `PrincipalsAllowedToRetrieveManagedPassword` 参数用于管理该授权描述符；指定安全组时，组成员资格仍由安全组的 `member` 属性维护，直接指定计算机账户时，授权 ACE 则针对该计算机主体。参见 [MS-ADA2：msDS-GroupMSAMembership](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada2/c651f64d-5e92-4d12-9011-e6811ed306aa)。
 
@@ -3201,7 +3199,7 @@ gMSA 可用于 Windows 服务、IIS 应用程序池和计划任务。安装向�
 
 图 10-13. IIS 应用程序池凭据配置
 
-Microsoft 当前文档明确将 Task Scheduler 列为支持 gMSA 的服务类型。原有资料中“任务计划程序图形界面不支持 MSA”的说法过于绝对；不同 Windows 版本的图形界面在服务账户选择和保存方面可能存在差异。若图形界面无法正确保存托管账户，可以使用 PowerShell 配置任务主体：
+Microsoft 当前文档将 Task Scheduler 列为支持 gMSA 的服务类型。任务计划程序图形界面的服务账户选择和保存行为因 Windows 版本而异；无法通过图形界面正确配置托管账户时，使用 PowerShell 配置任务主体：
 
 ~~~powershell
 $taskAction = New-ScheduledTaskAction -Execute "C:\Scripts\ScheduledBatch.bat"
@@ -3236,7 +3234,7 @@ Task Scheduler 支持使用 gMSA 运行计划任务。注册任务时，主体�
 
 **CVE-2025-53779（BadSuccessor）：dMSA 迁移链接的权限边界**
 
-dMSA 随 Windows Server 2025 引入后，CVE-2025-53779 揭示了利用 dMSA 迁移链接实施权限提升的风险。Microsoft 于 2025 年 8 月 12 日发布修复。所有可能处理 dMSA Kerberos 请求的 Windows Server 2025 域控制器都必须安装包含该修复的安全更新，例如 KB5063878；Azure Edition 热补丁环境按适用的 KB5064010 更新路径维护。
+dMSA 随 Windows Server 2025 引入后，CVE-2025-53779 揭示了利用 dMSA 迁移链接实施权限提升的风险。Microsoft 于 2025 年 8 月 12 日发布修复。域或林中所有运行 Windows Server 2025 并承担域控制器角色的服务器都必须安装包含该修复的安全更新，例如 KB5063878；Azure Edition 热补丁环境按适用的 KB5064010 更新路径维护。
 
 补丁不会替代目录权限管理。`msDS-GroupMSAMembership` 决定哪些计算机主体获准使用 dMSA；`msDS-ManagedAccountPrecededByLink` 与旧账户上的 `msDS-SupersededManagedAccountLink` 建立新旧服务账户的迁移关联；`msDS-SupersededServiceAccountState` 记录旧账户的替换状态。迁移链接和状态属性不直接授予主机检索 dMSA 秘密的权限，但对这些属性的不当写入会影响 KDC 对迁移关系的判断。应限制 dMSA 对象及相关 OU 的创建和写入权限，并审计 dMSA 创建、迁移链接及状态属性的变更。参见 [Microsoft Security Response Center：CVE-2025-53779](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-53779)、[KB5063878：Windows Server 2025 安全更新](https://support.microsoft.com/en-us/servicing/os/windows-server/2025/08/august-12-2025-kb5063878-os-build-26100-4946)、[KB5064010：Windows Server 2025 Hotpatch](https://support.microsoft.com/en-us/servicing/os/hotpatch/windows-server-2025/2025/august-12-2025-hotpatch-kb5064010-os-build-26100-4851) 和 [Microsoft：Schema updates in Windows Server](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/schema-updates)。
 
@@ -3294,7 +3292,7 @@ $params = @{
 New-ADServiceAccount @params
 ~~~
 
-随后，将允许使用该 dMSA 的计算机账户加入其主机授权范围（由 `msDS-GroupMSAMembership` 安全描述符表达），并将独立 dMSA 的 `msDS-DelegatedMSAState` 状态属性设为 `3`。注意：`3` 是独立创建 dMSA 时使用的状态值；服务账户迁移流程会将状态设为 `1`（迁移开始），完成后设为 `2`（迁移完成）：
+随后，将允许使用该 dMSA 的计算机账户加入其主机授权范围（由 `msDS-GroupMSAMembership` 安全描述符表达），并将独立 dMSA 的 `msDS-DelegatedMSAState` 状态属性设为 `3`。独立创建 dMSA 使用状态值 `3`；服务账户迁移流程则将状态设为 `1`（迁移开始），完成后设为 `2`（迁移完成）：
 
 ~~~powershell
 Set-ADServiceAccount -Identity "svc.CohoWebsite" -PrincipalsAllowedToRetrieveManagedPassword "WEB01$"
