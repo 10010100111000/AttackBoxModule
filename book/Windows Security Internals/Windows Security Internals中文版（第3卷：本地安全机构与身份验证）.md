@@ -3781,6 +3781,8 @@ Windows NT 最初引入了一项称为安全注意序列（Secure Attention Sequ
 
 调用者还必须先取得 LSA 连接句柄。普通调用通常可以通过 `LsaConnectUntrusted` 建立不受信任的连接；需要注册为登录进程时，则使用 `LsaRegisterLogonProcess`，该操作要求调用者具有 `SeTcbPrivilege`。这不意味着每次调用 `LsaLogonUser` 都必须拥有该特权：只有使用子身份验证包、以 `KERB_S4U_LOGON` 请求模拟令牌，或向 `LocalGroups` 参数传入非空值等特定情形才要求 `SeTcbPrivilege`。参见 [Microsoft：LsaLogonUser](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-lsalogonuser) 和 [LsaConnectUntrusted](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-lsaconnectuntrusted)。
 
+**调用者不需要 `SeCreateTokenPrivilege`。** 第 4 章介绍的 `NtCreateToken` 是内核创建 Token 对象的底层系统调用，它要求发起该系统调用的安全上下文具备 `SeCreateTokenPrivilege`。但普通应用程序调用 `LsaLogonUser` 时，并不是自己直接调用 `NtCreateToken`；LSA/LSASS 在受信任的服务上下文中处理登录请求，并在内部创建登录会话和令牌。因此，必须区分“LSASS 创建令牌所需的内部特权”与“应用程序调用登录 API 所需的权限”。`SeTcbPrivilege` 也只适用于上文列出的特定 LSA 操作，不是每次登录的通用前置条件。
+
 API 使用登录类型（Logon Type）区分不同的身份验证场景。表 12-1 列出了应用程序最常使用的登录类型。
 
 | 登录类型 | 描述 |
@@ -4131,9 +4133,9 @@ LUID
 
 首先查询当前主令牌的身份验证 ID，然后查询新令牌的起源 ID。输出表明两者相同。
 
-不过，模拟该令牌仍有一个限制：如果被验证的用户属于 Administrators 组，而身份验证使用的登录类型不是 `Interactive`，命令就不会返回经过 UAC 筛选的令牌，而是返回一个具有高完整性级别的管理员令牌。高完整性级别会阻止中等完整性级别的进程模拟该令牌。
+不过，模拟该令牌仍有一个限制：如果被验证的用户属于 Administrators 组，而身份验证使用的登录类型不是 `Interactive`，此路径不会像交互式登录那样返回一对 UAC 链接令牌；它可能返回一个未经过筛选、具有高完整性级别的管理员令牌。高完整性级别本身就会阻止中等完整性级别的进程模拟该令牌。
 
-由于返回的令牌句柄具有写访问权限，可以先将令牌的完整性级别降低为中等，再尝试模拟。代码清单 12-6 展示了这一过程。
+由于返回的令牌句柄具有写访问权限，可以在受控实验中将令牌的完整性级别降低为中等，再测试模拟结果。代码清单 12-6 展示了这一过程。这里要与第 4 章的模拟检查顺序一起阅读：完整性级别检查与 UAC 提升标志检查是两个独立条件。如果目标令牌还带有提升标志，而调用者主令牌没有相应提升状态，那么仅降低完整性级别仍不足以通过后续检查。本例的 `Test-NtTokenImpersonation` 结果只说明该次令牌没有被提升标志检查拒绝，不能推广为“降低完整性级别即可模拟任意管理员令牌”。
 
 ~~~
 PS> Get-NtTokenIntegrityLevel -Token $token
