@@ -6,6 +6,7 @@ category: Linux Privilege Escalation
 tags:
   - SQLi
   - Command Injection
+  - File Upload
   - SNMP
   - SSH
   - SUID
@@ -16,7 +17,7 @@ tags:
 
 将 `panda.ttp` 映射到目标 IP，从全新目标开始完成侦察，进入内部监控控制台，取得 Web 阶段的记录；随后利用监控平台的事件处理功能取得 Matt 的执行身份，再建立稳定的 SSH 会话，调查本地维护程序的执行边界，最终取得 Root。
 
-**初始入口：** `http://<TARGET_IP>:80/`。将公开站点主机名映射到目标地址：
+将公开站点主机名映射到目标地址；其余入口请从目标服务侦察中自行发现：
 
 ~~~text
 <TARGET_IP> panda.ttp
