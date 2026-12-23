@@ -51,9 +51,9 @@ match: trim
 ~~~quiz
 title: 文件写入拒绝状态
 kind: question
-prompt: 使用有效账户提交 PUT，但服务器的只读方法策略拒绝写入时，返回的 HTTP 状态码是什么？
-answer: "403"
-hint: 区分缺少身份认证与已认证但不允许执行写操作的响应。
+prompt: 使用有效账户提交 PUT，但服务器的只读方法策略拒绝该方法时，返回的 HTTP 状态码是什么？
+answer: "405"
+hint: 这是服务器明确拒绝不允许的 HTTP 方法，而不是文件系统写入失败。
 match: trim
 ~~~
 

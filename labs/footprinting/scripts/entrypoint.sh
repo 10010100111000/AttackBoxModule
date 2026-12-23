@@ -319,14 +319,12 @@ cat > /etc/apache2/sites-available/000-default.conf <<'EOF'
     ServerName webdav.northstar.ttp
     DocumentRoot /srv/webdav
     DavLockDB /var/lib/dav/lockdb
+    AllowMethods GET HEAD OPTIONS PROPFIND
     <Directory "/srv/webdav">
         Options -Indexes
         AllowOverride None
         Dav On
         Require all granted
-        <LimitExcept GET HEAD OPTIONS PROPFIND>
-            Require all denied
-        </LimitExcept>
     </Directory>
     <Directory "/srv/webdav/private">
         AuthType Basic
@@ -334,15 +332,12 @@ cat > /etc/apache2/sites-available/000-default.conf <<'EOF'
         AuthBasicProvider file
         AuthUserFile /etc/apache2/webdav.htpasswd
         Require valid-user
-        <LimitExcept GET HEAD OPTIONS PROPFIND>
-            Require all denied
-        </LimitExcept>
     </Directory>
     ErrorLog ${APACHE_LOG_DIR}/error.log
     CustomLog ${APACHE_LOG_DIR}/access.log combined
 </VirtualHost>
 EOF
-a2enmod dav dav_fs auth_basic authn_file authz_user >/dev/null
+a2enmod dav dav_fs auth_basic authn_file authz_user allowmethods >/dev/null
 apache2ctl configtest
 cat > /etc/supervisor/conf.d/footprinting.conf <<'EOF'
 [unix_http_server]

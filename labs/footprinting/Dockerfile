@@ -13,7 +13,7 @@ RUN apt-get update \
  && test -x /usr/sbin/efingerd \
  && test -x /usr/sbin/freeradius \
  && test -x /usr/sbin/ngircd \
- && a2enmod dav dav_fs auth_basic authn_file authz_user \
+ && a2enmod dav dav_fs auth_basic authn_file authz_user allowmethods \
  && rm -rf /var/lib/apt/lists/* /var/www/html/* \
  && useradd --create-home --shell /bin/bash test \
  && echo 'test:123456' | chpasswd \
