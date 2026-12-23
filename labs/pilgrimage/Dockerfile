@@ -64,8 +64,6 @@ RUN set -eux; \
     chmod 0755 /var/www /var/www/pilgrimage.htb; \
     chmod 0750 /var/www/pilgrimage.htb/tmp; \
     chmod 0775 /var/www/pilgrimage.htb/shrunk; \
-    setfacl -m u:emily:rwx /var/www/pilgrimage.htb/shrunk; \
-    setfacl -d -m u:emily:rwx /var/www/pilgrimage.htb/shrunk; \
     rm -f /etc/nginx/sites-enabled/default; \
     php -v | grep -q '^PHP 7[.]4[.]'; \
     binwalk --help >/dev/null
@@ -91,9 +89,8 @@ RUN set -eux; \
     chmod -R a+rX /var/www/pilgrimage.htb/.git; \
     chown www-data:www-data /var/www/pilgrimage.htb/tmp /var/www/pilgrimage.htb/shrunk; \
     chmod 0750 /var/www/pilgrimage.htb/tmp; \
-    chmod 0775 /var/www/pilgrimage.htb/shrunk; \
-    setfacl -m u:emily:rwx /var/www/pilgrimage.htb/shrunk; \
-    setfacl -d -m u:emily:rwx /var/www/pilgrimage.htb/shrunk; \
+    chown www-data:emily /var/www/pilgrimage.htb/shrunk; \
+    chmod 2775 /var/www/pilgrimage.htb/shrunk; \
     sqlite3 /var/db/pilgrimage < /opt/pilgrimage/schema.sql; \
     chown www-data:www-data /var/db/pilgrimage; \
     chmod 0640 /var/db/pilgrimage; \
