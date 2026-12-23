@@ -5478,6 +5478,8 @@ STATUS_ACCESS_DENIED               ReadControl  Property Z
 
 当我们再次执行访问检查，这次带有ResultList参数时，我们会收到一个访问检查结果列表❺。顶层对象条目仍然表明拒绝访问，但属性集1及其子项获得了访问权限❻。这个结果对应于图7-6中显示的树。还要注意，被拒绝访问的条目并未显示空的授予访问权限；相反，它们表明如果请求成功，ReadControl访问权限本应获得。这是访问检查在底层实现方式的一个产物，几乎肯定不应被使用。
 
+**与 AD DS 规范的边界：** 本节代码用于解释 `ObjectType` GUID 与对象类型树如何影响访问掩码，并不是 AD DS 目录操作授权算法的完整复刻。AD DS 还定义了无 `ObjectType` GUID 时对象允许/拒绝 ACE 的处理方式、授权结果向祖先节点的汇总，以及控制访问权和验证写入的独立检查规则。尤其是无 GUID 的对象 ACE 不能当作“找不到对象类型节点”而忽略：在 AD DS 中，它按相应普通 Allow 或 Deny 规则处理。第 11 章会结合目录服务的规则继续说明。完整算法参见 [MS-DTYP：Access Check Algorithm Pseudocode](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/4f1bbcbb-814a-4c70-a11e-2a5b8779a6f9) 与 [MS-ADTS：Checking Object-Specific Access](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/3da5080d-de25-4ac8-9f2b-982709253dfb)。
+
 #### 中央访问策略
 
 中央访问策略（Central Access Policy，CAP）是动态访问控制（Dynamic Access Control，DAC）的一部分，主要用于在企业文件服务器上集中管理文件和文件夹的授权要求。CAP 与相关规则存储在 Active Directory Domain Services（AD DS）中，再通过组策略部署到支持 DAC 的文件服务器。资源通过安全描述符中的作用域策略 ID ACE 指向需要应用的 CAP。
