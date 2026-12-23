@@ -496,6 +496,7 @@ def main():
         assert "source /app/venv/bin/activate" in bashrc, bashrc
         root_cron = run(edwards, "cat /etc/cron.d/socket-agile-root")
         assert "/bin/bash -lic true" in root_cron, root_cron
+        assert root_cron.strip().endswith("true") and "\\n" not in root_cron, root_cron
         runner_cron = run(edwards, "cat /etc/cron.d/socket-agile-runner")
         assert "runner /bin/bash /app/test_and_update.sh" in runner_cron, runner_cron
 
