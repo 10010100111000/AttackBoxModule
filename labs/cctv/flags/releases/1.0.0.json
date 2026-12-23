@@ -5,7 +5,7 @@
     {
       "id": "web",
       "value": "TTP{cctv_web_monitor_notes_8e4d6f2a}",
-      "location": "zm.Config.Value where Config.Name='SV_MAINTENANCE_REFERENCE'"
+      "location": "zm.Events.Notes where Events.Name='Archived maintenance review'"
     },
     {
       "id": "user",
