@@ -161,6 +161,15 @@ SQL
 /usr/sbin/sshd
 if [ -x /etc/init.d/pandora_server ]; then /etc/init.d/pandora_server start; fi
 
+# Start Apache before probing its API. The previous order waited for an API
+# served by Apache while Apache itself was only exec'd after this script ended.
+if [ "\${1:-}" = "apache2-foreground" ]; then
+    setpriv --no-new-privs "$@" &
+    APACHE_PID=$!
+else
+    exec "$@"
+fi
+
 # host_check is a one-shot API client followed by the original long sleep.
 # Wait for the real Console API before launching it; otherwise an early boot
 # race makes the original utility exit and removes its process from the SNMP MIB.
@@ -179,6 +188,8 @@ if [ "$api_ready" -ne 1 ]; then
     echo 'Pandora all_agents API did not become ready for host_check' >&2
     tail -n 80 /var/log/pandora/host_check.log 2>/dev/null || true
     tail -n 80 /var/log/pandora/pandora_server.error 2>/dev/null || true
+    kill "$APACHE_PID" 2>/dev/null || true
+    wait "$APACHE_PID" 2>/dev/null || true
     exit 1
 fi
 
@@ -188,7 +199,4 @@ setpriv --reuid=daniel --regid=daniel --init-groups env \
     /usr/local/bin/host_check -u daniel -p "$DANIEL_PASSWORD" \
     >/var/log/pandora/host_check.log 2>&1 &
 
-if [ "${1:-}" = "apache2-foreground" ]; then
-    exec setpriv --no-new-privs "$@"
-fi
-exec "$@"
+wait "$APACHE_PID"
