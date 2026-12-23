@@ -28,9 +28,10 @@ archive_hash="$(cat /etc/footprinting/redis-archive.sha256)"
 # The target image deliberately removes redis-cli. Seed Redis with native RESP
 # over a local socket, authenticating as the non-network-exposed bootstrap ACL.
 exec 3<>/dev/tcp/127.0.0.1/6379
-printf '*3\r\n$4\r\nAUTH\r\n$9\r\nbootstrap\r\n$15\r\nbootstrap-secret\r\n' >&3
+printf '*3\r\n$4\r\nAUTH\r\n$9\r\nbootstrap\r\n$16\r\nbootstrap-secret\r\n' >&3
 IFS= read -r response <&3
-if [[ "$response" != "+OK"* ]]; then
+response="${response%$'\r'}"
+if [[ "$response" != "+OK" ]]; then
   printf 'Redis bootstrap AUTH failed: %s\n' "$response" >&2
   exit 1
 fi
@@ -41,7 +42,8 @@ redis_set() {
   printf '*3\r\n$3\r\nSET\r\n$%s\r\n%s\r\n$%s\r\n%s\r\n' \
     "${#key}" "$key" "${#value}" "$value" >&3
   IFS= read -r response <&3
-  if [[ "$response" != "+OK"* ]]; then
+  response="${response%$'\r'}"
+  if [[ "$response" != "+OK" ]]; then
     printf 'Redis bootstrap SET failed for %s: %s\n' "$key" "$response" >&2
     exit 1
   fi
@@ -54,6 +56,7 @@ redis_hset() {
   printf '*4\r\n$4\r\nHSET\r\n$%s\r\n%s\r\n$%s\r\n%s\r\n$%s\r\n%s\r\n' \
     "${#key}" "$key" "${#field}" "$field" "${#value}" "$value" >&3
   IFS= read -r response <&3
+  response="${response%$'\r'}"
   if [[ "$response" != ":1" && "$response" != ":0" ]]; then
     printf 'Redis bootstrap HSET failed for %s: %s\n' "$key" "$response" >&2
     exit 1
