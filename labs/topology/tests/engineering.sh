@@ -74,6 +74,37 @@ grep -q 'stripos($texinput, $filterstring)' /var/www/latex/equation.php
 grep -q 'uniqid(rand(), true)' /var/www/latex/equation.php
 grep -q 'pdflatex ' /var/www/latex/equation.php
 grep -q 'convert -density 300' /var/www/latex/equation.php
+grep -Fq "netstat -i | grep enp | tr -s ' ' | cut -d ' ' -f3,7 >> /opt/gnuplot/netdata.dat" /opt/gnuplot/getdata.sh
+grep -Fq "plot '/opt/gnuplot/loaddata.dat'" /opt/gnuplot/loadplot.plt
+grep -Fq "plot '/var/www/gnuplot/netdata.dat'" /opt/gnuplot/networkplot.plt
+expected_netdata="$(cat <<'EOF'
+15877 27855
+16248 28281
+16284 28365
+16653 28610
+17011 28978
+17454 29478
+17787 29725
+17997 29903
+18330 30138
+18784 30431
+EOF
+)"
+expected_loaddata="$(cat <<'EOF'
+0.08
+0.06
+0.03
+0.02
+0.05
+0.11
+0.07
+0.04
+0.02
+0.01
+EOF
+)"
+test "$(head -n 10 /opt/gnuplot/netdata.dat)" = "$expected_netdata"
+test "$(head -n 10 /opt/gnuplot/loaddata.dat)" = "$expected_loaddata"
 if grep -q 'set -e' /opt/gnuplot/getdata.sh; then echo "getdata.sh must preserve original non-fatal grep behavior" >&2; exit 1; fi
 if command -v lsattr >/dev/null 2>&1 && command -v chattr >/dev/null 2>&1; then
     attr="$(lsattr -d /opt/gnuplot/getdata.sh | awk '{print $1}')"
