@@ -22,7 +22,7 @@ test -s /tmp/cctv-rtsp-codec.txt
 test "$(docker exec "$CONTAINER" mysql --protocol=socket -uroot -N -e "SELECT COUNT(*) FROM zm.Users WHERE Username IN ('admin','mark','superadmin')")" = "3"
 test "$(docker exec "$CONTAINER" mysql --protocol=socket -uroot -N -e "SELECT COUNT(*) FROM zm.Monitors WHERE Name='CAM 01'")" = "1"
 test "$(docker exec "$CONTAINER" mysql --protocol=socket -uroot -N -e "SELECT COUNT(*) FROM zm.Events WHERE Archived=1 AND Name='Archived maintenance review'")" = "1"
-test "$(docker exec "$CONTAINER" mysql --protocol=socket -uroot -N -e "SELECT COUNT(*) FROM zm.Event_Data WHERE EventId=999999 AND Data='TTP{cctv_web_monitor_notes_8e4d6f2a}'")" = "1"
+test "$(docker exec "$CONTAINER" mysql --protocol=socket -uroot -N -e "SELECT COUNT(*) FROM zm.Event_Data WHERE EventId=999999 AND MonitorId=1 AND FrameId=1 AND Data='TTP{cctv_web_monitor_notes_8e4d6f2a}'")" = "1"
 test "$(docker exec "$CONTAINER" mysql --protocol=socket -uroot -N -e "SELECT COUNT(*) FROM zm.Events WHERE Id=999999")" = "0"
 test "$(docker exec "$CONTAINER" mysql --protocol=socket -uroot -N -e "SELECT SUM(APIEnabled) FROM zm.Users")" = "0"
 test "$(docker exec "$CONTAINER" mysql --protocol=socket -uroot -N -e "SELECT COUNT(*) FROM zm.Tags WHERE Name='Migration Review'")" = "1"
