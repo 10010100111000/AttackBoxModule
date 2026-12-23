@@ -4556,9 +4556,9 @@
         "information_disclosure.chain-credential",
         "service_pivot.ssh-credential"
       ],
-      "lab_ci_status": "unverified",
+      "lab_ci_status": "full_chain_ci",
       "evidence": "https://0xdf.gitlab.io/2024/03/02/htb-cozyhosting.html",
-      "note": "三道累计 Challenge；Web Flag 是 TTP 额外维护记录检查点，原版 HTB 仅有 User/Root。PR 最终提交的全新构建、桌面/移动端浏览器、Actuator 会话接管、Web/User/Root 独立玩家链及重启持久性验收待当前 main 基线上的 CI 通过后登记。",
+      "note": "PR #399 最终提交 Run #140 完整通过：全新目标构建/启动、桌面与移动端 Playwright、原版 13 张 JAR 图片资源、ECharts/通知菜单、Actuator 会话披露与 kanderson 接管、TTP Web 维护记录 Flag、Bash 命令注入、JAR/数据库凭据提取、bcrypt 离线恢复、SSH josh/User Flag、sudo SSH ProxyCommand/Root Flag，以及 PostgreSQL/会话/维护记录重启持久性。三道累计 Challenge 独立起步；Web Flag 为 TTP 教学扩展，原版仅 User/Root。",
       "variant_profile": {
         "technology": "Ubuntu 22.04, nginx, Java 17, Spring Boot 3.0.2, Spring Session JDBC, Actuator, PostgreSQL 14, OpenSSH",
         "initial_discovery": "公开 Cozy Hosting 网站及可访问的 Spring Boot Actuator 端点",
@@ -4568,7 +4568,7 @@
         "confidence": "single_target_cumulative_web_user_root_player_e2e_and_restart_persistence_passed"
       },
       "skill_mapping_stage": "single_target_cumulative_web_user_root_player_e2e_and_restart_persistence_passed",
-      "e2e_ci_status": "configured",
+      "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/cozyhosting-e2e.yml",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
@@ -4583,7 +4583,9 @@
       },
       "source_lock": "labs/htb-cozyhosting/SOURCE-LOCK.md",
       "source_url": "https://www.hackthebox.com/machines/cozyhosting",
-      "writeup_url": "https://0xdf.gitlab.io/2024/03/02/htb-cozyhosting.html"
+      "writeup_url": "https://0xdf.gitlab.io/2024/03/02/htb-cozyhosting.html",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51293785154",
+      "e2e_ci_commit": "0db779b8efff4449c76b218d4b5cebab8c8f5a77"
     }
   ],
   "backlog": [
