@@ -6846,7 +6846,7 @@ S4U2Proxy 请求必须附带一张代表用户、面向前端服务自身的证�
 
 历史上的 Windows RBCD 实现曾允许某些非可转发的 S4U2Self 票据进入资源端委派路径。CVE-2020-16996 更新为域控制器增加了 `NonForwardableDelegation` 强制检查；在更新后的 Windows Server 2012 及更高版本域控制器上，除非管理员显式禁用该检查，KDC 会拒绝非 `FORWARDABLE` 的 S4U2Proxy 证据票据，并返回 `KRB-ERR-BADOPTION` 与 `STATUS_ACCOUNT_RESTRICTION`。因此，不能把旧版 RBCD 的非可转发票据兼容行为当作当前通用规则。所有域控制器应保持一致更新和强制模式；具体版本与注册表兼容行为见《Active Directory》第2卷第10章、[Microsoft KB4577252：CVE-2020-16996 的 RBCD / Protected Users 保护部署](https://support.microsoft.com/en-us/servicing/os/windows-server/2020/12/kb4577252-managing-deployment-of-rbcd-protected-user-changes-for-cve-2020-16996) 及 [MS-SFU：Appendix A Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/a47e0084-d6c3-40ba-8c3c-f1eeb3d85ecf)。
 
-`AccountNotDelegated`（`USER_NOT_DELEGATED`）和 Protected Users 组成员资格仍然限制用户身份被委派。RBCD 的资源端 ACE 不会覆盖用户的禁止委派状态；在当前强制检查下，用户无法获得可用于 S4U2Proxy 的非可转发证据票据时，KDC 不会签发后端服务票据。
+`AccountNotDelegated`（`USER_NOT_DELEGATED`）和 Protected Users 组成员资格仍然限制用户身份被委派。RBCD 的资源端 ACE 不会覆盖用户的禁止委派状态；在当前强制检查下，如果用户只能获得非可转发证据票据，KDC 就不会签发后端服务票据。
 
 ###### PAC 中的身份断言与委派审计信息
 
