@@ -40,6 +40,7 @@ curl -fsS --max-time 20 -c "$tmp/cookies" -b "$tmp/cookies" --get \
 curl -fsS --max-time 20 -b "$tmp/cookies" -H 'Host: pandora.panda.ttp' \
   "$base/index.php?sec=estado&sec2=operation/agentes/estado_agente" -o "$tmp/matt.html"
 grep -qi 'logout' "$tmp/matt.html"
+grep -qi 'matt' "$tmp/matt.html"
 
 perform_event() {
   local command="$1"
