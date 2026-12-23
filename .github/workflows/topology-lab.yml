@@ -27,6 +27,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate immutable Flags and Challenge answers
         run: |
+          python3 -m json.tool labs/topology/flags/releases/0.1.0.json > /dev/null
+          python3 -m json.tool labs/topology/source-lock.json > /dev/null
           python3 scripts/generate_topology_release.py --version 0.1.0 --check
           python3 -m py_compile scripts/generate_topology_release.py labs/topology/tests/acceptance.py
       - name: Build target image

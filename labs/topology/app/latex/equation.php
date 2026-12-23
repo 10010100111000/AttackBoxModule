@@ -5,12 +5,12 @@ if (isset($_GET['eqn'])) {
     $filterstrings = array("\\begin","\\immediate","\\usepackage","\\input","\\write","\\loop","\\include","\\@","\\while","\\def","\\url","\\href","\\end");
     foreach ($filterstrings as $filterstring) {
         if (stripos($texinput, $filterstring) !== FALSE) {
-            $texinput = "\\$Illegal command detected. Sorry.\\$";
+            $texinput = "\$Illegal command detected. Sorry.\$";
             break;
         }
     }
     if (strlen($texinput) >= 200) {
-        $texinput = "\\$Input too long. Sorry.\\$";
+        $texinput = "\$Input too long. Sorry.\$";
     }
 
     // texfile content, insert default header and user input
