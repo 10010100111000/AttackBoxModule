@@ -25,7 +25,7 @@ login_with_operator() {
 
     if [[ "$expected" == "success" ]]; then
         test "$status" = "302"
-        grep -qi '^Location: /home.php' "$headers"
+        grep -qi '^Location: home.php' "$headers"
         curl -fsS -b "$jar" -H 'Host: staging-order.mango.ttp' \
             "$target/home.php" | grep -q 'TTP{mngowebx7k2p4q6r}'
     else
