@@ -24,7 +24,7 @@ static int check_console(void) {
     }
     const char request[] =
         "GET /pandora_console/ HTTP/1.0\r\n"
-        "Host: pandora.panda.htb\r\n"
+        "Host: pandora.panda.ttp\r\n"
         "Connection: close\r\n\r\n";
     (void)send(fd, request, sizeof(request) - 1, 0);
     char response[128];
