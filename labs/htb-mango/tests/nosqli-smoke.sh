@@ -27,7 +27,7 @@ login_with_operator() {
         test "$status" = "302"
         grep -qi '^Location: home.php' "$headers"
         curl -fsS -b "$jar" -H 'Host: staging-order.mango.ttp' \
-            "$target/home.php" | grep -q 'TTP{mngowebx7k2p4q6r}'
+            "$target/home.php" | grep -q 'TTP{mango2c4d6f7k3p5}'
     else
         test "$status" = "200"
         ! grep -qi '^Location: /home.php' "$headers"
