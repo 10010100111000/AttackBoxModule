@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -96,7 +95,7 @@ public class CozyHostingApp {
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/index", "/login", "/logout", "/css/**",
                     "/webjars/**", "/actuator/**", "/error", "/favicon.ico").permitAll()
-                .requestMatchers("/admin", "/addhost", "/executessh").authenticated()
+                .requestMatchers("/admin", "/executessh").authenticated()
                 .anyRequest().permitAll())
             .exceptionHandling(ex -> ex.authenticationEntryPoint(
                 new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
@@ -147,45 +146,16 @@ class CozySiteController {
 
     @GetMapping("/admin")
     public String admin(Authentication authentication, Model model) {
-        List<Map<String, Object>> hosts = jdbc.queryForList(
-            "SELECT hostname, username, status, maintenance_note, created_at FROM hosts ORDER BY id"
+        String maintenanceNote = jdbc.queryForObject(
+            "SELECT maintenance_note FROM hosts WHERE hostname = ? AND username = ?",
+            String.class,
+            "localhost",
+            "kanderson"
         );
         model.addAttribute("displayName",
             "kanderson".equals(authentication.getName()) ? "K. Anderson" : authentication.getName());
-        model.addAttribute("managedHostCount", hosts.size());
-        model.addAttribute("scheduledCount",
-            jdbc.queryForObject("SELECT COUNT(*) FROM hosts WHERE status = 'Scheduled'", Integer.class));
-        model.addAttribute("pendingCount",
-            jdbc.queryForObject("SELECT COUNT(*) FROM hosts WHERE status = 'Pending'", Integer.class));
-        model.addAttribute("hosts", hosts);
+        model.addAttribute("maintenanceNote", maintenanceNote);
         return "admin";
-    }
-
-    @GetMapping("/addhost")
-    public String addHostPage() {
-        return "addhost";
-    }
-
-    @PostMapping("/addhost")
-    public String addHost(
-        @RequestParam("hostname") String hostname,
-        @RequestParam("username") String username,
-        RedirectAttributes redirect
-    ) {
-        if (!HOST_PATTERN.matcher(hostname).matches()) {
-            redirect.addAttribute("error", "Invalid hostname!");
-            return "redirect:/addhost";
-        }
-        if (username.chars().anyMatch(Character::isWhitespace)) {
-            redirect.addAttribute("error", "Username can't contain whitespaces!");
-            return "redirect:/addhost";
-        }
-        jdbc.update(
-            "INSERT INTO hosts (hostname, username, status, maintenance_note) VALUES (?, ?, 'Pending', '')",
-            hostname, username
-        );
-        redirect.addAttribute("success", "Host added to the maintenance inventory.");
-        return "redirect:/admin";
     }
 
     @PostMapping("/executessh")
