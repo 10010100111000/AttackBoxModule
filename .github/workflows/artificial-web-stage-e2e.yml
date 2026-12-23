@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: artificial-web-stage-player-e2e-${{ github.ref }}
+  group: artificial-web-stage-player-e2e-${{ github.ref }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
