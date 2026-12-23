@@ -23,11 +23,12 @@ This file records the original machine's observable components and the behavior 
 
 ## Original service topology
 
-- `heal.ttp`: React resume-builder frontend rooted at `/home/ralph/resume-builder`.
-- `api.heal.ttp`: Rails API rooted at `/home/ralph/resume-builder/api`; its SQLite database is under `api/storage` and exports are under `api/private/exports`.
-- `take-survey.heal.ttp`: LimeSurvey 6.6.4.
+- `heal.ttp`: React resume-builder frontend rooted at `/home/ralph/resume-builder`, served by React Scripts on loopback port 3000.
+- `api.heal.ttp`: Rails API rooted at `/home/ralph/resume-builder/api`, served by Puma on loopback port 3001; its SQLite database is under `api/storage` and exports are under `api/private/exports`.
+- `take-survey.heal.ttp`: LimeSurvey 6.6.4. Original Nginx serves PHP through PHP 8.1-FPM; current reconstruction still uses Apache/mod_php behind Nginx and this is a known stack difference.
 - Public ports: HTTP 80 and SSH 22.
-- Internal services: PostgreSQL and Consul Agent API on loopback.
+- Internal services: PostgreSQL on loopback 5432 and Consul Agent API on loopback 8500.
+- Original Consul catalog includes `Heal React APP`, `PostgreSQL`, `Ruby API service`, and `consul`; matching service registrations have now been added to the reconstruction.
 
 ## Intended player path
 
@@ -48,9 +49,10 @@ This file records the original machine's observable components and the behavior 
 - Preserve the real Consul 1.19.2 Agent API, legacy ACL datacenter/default-policy behavior, exposed gossip key, `service/register` endpoint, `Check.Args` execution, and service deregistration. Do not replace it with a mock API, direct `check/register` shortcut, scheduled shell script, or synthetic SUID shortcut.
 - The original Consul configuration uses `datacenter = "server1"` and `acl_datacenter = "heal-server"`. Preserve this mismatch while validating the unauthenticated Agent API path; startup warnings about ACL token resolution are not, by themselves, proof that the original exploit path is broken.
 - The original SQLite `users` schema has `fullname`, `username`, and `is_admin`; it also has a `token_blacklists` table. The reconstruction now uses those original fields, restores the blacklist table, and exposes logout with token invalidation.
+- Original process and Nginx evidence place React Scripts on loopback port 3000 and Puma on loopback port 3001. The current reconstruction's upstream ports have been aligned to that mapping.
 - The original React bundle uses React/ReactDOM 18.3.1, React Router 6.24.1, React Scripts 3.0.1, and Axios 1.7.2. These dependency versions are pinned in both the package manifest and the generated lockfile. Its source map identifies `App`, `Error`, `Home`, `Profile`, `ResumeForm`, and `TakeSurvey`; the frontend restores those pages, React Router navigation, API-backed profile/resume loading, and logout.
 - The User account is `ron`; the Rails/LimeSurvey administrator is `ralph`.
-- The original survey ID is `552933`; the reconstruction now pins that ID.
+- The original survey ID is `552933`. Public request evidence shows one free-text response field, `552933X2X2`. The reconstruction currently imports LimeSurvey's multi-question demo survey and only renames it; this is a confirmed content mismatch and remains open.
 - The original HTB machine has User and Root Flags. TryToPwn adds a separate Web checkpoint at the `www-data` PHP-execution stage; this Web Flag is a platform addition, not an original HTB Flag.
 - The `Y1LD1R1M` acceptance fixture is test-only and is not copied into the runtime image. CI verifies the direct PHP file execution through a callback to the external runner, including the effective OS identity, Web checkpoint, and readable LimeSurvey configuration. This is a non-interactive execution proof, not a claim that CI uses the original reverse-shell payload.
 - Each Challenge starts from a fresh copy of the same single-container Lab and accumulates all earlier Flags.
