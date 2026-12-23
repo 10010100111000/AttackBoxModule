@@ -126,22 +126,28 @@
 
 **必须区分：** XPath Injection 与 XXE 是不同根因。可以共享 XML 数据文件和 PHP XML 扩展，但应使用独立业务路由和独立查询代码，不能把两个漏洞混成一个“XML 注入”。
 
-### PHP-07 — 网络诊断 / 连通性检查
+### PHP-07 — 新闻投稿与图片缩略图生成
 
-**真实业务功能：** 管理员检查目标主机连通性、DNS 解析或服务可用性。
+**真实业务功能：** 社区成员投稿新闻/活动，填写标题和正文并上传配图；系统保存投稿后自动生成缩略图，供新闻列表和详情页使用。
 
-**主要漏洞点：**
-- OS Command Injection：用户输入进入 Shell 命令字符串。
-- Shell 语法上下文：引号、空白、分隔符、换行与转义。
-- Blind/Time-based Command Injection：响应不回显执行结果时的可观察差异。
-- 命令输出重定向或异步执行作为进阶场景。
+**参考真实案例：** e107 2.3.5 及更早版本的 `resize_image()` 命令注入（CVE-2026-48997 / GHSA-3j33-c9v4-4p42）。其新闻投稿流程允许符合权限的非管理员上传附件；生成缩略图时，标题的一部分进入目标文件名，随后该路径被拼入 ImageMagick `convert` 命令。原实现对源文件路径做了 Shell 转义，却没有对目标文件名做同等处理；e107 2.3.6 修复了该问题。具体触发还依赖 ImageMagick 模式、附件上传和缩略图等配置条件。
 
-**PHP 运行机制对照：**
-- `exec()`、`system()`、`shell_exec()`、`proc_open()` 的差异。
-- PHP 7.4 的 `proc_open()` 支持数组形式命令参数；数组形式避免 Shell 解释，但不自动消除目标程序自身的参数/选项注入。
-- Command Injection 与 Argument Injection 必须区分：前者利用 Shell 语法，后者是在没有 Shell 注入的情况下改变被调用程序的参数语义。
+**本项目采用方式：** 参考其真实数据流和错误根因，制作精简的新闻投稿/媒体处理页面，不复刻整个 e107 CMS，也不声称当前自制应用就是 e107 CVE 的原版复现。保留有教学意义的条件（普通投稿权限、附件开关、缩略图生成配置、标题到输出文件名的转换），删除与漏洞无关的 CMS 功能。
 
-**页面要求：** 后端必须执行真实系统程序；以非 root Web 用户运行。不要用伪造输出或测试接口代替进程执行。网络诊断页面优先；图片转换/文档转换可作为后续独立 Argument Injection 场景，前提是使用真实工具并证明其参数行为。
+**真实执行链：**
+1. 用户提交新闻标题、正文和一张图片。
+2. PHP 校验并规范化标题，生成服务器端图片文件名。
+3. 图片处理流程调用真实 ImageMagick CLI 生成缩略图。
+4. 文件路径进入 PHP 的进程调用 API，Shell 对命令字符串进行解析。
+5. 正常业务展示新闻投稿状态和生成后的缩略图；不把命令行或“命令注入测试”暴露在页面上。
+
+**主要漏洞点与递进：**
+- 基础：从 HTTP 请求追踪到文件名生成，再追踪到 PHP 命令执行 Sink；理解 Shell 字符串与参数数组的差异。
+- 中级：引号上下文、双引号内仍会发生的 Shell 展开、过滤/规范化不完整，以及只转义一个参数而遗漏另一个参数的错误。
+- 进阶：命令输出不返回 HTTP 响应时的 Blind Command Injection；使用受控、可观察的处理结果/时间差验证，不添加专用假接口。
+- 高级候选：在同一真实媒体处理业务中比较 Shell 命令注入与 Argument Injection；只有确实调用真实工具并证明参数语义可被改变时，才另列 Argument Injection。
+
+**页面要求：** 页面必须像正常新闻投稿和附件上传功能。不能出现 Ping、Traceroute、Shell、命令输入框等明显暗示。必须真实执行 ImageMagick，固定其版本和调用方式；以非 root Web 用户运行。若采用与 e107 相同的漏洞根因，应逐项复现其关键数据流与配置条件；若简化了条件，则明确标记为“受真实案例启发的教学实现”，不冒称 CVE 复刻。
 
 ### PHP-08 — 备份 / 偏好设置恢复
 
@@ -175,7 +181,7 @@
 4. PHP-04 邮件模板预览：Twig SSTI。
 5. PHP-05 XML 订单导入：XXE。
 6. PHP-06 员工目录：XPath Injection。
-7. PHP-07 网络诊断：Command Injection / Blind。
+7. PHP-07 新闻投稿与缩略图生成：从真实业务数据流发现 Command Injection / Blind。
 8. PHP-08 备份恢复：PHP Object Injection / PHAR。
 9. PHP-09 动态规则：Eval Injection，先研究，后决定是否制作。
 
@@ -234,7 +240,7 @@ SQL 专题进入研究时再固定 MariaDB 版本、PDO/MySQLi 的具体调用�
 - PHP proc_open：<https://www.php.net/manual/en/function.proc-open.php>
 - PHP escapeshellarg：<https://www.php.net/manual/en/function.escapeshellarg.php>
 - PHP DOMDocument / libxml：<https://www.php.net/manual/en/class.domdocument.php>
-- PHP Phar Metadata RFC：<https://wiki.php.net/rfc/phar_stop_autoloading_metadata>
+- PHP Phar Metadata RFC：<https://wiki.php.net/rfc/phar_stop_autoloading_metadata>\n- e107 2.3.5 新闻投稿与图片缩略图命令注入修复说明：<https://e107.org/blog/e107-v2-3-6-bootstrap-cms-released.html>\n- e107 2.3.5 原始新闻投稿流程：<https://github.com/e107inc/e107/blob/v2.3.5/submitnews.php>\n- e107 2.3.5 原始图片处理器：<https://github.com/e107inc/e107/blob/v2.3.5/e107_handlers/resize_handler.php>\n- e107 2.3.6 修复后的图片处理器：<https://github.com/e107inc/e107/blob/v2.3.6/e107_handlers/resize_handler.php>\n- NVD CVE-2026-48997：<https://nvd.nist.gov/vuln/detail/cve-2026-48997>
 - PortSwigger File Upload：<https://portswigger.net/web-security/file-upload>
 - PortSwigger SSTI：<https://portswigger.net/web-security/server-side-template-injection>
 - PortSwigger SSTI Research：<https://portswigger.net/research/server-side-template-injection>
