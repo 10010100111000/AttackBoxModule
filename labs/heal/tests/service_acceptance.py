@@ -46,6 +46,10 @@ def main():
 
     agent = json.loads(run("docker", "exec", CONTAINER, "curl", "-fsS", "http://127.0.0.1:8500/v1/agent/self"))
     require("1.19.2" in agent.get("Config", {}).get("Version", ""), "Consul Agent API reports the wrong version")
+    require(
+        agent.get("Config", {}).get("NodeName") == "heal-internal",
+        "Consul Agent node_name does not match the original heal-internal value",
+    )
     run("docker", "exec", CONTAINER, "curl", "-fsS", "http://127.0.0.1:8500/ui/")
     catalog = json.loads(run("docker", "exec", CONTAINER, "curl", "-fsS", "http://127.0.0.1:8500/v1/catalog/services"))
     expected_catalog = {"Heal React APP", "PostgreSQL", "Ruby API service", "consul"}
@@ -147,6 +151,9 @@ def main():
 
     # Internal checks validate placement and permissions only. Flag values are
     # verified exclusively through the external player path in attack_chain.py.
+    bash_meta = run("docker", "exec", CONTAINER, "stat", "-c", "%U:%G %a", "/bin/bash")
+    require(bash_meta == "root:root 755", "Bash must not start with the SUID bit set")
+
     web_meta = run("docker", "exec", CONTAINER, "stat", "-c", "%U:%G %a", "/var/lib/ttp/heal/web.txt")
     user_meta = run("docker", "exec", CONTAINER, "stat", "-c", "%U:%G %a", "/home/ron/user.txt")
     root_meta = run("docker", "exec", CONTAINER, "stat", "-c", "%U:%G %a", "/root/root.txt")
