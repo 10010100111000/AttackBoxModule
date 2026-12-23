@@ -2,7 +2,7 @@
   "schema_version": 1,
   "lab": "htb-mango",
   "version": "1.0.0",
-  "format": "TTP{16-lowercase-alphanumeric}",
+  "format": "TTP{16-lowercase-base32}",
   "flags": {
     "web": "TTP{mngowebx7k2p4q6r}",
     "user": "TTP{mngousr2p4q6r7st}",
