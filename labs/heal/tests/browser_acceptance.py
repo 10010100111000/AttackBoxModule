@@ -27,7 +27,7 @@ def main():
         if page.locator("dd").nth(3).inner_text().strip() != "No":
             raise AssertionError("A newly registered account was incorrectly marked as an administrator")
 
-        page.get_by_role("link", name="Resume").click()
+        page.get_by_role("link", name="Resume", exact=True).click()
         page.get_by_role("heading", name="Build your resume").wait_for(timeout=30000)
         page.get_by_label("Full name").fill("Browser Acceptance")
         page.get_by_label("Email").fill("browser-check@example.test")
