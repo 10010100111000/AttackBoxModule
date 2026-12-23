@@ -4548,34 +4548,52 @@
         "auth_session",
         "service_pivot"
       ],
-      "validated_skills": [],
+      "validated_skills": [
+        "sqli.union",
+        "websockets.message-injection",
+        "file_read.path-traversal",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential",
+        "auth_session.middleware-authorization-bypass",
+        "service_pivot.ssh-credential",
+        "service_pivot.ssh-tunneling",
+        "service_pivot.sudoedit-cve-2023-22809",
+        "service_pivot.cron-privilege-escalation"
+      ],
       "implemented_skills": [
         "sqli.union",
         "websockets.ws-recon",
         "websockets.message-injection",
         "file_read.path-traversal",
         "idor.direct-object-access",
+        "information_disclosure.config-leak",
         "information_disclosure.chain-credential",
-        "auth_session.login-bypass",
-        "service_pivot.ssh-tunneling"
+        "auth_session.middleware-authorization-bypass",
+        "service_pivot.ssh-credential",
+        "service_pivot.ssh-tunneling",
+        "service_pivot.sudoedit-cve-2023-22809",
+        "service_pivot.cron-privilege-escalation"
       ],
-      "lab_ci_status": "partial",
-      "evidence": "Source review of HTB Socket QReader and HTB Agile Superpass public source/behavior. Docker image build, container startup and health checks, and normal QReader/Superpass business flows pass. Full external player-chain E2E remains pending.",
-      "note": "One-container teaching adaptation combining QReader and Superpass. The original machines did not share this attack chain. QReader's desktop-client version check is exposed as a browser action to make WebSocket inspection possible; this is a documented adaptation, not original behavior. Docker build and normal business checks pass; full player-chain E2E has not yet passed.",
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "Source review of HTB Socket QReader and HTB Agile Superpass public source/behavior. Docker build, container startup/health checks, normal QReader/Superpass business flows, and the complete external Web → User → Root player chain passed in https://github.com/10010100111000/AttackBoxModule/actions/runs/51289334021. All three Manifest Flags matched exactly.",
+      "note": "One-container teaching adaptation combining QReader and Superpass. The original machines did not share this attack chain. QReader's desktop-client version check is exposed as a browser action to make WebSocket inspection possible; this is a documented adaptation, not original behavior. Docker build, normal business flows, and the complete external player chain all pass.",
       "variant_profile": {
         "technology": "Debian 12, Flask, SQLite, MariaDB, Nginx, WebSockets, Selenium/Chromium, OpenSSH, sudo 1.9.9",
         "initial_discovery": "Two public sites, qreader.ttp and superpass.ttp; QReader's version service listens on TCP/5789.",
         "key_constraint_or_mechanism": "QReader WebSocket SQL injection and credential reuse; Superpass download path traversal, static Flask session key and IDOR; isolated test database and Chrome DevTools; sudoedit CVE-2023-22809.",
         "attack_path": "QReader WebSocket SQLi -> Superpass QA credential reuse -> file read/session forgery -> corum SSH -> internal Chrome DevTools -> edwards SSH -> sudoedit and root-sourced virtualenv activation.",
         "incremental_learning_value": "Combines two source-reviewed HTB application environments into one target to teach cross-application credential reuse and a multi-identity Linux chain. The combined chain is a TTP teaching adaptation, not a claim about either original machine.",
-        "confidence": "source_reviewed_implementation_committed_build_health_and_normal_business_pass_player_e2e_pending"
+        "confidence": "source_reviewed_implementation_committed_build_health_normal_business_and_full_chain_e2e_verified"
       },
-      "skill_mapping_stage": "source_reviewed_and_implemented_pending_build_and_full_chain_e2e",
-      "e2e_ci_status": "configured",
+      "skill_mapping_stage": "full_chain_web_user_root_e2e_passed",
+      "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/lab-images.yml",
       "challenge_slugs": [
         "socket-agile"
-      ]
+      ],
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51289334021",
+      "e2e_ci_commit": "0dc07e7c6057b6c68351161c28c20c4a8cc19bf1"
     }
   ],
   "backlog": [
