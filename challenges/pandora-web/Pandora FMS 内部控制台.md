@@ -13,7 +13,7 @@ flag: TTP{pandora_console_event_6d3a91b8e4c2750f}
 
 这台主机运行着一套旧版基础设施监控平台。公开网站并不是它真正的管理入口，运维信息散落在主机暴露的服务与内部控制台之间。
 
-从目标地址开始，找到 Pandora FMS 管理界面并取得管理会话。进入正常的事件管理页面，定位维护记录中的 Web Flag。
+将 `panda.ttp` 映射到目标 IP 后，从目标地址开始，找到 Pandora FMS 管理界面并取得管理会话。进入正常的事件管理页面，定位维护记录中的 Web Flag。
 
 ## Summary
 
