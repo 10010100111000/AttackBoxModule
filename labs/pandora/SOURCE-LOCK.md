@@ -136,3 +136,5 @@
 - API ACL 仅允许 loopback；Daniel 在 Pandora 数据库中为 `not_login=1` 的 API-only 用户，授予 Operator (Read) 的全组权限；验收必须验证真实 API 返回 Agent、`/home/daniel/.host_check` 文件归属以及相同密码的 SSH 登录。
 
 - 目标机定制二进制没有找到可核验的原始 C 源码；已找到公开 Ghidra 反编译记录：`https://github.com/mi3aka/mi3aka.github.io/blob/7204a887bee6e4a01c7a6b07b4f85dc3593ad6bc/htb-pandora/index.html`。该记录同时包含 `host_check` 和 `pandora_backup` 的主函数反编译。`pandora_backup` 当前实现按该反编译修正为 `getuid()`、`geteuid()`、`setreuid(euid, ruid)`，不再使用此前不准确的 `setreuid(euid, euid)`。
+
+- 容器启动适配：原版 `host_check` 在 API 调用失败时立即退出，成功后才进入约 20.55 天的长睡眠。由于本 Lab 的 Pandora Server 在容器启动时异步启动，entrypoint 必须先以 Daniel 身份等待真实 `all_agents` API 返回预期 Agent，再启动原版 host_check；不得用固定 sleep 时间替代 API readiness。SNMP 验收必须确认后台 host_check 进程持续存在，且不得将带密码的进程参数打印到 CI 日志。
