@@ -7088,9 +7088,9 @@ Decrypted ticket with password: DBPassw0rd
 
 本章深入介绍了 Windows 域环境中的 Kerberos 第 5 版身份验证。我们从 AS、TGS 和 AP 三类交换入手，分析了预身份验证、TGT、服务票据、认证器及会话密钥的用途，并区分了客户端可解密的 KDC 回复部分与只能由票据接收者打开的加密票据。我们还说明了 Kerberos 认证成功不等于资源授权成功：目标服务仍需验证票据和适用的 PAC 数据，构造 Windows 安全上下文，并依据本地策略和资源安全描述符决定是否允许操作。
 
-随后，我们讨论了 PKINIT、跨域票据、PAC 与域间授权边界，以及黄金票据、银票和 Kerberoasting 等风险。特别是 PAC 验证并非在所有服务场景中都无条件执行；服务的 TCB 权限、应用是否继续转发授权数据，以及 Windows 的 PAC 验证更新和策略都会影响验证路径。
+随后，我们讨论了 PKINIT、跨域引用票据、PAC 与域间授权边界，以及黄金票据、银票和 Kerberoasting 等风险。PAC 的四类签名（Ticket Signature、Extended KDC Signature、Server Signature 和 KDC Signature）覆盖的数据、密钥持有者及生成顺序各不相同；签名字段存在也不代表每个服务都会执行相同的 PAC 验证路径。服务的 TCB 权限、应用是否继续转发授权数据，以及 Windows 的 PAC 验证更新和策略都会影响验证方式。
 
-本章还介绍了 Kerberos 委派，包括非约束委派、约束委派、协议转换和基于资源的约束委派，并说明它们分别解决什么信任与凭据转发问题。最后，我们讨论了用户到用户（User-to-User）认证，以及如何通过 PowerShell 检查票据缓存。
+本章还介绍了 Kerberos 委派，包括无约束委派、传统约束委派、协议转换和基于资源的约束委派。我们区分了 S4U2self 与 S4U2proxy 的用途，并说明 RBCD 对非可转发 S4U2self 证据票据存在受限例外，但敏感账户不能利用该例外。最后，我们讨论了 U2U 认证如何使用服务端 TGT 会话密钥保护票据，并通过 PowerShell 检查票据缓存、区分票据加密类型与会话密钥类型，以及理解 RC4 与 AES 服务票据在离线密码猜测中的差异。
 
 下一章（也是最后一章）将介绍其他网络身份验证协议，并进一步探讨 SSPI API 的使用方式。
 
