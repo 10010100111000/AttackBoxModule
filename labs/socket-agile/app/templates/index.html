@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QReader</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">QReader</a>
+    <nav>
+      <a href="/">Generate</a>
+      <a href="/reader">Read</a>
+      <a href="/report">Report an issue</a>
+      <button id="check-version" class="nav-button" type="button">Version</button>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section class="page-heading">
+      <p class="eyebrow">QR CODE TOOLS</p>
+      <h1>Generate and read QR codes</h1>
+      <p>Create a QR image from text, or upload an existing image to read its contents.</p>
+    </section>
+
+    <section class="tool-grid">
+      <article class="tool-card">
+        <div class="tool-number">01</div>
+        <h2>Generate a QR code</h2>
+        <p>Enter a URL or a short piece of text.</p>
+        <form action="/embed" method="post">
+          <label for="qr-text">Content</label>
+          <textarea id="qr-text" name="text" maxlength="512" placeholder="https://example.com" required></textarea>
+          <button type="submit">Generate image</button>
+        </form>
+      </article>
+
+      <article class="tool-card">
+        <div class="tool-number">02</div>
+        <h2>Read a QR code</h2>
+        <p>Select a PNG or JPEG image from your device.</p>
+        <form action="/reader" method="post" enctype="multipart/form-data">
+          <label for="qr-image">Image file</label>
+          <input id="qr-image" type="file" name="file" accept="image/png,image/jpeg" required>
+          <button type="submit">Read image</button>
+        </form>
+      </article>
+    </section>
+
+    <p class="version-result" id="version-result" role="status" aria-live="polite">Version information has not been requested.</p>
+  </main>
+
+  <footer><span>QReader</span><span>QR code generator and reader</span></footer>
+
+  <script>
+    const versionButton = document.getElementById("check-version");
+    const versionResult = document.getElementById("version-result");
+
+    versionButton.addEventListener("click", () => {
+      versionResult.textContent = "Checking version…";
+      const scheme = window.location.protocol === "https:" ? "wss://" : "ws://";
+      const socket = new WebSocket(scheme + window.location.hostname + ":5789/version");
+
+      socket.addEventListener("open", () => {
+        socket.send(JSON.stringify({version: "0.0.2"}));
+      });
+
+      socket.addEventListener("message", (event) => {
+        try {
+          const response = JSON.parse(event.data);
+          const message = response.message;
+          if (message && typeof message === "object") {
+            versionResult.textContent = "Version " + message.version +
+              " · Released " + message.released_date +
+              " · Downloads " + message.downloads;
+          } else {
+            versionResult.textContent = String(message || response.error || "No version information.");
+          }
+        } catch {
+          versionResult.textContent = "The version service returned an invalid response.";
+        }
+        socket.close();
+      });
+
+      socket.addEventListener("error", () => {
+        versionResult.textContent = "The version service could not be reached.";
+      });
+    });
+  </script>
+</body>
+</html>

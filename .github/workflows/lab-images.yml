@@ -997,3 +997,59 @@ jobs:
               exit 1
             fi
           fi
+
+  socket-agile-e2e:
+    if: github.event_name == 'pull_request' && github.head_ref == 'feat/lab-socket-agile'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install attack-side tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/socket-agile-venv"
+          "$RUNNER_TEMP/socket-agile-venv/bin/pip" install --no-cache-dir \
+            requests websocket-client paramiko "qrcode[pil]" Flask==2.2.2 Werkzeug==2.2.2
+
+      - name: Build target image
+        run: docker build --pull -t socket-agile:e2e labs/socket-agile
+
+      - name: Start isolated target
+        run: |
+          docker run -d --name socket-agile-e2e \
+            -p 22022:22 -p 8080:80 -p 25789:5789 \
+            socket-agile:e2e
+
+      - name: Wait for target health
+        run: |
+          for attempt in $(seq 1 180); do
+            echo "Waiting for target health: $attempt/180"
+            state=$(docker inspect --format='{{.State.Health.Status}}' socket-agile-e2e 2>/dev/null || true)
+            if [ "$state" = "healthy" ]; then exit 0; fi
+            if [ "$state" = "unhealthy" ]; then docker logs socket-agile-e2e; exit 1; fi
+            sleep 2
+          done
+          docker logs socket-agile-e2e
+          exit 1
+
+      - name: Verify normal QReader and Superpass business flows
+        run: |
+          "$RUNNER_TEMP/socket-agile-venv/bin/python" labs/socket-agile/tests/normal_business.py --target 127.0.0.1 --http-port 8080
+
+      - name: Verify complete cross-application player chain
+        run: |
+          "$RUNNER_TEMP/socket-agile-venv/bin/python" labs/socket-agile/tests/e2e.py --target 127.0.0.1 --http-port 8080 --ws-port 25789 --ssh-port 22022
+
+      - name: Collect target logs
+        if: always()
+        run: docker logs socket-agile-e2e || true
+
+      - name: Remove target
+        if: always()
+        run: docker rm -f socket-agile-e2e || true

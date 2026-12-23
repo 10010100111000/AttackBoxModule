@@ -1,0 +1,120 @@
+from __future__ import annotations
+
+import io
+import secrets
+
+import qrcode
+import requests
+
+
+def main():
+    parser = __import__("argparse").ArgumentParser()
+    parser.add_argument("--target", default="127.0.0.1")
+    parser.add_argument("--http-port", type=int, default=8080)
+    args = parser.parse_args()
+    root = f"http://{args.target}:{args.http_port}"
+
+    qreader = {"Host": "qreader.ttp"}
+    superpass = {"Host": "superpass.ttp"}
+
+    response = requests.get(root + "/", headers=qreader, timeout=10)
+    assert response.status_code == 200 and "QReader" in response.text
+
+    generated = requests.post(
+        root + "/embed",
+        headers=qreader,
+        data={"text": "TryToPwn normal QR workflow"},
+        timeout=10,
+    )
+    assert generated.status_code == 200
+    assert generated.headers.get("Content-Type", "").startswith("image/png")
+
+    image = qrcode.make("TryToPwn normal QR workflow")
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG")
+    buffer.seek(0)
+    decoded = requests.post(
+        root + "/reader",
+        headers=qreader,
+        files={"file": ("normal.png", buffer.getvalue(), "image/png")},
+        timeout=10,
+    )
+    assert decoded.status_code == 200 and "TryToPwn normal QR workflow" in decoded.text
+
+    report = requests.post(
+        root + "/report",
+        headers=qreader,
+        data={
+            "name": "QA Tester",
+            "email": "qa@example.test",
+            "subject": "Normal workflow",
+            "details": "Verify that the report form accepts an ordinary support request.",
+        },
+        allow_redirects=True,
+        timeout=10,
+    )
+    assert report.status_code == 200
+
+    session = requests.Session()
+    home = session.get(root + "/", headers=superpass, timeout=10)
+    assert home.status_code == 200 and "passwords" in home.text.lower()
+
+    username = "e2e" + secrets.token_hex(4)
+    password = "NormalFlow2026!"
+    registered = session.post(
+        root + "/account/register",
+        headers=superpass,
+        data={"username": username, "password": password},
+        allow_redirects=True,
+        timeout=10,
+    )
+    assert registered.status_code == 200 and "Welcome to your vault" in registered.text
+
+    added = session.post(
+        root + "/vault/add_row",
+        headers=superpass,
+        data={"url": "https://example.test", "username": "qa-user", "password": "NormalPass2026!"},
+        allow_redirects=True,
+        timeout=10,
+    )
+    assert added.status_code == 200 and "https://example.test" in added.text
+
+    row_id = __import__("re").search(r"/vault/edit_row/(\d+)", added.text)
+    assert row_id, added.text
+    edit_id = row_id.group(1)
+    edit = session.get(root + f"/vault/edit_row/{edit_id}", headers=superpass, timeout=10)
+    assert edit.status_code == 200 and "NormalPass2026!" in edit.text
+
+    updated = session.post(
+        root + f"/vault/update/{edit_id}",
+        headers=superpass,
+        data={"url": "https://updated.example.test", "username": "qa-user", "password": "UpdatedPass2026!"},
+        allow_redirects=True,
+        timeout=10,
+    )
+    assert updated.status_code == 200 and "https://updated.example.test" in updated.text
+
+    exported = session.get(root + "/vault/export", headers=superpass, timeout=10)
+    assert exported.status_code == 200 and "UpdatedPass2026!" in exported.text
+
+    deleted = session.post(
+        root + f"/vault/delete/{edit_id}",
+        headers=superpass,
+        allow_redirects=True,
+        timeout=10,
+    )
+    assert deleted.status_code == 200 and "https://updated.example.test" not in deleted.text
+
+    lfi = session.get(
+        root + "/download",
+        headers=superpass,
+        params={"fn": "../../app/app/superpass/app.py"},
+        timeout=10,
+    )
+    assert lfi.status_code == 200 and "SECRET_KEY" in lfi.text
+
+    print("PASS: QReader embed/reader/report and Superpass register/login/vault CRUD/export/download workflows.")
+
+
+if __name__ == "__main__":
+    main()
