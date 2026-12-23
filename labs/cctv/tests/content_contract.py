@@ -103,6 +103,9 @@ def main() -> None:
     require("cctv-zoneminder-runner" in dockerfile, "database-gated ZoneMinder startup")
     require("EXPOSE 22 80" in dockerfile, "public service boundary")
     build_script = read("labs/cctv/scripts/build-components.sh")
+    require("-DZM_DB_HOST=127.0.0.1" in build_script, "ZoneMinder uses loopback TCP instead of the MySQL socket")
+    mysql_runner = read("labs/cctv/scripts/mysql-runner.sh")
+    require("zmuser'@'127.0.0.1" in mysql_runner and "GRANT ALL PRIVILEGES ON zm.* TO 'zmuser'@'127.0.0.1'" in mysql_runner, "ZoneMinder TCP database account")
     require("rm -rf /opt/zoneminder" in build_script and "rm -rf /opt/motioneye-src" in build_script, "build source cleanup")
     require("apt-get purge -y" in dockerfile and "apt-get autoremove --purge -y" in dockerfile, "build dependency cleanup")
     require("groupadd --gid 2000 mark" in dockerfile and "useradd --uid 2000 --gid 2000" in dockerfile, "mark account ID")
@@ -147,6 +150,7 @@ def main() -> None:
     require("cctv-zoneminder-runner" in supervisor, "ZoneMinder waits for database initialization")
     healthcheck = read("labs/cctv/scripts/healthcheck.sh")
     require("db-initialized" in healthcheck and "zm.Users" in healthcheck, "database seed health gate")
+    require("runuser -u www-data" in healthcheck and "protocol=tcp" in healthcheck and "MYSQL_PWD=zmpass" in healthcheck, "ZoneMinder runtime account database access")
 
     source = json.loads((LAB / "source-lock.json").read_text(encoding="utf-8"))
     require(source["components"]["zoneminder"]["version"] == "1.37.63", "ZoneMinder source lock")

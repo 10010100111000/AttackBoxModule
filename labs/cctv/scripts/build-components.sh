@@ -16,7 +16,7 @@ cmake -S /opt/zoneminder -B /opt/zoneminder/build \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_INSTALL_PREFIX=/usr \
   -DZM_DB_TYPE=mysql \
-  -DZM_DB_HOST=localhost \
+  -DZM_DB_HOST=127.0.0.1 \
   -DZM_DB_NAME=zm \
   -DZM_DB_USER=zmuser \
   -DZM_DB_PASS=zmpass \
