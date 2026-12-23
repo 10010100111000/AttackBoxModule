@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: expressway-player-path
+  group: expressway-player-path-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
