@@ -94,7 +94,9 @@ RUN set -eux; \
     php -m | grep -qi mongodb; \
     test "$(php -r 'echo phpversion("mongodb");')" = "1.6.0"; \
     php -r 'require "/var/www/staging/vendor/autoload.php"; new MongoDB\Client("mongodb://127.0.0.1:27017");'; \
-    printf '%s\n' 'print("jjs-ready")' | jjs -scripting | grep -qx 'jjs-ready'
+    printf '%s\n' 'print("jjs-ready")' > /tmp/mango-jjs-smoke.js; \\
+    jjs -scripting /tmp/mango-jjs-smoke.js | grep -qx 'jjs-ready'; \\
+    rm -f /tmp/mango-jjs-smoke.js
 
 EXPOSE 22 80 443
 
