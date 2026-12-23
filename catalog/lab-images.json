@@ -2175,7 +2175,14 @@
       "slug": "flink",
       "path": "labs/flink",
       "dockerfile": "labs/flink/Dockerfile",
-      "status": "unpublished"
+      "status": "versioned",
+      "published_image_history": [],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:flink-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:flink-sha-a8592dff5aec",
+      "published_commit": "a8592dff5aecc7ce931de8646d1cc89622087d97",
+      "published_image_digest": "sha256:2a6ae2779e663420da302ed87621f132ebc5e2bb7a1239ff2666a6e855a86d95",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51284116150"
     }
   ]
 }
