@@ -7257,9 +7257,11 @@ StreamTrailer  包含流协议的尾部
 
 Stream  包含流协议的数据
 
-Extra  包含安全包生成的额外数据
+Missing（`SECBUFFER_MISSING`）表示当前输入数据不足；安全包可以通过该类型报告还需要多少字节。
 
-ChannelBindings  包含通道绑定数据
+Extra（`SECBUFFER_EXTRA`）表示输入缓冲区中存在安全包尚未处理的额外字节，常用于流式协议中保留下一条记录的数据。
+
+ChannelBindings（`SECBUFFER_CHANNEL_BINDINGS`）包含通道绑定数据，用于将安全上下文绑定到特定的底层通道或连接属性。
 
 安全缓冲区既可以用来传入数据，也可以用来接收返回的数据，具体用途取决于所使用的 API 和安全包的要求。如果缓冲区仅用于接收输出，可以在创建时通过 `Size` 参数指定其大小：
 
@@ -7271,9 +7273,9 @@ PS> $buf = New-LsaSecurityBuffer -Type Data -Size 1000
 
 有时，传入的缓冲区已经包含初始化数据，不应允许安全包修改其内容。为此，API 定义了两个可以与缓冲区类型组合使用的附加标志：
 
-ReadOnly  缓冲区是只读的，但不属于签名的一部分。
+`SECBUFFER_READONLY` 表示缓冲区只读，安全包可以读取但不能修改；该标志本身不要求安全包把缓冲区内容纳入校验和。
 
-ReadOnlyWithChecksum  缓冲区是只读的，并且应作为签名的一部分。
+`SECBUFFER_READONLY_WITH_CHECKSUM` 同样禁止安全包修改缓冲区，但要求将其内容纳入签名或校验和计算。两者都是与基础缓冲区类型按位组合的属性标志，不是独立的缓冲区类型。
 
 您可以在创建缓冲区时使用ReadOnly或ReadOnlyWithChecksum参数指定这些附加标志，如下例所示：
 
@@ -7283,7 +7285,7 @@ PS> $buf = New-LsaSecurityBuffer -Type Data -Byte @(0, 1, 2, 3) -ReadOnly
 ```
 
 
-不同安全包对这两个只读标志的处理方式并不完全相同。例如，NTLM 不区分二者，始终将只读缓冲区的数据纳入签名计算；Kerberos 则仅在缓冲区带有 `ReadOnlyWithChecksum` 标志时，才将其数据纳入签名计算。
+不同安全包对只读缓冲区的处理方式并不完全相同。在本书所用 Windows NTLM 与 Kerberos 安全包的实验中，NTLM 对只读缓冲区的签名处理并不严格区分这两个标志；Kerberos 则使用 `SECBUFFER_READONLY_WITH_CHECKSUM` 明确指定需要纳入校验和的只读数据。这是安全包实现行为，不应将其推广为所有 SSP 或所有 Windows 版本的统一规则。实际编写应用时，应遵循所选安全包的文档和对应协议要求。
 
 #### 将缓冲区与身份验证上下文一起使用
 
@@ -7370,7 +7372,7 @@ PS> Format-LsaAuthToken -Token $client.Token
 1.3.6.1.4.1.311.2.2.10         - NTLM
 1.2.840.48018.1.2.2            - Microsoft Kerberos
 1.2.840.113554.1.2.2           - Kerberos
-1.3.6.1.4.1.311.2.2.30         - Microsoft Negotiate Extended
+1.3.6.1.4.1.311.2.2.30         - NEGOEX (SPNEGO Extended Negotiation)
 ❹ <SPNEGO Token>
 <NTLM NEGOTIATE>
 Flags: Unicode, Oem, RequestTarget, Signing, LMKey, NTLM,...
@@ -7383,13 +7385,13 @@ Version: 10.0.18362.15
 
 *代码清单 15-3：初始化协商客户端认证*
 
-我们指定使用协商安全包的凭据❶，然后像往常一样继续创建上下文。在格式化后的令牌中，我们首先看到SPNEGO Init，这表明这是一个初始化令牌❷。在头部之后是受支持认证协议（或*安全机制*）的列表❸。列表顺序表示本次协商的机制偏好。本例将 NTLM 排在前面，应结合当时的目标名称、可用凭据及系统配置理解，不能据此断定 Windows 默认偏好 NTLM。Kerberos 是否可用也不能仅由本机是否加入域来判断。
+我们指定使用协商安全包的凭据❶，然后创建客户端上下文。格式化后的令牌首先显示 `SPNEGO Init`，表示这是一个初始化令牌❷；其后是客户端提供的机制列表❸。RFC 4178 要求发起方按偏好从高到低排列机制，但这只是客户端的提议顺序，不是服务器最终选择的保证。本例调用 `New-LsaClientContext` 时没有提供 `Target`，因此没有向 Negotiate 提供足以选择 Kerberos 的目标名称；Windows Negotiate 在这种情况下选择 NTLM。不能仅凭这份列表就推断 Windows 普遍优先使用 NTLM，也不能仅凭计算机是否加入域判断 Kerberos 是否可用。
 
-你可能会注意到机制列表包含两种类型的Kerberos。Microsoft Kerberos标识符的存在是由于Windows 2000中的一个错误：标识符中的值113554（十六进制为0x1BB92）被截断为16位，导致值为0xBB92（即48018）。出于向后兼容的原因，微软保留了这个错误，这两个值代表相同的Kerberos认证协议。微软还定义了一个扩展协商协议，即此列表中的第四个机制，但我们在此不做讨论。
+机制列表中包含两个 Kerberos OID。`1.2.840.113554.1.2.2` 是通用 Kerberos V5 机制 OID；`1.2.840.48018.1.2.2` 是历史上 Windows 使用的 Microsoft Kerberos OID。后者与 Windows 2000 时代对 OID 弧值编码的兼容问题有关，Windows 为兼容既有实现而继续识别它们。列表中的第四项 `1.3.6.1.4.1.311.2.2.30` 是 NEGOEX，即 SPNEGO Extended Negotiation 机制。它扩展了 SPNEGO 的机制协商能力，不等同于最外层的 Microsoft Negotiate SSP。
 
 受支持的协议列表之后，是一个身份验证令牌❹。本例中，客户端发送的是初始的 NTLM NEGOTIATE 令牌。
 
-服务器认证上下文可以选择其支持的最合适的认证协议。最常见的情况是，它将使用客户端首选协议，这由受支持认证协议列表的排序决定。然而，如果需要，它也可以忽略客户端的偏好，请求不同的认证协议。它将选定的认证协议及任何进一步的认证令牌发送给客户端。此认证交换过程持续进行，直到发生错误或过程完成。代码清单 15-4展示了服务器如何响应客户端的请求。
+服务器认证上下文根据本机策略和自身可用的凭据，从客户端提出的机制中选择可接受的机制。SPNEGO 的机制列表顺序表达发起方偏好；接受方的选择策略则由具体实现决定。若接受方选择的机制不是发起方首选项，且所选机制支持完整性保护，SPNEGO 可能还需要通过 `mechListMIC` 保护初始机制列表，避免协商过程被篡改。选定机制后，服务器在响应中通过 `supportedMech` 告知客户端选择结果，并继续交换该机制所需的认证令牌。代码清单 15-4 展示服务器如何响应客户端请求。
 
 
 
@@ -7411,7 +7413,7 @@ Flags     : Unicode, RequestTarget, Signing, NTLM, LocalCall, AlwaysSign,...
 
 *代码清单 15-4：在服务器上继续协商认证*
 
-我们首先将客户端认证令牌传递给我们创建的服务器认证上下文。在格式化输出中，我们可以看到这是一个SPNEGO响应，并且服务器已选择使用NTLM。该响应有一个State标志，表明协商当前尚未完成。紧随其后的是认证令牌，正如预期的那样，现在是一个NTLM CHALLENGE令牌。
+我们首先将客户端认证令牌传递给服务器上下文。响应中的 `Supported Mech` 表明服务器选择了 NTLM；`State: Incomplete` 表示该机制的认证交换尚未完成。后续令牌是 NTLM CHALLENGE。这里的选择与前面未提供 `Target`、Negotiate 因而选择 NTLM 的条件一致。
 
 在代码清单 15-5中，我们完成认证。
 
