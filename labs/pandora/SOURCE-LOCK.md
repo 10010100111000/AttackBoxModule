@@ -19,8 +19,9 @@
 | 内部 Web | Apache 的 Pandora VHost 仅对 localhost 可达，ServerName 为原题内部域名 | 必须保持 loopback 访问边界；玩家通过真实 SSH 本地转发访问 |
 | Web 产品 | Pandora FMS Community Console v7.0NG.742，Build PC200122 | 使用真实上游 Pandora FMS 代码与数据库结构 |
 | PHP / DB 兼容线 | Pandora FMS 官方安装资料将 7.0NG 729–758 对应 PHP 7.2；742 时代的数据库使用 MySQL 5.7 兼容线 | 优先固定 PHP 7.2 与 MySQL 5.7；任何兼容替代都必须记录证据和行为差异 |
-| Web 漏洞 | CVE-2021-32099：chart_generator.php 的 session_id 进入 PandoraFMS User session 查询，导致会话身份伪造 | 必须使用漏洞修复前的真实上游代码，不得重写一个同名 SQLi 路由 |
-| Web 身份边界 | Apache mpm-itk 的 Pandora VHost 使用 AssignUserID matt matt | 必须验证真实 mpm-itk 身份隔离及其 SUID/seccomp 限制 |
+| Web 漏洞一 | CVE-2021-32099：chart_generator.php 的 session_id 进入 PandoraFMS User session 查询，导致会话身份伪造 | 必须使用漏洞修复前的真实上游代码，不得重写一个同名 SQLi 路由 |
+| Web 漏洞二 | CVE-2020-13851：Events 的 `ajax.php?page=include/ajax/events` 请求把 `target` 参数传给命令执行路径 | 必须保留原版 `include/ajax/events.php` 代码和原版 `tevent_response` ID 1；不以文件上传代替事件命令执行 |
+| Web 身份边界 | Apache mpm-itk 的 Pandora VHost 使用 AssignUserID matt matt | 必须验证真实 mpm-itk 身份隔离及其 SUID/seccomp 限制（重点检查 Web RCE 与 SSH 会话中的 `NoNewPrivs` / SUID 执行结果） |
 | Root 边界 | /usr/bin/pandora_backup 为 root-owned SUID，调用 tar 时没有使用绝对路径 | 必须通过 SSH 的 Matt 会话验证 SUID 与 PATH 查找；Apache 子进程不能直接获得相同结果 |
 
 ## 上游源码锁定
@@ -50,6 +51,14 @@
 ## TTP 域名适配
 
 - 原题域名后缀不直接用于平台；公开站点改为 `panda.ttp`，内部控制台改为 `pandora.panda.ttp`。题面只给必要的初始域名，内部域名仍通过后续侦察发现。
+
+## Events 命令执行链锁定
+
+- 上游文件：`pandora_console/include/ajax/events.php`，固定 commit `2447514c414d873cfa398f27db76f589926b23d7`。
+- `perform_event_response` 分支读取 `target`，读取 `tevent_response` 的 `response_id`，并在 Community 版本路径中将命令交给 `system()`。
+- 原版 `pandoradb_data.sql` 提供 `tevent_response` ID `1`（Ping to host，type `command`）；保留该默认数据，不另造一个假的 command handler。
+- 正常 Events 页面用于发现/触发事件响应请求；命令执行入口由原版 `ajax.php` 路由处理。
+- 这是 TTP 主链的真实第二个漏洞，Web Challenge 只需验证会话登录与 Web Flag；综合 Challenge 继续验证事件命令执行到 Matt。
 
 ## TTP 教学扩展
 
