@@ -210,10 +210,29 @@ echo "PASS rsync: authenticated private archive read and read-only boundary"
 
 (
   cd "$tmp"
-  tftp "$HOST" -c get network.cfg
+  tftp -m octet "$HOST" -c get network.cfg
 )
-grep -Fq "$TFTP_FLAG" "$tmp/network.cfg"
-echo "PASS TFTP: configuration retrieval"
+grep -Fxq 'management_vlan=24' "$tmp/network.cfg"
+grep -Fxq 'dns_server=ns1.northstar.ttp' "$tmp/network.cfg"
+grep -Fxq 'ntp_server=ntp.northstar.ttp' "$tmp/network.cfg"
+grep -Fxq 'backup_policy=read-only' "$tmp/network.cfg"
+grep -Fxq "audit_marker=$TFTP_FLAG" "$tmp/network.cfg"
+echo "PASS TFTP: octet RRQ and configuration field retrieval"
+
+tftp_missing="$(tftp -m octet "$HOST" -c get missing-config.cfg 2>&1 || true)"
+if ! grep -Eiq 'File not found|Error code 1' <<<"$tftp_missing"; then
+  printf 'TFTP missing-file request did not return the expected error. Response:\n%s\n' "$tftp_missing" >&2
+  exit 1
+fi
+echo "PASS TFTP: missing-file ERROR code 1"
+
+printf 'unauthorized upload\n' > "$tmp/tftp-upload.txt"
+tftp_upload="$(tftp -m octet "$HOST" -c put "$tmp/tftp-upload.txt" unauthorized-upload.txt 2>&1 || true)"
+if ! grep -Eiq 'Access violation|Error code 2|Access denied' <<<"$tftp_upload"; then
+  printf 'TFTP unexpectedly accepted WRQ or returned an unexpected error. Response:\n%s\n' "$tftp_upload" >&2
+  exit 1
+fi
+echo "PASS TFTP: WRQ rejected with access-violation boundary"
 
 snmp_descr="$(snmpget -v2c -c public -On -t 3 -r 1 "$HOST" .1.3.6.1.2.1.1.1.0)"
 grep -Fq 'Northstar network appliance' <<<"$snmp_descr"

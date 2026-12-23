@@ -42,7 +42,14 @@ printf 'Northstar restricted finance archive.\nQuarterly archive marker: %s\n' "
 printf 'finance_ro:password\n' > /etc/rsyncd.secrets
 chmod 0600 /etc/rsyncd.secrets
 chmod 0644 /srv/rsync/releases/* /srv/rsync/finance/*
-printf '# Northstar legacy network configuration\nmanagement_vlan=24\naudit_marker=%s\n' "$TFTP_FLAG" > /srv/tftp/network.cfg
+cat > /srv/tftp/network.cfg <<EOF
+# Northstar legacy network configuration
+management_vlan=24
+dns_server=ns1.northstar.ttp
+ntp_server=ntp.northstar.ttp
+backup_policy=read-only
+audit_marker=$TFTP_FLAG
+EOF
 printf 'Northstar WebDAV maintenance document.\n' > "/srv/webdav/maintenance_${WEBDAV_FLAG}.txt"
 printf 'Northstar maintenance account notes.\nSSH service flag: %s\n' "$SSH_FLAG" > /home/test/connection-notes.txt
 printf '%s\n' "$DNS_FLAG" > /etc/footprinting/dns.flag
