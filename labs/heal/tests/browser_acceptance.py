@@ -54,11 +54,16 @@ def main():
         if not png_target.exists() or png_target.read_bytes()[:8] != bytes.fromhex("89504e470d0a1a0a"):
             raise AssertionError("Resume export did not produce a valid PNG")
 
-        page.get_by_role("link", name="Survey").click()
-        page.get_by_role("heading", name="Survey").wait_for(timeout=30000)
-        survey_url = page.get_by_role("link", name="Take the Survey").get_attribute("href")
-        if survey_url != "http://take-survey.heal.ttp/index.php/552933?lang=en":
-            raise AssertionError("Survey page did not preserve the original survey ID")
+        survey_url = "http://take-survey.heal.ttp/index.php/552933?lang=en"
+        survey_page = page.context.new_page()
+        survey_page.goto(BASE, wait_until="domcontentloaded", timeout=60000)
+        survey_page.get_by_role("link", name="Survey").click()
+        survey_page.wait_for_url(survey_url, timeout=30000)
+        survey_body = survey_page.locator("body").inner_text(timeout=30000)
+        if "Make PDF & PNG export better?" not in survey_body:
+            raise AssertionError("The original Heal survey route did not redirect to the expected survey")
+        survey_page.close()
+
         token_before_logout = page.evaluate("localStorage.getItem('token')")
         page.get_by_role("button", name="Sign out").click()
         page.get_by_role("heading", name="Sign in").wait_for(timeout=30000)
