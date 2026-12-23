@@ -22,31 +22,37 @@ services {
   id   = "heal-react-app"
   name = "Heal React APP"
   port = 3000
-  check {
-    http     = "http://127.0.0.1:3000/"
-    interval = "30s"
-    timeout  = "5s"
-  }
+  checks = [
+    {
+      http     = "http://127.0.0.1:3000/"
+      interval = "30s"
+      timeout  = "5s"
+    }
+  ]
 }
 
 services {
   id   = "ruby-api-service"
   name = "Ruby API service"
   port = 3001
-  check {
-    http     = "http://127.0.0.1:3001/"
-    interval = "30s"
-    timeout  = "5s"
-  }
+  checks = [
+    {
+      http     = "http://127.0.0.1:3001/"
+      interval = "30s"
+      timeout  = "5s"
+    }
+  ]
 }
 
 services {
   id   = "postgresql"
   name = "PostgreSQL"
   port = 5432
-  check {
-    tcp      = "127.0.0.1:5432"
-    interval = "30s"
-    timeout  = "5s"
-  }
+  checks = [
+    {
+      tcp      = "127.0.0.1:5432"
+      interval = "30s"
+      timeout  = "5s"
+    }
+  ]
 }
