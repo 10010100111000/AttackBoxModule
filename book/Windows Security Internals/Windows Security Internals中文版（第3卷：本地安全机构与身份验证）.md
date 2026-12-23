@@ -7952,9 +7952,9 @@ Context Flags   : Identity
 
 #### 使用企业认证能力进行认证
 
-*企业认证能力*，由SID S-1-15-3-8表示，可以在创建低盒令牌时授予。具备此能力后，低盒进程可以使用用户的登录会话凭据生成任何受支持的网络认证令牌，如NTLM或Kerberos，且不受限制。
+*企业认证能力*（`enterpriseAuthentication`，SID `S-1-15-3-8`）是 AppContainer 的受限能力。具备该能力的低盒进程可以在受支持的企业身份验证场景中，通过 SSPI 使用用户登录会话中的 Windows 域凭据，例如建立 Kerberos 或 NTLM 安全上下文。它授予的是企业身份验证能力，不会取消 AppContainer 的网络能力限制，也不会绕过目标服务器的身份验证和资源授权。
 
-企业认证能力旨在供企业在其内部应用程序中使用。在企业之外，低盒进程的主要部署方式是通过Microsoft应用商店，而该商店在应用程序提交指南中限制了此能力的使用。如果您向Microsoft商店提交使用企业认证能力的应用程序，则必须通过额外审查，并可能被拒绝。但是，如果您出于测试目的在商店应用之外创建低盒令牌，则没有限制，如代码清单 15-20所示。
+企业认证能力主要用于企业内部的业务应用程序。它属于受限能力，Microsoft Store 应用必须经过相应审核，不能像普通网络能力一样随意声明。代码清单 15-20 是研究实验：脚本直接创建一个带有该 Capability SID 的 LowBox 令牌，用于观察 LSA 的行为；这不代表普通商店应用可以绕过能力声明和审核要求。相关能力用途见 [Microsoft：Networking basics](https://learn.microsoft.com/en-us/windows/uwp/networking/networking-basics) 和 [Microsoft：App capability declarations](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/app-capability-declarations)。
 
 ```
 PS> $cred = New-LsaCredentialHandle -Package "Negotiate" -UseFlag Outbound
@@ -7984,7 +7984,7 @@ Mechanism List    :
 
 #### 向已知的Web代理进行认证
 
-低盒进程可以生成用于Web代理认证的令牌，Web代理通常要求域用户能够访问互联网。为支持此用例，如果目标名称设置为已批准代理服务器的地址，则可以使用用户的登录会话凭据执行网络认证。
+低盒进程在特定条件下可以使用登录会话凭据向系统配置的 HTTP 代理进行身份验证。此例外针对的是由系统代理配置或自动代理发现注册的代理端点，并不是允许低盒进程把任意服务器伪装成代理。Windows 10 的相关实现还受 `AllowUnprivilegedProxyAuth` 控制；Microsoft 文档说明该值可允许不声明 `enterpriseAuthentication` 的 UWP / Application Guard 应用自动向 HTTP 代理进行身份验证。
 
 例如，假设目标名称为`HTTP/proxy.mineral.local`。系统管理员必须通过组策略或使用*代理自动配置（PAC）*脚本配置代理地址，以确保具有任意代理配置的Web请求不会通过LSA的检查。代码清单 15-21演示了使用Web代理目标名称来允许网络认证。您必须已配置系统Web代理，此脚本才能正常工作。
 
@@ -8013,7 +8013,7 @@ Flags: Unicode, Oem, RequestTarget, NTLM, AlwaysSign,...
 
 接下来，我们创建低盒令牌❸。请注意，我们未指定企业认证能力。我们创建客户端认证上下文并使用目标SPN❹。初始认证成功，我们可以向目标代理执行客户端认证。
 
-此代理认证被认为是安全的，因为服务应在允许认证之前检查目标名称。如果低盒进程为代理SPN生成认证，但随后将其发送到SMB服务器，则认证过程应失败。对于Kerberos认证，SPN选择用于票据的密钥，因此如果发送到错误的服务，不正确的SPN应使票据无法解密。
+此代理例外的设计意图是将默认凭据限制在已批准的 HTTP 代理目标上；目标名称检查是 LSA 的安全边界之一。但它不是可以脱离实现版本而单独依赖的协议保证。历史上的 LSA 目标名称验证缺陷曾使低盒进程绕过代理检查，后文介绍的两个案例均已报告并修复。Kerberos 的 SPN 和服务密钥匹配可以提供额外检查，但不能弥补调用方或 LSA 对目标名称解析不正确的问题。
 
 #### 使用显式凭据进行认证
 
@@ -8045,22 +8045,17 @@ Flags: Unicode, Oem, RequestTarget, NTLM, AlwaysSign,...
 
 绕过代理检查
 
-微软对代理身份验证能力要求的这些绕过方式记录得非常不充分。对于几乎没有官方文档的安全功能，问题在于很少有开发者知道它们的存在，因此它们没有得到应有的严格测试，尤其是在异常边缘情况下。在理想世界中，微软会为代理检查功能实施全面的安全测试，但遗憾的是，我们并不生活在这样的世界中。
+##### 历史上的代理检查绕过与修复
 
-在为本书研究代理检查时，我逆向工程了其在LSA中的实现，并注意到如果目标名称不是代理，身份验证过程会继续，但LSA会为安全包设置一个标志，指示其必须使用显式提供的凭据。正如我们在第13章中介绍NTLM时所看到的，可以为当前用户提供用户名和域，但将密码留空；在这种情况下，安全包将使用登录凭据中的密码。
+以下是研究者在旧版 Windows AppContainer / LSA 实现中发现的历史缺陷，用于说明为什么目标名称检查必须经过严格验证。它们不是当前系统中受支持的使用方式；在评估实际环境时，应以已安装安全更新的系统行为为准。
 
-如果仅指定用户名和域，NTLM安全包会将其视为显式凭据，满足LSA设置的标志，即使身份验证将使用默认凭据。这绕过了所有检查，并授予低盒进程访问默认用户的权限，攻击者可能滥用此权限来访问该用户可访问的网络资源。你可以在CVE-2020-1509中了解更多关于此问题的信息。
+早期实现中，LSA 在目标名称未通过代理检查时，会尝试要求安全包使用显式凭据；但研究发现，后续路径未能始终执行这一限制。如果调用者只提供用户名和域、却省略密码，某些 NTLM 路径仍可能回退到登录会话中的默认凭据，从而绕过原本针对 AppContainer 的限制。该类问题与 [CVE-2020-1509](https://www.cve.org/CVERecord?id=2020-1509) 及 Project Zero 的 [AppContainer Enterprise Authentication Capability Bypass](https://project-zero.issues.chromium.org/issues/42451141) 研究相关。它属于历史实现缺陷，不应将“用户名/域存在而密码为空”描述为正常的代理认证配置。
 
-即使在微软实施修复后，我仍能绕过检查，因为在研究期间我还注意到目标名称的检查未正确实现。回顾第13章，目标名称是由三个部分组成的SPN，用正斜杠分隔：服务类、实例名称和服务名称。LSA中的解析和检查代码存在两个问题：
-
-- 它未验证服务类是否为HTTP或HTTPS。
-- 它检查的是服务名称是否为代理地址，而非实例名称。
-
-未验证服务类允许目标名称引用其他服务，如CIFS，用于向SMB服务器进行身份验证。这使我能够构造形如CIFS/fileserver.domain.com/proxy.domain.com的目标名称。如果proxy.domain.com是注册代理，此目标名称将通过代理检查；然而，SMB服务器只关心服务类和实例名称（此处为fileserver.domain.com），并再次允许访问用户的默认凭据。微软也修复了此问题，尽管未分配CVE编号。
+另一个历史缺陷涉及 SPN 解析。SPN 可包含服务类、实例名称和可选的服务名称组件；旧版 LSA 检查代码未充分验证服务类，并错误地使用了服务名称组件判断目标是否为代理，而不是验证实际的代理主机。Project Zero 的 [Kerberos AppContainer Enterprise Authentication Capability Bypass](https://project-zero.issues.chromium.org/issues/42451287) 记录了这一问题。研究报告以 `CIFS/fileserver.domain.com/proxy.domain.com` 说明：LSA 的代理检查可能关注最后一个组件，而 SMB 服务实际使用服务类和实例名称来匹配目标。Microsoft 后续修复了该检查问题，但该报告没有单独分配 CVE。该示例用于说明历史解析缺陷，不应作为当前 Windows 的可用绕过方法。
 
 服务名称问题的主要根本原因是微软用于解析SPN的API在未提供服务名称时，会将服务名称组件设置为与实例名称组件匹配。例如，HTTP/proxy.domain.com会将实例名称和服务名称都设置为proxy.domain.com。因此，此代码在微软有限的测试中有效，但当有人决定测试该功能的边缘情况时便失效了。在报告原始问题时，我向微软提到了目标名称解析绕过，但出于某种原因，它未同时修复。除了支持我之前关于未记录功能往往未得到充分测试的陈述外，此示例还说明了为什么应始终验证开发者所做的任何更改，以确保他们实施了全面的修复。
 
-话虽如此，微软建议在不需要时，通过将AllowUnprivilegedProxyAuth注册表键值添加到HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\Lsa并将其值设置为0，来禁用对HTTP代理服务器的自动身份验证。如果该值不存在，Windows在目标为代理时默认启用此身份验证。
+如果环境不需要低盒应用自动使用登录会话凭据向 HTTP 代理进行身份验证，可以评估将 `HKLM\System\CurrentControlSet\Control\Lsa\AllowUnprivilegedProxyAuth`（REG_DWORD）设为 `0`。Microsoft 对该值的说明指出：未创建该值时默认行为为启用；设为 `0` 后，不使用 `enterpriseAuthentication` 能力的应用不能再自动使用默认凭据向 HTTP 代理认证，但可能影响依赖该功能的应用联网。该文档明确列出的适用范围是 Windows 10 1709 及后续若干 Enterprise、Education 和 IoT Enterprise 版本；部署时应核对目标系统版本，而不要假设此注册表值在所有 Windows SKU 上的行为完全相同。参见 [Microsoft：AllowUnprivilegedProxyAuth](https://support.microsoft.com/en-us/topic/description-of-the-allowunprivilegedproxyauth-registry-value)。
 
 ### 身份验证审计事件日志
 
