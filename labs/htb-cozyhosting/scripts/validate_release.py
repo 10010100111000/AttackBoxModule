@@ -111,6 +111,12 @@ def main() -> None:
             raise SystemExit(f"original Cozy Cloud dashboard behavior is missing: {required}")
     if not (ROOT / "src/main/resources/static/assets/vendor/echarts/echarts.min.js").is_file():
         raise SystemExit("the original Running software ECharts dependency is missing")
+    if 'class="admin-footer"' not in dashboard or 'class="back-to-top"' not in dashboard:
+        raise SystemExit("the Cozy Cloud dashboard footer or back-to-top control is missing")
+    if not (ROOT / "src/main/resources/static/js/cozy-ui.js").is_file():
+        raise SystemExit("the shared back-to-top interaction script is missing")
+    if 'class="back-to-top"' not in homepage:
+        raise SystemExit("the Cozy Hosting homepage back-to-top control is missing")
 
     login = (ROOT / "src/main/resources/templates/login.html").read_text(encoding="utf-8")
     if 'name="remember"' not in login:
