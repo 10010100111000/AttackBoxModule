@@ -23,6 +23,11 @@ assert "Previous E2E #51127462540" in machine["note"]
 assert "e2e_ci_commit" not in machine
 assert "e2e_ci_evidence" not in machine
 assert machine["e2e_ci_workflow"] == ".github/workflows/shoppy-e2e.yml"
+workflow = (root / machine["e2e_ci_workflow"]).read_text(encoding="utf-8")
+assert "verify_shoppy_preflight.js" in workflow
+assert "github.event.action == 'labeled'" in workflow
+assert "github.event.label.name == 'g3.5-pass'" in workflow
+assert "inputs.run_full_e2e == true" in workflow
 assert image["status"] == "versioned"
 version = image["published_image_version"]
 assert re.fullmatch(r"\d+\.\d+\.\d+", version)
