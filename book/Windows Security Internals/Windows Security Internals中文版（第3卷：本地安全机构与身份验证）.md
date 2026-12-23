@@ -6809,20 +6809,20 @@ KDC 验证前端服务 TGT 和证据票据后，依据适用委派策略检查�
 
 RBCD 由后端服务账户上的 `msDS-AllowedToActOnBehalfOfOtherIdentity` 属性控制。该属性保存一个安全描述符，其中的 ACE 指定获准代表用户访问该资源的前端服务主体。目标账户必须是实际拥有后端 SPN 的账户：如果 SPN 注册在服务用户账户上，就配置该用户对象；如果服务以 `Local System` 或 `Network Service` 运行，网络身份通常是后端计算机账户，就应配置该计算机对象。
 
-可以使用 Active Directory PowerShell 的 `PrincipalsAllowedToDelegateToAccount` 参数配置该安全描述符。下面的示例中，前端服务账户为 *svc_web*，后端 SQL 服务运行在计算机 *TOPAZ* 上；其 SPN `MSSQL/topaz.mineral.local` 注册在计算机账户 *TOPAZ$* 上。
+可以使用 Active Directory PowerShell 的 `PrincipalsAllowedToDelegateToAccount` 参数配置该安全描述符。下面的示例中，前端服务账户为 *svc_web*，后端 SQL 服务账户为 *sqlserver*；其 SPN `MSSQL/topaz.mineral.local` 注册在用户对象 *sqlserver* 上。
 
 ~~~
-PS> Set-ADComputer -Identity TOPAZ `
+PS> Set-ADUser -Identity sqlserver `
     -PrincipalsAllowedToDelegateToAccount (Get-ADUser svc_web)
 
-PS> Get-ADComputer -Identity TOPAZ -Properties PrincipalsAllowedToDelegateToAccount |
+PS> Get-ADUser -Identity sqlserver -Properties PrincipalsAllowedToDelegateToAccount |
     Select-Object PrincipalsAllowedToDelegateToAccount
 PrincipalsAllowedToDelegateToAccount
 ------------------------------------
 {CN=svc_web,CN=Users,DC=mineral,DC=local}
 
 PS> $name = "msDS-AllowedToActOnBehalfOfOtherIdentity"
-PS> (Get-ADComputer -Identity TOPAZ -Properties $name)[$name] |
+PS> (Get-ADUser -Identity sqlserver -Properties $name)[$name] |
     ConvertTo-NtSecurityDescriptor | Format-NtSecurityDescriptor -Summary
 <Owner> : BUILTIN\Administrators
 <DACL>
@@ -6831,7 +6831,7 @@ MINERAL\svc_web: (Allowed)(None)(Full Access)
 
 *代码清单 14-25：在后端服务账户上设置基于资源的委派*
 
-这里的 *svc_web* 是被允许代表用户访问后端的前端服务主体，*TOPAZ$* 是提供 SQL 服务的资源计算机账户。查询结果显示目标账户的 `PrincipalsAllowedToDelegateToAccount` 配置❶；进一步读取 `msDS-AllowedToActOnBehalfOfOtherIdentity` 并格式化后，可以看到 DACL 中针对 *MINERAL\svc_web* 的授权 ACE❷。该属性是安全描述符，不是 SPN 列表。配置者必须具有修改资源账户上该属性安全描述符的目录权限。
+这里的 *svc_web* 是被允许代表用户访问后端的前端服务主体，*sqlserver* 是提供 SQL 服务的资源用户账户。查询结果显示目标账户的 `PrincipalsAllowedToDelegateToAccount` 配置❶；进一步读取 `msDS-AllowedToActOnBehalfOfOtherIdentity` 并格式化后，可以看到 DACL 中针对 *MINERAL\svc_web* 的授权 ACE❷。该属性是安全描述符，不是 SPN 列表。配置者必须具有修改资源账户上该属性安全描述符的目录权限。
 
 RBCD 的资源端授权不要求前端账户必须设置 `TRUSTED_TO_AUTH_FOR_DELEGATION`；但这不表示 S4U2Proxy 可以忽略证据票据的 `FORWARDABLE` 标志。RBCD 与传统 KCD 的区别在于 KDC 使用资源账户上的安全描述符判断前端主体是否获准，而不是在于绕过当前 KDC 对证据票据的可转发性检查。
 
