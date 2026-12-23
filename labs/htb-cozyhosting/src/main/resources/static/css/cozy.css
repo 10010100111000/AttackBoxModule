@@ -296,3 +296,12 @@ a{text-decoration:none}
 .admin-footer { margin-top: 24px; padding: 22px 16px; color: #6c757d; text-align: center; font-size: 11px; background: #fff; }
 .admin-footer .credits { margin-top: 5px; }
 .admin-footer a { color: var(--cozy-blue); }
+
+.brand-logo { display: inline-block; width: 42px; height: auto; max-height: 38px; object-fit: contain; }
+.admin-logo { display: inline-block; width: 34px; height: auto; max-height: 32px; object-fit: contain; }
+.account-avatar-image { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
+.hero-section { background-image: url('/assets/img/hero-bg.png'); background-position: center; background-repeat: no-repeat; background-size: cover; }
+.hero-image { display: block; width: 100%; max-width: 570px; height: auto; margin: 0 auto; }
+.service-image { display: block; width: 118px; height: 112px; margin: 0 auto 17px; object-fit: contain; }
+.plan-image { display: block; width: 100%; max-width: 150px; height: 104px; margin: 8px auto 12px; object-fit: contain; }
+.site-footer { background-image: url('/assets/img/footer-bg.png'); background-position: center; background-repeat: no-repeat; background-size: cover; }
