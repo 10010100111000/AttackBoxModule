@@ -48,6 +48,7 @@ curl -fsS -H 'Host: pandora.panda.ttp' http://127.0.0.1:18080/pandora_console/ci
 grep -F 'request uid=1000' "$tmp/web-output"
 grep -F 'request gid=1000' "$tmp/web-output"
 grep -F 'web Seccomp=2' "$tmp/web-output"
+grep -F 'web NoNewPrivs=1' "$tmp/web-output"
 grep -F 'Backup failed!' "$tmp/web-output"
 ! docker exec "$container" test -e /root/.backup/pandora-backup.tar.gz
 docker exec "$container" rm -f /var/www/pandora/pandora_console/ci-mpm-itk.php
