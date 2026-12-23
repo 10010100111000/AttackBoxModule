@@ -7179,14 +7179,14 @@ Select SamAccountName, ServicePrincipalName
 SamAccountName ServicePrincipalName
 -------------- --------------------
 krbtgt         {kadmin/changepw}
-alice          {HTTP/graphite}
+svc_web        {HTTP/graphite}
 sqlserver      {MSSQL/topaz.mineral.local}
 ```
 
 
 *代码清单 14-33：检查配置了SPN的用户*
 
-我们看到* krbtgt *用户，以及* alice *仍然具有我们本章前面配置的HTTP/graphite SPN。我们还看到一个SQL服务器的账户，其SPN为MSSQL/topaz.mineral.local。
+我们看到 *krbtgt* 用户，以及前面创建的 *svc_web* 服务账户具有 `HTTP/graphite` SPN。另一个 SQL 服务账户 *sqlserver* 的 SPN 为 `MSSQL/topaz.mineral.local`。
 
 我们不希望选择* krbtgt *作为目标，因为该账户将具有复杂的密码，难以暴力破解（任何配置了SPN的计算机账户也会自动配置复杂的密码）。我们将尝试暴力破解* sqlserver *用户的密码。首先，我们需要为其SPN发出请求并接收票据（代码清单 14-34）。
 
