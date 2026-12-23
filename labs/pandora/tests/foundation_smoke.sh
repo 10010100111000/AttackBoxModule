@@ -81,7 +81,13 @@ test "$(docker exec "$container" stat -c '%U:%G' /home/daniel/.host_check)" = 'd
 echo '[6/8] SNMP exposes the real process table and the intended TTP host identity'
 docker exec "$container" snmpget -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.1.5.0 | grep -Fq 'pandora.panda.ttp'
 docker exec "$container" snmpget -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.1.4.0 | grep -Fq 'daniel@panda.ttp'
-docker exec "$container" snmpwalk -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.25.4.2.1.2 | grep -Fq host_check
+docker exec "$container" pgrep -f '[h]ost_check -u daniel' >/dev/null
+if ! docker exec "$container" snmpwalk -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.25.4.2.1.2 | grep -Fq host_check; then
+  echo 'host_check is missing from the SNMP process MIB' >&2
+  docker exec "$container" tail -n 80 /var/log/pandora/host_check.log >&2 || true
+  docker exec "$container" pgrep -a -f '[h]ost_check' | sed -E 's/(-p )[A-Za-z0-9_.-]+/\\1REDACTED/g' >&2 || true
+  exit 1
+fi
 daniel_password="$(docker exec "$container" cat /etc/pandora/daniel-password)"
 docker exec "$container" snmpwalk -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.25.4.2.1.5 | grep -Fq -- "-u daniel -p $daniel_password"
 
