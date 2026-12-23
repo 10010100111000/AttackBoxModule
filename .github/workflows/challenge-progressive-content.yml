@@ -233,7 +233,7 @@ jobs:
                       for path in changed
                       for pattern in patterns
                   )
-                  output.write(f"{name}={'true' if matched else 'false'}\\n")
+                  output.write(f"{name}={'true' if matched else 'false'}\n")
                   if matched:
                       print(f"{name}: changed")
           PY
