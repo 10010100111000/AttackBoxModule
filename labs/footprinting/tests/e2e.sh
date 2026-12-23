@@ -727,9 +727,14 @@ EOF
 grep -Fq 'Login incorrect' <<<"$telnet_failed_login"
 echo "PASS Telnet: invalid password rejected by the login service"
 
-tcpdump -i eth0 -nn -s0 -w "$tmp/telnet.pcap" "host $HOST and tcp port 23" >/dev/null 2>&1 &
+tcpdump -i any -nn -s0 -U -w "$tmp/telnet.pcap" "tcp port 23" 2>"$tmp/telnet-tcpdump.log" &
 telnet_capture_pid=$!
 sleep 1
+if ! kill -0 "$telnet_capture_pid" 2>/dev/null; then
+  echo "tcpdump failed to start:" >&2
+  cat "$tmp/telnet-tcpdump.log" >&2
+  exit 1
+fi
 if ! HOST="$HOST" TELNET_SESSION_LOG="$tmp/telnet-session.log" expect <<'EOF' >"$tmp/telnet-expect.log" 2>&1
 set timeout 8
 log_user 1
@@ -774,7 +779,13 @@ check_telnet_marker 'HOME:750'
 check_telnet_marker 'READ_OK'
 check_telnet_marker 'FILE_RO'
 check_telnet_marker 'HOME_RO'
-tcpdump -nn -A -r "$tmp/telnet.pcap" > "$tmp/telnet-capture.txt" 2>/dev/null
+if ! tcpdump -nn -A -r "$tmp/telnet.pcap" > "$tmp/telnet-capture.txt" 2>"$tmp/telnet-read.log"; then
+  echo "Could not read Telnet packet capture:" >&2
+  cat "$tmp/telnet-read.log" >&2
+  cat "$tmp/telnet-tcpdump.log" >&2
+  exit 1
+fi
+cat "$tmp/telnet-tcpdump.log" >&2
 if ! grep -aFq '1234567' "$tmp/telnet-capture.txt" || ! grep -aFq 'pi' "$tmp/telnet-capture.txt"; then
   echo "Telnet packet capture does not contain the expected plaintext credentials." >&2
   echo "----- tcpdump packet capture -----" >&2
