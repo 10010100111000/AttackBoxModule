@@ -1034,7 +1034,7 @@ AD FS 仍用于部分本地部署、遗留应用和混合身份环境。对于�
 
 需要特别区分 OAuth 2.0 与 OpenID Connect：OAuth 2.0 主要解决授权问题，Access Token 用于访问受保护资源；OIDC 增加了身份认证语义，使用 ID Token 表示用户认证结果。不能把 Access Token 和 ID Token 当成同一种令牌。
 
-Windows Server 2016 及后续 AD FS 版本支持相应的 OAuth 2.0 和 OpenID Connect 场景，同时也支持 SAML 2.0、WS-Federation 和 WS-Trust。实际能否使用某个协议，仍取决于 AD FS 版本、应用程序类型和所使用的协议配置。
+AD FS 的协议能力需要按版本和协议配置文件（Profile）分别判断。Windows Server 2012 R2 中的 AD FS 已引入初始 OAuth 2.0 支持；Windows Server 2016 的 AD FS 引入 OpenID Connect 登录支持。Windows Server 2019 又为 OAuth 2.0 Authorization Code Grant 增加 PKCE 支持。AD FS 对 SAML 2.0 的支持也限定于其实现的 IDP Lite、SP Lite 和 eGov1.5 等配置文件，并不等于实现了 SAML 2.0 标准的所有可选配置。OAuth 2.0 同样不能被理解为支持标准中所有授权类型和扩展。部署前应按目标 Windows Server 版本核对应用场景和支持的授权流程。参见 [Microsoft：AD FS Requirements](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/design/ad-fs-requirements)、[AD FS OpenID Connect/OAuth Flows and Application Scenarios](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/overview/ad-fs-openid-connect-oauth-flows-scenarios) 和 [AD FS FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/overview/ad-fs-faq)。
 
 #### IdP、RP 与联合身份代理
 
@@ -1063,15 +1063,20 @@ AD FS 环境由联合服务、配置数据库、证书和信任关系等部分�
 
 #### 配置数据库：WID 与 SQL Server
 
-Windows Internal Database（WID）适用于许多常见的 AD FS 部署，也支持多节点场之间的配置复制。需要特定数据库功能或更复杂部署架构时，可以选择 SQL Server。
+Windows Internal Database（WID）适用于许多常见的 AD FS 部署，也支持多节点场之间的配置复制。按当前 Microsoft 部署要求，WID 场最多支持 30 台 Federation Server，且 Relying Party Trust 数量不超过 100；超过该规模时应使用 SQL Server。WID 不支持 SAML 2.0 Artifact Resolution，也不支持 Token Replay Detection；需要这些功能时必须使用 SQL Server。
 
-选择数据库时，应结合场规模、可用性要求和所需协议功能进行判断。例如，SAML Artifact Resolution 和 Token Replay Detection 等功能对配置数据库有特定要求，部署前应查阅对应 Windows Server 版本的 Microsoft 文档。
+选择数据库时，应结合场规模、可用性要求和所需协议功能进行判断。WID 通过 AD FS 节点之间的拉取复制实现配置冗余；SQL Server 则可以使用数据库层的高可用方案。无论选择哪种配置数据库，AD FS 服务层都可以通过多节点场和负载均衡实现服务冗余。参见 [Microsoft：Plan Your AD FS Deployment Topology](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/design/plan-your-ad-fs-deployment-topology)。
 
 #### Web Application Proxy
 
-需要从外部网络访问 AD FS 时，通常会部署 Web Application Proxy（WAP）。WAP 位于外围网络，接收外部客户端的请求，再将受支持的请求转发给内部 Federation Service。
+需要从外部网络访问 AD FS 或发布内部 Web 应用时，通常会部署 Web Application Proxy（WAP）。WAP 是位于外围网络的反向代理，也是 AD FS 的外部访问代理。它有两类相关但不同的工作方式：
 
-早期 AD FS 版本使用 Federation Server Proxy。后续版本以 WAP 作为外部访问代理，因此阅读旧版资料时需要注意这两个名称对应的产品架构不同。
+- **代理 AD FS 请求**：WAP 接收外部客户端发往 Federation Service 的认证请求，并将请求安全转发到内部 AD FS。这样可以隔离 Federation Service 端点和令牌签名等密钥，避免将 Federation Server 直接暴露到 Internet。
+- **发布内部 Web 应用**：WAP 可以为应用配置 AD FS 预身份验证（Preauthentication），也可以配置直通（Pass-through）发布。预身份验证模式下，WAP 与 AD FS 协作验证用户；直通模式下，WAP 将请求代理到应用，由应用自身完成身份验证。
+
+WAP 本身不签发 AD FS 身份令牌。用户身份验证、声明处理和令牌签发由 Federation Service 完成；应用发布时，WAP 则把通过代理策略的请求转发给目标应用。没有外部访问需求的内部部署不一定需要 WAP。
+
+早期 AD FS 版本使用 Federation Server Proxy。Windows Server 2012 R2 起，WAP 作为 Remote Access 角色服务取代了旧式 Federation Server Proxy，因此阅读旧版资料时需要区分这两个名称。
 
 典型部署包含三个区域：
 
@@ -1079,7 +1084,7 @@ Windows Internal Database（WID）适用于许多常见的 AD FS 部署，也支
 - **外围网络**：部署一个或多个 WAP 服务器。
 - **外部客户端**：通过 HTTPS 访问公开的 Federation Service 名称或 WAP 发布的应用入口。
 
-WAP 负责代理外部访问请求；用户身份验证、声明处理和令牌签发仍由内部的 AD FS Federation Service 完成。
+参见 [Microsoft：Web Application Proxy in Windows Server](https://learn.microsoft.com/en-us/windows-server/remote/remote-access/web-application-proxy/web-app-proxy-windows-server)。
 
 ### 21.3 部署 AD FS 与证书规划
 
@@ -1091,8 +1096,8 @@ WAP 负责代理外部访问请求；用户身份验证、声明处理和令牌�
 
 - **Federation Service Name**：例如 fs.corp.example。该名称应在 DNS 中正确解析，并与 TLS 证书中的名称匹配。
 - **TLS/SSL 证书**：由客户端信任的 CA 签发，证书应包含 Federation Service Name。
-- **服务账户**：现代部署可以使用组托管服务账户（gMSA），也可以根据设计使用受控的域服务账户。
-- **配置数据库**：根据规模和功能要求选择 WID 或 SQL Server。
+- **AD DS 环境**：所有 Federation Server 都必须加入同一个 AD DS 域。AD FS 需要可访问可写域控制器；RODC 可以参与用户身份验证，但 LDAP 声明处理仍需要连接可写 DC。若用户分布在多个域或林中，还必须规划相应的信任关系。
+- **服务账户**：现代部署可以使用组托管服务账户（gMSA），也可以根据设计使用受控的域服务账户。服务账户必须在包含待认证用户的域中具有适当信任和读取权限；若使用 Kerberos Windows 集成身份验证，还要确保 Federation Service 名称对应的 SPN 已注册。
 - **网络与 DNS**：确保内部 Federation Server、WAP、域控制器和客户端之间的必要端口可达。
 - **时间同步**：联合身份验证依赖令牌的签发时间和有效期，严重时间偏差会导致令牌验证失败。
 
@@ -1116,7 +1121,7 @@ PS C:\> $farmParams = @{
 PS C:\> Install-AdfsFarm @farmParams
 ~~~
 
-如果使用普通域服务账户，则通过 ServiceAccountCredential 参数提供凭据。创建场之前，应确认 gMSA 已正确配置、目标服务器有权检索其密码，并且 TLS 证书已安装在本地计算机证书存储中。
+在此命令中，`CertificateThumbprint` 指定 Federation Service 使用的 SSL 证书；默认情况下，同一证书也会用作 Service Communications 证书。AD FS 会自动生成独立的自签名 Token-Signing 和 Token-Decrypting 证书，并默认启用自动轮换。如果使用普通域服务账户，则通过 `ServiceAccountCredential` 参数提供凭据。创建场之前，应确认 gMSA 已正确配置、目标服务器有权检索其密码，并且 SSL 证书已安装在本地计算机证书存储中。
 
 创建完成后，可以通过 Federation Metadata 验证服务是否正常发布元数据：
 
@@ -1142,24 +1147,25 @@ PS C:\> $wapParams = @{
 PS C:\> Install-WebApplicationProxy @wapParams
 ~~~
 
-WAP 使用 Federation Service Name 和证书与内部 AD FS 建立信任。部署后，应检查 WAP 到 AD FS 的连通性、证书、名称解析和代理信任状态。
+WAP 使用 Federation Service Name 和证书与内部 AD FS 建立信任。通常建议在 AD FS 场节点和 WAP 节点上部署同一张 SSL 证书；当 WAP 代理 Windows Integrated Authentication 端点，或 AD FS 默认启用 Extended Protection 时，WAP 与 Federation Server 必须使用相同的证书密钥。部署后，应检查 WAP 到 AD FS 的连通性、证书、名称解析和代理信任状态。
 
 #### AD FS 中的证书角色
 
 AD FS 使用多种证书，分别用于 HTTPS 通信、令牌签名和令牌解密。它们的用途不同，需要分别配置和维护。
 
-- **Service Communications / TLS Certificate**：保护浏览器、WAP 和 Federation Service 之间的 HTTPS 通信。客户端使用证书链和主机名验证服务端身份。
-- **Token-Signing Certificate**：AD FS 使用私钥对签发的令牌进行签名。RP 使用对应公钥验证令牌来源和完整性。
-- **Token-Decrypting Certificate**：AD FS 使用私钥解密来自上游 Claims Provider、且发给 AD FS 的加密令牌。
-- **Relying Party Token-Encryption Certificate**：如果 RP 要求 AD FS 加密发给它的令牌，AD FS 使用 RP 提供的公钥证书加密，只有 RP 持有对应私钥才能解密。
+- **SSL/TLS Certificate**：保护客户端、WAP 与 Federation Service 之间的 HTTPS 通信。生产环境应使用客户端可公开信任的 X.509 证书，证书的 SAN（或适用情况下的 Subject）必须匹配 Federation Service Name。建议在所有 Federation Server 节点和 WAP 节点上使用同一张 SSL 证书；在 WAP 代理 Windows Integrated Authentication 端点或启用 Extended Protection 时，必须使用相同的证书密钥。
+- **Service Communications Certificate**：用于 Federation Server 之间的 WCF 消息安全。默认情况下，AD FS 使用 SSL 证书承担这一角色，但管理员也可以单独配置另一张证书。若 SSL 证书同时用作 Service Communications 证书，续订 SSL 证书后还必须更新 Service Communications 证书绑定；该绑定不会自动随 SSL 证书续订而更新。
+- **Token-Signing Certificate**：AD FS 使用私钥对签发的令牌进行签名，RP 使用对应公钥验证签名和令牌完整性。默认使用 AD FS 自动生成的自签名证书，并自动轮换；如果改用外部 CA 颁发的证书，则不会自动续订或轮换，需要管理员安排证书替换并确保合作方取得新公钥。
+- **Token-Decrypting Certificate**：AD FS 使用私钥解密发给 AD FS 的入站加密令牌，例如上游 Claims Provider 签发并加密给 AD FS 的令牌。默认使用 AD FS 自动生成的自签名证书并自动轮换；使用外部 CA 证书时，需要管理员手动维护和轮换。
+- **Relying Party Token-Encryption Certificate**：这不是 AD FS 自己持有的入站解密证书，而是 RP 提供给 AD FS 的公钥证书。若 RP 要求加密发给它的令牌，AD FS 使用该公钥加密，只有 RP 持有对应私钥才能解密。
 
 ![AD FS 的三类证书](./image/diagrams/adfs-certificate-roles.svg)
 
 *补充示意图：TLS 证书保护通信通道；Token-Signing 证书签名令牌；Token-Decrypting 证书用于解密发给 AD FS 的入站令牌。RP 的令牌加密证书属于另一侧的信任配置。*
 
-AD FS 默认可以使用自动生成并自动轮换的 Token-Signing 和 Token-Decrypting 自签名证书。RP 应通过 Federation Metadata 或受控的证书更新流程获取新公钥。不要把“令牌签名证书必须由公网 CA 签发”当成通用要求；真正需要由客户端信任的 CA 签发并正确匹配服务名称的是 TLS 证书。
+默认情况下，AD FS 自动生成并轮换 Token-Signing 和 Token-Decrypting 自签名证书。所有合作方都必须在旧证书停用前获得新签名证书的公钥；Federation Metadata 可以发布当前和次要证书，但合作方仍需按照各自的元数据刷新机制及时更新信任。若管理员改用外部 CA 证书，则续订和轮换由管理员负责。生产环境的 SSL 证书则应由客户端可公开信任的 CA 签发，并与 Federation Service Name 匹配。
 
-签名不等于加密。签名用于完整性和来源验证；如果 RP 要求令牌内容保密，应配置 RP 的 Token-Encryption Certificate。TLS 保护网络传输，令牌加密则保护令牌内容，两者解决的问题不同。
+签名不等于加密。签名用于完整性和来源验证；如果 RP 要求令牌内容保密，应配置 RP 的 Token-Encryption Certificate。TLS 保护网络传输，令牌加密则保护令牌内容，两者解决的问题不同。证书私钥是 Federation Service 的关键材料，应纳入受控备份和恢复计划。
 
 参考：[Microsoft Learn：Install-AdfsFarm](https://learn.microsoft.com/en-us/powershell/module/adfs/install-adfsfarm)、[Install-WebApplicationProxy](https://learn.microsoft.com/en-us/powershell/module/webapplicationproxy/install-webapplicationproxy)、[AD FS Requirements](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/design/ad-fs-requirements)。
 
@@ -1226,10 +1232,12 @@ c:[Type == "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/upn"]
 其中：
 
 - 条件部分检查输入声明的 Type 是否与指定的 UPN Claim URI 匹配。
-- 条件满足时，`issue` 语句会创建相应的输出声明。
-- 该输出声明可以继续参与后续规则处理，也可以进入最终签发的令牌。
+- 条件满足时，`issue` 语句会把该声明加入当前规则集的输入声明集和输出声明集。
+- 该输出声明既可以参与后续规则处理，也会保留在当前规则集的输出结果中，供声明管道后续阶段使用。
 
-AD FS 提供多种规则模板，例如传递或筛选输入声明、发送 LDAP 属性、发送组成员身份、转换输入声明，以及基于输入声明允许或拒绝用户访问。应优先使用规则模板表达常见业务逻辑；只有模板无法满足要求时，才编写自定义 Claim Rule Language。
+Claim Rule Language 还提供 `add` 语句。`add` 只把新声明加入当前规则集的输入声明集，供同一规则集中的后续规则使用；它不会把该声明放入输出声明集，因此不会仅凭 `add` 将辅助声明发布到最终令牌。相反，`issue` 同时写入输入和输出声明集。需要构造中间角色、标记或临时条件时，通常使用 `add`；需要向后续阶段或 RP 发布声明时，使用 `issue`。同一规则集内的规则按顺序执行，后续规则可以读取此前通过 `add` 或 `issue` 加入输入集的声明。参见 [Microsoft：The Role of the Claims Engine](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/the-role-of-the-claims-engine) 和 [The Role of the Claim Rule Language](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/the-role-of-the-claim-rule-language)。
+
+AD FS 提供多种规则模板，例如传递或筛选输入声明、发送 LDAP 属性、发送组成员身份、转换输入声明，以及基于输入声明允许或拒绝用户访问。规则集中的规则按管理界面显示的顺序从上到下执行，每条规则在该轮处理过程中执行一次；后续规则可以使用前面规则添加到输入声明集中的结果。因此，规则顺序会影响最终结果。应优先使用规则模板表达常见业务逻辑；只有模板无法满足要求时，才编写自定义 Claim Rule Language。
 
 #### 授权规则与声明转换的区别
 
