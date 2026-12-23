@@ -28,7 +28,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: environment-release-${{ inputs.version || '1.0.0' }}
+  group: environment-release-${{ inputs.version || '1.0.0' }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
