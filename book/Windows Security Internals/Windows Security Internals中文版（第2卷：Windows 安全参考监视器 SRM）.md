@@ -5342,9 +5342,7 @@ Full Access
         # AD DS: without an ObjectType GUID, treat this as an ordinary Allow ACE.
         $access = Revoke-NtAccessMask $access $ace.Mask
         if ($null -ne $Context.ObjectTypes) {
-            foreach ($node in $Context.ObjectTypes) {
-                $node.RemainingAccess = Revoke-NtAccessMask $node.RemainingAccess $ace.Mask
-            }
+            Revoke-ObjectTypeTreeAccess $Context.ObjectTypes $ace.Mask
         }
         break
     }
@@ -5391,7 +5389,12 @@ Full Access
         break
     }
 
-  ❷ if ($null -ne $ace.ObjectType -and $null -ne $Context.ObjectTypes) {
+  ❷ if ($null -eq $ace.ObjectType) {
+        # No ObjectType GUID: for an object-wide request, use ordinary Deny semantics.
+      ❹ if (Test-NtAccessMask $access $ace.Mask) {
+            $continue_check = $false
+        }
+    } elseif ($null -ne $Context.ObjectTypes) {
         $object_type = Select-ObjectTypeTree $Context.ObjectTypes $ace.ObjectType
         if ($null -eq $object_type) {
             break
@@ -5402,10 +5405,8 @@ Full Access
             break
         }
     } else {
-        # No ObjectType GUID: for an object-wide request, use ordinary Deny semantics.
-      ❹ if (Test-NtAccessMask $access $ace.Mask) {
-            $continue_check = $false
-        }
+        # A GUID-scoped ACE cannot be evaluated without the object type tree.
+        break
     }
 }
 ```
