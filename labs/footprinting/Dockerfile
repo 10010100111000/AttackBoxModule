@@ -20,7 +20,7 @@ RUN apt-get update \
     'postfix postfix/main_mailer_type select Internet Site' \
     'slapd slapd/no_configuration boolean true' \
     'slapd slapd/domain string northstar.ttp' | debconf-set-selections \
- && apt-get install -y --no-install-recommends apache2 apache2-utils bind9 bind9-utils openssh-server vsftpd samba rsync tftpd-hpa snmpd redis-server memcached supervisor procps bash ca-certificates postfix dovecot-imapd dovecot-pop3d slapd mariadb-server postgresql inetutils-telnetd openbsd-inetd rsh-redone-server efingerd freeradius ngircd mosquitto mosquitto-clients rpcbind nfs-common \
+ && apt-get install -y --no-install-recommends apache2 apache2-utils bind9 bind9-utils openssh-server vsftpd samba rsync tftpd-hpa snmpd redis-server memcached supervisor procps bash ca-certificates postfix dovecot-imapd dovecot-pop3d slapd mariadb-server postgresql inetutils-telnetd openbsd-inetd rsh-redone-server efingerd freeradius ngircd rpcbind nfs-common \
  && test -x /usr/sbin/in.rshd \
  && test -x /usr/sbin/efingerd \
  && test -x /usr/sbin/freeradius \
@@ -29,9 +29,8 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/* /var/www/html/* \
  && useradd --create-home --shell /bin/bash test \
  && echo 'test:123456' | chpasswd \
- && mkdir -p /run/sshd /run/samba /run/vsftpd/empty /run/redis /var/cache/bind /etc/bind/zones /srv/ftp/public /srv/samba/public /srv/rsync/releases /srv/tftp /srv/webdav /etc/footprinting /var/lib/redis /var/lib/mosquitto \
+ && mkdir -p /run/sshd /run/samba /run/vsftpd/empty /run/redis /var/cache/bind /etc/bind/zones /srv/ftp/public /srv/samba/public /srv/rsync/releases /srv/tftp /srv/webdav /etc/footprinting /var/lib/redis \
  && chown -R redis:redis /var/lib/redis /run/redis \
- && chown -R mosquitto:mosquitto /var/lib/mosquitto \
  && chown -R bind:bind /var/cache/bind /etc/bind/zones \
  && ssh-keygen -A \
  && rm -f /usr/bin/ssh /usr/bin/scp /usr/bin/sftp /usr/bin/ssh-keygen /usr/bin/ssh-agent /usr/bin/ssh-add /usr/bin/openssl /usr/bin/ldapsearch /usr/bin/ldapwhoami /usr/bin/redis-cli /usr/bin/redis-benchmark /usr/bin/smbclient /usr/bin/dig /usr/bin/nslookup /usr/bin/host /usr/bin/snmpwalk /usr/bin/snmpget /usr/bin/tftp /usr/bin/mariadb /usr/bin/mysql /usr/bin/mysqladmin /usr/bin/mariadb-admin /usr/bin/mariadb-dump /usr/bin/mysqldump /usr/bin/mysqlcheck /usr/bin/mariadb-check /usr/bin/psql /usr/bin/createdb /usr/bin/createuser /usr/bin/pg_dump /usr/bin/pg_dumpall /usr/bin/pg_restore /usr/bin/pg_isready /usr/bin/clusterdb /usr/bin/dropdb /usr/bin/dropuser /usr/bin/vacuumdb /usr/bin/reindexdb /usr/bin/telnet /usr/bin/finger /usr/bin/rsh /usr/bin/rlogin /usr/bin/rcp /usr/bin/rexec /usr/bin/rsh-redone-rsh /usr/bin/rsh-redone-rlogin \
@@ -57,12 +56,6 @@ COPY config/radius-authorize /etc/freeradius/3.0/mods-config/files/authorize
 COPY config/radius-site /etc/freeradius/3.0/sites-enabled/footprinting
 COPY config/ngircd.conf /etc/ngircd/ngircd.conf
 COPY config/ngircd.motd /etc/ngircd/ngircd.motd
-COPY config/mosquitto.conf /etc/mosquitto/mosquitto.conf
-COPY config/mosquitto.acl /etc/mosquitto/acl
-RUN mosquitto_passwd -b -c /etc/mosquitto/passwd telemetry sensor123 \
- && mosquitto_passwd -b /etc/mosquitto/passwd seed 'seed-only-password' \
- && chown root:mosquitto /etc/mosquitto/passwd /etc/mosquitto/acl \
- && chmod 0640 /etc/mosquitto/passwd /etc/mosquitto/acl
 RUN rm -f /etc/freeradius/3.0/sites-enabled/default /etc/freeradius/3.0/sites-enabled/inner-tunnel /etc/freeradius/3.0/mods-enabled/eap \
  && freeradius -XC \
  && ngircd --configtest
@@ -78,7 +71,6 @@ COPY scripts/seed-postgres.sh /usr/local/bin/footprinting-seed-postgres
 COPY scripts/start-mariadb.sh /usr/local/bin/footprinting-start-mariadb
 COPY config/ldap-seed.ldif /opt/footprinting/ldap-seed.ldif
 COPY scripts/start-irc.sh /usr/local/bin/footprinting-start-irc
-COPY scripts/seed-mqtt.sh /usr/local/bin/footprinting-seed-mqtt
 COPY scripts/start-nfs-and-footprinting.sh /usr/local/bin/start-nfs-and-footprinting
 COPY scripts/entrypoint.sh /usr/local/bin/footprinting-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/footprinting-healthcheck
@@ -86,10 +78,9 @@ COPY scripts/start-redis.sh /usr/local/bin/footprinting-start-redis
 COPY scripts/start-memcached.sh /usr/local/bin/footprinting-start-memcached
 RUN chmod 0755 /usr/local/bin/start-nfs-and-footprinting \
  && chmod 0755 /usr/local/bin/footprinting-start-irc \
- && chmod 0755 /usr/local/bin/footprinting-seed-mqtt \
  && chmod 0755 /etc/efingerd/list /etc/efingerd/luser /etc/efingerd/nouser \
  && chmod 0755 /usr/local/bin/footprinting-start-postgres \
  && chmod 0700 /usr/local/bin/footprinting-seed-postgres /usr/local/bin/footprinting-start-mariadb /usr/local/bin/footprinting-entrypoint /usr/local/bin/footprinting-healthcheck /usr/local/bin/footprinting-start-redis /usr/local/bin/footprinting-start-memcached
-EXPOSE 111 111/udp 2049 2049/udp 21 22 23 25 79 1883 6667 1812/udp 53/tcp 53/udp 69/udp 80 110 139 143 3306 389 445 514 5432 873 161/udp 6379 11211
+EXPOSE 111 111/udp 2049 2049/udp 21 22 23 25 79 6667 1812/udp 53/tcp 53/udp 69/udp 80 110 139 143 3306 389 445 514 5432 873 161/udp 6379 11211
 HEALTHCHECK --interval=20s --timeout=8s --start-period=35s --retries=3 CMD ["/usr/local/bin/footprinting-healthcheck"]
 ENTRYPOINT ["/usr/local/bin/start-nfs-and-footprinting"]
