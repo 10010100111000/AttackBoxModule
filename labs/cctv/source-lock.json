@@ -267,9 +267,9 @@
       "video": {
         "uid": 2005,
         "gid": 2005
-      },
-      "note": "TTP runtime-specific IDs. The ZoneMinder/Motion dependency image already occupies GID 1000, so the recreated users use fixed, non-conflicting IDs; names and file permission boundaries are preserved."
-    }
+      }
+    },
+    "account_ids_note": "TTP runtime-specific IDs. The ZoneMinder/Motion dependency image already occupies GID 1000, so the recreated users use fixed, non-conflicting IDs; names and file permission boundaries are preserved."
   },
   "unresolved_before_g35": [
     "Confirm exact Ubuntu 24.04 package revisions for Apache and OpenSSH; public evidence establishes version families but not every package revision.",
