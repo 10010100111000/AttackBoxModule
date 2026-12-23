@@ -5962,7 +5962,7 @@ True
 
 #### 有限检查
 
-当 `SeChangeNotifyPrivilege` 未启用时，内核还会尝试优化遍历检查。对于适用的目录对象，内核可以先调用 `SeFastTraverseCheck` 执行简化检查，而不是立即运行完整的访问检查。它只使用有限的令牌标志和 DACL 信息，尝试判断是否可以直接放行遍历请求。**这是一条快速放行路径，而不是完整的授权算法**：快速检查返回 `TRUE` 时，调用方可以跳过完整检查；返回 `FALSE` 时，通常还会转入 `SeAccessCheck`，依据完整的主体上下文和 DACL 作最终判定。因此，快速检查返回 `FALSE` 只表示无法通过快捷路径直接放行，并不等于遍历访问最终被拒绝。代码清单 8-2 用 PowerShell 展示了这条快速路径的简化逻辑。
+当 `SeChangeNotifyPrivilege` 未启用时，内核会先对适用的目录对象执行 `SeFastTraverseCheck`。该快速检查依据令牌标志和 DACL 中的特定 ACE 判断能否直接放行遍历请求。返回 `TRUE` 时，调用方跳过完整访问检查；返回 `FALSE` 时，调用方继续执行 `SeAccessCheck`，由完整的主体上下文和 DACL 决定最终访问结果。代码清单 8-2 用 PowerShell 展示快速检查的简化逻辑。
 
 
 
@@ -6002,7 +6002,7 @@ function Get-FastTraverseCheck {
 
 函数接收三个参数：令牌标志、安全描述符，以及本次检查所需的遍历访问掩码❶。之所以将访问掩码作为参数，是因为对象管理器目录和文件系统目录使用的遍历权限并不相同；调用者必须提供与目标对象类型对应的访问位。
 
-首先检查安全描述符是否具有 NULL DACL。NULL DACL 表示 DACL 不限制访问，因此快速检查直接返回允许❷。随后检查令牌是否带有 `IsFiltered` 或 `IsRestricted` 标志❸。若任一标志存在，快速检查便不再尝试通过后续的简化规则放行，而是将判定交给调用方的完整访问检查路径。内核会从调用者的令牌对象中读取这些标志；在用户模式下，也可以通过令牌对象的 `Flags` 属性观察它们，如代码清单 8-3 所示。
+首先检查安全描述符是否具有 NULL DACL。NULL DACL 表示 DACL 不限制访问，因此快速检查直接返回允许❷。随后检查令牌是否带有 `IsFiltered` 或 `IsRestricted` 标志❸。任一标志存在时，快速检查返回 `FALSE`，调用方转入完整访问检查。内核从调用者的令牌对象读取这些标志；用户模式程序也可以通过令牌对象的 `Flags` 属性查询，如代码清单 8-3 所示。
 
 ```
 PS> $token = Get-NtToken -Pseudo -Primary
@@ -6017,9 +6017,9 @@ Limited
 
 注意，输出中包含 `IsFiltered` 标志。即使当前进程并非运行在通常所说的受限令牌沙箱中，该标志也可能出现。进一步查看 `ElevationType`，结果为 `Limited`，说明当前令牌是 UAC 管理员账户日常使用的筛选令牌。
 
-对于 UAC 管理员账户，LSASS 会通过 `NtFilterToken` 创建日常使用的筛选令牌。该过程会移除或禁用部分管理员组身份，因此令牌带有 `IsFiltered` 标志；但它并没有因此获得 Restricting SID，所以不会设置 `IsRestricted`。由于 `SeFastTraverseCheck` 遇到 `IsFiltered` 就不会直接放行，UAC 管理员的筛选令牌无法通过这项快速检查，而普通标准用户令牌则可能通过。**这并不意味着筛选令牌最终一定无法遍历目录**：调用方仍可执行完整访问检查，由其中的 SID 和 ACE 规则决定是否授予遍历权限。此处主要影响的是能否使用快捷路径，以及由此产生的路径解析开销；它不会赋予筛选令牌额外的资源访问权限。
+对于 UAC 管理员账户，LSASS 通过 `NtFilterToken` 创建日常使用的筛选令牌，并移除或禁用部分管理员组身份。该令牌带有 `IsFiltered` 标志，但没有 Restricting SID，因此不带 `IsRestricted` 标志。`SeFastTraverseCheck` 检测到 `IsFiltered` 后返回 `FALSE`，随后由完整访问检查根据筛选令牌中的 SID 和目标目录的 ACE 判定遍历权限。`IsFiltered` 决定快速检查路径，不直接决定最终访问结果。
 
-接下来，函数按顺序检查 DACL 中的 ACE。如果 ACE 仅用于继承，或其访问掩码不包含本次要求的遍历权限，就跳过该 ACE❹。这里使用 `IsInheritOnly`，这是 NtCoreLib `Ace` 对象公开的实际属性名；`IsInheritedOnly` 并不是该对象的属性。遇到适用的拒绝 ACE 时，快速检查立即返回 `FALSE`❺；这条快速路径不会进一步判断拒绝 ACE 中的 SID。若遇到允许 ACE，则只有当其 SID 为 *Everyone*（S-1-1-0）时，快速检查才返回 `TRUE`❻。如果遍历完所有 ACE 仍未找到这种可直接放行的条件，也会返回 `FALSE`❼。此时调用方仍可执行完整访问检查，因此不能把这一步的返回值直接解释为最终拒绝。
+接下来，函数按顺序检查 DACL 中的 ACE。如果 ACE 仅用于继承，或其访问掩码不包含本次要求的遍历权限，就跳过该 ACE❹。遇到适用的拒绝 ACE 时，快速检查立即返回 `FALSE`❺；该快速路径不再判断拒绝 ACE 中的 SID。遇到允许 ACE 时，只有其 SID 为 *Everyone*（S-1-1-0），快速检查才返回 `TRUE`❻。遍历完所有 ACE 仍未找到直接放行条件时，函数返回 `FALSE`❼，调用方随后执行完整访问检查。
 
 这项快速检查不会逐一确认调用者的令牌是否启用了 *Everyone* 组，而是利用令牌标志作出简化判断：正常情况下，过滤令牌会被前面的 `IsFiltered` 检查排除。匿名令牌是一个特殊情况，它不包含通常的 *Everyone* 组身份，但并不因此自动带有这里检查的过滤标志。
 
@@ -6031,7 +6031,7 @@ Limited
 
 如果新句柄保留原句柄已有的访问掩码，或者只请求其中一部分权限，系统不需要重新授予额外权限，因此通常不会再次执行访问检查。相反，如果新句柄请求了原句柄不具备的访问位，内核就需要根据对象的安全描述符重新执行访问检查，判断这些新增权限是否可以授予。
 
-句柄复制操作涉及源进程和目标进程。若复制时请求增加访问权限，访问检查通常以目标进程的安全上下文为依据，也就是检查目标进程的主令牌，而不是源进程的令牌。因此，即使特权较高的源进程已经持有某个对象的句柄，也不能仅凭这一点就把具有更多访问权限的新句柄交给低权限目标进程；目标进程的令牌仍必须通过新增权限对应的访问检查。线程模拟状态可能影响实际捕获的主体上下文，后面的“线程的进程上下文”一节会说明这一实现细节。
+句柄复制涉及源进程和目标进程。请求新增访问权限时，内核依据目标进程的安全上下文执行访问检查，而不是沿用源进程取得原句柄时的授权结果。若执行复制的线程处于模拟状态，线程模拟令牌也会参与主体上下文的确定；这一情况将在后面的“线程的进程上下文”一节说明。
 
 ![句柄复制时的访问检查分支](./image/diagrams/handle-duplication-access-check.svg)
 
@@ -6066,7 +6066,7 @@ A process has requested access to an object, ...
 
 *代码清单 8-4：测试句柄复制访问检查行为*
 
-首先创建一个具有空 DACL 的 Mutant 对象，并在创建时请求 `ModifyState` 和 `ReadControl`❶。这里取得的是创建操作返回的初始句柄；创建对象时请求的访问权限会授予该初始句柄，不能据此认为空 DACL 通过 ACE 授予了这些权限。对象所有者还可以依据独立的所有者规则获得 `ReadControl` 和 `WriteDac`，但这与创建操作返回初始句柄的授予过程不是同一回事。随后复制句柄，不指定新的访问掩码，复制得到的句柄保留原句柄已有的授予权限❷。
+首先创建一个具有空 DACL 的 Mutant 对象，并在创建时请求 `ModifyState` 和 `ReadControl`❶。`New-NtMutant` 返回的初始句柄具有这两项请求权限；空 DACL 不包含授予这些权限的 ACE。对象所有者还可以依据所有者规则获得 `ReadControl` 和 `WriteDac`。随后复制句柄，不指定新的访问掩码，复制得到的句柄保留原句柄已有的授予权限❷。
 
 接下来，复制时只请求 `ModifyState`❸。新句柄仍然获得该权限，说明系统只是从原句柄已授予的访问掩码中取出所请求的子集，无须针对对象重新执行 DACL 访问检查。最后，尝试将新句柄的访问权限提升为 `GenericAll`❹。由于请求包含原句柄不具备的访问位，内核必须重新执行访问检查；空 DACL 无法为这些新增权限提供允许 ACE，因此操作返回拒绝访问。
 
@@ -6120,7 +6120,7 @@ A process has requested access to an object, ...
 
 内核提供 `ExIsRestrictedCaller`，用于检查当前调用者是否属于受限调用者；用户模式则可以通过 NTDLL 中的 `RtlCheckSandboxedToken`，针对指定令牌查询沙箱状态。两者都基于访问检查判断安全上下文是否满足系统定义的非沙箱条件，但检查对象不同：`ExIsRestrictedCaller` 检查当前调用者的主体上下文；`RtlCheckSandboxedToken` 接收令牌句柄，因此可以检查不属于当前线程的令牌。
 
-这些接口的共同语义，是判断安全主体是否满足系统定义的非沙箱条件；但具体实现会随 Windows 版本演进。早期实现会构造带有 Medium 完整性标签的安全描述符，并通过访问检查判断令牌能否获得指定权限。较新版本提供 `TokenIsSandboxed` 令牌信息类，用户模式接口 `RtlCheckSandboxedToken` 可以查询相应状态。因此，不能把所有 Windows 版本的实现都描述为每次直接调用 `SeAccessCheck`。本节的 PowerShell 示例重现的是早期基于访问检查的判定思路，而不是这些接口在所有版本中的完整内部实现。还应区分“成功判定为沙箱或非沙箱”和“接口本身返回错误”：特别是模拟令牌的模拟级别可能导致访问检查无法按普通主体上下文完成。代码清单 8-6 展示了这一教学模型。
+`ExIsRestrictedCaller` 和 `RtlCheckSandboxedToken` 用于判断安全主体是否满足系统定义的非沙箱条件。早期 Windows 版本通过构造带有 Medium 完整性标签的安全描述符，并执行访问检查完成判定；较新版本提供 `TokenIsSandboxed` 令牌信息类，供用户模式接口查询。本节的 PowerShell 示例展示早期基于访问检查的判定模型。模拟令牌的模拟级别会影响访问检查能否取得有效的主体上下文，接口错误状态应与沙箱判定结果分别处理。代码清单 8-6 展示该教学模型。
 
 
 
@@ -6184,7 +6184,7 @@ A process has requested access to an object, ...
 
 *代码清单 8-7：模拟低完整性级别令牌时查询句柄信息*
 
-应用程序不能直接调用内核模式的 `ExIsRestrictedCaller`，但可以在用户模式下使用 NTDLL 导出的 `RtlCheckSandboxedToken`，传入令牌句柄并读取其沙箱判定结果。NtObjectManager 将这类查询封装为令牌对象的 `IsSandbox` 属性。需要注意，属性是模块提供的抽象，并不保证所有 Windows 版本都调用同一个底层接口：当前 NtObjectManager 实现会优先查询令牌信息类 `TokenIsSandboxed`；该信息类不可用时，还会根据令牌类型通过复制为模拟令牌或调用 `RtlCheckSandboxedToken` 完成回退查询。实现可参阅 [NtToken.cs](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/main/NtCoreLib/NtToken.cs)。代码清单 8-8 展示了该属性的使用方式。
+应用程序通过 NTDLL 导出的 `RtlCheckSandboxedToken`，传入令牌句柄查询沙箱状态。NtObjectManager 将该查询封装为令牌对象的 `IsSandbox` 属性。该属性先查询 `TokenIsSandboxed` 令牌信息类；系统不支持该信息类时，再根据令牌类型复制为模拟令牌或调用 `RtlCheckSandboxedToken` 完成查询。`IsSandbox` 是 NtObjectManager 提供的统一接口，底层查询路径由系统版本和令牌类型决定。实现参见 [NtToken.cs](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/main/NtCoreLib/NtToken.cs)。代码清单 8-8 展示该属性的用法。
 
 
 
