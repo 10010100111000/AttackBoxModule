@@ -4504,24 +4504,20 @@
         "auth_session",
         "information_disclosure"
       ],
-      "validated_skills": [
-        "nosql.syntax-injection",
-        "auth_session.login-bypass",
-        "information_disclosure.authenticated-private-resource"
-      ],
+      "validated_skills": [],
       "implemented_skills": [
         "nosql.syntax-injection",
         "auth_session.login-bypass",
         "information_disclosure.authenticated-private-resource"
       ],
-      "lab_ci_status": "full_chain_ci",
-      "e2e_ci_status": "passed",
+      "lab_ci_status": "partial",
+      "e2e_ci_status": "pending",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "e2e_ci_workflow": ".github/workflows/shoppy-e2e.yml",
       "challenge_slugs": [
         "shoppy"
       ],
-      "note": "Shoppy Web-only reconstruction. Restores the original Beta wait page/countdown/parallax composition, standalone Admin login, product list, standalone Search for users page, Mongoose $where login/search behavior, and the original /exports/export-search.json path. Runtime is pinned to the recovered Debian 11/Nginx 1.23.1/Node 18.6.0/MongoDB 5.0.12 baseline; Mongoose 6.6.1 and Express 4.18.1 are period-appropriate choices where the exact upstream patch version is not evidenced. The TTP-only Web Flag remains in josh.notes and is reached through the real user-export path. The export URL is preserved but protected by the established session as an explicit TTP adaptation. Mattermost, SSH, password-manager, Docker-group and host privilege escalation remain intentionally out of scope. Previous E2E #51127462540 applies to the prior v1.0.1 implementation; this fidelity revision is awaiting its own PR-head E2E.",
+      "note": "Shoppy Web-only reconstruction. Restores the original Beta wait page/countdown/parallax composition, standalone Admin login, product list, standalone Search for users page, Mongoose $where login/search behavior, and the original /exports/export-search.json path. Runtime is pinned to the recovered Debian 11/Nginx 1.23.1/Node 18.6.0/MongoDB 5.0.12 baseline; Mongoose 6.6.1 and Express 4.18.1 are period-appropriate choices where the exact upstream patch version is not evidenced. The TTP-only Web Flag remains in josh.notes and is reached through the real user-search/export path. The export URL is preserved but protected by the established session as an explicit TTP adaptation. Mattermost, SSH, password-manager, Docker-group and host privilege escalation remain intentionally out of scope. Previous E2E #51127462540 and v1.0.1 image evidence apply only to the earlier implementation; they are historical and are not current acceptance evidence. The fidelity revision is implemented but awaiting preflight visual review, G3.5 PASS, and its own PR-head full-chain E2E.",
       "variant_profile": {
         "technology": "Debian 11 (Bullseye); Nginx 1.23.1; Node.js 18.6.0 / npm 8.13.2; MongoDB Server 5.0.12; Express 4.18.1; Mongoose 6.6.1; body-parser 1.20.0; express-session 1.17.3; EJS 3.1.8. Mongoose/Express patch versions are pinned period-appropriate reconstruction choices; exact original patch versions are not confirmed.",
         "initial_discovery": "TCP/80 public Shoppy Beta wait page; /login is discovered through content enumeration.",
@@ -4530,9 +4526,8 @@
         "incremental_learning_value": "Demonstrates string-concatenated MongoDB $where JavaScript expression injection (distinct from JSON operator injection in Stocker) and post-auth data export leakage.",
         "confidence": "original-web-runtime-and-route-fidelity-rebuild; PR-head E2E pending"
       },
-      "skill_mapping_stage": "full_web_chain_http_chromium_export_auth_manifest_seed_restart_e2e_passed",
-      "e2e_ci_commit": "a4d5a4914bf74ac290696dab949aedeb63a015a4",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51127462540"
+      "skill_mapping_stage": "fidelity_revision_implemented_preflight_and_g35_pending",
+      "confidence": "original-web-runtime-and-route-fidelity-rebuild; current revision preflight and G3.5 pending"
     }
   ],
   "backlog": [
