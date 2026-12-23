@@ -83,7 +83,12 @@ RUN set -eux; \
     find /var/www -type f -exec chmod 0644 {} +; \
     chmod 0755 /usr/local/bin/mango-entrypoint /usr/local/bin/mango-healthcheck; \
     apache2ctl configtest; \
+    php -l /var/www/staging/index.php; \
+    php -l /var/www/staging/home.php; \
+    php -l /var/www/searchbase/index.php; \
+    php -l /var/www/searchbase/analytics.php; \
     php -m | grep -qi mongodb; \
+    test "$(php -r 'echo phpversion("mongodb");')" = "1.6.0"; \
     php -r 'require "/var/www/staging/vendor/autoload.php"; new MongoDB\Client("mongodb://127.0.0.1:27017");'; \
     jjs -scripting -e 'print("jjs-ready")' | grep -qx 'jjs-ready'
 
