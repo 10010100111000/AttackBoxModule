@@ -4178,7 +4178,7 @@ by the client"
 
 `CreateProcessAsUser` 使用指定的主令牌创建进程。调用者通常需要 `SeIncreaseQuotaPrivilege`；如果传入的令牌不可直接分配，还可能需要 `SeAssignPrimaryTokenPrivilege`。因此，不能把该 API 的失败简单归结为“缺少 SeAssignPrimaryTokenPrivilege”，也不能认为拥有此特权就自动满足所有创建条件。若传入的是调用者自身主令牌的受限版本，`SeAssignPrimaryTokenPrivilege` 可能并非必需。
 
-`New-Win32Process` 首先尝试使用 `CreateProcessAsUser`。如果该路径因权限或令牌条件失败，模块还可以回退到 `CreateProcessWithTokenW`。这个 API 的权限边界不同：调用进程必须启用 `SeImpersonatePrivilege`，并且传入的令牌句柄必须具有 `TOKEN_QUERY`、`TOKEN_DUPLICATE` 和 `TOKEN_ASSIGN_PRIMARY` 等访问权。它并不是由辅助登录服务代替调用者绕过权限检查；调用者自身仍须满足 API 的要求。
+`New-Win32Process` 首先尝试使用 `CreateProcessAsUser`。如果该路径因权限或令牌条件失败，模块还可以回退到 `CreateProcessWithTokenW`。这个 API 的权限边界不同：调用进程必须启用 `SeImpersonatePrivilege`，并且传入的令牌句柄必须具有 `TOKEN_QUERY`、`TOKEN_DUPLICATE` 和 `TOKEN_ASSIGN_PRIMARY` 等访问权。这里说的是 `CreateProcessWithTokenW` 对**调用者**的 API 要求；它与第 4 章 `SeTokenCanImpersonate` 在给目标线程分配模拟令牌时，依据目标线程所属进程主令牌进行检查，是两个不同的检查点。它并不是由辅助登录服务代替调用者绕过权限检查；调用者自身仍须满足 API 的要求。
 
 还要注意，`CreateProcessWithTokenW` 创建的进程默认运行在调用者所在的 Windows Session 中，而不是自动切换到令牌的 `SessionId`。如果需要在令牌指定的另一个终端服务会话中创建进程，应使用满足相应权限要求的 `CreateProcessAsUser` 路径。
 
