@@ -111,6 +111,9 @@ jobs:
       - name: Verify the original CVE-2020-10879 source path is preserved
         run: python3 labs/quackerjack/tests/verify_cve_2020_10879_source.py
 
+      - name: Verify authenticated configuration-search route
+        run: python3 labs/quackerjack/tests/verify_cve_2020_10879_route.py
+
       # Historical regression only: this harness uses CVE-2020-10221 and docker exec for local Flag reads.
       # It is not the canonical CVE-2020-10879 external player-path acceptance.
       - name: Run historical template-RCE regression (not canonical player-path E2E)
