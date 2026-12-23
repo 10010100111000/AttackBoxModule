@@ -54,7 +54,9 @@ jobs:
         run: docker run --rm --network footprinting-e2e -e TARGET_HOST=footprinting footprinting-attacker:ci
       - name: Dump target logs on failure
         if: failure()
-        run: docker logs footprinting-target || true
+        run: |
+          docker logs footprinting-target || true
+          docker exec footprinting-target sh -c 'tail -n 120 /var/log/apache2/error.log' || true
       - name: Cleanup
         if: always()
         run: |

@@ -392,6 +392,9 @@ dav_public_put_status="$(curl --silent --show-error --output /dev/null --write-o
 dav_private_put_status="$(curl --silent --show-error --user 'backup:password' --output /dev/null --write-out '%{http_code}' -T "$tmp/dav-upload.txt" "http://${HOST}/private/upload-check.txt")"
 dav_private_overwrite_status="$(curl --silent --show-error --user 'backup:password' --output /dev/null --write-out '%{http_code}' -T "$tmp/dav-upload.txt" "http://${HOST}/private/quarterly%20archive.txt")"
 printf 'WebDAV PUT response codes: public=%s private=%s overwrite=%s\n' "$dav_public_put_status" "$dav_private_put_status" "$dav_private_overwrite_status" >&2
+if [ "$dav_public_put_status" = '500' ] || [ "$dav_private_put_status" = '500' ] || [ "$dav_private_overwrite_status" = '500' ]; then
+  curl --silent --show-error -i -T "$tmp/dav-upload.txt" "http://${HOST}/upload-check.txt" >&2 || true
+fi
 for code in "$dav_public_put_status" "$dav_private_put_status" "$dav_private_overwrite_status"; do
   case "$code" in
     403|405) ;;
