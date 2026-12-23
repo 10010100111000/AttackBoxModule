@@ -24,7 +24,7 @@ RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
       libapache2-mod-php8.3 libavcodec-dev libavdevice-dev libavformat-dev \
       libavutil-dev libswresample-dev libswscale-dev libbz2-dev \
       libcurl4-openssl-dev libjpeg-turbo8-dev libturbojpeg0-dev libpcre2-dev \
-      default-libmysqlclient-dev libpolkit-gobject-1-dev libv4l-dev libvlc-dev \
+      default-default-libmysqlclient-dev libgnutls28-dev libjwt-dev libpolkit-gobject-1-dev libv4l-dev libvlc-dev \
       libvlccore-dev libdate-manip-perl libdbd-mysql-perl \
       libphp-serialization-perl libsys-mmap-perl libwww-perl libdata-uuid-perl \
       libssl-dev libcrypt-eksblowfish-perl libdata-entropy-perl libvncserver-dev \
@@ -81,13 +81,13 @@ RUN git clone --depth 1 --branch "\${MOTIONEYE_TAG}" https://github.com/motioney
  && /opt/motioneye-venv/bin/pip install --no-cache-dir /opt/motioneye-src \
  && /opt/motioneye-venv/bin/motioneye_init --skip-systemd --skip-apt-update
 
-RUN curl -fsSL "https://github.com/bluenviron/mediamtx/releases/download/\${MEDIAMTX_VERSION}/mediamtx_\${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz" -o /tmp/mediamtx.tar.gz \
- && curl -fsSL "https://github.com/bluenviron/mediamtx/releases/download/\${MEDIAMTX_VERSION}/mediamtx_\${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz.sha256sum" -o /tmp/mediamtx.sha256sum \
+RUN curl -fsSL "https://github.com/bluenviron/mediamtx/releases/download/\${MEDIAMTX_VERSION}/mediamtx_\${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz" -o /tmp/mediamtx_\${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz \
+ && curl -fsSL "https://github.com/bluenviron/mediamtx/releases/download/\${MEDIAMTX_VERSION}/mediamtx_\${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz.sha256sum" -o /tmp/mediamtx_\${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz.sha256sum \
  && cd /tmp \
- && sha256sum -c mediamtx.sha256sum \
- && tar -xzf mediamtx.tar.gz mediamtx \
+ && sha256sum -c mediamtx_\${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz.sha256sum \
+ && tar -xzf mediamtx_\${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz mediamtx \
  && install -m 0755 mediamtx /usr/local/bin/mediamtx \
- && rm -f /tmp/mediamtx.tar.gz /tmp/mediamtx.sha256sum /tmp/mediamtx
+ && rm -f /tmp/mediamtx_\${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz /tmp/mediamtx_\${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz.sha256sum /tmp/mediamtx
 
 COPY labs/cctv/config/ /opt/cctv/config/
 COPY labs/cctv/scripts/ /opt/cctv/scripts/
@@ -112,6 +112,7 @@ RUN groupadd --gid 1000 mark \
  && chmod 0600 /opt/cctv/config/supervisord.conf \
  && chmod 0755 /opt/cctv/scripts/*.sh /opt/cctv/scripts/*.py \
  && setcap cap_net_raw=eip /usr/bin/tcpdump \
+ && install -m 0644 /opt/cctv/config/securevision.conf /etc/apache2/sites-available/securevision.conf \
  && a2enmod cgi rewrite headers \
  && a2enconf zoneminder \
  && a2dissite 000-default \
@@ -126,6 +127,7 @@ RUN groupadd --gid 1000 mark \
  && install -m 0644 /opt/cctv/scripts/seed-motioneye.py /opt/cctv/seed-motioneye.py \
  && install -m 0644 /opt/cctv/scripts/protocol_server.py /opt/cctv/protocol_server.py \
  && install -m 0644 /opt/cctv/scripts/protocol_client.py /opt/cctv/protocol_client.py \
+ && install -m 0644 /opt/cctv/scripts/http_404.py /opt/cctv/http_404.py \
  && install -m 0644 /opt/cctv/scripts/securevision-staff-announcement.py /opt/cctv/securevision-staff-announcement.py \
  && chmod 0700 /opt/cctv/flags \
  && chown -R root:root /opt/cctv \
