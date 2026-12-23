@@ -2,7 +2,7 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：2026-12-23；已纳入 Shoppy v1.0.2（PR #400 已合并并发布 GHCR）、CozyHosting v1.0.0（PR #399 已合并并发布 GHCR）；Socket Agile 当前位于 PR #395，完整外部玩家链已通过，尚未合并。机器状态、CI 工作流、运行证据与镜像版本以 `catalog/web-curriculum.json` 和 `catalog/lab-images.json` 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成。
+> 当前快照：2026-12-24；已纳入 Shoppy v1.0.2（PR #400 已合并并发布 GHCR）、CozyHosting v1.0.0（PR #399 已合并并发布 GHCR）；Socket Agile 位于 PR #395，上一版完整外部玩家链已通过，但最新增加的 Werkzeug Debugger → 数据库凭据提取尚待新 CI。分支当前落后 main 两个提交，PR 暂不可合并。机器状态、CI 工作流、运行证据与镜像版本以 `catalog/web-curriculum.json` 和 `catalog/lab-images.json` 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成。
 
 ## 当前总览
 
@@ -129,7 +129,7 @@
 
 | Time | [Web-only full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049) | PHP → JRuby → Jackson readValue/writeValueAsString → Logback/H2 Getter side effect → pericles Web Flag；仅 Web Security，不制作 SSH/User/Root/systemd 阶段。 
 | CozyHosting | [PR #399 完整攻击链 E2E #140](https://github.com/10010100111000/AttackBoxModule/actions/runs/51293785154) | 独立目标与非 root 攻击端；三道累计 Challenge（YAML/Tag/Quiz 自动契约检查通过）、桌面/移动端浏览器、原版 13 张 JAR 图片、ECharts 后台、Actuator 会话接管、Web/User/Root 三枚 Flag、GET /logout 204、PostgreSQL/会话重启持久性均通过。最新验收提交 `0db779b8efff4449c76b218d4b5cebab8c8f5a77`；原版 /addhost 映射保留但不虚构 JAR 中不存在的模板。PR #399 已合并 main 并发布 GHCR：`ghcr.io/10010100111000/attackbox-labs:htb-cozyhosting-v1.0.0`；不可变标签 `htb-cozyhosting-sha-b3e270d06362`；digest `sha256:35a750a3e33057767bf4472d6c6e1eab398be6a7a8cea09d970092c3761ab754`。 |
-| Socket Agile | Web | `labs/socket-agile` | passed | [完整外部玩家 Web → User → Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51317820272)；QReader WebSocket UNION SQLi → QA 凭据恢复 → Superpass 三条独立路径：文件读取/Werkzeug 2.2.2 PIN/Console RCE、静态 SECRET_KEY/Session 伪造、IDOR 跨账户访问（读取/编辑/更新/删除）→ corum SSH → Chrome DevTools 隧道 → edwards SSH → sudoedit CVE-2023-22809 → Root。PIN 由目标运行数据计算并通过验证；Console 实际以 www-data 执行系统命令；IDOR 和 Session 路径交叉核对；正常业务、三枚 Manifest Flag、Docker Healthcheck 与完整攻击链通过。Debugger 后续数据库凭据提取未单独自动化；Root 触发器仍是直接 source 的简化适配。 |
+| Socket Agile | Web | `labs/socket-agile` | pending | [上一版完整外部玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51318563278)；QReader WebSocket UNION SQLi → QA 哈希恢复 → Superpass `/download` 路径遍历 → Werkzeug 2.2.2 PIN/Console RCE → **新增：通过 Console 查询真实数据库恢复 corum SSH 凭据**（并与 IDOR、静态 Session 两条旁路交叉核对）→ Chrome DevTools 隧道 → edwards SSH → sudoedit CVE-2023-22809 → Root。上一版已验证 PIN、www-data 命令执行、IDOR/Session、正常业务、三枚 Manifest Flag 与 Docker Healthcheck；新增数据库查询等待最新 E2E。Root 触发器仍是直接 source 的简化适配。 |
 
 ## 其余 main Lab
 
