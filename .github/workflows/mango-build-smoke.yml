@@ -98,6 +98,7 @@ jobs:
           grep -qx 'rgid=2000' /tmp/mango-jjs-sgid.out
           docker exec mango-smoke userdel jjsprobe
           docker exec mango-smoke groupdel jjsprobe
+          docker exec mango-smoke rm -f /tmp/mango-jjs-identity.js /tmp/mango-jjs-identity.out /tmp/mango-jjs-sgid.out
           test "$(docker exec mango-smoke stat -c '%a' /home/admin/user.txt)" = "400"
           test "$(docker exec mango-smoke stat -c '%a' /root/root.txt)" = "400"
 
