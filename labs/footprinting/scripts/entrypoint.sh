@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-mkdir -p /run/sshd /run/samba /run/vsftpd/empty /run/redis /var/cache/bind /etc/bind/zones /srv/ftp/public /srv/samba/public /srv/samba/finance /srv/rsync/releases /srv/tftp /srv/webdav /etc/footprinting /var/lib/redis /var/lib/dav /var/lib/ldap /run/slapd /run/mysqld /var/lib/postgresql/15/main /run/freeradius /run/ircd
+mkdir -p /run/sshd /run/samba /run/vsftpd/empty /run/redis /var/cache/bind /etc/bind/zones /srv/ftp/public /srv/samba/public /srv/samba/finance /srv/rsync/releases /srv/rsync/finance /srv/tftp /srv/webdav /etc/footprinting /var/lib/redis /var/lib/dav /var/lib/ldap /run/slapd /run/mysqld /var/lib/postgresql/15/main /run/freeradius /run/ircd
 FTP_FLAG='TTP{footprinting_ftp_4a91c2}'
 FTP_PRIVATE_FLAG='TTP{footprinting_ftp_private_9f2c1a}'
 SSH_FLAG='TTP{footprinting_ssh_5e21a8}'
@@ -9,6 +9,7 @@ DNS_PRIVATE_FLAG='TTP{footprinting_dns_private_2a84c1}'
 SMB_FLAG='TTP{footprinting_smb_7b20d1}'
 SMB_PRIVATE_FLAG='TTP{footprinting_smb_private_3c7a91}'
 RSYNC_FLAG='TTP{footprinting_rsync_2c83e5}'
+RSYNC_PRIVATE_FLAG='TTP{footprinting_rsync_private_7e42b1}'
 TFTP_FLAG='TTP{footprinting_tftp_93f6a1}'
 REDIS_FLAG='TTP{footprinting_redis_1c72f0}'
 MEMCACHED_FLAG='TTP{footprinting_memcached_5b84e3}'
@@ -29,7 +30,18 @@ printf '%s\n' '8846f7eaee8fb117ad06bdd830b7586c' > /srv/ftp/public/legacy-admin.
 chmod 0644 /srv/ftp/public/legacy-admin.ntlm
 printf 'Northstar SMB operations note.\n' > "/srv/samba/public/operations-note_${SMB_FLAG}.txt"
 printf 'Northstar finance archive.\nQuarterly review marker: %s\n' "$SMB_PRIVATE_FLAG" > /srv/samba/finance/quarterly-review.txt
-printf 'Northstar rsync release archive.\n' > "/srv/rsync/releases/release-index_${RSYNC_FLAG}.txt"
+printf 'Northstar release index.\nPublic audit marker: %s\n' "$RSYNC_FLAG" > /srv/rsync/releases/release-index.txt
+printf '%s' 'password' | sha256sum | awk '{print $1}' > /srv/rsync/releases/legacy-sync.sha256
+cat > /srv/rsync/releases/deployment-note.txt <<EOF
+Northstar legacy deployment sync record.
+Restricted module: finance
+Service account: finance_ro
+Credential fingerprint: legacy-sync.sha256
+EOF
+printf 'Northstar restricted finance archive.\nQuarterly archive marker: %s\n' "$RSYNC_PRIVATE_FLAG" > /srv/rsync/finance/quarterly-archive.txt
+printf 'finance_ro:password\n' > /etc/rsyncd.secrets
+chmod 0600 /etc/rsyncd.secrets
+chmod 0644 /srv/rsync/releases/* /srv/rsync/finance/*
 printf '# Northstar legacy network configuration\nmanagement_vlan=24\naudit_marker=%s\n' "$TFTP_FLAG" > /srv/tftp/network.cfg
 printf 'Northstar WebDAV maintenance document.\n' > "/srv/webdav/maintenance_${WEBDAV_FLAG}.txt"
 printf 'Northstar maintenance account notes.\nSSH service flag: %s\n' "$SSH_FLAG" > /home/test/connection-notes.txt
@@ -241,6 +253,13 @@ log file = /var/log/rsyncd.log
     path = /srv/rsync/releases
     read only = yes
     list = yes
+[finance]
+    comment = Northstar restricted finance archive
+    path = /srv/rsync/finance
+    read only = yes
+    list = yes
+    auth users = finance_ro
+    secrets file = /etc/rsyncd.secrets
 EOF
 cat > /etc/snmp/snmpd.conf <<'EOF'
 agentAddress udp:161
