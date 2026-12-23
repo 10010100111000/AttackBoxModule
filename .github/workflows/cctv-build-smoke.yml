@@ -26,6 +26,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Validate source locks, Flags and Challenge contracts
+        run: python3 labs/cctv/tests/content_contract.py
+
       - name: Build CCTV image
         run: docker build --pull --progress=plain -f labs/cctv/Dockerfile -t cctv:ci labs/cctv
 
