@@ -9,9 +9,9 @@
     "root": "TTP{cozyroot5m3x7k2p}"
   },
   "locations": {
-    "web": "hosts.maintenance_note (authenticated admin inventory)",
+    "web": "hosts.maintenance_note (authenticated Cozy Cloud maintenance note)",
     "user": "/home/josh/user.txt",
     "root": "/root/root.txt"
   },
-  "notes": "The Web Flag is a TTP-only maintenance-record checkpoint. The User and Root stages follow the original CozyHosting path."
+  "notes": "The Web Flag is a TTP-only maintenance-note checkpoint shown inside the original admin page. The User and Root stages follow the original CozyHosting path."
 }
