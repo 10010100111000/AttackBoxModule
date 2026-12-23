@@ -28,7 +28,7 @@ async function downloadExport(page) {
     assert.equal(await publicPage.locator('#scene > .layer').count(), 4);
     const backgroundResponse = await publicPage.request.get(baseUrl + '/images/background.jpg');
     assert.equal(backgroundResponse.status(), 200);
-    assert.match(await publicPage.locator('.background').evaluate((el) => getComputedStyle(el).backgroundImage), /background\\.jpg/);
+    assert.ok((await publicPage.locator('.background').evaluate((el) => getComputedStyle(el).backgroundImage)).includes('background.jpg'));
     await publicPage.locator('#countdown > div').first().waitFor();
     await publicPage.locator('.preloader').waitFor({ state: 'hidden' });
     assert.equal(await publicPage.locator('#countdown > div').count(), 4);
