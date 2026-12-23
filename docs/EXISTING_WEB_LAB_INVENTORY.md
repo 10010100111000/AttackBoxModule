@@ -135,7 +135,7 @@
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
-| Quackerjack | Web | `labs/quackerjack` | pending | 原版 rConfig 3.9.4 主路线为 CVE-2020-10220 -> 管理员认证 -> CVE-2020-10879 -> SUID find。CI #27–#29 验证替代模板 RCE；#36–#38 验证漏洞源码结构及普通认证搜索路由，均未验证 nodeId 命令执行或外部玩家完整链。 |
+| Quackerjack | Web | `labs/quackerjack` | pending | 原版 rConfig 3.9.4 主路线为 CVE-2020-10220 -> 管理员认证 -> CVE-2020-10879 -> SUID find。CI #27–#29 验证替代模板 RCE；#36–#38 验证源码与普通搜索路由；#41 验证 PoC 所需的 Routers 目录缺失条件。nodeId 命令执行及外部玩家完整链仍待直接验收。 |
 
 
 
