@@ -7718,7 +7718,7 @@ PS> mstsc.exe /RestrictedAdmin
 
 ### 凭据管理器
 
-使用远程桌面时，用户可能需要在每次连接时重新输入密码。之所以需要提供账户密码，是为了让用户在远程桌面会话中继续使用单点登录。不过，LSA 提供了保存账户凭据的功能，使系统可以在后续身份验证时重复使用这些凭据，而无需用户再次输入。远程桌面连接对话框中的“记住我”复选框就是这一功能的应用场景，如图 15-4 所示。
+使用远程桌面时，用户可能需要在每次连接时重新输入密码。之所以需要提供账户密码，是为了让用户在远程桌面会话中继续使用单点登录。不过，Windows 凭据管理器（Credential Manager）通过 Windows Vault 和凭据 API 保存用户选择记住的凭据，供支持该接口的应用程序及 Microsoft 身份验证包在后续连接时使用。远程桌面连接对话框中的“记住我”复选框就是这一功能的应用场景，如图 15-4 所示。
 
 ![img](./image/03.PART%20III%20THE%20LOCAL%20SECURITY%20AUTHORITY%20AND%20AUTHENTICATION/Figure15-4.webp)
 
@@ -7748,7 +7748,7 @@ MINERAL\Administrator
 
 这里，我们格式化输出以仅显示用户名和密码。但您可能会注意到一个问题：密码列为空。这是服务的有意行为。如果凭据代表域密码，则除非调用者在LSA进程内运行，否则不会返回密码。
 
-这种行为对其预期用途是合适的：用于在LSA内部运行的安全包。例如，CredSSP可以根据SPN检查用户是否有针对目标远程桌面服务的凭据，并使用它读取用户密码以自动认证。该服务将凭据存储在用户配置文件中的各个文件中，如代码清单 15-11所示。
+这种行为是有意设计的。`CRED_TYPE_DOMAIN_PASSWORD` 的 `CredentialBlob` 保存明文 Unicode 密码，但 Microsoft 规定它只能由身份验证包读取；普通应用可以读取凭据条目的目标名称和用户名等元数据，却不能直接读取该密码。Kerberos、NTLM 和 Negotiate 等 Microsoft 身份验证包会在连接相应目标时使用这类凭据。CredSSP 可以通过这些身份验证包使用已保存的凭据完成连接，但这不意味着任意运行在 LSASS 进程中的代码都能通过普通 `CredRead` 调用读取密码。该服务将凭据存储在用户配置文件中的各个文件中，如代码清单 15-11所示。
 
 ```
 PS> ls "$env:LOCALAPPDATA\Microsoft\Credentials" -Hidden
@@ -7763,7 +7763,7 @@ Mode    LastWriteTime         Length Name
 
 *代码清单 15-11：查看用户的凭据文件*
 
-每个文件都通过数据保护API（DPAPI）使用每用户密钥加密，这我在第10章中提到过。这意味着我们应该能够使用DPAPI通过.NET的ProtectedData类解密自己的凭据文件。代码清单 15-12枚举当前用户的凭据文件，并尝试使用ProtectedData解密每个文件。
+这些文件由 Credential Manager 使用 DPAPI 保护，但磁盘上的文件是凭据容器格式，并非可以直接交给 `ProtectedData.Unprotect` 的裸 DPAPI blob。容器中还包含 DPAPI 结构及其元数据；某些由 LSA 保护的凭据还使用了限制普通用户态调用者解密的保护标志。因此，不能仅凭“文件位于当前用户配置文件中”就推断普通进程能够直接解密其中的密码。代码清单 15-12 仍可用于演示：把整个凭据文件直接当作 DPAPI blob 解密会失败。
 
 ```
 PS> Add-Type -AssemblyName "System.Security"
@@ -7777,11 +7777,11 @@ Exception calling "Unprotect" with "3" argument(s): "The data is invalid."
 
 *代码清单 15-12：尝试解密用户的凭据文件*
 
-不幸的是，每个文件都返回相同的错误：数据无效。虽然文件是使用用户的DPAPI密钥加密的，但LSA在二进制数据中设置了一个特殊标志，指示只有LSA中运行的代码才能解密。
+不幸的是，直接调用 `ProtectedData.Unprotect` 会返回“数据无效”。原因不只是 DPAPI 密钥不匹配：首先，输入文件包含 Credential Manager 自身的容器头和元数据，并不是裸 DPAPI blob；其次，域密码凭据可能带有 LSA 专用保护标志，普通应用程序不能按普通用户 DPAPI 数据的方式解密。需要区分“解析凭据文件容器”“解密其中的 DPAPI 数据”和“读取仅供身份验证包使用的域密码 CredentialBlob”这三个步骤。
 
 有多种方法可以成功解密这些文件：例如，您可以将代码注入LSA进程并从那里解密，或者使用用户密码和SECURITY数据库注册表键中的值派生DPAPI密钥，然后自行解密。如果您想走后者路线，我建议查看现有工具，如Mimikatz，它已经实现了此功能。
 
-Windows Vista 引入了解密文件的另一种方法。一个特殊的令牌特权，`SeTrustedCredmanAccessPrivilege`，允许进程在访问特定凭据管理器 API 时被 LSA 视为受信任的。这些特定 API 中最有趣的是 `CredBackupCredentials`，它可以将用户的所有凭据备份到一个文件中，该文件日后可用于恢复凭据（如有需要）。备份还包含任何受保护的密码值。
+Windows Vista 引入了 Credential Manager 的受信任调用者备份/恢复机制。`SeTrustedCredmanAccessPrivilege` 是访问该机制所需的用户权利；它不是普通 `CredRead` 的通用读取权限。Microsoft 指出，该特权默认只分配给 Winlogon 服务，不应授予其他账户或进程，因为保存的用户凭据可能因此暴露。`CredBackupCredentials` 可以将用户凭据备份到文件，供受支持的恢复流程使用；备份内容可能包含受保护的密码值。
 
 代码清单 15-13 展示了如何从凭据管理器备份用户的凭据。您必须以管理员身份运行这些命令，因为您需要访问特权进程以获取带有 `SeTrustedCredmanAccessPrivilege` 的令牌，该特权仅授予特定类型的进程。
 
