@@ -17,6 +17,7 @@ on:
       - "scripts/migrate_legacy_lab_images.py"
       - "scripts/validate_lab_image_catalog.py"
       - "scripts/generate_shocker_release.py"
+      - ".github/workflows/lab-images.yml"
 permissions:
   contents: read
 
@@ -25,8 +26,57 @@ env:
   IMAGE_ROOT: labs
 
 jobs:
+  detect-migration:
+    runs-on: ubuntu-latest
+    outputs:
+      needs_migration: ${{ steps.changed.outputs.needs_migration }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: changed
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          python3 <<'PY'
+          import os
+          import subprocess
+
+          event = os.environ['EVENT_NAME']
+          head = os.environ['HEAD_SHA']
+          if event == 'pull_request':
+              base = os.environ['PR_BASE_SHA']
+          elif event == 'push':
+              base = os.environ.get('PUSH_BEFORE_SHA', '')
+              if not base or set(base) == {'0'}:
+                  base = subprocess.check_output(['git', 'rev-parse', f'{head}^'], text=True).strip()
+          else:
+              raise SystemExit(f'Unsupported event: {event}')
+
+          changed = subprocess.check_output(
+              ['git', 'diff', '--name-only', '--diff-filter=ACMRT', f'{base}...{head}'],
+              text=True,
+          ).splitlines()
+          migration_inputs = {
+              'catalog/lab-images.json',
+              'scripts/migrate_legacy_lab_images.py',
+              '.github/workflows/lab-images.yml',
+          }
+          required = any(path in migration_inputs for path in changed)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('needs_migration=' + ('true' if required else 'false') + '\\n')
+          print('Legacy image migration required:', required)
+          PY
+
   plan:
-    needs: migrate-legacy
+    needs: [detect-migration, migrate-legacy]
+    if: >-
+      always() && needs.detect-migration.result == 'success' &&
+      (needs.migrate-legacy.result == 'success' || needs.migrate-legacy.result == 'skipped')
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
@@ -141,6 +191,8 @@ jobs:
           PY
 
   migrate-legacy:
+    needs: detect-migration
+    if: needs.detect-migration.outputs.needs_migration == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -148,6 +200,7 @@ jobs:
       packages: write
     concurrency:
       group: lab-release-catalog-main
+      queue: max
       cancel-in-progress: false
     steps:
       - name: Checkout current main
@@ -208,8 +261,8 @@ jobs:
         run: echo "Legacy image migration is main-only; PR build validation remains unchanged."
 
   build:
-    needs: [plan, migrate-legacy]
-    if: needs.plan.outputs.has_labs == 'true' && needs.migrate-legacy.result == 'success'
+    needs: plan
+    if: needs.plan.outputs.has_labs == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
