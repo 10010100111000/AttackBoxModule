@@ -35,7 +35,7 @@ jobs:
             php_api="$(php-config7.2 --phpapi)"
             test "$php_api" = "20170718"
             cp "$ext_dir/mongodb.so" /out/mongodb.so
-            php7.2 -n -d "extension=/out/mongodb.so" --ri mongodb
+            php7.2 -d "extension=/out/mongodb.so" --ri mongodb
             ldd /out/mongodb.so | tee /out/mongodb.ldd
             php-config7.2 --phpapi > /out/php-api.txt
             php7.2 -v > /out/php-version.txt
