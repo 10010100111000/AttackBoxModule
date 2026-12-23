@@ -149,7 +149,7 @@ def main() -> None:
     require('"GET", f"/config/{camera_id}/get/"' not in motioneye_test and "build_exploit_config" in motioneye_test, "CVE-2025-60787 test follows upstream set-config request flow")
 
     smoke = read("labs/cctv/tests/smoke.sh")
-    require("tcpdump -ni lo -A -l -s0 'tcp dst port 5000'" in smoke and "AUTH sa_mark X1l9fx1ZjS7RZb" in smoke, "live plaintext maintenance credential capture")
+    require("tcpdump -ni lo -A -l -s0 'tcp dst port 5000'" in smoke and "AUTH sa_mark" in smoke and "captured_password" in smoke, "live plaintext maintenance credential capture")
     require("zoneminder-sqli-smoke.py" in smoke and "motioneye-cve-smoke.py" in smoke and "motion-control-root-smoke.py" in smoke, "live CVE integration tests are executed")
     require('capture_output="$(timeout 40 docker exec --user mark "$CONTAINER" tcpdump' in smoke and 'CCTV_CAPTURED_PASSWORD="$captured_password"' in smoke and 'docker exec --user mark "$CONTAINER" python3 "$ME_TEST_PATH"' not in smoke and "test -r /etc/motioneye/motion.conf" in smoke and "test ! -r /etc/supervisor/conf.d/cctv.conf" in smoke and "/proc/$protocol_client_pid/environ" in smoke, "captured maintenance credential feeds the intended motionEye password-reuse route")
 
