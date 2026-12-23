@@ -41,16 +41,21 @@ class HealSeedSurveyCommand extends CConsoleCommand
             throw new RuntimeException('Imported LimeSurvey survey could not be loaded.');
         }
 
-        $questions = Question::model()->findAllByAttributes(array(
-            'sid' => self::SURVEY_ID,
-            'language' => 'en',
+        $questions = Yii::app()->db->createCommand(
+            'SELECT q.qid, q.gid, q.type, ql.question
+             FROM {{questions}} q
+             INNER JOIN {{question_l10ns}} ql ON ql.qid = q.qid
+             WHERE q.sid = :sid AND ql.language = :language'
+        )->queryAll(true, array(
+            ':sid' => self::SURVEY_ID,
+            ':language' => 'en',
         ));
         if (
             count($questions) !== 1
-            || (int) $questions[0]->gid !== 2
-            || (int) $questions[0]->qid !== 2
-            || $questions[0]->type !== 'X'
-            || trim(strip_tags($questions[0]->question)) !== self::QUESTION_TEXT
+            || (int) $questions[0]['gid'] !== 2
+            || (int) $questions[0]['qid'] !== 2
+            || $questions[0]['type'] !== 'X'
+            || trim(strip_tags($questions[0]['question'])) !== self::QUESTION_TEXT
         ) {
             throw new RuntimeException('Imported Heal survey does not match the original single display-only question.');
         }
