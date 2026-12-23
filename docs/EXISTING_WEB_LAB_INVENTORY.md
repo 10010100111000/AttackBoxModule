@@ -127,11 +127,12 @@
 | MetaTwo | [主分支完整攻击链 E2E #577](https://github.com/10010100111000/AttackBoxModule/actions/runs/51005090413) / [GHCR 发布 #3376](https://github.com/10010100111000/AttackBoxModule/actions/runs/51005767265) | **PR #368 已合并并发布 1.0.0。** BookingPress 1.0.10 未认证 SQLi -> WordPress WAV/iXML XXE -> FTP -> SSH jnelson -> Passpie PGP -> Root。正常预约、Chromium 确认页、重启持久性通过。镜像 `ghcr.io/10010100111000/attackbox-labs:metatwo-v1.0.0`；digest `sha256:36b4a313659683fa7808352258bf3251f46141d07959a9ffe240b2bf8c073a3b`。实测镜像 315,775,452 bytes；首次启动 17 秒，稳态 143.4 MiB / 39 PIDs，重启后 128.8 MiB / 32 PIDs。原机 ProFTPD Debian 修订版与 Passpie 安装版本无法从公开证据确认，重建差异已披露。 |
 
 | Time | [Web-only full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049) | PHP → JRuby → Jackson readValue/writeValueAsString → Logback/H2 Getter side effect → pericles Web Flag；仅 Web Security，不制作 SSH/User/Root/systemd 阶段。 |
+| Shoppy | [PR #397 / PR-head full-chain E2E #51290894524](https://github.com/10010100111000/AttackBoxModule/actions/runs/51290894524) | Web-only reconstruction；G3.5 PASS。HTTP NoSQLi login bypass → user-search dump → authenticated export Flag、Chromium attack-chain、normal business、Healthcheck 与 container restart/persistence 全部通过。GHCR v1.0.1 是旧实现历史镜像；本次 fidelity revision 尚未发布新镜像。原始 backend source/Express-Mongoose exact patch versions 不可得，重建边界已披露。 |
 ## 其余 main Lab
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
-| Shoppy | Web | `labs/shoppy` | pending | PR-head 82bd5a7 的构建、Healthcheck、浏览器正常业务预检、截图审阅和重启持久化均通过；G3.5 PASS 已记录于 PR #397。NoSQLi/Flag 完整攻击链 E2E 仍待运行；旧 v1.0.1 E2E（#51127462540）仅为历史证据。 |
+
 
 
 
