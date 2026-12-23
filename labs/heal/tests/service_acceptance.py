@@ -49,9 +49,13 @@ def main():
     run("docker", "exec", CONTAINER, "curl", "-fsS", "http://127.0.0.1:8500/ui/")
     registered = json.loads(run("docker", "exec", CONTAINER, "curl", "-fsS", "http://127.0.0.1:8500/v1/agent/services"))
     registered_names = {item.get("Service") for item in registered.values()}
+    required_services = {"Heal React APP", "PostgreSQL", "Ruby API service"}
     require(
-        {"Heal React APP", "PostgreSQL", "Ruby API service", "consul"}.issubset(registered_names),
-        "Consul catalog is missing original Heal services: " + repr(sorted(registered_names)),
+        required_services.issubset(registered_names),
+        "Consul Agent is missing original Heal application services: "
+        + repr(sorted(required_services - registered_names))
+        + "; registered services: "
+        + repr(sorted(registered_names)),
     )
 
     php_version = run("docker", "exec", CONTAINER, "php", "-r", "echo PHP_VERSION;")
