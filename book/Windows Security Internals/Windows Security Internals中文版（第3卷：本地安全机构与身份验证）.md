@@ -4365,9 +4365,11 @@ PS> $token.Close()
 
 我们可以通过比较预期会话ID与实际分配给进程的会话ID来验证我们已在目标会话中创建了进程❹。在此例中，比较返回True，表示成功。如果你现在切换回另一个用户，应该会在桌面上看到以*SYSTEM*用户身份运行的记事本副本。
 
-#### 验证虚拟账户
+#### 使用 Virtual 登录提供程序创建虚拟主体令牌
 
-在第10章中，我提到过可以使用`Add-NtSidName`命令在LSA中创建自己的SID到名称的映射。一旦设置了映射，你还可以通过`LsaLogonUser`为该SID创建新令牌。代码清单 12-12演示了此过程；请以管理员身份运行这些命令。
+第 10 章介绍过 `Add-NtSidName`，它可以在 LSA 中注册自定义 SID 与名称之间的映射。这里的“虚拟”指 NtObjectManager 提供的 `Virtual` 登录提供程序：它利用已注册的 SID 映射构造一个访问令牌，而不是在 SAM 或 Active Directory 中创建一个真实用户账户。它也不是 Windows 服务的虚拟账户（例如 `NT SERVICE\\服务名`），更不是 gMSA 或 AppContainer 身份。
+
+代码清单 12-12 演示如何注册一组自定义 SID，并使用 `Virtual` 登录提供程序创建对应令牌。此操作属于受信任的令牌构造能力，需要 `SeTcbPrivilege`；它适合用于本地安全研究和访问检查测试，不能作为真实用户身份验证或远程网络凭据的替代品。请以受控的 SYSTEM 上下文运行这些命令。
 
 
 
@@ -4411,17 +4413,17 @@ CUSTOMDOMAIN\ALL USERS                 Mandatory, EnabledByDefault, Enabled ❽
 ```
 
 
-*代码清单 12-12：创建虚拟账户令牌*
+*代码清单 12-12：使用 Virtual 登录提供程序创建虚拟主体令牌*
 
-我们首先设置一些参数，供后续命令使用❶。我们创建三个SID：域、组和用户。这些值不需要反映真实的SID或名称。然后，我们需要添加这些SID并创建令牌，所有这些操作都需要`SeTcbPrivilege`，因此我们模拟一个*SYSTEM*令牌❷。
+我们首先设置后续命令需要的参数❶，并创建三个自定义 SID：域 SID、组 SID 和用户 SID。这些值只用于本例，不需要对应真实的域或账户。随后，我们模拟 *SYSTEM* 令牌❷，因为注册自定义 SID 映射及使用此虚拟登录路径需要 `SeTcbPrivilege`。
 
-我们使用`Add-NtSidName`命令注册这三个SID❸。请注意，必须指定`Register`参数；否则，你只是将SID添加到PowerShell模块的名称缓存中，而不会在LSASS中注册它。添加SID后，我们需要授予用户`SeInteractiveLogonRight`权限，以便能够对其进行身份验证并接收令牌❹。如果你愿意，也可以选择其他登录权限，例如`SeServiceLogonRight`。
+接着使用 `Add-NtSidName` 注册三个 SID❸。必须指定 `Register` 参数；否则，SID 映射只会进入 PowerShell 模块的名称缓存，不会注册到 LSASS。随后，为自定义用户 SID 分配 `SeInteractiveLogonRight`❹，使本例请求的 Interactive 登录类型通过相应账户权限检查。这里设置的是 LSA 的账户权限，不是创建 SAM 用户或域用户。
 
-现在，我们可以通过`Get-NtToken`使用`LsaLogonUser`对用户进行身份验证❺。请确保指定`Virtual`登录提供程序和`Interactive`登录类型。你无需指定密码，但如果没有`SeTcbPrivilege`，则无法执行此操作。
+然后调用 `Get-NtToken`，指定 `Virtual` 登录提供程序和 `Interactive` 登录类型❺。由于这是虚拟令牌构造流程，不需要真实账户密码；但它依赖受信任的调用上下文和 `SeTcbPrivilege`。这一步不会向 SAM 或域控制器验证该自定义主体的密码，也不会为它创建可用于网络身份验证的凭据。
 
-在完成模拟之前，我们移除登录权限，然后删除域SID❻。删除域SID将自动删除组和用户SID。
+清理时，先移除刚才添加的账户权限，再注销域 SID 映射❻。注销域 SID 会连带移除本例注册的组和用户名称映射。
 
-最后，我们格式化令牌。现在我们可以看到用户SID是我们创建的虚拟SID❼，并且令牌自动获得组SID❽。请注意，如果我们没有为组SID添加SID到名称的映射，我们仍然会获得该SID，但该SID将无法解析为名称。我们现在可以模拟该令牌，或使用它创建以该用户身份运行的新进程。
+最后检查返回令牌❼❽。令牌包含自定义用户 SID 和相应组 SID；如果没有为组 SID 注册名称映射，SID 仍可存在于令牌中，只是无法解析为友好名称。该令牌可用于本机的令牌分析、模拟和访问检查测试，但它不代表一个真实账户，也不会因此获得该账户的网络凭据或远程登录能力。
 
 ### 总结
 
@@ -4429,9 +4431,9 @@ CUSTOMDOMAIN\ALL USERS                 Mandatory, EnabledByDefault, Enabled ❽
 
 接下来，我们定义了本地身份验证和域身份验证之间的区别。这里我们仅简要介绍了Netlogon如何工作，但将在第14章中更详细地介绍更常见的Kerberos。在掌握了基本身份验证机制的基础上，我们讨论了LSA如何使用用户信息来构建令牌，包括如何分配组和特权，以及UAC如何导致管理员令牌过滤。
 
-然后，我们讨论了如何使用PowerShell模块的`Get-NtToken`命令调用`LsaLogonUser` API。我们看到，可以使用API返回的令牌来模拟用户，因为LSA会将令牌的起源ID设置为调用者的身份验证ID。我们还了解了如何通过`CreateProcessWithLogon` API（通过`New-Win32Process`命令暴露）以不同用户身份创建新进程。
+然后，我们讨论了如何使用 PowerShell 模块的 `Get-NtToken` 命令调用 `LsaLogonUser`。通过显式凭据创建的令牌，其起源登录会话可能与调用者的 `AuthenticationId` 匹配；在满足模拟级别、完整性和其他 SRM 检查时，这构成无需 `SeImpersonatePrivilege` 的一种特定允许路径。我们还比较了 `CreateProcessAsUser`、`CreateProcessWithTokenW` 和 `CreateProcessWithLogonW` 的权限边界，以及它们对令牌和 Windows Session 的不同要求。
 
-最后，我们简要探讨了服务登录类型以及LSA预定义的四个账户。服务控制管理器将这些账户用于其系统服务进程。在下一章中，我们将开始探索网络身份验证如何允许用户对另一个Windows系统进行身份验证。这也将帮助我们理解域身份验证所使用的协议。
+最后，我们区分了服务登录类型、LocalSystem/LocalService/NetworkService 三种预定义服务身份，以及 IIS 的 IUSR 匿名身份，并说明 `SeTcbPrivilege` 与 `SeImpersonatePrivilege` 并不等同于普通管理员组成员资格。在下一章中，我们将开始探索网络身份验证如何允许用户访问另一台 Windows 系统上的资源。这也将帮助我们理解域身份验证所使用的协议。
 
 ## 13. 网络身份验证
 
