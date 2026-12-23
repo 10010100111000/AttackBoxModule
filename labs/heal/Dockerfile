@@ -6,7 +6,7 @@ ARG NODE_VERSION=16.20.2
 ARG CONSUL_VERSION=1.19.2
 ARG LIMESURVEY_COMMIT=4faf63d241df6dde078d5d43f0bf4c077e85f551
 
-ENV LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC RAILS_ENV=production RAILS_LOG_TO_STDOUT=true
+ENV LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC RAILS_ENV=development RAILS_LOG_TO_STDOUT=true
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     nginx supervisor openssh-server \
