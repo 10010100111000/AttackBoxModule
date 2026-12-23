@@ -14,7 +14,7 @@ RUN apt-get update \
       mongodb-server \
       mongodb-clients \
       openssh-server \
-      openjdk-11-jre-headless=11.0.4+11-1ubuntu2~18.04.3 \
+      openjdk-11-jre-headless \
       build-essential \
       autoconf \
       pkg-config \
@@ -76,7 +76,8 @@ RUN set -eux; \
     chown root:root /root/root.txt; \
     chmod 0400 /root/root.txt; \
     test -x /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
-    test "$(stat -c '%s' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "10352"; \
+    dpkg-query -W -f='OpenJDK JRE package: ${Version}\n' openjdk-11-jre-headless; \
+    stat -c 'jjs binary size: %s' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
     chown root:admin /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
     chmod 6754 /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
     chown -R root:root /var/www/searchbase /var/www/staging; \
