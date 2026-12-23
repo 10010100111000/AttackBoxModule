@@ -22,8 +22,8 @@ EOF
 }
 
 mkdir -p /var/www/latex/demo
-render example '\\int_{a}^b\\int_{c}^d f(x,y)dxdy' /var/www/latex/example.png
-render fraction '\\frac{x+5}{y-3}' /var/www/latex/demo/fraction.png
-render greek '\\alpha \\beta \\gamma' /var/www/latex/demo/greek.png
-render summ '\\sum_{n=1}^{\\infty}' /var/www/latex/demo/summ.png
-render sqrt '\\sqrt[n]{1+x}' /var/www/latex/demo/sqrt.png
+render example '\int_{a}^b\int_{c}^d f(x,y)dxdy' /var/www/latex/example.png
+render fraction '\frac{x+5}{y-3}' /var/www/latex/demo/fraction.png
+render greek '\alpha \beta \gamma' /var/www/latex/demo/greek.png
+render summ '\sum_{n=1}^{\infty}' /var/www/latex/demo/summ.png
+render sqrt '\sqrt[n]{1+x}' /var/www/latex/demo/sqrt.png
