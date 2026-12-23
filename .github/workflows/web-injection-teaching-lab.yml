@@ -1,0 +1,75 @@
+name: Web Injection Teaching Lab
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "labs/web-injection-teaching-lab/**"
+      - ".github/workflows/web-injection-teaching-lab.yml"
+  push:
+    branches: [feat/web-injection-teaching-lab]
+    paths:
+      - "labs/web-injection-teaching-lab/**"
+      - ".github/workflows/web-injection-teaching-lab.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-injection-teaching-lab-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the single-container PHP 7.4 lab
+        run: docker build --pull --tag web-injection-teaching-lab:ci labs/web-injection-teaching-lab
+
+      - name: Start isolated lab container
+        run: |
+          set -euo pipefail
+          docker run --detach \
+            --name web-injection-teaching-lab-ci \
+            --publish 127.0.0.1:18080:80 \
+            --memory 512m \
+            --cpus 1 \
+            --pids-limit 128 \
+            web-injection-teaching-lab:ci
+
+      - name: Wait for container health
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 30); do
+            state="$(docker inspect --format '{{.State.Health.Status}}' web-injection-teaching-lab-ci)"
+            if [ "$state" = "healthy" ]; then
+              exit 0
+            fi
+            if [ "$state" = "unhealthy" ]; then
+              docker logs web-injection-teaching-lab-ci
+              exit 1
+            fi
+            sleep 2
+          done
+          docker logs web-injection-teaching-lab-ci
+          exit 1
+
+      - name: Prepare a real image fixture
+        run: |
+          set -euo pipefail
+          docker exec web-injection-teaching-lab-ci convert -size 8x8 xc:white /tmp/lab-smoke.png
+          docker cp web-injection-teaching-lab-ci:/tmp/lab-smoke.png /tmp/lab-smoke.png
+
+      - name: Verify normal PHP business paths and image processing
+        env:
+          BASE_URL: http://127.0.0.1:18080
+          SMOKE_IMAGE: /tmp/lab-smoke.png
+        run: sh labs/web-injection-teaching-lab/tests/smoke.sh
+
+      - name: Remove lab container
+        if: always()
+        run: docker rm --force web-injection-teaching-lab-ci || true
