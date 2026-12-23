@@ -1,8 +1,11 @@
 # Pilgrimage — source and behavior lock
 
-Status: implementation in progress; Docker and exploit chain are not yet CI-validated.
+Status: full Web → User → Root Docker E2E and post-exploitation restart health passed. Evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/51449730186
 Target: HTB Pilgrimage (Linux, Easy, released 2023-06-24)
 Branch: lab/htb-pilgrimage
+Release manifest: labs/pilgrimage/flags/releases/0.1.0.json
+Challenge: challenges/pilgrimage/Pilgrimage.md
+GHCR publication: pending
 
 ## Source provenance
 
@@ -65,4 +68,4 @@ Branch: lab/htb-pilgrimage
 - https://github.com/ReFirmLabs/binwalk/tree/v2.3.2
 - https://github.com/ch3rv35CTF/pilgrimage
 
-This document records the porting contract. It is not proof that the Docker image or either exploit currently passes.
+This document records the porting contract. The dedicated independent player E2E has verified the complete Web → User → Root chain and a clean target restart; GHCR publication remains pending.

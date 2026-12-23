@@ -45,6 +45,10 @@ jobs:
               assert re.fullmatch(r"TTP[{][a-z2-7]{16}[}]", value)
               assert (root / f"labs/pilgrimage/flags/{name}.txt").read_text().strip() == value
               print("::add-mask::" + value)
+          challenge = (root / "challenges/pilgrimage/Pilgrimage.md").read_text()
+          assert challenge.count("kind: flag") == 2
+          assert flags["user"] in challenge and flags["root"] in challenge
+          assert "Web Flag" not in challenge
           PY
 
       - name: Build the original single-target image
