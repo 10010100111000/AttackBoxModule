@@ -1,32 +1,32 @@
 ---
-category: Network Services
-level: medium
+category: Linux Fundamentals
+level: easy
 lab: cctv
-summary: SecureVision's monitoring service exchanges maintenance information with an internal workstation. Reconstruct the operator's access and retrieve the account's protected file.
+summary: SecureVision 的旧监控系统仍与维护终端交换状态信息。调查这条内部通信，找回仍在使用的员工账户。
 tags:
   - PCAP Analysis
   - Password Cracking
   - Credential Reuse
 ---
 
-SecureVision's staff are moving to a new monitoring platform, but an older maintenance workstation remains in service. Review the monitoring environment and determine which staff account still has access to the workstation.
+SecureVision 正在迁移摄像头监控系统。旧维护终端仍会定期向监控主机报告运行状态，运营团队需要确认这套旧系统仍使用哪些员工账户。
 
-The public site is hosted at \`cctv.ttp\`; use that hostname when opening the service.
+从公开网站进入监控平台，并调查主机上的服务与维护活动。网站域名为 \`cctv.ttp\`。
 
 ~~~quiz
-title: Maintenance protocol identity
+title: 维护服务账户
 kind: question
-prompt: Which account name authenticates to the internal maintenance service?
+prompt: 内部维护通信使用哪个账户进行身份验证？
 answer: "sa_mark"
-hint: The backup log records successful operations, but not every detail of the exchange that produced them.
+hint: 维护日志记录了成功执行的操作，但没有记录认证过程中的全部内容。
 match: trim
 ~~~
 
 ~~~quiz
-title: Staff account file
+title: 员工账户文件
 kind: flag
-prompt: Submit the User Flag from the SecureVision staff account.
+prompt: 提交从 SecureVision 员工账户中取得的完整 Flag。
 answer: "TTP{cctv_sa_mark_user_39a7b5c1}"
-hint: The employee notice in the account's home directory provides context for the system migration.
+hint: 员工主目录中的内部通知说明了旧监控系统的迁移背景。
 match: trim
 ~~~
