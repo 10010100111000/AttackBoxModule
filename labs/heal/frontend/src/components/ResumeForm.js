@@ -14,6 +14,8 @@ export default function ResumeForm({ token }) {
   const [jobTitle, setJobTitle] = useState("");
   const [experienceDescription, setExperienceDescription] = useState("");
   const [projects, setProjects] = useState("");
+  const [skills, setSkills] = useState("");
+  const [languages, setLanguages] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -29,7 +31,9 @@ export default function ResumeForm({ token }) {
       setEmail(profile.email || "");
       setEducationDescription(resume.education || "");
       setExperienceDescription(resume.experience || "");
-      setProjects(resume.skills || "");
+      setProjects(resume.projects || "");
+      setSkills(resume.skills || "");
+      setLanguages(resume.languages || "");
     }).catch(() => {
       if (active) setMessage("Unable to load saved resume information.");
     }).finally(() => {
@@ -44,7 +48,9 @@ export default function ResumeForm({ token }) {
       "<h1>" + fullName + "</h1><p>" + email + " · " + phone + "</p>" +
       "<h2>Education</h2><h3>" + degree + " — " + school + "</h3><p>" + educationDescription + "</p>" +
       "<h2>Experience</h2><h3>" + jobTitle + " — " + company + "</h3><p>" + experienceDescription + "</p>" +
-      "<h2>Projects and skills</h2><p>" + projects + "</p></body></html>";
+      "<h2>Projects</h2><p>" + projects + "</p>" +
+      "<h2>Skills</h2><p>" + skills + "</p>" +
+      "<h2>Languages</h2><p>" + languages + "</p></body></html>";
     try {
       const created = await axios.post(API_BASE_URL + "/exports", {
         content: html,
@@ -109,6 +115,14 @@ export default function ResumeForm({ token }) {
           <section className="form-section">
             <h2>Projects</h2>
             <label>Projects<textarea value={projects} onChange={event => setProjects(event.target.value)} rows="4" /></label>
+          </section>
+          <section className="form-section">
+            <h2>Skills</h2>
+            <label>Skills<textarea value={skills} onChange={event => setSkills(event.target.value)} rows="3" /></label>
+          </section>
+          <section className="form-section">
+            <h2>Languages</h2>
+            <label>Languages<textarea value={languages} onChange={event => setLanguages(event.target.value)} rows="3" /></label>
           </section>
           <div className="actions">
             <button onClick={() => exportResume("pdf")}>Export PDF</button>
