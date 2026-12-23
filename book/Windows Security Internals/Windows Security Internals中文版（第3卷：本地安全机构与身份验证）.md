@@ -4526,7 +4526,7 @@ Version: 10.0.XXXXX.XX
 
 我们首先使用 `New-LsaCredentialHandle` 命令获取凭据句柄，该命令调用 `AcquireCredentialsHandle`。通过使用 `Package` 参数指定 NTLM，我们选择使用 NTLM 安全包。我们还指定这些凭据用于出站认证（即从客户端到服务器）。最后，我们指定当前环境中的用户名和域。
 
-请注意，我们未指定密码；这是因为 LSA 已在我们的登录会话中缓存了密码。我们无需指定密码这一事实是 *集成 Windows 认证（IWA）* 的关键部分，它允许用户使用其凭据自动进行网络认证，而无需提示输入密码。
+请注意，我们没有向 `AcquireCredentialsHandle` 提供显式密码。这是因为本例请求的是当前登录会话的默认凭据，SSPI/安全包可以在 LSA 管理的安全上下文中取得完成 NTLM 认证所需的凭据材料。应用程序无需读取或传递用户的明文密码，也不应把这一机制描述为“LSA 在登录会话中缓存了明文密码”。这正是集成 Windows 身份验证（Integrated Windows Authentication，IWA）的重要特征：应用程序可以使用当前登录身份自动建立网络安全上下文，而不必再次提示用户输入密码。
 
 使用凭据句柄，我们通过调用 `New-LsaClientContext` 命令并指定该句柄来创建客户端认证上下文。在底层，此命令会调用 `InitializeSecurityContext` API。如果 API 调用成功，客户端上下文现在将包含 NEGOTIATE 令牌。我们保存一份令牌副本以备后用，然后将其传递给 `Format-LsaAuthToken` 命令以解析其内容并打印到 shell 中。
 
