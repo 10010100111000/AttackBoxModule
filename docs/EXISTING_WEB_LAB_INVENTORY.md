@@ -131,7 +131,7 @@
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
-| Shoppy | Web | `labs/shoppy` | pending | 当前版本已接入授权原始前端资源并修正业务路由；旧 v1.0.1 E2E（#51127462540）仅保留为历史证据。当前版本需先通过构建、浏览器预检和 G3.5，再执行本次 PR-head full-chain E2E。 |
+| Shoppy | Web | `labs/shoppy` | pending | PR-head 82bd5a7 的构建、Healthcheck、浏览器正常业务预检、截图审阅和重启持久化均通过；G3.5 PASS 已记录于 PR #397。NoSQLi/Flag 完整攻击链 E2E 仍待运行；旧 v1.0.1 E2E（#51127462540）仅为历史证据。 |
 
 
 
