@@ -29,7 +29,7 @@ docker exec "$container" ps -eo user,args | grep '[a]pache2' | grep -q matt
 
 echo '[7/8] mpm-itk web execution cannot use the SUID bit'
 docker exec "$container" rm -f /root/.backup/pandora-backup.tar.gz
-docker exec -i "$container" sh -c 'cat > /var/www/pandora/pandora_console/ci-mpm-itk.php' <<'"'"'PHP'"'"'
+docker exec -i "$container" sh -c 'cat > /var/www/pandora/pandora_console/ci-mpm-itk.php' <<'PHP'
 <?php
 header('Content-Type: text/plain');
 echo 'request uid=' . trim(shell_exec('id -u')) . "\n";
