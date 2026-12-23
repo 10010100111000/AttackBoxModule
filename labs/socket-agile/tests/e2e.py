@@ -542,8 +542,9 @@ for candidate in sys.argv[1:]:
         edwards.close()
 
     print(
-        "PASS: QReader WebSocket SQLi -> QA credential reuse -> Superpass Werkzeug PIN/console RCE, IDOR and LFI/session "
-        "alternate paths -> debugger-to-database-derived corum SSH (IDOR and static-session alternatives verified) -> internal Chrome Debug -> SSH edwards -> sudoedit CVE -> Root."
+        "PASS: QReader WebSocket SQLi -> QA credential recovery -> Superpass Werkzeug PIN/console RCE -> live DB credential query "
+        "(IDOR and static-session alternatives cross-checked) -> corum SSH -> internal Chrome Debug -> edwards SSH -> sudoedit CVE "
+        "-> original global bashrc/root-login activation trigger -> Root."
     )
 
 
