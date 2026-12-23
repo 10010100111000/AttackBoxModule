@@ -54,6 +54,7 @@ RUN set -eux; \
     rm -rf /var/cache/yum
 
 COPY --from=rconfig-source /opt/rconfig-source /home/rconfig
+COPY templates/ /home/rconfig/templates/
 COPY config/httpd-rconfig-ssl.conf /etc/httpd/conf.d/rconfig-ssl.conf
 COPY config/mariadb-server.cnf /etc/my.cnf.d/server.cnf
 COPY config/php-rconfig.ini /etc/php.d/99-rconfig.ini

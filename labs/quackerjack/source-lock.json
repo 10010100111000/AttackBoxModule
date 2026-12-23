@@ -148,5 +148,21 @@
     "/home/rconfig/tmp"
   ],
   "application_runtime_note": "The templates and reports directories are required by the upstream config.inc.php paths. The templates directory must be writable by apache for the authenticated ajaxAddTemplate.php RCE path.",
-  "database_seed_note": "The upstream settings row leaves timeZone empty. Set it to UTC for a deterministic, warning-free first boot. Dashboard publicIp.txt is an application-managed cache file; an empty, apache-owned file is created so the first page load correctly shows 'No Public IP Address' without a PHP missing-file warning. The existing AJAX refresh action still owns updating it."
+  "database_seed_note": "The upstream settings row leaves timeZone empty. Set it to UTC for a deterministic, warning-free first boot. Dashboard publicIp.txt is an application-managed cache file; an empty, apache-owned file is created so the first page load correctly shows 'No Public IP Address' without a PHP missing-file warning. The existing AJAX refresh action still owns updating it.",
+  "template_assets": {
+    "upstream_application_repo": "rconfig/rconfig-v3",
+    "application_commit": "20f4e3d87e84663d922b937842fddd9af1b68dd9",
+    "source_gap": "The upstream application repository tracks templates/.gitignore but omits the five default YAML files required by deviceConnTemplates.php and ajaxGetTemplateForCreate.php.",
+    "recovery_source": "billhartcivica/docker-rconfig",
+    "recovery_commit": "abc91fac280a8b443eef1691029a7c45d5c0d493",
+    "recovery_source_version": "rConfig 3.9.2 packaging (2018-11-05)",
+    "files": [
+      "base/base_template.yml",
+      "ios-telnet-noenable.yml",
+      "ios-telnet-enable.yml",
+      "ios-ssh-noenable.yml",
+      "ios-ssh-enable.yml"
+    ],
+    "compatibility_note": "The four filenames and default template rows match the rConfig 3.9.4 upstream SQL dump. The archival fork is used only to recover these YAML assets; PHP application code, schema and vulnerability behavior remain pinned to rconfig/rconfig-v3. The exact byte identity of these YAML assets with the official 3.9.4 ZIP is unconfirmed."
+  }
 }

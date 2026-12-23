@@ -11,6 +11,11 @@ test "$(db_count "SELECT COUNT(*) FROM categories")" = "5"
 test "$(db_count "SELECT COUNT(*) FROM configcommands")" = "5"
 test "$(db_count "SELECT COUNT(*) FROM vendors")" = "1"
 test "$(db_count "SELECT COUNT(*) FROM templates")" = "4"
+test -s /home/rconfig/templates/base/base_template.yml
+test -s /home/rconfig/templates/ios-telnet-noenable.yml
+test -s /home/rconfig/templates/ios-telnet-enable.yml
+test -s /home/rconfig/templates/ios-ssh-noenable.yml
+test -s /home/rconfig/templates/ios-ssh-enable.yml
 test "$(db_count "SELECT COUNT(*) FROM nodes")" = "0"
 test "$(db_count "SELECT COUNT(*) FROM snippets WHERE snippetName='Legacy interface maintenance'")" = "1"
 test "$(db_count "SELECT COUNT(*) FROM snippets WHERE snippetName='Legacy interface maintenance' AND snippet LIKE '%TTP{quackerjack_snippet_exposure_5c1a8d}%'")" = "1"

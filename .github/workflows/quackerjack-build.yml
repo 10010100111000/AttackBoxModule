@@ -70,6 +70,12 @@ jobs:
           grep -qi 'Dashboard' "$RUNNER_TEMP/quackerjack-dashboard.html"
           curl -kfsS -b "$cookie_file" -o "$RUNNER_TEMP/quackerjack-snippets.html" https://127.0.0.1:18443/snippets.php
           grep -F 'Legacy interface maintenance' "$RUNNER_TEMP/quackerjack-snippets.html"
+          curl -kfsS -b "$cookie_file" -o "$RUNNER_TEMP/quackerjack-templates.html" https://127.0.0.1:18443/deviceConnTemplates.php
+          grep -F 'Connection Template Management' "$RUNNER_TEMP/quackerjack-templates.html"
+          curl -kfsS -b "$cookie_file" -o "$RUNNER_TEMP/quackerjack-template-base.json" https://127.0.0.1:18443/lib/ajaxHandlers/ajaxGetTemplateForCreate.php
+          grep -F 'Name of Template' "$RUNNER_TEMP/quackerjack-template-base.json"
+          curl -kfsS -b "$cookie_file" -o "$RUNNER_TEMP/quackerjack-template-default.json" 'https://127.0.0.1:18443/lib/ajaxHandlers/ajaxLoadTemplateforedit.php?id=1'
+          grep -F 'Cisco IOS - TELNET - No Enable' "$RUNNER_TEMP/quackerjack-template-default.json"
 
       - name: Verify initial database, file permissions, and service boundaries
         run: |
