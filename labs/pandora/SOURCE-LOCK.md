@@ -35,10 +35,14 @@
 - 固定源码中的 pandora_console/include/chart_generator.php 将 $_REQUEST['session_id'] 传入 PandoraFMS User；User.php 再将其用于 tsessions_php 查询。
 - 固定源码中的 pandora_console/include/db/mysql.php 通过字符串拼接构造 WHERE 条件，确认该参数在修复前没有被安全处理。
 
-官方 742 历史发行目录：
-- https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742/
-- 目录记录的 Console tarball 约 84.2 MB、Server tarball 约 8.2 MB。
-- 本 Lab 优先采用上述 Git commit 中可核验的真实源码；不得把当前 develop/latest 冒充 742。
+官方历史发行包与 Fix Perl 2020：
+- 原始 742 发行目录：https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742/
+- 原始 742 Tarball 目录记录 Console 84.2 MB、Server 8.2 MB，发布时间 2019-12-18；对应文件名为 `pandorafms_console-7.0NG.742.tar.gz` 与 `pandorafms_server-7.0NG.742.tar.gz`。这两个文件不能直接标记为 FIX_PERL2020。
+- HTB 页面版本标记为 `v7.0NG.742_FIX_PERL2020`；SourceForge 确实另有官方目录：https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742_FIX_PERL2020/，目录时间为 2020-01-03，包含 Debian_Ubuntu、RHEL_CentOS、SUSE、Windows、Tarball 子目录和 1.6 GB 的 `PandoraFMS7.0NG.742_FIX_PERL2020.iso`。
+- Pandora FMS 官方社区说明 Perl 2020 修复需要单独更新 Server；社区回复给出的 RPM 名为 `pandorafms_server-7.0NG.742_FIX_PERL2020-1.noarch.rpm`。因此不能把 Perl 修复误认为 Console 代码变化，也不能把原始 742 Server tarball 当成修复包。
+- 官方社区同时说明 Server、Console 与数据库 MR 是三个独立组件；迁移数据库时需要匹配并执行对应 MR，不能只替换 Console 或只导入旧版 SQL。
+- 当前固定 Git 源码 commit `2447514c414d873cfa398f27db76f589926b23d7` 创建于 2020-01-23，Console 标记为 v7.0NG.742 / PC200122，且漏洞代码仍符合 CVE-2021-32099 与 CVE-2020-13851 的原版路径。该提交时间晚于 FIX_PERL2020 目录时间，但尚未取得 FIX_PERL2020 Tarball 的可核验 SHA-256，故只能确认版本标记和漏洞行为，不宣称与 HTB 原包逐字节相同。
+- 本 Lab 暂继续使用上述固定 Git commit 作为 Console/Server 可审计源码；后续若取得 FIX_PERL2020 官方 Tarball/RPM，应逐文件比较后再决定是否替换。不得退回 2019-12-18 的旧 Server tarball 来冒充 Perl 修复版。
 
 ## 必须保留的身份与服务边界
 
@@ -103,6 +107,12 @@
 - mpm-itk 的真实运行身份及 seccomp/SUID 行为。
 - 原题定制 SUID helper 的重建差异、文件权限、system/tar 调用行为。
 - User/Root Flag 的真实权限边界、Manifest、Seed 与 Challenge 答案一致性。
+## 官方发行包差异与当前选择
+
+- 已确认 HTB 使用的版本后缀 `FIX_PERL2020` 对应 SourceForge 独立官方发行目录，不是普通 `742` 目录的同一组文件。
+- 官方社区将 Perl 2020 修复明确指向 Pandora Server 更新；因此 Console 漏洞代码和 Server Perl 兼容修复必须分别核对。
+- 当前 Git commit 的 Console Build PC200122 与 2020-01-23 社区记录相符；普通 742 Tarball 则标记为 2019-12-18。当前实现的漏洞行为依据固定 commit 验证，Server Perl 修复的二进制/包级同一性仍列为待证，不以版本字符串代替包哈希。
+
 ## host_check 实际行为
 
 - 上游目标机定制程序的公开反汇编/字符串记录确认：它调用 `/usr/bin/curl` 请求 `pandora_console/include/api.php?op=get&op2=all_agents&return_type=csv&other_mode=url_encode_separator_%7C&user=daniel&pass=...`，将结果重定向到执行用户的 `~/.host_check`。
