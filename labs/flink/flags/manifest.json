@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "lab": "flink",
+  "version": "1.0.0",
+  "flags": {
+    "user": {"path": "/home/david/local.txt", "value": "TTP{m2k7p4x6n3q5vzab}"},
+    "root": {"path": "/root/proof.txt", "value": "TTP{r7c2m5q9v4x6n3p7}"}
+  }
+}
