@@ -163,7 +163,7 @@ if [ -x /etc/init.d/pandora_server ]; then /etc/init.d/pandora_server start; fi
 
 # Start Apache before probing its API. The previous order waited for an API
 # served by Apache while Apache itself was only exec'd after this script ended.
-if [ "\${1:-}" = "apache2-foreground" ]; then
+if [ "${1:-}" = "apache2-foreground" ]; then
     setpriv --no-new-privs "$@" &
     APACHE_PID=$!
 else
