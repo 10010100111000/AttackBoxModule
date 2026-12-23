@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: soulmate-player-e2e
+  group: soulmate-player-e2e-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
