@@ -1,0 +1,16 @@
+{
+  "name": "mango/staging-order",
+  "description": "Staging Order application dependency metadata",
+  "type": "project",
+  "require": {
+    "mongodb/mongodb": "1.5.5",
+    "psr/log": "1.1.0"
+  },
+  "config": {
+    "platform": {
+      "php": "7.2.19",
+      "ext-mongodb": "1.6.0"
+    },
+    "sort-packages": true
+  }
+}

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-24",
-  "main_snapshot_commit": "7aaed36f9f5b67cdc9197f175e835e81620bf68d",
+  "main_snapshot_commit": "3f16ff250be77c6dd4e245fbd1ef944a01db31da",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2745,6 +2745,44 @@
       "runtime_pids": 165,
       "post_restart_memory_mib": 381,
       "post_restart_pids": 147
+    },
+    {
+      "id": "mango",
+      "path": "labs/htb-mango",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "nosql",
+      "secondary_categories": [
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "nosql.operator-auth-bypass",
+        "nosql.regex-filter",
+        "nosql.boolean-extraction"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "",
+      "note": "HTB Mango is being reconstructed on branch lab/htb-mango. Original service/Host behavior, database query path, recovered account credentials and jjs ownership/mode are source-locked. Build and normal-business smoke workflow is authored but no run evidence is available yet. G3.5 and player-path E2E have not passed; the exact original PHP/MongoDB package revisions and private application source remain unavailable.",
+      "variant_profile": {
+        "technology": "Ubuntu 18.04, Apache 2.4.29, PHP 7.2, MongoDB 3.6.3, OpenSSH 7.6p1, OpenJDK 11.0.4",
+        "initial_discovery": "TCP/80 default host returns 403; HTTPS Search Base certificate reveals staging-order host; HTTP on that host exposes the login form",
+        "key_constraint_or_mechanism": "PHP form-urlencoded nested arrays are passed into real MongoDB query filters; $ne authentication bypass and $regex-based credential extraction",
+        "attack_path": "TLS certificate / Host discovery -> MongoDB NoSQL authentication bypass and regex extraction -> SSH mango -> su admin -> SUID/SGID jjs -> root",
+        "incremental_learning_value": "A PHP form-encoded MongoDB injection variant with blind regex credential extraction, followed by password reuse across SSH/su and a real Java Nashorn jjs SUID/SGID boundary.",
+        "confidence": "Original machine chain and key identities are corroborated by 0xdf and independent writeups. Exact PHP/MongoDB package revisions and original application source remain unresolved; no runtime build or exploit acceptance is claimed."
+      },
+      "skill_mapping_stage": "source_locked_and_initial_runtime_skeleton; build_and_player_path_not_verified",
+      "challenge_slugs": [
+        "challenges/mango-web/Mango 登录验证.md",
+        "challenges/mango/Mango.md"
+      ],
+      "challenge_categories": {
+        "challenges/mango-web/Mango 登录验证.md": "Web Security",
+        "challenges/mango/Mango.md": "Linux Privilege Escalation"
+      },
+      "release_gate": "implementation_in_progress"
     },
     {
       "id": "metatwo",
@@ -5906,7 +5944,7 @@
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "HTB Shared is complete: release 0.1.0 merged into main and published to GHCR. Await the user's selection before starting another Lab.",
+    "preferred_start": "HTB Mango has been selected and is in implementation on branch lab/htb-mango. No next machine is preselected.",
     "next_candidates": [],
     "scope": "每台原题先独立保留真实应用、受影响组件、服务关系和攻击路径。Challenge 可拆分同一台机器的不同真实阶段；不同来源机器暂不拼接。",
     "sources_distinction": "HTB 与 OffSec PG 优先；PG Play / VulnHub-origin 单独标注来源。",
@@ -5931,11 +5969,11 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "HTB Shared release 0.1.0 is merged and published. The next Lab is intentionally unselected pending user direction.",
+    "preferred_start": "HTB Mango is selected and currently in implementation on lab/htb-mango; do not start another machine until this one is completed or explicitly deferred.",
     "next_candidates": [],
     "next_review": "2026-12-06: Shared PR #237 merged as e5017890dee85fd13b092b5299de33a9f9586184; main E2E #47617917491 and GHCR publication #47617917475 passed.",
-    "selection_reason": "The user selected HTB Shared after Codify. The versioned three-Flag Lab, four Challenges, writeups and full E2E are merged and published; wait for the user to select the next machine.",
-    "research_phase": "merged_main_ghcr_published",
+    "selection_reason": "The user selected HTB Mango on 2026-12-24. A dedicated branch exists; source baseline and initial implementation are in progress. No E2E or GHCR release is claimed.",
+    "research_phase": "implementation_in_progress",
     "production_queue_status": "single_machine_at_a_time",
     "candidate_expansion": "frozen",
     "java_priority": "last",

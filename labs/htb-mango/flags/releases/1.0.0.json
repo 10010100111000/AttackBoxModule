@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "lab": "htb-mango",
+  "version": "1.0.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "web": "TTP{mngowebx7k2p4q6r}",
+    "user": "TTP{mngousr2p4q6r7st}",
+    "root": "TTP{mngoroot4q6r7s2p}"
+  },
+  "locations": {
+    "web": "mango.users[admin].service_reference",
+    "user": "/home/admin/user.txt",
+    "root": "/root/root.txt"
+  },
+  "notes": "The Web Flag is a TryToPwn-only internal service reference. User and Root Flags occupy the original machine's natural account and root file boundaries."
+}
