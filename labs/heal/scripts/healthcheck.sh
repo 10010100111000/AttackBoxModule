@@ -3,7 +3,13 @@ set -Eeuo pipefail
 
 frontend="$(curl -fsS -H 'Host: heal.ttp' http://127.0.0.1/)"
 api="$(curl -fsS -H 'Host: api.heal.ttp' http://127.0.0.1/)"
-curl -fsS -H 'Host: take-survey.heal.ttp' http://127.0.0.1/ >/dev/null
+survey_headers="$(mktemp)"
+survey_body="$(curl -fsS -D "$survey_headers" -H 'Host: take-survey.heal.ttp' http://127.0.0.1/)"
+[[ "$survey_body" == *"LimeSurvey"* ]]
+grep -qi 'YII_CSRF_TOKEN=' "$survey_headers"
+grep -qi 'Set-Cookie: LS-' "$survey_headers"
+rm -f "$survey_headers"
+pgrep -x php-fpm8.1 >/dev/null
 
 [[ "$frontend" == *"Fast Resume Builder"* ]]
 [[ "$api" == *"Rails version"* ]]
@@ -21,8 +27,10 @@ test "$survey_id" = "552933"
 
 survey_admin="$(runuser -u postgres -- psql -XAt -d survey -c "SELECT COUNT(*) FROM lime_users WHERE users_name='ralph'")"
 survey_active="$(runuser -u postgres -- psql -XAt -d survey -c "SELECT COUNT(*) FROM lime_surveys WHERE sid=${survey_id} AND active='Y'")"
+survey_questions="$(runuser -u postgres -- psql -XAt -d survey -c "SELECT COUNT(*) FROM lime_questions WHERE sid=${survey_id} AND language='en'")"
 test "$survey_admin" = "1"
 test "$survey_active" = "1"
+test "$survey_questions" = "1"
 
 pgrep -x rsyslogd >/dev/null
 pg_isready -h 127.0.0.1 -p 5432 >/dev/null
