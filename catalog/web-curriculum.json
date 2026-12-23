@@ -3154,7 +3154,7 @@
       "evidence": "https://0xdf.gitlab.io/2022/05/21/htb-pandora.html",
       "note": "HTB Pandora；上游 Pandora FMS 7.0NG.742 Console/Server 已锁定。TTP 在真实 tevento.evento 事件记录中增加一枚明确披露的 Web 教学 Flag，原机 User/Root 两枚 Flag 保持独立。当前实现与 G3.5 foundation 验收进行中。",
       "variant_profile": {
-        "technology": "Planned: PHP 7.2.34, Apache 2.4.38 with mpm-itk, MySQL 5.7.44, Pandora FMS 7.0NG.742, OpenSSH and Net-SNMP on one Debian 10 target.",
+        "technology": "Planned: PHP 7.2.34, Apache 2.4.38 with mpm-itk, MySQL 5.7.42, Pandora FMS 7.0NG.742, OpenSSH and Net-SNMP on one Debian 10 target.",
         "initial_discovery": "Map panda.ttp to the target. The public site and SNMP/SSH are discoverable from the initial host; the Pandora FMS console at pandora.panda.ttp is loopback-only and must be discovered after the SSH foothold.",
         "key_constraint_or_mechanism": "CVE-2021-32099 in the genuine Pandora FMS 7.0NG.742 session lookup, a loopback-only Apache virtual host, mpm-itk process identity/no-new-privileges behavior, and a root-owned SUID backup utility that resolves tar through PATH.",
         "attack_path": "SNMP process table -> Daniel SSH -> local port forward -> Pandora FMS session SQLi -> Matt web execution -> Matt SSH -> SUID backup PATH hijack -> Root.",
