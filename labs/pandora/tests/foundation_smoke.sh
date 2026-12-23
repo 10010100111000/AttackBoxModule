@@ -8,6 +8,10 @@ mysql_root() {
   docker exec "$container" sh -lc 'MYSQL_PWD="$(cat /etc/pandora/mysql-root-password)" mysql --protocol=socket -uroot "$@"' sh "$@"
 }
 
+echo '[0/8] tini is PID 1 and owns the service process tree'
+docker exec "$container" ps -o comm= -p 1 | tr -d ' ' | grep -Fx tini
+docker exec "$container" tini --version | grep -F 'tini version 0.18.0'
+
 echo '[1/8] public landing page'
 public_html=$(curl -fsS -H 'Host: panda.ttp' http://127.0.0.1:18080/)
 printf '%s' "$public_html" | grep -F '<title>Play | Landing</title>'
