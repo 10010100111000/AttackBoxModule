@@ -4611,8 +4611,7 @@
         "service_pivot.ssh-credential",
         "service_pivot.ssh-tunneling",
         "service_pivot.sudoedit-cve-2023-22809",
-        "service_pivot.cron-privilege-escalation",
-        "idor.direct-object-access"
+        "service_pivot.cron-privilege-escalation"
       ],
       "implemented_skills": [
         "sqli.union",
@@ -4630,7 +4629,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "Source review of HTB Socket QReader and HTB Agile Superpass public source/behavior. Docker build, container startup/health checks, normal QReader/Superpass business flows, browser-driven QReader WebSocket /version and /update actions, and the complete external Web → User → Root player chain passed in https://github.com/10010100111000/AttackBoxModule/actions/runs/51298928751. All three Manifest Flags matched exactly.",
-      "note": "One-container teaching adaptation combining QReader and Superpass. The original machines did not share this attack chain. QReader's desktop-client version check is exposed as browser Version and Update actions to make WebSocket inspection possible; this is a documented adaptation, not original behavior. Superpass retains the original release-day IDOR as an alternate credential-disclosure route; the primary full-chain path also verifies the download traversal and static-session behavior.",
+      "note": "One-container teaching adaptation combining QReader and Superpass. The original machines did not share this attack chain. QReader's desktop-client version check is exposed as browser Version and Update actions to make WebSocket inspection possible; this is a documented adaptation, not original behavior. Superpass preserves the original release-day IDOR as an alternate route; it is present in the implementation but is not counted as an independently E2E-validated skill. The primary full-chain E2E verifies the download traversal and static-session route.",
       "variant_profile": {
         "technology": "Debian 12, Flask, SQLite, MariaDB, Nginx, WebSockets, Selenium/Chromium, OpenSSH, sudo 1.9.9",
         "initial_discovery": "Two public sites, qreader.ttp and superpass.ttp; QReader's version service listens on TCP/5789.",
