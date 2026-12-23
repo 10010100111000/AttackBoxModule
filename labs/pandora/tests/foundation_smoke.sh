@@ -62,7 +62,5 @@ docker exec "$container" sh -lc 'cat /tmp/pandora-ci-key.pub >> /home/matt/.ssh/
 ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i "$tmp/pandora-ci-key" -p 12222 matt@127.0.0.1 'grep -E "^(NoNewPrivs|Seccomp):" /proc/self/status; /usr/bin/pandora_backup' > "$tmp/ssh-output"
 cat "$tmp/ssh-output"
 grep -F 'Backup successful!' "$tmp/ssh-output"
-grep -E '^NoNewPrivs:[[:space:]]+0
-test "$(docker exec "$container" stat -c '%U:%G' /root/.backup/pandora-backup.tar.gz)" = 'root:root'
- "$tmp/ssh-output"
+grep -E '^NoNewPrivs:[[:space:]]+0$' "$tmp/ssh-output"
 test "$(docker exec "$container" stat -c '%U:%G' /root/.backup/pandora-backup.tar.gz)" = 'root:root'
