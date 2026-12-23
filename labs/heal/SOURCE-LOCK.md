@@ -11,7 +11,7 @@ This file records the original machine's observable components and the behavior 
 | OpenSSH | 8.9p1 | Jammy package |
 | Ruby | 3.3.5 | Exact Ruby release |
 | Rails | 7.1.4 | Exact Rails release |
-| SQLite | 3.x | Jammy package used by the pinned Rails sqlite3 gem |
+| SQLite | 3.45.2 | Vendored by the pinned Rails `sqlite3` gem 1.7.3 |
 | PHP | 8.1 | Jammy PHP runtime for LimeSurvey |
 | React | 18.3.1 / ReactDOM 18.3.1 | Exact versions pinned in package manifest |
 | React Router | 6.24.1 | Exact version pinned in package manifest |
@@ -60,6 +60,9 @@ This file records the original machine's observable components and the behavior 
 ## Source references
 
 - https://writeups.csirt.muni.cz/content/htb/Machines/Heal/writeup/
+- https://github.com/0xh7ml/htb-wiki/blob/38e5d0d0abc6bf85a52586b4221219b0e4b4eb2b/raw/htb-heal.md
+- https://github.com/gunzf0x/pentesting/blob/ff5fd98377d65c8a0b078a017286af974879bb5f/content/posts/Heal.md
+- https://github.com/sparklemotion/sqlite3-ruby/blob/0f9d5434484af16abf51d368a35173a674cc780e/CHANGELOG.md
 - https://blog.ryuki.dev/ctf/htb/machines/heal
 - https://github.com/Y1LD1R1M-1337/Limesurvey-RCE
 - https://github.com/owalid/consul-rce
