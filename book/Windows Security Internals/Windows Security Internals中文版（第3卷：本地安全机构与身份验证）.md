@@ -6745,7 +6745,7 @@ S4U2Self 是一次由前端服务发起、与 KDC 进行的 TGS 交换。服务�
 
 首先，用户向 HTTP 服务发出请求并提供身份验证凭据❶。HTTP 服务必须先独立验证这些凭据，再将已验证的用户映射到域账户。随后，前端使用自己的 TGT 向 KDC 发起 S4U2Self 请求，取得面向自身、包含该用户授权数据的服务票据❷。该票据供前端本机使用，并可作为后续 S4U2Proxy 的证据票据。
 
-如果应用还需要本机 Windows 访问令牌，可以通过 LSA 的 S4U 登录路径创建登录会话。调用 `LsaLogonUser` 时使用 Kerberos 身份验证包和 `KERB_S4U_LOGON` 结构；调用者必须是域账户（域成员计算机上的 `LOCAL_SYSTEM` 也符合这一条件），并且必须能够读取被代表用户的组成员信息。若调用者请求模拟令牌，还必须在本机启用 `SeTcbPrivilege`；没有该特权时，LSA 返回身份级别令牌。`SeTcbPrivilege` 控制的是本机 LSA 是否允许调用者取得模拟令牌，不控制 KDC 是否签发可转发的 S4U2Self 票据。调用参数、令牌类型和权限要求见 [Microsoft：LsaLogonUser](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-lsalogonuser) 与 [Microsoft：KERB_S4U_LOGON](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/ns-ntsecapi-kerb_s4u_logon)。
+如果应用还需要本机 Windows 访问令牌，可以通过 LSA 的 S4U 登录路径创建登录会话。调用 `LsaLogonUser` 时使用 Kerberos 身份验证包和 `KERB_S4U_LOGON` 结构；调用者必须是域账户（域成员计算机上的 `LOCAL_SYSTEM` 也符合这一条件），并且必须能够读取被代表用户的组成员信息。若调用者请求模拟令牌，还必须在本机启用 `SeTcbPrivilege`；没有该特权时，LSA 返回身份级别令牌。`SeTcbPrivilege` 控制的是本机 LSA 是否允许调用者取得模拟令牌，不控制 KDC 是否签发可转发的 S4U2Self 票据。对于约束委派，如果第一跳已经通过 Kerberos、NTLM、安全通道或 Digest 等 LSA 模式身份验证包建立了可用的用户上下文，服务不必为了执行 S4U2Proxy 再次调用 `LsaLogonUser`；只有需要单独创建 S4U 登录会话和令牌时，才使用这条路径。调用参数、令牌类型和权限要求见 [Microsoft：LsaLogonUser](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-lsalogonuser) 与 [Microsoft：KERB_S4U_LOGON](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/ns-ntsecapi-kerb_s4u_logon)。
 
 代码清单 14-24 展示了当前以服务账户 *svc_web* 运行时，如何通过 LSA 为用户 *bob* 请求 S4U 令牌。
 
