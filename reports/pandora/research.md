@@ -70,3 +70,21 @@
 - Public `0x7377/Hack-The-Box-Machines` Pandora directory contains machine notes and extracted information, not a complete runnable target image. Original `host_check` and `pandora_backup` remain HTB-specific binaries; public Ghidra decompilation is behavioral evidence, not original C source.
 - Idan.Lab's public HTB research records 53 rows in `tsessions_php`, including one live Matt session. SonarSource documents the vulnerable `chart_generator.php?session_id` -> `PandoraFMS\\User` -> `tsessions_php` -> `session_decode()` path. CoreLabs' advisory documents CVE-2020-13851 through the original Events AJAX command path.
 - The runtime fixture reconstructs 53 observed-shape rows with per-instance IDs (31 Daniel, 21 NULL, one Matt). Health checks and normal Console visits create additional live PHP sessions, while Daniel API calls create additional Daniel-shaped rows. Tests assert the single Matt fixture, minimum Daniel/NULL fixture counts and a total lower bound, not exact live table counts. This does not claim to reproduce the original database dump byte-for-byte.
+
+
+## 8. File Manager and File Repository alternate RCE paths
+
+Public evidence confirms that the 7.0NG.742 console exposes more than the Events command-response route:
+
+- CoreLabs CORE-2020-0010 describes CVE-2020-13851 in the Events feature. The vulnerable request uses `ajax.php`, `page=include/ajax/events`, `perform_event_response=10000000`, `target`, and `response_id=1`. The advisory's default Apache execution identity is adapted to Matt by this lab's mpm-itk VHost; CI #169 verifies the actual file owner is `matt:matt`.
+- The same CoreLabs advisory describes CVE-2020-13852 in the File Manager feature. An administrator uploads a PHP file through `index.php?sec=gsetup&sec2=godmode/setup/file_manager`, with the upload directory under `pandora_console/images`. The advisory then demonstrates PHP execution through the Console's AJAX include path. Public HTB writeups also report direct access to the uploaded `/pandora_console/images/*.php` file as the Matt web identity.
+- CoreLabs separately describes CVE-2020-13855 in the File Repository feature. This is not the same UI or upload handler as File Manager; files are placed under `attachment/files_repo/` and can be executed through their public path.
+- Pandora FMS's own public CVE index separately lists CVE-2020-7935 for File Manager unrestricted upload and CVE-2020-5844 for the File Repository upload path. Keep vendor/CoreLabs identifiers and their component names explicit; do not collapse File Manager and File Repository into one generic upload issue.
+- HTB writeups for Pandora confirm the practical File Manager route: obtain an administrator session, upload a PHP web shell through Admin Tools -> File Manager, then access the uploaded PHP file in `pandora_console/images/` to obtain the Matt web execution context.
+
+### Current lab coverage
+
+- Main chain: CVE-2021-32099 session SQLi -> CVE-2020-13851 Events RCE -> normal Matt SSH -> SUID `pandora_backup` PATH hijack. This completed in CI #169.
+- Exact SQLi identity proof: the E2E test is being tightened to verify that the PHP session cookie returned by `chart_generator.php` maps back to a serialized `id_usuario=matt` row in `tsessions_php`; CI #170 is the current validation.
+- File Manager upload is a documented original alternative path but is not yet covered by an independent runtime acceptance test.
+- File Repository upload is a separate upstream feature and is not currently part of the intended TryToPwn chain or acceptance scope.
