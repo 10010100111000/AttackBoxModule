@@ -90,7 +90,7 @@ GEM
       activesupport (>= 6.1)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
-    imgkit (1.6.2)
+    imgkit (1.6.3)
     io-console (0.9.6)
     irb (1.19.0)
       pp (>= 0.6.0)
@@ -240,7 +240,7 @@ PLATFORMS
 
 DEPENDENCIES
   bcrypt (= 3.1.20)
-  imgkit (= 1.6.2)
+  imgkit (= 1.6.3)
   jwt (= 2.9.3)
   puma (= 6.4.3)
   rack-cors (= 2.0.2)
