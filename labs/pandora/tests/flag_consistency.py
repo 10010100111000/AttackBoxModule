@@ -18,7 +18,7 @@ def main() -> None:
         value = (ROOT / 'flags' / (name + '.txt')).read_text(encoding='utf-8').strip()
         assert FLAG_RE.fullmatch(value), name + ' Flag has invalid format'
         assert manifest['flags'][name] == value, name + ' Flag differs from release manifest'
-    assert len(set(manifest['flags'].values())) == 2
+    assert len(set(manifest['flags'].values())) == 3
     print('PASS: Pandora User/Root Flags match release ' + VERSION)
 
 if __name__ == '__main__':
