@@ -6743,7 +6743,7 @@ S4U2Self 是一次由前端服务发起、与 KDC 进行的 TGS 交换。服务�
 
 首先，用户向 HTTP 服务发出请求并提供身份验证凭据❶。HTTP 服务必须先独立验证这些凭据，再将已验证的用户映射到域账户。随后，前端使用自己的 TGT 向 KDC 发起 S4U2Self 请求，取得面向自身、包含该用户授权数据的服务票据❷。该票据供前端本机使用，并可作为后续 S4U2Proxy 的证据票据。
 
-如果应用还需要本机 Windows 访问令牌，可以通过 LSA 的 S4U 登录路径创建登录会话。调用 `LsaLogonUser` 时使用 Kerberos 身份验证包和 `KERB_S4U_LOGON` 结构；调用者必须是域账户（域成员计算机上的 `LOCAL_SYSTEM` 也符合这一条件），并且必须能够读取被代表用户的组成员信息。若调用者请求模拟令牌，还必须在本机启用 `SeTcbPrivilege`；没有该特权时，LSA 返回身份级别令牌。`SeTcbPrivilege` 控制的是本机 LSA 是否允许调用者取得模拟令牌，不控制 KDC 是否签发可转发的 S4U2Self 票据。
+如果应用还需要本机 Windows 访问令牌，可以通过 LSA 的 S4U 登录路径创建登录会话。调用 `LsaLogonUser` 时使用 Kerberos 身份验证包和 `KERB_S4U_LOGON` 结构；调用者必须是域账户（域成员计算机上的 `LOCAL_SYSTEM` 也符合这一条件），并且必须能够读取被代表用户的组成员信息。若调用者请求模拟令牌，还必须在本机启用 `SeTcbPrivilege`；没有该特权时，LSA 返回身份级别令牌。`SeTcbPrivilege` 控制的是本机 LSA 是否允许调用者取得模拟令牌，不控制 KDC 是否签发可转发的 S4U2Self 票据。调用参数、令牌类型和权限要求见 [Microsoft：LsaLogonUser](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-lsalogonuser) 与 [Microsoft：KERB_S4U_LOGON](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/ns-ntsecapi-kerb_s4u_logon)。
 
 代码清单 14-24 展示了当前以服务账户 *svc_web* 运行时，如何通过 LSA 为用户 *bob* 请求 S4U 令牌。
 
@@ -6784,7 +6784,7 @@ TrustedToAuthForDelegation
 
 如果服务账户运行在计算机账户上，应使用 `Set-ADComputer` 管理对应的计算机对象。
 
-S4U2Self 的请求还包含用于声明目标用户身份的 padata。当前 MS-SFU 规范定义 `PA-S4U-X509-USER`（类型 130）和旧式 `PA-FOR-USER`（类型 129）。客户端的 `PhaseOutOldStyleS4U` 设置为 TRUE 时，必须只发送 `PA-S4U-X509-USER`；MS-SFU 26.0 的产品行为说明指出，尚未安装 CVE-2026-20849 更新的 Windows 10 及更高版本客户端和 Windows Server 2008 及更高版本客户端仍将该设置置为 FALSE。该设置决定客户端如何构造 S4U2Self 请求，不等同于 KDC 对请求的授权判断。padata 的编码、校验和及跨 Realm Referral 细节见《Active Directory》第2卷第10章；这些客户端编码选择不改变本节介绍的 `FORWARDABLE`、本机令牌和委派授权边界。
+S4U2Self 的请求还包含用于声明目标用户身份的 padata。当前 MS-SFU 规范定义 `PA-S4U-X509-USER`（类型 130）和旧式 `PA-FOR-USER`（类型 129）。客户端的 `PhaseOutOldStyleS4U` 设置为 TRUE 时，必须只发送 `PA-S4U-X509-USER`；MS-SFU 26.0 的产品行为说明指出，尚未安装 CVE-2026-20849 更新的 Windows 10 及更高版本客户端和 Windows Server 2008 及更高版本客户端仍将该设置置为 FALSE。该设置决定客户端如何构造 S4U2Self 请求，不等同于 KDC 对请求的授权判断。padata 的编码、校验和及跨 Realm Referral 细节见《Active Directory》第2卷第10章；这些客户端编码选择不改变本节介绍的 `FORWARDABLE`、本机令牌和委派授权边界。请求类型的选择规则见 [MS-SFU：When to Use Each padata Type](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/def5e449-f5b1-44d1-acca-1abc83285533)；KDC 对 S4U2Self 票据标志和 PAC 身份断言 SID 的处理见 [MS-SFU：KDC Replies with Service Ticket](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/ad98268b-f75b-42c3-b09b-959282770642)。
 
 ###### S4U2Proxy 请求与 KDC 检查
 
@@ -6799,7 +6799,7 @@ S4U2Proxy 使用标准的 Kerberos TGS-REQ / TGS-REP 消息，但请求中还要
 
 KDC 验证前端服务 TGT 和证据票据后，依据适用委派策略检查前端主体是否可以代表该用户访问目标服务。传统 KCD 检查前端账户的 `msDS-AllowedToDelegateTo` 目标 SPN 列表；RBCD 则检查后端资源账户的 `msDS-AllowedToActOnBehalfOfOtherIdentity` 安全描述符。无论采用哪种策略，证据票据的可转发性和用户的禁止委派状态仍然有效。
 
-请求成功时，KDC 返回面向后端服务的服务票据。票据中的客户端身份是被代表的用户，而不是前端服务账户；PAC 可以包含 `S4U_DELEGATION_INFO`，记录目标服务和经过的服务。前端将新票据放入 AP-REQ 后，后端服务便可以按用户身份完成 Kerberos 身份验证。后端是否允许该用户读取数据库、访问文件或执行管理操作，仍由后端自己的授权规则决定。
+请求成功时，KDC 返回面向后端服务的服务票据。票据中的客户端身份是被代表的用户，而不是前端服务账户；PAC 可以包含 `S4U_DELEGATION_INFO`，记录目标服务和经过的服务。前端将新票据放入 AP-REQ 后，后端服务便可以按用户身份完成 Kerberos 身份验证。后端是否允许该用户读取数据库、访问文件或执行管理操作，仍由后端自己的授权规则决定。S4U2Proxy 的请求和授权处理见 [MS-SFU：S4U2Proxy](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/bde93b0e-f3c9-4ddf-9f44-e1453be7af5a)。
 
 ##### 基于资源的委派
 
@@ -6842,7 +6842,7 @@ S4U2Proxy 请求必须附带一张代表用户、面向前端服务自身的证�
 
 因此，RBCD 的资源端授权不以 `TRUSTED_TO_AUTH_FOR_DELEGATION` 为条件，但当 RBCD 使用 S4U2Self 进行协议转换时，现代 KDC 仍要求证据票据可转发。此时，前端服务账户需要该 UAC 标志才能取得可转发的 S4U2Self 票据。若前端直接使用客户端提供的可转发 Kerberos 服务票据，则不需要依靠该标志生成证据票据。
 
-历史上的 Windows RBCD 实现曾允许某些非可转发的 S4U2Self 票据进入资源端委派路径。CVE-2020-16996 更新为域控制器增加了 `NonForwardableDelegation` 强制检查；在更新后的 Windows Server 2012 及更高版本域控制器上，除非管理员显式禁用该检查，KDC 会拒绝非 `FORWARDABLE` 的 S4U2Proxy 证据票据，并返回 `KRB-ERR-BADOPTION` 与 `STATUS_ACCOUNT_RESTRICTION`。因此，不能把旧版 RBCD 的非可转发票据兼容行为当作当前通用规则。所有域控制器应保持一致更新和强制模式；具体版本与注册表兼容行为见《Active Directory》第2卷第10章及 [MS-SFU：Appendix A Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/a47e0084-d6c3-40ba-8c3c-f1eeb3d85ecf)。
+历史上的 Windows RBCD 实现曾允许某些非可转发的 S4U2Self 票据进入资源端委派路径。CVE-2020-16996 更新为域控制器增加了 `NonForwardableDelegation` 强制检查；在更新后的 Windows Server 2012 及更高版本域控制器上，除非管理员显式禁用该检查，KDC 会拒绝非 `FORWARDABLE` 的 S4U2Proxy 证据票据，并返回 `KRB-ERR-BADOPTION` 与 `STATUS_ACCOUNT_RESTRICTION`。因此，不能把旧版 RBCD 的非可转发票据兼容行为当作当前通用规则。所有域控制器应保持一致更新和强制模式；具体版本与注册表兼容行为见《Active Directory》第2卷第10章、[Microsoft KB4577252：CVE-2020-16996 的 RBCD / Protected Users 保护部署](https://support.microsoft.com/en-us/servicing/os/windows-server/2020/12/kb4577252-managing-deployment-of-rbcd-protected-user-changes-for-cve-2020-16996) 及 [MS-SFU：Appendix A Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/a47e0084-d6c3-40ba-8c3c-f1eeb3d85ecf)。
 
 `AccountNotDelegated`（`USER_NOT_DELEGATED`）和 Protected Users 组成员资格仍然限制用户身份被委派。RBCD 的资源端 ACE 不会覆盖用户的禁止委派状态；在当前强制检查下，用户无法获得可用于 S4U2Proxy 的非可转发证据票据时，KDC 不会签发后端服务票据。
 
@@ -6866,7 +6866,7 @@ PAC 还可以包含 `S4U_DELEGATION_INFO` 结构，用于记录委派路径。�
 
 ###### 委派的安全边界
 
-S4U2Self 和 S4U2Proxy 不是普通的服务登录功能。允许某个服务调用 S4U2Proxy，意味着该服务在 KDC 策略允许的范围内能够代表用户访问其他服务。Microsoft 的协议安全说明指出，允许调用 S4U2Proxy 的服务应当受到接近 KDC 级别的保护，并且只应授予行为经过充分验证、确实需要委派的服务。
+S4U2Self 和 S4U2Proxy 不是普通的服务登录功能。允许某个服务调用 S4U2Proxy，意味着该服务在 KDC 策略允许的范围内能够代表用户访问其他服务。Microsoft 的协议安全说明指出，允许调用 S4U2Proxy 的服务应当受到接近 KDC 级别的保护，并且只应授予行为经过充分验证、确实需要委派的服务。参见 [MS-SFU：Security Considerations for Implementers](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/e9a5f224-1c36-464b-b67e-dd4c8094b405)。
 
 委派一旦配置不当，就可能造成严重安全问题。尤其是在 S4U2Self 与 S4U2Proxy 结合使用时，获得相应委派能力的前端服务可以代表用户请求后端服务票据。前端必须先可靠验证第一跳用户身份，并保护服务账户及其主机。用户账户上的 `AccountNotDelegated` UAC 标志（`USER_NOT_DELEGATED`）和 Protected Users 组成员资格用于阻止该用户身份被委派；它们设置在被代表的用户账户上，不是前端服务账户的委派配置。在图形界面中，`AccountNotDelegated` 对应“账户敏感，无法被委派”。
 
