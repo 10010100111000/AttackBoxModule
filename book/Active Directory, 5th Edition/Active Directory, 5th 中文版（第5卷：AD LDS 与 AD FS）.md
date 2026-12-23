@@ -246,19 +246,17 @@ S-v-id-s1-s2-s3-s4-s5-s6-s7-s8-s9-s10-s11-s12-s13-s14-s15
 
 其中，`v` 是 SID 结构版本，当前为 1；`id` 是标识符颁发机构，用于标识 SID 的颁发机构，例如 NULL（0）、World（1）、Local（2）和 NT Authority（5）。后面的 `s1–s15` 是子颁发机构字段，最多可有 15 个。域或本地账户的 SID 通常以最后一个子颁发机构作为相对标识符（RID），由域或计算机按照分配机制保证唯一性。
 
-AD LDS 自身目录安全主体使用的 SID 格式有所不同：
+AD LDS 自身目录安全主体使用的 SID 以其所在命名上下文（NC）根对象的 SID 为基础。NC 根对象本身会获得一个 SID，其中包含一个 `SubAuthority` 值；该值与 `IdentifierAuthority` 一起构成该 NC 的 SID 前缀。同一配置集中的不同 NC 根对象具有不同的前缀。
 
+对于普通 AD LDS 安全主体对象，目录服务沿用其 NC 根对象 SID 的 `IdentifierAuthority` 和第一个 `SubAuthority`，再追加四个 `SubAuthority` 值。这四个值来自一个独立生成的随机 GUID，分别作为四个 DWORD 写入 SID；它们与该对象的 `objectGUID` 无关。因此，普通 AD LDS 安全主体的 SID 共包含五个 `SubAuthority` 值：
 
-
-
+```text
+S-1-<NC IdentifierAuthority>-<NC SubAuthority>-<GUID DWORD 1>-<GUID DWORD 2>-<GUID DWORD 3>-<GUID DWORD 4>
 ```
-S-v-id1-id2-r1-r2-r3-r4
-```
 
+AD LDS 内置角色组使用另一种专门规则。每个命名上下文的 `Roles` 容器中，内置组的 SID 由 NC 根对象 SID 再追加一个固定 RID 构成，因此只包含两个 `SubAuthority` 值。例如，Administrators 使用 RID 512，Users 使用 RID 513，Readers 使用 RID 514。这些固定 RID 不能与普通 AD LDS 安全主体使用的随机 GUID 子颁发机构值混为一谈。
 
-`v` 仍表示 SID 版本。`id1–id2` 共同标识目录分区；同一 AD LDS 实例中不同分区使用不同的组合。后面的 `r1–r4` 用于区分该分区中的安全主体。内置组使用固定的已知值，例如 Readers（514）、Users（513）和 Administrators（512）；其他对象则使用生成的唯一值组合。
-
-AD LDS 目录中也可以包含 Windows SID。这类 SID 保持 Windows SID 的格式，用于标识 Windows 用户或组。例如，可以将某个 Windows 用户的 SID 加入某个应用程序分区的 Administrators 组，从而授予该 Windows 用户在该分区中的管理权限。
+可绑定代理对象（`userProxy`）代表底层 Windows 安全主体，其 `objectSid` 是对应 Windows 用户的 SID，不使用 AD LDS 为自身安全主体生成 SID 的算法。AD LDS 的 SID 生成规则见 [MS-ADTS：Processing Specifics](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/4abb8593-61c9-4da2-83c4-72d19760508d)；内置角色组的 SID 规则见 [MS-ADTS：Roles Container](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/48e67134-40e2-42e9-b3cf-8966f421f692)，代理对象的身份规则见 [MS-ADTS：Bind Proxies](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/2ed97617-00a9-4f8c-8005-23a5f926111f)。
 
 #### 架构（Schema）
 
