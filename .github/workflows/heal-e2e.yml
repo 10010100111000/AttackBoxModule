@@ -131,7 +131,15 @@ jobs:
         if: failure()
         run: |
           docker logs heal-e2e || true
-          docker exec heal-e2e tail -n 120 /var/www/limesurvey/application/runtime/application.log || true
+          echo "=== LimeSurvey plugin database row ==="
+          docker exec heal-e2e runuser -u postgres -- psql -X -d survey -c "SELECT id, name, active, plugin_type FROM lime_plugins WHERE name='Y1LD1R1M';" || true
+          echo "=== Uploaded plugin files ==="
+          docker exec heal-e2e find /var/www/limesurvey/upload/plugins -maxdepth 3 -type f -printf '%p\\n' || true
+          echo "=== Upload and temporary directory permissions ==="
+          docker exec heal-e2e stat -c '%A %U:%G %n' /var/www/limesurvey/upload /var/www/limesurvey/upload/plugins /var/www/limesurvey/tmp || true
+          echo "=== PHP and Nginx log files ==="
+          docker exec heal-e2e find /var/log -maxdepth 2 -type f -print || true
+          docker exec heal-e2e sh -lc 'for f in /var/log/php8.1-fpm.log /var/log/nginx/error.log /var/log/nginx/access.log /var/log/syslog; do if [ -f "$f" ]; then echo "=== $f ==="; tail -n 100 "$f"; fi; done' || true
 
       - name: Cleanup
         if: always()
