@@ -540,3 +540,54 @@ RSH 不单独计为 HTB 课程 Section；它是 Linux Remote Management 章节�
 用户已明确排除 Windows 专属服务，因此不制作 RDP、WinRM、WMI 等 Windows Remote Management 服务，也不以 Linux 服务模拟。HTB 官方范围中的 Oracle TNS、IPMI、MSSQL 等尚未实现项保持为单独待评估项，不通过额外端口伪装为已完成。
 
 当前镜像的 E2E 只验证保留服务的学员可见协议路径；旧版本的 21 服务 E2E 记录属于清理前历史证据，不能用来代表精简后镜像的验收结果。
+
+
+## 35. 课程来源映射与未覆盖项（2026-12-24）
+
+本项目的服务范围以公开课程的明确章节为依据，不以“企业里可能遇到”作为单独纳入理由。
+
+### HTB Academy Footprinting
+
+官方章节列出：FTP、SMB、NFS、DNS、SMTP、IMAP/POP3、SNMP、MySQL、MSSQL、Oracle TNS、IPMI、Linux Remote Management Protocols、Windows Remote Management Protocols；另有 Enumeration Methodology、Domain Information、Cloud Resources、Staff 等侦察内容。
+
+官方目录：https://academy.hackthebox.com/course/preview/footprinting
+
+### HTB Academy Attacking Common Services
+
+课程的文件共享服务部分明确介绍 SMB、NFS、FTP、TFTP、SFTP；另有 Email、Databases、DNS 等服务攻击章节。它补充了 TFTP/SFTP 的教学依据，但不意味着可以把任意文件同步或缓存服务都归入本模块。
+
+官方目录：https://academy.hackthebox.com/course/preview/attacking-common-services
+
+### OffSec PEN-200
+
+公开课程的远程服务枚举重点包括 DNS、SMB、SMTP、SNMP。它可作为基础服务优先级的交叉验证，不代表 PEN-200 覆盖了 HTB Footprinting 的全部服务。
+
+参考：https://help.offsec.com/hc/en-us/articles/37192004980628-Authoritative-References-List-OSCP
+
+### 当前覆盖矩阵
+
+| 课程主题 | 当前实现 | 判定 |
+| --- | --- | --- |
+| FTP | vsftpd | 已实现，需以精简版 E2E 为准 |
+| SMB | Samba | 已实现，需以精简版 E2E 为准 |
+| NFS | UNFS3/NFSv3 | 已实现；远程 RPC 枚举修复后复验中 |
+| DNS | BIND9 | 已实现，需以精简版 E2E 为准 |
+| SMTP | Postfix | 已实现，需以精简版 E2E 为准 |
+| IMAP/POP3 | Dovecot | 已实现，需以精简版 E2E 为准 |
+| SNMP | Net-SNMP | 已实现，需以精简版 E2E 为准 |
+| MySQL | MariaDB（MySQL 协议兼容） | 部分覆盖；明确不是 Oracle MySQL 引擎 |
+| MSSQL | 无 | 未实现；可评估 Linux SQL Server，不等同于 Windows Remote Management |
+| Oracle TNS | 无 | 未实现 |
+| IPMI | 无 | 未实现 |
+| Linux Remote Management | OpenSSH、RSH、rsync | 已覆盖基础入口；R-services 家族仍不完整 |
+| Windows Remote Management | 无 | 按用户要求排除 |
+| TFTP/SFTP | TFTP；SFTP 由 OpenSSH 子系统提供 | 由 Attacking Common Services 补充覆盖 |
+| Domain Information / Cloud Resources / Staff | 无对应网络服务容器 | 应作为独立侦察课程或练习，不塞入服务镜像 |
+
+### Linux Remote Management 的后续完整度
+
+当前 RSH Challenge 只验证 RSH 的信任关系与远程命令执行，不代表完整实现了所有 R-Services。后续若按 HTB Linux Remote Management 章节补齐，应先核对原课程涉及的 rcp、rexec、rlogin、rsh、rwho/rusers 等具体命令与服务，再决定哪些适合做独立 Challenge，避免为了开端口而模拟协议。
+
+### 当前不纳入 Footprinting 的项目
+
+Redis、Memcached、PostgreSQL、LDAP、WebDAV、RADIUS、IRC、Finger、Telnet、MQTT 不属于上述课程列出的 Footprinting 核心服务章节。本项目已从当前镜像与 Challenge 集合清理它们；若未来要教，应放到缓存、数据库、目录服务、Web 应用、AAA 或 IoT 专题，并提供对应课程依据。
