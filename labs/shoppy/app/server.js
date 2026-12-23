@@ -62,7 +62,7 @@ app.post('/login', async (req, res) => {
     const username = req.body.username;
     const password = req.body.password;
     const passwordHash = md5(password);
-    const whereExpr = "this.username === '" + username + "' && this.password === '" + passwordHash + "'";
+    const whereExpr = "this.username == '" + username + "' && this.password == '" + passwordHash + "'";
     const result = await User.find({ $where: whereExpr }).maxTimeMS(350).exec();
     if (result.length === 0) return res.redirect('/login?error=WrongCredentials');
 
