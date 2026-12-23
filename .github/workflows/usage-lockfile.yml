@@ -9,6 +9,10 @@ on:
       - "labs/usage/composer.json"
   workflow_dispatch:
 
+concurrency:
+  group: usage-lockfile-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -58,4 +62,16 @@ jobs:
             exit 0
           fi
           git commit -m "build(usage): lock Composer dependency tree"
-          git push origin "HEAD:$GITHUB_REF_NAME"
+          pushed=false
+          for attempt in 1 2 3 4 5; do
+            if git push origin "HEAD:$GITHUB_REF_NAME"; then
+              pushed=true
+              break
+            fi
+            git fetch origin "$GITHUB_REF_NAME"
+            git rebase "origin/$GITHUB_REF_NAME"
+          done
+          if [ "$pushed" != true ]; then
+            echo "Could not update Usage lockfile branch after five attempts." >&2
+            exit 1
+          fi
