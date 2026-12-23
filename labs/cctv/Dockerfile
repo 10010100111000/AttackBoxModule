@@ -83,13 +83,13 @@ RUN git clone --depth 1 --branch "${MOTIONEYE_TAG}" https://github.com/motioneye
  && /opt/motioneye-venv/bin/pip install --no-cache-dir /opt/motioneye-src \
  && install -d -o root -g root -m 0755 /etc/motioneye /var/lib/motioneye /var/log/motioneye /run/motioneye
 
-RUN curl -fsSL "https://github.com/bluenviron/mediamtx/releases/download/${MEDIAMTX_VERSION}/mediamtx_${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz" -o /tmp/mediamtx_${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz \
- && curl -fsSL "https://github.com/bluenviron/mediamtx/releases/download/${MEDIAMTX_VERSION}/mediamtx_${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz.sha256sum" -o /tmp/mediamtx_${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz.sha256sum \
+RUN curl -fsSL "https://github.com/bluenviron/mediamtx/releases/download/${MEDIAMTX_VERSION}/mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz" -o /tmp/mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz \
+ && curl -fsSL "https://github.com/bluenviron/mediamtx/releases/download/${MEDIAMTX_VERSION}/mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz.sha256sum" -o /tmp/mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz.sha256sum \
  && cd /tmp \
- && sha256sum -c mediamtx_${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz.sha256sum \
- && tar -xzf mediamtx_${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz mediamtx \
+ && sha256sum -c mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz.sha256sum \
+ && tar -xzf mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz mediamtx \
  && install -m 0755 mediamtx /usr/local/bin/mediamtx \
- && rm -f /tmp/mediamtx_${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz /tmp/mediamtx_${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz.sha256sum /tmp/mediamtx
+ && rm -f /tmp/mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz /tmp/mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz.sha256sum /tmp/mediamtx
 
 COPY config/ /opt/cctv/config/
 COPY scripts/ /opt/cctv/scripts/
