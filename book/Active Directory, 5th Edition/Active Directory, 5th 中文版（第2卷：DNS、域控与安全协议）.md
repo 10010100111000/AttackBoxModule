@@ -730,7 +730,7 @@ Active Directory 高度依赖 DNS。AD DS 使用 DNS 进行域控制器定位和
 
 域控制器（Domain Controller，DC）承载 AD DS 的目录数据库及相关服务，是 Active Directory 基础设施的核心组件。本章介绍部署和提升域控制器的过程，以及物理安全、虚拟化等因素对域控制器运维的影响。
 
-域控制器通常保存域中高度敏感的身份及安全数据，因此物理安全是 AD 部署的重要组成部分。对于大型企业的分支机构，服务器所在场所可能无法提供与中心数据中心同等的物理保护。只读域控制器（RODC）可以在这类环境中提供本地目录服务，并通过限制可写目录操作和控制密码缓存降低部分风险。
+域控制器保存域身份、安全策略和凭据验证材料，必须部署在受控的物理安全边界内。分支机构无法提供与中心数据中心相同的机房保护时，应部署只读域控制器（RODC）。RODC 提供本地目录查询和身份验证服务，同时限制目录写入，并通过密码复制策略控制本地缓存的账户秘密。
 
 Windows Server 2012 引入了针对虚拟化域控制器的保护机制，并在满足相关条件时支持域控制器克隆。这些能力使虚拟化环境中的扩容与部分恢复场景更加灵活，但不能替代受支持的 AD 备份与灾难恢复方案。
 
@@ -780,19 +780,19 @@ Windows Server 2012 引入了针对虚拟化域控制器的保护机制，并在
 
 图 9-6. 启动 AD DS 配置向导
 
-在现有域中提升额外的可写域控制器，通常需要目标域的 Domain Admins 权限，或经明确委派的等效权限；在现有林中创建新域通常需要 Enterprise Admins 权限。向现有林添加首台运行某个新 Windows Server 版本的域控制器时，部署向导可能要求先执行 `adprep /forestprep` 和 `adprep /domainprep`：`forestprep` 需要 Schema Admins、Enterprise Admins，以及架构主机所在域的 Domain Admins 权限；`domainprep` 需要目标域的 Domain Admins 权限。向导可在当前凭据不足时提示提供相应凭据。创建全新林的第一台域控制器时，Enterprise Admins 和 Schema Admins 组尚不存在，安装应使用目标服务器的本地 Administrators 凭据。RODC 可以预先创建计算机账户，再由获得相应安装委派权限的账户完成提升；安装人员不必是最初创建该账户的人，但必须具有使用该预创建账户的权限。参见 [Microsoft Learn：AD DS 配置向导页面说明](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-installation-and-removal-wizard-page-descriptions) 和 [AD DS 简化管理](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/ad-ds-simplified-administration)。
+向现有域添加可写 DC，需要目标域的 Domain Admins 权限或已委派的等效权限。在现有林中创建新域，需要 Enterprise Admins 权限。向现有林添加首台运行新 Windows Server 版本的 DC 时，部署向导会检查架构和域准备状态；需要准备时，`adprep /forestprep` 由 Schema Admins、Enterprise Admins 及架构主机所在域的 Domain Admins 执行，`adprep /domainprep` 由目标域的 Domain Admins 执行。向导可以在凭据不足时提示输入相应账户。创建全新林的第一台 DC 时，Enterprise Admins 和 Schema Admins 组尚不存在，应使用目标服务器本地 Administrators 凭据完成安装。预暂存 RODC 账户的创建者与最终执行提升的账户可以不同；执行提升的账户必须拥有使用该预创建账户的委派权限。参见 [Microsoft Learn：AD DS 配置向导页面说明](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-installation-and-removal-wizard-page-descriptions) 和 [AD DS 简化管理](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/ad-ds-simplified-administration)。
 
-接下来，向导将允许您定义域控制器的关键特征。这些特征包括该 DC 将服务的 Active Directory 站点( Site )，以及目录服务还原模式( Directory Services Restore Mode ,DSRM)密码（在 第 18 章 中讨论）。特别值得关注的是（如 图 9-7 所示），此 DC 是否将承载 DNS、是否将成为全局编录( Global Catalog ,GC)，以及它是否为 RODC。在本示例中，我们将把一台全局编录提升到巴黎站点( Paris Site )中。
+接下来，向导要求指定 DC 所属的 Active Directory 站点，以及目录服务还原模式（Directory Services Restore Mode，DSRM）密码（第 18 章介绍 DSRM）。图 9-7 中的选项还决定该 DC 是否安装 DNS、是否承载全局编录（Global Catalog，GC），以及是否部署为 RODC。本例将一台 GC 提升到巴黎站点（Paris Site）。
 
 ![The Domain Controller Options screen](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663412.webp)
 
 图 9-7. 域控制器选项屏幕
 
-在 DNS 选项步骤中，您可能会收到警告，指出无法为 DNS 区域创建委派，如 图 9-8 所示。通常，可以放心忽略此警告。如果您要创建新域或新林，此步骤可以帮助您设置 DNS：它会为您在父 DNS 区域中创建委派。我们在 第 8 章 中讨论了 DNS 委派。如果您在创建新域或新林时跳过此步骤，那么以后如有必要，只需创建新的委派即可。
+DNS 选项页面会检查父 DNS 区域是否存在创建委派所需的权限和记录。向现有域添加 DC 时，不需要创建新的 DNS 委派；父区域已经负责将域名委派给现有权威 DNS 服务器。创建新域或新林时，父 DNS 区域必须配置指向新 DNS 服务器的 NS 记录及所需的 glue 记录。若向导无法访问父区域或没有修改权限，应由 DNS 管理员按第 8 章介绍的流程创建委派。图 9-8 展示了向导无法自动创建委派时的提示。
 
 接下来,如图9-9所示,"其他选项"屏幕允许您选择用于初始复制的源域控制器( Domain Controller ,DC)。如果您需要作为初始复制过程的一部分,控制对其他域控制器的网络影响或负载,这将非常有用。您还可以选择使用从介质安装( Install from Media ,IFM)来加速提升。有关 IFM 的详细说明，请参阅《Active Directory》第 4 卷第 18 章。
 
-在下一个屏幕( 图9-10 )上,您将能够指定 Active Directory 数据库、事务日志和 SYSVOL 共享的路径。在本示例中,我们将保留默认值,但这是一个争议颇多的话题。通常,除非您运行的是大型、复杂的 Active Directory 环境,否则坚持使用默认值,或者如果您的策略是不使用系统驱动器存储数据,则简单地将所有路径放在备用驱动器上,可能就足够了。
+图 9-10 的页面用于指定 Active Directory 数据库、事务日志和 SYSVOL 的存储路径。本例保留 Windows Server 的默认路径。常规部署采用默认路径即可；当目录数据库、事务日志或 SYSVOL 的容量与 I/O 负载需要独立管理，或组织的存储策略禁止在系统卷保存目录数据时，再将相应组件放到独立卷。数据库、日志和 SYSVOL 的存储规划应分别依据容量、读写延迟、吞吐量、故障恢复和备份要求确定。
 
 ![DNS delegation warning](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663413.webp)
 
@@ -896,17 +896,17 @@ Windows Server 2012 引入了虚拟机生成标识符（VM-Generation ID，VMGen
 
 #### 何时虚拟化
 
-在决定是否虚拟化林中的部分或全部域控制器时，应评估虚拟化平台的支持状态、主机和存储的安全边界、故障域、备份与恢复流程，以及运维团队是否具备 AD 专项操作能力。不能仅依据 Hypervisor 能够启动 Windows Server，就认定该平台和版本组合已获得相应支持。应同时查阅 Microsoft 对虚拟化域控制器的指导，以及 Hypervisor 厂商针对 VM-Generation ID、快照恢复和域控制器工作负载的支持说明。Microsoft 当前的虚拟化保护机制以 Hypervisor 正确提供 VM-Generation ID 为关键条件。参见 [Microsoft Learn：Safely virtualizing AD DS](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/introduction-to-active-directory-domain-services-ad-ds-virtualization-level-100)。
+虚拟化 DC 前，必须确认 Hypervisor 及其版本支持 AD DS 虚拟化保护，并向来宾系统正确提供 VM-Generation ID。还要验证主机、存储、网络和备份平台的安全边界，规划 DC 在不同物理故障域中的放置方式，并建立 AD 感知的备份与恢复流程。Hypervisor 能够启动 Windows Server，不代表该平台组合已支持虚拟化 DC。参见 [Microsoft Learn：Safely virtualizing AD DS](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/introduction-to-active-directory-domain-services-ad-ds-virtualization-level-100)。
 
-虚拟化不会降低域控制器对物理安全的要求，反而会扩展需要保护的管理边界。能够管理 Hypervisor、访问虚拟机磁盘或内存、创建快照、导出虚拟机或控制备份平台的高权限人员，可能获得足以影响 DC 机密性和完整性的能力。虚拟磁盘复制、备份和异地复制有利于灾难恢复，但同样可能成为目录数据库和凭据材料泄露的途径。因此，应保护 Hypervisor 管理平面、存储网络、备份系统和导出权限，并将这些权限视为高敏感的基础设施管理权限。部分组织会为 AD 部署独立的虚拟化管理边界；其他组织则通过严格的权限分离、审计和加密控制相关风险。
+虚拟化扩大了 DC 的管理安全边界。拥有 Hypervisor 管理权限、虚拟机磁盘和内存访问权限、快照权限、虚拟机导出权限或备份平台控制权的人员，可以读取或修改 DC 的运行状态和目录数据。虚拟磁盘副本、备份文件及异地复制数据都包含敏感目录信息，必须采用与 DC 本身相同级别的访问控制、加密、审计和保留策略。
 
-在大型组织中，运行活动目录( Active Directory ,AD)的团队通常是一小群资深管理员，他们拥有多年经验，并高度专注于交付少量关键服务（例如 AD）。同时，大型组织通常还设有独立团队负责运营整个组织的虚拟化平台( virtualization platform )，这些团队可能并不了解 AD。在这种情况下，必须考虑运行虚拟化平台的团队能否持续提供 AD 团队维持 AD 服务级别承诺( service-level commitments )所需的服务级别。还必须考虑是否可以信任虚拟化管理员遵循针对域控制器( Domain Controller ,DC)的特殊处理流程，例如不对域控制器虚拟机( Virtual Machine ,VM)拍摄快照。如果无法获得这类保证，那么可能有必要继续将 AD 运行在物理硬件上。
+大型组织通常由 AD 团队和虚拟化平台团队分别管理目录服务与 Hypervisor。虚拟化平台团队必须执行适用于 DC 的变更、备份、快照和恢复流程，并满足 AD 团队对可用性和恢复时间的要求。若组织无法落实管理权限分离、变更审核和 DC 专项恢复流程，应将 DC 部署在独立管理边界或专用物理平台上。
 
 还应评估虚拟化域控制器的实际冗余，而不能只统计虚拟机数量。若多台 DC 运行在同一物理主机、同一存储阵列或同一网络故障域中，一次底层故障仍可能同时使它们不可用。应使用反亲和性（Anti-affinity）或等效的放置策略，将承担冗余职责的 DC 分布到独立的物理主机、存储和网络故障域，并验证备份及恢复顺序。灾难恢复设计还应考虑 Hypervisor、DNS、网络、身份验证和管理基础设施之间的启动依赖关系；如果 AD 必须在虚拟化管理平台完全恢复之前提供服务，就需要规划独立的恢复路径，而不是默认必须保留某一台物理 DC。
 
 #### 虚拟化对域控制器的影响
 
-探讨虚拟化对域控制器( Domain Controller ,DC )的影响时，通常会涉及两个关键场景。首先是更新序列号回滚( USN rollback )的概念。在《Active Directory》第 1 卷第 6 章介绍 AD DS 复制时，已经说明了更新序列号（Update Sequence Number，USN）。USN 是 Active Directory 用来跟踪本地数据库每次更改的机制。第二个场景——相对标识符( Relative Identifier ,RID )重用或重复——虽然不太为人所知，但同样存在风险。每当创建安全主体( security principal )时，都会分配一个唯一的 RID 以构造该安全主体的唯一安全标识符( Security Identifier ,SID )。当虚拟机快照被恢复或回滚导致唯一编号( USN 或 RID )被重用时，这两种场景就会显现出来。
+虚拟化 DC 的状态回退会影响两类唯一编号。第一类是更新序列号（Update Sequence Number，USN），AD DS 使用它跟踪数据库更新；第二类是相对标识符（Relative Identifier，RID），域安全主体的 SID 由域 SID 与 RID 组合而成。恢复旧快照会回退 DC 的数据库状态和 RID 分配状态；如果 DC 沿用原 Invocation ID 或旧 RID 池，就会分别造成 USN 回滚或 RID 重用。
 
 ##### USN 回滚
 
@@ -964,9 +964,9 @@ Windows Server 2003 SP1 及更高版本的 AD DS 包含 USN 回滚检测机制�
 
 为降低虚拟机状态回退对 AD DS 的影响，Windows Server 2012 及更高版本的虚拟化域控制器支持*虚拟机生成标识符（Virtual Machine Generation ID，VMGenID）*。VMGenID 由底层虚拟化平台提供给来宾操作系统，用于识别可能影响虚拟机状态一致性的重大变化。
 
-> **注意**：原书出版时，VMGenID 支持主要由 Windows Server 2012 Hyper-V 提供。此后，其他虚拟化平台也陆续加入相关支持。实际部署时，应确认所使用的 Hypervisor 版本是否向来宾正确提供 VMGenID，以及该功能是否包含在厂商对虚拟化 DC 的支持范围内。
+VMGenID 最初随 Windows Server 2012 Hyper-V 引入。当前部署还包括其他实现该接口的 Hypervisor；虚拟化 DC 只有在 Hypervisor 正确提供 VMGenID、且该平台组合获得厂商支持时，才能使用这项保护机制。
 
-VMGenID 的目标是检测可能使虚拟机状态回退或产生分叉的操作，例如应用虚拟机快照、导入虚拟机，以及实时迁移。Microsoft 当前的虚拟化 DC 故障排查文档明确将实时迁移也列为可能触发 VMGenID 变化的操作，因此不能假设实时迁移一定保持原 VMGenID；具体行为还应结合 Hypervisor 版本及厂商对虚拟化 DC 的支持说明验证。可以将 Active Directory 的 USN 理解为数据库实例的逻辑时钟：如果虚拟化操作可能使来宾回到较早的数据库状态，Hypervisor 就应通过更新 VMGenID 通知来宾。AD DS 检测到 VMGenID 变化时，会记录相关事件，示例如下：
+VMGenID 用于标识虚拟机的状态世代。Hypervisor 在快照恢复、虚拟机导入、克隆及受支持的实时迁移等状态变更操作中更新 VMGenID，来宾系统据此识别数据库状态是否发生回退或分叉。USN 是 AD DS 数据库实例的逻辑更新时钟；VMGenID 变化后，AD DS 会启动虚拟化安全还原流程，并记录相应事件。事件示例如下：
 
 > 事件 ID: 2170
 >
@@ -1203,7 +1203,7 @@ RODC 常见的部署场景主要有两种。
 
 RODC 的历史最低林功能级别为 Windows Server 2003。部署林中的第一台 RODC 前，必须完成 `adprep /rodcprep`，为相关应用程序目录分区设置复制权限。该准备是林级操作，成功执行一次即可。未预暂存 RODC 账户时，AD DS 配置向导可以在 Preparation Options 页面使用 Enterprise Admins 凭据自动执行 RODCPrep；采用 `Add-ADDSReadOnlyDomainControllerAccount` 预暂存账户的两阶段部署流程不会自动执行此准备，必须在预暂存前手动运行 `adprep /rodcprep`。执行该命令需要 Enterprise Admins 权限，并且必须能够联系林中每个应用程序目录分区对应的 Infrastructure Master。
 
-RODC 的运行版本还决定当前功能级别要求。运行 Windows Server 2025 的 RODC 要求域功能级别和林功能级别至少为 Windows Server 2016。RODC 所在站点的站点链接拓扑必须能够连接到运行 Windows Server 2008 或更高版本的可写 DC。参见 [Microsoft Learn：AD DS 配置向导 — Preparation Options](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-installation-and-removal-wizard-page-descriptions) 和 [Install a Windows Server 2012 RODC](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-)。
+运行 Windows Server 2025 的 RODC 要求域功能级别和林功能级别至少为 Windows Server 2016。RODC 所在站点的站点链接拓扑必须能够连接到运行 Windows Server 2008 或更高版本的可写 DC。参见 [Microsoft Learn：AD DS 配置向导 — Preparation Options](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-installation-and-removal-wizard-page-descriptions) 和 [Install a Windows Server 2012 RODC](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-)。
 
 图 9-18 展示了一个示例拓扑。如果在 Active Directory 站点和服务中启用了“桥接所有站点链接（Bridge all site links）”，RODC 与可写域控制器之间就可以经过多个站点链接。例如，站点 A 中的 RODC 可以连接到站点 C 中的 Windows Server 2008 或更高版本 RWDC。
 
@@ -1213,7 +1213,7 @@ RODC 的运行版本还决定当前功能级别要求。运行 Windows Server 20
 
 图 9-18. RODC 部署拓扑示例
 
-对于 Windows XP、Windows Server 2003 等旧版客户端或服务器，还可能需要评估历史上的 RODC 兼容性更新（KB 944043）。该更新针对特定旧版系统与 RODC 之间的兼容问题，并不是当前 Windows 客户端部署 RODC 的通用先决条件。只有在仍需支持这些旧平台时，才应根据 Microsoft 知识库文章 [944043](https://support.microsoft.com/help/944043) 判断是否适用。
+Windows XP 和 Windows Server 2003 等旧平台与 RODC 之间的兼容性由 KB 944043 提供修复。该更新只适用于这些旧版客户端和服务器；Windows Vista、Windows Server 2008 及更新版本不需要安装该更新。参见 [Microsoft Knowledge Base 944043](https://support.microsoft.com/help/944043)。
 
 RODC 在需要立即获取单个目录对象时使用单对象复制（Replicate Single Object，RSO）。RODC 通过 LDAP Modify 向 RootDSE 的只写属性 `replicateSingleObject` 提交请求，属性值包含源 DC 的 DSA 对象 DN 和目标对象 DN；在请求值末尾加入 `SECRETS_ONLY`，即可将复制范围限制为该对象的秘密属性。参见 [MS-ADTS：replicateSingleObject](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/d3d19d15-8427-4d4d-8256-d5fb11333292)。
 
@@ -1317,13 +1317,13 @@ Active Directory 用户和计算机（Active Directory Users and Computers，ADU
 
 高级对话框还可以计算某个账户最终适用的密码复制策略。这在账户密码缓存行为与预期不符时尤其有用。图 9-22 展示了若干用户的“最终策略”选项卡。
 
-最终策略可能显示以下结果：
+ADUC 的“最终策略”选项卡按以下三种结果显示账户在该 RODC 上的有效 PRP：
 
 - **允许（Allowed）**：该账户由 `msDS-RevealOnDemandGroup` 中的允许列表决定。
 - **拒绝（显式）（Denied，Explicit）**：该账户由 `msDS-NeverRevealGroup` 中的拒绝列表明确禁止。
 - **拒绝（隐式）（Denied，Implicit）**：该账户既没有出现在允许列表中，也没有出现在拒绝列表中。由于 RODC 默认不缓存账户密码，因此最终结果仍然是拒绝。
 
-请注意，最终策略可以分别针对用户账户和计算机账户进行计算。
+最终策略分别计算用户账户和计算机账户的密码缓存权限。
 
 ![Resultant password replication policy](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663427.webp)
 
@@ -1335,9 +1335,9 @@ Active Directory 用户和计算机（Active Directory Users and Computers，ADU
 
 可以通过 ADUC 删除 Domain Controllers OU 中对应的 RODC 计算机账户来启动这一操作。尝试删除该计算机账户时，系统会显示图 9-23 所示的对话框，并允许你选择重置用户、计算机或两者的密码。
 
-虽然该对话框默认只重置用户密码，但不要忽略计算机账户。计算机账户本身也是一种特殊的用户账户，也拥有密码。攻击者同样可能利用计算机账户及其密码向域进行身份验证。
+该对话框默认只重置用户密码。计算机账户同样拥有机器密码，并使用该密码建立 Netlogon 安全通道和执行域身份验证；因此，丢失 RODC 时必须同时处理曾缓存的计算机账户密码。
 
-> **警告**：不要为了方便而跳过密码重置。未重置缓存密码会带来安全风险。不过，在执行操作之前，也应考虑重置该站点所有已缓存用户密码的影响：用户可能无法登录，需要联系服务台；使用这些账户的服务也可能无法启动。
+重置缓存密码会使相应账户的旧凭据失效。用户需要使用新密码登录，依赖旧凭据运行的服务和计划任务也必须同步更新。执行批量重置前，应先导出受影响账户清单，并安排用户通知、服务凭据更新和计算机账户修复。
 
 重置计算机账户密码后，相应计算机将无法再通过域身份验证。你需要逐台访问这些工作站，或者在能够集中取得其本地管理员凭据的情况下，使用 `netdom` 或 `nltest` 等工具编写脚本完成修复。
 
@@ -1345,7 +1345,7 @@ Active Directory 用户和计算机（Active Directory Users and Computers，ADU
 
 图 9-23. 删除 RODC 计算机账户
 
-虽然不是强制要求，但强烈建议导出受影响账户的 CSV 列表，以便后续与服务台和其他支持团队协调。重置用户和计算机密码可能带来较大的运维影响，因此在设计 RODC 部署方案时，就应将这一故障场景纳入计划。
+删除丢失的 RODC 账户前，应导出受影响账户的 CSV 清单，并将其交给服务台和相关系统负责人。RODC 部署方案必须预先包含设备失窃后的密码重置、用户通知、服务凭据更新和计算机重新加入域的流程。
 
 #### 客户端登录过程
 
@@ -1376,7 +1376,7 @@ KDC 使用 `krbtgt` 账户派生的密钥加密票据授予票据（TGT）。如
 4. *RODC01* 将 `KRB_AS_REP` 转发给 *PC01*。可写 DC 同时在 PC01 的 `msDS-AuthenticatedAtDC` 属性中记录本次认证所使用的 RODC；相应的 RODC 计算机对象反向链接 `msDS-AuthenticatedToAccountlist` 会反映这一认证关系。
 5. 身份验证成功后，*RODC01* 可以请求将 PC01 的密码复制到本地。*RWDC01* 会在可写端重新检查 PRP；只有策略允许时，才会将相应秘密复制到 RODC，并更新 RODC 的已透露列表。
 
-为什么必须由 RWDC 再次检查 PRP？因为设计上必须假设 RODC 可能已经遭到入侵。攻击者可能篡改 RODC 本地的策略或请求内容，试图将不应缓存的账户密码复制到本地。因此，最终的密码复制授权由可写 DC 根据目录中保存的策略作出，而不能只信任 RODC 自己的判断。
+可写 DC 在复制密码前重新检查 PRP，以防止已被攻陷的 RODC 篡改本地策略或伪造请求，将不允许缓存的账户秘密复制到本地。最终授权始终由可写 DC 根据 Active Directory 中保存的策略作出。
 
 接下来，假设计算机 PC01 已经完成上述过程，用户 Brian 在该工作站上登录。此时 Brian 的密码尚未缓存在 RODC01 上：
 
@@ -1400,7 +1400,7 @@ Windows Kerberos 客户端还会使用 `PA-PAC-OPTIONS` 表达对 RODC 及 PAC �
 
 ##### 填充密码缓存
 
-由于 RODC 的登录能力取决于 WAN 是否可用，更准确地说，取决于能否联系运行 Windows Server 2008 或更高版本的可写域控制器，因此在部署时可能需要预先填充 RODC 的密码缓存。
+RODC 的离线身份验证能力取决于本地密码缓存。分支站点无法稳定连接可写 DC 时，必须在部署阶段预填充所需用户、计算机和服务账户的密码，并在账户生命周期内持续维护缓存。
 
 可以使用图 9-21 中的“预填充密码”按钮执行此操作。单击按钮后，可以在 Active Directory 中搜索用户和计算机，并选择希望预先缓存密码的对象。确认后，系统会显示类似图 9-25 的对话框。
 
@@ -1410,7 +1410,7 @@ Windows Kerberos 客户端还会使用 `PA-PAC-OPTIONS` 表达对 RODC 及 PAC �
 
 Windows Server 2008 及更高版本附带的 `repadmin` 工具提供了多个开关，用于管理 RODC 的密码缓存和 PRP。`repadmin /prp` 可以从管理工作站或可写 DC 运行；命令中的 RODC 参数用于指定要查询或管理哪一台 RODC。`view` 等只读操作用于检查策略和缓存状态；`add`、`delete`、`move` 等修改操作必须写入可写 DC，不能尝试将 PRP 变更写入 RODC 的只读目录副本。
 
-可以使用 `/rodcpwdrepl` 开关，指定一个或多个用户或计算机，让 RODC 向指定的可写 Hub DC 请求复制相应密码。最终是否允许复制，仍由可写 DC 按照 PRP 检查。命令语法如下：
+使用 `repadmin /rodcpwdrepl` 可以指定一个或多个用户或计算机账户，将其密码预填充到目标 RODC。源可写 Hub DC 会依据目标 RODC 的 PRP 检查每个账户；只有策略允许缓存的秘密才会复制。命令语法如下：
 
 ~~~
 repadmin /rodcpwdrepl <RODC> <Hub DC> <user/computer distinguished name 1> <[user/computer distinguished name 2]...>
@@ -1661,7 +1661,7 @@ netdom join <ComputerName> /domain:<DomainFQDN> /PasswordM:* /ReadOnly
 
 RODC 应按已被攻陷的主机进行安全设计。若管理员使用 Domain Admins 等高权限账户登录已被攻陷的 RODC，攻击者就能窃取凭据，并利用这些凭据控制可写 DC 和目录服务。RODC 的本地管理应使用专用账户；域级管理任务应从受保护的管理工作站执行。
 
-您可以在 RODC 上配置多种不同的本地角色;不过我们预计,您最常配置的本地角色是管理员( Administrators )角色。可用角色列表如下:
+RODC 支持委派多个本地角色。最常配置的是本地 Administrators 角色；其他可委派角色包括：
 
 - 管理员( Administrators )
 - 用户( Users )
@@ -1703,7 +1703,7 @@ RODC 应按已被攻陷的主机进行安全设计。若管理员使用 Domain A
 
 > **注意**：作为本地管理员( Administrators )角色成员的用户，可以修改此角色以及其他本地角色的成员。
 
-我们强烈建议定义一个专用域组，使其对环境中的 RODC 具有委派的本地管理员权限。该组只应包含没有域级或林级提升权限的专用管理账户。使用这些账户在 RODC 上执行本地操作；需要 Domain Admins、Enterprise Admins 或其他域级权限的任务，应从受保护的管理工作站远程完成。风险并不是“任何交互式登录都会导致系统被攻陷”，而是如果 RODC 已被入侵，管理员在其上输入高权限域凭据，就可能泄露这些凭据并进一步危及整个域或林。
+为每台 RODC 建立专用的本地管理员委派组，并只将不具备域级或林级管理权限的专用管理账户加入该组。使用这些账户执行 RODC 本地维护；Domain Admins、Enterprise Admins 和其他域级管理操作必须从受保护的管理工作站远程执行。RODC 管理账户不得复用域级高权限凭据，避免 RODC 被攻陷后造成域或林级凭据泄露。
 
 #### 提升只读域控制器
 
@@ -1745,7 +1745,7 @@ Install-ADDSDomainController `
 | 参数                                  | 描述                                                         |
 | ------------------------------------- | ------------------------------------------------------------ |
 | `AllowPasswordReplicationAccountName` | 允许在只读域控制器( Read-Only Domain Controller ,RODC )上缓存密码的用户或组数组。 |
-| `NoGlobalCatalog`                     | 指示此只读域控制器是否不应被设为全局目录服务器(注意这里的双重否定!)。 |
+| `NoGlobalCatalog`                     | `$true` 表示不将此 RODC 配置为全局编录；`$false` 表示允许其承载全局编录。 |
 | `CreateDnsDelegation`                 | 指示是否应创建DNS委派。                                      |
 | `CriticalReplicationOnly`             | 指示升级操作是执行所有复制还是仅执行关键复制。若将 `CriticalReplicationOnly` 设置为 `$true`,则一旦活动目录数据库的最低内容在本地完成复制,服务器将立即重启。重启后复制将继续,域控制器会尽快宣告自身可用。 |
 | `DatabasePath`                        | *ntds.dit* 文件的存储位置。                                  |
@@ -1762,7 +1762,7 @@ Install-ADDSDomainController `
 
 ##### 预暂存 RODC 域控制器账户
 
-如果考虑本节前面讨论过的默认受损范式,您可能会得出结论:使用域管理员账户提升只读域控制器( Read-Only Domain Controller ,RODC )并非最安全的选择。幸运的是,Active Directory 提供了一种解决方案,即 *Add-ADDSReadOnlyDomainControllerAccount* PowerShell cmdlet。该 cmdlet 会提前以域管理员身份完成所有必要工作,并允许您将 RODC 的提升权限委派给 Active Directory 中的任何用户或组。此功能具有双重优势:提高安全性,并且在您需要依赖初级资源完成 RODC 安装的情况下,允许您委派提升。
+使用 Domain Admins 账户直接提升 RODC 会把域级高权限凭据带到分支服务器。Active Directory 提供两阶段预暂存流程：管理员先使用 `Add-ADDSReadOnlyDomainControllerAccount` 创建 RODC 计算机账户并指定 `DelegatedAdministratorAccountName`，再由被委派的用户或组在目标服务器上完成附加安装。该流程将目录级准备工作与现场服务器安装分离，现场安装人员无需使用 Domain Admins 凭据。
 
 以下命令在 *cohovines.com* 域的 Tokyo 站点中为 *COHO-TOK-ADC01* 预创建 RODC 账户。它还将提升职责委派给 COHOVINES\COHO-TOK-ADC01 Delegated Admins 组。
 
