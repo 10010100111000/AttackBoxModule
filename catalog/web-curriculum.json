@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-23",
-  "main_snapshot_commit": "1ab9910d41d1a2a9c014a48fa513539bb7a8b491",
+  "main_snapshot_commit": "d212d7782126e108513d19a36726e7c2d0ce8128",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -4587,6 +4587,48 @@
       "writeup_url": "https://0xdf.gitlab.io/2024/03/02/htb-cozyhosting.html",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51293785154",
       "e2e_ci_commit": "0db779b8efff4449c76b218d4b5cebab8c8f5a77"
+    },
+    {
+      "id": "quackerjack",
+      "path": "labs/quackerjack",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "sqli",
+      "secondary_categories": [
+        "information_disclosure",
+        "command_injection"
+      ],
+      "validated_skills": [
+        "sqli.union",
+        "information_disclosure.chain-credential"
+      ],
+      "implemented_skills": [
+        "sqli.union",
+        "sqli.db-enumeration",
+        "information_disclosure.chain-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "e2e_ci_status": "passed",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "e2e_ci_workflow": ".github/workflows/quackerjack-build.yml",
+      "e2e_ci_commit": "2aafb7abdc34f58d9d2589d3e201d84ae44248f8",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51303247304",
+      "challenge_slugs": [
+        "quackerjack-web",
+        "quackerjack"
+      ],
+      "source_lock": "labs/quackerjack/source-lock.json",
+      "image_slug": "quackerjack",
+      "skill_mapping_stage": "Unauthenticated UNION SQLi, administrator-hash credential chain, authenticated template RCE, and SUID find full three-flag E2E passed.",
+      "note": "OffSec Proving Grounds Quackerjack reconstruction using the pinned rConfig v3 application and CentOS 7 package baseline. Dedicated E2E verifies the original SQLi -> administrator login -> template RCE as apache -> User -> SUID find -> Root path, the TTP-only Web checkpoint through the original Snippets edit interface, all 23 seeded navigation pages, the connection-template manager, and the anonymous FTP dead end. The nodes table remains empty rather than inventing network devices. The five default YAML template assets are exact byte-for-byte copies from the pinned official rConfig v3 application source commit; their Git blob SHAs are recorded in source-lock.json. The pinned source also contains unauthenticated Administrator account creation (CVE-2020-13638); this is preserved as an alternative entry point, not substituted for the canonical SQLi/credential path. The same rConfig 3.9.4 source also retains CVE-2020-12259 reflected XSS and CVE-2023-39109/39110 authenticated SSRF; these are documented alternative surfaces, not required by the canonical player path. Release review also found the original Archive Logs handler's CVE-2019-19509 command injection. Its normal action calls sudo -u apache zip. The historical installer adds broad Apache sudoers rules (CVE-2019-19585), but a target-specific Quackerjack writeup reports that `sudo -l` requires a password. The image includes sudo and zip but grants Apache no NOPASSWD sudo rights; the Archive Logs action is not expected to succeed, matching the observed target privilege state.",
+      "variant_profile": {
+        "technology": "CentOS 7.7.1908 package baseline, Apache httpd 2.4.6, PHP 5.4.16, rConfig 3.9.4, MariaDB 10.3.23, Samba 4.10.4, vsftpd 3.0.2, OpenSSH 7.4p1, rpcbind 0.2.0",
+        "initial_discovery": "TCP 21, 22, 80, 111, 139, 445, 3306 and 8081; direct-IP HTTPS rConfig login on TCP/8081.",
+        "key_constraint_or_mechanism": "Unauthenticated CVE-2020-10220 UNION SQL injection in commands.inc.php searchColumn, weak MD5 administrator credential, authenticated CVE-2020-10221 command injection in ajaxAddTemplate.php fileName, and SUID /usr/bin/find.",
+        "attack_path": "Service enumeration -> SQLi -> administrator hash recovery and password cracking -> rConfig login -> Snippets Web checkpoint -> authenticated template RCE as apache -> User checkpoint -> SUID find -> Root checkpoint.",
+        "incremental_learning_value": "A real legacy network-configuration management application with its original PHP pages and business features. Combines identifier-position SQLi, credential chaining, authenticated template command injection and Unix SUID escalation. Anonymous FTP login is a deliberate dead end; the original nodes table remains empty.",
+        "confidence": "Dedicated CI #51303247304 passed pinned Docker build, healthcheck, catalog and Web-curriculum validators, official template blob-hash checks, all 23 seeded menu routes, template manager/base/default template loading, exact Web Flag retrieval through the original Snippets edit interface, sudo/zip package presence with no Apache NOPASSWD grant, SQLi credential extraction, administrator authentication, RCE as apache, User/Root checkpoints, and FTP dead-end behavior."
+      }
     }
   ],
   "backlog": [
