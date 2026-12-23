@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="520" viewBox="0 0 1480 520" role="img" aria-labelledby="title desc">
+<title id="title">RODC 密码复制策略的缓存决策</title>
+<desc id="desc">RODC 首先检查本地凭据缓存；未缓存时将认证请求转发给可写 DC。可写 DC 验证身份后，根据拒绝列表优先于允许列表的密码复制策略决定是否把凭据缓存到 RODC。</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#52667a"/></marker></defs>
+<rect width="1480" height="520" rx="18" fill="#ffffff"/>
+<g font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',Arial,sans-serif" fill="#182b3d">
+  <text x="34" y="42" font-size="25" font-weight="700">RODC：认证转发与密码缓存是两个不同判断</text>
+  <path d="M34 58H1446" stroke="#dce5ed" stroke-width="1.5"/>
+  <rect x="34" y="190" width="180" height="82" rx="12" fill="#e8f0f8" stroke="#557ca5" stroke-width="2"/>
+  <text x="124" y="222" text-anchor="middle" font-size="19" font-weight="700">客户端登录</text>
+  <text x="124" y="248" text-anchor="middle" font-size="16">请求到达 RODC</text>
+  <path d="M214 231H258" stroke="#52667a" stroke-width="2.3" marker-end="url(#arrow)"/>
+  <rect x="268" y="190" width="215" height="82" rx="12" fill="#e8f0f8" stroke="#557ca5" stroke-width="2"/>
+  <text x="375" y="222" text-anchor="middle" font-size="19" font-weight="700">检查本地缓存</text>
+  <text x="375" y="248" text-anchor="middle" font-size="16">是否已有凭据？</text>
+  <path d="M483 231H525" stroke="#52667a" stroke-width="2.3" marker-end="url(#arrow)"/>
+  <path d="M600 153L676 231L600 309L524 231Z" fill="#fff3dc" stroke="#a97730" stroke-width="2"/>
+  <text x="600" y="225" text-anchor="middle" font-size="18" font-weight="700">已缓存？</text>
+  <text x="600" y="249" text-anchor="middle" font-size="15">是 / 否</text>
+  <path d="M600 153V112H760" fill="none" stroke="#52667a" stroke-width="2.3" marker-end="url(#arrow)"/>
+  <text x="640" y="101" font-size="15" font-weight="700" fill="#52667a">是</text>
+  <rect x="770" y="72" width="250" height="80" rx="12" fill="#e5f2ec" stroke="#398267" stroke-width="2"/>
+  <text x="895" y="105" text-anchor="middle" font-size="19" font-weight="700">RODC 本地验证</text>
+  <text x="895" y="130" text-anchor="middle" font-size="16">可在离线时使用缓存</text>
+  <path d="M600 309V360H760" fill="none" stroke="#52667a" stroke-width="2.3" marker-end="url(#arrow)"/>
+  <text x="640" y="344" font-size="15" font-weight="700" fill="#52667a">否</text>
+  <rect x="770" y="320" width="250" height="80" rx="12" fill="#e8f0f8" stroke="#557ca5" stroke-width="2"/>
+  <text x="895" y="353" text-anchor="middle" font-size="19" font-weight="700">转发至可写 DC</text>
+  <text x="895" y="378" text-anchor="middle" font-size="16">在线完成身份验证</text>
+  <path d="M1020 360H1058" stroke="#52667a" stroke-width="2.3" marker-end="url(#arrow)"/>
+  <path d="M1130 306L1202 360L1130 414L1058 360Z" fill="#fff3dc" stroke="#a97730" stroke-width="2"/>
+  <text x="1130" y="354" text-anchor="middle" font-size="17" font-weight="700">评估 PRP</text>
+  <text x="1130" y="376" text-anchor="middle" font-size="14">拒绝优先</text>
+  <path d="M1202 360H1230" stroke="#52667a" stroke-width="2.3" marker-end="url(#arrow)"/>
+  <rect x="1240" y="300" width="200" height="72" rx="11" fill="#e5f2ec" stroke="#398267" stroke-width="1.8"/>
+  <text x="1340" y="330" text-anchor="middle" font-size="17" font-weight="700">允许缓存</text>
+  <text x="1340" y="352" text-anchor="middle" font-size="14">后续可离线验证</text>
+  <rect x="1240" y="386" width="200" height="72" rx="11" fill="#fbe9e8" stroke="#b85c55" stroke-width="1.8"/>
+  <text x="1340" y="416" text-anchor="middle" font-size="17" font-weight="700">不缓存</text>
+  <text x="1340" y="438" text-anchor="middle" font-size="14">在线仍可经可写 DC 认证</text>
+  <path d="M1130 306V260H1230" fill="none" stroke="#52667a" stroke-width="2.1" marker-end="url(#arrow)"/>
+  <text x="1155" y="247" font-size="15" font-weight="700" fill="#52667a">允许且未被拒绝</text>
+  <path d="M1130 414V422H1230" fill="none" stroke="#52667a" stroke-width="2.1" marker-end="url(#arrow)"/>
+  <text x="1150" y="448" font-size="14" font-weight="700" fill="#52667a">未允许 / 命中拒绝</text>
+  <text x="740" y="490" text-anchor="middle" font-size="15" fill="#52667a">PRP 控制凭据是否复制并缓存，不授予用户登录权限，也不授予 RODC 本地管理员权限。</text>
+</g>
+</svg>
