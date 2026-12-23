@@ -41,7 +41,8 @@
       "input": "nodeId",
       "behavior": "The authenticated configuration search builds shell commands from request-controlled path components. The nodeId value is wrapped in slashes and concatenated into find commands without escaping, allowing shell command injection.",
       "role_in_quackerjack_chain": "primary authenticated RCE; execute the original search.crud.php nodeId command injection to obtain the apache shell",
-      "access_evidence": "The upstream search.crud.php checks the rConfig session before reading nodeId and invoking the vulnerable exec calls; Exploit-DB 48241's PoC first authenticates through lib/crud/userprocess.php and then sends the crafted GET request."
+      "access_evidence": "The upstream search.crud.php checks the rConfig session before reading nodeId and invoking the vulnerable exec calls; Exploit-DB 48241's PoC first authenticates through lib/crud/userprocess.php and then sends the crafted GET request.",
+      "public_metadata_conflict": "NVD's summary and CVSS metadata classify the issue as remote unauthenticated. The pinned rConfig 3.9.4 source checks the active session before processing nodeId, and Exploit-DB 48241's published PoC authenticates before issuing the vulnerable request. This reconstruction follows the pinned source and published PoC: the canonical route obtains the administrator session through the preceding SQLi/credential recovery step. The discrepancy is retained here rather than silently treating the NVD label as proof that this exact source revision is unauthenticated."
     },
     {
       "cve": "CVE-2020-13638",
