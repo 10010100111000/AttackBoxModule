@@ -2,29 +2,29 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：2026-12-22；已纳入 Postman v1.0.0（PR #374 已合并，GHCR 镜像已发布）。机器状态、CI 工作流、运行证据与镜像版本以 `catalog/web-curriculum.json` 和 `catalog/lab-images.json` 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成。
+> 当前快照：2026-12-23；已纳入 Postman v1.0.0（PR #374 已合并，GHCR 镜像已发布）。机器状态、CI 工作流、运行证据与镜像版本以 `catalog/web-curriculum.json` 和 `catalog/lab-images.json` 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成。
 
 ## 当前总览
 
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **90 台 Lab**
+- **91 台 Lab**
 - **30 台统一 E2E 通过**
-- **54 台专用完整攻击链 CI 通过**
+- **55 台专用完整攻击链 CI 通过**
 - **6 台专用分段利用 E2E 通过**
 - **0 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：90 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：91 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、222 个细分技能**，以 Lab 为单位统计。
-- **83 / 86 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **84 / 87 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **4 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **101 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **283 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
+- **285 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -128,6 +128,8 @@
 | MetaTwo | [主分支完整攻击链 E2E #577](https://github.com/10010100111000/AttackBoxModule/actions/runs/51005090413) / [GHCR 发布 #3376](https://github.com/10010100111000/AttackBoxModule/actions/runs/51005767265) | **PR #368 已合并并发布 1.0.0。** BookingPress 1.0.10 未认证 SQLi -> WordPress WAV/iXML XXE -> FTP -> SSH jnelson -> Passpie PGP -> Root。正常预约、Chromium 确认页、重启持久性通过。镜像 `ghcr.io/10010100111000/attackbox-labs:metatwo-v1.0.0`；digest `sha256:36b4a313659683fa7808352258bf3251f46141d07959a9ffe240b2bf8c073a3b`。实测镜像 315,775,452 bytes；首次启动 17 秒，稳态 143.4 MiB / 39 PIDs，重启后 128.8 MiB / 32 PIDs。原机 ProFTPD Debian 修订版与 Passpie 安装版本无法从公开证据确认，重建差异已披露。 |
 
 | Time | [Web-only full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049) | PHP → JRuby → Jackson readValue/writeValueAsString → Logback/H2 Getter side effect → pericles Web Flag；仅 Web Security，不制作 SSH/User/Root/systemd 阶段。 |
+| Quackerjack | [Web → User → Root full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51291477758) | rConfig 3.9.4 on CentOS 7; all 23 menu routes, template manager/default YAML, Snippets full-row read, SQLi → admin credential → template RCE as apache → User → SUID find → Root, and anonymous FTP dead end passed. Default YAML assets are restored from a documented 3.9.2 archival package; exact 3.9.4 ZIP identity remains unconfirmed. |
+
 ## 其余 main Lab
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
