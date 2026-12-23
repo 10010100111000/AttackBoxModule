@@ -1,5 +1,9 @@
 name: Mango PHP 7.2 MongoDB extension artifact
 
+concurrency:
+  group: mango-php-extension-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
   push:
@@ -11,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   build-extension:
@@ -39,7 +44,7 @@ jobs:
             ldd /out/mongodb.so | tee /out/mongodb.ldd
             php-config7.2 --phpapi > /out/php-api.txt
             php7.2 -v > /out/php-version.txt
-            dpkg-query -W -f="${Version}\n" php7.2-cli > /out/php-package-version.txt
+            dpkg-query -W -f="\${Version}\n" php7.2-cli > /out/php-package-version.txt
             pecl list | grep -i mongodb > /out/pecl-version.txt
             printf "%s\n" "ubuntu=18.04" "architecture=amd64" "php_api=$php_api" "mongodb_extension=1.6.0" > /out/build-info.txt
             cd /out
@@ -50,8 +55,7 @@ jobs:
         run: |
           set -euo pipefail
           test -s dist/mongodb.so
-          grep -q "mongodb support => enabled" <(php7.2 -n -d "extension=$PWD/dist/mongodb.so" --ri mongodb 2>/dev/null || true) || true
-          sha256sum -c dist/SHA256SUMS
+          (cd dist && sha256sum -c SHA256SUMS)
           cat dist/build-info.txt
           cat dist/mongodb.ldd
 
@@ -74,6 +78,18 @@ jobs:
           fi
           git commit -m "Add prebuilt Mango PHP 7.2 MongoDB extension"
           git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Trigger image smoke with the committed binary
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: "mango-build-smoke.yml",
+              ref: context.ref.replace("refs/heads/", "")
+            });
 
       - name: Upload reusable compiled extension
         uses: actions/upload-artifact@v4
