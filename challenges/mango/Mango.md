@@ -97,7 +97,7 @@ title: Root 权限证明
 kind: flag
 prompt: |
   利用本地权限配置取得 root 权限后，提交 /root/root.txt 中的完整 Root Flag。
-answer: "TTP{mngoroot4q6r7s2p}"
+answer: "TTP{root2a3b4c5d6e7f}"
 hint: |
   研究 jjs 的实际运行身份，以及它对 root 所有文件的访问能力。
 match: trim
