@@ -36,6 +36,8 @@ jobs:
           python3 labs/pandora/tests/flag_consistency.py
           python3 labs/pandora/tests/challenge_contract_check.py
           bash -n labs/pandora/scripts/entrypoint.sh
+          sh -n labs/pandora/scripts/entrypoint.sh
+          sh -n labs/pandora/scripts/healthcheck.sh
           bash -n labs/pandora/scripts/healthcheck.sh
           bash -n labs/pandora/tests/foundation_smoke.sh
           bash -n labs/pandora/tests/component_versions.sh
@@ -71,6 +73,33 @@ jobs:
             docker exec pandora-ci sh -lc "sed -E 's/(dbpass[^=]*=).*/\\1 REDACTED/' /var/www/pandora/pandora_console/include/config.php"
             exit 1
           fi
+          docker exec pandora-ci test -s /var/www/pandora/pandora_console/audit.log
+          mysql_root() {
+            docker exec pandora-ci sh -lc 'MYSQL_PWD="$(cat /etc/pandora/mysql-root-password)" mysql --protocol=socket -uroot "$@"' sh "$@"
+          }
+          seed_agents_before="$(mysql_root -Nse "SELECT COUNT(*) FROM pandora.tagente WHERE nombre IN ('pandora-core','edge-router-01','db-prod-01')")"
+          seed_events_before="$(mysql_root -Nse "SELECT COUNT(*) FROM pandora.tevento WHERE evento LIKE '%TTP{pandora_console_event_6d3a91b8e4c2750f}%'")"
+          daniel_password_before="$(docker exec pandora-ci sha256sum /etc/pandora/daniel-password | awk '{print $1}')"
+          docker restart pandora-ci
+          for attempt in $(seq 1 90); do
+            state="$(docker inspect --format '{{.State.Status}}' pandora-ci)"
+            health="$(docker inspect --format '{{.State.Health.Status}}' pandora-ci)"
+            if [ "$health" = healthy ]; then break; fi
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              docker logs pandora-ci || true
+              exit 1
+            fi
+            sleep 2
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' pandora-ci)" = healthy
+          if docker exec pandora-ci mysql --protocol=socket -uroot -Nse 'SELECT 1' >/dev/null 2>&1; then
+            echo 'ERROR: MySQL root accepted an empty password after restart' >&2
+            exit 1
+          fi
+          mysql_root -Nse 'SELECT 1' | grep -Fx 1
+          test "$(mysql_root -Nse "SELECT COUNT(*) FROM pandora.tagente WHERE nombre IN ('pandora-core','edge-router-01','db-prod-01')")" = "$seed_agents_before"
+          test "$(mysql_root -Nse "SELECT COUNT(*) FROM pandora.tevento WHERE evento LIKE '%TTP{pandora_console_event_6d3a91b8e4c2750f}%'")" = "$seed_events_before"
+          test "$(docker exec pandora-ci sha256sum /etc/pandora/daniel-password | awk '{print $1}')" = "$daniel_password_before"
           docker exec pandora-ci test -s /var/www/pandora/pandora_console/audit.log
           docker image inspect pandora-lab:foundation --format 'Image size: {{.Size}} bytes'
           docker stats --no-stream --format 'Memory: {{.MemUsage}} PIDs: {{.PIDs}}' pandora-ci
