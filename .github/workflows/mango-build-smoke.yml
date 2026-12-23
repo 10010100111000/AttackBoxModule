@@ -24,6 +24,7 @@ on:
     branches:
       - main
     paths:
+      - "labs/htb-mango/build/**"
       - "labs/htb-mango/Dockerfile"
       - "labs/htb-mango/.dockerignore"
       - "labs/htb-mango/app/**"

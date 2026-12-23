@@ -29,7 +29,7 @@ RUN apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire
 COPY build/php/ubuntu18.04-amd64/php7.2-api-20170718/mongodb.so /usr/lib/php/20170718/mongodb.so
 
 RUN set -eux; \
-    printf '%s\\n' 'extension=mongodb.so' > /etc/php/7.2/mods-available/mongodb.ini; \
+    echo 'extension=mongodb.so' > /etc/php/7.2/mods-available/mongodb.ini; \
     phpenmod mongodb; \
     test "$(php7.2 -r 'echo phpversion("mongodb");')" = "1.6.0"; \
     test "$(sha256sum /usr/lib/php/20170718/mongodb.so | cut -d' ' -f1)" = "71800c469298631a705a4ca05dab54abc4cdbd30bbacd94d513ed1f6305c9a9b"
