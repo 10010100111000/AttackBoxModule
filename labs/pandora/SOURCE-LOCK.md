@@ -47,6 +47,11 @@
 4. 从 Pandora Web RCE 得到的 Matt Shell 与通过 OpenSSH 登录的 Matt Shell 必须有可验证的行为差异。
 5. Root 阶段必须从 SSH Matt 会话触发真实 SUID helper；不得通过容器 root、Docker socket、CAP_SYS_ADMIN、宿主 PID 或测试专用入口完成。
 
+## TTP 教学扩展
+
+- 原 HTB 机器只有 User / Root 两枚原始 Flag。为符合 TryToPwn 综合 Challenge 的 Web / User / Root 累计目标，额外在真实 Pandora FMS `tevento.evento` 事件记录中加入一枚 Web Flag；该字段通过产品正常 Events 页面读取，不改变原漏洞利用链。
+- Web Flag 属于 TryToPwn 教学扩展，不声称来自原始 HTB 镜像。
+
 ## 当前实现基线与原版差异
 
 - 当前 Docker 构建基线：Debian 10 Buster、PHP 7.2.34、Apache 2.4.38、MySQL 5.7.44、OpenSSH 7.9p1、Net-SNMP 5.7.3 与 mpm-itk。
