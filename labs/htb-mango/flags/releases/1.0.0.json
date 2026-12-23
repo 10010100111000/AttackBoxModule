@@ -4,9 +4,9 @@
   "version": "1.0.0",
   "format": "TTP{16-lowercase-base32}",
   "flags": {
-    "web": "TTP{mngowebx7k2p4q6r}",
-    "user": "TTP{mngousr2p4q6r7st}",
-    "root": "TTP{mngoroot4q6r7s2p}"
+    "web": "TTP{mango2c4d6f7k3p5}",
+    "user": "TTP{admin2b4c6d7e3f5}",
+    "root": "TTP{root2a3b4c5d6e7f}"
   },
   "locations": {
     "web": "mango.users[admin].service_reference",
