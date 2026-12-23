@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euxo pipefail
+command -v setpriv
 php -v | head -n 1 | grep -F 'PHP 7.2.34'
 mysql --version | grep -F 'Distrib 5.7.42'
 apache2 -v | head -n 1 | grep -F 'Apache/2.4.38'
