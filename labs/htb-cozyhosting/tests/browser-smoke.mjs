@@ -27,12 +27,22 @@ try {
   assert.match(await desktop.locator("main h1").first().innerText(), /modern solutions for growing your business/i);
   assert.equal(await desktop.locator("#services").count(), 1);
   assert.equal(await desktop.locator("#pricing").count(), 1);
-  assert.equal(await desktop.locator('a[href="/login"]').count(), 1);
+  assert.equal(await desktop.locator('.site-header a[href="/login"]').count(), 1);
+  for (const plan of ["Free Plan", "Starter Plan", "Business Plan", "Ultimate Plan"]) {
+    const card = desktop.locator(".price-card").filter({ hasText: plan });
+    assert.equal(await card.count(), 1, plan + " must be present exactly once");
+  }
+  for (const [plan, price] of [["Free Plan", "$0"], ["Starter Plan", "$19"], ["Business Plan", "$29"], ["Ultimate Plan", "$49"]]) {
+    assert.ok((await desktop.locator(".price-card").filter({ hasText: plan }).innerText()).includes(price), plan + " price is missing");
+  }
+  for (const heading of ["Useful Links", "Our Services", "Contact Us"]) {
+    assert.equal(await desktop.getByRole("heading", { name: heading }).count(), 1, heading + " footer section is missing");
+  }
   assert.equal(await desktop.locator('link[href*="bootstrap.min.css"]').count(), 1);
   assert.equal(await desktop.locator('link[href*="bootstrap-icons.min.css"]').count(), 1);
   await desktop.screenshot({ path: path.join(artifacts, "landing-desktop.png"), fullPage: true });
 
-  await desktop.locator('a[href="/login"]').click();
+  await desktop.locator('.site-header a[href="/login"]').click();
   await desktop.waitForURL("**/login");
   assert.equal(await desktop.locator("#username").isVisible(), true);
   assert.equal(await desktop.locator("#password").isVisible(), true);
@@ -64,11 +74,17 @@ try {
   assert.equal(await admin.locator("#host").getAttribute("placeholder"), "Hostname");
   assert.equal(await admin.locator("#username").getAttribute("placeholder"), "Username");
   assert.equal(await admin.locator('form[action="/executessh"]').count(), 1);
-  const addHostResponse = await admin.request.get(baseURL + "/addhost");
+  const addHostPage = await adminContext.newPage();
+  addHostPage.on("pageerror", (error) => failures.push("addhost page error: " + error.message));
+  addHostPage.on("response", checkAsset);
+  const addHostResponse = await addHostPage.goto(baseURL + "/addhost", { waitUntil: "networkidle" });
   assert.equal(addHostResponse.status(), 200, "the original /addhost view must be available");
-  assert.match(await addHostResponse.text(), /Add Host/);
+  assert.equal(await addHostPage.getByRole("heading", { name: "Add Host" }).count(), 1);
+  assert.equal(await addHostPage.locator('form[action="/executessh"]').count(), 1);
+  assert.equal(await addHostPage.locator("#host").isVisible(), true);
+  assert.equal(await addHostPage.locator("#username").isVisible(), true);
   await admin.screenshot({ path: path.join(artifacts, "admin-desktop.png"), fullPage: true });
-  await fs.writeFile(path.join(artifacts, "addhost-response.html"), await addHostResponse.text());
+  await addHostPage.screenshot({ path: path.join(artifacts, "addhost-desktop.png"), fullPage: true });
   await adminContext.close();
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
