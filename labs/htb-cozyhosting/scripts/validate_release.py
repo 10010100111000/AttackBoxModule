@@ -84,6 +84,8 @@ def main() -> None:
         raise SystemExit("the original /addhost view template is missing")
     if '@PostMapping("/addhost")' in app_source:
         raise SystemExit("/addhost must remain a view route; maintenance is handled by /executessh")
+    if '@GetMapping("/logout")' not in app_source or 'session.invalidate()' not in app_source:
+        raise SystemExit("GET /logout must invalidate the current session")
 
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
     if "--uid 1003 --gid 1003" not in dockerfile:
