@@ -98,7 +98,7 @@ RUN set -eux; \
     printf '%s\n' 'emily:abigchonkyboi123' | chpasswd; \
     cd /tmp; \
     /var/www/pilgrimage.htb/magick --appimage-extract >/dev/null; \
-    ldd /tmp/squashfs-root/usr/bin/magick | grep 'not found' || true; \
+    if ldd /tmp/squashfs-root/usr/bin/magick | grep -q 'not found'; then ldd /tmp/squashfs-root/usr/bin/magick; exit 1; fi; \
     rm -rf /tmp/squashfs-root; \
     cd /; \
     APPIMAGE_EXTRACT_AND_RUN=1 /var/www/pilgrimage.htb/magick -version | grep -F 'ImageMagick 7.1.0-49 beta'; \
