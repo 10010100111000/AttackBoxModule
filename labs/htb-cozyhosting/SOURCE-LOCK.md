@@ -127,8 +127,8 @@ All assets are served locally; no remote CDN is required at runtime. The UI rema
 
 | Reference fact | Implementation | Required verification |
 |---|---|---|
-| FlexStart-style public landing and centered login | templates/index.html, templates/login.html | Browser smoke; Home/Services/Pricing navigation, four pricing tiers, footer and Remember me control |
-| Cozy Cloud dashboard | /admin, templates/admin.html and local ECharts runtime | Anonymous 401; stolen kanderson session returns 200; sales table, interactive Running software pie chart, notification dropdown and empty maintenance form render |
+| FlexStart-style public landing and centered login | templates/index.html, templates/login.html and cozy-ui.js | Browser smoke; Home/Services/Pricing navigation, four pricing tiers, footer, Remember me control and working back-to-top |
+| Cozy Cloud dashboard | /admin, templates/admin.html, local ECharts and cozy-ui.js | Anonymous 401; stolen kanderson session returns 200; sales table, interactive Running software pie chart, notification dropdown, maintenance form, footer and working back-to-top render |
 | /addhost mapping | Original ParameterizableViewController mapping; no addhost.html in the extracted JAR | Preserve mapping; do not create an invented page or CRUD workflow; exact response remains unverified |
 | Logout | CozySiteController GET /logout | HTTP 204; session invalidated and subsequent /admin request returns 401 |
 | Live session disclosure | Spring Session JDBC + Sessions actuator | /actuator/sessions exposes the seeded live session ID |
