@@ -14,7 +14,7 @@ RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/source
  && git -C /src checkout --detach "$PANDORA_COMMIT" \
  && test "$(git -C /src rev-parse HEAD)" = "$PANDORA_COMMIT" \
  && git -C /src merge-base --is-ancestor "$PANDORA_PERL_FIX_COMMIT" "$PANDORA_COMMIT" \
- && ! grep -Eq 'timelocal\\(' /src/pandora_server/lib/PandoraFMS/Core.pm /src/pandora_server/lib/PandoraFMS/DataServer.pm /src/pandora_server/lib/PandoraFMS/PluginTools.pm /src/pandora_server/lib/PandoraFMS/Tools.pm \
+ && ! grep -Eq 'timelocal\(' /src/pandora_server/lib/PandoraFMS/Core.pm /src/pandora_server/lib/PandoraFMS/DataServer.pm /src/pandora_server/lib/PandoraFMS/PluginTools.pm /src/pandora_server/lib/PandoraFMS/Tools.pm \
  && grep -Fq 'strftime("%s",' /src/pandora_server/lib/PandoraFMS/Core.pm \
  && grep -Fq 'strftime("%s",' /src/pandora_server/lib/PandoraFMS/DataServer.pm \
  && grep -Fq 'strftime("%s",' /src/pandora_server/lib/PandoraFMS/PluginTools.pm \
