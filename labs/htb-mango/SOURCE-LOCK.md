@@ -51,7 +51,7 @@
 | PHP | PHP 7.2 on Bionic | PHP patch version not established by inspected public evidence; record actual installed package version |
 | MongoDB server | Ubuntu Bionic MongoDB 3.6.3 package family | Backend and package family confirmed by Ubuntu package references; exact original dpkg revision not captured |
 | PHP MongoDB extension | PECL mongodb 1.6.0 reconstruction pin | Compatible period release; exact original extension version not confirmed |
-| Composer library | mongodb/mongodb 1.5.5 reconstruction pin | Compatible period release; exact original installed.json package version not confirmed |
+| Composer library | mongodb/mongodb 1.5.1 and psr/log 1.1.0 reconstruction pins | Period-correct packages available before the machine release; exact original installed.json package versions are not confirmed |
 
 Do not describe reconstructed package revisions as original host facts when the original package inventory is unavailable. The original jjs package revision is inferred as 11.0.4 from the July 2019 binary timestamp and Ubuntu security notice, but that exact binary package is no longer present in the current Bionic package index. The reconstruction therefore uses the currently available Bionic OpenJDK 11 JRE package and records its exact dpkg version; actual jjs ownership, mode and runtime behavior remain mandatory acceptance checks.
 
@@ -92,7 +92,7 @@ Do not describe reconstructed package revisions as original host facts when the 
 | HTTP staging-order host shows login form | config/001-staging-order.conf; app/staging/index.php | tests/smoke.sh | Pending runtime |
 | HTTPS default and staging-order hosts show Search Base | config/default-ssl.conf; app/searchbase/index.php | tests/smoke.sh | Pending runtime |
 | Search Base returns zero results; Analytics is a spreadsheet/pie-chart dead end | app/searchbase/index.php; app/searchbase/analytics.php; app/searchbase/assets/searchbase.css | Browser/page inspection; tests/smoke.sh checks both routes | Pending runtime; Analytics is a local visual reconstruction, not the original Flexmonster library |
-| Composer metadata publicly identifies MongoDB dependencies | app/staging/composer.json; Composer 1.9.0 build | tests/smoke.sh parses vendor/composer/installed.json and checks mongodb/mongodb 1.5.1 | Pending build |
+| Composer metadata publicly identifies MongoDB dependencies | app/staging/composer.json; Composer 2.2.24 build | tests/smoke.sh parses vendor/composer/installed.json and checks mongodb/mongodb 1.5.1 | Pending build |
 | Login form uses request values directly in MongoDB filters | app/staging/index.php; database/seed.js; config/mongod.conf | Normal login smoke now; NoSQL operator and regex behavior only after G3.5 | Normal business pending; exploit blocked by gate |
 | Login success redirects to /home.php | app/staging/index.php; app/staging/home.php | tests/normal-business.sh | Pending runtime |
 | Mango and admin credentials and password reuse | database/seed.js; Dockerfile | Normal login tests for both accounts; later independent SSH/su player path | Normal login pending; credential-pivot E2E blocked |
@@ -106,6 +106,7 @@ Do not describe reconstructed package revisions as original host facts when the 
 - The original staging/Search Base PHP source is not public. Pages and routes are rebuilt from observed behavior; byte-for-byte source identity is not claimed.
 - The Analytics page is a visual local reconstruction of the documented Flexmonster-style dead end. It does not load the original commercial Flexmonster library or reproduce its remote Connect/Open integration.
 - The Web Flag is a TryToPwn-only service_reference field on the existing admin document, displayed on the authenticated home page. It is explicitly not an original HTB field.
+- Composer 2.2.24 generates a newer installed.json wrapper than Composer 1. The public package disclosure is preserved, but the exact legacy metadata shape is a documented reconstruction difference.
 - Exact original PHP patch, MongoDB package revision, Composer package set and OpenJDK dpkg revision are not established. The period-correct Composer/MongoDB library versions and available Bionic OpenJDK 11 package are reconstruction pins, not original host facts.
 - No exploit-chain E2E has been run. G3.5 remains BLOCKED until build, health, normal-business smoke and page review are complete and every important difference is resolved or accepted.
 
