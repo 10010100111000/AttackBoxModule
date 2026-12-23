@@ -12,7 +12,7 @@ RUN set -eux; \
     > /etc/apt/sources.list; \
   echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99snapshot; \
   apt-get update; \
-  apt-get install -y --no-install-recommends ca-certificates curl dirmngr gnupg xz-utils procps; \
+  apt-get install -y --no-install-recommends bash ca-certificates curl dirmngr gnupg passwd procps tar util-linux xz-utils; \
   apt-get clean; \
   rm -rf /var/lib/apt/lists/*
 
