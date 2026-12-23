@@ -6,9 +6,12 @@ return array(
             'connectionString' => 'pgsql:host=127.0.0.1;port=5432;dbname=survey;',
             'emulatePrepare' => true,
             'username' => 'db_user',
-            'password' => 'AdmiDi0_pA$$w0rd',
+            'password' => 'AdmiDi0_pA$w0rd',
             'charset' => 'utf8',
             'tablePrefix' => 'lime_',
+        ),
+        'session' => array(
+            'sessionName' => 'LS-HEALRESUME202612',
         ),
     ),
     'config' => array(
