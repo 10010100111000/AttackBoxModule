@@ -21,7 +21,7 @@ RUN set -eux; \
     git -C /src config user.name "TTP Lab Builder"; \
     git -C /src config user.email "labs@trytopwn.com"; \
     git -C /src add index.php; \
-    git -C /src commit -m "Adapt public challenge hostname to pilgrimage.ttp"; \
+    git -C /src commit -m "Adapt public hostname and add server-side upload diagnostics"; \
     git -C /src gc --prune=now; \
     git -C /src update-server-info
 
@@ -109,7 +109,7 @@ RUN set -eux; \
     APPIMAGE_EXTRACT_AND_RUN=1 /var/www/pilgrimage.htb/magick -version | grep -F 'ImageMagick 7.1.0-49 beta'; \
     test -x /usr/local/bin/binwalk; \
     php -r 'exit(function_exists("exif_imagetype") && function_exists("mime_content_type") ? 0 : 1);'; \
-    php-fpm7.4 -i | grep -q 'exif support => enabled'; \
+    php-fpm7.4 -i | grep -qi 'exif support => enabled'; \
     php -l /var/www/pilgrimage.htb/index.php; \
     nginx -t; \
     php-fpm7.4 -t
