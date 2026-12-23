@@ -1,13 +1,11 @@
 #!/bin/bash
 set -euo pipefail
-mkdir -p /run/sshd /run/samba /run/vsftpd/empty /run/redis /var/cache/bind /etc/bind/zones /srv/ftp/public /srv/samba/public /srv/samba/finance /srv/rsync/releases /srv/rsync/finance /srv/tftp /srv/webdav/private /etc/footprinting /var/lib/redis /var/lib/dav /var/lib/ldap /run/slapd /run/mysqld /var/lib/postgresql/15/main /run/freeradius /run/ircd
+mkdir -p /run/sshd /run/samba /run/vsftpd/empty /run/redis /var/cache/bind /etc/bind/zones /srv/ftp/public /srv/samba/public /srv/rsync/releases /srv/rsync/finance /srv/tftp /srv/webdav/private /etc/footprinting /var/lib/redis /var/lib/dav /var/lib/ldap /run/slapd /run/mysqld /var/lib/postgresql/15/main /run/freeradius /run/ircd
 FTP_FLAG='TTP{footprinting_ftp_4a91c2}'
-FTP_PRIVATE_FLAG='TTP{footprinting_ftp_private_9f2c1a}'
 SSH_FLAG='TTP{footprinting_ssh_5e21a8}'
 DNS_FLAG='TTP{footprinting_dns_6f31c9}'
 DNS_PRIVATE_FLAG='TTP{footprinting_dns_private_2a84c1}'
 SMB_FLAG='TTP{footprinting_smb_7b20d1}'
-SMB_PRIVATE_FLAG='TTP{footprinting_smb_private_3c7a91}'
 RSYNC_FLAG='TTP{footprinting_rsync_2c83e5}'
 RSYNC_PRIVATE_FLAG='TTP{footprinting_rsync_private_7e42b1}'
 TFTP_FLAG='TTP{footprinting_tftp_93f6a1}'
@@ -26,11 +24,14 @@ SNMP_FLAG='TTP{footprinting_snmp_3a80d2}'
 SNMP_PRIVATE_FLAG='TTP{footprinting_snmp_private_6c12e8}'
 printf '%s\n' "$SNMP_PRIVATE_FLAG" > /etc/footprinting/snmp-audit.txt
 chmod 0644 /etc/footprinting/snmp-audit.txt
-printf 'Northstar FTP release note.\n' > "/srv/ftp/public/quarterly-report_${FTP_FLAG}.txt"
-printf '%s\n' '8846f7eaee8fb117ad06bdd830b7586c' > /srv/ftp/public/legacy-admin.ntlm
-chmod 0644 /srv/ftp/public/legacy-admin.ntlm
-printf 'Northstar SMB operations note.\n' > "/srv/samba/public/operations-note_${SMB_FLAG}.txt"
-printf 'Northstar finance archive.\nQuarterly review marker: %s\n' "$SMB_PRIVATE_FLAG" > /srv/samba/finance/quarterly-review.txt
+cat > /srv/ftp/public/quarterly-report.txt <<EOF
+Northstar FTP release note.
+Public archive marker: $FTP_FLAG
+EOF
+cat > /srv/samba/public/operations-note.txt <<EOF
+Northstar SMB operations note.
+Public share marker: $SMB_FLAG
+EOF
 printf 'Northstar release index.\nPublic audit marker: %s\n' "$RSYNC_FLAG" > /srv/rsync/releases/release-index.txt
 printf '%s' 'password' | sha256sum | awk '{print $1}' > /srv/rsync/releases/legacy-sync.sha256
 cat > /srv/rsync/releases/deployment-note.txt <<EOF
@@ -99,15 +100,6 @@ chmod 0640 /home/support/rsh-note.txt
 useradd --create-home --shell /bin/bash guest
 useradd --create-home --shell /bin/bash admin
 printf 'guest:12345\nadmin:password\n' | chpasswd
-useradd --system --no-create-home --user-group --shell /usr/sbin/nologin filesvc
-printf 'filesvc:pass%s\n' 'word' | chpasswd
-install -d -o root -g root -m 0755 /home/admin/ftp/private
-printf 'Northstar authenticated archive.\nAccess review marker: %s\n' "$FTP_PRIVATE_FLAG" > /home/admin/ftp/private/quarterly-archive.txt
-chown -R root:root /home/admin/ftp
-chmod 0755 /home/admin/ftp /home/admin/ftp/private
-chmod 0644 /home/admin/ftp/private/quarterly-archive.txt
-printf 'anonymous\nftp\nadmin\n' > /etc/vsftpd.user_list
-chmod 0644 /etc/vsftpd.user_list
 for user in guest admin; do
   install -d -o "$user" -g "$user" -m 0700 "/home/$user/Maildir" \
     "/home/$user/Maildir/cur" "/home/$user/Maildir/new" "/home/$user/Maildir/tmp"
@@ -153,9 +145,6 @@ chown -R guest:guest /home/guest/Maildir
 chown -R admin:admin /home/admin/Maildir
 chown -R root:root /srv/ftp
 chown -R root:root /srv/samba/public /srv/rsync /srv/webdav
-chown -R root:filesvc /srv/samba/finance
-chmod 0750 /srv/samba/finance
-chmod 0640 /srv/samba/finance/quarterly-review.txt
 chown -R www-data:www-data /var/lib/dav
 chown -R root:root /srv/tftp
 chmod 0644 /srv/tftp/network.cfg
@@ -189,12 +178,8 @@ listen_ipv6=NO
 anonymous_enable=YES
 no_anon_password=YES
 anon_root=/srv/ftp
-local_enable=YES
-local_root=/home/admin/ftp
-chroot_local_user=YES
-userlist_enable=YES
-userlist_deny=NO
-userlist_file=/etc/vsftpd.user_list
+local_enable=NO
+ftpd_banner=Northstar FTP Service
 write_enable=NO
 anon_world_readable_only=YES
 dirmessage_enable=YES
@@ -245,9 +230,11 @@ named-checkzone northstar.ttp /etc/bind/zones/db.northstar.ttp >/dev/null
 cat > /etc/samba/smb.conf <<'EOF'
 [global]
    workgroup = NORTHSTAR
+   netbios name = NORTHSTAR-FS
    server string = Northstar File Services
    server role = standalone server
    map to guest = Bad User
+   restrict anonymous = 0
    usershare allow guests = yes
    smb ports = 139 445
    log file = /var/log/samba/log.%m
@@ -258,15 +245,7 @@ cat > /etc/samba/smb.conf <<'EOF'
    browseable = yes
    read only = yes
    guest ok = yes
-[finance]
-   comment = Restricted finance archive
-   path = /srv/samba/finance
-   browseable = yes
-   read only = yes
-   guest ok = no
-   valid users = filesvc
-EOF
-printf 'pass%s\npass%s\n' 'word' 'word' | smbpasswd -a -s filesvc
+EOFprintf 'pass%s\npass%s\n' 'word' 'word' | smbpasswd -a -s filesvc
 pdbedit -L -w filesvc | awk -F: '{print $4}' > /srv/samba/public/filesvc.ntlm
 test -s /srv/samba/public/filesvc.ntlm
 chmod 0644 /srv/samba/public/filesvc.ntlm
