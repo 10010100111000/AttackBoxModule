@@ -65,6 +65,11 @@
 - 原 HTB 机器只有 User / Root 两枚原始 Flag。为符合 TryToPwn 综合 Challenge 的 Web / User / Root 累计目标，额外在真实 Pandora FMS `tevento.evento` 事件记录中加入一枚 Web Flag；该字段通过产品正常 Events 页面读取，不改变原漏洞利用链。
 - Web Flag 属于 TryToPwn 教学扩展，不声称来自原始 HTB 镜像。
 
+## 容器运行权限要求
+
+- CI/运行时容器必须保留 `CAP_SETUID` 与 `CAP_SETGID`，供 mpm-itk 将 Apache 请求进程切换为 VHost 指定的 Matt 用户。
+- 使用 `EnableCapabilities off`，让 mpm-itk 按其旧式 root-worker + seccomp UID/GID 限制路径运行；这与原题旧版 mpm-itk 的 SUID 限制行为一致。不可用全局 `no-new-privileges` 替代，因为 SSH 会话仍需正常执行 SUID。
+
 ## 当前实现基线与原版差异
 
 - 当前 Docker 构建基线：Debian 10 Buster、PHP 7.2.34、Apache 2.4.38、MySQL 5.7.42、OpenSSH 7.9p1、Net-SNMP 5.7.3 与 mpm-itk。
