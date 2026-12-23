@@ -11,7 +11,8 @@ SET `Password` = '$2y$10$cmytVWFRnt1XfqsItsJRVe/ApxWxcIFQcURnm5N.rhlULwM0jrtbm',
     `Groups` = 'Edit',
     `Devices` = 'Edit',
     `Snapshots` = 'Edit',
-    `System` = 'Edit'
+    `System` = 'Edit',
+    `APIEnabled` = 0
 WHERE `Username` = 'admin';
 
 INSERT INTO Users (
@@ -34,7 +35,7 @@ VALUES
   'View',
   'None',
   0,
-  1,
+  0,
   ''
 ),
 (
@@ -52,7 +53,7 @@ VALUES
   'Edit',
   'Edit',
   0,
-  1,
+  0,
   ''
 );
 
@@ -164,7 +165,8 @@ FROM Tags AS T
 JOIN Events AS E ON E.Name IN ('Front Entrance Motion Review', 'Reception Activity')
 WHERE T.Name = 'Migration Review';
 
+-- Keep the Web Flag in an orphaned Event_Data row: ZoneMinder 1.37.63
+-- renders Event_Data for real events, but the classic UI has no event page
+-- for this unreferenced EventId. Per-user API access is disabled above.
 INSERT INTO Event_Data (`EventId`, `MonitorId`, `FrameId`, `Timestamp`, `Data`)
-SELECT E.Id, E.MonitorId, 1, NOW(3), 'TTP{cctv_web_monitor_notes_8e4d6f2a}'
-FROM Events AS E
-WHERE E.Name = 'Archived maintenance review';
+VALUES (999999, NULL, NULL, NOW(3), 'TTP{cctv_web_monitor_notes_8e4d6f2a}');
