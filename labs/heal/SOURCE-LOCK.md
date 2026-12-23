@@ -23,8 +23,8 @@ This file records the original machine's observable components and the behavior 
 
 ## Original service topology
 
-- `heal.ttp`: React resume-builder frontend.
-- `api.heal.ttp`: Rails API.
+- `heal.ttp`: React resume-builder frontend rooted at `/home/ralph/resume-builder`.
+- `api.heal.ttp`: Rails API rooted at `/home/ralph/resume-builder/api`; its SQLite database is under `api/storage` and exports are under `api/private/exports`.
 - `take-survey.heal.ttp`: LimeSurvey 6.6.4.
 - Public ports: HTTP 80 and SSH 22.
 - Internal services: PostgreSQL and Consul Agent API on loopback.
@@ -46,8 +46,8 @@ This file records the original machine's observable components and the behavior 
 - CVE-2021-41805 concerns a Consul Enterprise namespace ACL privilege escalation and is not the Consul Community Edition 1.19.2 script-check path used by this machine. The Root path is the exposed local Agent API plus `enable_script_checks` and the permissive default ACL policy.
 - Do not substitute a custom PHP upload endpoint for LimeSurvey's real plugin manager.
 - Preserve the real Consul 1.19.2 Agent API, legacy ACL datacenter/default-policy behavior, exposed gossip key, `service/register` endpoint, `Check.Args` execution, and service deregistration. Do not replace it with a mock API, direct `check/register` shortcut, scheduled shell script, or synthetic SUID shortcut.
-- The original SQLite `users` schema has `fullname`, `username`, and `is_admin`; it also has a `token_blacklists` table. The current Rails reconstruction substitutes `role` for `fullname` and omits token blacklisting; this remains a normal-business parity gap.
-- The original React bundle uses React/ReactDOM 18.3.1, React Router 6.24.1, React Scripts 3.0.1, and Axios 1.7.2. These dependency versions are pinned in the package manifest; the lockfile workflow must regenerate the exact lock before the next E2E run. Its source map identifies `App`, `Error`, `Home`, `Profile`, `ResumeForm`, and `TakeSurvey`; the frontend restores those pages, React Router navigation, API-backed profile/resume loading, and logout.
+- The original SQLite `users` schema has `fullname`, `username`, and `is_admin`; it also has a `token_blacklists` table. The reconstruction now uses those original fields, restores the blacklist table, and exposes logout with token invalidation.
+- The original React bundle uses React/ReactDOM 18.3.1, React Router 6.24.1, React Scripts 3.0.1, and Axios 1.7.2. These dependency versions are pinned in both the package manifest and the generated lockfile. Its source map identifies `App`, `Error`, `Home`, `Profile`, `ResumeForm`, and `TakeSurvey`; the frontend restores those pages, React Router navigation, API-backed profile/resume loading, and logout.
 - The User account is `ron`; the Rails/LimeSurvey administrator is `ralph`.
 - The original survey ID is `552933`; the reconstruction now pins that ID.
 - The original HTB machine has User and Root Flags. TryToPwn adds a separate Web checkpoint at the `www-data` PHP-execution stage; this Web Flag is a platform addition, not an original HTB Flag.
