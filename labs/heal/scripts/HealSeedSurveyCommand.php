@@ -121,8 +121,17 @@ class HealSeedSurveyCommand extends CConsoleCommand
             $settings->surveyls_endtext = 'Your survey responses have been recorded.';
         }
 
-        $temporaryPath = tempnam(sys_get_temp_dir(), 'heal-survey-');
-        if ($temporaryPath === false || file_put_contents($temporaryPath, $xml->asXML()) === false) {
+        $temporaryBase = tempnam(sys_get_temp_dir(), 'heal-survey-');
+        if ($temporaryBase === false) {
+            throw new RuntimeException('Could not allocate a temporary path for the reduced Heal survey export.');
+        }
+        $temporaryPath = $temporaryBase . '.lss';
+        if (!rename($temporaryBase, $temporaryPath)) {
+            @unlink($temporaryBase);
+            throw new RuntimeException('Could not assign the required .lss extension to the reduced Heal survey export.');
+        }
+        if (file_put_contents($temporaryPath, $xml->asXML()) === false) {
+            @unlink($temporaryPath);
             throw new RuntimeException('Could not write the reduced original Heal survey export.');
         }
 
