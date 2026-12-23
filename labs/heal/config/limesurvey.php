@@ -11,7 +11,7 @@ return array(
             'tablePrefix' => 'lime_',
         ),
         'session' => array(
-            'sessionName' => 'LS-HEALRESUME202612',
+            'sessionName' => 'LS-ZNIDJBOXUNKXWTIP',
         ),
     ),
     'config' => array(
