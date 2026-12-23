@@ -7664,27 +7664,57 @@ CredSSP 虽然最初是为远程桌面连接设计的，但也可用于其他需
 
 ### 远程凭据保护与受限管理模式
 
-您可能会注意到，在将凭据委派给远程桌面服务器时存在一个问题。借助NLA，您可以确信服务器能够验证您的凭据，但如果攻击者已入侵服务器，他们可能在身份验证过程中凭据被解密后窃取这些凭据。或许有攻击者正等待您使用特权域管理员凭据连接到服务器。此外，即使您已注销系统，服务器仍有可能将您的凭据遗留在LSASS进程的内存中，这意味着恶意攻击者稍后可以获取它们。
+标准远程桌面连接通常通过 CredSSP 完成网络级身份验证，并可能将可重用凭据委派给远程主机。这样，用户可以在远程桌面会话中继续访问其他网络资源，但也意味着目标主机必须被视为凭据的信任边界：如果目标主机被攻陷，攻击者可能在凭据交付后窃取或重用这些凭据。
 
-Windows提供了两个可选功能来降低服务器被入侵的风险。第一个是*远程凭据保护*，它与Kerberos身份验证配合使用，避免直接委派用户的凭据。通过远程凭据保护，客户端可以按需生成新的Kerberos票据来访问资源。这使得客户端能够从远程桌面连接到其他系统，就像已委派其凭据一样。
+Windows 提供两种不同的 RDP 安全模式，以减少远程主机上用户凭据的暴露。它们都避免把用户的可重用凭据直接交给远程主机，但其后续网络身份并不相同。
 
-对安全性而言，重要的是，这个创建新票据的通道仅在客户端连接到服务器期间存在。如果客户端断开连接，服务器便无法再创建新票据，尽管已经通过身份验证的客户端很可能保持该状态。这意味着，只有在特权用户通过身份验证期间，机器被主动入侵才具有利用价值。
+#### Remote Credential Guard
 
-您需要在域中执行一些设置步骤才能启用远程凭据保护。本节不涉及这些设置步骤，但如果该功能已启用，您可以通过运行以下命令行，在远程桌面客户端中使用它：
+Remote Credential Guard 使用 Kerberos 将凭据保留在发起连接的客户端设备上。远程桌面会话中的应用程序需要访问其他网络服务时，远程主机将 Kerberos 身份验证请求转回客户端，由客户端使用自己的登录凭据向 KDC 获取相应服务票据。远程主机不会收到用户的 TGT 或密码，但在会话进行期间仍可以代表用户请求访问其他服务。
 
-```
+这与普通 CredSSP 委派不同：远程主机并没有得到可以在会话结束后继续使用的用户凭据。客户端断开连接后，远程主机不能再通过该通道请求新的 Kerberos 票据。已经建立的会话和资源连接仍有各自的生命周期，不能把断开 RDP 连接理解为远程服务器上的所有访问状态都立即消失。
+
+Remote Credential Guard 有严格的适用条件：
+
+- 客户端和目标主机必须使用 Kerberos 完成身份验证；不允许回退到 NTLM。
+- 目标主机必须加入 Active Directory 域，并允许将不可导出的凭据委派给客户端设备。
+- 该功能只适用于 RDP 直连，不支持通过 Remote Desktop Gateway 或 Connection Broker 建立的连接。
+- 客户端必须能够联系 KDC，并且目标服务及其 SPN 必须能够正常使用 Kerberos。
+
+可以使用以下命令为单次远程桌面连接启用 Remote Credential Guard：
+
+~~~
 PS> mstsc.exe /remoteGuard
-```
+~~~
 
-第二个安全功能是*受限管理模式*。它与远程凭据保护的最大区别在于，当用户向服务器进行身份验证时，它会创建登录会话，但不包含用户的网络凭据。相反，该会话被分配了服务器上计算机账户的网络凭据。因此，该登录会话主要仅在用户希望本地执行任务时有用；除非用户明确向远程服务器提供其凭据，否则他们无法以自身身份连接到网络资源。然而，此功能确保如果服务器被入侵，没有特权凭据可被窃取。
+若要在组织中部署，还需要配置客户端和远程主机的凭据委派策略。Remote Credential Guard 允许用户在会话期间以自己的身份访问其他网络资源，但不会把可重用凭据交给远程主机。
 
-要启用受限管理模式，首先在*HKLM\System\CurrentControlSet\Control\Lsa*中添加一个名为DisableRestrictedAdmin的DWORD注册表键值，并将其设置为0。然后，您可以在执行客户端时通过以下命令行启用该模式：
+#### Restricted Admin 模式
 
-```
-PS> Mstsc.exe /RestrictedAdmin
-```
+Restricted Admin 模式同样不向远程主机提供用户的可重用凭据，但它与 Remote Credential Guard 的后续身份行为不同。远程主机创建受限的远程登录会话；用户在该会话中访问网络资源时，使用的是远程主机自身的计算机账户身份，而不是原始客户端用户的网络凭据。因此，用户可以执行远程主机上的本地管理任务，但不能依靠该会话以自己的身份对其他服务器执行常规单点登录。
 
-这两个安全功能的一个优势（除了它们对凭据委派施加的限制之外）是，它们允许远程桌面客户端基于LSA登录会话中存储的当前用户凭据使用单点登录身份验证。这是因为这两个功能都不需要明文凭据。
+Restricted Admin 模式要求用户在目标主机上具有本地 Administrators 权限。目标主机还必须允许该模式。可以在目标主机的 `HKLM\System\CurrentControlSet\Control\Lsa` 下将 `DisableRestrictedAdmin`（REG_DWORD）设为 `0`，然后在客户端运行：
+
+~~~
+PS> mstsc.exe /RestrictedAdmin
+~~~
+
+如果需要限制客户端只能使用受保护的远程桌面方式连接，可以通过组策略强制 Remote Credential Guard 或 Restricted Admin，而不是允许客户端在凭据保护模式不可用时静默回退到普通凭据委派。
+
+#### 两种模式的区别
+
+| 特性 | Remote Credential Guard | Restricted Admin |
+| --- | --- | --- |
+| 用户可重用凭据是否发送到远程主机 | 否 | 否 |
+| 身份验证机制 | 仅 Kerberos | 可使用可协商的身份验证机制 |
+| 远程会话访问其他网络资源时的身份 | 原始用户身份，通过客户端转发 Kerberos 请求 | 远程主机的计算机账户身份 |
+| 以用户身份进行多跳访问 | 支持，会话期间由客户端处理 Kerberos 请求 | 不支持 |
+| 目标主机的本地权限要求 | 按正常 RDP 访问权限 | 用户必须是目标主机的本地管理员 |
+| 连接限制 | 仅支持 RDP 直连 | 由目标系统和策略支持情况决定 |
+
+因此，Remote Credential Guard 与 Restricted Admin 不能简单视为同一种功能的两种开关：前者保留用户身份的 Kerberos 单点登录能力，但把票据请求留在客户端；后者不保留用户身份的网络单点登录，而是让远程会话使用目标主机的计算机身份。
+
+相关要求和限制见 [Microsoft：Remote Credential Guard](https://learn.microsoft.com/en-us/windows/security/identity-protection/remote-credential-guard)、[Microsoft：Restricted Admin 模式与凭据保护](https://learn.microsoft.com/en-us/security-updates/SecurityAdvisories/2016/2871997) 和 [Microsoft：Remote Credential Guard 配置要求](https://learn.microsoft.com/en-us/windows/access-protection/remote-credential-guard)。
 
 ### 凭据管理器
 
