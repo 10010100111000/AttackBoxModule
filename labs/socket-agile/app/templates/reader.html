@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Read a QR code — QReader</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+<header class="topbar"><a class="brand" href="/"><span class="brand-mark">QR</span><span>QReader <small>QR TOOLS</small></span></a><nav><a href="/">Home</a><a href="/reader">Read a code</a><a href="/report">Report an issue</a></nav></header>
+<main class="report-main">
+  <p class="eyebrow">QREADER / READER</p><h1>Read a QR<br><em>image.</em></h1>
+  <p class="lead">Choose a PNG or JPEG file. QReader will decode the text stored in the image.</p>
+  <form class="report-form" method="post" enctype="multipart/form-data">
+    <label>Image file<input type="file" name="file" accept="image/png,image/jpeg" required></label>
+    <button type="submit">Read image <span>↗</span></button>
+  </form>
+  {% if result is not none %}
+  <section class="result-panel"><strong>Decoded content</strong>
+    {% if result %}{% for item in result %}<code>{{ item }}</code>{% endfor %}{% else %}<span>No QR code was found in this image.</span>{% endif %}
+  </section>
+  {% endif %}
+  <a class="back-link" href="/">← Back to QReader</a>
+</main>
+<footer><span>QReader</span><span>QR code generator and reader</span><span>© 2026</span></footer>
+</body></html>

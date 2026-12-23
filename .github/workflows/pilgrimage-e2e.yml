@@ -2,7 +2,7 @@ name: Pilgrimage original-chain Docker E2E
 
 on:
   push:
-    branches: [lab/htb-pilgrimage]
+    branches: [lab/htb-pilgrimage, main]
     paths:
       - "labs/pilgrimage/Dockerfile"
       - "labs/pilgrimage/.dockerignore"

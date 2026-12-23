@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-24",
-  "main_snapshot_commit": "50a381f2d69a2bb6d6c9f65047ce3b4f3f2becc1",
+  "main_snapshot_commit": "7aaed36f9f5b67cdc9197f175e835e81620bf68d",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -3983,6 +3983,70 @@
       "e2e_ci_workflow": ".github/workflows/soccer-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46252880451",
       "e2e_ci_commit": "6660f57005f47bac99060027db1b0e47af4dbcd5"
+    },
+    {
+      "id": "socket-agile",
+      "path": "labs/socket-agile",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "sqli",
+      "secondary_categories": [
+        "file_read",
+        "idor",
+        "websockets",
+        "information_disclosure",
+        "auth_session",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "sqli.union",
+        "websockets.message-injection",
+        "file_read.path-traversal",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential",
+        "auth_session.middleware-authorization-bypass",
+        "service_pivot.ssh-credential",
+        "service_pivot.ssh-tunneling",
+        "service_pivot.sudoedit-cve-2023-22809",
+        "service_pivot.cron-privilege-escalation",
+        "idor.direct-object-access",
+        "file_read.file-to-rce"
+      ],
+      "implemented_skills": [
+        "sqli.union",
+        "websockets.ws-recon",
+        "websockets.message-injection",
+        "file_read.path-traversal",
+        "idor.direct-object-access",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential",
+        "auth_session.middleware-authorization-bypass",
+        "service_pivot.ssh-credential",
+        "service_pivot.ssh-tunneling",
+        "service_pivot.sudoedit-cve-2023-22809",
+        "service_pivot.cron-privilege-escalation",
+        "file_read.file-to-rce"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "Clean-target CI #51441110202 on PR HEAD fcc2c325540085c245871ac036827fe6718bf8ca passed the final declared Socket Agile teaching chain before merge. It built the target image, passed Docker health, normal QReader/Superpass business flows, live WebSocket version/update actions, and the complete external-player chain: QReader WebSocket UNION SQLi -> QA credential recovery -> Superpass download traversal -> Werkzeug 2.2.2 PIN/console RCE -> live MariaDB passwords-table query for corum SSH credentials (cross-checked against IDOR and static-session alternatives) -> corum SSH -> internal Chrome DevTools -> edwards SSH -> sudoedit CVE-2023-22809 -> writable virtualenv activation file -> global /etc/bash.bashrc -> periodic root interactive login shell -> Root Flag. All three Manifest Flags and the health check passed. The same PR-head build/publish workflow then published GHCR v1.0.0 on merge commit 3f16ff250be77c6dd4e245fbd1ef944a01db31da; startup and health smoke passed.",
+      "note": "One-container teaching adaptation combining QReader and Superpass. The original machines did not share this attack chain. QReader's desktop-client version check is exposed as browser Version and Update actions; this is a documented browser-facing adaptation. Superpass preserves three original release-day paths: download traversal -> Werkzeug Debugger PIN/Console RCE, static Flask SECRET_KEY/session forgery, and IDOR. The original Agile post-RCE database query is E2E-verified and cross-checked against IDOR and static-session alternatives. The Root privilege boundary reproduces Agile's global /etc/bash.bashrc sourcing of the writable virtualenv activation file from a periodic Root interactive login shell. The combined chain remains a TTP teaching adaptation, not a claim about either original machine's unchanged attack chain.",
+      "variant_profile": {
+        "technology": "Debian 12, Flask, SQLite, MariaDB, Nginx, WebSockets, Selenium/Chromium, OpenSSH, sudo 1.9.9",
+        "initial_discovery": "Two public sites, qreader.ttp and superpass.ttp; QReader's version service listens on TCP/5789.",
+        "key_constraint_or_mechanism": "QReader WebSocket SQL injection and credential reuse; Superpass download path traversal and Werkzeug 2.2.2 debugger PIN/console RCE, static Flask session key, and IDOR (read/edit/update/delete); isolated test database and Chrome DevTools; sudoedit CVE-2023-22809 and root-triggered writable virtualenv activation.",
+        "attack_path": "QReader WebSocket SQLi -> crack QA MD5 -> Superpass QA login -> download traversal -> Werkzeug PIN -> www-data console RCE -> query live MariaDB passwords table for corum SSH credential (cross-checked against independent IDOR and static Flask session paths) -> corum SSH -> internal Chrome DevTools -> edwards SSH -> sudoedit -> root-triggered writable virtualenv activation.",
+        "incremental_learning_value": "Combines two source-reviewed HTB application environments into one target to teach cross-application credential reuse, multiple independent authorization/file-disclosure paths, Werkzeug debugger PIN reconstruction and console RCE, and a multi-identity Linux chain. The combined chain is a TTP teaching adaptation, not a claim about either original machine.",
+        "confidence": "source_reviewed_implementation_build_health_normal_business_browser_websocket_idor_crud_static_session_werkzeug_pin_console_rce_live_database_credential_query_and_original_global_bashrc_root_login_trigger_all_verified_by_clean_target_full_chain_e2e_ci_51439986983"
+      },
+      "skill_mapping_stage": "full_chain_passed_ci_51439986983; QReader_WebSocket_SQLi; Superpass_download_traversal; Werkzeug_PIN_console_RCE; live_database_credential_query; IDOR_and_static_session_cross_checks; corum_to_edwards_SSH; sudoedit_CVE_2023_22809; global_bashrc_root_login_trigger; Root_Flag",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/lab-images.yml",
+      "challenge_slugs": [
+        "socket-agile"
+      ],
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51441110202",
+      "e2e_ci_commit": "fcc2c325540085c245871ac036827fe6718bf8ca"
     },
     {
       "id": "soulmate",

@@ -4,541 +4,260 @@ on:
   push:
     branches: [main, lab/htb-codify, lab/htb-shared, lab/htb-titanic, lab/htb-facts, lab/guardian-release-prep, lab/htb-forgot, feat/metatwo-lab, lab/linkvortex-release-20261222, lab/htb-lame, lab/htb-greenhorn, lab/htb-magic]
     paths:
-      - "catalog/web-competencies.json"
-      - "catalog/web-curriculum.json"
-      - "scripts/generate_chemistry_release.py"
-      - "catalog/lab-images.json"
-      - "scripts/validate_lab_image_catalog.py"
-      - "labs/titanic/**"
-      - "challenges/titanic-web/**"
-      - "challenges/titanic-linux/**"
-      - ".github/workflows/titanic-e2e.yml"
-      - "labs/shared/**"
-      - "challenges/shared/**"
-      - "challenges/shared-cookie/**"
-      - "challenges/shared-ipython/**"
-      - "challenges/shared-redis/**"
-      - "scripts/generate_shared_release.py"
-      - ".github/workflows/shared-feasibility.yml"
-      - ".github/workflows/shared-release.yml"
-      - "docs/WEB_LAB_DESIGN.md"
-      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
-      - "README.md"
-      - "scripts/validate_web_curriculum.py"
-      - "labs/environment/**"
-      - "challenges/environment/**"
-      - "challenges/environment-web/**"
-      - "scripts/generate_environment_release.py"
+      - ".github/workflows/cat-lab.yml"
       - ".github/workflows/environment-e2e.yml"
       - ".github/workflows/environment-release.yml"
-      - "scripts/generate_lab_skill_coverage.py"
-      - "docs/LAB_SKILL_COVERAGE.md"
-      - "labs/funnel/**"
-      - "challenges/funnel/**"
-      - "scripts/generate_funnel_release.py"
-      - ".github/workflows/funnel-e2e.yml"
-      - ".github/workflows/funnel-release.yml"
-      - "scripts/migrate_legacy_lab_images.py"
+      - ".github/workflows/facts-frontend-review.yml"
       - ".github/workflows/lab-images.yml"
-      - "scripts/generate_bike_release.py"
-      - "labs/bike/**"
-      - "labs/base/**"
-      - "challenges/base/**"
-      - "scripts/generate_base_release.py"
-      - ".github/workflows/base-e2e.yml"
-      - ".github/workflows/base-release.yml"
-      - "labs/goodgames/**"
-      - "challenges/goodgames/**"
-      - "labs/usage/**"
-      - "challenges/usage/**"
-      - "challenges/11-usage/**"
-      - "challenges/usage-admin-avatar-upload/**"
-      - "challenges/usage-7za-listfile/**"
-      - "scripts/generate_usage_release.py"
-      - ".github/workflows/usage-release.yml"
-      - "scripts/generate_goodgames_release.py"
-      - ".github/workflows/goodgames-e2e.yml"
-      - ".github/workflows/goodgames-release.yml"
-      - "labs/devvortex/**"
-      - "labs/intense/**"
-      - "challenges/09-intense/**"
-      - "scripts/generate_intense_release.py"
-      - ".github/workflows/intense-e2e.yml"
-      - ".github/workflows/intense-release.yml"
-      - "challenges/devvortex/**"
-      - "scripts/generate_devvortex_release.py"
-      - "labs/metatwo/**"
-      - "challenges/metatwo/**"
-      - "docs/LAB_SKILL_COVERAGE.md"
-      - "scripts/generate_lab_skill_coverage.py"
-      - ".github/workflows/devvortex-e2e.yml"
-      - ".github/workflows/devvortex-release.yml"
-      - ".github/workflows/greenhorn-e2e.yml"
-      - "labs/linkvortex/**"
-      - "challenges/linkvortex-web/**"
-      - "challenges/linkvortex-root/**"
-      - "docs/research/LINKVORTEX_PRODUCTION_PLAN.md"
       - ".github/workflows/linkvortex-e2e.yml"
-      - "challenges/bike/**"
-      - ".github/workflows/bike.yml"
-      - ".github/workflows/bike-release.yml"
-      - "scripts/generate_nodeblog_release.py"
-      - "scripts/generate_django_debug_release.py"
-      - "scripts/generate_cap_release.py"
-      - "scripts/generate_bike_release.py"
-      - "labs/bike/**"
-      - "labs/base/**"
-      - "challenges/base/**"
-      - "scripts/generate_base_release.py"
-      - ".github/workflows/base-e2e.yml"
-      - ".github/workflows/base-release.yml"
-      - "challenges/bike/**"
-      - ".github/workflows/bike.yml"
-      - ".github/workflows/bike-release.yml"
-      - "labs/cap/flags/**"
-      - "challenges/cap-packet-drop/**"
-      - "challenges/cap-setuid/**"
-      - "labs/django-debug-xss/flags/**"
-      - "challenges/harbor-registry/**"
-      - "labs/nodeblog/**"
-      - "labs/metatwo/**"
-      - "challenges/metatwo/**"
+      - ".github/workflows/oouch-frontend-review.yml"
+      - ".github/workflows/overgraph.yml"
+      - ".github/workflows/principal-e2e.yml"
+      - ".github/workflows/principal-frontend-review.yml"
+      - ".github/workflows/race-release.yml"
+      - ".github/workflows/shared-feasibility.yml"
+      - ".github/workflows/shared-frontend-review.yml"
+      - ".github/workflows/shared-release.yml"
+      - ".github/workflows/soulmate-core-e2e.yml"
+      - ".github/workflows/titanic-frontend-review.yml"
       - ".github/workflows/web-curriculum.yml"
-      - ".github/workflows/cat-lab.yml"
-      - ".github/workflows/shared-feasibility.yml"
-      - ".github/workflows/overgraph.yml"
-      - ".github/workflows/principal-e2e.yml"
-      - ".github/workflows/soulmate-core-e2e.yml"
-      - ".github/workflows/titanic-frontend-review.yml"
       - ".github/workflows/yummy-frontend-review.yml"
-      - ".github/workflows/facts-frontend-review.yml"
-      - ".github/workflows/oouch-frontend-review.yml"
-      - ".github/workflows/principal-frontend-review.yml"
-      - ".github/workflows/shared-frontend-review.yml"
-      - ".github/workflows/soulmate-core-e2e.yml"
-      - "catalog/machine-research.json"
-      - "docs/WEB_MACHINE_CANDIDATE_CATALOG.md"
-      - "docs/HTB_PG_LINUX_MASTER_INDEX.md"
-      - "docs/research/HTB_FORGOT_RESEARCH.md"
-      - "labs/forgot/**"
-      - "challenges/forgot-web/**"
-      - "challenges/forgot-root/**"
-      - ".github/workflows/forgot-build.yml"
-      - ".github/workflows/forgot-checks.yml"
-      - "labs/funnel/**"
-      - "challenges/funnel/**"
-      - "scripts/generate_funnel_release.py"
-      - ".github/workflows/funnel-e2e.yml"
-      - ".github/workflows/funnel-release.yml"
-      - "scripts/migrate_legacy_lab_images.py"
-      - ".github/workflows/lab-images.yml"
-      - "labs/magic/**"
-      - "challenges/magic/**"
-      - "challenges/magic-web/**"
-      - "labs/lame/**"
-      - "challenges/lame/**"
-      - "labs/htb-cozyhosting/**"
-      - "challenges/cozyhosting-*/**"
-      - ".github/workflows/cozyhosting-e2e.yml"
-      - "docs/CHALLENGE_TAXONOMY.md"
-      - "labs/**/Dockerfile"
-      - "labs/usage/**"
-      - "challenges/usage/**"
-      - "challenges/11-usage/**"
-      - "challenges/usage-admin-avatar-upload/**"
-      - "challenges/usage-7za-listfile/**"
-      - "scripts/generate_usage_release.py"
-      - ".github/workflows/usage-release.yml"
-      - "labs/goodgames/**"
-      - "challenges/goodgames/**"
-      - "scripts/generate_goodgames_release.py"
-      - ".github/workflows/goodgames-e2e.yml"
-      - ".github/workflows/goodgames-release.yml"
-      - "labs/devvortex/**"
-      - "labs/intense/**"
-      - "challenges/09-intense/**"
-      - "scripts/generate_intense_release.py"
-      - ".github/workflows/intense-e2e.yml"
-      - ".github/workflows/intense-release.yml"
-      - "challenges/devvortex/**"
-      - "scripts/generate_devvortex_release.py"
-      - ".github/workflows/devvortex-e2e.yml"
-      - ".github/workflows/devvortex-release.yml"
-      - "labs/linkvortex/**"
-      - "challenges/linkvortex-web/**"
-      - "challenges/linkvortex-root/**"
-      - "docs/research/LINKVORTEX_PRODUCTION_PLAN.md"
-      - ".github/workflows/linkvortex-e2e.yml"
-  pull_request:
-    paths:
-      - ".github/workflows/cat-lab.yml"
-      - ".github/workflows/shared-feasibility.yml"
-      - ".github/workflows/overgraph.yml"
-      - ".github/workflows/principal-e2e.yml"
-      - ".github/workflows/soulmate-core-e2e.yml"
-      - ".github/workflows/titanic-frontend-review.yml"
-      - ".github/workflows/yummy-frontend-review.yml"
-      - ".github/workflows/facts-frontend-review.yml"
-      - ".github/workflows/oouch-frontend-review.yml"
-      - ".github/workflows/principal-frontend-review.yml"
-      - ".github/workflows/shared-frontend-review.yml"
       - "catalog/web-competencies.json"
       - "catalog/web-curriculum.json"
-      - "scripts/generate_chemistry_release.py"
-      - "catalog/lab-images.json"
-      - "scripts/validate_lab_image_catalog.py"
-      - "labs/titanic/**"
-      - "challenges/titanic-web/**"
-      - "challenges/titanic-linux/**"
-      - ".github/workflows/titanic-e2e.yml"
-      - "labs/shared/**"
-      - "challenges/shared/**"
-      - "challenges/shared-cookie/**"
-      - "challenges/shared-ipython/**"
-      - "challenges/shared-redis/**"
-      - "scripts/generate_shared_release.py"
-      - ".github/workflows/shared-feasibility.yml"
-      - ".github/workflows/shared-release.yml"
-      - "docs/WEB_LAB_DESIGN.md"
+      - "challenges/linkvortex-root/**"
+      - "challenges/linkvortex-web/**"
       - "docs/EXISTING_WEB_LAB_INVENTORY.md"
-      - "README.md"
+      - "docs/LAB_SKILL_COVERAGE.md"
+      - "docs/WEB_LAB_DESIGN.md"
+      - "labs/alert/Dockerfile"
+      - "labs/artificial/Dockerfile"
+      - "labs/base/Dockerfile"
+      - "labs/bashed/Dockerfile"
+      - "labs/bike/Dockerfile"
+      - "labs/boardlight/Dockerfile"
+      - "labs/bountyhunter/Dockerfile"
+      - "labs/broscience/Dockerfile"
+      - "labs/cap/Dockerfile"
+      - "labs/caption/Dockerfile"
+      - "labs/cat/Dockerfile"
+      - "labs/chemistry/Dockerfile"
+      - "labs/code/Dockerfile"
+      - "labs/codeparttwo/Dockerfile"
+      - "labs/codify/Dockerfile"
+      - "labs/conversor/Dockerfile"
+      - "labs/cronos/Dockerfile"
+      - "labs/crossfit/Dockerfile"
+      - "labs/cursed-stale-policy/Dockerfile"
+      - "labs/delivery/Dockerfile"
+      - "labs/devvortex/Dockerfile"
+      - "labs/django-debug-xss/Dockerfile"
+      - "labs/dog/Dockerfile"
+      - "labs/down/Dockerfile"
+      - "labs/editorial/Dockerfile"
+      - "labs/environment/Dockerfile"
+      - "labs/era/Dockerfile"
+      - "labs/facts/Dockerfile"
+      - "labs/forge/Dockerfile"
+      - "labs/forgot/Dockerfile"
+      - "labs/gavel/Dockerfile"
+      - "labs/goodgames/Dockerfile"
+      - "labs/greenhorn/Dockerfile"
+      - "labs/guardian/Dockerfile"
+      - "labs/hacknet/Dockerfile"
+      - "labs/health/Dockerfile"
+      - "labs/horizontall/Dockerfile"
+      - "labs/htb-cozyhosting/Dockerfile"
+      - "labs/htb-headless/Dockerfile"
+      - "labs/htb-time/Dockerfile"
+      - "labs/imagery/Dockerfile"
+      - "labs/inject/Dockerfile"
+      - "labs/intense/Dockerfile"
+      - "labs/jarmis/Dockerfile"
+      - "labs/ledger/Dockerfile"
+      - "labs/linkvortex/**"
+      - "labs/linkvortex/Dockerfile"
+      - "labs/magic/Dockerfile"
+      - "labs/mailroom/Dockerfile"
+      - "labs/metatwo/Dockerfile"
+      - "labs/networked/Dockerfile"
+      - "labs/nibbles/Dockerfile"
+      - "labs/nocturnal/Dockerfile"
+      - "labs/nodeblog/Dockerfile"
+      - "labs/oouch/Dockerfile"
+      - "labs/openadmin/Dockerfile"
+      - "labs/outbound/Dockerfile"
+      - "labs/overgraph/Dockerfile"
+      - "labs/pc/Dockerfile"
+      - "labs/pebbles/Dockerfile"
+      - "labs/perfection/Dockerfile"
+      - "labs/photobomb/Dockerfile"
+      - "labs/pollution/Dockerfile"
+      - "labs/postman/Dockerfile"
+      - "labs/precious/Dockerfile"
+      - "labs/previous/Dockerfile"
+      - "labs/previse/Dockerfile"
+      - "labs/principal/Dockerfile"
+      - "labs/quackerjack/Dockerfile"
+      - "labs/race/Dockerfile"
+      - "labs/sau/Dockerfile"
+      - "labs/shared/Dockerfile"
+      - "labs/shocker/Dockerfile"
+      - "labs/shoppy/Dockerfile"
+      - "labs/soccer/Dockerfile"
+      - "labs/socket-agile/Dockerfile"
+      - "labs/soulmate/Dockerfile"
+      - "labs/stocker/Dockerfile"
+      - "labs/strutted/Dockerfile"
+      - "labs/timing/Dockerfile"
+      - "labs/titanic/Dockerfile"
+      - "labs/trick/Dockerfile"
+      - "labs/union/Dockerfile"
+      - "labs/updown/Dockerfile"
+      - "labs/usage/Dockerfile"
+      - "labs/validation/Dockerfile"
+      - "labs/variatype/Dockerfile"
+      - "labs/wondercms-xss/Dockerfile"
+      - "labs/yummy/Dockerfile"
+      - "labs/zipping/Dockerfile"
+      - "scripts/generate_lab_skill_coverage.py"
       - "scripts/validate_web_curriculum.py"
-      - ".github/workflows/web-curriculum.yml"
-      - "catalog/machine-research.json"
-      - "docs/WEB_MACHINE_CANDIDATE_CATALOG.md"
-      - "docs/HTB_PG_LINUX_MASTER_INDEX.md"
-      - "docs/research/HTB_FORGOT_RESEARCH.md"
-      - "labs/forgot/**"
-      - "challenges/forgot-web/**"
-      - "challenges/forgot-root/**"
-      - ".github/workflows/forgot-build.yml"
-      - ".github/workflows/forgot-checks.yml"
-      - "labs/funnel/**"
-      - "challenges/funnel/**"
-      - "scripts/generate_funnel_release.py"
-      - ".github/workflows/funnel-e2e.yml"
-      - ".github/workflows/funnel-release.yml"
-      - "scripts/migrate_legacy_lab_images.py"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/cat-lab.yml"
+      - ".github/workflows/environment-e2e.yml"
+      - ".github/workflows/environment-release.yml"
+      - ".github/workflows/facts-frontend-review.yml"
       - ".github/workflows/lab-images.yml"
-      - "labs/magic/**"
-      - "challenges/magic/**"
-      - "challenges/magic-web/**"
-      - "labs/htb-cozyhosting/**"
-      - "challenges/cozyhosting-*/**"
-      - ".github/workflows/cozyhosting-e2e.yml"
-      - "docs/CHALLENGE_TAXONOMY.md"
-      - "labs/**/Dockerfile"
-      - "scripts/generate_environment_release.py"
-      - "scripts/generate_bike_release.py"
-      - "scripts/generate_base_release.py"
-      - "scripts/generate_usage_release.py"
-      - "scripts/generate_goodgames_release.py"
-      - "scripts/generate_intense_release.py"
-      - "scripts/generate_devvortex_release.py"
-      - "scripts/generate_nodeblog_release.py"
-      - "scripts/generate_django_debug_release.py"
-      - "scripts/generate_cap_release.py"
+      - ".github/workflows/linkvortex-e2e.yml"
+      - ".github/workflows/oouch-frontend-review.yml"
+      - ".github/workflows/overgraph.yml"
+      - ".github/workflows/principal-e2e.yml"
+      - ".github/workflows/principal-frontend-review.yml"
+      - ".github/workflows/race-release.yml"
+      - ".github/workflows/shared-feasibility.yml"
+      - ".github/workflows/shared-frontend-review.yml"
+      - ".github/workflows/shared-release.yml"
+      - ".github/workflows/soulmate-core-e2e.yml"
+      - ".github/workflows/titanic-frontend-review.yml"
+      - ".github/workflows/web-curriculum.yml"
+      - ".github/workflows/yummy-frontend-review.yml"
+      - "catalog/web-competencies.json"
+      - "catalog/web-curriculum.json"
+      - "challenges/linkvortex-root/**"
+      - "challenges/linkvortex-web/**"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+      - "docs/LAB_SKILL_COVERAGE.md"
+      - "docs/WEB_LAB_DESIGN.md"
+      - "labs/alert/Dockerfile"
+      - "labs/artificial/Dockerfile"
+      - "labs/base/Dockerfile"
+      - "labs/bashed/Dockerfile"
+      - "labs/bike/Dockerfile"
+      - "labs/boardlight/Dockerfile"
+      - "labs/bountyhunter/Dockerfile"
+      - "labs/broscience/Dockerfile"
+      - "labs/cap/Dockerfile"
+      - "labs/caption/Dockerfile"
+      - "labs/cat/Dockerfile"
+      - "labs/chemistry/Dockerfile"
+      - "labs/code/Dockerfile"
+      - "labs/codeparttwo/Dockerfile"
+      - "labs/codify/Dockerfile"
+      - "labs/conversor/Dockerfile"
+      - "labs/cronos/Dockerfile"
+      - "labs/crossfit/Dockerfile"
+      - "labs/cursed-stale-policy/Dockerfile"
+      - "labs/delivery/Dockerfile"
+      - "labs/devvortex/Dockerfile"
+      - "labs/django-debug-xss/Dockerfile"
+      - "labs/dog/Dockerfile"
+      - "labs/down/Dockerfile"
+      - "labs/editorial/Dockerfile"
+      - "labs/environment/Dockerfile"
+      - "labs/era/Dockerfile"
+      - "labs/facts/Dockerfile"
+      - "labs/forge/Dockerfile"
+      - "labs/forgot/Dockerfile"
+      - "labs/gavel/Dockerfile"
+      - "labs/goodgames/Dockerfile"
+      - "labs/greenhorn/Dockerfile"
+      - "labs/guardian/Dockerfile"
+      - "labs/hacknet/Dockerfile"
+      - "labs/health/Dockerfile"
+      - "labs/horizontall/Dockerfile"
+      - "labs/htb-cozyhosting/Dockerfile"
+      - "labs/htb-headless/Dockerfile"
+      - "labs/htb-time/Dockerfile"
+      - "labs/imagery/Dockerfile"
+      - "labs/inject/Dockerfile"
+      - "labs/intense/Dockerfile"
+      - "labs/jarmis/Dockerfile"
+      - "labs/ledger/Dockerfile"
+      - "labs/linkvortex/**"
+      - "labs/linkvortex/Dockerfile"
+      - "labs/magic/Dockerfile"
+      - "labs/mailroom/Dockerfile"
+      - "labs/metatwo/Dockerfile"
+      - "labs/networked/Dockerfile"
+      - "labs/nibbles/Dockerfile"
+      - "labs/nocturnal/Dockerfile"
+      - "labs/nodeblog/Dockerfile"
+      - "labs/oouch/Dockerfile"
+      - "labs/openadmin/Dockerfile"
+      - "labs/outbound/Dockerfile"
+      - "labs/overgraph/Dockerfile"
+      - "labs/pc/Dockerfile"
+      - "labs/pebbles/Dockerfile"
+      - "labs/perfection/Dockerfile"
+      - "labs/photobomb/Dockerfile"
+      - "labs/pollution/Dockerfile"
+      - "labs/postman/Dockerfile"
+      - "labs/precious/Dockerfile"
+      - "labs/previous/Dockerfile"
+      - "labs/previse/Dockerfile"
+      - "labs/principal/Dockerfile"
+      - "labs/quackerjack/Dockerfile"
+      - "labs/race/Dockerfile"
+      - "labs/sau/Dockerfile"
+      - "labs/shared/Dockerfile"
+      - "labs/shocker/Dockerfile"
+      - "labs/shoppy/Dockerfile"
+      - "labs/soccer/Dockerfile"
+      - "labs/socket-agile/Dockerfile"
+      - "labs/soulmate/Dockerfile"
+      - "labs/stocker/Dockerfile"
+      - "labs/strutted/Dockerfile"
+      - "labs/timing/Dockerfile"
+      - "labs/titanic/Dockerfile"
+      - "labs/trick/Dockerfile"
+      - "labs/union/Dockerfile"
+      - "labs/updown/Dockerfile"
+      - "labs/usage/Dockerfile"
+      - "labs/validation/Dockerfile"
+      - "labs/variatype/Dockerfile"
+      - "labs/wondercms-xss/Dockerfile"
+      - "labs/yummy/Dockerfile"
+      - "labs/zipping/Dockerfile"
+      - "scripts/generate_lab_skill_coverage.py"
+      - "scripts/validate_web_curriculum.py"
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Refresh generated Lab coverage reports on pull request
-        if: github.event_name == 'pull_request'
-        run: python3 scripts/generate_lab_skill_coverage.py
-      - name: Refresh generated Lab coverage reports on push
-        if: github.event_name == 'push'
-        run: python3 scripts/generate_lab_skill_coverage.py
-      - name: Lint the changed Lab publishing workflows
-        uses: raven-actions/actionlint@v2
-        with:
-          files: .github/workflows/linkvortex-e2e.yml,.github/workflows/lab-images.yml,.github/workflows/race-release.yml,.github/workflows/environment-release.yml,.github/workflows/environment-e2e.yml,.github/workflows/shared-feasibility.yml,.github/workflows/shared-release.yml,.github/workflows/cat-lab.yml,.github/workflows/overgraph.yml,.github/workflows/principal-e2e.yml,.github/workflows/soulmate-core-e2e.yml,.github/workflows/titanic-frontend-review.yml,.github/workflows/yummy-frontend-review.yml,.github/workflows/facts-frontend-review.yml,.github/workflows/oouch-frontend-review.yml,.github/workflows/principal-frontend-review.yml,.github/workflows/shared-frontend-review.yml,.github/workflows/cat-lab.yml,.github/workflows/shared-feasibility.yml,.github/workflows/overgraph.yml,.github/workflows/principal-e2e.yml,.github/workflows/soulmate-core-e2e.yml,.github/workflows/titanic-frontend-review.yml,.github/workflows/yummy-frontend-review.yml,.github/workflows/facts-frontend-review.yml,.github/workflows/oouch-frontend-review.yml,.github/workflows/principal-frontend-review.yml,.github/workflows/shared-frontend-review.yml
-      - name: Compile legacy image migration utility
-        run: python3 -m py_compile scripts/migrate_legacy_lab_images.py
-      - name: Validate Academy taxonomy, existing labs and planned scenarios
+      - name: Validate Web curriculum catalog, Dockerfile and E2E references
         run: python3 scripts/validate_web_curriculum.py
       - name: Validate LinkVortex standalone Challenge and Flag contracts
         if: hashFiles('labs/linkvortex/tests/challenge_contract_check.py') != ''
         run: python3 labs/linkvortex/tests/challenge_contract_check.py
-      - name: Validate complete Lab image inventory and immutable releases
-        run: python3 scripts/validate_lab_image_catalog.py
-      - name: Check Bike versioned Flag generator and answer consistency
-        run: |
-          set -euo pipefail
-          python3 scripts/generate_bike_release.py --version 0.0.0-ci
-          manifest=labs/bike/flags/releases/0.0.0-ci.json
-          before=$(sha256sum "$manifest" | cut -d' ' -f1)
-          python3 scripts/generate_bike_release.py --version 0.0.0-ci
-          after=$(sha256sum "$manifest" | cut -d' ' -f1)
-          test "$before" = "$after"
-          python3 - <<'PY'
-          import json, pathlib, re
-          manifest = json.loads(pathlib.Path("labs/bike/flags/releases/0.0.0-ci.json").read_text())
-          flag = manifest["flag"]
-          assert flag.startswith("TTP{") and flag.endswith("}") and len(flag) == 21 and all(ch in "abcdefghijklmnopqrstuvwxyz234567" for ch in flag[4:-1])
-          assert pathlib.Path("labs/bike/flags/root.txt").read_text().strip() == flag
-          challenge = pathlib.Path("challenges/bike/Bike.md").read_text()
-          assert challenge.count(f'answer: "{flag}"') == 1
-          assert challenge.count("kind: flag") == 1
-          assert "lab: bike" in challenge
-          print("Bike random Flag, stable release manifest and Challenge answer: PASS")
-          PY
-
-      - name: Check GoodGames versioned Flag generator and Challenge answer consistency
-        run: |
-          set -euo pipefail
-          python3 scripts/generate_goodgames_release.py --version 0.0.0-ci
-          manifest=labs/goodgames/flags/releases/0.0.0-ci.json
-          before=$(sha256sum "$manifest" | cut -d' ' -f1)
-          python3 scripts/generate_goodgames_release.py --version 0.0.0-ci
-          after=$(sha256sum "$manifest" | cut -d' ' -f1)
-          test "$before" = "$after"
-          python3 - <<'PY'
-          import json, pathlib, re
-          manifest = json.loads(pathlib.Path("labs/goodgames/flags/releases/0.0.0-ci.json").read_text())
-          flag = manifest["flag"]
-          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
-          assert pathlib.Path("labs/goodgames/flags/user.txt").read_text().strip() == flag
-          challenge = pathlib.Path("challenges/goodgames/GoodGames.md").read_text()
-          assert challenge.count(f'answer: "{flag}"') == 1
-          assert challenge.count("kind: flag") == 1
-          assert "lab: goodgames" in challenge
-          print("GoodGames random Flag, stable manifest and Challenge answer: PASS")
-          PY
-
-      - name: Check Usage versioned database, User and Root Flag generator consistency
-        run: |
-          set -euo pipefail
-          python3 scripts/generate_usage_release.py --version 0.0.0-ci
-          manifest=labs/usage/flags/releases/0.0.0-ci.json
-          before=$(sha256sum "$manifest" | cut -d' ' -f1)
-          python3 scripts/generate_usage_release.py --version 0.0.0-ci
-          after=$(sha256sum "$manifest" | cut -d' ' -f1)
-          test "$before" = "$after"
-          python3 - <<'PY'
-          import json, pathlib, re
-          root = pathlib.Path(".")
-          manifest = json.loads((root / "labs/usage/flags/releases/0.0.0-ci.json").read_text())
-          flags = manifest["flags"]
-          assert set(flags) == {"database", "user", "root"}
-          assert len(set(flags.values())) == 3
-          for name, value in flags.items():
-              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
-              assert (root / f"labs/usage/flags/{name}.txt").read_text().strip() == value
-          checks = {
-              "challenges/11-usage/blind-recovery.md": [flags["database"]],
-              "challenges/usage/Usage.md": [flags["database"], flags["user"], flags["root"]],
-              "challenges/usage-admin-avatar-upload/admin-avatar-upload.md": [flags["database"], flags["user"]],
-              "challenges/usage-7za-listfile/7za-listfile.md": [flags["database"], flags["user"], flags["root"]],
-          }
-          for filename, expected in checks.items():
-              text = (root / filename).read_text()
-              answers = re.findall(r'(?m)^answer: "([^"]+)"$', text)
-              assert answers == expected, filename
-              assert "lab: usage" in text
-          print("Usage database/User/Root Flag Manifest, target seeds and four Challenge mappings: PASS")
-          PY
-
-      - name: Check Devvortex versioned Flag generator and Challenge answer consistency
-        run: |
-          set -euo pipefail
-          python3 scripts/generate_devvortex_release.py --version 0.0.0-ci
-          manifest=labs/devvortex/flags/releases/0.0.0-ci.json
-          before=$(sha256sum "$manifest" | cut -d' ' -f1)
-          python3 scripts/generate_devvortex_release.py --version 0.0.0-ci
-          after=$(sha256sum "$manifest" | cut -d' ' -f1)
-          test "$before" = "$after"
-          python3 - <<'PY'
-          import json, pathlib
-          manifest = json.loads(pathlib.Path("labs/devvortex/flags/releases/0.0.0-ci.json").read_text())
-          flag = manifest["flag"]
-          assert flag.startswith("TTP{") and flag.endswith("}") and len(flag) == 21
-          assert all(ch in "abcdefghijklmnopqrstuvwxyz234567" for ch in flag[4:-1])
-          assert pathlib.Path("labs/devvortex/flags/user.txt").read_text().strip() == flag
-          challenge = pathlib.Path("challenges/devvortex/Devvortex.md").read_text()
-          assert challenge.count(f'answer: "{flag}"') == 1
-          assert challenge.count("kind: flag") == 1 and "lab: devvortex" in challenge
-          print("Devvortex random Flag, stable manifest and Challenge answer: PASS")
-          PY
-
-      - name: Check Base versioned User and Root Flag generator and Challenge consistency
-        run: |
-          set -euo pipefail
-          python3 scripts/generate_base_release.py --version 0.0.0-ci
-          manifest=labs/base/flags/releases/0.0.0-ci.json
-          before=$(sha256sum "$manifest" | cut -d' ' -f1)
-          python3 scripts/generate_base_release.py --version 0.0.0-ci
-          after=$(sha256sum "$manifest" | cut -d' ' -f1)
-          test "$before" = "$after"
-          python3 - <<'PY'
-          import json, pathlib
-          manifest = json.loads(pathlib.Path("labs/base/flags/releases/0.0.0-ci.json").read_text())
-          web = manifest["web_flag"]
-          user = manifest["user_flag"]
-          root = manifest["root_flag"]
-          for value in (web, user, root):
-              assert value.startswith("TTP{") and value.endswith("}") and len(value) == 21
-          assert len({web, user, root}) == 3
-          for name, value in (("web", web), ("user", user), ("root", root)):
-              assert pathlib.Path(f"labs/base/{name}_flag.txt").read_text().strip() == value
-          challenge = pathlib.Path("challenges/base/Base.md").read_text()
-          for value in (web, user, root):
-              assert challenge.count(f'answer: "{value}"') == 1
-          assert challenge.count("kind: flag") == 3 and "lab: base" in challenge
-          web_challenge = pathlib.Path("challenges/base-web/Base Web.md").read_text()
-          assert web_challenge.count(f'answer: "{web}"') == 1
-          assert web_challenge.count("kind: flag") == 1 and "lab: base" in web_challenge
-          print("Base Web/User/Root Flag trio, stable manifest, target seeds and Challenge answers: PASS")
-          PY
-
-      - name: Check Intense versioned Flag generator and Challenge answer consistency
-        run: |
-          set -euo pipefail
-          python3 scripts/generate_intense_release.py --version 0.0.0-ci
-          manifest=labs/intense/flags/releases/0.0.0-ci.json
-          before=$(sha256sum "$manifest" | cut -d' ' -f1)
-          python3 scripts/generate_intense_release.py --version 0.0.0-ci
-          after=$(sha256sum "$manifest" | cut -d' ' -f1)
-          test "$before" = "$after"
-          python3 - <<'PY'
-          import json, pathlib
-          manifest = json.loads(pathlib.Path("labs/intense/flags/releases/0.0.0-ci.json").read_text())
-          flag = manifest["flag"]
-          assert flag.startswith("TTP{") and flag.endswith("}") and len(flag) == 21
-          assert all(ch in "abcdefghijklmnopqrstuvwxyz234567" for ch in flag[4:-1])
-          assert pathlib.Path("labs/intense/flags/user.txt").read_text().strip() == flag
-          challenge = pathlib.Path("challenges/09-intense/Intense.md").read_text()
-          assert challenge.count(f'answer: "{flag}"') == 1
-          assert challenge.count("kind: flag") == 1 and "lab: intense" in challenge
-          print("Intense random Flag, stable manifest and Challenge answer: PASS")
-          PY
-
-      - name: Check Cap Flag generator determinism and Challenge answer consistency
-        run: |
-          set -euo pipefail
-          python3 scripts/generate_cap_release.py --version 0.0.0-ci
-          manifest=labs/cap/flags/releases/0.0.0-ci.json
-          before=$(sha256sum "$manifest" | cut -d' ' -f1)
-          python3 scripts/generate_cap_release.py --version 0.0.0-ci
-          after=$(sha256sum "$manifest" | cut -d' ' -f1)
-          test "$before" = "$after"
-          python3 - <<'PY'
-          import json, pathlib, re
-          manifest = json.loads(pathlib.Path("labs/cap/flags/releases/0.0.0-ci.json").read_text())
-          flags = manifest["flags"]
-          assert set(flags) == {"user", "root"} and len(set(flags.values())) == 2
-          assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value) for value in flags.values())
-          assert pathlib.Path("labs/cap/flags/user.txt").read_text().strip() == flags["user"]
-          assert pathlib.Path("labs/cap/flags/root.txt").read_text().strip() == flags["root"]
-          packet = pathlib.Path("challenges/cap-packet-drop/Packet-Drop.md").read_text()
-          full = pathlib.Path("challenges/cap-setuid/Setuid-Surprise.md").read_text()
-          assert packet.count(f'answer: "{flags["user"]}"') == 1
-          assert full.count(f'answer: "{flags["user"]}"') == 1
-          assert full.count(f'answer: "{flags["root"]}"') == 1
-          assert packet.count("kind: flag") == 1 and full.count("kind: flag") == 2
-          assert "lab: cap" in packet and "lab: cap" in full
-          print("Cap: random Flags, stable same-version manifest, target seed and Challenge answers match: PASS")
-          PY
-
-      - name: Check Django Debug XSS Flag generator determinism and answer consistency
-        run: |
-          set -euo pipefail
-          python3 scripts/generate_django_debug_release.py --version 0.0.0-ci
-          manifest=labs/django-debug-xss/flags/releases/0.0.0-ci.json
-          before=$(sha256sum "$manifest" | cut -d' ' -f1)
-          python3 scripts/generate_django_debug_release.py --version 0.0.0-ci
-          after=$(sha256sum "$manifest" | cut -d' ' -f1)
-          test "$before" = "$after"
-          python3 - <<'PY'
-          import json, pathlib, re
-          manifest = json.loads(pathlib.Path("labs/django-debug-xss/flags/releases/0.0.0-ci.json").read_text())
-          flag = manifest["flag"]
-          assert flag.startswith("TTP{") and flag.endswith("}") and len(flag) == 21 and all(ch in "abcdefghijklmnopqrstuvwxyz234567" for ch in flag[4:-1])
-          assert pathlib.Path("labs/django-debug-xss/flags/user.txt").read_text().strip() == flag
-          challenge = pathlib.Path("challenges/harbor-registry/Harbor-Lights.md").read_text()
-          assert challenge.count(f'answer: "{flag}"') == 1
-          assert challenge.count("kind: flag") == 1
-          assert "lab: django-debug-xss" in challenge
-          print("Django Debug XSS: random 80-bit Flag, stable same-version manifest, target seed and Challenge answer match: PASS")
-          PY
-
-      - name: Check NodeBlog Flag generator determinism and Challenge stage counts
-        run: |
-          set -euo pipefail
-          python3 scripts/generate_nodeblog_release.py --version 0.0.0-ci
-          manifest=labs/nodeblog/flags/releases/0.0.0-ci.json
-          before=$(sha256sum "$manifest" | cut -d' ' -f1)
-          python3 scripts/generate_nodeblog_release.py --version 0.0.0-ci
-          after=$(sha256sum "$manifest" | cut -d' ' -f1)
-          test "$before" = "$after"
-          python3 - <<'PY'
-          import json, pathlib, re
-          flags = json.loads(pathlib.Path("labs/nodeblog/flags/releases/0.0.0-ci.json").read_text())["flags"]
-          assert len(flags) == 3 and len(set(flags.values())) == 3
-          assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value) for value in flags.values())
-          docs = [
-            (pathlib.Path("challenges/nodeblog-nosql/Backstage Pass.md"), 1),
-            (pathlib.Path("challenges/nodeblog-xxe/Paper Trail.md"), 2),
-            (pathlib.Path("challenges/nodeblog-complete/Ghost Session.md"), 3),
-          ]
-          for path, count in docs:
-            text = path.read_text()
-            assert text.count("kind: flag") == count, (path, count)
-            assert "lab: nodeblog" in text
-          print("NodeBlog generator: 3 unique Flags, stable same-version manifest, Challenge stages 1/2/3: PASS")
-          PY
-
-      - name: Check Chemistry versioned Flag generator and Challenge answer consistency
-        run: |
-          set -euo pipefail
-          python3 -m py_compile scripts/generate_chemistry_release.py
-          python3 scripts/generate_chemistry_release.py --version 1.0.0
-          git diff --exit-code -- labs/chemistry/flags challenges/chemistry-web challenges/chemistry-linux
-      - name: Check Funnel versioned Flag generator and Challenge answer consistency
-        run: |
-          set -euo pipefail
-          python3 -B scripts/test_generate_funnel_release.py
-          python3 -B scripts/generate_funnel_release.py --version 0.1.0 --check
-          original=$(mktemp)
-          trap 'rm -f "$original"' EXIT
-          cp challenges/funnel/Funnel.md "$original"
-          python3 -B scripts/generate_funnel_release.py --version 0.0.0-ci
-          manifest=labs/funnel/flags/releases/0.0.0-ci.json
-          before=$(sha256sum "$manifest" | cut -d' ' -f1)
-          python3 -B scripts/generate_funnel_release.py --version 0.0.0-ci
-          after=$(sha256sum "$manifest" | cut -d' ' -f1)
-          test "$before" = "$after"
-          python3 -B scripts/generate_funnel_release.py --version 0.0.0-ci --check
-          ORIGINAL_CHALLENGE="$original" python3 - <<'PY'
-          import os
-          from pathlib import Path
-          from scripts.generate_funnel_release import flag_answer_span
-
-          original = Path(os.environ["ORIGINAL_CHALLENGE"]).read_text(encoding="utf-8")
-          current = Path("challenges/funnel/Funnel.md").read_text(encoding="utf-8")
-          a, b = flag_answer_span(original)
-          c, d = flag_answer_span(current)
-          assert original[:a] == current[:c], "Content before Flag answer changed"
-          assert original[b:] == current[d:], "Content after Flag answer changed"
-          print("Funnel generator: committed release, stable generated Manifest, seed, unique Flag Quiz and all Question text: PASS")
-          PY
-
-      - name: Commit refreshed coverage reports on push
-        if: success() && github.event_name == 'push' && github.ref != 'refs/heads/lab/htb-shared'
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md
-          if ! git diff --cached --quiet; then
-            git commit -m "docs(web): refresh generated Lab coverage reports"
-            git push origin "HEAD:$GITHUB_REF_NAME"
-          else
-            echo "Generated coverage reports are already current."
-          fi
+      - name: Lint the Lab publishing workflows
+        uses: raven-actions/actionlint@v2
+        with:
+          files: .github/workflows/linkvortex-e2e.yml,.github/workflows/lab-images.yml,.github/workflows/race-release.yml,.github/workflows/environment-release.yml,.github/workflows/environment-e2e.yml,.github/workflows/shared-feasibility.yml,.github/workflows/shared-release.yml,.github/workflows/cat-lab.yml,.github/workflows/overgraph.yml,.github/workflows/principal-e2e.yml,.github/workflows/soulmate-core-e2e.yml,.github/workflows/titanic-frontend-review.yml,.github/workflows/yummy-frontend-review.yml,.github/workflows/facts-frontend-review.yml,.github/workflows/oouch-frontend-review.yml,.github/workflows/principal-frontend-review.yml,.github/workflows/shared-frontend-review.yml

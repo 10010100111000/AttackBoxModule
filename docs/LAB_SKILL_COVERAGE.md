@@ -9,11 +9,11 @@
 
 ## Overall coverage
 
-- **93** Labs in the current catalog: **89 Web Labs** and **4 non-Web/service Labs**.
-- **86 / 89** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
+- **94** Labs in the current catalog: **90 Web Labs** and **4 non-Web/service Labs**.
+- **87 / 90** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
-- **102 / 223** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **288** passing Lab-to-skill mappings across those 102 skills.
+- **103 / 223** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
+- **296** passing Lab-to-skill mappings across those 103 skills.
 - **27 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
@@ -22,13 +22,13 @@
 
 | Topic | Verified skills | Labs containing verified skills |
 |---|---:|---|
-| SQL injection (`sqli`) | 12 / 15 | `cat`、`cronos`、`gavel`、`goodgames`、`health`、`intense`、`magic`、`metatwo`、`pc`、`pebbles`、`shared`、`soccer`、`trick`、`union`、`usage`、`validation`、`yummy`、`zipping` |
-| Authentication vulnerabilities (`auth_session`) | 6 / 11 | `base`、`devvortex`、`environment`、`facts`、`horizontall`、`htb-cozyhosting`、`intense`、`nocturnal`、`previous`、`previse`、`race`、`shoppy`、`soulmate`、`timing` |
-| Path traversal (`file_read`) | 8 / 9 | `alert`、`broscience`、`caption`、`code`、`forge`、`friendzone`、`guardian`、`imagery`、`inject`、`intense`、`overgraph`、`pilgrimage`、`pollution`、`previous`、`timing`、`titanic`、`trick`、`updown`、`variatype`、`yummy`、`zipping` |
+| SQL injection (`sqli`) | 12 / 15 | `cat`、`cronos`、`gavel`、`goodgames`、`health`、`intense`、`magic`、`metatwo`、`pc`、`pebbles`、`shared`、`soccer`、`socket-agile`、`trick`、`union`、`usage`、`validation`、`yummy`、`zipping` |
+| Authentication vulnerabilities (`auth_session`) | 6 / 11 | `base`、`devvortex`、`environment`、`facts`、`horizontall`、`htb-cozyhosting`、`intense`、`nocturnal`、`previous`、`previse`、`race`、`shoppy`、`socket-agile`、`soulmate`、`timing` |
+| Path traversal (`file_read`) | 8 / 9 | `alert`、`broscience`、`caption`、`code`、`forge`、`friendzone`、`guardian`、`imagery`、`inject`、`intense`、`overgraph`、`pilgrimage`、`pollution`、`previous`、`socket-agile`、`timing`、`titanic`、`trick`、`updown`、`variatype`、`yummy`、`zipping` |
 | OS command injection (`command_injection`) | 5 / 7 | `broscience`、`caption`、`cronos`、`crossfit`、`down`、`environment`、`horizontall`、`htb-cozyhosting`、`htb-headless`、`imagery`、`inject`、`magic`、`mailroom`、`networked`、`nocturnal`、`oouch`、`openadmin`、`photobomb`、`postman`、`precious`、`previse`、`sau`、`shocker`、`union`、`variatype` |
 | Business logic vulnerabilities (`business_logic`) | 2 / 6 | `delivery`、`timing` |
-| Information disclosure (`information_disclosure`) | 5 / 7 | `artificial`、`boardlight`、`broscience`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`crossfit`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`forgot`、`friendzone`、`greenhorn`、`guardian`、`hacknet`、`health`、`horizontall`、`htb-cozyhosting`、`htb-time`、`linkvortex`、`magic`、`mailroom`、`metatwo`、`networked`、`nocturnal`、`oouch`、`outbound`、`pc`、`perfection`、`pilgrimage`、`postman`、`previse`、`principal`、`race`、`shared`、`shoppy`、`soulmate`、`stocker`、`timing`、`titanic`、`variatype` |
-| Access control (`idor`) | 4 / 7 | `cap`、`era`、`facts`、`guardian`、`ledger`、`nocturnal` |
+| Information disclosure (`information_disclosure`) | 5 / 7 | `artificial`、`boardlight`、`broscience`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`crossfit`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`forgot`、`friendzone`、`greenhorn`、`guardian`、`hacknet`、`health`、`horizontall`、`htb-cozyhosting`、`htb-time`、`linkvortex`、`magic`、`mailroom`、`metatwo`、`networked`、`nocturnal`、`oouch`、`outbound`、`pc`、`perfection`、`pilgrimage`、`postman`、`previse`、`principal`、`race`、`shared`、`shoppy`、`socket-agile`、`soulmate`、`stocker`、`timing`、`titanic`、`variatype` |
+| Access control (`idor`) | 4 / 7 | `cap`、`era`、`facts`、`guardian`、`ledger`、`nocturnal`、`socket-agile` |
 | File upload vulnerabilities (`file_upload`) | 6 / 8 | `base`、`environment`、`greenhorn`、`magic`、`networked`、`nibbles`、`soccer`、`soulmate`、`updown`、`usage`、`variatype`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
 | Server-side request forgery (SSRF) (`ssrf`) | 5 / 9 | `caption`、`down`、`editorial`、`forge`、`health`、`jarmis`、`overgraph`、`sau` |
@@ -41,7 +41,7 @@
 | Cross-origin resource sharing (CORS) (`cors`) | 1 / 5 | `crossfit`、`mailroom` |
 | Clickjacking (`clickjacking`) | 0 / 4 | — |
 | DOM-based vulnerabilities (`dom_vulnerabilities`) | 2 / 8 | `overgraph` |
-| WebSockets (`websockets`) | 1 / 5 | `soccer` |
+| WebSockets (`websockets`) | 2 / 5 | `soccer`、`socket-agile` |
 | Insecure deserialization (`deserialization`) | 5 / 7 | `artificial`、`broscience`、`hacknet`、`horizontall`、`htb-time`、`nodeblog`、`outbound` |
 | Web LLM attacks (`web_llm`) | 0 / 6 | — |
 | GraphQL API vulnerabilities (`graphql`) | 2 / 6 | `overgraph` |
@@ -138,6 +138,7 @@
 | **shocker** | command_injection, exposed_interface | 与 CGI 之外的命令参数注入不同 | `command_injection.shellshock` | — | E2E 通过 |
 | **shoppy** | nosql, auth_session, information_disclosure | Demonstrates string-concatenated MongoDB $where JavaScript expression injection (distinct from JSON operator injection in Stocker) and post-auth data export leakage. | `nosql.syntax-injection`<br>`auth_session.login-bypass`<br>`information_disclosure.authenticated-private-resource` | — | E2E 通过 |
 | **soccer** | websockets, sqli, file_upload | Combines a genuine third-party PHP file manager foothold with virtual-host discovery and a non-HTTP WebSocket boolean-blind SQLi oracle. One Web Flag in a real MariaDB account record; no artificial intermediate Flags. | `websockets.blind-sqli`<br>`sqli.boolean-blind`<br>`file_upload.unrestricted-upload` | — | E2E 通过 |
+| **socket-agile** | sqli, file_read, idor, websockets, information_disclosure, auth_session, service_pivot | Combines two source-reviewed HTB application environments into one target to teach cross-application credential reuse, multiple independent authorization/file-disclosure paths, Werkzeug debugger PIN reconstruction and console RCE, and a multi-identity Linux chain. The combined chain is a TTP teaching adaptation, not a claim about either original machine. | `sqli.union`<br>`websockets.message-injection`<br>`file_read.path-traversal`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential`<br>`auth_session.middleware-authorization-bypass`<br>`service_pivot.ssh-credential`<br>`service_pivot.ssh-tunneling`<br>`service_pivot.sudoedit-cve-2023-22809`<br>`service_pivot.cron-privilege-escalation`<br>`idor.direct-object-access`<br>`file_read.file-to-rce` | `websockets.ws-recon` | E2E 通过 |
 | **soulmate** | auth_session, file_upload, information_disclosure, service_pivot | 真实文件传输管理服务与 Web 应用共享宿主文件系统的边界：认证绕过、VFS 映射、PHP 上传、服务配置凭据复用、SSH 隧道与 Erlang SSH 预认证 RCE。 | `auth_session.login-bypass`<br>`file_upload.put-method`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
 | **stocker** | nosql, xss, information_disclosure | Adds a genuine MongoDB operator-authentication scenario and server-side Chromium document-rendering/file-disclosure chain to the Web curriculum. | `nosql.operator-auth-bypass`<br>`xss.stored`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **strutted** | file_upload, service_pivot, command_injection | 真实 Struts 文件上传漏洞与 sudo tcpdump 权限边界；目前按分阶段验证记录，不把独立阶段冒称完整链 | — | `file_upload.path-override`<br>`service_pivot.ssh-credential` | E2E 通过 |
