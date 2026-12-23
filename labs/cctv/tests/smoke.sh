@@ -51,6 +51,13 @@ docker exec --user sa_mark "$CONTAINER" test ! -r /root/root.txt
 test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /usr/local/sbin/cctv-entrypoint)" = "root:root:700"
 test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /usr/local/sbin/cctv-mysql-runner)" = "root:root:700"
 test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /usr/local/sbin/cctv-zoneminder-runner)" = "root:root:700"
+docker exec "$CONTAINER" test ! -e /opt/zoneminder
+docker exec "$CONTAINER" test ! -e /opt/motioneye-src
+docker exec "$CONTAINER" test ! -x /usr/bin/gcc
+docker exec "$CONTAINER" test ! -x /usr/bin/g++
+docker exec "$CONTAINER" test ! -x /usr/bin/cmake
+docker exec "$CONTAINER" test ! -x /usr/bin/git
+docker exec "$CONTAINER" test ! -x /usr/bin/pip3
 docker exec "$CONTAINER" test -f /var/lib/cctv/db-initialized
 docker exec "$CONTAINER" sh -c "getcap /usr/bin/tcpdump > /tmp/cctv-tcpdump-cap.txt"
 docker exec "$CONTAINER" grep -q 'cap_net_raw=eip' /tmp/cctv-tcpdump-cap.txt

@@ -12,6 +12,14 @@ ARG MOTIONEYE_TAG=0.43.1b4
 ARG MOTIONEYE_COMMIT=616a5b198f77f97a08f2f2b954dcb1c0428431fb
 ARG MEDIAMTX_VERSION=v1.12.3
 
+
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+COPY config/ /opt/cctv/config/
+COPY scripts/ /opt/cctv/scripts/
+COPY site/ /var/www/securevision/
+COPY flags/ /opt/cctv/flags/
+
 RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
  && chmod 0755 /usr/sbin/policy-rc.d \
  && apt-get update \
@@ -37,64 +45,25 @@ RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
       libnumber-bytes-human-perl libfile-slurp-perl libdatetime-perl \
       liburi-encode-perl libio-socket-ssl-perl libimage-info-perl \
       libio-interface-perl libmodule-load-conditional-perl libnet-ssleay-perl unzip \
+ && bash /opt/cctv/scripts/build-components.sh \
+ && manual_packages="" \
+ && while IFS= read -r package; do \
+      case "$package" in \
+        *-dev|*-dev:*|build-essential|cmake|cmake-data|git|git-man|pkg-config|pkgconf|python3-dev|python3-pip|python3-pip-whl|python3-setuptools-whl|python3-wheel-whl|python3-venv|python3.12-venv|python3-setuptools|python3-wheel|gcc|gcc-*|g++|g++-*|cpp|cpp-*|binutils|binutils-*|make|dpkg-dev|wget|unzip) ;; \
+        *) manual_packages="$manual_packages $package" ;; \
+      esac; \
+    done < <(dpkg-query -W -f='${binary:Package}\n') \
+ && if [ -n "$manual_packages" ]; then apt-mark manual $manual_packages >/dev/null; fi \
+ && dev_packages="$(dpkg-query -W -f='${binary:Package}\n' | grep -E -- '-dev(:[^[:space:]]+)?$' || true)" \
+ && purge_packages="" \
+ && for package in build-essential cmake cmake-data git git-man pkg-config pkgconf python3-dev python3-pip python3-pip-whl python3-setuptools-whl python3-wheel-whl python3-venv python3.12-venv python3-setuptools python3-wheel gcc g++ cpp binutils make dpkg-dev wget unzip; do \
+      if dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null | grep -qx installed; then purge_packages="$purge_packages $package"; fi; \
+    done \
+ && if [ -n "$dev_packages" ] || [ -n "$purge_packages" ]; then apt-get purge -y $dev_packages $purge_packages; fi \
+ && apt-get autoremove --purge -y \
  && rm -f /usr/sbin/policy-rc.d \
- && rm -rf /var/lib/apt/lists/*
-
-RUN git clone --depth 1 --branch "${ZM_TAG}" --recurse-submodules https://github.com/ZoneMinder/zoneminder.git /opt/zoneminder \
- && test "$(git -C /opt/zoneminder rev-parse HEAD)" = "${ZM_COMMIT}" \
- && cmake -S /opt/zoneminder -B /opt/zoneminder/build \
-      -DCMAKE_BUILD_TYPE=Release \
-      -DCMAKE_INSTALL_PREFIX=/usr \
-      -DZM_DB_TYPE=mysql \
-      -DZM_DB_HOST=localhost \
-      -DZM_DB_NAME=zm \
-      -DZM_DB_USER=zmuser \
-      -DZM_DB_PASS=zmpass \
-      -DZM_WEB_USER=www-data \
-      -DZM_WEB_GROUP=www-data \
-      -DZM_CONFIG_DIR=/etc/zm \
-      -DZM_CONFIG_SUBDIR=/etc/zm/conf.d \
-      -DZM_RUNDIR=/run/zm \
-      -DZM_SOCKDIR=/run/zm \
-      -DZM_TMPDIR=/var/tmp/zm \
-      -DZM_LOGDIR=/var/log/zm \
-      -DZM_CACHEDIR=/var/cache/zoneminder \
-      -DZM_CONTENTDIR=/var/lib/zoneminder \
-      -DZM_NO_X10=ON \
- && cmake --build /opt/zoneminder/build --parallel 2 \
- && cmake --install /opt/zoneminder/build \
- && cp /opt/zoneminder/distros/ubuntu2004/conf/apache2/zoneminder.conf /etc/apache2/conf-available/zoneminder.conf \
- && rm -rf /opt/zoneminder
-
-RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
- && chmod 0755 /usr/sbin/policy-rc.d \
- && curl -fsSL "https://github.com/Motion-Project/motion/releases/download/${MOTION_TAG}/noble_motion_4.7.1-1_amd64.deb" -o /tmp/motion.deb \
- && echo "${MOTION_SHA256}  /tmp/motion.deb" | sha256sum -c - \
- && apt-get update \
- && apt-get install -y --no-install-recommends /tmp/motion.deb \
- && rm -f /usr/sbin/policy-rc.d /tmp/motion.deb \
- && rm -rf /var/lib/apt/lists/*
-
-RUN git clone --depth 1 --branch "${MOTIONEYE_TAG}" https://github.com/motioneye-project/motioneye.git /opt/motioneye-src \
- && test "$(git -C /opt/motioneye-src rev-parse HEAD)" = "${MOTIONEYE_COMMIT}" \
- && python3 -m venv /opt/motioneye-venv \
- && /opt/motioneye-venv/bin/pip install --no-cache-dir --upgrade pip setuptools wheel \
- && /opt/motioneye-venv/bin/pip install --no-cache-dir /opt/motioneye-src \
- && rm -rf /opt/motioneye-src \
- && install -d -o root -g root -m 0755 /etc/motioneye /var/lib/motioneye /var/log/motioneye /run/motioneye
-
-RUN curl -fsSL "https://github.com/bluenviron/mediamtx/releases/download/${MEDIAMTX_VERSION}/mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz" -o /tmp/mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz \
- && curl -fsSL "https://github.com/bluenviron/mediamtx/releases/download/${MEDIAMTX_VERSION}/mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz.sha256sum" -o /tmp/mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz.sha256sum \
- && cd /tmp \
- && sha256sum -c mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz.sha256sum \
- && tar -xzf mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz mediamtx \
- && install -m 0755 mediamtx /usr/local/bin/mediamtx \
- && rm -f /tmp/mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz /tmp/mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz.sha256sum /tmp/mediamtx
-
-COPY config/ /opt/cctv/config/
-COPY scripts/ /opt/cctv/scripts/
-COPY site/ /var/www/securevision/
-COPY flags/ /opt/cctv/flags/
+ && apt-get clean \
+ && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /root/.cache
 
 RUN groupadd --gid 2000 mark \
  && useradd --uid 2000 --gid 2000 --create-home --shell /bin/bash mark \
