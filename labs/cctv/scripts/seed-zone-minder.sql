@@ -15,8 +15,8 @@ SET `Password` = '$2y$10$cmytVWFRnt1XfqsItsJRVe/ApxWxcIFQcURnm5N.rhlULwM0jrtbm',
 WHERE `Username` = 'admin';
 
 INSERT INTO Users (
-  Username, Password, Name, Email, Enabled, Stream, Events, Control,
-  Monitors, Groups, Devices, Snapshots, System, TokenMinExpiry, APIEnabled, HomeView
+  `Username`, `Password`, `Name`, `Email`, `Enabled`, `Stream`, `Events`, `Control`,
+  `Monitors`, `Groups`, `Devices`, `Snapshots`, `System`, `TokenMinExpiry`, `APIEnabled`, `HomeView`
 )
 VALUES
 (
@@ -57,8 +57,8 @@ VALUES
 );
 
 INSERT INTO Monitors (
-  Name, Notes, Type, Function, Enabled, Path, Width, Height,
-  Protocol, Method, Host, Port, SubPath, Colours, Palette, Orientation
+  `Name`, `Notes`, `Type`, `Function`, `Enabled`, `Path`, `Width`, `Height`,
+  `Protocol`, `Method`, `Host`, `Port`, `SubPath`, `Colours`, `Palette`, `Orientation`
 )
 VALUES (
   'CAM 01',
@@ -80,9 +80,9 @@ VALUES (
 );
 
 INSERT INTO Events (
-  MonitorId, Name, Cause, StartDateTime, EndDateTime,
-  Width, Height, Length, Frames, AlarmFrames, TotScore, AvgScore, MaxScore,
-  Archived, Videoed, Uploaded, Emailed, Messaged, Executed, Notes, StateId
+  `MonitorId`, `Name`, `Cause`, `StartDateTime`, `EndDateTime`,
+  `Width`, `Height`, `Length`, `Frames`, `AlarmFrames`, `TotScore`, `AvgScore`, `MaxScore`,
+  `Archived`, `Videoed`, `Uploaded`, `Emailed`, `Messaged`, `Executed`, `Notes`, `StateId`
 )
 VALUES
 (
@@ -155,16 +155,16 @@ VALUES
   1
 );
 
-INSERT INTO Tags (Name)
+INSERT INTO Tags (`Name`)
 VALUES ('Migration Review');
 
-INSERT INTO Events_Tags (TagId, EventId, AssignedBy)
+INSERT INTO Events_Tags (`TagId`, `EventId`, `AssignedBy`)
 SELECT T.Id, E.Id, 1
 FROM Tags AS T
 JOIN Events AS E ON E.Name IN ('Front Entrance Motion Review', 'Reception Activity')
 WHERE T.Name = 'Migration Review';
 
-INSERT INTO Event_Data (EventId, MonitorId, FrameId, Timestamp, Data)
+INSERT INTO Event_Data (`EventId`, `MonitorId`, `FrameId`, `Timestamp`, `Data`)
 SELECT E.Id, E.MonitorId, 1, NOW(3), 'TTP{cctv_web_monitor_notes_8e4d6f2a}'
 FROM Events AS E
 WHERE E.Name = 'Archived maintenance review';
