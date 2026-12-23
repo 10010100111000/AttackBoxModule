@@ -44,7 +44,7 @@ $exit = 0;
 exec('/usr/bin/pandora_backup 2>&1', $output, $exit);
 echo implode("\n", $output) . "\nexit=" . $exit . "\n";
 PHP
-curl -fsS -H 'Host: pandora.panda.ttp' http://127.0.0.1:18080/pandora_console/ci-mpm-itk.php > "$tmp/web-output"
+docker exec "$container" curl -fsS -H 'Host: pandora.panda.ttp' http://127.0.0.1/pandora_console/ci-mpm-itk.php > "$tmp/web-output"
 grep -F 'request uid=1000' "$tmp/web-output"
 grep -F 'request gid=1000' "$tmp/web-output"
 grep -F 'web Seccomp=2' "$tmp/web-output"
