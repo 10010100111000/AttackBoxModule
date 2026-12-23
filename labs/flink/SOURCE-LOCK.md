@@ -32,6 +32,20 @@ No Flink 2.0.0 CVE is used. The foothold is the deliberately exposed job-submiss
 ## Evidence conflict and scope
 The December 2025 video summary says its second JAR sets SUID on /bin/bash. The November 2026 written walkthrough instead describes a second reverse-shell JAR and verifies root before reading proof.txt. These accounts agree on the essential boundary: a second user-controlled JAR is executed through the sudo-authorized Flink CLI as root. The reconstruction uses an external root-shell callback and does not add a SUID side effect, because that extra side effect is not consistently documented across the independent sources.
 
+## Flink 2.0 execution-context verification
+
+The upstream source confirms the two different execution identities used by the original chain:
+
+- Dashboard submission: `JarRunHandler` creates a `PackagedProgram` and delegates to `DetachedApplicationRunner`. The runner calls `ClientUtils.executeProgram` with `WebSubmissionExecutorServiceLoader` and `EmbeddedExecutor`. The uploaded JAR main method is therefore invoked by the running JobManager process, which this Lab runs as `david`.
+- Sudo CLI: `DefaultCLI.toConfiguration` selects `RemoteExecutor` for the ordinary `flink run` command. `CliFrontend.executeProgram` calls `ClientUtils.executeProgram` in the CLI process. The second JAR main method is invoked by the local CLI process before its Flink pipeline is submitted to the already-running cluster. When the CLI is invoked through sudo, that main method runs as root; the submitted pipeline still executes on the david-owned cluster.
+
+Relevant upstream Flink 2.0 source:
+- https://github.com/apache/flink/blob/release-2.0/flink-runtime-web/src/main/java/org/apache/flink/runtime/webmonitor/handlers/JarRunHandler.java
+- https://github.com/apache/flink/blob/release-2.0/flink-clients/src/main/java/org/apache/flink/client/deployment/application/DetachedApplicationRunner.java
+- https://github.com/apache/flink/blob/release-2.0/flink-clients/src/main/java/org/apache/flink/client/deployment/application/executors/EmbeddedExecutor.java
+- https://github.com/apache/flink/blob/release-2.0/flink-clients/src/main/java/org/apache/flink/client/cli/DefaultCLI.java
+- https://github.com/apache/flink/blob/release-2.0/flink-clients/src/main/java/org/apache/flink/client/cli/CliFrontend.java
+
 ## Explicitly unconfirmed facts
 The public sources do not expose the original VM disk, exact Linux distribution, complete Flink config.yaml, or original service startup scripts. The username david is evidenced by the sudo path and walkthrough. The local execution target is a reconstruction setting to make the observed root execution through the CLI testable; it is not claimed to be a recovered original config value. The E2E callback must prove that the CLI job actually executes as UID 0. If it does not, the Lab must remain blocked rather than accepting a simulated result.
 
