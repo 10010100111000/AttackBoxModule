@@ -6,11 +6,13 @@ on:
       - ".github/workflows/**"
       - "catalog/web-curriculum.json"
       - "scripts/validate_web_workflow_refs.py"
+      - "scripts/validate_ci_isolation.rb"
   pull_request:
     paths:
       - ".github/workflows/**"
       - "catalog/web-curriculum.json"
       - "scripts/validate_web_workflow_refs.py"
+      - "scripts/validate_ci_isolation.rb"
   workflow_dispatch:
 
 permissions:
@@ -24,6 +26,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate Web curriculum workflow references
         run: python3 scripts/validate_web_workflow_refs.py
+      - name: Enforce per-Lab workflow trigger isolation
+        run: ruby scripts/validate_ci_isolation.rb
       - name: Lint every GitHub Actions workflow
         uses: raven-actions/actionlint@v2
         with:
