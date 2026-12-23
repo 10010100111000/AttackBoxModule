@@ -6714,9 +6714,9 @@ Type       : Impersonation
 
 *代码清单 14-24：以普通用户身份请求 S4U2self 令牌*
 
-这里使用带有 `S4U` 参数的 `Get-NtToken` 命令为 *bob* 请求令牌❶。整个过程不需要提供密码。格式化令牌后，可以确认它代表的是 *bob*❷。
+这里使用带有 `S4U` 参数的 `Get-NtToken` 命令为 *bob* 请求令牌❶。整个过程不需要提供密码，但这并不意味着服务可以不经验证就可信地代表任意用户：S4U2self 的调用方必须以服务身份完成相应认证，应用还必须确保所声明的用户确实已经通过其前端身份验证。格式化令牌后，可以确认它代表的是 *bob*❷。
 
-如果 LSA 不对普通调用者返回的 S4U2self 令牌施加限制，就会造成严重的本地安全问题。普通调用者取得的令牌通常为 Identification 模拟级别，只能用于查询身份信息，不能代表该用户访问受保护资源❸。要让受信任调用者取得可用于本地模拟的更高模拟级别，相关 LSA 路径要求 `SeTcbPrivilege`；该特权通常由 LocalSystem 持有。因此，当服务以 LocalSystem 运行并使用计算机账户身份时，传统协议转换委派的相关配置通常设置在该计算机账户上。这里的 `TrustedToAuthForDelegation` 是 KDC 对服务账户签发可转发 S4U2self 票据的策略条件，不会自行授予进程 `SeTcbPrivilege`。
+如果 LSA 不对普通调用者返回的 S4U2self 令牌施加限制，就会造成严重的本地安全问题。普通调用者取得的令牌通常为 Identification 模拟级别，只能用于查询身份信息，不能代表该用户访问受保护资源❸。要让受信任调用者取得可用于本地模拟的更高模拟级别，相关 LSA 路径要求 `SeTcbPrivilege`；该特权通常由 LocalSystem 持有。因此，传统 KCD 的协议转换设置应放在实际承载服务 SPN 的账户上：服务以 LocalSystem 或 NetworkService 运行时，通常是计算机账户；服务以 gMSA 或专用域用户运行时，则应配置对应的服务账户。`TrustedToAuthForDelegation` 只控制 KDC 是否在传统协议转换路径中签发可转发的 S4U2self 票据，不会授予本地进程 `SeTcbPrivilege`；反过来，拥有 `SeTcbPrivilege` 也不会自动为账户配置后端委派目标。
 
 ##### 基于资源的委派
 
@@ -6747,7 +6747,7 @@ ConvertTo-NtSecurityDescriptor | Format-NtSecurityDescriptor -Summary
 
 这里的 *GRAPHITE* 是被信任的前端主体，*alice* 是提供目标服务的资源账户。该配置表达的是允许前端在适用策略下代表用户访问该资源，而不是将资源账户 alice 固定为被代表的用户。使用 `Get-ADUser` 查询时，可以看到目标账户的完整 DN❶。如果进一步提取该属性中的安全描述符并将其格式化，就会看到 DACL 中包含一条针对 *MINERAL\GRAPHITE$* SID 的 ACE❷。
 
-RBCD 的一个重要差异是：前端服务账户不必设置传统协议转换委派所使用的 `TrustedToAuthForDelegation` 标志。常规 S4U2proxy 请求要求作为证据的用户服务票据具有 `Forwardable` 标志；但当请求明确使用 RBCD 的 `PA-PAC-OPTIONS` 标志时，Windows 允许一个受限例外：证据票据可以是 S4U2self 生成的非可转发票据，前提是被代表用户不是敏感账户（PAC 中的 `USER_NOT_DELEGATED` 位未设置）。如果用户设置了“账户敏感且无法委派”，这一例外不适用。它也不意味着任意非可转发票据都可以用于 S4U2proxy。参见 [MS-SFU：Sends S4U2proxy KRB_TGS_REQ](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/ddb2cafd-1f01-4834-b52a-d4a5b34cd960)。
+RBCD 的一个重要差异是：前端服务账户不必设置传统协议转换委派所使用的 `TrustedToAuthForDelegation` 标志；在 RBCD 路径中，KDC 按资源端策略处理协议转换，相当于允许该标志所表达的协议转换能力。常规 S4U2proxy 请求要求作为证据的用户服务票据具有 `Forwardable` 标志；但当请求明确使用 RBCD 的 `PA-PAC-OPTIONS` 标志时，Windows 允许一个受限例外：证据票据可以是 S4U2self 生成的非可转发票据，前提是被代表用户不是敏感账户（PAC 中的 `USER_NOT_DELEGATED` 位未设置）。如果用户设置了“账户敏感且无法委派”，这一例外不适用。它也不意味着任意非可转发票据都可以用于 S4U2proxy。参见 [MS-SFU：Sends S4U2proxy KRB_TGS_REQ](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/ddb2cafd-1f01-4834-b52a-d4a5b34cd960) 和 [Microsoft：Kerberos Constrained Delegation Overview](https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-constrained-delegation-overview)。
 
 作为额外的控制机制，域控制器可在适用 PAC 和访问令牌中加入两个身份断言 SID，以标记身份来源。表 14-2 列出了这两个 SID。
 
