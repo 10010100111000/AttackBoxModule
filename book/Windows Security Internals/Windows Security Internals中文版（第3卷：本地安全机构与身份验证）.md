@@ -4532,23 +4532,23 @@ Version: 10.0.XXXXX.XX
 
 令牌的主要组成部分是一系列标志，这些标志反映了客户端请求的功能、客户端支持的功能以及令牌的哪些部分是有效的。在此例中，令牌设置了九个标志，尽管这些标志可能因系统配置而异。表 13-1 展示了这些标志在此上下文中的含义。
 
-| 标志名称               | 描述                                                         |
-| :---------------------- | :----------------------------------------------------------- |
-| Unicode                 | 客户端支持 Unicode 字符串。                                  |
-| Oem                     | 客户端支持字节字符串（例如，ASCII）。                        |
-| RequestTarget           | 客户端要求服务器在响应中发送目标名称。                       |
-| NTLM                    | 客户端请求使用 NTLM 哈希。                                   |
-| AlwaysSign              | 客户端请求对认证进行签名以确保完整性。                       |
-| ExtendedSessionSecurity | 客户端请求 NTLMv2 会话安全性。                               |
-| Version                 | 客户端已发送操作系统和 NTLM 协议版本。                       |
-| Key128Bit               | 客户端请求 128 位签名密钥。                                  |
-| Key56Bit                | 客户端请求 56 位签名密钥。                                   |
+| 标志名称 | 描述 |
+| --- | --- |
+| Unicode | 请求使用 Unicode 字符编码。 |
+| Oem | 请求使用 OEM 字符编码。 |
+| RequestTarget | 请求服务器在 CHALLENGE_MESSAGE 中提供目标名称（TargetName）。 |
+| NTLM | 表示使用 NTLM 协议进行身份验证；它不是“请求发送 NTLM Hash”，也不单独决定使用 NTLMv1 还是 NTLMv2 响应算法。 |
+| AlwaysSign | 要求建立会话密钥，以支持认证消息完整性相关处理；它不表示对密码或整个认证消息进行加密。 |
+| ExtendedSessionSecurity | 请求扩展会话安全（ESS）。它常被称为 NTLM2 Session Security，是 NTLMv1 结合扩展会话安全的模式，不等同于 NTLMv2 响应算法。 |
+| Version | 请求包含可选的 Version 结构，提供客户端操作系统版本和 NTLM 修订号等信息；主要用于调试，不用于协商 NTLMv1/NTLMv2。 |
+| Key128Bit | 请求协商 128 位会话密钥；其使用还取决于是否协商签名或密封等功能。 |
+| Key56Bit | 请求协商 56 位会话密钥；其使用同样受签名/密封协商和双方策略约束。 |
 
-您可能想知道为什么设置了 `ExtendedSessionSecurity` 标志。此标志将 NTLMv1 更改为 NTLMv2 会话安全性，但我之前提到过 NTLMv1 默认是禁用的。LSA 仍然设置该标志，以防服务器响应请求 NTLMv1。除了 `Version` 之外，这些标志都表示客户端所需的功能。`Version` 标志指示操作系统版本的主要、次要和构建值，以及 NTLM 协议版本，自 Windows Server 2003 以来该版本已固定为 15。
+需要特别注意 `ExtendedSessionSecurity` 的含义。它表示双方支持扩展会话安全（ESS），而不是选择 NTLMv2 响应算法。所谓 NTLM2 Session Security，指的是 NTLMv1 使用扩展会话安全的模式；它与 NTLMv2 身份验证中的响应计算不是同一概念。NTLMv1 或 NTLMv2 的选择由客户端和服务器预先配置的版本策略决定，不是通过 `NegotiateFlags` 自动协商出来的。`Version` 标志只控制是否携带可选的 Version 结构；该结构主要用于调试，不能用来判断本次认证最终采用了哪一种 NTLM 响应算法。参见 [MS-NLMP：Versioning and Capability Negotiation](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/10691036-e7f7-46d6-8aad-cab283993bd8) 和 [NEGOTIATE flags](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/99d90ff4-957f-4c8a-80e4-5bfe5a9a9832)。
 
-为确保认证协议的完整性，NTLM 根据交换中的值生成加密密钥，然后使用该密钥对整个交换应用*消息完整性代码（MIC）*。MIC 是当前交换中发送和接收的认证令牌的加密哈希。它用于检测认证令牌是否在网络传输过程中被篡改。
+为保护认证交换的完整性，NTLM 可以在 AUTHENTICATE_MESSAGE 中携带消息完整性代码（Message Integrity Code，MIC）。MIC 不是加密后的哈希，也不是对密码进行加密；它是使用会话密钥材料计算的 HMAC-MD5，用于校验 NEGOTIATE_MESSAGE、CHALLENGE_MESSAGE 和 AUTHENTICATE_MESSAGE 是否在交换过程中被篡改。验证 MIC 失败时，服务器必须拒绝本次身份验证。MIC 保护的是认证消息完整性，不等同于后续应用数据的签名或密封。参见 [MS-NLMP：Server Response Checking](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/34a9417d-7cc0-43b0-b61c-1f19740df66f)。
 
-由于加密出口限制，NTLM 支持 40 位密钥以及 56 位和 128 位密钥，具体取决于 `Key56Bit` 和 `Key128Bit` 标志的存在。如果两个标志均未设置，NTLM 将使用 40 位密钥。`Format-LsaAuthToken` 命令隐藏了认证令牌的底层二进制值，但为了以十六进制查看令牌，我们可以向此命令传递 `AsBytes` 参数，如 代码清单 13-2 所示。
+`Key56Bit` 和 `Key128Bit` 表示会话密钥长度协商能力，不是“签名密钥”的长度标记。最终是否使用这些长度，要看客户端与服务器在 CHALLENGE_MESSAGE 中协商出的标志，以及双方的安全策略。协议保留较弱密钥长度用于兼容旧系统，但现代 Windows 默认配置通常只支持 128 位会话密钥；不能只看客户端发出的 NEGOTIATE_MESSAGE 就断定最终采用的密钥长度。`Format-LsaAuthToken` 命令隐藏了认证令牌的底层二进制值，但为了以十六进制查看令牌，我们可以向此命令传递 `AsBytes` 参数，如代码清单 13-2 所示。
 
 
 
