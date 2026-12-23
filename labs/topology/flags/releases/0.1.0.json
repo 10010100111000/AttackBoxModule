@@ -1,0 +1,21 @@
+{
+  "lab": "topology",
+  "version": "0.1.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "web": "TTP{w3b7k2m5q6r4t2vd}",
+    "user": "TTP{u5r2m7c4d6p3t7ab}",
+    "root": "TTP{r4o7t2p5n6c3v7xd}"
+  },
+  "locations": {
+    "web": "/var/www/dev/verification.txt (HTTP Basic Auth protected)",
+    "user": "/home/vdaisley/user.txt",
+    "root": "/root/root.txt"
+  },
+  "permissions": {
+    "web": "root:root 0644, protected by Apache Basic Auth",
+    "user": "vdaisley:vdaisley 0600",
+    "root": "root:root 0600"
+  },
+  "notes": "The Web Flag is available from the authenticated dev virtual host after recovering the APR1 credential. The same password authenticates SSH as vdaisley. Runtime does not generate or rotate Flags."
+}

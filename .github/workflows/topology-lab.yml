@@ -1,0 +1,74 @@
+name: Topology Lab acceptance
+on:
+  push:
+    branches: [main, lab/htb-topology]
+    paths:
+      - "labs/topology/**"
+      - "challenges/topology-web/**"
+      - "challenges/topology-user/**"
+      - "challenges/topology-linux/**"
+      - "scripts/generate_topology_release.py"
+      - ".github/workflows/topology-lab.yml"
+  pull_request:
+    paths:
+      - "labs/topology/**"
+      - "challenges/topology-web/**"
+      - "challenges/topology-user/**"
+      - "challenges/topology-linux/**"
+      - "scripts/generate_topology_release.py"
+      - ".github/workflows/topology-lab.yml"
+permissions:
+  contents: read
+jobs:
+  build-and-player-path:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate immutable Flags and Challenge answers
+        run: |
+          python3 scripts/generate_topology_release.py --version 0.1.0 --check
+          python3 -m py_compile scripts/generate_topology_release.py labs/topology/tests/acceptance.py
+      - name: Build target image
+        run: docker build --pull -t topology:ci ./labs/topology
+      - name: Install network-side test clients
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends sshpass tesseract-ocr
+      - name: Verify each Challenge from a separate clean target
+        shell: bash
+        env:
+          EXPECTED_WEB_FLAG: TTP{w3b7k2m5q6r4t2vd}
+          EXPECTED_USER_FLAG: TTP{u5r2m7c4d6p3t7ab}
+          EXPECTED_ROOT_FLAG: TTP{r4o7t2p5n6c3v7xd}
+        run: |
+          set -euo pipefail
+          cleanup() { docker rm -f topology-stage >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          for stage in web user root; do
+            cleanup
+            docker run -d --name topology-stage -p 127.0.0.1:18080:80 -p 127.0.0.1:10022:22 topology:ci >/dev/null
+            ready=0
+            for attempt in $(seq 1 60); do
+              state=$(docker inspect -f '{{.State.Status}}' topology-stage)
+              health=$(docker inspect -f '{{.State.Health.Status}}' topology-stage)
+              if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs topology-stage; exit 1; fi
+              if [ "$health" = healthy ]; then ready=1; break; fi
+              sleep 5
+            done
+            test "$ready" = 1
+            TARGET_URL=http://127.0.0.1:18080 SSH_PORT=10022 CHALLENGE_STAGE="$stage" python3 labs/topology/tests/acceptance.py
+            if [ "$stage" = root ]; then
+              docker cp labs/topology/tests/engineering.sh topology-stage:/tmp/engineering.sh
+              docker exec topology-stage bash /tmp/engineering.sh
+            fi
+            cleanup
+          done
+      - name: Report image footprint
+        run: docker image inspect topology:ci --format 'image_bytes={{.Size}}'
+      - name: Container logs on failure
+        if: failure()
+        run: docker logs topology-stage || true
+      - name: Cleanup
+        if: always()
+        run: docker rm -f topology-stage || true

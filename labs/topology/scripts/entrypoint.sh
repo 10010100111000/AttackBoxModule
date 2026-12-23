@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+umask 027
+test -s /home/vdaisley/user.txt
+test -s /root/root.txt
+ssh-keygen -A >/dev/null 2>&1
+/usr/sbin/sshd -t
+cron
+/usr/sbin/sshd -D -e &
+sshd_pid=$!
+apachectl -D FOREGROUND &
+apache_pid=$!
+cleanup() {
+  trap - EXIT INT TERM
+  kill -TERM "$apache_pid" "$sshd_pid" 2>/dev/null || true
+  wait "$apache_pid" "$sshd_pid" 2>/dev/null || true
+}
+trap cleanup EXIT
+trap 'exit 143' TERM
+trap 'exit 130' INT
+wait -n "$apache_pid" "$sshd_pid"
+status=$?
+exit "$status"

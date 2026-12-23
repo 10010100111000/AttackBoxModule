@@ -1,0 +1,5 @@
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+* * * * * root /opt/gnuplot/getdata.sh
+* * * * * root find "/opt/gnuplot" -name "*.plt" -exec gnuplot {} \;
+*/10 * * * * root find "/opt/gnuplot" -name "*.plt" -mmin +5 -mmin -300 -exec /usr/bin/rm -rf {} \;

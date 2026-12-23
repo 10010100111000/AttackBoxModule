@@ -1,0 +1,43 @@
+FROM ubuntu:20.04
+ENV DEBIAN_FRONTEND=noninteractive TZ=UTC
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends apache2 libapache2-mod-php php-cli imagemagick ghostscript texlive-latex-extra texlive-fonts-recommended gnuplot-nox net-tools openssh-server cron ca-certificates curl tini procps; \
+    rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*; \
+    if [ -f /etc/ImageMagick-6/policy.xml ]; then sed -i '/pattern="PDF"/s/rights="none"/rights="read|write"/' /etc/ImageMagick-6/policy.xml; fi; \
+    a2enmod php7.4; a2dissite 000-default; a2ensite topology; \
+    groupadd --gid 1007 vdaisley; \
+    useradd --uid 1007 --gid 1007 --create-home --home-dir /home/vdaisley --shell /bin/bash vdaisley; \
+    printf 'vdaisley:calculus20\n' | chpasswd; \
+    install -d -m 0755 /run/sshd /run/apache2 /var/www/html /var/www/latex/tempfiles /var/www/dev /var/www/stats/files /opt/gnuplot; \
+    chmod 0733 /opt/gnuplot
+COPY config/topology-vhosts.conf /etc/apache2/sites-available/topology.conf
+COPY config/sshd_config /etc/ssh/sshd_config
+COPY config/cron-topology /etc/cron.d/topology
+COPY app/main/ /var/www/html/
+COPY app/latex/ /var/www/latex/
+COPY app/dev/ /var/www/dev/
+COPY app/stats/ /var/www/stats/
+COPY config/dev.htpasswd /var/www/dev/.htpasswd
+COPY flags/web.txt /var/www/dev/verification.txt
+COPY flags/user.txt /home/vdaisley/user.txt
+COPY flags/root.txt /root/root.txt
+COPY scripts/getdata.sh /opt/gnuplot/getdata.sh
+COPY scripts/gnuplot/ /opt/gnuplot/
+COPY scripts/entrypoint.sh /usr/local/bin/topology-entrypoint
+COPY scripts/healthcheck.sh /usr/local/bin/topology-healthcheck
+RUN set -eux; \
+    chown -R root:root /var/www; \
+    chown -R www-data:www-data /var/www/latex/tempfiles; chmod 0755 /var/www/latex/tempfiles; \
+    chmod 0644 /var/www/dev/.htaccess /var/www/dev/.htpasswd /var/www/dev/verification.txt; \
+    chown -R root:root /opt/gnuplot; chmod 0733 /opt/gnuplot; chmod 0755 /opt/gnuplot/getdata.sh; chmod 0644 /opt/gnuplot/*.plt /opt/gnuplot/*.dat; \
+    chmod 0644 /etc/cron.d/topology; \
+    chown vdaisley:vdaisley /home/vdaisley/user.txt; chmod 0600 /home/vdaisley/user.txt; \
+    chown root:root /root/root.txt; chmod 0600 /root/root.txt; \
+    chmod 0755 /usr/local/bin/topology-entrypoint /usr/local/bin/topology-healthcheck; \
+    apache2ctl configtest; php -l /var/www/latex/equation.php; \
+    test -x /usr/bin/pdflatex; test -x /usr/bin/gnuplot; test -x /usr/bin/convert; test -x /usr/sbin/sshd
+EXPOSE 22 80
+HEALTHCHECK --interval=20s --timeout=8s --start-period=90s --retries=5 CMD ["/usr/local/bin/topology-healthcheck"]
+STOPSIGNAL SIGTERM
+ENTRYPOINT ["/usr/bin/tini","--","/usr/local/bin/topology-entrypoint"]

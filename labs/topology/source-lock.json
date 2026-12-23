@@ -1,0 +1,8 @@
+{
+  "lab": "topology",
+  "machine": {"provider": "Hack The Box", "name": "Topology", "id": 546, "creator": "gedsic", "release_date": "2023-06-10", "retired_date": "2023-11-04", "os": "Ubuntu 20.04.6 LTS"},
+  "observed_services": {"http": "Apache httpd 2.4.41 (Ubuntu)", "ssh": "OpenSSH 8.2p1 Ubuntu 4ubuntu0.7"},
+  "runtime_components": ["Apache HTTP Server with PHP", "pdfLaTeX with standalone and listings packages", "ImageMagick convert with Ghostscript PDF support", "gnuplot-nox", "OpenSSH server", "cron"],
+  "behavioral_references": ["https://www.hackthebox.com/machines/topology", "https://0xdf.gitlab.io/2023/11/04/htb-topology.html"],
+  "reproduction_notes": ["Four virtual hosts are preserved: public, latex, dev and stats.", "The dev host uses the original APR1 hash and the password is reused by vdaisley over SSH.", "The LaTeX blacklist, inline-math wrapper, pdflatex rendering and ImageMagick conversion are retained.", "Root cron executes every .plt file in /opt/gnuplot once per minute and removes old .plt files every ten minutes.", "The network graph data-path typo and interface-name mismatch are retained as observable defects."]
+}
