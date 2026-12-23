@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: trick-four-flag-e2e
+  group: trick-four-flag-e2e-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
