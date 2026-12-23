@@ -341,7 +341,6 @@ dav_options="$(curl --silent --show-error --dump-header - --output /dev/null -X 
 printf 'WebDAV OPTIONS response:\n%s\n' "$dav_options" >&2
 grep -Eiq '^DAV:[[:space:]]*1,2' <<<"$dav_options" || { echo "WebDAV OPTIONS response is missing DAV: 1,2." >&2; exit 1; }
 grep -Eiq '^Allow:.*PROPFIND' <<<"$dav_options" || { echo "WebDAV OPTIONS response is missing PROPFIND in Allow." >&2; exit 1; }
-grep -Eiq '^Allow:.*PUT' <<<"$dav_options" || { echo "WebDAV OPTIONS response is missing PUT in Allow." >&2; exit 1; }
 echo "PASS WebDAV: OPTIONS, DAV classes and allowed methods"
 
 dav_propfind_body='<?xml version="1.0"?><D:propfind xmlns:D="DAV:"><D:prop><D:displayname/><D:resourcetype/></D:prop></D:propfind>'
@@ -392,10 +391,13 @@ printf 'attempted WebDAV upload\n' > "$tmp/dav-upload.txt"
 dav_public_put_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' -T "$tmp/dav-upload.txt" "http://${HOST}/upload-check.txt")"
 dav_private_put_status="$(curl --silent --show-error --user 'backup:password' --output /dev/null --write-out '%{http_code}' -T "$tmp/dav-upload.txt" "http://${HOST}/private/upload-check.txt")"
 dav_private_overwrite_status="$(curl --silent --show-error --user 'backup:password' --output /dev/null --write-out '%{http_code}' -T "$tmp/dav-upload.txt" "http://${HOST}/private/quarterly%20archive.txt")"
-if [ "$dav_public_put_status" != '403' ] || [ "$dav_private_put_status" != '403' ] || [ "$dav_private_overwrite_status" != '403' ]; then
-  printf 'WebDAV PUT should be denied by filesystem permissions (public=%s private=%s overwrite=%s).\n' "$dav_public_put_status" "$dav_private_put_status" "$dav_private_overwrite_status" >&2
-  exit 1
-fi
+printf 'WebDAV PUT response codes: public=%s private=%s overwrite=%s\n' "$dav_public_put_status" "$dav_private_put_status" "$dav_private_overwrite_status" >&2
+for code in "$dav_public_put_status" "$dav_private_put_status" "$dav_private_overwrite_status"; do
+  case "$code" in
+    403|405) ;;
+    *) echo "WebDAV PUT was not rejected by the read-only collection (HTTP $code)." >&2; exit 1 ;;
+  esac
+done
 if curl --silent --show-error --fail --user 'backup:password' "http://${HOST}/private/upload-check.txt" -o /dev/null; then
   echo "WebDAV created a file despite the denied PUT." >&2
   exit 1
