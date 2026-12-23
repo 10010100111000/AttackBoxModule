@@ -43,7 +43,7 @@ function AppRoutes() {
       localStorage.setItem("user", JSON.stringify(response.data.user));
       setToken(response.data.token);
       setUser(response.data.user);
-      navigate("/");
+      navigate(mode === "signup" ? "/resume" : "/resume");
     } catch (failure) {
       setError(failure.response?.data?.errors || "Unable to authenticate. Check that the API is available.");
     } finally {
@@ -79,7 +79,7 @@ function AppRoutes() {
             <Link to="/">Home</Link>
             {token && <Link to="/resume">Resume</Link>}
             {token && <Link to="/profile">Profile</Link>}
-            <TakeSurvey />
+            {token && <Link to="/survey">Survey</Link>}
             {token && <button className="secondary" onClick={signOut}>Sign out</button>}
           </nav>
         </div>
@@ -121,6 +121,7 @@ function AppRoutes() {
           )} />
           <Route path="/resume" element={token ? <ResumeForm token={token} /> : <Navigate to="/" replace />} />
           <Route path="/profile" element={token ? <Profile token={token} /> : <Navigate to="/" replace />} />
+          <Route path="/survey" element={token ? <TakeSurvey /> : <Navigate to="/" replace />} />
           <Route path="*" element={<ErrorPage />} />
         </Routes>
       </main>
