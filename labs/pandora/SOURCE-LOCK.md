@@ -60,6 +60,12 @@
 - 正常 Events 页面用于发现/触发事件响应请求；命令执行入口由原版 `ajax.php` 路由处理。
 - 这是 TTP 主链的真实第二个漏洞，Web Challenge 只需验证会话登录与 Web Flag；综合 Challenge 继续验证事件命令执行到 Matt。
 
+## 原版 File Manager 替代路径
+
+- Pandora FMS 7.0NG.742 自带管理员 File Manager；管理员可通过原版文件管理工作流上传 PHP 文件并在 Web 上下文中执行。
+- 该路径与 Events CVE-2020-13851 一样，最终应落到 mpm-itk 指定的 Matt 用户；保留原版页面、上传校验、目录和执行行为，不新增 TTP 自制上传路由。
+- 课程综合 Challenge 以 Events 命令注入作为主路径，File Manager 是原版可行的替代路径，不视为兔子洞。
+
 ## TTP 教学扩展
 
 - 原 HTB 机器只有 User / Root 两枚原始 Flag。为符合 TryToPwn 综合 Challenge 的 Web / User / Root 累计目标，额外在真实 Pandora FMS `tevento.evento` 事件记录中加入一枚 Web Flag；该字段通过产品正常 Events 页面读取，不改变原漏洞利用链。
