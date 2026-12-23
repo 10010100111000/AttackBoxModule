@@ -230,7 +230,7 @@
       "admin": {
         "username": "admin",
         "password": "admin",
-        "bcrypt": "$2y$10$cmytVWFRnt1XfqsItsJRVe/ApxWxcIFQcURnm5N.rhlULwM0jrtbm",
+        "bcrypt": "$2y$10$t5z8uIT.n9uCdHCNidcLf.39T1Ui9nrlCkdXrzJMnJgkTiAvRUM6m",
         "source": "public HTB CCTV database dump"
       },
       "mark": {
@@ -242,7 +242,7 @@
       "superadmin": {
         "username": "superadmin",
         "password": null,
-        "bcrypt": "$2y$10$t5z8uIT.n9uCdHCNidcLf.39T1Ui9nrlCkdXrzJMnJgkTiAvRUM8m",
+        "bcrypt": "$2y$10$cmytVWFRnt1XfqsItsJRVe/ApxWxcIFQcURnm5N.rhlULwM0jrtbm",
         "source": "public HTB CCTV database dump",
         "password_status": "Not required or recovered for the intended attack path."
       }
@@ -335,7 +335,8 @@
           "note": "Disclosed after the original HTB CCTV release; document as an alternate path, not as the intended password-reuse step."
         }
       }
-    }
+    },
+    "seeded_accounts_note": "Bcrypt hashes are mapped to the original public CCTV Users dump: admin is the hash recovered as 'admin'; mark is the hash recovered as 'opensesame'; superadmin remains unrecovered. Keep these identities aligned with the original Users table."
   },
   "unresolved_before_g35": [
     "Confirm exact Ubuntu 24.04 package revisions for Apache and OpenSSH; public evidence establishes version families but not every package revision.",

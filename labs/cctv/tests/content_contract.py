@@ -118,9 +118,9 @@ def main() -> None:
         require(path in dockerfile, f"Docker build context {path}")
 
     seed_sql = read("labs/cctv/scripts/seed-zone-minder.sql")
-    require("$2y$10$cmytVWFRnt1XfqsItsJRVe/ApxWxcIFQcURnm5N.rhlULwM0jrtbm" in seed_sql, "original admin hash")
+    require("$2y$10$t5z8uIT.n9uCdHCNidcLf.39T1Ui9nrlCkdXrzJMnJgkTiAvRUM6m" in seed_sql, "original admin hash")
     require("$2y$10$prZGnazejKcuTv5bKNexXOgLyQaok0hq07LW7AJ/QNqZolbXKfFG." in seed_sql, "original mark hash")
-    require("$2y$10$t5z8uIT.n9uCdHCNidcLf.39T1Ui9nrlCkdXrzJMnJgkTiAvRUM8m" in seed_sql, "original superadmin hash")
+    require("$2y$10$cmytVWFRnt1XfqsItsJRVe/ApxWxcIFQcURnm5N.rhlULwM0jrtbm" in seed_sql, "original superadmin hash")
     require(FLAGS["web"] in seed_sql, "Web Flag database seed")
     require("Archived maintenance review" in seed_sql and "Migration Review" in seed_sql, "archived and visible event fixtures")
     require("INSERT INTO Events_Tags" in seed_sql, "removetag SQLi tag fixture")
