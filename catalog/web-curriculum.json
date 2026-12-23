@@ -2122,7 +2122,7 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "unverified",
-      "note": "已恢复原版 React 页面/路由、Rails fullname/username/is_admin 用户字段、token_blacklists/logout、Survey ID 552933，以及 PNG/IMGKit 与带 --proxy None 的 PDF 导出。E2E 已移除 HealProof shortcut，改为原版 Y1LD1R1M ZIP 布局、PluginManager 上传/安装/激活、直接 PHP 文件执行的外部回调证明；Consul 使用原版 service/register + Check.Args + service deregister。Web Flag 是 TTP 在 www-data 阶段新增的检查点。完整玩家链仍等待 CI 验收，validated_skills 保持为空。",
+      "note": "已恢复原版目录布局（React 根目录 /home/ralph/resume-builder，Rails 根目录 /home/ralph/resume-builder/api）、React 页面/路由、Rails 原始用户字段与 token_blacklists/logout、Survey ID 552933，以及 PNG/IMGKit 与带 --proxy None 的 PDF 导出。E2E 已移除 HealProof shortcut，改为原版 Y1LD1R1M ZIP 布局、PluginManager 上传/安装/激活、直接 PHP 文件执行的外部回调证明；Consul 使用原版 service/register + Check.Args + service deregister。Web Flag 是 TTP 在 www-data 阶段新增的检查点。完整玩家链仍等待 CI 验收，validated_skills 保持为空。",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Ruby 3.3.5/Rails 7.1.4, React 18.3.1/React Router 6.24.1/React Scripts 3.0.1, LimeSurvey 6.6.4, PostgreSQL 14, Consul 1.19.2",
         "initial_discovery": "Resume Builder 前端、浏览器资源与源映射",
