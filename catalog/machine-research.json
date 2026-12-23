@@ -100,7 +100,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": null,
-    "note": "No Lab is currently active and no next candidate is preselected. Select one source machine at a time when requested; candidate discovery remains frozen."
+    "note": "Pandora is the single active implementation (branch lab/htb-pandora); its status is recorded on the source-machine record. No separate active_lab copy is maintained."
   },
   "inventories": {
     "htb_linux": [
