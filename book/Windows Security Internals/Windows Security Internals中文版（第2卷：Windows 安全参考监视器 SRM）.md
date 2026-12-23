@@ -4827,7 +4827,7 @@ WriteDac
 
 这里描述的是 Windows 通用安全描述符访问检查中的所有者隐含权限：Owner SID 与令牌中的用户或启用组 SID 匹配时，默认隐含授予 `READ_CONTROL` 和 `WRITE_DAC`；DACL 中出现适用的 `OWNER RIGHTS`（S-1-3-4）ACE 后，这两项隐含权限改由该 ACE 的显式授权规则决定。`OWNER RIGHTS` 不会自动授予 `WRITE_OWNER`，也不会授予对象数据访问权。
 
-Active Directory 域服务在目录访问检查上还有协议定义的专用规则，不能把本章的通用 SRM 教学模型直接当成所有 LDAP 操作的完整授权模型。MS-ADTS 对目录对象的简单访问检查、目录安全描述符修改以及 Owner SID 合法性分别规定了额外行为。例如，AD DS 的 `BlockOwnerImplicitRights` 启发式可在特定计算机对象和请求者条件下阻止隐式 `WRITE_DAC`；修改 `nTSecurityDescriptor` 时，DACL、Owner/Group 与 SACL 字段分别具有独立授权要求。第3卷第11章将介绍这些目录服务专用规则。
+Active Directory 域服务在目录访问检查上还有协议定义的专用规则，不能把本章的通用 SRM 教学模型直接当成所有 LDAP 操作的完整授权模型。MS-ADTS 对目录对象的简单访问检查、目录安全描述符修改以及 Owner SID 合法性分别规定了额外行为。例如，AD DS 的 `BlockOwnerImplicitRights` 启发式可在特定计算机对象和请求者条件下阻止隐式 `WRITE_DAC`；修改 `nTSecurityDescriptor` 时，DACL、Owner/Group 与 SACL 字段分别具有独立授权要求。第3卷第11章将介绍这些目录服务专用规则。AD DS 的协议级简单访问检查还定义了目录对象 Owner SID 与请求者令牌匹配时的访问位处理；该目录服务算法与本章用于讲解通用 SRM 的简化所有者检查并非同一段实现。更重要的是，目录服务对 `nTSecurityDescriptor` 的 Owner、Group、DACL 和 SACL 字段另有操作级检查。因此，判断一次 LDAP 安全描述符修改是否成功，必须同时检查访问检查结果、LDAP Security Descriptor Flags、字段专属要求以及适用的目录保护条件，不能只根据通用 `SeAccessCheck` 的授予掩码下结论。
 
 代码清单 7-16 使用真实访问检查验证这一行为。
 
