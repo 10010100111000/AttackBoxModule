@@ -1,0 +1,76 @@
+name: Mango build and normal-business smoke
+
+on:
+  push:
+    branches:
+      - lab/htb-mango
+    paths:
+      - "labs/htb-mango/**"
+      - ".github/workflows/mango-build-smoke.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "labs/htb-mango/**"
+      - ".github/workflows/mango-build-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Mango image
+        run: docker build --pull -t mango:smoke -f labs/htb-mango/Dockerfile labs/htb-mango
+
+      - name: Start target
+        run: |
+          docker run -d --name mango-smoke \
+            -p 18080:80 -p 18443:443 -p 18022:22 \
+            mango:smoke
+
+      - name: Wait for target health
+        run: |
+          for attempt in $(seq 1 90); do
+            status="$(docker inspect --format '{{.State.Health.Status}}' mango-smoke 2>/dev/null || true)"
+            if [ "$status" = "healthy" ]; then
+              exit 0
+            fi
+            if [ "$status" = "unhealthy" ]; then
+              docker logs mango-smoke
+              exit 1
+            fi
+            sleep 2
+          done
+          docker logs mango-smoke
+          exit 1
+
+      - name: Verify runtime identity and original jjs boundary
+        run: |
+          docker exec mango-smoke id mango
+          docker exec mango-smoke id admin
+          docker exec mango-smoke stat -c '%s %U:%G %a' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs
+          docker exec mango-smoke test "$(stat -c '%s' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "10352"
+          docker exec mango-smoke test "$(stat -c '%U:%G:%a' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "root:admin:6754"
+          docker exec mango-smoke test "$(stat -c '%a' /home/admin/user.txt)" = "400"
+          docker exec mango-smoke test "$(stat -c '%a' /root/root.txt)" = "400"
+
+      - name: Verify original HTTP and HTTPS routes
+        run: bash labs/htb-mango/tests/smoke.sh
+
+      - name: Verify normal MongoDB-backed login
+        run: bash labs/htb-mango/tests/normal-business.sh
+
+      - name: Dump target logs on failure
+        if: failure()
+        run: docker logs mango-smoke
+
+      - name: Stop target
+        if: always()
+        run: docker rm -f mango-smoke || true
