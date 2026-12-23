@@ -6,7 +6,7 @@ tags:
   - IDOR
   - WebSockets
   - Credential Reuse
-  - SSH
+  - Password Cracking
   - Sudo
   - Cron
 summary: 两套内部业务系统共用一台主机。检查账号、保险库记录和维护流程之间的边界，找出迁移后仍然存在的旧问题。
