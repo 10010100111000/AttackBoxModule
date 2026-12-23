@@ -2683,7 +2683,7 @@ KCC 的拓扑计算周期、站点内变更通知延迟、站点间复制间隔�
 
 有些情况很难准确评估，例如基于 LDAP 的应用程序使用 DC 所带来的影响。通常，你并不了解某个给定应用程序使用目录的具体方式，因此最终只能在需要多少台 DC 的问题上采取“观望”态度，并希望使用率不会高到让用户察觉到任何性能问题。
 
-> **注意**：Exchange 是一个应用程序示例，其随附的最佳实践指南说明了需要多少台全局编录服务器( Global Catalog Server ,GC )。Exchange 以 Exchange CPU 核心与 GC CPU 核心的比率来定义这些最佳实践。
+> **注意**：Exchange 是需要评估本地 GC 部署的应用程序示例。Exchange 2013 的历史容量规划指南曾使用活动邮箱服务器核心数与 GC 核心数的比例估算容量；这是特定版本的 sizing guidance，不能作为所有 Exchange 版本的通用公式。当前 Exchange Server 部署应按对应版本的支持要求和架构指南规划：例如 Exchange Server 2019/Subscription Edition 要求安装站点至少包含一台可写 DC，且该 DC 同时是 GC；应用程序对 GC 的响应延迟和可用性要求也应纳入站点规划。参见 [Microsoft：Exchange 2013 Sizing and Configuration Recommendations](https://learn.microsoft.com/en-us/exchange/exchange-2013-sizing-and-configuration-recommendations-exchange-2013-help)、[Exchange Server system requirements](https://learn.microsoft.com/en-us/exchange/plan-and-deploy/system-requirements) 和 [Planning Global Catalog Server Placement](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/planning-global-catalog-server-placement)。
 
 要明确决定一个站点( Site )中需要多少台域控制器( Domain Controller ,DC )，通常唯一的方法就是先尝试最佳实践和推荐指南，然后随着模式逐渐清晰，再根据实际情况调整实际数量。这样，你应当能够自行判断可能需要多少台 DC 用于身份验证和其他用途。
 
