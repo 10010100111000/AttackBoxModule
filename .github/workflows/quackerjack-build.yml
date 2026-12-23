@@ -1,0 +1,124 @@
+name: Quackerjack build and service smoke
+
+on:
+  push:
+    branches:
+      - feat/lab-quackerjack
+    paths:
+      - "labs/quackerjack/**"
+      - "catalog/lab-images.json"
+      - ".github/workflows/quackerjack-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate the image catalog
+        run: python3 scripts/validate_lab_image_catalog.py
+
+      - name: Validate the Web curriculum catalog
+        run: python3 scripts/validate_web_curriculum.py
+
+      - name: Check generated Web skill coverage
+        run: python3 scripts/generate_lab_skill_coverage.py --check
+
+      - name: Verify official rConfig template asset hashes
+        run: python3 labs/quackerjack/tests/verify_template_assets.py
+
+      - name: Build the pinned Quackerjack image
+        run: docker build --pull=false -t quackerjack-lab -f labs/quackerjack/Dockerfile labs/quackerjack
+
+      - name: Start the multi-service container
+        run: |
+          docker run -d --name quackerjack-smoke \
+            -p 127.0.0.1:18080:80 \
+            -p 127.0.0.1:18443:8081 \
+            -p 127.0.0.1:2121:21 \
+            -p 127.0.0.1:2222:22 \
+            -p 127.0.0.1:13306:3306 \
+            quackerjack-lab
+
+      - name: Wait for healthcheck
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 75); do
+            status="$(docker inspect --format '{{.State.Health.Status}}' quackerjack-smoke 2>/dev/null || echo starting)"
+            if [ "$status" = "healthy" ]; then
+              exit 0
+            fi
+            if [ "$status" = "unhealthy" ]; then
+              docker logs quackerjack-smoke
+              exit 1
+            fi
+            sleep 2
+          done
+          docker logs quackerjack-smoke
+          exit 1
+
+      - name: Check the original HTTP and HTTPS entry pages
+        run: |
+          set -euo pipefail
+          curl -fsS http://127.0.0.1:18080/ | grep -Eiq 'Testing 123|Apache HTTP Server'
+          curl -kfsS https://127.0.0.1:18443/login.php | grep -F 'rConfig Version 3.9.4'
+
+      - name: Check ordinary authenticated application navigation
+        run: |
+          set -euo pipefail
+          cookie_file="$RUNNER_TEMP/quackerjack-cookies.txt"
+          curl -kfsS -L -c "$cookie_file" -b "$cookie_file" \
+            -d 'user=admin&pass=abgrtyu&sublogin=1' \
+            https://127.0.0.1:18443/lib/crud/userprocess.php >/dev/null
+          curl -kfsS -b "$cookie_file" -o "$RUNNER_TEMP/quackerjack-dashboard.html" https://127.0.0.1:18443/dashboard.php
+          grep -qi 'Dashboard' "$RUNNER_TEMP/quackerjack-dashboard.html"
+          curl -kfsS -b "$cookie_file" -o "$RUNNER_TEMP/quackerjack-snippets.html" https://127.0.0.1:18443/snippets.php
+          grep -F 'Legacy interface maintenance' "$RUNNER_TEMP/quackerjack-snippets.html"
+          curl -kfsS -b "$cookie_file" -o "$RUNNER_TEMP/quackerjack-templates.html" https://127.0.0.1:18443/deviceConnTemplates.php
+          grep -F 'Connection Template Management' "$RUNNER_TEMP/quackerjack-templates.html"
+          curl -kfsS -b "$cookie_file" -o "$RUNNER_TEMP/quackerjack-template-base.json" https://127.0.0.1:18443/lib/ajaxHandlers/ajaxGetTemplateForCreate.php
+          grep -F 'Name of Template' "$RUNNER_TEMP/quackerjack-template-base.json"
+          curl -kfsS -b "$cookie_file" -o "$RUNNER_TEMP/quackerjack-template-default.json" 'https://127.0.0.1:18443/lib/ajaxHandlers/ajaxLoadTemplateforedit.php?id=1'
+          grep -F 'Cisco IOS - TELNET - No Enable' "$RUNNER_TEMP/quackerjack-template-default.json"
+          snippet_id="$(docker exec quackerjack-smoke mysql -uroot rconfig -Nse "SELECT id FROM snippets WHERE snippetName='Legacy interface maintenance' LIMIT 1")"
+          curl -kfsS -b "$cookie_file" -o "$RUNNER_TEMP/quackerjack-snippet-edit.json" "https://127.0.0.1:18443/lib/crud/snippets.crud.php?id=$snippet_id&getRow=getRow"
+          grep -F 'interface Vlan12' "$RUNNER_TEMP/quackerjack-snippet-edit.json"
+          for page in compatibility.php dashboard.php devices.php customProperties.php categories.php commands.php vendors.php configoverview.php configcompare.php search.php snippets.php configreports.php configlogging.php complianceoverview.php compliancereports.php compliancepolicies.php compliancepolicyelements.php settings.php scheduler.php useradmin.php settingsBackup.php updater.php deviceConnTemplates.php; do
+            curl -kfsS -L -b "$cookie_file" -o /dev/null "https://127.0.0.1:18443/$page"
+          done
+
+      - name: Verify initial database, file permissions, and service boundaries
+        run: |
+          set -euo pipefail
+          docker cp labs/quackerjack/tests/verify_seed.sh quackerjack-smoke:/tmp/verify_seed.sh
+          docker exec quackerjack-smoke bash /tmp/verify_seed.sh
+          docker exec quackerjack-smoke rpcinfo -p 127.0.0.1
+          docker exec quackerjack-smoke bash -lc 'ss -lnt | grep -E ":(21|22|80|111|139|445|3306|8081)( |$)"'
+
+      - name: Verify the original SQLi, authenticated RCE, and SUID find chain
+        run: bash labs/quackerjack/tests/e2e.sh
+
+      - name: Verify the documented anonymous FTP dead end
+        run: python3 labs/quackerjack/tests/verify_ftp.py
+
+      - name: Print container diagnostics on failure
+        if: failure()
+        run: |
+          docker logs quackerjack-smoke || true
+          docker cp quackerjack-smoke:/var/log/mariadb/mariadb.log "$RUNNER_TEMP/quackerjack-mariadb.log" || true
+          docker cp quackerjack-smoke:/var/log/httpd/quackerjack-error.log "$RUNNER_TEMP/quackerjack-httpd.log" || true
+          docker cp quackerjack-smoke:/var/log/samba/log.smbd "$RUNNER_TEMP/quackerjack-smbd.log" || true
+          docker cp quackerjack-smoke:/var/log/vsftpd-startup.log "$RUNNER_TEMP/quackerjack-vsftpd.log" || true
+          cat "$RUNNER_TEMP/quackerjack-mariadb.log" 2>/dev/null || true
+          cat "$RUNNER_TEMP/quackerjack-httpd.log" 2>/dev/null || true
+          cat "$RUNNER_TEMP/quackerjack-smbd.log" 2>/dev/null || true
+          cat "$RUNNER_TEMP/quackerjack-vsftpd.log" 2>/dev/null || true
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f quackerjack-smoke || true

@@ -2,29 +2,29 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：2026-12-22；已纳入 Postman v1.0.0（PR #374 已合并，GHCR 镜像已发布）。机器状态、CI 工作流、运行证据与镜像版本以 `catalog/web-curriculum.json` 和 `catalog/lab-images.json` 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成。
+> 当前快照：2026-12-23；已纳入 Postman v1.0.0（PR #374 已合并，GHCR 镜像已发布）。机器状态、CI 工作流、运行证据与镜像版本以 `catalog/web-curriculum.json` 和 `catalog/lab-images.json` 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成。
 
 ## 当前总览
 
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **91 台 Lab**
+- **92 台 Lab**
 - **30 台统一 E2E 通过**
-- **55 台专用完整攻击链 CI 通过**
+- **56 台专用完整攻击链 CI 通过**
 - **6 台专用分段利用 E2E 通过**
 - **0 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：91 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：92 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、223 个细分技能**，以 Lab 为单位统计。
-- **84 / 87 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **85 / 88 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **4 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **102 / 223 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **286 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
+- **288 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -129,6 +129,8 @@
 
 | Time | [Web-only full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049) | PHP → JRuby → Jackson readValue/writeValueAsString → Logback/H2 Getter side effect → pericles Web Flag；仅 Web Security，不制作 SSH/User/Root/systemd 阶段。 
 | CozyHosting | [PR #399 完整攻击链 E2E #140](https://github.com/10010100111000/AttackBoxModule/actions/runs/51293785154) | 独立目标与非 root 攻击端；三道累计 Challenge（YAML/Tag/Quiz 自动契约检查通过）、桌面/移动端浏览器、原版 13 张 JAR 图片、ECharts 后台、Actuator 会话接管、Web/User/Root 三枚 Flag、GET /logout 204、PostgreSQL/会话重启持久性均通过。最新验收提交 `0db779b8efff4449c76b218d4b5cebab8c8f5a77`；原版 /addhost 映射保留但不虚构 JAR 中不存在的模板。PR #399 已合并 main 并发布 GHCR：`ghcr.io/10010100111000/attackbox-labs:htb-cozyhosting-v1.0.0`；不可变标签 `htb-cozyhosting-sha-b3e270d06362`；digest `sha256:35a750a3e33057767bf4472d6c6e1eab398be6a7a8cea09d970092c3761ab754`。 |
+
+| Quackerjack | [Web → User → Root full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51301696151) | rConfig 3.9.4 on CentOS 7; all 23 menu routes, official default template blob hashes, template manager/default YAML, Snippets full-row read, SQLi → admin credential → template RCE as apache → User → SUID find → Root, and anonymous FTP dead end passed. The five YAML assets are exact copies from the pinned official rConfig v3 source. The image includes sudo and zip but gives Apache no NOPASSWD sudo grants, matching target-specific Quackerjack evidence. Additional original vulnerabilities are documented in source-lock.json but are not part of the canonical chain. |
 
 ## 其余 main Lab
 
