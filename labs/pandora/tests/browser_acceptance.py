@@ -9,8 +9,21 @@ def main() -> None:
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True, args=['--host-resolver-rules=MAP pandora.panda.ttp 127.0.0.1'])
         page = browser.new_page(viewport={'width': 1440, 'height': 1000})
-        page.goto(BASE + '/', wait_until='domcontentloaded')
-        assert page.locator('input[name="nick"]:visible').count() == 1, 'Pandora login user field missing'
+        response = page.goto(BASE + '/', wait_until='domcontentloaded')
+        print('LOGIN HTTP STATUS:', response.status if response else None)
+        print('LOGIN FINAL URL:', page.url)
+        print('LOGIN TITLE:', page.title())
+        html = page.content()
+        body = page.locator('body').inner_text()
+        print('LOGIN BODY:', body[:6000])
+        print('LOGIN HTML:', html[:12000])
+        print('LOGIN INPUTS:', page.locator('input').evaluate_all(
+            "(nodes) => nodes.map(n => ({name:n.name,type:n.type,id:n.id,visible:!!(n.offsetWidth || n.offsetHeight || n.getClientRects().length)}))"
+        ))
+        page.screenshot(path='/artifacts/pandora-login-diagnostic.png', full_page=True)
+        assert response is not None and response.status == 200, 'Pandora login HTTP response is not 200'
+        assert page.locator('input[name="nick"]').count() == 1, 'Pandora login user field missing from rendered HTML'
+        assert page.locator('input[name="nick"]:visible').count() == 1, 'Pandora login user field is not visible'
         assert page.locator('input[name="pass"]:visible').count() == 1, 'Pandora login password field missing'
         page.locator('input[name="nick"]:visible').fill('admin')
         page.locator('input[name="pass"]:visible').fill('pandora')
