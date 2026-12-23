@@ -5,7 +5,7 @@ tags:
   - ImageMagick
   - Information Disclosure
   - Linux Privilege Escalation
-summary: 在线图片处理服务接收 PNG 图片并返回缩放结果。检查上传与转换流程，追踪服务背后的主机权限边界。
+summary: 一台看似普通的服务主机隐藏着不止一层权限边界。调查它的公开入口，逐步揭开后台流程的另一面。
 level: easy
 lab: pilgrimage
 ---
