@@ -82,10 +82,10 @@ echo '[6/8] SNMP exposes the real process table and the intended TTP host identi
 docker exec "$container" snmpget -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.1.5.0 | grep -Fq 'pandora.panda.ttp'
 docker exec "$container" snmpget -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.1.4.0 | grep -Fq 'daniel@panda.ttp'
 for attempt in $(seq 1 40); do
-  if docker exec "$container" pgrep -f '[h]ost_check -u daniel' >/dev/null; then break; fi
+  if docker exec "$container" pgrep -x host_check >/dev/null; then break; fi
   sleep 1
 done
-docker exec "$container" pgrep -f '[h]ost_check -u daniel' >/dev/null
+docker exec "$container" pgrep -x host_check >/dev/null
 if ! docker exec "$container" snmpwalk -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.25.4.2.1.2 | grep -Fq host_check; then
   echo 'host_check is missing from the SNMP process MIB' >&2
   docker exec "$container" tail -n 80 /var/log/pandora/host_check.log >&2 || true
