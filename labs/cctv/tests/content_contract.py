@@ -25,15 +25,15 @@ CHALLENGES = {
     },
     "challenges/cctv-user/Staff Access.md": {
         "category": "Linux Fundamentals",
-        "level": "medium",
-        "tags": ["Network Services", "PCAP Analysis", "Password Cracking", "Credential Reuse"],
+        "level": "easy",
+        "tags": ["PCAP Analysis", "Password Cracking", "Credential Reuse"],
         "answers": ["sa_mark", FLAGS["user"]],
         "flag_answers": [FLAGS["user"]],
     },
     "challenges/cctv/Control Room.md": {
         "category": "Linux Privilege Escalation",
-        "level": "medium",
-        "tags": ["SQLi", "PCAP Analysis", "Password Cracking", "Credential Reuse", "Command Injection"],
+        "level": "easy",
+        "tags": ["Web", "SQLi", "PCAP Analysis", "Password Cracking", "Credential Reuse", "Command Injection"],
         "answers": [FLAGS["web"], FLAGS["user"], FLAGS["root"]],
         "flag_answers": [FLAGS["web"], FLAGS["user"], FLAGS["root"]],
     },
@@ -71,9 +71,8 @@ def main() -> None:
         require(re.search(r"(?m)^lab:\s*cctv\s*$", meta) is not None, f"{relative}: lab")
         require(re.search(r"(?m)^category:\s*" + re.escape(expected["category"]) + r"\s*$", meta) is not None, f"{relative}: category")
         require(re.search(r"(?m)^level:\s*" + re.escape(expected["level"]) + r"\s*$", meta) is not None, f"{relative}: level")
-        tags_block = re.search(r"(?ms)^tags:\s*\n((?:[ \t]+-[^\n]*\n)+)", meta)
-        require(tags_block is not None, f"{relative}: tags block")
-        tags = re.findall(r"(?m)^[ \t]+-[ \t]+(.+?)\s*$", tags_block.group(1))
+        tags = re.findall(r"(?m)^  - (.+?)\\s*$", meta)
+        require(bool(tags), f"{relative}: tags block")
         require(tags == expected["tags"], f"{relative}: tags {tags!r}")
 
         quiz_blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", content)
@@ -93,7 +92,7 @@ def main() -> None:
         require(answers == expected["answers"], f"{relative}: answers")
         require(flag_answers == expected["flag_answers"], f"{relative}: Flag objectives")
 
-        require("cctv.ttp" in content and "hosts file" in content, f"{relative}: initial hostname mapping")
+        require("cctv.ttp" in content and "hosts 文件" in content, f"{relative}: initial hostname mapping")
 
     dockerfile = read("labs/cctv/Dockerfile")
     require("FROM ubuntu:24.04" in dockerfile, "Ubuntu 24.04 base")
