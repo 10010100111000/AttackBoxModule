@@ -863,13 +863,13 @@ GPO 管理至少涉及三类彼此独立的权限：
 
 Microsoft KB321476 介绍了通过修改架构中 `groupPolicyContainer` 类的 `defaultSecurityDescriptor` 属性，调整新建 GPO 的默认安全描述符。该属性只影响之后创建的 GPO，不会自动更新现有 GPO 的 ACL；现有对象仍需通过 GPMC 或受控脚本单独调整。修改架构默认安全描述符属于林级架构变更，应先在测试环境验证，并确认 Schema 分区已复制到相关域控制器。参见 [Microsoft KB321476：How to change the default permissions on GPOs](https://support.microsoft.com/help/321476)。
 
-[3] 当 Domain Admins 或 Administrators 组成员创建 GPO 时，相应管理组成为该对象的所有者；由 Group Policy Creator Owners 成员创建时，个人用户成为对象所有者。`Creator Owner` 是 ACL 中用于表示创建者的特殊 SID，不是 `Group Policy Creator Owners` 组。参见 [Microsoft：Group Policy Creator Owners](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegation-control-wizard)。
+
 
 
 
 GPC 对象的安全描述符会阻止从父容器继承权限。GPO 的访问控制因此由 GPC 自身的 ACL 管理，不能假定 `CN=Policies` 父容器上的权限变更会自动传递到所有现有 GPO。
 
-将用户加入组策略创建者所有者（Group Policy Creator Owners）组，可以授予其创建 GPO 的权限；用户创建 GPO 后，会成为该对象的 Creator Owner。若要将某个现有 GPO 的编辑权限授予其他用户或组，应在 GPMC 中打开该 GPO 的“委派”选项卡：
+将用户加入组策略创建者所有者（Group Policy Creator Owners）组，可以授予其创建 GPO 的权限。该组成员创建 GPO 后，创建者个人账户成为该对象的所有者。[3] 若要将某个现有 GPO 的编辑权限授予其他用户或组，应在 GPMC 中打开该 GPO 的“委派”选项卡：
 
 1. 导航到包含目标 GPO 的域下的*组策略对象*文件夹。
 
@@ -1213,17 +1213,21 @@ Darren Mar-Elia（常用称呼为 GPOGuy）及 SDM Software 团队也持续发�
 
 ### 11.5. 小结
 
-组策略（Group Policy）是 Active Directory 管理的重要组成部分。本章介绍了 GPO 在 Active Directory 与 SYSVOL 中的存储方式，以及客户端如何发现、筛选和处理适用的 GPO；同时说明了 LSDOU 处理顺序、链接优先级、继承、阻止继承、强制链接和安全筛选对最终策略结果的影响。
+组策略通过组策略对象（Group Policy Object，GPO）将配置应用于 Active Directory 环境中的用户和计算机。每个 GPO 由 Active Directory 域服务（AD DS）中的组策略容器（Group Policy Container，GPC）和 SYSVOL 中的组策略模板（Group Policy Template，GPT）组成：GPC 保存目录侧的对象元数据和安全描述符，GPT 保存策略文件与设置。客户端处理 GPO 时需要读取两部分数据；AD DS 复制和 SYSVOL 复制分别分发各自的数据，版本号用于判断两部分内容是否同步。
 
-在管理方面，组策略管理控制台（Group Policy Management Console，GPMC）提供了统一的图形化入口，可用于创建和编辑 GPO、管理链接与权限、执行备份和还原，以及生成策略报告。对于批量操作和自动化任务，可以使用 GroupPolicy PowerShell 模块；其中的注册表策略和首选项 cmdlet 还可用于管理相应的注册表设置。
+客户端根据计算机对象和用户对象在站点、域及组织单位（OU）中的位置，按照 LSDOU 顺序构建适用的 GPO 列表。链接顺序、继承、阻止继承、强制链接，以及安全筛选和 WMI 筛选共同决定 GPO 是否进入处理范围。用户组策略环回处理则根据计算机对象的位置构建用户策略列表，适用于共享计算机、教学机房和远程桌面等场景。
 
-最后，本章介绍了组策略建模、策略结果集、`gpresult`、远程刷新和 Group Policy Operational 事件日志等诊断手段。排查时应区分“策略是否进入适用范围”“客户端是否成功读取策略文件”“客户端扩展是否完成处理”以及“目标设置是否实际生效”这几个不同阶段。
+GPO 进入适用范围并不代表其中的设置已经生效。客户端还必须能够读取 GPC 和 GPT，再由相应的客户端扩展（Client-Side Extension，CSE）处理策略设置。策略读取失败、客户端扩展处理失败，或目标设置受到其他策略及本地配置影响，都会使最终结果偏离预期。
+
+管理方面，组策略管理控制台（Group Policy Management Console，GPMC）和组策略管理编辑器（Group Policy Management Editor，GPME）用于创建、编辑和链接 GPO，并管理委派权限、备份、还原及策略报告。Starter GPO 可作为新建策略的配置模板；GroupPolicy PowerShell 模块则支持批量管理、自动化操作以及注册表策略和首选项设置。创建 GPO、链接 GPO 和修改 GPO 内容属于不同权限，应分别委派。
+
+故障排除应结合组策略建模、策略结果集（Resultant Set of Policy，RSoP）、`gpresult`、远程刷新和 Group Policy Operational 事件日志，按处理阶段定位问题：先确认 GPO 是否适用，再检查客户端是否读取策略数据、相应 CSE 是否完成处理，最后确认目标设置是否实际生效。
 
 ------
 
-[2] 这是默认情况。有一项设置可用于强制采用不同的操作模式。我们会在后面介绍回环模式( Loopback Mode )时对此加以说明。
+[2] 默认情况下，计算机配置根据计算机对象的位置确定适用的 GPO，用户配置根据用户对象的位置确定适用的 GPO。启用用户组策略环回处理后，用户配置的 GPO 列表改为根据计算机对象的位置构建；合并模式将计算机范围的用户 GPO 追加到用户范围的列表，替换模式则只使用计算机范围的用户 GPO。
 
-[3] 当管理员创建 GPO 时,域管理员组( Domain Admins )会成为创建者所有者( Creator Owner )。
+[3] `Creator Owner`（S-1-3-0）与对象所有者是不同概念。它是用于可继承访问控制项（ACE）的占位 SID；ACE 继承到子对象时，系统将其替换为创建者的 SID。`Group Policy Creator Owners` 是授予域内 GPO 创建权限的全局安全组；该组成员创建 GPO 时，创建者个人账户成为对象所有者。由 `Domain Admins` 或 `Administrators` 等管理组成员创建对象时，相应管理组成为对象所有者。参见 [Microsoft：Security identifiers](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-identifiers)。
 
 ---
 
