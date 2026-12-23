@@ -20,7 +20,7 @@ def main():
         page.get_by_label("Email address").fill("browser-check@example.test")
         page.get_by_label("Password").fill("BrowserCheck-2026!")
         page.get_by_role("button", name="Create account").click()
-        page.get_by_role("heading", name="Welcome to Fast Resume Builder").wait_for(timeout=30000)
+        page.get_by_role("heading", name="Build your resume").wait_for(timeout=30000)
 
         page.get_by_role("link", name="Profile").click()
         page.get_by_text("Admin", exact=True).wait_for(timeout=30000)
@@ -54,9 +54,11 @@ def main():
         if not png_target.exists() or png_target.read_bytes()[:8] != bytes.fromhex("89504e470d0a1a0a"):
             raise AssertionError("Resume export did not produce a valid PNG")
 
-        survey_url = page.locator("a.survey-link").get_attribute("href")
+        page.get_by_role("link", name="Survey").click()
+        page.get_by_role("heading", name="Survey").wait_for(timeout=30000)
+        survey_url = page.get_by_role("link", name="Take the Survey").get_attribute("href")
         if survey_url != "http://take-survey.heal.ttp/index.php/552933?lang=en":
-            raise AssertionError("Survey navigation did not preserve the original survey ID")
+            raise AssertionError("Survey page did not preserve the original survey ID")
         token_before_logout = page.evaluate("localStorage.getItem('token')")
         page.get_by_role("button", name="Sign out").click()
         page.get_by_role("heading", name="Sign in").wait_for(timeout=30000)
@@ -71,8 +73,8 @@ def main():
 
         page.goto(survey_url, wait_until="domcontentloaded", timeout=60000)
         body = page.locator("body").inner_text(timeout=30000)
-        if "Heal Feedback Survey" not in body:
-            raise AssertionError("The LimeSurvey feedback survey did not load")
+        if "Make PDF & PNG export better?" not in body:
+            raise AssertionError("The original Heal feedback survey did not load")
         if errors:
             raise AssertionError("Browser errors: " + "; ".join(errors))
         browser.close()
