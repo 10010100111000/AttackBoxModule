@@ -727,7 +727,7 @@ deleteoldrdn: 1
 
 #### 创建组
 
-在 AD LDS 中创建组的方式与创建其他目录对象类似。AD LDS 组不要求使用 AD DS 中常见的 `sAMAccountName` 属性，因此创建时只需指定对象的 DN 和 `objectClass`。
+在 AD LDS 中创建组的方式与创建其他目录对象类似。AD LDS 组不要求使用 AD DS 中常见的 `sAMAccountName` 属性，因此创建时只需指定对象的 DN 和 `objectClass`。如果创建请求没有指定 `groupType`，AD LDS 会自动将其设置为 `GROUP_TYPE_ACCOUNT_GROUP | GROUP_TYPE_SECURITY_ENABLED`（`0x80000002`，即 `-2147483646`），因此下面的示例省略该属性时，创建的仍是安全组。需要其他组类型时，应显式指定 `groupType`。参见 [MS-ADTS：Processing Specifics](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/4abb8593-61c9-4da2-83c4-72d19760508d)。
 
 下面的示例在前面创建的 Groups 容器中建立四个组。将内容保存为 `create_groups.ldf`：
 
