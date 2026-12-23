@@ -45,7 +45,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Build Mango image
-        run: docker build --pull -t mango:smoke -f labs/htb-mango/Dockerfile labs/htb-mango
+        run: docker build --progress=plain --pull -t mango:smoke -f labs/htb-mango/Dockerfile labs/htb-mango
 
       - name: Start target
         run: |
