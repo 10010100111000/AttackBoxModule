@@ -48,7 +48,7 @@ def main():
             page.get_by_role("button", name="Export PNG").click()
         png_target = Path("/tmp/heal-browser-acceptance.png")
         png_download_info.value.save_as(png_target)
-        if not png_target.exists() or png_target.read_bytes()[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+        if not png_target.exists() or png_target.read_bytes()[:8] != bytes.fromhex("89504e470d0a1a0a"):
             raise AssertionError("Resume export did not produce a valid PNG")
 
         survey_url = page.locator("a.survey-link").get_attribute("href")
