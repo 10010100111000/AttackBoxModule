@@ -20,7 +20,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: cursed-stale-policy-flag-${{ inputs.version || (github.event_name == 'pull_request' && '0.0.0-ci' || '0.1.0') }}
+  group: cursed-stale-policy-flag-${{ inputs.version || (github.event_name == 'pull_request' && '0.0.0-ci' || '0.1.0') }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
