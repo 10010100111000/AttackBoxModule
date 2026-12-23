@@ -27,6 +27,13 @@ try {
   assert.match(await desktop.locator("main h1").first().innerText(), /modern solutions for growing your business/i);
   assert.equal(await desktop.locator("#services").count(), 1);
   assert.equal(await desktop.locator("#pricing").count(), 1);
+  assert.ok(await desktop.locator(".brand-logo").evaluate((element) => element.complete && element.naturalWidth > 0), "original Cozy Hosting logo must load");
+  assert.ok(await desktop.locator(".hero-image").evaluate((element) => element.complete && element.naturalWidth > 0), "original hero illustration must load");
+  assert.equal(await desktop.locator(".service-image").count(), 3);
+  assert.equal(await desktop.locator(".plan-image").count(), 4);
+  for (const image of await desktop.locator(".service-image, .plan-image").all()) {
+    assert.ok(await image.evaluate((element) => element.complete && element.naturalWidth > 0), "original service and pricing illustrations must load");
+  }
   assert.equal(await desktop.locator('.site-header a[href="/login"]').count(), 1);
   for (const plan of ["Free Plan", "Starter Plan", "Business Plan", "Ultimate Plan"]) {
     const card = desktop.locator(".price-card").filter({ hasText: plan });
@@ -70,6 +77,8 @@ try {
   const adminResponse = await admin.goto(baseURL + "/admin", { waitUntil: "networkidle" });
   assert.equal(adminResponse.status(), 200, "stolen session must open the Cozy Cloud dashboard");
   assert.equal(await admin.locator(".admin-brand").innerText(), "Cozy Cloud");
+  assert.ok(await admin.locator(".admin-logo").evaluate((element) => element.complete && element.naturalWidth > 0), "original dashboard logo must load");
+  assert.ok(await admin.locator(".account-avatar-image").evaluate((element) => element.complete && element.naturalWidth > 0), "original profile image must load");
   assert.equal(await admin.getByText("K. Anderson").count(), 1);
   assert.equal(await admin.getByText("Recent Sales").count(), 1);
   assert.equal(await admin.getByText("Running software").count(), 1);
