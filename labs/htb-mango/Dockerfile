@@ -26,7 +26,7 @@ RUN apt-get update \
  && pecl install mongodb-1.6.0 \
  && printf '%s\n' 'extension=mongodb.so' > /etc/php/7.2/mods-available/mongodb.ini \
  && phpenmod mongodb \
- && curl -fsSL https://getcomposer.org/download/2.2.24/composer.phar -o /usr/local/bin/composer \
+ && curl -fsSL https://getcomposer.org/download/1.9.0/composer.phar -o /usr/local/bin/composer \
  && chmod 0755 /usr/local/bin/composer \
  && rm -rf /var/lib/apt/lists/* /tmp/pear /tmp/composer
 
