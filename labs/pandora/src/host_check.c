@@ -6,6 +6,11 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+/*
+ * Reconstructed from the public Ghidra decompilation of the HTB Pandora
+ * host_check binary. The original embeds the API credentials; this lab
+ * passes its per-instance credentials as argv to avoid a static password.
+ */
 static int safe_query_value(const char *value) {
     if (value == NULL || value[0] == '\0') return 0;
     for (const unsigned char *p = (const unsigned char *)value; *p; ++p) {
@@ -14,16 +19,24 @@ static int safe_query_value(const char *value) {
     return 1;
 }
 
-static int read_interval(const char *name) {
-    const char *value = getenv(name);
-    if (value == NULL || value[0] == '\0') return 0;
-    char *end = NULL;
-    long parsed = strtol(value, &end, 10);
-    if (end == value || *end != '\0' || parsed < 0 || parsed > 86400) return 0;
-    return (int)parsed;
-}
+int main(int argc, char **argv) {
+    if (argc != 5) {
+        if (argc > 4) {
+            puts("Two arguments expected.");
+        } else {
+            puts("Ussage: ./host_check -u username -p password.");
+        }
+        return 0;
+    }
 
-static int run_host_check(const char *username, const char *password) {
+    const char *username = argv[2];
+    const char *password = argv[4];
+    if (strcmp(argv[1], "-u") != 0 || strcmp(argv[3], "-p") != 0 ||
+        !safe_query_value(username) || !safe_query_value(password)) {
+        puts("Ussage: ./host_check -u username -p password.");
+        return 0;
+    }
+
     char command[2048];
     int length = snprintf(
         command,
@@ -32,50 +45,19 @@ static int run_host_check(const char *username, const char *password) {
         username,
         password
     );
-    if (length < 0 || (size_t)length >= sizeof(command)) {
-        fprintf(stderr, "Host check unsuccessful!\nPlease check your credentials.\nTerminating program!\n");
-        return 1;
-    }
+    if (length < 0 || (size_t)length >= sizeof(command)) return 1;
 
     puts("PandoraFMS host check utility");
     puts("Now attempting to check PandoraFMS registered hosts.");
     puts("Files will be saved to ~/.host_check");
     fflush(stdout);
 
-    int status = system(command);
-    if (status != -1 && WIFEXITED(status) && WEXITSTATUS(status) == 0) {
-        puts("Host check successful!");
-        puts("Terminating program!");
-        return 0;
+    if (system(command) != 0) {
+        printf("Host check unsuccessful!\nPlease check your credentials.\nTerminating program!");
+        return 1;
     }
 
-    puts("Host check unsuccessful!");
-    puts("Please check your credentials.");
-    puts("Terminating program!");
-    return 1;
-}
-
-int main(int argc, char **argv) {
-    if (argc != 5 || strcmp(argv[1], "-u") != 0 || strcmp(argv[3], "-p") != 0) {
-        puts("Ussage: ./host_check -u username -p password.");
-        puts("Two arguments expected.");
-        return 2;
-    }
-
-    const char *username = argv[2];
-    const char *password = argv[4];
-    if (!safe_query_value(username) || !safe_query_value(password)) {
-        fprintf(stderr, "Host check unsuccessful!\nPlease check your credentials.\nTerminating program!\n");
-        return 2;
-    }
-
-    int initial_delay = read_interval("HOST_CHECK_INITIAL_DELAY");
-    int interval = read_interval("HOST_CHECK_INTERVAL");
-    if (initial_delay > 0) sleep((unsigned int)initial_delay);
-
-    do {
-        int result = run_host_check(username, password);
-        if (interval == 0) return result;
-        sleep((unsigned int)interval);
-    } while (1);
+    sleep(0x1B186EU);
+    puts("Host check successful!\nTerminating program!");
+    return 0;
 }
