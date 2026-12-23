@@ -667,9 +667,9 @@ if ! grep -Eiq 'ff (fb|fd|fc|fe) [0-9a-f]{2}' <<<"$telnet_negotiation"; then
 fi
 echo "PASS Telnet: IAC option negotiation observed on the wire"
 
-hydra -I -f -t 1 -W 2 -l pi -P /usr/local/share/footprinting-telnet-wordlist.txt "telnet://${HOST}" -o "$tmp/telnet-hydra.txt" >/dev/null 2>&1 || true
+hydra -I -f -V -d -t 1 -W 6 -l pi -P /usr/local/share/footprinting-telnet-wordlist.txt "telnet://${HOST}" -o "$tmp/telnet-hydra.txt" >"$tmp/telnet-hydra-debug.log" 2>&1 || true
 if ! grep -Eiq 'login:[[:space:]]*pi[[:space:]]+password:[[:space:]]*1234567' "$tmp/telnet-hydra.txt"; then
-  printf 'Hydra did not recover the expected Telnet account. Output:\\n%s\\n' "$(cat "$tmp/telnet-hydra.txt" 2>/dev/null || true)" >&2
+  printf 'Hydra did not recover the expected Telnet account. Result file:\\n%s\\nDebug trace:\\n%s\\n' "$(cat "$tmp/telnet-hydra.txt" 2>/dev/null || true)" "$(tail -n 100 "$tmp/telnet-hydra-debug.log" 2>/dev/null || true)" >&2
   exit 1
 fi
 echo "PASS Telnet: bounded Hydra password audit"
