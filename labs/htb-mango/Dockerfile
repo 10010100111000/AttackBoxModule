@@ -15,7 +15,7 @@ RUN sed -ri 's#http://(archive|security).ubuntu.com/ubuntu/?#http://old-releases
       mongodb-server \
       mongodb-clients \
       openssh-server \
-      openjdk-11-jre-headless=11.0.2+9-3ubuntu1~18.04.3 \
+      openjdk-11-jre-headless=11.0.4+11-1ubuntu2~18.04.3 \
       build-essential \
       autoconf \
       pkg-config \
@@ -38,10 +38,11 @@ RUN groupadd --gid 1000 mango \
  && useradd --uid 1000 --gid 1000 --create-home --home-dir /home/mango --shell /bin/bash mango \
  && useradd --uid 4000000000 --gid 1001 --groups 1001 --create-home --home-dir /home/admin --shell /bin/bash admin \
  && printf '%s\n' 'mango:h3mXK8RhU~f{]f5H' 'admin:t9KcS3>!0B#2' | chpasswd \
- && install -d -o mango -g mango -m 0750 /home/mango \
- && install -d -o admin -g admin -m 0750 /home/admin \
+ && install -d -o mango -g mango -m 0755 /home/mango \
+ && install -d -o admin -g admin -m 0755 /home/admin \
  && install -d -o root -g root -m 0700 /root/.ssh \
- && install -d -m 0755 /run/sshd /run/apache2 /var/log/mongodb /var/lib/mongodb
+ && install -d -o mongodb -g mongodb -m 0755 /var/log/mongodb /var/lib/mongodb \
+ && install -d -o root -g root -m 0755 /run/sshd /run/apache2 /var/www/empty
 
 COPY app/staging/ /var/www/staging/
 COPY app/searchbase/ /var/www/searchbase/
@@ -67,27 +68,22 @@ RUN set -eux; \
       -subj '/C=IN/O=Mango Prv Ltd./CN=staging-order.mango.ttp/emailAddress=admin@mango.ttp'; \
     chmod 0600 /etc/ssl/private/mango.key; \
     ssh-keygen -A; \
-    printf '%s\n' 'show dbs' 'use mango' 'show collections' 'db.users.find({})' > /home/mango/.dbshell; \
-    printf '%s\n' 'jjs' 'var FileWriter = Java.type("java.io.FileWriter");' > /home/admin/.jjs.history; \
-    chown mango:mango /home/mango/.dbshell; \
-    chown admin:admin /home/admin/.jjs.history; \
-    chmod 0644 /home/mango/.dbshell /home/admin/.jjs.history; \
+    ln -s /dev/null /home/admin/.bash_history; \
     chown admin:admin /home/admin/user.txt; \
-    chmod 0600 /home/admin/user.txt; \
+    chmod 0400 /home/admin/user.txt; \
     chown root:root /root/root.txt; \
-    chmod 0600 /root/root.txt; \
+    chmod 0400 /root/root.txt; \
     test -x /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
+    test "$(stat -c '%s' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "10352"; \
     chown root:admin /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
     chmod 6754 /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
-    ln -sf /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs /usr/local/bin/jjs; \
-    chown -R root:root /var/www/searchbase; \
-    chown -R root:root /var/www/staging; \
+    chown -R root:root /var/www/searchbase /var/www/staging; \
     find /var/www -type d -exec chmod 0755 {} +; \
     find /var/www -type f -exec chmod 0644 {} +; \
     chmod 0755 /usr/local/bin/mango-entrypoint /usr/local/bin/mango-healthcheck; \
-    chmod 0755 /var/www/staging/index.php /var/www/staging/home.php; \
     apache2ctl configtest; \
     php -m | grep -qi mongodb; \
+    php -r 'require "/var/www/staging/vendor/autoload.php"; new MongoDB\\Client("mongodb://127.0.0.1:27017");'; \
     jjs -scripting -e 'print("jjs-ready")' | grep -qx 'jjs-ready'
 
 EXPOSE 22 80 443
