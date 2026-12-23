@@ -20,7 +20,7 @@ RUN apt-get update \
     'postfix postfix/main_mailer_type select Internet Site' \
     'slapd slapd/no_configuration boolean true' \
     'slapd slapd/domain string northstar.ttp' | debconf-set-selections \
- && apt-get install -y --no-install-recommends apache2 apache2-utils bind9 bind9-utils openssh-server vsftpd samba rsync tftpd-hpa snmpd redis-server memcached supervisor procps bash ca-certificates postfix dovecot-imapd dovecot-pop3d slapd mariadb-server postgresql inetutils-telnetd openbsd-inetd rsh-redone-server efingerd freeradius ngircd rpcbind \
+ && apt-get install -y --no-install-recommends apache2 apache2-utils bind9 bind9-utils openssh-server vsftpd samba rsync tftpd-hpa snmpd redis-server memcached supervisor procps bash ca-certificates postfix dovecot-imapd dovecot-pop3d slapd mariadb-server postgresql inetutils-telnetd openbsd-inetd rsh-redone-server efingerd freeradius ngircd rpcbind nfs-common \
  && test -x /usr/sbin/in.rshd \
  && test -x /usr/sbin/efingerd \
  && test -x /usr/sbin/freeradius \
@@ -37,6 +37,14 @@ RUN apt-get update \
  && for tool in nmap hydra john hashcat smbclient ldapsearch ldapwhoami snmpwalk snmpget redis-cli dig nslookup host tftp ssh ftp curl nc openssl mariadb mysql mysqladmin mariadb-admin mysqldump psql createdb createuser pg_dump pg_dumpall pg_restore pg_isready telnet finger radclient radtest radsniff radwho radzap irssi weechat rsh rlogin rcp rexec rsh-redone-rsh rsh-redone-rlogin; do ! command -v "$tool" >/dev/null 2>&1; done
 COPY --from=unfs3-build /stage/usr/sbin/unfsd /usr/sbin/unfsd
 COPY config/exports /etc/exports
+RUN mkdir -p /srv/nfs/public /srv/nfs/legacy \
+ && printf '%s\n' 'Northstar NFS public export. Read-only and root-squashed.' > /srv/nfs/public/readme.txt \
+ && printf '%s\n' 'Northstar legacy NFS export.' 'Restricted operations marker: TTP{footprinting_nfs_2e71c4}' > /srv/nfs/legacy/root-only.txt \
+ && chown -R root:root /srv/nfs \
+ && chmod 0755 /srv/nfs /srv/nfs/public /srv/nfs/legacy \
+ && chmod 0644 /srv/nfs/public/readme.txt \
+ && chmod 0600 /srv/nfs/legacy/root-only.txt \
+ && unfsd -T -e /etc/exports
 COPY config/postfix-main.cf /etc/postfix/main.cf
 COPY config/dovecot.conf /etc/dovecot/dovecot.conf
 COPY config/inetd.conf /etc/inetd.conf
@@ -63,14 +71,16 @@ COPY scripts/seed-postgres.sh /usr/local/bin/footprinting-seed-postgres
 COPY scripts/start-mariadb.sh /usr/local/bin/footprinting-start-mariadb
 COPY config/ldap-seed.ldif /opt/footprinting/ldap-seed.ldif
 COPY scripts/start-irc.sh /usr/local/bin/footprinting-start-irc
+COPY scripts/start-nfs-and-footprinting.sh /usr/local/bin/start-nfs-and-footprinting
 COPY scripts/entrypoint.sh /usr/local/bin/footprinting-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/footprinting-healthcheck
 COPY scripts/start-redis.sh /usr/local/bin/footprinting-start-redis
 COPY scripts/start-memcached.sh /usr/local/bin/footprinting-start-memcached
-RUN chmod 0755 /usr/local/bin/footprinting-start-irc \
+RUN chmod 0755 /usr/local/bin/start-nfs-and-footprinting \
+ && chmod 0755 /usr/local/bin/footprinting-start-irc \
  && chmod 0755 /etc/efingerd/list /etc/efingerd/luser /etc/efingerd/nouser \
  && chmod 0755 /usr/local/bin/footprinting-start-postgres \
  && chmod 0700 /usr/local/bin/footprinting-seed-postgres /usr/local/bin/footprinting-start-mariadb /usr/local/bin/footprinting-entrypoint /usr/local/bin/footprinting-healthcheck /usr/local/bin/footprinting-start-redis /usr/local/bin/footprinting-start-memcached
 EXPOSE 111 111/udp 2049 2049/udp 21 22 23 25 79 6667 1812/udp 53/tcp 53/udp 69/udp 80 110 139 143 3306 389 445 514 5432 873 161/udp 6379 11211
 HEALTHCHECK --interval=20s --timeout=8s --start-period=35s --retries=3 CMD ["/usr/local/bin/footprinting-healthcheck"]
-ENTRYPOINT ["/usr/local/bin/footprinting-entrypoint"]
+ENTRYPOINT ["/usr/local/bin/start-nfs-and-footprinting"]
