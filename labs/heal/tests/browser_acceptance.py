@@ -44,6 +44,13 @@ def main():
         if not target.exists() or target.read_bytes()[:4] != b"%PDF":
             raise AssertionError("Resume export did not produce a valid PDF")
 
+        with page.expect_download(timeout=60000) as png_download_info:
+            page.get_by_role("button", name="Export PNG").click()
+        png_target = Path("/tmp/heal-browser-acceptance.png")
+        png_download_info.value.save_as(png_target)
+        if not png_target.exists() or png_target.read_bytes()[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+            raise AssertionError("Resume export did not produce a valid PNG")
+
         survey_url = page.locator("a.survey-link").get_attribute("href")
         if survey_url != "http://take-survey.heal.ttp/index.php/552933?lang=en":
             raise AssertionError("Survey navigation did not preserve the original survey ID")
