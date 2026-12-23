@@ -102,7 +102,7 @@ try {
   await mobile.locator("#mainNav.show").waitFor({ state: "visible", timeout: 5000 });
   assert.equal(await mobile.locator("#mainNav").evaluate((element) => element.classList.contains("show")), true);
   await mobile.screenshot({ path: path.join(artifacts, "landing-mobile-nav.png"), fullPage: true });
-  await mobile.locator('a[href="/login"]').click();
+  await mobile.locator('.site-header a[href="/login"]').click();
   await mobile.waitForURL("**/login");
   assert.equal(await mobile.locator("#username").isVisible(), true);
   assert.equal(await mobile.locator("#password").isVisible(), true);
