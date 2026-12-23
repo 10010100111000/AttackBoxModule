@@ -1098,6 +1098,7 @@ WAP 本身不签发 AD FS 身份令牌。用户身份验证、声明处理和令
 - **TLS/SSL 证书**：由客户端信任的 CA 签发，证书应包含 Federation Service Name。
 - **AD DS 环境**：所有 Federation Server 都必须加入同一个 AD DS 域。AD FS 需要可访问可写域控制器；RODC 可以参与用户身份验证，但 LDAP 声明处理仍需要连接可写 DC。若用户分布在多个域或林中，还必须规划相应的信任关系。
 - **服务账户**：现代部署可以使用组托管服务账户（gMSA），也可以根据设计使用受控的域服务账户。服务账户必须在包含待认证用户的域中具有适当信任和读取权限；若使用 Kerberos Windows 集成身份验证，还要确保 Federation Service 名称对应的 SPN 已注册。
+- **配置数据库**：根据场规模、可用性要求和协议功能选择 WID 或 SQL Server；WID 的节点数量、RP Trust 数量及功能限制见上一节。
 - **网络与 DNS**：确保内部 Federation Server、WAP、域控制器和客户端之间的必要端口可达。
 - **时间同步**：联合身份验证依赖令牌的签发时间和有效期，严重时间偏差会导致令牌验证失败。
 
@@ -1151,7 +1152,7 @@ WAP 使用 Federation Service Name 和证书与内部 AD FS 建立信任。通�
 
 #### AD FS 中的证书角色
 
-AD FS 使用多种证书，分别用于 HTTPS 通信、令牌签名和令牌解密。它们的用途不同，需要分别配置和维护。
+AD FS 使用多个证书角色，分别承担 HTTPS 通信、Federation Server 之间的 WCF 消息安全、令牌签名和令牌解密；RP 还可以提供自己的公钥证书，让 AD FS 加密发给 RP 的令牌。证书角色可能复用同一张证书，但它们的职责和更新方式不能混为一谈。
 
 - **SSL/TLS Certificate**：保护客户端、WAP 与 Federation Service 之间的 HTTPS 通信。生产环境应使用客户端可公开信任的 X.509 证书，证书的 SAN（或适用情况下的 Subject）必须匹配 Federation Service Name。建议在所有 Federation Server 节点和 WAP 节点上使用同一张 SSL 证书；在 WAP 代理 Windows Integrated Authentication 端点或启用 Extended Protection 时，必须使用相同的证书密钥。
 - **Service Communications Certificate**：用于 Federation Server 之间的 WCF 消息安全。默认情况下，AD FS 使用 SSL 证书承担这一角色，但管理员也可以单独配置另一张证书。若 SSL 证书同时用作 Service Communications 证书，续订 SSL 证书后还必须更新 Service Communications 证书绑定；该绑定不会自动随 SSL 证书续订而更新。
@@ -1159,9 +1160,9 @@ AD FS 使用多种证书，分别用于 HTTPS 通信、令牌签名和令牌解�
 - **Token-Decrypting Certificate**：AD FS 使用私钥解密发给 AD FS 的入站加密令牌，例如上游 Claims Provider 签发并加密给 AD FS 的令牌。默认使用 AD FS 自动生成的自签名证书并自动轮换；使用外部 CA 证书时，需要管理员手动维护和轮换。
 - **Relying Party Token-Encryption Certificate**：这不是 AD FS 自己持有的入站解密证书，而是 RP 提供给 AD FS 的公钥证书。若 RP 要求加密发给它的令牌，AD FS 使用该公钥加密，只有 RP 持有对应私钥才能解密。
 
-![AD FS 的三类证书](./image/diagrams/adfs-certificate-roles.svg)
+![AD FS 证书的主要用途](./image/diagrams/adfs-certificate-roles.svg)
 
-*补充示意图：TLS 证书保护通信通道；Token-Signing 证书签名令牌；Token-Decrypting 证书用于解密发给 AD FS 的入站令牌。RP 的令牌加密证书属于另一侧的信任配置。*
+*补充示意图：SSL/TLS 证书保护 HTTPS 通道；Token-Signing 证书签名令牌；Token-Decrypting 证书用于解密发给 AD FS 的入站令牌。Service Communications 是独立证书角色，但默认复用 SSL 证书；RP 的令牌加密证书由 RP 提供。*
 
 默认情况下，AD FS 自动生成并轮换 Token-Signing 和 Token-Decrypting 自签名证书。所有合作方都必须在旧证书停用前获得新签名证书的公钥；Federation Metadata 可以发布当前和次要证书，但合作方仍需按照各自的元数据刷新机制及时更新信任。若管理员改用外部 CA 证书，则续订和轮换由管理员负责。生产环境的 SSL 证书则应由客户端可公开信任的 CA 签发，并与 Federation Service Name 匹配。
 
