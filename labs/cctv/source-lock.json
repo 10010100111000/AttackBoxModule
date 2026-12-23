@@ -220,11 +220,22 @@
       },
       "superadmin": {
         "username": "superadmin",
-        "password": "not-required-for-path",
+        "password": null,
         "bcrypt": "$2y$10$t5z8uIT.n9uCdHCNidcLf.39T1Ui9nrlCkdXrzJMnJgkTiAvRUM8m",
-        "source": "public HTB CCTV database dump"
+        "source": "public HTB CCTV database dump",
+        "password_status": "Not required or recovered for the intended attack path."
       }
-    }
+    },
+    "host_mapping": {
+      "original": "cctv.htb",
+      "ttp": "cctv.ttp",
+      "required": true,
+      "challenge_instruction": "Map the target IP to cctv.ttp in the player's hosts file."
+    },
+    "reproducibility_gaps": [
+      "The Ubuntu 24.04 base image is tag-pinned but not digest-pinned; apt package revisions are not frozen.",
+      "MotionEye Python dependencies and ZoneMinder Composer dependencies are resolved during build rather than locked to a committed dependency lockfile."
+    ]
   },
   "unresolved_before_g35": [
     "Confirm exact Ubuntu 24.04 package revisions for Apache and OpenSSH; public evidence establishes version families but not every package revision.",
