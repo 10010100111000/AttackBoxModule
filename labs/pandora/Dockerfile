@@ -18,7 +18,7 @@ RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/source
 
 FROM php:7.2.34-apache-buster@sha256:25417b6c9c2e1a52b551ba89087f4d07c216f58784773c9e7a1710a1f6e2b4a1
 ARG DEBIAN_FRONTEND=noninteractive
-ARG MYSQL_VERSION=5.7.44-1debian10
+ARG MYSQL_VERSION=5.7.42-1debian10
 ENV TZ=Europe/Madrid
 RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/sources.list \
  && sed -i '/security.debian.org/d' /etc/apt/sources.list \
