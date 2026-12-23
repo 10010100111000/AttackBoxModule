@@ -19,9 +19,9 @@ assert machine["lab_ci_status"] == "full_chain_ci"
 assert machine["e2e_ci_status"] == "passed"
 assert machine["validated_skills"] == expected_skills
 assert machine["implemented_skills"] == expected_skills
-assert "Current PR-head full-chain E2E #51290894524 passed" in machine["note"]
-assert machine["e2e_ci_commit"] == "13b522c4ff16468d496408b0e6246d81ac38fee4"
-assert machine["e2e_ci_evidence"] == "https://github.com/10010100111000/AttackBoxModule/actions/runs/51290894524"
+assert "Clean PR #400 full-chain E2E #51302249149 passed" in machine["note"]
+assert machine["e2e_ci_commit"] == "ac6c490bdd1df4c06379795e2fcd23baa93f7659"
+assert machine["e2e_ci_evidence"] == "https://github.com/10010100111000/AttackBoxModule/actions/runs/51302249149"
 assert machine["e2e_ci_workflow"] == ".github/workflows/shoppy-e2e.yml"
 workflow = (root / machine["e2e_ci_workflow"]).read_text(encoding="utf-8")
 assert "verify_shoppy_preflight.js" in workflow
@@ -56,7 +56,7 @@ pending = inventory.split("## 其余 main Lab", 1)[1]
 assert "| Shoppy |" in passed
 assert "| Shoppy |" not in pending
 shoppy_passed_rows = [line for line in passed.splitlines() if line.startswith("| Shoppy |")]
-assert len(shoppy_passed_rows) == 1 and "51290894524" in shoppy_passed_rows[0]
+assert len(shoppy_passed_rows) == 1 and "51302249149" in shoppy_passed_rows[0]
 
 coverage = (root / "docs/LAB_SKILL_COVERAGE.md").read_text(encoding="utf-8")
 shoppy_rows = [line for line in coverage.splitlines() if line.startswith("| **shoppy** |")]
