@@ -16,7 +16,7 @@ grep -q 'ServerName topology.ttp' /etc/apache2/sites-enabled/topology.conf
 grep -q 'ServerName latex.topology.ttp' /etc/apache2/sites-enabled/topology.conf
 grep -q 'ServerName dev.topology.ttp' /etc/apache2/sites-enabled/topology.conf
 grep -q 'ServerName stats.topology.ttp' /etc/apache2/sites-enabled/topology.conf
-grep -q 'find "/opt/gnuplot" -name "*.plt" -exec gnuplot' /etc/cron.d/topology
+grep -Fq 'find "/opt/gnuplot" -name "*.plt" -exec gnuplot' /etc/cron.d/topology
 grep -q 'mmin +5 -mmin -300' /etc/cron.d/topology
 grep -q 'stripos($texinput, $filterstring)' /var/www/latex/equation.php
 grep -q 'uniqid(rand(), true)' /var/www/latex/equation.php
