@@ -75,14 +75,25 @@
       "role_in_quackerjack_chain": "additional authenticated client-side attack surface; not part of the canonical path"
     },
     {
+      "cve": "CVE-2023-39108",
+      "paths": [
+        "www/lib/crud/configcompare.crud.php",
+        "classes/compareClass.php"
+      ],
+      "access": "authenticated",
+      "input": "path_b",
+      "behavior": "The compare endpoint passes the request-controlled path_b value to compareClass::inline(); doDiff() calls file() on non-array inputs, allowing URL-wrapper requests and SSRF when PHP URL fopen wrappers are enabled.",
+      "role_in_quackerjack_chain": "additional authenticated SSRF surface; not part of the canonical path"
+    },
+    {
       "cve": "CVE-2023-39109",
       "paths": [
         "www/lib/crud/configcompare.crud.php",
         "classes/compareClass.php"
       ],
       "access": "authenticated",
-      "input": "path_a and path_b",
-      "behavior": "The compare endpoint passes request-controlled paths to compareClass::inline(); doDiff() calls file() on non-array inputs, allowing URL-wrapper requests and SSRF when PHP URL fopen wrappers are enabled.",
+      "input": "path_a",
+      "behavior": "The compare endpoint passes the request-controlled path_a value to compareClass::inline(); doDiff() calls file() on non-array inputs, allowing URL-wrapper requests and SSRF when PHP URL fopen wrappers are enabled.",
       "role_in_quackerjack_chain": "additional authenticated SSRF surface; not part of the canonical path"
     },
     {
@@ -218,7 +229,8 @@
     "https://hackindex.io/writeups/quackerjack",
     "https://hackindex.io/index.php/writeups/quackerjack",
     "https://medium.com/@Dpsypher/proving-grounds-practice-quackerjack-373b0e4255e5",
-    "https://nvd.nist.gov/vuln/detail/CVE-2020-10879"
+    "https://nvd.nist.gov/vuln/detail/CVE-2020-10879",
+    "https://nvd.nist.gov/vuln/detail/CVE-2023-39108"
   ],
   "database_import_compatibility": "The upstream rconfig.sql disables FOREIGN_KEY_CHECKS at import start but restores it from an unset @OLD_FOREIGN_KEY_CHECKS variable. The image build normalizes only that restore expression to the literal value 1; the application schema and seed rows remain unchanged.",
   "runtime_directories": [
@@ -263,7 +275,7 @@
     ],
     "compatibility_note": "The five assets are exact copies from the pinned official rconfig/rconfig-v3 source commit 20f4e3d87e84663d922b937842fddd9af1b68dd9. No archival fork or 3.9.2 recovery source is used."
   },
-  "additional_attack_surface_note": "The pinned rConfig source also contains CVE-2020-13638: unauthenticated user registration can submit userlevel id 9 and create an Administrator because the registration dispatch and Session::register() do not enforce an authenticated admin session. This is intentionally preserved and documented as an alternative entry point; the canonical Quackerjack path remains SQLi -> recovered admin credential -> authenticated search.crud.php RCE (CVE-2020-10879) -> SUID find. CVE-2020-10221 template filename command injection is also preserved as an additional authenticated RCE surface and the original template manager remains functional, but it is not used as the canonical foothold. Other known rConfig 3.9.4 issues are preserved and documented as noncanonical surfaces: CVE-2020-12259 reflected XSS, CVE-2023-39109 compare-path SSRF, and CVE-2023-39110 file-path SSRF. CVE-2019-19509 is also present in the original Archive Logs handler. The historical CentOS installer may add broad sudoers rules associated with CVE-2019-19585; the current image does not enable those rules, matching target-specific evidence that apache has no usable sudo privileges.",
+  "additional_attack_surface_note": "The pinned rConfig source also contains CVE-2020-13638: unauthenticated user registration can submit userlevel id 9 and create an Administrator because the registration dispatch and Session::register() do not enforce an authenticated admin session. This is intentionally preserved and documented as an alternative entry point; the canonical Quackerjack path remains SQLi -> recovered admin credential -> authenticated search.crud.php RCE (CVE-2020-10879) -> SUID find. CVE-2020-10221 template filename command injection is also preserved as an additional authenticated RCE surface and the original template manager remains functional, but it is not used as the canonical foothold. Other known rConfig 3.9.4 issues are preserved and documented as noncanonical surfaces: CVE-2020-12259 reflected XSS, CVE-2023-39108 path_b compare-path SSRF, CVE-2023-39109 path_a compare-path SSRF, and CVE-2023-39110 file-path SSRF. CVE-2019-19509 is also present in the original Archive Logs handler. The historical CentOS installer may add broad sudoers rules associated with CVE-2019-19585; the current image does not enable those rules, matching target-specific evidence that apache has no usable sudo privileges.",
   "archive_feature_and_sudoers": {
     "source_behavior": "www/lib/ajaxHandlers/ajaxArchiveFiles.php calls `sudo -u apache zip` for the Archive Logs action.",
     "current_image_state": "The image installs the historical sudo and zip packages but adds no Apache sudoers rule. This matches target-specific Quackerjack evidence: a 2026 independent writeup reports that sudo -l as apache requires a password, then uses SUID find. The Archive Logs page is present, but its sudo -u apache zip action is expected to fail without the target's sudo permission.",
