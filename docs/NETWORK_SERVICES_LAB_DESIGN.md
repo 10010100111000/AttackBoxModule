@@ -922,7 +922,7 @@ SSH 继续使用 Debian Bookworm OpenSSH，不替换为模拟服务。服务器�
 
 ### Telnet 多阶段练习（第十七项实现，E2E 待验收）
 
-Telnet 继续使用 Debian Bookworm 的 inetutils `telnetd`，由 `openbsd-inetd` 监听 TCP 23，不用自制 TCP 服务模拟登录流程。目标账户 `pi` 使用有限常见字典可审计的口令；E2E 先通过 Nmap 识别服务，再读取连接初始阶段的 IAC 选项协商，使用 Hydra 的 Telnet 模块在小型字典内恢复凭据，并验证错误密码时 Linux 登录程序返回 `Login incorrect`。
+Telnet 继续使用 Debian Bookworm 的 inetutils `telnetd`，由 `openbsd-inetd` 监听 TCP 23，不用自制 TCP 服务模拟登录流程。目标账户 `pi` 使用有限常见字典可审计的口令；E2E 先通过 Nmap 识别服务，再读取连接初始阶段的 IAC 选项协商，使用 Expect 按真实 login/Password 提示逐个验证小型候选字典，避免 Hydra Telnet 模块与 inetutils telnetd 的 IAC/终端协商不兼容，并验证错误密码时 Linux 登录程序返回 `Login incorrect`。
 
 成功登录后，E2E 通过 `tcpdump` 在隔离攻击容器的网络接口抓取 TCP 23 会话，直接检查载荷中是否出现账户名与口令，证明 Telnet 认证信息未加密传输。维护记录保留在 `/home/pi/telnet-note.txt`；Home 目录和文件分别由 `root:pi` 所有、权限 `0750` 与 `0440`。账户能够进入 Home 并读取 Flag，但不能修改记录或在 Home 中创建文件。Challenge 增加 6 个协议/认证/权限 Question，保留原有 Telnet Flag；Flag 已存在于 Manifest `1.4.0`，本次不变更 Flag 值。
 

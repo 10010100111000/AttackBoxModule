@@ -667,12 +667,48 @@ if ! grep -Eiq 'ff (fb|fd|fc|fe) [0-9a-f]{2}' <<<"$telnet_negotiation"; then
 fi
 echo "PASS Telnet: IAC option negotiation observed on the wire"
 
-hydra -I -f -V -d -t 1 -W 6 -l pi -P /usr/local/share/footprinting-telnet-wordlist.txt "telnet://${HOST}" -o "$tmp/telnet-hydra.txt" >"$tmp/telnet-hydra-debug.log" 2>&1 || true
-if ! grep -Eiq 'login:[[:space:]]*pi[[:space:]]+password:[[:space:]]*1234567' "$tmp/telnet-hydra.txt"; then
-  printf 'Hydra did not recover the expected Telnet account. Result file:\\n%s\\nDebug trace:\\n%s\\n' "$(cat "$tmp/telnet-hydra.txt" 2>/dev/null || true)" "$(tail -n 100 "$tmp/telnet-hydra-debug.log" 2>/dev/null || true)" >&2
+telnet_password=""
+for candidate in $(cat /usr/local/share/footprinting-telnet-wordlist.txt); do
+  telnet_probe="$(HOST="$HOST" TELNET_PASSWORD="$candidate" expect <<'EOF'
+set timeout 6
+log_user 0
+spawn telnet $env(HOST) 23
+expect {
+  -re {login: $} { send "pi\\r" }
+  timeout { exit 10 }
+  eof { exit 11 }
+}
+expect {
+  -re {Password: $} { send "$env(TELNET_PASSWORD)\\r" }
+  timeout { exit 12 }
+  eof { exit 13 }
+}
+expect {
+  -re {[$#] $} {
+    send_user "AUTH_OK\\n"
+    send "exit\\r"
+    expect eof
+    exit 0
+  }
+  -re {Login incorrect} {
+    send_user "AUTH_REJECTED\\n"
+    exit 1
+  }
+  timeout { exit 14 }
+  eof { exit 15 }
+}
+EOF
+)" || true
+  if grep -Fq 'AUTH_OK' <<<"$telnet_probe"; then
+    telnet_password="$candidate"
+    break
+  fi
+done
+if [ "$telnet_password" != '1234567' ]; then
+  printf 'Expect-based Telnet credential audit did not recover the expected account. Last probe:\\n%s\\n' "$telnet_probe" >&2
   exit 1
 fi
-echo "PASS Telnet: bounded Hydra password audit"
+echo "PASS Telnet: bounded Expect credential audit against the real login prompt"
 
 telnet_failed_login="$(HOST="$HOST" expect <<'EOF'
 set timeout 8
