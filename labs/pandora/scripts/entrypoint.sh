@@ -5,6 +5,22 @@ mkdir -p /run/mysqld /run/sshd /var/log/pandora /etc/pandora
 grep -q 'pandora.panda.ttp' /etc/hosts || printf '%s\n' '127.0.0.1 pandora.panda.ttp' >> /etc/hosts
 chown mysql:mysql /run/mysqld
 
+MYSQL_ROOT_PASSWORD_FILE=/etc/pandora/mysql-root-password
+if [ ! -s "$MYSQL_ROOT_PASSWORD_FILE" ]; then
+    openssl rand -hex 24 > "$MYSQL_ROOT_PASSWORD_FILE"
+fi
+chown root:root "$MYSQL_ROOT_PASSWORD_FILE"
+chmod 0600 "$MYSQL_ROOT_PASSWORD_FILE"
+MYSQL_ROOT_PASSWORD=$(cat "$MYSQL_ROOT_PASSWORD_FILE")
+
+DB_PASSWORD_FILE=/etc/pandora/db-password
+if [ ! -s "$DB_PASSWORD_FILE" ]; then
+    openssl rand -hex 16 > "$DB_PASSWORD_FILE"
+fi
+chown root:root "$DB_PASSWORD_FILE"
+chmod 0600 "$DB_PASSWORD_FILE"
+DB_PASSWORD=$(cat "$DB_PASSWORD_FILE")
+
 if [ ! -d /var/lib/mysql/mysql ]; then
     mysqld --initialize-insecure --user=mysql --datadir=/var/lib/mysql
 fi
@@ -12,8 +28,15 @@ fi
 mysqld_safe --user=mysql --datadir=/var/lib/mysql --bind-address=127.0.0.1 --skip-name-resolve >/var/log/pandora/mysqld.log 2>&1 &
 MYSQL_PID=$!
 ready=0
+root_auth_mode=
 for attempt in $(seq 1 90); do
-    if mysqladmin --protocol=socket -uroot ping --silent >/dev/null 2>&1; then
+    if mysql --protocol=socket -uroot -Nse "SELECT 1" >/dev/null 2>&1; then
+        root_auth_mode=empty
+        ready=1
+        break
+    fi
+    if MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql --protocol=socket -uroot -Nse "SELECT 1" >/dev/null 2>&1; then
+        root_auth_mode=password
         ready=1
         break
     fi
@@ -24,30 +47,51 @@ if [ "$ready" -ne 1 ]; then
     exit 1
 fi
 
-DB_PASSWORD_FILE=/etc/pandora/db-password
-if [ ! -s "$DB_PASSWORD_FILE" ]; then
-    openssl rand -hex 16 > "$DB_PASSWORD_FILE"
-    chmod 0600 "$DB_PASSWORD_FILE"
-fi
-DB_PASSWORD=$(cat "$DB_PASSWORD_FILE")
-
-if ! mysql --protocol=socket -uroot -Nse "SELECT 1 FROM information_schema.schemata WHERE schema_name='pandora'" | grep -q '^1$'; then
+if [ "$root_auth_mode" = empty ]; then
     mysql --protocol=socket -uroot <<SQL
-CREATE DATABASE pandora CHARACTER SET utf8 COLLATE utf8_general_ci;
-CREATE USER 'pandora'@'localhost' IDENTIFIED BY '${DB_PASSWORD}';
-CREATE USER 'pandora'@'127.0.0.1' IDENTIFIED BY '${DB_PASSWORD}';
+ALTER USER 'root'@'localhost' IDENTIFIED BY '\${MYSQL_ROOT_PASSWORD}';
+FLUSH PRIVILEGES;
+SQL
+fi
+
+mysql_root() {
+    MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql --protocol=socket -uroot "$@"
+}
+
+SEED_MARKER=/var/lib/mysql/.ttp-pandora-seed-0.1.0
+if [ -f "$SEED_MARKER" ]; then
+    table_count=$(mysql_root -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='pandora' AND table_name IN ('tagente','tevento','tusuario')")
+    if [ "$table_count" != 3 ]; then
+        rm -f "$SEED_MARKER"
+    fi
+fi
+
+if [ ! -f "$SEED_MARKER" ]; then
+    mysql_root -e "DROP DATABASE IF EXISTS pandora; CREATE DATABASE pandora CHARACTER SET utf8 COLLATE utf8_general_ci;"
+else
+    mysql_root -e "CREATE DATABASE IF NOT EXISTS pandora CHARACTER SET utf8 COLLATE utf8_general_ci;"
+fi
+
+mysql_root <<SQL
+CREATE USER IF NOT EXISTS 'pandora'@'localhost' IDENTIFIED BY '\${DB_PASSWORD}';
+CREATE USER IF NOT EXISTS 'pandora'@'127.0.0.1' IDENTIFIED BY '\${DB_PASSWORD}';
+ALTER USER 'pandora'@'localhost' IDENTIFIED BY '\${DB_PASSWORD}';
+ALTER USER 'pandora'@'127.0.0.1' IDENTIFIED BY '\${DB_PASSWORD}';
 GRANT ALL PRIVILEGES ON pandora.* TO 'pandora'@'localhost';
 GRANT ALL PRIVILEGES ON pandora.* TO 'pandora'@'127.0.0.1';
 FLUSH PRIVILEGES;
 SQL
-    mysql --protocol=socket -uroot pandora < /opt/pandora-source/pandoradb.sql
-    mysql --protocol=socket -uroot pandora < /opt/pandora-source/pandoradb_data.sql
-    mysql --protocol=socket -uroot pandora < /opt/pandora-source/seed.sql
+
+if [ ! -f "$SEED_MARKER" ]; then
+    mysql_root pandora < /opt/pandora-source/pandoradb.sql
+    mysql_root pandora < /opt/pandora-source/pandoradb_data.sql
+    mysql_root pandora < /opt/pandora-source/seed.sql
+    touch "$SEED_MARKER"
 fi
 
 if [ -f /etc/pandora/pandora_server.conf ]; then
-    sed -i -E "s/^dbuser .*/dbuser pandora/; s/^dbpass .*/dbpass ${DB_PASSWORD}/; s/^dbhost .*/dbhost 127.0.0.1/; s/^(networkserver|discoveryserver|pluginserver|predictionserver|wmiserver|webserver|inventoryserver|exportserver|eventserver|icmpserver|snmpserver|transactionalserver|syslogserver|wuxserver) .*/\\1 0/; s/^dataserver .*/dataserver 1/" /etc/pandora/pandora_server.conf
-    if ! grep -q '^servername ' /etc/pandora/pandora_server.conf; then printf '%s\\n' 'servername pandora' >> /etc/pandora/pandora_server.conf; fi
+    sed -i -E "s/^dbuser .*/dbuser pandora/; s/^dbpass .*/dbpass \${DB_PASSWORD}/; s/^dbhost .*/dbhost 127.0.0.1/; s/^(networkserver|discoveryserver|pluginserver|predictionserver|wmiserver|webserver|inventoryserver|exportserver|eventserver|icmpserver|snmpserver|transactionalserver|syslogserver|wuxserver) .*/\\\\1 0/; s/^dataserver .*/dataserver 1/" /etc/pandora/pandora_server.conf
+    if ! grep -q '^servername ' /etc/pandora/pandora_server.conf; then printf '%s\n' 'servername pandora' >> /etc/pandora/pandora_server.conf; fi
     chown root:pandora /etc/pandora/pandora_server.conf
     chmod 0640 /etc/pandora/pandora_server.conf
 fi
@@ -59,7 +103,7 @@ if ! grep -Fq "$DB_PASSWORD" /var/www/pandora/pandora_console/include/config.php
         printf '%s\n' '$config["mysqli"] = true;'
         printf '%s\n' '$config["dbname"] = "pandora";'
         printf '%s\n' '$config["dbuser"] = "pandora";'
-        printf '%s\n' "\$config[\"dbpass\"] = \"${DB_PASSWORD}\";"
+        printf '%s\n' "\$config[\"dbpass\"] = \"\${DB_PASSWORD}\";"
         printf '%s\n' '$config["dbhost"] = "localhost";'
         printf '%s\n' '$config["homedir"] = "/var/www/pandora/pandora_console";'
         printf '%s\n' '$config["homeurl"] = "/pandora_console/";'
@@ -74,8 +118,16 @@ fi
 if [ ! -s /etc/ssh/ssh_host_ed25519_key ]; then ssh-keygen -q -t ed25519 -N '' -f /etc/ssh/ssh_host_ed25519_key; fi
 if [ ! -s /etc/ssh/ssh_host_rsa_key ]; then ssh-keygen -q -t rsa -b 3072 -N '' -f /etc/ssh/ssh_host_rsa_key; fi
 
-DANIEL_PASSWORD=$(openssl rand -hex 12)
-MATT_PASSWORD=$(openssl rand -hex 16)
+for account in daniel matt; do
+    password_file="/etc/pandora/\${account}-password"
+    if [ ! -s "$password_file" ]; then
+        openssl rand -hex 16 > "$password_file"
+    fi
+    chown root:root "$password_file"
+    chmod 0600 "$password_file"
+done
+DANIEL_PASSWORD=$(cat /etc/pandora/daniel-password)
+MATT_PASSWORD=$(cat /etc/pandora/matt-password)
 printf 'daniel:%s\n' "$DANIEL_PASSWORD" | chpasswd
 printf 'matt:%s\n' "$MATT_PASSWORD" | chpasswd
 install -d -o matt -g matt -m 0700 /home/matt/.ssh
@@ -85,7 +137,7 @@ if [ -x /etc/init.d/pandora_server ]; then /etc/init.d/pandora_server start; fi
 /usr/sbin/snmpd -f -Lo -C -c /etc/snmp/snmpd.conf >/var/log/pandora/snmpd.log 2>&1 &
 /usr/local/bin/host_check -u daniel -p "$DANIEL_PASSWORD" >/var/log/pandora/host_check.log 2>&1 &
 
-if [ "${1:-}" = "apache2-foreground" ]; then
+if [ "\${1:-}" = "apache2-foreground" ]; then
     exec setpriv --no-new-privs "$@"
 fi
 exec "$@"
