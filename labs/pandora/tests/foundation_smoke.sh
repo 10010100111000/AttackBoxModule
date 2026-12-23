@@ -4,6 +4,10 @@ container="${1:-pandora-ci}"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
+mysql_root() {
+  docker exec "$container" sh -lc 'MYSQL_PWD="$(cat /etc/pandora/mysql-root-password)" mysql --protocol=socket -uroot "$@"' sh "$@"
+}
+
 echo '[1/8] public landing page'
 curl -fsS -H 'Host: panda.ttp' http://127.0.0.1:18080/ | grep -F 'Infrastructure visibility, in one place.'
 
@@ -27,13 +31,20 @@ echo 'Pandora database account over TCP:'
 docker exec "$container" sh -lc 'MYSQL_PWD="$(cat /etc/pandora/db-password)" mysql --protocol=tcp -h127.0.0.1 -upandora -Nse "SELECT 1" pandora | grep -Fx 1'
 echo 'PHP mysqli connection over Unix socket:'
 docker exec "$container" php -r '$p=trim(file_get_contents("/etc/pandora/db-password")); $m=new mysqli("localhost","pandora",$p,"pandora"); if($m->connect_errno){fwrite(STDERR,"mysqli localhost: ".$m->connect_errno." ".$m->connect_error.PHP_EOL); exit(1);} echo "PASS: mysqli localhost\\n";'
+if docker exec "$container" mysql --protocol=socket -uroot -Nse 'SELECT 1' >/dev/null 2>&1; then
+  echo 'ERROR: MySQL root accepted an empty password' >&2
+  exit 1
+fi
+mysql_root -Nse 'SELECT 1' | grep -Fx 1
+! docker exec "$container" su -s /bin/sh -c 'test -r /etc/pandora/mysql-root-password' matt
+
 echo 'PHP mysqli connection over TCP:'
 docker exec "$container" php -r '$p=trim(file_get_contents("/etc/pandora/db-password")); $m=new mysqli("127.0.0.1","pandora",$p,"pandora"); if($m->connect_errno){fwrite(STDERR,"mysqli 127.0.0.1: ".$m->connect_errno." ".$m->connect_error.PHP_EOL); exit(1);} echo "PASS: mysqli 127.0.0.1\\n";'
-test "$(docker exec "$container" mysql --protocol=socket -uroot -Nse "SELECT COUNT(*) FROM pandora.tagente")" -ge 3
-test "$(docker exec "$container" mysql --protocol=socket -uroot -Nse "SELECT COUNT(*) FROM pandora.tagente_modulo")" -ge 6
-docker exec "$container" mysql --protocol=socket -uroot -Nse "SELECT COUNT(*) FROM pandora.tevento WHERE evento LIKE '%TTP{pandora_console_event_6d3a91b8e4c2750f}%'" | grep -Fx 1
-docker exec "$container" mysql --protocol=socket -uroot -Nse "SELECT COUNT(*) FROM pandora.tevent_response WHERE id=1 AND type='command'" | grep -Fx 1
-docker exec "$container" mysql --protocol=socket -uroot -Nse "SELECT value FROM pandora.tconfig WHERE token='auditdir'" | grep -Fx '/var/www/pandora/pandora_console'
+test "$(mysql_root -Nse "SELECT COUNT(*) FROM pandora.tagente")" -ge 3
+test "$(mysql_root -Nse "SELECT COUNT(*) FROM pandora.tagente_modulo")" -ge 6
+mysql_root -Nse "SELECT COUNT(*) FROM pandora.tevento WHERE evento LIKE '%TTP{pandora_console_event_6d3a91b8e4c2750f}%'" | grep -Fx 1
+mysql_root -Nse "SELECT COUNT(*) FROM pandora.tevent_response WHERE id=1 AND type='command'" | grep -Fx 1
+mysql_root -Nse "SELECT value FROM pandora.tconfig WHERE token='auditdir'" | grep -Fx '/var/www/pandora/pandora_console'
 docker exec "$container" id matt | grep -F 'www-data'
 docker exec "$container" stat -c '%U:%G %a' /var/spool/pandora/data_in | grep -Fx 'pandora:www-data 2770'
 docker exec "$container" su -s /bin/sh -c 'test -r /var/spool/pandora/data_in' matt
