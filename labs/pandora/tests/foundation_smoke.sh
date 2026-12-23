@@ -5,7 +5,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 echo '[1/8] public landing page'
-docker exec "$container" curl -fsS http://127.0.0.1/ | grep -F 'Infrastructure visibility, in one place.'
+curl -fsS -H 'Host: panda.ttp' http://127.0.0.1:18080/ | grep -F 'Infrastructure visibility, in one place.'
 
 echo '[2/8] Pandora FMS internal virtual host is reachable from loopback'
 docker exec "$container" curl -fsS -H 'Host: pandora.panda.ttp' http://127.0.0.1/pandora_console/ >/dev/null
@@ -22,7 +22,8 @@ docker exec "$container" mysql --protocol=socket -uroot -Nse "SELECT COUNT(*) FR
 docker exec "$container" stat -c '%U:%G %a' /usr/bin/pandora_backup | grep -Fx 'root:matt 4750'
 
 echo '[5/8] SNMP exposes the real process table and host_check runtime arguments'
-docker exec "$container" snmpwalk -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.25.4.2.1.5 | grep -F host_check
+docker exec "$container" snmpwalk -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.25.4.2.1.2 | grep -F host_check
+docker exec "$container" snmpwalk -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.25.4.2.1.5 | grep -F -- '-u daniel'
 
 echo '[6/8] Pandora server and Apache mpm-itk are active'
 docker exec "$container" pgrep -f '[p]andora_server' >/dev/null
