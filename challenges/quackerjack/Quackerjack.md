@@ -1,6 +1,7 @@
 ---
 category: Linux Privilege Escalation
 tags:
+  - Web Security
   - SQLi
   - Password Cracking
   - Command Injection
