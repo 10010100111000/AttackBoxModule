@@ -2,7 +2,7 @@ FROM --platform=linux/amd64 flink:2.0.0-scala_2.12-java21@sha256:3ad4cbfd2a5cc4c
 FROM --platform=linux/amd64 eclipse-temurin:21-jre-jammy@sha256:48841ca9a17ccf207f8dcdb68fb35032e1994620c3a2458868ffbcd5afe9c3ba
 ENV JAVA_HOME=/opt/java/openjdk FLINK_HOME=/home/david/flink FLINK_CONF_DIR=/home/david/flink/conf
 ENV PATH=/home/david/flink/bin:/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-server sudo procps util-linux curl ca-certificates && rm -rf /var/lib/apt/lists/* && groupadd -g 1000 david && useradd -u 1000 -g 1000 -m -d /home/david -s /bin/bash david
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-server sudo procps util-linux curl ca-certificates && rm -rf /var/lib/apt/lists/* && groupadd -g 1000 david && useradd -u 1000 -g 1000 -m -d /home/david -s /bin/bash david && ln -sf /opt/java/openjdk/bin/java /usr/bin/java
 COPY --from=flink-dist /opt/flink/ /home/david/flink/
 COPY config/config.yaml /home/david/flink/conf/config.yaml
 COPY config/sshd_config /etc/ssh/sshd_config
