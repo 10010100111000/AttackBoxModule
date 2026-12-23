@@ -1,6 +1,6 @@
 FROM debian:bookworm-slim AS unfs3-build
 RUN apt-get update \
- && apt-get install -y --no-install-recommends autoconf automake bison ca-certificates curl flex gcc libtirpc-dev make pkg-config \
+ && apt-get install -y --no-install-recommends autoconf automake bison ca-certificates curl flex gcc libc6-dev libtirpc-dev make pkg-config \
  && rm -rf /var/lib/apt/lists/*
 RUN mkdir -p /src/unfs3 /stage \
  && curl -fsSL https://github.com/unfs3/unfs3/archive/refs/tags/unfs3-0.11.0.tar.gz | tar -xz --strip-components=1 -C /src/unfs3 \
