@@ -51,7 +51,7 @@ This file records the original machine's observable components and the behavior 
 - The User account is `ron`; the Rails/LimeSurvey administrator is `ralph`.
 - The original survey ID is `552933`; the reconstruction now pins that ID.
 - The original HTB machine has User and Root Flags. TryToPwn adds a separate Web checkpoint at the `www-data` PHP-execution stage; this Web Flag is a platform addition, not an original HTB Flag.
-- The `Y1LD1R1M` acceptance fixture is test-only and is not copied into the runtime image. CI verifies the direct PHP file execution through a callback to the external runner, including the effective OS identity, command execution identity, Web checkpoint, and readable LimeSurvey configuration. This is a non-interactive execution proof, not a claim that CI uses the original reverse-shell payload.
+- The `Y1LD1R1M` acceptance fixture is test-only and is not copied into the runtime image. CI verifies the direct PHP file execution through a callback to the external runner, including the effective OS identity, Web checkpoint, and readable LimeSurvey configuration. This is a non-interactive execution proof, not a claim that CI uses the original reverse-shell payload.
 - Each Challenge starts from a fresh copy of the same single-container Lab and accumulates all earlier Flags.
 
 ## Source references
