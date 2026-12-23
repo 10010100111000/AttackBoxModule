@@ -2,3 +2,11 @@ node_modules
 tests
 *.log
 .DS_Store
+
+# Preserve the original static directory redirect behavior.
+!public/assets/
+!public/assets/**
+!public/fonts/
+!public/fonts/**
+!public/exports/
+!public/exports/**

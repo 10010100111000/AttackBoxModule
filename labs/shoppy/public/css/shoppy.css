@@ -50,11 +50,9 @@ a { color: inherit; }
 }
 .title .line { display: block; width: 90px; height: 2px; margin: 22px auto 0; background: #38b9b0; }
 .hero {
-  position: absolute;
-  top: 79%;
-  left: 50%;
+  position: relative;
   width: min(96vw, 1200px);
-  transform: translate(-50%, -50%);
+  margin: 0 auto;
   text-align: center;
 }
 #countdown {
@@ -69,8 +67,9 @@ a { color: inherit; }
   line-height: .95;
   letter-spacing: -.055em;
 }
-#countdown .time-part { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-#countdown .time-label {
+#countdown > div { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+#countdown > div > span {
+  display: block;
   margin-top: 17px;
   color: #34383d;
   font-size: clamp(.9rem, 2.2vw, 2.1rem);

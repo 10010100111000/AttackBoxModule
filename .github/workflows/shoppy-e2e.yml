@@ -55,6 +55,17 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/shoppy-browser/node_modules
         run: node labs/shoppy/tests/verify_shoppy_browser.js
 
+      - name: Emit Chromium screenshots for visual review
+        if: always() && github.event_name == 'pull_request'
+        run: |
+          for file in artifacts/shoppy-home.png artifacts/shoppy-login.png artifacts/shoppy-admin.png artifacts/shoppy-search.png; do
+            if [ -f "$file" ]; then
+              echo "VISUAL_IMAGE_BEGIN:$file"
+              base64 -w0 "$file"
+              echo
+              echo "VISUAL_IMAGE_END:$file"
+            fi
+          done
       - name: Upload browser screenshots for visual review
         if: always()
         uses: actions/upload-artifact@v4
