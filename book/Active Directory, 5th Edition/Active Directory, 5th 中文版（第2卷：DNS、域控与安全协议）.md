@@ -1189,7 +1189,7 @@ RODC 只接收来自可写 DC 的目录复制更新，不向其他 DC 发起普�
 
 RODC 常见的部署场景主要有两种。
 
-第一种是分支机构。分支机构通常规模较小，通过广域网（Wide Area Network，WAN）连接到数据中心或其他中心站点。WAN 链路的带宽和可靠性可能相差很大。此外，分支机构通常无法保证域控制器所在位置的物理安全：服务器可能放在储物间或其他临时改造的空间内，对能够接触服务器的人缺乏严格管控。本节的大部分内容都会以分支机构部署为例。
+第一种场景是分支机构。分支机构通常规模较小，通过广域网（Wide Area Network，WAN）连接数据中心或中心站点。WAN 链路的带宽和可用性因站点而异；分支机构的服务器机房也往往缺少中心数据中心的物理访问控制，域控制器可能放置在储物间或其他非专用空间。本节以分支机构部署为主要场景。
 
 第二种场景是外围网络（Perimeter Network）。外围网络是组织中相对于内部网络被视为不受信任的区域。许多组织会将面向 Internet 的服务器放在外围网络中。为了让这些服务器加入域，通常需要开放大量防火墙端口。部分组织会选择在外围网络中部署 RODC，为其中的服务器提供域身份验证服务。这样既可以支持本地网络身份验证，又能降低外围网络中的域控制器被入侵后，将恶意目录更改复制到内部网络的风险。
 
@@ -1203,7 +1203,7 @@ RODC 仍保存域目录中的用户、组、计算机、电话号码和组织关
 
 RODC 的历史最低林功能级别为 Windows Server 2003。部署林中的第一台 RODC 前，必须完成 `adprep /rodcprep`，为相关应用程序目录分区设置复制权限。该准备是林级操作，成功执行一次即可。未预暂存 RODC 账户时，AD DS 配置向导可以在 Preparation Options 页面使用 Enterprise Admins 凭据自动执行 RODCPrep；采用 `Add-ADDSReadOnlyDomainControllerAccount` 预暂存账户的两阶段部署流程不会自动执行此准备，必须在预暂存前手动运行 `adprep /rodcprep`。执行该命令需要 Enterprise Admins 权限，并且必须能够联系林中每个应用程序目录分区对应的 Infrastructure Master。
 
-运行 Windows Server 2025 的 RODC 要求域功能级别和林功能级别至少为 Windows Server 2016。RODC 所在站点的站点链接拓扑必须能够连接到运行 Windows Server 2008 或更高版本的可写 DC。参见 [Microsoft Learn：AD DS 配置向导 — Preparation Options](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-installation-and-removal-wizard-page-descriptions) 和 [Install a Windows Server 2012 RODC](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-)。
+运行 Windows Server 2025 的 RODC 要求域功能级别和林功能级别至少为 Windows Server 2016。RODC 所在站点的站点链接拓扑必须能够连接到运行 Windows Server 2008 或更高版本的可写 DC。RODC 的密码转发和相关复制请求由该可写 DC 处理。参见 [Microsoft Learn：AD DS 配置向导 — Preparation Options](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-installation-and-removal-wizard-page-descriptions) 和 [Install a Windows Server 2012 RODC](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-)。
 
 图 9-18 展示了一个示例拓扑。如果在 Active Directory 站点和服务中启用了“桥接所有站点链接（Bridge all site links）”，RODC 与可写域控制器之间就可以经过多个站点链接。例如，站点 A 中的 RODC 可以连接到站点 C 中的 Windows Server 2008 或更高版本 RWDC。
 
@@ -1278,7 +1278,7 @@ PRP 必须纳入账户生命周期管理。员工入职、离职和调岗，计�
 
   RODC 不缓存普通用户和计算机账户的密码。此类账户的身份验证请求转交给可写 DC。该模式是默认策略，适用于外围网络等物理安全风险较高的部署。RODC 仍持有自身的计算机账户凭据和专属 `krbtgt_<RODC-number>` 密钥；未缓存账户的密码验证必须由可写 DC 完成。
 
-- **尽可能缓存需要的账户秘密**：
+- **广泛缓存账户秘密**：
 
   该策略允许指定范围内的账户缓存密码，减少逐账户授权工作，并提高 WAN 中断时的本地身份验证可用性。代价是 RODC 保存更多账户秘密；设备或磁盘失窃会扩大凭据暴露范围，因此该模式只适用于具备相应物理安全保护的站点。PRP 允许缓存并不会立即复制密码；账户首次通过该 RODC 完成适用身份验证，或管理员执行密码预填充后，秘密才会写入本地缓存。
 
@@ -1394,9 +1394,9 @@ Windows Kerberos 客户端还会使用 `PA-PAC-OPTIONS` 表达对 RODC 及 PAC �
 
 在 Branch Aware 路径中，如果 RODC 收到带有 Branch Aware 位的 `KRB_TGS_REQ`，而请求的目标服务主体（`sname`）不在该 RODC 的目录数据库中，RODC 会返回 `KDC_ERR_S_PRINCIPAL_UNKNOWN`，并附带 `STATUS_NO_SECRETS`。客户端随后向完整 DC 发送带有 Forward to Full DC 位的 AS-REQ，取得完整 DC 签发的 TGT，再把新的 TGS-REQ 直接发送给完整 DC。这是由客户端执行的回退路径，不应描述成 RODC 将同一个 TGS-REQ 透明地转发给完整 DC。参见 [MS-KILE：TGS Exchange](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/2c42487d-2572-4090-999d-0a2d73d8c946)。
 
-这个过程也说明了为什么必须同时规划用户密码和计算机密码的缓存。若希望 WAN 中断时，分支机构用户仍能完成本地身份验证，RODC 必须已经缓存用户账户以及该用户所使用工作站的计算机账户凭据。只缓存其中一方，并不能保证完整的登录流程在断网时仍可用。
+该流程要求同时缓存用户密码和计算机机器密码。WAN 中断时，分支用户要通过 RODC 完成本地登录，RODC 必须同时持有用户账户和该用户工作站计算机账户的凭据。只缓存其中一方，登录流程仍需联系可写 DC，无法在断网时完成。
 
-> **警告**：RODC 联系的可写域控制器必须运行 Windows Server 2008 或更高版本。若环境中只有 Windows Server 2003 域控制器可用，RODC 的相关请求转发路径将无法正常工作。
+
 
 ##### 填充密码缓存
 
@@ -1629,9 +1629,9 @@ RODC 本身可以配置为全局编录（GC），但 Exchange 不会将 RODC 当
 
 #### 只读域控制器( Read-Only Domain Controller ,RODC)放置注意事项
 
-在网络中放置 RODC 时，设计过程中需要遵循一些规则并考虑若干事项。首先要记住的是：RODC 不会从其他 RODC 获取目录复制数据，也不会在 RODC 之间共享密码缓存。它们仍可能通过 DNS、客户端服务发现或其他网络服务发生通信，因此不能将复制限制误写成“RODC 之间永远不会通信”。
+RODC 只从可写 DC 接收目录复制数据，不从其他 RODC 获取目录更新或密码缓存。RODC 之间仍可通过 DNS、客户端服务发现和其他网络服务通信；目录复制方向限制不等于网络隔离。
 
-同一站点部署多台 RODC 时，每台 RODC 都维护独立的密码缓存，不会从另一台 RODC 获取用户或计算机密码。假设分支机构部署了 RODC01 和 RODC02，Brian 的密码只缓存在 RODC01。当 WAN 中断且客户端选中 RODC02 时，RODC02 无法从 RODC01 取得 Brian 的密码，也无法联系可写 DC 完成远程验证，因此 Brian 无法通过 RODC02 登录。多台 RODC 提供的是服务器可用性冗余，不会自动共享离线身份验证能力。要在 WAN 中断时保证用户能够登录，必须将所需用户和计算机账户的密码预填充到该站点所有可能被客户端选中的 RODC，并持续维护每台 RODC 的缓存范围。
+同一站点部署多台 RODC 时，每台 RODC 都维护独立的密码缓存，不会从另一台 RODC 获取用户或计算机密码。假设分支机构部署 RODC01 和 RODC02，Brian 的密码只缓存在 RODC01。WAN 中断且客户端选中 RODC02 时，RODC02 无法从 RODC01 取得 Brian 的密码，也无法联系可写 DC 完成远程验证，因此 Brian 无法通过 RODC02 登录。多台 RODC 提供服务器可用性冗余，不共享离线身份验证能力。要在 WAN 中断时保证用户能够登录，必须将所需用户和计算机账户的密码预填充到该站点的每一台 RODC，并持续维护各自的缓存范围。
 
 域信任由 `trustedDomain` 对象表示，其中保存用于域间身份验证的信任秘密。RODC 不缓存信任秘密。分支用户访问受信任域中的资源时，RODC 必须联系本域可写 DC，由其使用信任密钥处理跨域 Kerberos 票据请求。即使目标资源位于同一物理站点，该请求仍依赖本域可写 DC；WAN 中断时，RODC 无法完成这类跨域票据处理。
 
