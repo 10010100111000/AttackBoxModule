@@ -6,9 +6,9 @@ ENV TZ=Etc/UTC
 RUN set -eux; \
   rm -f /etc/apt/sources.list /etc/apt/sources.list.d/debian.sources; \
   printf '%s\n' \
-    'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261223T000000Z bullseye main' \
-    'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261223T000000Z bullseye-updates main' \
-    'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261223T000000Z bullseye-security main' \
+    'deb [check-valid-until=no] http://archive.debian.org/debian bullseye main' \
+    'deb [check-valid-until=no] http://archive.debian.org/debian bullseye-updates main' \
+    'deb [check-valid-until=no] http://archive.debian.org/debian-security bullseye-security updates/main' \
     > /etc/apt/sources.list; \
   echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99snapshot; \
   apt-get update; \
