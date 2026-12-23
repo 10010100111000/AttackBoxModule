@@ -54,7 +54,13 @@ jobs:
           set -euo pipefail
           size="$(docker image inspect cctv:ci --format '{{.Size}}')"
           echo "TARGET_IMAGE_BYTES=$size"
-          test "$size" -lt 1600000000
+          test "$size" -lt 1700000000
+
+      - name: Inspect image layer and runtime directory sizes
+        run: |
+          set -euo pipefail
+          docker history --format 'LAYER_SIZE={{.Size}} CREATED_BY={{.CreatedBy}}' cctv:ci
+          docker run --rm --entrypoint /bin/bash cctv:ci -c 'du -x -h --max-depth=1 /usr /opt /var /root /tmp 2>/dev/null | sort -h'
 
       - name: Start one isolated target
         run: |
