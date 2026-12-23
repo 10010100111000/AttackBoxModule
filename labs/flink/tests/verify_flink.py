@@ -54,6 +54,7 @@ def main() -> None:
             question_answers.append(answer.group(1))
     assert sorted(flag_answers) == sorted([user_flag, root_flag]), "Challenge Flag answers do not match Manifest"
     assert "2.0.0" in question_answers, "Dashboard version Question is missing or incorrect"
+    assert "No jobs included in application." in question_answers, "Shell-only JAR response Question is missing or incorrect"
     assert "category: Linux Privilege Escalation" in challenge
     assert "lab: flink" in challenge
     assert re.search(r"(?m)^\s+- Sudo\s*$", challenge)
