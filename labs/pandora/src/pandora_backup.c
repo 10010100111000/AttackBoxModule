@@ -7,14 +7,13 @@
 #include <unistd.h>
 
 int main(void) {
-    if (geteuid() == 0 && setreuid(0, 0) != 0) {
-        perror("setreuid");
-        return 1;
-    }
-
     puts("PandoraFMS Backup Utility");
     puts("Now attempting to backup PandoraFMS client");
     fflush(stdout);
+
+    if (setreuid(geteuid(), geteuid()) != 0) {
+        perror("setreuid");
+    }
 
     int status = system("tar -cvf /root/.backup/pandora-backup.tar.gz /var/www/pandora/pandora_console/*");
     if (status == -1) {
