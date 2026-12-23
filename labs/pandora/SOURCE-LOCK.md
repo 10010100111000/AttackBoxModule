@@ -15,7 +15,7 @@
 |---|---|---|
 | 初始网络面 | TCP/22、TCP/80、UDP/161 | 必须从目标 IP 自行侦察；SNMP 是关键入口 |
 | SNMP | SNMPv2c，community 为公开默认值；可读 system、network、process MIB | 使用真实 Net-SNMP snmpd，不能用 HTTP 假接口模拟 |
-| 初始身份 | SNMP 进程参数暴露 host_check 的账户凭据，随后使用 SSH | 凭据必须来自实际 SNMP process table；不得写入题面或 E2E 固定常量 |
+| 初始身份 | SNMP 进程参数暴露 host_check 的账户凭据；host_check 使用 Pandora FMS `api.php?op=get&op2=all_agents` 查询并将 CSV 保存到 Daniel 的 `~/.host_check`，同一凭据可用于 SSH | 必须保留真实 API 调用、API-only 用户、loopback API ACL、Daniel 文件归属及可验证的 SSH 密码登录；不得以 HTTP 首页探测代替 |
 | 内部 Web | Apache 的 Pandora VHost 仅对 localhost 可达，ServerName 为原题内部域名 | 必须保持 loopback 访问边界；玩家通过真实 SSH 本地转发访问 |
 | Web 产品 | Pandora FMS Community Console v7.0NG.742，Build PC200122 | 使用真实上游 Pandora FMS 代码与数据库结构 |
 | PHP / DB 兼容线 | Pandora FMS 官方安装资料将 7.0NG 729–758 对应 PHP 7.2；742 时代的数据库使用 MySQL 5.7 兼容线 | 优先固定 PHP 7.2 与 MySQL 5.7；任何兼容替代都必须记录证据和行为差异 |
@@ -103,3 +103,9 @@
 - mpm-itk 的真实运行身份及 seccomp/SUID 行为。
 - 原题定制 SUID helper 的重建差异、文件权限、system/tar 调用行为。
 - User/Root Flag 的真实权限边界、Manifest、Seed 与 Challenge 答案一致性。
+## host_check 实际行为
+
+- 上游目标机定制程序的公开反汇编/字符串记录确认：它调用 `/usr/bin/curl` 请求 `pandora_console/include/api.php?op=get&op2=all_agents&return_type=csv&other_mode=url_encode_separator_%7C&user=daniel&pass=...`，将结果重定向到执行用户的 `~/.host_check`。
+- 当前重建必须由 Daniel 身份执行该请求；Linux Daniel 密码与 Pandora API-only 用户密码由同一运行时随机值派生，不在镜像、题面或 CI 日志中硬编码。
+- 容器调度适配允许 `host_check` 每 300 秒重复执行，使 Net-SNMP process MIB 持续暴露原题所需的 `-u daniel -p ...` 参数；单次执行仍使用原版 API URL、CSV 返回格式和用户家目录输出位置。
+- API ACL 仅允许 loopback；Daniel 在 Pandora 数据库中为 `not_login=1` 的 API-only 用户，授予 Operator (Read) 的全组权限；验收必须验证真实 API 返回 Agent、`/home/daniel/.host_check` 文件归属以及相同密码的 SSH 登录。
