@@ -69,9 +69,29 @@ if curl --silent --show-error --user 'admin:password' -T /dev/null "ftp://${HOST
 fi
 echo "PASS FTP: authenticated private archive read and write-boundary verification"
 
-ssh_output="$(sshpass -p '123456' ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no "test@${HOST}" 'cat connection-notes.txt')"
+ssh_scan="$(nmap -Pn -n -sV --version-light -p 22 "$HOST")"
+grep -Fq 'OpenSSH' <<<"$ssh_scan"
+ssh_banner="$(nc -w 2 "$HOST" 22 < /dev/null || true)"
+grep -Eq '^SSH-2\.0-OpenSSH' <<<"$ssh_banner"
+echo "PASS SSH: Nmap service identification and SSH-2.0 banner"
+
+ssh_host_keys="$(ssh-keyscan -T 3 -t ed25519,rsa "$HOST" 2>/dev/null)"
+grep -Fq ' ssh-ed25519 ' <<<"$ssh_host_keys"
+grep -Fq ' ssh-rsa ' <<<"$ssh_host_keys"
+printf '%s\n' "$ssh_host_keys" | awk '$2 == "ssh-ed25519" { print $2, $3 }' > "$tmp/ssh-ed25519.pub"
+ssh_key_fingerprint="$(ssh-keygen -lf "$tmp/ssh-ed25519.pub")"
+grep -Fq 'SHA256:' <<<"$ssh_key_fingerprint"
+echo "PASS SSH: Ed25519/RSA host keys and SHA256 fingerprint"
+
+ssh_wrong_auth="$(sshpass -p 'wrong-password' ssh -vv -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1 "test@$HOST" true 2>&1 || true)"
+grep -Fq 'Authentications that can continue: publickey,password' <<<"$ssh_wrong_auth"
+grep -Fq 'Permission denied (publickey,password).' <<<"$ssh_wrong_auth"
+echo "PASS SSH: advertised authentication methods and rejected wrong password"
+
+ssh_output="$(sshpass -p '123456' ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no "test@$HOST" 'cat connection-notes.txt; printf "FILE_MODE="; stat -c "%a" connection-notes.txt; test -r connection-notes.txt; ! test -w connection-notes.txt; ! test -w .')"
 grep -Fq "$SSH_FLAG" <<<"$ssh_output"
-echo "PASS SSH: common-credential authentication and file access"
+grep -Fq 'FILE_MODE=440' <<<"$ssh_output"
+echo "PASS SSH: password login, authorized read, and read-only home permissions"
 
 dns_a_udp="$(dig +time=3 +tries=1 +short @"$HOST" files.northstar.ttp A)"
 if [ -z "$dns_a_udp" ]; then

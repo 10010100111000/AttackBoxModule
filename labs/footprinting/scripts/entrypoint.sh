@@ -158,8 +158,9 @@ chmod 0640 /srv/samba/finance/quarterly-review.txt
 chown -R www-data:www-data /var/lib/dav
 chown -R root:root /srv/tftp
 chmod 0644 /srv/tftp/network.cfg
-chown test:test /home/test/connection-notes.txt
-chmod 0640 /home/test/connection-notes.txt
+chown root:test /home/test /home/test/connection-notes.txt
+chmod 0750 /home/test
+chmod 0440 /home/test/connection-notes.txt
 chmod 0755 /srv/ftp /srv/ftp/public /srv/samba /srv/samba/public /srv/rsync /srv/rsync/releases /srv/tftp /srv/webdav /srv/webdav/private
 chmod 0644 /srv/webdav/*.txt /srv/webdav/private/*.txt
 chmod 0644 /etc/footprinting/*.flag
@@ -175,6 +176,7 @@ HostKey /etc/ssh/ssh_host_ed25519_key
 HostKey /etc/ssh/ssh_host_rsa_key
 PermitRootLogin no
 PasswordAuthentication yes
+PubkeyAuthentication yes
 KbdInteractiveAuthentication no
 UsePAM yes
 AllowUsers test

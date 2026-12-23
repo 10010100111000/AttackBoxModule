@@ -1,6 +1,6 @@
 # Network Services / Footprinting Lab 设计基线
 
-> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP、IMAP、POP3、Redis、Memcached、rsync、TFTP 十四项多阶段扩展均已通过完整 E2E（TFTP CI #51273468283）。WebDAV 已扩展匿名/认证双集合与只读写入边界，E2E 待验收。当前未合并 main、未发布镜像。
+> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP、IMAP、POP3、Redis、Memcached、rsync、TFTP 十四项多阶段扩展均已通过完整 E2E（TFTP CI #51273468283）；WebDAV 双集合与只读方法边界已通过完整 E2E（CI #51284488411）。SSH 多阶段扩展正在验收。当前未合并 main、未发布镜像。
 > 暂定 Lab slug：`footprinting`
 > 目标分支：`feat/enterprise-footprinting`
 
@@ -574,7 +574,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | 服务 | 对外协议 | 独立 Flag 承载方式 | 独立 E2E 结果 |
 |---|---|---|---|
 | FTP | FTP/TCP | 匿名公共归档 + NTLM 破解后认证读取私有归档 | 多阶段 E2E 通过 |
-| SSH | SSH/TCP | 维护账户 Home 文件内容 | 通过 |
+| SSH | SSH/TCP | Banner、主机密钥指纹、认证方式、认证失败、密码登录与只读 Home 文件 | 多阶段实现中，E2E 待验收 |
 | DNS | DNS/TCP+UDP | AXFR 区域中的 TXT 记录 | 通过 |
 | SMB | SMB/TCP | Guest 公共共享 + NTLM 离线破解后认证读取受限财务共享 | 多阶段 E2E 通过（CI #51107652020） |
 | rsync | rsync/TCP | public releases 模块、SHA-256 凭据审计、finance 认证归档双 Flag | 多阶段 E2E 通过（CI #51270622171） |
@@ -582,7 +582,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | SNMP | SNMP/UDP | 标准 system 组 + NET-SNMP extend 双 Flag、只读 SET 边界 | 多阶段 E2E 通过（CI #51113199908） |
 | Redis | RESP/TCP | ACL 双用户、SHA-256 离线审计与双命名空间 Flag | 多阶段 E2E 通过（CI #51267473647） |
 | Memcached | Memcached/TCP | version/stats/items 与两个已知 Key 的双 Flag | 多阶段 E2E 通过（CI #51267473647） |
-| WebDAV | HTTP/WebDAV | 公开维护文档 + 认证归档文件内容 | 多阶段实现中，E2E 待验收 |
+| WebDAV | HTTP/WebDAV | 公开维护文档 + 认证归档文件内容 | 多阶段 E2E 已通过（CI #51284488411） |
 | SMTP | SMTP/TCP | RCPT TO 触发的自定义收件人策略响应 | 多阶段 E2E 通过（CI #51129593066） |
 | IMAP | IMAP/TCP | guest INBOX + Archive 文件夹中的两枚独立邮件 Flag | 多阶段 E2E 通过（CI #51129593066） |
 | POP3 | POP3/TCP | admin 邮箱两封独立邮件中的双 Flag | 多阶段 E2E 通过（CI #51129593066） |
@@ -691,7 +691,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 | 服务 | 当前实际考点 | 基础覆盖评价 | 建议补充的考点 |
 |---|---|---|---|
 | FTP | Nmap 版本识别、匿名目录枚举、下载 NTLM 备份、Hashcat 离线破解、认证读取私有归档 | 多阶段实现中，E2E 待完成 | PWD/CWD、LIST/RETR、匿名与认证访问差异、Hash 类型与工具模式、只读权限边界 |
-| SSH | 常见口令登录、读取账户文件 | 基础路径有了 | 版本与主机密钥识别、密码/公钥认证方式、认证失败信息；选择性使用 Hydra 做有限口令审计，不要求每题都爆破 |
+| SSH | Banner/版本、Ed25519/RSA 主机密钥与 SHA256 指纹、publickey/password 认证方式、错误口令拒绝、密码登录、只读 Home 文件 | 多阶段实现中，E2E 待验收 | 识别协议版本与主机密钥；区分服务器公布的认证方式与当前账户可用凭据；验证错误口令拒绝、有限密码审计及登录后文件/目录权限 |
 | DNS | UDP/TCP A 查询、NS/SOA/MX/CNAME、递归 REFUSED、AXFR 双 TXT Flag | 多阶段 E2E 已通过 | 记录类型与字段解释、UDP/TCP 差异、权威/递归边界、AXFR 风险与区域内容分析 |
 | SMB | 服务器描述、共享枚举、Guest 公共共享、NTLM 备份下载、Hashcat 破解、认证访问受限共享 | 多阶段实现中，E2E 待验收 | Guest 与认证身份区别、共享级授权、NTLM 模式、文件下载、只读写入边界；使用 smbclient/smbmap 交叉确认 |
 | rsync | public/finance 模块枚举、发布文件下载、SHA-256 mode 1400、finance_ro 认证、只读写入边界 | 多阶段 E2E 已通过 | 模块列表与注释、部署材料分析、离线口令恢复、认证模块访问、文件下载和只读验证；区分 rsync daemon 与 rsync over SSH |
@@ -699,7 +699,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 | SNMP | public community、sysLocation OID | 过窄 | snmpwalk 与 snmpget、sysDescr/sysName/sysContact、接口表、OID 树、community 与 SNMP 版本的关系 |
 | Redis | default 用户认证边界、audit/archive ACL、SCAN、TYPE、INFO、SHA-256 mode 1400、只读命名空间权限 | 多阶段 E2E 已通过 | PING/NOAUTH、INFO、SCAN、TYPE、GET、ACL 用户与 Key pattern、凭据恢复、NOPERM 与只读访问 |
 | Memcached | version、stats、stats items、VALUE/END 响应、两个已知 Key 的读取 | 多阶段 E2E 已通过 | 版本、curr_items、Slab item 统计、文本协议边界；不要求不存在的通用全键枚举 |
-| WebDAV | OPTIONS/Allow、DAV 类级别、PROPFIND Depth 0/1、href 编码、GET、Basic 认证、PUT 权限边界 | 多阶段实现中，E2E 待验收 | 通过公开客户端资料发现受限集合的认证信息；区分 401 身份认证失败与 403 文件系统写入拒绝；不允许普通 HTTP 目录索引泄露资源 |
+| WebDAV | OPTIONS/Allow、DAV 类级别、PROPFIND Depth 0/1、href 编码、GET、Basic 认证、PUT 权限边界 | 多阶段 E2E 已通过（CI #51284488411） | 通过公开客户端资料发现受限集合的认证信息；区分 401 身份认证失败与 405 方法策略拒绝；不允许普通 HTTP 目录索引泄露资源 |
 | SMTP | EHLO、VRFY、RCPT TO、未授权 Relay 拒绝、收件人策略自定义响应 | 多阶段 E2E 已通过 | SMTP Flag 从 audit@northstar.ttp 的 RCPT TO 拒绝响应取得；Banner 不承载 Flag；同时验证 VRFY 与外部 Relay 边界 |
 | IMAP | guest 登录、INBOX/Archive 枚举、邮件头与正文读取 | 多阶段 E2E 已通过 | CAPABILITY、LIST、SELECT、FETCH、文件夹与消息检索；INBOX 和 Archive 各自提供独立 Flag |
 | POP3 | admin 登录、STAT/LIST/UIDL、两封邮件 RETR | 多阶段 E2E 已通过 | 邮件数量、消息大小、唯一标识、消息检索；两封独立邮件分别提供 Flag |
@@ -908,13 +908,19 @@ TFTP 从单一配置文件读取扩展为真实 RRQ/WRQ 与错误响应验证：
 
 TFTP 没有标准目录列表命令，因此 Challenge 通过变更记录提供必要的文件名，不要求学员虚构目录枚举。靶机将配置文件设为 root 所有、0644，tftp 服务账户只能读取。tftpd-hpa 对文件系统写入权限拒绝返回 ERROR code 0 和 `Permission denied`；Challenge 按实际响应判题，不把它误写成 code 2。Challenge 包含 6 个 Question 和 1 枚 Flag。CI #51273468283 已从全新容器验证 octet RRQ、配置字段、missing-file ERROR 1、WRQ 拒绝与原文件完整性。
 
-### WebDAV 多阶段练习（第十五项实现，E2E 待验收）
+### WebDAV 多阶段练习（第十五项实现，E2E 已通过）
 
 WebDAV 保留 Apache `mod_dav` / `mod_dav_fs` 的真实文件系统 Provider，并使用 `mod_allowmethods` 明确限制写方法；不以普通 HTTP 目录页模拟资源枚举。公开集合提供维护文档与旧客户端配置；客户端资料暴露 `backup` 账户的 WebDAV 凭据，`/private/` 集合通过 HTTP Basic Authentication 保护，并提供独立季度归档 Flag。
 
 验收路径覆盖 OPTIONS 的 DAV/Allow 响应头、PROPFIND Depth 0 与 Depth 1、带空格 href 的 URL 编码、公开文件 GET、未认证访问返回 401、认证后私有集合枚举与 GET，以及对公开/私有集合执行 PUT 和覆盖操作时由 Apache `mod_allowmethods` 的只读方法策略返回 405；底层文档仍保持 root 所有且不可写。Web 根目录关闭 Indexes，避免普通 HTTP 目录索引绕过 PROPFIND 学习目标；Apache 的 DavLockDB 单独由 www-data 写入，不因此开放文档目录写权限。Flag Manifest 升至 1.3.0，新增 `webdav_private`，原有 Flag 值保持不变。
 
+### SSH 多阶段练习（第十六项实现，E2E 待验收）
+
+SSH 继续使用 Debian Bookworm OpenSSH，不替换为模拟服务。服务器显式启用 `PasswordAuthentication` 与 `PubkeyAuthentication`，禁止 root 直接登录，仅允许 `test` 维护账户。攻击端通过 Nmap 与 SSH Banner 识别服务版本，通过 `ssh-keyscan` 获取 Ed25519/RSA 主机密钥并用 `ssh-keygen -lf` 检查 SHA256 指纹；使用错误密码验证服务器公布的 `publickey,password` 认证方式和拒绝响应，再用有限范围的常见口令完成维护账户登录。
+
+维护记录保留在 `/home/test/connection-notes.txt`，文件由 `root:test` 所有、权限 `0440`；Home 目录由 `root:test` 所有、权限 `0750`。账户可读取文件和进入 Home，但不能修改文件或在 Home 中创建/替换文件。E2E 从外部验证 Banner、主机密钥、认证失败/成功及远程文件权限；Challenge 增加 6 个协议/权限 Question 和原有 1 枚 SSH Flag，不增加跨服务凭据依赖。
+
 ### 实施顺序
 
-FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP/IMAP/POP3、Redis、Memcached、rsync 与 TFTP 多阶段样板均已通过 E2E。下一批继续补齐 WebDAV 的 OPTIONS、PROPFIND、GET、PUT 和权限边界，再推进 SSH、Telnet、RADIUS、RSH、Finger、IRC。每一批先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
+FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP/IMAP/POP3、Redis、Memcached、rsync、TFTP 与 WebDAV 多阶段样板均已通过完整 E2E。SSH 多阶段扩展正在验收；通过后继续 Telnet、RADIUS、RSH、Finger、IRC 的协议深度补充。每一批先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
 
