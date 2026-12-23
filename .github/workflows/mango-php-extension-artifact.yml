@@ -10,7 +10,7 @@ on:
       - ".github/workflows/mango-php-extension-artifact.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-extension:
@@ -42,7 +42,8 @@ jobs:
             dpkg-query -W -f="${Version}\n" php7.2-cli > /out/php-package-version.txt
             pecl list | grep -i mongodb > /out/pecl-version.txt
             printf "%s\n" "ubuntu=18.04" "architecture=amd64" "php_api=$php_api" "mongodb_extension=1.6.0" > /out/build-info.txt
-            sha256sum /out/mongodb.so | tee /out/SHA256SUMS
+            cd /out
+            sha256sum mongodb.so > SHA256SUMS
           '
 
       - name: Verify artifact payload
@@ -53,6 +54,26 @@ jobs:
           sha256sum -c dist/SHA256SUMS
           cat dist/build-info.txt
           cat dist/mongodb.ldd
+
+      - name: Commit the reusable binary into the Lab repository
+        run: |
+          set -euo pipefail
+          dest="labs/htb-mango/build/php/ubuntu18.04-amd64/php7.2-api-20170718"
+          install -d "$dest"
+          install -m 0644 dist/mongodb.so "$dest/mongodb.so"
+          for name in build-info.txt mongodb.ldd php-api.txt php-version.txt php-package-version.txt pecl-version.txt SHA256SUMS; do
+            install -m 0644 "dist/$name" "$dest/$name"
+          done
+          (cd "$dest" && sha256sum -c SHA256SUMS)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$dest"
+          if git diff --cached --quiet; then
+            echo "The committed extension is already identical."
+            exit 0
+          fi
+          git commit -m "Add prebuilt Mango PHP 7.2 MongoDB extension"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Upload reusable compiled extension
         uses: actions/upload-artifact@v4
