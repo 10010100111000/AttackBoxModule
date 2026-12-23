@@ -19,7 +19,7 @@ assert machine["lab_ci_status"] == "full_chain_ci"
 assert machine["e2e_ci_status"] == "passed"
 assert machine["validated_skills"] == expected_skills
 assert machine["implemented_skills"] == expected_skills
-assert "Clean PR #400 full-chain E2E #51302249149 passed" in machine["note"]
+assert "Clean replacement PR #400 full-chain E2E #51302249149 passed" in machine["note"]
 assert machine["e2e_ci_commit"] == "ac6c490bdd1df4c06379795e2fcd23baa93f7659"
 assert machine["e2e_ci_evidence"] == "https://github.com/10010100111000/AttackBoxModule/actions/runs/51302249149"
 assert machine["e2e_ci_workflow"] == ".github/workflows/shoppy-e2e.yml"
