@@ -2,26 +2,26 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：2026-12-23；已纳入 Postman v1.0.0（PR #374 已合并，GHCR 镜像已发布）。机器状态、CI 工作流、运行证据与镜像版本以 `catalog/web-curriculum.json` 和 `catalog/lab-images.json` 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成。
+> 当前快照：2026-12-24；main 已包含 Quackerjack v1.0.0；Socket Agile 保留在 PR #395，新增的 Werkzeug Debugger → 数据库凭据提取路径等待新 CI。分支同步保留双方靶机、课程与镜像目录记录。机器状态、CI 工作流、运行证据与镜像版本以 `catalog/web-curriculum.json` 和 `catalog/lab-images.json` 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成。
 
 ## 当前总览
 
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **92 台 Lab**
+- **93 台 Lab**
 - **30 台统一 E2E 通过**
 - **55 台专用完整攻击链 CI 通过**
 - **6 台专用分段利用 E2E 通过**
-- **1 台待完成**
+- **2 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：91 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：92 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、223 个细分技能**，以 Lab 为单位统计。
-- **85 / 88 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **86 / 89 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **4 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **102 / 223 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
 - **286 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
@@ -136,6 +136,7 @@
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
 | Quackerjack | Web | `labs/quackerjack` | pending | 原版 rConfig 3.9.4 主路线为 CVE-2020-10220 -> 管理员认证 -> CVE-2020-10879 -> SUID find。CI #27–#29 验证替代模板 RCE；#36–#38 验证源码与普通搜索路由；#41 验证 PoC 所需的 Routers 目录缺失条件；#42 验证 PHP exec() 可用且未被禁用。nodeId 命令执行及外部玩家完整链仍待直接验收。 |
+| Socket Agile | Web | `labs/socket-agile` | pending | [上一版完整外部玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51318563278)；QReader WebSocket UNION SQLi → QA 哈希恢复 → Superpass `/download` 路径遍历 → Werkzeug 2.2.2 PIN/Console RCE → **新增：通过 Console 查询真实数据库恢复 corum SSH 凭据**（并与 IDOR、静态 Session 两条旁路交叉核对）→ Chrome DevTools 隧道 → edwards SSH → sudoedit CVE-2023-22809 → Root。上一版已验证 PIN、www-data 命令执行、IDOR/Session、正常业务、三枚 Manifest Flag 与 Docker Healthcheck；新增数据库查询等待最新 E2E。Root 触发器仍是直接 source 的简化适配。 |
 
 
 
