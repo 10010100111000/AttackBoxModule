@@ -6,26 +6,12 @@ on:
     paths:
       - "labs/htb-time/**"
       - "challenges/time-web/**"
-      - "catalog/lab-images.json"
-      - "catalog/web-curriculum.json"
-      - "catalog/web-competencies.json"
-      - "docs/LAB_SKILL_COVERAGE.md"
-      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
-      - "scripts/generate_lab_skill_coverage.py"
-      - "scripts/validate_web_curriculum.py"
       - ".github/workflows/time-web.yml"
   pull_request:
     branches: [main]
     paths:
       - "labs/htb-time/**"
       - "challenges/time-web/**"
-      - "catalog/lab-images.json"
-      - "catalog/web-curriculum.json"
-      - "catalog/web-competencies.json"
-      - "docs/LAB_SKILL_COVERAGE.md"
-      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
-      - "scripts/generate_lab_skill_coverage.py"
-      - "scripts/validate_web_curriculum.py"
       - ".github/workflows/time-web.yml"
   workflow_dispatch:
 
