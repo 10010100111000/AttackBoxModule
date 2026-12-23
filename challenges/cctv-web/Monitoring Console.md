@@ -2,29 +2,29 @@
 category: Web Security
 level: easy
 lab: cctv
-summary: SecureVision is reviewing its camera monitoring records ahead of a system migration. Inspect the public monitoring service and recover the archived record requested by the operations team.
+summary: SecureVision 正在迁移旧版监控平台。检查仍在运行的监控系统，找回一条被归档的维护记录。
 tags:
   - SQLi
 ---
 
-SecureVision is preparing to migrate its camera monitoring service. The operations team wants an independent review of the records retained by the old system.
+SecureVision 正在将摄像头监控业务迁移到新平台。迁移前，运营团队需要核对旧系统中保留的监控记录。
 
-The public site is hosted at \`cctv.ttp\`; use that hostname when opening the service.
+从公开网站进入员工使用的监控平台，检查其业务数据。网站域名为 \`cctv.ttp\`。
 
 ~~~quiz
-title: Monitoring platform version
+title: 监控平台版本
 kind: question
-prompt: Which ZoneMinder version is running in the monitoring console?
+prompt: 当前监控平台运行的 ZoneMinder 版本是什么？
 answer: "1.37.63"
-hint: The console exposes its own version information.
+hint: 登录控制台后，查看应用界面公开显示的版本信息。
 match: trim
 ~~~
 
 ~~~quiz
-title: Archived monitoring record
+title: 归档维护记录
 kind: flag
-prompt: Submit the Web Flag recovered from the archived monitoring record.
+prompt: 提交从归档监控事件中取得的完整 Flag。
 answer: "TTP{cctv_web_monitor_notes_8e4d6f2a}"
-hint: The normal event view is not necessarily a complete view of the stored records.
+hint: 普通事件列表并不代表数据库中保存的全部记录。
 match: trim
 ~~~
