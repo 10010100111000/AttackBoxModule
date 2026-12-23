@@ -51,7 +51,8 @@ INSERT INTO tevento (id_agente, id_usuario, id_grupo, estado, timestamp, evento,
 VALUES
 (@agent_edge, 'admin', 4, 0, DATE_SUB(NOW(), INTERVAL 25 MINUTE), 'WAN interface entered warning state on edge-router-01', @now-1500, 'going_up_warning', @m_wan, 0, 3, '', 'network,wan', 'snmp', '', '', '', '', '', 0, '', 2),
 (@agent_core, 'admin', 2, 0, DATE_SUB(NOW(), INTERVAL 2 HOUR), 'Pandora node restarted and monitoring services recovered', @now-7200, 'system', 0, 0, 1, '', 'system,availability', 'pandora', '', '', '', '', '', 0, '', 0),
-(@agent_db, 'admin', 0, 0, DATE_SUB(NOW(), INTERVAL 1 DAY), 'Database connection count returned to normal', @now-86400, 'alert_recovered', @m_dbconn, 0, 2, '', 'database,connections', 'pandora', '', '', '', '', '', 0, '', 0);
+(@agent_db, 'admin', 0, 0, DATE_SUB(NOW(), INTERVAL 1 DAY), 'Database connection count returned to normal', @now-86400, 'alert_recovered', @m_dbconn, 0, 2, '', 'database,connections', 'pandora', '', '', '', '', '', 0, '', 0),
+(@agent_db, 'admin', 0, 0, DATE_SUB(NOW(), INTERVAL 4 HOUR), 'Maintenance validation reference: TTP{pandora_console_event_6d3a91b8e4c2750f}', @now-14400, 'system', 0, 0, 1, '', 'maintenance,review', 'pandora', '', '', '', '', '', 0, '', 0);
 
 INSERT INTO treport (id_user, name, description, private, id_group, orientation)
 VALUES ('admin', 'Daily Infrastructure Summary', 'Availability, capacity and event summary for monitored infrastructure.', 0, 0, 'vertical');
