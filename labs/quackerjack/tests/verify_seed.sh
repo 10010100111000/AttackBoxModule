@@ -31,6 +31,9 @@ test "$(db_count "SELECT timeZone FROM settings WHERE id=1")" = "UTC"
 test -f /home/rconfig/www/lib/ajaxHandlers/publicIp.txt
 test "$(stat -c '%U' /home/rconfig/www/lib/ajaxHandlers/publicIp.txt)" = "apache"
 
+# The PHP runtime must retain the original shell-execution primitive.
+php -r 'if (!function_exists("exec")) { fwrite(STDERR, "PHP exec() is unavailable.\\n"); exit(1); }'
+php -r '$disabled = array_filter(array_map("trim", explode(",", ini_get("disable_functions")))); if (in_array("exec", $disabled, true)) { fwrite(STDERR, "PHP exec() is disabled.\\n"); exit(1); }'
 test -u /usr/bin/find
 test -x /usr/bin/sudo
 test -x /usr/bin/zip
