@@ -185,6 +185,15 @@
         "owner": "root:root",
         "mode": "0400"
       }
+    },
+    "seeded_monitoring_data": {
+      "visible_events": [
+        "Front entrance activity",
+        "Side entrance activity"
+      ],
+      "tag": "Migration Review",
+      "event_tag_rows": 2,
+      "purpose": "Keep the original removetag endpoint's normal UI path functional and leave a row available after a single tag-removal request; the Web Flag remains in a separate archived event."
     }
   },
   "unresolved_before_g35": [
