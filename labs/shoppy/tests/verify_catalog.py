@@ -36,6 +36,10 @@ assert "background.jpg" in wait_css
 assert (root / "labs/shoppy/public/images/background.jpg").is_file()
 assert "technext/Imminent" in source_notices
 assert "ThemeWagon" in source_notices
+server = (root / "labs/shoppy/app/server.js").read_text(encoding="utf-8")
+assert "this.username == '" in server and "this.password == '" in server
+assert "this.username ===" not in server and "this.password ===" not in server
+assert "User.find({ $where: whereExpr })" in server
 assert image["status"] == "versioned"
 version = image["published_image_version"]
 assert re.fullmatch(r"\d+\.\d+\.\d+", version)
