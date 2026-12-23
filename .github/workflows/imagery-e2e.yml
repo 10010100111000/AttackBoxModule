@@ -12,6 +12,10 @@ on:
       - "scripts/generate_imagery_release.py"
   workflow_dispatch:
 
+concurrency:
+  group: imagery-e2e-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -190,7 +194,19 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add labs/imagery/flags/ labs/imagery/seed/live-db.json challenges/imagery-web/ challenges/imagery-linux/ docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md
           git commit -m "chore(imagery): synchronize release and curriculum artifacts"
-          git push origin "HEAD:$TARGET_BRANCH"
+          pushed=false
+          for attempt in 1 2 3 4 5; do
+            if git push origin "HEAD:$TARGET_BRANCH"; then
+              pushed=true
+              break
+            fi
+            git fetch origin "$TARGET_BRANCH"
+            git rebase "origin/$TARGET_BRANCH"
+          done
+          if [ "$pushed" != true ]; then
+            echo "Could not update Imagery target branch after five attempts." >&2
+            exit 1
+          fi
 
       - name: Clean up
         if: always()
