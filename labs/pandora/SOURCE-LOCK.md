@@ -30,6 +30,10 @@
 - 漏洞修复前源码 commit：2447514c414d873cfa398f27db76f589926b23d7
 - 修复提交：9f9cc9beda4b77aa96636069c8bac5a63a6aadf1
 - 修复提交日期：2020-01-23
+- Perl 2020 Server 修复提交：`70d51413c932a00a30b4de5d1bb26cb8bc3410a3`（2020-01-02，message: `timelocal to strftime`）。它修改 `Core.pm`、`DataServer.pm`、`PluginTools.pm`、`Tools.pm` 四个 Server 文件，将受影响的 `timelocal()` 日期转换替换为 `strftime("%s", ...)`。
+- 已通过 GitHub compare 确认 Perl 修复提交是当前固定源码 `2447514c414d873cfa398f27db76f589926b23d7` 的祖先（ahead_by 189，merge base 即修复提交）；四个文件中所有相关修复行与修复提交一致，且当前四文件不再含 `timelocal(` 调用。因此当前固定 Git Server 源码已经包含 Perl 2020 修复，不需要再手工补丁。
+- Docker source stage 必须验证 Perl 修复提交祖先关系、四个文件的 `strftime("%s", ...)` 标记和无残留 `timelocal(` 调用，防止未来误换回未修复 Server 源码。
+- 这证明的是源码行为等价，不是官方 FIX_PERL2020 RPM/Tarball 的逐字节身份。当前 Server spec 仍显示版本 `7.0NG.742` / release `200122`，官方修复 RPM 名称为 `pandorafms_server-7.0NG.742_FIX_PERL2020-1.noarch.rpm`；包级哈希仍未取得，不能冒称当前自编 Server 与官方 RPM 完全相同。
 - 修复差异：pandora_console/include/lib/User.php 将 id_session 查询值改为 io_safe_input($data['phpsessionid'])。
 - 固定源码中的 pandora_console/include/config_process.php 标记 v7.0NG.742 / PC200122。
 - 固定源码中的 pandora_console/include/chart_generator.php 将 $_REQUEST['session_id'] 传入 PandoraFMS User；User.php 再将其用于 tsessions_php 查询。
@@ -110,7 +114,7 @@
 ## 官方发行包差异与当前选择
 
 - 已确认 HTB 使用的版本后缀 `FIX_PERL2020` 对应 SourceForge 独立官方发行目录，不是普通 `742` 目录的同一组文件。
-- 官方社区将 Perl 2020 修复明确指向 Pandora Server 更新；因此 Console 漏洞代码和 Server Perl 兼容修复必须分别核对。
+- 官方社区将 Perl 2020 修复明确指向 Pandora Server 更新；因此 Console 漏洞代码和 Server Perl 兼容修复必须分别核对。当前 Git Server 源码已通过官方修复提交祖先关系与四个文件的逐行标记验证；仍未证明官方 RPM/Tarball 的包级同一性。
 - 当前 Git commit 的 Console Build PC200122 与 2020-01-23 社区记录相符；普通 742 Tarball 则标记为 2019-12-18。当前实现的漏洞行为依据固定 commit 验证，Server Perl 修复的二进制/包级同一性仍列为待证，不以版本字符串代替包哈希。
 
 ## 公开复刻与发行包参考
