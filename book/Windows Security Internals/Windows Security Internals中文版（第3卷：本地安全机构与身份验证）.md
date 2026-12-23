@@ -7904,16 +7904,16 @@ Flags: Unicode, Oem, RequestTarget, NTLM, AlwaysSign,...
 
 这不是受支持的 LowBox 网络认证行为，而是 Windows LSASS 中已修复的实现漏洞。相关问题包括 CVE-2020-1509，以及后续修复的 CVE-2020-17162；Microsoft 的安全更新改变了 LSASS 对特制认证请求的处理方式，Project Zero 将后续问题标记为已修复。现代系统应安装受支持的安全更新，不能把这段逆向分析当作当前 Windows 的通用绕过方法。这里保留该案例，是为了说明 LSA 如何将“目标名称来自可信代理配置”与“凭据句柄是否真正包含显式凭据”结合检查，以及为什么这类边界必须由安全包和 LSA 一致执行。参见 [CVE-2020-1509](https://www.cve.org/CVERecord?id=CVE-2020-1509)、[Project Zero：AppContainer Enterprise Authentication Capability Bypass](https://project-zero.issues.chromium.org/issues/42451141) 和 [CVE-2020-17162](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2020-17162)。
 
-即使在微软实施修复后，我仍能绕过检查，因为在研究期间我还注意到目标名称的检查未正确实现。回顾第13章，目标名称是由三个部分组成的SPN，用正斜杠分隔：服务类、实例名称和服务名称。LSA中的解析和检查代码存在两个问题：
+最初的修复并未覆盖所有边界情况。后续研究又发现目标名称解析和代理检查存在另一处实现缺陷。回顾第 13 章，目标名称可以采用由服务类、实例名称和可选服务名称组成的 SPN 格式。旧版 LSA 的解析和检查代码存在两个问题：
 
 - 它未验证服务类是否为HTTP或HTTPS。
 - 它检查的是服务名称是否为代理地址，而非实例名称。
 
-未验证服务类允许目标名称引用其他服务，如CIFS，用于向SMB服务器进行身份验证。这使我能够构造形如CIFS/fileserver.domain.com/proxy.domain.com的目标名称。如果proxy.domain.com是注册代理，此目标名称将通过代理检查；然而，SMB服务器只关心服务类和实例名称（此处为fileserver.domain.com），并再次允许访问用户的默认凭据。微软也修复了此问题，尽管未分配CVE编号。
+未验证服务类，允许目标名称引用其他服务，例如 `CIFS`，从而把认证发送给 SMB 服务器。研究者构造了形如 `CIFS/fileserver.domain.com/proxy.domain.com` 的目标名称：代理检查错误地把末尾的服务名称当成代理地址，而 SMB 服务实际使用的是前面的服务类和实例名称。这样，名称可以通过代理检查，却被另一种服务解释。微软随后修复了这类解析绕过；该问题与前述代理认证能力绕过一起，说明 LSA 必须以一致的 SPN 解析规则执行代理目标限制。
 
-服务名称问题的主要根本原因是微软用于解析SPN的API在未提供服务名称时，会将服务名称组件设置为与实例名称组件匹配。例如，HTTP/proxy.domain.com会将实例名称和服务名称都设置为proxy.domain.com。因此，此代码在微软有限的测试中有效，但当有人决定测试该功能的边缘情况时便失效了。在报告原始问题时，我向微软提到了目标名称解析绕过，但出于某种原因，它未同时修复。除了支持我之前关于未记录功能往往未得到充分测试的陈述外，此示例还说明了为什么应始终验证开发者所做的任何更改，以确保他们实施了全面的修复。
+根本原因在于，SPN 解析 API 在没有显式服务名称时，会把实例名称复制到服务名称字段。例如，`HTTP/proxy.domain.com` 解析后，实例名称和服务名称都可能是 `proxy.domain.com`。如果检查代码错误地只比较某一个字段，就可能在边界输入下产生不一致。该问题后来与 CVE-2020-17162 相关的修复一并处理；Project Zero 将该绕过记录为已修复。它说明安全检查必须对规范化后的结构化 SPN 进行比较，而不能对字符串做局部匹配。
 
-话虽如此，微软建议在不需要时，通过将AllowUnprivilegedProxyAuth注册表键值添加到HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\Lsa并将其值设置为0，来禁用对HTTP代理服务器的自动身份验证。如果该值不存在，Windows在目标为代理时默认启用此身份验证。
+微软还曾建议，在不需要低盒 HTTP 代理自动身份验证时，将 `AllowUnprivilegedProxyAuth` DWORD 设置为 `0`：`HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\Lsa`。这是针对相关旧版行为的缓解设置，不应替代安装适用的 Windows 安全更新，也不应被视为所有版本上通用的代理安全策略。部署时应以目标 Windows 版本的最新 Microsoft 指南为准。
 
 ### 身份验证审计事件日志
 
@@ -7983,11 +7983,11 @@ Detailed Authentication Information:
 
 代码清单展示了一条成功身份验证的事件记录。对于经常使用的系统，日志中可能包含大量此类事件，这里只选择其中一条进行分析。
 
-事件记录包含多种信息，但并非每个字段都适用于所有登录类型。记录首先列出发起身份验证请求的账户信息。在交互式身份验证场景中，发起请求的主体可能是 SYSTEM 等特权账户。接下来的登录信息（Logon Information）包含登录类型：数值 2 表示交互式登录，3 表示网络登录，4 表示批处理登录，5 表示服务登录，10 表示远程交互式登录。该部分还会指出是否使用了受限管理模式（Restricted Admin Mode），以及对应的令牌是否已提升权限。随后，记录会列出令牌的模拟级别（Impersonation Level）。
+事件记录包含多种信息，但并非每个字段都适用于所有登录类型。`Subject` 描述发起或代表登录请求的安全主体；在交互式身份验证场景中，它可能是 SYSTEM 等特权账户。`New Logon` 则描述成功创建的目标登录会话。接下来的登录信息（Logon Information）包含登录类型：数值 2 表示交互式登录，3 表示网络登录，4 表示批处理登录，5 表示服务登录，10 表示远程交互式登录。该部分还会指出是否使用了受限管理模式（Restricted Admin Mode），以及对应的令牌是否已提升权限。随后，记录会列出令牌的模拟级别（Impersonation Level）。
 
 下一部分记录身份验证成功后创建的登录会话信息，包括用户的 SID、账户名称及所属域。由于本例是一次具有提升权限的交互式身份验证，因此可以看到两个登录 ID：一个标识当前登录会话，另一个标识 UAC 创建的、与其关联的未提升权限登录会话。
 
-接下来是发起身份验证请求的进程信息。在本例中，它就是调用 `LsaLogonUser` 的进程。最后两个部分分别记录网络信息和其他身份验证细节。详细身份验证信息（Detailed Authentication Information）中还包含所使用的安全包。本例使用的是 Negotiate，由它选择合适的身份验证协议。
+接下来是与该登录请求关联的进程信息。在本例中，进程为 `winlogon.exe`，它触发了这次交互式登录。该字段不应在所有事件中都被理解为直接调用 `LsaLogonUser` 的进程，因为不同登录类型可能经过不同的服务和安全包路径。最后两个部分分别记录网络信息和其他身份验证细节。详细身份验证信息（Detailed Authentication Information）中还包含所使用的安全包。本例使用的是 Negotiate，由它选择合适的身份验证协议。
 
 无论是通过 `LsaLogonUser` 进行身份验证，还是通过网络协议进行身份验证，都可能生成同类型的事件记录。例如，使用 NTLM 进行网络身份验证时，详细身份验证信息部分可能包含代码清单 15-24 所示的内容。
 
@@ -8239,7 +8239,7 @@ $ErrorActionPreference = "Stop"
     Get-LsaAuthToken -Token ($header+$data)
 }
 
-❺ Use-NtObject($socket = [System.Net.Sockets.TcpClient]::new($Hostname, 443)) {
+❺ Use-NtObject($socket = [System.Net.Sockets.TcpClient]::new($Hostname, $Port)) {
     $tcp_client = Get-SocketClient $socket
 
   ❻ $credout = New-LsaCredentialHandle -Package "Schannel" -UseFlag Outbound
