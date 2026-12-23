@@ -62,6 +62,9 @@ dockerfile = (ROOT / "labs/cctv/Dockerfile").read_text()
 assert "ZM_COMMIT=a24fbe4574b42804167fc9686d7d96d8091c67f0" in dockerfile
 assert "MOTIONEYE_COMMIT=616a5b198f77f97a08f2f2b954dcb1c0428431fb" in dockerfile
 assert "MOTION_SHA256=c99cdf5ff06361092187e3ad7868ef0240d80a8e0638a89f9e3a0581566034cd" in dockerfile
+seed_motion = (ROOT / "labs/cctv/scripts/seed-motioneye.py").read_text()
+assert '"picture_output": False' in seed_motion
+assert '"snapshot_filename": "%Y-%m-%d-%H-%M-%S"' in seed_motion
 assert "setcap cap_net_raw=eip /usr/bin/tcpdump" in dockerfile
 
 print("CCTV source locks, Flags, Challenge contracts and build invariants: PASS")
