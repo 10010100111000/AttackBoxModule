@@ -58,12 +58,6 @@ jobs:
           docker logs web-injection-teaching-lab-ci
           exit 1
 
-      - name: Inspect help template wiring
-        run: |
-          set -euo pipefail
-          docker exec web-injection-teaching-lab-ci php -r 'require "/var/www/html/app/bootstrap.php"; echo APP_ROOT, PHP_EOL; var_export(is_file(APP_ROOT . "/views/help/shipping.php")); echo PHP_EOL;'
-          curl --fail --silent --show-error http://127.0.0.1:18080/help.php | grep -i -n shipping || true
-
       - name: Prepare a real image fixture
         run: |
           set -euo pipefail
@@ -74,6 +68,7 @@ jobs:
         env:
           BASE_URL: http://127.0.0.1:18080
           SMOKE_IMAGE: /tmp/lab-smoke.png
+          CONTAINER_NAME: web-injection-teaching-lab-ci
         run: sh labs/web-injection-teaching-lab/tests/smoke.sh
 
       - name: Show container logs on failure
