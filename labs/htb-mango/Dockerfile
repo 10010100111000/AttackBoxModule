@@ -88,6 +88,15 @@ RUN set -eux; \
     grep -qx 'ruid=4000000000' /tmp/mango-jjs-identity.out; \
     grep -qx 'egid=1001' /tmp/mango-jjs-identity.out; \
     grep -qx 'rgid=1001' /tmp/mango-jjs-identity.out; \
+    groupadd --gid 2000 jjsprobe; \
+    useradd --uid 2000 --gid 2000 --groups 1001 --no-create-home --shell /bin/sh jjsprobe; \
+    timeout 30s runuser -u jjsprobe -- jjs -scripting /tmp/mango-jjs-identity.js > /tmp/mango-jjs-sgid.out; \
+    grep -qx 'euid=0' /tmp/mango-jjs-sgid.out; \
+    grep -qx 'ruid=2000' /tmp/mango-jjs-sgid.out; \
+    grep -qx 'egid=1001' /tmp/mango-jjs-sgid.out; \
+    grep -qx 'rgid=2000' /tmp/mango-jjs-sgid.out; \
+    userdel jjsprobe; \
+    groupdel jjsprobe; \
     chown -R root:root /var/www/searchbase /var/www/staging; \
     find /var/www -type d -exec chmod 0755 {} +; \
     find /var/www -type f -exec chmod 0644 {} +; \
