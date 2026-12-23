@@ -208,6 +208,30 @@ def main() -> None:
         "The original frontend package manifest was not readable through the Rails download route",
     )
 
+    application_source = app.get(
+        API + "/download",
+        params={"filename": "../../config/application.rb"},
+        headers=auth,
+        timeout=20,
+    )
+    require(
+        application_source.status_code == 200
+        and "module ResumeApi" in application_source.text,
+        "Rails application source did not expose the original ResumeApi module",
+    )
+    controller_source = app.get(
+        API + "/download",
+        params={"filename": "../../app/controllers/exports_controller.rb"},
+        headers=auth,
+        timeout=20,
+    )
+    require(
+        controller_source.status_code == 200
+        and "class ExportsController" in controller_source.text
+        and "get_mime_type" in controller_source.text,
+        "Rails export controller source did not match the original disclosed application",
+    )
+
     export = app.post(
         API + "/exports",
         headers=auth,
