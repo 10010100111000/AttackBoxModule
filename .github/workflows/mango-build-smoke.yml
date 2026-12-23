@@ -55,6 +55,34 @@ jobs:
         run: |
           docker exec mango-smoke id mango
           docker exec mango-smoke id admin
+          test "$(docker exec mango-smoke id -u mango)" = "1000"
+          test "$(docker exec mango-smoke id -u admin)" = "4000000000"
+          test "$(docker exec mango-smoke id -g admin)" = "1001"
+          docker exec mango-smoke getent passwd admin | grep -q ':/bin/sh -c '%s %U:%G %a' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs
+          docker exec mango-smoke test "$(stat -c '%s' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "10352"
+          docker exec mango-smoke test "$(stat -c '%U:%G:%a' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "root:admin:6754"
+          docker exec mango-smoke test "$(stat -c '%a' /home/admin/user.txt)" = "400"
+          docker exec mango-smoke test "$(stat -c '%a' /root/root.txt)" = "400"
+
+      - name: Verify original HTTP and HTTPS routes
+        run: bash labs/htb-mango/tests/smoke.sh
+
+      - name: Verify normal MongoDB-backed login
+        run: bash labs/htb-mango/tests/normal-business.sh
+
+      - name: Dump target logs on failure
+        if: failure()
+        run: docker logs mango-smoke
+
+      - name: Stop target
+        if: always()
+        run: docker rm -f mango-smoke || true
+
+          docker exec mango-smoke test "$(readlink /home/mango/.bash_history)" = "/dev/null"
+          docker exec mango-smoke test "$(readlink /home/admin/.bash_history)" = "/dev/null"
+          docker exec mango-smoke test ! -e /home/mango/.dbshell
+          docker exec mango-smoke test ! -e /home/admin/.jjs.history
+          docker exec mango-smoke test "$(ps -o user= -C mongod | xargs)" = "mongodb"
           docker exec mango-smoke stat -c '%s %U:%G %a' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs
           docker exec mango-smoke test "$(stat -c '%s' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "10352"
           docker exec mango-smoke test "$(stat -c '%U:%G:%a' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "root:admin:6754"
