@@ -2020,9 +2020,13 @@ TGS-REP 包含以下字段：
 
 客户端取得服务票据和服务会话密钥后，使用该密钥生成新的认证器，并将两者封装进 AP-REQ。服务使用自身长期密钥解密票据，再使用票据中的会话密钥验证认证器，以确认客户端掌握相应凭据。应用协议负责承载 AP-REQ：HTTP Negotiate 将其放在 `Authorization` 请求头中，LDAP 则在 SASL GSS-SPNEGO 或 Kerberos Bind 中传递。
 
-> **Windows KILE 在 AP-REQ 中的附加授权数据**：除了服务票据本身的 `EncTicketPart.authorization-data`（其中可包含 PAC），Windows KILE 还可以在 AP-REQ 的 Authenticator 中携带另一组 `authorization-data`。这两处数据属于不同结构，不能把 Authenticator 中的本机数据误认为 PAC。MS-KILE 的 AP Exchange 规定了若干平台特定条目，例如 `KERB_AUTH_DATA_TOKEN_RESTRICTIONS`（141）、`KERB_AUTH_DATA_LOOPBACK`（142）、`AD-AUTH-DATA-AP-OPTIONS`（143，按需用于 Channel Binding）和 `KERB_AUTH_DATA_CLIENT_TARGET`（144）。
->
-> MS-KILE 50.0（2026 年 11 月 10 日发布）还记录了 `AD-IF-RELEVANT` 容器中的 `ad-type 145`。该类型保留给只能在客户端与服务端位于**同一台计算机**时解释的实现专用数据；其他实现不得自行填充，服务端在客户端不是本机时必须忽略它。产品行为附录指出，未安装 [CVE-2026-85844](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-85844) 更新的 Windows 8 至 Windows 11 26H2，以及 Windows Server 2012 至 Windows Server 2025，不会设置该条目。因此，分析本机回环身份验证时，需要同时确认客户端/服务端是否在同一主机以及安全更新状态；不要将 `ad-type 145` 当作通用跨主机授权字段，也不要把它与票据中的 PAC 混为一谈。参见 [MS-KILE：AP Exchange](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/b15648e2-439a-4d04-b8a2-2f34c45690f9)、[MS-KILE：Appendix A Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/1163bb03-7035-433e-b5a4-802247262d18) 和 [MS-KILE 50.0 发布记录](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/)。
+##### Authenticator 中的附加授权数据
+
+Kerberos 服务票据的 `EncTicketPart.authorization-data` 与 AP-REQ Authenticator 中的 `authorization-data` 是两个不同字段。前者承载票据授权信息，例如 PAC；后者承载 Windows KILE 在 AP 交换中使用的平台特定数据。
+
+MS-KILE 的 AP Exchange 定义了以下 Authenticator 附加授权数据类型：`KERB_AUTH_DATA_TOKEN_RESTRICTIONS`（141）、`KERB_AUTH_DATA_LOOPBACK`（142）、`AD-AUTH-DATA-AP-OPTIONS`（143，用于 Channel Binding 等 AP 选项）和 `KERB_AUTH_DATA_CLIENT_TARGET`（144）。
+
+MS-KILE 50.0（2026 年 11 月 10 日发布）还定义了 `AD-IF-RELEVANT` 容器中的 `ad-type 145`。该类型保留给只能在客户端与服务端位于同一台计算机时解释的实现专用数据；其他实现不得填充该类型，服务端在客户端不是本机时必须忽略它。MS-KILE 产品行为附录指出，未安装 [CVE-2026-85844](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-85844) 更新的 Windows 8 至 Windows 11 26H2，以及 Windows Server 2012 至 Windows Server 2025，不会设置该条目。分析本机回环身份验证时，应区分 Authenticator 中的本机实现数据与票据中的 PAC。参见 [MS-KILE：AP Exchange](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/b15648e2-439a-4d04-b8a2-2f34c45690f9)、[MS-KILE：Appendix A Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/1163bb03-7035-433e-b5a4-802247262d18) 和 [MS-KILE 50.0 发布记录](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/)。
 
 Kerberos 支持*相互身份验证（Mutual Authentication）*。客户端在 AP-REQ 中请求相互身份验证时，服务返回 AP-REP，并使用票据会话密钥保护认证器对应的时间信息及可选子密钥。客户端验证 AP-REP 后，确认服务端掌握票据会话密钥。应用是否执行相互身份验证，由所使用的协议和安全上下文选项决定。
 
@@ -2891,7 +2895,7 @@ Microsoft 在 2026 年 1 月 13 日更新 MS-SFU 客户端行为：Windows 客�
 
 MS-SFU 的 2026 年 12 月 8 日发布版本为 26.0。其产品行为附录在 **3.1.1（SFU 客户端的数据模型）**中记录了 `PhaseOutOldStyleS4U`：未安装 [CVE-2026-20849](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-20849) 更新的 Windows 10 及以后版本、Windows Server 2008 及以后版本，将该开关设为 `FALSE`。这属于发起 S4U 请求的服务（Service 1）一侧的客户端行为，不是 KDC 的注册表策略。判断旧式 `PA-FOR-USER` 是否仍会被发送，应检查服务主机的更新状态、该客户端开关及实际 padata；判断 KDC 是否接受 type `129`，则是另一项服务器端兼容性检查。不要把它与后文 KDC 端的 `NonForwardableDelegation` 强制检查混为一谈。参见 [MS-SFU：Published Versions and Appendix A — Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/)。
 
-> **旧式 `PA-FOR-USER` 互操作注意**：截至 2026 年 12 月 10 日，Impacket PR #2192 仍处于 Open 状态。该报告指出，部分 Windows Server 2025 KDC 在服务 TGT 使用 AES 会话密钥时，会拒绝使用 HMAC-MD5 `cksumtype` 的旧式 `PA-FOR-USER` 请求，并要求 checksum 类型与会话密钥加密类型匹配。这是针对旧式 type `129` 的特定实现互操作报告和工具修正提案，不是 Microsoft 对 MS-SFU 规范的修改；不能将它套用到 type `130`，因为 `PA-S4U-X509-USER` 本来就按 TGT 会话密钥加密类型选择 checksum。排查旧式请求时，应同时检查 TGT 会话密钥的 enctype、`PA-FOR-USER` 的 `cksumtype` 和 KDC 返回的错误。参见 [MS-SFU：PA-FOR-USER](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/aceb70de-40f0-4409-87fa-df00ca145f5a) 和 [Impacket PR #2192：PA-FOR-USER checksum interoperability fix](https://github.com/fortra/impacket/pull/2192)。
+旧式 `PA-FOR-USER` 还存在特定的实现互操作差异。Impacket PR #2192 于 2026 年 5 月提出，报告部分 Windows Server 2025 KDC 在服务 TGT 使用 AES 会话密钥时，会拒绝采用 HMAC-MD5 `cksumtype` 的旧式 `PA-FOR-USER` 请求，并要求校验类型与 TGT 会话密钥的加密类型匹配。该问题针对 padata type `129`，属于第三方实现互操作问题，不是 Microsoft 对 MS-SFU 规范的修改，也不能套用到 type `130`；`PA-S4U-X509-USER` 按 TGT 会话密钥加密类型选择 checksum。排查旧式请求时，应同时检查 TGT 会话密钥的 enctype、`PA-FOR-USER` 的 `cksumtype` 和 KDC 返回的错误。Impacket PR #2192 截至 2026 年 12 月 23 日仍处于 Open 状态。参见 [MS-SFU：PA-FOR-USER](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/aceb70de-40f0-4409-87fa-df00ca145f5a) 和 [Impacket PR #2192：PA-FOR-USER checksum interoperability fix](https://github.com/fortra/impacket/pull/2192)。
 
 当被代表用户位于另一个 Realm 时，服务还需要定位用户账户所在 Realm，并沿适用信任路径取得面向该 Realm 的 TGT。S4U2Self 数据会随沿途的 TGS 请求继续传递；现代客户端默认使用 `PA-S4U-X509-USER`，并依据 KDC 响应返回的规范化 `cname` 构造后续 Referral 请求。旧式 `PA-FOR-USER` 只在兼容路径需要时使用。不要把普通 Kerberos Referral TGT 流程与 S4U 的用户身份断言混为一谈。参见 [MS-SFU：Sending the S4USelf KRB_TGT_REQ](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/36a72c74-7995-4cba-a2d2-6c9471a2a6af)。
 
@@ -2934,19 +2938,19 @@ RBCD 的资源端授权不依赖前端账户的 `TRUSTED_TO_AUTH_FOR_DELEGATION`
 
 用户启用“账户敏感，无法被委派”（Account is sensitive and cannot be delegated）或属于 Protected Users 时，KDC 必须按禁止委派规则处理该用户。CVE-2020-16996 修复前的旧版 KDC，以及未启用 `NonForwardableDelegation` 强制检查的 KDC，曾允许非可转发 S4U2Self 票据进入 RBCD 路径，造成 Protected Users 保护被绕过。部署 RBCD 前，必须将所有相关 DC 更新到包含 CVE-2020-16996 修复的版本，并确认 `NonForwardableDelegation` 强制模式已启用。
 
-> **KDC 端的强制检查：CVE-2020-16996**
->
-> Windows Server 2012 及以后版本的 KDC 在安装相应安全更新后，支持 `NonForwardableDelegation` 强制检查。启用后，KDC 不允许把未标记为 `FORWARDABLE` 的 Kerberos 服务票据继续用于委派；对非可转发证据票据，KDC 按 MS-SFU 返回 `KRB-ERR-BADOPTION`，并带有 `STATUS_ACCOUNT_RESTRICTION`。这会关闭旧式 RBCD 非可转发证据票据例外，并保护 Protected Users 等禁止委派账户。Microsoft 的部署指南要求：
->
-> 1. 在所有承载 AD DS 域控制器角色的服务器上安装 2020 年 12 月 8 日或之后的更新，包括 RODC。
-> 2. 在所有相关 DC 上一致启用强制模式。2021 年 3 月 9 日及之后的更新进入强制阶段；除非注册表值显式设为 `1`（禁用），否则 DC 处于强制模式。
-> 3. 如需手动核对，注册表位置为 `HKLM\System\CurrentControlSet\Services\Kdc`，值名 `NonForwardableDelegation`，类型 `REG_DWORD`：`0` 表示启用强制模式，`1` 表示禁用强制模式。安装更新本身不会创建该值；应结合目标系统的更新阶段和实际注册表配置判断。
-> 4. 启用强制模式前，先更新所有 DC，并等待至少一天，使此前签发的 S4U2Self 服务票据过期。林和域内的 DC 必须完成统一更新，避免不同 KDC 的委派处理规则不一致。
-> 5. Windows Server 2008 SP2 和 Windows Server 2008 R2 SP1 的部署方式另有兼容说明，应按 KB4577252 对应版本部分处理，不能直接套用 Server 2012 及以后版本的默认行为。
->
-`NonForwardableDelegation` 强制检查会同时影响传统 KCD 和 RBCD 的协议转换路径。同一前端服务对一个目标使用不带协议转换的传统 KCD、对另一个目标使用带协议转换的 RBCD 时，强制检查会统一应用非可转发证据票据规则。启用前，应盘点该前端服务的全部委派目标和组合方式，并验证每条 S4U2Self/S4U2Proxy 路径。
->
-> 参见 [Microsoft KB4577252：管理 CVE-2020-16996 的 RBCD / Protected Users 保护部署](https://support.microsoft.com/en-us/servicing/os/windows-server/2020/12/kb4577252-managing-deployment-of-rbcd-protected-user-changes-for-cve-2020-16996) 和 [MS-SFU：Appendix A Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/a47e0084-d6c3-40ba-8c3c-f1eeb3d85ecf)。
+**KDC 端的 `NonForwardableDelegation` 强制检查（CVE-2020-16996）**
+
+Windows Server 2012 及以后版本的 KDC 在安装相应安全更新后支持 `NonForwardableDelegation` 强制检查。启用后，KDC 拒绝将不带 `FORWARDABLE` 标志的 Kerberos 服务票据继续用于委派；对非可转发证据票据，KDC 按 MS-SFU 返回 `KRB-ERR-BADOPTION`，并带有 `STATUS_ACCOUNT_RESTRICTION`。该检查关闭旧式 RBCD 非可转发证据票据例外，保护 Protected Users 等禁止委派账户。
+
+Microsoft 的部署要求如下：
+
+1. 在所有承载 AD DS 域控制器角色的服务器上安装 2020 年 12 月 8 日或之后的更新，包括 RODC。
+2. 在所有相关 DC 上一致启用强制模式。2021 年 3 月 9 日及之后的更新进入强制阶段；除非注册表值显式设为 `1`（禁用），否则 DC 处于强制模式。
+3. 注册表位置为 `HKLM\\System\\CurrentControlSet\\Services\\Kdc`，值名 `NonForwardableDelegation`，类型 `REG_DWORD`：`0` 表示启用强制模式，`1` 表示禁用强制模式。安装更新本身不会创建该值；需要结合目标系统的更新阶段和实际注册表配置判断。
+4. 启用强制模式前，先更新所有 DC，并等待至少一天，使此前签发的 S4U2Self 服务票据过期。林和域内的 DC 必须完成统一更新，避免不同 KDC 的委派处理规则不一致。
+5. Windows Server 2008 SP2 和 Windows Server 2008 R2 SP1 的部署方式另有兼容说明，应按 KB4577252 对应版本部分处理，不能直接套用 Server 2012 及以后版本的默认行为。
+
+参见 [Microsoft KB4577252：管理 CVE-2020-16996 的 RBCD / Protected Users 保护部署](https://support.microsoft.com/en-us/servicing/os/windows-server/2020/12/kb4577252-managing-deployment-of-rbcd-protected-user-changes-for-cve-2020-16996) 和 [MS-SFU：Appendix A Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/a47e0084-d6c3-40ba-8c3c-f1eeb3d85ecf)。
 
 ###### 传统 KCD 与 RBCD 的区别
 
@@ -3218,7 +3222,7 @@ Register-ScheduledTask -TaskName "Scheduled Batch" `
 
 此处的 `-LogonType Password` 是 Task Scheduler 主体的登录类型配置。在 gMSA 场景中，不应为账户设置或保存人工管理的静态密码；应由系统使用托管服务账户机制处理凭据。任务还需要目标主机授予“作为批处理作业登录”（Log on as a batch job）用户权限。如果该权限由组策略管理，应在相应 GPO 中配置，而不是只修改某台服务器的本地策略。
 
-> **兼容性注意**：Microsoft 将 Task Scheduler 列为 gMSA 支持的服务类型，但 `LogonType` 是 Task Scheduler 自身的登录类型，不能仅凭参数名称推断所有 Windows 版本都能以相同方式完成注册。上面的示例应在目标 Windows Server 版本上实际注册并运行验证；如果注册失败，不要填入虚构或人工维护的静态密码。应先确认 `Test-ADServiceAccount` 为 `True`、主机具备相应的“作为批处理作业登录”（Log on as a batch job）权限，再检查 Task Scheduler 的 Operational 日志。参见 [Microsoft：Manage Group Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/security/group-managed-service-accounts/getting-started-with-group-managed-service-accounts)。
+Task Scheduler 支持使用 gMSA 运行计划任务。注册任务时，主体的 `LogonType` 必须与目标 Windows Server 版本的 Task Scheduler 实现兼容；本例使用 `Password` 登录类型，并且不为 gMSA 保存人工设置的静态密码。注册后应实际运行任务验证身份。若任务注册或运行失败，先确认 `Test-ADServiceAccount` 返回 `True`，并确认主机已获得“作为批处理作业登录”（Log on as a batch job）权限，再检查 Task Scheduler 的 Operational 日志。参见 [Microsoft：Manage Group Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/security/group-managed-service-accounts/getting-started-with-group-managed-service-accounts)。
 
 相关 cmdlet 参考：[New-ScheduledTaskAction](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskaction?view=windowsserver2025-ps)、[New-ScheduledTaskTrigger](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtasktrigger?view=windowsserver2025-ps)、[New-ScheduledTaskPrincipal](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskprincipal?view=windowsserver2025-ps) 和 [Register-ScheduledTask](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask?view=windowsserver2025-ps)。
 
@@ -3234,9 +3238,11 @@ Register-ScheduledTask -TaskName "Scheduled Batch" `
 
 委派托管服务账户（Delegated Managed Service Account，dMSA）是 Windows Server 2025 引入的托管服务账户类型。名称中的“委派”不表示它是 Kerberos 约束委派（KCD）或基于资源的约束委派（RBCD）；dMSA 解决的是服务身份与凭据管理问题。
 
-> **安全注意：CVE-2025-53779（BadSuccessor）**
->
-> dMSA 首次随 Windows Server 2025 引入后，曾出现利用 dMSA 迁移链接实施权限提升的漏洞 CVE-2025-53779。Microsoft 于 2025 年 8 月 12 日发布修复；相关域/林中所有可能处理 dMSA Kerberos 请求的 Windows Server 2025 域控制器都应安装包含该修复的安全更新，例如 KB5063878，Azure Edition 热补丁环境则应按适用的 KB5064010 更新路径维护。不要只更新执行 dMSA 管理命令的工作站，也不要将“已安装补丁”理解为可以放宽 dMSA 权限：`msDS-GroupMSAMembership` 决定哪些计算机主体获准使用 dMSA；`msDS-ManagedAccountPrecededByLink` 与旧账户上的 `msDS-SupersededManagedAccountLink` 建立新旧服务账户的迁移关联，`msDS-SupersededServiceAccountState` 记录旧账户的替换状态。这些链接和状态属性并不直接授予主机使用权限，但不当写入可能影响 KDC 对迁移关系的判断。应限制 dMSA 对象和相关 OU 的创建、写入权限，并审计 dMSA 创建、迁移链接及状态属性的变更。参见 [Microsoft Security Response Center：CVE-2025-53779](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-53779)、[KB5063878：Windows Server 2025 安全更新](https://support.microsoft.com/en-us/servicing/os/windows-server/2025/08/august-12-2025-kb5063878-os-build-26100-4946)、[KB5064010：Windows Server 2025 Hotpatch](https://support.microsoft.com/en-us/servicing/os/hotpatch/windows-server-2025/2025/august-12-2025-hotpatch-kb5064010-os-build-26100-4851) 和 [Microsoft：Schema updates in Windows Server](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/schema-updates)。
+**CVE-2025-53779（BadSuccessor）：dMSA 迁移链接的权限边界**
+
+dMSA 随 Windows Server 2025 引入后，CVE-2025-53779 揭示了利用 dMSA 迁移链接实施权限提升的风险。Microsoft 于 2025 年 8 月 12 日发布修复。所有可能处理 dMSA Kerberos 请求的 Windows Server 2025 域控制器都必须安装包含该修复的安全更新，例如 KB5063878；Azure Edition 热补丁环境按适用的 KB5064010 更新路径维护。
+
+补丁不会替代目录权限管理。`msDS-GroupMSAMembership` 决定哪些计算机主体获准使用 dMSA；`msDS-ManagedAccountPrecededByLink` 与旧账户上的 `msDS-SupersededManagedAccountLink` 建立新旧服务账户的迁移关联；`msDS-SupersededServiceAccountState` 记录旧账户的替换状态。迁移链接和状态属性不直接授予主机检索 dMSA 秘密的权限，但对这些属性的不当写入会影响 KDC 对迁移关系的判断。应限制 dMSA 对象及相关 OU 的创建和写入权限，并审计 dMSA 创建、迁移链接及状态属性的变更。参见 [Microsoft Security Response Center：CVE-2025-53779](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-53779)、[KB5063878：Windows Server 2025 安全更新](https://support.microsoft.com/en-us/servicing/os/windows-server/2025/08/august-12-2025-kb5063878-os-build-26100-4946)、[KB5064010：Windows Server 2025 Hotpatch](https://support.microsoft.com/en-us/servicing/os/hotpatch/windows-server-2025/2025/august-12-2025-hotpatch-kb5064010-os-build-26100-4851) 和 [Microsoft：Schema updates in Windows Server](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/schema-updates)。
 
 gMSA 的托管密码由 KDS 管理，并允许多台获授权主机检索。dMSA 则将服务身份与指定的计算机身份关联：域控制器根据机器账户凭据派生随机化秘密，并在域控制器侧持有该秘密。该秘密会像 gMSA 一样按周期（epoch）更新，但不会以 gMSA 托管密码的方式提供给服务主机检索；dMSA 的 Kerberos 身份验证与指定设备身份绑定。dMSA 可作为独立账户创建，也可以用于替换传统用户服务账户。
 
@@ -3264,14 +3270,17 @@ New-Item -Path $path -Force | Out-Null
 New-ItemProperty -Path $path -Name "DelegatedMSAEnabled" -Value 1 -PropertyType DWORD -Force
 ~~~
 
-> **RODC 场景**：服务主机位于只能联系 RODC、无法联系可写 DC 的网络中时，Microsoft 将这种 dMSA 部署列为受支持场景，但有两个额外条件：dMSA 的秘密必须已按 RODC 的密码复制策略缓存到该 RODC；dMSA 的 `PrincipalsAllowedToRetrieveManagedPassword` 必须明确包含服务主机的计算机账户。例如：
->
-> ~~~powershell
-> Set-ADServiceAccount -Identity "svc.CohoWebsite" -PrincipalsAllowedToRetrieveManagedPassword "WEB01$"
-> ~~~
->
-> **授权范围注意**：`-PrincipalsAllowedToRetrieveManagedPassword` 用于设置该 dMSA 的完整主机授权策略，不应把上面的单机示例理解为向现有授权列表追加一项。若 dMSA 已供多台主机使用，应在设置时包含全部仍需获准的计算机主体或相应安全组，避免意外覆盖原有授权范围。
->
+**RODC 环境中的 dMSA 主机授权与秘密缓存**
+
+服务主机只能联系 RODC、无法联系可写 DC 时，dMSA 部署必须同时满足两项独立条件：RODC 的密码复制策略（PRP）允许缓存 dMSA 秘密；dMSA 的 `PrincipalsAllowedToRetrieveManagedPassword` 安全描述符允许服务主机检索该秘密。应先通过可写 DC 配置 dMSA 的主机授权，再确认 RODC 的 PRP 允许缓存该账户秘密。
+
+以下命令将 dMSA 的主机授权范围设置为 WEB01：
+
+~~~powershell
+Set-ADServiceAccount -Identity "svc.CohoWebsite" -PrincipalsAllowedToRetrieveManagedPassword "WEB01$"
+~~~
+
+`-PrincipalsAllowedToRetrieveManagedPassword` 设置的是 dMSA 的完整主机授权策略，不是向现有列表追加一项。dMSA 由多台主机使用时，必须在同一次配置中包含全部获授权计算机主体或相应安全组。PRP 决定 RODC 能否缓存 dMSA 秘密；主机授权安全描述符决定 WEB01 能否检索该秘密。两项检查不能互相替代。参见 [Microsoft：Delegated Managed Service Accounts FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-faq)。
 这项主机授权与 RODC 的 PRP 是两个不同检查：前者允许 WEB01 使用 dMSA，后者决定 RODC 是否能缓存该账户的秘密。应在隔离服务主机之前，通过可写 DC 完成 dMSA 主机授权，并确认 RODC 的密码复制策略允许缓存该 dMSA 秘密；不能把 RODC 当作可写目录服务器使用。部署前应分别验证。参见 [Microsoft：Delegated Managed Service Accounts FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-faq)。
 
 **创建独立 dMSA**
