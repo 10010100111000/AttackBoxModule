@@ -129,7 +129,9 @@ jobs:
 
       - name: Collect target logs on failure
         if: failure()
-        run: docker logs heal-e2e || true
+        run: |
+          docker logs heal-e2e || true
+          docker exec heal-e2e tail -n 120 /var/www/limesurvey/application/runtime/application.log || true
 
       - name: Cleanup
         if: always()
