@@ -3257,7 +3257,7 @@ PS> $user.SetPassword($pwd, $false)
 - 对 `servicePrincipalName` 的验证写入权限。
 - 对账户限制属性的写入权限，以便更新 `userAccountControl`。
 
-如果域加入过程还需要重命名计算机账户，加入者还需要写入 `computername`（Pre-Windows 2000）、`displayName` 和 `description` 的权限。预先创建对象的管理员需要在目标 OU/容器上具有 `CreateChild` 权限；执行域加入的另一个用户则需要上述已有对象修改权限。创建对象的权限不能代替对已有对象执行修改所需的权限。
+如果域加入过程还需要重命名计算机账户，加入者还需要写入 `sAMAccountName`（用于 Pre-Windows 2000 兼容的账户名称）、`displayName` 和 `description` 的权限。预先创建对象的管理员需要在目标 OU/容器上具有 `CreateChild` 权限；执行域加入的另一个用户则需要上述已有对象修改权限。创建对象的权限不能代替对已有对象执行修改所需的权限。
 
 自 2022 年 10 月 11 日起发布的 Windows 更新进一步加固了已有计算机账户的重用。即使加入者已经拥有对象上的修改权限，域加入客户端仍会检查账户创建者或所有者是否满足信任条件。允许重用的情形包括：执行域加入的用户就是该计算机账户的创建者；该账户由 *Domain Admins*、*Enterprise Admins* 或内置 *Administrators* 组的成员创建；或者该账户的 Owner（或包含该 Owner 的组）被列入 `Domain controller: Allow computer account re-use during domain join` 策略的可信所有者列表。使用该策略需要所有成员计算机和域控制器安装 2023 年 3 月 14 日或之后发布的更新。
 
@@ -3269,7 +3269,7 @@ PS> $user.SetPassword($pwd, $false)
 
 `SeEnableDelegationPrivilege`（`SE_ENABLE_DELEGATION_PRIVILEGE`）是用户权利，不是目录对象 DACL 中的访问控制项。在域控制器上，该用户权利的有效默认分配对象是 *Administrators* 组。它决定哪些用户可以将用户或计算机账户设置为受信任的委派主体；执行配置的主体还必须对目标账户的账户控制标志具有写入权限。仅具有该用户权利，并不会自动获得目标对象的 `WriteProperty` 权限，也不会绕过对象 DACL。
 
-Kerberos 委派配置涉及不同的账户控制标志和属性。`TRUSTED_FOR_DELEGATION` 表示账户允许不受约束的 Kerberos 委派；`TRUSTED_TO_AUTH_FOR_DELEGATION` 是用于协议转换的独立标志；`msDS-AllowedToDelegateTo` 保存经典约束委派所允许访问的后端服务 SPN。对于 `msDS-AllowedToDelegateTo` 的 LDAP Add 或 Modify，MS-ADTS 明确要求请求者具有 `SE_ENABLE_DELEGATION_PRIVILEGE`；普通的属性写入权限本身不足以满足这项检查。
+Kerberos 委派配置涉及不同的账户控制标志和属性。`TRUSTED_FOR_DELEGATION` 表示账户允许不受约束的 Kerberos 委派；`TRUSTED_TO_AUTH_FOR_DELEGATION` 是用于协议转换的独立标志；`msDS-AllowedToDelegateTo` 保存经典约束委派所允许访问的后端服务 SPN。对于 `msDS-AllowedToDelegateTo` 的 LDAP Add 或 Modify，MS-ADTS 明确要求请求者具有 `SE_ENABLE_DELEGATION_PRIVILEGE`；普通的属性写入权限本身不足以满足这项检查。相关规则见 [MS-ADTS：Security Considerations for Add](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/af608d52-1427-4dbc-aa74-dd51b33ae46b)、[MS-ADTS：Security Considerations](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/7afacb02-548b-4e74-bf96-04b0bf0c71b6) 和 [MS-ADTS：Security Privilege Flags](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/0a1ecc7f-1e7b-4f2c-9fdd-232c3c029338)。
 
 基于资源的约束委派（RBCD）使用另一种配置模型。目标账户上的 `msDS-AllowedToActOnBehalfOfOtherIdentity` 属性保存安全描述符，供访问检查判断某个请求者是否可以代表其他身份访问以该账户运行的服务。它不是 `msDS-AllowedToDelegateTo` 的别名，不能将经典约束委派的属性和权限检查直接套用到 RBCD。第14章将进一步讨论这些委派类型及其 Kerberos 处理过程。
 
@@ -3277,7 +3277,7 @@ Kerberos 委派配置涉及不同的账户控制标志和属性。`TRUSTED_FOR_D
 
 架构命名上下文（Schema NC）和配置命名上下文（Configuration NC）是林范围的目录分区，其内容会复制到林中的域控制器。对这些分区中对象执行某些操作时，Active Directory 会应用额外的安全约束。相关对象的安全描述符可以包含 `SECURITY_PRIVATE_OBJECT` 位（`0x01`），该位位于 `SECURITY_DESCRIPTOR` 结构的 Resource Manager Control 字段，也就是 `Sbz1` 字节中。它不是普通对象属性，也不是 DACL 中的一条拒绝 ACE。
 
-当客户端提交的安全描述符包含 Resource Manager Control 字段时，域控制器会将该字段重置为只包含 `SECURITY_PRIVATE_OBJECT` 位，不保留其他位。因此，是否触发这类保护应检查安全描述符的 RM Control 字段，而不能只检查对象属性或 DACL。
+是否触发这类保护应检查安全描述符的 RM Control 字段，而不能只检查对象属性或 DACL。
 
 该标志对不同目录操作施加不同的附加条件：
 
