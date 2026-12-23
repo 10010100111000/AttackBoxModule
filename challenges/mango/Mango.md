@@ -42,7 +42,7 @@ title: 订单系统内部参考值
 kind: flag
 prompt: |
   进入受保护的订单页面后，提交页面显示的完整内部服务参考值。
-answer: "TTP{mngowebx7k2p4q6r}"
+answer: "TTP{mango2c4d6f7k3p5}"
 hint: |
   建立有效登录会话后，检查订单页面返回的业务信息。
 match: trim
