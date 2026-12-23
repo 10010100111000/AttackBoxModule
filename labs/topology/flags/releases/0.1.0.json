@@ -18,3 +18,4 @@
     "root": "root:root 0600"
   },
   "notes": "All three TTP Flags are platform additions and are not the original HTB flag values. The Web Flag is provided by an added protected verification artifact so the platform can expose a Web checkpoint; the original HTB machine did not have a separate Web Flag."
+}
