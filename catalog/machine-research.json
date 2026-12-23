@@ -74,9 +74,9 @@
       },
       "by_status": {
         "candidate_recorded": 66,
-        "merged_main_ghcr_published": 81,
+        "merged_main_ghcr_published": 82,
         "existing_lab": 1,
-        "e2e_passed_pending_merge": 1
+        "e2e_passed_pending_merge": 0
       }
     },
     "offsec_pg_linux": {
@@ -1944,7 +1944,7 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "02 Sep 2023",
-        "status": "e2e_passed_pending_merge",
+        "status": "merged_main_ghcr_published",
         "tags": [
           "ubuntu",
           "java",
