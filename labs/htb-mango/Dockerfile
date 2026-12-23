@@ -83,11 +83,11 @@ RUN set -eux; \
     test "$(stat -c '%s' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "10320"; \
     chown root:admin /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
     chmod 6754 /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
-    runuser -u mango -- jjs -scripting /tmp/mango-jjs-identity.js > /tmp/mango-jjs-identity.out; \
+    runuser -u admin -- jjs -scripting /tmp/mango-jjs-identity.js > /tmp/mango-jjs-identity.out; \
     grep -qx 'euid=0' /tmp/mango-jjs-identity.out; \
-    grep -qx 'ruid=1000' /tmp/mango-jjs-identity.out; \
+    grep -qx 'ruid=4000000000' /tmp/mango-jjs-identity.out; \
     grep -qx 'egid=1001' /tmp/mango-jjs-identity.out; \
-    grep -qx 'rgid=1000' /tmp/mango-jjs-identity.out; \
+    grep -qx 'rgid=1001' /tmp/mango-jjs-identity.out; \
     chown -R root:root /var/www/searchbase /var/www/staging; \
     find /var/www -type d -exec chmod 0755 {} +; \
     find /var/www -type f -exec chmod 0644 {} +; \
