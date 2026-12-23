@@ -532,7 +532,7 @@ EnabledPrivileges           AllPrivilegesHeld
 
 SeChangeNotifyPrivilege  此特权的名称具有误导性。它允许用户接收文件系统或注册表更改的通知，但也用于绕过遍历检查。我们将在第 8 章中讨论遍历检查。
 
-`SeAssignPrimaryTokenPrivilege` 和 `SeImpersonatePrivilege` 分别影响主令牌分配检查与线程模拟检查。在本章讨论的这两类令牌分配路径中，SRM 检查的是调用进程主令牌中的相应特权；不能把它们理解为授予调用者对任意对象的访问权，也不能据此认为它们会绕过资源 DACL、完整性级别或沙箱策略。主令牌分配的具体条件见本章“分配主令牌”；线程模拟的检查顺序见“分配模拟令牌”。特权名称是 `SeImpersonatePrivilege`，不是 `SeImpersonationPrivilege`。
+`SeAssignPrimaryTokenPrivilege` 和 `SeImpersonatePrivilege` 分别影响主令牌分配检查与线程模拟检查。它们不是资源访问权限，也不会授予调用者对任意对象的访问权。对于线程模拟，`SeTokenCanImpersonate` 检查所依据的是**目标线程所属进程的主令牌**；如果目标线程位于另一个进程中，该主令牌不一定是发起系统调用的进程令牌。这里检查的是适用的主令牌，而不是线程当前可能正在使用的客户端模拟令牌。主令牌分配的具体条件见本章“分配主令牌”；线程模拟的检查顺序见“分配模拟令牌”。特权名称是 `SeImpersonatePrivilege`，不是 `SeImpersonationPrivilege`。
 
 SeBackupPrivilege 和 SeRestorePrivilege  这些特权允许用户在打开特定资源（如文件或注册表键）时绕过访问检查。这使得用户无需被显式授予访问权限即可备份和恢复资源。这些特权也被重新用于其他用途：例如，恢复特权允许用户加载任意的注册表配置单元。
 
