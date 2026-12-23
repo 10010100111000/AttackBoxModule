@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euxo pipefail
 command -v setpriv
+command -v tini
+tini --version | grep -F 'tini version 0.18.0'
+test "$(ps -o comm= -p 1 | tr -d ' ')" = tini
 php -v | head -n 1 | grep -F 'PHP 7.2.34'
 php -i | grep -F 'mysqli.default_socket => /run/mysqld/mysqld.sock'
 mysql --version | grep -F 'Distrib 5.7.42'
