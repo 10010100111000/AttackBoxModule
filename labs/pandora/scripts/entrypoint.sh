@@ -63,7 +63,7 @@ if ! grep -Fq "$DB_PASSWORD" /var/www/pandora/pandora_console/include/config.php
         printf '%s\n' '$config["dbhost"] = "localhost";'
         printf '%s\n' '$config["homedir"] = "/var/www/pandora/pandora_console";'
         printf '%s\n' '$config["homeurl"] = "/pandora_console/";'
-        printf '%s\n' '$config["homeurl_static"] = "http://pandora.panda.ttp/pandora_console";'
+        printf '%s\n' '$config["homeurl_static"] = "/pandora_console/";'
         printf '%s\n' '?>'
         cat /var/www/pandora/pandora_console/include/config.inc.php
     } > /var/www/pandora/pandora_console/include/config.php
