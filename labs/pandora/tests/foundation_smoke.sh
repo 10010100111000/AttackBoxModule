@@ -8,10 +8,10 @@ echo '[1/8] public landing page'
 docker exec "$container" curl -fsS http://127.0.0.1/ | grep -F 'Infrastructure visibility, in one place.'
 
 echo '[2/8] Pandora FMS internal virtual host is reachable from loopback'
-docker exec "$container" curl -fsS -H 'Host: pandora.panda.htb' http://127.0.0.1/pandora_console/ >/dev/null
+docker exec "$container" curl -fsS -H 'Host: pandora.panda.ttp' http://127.0.0.1/pandora_console/ >/dev/null
 
 echo '[3/8] internal vhost is not exposed through the public destination address'
-status="$(curl -sS -o /tmp/pandora-external.html -w '%{http_code}' -H 'Host: pandora.panda.htb' http://127.0.0.1:18080/pandora_console/)"
+status="$(curl -sS -o /tmp/pandora-external.html -w '%{http_code}' -H 'Host: pandora.panda.ttp' http://127.0.0.1:18080/pandora_console/)"
 test "$status" = 404
 
 echo '[4/8] real Pandora FMS database, seeded monitoring records and Web Flag event'
@@ -38,7 +38,7 @@ $status = 0;
 exec('/usr/bin/pandora_backup 2>&1', $output, $status);
 echo implode("\n", $output) . "\nexit=" . $status . "\n";
 PHP
-docker exec "$container" curl -fsS -H 'Host: pandora.panda.htb' http://127.0.0.1/pandora_console/ci-mpm-itk.php > "$tmp/web-output"
+docker exec "$container" curl -fsS -H 'Host: pandora.panda.ttp' http://127.0.0.1/pandora_console/ci-mpm-itk.php > "$tmp/web-output"
 grep -F 'request uid=1000' "$tmp/web-output"
 grep -F 'uid=1000 euid=1000' "$tmp/web-output"
 ! docker exec "$container" test -e /root/.backup/pandora-backup.tar.gz
