@@ -429,14 +429,14 @@ rsync、TFTP、RSH 不作为独立课程章节：rsync/RSH 按 Linux Remote Mana
 | SSH | SSH/TCP | Banner、主机密钥指纹、认证方式、认证失败、密码登录与只读 Home 文件 | 多阶段 E2E 已通过（CI #51287223453） |
 | DNS | DNS/TCP+UDP | AXFR 区域中的 TXT 记录 | 通过 |
 | SMB | SMB/TCP | Samba 版本、Guest/NULL 会话、共享列表、RPC 域/共享元数据与文件下载 | 基础枚举 E2E 待验收 |
-| NFS | NFSv3/TCP | showmount Export 枚举、真实挂载、no_root_squash 暴露 root-owned 文件 | 基础枚举 E2E 待验收 |
+| NFS | NFSv3/TCP | showmount Export 枚举、真实挂载、no_root_squash 暴露 root-owned 文件 | 完整协议 E2E 通过（CI #51440907390；后续失败为 RADIUS） |
 | rsync | rsync/TCP | public releases 模块、SHA-256 凭据审计、finance 认证归档双 Flag | 多阶段 E2E 通过（CI #51270622171） |
 | TFTP | TFTP/UDP | octet RRQ 配置字段、missing-file ERROR 1、WRQ 拒绝 | 多阶段 E2E 通过（CI #51273468283） |
 | SNMP | SNMP/UDP | 标准 system 组 + NET-SNMP extend 双 Flag、只读 SET 边界 | 多阶段 E2E 通过（CI #51113199908） |
 | Redis | RESP/TCP | ACL 双用户、SHA-256 离线审计与双命名空间 Flag | 多阶段 E2E 通过（CI #51267473647） |
 | Memcached | Memcached/TCP | version/stats/items 与两个已知 Key 的双 Flag | 多阶段 E2E 通过（CI #51267473647） |
 | WebDAV | HTTP/WebDAV | 公开维护文档 + 认证归档文件内容 | 多阶段 E2E 已通过（CI #51284488411） |
-| SMTP | SMTP/TCP | RCPT TO 触发的自定义收件人策略响应 | 多阶段 E2E 通过（CI #51129593066） |
+| SMTP | SMTP/TCP | Banner、EHLO 能力、VRFY 有效/无效用户枚举 | 基础枚举 E2E 待验收 |
 | IMAP | IMAP/TCP | guest INBOX + Archive 文件夹中的两枚独立邮件 Flag | 多阶段 E2E 通过（CI #51129593066） |
 | POP3 | POP3/TCP | admin 邮箱两封独立邮件中的双 Flag | 多阶段 E2E 通过（CI #51129593066） |
 | LDAP | LDAP/TCP | Root DSE、Search Scope、匿名 SSHA 暴露、认证读取受保护 description | 多阶段 E2E 通过（CI #51110071949） |
