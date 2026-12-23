@@ -8072,11 +8072,15 @@ Flags: Unicode, Oem, RequestTarget, NTLM, AlwaysSign,...
 | 4634 | 登录会话结束。 | 登录发生的目标计算机；可用 Logon ID 与 4624 关联。 |
 | 4647 | 用户发起注销。 | 记录用户请求注销，不等同于 4634 的会话终止事件。 |
 | 4648 | 使用显式凭据尝试登录。 | 记录调用者、目标账户和目标服务器等信息；不代表身份验证一定成功。 |
-| 4768 | 请求 Kerberos TGT。 | 域控制器；用于分析 AS 交换和 TGT 签发。 |
-| 4769 | 请求 Kerberos 服务票据。 | 域控制器；包含目标服务和票据加密类型等字段。 |
-| 4771 | Kerberos 预身份验证失败。 | 域控制器；记录 AS 预身份验证阶段的失败。 |
-| 4776 | NTLM 凭据验证。 | 域控制器验证域账户，或本机验证本地账户时生成。 |
-| 4778 / 4779 | 终端服务会话重新连接 / 断开。 | RDP 会话状态事件，不等同于用户注销。 |
+| 4768 | 请求 Kerberos TGT。 | 仅域控制器；记录 AS 交换与 TGT 签发。 |
+| 4769 | 请求 Kerberos 服务票据。 | 仅域控制器；记录 TGS 请求、目标服务和票据加密信息。 |
+| 4770 | 续订 Kerberos 服务票据。 | 仅域控制器；记录服务票据续订。 |
+| 4771 | Kerberos 预身份验证失败。 | 仅域控制器；记录 AS 预身份验证阶段的失败。 |
+| 4772 | Kerberos TGT 请求失败。 | 仅域控制器；记录未能签发 TGT 的请求。 |
+| 4773 | Kerberos 服务票据请求失败。 | 仅域控制器；记录未能签发服务票据的请求。 |
+| 4776 | NTLM 凭据验证。 | 对域账户由权威域控制器记录；对本地账户由权威本机记录，不说明最终访问的目标服务器。 |
+| 4778 | 终端服务会话重新连接。 | 记录 RDP / Terminal Services 会话重新连接。 |
+| 4779 | 终端服务会话断开。 | 记录 RDP / Terminal Services 会话断开，不等同于注销。 |
 
 下面来看这些事件记录了哪些信息。代码清单 15-23 首先查询安全事件日志中的成功登录事件（事件 ID 4624）。请以管理员身份运行该命令。
 
@@ -8134,11 +8138,11 @@ Detailed Authentication Information:
 
 代码清单展示了一条成功身份验证的事件记录。对于经常使用的系统，日志中可能包含大量此类事件，这里只选择其中一条进行分析。
 
-事件记录包含多种信息，但并非每个字段都适用于所有登录类型。记录首先列出发起身份验证请求的账户信息。在交互式身份验证场景中，发起请求的主体可能是 SYSTEM 等特权账户。接下来的登录信息（Logon Information）包含登录类型：数值 2 表示交互式登录，3 表示网络登录，4 表示批处理登录，5 表示服务登录，10 表示远程交互式登录。该部分还会指出是否使用了受限管理模式（Restricted Admin Mode），以及对应的令牌是否已提升权限。随后，记录会列出令牌的模拟级别（Impersonation Level）。
+事件记录包含多种信息，但并非每个字段都适用于所有登录类型。记录首先列出发起身份验证请求的账户信息。在交互式身份验证场景中，发起请求的主体可能是 SYSTEM 等特权账户。接下来的登录信息（Logon Information）包含常见登录类型包括：0（System）、2（Interactive，交互式）、3（Network，网络）、4（Batch，批处理）、5（Service，服务）、7（Unlock，解锁）、8（NetworkCleartext，网络明文凭据传递给身份验证包）、9（NewCredentials，为出站连接指定新凭据）、10（RemoteInteractive，远程交互式/RDP）和 11（CachedInteractive，使用缓存域凭据的交互式登录）。这些类型描述登录会话的创建方式，不代表该会话已经访问了某项资源。该部分还会指出是否使用了受限管理模式（Restricted Admin Mode），以及对应的令牌是否已提升权限。随后，记录会列出令牌的模拟级别（Impersonation Level）。
 
-下一部分记录身份验证成功后创建的登录会话信息，包括用户的 SID、账户名称及所属域。由于本例是一次具有提升权限的交互式身份验证，因此可以看到两个登录 ID：一个标识当前登录会话，另一个标识 UAC 创建的、与其关联的未提升权限登录会话。
+下一部分记录身份验证成功后创建的登录会话信息，包括用户的 SID、账户名称及所属域。本例的 `Logon ID` 标识新建的登录会话；`Linked Logon ID` 标识与之配对的另一个登录会话。在启用 UAC 的管理员交互式登录中，这通常对应同一用户的提升与未提升登录会话。`Elevated Token: Yes` 描述的是当前事件所记录的这个登录令牌；若要确认配对会话的具体状态，应再按 `Linked Logon ID` 查询对应事件或令牌，不能只从该字段推断另一会话一定处于未提升状态。
 
-接下来是发起身份验证请求的进程信息。在本例中，它就是调用 `LsaLogonUser` 的进程。最后两个部分分别记录网络信息和其他身份验证细节。详细身份验证信息（Detailed Authentication Information）中还包含所使用的安全包。本例使用的是 Negotiate，由它选择合适的身份验证协议。
+接下来是与此次登录请求关联的进程信息。本例记录的是 `winlogon.exe`；它是事件所记录的登录请求进程，不应仅凭事件字段就断言它是应用层直接调用 `LsaLogonUser` 的唯一代码路径。最后两个部分分别记录网络信息和其他身份验证细节。详细身份验证信息（Detailed Authentication Information）中还包含所使用的安全包。本例使用的是 Negotiate，由它选择合适的身份验证协议。
 
 无论是通过 `LsaLogonUser` 进行身份验证，还是通过网络协议进行身份验证，都可能生成同类型的事件记录。例如，使用 NTLM 进行网络身份验证时，详细身份验证信息部分可能包含代码清单 15-24 所示的内容。
 
@@ -8184,7 +8188,7 @@ Failure Information:
 
 输出中只展示了一条事件记录。由于其中许多字段与成功身份验证的事件记录相同，此处省略了两类记录共有的部分。
 
-第一部分记录身份验证失败时所提供的用户账户信息。这里的 SID 不一定是有效的用户标识，例如本例中的 SID 并不对应 `alice` 用户。接下来的失败信息（Failure Information）提供了更具体的原因，包括错误的文本说明以及 NT 状态代码。本例的状态代码是 `STATUS_LOGON_FAILURE`。子状态代码（Sub Status）进一步说明了失败原因：这里是 `STATUS_WRONG_PASSWORD`，表示未提供正确的密码。其他可能出现的子状态代码还有 `STATUS_NO_SUCH_USER`（用户不存在）和 `STATUS_ACCOUNT_DISABLED`（账户已被禁用）。
+第一部分记录身份验证失败时提供的目标账户信息。`TargetUserSid` 在账户尚未解析或登录失败的某些路径中可能显示 `S-1-0-0`（NULL SID）；这不是 `alice` 的实际 SID，也不能仅凭这个值判断账户不存在。应结合 `TargetUserName`、`TargetDomainName`、`Status` 和 `SubStatus` 一起分析。接下来的失败信息（Failure Information）提供了更具体的原因，包括错误的文本说明以及 NT 状态代码。本例的状态代码是 `STATUS_LOGON_FAILURE`。子状态代码（Sub Status）进一步说明了失败原因：这里是 `STATUS_WRONG_PASSWORD`，表示未提供正确的密码。其他常见状态还包括 `STATUS_NO_SUCH_USER`（`0xC0000064`，账户不存在）、`STATUS_ACCOUNT_DISABLED`（`0xC0000072`，账户已禁用）、`STATUS_ACCOUNT_LOCKED_OUT`（`0xC0000234`，账户已锁定）、`STATUS_PASSWORD_EXPIRED`（`0xC0000071`，密码已过期）、`STATUS_INVALID_LOGON_HOURS`（`0xC000006F`，不在允许的登录时间内）、`STATUS_INVALID_WORKSTATION`（`0xC0000070`，来源工作站不允许）和 `STATUS_LOGON_TYPE_NOT_GRANTED`（`0xC000015B`，未授予所请求的登录类型）。这些值可能出现在 `Status` 或 `SubStatus`，应以实际事件字段为准。
 
 最后来看注销事件。登录会话被删除时，系统会生成这类事件。通常，当不再有任何令牌对象引用该登录会话时，会话就会被删除。请以管理员身份运行代码清单 15-26 中的命令。
 
@@ -8216,7 +8220,7 @@ Logon Type:        2
 
 #### 识别身份验证失败的原因
 
-我在前一节中提到，当身份验证过程失败时，事件日志中会显示两个状态代码：主状态，通常是STATUS_LOGON_FAILURE，以及子状态，如STATUS_WRONG_PASSWORD。不幸的是，事件日志只自动将主状态代码转换为字符串，然后通常生成一条通用的“用户名或密码不正确”的消息，这对诊断身份验证失败帮助不大。让我们编写一个快速脚本来分析事件日志记录，并自动将子状态代码转换为消息。
+我在前一节中提到，当身份验证过程失败时，事件日志中会显示两个状态代码：主状态，通常是STATUS_LOGON_FAILURE，以及子状态，如STATUS_WRONG_PASSWORD。事件 4625 同时记录 `Status` 和 `SubStatus`。`Status` 通常给出较宽泛的失败类别，`SubStatus` 在可用时进一步指出原因；事件查看器中的 `Failure Reason` 是面向用户的资源字符串，不能代替原始数值。常见情况是 `Status = 0xC000006D`（`STATUS_LOGON_FAILURE`），而 `SubStatus` 进一步指出密码错误或账户不存在。让我们编写一个快速脚本来分析事件日志记录，并自动将子状态代码转换为消息。
 
 我们必须解决的第一个直接问题是如何从事件日志记录中获取子状态代码。你可以尝试手动从文本消息中解析它。然而，不同语言的消息会有所不同，你可能无法依赖诸如SubStatus这样的文本字符串的存在。不过，事件日志记录确实将其所有重要信息作为单独的属性存储，你可以通过事件日志记录对象上的Properties属性查询这些属性。代码清单 15-27显示了此类查询生成的输出。
 
@@ -8224,7 +8228,7 @@ Logon Type:        2
 
 
 ```
-PS> $record = Get-WinEvent -FilterHashtable @{logname='Security';id=@(4634)} | Select -First 1
+PS> $record = Get-WinEvent -FilterHashtable @{logname='Security';id=@(4625)} | Select-Object -First 1
 PS> $record.Properties
 Value
 -----
@@ -8301,32 +8305,56 @@ TargetUserName            : alice
 
 
 ```
-❶ PS> function Get-AuthFailureStatus {
+❶ PS> function ConvertTo-NtStatusName {
+    param(
+        [Parameter(Mandatory)]
+        [string]$HexValue
+    )
+
+    if ([string]::IsNullOrWhiteSpace($HexValue) -or $HexValue -eq "-") {
+        return $null
+    }
+
+    $digits = $HexValue -replace '^0[xX]', ''
+    $unsigned = [Convert]::ToUInt32($digits, 16)
+    if ([long]$unsigned -gt 2147483647) {
+        $status = [int]([long]$unsigned - 4294967296)
+    } else {
+        $status = [int]$unsigned
+    }
+
+    (Get-NtStatus -Status $status).StatusName
+}
+
+PS> function Get-AuthFailureStatus {
     [CmdletBinding()]
     param(
-        [parameter(Mandatory, Position = 0, ValueFromPipeLine)]
+        [Parameter(Mandatory, Position = 0, ValueFromPipeline)]
         $Record
     )
 
     PROCESS {
         [PSCustomObject]@{
-            TimeCreated = $Record.TimeCreated
-            UserName = $Record.TargetUserName
-            DomainName = $Record.TargetDomainName
-          ❷ SubStatus = (Get-NtStatus -Status $Record.SubStatus).StatusName
+            TimeCreated    = $Record.TimeCreated
+            UserName       = $Record.TargetUserName
+            DomainName     = $Record.TargetDomainName
+            StatusCode     = $Record.Status
+            StatusName     = ConvertTo-NtStatusName $Record.Status
+            SubStatusCode  = $Record.SubStatus
+          ❷ SubStatusName  = ConvertTo-NtStatusName $Record.SubStatus
         }
     }
 }
 
-❸ PS> Get-NtToken -Logon -User $env:USERNAME -Domain $env:USERDOMAIN
--Password "InvalidPassword"
+❸ PS> Get-NtToken -Logon -User $env:USERNAME -Domain $env:USERDOMAIN -Password "InvalidPassword"
 PS> Get-NtToken -Logon -User "NotARealUser" -Domain $env:USERDOMAIN -Password "pwd"
 ❹ PS> Get-WinEvent -FilterHashtable @{logname='Security';id=@(4625)} |
-Select-Object -First 2 | Get-EventLogProperty | Get-AuthFailureStatus
-TimeCreated           UserName      DomainName  SubStatus
------------           --------      ----------  ---------
-2/24      1:15:06 PM  alice         MINERAL     STATUS_WRONG_PASSWORD
-2/24/     1:14:45 PM  NotARealUser  MINERAL     STATUS_NO_SUCH_USER
+Sort-Object TimeCreated | Select-Object -Last 2 |
+Get-EventLogProperty | Get-AuthFailureStatus
+TimeCreated           UserName      DomainName  StatusName              SubStatusName
+-----------           --------      ----------  ----------              -------------
+2/24      1:15:06 PM  alice         MINERAL     STATUS_LOGON_FAILURE    STATUS_WRONG_PASSWORD
+2/24/     1:14:45 PM  NotARealUser  MINERAL     STATUS_LOGON_FAILURE    STATUS_NO_SUCH_USER
 ```
 
 
@@ -8334,7 +8362,7 @@ TimeCreated           UserName      DomainName  SubStatus
 
 我们首先定义一个函数，将记录属性转换为更简单的身份验证失败对象❶。我们只提取时间戳、用户名和域名，然后将SubStatus属性转换为其NT状态名称❷。
 
-然后，我们执行两次失败的身份验证以在事件日志中生成一些条目❸。我们过滤日志以仅返回身份验证失败记录，然后在管道中转换记录❹。在生成的输出中，我们可以看到两个条目。第一个的子状态为STATUS_WRONG_PASSWORD，表明用户有效但密码错误。第二个的子状态为STATUS_NO_SUCH_USER，表明用户不存在。
+然后，我们执行两次失败的身份验证以在事件日志中生成一些条目❸。我们按时间升序选择这两条新记录，避免 `Get-WinEvent` 默认的最新优先顺序与示例输出顺序相反；随后将记录转换为更容易阅读的对象❹。在生成的输出中，我们可以看到两个条目。第一个的子状态为STATUS_WRONG_PASSWORD，表明用户有效但密码错误。第二个的子状态为STATUS_NO_SUCH_USER，表明用户不存在。
 
 #### 使用安全通道提取服务器的TLS证书
 
