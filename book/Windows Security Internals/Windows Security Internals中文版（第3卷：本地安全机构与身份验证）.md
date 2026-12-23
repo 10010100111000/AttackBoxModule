@@ -2647,7 +2647,7 @@ ACE 的 SID 字段标识规则面向的用户、组或其他适用安全主体�
 
 ObjectType 限定访问权针对的类型，例如属性或子对象类。InheritedObjectType 限定继承所适用的架构类。它不会把“读取某项属性”的访问权变成“读取所有用户对象上的全部属性”的权限。ACE 继承标志、目标对象的保护状态及目录服务的继承规则共同决定实际范围。
 
-例如，人事 OU 中有一条允许 HR Readers 读取用户对象 telephoneNumber 属性的规则。其语义可以描述为：受托主体是 HR Readers，访问权类别是 Read Property，ObjectType 对应 telephoneNumber 属性的 schemaIDGUID，InheritedObjectType 对应 user 类的 schemaIDGUID，并具有适当的继承范围。此例仅用于解释字段含义，不是可以直接应用的配置；实际继承结果与其他 ACE 仍需检查。
+例如，人事 OU 中有一条允许 HR Readers 读取用户对象 `telephoneNumber` 属性的规则。其语义可以描述为：受托主体是 HR Readers，访问权类别是 Read Property，`ObjectType` 对应 `telephoneNumber` 属性的 `schemaIDGUID`，`InheritedObjectType` 对应 `user` 类的 `schemaIDGUID`，并设置适当的继承范围。还要注意：如果承载 ACE 的 OU 本身不是 `user` 类，而该 ACE 只应对子代用户对象生效，通常还必须设置 `INHERIT_ONLY`，否则 ACE 也可能在 OU 本身生效，意外授予对 OU 的权限。此例仅用于解释字段含义，不是可以直接应用的配置；实际继承结果与其他 ACE 仍需检查。参见 [Microsoft：Setting Rights to Specific Properties of Specific Types of Objects](https://learn.microsoft.com/en-us/windows/win32/ad/setting-rights-to-specific-properties-of-specific-types-of-objects)。
 
 **属性集与服务器约束**
 
@@ -3137,7 +3137,7 @@ DS-Validated-Write-Computer              9b026da6-0d3c-465c-8bee-5199d7165cba
 
 写入验证使用独立的 AD DS 授权规则，而不是把它简单等同于控制访问权检查。服务器针对请求的验证写入 GUID 检查 `Self`（`RIGHT_DS_WRITE_PROPERTY_EXTENDED`）访问位；如果 ACE 没有 `ObjectType` GUID，则该 ACE 覆盖对象关联的所有验证写入权利。即使访问检查授予了相应 Self 权限，目录服务器仍必须执行该验证写入定义的额外值检查，例如确认新增的组成员确实是请求者自身。参见 [MS-ADTS：Checking Validated Write-Based Access](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/aa2c17ed-7a7e-45f8-83b6-0682b9d95e25)。
 
-请注意，管理员无法修改写入验证访问权限列表；这是因为目录服务器不知道如何强制执行该限制。第三方应用程序也无法实现此行为，因为其目的是限制可以对目录进行的更改。
+Windows 支持的验证写入权利及其验证逻辑是预定义的，应用程序开发者不能像定义自定义 Control Access Right 那样扩展这份列表。`Extended-Rights` 容器中的 `controlAccessRight` 对象只是为管理工具提供名称、GUID 和适用对象类等元数据；即使目录中出现一个自定义对象并把 `validAccesses` 标记为 `Self`，也不会为目录服务器增加相应的值验证代码。要引入新的验证写入语义，必须由目录服务实现本身提供对应的验证逻辑。参见 [MS-ADTS：Validated Writes](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/20504d60-43ec-458f-bc7a-754eb64446df) 和 [Microsoft：Control Access Rights](https://learn.microsoft.com/en-us/windows/win32/ad/control-access-rights)。
 
 #### 访问SELF SID
 
