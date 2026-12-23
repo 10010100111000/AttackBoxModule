@@ -1,11 +1,11 @@
 # Pilgrimage — source and behavior lock
 
-Status: full Web → User → Root Docker E2E, Challenge/Manifest consistency checks, and post-exploitation restart health passed. Evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/51450769176
+Status: full Web → User → Root Docker E2E, Challenge/Manifest consistency checks, and post-exploitation restart health passed. Evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/51451250071
 Target: HTB Pilgrimage (Linux, Easy, released 2023-06-24)
 Branch: lab/htb-pilgrimage
 Release manifest: labs/pilgrimage/flags/releases/0.1.0.json
 Challenge: challenges/pilgrimage/Pilgrimage.md
-GHCR publication: pending
+GHCR publication: pending; the repository's standard lab-images workflow publishes only after a push to main. No merge or publication has been performed.
 
 ## Source provenance
 
