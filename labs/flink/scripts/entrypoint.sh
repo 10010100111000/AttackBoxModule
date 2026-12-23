@@ -27,7 +27,8 @@ dump_flink_logs() {
 cleanup() {
     as_david "$FLINK_HOME/bin/stop-cluster.sh" >/dev/null 2>&1 || true
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 0' INT TERM
 
 as_david "$FLINK_HOME/bin/start-cluster.sh"
 
