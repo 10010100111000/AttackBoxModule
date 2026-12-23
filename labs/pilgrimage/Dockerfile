@@ -1,6 +1,14 @@
 # syntax=docker/dockerfile:1.7
 FROM debian:bullseye-slim AS pilgrimage-source
-RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN set -eux; \
+    rm -f /etc/apt/sources.list.d/*; \
+    printf '%s\n' \
+      'deb [check-valid-until=no] http://archive.debian.org/debian bullseye main' \
+      'deb [check-valid-until=no] http://archive.debian.org/debian-security bullseye-security main' \
+      > /etc/apt/sources.list; \
+    apt-get -o Acquire::Check-Valid-Until=false update; \
+    apt-get install -y --no-install-recommends git ca-certificates; \
+    rm -rf /var/lib/apt/lists/*
 RUN set -eux; \
     git init /src; \
     git -C /src remote add origin https://github.com/ch3rv35CTF/pilgrimage.git; \
@@ -19,7 +27,12 @@ RUN set -eux; \
 FROM debian:bullseye-slim
 ENV DEBIAN_FRONTEND=noninteractive APPIMAGE_EXTRACT_AND_RUN=1
 RUN set -eux; \
-    apt-get update; \
+    rm -f /etc/apt/sources.list.d/*; \
+    printf '%s\n' \
+      'deb [check-valid-until=no] http://archive.debian.org/debian bullseye main' \
+      'deb [check-valid-until=no] http://archive.debian.org/debian-security bullseye-security main' \
+      > /etc/apt/sources.list; \
+    apt-get -o Acquire::Check-Valid-Until=false update; \
     apt-get install -y --no-install-recommends \
       nginx php7.4-fpm php7.4-cli php7.4-sqlite3 sqlite3 \
       openssh-server inotify-tools supervisor acl \
