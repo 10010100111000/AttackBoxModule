@@ -5338,16 +5338,27 @@ Full Access
         break
     }
 
-  ❷ if ($null -eq $Context.ObjectTypes -or $null -eq $ace.ObjectType) {
+  ❷ if ($null -eq $ace.ObjectType) {
+        # AD DS: without an ObjectType GUID, treat this as an ordinary Allow ACE.
+        $access = Revoke-NtAccessMask $access $ace.Mask
+        if ($null -ne $Context.ObjectTypes) {
+            foreach ($node in $Context.ObjectTypes) {
+                $node.RemainingAccess = Revoke-NtAccessMask $node.RemainingAccess $ace.Mask
+            }
+        }
         break
     }
 
-  ❸ $object_type = Select-ObjectTypeTree $Context.ObjectTypes
+  ❸ if ($null -eq $Context.ObjectTypes) {
+        break
+    }
+
+  ❹ $object_type = Select-ObjectTypeTree $Context.ObjectTypes $ace.ObjectType
     if ($null -eq $object_type) {
        break
     }
 
-  ❹ Revoke-ObjectTypeTreeAccess $object_type $ace.Mask
+  ❺ Revoke-ObjectTypeTreeAccess $object_type $ace.Mask
     $access = Revoke-NtAccessMask $access $ace.Mask
 }
 ```
@@ -5355,9 +5366,11 @@ Full Access
 
 *代码清单 7-27：AllowedObject ACE 访问检查算法的实现*
 
-我们首先进行 SID 检查 ❶。如果 SID 不匹配，则不处理该 ACE。接下来，我们检查上下文中是否存在 ObjectTypes 属性，以及 ACE 是否定义了 ObjectType ❷（ACE 上的 ObjectType 是可选的）。同样，如果这些检查失败，我们将忽略该 ACE。最后，我们检查 ObjectTypes 参数中是否存在对应 ObjectType GUID 的条目 ❸。
+我们首先进行 SID 检查 ❶。如果 SID 不匹配，则不处理该 ACE。随后必须区分两种情况：**ObjectType GUID 不存在**，与**ObjectType GUID 存在但对象类型树中没有匹配节点**，两者并不相同。
 
-如果所有检查均通过，我们将该 ACE 纳入访问检查的考量范围。首先，我们从对象树中的条目撤销访问权限 ❹。这不仅会移除我们找到的 ObjectType 条目的访问权限，还会移除该条目所有子节点的访问权限。同时，我们也会撤销为此函数维护的访问权限。
+在 AD DS 中，如果 ObjectType GUID 不存在，该 Object ACE 按普通 Allow ACE 处理：授予对象级访问，并作用于对象类型树中的根节点及其所有后代 ❷。只有 ACE 明确包含 ObjectType GUID 时，才需要对象类型树，并查找与 GUID 匹配的节点 ❸❹。若 GUID 存在但树中没有对应节点，该 ACE 不适用于本次对象类型访问检查。
+
+找到节点后，从该节点及其后代移除尚未满足的访问位 ❺。这里的示例用于说明 ObjectType 有值时的树节点传播；AD DS 还会根据对象类型树的兄弟节点和祖先节点计算根对象及各属性的最终授权，不能把这段简化代码当成 MS-ADTS 全部算法的替代实现。
 
 让我们将此行为应用于 图 7-4 中所示的树。如果 AllowedObject ACE 授予属性集 1 GenericAll 访问权限，新的树将如 图 7-5 所示。
 
@@ -5378,13 +5391,8 @@ Full Access
         break
     }
 
-  ❷ if ($null -ne $Context.ObjectTypes) {
-        if ($null -eq $ace.ObjectType) {
-            break;
-        }
-
-        $object_type = Select-ObjectTypeTree $Context.ObjectTypes
-$ace.ObjectType
+  ❷ if ($null -ne $ace.ObjectType -and $null -ne $Context.ObjectTypes) {
+        $object_type = Select-ObjectTypeTree $Context.ObjectTypes $ace.ObjectType
         if ($null -eq $object_type) {
             break
         }
@@ -5393,9 +5401,11 @@ $ace.ObjectType
             $continue_check = $false
             break
         }
-    }
-  ❹ if (Test-NtAccessMask $access $ace.Mask) {
-        $continue_check = $false
+    } else {
+        # No ObjectType GUID: for an object-wide request, use ordinary Deny semantics.
+      ❹ if (Test-NtAccessMask $access $ace.Mask) {
+            $continue_check = $false
+        }
     }
 }
 ```
@@ -5403,9 +5413,11 @@ $ace.ObjectType
 
 *代码清单 7-28：DeniedObject ACE 访问检查算法的实现*
 
-像往常一样，我们首先检查所有类型为 DeniedObject 的 ACE ❶。如果检查通过，我们接下来检查 ObjectTypes 上下文属性 ❷。在处理 AllowedObject ACE 时，如果缺少 ObjectType 属性，我们会停止检查。但是，我们处理 DeniedObject ACE 的方式不同。如果没有 ObjectTypes 属性，检查将继续进行，就像处理普通的 Denied ACE 一样，通过考虑主要的 RemainingAccess ❹。
+像往常一样，我们首先检查 DeniedObject ACE 的 Trustee SID ❶。随后同样要区分 ObjectType GUID 是否存在 ❷：如果 GUID 存在，则必须在对象类型树中找到对应节点；找不到时，该对象特定拒绝 ACE 不适用于本次检查。找到节点后，如果该节点仍有与 ACE 掩码重叠的未满足请求权限，就拒绝访问 ❸。
 
-如果 ACE 的访问掩码包含 RemainingAccess 中的位，则我们拒绝访问 ❸。如果此检查通过，我们将该值针对主要的 RemainingAccess 进行检查。这展示了维护树的目的：如果 Denied ACE 匹配了 图 7-5 中的属性 X，则拒绝掩码将不会产生任何效果。但是，如果 Denied ACE 匹配了属性 Z，那么该对象类型，以及与之关联的属性集 2 和根对象类型，也将失败。图 7-6 演示了这一点：您可以看到这些节点现在都被拒绝，即使属性集 1 分支仍然被允许。
+如果 ObjectType GUID 不存在，AD DS 将该 ACE 按普通 Deny ACE 处理，而不是跳过它。对于整个对象的显式访问请求，示例通过主要 `RemainingAccess` 检查这一拒绝条件 ❹。对于逐属性结果列表，完整的 AD DS 语义还需要分别维护各节点已授予和已拒绝的访问位：无 GUID 的拒绝规则作用于根对象及其后代，但不能撤销此前已经授予相应节点的权限。这里的简化实现不模拟完整的逐节点 `Grant`/`Deny` 状态。
+
+当 DeniedObject ACE 指向属性 Z 时，拒绝状态会影响该属性、其所属属性集以及对象根节点；属性集 1 的其他分支仍可保留授权。图 7-6 展示了这一对象类型树行为。
 
 ![img](./image/02.PART%20II%20THE%20WINDOWS%20SECURITY%20REFERENCE%20MONITOR/Figure7-6.webp)
 
