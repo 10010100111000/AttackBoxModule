@@ -2764,9 +2764,9 @@
       ],
       "lab_ci_status": "partial",
       "evidence": "",
-      "note": "HTB Mango is being reconstructed on branch lab/htb-mango. Original service/Host behavior, database query path, recovered account credentials and jjs ownership/mode are source-locked. Build and normal-business smoke workflow is authored but no run evidence is available yet. G3.5 and player-path E2E have not passed; the exact original PHP/MongoDB package revisions and private application source remain unavailable.",
+      "note": "HTB Mango is being reconstructed on branch lab/htb-mango. Original service/Host behavior, database query path, recovered account credentials and jjs ownership/mode are source-locked. Build and normal-business smoke workflow is authored but no run evidence is available yet. G3.5 and player-path E2E have not passed; exact original PHP/MongoDB package revisions and private application source remain unavailable.",
       "variant_profile": {
-        "technology": "Ubuntu 18.04, Apache 2.4.29, PHP 7.2, MongoDB 3.6.3, OpenSSH 7.6p1, OpenJDK 11.0.4",
+        "technology": "Ubuntu 18.04, Apache 2.4.29, PHP 7.2, MongoDB 3.6 package family, OpenSSH 7.6p1, OpenJDK 11 (original jjs evidence points to 11.0.4; reconstruction uses the available Bionic package)",
         "initial_discovery": "TCP/80 default host returns 403; HTTPS Search Base certificate reveals staging-order host; HTTP on that host exposes the login form",
         "key_constraint_or_mechanism": "PHP form-urlencoded nested arrays are passed into real MongoDB query filters; $ne authentication bypass and $regex-based credential extraction",
         "attack_path": "TLS certificate / Host discovery -> MongoDB NoSQL authentication bypass and regex extraction -> SSH mango -> su admin -> SUID/SGID jjs -> root",
