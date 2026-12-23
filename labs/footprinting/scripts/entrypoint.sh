@@ -1,7 +1,7 @@
 #!/bin/bash
 # NFS service initialization follows the course service plan.
 set -euo pipefail
-mkdir -p /run/sshd /run/samba /run/vsftpd/empty /run/redis /var/cache/bind /etc/bind/zones /srv/ftp/public /srv/samba/public /srv/rsync/releases /srv/rsync/finance /srv/tftp /srv/webdav/private /etc/footprinting /var/lib/redis /var/lib/dav /var/lib/ldap /run/slapd /run/mysqld /var/lib/postgresql/15/main /run/freeradius /run/ircd
+mkdir -p /run/sshd /run/samba /run/vsftpd/empty /var/cache/bind /etc/bind/zones /srv/ftp/public /srv/samba/public /srv/rsync/releases /srv/rsync/finance /srv/tftp /etc/footprinting /run/mysqld
 FTP_FLAG='TTP{footprinting_ftp_4a91c2}'
 SSH_FLAG='TTP{footprinting_ssh_5e21a8}'
 DNS_FLAG='TTP{footprinting_dns_6f31c9}'
@@ -10,14 +10,7 @@ SMB_FLAG='TTP{footprinting_smb_7b20d1}'
 RSYNC_FLAG='TTP{footprinting_rsync_2c83e5}'
 RSYNC_PRIVATE_FLAG='TTP{footprinting_rsync_private_7e42b1}'
 TFTP_FLAG='TTP{footprinting_tftp_93f6a1}'
-REDIS_FLAG='TTP{footprinting_redis_1c72f0}'
-MEMCACHED_FLAG='TTP{footprinting_memcached_5b84e3}'
-REDIS_PRIVATE_FLAG='TTP{footprinting_redis_private_3d91c7}'
-MEMCACHED_PRIVATE_FLAG='TTP{footprinting_memcached_private_2e73b9}'
-WEBDAV_FLAG='TTP{footprinting_webdav_8d10b4}'
-WEBDAV_PRIVATE_FLAG='TTP{footprinting_webdav_private_5c72a1}'
 RSH_FLAG='TTP{footprinting_rsh_6c91e4}'
-FINGER_FLAG='TTP{footprinting_finger_3d91a7}'
 IMAP_PRIVATE_FLAG='TTP{footprinting_imap_private_4c82d1}'
 POP3_PRIVATE_FLAG='TTP{footprinting_pop3_private_8b31e5}'
 SNMP_FLAG='TTP{footprinting_snmp_3a80d2}'
@@ -52,42 +45,8 @@ ntp_server=ntp.northstar.ttp
 backup_policy=read-only
 audit_marker=$TFTP_FLAG
 EOF
-cat > "/srv/webdav/maintenance archive.txt" <<EOF
-Northstar WebDAV public maintenance record.
-Public collection review marker: $WEBDAV_FLAG
-EOF
-cat > /srv/webdav/client-profile.txt <<'EOF'
-Northstar legacy WebDAV desktop profile
-collection=/private/
-username=backup
-password=password
-EOF
-cat > "/srv/webdav/private/quarterly archive.txt" <<EOF
-Northstar restricted quarterly archive.
-Private collection review marker: $WEBDAV_PRIVATE_FLAG
-EOF
-htpasswd -bcB /etc/apache2/webdav.htpasswd backup 'password' >/dev/null
-chown root:www-data /etc/apache2/webdav.htpasswd
-chmod 0640 /etc/apache2/webdav.htpasswd
 printf 'Northstar maintenance account notes.\nSSH service flag: %s\n' "$SSH_FLAG" > /home/test/connection-notes.txt
 printf '%s\n' "$DNS_FLAG" > /etc/footprinting/dns.flag
-printf '%s\n' "$REDIS_FLAG" > /etc/footprinting/redis.flag
-printf '%s\n' "$MEMCACHED_FLAG" > /etc/footprinting/memcached.flag
-printf '%s\n' "$MEMCACHED_PRIVATE_FLAG" > /etc/footprinting/memcached-private.flag
-REDIS_ARCHIVE_PASSWORD='password'
-printf '%s\n' "$REDIS_PRIVATE_FLAG" > /etc/footprinting/redis-private.flag
-printf '%s' "$REDIS_ARCHIVE_PASSWORD" | sha256sum | awk '{print $1}' > /etc/footprinting/redis-archive.sha256
-chmod 0644 /etc/footprinting/redis-private.flag /etc/footprinting/redis-archive.sha256
-
-useradd --no-create-home --gid nogroup --shell /usr/sbin/nologin --comment 'Northstar Monitoring Operator' operator
-
-useradd --create-home --shell /bin/bash pi
-printf 'pi:1234567\n' | chpasswd
-printf 'Northstar legacy remote access note.\nTelnet service flag: TTP{footprinting_telnet_4f82b9}\n' > /home/pi/telnet-note.txt
-chown root:pi /home/pi /home/pi/telnet-note.txt
-chmod 0750 /home/pi
-chmod 0440 /home/pi/telnet-note.txt
-
 useradd --create-home --shell /bin/bash support
 printf 'support:Northstar-Backup-Only-2026\n' | chpasswd
 printf '+ +\n' > /home/support/.rhosts
@@ -144,20 +103,15 @@ EOF
 chown -R guest:guest /home/guest/Maildir
 chown -R admin:admin /home/admin/Maildir
 chown -R root:root /srv/ftp
-chown -R root:root /srv/samba/public /srv/rsync /srv/webdav
-chown -R www-data:www-data /var/lib/dav
+chown -R root:root /srv/samba/public /srv/rsync
 chown -R root:root /srv/tftp
 chmod 0644 /srv/tftp/network.cfg
 chown root:test /home/test /home/test/connection-notes.txt
 chmod 0750 /home/test
 chmod 0440 /home/test/connection-notes.txt
-chmod 0755 /srv/ftp /srv/ftp/public /srv/samba /srv/samba/public /srv/rsync /srv/rsync/releases /srv/tftp /srv/webdav /srv/webdav/private
-chmod 0644 /srv/webdav/*.txt /srv/webdav/private/*.txt
-chmod 0644 /etc/footprinting/*.flag
-chown redis:redis /etc/footprinting/redis.flag
+chmod 0755 /srv/ftp /srv/ftp/public /srv/samba /srv/samba/public /srv/rsync /srv/rsync/releases /srv/tftp
 chown bind:bind /etc/footprinting/dns.flag
-chown memcache:memcache /etc/footprinting/memcached.flag
-chmod 0640 /etc/footprinting/redis.flag /etc/footprinting/dns.flag /etc/footprinting/memcached.flag
+chmod 0640 /etc/footprinting/dns.flag
 cat > /etc/ssh/sshd_config <<'EOF'
 Port 22
 AddressFamily any
@@ -216,9 +170,8 @@ ns1 IN A $target_ip
 ftp IN A $target_ip
 files IN A $target_ip
 archive IN A $target_ip
-webdav IN A $target_ip
 mail IN A $target_ip
-portal IN CNAME webdav.northstar.ttp.
+backup IN CNAME files.northstar.ttp.
 @ IN MX 10 mail.northstar.ttp.
 _migration IN TXT "$DNS_PRIVATE_FLAG"
 _transfer IN TXT "$DNS_FLAG"
@@ -275,50 +228,6 @@ sysDescr Northstar network appliance
 extend northstarAudit /bin/cat /etc/footprinting/snmp-audit.txt
 sysName ns-file-node
 EOF
-cat > /etc/redis/redis.conf <<'EOF'
-bind 0.0.0.0
-protected-mode no
-port 6379
-daemonize no
-supervised no
-pidfile /run/redis/redis-server.pid
-logfile ""
-dir /var/lib/redis
-dbfilename dump.rdb
-appendonly no
-save ""
-user default off
-user bootstrap on >bootstrap-secret ~* +@all
-user audit on >auditpass ~public:* +ping +info +scan +type +get +hget +hgetall +lrange
-user archive on >password ~archive:* +ping +info +scan +type +get +hget +hgetall +lrange
-EOF
-chown -R redis:redis /var/lib/redis /run/redis
-cat > /etc/apache2/sites-available/000-default.conf <<'EOF'
-<VirtualHost *:80>
-    ServerName webdav.northstar.ttp
-    DocumentRoot /srv/webdav
-    DavLockDB /var/lib/dav/lockdb
-    <Directory "/srv/webdav">
-        Options -Indexes
-        AllowOverride None
-        Dav On
-        Require all granted
-        AllowMethods GET HEAD OPTIONS PROPFIND
-    </Directory>
-    <Directory "/srv/webdav/private">
-        AuthType Basic
-        AuthName "Northstar WebDAV Archive"
-        AuthBasicProvider file
-        AuthUserFile /etc/apache2/webdav.htpasswd
-        Require valid-user
-        AllowMethods GET HEAD OPTIONS PROPFIND
-    </Directory>
-    ErrorLog ${APACHE_LOG_DIR}/error.log
-    CustomLog ${APACHE_LOG_DIR}/access.log combined
-</VirtualHost>
-EOF
-a2enmod dav dav_fs auth_basic authn_file authz_user allowmethods >/dev/null
-apache2ctl configtest
 cat > /etc/supervisor/conf.d/footprinting.conf <<'EOF'
 [unix_http_server]
 file=/run/supervisor.sock
@@ -360,18 +269,6 @@ priority=60
 command=/usr/sbin/snmpd -f -Lo
 autorestart=true
 priority=70
-[program:redis]
-command=/usr/local/bin/footprinting-start-redis
-autorestart=true
-priority=80
-[program:memcached]
-command=/usr/local/bin/footprinting-start-memcached
-autorestart=true
-priority=90
-[program:apache]
-command=/usr/sbin/apache2ctl -D FOREGROUND
-autorestart=true
-priority=100
 [program:postfix]
 command=/usr/sbin/postfix start-fg
 autorestart=true
@@ -380,42 +277,16 @@ priority=110
 command=/usr/sbin/dovecot -F
 autorestart=true
 priority=120
-[program:slapd]
-command=/usr/sbin/slapd -f /etc/ldap/slapd.conf -h ldap://0.0.0.0:389 -d 0
-user=openldap
-autorestart=true
-priority=130
 [program:mariadb]
 command=/usr/local/bin/footprinting-start-mariadb
 autorestart=true
 priority=140
-[program:postgresql]
-command=/usr/local/bin/footprinting-start-postgres
-user=postgres
-autorestart=true
-priority=150
 [program:inetd]
 command=/usr/sbin/inetd -d
 autorestart=true
 priority=160
-[program:freeradius]
-command=/usr/sbin/freeradius -f
-autorestart=true
-priority=170
-[program:irc]
-command=/usr/local/bin/footprinting-start-irc
-autorestart=true
-priority=180
 EOF
-chown nobody:nogroup /run/ircd
-chown openldap:openldap /run/slapd /var/lib/ldap
-LDAP_PASS="$(printf 'pass%s' 'word')"
-LDAP_HASH="$(slappasswd -s "$LDAP_PASS" -h '{SSHA}')"
-sed "s|__LDAP_HASH__|$LDAP_HASH|g" /opt/footprinting/ldap-seed.ldif > /run/ldap-seed.ldif
-slapadd -f /etc/ldap/slapd.conf -l /run/ldap-seed.ldif
-chown -R openldap:openldap /var/lib/ldap
 postfix check
 doveconf -n >/dev/null
-/usr/local/bin/footprinting-seed-postgres
 
 exec /usr/bin/supervisord -n -c /etc/supervisor/conf.d/footprinting.conf

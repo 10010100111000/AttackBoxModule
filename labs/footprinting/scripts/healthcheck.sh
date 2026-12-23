@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 status="$(supervisorctl -c /etc/supervisor/conf.d/footprinting.conf status)"
-printf '%s\n' "$status" | grep -c ' RUNNING ' | grep -qx '18'
+printf '%s\n' "$status" | grep -c ' RUNNING ' | grep -qx '11'
 test -s /etc/bind/zones/db.northstar.ttp
 rpcinfo -p 127.0.0.1 | grep -Eq '100003[[:space:]]+3[[:space:]]+tcp[[:space:]]+2049'
 rpcinfo -p 127.0.0.1 | grep -Eq '100005[[:space:]]+3[[:space:]]+tcp[[:space:]]+2049'

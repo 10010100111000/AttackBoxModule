@@ -419,7 +419,7 @@ rsync、TFTP、RSH 不作为独立课程章节：rsync/RSH 按 Linux Remote Mana
 来源：[UNFS3 官方仓库](https://github.com/unfs3/unfs3)、[UNFS3 手册](https://github.com/unfs3/unfs3/blob/master/unfsd.8)。
 
 
-## 27. 历史实现资产盘点（不代表 HTB 课程覆盖）
+## 27. 清理前历史实现资产盘点（2026-12-23 快照，不代表当前镜像）
 
 以下记录仅用于追踪旧分支已经写入的代码、Challenge 和 E2E 资产。旧分支把“21 个服务”误当成 HTB 的“21 个 Section”，因此该表不是课程完成清单，也不能用来决定下一步工作。新范围以第 2、4 节为准。
 
@@ -450,31 +450,25 @@ rsync、TFTP、RSH 不作为独立课程章节：rsync/RSH 按 Linux Remote Mana
 
 基础服务版本的最新完整协议 E2E：21 项全部通过，运行对应提交为 `5638a97255e77de2edfe851a3d05a70ffaffeae4`。FTP 已扩展为双 Flag 多阶段路径，当前正在重新验收，不能沿用旧 E2E 结果作为扩展路径通过证据。前一轮默认资源限制（512 MB / 1 CPU / 256 PIDs）测得约 293 MiB 内存、0.16% CPU、130 PIDs。
 
-### 当前独立 Challenge
+### 当前独立 Challenge（2026-12-24 精简后）
 
 - `footprinting-ftp`
-- `footprinting-ssh`
-- `footprinting-dns`
-- `footprinting-smb`
-- `footprinting-rsync`
 - `footprinting-tftp`
-- `footprinting-snmp`
-- `footprinting-redis`
-- `footprinting-memcached`
-- `footprinting-webdav`
+- `footprinting-smb`
+- `footprinting-nfs`
+- `footprinting-dns`
 - `footprinting-smtp`
 - `footprinting-imap`
 - `footprinting-pop3`
-- `footprinting-ldap`
+- `footprinting-snmp`
 - `footprinting-mysql`
-- `footprinting-postgres`
-- `footprinting-telnet`
+- `footprinting-ssh`
+- `footprinting-rsync`
 - `footprinting-rsh`
-- `footprinting-finger`
-- `footprinting-radius`
-- `footprinting-irc`
 
-每道 Challenge 都使用 `lab: footprinting` 关联同一镜像，但各自从新实例独立开始，答案只对应本服务目标。当前没有 User/Root 强制阶段，也没有终极综合链。
+Finger、IRC、LDAP、Memcached、PostgreSQL、RADIUS、Redis、Telnet、WebDAV 已从当前 Challenge 集合与 Footprinting 镜像清理；相关原始提交仍可从 Git 历史追溯。LDAP、PostgreSQL、缓存服务和 WebDAV 如需继续教学，应分别归入目录服务/AD、数据库、缓存或 Web 应用专项，不在本 Lab 中保留。
+
+每道保留的 Challenge 都使用 `lab: footprinting` 关联同一镜像，并从新实例独立开始。当前没有 User/Root 强制阶段，也没有终极综合链。
 
 
 ## 28. Linux Remote Management 子主题：RSH（归入 HTB Section 17）
@@ -495,7 +489,7 @@ RSH 不单独计为 HTB 课程 Section；它是 Linux Remote Management 章节�
 - AttackBox / E2E 攻击端使用标准 `finger` 客户端完成列表枚举与单用户查询。
 - 新增 Challenge：`footprinting-finger`；Flag 位于 Finger 用户资料响应中，不依赖 RSH、SSH 或邮件账户。
 
-**状态：已通过独立协议 E2E。** 测试先查询远端用户目录，再查询 `operator` 的详细资料并取得完整 Flag。
+**历史状态：曾通过独立协议 E2E；2026-12-24 已从当前 Footprinting Challenge 与镜像中清理。**
 
 来源：[Debian Bookworm efingerd package](https://packages.debian.org/bookworm/efingerd)、[efingerd manual](https://manpages.debian.org/bullseye/efingerd/efingerd.8.en.html)。
 
@@ -508,7 +502,7 @@ RSH 不单独计为 HTB 课程 Section；它是 Linux Remote Management 章节�
 - AttackBox / E2E 攻击端使用 `radclient` 构造 Access-Request、提交用户凭据并解析响应属性。
 - 新增 Challenge：`footprinting-radius`；不依赖 Linux 系统账户、LDAP、邮件服务或其他服务的认证结果。
 
-**状态：已通过独立协议 E2E。** 测试确认 RADIUS 客户端使用共享密钥发送认证请求，服务端返回 Access-Accept，并从 Reply-Message 读取完整 Flag。
+**历史状态：曾实现独立协议 E2E；2026-12-24 已从当前 Footprinting Challenge 与镜像中清理。**
 
 来源：[Debian Bookworm FreeRADIUS](https://packages.debian.org/bookworm/freeradius)、[Debian Bookworm FreeRADIUS client utilities](https://packages.debian.org/bookworm/freeradius-utils)、[radclient manual](https://www.freeradius.org/radiusd/man/radclient.html)。
 
@@ -521,7 +515,7 @@ RSH 不单独计为 HTB 课程 Section；它是 Linux Remote Management 章节�
 - 新增 Challenge：`footprinting-irc`；Flag 独立于其他服务。
 - 目标镜像已加入 Supervisor 管理和 Healthcheck 计数；Dockerfile 已执行 ngIRCd 配置检查。
 
-**状态：已通过独立协议 E2E。** 已确认 ngIRCd 在默认 512 MB / 1 CPU / 256 PIDs 限制下正常启动，客户端可完成注册并读取 MOTD 中的独立 Flag。
+**历史状态：曾通过独立协议 E2E；2026-12-24 已从当前 Footprinting Challenge 与镜像中清理。**
 
 ## 32. 旧服务清单审查记录（已归档）
 
@@ -535,3 +529,14 @@ RSH 不单独计为 HTB 课程 Section；它是 Linux Remote Management 章节�
 - 知识点使用 Question；需要证明实际访问资源时才设置 Flag。
 - 综合 Lab 通过多个服务线索和枚举结果考察信息关联能力，不把每个服务的独立 Flag 简单拼成题量。
 - 不引入与 HTB Footprinting 无关的爆破、抓包、权限专题或额外服务。
+
+
+## 34. 2026-12-24 服务范围精简记录
+
+本次按 HTB Academy Footprinting、Attacking Common Services 与 OffSec PEN-200 的公开课程范围重新收敛。当前保留 FTP、TFTP、SMB、NFS、DNS、SMTP、IMAP/POP3、SNMP、MySQL/MariaDB、SSH/SFTP、rsync 与 RSH。TFTP 保留为文件传输子主题；RSH/rsync 归入 Linux Remote Management；不把协议数量等同于课程覆盖率。
+
+从当前镜像与 Challenge 集合移除 Finger、IRC、LDAP、Memcached、PostgreSQL、RADIUS、Redis、Telnet、WebDAV。移除意味着不再安装服务端、不开端口、不保留活动 Challenge，也不纳入 E2E；清理前的实现只保留在 Git 历史中。LDAP、PostgreSQL、Redis/Memcached、WebDAV 可以在未来独立课程中重新评估，但不作为 Footprinting 的服务。
+
+用户已明确排除 Windows 专属服务，因此不制作 RDP、WinRM、WMI 等 Windows Remote Management 服务，也不以 Linux 服务模拟。HTB 官方范围中的 Oracle TNS、IPMI、MSSQL 等尚未实现项保持为单独待评估项，不通过额外端口伪装为已完成。
+
+当前镜像的 E2E 只验证保留服务的学员可见协议路径；旧版本的 21 服务 E2E 记录属于清理前历史证据，不能用来代表精简后镜像的验收结果。
