@@ -7063,7 +7063,7 @@ LogonId           UserName       LogonType SessionId
 
 U2U 的核心票据机制由 RFC 4120 第 2.9.2 节和第 3.7 节定义，但取得验证方 TGT 的协商方式属于应用协议或具体实现的扩展。Windows 的 `KERB-TGT-REQUEST` / `KERB-TGT-REPLY` 是其中一种路径。其他协商路径还可能涉及 KDC 拒绝普通服务票据请求，或服务端返回 `KRB_AP_ERR_USER_TO_USER_REQUIRED`（`0x45`）后让客户端重试 U2U；这些错误不是同一层次的结果，不能与 `TGT-REQ` / `TGT-REP` 混为一谈。
 
-Microsoft 当前的 [MS-KILE：TGS Exchange](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/2e5dcf34-4b51-44a0-b45a-277ed616ca39) 规定：如果应用服务器服务账户没有注册 SPN，KDC 必须返回 `KDC_ERR_MUST_USE_USER2USER`。不过，2026 年的 Windows U2U 实测研究报告了部分测试环境在以 UPN 请求无 SPN 用户时返回 `KDC_ERR_S_PRINCIPAL_UNKNOWN`，而没有触发该回退。因此，分析实际环境时必须记录客户端和域控制器版本、目标名称形式，以及是否由应用主动选择 U2U；不能把某一种错误响应当作所有 Windows 版本的固定行为。当前代码清单展示的是客户端主动进入 SSPI U2U 路径，并不依赖上述 KDC 错误回退。
+Microsoft 当前的 [MS-KILE：TGS Exchange](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/2e5dcf34-4b51-44a0-b45a-277ed616ca39) 规定：如果应用服务器服务账户没有注册 SPN，KDC 必须返回 `KDC_ERR_MUST_USE_USER2USER`。不过，2026 年 6 月 9 日发布的一项 Windows U2U 实测研究报告了部分测试环境在以 UPN 请求无 SPN 用户时返回 `KDC_ERR_S_PRINCIPAL_UNKNOWN`，而没有触发该回退；该实测早于当前 MS-KILE 页面 2026 年 11 月 11 日的更新。因此，分析实际环境时必须记录客户端和域控制器版本、目标名称形式，以及是否由应用主动选择 U2U；不能把不同版本的规范说明和实测结果视为同一构建上的一致行为。当前代码清单展示的是客户端主动进入 SSPI U2U 路径，并不依赖上述 KDC 错误回退。
 
 #### U2U 与 S4U 委派的区别
 
@@ -7245,7 +7245,7 @@ Decrypted ticket with password: DBPassw0rd
 
 本章以 Windows 域为背景梳理了 Kerberos 的三个角色：客户端、目标服务和双方信任的[密钥分发中心（KDC）](https://learn.microsoft.com/en-us/windows/desktop/secauthn/key-distribution-center)。域控制器上的 KDC 使用本域 AD DS 作为账户数据库。客户端先从 KDC 取得票据授予票据（TGT），再用它申请目标服务的票据；服务验证来访者身份后，仍由资源一侧决定访问权限。
 
-本章也介绍了约束委派和非约束委派，以及用于某些委派场景的服务用户（S4U）机制。前端服务能否代表用户访问后端，取决于委派类型和相应的信任、策略与主体条件；用户在前端通过身份验证，并不自动授权这个后续动作。最后介绍了用户到用户（User-to-User）身份验证这一独立场景。
+本章也介绍了约束委派和非约束委派，以及用于某些委派场景的服务用户（S4U）机制。前端服务能否代表用户访问后端，取决于委派类型和相应的信任、策略与主体条件；用户在前端通过身份验证，并不自动授权这个后续动作。最后介绍了用户到用户（User-to-User，U2U）认证：KDC 使用验证方 TGT 中的会话密钥保护服务票据，服务端仍使用自己的 TGT 会话密钥验证票据。U2U 改变的是票据加密密钥，不会替换票据中的客户端身份，也不等于 S4U 委派。
 
 下一章（也是最后一章）将介绍一些额外的网络认证协议，并更深入地探讨SSPI API的使用方式。
 
