@@ -68,6 +68,8 @@ RUN set -eux; \
       -subj '/C=IN/O=Mango Prv Ltd./CN=staging-order.mango.ttp/emailAddress=admin@mango.ttp'; \
     chmod 0600 /etc/ssl/private/mango.key; \
     ssh-keygen -A; \
+    sshd -t -f /etc/ssh/sshd_config; \
+    test "$(getent passwd admin | cut -d: -f3-4)" = "4000000000:1001"; \
     ln -s /dev/null /home/mango/.bash_history; \
     ln -s /dev/null /home/admin/.bash_history; \
     chown admin:admin /home/admin/user.txt; \
