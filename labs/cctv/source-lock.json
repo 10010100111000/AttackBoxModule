@@ -239,10 +239,10 @@
     "flag_contract": {
       "web": {
         "database": "zm",
-        "table": "Events",
-        "column": "Notes",
-        "selector": "Name='Archived maintenance review'",
-        "visibility": "archived event record"
+        "table": "Event_Data",
+        "column": "Data",
+        "selector": "EventId references Events.Name='Archived maintenance review'",
+        "visibility": "event metadata not rendered in the standard event view"
       },
       "user": {
         "path": "/home/sa_mark/user.txt",
