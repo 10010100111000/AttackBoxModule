@@ -69,7 +69,7 @@ try {
   admin.on("response", checkAsset);
   const adminResponse = await admin.goto(baseURL + "/admin", { waitUntil: "networkidle" });
   assert.equal(adminResponse.status(), 200, "stolen session must open the Cozy Cloud dashboard");
-  assert.equal(await admin.getByText("Cozy Cloud").count(), 1);
+  assert.equal(await admin.locator(".admin-brand").innerText(), "Cozy Cloud");
   assert.equal(await admin.getByText("K. Anderson").count(), 1);
   assert.equal(await admin.getByText("Recent Sales").count(), 1);
   assert.equal(await admin.getByText("Running software").count(), 1);
