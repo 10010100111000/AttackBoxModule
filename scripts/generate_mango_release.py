@@ -18,10 +18,10 @@ SEED_FILE = LAB / "database/seed.js"
 WEB_CHALLENGE = ROOT / "challenges/mango-web/Mango 登录验证.md"
 FULL_CHALLENGE = ROOT / "challenges/mango/Mango.md"
 
-VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
-FLAG_RE = re.compile(r"^TTP\\{[a-z2-7]{16}\\}$")
-QUIZ_BLOCK_RE = re.compile(r"(?ms)^~~~quiz[ \\t]*\\n(.*?)^~~~[ \\t]*$")
-ANSWER_RE = re.compile(r'(?m)^answer:[ \\t]*"([^"]+)"[ \\t]*$')
+VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
+FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
+QUIZ_BLOCK_RE = re.compile(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$")
+ANSWER_RE = re.compile(r'(?m)^answer:[ \t]*"([^"]+)"[ \t]*$')
 
 
 def new_flag() -> str:
@@ -67,15 +67,15 @@ def load_flags(manifest_path: Path, version: str) -> tuple[dict, str]:
 
 def sync_flag_quiz(path: Path, expected_title: str, flag: str, lab: str) -> None:
     content = path.read_text(encoding="utf-8")
-    if not re.search(rf"(?m)^lab:[ \\t]*{re.escape(lab)}[ \\t]*$", content):
+    if not re.search(rf"(?m)^lab:[ \t]*{re.escape(lab)}[ \t]*$", content):
         raise SystemExit(f"{path}: incorrect lab binding")
 
     blocks = list(QUIZ_BLOCK_RE.finditer(content))
     matching = []
     for block in blocks:
         body = block.group(1)
-        kind = re.search(r"(?m)^kind:[ \\t]*(question|flag)[ \\t]*$", body)
-        title = re.search(r"(?m)^title:[ \\t]*(.*?)\s*$", body)
+        kind = re.search(r"(?m)^kind:[ \t]*(question|flag)[ \t]*$", body)
+        title = re.search(r"(?m)^title:[ \t]*(.*?)\s*$", body)
         if kind and kind.group(1) == "flag" and title and title.group(1) == expected_title:
             matching.append(block)
 
@@ -106,22 +106,22 @@ def main() -> None:
 
     seed = SEED_FILE.read_text(encoding="utf-8")
     seed, count = re.subn(
-        r'(?m)^(\\s*service_reference:\\s*)"TTP\\{[a-z2-7]{16}\\}"',
+        r'(?m)^(\s*service_reference:\s*)"TTP\{[a-z2-7]{16}\}"',
         lambda match: f'{match.group(1)}"{flags["web"]}"',
         seed,
     )
     if count != 1:
         raise SystemExit(f"expected exactly one Web Flag service_reference in MongoDB seed, found {count}")
 
-    USER_FILE.write_text(flags["user"] + "\\n", encoding="utf-8")
-    ROOT_FILE.write_text(flags["root"] + "\\n", encoding="utf-8")
+    USER_FILE.write_text(flags["user"] + "\n", encoding="utf-8")
+    ROOT_FILE.write_text(flags["root"] + "\n", encoding="utf-8")
     SEED_FILE.write_text(seed, encoding="utf-8")
     sync_flag_quiz(WEB_CHALLENGE, "订单系统内部参考值", flags["web"], "htb-mango")
     sync_flag_quiz(FULL_CHALLENGE, "订单系统内部参考值", flags["web"], "htb-mango")
     sync_flag_quiz(FULL_CHALLENGE, "admin 用户目录中的证明", flags["user"], "htb-mango")
     sync_flag_quiz(FULL_CHALLENGE, "Root 权限证明", flags["root"], "htb-mango")
 
-    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Mango release {version}: {action}; MongoDB seed, User/Root files and Challenge Flag Quizzes synchronized")
     print("Flag values are intentionally not printed.")
 
