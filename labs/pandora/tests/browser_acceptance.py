@@ -29,7 +29,7 @@ def main() -> None:
 
         page.goto(BASE + '/index.php?sec=reporting&sec2=operation/reporting/reports', wait_until='domcontentloaded')
         assert 'Daily Infrastructure Summary' in page.locator('body').inner_text(), 'normal report inventory did not render'
-        page.screenshot(path='/tmp/pandora-console-acceptance.png', full_page=True)
+        page.screenshot(path='/artifacts/pandora-console-acceptance.png', full_page=True)
         print('PASS: Pandora login, agent inventory, event review and report inventory browser workflows')
         browser.close()
 
