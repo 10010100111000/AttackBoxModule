@@ -80,10 +80,6 @@ try {
   assert.equal(await admin.locator("#username").getAttribute("placeholder"), "user");
   assert.equal(await admin.locator('form[action="/executessh"]').count(), 1);
   await admin.screenshot({ path: path.join(artifacts, "admin-desktop.png"), fullPage: true });
-  const logoutResponse = await admin.request.get(baseURL + "/logout", { maxRedirects: 0 });
-  assert.equal(logoutResponse.status(), 204, "GET /logout must return the original 204 response");
-  const afterLogout = await admin.request.get(baseURL + "/admin");
-  assert.equal(afterLogout.status(), 401, "GET /logout must invalidate the authenticated session");
   await adminContext.close();
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
@@ -101,8 +97,21 @@ try {
   await mobile.waitForURL("**/login");
   assert.equal(await mobile.locator("#username").isVisible(), true);
   assert.equal(await mobile.locator("#password").isVisible(), true);
+  assert.equal(await mobile.locator("#rememberMe").getAttribute("name"), "remember");
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, "mobile login page must not overflow horizontally");
   await mobile.screenshot({ path: path.join(artifacts, "login-mobile.png"), fullPage: true });
+
+  // Verify GET logout on a separate anonymous session. Keep the mobile
+  // session alive so the following Actuator check still sees UNAUTHORIZED.
+  const logoutContext = await browser.newContext();
+  const logoutPage = await logoutContext.newPage();
+  const logoutLogin = await logoutPage.goto(baseURL + "/login", { waitUntil: "networkidle" });
+  assert.equal(logoutLogin.status(), 200, "logout test session must be created from the login page");
+  const logoutResponse = await logoutContext.request.get(baseURL + "/logout", { maxRedirects: 0 });
+  assert.equal(logoutResponse.status(), 204, "GET /logout must return the original 204 response");
+  const afterLogout = await logoutContext.request.get(baseURL + "/admin");
+  assert.equal(afterLogout.status(), 401, "GET /logout must invalidate its own session");
+  await logoutContext.close();
 
   assert.deepEqual(failures, [], "browser must not report page errors or failed WebJar assets");
   console.log("PASS: FlexStart-style desktop/mobile landing, centered login, Cozy Cloud dashboard and maintenance form.");
