@@ -241,7 +241,9 @@ SQL 专题进入研究时再固定 MariaDB 版本、PDO/MySQLi 的具体调用�
 - PHP proc_open：<https://www.php.net/manual/en/function.proc-open.php>
 - PHP escapeshellarg：<https://www.php.net/manual/en/function.escapeshellarg.php>
 - PHP DOMDocument / libxml：<https://www.php.net/manual/en/class.domdocument.php>
-- PHP Phar Metadata RFC：<https://wiki.php.net/rfc/phar_stop_autoloading_metadata>\n- e107 2.3.5 新闻投稿与图片缩略图命令注入修复说明：<https://e107.org/blog/e107-v2-3-6-bootstrap-cms-released.html>\n- e107 2.3.5 原始新闻投稿流程：<https://github.com/e107inc/e107/blob/v2.3.5/submitnews.php>\n- e107 2.3.5 原始图片处理器：<https://github.com/e107inc/e107/blob/v2.3.5/e107_handlers/resize_handler.php>\n- e107 2.3.6 修复后的图片处理器：<https://github.com/e107inc/e107/blob/v2.3.6/e107_handlers/resize_handler.php>\n- NVD CVE-2026-48997：<https://nvd.nist.gov/vuln/detail/cve-2026-48997>
+- PHP Phar Metadata RFC：<https://wiki.php.net/rfc/phar_stop_autoloading_metadata>
+- e107 2.3.5 原始图片处理器：<https://github.com/e107inc/e107/blob/v2.3.5/e107_handlers/resize_handler.php>
+- e107 2.3.6 修复后的图片处理器：<https://github.com/e107inc/e107/blob/v2.3.6/e107_handlers/resize_handler.php>
 - PortSwigger File Upload：<https://portswigger.net/web-security/file-upload>
 - PortSwigger SSTI：<https://portswigger.net/web-security/server-side-template-injection>
 - PortSwigger SSTI Research：<https://portswigger.net/research/server-side-template-injection>
