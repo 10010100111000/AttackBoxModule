@@ -5,7 +5,7 @@
     {
       "id": "web",
       "value": "TTP{cctv_web_monitor_notes_8e4d6f2a}",
-      "location": "zm.Monitors.Notes where Monitors.Id=1"
+      "location": "zm.Config.Value where Config.Name='SV_MAINTENANCE_REFERENCE'"
     },
     {
       "id": "user",
