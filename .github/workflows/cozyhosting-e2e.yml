@@ -93,8 +93,10 @@ jobs:
           test "$(wc -c < /tmp/cozy-bootstrap.js)" -gt 10000
           curl --max-time 10 -fsS http://127.0.0.1:18080/webjars/bootstrap/5.2.3/dist/css/bootstrap.min.css -o /tmp/cozy-bootstrap.css
           curl --max-time 10 -fsS http://127.0.0.1:18080/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css -o /tmp/cozy-icons.css
+          curl --max-time 15 -fsS http://127.0.0.1:18080/assets/vendor/echarts/echarts.min.js -o /tmp/cozy-echarts.js
           test "$(wc -c < /tmp/cozy-bootstrap.css)" -gt 10000
           test "$(wc -c < /tmp/cozy-icons.css)" -gt 10000
+          test "$(wc -c < /tmp/cozy-echarts.js)" -gt 100000
 
       - name: Set up Node.js for browser acceptance
         uses: actions/setup-node@v4
