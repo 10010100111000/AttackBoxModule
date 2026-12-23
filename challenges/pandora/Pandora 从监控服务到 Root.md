@@ -5,7 +5,7 @@ lab: pandora
 category: Linux Privilege Escalation
 tags:
   - SQLi
-  - File Upload
+  - Command Injection
   - SNMP
   - SSH
   - SUID
@@ -14,7 +14,7 @@ tags:
 
 一套旧版监控系统仍在运行。它的主机信息、内部管理入口和本地维护程序之间，存在一条被忽略的信任链。
 
-将 `panda.ttp` 映射到目标 IP，从全新目标开始完成侦察，进入内部监控控制台，取得 Web 阶段的记录；随后获得 Matt 的 SSH 身份，调查本地维护程序的执行边界，最终取得 Root。
+将 `panda.ttp` 映射到目标 IP，从全新目标开始完成侦察，进入内部监控控制台，取得 Web 阶段的记录；随后利用监控平台的事件处理功能取得 Matt 的执行身份，再建立稳定的 SSH 会话，调查本地维护程序的执行边界，最终取得 Root。
 
 **初始入口：** `http://<TARGET_IP>:80/`。将公开站点主机名映射到目标地址：
 
