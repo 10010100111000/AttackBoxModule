@@ -113,6 +113,17 @@
 - 官方社区将 Perl 2020 修复明确指向 Pandora Server 更新；因此 Console 漏洞代码和 Server Perl 兼容修复必须分别核对。
 - 当前 Git commit 的 Console Build PC200122 与 2020-01-23 社区记录相符；普通 742 Tarball 则标记为 2019-12-18。当前实现的漏洞行为依据固定 commit 验证，Server Perl 修复的二进制/包级同一性仍列为待证，不以版本字符串代替包哈希。
 
+## 公开复刻与发行包参考
+
+- SourceForge 原始 742 文件目录：https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742/
+- SourceForge 原始 742 Tarball 目录：https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742/Tarball/
+- SourceForge 742_FIX_PERL2020 官方目录：https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742_FIX_PERL2020/
+- Pandora FMS 官方社区对 Perl 2020 Server 修复的说明（含 `pandorafms_server-7.0NG.742_FIX_PERL2020-1.noarch.rpm`）：https://pandorafms.com/community/t/4260/no-se-inician-nuevos-modulos-pandora-7/
+- Pandora FMS 官方社区关于 Server、Console 与数据库 MR 分别更新的说明：https://pandorafms.com/community/t/4261/error-al-crear-informes/ 
+- CVE-2020-5844 对应官方 Fix Perl Server tarball 的公开引用：https://www.exploit-db.com/exploits/50961
+- HTB 定制二进制的公开 Ghidra 反编译：https://github.com/mi3aka/mi3aka.github.io/blob/7204a887bee6e4a01c7a6b07b4f85dc3593ad6bc/htb-pandora/index.html
+- 本轮公开检索尚未找到可验证的完整 HTB Pandora Docker Compose / Dockerfile 镜像复刻；现有可直接复用资源是官方 Pandora 产品发行包、数据库 SQL、官方旧 Dockerfile/entrypoint，以及 HTB 定制程序的反编译记录。不得把 Writeup 当成完整靶机源码。
+
 ## host_check 实际行为
 
 - 上游目标机定制程序的公开反汇编/字符串记录确认：它调用 `/usr/bin/curl` 请求 `pandora_console/include/api.php?op=get&op2=all_agents&return_type=csv&other_mode=url_encode_separator_%7C&user=daniel&pass=...`，将结果重定向到执行用户的 `~/.host_check`。
