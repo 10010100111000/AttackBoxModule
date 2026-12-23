@@ -10,7 +10,6 @@ on:
       - "labs/cursed-stale-policy/flag.txt"
       - "labs/cursed-stale-policy/flags/**"
       - "scripts/generate_cursed_stale_policy_release.py"
-      - "docs/CHALLENGE_TAXONOMY.md"
       - ".github/workflows/cursed-stale-policy-content.yml"
   pull_request:
     paths:
@@ -18,7 +17,6 @@ on:
       - "labs/cursed-stale-policy/flag.txt"
       - "labs/cursed-stale-policy/flags/**"
       - "scripts/generate_cursed_stale_policy_release.py"
-      - "docs/CHALLENGE_TAXONOMY.md"
       - ".github/workflows/cursed-stale-policy-content.yml"
 
 permissions:
