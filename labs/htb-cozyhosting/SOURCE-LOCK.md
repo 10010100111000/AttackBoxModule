@@ -27,20 +27,21 @@
 | Tables | users and hosts | Both tables retained; maintenance_note is a TTP-only field for the additional Web checkpoint |
 | Accounts | kanderson (User), admin (Admin) | Original bcrypt hashes and role names retained |
 | Application identity | Spring Boot process runs as app (UID 1001) | Dedicated app account, UID 1001 |
-| Local user | josh; SSH password is reused from the cracked admin bcrypt hash | Dedicated josh account, UID 1000, with the matching SHA-512 crypt password hash baked into the OS account |
+| Local user | josh; SSH password is reused from the cracked admin bcrypt hash; public enumeration shows UID/GID 1003 | Dedicated josh account, UID/GID 1003, with the matching SHA-512 crypt password hash baked into the OS account |
 | Root boundary | josh may run /usr/bin/ssh * as root | Exact sudoers command rule retained |
 
 ## Public application behavior
 
-- The public landing page is a hosting-company website. Navigation links lead to sections on the same page; the Login link opens /login.
-- /login is the username/password form.
+- The public landing page is a Cozy Hosting marketing site. The visible navigation is Home, Services, Pricing and Login; the ordinary section links stay on the same page.
+- The public landing page screenshot identifies the FlexStart-era BootstrapMade visual system and Bootstrap 5.2.3.
+- /login is a compact centered username/password form with a Remember me checkbox.
 - /logout ends the session.
-- /admin is authenticated and renders the K. Anderson workspace.
-- /addhost adds a hostname and SSH username to the host inventory.
-- /executessh accepts host and username, validates the hostname and rejects whitespace in the username, then constructs a shell command using the unescaped username. The resulting Bash command-injection boundary is intentional and must remain reproducible.
-- The management dashboard includes the Automatic Patching connection form.
+- /admin is authenticated and renders the Cozy Cloud Admin Dashboard. The public screenshot shows a top account bar, a Recent Sales table, a Running software donut chart and the Include host into automatic patching form.
+- The maintenance form submits host and username directly to POST /executessh. Its visible defaults are localhost and kanderson.
+- Public route evidence does not establish a separate /addhost page, a Managed Hosts sidebar, host inventory statistics or a host-registration workflow. Those additions were removed rather than treated as original behavior.
+- /executessh validates the hostname and rejects whitespace in the username, then constructs a shell command using the unescaped username. The resulting Bash command-injection boundary is intentional and must remain reproducible.
 
-The original application source was not available in the inspected public material. The application is therefore independently reconstructed against the documented route behavior, database records, response behavior, and Spring Boot dependency/version evidence. It is not claimed to be the original private source tree.
+The original application source was not available in the inspected public material. The application is therefore independently reconstructed against the documented route behavior, screenshots, database schema, response behavior, and Spring Boot dependency/version evidence. It is not claimed to be the original private source tree.
 
 ## Spring Boot Actuator behavior
 
@@ -69,6 +70,12 @@ The reference's /executessh behavior is:
 The unescaped username remains the vulnerable input. ${IFS} and Bash brace expansion are valid shell-level whitespace alternatives. The reconstruction uses a real /usr/bin/ssh process and /bin/bash -c; it does not simulate command output or expose a test-only command endpoint.
 
 The application process runs as app, not root. /app/cloudhosting-0.0.1.jar is readable by app, while /home/josh and /root remain inaccessible to that process.
+
+## Database model and TTP-only checkpoint
+
+The original users table has name varchar(50), password varchar(100) and a PostgreSQL enum column role. The enum values observed in the rows are User and Admin. The users table is keyed by name. Public schema output also confirms a foreign key from hosts.username to users.name and a hosts_id_seq sequence.
+
+The exact non-key columns of the original hosts table were not established by the public evidence. The reconstruction keeps the confirmed username foreign key and uses the original form defaults localhost/kanderson. The additional maintenance_note column and its Web Flag are explicitly TTP-only; the note is rendered inside the existing blue Please note area on /admin. It is not an original HTB flag and does not introduce a new page or route.
 
 ## JAR and database evidence
 
@@ -109,21 +116,21 @@ The original nginx configuration redirects the public IP to cozyhosting.htb. Try
 
 ## Frontend source and assets
 
-The original custom frontend source was not found in the public references. The reconstruction uses locally bundled WebJars rather than remote CDN assets:
+The public homepage screenshot identifies FlexStart and Bootstrap 5.2.3; the original Cozy Hosting page is a modified subset of that template. The original application HTML/CSS bundle was not found. The current implementation reconstructs the observed FlexStart-era navigation and landing-page hierarchy, the compact centered login form, and the Cozy Cloud dashboard with its sales table, software chart and maintenance form. It does not claim to contain the original private HTML/CSS source. BootstrapMade attribution is retained on the login page.
 
-- Bootstrap 5.3.3 (org.webjars.npm:bootstrap, MIT)
-- Bootstrap Icons 1.11.3 (org.webjars.npm:bootstrap-icons, MIT)
+- Bootstrap 5.2.3 (org.webjars.npm:bootstrap)
+- Bootstrap Icons 1.11.3 (org.webjars.npm:bootstrap-icons)
 
-The landing page, login, dashboard and host-registration views are reconstructed from the documented user-facing flows. The UI remains a real Thymeleaf application backed by the actual Spring routes and PostgreSQL data, not static mock pages.
+All assets are served locally; no remote CDN is required at runtime. The UI remains a real Thymeleaf application backed by the actual Spring routes and PostgreSQL data, not static mock pages.
 
 ## Acceptance mapping
 
 | Reference fact | Implementation | Required verification |
 |---|---|---|
-| Public landing and Login | templates/index.html, templates/login.html | Browser/HTTP smoke; anchor links and login form |
-| Authenticated dashboard | /admin and templates/admin.html | Anonymous 401; stolen kanderson session returns 200 and K. Anderson |
+| FlexStart-style public landing and centered login | templates/index.html, templates/login.html | Browser smoke; Home/Services/Pricing/Login navigation and Remember me control |
+| Cozy Cloud dashboard | /admin and templates/admin.html | Anonymous 401; stolen kanderson session returns 200; sales table, software chart and maintenance form render |
 | Live session disclosure | Spring Session JDBC + Sessions actuator | /actuator/sessions exposes the seeded live session ID |
-| Host registration | /addhost, PostgreSQL hosts table | Add host through the form and read it back from /admin |
+| Maintenance note checkpoint | hosts.maintenance_note and /admin note area | Web Flag is rendered only after the session takeover |
 | SSH maintenance form | /executessh | Normal failed SSH response and username command-injection behavior |
 | App execution identity | Bash-injected id callback | Independent client receives uid=1001(app) |
 | JAR disclosure | /app/cloudhosting-0.0.1.jar | Independent client retrieves the real JAR and reads its embedded properties |
