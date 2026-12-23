@@ -43,7 +43,7 @@ function AppRoutes() {
       localStorage.setItem("user", JSON.stringify(response.data.user));
       setToken(response.data.token);
       setUser(response.data.user);
-      navigate(mode === "signup" ? "/resume" : "/resume");
+      navigate("/resume");
     } catch (failure) {
       setError(failure.response?.data?.errors || "Unable to authenticate. Check that the API is available.");
     } finally {
