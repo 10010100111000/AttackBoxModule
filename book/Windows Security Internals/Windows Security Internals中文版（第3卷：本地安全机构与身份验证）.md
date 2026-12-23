@@ -7085,12 +7085,11 @@ U2U 不会因为客户端拿到了 Bob 的 TGT，就获得 Bob 的身份；S4U2S
 
 #### 查询 Kerberos 票据缓存
 
-LSA 中的 Kerberos 安全包维护与登录会话及其凭据相关联的票据缓存。一个账户可以对应多个登录会话，不能简单将用户名与缓存一一对应。Windows 自带的 klist 可用于查看当前登录会话的票据元数据；原书在代码清单 14-31 中采用 Get-KerberosTicket 查询缓存。
+Windows Kerberos 身份验证包按登录会话维护票据缓存。登录会话由本地唯一标识符（Locally Unique Identifier，LUID）区分；同一个用户可以同时拥有交互式登录、服务登录、批处理登录或网络登录等多个会话，因此不能只凭用户名推断缓存属于哪个登录上下文。
 
+`Get-KerberosTicket` 默认查询调用者当前 LUID 的票据缓存。`-InfoOnly` 只查询缓存元数据；默认行为还会逐项取回缓存票据。Windows 自带的 `klist` 也可以查看票据元数据，并通过 `-lh`、`-li` 指定目标登录会话。代码清单 14-31 查询当前会话中的票据。
 
-
-
-```
+~~~
 ❶ PS> Get-KerberosTicket | Select-Object ServiceName, EndTime
 ServiceName                                           EndTime
 -----------                                           -------
@@ -7109,59 +7108,44 @@ Cipher Text     :
 00000020: 2D AE A4 02 4B 9E 75 F3 D0 05 23 63 70 31 E4 88
 00000030: 4F 3E DD E7 23 DE 4B 7A 0D A9 47 62 90 6E 24 65
 --snip--
-```
+~~~
 
+*代码清单 14-31：查询当前登录会话的 Kerberos 票据缓存*
 
-*代码清单 14-31：查询Kerberos票据缓存*
+查询结果显示缓存条目❶，包括票据的目标服务主体和到期时间。本例中包含一张面向 `krbtgt` 的 TGT❷，以及一张面向 LDAP 目录服务的票据。缓存顺序不是识别 TGT 的依据，应检查服务主体和领域。票据是否可以续订，还取决于 `Renewable` 标志、续订上限和适用策略。
 
-首先查询缓存条目❶，显示 ServiceName（目标服务主体）及 EndTime（当前票据失效时间）。本例中的第一项是面向票据授予服务的 TGT❷，另有一张面向 LDAP 目录服务的票据。缓存顺序不是识别 TGT 的依据，应检查服务主体及领域。票据应在有效期内使用；能否续订还取决于其标志、续订上限及适用策略。
+`Format-KerberosTicket` 显示的是票据的外层元数据及加密数据❸；它不会因为格式化操作就解密受保护的票据内容。输出中的 `Encryption Type` 描述票据加密部分所用的算法，并不等同于客户端—服务端会话密钥的算法。`klist tickets` 将这两项分别显示为 `KerbTicket Encryption Type` 和 `Session Key Type`。
 
-Format-KerberosTicket 可显示缓存票据❸的外层元数据，但不代表已解密票据中的受保护内容。向目标服务进行正常认证还必须提供由相应会话密钥保护的认证器。应用通常通过 SSPI 使用 Kerberos 安全包管理的凭据建立安全上下文，不必自行处理会话密钥。
+##### 查询其他登录会话及会话密钥边界
 
-但是，如果您启用了`SeTcbPrivilege`，每个票据缓存条目应包含会话密钥。代码清单 14-32展示了如何查询所有本地登录会话的所有票据并提取缓存的会话密钥。
+Kerberos 缓存查询接口使用 LUID 选择登录会话。查询当前调用者的会话可以将 LUID 设为零；如果请求中指定其他登录会话的非零 LUID，调用者必须具有已启用的 `SeTcbPrivilege`。这是 Kerberos 身份验证包对跨 LUID 查询的访问控制要求，不意味着只要拥有该特权就可以无条件导出所有票据密钥。
 
+代码清单 14-32 以 `LOCAL_SYSTEM` 上下文查询本机登录会话中的票据，并只显示密钥是否可用及其算法类型，不输出密钥字节本身。
 
-
-
-```
+~~~
 PS> $sess = Get-NtLogonSession
-PS> $tickets = Invoke-NtToken -System {Get-KerberosTicket -LogonSession $sess}
-PS> $tickets | Select-Object ServiceName, {Format-HexDump $_.SessionKey.Key}
-ServiceName                      Format-HexDump $_.SessionKey.Key
------------                      --------------------------------
-SRV_INST - krbtgt/MINERAL.LOCAL  EE 3D D2 F7 6F 5F 7E 06 B6 E2 4E 6C C6 36 59 64
+PS> $tickets = Invoke-NtToken -System {
+    Get-KerberosTicket -LogonSession $sess
+}
+PS> $tickets | Select-Object ServiceName,
+    @{Name='TicketEtype'; Expression={$_.Ticket.EncryptedData.EncryptionType}},
+    @{Name='SessionKeyType'; Expression={
+        if ($_.SessionKey) { $_.SessionKey.KeyEncryption }
+    }},
+    @{Name='SessionKeyAvailable'; Expression={$null -ne $_.SessionKey}}
+ServiceName                          TicketEtype                 SessionKeyType              SessionKeyAvailable
+-----------                          -----------                 --------------              -------------------
+SRV_INST - krbtgt/MINERAL.LOCAL      AES256_CTS_HMAC_SHA1_96     AES256_CTS_HMAC_SHA1_96     True
 --snip--
-```
+~~~
 
+*代码清单 14-32：查询票据加密类型与会话密钥可用状态*
 
-*代码清单 14-32：提取所有票据和会话密钥*
+`Get-NtLogonSession` 返回本机登录会话；`-LogonSession` 使 `Get-KerberosTicket` 按各会话的 LUID 查询缓存。访问其他 LUID 时需要 `SeTcbPrivilege`，因此示例在 `LOCAL_SYSTEM` 上下文中执行。`SeTcbPrivilege` 的作用是允许调用者执行受保护的跨登录会话操作，不是 Kerberos 会话密钥的通用导出开关。
 
-我们首先获取可传递给`Get-KerberosTicket`的登录会话列表。要查询除调用者之外的任何登录会话的票据，我们需要启用`SeTcbPrivilege`，因此在查询缓存时我们模拟*SYSTEM*用户。
+会话密钥能否被返回还受具体查询路径和系统策略影响。尤其是 TGT 会话密钥，Windows 的 `AllowTgtSessionKey` 设置默认关闭；启用 Credential Guard 的 Windows 10 及更高版本也不允许通过该设置向应用程序共享 TGT 会话密钥。因此，输出中 `SessionKeyAvailable` 为 `False` 并不代表票据损坏，也不能据此推断用户无法使用该票据完成认证。教材实验应优先记录票据元数据和密钥类型，不应把明文会话密钥写入日志、终端记录或普通报告。
 
-模拟*SYSTEM*还允许我们获取会话密钥。我们可以将密钥格式化为十六进制，并附带缓存票据的SPN。有了票据和会话密钥，我们就可以实现自己的服务身份验证请求。
-
-##### 补充原理：缓存条目、加密类型和登录状态
-
-查看正常票据缓存时，重点是读懂元数据，而不是仅统计票据数量。Windows 的 klist 文档列出了常见字段；以下为其在本章所述机制中的含义。
-
-| 字段 | 阅读要点 |
-| --- | --- |
-| LogonID | 本机登录会话的 LUID；不是用户 SID，也不是桌面会话编号 |
-| Client | 票据表达的客户端主体及领域 |
-| Server | 票据面向的服务主体及领域 |
-| KerbTicket Encryption Type | 票据加密部分使用的算法 |
-| Session Key Type | 对应票据会话密钥的算法类型，未必与票据加密类型相同 |
-| Ticket Flags | KDC 签发的票据属性 |
-| Start Time / End Time | 当前票据的有效时间范围 |
-| Renew Time | 可续订票据的续订上限；不是当前票据的结束时间 |
-
-票据加密类型与会话密钥类型回答的是两个不同问题：前者说明票据受保护部分采用什么加密方式，后者说明客户端与票据接收方使用哪种会话密钥。不能因为某个缓存条目显示 AES 会话密钥，就认定其票据加密部分一定也是 AES；反之亦然。具体选择受密钥材料、主体配置、KDC 策略和协议实现影响。
-
-此外，票据缓存与已建立的安全上下文并非同一对象。用户组成员身份发生变化、票据刷新或登录会话结束时，缓存、令牌与应用连接可能具有不同生命周期。服务已经建立的安全上下文不会仅因客户端获得新的票据而自动替换。
-
-在排查认证问题时，可将缓存元数据、客户端错误及 KDC 和目标服务器的审核记录结合起来阅读。缓存未出现某张服务票据不必然表示账户无访问权限，也可能是尚未请求、请求失败或使用了不同认证机制。
-
-参考：[Windows klist 文档](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/klist)、[MS-GPSB：Kerberos Policy](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpsb/0fce5b92-bcc1-4b96-9c2b-56397c3f144f)、[Microsoft：Detect and remediate RC4 usage](https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos)。
+参考：[Microsoft：KERB_QUERY_TKT_CACHE_REQUEST](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/ns-ntsecapi-kerb_query_tkt_cache_request)、[Microsoft：KERB_RETRIEVE_TKT_REQUEST](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/ns-ntsecapi-kerb_retrieve_tkt_request)、[Microsoft：KERB_PROTOCOL_MESSAGE_TYPE](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/ne-ntsecapi-kerb_protocol_message_type)、[Microsoft：Kerberos registry keys（AllowTgtSessionKey）](https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/kerberos-protocol-registry-kdc-configuration-keys)、[Microsoft：klist](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/klist)。
 
 #### 简单的Kerberoasting
 
