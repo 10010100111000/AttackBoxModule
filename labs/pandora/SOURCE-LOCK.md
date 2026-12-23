@@ -1,0 +1,67 @@
+# Pandora — Source Lock
+
+## 目标身份
+
+- 平台：Hack The Box
+- 原题：Pandora
+- 系统：Linux
+- 平台难度：Easy（参考值，不直接决定 TryToPwn 难度）
+- 原题公开资料：0xdf 的 Pandora 技术记录
+- 单机边界：一台 Linux 目标；SNMP、SSH、HTTP、数据库和本机服务均属于同一目标，不引入第二台目标主机。
+
+## 已确认的原版事实
+
+| 项目 | 原版证据 | 制作约束 |
+|---|---|---|
+| 初始网络面 | TCP/22、TCP/80、UDP/161 | 必须从目标 IP 自行侦察；SNMP 是关键入口 |
+| SNMP | SNMPv2c，community 为公开默认值；可读 system、network、process MIB | 使用真实 Net-SNMP snmpd，不能用 HTTP 假接口模拟 |
+| 初始身份 | SNMP 进程参数暴露 host_check 的账户凭据，随后使用 SSH | 凭据必须来自实际 SNMP process table；不得写入题面或 E2E 固定常量 |
+| 内部 Web | Apache 的 Pandora VHost 仅对 localhost 可达，ServerName 为原题内部域名 | 必须保持 loopback 访问边界；玩家通过真实 SSH 本地转发访问 |
+| Web 产品 | Pandora FMS Community Console v7.0NG.742，Build PC200122 | 使用真实上游 Pandora FMS 代码与数据库结构 |
+| PHP / DB 兼容线 | Pandora FMS 官方安装资料将 7.0NG 729–758 对应 PHP 7.2；742 时代的数据库使用 MySQL 5.7 兼容线 | 优先固定 PHP 7.2 与 MySQL 5.7；任何兼容替代都必须记录证据和行为差异 |
+| Web 漏洞 | CVE-2021-32099：chart_generator.php 的 session_id 进入 PandoraFMS User session 查询，导致会话身份伪造 | 必须使用漏洞修复前的真实上游代码，不得重写一个同名 SQLi 路由 |
+| Web 身份边界 | Apache mpm-itk 的 Pandora VHost 使用 AssignUserID matt matt | 必须验证真实 mpm-itk 身份隔离及其 SUID/seccomp 限制 |
+| Root 边界 | /usr/bin/pandora_backup 为 root-owned SUID，调用 tar 时没有使用绝对路径 | 必须通过 SSH 的 Matt 会话验证 SUID 与 PATH 查找；Apache 子进程不能直接获得相同结果 |
+
+## 上游源码锁定
+
+- 上游仓库：https://github.com/pandorafms/pandorafms
+- 漏洞修复前源码 commit：2447514c414d873cfa398f27db76f589926b23d7
+- 修复提交：9f9cc9beda4b77aa96636069c8bac5a63a6aadf1
+- 修复提交日期：2020-01-23
+- 修复差异：pandora_console/include/lib/User.php 将 id_session 查询值改为 io_safe_input($data['phpsessionid'])。
+- 固定源码中的 pandora_console/include/config_process.php 标记 v7.0NG.742 / PC200122。
+- 固定源码中的 pandora_console/include/chart_generator.php 将 $_REQUEST['session_id'] 传入 PandoraFMS User；User.php 再将其用于 tsessions_php 查询。
+- 固定源码中的 pandora_console/include/db/mysql.php 通过字符串拼接构造 WHERE 条件，确认该参数在修复前没有被安全处理。
+
+官方 742 历史发行目录：
+- https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742/
+- 目录记录的 Console tarball 约 84.2 MB、Server tarball 约 8.2 MB。
+- 本 Lab 优先采用上述 Git commit 中可核验的真实源码；不得把当前 develop/latest 冒充 742。
+
+## 必须保留的身份与服务边界
+
+1. 公网 HTTP 默认站点与 Pandora FMS 内部 VHost 必须是两个真实的 Apache 虚拟主机。
+2. Pandora VHost 只能通过目标本机 loopback 到达；外部直接访问该 Host 不应绕过 SSH 隧道。
+3. Pandora VHost 必须以 Matt 身份运行，并保留 mpm-itk 对 SUID 提权调用的限制。
+4. 从 Pandora Web RCE 得到的 Matt Shell 与通过 OpenSSH 登录的 Matt Shell 必须有可验证的行为差异。
+5. Root 阶段必须从 SSH Matt 会话触发真实 SUID helper；不得通过容器 root、Docker socket、CAP_SYS_ADMIN、宿主 PID 或测试专用入口完成。
+
+## 明确披露的重建边界
+
+- 原题 host_check 与 pandora_backup 是目标机定制文件，不属于 Pandora FMS 上游源码。若无法取得原始文件，将分别按公开运行行为重建，并在实现记录中标注；不得宣称它们是原始二进制副本。
+- 若无法确认原题的精确发行包与上游 commit 完全相同，必须说明本 Lab 使用的是版本标记一致、漏洞修复前的固定上游源码快照，不冒称原始 tarball 的逐字节复刻。
+- 原题没有独立 Web Flag；默认只保留 User 与 Root 两枚 Flag，不为每个利用步骤额外制造 Flag。
+
+## G3.5 未放行事项
+
+以下项目在实现后必须逐项复核；全部有证据且差异分类完成之前，不得启动正式攻击链 E2E：
+
+- 固定上游源码树与版本标记、PHP/DB 兼容性。
+- Pandora Console 安装后的真实页面、菜单、仪表盘、Agent、Module、Event、Report、Admin/File Manager 工作流。
+- SNMP process MIB 是否真实返回运行中 host_check 的参数。
+- SSH 隧道访问 Pandora VHost 的 loopback 绑定与外部拒绝行为。
+- CVE-2021-32099 的原始触发条件与会话身份变化。
+- mpm-itk 的真实运行身份及 seccomp/SUID 行为。
+- 原题定制 SUID helper 的重建差异、文件权限、system/tar 调用行为。
+- User/Root Flag 的真实权限边界、Manifest、Seed 与 Challenge 答案一致性。
