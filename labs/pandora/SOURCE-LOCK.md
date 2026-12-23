@@ -47,6 +47,13 @@
 4. 从 Pandora Web RCE 得到的 Matt Shell 与通过 OpenSSH 登录的 Matt Shell 必须有可验证的行为差异。
 5. Root 阶段必须从 SSH Matt 会话触发真实 SUID helper；不得通过容器 root、Docker socket、CAP_SYS_ADMIN、宿主 PID 或测试专用入口完成。
 
+## 当前实现基线与原版差异
+
+- 当前 Docker 构建基线：Debian 10 Buster、PHP 7.2.34、Apache 2.4.38、MySQL 5.7.44、OpenSSH 7.9p1、Net-SNMP 5.7.3 与 mpm-itk。
+- 原题主机公开指纹为 Ubuntu 20.04 系列、Apache 2.4.41、OpenSSH 8.2p1、Net-SNMP 5.8；当前 Debian 基线不是逐字节复刻原题 OS。
+- 选择 Debian 10 的原因是可固定 PHP 7.2 与 MySQL 5.7 的历史兼容栈。该选择只有在 mpm-itk 的 no-new-privileges/SUID 行为、loopback VHost 和 SSH 行为全部通过 G3.5 对照后才可保留。
+- 若 Debian mpm-itk 与原题的 SUID/seccomp 行为不一致，必须改用 Ubuntu 20.04 运行基线；不得用自制 seccomp 规则伪装成 mpm-itk。
+
 ## 明确披露的重建边界
 
 - 原题 host_check 与 pandora_backup 是目标机定制文件，不属于 Pandora FMS 上游源码。若无法取得原始文件，将分别按公开运行行为重建，并在实现记录中标注；不得宣称它们是原始二进制副本。
