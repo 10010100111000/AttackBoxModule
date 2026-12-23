@@ -210,7 +210,7 @@ Paul 登录计算机时，首先处理其所在站点的 GPO，然后处理 *myc
 
 每个 GPO 同时包含计算机配置和用户配置两个部分，但客户端在不同处理阶段只应用相应部分。计算机启动时，系统根据计算机对象的站点、域和 OU 位置处理适用的计算机配置；用户登录时，系统根据用户对象的位置处理适用的用户配置。[2]
 
-域用户的默认密码策略、账户锁定策略和 Kerberos 策略由域级账户策略控制，必须定义在链接到域根的 GPO 中，并由该域的域控制器执行。将这些账户策略设置在 OU 级 GPO 中，不会为该 OU 内的域用户创建独立的域账户策略；密码和账户锁定设置只会影响接收该 GPO 的成员计算机本地 SAM 账户，Kerberos 策略不适用于本地 SAM 账户。不同域用户或组需要不同的密码和账户锁定策略时，应使用细粒度密码策略（Fine-Grained Password Policy，FGPP），通过密码设置对象（Password Settings Object，PSO）将策略分配给用户或全局安全组，而不是直接链接到 OU。PSO 不包含 Kerberos 策略。第 12 章将详细介绍这一机制。参见 [Microsoft Learn：Account Policies](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/account-policies) 和 [Group Policy Settings Used in Windows Authentication](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/group-policy-settings-used-in-windows-authentication)。如果需要为不同用户群体设置不同的域密码或账户锁定要求，应使用细粒度密码策略（Fine-Grained Password Policy，FGPP），通过密码设置对象（Password Settings Object，PSO）将策略应用于用户或全局安全组，而不是直接应用于 OU。PSO 可以覆盖适用用户的密码和账户锁定设置，但不包含 Kerberos 策略。第 12 章将详细介绍这一机制。参见 [Microsoft Learn：Account Policies](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/account-policies) 和 [Group Policy Settings Used in Windows Authentication](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/group-policy-settings-used-in-windows-authentication)。
+域用户的默认密码策略、账户锁定策略和 Kerberos 策略由域级账户策略控制，必须定义在链接到域根的 GPO 中，并由该域的域控制器执行。将这些账户策略设置在 OU 级 GPO 中，不会为该 OU 内的域用户创建独立的域账户策略；密码和账户锁定设置只会影响接收该 GPO 的成员计算机本地 SAM 账户，Kerberos 策略不适用于本地 SAM 账户。不同域用户或组需要不同的密码和账户锁定策略时，应使用细粒度密码策略（Fine-Grained Password Policy，FGPP），通过密码设置对象（Password Settings Object，PSO）将策略分配给用户或全局安全组，而不是直接链接到 OU。PSO 不包含 Kerberos 策略。第 12 章将详细介绍这一机制。参见 [Microsoft Learn：Account Policies](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/account-policies) 和 [Group Policy Settings Used in Windows Authentication](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/group-policy-settings-used-in-windows-authentication)。
 
 #### 组织单位中的标准 GPO 继承规则
 
@@ -480,8 +480,6 @@ PS C:\> Measure-Command {
 ![用户组策略环回处理：Merge 与 Replace](./image/diagrams/gpo-loopback-modes.svg)
 
 *补充示意图：示意用户 GPO 列表的构建方式，实际处理仍需满足 GPO 链接、筛选和其他配置条件。*
-
-环回模式是应用到目标计算机的计算机级设置，不是仅影响启用它的单个 GPO。一旦目标计算机的有效配置启用了环回处理，用户登录该计算机时就会按照选定模式构建用户 GPO 列表，而不仅是执行设置环回模式的那个 GPO 中的用户配置。
 
 环回处理是计算机配置中的策略设置，不是单个 GPO 的属性。只要某台计算机的有效计算机策略启用了环回处理，该计算机上的用户登录时就会按 Merge 或 Replace 模式构建用户 GPO 列表；它影响登录到该计算机的用户策略处理，而不只影响包含环回设置的那个 GPO。
 
