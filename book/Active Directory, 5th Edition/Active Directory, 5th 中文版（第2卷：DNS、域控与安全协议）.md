@@ -3045,13 +3045,13 @@ S4U 委派对客户端透明。客户端不会把 TGT 交给前端，也不会�
 
 ### 10.2. 身份验证机制保证
 
-身份验证机制保证（Authentication Mechanism Assurance，AMA）是一项将证书身份验证所采用的颁发策略与 Active Directory 授权数据关联起来的机制。它从 Windows Server 2008 R2 域功能级别开始受支持。管理员可以将证书颁发策略（Certificate Issuance Policy）的对象标识符（Object Identifier，OID）映射到 Active Directory 中的通用安全组，使用户在使用符合该策略的证书完成受支持的 Kerberos 证书登录后，获得与该组关联的授权身份。
+身份验证机制保证（Authentication Mechanism Assurance，AMA）将证书身份验证所采用的颁发策略映射为 Active Directory 授权数据。该功能从 Windows Server 2008 R2 域功能级别开始受支持。管理员将证书颁发策略（Certificate Issuance Policy）的对象标识符（Object Identifier，OID）映射到 Active Directory 通用安全组。用户通过包含该策略 OID 的证书完成受支持的 Kerberos 证书登录后，KDC 将关联组 SID 加入本次登录的 PAC。
 
-AMA 的用途不是改变用户的永久组成员关系，而是让资源能够区分用户本次登录所采用的身份验证方式及证书策略。例如，组织可以要求访问某类管理资源的用户必须使用经过特定身份核验流程签发的智能卡证书。资源访问检查可以据此识别用户是否通过了指定的证书登录路径。
+AMA 不修改用户的永久组成员关系。它让资源根据本次 Kerberos 登录使用的证书策略区分用户身份验证保证级别。例如，组织可以要求管理资源只接受使用指定身份核验流程签发的智能卡证书登录。资源通过 PAC 中的 AMA 组 SID 执行授权检查。
 
 #### 工作机制
 
-AMA 的映射对象是证书中的**颁发策略 OID**，而不是证书模板自身的模板 OID。证书模板可以配置一个或多个颁发策略；CA 签发证书时，会将相应策略写入证书的 `Certificate Policies` 扩展。只有当证书随后用于受支持的 Kerberos 证书身份验证时，KDC 才会依据其中的策略 OID 执行 AMA 映射。普通 TLS 客户端证书身份验证并不会仅因证书含有该 OID，就自动触发 Kerberos AMA。
+AMA 映射的是证书 `Certificate Policies` 扩展中的**颁发策略 OID**，不是证书模板 OID。证书模板配置颁发策略，CA 签发证书时将相应 OID 写入 `Certificate Policies` 扩展。KDC 只在受支持的 Kerberos 证书身份验证（PKINIT）过程中读取该 OID 并执行 AMA 映射。普通 TLS 客户端证书身份验证不会触发 Kerberos AMA。
 
 1. **CA 配置颁发策略**：企业 CA 定义证书颁发策略，并在相应证书模板中配置该策略。CA 的注册、审批和模板权限决定了谁能够取得包含该策略的证书。
 2. **用户使用证书登录**：用户通过智能卡或其他受支持的证书凭据执行 Kerberos 公钥初始身份验证（Public Key Cryptography for Initial Authentication，PKINIT）。客户端向 KDC 提交证书及协议要求的证明数据。
@@ -3066,21 +3066,21 @@ AMA 的映射对象是证书中的**颁发策略 OID**，而不是证书模板�
 
 #### 部署要求与安全边界
 
-- 映射目标必须是**空的通用安全组（Universal Security Group）**，并且该组必须启用安全属性。Microsoft 提供的 AMA 辅助脚本会检查组的作用域、类型和成员列表；不要向该组添加普通用户或计算机成员。
+- 映射目标必须是**空的通用安全组（Universal Security Group）**，并且必须启用安全属性。AMA 辅助脚本会检查组作用域、组类型和成员列表；映射组不得包含普通用户或计算机成员。
 - AMA 不会把用户写入该组的 `member` 属性，也不会因此永久改变用户对象的 `memberOf`。关联组 SID 是在符合条件的证书登录上下文中动态加入 PAC 的。
 - Windows Server 2012 域控制器还可以在支持声明（Claims）的场景中将颁发策略映射为声明。传统的通用安全组 SID 映射与基于声明的处理方式应当区分，不能把二者视为同一种 PAC 字段。
-- AMA 本身不会判断 CA 的身份核验流程是否足够严格。所谓“高保证”来自组织对证书模板、注册审批、身份核验、CA 私钥和证书生命周期的管理。若低权限主体可以申请高保证策略证书，或者能够修改 OID 映射对象，就可能获得本不应授予的授权 SID。
-- **AMA 不等于本机智能卡登录强制策略**：AMA 的组 SID 用于标识本次证书身份验证上下文，主要供网络资源的授权检查使用；它不会阻止用户改用密码登录本机，也不会在锁定/解锁时重新构建已经存在的交互式登录访问令牌。若组织还要求本机交互式登录必须使用智能卡，应另行配置“Interactive logon: Require smart card”等登录策略，并设计好现有会话的注销、重新登录和票据更新流程。不要把 AMA 映射组当作本机登录类型控制。参见 [Microsoft KB3101129：Description of AMA usage in interactive logon scenarios](https://support.microsoft.com/en-us/topic/description-of-authentication-mechanism-assurance-usage-in-interactive-logon-scenarios-in-windows-3101129)。
+- AMA 不验证 CA 的身份核验流程是否严格。高保证身份来自证书模板、注册审批、身份核验、CA 私钥和证书生命周期管理。低权限主体能够申请高保证策略证书，或修改 OID 映射对象时，就能取得不应授予的授权 SID。
+- AMA 不强制本机交互式登录使用智能卡。AMA 组 SID 标识本次证书身份验证上下文，供网络资源授权使用；它不会阻止用户使用密码登录本机，也不会在锁定或解锁时重建现有交互式登录访问令牌。本机交互式登录需要智能卡时，应另行配置 `Interactive logon: Require smart card` 策略，并要求用户注销后重新登录。参见 [Microsoft KB3101129：Description of AMA usage in interactive logon scenarios](https://support.microsoft.com/en-us/topic/description-of-authentication-mechanism-assurance-usage-in-interactive-logon-scenarios-in-windows-3101129)。
 - 应保护证书模板的注册权限、颁发策略 OID 对象及其 `msDS-OIDToGroupLink` 属性，并定期审计映射组的权限。AMA 是身份验证上下文到授权条件的桥梁，不是独立的多因素身份验证机制。
 
-Microsoft 提供了用于枚举颁发策略和建立策略到通用安全组映射的 PowerShell 辅助脚本。实际部署时，先从 Microsoft 的官方文档附录取得 `get-IssuancePolicy.ps1` 与 `set-IssuancePolicyToGroupLink.ps1`，在具备相应 AD CS/AD DS 管理权限的管理主机上检查林中可用的颁发策略：
+Microsoft 提供 `get-IssuancePolicy.ps1` 和 `set-IssuancePolicyToGroupLink.ps1` 两个 PowerShell 辅助脚本，用于枚举颁发策略并建立 OID 到通用安全组的映射。将官方文档附录中的脚本保存到具备 AD CS/AD DS 管理权限的管理主机，先检查林中的颁发策略：
 
 ~~~powershell
 .\get-IssuancePolicy.ps1 -LinkedToGroup:All
 .\get-IssuancePolicy.ps1 -LinkedToGroup:No
 ~~~
 
-确认目标颁发策略名称或显示名称唯一，并确认它确实是要用于 Kerberos 证书登录的策略后，再建立映射。例如：
+确认目标颁发策略的名称或显示名称唯一，并确认该策略用于 Kerberos 证书登录后，建立映射：
 
 ~~~powershell
 .\set-IssuancePolicyToGroupLink.ps1 `
@@ -3089,17 +3089,15 @@ Microsoft 提供了用于枚举颁发策略和建立策略到通用安全组映�
     -groupName "HighAssuranceGroup"
 ~~~
 
-该脚本会根据 `-groupOU` 参数创建用于存放映射组的 OU，并在其中创建通用安全组，再将颁发策略 OID 对象的 `msDS-OIDToGroupLink` 指向该组。官方脚本会拒绝把颁发策略链接到非空组；如果该策略已经链接到其他组，也会提示管理员确认是否替换。配置后，应重新枚举策略映射，确认目标策略只关联预期组；同时检查组的 `GroupScope` 为 `Universal`、`GroupCategory` 为 `Security`，并且成员列表为空。**不要把普通用户或计算机直接加入 AMA 映射组**；组 SID 是在符合条件的证书登录时由 KDC 动态加入 PAC，而不是通过目录 `member` 链接授予永久成员资格。还应保护证书模板的注册/自动注册权限、颁发策略 OID 对象及映射属性的写入权限，并通过实际 PKINIT 登录验证 PAC/令牌中的组 SID。该映射本身不会保证策略证书只签发给可信用户，证书模板和 CA 的审批流程仍是核心安全边界。
+脚本根据 `-groupOU` 创建映射 OU 和空的通用安全组，再将颁发策略 OID 对象的 `msDS-OIDToGroupLink` 指向该组。脚本拒绝将颁发策略链接到非空组；策略已链接到其他组时，会要求管理员确认替换。配置后，重新枚举映射并验证目标策略只关联预期组；同时确认组的 `GroupScope` 为 `Universal`、`GroupCategory` 为 `Security`，成员列表为空。AMA 组 SID 由 KDC 在符合条件的证书登录中动态加入 PAC，不通过目录 `member` 链接授予永久成员资格。证书模板注册权限、自动注册权限、颁发策略 OID 对象和 `msDS-OIDToGroupLink` 的写入权限必须受到保护；通过实际 PKINIT 登录验证 PAC 和访问令牌中的组 SID。证书模板和 CA 审批流程决定高保证策略证书的签发范围。
 
 参考：[Microsoft Learn：Additional mitigations — How a certificate issuance policy can be used for access control](https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/additional-mitigations)、[Authentication Mechanism Assurance for AD DS in Windows Server 2008 R2 Step-by-Step Guide](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd378897%28v%3Dws.10%29)、[msDS-OIDToGroupLink schema](https://learn.microsoft.com/en-us/windows/win32/adschema/a-msds-oidtogrouplink)、[msPKI-Enterprise-Oid schema](https://learn.microsoft.com/en-us/windows/win32/adschema/c-mspki-enterprise-oid)。
 
 ### 10.3. 托管服务账户
 
-服务账户是许多组织安全规划中的薄弱环节。普通用户账户通常有明确的密码策略和账户停用流程；服务账户却常常没有落实这两项基本管理措施。IT 团队有时还会为了方便而采取一些捷径，例如让多个应用共用同一个服务账户，或在多个服务账户之间重复使用同一密码。
+服务账户用于运行 Windows 服务、IIS 应用程序池、计划任务和其他后台组件。将多个应用绑定到同一服务账户、重复使用密码或设置永不过期密码，会扩大凭据泄露后的影响范围。服务账户密码还经常被人工保存和分发，离职人员掌握的凭据也会成为持续访问风险。
 
-这些做法会进一步扩大服务账户的安全风险。当 IT 人员离开组织时，他们掌握的服务账户及其密码信息也可能随之流失。服务账户密码常被设置为永不过期，而且很少（甚至从不）轮换；与此同时，这些账户往往拥有较高权限。因此，离职员工仍可能利用自己掌握的密码访问相关账户，形成明显的安全隐患。由于服务账户在组织 IT 基础设施中承担重要角色，它们本身也是攻击者颇具吸引力的目标。
-
-托管服务账户（Managed Service Account，MSA）通过将密码管理交给 Active Directory，降低人工维护密码的负担。需要区分三种主要类型：
+托管服务账户（Managed Service Account，MSA）将密码生成、保存和轮换交给 Active Directory，减少人工管理长期服务凭据的工作。Windows 提供三种主要类型：
 
 | 类型 | 适用主机 | 凭据管理方式 |
 | --- | --- | --- |
@@ -3107,21 +3105,19 @@ Microsoft 提供了用于枚举颁发策略和建立策略到通用安全组映�
 | 组托管服务账户（Group Managed Service Account，gMSA） | 多台获授权的域成员计算机 | 域控制器管理密码，获授权主机自动检索 |
 | 委派托管服务账户（Delegated Managed Service Account，dMSA） | 与指定机器身份关联的服务主机 | Windows Server 2025 引入；身份验证与机器身份绑定 |
 
-> **sMSA 密码管理补充**：sMSA 默认由 Windows 生成并管理密码，但 `New-ADServiceAccount` 也允许在创建时通过 `-AccountPassword` 指定密码；在安装该 sMSA 的主机上，可以使用 `Reset-ADServiceAccountPassword` 重置其密码。这个重置 cmdlet 只适用于 sMSA，不适用于 gMSA。gMSA 的密码由域控制器计算和管理，再由获授权主机检索，管理员通常不手动设置或重置其密码。参见 [Microsoft：Service Accounts in Windows Server](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-service-accounts)。
+sMSA 默认由 Windows 生成和管理密码。`New-ADServiceAccount` 也支持在创建时通过 `-AccountPassword` 指定密码；安装 sMSA 的主机可以使用 `Reset-ADServiceAccountPassword` 重置该密码。该 cmdlet 只适用于 sMSA，不适用于 gMSA。gMSA 密码由域控制器生成和管理，再由获授权主机检索；管理员不直接设置或重置 gMSA 密码。参见 [Microsoft：Service Accounts in Windows Server](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-service-accounts)。
 
-> **版本说明**：原书第五版（2013 年）将 MSA/gMSA 的默认密码轮换周期概括为 90 天。Microsoft 的 Windows Server 2012 gMSA 文档已明确将默认值列为 30 天，当前 Microsoft Learn 也沿用这一默认值。因此，本章按 30 天说明 gMSA 的默认轮换周期；如果创建账户时显式设置 `ManagedPasswordIntervalInDays`，则以该设置为准。
->
-> 参考：[Microsoft：Getting Started with Group Managed Service Accounts（Windows Server 2012）](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-R2-and-2012/jj128431%28v%3Dws.11%29)、[Microsoft：Service Accounts in Windows Server](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-service-accounts)。
+原书第五版（2013 年）将 MSA/gMSA 的默认密码轮换周期写为 90 天。Windows Server 2012 gMSA 文档和当前 Microsoft Learn 均将默认值列为 30 天。本章采用 30 天作为 gMSA 默认轮换周期；创建账户时通过 `ManagedPasswordIntervalInDays` 指定的值优先。参见 [Microsoft：Getting Started with Group Managed Service Accounts（Windows Server 2012）](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-R2-and-2012/jj128431%28v%3Dws.11%29) 和 [Microsoft：Service Accounts in Windows Server](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-service-accounts)。
 
 sMSA 随 Windows Server 2008 R2 引入，适合只在一台服务器上运行的服务。Windows Server 2012 引入的 gMSA 扩展了这一模型，使同一服务身份可以供多台获授权主机使用，因此适用于负载均衡或服务器场。dMSA 则是 Windows Server 2025 引入的另一种身份模型，不能简单视为 gMSA 的新版本；具体机制和迁移限制见本节后文。
 
-> **注意**：Windows Failover Cluster 本身不支持将 gMSA 用作集群服务账户。不过，运行在 Cluster Service 之上的独立 Windows 服务、IIS 应用程序池或计划任务，在相应服务类型支持 MSA 的前提下，可以使用 gMSA 或 sMSA。
+Windows Failover Cluster 的集群服务账户不支持 gMSA。运行在集群节点上的独立 Windows 服务、IIS 应用程序池和计划任务属于不同的服务身份场景；这些组件可在各自服务类型支持 MSA 的前提下使用 gMSA 或 sMSA。
 
 #### 准备组托管服务账户
 
 使用 gMSA 前，需要确保林和域的功能级别至少为 Windows Server 2012。运行 gMSA 的客户端或服务主机需要 Windows 8、Windows Server 2012 或更高版本。域中还必须至少有一台运行 Windows Server 2012 或更高版本的域控制器，以提供 KDS 密码管理功能；gMSA 可以向域内其他域控制器完成身份验证，Windows Server 2012 或更高版本的域控制器主要负责密码生成与分发。管理 gMSA 的 PowerShell 命令属于 Active Directory 模块；如果从非域控制器管理，可以安装相应的远程服务器管理工具（Remote Server Administration Tools，RSAT）。
 
-gMSA 的密码由密钥分发服务（Key Distribution Service，KDS）根据林中的 KDS 根密钥和账户信息派生。KDS 根密钥存储在林的 Configuration 命名上下文中，通常每个林只需创建一次，而不是每个 gMSA 或每个域各创建一份。域控制器必须拥有可用的根密钥，才能为 gMSA 生成托管密码。
+gMSA 密码由密钥分发服务（Key Distribution Service，KDS）根据林级 KDS 根密钥和账户信息派生。KDS 根密钥存储在林的 Configuration 命名上下文中；每个林使用一套根密钥，不按域或 gMSA 分别创建。域控制器取得该根密钥后，才能为 gMSA 生成托管密码。
 
 首先使用以下命令检查林中是否已有 KDS 根密钥：
 
@@ -3135,19 +3131,19 @@ Get-KdsRootKey
 Add-KdsRootKey -EffectiveImmediately
 ~~~
 
-如果省略 `-EffectiveImmediately` 和 `-EffectiveTime`，`Add-KdsRootKey` 默认将根密钥的生效时间设为 10 天后，以留出目录复制时间。使用 `-EffectiveImmediately` 时，创建该根密钥的域控制器可以立即使用它；其他域控制器仍需等待目录复制完成。Microsoft 建议在多 DC 环境中等待最多 10 小时，让林内域控制器完成复制收敛，再使用该根密钥生成 gMSA 密码。若站点复制计划受限或目录复制存在故障，实际等待时间可能更长。创建后，应检查 KDS Operational 日志中的事件 ID 4004，并确认相关域控制器均已具备使用该根密钥的条件。
+省略 `-EffectiveImmediately` 和 `-EffectiveTime` 时，`Add-KdsRootKey` 将根密钥的生效时间设为 10 天后，以留出目录复制时间。使用 `-EffectiveImmediately` 时，创建该根密钥的 DC 可以立即使用；林内其他 DC 必须先复制到该根密钥，才能生成 gMSA 密码。多 DC 生产林应等待至少 10 小时，并确认目录复制已收敛后再创建 gMSA。KDS Operational 日志中的事件 ID 4004 用于确认根密钥已准备就绪。
 
-> **实验环境说明**：Microsoft 文档提供了将生效时间设置为过去 10 小时的做法，用于只有一台域控制器的测试环境：
->
-> ~~~powershell
-> Add-KdsRootKey -EffectiveTime ((Get-Date).AddHours(-10))
-> ~~~
->
-> 该方式不应直接用于多 DC 生产林，因为它绕过了等待其他域控制器复制根密钥的保护窗口。生产环境应等待实际复制收敛，而不是仅根据命令返回成功就立即部署 gMSA。
+单 DC 实验环境可以使用以下命令，将 KDS 根密钥的生效时间设为当前时间之前 10 小时：
 
-不要把删除并重新创建 KDS 根密钥当作常规故障排除手段。根密钥可能仍被域控制器缓存；如果确实需要重新创建，Microsoft 建议在所有域控制器上重启 KDC 服务，以避免继续使用旧的缓存密钥。
+~~~powershell
+Add-KdsRootKey -EffectiveTime ((Get-Date).AddHours(-10))
+~~~
 
-> **2026 年更新注意**：Microsoft 说明，2026 年 4 月 Windows Server 2022 及更高版本累积更新改变了域控制器内部排序 KDS 根密钥的方式。该问题只在特定组合下出现：林中存在多个 KDS 根密钥，且这些密钥按不同的有效时间创建（例如先用不带参数的 `Add-KdsRootKey` 创建，再很快使用 `-EffectiveTime` 或 `-EffectiveImmediately` 创建另一把），同时域控制器混合运行 Windows Server 2022 及更高版本与 Windows Server 2019 及更早版本，或者域控制器安装 2026 年 4 月累积更新的状态不一致。只有一把 KDS 根密钥，或所有 DC 均运行 Windows Server 2022 及更高版本的环境，不属于 Microsoft 列出的受影响条件。出现问题时，部分 DC 可能以不同顺序选择根密钥，导致依赖相关密钥的 gMSA 在密码轮换后无法正常身份验证。排查时应检查根密钥数量、创建命令、创建时间和有效时间，以及每台 DC 的操作系统版本和更新状态。若确认符合受影响条件，Microsoft 给出的缓解方法是在一台 DC 上额外运行一次不带参数的 `Add-KdsRootKey`，创建第三把根密钥，并保留所有现有根密钥；不要把这一操作当作所有多根密钥环境的常规维护步骤。参见 [Microsoft：Troubleshoot gMSA authentication failures with multiple KDS root keys](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/gmsa-auth-failures-multiple-keys)。
+该命令只适用于没有其他 DC 需要复制根密钥的实验环境。多 DC 生产林必须等待根密钥复制到所有相关 DC，并确认复制收敛后再部署 gMSA。
+
+KDS 根密钥不作为常规故障排除对象删除或重建。根密钥会被 DC 缓存；重新创建根密钥后，应按照 Microsoft 恢复流程在所有 DC 上重启 KDC 服务，清除旧密钥缓存。
+
+2026 年 4 月 Windows Server 2022 及更高版本累积更新改变了 DC 内部排序 KDS 根密钥的方式。受影响环境同时满足以下条件：林中存在多把 KDS 根密钥；这些根密钥按不同有效时间创建；DC 混合运行 Windows Server 2022 及更高版本与 Windows Server 2019 及更早版本，或 DC 的 2026 年 4 月累积更新状态不一致。该组合会使 DC 按不同顺序选择根密钥，导致 gMSA 密码轮换后身份验证失败。只有一把 KDS 根密钥，或所有 DC 均运行 Windows Server 2022 及更高版本的林，不属于 Microsoft 列出的受影响范围。排查时检查根密钥数量、创建命令、创建时间、有效时间、DC 操作系统版本和更新状态。受影响环境的缓解方法是在一台 DC 上额外运行一次不带参数的 `Add-KdsRootKey`，创建第三把根密钥并保留现有根密钥。该操作只用于符合受影响条件的林。参见 [Microsoft：Troubleshoot gMSA authentication failures with multiple KDS root keys](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/gmsa-auth-failures-multiple-keys)。
 
 ![gMSA KDS 根密钥与托管密码生命周期](./image/diagrams/gmsa-password-lifecycle.svg)
 
@@ -3182,7 +3178,7 @@ New-ADServiceAccount `
 - **ManagedPasswordIntervalInDays**：指定托管密码的轮换周期。本例设为 30 天，也是默认值。该参数只能在创建账户时设置，创建后不能直接修改；若要改变轮换周期，需要创建新的 gMSA。
 - **PrincipalsAllowedToRetrieveManagedPassword**：设置允许使用该 gMSA 的主机成员资格策略，对应目录中的 `msDS-GroupMSAMembership` 属性。通常应指定包含计算机账户的安全组，而不是把它当作服务访问资源的 ACL。只有获授权的主机才能取得托管密码并以该服务身份运行。
 
-> **目录属性说明**：`msDS-GroupMSAMembership` 不是 LDAP 的 `member` 多值链接，也不是把计算机账户逐个写入的组成员列表；它是一个单值的 NT 安全描述符属性，KDC/目录访问检查据此判断请求主机是否有权检索托管密码。`PrincipalsAllowedToRetrieveManagedPassword` 是 PowerShell 对该授权描述符的管理抽象。若指定安全组，组成员资格由该组自身的 `member` 属性维护；若直接指定计算机账户，则授权 ACE 针对该计算机主体。参见 [MS-ADA2：msDS-GroupMSAMembership](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada2/c651f64d-5e92-4d12-9011-e6811ed306aa)。
+`msDS-GroupMSAMembership` 是单值 NT 安全描述符属性，不是 LDAP `member` 多值链接。目录访问检查依据该安全描述符判断请求主机是否有权检索托管密码。PowerShell 的 `PrincipalsAllowedToRetrieveManagedPassword` 参数用于管理该授权描述符；指定安全组时，组成员资格仍由安全组的 `member` 属性维护，直接指定计算机账户时，授权 ACE 则针对该计算机主体。参见 [MS-ADA2：msDS-GroupMSAMembership](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada2/c651f64d-5e92-4d12-9011-e6811ed306aa)。
 
 gMSA 名称在林范围内必须唯一。若显式指定 `SamAccountName`，托管服务账户的 SAM 登录名称以美元符号（`$`）结尾；当指定值未包含 `$` 时，cmdlet 会在需要时自动追加。
 
@@ -3197,7 +3193,7 @@ Test-ADServiceAccount -Identity "svc.cohowebsite"
 
 #### 在服务、IIS 和计划任务中使用 gMSA
 
-gMSA 可用于普通 Windows 服务、IIS 应用程序池和计划任务。不过，许多应用程序在安装向导中并不提供直接指定 gMSA 的选项。遇到这种情况，可以先按应用的安装要求完成部署，再通过 Windows 服务管理器或应用自身的管理界面更换运行身份。需要注意，部分应用会在安装时记录服务账户的 SID 或用户名，并在后续运行中依赖这些标识；如果安装后更换账户，可能导致应用无法正常工作。因此，切换前应检查应用对服务账户身份的依赖，并在测试环境中验证。
+gMSA 可用于 Windows 服务、IIS 应用程序池和计划任务。安装向导未提供 gMSA 选项时，先按应用要求完成安装，再通过 Windows 服务管理器或应用管理界面更换运行身份。应用安装程序若将服务账户 SID 或用户名写入本地配置，切换账户后必须同步更新这些配置，否则服务会因身份不匹配而启动失败。因此，切换前应检查应用对服务账户身份的依赖，并在测试环境中验证。
 
 安装成功后，可以将 Windows 服务的登录身份设置为 `COHOVINES\svc.cohowebsite$`，并将密码字段留空。IIS 应用程序池也可以使用同样的账户格式。系统会按 gMSA 机制获取和维护托管密码，管理员不需要在服务配置中保存一份人工设置的静态密码。
 
