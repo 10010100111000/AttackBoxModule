@@ -38,4 +38,4 @@ login_with_operator "ne-bypass" 'password[$ne]' 'not-the-real-password' "success
 login_with_operator "regex-match" 'password[$regex]' '^t9K' "success"
 login_with_operator "regex-miss" 'password[$regex]' '^not-a-prefix' "failure"
 
-echo "Mango MongoDB $ne and $regex behavior passed"
+echo 'Mango MongoDB $ne and $regex behavior passed'
