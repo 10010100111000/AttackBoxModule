@@ -1,113 +1,111 @@
 # Network Services / Footprinting Lab 设计基线
 
-> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP、IMAP、POP3、Redis、Memcached、rsync、TFTP 十四项多阶段扩展均已通过完整 E2E（TFTP CI #51273468283）；WebDAV 双集合与只读方法边界已通过完整 E2E（CI #51284488411）；SSH 多阶段扩展已通过完整 E2E（CI #51287223453）。Telnet 保留为基础连接服务；RADIUS 多阶段扩展正在实现。当前未合并 main、未发布镜像。
+> 方向已校正：本 Lab 以 HTB Academy Footprinting 官方 21 个 Section 为唯一课程范围。旧分支的 21 个服务是历史实现资产，不等于 HTB 的 21 个课程 Section 已完成。停止新增 Telnet/RADIUS/RSH/Finger/IRC、Redis、Memcached、rsync、TFTP、WebDAV、LDAP、PostgreSQL 等非课程扩展。当前先重建课程映射，不合并 main、不发布镜像。
 > 暂定 Lab slug：`footprinting`
 > 目标分支：`feat/enterprise-footprinting`
 
 ## 1. 目标与边界
 
-制作一台面向网络服务侦察、协议交互、信息枚举和服务配置审计的综合 Linux Docker 靶机。参考 HTB Footprinting / Attacking Common Services 的教学覆盖面、Metasploitable 的单主机多服务思路，以及 OffSec Proving Grounds 的独立机器练习方式。
+本 Lab 复刻 HTB Academy **Footprinting** 的教学范围与顺序。核心目标是让学员理解企业基础设施的组成，通过主动枚举、被动信息收集和服务交互，发现暴露的资产、服务、身份信息和配置线索。
 
-这不是一条预先规定的 Web → User → Root 攻击链，也不是把多个漏洞强行串成一个 Boot2Root。第一阶段先完成多个可独立练习的服务目标；是否设计终极综合考察留待后续，不在当前实现范围内预设。
+这不是网络服务大合集，也不是漏洞利用专题。不得为了增加端口、Challenge、Flag 或 Question 引入 HTB Footprinting 没有覆盖的协议。不得把 Attacking Common Services、Metasploitable、其他课程或个人偏好的服务清单混入本模块。
 
-### 用户已确认的约束
+HTB 官方课程强调：枚举的目标是理解目标基础设施并找到可用的信息入口，不是发现 SSH/RDP/WinRM 后立即进行口令爆破。凭据审计只在课程具体练习确实要求时使用，不作为通用默认流程。
 
-1. 服务端使用真实协议组件和可验证的业务数据；每个纳入范围的服务都要有独立学习目标与 Flag。
-2. 创建服务账户时，用户名从 SecLists 常用用户名列表中挑选真实常见名称，不随机生成，也不需要把整份字典复制进镜像。
-3. 如需弱密码考察，可从 RockYou 前部挑选少量、可重复的常见密码，按具体服务和账户设置，保证测试可复现。
-4. Flag 的承载形式按服务和考点决定，可以是服务可访问的文件内容、文件名、DNS 记录、SNMP 信息、邮件内容、LDAP 属性、数据库记录、共享文件或其他真实业务对象。不得为 Flag 创建通用隐藏接口或测试捷径。
-5. 每个服务目标都应从全新实例独立开始，不依赖其他服务的利用结果、凭据、数据库修改或 Challenge 完成状态。
-6. 服务之间允许存在自然、可选的业务背景关联，但不设置强制依赖，不要求玩家先完成 DNS 才能做 SMB，也不要求先拿到邮件凭据才能做 FTP。
-7. 不强制获得 Shell，不强制 User / Root 两枚 Flag。若某个服务的合理教学终点只是读取特定数据、识别配置或访问受限资源，到达该目标即可。
-8. 当前只做 Linux amd64 Docker。Windows 专有服务、AD 和需要真实 Windows 主机的练习不纳入本 Lab。
+### 当前平台约束
 
-## 2. 教学结构与 Challenge 拆分
+- 目标运行环境以 Linux amd64 Docker 为主。
+- 必须使用真实协议组件和真实可观察行为；Windows 管理协议、IPMI 硬件行为和 Oracle/MSSQL 不能用普通 Linux 服务伪装。
+- Linux 容器无法真实提供的课程章节，明确标记为独立环境需求或待实现，不用 RADIUS、IRC、Finger、RSH 等无关服务填补。
+- Domain Information、Cloud Resources、Staff 属于基础设施与 OSINT/信息收集章节，不应为了它们增加网络守护进程。
+- 每个练习从明确的目标和证据出发；Flag 只用于验证真实练习目标，不要求每个服务都机械设置一枚 Flag。
 
-- 一个 Lab 镜像承载多项服务练习。
-- 每项服务目标独立设置 Flag；后续可按单服务或合理的小型服务组拆成多道 Challenge。
-- 每道 Challenge 从新实例开始，能够单独完成自己的服务目标。
-- 同一个 Lab 的多个 Challenge 可以共享镜像，但不能共享玩家前一题留下的状态。
-- 每项服务的 Flag 都要有独立的外部玩家路径 E2E，逐个验证其获取方式和精确值；不能只检查容器内文件存在。
-- 当前阶段不设计最终综合攻击链，不预设最后必须 SSH 或 Root。
+## 2. HTB Footprinting 的课程结构
+
+HTB 官方 Footprinting 标注为 Medium，共 21 个 Section。21 指课程章节数量，不是 21 个网络服务。
+
+| 顺序 | HTB 官方 Section | 本项目对应内容 |
+|---:|---|---|
+| 1 | Enumeration Principles | 主动/被动信息收集、可见与不可见信息、枚举原则 |
+| 2 | Enumeration Methodology | 基础设施、主机与操作系统层面的枚举方法 |
+| 3 | Domain Information | 域名、证书、DNS、外部资产和公开服务信息 |
+| 4 | Cloud Resources | 云资产、对象存储和公开云资源发现 |
+| 5 | Staff | 员工与组织公开信息收集 |
+| 6 | FTP | FTP 服务识别、匿名/认证访问、目录和文件枚举 |
+| 7 | SMB | SMB 主机与共享枚举、匿名/Guest/认证访问 |
+| 8 | NFS | Export 枚举、挂载、文件与 UID/GID 权限 |
+| 9 | DNS | 记录查询、区域信息、递归与区域传送 |
+| 10 | SMTP | SMTP 命令交互、服务与收件人信息枚举 |
+| 11 | IMAP / POP3 | 邮箱认证、邮箱/邮件枚举与读取 |
+| 12 | SNMP | Community、OID、设备与系统信息枚举 |
+| 13 | MySQL | 数据库识别、认证、Schema 与数据枚举 |
+| 14 | MSSQL | SQL Server 识别、认证与数据库枚举 |
+| 15 | Oracle TNS | Oracle 服务识别、SID/服务枚举与数据库信息收集 |
+| 16 | IPMI | 带外管理接口识别与信息收集 |
+| 17 | Linux Remote Management Protocols | Linux 远程管理服务枚举，以 SSH 等课程实际涉及的协议为准 |
+| 18 | Windows Remote Management Protocols | Windows 远程管理服务枚举，使用真实 Windows 行为 |
+| 19 | Footprinting Lab - Easy | 综合运用前述基础设施与服务枚举方法 |
+| 20 | Footprinting Lab - Medium | 综合分析多项服务发现的信息 |
+| 21 | Footprinting Lab - Hard | 综合枚举与信息关联能力评估 |
+
+课程顺序是制作顺序和验收依据。先完成基础枚举方法，再逐个覆盖服务章节，最后制作 Easy/Medium/Hard 三个综合实践。不得把“每个服务一个 Flag”当成课程结构。
+
+## 3. 教学结构与 Challenge 拆分
+
+- Enumeration Principles、Methodology、Domain Information、Cloud Resources、Staff 应作为课程内容与对应练习，不伪装成网络服务 Challenge。
+- FTP、SMB、NFS、DNS、SMTP、IMAP/POP3、SNMP、MySQL、MSSQL、Oracle TNS、IPMI 按 HTB 对应章节组织。
+- Linux 与 Windows Remote Management 分开处理；Linux 环境不得冒充 Windows RDP/WinRM。
+- 最后的 Easy、Medium、Hard 是综合实践，不是再增加三种网络服务。
+- 每个章节只保留能够证明该章节核心技能的操作、Question 和必要 Flag；不规定每题必须有 4–8 个 Question 或多个 Flag。
+- 一个服务可以有多个有价值的枚举步骤，但不为了增加难度而强制引入爆破、抓包、权限边界或额外认证路径。
+- 每项练习必须说明目标、推荐工具、关键观察结果和完成条件；E2E 只验证真实玩家路径，不引入额外的复杂测试目标。
 
 ### Flag 设计规则
 
-每个服务先明确：
-- 玩家通过哪个协议/服务交互；
-- 需要使用哪类客户端或枚举工具；
-- 玩家观察到什么真实信息；
-- 需要跨越什么访问边界或完成什么操作；
-- 最终取得的 Flag 放在哪个真实服务对象中；
-- 从全新实例出发的验证路径；
-- 对应的健康检查和 E2E 断言。
+每个 Flag 必须对应 HTB 课程章节中的真实信息收集目标，例如服务原生可读取的文件、邮件、数据库记录或协议响应。纯知识点、服务版本、命令输出和判断题使用 Question，不需要为它们额外制造 Flag。
 
-Flag 应证明服务目标已完成，而不是证明玩家只发现了端口。纯版本识别、服务 banner 或一般枚举过程可用 Question 检查；用户明确要求的每服务 Flag 必须另有服务内可取得的目标。若某个协议本身只是另一个服务的必要支撑组件（例如 NFS 使用的 rpcbind），应在范围表中标明其支撑关系，不能把一个没有独立学习目标的守护进程伪装成额外的独立练习。
 
-Flag 值格式、文件名能否直接作为 `kind: flag` 答案，以及 Quiz/Manifest 的精确约束，在正式实现前对照 AttackBox 当前解析器和 Flag 校验代码确认；不要擅自假设平台一定接受任意字符串。
+## 4. 官方课程范围与实现边界
 
-## 3. 公开课程与靶机参考
+唯一课程范围来源：[HTB Academy - Footprinting](https://academy.hackthebox.com/course/preview/footprinting)。
 
-| 来源 | 借鉴内容 | 使用边界 |
+HTB 官方页面列出 21 个 Section：五个基础枚举/基础设施信息章节、十一项服务章节、两个远程管理章节和三个综合 Lab。
+
+| HTB 章节 | 实现方式 | 当前决策 |
 |---|---|---|
-| [HTB Academy - Footprinting](https://academy.hackthebox.com/course/preview/footprinting) | FTP、SMB、NFS、DNS、SMTP、IMAP/POP3、SNMP、数据库、Oracle TNS、IPMI、远程管理协议等覆盖范围；手工枚举与分节练习 | 作为服务覆盖清单，不照搬其 Windows/硬件专属环境 |
-| [HTB Academy - Attacking Common Services](https://academy.hackthebox.com/course/preview/attacking-common-services) | SMB、FTP、邮件、数据库的客户端交互和工具选择；认证、权限、网络条件等判断 | 借鉴实际操作、结果分析和后续判断，不照搬课程步骤 |
-| [Rapid7 - Metasploitable 2 Setup Guide](https://www.rapid7.com/globalassets/external/docs/download/Metasploit_Metasploitable_Set_Up_Guide.pdf) | 单台 Linux 主机整合 Telnet、SMTP、DNS、HTTP、NetBIOS/SMB、MySQL、PostgreSQL、distcc 等服务 | 借鉴覆盖面，不照搬陈旧版本或不安全漏洞堆叠 |
-| [OffSec - Getting Started with PG Play and Practice](https://help.offsec.com/hc/en-us/articles/360048318472-Getting-Started-with-PG-Play-and-Practice) | 独立机器启动、玩家自行枚举、按目标提交 Flag 的练习形式 | 作为练习体验参考，不将 PG 的 Windows 机器纳入本 Lab |
-| [OffSec - Rules of the Game](https://help.offsec.com/hc/en-us/articles/360048114312-Rules-of-the-Game) | 独立实例、Flag 提交、资源使用和练习节奏 | 不照搬其运行平台实现 |
+| Enumeration Principles / Methodology | 课程内容、流程图、示例与练习 | 必须补齐；不是服务端口 |
+| Domain Information | 域名、证书、DNS 与公开资产信息收集 | 必须补齐 |
+| Cloud Resources | 云对象存储与公开云资源信息收集 | 必须补齐；不增加无关 daemon |
+| Staff | 公开员工/组织信息收集 | 必须补齐；不增加无关 daemon |
+| FTP | 真实 FTP 服务 | 当前已有实现，需按课程章节复核 |
+| SMB | 真实 Samba 服务 | 当前已有实现，需按课程章节复核 |
+| NFS | 真实 NFS 协议服务端 | 当前缺失；先验证容器权限与用户态实现，不得用 TFTP/rsync 替代 |
+| DNS | 真实 DNS 服务 | 当前已有实现，需按课程章节复核 |
+| SMTP | 真实 SMTP 服务 | 当前已有实现，需按课程章节复核 |
+| IMAP / POP3 | 真实邮件协议服务 | 当前已有实现，需按课程章节复核 |
+| SNMP | 真实 SNMP 服务 | 当前已有实现，需按课程章节复核 |
+| MySQL | MySQL 协议兼容数据库 | 当前 MariaDB 可作为兼容实现，需按课程章节复核 |
+| MSSQL | 真实 Microsoft SQL Server 协议与行为 | 当前缺失；评估官方 Linux 容器的资源和许可条件 |
+| Oracle TNS | 真实 Oracle TNS 服务 | 当前缺失；评估真实 Oracle 环境，不以其他数据库代替 |
+| IPMI | 真实 BMC/IPMI 行为 | 当前缺少硬件管理控制器；不得用普通 UDP 服务模拟 |
+| Linux Remote Management | 真实 Linux 远程管理协议 | 当前 OpenSSH 可作为候选；按课程实际内容制作 |
+| Windows Remote Management | 真实 Windows 远程管理协议 | 需要真实 Windows 环境；当前 Linux-only Lab 不得用 Linux 服务冒充 |
+| Easy / Medium / Hard Labs | 多服务综合实践 | 尚未按 HTB 结构制作 |
 
-参考原则：官方课程用来确认应覆盖哪些协议和工具；真实靶机/公开 Writeup 用来确认服务的实际交互和典型错误配置；上游官方文档/源码用来锁定组件、版本和行为。不能仅凭某篇 Writeup 推断服务功能，也不能用自制假服务冒充真实协议。
+### 不属于本课程范围的现有服务
 
-## 4. 服务候选清单
+以下服务不在 HTB Footprinting 官方 21 个 Section 中，不再作为本 Lab 的新增目标或多阶段扩展：Telnet（独立专题）、RSH、Finger、RADIUS、IRC、Redis、Memcached、rsync、TFTP、WebDAV、LDAP、PostgreSQL、VNC、distccd、RMI、AJP。
 
-以下是候选池，不代表不经验证就全部安装。正式范围要逐项核实真实教学价值、Linux 可实现性、容器权限、资源开销、维护成本和独立 Flag 路径。目标是尽可能丰富，但不为了端口数量引入没有有效考点的服务。
+这些服务的现有实现可以作为历史代码保留，后续如有价值应迁移到独立 Lab 或其他课程，不得继续挤占 Footprinting 的制作与验收顺序。Telnet 也不再扩展成口令审计、IAC、抓包或权限专题。
 
-### 4.1 第一优先级：常见基础服务
+### 不得使用的替代方式
 
-| 服务 | Linux 实现候选 | 主要练习方向 | Flag 目标方向 |
-|---|---|---|---|
-| FTP | vsftpd | 匿名/认证访问、目录与文件权限、文件传输 | 通过 FTP 可取得的独立文件或文件内容 |
-| SSH | OpenSSH | SSH 认证、密钥、认证方式与访问控制 | 通过 SSH/SFTP 的独立资源或授权结果；不强制获得 Shell |
-| Telnet | inetutils telnetd | TCP 23 远程终端连接与命令执行 | Telnet 会话可读取的独立维护记录 |
-| DNS | BIND9 | 记录查询、区域传送、反向解析、子域/主机名枚举 | DNS 响应中的专用记录值或其他 DNS 目标 |
-| SMTP | Postfix | Banner、命令交互、收件人验证边界、邮件投递行为 | SMTP 可观察/投递后取得的独立邮件目标 |
-| IMAP / POP3 | Dovecot | 邮箱认证、文件夹/邮件枚举、邮件读取 | 邮件正文、附件或邮箱中的专用目标 |
-| SMB | Samba standalone | 工作组/服务信息、共享枚举、匿名/认证访问、读写权限 | 独立共享中的文件/内容 |
-| NFS | nfs-kernel-server | Export 枚举、挂载、UID/GID 与文件权限 | NFS Export 中独立可取得的文件/内容 |
-| rsync | rsync daemon | 模块枚举、列表、只读/写入配置、文件同步 | 指定模块内的独立文件/内容 |
-| TFTP | tftpd-hpa 或轻量实现 | 无认证文件传输、配置文件发现、读写边界 | TFTP 可读取的专用配置/文件 |
-| SNMP | Net-SNMP | Community、OID、系统/接口/进程信息枚举 | 专用 OID 值或可验证的管理信息 |
-| LDAP | OpenLDAP | Root DSE、Naming Context、匿名/认证查询、属性读取 | 目录中的专用条目或属性值 |
+- 不用 RADIUS、IRC、Finger、RSH 等非课程协议替代 HTB 明确列出的服务。
+- 不用 PostgreSQL/Redis 代替 MySQL/MSSQL/Oracle TNS。
+- 不用普通 Linux TCP 服务冒充 IPMI、RDP 或 WinRM。
+- 不用静态响应冒充真实协议实现。
+- 由于容器约束无法实现的章节，明确标记为环境缺口；不能悄悄从课程范围删除，也不能伪造完成状态。
 
-### 4.2 第二优先级：数据库与缓存
-
-| 服务 | Linux 实现候选 | 主要练习方向 | Flag 目标方向 |
-|---|---|---|---|
-| MySQL / MariaDB | MariaDB | 连接、认证、Schema/Table/Column 枚举、权限边界 | 专用记录或业务字段 |
-| PostgreSQL | PostgreSQL | 连接、认证、数据库/Schema/Role 枚举、权限边界 | 专用记录或业务字段 |
-| Redis | Redis | 认证配置、键空间/数据类型、危险配置边界 | 专用 Key/Value 或业务缓存数据 |
-
-数据库服务需要控制初始化规模和内存；优先采用轻量配置，不为了数量同时引入大型数据库管理平台。
-
-### 4.3 第三优先级：文件、远程管理和遗留服务
-
-| 服务 | Linux 实现候选 | 主要练习方向 | 取舍说明 |
-|---|---|---|---|
-| WebDAV | Apache mod_dav | Web 文件服务、认证、目录/写入权限 | 作为文件服务协议练习；不将 Web 漏洞作为主线 |
-| VNC | TigerVNC / x11vnc | 远程图形访问、认证与暴露面 | 需评估桌面依赖和内存开销 |
-| R-services | rsh / rlogin / rexec | 信任关系、明文认证、传统远程执行协议 | 仅在真实 Linux 组件与独立目标可验证时纳入 |
-| distccd | distcc daemon | 远程编译服务、访问控制和危险配置 | Metasploitable 风格的扩展项；必须验证真实服务行为 |
-| RMI Registry | OpenJDK RMI | Java 远程对象服务发现与交互 | 需评估 JVM 体积和内存，不默认纳入 |
-| IRC | InspIRCd 或轻量 IRC daemon | 服务识别、Banner、协议交互、信息披露 | 只有存在明确教学目标和独立 Flag 才纳入 |
-| AJP | Tomcat AJP Connector | 应用服务器连接器识别与配置边界 | 作为应用服务器协议扩展，需评估组件开销 |
-| HTTP/HTTPS | Apache / Nginx | 仅承担 WebDAV、服务信息或必要的协议承载 | 不把本 Lab 变成 Web 漏洞综合靶机 |
-
-### 4.4 暂不纳入
-
-- Windows RDP、WinRM、Active Directory/Kerberos 域环境：依赖 Windows 专有行为或真实域环境；Linux Samba/xrdp 不得冒充 Windows。
-- IPMI：依赖真实带外管理控制器，不能用普通 Linux TCP 服务伪造。
-- Oracle TNS：真实 Oracle 环境体积与资源成本较高，先保留为研究候选。
-- MSSQL：虽存在 Linux 部署方式，但资源、许可/分发和运行复杂度需单独评估，不为覆盖清单强行塞入第一版。
-- Docker API、容器逃逸和宿主机内核攻击：不属于本 Lab 目标。
 
 ## 5. 服务之间的关系
 
@@ -288,33 +286,20 @@ Flag 值格式、文件名能否直接作为 `kind: flag` 答案，以及 Quiz/M
 - 若服务的核心教学目标是凭据审计，Flag 应位于认证后可取得的目标资源；若目标是匿名枚举/信息披露，Flag 可位于协议原生枚举结果中。
 - Question 可检查版本、配置、协议响应和枚举结果；但 Question 不能代替用户要求的该服务独立 Flag。
 
-## 14. 服务覆盖优先级与资源风险
+## 14. HTB 课程推进顺序
 
-目标是尽可能覆盖公开课程中的常见服务，而不是承诺所有候选都塞进同一镜像。最终以真实服务、独立 Flag、资源成本和 Worker 可运行性为准。
+按官方 21 个 Section 推进，不按“服务数量”推进：
 
-### A 组：优先制作原型
+1. Enumeration Principles 与 Enumeration Methodology。
+2. Domain Information、Cloud Resources、Staff。
+3. FTP、SMB、NFS、DNS。
+4. SMTP、IMAP/POP3、SNMP。
+5. MySQL、MSSQL、Oracle TNS、IPMI。
+6. Linux Remote Management、Windows Remote Management。
+7. Footprinting Lab - Easy、Medium、Hard。
 
-FTP、SSH、Telnet、DNS、SMTP、IMAP、POP3、SMB/Samba、rsync、TFTP、SNMP、LDAP、MariaDB/MySQL、PostgreSQL、Redis、WebDAV。
+每个章节先核对 HTB 教学目标，再确定真实组件、工具、练习数据和验收条件。Linux-only 环境无法提供的 Windows/IPMI/Oracle/MSSQL 行为必须单独记录环境缺口，不得用其他服务补位。
 
-这些服务均有成熟 Linux 实现，且能够设计各自独立的协议交互和 Flag 目标。仍需实际验证镜像体积、常驻内存、启动稳定性与健康检查。
-
-### B 组：先做可行性验证，再决定是否纳入
-
-- **NFS**：不使用依赖宿主机内核 NFS Server 模块的 `nfs-kernel-server`，因为当前目标容器没有额外 Capabilities。优先验证真实用户态实现 `NFS-Ganesha`（Debian Bookworm 有 `nfs-ganesha` 与 VFS FSAL 包）；如果固定端口和外部 E2E 可行，则作为正式 NFS 服务纳入。它是完整 NFS 服务端，不是假协议。
-- **distccd**：Metasploitable 2 的代表性服务；需要固定真实版本、限制服务运行身份，并确认外部操作只影响靶机容器。
-- **R-services**：先确定究竟选 rlogin、rsh 还是 rexec；每个真正开放的协议都必须有自己的 Flag，避免为了开 512/513/514 而无目标地同时运行三个服务。
-- **RMI**：需要 JVM 和真实 Registry/Remote Object，资源开销及维护复杂度高于轻量守护进程。
-- **VNC**：需要 X Server/虚拟显示和桌面会话，可能明显增加内存；必须证明桌面交互本身值得这份成本。
-- **IRC**：轻量但需要设计可交互的频道/Topic/MOTD 目标，不能只有一个 Banner。
-- **AJP**：需要真实 Tomcat 及 Connector 配置；若最终只是为了复现 Ghostcat，需要核实版本、默认配置和可观察行为，不应把普通 HTTP 漏洞混入服务专项。
-
-### C 组：当前不纳入
-
-Windows RDP、WinRM、Active Directory/Kerberos、IPMI、Oracle TNS、MSSQL。原因分别是 Windows 专有环境/真实域或硬件依赖、数据库体积/资源成本、分发维护复杂度。若以后条件改变，可以单独研究，不在本 Lab 中用模拟器冒充。
-
-### 不计为独立教学服务的内部支撑进程
-
-例如数据库本地 socket、服务监督进程、NFS 的内部辅助进程等，如果没有单独对外开放并且不作为学员独立交互目标，不另计为服务。任何额外对学员开放的端口/协议，必须有明确的独立学习目标和 Flag；否则关闭该端口，而不是把内部依赖包装成额外服务。
 
 ## 15. 用户名与密码来源的精确约定
 
@@ -333,51 +318,44 @@ Windows RDP、WinRM、Active Directory/Kerberos、IPMI、Oracle TNS、MSSQL。�
 - 如果只是普通协议枚举目标，不必强行设置弱口令；不需要凭据的服务就保持无凭据路径。
 - 不把真实常用用户名/弱口令配置成任何公网系统可用的凭据；只用于隔离靶机，并确保重置后固定可复现。
 
-## 16. 工具使用能力的考察标准
+## 16. Footprinting 工具使用标准
 
-HTB Footprinting 侧重协议枚举与手工交互；Attacking Common Services 进一步覆盖敏感信息发现、用户枚举、凭据验证、服务配置错误和利用。学习目标不只是记住工具名称，而是理解服务用途、选对客户端、解释返回结果，并据此选择下一步操作。
+工具和命令围绕 HTB 对应章节选择，不要求每个服务都经过相同的“扫描—爆破—读 Flag”流程。
 
-每项服务至少检查以下适用环节，不适用的环节应说明原因，不为凑数强行添加：
+- 基础设施枚举：根据域名、证书、DNS、云资源和公开员工信息选择被动/主动信息收集来源。
+- 通用服务识别：Nmap、Netcat 等工具用于识别端口、协议和 Banner；区分发现服务与真正枚举服务。
+- FTP / SMB / NFS：使用协议专用客户端枚举目录、共享、Export 和文件。
+- DNS：使用 dig 等工具检查记录、权威信息和区域传送行为。
+- SMTP / IMAP / POP3：使用 SMTP 命令交互、邮件客户端和 OpenSSL 客户端读取协议能力与邮件内容。
+- SNMP：使用 onesixtyone、snmpwalk、snmpget 等工具检查 Community 与 OID。
+- MySQL / MSSQL / Oracle TNS：使用对应数据库客户端和课程涉及的枚举工具。
+- IPMI：使用 Nmap IPMI 脚本及课程涉及的工具；必须连接真实 IPMI 服务。
+- Linux / Windows Remote Management：分别使用对应操作系统的真实客户端和协议工具。
 
-- **识别**：能否从端口、协议特征、Banner 或版本探测识别服务；能否区分相似服务和 TCP/UDP。
-- **枚举**：能否使用专用工具获取服务对象、目录、记录、共享、用户、属性、数据库对象或缓存信息。
-- **认证**：能否判断匿名、无认证、弱口令、共享密钥、明文认证或信任关系；凭据审计是否有边界且可重复。
-- **权限**：能否区分可见、可读、可写、可执行以及不同账户/角色的权限。
-- **协议交互**：能否完成必要的登录、查询、选择、读取、传输或命令交互，并理解成功/失败响应。
-- **结果分析**：能否从工具输出中提取有用字段，判断下一步应查询什么、尝试什么或停止什么。
+HTB Enumeration Principles 明确提醒：发现 SSH、RDP、WinRM 等认证服务后，不应立即对常见用户名和密码进行无差别爆破。先理解服务、基础设施、防护措施和已有信息；只有具体章节明确要求时才进行受控凭据审计。
 
-工具考察深度分层：
+Question 检查工具选择、参数含义、输出字段和下一步判断。Flag 只用于实际完成的资源访问目标。没有必要的抓包、爆破、权限拒绝或多阶段认证，不得为了增加测试数量而加入。
 
-| 层级 | 学员应表现出的能力 | 适合的检查方式 |
-|---|---|---|
-| 基础识别 | 选择合理的 TCP/UDP 扫描方式，识别服务与版本 | Nmap 输出判断、Question |
-| 基础枚举 | 使用服务专用客户端列出对象并理解返回内容 | 实际协议操作、Question |
-| 认证访问 | 区分认证材料，完成有限登录并确认身份 | 登录结果、认证响应、Question |
-| 权限判断 | 验证匿名/访客/认证账户的读写边界 | 成功与拒绝响应对比 |
-| 深入交互 | 使用协议命令完成查询、筛选、下载或远程操作 | 真实业务对象与 Flag |
-| 综合判断 | 结合多个枚举结果确定有效路径，避免无效尝试 | 情境化 Question 或独立综合练习 |
 
-Question 应检查可观察、唯一的事实或技术概念，例如服务版本、认证方式、命名上下文、共享权限、数据库角色或协议响应码；Flag 用于证明完成了真实服务目标。不要只用 Flag 代替所有工具能力检查，也不要为了覆盖工具名称堆砌没有实际意义的 Quiz。
+## 17. 参考证据
 
-同一服务可采用不同客户端完成相同协议操作；考核重点是学员是否理解参数、请求范围和返回结果，而不是背诵唯一命令。
+- 唯一课程范围：[HTB Academy - Footprinting](https://academy.hackthebox.com/course/preview/footprinting)。官方页面明确列出 21 个 Section：基础枚举与基础设施信息、指定服务、远程管理协议，以及 Easy/Medium/Hard 三个综合实践。
+- HTB Enumeration Principles 区分主动枚举与被动 OSINT，并强调理解可见/不可见信息、基础设施和防护措施；不应把发现认证服务直接转化为盲目爆破。
+- 服务实现的具体版本、配置和协议行为，以对应组件的官方文档与源码为准。
+- 不再将 Attacking Common Services、Metasploitable、OffSec PG 或其他课程作为 Footprinting 的范围来源。它们如有参考价值，只能用于独立项目，不得扩充本模块的课程清单。
 
-## 17. 参考证据补充
 
-- HTB Footprinting 官方课程将 Enumeration Principles、Infrastructure Enumeration、FTP、SMB、NFS、DNS、SMTP、IMAP/POP3、SNMP、MySQL/MSSQL、Oracle TNS、IPMI，以及 Linux/Windows 远程管理协议列为独立章节，并提供 Easy/Medium/Hard 三档 Footprinting 实践。该结构支持“服务目标可独立拆分”的设计。来源：[HTB Footprinting](https://academy.hackthebox.com/course/preview/footprinting)。
-- HTB Attacking Common Services 将常见服务的目标概括为敏感信息发现、用户枚举、凭据验证、远程代码执行和权限提升，并列出 SMB、FTP、邮件、数据库等交互工具。来源：[HTB Attacking Common Services](https://academy.hackthebox.com/course/preview/attacking-common-services)。
-- Rapid7 Metasploitable 2 官方设置指南列出 Telnet、SMTP、DNS、HTTP、NetBIOS、SMB、MySQL、distcc、PostgreSQL 等服务，可作为单主机多服务覆盖的历史参考。来源：[Rapid7 Metasploitable 2 Setup Guide](https://www.rapid7.com/globalassets/external/docs/download/Metasploit_Metasploitable_Set_Up_Guide.pdf)。
-- NFS 容器可行性不能凭 Dockerfile 推断。常见 NFS Server 容器实现明确要求宿主机内核 NFS 模块，并要求容器具有 `CAP_SYS_ADMIN` 或 privileged；这与本项目不使用特权容器/宿主机权限兜底的约束冲突，必须先核实 Worker 真实策略。参考：[docker-nfs-server requirements](https://github.com/ehough/docker-nfs-server#requirements)。
+## 18. HTB Footprinting 完成判定
 
-## 18. 当前阶段完成判定
+只有以下条件全部满足，才可将本 Lab 标记为完成：
 
-当前分支仍处于 Phase 0。完成 Phase 0 前至少需要：
-- [ ] A 组每项服务都有真实组件、工具、协议操作、Flag 位置和独立 E2E 设计。
-- [ ] B 组逐项给出纳入/暂缓结论与证据。
-- [ ] 确认 AttackBox 现有工具清单，不凭经验声称工具已安装。
-- [ ] 确认 Flag 格式和平台 Quiz 对文件名/协议响应/数据库字段等目标的支持边界。
-- [ ] 对所有拟开放端口做清单，保证没有“只开端口、不设 Flag”的服务。
-- [ ] 给出资源预算与启动/健康检查方案。
-- [ ] 不在完成上述研究前开始一次性堆叠全部服务。
+- [ ] 官方 21 个 Section 均有明确的课程内容、练习或已记录的平台环境限制。
+- [ ] 五个基础枚举/基础设施章节已完成：Principles、Methodology、Domain Information、Cloud Resources、Staff。
+- [ ] HTB 列出的服务章节逐项完成真实组件与协议行为验收，或明确记录真实环境缺口。
+- [ ] Linux 与 Windows Remote Management 分开验证，不用 Linux 服务冒充 Windows。
+- [ ] Easy、Medium、Hard 三个综合实践能考察信息关联，而不是单纯汇总单服务 Flag。
+- [ ] Question 与 Flag 数量由教学目标决定，不设固定数量，不堆砌无关步骤。
+- [ ] 所有实现均从学员可见的外部路径验证；历史服务资产不计入 HTB 课程完成率。
 
 
 ## 19. 已核实的平台运行与判题约束
@@ -423,106 +401,56 @@ Question 应检查可观察、唯一的事实或技术概念，例如服务版�
 
 参考：[AttackBox challenge taxonomy](https://github.com/10010100111000/attackbox/blob/main/docs/challenge-taxonomy.md)。
 
-## 20. 根据平台约束修订后的当前服务范围
+## 20. 平台约束下的 HTB 章节处理
 
-### 第一版优先实现候选
+当前 Worker 以单个 Linux amd64 Docker 容器为目标，默认资源配额为 512 MB / 1 CPU / 256 PIDs，不授予特权容器、额外 Capabilities 或宿主机设备映射。
 
-FTP、SSH、Telnet、DNS、SMTP、IMAP、POP3、SMB/Samba、rsync、TFTP、SNMP、LDAP、MariaDB/MySQL、PostgreSQL、Redis、WebDAV。
+- Linux 容器可真实运行的协议，按 HTB 对应章节实现。
+- NFS 必须先找到符合当前权限约束的真实 NFS Server；若不可行，记录为平台环境缺口。
+- MSSQL、Oracle TNS 必须使用真实协议组件，先评估资源与许可条件。
+- IPMI 需要真实 BMC/IPMI 环境；当前容器无法提供时，不做模拟。
+- Windows Remote Management 需要真实 Windows 行为；当前 Linux-only Lab 不得使用 Samba、xrdp 或自制服务冒充。
+- Domain Information、Cloud Resources、Staff 通过课程内容和独立练习完成，不在服务容器中伪造相应端口。
 
-这 16 个候选仍须逐个证明独立 Flag 路径和资源成本；“优先实现”不等于已经完成组件版本锁定或实现验证。
-
-### 有条件保留
-
-- **distccd**：优先于 RMI/VNC 做原型评估，Metasploitable 2 有直接参考；需确认服务端权限、真实协议交互与隔离。
-- **R-services**：从 rlogin / rsh / rexec 中最多先选一个最有教学价值的协议原型；不同时打开一组没有独立目标的端口。
-- **IRC**：如果可以用轻量真实 IRC daemon，并设计可独立通过 IRC 客户端读取的 Flag，保留为扩展项。
-- **RMI**：只有在 JVM 内存开销满足默认目标预算、且 Registry/Object 有真实交互目标时才纳入。
-- **VNC**：只有桌面访问本身具有教学意义，且 Xvfb/窗口管理器/VNC 的资源实测可接受时才纳入。
-- **AJP**：需要真实 Tomcat Connector，且要有独立 AJP 协议 Flag；不能依赖普通 HTTP 访问替代。
-- **NFS（内核服务端）**：当前目标容器权限不支持常见内核 NFS Server 运行方式，第一版不使用 `nfs-kernel-server`。但新增研究 `NFS-Ganesha` 用户态服务端候选；它是真实 NFS 协议实现，不要求把内核 NFS Server 塞进容器。需要验证 VFS FSAL、固定端口、NFSv3/v4 访问、资源开销和外部客户端 E2E，验证通过后可纳入。
-
-### 继续排除
-
-Windows RDP、WinRM、AD/Kerberos、IPMI、Oracle TNS、MSSQL。它们不属于当前 Linux 单容器的优先实现范围；其中 Oracle/MSSQL 即使存在 Linux 部署方式，也需要独立评估资源与维护成本。
+平台限制只决定实现环境，不改变 HTB 课程范围。未能实现的章节必须显式保留为待解决项。
 
 
+## 21. 非课程服务的处理
 
-## 21. 补充服务候选：数据库与 AAA
+旧分支中增加的 PostgreSQL、Redis、Memcached、rsync、TFTP、WebDAV、LDAP、Telnet、RSH、Finger、RADIUS、IRC 等实现不属于 HTB Footprinting 官方 21 个 Section。
 
-为了覆盖 HTB Starting Point / Attacking Common Services 中常见的数据库和基础设施练习，再补充以下候选，不把范围限制在传统 Footprinting 目录：
-
-| 服务 | Linux 实现候选 | 主要练习方向 | 独立 Flag 目标 | 初步判断 |
-|---|---|---|---|---|
-| MongoDB | MongoDB Community Server | 未授权/认证连接、Database/Collection 枚举、文档查询 | 独立 Collection 中的专用文档字段 | 教学价值高；内存成本需测，列入 B 组 |
-| Memcached | memcached | 协议识别、统计信息、Key/Value 读取、访问控制 | 专用 Key 的 Value | 轻量，列入 A 组原型评估 |
-| RADIUS | FreeRADIUS | Access-Request/Accept/Reject、用户认证、属性解析、共享密钥配置 | 独立认证响应中的 Reply-Message 属性 | 已纳入第一版并通过协议 E2E；AttackBox 侧使用 radclient |
-
-对应 AttackBox 工具候选：
-- MongoDB：`mongosh`。
-- Memcached：`nc` / `telnet` 等原生文本协议客户端；必要时使用专用客户端。
-- RADIUS：`radclient`。
-
-这些服务同样遵守：服务端只运行真实服务，不放客户端工具或字典；每个服务单独有 Flag，不依赖其他服务的账户或结果。
-
-### 修订后的候选范围
-
-- **A 组原型池**：FTP、SSH、Telnet、DNS、SMTP、IMAP、POP3、SMB/Samba、rsync、TFTP、SNMP、LDAP、MariaDB/MySQL、PostgreSQL、Redis、Memcached、WebDAV、RSH、Finger、RADIUS。
-- **B 组验证池**：MongoDB、distccd、rlogin / rexec、IRC、RMI、VNC、AJP。
-- **当前排除**：NFS Server（运行权限不满足）、Windows RDP、WinRM、AD/Kerberos、IPMI、Oracle TNS、MSSQL。
-
-上述 A 组仍是原型优先级，不表示 20 个服务可以在默认 512 MB 下无条件同时运行。若资源测试不达标，应先优化服务配置或将高开销组件移入 B 组；不能牺牲每个服务独立 Flag 和真实协议行为来降低成本。
+这些实现不继续扩展，不进入 Footprinting 完成率，也不作为缺失课程章节的替代。代码暂时保留用于后续迁移评估；当前只推进 HTB 官方课程明确列出的内容。
 
 
-## 22. 字典来源锁定（研究基线）
+## 22. 凭据审计边界
 
-已核对 SecLists 仓库当前参考提交：`3075205c4515516f99ce22eddb2271a2ff4dd609`。
+字典与凭据审计不是 Footprinting 的通用默认要求。HTB Enumeration Principles 明确反对在发现 SSH/RDP/WinRM 后立即进行无差别爆破。
 
-- 用户名源：[Usernames/top-usernames-shortlist.txt](https://github.com/danielmiessler/SecLists/blob/3075205c4515516f99ce22eddb2271a2ff4dd609/Usernames/top-usernames-shortlist.txt)。
-- 该文件在此提交中共 18 个用户名，不是 30–50 个；实现时从这 18 个常见名称中按服务角色选择少量账户，不随机造名，不为凑数量创建账户。
-- 密码源：[Passwords/Leaked-Databases/rockyou-10.txt](https://github.com/danielmiessler/SecLists/blob/3075205c4515516f99ce22eddb2271a2ff4dd609/Passwords/Leaked-Databases/rockyou-10.txt)，该文件以 RockYou 高频前缀为基础。若需要在线凭据审计，AttackBox 侧只使用开头很小的子集（初始建议最多 20 个候选），并限制速率/尝试次数。
-- 不把上述用户名文件、RockYou 原始文件或任何截取字典复制进靶机镜像，也不在容器启动时下载。用户名只用于设计/初始化确定性账户；密码只分配给明确需要凭据考察的服务账户。
-- 不对每个服务统一使用同一密码；各服务目标独立，不能依赖其他服务泄露的凭据。
-- 如果 AttackBox 侧没有可用的 RockYou 字典或常用工具，先核实其工具/字典环境并提出单独的 AttackBox 资源需求；不能把字典塞进目标容器来绕过。
+只有 HTB 对应章节或具体实践明确要求凭据审计时，才选择少量、可复现的测试凭据，并限制尝试次数和速率。不得为了展示 Hydra、Hashcat 或 John 而给无关服务制造弱密码、Hash 或额外账户。
 
 
-## 23. 端口规划草案
+## 23. HTB 范围内的端口规划
 
-端口仅作为后续实现和 E2E 的规划基线，最终按真实组件默认端口和必要性确认。不要为了展示覆盖面额外打开没有独立 Flag 的端口。
+只为 HTB Footprinting 官方章节中实际实现的服务开放端口。当前优先核对：
 
-| 服务 | 默认候选端口 | 传输 | 独立 Flag |
-|---|---:|---|---|
-| FTP | 21 | TCP | 必须 |
-| SSH / SFTP | 22 | TCP | 必须 |
-| Telnet | 23 | TCP | 必须 |
-| SMTP | 25 | TCP | 必须 |
-| DNS | 53 | TCP + UDP | 必须 |
-| HTTP / WebDAV | 80 | TCP | 必须 |
-| POP3 | 110 | TCP | 必须 |
-| IMAP | 143 | TCP | 必须 |
-| SMB | 139、445 | TCP | 必须 |
-| TFTP | 69 | UDP | 必须 |
-| SNMP | 161 | UDP | 必须 |
-| LDAP | 389 | TCP | 必须 |
-| rsync | 873 | TCP | 必须 |
-| MariaDB / MySQL | 3306 | TCP | 必须 |
-| distccd | 3632 | TCP | 必须（若纳入） |
-| PostgreSQL | 5432 | TCP | 必须 |
-| IRC | 6667 | TCP | 必须（若纳入） |
-| AJP | 8009 | TCP | 必须（若纳入） |
-| Redis | 6379 | TCP | 必须 |
-| RMI Registry | 1099 | TCP | 必须（若纳入） |
-| Memcached | 11211 | TCP | 必须 |
-| MongoDB | 27017 | TCP | 必须（若纳入） |
-| RADIUS Authentication / Accounting | 1812、1813 | UDP | 必须（若纳入） |
-| VNC | 5900 | TCP | 必须（若纳入） |
-| rlogin / rsh / rexec | 513 / 514 / 512 | TCP | 每个实际开放的协议分别必须 |
+| 课程章节 | 服务 | 默认端口 |
+|---|---|---:|
+| FTP | FTP | TCP 21 |
+| SMB | SMB | TCP 139 / 445 |
+| NFS | NFS / rpcbind | TCP/UDP 2049、111（按真实实现确认） |
+| DNS | DNS | TCP/UDP 53 |
+| SMTP | SMTP | TCP 25 |
+| IMAP / POP3 | IMAP / POP3 | TCP 143 / 110，TLS 端口按课程需要决定 |
+| SNMP | SNMP | UDP 161 |
+| MySQL | MySQL-compatible | TCP 3306 |
+| MSSQL | Microsoft SQL Server | TCP 1433 |
+| Oracle TNS | Oracle TNS | TCP 1521 |
+| IPMI | IPMI RMCP | UDP 623 |
+| Linux Remote Management | 按课程实际协议确定 | 以组件默认值为准 |
+| Windows Remote Management | 按真实 Windows 环境确定 | 以组件默认值为准 |
 
-说明：
-- DNS 的 TCP/UDP 是同一 DNS 服务的两种传输，不重复设置两枚 Flag；E2E 应分别确认必要的 UDP 查询与 TCP AXFR 行为。
-- SMB 的 139/445 是同一 SMB 教学目标的不同承载端口，不重复设置 Flag；必须确认实际提供的 SMB 方言与匿名/认证行为。
-- RADIUS 的 1812/1813 分别是认证和计费协议端口。如果只实现认证练习，就不要开放 1813；如果两者都开放，则两者都必须有独立 Flag。
-- R-services 不应默认三个端口全开；每个协议都要有独立目标，未设计 Flag 的端口必须关闭。
-- 端口清单应与 Dockerfile EXPOSE、真实监听 socket、Healthcheck、E2E 扫描结果保持一致。
+端口表不等于服务完成清单。只有真实组件、课程操作和外部 E2E 均完成后，才标记章节完成。Telnet、RADIUS、IRC 等非课程服务不加入本表。
+
 
 ## 24. 资源预算与验收策略
 
@@ -567,9 +495,9 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 来源：[Debian Bookworm - NFS-Ganesha](https://packages.debian.org/bookworm/net/nfs-ganesha)、[Debian Bookworm - nfs-ganesha-mem](https://packages.debian.org/bookworm/libs/nfs-ganesha-mem)、[上游关于 FSAL_MEM 并非完整 FSAL 的说明](https://github.com/nfs-ganesha/nfs-ganesha/issues/281)。
 
 
-## 27. 当前已实现服务基线（2026-12-22）
+## 27. 历史实现资产盘点（不代表 HTB 课程覆盖）
 
-第一轮服务端实现已扩展为 21 个独立服务目标。每项均有单独 Challenge、独立 Flag Manifest 项和外部协议 E2E 检查；没有把服务利用路径串成强制依赖。
+以下记录仅用于追踪旧分支已经写入的代码、Challenge 和 E2E 资产。旧分支把“21 个服务”误当成 HTB 的“21 个 Section”，因此该表不是课程完成清单，也不能用来决定下一步工作。新范围以第 2、4 节为准。
 
 | 服务 | 对外协议 | 独立 Flag 承载方式 | 独立 E2E 结果 |
 |---|---|---|---|
@@ -624,7 +552,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 每道 Challenge 都使用 `lab: footprinting` 关联同一镜像，但各自从新实例独立开始，答案只对应本服务目标。当前没有 User/Root 强制阶段，也没有终极综合链。
 
 
-## 28. RSH 扩展服务（已完成协议验收）
+## 28. 历史扩展：RSH（非 HTB Footprinting 范围）
 
 在 B 组 R-services 候选中，先选择 **RSH**，不同时开放 rlogin / rexec：
 
@@ -636,7 +564,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 **状态：已完成独立协议 E2E，并计入上面的 21 项已验证基线。** 测试确认客户端通过 TCP 514 建立 RSH 会话，在目标端以 `support` 身份执行命令并读取独立 Flag；保留了 RSH 对保留源端口及 `.rhosts` 文件所有权/权限的实际检查。
 
 
-## 29. Finger 用户信息服务（已完成协议验收）
+## 29. 历史扩展：Finger（非 HTB Footprinting 范围）
 
 - `/etc/efingerd/list` 提供公开用户目录，列出 `operator`、`guest`、`support`；查询 `operator` 时由 `luser` 返回该账户的公开资料和独立 Flag。
 - AttackBox / E2E 攻击端使用标准 `finger` 客户端完成列表枚举与单用户查询。
@@ -647,7 +575,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 来源：[Debian Bookworm efingerd package](https://packages.debian.org/bookworm/efingerd)、[efingerd manual](https://manpages.debian.org/bullseye/efingerd/efingerd.8.en.html)。
 
 
-## 30. RADIUS 认证服务（已完成协议验收）
+## 30. 历史扩展：RADIUS（非 HTB Footprinting 范围）
 
 - 使用 Debian Bookworm 的真实 FreeRADIUS 3.2 服务端，独立监听 UDP 1812（Authentication）；没有开放 UDP 1813 Accounting，因此不存在未配置 Flag 的第二个 RADIUS 入口。
 - 认证数据使用 FreeRADIUS 本地 files 模块：独立 RADIUS 用户 `guest` 使用常见弱口令，客户端共享密钥采用公开默认值 `testing123`。
@@ -660,7 +588,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 来源：[Debian Bookworm FreeRADIUS](https://packages.debian.org/bookworm/freeradius)、[Debian Bookworm FreeRADIUS client utilities](https://packages.debian.org/bookworm/freeradius-utils)、[radclient manual](https://www.freeradius.org/radiusd/man/radclient.html)。
 
 
-## 31. IRC 服务（已完成协议验收）
+## 31. 历史扩展：IRC（非 HTB Footprinting 范围）
 
 - 使用 Debian Bookworm 的真实 ngIRCd 服务端，监听 TCP 6667。
 - MOTD 文件包含独立 Flag；客户端需要完成 `NICK` / `USER` 注册，再查询 `MOTD`。
@@ -670,267 +598,15 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 
 **状态：已通过独立协议 E2E。** 已确认 ngIRCd 在默认 512 MB / 1 CPU / 256 PIDs 限制下正常启动，客户端可完成注册并读取 MOTD 中的独立 Flag。
 
-## 32. 现有服务的基础考点覆盖审查（2026-12-22）
+## 32. 旧服务清单审查记录（已归档）
 
-当前 21 道 Challenge 均有独立 Flag，但题面基本只有一个 Flag Quiz，没有把工具操作、输出解释和权限判断拆成可验证的 Question。因此，**服务可用性与 Flag 路径已经验证，不等于学员的基础工具能力已经考察全面**。
+旧版 21 服务审查表与 HTB Footprinting 官方课程范围不一致，已停止作为制作计划。它只保留作历史记录，不再据此增加 Question、Flag、协议服务或 E2E。后续审查必须按第 2 节的 21 个课程 Section 逐项进行。
 
-### 通用基础能力
 
-所有服务题都应允许学员从平台提供的目标入口自行侦察，不直接给出待发现的服务端口。通用基础能力包括：
+## 33. Quiz 与 Flag 的简化规则
 
-- Nmap TCP 发现与服务/版本识别；对 DNS、TFTP、SNMP、RADIUS 等 UDP 服务，理解 UDP 扫描结果的局限并选择协议客户端复核。
-- 区分端口开放、服务识别、协议交互成功和目标资源可访问这几个不同结论。
-- 能够根据服务选择专用客户端；必要时使用 Netcat、curl 等工具进行手工协议交互。
-- 理解匿名访问、认证成功、授权可读、授权可写不是同一件事；在适用的服务上验证访问被拒绝的边界。
-- 能够解释关键输出，而不是只复制 Flag。Question 应覆盖版本、协议响应、对象名称、权限或认证结果等可观察事实。
-
-Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基础扫描能力，但每题仍应检查该服务自己的识别结果和协议特征。
-
-### 各服务当前覆盖与建议补充
-
-| 服务 | 当前实际考点 | 基础覆盖评价 | 建议补充的考点 |
-|---|---|---|---|
-| FTP | Nmap 版本识别、匿名目录枚举、下载 NTLM 备份、Hashcat 离线破解、认证读取私有归档 | 多阶段实现中，E2E 待完成 | PWD/CWD、LIST/RETR、匿名与认证访问差异、Hash 类型与工具模式、只读权限边界 |
-| SSH | Banner/版本、Ed25519/RSA 主机密钥与 SHA256 指纹、publickey/password 认证方式、错误口令拒绝、密码登录、只读 Home 文件 | 多阶段 E2E 已通过（CI #51287223453） | 识别协议版本与主机密钥；区分服务器公布的认证方式与当前账户可用凭据；验证错误口令拒绝、有限密码审计及登录后文件/目录权限 |
-| DNS | UDP/TCP A 查询、NS/SOA/MX/CNAME、递归 REFUSED、AXFR 双 TXT Flag | 多阶段 E2E 已通过 | 记录类型与字段解释、UDP/TCP 差异、权威/递归边界、AXFR 风险与区域内容分析 |
-| SMB | 服务器描述、共享枚举、Guest 公共共享、NTLM 备份下载、Hashcat 破解、认证访问受限共享 | 多阶段实现中，E2E 待验收 | Guest 与认证身份区别、共享级授权、NTLM 模式、文件下载、只读写入边界；使用 smbclient/smbmap 交叉确认 |
-| rsync | public/finance 模块枚举、发布文件下载、SHA-256 mode 1400、finance_ro 认证、只读写入边界 | 多阶段 E2E 已通过 | 模块列表与注释、部署材料分析、离线口令恢复、认证模块访问、文件下载和只读验证；区分 rsync daemon 与 rsync over SSH |
-| TFTP | octet RRQ、配置字段、missing-file ERROR 1、对现有文件 WRQ 的权限拒绝 | 多阶段 E2E 已通过 | 通过已知 network.cfg 文件名独立起步；验证 UDP 读取、TFTP ERROR 响应与只读文件权限；不要求不存在的目录列表 |
-| SNMP | public community、sysLocation OID | 过窄 | snmpwalk 与 snmpget、sysDescr/sysName/sysContact、接口表、OID 树、community 与 SNMP 版本的关系 |
-| Redis | default 用户认证边界、audit/archive ACL、SCAN、TYPE、INFO、SHA-256 mode 1400、只读命名空间权限 | 多阶段 E2E 已通过 | PING/NOAUTH、INFO、SCAN、TYPE、GET、ACL 用户与 Key pattern、凭据恢复、NOPERM 与只读访问 |
-| Memcached | version、stats、stats items、VALUE/END 响应、两个已知 Key 的读取 | 多阶段 E2E 已通过 | 版本、curr_items、Slab item 统计、文本协议边界；不要求不存在的通用全键枚举 |
-| WebDAV | OPTIONS/Allow、DAV 类级别、PROPFIND Depth 0/1、href 编码、GET、Basic 认证、PUT 权限边界 | 多阶段 E2E 已通过（CI #51284488411） | 通过公开客户端资料发现受限集合的认证信息；区分 401 身份认证失败与 405 方法策略拒绝；不允许普通 HTTP 目录索引泄露资源 |
-| SMTP | EHLO、VRFY、RCPT TO、未授权 Relay 拒绝、收件人策略自定义响应 | 多阶段 E2E 已通过 | SMTP Flag 从 audit@northstar.ttp 的 RCPT TO 拒绝响应取得；Banner 不承载 Flag；同时验证 VRFY 与外部 Relay 边界 |
-| IMAP | guest 登录、INBOX/Archive 枚举、邮件头与正文读取 | 多阶段 E2E 已通过 | CAPABILITY、LIST、SELECT、FETCH、文件夹与消息检索；INBOX 和 Archive 各自提供独立 Flag |
-| POP3 | admin 登录、STAT/LIST/UIDL、两封邮件 RETR | 多阶段 E2E 已通过 | 邮件数量、消息大小、唯一标识、消息检索；两封独立邮件分别提供 Flag |
-| LDAP | Root DSE、Base/One/Subtree Search、过滤器、objectClass、匿名读取 SSHA、Hashcat mode 111、认证读取受保护属性 | 多阶段实现已通过 E2E | Root DSE、namingContexts、Search Scope、属性选择、SSHA 格式、匿名/认证 ACL 差异 |
-| MariaDB | VERSION、SHOW DATABASES/TABLES、DESCRIBE、information_schema、MySQL native hash mode 300、双账户权限边界 | 多阶段 E2E 已通过 | Schema/Table/Column 枚举、配置凭据分析、离线破解、独立数据库授权和只读验证 |
-| PostgreSQL | Database/Schema/Table/Role 枚举、pg_roles/pg_authid 边界、MD5 mode 12、finance Schema 只读角色 | 多阶段 E2E 已通过 | `\\l`、`\\dn`、`\\dt`、`\\du`、`information_schema`、`pg_catalog`、角色与对象权限；理解数据库/Schema/Table 层级 |
-| Telnet | Telnet 客户端连接、pi 账户登录、执行 cat 读取维护记录 | 基础服务 E2E 待验收 | 确认 TCP 23 可连接、账户可登录并能读取 Flag |
-| RSH | 基于 .rhosts 信任执行远程命令 | 有特色但缺解释 | 远端/本地用户名映射、来源主机信任、保留源端口、.rhosts 权限与信任范围；区分 RSH 与 SSH，不把 rlogin/rexec 当作已实现功能 |
-| Finger | 用户列表与单用户资料查询 | 基础路径有了 | 短格式/详细查询、用户存在与不存在的响应差异、公开资料泄露边界；理解 Finger 查询格式 |
-| RADIUS | PAP Access-Request、Access-Accept/Reject、shared secret 与用户凭据区分、Reply-Message、Service-Type、Filter-Id、Session-Timeout | 多阶段实现中，E2E 待验收 | 正确/错误用户凭据、未知账户、错误客户端共享密钥的响应边界；解析响应属性并理解 UDP 认证流程 |
-| IRC | NICK/USER 注册、读取 MOTD | 仅为入门 | PING/PONG、LIST、JOIN、WHO/WHOIS、TOPIC；建议加入一个真实公开频道和 Topic，再决定是否将频道枚举纳入 Flag 路径 |
-
-### 优先补充顺序
-
-1. **先补齐基础枚举与权限判断**：FTP、SMB、DNS、LDAP、SNMP、rsync、TFTP、Redis、Memcached、WebDAV。
-2. **补齐协议命令与认证流程**：SMTP、IMAP、POP3、SSH、RADIUS、RSH、Finger、IRC。
-3. **补齐数据库对象与权限模型**：MariaDB、PostgreSQL。
-4. **增加跨服务的通用侦察能力**：Nmap TCP/UDP、版本识别、Netcat 手工交互、输出判断；避免把同一份扫描题复制 21 次。
-
-### 需要优先修正的设计问题
-
-- SMTP 当前只把 Banner 作为 Flag 来源，教学深度不足，也不符合本设计文档要求的“通过 SMTP 命令或实际投递行为取得目标”；应优先改造。
-- TFTP 不支持目录列表；题面和 Quiz 不能暗示它具有 FTP/SMB 那样的目录枚举能力。
-- Memcached 不应要求通用全键枚举；重点放在协议识别、Stats 与已知/发现的 Key 读取。
-- RADIUS 必须明确区分共享密钥与用户凭据，增加 Access-Reject 的负向验证。
-- 当前各题只有 Flag Quiz，尚未显式验证工具输出理解。建议每题增加少量高价值 Question，而不是堆砌题数；每个 Question 必须能从玩家实际协议交互中观察到答案。
-- FTP 已加入真实 NTLM 备份与离线破解路径；后续服务只有在真实业务材料中自然出现 Hash 时，才增加 John/Hashcat 考察。Hydra 也应只用于适合的认证服务，不把所有服务都改成爆破题。
-
-以上是基于当前 Challenge 题面、服务配置、Flag Manifest 和已通过的协议 E2E 做出的覆盖审查；建议补充项尚未代表已经实现或验收。
-
-## 33. 多阶段 Quiz 与多 Flag 扩展方案
-
-本 Lab 不把“一项服务等于一个 Flag”当成上限。Challenge 应围绕一项服务的真实操作过程设计多个可观察里程碑：
-
-- 每道 Challenge 可包含约 4–8 个高价值 Question，以及 1–3 个独立 Flag；平台阶段上限仍以 30 个 Quiz 为准。
-- Question 检查服务识别、协议操作、工具输出、认证机制、权限判断和结果解释；Flag 证明完成了真实资源访问或操作。
-- 多个 Flag 必须代表不同的业务对象、权限边界或协议操作，不能把同一个值复制到多个文件/字段凑数。
-- 不要求每道题都必须有多个 Flag。若协议天然只支持一个有意义的目标（例如 TFTP 无目录列表、Memcached 无可靠通用键枚举），保留一个 Flag，增加有价值的 Question 即可。
-- 通用 Nmap 发现可以在多题中复用，但不要 21 道题都重复考相同扫描命令；每道题还要考察该服务特有的协议行为。
-
-### 21 项服务的扩展目标
-
-| 服务 | 目标 Flag 数 | 建议增加的 Question / 操作 |
-|---|---:|---|
-| FTP | 2 | 服务版本、匿名登录、目录与文件下载、NTLM 格式识别、Hashcat 模式 1000 / John Jumbo NT 格式、离线破解、认证登录与只读边界 |
-| SSH | 1 | Banner/版本、主机密钥指纹、认证方式、公钥与密码认证差异、认证失败响应、登录后文件权限 |
-| DNS | 2 | A/NS/SOA/TXT 查询、权威应答、递归行为、TCP/UDP 差异、AXFR 允许或拒绝、区域记录分析 |
-| SMB | 2 | 服务器描述、共享枚举、Guest 与匿名区别、文件下载、认证共享、读写权限边界 |
-| rsync | 2 | 模块枚举、模块描述、文件列表与下载、daemon 模式与 SSH 模式区别、只读/写入权限 |
-| TFTP | 1 | UDP 识别、RRQ、传输模式、文件名发现、WRQ 写入边界；明确没有标准目录列表 |
-| SNMP | 2 | Community、版本、OID 树、walk/get、sysDescr/sysName/sysLocation、接口表和管理信息 |
-| Redis | 2 | NOAUTH、INFO、SCAN、TYPE、SHA-256 mode 1400、ACL key pattern、NOPERM、只读 GET 与双 Flag |
-| Memcached | 2 | version、stats、stats items、curr_items、VALUE/END、两个已知 Key 的读取；不要求不存在的通用全键枚举 |
-| WebDAV | 2 | OPTIONS/Allow、DAV 响应头、PROPFIND Depth、href 编码、GET 下载、PUT 写入边界 |
-| SMTP | 1 | 220/ESMTP、EHLO PIPELINING、VRFY 252/550、audit@northstar.ttp 自定义 RCPT TO 响应、未授权 Relay 拒绝 |
-| IMAP | 2 | CAPABILITY、LIST、SELECT、SEARCH、FETCH、UID、文件夹与消息检索 |
-| POP3 | 2 | CAPA、STAT、LIST、UIDL、RETR、TOP，以及与 IMAP 的操作差异 |
-| LDAP | 2 | Root DSE、namingContexts、Base/One/Subtree、过滤器、属性选择、objectClass、匿名访问边界 |
-| MariaDB | 2 | 版本、Schema/Table/Column、SHOW、DESCRIBE、information_schema、账户与表权限 |
-| PostgreSQL | 2 | 数据库/Schema/Table/Role 层级、\\l/\\dn/\\dt/\\du、information_schema、pg_catalog、对象权限 |
-| Telnet | 1 | 连接远程终端、登录并执行基本命令 |
-| RSH | 1 | 本地/远端用户名、来源主机信任、保留源端口、.rhosts 权限与远程命令身份 |
-| Finger | 1 | 用户列表、单用户查询、短格式/详细资料、存在与不存在的响应差异 |
-| RADIUS | 2 | Access-Request、Access-Accept/Reject、共享密钥与用户密码区别、Reply-Message 和其他属性 |
-| IRC | 2 | NICK/USER、注册数值响应、PING/PONG、LIST/JOIN、WHO/WHOIS、TOPIC 与 MOTD |
-
-### FTP 多阶段练习（第一项落地）
-
-FTP 不再停留在匿名目录里找到一个文件名。该扩展已通过完整 E2E：匿名归档、NTLM 下载、Hashcat 模式 1000 破解、认证访问私有归档及只读权限均已验证。
-
-1. 使用 Nmap 识别 FTP 服务及版本。
-2. 验证匿名登录，枚举公共目录并取得第一枚 Flag。
-3. 下载遗留账户 Hash 文件，识别其哈希类型。
-4. 使用 Hashcat 的 NTLM 模式 1000，或具备 NTLM 格式支持的 John Jumbo 做离线密码审计；根据哈希类型选择正确格式或模式。Debian Bookworm 默认 `john` 包不包含 Jumbo 的 NTLM 格式支持。
-5. 使用恢复出的账户凭据登录 FTP，验证匿名访问与认证访问的资源差异。
-6. 读取受限归档中的第二枚 Flag，并确认该账户只有读取权限。
-
-FTP 新增 Question 应分别检查服务版本、匿名登录方式、Hash 类型、Hashcat 模式、恢复出的账户凭据；两个 Flag 分别对应公共归档与认证后的私有归档。E2E 必须从全新实例出发，完成服务识别、匿名下载、离线破解、认证登录和两枚 Flag 的外部读取。
-
-### SMB 多阶段练习（第二项落地，已通过 E2E）
-
-SMB 已实现公共与受限两个独立共享：Guest 可读取 public 中的 NTLM 备份，Hashcat 模式 1000 恢复 filesvc 凭据后可读取 finance 中的第二枚 Flag；两个共享均拒绝写入。CI #51107652020 已从全新容器验证共享枚举、匿名下载、离线破解、Guest 拒绝、认证读取和只读权限边界。
-
-SMB Challenge 包含 6 个 Question 和 2 枚独立 Flag，覆盖服务器识别、哈希类型、Hashcat 模式、恢复口令、账户识别、访客访问边界和真实归档读取。
-
-### LDAP 多阶段练习（第三项落地，已通过 E2E）
-
-LDAP 当前扩展为目录枚举、匿名凭据审计与认证访问三段：
-
-1. 从 Root DSE 获取 namingContexts 与 supportedLDAPVersion。
-2. 使用 Base、One、Subtree Search Scope 检查目录层级、People OU 和 inetOrgPerson 条目。
-3. 匿名读取 archive 条目的 SSHA userPassword，识别格式并使用 Hashcat mode 111 离线恢复口令。
-4. 验证匿名身份不能读取 archive 的受保护 description；使用恢复出的 Bind DN 认证后读取第二枚 Flag。
-5. 保留 Guest 条目中原有的公开 description Flag，作为匿名目录查询的独立目标。
-
-LDAP 通过 ACL 单独控制 userPassword 与 archive description：userPassword 被错误地开放匿名读取，description 则仅授权 archive 身份读取。SSHA 值由 slappasswd 在初始化时生成，不将静态哈希或明文口令硬编码进 LDIF。Hashcat mode 111 对应 LDAP SSHA-1 Base64 格式（参见 [Hashcat 示例哈希列表](https://hashcat.net/wiki/doku.php?id=example_hashes)）。
-
-LDAP Challenge 包含 9 个 Question 和 2 枚独立 Flag，覆盖 Root DSE、namingContexts、Base/One/Subtree Search Scope、objectClass、SSHA、Hashcat 模式、恢复口令、Bind DN 和匿名/认证 ACL 差异。CI #51110071949 已从全新容器验证完整路径。
-
-### DNS 多阶段练习（第四项落地，已通过 E2E）
-
-DNS 从单一 AXFR Flag 扩展为完整的权威记录审计：
-
-1. 通过 UDP 与 TCP 查询 A 记录，确认两种传输方式都能取得结果。
-2. 枚举 NS 与 SOA，识别权威名称服务器和区域管理联系人。
-3. 检查 MX 与 CNAME，理解邮件路由优先级和别名目标。
-4. 对外部域名发起递归查询，确认服务端明确返回 REFUSED。
-5. 使用 TCP AXFR 获取完整区域数据，读取两个独立 TXT Flag。
-
-区域内新增 mail MX、portal CNAME 与 _migration TXT 记录；递归保持关闭，AXFR 仍开放作为本题的核心错误配置。两个 Flag 分别代表原有迁移记录与新增的迁移审计记录。
-
-DNS Challenge 包含 6 个 Question 和 2 枚独立 Flag，覆盖 NS、SOA、MX、CNAME、递归策略和 AXFR 传输协议。CI #51111630094 已从全新容器验证全部查询和两个 TXT Flag。
-
-### SNMP 多阶段练习（第五项落地，已通过 E2E）
-
-SNMP 从单一 sysLocation 查询扩展为系统信息与扩展代理审计：
-
-1. 使用 SNMPv2c 与 public Community，通过 snmpget 查询 sysDescr、sysName、sysContact。
-2. 使用 snmpwalk 检查 MIB-II system 组和数字 OID，取得第一枚 Flag。
-3. 枚举 NET-SNMP-EXTEND-MIB 输出表，读取由真实 extend 命令返回的第二枚 Flag。
-4. 使用 snmpset 尝试修改 sysLocation，验证 public Community 只能读取、不能写入。
-
-第二枚 Flag 存放于扩展命令读取的独立运维审计文件中；它不是通过额外 HTTP 接口或测试捷径返回。SNMP Challenge 包含 6 个 Question 和 2 枚独立 Flag，覆盖版本、Community、sysDescr、sysContact、OID、SET 权限与扩展 OID。CI #51113199908 已从全新容器验证所有查询、两个 Flag 和 SET 拒绝。
-
-### MariaDB 多阶段练习（第六项落地，已通过 E2E）
-
-MariaDB 从单一表记录查询扩展为应用配置审计与跨数据库权限验证：
-
-1. 使用 SELECT VERSION()、SHOW DATABASES、SHOW TABLES 和 DESCRIBE 识别版本与对象结构。
-2. 通过 information_schema.columns 确认 app_config 的字段。
-3. 从 app_config 读取 finance_ro 的 MySQL 4.1+ 原生密码 Hash，使用 Hashcat mode 300 离线恢复口令。
-4. 验证原始 mysql 账户无法读取 finance 数据库。
-5. 使用恢复出的 finance_ro 账户读取第二枚 Flag，并验证该账户只有 SELECT 权限。
-
-footprinting 数据库中的 app_config 仅保存服务账户名和密码 Hash；finance 数据库由独立 finance_ro 账户只读访问。两个 Flag 分别位于公共审计表和独立财务归档表。
-
-MariaDB Challenge 包含 9 个 Question 和 2 枚独立 Flag，覆盖版本识别、Schema/Table/Column 枚举、Hash 格式与模式、离线破解、账户识别和数据库授权边界。CI #51121296178 已从全新容器验证 Hashcat 恢复、双账户访问差异和只读权限。Flag 位置分别为 footprinting.audit_marker.marker 与 finance.audit_archive.marker。
-
-### PostgreSQL 多阶段练习（第七项落地，已通过 E2E）
-
-PostgreSQL 从单一记录查询扩展为数据库目录枚举、MD5 凭据审计和 Schema 级授权验证：
-
-1. 识别 PostgreSQL 15，枚举 footprinting 数据库、finance Schema、audit_archive 表和 finance_ro 角色。
-2. 对比 pg_roles 与受保护的 pg_authid，验证普通 admin 账户不能直接读取角色密码摘要。
-3. 从 public.app_config 读取 finance_ro 的 PostgreSQL MD5 摘要，结合用户名 finance_ro 使用 Hashcat mode 12 离线恢复口令。
-4. 验证原始 admin 账户不能读取 finance.audit_archive；使用恢复出的 finance_ro 账户读取第二枚 Flag。
-5. 通过真实 SELECT 与 INSERT 尝试确认 finance_ro 只有 SELECT 权限。
-
-finance Schema 由 postgres 拥有，撤销 PUBLIC 的默认访问；finance_ro 仅获授该 Schema 的 USAGE 和归档表的 SELECT。public.audit_marker.marker 保存公开审计 Flag，finance.audit_archive.marker 保存认证后 Flag。密码摘要由 PostgreSQL MD5 规则按 password + username 生成，并以应用配置形式暴露；pg_authid 本身仍保持受保护状态。
-
-PostgreSQL Challenge 包含 10 个 Question 和 2 枚独立 Flag，覆盖版本、Database、Schema、Table、Role、pg_roles/pg_authid、MD5、Hashcat mode 12 与对象权限。CI #51123777069 已从全新容器验证目录枚举、认证边界、离线破解和只读角色访问。Flag 位置分别为 public.audit_marker.marker 与 finance.audit_archive.marker。
-
-### 邮件协议多阶段练习（第八至第十项落地，均已通过 E2E）
-
-SMTP、IMAP、POP3 保持为三道独立 Challenge，各自只通过本协议取得目标：
-
-- **SMTP**：检查 220/ESMTP 欢迎响应、EHLO PIPELINING、VRFY 对有效/未知邮箱的不同响应，并验证外部中继拒绝。SMTP Flag 不再放在 Banner；访问 `audit@northstar.ttp` 时，Postfix 收件人策略返回包含 Flag 的自定义拒绝响应。
-- **IMAP**：使用 guest 凭据登录，读取 INBOX 第一枚 Flag；通过 CAPABILITY 与 LIST 发现 Archive 文件夹，再读取其中第二封审计邮件和第二枚 Flag。
-- **POP3**：使用 admin 凭据登录，使用 STAT/LIST/UIDL 枚举两封邮件，再分别通过 RETR 读取两枚独立 Flag。
-
-SMTP Challenge 包含 7 个 Question 和 1 枚 Flag；IMAP 与 POP3 各包含 5 个 Question 和 2 枚独立 Flag。CI #51129593066 从全新容器验证 SMTP 收件人策略、未授权 Relay 拒绝、IMAP 文件夹/消息读取和 POP3 双邮件检索。目标容器约 293.7 MiB / 512 MiB、131 PIDs。
-
-### Redis 多阶段练习（第十一项落地，已通过 E2E）
-
-Redis 从无认证 GET 单个 Key 扩展为 ACL 双账户与凭据审计：
-
-1. 验证 default 用户已关闭，未认证 PING 返回 NOAUTH。
-2. 使用 audit 用户检查 INFO、SCAN、TYPE，并读取 public 命名空间中的公开 Flag 与 SHA-256 密码摘要。
-3. 使用 Hashcat mode 1400 恢复 archive 用户口令。
-4. 验证 audit 用户读取 archive 命名空间时返回 NOPERM。
-5. 使用 archive 用户读取第二枚 Flag，并验证该用户不能执行 SET。
-
-Redis ACL 明确限制 audit 只能访问 public:*，archive 只能访问 archive:*；两个用户都只有读取相关命令权限。bootstrap 账户仅用于启动时初始化数据，不向玩家开放。CI #51267473647 已从全新容器验证默认用户关闭、ACL 命名空间隔离、SHA-256 mode 1400 离线恢复、第二枚 Flag 读取和写入拒绝。Redis Challenge 包含 8 个 Question 和 2 枚独立 Flag。
-
-### Memcached 多阶段练习（第十二项落地，已通过 E2E）
-
-Memcached 从单一 GET Key 扩展为统计信息与多个已知缓存项检查：
-
-1. 通过 version 识别 Memcached 服务版本。
-2. 使用 stats 检查 curr_items，并通过 stats items 查看 Slab class 的项统计。
-3. 使用文本协议 get audit_flag 与 migration_note 读取两枚独立 Flag。
-4. 验证成功读取的 VALUE 数据块和 END 结束标记。
-
-Memcached 仍保持无认证开放状态；题目不假设存在可靠的通用全键枚举能力。Challenge 提供应用已知的两个 Key 名称，考察统计信息、文本协议和数据读取。CI #51267473647 已验证 version、stats、curr_items、Slab items 统计、VALUE/END 响应和两个独立缓存值。Memcached Challenge 包含 5 个 Question 和 2 枚独立 Flag。
-
-### rsync 多阶段练习（第十三项落地，已通过 E2E）
-
-rsync 从匿名模块列表与单一文件名 Flag 扩展为公开发布模块与认证归档模块：
-
-1. 枚举 daemon 根路径公开的 `releases` 与 `finance` 模块。
-2. 从公开 `releases` 模块列出并下载发布索引、部署说明和 SHA-256 凭据摘要。
-3. 使用 Hashcat mode 1400 离线恢复 `finance_ro` 同步账户口令。
-4. 验证未认证客户端不能访问 `finance` 模块；使用恢复凭据读取独立财务归档。
-5. 对认证后的归档模块执行上传尝试，确认服务端仍强制只读策略。
-
-`finance` 模块使用 rsync daemon 原生 `auth users` 与受保护的 secrets file；公开模块仅提供审计所需的部署材料。两枚 Flag 分别位于 `releases/release-index.txt` 与 `finance/quarterly-archive.txt`。Challenge 包含 7 个 Question 和 2 枚独立 Flag。CI #51270622171 已从全新容器验证模块枚举、文件下载、SHA-256 mode 1400 离线恢复、认证读取和写入拒绝。目标容器约 293.7 MiB / 512 MiB、131 PIDs。
-
-### TFTP 多阶段练习（第十四项落地，已通过 E2E）
-
-TFTP 从单一配置文件读取扩展为真实 RRQ/WRQ 与错误响应验证：
-
-1. 使用 octet 模式通过 RRQ 下载题面提供的 `network.cfg`，读取 VLAN、DNS、NTP 和备份策略字段。
-2. 请求不存在的配置文件，验证 tftpd-hpa 返回 TFTP ERROR code 1（File not found）。
-3. 对现有 `network.cfg` 发起 WRQ，验证服务端因文件不可写而拒绝覆盖。
-4. 重新下载配置，确认被拒绝的 WRQ 没有改变原始内容。
-
-TFTP 没有标准目录列表命令，因此 Challenge 通过变更记录提供必要的文件名，不要求学员虚构目录枚举。靶机将配置文件设为 root 所有、0644，tftp 服务账户只能读取。tftpd-hpa 对文件系统写入权限拒绝返回 ERROR code 0 和 `Permission denied`；Challenge 按实际响应判题，不把它误写成 code 2。Challenge 包含 6 个 Question 和 1 枚 Flag。CI #51273468283 已从全新容器验证 octet RRQ、配置字段、missing-file ERROR 1、WRQ 拒绝与原文件完整性。
-
-### WebDAV 多阶段练习（第十五项实现，E2E 已通过）
-
-WebDAV 保留 Apache `mod_dav` / `mod_dav_fs` 的真实文件系统 Provider，并使用 `mod_allowmethods` 明确限制写方法；不以普通 HTTP 目录页模拟资源枚举。公开集合提供维护文档与旧客户端配置；客户端资料暴露 `backup` 账户的 WebDAV 凭据，`/private/` 集合通过 HTTP Basic Authentication 保护，并提供独立季度归档 Flag。
-
-验收路径覆盖 OPTIONS 的 DAV/Allow 响应头、PROPFIND Depth 0 与 Depth 1、带空格 href 的 URL 编码、公开文件 GET、未认证访问返回 401、认证后私有集合枚举与 GET，以及对公开/私有集合执行 PUT 和覆盖操作时由 Apache `mod_allowmethods` 的只读方法策略返回 405；底层文档仍保持 root 所有且不可写。Web 根目录关闭 Indexes，避免普通 HTTP 目录索引绕过 PROPFIND 学习目标；Apache 的 DavLockDB 单独由 www-data 写入，不因此开放文档目录写权限。Flag Manifest 升至 1.3.0，新增 `webdav_private`，原有 Flag 值保持不变。
-
-### SSH 多阶段练习（第十六项实现，E2E 已通过）
-
-SSH 继续使用 Debian Bookworm OpenSSH，不替换为模拟服务。服务器显式启用 `PasswordAuthentication` 与 `PubkeyAuthentication`，禁止 root 直接登录，仅允许 `test` 维护账户。攻击端通过 Nmap 与 SSH Banner 识别服务版本，通过 `ssh-keyscan` 获取 Ed25519/RSA 主机密钥并用 `ssh-keygen -lf` 检查 SHA256 指纹；使用错误密码验证服务器公布的 `publickey,password` 认证方式和拒绝响应，再用有限范围的常见口令完成维护账户登录。
-
-维护记录保留在 `/home/test/connection-notes.txt`，文件由 `root:test` 所有、权限 `0440`；Home 目录由 `root:test` 所有、权限 `0750`。账户可读取文件和进入 Home，但不能修改文件或在 Home 中创建/替换文件。E2E 从外部验证 Banner、主机密钥、认证失败/成功及远程文件权限；Challenge 增加 6 个协议/权限 Question 和原有 1 枚 SSH Flag，不增加跨服务凭据依赖。
-
-### Telnet 基础连接练习
-
-Telnet 作为基础远程终端服务保留，不单独扩展为多阶段协议专题。目标使用 Debian Bookworm `inetutils telnetd`，由 `openbsd-inetd` 监听 TCP 23。玩家使用给定的 `pi` 账户连接服务并执行基本命令读取维护记录；E2E 只验证 Telnet 客户端连接、登录和 Flag 读取。该服务不增加口令爆破、IAC 分析、抓包、认证负向路径或文件权限专题。
-
-### RADIUS 多阶段练习（第十七项实现，E2E 待验收）
-
-RADIUS 继续使用 Debian Bookworm FreeRADIUS 3.2，独立监听 UDP 1812 Authentication；不开放 UDP 1813 Accounting。演练资料明确给出测试 NAS 客户端共享密钥 `testing123`，将它与 `guest` 用户的口令 `password` 分开考察。攻击端使用 radclient 对有限字典提交 PAP Access-Request，确认正确用户口令返回 Access-Accept，错误口令与未知用户返回 Access-Reject；错误客户端共享密钥不得得到可验证的响应。
-
-成功响应保留原有 Reply-Message Flag，并新增 Service-Type、Filter-Id 与 Session-Timeout 属性。E2E 检查完整响应属性，Challenge 增加 7 个协议/认证/属性 Question 和原有 1 枚 Flag，不新增跨服务依赖；Flag 值不变。
-
-### 实施顺序
-
-FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP/IMAP/POP3、Redis、Memcached、rsync、TFTP、WebDAV 与 SSH 多阶段样板均已通过完整 E2E。Telnet 作为基础连接服务单独进行连接与 Flag 验收；RADIUS 是第十七项多阶段扩展，之后继续 RSH、Finger、IRC。每一批先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
-
+- 不设置固定 Question 数量，不为了“多阶段”而堆 Quiz。
+- 每个课程 Section 只检查该节真正教授的操作、输出和判断。
+- 知识点使用 Question；需要证明实际访问资源时才设置 Flag。
+- 综合 Lab 通过多个服务线索和枚举结果考察信息关联能力，不把每个服务的独立 Flag 简单拼成题量。
+- 不引入与 HTB Footprinting 无关的爆破、抓包、权限专题或额外服务。
