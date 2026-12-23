@@ -6,10 +6,6 @@ on:
       - "labs/networked/**"
       - "challenges/networked/**"
       - "scripts/validate_networked_release.py"
-      - "catalog/web-curriculum.json"
-      - "catalog/lab-images.json"
-      - "catalog/machine-research.json"
-      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
       - ".github/workflows/networked-content.yml"
   push:
     branches: [main, feat/networked-lab]
@@ -17,10 +13,6 @@ on:
       - "labs/networked/**"
       - "challenges/networked/**"
       - "scripts/validate_networked_release.py"
-      - "catalog/web-curriculum.json"
-      - "catalog/lab-images.json"
-      - "catalog/machine-research.json"
-      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
       - ".github/workflows/networked-content.yml"
 
 permissions:
