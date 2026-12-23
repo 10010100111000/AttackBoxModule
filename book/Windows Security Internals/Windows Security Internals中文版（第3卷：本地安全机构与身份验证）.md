@@ -7130,9 +7130,11 @@ PS> $tickets = Invoke-NtToken -System {
 PS> $tickets | Select-Object ServiceName,
     @{Name='TicketEtype'; Expression={$_.Ticket.EncryptedData.EncryptionType}},
     @{Name='SessionKeyType'; Expression={
-        if ($_.SessionKey) { $_.SessionKey.KeyEncryption }
+        if ($_.SessionKey -and $_.SessionKey.Key.Length -gt 0) { $_.SessionKey.KeyEncryption }
     }},
-    @{Name='SessionKeyAvailable'; Expression={$null -ne $_.SessionKey}}
+    @{Name='SessionKeyAvailable'; Expression={
+        $_.SessionKey -and $_.SessionKey.Key.Length -gt 0
+    }}
 ServiceName                          TicketEtype                 SessionKeyType              SessionKeyAvailable
 -----------                          -----------                 --------------              -------------------
 SRV_INST - krbtgt/MINERAL.LOCAL      AES256_CTS_HMAC_SHA1_96     AES256_CTS_HMAC_SHA1_96     True
@@ -7163,16 +7165,14 @@ PS> Get-ADUser -LDAPFilter "(servicePrincipalName=*)" `
 
 SamAccountName ServicePrincipalName                         msDS-SupportedEncryptionTypes
 -------------- --------------------                         ------------------------------
-krbtgt         {kadmin/changepw}                             7
-svc_web        {HTTP/graphite}                                24
-sqlserver      {MSSQLSvc/topaz.mineral.local:1433}             <not set>
+--snip--
 ~~~
 
 *代码清单 14-33：枚举用户服务账户及其 Kerberos 加密类型配置*
 
 本例中，`svc_web` 是 HTTP 服务账户，`sqlserver` 是 SQL 服务账户。`krbtgt` 的 `kadmin/changepw` SPN 不应与普通应用服务账户混为一谈。`msDS-SupportedEncryptionTypes` 是账户支持的加密类型位字段；它记录的是目录中的显式配置，不一定等于 KDC 最终处理后的有效值。若该属性未设置，KDC 会使用域控制器的默认支持类型策略。
 
-代码清单 14-34 请求 SQL 服务票据，并检查返回票据的加密类型。此处仅展示受控实验中如何识别票据属性，不执行密码猜测或导出服务账户密钥。
+代码清单 14-34 请求 SQL 服务票据，并检查返回票据的加密类型。下面的 `AES256_CTS_HMAC_SHA1_96` 是假设目标服务账户已拥有 AES256 密钥、且客户端和 KDC 支持该类型时的示例输出；实际结果应以目标域和服务账户的配置为准。此处仅展示受控实验中如何识别票据属性，不执行密码猜测或导出服务账户密钥。
 
 ~~~
 PS> $creds = New-LsaCredentialHandle -Package "Kerberos" -UseFlag Outbound
