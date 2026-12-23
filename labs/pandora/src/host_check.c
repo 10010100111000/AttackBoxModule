@@ -1,52 +1,81 @@
 #define _POSIX_C_SOURCE 200809L
-#include <arpa/inet.h>
-#include <netinet/in.h>
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/socket.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
-static int check_console(void) {
-    int fd = socket(AF_INET, SOCK_STREAM, 0);
-    if (fd < 0) return -1;
-    struct sockaddr_in address;
-    memset(&address, 0, sizeof(address));
-    address.sin_family = AF_INET;
-    address.sin_port = htons(80);
-    if (inet_pton(AF_INET, "127.0.0.1", &address.sin_addr) != 1) {
-        close(fd);
-        return -1;
+static int safe_query_value(const char *value) {
+    if (value == NULL || value[0] == '\0') return 0;
+    for (const unsigned char *p = (const unsigned char *)value; *p; ++p) {
+        if (!(isalnum(*p) || *p == '_' || *p == '-' || *p == '.')) return 0;
     }
-    if (connect(fd, (struct sockaddr *)&address, sizeof(address)) != 0) {
-        close(fd);
-        return -1;
+    return 1;
+}
+
+static int read_interval(const char *name) {
+    const char *value = getenv(name);
+    if (value == NULL || value[0] == '\0') return 0;
+    char *end = NULL;
+    long parsed = strtol(value, &end, 10);
+    if (end == value || *end != '\0' || parsed < 0 || parsed > 86400) return 0;
+    return (int)parsed;
+}
+
+static int run_host_check(const char *username, const char *password) {
+    char command[2048];
+    int length = snprintf(
+        command,
+        sizeof(command),
+        "/usr/bin/curl 'http://127.0.0.1/pandora_console/include/api.php?op=get&op2=all_agents&return_type=csv&other_mode=url_encode_separator_%%7C&user=%s&pass=%s' > ~/.host_check 2>/dev/null",
+        username,
+        password
+    );
+    if (length < 0 || (size_t)length >= sizeof(command)) {
+        fprintf(stderr, "Host check unsuccessful!\nPlease check your credentials.\nTerminating program!\n");
+        return 1;
     }
-    const char request[] =
-        "GET /pandora_console/ HTTP/1.0\r\n"
-        "Host: pandora.panda.ttp\r\n"
-        "Connection: close\r\n\r\n";
-    (void)send(fd, request, sizeof(request) - 1, 0);
-    char response[128];
-    (void)recv(fd, response, sizeof(response), 0);
-    close(fd);
-    return 0;
+
+    puts("PandoraFMS host check utility");
+    puts("Now attempting to check PandoraFMS registered hosts.");
+    puts("Files will be saved to ~/.host_check");
+    fflush(stdout);
+
+    int status = system(command);
+    if (status != -1 && WIFEXITED(status) && WEXITSTATUS(status) == 0) {
+        puts("Host check successful!");
+        puts("Terminating program!");
+        return 0;
+    }
+
+    puts("Host check unsuccessful!");
+    puts("Please check your credentials.");
+    puts("Terminating program!");
+    return 1;
 }
 
 int main(int argc, char **argv) {
-    const char *username = NULL;
-    const char *password = NULL;
-    for (int i = 1; i + 1 < argc; i++) {
-        if (strcmp(argv[i], "-u") == 0) username = argv[++i];
-        else if (strcmp(argv[i], "-p") == 0) password = argv[++i];
-    }
-    if (username == NULL || password == NULL || username[0] == '\0' || password[0] == '\0') {
-        fprintf(stderr, "usage: host_check -u username -p password\n");
+    if (argc != 5 || strcmp(argv[1], "-u") != 0 || strcmp(argv[3], "-p") != 0) {
+        puts("Ussage: ./host_check -u username -p password.");
+        puts("Two arguments expected.");
         return 2;
     }
-    (void)password;
-    for (;;) {
-        (void)check_console();
-        sleep(60);
+
+    const char *username = argv[2];
+    const char *password = argv[4];
+    if (!safe_query_value(username) || !safe_query_value(password)) {
+        fprintf(stderr, "Host check unsuccessful!\nPlease check your credentials.\nTerminating program!\n");
+        return 2;
     }
+
+    int initial_delay = read_interval("HOST_CHECK_INITIAL_DELAY");
+    int interval = read_interval("HOST_CHECK_INTERVAL");
+    if (initial_delay > 0) sleep((unsigned int)initial_delay);
+
+    do {
+        int result = run_host_check(username, password);
+        if (interval == 0) return result;
+        sleep((unsigned int)interval);
+    } while (1);
 }
