@@ -47,10 +47,10 @@ def recover_bcrypt_password(password_digest: str) -> str:
 
 
 def csrf_token(html: str, cookies=None) -> str:
-    for tag in re.findall(r"<input\\b[^>]*>", html, re.I):
-        if not re.search(r'name=["\\']YII_CSRF_TOKEN["\\']', tag, re.I):
+    for tag in re.findall(r"<input\b[^>]*>", html, re.I):
+        if not re.search(r'name=["\']YII_CSRF_TOKEN["\']', tag, re.I):
             continue
-        match = re.search(r'value=["\\']([^"\\']+)["\\']', tag, re.I)
+        match = re.search(r'value=["\']([^"\']+)["\']', tag, re.I)
         if match:
             return match.group(1)
     if cookies is not None:
@@ -226,13 +226,13 @@ def main() -> None:
     login_page = survey_session.get(login_url, timeout=30)
     require(
         login_page.status_code == 200
-        and re.search(r'<form\\b[^>]*id=["\\']loginform["\\']', login_page.text, re.I)
-        and re.search(r'<input\\b[^>]*name=["\\']user["\\']', login_page.text, re.I)
-        and re.search(r'<input\\b[^>]*name=["\\']password["\\']', login_page.text, re.I),
+        and re.search(r'<form\b[^>]*id=["\']loginform["\']', login_page.text, re.I)
+        and re.search(r'<input\b[^>]*name=["\']user["\']', login_page.text, re.I)
+        and re.search(r'<input\b[^>]*name=["\']password["\']', login_page.text, re.I),
         "LimeSurvey did not render the expected administrator login form: "
         + f"status={login_page.status_code}, url={login_page.url}, "
         + f"cookies={sorted(survey_session.cookies.keys())}, "
-        + f"body={re.sub(r'\\\\s+', ' ', login_page.text[:500])}",
+        + "body=" + " ".join(login_page.text[:500].split()),
     )
     login = survey_session.post(
         login_url,
