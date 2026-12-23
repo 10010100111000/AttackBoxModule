@@ -54,6 +54,16 @@ jobs:
           done
           test "$(docker inspect --format '{{.State.Health.Status}}' pandora-ci)" = healthy
           bash labs/pandora/tests/foundation_smoke.sh pandora-ci
+          mkdir -p "$RUNNER_TEMP"
+          docker run --rm --network container:pandora-ci --add-host pandora.panda.ttp:127.0.0.1 -v "$GITHUB_WORKSPACE/labs/pandora/tests:/tests:ro" -v "$RUNNER_TEMP:/artifacts" mcr.microsoft.com/playwright/python:v1.50.1-noble python /tests/browser_acceptance.py
           docker image inspect pandora-lab:foundation --format 'Image size: {{.Size}} bytes'
           docker stats --no-stream --format 'Memory: {{.MemUsage}} PIDs: {{.PIDs}}' pandora-ci
           docker history --human --no-trunc pandora-lab:foundation | sed -n '1,25p'
+
+      - name: Upload Pandora Console browser acceptance screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pandora-console-foundation-browser
+          path: ${{ runner.temp }}/pandora-console-acceptance.png
+          if-no-files-found: ignore
