@@ -707,7 +707,7 @@ Windows 2000 首次提供了多种 Microsoft 管理控制台（Microsoft Managem
 
 对于当前受支持的 Windows 管理工作站，AD DS 管理工具通过远程服务器管理工具（Remote Server Administration Tools，RSAT）提供。在 Windows Server 上，可使用 `Install-WindowsFeature RSAT-AD-Tools -IncludeAllSubFeature` 安装；在 Windows 10/11 客户端，可通过“设置”中的“可选功能”安装，也可运行 `Add-WindowsCapability -Online -Name Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0`。安装后，ADAC、ADUC、ADSI Edit 和 LDP 等工具是否出现，取决于所安装的组件和系统版本。具体安装方式参见 Microsoft 的 [RSAT 安装说明](https://learn.microsoft.com/en-us/windows-server/administration/install-remote-server-administration-tools)。
 
-ADAC 首次随 Windows Server 2008 R2 引入，Windows Server 2012 对其进行了明显增强。考虑到不同环境中的服务器和管理工作站版本并不一致，本章仍会同时介绍传统 MMC 管理单元（例如 Active Directory 用户和计算机）和 ADAC。需要强调的是，ADAC 并未完全取代 ADUC；两者至今仍并存，且功能覆盖并不完全相同，管理员应根据具体任务选择工具。
+ADAC 首次随 Windows Server 2008 R2 引入，Windows Server 2012 对其进行了明显增强。ADAC 与传统 MMC 管理单元 Active Directory 用户和计算机（ADUC）至今仍并存，两者的功能覆盖不同。本章分别介绍两种工具，并说明各自适用的管理任务。
 
 #### Active Directory 管理中心( Active Directory Administrative Center ,ADAC)
 
