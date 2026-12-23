@@ -6,7 +6,7 @@ summary: 《Active Directory》第2卷介绍 Active Directory 与 DNS 的集成�
 
 与 Windows NT 相比，Active Directory 的一项重要变化是使用域名系统（Domain Name System，DNS）进行名称解析，而不再依赖 Windows Internet Naming Service（WINS）。DNS 是一种基于开放标准、在互联网上广泛部署的命名服务；WINS 则没有获得广泛的行业支持，许多企业网络已经开始考虑淘汰它。
 
-现代 AD DS 的主要服务定位依赖 DNS，而不是 WINS。这并不意味着名称解析基础设施变得简单。从 Windows Server 2025 开始，DC Locator 默认启用 `BlockNetBIOSDiscovery`，阻止回退到 WINS 或 mailslot 的 NetBIOS 定位路径；管理员可以通过 Netlogon 组策略调整这一行为，但 Microsoft 建议保持默认阻止状态。需要区分的是，客户端仍可能接收 NetBIOS 风格的域名，并尝试先将其映射为 DNS 域名；被默认阻止的是基于 NetBIOS 的 DC 发现机制，而不是所有 NetBIOS 名称处理。现有 DNS 环境是否容易适配，取决于组织的 DNS 架构和管理方式。许多组织分别由不同团队负责 DNS 和 Active Directory。团队之间的职责边界、技术选择或协调问题，都可能使双方难以就实施方案达成一致。
+现代 AD DS 使用 DNS 发布和发现域控制器服务，不依赖 WINS。从 Windows Server 2025 开始，DC Locator 默认将 `BlockNetBIOSDiscovery` 设为 `TRUE`，阻止通过 WINS 或 mailslot 执行 NetBIOS 型 DC 发现。客户端仍可接收短 NetBIOS 域名，并先将其映射为 DNS 域名，再执行 DNS 型定位；域名映射与 DC 发现是两个独立步骤。Microsoft 建议保留 NetBIOS 发现阻止策略。现有 DNS 环境的适配方式取决于 DNS 架构和管理流程。许多组织由不同团队分别负责 DNS 与 Active Directory，区域管理权、动态更新授权和记录维护流程需要在两个团队之间明确分工。
 
 > **警告**：Active Directory 本身不需要 WINS；更准确地说，它不依赖 NetBIOS 名称解析。不过，其他系统和技术可能仍然需要 WINS。管理员有时会急于从环境中移除 WINS，但通常而言，继续维护现有 WINS 基础设施的成本，远低于实施整个 WINS 移除项目所需的成本。
 
@@ -647,7 +647,7 @@ Windows Server 2008 引入了 AD 集成区域的后台加载。在此前的实�
 
 允许客户端动态注册 DNS 记录的环境，需要管理这些记录的生命周期。计算机退出网络、重新命名或更改地址后，旧记录可能没有及时删除。少量记录尚可由管理员手动维护，但在包含大量终端的环境中，这种方式很难保证区域数据长期准确。
 
-Windows DNS 通过老化（Aging）与清理（Scavenging）两个相互配合的机制管理过期记录。老化利用时间戳记录动态记录最近一次被允许的更新或刷新时间；清理则按照配置周期检查并删除符合过期条件的记录。Windows DNS 客户端通常会定期尝试刷新主机记录，默认周期约为 24 小时；Netlogon 对 DC Locator 记录的重新注册则有独立的周期，默认约为每小时一次。服务器不一定会为每次刷新写入新的时间戳。
+Windows DNS 通过老化（Aging）与清理（Scavenging）两个机制管理动态记录的生命周期。老化根据记录时间戳判断记录是否过期；清理任务按服务器配置的周期删除符合条件的记录。Windows DNS Client 默认每隔约 24 小时刷新主机记录；Netlogon 默认每隔约 1 小时重新注册 DC Locator 记录。处于无刷新间隔时，单纯的时间戳刷新不会更新记录时间戳；记录数据发生有效变化时，服务器仍会处理相应更新。
 
 无刷新间隔（No-refresh Interval）用于抑制仅改变时间戳而不改变记录数据的刷新，减少不必要的 AD 复制。如果记录内容发生变化，例如主机地址改变，服务器仍可接受符合授权条件的更新。手动创建的静态记录通常具有零时间戳，因此不会因老化被自动清理。管理员也可以清除动态记录的时间戳，使其不再参与清理。
 
@@ -718,7 +718,7 @@ Get-DnsServerZoneAging -Name "contoso.com"
 Start-DnsServerScavenging -Verbose
 ```
 
-这些命令用于检查和执行 DNS 管理操作；在生产环境中，启动清理前应先核对区域老化、服务器清理开关、DHCP 租约和静态记录保护状态。手动启动清理也不一定会立即删除记录：在该服务器至少完成过一次自动清理之前，手动触发可能不会产生预期的删除结果。手动清理不会重置或改变下一轮自动清理的计划时间；应结合 DNS 事件日志中的清理周期事件确认实际执行情况。参见 [Microsoft Learn：DNS aging and scavenging](https://learn.microsoft.com/en-us/windows-server/networking/dns/aging-scavenging)、[DNS scavenging setup](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/dns-scavenging-setup)、[DnsServer Module](https://learn.microsoft.com/en-us/powershell/module/dnsserver/) 和 [DnsClient Module](https://learn.microsoft.com/en-us/powershell/module/dnsclient/)。
+执行清理前，应核对区域老化、服务器清理开关、DHCP 租约和静态记录保护状态。`Start-DnsServerScavenging` 用于手动启动清理周期，不会重置下一轮自动清理的计划时间。清理结果和执行周期可通过 DNS Server 事件日志核实。参见 [Microsoft Learn：DNS aging and scavenging](https://learn.microsoft.com/en-us/windows-server/networking/dns/aging-scavenging)、[DNS scavenging setup](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/dns-scavenging-setup)、[DnsServer Module](https://learn.microsoft.com/en-us/powershell/module/dnsserver/) 和 [DnsClient Module](https://learn.microsoft.com/en-us/powershell/module/dnsclient/)。
 
 ### 8.10. 小结
 
