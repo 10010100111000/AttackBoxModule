@@ -85,4 +85,7 @@ if [ -x /etc/init.d/pandora_server ]; then /etc/init.d/pandora_server start; fi
 /usr/sbin/snmpd -f -Lo -C -c /etc/snmp/snmpd.conf >/var/log/pandora/snmpd.log 2>&1 &
 /usr/local/bin/host_check -u daniel -p "$DANIEL_PASSWORD" >/var/log/pandora/host_check.log 2>&1 &
 
+if [ "${1:-}" = "apache2-foreground" ]; then
+    exec setpriv --no-new-privs "$@"
+fi
 exec "$@"
