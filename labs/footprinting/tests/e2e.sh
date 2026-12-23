@@ -133,7 +133,14 @@ if ! grep -Eq '2049/tcp[[:space:]]+open' <<<"$nfs_scan"; then
   echo "NFS service port 2049/tcp is not reachable." >&2
   exit 1
 fi
-nfs_rpc="$(rpcinfo -p "$HOST" 2>&1)" || {
+nfs_host="$(getent ahostsv4 "$HOST" | awk 'NR == 1 { print $1; exit }')"
+if [ -z "$nfs_host" ]; then
+  printf 'Unable to resolve target hostname %s to an IPv4 address for RPC/NFS tools.\n' "$HOST" >&2
+  exit 1
+fi
+echo "NFS RPC target resolved to $nfs_host"
+
+nfs_rpc="$(rpcinfo -p "$nfs_host" 2>&1)" || {
   printf 'Remote rpcinfo failed:\n%s\n' "$nfs_rpc" >&2
   exit 1
 }
@@ -142,7 +149,7 @@ grep -Eq '100003[[:space:]]+3[[:space:]]+tcp[[:space:]]+2049' <<<"$nfs_rpc"
 grep -Eq '100005[[:space:]]+3[[:space:]]+tcp[[:space:]]+2049' <<<"$nfs_rpc"
 echo "PASS NFS: RPC and NFSv3 service identification"
 
-nfs_exports="$(showmount -e "$HOST" 2>&1)" || {
+nfs_exports="$(showmount -e "$nfs_host" 2>&1)" || {
   printf 'NFS Export enumeration failed:\n%s\n' "$nfs_exports" >&2
   exit 1
 }
@@ -152,8 +159,8 @@ grep -Fq "/srv/nfs/legacy" <<<"$nfs_exports"
 echo "PASS NFS: exported share enumeration"
 
 mkdir -p "$tmp/nfs-public" "$tmp/nfs-legacy"
-mount -v -t nfs -o vers=3,proto=tcp,nolock,port=2049,mountport=2049 "$HOST:/srv/nfs/public" "$tmp/nfs-public"
-mount -v -t nfs -o vers=3,proto=tcp,nolock,port=2049,mountport=2049 "$HOST:/srv/nfs/legacy" "$tmp/nfs-legacy"
+mount -v -t nfs -o vers=3,proto=tcp,nolock,port=2049,mountport=2049 "$nfs_host:/srv/nfs/public" "$tmp/nfs-public"
+mount -v -t nfs -o vers=3,proto=tcp,nolock,port=2049,mountport=2049 "$nfs_host:/srv/nfs/legacy" "$tmp/nfs-legacy"
 grep -Fq "Northstar NFS public export" "$tmp/nfs-public/readme.txt"
 grep -Fq "$NFS_FLAG" "$tmp/nfs-legacy/root-only.txt"
 echo "PASS NFS: mount exports and read root-owned data exposed by no_root_squash"

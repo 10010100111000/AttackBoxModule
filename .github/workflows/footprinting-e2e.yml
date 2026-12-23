@@ -56,7 +56,7 @@ jobs:
         if: failure()
         run: |
           docker logs footprinting-target || true
-          docker exec footprinting-target sh -c 'tail -n 120 /var/log/apache2/error.log' || true
+          docker exec footprinting-target supervisorctl -c /etc/supervisor/conf.d/footprinting.conf status || true
       - name: Cleanup
         if: always()
         run: |
