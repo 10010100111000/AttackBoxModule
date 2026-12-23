@@ -9,7 +9,8 @@ BASE = os.environ.get("HEAL_BASE_URL", "http://heal.ttp")
 def main():
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
-        page = browser.new_page(accept_downloads=True)
+        context = browser.new_context(accept_downloads=True)
+        page = context.new_page()
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
 
@@ -68,7 +69,7 @@ def main():
             raise AssertionError("Resume export did not produce a valid PNG")
 
         survey_url = "http://take-survey.heal.ttp/index.php/552933?lang=en"
-        survey_page = page.context.new_page()
+        survey_page = context.new_page()
         survey_page.goto(BASE, wait_until="domcontentloaded", timeout=60000)
         survey_page.get_by_role("link", name="Survey").click()
         survey_page.wait_for_url(survey_url, timeout=30000)
