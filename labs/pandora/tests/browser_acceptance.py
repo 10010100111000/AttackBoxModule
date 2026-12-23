@@ -37,8 +37,51 @@ def main() -> None:
         page.goto(BASE + '/index.php?sec=estado&sec2=operation/agentes/estado_agente', wait_until='domcontentloaded')
         assert 'pandora-core' in page.locator('body').inner_text(), 'agent inventory did not render seeded agents'
 
-        page.goto(BASE + '/index.php?sec=eventos&sec2=operation/events/events', wait_until='domcontentloaded')
-        assert WEB_FLAG in page.locator('body').inner_text(), 'Web Flag event is not visible in the Events UI'
+        event_ajax = []
+
+        def capture_event_response(response):
+            request = response.request
+            post_data = request.post_data or ''
+            if request.resource_type in ('xhr', 'fetch') and (
+                'operation/events/events' in request.url or 'get_events' in post_data
+            ):
+                try:
+                    payload = response.text()
+                except Exception as error:
+                    payload = f'<response body unavailable: {error}>'
+                event_ajax.append({
+                    'url': request.url,
+                    'method': request.method,
+                    'post_data': post_data[:2000],
+                    'status': response.status,
+                    'body': payload[:8000],
+                })
+
+        page.on('response', capture_event_response)
+        with page.expect_response(
+            lambda response: response.request.resource_type in ('xhr', 'fetch')
+            and (
+                'operation/events/events' in response.request.url
+                or 'get_events' in (response.request.post_data or '')
+            ),
+            timeout=20000,
+        ) as event_response_info:
+            page.goto(BASE + '/index.php?sec=eventos&sec2=operation/events/events', wait_until='domcontentloaded')
+
+        event_response = event_response_info.value
+        print('EVENT AJAX STATUS:', event_response.status)
+        print('EVENT AJAX BODY:', event_response.text()[:8000])
+        page.wait_for_function(
+            """(flag) => {
+                const body = document.querySelector('#events tbody');
+                return !!body && body.innerText.includes(flag);
+            }""",
+            arg=WEB_FLAG,
+            timeout=15000,
+        )
+        event_table = page.locator('#events tbody').inner_text()
+        print('EVENT TABLE ROWS:', event_table[:6000])
+        assert WEB_FLAG in event_table, 'Web Flag event is not visible in the rendered Events table'
         assert page.locator('select[name="response_id"] option[value="1"]').count() == 1, 'original Ping to host event response is missing'
 
         page.goto(BASE + '/index.php?sec=reporting&sec2=operation/reporting/reporting_viewer&id=1', wait_until='domcontentloaded')
