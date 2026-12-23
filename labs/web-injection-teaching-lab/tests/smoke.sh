@@ -3,7 +3,8 @@ set -eu
 
 BASE_URL="${BASE_URL:-http://127.0.0.1}"
 COOKIE_JAR="$(mktemp)"
-trap 'rm -f "$COOKIE_JAR"' EXIT
+INJECTION_BODY="$(mktemp)"
+trap 'rm -f "$COOKIE_JAR" "$INJECTION_BODY"' EXIT
 
 echo 'Checking health endpoint'
 response="$(curl --fail --silent --show-error "$BASE_URL/health.php")"
@@ -59,17 +60,19 @@ if [ -n "${SMOKE_IMAGE:-}" ]; then
 
     if [ -n "${CONTAINER_NAME:-}" ]; then
         echo 'Checking isolated image-processing command-injection behavior'
-        injection_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+        injection_status="$(curl --silent --show-error --output "$INJECTION_BODY" --write-out '%{http_code}' \
             --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
             --form 'name=USB-C Docking Station' \
             --form 'sku=NS-DOCK-08' \
             --form 'category=Accessories' \
             --form 'price=89.00' \
             --form 'description=Image processing security regression test' \
-            --form "image=@${SMOKE_IMAGE};filename=\$(touch /tmp/lab-command-injection-proof).png" \
+            --form "image=@${SMOKE_IMAGE};filename=\$(touch\${IFS}\${PWD}/lab-command-injection-proof).png" \
             "$BASE_URL/admin/product-edit.php?id=1")"
-        test "$injection_status" = "302"
-        docker exec "$CONTAINER_NAME" test -f /tmp/lab-command-injection-proof
+        test "$injection_status" = "200"
+        grep -Fq 'could not be processed' "$INJECTION_BODY"
+        marker_path="$(docker exec "$CONTAINER_NAME" find /var/www/html /tmp -type f -name lab-command-injection-proof -print -quit)"
+        test -n "$marker_path"
     fi
 fi
 
