@@ -489,6 +489,16 @@ def main():
         policy = run(edwards, "sudo -l")
         assert "/app/config_test.json" in policy and "sudoedit" in policy, policy
 
+        # Agile's original root trigger is the global interactive-shell startup,
+        # not a cron command that directly sources the virtualenv. Root's
+        # periodic login shell loads /etc/profile -> /etc/bash.bashrc.
+        bashrc = run(edwards, "cat /etc/bash.bashrc")
+        assert "source /app/venv/bin/activate" in bashrc, bashrc
+        root_cron = run(edwards, "cat /etc/cron.d/socket-agile-root")
+        assert "/bin/bash -lic true" in root_cron, root_cron
+        runner_cron = run(edwards, "cat /etc/cron.d/socket-agile-runner")
+        assert "runner /bin/bash /app/test_and_update.sh" in runner_cron, runner_cron
+
         editor_script = r'''#!/usr/bin/python3
 import sys
 for candidate in sys.argv[1:]:
