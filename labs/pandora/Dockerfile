@@ -43,7 +43,7 @@ RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/source
       libonig-dev libzip-dev libcurl4-openssl-dev libxml2-dev libgettextpo-dev \
       librrds-perl libdbi-perl libdbd-mysql-perl libnetaddr-ip-perl libxml-simple-perl \
       libxml-twig-perl libjson-perl libgeo-ip-perl libsocket6-perl libio-socket-inet6-perl \
-      libhtml-parser-perl libtime-hires-perl perl openssl \
+      libhtml-parser-perl libtime-hires-perl libwww-perl libnet-snmp-perl libio-socket-ssl-perl perl openssl \
  && docker-php-ext-configure gd --with-freetype-dir=/usr/include/ --with-jpeg-dir=/usr/include/ \
  && docker-php-ext-install -j2 gd ldap snmp mysqli zip mbstring curl gettext calendar \
  && php -v | grep -F 'PHP 7.2.34' \
@@ -70,7 +70,9 @@ COPY flags/root.txt /root/root.txt
 RUN set -eux; \
     groupadd --gid 1000 matt; useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash matt; \
     groupadd --gid 1001 daniel; useradd --uid 1001 --gid 1001 --create-home --shell /bin/bash daniel; \
+    groupadd --gid 1002 pandora; useradd --uid 1002 --gid 1002 --create-home --shell /usr/sbin/nologin pandora; \
     mkdir -p /run/sshd /run/mysqld /var/log/pandora /var/lib/pandora /root/.backup /home/matt/.ssh /etc/pandora; chown www-data:matt /var/lib/pandora; chmod 0770 /var/lib/pandora; \
+    chmod 0755 /opt/pandora-source/pandora_server/pandora_server_installer; cd /opt/pandora-source/pandora_server && ./pandora_server_installer --force --no-tentacle; \
     chown -R matt:matt /var/www/pandora /home/matt; chmod 0700 /home/matt/.ssh; \
     gcc -O2 -Wall -Wextra -Werror -o /usr/local/bin/host_check /opt/pandora-build/host_check.c; \
     gcc -O2 -Wall -Wextra -Werror -o /usr/bin/pandora_backup /opt/pandora-build/pandora_backup.c; \
