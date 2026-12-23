@@ -4735,7 +4735,7 @@ PS> New-ItemProperty -Name "LocalAccountTokenFilterPolicy" -Value 1
 
 在正常的 NTLMv2 交换中，客户端不会把明文密码或 NT 哈希直接发送给服务器；它发送的是由账户凭据、服务器质询和客户端随机数共同计算出的响应。不过，这并不意味着捕获响应没有风险：攻击者可以离线猜测密码并重新计算响应进行比对；如果取得 NT 哈希，也可能将其作为可复用的认证材料用于特定的传递哈希攻击。下面使用 PowerShell 分步计算 NTLMv2 响应和 MIC。需要准备账户密码，以及 CHALLENGE 和 AUTHENTICATE 认证令牌。
 
-我们还需要一个函数来计算一组字节的MD5 HMAC。MD5 HMAC是一种带密钥的加密哈希算法，常用于对数据进行签名，以便验证其完整性。我们将在派生过程中多次使用此函数，该函数定义在代码清单 13-6中。
+我们还需要一个函数来计算一组字节的 HMAC-MD5。HMAC 是基于哈希函数构造的消息认证码（MAC），用于验证数据是否被篡改以及是否由持有相应密钥的一方生成；它不是公钥数字签名。我们将在派生过程中多次使用此函数，该函数定义在代码清单 13-6中。
 
 ```
 PS> function Get-Md5Hmac {
@@ -4811,7 +4811,7 @@ PS> $proof | Out-HexDump
 
 服务器或域控制器会根据账户的 `ResponseKeyNT` 和收到的挑战数据重新计算 `NTProofStr`，并与客户端响应的前 16 字节比较；域账户的验证通常由域控制器完成。验证成功后，域控制器还会返回 `SessionBaseKey`，供目标服务器建立后续安全上下文。参见 [MS-NLMP：NTLM v2 Authentication](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/5e550938-91d4-459f-b67d-75d70009e3f3)。
 
-响应验证与消息完整性保护是两个不同步骤。`NTProofStr` 用于证明客户端掌握相应凭据并绑定本次质询；MIC 则保护 NEGOTIATE、CHALLENGE 和 AUTHENTICATE 三条握手消息免遭篡改。下面通过代码清单 13-9 计算 MIC。
+响应验证与消息完整性保护是两个不同步骤。`NTProofStr` 用于证明客户端掌握相应凭据并绑定本次质询；MIC 则在协议要求时保护 NEGOTIATE、CHALLENGE 和 AUTHENTICATE 三条握手消息免遭篡改。MIC 字段并非在每个 AUTHENTICATE_MESSAGE 中都无条件出现：NTLMv2 通过 TargetInfo 中 `MsvAvFlags` 的 `0x00000002` 位表示客户端提供了 MIC。下面通过代码清单 13-9 计算本例中的 MIC。
 
 ```
 PS> function Get-Mic {
@@ -5129,7 +5129,7 @@ F3 FA 3A E0 8D F7 EE 34 75 C5 00 9F BF 77 0E E1
 
 #### 目标名称
 
-目标服务绑定（Service Binding）要求客户端在认证上下文中提供其希望访问的服务主体名称（SPN），并由服务端将客户端提供的名称与本服务预期的名称及策略进行比较。NTLMv2 将该名称放在 `MsvAvTargetName` AV_PAIR 中；它属于 AUTHENTICATE_MESSAGE 中受 MIC 保护的 NTLMv2 客户端挑战数据，因此攻击者不能在不知道会话密钥的情况下任意修改它。
+目标服务绑定（Service Binding）要求客户端在认证上下文中提供其希望访问的服务主体名称（SPN），并由服务端将客户端提供的名称与本服务预期的名称及策略进行比较。NTLMv2 将该名称放在 `MsvAvTargetName` AV_PAIR 中；它属于 AUTHENTICATE_MESSAGE 中的 NTLMv2 客户端挑战数据，并由 `NTProofStr` 的 HMAC 计算绑定到本次服务器质询。若同时存在 MIC，MIC 还会保护整个认证消息序列。攻击者不能在不知道相应密钥材料的情况下任意修改该目标信息。
 
 例如，客户端可以为 HTTP 服务提供 `HTTP/app.example.test`。如果认证被转发到一个预期服务为 `CIFS/fileserver.example.test` 的 SMB 服务，服务绑定检查就可以发现目标 SPN 与当前服务不一致，并拒绝认证。这里比较的是服务主体名称，不是简单比较 TCP 连接的 IP 地址或 DNS 字符串。
 
