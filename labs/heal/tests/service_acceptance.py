@@ -122,6 +122,21 @@ def main():
         + repr(runtime_versions),
     )
 
+    test_database = "/home/ralph/resume_api/storage/test.sqlite3"
+    test_schema = run(
+        "docker", "exec", CONTAINER, "sqlite3", test_database,
+        "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('users','token_blacklists');",
+    )
+    test_users = run("docker", "exec", CONTAINER, "sqlite3", test_database, "SELECT COUNT(*) FROM users;")
+    test_blacklists = run("docker", "exec", CONTAINER, "sqlite3", test_database, "SELECT COUNT(*) FROM token_blacklists;")
+    require(test_schema == "2", "Rails test.sqlite3 does not contain the original schema")
+    require(test_users == "0" and test_blacklists == "0", "Rails test.sqlite3 must remain empty and unseeded")
+
+    image_renderer = run("docker", "exec", CONTAINER, "wkhtmltoimage", "--version")
+    require("0.12.6" in image_renderer, "IMGKit wkhtmltoimage runtime is not the Jammy 0.12.6 binary")
+    xvfb_process = run("docker", "exec", CONTAINER, "pgrep", "-af", "Xvfb")
+    require(bool(xvfb_process), "Rails IMGKit renderer has no active virtual X display")
+
     php_version = run("docker", "exec", CONTAINER, "php", "-r", "echo PHP_VERSION;")
     require(php_version.startswith("8.1."), "LimeSurvey PHP runtime is not PHP 8.1")
     fpm_process = run("docker", "exec", CONTAINER, "pgrep", "-x", "php-fpm8.1")
@@ -144,7 +159,21 @@ def main():
     survey_session = requests.Session()
     survey = survey_session.get("http://127.0.0.1/", headers={"Host": "take-survey.heal.ttp"}, timeout=30)
     require(homepage.status_code == 200 and "Fast Resume Builder" in homepage.text, "Frontend HTTP host failed")
-    require(api.status_code == 200 and "Rails version" in api.text, "Rails API HTTP host failed")
+    require(
+        api.status_code == 200
+        and "Rails version" in api.text
+        and "Ruby version" in api.text,
+        "Rails API did not render the native Rails welcome page",
+    )
+    rails_info = requests.get(
+        "http://127.0.0.1/rails/info/properties",
+        headers={"Host": "api.heal.ttp"},
+        timeout=20,
+    )
+    require(
+        rails_info.status_code == 200 and "development" in rails_info.text,
+        "Rails development info route was not available",
+    )
     require(survey.status_code == 200 and "LimeSurvey" in survey.text, "LimeSurvey HTTP host failed")
     survey_cookie_names = set(survey_session.cookies.keys())
     require(
