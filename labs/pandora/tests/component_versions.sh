@@ -11,5 +11,5 @@ apache2ctl -M 2>/dev/null | grep -F mpm_itk
 apache2ctl -L 2>/dev/null | grep -F EnableCapabilities
 apache2ctl -L 2>/dev/null | grep -F LimitUIDRange
 apache2ctl -L 2>/dev/null | grep -F LimitGIDRange
-dpkg-query -W -f='${Version}' libapache2-mpm-itk
+printf '%s\n' "$(dpkg-query -W -f='${Version}' libapache2-mpm-itk)"
 echo 'PASS: Pandora source and runtime component versions are pinned'
