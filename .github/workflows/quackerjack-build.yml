@@ -108,8 +108,11 @@ jobs:
           docker exec quackerjack-smoke rpcinfo -p 127.0.0.1
           docker exec quackerjack-smoke bash -lc 'ss -lnt | grep -E ":(21|22|80|111|139|445|3306|8081)( |$)"'
 
+      - name: Verify the original CVE-2020-10879 source path is preserved
+        run: python3 labs/quackerjack/tests/verify_cve_2020_10879_source.py
+
       # Historical regression only: this harness uses CVE-2020-10221 and docker exec for local Flag reads.
-      # It is not the canonical CVE-2020-10879 external player-path acceptance; catalog status remains pending.
+      # It is not the canonical CVE-2020-10879 external player-path acceptance.
       - name: Run historical template-RCE regression (not canonical player-path E2E)
         run: bash labs/quackerjack/tests/e2e.sh
 
