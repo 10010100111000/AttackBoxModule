@@ -315,7 +315,7 @@ Microsoft 的组策略设计指南建议将 OU 层次结构控制在 10 层以�
 
 ##### 限制跨域链接
 
-GPO 可以链接到另一个受信任域中的站点、域或 OU。例如，管理员可以将 `mycorp.com` 域中保存的 GPO 链接到 `child.mycorp.com` 域中的 OU。该操作要求具备目标目录位置的 GPO 链接权限，并且客户端能够访问 GPO 所在域的目录服务和 SYSVOL。
+GPO 可以链接到同一林中另一个域的站点、域或 OU。例如，管理员可以将 `mycorp.com` 域中保存的 GPO 链接到 `child.mycorp.com` 域中的 OU。该操作要求具备目标目录位置的 GPO 链接权限，并且客户端能够访问 GPO 所在域的目录服务和 SYSVOL。GPMC 不支持将一个林中的 GPO 链接到另一个林的目录位置。
 
 跨域链接会引入对源域 DC、DNS、信任和 SYSVOL 网络路径的依赖。`child.mycorp.com` 的客户端应用来自 `mycorp.com` 的 GPO 时，必须能够读取源域中的 GPC 和 GPT；跨 WAN 访问会增加策略获取延迟，并扩大故障排查范围。需要在多个域使用相同策略时，应在各域分别创建 GPO，并通过 GPMC 备份/导入或其他受支持的配置复制流程分发设置，而不是让远程客户端长期依赖源域的 SYSVOL。
 
@@ -379,7 +379,7 @@ Difference-in-milliseconds = Total-speed / 3
 Kbps-value = 32000 / Difference-in-milliseconds
 ```
 
-原算法会重复测量三次，并取每次大数据包与基准探测之间的时间差平均值。它将每次探测视为两个方向各传输 2 KB，再换算为 Kbps。按该算法，平均时间差为 64 ms 时，估算值约为 500 Kbps。原稿中将已经以 bit 表示的 16,384 再乘以 8，并将结果除以 1,024 的换算方式不正确，会产生错误的带宽估算。该 ICMP 算法只用于理解旧版 Windows 行为，不应套用于现代客户端。
+旧版算法重复测量三次，取每次 2 KB Echo 请求与基准探测之间的时间差平均值。Echo Reply 会返回相同大小的数据，因此每轮往返按两个方向各传输 2 KB 计算，总计 4 KB。按十进制单位换算，4 KB × 1,000 ms/s × 8 bit/byte = 32,000 Kbit·ms/s，因此估算链路速度为 `32,000 / 平均时间差（ms）` Kbps。平均时间差为 64 ms 时，估算值为 500 Kbps。该算法只用于理解 Windows 2000、Windows XP 和 Windows Server 2003 的历史实现，不适用于现代客户端。参见 [Microsoft：Windows Server 2003 Deployment Kit—Designing a Managed Environment](https://www.microsoft.com/en-us/download/details.aspx?id=13750) 和 [MS-GPOL：Appendix A—Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/464c123c-a6f3-4c90-8194-9a58c96d6b41)。
 
 从 Windows Vista 和 Windows Server 2008 开始，Group Policy 改用网络位置感知（Network Location Awareness，NLA）服务，根据客户端与 DC 之间的正常网络流量估算链路速度，不再依赖旧版 ICMP 探测算法。微软的 [MS-GPOL 产品行为说明](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/464c123c-a6f3-4c90-8194-9a58c96d6b41)明确区分了旧版系统使用 ICMP，以及较新系统通过 NLA 估算链路速度的行为。
 
