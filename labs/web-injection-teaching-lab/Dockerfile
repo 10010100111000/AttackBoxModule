@@ -25,6 +25,7 @@ COPY public/ /var/www/html/public/
 COPY seed/ /opt/web-injection-lab/seed/
 COPY scripts/entrypoint.sh /usr/local/bin/web-injection-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/web-injection-healthcheck
+COPY scripts/reset-lab.sh /usr/local/bin/web-injection-reset
 
 RUN set -eux; \
     a2dissite 000-default; \
@@ -35,7 +36,8 @@ RUN set -eux; \
     chown -R www-data:www-data /var/lib/web-injection-lab \
       /var/www/html/public/uploads; \
     chmod 0755 /usr/local/bin/web-injection-entrypoint \
-      /usr/local/bin/web-injection-healthcheck; \
+      /usr/local/bin/web-injection-healthcheck \
+      /usr/local/bin/web-injection-reset; \
     find /var/www/html/app /var/www/html/public -type f -name '*.php' -print0 \
       | xargs -0 -n1 php -l; \
     apache2ctl -t

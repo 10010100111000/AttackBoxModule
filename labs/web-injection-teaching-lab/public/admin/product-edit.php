@@ -75,8 +75,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if (!move_uploaded_file($temporaryPath, $sourcePath)) {
                         $error = 'The uploaded image could not be stored.';
                     } else {
-                        // Intentional lab flaw: the source path is escaped, but the
-                        // user-influenced output path is interpolated inside double quotes.
                         $command = '/usr/bin/convert -strip -thumbnail 640x480 '
                             . escapeshellarg($sourcePath) . ' "' . $thumbnailPath . '" 2>&1';
                         $convertOutput = [];

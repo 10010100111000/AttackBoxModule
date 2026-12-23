@@ -13,7 +13,6 @@ lab_render_header('Help Center');
     </div>
     <div class="col-md-9">
         <?php
-        // Intentional lab flaw: the help view is selected from the request and included as PHP.
         include APP_ROOT . '/views/help/' . $view;
         ?>
     </div>

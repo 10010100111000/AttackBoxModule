@@ -9,8 +9,6 @@ $submittedCode = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $submittedCode = isset($_POST['code']) && is_scalar($_POST['code']) ? trim((string) $_POST['code']) : '';
-
-    // Intentional PHP 7.4 teaching flaw: the numeric legacy code is compared loosely.
     if ($submittedCode == $legacyCoupon['code']) {
         $applied = true;
         $message = $legacyCoupon['label'] . ' applied: ' . (int) $legacyCoupon['discount_percent'] . '% off.';
