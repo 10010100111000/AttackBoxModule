@@ -982,7 +982,7 @@ VMGenID 用于标识虚拟机的状态世代。Hypervisor 在快照恢复、虚�
 >
 > VM 中当前的生成 ID(新值): 10595675270371099562
 >
-VMGenID 变化后，AD DS 会检测到虚拟机状态世代发生变化，并启动自动保护流程，包括更换 Invocation ID、使现有 RID 池失效，以及对 AD DS 和 SYSVOL 执行非权威重新同步。需要特别强调：**这项保护机制不是使用虚拟机快照备份或恢复域控制器的许可**。Microsoft 明确建议不要通过恢复 VM 快照来还原虚拟化 DC；受支持的目录恢复方式是使用能够识别 AD DS 的备份应用创建的系统状态备份。VMGenID 安全还原的作用，是在快照回退、导入或实时迁移等意外状态变化发生时，尽量避免 DC 因沿用旧 Invocation ID 和 USN 而被隔离或产生 USN 回滚。它不会找回快照之后、尚未从该 DC 复制到其他 DC 的更改；这些更改会永久丢失。事件 2170 记录检测到 Generation ID 变化，属于预期保护流程的警告事件，并不表示可以把快照恢复作为常规运维方案。参见 [Microsoft Learn：虚拟化域控制器部署与配置](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration) 和 [虚拟化域控制器疑难解答](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/virtual-dc/virtualized-domain-controller-troubleshooting)。
+VMGenID 变化后，AD DS 会更换 Invocation ID、使现有 RID 池失效，并对 AD DS 和 SYSVOL 执行非权威重新同步。**VMGenID 保护不是虚拟机快照备份或恢复方式。**Microsoft 不支持通过恢复 VM 快照还原虚拟化 DC；受支持的目录恢复方式是使用 AD DS 感知备份应用创建的系统状态备份。VMGenID 安全还原用于处理快照回退、虚拟机导入和受支持迁移引起的状态世代变化，避免 DC 沿用旧 Invocation ID 和 USN。该流程不会恢复快照之后尚未复制到其他 DC 的目录更改；这些更改随回退永久丢失。事件 2170 表示 AD DS 检测到 Generation ID 变化，是该保护流程的预期警告事件。参见 [Microsoft Learn：虚拟化域控制器部署与配置](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration) 和 [虚拟化域控制器疑难解答](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/virtual-dc/virtualized-domain-controller-troubleshooting)。
 
 AD DS 会在内存中保存当前 VMGenID，并将其记录在该域控制器计算机对象的本地非复制属性 `msDS-GenerationId` 中。DC 在启动期间以及提交目录数据库更改之前，会将保存的值与 Hypervisor 提供的当前 VMGenID 进行比较。如果检测到值发生变化，域控制器会执行以下保护步骤：
 
@@ -1803,11 +1803,11 @@ Windows Server 2012 之前的系统使用 Active Directory 用户和计算机（
 
 ### 9.4. 小结
 
-在本章中，我们重点介绍了如何部署域控制器( Domain Controller ，DC)、域控制器的虚拟化，以及只读域控制器( Read-Only Domain Controller ，RODC)。部署域控制器是构建 Active Directory 安装环境以及林( Forest )迭代生命周期中的关键步骤，因为随着 Windows 新版本的发布，组织会将 Active Directory 升级到最新版本。
+本章介绍可写域控制器和 RODC 的部署、虚拟化安全还原、虚拟 DC 克隆及分支机构运行模型。部署 DC 时，必须完成 AD DS 角色安装、目录提升、DNS 与站点配置，并验证数据库、事务日志和 SYSVOL 的存储布局。
 
-多年来，域控制器虚拟化一直是 AD 管理中的重要议题。Windows Server 2012 引入 VM-Generation ID 后，运行在兼容 Hypervisor 上的 DC 可以识别受支持的虚拟机状态世代变化，并通过重置 Invocation ID、丢弃旧 RID 池等机制降低 USN 回滚风险。这是意外状态变化时的保护机制，不代表可以使用 VM 快照作为域控制器的常规备份或恢复方式；Microsoft 建议使用支持 AD DS 的备份应用创建系统状态备份。满足先决条件时，还可以使用受支持的 DC 克隆流程扩展虚拟化 AD 基础设施。
+虚拟化 DC 依赖 VM-Generation ID 识别虚拟机状态世代变化。检测到变化后，AD DS 会重置 Invocation ID、丢弃旧 RID 池，并对 AD DS 和 SYSVOL 执行非权威重新同步，以降低 USN 回滚风险。该机制不替代 AD DS 感知的系统状态备份，也不允许将 VM 快照作为常规恢复手段。满足 PDC Emulator、VMGenID、克隆授权和应用程序兼容性条件后，可以使用虚拟 DC 克隆流程创建具有独立身份的新 DC。
 
-RODC 是 Active Directory 的一项重要功能，在许多组织的 Active Directory 部署中发挥着关键作用。对于位于物理位置不安全（例如分支机构）的域控制器，RODC 可缓解 Active Directory 所面临的关键安全风险。在本章中，我们探讨了 RODC 与可写域控制器之间的行为差异。
+RODC 为物理安全较弱的分支机构和外围网络提供只读目录服务。其目录写入由可写 DC 执行，密码复制策略控制本地缓存的账户秘密，独立的 `krbtgt_<编号>` 密钥隔离各台 RODC 的 Kerberos TGT。部署和运维 RODC 时，必须同时规划离线登录所需的用户、计算机和服务账户缓存，以及本地管理员委派和 WAN 故障处理。
 
 **相关章节**：域控制器所在站点、站点链接及 AD DS 复制拓扑的设计，参见[《Active Directory》第 1 卷第 6 章：站点拓扑与 Active Directory 复制](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC1%E5%8D%B7%EF%BC%9A%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80%EF%BC%89.md)；域控制器恢复与升级维护，参见[《Active Directory》第 4 卷第 18、19 章](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC4%E5%8D%B7%EF%BC%9A%E6%9D%83%E9%99%90%E5%AE%A1%E6%A0%B8%E4%B8%8E%E8%BF%90%E7%BB%B4%E7%BB%B4%E6%8A%A4%EF%BC%89.md)。
 
