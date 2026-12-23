@@ -55,8 +55,8 @@ passed = inventory.split("## 已通过 E2E（统一或 Lab 专用）", 1)[1].spl
 pending = inventory.split("## 其余 main Lab", 1)[1]
 assert "| Shoppy |" in passed
 assert "| Shoppy |" not in pending
-shoppy_pending_rows = [line for line in pending.splitlines() if line.startswith("| Shoppy |")]
-assert len(shoppy_pending_rows) == 1 and "| pending |" in shoppy_pending_rows[0]
+shoppy_passed_rows = [line for line in passed.splitlines() if line.startswith("| Shoppy |")]
+assert len(shoppy_passed_rows) == 1 and "51290894524" in shoppy_passed_rows[0]
 
 coverage = (root / "docs/LAB_SKILL_COVERAGE.md").read_text(encoding="utf-8")
 shoppy_rows = [line for line in coverage.splitlines() if line.startswith("| **shoppy** |")]
