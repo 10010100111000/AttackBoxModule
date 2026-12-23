@@ -494,13 +494,15 @@ instanceType: 5
 ```
 
 
+`ldifde` 的 `-s` 参数只指定服务器名，端口必须通过 `-t` 指定。普通 LDAP 通常使用 389，LDAPS 通常使用 636；命令中应分别写为 `-s <server> -t <ldap_port>` 和 `-s <server> -t <ldaps_port>`，不能把端口拼接到 `-s` 的服务器名中。
+
 创建 LDIF 文件后，运行以下命令：
 
 
 
 
 ```
-> ldifde -i -f create_app_parts.ldf -s <server>:<ldap_port>
+> ldifde -i -f create_app_parts.ldf -s <server> -t <ldap_port>
 ```
 
 
@@ -543,7 +545,7 @@ objectClass: container
 
 
 ```
-> ldifde -i -f create_containers.ldf -s <server>:<ldap_port>
+> ldifde -i -f create_containers.ldf -s <server> -t <ldap_port>
 ```
 
 #### 创建用户
@@ -602,7 +604,7 @@ userPassword: SecureInitialPassword1!
 
 
 ```
-> ldifde -i -f create_users.ldf -s <server>:<ldaps_port>
+> ldifde -i -f create_users.ldf -s <server> -t <ldaps_port>
 ```
 
 
@@ -654,7 +656,7 @@ userPrincipalName: joeproxy
 
 
 ```
-> ldifde -i -f create_userproxies.ldf -s <server>:<ldap_port>
+> ldifde -i -f create_userproxies.ldf -s <server> -t <ldap_port>
 ```
 
 
@@ -715,7 +717,7 @@ deleteoldrdn: 1
 
 
 ```
-> ldifde -i -f rename_users.ldf -s <server>:<ldap_port>
+> ldifde -i -f rename_users.ldf -s <server> -t <ldap_port>
 ```
 
 
@@ -751,7 +753,7 @@ objectClass: group
 
 
 ```
-> ldifde -i -f create_groups.ldf -s <server>:<ldap_port>
+> ldifde -i -f create_groups.ldf -s <server> -t <ldap_port>
 ```
 
 
@@ -801,7 +803,7 @@ member: CN=Administrators,CN=Roles,CN=AddressBook
 
 
 ```
-> ldifde -i -f add_users.ldf -s <server>:<ldap_port>
+> ldifde -i -f add_users.ldf -s <server> -t <ldap_port>
 ```
 
 #### 从组中删除成员
@@ -844,7 +846,7 @@ member: CN=Administrators,CN=Roles,CN=AddressBook
 
 
 ```
-> ldifde -i -f remove_users.ldf -s <server>:<ldap_port>
+> ldifde -i -f remove_users.ldf -s <server> -t <ldap_port>
 ```
 
 
@@ -879,7 +881,7 @@ changetype: delete
 
 
 ```
-> ldifde -i -f remove_objs.ldf -s <server>:<ldap_port>
+> ldifde -i -f remove_objs.ldf -s <server> -t <ldap_port>
 ```
 
 
@@ -907,7 +909,7 @@ changetype: delete
 
 
 ```
-> ldifde -i -f remove_app_part.ldf -s <server>:<ldap_port>
+> ldifde -i -f remove_app_part.ldf -s <server> -t <ldap_port>
 ```
 
 
