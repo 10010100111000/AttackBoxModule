@@ -11,7 +11,8 @@
 | CVE-2021-32099 的真实 SQL 注入与会话解码机制 | [SonarSource 原始代码分析](https://www.sonarsource.com/blog/pandora-fms-742-critical-code-vulnerabilities-explained/) |
 | SQL 注入修复的单行上游差异 | [上游修复提交](https://github.com/pandorafms/pandorafms/commit/9f9cc9beda4b77aa96636069c8bac5a63a6aadf1) |
 | mpm-itk 使用 seccomp 限制 Web 子进程的 UID/GID 变更；SSH 会话保留正常 SUID 行为 | [0xdf Pandora：Beyond Root](https://0xdf.gitlab.io/2022/05/21/htb-pandora.html)；[mpm-itk `LimitUIDRange` / `LimitGIDRange` 源码说明](https://sources.debian.org/src/mpm-itk/2.4.7-04-1/mpm_itk.c/)；[seccomp UID/GID 系统调用过滤](https://sources.debian.org/src/mpm-itk/2.4.7-04-1/seccomp.c/) |
-| CVE-2020-13851 Events `target` 命令注入 | [CoreSecurity 原始漏洞公告](https://www.coresecurity.com/core-labs/advisories/pandora-fms-community-multiple-vulnerabilities)；[Rapid7 Metasploit 模块](https://github.com/rapid7/metasploit-framework/blob/master/modules/exploits/linux/http/pandora_fms_events_exec.rb) |\n| Pandora 742 官方历史源码发行目录 | [SourceForge Pandora 742](https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742/) |
+| CVE-2020-13851 Events `target` 命令注入 | [CoreSecurity 原始漏洞公告](https://www.coresecurity.com/core-labs/advisories/pandora-fms-community-multiple-vulnerabilities)；[Rapid7 Metasploit 模块](https://github.com/rapid7/metasploit-framework/blob/master/modules/exploits/linux/http/pandora_fms_events_exec.rb) |
+| Pandora 742 官方历史源码发行目录 | [SourceForge Pandora 742](https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742/) |
 
 ## 2. 上游源码验证
 
