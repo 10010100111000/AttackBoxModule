@@ -203,7 +203,8 @@
       ],
       "tag": "Migration Review",
       "event_tag_rows": 2,
-      "purpose": "Keep the original removetag endpoint's normal UI path functional and leave a row available after a single tag-removal request; the Web Flag remains in a separate archived event."
+      "purpose": "Keep the original removetag endpoint's normal UI path functional and leave a row available after a single tag-removal request; the Web Flag remains in a separate archived event.",
+      "web_flag_event_id": 999999
     },
     "seeded_accounts": {
       "admin": {
@@ -241,8 +242,8 @@
         "database": "zm",
         "table": "Event_Data",
         "column": "Data",
-        "selector": "EventId references Events.Name='Archived maintenance review'",
-        "visibility": "Stored in ZoneMinder's Event_Data metadata rather than the normal Events.Notes field; the SQL injection is the intended retrieval path."
+        "selector": "EventId=999999 (orphan row; no matching Events record)",
+        "visibility": "No event detail page references this row; all seeded users have APIEnabled=0 to prevent the EventData API from exposing it."
       },
       "user": {
         "path": "/home/sa_mark/user.txt",
@@ -269,7 +270,16 @@
         "gid": 2005
       }
     },
-    "account_ids_note": "TTP runtime-specific IDs. The ZoneMinder/Motion dependency image already occupies GID 1000, so the recreated users use fixed, non-conflicting IDs; names and file permission boundaries are preserved."
+    "account_ids_note": "TTP runtime-specific IDs. The ZoneMinder/Motion dependency image already occupies GID 1000, so the recreated users use fixed, non-conflicting IDs; names and file permission boundaries are preserved.",
+    "zone_minder_api_access": {
+      "global": "ZM_OPT_USE_API remains at its upstream default",
+      "per_user": {
+        "admin": 0,
+        "mark": 0,
+        "superadmin": 0
+      },
+      "reason": "The EventData API lists rows independently of the classic event page; per-user API access is disabled so the hidden orphan record remains a SQLi-only discovery."
+    }
   },
   "unresolved_before_g35": [
     "Confirm exact Ubuntu 24.04 package revisions for Apache and OpenSSH; public evidence establishes version families but not every package revision.",
@@ -279,7 +289,7 @@
     "Confirm tcpdump as mark captures the live plaintext TCP/5000 exchange on loopback and that mark cannot read the protocol password from process metadata or bootstrap files.",
     "Confirm the original Motion control interface on 127.0.0.1:7999 exposes advanced configuration and its unintended path reaches root.",
     "Confirm the world-readable motion.conf contains the SHA-1 digest of the sa_mark password and that digest login works as motionEye admin.",
-    "Confirm the TTP Event_Data Web Flag record is not exposed in normal event details and is retrievable through the authenticated ZoneMinder SQL injection.",
+    "Confirm the orphan Event_Data row (EventId=999999) is not visible in the classic UI or API and remains retrievable through the authenticated ZoneMinder SQL injection.",
     "Map each original service, route, user, permission, data object and exploit precondition to implementation and a real verification."
   ]
 }
