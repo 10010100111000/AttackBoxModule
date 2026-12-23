@@ -93,6 +93,12 @@
       "commit": "2cf49650cfce271643a52e506938166e3e401e5a",
       "path": "worker/node/targets/engine.go",
       "use": "TTP target containers are created without HostConfig.CapAdd, so Docker's default capability set applies and CAP_LINUX_IMMUTABLE is not granted."
+    },
+    {
+      "repository": "lists.ubuntu.com/ubuntu/focal-changes",
+      "commit": "2023-05-10",
+      "path": "focal-updates/2023-May/040380.html",
+      "use": "Ubuntu focal-updates publication record confirms OpenSSH 1:8.2p1-4ubuntu0.7 was the current package in May 2023."
     }
   ],
   "observed_services": {
@@ -133,6 +139,13 @@
     "Do not grant CAP_LINUX_IMMUTABLE globally for one lab. The attribute is a known fidelity difference outside the intended Web-to-User-to-Root chain; revisit only if TTP adds an explicit per-target capability policy. The entrypoint retry is useful only when a deployment explicitly grants CAP_LINUX_IMMUTABLE and the filesystem supports the flag.",
     "Engineering CI inspects CapEff before interpreting lsattr. It reports CAPABILITY_NOT_GRANTED when capability bit 9 is absent, and probes a temporary file only when the capability is present; it no longer labels a missing immutable bit as UNSUPPORTED_BY_STORAGE.",
     "The 0xdf public writeup confirms the original /opt/gnuplot/netdata.dat contained 60 rows, but only its first 10 rows are published. The reconstructed netdata.dat preserves those 10 observed rows; the remaining 50 original values are unavailable and are not fabricated.",
-    "The current loaddata.dat contains 10 seed values to reproduce a non-empty load graph. No public source found in the captured materials exposes the original loaddata.dat contents, so these values are a visual reconstruction rather than a byte-for-byte copy."
-  ]
+    "The current loaddata.dat contains 10 seed values to reproduce a non-empty load graph. No public source found in the captured materials exposes the original loaddata.dat contents, so these values are a visual reconstruction rather than a byte-for-byte copy.",
+    "The original Nmap service fingerprint reports OpenSSH 8.2p1 Ubuntu 4ubuntu0.7. The Docker build now installs openssh-server, openssh-client and openssh-sftp-server at 1:8.2p1-4ubuntu0.7 from the Ubuntu archive snapshot 20230610T000000Z, rather than silently taking the current focal security package. Engineering CI asserts the exact server and client package versions. Other Ubuntu packages are not yet fully snapshot-pinned."
+  ],
+  "observed_package_versions": {
+    "openssh_server": "1:8.2p1-4ubuntu0.7",
+    "openssh_client": "1:8.2p1-4ubuntu0.7",
+    "openssh_sftp_server": "1:8.2p1-4ubuntu0.7",
+    "ubuntu_snapshot": "20230610T000000Z"
+  }
 }

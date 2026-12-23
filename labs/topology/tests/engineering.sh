@@ -3,6 +3,8 @@ set -Eeuo pipefail
 set -x
 test -s /home/vdaisley/user.txt
 test -s /root/root.txt
+test "$(dpkg-query -W -f='${Version}' openssh-server)" = "1:8.2p1-4ubuntu0.7"
+test "$(dpkg-query -W -f='${Version}' openssh-client)" = "1:8.2p1-4ubuntu0.7"
 test -s /var/www/latex/example.png
 test -s /var/www/latex/demo/fraction.png
 test -s /var/www/latex/demo/greek.png

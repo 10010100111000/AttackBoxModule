@@ -2,7 +2,15 @@ FROM ubuntu:20.04
 ENV DEBIAN_FRONTEND=noninteractive TZ=UTC
 RUN set -eux; \
     apt-get update; \
-    apt-get install -y --no-install-recommends apache2 libapache2-mod-php php-cli imagemagick ghostscript e2fsprogs texlive-latex-extra texlive-fonts-recommended gnuplot-nox net-tools openssh-server cron ca-certificates curl tini procps; \
+    apt-get install -y --no-install-recommends apache2 libapache2-mod-php php-cli imagemagick ghostscript e2fsprogs texlive-latex-extra texlive-fonts-recommended gnuplot-nox net-tools cron ca-certificates curl tini procps; \
+    sed -i 's/^deb /deb [snapshot=yes] /' /etc/apt/sources.list; \
+    apt-get update --snapshot 20230610T000000Z; \
+    apt-get install -y --no-install-recommends \
+      openssh-server=1:8.2p1-4ubuntu0.7 \
+      openssh-client=1:8.2p1-4ubuntu0.7 \
+      openssh-sftp-server=1:8.2p1-4ubuntu0.7; \
+    sed -i 's/\[snapshot=yes\] //' /etc/apt/sources.list; \
+    test "$(dpkg-query -W -f='${Version}' openssh-server)" = "1:8.2p1-4ubuntu0.7"; \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*; \
     if [ -f /etc/ImageMagick-6/policy.xml ]; then sed -i '/pattern="PDF"/s/rights="none"/rights="read|write"/' /etc/ImageMagick-6/policy.xml; fi; \
     a2enmod php7.4; a2dissite 000-default; \
