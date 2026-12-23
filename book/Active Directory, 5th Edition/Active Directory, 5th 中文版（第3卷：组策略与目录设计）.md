@@ -277,9 +277,9 @@ Windows Server 2012 和 Windows 8 时代的组策略管理工具增加了 Invoke
 
 ##### 组策略刷新频率
 
-默认情况下,Windows 工作站和成员服务器每 90 分钟刷新一次策略,域控制器( Domain Controller ,DC)则每 5 分钟刷新一次。为避免所有计算机同时从域控制器获取策略,每台计算机都会在刷新周期上叠加一个随机偏移间隔。默认情况下,工作站和成员服务器的该偏移间隔为最大 30 分钟的随机值,域控制器则为 0 分钟。刷新间隔与偏移间隔均可配置。要修改这些设置,既可以修改计算机的注册表,也可以编辑应用于该计算机的组策略对象( Group Policy Object ,GPO)。相关 GPO 设置位于“管理模板”下“系统”部分中的“组策略”节点。
+默认情况下，Windows 工作站和成员服务器每 90 分钟刷新一次策略，域控制器（Domain Controller，DC）每 5 分钟刷新一次。为避免所有计算机同时向 DC 请求策略，工作站和成员服务器会在刷新周期上增加一个最长 30 分钟的随机偏移；域控制器的默认偏移为 0 分钟。刷新间隔和偏移间隔均可通过组策略配置。
 
-计算机策略的注册表项位于 `HKLM\Software\Policies\Microsoft\Windows\System` 键下。具体值列于表 11-1。
+计算机策略的注册表值位于 `HKLM\Software\Policies\Microsoft\Windows\System`，对应的策略设置位于“计算机配置”→“管理模板”→“系统”→“组策略”。这些值由 GPO 管理，不应通过逐台手动修改注册表来维护。具体值列于表 11-1。
 
 
 
@@ -303,25 +303,21 @@ Windows Server 2012 和 Windows 8 时代的组策略管理工具增加了 Invoke
 | `GroupPolicyRefreshTime`       | *说明:* 用户的刷新间隔*数据类型:* `REG_DWORD`*有效范围:* 0 – 64,800 分钟 |
 | `GroupPolicyRefreshTimeOffset` | *说明:* 用户的偏移间隔*数据类型:* `REG_DWORD`*有效范围:* 0 – 1,440 分钟。 |
 
-> **注意**：将刷新间隔设为 0 并不表示关闭后台刷新。Windows 会将刷新尝试间隔缩短为约 7 秒，这会明显增加网络流量和客户端处理负担，只适合短期测试环境。参见 [MS-GPOL：Appendix A—Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/464c123c-a6f3-4c90-8194-9a58c96d6b41)。
+刷新间隔设为 `0` 不会关闭后台刷新。Windows 会将刷新尝试间隔缩短到约 7 秒，显著增加网络请求和客户端处理负担；该设置只适合短期测试。参见 [MS-GPOL：Appendix A—Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/464c123c-a6f3-4c90-8194-9a58c96d6b41)。#### 应对组策略导致的性能下降
 
-> **警告**：尽管我们在此提供了组策略( Group Policy )将使用的注册表值,但我们不建议手动编辑这些注册表值。请始终使用组策略对象( Group Policy Object ,GPO)来配置这些设置。
-
-#### 应对组策略导致的性能下降
-
-将组策略( Group Policy )引入环境会在一定程度上影响计算机启动和用户登录时间。具体影响程度因环境而异，你需要在自己环境中进行测试，以得出具有代表性的数值。我们不建议为了加快启动和登录速度而放弃组策略，但确实建议在规划将应用于特定用户或计算机的策略数量时保持精简。在规划组策略部署时，可以从速度角度考虑以下几个事项。
+组策略处理会增加计算机启动和用户登录阶段的工作量。实际耗时取决于适用 GPO 的数量、客户端扩展（CSE）执行内容、目录和 SYSVOL 的访问延迟，以及筛选器的计算开销。性能优化应减少不必要的 GPO 链接和昂贵的扩展操作，同时保留必要的安全与配置策略。规划时应在代表性客户端上测量前台处理时间，并据此调整策略结构。
 
 ##### 限制适用的组策略对象( Group Policy Object ,GPO )数量
 
-Microsoft 对于为 GPO 设计 Active Directory 基础结构有自己的看法。建议组织单位( Organizational Unit ,OU )结构的深度不要超过 10 层，以免在登录期间应用策略耗费过多时间。请注意，问题不在于 OU 的数量，而在于链接到 OU 的策略数量。因此，如果有 5 个策略被链接，那么无论这些策略是链接在 3 层 OU 还是 10 层 OU 上，你看到的性能影响都相同。
+Microsoft 的组策略设计指南建议将 OU 层次结构控制在 10 层以内。这是便于管理和排查的设计建议，不是 Windows 的硬性深度限制。策略处理成本主要取决于客户端实际取得并处理的 GPO 数量及各 CSE 的工作量；在 GPO 数量和扩展行为相同的情况下，链接分布在 3 层还是 10 层 OU，通常不会像额外增加多个 GPO 那样显著增加处理时间。
 
 ##### 限制跨域链接
 
-一个域的管理员可以创建 GPO，并将其应用到另一个域中的站点( Site )、域或组织单位。例如，如果 *child.mycorp.com* 的管理员有权访问 *mycorp.com* 中的集中设置 GPO，该管理员就可以将 *mycorp.com* 的 GPO 链接到 *child.mycorp.com* 域中的域或组织单位。
+GPO 可以链接到另一个受信任域中的站点、域或 OU。例如，管理员可以将 `mycorp.com` 域中保存的 GPO 链接到 `child.mycorp.com` 域中的 OU。该操作要求具备目标目录位置的 GPO 链接权限，并且客户端能够访问 GPO 所在域的目录服务和 SYSVOL。
 
-虽然这种设置可行，但通常不建议这样做。为了让 *child.mycorp.com* 域中的客户端应用来自 *mycorp.com* 的策略，它们必须联系 *mycorp.com* 中的域控制器( Domain Controller ,DC )，以便访问 *mycorp.com* 中的 Sysvol 共享。这会减慢登录和启动时间，尤其是在连接速度较慢时。与其在域之间链接策略，我们通常建议在每个域中物理复制这些策略。通过导入/导出来复制策略的方法将在本章后面讨论。
+跨域链接会引入对源域 DC、DNS、信任和 SYSVOL 网络路径的依赖。`child.mycorp.com` 的客户端应用来自 `mycorp.com` 的 GPO 时，必须能够读取源域中的 GPC 和 GPT；跨 WAN 访问会增加策略获取延迟，并扩大故障排查范围。需要在多个域使用相同策略时，应在各域分别创建 GPO，并通过 GPMC 备份/导入或其他受支持的配置复制流程分发设置，而不是让远程客户端长期依赖源域的 SYSVOL。
 
-有关 GPO 和广域网( Wide Area Network ,WAN )链接的详细信息，请参阅即将出现的侧栏 GPO 如何在慢速链接上工作。
+有关 GPO 和广域网（Wide Area Network，WAN）链接的详细信息，见下文“GPO 如何在慢速链接上工作”。
 
 ##### 限制站点策略( Site Policies )的使用
 
@@ -329,7 +325,7 @@ Microsoft 对于为 GPO 设计 Active Directory 基础结构有自己的看法�
 
 站点链接 GPO 可以应用于该站点内不同域的用户和计算机，但实际应用仍受安全筛选、WMI 筛选和 GPO 权限限制。如果 GPO 存储在与目标客户端不同的域中，客户端就需要访问该源域的域控制器和 SYSVOL，并满足 DNS、信任和权限要求。将站点 GPO 集中存放在林根域是一种可选的管理设计，并非系统默认行为；如果目标客户端需要跨 WAN 访问源域，可能增加策略获取时间和故障排查复杂度。参见 [Microsoft：Group Policy Management Console](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-management-console) 和 [Working with Group Policy Objects using GPMC](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn789193(v=ws.11))。
 
-我们通常建议组织谨慎使用站点级 GPO。基于站点的策略可能增加管理和故障排查的复杂度，因为管理员除了检查域和组织单位（Organizational Unit，OU）之外，还必须检查站点上的 GPO 链接。此外，如果站点 GPO 存储在远离目标客户端的域中，客户端可能需要通过一条或多条广域网（Wide Area Network，WAN）链路访问源域的目录服务和 SYSVOL。
+站点级 GPO 适用于按网络站点划分的用户和计算机。使用站点级策略会增加一个管理范围，故障排查时必须同时检查站点链接、域链接和 OU 链接。站点 GPO 的 GPC/GPT 若存储在远离客户端的域中，客户端还必须跨 WAN 访问源域的目录服务和 SYSVOL。部署前应确认站点划分、GPO 存储域、网络路径和故障恢复方案。
 
 组策略对象（Group Policy Object，GPO）如何跨慢速链路（Slow Link）工作
 
@@ -406,13 +402,13 @@ Kbps-value = 32000 / Difference-in-milliseconds
 
 在现代 Windows 中，不能简单地认为慢速链路只处理安全设置和管理模板。每个 CSE 的实际行为取决于操作系统版本、扩展实现和相应策略。当前的“配置组策略慢速链路检测”（Configure Group Policy slow link detection）策略仍以 Kbps 为单位，默认阈值为 500 Kbps；当设置为 0 时，所有连接都视为快速连接。参见 [Microsoft：ADMX_GroupPolicy Policy CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-grouppolicy)。
 
-还需要区分慢速链路处理与前台/后台处理。软件安装和文件夹重定向等扩展需要在计算机启动或用户登录等前台处理阶段运行；如果策略使慢速连接上的处理改为异步后台执行，这些扩展不会在本次异步后台刷新中应用，通常要等到下一次满足条件的前台处理阶段。Windows 还提供“检测到慢速网络连接时将组策略处理改为异步”的设置（SlowlinkDefaultToAsync），启用后会影响需要同步处理的扩展。参见 [Microsoft：Group Policy processing](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing) 和 [ADMX_GroupPolicy Policy CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-grouppolicy)。
+慢速链路处理与前台/后台处理是两个不同维度。软件安装和文件夹重定向等扩展要求在计算机启动或用户登录阶段进行前台处理。启用“检测到慢速网络连接时将组策略处理改为异步”（SlowlinkDefaultToAsync）后，客户端可以将适用的处理转为后台异步执行；需要前台同步处理的扩展不会在该次后台刷新中完成，而是在下一次满足条件的前台处理阶段运行。参见 [Microsoft：Group Policy processing](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing) 和 [ADMX_GroupPolicy Policy CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-grouppolicy)。
 
 ##### 远程访问连接与组策略
 
 慢速链路和远程访问（Remote Access）相关，但两者不是同一概念。对于拨号或远程访问场景，应区分以下情况：
 
-- 如果用户在登录屏幕上选中“使用拨号连接登录”（Logon using dial-up connection），并且计算机属于远程访问服务器（Remote Access Server，RAS）所在的域，或属于该服务器所在域信任的域，则用户策略和计算机策略都可以应用。不过，计算机级软件安装设置和启动脚本不会在此时执行，因为它们通常应在用户登录屏幕出现之前处理；拨号登录场景下，计算机策略是在登录过程中通过后台刷新处理的。
+- 用户在登录屏幕选择“使用拨号连接登录”（Logon using dial-up connection）时，若计算机属于 RAS 服务器所在域或受其信任的域，登录流程可以在建立远程连接后获取用户和计算机策略。计算机级软件安装和启动脚本属于前台启动处理，不能在登录屏幕的拨号阶段补做；该场景下，计算机策略通过登录期间的后台刷新处理。
 - 如果用户先使用缓存凭据（Cached Credentials）完成登录，然后才建立远程访问连接，组策略不会因为连接刚刚建立就立即重新处理；后续仍会按照正常的后台刷新机制处理。
 - 工作组计算机不会接收域 GPO。计算机没有加入域，因此不会应用域级计算机策略。
 
@@ -422,7 +418,7 @@ Kbps-value = 32000 / Difference-in-milliseconds
 
 组策略慢速链路检测与漫游用户配置文件（Roaming User Profile）的慢速连接检测是两个不同的机制。后者由用户配置文件服务（User Profile Service）负责，用来决定登录时是否从服务器下载漫游配置文件。它也会使用 NLA 采集的网络统计信息，但还具有独立的 `PingBufferSize`、响应延迟和用户配置文件策略设置。
 
-现代用户配置文件服务的检测算法也经历过版本变化：Windows Server 2016 及更早版本使用较早的文件传输测量方式；Windows Server 2019 以及 Windows 10 1809 及更高版本采用新的读写模式，先写入 `PingBufferSize + 8 KB` 的数据，再读取四次，以提高对延迟和吞吐量的估算准确度。该机制默认以低于 500 Kbps 或响应时间超过 120 ms 作为慢速连接条件；它决定漫游配置文件是否从服务器下载，不代表 Group Policy 的 CSE 是否会跨慢速链路处理。
+用户配置文件服务的慢速连接检测算法与组策略的慢速链路检测相互独立。Windows Server 2016 及更早版本使用较早的文件传输测量方式；Windows Server 2019 和 Windows 10 1809 及更高版本采用新的读写测量模式，先写入 `PingBufferSize + 8 KB` 数据，再执行四次读取，以估算延迟和吞吐量。该机制使用 500 Kbps 和 120 ms 等阈值判断是否从服务器下载漫游配置文件，不决定组策略 CSE 是否跨慢速链路处理。
 
 有关用户配置文件服务的独立检测机制、注册表配置及版本差异，请参阅 [Microsoft：Managing User Profile Service slow link detection](https://learn.microsoft.com/en-us/troubleshoot/windows-server/user-profiles-and-logon/manage-profile-service-slow-link-detection)。
 
