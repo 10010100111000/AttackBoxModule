@@ -34,7 +34,7 @@ RUN set -eux; \
       > /etc/apt/sources.list; \
     apt-get -o Acquire::Check-Valid-Until=false update; \
     apt-get install -y --no-install-recommends \
-      nginx php7.4-fpm php7.4-cli php7.4-sqlite3 sqlite3 \
+      nginx php7.4-fpm php7.4-cli php7.4-sqlite3 php7.4-exif sqlite3 \
       openssh-server inotify-tools supervisor acl \
       python3 python3-setuptools python3-magic libmagic1 libfuse2 \
       libharfbuzz0b libfribidi0 \
@@ -103,6 +103,7 @@ RUN set -eux; \
     cd /; \
     APPIMAGE_EXTRACT_AND_RUN=1 /var/www/pilgrimage.htb/magick -version | grep -F 'ImageMagick 7.1.0-49 beta'; \
     test -x /usr/local/bin/binwalk; \
+    php -r 'exit(function_exists("exif_imagetype") && function_exists("mime_content_type") ? 0 : 1);'; \
     php -l /var/www/pilgrimage.htb/index.php; \
     nginx -t; \
     php-fpm7.4 -t

@@ -53,8 +53,8 @@ def upload_image(data: bytes, filename: str) -> bytes:
     location = response.headers.get("Location", "")
     parsed = urlparse(location)
     result_url = parse_qs(parsed.query).get("message", [None])[0]
-    if not result_url:
-        raise AssertionError(f"Image upload redirect did not contain a result URL: {location}")
+    if not result_url or not result_url.startswith("http://pilgrimage.ttp/"):
+        raise AssertionError(f"Image upload/conversion failed: {result_url!r}; Location={location!r}")
     result_path = urlparse(result_url).path
     downloaded = requests.get(BASE + result_path, timeout=20)
     downloaded.raise_for_status()
