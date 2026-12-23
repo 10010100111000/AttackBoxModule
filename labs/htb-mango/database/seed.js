@@ -7,7 +7,7 @@ mangoDb.users.updateOne(
             username: "admin",
             password: "t9KcS3>!0B#2",
             email: "admin@mango.ttp",
-            service_reference: "TTP{mngowebx7k2p4q6r}"
+            service_reference: "TTP{mango2c4d6f7k3p5}"
         }
     },
     { upsert: true }
