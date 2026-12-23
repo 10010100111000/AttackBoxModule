@@ -1,6 +1,7 @@
 ARG CENTOS_IMAGE=centos:7.7.1908@sha256:8f2c78ca3141051eef77fb083066222abf20330a2345c970a5a61427aeb2dc7b
 FROM ${CENTOS_IMAGE} AS rconfig-source
 
+RUN rm -f /etc/yum.repos.d/*.repo
 COPY config/CentOS-Vault.repo /etc/yum.repos.d/CentOS-Vault.repo
 RUN yum clean all \
     && yum makecache fast \
@@ -29,6 +30,7 @@ LABEL org.opencontainers.image.title="Quackerjack" \
       org.opencontainers.image.source="https://github.com/10010100111000/AttackBoxModule/tree/feat/lab-quackerjack/labs/quackerjack" \
       org.opencontainers.image.licenses="GPL-3.0"
 
+RUN rm -f /etc/yum.repos.d/*.repo
 COPY config/CentOS-Vault.repo /etc/yum.repos.d/CentOS-Vault.repo
 COPY config/MariaDB.repo /etc/yum.repos.d/MariaDB.repo
 
