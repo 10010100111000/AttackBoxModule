@@ -19,6 +19,8 @@ docker exec "$CONTAINER" ffprobe -v error -rtsp_transport tcp -show_entries stre
 test "$(docker exec "$CONTAINER" mysql --protocol=socket -uroot -N -e "SELECT COUNT(*) FROM zm.Users WHERE Username IN ('admin','mark','superadmin')")" = "3"
 test "$(docker exec "$CONTAINER" mysql --protocol=socket -uroot -N -e "SELECT COUNT(*) FROM zm.Monitors WHERE Name='CAM 01'")" = "1"
 test "$(docker exec "$CONTAINER" mysql --protocol=socket -uroot -N -e "SELECT COUNT(*) FROM zm.Events WHERE Archived=1 AND Name='Archived maintenance review'")" = "1"
+test "$(docker exec "$CONTAINER" mysql --protocol=socket -uroot -N -e "SELECT COUNT(*) FROM zm.Tags WHERE Name='Migration Review'")" = "1"
+test "$(docker exec "$CONTAINER" mysql --protocol=socket -uroot -N -e "SELECT COUNT(*) FROM zm.Events_Tags")" = "2"
 
 test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /opt/video/backups)" = "root:root:755"
 test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /opt/video/backups/server.log)" = "video:video-service:644"
