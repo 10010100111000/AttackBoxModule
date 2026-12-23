@@ -475,7 +475,7 @@ DisplayName : Bypass traverse checking
 
 在输出中，我们现在可以看到属性，包括 `Enabled` 和 `EnabledByDefault`。`EnabledByDefault` 属性指定特权的默认状态是否为启用。我们还看到了一个额外的 `DisplayName` 属性，用于向用户提供附加信息。
 
-调整令牌中的特权状态要求令牌句柄具有 TOKEN_ADJUST_PRIVILEGES 等适用访问权限。相关接口可以启用、禁用或移除令牌已经包含的特权，却不能为现有令牌增加原本不存在的特权。账户层面的特权分配与现有令牌的状态调整属于不同操作。`Enable-NtTokenPrivilege` 和 `Disable-NtTokenPrivilege` PowerShell 命令封装了此系统调用，如 代码清单 4-15 所示。
+调整令牌中的特权状态要求令牌句柄具有 TOKEN_ADJUST_PRIVILEGES 等适用访问权限。相关接口可以启用、禁用或移除令牌已经包含的特权，却不能为现有令牌增加原本不存在的特权。账户层面的特权分配与现有令牌的状态调整属于不同操作。 第 3 卷第 10 章介绍了如何查询账户权利分配；第 12 章进一步说明 LSA 如何在登录时根据账户和组信息构造令牌。`Enable-NtTokenPrivilege` 和 `Disable-NtTokenPrivilege` PowerShell 命令封装了此系统调用，如 代码清单 4-15 所示。
 
 ```
 PS> Enable-NtTokenPrivilege SeTimeZonePrivilege -Token $token -PassThru
