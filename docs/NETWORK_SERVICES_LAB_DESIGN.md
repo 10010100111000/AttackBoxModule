@@ -470,16 +470,16 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 每道 Challenge 都使用 `lab: footprinting` 关联同一镜像，但各自从新实例独立开始，答案只对应本服务目标。当前没有 User/Root 强制阶段，也没有终极综合链。
 
 
-## 28. 历史扩展：RSH（非 HTB Footprinting 范围）
+## 28. Linux Remote Management 子主题：RSH（归入 HTB Section 17）
 
-在 B 组 R-services 候选中，先选择 **RSH**，不同时开放 rlogin / rexec：
+RSH 不单独计为 HTB 课程 Section；它是 Linux Remote Management 章节中的传统 R-services 子主题。当前保留现有 RSH 练习作为该章节的一个操作点，不扩展成独立服务专题：
 
 - 使用 Debian Bookworm 的真实 `rsh-redone-server`，由现有 inetd 监听 TCP 514。
 - 独立账户 `support` 的 `~/.rhosts` 使用宽松信任规则，目标是验证来源主机/远端用户名信任配置带来的无口令远程命令执行。
 - Flag 位于该账户 Home 中的独立维护记录；不依赖 Telnet、SSH 或邮件服务账户。
 - 新增 Challenge：`footprinting-rsh`；E2E 攻击端使用独立的 `rsh-redone-client`。
 
-**状态：已完成独立协议 E2E，并计入上面的 21 项已验证基线。** 测试确认客户端通过 TCP 514 建立 RSH 会话，在目标端以 `support` 身份执行命令并读取独立 Flag；保留了 RSH 对保留源端口及 `.rhosts` 文件所有权/权限的实际检查。
+**状态：现有 RSH 协议实现与 E2E 可复用；后续应并入 Linux Remote Management 章节统一组织，不作为独立 HTB Section 计数。** 测试确认客户端通过 TCP 514 建立 RSH 会话，在目标端以 `support` 身份执行命令并读取独立 Flag；保留了 RSH 对保留源端口及 `.rhosts` 文件所有权/权限的实际检查。
 
 
 ## 29. 历史扩展：Finger（非 HTB Footprinting 范围）
