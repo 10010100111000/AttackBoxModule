@@ -5265,7 +5265,7 @@
           "linux-privilege-escalation",
           "ssh"
         ],
-        "note": "已合并 main。复刻 Apache Flink 2.0.0 / Java 21 原生 Dashboard 与 REST；未认证 JAR 提交在 JobManager 的 david 身份下执行，sudo 授权的 Flink CLI 在客户端进程中执行第二个 JAR 并取得 root。PR #398 的完整玩家链 E2E 与主分支正式镜像构建/启动健康检查均通过；正式镜像版本、Digest 与发布证据以 catalog/lab-images.json 为准。原版发行版、完整 config 与原始 VM 镜像仍未确认。"
+        "note": "Flink is a Linux OffSec PG Practice machine. Public references document Apache Flink 2.0.0, Java 21, unauthenticated Dashboard JAR submission, the david service identity and sudo-authorized Flink CLI. The original VM disk, exact Linux distribution and complete original configuration were not publicly established. The corresponding main Lab is linked by existing_lab_id; current implementation, E2E and image publication details remain in their dedicated repository sources."
       },
       {
         "id": "fowsniff",
