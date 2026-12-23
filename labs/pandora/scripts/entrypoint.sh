@@ -2,6 +2,7 @@
 set -eu
 
 mkdir -p /run/mysqld /run/sshd /var/log/pandora /etc/pandora
+grep -q 'pandora.panda.ttp' /etc/hosts || printf '%s\n' '127.0.0.1 pandora.panda.ttp' >> /etc/hosts
 chown mysql:mysql /run/mysqld
 
 if [ ! -d /var/lib/mysql/mysql ]; then
