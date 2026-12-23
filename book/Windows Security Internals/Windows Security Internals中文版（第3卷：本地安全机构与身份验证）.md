@@ -2679,6 +2679,8 @@ ListObject  允许列出特定对象
 
 ControlAccess  授予对目录操作的访问权限
 
+**ObjectType GUID 缺失时的范围：** 对象 ACE 中的 `ObjectType` 是可选字段。它不存在，不等于“GUID 存在但没有匹配对象类型”；前者表示不按某个 GUID 缩小范围，后者则表示该 ACE 不适用于当前对象类型树。对于 AD DS，缺少 `ObjectType` 时，各类对象特定 ACE 按相应普通访问权处理：`CreateChild` / `DeleteChild` 覆盖架构允许的所有子对象类；`ReadProp` / `WriteProp` 覆盖对象的所有属性；`Self` 覆盖该对象关联的所有验证写入；`ControlAccess` 覆盖该对象关联的所有控制访问操作。只有字段中实际存在 GUID 时，服务器才按该 GUID 限定属性、属性集、子对象类或扩展权利。`InheritedObjectType` 是另一个独立字段，只限制哪些子对象类可以继承 ACE，不能代替当前对象上的 `ObjectType` 范围。参见 [MS-ADTS：Access Rights](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/990fb975-ab31-4bc1-8b75-5da132cd4584) 与 [Checking Object-Specific Access](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/3da5080d-de25-4ac8-9f2b-982709253dfb)。
+
 其中一些访问权限比其他权限需要更多的解释。在以下各节中，我们将逐步介绍它们所代表的各种操作，以及如何使用它们来确定用户在目录服务器上可以执行的操作。请注意，这些访问权限的行为也适用于在对象的 SACL 中指定的 ACE，这意味着您应该能够将此处提供的描述应用于审计事件的生成。
 
 #### 创建对象
@@ -3070,7 +3072,7 @@ User-Change-Password               ab721a53-1e2f-11d0-9819-00aa0040529b
 
 *代码清单 11-34：列出名称中包含 password 的控制访问权限*
 
-使用 `IsControl` 属性，我们过滤输出，使其仅包含名称中包含 password 的控制访问权限。如果扩展权限上的 `validAccesses` 属性设置为 `ControlAccess`，则 `IsControl` 属性为 true。结果包括两个常用的控制访问权限：`User-Change-Password` 和 `User-Force-Change-Password`，它们允许用户修改其用户对象的 `unicodePwd` 只写属性。我们无法使用 `WriteProp` 访问权限授予此能力。
+使用 `IsControl` 属性，我们过滤输出，使其仅包含名称中包含 password 的控制访问权限。如果扩展权限上的 `validAccesses` 属性设置为 `ControlAccess`，则 `IsControl` 属性为 true。结果包括两个常用的控制访问权限：`User-Change-Password` 和 `User-Force-Change-Password`，它们允许用户修改其用户对象的 `unicodePwd` 只写属性。我们无法使用 `WriteProp` 访问权限授予此能力。 需要注意，`controlAccessRight` 对象主要为管理工具提供名称、GUID 和适用对象类等目录元数据；实际访问检查使用 ACE 中的 `ControlAccess` 位及 `ObjectType` GUID。如果 ACE 没有 `ObjectType` GUID，它控制该对象关联的所有控制访问权，而不只限于某一个 `rightsGuid`。这些元数据对象有助于管理员识别和配置权利，但并不是服务器执行每一次控制访问检查时都必须存在的授权记录。
 
 这两个权限之间的区别在于，`User-Change-Password` 要求用户在修改操作中发送其旧密码，而 `User-Force-Change-Password` 则无需旧密码即可工作。这些对应于我们在 第 10 章 中讨论的 SAM 用户访问权限 `ChangePassword` 和 `ForcePasswordChange`，并具有相同的目的。
 
@@ -3110,7 +3112,7 @@ STATUS_ACCESS_DENIED                  None User-Force-Change-Password
 
 #### 分析写入验证访问权限
 
-最后讨论验证写入（Validated Write）。它与扩展权利、属性集一样可以通过 controlAccessRight 对象表达相关定义，但验证写入使用 SELF 类别的访问掩码。该操作还要求目录服务器实施额外的语义验证；创建自定义权利定义并不会让服务器自动实现新的验证逻辑。代码清单 11-36 通过 IsValidatedWrite 属性列出相应定义。
+最后讨论验证写入（Validated Write）。它与扩展权利、属性集一样可以通过 `controlAccessRight` 对象表达相关定义，但验证写入使用 `Self`（`RIGHT_DS_WRITE_PROPERTY_EXTENDED`）访问掩码。该操作还要求目录服务器实施额外的语义验证；创建自定义权利定义并不会让服务器自动实现新的验证逻辑。ACE 中的 `ObjectType` GUID 用于指定某一项验证写入；如果没有该 GUID，则该 ACE 控制对象关联的所有验证写入权利。代码清单 11-36 通过 `IsValidatedWrite` 属性列出相应定义。
 
 
 
