@@ -263,6 +263,13 @@ def main() -> None:
         timeout=30,
     )
     require(login.status_code == 200, "LimeSurvey administrator authentication failed")
+    manager_url = SURVEY + "/index.php/admin/pluginmanager?sa=index"
+    manager = survey_session.get(manager_url, timeout=30)
+    require(
+        manager.status_code == 200
+        and re.search(r'<form\b[^>]*id=["\']loginform["\']', manager.text, re.I) is None,
+        "Recovered Rails password did not establish a LimeSurvey administrator session",
+    )
 
     # Upload and install the original plugin package through LimeSurvey's
     # PluginManager, then activate the installed plugin from its real grid row.
