@@ -40,7 +40,8 @@
       "access": "authenticated",
       "input": "nodeId",
       "behavior": "The authenticated configuration search builds shell commands from request-controlled path components. The nodeId value is wrapped in slashes and concatenated into find commands without escaping, allowing shell command injection.",
-      "role_in_quackerjack_chain": "primary authenticated RCE; execute the original search.crud.php nodeId command injection to obtain the apache shell"
+      "role_in_quackerjack_chain": "primary authenticated RCE; execute the original search.crud.php nodeId command injection to obtain the apache shell",
+      "access_evidence": "The upstream search.crud.php checks the rConfig session before reading nodeId and invoking the vulnerable exec calls; Exploit-DB 48241's PoC first authenticates through lib/crud/userprocess.php and then sends the crafted GET request."
     },
     {
       "cve": "CVE-2020-13638",
@@ -271,5 +272,10 @@
     "decision": "Keep the Quackerjack SUID-find privilege model: install sudo and zip as historical packages, but do not add the broad installer NOPASSWD stanza because target-specific evidence reports no usable sudo privileges.",
     "target_evidence": "https://hackindex.io/index.php/writeups/quackerjack",
     "official_installer_note": "The historical generic CentOS installer adds broad NOPASSWD sudo rules for apache (CVE-2019-19585). Those rules are not applied in this target reconstruction because the Quackerjack-specific writeup reports no usable sudo privileges."
+  },
+  "official_release_archive": {
+    "url": "https://www.rconfig.com/downloads/rconfig-3.9.4.zip",
+    "status": "pending_verification",
+    "verification_note": "Exploit-DB 48241 and independent Quackerjack writeups identify this as the official rConfig 3.9.4 distribution URL. The archive endpoint could not be retrieved through the current research interface, so no ZIP-level checksum or template comparison is claimed. The five templates are independently verified byte-for-byte against the pinned official rconfig/rconfig-v3 Git commit recorded in template_assets."
   }
 }
