@@ -150,7 +150,18 @@ def main():
     )
     assert lfi.status_code == 200 and "SECRET_KEY" in lfi.text
 
-    print("PASS: QReader embed/reader/report and Superpass register/login/vault CRUD/export/download workflows.")
+    # The original intended Agile route continues from file disclosure into
+    # the Werkzeug debugger. A missing file must expose its real traceback.
+    debugger_error = session.get(
+        root + "/download",
+        headers=superpass,
+        params={"fn": "../../etc/socket-agile-debug-probe-missing"},
+        timeout=10,
+    )
+    assert debugger_error.status_code == 500
+    assert "Werkzeug Debugger" in debugger_error.text and "Console Locked" in debugger_error.text
+
+    print("PASS: QReader embed/reader/report; Superpass register/login/vault CRUD/export/download; cross-account IDOR read/edit/update/delete; and original Werkzeug debugger entrypoint.")
 
 
 if __name__ == "__main__":
