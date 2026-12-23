@@ -4,6 +4,7 @@ level: medium
 lab: htb-mango
 summary: 一台旧订单服务器留下了几处不合时宜的配置。调查它对外提供的服务，并从获得的立足点继续推进，直到掌握整台主机。
 tags:
+  - Web
   - NoSQLi
   - Credential Reuse
   - SSH
