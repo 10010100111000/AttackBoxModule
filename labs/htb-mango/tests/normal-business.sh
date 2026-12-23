@@ -4,6 +4,7 @@ set -euo pipefail
 target="${1:-http://127.0.0.1:18080}"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
+web_flag="$(python3 -c 'import json; print(json.load(open("labs/htb-mango/flags/releases/1.0.0.json"))["flags"]["web"])')"
 
 login_and_check() {
     local username="$1"
@@ -28,9 +29,9 @@ login_and_check() {
 
     grep -q 'Under Plantation' "$tmp/$username.home"
     if [[ "$expected" == "web-flag" ]]; then
-        grep -q 'TTP{mango2c4d6f7k3p5}' "$tmp/$username.home"
+        grep -Fq "$web_flag" "$tmp/$username.home"
     else
-        ! grep -q 'TTP{mango2c4d6f7k3p5}' "$tmp/$username.home"
+        ! grep -q '$web_flag' "$tmp/$username.home"
     fi
 }
 

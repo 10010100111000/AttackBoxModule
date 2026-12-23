@@ -4,6 +4,7 @@ set -euo pipefail
 target="${1:-http://127.0.0.1:18080}"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
+web_flag="$(python3 -c 'import json; print(json.load(open("labs/htb-mango/flags/releases/1.0.0.json"))["flags"]["web"])')"
 
 login_with_operator() {
     local label="$1"
@@ -27,7 +28,7 @@ login_with_operator() {
         test "$status" = "302"
         grep -qi '^Location: home.php' "$headers"
         curl -fsS -b "$jar" -H 'Host: staging-order.mango.ttp' \
-            "$target/home.php" | grep -q 'TTP{mango2c4d6f7k3p5}'
+            "$target/home.php" | grep -Fq "$web_flag"
     else
         test "$status" = "200"
         ! grep -qi '^Location: home.php' "$headers"
