@@ -57,10 +57,17 @@ mysql_root -Nse "SELECT COUNT(*) FROM pandora.tevent_response WHERE id=1 AND typ
 mysql_root -Nse "SELECT value FROM pandora.tconfig WHERE token='auditdir'" | grep -Fx '/var/www/pandora/pandora_console'
 mysql_root -Nse "SELECT COUNT(*) FROM pandora.tusuario WHERE id_user='matt' AND is_admin=1 AND disabled=0 AND not_login=0" | grep -Fx 1
 mysql_root -Nse "SELECT COUNT(*) FROM pandora.tusuario_perfil WHERE id_usuario='matt' AND id_perfil=5 AND id_grupo=0" | grep -Fx 1
-mysql_root -Nse "SELECT COUNT(*) FROM pandora.tsessions_php" | grep -Fx 53
-mysql_root -Nse "SELECT COUNT(*) FROM pandora.tsessions_php WHERE data LIKE '%matt%'" | grep -Fx 1
-mysql_root -Nse "SELECT COUNT(*) FROM pandora.tsessions_php WHERE data LIKE '%daniel%'" | grep -Fx 31
-mysql_root -Nse "SELECT COUNT(*) FROM pandora.tsessions_php WHERE data IS NULL" | grep -Fx 21
+# Health checks and ordinary login-page requests create additional PHP sessions.
+# Verify the 53 deterministic fixture rows, not an exact live table total.
+session_total="$(mysql_root -Nse "SELECT COUNT(*) FROM pandora.tsessions_php")"
+session_matt="$(mysql_root -Nse "SELECT COUNT(*) FROM pandora.tsessions_php WHERE HEX(data)='69645f7573756172696f7c733a343a226d617474223b616c6572745f6d73677c613a303a7b7d6e65775f636861747c623a303b'")"
+session_daniel="$(mysql_root -Nse "SELECT COUNT(*) FROM pandora.tsessions_php WHERE HEX(data)='69645f7573756172696f7c733a363a2264616e69656c223b'")"
+session_null="$(mysql_root -Nse "SELECT COUNT(*) FROM pandora.tsessions_php WHERE data IS NULL")"
+printf 'PHP sessions: total=%s Matt-fixture=%s Daniel-fixture=%s NULL-fixture=%s\\n' "$session_total" "$session_matt" "$session_daniel" "$session_null"
+test "$session_total" -ge 53
+test "$session_matt" -eq 1
+test "$session_daniel" -eq 31
+test "$session_null" -ge 21
 docker exec "$container" id matt | grep -F 'www-data'
 docker exec "$container" stat -c '%U:%G %a' /var/spool/pandora/data_in | grep -Fx 'pandora:www-data 2770'
 docker exec "$container" su -s /bin/sh -c 'test -r /var/spool/pandora/data_in' matt
