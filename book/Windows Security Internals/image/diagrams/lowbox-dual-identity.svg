@@ -1,1 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="360" viewBox="0 0 960 360"><rect width="960" height="360" rx="18" fill="#f8fafc"/><text x="480" y="45" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="#0f172a">LowBox：两类身份授权取交集</text><rect x="100" y="80" width="760" height="48" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><text x="480" y="110" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" fill="#0f172a">传统身份：用户 SID + 组 SID</text><rect x="100" y="145" width="760" height="48" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="480" y="175" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" fill="#0f172a">应用容器身份：Package SID + Capability SID</text><rect x="100" y="210" width="760" height="48" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><text x="480" y="240" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" fill="#0f172a">DACL 授权交集，再受 MIC 等机制约束</text></svg>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="450" viewBox="0 0 1320 450" role="img" aria-labelledby="title desc">
+<title id="title">LowBox 的双重身份授权</title>
+<desc id="desc">传统用户和组身份、应用容器包和能力身份分别参与 DACL 检查，两个授权掩码取交集后再接受 MIC 等后续限制。</desc>
+<defs>
+  <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#52667a"/></marker>
+</defs>
+<rect width="1320" height="450" rx="18" fill="#ffffff"/>
+<g font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',Arial,sans-serif" fill="#182b3d">
+  <text x="32" y="42" font-size="25" font-weight="700">LowBox：传统身份与应用容器身份分别授权</text>
+  <path d="M32 58H1288" stroke="#dce5ed" stroke-width="1.5"/>
+  <rect x="34" y="184" width="160" height="82" rx="12" fill="#e8f0f8" stroke="#557ca5" stroke-width="2"/>
+  <text x="114" y="218" text-anchor="middle" font-size="19" font-weight="700">访问请求</text>
+  <text x="114" y="244" text-anchor="middle" font-size="16">DesiredAccess</text>
+  <path d="M194 225H232V126H270" fill="none" stroke="#52667a" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <path d="M232 225V324H270" fill="none" stroke="#52667a" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <rect x="280" y="86" width="235" height="80" rx="12" fill="#e8f0f8" stroke="#557ca5" stroke-width="2"/>
+  <text x="397" y="119" text-anchor="middle" font-size="19" font-weight="700">传统身份</text>
+  <text x="397" y="145" text-anchor="middle" font-size="17">用户 SID + 组 SID</text>
+  <path d="M515 126H565" stroke="#52667a" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <rect x="575" y="86" width="230" height="80" rx="12" fill="#e8f0f8" stroke="#557ca5" stroke-width="2"/>
+  <text x="690" y="119" text-anchor="middle" font-size="19" font-weight="700">DACL 普通检查</text>
+  <text x="690" y="145" text-anchor="middle" font-size="16">启用的用户 / 组 SID</text>
+  <path d="M805 126H855" stroke="#52667a" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <rect x="865" y="86" width="185" height="80" rx="12" fill="#edf3f8" stroke="#557ca5" stroke-width="2"/>
+  <text x="957" y="119" text-anchor="middle" font-size="18" font-weight="700">普通授权掩码</text>
+  <text x="957" y="145" text-anchor="middle" font-size="15">User / Group</text>
+  <rect x="280" y="284" width="235" height="80" rx="12" fill="#fff3dc" stroke="#a97730" stroke-width="2"/>
+  <text x="397" y="317" text-anchor="middle" font-size="19" font-weight="700">应用容器身份</text>
+  <text x="397" y="343" text-anchor="middle" font-size="17">Package SID + Capability SID</text>
+  <path d="M515 324H565" stroke="#52667a" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <rect x="575" y="284" width="230" height="80" rx="12" fill="#fff3dc" stroke="#a97730" stroke-width="2"/>
+  <text x="690" y="317" text-anchor="middle" font-size="19" font-weight="700">DACL 容器身份检查</text>
+  <text x="690" y="343" text-anchor="middle" font-size="16">包 SID / 能力 SID</text>
+  <path d="M805 324H855" stroke="#52667a" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <rect x="865" y="284" width="185" height="80" rx="12" fill="#fff7e8" stroke="#a97730" stroke-width="2"/>
+  <text x="957" y="317" text-anchor="middle" font-size="18" font-weight="700">容器授权掩码</text>
+  <text x="957" y="343" text-anchor="middle" font-size="15">Package / Capability</text>
+  <path d="M1050 126H1090V198H1110" fill="none" stroke="#52667a" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <path d="M1050 324H1090V252H1110" fill="none" stroke="#52667a" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <rect x="1120" y="180" width="165" height="90" rx="12" fill="#e5f2ec" stroke="#398267" stroke-width="2"/>
+  <text x="1202" y="213" text-anchor="middle" font-size="19" font-weight="700">逐位取交集</text>
+  <text x="1202" y="239" text-anchor="middle" font-size="16">AND</text>
+  <text x="660" y="414" text-anchor="middle" font-size="16" fill="#52667a">两侧授权不是相加：任一身份侧未满足的访问位，都不能进入 DACL 阶段的最终结果。</text>
+</g>
+</svg>
