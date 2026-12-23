@@ -62,6 +62,8 @@ jobs:
           done
           test "$(docker inspect --format '{{.State.Health.Status}}' pandora-ci)" = healthy
           docker exec -i pandora-ci bash -s < labs/pandora/tests/component_versions.sh
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends sshpass
           bash labs/pandora/tests/foundation_smoke.sh pandora-ci
           mkdir -p "$RUNNER_TEMP"
           if ! docker run --rm --init --ipc=host --network container:pandora-ci -v "$GITHUB_WORKSPACE/labs/pandora/tests:/tests:ro" -v "$RUNNER_TEMP:/artifacts" mcr.microsoft.com/playwright/python:v1.50.0-noble bash -lc "python -m pip install --disable-pip-version-check playwright==1.50.0 && python /tests/browser_acceptance.py"; then
