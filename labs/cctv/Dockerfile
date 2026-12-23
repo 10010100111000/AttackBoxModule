@@ -89,10 +89,10 @@ RUN curl -fsSL "https://github.com/bluenviron/mediamtx/releases/download/\${MEDI
  && install -m 0755 mediamtx /usr/local/bin/mediamtx \
  && rm -f /tmp/mediamtx_\${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz /tmp/mediamtx_\${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz.sha256sum /tmp/mediamtx
 
-COPY labs/cctv/config/ /opt/cctv/config/
-COPY labs/cctv/scripts/ /opt/cctv/scripts/
-COPY labs/cctv/site/ /var/www/securevision/
-COPY labs/cctv/flags/ /opt/cctv/flags/
+COPY config/ /opt/cctv/config/
+COPY scripts/ /opt/cctv/scripts/
+COPY site/ /var/www/securevision/
+COPY flags/ /opt/cctv/flags/
 
 RUN groupadd --gid 1000 mark \
  && useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash mark \
