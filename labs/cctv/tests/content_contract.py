@@ -26,7 +26,7 @@ CHALLENGES = {
     "challenges/cctv-user/Staff Access.md": {
         "category": "Linux Fundamentals",
         "level": "easy",
-        "tags": ["Linux Fundamentals", "Network Services"],
+        "tags": ["Web", "Web Security", "Linux Fundamentals", "Network Services"],
         "answers": ["sa_mark", FLAGS["user"]],
         "flag_answers": [FLAGS["user"]],
     },
