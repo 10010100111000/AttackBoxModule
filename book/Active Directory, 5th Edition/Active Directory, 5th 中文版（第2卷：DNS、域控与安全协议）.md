@@ -3315,11 +3315,11 @@ Start-ADServiceAccountMigration @params
 
 迁移状态与目录链接属性：迁移开始后，目录中会建立新旧账户的关联：dMSA 的 `msDS-DelegatedMSAState` 设为 `1`，并通过 `msDS-ManagedAccountPrecededByLink` 指向被替换的旧服务账户；旧账户的 `msDS-SupersededServiceAccountState` 设为 `1`，并通过 `msDS-SupersededManagedAccountLink` 指向 dMSA。迁移流程还会为旧服务账户授予读取 dMSA 相关属性及更新 dMSA 的 `msDS-GroupMSAMembership` 所需的权限。该属性是保存授权安全描述符的单值属性，不是普通的 `member` 链接；它定义哪些主体可以检索 dMSA 的秘密。随后，原服务账户在后续登录和 TGT 更新过程中会帮助 dMSA 识别实际运行服务的机器身份，并把相应计算机主体加入该安全描述符允许的检索范围。不要手动伪造这些链接或状态属性来代替迁移 cmdlet；这些属性也应纳入 dMSA 权限审计。
 
-> **Schema 名称核对**：Windows Server 2025 的 Schema 更新定义了旧服务账户状态属性 `msDS-SupersededServiceAccountState`，以及旧账户指向 dMSA 的链接属性 `msDS-SupersededManagedAccountLink`。微软 dMSA 概述页面在 `Start-ADServiceAccountMigration` 的步骤说明中分别写成 `msDS-SupersededAccountState` 和 `msDS-SupersededManagedServiceAccountLink`，与 Schema 中的 LDAP Display Name 不一致；查询目录对象和审计属性时，应以 Schema 定义的名称为准。两个链接的反向属性 `msDS-ManagedAccountPrecededByLinkBL` 与 `msDS-SupersededManagedAccountLinkBL` 由 Active Directory 维护，不应手动写入。参见 [Microsoft：Schema updates in Windows Server](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/schema-updates)、[MS-ADA2：msDS-SupersededServiceAccountState](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada2/188941fa-3e05-4d4e-89e7-bb70ad67a737)。
+
 
 账户关联后，应在所有实际运行该服务的主机上启用 dMSA 支持，并按 Microsoft 部署流程重启受影响的服务，以触发原服务账户的登录和 TGT 更新，让迁移流程识别实际运行服务的机器身份并更新 dMSA 的允许主机成员资格。**此时服务尚未切换为使用 dMSA 身份**：服务只有在 `Complete-ADServiceAccountMigration` 完成迁移、旧账户被禁用后，才开始使用新 dMSA。若旧服务账户被多台服务器共用，必须确保每台主机都运行受支持的 dMSA 操作系统。迁移完成后，还要检查并按实际部署更新 `PrincipalsAllowedToRetrieveManagedPassword`，再逐台验证服务身份和资源访问。
 
-**多主机迁移注意**：Microsoft 当前设置指南将旧服务账户被多台服务器共用的情况列为单独迁移场景。相关注册表策略必须应用到每台实际承载服务的主机，不能只在管理工作站或创建 dMSA 的 DC 上设置。迁移完成、服务首次以 dMSA 身份登录后，再按指南确认 `DelegatedMSAEnabled=1`，并逐台重启和验证受影响的服务。官方指南对“确保默认联系 DC”的前置策略描述不够明确，因此不要自行推测或编造另一个注册表键值；部署时应核对当时版本的 Microsoft 指南。无论单机还是多主机，注册表支持都不替代 `PrincipalsAllowedToRetrieveManagedPassword` 的主机授权。
+旧服务账户被多台服务器共用时，必须在每台实际运行服务的主机上启用 `DelegatedMSAEnabled=1`，并逐台执行服务重启和迁移准备。每台主机都必须完成原服务账户登录及 TGT 更新，使迁移流程将该计算机身份加入 dMSA 的允许检索范围。所有主机完成迁移准备、目录复制收敛且旧服务账户的票据生命周期结束后，才能执行 `Complete-ADServiceAccountMigration`。该注册表值只启用主机端 dMSA 功能，不替代 `PrincipalsAllowedToRetrieveManagedPassword` 授权。
 
 迁移必须能够访问可写域控制器（RWDC），因为迁移流程需要查询并修改旧服务账户的安全描述符；仅能访问 RODC 的环境不能完成这项迁移。迁移过程也不能只根据命令是否成功返回来判断是否可以完成。修改服务账户安全描述符（Security Descriptor，SD）后，至少应等待两个票据生命周期（约 14 天）；Microsoft 建议让服务保持在迁移开始状态四个票据生命周期（约 28 天）。如果域控制器分区、目录复制中断，或站点间复制延迟超过服务账户 TGT 的默认续订间隔（10 小时），应推迟完成迁移，避免机器成员资格信息在复制期间丢失。这里的 10 小时是 dMSA 迁移期间服务账户刷新 TGT 的默认续订间隔，不是 Kerberos Policy 中 TGT 的最长续订期限（默认 7 天）。
 
@@ -3333,7 +3333,7 @@ Complete-ADServiceAccountMigration @params
 
 若旧账户曾使用无约束委派，迁移完成后该无约束委派行为不再继续工作；必须在迁移前审查服务的委派依赖。
 
-> **注意**：迁移完成不等于服务管理器中配置的登录账户名称会自动改写为 dMSA。服务实例仍可能保留原服务账户的配置，Windows 会依据新旧账户之间的目录关联，将适用的身份验证请求映射到 dMSA。因此，必须保留原服务账户对象；删除它会破坏关联并可能导致服务停止。完成迁移后，应逐台验证服务实际使用的 dMSA 身份及资源访问权限。参见 [Microsoft：Delegated Managed Service Accounts FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-faq) 和 [Setting up dMSA](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-set-up-dmsa)。
+迁移完成后，服务配置中的登录账户名称仍保留旧服务账户名称；Windows 根据新旧账户之间的目录关联，将适用的身份验证请求映射到 dMSA。旧服务账户对象必须保留，删除该对象会破坏迁移关联并导致服务身份验证失败。完成迁移后，逐台验证服务实际使用的 dMSA 身份及资源访问权限。参见 [Microsoft：Delegated Managed Service Accounts FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-faq) 和 [Setting up dMSA](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-set-up-dmsa)。
 
 
 如果迁移对象选错或迁移过程需要回退，应先确认当前迁移阶段，再选择对应 cmdlet；`Undo` 与 `Reset` 不能当作同义命令使用：
@@ -3363,15 +3363,15 @@ dMSA 的操作记录位于事件查看器的 `Applications and Services Logs\Mic
 
 *图 10-15. dMSA 的独立创建与传统服务账户迁移生命周期。*
 
-**Credential Guard 相关注意事项**
+**Credential Guard 与 Machine Identity Isolation 的版本状态**
 
-dMSA 的设备身份绑定可以与 Credential Guard 的机器身份保护能力结合，但这两者不是同一个功能。Microsoft 当前文档仍注明：从 2025 年 4 月安全更新 KB5055523 开始，Credential Guard protected machine accounts 功能在 Windows Server 2025 和 Windows 11 24H2 中暂时禁用，原因是 Kerberos 机器密码轮换问题。因此，不应把这一可选增强功能描述为所有 Windows Server 2025 环境中默认可用；这也不等于 Windows Credential Guard 整体被禁用，更不代表 dMSA 本身不可用。
+dMSA 将服务身份绑定到指定机器账户。Credential Guard protected machine accounts（Credential Guard 保护的机器账户）是独立的增强功能，用于隔离机器账户秘密；它不是 dMSA 的启用条件，也不决定 dMSA 是否可用。
 
-**Credential Guard 与 Machine Identity Isolation 的当前状态**：应区分 dMSA 的设备身份绑定、Credential Guard protected machine accounts，以及 Windows 客户端上的 Machine Identity Isolation（MII）强制执行。dMSA 的身份验证仍与指定机器身份关联；Credential Guard protected machine accounts 是进一步把机器账户秘密隔离到 Credential Guard 中的增强功能，并不是可以据此推断 dMSA 本身失效或自动启用的开关。Microsoft 目前仍注明，自 2025 年 4 月安全更新 KB5055523 起，Windows Server 2025 和 Windows 11 24H2 中的 Credential Guard protected machine accounts 暂时禁用，原因是 Kerberos 机器密码轮换问题；在 Microsoft 发布永久修复前，不应把该增强功能写成可用状态。
->
-> Windows 11 客户端的 MII 强制执行则经历了另一条更新路径。2026 年 9 月 8 日的 KB5124012（26H1）及 KB5124008（24H2/25H2）开始使系统遵循已有或由策略配置的 MII 设置；这并不等于更新本身启用强制模式。随后，2026 年 9 月 22 日的 KB5124006（26H1）和 KB5124010（24H2、25H2、26H2）均通过完全禁用 MII enforcement 暂停该功能，以便继续改进。该暂停适用于相应 Windows 11 客户端版本，不应误写成 Windows Server 2025 上的机器账户增强功能已经恢复。Microsoft 还指出，MII 原本只支持连接到 Windows Server 2025 域功能级别（DFL）或更高环境的设备；在其他域功能级别环境中不应启用。部署前仍应核对客户端版本、累积更新、域功能级别和实际策略状态。
->
-> 参见 [Microsoft：September 8, 2026—KB5124012](https://support.microsoft.com/en-us/servicing/os/windows-11/2026/09/kb5124012-windows-11-26h1-security-update)、[September 8, 2026—KB5124008](https://support.microsoft.com/en-us/servicing/os/windows-11/2026/09/kb5124008-windows-11-24h2-25h2-security-update)、[September 22, 2026—KB5124006](https://support.microsoft.com/en-us/servicing/os/windows-11/2026/09/kb5124006-windows-11-26h1-update)、[September 22, 2026—KB5124010](https://support.microsoft.com/en-us/servicing/os/windows-11/2026/09/kb5124010-windows-11-24h2-25h2-update) 和 [Credential Guard protected machine accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/credential-guard-protected-machine-accounts)。
+Microsoft 的 Windows Server 2025 文档注明，KB5055523（2025 年 4 月）暂时禁用了 Windows Server 2025 和 Windows 11 24H2 中的 Credential Guard protected machine accounts，原因是 Kerberos 机器密码轮换问题。该功能在 Microsoft 发布永久修复前保持禁用；这不影响 dMSA 本身，也不代表 Windows Credential Guard 整体被禁用。
+
+Windows 11 客户端上的 Machine Identity Isolation（MII）强制执行采用独立的更新路径。KB5124012（Windows 11 26H1）和 KB5124008（Windows 11 24H2/25H2）于 2026 年 9 月 8 日调整客户端对 MII 策略的处理；KB5124006（26H1）和 KB5124010（24H2/25H2/26H2）于 2026 年 9 月 22 日完全禁用 MII enforcement，以便继续改进。该客户端变更不恢复 Windows Server 2025 的 Credential Guard protected machine accounts 功能。MII 的设计支持范围要求设备连接到 Windows Server 2025 域功能级别（DFL）或更高的域；其他域功能级别不支持该功能。
+
+部署 dMSA 时，应分别检查服务主机操作系统、域功能级别、DC 更新状态、Credential Guard protected machine accounts 状态和 Windows 11 客户端 MII 策略。参见 [Microsoft：September 8, 2026—KB5124012](https://support.microsoft.com/en-us/servicing/os/windows-11/2026/09/kb5124012-windows-11-26h1-security-update)、[September 8, 2026—KB5124008](https://support.microsoft.com/en-us/servicing/os/windows-11/2026/09/kb5124008-windows-11-24h2-25h2-security-update)、[September 22, 2026—KB5124006](https://support.microsoft.com/en-us/servicing/os/windows-11/2026/09/kb5124006-windows-11-26h1-update)、[September 22, 2026—KB5124010](https://support.microsoft.com/en-us/servicing/os/windows-11/2026/09/kb5124010-windows-11-24h2-25h2-update) 和 [Credential Guard protected machine accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/credential-guard-protected-machine-accounts)。
 
 参考：[Delegated Managed Service Accounts overview](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-overview)、[Setting up delegated Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-set-up-dmsa)、[Delegated Managed Service Accounts FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-faq)、[Credential Guard protected machine accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/credential-guard-protected-machine-accounts)、[Microsoft：Schema updates in Windows Server](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/schema-updates)。
 
