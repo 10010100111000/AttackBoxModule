@@ -1,8 +1,8 @@
 ---
 category: Linux Privilege Escalation
-level: medium
+level: easy
 lab: cctv
-summary: SecureVision's camera system is being migrated, but an older monitoring component remains connected to the control room. Audit the services and recover the final protected record.
+summary: SecureVision 的监控系统尚未完成迁移。检查旧系统的业务数据、维护通信与摄像头管理服务，恢复控制室的最终访问权限。
 tags:
   - SQLi
   - PCAP Analysis
@@ -11,33 +11,33 @@ tags:
   - Command Injection
 ---
 
-SecureVision is consolidating its camera operations after a series of maintenance issues. The public monitoring service is still online, and the control room has not yet been fully decommissioned.
+SecureVision 正在整合分散的摄像头监控服务。旧控制室仍然在线，部分维护流程也尚未停用。运营团队需要完成迁移前的最后一次安全检查。
 
-The public site is hosted at \`cctv.ttp\`; use that hostname when opening the service.
+从公开网站进入监控平台，调查仍在运行的服务，并找回控制室中受保护的记录。网站域名为 \`cctv.ttp\`。
 
 ~~~quiz
-title: Archived monitoring record
+title: 归档监控记录
 kind: flag
-prompt: Submit the Web Flag recovered from the monitoring system.
+prompt: 提交从监控系统归档事件中取得的完整 Flag。
 answer: "TTP{cctv_web_monitor_notes_8e4d6f2a}"
-hint: The event list does not show every record retained by the monitoring database.
+hint: 检查监控系统保存的业务记录，不要只依赖默认列表。
 match: trim
 ~~~
 
 ~~~quiz
-title: Staff account file
+title: 员工账户文件
 kind: flag
-prompt: Submit the User Flag from the SecureVision staff account.
+prompt: 提交从 SecureVision 员工账户中取得的完整 Flag。
 answer: "TTP{cctv_sa_mark_user_39a7b5c1}"
-hint: A local backup log and the live service exchange provide different views of the same maintenance activity.
+hint: 维护终端的周期性通信与员工账户之间存在联系。
 match: trim
 ~~~
 
 ~~~quiz
-title: Control room system access
+title: 控制室系统文件
 kind: flag
-prompt: Submit the Root Flag obtained through the monitoring service's maintenance workflow.
+prompt: 提交从摄像头管理服务的高权限执行环境中取得的完整 Flag。
 answer: "TTP{cctv_motion_root_6d2f9a41}"
-hint: The browser validates some camera settings before saving them, but the service receiving those settings has its own interpretation.
+hint: 检查摄像头管理界面的配置流程，以及服务端实际处理配置值的方式。
 match: trim
 ~~~
