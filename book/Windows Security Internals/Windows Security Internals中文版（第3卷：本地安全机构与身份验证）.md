@@ -5024,23 +5024,23 @@ SMB 服务器返回 CHALLENGE 令牌。攻击者将该令牌转发给客户端�
 
 这种攻击会造成严重的安全风险。Microsoft 尝试通过向 NTLM 添加更多功能来缓解问题。不过，由于 NTLM 和 SMB 都是历史悠久的协议，出于向后兼容的考虑，部分新功能需要客户端和服务器主动选择使用，并不能在所有环境中强制启用。下面介绍 Windows 提供的几种缓解机制。
 
-#### 活动服务器质询
+#### 活动服务器质询记录：反射防护
 
-最简单的一种 NTLM 中继方式，是将身份验证中继回受害者自己的计算机。例如在图 13-3 中，HTTP 客户端和 SMB 服务器可能运行在同一台 Windows 计算机上。如果该计算机同时充当客户端和服务器，那么被中继的凭据就可能在本机上被接受。
+一种特殊的中继方式是 NTLM 反射（reflection）：攻击者把本机服务发出的 NTLM 质询—响应交换转回同一台计算机上的另一个服务，试图让该计算机接受自己刚刚发出的质询。它与把认证转发到另一台主机的常规 NTLM Relay 不同。
 
-为缓解这种攻击，Windows 会维护一张当前活动服务器质询表。如果 CHALLENGE 令牌中的质询值是由同一台计算机发出的，系统就会拒绝生成相应的 AUTHENTICATE 令牌。
+Windows 的 NTLM 实现会跟踪本机当前发出的服务器质询，并在客户端处理挑战时检查是否出现本机质询反射的情形。若检测到用于响应的质询值属于本机正在使用的活动服务器质询，系统会拒绝相应认证，以限制这类本地反射攻击。
 
-两台不同计算机生成相同质询值的概率很低。由于服务器质询是随机生成的 8 字节值，这种情况通常很少发生。
+这项检查的保护范围很窄：它针对的是本机质询被反射回本机的情形，不能替代 SMB 签名、EPA/通道绑定、目标服务绑定或其他针对跨主机转发攻击的措施。服务器质询是 8 字节随机值；随机性有助于降低碰撞概率，但不能把这项检查理解为通用的防中继机制。
 
 #### 签名与密封
 
-另一种防御 NTLM 中继攻击的方式，是让承载 NTLM 身份验证的外层协议（例如 SMB）与 NTLM 身份验证过程建立密码学关联。这样，攻击者就无法只转发身份验证令牌，而不掌握用户凭据所保护的密钥材料。
+要让认证后的应用数据也受到密码学保护，应用程序必须把 NTLM 派生的会话密钥用于后续消息，而不能只完成身份验证就认为连接已经防止中继。SSPI 提供两组通用操作：`MakeSignature` / `VerifySignature` 为消息生成并验证完整性签名；`EncryptMessage` / `DecryptMessage` 则在完整性保护之外提供机密性，这一机制称为*密封（Sealing）*。这些操作使用认证上下文派生出的签名密钥和密封密钥，而不是把 AUTHENTICATE_MESSAGE 中的 MIC 当作后续每条应用消息的签名。
 
-SSPI API 和 NTLM 支持在 AUTHENTICATE 令牌中包含一个随机生成的会话密钥，该密钥由用户密码派生的密钥加密。随后，可以使用该会话密钥生成消息完整性代码（Message Integrity Code，MIC），这种操作称为*签名（Signing）*。外层协议可以通过 SSPI 的 `MakeSignature` API 生成签名，并使用 `VerifySignature` API 验证签名。
+在 NTLMv2 中，`SessionBaseKey` 经 `KXKEY` 处理得到 `KeyExchangeKey`；对于 NTLMv2，二者相同。如果协商标志同时包含 `KEY_EXCH` 与 `SIGN` 或 `SEAL`，客户端会生成一个随机的 16 字节 `ExportedSessionKey`，并将它通过 RC4 使用 `KeyExchangeKey` 加密，放入 AUTHENTICATE_MESSAGE 的 `EncryptedRandomSessionKey` 字段。服务器验证响应后解密该字段，双方再从相同的 `ExportedSessionKey` 派生方向不同的签名密钥和密封密钥。若未使用这一密钥交换分支，`ExportedSessionKey` 就是 `KeyExchangeKey`。因此，不能把随机导出的会话密钥说成直接由密码哈希“加密生成”，也不能把 MIC、会话密钥和应用消息签名混为一谈。参见 [MS-NLMP：Client Receives a CHALLENGE_MESSAGE](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/c0250a97-2940-40c7-82fb-20d208c71e96) 和 [Server Response Checking](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/34a9417d-7cc0-43b0-b61c-1f19740df66f)。
 
-同一个会话密钥还可以用于加密和解密任意数据，这种操作称为*密封（Sealing）*。相应的 SSPI API 是 `EncryptMessage` 和 `DecryptMessage`。由于攻击者无法在不知道用户密码的情况下解密会话密钥，因此无法为中继连接生成有效的签名或加密数据。
+注意，NTLM 的 MIC 保护的是三条认证握手消息；它不会自动替应用协议签名后续数据。应用必须实际调用 SSPI 的签名/密封操作，或由 SMB 等外层协议使用协商得到的会话密钥实施自己的消息保护。
 
-创建客户端或服务器上下文时，可以通过 `RequestAttribute` 参数请求会话密钥，并指定 `Confidentiality` 或 `Integrity` 标志。例如，下面的命令在创建客户端上下文时请求完整性保护：
+创建客户端或服务器上下文时，可以通过 `RequestAttribute` 参数向 SSPI 请求完整性或机密性服务，例如 `Integrity` 或 `Confidentiality`。这只是应用对安全上下文能力的请求；服务端应用仍必须检查协商结果，并在协议层要求和实际使用相应保护。仅仅在客户端请求 `Integrity`，不等于远端服务已经强制要求所有后续消息都经过签名。下面的命令在创建客户端上下文时请求完整性保护：
 
 ~~~
 PS> $client = New-LsaClientContext -CredHandle $credout -RequestAttribute Integrity
@@ -5062,21 +5062,28 @@ MIC        : 5F5E9B1F1556ADA1C07E83A715A7809F
 
 *代码清单 13-14：检查 AUTHENTICATE 令牌中的会话密钥*
 
-输出显示，启用签名或密封会使 NTLM 流程发生两个重要变化。首先，AUTHENTICATE 令牌中会设置 NTLM 的 `KeyExchange` 标志❶，表示客户端已经生成会话密钥。令牌中还会设置 `Signing` 标志，向服务器表明客户端希望使用会话密钥保护消息完整性。如果请求的是 `Confidentiality`，则 AUTHENTICATE 令牌会同时设置 `Signing` 和 `Sealing` 标志。
+输出显示，客户端请求完整性保护后，AUTHENTICATE_MESSAGE 中出现了 `Signing` 和 `KeyExchange` 等标志❶。若请求 `Confidentiality`，还会协商 `Sealing`。但需要准确理解字段关系：只有当 `KEY_EXCH` 与 `SIGN` 或 `SEAL` 同时成立时，协议才会使用独立的随机 `ExportedSessionKey`，并在 AUTHENTICATE_MESSAGE 的 `EncryptedRandomSessionKey` 字段中携带其加密值❷；它不是 NTLMv2_CLIENT_CHALLENGE blob 的一部分。
 
-当其中任一标志被设置时，NTLMv2 质询响应中都会包含一个由客户端生成、经过加密的会话密钥❷。该密钥用于后续的签名和加密操作。它使用 RC4 加密算法加密，密钥则由用户哈希和 NT 响应派生。
+加密过程使用 `KeyExchangeKey` 作为 RC4 密钥。对于本节的 NTLMv2 算法，`KeyExchangeKey` 等于前面计算的 `SessionBaseKey`。因此，代码清单 13-9 在没有加密随机会话密钥时使用 `SessionBaseKey` 计算 MIC；当 AUTHENTICATE_MESSAGE 中存在加密的随机会话密钥时，则必须先用 `SessionBaseKey` 解开它，得到真正用于 MIC 和后续签名/密封密钥派生的 `ExportedSessionKey`。
 
-如果此时再验证 MIC，会发现计算结果不再与 AUTHENTICATE 令牌中的 MIC 匹配。这是因为在加密会话密钥可用时，系统会使用它，而不是基础会话密钥。要修正第 13-9 代码清单中的 `Get-Mic` 函数，需要加入以下代码：
+在前面的 `Get-Mic` 函数中，将代码改为以下形式：
 
 ~~~
-$session_key = Get-Md5Hmac -Key $Key -Data $Proof
+$session_base_key = Get-Md5Hmac -Key $Key -Data $Proof
+$exported_session_key = $session_base_key
 if ($authToken.EncryptedSessionKey.Count -gt 0) {
-    $session_key = Unprotect-RC4 -Key $session_key
--Data $AuthToken.EncryptedSessionKey
+    $exported_session_key = Unprotect-RC4 -Key $session_base_key `
+        -Data $AuthToken.EncryptedSessionKey
 }
 ~~~
 
-*代码清单 13-15：修改 Get-Mic 函数，在计算 MIC 前解密会话密钥*
+并将函数末尾的 MIC 计算改为：
+
+~~~
+Get-Md5Hmac -Key $exported_session_key -Data $data
+~~~
+
+*代码清单 13-15：根据 EncryptedRandomSessionKey 取得 ExportedSessionKey，再计算 MIC*
 
 SSPI 的 `MakeSignature` 和 `VerifySignature` API 分别通过 PowerShell 命令 `Get-LsaContextSignature` 和 `Test-LsaContextSignature` 暴露；`EncryptMessage` 和 `DecryptMessage` 则分别对应 `Protect-LsaContextMessage` 和 `Unprotect-LsaContextMessage`。本章末尾的实战示例会进一步介绍这些加密命令。现在先通过代码清单 13-16 看一个签名操作的简单示例。
 
@@ -5105,9 +5112,11 @@ False
 
 在代码清单 13-16 中，客户端使用序列号 0 生成签名。服务器第一次验证时，其序列号同样为 0，因此验证成功。验证完成后，服务器的序列号递增为 1。再次提交相同签名时，序列号不再匹配，验证自然失败。
 
-用于签名和密封的 RC4 算法存在多项弱点，本书不在此展开。不过，这种机制仍能在一定程度上缓解 NTLM 中继攻击，并在没有其他密钥交换机制的情况下，为外层网络协议提供基本的完整性和机密性保护。
+NTLM 的旧式密封算法使用 RC4；RC4 已不适合现代安全设计，不应把 NTLM 的签名/密封能力当作 TLS 的替代品。对于中继防护，关键不是“NTLM 支持签名”这一事实，而是外层协议是否强制要求并验证每条消息的签名，或是否通过 EPA 将认证上下文绑定到预期服务和 TLS 通道。
 
-SMB 支持基于身份验证过程生成的签名和加密密钥。不过，由于 RC4 存在弱点，SMB 并不使用 `MakeSignature` 或 `EncryptMessage` API，而是通过 SSPI 的 `QueryContextAttribute` API 提取解密后的会话密钥，再使用自己的加密和完整性检查算法。可以通过客户端或服务器身份验证上下文的 `SessionKey` 属性查询会话密钥，如代码清单 13-17 所示。
+SMB 有自己的协议级签名机制，不等同于应用直接调用 SSPI 的 `MakeSignature`。SMB 使用 NTLM 或 Kerberos 建立的会话密钥作为基础，再按 SMB 方言派生或使用相应的签名密钥。SMB 2.02/2.1 使用 HMAC-SHA256，SMB 3.x 使用 AES-CMAC；较新的 Windows 还支持 AES-GMAC。若客户端或服务器要求 SMB 签名，双方必须对相应 SMB 消息进行签名和验证；仅仅“支持签名”但未要求签名，不足以形成同等保护。Windows 11 24H2 和 Windows Server 2025 起，SMB 入站和出站连接默认要求签名；旧版本环境应单独检查策略。参见 [Microsoft：Overview of SMB signing](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/overview-server-message-block-signing) 和 [SMB security hardening](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-security-hardening)。
+
+可以通过客户端或服务器身份验证上下文的 `SessionKey` 属性查询 NTLM 上下文的会话密钥，如代码清单 13-17 所示。这个值是安全上下文中的密钥材料，不应作为普通日志或调试输出长期保存。
 
 ~~~
 PS> $server.SessionKey | Out-HexDump
@@ -5120,9 +5129,9 @@ F3 FA 3A E0 8D F7 EE 34 75 C5 00 9F BF 77 0E E1
 
 #### 目标名称
 
-缓解 NTLM 中继攻击的另一种方法，是在 AUTHENTICATE 令牌中加入目标名称，明确指出本次 NTLM 身份验证原本要连接的服务。由于 AUTHENTICATE 令牌受到 MIC 保护，而 MIC 的密钥材料源自用户凭据，因此攻击者很难篡改这个目标名称。
+目标服务绑定（Service Binding）要求客户端在认证上下文中提供其希望访问的服务主体名称（SPN），并由服务端将客户端提供的名称与本服务预期的名称及策略进行比较。NTLMv2 将该名称放在 `MsvAvTargetName` AV_PAIR 中；它属于 AUTHENTICATE_MESSAGE 中受 MIC 保护的 NTLMv2 客户端挑战数据，因此攻击者不能在不知道会话密钥的情况下任意修改它。
 
-回到前面的中继场景。如果客户端启用了目标名称保护，它可能会将目标名称设置为 *HTTP/attacker.domain.local*。其中，*HTTP* 表示请求的服务类型，*attacker.domain.local* 则表示客户端正在连接的服务器地址。攻击者即使将 AUTHENTICATE 令牌转发给 SMB 服务器，服务器实际提供的服务类型是 *CIFS*，主机名又是 *fileserver.domain.local*，因此目标名称不匹配，身份验证就会失败。
+例如，客户端可以为 HTTP 服务提供 `HTTP/app.example.test`。如果认证被转发到一个预期服务为 `CIFS/fileserver.example.test` 的 SMB 服务，服务绑定检查就可以发现目标 SPN 与当前服务不一致，并拒绝认证。这里比较的是服务主体名称，不是简单比较 TCP 连接的 IP 地址或 DNS 字符串。
 
 创建客户端身份验证上下文时，可以通过 `Target` 参数指定目标名称：
 
@@ -5130,7 +5139,7 @@ F3 FA 3A E0 8D F7 EE 34 75 C5 00 9F BF 77 0E E1
 PS> $client = New-LsaClientContext -CredHandle $credout -Target "HTTP/localhost"
 ~~~
 
-目标名称本身可以是任意字符串，但其中的服务类型和网络地址必须符合实际目标。例如，单独使用 *BLAH* 不会被拒绝；但使用 *BLAH/microsoft.com* 时，如果当前服务器并不位于 *microsoft.com*，该名称就会被拒绝。
+在 SSPI 中，`Target` 参数对应应用传入的目标 SPN（`ClientSuppliedTargetName`）。它不应由攻击者可控的输入随意构造。若应用只能从不可信来源取得目标名称，应通过相应的 `UnverifiedTargetName` 标志明确标记；NTLM 会在 `MsvAvFlags` 中设置 `0x00000004`，让服务端知道该 SPN 来自不可信来源。服务端是否接受这种认证，应由其 EPA/服务绑定策略决定，不能只因为字符串格式像 SPN 就认为目标已经可信。参见 [MS-NLMP：Variables Exposed to the Application](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/a4a41f0d-ca27-44bf-ad1d-6f8c3a3796f2) 和 [AV_PAIR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/83f5e789-660d-4781-8491-5f8c6641f75e)。
 
 目标名称采用 Kerberos 使用的 SPN 格式。下一章将进一步介绍 Kerberos 如何使用 SPN。
 
@@ -5147,30 +5156,25 @@ PS> $server.ClientTargetName
 HTTP/localhost
 ~~~
 
-目标名称保护只有在客户端和服务器主动启用时才会生效。默认情况下，客户端不会设置目标名称，SMB 服务器也不会要求客户端提供该值。此外，攻击者还可能通过污染客户端 DNS 缓存或其他本地网络攻击，劫持服务器 IP 地址，从而使目标名称检查无法达到预期效果。
+目标服务绑定需要客户端提供正确且有意选择的 SPN，服务端也必须读取并按预期名称及策略验证它。客户端从不可信来源生成 SPN 时，`UnverifiedTargetName` 标志会影响服务端的 EPA 判断。目标名称检查并不是 DNS/IP 地址校验：DNS 解析结果与 SPN 是不同层次的信息，不能简单地说 DNS 缓存污染就会自动绕过服务绑定。若服务部署在 TLS 终止代理之后，服务绑定还可作为无法直接验证 TLS 通道绑定时的补充防线；但它本身不提供与通道绑定相同的密码学保证。
 
 #### 通道绑定
 
-针对 NTLM 中继的最后一种保护机制是*通道绑定（Channel Binding）*，Microsoft 也将其称为*扩展保护身份验证（Extended Protection for Authentication，EPA）*。通道绑定会在 NTLMv2 AUTHENTICATE 令牌中加入一个额外值，并通过 MIC 保护该值，防止其在传输过程中被篡改。
+通道绑定（Channel Binding）是扩展保护身份验证（Extended Protection for Authentication，EPA）的一个组成部分。它把内层 NTLM/Kerberos 身份验证与外层 TLS 安全通道绑定起来，避免攻击者把从一个 TLS 连接取得的认证消息转发到另一个 TLS 连接。EPA 还包括服务绑定（Service Binding）：服务端可以检查客户端提交的目标 SPN。服务绑定与通道绑定职责不同；前者主要验证目标服务名称，后者提供对外层通道的密码学绑定。
 
-与目标名称不同，通道绑定使用的不是任意字符串，而是与外层网络协议属性相关的二进制数据。一个常见应用场景是传输层安全协议（Transport Layer Security，TLS）。TLS 可以为其他流式协议提供加密和身份验证保护，防止网络观察者读取通信内容，也能检测数据是否遭到篡改。例如，HTTPS 就是通过 TLS 保护 HTTP。
+对于 TLS，应用程序不应直接把证书文件或证书指纹随意填入 `ChannelBinding`。它应从 Schannel TLS 上下文调用 `QueryContextAttributes`，取得 `SECPKG_ATTR_ENDPOINT_BINDINGS` 或适用的 `SECPKG_ATTR_UNIQUE_BINDINGS`，再将完整的 `SEC_CHANNEL_BINDINGS` 结构作为 `SECBUFFER_CHANNEL_BINDINGS` 传给内层 SSPI 的 `InitializeSecurityContext` 和 `AcceptSecurityContext`。其中 endpoint binding 的应用数据以 `tls-server-end-point:` 标识，并由 TLS 服务器证书派生；它不是裸证书字节。TLS 负责验证服务器证书并保护外层通道，通道绑定则让内层认证明确关联到该通道。参见 [Microsoft：SEC_CHANNEL_BINDINGS](https://learn.microsoft.com/en-us/windows/win32/api/sspi/ns-sspi-sec_channel_bindings) 和 [Supporting EPA in a service](https://learn.microsoft.com/en-us/windows/win32/secauthn/epa-support-in-service)。
 
-在 TLS 通信中，客户端和服务器可以将 TLS 服务器的 X.509 证书作为通道绑定数据。TLS 首先验证证书，确认连接的确指向预期服务器，然后将 NTLM 身份验证绑定到该 TLS 通道。如果攻击者将 TLS 连接重定向到自己控制的服务器，该服务器提供的证书就会不同，生成的通道绑定值也会随之不同。
-
-要启用通道绑定，需要在客户端和服务器身份验证上下文中指定 `ChannelBinding` 参数：
+下面的示例使用相同的字节数组模拟客户端和服务器取得的通道绑定数据，以说明双方输入一致时如何完成绑定。`@(1, 2, 3)` 只是演示数据，不是 TLS 环境中可直接使用的真实通道绑定值：
 
 ~~~
-PS> $client = New-LsaClientContext -CredHandle $credout -ChannelBinding @(1, 2, 3)
-PS> $server = New-LsaServerContext -CredHandle $credin -ChannelBinding @(1, 2, 3)
+PS> $binding = [byte[]]@(1, 2, 3)
+PS> $client = New-LsaClientContext -CredHandle $credout -ChannelBinding $binding
+PS> $server = New-LsaServerContext -CredHandle $credin -ChannelBinding $binding
 ~~~
 
-再次运行 NTLM 身份验证后，通道绑定值就不再全为零，而会出现类似下面的值：
+在实际服务中，客户端和服务器必须分别从各自的 TLS 连接取得通道绑定数据。若两个连接不是同一个预期 TLS 端点，绑定值就应不同，服务器在强制验证时应拒绝不匹配的认证。
 
-~~~
-ChannelBinding - BAD4B8274DC394EDC375CA8ABF2D2AEE
-~~~
-
-`ChannelBinding` 值是 `SEC_CHANNEL_BINDINGS` 结构的 MD5 哈希。该结构包含传递给身份验证上下文的通道绑定数据。只要输入数据相同，计算得到的哈希值就应保持一致。对于 PowerShell 模块中使用的实现，可以运行代码清单 13-18 中的函数计算该哈希：
+`ChannelBinding` 对应 NTLMv2 客户端挑战中的 `MsvAvChannelBindings` AV_PAIR。其值是对完整 `SEC_CHANNEL_BINDINGS` 结构及其后续数据计算的 MD5 哈希；全零哈希表示没有提供通道绑定。注意，`SEC_CHANNEL_BINDINGS` 头部包含八个 32 位字段，总长 32 字节；其中 `dwApplicationDataOffset` 指向紧随头部的应用数据。下面的 PowerShell 函数构造一个没有 initiator/acceptor 地址、只有三字节应用数据的示例结构。
 
 ~~~
 PS> function Get-BindingHash {
@@ -5181,19 +5185,22 @@ PS> function Get-BindingHash {
     $writer = [System.IO.BinaryWriter]::new($stm)
     $writer.Write(0) # dwInitiatorAddrType
     $writer.Write(0) # cbInitiatorLength
+    $writer.Write(0) # dwInitiatorOffset
     $writer.Write(0) # dwAcceptorAddrType
     $writer.Write(0) # cbAcceptorLength
+    $writer.Write(0) # dwAcceptorOffset
     $writer.Write($ChannelBinding.Count) # cbApplicationDataLength
+    $writer.Write(32) # dwApplicationDataOffset
     $writer.Write($ChannelBinding) # Application Data
     [System.Security.Cryptography.MD5Cng]::new().ComputeHash($stm.ToArray())
 }
 PS> Get-BindingHash -ChannelBinding @(1, 2, 3) | Out-HexDump
-BA D4 B8 27 4D C3 94 ED C3 75 CA 8A BF 2D 2A EE
+C2 13 6F 6C 24 B5 92 4D 76 88 DD E5 2D 2E 30 DF
 ~~~
 
 *代码清单 13-18：计算通道绑定哈希*
 
-与目标名称保护一样，通道绑定也需要由系统主动启用。如果服务器没有指定通道绑定数据，AUTHENTICATE 令牌中的通道绑定哈希就不会被检查。只有在服务器指定了通道绑定数据，而客户端提供的哈希与之不匹配时，身份验证才会失败。
+与目标名称保护一样，通道绑定必须由服务端应用和安全包实际启用并执行验证。客户端发送了绑定值，并不意味着服务器一定会检查它；如果服务端未向 `AcceptSecurityContext` 提供预期通道绑定，或配置允许缺失绑定，攻击者仍可能利用未强制执行的路径。EPA 的 `Audit` 模式只记录客户端是否提供、是否匹配绑定，不会单独阻止中继；服务端必须根据审计结果修复兼容性问题并最终强制执行适当策略。Microsoft 的 EPA 配置区分 `None`、`Allow` 和 `Require` 等级；在 `Require` 下，缺失或不匹配的绑定会导致认证失败。参见 [Microsoft：Supporting EPA in a service](https://learn.microsoft.com/en-us/windows/win32/secauthn/epa-support-in-service)。
 
 
 ### 工作示例
