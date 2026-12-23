@@ -2,7 +2,7 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：2026-12-24；main 已包含 Quackerjack v1.0.0；Socket Agile 的完整 Web → User → Root 攻击链（含原版全局 bashrc / Root 登录触发机制）已通过 PR #395 的独立 E2E，镜像尚未发布。分支同步保留双方靶机、课程与镜像目录记录。机器状态、CI 工作流、运行证据与镜像版本以 `catalog/web-curriculum.json` 和 `catalog/lab-images.json` 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成。
+> 当前快照：2026-12-24；main 已包含 Quackerjack v1.0.0 与 Socket Agile v1.0.0。Socket Agile 的完整 Web → User → Root 攻击链（含原版全局 bashrc / Root 登录触发机制）已通过合并前 PR HEAD 的独立 E2E；GHCR 镜像已发布，使用不可变版本标签与 Digest 部署。机器状态、CI 工作流、运行证据与镜像版本以 `catalog/web-curriculum.json` 和 `catalog/lab-images.json` 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成。
 
 ## 当前总览
 
@@ -131,7 +131,7 @@
 | CozyHosting | [PR #399 完整攻击链 E2E #140](https://github.com/10010100111000/AttackBoxModule/actions/runs/51293785154) | 独立目标与非 root 攻击端；三道累计 Challenge（YAML/Tag/Quiz 自动契约检查通过）、桌面/移动端浏览器、原版 13 张 JAR 图片、ECharts 后台、Actuator 会话接管、Web/User/Root 三枚 Flag、GET /logout 204、PostgreSQL/会话重启持久性均通过。最新验收提交 `0db779b8efff4449c76b218d4b5cebab8c8f5a77`；原版 /addhost 映射保留但不虚构 JAR 中不存在的模板。PR #399 已合并 main 并发布 GHCR：`ghcr.io/10010100111000/attackbox-labs:htb-cozyhosting-v1.0.0`；不可变标签 `htb-cozyhosting-sha-b3e270d06362`；digest `sha256:35a750a3e33057767bf4472d6c6e1eab398be6a7a8cea09d970092c3761ab754`。 |
 
 
-| Socket Agile | [完整外部玩家 Web → User → Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51439986983) | QReader WebSocket UNION SQLi → QA 密码恢复 → Superpass 下载路径遍历 → Werkzeug 2.2.2 PIN/Console RCE → MariaDB 实时查询 corum SSH 凭据（并与 IDOR / 静态 Session 旁路交叉核对）→ corum SSH → Chrome DevTools 隧道 → edwards SSH → sudoedit CVE-2023-22809 → 可写 virtualenv activate → 全局 `/etc/bash.bashrc` → Root 交互式登录 Shell → Root Flag。正常业务、WebSocket Version/Update、Docker Healthcheck、三枚 Manifest Flag 与完整攻击链均通过。原版两套应用组合为一台 TTP 教学靶场，组合攻击链属于明确披露的教学改造。 |
+| Socket Agile | [完整外部玩家 Web → User → Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51441110202) | QReader WebSocket UNION SQLi → QA 密码恢复 → Superpass 下载路径遍历 → Werkzeug 2.2.2 PIN/Console RCE → MariaDB 实时查询 corum SSH 凭据（并与 IDOR / 静态 Session 旁路交叉核对）→ corum SSH → Chrome DevTools 隧道 → edwards SSH → sudoedit CVE-2023-22809 → 可写 virtualenv activate → 全局 `/etc/bash.bashrc` → Root 交互式登录 Shell → Root Flag。正常业务、WebSocket Version/Update、Docker Healthcheck、三枚 Manifest Flag 与完整攻击链均通过。原版两套应用组合为一台 TTP 教学靶场，组合攻击链属于明确披露的教学改造。 |
 
 ## 其余 main Lab
 
