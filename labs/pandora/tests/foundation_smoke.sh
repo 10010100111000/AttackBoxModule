@@ -65,4 +65,4 @@ grep -F 'Backup successful!' "$tmp/ssh-output"
 awk '$1 == "NoNewPrivs:" && $2 == "0" { found = 1 } END { exit !found }' "$tmp/ssh-output"
 owner="$(docker exec "$container" stat -c '%U:%G' /root/.backup/pandora-backup.tar.gz)"
 echo "backup archive owner=$owner"
-test "$owner" = 'root:root'
+test "$owner" = 'root:matt'
