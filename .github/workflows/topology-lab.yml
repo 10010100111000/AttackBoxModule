@@ -30,7 +30,7 @@ jobs:
           python3 -m json.tool labs/topology/flags/releases/0.1.0.json > /dev/null
           python3 -m json.tool labs/topology/source-lock.json > /dev/null
           python3 scripts/generate_topology_release.py --version 0.1.0 --check
-          python3 -m py_compile scripts/generate_topology_release.py labs/topology/tests/acceptance.py
+          python3 -m py_compile scripts/generate_topology_release.py labs/topology/tests/acceptance.py labs/topology/tests/http_fidelity.py
       - name: Build target image
         run: docker build --pull -t topology:ci ./labs/topology
       - name: Install network-side test clients
@@ -59,6 +59,7 @@ jobs:
               sleep 5
             done
             test "$ready" = 1
+            if [ "$stage" = web ]; then TARGET_URL=http://127.0.0.1:18080 python3 labs/topology/tests/http_fidelity.py; fi
             TARGET_URL=http://127.0.0.1:18080 SSH_PORT=10022 CHALLENGE_STAGE="$stage" python3 labs/topology/tests/acceptance.py
             if [ "$stage" = root ]; then
               docker cp labs/topology/tests/engineering.sh topology-stage:/tmp/engineering.sh

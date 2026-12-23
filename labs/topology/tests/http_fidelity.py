@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""HTTP behavior checks for the original Topology virtual hosts."""
+import os
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+import base64
+
+BASE = os.environ.get("TARGET_URL", "http://127.0.0.1:18080").rstrip("/")
+def get(path, host, headers=None):
+    values = {"Host": host}
+    values.update(headers or {})
+    try:
+        with urlopen(Request(BASE + path, headers=values), timeout=15) as response:
+            return response.status, dict(response.headers.items()), response.read()
+    except HTTPError as error:
+        return error.code, dict(error.headers.items()), error.read()
+
+status, _, page = get("/", "topology.ttp")
+assert status == 200 and b"Topology Group" in page
+
+status, _, listing = get("/", "latex.topology.ttp")
+assert status == 200 and b"Index of /" in listing
+assert all(name in listing for name in (b"header.tex", b"demo/", b"tempfiles/", b"equation.php"))
+
+status, _, demo = get("/demo/", "latex.topology.ttp")
+assert status == 200 and all(name in demo for name in (b"fraction.png", b"greek.png", b"summ.png", b"sqrt.png"))
+status, headers, image = get("/demo/fraction.png", "latex.topology.ttp")
+assert status == 200 and headers.get("Content-Type", "").startswith("image/png")
+assert image.startswith(b"\x89PNG\r\n\x1a\n")
+
+status, _, stats = get("/", "stats.topology.ttp")
+assert status == 200 and b"/files/load.png" in stats and b"/files/network.png" in stats
+status, _, directory = get("/files/", "stats.topology.ttp")
+assert status == 200 and b"Index of /files" in directory
+assert b"load.png" in directory and b"network.png" in directory
+status, headers, load = get("/files/load.png", "stats.topology.ttp")
+assert status == 200 and headers.get("Content-Type", "").startswith("image/png")
+assert load.startswith(b"\x89PNG\r\n\x1a\n")
+status, _, network = get("/files/network.png", "stats.topology.ttp")
+assert status == 200 and len(network) == 0, "original network graph should remain a zero-byte file"
+
+status, headers, _ = get("/", "dev.topology.ttp")
+assert status == 401
+assert "Under construction" in headers.get("WWW-Authenticate", "")
+auth = "Basic " + base64.b64encode(b"vdaisley:calculus20").decode("ascii")
+status, _, dev = get("/", "dev.topology.ttp", {"Authorization": auth})
+assert status == 200 and b"Topology Group Development" in dev
+print("Topology HTTP fidelity: all four vhosts, directory indexes, graph artifacts and Basic Auth realm PASS")
