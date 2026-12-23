@@ -78,11 +78,11 @@ jobs:
         if: always()
         run: docker rm -f mango-smoke || true
 
-          docker exec mango-smoke test "$(readlink /home/mango/.bash_history)" = "/dev/null"
-          docker exec mango-smoke test "$(readlink /home/admin/.bash_history)" = "/dev/null"
+          docker exec mango-smoke bash -lc 'test "$(readlink /home/mango/.bash_history)" = "/dev/null"'
+          docker exec mango-smoke bash -lc 'test "$(readlink /home/admin/.bash_history)" = "/dev/null"'
           docker exec mango-smoke test ! -e /home/mango/.dbshell
           docker exec mango-smoke test ! -e /home/admin/.jjs.history
-          docker exec mango-smoke test "$(ps -o user= -C mongod | xargs)" = "mongodb"
+          test "$(docker exec mango-smoke ps -o user= -C mongod | xargs)" = "mongodb"
           docker exec mango-smoke stat -c '%s %U:%G %a' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs
           docker exec mango-smoke test "$(stat -c '%s' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "10352"
           docker exec mango-smoke test "$(stat -c '%U:%G:%a' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "root:admin:6754"
