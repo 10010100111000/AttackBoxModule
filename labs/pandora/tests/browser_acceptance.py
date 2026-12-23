@@ -10,15 +10,15 @@ def main() -> None:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page(viewport={'width': 1440, 'height': 1000})
         page.goto(BASE + '/', wait_until='domcontentloaded')
-        assert page.locator('input[name="nick"]').count() == 1, 'Pandora login user field missing'
-        assert page.locator('input[name="pass"]').count() == 1, 'Pandora login password field missing'
-        page.locator('input[name="nick"]').fill('admin')
-        page.locator('input[name="pass"]').fill('pandora')
-        page.locator('input[type="submit"]').first.click()
+        assert page.locator('input[name="nick"]:visible').count() == 1, 'Pandora login user field missing'
+        assert page.locator('input[name="pass"]:visible').count() == 1, 'Pandora login password field missing'
+        page.locator('input[name="nick"]:visible').fill('admin')
+        page.locator('input[name="pass"]:visible').fill('pandora')
+        page.locator('input[name="login_button"]:visible').click()
         page.wait_for_load_state('domcontentloaded')
         page.wait_for_timeout(1200)
         body = page.locator('body').inner_text()
-        assert 'pandora-core' in body or 'Pandora FMS' in body, 'login did not reach the Pandora console'
+        assert 'Pandora FMS Overview' in body, 'login did not reach the Pandora console'
         assert 'logout' in page.content().lower(), 'authenticated navigation/logout control missing'
 
         page.goto(BASE + '/index.php?sec=estado&sec2=operation/agentes/estado_agente', wait_until='domcontentloaded')
@@ -26,8 +26,9 @@ def main() -> None:
 
         page.goto(BASE + '/index.php?sec=eventos&sec2=operation/events/events', wait_until='domcontentloaded')
         assert WEB_FLAG in page.locator('body').inner_text(), 'Web Flag event is not visible in the Events UI'
+        assert page.locator('select[name="response_id"] option[value="1"]').count() == 1, 'original Ping to host event response is missing'
 
-        page.goto(BASE + '/index.php?sec=reporting&sec2=operation/reporting/reports', wait_until='domcontentloaded')
+        page.goto(BASE + '/index.php?sec=reporting&sec2=operation/reporting/reporting_viewer&id=1', wait_until='domcontentloaded')
         assert 'Daily Infrastructure Summary' in page.locator('body').inner_text(), 'normal report inventory did not render'
         page.screenshot(path='/artifacts/pandora-console-acceptance.png', full_page=True)
         print('PASS: Pandora login, agent inventory, event review and report inventory browser workflows')
