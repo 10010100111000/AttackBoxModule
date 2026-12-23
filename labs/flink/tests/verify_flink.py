@@ -61,8 +61,10 @@ def main() -> None:
     overview = get_json("/overview")
     assert overview.get("flink-version") == "2.0.0", overview
     assert len(get_json("/taskmanagers").get("taskmanagers", [])) == 1
-    assert isinstance(get_json("/jobs/overview").get("jobs"), list)
-    assert isinstance(get_json("/jars").get("files"), list)
+    jobs = get_json("/jobs/overview").get("jobs")
+    jars = get_json("/jars").get("files")
+    assert isinstance(jobs, list) and not jobs, "Fresh Flink cluster should have no submitted jobs"
+    assert isinstance(jars, list) and not jars, "Fresh Flink cluster should have no uploaded JARs"
 
     with urllib.request.urlopen(BASE + "/", timeout=15) as response:
         dashboard = response.read().decode("utf-8", errors="replace")
