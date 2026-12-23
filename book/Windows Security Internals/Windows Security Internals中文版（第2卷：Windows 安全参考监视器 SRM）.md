@@ -6312,7 +6312,7 @@ WARNING: Couldn't access \ObjectTypes - Status: STATUS_ACCESS_DENIED
 
 *代码清单 8-13：递归枚举对象时的警告*
 
-可以通过将 `-WarningAction` 设置为 `Ignore` 隐藏这些警告，但不建议在分析时直接忽略它们。命令需要先打开对象并读取其安全描述符，才能计算该对象的授予访问权限；读取安全描述符通常需要 `READ_CONTROL` 权限。如果当前令牌无法以所需权限打开对象，命令就无法完成该对象的检查。
+可以通过将 `-WarningAction` 设置为 `Ignore` 隐藏这些警告，但不建议在分析时直接忽略它们。常规路径是先读取对象的安全描述符，再使用指定令牌计算该对象能够授予的访问权限；读取安全描述符通常需要 `READ_CONTROL`。如果当前句柄不具备该权限，命令会尝试复制或重新打开对象；在仍无法取得安全描述符时，还可能在目标令牌的模拟上下文中请求 `MAXIMUM_ALLOWED`，直接依据新句柄返回的授予掩码判断是否满足筛选条件。只有这些路径都无法完成时，该对象才无法被检查。因此，递归枚举时出现警告，表示命令无法按当前路径完成该对象的检查，不应直接理解为该对象对目标令牌一定不可访问。当前实现会同时使用进程主令牌和对应的模拟令牌：能够读取安全描述符时，以主令牌计算访问结果；需要在目标主体上下文中重新打开对象时，则使用模拟令牌。相关处理可参阅 [GetAccessibleObjectCmdlet.cs](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/main/NtObjectManager/Cmdlets/Accessible/GetAccessibleObjectCmdlet.cs)。
 
 因此，提升执行命令的权限可以扩大可检查对象的范围。可以使用管理员令牌运行命令；若要尽可能完整地枚举系统对象，还可以通过 `Start-Win32ChildProcess` 以 *SYSTEM* 身份启动 PowerShell。
 
