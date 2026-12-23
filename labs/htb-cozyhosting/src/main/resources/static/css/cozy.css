@@ -263,3 +263,14 @@ a{text-decoration:none}
 .site-footer h3 { margin: 4px 0 14px; color: var(--cozy-navy); font-size: 14px; font-weight: 700; }
 .site-footer a { color: var(--cozy-blue); }
 .site-footer a:hover { color: #263dc8; }
+
+.plan-art { height: 84px; margin: 10px auto 12px; display: grid; place-items: center; color: #6078e8; font-size: 52px; }
+.price-card:nth-child(2) .plan-art { color: #69b85c; }
+.price-card:nth-child(3) .plan-art { color: #ee9a55; }
+.price-card:nth-child(4) .plan-art { color: #e56d91; }
+.price-card li.na { color: #b9bec8; text-decoration: line-through; }
+.price-card .btn-buy { display: inline-block; min-width: 112px; padding: 8px 16px; border: 1px solid var(--cozy-blue); border-radius: 24px; color: var(--cozy-blue); text-align: center; }
+.price-card .btn-buy:hover { color: #fff; background: var(--cozy-blue); }
+.footer-social { display: flex; gap: 13px; margin-top: 14px; }
+.footer-social a { color: rgba(1,41,112,.55); font-size: 19px; }
+.footer-social a:hover { color: var(--cozy-blue); }
