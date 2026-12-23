@@ -43,13 +43,13 @@ GPO 可以对 Active Directory 中的计算机和用户应用大量更改。这�
 
 现代 Windows 10/11 不再附带 ADM 管理模板，现代 GPO 也不会像早期版本那样在每个 GPO 中重复保存一份 ADM 文件。ADMX/ADML 文件通常来自管理工作站本地的 `C:\Windows\PolicyDefinitions`，或来自域级中央存储（Central Store）。中央存储存在时，组策略管理工具会优先使用 SYSVOL 中的中央存储模板。
 
-ADMX Migrator 是早期用于辅助转换自定义 ADM 文件和创建 ADMX 文件的工具，适合作为历史资料了解；它不是现代组策略管理的必需组件。新建或维护模板时，应优先使用当前 Windows 版本提供的 ADMX/ADML 文件，并按 Microsoft 的模板格式维护自定义文件。不要依赖旧版短链接获取管理工具。
+ADMX Migrator 是早期用于辅助转换自定义 ADM 文件和创建 ADMX 文件的工具，适合作为历史资料了解；它不是现代组策略管理的必需组件。新建或维护模板时，应优先使用当前 Windows 版本提供的 ADMX/ADML 文件，并按 Microsoft 的模板格式维护自定义文件。
 
 **中央存储（Central Store）**
 
 中央存储用于在域内集中保存管理模板，避免每台管理工作站使用不同版本的模板，也避免将模板重复存入每个 GPO。中央存储本身不是 GPO，也不存放某个 GPO 的实际策略值；它只是供 GPMC/GPME 读取的 ADMX/ADML 文件仓库。中央存储中的文件通过 SYSVOL 复制到域控制器。
 
-创建中央存储时，应在域 SYSVOL 的 Policies 目录下创建 `PolicyDefinitions` 文件夹。例如，域名为 `mycorp.com` 时，路径为 `\\mycorp.com\SYSVOL\mycorp.com\Policies\PolicyDefinitions`。
+中央存储创建完成后，GPMC/GPME 会从域 SYSVOL 中的 `Policies\PolicyDefinitions` 目录读取 ADMX/ADML 模板。创建流程如下：
 
 1. 在域 SYSVOL 的 `Policies` 目录下创建 `PolicyDefinitions` 文件夹。例如，域名为 `mycorp.com` 时，路径为 `\\mycorp.com\SYSVOL\mycorp.com\Policies\PolicyDefinitions`。
 
@@ -67,7 +67,7 @@ Windows Vista / Windows Server 2008 及更高版本支持 ADMX/ADML；Windows XP
 
 参考：[Microsoft：Create and Manage Central Store](https://learn.microsoft.com/en-us/troubleshoot/windows-client/group-policy/create-and-manage-central-store)、[Group Policy settings show as Extra Registry Settings](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/group-policy-settings-show-as-extra-registry-settings)。
 
-##### 组策略对象( Group Policy Object ,GPO )如何存储在 Active Directory 中
+##### GPO 在 Active Directory 中的存储结构
 
 域组策略对象（Group Policy Object，GPO）由两个相互关联的部分组成：组策略容器（Group Policy Container，GPC）是 Active Directory 中的目录对象；组策略模板（Group Policy Template，GPT）是 SYSVOL 中的文件及目录结构。目录对象用于表达管理信息、版本、访问控制和策略文件位置，具体策略数据则由适用的扩展存放在文件系统或其规定的其他位置。这样能够利用目录服务的对象模型组织策略，而无需把全部脚本和策略文件存入 DIT。
 
@@ -75,7 +75,7 @@ Windows Vista / Windows Server 2008 及更高版本支持 ADMX/ADML；Windows XP
 
 第三方组策略扩展（Client-Side Extension，CSE）可以将自身的配置数据保存在 GPT 之外的存储位置。GPC 中的扩展注册信息用于标识需要处理相应策略的扩展；具体数据格式、存储位置和客户端处理方式由扩展实现定义。
 
-GPO 对象本身作为 `groupPolicyContainer` 类的实例，保存在 Active Directory 中位于以下位置的单个容器内：`CN=Policies,CN=System,dc=mycorp,dc=com`。
+GPO 对象是 `groupPolicyContainer` 类的实例，保存在 Active Directory 的 `CN=Policies,CN=System,DC=mycorp,DC=com` 容器中。
 
 GPO 通过链接（Linking）关联到站点、域或 OU。一个 GPO 可以同时链接到多个位置；同一个位置也可以链接多个 GPO。链接只建立策略与目录范围之间的关联，不会把 GPO 对象移动到该站点、域或 OU 的目录层次中。
 
@@ -124,7 +124,7 @@ GPC 的 `versionNumber` 与 GPT 的 `GPT.INI` 版本值分别保存在目录和 
 
 参考：[MS-GPOL：Version Number Update](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/70fd86b1-926a-4dcf-9ce7-6f9d2149c20d)、[GPO Search Reply Message](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/0f601875-751d-4105-9fd3-7a6dd5fae7cb)、[MS-GPOD：Completing the GPO Configuration](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpod/d360d288-d7d5-49a9-83be-603805da1379)、[SYSVOL DFSR migration](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/sysvol-dfsr-migration-fails-after-in-place-upgrade)。
 
-##### 组策略( Group Policy )复制
+##### SYSVOL 中的组策略文件复制
 
 早期 Active Directory 域使用文件复制服务（File Replication Service，FRS）复制 SYSVOL。Windows Server 2008 引入了基于分布式文件系统复制（Distributed File System Replication，DFSR）的 SYSVOL 复制机制。DFSR 是现代域控制器的 SYSVOL 复制方式；仍使用 FRS 的旧域必须按 Microsoft 的迁移流程转换到 DFSR。Windows Server 2019 及后续版本的域控制器提升要求域已完成 SYSVOL 的 DFSR 迁移，不能在仍使用 FRS 的域中直接部署这些版本的 DC。迁移前提、状态和步骤见 [Microsoft：Migrate SYSVOL replication from FRS to DFS Replication](https://learn.microsoft.com/en-us/windows-server/storage/dfs-replication/migrate-sysvol-to-dfsr)。
 
