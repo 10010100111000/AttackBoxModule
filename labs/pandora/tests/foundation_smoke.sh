@@ -60,9 +60,12 @@ docker exec "$container" stat -c '%U:%G %a' /var/spool/pandora/data_in | grep -F
 docker exec "$container" su -s /bin/sh -c 'test -r /var/spool/pandora/data_in' matt
 docker exec "$container" stat -c '%U:%G %a' /usr/bin/pandora_backup | grep -Fx 'root:matt 4750'
 
-echo '[5/8] SNMP exposes the real process table and host_check runtime arguments'
-docker exec "$container" snmpwalk -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.25.4.2.1.2 | grep -F host_check
-docker exec "$container" snmpwalk -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.25.4.2.1.5 | grep -F -- '-u daniel'
+echo '[5/8] SNMP exposes the real process table and the intended TTP host identity'
+docker exec "$container" snmpget -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.1.5.0 | grep -Fq 'pandora.panda.ttp'
+docker exec "$container" snmpget -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.1.4.0 | grep -Fq 'daniel@panda.ttp'
+docker exec "$container" snmpwalk -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.25.4.2.1.2 | grep -Fq host_check
+daniel_password="$(docker exec "$container" cat /etc/pandora/daniel-password)"
+docker exec "$container" snmpwalk -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.25.4.2.1.5 | grep -Fq -- "-u daniel -p $daniel_password"
 
 echo '[6/8] Pandora server and Apache mpm-itk are active'
 docker exec "$container" pgrep -f '[p]andora_server' >/dev/null
