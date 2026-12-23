@@ -24,7 +24,7 @@ This file records the original machine's observable components and the behavior 
 ## Original service topology
 
 - `heal.ttp`: React resume-builder frontend rooted at `/home/ralph/resume-builder`, served by React Scripts on loopback port 3000.
-- `api.heal.ttp`: Rails API rooted at `/home/ralph/resume_api`, served by Puma on loopback port 3001; its SQLite database is under `api/storage` and exports are under `api/private/exports`.
+- `api.heal.ttp`: the independent `ResumeApi` Rails application is rooted at `/home/ralph/resume_api`, served by Puma on loopback port 3001; its SQLite database is under `storage/` and exports are under `private/exports/`, relative to that root.
 - `take-survey.heal.ttp`: LimeSurvey 6.6.4 served by Nginx FastCGI and PHP 8.1-FPM from `/var/www/limesurvey`.
 - Public ports: HTTP 80 and SSH 22.
 - Internal services: PostgreSQL on loopback 5432 and Consul Agent API on loopback 8500.
