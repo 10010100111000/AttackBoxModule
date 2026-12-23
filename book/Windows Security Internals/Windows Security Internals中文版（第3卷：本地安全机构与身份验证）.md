@@ -6384,7 +6384,20 @@ PAC（Privilege Attribute Certificate，特权属性证书）是 Windows Kerbero
 | 登录信息（Logon Information） | 账户所属域、用户及组相关标识符和属性等授权信息 |
 | 客户端及身份相关信息 | 帮助接收方关联票据、账户身份及认证上下文 |
 | 声明及设备相关信息 | 在支持且适用的环境中表达用户或设备声明及相关信息 |
-| 校验与签名信息 | 用于按相应协议规则检查授权数据完整性及签发来源 |
+| 校验与签名信息 | 包含服务端签名、KDC 签名及适用的扩展 KDC 签名；另有 Ticket Signature 用于保护票据主体（不含 PAC）的完整性 |
+
+**PAC 签名不是一种单一的“PAC Hash”。** Windows 定义了几种用途不同的签名结构，它们使用的密钥、覆盖的数据以及验证主体都不同：
+
+| 签名 | 覆盖的数据 | 使用的密钥 | 主要验证者与目的 |
+| --- | --- | --- | --- |
+| Ticket Signature（`PAC_TICKET_CHECKSUM`，类型 `0x10`） | 票据的 `EncTicketPart`，计算时排除 PAC 本身 | KDC 的 `krbtgt` 密钥 | 由 KDC 验证票据主体是否被非 KDC 修改；它不是对 PAC 内容本身签名 |
+| Extended KDC Signature（类型 `0x13`） | 整个 PAC | KDC 的 `krbtgt` 密钥 | 让其他 KDC 检测 PAC 是否被非 KDC 修改；适用于票据未由 `krbtgt` 或信任账户密钥加密的场景 |
+| Server Signature（类型 `0x06`） | 整个 PAC，按规范将签名字段置零后计算 | KDC 与目标服务共享的长期密钥 | 由目标服务验证 PAC 的完整性，确认 PAC 与发给该服务的票据一致 |
+| KDC Signature（类型 `0x07`） | Server Signature 字段本身 | KDC 的 `krbtgt` 密钥 | 由其他 KDC 验证 Server Signature 的来源；它是对 Server Signature 的反签名，不是直接对整个 PAC 再算一次哈希 |
+
+签名生成顺序也有意义：先计算 Ticket Signature；再计算 Extended KDC Signature；随后计算 Server Signature；最后计算 KDC Signature。KDC Signature 依赖 Server Signature，因此必须最后生成。Extended KDC Signature 与 Server Signature 的签名字段会按规范置零后再计算，不能简单地把四个值当作彼此独立的哈希。
+
+这些签名并不意味着每个接收方都验证所有签名。服务端通常凭服务账户密钥验证 Server Signature；KDC 使用 `krbtgt` 密钥验证相应 KDC 签名及票据签名。是否执行额外的 PAC 验证，还受服务运行上下文、协议路径和 Windows PAC 验证策略影响。PAC 中存在签名字段，与目标服务一定执行完整 KDC PAC 验证，是两件不同的事。参见 [MS-PAC：Generation of PAC Signatures](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/e64cd395-0177-48cc-9b8f-57b5f55c5afa)、[Ticket Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/76c10ef5-de76-44bf-b208-0d8750fc2edd)、[Extended KDC Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/9cf6f6ad-6b76-44b3-aefa-901aa1ff5a08)、[Server Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/a194aa34-81bd-46a0-a931-2e05b87d1098) 和 [KDC Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/3122bf00-ea87-4c3f-92a0-91c0a99f5eec)。
 
 ![Kerberos 票据内的 PAC 结构](./image/diagrams/kerberos-pac-structure.svg)
 
@@ -6610,9 +6623,9 @@ Windows Server 2003 引入传统 Kerberos 约束委派，并利用 Microsoft 的
 
 HTTP 服务需要代表用户访问数据库服务，因此会向 TGS 请求一张新的服务票据。请求中包含 HTTP 服务自身的 TGT，同时还附带用户用于向 HTTP 服务进行身份验证的服务票据❸。
 
-TGS 会检查请求。如果用户的服务票据设置了 `Forwardable` 标志，并且目标数据库服务位于发起请求的账户所配置的允许服务列表中，TGS 就会使用用户面向 HTTP 服务的票据，生成面向数据库服务的新票据❹。HTTP 服务随后可以像平常一样，将新票据及相关信息打包到 AP-REQ 中，并发送给数据库服务❺。
+TGS 会检查请求。如果用户面向 HTTP 服务的证据票据设置了 `Forwardable` 标志，并且目标数据库服务 SPN 位于前端服务账户的 `msDS-AllowedToDelegateTo` 允许列表中，TGS 就会根据该证据票据和服务自身的 TGT，为用户生成面向数据库服务的新票据❹。该传统 KCD 路径依赖可转发证据票据；RBCD 对非可转发 S4U2self 票据的特殊处理另见下文。HTTP 服务随后可以像平常一样，将新票据及相关信息打包到 AP-REQ 中，并发送给数据库服务❺。
 
-用户看似无法控制服务是否委派自己的凭据，但实际上可以通过不请求可转发服务票据来阻止委派。后面将介绍如何取消 `Forwardable` 标志。
+在传统 KCD 的仅 Kerberos 路径中，客户端可以通过不允许服务票据转发来阻止该路径使用证据票据；不过，用户是否可控制客户端请求及票据选项取决于应用和安全策略。RBCD 与协议转换具有不同规则，不能把“非可转发”视为阻止所有委派的通用开关。
 
 账户允许委派到的 SPN 列表保存在 Active Directory 用户或计算机对象的 `msDS-AllowedToDelegateTo` 属性中。可以使用 PowerShell 的 `Set-ADUser` 或 `Set-ADComputer` 命令设置该属性。代码清单 14-21 展示了如何向 *alice* 账户添加一个允许委派的 SPN。
 
@@ -6657,7 +6670,7 @@ S4U2self 使服务能够取得供自身使用的用户授权信息，但面向�
 
 不过，与本地合成的令牌不同，LSA 还持有 S4U2self 服务票据的副本。如果服务账户配置了委派，就可以将该票据与 S4U2proxy 结合使用，为允许的后端服务请求服务票据❸。之后，服务可以将新票据放入 AP-REQ 中，并用它向数据库服务进行身份验证❹。
 
-要配置这种协议转换委派，需要设置 `msDS-AllowedToDelegateTo` 中的允许 SPN 列表，并将用户账户控制标志 `TrustedToAuthForDelegation` 设为 `TRUE`。前面已经介绍过如何修改允许的 SPN。下面的命令用于设置 `TrustedToAuthForDelegation` 标志：
+要配置传统 KCD 的协议转换模式，需要设置前端服务账户的 `msDS-AllowedToDelegateTo` 允许 SPN 列表，并将该服务账户的用户账户控制标志 `TrustedToAuthForDelegation` 设为 `TRUE`。这会使 S4U2self 返回的用户服务票据在符合策略时具有 `Forwardable` 标志，供后续传统 S4U2proxy 使用。前面已经介绍过如何修改允许的 SPN。下面的命令用于设置 `TrustedToAuthForDelegation` 标志：
 
 ~~~
 PS> Set-ADAccountControl -Identity alice -TrustedToAuthForDelegation $true
@@ -6699,7 +6712,7 @@ Type       : Impersonation
 
 这里使用带有 `S4U` 参数的 `Get-NtToken` 命令为 *bob* 请求令牌❶。整个过程不需要提供密码。格式化令牌后，可以确认它代表的是 *bob*❷。
 
-如果 LSA 不将这种令牌限制为 Identification 模拟级别，就会造成严重的本地安全问题。Identification 级别的令牌只能用于查询身份信息，不能代表该用户访问受保护资源❸。要获得 Impersonation 级别的令牌，需要启用 `SeTcbPrivilege`；默认情况下，只有本地 *SYSTEM* 账户拥有该特权。因此，通常会在 SYSTEM 使用的计算机账户上配置 `TrustedToAuthForDelegation`，使其能够以 Impersonation 级别使用 S4U2self 令牌，并让 LSA 继续查询 S4U2proxy 票据。
+如果 LSA 不对普通调用者返回的 S4U2self 令牌施加限制，就会造成严重的本地安全问题。普通调用者取得的令牌通常为 Identification 模拟级别，只能用于查询身份信息，不能代表该用户访问受保护资源❸。要让受信任调用者取得可用于本地模拟的更高模拟级别，相关 LSA 路径要求 `SeTcbPrivilege`；该特权通常由 LocalSystem 持有。因此，当服务以 LocalSystem 运行并使用计算机账户身份时，传统协议转换委派的相关配置通常设置在该计算机账户上。这里的 `TrustedToAuthForDelegation` 是 KDC 对服务账户签发可转发 S4U2self 票据的策略条件，不会自行授予进程 `SeTcbPrivilege`。
 
 ##### 基于资源的委派
 
@@ -6730,14 +6743,16 @@ ConvertTo-NtSecurityDescriptor | Format-NtSecurityDescriptor -Summary
 
 这里的 *GRAPHITE* 是被信任的前端主体，*alice* 是提供目标服务的资源账户。该配置表达的是允许前端在适用策略下代表用户访问该资源，而不是将资源账户 alice 固定为被代表的用户。使用 `Get-ADUser` 查询时，可以看到目标账户的完整 DN❶。如果进一步提取该属性中的安全描述符并将其格式化，就会看到 DACL 中包含一条针对 *MINERAL\GRAPHITE$* SID 的 ACE❷。
 
-从 S4U2self 转到 S4U2proxy 时，客户端主体不需要设置 `TrustedToAuthForDelegation` 标志。作为额外的控制机制，域控制器会在令牌中加入两个组 SID，以标记令牌的来源。表 14-2 列出了这两个 SID。
+RBCD 的一个重要差异是：前端服务账户不必设置传统协议转换委派所使用的 `TrustedToAuthForDelegation` 标志。常规 S4U2proxy 请求要求作为证据的用户服务票据具有 `Forwardable` 标志；但当请求明确使用 RBCD 的 `PA-PAC-OPTIONS` 标志时，Windows 允许一个受限例外：证据票据可以是 S4U2self 生成的非可转发票据，前提是被代表用户不是敏感账户（PAC 中的 `USER_NOT_DELEGATED` 位未设置）。如果用户设置了“账户敏感且无法委派”，这一例外不适用。它也不意味着任意非可转发票据都可以用于 S4U2proxy。参见 [MS-SFU：Sends S4U2proxy KRB_TGS_REQ](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/ddb2cafd-1f01-4834-b52a-d4a5b34cd960)。
+
+作为额外的控制机制，域控制器可在适用 PAC 和访问令牌中加入两个身份断言 SID，以标记身份来源。表 14-2 列出了这两个 SID。
 
 | 名称 | SID | 描述 |
 | --- | --- | --- |
-| 身份验证机构断言的身份 | S-1-18-1 | 通过身份验证生成的令牌。 |
-| 服务断言的身份 | S-1-18-2 | 通过 S4U 机制生成的令牌。 |
+| Authentication Authority Asserted Identity | `S-1-18-1` | 表示身份由可信身份验证机构断言；它不是“该用户一定使用了密码登录”的标记。 |
+| Service Asserted Identity | `S-1-18-2` | 表示身份由服务代表用户断言，常见于 S4U 场景。 |
 
-S-1-18-1 表示身份由认证机构基于客户端凭据的持有证明进行断言；S-1-18-2 表示身份由服务断言。区分的是身份断言来源，而不是简单判断是否出现过 S4U2proxy 消息。资源管理员可以在适用 ACL 中依据这些身份来源信息制定访问规则。
+`S-1-18-1` 与 `S-1-18-2` 是身份断言来源标识，不能简单理解为“已验证用户”和“未验证用户”，也不能据此判断是否执行过 S4U2proxy。它们可作为授权上下文中的 SID 被访问检查使用；资源管理员可以在适用 ACL 中据此区分由身份验证机构断言的身份与由服务断言的身份。
 
 委派一旦配置不当，就可能造成严重安全问题。尤其是在 S4U2self 与受约束委派结合使用时，服务可能代表域中的任意用户（包括特权用户）请求服务票据。为降低这一风险，可以在账户上设置 `AccountNotDelegated` UAC 标志，阻止该账户被用于委派。在图形界面中，这个选项称为“账户敏感且无法委派”。
 
