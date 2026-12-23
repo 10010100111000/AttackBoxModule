@@ -12,7 +12,7 @@ await fs.mkdir(artifacts, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 const failures = [];
 const checkAsset = (response) => {
-  if (response.url().includes("/webjars/") && response.status() >= 400) {
+  if ((response.url().includes("/webjars/") || response.url().includes("/assets/")) && response.status() >= 400) {
     failures.push("asset " + response.status() + ": " + response.url());
   }
 };
@@ -67,12 +67,17 @@ try {
   assert.equal(await admin.getByText("K. Anderson").count(), 1);
   assert.equal(await admin.getByText("Recent Sales").count(), 1);
   assert.equal(await admin.getByText("Running software").count(), 1);
+  assert.equal(await admin.locator("#trafficChart").count(), 1);
+  assert.ok(await admin.locator("#trafficChart canvas").count() >= 1, "ECharts pie chart must render a canvas");
   assert.equal(await admin.getByText("Include host into automatic patching").count(), 1);
+  await admin.locator(".notification").click();
+  await admin.locator(".notifications.show").waitFor({ state: "visible", timeout: 5000 });
+  assert.equal(await admin.getByText("Keep your hosts patched!").count(), 1);
   assert.match(await admin.locator("#maintenance-reference").innerText(), /TTP\{/);
   assert.equal(await admin.locator("#host").inputValue(), "");
   assert.equal(await admin.locator("#username").inputValue(), "");
-  assert.equal(await admin.locator("#host").getAttribute("placeholder"), "Hostname");
-  assert.equal(await admin.locator("#username").getAttribute("placeholder"), "Username");
+  assert.equal(await admin.locator("#host").getAttribute("placeholder"), "example.com");
+  assert.equal(await admin.locator("#username").getAttribute("placeholder"), "user");
   assert.equal(await admin.locator('form[action="/executessh"]').count(), 1);
   await admin.screenshot({ path: path.join(artifacts, "admin-desktop.png"), fullPage: true });
   const logoutResponse = await admin.request.get(baseURL + "/logout", { maxRedirects: 0 });
