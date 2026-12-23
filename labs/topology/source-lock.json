@@ -61,6 +61,7 @@
     "The full captured equation.php includes error_reporting(0), an empty($_GET['eqn']) check, and an Input too long message without added dollar delimiters. The 0xdf source excerpt also shows an additional *.log cleanup; that cleanup is retained.",
     "The original dev virtual host directory and its .htaccess/.htpasswd files are owned by www-data:www-data; the image now preserves that ownership.",
     "The dev directory, .htaccess and .htpasswd are owned by www-data:www-data mode 0644, matching the published filesystem listing. The additional TTP verification.txt remains root:root mode 0644.",
-    "The original equationtest aux/log/out/pdf/png artifacts are copied from the public file dump. The original example.png and four demo PNG assets were absent from that dump; equivalent assets are generated at image-build time from the formula examples in the captured frontend."
+    "The original equationtest aux/log/out/pdf/png artifacts are copied from the public file dump. The original example.png and four demo PNG assets were absent from that dump; equivalent assets are generated at image-build time from the formula examples in the captured frontend.",
+    "The original public homepage HTML and full dev-site HTML/CSS/JS were not found. The main and dev pages are minimal content reconstructions from published observations (staff roles and project descriptions), not byte-for-byte source copies."
   ]
 }
