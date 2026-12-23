@@ -46,7 +46,7 @@ try {
   await desktop.waitForURL("**/login");
   assert.equal(await desktop.locator("#username").isVisible(), true);
   assert.equal(await desktop.locator("#password").isVisible(), true);
-  assert.equal(await desktop.locator("#remember-me").isVisible(), true);
+  assert.equal(await desktop.locator("#rememberMe").isVisible(), true);
   assert.equal(await desktop.locator('button[type="submit"]').innerText(), "Login");
   await desktop.screenshot({ path: path.join(artifacts, "login-desktop.png"), fullPage: true });
 
