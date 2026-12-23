@@ -8526,10 +8526,10 @@ PS> Set-DnsClientServerAddress -InterfaceIndex $index -ServerAddresses 192.168.9
 -MaxPasswordAge 0
 ❷ PS> $pwd = ConvertTo-SecureString -String "Passw0rd1" -AsPlainText -Force
 PS> New-ADUser -Name alice -SamAccountName alice -UserPrincipalName alice@mineral.local
--Country USA -AccountPassword $pwd -GivenName "Alice Bombas" -Enabled $true
+-Country US -AccountPassword $pwd -GivenName "Alice" -Surname "Bombas" -DisplayName "Alice Bombas" -Enabled $true
 PS> $pwd = ConvertTo-SecureString -String "Passw0rd2" -AsPlainText -Force
 PS> New-ADUser -Name bob -SamAccountName bob -UserPrincipalName bob@mineral.local
--Country JP -AccountPassword $pwd -GivenName "Bob Cordite" -Enabled $true
+-Country JP -AccountPassword $pwd -GivenName "Bob" -Surname "Cordite" -DisplayName "Bob Cordite" -Enabled $true
 
 ❸ PS> New-ADGroup -Name 'Local Resource' -GroupScope DomainLocal
 PS> Add-ADGroupMember -Identity 'Local Resource' -Members 'alice'
@@ -8550,10 +8550,10 @@ PS> Add-ADGroupMember -Identity 'Global Group' -Members 'alice','bob'
 
 然后，我们创建两个域用户 *alice* 和 *bob*，并为每个用户分配密码 ❷。我们还会为每个用户设置一些 Active Directory 属性：具体来说，是他们的姓名和国家。我在 Table A-2 中总结了要指定的值。当然，您可以将名称和值设置为任何您偏好的内容。
 
-| 用户名 | 给定名称     | 国家 | 密码      |
-| :----- | :----------- | :--- | :-------- |
-| alice  | Alice Bombas | USA  | Passw0rd1 |
-| bob    | Bob Cordite  | JP   | Passw0rd2 |
+| 用户名 | Given Name | Surname | 国家代码 | 密码      |
+| :----- | :--------- | :------ | :------- | :-------- |
+| alice  | Alice      | Bombas  | US       | Passw0rd1 |
+| bob    | Bob        | Cordite | JP       | Passw0rd2 |
 
 Listing A-7 中的最后一项任务是创建三个 Active Directory 组 ❸，每个组对应一种组作用域。我们还将两个用户分配到这些组的组合中。
 
