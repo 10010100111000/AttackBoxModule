@@ -54,4 +54,10 @@ grep -q 'uniqid(rand(), true)' /var/www/latex/equation.php
 grep -q 'pdflatex ' /var/www/latex/equation.php
 grep -q 'convert -density 300' /var/www/latex/equation.php
 if grep -q 'set -e' /opt/gnuplot/getdata.sh; then echo "getdata.sh must preserve original non-fatal grep behavior" >&2; exit 1; fi
+if command -v lsattr >/dev/null 2>&1; then
+    attr="$(lsattr -d /opt/gnuplot/getdata.sh | awk '{print $1}')"
+    if [[ "$attr" == *i* ]]; then echo "getdata.sh immutable attribute: PRESENT"; else echo "getdata.sh immutable attribute: UNSUPPORTED_BY_STORAGE"; fi
+else
+    echo "getdata.sh immutable attribute: CHATTR_TOOLS_UNAVAILABLE"
+fi
 echo "Topology engineering boundaries: PASS"
