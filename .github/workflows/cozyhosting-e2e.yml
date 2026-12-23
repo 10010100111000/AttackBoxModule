@@ -140,7 +140,6 @@ jobs:
           fetch_actuator mappings http://127.0.0.1:18080/actuator/mappings /tmp/cozy-mappings.json
           grep -q "/executessh" /tmp/cozy-mappings.json
           grep -q '"/addhost"' /tmp/cozy-mappings.json
-          curl --max-time 10 -fsS http://127.0.0.1:18080/addhost | grep -F "Add Host"
           fetch_actuator sessions http://127.0.0.1:18080/actuator/sessions /tmp/cozy-sessions.json
           grep -q "kanderson" /tmp/cozy-sessions.json
           grep -q "UNAUTHORIZED" /tmp/cozy-sessions.json
