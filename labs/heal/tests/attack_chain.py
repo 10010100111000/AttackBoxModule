@@ -334,7 +334,7 @@ def main() -> None:
 
     install_action = SURVEY + "/index.php/admin/pluginmanager?sa=installUploadedPlugin"
     require(
-        re.search(r'<form\\b[^>]*action=["\\'][^"\\']*installUploadedPlugin', confirm.text, re.I) is not None,
+        re.search(r'<form\b[^>]*action=["\'][^"\']*installUploadedPlugin', confirm.text, re.I) is not None,
         "LimeSurvey upload confirmation did not expose its native install form",
     )
     install = survey_session.post(
