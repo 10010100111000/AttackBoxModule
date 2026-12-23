@@ -9,7 +9,7 @@ RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/source
  && rm -rf /var/lib/apt/lists/* \
  && git clone --filter=blob:none --no-checkout https://github.com/pandorafms/pandorafms.git /src \
  && git -C /src config core.sparseCheckout true \
- && printf '/pandora_console/\\n/pandora_server/\\n' > /src/.git/info/sparse-checkout \
+ && printf '/pandora_console/\n/pandora_server/\n' > /src/.git/info/sparse-checkout \
  && git -C /src checkout --detach "$PANDORA_COMMIT" \
  && test "$(git -C /src rev-parse HEAD)" = "$PANDORA_COMMIT" \
  && grep -Fq "\$pandora_version = 'v7.0NG.742';" /src/pandora_console/include/config_process.php \
