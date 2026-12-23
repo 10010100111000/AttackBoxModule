@@ -83,7 +83,7 @@ RUN set -eux; \
     chmod 0755 /usr/local/bin/mango-entrypoint /usr/local/bin/mango-healthcheck; \
     apache2ctl configtest; \
     php -m | grep -qi mongodb; \
-    php -r 'require "/var/www/staging/vendor/autoload.php"; new MongoDB\\Client("mongodb://127.0.0.1:27017");'; \
+    php -r 'require "/var/www/staging/vendor/autoload.php"; new MongoDB\Client("mongodb://127.0.0.1:27017");'; \
     jjs -scripting -e 'print("jjs-ready")' | grep -qx 'jjs-ready'
 
 EXPOSE 22 80 443
