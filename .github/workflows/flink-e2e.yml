@@ -12,18 +12,32 @@ permissions:
   contents: read
 
 jobs:
-  build-and-smoke:
+  flink-e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: labs/flink/tests/payload/pom.xml
+
+      - name: Build Java 21 validation JAR
+        run: mvn -B -ntp -f labs/flink/tests/payload/pom.xml package
+
       - name: Validate image catalog
         run: python3 scripts/validate_lab_image_catalog.py
+
       - name: Build Flink image
         run: docker build --pull -t flink-lab:e2e -f labs/flink/Dockerfile labs/flink
+
       - name: Start isolated target
         run: |
-          docker run -d --name flink-e2e -p 127.0.0.1:18022:22 -p 127.0.0.1:18081:8081 --memory 3g --cpus 2 flink-lab:e2e
+          set -euo pipefail
+          docker run -d --name flink-e2e             --add-host host.docker.internal:host-gateway             -p 127.0.0.1:18022:22             -p 127.0.0.1:18081:8081             --memory 3g --cpus 2 --pids-limit 256             flink-lab:e2e
           for attempt in $(seq 1 120); do
             status="$(docker inspect --format '{{.State.Health.Status}}' flink-e2e 2>/dev/null || true)"
             [ "$status" = "healthy" ] && exit 0
@@ -32,18 +46,51 @@ jobs:
           done
           docker logs flink-e2e
           exit 1
-      - name: Verify native Flink REST API and service policy
+
+      - name: Verify native Dashboard and REST endpoints
         run: |
           python3 - <<'PY'
           import json, urllib.request
           base='http://127.0.0.1:18081'
           for path in ['/overview','/taskmanagers','/jobs/overview','/jars']:
-              with urllib.request.urlopen(base+path,timeout=15) as r:
-                  data=json.load(r)
+              with urllib.request.urlopen(base+path,timeout=15) as response:
+                  data=json.load(response)
               print(path, data)
-          assert json.load(urllib.request.urlopen(base+'/overview'))['flink-version']=='2.0.0'
+          overview=json.load(urllib.request.urlopen(base+'/overview'))
+          assert overview['flink-version']=='2.0.0'
+          assert len(json.load(urllib.request.urlopen(base+'/taskmanagers'))['taskmanagers'])==1
           PY
           docker exec flink-e2e bash -lc "test \$(id -u david) = 1000 && sudo -l -U david | grep -F 'NOPASSWD: /home/david/flink/bin/flink' && test \$(stat -c '%a' /root/proof.txt) = 400"
+
+      - name: Install Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/flink-browser" --no-save --no-audit --no-fund playwright@1.49.1
+          "$RUNNER_TEMP/flink-browser/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Review original Dashboard in Chromium
+        env:
+          FLINK_URL: http://127.0.0.1:18081
+        run: |
+          mkdir -p artifacts
+          export NODE_PATH="$RUNNER_TEMP/flink-browser/node_modules"
+          node labs/flink/tests/verify_flink_browser.js
+
+      - name: Run complete external player path
+        run: python3 labs/flink/tests/verify_flink_e2e.py
+
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flink-browser-evidence
+          path: artifacts/flink-*.png
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Print target logs
+        if: always()
+        run: docker logs flink-e2e || true
+
       - name: Cleanup
         if: always()
         run: docker rm -f flink-e2e || true
