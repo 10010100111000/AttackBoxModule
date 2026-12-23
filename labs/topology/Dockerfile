@@ -26,6 +26,7 @@ COPY scripts/getdata.sh /opt/gnuplot/getdata.sh
 COPY scripts/gnuplot/ /opt/gnuplot/
 COPY scripts/entrypoint.sh /usr/local/bin/topology-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/topology-healthcheck
+COPY scripts/build_topology_latex_demo.sh /usr/local/bin/build-topology-latex-demo
 RUN set -eux; \
     chown -R root:root /var/www; \
     chown -R www-data:www-data /var/www/dev; chown root:root /var/www/dev/verification.txt; \

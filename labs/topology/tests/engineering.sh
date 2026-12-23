@@ -2,6 +2,11 @@
 set -Eeuo pipefail
 test -s /home/vdaisley/user.txt
 test -s /root/root.txt
+test -s /var/www/latex/example.png
+test -s /var/www/latex/demo/fraction.png
+test -s /var/www/latex/demo/greek.png
+test -s /var/www/latex/demo/summ.png
+test -s /var/www/latex/demo/sqrt.png
 test "$(stat -c '%a %U:%G' /home/vdaisley/user.txt)" = "640 root:vdaisley"
 test "$(stat -c '%a %U:%G' /root/root.txt)" = "600 root:root"
 test "$(stat -c '%a %U:%G' /opt/gnuplot)" = "733 root:root"
