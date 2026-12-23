@@ -19,9 +19,16 @@ if [ ! -f /var/lib/cctv/accounts-initialized ]; then
   touch /var/lib/cctv/accounts-initialized
 fi
 
+if [ ! -f /var/lib/cctv/motioneye-initialized ]; then
+  install -d -o root -g root -m 0755 /etc/motioneye /var/lib/motioneye /var/log/motioneye /run/motioneye
+  install -o root -g root -m 0644 /opt/cctv/config/motioneye.conf /etc/motioneye/motioneye.conf
+  install -o root -g root -m 0644 /opt/cctv/config/motion.conf /etc/motioneye/motion.conf
+  /opt/motioneye-venv/bin/python /opt/cctv/seed-motioneye.py
+  chmod 0644 /etc/motioneye/motion.conf /etc/motioneye/motioneye.conf
+  find /etc/motioneye -maxdepth 1 -type f -name 'camera-*.conf' -exec chmod 0644 {} \;
+  touch /var/lib/cctv/motioneye-initialized
+fi
+
 ssh-keygen -A >/dev/null 2>&1
-chmod 0644 /etc/motioneye/motion.conf
-chmod 0644 /etc/motioneye/motioneye.conf
-chmod 0644 /etc/motioneye/camera-1.conf 2>/dev/null || true
 
 exec /usr/bin/supervisord -n -c /etc/supervisor/supervisord.conf
