@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: usage-lockfile-${{ github.ref }}
+  group: usage-lockfile-${{ github.ref_name }}
   cancel-in-progress: false
 
 permissions:
