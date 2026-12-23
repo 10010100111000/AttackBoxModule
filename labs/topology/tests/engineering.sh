@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-set -x
 test -s /home/vdaisley/user.txt
 test -s /root/root.txt
 test "$(stat -c '%a %U:%G' /home/vdaisley/user.txt)" = "640 root:vdaisley"
 test "$(stat -c '%a %U:%G' /root/root.txt)" = "600 root:root"
 test "$(stat -c '%a %U:%G' /opt/gnuplot)" = "733 root:root"
 test "$(stat -c '%a %U:%G' /var/www/latex/tempfiles)" = "755 www-data:www-data"
+test "$(stat -c '%a %U:%G' /var/www/dev/.htaccess)" = "644 www-data:www-data"
+test "$(stat -c '%a %U:%G' /var/www/dev/.htpasswd)" = "644 www-data:www-data"
+test "$(stat -c '%a %U:%G' /var/www/dev/verification.txt)" = "644 root:root"
 runuser -u www-data -- test -r /var/www/dev/.htpasswd
 runuser -u vdaisley -- test -r /home/vdaisley/user.txt
 runuser -u vdaisley -- test -w /opt/gnuplot
