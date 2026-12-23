@@ -55,6 +55,12 @@ test "$(mysql_root -Nse "SELECT COUNT(*) FROM pandora.tagente_modulo")" -ge 6
 mysql_root -Nse "SELECT COUNT(*) FROM pandora.tevento WHERE evento LIKE '%TTP{pandora_console_event_6d3a91b8e4c2750f}%'" | grep -Fx 1
 mysql_root -Nse "SELECT COUNT(*) FROM pandora.tevent_response WHERE id=1 AND type='command'" | grep -Fx 1
 mysql_root -Nse "SELECT value FROM pandora.tconfig WHERE token='auditdir'" | grep -Fx '/var/www/pandora/pandora_console'
+mysql_root -Nse "SELECT COUNT(*) FROM pandora.tusuario WHERE id_user='matt' AND is_admin=1 AND disabled=0 AND not_login=0" | grep -Fx 1
+mysql_root -Nse "SELECT COUNT(*) FROM pandora.tusuario_perfil WHERE id_usuario='matt' AND id_perfil=5 AND id_grupo=0" | grep -Fx 1
+mysql_root -Nse "SELECT COUNT(*) FROM pandora.tsessions_php" | grep -Fx 53
+mysql_root -Nse "SELECT COUNT(*) FROM pandora.tsessions_php WHERE data LIKE '%matt%'" | grep -Fx 1
+mysql_root -Nse "SELECT COUNT(*) FROM pandora.tsessions_php WHERE data LIKE '%daniel%'" | grep -Fx 31
+mysql_root -Nse "SELECT COUNT(*) FROM pandora.tsessions_php WHERE data IS NULL" | grep -Fx 21
 docker exec "$container" id matt | grep -F 'www-data'
 docker exec "$container" stat -c '%U:%G %a' /var/spool/pandora/data_in | grep -Fx 'pandora:www-data 2770'
 docker exec "$container" su -s /bin/sh -c 'test -r /var/spool/pandora/data_in' matt
