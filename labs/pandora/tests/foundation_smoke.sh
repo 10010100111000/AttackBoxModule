@@ -1,32 +1,59 @@
-#define _GNU_SOURCE
-#include <errno.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <sys/types.h>
-#include <sys/wait.h>
-#include <unistd.h>
+#!/usr/bin/env bash
+set -euo pipefail
+container="${1:-pandora-ci}"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
 
-int main(void) {
-    if (geteuid() == 0 && setreuid(0, 0) != 0) {
-        perror("setreuid");
-        return 1;
-    }
+echo '[1/8] public landing page'
+docker exec "$container" curl -fsS http://127.0.0.1/ | grep -F 'Infrastructure visibility, in one place.'
 
-    puts("PandoraFMS Backup Utility");
-    puts("Now attempting to backup PandoraFMS client");
-    fflush(stdout);
+echo '[2/8] Pandora FMS internal virtual host is reachable from loopback'
+docker exec "$container" curl -fsS -H 'Host: pandora.panda.ttp' http://127.0.0.1/pandora_console/ >/dev/null
 
-    int status = system("tar -cvf /root/.backup/pandora-backup.tar.gz /var/www/pandora/pandora_console/*");
-    if (status == -1) {
-        perror("system");
-        puts("Backup failed!");
-        return 1;
-    }
-    if (WIFEXITED(status) && WEXITSTATUS(status) == 0) {
-        puts("Backup successful!");
-        puts("Terminating program!");
-        return 0;
-    }
-    puts("Backup failed!");
-    return 1;
-}
+echo '[3/8] internal vhost is not exposed through the public destination address'
+status="$(curl -sS -o "$tmp/pandora-external.html" -w '%{http_code}' -H 'Host: pandora.panda.ttp' http://127.0.0.1:18080/pandora_console/)"
+test "$status" = 404
+
+echo '[4/8] real Pandora FMS database, seeded monitoring records and original event response'
+docker exec "$container" mysql --protocol=socket -uroot -Nse "SELECT COUNT(*) FROM pandora.tagente" | grep -E '^[3-9][0-9]*$'
+docker exec "$container" mysql --protocol=socket -uroot -Nse "SELECT COUNT(*) FROM pandora.tagente_modulo" | grep -E '^[6-9][0-9]*$'
+docker exec "$container" mysql --protocol=socket -uroot -Nse "SELECT COUNT(*) FROM pandora.tevento WHERE evento LIKE '%TTP{pandora_console_event_6d3a91b8e4c2750f}%'" | grep -Fx 1
+docker exec "$container" mysql --protocol=socket -uroot -Nse "SELECT COUNT(*) FROM pandora.tevent_response WHERE id=1 AND type='command'" | grep -Fx 1
+docker exec "$container" stat -c '%U:%G %a' /usr/bin/pandora_backup | grep -Fx 'root:matt 4750'
+
+echo '[5/8] SNMP exposes the real process table and host_check runtime arguments'
+docker exec "$container" snmpwalk -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.25.4.2.1.5 | grep -F host_check
+
+echo '[6/8] Pandora server and Apache mpm-itk are active'
+docker exec "$container" pgrep -f '[p]andora_server' >/dev/null
+docker exec "$container" apache2ctl -M 2>/dev/null | grep -F mpm_itk
+
+echo '[7/8] mpm-itk web execution cannot use the SUID backup helper'
+docker exec "$container" rm -f /root/.backup/pandora-backup.tar.gz
+docker exec -i "$container" sh -c 'cat > /var/www/pandora/pandora_console/ci-mpm-itk.php' <<'PHP'
+<?php
+header('Content-Type: text/plain');
+echo 'request uid=' . trim(shell_exec('id -u')) . "\n";
+$status = file_get_contents('/proc/self/status');
+if (preg_match('/^NoNewPrivs:\\s+(\\d+)/m', $status, $match)) echo 'web NoNewPrivs=' . $match[1] . "\n";
+if (preg_match('/^Seccomp:\\s+(\\d+)/m', $status, $match)) echo 'web Seccomp=' . $match[1] . "\n";
+$output = [];
+$exit = 0;
+exec('/usr/bin/pandora_backup 2>&1', $output, $exit);
+echo implode("\n", $output) . "\nexit=" . $exit . "\n";
+PHP
+curl -fsS -H 'Host: pandora.panda.ttp' http://127.0.0.1:18080/pandora_console/ci-mpm-itk.php > "$tmp/web-output"
+grep -F 'request uid=1000' "$tmp/web-output"
+grep -E 'web Seccomp=[12]' "$tmp/web-output"
+grep -F 'Backup failed!' "$tmp/web-output"
+! docker exec "$container" test -e /root/.backup/pandora-backup.tar.gz
+docker exec "$container" rm -f /var/www/pandora/pandora_console/ci-mpm-itk.php
+
+echo '[8/8] the same SUID helper succeeds from a normal SSH session'
+ssh-keygen -q -t ed25519 -N '' -f "$tmp/pandora-ci-key"
+docker cp "$tmp/pandora-ci-key.pub" "$container:/tmp/pandora-ci-key.pub"
+docker exec "$container" sh -lc 'cat /tmp/pandora-ci-key.pub >> /home/matt/.ssh/authorized_keys && chown matt:matt /home/matt/.ssh/authorized_keys && chmod 0600 /home/matt/.ssh/authorized_keys'
+ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i "$tmp/pandora-ci-key" -p 12222 matt@127.0.0.1 'grep -E "^(NoNewPrivs|Seccomp):" /proc/self/status; /usr/bin/pandora_backup' > "$tmp/ssh-output"
+grep -F 'Backup successful!' "$tmp/ssh-output"
+grep -F 'NoNewPrivs: 0' "$tmp/ssh-output"
+test "$(docker exec "$container" stat -c '%U:%G' /root/.backup/pandora-backup.tar.gz)" = 'root:root'
