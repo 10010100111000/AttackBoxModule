@@ -53,23 +53,23 @@ RUN mkdir -p /var/www/limesurvey /opt/heal \
 
 RUN useradd --create-home --shell /bin/bash ralph \
     && useradd --create-home --shell /bin/bash ron \
-    && mkdir -p /home/ralph/resume-builder/private/exports /home/ralph/resume-builder/storage \
-       /home/ralph/resume-builder-frontend /var/lib/consul /var/lib/ttp/heal \
+    && mkdir -p /home/ralph/resume-builder/api/private/exports /home/ralph/resume-builder/api/storage \
+       /home/ralph/resume-builder/src /home/ralph/resume-builder/public /var/lib/consul /var/lib/ttp/heal \
        /var/log/heal /etc/consul.d /var/run/sshd
 
-COPY api/Gemfile /home/ralph/resume-builder/Gemfile
-COPY api/Gemfile.lock /home/ralph/resume-builder/Gemfile.lock
+COPY api/Gemfile /home/ralph/resume-builder/api/Gemfile
+COPY api/Gemfile.lock /home/ralph/resume-builder/api/Gemfile.lock
 RUN chown -R ralph:ralph /home/ralph/resume-builder \
-    && runuser -u ralph -- bash -lc 'cd /home/ralph/resume-builder && bundle config set deployment true && bundle install --jobs 2 --retry 3'
+    && runuser -u ralph -- bash -lc 'cd /home/ralph/resume-builder/api && bundle config set deployment true && bundle install --jobs 2 --retry 3'
 
-COPY api/ /home/ralph/resume-builder/
-COPY frontend/package.json /home/ralph/resume-builder-frontend/package.json
-COPY frontend/package-lock.json /home/ralph/resume-builder-frontend/package-lock.json
-COPY frontend/src/ /home/ralph/resume-builder-frontend/src/
-COPY frontend/public/ /home/ralph/resume-builder-frontend/public/
-RUN chown -R ralph:ralph /home/ralph/resume-builder /home/ralph/resume-builder-frontend \
-    && runuser -u ralph -- bash -lc 'cd /home/ralph/resume-builder-frontend && npm ci --no-audit --no-fund --legacy-peer-deps' \
-    && runuser -u ralph -- bash -lc 'cd /home/ralph/resume-builder && bundle exec ruby scripts/create_credentials.rb'
+COPY api/ /home/ralph/resume-builder/api/
+COPY frontend/package.json /home/ralph/resume-builder/package.json
+COPY frontend/package-lock.json /home/ralph/resume-builder/package-lock.json
+COPY frontend/src/ /home/ralph/resume-builder/src/
+COPY frontend/public/ /home/ralph/resume-builder/public/
+RUN chown -R ralph:ralph /home/ralph/resume-builder \
+    && runuser -u ralph -- bash -lc 'cd /home/ralph/resume-builder && npm ci --no-audit --no-fund --legacy-peer-deps' \
+    && runuser -u ralph -- bash -lc 'cd /home/ralph/resume-builder/api && bundle exec ruby scripts/create_credentials.rb'
 
 COPY config/limesurvey.php /var/www/limesurvey/application/config/config.php
 COPY config/apache-heal.conf /etc/apache2/sites-available/heal.conf
