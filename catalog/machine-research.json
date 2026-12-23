@@ -67,9 +67,10 @@
         "unknown": 1
       },
       "by_status": {
-        "candidate_recorded": 67,
+        "candidate_recorded": 66,
         "merged_main_ghcr_published": 81,
-        "existing_lab": 1
+        "existing_lab": 1,
+        "implementation_in_progress": 1
       }
     },
     "offsec_pg_linux": {
@@ -3205,7 +3206,8 @@
         ],
         "writeup_url": "https://0xdf.gitlab.io/2022/05/21/htb-pandora.html",
         "branch": "lab/htb-pandora",
-        "note": "Implementation branch lab/htb-pandora. Source-locked Pandora FMS 7.0NG.742 Console/Server; planned cumulative TTP Web/User/Root Flags (Web is a disclosed Events-record teaching extension; original HTB has User/Root). Foundation build and normal-business CI pending; no exploit E2E before G3.5."
+        "note": "Implementation branch lab/htb-pandora. Source-locked Pandora FMS 7.0NG.742 Console/Server; planned cumulative TTP Web/User/Root Flags (Web is a disclosed Events-record teaching extension; original HTB has User/Root). Foundation build and normal-business CI pending; no exploit E2E before G3.5.",
+        "existing_lab_id": null
       },
       {
         "id": "brainfuck",
