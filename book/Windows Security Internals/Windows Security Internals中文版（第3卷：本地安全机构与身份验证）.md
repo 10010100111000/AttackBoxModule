@@ -3939,7 +3939,7 @@ UAC 的管理员令牌拆分是一个需要单独识别的情况：筛选令牌�
 
 ![Logon ID、Token ID 与 Session ID](./image/diagrams/logon-id-session-id.svg)
 
-*补充示意图：示意同一交互会话中多个登录安全上下文，以及多个令牌可引用同一登录会话。编号仅用于区分关系。*
+*补充示意图：UAC 管理员交互式登录会建立筛选令牌与提升令牌对应的两个相关登录会话。两者具有不同的 Authentication ID，但共享同一个 Windows Session ID，并通过 Linked Token 关系关联。*
 
 LSA 登录会话信息包含与其关联的 Windows 会话编号，而不意味着所有引用该登录会话的令牌都必须处在同一个交互环境中。代码清单 12-3 使用 `Get-NtConsoleSession` 查看 Windows 会话信息。
 
@@ -4111,9 +4111,9 @@ LogonId           UserName         LogonType SessionId
 
 代码清单 12-4 中的命令返回了一个模拟令牌。你可能会疑惑：如果令牌属于另一个用户，而调用者没有启用 `SeImpersonatePrivilege`，为什么仍然允许模拟它？
 
-这是因为 LSA 将新令牌的起源 ID（Origin ID）设置为调用者的身份验证 ID（Authentication ID）。根据第 4 章介绍的模拟规则，即使新令牌代表另一个用户，调用者仍然可以模拟它。
+这是因为本例通过 `LsaLogonUser` 使用显式凭据创建令牌，LSA 将令牌的起源登录会话（`TOKEN_ORIGIN.OriginatingLogonSession`）记录为发起这次登录请求的调用者会话。该值与调用者主令牌的 `AuthenticationId` 相同，因此满足 SRM 模拟检查中的一项特殊允许条件：调用者或其同一登录会话中的进程，曾使用显式凭据创建该令牌。此时即使调用者没有 `SeImpersonatePrivilege`，仍可能允许模拟该令牌。
 
-这不会被视为安全问题，因为调用者已经掌握了该用户的密码，完全可以直接以该用户身份进行身份验证。代码清单 12-5 使用 `Get-NtTokenId` 检查起源 ID 与身份验证 ID 是否匹配。
+这不是对任意令牌的通用豁免。令牌仍必须具有 `SecurityImpersonation` 或更高的模拟级别，并继续通过完整性级别、提升状态和沙盒限制等检查；由网络身份验证产生的令牌，其 `OriginatingLogonSession` 还可能为零。代码清单 12-5 使用 `Get-NtTokenId` 检查本例中的起源 ID 与调用者身份验证 ID 是否匹配。参见 [Microsoft：TOKEN_ORIGIN](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-token_origin) 和 [ImpersonateLoggedOnUser](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-impersonateloggedonuser)。
 
 ~~~
 PS> Get-NtTokenId -Authentication
@@ -4218,6 +4218,8 @@ Windows 提供了三种常见的预定义服务身份：LocalSystem、LocalServi
 | LocalSystem（SYSTEM） | `S-1-5-18` | 权限很高，令牌包含 `NT AUTHORITY\SYSTEM` 和 `BUILTIN\Administrators` 等身份 | 使用计算机账户凭据 |
 | LocalService | `S-1-5-19` | 接近普通本地用户，权限较少 | 默认以匿名身份访问网络资源 |
 | NetworkService | `S-1-5-20` | 接近普通本地用户，权限较少 | 使用计算机账户凭据 |
+
+*表 12-6：三种常见的预定义服务身份*
 
 LocalSystem 在本机具有广泛的系统管理能力；LocalService 和 NetworkService 则通过较低的本地权限限制服务受损后的影响范围。后两者在常见默认配置中具有 `SeImpersonatePrivilege`，但这并不使它们等同于 Administrators：该特权允许服务在满足令牌模拟级别、来源和其他安全检查的条件下模拟客户端身份，不会自动把服务加入管理员组，也不会赋予其对所有本地对象的任意访问权。参见 [Microsoft：LocalSystem Account](https://learn.microsoft.com/en-us/windows/win32/services/localsystem-account)、[LocalService Account](https://learn.microsoft.com/en-us/windows/win32/services/localservice-account) 和 [NetworkService Account](https://learn.microsoft.com/en-us/windows/win32/services/networkservice-account)。
 
