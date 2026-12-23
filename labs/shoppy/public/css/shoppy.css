@@ -12,89 +12,212 @@ html, body { min-height: 100%; }
 body { margin: 0; font-family: Roboto, Arial, Helvetica, sans-serif; color: var(--ink); }
 a { color: inherit; }
 
-/* Public Shoppy beta wait page. */
-.wait-page { min-height: 100vh; overflow: hidden; background: #edf0f2; }
-.wrapper { position: relative; min-height: 100vh; overflow: hidden; }
-.scene {
-  position: relative;
+/* Public Shoppy beta wait page.
+   Adapted from the Imminent 3D Parallax template by ThemeWagon. */
+.wait-page {
   min-height: 100vh;
+  overflow: hidden;
+  background: #fff;
+  color: #666;
+  font-family: Roboto, Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrapper {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 100vh;
+  overflow: hidden;
+  text-align: center;
+}
+.scene, .layer {
+  display: block;
+  width: 100%;
+  height: 100%;
   margin: 0;
   padding: 0;
+}
+.scene {
+  position: relative;
   overflow: hidden;
   list-style: none;
   isolation: isolate;
-  background: linear-gradient(180deg, #f7f8fa 0%, #e5e9ed 62%, #cbd2d8 100%);
+  background: #fff;
 }
-.layer { position: absolute; inset: 0; display: block; pointer-events: none; will-change: transform; transition: transform .18s ease-out; }
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform;
+}
 .layer-background { z-index: -1; }
 .background {
   position: absolute;
-  inset: -4%;
-  background: url('/images/mountain-scene.svg') center bottom / cover no-repeat;
-  opacity: .9;
+  top: -5%;
+  bottom: -20px;
+  left: -5%;
+  width: 110%;
+  background: url('/images/background.jpg') no-repeat 50% 100%;
+  background-size: cover;
 }
 .title {
   position: absolute;
-  top: 35%;
-  left: 50%;
-  width: min(90vw, 760px);
-  transform: translate(-50%, -50%);
+  z-index: 2;
+  top: 10%;
+  display: block;
+  width: 100%;
   text-align: center;
 }
 .title h2 {
   margin: 0;
-  color: #24272b;
-  font-size: clamp(1.8rem, 3vw, 2.2rem);
+  color: #161a1b;
+  font-size: 18px;
   font-weight: 800;
+  line-height: 1;
   letter-spacing: .2em;
+  text-transform: uppercase;
 }
-.title .line { display: block; width: 90px; height: 2px; margin: 22px auto 0; background: #38b9b0; }
+.title .line {
+  display: block;
+  width: 60px;
+  height: 1px;
+  margin: 10px auto 0;
+  background: #00d9ec;
+}
 .hero {
   position: relative;
-  width: min(96vw, 1200px);
+  width: 100%;
   margin: 0 auto;
   text-align: center;
 }
 #countdown {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: clamp(18px, 5vw, 72px);
-  margin: 0 auto 28px;
-  color: #111;
-  font-size: clamp(3.1rem, 11.5vw, 10rem);
-  font-weight: 800;
-  line-height: .95;
-  letter-spacing: -.055em;
-}
-#countdown > div { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-#countdown > div > span {
   display: block;
-  margin-top: 17px;
-  color: #34383d;
-  font-size: clamp(.9rem, 2.2vw, 2.1rem);
-  font-weight: 300;
-  letter-spacing: .02em;
-  line-height: 1;
+  margin: 0;
+  color: #161a1b;
+  font-size: 80px;
+  font-weight: 800;
+  line-height: 80px;
+  letter-spacing: -.08em;
+}
+#countdown div {
+  display: inline-block;
+  margin: 0 34px;
+}
+#countdown div span {
+  display: block;
+  font-size: 50px;
+  font-weight: 100;
+  line-height: 50px;
+  letter-spacing: normal;
   text-transform: uppercase;
 }
-.sub-title { margin: 0; color: #6d7379; font-size: clamp(.95rem, 1.8vw, 1.35rem); }
+.sub-title {
+  margin: 20px 0 0;
+  color: #666;
+  font-size: 18px;
+  line-height: 1.2;
+}
 .preloader {
   position: fixed;
-  z-index: 10;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  background: #202b39;
+  z-index: 9999;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  text-align: center;
   transition: opacity .45s ease, visibility .45s ease;
 }
 .preloader.is-hidden { opacity: 0; visibility: hidden; }
-.loading { width: min(260px, 70vw); text-align: center; }
-.loading h2 { margin: 0 0 18px; font-size: 1rem; font-weight: 500; letter-spacing: .12em; }
-.progress { display: block; height: 2px; overflow: hidden; background: rgba(255,255,255,.22); }
-.progress::after { display: block; width: 45%; height: 100%; content: ""; background: #fff; animation: load 1.2s ease-in-out infinite; }
-@keyframes load { from { transform: translateX(-110%); } to { transform: translateX(240%); } }
+.loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100px;
+  height: 24px;
+  margin: -12px 0 0 -50px;
+  overflow: hidden;
+  text-align: left;
+}
+.loading h2 {
+  margin: 0;
+  color: #161a1b;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 24px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+.progress {
+  position: absolute;
+  bottom: 0;
+  left: -102px;
+  display: block;
+  width: 100px;
+  height: 1px;
+  overflow: hidden;
+  background: #00d9ec;
+  animation: loader-anim 1s infinite cubic-bezier(.785, .135, .15, .86);
+}
+@keyframes loader-anim {
+  0% { left: -102px; }
+  100% { left: 102px; }
+}
+.template-credit {
+  position: fixed;
+  z-index: 3;
+  bottom: 8px;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  color: #161a1b;
+  font-size: 10px;
+  text-align: center;
+  opacity: .65;
+}
+.template-credit a { color: inherit; text-decoration: underline; }
+
+@media (max-width: 399px) {
+  #countdown { font-size: 40px; line-height: 40px; }
+  #countdown div span { font-size: 24px; line-height: 34px; }
+  .sub-title { font-size: 16px; line-height: 1.2; margin-top: 10px; }
+  .title { top: 15%; }
+  .title .line { margin-top: 10px; }
+}
+@media (min-width: 400px) and (max-width: 699px) {
+  #countdown { font-size: 40px; line-height: 40px; }
+  #countdown div span { font-size: 24px; line-height: 34px; }
+  .sub-title { font-size: 16px; line-height: 1.2; margin-top: 10px; }
+  .title { top: 15%; }
+}
+@media (min-width: 700px) {
+  #countdown { font-size: 90px; line-height: 90px; }
+  .sub-title { font-size: 20px; line-height: 20px; margin-top: 10px; }
+  .title { top: 18%; }
+  .title .line { margin-top: 20px; }
+}
+@media (min-width: 900px) {
+  #countdown { font-size: 120px; line-height: 120px; }
+  #countdown div span { font-size: 34px; line-height: 34px; }
+  .sub-title { font-size: 20px; line-height: 20px; margin-top: 20px; }
+  .title { top: 15%; }
+}
+@media (min-width: 1200px) {
+  #countdown { font-size: 150px; line-height: 150px; }
+  #countdown div span { font-size: 44px; line-height: 44px; }
+  .sub-title { font-size: 25px; line-height: 25px; margin-top: 20px; }
+}
+@media (min-width: 1400px) {
+  #countdown { font-size: 160px; line-height: 160px; }
+}
+@media (min-width: 1600px) {
+  #countdown { font-size: 180px; line-height: 180px; }
+  #countdown div span { font-size: 54px; line-height: 54px; }
+  .sub-title { font-size: 25px; line-height: 25px; margin-top: 25px; }
+}
+@media (min-width: 1920px) {
+  #countdown { font-size: 200px; line-height: 200px; }
+  .sub-title { font-size: 30px; line-height: 30px; margin-top: 30px; }
+}
 
 /* Shoppy Admin product list and user search. */
 .admin-page { min-height: 100vh; background: var(--paper); }
@@ -190,7 +313,7 @@ a { color: inherit; }
     radial-gradient(1px 1px at 49px 61px, rgba(255,255,255,.48) 98%, transparent 100%) 0 0 / 137px 119px,
     radial-gradient(1.5px 1.5px at 84px 32px, rgba(255,255,255,.58) 98%, transparent 100%) 0 0 / 181px 151px,
     linear-gradient(rgba(7, 18, 34, .84), rgba(7, 18, 34, .72)),
-    url('/images/mountain-scene.svg') center 62% / cover no-repeat,
+    url('/images/background.jpg') center 62% / cover no-repeat,
     #15263b;
 }
 .login-wrap { width: min(322px, calc(100vw - 34px)); }
