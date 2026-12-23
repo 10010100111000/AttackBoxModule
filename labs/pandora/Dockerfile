@@ -43,7 +43,7 @@ RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/source
       libonig-dev libzip-dev libcurl4-openssl-dev libxml2-dev libgettextpo-dev \
       librrds-perl libdbi-perl libdbd-mysql-perl libnetaddr-ip-perl libxml-simple-perl \
       libxml-twig-perl libjson-perl libgeo-ip-perl libsocket6-perl libio-socket-inet6-perl \
-      libhtml-parser-perl libtime-hires-perl libwww-perl libnet-snmp-perl libio-socket-ssl-perl perl openssl \
+      libhtml-parser-perl libtime-hires-perl libwww-perl libnet-snmp-perl libio-socket-ssl-perl libcrypt-ssleay-perl librrds-perl rrdtool perl openssl \
  && docker-php-ext-configure gd --with-freetype-dir=/usr/include/ --with-jpeg-dir=/usr/include/ \
  && docker-php-ext-install -j2 gd ldap snmp mysqli zip mbstring curl gettext calendar \
  && php -v | grep -F 'PHP 7.2.34' \
