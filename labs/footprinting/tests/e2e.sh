@@ -2,12 +2,13 @@
 set -euo pipefail
 HOST="${TARGET_HOST:?TARGET_HOST is required}"
 tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
+trap 'umount "$tmp/nfs-legacy" >/dev/null 2>&1 || true; umount "$tmp/nfs-public" >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
 
 FTP_FLAG='TTP{footprinting_ftp_4a91c2}'
 SSH_FLAG='TTP{footprinting_ssh_5e21a8}'
 DNS_FLAG='TTP{footprinting_dns_6f31c9}'
 DNS_PRIVATE_FLAG='TTP{footprinting_dns_private_2a84c1}'
+NFS_FLAG='TTP{footprinting_nfs_2e71c4}'
 SMB_FLAG='TTP{footprinting_smb_7b20d1}'
 RSYNC_FLAG='TTP{footprinting_rsync_2c83e5}'
 RSYNC_PRIVATE_FLAG='TTP{footprinting_rsync_private_7e42b1}'
@@ -137,6 +138,23 @@ grep -Fq "operations-note.txt" <<<"$smb_listing"
 smbclient -N "//$HOST/public" -c "get operations-note.txt $tmp/smb-operations-note.txt" >/dev/null
 grep -Fq "$SMB_FLAG" "$tmp/smb-operations-note.txt"
 echo "PASS SMB: guest share file retrieval"
+
+nfs_scan="$(nmap -Pn -n -sV --version-light -p 111,2049 "$HOST")"
+grep -Fq "rpcbind" <<<"$nfs_scan"
+grep -Fq "nfs" <<<"$nfs_scan"
+echo "PASS NFS: RPC and NFS service identification"
+
+nfs_exports="$(showmount -e "$HOST")"
+grep -Fq "/srv/nfs/public" <<<"$nfs_exports"
+grep -Fq "/srv/nfs/legacy" <<<"$nfs_exports"
+echo "PASS NFS: exported share enumeration"
+
+mkdir -p "$tmp/nfs-public" "$tmp/nfs-legacy"
+mount -t nfs -o vers=3,proto=tcp,nolock,port=2049,mountport=2049 "$HOST:/srv/nfs/public" "$tmp/nfs-public"
+mount -t nfs -o vers=3,proto=tcp,nolock,port=2049,mountport=2049 "$HOST:/srv/nfs/legacy" "$tmp/nfs-legacy"
+grep -Fq "Northstar NFS public export" "$tmp/nfs-public/readme.txt"
+grep -Fq "$NFS_FLAG" "$tmp/nfs-legacy/root-only.txt"
+echo "PASS NFS: mount exports and read root-owned data exposed by no_root_squash"
 
 rsync_modules="$(rsync --list-only "rsync://${HOST}/")"
 grep -Fq "releases" <<<"$rsync_modules"
