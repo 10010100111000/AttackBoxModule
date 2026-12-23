@@ -1,10 +1,7 @@
 {
-  "schema_version": 1,
-  "lab": "pandora",
-  "release": "0.1.0",
+  "version": "0.1.0",
   "flags": {
     "user": "TTP{pandora_matt_742_3f9d0a6c7b2e1d85}",
     "root": "TTP{pandora_root_742_8a6c1d3e9f2b7054}"
-  },
-  "notes": "Two original-stage Flags only; Web Challenge reuses the User Flag. SUID helper is a disclosed behavioral reconstruction."
+  }
 }
