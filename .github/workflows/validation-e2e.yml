@@ -23,7 +23,7 @@ permissions:
 
 concurrency:
   # Serialize all Validation runs so a main push cannot race a versioned release.
-  group: validation-flag-release
+  group: validation-flag-release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
