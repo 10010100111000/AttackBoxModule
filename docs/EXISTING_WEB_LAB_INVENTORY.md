@@ -9,27 +9,26 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **91 台 Lab**
+- **92 台 Lab**
 - **30 台统一 E2E 通过**
-- **55 台专用完整攻击链 CI 通过**
+- **56 台专用完整攻击链 CI 通过**
 - **6 台专用分段利用 E2E 通过**
 - **0 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：91 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：92 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、223 个细分技能**，以 Lab 为单位统计。
-- **84 / 87 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **85 / 88 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **4 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **102 / 223 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **286 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
+- **103 / 223 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
+- **292 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
 <!-- END GENERATED WEB COVERAGE SUMMARY -->
-
 ## 已通过 E2E（统一或 Lab 专用）
 | Shoppy | [Web-only full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51127462540) / [main GHCR 发布 v1.0.1](https://github.com/10010100111000/AttackBoxModule/actions/runs/51127462518) | 原版 Beta 首页与倒计时、登录、六项产品目录、员工检索/导出；NoSQLi 登录绕过 → 全量用户导出 → TTP Web Flag。HTTP、匿名导出拒绝、Chromium、Manifest/Seed 一致性及容器重启持久性全部通过。镜像：`ghcr.io/10010100111000/attackbox-labs:shoppy-v1.0.1`；digest `sha256:4eb63f0004bf7d16947034e2a03cabe5225836a34a5bd425ab81e5d03ad562e8`。明确仅包含 Web 专项，不含 Mattermost、SSH 或主机提权。 |
 | Networked | [main 完整 Web → User → Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551) / [GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970282) | **已合并 PR #390 并发布。** 真实 PHP `.php.gif` Handler 差异、guly Cron 文件名命令注入、sudo `PROXY_METHOD` / 原生 `ifup` Root；三枚 Manifest Flag 一致，桌面 Chromium 正常上传/图库和完整独立玩家链均通过。GHCR `networked-v1.0.0`；不可变标签 `networked-sha-b1791bbcf58a`；digest `sha256:2b5513481fd13047c58c4a1f888cb5ff8ebd1cf3d1404609461cd3ac6173e302`。 |
@@ -129,6 +128,7 @@
 
 | Time | [Web-only full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049) | PHP → JRuby → Jackson readValue/writeValueAsString → Logback/H2 Getter side effect → pericles Web Flag；仅 Web Security，不制作 SSH/User/Root/systemd 阶段。 
 | CozyHosting | [PR #399 完整攻击链 E2E #140](https://github.com/10010100111000/AttackBoxModule/actions/runs/51293785154) | 独立目标与非 root 攻击端；三道累计 Challenge（YAML/Tag/Quiz 自动契约检查通过）、桌面/移动端浏览器、原版 13 张 JAR 图片、ECharts 后台、Actuator 会话接管、Web/User/Root 三枚 Flag、GET /logout 204、PostgreSQL/会话重启持久性均通过。最新验收提交 `0db779b8efff4449c76b218d4b5cebab8c8f5a77`；原版 /addhost 映射保留但不虚构 JAR 中不存在的模板。PR #399 已合并 main 并发布 GHCR：`ghcr.io/10010100111000/attackbox-labs:htb-cozyhosting-v1.0.0`；不可变标签 `htb-cozyhosting-sha-b3e270d06362`；digest `sha256:35a750a3e33057767bf4472d6c6e1eab398be6a7a8cea09d970092c3761ab754`。 |
+| Socket Agile | Web | `labs/socket-agile` | passed | [完整外部玩家 Web → User → Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51290062492)；QReader WebSocket UNION SQLi → QA 凭据恢复 → Superpass 路径穿越/Session 伪造 → corum SSH → Chrome DevTools 隧道 → edwards SSH → sudoedit CVE-2023-22809 → Root Cron。正常业务、三枚 Manifest Flag 精确匹配、Docker Healthcheck 均通过。该靶机是 QReader + Superpass 的明确教学组合，不宣称两台原机共享此攻击链。 |
 
 ## 其余 main Lab
 
