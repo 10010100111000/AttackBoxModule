@@ -50,10 +50,10 @@
 - 只保留原题两枚 User/Root Flag；Web Challenge 与综合 Challenge 可以复用 User Flag，不新增无意义中间 Flag。
 - 不创建 Writeup，除非用户后续明确要求。
 
-## 6. 目前的阻断项
+## 6. 当前实现状态与阻断项
 
 - SourceForge 历史 tarball 尚未取得可验证 SHA-256；当前使用固定上游 Git commit 的源代码证据，不声称逐字节等同官方 tarball。
-- PHP 7.2 / MySQL 5.7 运行栈、Apache mpm-itk 和 SNMP hrSWRunParameters 需要在真实容器中构建并验证。
+- PHP 7.2.34 / MySQL 5.7.44 运行栈、Apache mpm-itk、Pandora Server daemon 和 SNMP hrSWRunParameters 已写入 Docker 构建与启动流程，尚未取得真实容器构建/运行证据。
 - 原题定制 host_check 与 pandora_backup 的原始二进制源码未确认；若按公开行为重建，必须显式披露差异。
-- Pandora Server 守护进程是否为正常业务必须组件，需通过官方源码/数据/实际 UI 流程进一步确认，不能为了缩小镜像先行省略。
-- G3.5 PASS 前禁止正式攻击链 E2E。
+- 已纳入同一上游 commit 的 Pandora Server 源码，并在镜像构建阶段执行官方 installer；运行时使用真实 server daemon。其启动、数据库注册、服务状态与资源占用仍需 foundation CI 验证。
+- 当前 foundation workflow 只执行镜像构建、服务健康、正常业务和服务边界检查，不执行漏洞利用链。G3.5 PASS 前禁止正式攻击链 E2E。
