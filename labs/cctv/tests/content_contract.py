@@ -113,8 +113,8 @@ def main() -> None:
     require("INSERT INTO Event_Data" in seed_sql, "hidden event-data Web Flag")
 
     seed_motion = read("labs/cctv/scripts/seed-motioneye.py")
-    require('"picture_output": True' in seed_motion and '"picture_output_motion": False' in seed_motion and '"@manual_snapshots": True' in seed_motion, "manual snapshot mode")
-    require('"snapshot_filename": "%Y-%m-%d-%H-%M-%S"' in seed_motion, "manual snapshot filename")
+    require('"picture_output": False' in seed_motion and '"picture_output_motion": False' in seed_motion and '"@manual_snapshots": True' in seed_motion, "manual snapshot mode")
+    require('"snapshot_filename": "%Y-%m-%d-%H-%M-%S"' in seed_motion and '"picture_filename": ""' in seed_motion, "manual snapshot filename")
     require('"@admin_password": "989c5a8ee87a0e9521ec81a79187d162109282f0"' in seed_motion, "MotionEye admin signing hash")
 
     supervisor = read("labs/cctv/config/supervisord.conf")
