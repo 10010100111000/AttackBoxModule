@@ -58,7 +58,7 @@
 
 ## 当前实现基线与原版差异
 
-- 当前 Docker 构建基线：Debian 10 Buster、PHP 7.2.34、Apache 2.4.38、MySQL 5.7.44、OpenSSH 7.9p1、Net-SNMP 5.7.3 与 mpm-itk。
+- 当前 Docker 构建基线：Debian 10 Buster、PHP 7.2.34、Apache 2.4.38、MySQL 5.7.42、OpenSSH 7.9p1、Net-SNMP 5.7.3 与 mpm-itk。
 - 原题主机公开指纹为 Ubuntu 20.04 系列、Apache 2.4.41、OpenSSH 8.2p1、Net-SNMP 5.8；当前 Debian 基线不是逐字节复刻原题 OS。
 - 选择 Debian 10 的原因是可固定 PHP 7.2 与 MySQL 5.7 的历史兼容栈。该选择只有在 mpm-itk 的 no-new-privileges/SUID 行为、loopback VHost 和 SSH 行为全部通过 G3.5 对照后才可保留。
 - 若 Debian mpm-itk 与原题的 SUID/seccomp 行为不一致，必须改用 Ubuntu 20.04 运行基线；不得用自制 seccomp 规则伪装成 mpm-itk。
