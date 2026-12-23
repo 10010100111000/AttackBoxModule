@@ -25,9 +25,11 @@ RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/source
  && printf 'Acquire::Check-Valid-Until "false";\n' > /etc/apt/apt.conf.d/99archive \
  && apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl gnupg dirmngr \
- && curl -fsSL https://repo.mysql.com/RPM-GPG-KEY-mysql | gpg --dearmor -o /usr/share/keyrings/mysql-archive.gpg \
- && curl -fsSL https://repo.mysql.com/RPM-GPG-KEY-mysql-2023 | gpg --dearmor -o /usr/share/keyrings/mysql-2023.gpg \
- && cat /usr/share/keyrings/mysql-archive.gpg /usr/share/keyrings/mysql-2023.gpg > /usr/share/keyrings/mysql.gpg \
+ && export GNUPGHOME="$(mktemp -d)" \
+ && gpg --batch --keyserver hkps://keyserver.ubuntu.com --recv-keys BCA43417C3B485DD128EC6D4B7B3B788A8D3785C \
+ && test "$(gpg --batch --with-colons --fingerprint BCA43417C3B485DD128EC6D4B7B3B788A8D3785C | awk -F: '$1 == "fpr" {print $10; exit}')" = 'BCA43417C3B485DD128EC6D4B7B3B788A8D3785C' \
+ && gpg --batch --export BCA43417C3B485DD128EC6D4B7B3B788A8D3785C > /usr/share/keyrings/mysql.gpg \
+ && rm -rf "$GNUPGHOME" \
  && echo 'deb [signed-by=/usr/share/keyrings/mysql.gpg] https://repo.mysql.com/apt/debian/ buster mysql-5.7' > /etc/apt/sources.list.d/mysql.list \
  && apt-get update \
  && apt-cache madison mysql-community-server | grep -F "$MYSQL_VERSION" \
@@ -41,14 +43,14 @@ RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/source
       gcc make build-essential sudo curl wget unzip procps iproute2 net-tools \
       libpng-dev libjpeg62-turbo-dev libfreetype6-dev libldap2-dev libsnmp-dev \
       libonig-dev libzip-dev libcurl4-openssl-dev libxml2-dev libgettextpo-dev \
-      librrds-perl libdbi-perl libdbd-mysql-perl libnetaddr-ip-perl libxml-simple-perl \
+      libdbi-perl libdbd-mysql-perl libnetaddr-ip-perl libxml-simple-perl \
       libxml-twig-perl libjson-perl libgeo-ip-perl libsocket6-perl libio-socket-inet6-perl \
-      libhtml-parser-perl libtime-hires-perl libwww-perl libnet-snmp-perl libio-socket-ssl-perl libcrypt-ssleay-perl librrds-perl rrdtool perl openssl \
+      libhtml-parser-perl libtime-hires-perl libwww-perl libnet-snmp-perl libio-socket-ssl-perl libcrypt-ssleay-perl perl openssl \
  && docker-php-ext-configure gd --with-freetype-dir=/usr/include/ --with-jpeg-dir=/usr/include/ \
  && docker-php-ext-install -j2 gd ldap snmp mysqli zip mbstring curl gettext calendar \
  && php -v | grep -F 'PHP 7.2.34' \
  && php -m | grep -E '^(gd|ldap|snmp|mysqli|zip|mbstring|curl|gettext|calendar)$' \
- && rm -rf /var/lib/apt/lists/* /usr/share/keyrings/mysql-archive.gpg /usr/share/keyrings/mysql-2023.gpg
+ && rm -rf /var/lib/apt/lists/* /usr/share/keyrings/mysql.gpg
 
 COPY --from=source /src/pandora_console /var/www/pandora/pandora_console
 COPY --from=source /src/pandora_server /opt/pandora-source/pandora_server
