@@ -83,6 +83,7 @@ on:
       - ".github/workflows/bike.yml"
       - ".github/workflows/bike-release.yml"
       - "scripts/generate_nodeblog_release.py"
+      - "scripts/generate_mango_release.py"
       - "scripts/generate_django_debug_release.py"
       - "scripts/generate_cap_release.py"
       - "scripts/generate_bike_release.py"
@@ -240,6 +241,7 @@ on:
       - "scripts/generate_intense_release.py"
       - "scripts/generate_devvortex_release.py"
       - "scripts/generate_nodeblog_release.py"
+      - "scripts/generate_mango_release.py"
       - "scripts/generate_django_debug_release.py"
       - "scripts/generate_cap_release.py"
   workflow_dispatch:
@@ -497,6 +499,89 @@ jobs:
             assert "lab: nodeblog" in text
           print("NodeBlog generator: 3 unique Flags, stable same-version manifest, Challenge stages 1/2/3: PASS")
           PY
+
+      - name: Check Mango versioned Web/User/Root Flag generator and Challenge consistency
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_mango_release.py
+          python3 scripts/generate_mango_release.py --version 1.0.0
+          manifest=labs/htb-mango/flags/releases/1.0.0.json
+          before=$(sha256sum "$manifest" | cut -d' ' -f1)
+          python3 scripts/generate_mango_release.py --version 1.0.0
+          after=$(sha256sum "$manifest" | cut -d' ' -f1)
+          test "$before" = "$after"
+          python3 - <<'PY'
+          import json, pathlib, re
+          root = pathlib.Path(".")
+          manifest = json.loads((root / "labs/htb-mango/flags/releases/1.0.0.json").read_text())
+          flags = manifest["flags"]
+          assert set(flags) == {"web", "user", "root"}
+          assert manifest["format"] == "TTP{16-lowercase-base32}"
+          assert len(set(flags.values())) == 3
+          assert all(re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", value) for value in flags.values())
+          assert (root / "labs/htb-mango/flags/user.txt").read_text().strip() == flags["user"]
+          assert (root / "labs/htb-mango/flags/root.txt").read_text().strip() == flags["root"]
+          seed = (root / "labs/htb-mango/database/seed.js").read_text()
+          assert seed.count(f'service_reference: "{flags["web"]}"') == 1
+          docs = {
+              "challenges/mango-web/Mango 登录验证.md": [flags["web"]],
+              "challenges/mango/Mango.md": [flags["web"], flags["user"], flags["root"]],
+          }
+          for filename, expected in docs.items():
+              content = (root / filename).read_text()
+              answers = re.findall(r'(?m)^answer: "([^"]+)"        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_chemistry_release.py
+          python3 scripts/generate_chemistry_release.py --version 1.0.0
+          git diff --exit-code -- labs/chemistry/flags challenges/chemistry-web challenges/chemistry-linux
+      - name: Check Funnel versioned Flag generator and Challenge answer consistency
+        run: |
+          set -euo pipefail
+          python3 -B scripts/test_generate_funnel_release.py
+          python3 -B scripts/generate_funnel_release.py --version 0.1.0 --check
+          original=$(mktemp)
+          trap 'rm -f "$original"' EXIT
+          cp challenges/funnel/Funnel.md "$original"
+          python3 -B scripts/generate_funnel_release.py --version 0.0.0-ci
+          manifest=labs/funnel/flags/releases/0.0.0-ci.json
+          before=$(sha256sum "$manifest" | cut -d' ' -f1)
+          python3 -B scripts/generate_funnel_release.py --version 0.0.0-ci
+          after=$(sha256sum "$manifest" | cut -d' ' -f1)
+          test "$before" = "$after"
+          python3 -B scripts/generate_funnel_release.py --version 0.0.0-ci --check
+          ORIGINAL_CHALLENGE="$original" python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from scripts.generate_funnel_release import flag_answer_span
+
+          original = Path(os.environ["ORIGINAL_CHALLENGE"]).read_text(encoding="utf-8")
+          current = Path("challenges/funnel/Funnel.md").read_text(encoding="utf-8")
+          a, b = flag_answer_span(original)
+          c, d = flag_answer_span(current)
+          assert original[:a] == current[:c], "Content before Flag answer changed"
+          assert original[b:] == current[d:], "Content after Flag answer changed"
+          print("Funnel generator: committed release, stable generated Manifest, seed, unique Flag Quiz and all Question text: PASS")
+          PY
+
+      - name: Commit refreshed coverage reports on push
+        if: success() && github.event_name == 'push' && github.ref != 'refs/heads/lab/htb-shared'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md
+          if ! git diff --cached --quiet; then
+            git commit -m "docs(web): refresh generated Lab coverage reports"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          else
+            echo "Generated coverage reports are already current."
+          fi
+, content)
+              actual = [value for value in answers if value in set(flags.values())]
+              assert actual == expected, (filename, actual, expected)
+          print("Mango generator: 3 unique Base32 Flags, stable manifest, DB seed and Web/full Challenge mappings: PASS")
+          PY
+          git diff --exit-code -- labs/htb-mango/flags labs/htb-mango/database/seed.js challenges/mango challenges/mango-web
 
       - name: Check Chemistry versioned Flag generator and Challenge answer consistency
         run: |
