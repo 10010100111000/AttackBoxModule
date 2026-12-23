@@ -60,13 +60,10 @@ jobs:
               raise SystemExit(f'Unsupported event: {event}')
 
           changed = subprocess.check_output(
-              ['git', 'diff', '--name-only', '--diff-filter=ACMRT', f'{base}...{head}'],
+              ['git', 'diff', '--name-only', '--diff-filter=ACMRTD', f'{base}...{head}'],
               text=True,
           ).splitlines()
-          migration_code_changed = any(path in {
-              'scripts/migrate_legacy_lab_images.py',
-              '.github/workflows/lab-images.yml',
-          } for path in changed)
+          migration_code_changed = 'scripts/migrate_legacy_lab_images.py' in changed
           catalog_changed = 'catalog/lab-images.json' in changed
           catalog = json.loads(Path('catalog/lab-images.json').read_text())
           needs_legacy_migration = any(
@@ -79,7 +76,7 @@ jobs:
           )
           required = migration_code_changed or (catalog_changed and needs_legacy_migration)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
-              output.write('needs_migration=' + ('true' if required else 'false') + '\\n')
+              output.write('needs_migration=' + ('true' if required else 'false') + '\n')
           print('Legacy image migration required:', required)
           PY
 
