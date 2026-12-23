@@ -31,7 +31,7 @@ HTB 官方 Footprinting 标注为 Medium，共 21 个 Section。21 指课程章�
 | 3 | Domain Information | 域名、证书、DNS、外部资产和公开服务信息 |
 | 4 | Cloud Resources | 云资产、对象存储和公开云资源发现 |
 | 5 | Staff | 员工与组织公开信息收集 |
-| 6 | FTP | FTP 服务识别、匿名/认证访问、目录和文件枚举 |
+| 6 | FTP | FTP/TFTP 服务识别、匿名访问、目录/文件与传输方式枚举 |
 | 7 | SMB | SMB 主机与共享枚举、匿名/Guest/认证访问 |
 | 8 | NFS | Export 枚举、挂载、文件与 UID/GID 权限 |
 | 9 | DNS | 记录查询、区域信息、递归与区域传送 |
@@ -42,7 +42,7 @@ HTB 官方 Footprinting 标注为 Medium，共 21 个 Section。21 指课程章�
 | 14 | MSSQL | SQL Server 识别、认证与数据库枚举 |
 | 15 | Oracle TNS | Oracle 服务识别、SID/服务枚举与数据库信息收集 |
 | 16 | IPMI | 带外管理接口识别与信息收集 |
-| 17 | Linux Remote Management Protocols | Linux 远程管理服务枚举，以 SSH 等课程实际涉及的协议为准 |
+| 17 | Linux Remote Management Protocols | SSH、rsync、R-services（rlogin/rsh/rexec 等）等 Linux 远程管理子主题 |
 | 18 | Windows Remote Management Protocols | Windows 远程管理服务枚举，使用真实 Windows 行为 |
 | 19 | Footprinting Lab - Easy | 综合运用前述基础设施与服务枚举方法 |
 | 20 | Footprinting Lab - Medium | 综合分析多项服务发现的信息 |
@@ -77,7 +77,7 @@ HTB 官方页面列出 21 个 Section：五个基础枚举/基础设施信息章
 | Domain Information | 域名、证书、DNS 与公开资产信息收集 | 必须补齐 |
 | Cloud Resources | 云对象存储与公开云资源信息收集 | 必须补齐；不增加无关 daemon |
 | Staff | 公开员工/组织信息收集 | 必须补齐；不增加无关 daemon |
-| FTP | 真实 FTP 服务 | 当前已有实现，需按课程章节复核 |
+| FTP | 真实 FTP/TFTP 相关服务行为 | 当前 FTP 已有实现；TFTP 作为 FTP 章节子主题复核，不单独计数 |
 | SMB | 真实 Samba 服务 | 当前已有实现，需按课程章节复核 |
 | NFS | 真实 NFS 协议服务端 | 当前缺失；先验证容器权限与用户态实现，不得用 TFTP/rsync 替代 |
 | DNS | 真实 DNS 服务 | 当前已有实现，需按课程章节复核 |
@@ -88,19 +88,19 @@ HTB 官方页面列出 21 个 Section：五个基础枚举/基础设施信息章
 | MSSQL | 真实 Microsoft SQL Server 协议与行为 | 当前缺失；评估官方 Linux 容器的资源和许可条件 |
 | Oracle TNS | 真实 Oracle TNS 服务 | 当前缺失；评估真实 Oracle 环境，不以其他数据库代替 |
 | IPMI | 真实 BMC/IPMI 行为 | 当前缺少硬件管理控制器；不得用普通 UDP 服务模拟 |
-| Linux Remote Management | 真实 Linux 远程管理协议 | 当前 OpenSSH 可作为候选；按课程实际内容制作 |
+| Linux Remote Management | 真实 Linux 远程管理协议 | 当前 SSH、rsync、RSH 资产可按子主题复核，不拆成额外课程章节 |
 | Windows Remote Management | 真实 Windows 远程管理协议 | 需要真实 Windows 环境；当前 Linux-only Lab 不得用 Linux 服务冒充 |
 | Easy / Medium / Hard Labs | 多服务综合实践 | 尚未按 HTB 结构制作 |
 
 ### 不属于本课程范围的现有服务
 
-以下服务不在 HTB Footprinting 官方 21 个 Section 中，不再作为本 Lab 的新增目标或多阶段扩展：Telnet（独立专题）、RSH、Finger、RADIUS、IRC、Redis、Memcached、rsync、TFTP、WebDAV、LDAP、PostgreSQL、VNC、distccd、RMI、AJP。
+以下内容不属于 HTB Footprinting 官方独立 Section，不再作为独立课程章节：Telnet、Finger、RADIUS、IRC、Redis、Memcached、WebDAV、LDAP、PostgreSQL、VNC、distccd、RMI、AJP。rsync 与 R-services（含 RSH）归入 Linux Remote Management 子主题；TFTP 归入 FTP 章节相关内容，不另计章节。
 
 这些服务的现有实现可以作为历史代码保留，后续如有价值应迁移到独立 Lab 或其他课程，不得继续挤占 Footprinting 的制作与验收顺序。Telnet 也不再扩展成口令审计、IAC、抓包或权限专题。
 
 ### 不得使用的替代方式
 
-- 不用 RADIUS、IRC、Finger、RSH 等非课程协议替代 HTB 明确列出的服务。
+- 不用 RADIUS、IRC、Finger 等非课程协议替代 HTB 明确列出的服务；rsync/R-services 与 TFTP 只能按各自 HTB 父章节的子主题处理。
 - 不用 PostgreSQL/Redis 代替 MySQL/MSSQL/Oracle TNS。
 - 不用普通 Linux TCP 服务冒充 IPMI、RDP 或 WinRM。
 - 不用静态响应冒充真实协议实现。
@@ -242,10 +242,10 @@ HTB 官方页面列出 21 个 Section：五个基础枚举/基础设施信息章
 
 1. Enumeration Principles 与 Enumeration Methodology。
 2. Domain Information、Cloud Resources、Staff。
-3. FTP、SMB、NFS、DNS。
+3. FTP（含课程相关 TFTP 内容）、SMB、NFS、DNS。
 4. SMTP、IMAP/POP3、SNMP。
 5. MySQL、MSSQL、Oracle TNS、IPMI。
-6. Linux Remote Management、Windows Remote Management。
+6. Linux Remote Management（含 SSH、rsync、R-services 等课程子主题）、Windows Remote Management。
 7. Footprinting Lab - Easy、Medium、Hard。
 
 每个章节先核对 HTB 教学目标，再确定真实组件、工具、练习数据和验收条件。Linux-only 环境无法提供的 Windows/IPMI/Oracle/MSSQL 行为必须单独记录环境缺口，不得用其他服务补位。
@@ -274,13 +274,13 @@ HTB 官方页面列出 21 个 Section：五个基础枚举/基础设施信息章
 
 - 基础设施枚举：根据域名、证书、DNS、云资源和公开员工信息选择被动/主动信息收集来源。
 - 通用服务识别：Nmap、Netcat 等工具用于识别端口、协议和 Banner；区分发现服务与真正枚举服务。
-- FTP / SMB / NFS：使用协议专用客户端枚举目录、共享、Export 和文件。
+- FTP / TFTP：使用协议专用客户端枚举目录、文件和传输行为；SMB / NFS：枚举共享、Export 和文件。
 - DNS：使用 dig 等工具检查记录、权威信息和区域传送行为。
 - SMTP / IMAP / POP3：使用 SMTP 命令交互、邮件客户端和 OpenSSL 客户端读取协议能力与邮件内容。
 - SNMP：使用 onesixtyone、snmpwalk、snmpget 等工具检查 Community 与 OID。
 - MySQL / MSSQL / Oracle TNS：使用对应数据库客户端和课程涉及的枚举工具。
 - IPMI：使用 Nmap IPMI 脚本及课程涉及的工具；必须连接真实 IPMI 服务。
-- Linux / Windows Remote Management：分别使用对应操作系统的真实客户端和协议工具。
+- Linux Remote Management：按课程内容使用 SSH、rsync、R-services 等真实客户端；Windows Remote Management：使用真实 Windows 管理协议客户端。
 
 HTB Enumeration Principles 明确提醒：发现 SSH、RDP、WinRM 等认证服务后，不应立即对常见用户名和密码进行无差别爆破。先理解服务、基础设施、防护措施和已有信息；只有具体章节明确要求时才进行受控凭据审计。
 
@@ -336,9 +336,9 @@ Quiz 答案由平台按普通字符串比较，支持 question 与 flag 两类�
 
 ## 21. 非课程服务的处理
 
-旧分支中增加的 PostgreSQL、Redis、Memcached、rsync、TFTP、WebDAV、LDAP、Telnet、RSH、Finger、RADIUS、IRC 等实现不属于 HTB Footprinting 官方 21 个 Section。
+旧分支中增加的 PostgreSQL、Redis、Memcached、WebDAV、LDAP、Telnet、Finger、RADIUS、IRC 等实现不属于 HTB Footprinting 官方课程范围，暂停作为本 Lab 的目标。
 
-这些实现不继续扩展，不进入 Footprinting 完成率，也不作为缺失课程章节的替代。代码暂时保留用于后续迁移评估；当前只推进 HTB 官方课程明确列出的内容。
+rsync、TFTP、RSH 不作为独立课程章节：rsync/RSH 按 Linux Remote Management 的子主题复核，TFTP 按 FTP 章节的相关内容复核。它们的现有代码可以复用，但必须服从 HTB 对应章节的教学目标，不得自行扩展为独立协议专题。
 
 
 ## 22. 凭据审计边界
@@ -368,7 +368,7 @@ Quiz 答案由平台按普通字符串比较，支持 question 与 flag 两类�
 | Linux Remote Management | 按课程实际协议确定 | 以组件默认值为准 |
 | Windows Remote Management | 按真实 Windows 环境确定 | 以组件默认值为准 |
 
-端口表不等于服务完成清单。只有真实组件、课程操作和外部 E2E 均完成后，才标记章节完成。Telnet、RADIUS、IRC 等非课程服务不加入本表。
+端口表不等于服务完成清单。只有真实组件、课程操作和外部 E2E 均完成后，才标记章节完成。Telnet、RADIUS、IRC 等非课程服务不加入本表；rsync/RSH/TFTP 只作为对应父章节的子主题记录。
 
 
 ## 24. 资源预算与验收策略
