@@ -715,7 +715,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 ### 优先补充顺序
 
 1. **先补齐基础枚举与权限判断**：FTP、SMB、DNS、LDAP、SNMP、rsync、TFTP、Redis、Memcached、WebDAV。
-2. **补齐协议命令与认证流程**：SMTP、IMAP、POP3、SSH、Telnet、RADIUS、RSH、Finger、IRC。
+2. **补齐协议命令与认证流程**：SMTP、IMAP、POP3、SSH、RADIUS、RSH、Finger、IRC。
 3. **补齐数据库对象与权限模型**：MariaDB、PostgreSQL。
 4. **增加跨服务的通用侦察能力**：Nmap TCP/UDP、版本识别、Netcat 手工交互、输出判断；避免把同一份扫描题复制 21 次。
 
