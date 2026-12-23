@@ -71,6 +71,19 @@ docker exec "$CONTAINER" sh -c "ps -eo user,args > /tmp/cctv-processes.txt"
 docker exec "$CONTAINER" grep -q '^root .*meyectl startserver' /tmp/cctv-processes.txt
 docker exec "$CONTAINER" pgrep -u root -x motion >/dev/null
 
+TEST_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+ZM_TEST_PATH="/tmp/cctv-zoneminder-sqli-smoke.py"
+ME_TEST_PATH="/tmp/cctv-motioneye-cve-smoke.py"
+cleanup_cve_tests() {
+  docker exec "$CONTAINER" rm -f "$ZM_TEST_PATH" "$ME_TEST_PATH" >/dev/null 2>&1 || true
+}
+trap cleanup_cve_tests EXIT
+
+docker cp "$TEST_DIR/zoneminder-sqli-smoke.py" "$CONTAINER:$ZM_TEST_PATH"
+docker exec "$CONTAINER" python3 "$ZM_TEST_PATH"
+docker cp "$TEST_DIR/motioneye-cve-smoke.py" "$CONTAINER:$ME_TEST_PATH"
+docker exec "$CONTAINER" python3 "$ME_TEST_PATH"
+
 timeout 40 docker exec --user mark "$CONTAINER" sh -c "tcpdump -ni lo -A -l -s0 'tcp dst port 5000' 2>/dev/null | grep -m1 -F 'AUTH sa_mark X1l9fx1ZjS7RZb' >/dev/null"
 
-echo "CCTV normal-service, seed, permission and live-capture smoke checks passed."
+echo "CCTV services, CVEs, seed, permissions and live-capture smoke checks passed."

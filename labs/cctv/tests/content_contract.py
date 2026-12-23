@@ -131,8 +131,14 @@ def main() -> None:
     require('"snapshot_filename": "%Y-%m-%d-%H-%M-%S"' in seed_motion and '"picture_filename": ""' in seed_motion, "manual snapshot filename")
     require('"@admin_password": "989c5a8ee87a0e9521ec81a79187d162109282f0"' in seed_motion, "MotionEye admin signing hash")
 
+    zm_sqli_test = read("labs/cctv/tests/zoneminder-sqli-smoke.py")
+    require("ZMSESSID" in zm_sqli_test and "removetag" in zm_sqli_test and "SLEEP(2)" in zm_sqli_test, "live CVE-2024-51482 SQL injection test")
+    motioneye_test = read("labs/cctv/tests/motioneye-cve-smoke.py")
+    require("compute_signature" in motioneye_test and "image_file_name" in motioneye_test and "/snapshot/" in motioneye_test and "cctv-cve-2025-60787-proof" in motioneye_test, "live CVE-2025-60787 root command-injection test")
+
     smoke = read("labs/cctv/tests/smoke.sh")
     require("tcpdump -ni lo -A -l -s0 'tcp dst port 5000'" in smoke and "AUTH sa_mark X1l9fx1ZjS7RZb" in smoke, "live plaintext maintenance credential capture")
+    require("zoneminder-sqli-smoke.py" in smoke and "motioneye-cve-smoke.py" in smoke, "live CVE integration tests are executed")
 
     supervisor = read("labs/cctv/config/supervisord.conf")
     require('PROTOCOL_PASSWORD="X1l9fx1ZjS7RZb"' in supervisor, "live maintenance protocol credential")

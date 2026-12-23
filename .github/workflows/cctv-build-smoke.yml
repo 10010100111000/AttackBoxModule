@@ -49,8 +49,12 @@ jobs:
       - name: Build CCTV image
         run: docker build --pull --progress=plain -f labs/cctv/Dockerfile -t cctv:ci labs/cctv
 
-      - name: Report built image size
-        run: docker image inspect cctv:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
+      - name: Report and enforce the image size budget
+        run: |
+          set -euo pipefail
+          size="$(docker image inspect cctv:ci --format '{{.Size}}')"
+          echo "TARGET_IMAGE_BYTES=$size"
+          test "$size" -lt 1600000000
 
       - name: Start one isolated target
         run: |
@@ -74,7 +78,7 @@ jobs:
           done
           if [ "$ready" != 1 ]; then docker logs cctv; exit 1; fi
 
-      - name: Verify normal business, Seed, permissions and live packet capture
+      - name: Verify normal services, CVEs, Seed, permissions and live packet capture
         run: bash labs/cctv/tests/smoke.sh
 
       - name: Verify SSH account authentication
