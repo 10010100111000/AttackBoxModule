@@ -8343,7 +8343,7 @@ PS> Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All
 ```
 
 
-下一步是为虚拟机配置一个新网络，如 Listing A-1 所示。这将使您能够完全控制域网络配置的各个方面，并将其与您的真实网络隔离。
+下一步是为虚拟机配置一个新网络，如 Listing A-1 所示。这会创建一个由主机和虚拟机共享的内部虚拟网络，便于控制实验网络。注意：内部交换机本身并不是物理隔离网络；后续的 `New-NetNat` 还会允许虚拟机通过主机进行出站 Internet 访问。它不会自动把外部网络的入站连接转发到虚拟机，但虚拟机仍可能访问外部服务。如果需要完全离线的实验环境，请不要创建 NAT，并且不要配置默认网关。
 
 
 
@@ -8407,7 +8407,8 @@ PS> function New-TestVM {
         [Parameter(Mandatory)]
         [string]$VmDirectory
     )
-  ❶ New-VM -Name $VmName -MemoryStartupBytes 2GB -Generation 2
+  ❶ New-Item -ItemType Directory -Force -Path "$VmDirectory\$VmName" | Out-Null
+    New-VM -Name $VmName -MemoryStartupBytes 2GB -Generation 2
 -NewVHDPath "$VmDirectory\$VmName\$VmName.vhdx" -NewVHDSizeBytes 80GB
 -Path "$VmDirectory" -SwitchName "Domain Network"
   ❷ Set-VM -Name $VmName -ProcessorCount 2 -DynamicMemory
@@ -8422,7 +8423,7 @@ PS> function New-TestVM {
 
 *清单 A-2：定义 New-TestVM 函数*
 
-New-TestVM 函数接收虚拟机名称，以便创建 DVD 映像的安装路径和虚拟机资产的基目录。我们首先调用 New-VM 命令来创建虚拟机 ❶。我们将其内存设置为 4GB，并创建一个 80GB 的虚拟硬盘。（如果你愿意，可以增加这些大小。）我们还将默认网络适配器分配给我们之前在清单 A-1中创建的“域网络”交换机。
+New-TestVM 函数接收虚拟机名称，以便创建 DVD 映像的安装路径和虚拟机资产的基目录。我们首先确保虚拟机专属目录已经存在，然后调用 `New-VM` 创建虚拟机❶。示例将启动内存设置为 2GB，并创建一个 80GB 的虚拟硬盘；如果使用带桌面的 Server 安装或同时运行多台虚拟机，可以根据主机资源增加启动内存。（如果你愿意，可以增加这些大小。）我们还将默认网络适配器分配给我们之前在清单 A-1中创建的“域网络”交换机。
 
 接下来，我们使用 Set-VM 命令配置一些 New-VM 未公开的虚拟机选项 ❷。我们为虚拟机分配两个 CPU，因为我发现现代版本的 Windows 在只有一个 CPU 的情况下运行会比较吃力。如果你的宿主机有多个 CPU 核心，可以增加 CPU 数量。
 
@@ -8510,7 +8511,12 @@ Confirm SafeModeAdministratorPassword: ********
 
 在设置林时，系统会要求您指定一个安全模式管理员密码。此密码允许您恢复 Active Directory 数据库。在如此小规模的非生产域中，您不太可能需要此功能，但仍应指定一个您能记住的密码。安装过程中可能会出现一些警告；您可以安全地忽略这些警告。命令完成后，服务器将自动重启。
 
-重启完成后，您应重新对服务器进行身份验证，但请确保使用用户名 *MINERAL\Administrator*，以便使用域管理员账户。域管理员的密码应与您最初安装服务器时配置的密码相同。然后，启动 PowerShell 实例并运行 Listing A-7 中的命令，以进行一些基本用户设置。
+重启完成后，您应重新对服务器进行身份验证，但请确保使用用户名 *MINERAL\Administrator*，以便使用域管理员账户。域管理员的密码应与您最初安装服务器时配置的密码相同。域 DNS 服务已在本机安装后，应将服务器自己的静态地址设为 DNS 客户端首选服务器，而不是继续把公共 DNS 服务器作为域控制器的 DNS 客户端。运行以下命令，然后启动 PowerShell 实例并继续 Listing A-7 的用户设置：
+
+~~~
+PS> $index = (Get-NetAdapter | Where-Object Status -eq 'Up').ifIndex
+PS> Set-DnsClientServerAddress -InterfaceIndex $index -ServerAddresses 192.168.99.10
+~~~
 
 
 
@@ -8519,11 +8525,11 @@ Confirm SafeModeAdministratorPassword: ********
 ❶ PS> Set-ADDefaultDomainPasswordPolicy -Identity mineral.local 
 -MaxPasswordAge 0
 ❷ PS> $pwd = ConvertTo-SecureString -String "Passw0rd1" -AsPlainText -Force
-PS> New-ADUser -Name alice -Country USA -AccountPassword $pwd
--GivenName "Alice Bombas" -Enabled $true
+PS> New-ADUser -Name alice -SamAccountName alice -UserPrincipalName alice@mineral.local
+-Country USA -AccountPassword $pwd -GivenName "Alice Bombas" -Enabled $true
 PS> $pwd = ConvertTo-SecureString -String "Passw0rd2" -AsPlainText -Force
-PS> New-ADUser -Name bob -Country JP -AccountPassword $pwd
--GivenName "Bob Cordite" -Enabled $true
+PS> New-ADUser -Name bob -SamAccountName bob -UserPrincipalName bob@mineral.local
+-Country JP -AccountPassword $pwd -GivenName "Bob Cordite" -Enabled $true
 
 ❸ PS> New-ADGroup -Name 'Local Resource' -GroupScope DomainLocal
 PS> Add-ADGroupMember -Identity 'Local Resource' -Members 'alice'
@@ -8603,7 +8609,7 @@ PS> Rename-Computer -NewName "GRAPHITE" -Restart
 
 ```
 PS> $creds = Get-Credential
-PS> Add-Computer -DomainName MINERAL -Credential $creds
+PS> Add-Computer -DomainName mineral.local -Credential $creds
 WARNING: The changes will take effect after you restart the computer GRAPHITE.
 
 PS> Add-LocalGroupMember -Group 'Administrators' -Member 'MINERAL\alice'
@@ -8613,7 +8619,7 @@ PS> Restart-Computer
 
 *Listing A-10: 将 GRAPHITE 工作站加入域*
 
-首先我们需要域中用户的凭据。正如我在 第11章 中解释的，该用户不需要是域管理员；可以是普通用户。例如，当 Get-Credential 命令的 GUI 提示时，您可以输入 *alice* 用户的凭据。
+首先需要提供域中用户的凭据。该用户不需要是域管理员；普通域用户即可。例如，在 `Get-Credential` 弹出的凭据对话框中，明确输入 `MINERAL\alice` 及其密码，避免与 GRAPHITE 上的本地 `alice` 账户混淆。
 
 接下来，我们调用 Add-Computer 命令，使用用户的凭据将工作站加入 *MINERAL* 域。如果成功，它会打印一条警告，提示您重启计算机。但是，请先不要重启；您首先需要使用 Add-LocalGroupMember 命令将域用户（如 *alice*）添加到本地 *Administrators* 组。如果您不执行此步骤，之后您将不得不使用域管理员或原始本地管理员帐户来认证工作站。将用户添加到该组允许您以该用户身份认证并成为本地管理员。完成后，您可以重启。
 
@@ -8663,7 +8669,14 @@ Confirm SafeModeAdministratorPassword: ********
 
 在这里，您首先像之前一样安装AD-Domain-Services功能，然后运行Install-ADDSDomain命令在现有林中创建新域。与根域一样，系统会提示您输入安全模式密码。您还必须指定根域中的管理员账户以建立信任关系。您可以使用现有的*MINERAL\Administrator*账户。
 
-如果成功，服务器应重新启动。当您能够以*SALES\Administrator*用户身份重新认证时，可以使用Get-ADTrust命令验证您已建立受信任的连接，如Listing A-14所示。
+如果成功，服务器应重新启动。重启后，先将 DNS 客户端首选地址改为 SALESDC 自己的静态地址，并将根域控制器作为备用 DNS，以便同时解析子域和林根域：
+
+~~~
+PS> $index = (Get-NetAdapter | Where-Object Status -eq 'Up').ifIndex
+PS> Set-DnsClientServerAddress -InterfaceIndex $index -ServerAddresses 192.168.99.110,192.168.99.10
+~~~
+
+当您能够以 *SALES\Administrator* 用户身份重新认证时，可以使用 `Get-ADTrust` 验证信任关系，如 Listing A-14 所示。
 
 ```
 PS> Get-ADTrust -Filter * | Select Target, Direction
