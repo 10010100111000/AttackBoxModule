@@ -7258,7 +7258,9 @@ Version: 10.0.18362.15
 
 *代码清单 15-3：初始化协商客户端认证*
 
-我们指定使用协商安全包的凭据❶，然后像往常一样继续创建上下文。在格式化后的令牌中，我们首先看到SPNEGO Init，这表明这是一个初始化令牌❷。在头部之后是受支持认证协议（或*安全机制*）的列表❸。列表顺序表示本次协商的机制偏好。本例将 NTLM 排在前面，应结合当时的目标名称、可用凭据及系统配置理解，不能据此断定 Windows 默认偏好 NTLM。Kerberos 是否可用也不能仅由本机是否加入域来判断。
+我们指定使用协商安全包的凭据❶，然后像往常一样继续创建上下文。在格式化后的令牌中，我们首先看到 SPNEGO Init，这表明这是一个初始化令牌❷。`mechTypes` 字段列出客户端支持的安全机制，按客户端偏好从高到低排列❸；`mechToken` 字段（如果存在）是发给首选机制的乐观令牌（optimistic mechanism token）。服务器在第一个 SPNEGO 响应中通过 `supportedMech` 指出实际选择的机制；如果选择的不是客户端首选机制，在机制上下文建立后还可能需要交换 `mechListMIC`，以保护最初的机制列表不被中间人篡改。参见 [RFC 4178：SPNEGO](https://www.rfc-editor.org/rfc/rfc4178.html)。
+
+本例没有向 `New-LsaClientContext` 提供 `Target`、SPN 或 UPN，因此客户端没有足够信息按目标服务定位 Kerberos 票据，Negotiate 选择了 NTLM，并把 NTLM NEGOTIATE 作为乐观令牌。不能据此断定 Windows 默认偏好 NTLM。Microsoft Negotiate 在目标信息充分、双方均可使用 Kerberos 且策略允许时，默认选择 Kerberos；只有 Kerberos 无法使用或应用未提供足够信息等条件成立时，才会考虑 NTLM。是否加入域只是影响条件之一，不是充分条件。参见 [Microsoft：Negotiate Security Package](https://learn.microsoft.com/en-us/windows/win32/secauthn/microsoft-negotiate)。
 
 你可能会注意到机制列表包含两种类型的Kerberos。Microsoft Kerberos标识符的存在是由于Windows 2000中的一个错误：标识符中的值113554（十六进制为0x1BB92）被截断为16位，导致值为0xBB92（即48018）。出于向后兼容的原因，微软保留了这个错误，这两个值代表相同的Kerberos认证协议。微软还定义了一个扩展协商协议，即此列表中的第四个机制，但我们在此不做讨论。
 
@@ -7359,7 +7361,7 @@ Data    :
 
 *代码清单 15-6：设置安全通道客户端身份验证上下文*
 
-在设置上下文时，你需要指定一个目标名称，通常是服务器的DNS名称。协议使用此目标名称来验证服务器是否具有该名称的有效证书。TLS连接也可以被缓存，因此协议可以检查目标名称是否已有缓存条目。在本例中，名称无关紧要，因为我们指定了`ManualCredValidation`请求属性，该属性禁用服务器证书检查，以便我们可以为服务器使用自签名证书。
+在设置上下文时，你需要指定一个目标名称，通常是服务器的DNS名称。协议使用此目标名称来验证服务器是否具有该名称的有效证书。TLS连接也可以被缓存，因此协议可以检查目标名称是否已有缓存条目。在本例中，名称无关紧要，因为我们指定了 `ManualCredValidation` 请求属性，该属性禁用 Schannel 对服务器证书的自动验证，以便实验可以使用自签名证书。这意味着本例并未验证服务器证书链、名称与信任状态；它只适合隔离实验环境。生产代码必须自行完成等效的证书链和主机名验证，不能因为 TLS 握手成功就认定服务器身份可信。
 
 然后，我们格式化身份验证令牌，它展示了TLS协议的简单记录结构（如图15-1所示）。
 
@@ -7517,7 +7519,7 @@ CredSSP 包实现了 NLA。它先通过 Schannel 建立 TLS 加密通道，再�
 
 首先，用户不是立即建立连接，而是向远程桌面客户端提供其凭据❶。这通常包括他们用于远程服务器的用户名和密码。
 
-客户端随后使用CredSSP包与远程服务器建立连接，并通过TLS保护网络流量❷。服务器设置相应的CredSSP认证上下文以实现此通信。接下来，其CredSSP上下文利用TSSSP包，基于现有的网络认证协议（如NTLM或Kerberos）来验证客户端❸。如果此验证步骤失败，服务器可在创建昂贵的桌面环境之前关闭连接。
+客户端随后使用 CredSSP 与远程服务器建立连接，并通过 TLS 保护网络流量❷。服务器设置相应的 CredSSP 认证上下文。随后，CredSSP 使用 SPNEGO 协商现有网络认证协议（通常为 Kerberos，也可以是 NTLM）来验证通信双方，并把该安全上下文绑定到 TLS 通道❸。TSSSP 是终端服务场景中的安全支持层，不是取代 Kerberos 或 NTLM 的另一种密码学认证协议。如果认证失败，服务器可以在创建昂贵的桌面环境之前关闭连接。
 
 网络身份验证完成后，服务器似乎就可以直接为用户创建桌面，但远程桌面还需要考虑一个问题：通常，使用 NTLM 或 Kerberos 等协议进行网络身份验证时，服务器上的登录会话只能访问本地资源，因为用户凭据仍然保存在客户端计算机上。这就是第 13 章讨论 NTLM 域网络身份验证时提到的“双跳问题（Double-Hop Problem）”。
 
@@ -7526,6 +7528,8 @@ CredSSP 包实现了 NLA。它先通过 Schannel 建立 TLS 加密通道，再�
 CredSSP 会在 TLS 通道内使用 SPNEGO/GSS 保护凭据数据，并结合 TLS 会话密钥提供传输中的双层保护。但必须明确：目标服务器本身就是凭据的预期接收方，它持有对应的 SPNEGO 安全上下文，因此能够解密并取得委派凭据。CredSSP 不是 Kerberos 约束委派，也不会只交付一张受限服务票据；它会把用户的完整凭据（例如密码，或智能卡相关 PIN/凭据材料）交给目标服务器。服务器可以使用这些凭据访问其他网络资源。因此，TLS 和 SPNEGO 能防止网络中的旁观者读取或篡改凭据，却不能保护凭据免受目标服务器本身或已控制该服务器的攻击者窃取。参见 [Microsoft：Credential Security Support Provider](https://learn.microsoft.com/en-us/windows/win32/secauthn/credential-security-support-provider) 和 [MS-CSSP：Security Considerations for Implementors](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/57c0f867-a053-4c11-b47f-dff91c647405)。
 
 一旦服务器取得了凭据，就可以用它们向其他网络服务进行身份验证，这正是 CredSSP 能解决远程会话“双跳”问题的原因，也是它带来额外凭据暴露风险的原因。客户端应通过凭据委派组策略限制允许接收凭据的目标 SPN，绝不能把任意远程主机都视为可信目标。
+
+启用 Credential Guard 后，CredSSP 不能再像普通场景那样使用保存的或单点登录（SSO）凭据完成委派；用户仍可显式提供凭据，但这仍会把凭据交给远程主机，不能视为安全替代方案。Microsoft 不建议在可使用 Kerberos 约束委派或 RBCD 的场景中优先采用 CredSSP。参见 [Microsoft：Credential Guard considerations](https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/considerations-known-issues)。
 
 CredSSP 虽然最初是为远程桌面连接设计的，但也可用于其他需要凭据委托的场景。例如，PowerShell 远程处理使用的 Windows 远程管理（WinRM）协议也支持 CredSSP，使远程 PowerShell 会话能够使用客户端委托的凭据访问其他网络系统。
 
@@ -7539,7 +7543,9 @@ Windows 提供了远程凭据保护（Remote Credential Guard）来降低这种�
 
 这种票据请求通道只在 RDP 会话存续期间可用；会话断开后，远程主机不能继续要求客户端为新的服务请求签发票据。远程主机上已经建立的安全上下文或现存连接则可能继续存活到其自身结束，不能把断开 RDP 连接理解为自动撤销所有已建立的访问。
 
-您需要在域中执行一些设置步骤才能启用远程凭据保护。本节不涉及这些设置步骤，但如果该功能已启用，您可以通过运行以下命令行，在远程桌面客户端中使用它：
+Remote Credential Guard 有明确的部署边界：客户端和目标主机必须能使用 Kerberos；它不允许回退到 NTLM。它只支持 RDP 的直接连接，不支持经由 Remote Desktop Gateway 或 Connection Broker 的连接；客户端需要使用受支持的 Windows Remote Desktop 应用，目标主机必须加入 Active Directory 域。该功能也不支持需要设备声明的复合身份验证场景。远程主机还必须允许将不可导出的凭据委派回客户端设备。具体要求见 [Microsoft：Remote Credential Guard](https://learn.microsoft.com/en-us/windows/security/identity-protection/remote-credential-guard)。
+
+您需要在域和客户端策略中完成相应设置才能启用远程凭据保护。本节不展开部署步骤；如果该功能已启用，可以通过以下命令行在远程桌面客户端中使用它：
 
 ```
 PS> mstsc.exe /remoteGuard
@@ -7553,7 +7559,13 @@ PS> mstsc.exe /remoteGuard
 PS> Mstsc.exe /RestrictedAdmin
 ```
 
-这两个安全功能的一个优势（除了它们对凭据委派施加的限制之外）是，它们允许远程桌面客户端基于LSA登录会话中存储的当前用户凭据使用单点登录身份验证。这是因为这两个功能都不需要明文凭据。
+这两种模式的身份与单点登录行为不同，不能合并理解：Remote Credential Guard 允许远程会话在连接期间代表用户访问其他 Kerberos 服务，但认证请求由客户端处理，用户凭据不保存在远程主机；Restricted Admin 不允许远程会话以用户身份对其他网络资源执行 SSO，而是使用远程主机自己的计算机身份。两者都避免把用户的可复用密码交给目标主机，但提供的远程访问能力不同。
+
+| 模式 | 用户凭据是否交给远程主机 | 访问第二跳资源时的身份 | 主要限制 |
+| --- | --- | --- | --- |
+| 传统 CredSSP | 是，目标主机可取得完整凭据 | 用户身份 | 目标主机必须可信；可被攻陷的服务器可能窃取凭据 |
+| Remote Credential Guard | 否 | 用户身份，由客户端代理 Kerberos 请求 | 仅 Kerberos、仅 RDP 直连；不支持 NTLM 回退 |
+| Restricted Admin | 否 | 远程主机计算机身份 | 不提供用户身份的第二跳 SSO；通常要求远程主机本地 Administrators 权限 |
 
 ### 凭据管理器
 
