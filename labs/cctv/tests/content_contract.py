@@ -146,6 +146,7 @@ def main() -> None:
     require('ADMIN_PASSWORD = os.environ.get("CCTV_CAPTURED_PASSWORD", "")' in motioneye_test and "hashlib.sha1(ADMIN_PASSWORD.encode" in motioneye_test and "MOTION_CONFIG" not in motioneye_test, "motionEye test derives admin signing key from captured sa_mark password")
     motion_control_test = read("labs/cctv/tests/motion-control-root-smoke.py")
     require("127.0.0.1:7999" in motion_control_test and "picture_filename" in motion_control_test and "emulate_motion" in motion_control_test and "cctv-motion-control-2026" in motion_control_test, "live unauthenticated Motion control alternate root path")
+    require("%24" in motion_control_test and "%20" in motion_control_test and "urllib.parse.urlencode" not in motion_control_test, "Motion 4.7.1 URI encoding preserves parentheses and path separators")
     require('"GET", f"/config/{camera_id}/get/"' not in motioneye_test and "build_exploit_config" in motioneye_test, "CVE-2025-60787 test follows upstream set-config request flow")
 
     smoke = read("labs/cctv/tests/smoke.sh")
