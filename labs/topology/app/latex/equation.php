@@ -1,5 +1,10 @@
 <?php
-if (isset($_GET['eqn'])) {
+// latex to png generator by vdaisley
+//
+// TODO: error handling
+//
+error_reporting(0);
+if (!empty($_GET['eqn'])) {
     $texinput = $_GET['eqn'];
     # secure against common latex injections
     $filterstrings = array("\\begin","\\immediate","\\usepackage","\\input","\\write","\\loop","\\include","\\@","\\while","\\def","\\url","\\href","\\end");
@@ -10,8 +15,9 @@ if (isset($_GET['eqn'])) {
         }
     }
     if (strlen($texinput) >= 200) {
-        $texinput = "\$Input too long. Sorry.\$";
+        $texinput = "Input too long. Sorry.";
     }
+    $errormsg = "Something went wrong. Sorry.";
 
     // texfile content, insert default header and user input
     $texsource = "\\documentclass{standalone}
@@ -35,7 +41,7 @@ $" . $texinput . "$" . "\\end{document}";
     header("Content-Length: " . filesize($fileid . ".png"));
     fpassthru($fp);
 
-    // delete temp image and logs
+    // delete temp image
     fclose($fp);
     exec("rm -f " . $fileid . ".*");
     exec("rm -f *.log");

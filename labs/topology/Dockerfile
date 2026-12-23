@@ -28,6 +28,7 @@ COPY scripts/entrypoint.sh /usr/local/bin/topology-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/topology-healthcheck
 RUN set -eux; \
     chown -R root:root /var/www; \
+    chown -R www-data:www-data /var/www/dev; \
     chown -R www-data:www-data /var/www/latex/tempfiles; chmod 0755 /var/www/latex/tempfiles; \
     chmod 0644 /var/www/dev/.htaccess /var/www/dev/.htpasswd /var/www/dev/verification.txt; \
     chown -R root:root /opt/gnuplot; chmod 0733 /opt/gnuplot; chmod 0755 /opt/gnuplot/getdata.sh; chmod 0644 /opt/gnuplot/*.plt /opt/gnuplot/*.dat; \

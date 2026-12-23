@@ -27,6 +27,12 @@
       "commit": "cc5564c0fe44f7315c77639233dbf89d42beb3f9",
       "path": "farr-generation/source/htb-0xdf/HTB_Topology.md",
       "use": "Published source excerpts for the original equation.php backend, cron, getdata.sh and gnuplot scripts"
+    },
+    {
+      "repository": "sckull/sckull.github.io",
+      "commit": "53b474bc37f731bfb9445e7615cc75a8145b1fdb",
+      "path": "posts/topology/index.html",
+      "use": "Full captured equation.php source, including error handling, empty-input condition and cleanup behavior"
     }
   ],
   "observed_services": {
@@ -51,6 +57,8 @@
     "The original getdata.sh intentionally filters for enp interfaces. On the deployed target eth0 did not match, but the script continues to collect load data; do not add set -e.",
     "The original networkplot.plt references /var/www/gnuplot/netdata.dat instead of /opt/gnuplot/netdata.dat, leaving network.png empty. Preserve this defect.",
     "TTP-specific Web, User and Root Flags are platform additions, not the original HTB flags. The Web Flag file is an added protected verification artifact and must not be represented as original machine content.",
-    "The original getdata.sh immutable filesystem attribute is not yet reproduced; verify whether the Docker storage driver supports chattr +i before deciding whether it can be represented."
+    "The original getdata.sh immutable filesystem attribute is not yet reproduced; verify whether the Docker storage driver supports chattr +i before deciding whether it can be represented.",
+    "The full captured equation.php includes error_reporting(0), an empty($_GET['eqn']) check, and an Input too long message without added dollar delimiters. The 0xdf source excerpt also shows an additional *.log cleanup; that cleanup is retained.",
+    "The original dev virtual host directory and its .htaccess/.htpasswd files are owned by www-data:www-data; the image now preserves that ownership."
   ]
 }
