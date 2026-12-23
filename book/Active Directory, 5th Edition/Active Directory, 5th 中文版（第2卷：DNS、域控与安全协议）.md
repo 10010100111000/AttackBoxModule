@@ -270,6 +270,8 @@ Resolve-DnsName www.whitehouse.gov -DnssecOk
 
 图 8-9. DNSSEC 区域属性
 
+参考：[RFC 4033](https://www.rfc-editor.org/rfc/rfc4033.html)、[RFC 4034](https://www.rfc-editor.org/rfc/rfc4034.html)、[RFC 5155](https://www.rfc-editor.org/rfc/rfc5155.html)、[Microsoft：DNSSEC in Windows](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn593679%28v%3Dws.11%29)、[DNSSEC Requirements](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn593657%28v%3Dws.11%29)、[DNS Servers](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn593674%28v%3Dws.11%29)。
+
 ### 8.3. 域控制器定位器
 
 客户端必须找到能够为其提供身份验证等服务的域控制器（DC）。Active Directory 使用域控制器定位器（DC Locator），结合 DNS 服务记录、站点信息和 LDAP Ping，发现并选择符合请求条件的 DC。DC Locator 的主要 API 是 `DsGetDcName`，由客户端本机的 Netlogon 服务实现。
