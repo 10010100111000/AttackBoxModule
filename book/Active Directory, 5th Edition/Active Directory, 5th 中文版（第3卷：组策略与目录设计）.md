@@ -1088,11 +1088,11 @@ Windows Server 2012 增强了 RSoP 报告功能,新增了若干数据点,包括�
 
 图 11-26. 组策略结果报告
 
-> **注意**：如果你需要查看策略的结果集视图，而非图 11-26中展示的 HTML 报告样式，请右击报告并点击“高级视图”。
+在 GPMC 中右键单击结果报告并选择“高级视图”，可以查看策略结果集视图，而不是 HTML 报告布局。
 
 组策略结果工具的一个实用特性是报告会被保存，以便日后参考。你也可以在左侧树中右击报告，重新运行查询或导出报告。
 
-你还可以从命令行运行 RSoP 会话；请参阅侧边栏使用 GPResult 工具。
+RSoP 结果也可以通过命令行工具 `gpresult` 查询，常用参数见下文。
 
 
 
@@ -1155,13 +1155,13 @@ Windows Server 2012 增强了 RSoP 报告功能,新增了若干数据点,包括�
 
 #### 强制更新组策略( Group Policy )
 
-有时在排查问题时，你可能不想等待策略按正常计划刷新。可以在目标计算机本地运行 `gpupdate`，立即触发该计算机的组策略刷新；运行 `gpupdate /?` 可以查看可用参数，例如只刷新用户或计算机策略、强制重新应用设置，以及在需要时安排注销或重启。
+排查策略问题时，可以在目标计算机上运行 `gpupdate`，主动请求刷新组策略。`gpupdate /target:user` 和 `gpupdate /target:computer` 分别刷新用户或计算机策略；`/force` 强制重新应用所有策略设置；`/logoff` 和 `/boot` 则在待处理设置要求注销或重启时安排相应操作。具体参数以目标 Windows 版本的 `gpupdate /?` 为准。
 
-Windows Server 2012 和 Windows 8 对应的 GroupPolicy PowerShell 模块引入了 `Invoke-GPUpdate`。它并不是另一套策略处理引擎，而是通过计划任务，在指定计算机上安排执行 `gpupdate`；既可以刷新本机，也可以远程触发目标计算机，并可指定刷新用户策略或计算机策略、随机延迟，以及是否安排注销或重启。远程调用需要目标计算机开放远程计划任务管理和 WMI 所需的防火墙规则，并具备相应管理权限。参见 [Microsoft：Invoke-GPUpdate](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/invoke-gpupdate) 和 [Force a Remote Group Policy Refresh](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/jj134201(v=ws.11))。
+Windows Server 2012 和 Windows 8 引入了 GroupPolicy PowerShell 模块中的 `Invoke-GPUpdate`，用于远程安排目标计算机执行 `gpupdate`。该 cmdlet 通过远程计划任务触发客户端本地的策略刷新，支持指定用户或计算机策略、强制重新应用及随机延迟；它不提供本地 `gpupdate` 的全部参数，例如 `/logoff` 和 `/boot`。因此，刷新请求已安排并不表示需要注销或重启的设置已经完成。
 
-Windows Server 2012 附带的组策略管理控制台( Group Policy Management Console ,GPMC)（以及随附的 PowerShell cmdlet）引入了在一台或多台计算机上远程刷新组策略的功能。此功能的工作原理是：在目标计算机上远程创建计划任务，由该任务在本地刷新组策略。此功能可用于运行 Windows Vista 或更高版本的客户端，以及运行 Windows Server 2008 或更高版本的服务器。为了安排该任务，运行 GPMC 的计算机必须能够通过网络（例如穿过防火墙）访问目标计算机，以便向其发出远程过程调用( Remote Procedure Call ,RPC)。如果使用 Windows 防火墙，则需要提前部署“组策略远程更新防火墙端口 Starter GPO”，或者在各客户端上打开该 Starter GPO 中列出的端口和服务。
+GPMC 的“组策略更新”功能使用相同的远程计划任务机制，可对 OU 中的一台或多台计算机安排刷新。目标计算机必须运行 Windows Vista 或 Windows Server 2008 及更高版本，并开放远程计划任务管理和 Windows Management Instrumentation（WMI）所需的防火墙规则。Windows 防火墙环境可以部署“组策略远程更新防火墙端口”Starter GPO，或按该模板开放相应规则。参见 [Microsoft：Invoke-GPUpdate](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/invoke-gpupdate) 和 [Force a Remote Group Policy Refresh](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/jj134201(v=ws.11))。
 
-若要远程刷新特定组织单位( Organizational Unit ,OU)中所有计算机的组策略，可以在 GPMC 中右键单击该 OU，然后单击“组策略更新”。您将收到一个与 图 11-27 类似的确认提示，其中会告知有多少台计算机会受到此请求的影响。请求开始后，GPMC 将提供实时状态报告，如 图 11-28 所示。该状态报告确认组策略刷新已在远程计算机上计划，但并不确认刷新是否已成功。您可以单击“保存”按钮，将结果导出到 CSV 文件，以便使用脚本或 Microsoft Excel 进行处理。
+要远程刷新某个 OU 中的计算机，在 GPMC 中右键单击该 OU 并选择“组策略更新”。确认窗口会列出受影响的计算机数量，如图 11-27 所示。请求提交后，GPMC 会显示远程任务的状态报告，如图 11-28 所示。该报告表示刷新任务已在目标计算机上安排，不代表客户端已成功完成策略处理；应结合目标计算机的 Group Policy Operational 日志和 `gpresult` 结果验证。状态报告可以保存为 CSV，以供脚本或电子表格分析。
 
 
 
@@ -1181,7 +1181,7 @@ Windows Server 2012 附带的组策略管理控制台( Group Policy Management C
 
 #### 启用额外日志记录
 
-当组策略( Group Policy )正常工作时，它便成为管理员手中极为宝贵的工具。然而，与任何技术一样，有时为了排查组策略问题，您可能需要深入了解其背后的运行机制。幸运的是，组策略提供了大量的诊断日志记录功能，可在您需要解决问题时启用。日志记录的格式及启用方式会根据 Windows 版本的不同而有所差异。
+组策略诊断信息分布在不同事件日志和跟踪通道中。日志位置、事件来源和启用方式随 Windows 版本及客户端扩展而变化；排查时应先确定目标系统版本和出现问题的处理阶段，再启用对应日志。
 
 ##### Windows 2000、Windows XP 和 Windows Server 2003 中的组策略日志记录
 
@@ -1189,21 +1189,15 @@ Windows Server 2012 附带的组策略管理控制台( Group Policy Management C
 
 将值设为`1`会将日志记录设置为详细模式；设为`0`等同于该注册表项不存在，即所谓的正常日志记录。换言之，仅当该值被设为`1`时，注册表项才会产生影响。事实上，操作就是这么简单。
 
-> **注意**：实际上，此注册表项是当前在此位置支持的四个项之一。您还可以创建以下项：
->
-> - `RunDiagnosticLoggingIntellimirror`
-> - `RunDiagnosticLoggingAppDeploy`
-> - `RunDiagnosticLoggingGlobal`
+同一注册表位置还支持三个历史诊断开关：`RunDiagnosticLoggingIntellimirror`、`RunDiagnosticLoggingAppDeploy` 和 `RunDiagnosticLoggingGlobal`。这些值分别扩展 Intellimirror、应用程序部署和全局诊断日志记录；它们只适用于相应旧版 Windows 客户端。如果事件日志中的详细日志记录无法提供足够的信息，另一个选择是启用策略和配置文件处理的调试日志记录。为此，在 `HKLM\Software\Microsoft\Windows NT\CurrentVersion\Winlogon` 项下创建一个名为 `UserEnvDebugLevel` 的 `REG_DWORD` 类型值，并将其设为十六进制值 `0x00010002`。在下一次用户登录或发生用户环境处理时，系统会开始向 *%SystemRoot%\Debug\UserMode\Userenv.log* 写入详细日志，无需为了使该设置生效而重启整台计算机。该注册表值属于 Windows 2000、Windows XP 和 Windows Server 2003 时代的诊断方式；在较新版本中，应优先使用 Group Policy Operational 日志及 ETW 诊断。有关历史设置的说明，请参阅 [Microsoft KB 221833](https://support.microsoft.com/help/221833)。
 
-如果事件日志中的详细日志记录无法提供足够的信息，另一个选择是启用策略和配置文件处理的调试日志记录。为此，在 `HKLM\Software\Microsoft\Windows NT\CurrentVersion\Winlogon` 项下创建一个名为 `UserEnvDebugLevel` 的 `REG_DWORD` 类型值，并将其设为十六进制值 `0x00010002`。在下一次用户登录或发生用户环境处理时，系统会开始向 *%SystemRoot%\Debug\UserMode\Userenv.log* 写入详细日志，无需为了使该设置生效而重启整台计算机。该注册表值属于 Windows 2000、Windows XP 和 Windows Server 2003 时代的诊断方式；在较新版本中，应优先使用 Group Policy Operational 日志及 ETW 诊断。有关历史设置的说明，请参阅 [Microsoft KB 221833](https://support.microsoft.com/help/221833)。
+`UserEnv.log` 会记录大量用户环境处理细节。检索 `error` 可以帮助定位异常，但必须结合上下文判断；某些错误级事件来自预期的回退或兼容性检查。排查完成后，应将 `UserEnvDebugLevel` 恢复为默认状态，避免持续生成大量调试日志。
 
-*UserEnv*调试日志文件内容极为密集，因此，如果您不习惯阅读此类日志，很可能需要搜索“error”等关键词。请注意，有些错误即使被标记为错误，也可能是正常的。完成排查后，请务必禁用`UserEnvDebugLevel`设置。
-
-> **注意**：此处介绍的注册表开关和 ADM 文件清单属于 Windows 2000、Windows XP 与 Windows Server 2003 时代的历史诊断方法。现代 Windows 应优先使用 `Microsoft-Windows-GroupPolicy/Operational` 事件日志，并按处理活动 ID 关联预处理、扩展处理和后处理事件。参见 [Microsoft：Applying Group Policy troubleshooting guidance](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/applying-group-policy-troubleshooting-guidance)。
+上述注册表开关和 ADM 文件清单属于 Windows 2000、Windows XP 与 Windows Server 2003 时代的历史诊断方法。现代 Windows 应优先使用 `Microsoft-Windows-GroupPolicy/Operational` 事件日志，并按处理活动 ID 关联预处理、客户端扩展处理和后处理事件。参见 [Microsoft：Applying Group Policy troubleshooting guidance](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/applying-group-policy-troubleshooting-guidance)。
 
 ##### Windows Vista/Windows Server 2008及更新版本中的组策略日志记录
 
-较新版本的Windows通过Windows事件跟踪( Event Tracing for Windows ,ETW )直接将组策略诊断信息发布到事件日志中。若要查看Windows Vista/Windows Server 2008或更新版本中的组策略跟踪信息，请启动事件查看器，浏览至*应用程序和服务日志\Microsoft\Windows\GroupPolicy*，并打开操作日志。你将发现大量与组策略实际处理过程及性能相关的信息。
+Windows Vista、Windows Server 2008 及更新版本通过 Windows 事件跟踪（Event Tracing for Windows，ETW）将组策略诊断信息写入事件日志。打开事件查看器，进入“应用程序和服务日志”→“Microsoft”→“Windows”→“GroupPolicy”→“Operational”，即可查看策略发现、筛选、客户端扩展处理和性能事件。
 
 若要排查组策略首选项（GPP），可以先检查 Group Policy Operational 日志，再按需要启用相应首选项客户端扩展的日志记录。Microsoft 提供了首选项事件来源、事件 ID 和启用日志记录位置的说明，参见 [Information about Group Policy Preferences events](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/information-group-policy-preferences-events) 以及 [Applying Group Policy troubleshooting guidance](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/applying-group-policy-troubleshooting-guidance)。
 
