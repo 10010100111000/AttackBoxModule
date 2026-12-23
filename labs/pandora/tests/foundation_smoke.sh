@@ -17,6 +17,18 @@ status="$(curl -sS -o "$tmp/pandora-external.html" -w '%{http_code}' -H 'Host: p
 test "$status" = 404
 
 echo '[4/8] real Pandora FMS database, seeded monitoring records and original event response'
+echo 'PHP MySQL socket settings:'
+docker exec "$container" sh -lc "php -i | grep -E '^(mysqli.default_socket|pdo_mysql.default_socket)' || true"
+echo 'MySQL socket files:'
+docker exec "$container" sh -lc "ls -l /run/mysqld/mysqld.sock /var/run/mysqld/mysqld.sock 2>&1 || true"
+echo 'Pandora database account over Unix socket:'
+docker exec "$container" sh -lc 'MYSQL_PWD="$(cat /etc/pandora/db-password)" mysql --protocol=socket -upandora -Nse "SELECT 1" pandora | grep -Fx 1'
+echo 'Pandora database account over TCP:'
+docker exec "$container" sh -lc 'MYSQL_PWD="$(cat /etc/pandora/db-password)" mysql --protocol=tcp -h127.0.0.1 -upandora -Nse "SELECT 1" pandora | grep -Fx 1'
+echo 'PHP mysqli connection over Unix socket:'
+docker exec "$container" php -r '$p=trim(file_get_contents("/etc/pandora/db-password")); $m=new mysqli("localhost","pandora",$p,"pandora"); if($m->connect_errno){fwrite(STDERR,"mysqli localhost: ".$m->connect_errno." ".$m->connect_error.PHP_EOL); exit(1);} echo "PASS: mysqli localhost\\n";'
+echo 'PHP mysqli connection over TCP:'
+docker exec "$container" php -r '$p=trim(file_get_contents("/etc/pandora/db-password")); $m=new mysqli("127.0.0.1","pandora",$p,"pandora"); if($m->connect_errno){fwrite(STDERR,"mysqli 127.0.0.1: ".$m->connect_errno." ".$m->connect_error.PHP_EOL); exit(1);} echo "PASS: mysqli 127.0.0.1\\n";'
 test "$(docker exec "$container" mysql --protocol=socket -uroot -Nse "SELECT COUNT(*) FROM pandora.tagente")" -ge 3
 test "$(docker exec "$container" mysql --protocol=socket -uroot -Nse "SELECT COUNT(*) FROM pandora.tagente_modulo")" -ge 6
 docker exec "$container" mysql --protocol=socket -uroot -Nse "SELECT COUNT(*) FROM pandora.tevento WHERE evento LIKE '%TTP{pandora_console_event_6d3a91b8e4c2750f}%'" | grep -Fx 1
