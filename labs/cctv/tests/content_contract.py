@@ -140,7 +140,8 @@ def main() -> None:
     require("ZMSESSID" in zm_sqli_test and "removetag" in zm_sqli_test and "SLEEP(2)" in zm_sqli_test, "live CVE-2024-51482 SQL injection test")
     require('"Host": "cctv.ttp"' in zm_sqli_test and "login_status" in zm_sqli_test and "body_excerpt" in zm_sqli_test, "ZoneMinder login host and failure diagnostics")
     motioneye_test = read("labs/cctv/tests/motioneye-cve-smoke.py")
-    require("compute_signature" in motioneye_test and "image_file_name" in motioneye_test and "/snapshot/" in motioneye_test and "cctv-cve-2025-60787-proof" in motioneye_test, "live CVE-2025-60787 root command-injection test")
+    require("compute_signature" in motioneye_test and "image_file_name" in motioneye_test and "/config/0/set/" in motioneye_test and "/snapshot/" in motioneye_test and "cctv-cve-2025-60787-proof" in motioneye_test, "live CVE-2025-60787 root command-injection test")
+    require('"GET", f"/config/{camera_id}/get/"' not in motioneye_test and "build_exploit_config" in motioneye_test, "CVE-2025-60787 test follows upstream set-config request flow")
 
     smoke = read("labs/cctv/tests/smoke.sh")
     require("tcpdump -ni lo -A -l -s0 'tcp dst port 5000'" in smoke and "AUTH sa_mark X1l9fx1ZjS7RZb" in smoke, "live plaintext maintenance credential capture")
