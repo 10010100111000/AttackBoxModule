@@ -6771,7 +6771,7 @@ Type       : Impersonation
 
 `TrustedToAuthForDelegation` 对应 `userAccountControl` 中的 `TRUSTED_TO_AUTH_FOR_DELEGATION`（`0x01000000`）。它控制 KDC 是否在该服务的 S4U2Self 服务票据中设置 `FORWARDABLE` 标志。传统 KCD 使用 S4U2Self 进行协议转换时，需要可转发的证据票据，因此前端服务账户必须启用该标志。它不会授予服务本机的 `SeTcbPrivilege`，也不会单独创建模拟令牌。如果服务以 `LOCAL_SYSTEM` 运行，Kerberos 网络身份通常是域成员计算机账户；此时应在对应计算机账户上配置该 UAC 标志，而不是把它设置在无关的最终用户账户上。
 
-S4U2Self 的请求还包含用于声明目标用户身份的 padata。当前 MS-SFU 规范定义 `PA-S4U-X509-USER`（类型 130）和旧式 `PA-FOR-USER`（类型 129）。MS-SFU 26.0 的客户端行为说明了 `PhaseOutOldStyleS4U`：该设置为 TRUE 时，客户端只发送 `PA-S4U-X509-USER`；CVE-2026-20849 更新改变了 Windows 客户端的旧式请求处理。padata 的编码、校验和及跨 Realm Referral 细节见《Active Directory》第2卷第10章；这些客户端编码选择不改变本节介绍的 `FORWARDABLE`、本机令牌和委派授权边界。
+S4U2Self 的请求还包含用于声明目标用户身份的 padata。当前 MS-SFU 规范定义 `PA-S4U-X509-USER`（类型 130）和旧式 `PA-FOR-USER`（类型 129）。客户端的 `PhaseOutOldStyleS4U` 设置为 TRUE 时，必须只发送 `PA-S4U-X509-USER`；MS-SFU 26.0 的产品行为说明指出，尚未安装 CVE-2026-20849 更新的 Windows 10 及更高版本客户端和 Windows Server 2008 及更高版本客户端仍将该设置置为 FALSE。该设置决定客户端如何构造 S4U2Self 请求，不等同于 KDC 对请求的授权判断。padata 的编码、校验和及跨 Realm Referral 细节见《Active Directory》第2卷第10章；这些客户端编码选择不改变本节介绍的 `FORWARDABLE`、本机令牌和委派授权边界。
 
 ###### S4U2Proxy 请求与 KDC 检查
 
