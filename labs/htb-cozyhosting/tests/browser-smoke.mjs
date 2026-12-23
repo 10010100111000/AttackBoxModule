@@ -35,6 +35,8 @@ try {
   for (const [plan, price] of [["Free Plan", "$0"], ["Starter Plan", "$19"], ["Business Plan", "$29"], ["Ultimate Plan", "$49"]]) {
     assert.ok((await desktop.locator(".price-card").filter({ hasText: plan }).innerText()).includes(price), plan + " price is missing");
   }
+  assert.equal(await desktop.locator(".plan-ribbon").count(), 1, "featured plan ribbon must be present");
+  assert.equal(await desktop.locator(".plan-ribbon").evaluate((element) => getComputedStyle(element).position), "absolute");
   for (const heading of ["Useful Links", "Our Services", "Contact Us"]) {
     assert.equal(await desktop.getByRole("heading", { name: heading }).count(), 1, heading + " footer section is missing");
   }
