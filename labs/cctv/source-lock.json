@@ -238,8 +238,10 @@
     ],
     "flag_contract": {
       "web": {
-        "location": "zm.Events.Notes where Events.Name='Archived maintenance review'",
-        "owner": "mysql",
+        "database": "zm",
+        "table": "Events",
+        "column": "Notes",
+        "selector": "Name='Archived maintenance review'",
         "visibility": "archived event record"
       },
       "user": {
