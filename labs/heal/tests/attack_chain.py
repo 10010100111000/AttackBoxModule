@@ -172,7 +172,20 @@ def main() -> None:
         timeout=20,
     )
     require(signup.status_code == 201, "Normal account registration failed")
-    auth = {"Authorization": "Bearer " + signup.json()["token"]}
+    token = signup.json()["token"]
+    token_header_segment, token_payload_segment, _ = token.split(".")
+    token_header = json.loads(
+        base64.urlsafe_b64decode(token_header_segment + "=" * (-len(token_header_segment) % 4))
+    )
+    token_payload = json.loads(
+        base64.urlsafe_b64decode(token_payload_segment + "=" * (-len(token_payload_segment) % 4))
+    )
+    require(
+        token_header.get("alg") == "HS256"
+        and token_payload == {"user_id": signup.json()["user"]["id"]},
+        "Application-issued JWT did not match the original HS256 user_id-only claim shape",
+    )
+    auth = {"Authorization": "Bearer " + token}
 
     unauthenticated_download = app.get(
         API + "/download",
