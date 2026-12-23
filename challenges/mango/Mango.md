@@ -75,7 +75,7 @@ title: admin 用户目录中的证明
 kind: flag
 prompt: |
   取得 admin 的本地账户访问权限后，提交其主目录中的完整 User Flag。
-answer: "TTP{mngousr2p4q6r7st}"
+answer: "TTP{admin2b4c6d7e3f5}"
 hint: |
   确认当前身份及其主目录，再检查该账户能够读取的文件。
 match: trim
