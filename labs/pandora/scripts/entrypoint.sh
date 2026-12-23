@@ -49,7 +49,7 @@ fi
 
 if [ "$root_auth_mode" = empty ]; then
     mysql --protocol=socket -uroot <<SQL
-ALTER USER 'root'@'localhost' IDENTIFIED BY '\${MYSQL_ROOT_PASSWORD}';
+ALTER USER 'root'@'localhost' IDENTIFIED BY '${MYSQL_ROOT_PASSWORD}';
 FLUSH PRIVILEGES;
 SQL
 fi
@@ -73,10 +73,10 @@ else
 fi
 
 mysql_root <<SQL
-CREATE USER IF NOT EXISTS 'pandora'@'localhost' IDENTIFIED BY '\${DB_PASSWORD}';
-CREATE USER IF NOT EXISTS 'pandora'@'127.0.0.1' IDENTIFIED BY '\${DB_PASSWORD}';
-ALTER USER 'pandora'@'localhost' IDENTIFIED BY '\${DB_PASSWORD}';
-ALTER USER 'pandora'@'127.0.0.1' IDENTIFIED BY '\${DB_PASSWORD}';
+CREATE USER IF NOT EXISTS 'pandora'@'localhost' IDENTIFIED BY '${DB_PASSWORD}';
+CREATE USER IF NOT EXISTS 'pandora'@'127.0.0.1' IDENTIFIED BY '${DB_PASSWORD}';
+ALTER USER 'pandora'@'localhost' IDENTIFIED BY '${DB_PASSWORD}';
+ALTER USER 'pandora'@'127.0.0.1' IDENTIFIED BY '${DB_PASSWORD}';
 GRANT ALL PRIVILEGES ON pandora.* TO 'pandora'@'localhost';
 GRANT ALL PRIVILEGES ON pandora.* TO 'pandora'@'127.0.0.1';
 FLUSH PRIVILEGES;
@@ -90,7 +90,7 @@ if [ ! -f "$SEED_MARKER" ]; then
 fi
 
 if [ -f /etc/pandora/pandora_server.conf ]; then
-    sed -i -E "s/^dbuser .*/dbuser pandora/; s/^dbpass .*/dbpass \${DB_PASSWORD}/; s/^dbhost .*/dbhost 127.0.0.1/; s/^(networkserver|discoveryserver|pluginserver|predictionserver|wmiserver|webserver|inventoryserver|exportserver|eventserver|icmpserver|snmpserver|transactionalserver|syslogserver|wuxserver) .*/\\\\1 0/; s/^dataserver .*/dataserver 1/" /etc/pandora/pandora_server.conf
+    sed -i -E "s/^dbuser .*/dbuser pandora/; s/^dbpass .*/dbpass ${DB_PASSWORD}/; s/^dbhost .*/dbhost 127.0.0.1/; s/^(networkserver|discoveryserver|pluginserver|predictionserver|wmiserver|webserver|inventoryserver|exportserver|eventserver|icmpserver|snmpserver|transactionalserver|syslogserver|wuxserver) .*/\\1 0/; s/^dataserver .*/dataserver 1/" /etc/pandora/pandora_server.conf
     if ! grep -q '^servername ' /etc/pandora/pandora_server.conf; then printf '%s\n' 'servername pandora' >> /etc/pandora/pandora_server.conf; fi
     chown root:pandora /etc/pandora/pandora_server.conf
     chmod 0640 /etc/pandora/pandora_server.conf
@@ -103,7 +103,7 @@ if ! grep -Fq "$DB_PASSWORD" /var/www/pandora/pandora_console/include/config.php
         printf '%s\n' '$config["mysqli"] = true;'
         printf '%s\n' '$config["dbname"] = "pandora";'
         printf '%s\n' '$config["dbuser"] = "pandora";'
-        printf '%s\n' "\$config[\"dbpass\"] = \"\${DB_PASSWORD}\";"
+        printf '%s\n' "\$config[\"dbpass\"] = \"${DB_PASSWORD}\";"
         printf '%s\n' '$config["dbhost"] = "localhost";'
         printf '%s\n' '$config["homedir"] = "/var/www/pandora/pandora_console";'
         printf '%s\n' '$config["homeurl"] = "/pandora_console/";'
@@ -119,7 +119,7 @@ if [ ! -s /etc/ssh/ssh_host_ed25519_key ]; then ssh-keygen -q -t ed25519 -N '' -
 if [ ! -s /etc/ssh/ssh_host_rsa_key ]; then ssh-keygen -q -t rsa -b 3072 -N '' -f /etc/ssh/ssh_host_rsa_key; fi
 
 for account in daniel matt; do
-    password_file="/etc/pandora/\${account}-password"
+    password_file="/etc/pandora/${account}-password"
     if [ ! -s "$password_file" ]; then
         openssl rand -hex 16 > "$password_file"
     fi
@@ -137,7 +137,7 @@ if [ -x /etc/init.d/pandora_server ]; then /etc/init.d/pandora_server start; fi
 /usr/sbin/snmpd -f -Lo -C -c /etc/snmp/snmpd.conf >/var/log/pandora/snmpd.log 2>&1 &
 /usr/local/bin/host_check -u daniel -p "$DANIEL_PASSWORD" >/var/log/pandora/host_check.log 2>&1 &
 
-if [ "\${1:-}" = "apache2-foreground" ]; then
+if [ "${1:-}" = "apache2-foreground" ]; then
     exec setpriv --no-new-privs "$@"
 fi
 exec "$@"
