@@ -28,6 +28,14 @@ assert "verify_shoppy_preflight.js" in workflow
 assert "github.event.action == 'labeled'" in workflow
 assert "github.event.label.name == 'g3.5-pass'" in workflow
 assert "inputs.run_full_e2e == true" in workflow
+wait_page = (root / "labs/shoppy/app/views/index.ejs").read_text(encoding="utf-8")
+wait_css = (root / "labs/shoppy/public/css/shoppy.css").read_text(encoding="utf-8")
+source_notices = (root / "labs/shoppy/SOURCE-NOTICES.md").read_text(encoding="utf-8")
+assert 'Theme by <a href="https://themewagon.com/"' in wait_page
+assert "background.jpg" in wait_css
+assert (root / "labs/shoppy/public/images/background.jpg").is_file()
+assert "technext/Imminent" in source_notices
+assert "ThemeWagon" in source_notices
 assert image["status"] == "versioned"
 version = image["published_image_version"]
 assert re.fullmatch(r"\d+\.\d+\.\d+", version)
