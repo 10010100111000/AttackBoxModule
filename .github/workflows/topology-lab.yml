@@ -3,20 +3,19 @@ on:
   push:
     branches: [main, lab/htb-topology]
     paths:
-      - "labs/topology/**"
-      - "challenges/topology-web/**"
-      - "challenges/topology-user/**"
-      - "challenges/topology-linux/**"
-      - "scripts/generate_topology_release.py"
-      - ".github/workflows/topology-lab.yml"
+      - "labs/topology/Dockerfile"
+      - "labs/topology/app/**"
+      - "labs/topology/config/**"
+      - "labs/topology/scripts/**"
+      - "labs/topology/flags/*.txt"
+  workflow_dispatch:
   pull_request:
     paths:
-      - "labs/topology/**"
-      - "challenges/topology-web/**"
-      - "challenges/topology-user/**"
-      - "challenges/topology-linux/**"
-      - "scripts/generate_topology_release.py"
-      - ".github/workflows/topology-lab.yml"
+      - "labs/topology/Dockerfile"
+      - "labs/topology/app/**"
+      - "labs/topology/config/**"
+      - "labs/topology/scripts/**"
+      - "labs/topology/flags/*.txt"
 permissions:
   contents: read
 jobs:

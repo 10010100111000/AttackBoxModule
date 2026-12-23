@@ -54,9 +54,31 @@ grep -q 'uniqid(rand(), true)' /var/www/latex/equation.php
 grep -q 'pdflatex ' /var/www/latex/equation.php
 grep -q 'convert -density 300' /var/www/latex/equation.php
 if grep -q 'set -e' /opt/gnuplot/getdata.sh; then echo "getdata.sh must preserve original non-fatal grep behavior" >&2; exit 1; fi
-if command -v lsattr >/dev/null 2>&1; then
+if command -v lsattr >/dev/null 2>&1 && command -v chattr >/dev/null 2>&1; then
     attr="$(lsattr -d /opt/gnuplot/getdata.sh | awk '{print $1}')"
-    if [[ "$attr" == *i* ]]; then echo "getdata.sh immutable attribute: PRESENT"; else echo "getdata.sh immutable attribute: UNSUPPORTED_BY_STORAGE"; fi
+    if [[ "$attr" == *i* ]]; then
+        echo "getdata.sh immutable attribute: PRESENT"
+    else
+        cap_eff="$(awk '$1 == "CapEff:" {print $2}' /proc/self/status)"
+        if [[ -z "$cap_eff" ]]; then
+            echo "getdata.sh immutable attribute: UNKNOWN (CapEff unavailable)"
+        elif (( (16#$cap_eff & (1 << 9)) == 0 )); then
+            echo "getdata.sh immutable attribute: CAPABILITY_NOT_GRANTED (CAP_LINUX_IMMUTABLE absent)"
+        else
+            probe="$(mktemp /tmp/topology-immutable-probe.XXXXXX)"
+            probe_error="$(mktemp /tmp/topology-immutable-error.XXXXXX)"
+            if chattr +i "$probe" 2>"$probe_error"; then
+                chattr -i "$probe"
+                rm -f "$probe" "$probe_error"
+                echo "getdata.sh immutable attribute: TARGET_SETUP_MISSING (probe succeeded with CAP_LINUX_IMMUTABLE)"
+                exit 1
+            else
+                error="$(tr '\n' ' ' < "$probe_error")"
+                rm -f "$probe" "$probe_error"
+                echo "getdata.sh immutable attribute: FILESYSTEM_OR_POLICY_REJECTED (${error:-no error output})"
+            fi
+        fi
+    fi
 else
     echo "getdata.sh immutable attribute: CHATTR_TOOLS_UNAVAILABLE"
 fi

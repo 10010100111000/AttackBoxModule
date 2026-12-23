@@ -87,6 +87,12 @@
       "commit": "f93959147928e9e3239db3d5f56e7570e3c6fedd",
       "path": "LICENSE",
       "use": "MIT license for the reused Cleanfolio Minimal template assets"
+    },
+    {
+      "repository": "10010100111000/attackbox",
+      "commit": "2cf49650cfce271643a52e506938166e3e401e5a",
+      "path": "worker/node/targets/engine.go",
+      "use": "TTP target containers are created without HostConfig.CapAdd, so Docker's default capability set applies and CAP_LINUX_IMMUTABLE is not granted."
     }
   ],
   "observed_services": {
@@ -111,7 +117,6 @@
     "The original getdata.sh intentionally filters for enp interfaces. On the deployed target eth0 did not match, but the script continues to collect load data; do not add set -e.",
     "The original networkplot.plt references /var/www/gnuplot/netdata.dat instead of /opt/gnuplot/netdata.dat, leaving network.png empty. Preserve this defect.",
     "TTP-specific Web, User and Root Flags are platform additions, not the original HTB flags. The Web Flag file is an added protected verification artifact and must not be represented as original machine content.",
-    "The original getdata.sh immutable filesystem attribute is not yet reproduced; verify whether the Docker storage driver supports chattr +i before deciding whether it can be represented.",
     "The full captured equation.php includes error_reporting(0), an empty($_GET['eqn']) check, and an Input too long message without added dollar delimiters. The 0xdf source excerpt also shows an additional *.log cleanup; that cleanup is retained.",
     "The original dev virtual host directory and its .htaccess/.htpasswd files are owned by www-data:www-data; the image now preserves that ownership.",
     "The dev directory, .htaccess and .htpasswd are owned by www-data:www-data mode 0644, matching the published filesystem listing. The additional TTP verification.txt remains root:root mode 0644.",
@@ -124,7 +129,8 @@
     "The original equationtest.tex is copied verbatim from the public machine dump, including its blank lines and exact source bytes.",
     "The main page's four Software Projects descriptions now use the exact wording visible in the captured original homepage source excerpt. The rest of the homepage structure remains a reconstruction because the full original index.html has not been found.",
     "The original dev site's script.js is an exact match for Cleanfolio Minimal, and its styles.css/script.js/LICENSE sizes match the observed target listing. The dev vhost now uses the upstream CSS and JS and carries the upstream MIT license. Its index.html content is reconstructed around the confirmed user identity, role and project descriptions because the modified target-specific HTML was not found.",
-    "The Docker image now installs e2fsprogs and attempts chattr +i on /opt/gnuplot/getdata.sh after all file writes. Engineering CI reports whether the backing Docker storage driver preserves the immutable bit; if the driver rejects FS_IOC_SETFLAGS, this one host-filesystem attribute cannot be faithfully represented inside the container.",
-    "The entrypoint retries chattr +i at container startup, so a deployment backed by a filesystem/storage driver that supports the immutable flag can preserve the original attribute even when the CI overlayfs build cannot."
+    "The original getdata.sh immutable filesystem attribute is not reproduced by TTP's current target runtime: worker/node/targets/engine.go creates target containers without HostConfig.CapAdd, and Docker's default capability set omits CAP_LINUX_IMMUTABLE. The best-effort Dockerfile and entrypoint chattr attempts therefore cannot set FS_IMMUTABLE_FL in the current platform. This is a capability-policy issue, not evidence that the backing filesystem rejects FS_IOC_SETFLAGS.",
+    "Do not grant CAP_LINUX_IMMUTABLE globally for one lab. The attribute is a known fidelity difference outside the intended Web-to-User-to-Root chain; revisit only if TTP adds an explicit per-target capability policy. The entrypoint retry is useful only when a deployment explicitly grants CAP_LINUX_IMMUTABLE and the filesystem supports the flag.",
+    "Engineering CI inspects CapEff before interpreting lsattr. It reports CAPABILITY_NOT_GRANTED when capability bit 9 is absent, and probes a temporary file only when the capability is present; it no longer labels a missing immutable bit as UNSUPPORTED_BY_STORAGE."
   ]
 }
