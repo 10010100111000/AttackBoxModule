@@ -6809,7 +6809,7 @@ KDC 验证前端服务 TGT 和证据票据后，依据适用委派策略检查�
 
 RBCD 由后端服务账户上的 `msDS-AllowedToActOnBehalfOfOtherIdentity` 属性控制。该属性保存一个安全描述符，其中的 ACE 指定获准代表用户访问该资源的前端服务主体。目标账户必须是实际拥有后端 SPN 的账户：如果 SPN 注册在服务用户账户上，就配置该用户对象；如果服务以 `Local System` 或 `Network Service` 运行，网络身份通常是后端计算机账户，就应配置该计算机对象。
 
-可以使用 Active Directory PowerShell 的 `PrincipalsAllowedToDelegateToAccount` 参数配置该安全描述符。下面的示例中，前端服务账户为 *svc_web*，后端 SQL 服务账户为 *sqlserver*；其 SPN `MSSQL/topaz.mineral.local` 注册在用户对象 *sqlserver* 上。
+可以使用 Active Directory PowerShell 的 `PrincipalsAllowedToDelegateToAccount` 参数配置该安全描述符。下面的示例中，前端服务账户为 *svc_web*，后端 SQL 服务账户为 *sqlserver*；其 SPN `MSSQLSvc/topaz.mineral.local:1433` 注册在用户对象 *sqlserver* 上。
 
 ~~~
 PS> Set-ADUser -Identity sqlserver `
@@ -7147,83 +7147,69 @@ SRV_INST - krbtgt/MINERAL.LOCAL      AES256_CTS_HMAC_SHA1_96     AES256_CTS_HMAC
 
 参考：[Microsoft：KERB_QUERY_TKT_CACHE_REQUEST](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/ns-ntsecapi-kerb_query_tkt_cache_request)、[Microsoft：KERB_RETRIEVE_TKT_REQUEST](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/ns-ntsecapi-kerb_retrieve_tkt_request)、[Microsoft：KERB_PROTOCOL_MESSAGE_TYPE](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/ne-ntsecapi-kerb_protocol_message_type)、[Microsoft：Kerberos registry keys（AllowTgtSessionKey）](https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/kerberos-protocol-registry-kdc-configuration-keys)、[Microsoft：klist](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/klist)。
 
-#### 简单的Kerberoasting
+#### 服务票据加密与 Kerberoasting 风险
 
-与票据缓存交互的一个潜在原因是为了获取用于 Kerberoasting 的票据，这是一种在“银票与 Kerberoasting”旁注框中描述的攻击。然而，您不需要为此攻击查询缓存，因为您可以使用SSPI API找到所有所需信息。让我们通过一个简单示例来理解Kerberoasting过程的工作原理。首先，在代码清单 14-33中，我们查询所有配置了SPN的用户账户。
+Kerberoasting 关注的不是 TGT，也不是客户端—服务端会话密钥，而是**服务票据中由目标服务账户长期密钥保护的加密部分**。客户端只要能够向 KDC 请求目标 SPN 的服务票据，通常就能取得返回给自己的票据；但客户端不能直接解密票据中由服务账户密钥保护的部分。若该账户的密码较弱，攻击者便可能针对已取得的票据离线验证密码猜测，而不需要对目标服务反复进行在线登录尝试。
 
+因此，首先要确认 SPN 实际注册在哪个对象上。服务票据的加密类型取决于 SPN 所属账户可用的密钥、`msDS-SupportedEncryptionTypes`、客户端通告的加密类型，以及 KDC 的默认和强制策略。域支持 AES 并不意味着所有服务账户都已经拥有 AES 密钥；同样，查询到 `msDS-SupportedEncryptionTypes` 为空，也不能单凭该字段断言 KDC 一定会签发 RC4 票据。
 
+代码清单 14-33 枚举注册了 SPN 的用户账户，并同时读取加密类型配置。这里的 SQL SPN 使用标准服务类 `MSSQLSvc`，并包含示例端口 `1433`。
 
+~~~
+PS> Get-ADUser -LDAPFilter "(servicePrincipalName=*)" `
+    -Properties ServicePrincipalName, msDS-SupportedEncryptionTypes |
+    Select-Object SamAccountName, ServicePrincipalName,
+        msDS-SupportedEncryptionTypes
 
-```
-PS> Get-ADUser -Filter {
-    ObjectClass -eq 'user'
-} -Properties ServicePrincipalName |
-Where-Object ServicePrincipalName -ne $null |
-Select SamAccountName, ServicePrincipalName
-SamAccountName ServicePrincipalName
--------------- --------------------
-krbtgt         {kadmin/changepw}
-svc_web        {HTTP/graphite}
-sqlserver      {MSSQL/topaz.mineral.local}
-```
+SamAccountName ServicePrincipalName                         msDS-SupportedEncryptionTypes
+-------------- --------------------                         ------------------------------
+krbtgt         {kadmin/changepw}                             7
+svc_web        {HTTP/graphite}                                24
+sqlserver      {MSSQLSvc/topaz.mineral.local:1433}             <not set>
+~~~
 
+*代码清单 14-33：枚举用户服务账户及其 Kerberos 加密类型配置*
 
-*代码清单 14-33：检查配置了SPN的用户*
+本例中，`svc_web` 是 HTTP 服务账户，`sqlserver` 是 SQL 服务账户。`krbtgt` 的 `kadmin/changepw` SPN 不应与普通应用服务账户混为一谈。`msDS-SupportedEncryptionTypes` 是账户支持的加密类型位字段；它记录的是目录中的显式配置，不一定等于 KDC 最终处理后的有效值。若该属性未设置，KDC 会使用域控制器的默认支持类型策略。
 
-我们看到 *krbtgt* 用户，以及前面创建的 *svc_web* 服务账户具有 `HTTP/graphite` SPN。另一个 SQL 服务账户 *sqlserver* 的 SPN 为 `MSSQL/topaz.mineral.local`。
+代码清单 14-34 请求 SQL 服务票据，并检查返回票据的加密类型。此处仅展示受控实验中如何识别票据属性，不执行密码猜测或导出服务账户密钥。
 
-我们不希望选择* krbtgt *作为目标，因为该账户将具有复杂的密码，难以暴力破解（任何配置了SPN的计算机账户也会自动配置复杂的密码）。我们将尝试暴力破解* sqlserver *用户的密码。首先，我们需要为其SPN发出请求并接收票据（代码清单 14-34）。
-
-
-
-
-```
+~~~
 PS> $creds = New-LsaCredentialHandle -Package "Kerberos" -UseFlag Outbound
-PS> $client = New-LsaClientContext -CredHandle $creds
--Target "MSSQL/topaz.mineral.local"
+PS> $client = New-LsaClientContext -CredHandle $creds `
+    -Target "MSSQLSvc/topaz.mineral.local:1433"
 PS> Format-LsaAuthToken $client
 <KerberosV5 KRB_AP_REQ>
 Options         : None
 <Ticket>
 Ticket Version  : 5
-Server Name     : SRV_INST - MSSQL/topaz.mineral.local
+Server Name     : SRV_INST - MSSQLSvc/topaz.mineral.local:1433
 Realm           : MINERAL.LOCAL
-Encryption Type : ARCFOUR_HMAC_MD5
+Encryption Type : AES256_CTS_HMAC_SHA1_96
 Key Version     : 2
 Cipher Text     :
-00000000: F3 23 A8 DB C3 64 BE 58 48 7A 4D E1 20 50 E7 B9
-00000010: CB CA 17 59 A3 5C 0E 1D 6D 56 F9 B5 5C F5 EE 11
 --snip--
-```
+~~~
 
+*代码清单 14-34：请求 SQL 服务票据并检查票据加密类型*
 
-*代码清单 14-34：获取* sqlserver *用户的服务票据*
+输出中的 `Encryption Type` 表示服务票据加密部分所使用的算法。若显示 `ARCFOUR_HMAC_MD5`（etype 23，十六进制 `0x17`），表示票据由 RC4-HMAC 密钥保护；若显示 `AES128_CTS_HMAC_SHA1_96`（etype 17，`0x11`）或 `AES256_CTS_HMAC_SHA1_96`（etype 18，`0x12`），则表示票据使用相应的 AES 密钥保护。不要把这里的票据加密类型与 `Session Key Type` 混淆：Kerberoasting 针对的是服务账户密钥保护的票据加密部分，而不是票据内用于后续 AP 认证的会话密钥。
 
-现在我们有了票据，可以基于密码列表生成密钥。然后，我们可以尝试用每个密钥解密票据，直到找到有效的密钥，如代码清单 14-35所示。
+RC4-HMAC（etype 23）的 Windows 密钥与账户密码的 NT 哈希相关；AES 密钥则使用 Kerberos string-to-key 算法从密码、主体盐值和迭代参数派生。AES 增加了离线猜测的计算成本，但不会使弱密码变得安全。若服务账户密码较弱，即使使用 AES，仍然可能受到离线密码猜测。为服务账户启用 AES 支持后，还应重置密码以确保相应 AES 密钥材料已经生成；只修改加密类型属性而不更新旧密码，不能保证账户已经拥有所需的 AES 密钥。
 
+##### 2026 年之后的 RC4 默认行为
 
+本书早期实验输出中的 `ARCFOUR_HMAC_MD5` 是旧式兼容配置下的示例，不能再描述为当前 Windows 域控制器的普遍默认行为。针对 CVE-2026-20833，Microsoft 在 2026 年 1 月开始部署审计与保护；2026 年 4 月 14 日起，更新后的 KDC 对没有显式 `msDS-SupportedEncryptionTypes` 配置的账户，将默认支持类型调整为 AES-SHA1（`0x18`）；2026 年 7 月起进入强制阶段并移除回退开关。需要继续使用 RC4 的旧式服务必须经过兼容性评估，并在服务账户的 `msDS-SupportedEncryptionTypes` 中显式配置相应支持；不应为了让旧服务继续工作而将整个域恢复到不安全的默认配置。
 
+防御侧应结合以下信息判断风险：
 
-```
-PS> $pwds = "ABC!!!!", "SQLRUS", "DBPassw0rd"
-PS> foreach($pwd in $pwds) {
-    $key = Get-KerberosKey -Password $pwd -KeyType ARCFOUR_HMAC_MD5
--NameType SRV_INST -Principal "MSSQL/topaz.mineral.local@mineral.local"
-    $dec_token = Unprotect-LsaAuthToken -Key $key -Token $client.Token
-  ❶ if ($dec_token.Ticket.Decrypted) {
-        Write-Host "Decrypted ticket with password: $pwd"
-        break
-    }
-}
-Decrypted ticket with password: DBPassw0rd
-```
+- **Security 事件 4769**：检查服务票据请求、目标账户、客户端通告的加密类型以及实际签发的 Ticket Encryption Type。RC4-HMAC 对应 `0x17`。
+- **System 日志中的 KDCSVC 事件 201–209**：用于识别 RC4 默认行为变更可能影响的服务、客户端和域控制器配置；在强制模式下，部分原先依赖 RC4 默认值的请求会被拒绝。
+- **账户密钥与属性**：检查 SPN 所属对象的 `msDS-SupportedEncryptionTypes`、可用密钥及密码更新时间。不要仅凭属性为空就判断账户只支持 RC4，也不要只凭 AES 标志就认为旧密码已经生成 AES 密钥。
 
+缓解 Kerberoasting 的关键仍然是减少不必要的 SPN、优先使用 gMSA 或强随机服务账户密码、确保服务账户拥有并实际使用 AES 密钥，并监控异常的服务票据请求。AES 是必要的加固措施之一，但不能替代强密码和服务账户治理。
 
-*代码清单 14-35：使用一组密码解密票据*
-
-我们可以通过查询其`Decrypted`属性❶来检查票据是否被解密。如果解密成功，我们则将密码打印到控制台。在此案例中，我们发现* sqlserver *用户的密码是DBPassw0rd——可能不是最安全的选择！请注意，此示例脚本效率不高且速度不快。它之所以简单，是因为票据使用RC4加密算法加密；您可以将相同技术应用于AES，但暴力破解尝试将花费更长时间，因为AES密钥派生更为复杂。
-
-为了获得更好的性能，建议使用其他工具，例如由SpecterOps的Will Schroeder最初开发的Rubeus（*https://github.com/GhostPack/Rubeus*）。该工具能够获取票据，并利用它生成哈希，供您输入到诸如John the Ripper（*https://www.openwall.com/john/*）这样的快速密码破解工具中。
+参考：[RFC 3962：AES Encryption for Kerberos](https://www.rfc-editor.org/rfc/rfc3962)、[RFC 4757：RC4-HMAC](https://www.rfc-editor.org/rfc/rfc4757)、[MS-KILE：Cryptographic Material](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/7a7b081d-c0c6-46f4-acbf-a439664270b8)、[Microsoft：Detect and remediate RC4 usage in Kerberos](https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos)、[Microsoft KB5073381：CVE-2026-20833 的 RC4 服务票据签发变更](https://support.microsoft.com/help/5073381)、[Microsoft：Kerberoasting 缓解指导](https://www.microsoft.com/en-us/security/blog/2024/10/11/microsofts-guidance-to-help-mitigate-kerberoasting/)。
 
 ### 总结
 
