@@ -47,7 +47,7 @@
 | Ubuntu | 18.04 Bionic | Confirmed release family; exact rootfs package snapshot unavailable |
 | Apache | Ubuntu 2.4.29 package family | Confirmed banner; exact package revision not established |
 | OpenSSH | Ubuntu 7.6p1 package family | Confirmed banner; exact package revision 4ubuntu0.3 appears in Nmap |
-| OpenJDK | Original evidence points to 11.0.4+11-1ubuntu2~18.04.3; that exact binary package is no longer in the current Bionic package index. The reconstruction installs the currently available Bionic OpenJDK 11 JRE and records its exact dpkg version at build time. | Original 11.0.4 is strongly corroborated by the jjs file timestamp and Ubuntu security notice; reconstructed package is an explicit availability variance |
+| OpenJDK | Original evidence points to 11.0.4+11-1ubuntu2~18.04.3; reconstruction pins the available Bionic package 11.0.19+7~us1-0ubuntu1~18.04.1 | Original 11.0.4 is corroborated by the July 2019 jjs file timestamp; reconstructed JRE package is a declared availability variance |
 | PHP | PHP 7.2 on Bionic | PHP patch version not established by inspected public evidence; record actual installed package version |
 | MongoDB server | Ubuntu Bionic MongoDB 3.6.3 package family | Backend and package family confirmed by Ubuntu package references; exact original dpkg revision not captured |
 | PHP MongoDB extension | PECL mongodb 1.6.0 reconstruction pin | Compatible period release; exact original extension version not confirmed |
@@ -99,7 +99,7 @@ Do not describe reconstructed package revisions as original host facts when the 
 | mango SSH, admin denied SSH, admin available through local su | config/sshd_config; Dockerfile account creation | sshd config check; later independent SSH/su player path | Config build check pending; exploit path blocked |
 | admin UID/GID and shell | Dockerfile | Docker workflow checks UID 4000000000, GID 1001 and /bin/sh | Pending build |
 | User and Root file permissions | Dockerfile; flags/user.txt; flags/root.txt | Docker workflow checks mode 0400; later player-path Flag checks | Pending build; Flag path blocked |
-| jjs is genuine OpenJDK 11 binary, root:admin, mode 6754 | Dockerfile; installed OpenJDK package | Docker workflow checks executable, owner/group/mode; actual privileged file read and root SSH path only after G3.5 | Pending build; exploit blocked |
+| jjs is genuine OpenJDK 11 binary, root:admin, mode 6754 | Dockerfile; OpenJDK 11.0.19+7~us1-0ubuntu1~18.04.1 | Docker workflow checks 10320-byte executable, owner/group/mode; actual privileged file read and root SSH path only after G3.5 | Pending build; exploit blocked |
 
 ### Known reconstruction differences
 
