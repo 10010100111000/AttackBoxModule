@@ -2,7 +2,7 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：2026-12-24；main 已包含 Quackerjack v1.0.0；Socket Agile 保留在 PR #395，新增的 Werkzeug Debugger → 数据库凭据提取路径等待新 CI。分支同步保留双方靶机、课程与镜像目录记录。机器状态、CI 工作流、运行证据与镜像版本以 `catalog/web-curriculum.json` 和 `catalog/lab-images.json` 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成。
+> 当前快照：2026-12-24；main 已包含 Quackerjack v1.0.0；Socket Agile 保留在 PR #395，Debugger → 数据库凭据提取已通过 CI；现已恢复原版全局 bashrc / Root 登录触发机制，等待最后一轮 CI。分支同步保留双方靶机、课程与镜像目录记录。机器状态、CI 工作流、运行证据与镜像版本以 `catalog/web-curriculum.json` 和 `catalog/lab-images.json` 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成。
 
 ## 当前总览
 
@@ -136,7 +136,7 @@
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
 | Quackerjack | Web | `labs/quackerjack` | pending | 原版 rConfig 3.9.4 主路线为 CVE-2020-10220 -> 管理员认证 -> CVE-2020-10879 -> SUID find。CI #27–#29 验证替代模板 RCE；#36–#38 验证源码与普通搜索路由；#41 验证 PoC 所需的 Routers 目录缺失条件；#42 验证 PHP exec() 可用且未被禁用。nodeId 命令执行及外部玩家完整链仍待直接验收。 |
-| Socket Agile | Web | `labs/socket-agile` | pending | [上一版完整外部玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51318563278)；QReader WebSocket UNION SQLi → QA 哈希恢复 → Superpass `/download` 路径遍历 → Werkzeug 2.2.2 PIN/Console RCE → **新增：通过 Console 查询真实数据库恢复 corum SSH 凭据**（并与 IDOR、静态 Session 两条旁路交叉核对）→ Chrome DevTools 隧道 → edwards SSH → sudoedit CVE-2023-22809 → Root。上一版已验证 PIN、www-data 命令执行、IDOR/Session、正常业务、三枚 Manifest Flag 与 Docker Healthcheck；新增数据库查询等待最新 E2E。Root 触发器仍是直接 source 的简化适配。 |
+| Socket Agile | Web | `labs/socket-agile` | pending | [上一版完整外部玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51318563278)；QReader WebSocket UNION SQLi → QA 哈希恢复 → Superpass `/download` 路径遍历 → Werkzeug 2.2.2 PIN/Console RCE → **新增：通过 Console 查询真实数据库恢复 corum SSH 凭据**（并与 IDOR、静态 Session 两条旁路交叉核对）→ Chrome DevTools 隧道 → edwards SSH → sudoedit CVE-2023-22809 → Root。上一版已验证 PIN、www-data 命令执行、IDOR/Session、正常业务、三枚 Manifest Flag 与 Docker Healthcheck；Debugger → 数据库凭据查询已在 CI #51438553757 通过；Root 触发器现改为原版全局 `/etc/bash.bashrc` 与周期性 Root 交互式登录，最新改动等待 CI。 |
 
 
 
@@ -152,7 +152,7 @@
 
 ## 下一步
 
-**当前 catalog 共 93 台 Lab，91 台已有对应范围的 E2E 通过证据，2 台待完成（Quackerjack 与 Socket Agile）。Quackerjack 正在补齐原版 CVE-2020-10879 外部玩家路径；Socket Agile 正在补齐原版 Agile 的 Debugger → 数据库凭据恢复主线。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
+**当前 catalog 共 93 台 Lab，91 台已有对应范围的 E2E 通过证据，2 台待完成（Quackerjack 与 Socket Agile）。Quackerjack 正在补齐原版 CVE-2020-10879 外部玩家路径；Socket Agile 已通过 Debugger → 数据库凭据恢复主线；正在验收原版全局 bashrc / Root 登录触发器。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
 
 ## Race 发布门槛
 
