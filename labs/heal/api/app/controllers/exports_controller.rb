@@ -7,40 +7,54 @@ class ExportsController < ApplicationController
 
   def create
     return if performed?
-    format = params[:format].to_s
-    format = "pdf" unless %w[pdf png].include?(format)
-    filename = "#{SecureRandom.hex(10)}.#{format}"
-    output_path = Rails.root.join("private", "exports", filename)
-    FileUtils.mkdir_p(output_path.dirname)
 
-    html = params[:content].presence || "<html><body><h1>Resume</h1></body></html>"
+    html_content = params[:content]
+    format = params[:format] || "png"
+    css_path = Rails.root.join("app", "assets", "stylesheets", "styles.css").to_s
+    filename = "#{SecureRandom.hex(10)}.#{format}"
+    filepath = Rails.root.join("private", "exports", filename)
+
+    FileUtils.mkdir_p(filepath.dirname)
     if format == "pdf"
-      _stdout, stderr, status = Open3.capture3(
-        "wkhtmltopdf",
-        "--quiet",
-        "-",
-        output_path.to_s,
-        stdin_data: html
-      )
-      raise "PDF export failed: #{stderr}" unless status.success?
+      generate_pdf(html_content, filepath, css_path)
     else
-      IMGKit.new(html, quality: 50).to_file(output_path.to_s)
+      generate_png(html_content, filepath, css_path)
     end
 
-    render json: { message: "#{format.upcase} created successfully", filename: filename }, status: :created
-  rescue StandardError => error
-    render json: { errors: error.message }, status: :unprocessable_entity
+    render json: {
+      message: "#{format.upcase} created successfully",
+      filename: filename
+    }, status: :created
   end
 
   def download
     return if performed?
-    begin
-      file_path = Rails.root.join("private", "exports", params[:filename])
-      send_file file_path, disposition: "attachment"
-    rescue ActionController::MissingFile
-      render json: { errors: "File not found" }, status: :not_found
-    rescue StandardError => error
-      render json: { errors: "Error downloading file: #{error.message}" }, status: :internal_server_error
+
+    filepath = Rails.root.join("private", "exports", params[:filename])
+    send_file filepath, disposition: "attachment"
+  end
+
+  private
+
+  def generate_pdf(html_content, filepath, css_path)
+    command = "wkhtmltopdf --proxy None --user-style-sheet #{css_path} - #{filepath}"
+    Open3.popen3(command) do |stdin, _stdout, stderr, wait_thr|
+      stdin.write(html_content.to_s)
+      stdin.close
+
+      exit_status = wait_thr.value
+      unless exit_status.success?
+        raise "Error generating PDF: #{stderr.read}"
+      end
+    end
+  end
+
+  def generate_png(html_content, filepath, css_path)
+    kit = IMGKit.new(html_content.to_s, quality: 50)
+    kit.stylesheets << css_path
+    png = kit.to_img(:png)
+    File.open(filepath, "wb") do |file|
+      file.write(png)
     end
   end
 end
