@@ -7,7 +7,15 @@
 <body class="admin-page">
 <header class="admin-topbar"><div class="container-fluid d-flex align-items-center justify-content-between">
   <a class="admin-brand" href="/"><span class="brand-symbol"><i class="bi bi-cloud-fill"></i></span><span>Cozy Cloud</span></a>
-  <div class="admin-account"><span class="notification"><i class="bi bi-bell-fill"></i><b></b></span><span class="account-avatar">K</span><span th:text="${displayName}">K. Anderson</span><a href="/logout" aria-label="Sign out" title="Sign out"><i class="bi bi-box-arrow-right"></i></a></div>
+  <div class="admin-account">
+    <div class="dropdown">
+      <a class="notification" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications"><i class="bi bi-bell-fill"></i><b>1</b></a>
+      <ul class="dropdown-menu dropdown-menu-end notifications">
+        <li class="notification-item"><i class="bi bi-exclamation-circle text-warning"></i><div><h4>Keep your hosts patched!</h4><p>3 hosts require your attention.</p><p>30 min. ago</p></div></li>
+      </ul>
+    </div>
+    <span class="account-avatar">K</span><span th:text="${displayName}">K. Anderson</span>
+  </div>
 </div></header>
 <main class="admin-content">
   <h1>Admin Dashboard</h1>
@@ -32,14 +40,13 @@
     </section>
     <section class="dashboard-panel software-panel">
       <h2>Running software <span>| Today</span></h2>
-      <div class="chart-legend"><span><i class="legend-blue"></i>Pending scan</span><span><i class="legend-green"></i>Up to date</span><span><i class="legend-yellow"></i>Pending update</span><span><i class="legend-red"></i>Security update is required</span></div>
-      <div class="donut-chart" role="img" aria-label="Running software status chart"><div class="donut-hole"></div></div>
+      <div id="trafficChart" class="echart" role="img" aria-label="Running software status chart" style="width:100%;min-height:300px"></div>
     </section>
   </div>
   <section class="patching-section" id="automatic-patching">
     <h2>Include host into automatic patching</h2>
     <div class="note-box"><h3>Please note</h3>
-      <p>For Cozy Scanner to connect the private key that you received upon registration should be included in your host's .ssh/authorized_keys file.</p>
+      <p>For Cozy Scanner to connect the private key that you received upon registration should be included in your host's .ssh/authorised_keys file.</p>
       <p class="maintenance-reference" id="maintenance-reference" th:text="${maintenanceNote}">Maintenance reference: TTP{cozyweb4r7m2q5xk}</p>
     </div>
     <form method="post" action="/executessh" class="patch-form">
@@ -52,4 +59,32 @@
       <div class="patch-actions"><button class="btn btn-primary" type="submit">Submit</button><button class="btn btn-secondary" type="reset">Reset</button></div>
     </form>
   </section>
-</main></body></html>
+</main>
+<script src="/webjars/bootstrap/5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/assets/vendor/echarts/echarts.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const chart = echarts.init(document.querySelector("#trafficChart"));
+  chart.setOption({
+    tooltip: { trigger: "item" },
+    legend: { top: "5%", left: "center" },
+    series: [{
+      name: "Access From",
+      type: "pie",
+      radius: ["40%", "70%"],
+      avoidLabelOverlap: false,
+      label: { show: false, position: "center" },
+      emphasis: { label: { show: true, fontSize: 18, fontWeight: "bold" } },
+      labelLine: { show: false },
+      data: [
+        { value: 1048, name: "Pending scan" },
+        { value: 735, name: "Up to date" },
+        { value: 520, name: "Pending update" },
+        { value: 520, name: "Security update is required" }
+      ]
+    }]
+  });
+  window.addEventListener("resize", () => chart.resize());
+});
+</script>
+</body></html>
