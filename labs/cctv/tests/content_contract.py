@@ -54,6 +54,7 @@ seed_sql = (ROOT / "labs/cctv/scripts/seed-zone-minder.sql").read_text()
 assert FLAGS["web"] in seed_sql
 assert "StateId, Name, Cause" in seed_sql and "  1,\n  1,\n  'Archived maintenance review'" in seed_sql
 assert "Archived" in seed_sql
+assert "Migration Review" in seed_sql and "INSERT INTO Events_Tags" in seed_sql
 entrypoint = (ROOT / "labs/cctv/scripts/entrypoint.sh").read_text()
 assert "-m 0600 /opt/cctv/flags/user.txt" in entrypoint
 assert "-m 0400 /opt/cctv/flags/root.txt" in entrypoint
