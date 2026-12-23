@@ -4811,6 +4811,10 @@ PS> $proof | Out-HexDump
 
 服务器或域控制器会根据账户的 `ResponseKeyNT` 和收到的挑战数据重新计算 `NTProofStr`，并与客户端响应的前 16 字节比较；域账户的验证通常由域控制器完成。验证成功后，域控制器还会返回 `SessionBaseKey`，供目标服务器建立后续安全上下文。参见 [MS-NLMP：NTLM v2 Authentication](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/5e550938-91d4-459f-b67d-75d70009e3f3)。
 
+![NTLMv2 响应与会话密钥派生](./image/diagrams/ntlmv2-key-derivation.svg)
+
+*补充示意图：密码派生出 `ResponseKeyNT`，再生成 `NTProofStr` 和 `SessionBaseKey`；`ExportedSessionKey` 最终用于 MIC 以及后续消息的签名/密封。*
+
 响应验证与消息完整性保护是两个不同步骤。`NTProofStr` 用于证明客户端掌握相应凭据并绑定本次质询；MIC 则在协议要求时保护 NEGOTIATE、CHALLENGE 和 AUTHENTICATE 三条握手消息免遭篡改。MIC 字段并非在每个 AUTHENTICATE_MESSAGE 中都无条件出现：NTLMv2 通过 TargetInfo 中 `MsvAvFlags` 的 `0x00000002` 位表示客户端提供了 MIC。下面通过代码清单 13-9 计算本例中的 MIC。
 
 ```
