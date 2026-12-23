@@ -3491,11 +3491,11 @@ adfind -f "(objectClass=user)" -b "OU=USA,OU=People,DC=cohovines,DC=com" -s onel
 
 - **`LDAP_SERVER_DIRSYNC_OID` (1.2.840.113556.1.4.841)**
 
-  DirSync 是一种用于增量同步的 LDAP 控件，允许客户端查询某个命名上下文副本中自上次查询以来发生变化的对象。服务器通过不透明 Cookie 记录同步位置，客户端应保存并在下一次请求中回传该 Cookie。DirSync 用于监视整个 NC 副本，不能将搜索范围限定为 NC 内的任意子树。普通 DirSync 返回所请求属性中发生变化的属性值；Windows Server 2012 及更高版本还支持 `LDAP_SERVER_DIRSYNC_EX_OID`（`1.2.840.113556.1.4.2090`）。该扩展允许客户端在请求属性名后添加 `;dirSyncAlwaysReturn`，使对象因其他请求属性发生变化而入选时，也一并返回指定的未更改属性。它并不会无条件返回对象的所有属性。Microsoft Forefront Identity Manager（FIM）等同步应用会使用 DirSync 跟踪目录变化。参见 [Microsoft Learn：LDAP_SERVER_DIRSYNC_OID](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/2213a7f2-0a36-483c-b2a4-8574d53aa1e3) 和 [LDAP_SERVER_DIRSYNC_EX_OID](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/a568cbbe-5082-45ca-9427-0a6793646b89)。
+  DirSync 是一种用于增量同步的 LDAP 控件，允许客户端查询某个命名上下文副本中自上次查询以来发生变化的对象。服务器通过不透明 Cookie 记录同步位置，客户端应保存并在下一次请求中回传该 Cookie。DirSync 用于监视整个 NC 副本，不能将搜索范围限定为 NC 内的任意子树；请求必须以 NC 根为基点，且服务器按子树范围处理。如果请求指定了其他搜索范围，DC 会按子树范围处理。普通 DirSync 返回所请求属性中发生变化的属性值；Windows Server 2012 及更高版本还支持 `LDAP_SERVER_DIRSYNC_EX_OID`（`1.2.840.113556.1.4.2090`）。该扩展允许客户端在请求属性名后添加 `;dirSyncAlwaysReturn`，使对象因其他请求属性发生变化而入选时，也一并返回指定的未更改属性。它并不会无条件返回对象的所有属性。Microsoft Forefront Identity Manager（FIM）等同步应用会使用 DirSync 跟踪目录变化。参见 [Microsoft Learn：LDAP_SERVER_DIRSYNC_OID](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/2213a7f2-0a36-483c-b2a4-8574d53aa1e3) 和 [LDAP_SERVER_DIRSYNC_EX_OID](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/a568cbbe-5082-45ca-9427-0a6793646b89)。
 
 - **`LDAP_SERVER_DOMAIN_SCOPE_OID` (1.2.840.113556.1.4.1339)**
 
-  `LDAP_SERVER_DOMAIN_SCOPE_OID` 用于要求 DC 在响应搜索请求时不生成 LDAP Referral。它适用于应用程序希望自行处理跨域查询、不希望服务器返回续接引用的场景。该控件本身并不等同于将搜索基点或搜索范围改成某个单独的目录分区。
+  `LDAP_SERVER_DOMAIN_SCOPE_OID` 用于要求 DC 在响应搜索请求时不生成 LDAP Referral，并将本次搜索限制在单个命名上下文（Naming Context，NC）内。它适用于应用程序希望自行处理跨域查询、不希望服务器返回续接引用的场景。该控件本身并不等同于将搜索基点或搜索范围改成某个单独的目录分区。
 
 - **`LDAP_SERVER_EXTENDED_DN_OID` (1.2.840.113556.1.4.529)**
 
@@ -3507,7 +3507,7 @@ adfind -f "(objectClass=user)" -b "OU=USA,OU=People,DC=cohovines,DC=com" -s onel
 
 - **`LDAP_SERVER_NOTIFICATION_OID` (1.2.840.113556.1.4.528)**
 
-  此控件用于注册异步目录更改通知。请求提交后，DC 不会立即返回最终结果；当搜索范围内的对象发生修改时，服务器会向客户端发送该对象的 SearchEntry 响应。需要注意，该控件的搜索筛选器受到限制，必须使用 `(objectClass=*)`；返回的属性是原请求指定的属性，不一定都是实际发生变化的属性。客户端不再需要通知时，应发送 LDAP Abandon 终止请求。
+  此控件用于注册异步目录更改通知。请求提交后，DC 不会立即返回最终结果；当搜索范围内的对象发生修改时，服务器会向客户端发送该对象的 SearchEntry 响应。需要注意，该控件的搜索筛选器受到限制，必须使用 `(objectClass=*)`；返回的属性是原请求指定的属性，不一定都是实际发生变化的属性。Base、One Level 和 Subtree 三种搜索范围均可使用该控件；但 Windows 2000 DC 对 Subtree 搜索还有额外限制，基点必须是 NC 根，Windows Server 2003 及更高版本则不再有此限制。客户端不再需要通知时，应发送 LDAP Abandon 终止请求。
 
 这种通知是依赖当前 LDAP 连接的实时通知机制，不是持久化变更日志，也不提供可在断线后继续使用的同步 Cookie。连接中断期间发生的更改不会通过该通知自动补发。需要可靠地追踪断线期间的目录变更时，应使用 DirSync 等具有 Cookie 续传机制的同步方式，而不是仅依赖 Notification 控件。参见 [Microsoft Learn：LDAP_SERVER_NOTIFICATION_OID](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f14f3610-ee22-4d07-8a24-1bf1466cba5f)。
 
@@ -3527,7 +3527,7 @@ Phantom Root 不等同于林范围的全局编录搜索，也不会自动联系�
 
 - **`LDAP_SERVER_SHOW_DELETED_OID` (1.2.840.113556.1.4.417)**
 
-此控件要求 DC 在搜索结果中包含已删除对象和墓碑。启用 Active Directory 回收站后，单独使用该控件通常只会包含当前仍可恢复的已删除对象。若要包含已从回收站移出的回收对象，还需要加入 `LDAP_SERVER_SHOW_RECYCLED_OID`（`1.2.840.113556.1.4.2064`）。已停用的链接值（例如指向已删除对象的成员关系）需要额外使用 `LDAP_SERVER_SHOW_DEACTIVATED_LINK_OID`（`1.2.840.113556.1.4.2065`）。在 AdFind 中，`-showdel` 用于包含已删除对象；`-showrecycled` 用于包含回收对象；`-showdelobjlinks` 用于包含已停用的链接值。
+此控件要求 DC 在搜索结果中包含已删除对象和墓碑，但不包含已回收对象。若要同时查看已回收对象，还需要加入 `LDAP_SERVER_SHOW_RECYCLED_OID`（`1.2.840.113556.1.4.2064`）。已停用的链接值（例如指向已删除对象的成员关系）需要额外使用 `LDAP_SERVER_SHOW_DEACTIVATED_LINK_OID`（`1.2.840.113556.1.4.2065`）。这三类信息的可见性不同，不能把“已删除对象”“墓碑”和“已回收对象”当作同一个生命周期状态。在 AdFind 中，`-showdel` 用于包含已删除对象和墓碑；`-showrecycled` 用于包含已回收对象；`-showdelobjlinks` 用于包含已停用的链接值。
 
 - **`LDAP_SERVER_SORT_OID` (1.2.840.113556.1.4.473)**
 
@@ -3539,7 +3539,7 @@ Phantom Root 不等同于林范围的全局编录搜索，也不会自动联系�
 
 - **`LDAP_SERVER_ASQ_OID` (1.2.840.113556.1.4.1504)**
 
-  属性范围查询（Attribute Scoped Query，ASQ）适用于沿着某个对象的链接属性值继续查询。例如，要返回名为 `All Users` 的组中符合条件的用户对象，可以将该组 DN 作为搜索基点，并指定 `member` 属性作为 ASQ 属性。AdFind 示例：
+  属性范围查询（Attribute Scoped Query，ASQ）适用于沿着某个对象的链接属性值继续查询。ASQ 请求以源对象 DN 为搜索基点，并使用 Base 搜索范围；指定的链接属性用于定位关联对象，筛选器则进一步限制要返回的关联对象。例如，要返回名为 `All Users` 的组中符合条件的用户对象，可以将该组 DN 作为搜索基点，并指定 `member` 属性作为 ASQ 属性。AdFind 示例：
 
 ```shell
 adfind -asq member -b "cn=All Users,ou=Groups,dc=cohovines,dc=com" -f "(&(objectCategory=person)(objectClass=user))"
