@@ -1070,7 +1070,7 @@ AD DS 会在内存中保存当前 VMGenID，并将其记录在该域控制器计
 
 最后一步是,你必须将源 DC 的计算机帐户添加到 Active Directory 中的可克隆域控制器组。这将授予源 DC 克隆自身的权限。
 
-此外，克隆前还应检查源 DC 是否安装了独立托管服务账户（Standalone Managed Service Account，sMSA）。sMSA 不支持随虚拟 DC 克隆；如果源 DC 正在使用 sMSA，应先通过 `Get-ADComputerServiceAccount` 确认，再卸载该服务账户。组托管服务账户（Group Managed Service Account，gMSA）支持虚拟 DC 克隆。需要注意，Windows Server 2025 引入的委派托管服务账户（dMSA）比现有克隆指南中的 sMSA/gMSA 说明更新；当前 Microsoft 虚拟化 DC 克隆文档明确说明了 sMSA 不支持、gMSA 支持，但没有明确给出 dMSA 的克隆兼容性结论。dMSA 又与指定机器身份绑定，因此不能直接把 gMSA 的克隆支持结论外推到 dMSA。若源 DC 上运行依赖 dMSA 的服务，应先在隔离实验环境中验证克隆后的服务身份、主机授权及 Kerberos 行为，再决定是否将该 DC 用作克隆源；这不是断言 dMSA 一定不支持克隆，而是当前公开文档尚未明确规定。参见 [Microsoft Learn：Virtualized Domain Controller Deployment and Configuration](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration) 和本卷第 10.3 节的 dMSA 说明。
+克隆源 DC 不得安装独立托管服务账户（Standalone Managed Service Account，sMSA）；sMSA 不支持虚拟 DC 克隆。使用 `Get-ADComputerServiceAccount` 检查源 DC 的服务账户，卸载所有 sMSA 后再执行克隆。组托管服务账户（Group Managed Service Account，gMSA）支持虚拟 DC 克隆。
 
 ##### DC 克隆过程
 
@@ -1201,9 +1201,9 @@ RODC 常见的部署场景主要有两种。
 
 在部署 RODC 之前，需要满足几项主要条件。
 
-首先，RODC 功能最初要求林功能级别（Forest Functional Level，FFL）至少达到 Windows Server 2003。向现有林部署第一台 RODC 前，必须完成 `adprep /rodcprep` 准备，以便设置相关应用程序目录分区的复制权限。可以在部署前手动运行该命令，也可以在 AD DS 配置向导检测到需要准备时，通过 Preparation Options 页面提供 Enterprise Admins 凭据，让向导执行相应的 `adprep.exe` 操作；不能把这项准备理解为可有可无。手动运行需要 Enterprise Admins 权限，并要求能够联系林中每个应用程序目录分区对应的 Infrastructure Master。需要区分功能本身的历史最低要求与当前 DC 操作系统的兼容性要求：如果 RODC 本身运行 Windows Server 2025，域功能级别和林功能级别都必须至少达到 Windows Server 2016。其次，根据 Active Directory 站点链接（Site Link）拓扑，RODC 所在站点需要能够连接到运行 Windows Server 2008 或更高版本的可写域控制器。参见 [Microsoft Learn：AD DS 配置向导 — Preparation Options](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-installation-and-removal-wizard-page-descriptions) 和 [Install a Windows Server 2012 RODC](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-)。
+RODC 的历史最低林功能级别为 Windows Server 2003。部署林中的第一台 RODC 前，必须完成 `adprep /rodcprep`，为相关应用程序目录分区设置复制权限。该准备是林级操作，成功执行一次即可。未预暂存 RODC 账户时，AD DS 配置向导可以在 Preparation Options 页面使用 Enterprise Admins 凭据自动执行 RODCPrep；采用 `Add-ADDSReadOnlyDomainControllerAccount` 预暂存账户的两阶段部署流程不会自动执行此准备，必须在预暂存前手动运行 `adprep /rodcprep`。执行该命令需要 Enterprise Admins 权限，并且必须能够联系林中每个应用程序目录分区对应的 Infrastructure Master。
 
-> **预暂存流程例外**：`adprep /rodcprep` 是林级准备操作，只需在林中成功完成一次。未预暂存 RODC 的首次提升流程可以自动触发 RODCPrep；但如果先使用 `Add-ADDSReadOnlyDomainControllerAccount` 预创建 RODC 账户，再执行两阶段附加安装，预暂存流程本身不会执行该准备。此时必须先手动运行 `adprep /rodcprep`，或者先在该域部署一台非预暂存 RODC，让首次提升流程完成自动准备。`adprep /rodcprep` 需要 Enterprise Admins 权限，并且必须能够联系林中每个应用程序目录分区对应的 Infrastructure Master。参见 [Microsoft Learn：Install a Windows Server 2012 RODC](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-)。
+RODC 的运行版本还决定当前功能级别要求。运行 Windows Server 2025 的 RODC 要求域功能级别和林功能级别至少为 Windows Server 2016。RODC 所在站点的站点链接拓扑必须能够连接到运行 Windows Server 2008 或更高版本的可写 DC。参见 [Microsoft Learn：AD DS 配置向导 — Preparation Options](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-installation-and-removal-wizard-page-descriptions) 和 [Install a Windows Server 2012 RODC](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-)。
 
 图 9-18 展示了一个示例拓扑。如果在 Active Directory 站点和服务中启用了“桥接所有站点链接（Bridge all site links）”，RODC 与可写域控制器之间就可以经过多个站点链接。例如，站点 A 中的 RODC 可以连接到站点 C 中的 Windows Server 2008 或更高版本 RWDC。
 
@@ -1215,7 +1215,7 @@ RODC 常见的部署场景主要有两种。
 
 对于 Windows XP、Windows Server 2003 等旧版客户端或服务器，还可能需要评估历史上的 RODC 兼容性更新（KB 944043）。该更新针对特定旧版系统与 RODC 之间的兼容问题，并不是当前 Windows 客户端部署 RODC 的通用先决条件。只有在仍需支持这些旧平台时，才应根据 Microsoft 知识库文章 [944043](https://support.microsoft.com/help/944043) 判断是否适用。
 
-> **注意**：本章会多次提到 RODC 请求复制某个特定对象的情况。这项功能称为*单对象复制（Replicate Single Object，RSO）*。它通过对 RootDSE 执行 LDAP Modify 操作，写入只写属性 `replicateSingleObject` 来触发；属性值包含源 DC 的 DSA 对象 DN 和待复制对象的 DN，RODC 还可以在值末尾指定 `SECRETS_ONLY`，请求复制该对象的秘密属性。参见 [MS-ADTS：replicateSingleObject](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/d3d19d15-8427-4d4d-8256-d5fb11333292)。
+RODC 在需要立即获取单个目录对象时使用单对象复制（Replicate Single Object，RSO）。RODC 通过 LDAP Modify 向 RootDSE 的只写属性 `replicateSingleObject` 提交请求，属性值包含源 DC 的 DSA 对象 DN 和目标对象 DN；在请求值末尾加入 `SECRETS_ONLY`，即可将复制范围限制为该对象的秘密属性。参见 [MS-ADTS：replicateSingleObject](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/d3d19d15-8427-4d4d-8256-d5fb11333292)。
 
 #### 密码复制策略
 
@@ -1268,7 +1268,7 @@ PRP 的允许与拒绝规则保存在 RODC 计算机对象的两个多值属性�
 
 这几项默认拒绝设置与 *Denied RODC Password Replication Group* 的成员列表是两个层次，不应混为一谈。评估有效策略时，应同时检查允许列表、拒绝列表及其嵌套组成员关系。**拒绝规则优先于允许规则**：即使某个账户通过组嵌套进入允许列表，只要它也属于拒绝列表，就不能将其密码复制到 RODC。不要为了方便而移除这些默认拒绝项。参见 [Microsoft Learn：Install a Windows Server RODC](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-)。
 
-> **微软文档列表差异**：截至本轮核对，Microsoft 的 `Add-ADDSReadOnlyDomainControllerAccount` PowerShell 参考页列出的默认拒绝组成员为 `Cert Publishers`、`Domain Admins`、`Enterprise Admins`、`Enterprise Domain Controllers`、`Enterprise Read-Only Domain Controllers`、`Group Policy Creator Owners`、域级 `krbtgt` 和 `Schema Admins`；但 Microsoft 的另一篇 [Active Directory security groups](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups) 页面列出的默认成员是 `Cert Publishers`、`Domain Admins`、`Domain Controllers`、`Enterprise Admins`、`Group Policy Creator Owners`、`Read-only Domain Controllers` 和 `Schema Admins`，两份资料并不完全一致。本节按 Server 2025 的 [Add-ADDSReadOnlyDomainControllerAccount 参数说明](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/add-addsreadonlydomaincontrolleraccount?view=windowsserver2025-ps)描述创建 RODC 时的默认 PRP 配置；实际运维时不要只依赖静态清单，应在目标域检查 `Denied RODC Password Replication Group` 的实际成员，并读取每台 RODC 计算机对象上的 `msDS-NeverRevealGroup` 与 `msDS-RevealOnDemandGroup`。可使用 `Get-ADGroupMember -Recursive` 检查嵌套成员，并使用 `Get-ADComputer` 的 `-Properties` 参数查看 RODC 对象上的策略属性。
+Windows Server 2025 的 `Add-ADDSReadOnlyDomainControllerAccount` 参数定义了预暂存 RODC 账户时使用的默认拒绝组。该默认列表包括 `Cert Publishers`、`Domain Admins`、`Enterprise Admins`、`Enterprise Domain Controllers`、`Enterprise Read-Only Domain Controllers`、`Group Policy Creator Owners`、域级 `krbtgt` 和 `Schema Admins`。RODC 的有效 PRP 以其计算机对象上的 `msDS-NeverRevealGroup` 与 `msDS-RevealOnDemandGroup` 为准；使用 `Get-ADComputer -Properties` 读取这两个属性，并通过 `Get-ADGroupMember -Recursive` 展开嵌套成员。
 
 还需要区分 Kerberos 的两类票据操作：RODC 要在本地验证客户端并签发 TGT，需要缓存相应用户或计算机账户的秘密；若要在本地签发服务票据（TGS），还需要能够取得目标 SPN 所属服务账户的密钥。服务账户或目标计算机账户的密钥未缓存在 RODC 时，相关 TGS 请求仍需转发给可写 DC。因此，规划 PRP 时不仅要考虑用户和工作站账户，也要考虑分支机构服务器及其承载的服务账户。
 
@@ -1468,13 +1468,13 @@ Windows Vista 及更高版本的客户端，在用户通过 Ctrl-Alt-Delete 更�
 
 如果客户端运行的是 Windows XP 或更早版本，或者 Windows Server 2003 或更早版本，客户端会直接联系可写域控制器更改密码，RODC 不会收到此次密码更改的通知。下一次 RODC 与 RWDC 进行复制时，RODC 会删除该用户密码的本地副本。等用户下次尝试登录时，前面介绍的身份验证流程会再次尝试缓存密码，前提是 PRP 允许缓存。
 
-> **注意**：安装原书先决条件部分介绍的 RODC 兼容性更新后，特定旧版客户端可以联系 RODC 更改密码，再由 RODC 将请求转发给 RWDC；但在这一旧版兼容路径中，不会另外请求立即复制新密码。不要把它与 Windows Vista / Windows Server 2008 及更高版本常见的 Kerberos 密码更改路径混为一谈。
+安装 KB 944043 后，受支持的 Windows XP 和 Windows Server 2003 客户端可以将密码更改请求发送到 RODC，由 RODC 转发给可写 DC。该兼容路径不会另外触发密码的单对象复制；RODC 在后续目录复制中取得密码变更状态。Windows Vista 和 Windows Server 2008 及更高版本的 Kerberos 密码更改路径与此不同。
 
 通过 LDAP 进行的密码修改同样必须由适用的可写 DC 执行，例如原书讨论的 Outlook Web Access 密码修改场景。只读副本会通过正常复制获知相应变化，并按照其缓存失效及密码复制策略处理本地旧凭据；不能仅凭客户端的修改成功响应，就认为所有 RODC 的密码缓存已经更新。
 
 还存在一条不同的 SAMR 密码更改路径：如果客户端向 RODC 发送 `SamrOemChangePasswordUser2` 或 `SamrUnicodeChangePasswordUser2`，RODC 会将相同的 SAMR 请求转发给同域可写 NC 副本，由该副本执行密码更改。Windows 实现随后会尝试通过 Replicate Single Object（RSO）立即将更改从目标可写 DC 复制回 RODC，作为缩短缓存收敛时间的优化；若这次即时复制因暂时性错误失败，常规 AD 复制仍可在 PRP 允许的前提下传播更改。如果 PRP 不允许该账户的秘密缓存在 RODC 上，则不会因为这次密码更改而绕过策略。这个优化属于 SAMR 用户密码更改路径，不应套用到下文 Netlogon `PasswordUpdateForward` 计算机账户机器密码轮换路径。参见 [MS-SAMS：Forwarding a Password-Change Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/e173cbaf-7181-4120-8dcf-7e0a3d799d01)、[MS-SAMS：Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/8c9b0a00-52f7-43d7-ad0c-724fcec00d98) 和 [MS-ADOD：Change User Account Password Against an RODC](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adod/84f88bd0-ba4d-4d27-83ec-5d6149e3390b)。
 
-> **注意**：RODC 删除密码的本地副本时，旧密码数据仍可能物理保留在 Active Directory 数据库中。但用户的复制元数据会更新，因此查询数据库时，该密码字段会被报告为 Null。
+RODC 使本地密码副本失效时，会更新对应属性的复制元数据。数据库页中残留的旧字节不再属于该属性的有效值；目录查询将该密码属性返回为 Null。
 
 ##### 补充原理：密码变更、密码重置与 PDC Emulator
 
@@ -1504,7 +1504,7 @@ Windows Vista 及更高版本的客户端，在用户通过 Ctrl-Alt-Delete 更�
 
 当用户或计算机账户的凭据已缓存在 RODC、并由该 RODC 本地完成身份验证时，如果登录时间戳算法判断需要更新，RODC 不会直接在本地只读目录副本中写入 `lastLogonTimestamp`，而是向同域可写 NC 副本发送 `LastLogonTimeStampUpdatesForward` 请求。可写 DC 会根据账户 SID 定位对象，并再次检查该 RODC 是否获准缓存该对象的凭据；只有通过检查，才会按属性自身的更新算法将 `lastLogonTimestamp` 写入目录，且该更新必须作为 originating update 产生。之后，该更新通过常规 AD 复制传播到其他副本，包括发起请求的 RODC。如果凭据未缓存在 RODC、身份验证请求已转发给可写 DC，则由处理身份验证的可写 DC 按自身的登录处理逻辑更新该属性，不走上述 RODC 转发路径。这个属性有意采用节流更新机制，不能用来精确记录每一次身份验证，也不能替代安全审计日志。参见 [MS-SAMS：LastLogonTimeStampUpdatesForward Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/61916f3d-7843-40cb-a2a5-bb5cdd5367b2) 和 [MS-SAMS：LastLogonTimeStampUpdatesForward 响应端规范](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/33b0c6b1-22e8-497d-9a41-561c80ab7fe2)。
 
-> **注意**：WAN 不可用或适用的可写 DC 无法联系时，`LastLogonTimeStampUpdatesForward` 请求可能无法完成，导致目录中的时间戳暂时滞后。但 MS-SAMS 规定，转发更新返回错误时，不应影响原本的登录尝试；因此不能把这类更新时间戳的失败当作身份验证失败。参见 [MS-SAMS：LastLogonTimeStampUpdatesForward Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/61916f3d-7843-40cb-a2a5-bb5cdd5367b2)。
+`LastLogonTimeStampUpdatesForward` 只负责更新登录时间戳，不参与凭据验证。可写 DC 无法联系或转发请求失败时，RODC 保留本地登录结果，时间戳更新留待后续复制处理；该请求失败不会使原本成功的身份验证失败。参见 [MS-SAMS：LastLogonTimeStampUpdatesForward Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/61916f3d-7843-40cb-a2a5-bb5cdd5367b2)。
 
 ##### 上次登录统计信息
 
@@ -1536,11 +1536,11 @@ RODC 利用 DNS 协议已有的功能，将客户端引导到能够执行动态 
 
 为了使 RODC 本地 DNS 区域的数据保持更新，RODC 会将从 SOA 记录所选主服务器复制客户端 DNS 记录的请求加入队列。这种队列处理采用尽力而为（Best Effort）方式：如果复制请求失败，RODC 不会再次为同一条记录重新排队，而是等待下一个正常复制周期获取更新。
 
-> **注意**：如果某条记录的复制请求已经在队列中，RODC 就不会为该记录重复排队。
+同一条 DNS 记录在复制队列中只保留一个待处理请求；该记录尚未处理完成时，后续更新不会创建重复队列项。
 
 默认情况下，DNS 服务的 `MaximumRodcRsoAttemptsPerCycle` 为 100，限制每个五分钟运行区间内最多尝试的单对象复制操作数；这不等于队列只在每五分钟时才处理一次。队列条目还受 `DsRemoteReplicationDelay` 的最小等待时间约束（默认 30 秒），实际处理时机取决于 DNS 服务轮询、队列状态和延迟设置。默认队列上限为 300 条记录；达到上限后，RODC 不再接受新的条目，直到队列深度降到上限以下。
 
-> **警告**：`DsPollingInterval` 不仅控制 DNS 复制队列的处理频率，还控制其他活动，例如 DNS 服务查询 Active Directory 以获取 AD 集成 DNS 区域的变更。因此，修改该值时必须谨慎。
+`DsPollingInterval` 同时控制 DNS 服务轮询 AD 集成区域配置和处理相关复制状态的频率。调整该值会同时改变区域配置检测与 RODC DNS 对象复制的调度。
 
 可以通过五个注册表设置控制 RODC DNS 服务复制动态更新记录的行为。它们都位于：
 
@@ -1548,7 +1548,7 @@ RODC 利用 DNS 协议已有的功能，将客户端引导到能够执行动态 
 HKLM\System\CurrentControlSet\Services\DNS\Parameters
 ~~~
 
-> **注意**：表 9-3 中列出的注册表设置均为 `REG_DWORD` 类型。
+表 9-3 中的五项注册表设置均为 `REG_DWORD` 类型。
 
 表 9-3. RODC DNS 注册表设置
 
@@ -1560,17 +1560,17 @@ HKLM\System\CurrentControlSet\Services\DNS\Parameters
 | `MaximumRodcRsoAttemptsPerCycle` | 每个五分钟运行区间内最多尝试的单对象复制操作数；`0` 表示不限制尝试次数。 | 条目 | `100` | `0–1000000` |
 | `DsRemoteReplicationDelay` | DNS 记录进入复制队列后，至少需要等待多长时间才会被处理。 | 秒 | `30` | `5–3600` |
 
-需要区分两个时间参数：`DsPollingInterval` 控制 DNS 服务轮询 AD 集成区域和相关状态的频率；`MaximumRodcRsoAttemptsPerCycle` 则按五分钟运行区间限制 RSO 尝试次数。二者不是同一个周期。MS-DNSP 规范允许将 `MaximumRodcRsoQueueLength` 或 `MaximumRodcRsoAttemptsPerCycle` 设为 `0`，分别表示不限制队列长度或尝试次数；这会取消相应保护限制，不应在没有容量评估时随意设置。需要注意，较早的 `DnsServerSetting` WMI 提供程序文档将 `MaximumRodcRsoAttemptsPerCycle` 的最小值列为 `1`，而当前 MS-DNSP 规范明确允许 `0`；若要设置该特殊值，应先在目标 Windows Server 版本上验证 DNS Server 管理提供程序是否接受。参见 [MS-DNSP：DNS Server Integer Properties](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dnsp/8903e50a-9183-4a7d-9640-53f6f5a91481) 和 [DnsServerSetting class](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/dnsserverpsprov/dnsserversetting)。
+`DsPollingInterval` 控制 DNS 服务轮询 AD 集成区域配置的频率；`MaximumRodcRsoAttemptsPerCycle` 限制每个五分钟运行区间内的 RSO 尝试次数。两项设置控制不同的调度机制。MS-DNSP 规范允许将 `MaximumRodcRsoQueueLength` 设为 `0`，表示不限制队列长度；将 `MaximumRodcRsoAttemptsPerCycle` 设为 `0`，表示不限制尝试次数。WMI `DnsServerSetting` 类将该尝试次数参数的最小值列为 `1`，因此通过 DNS Server 管理提供程序配置时应遵循该提供程序的参数范围。参见 [MS-DNSP：DNS Server Integer Properties](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dnsp/8903e50a-9183-4a7d-9640-53f6f5a91481) 和 [DnsServerSetting class](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/dnsserverpsprov/dnsserversetting)。
 
 > **警告**：`MaximumRodcRsoAttemptsPerCycle` 的一个重要用途，是限制攻击者通过一次性向可写域控制器发送大量复制请求而实施拒绝服务（Denial-of-Service，DoS）攻击的可能性。如果增大该值，应当测量其对域控制器负载的影响。
 
-> **注意**：旧版 Windows Server DNS 资料记录了队列达到上限时可能出现事件 ID 4400，说明 SOA 查询负载较高，RODC 的单对象复制请求受到限制；这会延迟本地 DNS 记录更新，但不会影响计划目录复制。旧资料还称该事件默认每 24 小时记录一次，DNS Server 服务重新启动后，若条件再次出现，可能立即重新记录。事件编号和节流行为属于版本相关的产品实现细节，不能假定所有受支持版本都完全相同。排障时应核对目标服务器实际 DNS Server 事件提供程序和事件正文。
+DNS 服务的 RSO 队列达到上限时，RODC 会停止接收新的 DNS 对象复制请求，直到队列深度降至上限以下。该限制只影响 DNS 对象的即时单对象复制，不会停止常规 AD 目录复制。
 
 队列深度降到配置上限以下之前，新的复制请求不会加入队列。如果频繁出现这种情况，可以考虑调整 `MaximumRodcRsoQueueLength`，但应先确认队列积压是否源于 WAN 可达性、源 DNS 服务器负载或单对象复制失败，而不是单纯提高上限。
 
 #### W32Time 服务
 
-RODC 的时间服务涉及两个方向：RODC 自身作为客户端选择上游时间源；分支客户端则可能把 RODC 作为 NTP 时间服务器。RODC 自身作为域成员遵循 Windows 域时间层次，其上游时间源应是可写域控制器，而不是另一台 RODC；它可以根据时间层次和网络可达性与合适的可写 DC 同步，并不因为是只读 DC 就只能使用某一台固定的可写 DC。客户端能否通过 RODC 同步，则取决于本地是否缓存客户端计算机账户密码，以及 W32Time 的时间请求链接（chaining）是否可用。不要把上游时间源选择与客户端请求代理混为一谈。
+RODC 的 W32Time 服务承担两项独立职责：自身向上游时间源同步，以及为分支客户端提供 NTP 服务。RODC 自身按照 Windows 域时间层次与可写 DC 同步；客户端能否通过 RODC 完成时间同步，则由客户端计算机账户密码是否已缓存，以及 W32Time 时间请求链接（chaining）是否启用决定。
 
 当 RODC 收到来自客户端的时间同步请求时，其处理方式会因 RODC 是否缓存了该客户端计算机账户的密码而有很大差异。如果 RODC 在本地缓存了该密码，就可以在本地验证并处理该客户端的时间同步请求。如果没有缓存该密码，只有在 W32Time 链接机制启用且能够联系合适的可写 DC 时，RODC 才能代理该请求；如果链接机制被禁用，未缓存密码的客户端就不能通过这台 RODC 完成时间同步。
 
@@ -1588,11 +1588,11 @@ RODC 的时间服务涉及两个方向：RODC 自身作为客户端选择上游�
 
 当 RODC 收到来自可写域控制器的回复时，它会根据 RID 和请求时间戳在表中搜索匹配的请求。一旦 RODC 找到匹配项，就将响应转发回源 IP。
 
-> **注意**：如果 RODC 在表中找不到匹配项,则 RODC 假定该请求由其自身发起。如果请求使用 RODC 的计算机账户密码进行签名,则 RODC 会根据需要更新其本地时钟。否则,RODC 将丢弃该响应。
+RODC 收到可写 DC 的响应后，会使用客户端 RID 和请求时间戳查找对应的链接表项。找到匹配项时，RODC 将响应转发给该客户端；没有匹配项时，RODC 将响应视为发给自身的请求，并仅在响应使用 RODC 计算机账户密码签名时更新本地时钟，否则丢弃响应。
 
 当前 Microsoft Windows Time Service 文档将 `ChainEntryTimeout` 的默认值列为 16 秒，且适用于所有受支持的 Windows 版本。较早参数参考中出现的 4 秒是可配置范围的下限，不应误认为另一个默认值。任何给定客户端（由客户端 IP 地址定义）在任何给定时间最多可在链接表中拥有 4 个条目；默认情况下，链接表总共最多可包含 128 个条目。如果相应上限已满且没有可清理的过期条目，新请求将被丢弃，直到链接表有额外空间为止。参见 [Microsoft Learn：Windows Time Service Tools and Settings](https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings) 和 [ADMX_W32Time Policy CSP：RODC parameters](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-w32time)。前者说明 W32Time 注册表参数的运行时行为及默认值，后者列出对应策略定义中的 RODC 链接参数；配置组策略时还应注意策略注册表路径与服务运行时参数路径并不相同。
 
-原书所述的早期 RODC 实现还描述了一个清理阈值：当链接表已使用条目超过最大容量的 75%（默认 128 条时为 96 条），RODC 会检查并删除过期条目。当前 Microsoft Windows Time Service 文档没有将 75% 作为跨版本保证，因此应把它视为早期实现细节，而不是所有 Windows Server 版本都固定采用的清理阈值。
+链接表清理会移除超过 `ChainEntryTimeout` 的过期请求项。当前 Windows Time Service 参数文档规定了条目超时、总容量和单客户端容量，不将 75% 使用率定义为所有受支持 Windows Server 版本的统一清理阈值；本章因此只描述由超时参数控制的清理行为。
 
 所有这些默认值均可通过多个注册表设置进行配置,如表 9-4所示。这些注册表设置位于 `HKLM\System\CurrentControlSet\Services\W32Time\TimeProviders\NtpServer` 下。
 
@@ -1607,14 +1607,13 @@ RODC 的时间服务涉及两个方向：RODC 自身作为客户端选择上游�
 | `ChainLoggingRate` | 控制将成功和失败的链接尝试写入系统事件日志的时间间隔。 | 分钟 | `30` |
 
 
-较早的 W32Time 参数参考还列出部分可配置范围：`ChainEntryTimeout` 为 4–16 秒，`ChainMaxEntries` 为 128–1024，`ChainMaxHostEntries` 为 4–16。当前 Microsoft 文档明确列出的默认值分别为 16 秒、128 条和每客户端 4 条；实际修改范围应以目标 Windows Server 版本的注册表参数说明和受控测试为准。
-> **警告**：控制链接表大小的目的是确保链接表不会耗尽只读域控制器( Read-Only Domain Controller ,RODC )上的内存资源。如果增加 `ChainMaxEntries` 的值,请将此警告纳入考量。
+`ChainEntryTimeout`、`ChainMaxEntries` 和 `ChainMaxHostEntries` 分别控制链接表条目的超时、总容量和单客户端容量。Microsoft 当前 Windows Time Service 文档规定的默认值为 16 秒、128 条和每客户端 4 条。链接表容量用于限制 RODC 为待处理时间请求保留的内存。
 
-Microsoft 当前的 Windows Time Service 文档明确规定：`ChainDisable=0` 表示禁用时间请求链接，也是默认值；`ChainDisable=1` 表示启用链接。部分早期 RODC 资料将这两个值的含义写反，阅读旧版资料时应特别注意。链接禁用时，RODC 自身仍可按域时间层次与 DC 同步，但没有在 RODC 缓存密码的客户端不能通过它完成时间同步；链接启用时，RODC 可以将这类客户端请求转发给可写 DC。修改前应在目标 Windows Server 版本上进行受控验证，并确认客户端时间请求、RODC 上游同步和事件日志均符合预期。参见 [Microsoft Learn：Windows Time Service Tools and Settings](https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings)。
+`ChainDisable=0` 表示禁用时间请求链接，也是默认值；`ChainDisable=1` 表示启用链接。链接禁用时，RODC 仍按照域时间层次与可写 DC 同步，但未在该 RODC 缓存计算机账户密码的客户端不能通过它完成时间同步。链接启用时，RODC 会将这类客户端的时间请求转发给可写 DC。参见 [Microsoft Learn：Windows Time Service Tools and Settings](https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings)。
 
 #### 应用程序兼容性
 
-与对基础结构进行任何重大更改一样,在环境中大规模部署 RODC 之前,需要执行大量测试,以了解与 RODC 相关的应用程序行为问题。
+RODC 的只读目录模型会改变应用程序的目录写入、读取和复制时序。部署前应逐项验证应用程序使用的 LDAP、SAMR、RPC 和 DNS 操作，并确认应用能够处理写入引用、跨 DC 读取延迟及 WAN 中断。
 
 尝试使用 LDAP 写入 Active Directory 的应用程序将从 RODC 收到指向可写域控制器的 LDAP 引用。只要应用程序能够*追踪*该引用,写入就会成功,并且下次 RODC 复制时,该写入将反映到本地。如果 WAN 中断,引用将失败。应用程序需要能够处理这种情况。
 
@@ -1632,9 +1631,9 @@ RODC 本身可以配置为全局编录（GC），但 Exchange 不会将 RODC 当
 
 在网络中放置 RODC 时，设计过程中需要遵循一些规则并考虑若干事项。首先要记住的是：RODC 不会从其他 RODC 获取目录复制数据，也不会在 RODC 之间共享密码缓存。它们仍可能通过 DNS、客户端服务发现或其他网络服务发生通信，因此不能将复制限制误写成“RODC 之间永远不会通信”。
 
-如果你打算在给定站点( site )中放置多台 RODC，就必须牢记这条重要规则。设想这样一种情况：某个分支机构为同一域( domain )部署了两台 RODC。我们称它们为 *RODC01* 和 *RODC02*。再假设有一名用户 *Brian* 在该站点工作。在 *RODC01* 上，Brian 的密码已缓存；但在 *RODC02* 上，Brian 的密码未缓存。当该站点的广域网（Wide Area Network，WAN）不可用，且无法联系可写域控制器时，Brian 尝试登录工作站。假设 DC Locator 选择了 *RODC02*，但 Brian 的密码只缓存在 *RODC01* 上，那么 *RODC02* 无法从另一台 RODC 获取该密码，也无法通过 WAN 向 RWDC 转发请求，身份验证就会失败。客户端是否会重新定位并尝试其他 DC，取决于 DC Locator 缓存、重试和故障转移行为，不能将这种回退视为可靠的离线保障。在同一站点部署多台 RODC 可以提供服务器层面的冗余，但各 RODC 的密码缓存彼此独立。如果需要在 WAN 中断时保证用户能够登录，应预先将必要的用户和计算机凭据复制到每一台可能被客户端选中的 RODC，并通过自动化流程持续维护。
+同一站点部署多台 RODC 时，每台 RODC 都维护独立的密码缓存，不会从另一台 RODC 获取用户或计算机密码。假设分支机构部署了 RODC01 和 RODC02，Brian 的密码只缓存在 RODC01。当 WAN 中断且客户端选中 RODC02 时，RODC02 无法从 RODC01 取得 Brian 的密码，也无法联系可写 DC 完成远程验证，因此 Brian 无法通过 RODC02 登录。多台 RODC 提供的是服务器可用性冗余，不会自动共享离线身份验证能力。要在 WAN 中断时保证用户能够登录，必须将所需用户和计算机账户的密码预填充到该站点所有可能被客户端选中的 RODC，并持续维护每台 RODC 的缓存范围。
 
-当在一组给定域之间创建信任( trust )时，Active Directory 中会创建一个称为 `trustedDomain` 的特殊类型对象，以表示该信任。`trustedDomain` 对象包含一个密码，用于与信任中的远程域通信。RODC 永远不会缓存信任密码，这意味着，只要由 RODC 提供服务的站点中的用户希望与受信任域中的资源通信，该 RODC 就必须转到可写域控制器以获取所需的 Kerberos 票据。即使用户希望访问的资源与用户位于同一站点，也是如此。如果广域网中断，用户将无法访问这些资源，因为无法联系到用户所在域的可写域控制器。
+域信任由 `trustedDomain` 对象表示，其中保存用于域间身份验证的信任秘密。RODC 不缓存信任秘密。分支用户访问受信任域中的资源时，RODC 必须联系本域可写 DC，由其使用信任密钥处理跨域 Kerberos 票据请求。即使目标资源位于同一物理站点，该请求仍依赖本域可写 DC；WAN 中断时，RODC 无法完成这类跨域票据处理。
 
 如果将 RODC 放置在外围网络中，必须在设计阶段明确哪些应用程序需要写入 Active Directory。RODC 会将适用的 LDAP 写入请求引用到可写 DC；如果外围网络中的应用程序无法联系该可写 DC，写入就会失败。`RODCMode=1` 可以在特定兼容性或隔离设计中抑制 LDAP 写入引用，避免应用程序通过该 LDAP 写入响应收到内部可写 DC 的引用目标；它不会隐藏 DNS 或其他服务发现中公布的 DC 信息，也不会使 RODC 获得写入能力或让写入成功。只有在明确接受写入失败、且确实需要抑制引用时，才应考虑这一设置。需要写入目录的应用应保持只读，或通过经过严格防火墙和身份验证控制的专用服务路径访问可写 DC；如果安全边界不允许任何此类路径，就不能假定该应用能够在 RODC 上完成目录写入。
 
@@ -1658,9 +1657,9 @@ netdom join <ComputerName> /domain:<DomainFQDN> /PasswordM:* /ReadOnly
 
 #### 管理员角色分离
 
-对域控制器( Domain Controller ,DC)而言,一项常被期盼的功能,就是将域控制器硬件平台与操作系统的管理与 Active Directory 服务的管理分离开来。在可写域控制器( Writable Domain Controller ,RWDC)上,这根本无法实现,因为域控制器上的任何管理员都能做出一些更改,借此提升自己在整个林中的特权,最终导致林被入侵。只读域控制器( Read-Only Domain Controller ,RODC)引入了将操作系统管理控制权委派给第三方的能力,我们强烈建议您将此作为最佳实践,即使您所在的是 Active Directory 管理团队、负责管理 RODC 也不例外!
+可写 DC 上的本地 Administrators 成员能够控制域控制器操作系统，并通过修改目录服务配置或访问敏感系统数据影响整个域和林。因此，不能将可写 DC 的操作系统管理权限委派给不具备相应域级信任的第三方。RODC 提供独立的本地管理员委派机制，允许将该 RODC 的操作系统管理权限交给专用管理组，而不授予这些成员域级或林级管理权限。
 
-将 RODC 操作系统的管理权限委派给 Domain Admins 组以外的其他组,您就无需再以域管理员身份登录 RODC。在权衡这一建议时,请牢记"默认将 RODC 视为已被入侵"的思路。如果您使用拥有域管理员权限的帐户登录到一台已被入侵的 RODC,就可能泄露您的域管理员密码;又或者该操作系统已被篡改,会在您以域管理员身份登录时运行登录脚本,通过 RWDC 对目录做出破坏性更改。
+RODC 应按已被攻陷的主机进行安全设计。若管理员使用 Domain Admins 等高权限账户登录已被攻陷的 RODC，攻击者就能窃取凭据，并利用这些凭据控制可写 DC 和目录服务。RODC 的本地管理应使用专用账户；域级管理任务应从受保护的管理工作站执行。
 
 您可以在 RODC 上配置多种不同的本地角色;不过我们预计,您最常配置的本地角色是管理员( Administrators )角色。可用角色列表如下:
 
@@ -1700,7 +1699,7 @@ netdom join <ComputerName> /domain:<DomainFQDN> /PasswordM:* /ReadOnly
 4. *quit*
 5. *add COHOVINES\RODC01-Admins Administrators*
 
-更改将立即生效，RODC01-Admins 组的成员将能够管理该 RODC，而无需担心他们会获得对域或林的管理访问权限。
+更改复制到 RODC 后，RODC01-Admins 组成员将获得该服务器的本地 Administrators 权限。这项委派只授予 RODC 操作系统管理权，不会将组成员加入 Domain Admins、Enterprise Admins 或域内置 Administrators 组。
 
 > **注意**：作为本地管理员( Administrators )角色成员的用户，可以修改此角色以及其他本地角色的成员。
 
