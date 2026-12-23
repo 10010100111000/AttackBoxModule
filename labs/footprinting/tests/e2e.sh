@@ -139,19 +139,37 @@ smbclient -N "//$HOST/public" -c "get operations-note.txt $tmp/smb-operations-no
 grep -Fq "$SMB_FLAG" "$tmp/smb-operations-note.txt"
 echo "PASS SMB: guest share file retrieval"
 
-nfs_scan="$(nmap -Pn -n -sV --version-light -p 111,2049 "$HOST")"
-grep -Fq "rpcbind" <<<"$nfs_scan"
-grep -Fq "nfs" <<<"$nfs_scan"
-echo "PASS NFS: RPC and NFS service identification"
+nfs_scan="$(nmap -Pn -n -sV --version-light -p 111,2049 "$HOST" 2>&1)"
+printf '%s\n' "$nfs_scan"
+if ! grep -Eq '111/tcp[[:space:]]+open' <<<"$nfs_scan"; then
+  echo "NFS RPC port 111/tcp is not reachable." >&2
+  exit 1
+fi
+if ! grep -Eq '2049/tcp[[:space:]]+open' <<<"$nfs_scan"; then
+  echo "NFS service port 2049/tcp is not reachable." >&2
+  exit 1
+fi
+nfs_rpc="$(rpcinfo -p "$HOST" 2>&1)" || {
+  printf 'Remote rpcinfo failed:\n%s\n' "$nfs_rpc" >&2
+  exit 1
+}
+printf '%s\n' "$nfs_rpc"
+grep -Eq '100003[[:space:]]+3[[:space:]]+tcp[[:space:]]+2049' <<<"$nfs_rpc"
+grep -Eq '100005[[:space:]]+3[[:space:]]+tcp[[:space:]]+2049' <<<"$nfs_rpc"
+echo "PASS NFS: RPC and NFSv3 service identification"
 
-nfs_exports="$(showmount -e "$HOST")"
+nfs_exports="$(showmount -e "$HOST" 2>&1)" || {
+  printf 'NFS Export enumeration failed:\n%s\n' "$nfs_exports" >&2
+  exit 1
+}
+printf '%s\n' "$nfs_exports"
 grep -Fq "/srv/nfs/public" <<<"$nfs_exports"
 grep -Fq "/srv/nfs/legacy" <<<"$nfs_exports"
 echo "PASS NFS: exported share enumeration"
 
 mkdir -p "$tmp/nfs-public" "$tmp/nfs-legacy"
-mount -t nfs -o vers=3,proto=tcp,nolock,port=2049,mountport=2049 "$HOST:/srv/nfs/public" "$tmp/nfs-public"
-mount -t nfs -o vers=3,proto=tcp,nolock,port=2049,mountport=2049 "$HOST:/srv/nfs/legacy" "$tmp/nfs-legacy"
+mount -v -t nfs -o vers=3,proto=tcp,nolock,port=2049,mountport=2049 "$HOST:/srv/nfs/public" "$tmp/nfs-public"
+mount -v -t nfs -o vers=3,proto=tcp,nolock,port=2049,mountport=2049 "$HOST:/srv/nfs/legacy" "$tmp/nfs-legacy"
 grep -Fq "Northstar NFS public export" "$tmp/nfs-public/readme.txt"
 grep -Fq "$NFS_FLAG" "$tmp/nfs-legacy/root-only.txt"
 echo "PASS NFS: mount exports and read root-owned data exposed by no_root_squash"
