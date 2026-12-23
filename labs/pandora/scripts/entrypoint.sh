@@ -132,10 +132,40 @@ printf 'daniel:%s\n' "$DANIEL_PASSWORD" | chpasswd
 printf 'matt:%s\n' "$MATT_PASSWORD" | chpasswd
 install -d -o matt -g matt -m 0700 /home/matt/.ssh
 
+mysql_root <<SQL
+INSERT INTO tconfig (token, value)
+VALUES ('list_ACL_IPs_for_API', '127.0.0.1')
+ON DUPLICATE KEY UPDATE value=VALUES(value);
+
+INSERT INTO tusuario (
+    id_user, fullname, firstname, lastname, middlename, password,
+    comments, is_admin, language, timezone, block_size, id_skin,
+    disabled, section, data_section, not_login, metaconsole_access
+) VALUES (
+    'daniel', 'Daniel API account', 'Daniel', 'API', '',
+    MD5('${DANIEL_PASSWORD}'),
+    'API-only account used by the Pandora host check utility',
+    0, 'default', '', 20, 0, 0, 'Default', '', 1, 'advanced'
+)
+ON DUPLICATE KEY UPDATE
+    password=VALUES(password), disabled=0, not_login=1;
+
+INSERT INTO tusuario_perfil (id_usuario, id_perfil, id_grupo, assigned_by, id_policy, tags)
+SELECT 'daniel', 1, 0, 'admin', 0, ''
+WHERE NOT EXISTS (
+    SELECT 1 FROM tusuario_perfil
+    WHERE id_usuario='daniel' AND id_perfil=1 AND id_grupo=0
+);
+SQL
+
 /usr/sbin/sshd
 if [ -x /etc/init.d/pandora_server ]; then /etc/init.d/pandora_server start; fi
 /usr/sbin/snmpd -f -Lo -C -c /etc/snmp/snmpd.conf >/var/log/pandora/snmpd.log 2>&1 &
-/usr/local/bin/host_check -u daniel -p "$DANIEL_PASSWORD" >/var/log/pandora/host_check.log 2>&1 &
+setpriv --reuid=daniel --regid=daniel --init-groups env \
+    HOME=/home/daniel USER=daniel LOGNAME=daniel \
+    HOST_CHECK_INITIAL_DELAY=30 HOST_CHECK_INTERVAL=300 \
+    /usr/local/bin/host_check -u daniel -p "$DANIEL_PASSWORD" \
+    >/var/log/pandora/host_check.log 2>&1 &
 
 if [ "${1:-}" = "apache2-foreground" ]; then
     exec setpriv --no-new-privs "$@"
