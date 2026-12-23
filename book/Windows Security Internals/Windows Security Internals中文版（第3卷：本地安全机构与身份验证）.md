@@ -6399,6 +6399,10 @@ PAC（Privilege Attribute Certificate，特权属性证书）是 Windows Kerbero
 
 这些签名并不意味着每个接收方都验证所有签名。服务端通常凭服务账户密钥验证 Server Signature；KDC 使用 `krbtgt` 密钥验证相应 KDC 签名及票据签名。是否执行额外的 PAC 验证，还受服务运行上下文、协议路径和 Windows PAC 验证策略影响。PAC 中存在签名字段，与目标服务一定执行完整 KDC PAC 验证，是两件不同的事。参见 [MS-PAC：Generation of PAC Signatures](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/e64cd395-0177-48cc-9b8f-57b5f55c5afa)、[Ticket Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/76c10ef5-de76-44bf-b208-0d8750fc2edd)、[Extended KDC Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/9cf6f6ad-6b76-44b3-aefa-901aa1ff5a08)、[Server Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/a194aa34-81bd-46a0-a931-2e05b87d1098) 和 [KDC Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/3122bf00-ea87-4c3f-92a0-91c0a99f5eec)。
 
+![Kerberos PAC 四类签名的覆盖范围与密钥](./image/diagrams/kerberos-pac-signature-roles.svg)
+
+*补充示意图：四类签名保护的数据范围与密钥持有者不同；生成顺序不能互换。*
+
 ![Kerberos 票据内的 PAC 结构](./image/diagrams/kerberos-pac-structure.svg)
 
 *补充示意图：PAC 位于票据加密部分的授权数据内，各缓冲区承载不同类型的信息。图中展示逻辑层级，不是精确字节布局，也不表示所有缓冲区必须同时存在。*
@@ -6754,7 +6758,7 @@ RBCD 的一个重要差异是：前端服务账户不必设置传统协议转换
 
 `S-1-18-1` 与 `S-1-18-2` 是身份断言来源标识，不能简单理解为“已验证用户”和“未验证用户”，也不能据此判断是否执行过 S4U2proxy。它们可作为授权上下文中的 SID 被访问检查使用；资源管理员可以在适用 ACL 中据此区分由身份验证机构断言的身份与由服务断言的身份。
 
-委派一旦配置不当，就可能造成严重安全问题。尤其是在 S4U2self 与受约束委派结合使用时，服务可能代表域中的任意用户（包括特权用户）请求服务票据。为降低这一风险，可以在账户上设置 `AccountNotDelegated` UAC 标志，阻止该账户被用于委派。在图形界面中，这个选项称为“账户敏感且无法委派”。
+委派一旦配置不当，就可能造成严重安全问题。尤其是在 S4U2self 与 S4U2proxy 组合使用时，获得委派许可的服务可以代表其他用户请求后端服务票据；但这不意味着它可以绕过用户的委派限制。`AccountNotDelegated` 会在 PAC 中体现为 `USER_NOT_DELEGATED`，使该用户不能被用于委派，包括前述 RBCD 对非可转发 S4U2self 票据的例外。为降低风险，可以在账户上设置 `AccountNotDelegated` UAC 标志。在图形界面中，这个选项称为“账户敏感且无法委派”。
 
 可以使用域管理员账户在域控制器上运行以下 PowerShell 命令设置该标志：
 
@@ -6805,7 +6809,7 @@ Realm           : MINERAL.LOCAL
 | RBCD | 以接受委派的后端资源账户为主要配置对象 |
 | 无约束委派 | 采用转发用户 TGT 凭据的不同机制 |
 
-S4U2self 和 S4U2proxy 是协议交换；传统 KCD 和 RBCD 是信任模型，不能将这些名词一一对应。协议转换涉及前端已通过其他方式确认的用户身份，前端必须正确完成该身份验证，后端不能替它核实第一次业务认证是否正确。
+S4U2self 和 S4U2proxy 是协议交换；传统 KCD 和 RBCD 是信任模型，不能将这些名词一一对应。S4U2proxy 通常要求证据服务票据可转发；RBCD 另有受限例外，允许使用非可转发的 S4U2self 票据，但仅限 PAC 未标记 `USER_NOT_DELEGATED` 的非敏感用户，并且请求必须携带 RBCD 的 `PA-PAC-OPTIONS` 标志。协议转换涉及前端已通过其他方式确认的用户身份，前端必须正确完成该身份验证，后端不能替它核实第一次业务认证是否正确。
 
 在传统约束委派与 RBCD 中，KDC 是委派策略的执行者，后端资源仍是自身授权的执行者。资源侧的信任配置也不是向前端账户直接授予后端文件或数据库访问权限。委派配置、被代表用户的有效授权和应用程序自身权限需要独立管理。
 
