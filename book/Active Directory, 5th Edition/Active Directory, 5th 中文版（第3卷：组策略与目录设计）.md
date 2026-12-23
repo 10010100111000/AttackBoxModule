@@ -4,29 +4,29 @@ summary: 《Active Directory》第3卷介绍组策略的工作原理与管理方
 
 ## 第 11 章 组策略入门
 
-组策略是一个范围很广的主题，足以单独写成一本书。本书关注组策略在 Active Directory 设计和管理中的作用，不讨论工作站上每一项具体策略设置的操作细节。
+组策略涵盖用户和计算机配置、软件部署、安全设置及客户端管理等多个领域。本书聚焦组策略在 Active Directory 设计和管理中的作用，介绍策略存储、链接、筛选、处理和管理机制，不逐项讲解工作站上的具体策略设置。
 
-基于策略的管理希望达到这样的效果：管理员集中定义用户和计算机的运行环境，再由系统自动应用并强制执行。本章介绍组策略及其管理方式；第 15 章将进一步讨论如何规划组策略，以及如何设计支持策略应用的 OU 结构。
+基于策略的管理由管理员集中定义用户和计算机的运行环境，再由客户端按策略范围和处理规则自动应用。本章介绍组策略的结构与管理机制；第 15 章进一步讨论组策略规划，以及如何设计支持策略应用的 OU 结构。
 
 Active Directory 组策略具有以下特点：
 
-- 可以应用于单台计算机或单个用户，也可以链接到站点（Site）、域（Domain）和组织单位（Organizational Unit，OU）。
-- 可以针对用户或计算机，也可以根据用户组或计算机组进行筛选。
-- 可以设置配置值，并在指定条件下自动撤销这些设置。
-- 可以在用户登录和注销、计算机启动和关机时运行脚本。
-- 功能远不止限制桌面外观或锁定桌面。
+- GPO 链接到站点（Site）、域（Domain）或组织单位（Organizational Unit，OU）；用户和计算机对象根据所在位置及筛选条件应用相应策略。
+- GPO 分为计算机配置和用户配置，并可通过安全筛选限定适用的用户、计算机或安全组。
+- 注册表策略、安全设置和首选项等扩展可以配置系统行为；部分首选项支持在不再适用时移除由其创建的设置。
+- 脚本扩展可以在用户登录和注销、计算机启动和关机时执行脚本。
+- 组策略不仅控制桌面外观，还可管理安全配置、系统服务、网络设置和应用程序行为。
 
-借助组策略，管理员既可以控制工作站和服务器的行为，也可以统一管理整个组织的最终用户体验。组策略提供了数以万计的设置，涵盖屏幕保护程序超时、桌面背景、工作站电源管理等几乎所有常见配置。本章将介绍这些设置如何被应用，以及组策略在底层如何工作，但不会逐项讨论具体设置的用途。
+组策略使管理员能够统一管理工作站、服务器和用户环境。其设置涵盖屏幕保护程序超时、桌面背景、电源管理、安全选项、服务和应用程序配置。本章重点说明策略如何存储、筛选、处理和应用，不逐项罗列每个设置的用途。
 
 ### 11.1 组策略对象的功能
 
 管理组策略对象（Group Policy Object，GPO）的主要工具是组策略管理控制台（Group Policy Management Console，GPMC）。要编辑 GPO 中的具体设置，则使用组策略管理编辑器（Group Policy Management Editor，GPME）MMC 管理单元。
 
-GPMC 提供统一的管理界面，可用于管理 GPO、启动 GPME、查看策略结果集（Resultant Set of Policies，RSoP），以及将 GPO 链接到域、站点和 OU。现代 Windows Server 已包含组策略管理功能；Windows 客户端通常通过远程服务器管理工具（Remote Server Administration Tools，RSAT）的“组策略管理工具”功能安装 GPMC。Windows 10/11 可通过“可选功能”安装 RSAT，Windows Server 则可通过服务器管理器或 `Install-WindowsFeature` 添加相应功能。Windows XP、Windows Server 2003、Windows 7 和 Windows Server 2008 R2 的独立安装包及修补程序属于历史兼容资料，不应作为当前管理工作站的安装步骤。参见 [Microsoft：Group Policy Management Console](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-management-console) 和 [Install Remote Server Administration Tools](https://learn.microsoft.com/en-us/windows-server/administration/install-remote-server-administration-tools)。
+GPMC 提供统一的管理界面，用于创建和管理 GPO、启动 GPME、查看策略结果集（Resultant Set of Policies，RSoP），以及将 GPO 链接到域、站点和 OU。Windows Server 可通过服务器管理器或 `Install-WindowsFeature` 安装组策略管理功能；Windows 10/11 管理工作站通过远程服务器管理工具（Remote Server Administration Tools，RSAT）的“组策略管理工具”功能安装 GPMC，并可在“可选功能”中添加 RSAT。Windows XP、Windows Server 2003、Windows 7 和 Windows Server 2008 R2 的独立安装包及修补程序属于历史兼容资料，不用于当前管理工作站部署。参见 [Microsoft：Group Policy Management Console](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-management-console) 和 [Install Remote Server Administration Tools](https://learn.microsoft.com/en-us/windows-server/administration/install-remote-server-administration-tools)。
 
 组策略可以管理多种配置，例如注册表策略、安全设置、组策略首选项（Group Policy Preferences）、脚本、文件夹重定向及软件安装。这些类别由不同的组策略扩展支持，并非协议规定的四种固定类型。大多数注册表策略设置具有三种状态：已启用、已禁用和未配置。默认情况下，GPO 中的设置均为“未配置”；应用策略时，系统会忽略未配置的设置。因此，只有实际配置过的设置才会对目标产生影响。有些设置只需选择启用或禁用即可，另一些则需要填写多个参数，具体取决于设置本身的功能。
 
-> **警告**：启用或禁用大多数设置都很直观。但有些 GPO 设置的名称本身包含“禁用”一词，例如“禁用对某选项的访问”。这类设置容易造成理解上的混淆：启用该策略可能意味着禁用某项功能，禁用该策略反而可能允许访问。部署之前，应先确认设置实际控制的行为，不要只根据名称判断。
+策略状态表示该设置是否由 GPO 配置，不直接描述最终功能状态。设置名称包含“禁用”时，启用该策略会执行其定义的禁用行为；将策略设为“已禁用”则不应用这项禁用规则。解释或部署设置时，应根据该设置的实际定义判断最终行为，而不是只根据名称中的“启用”或“禁用”字样推断。
 
 GPO 可以对 Active Directory 中的计算机和用户应用大量更改。这些设置在 GPME 中分为“策略”和“首选项”两大类，并分别归入“计算机配置”和“用户配置”。两类配置下的项目并不完全相同，因为适用于用户的设置与适用于计算机的设置有所区别。
 
@@ -51,13 +51,11 @@ ADMX Migrator 是早期用于辅助转换自定义 ADM 文件和创建 ADMX 文�
 
 创建中央存储时，应在域 SYSVOL 的 Policies 目录下创建 `PolicyDefinitions` 文件夹。例如，域名为 `mycorp.com` 时，路径为 `\\mycorp.com\SYSVOL\mycorp.com\Policies\PolicyDefinitions`。
 
-1. 在 SYSVOL 的 policies 子文件夹中创建一个名为 *PolicyDefinitions* 的文件夹。例如，如果你的域名为 *mycorp.com*，则应在 *\\mycorp.com\sysvol\mycorp.com\policies\* 下创建 *PolicyDefinitions*。
+1. 在域 SYSVOL 的 `Policies` 目录下创建 `PolicyDefinitions` 文件夹。例如，域名为 `mycorp.com` 时，路径为 `\\mycorp.com\SYSVOL\mycorp.com\Policies\PolicyDefinitions`。
 
-2. 将 *%SystemRoot%\PolicyDefinitions* 文件夹的内容复制到你在步骤 1 中创建的 *PolicyDefinitions* 文件夹中。你应从具有最新版 Windows 和最新附带 Service Pack 的计算机上获取 *PolicyDefinitions* 文件夹的内容。
+2. 将管理工作站 `C:\Windows\PolicyDefinitions` 中的 ADMX 文件及其对应语言目录中的 ADML 文件复制到中央存储。ADMX 与 ADML 必须来自配套模板版本；不要混用不同版本的定义文件和语言资源文件。部署前应在暂存目录中检查模板集合，并确认 GPMC 能正常读取。
 
-   > **注意**：只应使用与 Windows 和 Windows Server 版本对应的组策略工具。例如，如果你使用的是 Windows Server 2012 组策略工具，请不要尝试使用 Windows Server 2008 组策略工具编辑策略。不同版本之间的 ADMX 文件格式存在不兼容性。
-
-3. 重新启动已经打开的 GPMC/GPME。工具会在重新启动后读取中央存储中的 ADMX/ADML 文件。
+3. 重新启动 GPMC/GPME，使管理工具重新读取中央存储中的 ADMX/ADML 文件。
 
 Windows Vista / Windows Server 2008 及更高版本支持 ADMX/ADML；Windows XP 和 Windows Server 2003 时代的旧版管理工具不支持中央存储。Windows 10 及更新版本适合用于现代组策略管理，但必须保证管理工作站使用的模板版本与目标策略和应用程序相匹配。
 
@@ -75,15 +73,15 @@ Windows Vista / Windows Server 2008 及更高版本支持 ADMX/ADML；Windows XP
 
 正常创建的域 GPO 具有对应的 GPC 和 GPT。GPC 中的 gPCFileSysPath 指向 SYSVOL 下的配套目录；GPT 包含 GPT.INI 及适用的 Machine、User 策略数据。Registry.pol、脚本文件、安全配置和各扩展的数据具有各自的格式。软件安装包可以位于扩展指定的其他文件共享，不必把安装程序本体复制进 SYSVOL。某个扩展尚未配置时，其数据文件可以不存在；整个 GPT 缺失则需要检查 GPO 创建或复制状态，而不能视为完整 GPO 的正常形式。
 
-> **注意**：第三方开发者可以通过整合不在常规的组策略模板( Group Policy Template ,GPT)位置中的选项来扩展组策略对象( Group Policy Object ,GPO)。
+第三方组策略扩展（Client-Side Extension，CSE）可以将自身的配置数据保存在 GPT 之外的存储位置。GPC 中的扩展注册信息用于标识需要处理相应策略的扩展；具体数据格式、存储位置和客户端处理方式由扩展实现定义。
 
 GPO 对象本身作为 `groupPolicyContainer` 类的实例，保存在 Active Directory 中位于以下位置的单个容器内：`CN=Policies,CN=System,dc=mycorp,dc=com`。
 
-通过称为链接( Linking )的过程，GPO 与树中要应用组策略( Group Policy )的位置相关联。换句话说，一个对象可以链接到树中的多个位置，这解释了一个 GPO 如何能够根据需要应用到任意数量的组织单位( Organizational Unit ,OU)、站点( Site )或域( Domain )。
+GPO 通过链接（Linking）关联到站点、域或 OU。一个 GPO 可以同时链接到多个位置；同一个位置也可以链接多个 GPO。链接只建立策略与目录范围之间的关联，不会把 GPO 对象移动到该站点、域或 OU 的目录层次中。
 
-让我们考虑 `groupPolicyContainer` 类对象本身。请查看图 11-1；我们使用 ADSI Edit 来显示策略容器( Policies Container )及其子项的视图。在这里您可以看到许多 `groupPolicyContainer` 对象，其 `cn` 字段显示为 GUID。这些对象的 `displayName` 属性包含 Active Directory 管理员在使用常规工具查看这些对象时会看到的名称。每个 GPC 还包含 gPCFileSysPath 属性，通常为指向对应 GPT 目录的 UNC 路径。此处 cn 中的 GPO GUID 是两部分使用的关联标识，不应直接与该目录对象的 objectGUID 混同。
+图 11-1 使用 ADSI Edit 展示 `CN=Policies,CN=System` 容器及其子项。每个 `groupPolicyContainer` 对象的 `cn` 属性保存 GPO GUID，`displayName` 保存管理界面显示的名称，`gPCFileSysPath` 保存对应 GPT 目录的 UNC 路径。`cn` 中的 GPO GUID 用于关联 GPC 与 GPT，不等同于该目录对象自身的 `objectGUID`。
 
-如果您在默认安装中查看策略容器，您只会找到两个子项。这些子项对应于默认域策略( Default Domain Policy )和默认域控制器策略( Default Domain Controllers Policy )，这是系统在安装时自动创建的唯一 GPO。这些 GPO 在所有域中都有固定名称：
+新建域的 `CN=Policies,CN=System` 容器默认包含两个 GPO：默认域策略（Default Domain Policy）和默认域控制器策略（Default Domain Controllers Policy）。二者使用固定的 GPO GUID：
 
 - *{31B2F340-016D-11D2-945F-00C04FB984F9}* 始终是默认域策略。
 - *{6AC1786C-016F-11D2-945F-00C04fB984F9}* 始终是默认域控制器策略。
@@ -120,7 +118,7 @@ GPO 与 OU 之间的链接、GPC 目录对象以及 GPT 文件目录不是同一
 
 GPC 的 versionNumber 与 GPT.INI 中的 Version 各自使用一个 32 位组合版本值：高 16 位为用户配置版本，低 16 位为计算机配置版本。假设用户版本为 3、计算机版本为 7，则组合值为 3 × 65536 + 7，即 196615（0x00030007）。修改用户配置后，按协议更新相应的用户版本部分，例如变为 4，而计算机版本仍为 7，组合值为 262151（0x00040007）。
 
-这两个数据位置的组合值与客户端在本地维护的历史版本状态不是同一个字段。管理工具更新策略时，需要协调目录侧和文件侧的修改及版本变化。由于 AD 复制与 SYSVOL 文件复制独立进行，短时间内不同 DC 可能呈现不同版本，甚至在同一 DC 上观察到目录侧与文件侧不一致。版本一致有助于判断复制与刷新状态，但不能单凭版本相同证明所有文件内容及访问权限均正确。
+GPC 的 `versionNumber` 与 GPT 的 `GPT.INI` 版本值分别保存在目录和 SYSVOL 中；客户端本地缓存的历史版本状态是另一项数据。管理工具更新 GPO 时，必须协调两侧的版本变化。AD 目录复制与 SYSVOL 文件复制彼此独立，复制收敛前不同 DC 可能报告不同版本，同一 DC 上也可能暂时出现 GPC 与 GPT 版本不一致。两侧版本一致是检查复制状态的依据之一，但不能单凭版本相同证明文件内容和访问权限均正确。
 
 排查 GPO 时，除了确认 GPC 是否存在，还应确认对应 GPT 可访问、两侧版本、实际使用的 DC 及 SYSVOL 副本是否健康。单独修复一侧或反复请求客户端刷新，不一定能够解决另一侧的复制问题。
 
@@ -128,9 +126,9 @@ GPC 的 versionNumber 与 GPT.INI 中的 Version 各自使用一个 32 位组合
 
 ##### 组策略( Group Policy )复制
 
-长期以来，SYSVOL 容器一直使用 NT 文件复制服务( NT File Replication Service ,NTFRS)进行复制，而该服务可以执行文件共享的多主复制。然而，NTFRS 向来不以灵活性见长，在某些情况下甚至也不以可靠性见长。因此，Windows Server 2008 引入了使用一种新的文件和文件夹复制技术（称为分布式文件系统复制( Distributed File System Replication ,DFS-R)）来复制 Sysvol 文件夹层次结构的功能。DFS-R 的功能得到了大幅增强，可靠性也高得多。对于仍使用 FRS 的历史域，应按照受支持的迁移流程改用 DFSR。Windows Server 2019 及后续版本的常规域控制器提升要求域已经迁移 SYSVOL 到 DFSR；FRS 不是现代 AD DS 新部署的可选复制方案。关于 SYSVOL 从 FRS 迁移到 DFSR 的前提、状态和步骤，请参阅 [Microsoft：Migrate SYSVOL replication from FRS to DFS Replication](https://learn.microsoft.com/en-us/windows-server/storage/dfs-replication/migrate-sysvol-to-dfsr)。
+早期 Active Directory 域使用文件复制服务（File Replication Service，FRS）复制 SYSVOL。Windows Server 2008 引入了基于分布式文件系统复制（Distributed File System Replication，DFSR）的 SYSVOL 复制机制。DFSR 是现代域控制器的 SYSVOL 复制方式；仍使用 FRS 的旧域必须按 Microsoft 的迁移流程转换到 DFSR。Windows Server 2019 及后续版本的域控制器提升要求域已完成 SYSVOL 的 DFSR 迁移，不能在仍使用 FRS 的域中直接部署这些版本的 DC。迁移前提、状态和步骤见 [Microsoft：Migrate SYSVOL replication from FRS to DFS Replication](https://learn.microsoft.com/en-us/windows-server/storage/dfs-replication/migrate-sysvol-to-dfsr)。
 
-从 Windows Server 2008 域功能级别( Domain Functional Level )开始构建的域会自动使用 DFS-R 来复制 Sysvol 容器，但在更低功能级别升级或构建的域将继续使用 NTFRS。为了将 Sysvol 迁移到 DFS-R 复制，相关域必须处于 Windows Server 2008 或更高域功能级别。要迁移到 DFS-R，可使用 *dfsrmig* 实用工具。
+在 Windows Server 2008 域功能级别及更高版本中创建的新域使用 DFSR 复制 SYSVOL。由较低域功能级别升级而来的旧域可以继续使用 FRS，直到管理员执行 SYSVOL 迁移。迁移要求域功能级别达到 Windows Server 2008 或更高版本，并使用 `dfsrmig` 管理迁移状态。
 
 SYSVOL 从 FRS 迁移到 DFSR 是一个有明确状态的域级迁移过程。Microsoft 的迁移指南详细说明了前提条件、全局迁移状态、各阶段的检查方式以及回退边界。这里概述迁移阶段，具体执行前应先阅读 [Microsoft：SYSVOL replication migration guide](https://learn.microsoft.com/en-us/windows-server/storage/dfs-replication/migrate-sysvol-to-dfsr) 和 [dfsrmig 命令参考](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dfsrmig)。概括而言，迁移过程分为四个阶段：
 
@@ -145,7 +143,7 @@ SYSVOL 从 FRS 迁移到 DFSR 是一个有明确状态的域级迁移过程。Mi
 
 进入已消除状态后，用于复制 Sysvol 的 NTFRS 设置会被移除，旧的 *Sysvol* 文件夹也会从文件系统中删除。至此，将 Sysvol 迁移到 DFS-R 复制的工作即告完成。
 
-> **注意**：在第 4 步之前的任何时刻，你都可以回滚一步或一直回滚到第 1 步。然而，一旦进入已消除状态，就无法回滚到 NTFRS。
+在进入“已消除（Eliminated）”状态之前，迁移可以按阶段回退到较早状态；进入该状态后，FRS 已被移除，`dfsrmig` 不再支持回退到 FRS。迁移前应确认所有 DC 已完成 DFSR 复制并达到目标状态，再推进到最终阶段。
 
 ### 11.2 组策略的工作原理
 
