@@ -26,9 +26,6 @@ for attempt in $(seq 1 40); do
 done
 pg_isready -h 127.0.0.1 -p 5432
 
-log "starting rsyslog for the original Consul syslog integration"
-service rsyslog start
-pgrep -x rsyslogd >/dev/null
 
 role_exists="$(runuser -u postgres -- psql -XAtqc "SELECT 1 FROM pg_roles WHERE rolname='$DB_USER'")"
 if [[ "$role_exists" != "1" ]]; then
