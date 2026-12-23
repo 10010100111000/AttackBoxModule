@@ -99,6 +99,8 @@ def main() -> None:
     require("ZM_TAG=1.37.63" in dockerfile and "MOTIONEYE_TAG=0.43.1b4" in dockerfile, "vulnerable application versions")
     require("MOTION_TAG=release-4.7.1" in dockerfile, "Motion version")
     require("setcap cap_net_raw=eip /usr/bin/tcpdump" in dockerfile, "tcpdump capability")
+    require("fdisk v4l-utils" in dockerfile, "MotionEye runtime utilities")
+    require("cctv-zoneminder-runner" in dockerfile, "database-gated ZoneMinder startup")
     require("EXPOSE 22 80" in dockerfile, "public service boundary")
     require("groupadd --gid 2000 mark" in dockerfile and "useradd --uid 2000 --gid 2000" in dockerfile, "mark account ID")
     require("groupadd --gid 2001 sa_mark" in dockerfile and "useradd --uid 2001 --gid 2001" in dockerfile, "sa_mark account ID")
@@ -114,6 +116,7 @@ def main() -> None:
     require("Archived maintenance review" in seed_sql and "Migration Review" in seed_sql, "archived and visible event fixtures")
     require("INSERT INTO Events_Tags" in seed_sql, "removetag SQLi tag fixture")
     require("INSERT INTO Event_Data" in seed_sql, "hidden event-data Web Flag")
+    require("`Groups` = 'Edit'" in seed_sql, "quoted MySQL reserved user column")
 
     seed_motion = read("labs/cctv/scripts/seed-motioneye.py")
     require('"picture_output": False' in seed_motion and '"picture_output_motion": False' in seed_motion and '"@manual_snapshots": True' in seed_motion, "manual snapshot mode")
@@ -124,6 +127,7 @@ def main() -> None:
     require('PROTOCOL_PASSWORD="X1l9fx1ZjS7RZb"' in supervisor, "live maintenance protocol credential")
     require("[program:protocol-server]" in supervisor and "[program:protocol-client]" in supervisor, "live protocol peers")
     require("[program:motioneye]" in supervisor and "[program:camera-publisher]" in supervisor, "live camera services")
+    require("cctv-zoneminder-runner" in supervisor, "ZoneMinder waits for database initialization")
 
     source = json.loads((LAB / "source-lock.json").read_text(encoding="utf-8"))
     require(source["components"]["zoneminder"]["version"] == "1.37.63", "ZoneMinder source lock")
