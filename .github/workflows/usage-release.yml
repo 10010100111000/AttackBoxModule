@@ -22,7 +22,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: usage-flag-release-${{ inputs.version || '0.1.0' }}
+  group: usage-flag-release-${{ inputs.version || '0.1.0' }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
