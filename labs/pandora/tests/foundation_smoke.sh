@@ -66,7 +66,12 @@ api_output="$(docker exec "$container" curl -fsS "http://127.0.0.1/pandora_conso
 for agent in pandora-core edge-router-01 db-prod-01; do
   printf '%s' "$api_output" | grep -F "$agent" >/dev/null
 done
-docker exec "$container" sh -lc 'password="$(cat /etc/pandora/daniel-password)"; exec setpriv --reuid=daniel --regid=daniel --init-groups env HOME=/home/daniel /usr/local/bin/host_check -u daniel -p "$password"'
+set +e
+docker exec "$container" sh -lc 'password="$(cat /etc/pandora/daniel-password)"; exec setpriv --reuid=daniel --regid=daniel --init-groups env HOME=/home/daniel timeout 3s /usr/local/bin/host_check -u daniel -p "$password"' > "$tmp/host-check.out" 2>&1
+host_check_status=$?
+set -e
+test "$host_check_status" -eq 124
+grep -F 'PandoraFMS host check utility' "$tmp/host-check.out"
 docker exec "$container" test -s /home/daniel/.host_check
 for agent in pandora-core edge-router-01 db-prod-01; do
   docker exec "$container" grep -F "$agent" /home/daniel/.host_check >/dev/null
