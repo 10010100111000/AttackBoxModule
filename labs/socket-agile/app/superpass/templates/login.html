@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Sign in — Superpass{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-aside"><p class="eyebrow">WELCOME BACK</p><h1>Your vault<br>is waiting.</h1><p>Sign in to review the passwords you have saved.</p></div>
+  <form class="auth-card" method="post">
+    <h2>Sign in</h2><p class="form-intro">Use your Superpass account details.</p>
+    <label for="username">Username</label><input id="username" name="username" value="{{ username|default('') }}" autocomplete="username" required>
+    <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+    <button class="button primary full" type="submit" name="submit">Sign in</button>
+    <p class="form-switch">New here? <a href="/account/register">Create an account</a></p>
+  </form>
+</section>
+{% endblock %}

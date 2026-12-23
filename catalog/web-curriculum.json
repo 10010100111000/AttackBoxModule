@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-12-23",
-  "main_snapshot_commit": "50a381f2d69a2bb6d6c9f65047ce3b4f3f2becc1",
+  "updated_on": "2026-12-24",
+  "main_snapshot_commit": "7aaed36f9f5b67cdc9197f175e835e81620bf68d",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2194,6 +2194,59 @@
       "e2e_ci_type": "dedicated_lab_segmented"
     },
     {
+      "id": "htb-cozyhosting",
+      "path": "labs/htb-cozyhosting",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "auth_session",
+      "secondary_categories": [
+        "command_injection",
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "auth_session.session-hijacking",
+        "command_injection.basic-rce",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "auth_session.session-hijacking",
+        "command_injection.basic-rce",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://0xdf.gitlab.io/2024/03/02/htb-cozyhosting.html",
+      "note": "PR #399 最终提交 Run #140 完整通过：全新目标构建/启动、桌面与移动端 Playwright、原版 13 张 JAR 图片资源、ECharts/通知菜单、Actuator 会话披露与 kanderson 接管、TTP Web 维护记录 Flag、Bash 命令注入、JAR/数据库凭据提取、bcrypt 离线恢复、SSH josh/User Flag、sudo SSH ProxyCommand/Root Flag，以及 PostgreSQL/会话/维护记录重启持久性。三道累计 Challenge 独立起步；Web Flag 为 TTP 教学扩展，原版仅 User/Root。 GHCR 已发布：ghcr.io/10010100111000/attackbox-labs:htb-cozyhosting-v1.0.0；不可变标签 htb-cozyhosting-sha-b3e270d06362；digest sha256:35a750a3e33057767bf4472d6c6e1eab398be6a7a8cea09d970092c3761ab754。",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04, nginx, Java 17, Spring Boot 3.0.2, Spring Session JDBC, Actuator, PostgreSQL 14, OpenSSH",
+        "initial_discovery": "公开 Cozy Hosting 网站及可访问的 Spring Boot Actuator 端点",
+        "key_constraint_or_mechanism": "公开 Sessions actuator 暴露 kanderson 的活动会话；/executessh 对 username 只拒绝空白字符却将其拼入 Bash 命令；JAR 中的 PostgreSQL 凭据与 bcrypt 哈希联动到 josh；sudo SSH ProxyCommand 形成 Root 边界",
+        "attack_path": "Actuator session hijack -> authenticated admin workspace / Web checkpoint -> username Bash command injection as app -> JAR configuration / PostgreSQL hash -> offline bcrypt recovery -> SSH josh / User Flag -> sudo SSH ProxyCommand / Root Flag",
+        "incremental_learning_value": "把真实 Spring Session 会话劫持、过滤上下文中的 Bash 命令注入、JAR 配置与数据库凭据分析、bcrypt 离线恢复、SSH 凭据复用和 sudo ProxyCommand 本地执行边界串成一条累计路径；不是单纯的 Spring Actuator 信息枚举或泛化命令注入。",
+        "confidence": "single_target_cumulative_web_user_root_player_e2e_and_restart_persistence_passed"
+      },
+      "skill_mapping_stage": "single_target_cumulative_web_user_root_player_e2e_and_restart_persistence_passed",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/cozyhosting-e2e.yml",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "challenges/cozyhosting-web/云端主机管理控制台.md",
+        "challenges/cozyhosting-user/维护服务账户.md",
+        "challenges/cozyhosting-root/远程维护权限.md"
+      ],
+      "challenge_categories": {
+        "challenges/cozyhosting-web/云端主机管理控制台.md": "Web Security",
+        "challenges/cozyhosting-user/维护服务账户.md": "Linux Fundamentals",
+        "challenges/cozyhosting-root/远程维护权限.md": "Linux Privilege Escalation"
+      },
+      "source_lock": "labs/htb-cozyhosting/SOURCE-LOCK.md",
+      "source_url": "https://www.hackthebox.com/machines/cozyhosting",
+      "writeup_url": "https://0xdf.gitlab.io/2024/03/02/htb-cozyhosting.html",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51293785154",
+      "e2e_ci_commit": "0db779b8efff4449c76b218d4b5cebab8c8f5a77"
+    },
+    {
       "id": "htb-headless",
       "path": "labs/htb-headless",
       "track": "web",
@@ -2230,6 +2283,56 @@
       "e2e_ci_workflow": ".github/workflows/headless-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223",
       "e2e_ci_commit": "b1004d5fd83de69c7e63e269112ea7ced57a95fb"
+    },
+    {
+      "id": "htb-time",
+      "path": "labs/htb-time",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "deserialization",
+      "secondary_categories": [
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "deserialization.unsafe-parse",
+        "deserialization.dependency-gadget",
+        "deserialization.restricted-gadget-chain",
+        "deserialization.language-variants",
+        "information_disclosure.verbose-errors"
+      ],
+      "implemented_skills": [
+        "deserialization.unsafe-parse",
+        "deserialization.dependency-gadget",
+        "deserialization.restricted-gadget-chain",
+        "deserialization.language-variants",
+        "information_disclosure.verbose-errors"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049",
+      "note": "HTB Time 按用户决定仅交付 Web Security：真实 PHP → JRuby → Jackson 默认多态类型处理，readValue 后再 writeValueAsString，触发 Logback DriverManagerConnectionSource getter 与 H2 INIT=RUNSCRIPT；独立外部玩家取得 pericles UID 1000 并读取唯一 Web Flag。Root/systemd 阶段明确不制作，不增加 SSH/User/Root Challenge，不修改 Worker。",
+      "variant_profile": {
+        "technology": "Ubuntu 20.04, Apache 2.4.41, PHP, JRuby 9.2.13.0, OpenJDK 8, Jackson 2.9.8, Logback Core 1.3.0-alpha5, H2 1.4.199",
+        "initial_discovery": "直接访问 IP:80 的 Online JSON Beautifier & Validator；无需 VHost 或 hosts 映射。",
+        "key_constraint_or_mechanism": "Jackson enableDefaultTyping 处理不可信 JSON；第二次 writeValueAsString 触发 Logback DriverManagerConnectionSource 的连接 Getter；H2 INIT=RUNSCRIPT 获取 SQL 并执行 Java Alias。",
+        "attack_path": "JSON Validate 异常识别 Jackson -> 多态类型反序列化 -> 二次序列化触发 Logback Getter -> H2 SQL/Java Alias -> pericles Web Flag",
+        "incremental_learning_value": "一条独立 Web 利用链覆盖 Jackson 多态反序列化、反序列化后对象再序列化的 Getter 副作用、真实依赖 Gadget 和 PHP/JRuby/Java 跨语言边界；不包含 SSH、Linux User 或 Root 提权。",
+        "confidence": "Independent external attacker E2E passed in run 51078664763; exact User Flag, remote SQL fetch, pericles identity and non-writable webroot were asserted."
+      },
+      "skill_mapping_stage": "jackson_polymorphic_read_then_write_logback_h2_getter_side_effect_pericles_web_flag_e2e_passed",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/time-web.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049",
+      "e2e_ci_commit": "12e92c9f50d5dc70fb55c8cc9792d5f638ec55c1",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "challenges/time-web/在线 JSON 验证服务.md"
+      ],
+      "challenge_categories": {
+        "challenges/time-web/在线 JSON 验证服务.md": "Web Security"
+      },
+      "source_lock": "labs/htb-time/SOURCE-LOCK.md",
+      "source_url": "https://www.hackthebox.com/machines/time",
+      "writeup_url": "https://0xdf.gitlab.io/2021/04/03/htb-time.html"
     },
     {
       "id": "imagery",
@@ -2702,6 +2805,56 @@
       "post_restart_pids": 32
     },
     {
+      "id": "networked",
+      "path": "labs/networked",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "file_upload",
+      "secondary_categories": [
+        "information_disclosure",
+        "command_injection"
+      ],
+      "validated_skills": [
+        "file_upload.extension-bypass",
+        "file_upload.parser-mismatch",
+        "file_upload.polyglot",
+        "information_disclosure.backup-files",
+        "command_injection.basic-rce"
+      ],
+      "implemented_skills": [
+        "file_upload.extension-bypass",
+        "file_upload.parser-mismatch",
+        "file_upload.polyglot",
+        "information_disclosure.backup-files",
+        "command_injection.basic-rce"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551",
+      "note": "HTB Networked 0.1.0 is merged to main and published to GHCR. Main-branch browser normal upload/gallery acceptance and one uninterrupted external-player Web -> apache -> guly cron -> sudo/ifup -> root E2E passed. Three Flags match the release Manifest and integrated Challenge. Web Flag is an additional TryToPwn checkpoint, not an original HTB Flag.",
+      "variant_profile": {
+        "technology": "CentOS 7.9.2009, Apache 2.4.6, PHP 5.4.16, OpenSSH 7.4p1, cronie, initscripts/network-scripts",
+        "initial_discovery": "HTTP FaceMash homepage, unlinked upload/gallery pages and public source archive",
+        "key_constraint_or_mechanism": "Original unanchored AddHandler php5-script .php compatibility rule executes .php.gif uploads; cron filename shell injection; sudo changename.sh PROXY_METHOD config injection through real /sbin/ifup",
+        "attack_path": "Public backup archive -> GIF/PHP upload -> apache Web Flag -> guly cron filename injection -> User Flag -> sudo changename.sh -> ifup -> Root Flag",
+        "incremental_learning_value": "One continuous, realistic chain combining source disclosure, file upload parser/handler mismatch, scheduled filename handling and legacy network-scripts configuration loading",
+        "confidence": "Main-branch browser acceptance, exact Web/User/Root Manifest Flag checks, native CentOS Cronie and initscripts ifup path all passed."
+      },
+      "skill_mapping_stage": "full_chain_web_user_root_e2e_passed",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/networked-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551",
+      "e2e_ci_commit": "b1791bbcf58aa8dce2c6323b7ef136ebb66f822f",
+      "challenge_path": "challenges/networked/Networked.md",
+      "source_lock": "labs/networked/source-lock.json",
+      "name": "Networked",
+      "title": "Networked",
+      "slug": "networked",
+      "machine_name": "Networked",
+      "source_url": "https://www.hackthebox.com/machines/networked",
+      "writeup_url": "https://0xdf.gitlab.io/2019/11/16/htb-networked.html",
+      "e2e_ci_type": "dedicated_lab_full_chain"
+    },
+    {
       "id": "nibbles",
       "path": "labs/nibbles",
       "track": "web",
@@ -3035,6 +3188,53 @@
       "image_size_bytes": 434039205,
       "runtime_memory_mib": 423.2,
       "runtime_pids": 198
+    },
+    {
+      "id": "pc",
+      "path": "labs/pc",
+      "track": "web",
+      "provisional_difficulty": "easy",
+      "primary_category": "api_testing",
+      "secondary_categories": [
+        "sqli",
+        "service_pivot",
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "api_testing.api-recon",
+        "sqli.union",
+        "sqli.db-enumeration",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "api_testing.api-recon",
+        "sqli.union",
+        "sqli.db-enumeration",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "Dedicated external player E2E passed on 2026-12-22: Docker build, first-start health, loopback-only pyLoad/ClickNLoad, graceful restart and idempotent SQLite Seed, gRPC reflection/business flow, JWT metadata auth, SQLite UNION table/credential enumeration, SSH User Flag, direct Root Flag permission boundary, real SSH local forwarding, upstream pyLoad 0.5.0b3.dev30 CVE-2023-0297 and exact Root Flag. Image size: 96,945,322 bytes.",
+      "note": "HTB PC single-container reconstruction: Python 3.10, OpenSSH (port 22, user sau), Python gRPC SimpleApp (port 50051, reflection enabled, JWT trailing metadata auth, SQLite with intentional integer SQL injection in getInfo), and upstream pyload-ng==0.5.0b3.dev30 bound strictly to loopback (127.0.0.1:8000, ClickNLoad 127.0.0.1:9666 with extern=False). Two versioned Flags and two standalone cumulative Challenges. Full external player E2E and container restart pass.",
+      "variant_profile": {
+        "technology": "python:3.10-slim-bookworm, OpenSSH, Python gRPC (SimpleApp + reflection), SQLite, PyJWT, pyload-ng 0.5.0b3.dev30 (upstream)",
+        "initial_discovery": "Ports 22/50051; plaintext HTTP/2 gRPC reflection exposing SimpleApp",
+        "key_constraint_or_mechanism": "JWT trailing metadata authentication + unparameterized integer SQLite query in SimpleApp.getInfo + loopback-only pyLoad 0.5.0b3.dev30 (extern=False on ClickNLoad)",
+        "attack_path": "gRPC reflection -> Register/Login (JWT trailer) -> SQLite UNION injection in getInfo -> SSH sau (user.txt) -> loopback pyLoad 0.5.0b3.dev30 CVE-2023-0297 (root.txt)",
+        "incremental_learning_value": "First gRPC-first entry lab in the curriculum paired with SQLite UNION injection and loopback-only pyLoad code evaluation escalation.",
+        "confidence": "full_chain_e2e_verified"
+      },
+      "skill_mapping_stage": "single_instance_full_chain_e2e_verified",
+      "e2e_ci_status": "passed",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "pc-user",
+        "pc-root"
+      ],
+      "e2e_ci_workflow": ".github/workflows/pc-e2e.yml",
+      "e2e_ci_commit": "d2f02e4482c39de03c3d3f45fd54ffda4ff719a3",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51057913891"
     },
     {
       "id": "pebbles",
@@ -3431,6 +3631,48 @@
       }
     },
     {
+      "id": "quackerjack",
+      "path": "labs/quackerjack",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "sqli",
+      "secondary_categories": [
+        "information_disclosure",
+        "command_injection"
+      ],
+      "validated_skills": [
+        "sqli.union",
+        "information_disclosure.chain-credential",
+        "command_injection.basic-rce"
+      ],
+      "implemented_skills": [
+        "sqli.union",
+        "sqli.db-enumeration",
+        "information_disclosure.chain-credential",
+        "command_injection.basic-rce"
+      ],
+      "lab_ci_status": "partial",
+      "e2e_ci_status": "pending",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "e2e_ci_workflow": ".github/workflows/quackerjack-build.yml",
+      "challenge_slugs": [
+        "quackerjack-web",
+        "quackerjack"
+      ],
+      "source_lock": "labs/quackerjack/source-lock.json",
+      "image_slug": "quackerjack",
+      "skill_mapping_stage": "Canonical path: unauthenticated SQLi -> recovered administrator credential -> authenticated search.crud.php nodeId command injection (CVE-2020-10879) -> apache -> SUID find -> root. CI #41 verifies the missing Routers path required by the public PoC; CI #42 verifies PHP exec() is enabled and not listed in disable_functions. Runtime nodeId command execution and the external player-path Root chain remain unverified.",
+      "note": "OffSec Proving Grounds Quackerjack reconstruction using the pinned rConfig v3 application and CentOS 7 package baseline. Historical CI #27–#29 verified SQLi -> administrator login -> alternate template RCE as apache, followed by container-side User/Root reads. CI #36–#38 additionally verified CVE-2020-10879 source structure and ordinary authenticated search-route reachability, but did not execute nodeId as a command. CI #41 additionally confirms the public PoC's key runtime precondition: category id 2 maps to Routers and /home/rconfig/data/Routers is absent, so the original find command fails into the PoC's OR branch. CI #42 confirms PHP exec() is available and not disabled in the pinned PHP configuration; the Apache virtual host adds no disable_functions override. These are infrastructure-precondition checks, not direct nodeId execution proof, the TTP-only Web checkpoint through the original Snippets edit interface, all 23 seeded navigation pages, the connection-template manager, and the anonymous FTP dead end. The nodes table remains empty rather than inventing network devices. The five default YAML template assets are exact byte-for-byte copies from the pinned official rConfig v3 application source commit; their Git blob SHAs are recorded in source-lock.json. The pinned source also contains unauthenticated Administrator account creation (CVE-2020-13638); this is preserved as an alternative entry point, not substituted for the canonical SQLi/credential/CVE-2020-10879 path. The same rConfig 3.9.4 source also retains CVE-2020-12259 reflected XSS and CVE-2023-39108/39109 compare-path SSRF and CVE-2023-39110 file-path SSRF; these are documented alternative surfaces, not required by the canonical player path. Release review also found the original Archive Logs handler's CVE-2019-19509 command injection. Its normal action calls sudo -u apache zip. The historical installer adds broad Apache sudoers rules (CVE-2019-19585), but a target-specific Quackerjack writeup reports that `sudo -l` requires a password. The image includes sudo and zip but grants Apache no NOPASSWD sudo rights; the Archive Logs action is not expected to succeed, matching the observed target privilege state.",
+      "variant_profile": {
+        "technology": "CentOS 7.7.1908 package baseline, Apache httpd 2.4.6, PHP 5.4.16, rConfig 3.9.4, MariaDB 10.3.23, Samba 4.10.4, vsftpd 3.0.2, OpenSSH 7.4p1, rpcbind 0.2.0",
+        "initial_discovery": "TCP 21, 22, 80, 111, 139, 445, 3306 and 8081; direct-IP HTTPS rConfig login on TCP/8081.",
+        "key_constraint_or_mechanism": "Unauthenticated CVE-2020-10220 UNION SQL injection in commands.inc.php searchColumn, weak MD5 administrator credential, authenticated CVE-2020-10879 command injection in search.crud.php nodeId, and SUID /usr/bin/find.",
+        "attack_path": "Service enumeration -> SQLi -> administrator hash recovery and password cracking -> rConfig login -> authenticated search.crud.php nodeId command injection (CVE-2020-10879) -> apache shell -> User -> SUID find -> Root.",
+        "incremental_learning_value": "A real legacy network-configuration management application with its original PHP pages and business features. Combines identifier-position SQLi, credential chaining, authenticated shell command injection and Unix SUID escalation. Anonymous FTP login is a deliberate dead end; the original nodes table remains empty.",
+        "confidence": "Historical CI #27–#29 verified the pinned build, healthcheck, ordinary rConfig navigation, five official template assets, template manager, Snippets Web checkpoint, SQLi credential recovery, admin authentication, the alternate CVE-2020-10221 template RCE, container-side User/Root Flag reads, and the FTP dead end. CI #36–#38 additionally verified that the pinned image retains the original CVE-2020-10879 source structure and that an authenticated administrator session can reach search.crud.php and receive the ordinary JSON response. This is route/source validation only: no nodeId command was executed, so it is not runtime RCE proof. The historical User/Root checks used docker exec and are not accepted as external player-path evidence. CI #41 additionally verifies category id 2 is Routers, /home/rconfig/data/Routers is absent, the nodes table is empty, and SUID find remains present. The public PoC's OR branch depends on the missing directory causing find to fail. PHP exec() availability is now an explicit CI assertion. This confirms the published exploit's infrastructure preconditions, but does not replace a direct runtime nodeId execution test. CI #42 additionally confirms PHP exec() is available and not disabled in the pinned PHP configuration. The Apache virtual host adds no disable_functions override. This closes the PHP execution-availability prerequisite, but does not directly exercise nodeId command injection."
+      }
+    },
+    {
       "id": "race",
       "path": "labs/race",
       "track": "web",
@@ -3616,6 +3858,47 @@
       "e2e_ci_commit": "a0c0a130161b29a408710cffe332421374fb85ce"
     },
     {
+      "id": "shoppy",
+      "path": "labs/shoppy",
+      "track": "web",
+      "provisional_difficulty": "easy",
+      "primary_category": "nosql",
+      "secondary_categories": [
+        "auth_session",
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "nosql.syntax-injection",
+        "auth_session.login-bypass",
+        "information_disclosure.authenticated-private-resource"
+      ],
+      "implemented_skills": [
+        "nosql.syntax-injection",
+        "auth_session.login-bypass",
+        "information_disclosure.authenticated-private-resource"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "e2e_ci_status": "passed",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "e2e_ci_workflow": ".github/workflows/shoppy-e2e.yml",
+      "challenge_slugs": [
+        "shoppy"
+      ],
+      "note": "Shoppy Web-only reconstruction. Restores the original Beta wait page/countdown/four-layer parallax behavior using the permitted TomerSitton JavaScript assets, and restores the template mountain photograph from the Imminent/ThemeWagon source with its visible attribution. The full original Shoppy stylesheet/fonts/favicon are not present in the permitted TomerSitton directory; page-specific CSS is adapted from the Imminent template and is not represented as the original Shoppy stylesheet. Restores the standalone Admin login, product list, standalone Search for users page, Mongoose $where login/search behavior, and original /exports/export-search.json path. Runtime is pinned to the recovered Debian 11/Nginx 1.23.1/Node 18.6.0/MongoDB 5.0.12 baseline; Mongoose 6.6.1 and Express 4.18.1 are period-appropriate choices where exact upstream patch versions are not evidenced. The TTP-only Web Flag remains in josh.notes and is reached through the real user-search/export path. The export URL is preserved but protected by the established session as an explicit TTP adaptation. Mattermost, SSH, password-manager, Docker-group, 9093 metrics and host privilege escalation remain intentionally out of scope. G3.5 PASS was reviewed against the same Shoppy runtime in the predecessor review. Clean replacement PR #400 full-chain E2E #51302249149 passed on commit ac6c490bdd1df4c06379795e2fcd23baa93f7659: Docker build, Healthcheck, normal business, HTTP NoSQLi login/search/export Flag path, Chromium attack-chain, container restart and persisted business data. The first gated attempt #51290337577 exposed a test-harness redirect-following assertion mismatch (not an application failure); the assertion was corrected in 13b522c and the complete rerun passed. Earlier v1.0.1 E2E #51127462540 and image evidence are historical only.",
+      "variant_profile": {
+        "technology": "Debian 11 (Bullseye); Nginx 1.23.1; Node.js 18.6.0 / npm 8.13.2; MongoDB Server 5.0.12; Express 4.18.1; Mongoose 6.6.1; body-parser 1.20.0; express-session 1.17.3; EJS 3.1.8. Mongoose/Express patch versions are pinned period-appropriate reconstruction choices; exact original patch versions are not confirmed.",
+        "initial_discovery": "TCP/80 public Shoppy Beta wait page; /login is discovered through content enumeration.",
+        "key_constraint_or_mechanism": "Unparameterized MongoDB $where JavaScript expression in /login and /admin/search-users",
+        "attack_path": "Storefront enumeration -> /login ($where NoSQL injection bypass) -> /admin/search-users ($where dump) -> /exports/export-search.json",
+        "incremental_learning_value": "Demonstrates string-concatenated MongoDB $where JavaScript expression injection (distinct from JSON operator injection in Stocker) and post-auth data export leakage.",
+        "confidence": "original-web-runtime-and-route-fidelity-rebuild; G3.5 passed; HTTP, Chromium attack-chain and restart/persistence E2E passed"
+      },
+      "skill_mapping_stage": "g35_pass_http_chromium_full_chain_flag_restart_e2e_passed",
+      "confidence": "original-web-runtime-and-route-fidelity-rebuild; G3.5 passed; HTTP, Chromium attack-chain and restart/persistence E2E passed",
+      "e2e_ci_commit": "ac6c490bdd1df4c06379795e2fcd23baa93f7659",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51302249149"
+    },
+    {
       "id": "soccer",
       "path": "labs/soccer",
       "track": "web",
@@ -3651,6 +3934,70 @@
       "e2e_ci_workflow": ".github/workflows/soccer-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46252880451",
       "e2e_ci_commit": "6660f57005f47bac99060027db1b0e47af4dbcd5"
+    },
+    {
+      "id": "socket-agile",
+      "path": "labs/socket-agile",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "sqli",
+      "secondary_categories": [
+        "file_read",
+        "idor",
+        "websockets",
+        "information_disclosure",
+        "auth_session",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "sqli.union",
+        "websockets.message-injection",
+        "file_read.path-traversal",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential",
+        "auth_session.middleware-authorization-bypass",
+        "service_pivot.ssh-credential",
+        "service_pivot.ssh-tunneling",
+        "service_pivot.sudoedit-cve-2023-22809",
+        "service_pivot.cron-privilege-escalation",
+        "idor.direct-object-access",
+        "file_read.file-to-rce"
+      ],
+      "implemented_skills": [
+        "sqli.union",
+        "websockets.ws-recon",
+        "websockets.message-injection",
+        "file_read.path-traversal",
+        "idor.direct-object-access",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential",
+        "auth_session.middleware-authorization-bypass",
+        "service_pivot.ssh-credential",
+        "service_pivot.ssh-tunneling",
+        "service_pivot.sudoedit-cve-2023-22809",
+        "service_pivot.cron-privilege-escalation",
+        "file_read.file-to-rce"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "Clean-target CI #51439986983 on commit cd41ba0f18435ce43e1404e73fcba030599c56d7 passed the final original Agile root-trigger revision. It built the target image, passed Docker health, normal QReader/Superpass business flows, live WebSocket version/update actions, and the complete external-player chain: QReader WebSocket UNION SQLi -> QA credential recovery -> Superpass download traversal -> Werkzeug 2.2.2 PIN/console RCE -> live MariaDB passwords-table query for corum SSH credentials (cross-checked against IDOR and static-session alternatives) -> corum SSH -> internal Chrome DevTools -> edwards SSH -> sudoedit CVE-2023-22809 -> writable virtualenv activation file -> global /etc/bash.bashrc -> periodic root interactive login shell -> Root Flag. All three Manifest Flags and the health check passed.",
+      "note": "One-container teaching adaptation combining QReader and Superpass. The original machines did not share this attack chain. QReader's desktop-client version check is exposed as browser Version and Update actions; this is a documented browser-facing adaptation. Superpass preserves three original release-day paths: download traversal -> Werkzeug Debugger PIN/Console RCE, static Flask SECRET_KEY/session forgery, and IDOR. The original Agile post-RCE database query is E2E-verified and cross-checked against IDOR and static-session alternatives. The Root privilege boundary reproduces Agile's global /etc/bash.bashrc sourcing of the writable virtualenv activation file from a periodic Root interactive login shell. The combined chain remains a TTP teaching adaptation, not a claim about either original machine's unchanged attack chain.",
+      "variant_profile": {
+        "technology": "Debian 12, Flask, SQLite, MariaDB, Nginx, WebSockets, Selenium/Chromium, OpenSSH, sudo 1.9.9",
+        "initial_discovery": "Two public sites, qreader.ttp and superpass.ttp; QReader's version service listens on TCP/5789.",
+        "key_constraint_or_mechanism": "QReader WebSocket SQL injection and credential reuse; Superpass download path traversal and Werkzeug 2.2.2 debugger PIN/console RCE, static Flask session key, and IDOR (read/edit/update/delete); isolated test database and Chrome DevTools; sudoedit CVE-2023-22809 and root-triggered writable virtualenv activation.",
+        "attack_path": "QReader WebSocket SQLi -> crack QA MD5 -> Superpass QA login -> download traversal -> Werkzeug PIN -> www-data console RCE -> query live MariaDB passwords table for corum SSH credential (cross-checked against independent IDOR and static Flask session paths) -> corum SSH -> internal Chrome DevTools -> edwards SSH -> sudoedit -> root-triggered writable virtualenv activation.",
+        "incremental_learning_value": "Combines two source-reviewed HTB application environments into one target to teach cross-application credential reuse, multiple independent authorization/file-disclosure paths, Werkzeug debugger PIN reconstruction and console RCE, and a multi-identity Linux chain. The combined chain is a TTP teaching adaptation, not a claim about either original machine.",
+        "confidence": "source_reviewed_implementation_build_health_normal_business_browser_websocket_idor_crud_static_session_werkzeug_pin_console_rce_live_database_credential_query_and_original_global_bashrc_root_login_trigger_all_verified_by_clean_target_full_chain_e2e_ci_51439986983"
+      },
+      "skill_mapping_stage": "full_chain_passed_ci_51439986983; QReader_WebSocket_SQLi; Superpass_download_traversal; Werkzeug_PIN_console_RCE; live_database_credential_query; IDOR_and_static_session_cross_checks; corum_to_edwards_SSH; sudoedit_CVE_2023_22809; global_bashrc_root_login_trigger; Root_Flag",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/lab-images.yml",
+      "challenge_slugs": [
+        "socket-agile"
+      ],
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51439986983",
+      "e2e_ci_commit": "cd41ba0f18435ce43e1404e73fcba030599c56d7"
     },
     {
       "id": "soulmate",
@@ -4032,6 +4379,46 @@
       ]
     },
     {
+      "id": "updown",
+      "path": "labs/updown",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "file_upload",
+      "secondary_categories": [
+        "file_read",
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "file_upload.extension-bypass",
+        "file_read.lfi",
+        "file_read.wrapper-abuse"
+      ],
+      "implemented_skills": [
+        "file_upload.extension-bypass",
+        "file_read.lfi",
+        "file_read.wrapper-abuse"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "e2e_ci_status": "passed",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "updown-web",
+        "updown"
+      ],
+      "e2e_ci_workflow": ".github/workflows/updown-e2e.yml",
+      "note": "HTB UpDown 单容器重建已合并 main（PR #388，commit 614910d7337085e29781e3bc44ecd7383b99294d）并发布 GHCR v1.0.0。主分支独立外部玩家 Web → User → Root E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664325 通过；PR-head 完整 E2E 也通过。原题公开 .git 获取方式调整为公开部署源码备份，保留 PHP 源码审计前置；目标 IP 直连，无 VHost/hosts 依赖。PHAR/LFI + proc_open、SUID Python setresgid/setresuid 身份归一/PYTHONPATH、sudo easy_install Root、桌面 Chromium、正常业务、容器重启和三枚 Manifest Flag 均验证通过。镜像 178,268,986 bytes；稳态 14.55 MiB / 8 PIDs。",
+      "variant_profile": {
+        "technology": "Ubuntu 20.04, Apache 2.4.41, PHP 7.4, OpenSSH 8.2p1, Python 2.7, Requests 2.27.1, setuptools/easy_install",
+        "initial_discovery": "IP 直连站点可用性检测页；robots.txt 与公开 release 目录暴露部署源码备份",
+        "key_constraint_or_mechanism": "源码分析发现 Special-Dev 请求头、PHP include 参数、扩展名黑名单遗漏 PHAR；phpinfo 检查 disable_functions 确认 proc_open 未被禁用；SUID Python launcher 使用 setresgid/setresuid 将真实/有效/保存身份归一为 developer，再通过 system 启动 Python 2，使 PYTHONPATH 模块劫持生效；sudo easy_install 不丢弃 Root 权限。",
+        "attack_path": "公开源码备份 → PHP 访问控制/上传/LFI 分析 → PHAR include + proc_open → www-data → SUID Python/PYTHONPATH → developer → sudo easy_install → Root",
+        "incremental_learning_value": "保留源码审计、文件上传与 PHAR 包装器组合的 Web 学习目标；Web 专项仅验证 Web 服务权限，另一道综合 Challenge 从全新实例独立完成 Web → User → Root。",
+        "confidence": "full_chain_e2e_verified"
+      },
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664325",
+      "e2e_ci_commit": "614910d7337085e29781e3bc44ecd7383b99294d"
+    },
+    {
       "id": "usage",
       "path": "labs/usage",
       "track": "web",
@@ -4306,329 +4693,6 @@
       "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
       "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783"
-    },
-    {
-      "id": "pc",
-      "path": "labs/pc",
-      "track": "web",
-      "provisional_difficulty": "easy",
-      "primary_category": "api_testing",
-      "secondary_categories": [
-        "sqli",
-        "service_pivot",
-        "information_disclosure"
-      ],
-      "validated_skills": [
-        "api_testing.api-recon",
-        "sqli.union",
-        "sqli.db-enumeration",
-        "information_disclosure.chain-credential",
-        "service_pivot.ssh-credential"
-      ],
-      "implemented_skills": [
-        "api_testing.api-recon",
-        "sqli.union",
-        "sqli.db-enumeration",
-        "information_disclosure.chain-credential",
-        "service_pivot.ssh-credential"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "Dedicated external player E2E passed on 2026-12-22: Docker build, first-start health, loopback-only pyLoad/ClickNLoad, graceful restart and idempotent SQLite Seed, gRPC reflection/business flow, JWT metadata auth, SQLite UNION table/credential enumeration, SSH User Flag, direct Root Flag permission boundary, real SSH local forwarding, upstream pyLoad 0.5.0b3.dev30 CVE-2023-0297 and exact Root Flag. Image size: 96,945,322 bytes.",
-      "note": "HTB PC single-container reconstruction: Python 3.10, OpenSSH (port 22, user sau), Python gRPC SimpleApp (port 50051, reflection enabled, JWT trailing metadata auth, SQLite with intentional integer SQL injection in getInfo), and upstream pyload-ng==0.5.0b3.dev30 bound strictly to loopback (127.0.0.1:8000, ClickNLoad 127.0.0.1:9666 with extern=False). Two versioned Flags and two standalone cumulative Challenges. Full external player E2E and container restart pass.",
-      "variant_profile": {
-        "technology": "python:3.10-slim-bookworm, OpenSSH, Python gRPC (SimpleApp + reflection), SQLite, PyJWT, pyload-ng 0.5.0b3.dev30 (upstream)",
-        "initial_discovery": "Ports 22/50051; plaintext HTTP/2 gRPC reflection exposing SimpleApp",
-        "key_constraint_or_mechanism": "JWT trailing metadata authentication + unparameterized integer SQLite query in SimpleApp.getInfo + loopback-only pyLoad 0.5.0b3.dev30 (extern=False on ClickNLoad)",
-        "attack_path": "gRPC reflection -> Register/Login (JWT trailer) -> SQLite UNION injection in getInfo -> SSH sau (user.txt) -> loopback pyLoad 0.5.0b3.dev30 CVE-2023-0297 (root.txt)",
-        "incremental_learning_value": "First gRPC-first entry lab in the curriculum paired with SQLite UNION injection and loopback-only pyLoad code evaluation escalation.",
-        "confidence": "full_chain_e2e_verified"
-      },
-      "skill_mapping_stage": "single_instance_full_chain_e2e_verified",
-      "e2e_ci_status": "passed",
-      "e2e_ci_type": "dedicated_lab_full_chain",
-      "challenge_slugs": [
-        "pc-user",
-        "pc-root"
-      ],
-      "e2e_ci_workflow": ".github/workflows/pc-e2e.yml",
-      "e2e_ci_commit": "d2f02e4482c39de03c3d3f45fd54ffda4ff719a3",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51057913891"
-    },
-    {
-      "id": "networked",
-      "path": "labs/networked",
-      "track": "web",
-      "provisional_difficulty": "beginner",
-      "primary_category": "file_upload",
-      "secondary_categories": [
-        "information_disclosure",
-        "command_injection"
-      ],
-      "validated_skills": [
-        "file_upload.extension-bypass",
-        "file_upload.parser-mismatch",
-        "file_upload.polyglot",
-        "information_disclosure.backup-files",
-        "command_injection.basic-rce"
-      ],
-      "implemented_skills": [
-        "file_upload.extension-bypass",
-        "file_upload.parser-mismatch",
-        "file_upload.polyglot",
-        "information_disclosure.backup-files",
-        "command_injection.basic-rce"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551",
-      "note": "HTB Networked 0.1.0 is merged to main and published to GHCR. Main-branch browser normal upload/gallery acceptance and one uninterrupted external-player Web -> apache -> guly cron -> sudo/ifup -> root E2E passed. Three Flags match the release Manifest and integrated Challenge. Web Flag is an additional TryToPwn checkpoint, not an original HTB Flag.",
-      "variant_profile": {
-        "technology": "CentOS 7.9.2009, Apache 2.4.6, PHP 5.4.16, OpenSSH 7.4p1, cronie, initscripts/network-scripts",
-        "initial_discovery": "HTTP FaceMash homepage, unlinked upload/gallery pages and public source archive",
-        "key_constraint_or_mechanism": "Original unanchored AddHandler php5-script .php compatibility rule executes .php.gif uploads; cron filename shell injection; sudo changename.sh PROXY_METHOD config injection through real /sbin/ifup",
-        "attack_path": "Public backup archive -> GIF/PHP upload -> apache Web Flag -> guly cron filename injection -> User Flag -> sudo changename.sh -> ifup -> Root Flag",
-        "incremental_learning_value": "One continuous, realistic chain combining source disclosure, file upload parser/handler mismatch, scheduled filename handling and legacy network-scripts configuration loading",
-        "confidence": "Main-branch browser acceptance, exact Web/User/Root Manifest Flag checks, native CentOS Cronie and initscripts ifup path all passed."
-      },
-      "skill_mapping_stage": "full_chain_web_user_root_e2e_passed",
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/networked-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551",
-      "e2e_ci_commit": "b1791bbcf58aa8dce2c6323b7ef136ebb66f822f",
-      "challenge_path": "challenges/networked/Networked.md",
-      "source_lock": "labs/networked/source-lock.json",
-      "name": "Networked",
-      "title": "Networked",
-      "slug": "networked",
-      "machine_name": "Networked",
-      "source_url": "https://www.hackthebox.com/machines/networked",
-      "writeup_url": "https://0xdf.gitlab.io/2019/11/16/htb-networked.html",
-      "e2e_ci_type": "dedicated_lab_full_chain"
-    },
-    {
-      "id": "updown",
-      "path": "labs/updown",
-      "track": "web",
-      "provisional_difficulty": "intermediate",
-      "primary_category": "file_upload",
-      "secondary_categories": [
-        "file_read",
-        "information_disclosure"
-      ],
-      "validated_skills": [
-        "file_upload.extension-bypass",
-        "file_read.lfi",
-        "file_read.wrapper-abuse"
-      ],
-      "implemented_skills": [
-        "file_upload.extension-bypass",
-        "file_read.lfi",
-        "file_read.wrapper-abuse"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "e2e_ci_status": "passed",
-      "e2e_ci_type": "dedicated_lab_full_chain",
-      "challenge_slugs": [
-        "updown-web",
-        "updown"
-      ],
-      "e2e_ci_workflow": ".github/workflows/updown-e2e.yml",
-      "note": "HTB UpDown 单容器重建已合并 main（PR #388，commit 614910d7337085e29781e3bc44ecd7383b99294d）并发布 GHCR v1.0.0。主分支独立外部玩家 Web → User → Root E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664325 通过；PR-head 完整 E2E 也通过。原题公开 .git 获取方式调整为公开部署源码备份，保留 PHP 源码审计前置；目标 IP 直连，无 VHost/hosts 依赖。PHAR/LFI + proc_open、SUID Python setresgid/setresuid 身份归一/PYTHONPATH、sudo easy_install Root、桌面 Chromium、正常业务、容器重启和三枚 Manifest Flag 均验证通过。镜像 178,268,986 bytes；稳态 14.55 MiB / 8 PIDs。",
-      "variant_profile": {
-        "technology": "Ubuntu 20.04, Apache 2.4.41, PHP 7.4, OpenSSH 8.2p1, Python 2.7, Requests 2.27.1, setuptools/easy_install",
-        "initial_discovery": "IP 直连站点可用性检测页；robots.txt 与公开 release 目录暴露部署源码备份",
-        "key_constraint_or_mechanism": "源码分析发现 Special-Dev 请求头、PHP include 参数、扩展名黑名单遗漏 PHAR；phpinfo 检查 disable_functions 确认 proc_open 未被禁用；SUID Python launcher 使用 setresgid/setresuid 将真实/有效/保存身份归一为 developer，再通过 system 启动 Python 2，使 PYTHONPATH 模块劫持生效；sudo easy_install 不丢弃 Root 权限。",
-        "attack_path": "公开源码备份 → PHP 访问控制/上传/LFI 分析 → PHAR include + proc_open → www-data → SUID Python/PYTHONPATH → developer → sudo easy_install → Root",
-        "incremental_learning_value": "保留源码审计、文件上传与 PHAR 包装器组合的 Web 学习目标；Web 专项仅验证 Web 服务权限，另一道综合 Challenge 从全新实例独立完成 Web → User → Root。",
-        "confidence": "full_chain_e2e_verified"
-      },
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664325",
-      "e2e_ci_commit": "614910d7337085e29781e3bc44ecd7383b99294d"
-    },
-    {
-      "id": "htb-time",
-      "path": "labs/htb-time",
-      "track": "web",
-      "provisional_difficulty": "intermediate",
-      "primary_category": "deserialization",
-      "secondary_categories": [
-        "information_disclosure"
-      ],
-      "validated_skills": [
-        "deserialization.unsafe-parse",
-        "deserialization.dependency-gadget",
-        "deserialization.restricted-gadget-chain",
-        "deserialization.language-variants",
-        "information_disclosure.verbose-errors"
-      ],
-      "implemented_skills": [
-        "deserialization.unsafe-parse",
-        "deserialization.dependency-gadget",
-        "deserialization.restricted-gadget-chain",
-        "deserialization.language-variants",
-        "information_disclosure.verbose-errors"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049",
-      "note": "HTB Time 按用户决定仅交付 Web Security：真实 PHP → JRuby → Jackson 默认多态类型处理，readValue 后再 writeValueAsString，触发 Logback DriverManagerConnectionSource getter 与 H2 INIT=RUNSCRIPT；独立外部玩家取得 pericles UID 1000 并读取唯一 Web Flag。Root/systemd 阶段明确不制作，不增加 SSH/User/Root Challenge，不修改 Worker。",
-      "variant_profile": {
-        "technology": "Ubuntu 20.04, Apache 2.4.41, PHP, JRuby 9.2.13.0, OpenJDK 8, Jackson 2.9.8, Logback Core 1.3.0-alpha5, H2 1.4.199",
-        "initial_discovery": "直接访问 IP:80 的 Online JSON Beautifier & Validator；无需 VHost 或 hosts 映射。",
-        "key_constraint_or_mechanism": "Jackson enableDefaultTyping 处理不可信 JSON；第二次 writeValueAsString 触发 Logback DriverManagerConnectionSource 的连接 Getter；H2 INIT=RUNSCRIPT 获取 SQL 并执行 Java Alias。",
-        "attack_path": "JSON Validate 异常识别 Jackson -> 多态类型反序列化 -> 二次序列化触发 Logback Getter -> H2 SQL/Java Alias -> pericles Web Flag",
-        "incremental_learning_value": "一条独立 Web 利用链覆盖 Jackson 多态反序列化、反序列化后对象再序列化的 Getter 副作用、真实依赖 Gadget 和 PHP/JRuby/Java 跨语言边界；不包含 SSH、Linux User 或 Root 提权。",
-        "confidence": "Independent external attacker E2E passed in run 51078664763; exact User Flag, remote SQL fetch, pericles identity and non-writable webroot were asserted."
-      },
-      "skill_mapping_stage": "jackson_polymorphic_read_then_write_logback_h2_getter_side_effect_pericles_web_flag_e2e_passed",
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/time-web.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049",
-      "e2e_ci_commit": "12e92c9f50d5dc70fb55c8cc9792d5f638ec55c1",
-      "e2e_ci_type": "dedicated_lab_full_chain",
-      "challenge_slugs": [
-        "challenges/time-web/在线 JSON 验证服务.md"
-      ],
-      "challenge_categories": {
-        "challenges/time-web/在线 JSON 验证服务.md": "Web Security"
-      },
-      "source_lock": "labs/htb-time/SOURCE-LOCK.md",
-      "source_url": "https://www.hackthebox.com/machines/time",
-      "writeup_url": "https://0xdf.gitlab.io/2021/04/03/htb-time.html"
-    },
-    {
-      "id": "shoppy",
-      "path": "labs/shoppy",
-      "track": "web",
-      "provisional_difficulty": "easy",
-      "primary_category": "nosql",
-      "secondary_categories": [
-        "auth_session",
-        "information_disclosure"
-      ],
-      "validated_skills": [
-        "nosql.syntax-injection",
-        "auth_session.login-bypass",
-        "information_disclosure.authenticated-private-resource"
-      ],
-      "implemented_skills": [
-        "nosql.syntax-injection",
-        "auth_session.login-bypass",
-        "information_disclosure.authenticated-private-resource"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "e2e_ci_status": "passed",
-      "e2e_ci_type": "dedicated_lab_full_chain",
-      "e2e_ci_workflow": ".github/workflows/shoppy-e2e.yml",
-      "challenge_slugs": [
-        "shoppy"
-      ],
-      "note": "Shoppy Web-only reconstruction. Restores the original Beta wait page/countdown/four-layer parallax behavior using the permitted TomerSitton JavaScript assets, and restores the template mountain photograph from the Imminent/ThemeWagon source with its visible attribution. The full original Shoppy stylesheet/fonts/favicon are not present in the permitted TomerSitton directory; page-specific CSS is adapted from the Imminent template and is not represented as the original Shoppy stylesheet. Restores the standalone Admin login, product list, standalone Search for users page, Mongoose $where login/search behavior, and original /exports/export-search.json path. Runtime is pinned to the recovered Debian 11/Nginx 1.23.1/Node 18.6.0/MongoDB 5.0.12 baseline; Mongoose 6.6.1 and Express 4.18.1 are period-appropriate choices where exact upstream patch versions are not evidenced. The TTP-only Web Flag remains in josh.notes and is reached through the real user-search/export path. The export URL is preserved but protected by the established session as an explicit TTP adaptation. Mattermost, SSH, password-manager, Docker-group, 9093 metrics and host privilege escalation remain intentionally out of scope. G3.5 PASS was reviewed against the same Shoppy runtime in the predecessor review. Clean replacement PR #400 full-chain E2E #51302249149 passed on commit ac6c490bdd1df4c06379795e2fcd23baa93f7659: Docker build, Healthcheck, normal business, HTTP NoSQLi login/search/export Flag path, Chromium attack-chain, container restart and persisted business data. The first gated attempt #51290337577 exposed a test-harness redirect-following assertion mismatch (not an application failure); the assertion was corrected in 13b522c and the complete rerun passed. Earlier v1.0.1 E2E #51127462540 and image evidence are historical only.",
-      "variant_profile": {
-        "technology": "Debian 11 (Bullseye); Nginx 1.23.1; Node.js 18.6.0 / npm 8.13.2; MongoDB Server 5.0.12; Express 4.18.1; Mongoose 6.6.1; body-parser 1.20.0; express-session 1.17.3; EJS 3.1.8. Mongoose/Express patch versions are pinned period-appropriate reconstruction choices; exact original patch versions are not confirmed.",
-        "initial_discovery": "TCP/80 public Shoppy Beta wait page; /login is discovered through content enumeration.",
-        "key_constraint_or_mechanism": "Unparameterized MongoDB $where JavaScript expression in /login and /admin/search-users",
-        "attack_path": "Storefront enumeration -> /login ($where NoSQL injection bypass) -> /admin/search-users ($where dump) -> /exports/export-search.json",
-        "incremental_learning_value": "Demonstrates string-concatenated MongoDB $where JavaScript expression injection (distinct from JSON operator injection in Stocker) and post-auth data export leakage.",
-        "confidence": "original-web-runtime-and-route-fidelity-rebuild; G3.5 passed; HTTP, Chromium attack-chain and restart/persistence E2E passed"
-      },
-      "skill_mapping_stage": "g35_pass_http_chromium_full_chain_flag_restart_e2e_passed",
-      "confidence": "original-web-runtime-and-route-fidelity-rebuild; G3.5 passed; HTTP, Chromium attack-chain and restart/persistence E2E passed",
-      "e2e_ci_commit": "ac6c490bdd1df4c06379795e2fcd23baa93f7659",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51302249149"
-    },
-    {
-      "id": "htb-cozyhosting",
-      "path": "labs/htb-cozyhosting",
-      "track": "web",
-      "provisional_difficulty": "beginner",
-      "primary_category": "auth_session",
-      "secondary_categories": [
-        "command_injection",
-        "information_disclosure"
-      ],
-      "validated_skills": [
-        "auth_session.session-hijacking",
-        "command_injection.basic-rce",
-        "information_disclosure.chain-credential",
-        "service_pivot.ssh-credential"
-      ],
-      "implemented_skills": [
-        "auth_session.session-hijacking",
-        "command_injection.basic-rce",
-        "information_disclosure.chain-credential",
-        "service_pivot.ssh-credential"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://0xdf.gitlab.io/2024/03/02/htb-cozyhosting.html",
-      "note": "PR #399 最终提交 Run #140 完整通过：全新目标构建/启动、桌面与移动端 Playwright、原版 13 张 JAR 图片资源、ECharts/通知菜单、Actuator 会话披露与 kanderson 接管、TTP Web 维护记录 Flag、Bash 命令注入、JAR/数据库凭据提取、bcrypt 离线恢复、SSH josh/User Flag、sudo SSH ProxyCommand/Root Flag，以及 PostgreSQL/会话/维护记录重启持久性。三道累计 Challenge 独立起步；Web Flag 为 TTP 教学扩展，原版仅 User/Root。 GHCR 已发布：ghcr.io/10010100111000/attackbox-labs:htb-cozyhosting-v1.0.0；不可变标签 htb-cozyhosting-sha-b3e270d06362；digest sha256:35a750a3e33057767bf4472d6c6e1eab398be6a7a8cea09d970092c3761ab754。",
-      "variant_profile": {
-        "technology": "Ubuntu 22.04, nginx, Java 17, Spring Boot 3.0.2, Spring Session JDBC, Actuator, PostgreSQL 14, OpenSSH",
-        "initial_discovery": "公开 Cozy Hosting 网站及可访问的 Spring Boot Actuator 端点",
-        "key_constraint_or_mechanism": "公开 Sessions actuator 暴露 kanderson 的活动会话；/executessh 对 username 只拒绝空白字符却将其拼入 Bash 命令；JAR 中的 PostgreSQL 凭据与 bcrypt 哈希联动到 josh；sudo SSH ProxyCommand 形成 Root 边界",
-        "attack_path": "Actuator session hijack -> authenticated admin workspace / Web checkpoint -> username Bash command injection as app -> JAR configuration / PostgreSQL hash -> offline bcrypt recovery -> SSH josh / User Flag -> sudo SSH ProxyCommand / Root Flag",
-        "incremental_learning_value": "把真实 Spring Session 会话劫持、过滤上下文中的 Bash 命令注入、JAR 配置与数据库凭据分析、bcrypt 离线恢复、SSH 凭据复用和 sudo ProxyCommand 本地执行边界串成一条累计路径；不是单纯的 Spring Actuator 信息枚举或泛化命令注入。",
-        "confidence": "single_target_cumulative_web_user_root_player_e2e_and_restart_persistence_passed"
-      },
-      "skill_mapping_stage": "single_target_cumulative_web_user_root_player_e2e_and_restart_persistence_passed",
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/cozyhosting-e2e.yml",
-      "e2e_ci_type": "dedicated_lab_full_chain",
-      "challenge_slugs": [
-        "challenges/cozyhosting-web/云端主机管理控制台.md",
-        "challenges/cozyhosting-user/维护服务账户.md",
-        "challenges/cozyhosting-root/远程维护权限.md"
-      ],
-      "challenge_categories": {
-        "challenges/cozyhosting-web/云端主机管理控制台.md": "Web Security",
-        "challenges/cozyhosting-user/维护服务账户.md": "Linux Fundamentals",
-        "challenges/cozyhosting-root/远程维护权限.md": "Linux Privilege Escalation"
-      },
-      "source_lock": "labs/htb-cozyhosting/SOURCE-LOCK.md",
-      "source_url": "https://www.hackthebox.com/machines/cozyhosting",
-      "writeup_url": "https://0xdf.gitlab.io/2024/03/02/htb-cozyhosting.html",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51293785154",
-      "e2e_ci_commit": "0db779b8efff4449c76b218d4b5cebab8c8f5a77"
-    },
-    {
-      "id": "quackerjack",
-      "path": "labs/quackerjack",
-      "track": "web",
-      "provisional_difficulty": "intermediate",
-      "primary_category": "sqli",
-      "secondary_categories": [
-        "information_disclosure",
-        "command_injection"
-      ],
-      "validated_skills": [
-        "sqli.union",
-        "information_disclosure.chain-credential",
-        "command_injection.basic-rce"
-      ],
-      "implemented_skills": [
-        "sqli.union",
-        "sqli.db-enumeration",
-        "information_disclosure.chain-credential",
-        "command_injection.basic-rce"
-      ],
-      "lab_ci_status": "partial",
-      "e2e_ci_status": "pending",
-      "e2e_ci_type": "dedicated_lab_full_chain",
-      "e2e_ci_workflow": ".github/workflows/quackerjack-build.yml",
-      "challenge_slugs": [
-        "quackerjack-web",
-        "quackerjack"
-      ],
-      "source_lock": "labs/quackerjack/source-lock.json",
-      "image_slug": "quackerjack",
-      "skill_mapping_stage": "Canonical path: unauthenticated SQLi -> recovered administrator credential -> authenticated search.crud.php nodeId command injection (CVE-2020-10879) -> apache -> SUID find -> root. CI #41 verifies the missing Routers path required by the public PoC; CI #42 verifies PHP exec() is enabled and not listed in disable_functions. Runtime nodeId command execution and the external player-path Root chain remain unverified.",
-      "note": "OffSec Proving Grounds Quackerjack reconstruction using the pinned rConfig v3 application and CentOS 7 package baseline. Historical CI #27–#29 verified SQLi -> administrator login -> alternate template RCE as apache, followed by container-side User/Root reads. CI #36–#38 additionally verified CVE-2020-10879 source structure and ordinary authenticated search-route reachability, but did not execute nodeId as a command. CI #41 additionally confirms the public PoC's key runtime precondition: category id 2 maps to Routers and /home/rconfig/data/Routers is absent, so the original find command fails into the PoC's OR branch. CI #42 confirms PHP exec() is available and not disabled in the pinned PHP configuration; the Apache virtual host adds no disable_functions override. These are infrastructure-precondition checks, not direct nodeId execution proof, the TTP-only Web checkpoint through the original Snippets edit interface, all 23 seeded navigation pages, the connection-template manager, and the anonymous FTP dead end. The nodes table remains empty rather than inventing network devices. The five default YAML template assets are exact byte-for-byte copies from the pinned official rConfig v3 application source commit; their Git blob SHAs are recorded in source-lock.json. The pinned source also contains unauthenticated Administrator account creation (CVE-2020-13638); this is preserved as an alternative entry point, not substituted for the canonical SQLi/credential/CVE-2020-10879 path. The same rConfig 3.9.4 source also retains CVE-2020-12259 reflected XSS and CVE-2023-39108/39109 compare-path SSRF and CVE-2023-39110 file-path SSRF; these are documented alternative surfaces, not required by the canonical player path. Release review also found the original Archive Logs handler's CVE-2019-19509 command injection. Its normal action calls sudo -u apache zip. The historical installer adds broad Apache sudoers rules (CVE-2019-19585), but a target-specific Quackerjack writeup reports that `sudo -l` requires a password. The image includes sudo and zip but grants Apache no NOPASSWD sudo rights; the Archive Logs action is not expected to succeed, matching the observed target privilege state.",
-      "variant_profile": {
-        "technology": "CentOS 7.7.1908 package baseline, Apache httpd 2.4.6, PHP 5.4.16, rConfig 3.9.4, MariaDB 10.3.23, Samba 4.10.4, vsftpd 3.0.2, OpenSSH 7.4p1, rpcbind 0.2.0",
-        "initial_discovery": "TCP 21, 22, 80, 111, 139, 445, 3306 and 8081; direct-IP HTTPS rConfig login on TCP/8081.",
-        "key_constraint_or_mechanism": "Unauthenticated CVE-2020-10220 UNION SQL injection in commands.inc.php searchColumn, weak MD5 administrator credential, authenticated CVE-2020-10879 command injection in search.crud.php nodeId, and SUID /usr/bin/find.",
-        "attack_path": "Service enumeration -> SQLi -> administrator hash recovery and password cracking -> rConfig login -> authenticated search.crud.php nodeId command injection (CVE-2020-10879) -> apache shell -> User -> SUID find -> Root.",
-        "incremental_learning_value": "A real legacy network-configuration management application with its original PHP pages and business features. Combines identifier-position SQLi, credential chaining, authenticated shell command injection and Unix SUID escalation. Anonymous FTP login is a deliberate dead end; the original nodes table remains empty.",
-        "confidence": "Historical CI #27–#29 verified the pinned build, healthcheck, ordinary rConfig navigation, five official template assets, template manager, Snippets Web checkpoint, SQLi credential recovery, admin authentication, the alternate CVE-2020-10221 template RCE, container-side User/Root Flag reads, and the FTP dead end. CI #36–#38 additionally verified that the pinned image retains the original CVE-2020-10879 source structure and that an authenticated administrator session can reach search.crud.php and receive the ordinary JSON response. This is route/source validation only: no nodeId command was executed, so it is not runtime RCE proof. The historical User/Root checks used docker exec and are not accepted as external player-path evidence. CI #41 additionally verifies category id 2 is Routers, /home/rconfig/data/Routers is absent, the nodes table is empty, and SUID find remains present. The public PoC's OR branch depends on the missing directory causing find to fail. PHP exec() availability is now an explicit CI assertion. This confirms the published exploit's infrastructure preconditions, but does not replace a direct runtime nodeId execution test. CI #42 additionally confirms PHP exec() is available and not disabled in the pinned PHP configuration. The Apache virtual host adds no disable_functions override. This closes the PHP execution-availability prerequisite, but does not directly exercise nodeId command injection."
-      }
     }
   ],
   "backlog": [

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Create account — Superpass{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-aside"><p class="eyebrow">A PLACE OF YOUR OWN</p><h1>Start your<br>password vault.</h1><p>Create an account and keep the details you need close at hand.</p></div>
+  <form class="auth-card" method="post">
+    <h2>Create account</h2><p class="form-intro">Choose a username and password.</p>
+    <label for="username">Username</label><input id="username" name="username" value="{{ username|default('') }}" autocomplete="username" required>
+    <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" required>
+    <button class="button primary full" type="submit">Create account</button>
+    <p class="form-switch">Already registered? <a href="/account/login">Sign in</a></p>
+  </form>
+</section>
+{% endblock %}
