@@ -17,6 +17,7 @@ RUN set -eux; \
     test "$(git -C /src rev-parse HEAD)" = "e1a40beebc7035212efdcb15476f9c994e3634a7"; \
     git -C /src remote remove origin; \
     sed -i 's/pilgrimage[.]htb/pilgrimage.ttp/g' /src/index.php; \
+    sed -i 's@header("Location: /?message=Image shrink failed\&status=fail");@error_log("Bulletproof upload rejected: " . $image->getError()); header("Location: /?message=Image shrink failed\&status=fail");@' /src/index.php; \
     git -C /src config user.name "TTP Lab Builder"; \
     git -C /src config user.email "labs@trytopwn.com"; \
     git -C /src add index.php; \
@@ -52,7 +53,11 @@ RUN set -eux; \
     apt-get autoremove -y; \
     rm -rf /var/lib/apt/lists/* /root/.cache; \
     useradd --create-home --uid 1000 --shell /bin/bash emily; \
-    mkdir -p /run/php /run/sshd /run/supervisor /var/log/supervisor /var/db \
+    mkdir -p /run/php /run/sshd /run/supervisor /var/log/supervisor /var/db; \
+    touch /var/log/pilgrimage-php.log; \
+    chown www-data:www-data /var/log/pilgrimage-php.log; \
+    chmod 0640 /var/log/pilgrimage-php.log; \
+    mkdir -p \
       /var/www/pilgrimage.htb/tmp /var/www/pilgrimage.htb/shrunk \
       /opt/pilgrimage/flags /root/.ssh; \
     chmod 0700 /root/.ssh; \
@@ -104,6 +109,7 @@ RUN set -eux; \
     APPIMAGE_EXTRACT_AND_RUN=1 /var/www/pilgrimage.htb/magick -version | grep -F 'ImageMagick 7.1.0-49 beta'; \
     test -x /usr/local/bin/binwalk; \
     php -r 'exit(function_exists("exif_imagetype") && function_exists("mime_content_type") ? 0 : 1);'; \
+    php-fpm7.4 -i | grep -q 'exif support => enabled'; \
     php -l /var/www/pilgrimage.htb/index.php; \
     nginx -t; \
     php-fpm7.4 -t

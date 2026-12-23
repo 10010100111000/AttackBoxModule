@@ -10,7 +10,7 @@ Branch: lab/htb-pilgrimage
 - Original application commit: e1a40beebc7035212efdcb15476f9c994e3634a7
 - The repository contains the original PHP pages, Bulletproof upload library, vendor assets and the 27,555,008-byte ImageMagick AppImage.
 - Original ImageMagick output: ImageMagick 7.1.0-49 beta Q16-HDRI x86_64, build c243c9281:20220911.
-- The TTP build adds one tracked hostname adaptation from pilgrimage.htb to pilgrimage.ttp; the original source commit remains in the exposed Git history.
+- The TTP build preserves the original source commit in exposed Git history, adapts the hostname to pilgrimage.ttp, and adds a server-log-only message when Bulletproof rejects an upload; the player-facing response and exploit path are unchanged.
 - Binwalk 2.3.2 source is pinned to commit 0499019337796d69d37939a2e0e8b8d5a055ed21 (tag v2.3.2).
 
 ## Original attack path

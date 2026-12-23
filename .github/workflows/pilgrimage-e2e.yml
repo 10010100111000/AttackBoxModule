@@ -88,7 +88,7 @@ jobs:
         if: failure()
         run: |
           docker logs pilgrimage-target || true
-          docker exec pilgrimage-target sh -c 'tail -n 80 /var/log/nginx/error.log /var/log/php7.4-fpm.log 2>/dev/null || true' || true
+          docker exec pilgrimage-target sh -c 'tail -n 80 /var/log/nginx/error.log /var/log/php7.4-fpm.log /var/log/pilgrimage-php.log 2>/dev/null || true' || true
           docker exec pilgrimage-target ps -ef || true
           docker exec pilgrimage-target ls -la /var/www/pilgrimage.htb/shrunk || true
 
