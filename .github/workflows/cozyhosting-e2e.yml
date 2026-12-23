@@ -1,0 +1,234 @@
+name: HTB CozyHosting full-chain E2E
+
+on:
+  push:
+    branches: [feat/lab-cozyhosting]
+    paths:
+      - "labs/htb-cozyhosting/Dockerfile"
+      - "labs/htb-cozyhosting/pom.xml"
+      - "labs/htb-cozyhosting/src/main/**"
+      - "labs/htb-cozyhosting/config/**"
+      - "labs/htb-cozyhosting/scripts/**"
+      - "labs/htb-cozyhosting/flags/**"
+      - "labs/htb-cozyhosting/tests/**"
+      - "catalog/lab-images.json"
+      - "scripts/validate_lab_image_catalog.py"
+      - ".github/workflows/cozyhosting-e2e.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "labs/htb-cozyhosting/Dockerfile"
+      - "labs/htb-cozyhosting/pom.xml"
+      - "labs/htb-cozyhosting/src/main/**"
+      - "labs/htb-cozyhosting/config/**"
+      - "labs/htb-cozyhosting/scripts/**"
+      - "labs/htb-cozyhosting/flags/**"
+      - "labs/htb-cozyhosting/tests/**"
+      - "catalog/lab-images.json"
+      - "scripts/validate_lab_image_catalog.py"
+      - ".github/workflows/cozyhosting-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cozyhosting-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  full-chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate and validate curriculum, image catalog and versioned Flags
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_lab_skill_coverage.py
+          python3 scripts/validate_lab_image_catalog.py
+          python3 scripts/validate_web_curriculum.py
+          python3 labs/htb-cozyhosting/scripts/validate_release.py --version 0.1.0
+
+      - name: Build target and independent attacker
+        run: |
+          set -euo pipefail
+          docker build --pull --progress=plain -t ttp-cozyhosting-target:e2e -f labs/htb-cozyhosting/Dockerfile labs/htb-cozyhosting
+          docker build --pull --progress=plain -t ttp-cozyhosting-attacker:e2e -f labs/htb-cozyhosting/tests/Dockerfile labs/htb-cozyhosting/tests
+
+      - name: Start fresh smoke instance
+        run: |
+          set -euo pipefail
+          docker run -d --name cozy-smoke \
+            -p 127.0.0.1:18080:80 -p 127.0.0.1:12222:22 \
+            ttp-cozyhosting-target:e2e
+
+      - name: Wait for the real web and database services
+        run: |
+          set -euo pipefail
+          ready=0
+          for attempt in $(seq 1 40); do
+            if curl --max-time 3 -fsS http://127.0.0.1:18080/actuator/health | grep -q '"status":"UP"'; then
+              ready=1
+              break
+            fi
+            if [ $((attempt % 10)) -eq 0 ]; then
+              echo "Waiting for CozyHosting services (attempt $attempt/40)"
+              docker logs --tail 80 cozy-smoke || true
+            fi
+            sleep 2
+          done
+          if [ "$ready" != 1 ]; then
+            docker logs --tail 250 cozy-smoke
+            exit 1
+          fi
+
+      - name: Verify public landing page and login
+        run: |
+          set -euo pipefail
+          curl --max-time 10 -fsS http://127.0.0.1:18080/ | grep -F "We offer modern solutions for growing your business"
+          curl --max-time 10 -fsS http://127.0.0.1:18080/login | grep -F 'name="username"'
+          curl --max-time 10 -fsS http://127.0.0.1:18080/webjars/bootstrap/5.2.3/dist/js/bootstrap.bundle.min.js -o /tmp/cozy-bootstrap.js
+          test "$(wc -c < /tmp/cozy-bootstrap.js)" -gt 10000
+          curl --max-time 10 -fsS http://127.0.0.1:18080/webjars/bootstrap/5.2.3/dist/css/bootstrap.min.css -o /tmp/cozy-bootstrap.css
+          curl --max-time 10 -fsS http://127.0.0.1:18080/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css -o /tmp/cozy-icons.css
+          curl --max-time 15 -fsS http://127.0.0.1:18080/assets/vendor/echarts/echarts.min.js -o /tmp/cozy-echarts.js
+          test "$(wc -c < /tmp/cozy-bootstrap.css)" -gt 10000
+          test "$(wc -c < /tmp/cozy-icons.css)" -gt 10000
+          test "$(wc -c < /tmp/cozy-echarts.js)" -gt 100000
+
+      - name: Set up Node.js for browser acceptance
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install Playwright Chromium for browser acceptance
+        run: |
+          set -euo pipefail
+          npm install --prefix labs/htb-cozyhosting/tests --no-audit --no-fund
+          labs/htb-cozyhosting/tests/node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Verify desktop and mobile browser experience
+        run: node labs/htb-cozyhosting/tests/browser-smoke.mjs
+
+      - name: Upload browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cozyhosting-browser-smoke
+          path: labs/htb-cozyhosting/tests/artifacts/
+          if-no-files-found: ignore
+
+      - name: Verify the exposed Actuator endpoints
+        run: |
+          set -euo pipefail
+          fetch_actuator() {
+            name="$1"
+            url="$2"
+            output="$3"
+            status="$(curl --max-time 15 -sS -o "$output" -w '%{http_code}' "$url")"
+            echo "$name returned HTTP $status ($(wc -c < "$output") bytes)"
+            if [ "$status" != "200" ]; then
+              head -c 2500 "$output" || true
+              echo
+              exit 1
+            fi
+          }
+          fetch_actuator beans http://127.0.0.1:18080/actuator/beans /tmp/cozy-beans.json
+          grep -q "application" /tmp/cozy-beans.json
+          fetch_actuator env http://127.0.0.1:18080/actuator/env /tmp/cozy-env.json
+          grep -q "spring.datasource.url" /tmp/cozy-env.json
+          fetch_actuator mappings http://127.0.0.1:18080/actuator/mappings /tmp/cozy-mappings.json
+          grep -q "/executessh" /tmp/cozy-mappings.json
+          grep -q "/addhost" /tmp/cozy-mappings.json
+          fetch_actuator sessions http://127.0.0.1:18080/actuator/sessions /tmp/cozy-sessions.json
+          grep -q "kanderson" /tmp/cozy-sessions.json
+          grep -q "UNAUTHORIZED" /tmp/cozy-sessions.json
+          SESSION_ID="$(python3 -c 'import json; d=json.load(open("/tmp/cozy-sessions.json")); print(next(k for k,v in d.items() if v == "kanderson"))')"
+          curl --max-time 10 -fsS --cookie "JSESSIONID=$SESSION_ID" http://127.0.0.1:18080/admin | grep -F "TTP{cozyweb4r7m2q5xk}"
+
+      - name: Verify the dashboard and database stay private
+        run: |
+          set -euo pipefail
+          test "$(curl --max-time 10 -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/admin)" = "401"
+          test -z "$(docker port cozy-smoke 5432/tcp)"
+          test -z "$(docker port cozy-smoke 8080/tcp)"
+          docker stats --no-stream cozy-smoke --format 'CozyHosting target memory={{.MemUsage}} pids={{.PIDs}}'
+
+      - name: Verify database, seeded session and maintenance record survive restart
+        run: |
+          set -euo pipefail
+          docker restart cozy-smoke
+          ready=0
+          for attempt in $(seq 1 40); do
+            if curl --max-time 3 -fsS http://127.0.0.1:18080/actuator/health | grep -q '"status":"UP"'; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" != 1 ]; then
+            docker logs --tail 250 cozy-smoke
+            exit 1
+          fi
+          curl --max-time 15 -fsS http://127.0.0.1:18080/actuator/sessions -o /tmp/cozy-sessions-after-restart.json
+          SESSION_ID="$(python3 -c 'import json; d=json.load(open("/tmp/cozy-sessions-after-restart.json")); print(next(k for k,v in d.items() if v == "kanderson"))')"
+          curl --max-time 10 -fsS --cookie "JSESSIONID=$SESSION_ID" http://127.0.0.1:18080/admin | grep -F "TTP{cozyweb4r7m2q5xk}"
+      - name: Diagnose smoke failure
+        if: failure()
+        run: |
+          docker logs --tail 250 cozy-smoke 2>/dev/null || true
+          docker inspect cozy-smoke --format 'state={{.State.Status}} exit={{.State.ExitCode}}' 2>/dev/null || true
+          docker exec cozy-smoke bash -lc 'tail -n 80 /var/log/nginx/access.log 2>/dev/null; tail -n 80 /var/log/nginx/error.log 2>/dev/null' || true
+
+      - name: Clean smoke instance
+        if: always()
+        run: docker rm -f cozy-smoke >/dev/null 2>&1 || true
+
+      - name: Start fresh target and isolated non-root attacker
+        run: |
+          set -euo pipefail
+          docker network create --internal cozy-e2e
+          docker run -d --name cozy-target --no-healthcheck \
+            --network cozy-e2e --network-alias cozy-target \
+            --memory 1024m --cpus 1.5 --pids-limit 256 \
+            ttp-cozyhosting-target:e2e
+          ready=0
+          for attempt in $(seq 1 40); do
+            if docker exec cozy-target curl --max-time 3 -fsS http://127.0.0.1/actuator/health | grep -q '"status":"UP"'; then
+              ready=1
+              break
+            fi
+            if [ $((attempt % 10)) -eq 0 ]; then
+              echo "Waiting for internal CozyHosting target (attempt $attempt/40)"
+              docker logs --tail 80 cozy-target || true
+            fi
+            sleep 2
+          done
+          if [ "$ready" != 1 ]; then
+            docker logs --tail 250 cozy-target
+            exit 1
+          fi
+          WEB_FLAG="$(python3 -c 'import json; print(json.load(open("labs/htb-cozyhosting/flags/releases/0.1.0.json"))["flags"]["web"])')"
+          USER_FLAG="$(python3 -c 'import json; print(json.load(open("labs/htb-cozyhosting/flags/releases/0.1.0.json"))["flags"]["user"])')"
+          ROOT_FLAG="$(python3 -c 'import json; print(json.load(open("labs/htb-cozyhosting/flags/releases/0.1.0.json"))["flags"]["root"])')"
+          docker run --rm --network cozy-e2e --network-alias cozy-attacker \
+            --user 65534:65534 \
+            -e COZY_TARGET=cozy-target \
+            -e COZY_EXPECTED_WEB_FLAG="$WEB_FLAG" \
+            -e COZY_EXPECTED_USER_FLAG="$USER_FLAG" \
+            -e COZY_EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
+            ttp-cozyhosting-attacker:e2e
+
+      - name: Diagnostics on full-chain failure
+        if: failure()
+        run: |
+          docker logs --tail 250 cozy-target 2>/dev/null || true
+          docker stats --no-stream cozy-target --format 'CozyHosting target memory={{.MemUsage}} pids={{.PIDs}}' || true
+
+      - name: Cleanup full-chain E2E
+        if: always()
+        run: |
+          docker rm -f cozy-target >/dev/null 2>&1 || true
+          docker network rm cozy-e2e >/dev/null 2>&1 || true

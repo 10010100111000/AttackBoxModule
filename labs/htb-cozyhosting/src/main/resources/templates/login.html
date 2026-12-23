@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login | Cozy Hosting</title>
+<link rel="stylesheet" href="/webjars/bootstrap/5.2.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="/css/cozy.css"></head>
+<body class="login-page">
+<main class="login-wrap">
+  <section class="login-card">
+    <h1>Login to Your Account</h1>
+    <div th:if="${param.error}" class="alert alert-danger py-2" role="alert">Invalid username or password.</div>
+    <form method="post" action="/login">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <label class="form-label" for="username">Username</label>
+      <div class="input-group mb-3"><span class="input-group-text" aria-hidden="true">@</span><input class="form-control" id="username" name="username" autocomplete="username" required></div>
+      <label class="form-label" for="password">Password</label>
+      <input class="form-control mb-3" id="password" type="password" name="password" autocomplete="current-password" required>
+      <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="rememberMe" name="remember" value="true"><label class="form-check-label" for="rememberMe">Remember me</label></div>
+      <button class="btn btn-primary w-100" type="submit">Login</button>
+    </form>
+  </section>
+  <p class="login-credit">Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a></p>
+</main></body></html>

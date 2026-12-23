@@ -2183,6 +2183,14 @@
       "published_image_digest": "sha256:2a6ae2779e663420da302ed87621f132ebc5e2bb7a1239ff2666a6e855a86d95",
       "published_image_version": "1.0.0",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51284116150"
+    },
+    {
+      "slug": "htb-cozyhosting",
+      "path": "labs/htb-cozyhosting",
+      "dockerfile": "labs/htb-cozyhosting/Dockerfile",
+      "status": "unpublished",
+      "image_migration_status": "pending",
+      "published_image_history": []
     }
   ]
 }
