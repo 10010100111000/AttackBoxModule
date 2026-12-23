@@ -1811,25 +1811,25 @@ RODC 为物理安全较弱的分支机构和外围网络提供只读目录服务
 
 Active Directory 是企业网络中重要的安全基础设施。Kerberos 是其中一项关键协议，它既安全又灵活，本章将详细介绍它在 Active Directory 环境中的工作方式。
 
-幸运的是，Active Directory 对 Kerberos 的许多复杂细节进行了封装，因此管理员通常只需要关注少数几种需要专门配置的场景，例如特定服务的 SPN 配置和 Kerberos 约束委派。
+Active Directory 将 Kerberos 集成到域登录、服务发现和目录管理流程中。管理员需要掌握的配置重点包括服务主体名称（SPN）、服务账户密钥、加密类型和 Kerberos 约束委派。
 
 本章最后还会介绍 Active Directory 提供的其他安全功能，包括身份验证机制保证（Authentication Mechanism Assurance）和托管服务账户（Managed Service Account）。
 
 ### 10.1 Kerberos
 
-Kerberos 是 Active Directory 网络中最基础的安全协议之一。它提供身份验证机制，支持用户登录、应用程序访问以及域控制器（Domain Controller，DC）之间的通信等场景。
+Kerberos 是 Active Directory 网络中的核心身份验证协议，支持用户登录、应用程序访问和域控制器（Domain Controller，DC）之间的安全通信。
 
-Microsoft 将 Kerberos 的实现与 AD DS 紧密集成。在正常配置的域环境中，Windows 客户端可以自动发现 KDC、获取票据并使用 Kerberos 访问域服务，无需管理员逐一配置协议交换过程。不过，在排查身份验证失败、服务账户配置及委派问题时，理解 Kerberos 的底层机制仍然十分重要。
+AD DS 将 Kerberos 与目录账户、KDC 和 Windows 登录流程集成。客户端通过 DNS 和 DC Locator 定位 KDC，完成初始身份验证后取得 TGT，再使用 TGT 获取服务票据。服务账户的 SPN、长期密钥和委派配置决定服务票据能否正确签发与使用。
 
-Kerberos 的重要优势之一是提供基于票据的身份验证，并支持单点登录（Single Sign-On，SSO）。在常规密码身份验证过程中，客户端使用由密码派生的密钥证明自己掌握相应凭据，而不是直接发送密码。完成初始身份验证后，可以利用获得的票据和会话密钥访问其他服务。Kerberos 还能够为支持相关功能的应用协议提供完整性保护和机密性保护，但是否保护后续应用数据取决于应用协议及其配置。本节将介绍几个典型场景中的 Kerberos 工作机制。
+Kerberos 使用票据和会话密钥实现单点登录（Single Sign-On，SSO）。普通密码身份验证通过密码派生的密钥证明客户端掌握账户凭据，不会把明文密码发送给 KDC。Kerberos 还为支持相应功能的应用协议提供完整性和机密性保护；应用是否保护后续数据，由应用协议及其安全上下文配置决定。
 
 #### 用户登录
 
-首先来看用户登录工作站时，Kerberos 在身份验证过程中承担了什么角色。这里重点讨论用户按下 Ctrl-Alt-Delete 后，登录流程中的 Kerberos 部分。
+用户在工作站按下 Ctrl-Alt-Delete 并提交域凭据后，Windows 登录流程调用 Kerberos 身份验证包，与域控制器上的 KDC 完成初始身份验证。
 
-Kerberos 单点登录能力的关键，在于登录过程的第一步：获取*票据授予票据*（Ticket-Granting Ticket，TGT）。用户登录工作站时，Windows 会将 TGT 缓存在内存中。之后，客户端可以使用该 TGT 获取不同服务的服务票据（Service Ticket），因此用户访问网络服务时通常不必再次输入凭据。
+Kerberos 单点登录从获取*票据授予票据*（Ticket-Granting Ticket，TGT）开始。Windows 将 TGT 及其会话密钥缓存在登录会话中。客户端随后使用 TGT 获取不同服务的服务票据（Service Ticket），访问这些服务时无需再次向用户索取密码。
 
-身份验证首先从客户端发送身份验证服务请求（Authentication Service Request，AS-REQ）开始。该请求包含预身份验证数据（Pre-authentication Data），用于向域控制器证明客户端确实掌握该用户的凭据。图 10-1 展示了 AS-REQ 消息的内容。它主要包含以下信息：
+初始身份验证从客户端发送身份验证服务请求（Authentication Service Request，AS-REQ）开始。普通密码登录的 AS-REQ 包含预身份验证数据（Pre-authentication Data），用于证明客户端掌握该用户的长期密钥。图 10-1 展示 AS-REQ 的主要字段：
 
 - **客户端名称（Client Name）**
 
@@ -1841,13 +1841,13 @@ Kerberos 单点登录能力的关键，在于登录过程的第一步：获取*�
 
 - **预身份验证数据（Pre-authentication Data）**
 
-  普通密码场景下，客户端在 AS-REQ 的 `padata` 中发送 `PA-ENC-TIMESTAMP`，其中的时间戳由账户长期密钥保护。它不是 `KDC-REQ-BODY` 中的独立时间字段。KDC 使用目录中的对应密钥验证密文及时间戳，以确认请求者掌握该密钥。默认时钟偏差容限为五分钟。时间戳限制请求的新鲜度，但不能单独排除窗口内的重放。
+  普通密码登录时，客户端在 AS-REQ 的 `padata` 中发送 `PA-ENC-TIMESTAMP`。时间戳由账户长期密钥保护，位于预身份验证数据中，而不是 `KDC-REQ-BODY` 的独立字段。KDC 使用目录中的账户密钥解密并验证时间戳，以确认请求者掌握该密钥。Windows 域默认允许五分钟时钟偏差；时间戳提供新鲜度检查，KDC 还会结合重放检测机制拒绝重复认证器。
 
 ![身份验证服务请求数据包](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663434.webp)
 
 图 10-1. 身份验证服务请求数据包
 
-> **注意**：如果用户使用智能卡（Smart Card）而不是用户名和密码登录，所采用的加密流程会有所不同。公钥初始身份验证（PKINIT）采用不同机制：客户端使用智能卡等设备保护的私钥签署协议规定的身份验证数据，KDC 验证签名、证书信任及账户映射等条件，并通过密钥协商或受公钥保护的方式建立 AS 回复密钥。后续 TGS 和 AP 交换仍以对称会话密钥为基础。
+智能卡登录使用公钥初始身份验证（PKINIT），不使用普通密码登录的 `PA-ENC-TIMESTAMP` 路径。客户端使用智能卡等设备保护的私钥签署身份验证数据；KDC 验证签名、证书链和账户映射，并通过密钥协商或公钥保护建立 AS 回复密钥。后续 TGS 和 AP 交换仍使用对称会话密钥。
 
 域控制器验证 AS-REQ 后，就可以准备签发 TGT。TGT 被封装在身份验证服务响应（Authentication Service Reply，AS-REP）消息中，如图 10-2 所示。TGT 的加密部分包含客户端身份、票据时间和标志、客户端与票据授予服务共享的会话密钥，以及 Windows 通常携带的授权数据 PAC。PAC 不是 Windows 内核访问令牌。
 
@@ -1877,13 +1877,13 @@ AS-REP 消息中的字段包括：
 
 客户端收到 AS-REP 后，使用初始身份验证建立的回复密钥解密客户端回复部分，检查请求随机数（Nonce）、服务名称等关联信息，并将会话密钥与 TGT 一起缓存。后续常规 TGS 交换不必重新提交用户密码。
 
-**预身份验证为什么重要？**
+**预身份验证的安全作用**
 
-预身份验证（Pre-authentication）的目的，是要求客户端在 KDC 签发 AS-REP 之前，先证明自己掌握该账户对应的身份验证密钥。普通密码登录常用的 `PA-ENC-TIMESTAMP` 就是这种证明：客户端用密码派生的长期密钥保护当前时间，KDC 使用该账户对应的密钥验证它。密码本身不会作为明文放入 AS-REQ。
+预身份验证要求客户端在 KDC 签发 AS-REP 前，先证明自己掌握账户对应的长期密钥。普通密码登录使用 `PA-ENC-TIMESTAMP`：客户端用密码派生的密钥保护当前时间，KDC 使用目录中的账户密钥验证。AS-REQ 不包含明文密码。
 
-如果账户被配置为不要求 Kerberos 预身份验证，KDC 可能在没有收到上述证明的情况下返回 AS-REP。回复中由用户长期密钥保护的部分可被离线猜测密码，因此这类配置会带来 AS-REP Roasting 风险。它与在线密码喷洒不同：攻击者不必在每次猜测时都向 KDC 发起一次密码验证。预身份验证可以阻止这种未经证明就获取 AS-REP 的路径，但不能替代强密码、凭据保护和账户安全策略。不要为了兼容旧应用而随意关闭预身份验证。
+账户启用“不需要 Kerberos 预身份验证”后，KDC 会在未收到预身份验证证明的情况下返回 AS-REP。攻击者可离线猜测 AS-REP 中由用户长期密钥保护的加密部分，这就是 AS-REP Roasting。该攻击不需要对每次密码猜测都向 KDC 发起在线验证。域账户应保持预身份验证要求；兼容性问题应通过修复旧应用处理，不应关闭该保护。
 
-收到 `KDC_ERR_PREAUTH_REQUIRED` 通常表示 KDC 要求客户端补充适用的预身份验证数据，并不等于密码错误。排查时应结合后续交换判断，而不是把这一响应直接视为登录失败。
+`KDC_ERR_PREAUTH_REQUIRED` 表示 KDC 要求客户端补充预身份验证数据。客户端随后应按响应中的方法提示重新发送 AS-REQ；该状态本身不是密码错误，也不是最终登录失败。
 
 #### 服务访问
 
@@ -1893,7 +1893,7 @@ AS-REP 消息中的字段包括：
 
 ##### 服务主体名称
 
-用户通过唯一的用户主体名称（User Principal Name，UPN）在目录中标识；服务则通过一个或多个唯一的 SPN 标识。客户端向域控制器请求特定服务的服务票据时，会在请求中提供相应的 SPN。
+用户账户可以使用用户主体名称（User Principal Name，UPN）作为登录名称；服务则使用服务主体名称（Service Principal Name，SPN）标识。客户端请求服务票据时，将目标 SPN 放入 TGS-REQ 的服务名称字段。
 
 SPN 通常由服务标识符和主机名组成，格式为：
 
@@ -1901,7 +1901,7 @@ SPN 通常由服务标识符和主机名组成，格式为：
 service/host
 ~~~
 
-服务部分是客户端和服务器约定好的字符串。例如，访问文件共享时通常使用 `cifs`。主机名可以是服务器的短名称，也可以是完全限定域名（Fully Qualified Domain Name，FQDN）。通常，短名称和 FQDN 都会注册。
+服务部分是客户端与服务实现约定的名称，例如文件共享使用 `cifs`。主机名可以使用短名称或完全限定域名（Fully Qualified Domain Name，FQDN）。客户端构造的 SPN 必须与服务账户上注册的 SPN 完全匹配；客户端会以短名称和 FQDN 访问同一服务时，应分别注册对应 SPN。
 
 例如，一台名为 *WEB01.cohovines.com* 的 Web 服务器，可能会在 Active Directory 中注册以下 SPN：
 
@@ -1931,7 +1931,7 @@ setspn -F -S MSSQLSvc/DB01.cohovines.com:1433 COHOVINES\svc.DB01SQL
 
 此外，`setspn.exe` 还可以删除 SPN、搜索现有 SPN，或检查整个林中是否存在重复的 SPN。例如，`setspn -X -F` 可执行林范围的重复项检查；`setspn -Q -F <SPN>` 可在林范围查询指定 SPN。完整参数列表请参阅 [Microsoft：setspn 命令参考](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/setspn)。
 
-> **注意**：有关如何查找重复 SPN，以及重复 SPN 会导致什么问题，请参阅 [Microsoft：SPN 和 UPN 唯一性](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/component-updates/spn-and-upn-uniqueness)。
+重复 SPN 会使 KDC 无法唯一确定服务账户，并导致服务票据请求失败。林范围的唯一性要求和重复项检测方法见 [Microsoft：SPN 和 UPN 唯一性](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/component-updates/spn-and-upn-uniqueness)。
 
 ##### 服务票据
 
@@ -1961,7 +1961,7 @@ setspn -F -S MSSQLSvc/DB01.cohovines.com:1433 COHOVINES\svc.DB01SQL
 
 每个具有一个或多个 `HOST` 服务 SPN 的账户，例如 `HOST/SRV01.cohovines.com`，都会通过隐式映射自动获得一组额外的 SPN。这样做是为了减少目录中的重复数据。如果没有这种隐式映射，表 10-1 中列出的 52 个 SPN 就需要重复存储在 Active Directory 的每一个计算机账户上。
 
-> **注意**：可以通过修改配置命名上下文（Configuration Naming Context，NC）中 `CN=Directory Service,CN=Windows NT,CN=Services` 对象的 `sPNMappings` 属性，自定义隐式 SPN 映射。管理员可以为 `HOST` 服务名称添加映射，也可以为其他服务名称配置隐式映射。
+隐式 SPN 映射由配置命名上下文（Configuration Naming Context，NC）中 `CN=Directory Service,CN=Windows NT,CN=Services` 对象的 `sPNMappings` 属性定义。管理员可以修改该属性，为 `HOST` 或其他服务名称配置隐式映射。
 
 SPN 查找可能产生以下结果：
 
@@ -1972,6 +1972,8 @@ SPN 查找可能产生以下结果：
 默认情况下，隐式映射到 `HOST` 的 SPN 列表见表 10-1。表中实际列出 52 项，与原书所述数量一致。`sPNMappings` 是 Configuration 命名上下文中可修改的属性；不同 Windows 版本或经过自定义的林可能包含不同映射项，例如某些环境还会出现 `msdtc`。因此，表格用于说明原书所述的默认映射集合，实际排查时应读取目标林的 `sPNMappings` 属性，并按 Microsoft 定义的映射规则判断，而不应假定所有环境完全相同。参见 [Microsoft：sPNMappings 属性](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada3/9e3f418e-9b1b-4a31-a88a-71336d811f65) 和 [MS-DRSR：MapSPN](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/77063286-8864-438e-9a71-74e1efac2a9e)。
 
 表 10-1. 隐式 HOST SPN 映射
+
+以下映射由 `sPNMappings` 属性定义。域中的实际映射以该属性值为准。
 
 | `alerter` | `fax` | `plugplay` | `schedule` |
 | --- | --- | --- | --- |
@@ -2022,7 +2024,7 @@ TGS-REP 包含以下字段：
 >
 > MS-KILE 50.0（2026 年 11 月 10 日发布）还记录了 `AD-IF-RELEVANT` 容器中的 `ad-type 145`。该类型保留给只能在客户端与服务端位于**同一台计算机**时解释的实现专用数据；其他实现不得自行填充，服务端在客户端不是本机时必须忽略它。产品行为附录指出，未安装 [CVE-2026-85844](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-85844) 更新的 Windows 8 至 Windows 11 26H2，以及 Windows Server 2012 至 Windows Server 2025，不会设置该条目。因此，分析本机回环身份验证时，需要同时确认客户端/服务端是否在同一主机以及安全更新状态；不要将 `ad-type 145` 当作通用跨主机授权字段，也不要把它与票据中的 PAC 混为一谈。参见 [MS-KILE：AP Exchange](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/b15648e2-439a-4d04-b8a2-2f34c45690f9)、[MS-KILE：Appendix A Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/1163bb03-7035-433e-b5a4-802247262d18) 和 [MS-KILE 50.0 发布记录](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/)。
 
-Kerberos 支持*相互身份验证（Mutual Authentication）*。客户端要求相互身份验证时，服务必须按协议返回 AP-REP，以票据会话密钥保护与认证器相对应的时间信息，并可协商子密钥。客户端据此验证对端。应用是否要求相互身份验证取决于协议和配置。
+Kerberos 支持*相互身份验证（Mutual Authentication）*。客户端在 AP-REQ 中请求相互身份验证时，服务返回 AP-REP，并使用票据会话密钥保护认证器对应的时间信息及可选子密钥。客户端验证 AP-REP 后，确认服务端掌握票据会话密钥。应用是否执行相互身份验证，由所使用的协议和安全上下文选项决定。
 
 ##### 票据结构：外层字段与加密部分
 
