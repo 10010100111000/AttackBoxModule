@@ -4452,7 +4452,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://0xdf.gitlab.io/2024/03/02/htb-cozyhosting.html",
-      "note": "最新完整验收 Run #51284927539（commit e6db6b2）通过：全新目标构建/启动、桌面与移动端浏览器、原版四档套餐与 Featured Ribbon、真实 ECharts 后台图表/通知菜单、GET /logout 204、Actuator 会话披露、kanderson 会话接管、Web Flag、应用身份命令注入、JAR/数据库凭据提取、离线 bcrypt 恢复、SSH josh/User Flag、sudo SSH ProxyCommand/Root Flag，以及容器重启后的数据库、会话与维护记录持久性。Web Flag 是额外 TTP 维护记录检查点；原版仅有 User/Root。原版 /addhost 映射保留，但提取的原版 JAR 没有 addhost.html，因此不虚构页面或 CRUD。当前仍在 feat/lab-cozyhosting，未合并 main、未发布镜像。",
+      "note": "最终完整验收 Run #51287200942（commit a77dbe0）通过：全新目标构建/启动、桌面与移动端浏览器、原版四档套餐/Featured Ribbon、首页与后台页脚、两处返回顶部交互、ECharts 后台图表/通知菜单、GET /logout 204、Actuator 会话披露、kanderson 会话接管、Web Flag、应用身份命令注入、JAR/数据库凭据提取、离线 bcrypt 恢复、SSH josh/User Flag、sudo SSH ProxyCommand/Root Flag，以及容器重启后的数据库、会话与维护记录持久性。Web Flag 是额外 TTP 维护记录检查点；原版仅有 User/Root。原版 /addhost 映射保留，但提取的原版 JAR 没有 addhost.html，因此不虚构页面或 CRUD。仍在 feat/lab-cozyhosting，未合并 main、未发布镜像。",
       "variant_profile": {
         "technology": "Ubuntu 22.04, nginx, Java 17, Spring Boot 3.0.2, Spring Session JDBC, Actuator, PostgreSQL 14, OpenSSH",
         "initial_discovery": "公开 Cozy Hosting 网站及可访问的 Spring Boot Actuator 端点",
@@ -4478,8 +4478,8 @@
       "source_lock": "labs/htb-cozyhosting/SOURCE-LOCK.md",
       "source_url": "https://www.hackthebox.com/machines/cozyhosting",
       "writeup_url": "https://0xdf.gitlab.io/2024/03/02/htb-cozyhosting.html",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51284927539",
-      "e2e_ci_commit": "e6db6b25eb74157f4bdeee367cbaea9c6e89991b"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51287200942",
+      "e2e_ci_commit": "a77dbe0bceea2ad9465599b733727652e6090c40"
     }
   ],
   "backlog": [
