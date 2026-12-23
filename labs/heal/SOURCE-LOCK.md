@@ -49,11 +49,15 @@ This file records the original machine's observable components and the behavior 
 - The original React bundle uses React/ReactDOM 18.3.1, React Router 6.24.1, React Scripts 3.0.1, and Axios 1.7.2. These dependency versions are pinned in the package manifest; the lockfile workflow must regenerate the exact lock before the next E2E run. Its source map identifies `App`, `Error`, `Home`, `Profile`, `ResumeForm`, and `TakeSurvey`; the frontend restores those pages, React Router navigation, API-backed profile/resume loading, and logout.
 - The User account is `ron`; the Rails/LimeSurvey administrator is `ralph`.
 - The original survey ID is `552933`; the reconstruction now pins that ID.
+- The original HTB machine has User and Root Flags. TryToPwn adds a separate Web checkpoint at the `www-data` PHP-execution stage; this Web Flag is a platform addition, not an original HTB Flag.
+- The `Y1LD1R1M` acceptance fixture is test-only and is not copied into the runtime image. CI verifies the direct PHP file execution through a callback to the external runner, including the effective OS identity, command execution identity, Web checkpoint, and readable LimeSurvey configuration. This is a non-interactive execution proof, not a claim that CI uses the original reverse-shell payload.
 - Each Challenge starts from a fresh copy of the same single-container Lab and accumulates all earlier Flags.
 
 ## Source references
 
 - https://writeups.csirt.muni.cz/content/htb/Machines/Heal/writeup/
 - https://blog.ryuki.dev/ctf/htb/machines/heal
+- https://github.com/Y1LD1R1M-1337/Limesurvey-RCE
+- https://github.com/owalid/consul-rce
 - https://github.com/LimeSurvey/LimeSurvey/tree/6.6.4%2B240923
 - https://developer.hashicorp.com/consul/docs/agent/config/cli-flags#_enable_script_checks
