@@ -112,7 +112,6 @@ RUN groupadd --gid 1000 mark \
  && chown -R root:root /opt/video \
  && install -d -o root -g root -m 0755 /opt/video/backups \
  && install -o video -g video-service -m 0644 /dev/null /opt/video/backups/server.log \
-
  && chmod 0755 /opt/video /opt/video/backups \
  && chmod 0644 /opt/cctv/config/motion.conf \
  && chmod 0600 /opt/cctv/config/supervisord.conf \
