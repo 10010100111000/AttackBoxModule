@@ -1,0 +1,178 @@
+<?php
+require dirname(__DIR__, 2) . '/app/bootstrap.php';
+lab_require_admin();
+
+$products = lab_products();
+$id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+$product = null;
+foreach ($products as $item) {
+    if ((int) $item['id'] === $id) {
+        $product = $item;
+        break;
+    }
+}
+
+if ($id > 0 && $product === null) {
+    http_response_code(404);
+    lab_render_header('Product not found');
+    echo '<div class="alert alert-warning">The requested catalog item was not found.</div>';
+    lab_render_footer();
+    exit;
+}
+
+if ($product === null) {
+    $product = [
+        'id' => 0,
+        'name' => '',
+        'sku' => '',
+        'category' => 'Accessories',
+        'price' => '0.00',
+        'description' => '',
+        'image' => '/assets/product-placeholder.svg'
+    ];
+}
+
+$error = '';
+$notice = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $product['name'] = isset($_POST['name']) && is_string($_POST['name']) ? trim($_POST['name']) : '';
+    $product['sku'] = isset($_POST['sku']) && is_string($_POST['sku']) ? trim($_POST['sku']) : '';
+    $product['category'] = isset($_POST['category']) && is_string($_POST['category']) ? trim($_POST['category']) : 'Accessories';
+    $product['description'] = isset($_POST['description']) && is_string($_POST['description']) ? trim($_POST['description']) : '';
+    $product['price'] = isset($_POST['price']) && is_scalar($_POST['price']) ? (float) $_POST['price'] : 0.0;
+
+    if ($product['name'] === '' || $product['sku'] === '') {
+        $error = 'Product name and SKU are required.';
+    } elseif ($product['price'] < 0) {
+        $error = 'Price must be zero or greater.';
+    } else {
+        if ((int) $product['id'] === 0) {
+            $ids = array_map(function ($item) { return (int) $item['id']; }, $products);
+            $product['id'] = $ids ? max($ids) + 1 : 1;
+        }
+
+        if (isset($_FILES['image']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE) {
+            if ($_FILES['image']['error'] !== UPLOAD_ERR_OK) {
+                $error = 'The image upload did not complete.';
+            } else {
+                $temporaryPath = $_FILES['image']['tmp_name'];
+                $clientName = basename(str_replace('\\', '/', (string) $_FILES['image']['name']));
+                $extension = strtolower(pathinfo($clientName, PATHINFO_EXTENSION));
+                $imageInfo = @getimagesize($temporaryPath);
+                $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif'];
+                $allowedMimeTypes = ['image/jpeg', 'image/png', 'image/gif'];
+
+                if (!$imageInfo || !in_array($extension, $allowedExtensions, true) || !in_array($imageInfo['mime'], $allowedMimeTypes, true)) {
+                    $error = 'Please upload a JPEG, PNG or GIF image.';
+                } elseif ((int) $_FILES['image']['size'] > 5 * 1024 * 1024) {
+                    $error = 'The image must be smaller than 5 MB.';
+                } else {
+                    $storedName = (int) $product['id'] . '-' . $clientName;
+                    $sourcePath = LAB_UPLOAD_DIR . '/source/' . $storedName;
+                    $thumbnailPath = PUBLIC_ROOT . '/uploads/thumbs/' . $storedName;
+
+                    if (!move_uploaded_file($temporaryPath, $sourcePath)) {
+                        $error = 'The uploaded image could not be stored.';
+                    } else {
+                        // Intentional lab flaw: the source path is escaped, but the
+                        // user-influenced output path is interpolated inside double quotes.
+                        $command = '/usr/bin/convert -strip -thumbnail 640x480 '
+                            . escapeshellarg($sourcePath) . ' "' . $thumbnailPath . '" 2>&1';
+                        $convertOutput = [];
+                        $convertStatus = 1;
+                        exec($command, $convertOutput, $convertStatus);
+
+                        if ($convertStatus !== 0 || !is_file($thumbnailPath)) {
+                            error_log('Image conversion failed: ' . implode("\n", $convertOutput));
+                            $error = 'The product image could not be processed.';
+                        } else {
+                            $product['image'] = '/uploads/thumbs/' . rawurlencode($storedName);
+                            $notice = 'Product image updated.';
+                        }
+                    }
+                }
+            }
+        }
+
+        if ($error === '') {
+            $updated = false;
+            foreach ($products as $index => $item) {
+                if ((int) $item['id'] === (int) $product['id']) {
+                    $products[$index] = $product;
+                    $updated = true;
+                    break;
+                }
+            }
+            if (!$updated) {
+                $products[] = $product;
+            }
+
+            if (!lab_save_products($products)) {
+                $error = 'The catalog could not be saved.';
+            } else {
+                header('Location: /admin/products.php');
+                exit;
+            }
+        }
+    }
+}
+
+lab_render_header($id > 0 ? 'Edit Product' : 'Add Product');
+?>
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <?php if ($error !== ''): ?><div class="alert alert-danger"><?= lab_e($error) ?></div><?php endif; ?>
+                <?php if ($notice !== ''): ?><div class="alert alert-success"><?= lab_e($notice) ?></div><?php endif; ?>
+                <form method="post" enctype="multipart/form-data">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label" for="name">Product name</label>
+                            <input class="form-control" id="name" name="name" value="<?= lab_e($product['name']) ?>" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="sku">SKU</label>
+                            <input class="form-control" id="sku" name="sku" value="<?= lab_e($product['sku']) ?>" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="category">Category</label>
+                            <select class="form-select" id="category" name="category">
+                                <?php foreach (['Accessories', 'Storage', 'Networking', 'Security', 'Power'] as $category): ?>
+                                    <option value="<?= lab_e($category) ?>" <?= $product['category'] === $category ? 'selected' : '' ?>><?= lab_e($category) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="price">Unit price</label>
+                            <input class="form-control" type="number" min="0" step="0.01" id="price" name="price" value="<?= lab_e($product['price']) ?>" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="description">Description</label>
+                            <textarea class="form-control" id="description" name="description" rows="4"><?= lab_e($product['description']) ?></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="image">Product image</label>
+                            <input class="form-control" type="file" id="image" name="image" accept="image/jpeg,image/png,image/gif">
+                            <div class="form-hint">JPEG, PNG or GIF · maximum 5 MB. The storefront uses a resized copy.</div>
+                        </div>
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                        <button class="btn btn-primary" type="submit">Save product</button>
+                        <a class="btn btn-outline-secondary" href="/admin/products.php">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body">
+                <h3 class="card-title">Current image</h3>
+                <img class="w-100 rounded border" src="<?= lab_e($product['image']) ?>" alt="<?= lab_e($product['name']) ?>">
+            </div>
+        </div>
+    </div>
+</div>
+<?php lab_render_footer(); ?>

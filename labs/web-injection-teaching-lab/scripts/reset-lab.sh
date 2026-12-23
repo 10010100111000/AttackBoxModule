@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+DATA_DIR="${LAB_DATA_DIR:-/var/lib/web-injection-lab}"
+UPLOAD_DIR="${LAB_UPLOAD_DIR:-$DATA_DIR/uploads}"
+
+rm -f "$DATA_DIR/products.json" "$DATA_DIR/coupons.json" "$DATA_DIR/users.json"
+rm -rf "$DATA_DIR/documents" "$UPLOAD_DIR"
+rm -f /var/www/html/public/uploads/thumbs/*
+mkdir -p "$DATA_DIR/documents" "$UPLOAD_DIR/source" /var/www/html/public/uploads/thumbs
+cp /opt/web-injection-lab/seed/products.json "$DATA_DIR/products.json"
+cp /opt/web-injection-lab/seed/coupons.json "$DATA_DIR/coupons.json"
+cp /opt/web-injection-lab/seed/users.json "$DATA_DIR/users.json"
+cp -R /opt/web-injection-lab/seed/documents/. "$DATA_DIR/documents/"
+chown -R www-data:www-data "$DATA_DIR" /var/www/html/public/uploads
+echo "Web Injection Lab data reset."
