@@ -51,50 +51,7 @@ RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/source
  && docker-php-ext-configure gd --with-freetype-dir=/usr/include/ --with-jpeg-dir=/usr/include/ \
  && docker-php-ext-install -j2 gd ldap snmp mysqli zip mbstring curl gettext calendar \
  && php -v | grep -F 'PHP 7.2.34' \
- && php -m | grep -E '^(gd|ldap|snmp|mysqli|zip|mbstring|curl|gettext|calendar) && rm -rf /var/lib/mysql/* /var/cache/apt/archives/* /var/lib/apt/lists/* /usr/share/keyrings/mysql.gpg
-
-COPY --from=source /src/pandora_console /var/www/pandora/pandora_console
-COPY --from=source /src/pandora_server /opt/pandora-source/pandora_server
-COPY --from=source /src/pandora_console/pandoradb.sql /opt/pandora-source/pandoradb.sql
-COPY --from=source /src/pandora_console/pandoradb_data.sql /opt/pandora-source/pandoradb_data.sql
-COPY database/seed.sql /opt/pandora-source/seed.sql
-COPY config/apache-public.conf /etc/apache2/sites-available/000-default.conf
-COPY config/apache-pandora.conf /etc/apache2/sites-available/pandora-internal.conf
-COPY config/itk.conf /etc/apache2/conf-available/pandora-itk.conf
-COPY config/sshd_config /etc/ssh/sshd_config
-COPY config/snmpd.conf /etc/snmp/snmpd.conf
-COPY config/mysql.cnf /etc/mysql/conf.d/pandora.cnf
-COPY config/php-mysql.ini /usr/local/etc/php/conf.d/99-pandora-mysql.ini
-COPY public/ /var/www/html/
-COPY scripts/entrypoint.sh /usr/local/bin/pandora-entrypoint
-COPY scripts/healthcheck.sh /usr/local/bin/pandora-healthcheck
-COPY flags/user.txt /home/matt/user.txt
-COPY flags/root.txt /root/root.txt
-RUN set -eux; \
-    rm -f /var/www/pandora/pandora_console/install.php; \
-    groupadd --gid 1000 matt; useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash matt; \
-    usermod -a -G www-data matt; \
-    groupadd --gid 1001 daniel; useradd --uid 1001 --gid 1001 --create-home --shell /bin/bash daniel; \
-    groupadd --gid 1002 pandora; useradd --uid 1002 --gid 1002 --create-home --shell /usr/sbin/nologin pandora; \
-    mkdir -p /run/sshd /run/mysqld /var/log/pandora /root/.backup /home/matt/.ssh /etc/pandora; \
-    chmod 0755 /opt/pandora-source/pandora_server/pandora_server_installer; cd /opt/pandora-source/pandora_server && ./pandora_server_installer --install --force --no-tentacle && cd / && rm -rf /opt/pandora-source/pandora_server; \
-    chown -R matt:matt /var/www/pandora /home/matt; chmod 0700 /home/matt/.ssh; \
-    chown root:matt /usr/bin/pandora_backup; chmod 4750 /usr/bin/pandora_backup; \
-    chown matt:matt /home/matt/user.txt; chmod 0400 /home/matt/user.txt; \
-    chown root:root /root/root.txt; chmod 0400 /root/root.txt; \
-    chmod 0755 /usr/local/bin/host_check /usr/local/bin/pandora-entrypoint /usr/local/bin/pandora-healthcheck; \
-    chmod 0755 /usr/bin/pandora_backup; chmod 4750 /usr/bin/pandora_backup; \
-    a2enmod mpm_prefork mpm_itk rewrite headers; a2enconf pandora-itk; a2ensite pandora-internal; \
-    rm -f /etc/apache2/sites-enabled/000-default.conf; a2ensite 000-default; \
-    apache2ctl -t; /usr/sbin/sshd -t; \
-    rm -f /usr/sbin/policy-rc.d; chown -R mysql:mysql /var/lib/mysql /run/mysqld; \
-    rm -rf /var/lib/apt/lists/* /opt/pandora-build
-
-EXPOSE 22/tcp 80/tcp 161/udp
-HEALTHCHECK --interval=20s --timeout=8s --start-period=120s --retries=3 CMD ["/usr/local/bin/pandora-healthcheck"]
-ENTRYPOINT ["/usr/bin/tini", "-g", "--", "/usr/local/bin/pandora-entrypoint"]
-CMD ["apache2-foreground"]
- \
+ && php -m | grep -E '^(gd|ldap|snmp|mysqli|zip|mbstring|curl|gettext|calendar)$' \
  && gcc -O2 -Wall -Wextra -Werror -o /usr/local/bin/host_check /opt/pandora-build/host_check.c \
  && gcc -O2 -Wall -Wextra -Werror -o /usr/bin/pandora_backup /opt/pandora-build/pandora_backup.c \
  && PHP_EXTENSION_DIR="$(php-config --extension-dir)" \
@@ -144,5 +101,5 @@ RUN set -eux; \
 
 EXPOSE 22/tcp 80/tcp 161/udp
 HEALTHCHECK --interval=20s --timeout=8s --start-period=120s --retries=3 CMD ["/usr/local/bin/pandora-healthcheck"]
-ENTRYPOINT ["/usr/local/bin/pandora-entrypoint"]
+ENTRYPOINT ["/usr/bin/tini", "-g", "--", "/usr/local/bin/pandora-entrypoint"]
 CMD ["apache2-foreground"]
