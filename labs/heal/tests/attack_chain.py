@@ -367,7 +367,7 @@ def main() -> None:
                     break
         if plugin_id:
             break
-    require(plugin_id is not None, "Installed Y1LD1R1M plugin was not present in the PluginManager grid")
+    require(plugin_id is not None, "Installed Y1LD1R1M plugin was not present in the PluginManager grid; install_status=" + str(install.status_code) + "; install_url=" + str(install.url) + "; manager_status=" + str(manager.status_code) + "; manager_url=" + str(manager.url) + "; login_form=" + str("name=\"user\"" in manager.text) + "; manager_tail=" + " ".join(manager.text[-1800:].split()))
 
     activation = survey_session.post(
         SURVEY + "/index.php/admin/pluginmanager?sa=activate",
