@@ -10,7 +10,7 @@
 | 目标版本 v7.0NG.742_FIX_PERL2020 | [0xdf Pandora：版本识别](https://0xdf.gitlab.io/2022/05/21/htb-pandora.html) |
 | CVE-2021-32099 的真实 SQL 注入与会话解码机制 | [SonarSource 原始代码分析](https://www.sonarsource.com/blog/pandora-fms-742-critical-code-vulnerabilities-explained/) |
 | SQL 注入修复的单行上游差异 | [上游修复提交](https://github.com/pandorafms/pandorafms/commit/9f9cc9beda4b77aa96636069c8bac5a63a6aadf1) |
-| mpm-itk 限制 Apache 子进程的 SUID/特权切换，SSH 上下文恢复正常 SUID 行为 | [0xdf Pandora：Beyond Root](https://0xdf.gitlab.io/2022/05/21/htb-pandora.html) |
+| mpm-itk 使用 seccomp 限制 Web 子进程的 UID/GID 变更；SSH 会话保留正常 SUID 行为 | [0xdf Pandora：Beyond Root](https://0xdf.gitlab.io/2022/05/21/htb-pandora.html)；[mpm-itk `LimitUIDRange` / `LimitGIDRange` 源码说明](https://sources.debian.org/src/mpm-itk/2.4.7-04-1/mpm_itk.c/)；[seccomp UID/GID 系统调用过滤](https://sources.debian.org/src/mpm-itk/2.4.7-04-1/seccomp.c/) |
 | CVE-2020-13851 Events `target` 命令注入 | [CoreSecurity 原始漏洞公告](https://www.coresecurity.com/core-labs/advisories/pandora-fms-community-multiple-vulnerabilities)；[Rapid7 Metasploit 模块](https://github.com/rapid7/metasploit-framework/blob/master/modules/exploits/linux/http/pandora_fms_events_exec.rb) |\n| Pandora 742 官方历史源码发行目录 | [SourceForge Pandora 742](https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742/) |
 
 ## 2. 上游源码验证
@@ -32,7 +32,7 @@
 3. 通过 SSH 本地转发访问只监听 loopback 的 Pandora FMS Apache VHost。
 4. 使用 CVE-2021-32099 影响的会话查询逻辑取得 Pandora FMS 管理身份。
 5. 主路径：在正常 Events 页面发起事件响应请求，保留原版 CVE-2020-13851：`ajax.php` 的 `page=include/ajax/events`、`perform_event_response=10000000`、`response_id=1` 与 `target` 命令字段，取得以 Matt 运行的 Web 执行上下文。原版管理员 File Manager 上传 PHP 是另一条真实可行的 Matt Web 执行路径。
-6. Matt Web Shell 中 SUID/特权切换受到 mpm-itk 安全限制；必须建立真正的 Matt SSH 会话。
+6. Matt Web Shell 中 mpm-itk 通过 `LimitUIDRange 1000 1000` 与 `LimitGIDRange 1000 1000` 的 seccomp 过滤限制 UID/GID 变更；必须建立真正的 Matt SSH 会话。
 7. 在 SSH Matt 会话中调用 root-owned pandora_backup，其 system() 使用 PATH 中的 tar，形成 Root 提权。
 
 ## 4. 正常业务还原范围
@@ -45,9 +45,9 @@
 
 ## 5. Challenge 设计草案
 
-- pandora-web：Web Security。独立从初始目标开始；服务发现与内部 VHost 发现是本题入口的一部分。完成 SNMP/SSH 隧道后，验证 Pandora FMS SQLi 会话身份边界并取得 Matt 用户 Flag。
+- pandora-web：Web Security。独立从初始目标开始；服务发现与内部 VHost 发现是本题入口的一部分。完成 SNMP/SSH 隧道后，验证 Pandora FMS SQLi 会话身份边界并取得 Web Flag。
 - pandora：Linux Privilege Escalation。独立从全新目标开始，包含前置 SNMP/SSH/Web 路径，随后从 Matt SSH 会话利用真实 SUID/PATH 边界取得 Root Flag。
-- 只保留原题两枚 User/Root Flag；Web Challenge 与综合 Challenge 可以复用 User Flag，不新增无意义中间 Flag。
+- 原机 User/Root 两枚 Flag 保持不变；TTP 在真实 `tevento.evento` 维护记录中增加一枚明确披露的 Web 教学 Flag。综合 Challenge 累计验证 Web、User、Root 三枚 Flag。
 - 不创建 Writeup，除非用户后续明确要求。
 
 ## 6. 当前实现状态与阻断项
