@@ -14,7 +14,10 @@ SET Password = '$2y$10$cmytVWFRnt1XfqsItsJRVe/ApxWxcIFQcURnm5N.rhlULwM0jrtbm',
     System = 'Edit'
 WHERE Username = 'admin';
 
-INSERT INTO Users (Username, Password, Name, Email, Enabled, Stream, Events, Control, Monitors, Groups, Devices, Snapshots, System, TokenMinExpiry, APIEnabled, HomeView)
+INSERT INTO Users (
+  Username, Password, Name, Email, Enabled, Stream, Events, Control,
+  Monitors, Groups, Devices, Snapshots, System, TokenMinExpiry, APIEnabled, HomeView
+)
 VALUES
 (
   'mark',
@@ -36,8 +39,8 @@ VALUES
 ),
 (
   'superadmin',
-  '$2y$10$cmytVWFRnt1XfqsItsJRVe/ApxWxcIFQcURnm5N.rhlULwM0jrtbm',
-  '',
+  '$2y$10$t5z8uIT.n9uCdHCNidcLf.39T1Ui9nrlCkdXrzJMnJgkTiAvRUM8m',
+  'superadmin',
   '',
   1,
   'View',
@@ -77,12 +80,58 @@ VALUES (
 );
 
 INSERT INTO Events (
-  MonitorId, StateId, Name, Cause, StartDateTime, EndDateTime,
+  MonitorId, Name, Cause, StartDateTime, EndDateTime,
   Width, Height, Length, Frames, AlarmFrames, TotScore, AvgScore, MaxScore,
-  Archived, Videoed, Uploaded, Emailed, Messaged, Executed, Notes
+  Archived, Videoed, Uploaded, Emailed, Messaged, Executed, Notes, StateId
 )
-VALUES (
+VALUES
+(
   1,
+  'Front Entrance Motion Review',
+  'Motion',
+  DATE_SUB(NOW(), INTERVAL 12 MINUTE),
+  DATE_SUB(NOW(), INTERVAL 10 MINUTE),
+  640,
+  480,
+  120,
+  120,
+  12,
+  100,
+  5,
+  10,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  'Front entrance activity review.',
+  1
+),
+(
+  1,
+  'Reception Activity',
+  'Motion',
+  DATE_SUB(NOW(), INTERVAL 35 MINUTE),
+  DATE_SUB(NOW(), INTERVAL 33 MINUTE),
+  640,
+  480,
+  120,
+  120,
+  9,
+  80,
+  4,
+  8,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  'Reception area activity review.',
+  1
+),
+(
   1,
   'Archived maintenance review',
   'Motion',
@@ -102,74 +151,20 @@ VALUES (
   0,
   0,
   0,
-  'TTP{cctv_web_monitor_notes_8e4d6f2a}'
+  'Legacy camera maintenance review.',
+  1
 );
 
-INSERT INTO Events (
-  MonitorId, StateId, Name, Cause, StartDateTime, EndDateTime,
-  Width, Height, Length, Frames, AlarmFrames, TotScore, AvgScore, MaxScore,
-  Archived, Videoed, Uploaded, Emailed, Messaged, Executed, Notes
-)
-VALUES (
-  1,
-  1,
-  'Front entrance activity',
-  'Motion',
-  DATE_SUB(NOW(), INTERVAL 10 MINUTE),
-  DATE_SUB(NOW(), INTERVAL 8 MINUTE),
-  640,
-  480,
-  120,
-  120,
-  12,
-  100,
-  5,
-  10,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  'Routine front entrance monitoring activity.'
-);
+INSERT INTO Tags (Name)
+VALUES ('Migration Review');
 
-SET @cctv_visible_event_id = LAST_INSERT_ID();
-
-INSERT INTO Events (
-  MonitorId, StateId, Name, Cause, StartDateTime, EndDateTime,
-  Width, Height, Length, Frames, AlarmFrames, TotScore, AvgScore, MaxScore,
-  Archived, Videoed, Uploaded, Emailed, Messaged, Executed, Notes
-)
-VALUES (
-  1,
-  1,
-  'Side entrance activity',
-  'Motion',
-  DATE_SUB(NOW(), INTERVAL 20 MINUTE),
-  DATE_SUB(NOW(), INTERVAL 18 MINUTE),
-  640,
-  480,
-  120,
-  120,
-  12,
-  100,
-  5,
-  10,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  'Routine side entrance monitoring activity.'
-);
-
-SET @cctv_secondary_event_id = LAST_INSERT_ID();
-INSERT INTO Tags (Name, CreatedBy, LastAssignedDate)
-VALUES ('Migration Review', 1, NOW());
-SET @cctv_tag_id = LAST_INSERT_ID();
 INSERT INTO Events_Tags (TagId, EventId, AssignedBy)
-VALUES
-  (@cctv_tag_id, @cctv_visible_event_id, 1),
-  (@cctv_tag_id, @cctv_secondary_event_id, 1);
+SELECT T.Id, E.Id, 1
+FROM Tags AS T
+JOIN Events AS E ON E.Name IN ('Front Entrance Motion Review', 'Reception Activity')
+WHERE T.Name = 'Migration Review';
+
+INSERT INTO Event_Data (EventId, MonitorId, FrameId, Timestamp, Data)
+SELECT E.Id, E.MonitorId, 1, NOW(3), 'TTP{cctv_web_monitor_notes_8e4d6f2a}'
+FROM Events AS E
+WHERE E.Name = 'Archived maintenance review';
