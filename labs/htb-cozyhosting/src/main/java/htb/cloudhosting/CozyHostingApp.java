@@ -200,15 +200,6 @@ class CozySiteController {
         return "redirect:/admin";
     }
 
-    @GetMapping("/logout")
-    public String logout(jakarta.servlet.http.HttpServletRequest request) {
-        jakarta.servlet.http.HttpSession session = request.getSession(false);
-        if (session != null) {
-            session.invalidate();
-        }
-        SecurityContextHolder.clearContext();
-        return "redirect:/";
-    }
 }
 
 @Configuration
