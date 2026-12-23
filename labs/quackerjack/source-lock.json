@@ -135,5 +135,17 @@
     "https://www.rconfig.com/downloads/v3-release-notes",
     "https://github.com/rconfig/rconfig-v3/commit/20f4e3d87e84663d922b937842fddd9af1b68dd9"
   ],
-  "database_import_compatibility": "The upstream rconfig.sql disables FOREIGN_KEY_CHECKS at import start but restores it from an unset @OLD_FOREIGN_KEY_CHECKS variable. The image build normalizes only that restore expression to the literal value 1; the application schema and seed rows remain unchanged."
+  "database_import_compatibility": "The upstream rconfig.sql disables FOREIGN_KEY_CHECKS at import start but restores it from an unset @OLD_FOREIGN_KEY_CHECKS variable. The image build normalizes only that restore expression to the literal value 1; the application schema and seed rows remain unchanged.",
+  "runtime_directories": [
+    "/home/rconfig/config",
+    "/home/rconfig/data",
+    "/home/rconfig/templates",
+    "/home/rconfig/reports",
+    "/home/rconfig/logs/phpLog",
+    "/home/rconfig/logs/wwwlogs",
+    "/home/rconfig/backups",
+    "/home/rconfig/backups/syslogs",
+    "/home/rconfig/tmp"
+  ],
+  "application_runtime_note": "The templates and reports directories are required by the upstream config.inc.php paths. The templates directory must be writable by apache for the authenticated ajaxAddTemplate.php RCE path."
 }

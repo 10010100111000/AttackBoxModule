@@ -65,7 +65,7 @@ COPY flags/manifest.json /opt/quackerjack/flags/manifest.json
 COPY flags/releases/1.0.0.json /opt/quackerjack/flags/releases/1.0.0.json
 
 RUN set -eux; \
-    mkdir -p /home/rconfig/config /home/rconfig/data /home/rconfig/logs/phpLog /home/rconfig/logs/wwwlogs \
+    mkdir -p /home/rconfig/config /home/rconfig/data /home/rconfig/templates /home/rconfig/reports /home/rconfig/logs/phpLog /home/rconfig/logs/wwwlogs \
              /home/rconfig/backups /home/rconfig/backups/syslogs /home/rconfig/tmp \
              /var/log/mariadb /var/log/samba /run/sshd /run/rpcbind /var/run/samba \
              /var/ftp/pub /var/lib/samba/printers /var/lib/php/session \

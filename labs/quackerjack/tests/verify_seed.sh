@@ -16,6 +16,9 @@ test "$(db_count "SELECT COUNT(*) FROM snippets WHERE snippetName='Legacy interf
 
 test -u /usr/bin/find
 test "$(stat -c '%a' /usr/bin/find)" = "4755"
+test -d /home/rconfig/templates
+test "$(stat -c '%U' /home/rconfig/templates)" = "apache"
+test -d /home/rconfig/reports
 test -f /home/rconfig/local.txt
 test "$(stat -c '%a' /home/rconfig/local.txt)" = "644"
 test -f /root/proof.txt
