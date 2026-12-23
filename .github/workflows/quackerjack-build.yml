@@ -86,10 +86,12 @@ jobs:
           docker logs quackerjack-smoke || true
           docker cp quackerjack-smoke:/var/log/mariadb/mariadb.log "$RUNNER_TEMP/quackerjack-mariadb.log" || true
           docker cp quackerjack-smoke:/var/log/httpd/quackerjack-error.log "$RUNNER_TEMP/quackerjack-httpd.log" || true
-          docker cp quackerjack-smoke:/var/log/samba/log.smbd "$RUNNER_TEMP/quackerjack-smbd.log" || true\n          docker cp quackerjack-smoke:/var/log/vsftpd-startup.log "$RUNNER_TEMP/quackerjack-vsftpd.log" || true
+          docker cp quackerjack-smoke:/var/log/samba/log.smbd "$RUNNER_TEMP/quackerjack-smbd.log" || true
+          docker cp quackerjack-smoke:/var/log/vsftpd-startup.log "$RUNNER_TEMP/quackerjack-vsftpd.log" || true
           cat "$RUNNER_TEMP/quackerjack-mariadb.log" 2>/dev/null || true
           cat "$RUNNER_TEMP/quackerjack-httpd.log" 2>/dev/null || true
-          cat "$RUNNER_TEMP/quackerjack-smbd.log" 2>/dev/null || true\n          cat "$RUNNER_TEMP/quackerjack-vsftpd.log" 2>/dev/null || true
+          cat "$RUNNER_TEMP/quackerjack-smbd.log" 2>/dev/null || true
+          cat "$RUNNER_TEMP/quackerjack-vsftpd.log" 2>/dev/null || true
 
       - name: Cleanup
         if: always()

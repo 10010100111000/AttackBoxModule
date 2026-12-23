@@ -87,7 +87,8 @@ while true; do
             echo "Quackerjack service exited unexpectedly: $name (pid $pid)" >&2
             case "$name" in
                 MariaDB) tail -100 /var/log/mariadb/mariadb.log || true ;;
-                smbd) tail -100 /var/log/samba/log.smbd || true ;;\n                vsftpd) tail -100 /var/log/vsftpd-startup.log || true ;;
+                smbd) tail -100 /var/log/samba/log.smbd || true ;;
+                vsftpd) tail -100 /var/log/vsftpd-startup.log || true ;;
                 httpd) tail -100 /var/log/httpd/quackerjack-error.log || true ;;
             esac
             exit 1

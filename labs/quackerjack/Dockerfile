@@ -90,6 +90,7 @@ RUN set -eux; \
     chmod 0600 /opt/quackerjack/flags/manifest.json /opt/quackerjack/flags/releases/1.0.0.json; \
     chmod 0750 /opt/quackerjack/scripts/*.sh; \
     chmod 4755 /usr/bin/find; \
+    for script in /opt/quackerjack/scripts/*.sh; do bash -n "$script"; done; \
     /opt/quackerjack/scripts/build_seed.sh
 
 EXPOSE 21/tcp 22/tcp 80/tcp 111/tcp 111/udp 139/tcp 445/tcp 3306/tcp 8081/tcp
