@@ -80,6 +80,11 @@ jobs:
           test "$(docker exec mango-smoke stat -c '%s' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "10320"
           test "$(docker exec mango-smoke dpkg-query -W -f='${Version}' openjdk-11-jre-headless)" = "11.0.19+7~us1-0ubuntu1~18.04.1"
           test "$(docker exec mango-smoke stat -c '%U:%G:%a' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "root:admin:6754"
+          docker exec mango-smoke runuser -u mango -- jjs -scripting /tmp/mango-jjs-identity.js > /tmp/mango-jjs-identity.out
+          grep -qx 'euid=0' /tmp/mango-jjs-identity.out
+          grep -qx 'ruid=1000' /tmp/mango-jjs-identity.out
+          grep -qx 'egid=1001' /tmp/mango-jjs-identity.out
+          grep -qx 'rgid=1000' /tmp/mango-jjs-identity.out
           test "$(docker exec mango-smoke stat -c '%a' /home/admin/user.txt)" = "400"
           test "$(docker exec mango-smoke stat -c '%a' /root/root.txt)" = "400"
 
