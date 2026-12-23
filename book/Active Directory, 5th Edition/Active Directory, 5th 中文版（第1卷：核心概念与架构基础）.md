@@ -3255,6 +3255,10 @@ LDAP Bind 用于建立认证状态，Search 用于读取目录条目。使用 Ke
 
 参考：[RFC 4511](https://www.rfc-editor.org/rfc/rfc4511.html)、[RFC 4515](https://www.rfc-editor.org/rfc/rfc4515.html)。
 
+![LDAP Search 请求的组成与处理](./image/diagrams/ldap-search-request-flow.svg)
+
+*补充示意图：Base DN 和 Scope 确定候选范围，Filter 筛选对象，Attributes 指定返回字段，Controls 改变搜索或响应行为；目录 ACL 仍决定实际可读取的数据。*
+
 ### 7.1. 目录信息树
 
 每台域控制器都在本地的 `ntds.dit` 数据库文件中保存其承载的 Active Directory 目录分区副本。DIT 是目录信息树（Directory Information Tree）的缩写，描述的是目录对象的逻辑层次结构，而不是数据库文件本身。`ntds.dit` 使用可扩展存储引擎（Extensible Storage Engine，ESE）管理底层数据，其内部组织方式与典型的关系数据库表结构有所不同。
@@ -3495,7 +3499,7 @@ adfind -f "(objectClass=user)" -b "OU=USA,OU=People,DC=cohovines,DC=com" -s onel
 
 - **`LDAP_SERVER_DOMAIN_SCOPE_OID` (1.2.840.113556.1.4.1339)**
 
-  `LDAP_SERVER_DOMAIN_SCOPE_OID` 用于要求 DC 在响应搜索请求时不生成 LDAP Referral，并将本次搜索限制在单个命名上下文（Naming Context，NC）内。它适用于应用程序希望自行处理跨域查询、不希望服务器返回续接引用的场景。该控件本身并不等同于将搜索基点或搜索范围改成某个单独的目录分区。
+  `LDAP_SERVER_DOMAIN_SCOPE_OID` 用于要求 DC 在响应搜索请求时不生成 LDAP Referral，并将本次搜索限制在单个命名上下文（Naming Context，NC）内。它适用于应用程序希望自行处理跨域查询、不希望服务器返回续接引用的场景。该控件本身并不等同于将搜索基点或搜索范围改成某个单独的目录分区。参见 [Microsoft Learn：LDAP_SERVER_DOMAIN_SCOPE_OID](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/ldap/ldap-server-domain-scope-oid)。
 
 - **`LDAP_SERVER_EXTENDED_DN_OID` (1.2.840.113556.1.4.529)**
 
@@ -3527,7 +3531,7 @@ Phantom Root 不等同于林范围的全局编录搜索，也不会自动联系�
 
 - **`LDAP_SERVER_SHOW_DELETED_OID` (1.2.840.113556.1.4.417)**
 
-此控件要求 DC 在搜索结果中包含已删除对象和墓碑，但不包含已回收对象。若要同时查看已回收对象，还需要加入 `LDAP_SERVER_SHOW_RECYCLED_OID`（`1.2.840.113556.1.4.2064`）。已停用的链接值（例如指向已删除对象的成员关系）需要额外使用 `LDAP_SERVER_SHOW_DEACTIVATED_LINK_OID`（`1.2.840.113556.1.4.2065`）。这三类信息的可见性不同，不能把“已删除对象”“墓碑”和“已回收对象”当作同一个生命周期状态。在 AdFind 中，`-showdel` 用于包含已删除对象和墓碑；`-showrecycled` 用于包含已回收对象；`-showdelobjlinks` 用于包含已停用的链接值。
+此控件要求 DC 在搜索结果中包含已删除对象和墓碑，但不包含已回收对象。若要同时查看已回收对象，还需要加入 `LDAP_SERVER_SHOW_RECYCLED_OID`（`1.2.840.113556.1.4.2064`）。已停用的链接值（例如指向已删除对象的成员关系）需要额外使用 `LDAP_SERVER_SHOW_DEACTIVATED_LINK_OID`（`1.2.840.113556.1.4.2065`）。该链接控件会让指向已删除对象的链接值参与筛选和返回；如果还要读取存储在已删除对象自身上的链接值，则需同时使用 Show Deleted 或 Show Recycled 控件。这三类信息的可见性不同，不能把“已删除对象”“墓碑”和“已回收对象”当作同一个生命周期状态。在 AdFind 中，`-showdel` 用于包含已删除对象和墓碑；`-showrecycled` 用于包含已回收对象；`-showdelobjlinks` 用于包含已停用的链接值。参见 [Show Deleted](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/4b8f2a0e-9ea6-4be3-b639-4b019948c568)、[Show Recycled](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/b96e43b0-2783-4597-b7a0-f3f3f458cbf6) 和 [Show Deactivated Link](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/059e33fc-c7af-451e-92a9-fcb33d828f0f)。
 
 - **`LDAP_SERVER_SORT_OID` (1.2.840.113556.1.4.473)**
 
@@ -3539,11 +3543,13 @@ Phantom Root 不等同于林范围的全局编录搜索，也不会自动联系�
 
 - **`LDAP_SERVER_ASQ_OID` (1.2.840.113556.1.4.1504)**
 
-  属性范围查询（Attribute Scoped Query，ASQ）适用于沿着某个对象的链接属性值继续查询。ASQ 请求以源对象 DN 为搜索基点，并使用 Base 搜索范围；指定的链接属性用于定位关联对象，筛选器则进一步限制要返回的关联对象。例如，要返回名为 `All Users` 的组中符合条件的用户对象，可以将该组 DN 作为搜索基点，并指定 `member` 属性作为 ASQ 属性。AdFind 示例：
+  属性范围查询（Attribute Scoped Query，ASQ）适用于沿着某个对象的链接属性值继续查询。ASQ 请求以源对象 DN 为搜索基点，并且**必须使用 Base 搜索范围**；指定的链接属性用于定位关联对象，筛选器则进一步限制要返回的关联对象。例如，要返回名为 `All Users` 的组中符合条件的用户对象，可以将该组 DN 作为搜索基点，并指定 `member` 属性作为 ASQ 属性。AdFind 示例：
 
 ```shell
 adfind -asq member -b "cn=All Users,ou=Groups,dc=cohovines,dc=com" -f "(&(objectCategory=person)(objectClass=user))"
 ```
+
+ASQ 的协议约束和响应状态见 [MS-ADTS：LDAP_SERVER_ASQ_OID](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/77d880bf-aadd-4f6f-bb78-076af8e22cd8)。
 
 对于前文没有通过 AdFind 演示的 LDAP 控件，可以使用 LDP 测试其中许多功能。通常依次选择“Browse”→“Search”，再单击“Options”，并在对话框中打开“Controls”页面，如图 7-5 所示。配置所需控件后，单击“Check In”将其加入当前搜索请求。虚拟列表视图（Virtual List View，VLV）搜索则可通过“Browse”→“Virtual List View”下的专用选项执行。
 
