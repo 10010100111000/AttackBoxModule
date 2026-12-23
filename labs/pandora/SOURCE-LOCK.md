@@ -74,7 +74,7 @@
 ## 容器运行权限要求
 
 - CI/运行时容器必须保留 `CAP_SETUID` 与 `CAP_SETGID`，供 mpm-itk 将 Apache 请求进程切换为 VHost 指定的 Matt 用户。
-- 使用 `EnableCapabilities off` 配合 `LimitUIDRange 1000 1000` 与 `LimitGIDRange 1000 1000`，让 mpm-itk 对 Apache 子进程安装 seccomp UID/GID 系统调用范围过滤；Web 请求进程只能保持 Matt 的 UID/GID，不能切换到 Root。不可用全局 `no-new-privileges` 替代，因为 SSH 会话仍需正常执行 SUID。
+- 使用 `EnableCapabilities off` 保留原题旧式 root-worker 权限切换模型；不显式设置 `LimitUIDRange` / `LimitGIDRange`，使用 mpm-itk 2.4.7-04 上游默认范围（UID/GID 1..UINT_MAX），由 seccomp 过滤阻止子进程切换到 Root。该默认范围比只允许 Matt 的 1000:1000 更接近原题配置。不可用全局 `no-new-privileges` 替代，因为 SSH 会话仍需正常执行 SUID。
 
 ## 当前实现基线与原版差异
 
