@@ -36,7 +36,7 @@ VALUES
 ),
 (
   'superadmin',
-  '$2y$10$cmytVWFRnt1XfqsItsJRVe/ApxWxcIFQcURnm5N.rhlULwM0jrtbm',
+  '$2y$10$cmytVWFRnt1XfqsItsJRVe/ApxWxcIFQcUhnm5N.rhlULwM0jrtbm',
   '',
   '',
   1,
