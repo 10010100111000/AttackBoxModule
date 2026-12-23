@@ -64,18 +64,19 @@
   ],
   "summary": {
     "htb_linux": {
-      "total": 149,
+      "total": 150,
       "by_difficulty": {
         "Hard": 29,
         "Medium": 38,
-        "Easy": 62,
+        "Easy": 63,
         "Insane": 19,
         "unknown": 1
       },
       "by_status": {
         "candidate_recorded": 67,
         "merged_main_ghcr_published": 81,
-        "existing_lab": 1
+        "existing_lab": 1,
+        "implementation_in_progress": 1
       }
     },
     "offsec_pg_linux": {
@@ -103,7 +104,7 @@
         "supplemental_reference": 17
       }
     },
-    "combined_records": 244
+    "combined_records": 245
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
@@ -4977,6 +4978,49 @@
         "pr_number": 266,
         "merge_commit": "9164aed445fb7c48ef5a5ae5bff484239e1ddd93",
         "note": "PR #266 已合并；独立玩家端 Web→Steve→Root E2E 通过；GHCR variatype-v1.0.0 已发布。原始 Flask 私有源码不可得，普通业务层为已披露边界的重建。"
+      },
+      {
+        "id": "cctv",
+        "name": "CCTV",
+        "platform": "htb",
+        "os": "Linux",
+        "difficulty": "Easy",
+        "release_date": "07 Mar 2026",
+        "retire_date": "11 Jul 2026",
+        "status": "implementation_in_progress",
+        "existing_lab_id": "cctv",
+        "priority": "P1",
+        "product_fit": "high",
+        "implementation_risk": "high",
+        "source_url": "https://www.hackthebox.com/machines/CCTV",
+        "writeup_url": "https://0xdf.gitlab.io/2026/07/11/htb-cctv.html",
+        "branch": "lab/htb-cctv",
+        "tags": [
+          "ubuntu",
+          "apache",
+          "zoneminder",
+          "cve-2024-51482",
+          "sql-injection",
+          "mysql",
+          "bcrypt",
+          "password-cracking",
+          "ssh",
+          "tcpdump",
+          "pcap-analysis",
+          "motioneye",
+          "cve-2025-60787",
+          "command-injection"
+        ],
+        "selection_note": "2026-12-23 用户选定的官方 HTB 退役机器。优先级来自 Web 入口、真实开源组件、可复现的 SQLi/流量分析/命令注入链；需先解决原版多容器拓扑与 TTP 单 Lab 镜像约束的行为等价复刻。",
+        "source_review": {
+          "official_machine": "https://www.hackthebox.com/machines/CCTV",
+          "primary_writeup": "https://0xdf.gitlab.io/2026/07/11/htb-cctv.html",
+          "zoneminder_source": "https://github.com/ZoneMinder/zoneminder/tree/1.37.63",
+          "motioneye_source": "https://github.com/motioneye-project/motioneye/tree/0.43.1b4",
+          "motion_source": "https://github.com/Motion-Project/motion/tree/release-4.7.1",
+          "evidence_note": "HTB confirms retired Linux Easy machine, release 07 Mar 2026, retire 11 Jul 2026, creator holdthefort. Public primary writeup identifies Ubuntu 24.04.4, Apache 2.4.58, ZoneMinder 1.37.63, motionEye 0.43.1b4 and Motion 4.7.1. Official advisories confirm ZoneMinder 1.37.63 is within CVE-2024-51482 range and motionEye 0.43.1b4 is before the CVE-2025-60787 fixed release. The original target also runs internal Docker-network services; TTP implementation must preserve the packet-capture learning objective without adding a container-escape objective."
+        },
+        "note": "Implementation started on lab/htb-cctv. No E2E has been run. G3.5 must pass before any formal E2E. Original multi-container network topology and custom plaintext management protocol require evidence-backed single-Lab reconstruction; do not silently replace the packet-capture stage with a hardcoded credential."
       }
     ],
     "offsec_pg_linux": [
