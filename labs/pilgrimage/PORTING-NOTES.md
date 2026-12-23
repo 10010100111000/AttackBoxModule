@@ -103,7 +103,7 @@ The E2E root proof is intentionally explicit about what is original and what is 
 - pilgrimage-e2e.yml is push-only for lab/htb-pilgrimage and main, plus explicit workflow_dispatch. The broad pull_request trigger has been removed: another contributor's PR touching the same paths must not start this dedicated 40-minute chain.
 - Runtime paths, release Flags, tests, and the workflow itself are the only automatic path filters. Challenge prose and documentation edits do not start the full exploit E2E.
 - The shared lab-images.yml still handles repository-wide Lab PRs and main pushes, but its build matrix is scoped to the changed Lab. A catalog edit selects only entries newly added or transitioned to unpublished; it does not fan out to every unrelated unpublished image.
-- workflow-lint.yml lints only workflow files changed by the current push/PR. For merge commits it compares against the first parent, so workflows merely imported from main are not treated as this Lab's changes. Manual workflow_dispatch deliberately retains the full-repository lint mode; unrelated ShellCheck findings in other Labs cannot fail a single-Lab workflow edit.
+- workflow-lint.yml lints only workflow files changed by the current push/PR. For merge commits it compares against the first parent, so workflows merely imported from main are not treated as this Lab's changes. Manual workflow_dispatch deliberately retains the full-repository lint mode; unrelated ShellCheck findings in other Labs cannot fail a single-Lab workflow edit. The changed-workflow lint passed in Actions run 51460365123.
 - GHCR publication remains main-only through the shared lab-images.yml workflow. The dedicated E2E workflow does not publish images.
 - The branch was synchronized with main before this retrospective update, but main has advanced again; see the synchronization snapshot below. Do not claim the image is published until the main-branch release workflow records its immutable tag and digest.
 
@@ -112,4 +112,5 @@ The E2E root proof is intentionally explicit about what is original and what is 
 
 - This integration refreshes the Pilgrimage branch from main snapshot a2fda6f6b1d2030d43f1568c88455afc26acb23a while preserving the validated Lab implementation and its records.
 - Main is active and may advance again; recheck the branch comparison immediately before any PR, merge, or image publication.
+- At the final audit snapshot, main was bb4153774999d007183cb5a6ea67d6490ced83e9 and this branch was 10 commits behind. No PR, merge into main, or GHCR publication was performed; resynchronize before integration.
 - CI revalidation after the CI isolation changes completed successfully as Actions run 51459443988. The workflow-lint run on the previous commit failed only on ShellCheck findings in unrelated workflow files; this integration narrows linting to changed workflow files, with manual full-scan retained.
