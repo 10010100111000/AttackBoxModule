@@ -83,7 +83,7 @@ RUN set -eux; \
     chown root:root /root/root.txt; chmod 0400 /root/root.txt; \
     chmod 0755 /usr/local/bin/host_check /usr/local/bin/pandora-entrypoint /usr/local/bin/pandora-healthcheck; \
     chmod 0755 /usr/bin/pandora_backup; chmod 4750 /usr/bin/pandora_backup; \
-    a2dismod mpm_prefork; a2enmod mpm_itk rewrite headers; a2ensite pandora-internal; \
+    a2enmod mpm_prefork mpm_itk rewrite headers; a2ensite pandora-internal; \
     rm -f /etc/apache2/sites-enabled/000-default.conf; a2ensite 000-default; \
     apache2ctl -t; /usr/sbin/sshd -t; \
     rm -rf /var/lib/mysql/*; chown -R mysql:mysql /var/lib/mysql /run/mysqld; \
