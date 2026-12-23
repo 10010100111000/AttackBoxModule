@@ -367,6 +367,7 @@ PG Walkthroughs 的 115 台机器目录还包含大量并非“先打 Web”的 
 | 机器 | 关注点 | 初步研究价值 | 状态 |
 |---|---|---|---|
 | [Broker](https://www.hackthebox.com/machines/broker) | ActiveMQ / 消息队列管理面 | 消息队列管理控制台、协议和配置边界 | discovered |
+| [Topology](https://www.hackthebox.com/machines/topology) | LaTeX / Apache 虚拟主机 / gnuplot Cron | 公式渲染文件读取、APR1 凭据复用与 root 定时任务；当前正在制作单容器复刻 | in_progress |
 | [CozyHosting](https://www.hackthebox.com/machines/cozyhosting) | Spring Boot / PostgreSQL | 现代 Java Web 与数据库凭据链 | writeup_verified |
 | [Chemistry](https://www.hackthebox.com/machines/chemistry) | CIF 文件解析 / SQLite / aiohttp | 文件格式解析器与本机服务 | writeup_verified |
 | [BoardLight](https://www.hackthebox.com/machines/boardlight) | Dolibarr ERP | 企业应用、子域名与本机权限 | writeup_verified |
