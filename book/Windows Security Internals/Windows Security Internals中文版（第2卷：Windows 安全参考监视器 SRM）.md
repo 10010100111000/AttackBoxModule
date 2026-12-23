@@ -5983,7 +5983,7 @@ function Get-FastTraverseCheck {
     }
     $sid = Get-Ntsid -KnownSid World
     foreach($ace in $SecurityDescriptor.Dacl) {
-      ❹ if ($ace.IsInheritedOnly -or !$ace.IsAccessGranted($AccessMask)) {
+      ❹ if ($ace.IsInheritOnly -or !$ace.IsAccessGranted($AccessMask)) {
             continue
         }
       ❺ if ($ace.IsDeniedAce) {
@@ -6019,7 +6019,7 @@ Limited
 
 对于 UAC 管理员账户，LSASS 会通过 `NtFilterToken` 创建日常使用的筛选令牌。该过程会移除或禁用部分管理员组身份，因此令牌带有 `IsFiltered` 标志；但它并没有因此获得 Restricting SID，所以不会设置 `IsRestricted`。由于 `SeFastTraverseCheck` 遇到 `IsFiltered` 就不会直接放行，UAC 管理员的筛选令牌无法通过这项快速检查，而普通标准用户令牌则可能通过。**这并不意味着筛选令牌最终一定无法遍历目录**：调用方仍可执行完整访问检查，由其中的 SID 和 ACE 规则决定是否授予遍历权限。此处主要影响的是能否使用快捷路径，以及由此产生的路径解析开销；它不会赋予筛选令牌额外的资源访问权限。
 
-接下来，函数按顺序检查 DACL 中的 ACE。如果 ACE 仅用于继承，或其访问掩码不包含本次要求的遍历权限，就跳过该 ACE❹。遇到适用的拒绝 ACE 时，快速检查立即返回 `FALSE`❺；这条快速路径不会进一步判断拒绝 ACE 中的 SID。若遇到允许 ACE，则只有当其 SID 为 *Everyone*（S-1-1-0）时，快速检查才返回 `TRUE`❻。如果遍历完所有 ACE 仍未找到这种可直接放行的条件，也会返回 `FALSE`❼。此时调用方仍可执行完整访问检查，因此不能把这一步的返回值直接解释为最终拒绝。
+接下来，函数按顺序检查 DACL 中的 ACE。如果 ACE 仅用于继承，或其访问掩码不包含本次要求的遍历权限，就跳过该 ACE❹。这里使用 `IsInheritOnly`，这是 NtCoreLib `Ace` 对象公开的实际属性名；`IsInheritedOnly` 并不是该对象的属性。遇到适用的拒绝 ACE 时，快速检查立即返回 `FALSE`❺；这条快速路径不会进一步判断拒绝 ACE 中的 SID。若遇到允许 ACE，则只有当其 SID 为 *Everyone*（S-1-1-0）时，快速检查才返回 `TRUE`❻。如果遍历完所有 ACE 仍未找到这种可直接放行的条件，也会返回 `FALSE`❼。此时调用方仍可执行完整访问检查，因此不能把这一步的返回值直接解释为最终拒绝。
 
 这项快速检查不会逐一确认调用者的令牌是否启用了 *Everyone* 组，而是利用令牌标志作出简化判断：正常情况下，过滤令牌会被前面的 `IsFiltered` 检查排除。匿名令牌是一个特殊情况，它不包含通常的 *Everyone* 组身份，但并不因此自动带有这里检查的过滤标志。
 
