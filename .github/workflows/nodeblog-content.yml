@@ -9,7 +9,6 @@ on:
       - "challenges/nodeblog-complete/**"
       - "labs/nodeblog/flags/**"
       - "scripts/generate_nodeblog_release.py"
-      - "docs/CHALLENGE_TAXONOMY.md"
       - ".github/workflows/nodeblog-content.yml"
   pull_request:
     paths:
@@ -18,7 +17,6 @@ on:
       - "challenges/nodeblog-complete/**"
       - "labs/nodeblog/flags/**"
       - "scripts/generate_nodeblog_release.py"
-      - "docs/CHALLENGE_TAXONOMY.md"
       - ".github/workflows/nodeblog-content.yml"
 
 permissions:
