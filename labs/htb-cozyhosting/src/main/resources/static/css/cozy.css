@@ -285,3 +285,6 @@ a{text-decoration:none}
 
 .patch-fields .form-floating .form-control { height: 58px; min-height: 58px; padding: 1rem .75rem; }
 .patch-fields .form-floating>label { padding: 1rem .75rem; color: #7a8497; font-size: 13px; }
+
+.price-card { position: relative; overflow: hidden; }
+.plan-ribbon { position: absolute; top: 13px; right: -31px; width: 118px; padding: 5px 0; transform: rotate(40deg); background: var(--cozy-blue); color: #fff; font-size: 10px; font-weight: 700; text-align: center; letter-spacing: .3px; }
