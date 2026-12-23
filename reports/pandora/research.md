@@ -1,0 +1,59 @@
+# Pandora 原版研究与实现映射
+
+## 1. 来源证据
+
+| 结论 | 证据 |
+|---|---|
+| SNMPv2c 暴露主机、网络、进程及参数 | [0xdf Pandora：SNMP 章节](https://0xdf.gitlab.io/2022/05/21/htb-pandora.html) |
+| SNMP 进程参数形成 Daniel SSH 初始凭据 | [0xdf Pandora：Daniel SSH 章节](https://0xdf.gitlab.io/2022/05/21/htb-pandora.html) |
+| Pandora FMS 仅 localhost VHost，运行身份为 Matt | [0xdf Pandora：Apache VHost 章节](https://0xdf.gitlab.io/2022/05/21/htb-pandora.html) |
+| 目标版本 v7.0NG.742_FIX_PERL2020 | [0xdf Pandora：版本识别](https://0xdf.gitlab.io/2022/05/21/htb-pandora.html) |
+| CVE-2021-32099 的真实 SQL 注入与会话解码机制 | [SonarSource 原始代码分析](https://www.sonarsource.com/blog/pandora-fms-742-critical-code-vulnerabilities-explained/) |
+| SQL 注入修复的单行上游差异 | [上游修复提交](https://github.com/pandorafms/pandorafms/commit/9f9cc9beda4b77aa96636069c8bac5a63a6aadf1) |
+| mpm-itk 阻止 Apache 子进程执行 SUID 提权，SSH 上下文恢复正常 SUID 行为 | [0xdf Pandora：Beyond Root](https://0xdf.gitlab.io/2022/05/21/htb-pandora.html) |
+| Pandora 742 官方历史源码发行目录 | [SourceForge Pandora 742](https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742/) |
+
+## 2. 上游源码验证
+
+已读取固定上游 commit 2447514c414d873cfa398f27db76f589926b23d7 中以下文件（未读取任何 README）：
+
+- pandora_console/include/config_process.php：v7.0NG.742，Build PC200122。
+- pandora_console/include/chart_generator.php：读取 $_REQUEST['session_id'] 并创建 PandoraFMS User。
+- pandora_console/include/lib/User.php：将外部 session id 用作 tsessions_php.id_session 查询值，再将数据库 session data 交给 session_decode()。
+- pandora_console/include/db/mysql.php：mysql_db_format_array_where_clause_sql() 对字符串值直接构造 SQL 条件。
+- pandora_console/pandoradb.sql 与 pandoradb_data.sql：原版数据库 schema 与默认数据，分别约 160 KB / 1.17 MB。
+
+上游修复 commit 9f9cc9b 在 2020-01-23 将 User.php 的查询值改为 io_safe_input()。固定父 commit 保留漏洞代码，且版本文件标记为 7.0NG.742 / PC200122。
+
+## 3. 预期攻击与权限链
+
+1. 目标 IP 侦察发现 UDP/161、TCP/22、TCP/80。
+2. SNMPv2c process table 泄露 host_check 的运行参数；凭据用于 Daniel 的 OpenSSH 登录。
+3. 通过 SSH 本地转发访问只监听 loopback 的 Pandora FMS Apache VHost。
+4. 使用 CVE-2021-32099 影响的会话查询逻辑取得 Pandora FMS 管理身份。
+5. 使用原版 File Manager 上传流程或原版 CVE-2020-13851 事件响应路径，取得以 Matt 运行的 Web 执行上下文。
+6. Matt Web Shell 中 SUID/特权切换受到 mpm-itk 安全限制；必须建立真正的 Matt SSH 会话。
+7. 在 SSH Matt 会话中调用 root-owned pandora_backup，其 system() 使用 PATH 中的 tar，形成 Root 提权。
+
+## 4. 正常业务还原范围
+
+- 公网默认站点：保留原题业务入口、页面导航、正常链接与表单行为。
+- Pandora FMS：使用真实上游 Console、原版数据库 schema 和默认 seed，不以自制登录页或静态截图替代。
+- 正常页面抽查范围：登录、Dashboard、Agent 列表/详情、Module 数据、Event 列表/详情、Report 列表/查看、SNMP Console、用户/角色管理、File Manager。
+- DB seed：至少包含多台 Agent、不同状态 Module、历史数据、Event、Report、用户与权限关系；所有导航项必须有真实页面或明确权限状态，不能出现意外 404/500/空白页。
+- 不运行多目标主机；所有服务和数据库都在单一容器边界内。
+
+## 5. Challenge 设计草案
+
+- pandora-web：Web Security。独立从初始目标开始；服务发现与内部 VHost 发现是本题入口的一部分。完成 SNMP/SSH 隧道后，验证 Pandora FMS SQLi 会话身份边界并取得 Matt 用户 Flag。
+- pandora：Linux Privilege Escalation。独立从全新目标开始，包含前置 SNMP/SSH/Web 路径，随后从 Matt SSH 会话利用真实 SUID/PATH 边界取得 Root Flag。
+- 只保留原题两枚 User/Root Flag；Web Challenge 与综合 Challenge 可以复用 User Flag，不新增无意义中间 Flag。
+- 不创建 Writeup，除非用户后续明确要求。
+
+## 6. 目前的阻断项
+
+- SourceForge 历史 tarball 尚未取得可验证 SHA-256；当前使用固定上游 Git commit 的源代码证据，不声称逐字节等同官方 tarball。
+- PHP 7.2 / MySQL 5.7 运行栈、Apache mpm-itk 和 SNMP hrSWRunParameters 需要在真实容器中构建并验证。
+- 原题定制 host_check 与 pandora_backup 的原始二进制源码未确认；若按公开行为重建，必须显式披露差异。
+- Pandora Server 守护进程是否为正常业务必须组件，需通过官方源码/数据/实际 UI 流程进一步确认，不能为了缩小镜像先行省略。
+- G3.5 PASS 前禁止正式攻击链 E2E。
