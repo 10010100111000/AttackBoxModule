@@ -4,6 +4,8 @@ ENV DEBIAN_FRONTEND=noninteractive
 ENV COMPOSER_ALLOW_SUPERUSER=1
 ENV COMPOSER_HOME=/tmp/composer
 
+COPY app/staging/composer.json /var/www/staging/composer.json
+
 RUN apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
  && apt-get install -y --no-install-recommends \
       apache2 \
@@ -30,7 +32,12 @@ RUN apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire
  && phpenmod mongodb \
  && curl -fsSL --connect-timeout 15 --max-time 120 https://getcomposer.org/download/2.2.24/composer.phar -o /usr/local/bin/composer \
  && chmod 0755 /usr/local/bin/composer \
- && rm -rf /var/lib/apt/lists/* /tmp/pear /tmp/composer
+ && cd /var/www/staging \
+ && COMPOSER_PROCESS_TIMEOUT=120 timeout 180s composer install --no-dev --prefer-dist --no-interaction --no-progress \
+ && apt-get purge -y build-essential autoconf pkg-config libssl-dev libsasl2-dev php7.2-dev php-pear php7.2-zip unzip \
+ && apt-get autoremove -y --purge \
+ && rm -f /usr/local/bin/composer \
+ && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /tmp/pear /tmp/composer
 
 RUN groupadd --gid 1000 mango \
  && groupadd --gid 1001 admin \
@@ -45,8 +52,6 @@ RUN groupadd --gid 1000 mango \
  && install -d -o mongodb -g mongodb -m 0755 /var/log/mongodb /var/lib/mongodb \
  && install -d -o root -g root -m 0755 /run/sshd /run/apache2 /var/www/empty
 
-COPY app/staging/composer.json /var/www/staging/composer.json
-RUN cd /var/www/staging && COMPOSER_PROCESS_TIMEOUT=120 timeout 180s composer install --no-dev --prefer-dist --no-interaction --no-progress
 
 COPY app/staging/ /var/www/staging/
 COPY app/searchbase/ /var/www/searchbase/
@@ -111,7 +116,7 @@ RUN set -eux; \
     php -r 'require "/var/www/staging/vendor/autoload.php"; new MongoDB\Client("mongodb://127.0.0.1:27017");'; \
     printf '%s\n' 'print("jjs-ready")' > /tmp/mango-jjs-smoke.js; \
     timeout 30s jjs -scripting /tmp/mango-jjs-smoke.js | grep -qx 'jjs-ready'; \
-    rm -f /tmp/mango-jjs-smoke.js /tmp/mango-jjs-identity.out /tmp/mango-jjs-sgid.out
+    rm -f /tmp/mango-jjs-smoke.js /tmp/mango-jjs-identity.js /tmp/mango-jjs-identity.out /tmp/mango-jjs-sgid.out
 
 EXPOSE 22 80 443
 
