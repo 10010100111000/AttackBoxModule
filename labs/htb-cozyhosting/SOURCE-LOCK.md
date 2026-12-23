@@ -38,7 +38,7 @@
 - GET /logout invalidates the current session and returns HTTP 204 No Content.
 - /admin is authenticated and renders the Cozy Cloud Admin Dashboard. The public screenshot shows a top account bar, a Recent Sales table, a Running software donut chart and the Include host into automatic patching form.
 - The dashboard maintenance form submits host and username directly to POST /executessh. Its visible fields are empty and show Hostname and Username placeholders.
-- GET /addhost is a separate ParameterizableViewController view mapping. The route is confirmed by the original Actuator mappings; the exact original page body is not established by the available public screenshot. The reconstruction supplies an Add Host view using the real /executessh maintenance workflow and does not invent a separate host-registration API or database write.
+- /addhost appears in the original Actuator mappings as a ParameterizableViewController view mapping. The extracted original JAR contains only index.html, login.html and admin.html; it has no addhost.html. Do not invent an Add Host page or a host-registration API. Preserve the mapping as an original dead-end/rabbit-hole; its exact HTTP result has not been independently captured.
 - /executessh validates the hostname and rejects whitespace in the username, then constructs a shell command using the unescaped username. The resulting Bash command-injection boundary is intentional and must remain reproducible.
 
 The original application source was not available in the inspected public material. The application is therefore independently reconstructed against the documented route behavior, screenshots, database schema, response behavior, and Spring Boot dependency/version evidence. It is not claimed to be the original private source tree.
@@ -116,7 +116,7 @@ The original nginx configuration redirects the public IP to cozyhosting.htb. Try
 
 ## Frontend source and assets
 
-The public homepage screenshot identifies FlexStart and Bootstrap 5.2.3; the original Cozy Hosting page is a modified subset of that template. The original application HTML/CSS bundle was not found. The current implementation reconstructs the observed FlexStart-era navigation and landing-page hierarchy, the compact centered login form, and the Cozy Cloud dashboard with its sales table, software chart and maintenance form. It does not claim to contain the original private HTML/CSS source. BootstrapMade attribution is retained on the login page.
+The original decompiled cloudhosting-0.0.1.jar template set was located in a public extracted-JAR reference: index.html (FlexStart, Bootstrap 5.2.3), login.html and admin.html (NiceAdmin, Bootstrap 5.2.3). The current TTP templates restore the original section copy, pricing tiers and business content while retaining local TTP styling and real Thymeleaf bindings for the protected maintenance note and form. The original JAR contains no addhost.html. The original illustration binaries are not currently part of this reconstruction; local CSS/Bootstrap Icons are used for the corresponding visual placeholders. BootstrapMade attribution is retained.
 
 - Bootstrap 5.2.3 (org.webjars.npm:bootstrap)
 - Bootstrap Icons 1.11.3 (org.webjars.npm:bootstrap-icons)
@@ -129,7 +129,7 @@ All assets are served locally; no remote CDN is required at runtime. The UI rema
 |---|---|---|
 | FlexStart-style public landing and centered login | templates/index.html, templates/login.html | Browser smoke; Home/Services/Pricing navigation, four pricing tiers, footer and Remember me control |
 | Cozy Cloud dashboard | /admin and templates/admin.html | Anonymous 401; stolen kanderson session returns 200; sales table, software chart and empty maintenance form render |
-| Add Host view | ParameterizableViewController /addhost and templates/addhost.html | GET /addhost returns the Add Host view; its form uses the real /executessh workflow |
+| /addhost mapping | Original ParameterizableViewController mapping; no addhost.html in the extracted JAR | Preserve mapping; do not create an invented page or CRUD workflow; exact response remains unverified |
 | Logout | CozySiteController GET /logout | HTTP 204; session invalidated and subsequent /admin request returns 401 |
 | Live session disclosure | Spring Session JDBC + Sessions actuator | /actuator/sessions exposes the seeded live session ID |
 | Maintenance note checkpoint | hosts.maintenance_note and /admin note area | Web Flag is rendered only after the session takeover |
@@ -148,4 +148,5 @@ All assets are served locally; no remote CDN is required at runtime. The UI rema
 - Samarth Dad, CozyHosting: https://samarthdad.com/posts/hackthebox-cozyhosting/
 - The Open Door, CozyHosting: https://theopendoor.jaimecarmena.es/en/cozyhosting.html
 - Het Desai, CozyHosting: https://github.com/het-desai/hackthebox/blob/main/cozyhosting/write-up.md
+- Extracted original JAR template reference: https://github.com/Fakechippies/Fakechips-Writeups/tree/8497cdbc9cebe8d979b95a8ae4dbd2ebeb185b18/HacktheBox/CozyHosting/src/BOOT-INF/classes/templates
 - Spring Boot 3.0.2 Actuator and Spring Session behavior are exercised through the actual pinned dependencies in the Lab.
