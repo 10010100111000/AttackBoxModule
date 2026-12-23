@@ -40,6 +40,7 @@ This file records the original machine's observable components and the behavior 
 
 ## Accuracy constraints
 
+- Resume export defaults to PNG through IMGKit (quality 50) with the Rails stylesheet; PDF export uses `wkhtmltopdf --proxy None --user-style-sheet` with the same stylesheet. Preserve `--proxy None`: it is part of the released machine's observable behavior and prevents treating PDF rendering as an unrestricted SSRF primitive.
 - The Rails download weakness is an application-level path traversal/file disclosure, not a named Rails CVE.
 - LimeSurvey's relevant path is authenticated plugin upload, installation, and activation through the real PluginManager, followed by a direct request to the uploaded PHP file below the installed plugin directory. Do not mislabel it as an unauthenticated vulnerability or claim CVE-2021-44967 affects 6.6.4.
 - CVE-2021-41805 concerns a Consul Enterprise namespace ACL privilege escalation and is not the Consul Community Edition 1.19.2 script-check path used by this machine. The Root path is the exposed local Agent API plus `enable_script_checks` and the permissive default ACL policy.
