@@ -6072,7 +6072,7 @@ A process has requested access to an object, ...
 
 如果创建 Mutant 时没有指定安全描述符，对象就不会使用本例中的空 DACL 限制访问。此时，后续请求更高访问权限的句柄复制可能成功，因为对象的安全属性允许该访问。
 
-不过，在向低权限进程传递未命名对象的句柄时，仅仅降低第一次复制时的访问掩码并不足以确保目标进程永远无法提升权限。若对象没有可限制访问的安全描述符，目标进程可能再次复制该句柄，并请求更多访问权限。代码清单 8-5 展示 `NtDuplicateObject` 的 `NoRightsUpgrade` 标志如何阻止这种句柄权限升级。
+不过，在向低权限进程传递未命名对象的句柄时，仅仅降低第一次复制时的访问掩码并不足以确保目标进程永远无法提升权限。若对象没有可限制访问的安全描述符，目标进程可能再次复制该句柄，并请求更多访问权限。代码清单 8-5 展示 `Copy-NtObject -NoRightsUpgrade` 如何为新句柄设置禁止权限升级属性。
 
 
 
@@ -6092,11 +6092,11 @@ A process has requested access to an object, ...
 ```
 
 
-*代码清单 8-5：测试NtDuplicateObject的NoRightsUpgrade标志*
+*代码清单 8-5：测试 OBJ_NO_RIGHTS_UPGRADE 句柄属性*
 
 首先创建一个未命名的 Mutant 对象，并只为初始句柄请求 `ModifyState`。由于对象没有关联的安全描述符，随后复制句柄并请求 `GenericAll` 仍然成功，新句柄因此获得了 Mutant 对象支持的全部访问权限。
 
-接下来启用 `NoRightsUpgrade` 标志复制原句柄。由于没有指定新的访问掩码，新句柄仍只具有 `ModifyState`。然后尝试从这个新句柄再次复制，并请求 `GenericAll`。这次操作直接失败。
+接下来，使用 `Copy-NtObject -NoRightsUpgrade` 复制原句柄。这里的 `NoRightsUpgrade` 对应对象管理器句柄属性 `OBJ_NO_RIGHTS_UPGRADE`，它不是 `NtDuplicateObject` 的 `Options` 参数中的 `DUPLICATE_*` 选项，而是附着在新句柄表项上的属性。由于没有指定新的访问掩码，新句柄仍只具有 `ModifyState`。然后尝试从这个新句柄再次复制，并请求 `GenericAll`。这次操作直接失败。
 
 这里的拒绝并非来自对象安全描述符的 DACL 检查，而是因为内核在句柄表项上记录了禁止权限升级的标志。此后，任何试图通过该句柄请求更多访问权限的复制操作都会被拒绝，从而避免接收方利用再次复制来扩大句柄权限。
 
@@ -6184,7 +6184,7 @@ A process has requested access to an object, ...
 
 *代码清单 8-7：模拟低完整性级别令牌时查询句柄信息*
 
-应用程序不能直接调用内核模式的 `ExIsRestrictedCaller`，但可以在用户模式下使用 NTDLL 导出的 `RtlCheckSandboxedToken`，传入令牌句柄并读取其沙箱判定结果。NtObjectManager 将这类查询封装为令牌对象的 `IsSandbox` 属性。需要注意，属性是模块提供的抽象，并不保证所有 Windows 版本都调用同一个底层接口：当前 NtObjectManager 实现会优先查询令牌信息类 `TokenIsSandboxed`；该信息类不可用时，再回退到 `RtlCheckSandboxedToken`。代码清单 8-8 展示了该属性的使用方式。
+应用程序不能直接调用内核模式的 `ExIsRestrictedCaller`，但可以在用户模式下使用 NTDLL 导出的 `RtlCheckSandboxedToken`，传入令牌句柄并读取其沙箱判定结果。NtObjectManager 将这类查询封装为令牌对象的 `IsSandbox` 属性。需要注意，属性是模块提供的抽象，并不保证所有 Windows 版本都调用同一个底层接口：当前 NtObjectManager 实现会优先查询令牌信息类 `TokenIsSandboxed`；该信息类不可用时，还会根据令牌类型通过复制为模拟令牌或调用 `RtlCheckSandboxedToken` 完成回退查询。实现可参阅 [NtToken.cs](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/main/NtCoreLib/NtToken.cs)。代码清单 8-8 展示了该属性的使用方式。
 
 
 
