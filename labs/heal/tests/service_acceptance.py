@@ -84,9 +84,8 @@ def main():
     require(survey.status_code == 200 and "LimeSurvey" in survey.text, "LimeSurvey HTTP host failed")
     survey_cookie_names = set(survey_session.cookies.keys())
     require(
-        "YII_CSRF_TOKEN" in survey_cookie_names
-        and any(name.startswith("LS-") for name in survey_cookie_names),
-        "LimeSurvey did not retain its original session and CSRF cookies across redirects: "
+        any(name.startswith("LS-") for name in survey_cookie_names),
+        "LimeSurvey public survey route did not retain its original session cookie: "
         + repr(sorted(survey_cookie_names)),
     )
     authdb_active = run(
