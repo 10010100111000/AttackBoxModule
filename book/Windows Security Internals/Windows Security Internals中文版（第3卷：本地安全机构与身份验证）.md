@@ -7634,7 +7634,7 @@ PS> ConvertFrom-LsaSecurityBuffer $data | Out-HexDump
 
 微软对这些问题的解决方案是*网络级身份验证（NLA）*。NLA从Windows Vista开始可用，并且是启用远程桌面连接时使用的默认认证机制。NLA通过将认证集成到远程桌面协议中，并在启动桌面会话之前验证用户具有有效凭据，从而避免了上述问题。这确认了客户端的身份，防止了在认证成功之前进行昂贵的桌面设置操作，并允许用户避免向服务器披露其凭据。
 
-CredSSP包实现了NLA。它提供TLS用于网络级加密（基于安全通道），以及一个单独的*TS服务安全包（TSSSP）*，该包使用Negotiate协议对用户进行认证，并派生会话密钥以在将用户凭据发送到服务器时进行加密。图15-3展示了使用NLA连接到远程桌面服务器的概述。
+CredSSP 协议实现了 NLA。它首先建立 TLS 加密通道，再在该通道中使用 SPNEGO 协商 Kerberos 或 NTLM，完成用户与目标服务器之间的相互认证，并使用所选 GSS 机制的机密性服务保护随后发送的凭据材料。TLS 在这里提供传输保护；SPNEGO/GSS 负责认证及将凭据保护绑定到该通道。CredSSP 的凭据委派不是 Kerberos 约束委派。图15-3展示了使用NLA连接到远程桌面服务器的概述。
 
 
 
@@ -7650,11 +7650,11 @@ CredSSP包实现了NLA。它提供TLS用于网络级加密（基于安全通道�
 
 如果远程桌面用户仅访问服务器上的本地资源，这种行为是可行的。但使用远程桌面时，用户通常期望能够对网络上的其他机器执行单点登录，以便从该远程桌面会话中继续工作。为解决单点登录问题，客户端的CredSSP上下文将用户的凭据委托给服务器❹。它使用网络认证中协商的会话密钥对这些凭据进行加密。
 
-由于认证的会话密钥源自密码，恶意服务器无法利用NTLM中继或转发Kerberos票据来捕获凭据，因为它们无法解密这些凭据。一旦LSA获得凭据副本，远程用户便可以使用它们连接到其他网络服务，就像他们已交互式认证一样。
+这里必须明确一个安全边界：**目标服务器就是凭据的预期接收方，能够解密并取得客户端委派的凭据材料**。CredSSP 的 TLS 和 GSS 保护防止第三方在传输途中读取或篡改数据，但不会阻止目标服务器本身读取凭据。服务器获得凭据后，可以代表用户访问其他网络资源；如果目标服务器已被攻陷，攻击者也可能窃取这些凭据并在其他位置重用。因此，CredSSP 不是“服务器看不到密码”的机制，而是将凭据委托给指定服务器的机制。Microsoft 明确指出，CredSSP 会将用户的完整凭据传递给目标服务器，且不具备约束委派的范围限制。
 
 CredSSP 虽然最初是为远程桌面连接设计的，但也可用于其他需要凭据委托的场景。例如，PowerShell 远程处理使用的 Windows 远程管理（WinRM）协议也支持 CredSSP，使远程 PowerShell 会话能够使用客户端委托的凭据访问其他网络系统。
 
-本节不再单独展示 CredSSP 的使用示例，因为从通信过程来看，它与前面介绍 Schannel 时看到的 TLS 连接有许多相似之处。接下来，我们讨论其他尚未涉及的身份验证机制。
+因此，只应对可信且经过管理的目标服务器启用 CredSSP，并通过组策略限制允许接收委派凭据的服务器范围。若任务只需要远程管理而不需要将可重用凭据交给目标主机，应优先评估 Remote Credential Guard 或 Restricted Admin 等模式；它们的能力和兼容性并不相同，不能视为 CredSSP 的简单别名。相关协议边界见 [MS-CSSP：Introduction](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/e59164fc-93c5-4c01-b43f-47fcaa7de4c7)、[MS-CSSP：Security Considerations for Implementers](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/57c0f867-a053-4c11-b47f-dff91c647405) 和 [Microsoft：Credential Security Support Provider](https://learn.microsoft.com/en-us/windows/win32/secauthn/credential-security-support-provider)。接下来，我们讨论其他尚未涉及的身份验证机制。
 
 ### 远程凭据保护与受限管理模式
 
