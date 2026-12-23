@@ -67,7 +67,7 @@ Werkzeug 标头也只能证明 Python/Werkzeug WSGI 服务，不能在没有源�
 | Spider | Flask | Jinja2 SSTI、Cookie/SQLi、XXE | 框架确认，依赖版本仍需核实 |
 | Browsed | 内部 Flask 服务 | Gitea、Headless Chrome 扩展测试、Bash 算术注入 | 仅作架构参考；用户已明确排除，不得进入制作队列 |
 
-以上为第一轮样本，不代表所有 Python/Flask 标签都已逐台审完。完整记录和来源 URL 写入 `machine-architecture.json`；未核实版本继续标记 unknown，不猜版本。
+以上为第一轮样本，不代表所有 Python/Flask 标签都已逐台审完。已核实的架构样本和来源 URL 保留在精简后的 `machine-architecture.json`；全量来源机器记录统一在 `machine-research.json`。未核实版本继续标记 unknown，不猜版本。
 
 ## 4. main 中现有 Python Lab 的底层复用
 
