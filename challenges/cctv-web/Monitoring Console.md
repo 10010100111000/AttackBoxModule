@@ -10,14 +10,15 @@ tags:
 
 SecureVision 正在将摄像头监控业务迁移到新平台。迁移前，运营团队需要核对旧系统中保留的监控记录。
 
-从公开网站进入员工使用的监控平台，检查其业务数据。网站域名为 `cctv.ttp`。
+从公开网站进入员工使用的监控平台，检查其业务数据。网站域名为 \`cctv.ttp\`。
 
 ~~~quiz
 title: 监控平台版本
 kind: question
 prompt: 当前监控平台运行的 ZoneMinder 版本是什么？
 answer: "1.37.63"
-hint: 登录控制台后，查看应用界面公开显示的版本信息。
+hint: |
+  登录控制台后，查看应用界面公开显示的版本信息。
 match: trim
 ~~~
 
@@ -26,6 +27,7 @@ title: 归档维护记录
 kind: flag
 prompt: 提交从归档监控事件中取得的完整 Flag。
 answer: "TTP{cctv_web_monitor_notes_8e4d6f2a}"
-hint: 普通事件列表并不代表数据库中保存的全部记录。
+hint: |
+  普通事件列表并不代表数据库中保存的全部记录。
 match: trim
 ~~~
