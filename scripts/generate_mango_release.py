@@ -19,7 +19,7 @@ WEB_CHALLENGE = ROOT / "challenges/mango-web/Mango 登录验证.md"
 FULL_CHALLENGE = ROOT / "challenges/mango/Mango.md"
 
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
-FLAG_RE = re.compile(r"^TTP\{[a-v2-7]{16}\}$")
+FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 QUIZ_BLOCK_RE = re.compile(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$")
 ANSWER_RE = re.compile(r'(?m)^answer:[ \t]*"([^"]+)"[ \t]*$')
 
@@ -107,7 +107,7 @@ def main() -> None:
 
     seed = SEED_FILE.read_text(encoding="utf-8")
     seed, count = re.subn(
-        r'(?m)^(\s*service_reference:\s*)"TTP\{[a-v2-7]{16}\}"',
+        r'(?m)^(\s*service_reference:\s*)"TTP\{[a-z2-7]{16}\}"',
         lambda match: f'{match.group(1)}"{flags["web"]}"',
         seed,
     )
