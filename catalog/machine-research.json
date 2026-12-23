@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-12-23",
+  "updated_on": "2026-12-24",
   "purpose": "Curated source-machine candidates and main-Lab identity links. Do not duplicate current Lab verification or image publication state here.",
   "policy": {
     "source_priority": [
@@ -64,7 +64,7 @@
   ],
   "summary": {
     "htb_linux": {
-      "total": 149,
+      "total": 150,
       "by_difficulty": {
         "Hard": 29,
         "Medium": 38,
@@ -76,7 +76,8 @@
         "candidate_recorded": 66,
         "merged_main_ghcr_published": 82,
         "existing_lab": 1,
-        "e2e_passed_pending_merge": 0
+        "e2e_passed_pending_merge": 0,
+        "implementation_in_progress": 1
       }
     },
     "offsec_pg_linux": {
@@ -104,12 +105,12 @@
         "supplemental_reference": 17
       }
     },
-    "combined_records": 244
+    "combined_records": 245
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": null,
-    "note": "No Lab is currently active and no next candidate is preselected. Select one source machine at a time when requested; candidate discovery remains frozen."
+    "recommended_next": "mango",
+    "note": "HTB Mango is the only active Lab, on branch lab/htb-mango. Candidate expansion remains frozen until the selected Lab is completed or explicitly deferred."
   },
   "inventories": {
     "htb_linux": [
@@ -4978,6 +4979,32 @@
         "pr_number": 266,
         "merge_commit": "9164aed445fb7c48ef5a5ae5bff484239e1ddd93",
         "note": "PR #266 已合并；独立玩家端 Web→Steve→Root E2E 通过；GHCR variatype-v1.0.0 已发布。原始 Flask 私有源码不可得，普通业务层为已披露边界的重建。"
+      },
+      {
+        "id": "mango",
+        "name": "Mango",
+        "platform": "htb",
+        "os": "Linux",
+        "difficulty": "Medium",
+        "release_date": "26 Oct 2019",
+        "status": "implementation_in_progress",
+        "tags": [
+          "ubuntu-18.04",
+          "apache",
+          "php-7.2",
+          "mongodb-3.6",
+          "nosqli",
+          "regex-extraction",
+          "credential-reuse",
+          "ssh",
+          "openjdk-11",
+          "jjs",
+          "suid",
+          "sgid"
+        ],
+        "writeup_url": "https://0xdf.gitlab.io/2020/04/18/htb-mango.html",
+        "selection_note": "用户于 2026-12-24 选择制作；独立分支 lab/htb-mango 已建立。原机身份、端口/Host 行为、NoSQL 查询、凭据复用和 jjs 权限边界已交叉核对。",
+        "note": "初始实现与 Source Lock 已提交。Build/normal-business smoke workflow 已添加但尚无执行证据；G3.5、攻击链 E2E、合并和 GHCR 发布均未完成。"
       }
     ],
     "offsec_pg_linux": [

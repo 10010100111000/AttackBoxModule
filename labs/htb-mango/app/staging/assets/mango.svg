@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#d9a75f"/>
+    <stop offset=".55" stop-color="#f2d29b"/>
+    <stop offset="1" stop-color="#9b5d27"/>
+  </linearGradient>
+  <linearGradient id="fruit" x1=".1" y1="0" x2=".85" y2="1">
+    <stop offset="0" stop-color="#ffdf57"/>
+    <stop offset=".42" stop-color="#ff9f22"/>
+    <stop offset=".78" stop-color="#e85b16"/>
+    <stop offset="1" stop-color="#a83c1b"/>
+  </linearGradient>
+  <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#8cae39"/>
+    <stop offset="1" stop-color="#315c28"/>
+  </linearGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="18"/>
+  </filter>
+</defs>
+<rect width="900" height="1200" fill="url(#bg)"/>
+<path d="M0 0h900v1200H0z" fill="#7e4d22" opacity=".08"/>
+<ellipse cx="460" cy="990" rx="390" ry="110" fill="#3e2819" opacity=".35" filter="url(#shadow)"/>
+<path d="M118 705q-40 80 30 260 95 130 320 130 245 0 320-140 40-90-8-230z" fill="#5b2d1e"/>
+<path d="M120 725q330 110 660 0l-28 220q-270 145-610 0z" fill="#8d4a27"/>
+<path d="M100 730q345 120 700 0l-38 70q-310 105-625 0z" fill="#d9b17a"/>
+<g fill="none" stroke="#6f3d24" stroke-width="14" opacity=".8">
+ <path d="M160 750q50 120 15 230M245 770q55 130 45 270M340 790q45 135 55 270M445 800q20 140 15 275M550 790q-15 140-5 275M655 770q-45 135-30 260M750 745q-65 135-50 245"/>
+</g>
+<g>
+ <path d="M250 330q-140-80-175-200 125-18 220 88-14 58-45 112z" fill="url(#leaf)"/>
+ <path d="M250 330q-85-85-145-165" fill="none" stroke="#d1d98a" stroke-width="7"/>
+ <path d="M590 270q70-180 230-190-8 140-145 230z" fill="url(#leaf)"/>
+ <path d="M590 270q105-120 185-165" fill="none" stroke="#d1d98a" stroke-width="7"/>
+</g>
+<g stroke="#b24a16" stroke-width="7">
+ <path d="M210 700C115 565 150 340 300 240c120-80 260-10 278 130 18 145-45 300-190 355-80 30-140 15-178-25z" fill="url(#fruit)"/>
+ <path d="M410 700c-90-130-55-360 110-465 135-85 285-5 285 150 0 155-100 310-240 340-70 15-125 0-155-25z" fill="url(#fruit)"/>
+ <path d="M345 760c-70-120-35-275 85-350 100-62 215-12 225 110 10 130-65 250-175 280-55 15-105 0-135-40z" fill="url(#fruit)"/>
+</g>
+<g fill="none" stroke="#fff1b5" stroke-width="9" opacity=".55">
+ <path d="M250 330q-55 120-10 245"/>
+ <path d="M480 285q-60 150-10 280"/>
+ <path d="M640 340q-45 110-15 220"/>
+</g>
+<g fill="#f7d47b" opacity=".65">
+ <ellipse cx="230" cy="390" rx="7" ry="13" transform="rotate(-20 230 390)"/>
+ <ellipse cx="275" cy="470" rx="6" ry="11" transform="rotate(14 275 470)"/>
+ <ellipse cx="520" cy="360" rx="7" ry="13" transform="rotate(10 520 360)"/>
+ <ellipse cx="590" cy="440" rx="6" ry="12" transform="rotate(-12 590 440)"/>
+ <ellipse cx="690" cy="390" rx="7" ry="13" transform="rotate(18 690 390)"/>
+</g>
+<path d="M0 1040q210-90 450-20t450-5v185H0z" fill="#4d291b" opacity=".18"/>
+</svg>

@@ -1,0 +1,170 @@
+* { box-sizing: border-box; }
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+    color: #333;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.login-page {
+    min-height: 100vh;
+    background: #fff;
+}
+
+.login-shell {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+.login-panel {
+    width: 36.8%;
+    min-width: 340px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    padding: 34px;
+}
+
+.login-content {
+    width: min(100%, 340px);
+    margin-top: -8px;
+}
+
+.login-content h1 {
+    margin: 0 0 8px;
+    color: #ff1744;
+    font-size: 29px;
+    font-weight: 600;
+    letter-spacing: -.6px;
+}
+
+.login-content p {
+    margin: 0 0 34px;
+    color: #a4a4a4;
+    font-size: 14px;
+}
+
+.login-content input {
+    display: block;
+    width: 100%;
+    height: 43px;
+    margin: 0 0 13px;
+    padding: 0 13px;
+    border: 1px solid #d8d8d8;
+    border-radius: 3px;
+    background: #fafafa;
+    box-shadow: 0 1px 2px rgba(0,0,0,.08);
+    color: #333;
+    font-size: 13px;
+}
+
+.login-content input:focus {
+    outline: 1px solid #ff6a2b;
+    border-color: #ff6a2b;
+    background: #fff;
+}
+
+.forgot-row {
+    text-align: right;
+    margin: 15px 0 27px;
+    font-size: 13px;
+}
+
+.forgot-row a { color: #222; text-decoration: underline; }
+
+.login-content button {
+    width: 100%;
+    height: 37px;
+    border: 0;
+    border-radius: 3px;
+    color: #fff;
+    background: linear-gradient(100deg, #ff1744 0%, #ff9d00 100%);
+    font-size: 12px;
+    letter-spacing: 1.2px;
+    cursor: pointer;
+}
+
+.login-content button:hover { filter: brightness(.97); }
+
+.fruit-panel {
+    flex: 1;
+    min-height: 100vh;
+    overflow: hidden;
+    background: #e7a33d;
+}
+
+.fruit-panel img {
+    display: block;
+    width: 100%;
+    height: 100vh;
+    object-fit: cover;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.plantation-page {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: #f0f0f7;
+    color: #45485c;
+}
+
+.plantation {
+    width: min(92vw, 820px);
+    padding: 50px 28px;
+    text-align: center;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-weight: 300;
+}
+
+.gears {
+    color: #ff6c76;
+    font-size: 42px;
+    letter-spacing: 3px;
+    line-height: 1.3;
+}
+
+.plantation h1 {
+    margin: 6px 0 24px;
+    color: #ff6875;
+    font-size: clamp(34px, 5vw, 58px);
+    font-weight: 200;
+}
+
+.plantation p {
+    margin: 0;
+    font-size: clamp(16px, 2.4vw, 23px);
+    line-height: 1.35;
+    font-weight: 300;
+}
+
+.plantation .service-reference {
+    margin-top: 30px;
+    font-size: 13px;
+    color: #777b8d;
+}
+
+.service-reference strong {
+    color: #303447;
+    font-weight: 600;
+}
+
+@media (max-width: 760px) {
+    .login-shell { display: block; }
+    .login-panel { width: 100%; min-width: 0; min-height: 100vh; }
+    .fruit-panel { display: none; }
+}
