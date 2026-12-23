@@ -52,7 +52,7 @@ if [ -f /etc/pandora/pandora_server.conf ]; then
     chmod 0640 /etc/pandora/pandora_server.conf
 fi
 
-if [ ! -s /var/www/pandora/pandora_console/include/config.php ]; then
+if ! grep -Fq "$DB_PASSWORD" /var/www/pandora/pandora_console/include/config.php 2>/dev/null; then
     {
         printf '%s\n' '<?php'
         printf '%s\n' '$config["dbtype"] = "mysql";'
