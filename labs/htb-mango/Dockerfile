@@ -11,33 +11,35 @@ RUN apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire
       apache2 \
       libapache2-mod-php7.2 \
       php7.2-cli \
-      php7.2-dev \
       php7.2-zip \
-      php-pear \
       unzip \
       mongodb-server \
       mongodb-clients \
       openssh-server \
       openjdk-11-jre-headless=11.0.19+7~us1-0ubuntu1~18.04.1 \
-      build-essential \
-      autoconf \
-      pkg-config \
-      libssl-dev \
-      libsasl2-dev \
+      libssl1.1 \
+      libsasl2-2 \
       curl \
       ca-certificates \
       openssl \
- && timeout 180s pecl install mongodb-1.6.0 \
- && printf '%s\n' 'extension=mongodb.so' > /etc/php/7.2/mods-available/mongodb.ini \
- && phpenmod mongodb \
  && curl -fsSL --connect-timeout 15 --max-time 120 https://getcomposer.org/download/2.2.24/composer.phar -o /usr/local/bin/composer \
  && chmod 0755 /usr/local/bin/composer \
- && cd /var/www/staging \
+ && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
+
+COPY build/php/ubuntu18.04-amd64/php7.2-api-20170718/mongodb.so /usr/lib/php/20170718/mongodb.so
+
+RUN set -eux; \
+    printf '%s\\n' 'extension=mongodb.so' > /etc/php/7.2/mods-available/mongodb.ini; \
+    phpenmod mongodb; \
+    test "$(php7.2 -r 'echo phpversion("mongodb");')" = "1.6.0"; \
+    test "$(sha256sum /usr/lib/php/20170718/mongodb.so | cut -d' ' -f1)" = "71800c469298631a705a4ca05dab54abc4cdbd30bbacd94d513ed1f6305c9a9b"
+
+RUN cd /var/www/staging \
  && COMPOSER_PROCESS_TIMEOUT=120 timeout 180s composer install --no-dev --prefer-dist --no-interaction --no-progress \
- && apt-get purge -y build-essential autoconf pkg-config libssl-dev libsasl2-dev php7.2-dev php-pear php7.2-zip unzip \
+ && apt-get purge -y php7.2-zip unzip curl \
  && apt-get autoremove -y --purge \
  && rm -f /usr/local/bin/composer \
- && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /tmp/pear /tmp/composer
+ && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /tmp/composer
 
 RUN groupadd --gid 1000 mango \
  && groupadd --gid 1001 admin \

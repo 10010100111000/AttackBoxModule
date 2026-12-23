@@ -11,6 +11,7 @@ on:
     paths:
       - "labs/htb-mango/Dockerfile"
       - "labs/htb-mango/.dockerignore"
+      - "labs/htb-mango/build/**"
       - "labs/htb-mango/app/**"
       - "labs/htb-mango/config/**"
       - "labs/htb-mango/database/**"
