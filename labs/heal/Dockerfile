@@ -81,7 +81,7 @@ COPY scripts/healthcheck.sh /usr/local/bin/heal-healthcheck
 COPY scripts/HealSeedSurveyCommand.php /var/www/limesurvey/application/commands/HealSeedSurveyCommand.php
 COPY flags/ /opt/heal/flags/
 
-RUN printf 'ron:AdmiDi0_pA$w0rd\n' | chpasswd \
+RUN printf 'ron:AdmiDi0_pA\044\044w0rd\n' | chpasswd \
     && install -o root -g root -m 0600 /opt/heal/flags/root.txt /root/root.txt \
     && install -o ron -g ron -m 0600 /opt/heal/flags/user.txt /home/ron/user.txt \
     && install -o www-data -g www-data -m 0640 /opt/heal/flags/web.txt /var/lib/ttp/heal/web.txt \
