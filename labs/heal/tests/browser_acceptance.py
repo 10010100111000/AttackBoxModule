@@ -47,10 +47,23 @@ def main():
         if not target.exists() or target.read_bytes()[:4] != b"%PDF":
             raise AssertionError("Resume export did not produce a valid PDF")
 
-        with page.expect_download(timeout=60000) as png_download_info:
-            page.get_by_role("button", name="Export PNG").click()
+        png_downloads = []
+        page.on("download", lambda download: png_downloads.append(download))
+        page.get_by_role("button", name="Export PNG").click()
+        page.wait_for_function(
+            """() => {
+                const status = document.querySelector(".status")?.textContent?.trim() || "";
+                return status !== "" && status !== "Preparing your document...";
+            }""",
+            timeout=60000,
+        )
+        png_status = page.locator(".status").inner_text().strip()
+        if png_status != "Your PNG is ready.":
+            raise AssertionError("PNG export failed before browser download: " + png_status)
+        if not png_downloads:
+            raise AssertionError("PNG export succeeded but the browser emitted no download event")
         png_target = Path("/tmp/heal-browser-acceptance.png")
-        png_download_info.value.save_as(png_target)
+        png_downloads[-1].save_as(png_target)
         if not png_target.exists() or png_target.read_bytes()[:8] != bytes.fromhex("89504e470d0a1a0a"):
             raise AssertionError("Resume export did not produce a valid PNG")
 
