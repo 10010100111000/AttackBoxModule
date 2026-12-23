@@ -2377,13 +2377,13 @@ KCC 自动生成的复制连接在目录中以 nTDSConnection 对象表示。连
 
 对于包含可写 DC 的站点，KCC 会在可写 DC 中自动选出一台担任站点间拓扑生成器（Intersite Topology Generator，ISTG）。ISTG 不是独立服务，也不是五种 FSMO 角色之一；它是由该 DC 上运行的 KCC 承担的站点间拓扑协调职责。站点内每台 DC 的 KCC 都负责本机的站点内连接，而被选中的可写 DC 还负责协调本地站点与其他站点之间的复制拓扑。
 
-如果某个站点只有 RODC，RODC 上的 KCC 仍会为自身执行 ISTG 相关处理；这不属于可写 DC 的 ISTG 候选选举，也不意味着 RODC 可以像可写 DC 一样接受目录更新。若站点同时存在可写 DC 和 RODC，应区分可写 DC 的站点级 ISTG 选举与 RODC 为自身执行的 KCC 行为。
+RODC 上的 KCC 始终为该 RODC 自身执行 ISTG 处理。若站点只有 RODC，这不属于可写 DC 的 ISTG 候选选举；若站点同时存在可写 DC 和 RODC，RODC 的自有处理也不会使它成为可写 DC 的 ISTG 候选。RODC 仍然只接收目录更新，不会像可写 DC 一样向其他 DC 发起出站复制。
 
 ISTG 根据管理员配置的站点链接（Site Link）、开销、计划、传输方式及目录分区副本位置计算跨站点连接。它不会中转所有复制数据，也无法仅凭 IP 网络自动推断企业希望采用的复制拓扑，因此必须提供准确的站点链接和网络连通性信息。
 
-ISTG 由 KCC 自动选择和维护，不应简单认为它永远是该站点最早部署的 DC。当前协议定义的选择机制会在当前 ISTG 不可用时切换候选服务器；若站点设置中的 `interSiteTopologyFailover` 未设置或为 0，默认故障切换间隔为 2 小时。RODC 上的 KCC 会为自身承担 ISTG 行为，但 RODC 不应与站点中可写 DC 的 ISTG 选举候选混为一谈。参见 [Microsoft Open Specifications：ISTG Selection](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/9681607e-617f-4059-85e1-f7486a069c8d)。
+ISTG 由 KCC 自动选择和维护，不应简单认为它永远是该站点最早部署的 DC。当前协议定义的选择机制会在当前 ISTG 不可用时切换候选服务器；若站点设置中的 `interSiteTopologyFailover` 未设置或为 0，默认故障切换间隔为 2 小时。可写 DC 的 ISTG 选举与 RODC 为自身执行的 ISTG 处理遵循不同规则。参见 [Microsoft Open Specifications：ISTG Selection](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/9681607e-617f-4059-85e1-f7486a069c8d)。
 
-KCC 默认在每台 DC 上每 15 分钟重新计算一次入站复制拓扑，也可以根据需要手动触发。连接对象只描述目标 DC 的入站复制关系；实际目录数据由目标 DC 向源 DC 发起复制请求。
+KCC 也可以根据需要手动触发拓扑重算。连接对象只描述目标 DC 的入站复制关系；实际目录数据由目标 DC 向源 DC 发起复制请求。
 
 
 
