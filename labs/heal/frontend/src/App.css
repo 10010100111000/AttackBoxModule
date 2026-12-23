@@ -137,8 +137,6 @@ button.secondary:hover { background: #e6e6e6; border-color: #adadad; }
 .side-panel hr { border: 0; border-top: 1px solid #ddd; margin: 16px 0; }
 .side-panel ul { padding-left: 18px; color: #666; line-height: 1.7; }
 
-.survey-link { color: #dce6ee; text-decoration: none; }
-.survey-link:hover { color: #fff; text-decoration: underline; }
 
 .site-footer {
   border-top: 1px solid #d4d4d4;
@@ -183,3 +181,5 @@ button.secondary:hover { background: #e6e6e6; border-color: #adadad; }
 .profile-details { display: grid; grid-template-columns: 150px 1fr; gap: 10px 16px; }
 .profile-details dt { color: #555; font-weight: bold; }
 .profile-details dd { margin: 0; color: #666; }
+
+.survey-panel { max-width: 680px; margin: 24px auto; }
