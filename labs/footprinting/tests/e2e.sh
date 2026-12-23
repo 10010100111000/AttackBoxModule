@@ -162,20 +162,51 @@ fi
 echo "PASS SMB: authenticated private archive read and read-only boundary"
 
 rsync_modules="$(rsync --list-only "rsync://${HOST}/")"
-grep -Fq 'releases' <<<"$rsync_modules"
-grep -Fq 'finance' <<<"$rsync_modules"
+grep -Fq "releases" <<<"$rsync_modules"
+grep -Fq "finance" <<<"$rsync_modules"
 echo "PASS rsync: daemon module enumeration"
 
 rsync_public_list="$(rsync --list-only "rsync://${HOST}/releases/")"
-grep -Fq 'release-index.txt' <<<"$rsync_public_list"
-grep -Fq 'legacy-sync.sha256' <<<"$rsync_public_list"
-grep -Fq 'deployment-note.txt' <<<"$rsync_public_list"
+grep -Fq "release-index.txt" <<<"$rsync_public_list"
+grep -Fq "legacy-sync.sha256" <<<"$rsync_public_list"
+grep -Fq "deployment-note.txt" <<<"$rsync_public_list"
 rsync "rsync://${HOST}/releases/release-index.txt" "$tmp/rsync-release-index.txt" >/dev/null
 grep -Fq "$RSYNC_FLAG" "$tmp/rsync-release-index.txt"
 rsync "rsync://${HOST}/releases/legacy-sync.sha256" "$tmp/rsync-legacy-sync.sha256" >/dev/null
 echo "PASS rsync: public module listing and release file retrieval"
 
-if ! grep -Eq '^[a-f0-9]{64}
+if ! grep -Eq "^[a-f0-9]{64}$" "$tmp/rsync-legacy-sync.sha256"; then
+  echo "Rsync deployment credential fingerprint is not a SHA-256 digest." >&2
+  exit 1
+fi
+hashcat -m 1400 -a 0 "$tmp/rsync-legacy-sync.sha256" /usr/local/share/footprinting-ftp-wordlist.txt --potfile-path="$tmp/rsync-hashcat.pot" --outfile="$tmp/rsync-hashcat-cracked.txt" --quiet >"$tmp/rsync-hashcat.log" 2>&1 || true
+if ! grep -Fq "password" "$tmp/rsync-hashcat-cracked.txt" 2>/dev/null; then
+  printf "Hashcat did not recover the rsync module password. Output:\n%s\n" "$(cat "$tmp/rsync-hashcat.log")" >&2
+  exit 1
+fi
+echo "PASS rsync: SHA-256 mode 1400 offline password recovery"
+
+rsync_private_unauth="$(rsync --list-only "rsync://${HOST}/finance/" 2>&1 || true)"
+if ! grep -Eiq "auth failed|password" <<<"$rsync_private_unauth"; then
+  printf "Rsync finance module did not enforce authentication. Response:\n%s\n" "$rsync_private_unauth" >&2
+  exit 1
+fi
+printf "password\n" > "$tmp/rsync.password"
+chmod 0600 "$tmp/rsync.password"
+rsync_private_list="$(rsync --password-file="$tmp/rsync.password" --list-only "rsync://finance_ro@${HOST}/finance/")"
+grep -Fq "quarterly-archive.txt" <<<"$rsync_private_list"
+rsync --password-file="$tmp/rsync.password" "rsync://finance_ro@${HOST}/finance/quarterly-archive.txt" "$tmp/rsync-quarterly-archive.txt" >/dev/null
+grep -Fq "$RSYNC_PRIVATE_FLAG" "$tmp/rsync-quarterly-archive.txt"
+: > "$tmp/rsync-write-check.txt"
+if rsync --password-file="$tmp/rsync.password" "$tmp/rsync-write-check.txt" "rsync://finance_ro@${HOST}/finance/write-check.txt" >"$tmp/rsync-write.log" 2>&1; then
+  echo "Rsync finance module unexpectedly permits writes." >&2
+  exit 1
+fi
+if ! grep -Fqi "read only" "$tmp/rsync-write.log"; then
+  printf "Rsync finance module failed for a reason other than its read-only policy. Response:\n%s\n" "$(cat "$tmp/rsync-write.log")" >&2
+  exit 1
+fi
+echo "PASS rsync: authenticated private archive read and read-only boundary"
 
 (
   cd "$tmp"
