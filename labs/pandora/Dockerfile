@@ -59,6 +59,7 @@ COPY --from=source /src/pandora_console/pandoradb_data.sql /opt/pandora-source/p
 COPY database/seed.sql /opt/pandora-source/seed.sql
 COPY config/apache-public.conf /etc/apache2/sites-available/000-default.conf
 COPY config/apache-pandora.conf /etc/apache2/sites-available/pandora-internal.conf
+COPY config/itk.conf /etc/apache2/conf-available/pandora-itk.conf
 COPY config/sshd_config /etc/ssh/sshd_config
 COPY config/snmpd.conf /etc/snmp/snmpd.conf
 COPY config/mysql.cnf /etc/mysql/conf.d/pandora.cnf
@@ -83,7 +84,7 @@ RUN set -eux; \
     chown root:root /root/root.txt; chmod 0400 /root/root.txt; \
     chmod 0755 /usr/local/bin/host_check /usr/local/bin/pandora-entrypoint /usr/local/bin/pandora-healthcheck; \
     chmod 0755 /usr/bin/pandora_backup; chmod 4750 /usr/bin/pandora_backup; \
-    a2enmod mpm_prefork mpm_itk rewrite headers; a2ensite pandora-internal; \
+    a2enmod mpm_prefork mpm_itk rewrite headers; a2enconf pandora-itk; a2ensite pandora-internal; \
     rm -f /etc/apache2/sites-enabled/000-default.conf; a2ensite 000-default; \
     apache2ctl -t; /usr/sbin/sshd -t; \
     rm -rf /var/lib/mysql/*; chown -R mysql:mysql /var/lib/mysql /run/mysqld; \
