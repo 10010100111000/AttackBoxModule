@@ -13,7 +13,7 @@ int main(void) {
         return 1;
     }
 
-    printf("pandora_backup uid=%ld euid=%ld\\n", (long)getuid(), (long)geteuid());
+    printf("pandora_backup uid=%ld euid=%ld\n", (long)getuid(), (long)geteuid());
     fflush(stdout);
 
     int status = system("tar -czf /root/.backup/pandora-backup.tar.gz /var/www/pandora/pandora_console");
