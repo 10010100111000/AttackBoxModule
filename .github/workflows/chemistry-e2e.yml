@@ -12,6 +12,10 @@ on:
       - "labs/chemistry/**"
   workflow_dispatch:
 
+concurrency:
+  group: chemistry-e2e-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -219,7 +223,19 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add labs/chemistry/flags/ challenges/chemistry-web/ challenges/chemistry-linux/
           git commit -m "chore(chemistry): synchronize immutable release and Challenge answers"
-          git push origin "HEAD:$TARGET_BRANCH"
+          pushed=false
+          for attempt in 1 2 3 4 5; do
+            if git push origin "HEAD:$TARGET_BRANCH"; then
+              pushed=true
+              break
+            fi
+            git fetch origin "$TARGET_BRANCH"
+            git rebase "origin/$TARGET_BRANCH"
+          done
+          if [ "$pushed" != true ]; then
+            echo "Could not update Chemistry target branch after five attempts." >&2
+            exit 1
+          fi
 
       - name: Clean up
         if: always()
