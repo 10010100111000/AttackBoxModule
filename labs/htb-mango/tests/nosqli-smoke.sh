@@ -30,7 +30,7 @@ login_with_operator() {
             "$target/home.php" | grep -q 'TTP{mango2c4d6f7k3p5}'
     else
         test "$status" = "200"
-        ! grep -qi '^Location: /home.php' "$headers"
+        ! grep -qi '^Location: home.php' "$headers"
     fi
 }
 
