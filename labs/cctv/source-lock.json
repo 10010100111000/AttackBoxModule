@@ -151,7 +151,7 @@
       80
     ],
     "single_container_adaptation": "Run the management-protocol client and listener as separate processes in the target container and exchange real TCP packets over loopback. tcpdump retains CAP_NET_RAW and captures the live exchange; do not ship a pre-generated PCAP or hardcode the recovered credential into player-visible files.",
-    "known_topology_difference": "The original Docker bridge and separate internal container cannot be reproduced by the current single-container target runtime without a platform capability change. A separate protocol client and listener exchange live plaintext TCP over loopback, preserving packet capture with tcpdump but not the original 172.25.0.0/16 bridge peer address. The original proc hidepid mount option is not reproduced because the target runtime does not grant CAP_SYS_ADMIN.",
+    "known_topology_difference": "The original Docker bridge and separate internal container cannot be reproduced by the current single-container target runtime without a platform capability change. A separate protocol client and listener exchange live plaintext TCP over loopback, preserving packet capture with tcpdump but not the original 172.25.0.0/16 bridge peer address. The original proc hidepid=invisible mount option is not reproduced because the target runtime does not grant CAP_SYS_ADMIN.",
     "no_container_escape": true,
     "flags": "Use new TTP-owned values. Web Flag is a TTP-only annotation in a genuine archived ZoneMinder event record; User and Root Flags are installed at /home/sa_mark/user.txt and /root/root.txt.",
     "internal_protocol": {
@@ -173,6 +173,18 @@
       "web": "ZoneMinder Events.Notes for the TTP-owned archived maintenance event",
       "user": "/home/sa_mark/user.txt",
       "root": "/root/root.txt"
+    },
+    "flag_permissions": {
+      "user": {
+        "path": "/home/sa_mark/user.txt",
+        "owner": "sa_mark:sa_mark",
+        "mode": "0600"
+      },
+      "root": {
+        "path": "/root/root.txt",
+        "owner": "root:root",
+        "mode": "0400"
+      }
     }
   },
   "unresolved_before_g35": [
