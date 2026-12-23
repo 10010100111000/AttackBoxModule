@@ -6928,41 +6928,53 @@ S4U2self 和 S4U2proxy 是协议交换；传统 KCD 和 RBCD 是信任模型，�
 
 ### 用户到用户的 Kerberos 认证
 
-普通 Kerberos 服务认证要求服务端能够接受由 KDC 为其签发的票据，并掌握对应的服务密钥。在应用以普通用户身份运行、缺少适用的服务长期密钥或 SPN 映射时，Windows Kerberos 可以使用用户到用户（User-to-User，U2U）认证。这是不同于普通服务长期密钥封装方式的票据保护机制。图 14-11 展示了 U2U 认证的基本操作流程。
+普通 Kerberos 服务认证通常依赖服务长期密钥：KDC 根据服务主体名称（SPN）找到服务账户，再用该账户的长期密钥保护发给服务的票据。运行在普通域用户账户下的点对点服务可能没有注册 SPN，也未必能读取计算机账户或其他服务账户的长期密钥。用户到用户（User-to-User，U2U）认证解决的是这个问题：KDC 不再用服务长期密钥加密服务票据，而是改用**验证方用户 TGT 中的会话密钥**保护票据。
+
+假设 *alice* 要访问运行在 *bob* 用户身份下的服务。Alice 已经有自己的 TGT；Bob 的服务进程则持有 Bob 登录时取得的 TGT 及其会话密钥。U2U 不会把 Bob 的密码或 TGT 会话密钥交给 Alice。它只让 Alice 将 Bob 的 TGT 作为额外票据交给 KDC，由 KDC 使用其中的会话密钥加密新服务票据。图 14-11 展示了这个过程。
 
 ![img](./image/03.PART%20III%20THE%20LOCAL%20SECURITY%20AUTHORITY%20AND%20AUTHENTICATION/Figure14-11.webp)
 
 图 14-11：使用 Kerberos 进行用户到用户认证
 
-在此图中，*alice* 希望向在 *bob* 账户下运行的服务进行认证。然而，*bob* 没有注册 SPN，因此当 *alice* 发出服务票据请求 ❶ 时，该请求会失败，因为 KDC 不知道目标 SPN。但由于请求的服务名称是 UPN 格式（即 bob@mineral.local），LSA 会假定用户希望进行 U2U 认证，并转而生成一个 TGT-REQ 消息。它将 TGT-REQ 消息发送给在 *bob* 账户下运行的服务 ❷。
+#### U2U 改变的是服务票据的加密密钥
 
-服务接受 TGT-REQ 令牌，LSA 将 *bob* 缓存的 TGT 打包成 TGT-REP 消息，发送回客户端 ❸。（请注意，LSA 只是简单地获取调用者的缓存 TGT；它似乎并不关注 TGT-REQ 中的 UPN。因此，返回的 TGT 可能并非所请求用户的 TGT，这一点在下一步中至关重要。）
+U2U 不会改变客户端的身份，也不代表服务在替另一个用户请求票据。它改变的是服务票据由哪把密钥保护：
 
-收到 TGT-REP 后，LSA 可以将 *alice* 的 TGT 和 *bob* 的 TGT 打包到 TGS-REQ 中，然后为 bob@mineral.local 请求服务票据 ❹。TGS 随后可以解密这些 TGT，验证额外的 TGT 是否属于所请求的用户账户，并生成一个用 *bob* 的 TGT 会话密钥加密的服务票据。如果额外的 TGT 不属于 *bob*（例如，因为服务并非在 *bob* 的账户下运行），则请求将失败。
+| 普通 Kerberos 服务认证 | U2U 认证 |
+| --- | --- |
+| KDC 根据 SPN 找到服务账户 | 请求目标可以是没有注册 SPN 的用户主体 |
+| 服务票据使用服务账户的长期密钥加密 | 服务票据使用验证方 TGT 中的会话密钥加密 |
+| 服务使用自己的长期密钥解密票据 | 服务使用自己 TGT 的会话密钥解密票据 |
 
-假设请求成功，客户端的 LSASS 可以将服务票据打包成 AP-REQ 消息发送给服务，以完成认证 ❺。让我们运行一个测试来观察 U2U 认证的实际操作（代码清单 14-27）。
+票据内部还包含一把新生成的客户端—服务端会话密钥。客户端使用这把新会话密钥保护 AP-REQ 中的认证器；服务端解密票据后取得同一把会话密钥，再验证认证器。因此，不能把“票据由 Bob 的 TGT 会话密钥加密”误解成“AP-REQ 认证器也由 Bob 的 TGT 会话密钥加密”。
 
+#### Windows 如何取得服务端的 TGT
 
+RFC 4120 第 3.7 节把“客户端取得验证方 TGT”定义为 Kerberos 协议之外的应用层协商。Windows 使用的 GSS-API / SSPI 扩展提供了相应的令牌交换：
 
+- `KERB-TGT-REQUEST`（`KRB_TGT_REQ`）：客户端向服务端请求其 TGT。
+- `KERB-TGT-REPLY`（`KRB_TGT_REP`）：服务端返回 TGT 票据。
 
-```
+这两个令牌不是 RFC 4120 定义的 `KRB_TGS_REQ` / `KRB_TGS_REP` 消息。它们来自 Microsoft Windows 2000 U2U GSS-API 扩展草案；草案为它们定义了独立的令牌标识 `04 00` 和 `04 01`。草案已过期，不是 IETF 标准，但它记录了 Windows SSPI 使用的扩展机制。`KERB-TGT-REQUEST` 可以携带可选的服务名称和 Realm，供服务端选择对应凭据；如果服务端没有可用的 TGT，则应返回 `KRB_AP_ERR_NO_TGT`。
+
+在本例中，客户端以 *alice* 身份运行，并将 UPN 格式的 `bob@mineral.local` 传给 `New-LsaClientContext`。输出直接显示 `KRB_TGT_REQ`，表示这个 SSPI 调用进入了 U2U 路径。这里展示的是本例采用的 Windows SSPI 行为；不能据此推断所有 Kerberos 客户端只要收到 UPN 格式目标，就一定会自动选择 U2U。
+
+~~~
 PS> $credout = New-LsaCredentialHandle -Package "Kerberos" -UseFlag Outbound
-❶ PS> $client = New-LsaClientContext -CredHandle $credout -Target 
+❶ PS> $client = New-LsaClientContext -CredHandle $credout -Target
 bob@mineral.local
 PS> Format-LsaAuthToken -Token $client.Token
 ❷ <KerberosV5 KRB_TGT_REQ>
 Principal: bob@mineral.local
-```
-
+~~~
 
 *代码清单 14-27：初始化 U2U 认证客户端*
 
-首先，我们初始化 U2U 客户端认证上下文；请注意，这应以 *alice* 用户身份运行。您应该已经熟悉了大部分代码；唯一重要的区别是指定 bob@mineral.local 作为目标 SPN ❶。当我们格式化认证令牌时，会看到一个包含所需主体的 TGT-REQ 消息 ❷。现在，我们需要服务器认证上下文来继续认证过程（代码清单 14-28）。
+客户端认证上下文由 *alice* 的登录凭据创建。与普通服务认证不同，这里没有先向 KDC 请求一张使用服务长期密钥加密的常规服务票据；初始令牌就是 U2U 扩展的 TGT 请求❷。`Principal` 字段表明客户端希望联系的用户主体。
 
+服务端需要使用 *bob* 的凭据建立入站认证上下文。代码清单 14-28 中，`-ReadCredential` 从控制台读取 *bob* 的凭据，以便服务端使用 Bob 的登录凭据及其 TGT：
 
-
-
-```
+~~~
 PS> $credin = New-LsaCredentialHandle -Package "Kerberos" -UseFlag Inbound
 -ReadCredential
 UserName: bob
@@ -6982,19 +6994,31 @@ Cipher Text     :
 00000000: 98 84 C6 F4 B3 92 66 A7 50 6E 9B C2 AF 48 70 09
 00000010: 76 E9 75 E8 D6 DE FF A5 A2 E9 6F 10 A9 1E 43 FE
 --snip--
-```
-
+~~~
 
 *代码清单 14-28：创建服务器认证上下文并获取 TGT-REP*
 
-我们首先创建凭据句柄，并从 shell 中读取 *bob* 的凭据。必须为 *bob* 指定凭据，否则服务器认证将使用 *alice* 的 TGT，这在为 bob@mineral.local SPN 创建服务票据时会失败。有了凭据句柄，我们就可以创建服务器认证上下文。
+TGT-REP 中的 `Server Name` 是 `krbtgt/MINERAL.LOCAL`，它表示这是一张由本域票据授予服务签发的 TGT，并不表示 TGT 的客户端就是 Bob。真正的客户端主体位于 TGT 的加密部分中；没有域控制器的 `krbtgt` 密钥，Alice 无法解密该部分。这个输出也没有向 Alice 暴露 Bob 的 TGT 会话密钥。
 
-通过格式化返回的认证令牌，我们可以看到它是一个包含 TGT 票据的 TGT-REP 消息 ❶。我们不知道 *krbtgt* 用户的密码，因此无法解密它，这意味着无法判断该票据是否属于 *bob*。在 代码清单 14-29 中，我们使用 TGT-REP 消息更新客户端认证上下文，并打印新的认证令牌。
+TGT 本身并不能让 Alice 冒充 Bob。TGT 的加密部分由 KDC 的 `krbtgt` 密钥保护，Alice 既不能读取其中的会话密钥，也不能用它作为自己的普通 TGT 来请求服务票据。U2U 的关键在于：KDC 能够解密这张额外 TGT，并使用其中的会话密钥保护新签发的服务票据。若服务端返回的 TGT 并不属于请求的 Bob 主体，KDC 会在处理额外票据时发现目标主体不匹配并拒绝请求。
 
+#### KDC 如何签发 U2U 服务票据
 
+收到 TGT-REP 后，客户端使用自己的 TGT 正常向 KDC 发起 TGS 请求，同时将 Bob 的 TGT 放入 `additional-tickets` 字段，并设置 `ENC-TKT-IN-SKEY`（KDC Options bit 28）。KDC 会：
 
+1. 使用 `krbtgt` 密钥解密额外票据，确认它是一张有效 TGT。
+2. 比较请求中的目标服务主体与额外 TGT 内的客户端主体；如果不匹配，则拒绝请求。
+3. 生成一张客户端为 *alice*、目标服务主体为 *bob* 的服务票据。
+4. 使用 Bob 的 TGT 会话密钥加密这张服务票据，而不是使用 Bob 的长期账户密钥。
+5. 在 TGS-REP 的加密部分中向 Alice 返回新生成的客户端—服务端会话密钥；该响应部分由 Alice 的 TGT 会话密钥或认证器中的子会话密钥保护。
 
-```
+因此，U2U 服务票据仍然表达 Alice 的身份。Bob 的 TGT 只决定票据加密所使用的密钥，并不会把票据中的客户端身份改成 Bob。
+
+#### 客户端使用 U2U 票据进行 AP 认证
+
+代码清单 14-29 展示客户端收到 TGT-REP 后继续更新认证上下文的结果：
+
+~~~
 PS> Update-LsaClientContext -Client $client -Server $server
 PS> Format-LsaAuthToken -Token $client.Token
 ❶ <KerberosV5 KRB_AP_REQ>
@@ -7008,17 +7032,20 @@ Cipher Text     :
 00000000: 26 3B A8 9D DA 13 74 9F DC 47 16 83 0C AB 4F FF
 00000010: 75 A3 45 E4 16 6F D1 E9 DA FA 71 E2 26 DE 42 8C
 --snip--
-```
-
+~~~
 
 *代码清单 14-29：继续 U2U 认证*
 
-我们可以看到，现在有了要发送给服务器的 AP-REQ 消息 ❶。它包含一个用 *bob* 的会话密钥加密的票据 ❷，目标主体是 bob@mineral.local ❸。在 代码清单 14-30 中，我们回到服务器端。
+客户端现在生成了 AP-REQ❶。`UseSessionKey`❷ 是 AP Options 中的标志，告诉服务端：这张票据使用服务端 TGT 的会话密钥加密，应当使用该会话密钥解密，而不是查找 Bob 的服务长期密钥。票据中的目标主体是 `bob@mineral.local`❸。
 
+注意两把密钥的职责不同：
 
+- Bob 的 TGT 会话密钥：用于解密 AP-REQ 中的服务票据。
+- KDC 新生成的客户端—服务端会话密钥：用于保护 AP-REQ 的认证器，并供双方在认证完成后建立安全上下文。
 
+服务端通过自己的 TGT 会话密钥解开服务票据，取得新会话密钥，再验证 Alice 的认证器。代码清单 14-30 展示认证完成后的服务端结果：
 
-```
+~~~
 ❶ PS> Update-LsaServerContext -Server $server -Client $client
 PS> Use-NtObject($token = Get-LsaAccessToken $server) {
     Get-NtLogonSession $token | Format-Table
@@ -7026,12 +7053,31 @@ PS> Use-NtObject($token = Get-LsaAccessToken $server) {
 LogonId           UserName       LogonType SessionId
 -------           --------       --------- ---------
 ❷ 00000000-005CD2EF MINERAL\alice  Network   0
-```
-
+~~~
 
 *代码清单 14-30：完成 U2U 认证*
 
-我们完成认证 ❶，并查询 Token 对象，结果显示 *alice* 登录成功 ❷。
+认证成功后，服务端获得代表 *alice* 的网络登录安全上下文❷。U2U 只解决服务票据如何加密，以及客户端如何向没有服务长期密钥的验证方证明身份；它不会自动赋予 Alice 访问 Bob 其他服务的能力，也不会让 Bob 代表 Alice 访问第三方服务。
+
+#### U2U 的协商路径与实现差异
+
+U2U 的核心票据机制由 RFC 4120 第 2.9.2 节和第 3.7 节定义，但取得验证方 TGT 的协商方式属于应用协议或具体实现的扩展。Windows 的 `KERB-TGT-REQUEST` / `KERB-TGT-REPLY` 是其中一种路径。其他协商路径还可能涉及 KDC 拒绝普通服务票据请求，或服务端返回 `KRB_AP_ERR_USER_TO_USER_REQUIRED`（`0x45`）后让客户端重试 U2U；这些错误不是同一层次的结果，不能与 `TGT-REQ` / `TGT-REP` 混为一谈。
+
+Microsoft 当前的 [MS-KILE：TGS Exchange](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/2e5dcf34-4b51-44a0-b45a-277ed616ca39) 规定：如果应用服务器服务账户没有注册 SPN，KDC 必须返回 `KDC_ERR_MUST_USE_USER2USER`。不过，2026 年的 Windows U2U 实测研究报告了部分测试环境在以 UPN 请求无 SPN 用户时返回 `KDC_ERR_S_PRINCIPAL_UNKNOWN`，而没有触发该回退。因此，分析实际环境时必须记录客户端和域控制器版本、目标名称形式，以及是否由应用主动选择 U2U；不能把某一种错误响应当作所有 Windows 版本的固定行为。当前代码清单展示的是客户端主动进入 SSPI U2U 路径，并不依赖上述 KDC 错误回退。
+
+#### U2U 与 S4U 委派的区别
+
+U2U 与第14章前面介绍的 S4U 解决的是不同问题：
+
+| 机制 | 改变的内容 | 票据表达的客户端身份 |
+| --- | --- | --- |
+| U2U | 使用验证方 TGT 的会话密钥加密服务票据 | 原始客户端，例如 Alice |
+| S4U2Self | 服务请求一张面向自身、代表指定用户的票据 | 被服务断言的用户，例如 Bob |
+| S4U2Proxy | 服务依据委派策略请求代表用户访问后端的票据 | 被代表的用户，例如 Bob |
+
+U2U 不会因为客户端拿到了 Bob 的 TGT，就获得 Bob 的身份；S4U2Self 则是明确让 KDC 签发一张客户端身份为被代表用户的服务票据。S4U2Proxy 进一步受 KCD 或 RBCD 策略约束。基础 U2U 交换不属于委派，也不依赖 `msDS-AllowedToDelegateTo` 或 `msDS-AllowedToActOnBehalfOfOtherIdentity`。
+
+参考：[RFC 4120：ENC-TKT-IN-SKEY](https://www.rfc-editor.org/rfc/rfc4120.html#section-2.9.2)、[RFC 4120：User-to-User Authentication Exchanges](https://www.rfc-editor.org/rfc/rfc4120.html#section-3.7)、[RFC 4120：TGS-REP 中的 U2U 处理](https://www.rfc-editor.org/rfc/rfc4120.html#section-3.3.3)、[Microsoft：MS-KILE TGS Exchange](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/2e5dcf34-4b51-44a0-b45a-277ed616ca39)、[Microsoft Windows 2000 U2U GSS-API 扩展草案（已过期）](https://datatracker.ietf.org/doc/draft-swift-win2k-krb-user2user/)、[SpecterOps：User-to-User Authentication: Down the Rabbit Hole – Part 1（2026-06-09）](https://specterops.io/blog/2026/06/09/user-to-user-authentication-down-the-rabbit-hole-part-1/)。
 
 ### 实际示例
 
