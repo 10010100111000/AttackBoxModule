@@ -661,7 +661,7 @@ Windows DNS 通过老化（Aging）与清理（Scavenging）两个相互配合�
 
 2. 至少在一台托管该区域的 DNS 服务器上启用自动清理，并设置清理任务的运行周期。
 
-这两个配置缺一不可：仅在区域启用老化不会自动删除记录，仅开启服务器级清理也不会使未启用老化的区域参与清理。首次为区域启用老化或修改老化参数时，DNS 服务器还会为该区域设置一个“可开始清理时间”，通常在当前服务器时间（向下取整到小时）之后再加一个刷新间隔。这段保护期可让此前没有时间戳更新的动态记录先获得刷新机会，避免刚启用老化就清除合法记录。对于 AD 集成区域，可以指定承担清理的 DNS 服务器。默认情况下，所有托管该区域的 DNS 服务器都可能执行清理；生产环境通常应通过 `ScavengeServers` 为每个区域明确一个主要清理服务器，以便追踪删除操作并降低多个服务器同时清理带来的排障复杂度。
+这两个配置缺一不可：仅在区域启用老化不会自动删除记录，仅开启服务器级清理也不会使未启用老化的区域参与清理。首次为区域启用老化或修改老化参数时，DNS 服务器还会为该区域设置一个“可开始清理时间”，通常在当前服务器时间（向下取整到小时）之后再加一个刷新间隔。这段保护期可让此前没有时间戳更新的动态记录先获得刷新机会，避免刚启用老化就清除合法记录。对于 AD 集成区域，可以指定承担清理的 DNS 服务器。默认情况下，所有对该区域具有主服务器权威副本的 DNS 服务器都可能执行清理；生产环境通常应通过 `ScavengeServers` 为每个区域明确一个主要清理服务器，以便追踪删除操作并降低多个服务器同时清理带来的排障复杂度。
 
 ##### 设置区域特定选项
 
@@ -718,7 +718,7 @@ Get-DnsServerZoneAging -Name "contoso.com"
 Start-DnsServerScavenging -Verbose
 ```
 
-这些命令用于检查和执行 DNS 管理操作；在生产环境中，启动清理前应先核对区域老化、服务器清理开关、DHCP 租约和静态记录保护状态。手动启动清理也不一定会立即删除记录：在该服务器至少完成过一次自动清理之前，手动触发可能不会产生预期的删除结果；应结合 DNS 事件日志中的清理周期事件确认实际执行情况。参见 [Microsoft Learn：DNS aging and scavenging](https://learn.microsoft.com/en-us/windows-server/networking/dns/aging-scavenging)、[DNS scavenging setup](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/dns-scavenging-setup)、[DnsServer Module](https://learn.microsoft.com/en-us/powershell/module/dnsserver/) 和 [DnsClient Module](https://learn.microsoft.com/en-us/powershell/module/dnsclient/)。
+这些命令用于检查和执行 DNS 管理操作；在生产环境中，启动清理前应先核对区域老化、服务器清理开关、DHCP 租约和静态记录保护状态。手动启动清理也不一定会立即删除记录：在该服务器至少完成过一次自动清理之前，手动触发可能不会产生预期的删除结果。手动清理不会重置或改变下一轮自动清理的计划时间；应结合 DNS 事件日志中的清理周期事件确认实际执行情况。参见 [Microsoft Learn：DNS aging and scavenging](https://learn.microsoft.com/en-us/windows-server/networking/dns/aging-scavenging)、[DNS scavenging setup](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/dns-scavenging-setup)、[DnsServer Module](https://learn.microsoft.com/en-us/powershell/module/dnsserver/) 和 [DnsClient Module](https://learn.microsoft.com/en-us/powershell/module/dnsclient/)。
 
 ### 8.10. 小结
 
