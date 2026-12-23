@@ -70,6 +70,10 @@ jobs:
           SMOKE_IMAGE: /tmp/lab-smoke.png
         run: sh labs/web-injection-teaching-lab/tests/smoke.sh
 
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs web-injection-teaching-lab-ci || true
+
       - name: Remove lab container
         if: always()
         run: docker rm --force web-injection-teaching-lab-ci || true

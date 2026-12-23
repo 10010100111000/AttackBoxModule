@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-define('APP_ROOT', dirname(__DIR__));
-define('PUBLIC_ROOT', APP_ROOT . '/public');
+define('APP_ROOT', __DIR__);
+define('PUBLIC_ROOT', dirname(__DIR__) . '/public');
 define('LAB_DATA_DIR', getenv('LAB_DATA_DIR') ?: '/var/lib/web-injection-lab');
 define('LAB_UPLOAD_DIR', getenv('LAB_UPLOAD_DIR') ?: LAB_DATA_DIR . '/uploads');
 

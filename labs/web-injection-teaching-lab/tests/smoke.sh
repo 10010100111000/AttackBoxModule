@@ -5,11 +5,17 @@ BASE_URL="${BASE_URL:-http://127.0.0.1}"
 COOKIE_JAR="$(mktemp)"
 trap 'rm -f "$COOKIE_JAR"' EXIT
 
+echo 'Checking health endpoint'
 curl --fail --silent --show-error "$BASE_URL/health.php" | grep -qx 'ok'
+echo 'Checking product catalog'
 curl --fail --silent --show-error "$BASE_URL/" | grep -q 'Northstar Supply'
+echo 'Checking product detail'
 curl --fail --silent --show-error "$BASE_URL/product.php?id=1" | grep -q 'USB-C Docking Station'
+echo 'Checking promotions'
 curl --fail --silent --show-error "$BASE_URL/coupon.php" | grep -q 'Apply a promotion'
+echo 'Checking document library'
 curl --fail --silent --show-error "$BASE_URL/documents.php" | grep -q 'Shipping policy'
+echo 'Checking help center'
 curl --fail --silent --show-error "$BASE_URL/help.php" | grep -q 'Shipping and delivery'
 
 coupon_response="$(curl --fail --silent --show-error --data 'code=NORTHSTAR10' "$BASE_URL/coupon.php")"
