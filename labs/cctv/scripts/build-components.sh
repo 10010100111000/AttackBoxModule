@@ -9,7 +9,7 @@ set -euo pipefail
 : "${MOTIONEYE_COMMIT:=616a5b198f77f97a08f2f2b954dcb1c0428431fb}"
 : "${MEDIAMTX_VERSION:=v1.12.3}"
 
-git clone --depth 1 --branch "${ZM_TAG}" --recurse-submodules https://github.com/ZoneMinder/zoneminder.git /opt/zoneminder
+timeout 300 git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 clone --depth 1 --branch "${ZM_TAG}" --recurse-submodules https://github.com/ZoneMinder/zoneminder.git /opt/zoneminder
 test "$(git -C /opt/zoneminder rev-parse HEAD)" = "${ZM_COMMIT}"
 
 cmake -S /opt/zoneminder -B /opt/zoneminder/build \
@@ -32,26 +32,26 @@ cmake -S /opt/zoneminder -B /opt/zoneminder/build \
   -DZM_CONTENTDIR=/var/lib/zoneminder \
   -DZM_NO_X10=ON
 
-cmake --build /opt/zoneminder/build --parallel 2
+timeout 1200 cmake --build /opt/zoneminder/build --parallel 2
 cmake --install /opt/zoneminder/build
 cp /opt/zoneminder/distros/ubuntu2004/conf/apache2/zoneminder.conf /etc/apache2/conf-available/zoneminder.conf
 rm -rf /opt/zoneminder
 
-curl -fsSL "https://github.com/Motion-Project/motion/releases/download/${MOTION_TAG}/noble_motion_4.7.1-1_amd64.deb" -o /tmp/motion.deb
+curl -fsSL --retry 3 --retry-all-errors --connect-timeout 15 --max-time 180 "https://github.com/Motion-Project/motion/releases/download/${MOTION_TAG}/noble_motion_4.7.1-1_amd64.deb" -o /tmp/motion.deb
 echo "${MOTION_SHA256}  /tmp/motion.deb" | sha256sum -c -
-apt-get install -y --no-install-recommends /tmp/motion.deb
+timeout 300 apt-get install -y --no-install-recommends /tmp/motion.deb
 rm -f /tmp/motion.deb
 
-git clone --depth 1 --branch "${MOTIONEYE_TAG}" https://github.com/motioneye-project/motioneye.git /opt/motioneye-src
+timeout 300 git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 clone --depth 1 --branch "${MOTIONEYE_TAG}" https://github.com/motioneye-project/motioneye.git /opt/motioneye-src
 test "$(git -C /opt/motioneye-src rev-parse HEAD)" = "${MOTIONEYE_COMMIT}"
 python3 -m venv /opt/motioneye-venv
-/opt/motioneye-venv/bin/pip install --no-cache-dir --upgrade pip setuptools wheel
-/opt/motioneye-venv/bin/pip install --no-cache-dir /opt/motioneye-src
+timeout 300 /opt/motioneye-venv/bin/pip --timeout 60 install --no-cache-dir --upgrade pip setuptools wheel
+timeout 300 /opt/motioneye-venv/bin/pip --timeout 60 install --no-cache-dir /opt/motioneye-src
 rm -rf /opt/motioneye-src
 install -d -o root -g root -m 0755 /etc/motioneye /var/lib/motioneye /var/log/motioneye /run/motioneye
 
-curl -fsSL "https://github.com/bluenviron/mediamtx/releases/download/${MEDIAMTX_VERSION}/mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz" -o "/tmp/mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz"
-curl -fsSL "https://github.com/bluenviron/mediamtx/releases/download/${MEDIAMTX_VERSION}/mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz.sha256sum" -o "/tmp/mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz.sha256sum"
+curl -fsSL --retry 3 --retry-all-errors --connect-timeout 15 --max-time 180 "https://github.com/bluenviron/mediamtx/releases/download/${MEDIAMTX_VERSION}/mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz" -o "/tmp/mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz"
+curl -fsSL --retry 3 --retry-all-errors --connect-timeout 15 --max-time 60 "https://github.com/bluenviron/mediamtx/releases/download/${MEDIAMTX_VERSION}/mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz.sha256sum" -o "/tmp/mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz.sha256sum"
 cd /tmp
 sha256sum -c "mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz.sha256sum"
 tar -xzf "mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz" mediamtx

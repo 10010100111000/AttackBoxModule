@@ -22,8 +22,8 @@ COPY flags/ /opt/cctv/flags/
 
 RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
  && chmod 0755 /usr/sbin/policy-rc.d \
- && apt-get update \
- && apt-get install -y --no-install-recommends \
+ && timeout 900 apt-get update \
+ && timeout 900 apt-get install -y --no-install-recommends \
       apache2 mysql-server supervisor openssh-server tcpdump libcap2-bin \
       iproute2 net-tools procps util-linux fdisk v4l-utils curl wget ca-certificates git cmake \
       build-essential pkg-config ffmpeg python3 python3-dev python3-venv \
@@ -60,7 +60,7 @@ RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
       if dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null | grep -qx installed; then purge_packages="$purge_packages $package"; fi; \
     done \
  && if [ -n "$dev_packages" ] || [ -n "$purge_packages" ]; then apt-get purge -y $dev_packages $purge_packages; fi \
- && apt-get autoremove --purge -y \
+ && timeout 600 apt-get autoremove --purge -y \
  && rm -f /usr/sbin/policy-rc.d \
  && apt-get clean \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /root/.cache

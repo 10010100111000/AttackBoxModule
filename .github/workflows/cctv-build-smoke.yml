@@ -47,7 +47,7 @@ jobs:
         run: python3 scripts/validate_lab_image_catalog.py
 
       - name: Build CCTV image
-        run: docker build --pull --progress=plain -f labs/cctv/Dockerfile -t cctv:ci labs/cctv
+        run: timeout 30m docker build --pull --progress=plain -f labs/cctv/Dockerfile -t cctv:ci labs/cctv
 
       - name: Report and enforce the image size budget
         run: |

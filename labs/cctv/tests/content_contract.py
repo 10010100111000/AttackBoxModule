@@ -104,6 +104,8 @@ def main() -> None:
     require("EXPOSE 22 80" in dockerfile, "public service boundary")
     build_script = read("labs/cctv/scripts/build-components.sh")
     require("-DZM_DB_HOST=127.0.0.1" in build_script, "ZoneMinder uses loopback TCP instead of the MySQL socket")
+    require("timeout 300 git" in build_script and "timeout 1200 cmake --build" in build_script and "--connect-timeout 15" in build_script, "bounded component downloads and compilation")
+    require("timeout 900 apt-get update" in dockerfile and "timeout 30m docker build" in read(".github/workflows/cctv-build-smoke.yml"), "bounded image build and package operations")
     mysql_runner = read("labs/cctv/scripts/mysql-runner.sh")
     require("zmuser'@'127.0.0.1" in mysql_runner and "GRANT ALL PRIVILEGES ON zm.* TO 'zmuser'@'127.0.0.1'" in mysql_runner, "ZoneMinder TCP database account")
     require("rm -rf /opt/zoneminder" in build_script and "rm -rf /opt/motioneye-src" in build_script, "build source cleanup")
