@@ -1,6 +1,6 @@
 # Pilgrimage — source and behavior lock
 
-Status: full Web → User → Root Docker E2E and post-exploitation restart health passed. Evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/51449730186
+Status: full Web → User → Root Docker E2E, Challenge/Manifest consistency checks, and post-exploitation restart health passed. Evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/51450769176
 Target: HTB Pilgrimage (Linux, Easy, released 2023-06-24)
 Branch: lab/htb-pilgrimage
 Release manifest: labs/pilgrimage/flags/releases/0.1.0.json
