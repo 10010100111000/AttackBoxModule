@@ -9,9 +9,9 @@ ARG LIMESURVEY_COMMIT=4faf63d241df6dde078d5d43f0bf4c077e85f551
 ENV LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC RAILS_ENV=production RAILS_LOG_TO_STDOUT=true
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    apache2 libapache2-mod-php8.1 nginx supervisor openssh-server \
+    nginx supervisor openssh-server \
     postgresql postgresql-client \
-    php8.1-cli php8.1-common php8.1-curl php8.1-gd php8.1-intl \
+    php8.1-cli php8.1-common php8.1-fpm php8.1-curl php8.1-gd php8.1-intl \
     php8.1-mbstring php8.1-pgsql php8.1-sqlite3 php8.1-xml php8.1-zip \
     php8.1-bcmath php8.1-opcache php8.1-ldap \
     wkhtmltopdf fonts-liberation curl ca-certificates unzip xz-utils jq \
@@ -55,7 +55,7 @@ RUN useradd --create-home --shell /bin/bash ralph \
     && useradd --create-home --shell /bin/bash ron \
     && mkdir -p /home/ralph/resume-builder/api/private/exports /home/ralph/resume-builder/api/storage \
        /home/ralph/resume-builder/src /home/ralph/resume-builder/public /var/lib/consul /var/lib/ttp/heal \
-       /var/log/heal /etc/consul.d /var/run/sshd
+       /var/log/heal /etc/consul.d /var/run/sshd /run/php
 
 COPY api/Gemfile /home/ralph/resume-builder/api/Gemfile
 COPY api/Gemfile.lock /home/ralph/resume-builder/api/Gemfile.lock
@@ -72,7 +72,6 @@ RUN chown -R ralph:ralph /home/ralph/resume-builder \
     && runuser -u ralph -- bash -lc 'cd /home/ralph/resume-builder/api && bundle exec ruby scripts/create_credentials.rb'
 
 COPY config/limesurvey.php /var/www/limesurvey/application/config/config.php
-COPY config/apache-heal.conf /etc/apache2/sites-available/heal.conf
 COPY config/nginx.conf /etc/nginx/sites-available/default
 COPY config/consul.hcl /etc/consul.d/heal.hcl
 COPY config/supervisord.conf /etc/supervisor/conf.d/heal.conf
@@ -88,8 +87,6 @@ RUN printf 'ron:AdmiDi0_pA$$w0rd\n' | chpasswd \
     && install -o www-data -g www-data -m 0640 /opt/heal/flags/web.txt /var/lib/ttp/heal/web.txt \
     && mkdir -p /var/www/limesurvey/application/runtime /var/www/limesurvey/upload/plugins \
     && chown -R www-data:www-data /var/www/limesurvey/upload \
-    && sed -i 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf \
-    && a2enmod rewrite headers && a2dissite 000-default && a2ensite heal \
     && chown -R root:www-data /var/www/limesurvey \
     && find /var/www/limesurvey -type d -exec chmod 0750 {} + \
     && find /var/www/limesurvey -type f -exec chmod 0640 {} + \
