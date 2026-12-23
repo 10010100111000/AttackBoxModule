@@ -1,44 +1,56 @@
 ---
-title: Pandora 从监控服务到 Root
-difficulty: Medium
+summary: "一套旧版监控系统仍在运行。主机信息、内部管理控制台与本地维护程序之间，存在一条跨越网络服务和本机权限边界的信任链。"
+level: medium
+lab: pandora
 category: Linux Privilege Escalation
 tags:
-  - Web Security
-  - Network Services
-  - Linux Privilege Escalation
-lab: pandora
-flag: TTP{pandora_root_742_8a6c1d3e9f2b7054}
-flags:
-  - TTP{pandora_console_event_6d3a91b8e4c2750f}
-  - TTP{pandora_matt_742_3f9d0a6c7b2e1d85}
-  - TTP{pandora_root_742_8a6c1d3e9f2b7054}
+  - SQLi
+  - File Upload
+  - SNMP
+  - SSH
+  - SUID
+  - PATH Hijacking
 ---
-
-# Pandora 从监控服务到 Root
 
 一套旧版监控系统仍在运行。它的主机信息、内部管理入口和本地维护程序之间，存在一条被忽略的信任链。
 
-将 `panda.ttp` 映射到目标 IP 后，从全新目标开始，完成网络服务侦察并进入内部监控控制台，取得 Web Flag；随后获得 Matt 的 SSH 身份，检查本地维护程序的执行边界，最终取得 Root Flag。
+将 `panda.ttp` 映射到目标 IP，从全新目标开始完成侦察，进入内部监控控制台，取得 Web 阶段的记录；随后获得 Matt 的 SSH 身份，调查本地维护程序的执行边界，最终取得 Root。
 
-## Summary
+**初始入口：** `http://<TARGET_IP>:80/`。将公开站点主机名映射到目标地址：
 
-- 单一 Linux 目标，所有服务与应用运行在同一容器内。
-- 累计三枚 Flag：Web、User、Root。
-- Web Flag 位于 Pandora FMS `tevento.evento` 事件记录；User Flag 位于 Matt 的家目录；Root Flag 位于 `/root`。
-- Web 进程与 SSH 会话虽然使用同一个 Unix 账户，但其 SUID 执行边界不同。
+~~~text
+<TARGET_IP> panda.ttp
+~~~
 
-## Quiz
+~~~quiz
+title: 取得监控平台维护记录中的 Flag
+kind: flag
+prompt: |
+  在 Pandora FMS 的事件管理页面中找到维护验证记录，提交其中完整的 Web Flag。
+answer: "TTP{pandora_console_event_6d3a91b8e4c2750f}"
+match: trim
+hint: |
+  管理控制台中的事件记录属于正常业务数据；留意维护相关的历史事件。
+~~~
 
-1. Pandora FMS 的事件正文存储在哪个字段？
-   - `tevento.evento`
-2. Apache 为内部虚拟主机指定运行用户时使用的模块是什么？
-   - `mpm-itk`
-3. SUID 备份程序调用外部归档工具时，程序搜索可执行文件的环境变量是什么？
-   - `PATH`
+~~~quiz
+title: 取得 Matt 用户的 Flag
+kind: flag
+prompt: |
+  取得 Matt 的 SSH 身份后，提交其用户目录中保存的完整 Flag。
+answer: "TTP{pandora_matt_742_3f9d0a6c7b2e1d85}"
+match: trim
+hint: |
+  Web 执行上下文与正常 SSH 登录会话的权限边界并不相同。
+~~~
 
-## Hint
-
-- 从目标服务枚举开始，检查 SNMP 暴露的主机资源信息。
-- 进入 SSH 后，调查本机仅监听在 loopback 的 Web 服务。
-- 比较 Pandora FMS Web 进程与 SSH 会话的权限上下文。
-- 检查备份工具是否使用绝对路径调用外部程序。
+~~~quiz
+title: 取得 Root Flag
+kind: flag
+prompt: |
+  突破本机维护程序的权限边界，提交 Root 用户目录中保存的完整 Flag。
+answer: "TTP{pandora_root_742_8a6c1d3e9f2b7054}"
+match: trim
+hint: |
+  检查特权程序如何定位并启动外部归档工具。
+~~~
