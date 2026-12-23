@@ -25,6 +25,17 @@ match: trim
 ~~~
 
 ~~~quiz
+title: 识别空作业提交的响应
+kind: question
+prompt: |
+  提交未生成 Flink 数据流的 JAR 后，服务端返回的错误核心信息是什么？
+answer: "No jobs included in application."
+hint: |
+  查看 JAR 运行请求的 HTTP 响应体，区分主类执行与 Flink 作业是否成功提交。
+match: trim
+~~~
+
+~~~quiz
 title: 取得服务账户的 Flag
 kind: flag
 prompt: |
