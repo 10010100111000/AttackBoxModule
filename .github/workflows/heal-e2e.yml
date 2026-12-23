@@ -90,10 +90,9 @@ jobs:
       - name: Install attack-side tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y john sshpass
-          john --list=formats | tr ',' '\n' | grep -qi bcrypt
+          sudo apt-get install -y sshpass
           python3 -m venv /tmp/heal-venv
-          /tmp/heal-venv/bin/pip install requests==2.32.3
+          /tmp/heal-venv/bin/pip install requests==2.32.3 bcrypt==4.2.1
 
       - name: Validate target versions, services, and Flag placement
         env:
