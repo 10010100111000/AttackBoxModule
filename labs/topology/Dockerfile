@@ -35,7 +35,7 @@ RUN set -eux; \
     chown vdaisley:vdaisley /home/vdaisley/user.txt; chmod 0600 /home/vdaisley/user.txt; \
     chown root:root /root/root.txt; chmod 0600 /root/root.txt; \
     chmod 0755 /usr/local/bin/topology-entrypoint /usr/local/bin/topology-healthcheck; \
-    apache2ctl configtest; php -l /var/www/latex/equation.php; \
+    a2ensite topology; apache2ctl configtest; php -l /var/www/latex/equation.php; \
     test -x /usr/bin/pdflatex; test -x /usr/bin/gnuplot; test -x /usr/bin/convert; test -x /usr/sbin/sshd
 EXPOSE 22 80
 HEALTHCHECK --interval=20s --timeout=8s --start-period=90s --retries=5 CMD ["/usr/local/bin/topology-healthcheck"]
