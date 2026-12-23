@@ -78,6 +78,7 @@ try {
   assert.equal(await admin.getByText("Include host into automatic patching").count(), 1);
   assert.equal(await admin.locator(".admin-footer").count(), 1, "original dashboard footer must be present");
   await admin.screenshot({ path: path.join(artifacts, "admin-desktop.png"), fullPage: true });
+  await admin.setViewportSize({ width: 1440, height: 700 });
   await admin.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await admin.locator(".back-to-top.active").waitFor({ state: "visible", timeout: 5000 });
   await admin.locator(".back-to-top").click();
