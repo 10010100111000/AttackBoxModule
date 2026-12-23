@@ -1841,7 +1841,7 @@ Kerberos 单点登录从获取*票据授予票据*（Ticket-Granting Ticket，TG
 
 - **预身份验证数据（Pre-authentication Data）**
 
-  普通密码登录时，客户端在 AS-REQ 的 `padata` 中发送 `PA-ENC-TIMESTAMP`。时间戳由账户长期密钥保护，位于预身份验证数据中，而不是 `KDC-REQ-BODY` 的独立字段。KDC 使用目录中的账户密钥解密并验证时间戳，以确认请求者掌握该密钥。Windows 域默认允许五分钟时钟偏差；时间戳提供新鲜度检查，KDC 还会结合重放检测机制拒绝重复认证器。
+  普通密码登录时，客户端在 AS-REQ 的 `padata` 中发送 `PA-ENC-TIMESTAMP`。时间戳由账户长期密钥保护，位于预身份验证数据中，而不是 `KDC-REQ-BODY` 的独立字段。KDC 使用目录中的账户密钥解密并验证时间戳，以确认请求者掌握该密钥。Windows 域默认允许五分钟时钟偏差；时间戳用于限制请求的新鲜度，本身不是独立的防重放机制。
 
 ![身份验证服务请求数据包](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663434.webp)
 
