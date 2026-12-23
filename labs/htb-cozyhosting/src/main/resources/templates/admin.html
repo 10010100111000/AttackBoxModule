@@ -1,41 +1,55 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Overview | Cozy Hosting</title>
-<link rel="stylesheet" href="/webjars/bootstrap/5.3.3/dist/css/bootstrap.min.css"><link rel="stylesheet" href="/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css"><link rel="stylesheet" href="/css/cozy.css"></head>
-<body class="console-page">
-<aside class="console-sidebar">
-  <a class="brand sidebar-brand" href="/"><span class="brand-mark"><i class="bi bi-cloud"></i></span><span>cozy<span class="brand-light">hosting</span></span></a>
-  <div class="sidebar-caption">WORKSPACE</div><a class="sidebar-link active" href="/admin"><i class="bi bi-grid-1x2"></i> Overview</a><a class="sidebar-link" href="/admin#managed-hosts"><i class="bi bi-hdd-network"></i> Managed hosts</a><a class="sidebar-link" href="/addhost"><i class="bi bi-plus-circle"></i> Add a host</a>
-  <div class="sidebar-bottom"><a class="sidebar-link" href="#support"><i class="bi bi-life-preserver"></i> Help & support</a><a class="sidebar-link" href="/logout"><i class="bi bi-box-arrow-left"></i> Sign out</a></div>
-</aside>
-<main class="console-main">
-  <header class="console-header"><div><span class="breadcrumb-muted">Workspace</span><i class="bi bi-chevron-right"></i><strong>Overview</strong></div><div class="account-chip"><span class="account-avatar">K</span><span th:text="${displayName}">K. Anderson</span><i class="bi bi-chevron-down"></i></div></header>
-  <section class="console-content">
-    <div class="console-heading"><div><div class="eyebrow">YOUR COZY WORKSPACE</div><h1>Good to see you, <span th:text="${displayName}">K. Anderson</span>.</h1><p>Here's a look at the services you're taking care of.</p></div><a href="/addhost" class="btn btn-cozy"><i class="bi bi-plus-lg"></i> Add a host</a></div>
-    <div th:if="${param.error}" class="alert alert-warning console-alert" role="alert"><i class="bi bi-exclamation-circle"></i><span th:text="${param.error}">SSH connection failed.</span></div>
-    <div th:if="${param.success}" class="alert alert-success console-alert" role="alert"><i class="bi bi-check-circle"></i><span th:text="${param.success}">Host added.</span></div>
-    <div class="row g-3 metric-row">
-      <div class="col-md-4"><div class="metric-box"><div class="metric-top"><span>Managed hosts</span><i class="bi bi-hdd-stack"></i></div><strong th:text="${managedHostCount}">1</strong><small>Registered in your workspace</small></div></div>
-      <div class="col-md-4"><div class="metric-box"><div class="metric-top"><span>Scheduled maintenance</span><i class="bi bi-calendar-check"></i></div><strong th:text="${scheduledCount}">1</strong><small>Approved maintenance windows</small></div></div>
-      <div class="col-md-4"><div class="metric-box"><div class="metric-top"><span>Pending review</span><i class="bi bi-hourglass-split"></i></div><strong th:text="${pendingCount}">0</strong><small>Hosts awaiting review</small></div></div>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cozy Cloud | Admin Dashboard</title>
+<link rel="stylesheet" href="/webjars/bootstrap/5.2.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="/css/cozy.css"></head>
+<body class="admin-page">
+<header class="admin-topbar"><div class="container-fluid d-flex align-items-center justify-content-between">
+  <a class="admin-brand" href="/"><span class="brand-symbol"><i class="bi bi-cloud-fill"></i></span><span>Cozy Cloud</span></a>
+  <div class="admin-account"><span class="notification"><i class="bi bi-bell-fill"></i><b></b></span><span class="account-avatar">K</span><span th:text="${displayName}">K. Anderson</span><a href="/logout" aria-label="Sign out" title="Sign out"><i class="bi bi-box-arrow-right"></i></a></div>
+</div></header>
+<main class="admin-content">
+  <h1>Admin Dashboard</h1>
+  <div th:if="${param.error}" class="alert alert-warning py-2" role="alert"><span th:text="${param.error}">SSH connection failed.</span></div>
+  <div class="dashboard-grid">
+    <section class="dashboard-panel sales-panel" id="recent-sales">
+      <h2>Recent Sales <span>| Today</span></h2>
+      <div class="table-responsive"><table class="table sales-table mb-0">
+        <thead><tr><th>#</th><th>Host</th><th>Description</th><th>Cost</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><a href="#recent-sales">#2457</a></td><td>suspicious mcnulty</td><td><a href="#recent-sales">Static content</a></td><td>$64</td><td><span class="status patched">Patched</span></td></tr>
+          <tr><td><a href="#recent-sales">#2147</a></td><td>boring mahavira</td><td><a href="#recent-sales">API server</a></td><td>$47</td><td><span class="status pending">Pending</span></td></tr>
+          <tr><td><a href="#recent-sales">#2049</a></td><td>stoic varahamihira</td><td><a href="#recent-sales">Metrics backend</a></td><td>$147</td><td><span class="status patched">Patched</span></td></tr>
+          <tr><td><a href="#recent-sales">#2644</a></td><td>tender mirzakhani</td><td><a href="#recent-sales">Website</a></td><td>$67</td><td><span class="status rejected">Not patched</span></td></tr>
+          <tr><td><a href="#recent-sales">#2644</a></td><td>sleepy mcclintock</td><td><a href="#recent-sales">Administrator panel</a></td><td>$165</td><td><span class="status patched">Patched</span></td></tr>
+          <tr><td><a href="#recent-sales">#2644</a></td><td>cranky mcnulty</td><td><a href="#recent-sales">Test runner</a></td><td>$82</td><td><span class="status rejected">Not patched</span></td></tr>
+          <tr><td><a href="#recent-sales">#2644</a></td><td>goofy kalam</td><td><a href="#recent-sales">CI/CD</a></td><td>$99</td><td><span class="status patched">Patched</span></td></tr>
+          <tr><td><a href="#recent-sales">#2644</a></td><td>reverent archimedes</td><td><a href="#recent-sales">Test pipeline</a></td><td>$24</td><td><span class="status patched">Patched</span></td></tr>
+          <tr><td><a href="#recent-sales">#2644</a></td><td>awesome lalande</td><td><a href="#recent-sales">Dev environment</a></td><td>$53</td><td><span class="status rejected">Not patched</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section class="dashboard-panel software-panel">
+      <h2>Running software <span>| Today</span></h2>
+      <div class="chart-legend"><span><i class="legend-blue"></i>Pending scan</span><span><i class="legend-green"></i>Up to date</span><span><i class="legend-yellow"></i>Pending update</span><span><i class="legend-red"></i>Security update is required</span></div>
+      <div class="donut-chart" role="img" aria-label="Running software status chart"><div class="donut-hole"></div></div>
+    </section>
+  </div>
+  <section class="patching-section" id="automatic-patching">
+    <h2>Include host into automatic patching</h2>
+    <div class="note-box"><h3>Please note</h3>
+      <p>For Cozy Scanner to connect the private key that you received upon registration should be included in your host's .ssh/authorized_keys file.</p>
+      <p class="maintenance-reference" id="maintenance-reference" th:text="${maintenanceNote}">Maintenance reference: TTP{cozyweb4r7m2q5xk}</p>
     </div>
-    <section id="managed-hosts" class="content-panel">
-      <div class="panel-heading"><div><h2>Managed hosts</h2><p>Review the servers registered for maintenance.</p></div><a href="/addhost" class="small-action">Add host <i class="bi bi-arrow-up-right"></i></a></div>
-      <div class="table-responsive"><table class="table host-table align-middle mb-0"><thead><tr><th>HOSTNAME</th><th>SSH USER</th><th>STATUS</th><th>MAINTENANCE NOTE</th><th></th></tr></thead><tbody>
-        <tr th:each="host : ${hosts}"><td><div class="host-name"><span class="host-icon"><i class="bi bi-hdd-network"></i></span><strong th:text="${host.hostname}">patch-node-01</strong></div></td><td th:text="${host.username}">deploy</td><td><span class="status-pill" th:text="${host.status}">Scheduled</span></td><td class="maintenance-note" th:text="${host.maintenance_note}">Routine maintenance window</td><td><a class="row-action" href="#automatic-patching" aria-label="Open connection form"><i class="bi bi-arrow-right"></i></a></td></tr>
-      </tbody></table></div>
-      <div th:if="${#lists.isEmpty(hosts)}" class="empty-state">No hosts have been added yet.</div>
-    </section>
-    <section id="automatic-patching" class="content-panel patch-panel">
-      <div class="panel-heading"><div><div class="eyebrow">MAINTENANCE TOOL</div><h2>Automatic patching</h2><p>Connect to a registered host to run its maintenance check.</p></div><span class="tool-icon"><i class="bi bi-terminal"></i></span></div>
-      <form method="post" action="/executessh" class="patch-form"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-        <div><label class="form-label" for="patch-host">Hostname</label><input class="form-control" id="patch-host" name="host" placeholder="server.example.com" required></div>
-        <div><label class="form-label" for="patch-user">SSH username</label><input class="form-control" id="patch-user" name="username" placeholder="deploy" required></div>
-        <div class="patch-submit"><button class="btn btn-cozy" type="submit">Connect <i class="bi bi-arrow-right"></i></button></div>
-      </form>
-    </section>
-    <section id="support" class="support-strip"><span class="support-icon"><i class="bi bi-chat-dots"></i></span><div><strong>Need a hand?</strong><p>Our support team is here to help with your hosting services.</p></div><a href="/">Visit Cozy Hosting <i class="bi bi-arrow-up-right"></i></a></section>
-    <footer class="console-footer"><span>© Cozy Hosting</span><span>Workspace overview</span></footer>
+    <form method="post" action="/executessh" class="patch-form">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <label for="host">Connection<br>settings</label>
+      <div class="patch-fields">
+        <input class="form-control" id="host" name="host" value="localhost" placeholder="Hostname" aria-label="Hostname" required>
+        <input class="form-control" id="username" name="username" value="kanderson" placeholder="Username" aria-label="Username" required>
+      </div>
+      <div class="patch-actions"><button class="btn btn-primary" type="submit">Submit</button><button class="btn btn-secondary" type="reset">Reset</button></div>
+    </form>
   </section>
-</main>
-<script src="/webjars/bootstrap/5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-</body></html>
+</main></body></html>
