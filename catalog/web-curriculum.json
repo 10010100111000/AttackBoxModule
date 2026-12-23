@@ -2122,14 +2122,14 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "unverified",
-      "note": "已恢复原版 React 18 页面/路由、Rails fullname/username/is_admin 用户字段、token_blacklists/logout，以及 Survey ID 552933。仍有两项关键原版差距待修：LimeSurvey E2E 使用 HealProof JSON fixture 而非原始插件激活/PHP 执行；Consul E2E 使用 check/register 而非原版 service/register + Check.Args。完整玩家链仍未通过，validated_skills 保持为空。",
+      "note": "已恢复原版 React 页面/路由、Rails fullname/username/is_admin 用户字段、token_blacklists/logout，以及 Survey ID 552933。E2E 已移除 HealProof shortcut，改为原版 Y1LD1R1M ZIP 布局、PluginManager 上传/安装/激活、直接 PHP 文件执行的外部回调证明；Consul 已改为原版 service/register + Check.Args + service deregister。完整玩家链仍等待 CI 验收，validated_skills 保持为空。",
       "variant_profile": {
-        "technology": "Ubuntu 22.04, Ruby 3.3.5/Rails 7.1.4, React 17/Create React App, LimeSurvey 6.6.4, PostgreSQL 14, Consul 1.19.2",
+        "technology": "Ubuntu 22.04, Ruby 3.3.5/Rails 7.1.4, React 18.3.1/React Router 6.24.1/React Scripts 3.0.1, LimeSurvey 6.6.4, PostgreSQL 14, Consul 1.19.2",
         "initial_discovery": "Resume Builder 前端、浏览器资源与源映射",
-        "key_constraint_or_mechanism": "认证后的 Rails 文件读取、SQLite bcrypt 凭据恢复、LimeSurvey PluginManager ZIP 安装与 PHP 文件执行、服务凭据复用、Consul ACL 默认允许策略与 root-owned Agent Script Checks",
-        "attack_path": "Resume Builder export -> Rails SQLite disclosure -> bcrypt audit -> LimeSurvey plugin upload/PHP execution -> SSH ron -> inspect Consul ACL/script-check configuration -> unauthenticated Agent API script-check registration -> Root",
+        "key_constraint_or_mechanism": "认证后的 Rails 文件读取、SQLite bcrypt 凭据恢复、LimeSurvey PluginManager 上传/安装/激活与 PHP 文件执行、服务凭据复用、Consul ACL 默认允许策略与 service/register Check.Args",
+        "attack_path": "Resume Builder export -> Rails SQLite disclosure -> bcrypt audit -> LimeSurvey PluginManager upload/install/activate -> direct PHP file execution -> SSH ron -> Consul service/register with Check.Args -> Root",
         "incremental_learning_value": "将 Web API 文件读取、凭据审计、真实 CMS 扩展管理与本机服务权限边界串成一条单容器教学链",
-        "confidence": "Implementation and full-chain CI are in progress. No full player-path E2E pass is claimed yet."
+        "confidence": "Original PluginManager and Consul service-registration paths are represented in the current acceptance code; full-chain runtime CI is still pending. No full player-path E2E pass is claimed."
       },
       "skill_mapping_stage": "implementation_in_progress_full_chain_e2e_pending",
       "e2e_ci_workflow": ".github/workflows/heal-e2e.yml",
