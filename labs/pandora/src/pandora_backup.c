@@ -7,15 +7,14 @@
 #include <unistd.h>
 
 int main(void) {
+    if (setreuid(geteuid(), geteuid()) != 0) {
+        puts("Backup failed!\nCheck your permissions!");
+        return 1;
+    }
+
     puts("PandoraFMS Backup Utility");
     puts("Now attempting to backup PandoraFMS client");
     fflush(stdout);
-
-    if (setreuid(geteuid(), geteuid()) != 0) {
-        perror("setreuid");
-        puts("Backup failed!");
-        return 1;
-    }
 
     int status = system("tar -cvf /root/.backup/pandora-backup.tar.gz /var/www/pandora/pandora_console/*");
     if (status == -1) {
@@ -28,6 +27,6 @@ int main(void) {
         puts("Terminating program!");
         return 0;
     }
-    puts("Backup failed!");
+    puts("Backup failed!\nCheck your permissions!");
     return 1;
 }
