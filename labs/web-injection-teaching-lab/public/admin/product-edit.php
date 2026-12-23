@@ -77,6 +77,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     } else {
                         $command = '/usr/bin/convert -strip -thumbnail 640x480 '
                             . escapeshellarg($sourcePath) . ' "' . $thumbnailPath . '" 2>&1';
+                        error_log('Image conversion target: ' . $thumbnailPath);
+                        error_log('Image conversion command: ' . $command);
                         $convertOutput = [];
                         $convertStatus = 1;
                         exec($command, $convertOutput, $convertStatus);
