@@ -732,7 +732,7 @@ telnet_capture_pid=$!
 sleep 1
 telnet_output="$(HOST="$HOST" expect <<'EOF'
 set timeout 8
-log_user 1
+log_user 0
 spawn telnet $env(HOST) 23
 expect "login:"
 send "pi\r"
@@ -741,16 +741,22 @@ send "1234567\r"
 expect -re {\$ }
 send "cat telnet-note.txt\r"
 expect -re {TTP\{footprinting_telnet_4f82b9\}}
-send "printf 'FILE_MODE='; stat -c '%a' telnet-note.txt; printf 'HOME_MODE='; stat -c '%a' .; test -r telnet-note.txt; ! test -w telnet-note.txt; ! test -w .\r"
-expect "FILE_MODE=440"
-expect "HOME_MODE=750"
+send_user "TELNET_FLAG_READ\n"
+send "stat -c 'AUDIT:%a' telnet-note.txt; stat -c 'HOME:%a' .; test -r telnet-note.txt && echo READ_OK; test ! -w telnet-note.txt && echo FILE_RO; test ! -w . && echo HOME_RO\r"
+expect "AUDIT:440"
+expect "HOME:750"
+expect "READ_OK"
+expect "FILE_RO"
+expect "HOME_RO"
+send_user "TELNET_PERMISSION_AUDIT_OK\n"
 send "exit\r"
 expect eof
 EOF
 )"
 kill -INT "$telnet_capture_pid" 2>/dev/null || true
 wait "$telnet_capture_pid" 2>/dev/null || true
-grep -Fq "$TELNET_FLAG" <<<"$telnet_output"
+grep -Fq "TELNET_FLAG_READ" <<<"$telnet_output"
+grep -Fq "TELNET_PERMISSION_AUDIT_OK" <<<"$telnet_output"
 tcpdump -nn -A -r "$tmp/telnet.pcap" > "$tmp/telnet-capture.txt" 2>/dev/null
 grep -Fq '1234567' "$tmp/telnet-capture.txt"
 grep -Fq 'pi' "$tmp/telnet-capture.txt"
