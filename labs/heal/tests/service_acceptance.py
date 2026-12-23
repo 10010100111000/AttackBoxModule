@@ -79,6 +79,12 @@ def main():
     require(survey.status_code == 200 and "LimeSurvey" in survey.text, "LimeSurvey HTTP host failed")
     require("YII_CSRF_TOKEN" in survey.cookies and any(name.startswith("LS-") for name in survey.cookies),
             "LimeSurvey did not issue its original session and CSRF cookies")
+    authdb_active = run(
+        "docker", "exec", CONTAINER, "runuser", "-u", "postgres", "--", "psql", "-XAt",
+        "-d", "survey", "-c",
+        "SELECT COUNT(*) FROM lime_plugins WHERE name='Authdb' AND active=1;",
+    )
+    require(authdb_active == "1", "LimeSurvey's built-in Authdb authentication plugin is not active")
     question_count = run(
         "docker", "exec", CONTAINER, "runuser", "-u", "postgres", "--", "psql", "-XAt",
         "-d", "survey", "-c",
