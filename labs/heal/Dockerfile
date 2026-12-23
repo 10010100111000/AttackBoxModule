@@ -14,11 +14,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     php8.1-cli php8.1-common php8.1-fpm php8.1-curl php8.1-gd php8.1-intl \
     php8.1-mbstring php8.1-pgsql php8.1-sqlite3 php8.1-xml php8.1-zip \
     php8.1-bcmath php8.1-opcache php8.1-ldap \
-    wkhtmltopdf fonts-liberation curl ca-certificates unzip xz-utils jq \
+    wkhtmltopdf xvfb xauth fonts-liberation curl ca-certificates unzip xz-utils jq \
     sqlite3 zip build-essential autoconf bison libssl-dev libyaml-dev \
     libreadline-dev zlib1g-dev libffi-dev libgdbm-dev libncurses-dev libgmp-dev \
     libsqlite3-dev libxml2-dev libxslt1-dev libcurl4-openssl-dev libzip-dev \
     libicu-dev libonig-dev libjpeg-dev libpng-dev libfreetype6-dev libpq-dev python3 rsyslog \
+    && test -x /usr/bin/wkhtmltoimage \
+    && test -x /usr/bin/xvfb-run \
     && rm -rf /var/lib/apt/lists/*
 
 RUN curl -fsSL https://cache.ruby-lang.org/pub/ruby/3.3/ruby-$RUBY_VERSION.tar.gz -o /tmp/ruby.tar.gz \
