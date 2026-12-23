@@ -3483,6 +3483,26 @@ adfind -f "(objectClass=user)" -b "OU=People,DC=cohovines,DC=com"
 adfind -f "(objectClass=user)" -b "OU=USA,OU=People,DC=cohovines,DC=com" -s onelevel
 ```
 
+#### 选择返回属性
+
+LDAP SearchRequest 中的属性列表（Attribute Selection）决定服务器尝试返回哪些属性。它与筛选器承担不同职责：筛选器决定哪些对象符合条件，属性列表决定对符合条件的对象请求哪些字段。即使对象通过筛选器匹配，服务器仍会依据目录对象及属性级访问控制决定哪些属性值可以返回。
+
+属性列表支持几种特殊选择符：
+
+| 选择符 | 含义 |
+| --- | --- |
+| `*` | 请求所有用户属性（User Attributes），不包含仅供服务器内部或协议使用的操作属性 |
+| `+` | 请求所有操作属性（Operational Attributes）；该选择符由 RFC 3673 定义，具体返回内容仍取决于服务器支持和调用者权限 |
+| `1.1` | 不请求任何属性，只返回匹配对象的 DN 等协议要求的信息 |
+
+`*` 与 `+` 可以组合使用，以同时请求用户属性和操作属性；`1.1` 则用于明确表示不需要返回属性值。它们是属性选择列表中的特殊描述符，不是 LDAP Filter，也不是 LDAP Control。
+
+有些属性需要额外指定请求方式。例如，读取 `ntSecurityDescriptor` 时，可以使用 `LDAP_SERVER_SD_FLAGS_OID` 控件选择 Owner、Group、DACL 或 SACL 等组成部分。该控件只指定要读取的安全描述符部分，不会绕过目录 ACL 或 SACL 读取权限。
+
+多值属性还可能受到单次响应大小限制。此时，服务器可以返回类似 `member;range=0-1499` 的属性描述，客户端再从下一段范围继续读取。客户端应检查服务器实际返回的属性描述和结束索引，不能假定所有 DC、所有属性都使用相同的固定范围。范围检索使用的是属性选项，而不是普通的 LDAP 搜索控件；相关支持由 RootDSE 中的 `LDAP_SERVER_RANGE_OPTION_OID` 能力标识。
+
+参考：[RFC 3673：扩展 LDAP 搜索请求以支持操作属性](https://www.rfc-editor.org/rfc/rfc3673.html)、[RFC 4511：LDAP SearchRequest](https://www.rfc-editor.org/rfc/rfc4511.html)。
+
 #### 使用 LDAP 控件修改行为
 
 除了筛选器、搜索基点和范围，LDAP 请求还可以携带 LDAP 控件（LDAP Control），用于请求服务器采用特定的操作或返回结果方式。控件通常由唯一的 OID 标识，并可附带相应参数。常见用途包括分页返回、服务器端排序和增量同步等。
