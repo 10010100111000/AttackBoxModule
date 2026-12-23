@@ -84,8 +84,12 @@ def main():
     assert qa_response.status_code == 200 and "Welcome to your vault" in qa_response.text
     first_record = qa_client.get(root + "/vault/row/2", headers=superpass, timeout=10)
     second_record = qa_client.get(root + "/vault/row/3", headers=superpass, timeout=10)
+    corum_secret = (Path(__file__).resolve().parents[1] / "seeds" / "corum_password.txt").read_text(encoding="utf-8").strip()
+    web_flag = (Path(__file__).resolve().parents[1] / "flags" / "web.txt").read_text(encoding="utf-8").strip()
     assert first_record.status_code == 200 and 'value="Agile SSH"' in first_record.text
+    assert f'value="{corum_secret}"' in first_record.text, "IDOR did not disclose the other user's actual SSH password"
     assert second_record.status_code == 200 and 'value="Operations handover"' in second_record.text
+    assert f'value="{web_flag}"' in second_record.text, "IDOR did not disclose the protected Web Flag value"
 
     added = session.post(
         root + "/vault/add_row",
