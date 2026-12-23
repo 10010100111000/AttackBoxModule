@@ -48,11 +48,32 @@ def main():
     require("1.19.2" in agent.get("Config", {}).get("Version", ""), "Consul Agent API reports the wrong version")
     run("docker", "exec", CONTAINER, "curl", "-fsS", "http://127.0.0.1:8500/ui/")
     catalog = json.loads(run("docker", "exec", CONTAINER, "curl", "-fsS", "http://127.0.0.1:8500/v1/catalog/services"))
+    expected_catalog = {"Heal React APP", "PostgreSQL", "Ruby API service", "consul"}
     require(
-        "consul" in catalog,
-        "Consul Catalog did not contain its original built-in consul service: "
+        set(catalog) == expected_catalog,
+        "Consul Catalog does not match the four services observed on the original Heal host: "
         + repr(sorted(catalog)),
     )
+    agent_services = json.loads(
+        run("docker", "exec", CONTAINER, "curl", "-fsS", "http://127.0.0.1:8500/v1/agent/services")
+    )
+    expected_services = {
+        "Heal React APP": ("heal-react-app", 3000),
+        "PostgreSQL": ("postgresql", 5432),
+        "Ruby API service": ("ruby-api-service", 3001),
+    }
+    for name, (service_id, port) in expected_services.items():
+        registration = next(
+            (item for item in agent_services.values() if item.get("Service") == name),
+            None,
+        )
+        require(registration is not None, "Consul Agent has no local registration for " + name)
+        require(
+            registration.get("ID") == service_id
+            and registration.get("Address") == "127.0.0.1"
+            and registration.get("Port") == port,
+            "Consul registration for " + name + " does not match the original loopback service port",
+        )
 
     php_version = run("docker", "exec", CONTAINER, "php", "-r", "echo PHP_VERSION;")
     require(php_version.startswith("8.1."), "LimeSurvey PHP runtime is not PHP 8.1")
