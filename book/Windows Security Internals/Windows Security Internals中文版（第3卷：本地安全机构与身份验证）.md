@@ -3773,13 +3773,15 @@ Windows NT 最初引入了一项称为安全注意序列（Secure Attention Sequ
 
 前面介绍了 Windows 创建用户桌面的基本过程。现在进一步分析 `LsaLogonUser` API，了解它如何为 Winlogon 以及本地系统中的其他应用程序提供交互式身份验证服务。
 
-这个 API 看起来比较复杂，但应用程序只需要提供三类信息，就可以请求身份验证：
+调用 `LsaLogonUser` 时，调用者需要提供登录类型、身份验证包标识符，以及该身份验证包能够理解的认证数据。这里的“认证数据”不只指用户名和密码：不同身份验证包可能接收密码验证信息、Kerberos 登录结构、智能卡或其他包专用结构。LSA 不会自行解析所有这些数据，而是将请求交给指定的身份验证包处理。
 
-- 请求的登录类型；
-- 安全包标识符；
-- 用户凭据。
+- **登录类型（Logon Type）**：说明请求属于交互式、服务、网络或其他哪一种登录场景。
+- **身份验证包标识符（Authentication Package）**：指定由哪个包处理请求，例如 MSV1_0 或 Kerberos。
+- **包专用认证数据（Authentication Information）**：采用相应身份验证包定义的数据结构，内容取决于认证方式。
 
-API 使用*登录类型（Logon Type）*区分不同的身份验证场景。表 12-1 列出了应用程序最常使用的登录类型。
+调用者还必须先取得 LSA 连接句柄。普通调用通常可以通过 `LsaConnectUntrusted` 建立不受信任的连接；需要注册为登录进程时，则使用 `LsaRegisterLogonProcess`，该操作要求调用者具有 `SeTcbPrivilege`。这不意味着每次调用 `LsaLogonUser` 都必须拥有该特权：只有使用子身份验证包、以 `KERB_S4U_LOGON` 请求模拟令牌，或向 `LocalGroups` 参数传入非空值等特定情形才要求 `SeTcbPrivilege`。参见 [Microsoft：LsaLogonUser](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-lsalogonuser) 和 [LsaConnectUntrusted](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-lsaconnectuntrusted)。
+
+API 使用登录类型（Logon Type）区分不同的身份验证场景。表 12-1 列出了应用程序最常使用的登录类型。
 
 | 登录类型 | 描述 |
 | --- | --- |
@@ -3923,9 +3925,17 @@ LogonId           UserName                     LogonType          SessionId
 
 其余会话对应交互式账户❸。其中只有一个账户是实际通过身份验证登录的用户❹；其他账户属于系统进程，例如用户模式字体驱动程序（User-Mode Font Driver Host，UMFD）和桌面窗口管理器（Desktop Window Manager，DWM）。这里不再深入讨论这些系统进程。
 
-本例中同一个用户对应两个登录会话，与示例所展示的 UAC 登录及令牌拆分行为有关。第 4 章已介绍过 UAC；后面的令牌创建部分将结合此处输出进一步解释相关登录会话与令牌之间的关系。
+本例中同一个管理员用户对应两个登录会话，是 UAC 管理员令牌拆分的结果。启用 UAC 的交互式登录会为该管理员建立两个相关但独立的登录会话：一个对应日常使用的筛选令牌，另一个对应提升操作所需的完整管理员令牌。两个会话分别具有不同的 Logon ID（LUID），并通过令牌的 Linked Token 关系关联。它们不是同一个令牌的两个句柄，也不是共享同一 Authentication ID 的普通令牌副本。第 4 章介绍过令牌拆分；本章后面的令牌创建部分会进一步说明这两个登录会话如何形成。
 
-输出同时包含 `LogonId` 与 `SessionId`。前者是认证会话的 LUID，后者表示与该登录会话记录关联的 Windows 会话编号。两者分别描述身份验证上下文和会话环境，不存在固定的一一对应关系。例如，同一交互式 Windows 会话可以包含普通用户、DWM 及其他系统组件的不同登录会话；访问令牌也具有自己的 Session ID。
+输出同时包含 `LogonId` 与 `SessionId`，但它们描述的是不同维度：`LogonId` 是登录会话的 LUID，对应访问令牌中的 `AuthenticationId`；`SessionId` 是 Windows 会话编号，用于区分交互式会话、服务会话及远程桌面会话等运行环境。一个 Windows Session 可以包含多个 Logon Session；同一个用户也可以在不同 Windows Session 中拥有不同的登录会话。访问令牌还具有独立的 `TokenId`，用于区分令牌对象本身。
+
+| 标识 | 含义 | 典型关系 |
+| --- | --- | --- |
+| `TokenId` | 标识一个具体令牌对象 | 复制或创建令牌时会得到不同的 Token ID |
+| `AuthenticationId` / `LogonId` | 标识令牌所属的登录会话 | 同一登录会话派生出的普通令牌副本通常共享该值 |
+| `SessionId` | 标识 Windows 交互/终端服务会话 | 同一桌面会话中的不同登录会话可以具有相同值 |
+
+UAC 的管理员令牌拆分是一个需要单独识别的情况：筛选令牌与关联的提升令牌各自对应独立登录会话，因此它们的 `AuthenticationId` 不同，但仍通过 Linked Token 信息相互关联。参见 [Microsoft：TOKEN_CONTROL](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-token_control) 和 [LSA Logon Sessions](https://learn.microsoft.com/en-us/windows/win32/secauthn/lsa-logon-sessions)。
 
 ![Logon ID、Token ID 与 Session ID](./image/diagrams/logon-id-session-id.svg)
 
@@ -3962,9 +3972,9 @@ SessionId UserName      SessionName            State
 
 安全包可以管理与登录会话相关联的网络认证凭据，使应用访问其他服务时不必重复要求用户输入信息。可用凭据的种类与保留条件取决于登录类型、认证包、登录方式及系统保护策略。普通 Network 登录通常不会为服务端提供可任意用于后续网络认证的用户凭据；NetworkCleartext 则是具有不同凭据处理语义的登录类型。其名称描述本地登录接口如何处理凭据，不应直接理解为某个网络协议必然以明文传输密码。
 
-新凭据（NewCredentials）登录类型的行为有所不同：它不会对另一个用户执行新的本地身份验证。相反，LSA 会复制调用者的令牌，创建一个新的登录会话，并将调用者提供的凭据仅用于后续网络身份验证。
+新凭据（NewCredentials）登录类型的行为有所不同：它不会用新提供的用户名和密码重新验证一个本地用户。系统会以调用者当前的安全上下文为基础创建新的登录上下文，并将另一组凭据保存为该上下文的出站网络凭据。令牌在本机仍代表调用者原来的用户身份和本地权限；访问远程资源时，系统才尝试使用新提供的凭据进行网络身份验证。
 
-这种方式允许用户在本地继续使用原来的身份，同时在访问远程资源时使用另一组凭据。需要注意的是，调用 `LsaLogonUser` 时并不会验证新提供的凭据；只有在后续实际使用这些凭据进行网络身份验证时，系统才会验证它们。因此，即使提供了错误的凭据，`LsaLogonUser` 也可能返回成功，而错误会在凭据真正用于访问网络资源时才显现。
+因此，NewCredentials 不是“切换成本地另一个用户”，也不是立即完成一次远程登录。调用 `LsaLogonUser` 或 `LogonUser` 时不会验证新提供的网络凭据；只有当后续连接实际使用它们时，目标服务或远程计算机才会验证这些凭据。即使密码错误，本地令牌仍可能成功创建，但访问远程资源时会因凭据无效而失败。Win32 `LogonUser` 将此模式称为 `LOGON32_LOGON_NEW_CREDENTIALS`，并要求使用 `LOGON32_PROVIDER_WINNT50`。参见 [Microsoft：LogonUser](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-logonuserw)。
 
 后续章节会进一步介绍网络身份验证，以及它如何使用登录会话中保存的网络凭据。
 
@@ -4160,15 +4170,15 @@ by the client"
 
 *代码清单 12-7：使用已认证令牌创建新进程*
 
-你会发现创建新进程会失败。这是因为新令牌不符合第4章中描述的主令牌分配要求。如果调用进程拥有`SeAssignPrimaryTokenPrivilege`特权（Winlogon通常具备），进程创建就能成功；然而，普通用户进程并不拥有此特权。
+你会发现创建新进程会失败。原因不只是令牌是否为主令牌，还包括调用进程是否具备相应权限、令牌句柄是否具有所需访问权，以及目标令牌是否可以分配给新进程。
 
-不过，如果你以管理员身份重新运行该命令，它应该会成功，即使管理员默认并未获得该特权。让我们探讨一下原因。`New-Win32Process`命令首先尝试使用`CreateProcessAsUser` API在进程内创建进程。由于调用进程没有`SeAssignPrimaryTokenPrivilege`，此操作会失败。
+`CreateProcessAsUser` 使用指定的主令牌创建进程。调用者通常需要 `SeIncreaseQuotaPrivilege`；如果传入的令牌不可直接分配，还可能需要 `SeAssignPrimaryTokenPrivilege`。因此，不能把该 API 的失败简单归结为“缺少 SeAssignPrimaryTokenPrivilege”，也不能认为拥有此特权就自动满足所有创建条件。若传入的是调用者自身主令牌的受限版本，`SeAssignPrimaryTokenPrivilege` 可能并非必需。
 
-失败后，`New-Win32Process` API会回退调用另一个API——`CreateProcessWithToken`。该API并非在进程内实现，而是在系统服务（即辅助登录服务）中实现，该服务拥有`SeAssignPrimaryTokenPrivilege`。在这种情况下，服务会在创建新进程前检查调用者是否拥有`SeImpersonatePrivilege`。
+`New-Win32Process` 首先尝试使用 `CreateProcessAsUser`。如果该路径因权限或令牌条件失败，模块还可以回退到 `CreateProcessWithTokenW`。这个 API 的权限边界不同：调用进程必须启用 `SeImpersonatePrivilege`，并且传入的令牌句柄必须具有 `TOKEN_QUERY`、`TOKEN_DUPLICATE` 和 `TOKEN_ASSIGN_PRIMARY` 等访问权。它并不是由辅助登录服务代替调用者绕过权限检查；调用者自身仍须满足 API 的要求。
 
-因此，该命令对于获得`SeImpersonatePrivilege`的管理员有效。即便如此，管理员也不应仅依赖`CreateProcessWithToken`，因为该API不支持`CreateProcessAsUser`的许多功能，例如向新进程继承任意句柄。
+还要注意，`CreateProcessWithTokenW` 创建的进程默认运行在调用者所在的 Windows Session 中，而不是自动切换到令牌的 `SessionId`。如果需要在令牌指定的另一个终端服务会话中创建进程，应使用满足相应权限要求的 `CreateProcessAsUser` 路径。
 
-此外，非管理员用户也有办法以其他用户身份创建进程。辅助登录服务还提供了另一个API——`CreateProcessWithLogon`，它接受用户名、域名和密码来创建用户，而不是令牌句柄。该服务使用`LsaLogonUser`对用户进行身份验证，然后使用认证后的令牌调用`CreateProcessAsUser`。由于服务拥有`SeAssignPrimaryTokenPrivilege`，进程创建将成功。
+另一个选择是 `CreateProcessWithLogonW`。它接收用户名、域名和密码，并在 API 内部完成登录及进程创建，因此调用者不需要预先调用 `LogonUser` 获取令牌，也不要求调用者持有 `SeAssignPrimaryTokenPrivilege` 或 `SeImpersonatePrivilege`。不过，目标账户必须具有本机“允许本地登录”权限。`New-Win32Process` 的 `Credential` 参数使用这一凭据式路径；如果指定 `LOGON_NETCREDENTIALS_ONLY`，则对应前面介绍的 NewCredentials 模式，本地身份沿用调用者，替代凭据只用于后续出站网络连接。参见 [Microsoft：CreateProcessAsUserW](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessasuserw)、[CreateProcessWithTokenW](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-createprocesswithtokenw) 和 [CreateProcessWithLogonW](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-createprocesswithlogonw)。
 
 你可以在调用`New-Win32Process`命令时指定`Credential`参数来使用`CreateProcessWithLogon`，如代码清单 12-8所示。
 
@@ -4201,20 +4211,19 @@ MINERAL\alice S-1-5-21-1195776225-522706947-2538775957-1110
 
 在本章结束前，我们再详细讨论一下服务登录类型。服务控制管理器使用此登录类型为系统服务进程创建令牌。它允许任何已获得 `SeServiceLogonRight` 账户权限的用户账户进行身份验证。
 
-然而，LSA还支持四个众所周知的本地服务账户，这些账户不存储在 SAM 数据库中。我们可以通过指定域名为 `NT AUTHORITY`，使用服务登录类型以及 表 12-6 中列出的用户名之一，调用 `LsaLogonUser` 来创建它们，该表还显示了用户 SID。
+Windows 提供了三种常见的预定义服务身份：LocalSystem、LocalService 和 NetworkService。它们由服务控制管理器（SCM）用于启动服务，不是通过普通用户名和密码维护的本地用户账户。三者的本地权限和网络身份不同，不能因为它们都用于运行服务就视为相同权限级别。
 
-| 用户名                           | 用户 SID |
-| :------------------------------- | :------- |
-| IUSR                             | S-1-5-17 |
-| SYSTEM                           | S-1-5-18 |
-| LOCAL SERVICE 或 LocalService    | S-1-5-19 |
-| NETWORK SERVICE 或 NetworkService | S-1-5-20 |
+| 服务身份 | SID | 本地资源权限 | 访问网络资源时使用的身份 |
+| --- | --- | --- | --- |
+| LocalSystem（SYSTEM） | `S-1-5-18` | 权限很高，令牌包含 `NT AUTHORITY\SYSTEM` 和 `BUILTIN\Administrators` 等身份 | 使用计算机账户凭据 |
+| LocalService | `S-1-5-19` | 接近普通本地用户，权限较少 | 默认以匿名身份访问网络资源 |
+| NetworkService | `S-1-5-20` | 接近普通本地用户，权限较少 | 使用计算机账户凭据 |
 
-*SYSTEM* 用户是这四个用户中唯一的 administrator；其他三个用户不是 *Administrators* 组的成员，但它们拥有高级特权，如 `SeImpersonatePrivilege`，这使它们实际上等同于管理员。
+LocalSystem 在本机具有广泛的系统管理能力；LocalService 和 NetworkService 则通过较低的本地权限限制服务受损后的影响范围。后两者在常见默认配置中具有 `SeImpersonatePrivilege`，但这并不使它们等同于 Administrators：该特权允许服务在满足令牌模拟级别、来源和其他安全检查的条件下模拟客户端身份，不会自动把服务加入管理员组，也不会赋予其对所有本地对象的任意访问权。参见 [Microsoft：LocalSystem Account](https://learn.microsoft.com/en-us/windows/win32/services/localsystem-account)、[LocalService Account](https://learn.microsoft.com/en-us/windows/win32/services/localservice-account) 和 [NetworkService Account](https://learn.microsoft.com/en-us/windows/win32/services/networkservice-account)。
 
-*IUSR* 账户代表匿名互联网用户。它用于在 Internet Information Services (IIS) Web 服务器配置为匿名身份验证时降低其权限。当请求到达 IIS Web 服务器且未携带用户凭据时，服务器会在打开任何资源（如文件）之前模拟 *IUSR* 账户令牌。这可以防止以特权用户身份意外地远程暴露资源。
+IUSR（`S-1-5-17`）应单独看待。它是 IIS 匿名身份验证使用的内置身份，不属于上述三种 SCM 预定义服务账户，也不应被当成一个可用 `SECURITY_LOGON_TYPE.Service` 任意创建的服务账户。启用 IIS 匿名身份验证时，IIS 可以使用 IUSR 代表未提供凭据的访问者访问站点资源；资源 ACL 应按该匿名身份的实际权限进行配置。参见 [Microsoft：Understanding identities in IIS](https://learn.microsoft.com/en-us/troubleshoot/iis/understanding-identities)。
 
-对于这些内置服务账户，您无需指定密码，但需要以启用了 `SeTcbPrivilege` 的方式调用 `LsaLogonUser`，这可以防止其在系统服务之外被使用。代码清单 12-9 展示了如何使用 `Get-NtToken` 创建 *SYSTEM* 用户令牌。请以管理员身份运行这些命令。
+对于普通域或本地用户账户，服务登录通常要求账户具有 `SeServiceLogonRight`；这项用户权利与服务进程最终令牌中的特权不是同一概念。下面的代码清单使用 `Get-NtToken -WithTcb` 请求创建 SYSTEM 令牌。`SeTcbPrivilege` 表示调用者处于可信计算基（Trusted Computing Base，TCB）边界内，它不是普通管理员账户自动拥有的权限。这里的 `-WithTcb` 是该 NtObjectManager 示例所需的受信任调用路径，不应据此推断每一次 `LsaLogonUser` 调用或每一种服务登录都必须拥有 `SeTcbPrivilege`。
 
 ```
 PS> Get-NtToken -Logon -LogonType Service -Domain 'NT AUTHORITY' -User SYSTEM 
