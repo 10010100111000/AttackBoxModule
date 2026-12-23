@@ -33,7 +33,7 @@ app.use(session({
 app.use(express.static(PUBLIC_DIR, { index: false }));
 
 function md5(value) {
-  return crypto.createHash('md5').update(String(value || '')).digest('hex');
+  return crypto.createHash('md5').update(value).digest('hex');
 }
 
 function requireAuth(req, res, next) {
@@ -58,14 +58,11 @@ app.get('/login', (req, res) => {
 });
 
 app.post('/login', async (req, res) => {
-  const { username, password } = req.body || {};
-  if (typeof username !== 'string' || typeof password !== 'string' || !username) {
-    return res.redirect('/login?error=WrongCredentials');
-  }
-
-  const passwordHash = md5(password);
-  const whereExpr = "this.username === '" + username + "' && this.password === '" + passwordHash + "'";
   try {
+    const username = req.body.username;
+    const password = req.body.password;
+    const passwordHash = md5(password);
+    const whereExpr = "this.username === '" + username + "' && this.password === '" + passwordHash + "'";
     const result = await User.find({ $where: whereExpr }).maxTimeMS(350).exec();
     if (result.length === 0) return res.redirect('/login?error=WrongCredentials');
 
@@ -89,11 +86,11 @@ app.get('/admin', requireAuth, async (_req, res, next) => {
 });
 
 app.get('/admin/search-users', requireAuth, async (req, res) => {
-  const queryUsername = typeof req.query.username === 'string' ? req.query.username : '';
+  const queryUsername = req.query.username;
   if (!queryUsername) return res.render('search-users', { exportReady: false, error: null });
 
-  const whereExpr = "this.username == '" + queryUsername + "'";
   try {
+    const whereExpr = "this.username == '" + queryUsername + "'";
     const results = await User.find({ $where: whereExpr }).exec();
     if (results.length === 0) {
       return res.render('search-users', { exportReady: false, error: 'No matching user found.' });
