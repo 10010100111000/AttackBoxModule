@@ -3261,7 +3261,7 @@ PS> $user.SetPassword($pwd, $false)
 
 如果域加入过程还需要重命名计算机账户，加入者还需要写入 `sAMAccountName`（用于 Pre-Windows 2000 兼容的账户名称）、`displayName` 和 `description` 的权限。预先创建对象的管理员需要在目标 OU/容器上具有 `CreateChild` 权限；执行域加入的另一个用户则需要上述已有对象修改权限。创建对象的权限不能代替对已有对象执行修改所需的权限。
 
-自 2022 年 10 月 11 日起发布的 Windows 更新进一步加固了已有计算机账户的重用。即使加入者已经拥有对象上的修改权限，域加入客户端仍会检查账户创建者或所有者是否满足信任条件。允许重用的情形包括：执行域加入的用户就是该计算机账户的创建者；该账户由 *Domain Admins*、*Enterprise Admins* 或内置 *Administrators* 组的成员创建；或者该账户的 Owner（或包含该 Owner 的组）被列入 `Domain controller: Allow computer account re-use during domain join` 策略的可信所有者列表。使用该策略需要所有成员计算机和域控制器安装 2023 年 3 月 14 日或之后发布的更新。
+自 2022 年 10 月 11 日起发布的 Windows 更新进一步加固了已有计算机账户的重用。即使加入者已经拥有对象上的修改权限，域加入客户端仍会检查账户创建者或所有者是否满足信任条件。允许重用的信任条件包括：执行域加入的用户就是该计算机账户的创建者（由 `mS-DS-CreatorSID` 匹配）；执行域加入的用户本身就是该对象的 Owner；对象 Owner 属于 Administrators 组；或者对象 Owner（或包含该 Owner 的组）被列入 `Domain controller: Allow computer account re-use during domain join` 策略的可信所有者列表。常见的受信任 Owner 包括 *Domain Admins*、*Enterprise Admins* 和内置 *Administrators*。使用可信所有者列表策略需要所有成员计算机和域控制器安装 2023 年 3 月 14 日或之后发布的更新。
 
 这里必须区分两个身份字段：`mS-DS-CreatorSID` 记录通过相应创建路径写入的创建者 SID；安全描述符的 Owner 字段记录对象所有者。通过 `SeMachineAccountPrivilege` 的 SAMR 路径创建对象时，Owner 和 Group 默认可以是 *Domain Admins*，而 `mS-DS-CreatorSID` 仍记录实际创建者。因此，账户重用加固中的“创建者匹配”和“可信所有者”是两种不同的信任条件，不能仅凭 Owner SID 或 `mS-DS-CreatorSID` 中的一个字段推断全部结果。最终重用必须同时满足账户重用信任检查和已有计算机对象上的 ACL 权限要求。
 
