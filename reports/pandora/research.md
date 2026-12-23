@@ -31,8 +31,7 @@
 2. SNMPv2c process table 泄露 host_check 的运行参数；凭据用于 Daniel 的 OpenSSH 登录。
 3. 通过 SSH 本地转发访问只监听 loopback 的 Pandora FMS Apache VHost。
 4. 使用 CVE-2021-32099 影响的会话查询逻辑取得 Pandora FMS 管理身份。
-5. 在正常 Events 页面发起事件响应请求，保留原版 CVE-2020-13851 的 `target` 命令注入路径，取得 `matt` Web 执行上下文。
-5. 使用原版 Events 功能的 CVE-2020-13851：`ajax.php` 的 `page=include/ajax/events`、`perform_event_response=1`、`response_id=1` 与 `target` 命令字段，取得以 Matt 运行的 Web 执行上下文。
+5. 在正常 Events 页面发起事件响应请求，保留原版 CVE-2020-13851：`ajax.php` 的 `page=include/ajax/events`、`perform_event_response=1`、`response_id=1` 与 `target` 命令字段，取得以 Matt 运行的 Web 执行上下文。
 6. Matt Web Shell 中 SUID/特权切换受到 mpm-itk 安全限制；必须建立真正的 Matt SSH 会话。
 7. 在 SSH Matt 会话中调用 root-owned pandora_backup，其 system() 使用 PATH 中的 tar，形成 Root 提权。
 
@@ -40,7 +39,7 @@
 
 - 公网默认站点：保留原题业务入口、页面导航、正常链接与表单行为。
 - Pandora FMS：使用真实上游 Console、原版数据库 schema 和默认 seed，不以自制登录页或静态截图替代。
-- 正常页面抽查范围：登录、Dashboard、Agent 列表/详情、Module 数据、Event 列表/详情、Report 列表/查看、SNMP Console、用户/角色管理、File Manager。
+- 正常页面抽查范围：登录、Dashboard、Agent 列表/详情、Module 数据、Event 列表/详情、Report 列表/查看、SNMP Console、用户/角色管理、File Manager。File Manager 只作为产品正常业务页面验收，不承担主链 RCE。
 - DB seed：至少包含多台 Agent、不同状态 Module、历史数据、Event、Report、用户与权限关系；所有导航项必须有真实页面或明确权限状态，不能出现意外 404/500/空白页。
 - 不运行多目标主机；所有服务和数据库都在单一容器边界内。
 
