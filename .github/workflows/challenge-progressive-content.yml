@@ -117,8 +117,129 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Detect changed Challenge groups
+        id: changed
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          python3 <<'PY'
+          import os
+          import subprocess
+
+          event = os.environ["EVENT_NAME"]
+          head = os.environ["HEAD_SHA"]
+          if event == "pull_request":
+              base = os.environ["PR_BASE_SHA"]
+          else:
+              base = os.environ.get("PUSH_BEFORE_SHA", "")
+              if not base or set(base) == {"0"}:
+                  base = subprocess.check_output(
+                      ["git", "rev-parse", f"{head}^"], text=True
+                  ).strip()
+
+          changed = subprocess.check_output(
+              ["git", "diff", "--name-only", "--diff-filter=ACMRT", f"{base}...{head}"],
+              text=True,
+          ).splitlines()
+
+          groups = {
+              "guardian": [
+                  "challenges/guardian/",
+                  "labs/guardian/flags/releases/0.1.0.json",
+              ],
+              "base": [
+                  "challenges/base/",
+                  "challenges/base-web/",
+                  "scripts/generate_base_release.py",
+              ],
+              "boardlight": [
+                  "challenges/boardlight/",
+                  "challenges/boardlight-user/",
+                  "challenges/boardlight-web/",
+                  "scripts/generate_boardlight_release.py",
+              ],
+              "bashed": [
+                  "challenges/bashed/",
+                  "challenges/bashed-phpbash-webshell/",
+                  "challenges/bashed-root-cron/",
+                  "scripts/generate_bashed_release.py",
+              ],
+              "dog": [
+                  "challenges/dog/",
+                  "challenges/dog-blog-access/",
+                  "challenges/dog-user/",
+                  "challenges/dog-site-maintenance/",
+                  "scripts/generate_dog_release.py",
+              ],
+              "horizontall": [
+                  "challenges/horizontall-stage-one/",
+                  "challenges/horizontall-stage-two/",
+                  "labs/horizontall/scripts/generate_release.py",
+                  "labs/horizontall/tests/challenge_copy_check.py",
+              ],
+              "shared": [
+                  "challenges/shared/",
+                  "challenges/shared-cookie/",
+                  "challenges/shared-ipython/",
+                  "challenges/shared-redis/",
+                  "scripts/generate_shared_release.py",
+              ],
+              "shocker": [
+                  "challenges/shocker/",
+                  "challenges/shocker-cgi-shellshock/",
+                  "challenges/shocker-sudo-perl/",
+                  "scripts/generate_shocker_release.py",
+                  "scripts/test_generate_shocker_release.py",
+              ],
+              "strutted": [
+                  "challenges/strutted-web/",
+                  "challenges/strutted-user/",
+                  "challenges/strutted-linux/",
+                  "scripts/generate_strutted_release.py",
+              ],
+              "trick": [
+                  "challenges/trick-payroll-records/",
+                  "challenges/trick-file-disclosure/",
+                  "challenges/trick-marketing-access/",
+                  "challenges/trick-service-recovery/",
+                  "scripts/generate_trick_release.py",
+              ],
+              "underpass": [
+                  "challenges/underpass/",
+                  "challenges/underpass-mosh/",
+                  "challenges/underpass-snmp/",
+                  "scripts/generate_underpass_release.py",
+              ],
+              "union": [
+                  "challenges/12-union-qualifier/",
+                  "challenges/union-ssh-credential-reuse/",
+                  "challenges/union/",
+                  "scripts/generate_union_release.py",
+              ],
+          }
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              for name, patterns in groups.items():
+                  matched = any(
+                      path == pattern or path.startswith(pattern)
+                      for path in changed
+                      for pattern in patterns
+                  )
+                  output.write(f"{name}={'true' if matched else 'false'}\\n")
+                  if matched:
+                      print(f"{name}: changed")
+          PY
 
       - name: Verify Guardian full Root Challenge contract
+        if: steps.changed.outputs.guardian == 'true'
         run: |
           python3 - <<'PY'
           import json
@@ -147,6 +268,7 @@ jobs:
           PY
 
       - name: Verify Base shared Web/User Flag and Root Flag
+        if: steps.changed.outputs.base == 'true'
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -179,36 +301,95 @@ jobs:
           print("PASS: Base Web-only uses Web Flag; integrated Challenge accumulates distinct Web, User and Root Flags")
           PY
 
-      - name: Verify versioned Challenge Flag mappings
+      - name: Verify Boardlight versioned Challenge Flag mappings
+        if: steps.changed.outputs.boardlight == 'true'
         env:
           PYTHONPYCACHEPREFIX: /tmp/pycache
         run: |
           set -euo pipefail
-          python3 -m py_compile \
-            scripts/generate_base_release.py \
-            scripts/generate_boardlight_release.py \
-            scripts/generate_bashed_release.py \
-            scripts/generate_shared_release.py \
-            scripts/generate_shocker_release.py \
-            scripts/test_generate_shocker_release.py \
-            scripts/generate_strutted_release.py \
-            scripts/generate_trick_release.py \
-            scripts/generate_underpass_release.py \
-            scripts/generate_union_release.py \
-            scripts/generate_dog_release.py \
-            labs/horizontall/scripts/generate_release.py \
-            labs/horizontall/tests/challenge_copy_check.py
-
+          python3 -m py_compile scripts/generate_boardlight_release.py
           python3 scripts/generate_boardlight_release.py --version 1.0.0
+
+      - name: Verify Bashed versioned Challenge Flag mappings
+        if: steps.changed.outputs.bashed == 'true'
+        env:
+          PYTHONPYCACHEPREFIX: /tmp/pycache
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_bashed_release.py
           python3 scripts/generate_bashed_release.py --version 0.1.0
+
+      - name: Verify Shared versioned Challenge Flag mappings
+        if: steps.changed.outputs.shared == 'true'
+        env:
+          PYTHONPYCACHEPREFIX: /tmp/pycache
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_shared_release.py
           python3 scripts/generate_shared_release.py --version 0.1.0
+
+      - name: Verify Shocker versioned Challenge Flag mappings
+        if: steps.changed.outputs.shocker == 'true'
+        env:
+          PYTHONPYCACHEPREFIX: /tmp/pycache
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_shocker_release.py scripts/test_generate_shocker_release.py
           python3 scripts/generate_shocker_release.py --version 0.1.0 --check
           python3 -m unittest discover -s scripts -p test_generate_shocker_release.py
+
+      - name: Verify Strutted versioned Challenge Flag mappings
+        if: steps.changed.outputs.strutted == 'true'
+        env:
+          PYTHONPYCACHEPREFIX: /tmp/pycache
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_strutted_release.py
           python3 scripts/generate_strutted_release.py --version 1.0.0 --check
+
+      - name: Verify Trick versioned Challenge Flag mappings
+        if: steps.changed.outputs.trick == 'true'
+        env:
+          PYTHONPYCACHEPREFIX: /tmp/pycache
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_trick_release.py
           python3 scripts/generate_trick_release.py --version 0.1.0
+
+      - name: Verify Underpass versioned Challenge Flag mappings
+        if: steps.changed.outputs.underpass == 'true'
+        env:
+          PYTHONPYCACHEPREFIX: /tmp/pycache
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_underpass_release.py
           python3 scripts/generate_underpass_release.py --version 0.1.0
+
+      - name: Verify Union versioned Challenge Flag mappings
+        if: steps.changed.outputs.union == 'true'
+        env:
+          PYTHONPYCACHEPREFIX: /tmp/pycache
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_union_release.py
           python3 scripts/generate_union_release.py --version 0.1.0
+
+      - name: Verify Dog versioned Challenge Flag mappings
+        if: steps.changed.outputs.dog == 'true'
+        env:
+          PYTHONPYCACHEPREFIX: /tmp/pycache
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_dog_release.py
           python3 scripts/generate_dog_release.py --version 0.1.0 --check
+
+      - name: Verify Horizontall versioned Challenge Flag mappings
+        if: steps.changed.outputs.horizontall == 'true'
+        env:
+          PYTHONPYCACHEPREFIX: /tmp/pycache
+        run: |
+          set -euo pipefail
+          python3 -m py_compile labs/horizontall/scripts/generate_release.py labs/horizontall/tests/challenge_copy_check.py
           python3 labs/horizontall/scripts/generate_release.py --version 0.1.0
           python3 labs/horizontall/tests/challenge_copy_check.py
 
