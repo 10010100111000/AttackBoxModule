@@ -60,7 +60,7 @@ docker exec --user mark "$CONTAINER" test ! -r /root/root.txt
 docker exec --user mark "$CONTAINER" test ! -r /opt/cctv/seed-zone-minder.sql
 docker exec "$CONTAINER" sh -c "ps -eo user,args > /tmp/cctv-processes.txt"
 docker exec "$CONTAINER" grep -q '^root .*meyectl startserver' /tmp/cctv-processes.txt
-docker exec "$CONTAINER" awk '$1 == "root" && $2 == "motion" { found=1 } END { exit !found }' /tmp/cctv-processes.txt
+docker exec "$CONTAINER" pgrep -u root -x motion >/dev/null
 
 timeout 35 docker exec --user mark "$CONTAINER" tcpdump -ni lo -q -c 1 'tcp port 5000' >/dev/null
 
