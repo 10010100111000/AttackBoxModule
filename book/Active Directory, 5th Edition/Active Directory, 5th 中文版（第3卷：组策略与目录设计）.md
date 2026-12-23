@@ -1411,7 +1411,7 @@ ADAC 提供管理 PSO 的图形界面，可用于配置密码和账户锁定设�
 
 #### 管理 PSO 的关联关系
 
-可以通过 ADAC 或 PowerShell 管理 PSO 与用户或组之间的关联。这些工具最终都会维护 PSO 对象上的 `msDS-PSOAppliesTo` 正向链接属性；目标用户或组上的 `msDS-PSOApplied` 则是对应的反向链接属性。
+可以通过 ADAC 或 PowerShell 管理 PSO 与用户或组之间的关联。这些工具最终都会维护 PSO 对象上的 `msDS-PSOAppliesTo` 正向链接属性；目标用户或组上的 `msDS-PSOApplied` 是由目录服务维护的反向链接属性，属于系统属性，不应直接编辑。关联关系应通过 PSO 上的正向链接进行增删。参见 [Microsoft：msDS-PSOAppliesTo](https://learn.microsoft.com/en-us/windows/win32/adschema/a-msds-psoappliesto) 和 [Microsoft：msDS-PSOApplied](https://learn.microsoft.com/en-us/windows/win32/adschema/a-msds-psoapplied)。
 
 ##### 使用 ADAC 应用 PSO
 
@@ -1535,7 +1535,16 @@ PS C:\> Get-ADFineGrainedPasswordPolicy -Identity "Presidential Policy" | Format
 
 规划 FGPP 时，需要明确由哪个团队或系统负责创建、配置和关联 PSO。常见的责任主体包括 Active Directory 管理团队、信息安全团队，以及负责账户预配的身份管理系统。
 
-如果由 Active Directory 团队全权管理 PSO，通常无需额外委派相关权限。如果由其他团队或自动化系统承担部分管理职责，则应根据其实际工作范围授予必要权限。常见的委派方式包括：
+如果由 Active Directory 团队全权管理 PSO，通常无需额外委派相关权限。如果由其他团队或自动化系统承担部分管理职责，应先区分需要操作的目录对象和属性。PSO 的创建、策略参数修改、适用对象关联，以及应用组的成员维护，是四项不同的权限任务：
+
+| 操作 | 授权对象 | 应委派的权限范围 |
+| --- | --- | --- |
+| 创建 PSO | `CN=Password Settings Container,CN=System` | 允许创建 `msDS-PasswordSettings` 子对象 |
+| 修改现有 PSO 的策略 | 目标 PSO 对象 | 仅对需要维护的密码与锁定策略属性授予 `Write Property` |
+| 将 PSO 关联到用户或组 | 目标 PSO 对象 | 对 `msDS-PSOAppliesTo` 授予 `Write Property` |
+| 通过组成员关系分配策略 | 指定的全局安全组 | 对该组的 `member` 属性授予必要的成员维护权限 |
+
+`msDS-PSOApplied` 是系统维护的反向链接，不是委派人员应直接写入的属性。直接将 PSO 关联到用户时，写入点仍是 PSO 的 `msDS-PSOAppliesTo`，不需要因此授予对用户对象的通用写入权限。常见的委派方式包括：
 
 - **仅委派 PSO 应用组的成员管理权限**
 
