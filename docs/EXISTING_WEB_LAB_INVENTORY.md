@@ -128,11 +128,12 @@
 | MetaTwo | [主分支完整攻击链 E2E #577](https://github.com/10010100111000/AttackBoxModule/actions/runs/51005090413) / [GHCR 发布 #3376](https://github.com/10010100111000/AttackBoxModule/actions/runs/51005767265) | **PR #368 已合并并发布 1.0.0。** BookingPress 1.0.10 未认证 SQLi -> WordPress WAV/iXML XXE -> FTP -> SSH jnelson -> Passpie PGP -> Root。正常预约、Chromium 确认页、重启持久性通过。镜像 `ghcr.io/10010100111000/attackbox-labs:metatwo-v1.0.0`；digest `sha256:36b4a313659683fa7808352258bf3251f46141d07959a9ffe240b2bf8c073a3b`。实测镜像 315,775,452 bytes；首次启动 17 秒，稳态 143.4 MiB / 39 PIDs，重启后 128.8 MiB / 32 PIDs。原机 ProFTPD Debian 修订版与 Passpie 安装版本无法从公开证据确认，重建差异已披露。 |
 
 | Time | [Web-only full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049) | PHP → JRuby → Jackson readValue/writeValueAsString → Logback/H2 Getter side effect → pericles Web Flag；仅 Web Security，不制作 SSH/User/Root/systemd 阶段。 |
+
+| Socket Agile | Web | `labs/socket-agile` | passed | [完整外部玩家 Web → User → Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51289334021)；QReader WebSocket UNION SQLi → QA 凭据恢复 → Superpass 路径穿越/Session 伪造 → corum SSH → Chrome DevTools 隧道 → edwards SSH → sudoedit CVE-2023-22809 → Root Cron。正常业务、三枚 Manifest Flag 精确匹配、Docker Healthcheck 均通过。该靶机是 QReader + Superpass 的明确教学组合，不宣称两台原机共享此攻击链。 |
 ## 其余 main Lab
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
-| Socket Agile | Web | `labs/socket-agile` | passed | [完整外部玩家 Web → User → Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51289334021)；QReader WebSocket UNION SQLi → QA 凭据恢复 → Superpass 路径穿越/Session 伪造 → corum SSH → Chrome DevTools 隧道 → edwards SSH → sudoedit CVE-2023-22809 → Root Cron。正常业务、三枚 Manifest Flag 精确匹配、Docker Healthcheck 均通过。该靶机是 QReader + Superpass 的明确教学组合，不宣称两台原机共享此攻击链。 |
 
 
 
