@@ -833,17 +833,17 @@ Windows PowerShell 脚本节点由 Windows 7 和 Windows Server 2008 R2 引入�
 
 #### 委派与更改控制
 
-在规划组策略部署时，你必须确定一旦开始部署组策略对象( Group Policy Object ,GPO)，将如何对其实施严格控制。具体而言，你需要考虑由谁来管理 GPO，以及如何控制他们所能进行的大范围更改。
+GPO 可以影响域内用户和计算机的安全配置、登录行为及应用程序运行环境，因此必须在部署前定义所有权、审批流程和回退方案。管理设计应明确谁可以创建 GPO、谁可以编辑设置、谁可以删除 GPO，以及谁可以将 GPO 链接到站点、域或 OU。
 
 ##### 更改控制流程的重要性
 
-在组织中跟踪 GPO 的最佳方式是通过一系列更改控制流程。无论 GPO 管理员是否为域管理员，这些流程都很有效。用于组策略的更改控制系统，其复杂程度因组织而异。有些组织在配置管理数据库（Configuration Management Database，CMDB）中记录所有 GPO 变更；另一些组织则使用经过审批的变更单、文档或电子表格。无论采用哪种方式，都应记录变更原因、影响范围、审批人、测试结果、实施时间和回退方案。由于错误的策略可能影响整个域，任何 GPO 变更都应先在隔离的测试环境中验证，再按变更流程部署到生产环境。
+组织应通过正式的变更控制流程跟踪 GPO 修改。流程可以使用配置管理数据库（Configuration Management Database，CMDB）、审批工单或受控文档，但至少应记录变更原因、影响范围、审批人、测试结果、实施时间和回退方案。链接到域根的 GPO 尤其需要严格控制：错误的注册表设置、代理配置或安全策略可能同时影响整个域，甚至阻止管理员登录域控制器。所有高影响 GPO 修改都应先在隔离测试环境验证，再按审批流程部署到生产环境。
 
   Microsoft 曾提供高级组策略管理（Advanced Group Policy Management，AGPM），作为 Microsoft Desktop Optimization Pack（MDOP）的一部分，用于为 GPO 提供签入/签出、版本历史和审批工作流。不过，AGPM 4.0 SP3 的扩展支持已于 2026 年 4 月 14 日（美国太平洋时间）结束。它仍可作为既有环境的历史管理工具来理解，但不应再作为新部署中受支持的 Microsoft 变更控制方案。若组织仍在使用 AGPM，应评估迁移计划，并以当前受支持的 GPMC 备份/还原能力和组织自身的变更管理流程维持控制。参见 [Microsoft Lifecycle：Advanced Group Policy Management 4.0](https://learn.microsoft.com/en-us/lifecycle/products/microsoft-advanced-group-policy-management-40) 和 [Microsoft：Advanced Group Policy Management](https://learn.microsoft.com/en-us/microsoft-desktop-optimization-pack/agpm/)。
 
 ##### 设计 GPO 管理的委派
 
-此处可以考虑三种类型的权限：
+GPO 管理至少涉及三类彼此独立的权限：
 
 - 允许一组用户将策略链接到域或组织单位( Organizational Unit ,OU)分支(并管理阻止继承设置)的权限
 - 允许一组用户创建 GPO 的权限
@@ -853,25 +853,23 @@ Windows PowerShell 脚本节点由 Windows 7 和 Windows Server 2008 R2 引入�
 
 站点对象的 GPO 链接委派应在组策略管理控制台（Group Policy Management Console，GPMC）中完成：选择目标站点，在“委派”（Delegation）选项卡中授予指定用户或组“链接 GPO”（Link GPOs）权限。默认情况下，只有企业管理员（Enterprise Admins）和林根域的域管理员（Domain Admins）拥有站点级 GPO 链接权限。该权限只允许管理站点上的 GPO 链接，不会自动授予编辑 GPO 内容的权限；编辑 GPO 仍需在 GPO 自身的 ACL 中授予相应权限。站点对象不使用 OU/域的阻止继承机制，因此不能将站点委派与域、OU 的 `gPOptions` 权限混为一谈。
 
-如果你有兴趣了解这些属性的工作原理，可以在 Active Directory 环境中设置几个 GPO，并使用 ADSI Edit 检查站点、域和 OU 上的 `gPLink` 及相关属性。参见 [Microsoft：Delegation of control in Active Directory Domain Services](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegation-control-wizard) 和 [Delegate Permissions for Group Policy](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn789195(v=ws.11))。
+`gPLink` 和 `gPOptions` 是存储在站点、域或 OU 对象上的目录属性，可以使用 ADSI Edit 查看其值。日常委派应优先通过 GPMC 或 ADUC 管理，而不是直接编辑这些属性。控制委派向导的操作步骤见第 16 章。参见 [Microsoft：Delegation of control in Active Directory Domain Services](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegation-control-wizard) 和 [Delegate Permissions for Group Policy](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn789195(v=ws.11))。
 
-> **注意**：我们将在第 16 章中详细讨论委派控制向导( Delegation Control Wizard )。
-
-创建 GPO 的权限按域单独管理。默认情况下，域管理员（Domain Admins）、企业管理员（Enterprise Admins）、组策略创建者所有者（Group Policy Creator Owners）成员以及 SYSTEM 可以在该域创建 GPO。也可以在 GPMC 的“组策略对象（Group Policy Objects）→ 委派（Delegation）”选项卡中，将“在此域中创建 GPO”（Create GPOs）权限显式授予其他用户或组。请注意，创建 GPO 的权限与将 GPO 链接到站点、域或 OU 的权限彼此独立；非管理员即使可以创建未链接的 GPO，也必须另外获得目标容器上的 Link GPOs 权限，才能将其链接到该位置。参见 [Microsoft：Working with Group Policy Objects using GPMC](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-R2-and-2012/dn789193(v=ws.11)) 和 [New-GPO](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/new-gpo)。
+创建 GPO 的权限按域单独管理。默认情况下，域管理员（Domain Admins）、企业管理员（Enterprise Admins）、组策略创建者所有者（Group Policy Creator Owners）成员以及 SYSTEM 可以在该域创建 GPO。也可以在 GPMC 中选择域下的“组策略对象（Group Policy Objects）”节点，并在其“委派（Delegation）”选项卡中授予“在此域中创建 GPO”（Create GPOs）权限。创建 GPO 的权限与链接 GPO 的权限彼此独立：用户即使能够创建未链接的 GPO，也必须另行获得目标站点、域或 OU 上的 `Link GPOs` 权限，才能建立链接。参见 [Microsoft：Working with Group Policy Objects using GPMC](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-R2-and-2012/dn789193(v=ws.11)) 和 [New-GPO](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/new-gpo)。
 
 
 
-> **注意**：有关修改默认 GPO 权限的信息，请参阅 [Microsoft 知识库文章 321476：How to change the default permissions on GPOs](https://support.microsoft.com/help/321476)。
+**GPO 默认 ACL 的架构级设置**
 
-> **补充说明**：该文章讨论的是修改架构中 `groupPolicyContainer` 类的 `defaultSecurityDescriptor` 属性。此类修改会影响之后新建的 GPO 默认 ACL，不会自动更新现有 GPO 的安全描述符；现有 GPO 仍需通过 GPMC 或受控脚本单独调整。修改架构默认安全描述符属于林级架构变更，应先在测试环境验证，并确认变更已复制到相关域控制器。
+Microsoft KB321476 介绍了通过修改架构中 `groupPolicyContainer` 类的 `defaultSecurityDescriptor` 属性，调整新建 GPO 的默认安全描述符。该属性只影响之后创建的 GPO，不会自动更新现有 GPO 的 ACL；现有对象仍需通过 GPMC 或受控脚本单独调整。修改架构默认安全描述符属于林级架构变更，应先在测试环境验证，并确认 Schema 分区已复制到相关域控制器。参见 [Microsoft KB321476：How to change the default permissions on GPOs](https://support.microsoft.com/help/321476)。
 
 如果组策略创建者所有者( Group Policy Creator Owners )的成员创建了 GPO，该用户将被设置为该 GPO 的创建者所有者( Creator Owner )[3]，并可继续管理该 GPO。即使该用户被从所有授予 GPO 管理权限的组中移除，GPO 的创建者所有者仍可管理该 GPO。
 
 
 
-> **注意**：Active Directory 中的 GPC 数据（即实际的 Active Directory 对象本身）被配置为不继承其父容器的安全权限。
+GPC 对象的安全描述符会阻止从父容器继承权限。GPO 的访问控制因此由 GPC 自身的 ACL 管理，不能假定 `CN=Policies` 父容器上的权限变更会自动传递到所有现有 GPO。
 
-你可以通过将用户放入组策略创建者所有者( Group Policy Creator Owners )组，来委派新 GPO 创建者的编辑访问权限。如果你还想将编辑访问权限委派给更多用户，或委派给用户并非创建者所有者的 GPO，请使用 GPMC：
+将用户加入组策略创建者所有者（Group Policy Creator Owners）组，可以授予其创建 GPO 的权限；用户创建 GPO 后，会成为该对象的 Creator Owner。若要将某个现有 GPO 的编辑权限授予其他用户或组，应在 GPMC 中打开该 GPO 的“委派”选项卡：
 
 1. 导航到包含目标 GPO 的域下的*组策略对象*文件夹。
 
@@ -898,13 +896,13 @@ Windows PowerShell 脚本节点由 Windows 7 和 Windows Server 2008 R2 引入�
 
 6. 最后，单击“确定”，委派即被应用。
 
-> **警告**：在结束之前，有一点需要警告：如果应用得当，组策略对象( Group Policy Object ,GPO)对于 Active Directory 环境和整个网络的正常运行至关重要。错误地将策略应用到域根可能会锁定管理员账户或禁止在域控制器( Domain Controller ,DC)上登录。这显然是最坏的情况，但确实发生过。更常见的错误包括：输入错误的注册表值，迫使用户使用无效的代理服务器，从而导致 Internet Explorer 无法工作；或者忘记添加安全筛选，在本应只应用于少数计算机时，却意外地将策略应用到了所有计算机(默认设置)。
+GPO 的影响范围由链接位置和筛选条件决定。错误地将安全策略链接到域根，可能限制管理员登录或影响域控制器；错误的注册表或代理设置可能导致大量客户端无法正常工作；遗漏安全筛选则可能使原本只针对少数计算机的设置应用到整个域。高影响策略必须经过测试、审批和回退准备。
 
-这些更改可能会影响整个树中的所有用户或计算机，因此我们提醒您，应将 GPO 管理员限制在极少数选定人员内。如果允许非管理员创建、更改和删除 GPO，他们必须能够对自己的操作负责并承担责任。已经等同于管理员的用户将自动能够管理 GPO，并且应该已经承担相应责任。
+GPO 变更可能影响整个域树中的用户和计算机，因此应将创建、编辑、删除及链接权限授予明确指定的管理角色。委派给非管理员的权限应与其职责匹配，并纳入审批、审计和责任追踪；已经拥有域级或林级管理权限的主体，则应按相应的高权限账户管理流程控制。
 
 
 
-默认 GPO 权限
+##### 默认 GPO 权限
 
 要让某个用户或计算机应用 GPO，相关安全主体必须具有读取（Read）和应用组策略（Apply Group Policy）权限。新建 GPO 通常具有以下默认安全权限：
 
