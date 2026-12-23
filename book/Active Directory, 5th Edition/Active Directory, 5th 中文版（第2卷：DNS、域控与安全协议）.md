@@ -1042,13 +1042,7 @@ DC 克隆配置文件支持 IPv4 静态地址设置，不支持指定静态 IPv6
 - *%windir%\ntds* 文件夹
 - 某个已装载可移动介质(例如虚拟软盘)的根目录，按驱动器盘符的字母顺序排列
 
-> **补充说明：自定义允许列表的搜索位置**：`CustomDCCloneAllowList.xml` 使用独立于 `DCCloneConfig.xml` 的搜索顺序。AD DS 依次检查：
-> 1. 注册表 `HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters` 下 `AllowListFolder`（`REG_SZ`）指定的目录；
-> 2. DSA 工作目录；
-> 3. `%windir%\NTDS`；
-> 4. 可移动读写介质的根目录（按驱动器号顺序）。
->
-> 因此，不能把 `DCCloneConfig.xml` 的三处搜索位置直接套用到自定义允许列表。参见 [Microsoft Learn：Virtualized Domain Controller Deployment and Configuration](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration)。
+
 
 单台或少量克隆 DC 使用 DSA 工作目录或 `%windir%\NTDS` 保存 `DCCloneConfig.xml`。批量克隆且每台 DC 使用独立配置时，将配置文件放在可移动介质根目录，并为每台虚拟机挂载对应的虚拟软盘（Virtual Floppy Disk，VFD）。部署流程也可以在首次启动前挂载克隆 VHD，通过 `Mount-VHD` 将配置文件复制到 DSA 工作目录或 `%windir%\NTDS`。
 
@@ -1058,7 +1052,7 @@ Windows 资源管理器也可以装载和卸载 VHD。选择 VHD 文件，在“
 
 图 9-14. 使用 Windows 资源管理器装载 VHD
 
-除 `DCCloneConfig.xml` 外，虚拟 DC 克隆还使用克隆允许列表（Cloning Allow List）检查源 DC 上安装的应用程序和服务。备份代理、防病毒软件及其他第三方服务必须通过克隆兼容性检查；允许克隆的非系统组件应写入 `CustomDCCloneAllowList.xml`。AD DS 只会在默认允许列表和自定义允许列表均认可源 DC 的应用程序与服务时继续克隆。
+除 `DCCloneConfig.xml` 外，虚拟 DC 克隆还使用克隆允许列表（Cloning Allow List）检查源 DC 上安装的应用程序和服务。备份代理、防病毒软件及其他第三方服务必须通过克隆兼容性检查；允许克隆的非系统组件应写入 `CustomDCCloneAllowList.xml`。AD DS 只会在默认允许列表和自定义允许列表均认可源 DC 的应用程序与服务时继续克隆。自定义允许列表的搜索顺序独立于 `DCCloneConfig.xml`：AD DS 先检查注册表 `HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters` 下 `AllowListFolder`（`REG_SZ`）指定的目录，再检查 DSA 工作目录、`%windir%\NTDS`，最后按驱动器号顺序检查可移动读写介质的根目录。参见 [Microsoft Learn：Virtualized Domain Controller Deployment and Configuration](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration)。
 
 克隆 DC 首次启动时会运行精简版 *sysprep*，移除源服务器特有的 Windows 标识信息，并为克隆实例生成独立的计算机身份。
 
@@ -1189,7 +1183,7 @@ RODC 只接收来自可写 DC 的目录复制更新，不向其他 DC 发起普�
 
 RODC 常见的部署场景主要有两种。
 
-第一种场景是分支机构。分支机构通常规模较小，通过广域网（Wide Area Network，WAN）连接数据中心或中心站点。WAN 链路的带宽和可用性因站点而异；分支机构的服务器机房也往往缺少中心数据中心的物理访问控制，域控制器可能放置在储物间或其他非专用空间。本节以分支机构部署为主要场景。
+第一种场景是分支机构。分支机构通常规模较小，通过广域网（Wide Area Network，WAN）连接数据中心或中心站点。WAN 链路的带宽和可用性因站点而异；部分分支机构将服务器放在储物间或临时改造的空间，缺少中心数据中心的物理访问控制。本节以分支机构部署为主要场景。
 
 第二种场景是外围网络（Perimeter Network）。外围网络是组织中相对于内部网络被视为不受信任的区域。许多组织会将面向 Internet 的服务器放在外围网络中。为了让这些服务器加入域，通常需要开放大量防火墙端口。部分组织会选择在外围网络中部署 RODC，为其中的服务器提供域身份验证服务。这样既可以支持本地网络身份验证，又能降低外围网络中的域控制器被入侵后，将恶意目录更改复制到内部网络的风险。
 
