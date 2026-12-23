@@ -1522,7 +1522,9 @@ PS C:\> Get-ADFineGrainedPasswordPolicy -Identity "Presidential Policy" | Format
 
 `badPwdCount` 和 `badPasswordTime` 是非复制属性，由各 DC 分别维护。`badPwdCount` 为 `0` 时表示该 DC 上的计数值未知，不能简单理解为“没有发生过错误密码尝试”；`badPasswordTime` 为 `0` 时也表示最近一次错误密码时间未知。若要统计域内记录的错误密码尝试次数，应查询域中每台 DC 并汇总各自的 `badPwdCount`；若要确定最近一次错误密码时间，则应逐台查询并取最大的 `badPasswordTime`。这些属性不会在 DC 之间复制，因此逐台查询得到的是一个随时间变化的观测结果，而不是同一时刻生成的全域原子快照；当某台 DC 返回 `0` 时，统计结果还可能不完整。
 
-用户成功登录某台 DC 后，该 DC 维护的 `badPwdCount` 会重置。若非 PDC 的 DC 因成功登录而将本地计数从非零重置为零，它必须尽力向 PDC Emulator 发送 `ResetBadPwdCount` 请求；如果无法联系 PDC 或请求失败，该错误会被忽略。这是尽力而为的状态通知，并不意味着各 DC 的本地计数会实时同步。排查账户锁定时，应结合各 DC 的本地计数、最近失败时间、PDC Emulator 状态及安全事件进行分析，不能只依赖某一台 DC 的返回值。`lockoutTime` 是可复制的账户状态属性，其更新属于 AD DS 的紧急复制范围。PDC Emulator 在域账户锁定处理中承担关键角色：其他 DC 上发生的密码更改会优先复制到 PDC Emulator；当某台 DC 因密码不匹配而拒绝登录时，通常会向 PDC Emulator 核对密码，以避免用户刚修改密码后仍因其他 DC 尚未收到更新而持续遭遇失败。账户锁定由 PDC Emulator 处理。
+用户成功登录某台 DC 后，该 DC 维护的 `badPwdCount` 会重置。若非 PDC 的 DC 因成功登录而将本地计数从非零重置为零，它必须尽力向 PDC Emulator 发送 `ResetBadPwdCount` 请求；如果无法联系 PDC 或请求失败，该错误会被忽略。这是尽力而为的状态通知，并不意味着各 DC 的本地计数会实时同步。排查账户锁定时，应结合各 DC 的本地计数、最近失败时间、PDC Emulator 状态及安全事件进行分析，不能只依赖某一台 DC 的返回值。`lockoutTime` 是可复制的账户状态属性，其更新属于 AD DS 的紧急复制范围。
+
+PDC Emulator 负责域内的账户锁定处理，并参与跨 DC 的密码验证协调。其他 DC 上发生的密码更改会优先复制到 PDC Emulator。当某台 DC 因输入密码不匹配而收到认证失败时，会将认证请求转发给 PDC Emulator，以便使用最新密码再次验证；如果 PDC Emulator 仍判定密码无效，该 DC 才会向客户端返回错误密码结果。这样可以避免用户刚修改密码后，因其他 DC 尚未收到密码更新而持续遭遇认证失败。
 
 需要区分紧急复制的范围：`lockoutTime` 更新会在 PDC Emulator 所在站点内触发紧急复制，使同站点的相关 DC 不必等待常规站点内变更通知延迟。它并不意味着整个林中的所有 DC 都会立即收到更新；跨站点传播仍取决于站点间拓扑、站点链接计划与复制间隔，以及网络和复制状态。远程站点的 DC 因而可能在一段时间内仍保留较旧的账户状态。与此同时，`badPwdCount` 和 `badPasswordTime` 仍由各 DC 分别维护，不会随目录复制传播。
 
@@ -1539,7 +1541,7 @@ PS C:\> Get-ADFineGrainedPasswordPolicy -Identity "Presidential Policy" | Format
 
 | 操作 | 授权对象 | 应委派的权限范围 |
 | --- | --- | --- |
-| 创建 PSO | `CN=Password Settings Container,CN=System` | 允许创建 `msDS-PasswordSettings` 子对象 |
+| 创建 PSO | `CN=Password Settings Container,CN=System` | 对 `msDS-PasswordSettings` 子对象授予 `Create Child` 权限 |
 | 修改现有 PSO 的策略 | 目标 PSO 对象 | 仅对需要维护的密码与锁定策略属性授予 `Write Property` |
 | 将 PSO 关联到用户或组 | 目标 PSO 对象 | 对 `msDS-PSOAppliesTo` 授予 `Write Property` |
 | 通过组成员关系分配策略 | 指定的全局安全组 | 对该组的 `member` 属性授予必要的成员维护权限 |
