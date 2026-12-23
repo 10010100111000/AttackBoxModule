@@ -6771,6 +6771,21 @@ Type       : Impersonation
 
 S4U2Self 的请求还包含用于声明目标用户身份的 padata。当前 MS-SFU 规范定义 `PA-S4U-X509-USER`（类型 130）和旧式 `PA-FOR-USER`（类型 129）。MS-SFU 26.0 的客户端行为说明了 `PhaseOutOldStyleS4U`：该设置为 TRUE 时，客户端只发送 `PA-S4U-X509-USER`；CVE-2026-20849 更新改变了 Windows 客户端的旧式请求处理。padata 的编码、校验和及跨 Realm Referral 细节见《Active Directory》第2卷第10章；这些客户端编码选择不改变本节介绍的 `FORWARDABLE`、本机令牌和委派授权边界。
 
+###### S4U2Proxy 请求与 KDC 检查
+
+S4U2Proxy 使用标准的 Kerberos TGS-REQ / TGS-REP 消息，但请求中还要携带能够证明用户身份的证据票据。前端服务使用自己的 TGT 证明服务身份，并在 TGS-REQ 中提供以下信息：
+
+| 请求字段 | 作用 |
+| --- | --- |
+| `additional-tickets` | 携带用户面向前端服务自身的证据票据。 |
+| `CNAME-IN-ADDL-TKT` | 指示 KDC 从附加票据中取得被代表用户的客户端身份。 |
+| `sname` / Realm | 指定要访问的后端服务 SPN 及其领域。 |
+| `PA-PAC-OPTIONS` | 使用 RBCD 时携带资源型委派标志，使 KDC 进入资源端授权路径。 |
+
+KDC 验证前端服务 TGT 和证据票据后，依据适用委派策略检查前端主体是否可以代表该用户访问目标服务。传统 KCD 检查前端账户的 `msDS-AllowedToDelegateTo` 目标 SPN 列表；RBCD 则检查后端资源账户的 `msDS-AllowedToActOnBehalfOfOtherIdentity` 安全描述符。无论采用哪种策略，证据票据的可转发性和用户的禁止委派状态仍然有效。
+
+请求成功时，KDC 返回面向后端服务的服务票据。票据中的客户端身份是被代表的用户，而不是前端服务账户；PAC 可以包含 `S4U_DELEGATION_INFO`，记录目标服务和经过的服务。前端将新票据放入 AP-REQ 后，后端服务便可以按用户身份完成 Kerberos 身份验证。后端是否允许该用户读取数据库、访问文件或执行管理操作，仍由后端自己的授权规则决定。
+
 ##### 基于资源的委派
 
 基于资源的约束委派（Resource-Based Constrained Delegation，RBCD）从 Windows Server 2012 开始引入。传统 KCD 将允许访问的后端 SPN 列表配置在前端服务账户上；RBCD 则把信任策略放到后端资源账户，由资源所有者决定哪些前端服务主体可以代表用户向该资源进行身份验证。两者使用的仍是 S4U2Proxy 票据交换，区别在于 KDC 从哪里读取委派策略。
