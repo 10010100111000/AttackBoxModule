@@ -104,4 +104,12 @@ The E2E root proof is intentionally explicit about what is original and what is 
 - Runtime paths, release Flags, tests, and the workflow itself are the only automatic path filters. Challenge prose and documentation edits do not start the full exploit E2E.
 - The shared lab-images.yml still handles repository-wide Lab PRs and main pushes, but its build matrix must be scoped to the changed Lab. A catalog edit now selects only entries newly added or transitioned to unpublished; it must not fan out to every unrelated unpublished image.
 - GHCR publication remains main-only through the shared lab-images.yml workflow. The dedicated E2E workflow does not publish images.
-- The branch was synchronized with the latest main snapshot before this retrospective update. Do not claim the image is published until the main-branch release workflow records its immutable tag and digest.
+- The branch was synchronized with main before this retrospective update, but main has advanced again; see the synchronization snapshot below. Do not claim the image is published until the main-branch release workflow records its immutable tag and digest.
+
+
+### Branch synchronization snapshot
+
+- This update merged main commit 20b7fb573eec1a6409c6d3da33bb39d4d5ed3ab1 into the Pilgrimage branch; merge commit: 63956ca6753c6c9b162292b3a6f6a22f6f60f261.
+- During the subsequent audit, main had advanced to 1fbf6fba3e00aa79edfc23d4821a789efc56df34, leaving this branch 8 commits behind again.
+- Do not merge or publish from this snapshot. Refresh main immediately before the next integration step, inspect any changed Lab workflow/catalog files, and rerun the dedicated E2E if runtime inputs changed.
+- CI revalidation for merge commit 63956ca6753c6c9b162292b3a6f6a22f6f60f261 is running as Actions run 51459443988; the last completed full-chain pass remains 51457655508.
