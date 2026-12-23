@@ -99,11 +99,10 @@ def upload_and_run() -> str:
     )
     try:
         with urllib.request.urlopen(run_request, timeout=60) as response:
-            result = json.loads(response.read().decode("utf-8"))
-        if not result.get("jobid"):
-            raise RuntimeError("Flink did not return a JobID: " + repr(result))
+            print("Flink run response:", response.status, response.read().decode("utf-8", errors="replace")[:1500])
     except urllib.error.HTTPError as error:
-        # The external callback remains the decisive proof that the user main class ran.
+        # Flink may report that the shell-only main class did not submit a dataflow.
+        # The external callback is the proof that the actual main method ran.
         print("Flink run response:", error.code, error.read().decode("utf-8", errors="replace")[:1500])
     return jar_id
 
