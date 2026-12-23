@@ -228,7 +228,7 @@ echo "PASS TFTP: missing-file ERROR code 1"
 
 printf 'unauthorized upload\n' > "$tmp/tftp-upload.txt"
 tftp_upload="$(tftp -m octet "$HOST" -c put "$tmp/tftp-upload.txt" network.cfg 2>&1 || true)"
-if ! grep -Eiq 'Access violation|Error code 2|Access denied' <<<"$tftp_upload"; then
+if ! grep -Fq 'Error code 0: Permission denied' <<<"$tftp_upload"; then
   printf 'TFTP unexpectedly accepted WRQ or returned an unexpected error. Response:\n%s\n' "$tftp_upload" >&2
   exit 1
 fi
