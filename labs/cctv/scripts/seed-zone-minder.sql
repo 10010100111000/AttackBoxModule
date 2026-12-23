@@ -1,18 +1,18 @@
 USE zm;
 
 UPDATE Users
-SET Password = '$2y$10$cmytVWFRnt1XfqsItsJRVe/ApxWxcIFQcURnm5N.rhlULwM0jrtbm',
-    Name = 'admin',
-    Enabled = 1,
-    Stream = 'View',
-    Events = 'Edit',
-    Control = 'Edit',
-    Monitors = 'Edit',
-    Groups = 'Edit',
-    Devices = 'Edit',
-    Snapshots = 'Edit',
-    System = 'Edit'
-WHERE Username = 'admin';
+SET `Password` = '$2y$10$cmytVWFRnt1XfqsItsJRVe/ApxWxcIFQcURnm5N.rhlULwM0jrtbm',
+    `Name` = 'admin',
+    `Enabled` = 1,
+    `Stream` = 'View',
+    `Events` = 'Edit',
+    `Control` = 'Edit',
+    `Monitors` = 'Edit',
+    `Groups` = 'Edit',
+    `Devices` = 'Edit',
+    `Snapshots` = 'Edit',
+    `System` = 'Edit'
+WHERE `Username` = 'admin';
 
 INSERT INTO Users (
   Username, Password, Name, Email, Enabled, Stream, Events, Control,
