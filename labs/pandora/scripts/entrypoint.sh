@@ -25,11 +25,36 @@ if [ ! -d /var/lib/mysql/mysql ]; then
     mysqld --initialize-insecure --user=mysql --datadir=/var/lib/mysql
 fi
 
-mysqld_safe --user=mysql --datadir=/var/lib/mysql --bind-address=127.0.0.1 --skip-name-resolve >/var/log/pandora/mysqld.log 2>&1 &
-MYSQL_PID=$!
+# A Docker container restart reuses its writable layer. If mysqld is killed
+# before it can remove its PID/socket files, mysqld_safe refuses to start on
+# the next boot. Remove only stale runtime artifacts; never unlink a live PID.
+MYSQL_PID_FILE="/var/lib/mysql/$(hostname).pid"
+if [ -f "$MYSQL_PID_FILE" ]; then
+    OLD_MYSQL_PID=$(cat "$MYSQL_PID_FILE" 2>/dev/null || true)
+    if [ -n "$OLD_MYSQL_PID" ] && kill -0 "$OLD_MYSQL_PID" 2>/dev/null \
+        && [ -r "/proc/$OLD_MYSQL_PID/cmdline" ] \
+        && tr '\000' ' ' < "/proc/$OLD_MYSQL_PID/cmdline" | grep -q '[m]ysqld'; then
+        echo "MySQL process $OLD_MYSQL_PID is still alive; reusing its server"
+    else
+        rm -f "$MYSQL_PID_FILE"
+        rm -f /run/mysqld/mysqld.sock /run/mysqld/mysqld.sock.lock
+    fi
+fi
+
 ready=0
 root_auth_mode=
+if MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql --protocol=socket -uroot -Nse "SELECT 1" >/dev/null 2>&1; then
+    root_auth_mode=password
+    ready=1
+elif mysql --protocol=socket -uroot -Nse "SELECT 1" >/dev/null 2>&1; then
+    root_auth_mode=empty
+    ready=1
+else
+    mysqld_safe --user=mysql --datadir=/var/lib/mysql --bind-address=127.0.0.1 --skip-name-resolve >/var/log/pandora/mysqld.log 2>&1 &
+    MYSQL_PID=$!
+fi
 for attempt in $(seq 1 90); do
+    [ "$ready" -eq 1 ] && break
     if mysql --protocol=socket -uroot -Nse "SELECT 1" >/dev/null 2>&1; then
         root_auth_mode=empty
         ready=1
@@ -44,6 +69,10 @@ for attempt in $(seq 1 90); do
 done
 if [ "$ready" -ne 1 ]; then
     cat /var/log/pandora/mysqld.log >&2 || true
+    for mysql_error_log in /var/lib/mysql/*.err; do
+        [ -f "$mysql_error_log" ] && tail -n 120 "$mysql_error_log" >&2 || true
+    done
+    ls -la /var/lib/mysql/*.pid /run/mysqld/* 2>&1 || true
     exit 1
 fi
 
