@@ -35,6 +35,17 @@ test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /etc/motioneye/camera-1.conf
 docker exec "$CONTAINER" grep -q "^camera camera-1.conf$" /etc/motioneye/motion.conf
 docker exec "$CONTAINER" grep -q "^webcontrol_parms 2$" /etc/motioneye/motion.conf
 docker exec "$CONTAINER" grep -q "989c5a8ee87a0e9521ec81a79187d162109282f0" /etc/motioneye/motion.conf
+test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /etc/motioneye/camera-1.conf)" = "root:root:644"
+docker exec --user mark "$CONTAINER" test -r /etc/motioneye/motion.conf
+docker exec --user mark "$CONTAINER" test -r /etc/motioneye/camera-1.conf
+docker exec --user mark "$CONTAINER" grep -q "989c5a8ee87a0e9521ec81a79187d162109282f0" /etc/motioneye/motion.conf
+test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /opt/cctv/config/supervisord.conf)" = "root:root:600"
+test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /etc/supervisor/conf.d/cctv.conf)" = "root:root:600"
+docker exec --user mark "$CONTAINER" test ! -r /opt/cctv/config/supervisord.conf
+docker exec --user mark "$CONTAINER" test ! -r /etc/supervisor/conf.d/cctv.conf
+protocol_client_pid="$(docker exec "$CONTAINER" pgrep -u video -f '/opt/cctv/protocol_client.py' | head -n1)"
+test -n "$protocol_client_pid"
+docker exec --user mark "$CONTAINER" sh -c "test ! -r /proc/$protocol_client_pid/environ"
 docker exec "$CONTAINER" grep -q "^on_picture_save " /etc/motioneye/camera-1.conf
 docker exec "$CONTAINER" grep -q "^snapshot_filename " /etc/motioneye/camera-1.conf
 test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /home/sa_mark/user.txt)" = "sa_mark:sa_mark:600"
@@ -74,16 +85,20 @@ docker exec "$CONTAINER" pgrep -u root -x motion >/dev/null
 TEST_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ZM_TEST_PATH="/tmp/cctv-zoneminder-sqli-smoke.py"
 ME_TEST_PATH="/tmp/cctv-motioneye-cve-smoke.py"
+MC_TEST_PATH="/tmp/cctv-motion-control-smoke.py"
 cleanup_cve_tests() {
-  docker exec "$CONTAINER" rm -f "$ZM_TEST_PATH" "$ME_TEST_PATH" >/dev/null 2>&1 || true
+  docker exec "$CONTAINER" rm -f "$ZM_TEST_PATH" "$ME_TEST_PATH" "$MC_TEST_PATH" >/dev/null 2>&1 || true
+  docker exec "$CONTAINER" rm -rf /tmp/cctv-cve-2025-60787 /tmp/cctv-motion-control-2026 >/dev/null 2>&1 || true
 }
 trap cleanup_cve_tests EXIT
 
 docker cp "$TEST_DIR/zoneminder-sqli-smoke.py" "$CONTAINER:$ZM_TEST_PATH"
 docker exec "$CONTAINER" python3 "$ZM_TEST_PATH"
 docker cp "$TEST_DIR/motioneye-cve-smoke.py" "$CONTAINER:$ME_TEST_PATH"
-docker exec "$CONTAINER" python3 "$ME_TEST_PATH"
+docker exec --user mark "$CONTAINER" python3 "$ME_TEST_PATH"
+docker cp "$TEST_DIR/motion-control-root-smoke.py" "$CONTAINER:$MC_TEST_PATH"
+docker exec --user mark "$CONTAINER" python3 "$MC_TEST_PATH"
 
 timeout 40 docker exec --user mark "$CONTAINER" sh -c "tcpdump -ni lo -A -l -s0 'tcp dst port 5000' 2>/dev/null | grep -m1 -F 'AUTH sa_mark X1l9fx1ZjS7RZb' >/dev/null"
 
-echo "CCTV services, CVEs, seed, permissions and live-capture smoke checks passed."
+echo "CCTV services, SQLi Flag extraction, root paths, seed, permissions and live-capture smoke checks passed."

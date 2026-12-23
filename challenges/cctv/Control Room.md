@@ -19,7 +19,7 @@ SecureVision 正在整合分散的摄像头监控服务。旧控制室仍然在�
 ~~~quiz
 title: 归档监控记录
 kind: flag
-prompt: 提交从监控系统归档事件中取得的完整 Flag。
+prompt: 提交从监控数据库遗留记录中取得的完整 Flag。
 answer: "TTP{cctv_web_monitor_notes_8e4d6f2a}"
 hint: |
   检查监控系统保存的业务记录，不要只依赖默认列表。

@@ -2,7 +2,7 @@
 category: Web Security
 level: easy
 lab: cctv
-summary: SecureVision 正在迁移旧版监控平台。检查仍在运行的监控系统，找回一条被归档的维护记录。
+summary: SecureVision 正在迁移旧版监控平台。检查仍在运行的监控系统，找回一条迁移后仍留在数据库中的维护记录。
 tags:
   - Web
   - SQLi
@@ -25,7 +25,7 @@ match: trim
 ~~~quiz
 title: 归档维护记录
 kind: flag
-prompt: 提交从归档监控事件中取得的完整 Flag。
+prompt: 提交从监控数据库遗留记录中取得的完整 Flag。
 answer: "TTP{cctv_web_monitor_notes_8e4d6f2a}"
 hint: |
   普通事件列表并不代表数据库中保存的全部记录。

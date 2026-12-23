@@ -19,21 +19,21 @@ CHALLENGES = {
     "challenges/cctv-web/Monitoring Console.md": {
         "category": "Web Security",
         "level": "easy",
-        "tags": ["Web", "SQLi"],
+        "tags": ["Web", "Web Security"],
         "answers": ["1.37.63", FLAGS["web"]],
         "flag_answers": [FLAGS["web"]],
     },
     "challenges/cctv-user/Staff Access.md": {
         "category": "Linux Fundamentals",
         "level": "easy",
-        "tags": ["PCAP Analysis", "Password Cracking", "Credential Reuse"],
+        "tags": ["Linux Fundamentals", "Network Services"],
         "answers": ["sa_mark", FLAGS["user"]],
         "flag_answers": [FLAGS["user"]],
     },
     "challenges/cctv/Control Room.md": {
         "category": "Linux Privilege Escalation",
         "level": "easy",
-        "tags": ["Web", "SQLi", "PCAP Analysis", "Password Cracking", "Credential Reuse", "Command Injection"],
+        "tags": ["Web", "Web Security", "Linux Fundamentals", "Linux Privilege Escalation", "Network Services"],
         "answers": [FLAGS["web"], FLAGS["user"], FLAGS["root"]],
         "flag_answers": [FLAGS["web"], FLAGS["user"], FLAGS["root"]],
     },
@@ -138,14 +138,19 @@ def main() -> None:
 
     zm_sqli_test = read("labs/cctv/tests/zoneminder-sqli-smoke.py")
     require("ZMSESSID" in zm_sqli_test and "removetag" in zm_sqli_test and "SLEEP(2)" in zm_sqli_test, "live CVE-2024-51482 SQL injection test")
+    require("UNION SELECT 1,2,3,4" in zm_sqli_test and "Event_Data" in zm_sqli_test and FLAGS["web"] in zm_sqli_test, "live boolean SQLi extraction of the Web Flag")
     require('"Host": "cctv.ttp"' in zm_sqli_test and "login_status" in zm_sqli_test and "body_excerpt" in zm_sqli_test, "ZoneMinder login host and failure diagnostics")
     motioneye_test = read("labs/cctv/tests/motioneye-cve-smoke.py")
-    require("compute_signature" in motioneye_test and "image_file_name" in motioneye_test and "/config/0/set/" in motioneye_test and "/snapshot/" in motioneye_test and "cctv-cve-2025-60787-proof" in motioneye_test, "live CVE-2025-60787 root command-injection test")
+    require("compute_signature" in motioneye_test and "image_file_name" in motioneye_test and "/config/0/set/" in motioneye_test and "/snapshot/" in motioneye_test and "cctv-cve-2025-60787" in motioneye_test, "live CVE-2025-60787 root command-injection test")
+    require('ADMIN_PASSWORD = "X1l9fx1ZjS7RZb"' in motioneye_test and "hashlib.sha1(ADMIN_PASSWORD.encode" in motioneye_test and "MOTION_CONFIG" not in motioneye_test, "motionEye test verifies the intended sa_mark password-reuse path")
+    motion_control_test = read("labs/cctv/tests/motion-control-root-smoke.py")
+    require("127.0.0.1:7999" in motion_control_test and "picture_filename" in motion_control_test and "emulate_motion" in motion_control_test and "cctv-motion-control-2026" in motion_control_test, "live unauthenticated Motion control alternate root path")
     require('"GET", f"/config/{camera_id}/get/"' not in motioneye_test and "build_exploit_config" in motioneye_test, "CVE-2025-60787 test follows upstream set-config request flow")
 
     smoke = read("labs/cctv/tests/smoke.sh")
     require("tcpdump -ni lo -A -l -s0 'tcp dst port 5000'" in smoke and "AUTH sa_mark X1l9fx1ZjS7RZb" in smoke, "live plaintext maintenance credential capture")
-    require("zoneminder-sqli-smoke.py" in smoke and "motioneye-cve-smoke.py" in smoke, "live CVE integration tests are executed")
+    require("zoneminder-sqli-smoke.py" in smoke and "motioneye-cve-smoke.py" in smoke and "motion-control-root-smoke.py" in smoke, "live CVE integration tests are executed")
+    require('docker exec --user mark "$CONTAINER" python3 "$ME_TEST_PATH"' in smoke and "test -r /etc/motioneye/motion.conf" in smoke and "test ! -r /etc/supervisor/conf.d/cctv.conf" in smoke and "/proc/$protocol_client_pid/environ" in smoke, "mark can follow the intended chain but cannot read the protocol service secret")
 
     supervisor = read("labs/cctv/config/supervisord.conf")
     require('PROTOCOL_PASSWORD="X1l9fx1ZjS7RZb"' in supervisor, "live maintenance protocol credential")

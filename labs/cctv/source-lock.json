@@ -73,7 +73,9 @@
         "motion_control_port": 7999,
         "motion_control_localhost": true,
         "webcontrol_parms": 2,
-        "on_picture_save": "motionEye relayevent.sh hook"
+        "on_picture_save": "motionEye relayevent.sh hook",
+        "admin_password_storage": "SHA1(password)",
+        "camera_config_mode": "0644"
       },
       "evidence": [
         "https://github.com/advisories/GHSA-j945-qm58-4gjx",
@@ -89,6 +91,22 @@
           ],
           "fixed_version": "0.43.1b4",
           "note": "A separate add_camera/v4l2 device-path command injection fixed in 0.43.1b4; this does not fix CVE-2025-60787."
+        },
+        "CVE-2026-32315": {
+          "advisory": "GHSA-rhgp-6wq6-9j67",
+          "affected_versions": [
+            "<=0.43.1b4"
+          ],
+          "fixed_version": "0.44.0b1",
+          "note": "motion.conf and camera-*.conf are world-readable (0644), exposing the SHA1 admin password hash and camera settings. This is a post-release disclosure, preserved in this vulnerable-version lab."
+        },
+        "CVE-2026-46488": {
+          "advisory": "GHSA-r3cw-c95m-wfh9",
+          "affected_versions": [
+            "<0.44.0"
+          ],
+          "fixed_version": "0.44.0",
+          "note": "Client-controlled meye_username and meye_password_hash cookies can impersonate a user when the corresponding hash is known. This is a post-release alternate path, not the intended sa_mark password-reuse route."
         }
       }
     },
@@ -138,7 +156,10 @@
   ],
   "preserved_unintended_paths": [
     "The unauthenticated Motion web-control interface on 127.0.0.1:7999 exposes advanced configuration parameters (webcontrol_parms=2). The mark account can set picture_output=on and a command-substitution picture_filename, then trigger the on_picture_save hook; the shell expands the filename while Motion runs as root.",
-    "The world-readable motionEye /etc/motioneye/motion.conf exposes the SHA1 digest stored as @admin_password. MotionEye uses that digest as the admin API signing key, so it can be used directly to create signed admin requests without recovering the plaintext password. The intended path also reaches the same key by recovering sa_mark's reused password and hashing it."
+    "The world-readable motionEye /etc/motioneye/motion.conf exposes the SHA1 digest stored as @admin_password. MotionEye uses that digest as the admin API signing key, so it can be used directly to create signed admin requests without recovering the plaintext password. The intended path also reaches the same key by recovering sa_mark's reused password and hashing it.",
+    "CVE-2026-32315: mode-0644 /etc/motioneye/motion.conf and camera-*.conf expose the SHA1 admin password hash to mark.",
+    "CVE-2026-46488 (GHSA-r3cw-c95m-wfh9): client-controlled meye_username and meye_password_hash cookies permit pass-the-hash admin impersonation; preserve and document as a post-release alternate route, separate from the intended sa_mark password reuse.",
+    "The Motion control endpoint on 127.0.0.1:7999 is unauthenticated and advanced webcontrol_parms=2 allows picture_output, picture_filename and emulate_motion changes; the on_picture_save hook executes as root. This alternate root route is covered by motion-control-root-smoke.py."
   ],
   "original_network_topology": {
     "host_is_vm": true,
@@ -163,7 +184,7 @@
     "single_container_adaptation": "Run the management-protocol client and listener as separate processes in the target container and exchange real TCP packets over loopback. tcpdump retains CAP_NET_RAW and captures the live exchange; do not ship a pre-generated PCAP or hardcode the recovered credential into player-visible files.",
     "known_topology_difference": "The original Docker bridge and separate internal container cannot be reproduced by the current single-container target runtime without a platform capability change. A separate protocol client and listener exchange live plaintext TCP over loopback, preserving packet capture with tcpdump but not the original 172.25.0.0/16 bridge peer address. The original proc hidepid=invisible mount option is not reproduced because the target runtime does not grant CAP_SYS_ADMIN.",
     "no_container_escape": true,
-    "flags": "Use new TTP-owned values. Web Flag is a TTP-only annotation in a genuine archived ZoneMinder event record; User and Root Flags are installed at /home/sa_mark/user.txt and /root/root.txt.",
+    "flags": "Use new TTP-owned values. The Web Flag is stored in an orphaned ZoneMinder Event_Data row with no matching Events row; it is not visible in the normal event list and is intended to be extracted through the vulnerable removetag SQL injection. User and Root Flags are installed at /home/sa_mark/user.txt and /root/root.txt.",
     "internal_protocol": {
       "status": "behavioral_reconstruction",
       "endpoint": "127.0.0.1:5000/tcp",
@@ -180,7 +201,7 @@
       "reason": "The original vulnerable MotionEye/Motion worker executes with root privileges inside the target environment; retain that boundary within the isolated TTP container."
     },
     "flag_locations": {
-      "web": "ZoneMinder Events.Notes for the TTP-owned archived maintenance event",
+      "web": "ZoneMinder zm.Event_Data.Data where EventId=999999, MonitorId=1, FrameId=1; orphan row with no matching Events record.",
       "user": "/home/sa_mark/user.txt",
       "root": "/root/root.txt"
     },
@@ -198,13 +219,14 @@
     },
     "seeded_monitoring_data": {
       "visible_events": [
-        "Front entrance activity",
-        "Side entrance activity"
+        "Front Entrance Motion Review",
+        "Reception Activity"
       ],
       "tag": "Migration Review",
       "event_tag_rows": 2,
-      "purpose": "Keep the original removetag endpoint's normal UI path functional and leave a row available after a single tag-removal request; the Web Flag remains in a separate archived event.",
-      "web_flag_event_id": 999999
+      "purpose": "Two visible tagged events keep the original removetag UI path functional. A separate archived maintenance event provides realistic context. The Web Flag is held in an orphan Event_Data row without a matching Events record so it is not exposed through normal event pages or the EventData API.",
+      "web_flag_event_id": 999999,
+      "web_flag_orphan_event_id": 999999
     },
     "seeded_accounts": {
       "admin": {
@@ -285,6 +307,29 @@
       "host": "127.0.0.1",
       "port": 3306,
       "reason": "The ZoneMinder daemon runs as www-data. Use the local TCP listener so the daemon does not depend on Unix-socket filesystem permissions; grant the dedicated zmuser account loopback-only access."
+    },
+    "motioneye_auth_paths": {
+      "intended": {
+        "route": "mark captures sa_mark's plaintext maintenance password, then reuses it with the default motionEye admin username",
+        "admin_password_storage": "SHA1(password)",
+        "sha1_of_sa_mark_password": "989c5a8ee87a0e9521ec81a79187d162109282f0",
+        "test": "motioneye-cve-smoke.py derives the signing key from the recovered sa_mark password and runs as mark"
+      },
+      "post_release_alternates": {
+        "world_readable_config": {
+          "vulnerability": "CVE-2026-32315",
+          "advisory": "GHSA-rhgp-6wq6-9j67",
+          "behavior": "mark can read /etc/motioneye/motion.conf and camera-*.conf because they are mode 0644, exposing the admin SHA1 password hash",
+          "fixed_version": "0.44.0b1"
+        },
+        "password_hash_cookie_authentication": {
+          "vulnerability": "CVE-2026-46488",
+          "advisory": "GHSA-r3cw-c95m-wfh9",
+          "behavior": "motionEye trusts client-controlled meye_username and meye_password_hash cookies; a locally recovered admin hash can be used to impersonate admin without recovering plaintext",
+          "fixed_version": "0.44.0",
+          "note": "Disclosed after the original HTB CCTV release; document as an alternate path, not as the intended password-reuse step."
+        }
+      }
     }
   },
   "unresolved_before_g35": [
