@@ -198,9 +198,6 @@ jobs:
     permissions:
       contents: write
       packages: write
-    concurrency:
-      group: lab-release-catalog-main
-      cancel-in-progress: false
     steps:
       - name: Checkout current main
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -956,19 +953,35 @@ jobs:
           pattern: lab-release-*
           path: release-records
           merge-multiple: true
-      - name: Update published image records
+      - name: Merge published image records without losing concurrent releases
+        shell: bash
         run: |
           set -euo pipefail
-          python3 <<'PY'
+          records_dir=release-records
+          if ! compgen -G "$records_dir/*.json" >/dev/null; then
+            echo "No Lab image was successfully published in this run; no Catalog update is needed."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          pushed=false
+          for attempt in 1 2 3 4 5; do
+            echo "Refreshing main before applying image metadata (attempt $attempt/5)."
+            git fetch origin main
+            git reset --hard origin/main
+
+            python3 <<'PY'
           import json
+          import subprocess
           from pathlib import Path
+
           catalog_path = Path("catalog/lab-images.json")
           catalog = json.loads(catalog_path.read_text())
           records = [json.loads(p.read_text()) for p in sorted(Path("release-records").glob("*.json"))]
-          if not records:
-              print("No Lab image was successfully published in this run; no Catalog update is needed.")
-              raise SystemExit(0)
           machines = {m["slug"]: m for m in catalog["images"]}
+
           for record in records:
               machine = machines.get(record["slug"])
               if machine is None:
@@ -978,7 +991,7 @@ jobs:
                   print(f'Release metadata for {record["slug"]} is already current.')
                   continue
               if existing_commit and existing_commit != record["commit"]:
-                  check = __import__("subprocess").run(
+                  check = subprocess.run(
                       ["git", "merge-base", "--is-ancestor", record["commit"], existing_commit],
                       check=False
                   )
@@ -1024,30 +1037,28 @@ jobs:
               machine["published_image_digest"] = record["digest"]
               machine["published_image_version"] = record["version"]
               machine["image_publish_evidence"] = record["run_url"]
+
           catalog_path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + chr(10))
           PY
-          python3 scripts/validate_lab_image_catalog.py
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add catalog/lab-images.json
-          if git diff --cached --quiet; then
-            echo "Image catalog already contains the published image metadata."
-          else
-            git commit -m "chore(catalog): record published Lab image versions"
-            pushed=false
-            for attempt in 1 2 3 4 5; do
-              if git push origin HEAD:main; then
-                pushed=true
-                break
-              fi
-              echo "Catalog push raced with another main update; rebasing on current main (attempt $attempt/5)."
-              git fetch origin main
-              git rebase origin/main
-            done
-            if [ "$pushed" != true ]; then
-              echo "Could not publish Catalog metadata after five attempts." >&2
-              exit 1
+
+            python3 scripts/validate_lab_image_catalog.py
+            git add catalog/lab-images.json
+            if git diff --cached --quiet; then
+              echo "Image catalog already contains the published image metadata."
+              exit 0
             fi
+
+            git commit -m "chore(catalog): record published Lab image versions"
+            if git push origin HEAD:main; then
+              pushed=true
+              break
+            fi
+            echo "Catalog push raced with another main update; retrying from the latest main (attempt $attempt/5)."
+          done
+
+          if [ "$pushed" != true ]; then
+            echo "Could not publish Catalog metadata after five attempts." >&2
+            exit 1
           fi
 
   socket-agile-e2e:
