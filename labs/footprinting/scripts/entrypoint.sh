@@ -324,6 +324,9 @@ cat > /etc/apache2/sites-available/000-default.conf <<'EOF'
         AllowOverride None
         Dav On
         Require all granted
+        <LimitExcept GET HEAD OPTIONS PROPFIND>
+            Require all denied
+        </LimitExcept>
     </Directory>
     <Directory "/srv/webdav/private">
         AuthType Basic
@@ -331,6 +334,9 @@ cat > /etc/apache2/sites-available/000-default.conf <<'EOF'
         AuthBasicProvider file
         AuthUserFile /etc/apache2/webdav.htpasswd
         Require valid-user
+        <LimitExcept GET HEAD OPTIONS PROPFIND>
+            Require all denied
+        </LimitExcept>
     </Directory>
     ErrorLog ${APACHE_LOG_DIR}/error.log
     CustomLog ${APACHE_LOG_DIR}/access.log combined

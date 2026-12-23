@@ -912,7 +912,7 @@ TFTP 没有标准目录列表命令，因此 Challenge 通过变更记录提供�
 
 WebDAV 保留 Apache `mod_dav` / `mod_dav_fs` 的真实文件系统 Provider，不用普通 HTTP 目录页模拟资源枚举。公开集合提供维护文档与旧客户端配置；客户端资料暴露 `backup` 账户的 WebDAV 凭据，`/private/` 集合通过 HTTP Basic Authentication 保护，并提供独立季度归档 Flag。
 
-验收路径覆盖 OPTIONS 的 DAV/Allow 响应头、PROPFIND Depth 0 与 Depth 1、带空格 href 的 URL 编码、公开文件 GET、未认证访问返回 401、认证后私有集合枚举与 GET，以及对公开/私有集合执行 PUT 和覆盖操作时由真实文件系统权限返回 403。Web 根目录关闭 Indexes，避免普通 HTTP 目录索引绕过 PROPFIND 学习目标；Apache 的 DavLockDB 单独由 www-data 写入，不因此开放文档目录写权限。Flag Manifest 升至 1.3.0，新增 `webdav_private`，原有 Flag 值保持不变。
+验收路径覆盖 OPTIONS 的 DAV/Allow 响应头、PROPFIND Depth 0 与 Depth 1、带空格 href 的 URL 编码、公开文件 GET、未认证访问返回 401、认证后私有集合枚举与 GET，以及对公开/私有集合执行 PUT 和覆盖操作时由 Apache 的只读方法授权策略返回 403；底层文档仍保持 root 所有且不可写。Web 根目录关闭 Indexes，避免普通 HTTP 目录索引绕过 PROPFIND 学习目标；Apache 的 DavLockDB 单独由 www-data 写入，不因此开放文档目录写权限。Flag Manifest 升至 1.3.0，新增 `webdav_private`，原有 Flag 值保持不变。
 
 ### 实施顺序
 
