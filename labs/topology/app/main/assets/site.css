@@ -1,11 +1,155 @@
 * { box-sizing: border-box; }
-body { margin: 0; color: #263238; background: #f4f6f8; font: 16px/1.65 Arial, sans-serif; }
-.masthead { display: flex; justify-content: space-between; align-items: center; padding: 18px max(6vw, 24px); background: #17324d; color: white; }
-.brand { font-weight: 700; letter-spacing: .04em; }
-nav { display: flex; gap: 22px; }
-a { color: #167d9a; } nav a { color: white; text-decoration: none; }
-main { max-width: 960px; margin: 54px auto; padding: 0 24px; }
-.hero { padding: 46px; background: white; border-left: 5px solid #167d9a; }
-.eyebrow { color: #167d9a; text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: bold; }
-h1 { margin: 8px 0; font-size: clamp(36px, 6vw, 58px); line-height: 1.1; } h2 { margin-top: 38px; color: #17324d; }
-.link { display: inline-block; margin-top: 18px; font-weight: bold; } footer { padding: 24px; text-align: center; color: #65737e; }
+
+body {
+  margin: 0;
+  color: #252525;
+  background: #f1f1f1;
+  font: 16px/1.55 Arial, Helvetica, sans-serif;
+}
+
+.page-layout {
+  display: grid;
+  grid-template-columns: minmax(230px, 1fr) minmax(0, 2fr);
+  gap: 16px;
+  width: min(1280px, 100%);
+  margin: 0 auto;
+  padding: 16px;
+  align-items: start;
+}
+
+.university-sidebar,
+.department-content {
+  background: #fff;
+  padding: 24px;
+}
+
+.university-heading {
+  padding-bottom: 18px;
+  border-bottom: 1px solid #ddd;
+}
+
+.university-heading h1 {
+  margin: 0 0 10px;
+  font-size: 27px;
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+.university-heading p {
+  margin: 3px 0;
+}
+
+.contact-details {
+  padding: 18px 0;
+  border-bottom: 1px solid #ddd;
+}
+
+.contact-details p {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.contact-label {
+  display: block;
+  color: #666;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+a {
+  color: #245f80;
+}
+
+.university-sidebar nav {
+  display: grid;
+  gap: 0;
+  padding-top: 12px;
+}
+
+.university-sidebar nav a {
+  display: block;
+  padding: 9px 0;
+  border-bottom: 1px solid #e5e5e5;
+  text-decoration: none;
+}
+
+.university-sidebar nav a:hover {
+  text-decoration: underline;
+}
+
+.department-content h2 {
+  margin: 0 0 14px;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.welcome {
+  padding-bottom: 24px;
+  border-bottom: 1px solid #ddd;
+}
+
+.welcome p {
+  margin: 10px 0;
+}
+
+.content-section {
+  padding-top: 24px;
+}
+
+.staff-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.staff-member {
+  min-width: 0;
+  padding: 12px 0;
+  border-top: 2px solid #777;
+}
+
+.staff-member h3 {
+  margin: 0 0 7px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.staff-member p {
+  margin: 0;
+  color: #555;
+}
+
+.project-list {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.project-list li {
+  margin: 0 0 12px;
+}
+
+footer {
+  padding: 18px 24px;
+  color: #666;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .page-layout {
+    grid-template-columns: 1fr;
+    padding: 0;
+    gap: 0;
+  }
+
+  .university-sidebar,
+  .department-content {
+    padding: 20px;
+  }
+
+  .staff-list {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}

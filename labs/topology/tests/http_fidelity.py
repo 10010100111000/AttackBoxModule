@@ -17,6 +17,15 @@ def get(path, host, headers=None):
 
 status, _, page = get("/", "topology.ttp")
 assert status == 200 and b"Topology Group" in page
+assert b"Welcome to Topology!" in page
+assert b"lklein@topology.ttp" in page and b"+1-202-555-0143" in page
+assert b"Prof. Lilian Klein" in page and b"Tuesdays and Thursdays" in page
+assert b"W2 0-070" in page
+assert b"Professor Lilian Klein, PhD" in page
+assert b"Vajramani Daisley, PhD" in page
+assert b"Derek Abrahams, BEng" in page
+assert all(name in page for name in (b"PHPMyRefDB", b"TopoMisk", b"PlotoTopo", b"LaTeX Equation Generator"))
+assert b"latex.topology.ttp/equation.php" in page
 
 status, _, listing = get("/", "latex.topology.ttp")
 assert status == 200 and b"Index of /" in listing
@@ -51,4 +60,4 @@ status, _, script = get("/script.js", "dev.topology.ttp", {"Authorization": auth
 assert status == 200 and b"portfolio-theme" in script and b"btnHamburger" in script
 status, _, license_text = get("/LICENSE", "dev.topology.ttp", {"Authorization": auth})
 assert status == 200 and b"MIT License" in license_text
-print("Topology HTTP fidelity: all four vhosts, directory indexes, graph artifacts and Basic Auth realm PASS")
+print("Topology HTTP fidelity: original homepage content, all four vhosts, directory indexes, graph artifacts and Basic Auth realm PASS")

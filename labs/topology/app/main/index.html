@@ -7,39 +7,64 @@
   <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
-  <header class="masthead">
-    <div class="brand">Miskatonic University</div>
-    <nav><a href="/">Home</a><a href="#staff">Staff</a><a href="#projects">Software Projects</a></nav>
-  </header>
-  <main>
-    <section class="hero">
-      <p class="eyebrow">Department of Mathematics</p>
-      <h1>Topology Group</h1>
-      <p>Research, teaching and software projects from the Miskatonic University Topology Group.</p>
-      <a class="link" href="http://latex.topology.ttp/equation.php">LaTeX Equation Generator</a>
-    </section>
-    <section id="staff">
-      <h2>Staff</h2>
-      <ul>
-        <li><strong>Lilian Klein</strong> — Head of Topology Group</li>
-        <li><strong>Vajramani Daisley</strong> — Software Developer</li>
-        <li><strong>Derek Abrahams</strong> — Sysadmin</li>
-      </ul>
-    </section>
-    <section id="projects">
-      <h2>Software Projects</h2>
-      <ul>
-        <li><a href="http://latex.topology.ttp/equation.php">LaTeX Equation Generator</a> — create .PNGs of LaTeX equations in your browser</li>
-        <li><strong>PHPMyRefDB</strong> — web application to manage journal citations, with BibTeX support! (currenty in development)</li>
-        <li><strong>TopoMisk</strong> — a topology tool suite by L. Klein and V. Daisley. Download link upon request.</li>
-        <li><strong>PlotoTopo</strong> — a legacy collection of Gnuplot scripts for visualizing topological problems. Source code upon request.</li>
-      </ul>
-    </section>
-    <section id="contact">
-      <h2>Contact</h2>
-      <p>For departmental enquiries, contact <a href="mailto:lklein@topology.ttp">lklein@topology.ttp</a>.</p>
-    </section>
-  </main>
+  <div class="page-layout">
+    <aside class="university-sidebar">
+      <div class="university-heading">
+        <h1>Miskatonic University</h1>
+        <p>Department of Mathematics</p>
+        <p>Topology Group</p>
+      </div>
+      <div class="contact-details">
+        <p><span class="contact-label">Email</span>
+          <a href="mailto:lklein@topology.ttp">lklein@topology.ttp</a></p>
+        <p><span class="contact-label">Phone</span>
+          <a href="tel:+12025550143">+1-202-555-0143</a></p>
+      </div>
+      <nav aria-label="Department links">
+        <a href="/">Home</a>
+        <a href="/">Research topics</a>
+        <a href="/">Software projects</a>
+        <a href="/">Publication list</a>
+        <a href="http://latex.topology.ttp/equation.php">LaTeX Equation Generator</a>
+      </nav>
+    </aside>
+
+    <main class="department-content">
+      <section id="welcome" class="welcome">
+        <h2>Welcome to Topology!</h2>
+        <p>This is the home page of the Topology Group of Prof. Lilian Klein at Miskatonic University. We are situated in the Department of Mathematics, located on the eastern campus.</p>
+        <p>On this website, we present our current research topics, software projects and a publication list. Prof. Klein's office hours are Tuesdays and Thursdays, 1:00 PM to 3:00 PM in W2 0-070.</p>
+      </section>
+
+      <section id="staff" class="content-section">
+        <h2>Staff</h2>
+        <div class="staff-list">
+          <article class="staff-member">
+            <h3>Professor Lilian Klein, PhD</h3>
+            <p>Head of Topology Group</p>
+          </article>
+          <article class="staff-member">
+            <h3>Vajramani Daisley, PhD</h3>
+            <p>Post-doctoral researcher, software developer</p>
+          </article>
+          <article class="staff-member">
+            <h3>Derek Abrahams, BEng</h3>
+            <p>Master's student, sysadmin</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="projects" class="content-section">
+        <h2>Software Projects</h2>
+        <ul class="project-list">
+          <li><a href="http://latex.topology.ttp/equation.php">LaTeX Equation Generator</a> — create .PNGs of LaTeX equations in your browser</li>
+          <li><strong>PHPMyRefDB</strong> — web application to manage journal citations, with BibTeX support! (currenty in development)</li>
+          <li><strong>TopoMisk</strong> — Topology tool suite by L. Klein and V. Daisley. Download link upon request.</li>
+          <li><strong>PlotoTopo</strong> — A collection of Gnuplot scripts to aide in visualization of topoligical problems. Legacy, source code upon request.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
   <footer>Miskatonic University · Department of Mathematics</footer>
 </body>
 </html>
