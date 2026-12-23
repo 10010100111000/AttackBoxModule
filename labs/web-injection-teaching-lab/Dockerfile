@@ -26,6 +26,7 @@ COPY seed/ /opt/web-injection-lab/seed/
 COPY scripts/entrypoint.sh /usr/local/bin/web-injection-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/web-injection-healthcheck
 COPY scripts/reset-lab.sh /usr/local/bin/web-injection-reset
+COPY scripts/reset-lab.sh /usr/local/bin/web-injection-reset
 
 RUN set -eux; \
     a2dissite 000-default; \
