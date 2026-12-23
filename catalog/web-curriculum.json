@@ -2232,6 +2232,56 @@
       "e2e_ci_commit": "b1004d5fd83de69c7e63e269112ea7ced57a95fb"
     },
     {
+      "id": "htb-time",
+      "path": "labs/htb-time",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "deserialization",
+      "secondary_categories": [
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "deserialization.unsafe-parse",
+        "deserialization.dependency-gadget",
+        "deserialization.restricted-gadget-chain",
+        "deserialization.language-variants",
+        "information_disclosure.verbose-errors"
+      ],
+      "implemented_skills": [
+        "deserialization.unsafe-parse",
+        "deserialization.dependency-gadget",
+        "deserialization.restricted-gadget-chain",
+        "deserialization.language-variants",
+        "information_disclosure.verbose-errors"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049",
+      "note": "HTB Time 按用户决定仅交付 Web Security：真实 PHP → JRuby → Jackson 默认多态类型处理，readValue 后再 writeValueAsString，触发 Logback DriverManagerConnectionSource getter 与 H2 INIT=RUNSCRIPT；独立外部玩家取得 pericles UID 1000 并读取唯一 Web Flag。Root/systemd 阶段明确不制作，不增加 SSH/User/Root Challenge，不修改 Worker。",
+      "variant_profile": {
+        "technology": "Ubuntu 20.04, Apache 2.4.41, PHP, JRuby 9.2.13.0, OpenJDK 8, Jackson 2.9.8, Logback Core 1.3.0-alpha5, H2 1.4.199",
+        "initial_discovery": "直接访问 IP:80 的 Online JSON Beautifier & Validator；无需 VHost 或 hosts 映射。",
+        "key_constraint_or_mechanism": "Jackson enableDefaultTyping 处理不可信 JSON；第二次 writeValueAsString 触发 Logback DriverManagerConnectionSource 的连接 Getter；H2 INIT=RUNSCRIPT 获取 SQL 并执行 Java Alias。",
+        "attack_path": "JSON Validate 异常识别 Jackson -> 多态类型反序列化 -> 二次序列化触发 Logback Getter -> H2 SQL/Java Alias -> pericles Web Flag",
+        "incremental_learning_value": "一条独立 Web 利用链覆盖 Jackson 多态反序列化、反序列化后对象再序列化的 Getter 副作用、真实依赖 Gadget 和 PHP/JRuby/Java 跨语言边界；不包含 SSH、Linux User 或 Root 提权。",
+        "confidence": "Independent external attacker E2E passed in run 51078664763; exact User Flag, remote SQL fetch, pericles identity and non-writable webroot were asserted."
+      },
+      "skill_mapping_stage": "jackson_polymorphic_read_then_write_logback_h2_getter_side_effect_pericles_web_flag_e2e_passed",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/time-web.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049",
+      "e2e_ci_commit": "12e92c9f50d5dc70fb55c8cc9792d5f638ec55c1",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "challenges/time-web/在线 JSON 验证服务.md"
+      ],
+      "challenge_categories": {
+        "challenges/time-web/在线 JSON 验证服务.md": "Web Security"
+      },
+      "source_lock": "labs/htb-time/SOURCE-LOCK.md",
+      "source_url": "https://www.hackthebox.com/machines/time",
+      "writeup_url": "https://0xdf.gitlab.io/2021/04/03/htb-time.html"
+    },
+    {
       "id": "imagery",
       "path": "labs/imagery",
       "track": "web",
@@ -2702,6 +2752,56 @@
       "post_restart_pids": 32
     },
     {
+      "id": "networked",
+      "path": "labs/networked",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "file_upload",
+      "secondary_categories": [
+        "information_disclosure",
+        "command_injection"
+      ],
+      "validated_skills": [
+        "file_upload.extension-bypass",
+        "file_upload.parser-mismatch",
+        "file_upload.polyglot",
+        "information_disclosure.backup-files",
+        "command_injection.basic-rce"
+      ],
+      "implemented_skills": [
+        "file_upload.extension-bypass",
+        "file_upload.parser-mismatch",
+        "file_upload.polyglot",
+        "information_disclosure.backup-files",
+        "command_injection.basic-rce"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551",
+      "note": "HTB Networked 0.1.0 is merged to main and published to GHCR. Main-branch browser normal upload/gallery acceptance and one uninterrupted external-player Web -> apache -> guly cron -> sudo/ifup -> root E2E passed. Three Flags match the release Manifest and integrated Challenge. Web Flag is an additional TryToPwn checkpoint, not an original HTB Flag.",
+      "variant_profile": {
+        "technology": "CentOS 7.9.2009, Apache 2.4.6, PHP 5.4.16, OpenSSH 7.4p1, cronie, initscripts/network-scripts",
+        "initial_discovery": "HTTP FaceMash homepage, unlinked upload/gallery pages and public source archive",
+        "key_constraint_or_mechanism": "Original unanchored AddHandler php5-script .php compatibility rule executes .php.gif uploads; cron filename shell injection; sudo changename.sh PROXY_METHOD config injection through real /sbin/ifup",
+        "attack_path": "Public backup archive -> GIF/PHP upload -> apache Web Flag -> guly cron filename injection -> User Flag -> sudo changename.sh -> ifup -> Root Flag",
+        "incremental_learning_value": "One continuous, realistic chain combining source disclosure, file upload parser/handler mismatch, scheduled filename handling and legacy network-scripts configuration loading",
+        "confidence": "Main-branch browser acceptance, exact Web/User/Root Manifest Flag checks, native CentOS Cronie and initscripts ifup path all passed."
+      },
+      "skill_mapping_stage": "full_chain_web_user_root_e2e_passed",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/networked-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551",
+      "e2e_ci_commit": "b1791bbcf58aa8dce2c6323b7ef136ebb66f822f",
+      "challenge_path": "challenges/networked/Networked.md",
+      "source_lock": "labs/networked/source-lock.json",
+      "name": "Networked",
+      "title": "Networked",
+      "slug": "networked",
+      "machine_name": "Networked",
+      "source_url": "https://www.hackthebox.com/machines/networked",
+      "writeup_url": "https://0xdf.gitlab.io/2019/11/16/htb-networked.html",
+      "e2e_ci_type": "dedicated_lab_full_chain"
+    },
+    {
       "id": "nibbles",
       "path": "labs/nibbles",
       "track": "web",
@@ -3035,6 +3135,97 @@
       "image_size_bytes": 434039205,
       "runtime_memory_mib": 423.2,
       "runtime_pids": 198
+    },
+    {
+      "id": "pandora",
+      "path": "labs/pandora",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "sqli",
+      "secondary_categories": [
+        "file_upload",
+        "command_injection",
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [],
+      "lab_ci_status": "unverified",
+      "evidence": "https://0xdf.gitlab.io/2022/05/21/htb-pandora.html",
+      "note": "HTB Pandora；上游 Pandora FMS 7.0NG.742 漏洞修复前源码已锁定。当前为实现阶段，PHP/DB、SNMP、loopback VHost、mpm-itk/SUID 与正常业务尚未完成 G3.5 验收。",
+      "variant_profile": {
+        "technology": "Planned: PHP 7.2.34, Apache 2.4.38 with mpm-itk, MySQL 5.7.44, Pandora FMS 7.0NG.742, OpenSSH and Net-SNMP on one Debian 10 target.",
+        "initial_discovery": "Start with target IP enumeration. UDP/161 SNMP process metadata exposes a service account credential; SSH reveals an internal-only Pandora FMS console on loopback.",
+        "key_constraint_or_mechanism": "CVE-2021-32099 in the genuine Pandora FMS 7.0NG.742 session lookup, localhost-only Apache VHost, mpm-itk process identity/seccomp boundary, and a root-owned SUID backup utility that resolves tar through PATH.",
+        "attack_path": "SNMP process table -> Daniel SSH -> local port forward -> Pandora FMS session SQLi -> Matt web execution -> Matt SSH -> SUID backup PATH hijack -> Root.",
+        "incremental_learning_value": "A monitoring-platform scenario where SNMP process metadata leads into a hidden loopback-only Web console; mpm-itk makes the same Matt identity behave differently from an SSH session. This is not another standalone upload form.",
+        "confidence": "Upstream vulnerable source and fix commit are pinned; runtime compatibility, normal product workflows, and player-side behavior remain unverified."
+      },
+      "skill_mapping_stage": "source_locked_implementation_in_progress",
+      "e2e_ci_status": "pending",
+      "challenge_slugs": [
+        "pandora-web",
+        "pandora"
+      ],
+      "challenge_categories": {
+        "challenges/pandora-web/Pandora FMS 内部控制台.md": "Web Security",
+        "challenges/pandora/Pandora 从监控服务到 Root.md": "Linux Privilege Escalation"
+      },
+      "release_version": "0.1.0",
+      "release_manifest": "labs/pandora/flags/releases/0.1.0.json",
+      "full_chain_e2e": {
+        "status": "pending",
+        "test_type": "independent_nonroot_network_client",
+        "verified_flags": [],
+        "additional_gates": []
+      }
+    },
+    {
+      "id": "pc",
+      "path": "labs/pc",
+      "track": "web",
+      "provisional_difficulty": "easy",
+      "primary_category": "api_testing",
+      "secondary_categories": [
+        "sqli",
+        "service_pivot",
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "api_testing.api-recon",
+        "sqli.union",
+        "sqli.db-enumeration",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "api_testing.api-recon",
+        "sqli.union",
+        "sqli.db-enumeration",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "Dedicated external player E2E passed on 2026-12-22: Docker build, first-start health, loopback-only pyLoad/ClickNLoad, graceful restart and idempotent SQLite Seed, gRPC reflection/business flow, JWT metadata auth, SQLite UNION table/credential enumeration, SSH User Flag, direct Root Flag permission boundary, real SSH local forwarding, upstream pyLoad 0.5.0b3.dev30 CVE-2023-0297 and exact Root Flag. Image size: 96,945,322 bytes.",
+      "note": "HTB PC single-container reconstruction: Python 3.10, OpenSSH (port 22, user sau), Python gRPC SimpleApp (port 50051, reflection enabled, JWT trailing metadata auth, SQLite with intentional integer SQL injection in getInfo), and upstream pyload-ng==0.5.0b3.dev30 bound strictly to loopback (127.0.0.1:8000, ClickNLoad 127.0.0.1:9666 with extern=False). Two versioned Flags and two standalone cumulative Challenges. Full external player E2E and container restart pass.",
+      "variant_profile": {
+        "technology": "python:3.10-slim-bookworm, OpenSSH, Python gRPC (SimpleApp + reflection), SQLite, PyJWT, pyload-ng 0.5.0b3.dev30 (upstream)",
+        "initial_discovery": "Ports 22/50051; plaintext HTTP/2 gRPC reflection exposing SimpleApp",
+        "key_constraint_or_mechanism": "JWT trailing metadata authentication + unparameterized integer SQLite query in SimpleApp.getInfo + loopback-only pyLoad 0.5.0b3.dev30 (extern=False on ClickNLoad)",
+        "attack_path": "gRPC reflection -> Register/Login (JWT trailer) -> SQLite UNION injection in getInfo -> SSH sau (user.txt) -> loopback pyLoad 0.5.0b3.dev30 CVE-2023-0297 (root.txt)",
+        "incremental_learning_value": "First gRPC-first entry lab in the curriculum paired with SQLite UNION injection and loopback-only pyLoad code evaluation escalation.",
+        "confidence": "full_chain_e2e_verified"
+      },
+      "skill_mapping_stage": "single_instance_full_chain_e2e_verified",
+      "e2e_ci_status": "passed",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "pc-user",
+        "pc-root"
+      ],
+      "e2e_ci_workflow": ".github/workflows/pc-e2e.yml",
+      "e2e_ci_commit": "d2f02e4482c39de03c3d3f45fd54ffda4ff719a3",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51057913891"
     },
     {
       "id": "pebbles",
@@ -3616,6 +3807,46 @@
       "e2e_ci_commit": "a0c0a130161b29a408710cffe332421374fb85ce"
     },
     {
+      "id": "shoppy",
+      "path": "labs/shoppy",
+      "track": "web",
+      "provisional_difficulty": "easy",
+      "primary_category": "nosql",
+      "secondary_categories": [
+        "auth_session",
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "nosql.syntax-injection",
+        "auth_session.login-bypass",
+        "information_disclosure.authenticated-private-resource"
+      ],
+      "implemented_skills": [
+        "nosql.syntax-injection",
+        "auth_session.login-bypass",
+        "information_disclosure.authenticated-private-resource"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "e2e_ci_status": "passed",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "e2e_ci_workflow": ".github/workflows/shoppy-e2e.yml",
+      "challenge_slugs": [
+        "shoppy"
+      ],
+      "note": "Shoppy Web-only reconstruction. Restores the original Beta wait page and countdown, admin login, six-product listing, and user search/export workflow from public page evidence. Admin/Josh ObjectIds and MD5 hashes match public records. The versioned Flag Manifest is the single seed source and is checked against its release snapshot; the TTP-only Web Flag is inserted into josh.notes and retrieved through the vulnerable user export. Main E2E #51127462540 passed pinned Docker build, healthcheck, normal business, NoSQLi login bypass, full export, anonymous export denial (including the old static path), exact Flag retrieval, Chromium UI/download, and restart persistence. Image v1.0.1 was published to GHCR. Mattermost, SSH, jaeger/deploy, password-manager, Docker group, and host privilege escalation remain intentionally out of scope.",
+      "variant_profile": {
+        "technology": "debian:bookworm-slim, Nginx, Node.js 20.18.1, Express 4.21.2, MongoDB 8.0",
+        "initial_discovery": "TCP/80 public Shoppy Beta wait page; /login is discovered through content enumeration.",
+        "key_constraint_or_mechanism": "Unparameterized MongoDB $where JavaScript expression in /login and /admin/search-users",
+        "attack_path": "Storefront enumeration -> /login ($where NoSQL injection bypass) -> /admin/search-users ($where dump) -> /exports/export-search.json",
+        "incremental_learning_value": "Demonstrates string-concatenated MongoDB $where JavaScript expression injection (distinct from JSON operator injection in Stocker) and post-auth data export leakage.",
+        "confidence": "main_http_chromium_private_export_restart_e2e_passed"
+      },
+      "skill_mapping_stage": "full_web_chain_http_chromium_export_auth_manifest_seed_restart_e2e_passed",
+      "e2e_ci_commit": "a4d5a4914bf74ac290696dab949aedeb63a015a4",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51127462540"
+    },
+    {
       "id": "soccer",
       "path": "labs/soccer",
       "track": "web",
@@ -4032,6 +4263,46 @@
       ]
     },
     {
+      "id": "updown",
+      "path": "labs/updown",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "file_upload",
+      "secondary_categories": [
+        "file_read",
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "file_upload.extension-bypass",
+        "file_read.lfi",
+        "file_read.wrapper-abuse"
+      ],
+      "implemented_skills": [
+        "file_upload.extension-bypass",
+        "file_read.lfi",
+        "file_read.wrapper-abuse"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "e2e_ci_status": "passed",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "updown-web",
+        "updown"
+      ],
+      "e2e_ci_workflow": ".github/workflows/updown-e2e.yml",
+      "note": "HTB UpDown 单容器重建已合并 main（PR #388，commit 614910d7337085e29781e3bc44ecd7383b99294d）并发布 GHCR v1.0.0。主分支独立外部玩家 Web → User → Root E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664325 通过；PR-head 完整 E2E 也通过。原题公开 .git 获取方式调整为公开部署源码备份，保留 PHP 源码审计前置；目标 IP 直连，无 VHost/hosts 依赖。PHAR/LFI + proc_open、SUID Python setresgid/setresuid 身份归一/PYTHONPATH、sudo easy_install Root、桌面 Chromium、正常业务、容器重启和三枚 Manifest Flag 均验证通过。镜像 178,268,986 bytes；稳态 14.55 MiB / 8 PIDs。",
+      "variant_profile": {
+        "technology": "Ubuntu 20.04, Apache 2.4.41, PHP 7.4, OpenSSH 8.2p1, Python 2.7, Requests 2.27.1, setuptools/easy_install",
+        "initial_discovery": "IP 直连站点可用性检测页；robots.txt 与公开 release 目录暴露部署源码备份",
+        "key_constraint_or_mechanism": "源码分析发现 Special-Dev 请求头、PHP include 参数、扩展名黑名单遗漏 PHAR；phpinfo 检查 disable_functions 确认 proc_open 未被禁用；SUID Python launcher 使用 setresgid/setresuid 将真实/有效/保存身份归一为 developer，再通过 system 启动 Python 2，使 PYTHONPATH 模块劫持生效；sudo easy_install 不丢弃 Root 权限。",
+        "attack_path": "公开源码备份 → PHP 访问控制/上传/LFI 分析 → PHAR include + proc_open → www-data → SUID Python/PYTHONPATH → developer → sudo easy_install → Root",
+        "incremental_learning_value": "保留源码审计、文件上传与 PHAR 包装器组合的 Web 学习目标；Web 专项仅验证 Web 服务权限，另一道综合 Challenge 从全新实例独立完成 Web → User → Root。",
+        "confidence": "full_chain_e2e_verified"
+      },
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664325",
+      "e2e_ci_commit": "614910d7337085e29781e3bc44ecd7383b99294d"
+    },
+    {
       "id": "usage",
       "path": "labs/usage",
       "track": "web",
@@ -4306,233 +4577,6 @@
       "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
       "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783"
-    },
-    {
-      "id": "pc",
-      "path": "labs/pc",
-      "track": "web",
-      "provisional_difficulty": "easy",
-      "primary_category": "api_testing",
-      "secondary_categories": [
-        "sqli",
-        "service_pivot",
-        "information_disclosure"
-      ],
-      "validated_skills": [
-        "api_testing.api-recon",
-        "sqli.union",
-        "sqli.db-enumeration",
-        "information_disclosure.chain-credential",
-        "service_pivot.ssh-credential"
-      ],
-      "implemented_skills": [
-        "api_testing.api-recon",
-        "sqli.union",
-        "sqli.db-enumeration",
-        "information_disclosure.chain-credential",
-        "service_pivot.ssh-credential"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "Dedicated external player E2E passed on 2026-12-22: Docker build, first-start health, loopback-only pyLoad/ClickNLoad, graceful restart and idempotent SQLite Seed, gRPC reflection/business flow, JWT metadata auth, SQLite UNION table/credential enumeration, SSH User Flag, direct Root Flag permission boundary, real SSH local forwarding, upstream pyLoad 0.5.0b3.dev30 CVE-2023-0297 and exact Root Flag. Image size: 96,945,322 bytes.",
-      "note": "HTB PC single-container reconstruction: Python 3.10, OpenSSH (port 22, user sau), Python gRPC SimpleApp (port 50051, reflection enabled, JWT trailing metadata auth, SQLite with intentional integer SQL injection in getInfo), and upstream pyload-ng==0.5.0b3.dev30 bound strictly to loopback (127.0.0.1:8000, ClickNLoad 127.0.0.1:9666 with extern=False). Two versioned Flags and two standalone cumulative Challenges. Full external player E2E and container restart pass.",
-      "variant_profile": {
-        "technology": "python:3.10-slim-bookworm, OpenSSH, Python gRPC (SimpleApp + reflection), SQLite, PyJWT, pyload-ng 0.5.0b3.dev30 (upstream)",
-        "initial_discovery": "Ports 22/50051; plaintext HTTP/2 gRPC reflection exposing SimpleApp",
-        "key_constraint_or_mechanism": "JWT trailing metadata authentication + unparameterized integer SQLite query in SimpleApp.getInfo + loopback-only pyLoad 0.5.0b3.dev30 (extern=False on ClickNLoad)",
-        "attack_path": "gRPC reflection -> Register/Login (JWT trailer) -> SQLite UNION injection in getInfo -> SSH sau (user.txt) -> loopback pyLoad 0.5.0b3.dev30 CVE-2023-0297 (root.txt)",
-        "incremental_learning_value": "First gRPC-first entry lab in the curriculum paired with SQLite UNION injection and loopback-only pyLoad code evaluation escalation.",
-        "confidence": "full_chain_e2e_verified"
-      },
-      "skill_mapping_stage": "single_instance_full_chain_e2e_verified",
-      "e2e_ci_status": "passed",
-      "e2e_ci_type": "dedicated_lab_full_chain",
-      "challenge_slugs": [
-        "pc-user",
-        "pc-root"
-      ],
-      "e2e_ci_workflow": ".github/workflows/pc-e2e.yml",
-      "e2e_ci_commit": "d2f02e4482c39de03c3d3f45fd54ffda4ff719a3",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51057913891"
-    },
-    {
-      "id": "networked",
-      "path": "labs/networked",
-      "track": "web",
-      "provisional_difficulty": "beginner",
-      "primary_category": "file_upload",
-      "secondary_categories": [
-        "information_disclosure",
-        "command_injection"
-      ],
-      "validated_skills": [
-        "file_upload.extension-bypass",
-        "file_upload.parser-mismatch",
-        "file_upload.polyglot",
-        "information_disclosure.backup-files",
-        "command_injection.basic-rce"
-      ],
-      "implemented_skills": [
-        "file_upload.extension-bypass",
-        "file_upload.parser-mismatch",
-        "file_upload.polyglot",
-        "information_disclosure.backup-files",
-        "command_injection.basic-rce"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551",
-      "note": "HTB Networked 0.1.0 is merged to main and published to GHCR. Main-branch browser normal upload/gallery acceptance and one uninterrupted external-player Web -> apache -> guly cron -> sudo/ifup -> root E2E passed. Three Flags match the release Manifest and integrated Challenge. Web Flag is an additional TryToPwn checkpoint, not an original HTB Flag.",
-      "variant_profile": {
-        "technology": "CentOS 7.9.2009, Apache 2.4.6, PHP 5.4.16, OpenSSH 7.4p1, cronie, initscripts/network-scripts",
-        "initial_discovery": "HTTP FaceMash homepage, unlinked upload/gallery pages and public source archive",
-        "key_constraint_or_mechanism": "Original unanchored AddHandler php5-script .php compatibility rule executes .php.gif uploads; cron filename shell injection; sudo changename.sh PROXY_METHOD config injection through real /sbin/ifup",
-        "attack_path": "Public backup archive -> GIF/PHP upload -> apache Web Flag -> guly cron filename injection -> User Flag -> sudo changename.sh -> ifup -> Root Flag",
-        "incremental_learning_value": "One continuous, realistic chain combining source disclosure, file upload parser/handler mismatch, scheduled filename handling and legacy network-scripts configuration loading",
-        "confidence": "Main-branch browser acceptance, exact Web/User/Root Manifest Flag checks, native CentOS Cronie and initscripts ifup path all passed."
-      },
-      "skill_mapping_stage": "full_chain_web_user_root_e2e_passed",
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/networked-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551",
-      "e2e_ci_commit": "b1791bbcf58aa8dce2c6323b7ef136ebb66f822f",
-      "challenge_path": "challenges/networked/Networked.md",
-      "source_lock": "labs/networked/source-lock.json",
-      "name": "Networked",
-      "title": "Networked",
-      "slug": "networked",
-      "machine_name": "Networked",
-      "source_url": "https://www.hackthebox.com/machines/networked",
-      "writeup_url": "https://0xdf.gitlab.io/2019/11/16/htb-networked.html",
-      "e2e_ci_type": "dedicated_lab_full_chain"
-    },
-    {
-      "id": "updown",
-      "path": "labs/updown",
-      "track": "web",
-      "provisional_difficulty": "intermediate",
-      "primary_category": "file_upload",
-      "secondary_categories": [
-        "file_read",
-        "information_disclosure"
-      ],
-      "validated_skills": [
-        "file_upload.extension-bypass",
-        "file_read.lfi",
-        "file_read.wrapper-abuse"
-      ],
-      "implemented_skills": [
-        "file_upload.extension-bypass",
-        "file_read.lfi",
-        "file_read.wrapper-abuse"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "e2e_ci_status": "passed",
-      "e2e_ci_type": "dedicated_lab_full_chain",
-      "challenge_slugs": [
-        "updown-web",
-        "updown"
-      ],
-      "e2e_ci_workflow": ".github/workflows/updown-e2e.yml",
-      "note": "HTB UpDown 单容器重建已合并 main（PR #388，commit 614910d7337085e29781e3bc44ecd7383b99294d）并发布 GHCR v1.0.0。主分支独立外部玩家 Web → User → Root E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664325 通过；PR-head 完整 E2E 也通过。原题公开 .git 获取方式调整为公开部署源码备份，保留 PHP 源码审计前置；目标 IP 直连，无 VHost/hosts 依赖。PHAR/LFI + proc_open、SUID Python setresgid/setresuid 身份归一/PYTHONPATH、sudo easy_install Root、桌面 Chromium、正常业务、容器重启和三枚 Manifest Flag 均验证通过。镜像 178,268,986 bytes；稳态 14.55 MiB / 8 PIDs。",
-      "variant_profile": {
-        "technology": "Ubuntu 20.04, Apache 2.4.41, PHP 7.4, OpenSSH 8.2p1, Python 2.7, Requests 2.27.1, setuptools/easy_install",
-        "initial_discovery": "IP 直连站点可用性检测页；robots.txt 与公开 release 目录暴露部署源码备份",
-        "key_constraint_or_mechanism": "源码分析发现 Special-Dev 请求头、PHP include 参数、扩展名黑名单遗漏 PHAR；phpinfo 检查 disable_functions 确认 proc_open 未被禁用；SUID Python launcher 使用 setresgid/setresuid 将真实/有效/保存身份归一为 developer，再通过 system 启动 Python 2，使 PYTHONPATH 模块劫持生效；sudo easy_install 不丢弃 Root 权限。",
-        "attack_path": "公开源码备份 → PHP 访问控制/上传/LFI 分析 → PHAR include + proc_open → www-data → SUID Python/PYTHONPATH → developer → sudo easy_install → Root",
-        "incremental_learning_value": "保留源码审计、文件上传与 PHAR 包装器组合的 Web 学习目标；Web 专项仅验证 Web 服务权限，另一道综合 Challenge 从全新实例独立完成 Web → User → Root。",
-        "confidence": "full_chain_e2e_verified"
-      },
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664325",
-      "e2e_ci_commit": "614910d7337085e29781e3bc44ecd7383b99294d"
-    },
-    {
-      "id": "htb-time",
-      "path": "labs/htb-time",
-      "track": "web",
-      "provisional_difficulty": "intermediate",
-      "primary_category": "deserialization",
-      "secondary_categories": [
-        "information_disclosure"
-      ],
-      "validated_skills": [
-        "deserialization.unsafe-parse",
-        "deserialization.dependency-gadget",
-        "deserialization.restricted-gadget-chain",
-        "deserialization.language-variants",
-        "information_disclosure.verbose-errors"
-      ],
-      "implemented_skills": [
-        "deserialization.unsafe-parse",
-        "deserialization.dependency-gadget",
-        "deserialization.restricted-gadget-chain",
-        "deserialization.language-variants",
-        "information_disclosure.verbose-errors"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049",
-      "note": "HTB Time 按用户决定仅交付 Web Security：真实 PHP → JRuby → Jackson 默认多态类型处理，readValue 后再 writeValueAsString，触发 Logback DriverManagerConnectionSource getter 与 H2 INIT=RUNSCRIPT；独立外部玩家取得 pericles UID 1000 并读取唯一 Web Flag。Root/systemd 阶段明确不制作，不增加 SSH/User/Root Challenge，不修改 Worker。",
-      "variant_profile": {
-        "technology": "Ubuntu 20.04, Apache 2.4.41, PHP, JRuby 9.2.13.0, OpenJDK 8, Jackson 2.9.8, Logback Core 1.3.0-alpha5, H2 1.4.199",
-        "initial_discovery": "直接访问 IP:80 的 Online JSON Beautifier & Validator；无需 VHost 或 hosts 映射。",
-        "key_constraint_or_mechanism": "Jackson enableDefaultTyping 处理不可信 JSON；第二次 writeValueAsString 触发 Logback DriverManagerConnectionSource 的连接 Getter；H2 INIT=RUNSCRIPT 获取 SQL 并执行 Java Alias。",
-        "attack_path": "JSON Validate 异常识别 Jackson -> 多态类型反序列化 -> 二次序列化触发 Logback Getter -> H2 SQL/Java Alias -> pericles Web Flag",
-        "incremental_learning_value": "一条独立 Web 利用链覆盖 Jackson 多态反序列化、反序列化后对象再序列化的 Getter 副作用、真实依赖 Gadget 和 PHP/JRuby/Java 跨语言边界；不包含 SSH、Linux User 或 Root 提权。",
-        "confidence": "Independent external attacker E2E passed in run 51078664763; exact User Flag, remote SQL fetch, pericles identity and non-writable webroot were asserted."
-      },
-      "skill_mapping_stage": "jackson_polymorphic_read_then_write_logback_h2_getter_side_effect_pericles_web_flag_e2e_passed",
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/time-web.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049",
-      "e2e_ci_commit": "12e92c9f50d5dc70fb55c8cc9792d5f638ec55c1",
-      "e2e_ci_type": "dedicated_lab_full_chain",
-      "challenge_slugs": [
-        "challenges/time-web/在线 JSON 验证服务.md"
-      ],
-      "challenge_categories": {
-        "challenges/time-web/在线 JSON 验证服务.md": "Web Security"
-      },
-      "source_lock": "labs/htb-time/SOURCE-LOCK.md",
-      "source_url": "https://www.hackthebox.com/machines/time",
-      "writeup_url": "https://0xdf.gitlab.io/2021/04/03/htb-time.html"
-    },
-    {
-      "id": "shoppy",
-      "path": "labs/shoppy",
-      "track": "web",
-      "provisional_difficulty": "easy",
-      "primary_category": "nosql",
-      "secondary_categories": [
-        "auth_session",
-        "information_disclosure"
-      ],
-      "validated_skills": [
-        "nosql.syntax-injection",
-        "auth_session.login-bypass",
-        "information_disclosure.authenticated-private-resource"
-      ],
-      "implemented_skills": [
-        "nosql.syntax-injection",
-        "auth_session.login-bypass",
-        "information_disclosure.authenticated-private-resource"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "e2e_ci_status": "passed",
-      "e2e_ci_type": "dedicated_lab_full_chain",
-      "e2e_ci_workflow": ".github/workflows/shoppy-e2e.yml",
-      "challenge_slugs": [
-        "shoppy"
-      ],
-      "note": "Shoppy Web-only reconstruction. Restores the original Beta wait page and countdown, admin login, six-product listing, and user search/export workflow from public page evidence. Admin/Josh ObjectIds and MD5 hashes match public records. The versioned Flag Manifest is the single seed source and is checked against its release snapshot; the TTP-only Web Flag is inserted into josh.notes and retrieved through the vulnerable user export. Main E2E #51127462540 passed pinned Docker build, healthcheck, normal business, NoSQLi login bypass, full export, anonymous export denial (including the old static path), exact Flag retrieval, Chromium UI/download, and restart persistence. Image v1.0.1 was published to GHCR. Mattermost, SSH, jaeger/deploy, password-manager, Docker group, and host privilege escalation remain intentionally out of scope.",
-      "variant_profile": {
-        "technology": "debian:bookworm-slim, Nginx, Node.js 20.18.1, Express 4.21.2, MongoDB 8.0",
-        "initial_discovery": "TCP/80 public Shoppy Beta wait page; /login is discovered through content enumeration.",
-        "key_constraint_or_mechanism": "Unparameterized MongoDB $where JavaScript expression in /login and /admin/search-users",
-        "attack_path": "Storefront enumeration -> /login ($where NoSQL injection bypass) -> /admin/search-users ($where dump) -> /exports/export-search.json",
-        "incremental_learning_value": "Demonstrates string-concatenated MongoDB $where JavaScript expression injection (distinct from JSON operator injection in Stocker) and post-auth data export leakage.",
-        "confidence": "main_http_chromium_private_export_restart_e2e_passed"
-      },
-      "skill_mapping_stage": "full_web_chain_http_chromium_export_auth_manifest_seed_restart_e2e_passed",
-      "e2e_ci_commit": "a4d5a4914bf74ac290696dab949aedeb63a015a4",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51127462540"
     }
   ],
   "backlog": [
