@@ -17,6 +17,14 @@ test -s /home/rconfig/templates/ios-telnet-enable.yml
 test -s /home/rconfig/templates/ios-ssh-noenable.yml
 test -s /home/rconfig/templates/ios-ssh-enable.yml
 test "$(db_count "SELECT COUNT(*) FROM nodes")" = "0"
+# CVE-2020-10879's published nodeId payload reaches the shell's OR branch
+# because the original Quackerjack target has no Router config directory.
+test "$(db_count "SELECT categoryName FROM categories WHERE id=2")" = "Routers"
+if /usr/bin/find /home/rconfig/data/Routers/ -maxdepth 10 -type f >/dev/null 2>&1; then
+    echo "The empty Router category unexpectedly has a filesystem directory; re-check the published nodeId exploit precondition." >&2
+    exit 1
+fi
+test ! -e /home/rconfig/data/Routers
 test "$(db_count "SELECT COUNT(*) FROM snippets WHERE snippetName='Legacy interface maintenance'")" = "1"
 test "$(db_count "SELECT COUNT(*) FROM snippets WHERE snippetName='Legacy interface maintenance' AND snippet LIKE '%TTP{quackerjack_snippet_exposure_5c1a8d}%'")" = "1"
 test "$(db_count "SELECT timeZone FROM settings WHERE id=1")" = "UTC"
