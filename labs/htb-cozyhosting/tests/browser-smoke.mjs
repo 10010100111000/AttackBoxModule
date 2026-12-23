@@ -12,7 +12,7 @@ await fs.mkdir(artifacts, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 const failures = [];
 const checkAsset = (response) => {
-  if ((response.url().includes("/webjars/") || response.url().includes("/assets/")) && response.status() >= 400) {
+  if ((response.url().includes("/webjars/") || response.url().includes("/assets/") || response.url().includes("/js/")) && response.status() >= 400) {
     failures.push("asset " + response.status() + ": " + response.url());
   }
 };
@@ -43,6 +43,10 @@ try {
   assert.equal(await desktop.locator('link[href*="bootstrap.min.css"]').count(), 1);
   assert.equal(await desktop.locator('link[href*="bootstrap-icons.min.css"]').count(), 1);
   await desktop.screenshot({ path: path.join(artifacts, "landing-desktop.png"), fullPage: true });
+  await desktop.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await desktop.locator(".back-to-top.active").waitFor({ state: "visible", timeout: 5000 });
+  await desktop.locator(".back-to-top").click();
+  await desktop.waitForFunction(() => window.scrollY < 20, null, { timeout: 5000 });
 
   await desktop.locator('.site-header a[href="/login"]').click();
   await desktop.waitForURL("**/login");
@@ -72,7 +76,12 @@ try {
   assert.equal(await admin.locator("#trafficChart").count(), 1);
   assert.ok(await admin.locator("#trafficChart canvas").count() >= 1, "ECharts pie chart must render a canvas");
   assert.equal(await admin.getByText("Include host into automatic patching").count(), 1);
+  assert.equal(await admin.locator(".admin-footer").count(), 1, "original dashboard footer must be present");
   await admin.screenshot({ path: path.join(artifacts, "admin-desktop.png"), fullPage: true });
+  await admin.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await admin.locator(".back-to-top.active").waitFor({ state: "visible", timeout: 5000 });
+  await admin.locator(".back-to-top").click();
+  await admin.waitForFunction(() => window.scrollY < 20, null, { timeout: 5000 });
   await admin.locator(".notification").click();
   await admin.locator(".notifications.show").waitFor({ state: "visible", timeout: 5000 });
   assert.equal(await admin.getByText("Keep your hosts patched!").count(), 1);
