@@ -23,6 +23,7 @@ SSH_OPTIONS = [
     "-o", "UserKnownHostsFile=/dev/null",
     "-o", "LogLevel=ERROR",
     "-o", "ConnectTimeout=4",
+    "-o", "IdentitiesOnly=yes",
 ]
 
 
