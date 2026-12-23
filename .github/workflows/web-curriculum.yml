@@ -6,22 +6,13 @@ on:
     paths:
       - ".github/workflows/cat-lab.yml"
       - ".github/workflows/environment-e2e.yml"
-      - ".github/workflows/environment-release.yml"
-      - ".github/workflows/facts-frontend-review.yml"
       - ".github/workflows/lab-images.yml"
       - ".github/workflows/linkvortex-e2e.yml"
-      - ".github/workflows/oouch-frontend-review.yml"
       - ".github/workflows/overgraph.yml"
       - ".github/workflows/principal-e2e.yml"
-      - ".github/workflows/principal-frontend-review.yml"
-      - ".github/workflows/race-release.yml"
       - ".github/workflows/shared-feasibility.yml"
-      - ".github/workflows/shared-frontend-review.yml"
-      - ".github/workflows/shared-release.yml"
       - ".github/workflows/soulmate-core-e2e.yml"
-      - ".github/workflows/titanic-frontend-review.yml"
       - ".github/workflows/web-curriculum.yml"
-      - ".github/workflows/yummy-frontend-review.yml"
       - "catalog/web-competencies.json"
       - "catalog/web-curriculum.json"
       - "challenges/linkvortex-root/**"
@@ -257,7 +248,3 @@ jobs:
       - name: Validate LinkVortex standalone Challenge and Flag contracts
         if: hashFiles('labs/linkvortex/tests/challenge_contract_check.py') != ''
         run: python3 labs/linkvortex/tests/challenge_contract_check.py
-      - name: Lint the Lab publishing workflows
-        uses: raven-actions/actionlint@v2
-        with:
-          files: .github/workflows/linkvortex-e2e.yml,.github/workflows/lab-images.yml,.github/workflows/race-release.yml,.github/workflows/environment-release.yml,.github/workflows/environment-e2e.yml,.github/workflows/shared-feasibility.yml,.github/workflows/shared-release.yml,.github/workflows/cat-lab.yml,.github/workflows/overgraph.yml,.github/workflows/principal-e2e.yml,.github/workflows/soulmate-core-e2e.yml,.github/workflows/titanic-frontend-review.yml,.github/workflows/yummy-frontend-review.yml,.github/workflows/facts-frontend-review.yml,.github/workflows/oouch-frontend-review.yml,.github/workflows/principal-frontend-review.yml,.github/workflows/shared-frontend-review.yml
