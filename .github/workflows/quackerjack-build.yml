@@ -1,4 +1,5 @@
 name: Quackerjack build and service smoke
+# Keeps this Lab's build and curriculum checks aligned with the latest main snapshot.
 
 on:
   push:
