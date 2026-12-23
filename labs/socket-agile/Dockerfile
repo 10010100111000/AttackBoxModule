@@ -128,7 +128,7 @@ RUN set -eux; \
     chmod 0440 /etc/sudoers /etc/sudoers.d/socket-agile; \
     chmod 4755 /usr/bin/sudo; \
     printf '%s\n' '# all users will want the env associated with this application' 'source /app/venv/bin/activate' >> /etc/bash.bashrc; \
-    printf '%s\\n' '*/1 * * * * root /bin/bash -lic true' > /etc/cron.d/socket-agile-root; \\
+    printf '%s\n' '*/1 * * * * root /bin/bash -lic true' > /etc/cron.d/socket-agile-root; \
     printf '%s\n' '@reboot runner /bin/bash /app/test_and_update.sh' '*/1 * * * * runner /bin/bash /app/test_and_update.sh' > /etc/cron.d/socket-agile-runner; \
     chmod 0644 /etc/cron.d/socket-agile-root /etc/cron.d/socket-agile-runner; \
     printf '%s\n' '@include common-auth' '@include common-account' '@include common-session-noninteractive' > /etc/pam.d/sudo; \
