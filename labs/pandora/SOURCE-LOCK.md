@@ -41,9 +41,9 @@
 
 官方历史发行包与 Fix Perl 2020：
 - 原始 742 发行目录：https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742/
-- 原始 742 Tarball 目录记录 Console 84.2 MB、Server 8.2 MB，发布时间 2019-12-18；对应文件名为 `pandorafms_console-7.0NG.742.tar.gz` 与 `pandorafms_server-7.0NG.742.tar.gz`。这两个文件不能直接标记为 FIX_PERL2020。
+- 原始 742 Tarball 目录记录 Console 84.2 MB、Server 8.2 MB，发布时间 2019-12-18；对应文件名为 `pandorafms_console-7.0NG.742.tar.gz` 与 `pandorafms_server-7.0NG.742.tar.gz`。SourceForge 公布的 SHA-256 分别为 Console `aed9252129e153e60ec421b82d4c7d5e6eadf1b666e2471f38bd84f2cae3e79c`、普通 Server `a988b94ada91586752d0be0207f21b0c633f2676b12a28a4ea7dec55b382571d`；这两个文件不能直接标记为 FIX_PERL2020。
 - HTB 页面版本标记为 `v7.0NG.742_FIX_PERL2020`；SourceForge 确实另有官方目录：https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742_FIX_PERL2020/，目录时间为 2020-01-03，包含 Debian_Ubuntu、RHEL_CentOS、SUSE、Windows、Tarball 子目录和 1.6 GB 的 `PandoraFMS7.0NG.742_FIX_PERL2020.iso`。
-- Pandora FMS 官方社区说明 Perl 2020 修复需要单独更新 Server；社区回复给出的 RPM 名为 `pandorafms_server-7.0NG.742_FIX_PERL2020-1.noarch.rpm`。因此不能把 Perl 修复误认为 Console 代码变化，也不能把原始 742 Server tarball 当成修复包。
+- Pandora FMS 官方社区说明 Perl 2020 修复需要单独更新 Server；社区回复给出的 RPM 名为 `pandorafms_server-7.0NG.742_FIX_PERL2020-1.noarch.rpm`。SourceForge FIX_PERL2020/Tarball 目录提供 `pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz`，公开 SHA-256 为 `e043ce647d2c2137b06f8a2c86bd10d4bf534b0b3269fd320f4a19bd562110fb`。因此不能把 Perl 修复误认为 Console 代码变化，也不能把原始 742 Server tarball 当成修复包。
 - 官方社区同时说明 Server、Console 与数据库 MR 是三个独立组件；迁移数据库时需要匹配并执行对应 MR，不能只替换 Console 或只导入旧版 SQL。
 - 当前固定 Git 源码 commit `2447514c414d873cfa398f27db76f589926b23d7` 创建于 2020-01-23，Console 标记为 v7.0NG.742 / PC200122，且漏洞代码仍符合 CVE-2021-32099 与 CVE-2020-13851 的原版路径。该提交时间晚于 FIX_PERL2020 目录时间，但尚未取得 FIX_PERL2020 Tarball 的可核验 SHA-256，故只能确认版本标记和漏洞行为，不宣称与 HTB 原包逐字节相同。
 - 本 Lab 暂继续使用上述固定 Git commit 作为 Console/Server 可审计源码；后续若取得 FIX_PERL2020 官方 Tarball/RPM，应逐文件比较后再决定是否替换。不得退回 2019-12-18 的旧 Server tarball 来冒充 Perl 修复版。
@@ -126,7 +126,7 @@
 - Pandora FMS 官方社区关于 Server、Console 与数据库 MR 分别更新的说明：https://pandorafms.com/community/t/4261/error-al-crear-informes/ 
 - CVE-2020-5844 对应官方 Fix Perl Server tarball 的公开引用：https://www.exploit-db.com/exploits/50961
 - HTB 定制二进制的公开 Ghidra 反编译：https://github.com/mi3aka/mi3aka.github.io/blob/7204a887bee6e4a01c7a6b07b4f85dc3593ad6bc/htb-pandora/index.html
-- 本轮公开检索尚未找到可验证的完整 HTB Pandora Docker Compose / Dockerfile 镜像复刻；现有可直接复用资源是官方 Pandora 产品发行包、数据库 SQL、官方旧 Dockerfile/entrypoint，以及 HTB 定制程序的反编译记录。不得把 Writeup 当成完整靶机源码。
+- 本轮公开检索尚未找到可验证的完整 HTB Pandora Docker Compose / Dockerfile 镜像复刻。公开可复用资源包括官方 742 Console tarball、FIX_PERL2020 Server tarball、官方数据库 SQL，以及 HTB 定制程序的公开 Ghidra 反编译记录。Pandora FMS 官方旧 Docker 构建资料针对 7.0NG.740，Docker Hub 的 7.0NG.742 结果是 Agent 镜像，不是 HTB 完整目标机；不得把产品容器或 Writeup 当成完整 HTB 镜像。
 
 ## host_check 实际行为
 
@@ -140,3 +140,12 @@
 - 容器启动适配：原版 `host_check` 在 API 调用失败时立即退出，成功后才进入约 20.55 天的长睡眠。由于本 Lab 的 Pandora Server 在容器启动时异步启动，entrypoint 必须先以 Daniel 身份等待真实 `all_agents` API 返回预期 Agent，再启动原版 host_check；不得用固定 sleep 时间替代 API readiness。SNMP 验收必须确认后台 host_check 进程持续存在，且不得将带密码的进程参数打印到 CI 日志。
 
 - 原机启动进程树已由公开 HTB 记录确认：SNMP process MIB 同时可见 `/bin/sh -c sleep 30; /bin/bash -c '/usr/bin/host_check -u daniel -p ...'`，原始二进制路径为 `/usr/bin/host_check)。当前容器必须保留该 30 秒 Shell 包装、路径和参数层级；不能只启动一个直接的 host_check 进程。Smoke test 等待 30 秒包装完成后，再验证真实 host_check 和 Shell 包装参数都出现在 SNMP process MIB 中。
+
+
+## Matt Console identity and PHP session corpus
+
+- Public HTB research reports 53 rows in `tsessions_php`, including one live Matt session; the remaining observed rows are Daniel sessions or NULL session data. This is an observation of the original target, not an export of its database.
+- The reconstruction creates a real Pandora Console account `matt` with administrator privileges (profile 5) and a per-instance random password shared with the Linux `matt` account. This password is not exposed through SNMP.
+- On first database initialization, the reconstruction creates 53 rows: 31 Daniel-shaped sessions, 21 NULL rows, and one live Matt session. IDs are generated per instance. This is an explicit behavioral reconstruction, not a claim that original IDs or stale-row distribution were copied.
+- The Matt session payload uses the original PHP serialization shape: `id_usuario|s:4:"matt";alert_msg|a:0:{}new_chat|b:0;`. The real `chart_generator.php` and `PandoraFMS\\User` code must consume this row; no custom SQLi route or synthetic login endpoint is permitted.
+- Full-chain acceptance must discover Daniel's password from the SNMP process table, use Daniel SSH port forwarding to reach the loopback VHost, exercise the vulnerable `session_id` lookup to assume Matt, invoke the original Events AJAX command path as Matt, establish a normal Matt SSH session, and prove SUID PATH lookup reads the Root Flag.
