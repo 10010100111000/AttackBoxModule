@@ -70,6 +70,7 @@ try {
   assert.equal(await admin.locator("#trafficChart").count(), 1);
   assert.ok(await admin.locator("#trafficChart canvas").count() >= 1, "ECharts pie chart must render a canvas");
   assert.equal(await admin.getByText("Include host into automatic patching").count(), 1);
+  await admin.screenshot({ path: path.join(artifacts, "admin-desktop.png"), fullPage: true });
   await admin.locator(".notification").click();
   await admin.locator(".notifications.show").waitFor({ state: "visible", timeout: 5000 });
   assert.equal(await admin.getByText("Keep your hosts patched!").count(), 1);
@@ -79,7 +80,7 @@ try {
   assert.equal(await admin.locator("#host").getAttribute("placeholder"), "example.com");
   assert.equal(await admin.locator("#username").getAttribute("placeholder"), "user");
   assert.equal(await admin.locator('form[action="/executessh"]').count(), 1);
-  await admin.screenshot({ path: path.join(artifacts, "admin-desktop.png"), fullPage: true });
+  await admin.screenshot({ path: path.join(artifacts, "admin-notifications.png"), fullPage: true });
   await adminContext.close();
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
