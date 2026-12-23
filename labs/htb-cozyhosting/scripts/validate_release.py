@@ -78,10 +78,12 @@ def main() -> None:
         if required not in app_source:
             raise SystemExit(f"original-compatible Sessions endpoint is missing required behavior: {required}")
 
-    if '@GetMapping("/addhost")' in app_source or '@PostMapping("/addhost")' in app_source:
-        raise SystemExit("unsupported /addhost route must not be present")
-    if (ROOT / "src/main/resources/templates/addhost.html").exists():
-        raise SystemExit("unsupported Add Host page must not be present")
+    if 'addViewController("/addhost")' not in app_source:
+        raise SystemExit("the original /addhost view mapping is missing")
+    if not (ROOT / "src/main/resources/templates/addhost.html").is_file():
+        raise SystemExit("the original /addhost view template is missing")
+    if '@PostMapping("/addhost")' in app_source:
+        raise SystemExit("/addhost must remain a view route; maintenance is handled by /executessh")
 
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
     if "--uid 1003 --gid 1003" not in dockerfile:
