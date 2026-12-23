@@ -15,7 +15,7 @@ EXPECTED = {
     "root": "TTP{cctv_motion_root_6d2f9a41}",
 }
 CHALLENGES = {
-    "challenges/cctv-web/Monitoring Console.md": ("Web Security", ["SQLi"], ["web"]),
+    "challenges/cctv-web/Monitoring Console.md": ("Web Security", ["Web", "SQLi"], ["web"]),
     "challenges/cctv-user/Staff Access.md": ("Linux Fundamentals", ["PCAP Analysis", "Password Cracking", "Credential Reuse"], ["user"]),
     "challenges/cctv/Control Room.md": ("Linux Privilege Escalation", ["SQLi", "PCAP Analysis", "Password Cracking", "Credential Reuse", "Command Injection"], ["web", "user", "root"]),
 }
