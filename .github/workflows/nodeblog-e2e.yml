@@ -40,7 +40,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: nodeblog-single-instance-e2e
+  group: nodeblog-single-instance-e2e-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
