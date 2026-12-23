@@ -242,7 +242,7 @@
         "table": "Event_Data",
         "column": "Data",
         "selector": "EventId references Events.Name='Archived maintenance review'",
-        "visibility": "event metadata not rendered in the standard event view"
+        "visibility": "Stored in ZoneMinder's Event_Data metadata rather than the normal Events.Notes field; the SQL injection is the intended retrieval path."
       },
       "user": {
         "path": "/home/sa_mark/user.txt",
