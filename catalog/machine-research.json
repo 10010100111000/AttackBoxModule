@@ -3175,7 +3175,7 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "08 Jan 2022",
-        "status": "candidate_recorded",
+        "status": "implementation_in_progress",
         "tags": [
           "feroxbuster",
           "vhosts",
@@ -3203,7 +3203,9 @@
           "oscp-like-v2",
           "oscp-like-v3"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2022/05/21/htb-pandora.html"
+        "writeup_url": "https://0xdf.gitlab.io/2022/05/21/htb-pandora.html",
+        "branch": "lab/htb-pandora",
+        "note": "已从冻结候选池选定；G0 原版研究与实现进行中。上游 Pandora FMS 7.0NG.742 易受 CVE-2021-32099 影响的源代码已定位到修复提交前的固定 commit；完整业务、SNMP/SSH/内部 VHost、mpm-itk/SUID 边界和原版差异仍需按 G3.5 放行门禁核实。"
       },
       {
         "id": "brainfuck",
