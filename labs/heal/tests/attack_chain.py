@@ -153,8 +153,12 @@ def main() -> None:
         SURVEY + "/index.php/" + str(survey_id) + "?lang=en",
         timeout=30,
     )
-    require(survey_page.status_code == 200 and "Heal Feedback Survey" in survey_page.text,
-            "Imported LimeSurvey feedback survey is unavailable")
+    require(
+        survey_page.status_code == 200
+        and "Make PDF" in survey_page.text
+        and "PNG export better?" in survey_page.text,
+        "Imported LimeSurvey survey did not render its seeded title",
+    )
 
     # Register normally and use the same resume export/download workflow as the UI.
     app = requests.Session()
