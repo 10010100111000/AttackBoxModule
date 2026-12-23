@@ -59,12 +59,16 @@ try {
   assert.equal(await admin.getByText("Running software").count(), 1);
   assert.equal(await admin.getByText("Include host into automatic patching").count(), 1);
   assert.match(await admin.locator("#maintenance-reference").innerText(), /TTP\{/);
-  assert.equal(await admin.locator("#host").inputValue(), "localhost");
-  assert.equal(await admin.locator("#username").inputValue(), "kanderson");
+  assert.equal(await admin.locator("#host").inputValue(), "");
+  assert.equal(await admin.locator("#username").inputValue(), "");
+  assert.equal(await admin.locator("#host").getAttribute("placeholder"), "Hostname");
+  assert.equal(await admin.locator("#username").getAttribute("placeholder"), "Username");
   assert.equal(await admin.locator('form[action="/executessh"]').count(), 1);
   const addHostResponse = await admin.request.get(baseURL + "/addhost");
-  assert.equal(addHostResponse.status(), 404, "unsupported Add Host route must not exist");
+  assert.equal(addHostResponse.status(), 200, "the original /addhost view must be available");
+  assert.match(await addHostResponse.text(), /Add Host/);
   await admin.screenshot({ path: path.join(artifacts, "admin-desktop.png"), fullPage: true });
+  await fs.writeFile(path.join(artifacts, "addhost-response.html"), await addHostResponse.text());
   await adminContext.close();
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
