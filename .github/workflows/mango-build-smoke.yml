@@ -77,6 +77,8 @@ jobs:
           docker exec mango-smoke test ! -e /home/admin/.jjs.history
           test "$(docker exec mango-smoke ps -o user= -C mongod | xargs)" = "mongodb"
           docker exec mango-smoke stat -c '%s %U:%G %a' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs
+          test "$(docker exec mango-smoke stat -c '%s' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "10320"
+          test "$(docker exec mango-smoke dpkg-query -W -f='${Version}' openjdk-11-jre-headless)" = "11.0.19+7~us1-0ubuntu1~18.04.1"
           test "$(docker exec mango-smoke stat -c '%U:%G:%a' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "root:admin:6754"
           test "$(docker exec mango-smoke stat -c '%a' /home/admin/user.txt)" = "400"
           test "$(docker exec mango-smoke stat -c '%a' /root/root.txt)" = "400"
