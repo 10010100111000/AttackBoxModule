@@ -58,9 +58,5 @@ camera.update({
     "stream_port": 9081,
     "stream_maxrate": 5,
     "stream_auth_method": 0,
-    "webcontrol_port": 7999,
-    "webcontrol_interface": 1,
-    "webcontrol_localhost": True,
-    "webcontrol_parms": 2,
 })
 config.set_camera(camera_id, camera)
