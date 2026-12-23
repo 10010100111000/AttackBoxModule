@@ -10,8 +10,6 @@ on:
       - "labs/horizontall/scripts/generate_release.py"
       - "labs/horizontall/tests/challenge_copy_check.py"
       - "labs/horizontall/tests/catalog_mapping_check.py"
-      - "catalog/web-curriculum.json"
-      - "catalog/web-competencies.json"
       - ".github/workflows/horizontall-content.yml"
   pull_request:
     paths:
@@ -21,8 +19,6 @@ on:
       - "labs/horizontall/scripts/generate_release.py"
       - "labs/horizontall/tests/challenge_copy_check.py"
       - "labs/horizontall/tests/catalog_mapping_check.py"
-      - "catalog/web-curriculum.json"
-      - "catalog/web-competencies.json"
       - ".github/workflows/horizontall-content.yml"
 
 permissions:
