@@ -36,7 +36,7 @@ RUN set -eux; \
 
 RUN cd /var/www/staging \
  && COMPOSER_PROCESS_TIMEOUT=120 timeout 180s composer install --no-dev --prefer-dist --no-interaction --no-progress \
- && apt-get purge -y php7.2-zip unzip curl \
+ && apt-get purge -y php7.2-zip unzip \
  && apt-get autoremove -y --purge \
  && rm -f /usr/local/bin/composer \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /tmp/composer
