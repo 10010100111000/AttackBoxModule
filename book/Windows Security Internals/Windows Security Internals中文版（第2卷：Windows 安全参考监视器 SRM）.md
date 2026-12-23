@@ -4825,6 +4825,10 @@ WriteDac
 
 如果 DACL 中存在包含 *OWNER RIGHTS* SID（S-1-3-4）的 ACE，系统便以这些 ACE 中明确授予或拒绝的权限决定所有者的访问结果，不再自动添加默认的 `READ_CONTROL` 和 `WRITE_DAC`。只有所有者 SID 与令牌匹配，且 DACL 中不存在 *OWNER RIGHTS* ACE 时，函数才会从 `RemainingAccess` 中移除这两项访问位❸。
 
+这里描述的是 Windows 通用安全描述符访问检查中的所有者隐含权限：Owner SID 与令牌中的用户或启用组 SID 匹配时，默认隐含授予 `READ_CONTROL` 和 `WRITE_DAC`；DACL 中出现适用的 `OWNER RIGHTS`（S-1-3-4）ACE 后，这两项隐含权限改由该 ACE 的显式授权规则决定。`OWNER RIGHTS` 不会自动授予 `WRITE_OWNER`，也不会授予对象数据访问权。
+
+Active Directory 域服务在目录访问检查上还有协议定义的专用规则，不能把本章的通用 SRM 教学模型直接当成所有 LDAP 操作的完整授权模型。MS-ADTS 对目录对象的简单访问检查、目录安全描述符修改以及 Owner SID 合法性分别规定了额外行为。例如，AD DS 的 `BlockOwnerImplicitRights` 启发式可在特定计算机对象和请求者条件下阻止隐式 `WRITE_DAC`；修改 `nTSecurityDescriptor` 时，DACL、Owner/Group 与 SACL 字段分别具有独立授权要求。第3卷第11章将介绍这些目录服务专用规则。
+
 代码清单 7-16 使用真实访问检查验证这一行为。
 
 ~~~
@@ -5328,7 +5332,7 @@ Low Integrity、Restricting SID 和 Package SID 分别描述完整性级别、�
 
 `ObjectType` 的含义取决于 ACE 所控制的访问权。在 Active Directory 中，它可以标识对象类、属性集、具体属性或扩展权限；对于创建子对象等权限，它还可以标识允许创建的子对象类。判断 GUID 的含义时，应结合 ACE 的访问掩码一起分析。对象 ACE 未设置 `ObjectType` 时，其授权范围按该 ACE 对应的普通对象访问规则处理。
 
-处理 DACL 时，如果 ACE 使用 SELF SID（S-1-5-10），可以按照接口提供的 Principal SID 执行相应的身份替换。这一机制在 Active Directory 的访问控制中尤其重要，因为 SELF ACE 可以表示被保护对象自身所对应的安全主体。第 11 章将进一步介绍其用途。代码清单 7-25 扩展 `Get-AceSid`，使其同时处理 `OWNER RIGHTS`、`SELF` 和复合 ACE 的服务器 SID；调用者通过 `Principal` 参数提供 SELF SID 的替换值。
+处理 DACL 时，如果 ACE 使用 SELF SID（S-1-5-10），访问检查接口可以按照调用者提供的 `Principal` SID 执行替换。在 Active Directory 中，目录服务器会在访问检查前将被访问安全主体对象的 `SELF` SID 替换为该对象的 `objectSid`；这不是将请求者当前用户 SID 自动填入 ACE。第3卷第11章将说明这一目录服务语义。代码清单 7-25 扩展 `Get-AceSid`，使其同时处理 `OWNER RIGHTS`、`SELF` 和复合 ACE 的服务器 SID；调用者通过 `Principal` 参数显式提供替换值。
 
 
 
@@ -5382,7 +5386,7 @@ Full Access
 
 首先创建一个安全描述符，将所有者和组设置为 *SYSTEM* 的 SID，再添加一条允许 ACE，向 *SELF* SID 授予 `GenericAll` 访问权❶。此时尚未提供 Principal SID，因此访问检查不会把 *SELF* 解析为当前用户，用户也就不会因这条 ACE 获得访问权限。调用 `Get-NtGrantedAccess` 可以验证这一结果❷。
 
-接下来，获取有效令牌中的用户 SID，并将其作为 `Principal` 参数传给 `Get-NtGrantedAccess`❸。访问检查将 DACL 中的 *SELF* SID 替换为这个 Principal SID。由于替换后的 SID 与当前用户 SID 相同，该允许 ACE 因而授予完全访问权限。需要注意，Principal 替换只改变 ACE 的受托主体，不会改变安全描述符的 Owner 字段；所有者检查仍按独立规则执行。
+接下来，获取有效令牌中的用户 SID，并将其作为 `Principal` 参数传给 `Get-NtGrantedAccess`❸。访问检查将 DACL 中的 *SELF* SID 替换为这个 Principal SID。由于本例是通用访问检查接口的独立演示，替换值由脚本显式选择为当前用户 SID，因此该允许 ACE 授予完全访问权限。这个示例不代表 AD DS 对目录对象的默认处理；在 AD DS 中，替换值应是被访问安全主体对象的 `objectSid`。Principal 替换只改变 ACE 的受托主体，不会改变安全描述符的 Owner 字段；所有者检查仍按独立规则执行。
 
 另一个参数 `ObjectTypes` 用于描述本次检查涉及的对象类型。列表中的每个条目包含一个 GUID 和层级信息，用来表示对象本身、对象的属性集以及属性等授权节点。例如，访问 Active Directory 对象时，根节点可以表示用户或计算机对象，子节点则可以表示属性集及其包含的属性。
 
