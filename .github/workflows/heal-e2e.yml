@@ -90,7 +90,7 @@ jobs:
       - name: Install attack-side tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y john sshpass
+          sudo apt-get install -y hashcat pocl-opencl-icd sshpass
           python3 -m venv /tmp/heal-venv
           /tmp/heal-venv/bin/pip install requests==2.32.3
 
