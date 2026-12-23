@@ -6817,19 +6817,19 @@ S4U2self 和 S4U2proxy 是协议交换；传统 KCD 和 RBCD 是信任模型，�
 
 ### 用户到用户的 Kerberos 认证
 
-普通 Kerberos 服务认证要求服务端能够接受由 KDC 为其签发的票据，并掌握对应的服务密钥。在应用以普通用户身份运行、缺少适用的服务长期密钥或 SPN 映射时，Windows Kerberos 可以使用用户到用户（User-to-User，U2U）认证。这是不同于普通服务长期密钥封装方式的票据保护机制。图 14-11 展示了 U2U 认证的基本操作流程。
+普通 Kerberos 服务认证要求服务端能够使用与目标 SPN 对应的长期密钥打开服务票据。若服务运行在普通用户账户下，而该账户没有适用的 SPN，客户端就无法按常规方式取得面向该服务的票据。Windows Kerberos 可以在双方支持的情况下使用用户到用户（User-to-User，U2U）认证：服务端提供自己登录会话中的 TGT，KDC 再使用该 TGT 的会话密钥保护面向服务用户主体的票据。此时服务不需要一个独立注册的服务长期密钥来解密该票据，但必须持有可用的 TGT 及其会话密钥。图 14-11 展示了 U2U 认证的基本操作流程。
 
 ![img](./image/03.PART%20III%20THE%20LOCAL%20SECURITY%20AUTHORITY%20AND%20AUTHENTICATION/Figure14-11.webp)
 
 图 14-11：使用 Kerberos 进行用户到用户认证
 
-在此图中，*alice* 希望向在 *bob* 账户下运行的服务进行认证。然而，*bob* 没有注册 SPN，因此当 *alice* 发出服务票据请求 ❶ 时，该请求会失败，因为 KDC 不知道目标 SPN。但由于请求的服务名称是 UPN 格式（即 bob@mineral.local），LSA 会假定用户希望进行 U2U 认证，并转而生成一个 TGT-REQ 消息。它将 TGT-REQ 消息发送给在 *bob* 账户下运行的服务 ❷。
+在此图中，*alice* 希望向以 *bob* 账户运行的服务进行认证，但 *bob* 没有注册可供常规服务票据查找的 SPN。客户端以 UPN 形式（`bob@mineral.local`）指定目标主体时，Windows Kerberos SSP 可以选择 U2U 路径，而不是把该 UPN 当作普通服务 SPN 请求。它先生成一个 `KRB_TGT_REQ` 令牌，并发送给运行在 *bob* 账户下的服务❶❷。这里的 `KRB_TGT_REQ` / `KRB_TGT_REP` 是 Windows Kerberos SSP 为 U2U 交换使用的扩展令牌名称，不是 RFC 4120 定义的 AS-REQ、TGS-REQ 或 AP-REQ 消息类型。
 
-服务接受 TGT-REQ 令牌，LSA 将 *bob* 缓存的 TGT 打包成 TGT-REP 消息，发送回客户端 ❸。（请注意，LSA 只是简单地获取调用者的缓存 TGT；它似乎并不关注 TGT-REQ 中的 UPN。因此，返回的 TGT 可能并非所请求用户的 TGT，这一点在下一步中至关重要。）
+服务端接受 `KRB_TGT_REQ` 后，由 LSA 从当前服务登录会话的 Kerberos 凭据缓存中取得 TGT，并将其封装为 `KRB_TGT_REP` 返回客户端❸。这个步骤返回的是服务端当前登录会话所持有的 TGT，并不意味着 LSA 已经根据请求中的 UPN 找到了一个对应用户对象。客户端和 KDC 仍须在后续 TGS 交换中验证所提供的 TGT 是否确实属于所请求的 *bob*；若服务进程实际使用的是其他账户的凭据，后续请求就会失败。
 
-收到 TGT-REP 后，LSA 可以将 *alice* 的 TGT 和 *bob* 的 TGT 打包到 TGS-REQ 中，然后为 bob@mineral.local 请求服务票据 ❹。TGS 随后可以解密这些 TGT，验证额外的 TGT 是否属于所请求的用户账户，并生成一个用 *bob* 的 TGT 会话密钥加密的服务票据。如果额外的 TGT 不属于 *bob*（例如，因为服务并非在 *bob* 的账户下运行），则请求将失败。
+收到 `KRB_TGT_REP` 后，客户端 LSA 将 *alice* 自己的 TGT、相应认证器，以及 *bob* 提供的 TGT 一并用于 TGS 请求❹。该请求使用 U2U 所需的 `ENC-TKT-IN-SKEY` 语义，要求 KDC 以额外 TGT 的会话密钥保护新签发的服务票据。KDC 会分别验证客户端的 TGT 和认证器，并检查额外 TGT 的客户端主体是否与请求的 `bob@mineral.local` 匹配。若额外 TGT 实际属于其他账户，请求就会失败。成功时，KDC 返回一张面向 *bob* 的服务票据，其加密部分由 *bob* 的 TGT 会话密钥保护，而不是由一个未注册的服务 SPN 长期密钥保护。
 
-假设请求成功，客户端的 LSASS 可以将服务票据打包成 AP-REQ 消息发送给服务，以完成认证 ❺。让我们运行一个测试来观察 U2U 认证的实际操作（代码清单 14-27）。
+假设请求成功，客户端的 LSASS 会将服务票据和使用对应服务会话密钥生成的认证器打包成 AP-REQ。由于这是 U2U 票据，AP-REQ 的 `UseSessionKey` 选项会指示服务端使用自己提供的 TGT 会话密钥打开票据，而不是尝试使用普通服务账户长期密钥❺。让我们运行一个测试来观察 U2U 认证的实际操作（代码清单 14-27）。
 
 
 
@@ -6902,7 +6902,7 @@ Cipher Text     :
 
 *代码清单 14-29：继续 U2U 认证*
 
-我们可以看到，现在有了要发送给服务器的 AP-REQ 消息 ❶。它包含一个用 *bob* 的会话密钥加密的票据 ❷，目标主体是 bob@mineral.local ❸。在 代码清单 14-30 中，我们回到服务器端。
+现在得到的是要发送给服务器的 AP-REQ 消息❶。其 `UseSessionKey` 选项❷表示票据使用 U2U 方式保护；票据中的目标主体为 `bob@mineral.local`❸。这里的会话密钥是 *bob* 的 TGT 会话密钥，不是 *bob* 的账户长期密钥，也不是普通 HTTP/CIFS 等服务 SPN 的密钥。在 代码清单 14-30 中，我们回到服务器端。
 
 
 
@@ -6961,7 +6961,7 @@ Cipher Text     :
 
 Format-KerberosTicket 可显示缓存票据❸的外层元数据，但不代表已解密票据中的受保护内容。向目标服务进行正常认证还必须提供由相应会话密钥保护的认证器。应用通常通过 SSPI 使用 Kerberos 安全包管理的凭据建立安全上下文，不必自行处理会话密钥。
 
-但是，如果您启用了`SeTcbPrivilege`，每个票据缓存条目应包含会话密钥。代码清单 14-32展示了如何查询所有本地登录会话的所有票据并提取缓存的会话密钥。
+在本模块的高权限查询路径中，票据对象还可以包含对应的会话密钥。查询当前登录会话的票据元数据，与跨登录会话读取票据及密钥材料，是不同权限级别的操作；代码清单 14-32 通过受信任的 SYSTEM 上下文枚举本机登录会话，并读取其缓存票据和会话密钥。会话密钥属于可直接用于建立认证上下文的敏感凭据，不应写入普通日志、长期保存或传给不受信任的进程。
 
 
 
@@ -6981,7 +6981,7 @@ SRV_INST - krbtgt/MINERAL.LOCAL  EE 3D D2 F7 6F 5F 7E 06 B6 E2 4E 6C C6 36 59 64
 
 我们首先获取可传递给`Get-KerberosTicket`的登录会话列表。要查询除调用者之外的任何登录会话的票据，我们需要启用`SeTcbPrivilege`，因此在查询缓存时我们模拟*SYSTEM*用户。
 
-模拟*SYSTEM*还允许我们获取会话密钥。我们可以将密钥格式化为十六进制，并附带缓存票据的SPN。有了票据和会话密钥，我们就可以实现自己的服务身份验证请求。
+在受控实验中，SYSTEM 上下文可访问其他登录会话的票据缓存，并读取相应会话密钥。下面把密钥格式化为十六进制，仅用于展示票据与会话密钥之间的对应关系。真实系统中不应把密钥输出到终端记录或集中日志；能够读取这些密钥意味着调用者已进入高度敏感的本机安全边界。
 
 ##### 补充原理：缓存条目、加密类型和登录状态
 
@@ -7031,7 +7031,7 @@ sqlserver      {MSSQL/topaz.mineral.local}
 
 我们看到* krbtgt *用户，以及* alice *仍然具有我们本章前面配置的HTTP/graphite SPN。我们还看到一个SQL服务器的账户，其SPN为MSSQL/topaz.mineral.local。
 
-我们不希望选择* krbtgt *作为目标，因为该账户将具有复杂的密码，难以暴力破解（任何配置了SPN的计算机账户也会自动配置复杂的密码）。我们将尝试暴力破解* sqlserver *用户的密码。首先，我们需要为其SPN发出请求并接收票据（代码清单 14-34）。
+Kerberoasting 的关键条件是取得一张由目标服务账户长期密钥加密的服务票据，然后离线检验候选密码是否能导出相同密钥。具有 SPN 的用户账户若使用弱密码，风险尤其明显；计算机账户和 gMSA 通常使用自动生成的高熵密码，暴力猜测难度则显著更高。`krbtgt` 虽然也可能具有 SPN，但它不是普通业务服务账户，不能仅因出现在枚举结果中就当作常规 Kerberoasting 目标。本例选择用户型服务账户 `sqlserver`，用于说明票据加密与离线密码猜测之间的关系。首先，为其 SPN 请求服务票据（代码清单 14-34）。
 
 
 
@@ -7058,7 +7058,7 @@ Cipher Text     :
 
 *代码清单 14-34：获取* sqlserver *用户的服务票据*
 
-现在我们有了票据，可以基于密码列表生成密钥。然后，我们可以尝试用每个密钥解密票据，直到找到有效的密钥，如代码清单 14-35所示。
+现在有了服务票据，可以针对候选密码按该账户对应的 Kerberos 加密类型和密钥派生参数生成候选长期密钥，再尝试验证票据的加密完整性。候选密钥只有在正确时才能通过解密及校验，如代码清单 14-35 所示。下面的示例明确指定 `ARCFOUR_HMAC_MD5`，因此只适用于目标账户和 KDC 仍支持 RC4-HMAC 的旧式场景。
 
 
 
@@ -7080,7 +7080,7 @@ Decrypted ticket with password: DBPassw0rd
 
 *代码清单 14-35：使用一组密码解密票据*
 
-我们可以通过查询其`Decrypted`属性❶来检查票据是否被解密。如果解密成功，我们则将密码打印到控制台。在此案例中，我们发现* sqlserver *用户的密码是DBPassw0rd——可能不是最安全的选择！请注意，此示例脚本效率不高且速度不快。它之所以简单，是因为票据使用RC4加密算法加密；您可以将相同技术应用于AES，但暴力破解尝试将花费更长时间，因为AES密钥派生更为复杂。
+可以通过查询 `Decrypted` 属性❶，判断候选密钥是否成功打开票据并通过完整性校验。本例使用 RC4-HMAC，候选密钥与账户 NT OWF 的关系较直接，因此演示代码较为简单。不能据此认为现代环境中的服务票据都使用 RC4：实际加密类型由服务账户可用密钥、`msDS-SupportedEncryptionTypes`、KDC 策略及系统版本共同决定。AES-SHA1 使用带盐值和迭代参数的 string-to-key 派生，离线猜测成本更高，但并不意味着 AES 票据无法被 Kerberoast。Windows 更新已逐步将 KDC 默认行为转向 AES-SHA1；Windows Server 2025 及后续更新还进一步收紧 RC4 的默认使用。因此，分析真实环境时应以票据中的 `KerbTicket Encryption Type` 和 DC 的 4769 审核事件为准，而不是照搬本例中的 RC4 类型。参见 [Microsoft：Detect and Remediate RC4 Usage in Kerberos](https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos)。
 
 为了获得更好的性能，建议使用其他工具，例如由SpecterOps的Will Schroeder最初开发的Rubeus（*https://github.com/GhostPack/Rubeus*）。该工具能够获取票据，并利用它生成哈希，供您输入到诸如John the Ripper（*https://www.openwall.com/john/*）这样的快速密码破解工具中。
 
