@@ -4,9 +4,13 @@ on:
   push:
     paths:
       - ".github/workflows/**"
+      - "catalog/web-curriculum.json"
+      - "scripts/validate_web_workflow_refs.py"
   pull_request:
     paths:
       - ".github/workflows/**"
+      - "catalog/web-curriculum.json"
+      - "scripts/validate_web_workflow_refs.py"
   workflow_dispatch:
 
 permissions:
@@ -18,6 +22,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Validate Web curriculum workflow references
+        run: python3 scripts/validate_web_workflow_refs.py
       - name: Lint every GitHub Actions workflow
         uses: raven-actions/actionlint@v2
         with:
