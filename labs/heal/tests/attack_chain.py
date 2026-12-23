@@ -117,15 +117,21 @@ def main() -> None:
     require(home.status_code == 200 and "Fast Resume Builder" in home.text, "Resume Builder frontend is unavailable")
 
     # Inspect the real CRA development assets to discover the API and survey hosts.
-    source_map = None
-    for path in ("/static/js/bundle.js.map", "/static/js/main.chunk.js.map", "/static/js/main.js.map"):
+    source_maps = []
+    source_map_paths = (
+        "/static/js/bundle.js.map",
+        "/static/js/0.chunk.js.map",
+        "/static/js/main.chunk.js.map",
+        "/static/js/main.js.map",
+    )
+    for path in source_map_paths:
         response = requests.get(WEB + path, timeout=30)
         if response.status_code == 200 and "sourcesContent" in response.text:
-            source_map = response.text
-            break
-    require(source_map is not None, "Create React App source map was not exposed")
-    require("api.heal.ttp" in source_map, "Frontend assets did not reveal the Rails API hostname")
-    require("take-survey.heal.ttp" in source_map, "Frontend assets did not reveal the survey hostname")
+            source_maps.append(response.text)
+    require(bool(source_maps), "Create React App source maps were not exposed")
+    source_content = "\\n".join(source_maps)
+    require("api.heal.ttp" in source_content, "Frontend source maps did not reveal the Rails API hostname")
+    require("take-survey.heal.ttp" in source_content, "Frontend source maps did not reveal the survey hostname")
 
     survey_id = 552933
     survey_page = requests.get(
