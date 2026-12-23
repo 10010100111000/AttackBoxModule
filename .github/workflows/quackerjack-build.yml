@@ -8,6 +8,12 @@ on:
     paths:
       - "labs/quackerjack/**"
       - "catalog/lab-images.json"
+      - "catalog/web-curriculum.json"
+      - "catalog/web-competencies.json"
+      - "scripts/validate_web_curriculum.py"
+      - "scripts/generate_lab_skill_coverage.py"
+      - "docs/LAB_SKILL_COVERAGE.md"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
       - ".github/workflows/quackerjack-build.yml"
   workflow_dispatch:
 
