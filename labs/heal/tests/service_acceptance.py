@@ -88,12 +88,12 @@ def main():
     question_count = run(
         "docker", "exec", CONTAINER, "runuser", "-u", "postgres", "--", "psql", "-XAt",
         "-d", "survey", "-c",
-        "SELECT COUNT(*) FROM lime_questions WHERE sid=552933 AND language='en';",
+        "SELECT COUNT(*) FROM lime_questions WHERE sid=552933;",
     )
     original_question = run(
         "docker", "exec", CONTAINER, "runuser", "-u", "postgres", "--", "psql", "-XAt",
         "-d", "survey", "-c",
-        "SELECT COUNT(*) FROM lime_questions WHERE sid=552933 AND gid=2 AND qid=2 AND language='en' AND type='X' AND question='What features can we add more to make the webapp more usable by its users?';",
+        "SELECT COUNT(*) FROM lime_questions q JOIN lime_question_l10ns ql ON ql.qid=q.qid WHERE q.sid=552933 AND q.gid=2 AND q.qid=2 AND q.type='X' AND ql.language='en' AND ql.question='What features can we add more to make the webapp more usable by its users?';",
     )
     require(question_count == "1" and original_question == "1",
             "LimeSurvey does not contain the original single display-only question")
