@@ -116,7 +116,7 @@ def main() -> None:
     require("Archived maintenance review" in seed_sql and "Migration Review" in seed_sql, "archived and visible event fixtures")
     require("INSERT INTO Events_Tags" in seed_sql, "removetag SQLi tag fixture")
     require("INSERT INTO Event_Data" in seed_sql, "hidden event-data Web Flag")
-    require("VALUES (999999, NULL, NULL" in seed_sql, "orphan Event_Data Web Flag")
+    require("VALUES (999999, 1, 1" in seed_sql, "orphan Event_Data Web Flag")
     user_seed = seed_sql.split("INSERT INTO Users", 1)[1].split("INSERT INTO Monitors", 1)[0]
     require(user_seed.count("  0,\n  0,\n  ''") == 2, "API disabled for added users")
     require("`APIEnabled` = 0" in seed_sql, "API disabled for admin")
