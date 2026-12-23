@@ -589,7 +589,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | LDAP | LDAP/TCP | Root DSE、Search Scope、匿名 SSHA 暴露、认证读取受保护 description | 多阶段 E2E 通过（CI #51110071949） |
 | MariaDB | MySQL protocol/TCP | 应用配置表、MySQL native hash、独立财务库双 Flag | 多阶段 E2E 通过（CI #51121296178） |
 | PostgreSQL | PostgreSQL protocol/TCP | MD5 凭据审计、finance Schema 双角色授权与双 Flag | 多阶段 E2E 通过（CI #51123777069） |
-| Telnet | Telnet/TCP | IAC 协商、Hydra 凭据审计、明文认证抓包、失败响应、只读维护文件 | 多阶段实现中，E2E 待验收 |
+| Telnet | Telnet/TCP | IAC 协商、有限凭据审计、失败响应、成功登录、只读维护文件 | 多阶段实现中，E2E 待验收 |
 | RSH | RSH/TCP | support 账户 Home 文件内容 | 通过 |
 | Finger | Finger/TCP | operator 用户资料响应 | 通过 |
 | RADIUS | RADIUS/UDP | shared secret 与用户口令区分、Access-Accept/Reject、Reply-Message、Filter-Id、Session-Timeout | 多阶段实现中，E2E 待验收 |
@@ -706,7 +706,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 | LDAP | Root DSE、Base/One/Subtree Search、过滤器、objectClass、匿名读取 SSHA、Hashcat mode 111、认证读取受保护属性 | 多阶段实现已通过 E2E | Root DSE、namingContexts、Search Scope、属性选择、SSHA 格式、匿名/认证 ACL 差异 |
 | MariaDB | VERSION、SHOW DATABASES/TABLES、DESCRIBE、information_schema、MySQL native hash mode 300、双账户权限边界 | 多阶段 E2E 已通过 | Schema/Table/Column 枚举、配置凭据分析、离线破解、独立数据库授权和只读验证 |
 | PostgreSQL | Database/Schema/Table/Role 枚举、pg_roles/pg_authid 边界、MD5 mode 12、finance Schema 只读角色 | 多阶段 E2E 已通过 | `\\l`、`\\dn`、`\\dt`、`\\du`、`information_schema`、`pg_catalog`、角色与对象权限；理解数据库/Schema/Table 层级 |
-| Telnet | Nmap 服务识别、IAC 协商、Hydra 有限口令审计、Login incorrect、tcpdump 明文凭据捕获、只读文件读取 | 多阶段实现中，E2E 待验收 | 比较 Telnet 与 SSH 的会话保护差异；确认认证失败、真实明文口令载荷和登录后的文件/目录权限 |
+| Telnet | Nmap 服务识别、IAC 协商、Expect 有限口令审计、Login incorrect、成功登录、只读文件读取 | 多阶段实现中，E2E 待验收 | 验证认证成功/失败、读取维护记录及文件/目录权限 |
 | RSH | 基于 .rhosts 信任执行远程命令 | 有特色但缺解释 | 远端/本地用户名映射、来源主机信任、保留源端口、.rhosts 权限与信任范围；区分 RSH 与 SSH，不把 rlogin/rexec 当作已实现功能 |
 | Finger | 用户列表与单用户资料查询 | 基础路径有了 | 短格式/详细查询、用户存在与不存在的响应差异、公开资料泄露边界；理解 Finger 查询格式 |
 | RADIUS | PAP Access-Request、Access-Accept/Reject、shared secret 与用户凭据区分、Reply-Message、Service-Type、Filter-Id、Session-Timeout | 多阶段实现中，E2E 待验收 | 正确/错误用户凭据、未知账户、错误客户端共享密钥的响应边界；解析响应属性并理解 UDP 认证流程 |
@@ -924,7 +924,7 @@ SSH 继续使用 Debian Bookworm OpenSSH，不替换为模拟服务。服务器�
 
 Telnet 继续使用 Debian Bookworm 的 inetutils `telnetd`，由 `openbsd-inetd` 监听 TCP 23，不用自制 TCP 服务模拟登录流程。目标账户 `pi` 使用有限常见字典可审计的口令；E2E 先通过 Nmap 识别服务，再读取连接初始阶段的 IAC 选项协商，使用 Expect 按真实 login/Password 提示逐个验证小型候选字典，避免 Hydra Telnet 模块与 inetutils telnetd 的 IAC/终端协商不兼容，并验证错误密码时 Linux 登录程序返回 `Login incorrect`。
 
-成功登录后，E2E 通过 `tcpdump` 在隔离攻击容器的网络接口抓取 TCP 23 会话，直接检查载荷中是否出现账户名与口令，证明 Telnet 认证信息未加密传输。维护记录保留在 `/home/pi/telnet-note.txt`；Home 目录和文件分别由 `root:pi` 所有、权限 `0750` 与 `0440`。账户能够进入 Home 并读取 Flag，但不能修改记录或在 Home 中创建文件。Challenge 增加 6 个协议/认证/权限 Question，保留原有 Telnet Flag；Flag 已存在于 Manifest `1.4.0`，本次不变更 Flag 值。
+成功登录后，E2E 读取 `/home/pi/telnet-note.txt` 并检查实际文件权限。维护记录由 `root:pi` 所有、权限 `0440`；Home 目录由 `root:pi` 所有、权限 `0750`。账户能够进入 Home 并读取 Flag，但不能修改记录或在 Home 中创建文件。Challenge 增加 6 个协议/认证/权限 Question，保留原有 Telnet Flag；Flag 已存在于 Manifest `1.4.0`，本次不变更 Flag 值。
 
 ### RADIUS 多阶段练习（第十八项实现，E2E 待验收）
 

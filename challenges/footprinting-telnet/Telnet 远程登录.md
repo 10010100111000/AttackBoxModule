@@ -2,7 +2,7 @@
 category: Linux Fundamentals
 level: easy
 lab: footprinting
-summary: 审计遗留 Telnet 服务的协议协商、明文认证、账户访问与文件权限边界。
+summary: 审计遗留 Telnet 服务的协议协商、账户认证、远程访问与文件权限边界。
 tags:
   - Telnet
   - Credential Auditing
@@ -12,7 +12,7 @@ tags:
 
 Northstar 的一台旧式维护主机仍然开放 Telnet。运维团队希望确认该服务实际提供的协议能力、账户认证策略，以及登录后的资料访问范围。
 
-从外部识别 Telnet 服务，观察连接建立时的协议协商，并使用有限的常见密码候选审计维护账户。登录成功后，检查会话中传输的认证信息、维护资料和目录权限。不要对无关服务进行大规模尝试。
+从外部识别 Telnet 服务，观察连接建立时的协议协商，并使用有限的常见密码候选审计维护账户。登录成功后，读取维护资料并检查文件与 Home 目录的实际权限。不要对无关服务进行大规模尝试。
 
 ~~~quiz
 title: Telnet 服务识别
@@ -42,11 +42,11 @@ match: trim
 ~~~
 
 ~~~quiz
-title: 明文认证口令
+title: Telnet 默认端口
 kind: question
-prompt: 在 Telnet 会话抓包中，维护账户 pi 的登录口令是什么？
-answer: "1234567"
-hint: Telnet 不会加密会话内容。检查 TCP 23 会话的载荷，而不是只看终端回显。
+prompt: Telnet 服务默认使用的 TCP 端口号是什么？
+answer: "23"
+hint: 使用 Nmap 确认服务监听的端口。
 match: trim
 ~~~
 
@@ -73,6 +73,6 @@ title: Telnet 维护标记
 kind: flag
 prompt: 提交你通过 Telnet 会话读取的完整标记值。
 answer: "TTP{footprinting_telnet_4f82b9}"
-hint: 先识别服务并观察认证协商，再进行有限的凭据审计；登录后读取维护记录。
+hint: 先识别服务并观察认证协商，再进行有限的凭据审计；登录后读取维护记录并检查权限。
 match: trim
 ~~~
