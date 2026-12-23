@@ -2188,9 +2188,15 @@
       "slug": "htb-cozyhosting",
       "path": "labs/htb-cozyhosting",
       "dockerfile": "labs/htb-cozyhosting/Dockerfile",
-      "status": "unpublished",
+      "status": "versioned",
       "image_migration_status": "pending",
-      "published_image_history": []
+      "published_image_history": [],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:htb-cozyhosting-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:htb-cozyhosting-sha-b3e270d06362",
+      "published_commit": "b3e270d06362805e8915ac3be7a5701ac17a885c",
+      "published_image_digest": "sha256:35a750a3e33057767bf4472d6c6e1eab398be6a7a8cea09d970092c3761ab754",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51295646295"
     }
   ]
 }
