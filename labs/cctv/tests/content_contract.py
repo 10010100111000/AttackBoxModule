@@ -117,6 +117,7 @@ def main() -> None:
     require("INSERT INTO Events_Tags" in seed_sql, "removetag SQLi tag fixture")
     require("INSERT INTO Event_Data" in seed_sql, "hidden event-data Web Flag")
     require("`Groups` = 'Edit'" in seed_sql, "quoted MySQL reserved user column")
+    require("`Monitors`, `Groups`, `Devices`" in seed_sql, "quoted user insert columns")
 
     seed_motion = read("labs/cctv/scripts/seed-motioneye.py")
     require('"picture_output": False' in seed_motion and '"picture_output_motion": False' in seed_motion and '"@manual_snapshots": True' in seed_motion, "manual snapshot mode")
@@ -128,6 +129,8 @@ def main() -> None:
     require("[program:protocol-server]" in supervisor and "[program:protocol-client]" in supervisor, "live protocol peers")
     require("[program:motioneye]" in supervisor and "[program:camera-publisher]" in supervisor, "live camera services")
     require("cctv-zoneminder-runner" in supervisor, "ZoneMinder waits for database initialization")
+    healthcheck = read("labs/cctv/scripts/healthcheck.sh")
+    require("db-initialized" in healthcheck and "zm.Users" in healthcheck, "database seed health gate")
 
     source = json.loads((LAB / "source-lock.json").read_text(encoding="utf-8"))
     require(source["components"]["zoneminder"]["version"] == "1.37.63", "ZoneMinder source lock")
