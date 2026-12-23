@@ -5,13 +5,25 @@ on:
     branches:
       - lab/htb-mango
     paths:
-      - "labs/htb-mango/**"
+      - "labs/htb-mango/Dockerfile"
+      - "labs/htb-mango/app/**"
+      - "labs/htb-mango/config/**"
+      - "labs/htb-mango/database/**"
+      - "labs/htb-mango/scripts/**"
+      - "labs/htb-mango/flags/user.txt"
+      - "labs/htb-mango/flags/root.txt"
       - ".github/workflows/mango-build-smoke.yml"
   pull_request:
     branches:
       - main
     paths:
-      - "labs/htb-mango/**"
+      - "labs/htb-mango/Dockerfile"
+      - "labs/htb-mango/app/**"
+      - "labs/htb-mango/config/**"
+      - "labs/htb-mango/database/**"
+      - "labs/htb-mango/scripts/**"
+      - "labs/htb-mango/flags/user.txt"
+      - "labs/htb-mango/flags/root.txt"
       - ".github/workflows/mango-build-smoke.yml"
   workflow_dispatch:
 
