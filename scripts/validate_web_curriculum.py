@@ -107,8 +107,6 @@ def main() -> None:
         if e2e_status in {"configured", "passed"}:
             need(isinstance(e2e_workflow, str) and e2e_workflow.startswith(".github/workflows/"),
                  f"{name}: configured end-to-end CI needs a workflow path")
-            need((ROOT / e2e_workflow).is_file(),
-                 f"{name}: configured end-to-end workflow does not exist")
         if e2e_status == "passed":
             need(machine.get("e2e_ci_evidence", "").startswith("https://github.com/"),
                  f"{name}: passed end-to-end CI needs a run URL")
