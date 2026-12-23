@@ -40,6 +40,7 @@ jobs:
           sh -n labs/pandora/scripts/healthcheck.sh
           bash -n labs/pandora/scripts/healthcheck.sh
           bash -n labs/pandora/tests/foundation_smoke.sh
+          bash -n labs/pandora/tests/attack_chain_e2e.sh
           bash -n labs/pandora/tests/component_versions.sh
       - name: Build and verify the single-container foundation
         shell: bash
@@ -47,7 +48,7 @@ jobs:
           set -euo pipefail
           trap 'docker logs pandora-ci || true; docker rm -f pandora-ci >/dev/null 2>&1 || true' EXIT
           docker build --pull -t pandora-lab:foundation labs/pandora
-          docker run -d --name pandora-ci --cap-add=SETUID --cap-add=SETGID --cap-add=DAC_READ_SEARCH --cap-add=SYS_NICE -p 127.0.0.1:18080:80 -p 127.0.0.1:12222:22 pandora-lab:foundation
+          docker run -d --name pandora-ci --cap-add=SETUID --cap-add=SETGID --cap-add=DAC_READ_SEARCH --cap-add=SYS_NICE -p 127.0.0.1:18080:80 -p 127.0.0.1:12222:22 -p 127.0.0.1:1161:161/udp pandora-lab:foundation
           for attempt in $(seq 1 180); do
             state="$(docker inspect --format '{{.State.Status}}' pandora-ci)"
             health="$(docker inspect --format '{{.State.Health.Status}}' pandora-ci)"
@@ -63,8 +64,9 @@ jobs:
           test "$(docker inspect --format '{{.State.Health.Status}}' pandora-ci)" = healthy
           docker exec -i pandora-ci bash -s < labs/pandora/tests/component_versions.sh
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends sshpass
+          sudo apt-get install -y --no-install-recommends sshpass snmp
           bash labs/pandora/tests/foundation_smoke.sh pandora-ci
+          bash labs/pandora/tests/attack_chain_e2e.sh pandora-ci
           mkdir -p "$RUNNER_TEMP"
           if ! docker run --rm --init --ipc=host --network container:pandora-ci -v "$GITHUB_WORKSPACE/labs/pandora/tests:/tests:ro" -v "$RUNNER_TEMP:/artifacts" mcr.microsoft.com/playwright/python:v1.50.0-noble bash -lc "python -m pip install --disable-pip-version-check playwright==1.50.0 && python /tests/browser_acceptance.py"; then
             echo '--- Pandora Console application log ---'
