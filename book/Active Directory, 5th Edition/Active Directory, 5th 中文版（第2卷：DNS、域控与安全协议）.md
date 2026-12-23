@@ -1005,7 +1005,7 @@ AD DS 会在内存中保存当前 VMGenID，并将其记录在该域控制器计
 
 克隆配置文件包含将应用于克隆的唯一标识元素，例如计算机名、IP 地址和其他网络信息。配置文件中未提供的任何信息都将在克隆首次启动期间动态生成。例如，如果未指定 IP 信息，将使用 DHCP。如果未指定计算机名，将动态生成一个名称。
 
-> **注意**：动态生成的计算机名格式为源域控制器( Domain Controller ,DC)名称的前八个字符,后跟 *–CL####*。最后四位数字的范围为 0001 至 9999。在克隆授权期间,PDC 仿真器将选取一个可用编号来唯一命名克隆。
+未在配置文件中指定计算机名时，AD DS 使用源 DC 名称的前八个字符，加上 `-CL####` 生成克隆名称。`####` 为 `0001` 至 `9999` 之间的编号，由 PDC Emulator 在克隆授权过程中分配。
 
 如果提供像这样的空白配置文件,那么 AD 将在启动时动态生成所有必要参数:
 
@@ -1021,7 +1021,7 @@ AD DS 会在内存中保存当前 VMGenID，并将其记录在该域控制器计
 
 | 名称                  | 描述                                                  |
 | --------------------- | ------------------------------------------------------------ |
-| `Path`                | 指示在何处创建 *DCCloneConfig.xml* 文件的路径。如果未指定此参数,该文件将创建在 *DSA 工作目录*文件夹中(通常为存储 *ntds.dit* 文件的位置)。 |
+| `Path`                | 指定 *DCCloneConfig.xml* 的输出路径。未指定时，文件写入源 DC 的 DSA 工作目录，即 `ntds.dit` 所在目录。 |
 | `CloneComputerName`   | 克隆的域控制器的名称。                    |
 | `SiteName`            | 放置克隆的域控制器的 AD 站点。                    |
 | `IPv4Address`         | 分配给克隆的静态 IPv4 地址。                      |
@@ -1034,7 +1034,7 @@ AD DS 会在内存中保存当前 VMGenID，并将其记录在该域控制器计
 | `Static` | 指示克隆配置中指定的 TCP/IP 设置采用静态还是动态配置。只有在所选参数集需要静态地址设置时才使用；例如动态 IPv4 配置可以单独指定 `IPv4DNSResolver` 而不带 `-Static`。 |
 | `Offline`             | 指示 cmdlet 针对离线克隆介质或离线源生成配置文件。此模式不会在当前管理机上执行源 DC 的在线先决条件检查；不能将其理解为跳过克隆所需的所有安全检查。 |
 
-> **注意**：在域控制器( Domain Controller ,DC)克隆配置文件中，无法指定静态 IPv6 地址。
+DC 克隆配置文件支持 IPv4 静态地址设置，不支持指定静态 IPv6 地址。
 
 可以将 DC 克隆配置文件(*DCCloneConfig.xml*)放置在三个位置。选择哪个位置取决于您对克隆功能的使用方式以及部署策略。这些位置按顺序依次为：
 
@@ -1050,23 +1050,23 @@ AD DS 会在内存中保存当前 VMGenID，并将其记录在该域控制器计
 >
 > 因此，不能把 `DCCloneConfig.xml` 的三处搜索位置直接套用到自定义允许列表。参见 [Microsoft Learn：Virtualized Domain Controller Deployment and Configuration](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-deployment-and-configuration)。
 
-如果您是按需临时克隆 DC，或者只是想使用空白或通用的克隆配置文件，那么您很可能应选择上面列出的第一个或第二个位置。如果您要从同一源克隆大量 DC，并且希望为每个 DC 使用特定配置，那么您可能需要考虑第三个选项。这样，您可以为每个克隆 DC 创建自定义虚拟软盘( Virtual Floppy Disk ,VFD)文件，其中 *DCCloneConfig.xml* 文件包含该克隆的特定配置设置，然后在首次启动时装载该 VFD 文件。或者，您也可以在首次启动之前装载克隆的 VHD 文件(例如，使用 Hyper-V PowerShell cmdlet *Mount-VHD*)，并将 *DCCloneConfig.xml* 文件注入到第一个或第二个位置。
+单台或少量克隆 DC 使用 DSA 工作目录或 `%windir%\NTDS` 保存 `DCCloneConfig.xml`。批量克隆且每台 DC 使用独立配置时，将配置文件放在可移动介质根目录，并为每台虚拟机挂载对应的虚拟软盘（Virtual Floppy Disk，VFD）。部署流程也可以在首次启动前挂载克隆 VHD，通过 `Mount-VHD` 将配置文件复制到 DSA 工作目录或 `%windir%\NTDS`。
 
-> **注意**：您也可以在 Windows 资源管理器中手动装载和卸载 VHD 文件。选择该 VHD 文件，然后在“光盘映像工具”上下文功能区选项卡上单击“装载”，如图 9-14所示。完成后，选择已装载的驱动器，然后在功能区上单击“弹出”。
+Windows 资源管理器也可以装载和卸载 VHD。选择 VHD 文件，在“光盘映像工具”功能区单击“装载”；完成文件复制后，选择已装载的驱动器并单击“弹出”，如图 9-14 所示。
 
 ![Mounting a VHD with Windows Explorer](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663419.webp)
 
 图 9-14. 使用 Windows 资源管理器装载 VHD
 
-除了 *DCCloneConfig.xml* 文件之外，Microsoft 还添加了另一项重要防护措施——克隆允许列表( Cloning Allow List )。Microsoft 识别出的实施克隆的风险之一是，要克隆的 DC 上的应用程序或服务(例如备份代理或防病毒软件)可能不支持克隆。为缓解此问题，您必须在 *CustomDCCloneAllowList.xml* 文件中指定这些应用程序和服务，从而明确告知 Active Directory：可以克隆安装了 Windows 基本功能之外的应用程序和服务的 DC。
+除 `DCCloneConfig.xml` 外，虚拟 DC 克隆还使用克隆允许列表（Cloning Allow List）检查源 DC 上安装的应用程序和服务。备份代理、防病毒软件及其他第三方服务必须通过克隆兼容性检查；允许克隆的非系统组件应写入 `CustomDCCloneAllowList.xml`。AD DS 只会在默认允许列表和自定义允许列表均认可源 DC 的应用程序与服务时继续克隆。
 
-> **注意**：你可能想知道克隆对 Windows 本身有何影响。克隆域控制器(Domain Controller,DC)时,在首次启动期间,它会运行 *sysprep* 进程的精简版本(该进程在克隆传统服务器或工作站时用于移除源 DC 特有的标识信息)。
+克隆 DC 首次启动时会运行精简版 *sysprep*，移除源服务器特有的 Windows 标识信息，并为克隆实例生成独立的计算机身份。
 
 你可以通过查看 `%windir%\system32\DefaultDCCloneAllowList.xml`，了解系统默认允许的应用程序和服务，以及相关的克隆处理组件。
 
-首先，在将要克隆的 DC 上运行 `Get-ADDCCloningExcludedApplicationList`。该 cmdlet 会检查已安装的服务和应用程序，并列出可能影响克隆的项目。移除不兼容的软件，或确认其支持克隆后，再使用 `-GenerateXML` 和 `-Path` 参数生成自定义允许列表文件 `CustomDCCloneAllowList.xml`。
+首先，在源 DC 上运行 `Get-ADDCCloningExcludedApplicationList`，检查已安装的服务和应用程序。卸载不兼容的软件；通过兼容性测试的软件则写入自定义允许列表。随后使用 `-GenerateXML` 和 `-Path` 生成 `CustomDCCloneAllowList.xml`。
 
-> **注意**：虽然可以手动编辑 *DCCloneConfig.xml* 和 *CustomDCCloneAllowList.xml* 文件,但你必须格外小心,不要使 XML 失效。如果 XML 失效,克隆过程将失败。
+`DCCloneConfig.xml` 和 `CustomDCCloneAllowList.xml` 必须符合各自的 XML 架构。XML 格式错误或字段值无效时，AD DS 会终止克隆流程。
 
 最后一步是,你必须将源 DC 的计算机帐户添加到 Active Directory 中的可克隆域控制器组。这将授予源 DC 克隆自身的权限。
 
@@ -1074,11 +1074,11 @@ AD DS 会在内存中保存当前 VMGenID，并将其记录在该域控制器计
 
 ##### DC 克隆过程
 
-完成先决条件步骤、复制虚拟硬盘文件、创建配置文件,并首次启动克隆的虚拟机后,Active Directory 的克隆过程将开始。此过程涉及多个步骤。许多步骤都具有故障保护流程,以确保在发生故障时,域控制器会重新启动进入目录服务还原模式( Directory Services Restore Mode ,DSRM),从而使故障不会对环境产生负面影响。
+完成克隆先决条件、复制虚拟硬盘并放置配置文件后，首次启动克隆虚拟机即开始 AD DS 克隆流程。每个关键阶段都会执行配置、权限和兼容性检查；检查失败时，服务器进入目录服务还原模式（Directory Services Restore Mode，DSRM），不会以未完成的克隆身份加入域。
 
-在启动期间,Active Directory 将首先检查 VM Gen ID 是否已更改。如果 VM Gen ID 已更改,则 Active Directory 便知道发生了某些情况。根据 *DCCloneConfig.xml* 文件是否存在,Active Directory 便知道需要开始克隆过程。
+克隆虚拟机首次启动时，AD DS 比较当前 VMGenID 与源 DC 保存的 VMGenID，并检查 `DCCloneConfig.xml`。VMGenID 已变化且配置文件存在时，AD DS 启动克隆流程；缺少任一条件时，不会按虚拟 DC 克隆流程继续。
 
-> **注意**：如果发现 `DCCloneConfig.xml`，但 Hypervisor 未提供 VM-Generation ID，AD DS 会记录事件 2175，说明克隆配置文件位于不受支持的平台上，克隆流程不能继续。不要将其与源 DC 在复制虚拟磁盘后重新启动、但 VMGenID 尚未变化的情形混为一谈：这种情况下会记录事件 2178，并尝试重命名 `DCCloneConfig.xml`（成功时记录事件 2176），以阻止源 DC 把自己误当成克隆机。事件 2175 是不受支持平台错误；事件 2176/2178 是识别源 DC 的信息事件。参见 [Microsoft Learn：虚拟化域控制器疑难解答](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/virtual-dc/virtualized-domain-controller-troubleshooting)。
+克隆配置文件存在但 Hypervisor 未提供 VMGenID 时，AD DS 记录事件 2175，并终止克隆流程。源 DC 在复制虚拟磁盘后重新启动、但 VMGenID 未变化时，AD DS 记录事件 2178，并尝试重命名 `DCCloneConfig.xml`；重命名成功时记录事件 2176。该处理阻止源 DC 将自身误识别为克隆实例。参见 [Microsoft Learn：虚拟化域控制器疑难解答](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/virtual-dc/virtualized-domain-controller-troubleshooting)。
 
 首先，Active Directory 完成虚拟化安全还原( Virtualization Safe Restore )一节中描述的所有步骤。接着，克隆过程开始。Active Directory 执行以下步骤来完成克隆过程：
 
@@ -1163,7 +1163,7 @@ AD DS 会在内存中保存当前 VMGenID，并将其记录在该域控制器计
 
 7. 启动 *COHO-PAR-ADC01*。如果您观察启动过程，将会看到克隆过程正在执行，类似于图 9-15 和图 9-16 所示。
 
-启动过程完成后，您将获得一个功能完备的克隆域控制器，可随时响应客户端请求。
+克隆流程结束并重新启动后，新的 DC 已拥有独立的计算机身份和目录对象。投入客户端服务前，应验证 DNS 注册、SYSVOL/NETLOGON 共享、AD 复制、GC/DNS 角色及事件日志。
 
 ![Abbreviated sysprep during domain controller cloning](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663420.webp)
 
