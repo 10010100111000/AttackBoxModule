@@ -9,17 +9,17 @@ $submittedCode = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $submittedCode = isset($_POST['code']) && is_scalar($_POST['code']) ? trim((string) $_POST['code']) : '';
-    if ($submittedCode == $legacyCoupon['code']) {
+    $standard = $coupons['standard'] ?? ['code' => 'NORTHSTAR10', 'discount_percent' => 10, 'label' => 'Northstar promotion'];
+
+    if (hash_equals((string) $standard['code'], $submittedCode)) {
+        $applied = true;
+        $message = $standard['label'] . ' applied: ' . (int) $standard['discount_percent'] . '% off.';
+    } elseif ($submittedCode == $legacyCoupon['code']) {
+        // Intentionally retain loose comparison for the PHP 7.4 type-juggling lesson.
         $applied = true;
         $message = $legacyCoupon['label'] . ' applied: ' . (int) $legacyCoupon['discount_percent'] . '% off.';
     } else {
-        $standard = $coupons['standard'] ?? ['code' => 'NORTHSTAR10', 'discount_percent' => 10, 'label' => 'Northstar promotion'];
-        if (hash_equals((string) $standard['code'], $submittedCode)) {
-            $applied = true;
-            $message = $standard['label'] . ' applied: ' . (int) $standard['discount_percent'] . '% off.';
-        } else {
-            $message = 'That promotion code could not be applied.';
-        }
+        $message = 'That promotion code could not be applied.';
     }
 }
 
