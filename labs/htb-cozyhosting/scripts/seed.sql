@@ -22,10 +22,18 @@ CREATE TABLE IF NOT EXISTS SPRING_SESSION_ATTRIBUTES (
         REFERENCES SPRING_SESSION(PRIMARY_ID) ON DELETE CASCADE
 );
 
+DO $$
+BEGIN
+    CREATE TYPE role AS ENUM ('User', 'Admin');
+EXCEPTION
+    WHEN duplicate_object THEN NULL;
+END
+$$;
+
 CREATE TABLE IF NOT EXISTS users (
-    name VARCHAR(80) PRIMARY KEY,
-    password VARCHAR(120) NOT NULL,
-    role VARCHAR(32) NOT NULL
+    name VARCHAR(50) PRIMARY KEY,
+    password VARCHAR(100) NOT NULL,
+    role role
 );
 
 INSERT INTO users (name, password, role) VALUES
@@ -36,21 +44,20 @@ SET password = EXCLUDED.password, role = EXCLUDED.role;
 
 CREATE TABLE IF NOT EXISTS hosts (
     id BIGSERIAL PRIMARY KEY,
-    hostname VARCHAR(255) NOT NULL UNIQUE,
-    username VARCHAR(80) NOT NULL,
-    status VARCHAR(32) NOT NULL DEFAULT 'Pending',
-    maintenance_note TEXT NOT NULL DEFAULT '',
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+    hostname VARCHAR(255) NOT NULL,
+    username VARCHAR(50) NOT NULL REFERENCES users(name),
+    maintenance_note TEXT NOT NULL DEFAULT ''
 );
 
-INSERT INTO hosts (hostname, username, status, maintenance_note)
-VALUES (
-    'patch-node-01',
-    'deploy',
-    'Scheduled',
-    'Maintenance window approved. Verification reference: TTP{cozyweb4r7m2q5xk}'
-)
-ON CONFLICT (hostname) DO UPDATE
-SET username = EXCLUDED.username,
-    status = EXCLUDED.status,
-    maintenance_note = EXCLUDED.maintenance_note;
+INSERT INTO hosts (hostname, username, maintenance_note)
+SELECT
+    'localhost',
+    'kanderson',
+    'Maintenance reference: TTP{cozyweb4r7m2q5xk}'
+WHERE NOT EXISTS (
+    SELECT 1 FROM hosts WHERE hostname = 'localhost' AND username = 'kanderson'
+);
+
+UPDATE hosts
+SET maintenance_note = 'Maintenance reference: TTP{cozyweb4r7m2q5xk}'
+WHERE hostname = 'localhost' AND username = 'kanderson';
