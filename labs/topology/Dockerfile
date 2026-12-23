@@ -5,7 +5,7 @@ RUN set -eux; \
     apt-get install -y --no-install-recommends apache2 libapache2-mod-php php-cli imagemagick ghostscript e2fsprogs texlive-latex-extra texlive-fonts-recommended gnuplot-nox net-tools cron ca-certificates curl tini procps; \
     sed -i 's/^deb /deb [snapshot=yes] /' /etc/apt/sources.list; \
     apt-get update --snapshot 20230610T000000Z; \
-    apt-get install -y --no-install-recommends \
+    apt-get --snapshot 20230610T000000Z install -y --no-install-recommends \
       openssh-server=1:8.2p1-4ubuntu0.7 \
       openssh-client=1:8.2p1-4ubuntu0.7 \
       openssh-sftp-server=1:8.2p1-4ubuntu0.7; \
