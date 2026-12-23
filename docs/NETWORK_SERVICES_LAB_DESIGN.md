@@ -1,6 +1,6 @@
 # Network Services / Footprinting Lab 设计基线
 
-> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP、IMAP、POP3、Redis、Memcached、rsync 十三项多阶段扩展均已通过完整 E2E（rsync CI #51270622171）。当前未合并 main、未发布镜像。
+> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP、IMAP、POP3、Redis、Memcached、rsync、TFTP 十四项多阶段扩展均已通过完整 E2E（TFTP CI #51273468283）。当前未合并 main、未发布镜像。
 > 暂定 Lab slug：`footprinting`
 > 目标分支：`feat/enterprise-footprinting`
 
@@ -578,7 +578,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | DNS | DNS/TCP+UDP | AXFR 区域中的 TXT 记录 | 通过 |
 | SMB | SMB/TCP | Guest 公共共享 + NTLM 离线破解后认证读取受限财务共享 | 多阶段 E2E 通过（CI #51107652020） |
 | rsync | rsync/TCP | public releases 模块、SHA-256 凭据审计、finance 认证归档双 Flag | 多阶段 E2E 通过（CI #51270622171） |
-| TFTP | TFTP/UDP | 配置文件内容 | 通过 |
+| TFTP | TFTP/UDP | octet RRQ 配置字段、missing-file ERROR 1、WRQ 拒绝 | 多阶段 E2E 通过（CI #51273468283） |
 | SNMP | SNMP/UDP | 标准 system 组 + NET-SNMP extend 双 Flag、只读 SET 边界 | 多阶段 E2E 通过（CI #51113199908） |
 | Redis | RESP/TCP | ACL 双用户、SHA-256 离线审计与双命名空间 Flag | 多阶段 E2E 通过（CI #51267473647） |
 | Memcached | Memcached/TCP | version/stats/items 与两个已知 Key 的双 Flag | 多阶段 E2E 通过（CI #51267473647） |
@@ -695,7 +695,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 | DNS | UDP/TCP A 查询、NS/SOA/MX/CNAME、递归 REFUSED、AXFR 双 TXT Flag | 多阶段 E2E 已通过 | 记录类型与字段解释、UDP/TCP 差异、权威/递归边界、AXFR 风险与区域内容分析 |
 | SMB | 服务器描述、共享枚举、Guest 公共共享、NTLM 备份下载、Hashcat 破解、认证访问受限共享 | 多阶段实现中，E2E 待验收 | Guest 与认证身份区别、共享级授权、NTLM 模式、文件下载、只读写入边界；使用 smbclient/smbmap 交叉确认 |
 | rsync | public/finance 模块枚举、发布文件下载、SHA-256 mode 1400、finance_ro 认证、只读写入边界 | 多阶段 E2E 已通过 | 模块列表与注释、部署材料分析、离线口令恢复、认证模块访问、文件下载和只读验证；区分 rsync daemon 与 rsync over SSH |
-| TFTP | 读取配置文件 | 有基本路径 | UDP 服务识别、RRQ 文件读取、传输模式、WRQ 写入是否被拒绝。TFTP 没有标准目录列表命令，不能要求学员用它枚举目录 |
+| TFTP | octet RRQ、配置字段、missing-file ERROR 1、对现有文件 WRQ 的权限拒绝 | 多阶段 E2E 已通过 | 通过已知 network.cfg 文件名独立起步；验证 UDP 读取、TFTP ERROR 响应与只读文件权限；不要求不存在的目录列表 |
 | SNMP | public community、sysLocation OID | 过窄 | snmpwalk 与 snmpget、sysDescr/sysName/sysContact、接口表、OID 树、community 与 SNMP 版本的关系 |
 | Redis | default 用户认证边界、audit/archive ACL、SCAN、TYPE、INFO、SHA-256 mode 1400、只读命名空间权限 | 多阶段 E2E 已通过 | PING/NOAUTH、INFO、SCAN、TYPE、GET、ACL 用户与 Key pattern、凭据恢复、NOPERM 与只读访问 |
 | Memcached | version、stats、stats items、VALUE/END 响应、两个已知 Key 的读取 | 多阶段 E2E 已通过 | 版本、curr_items、Slab item 统计、文本协议边界；不要求不存在的通用全键枚举 |
@@ -897,7 +897,18 @@ rsync 从匿名模块列表与单一文件名 Flag 扩展为公开发布模块�
 
 `finance` 模块使用 rsync daemon 原生 `auth users` 与受保护的 secrets file；公开模块仅提供审计所需的部署材料。两枚 Flag 分别位于 `releases/release-index.txt` 与 `finance/quarterly-archive.txt`。Challenge 包含 7 个 Question 和 2 枚独立 Flag。CI #51270622171 已从全新容器验证模块枚举、文件下载、SHA-256 mode 1400 离线恢复、认证读取和写入拒绝。目标容器约 293.7 MiB / 512 MiB、131 PIDs。
 
+### TFTP 多阶段练习（第十四项落地，已通过 E2E）
+
+TFTP 从单一配置文件读取扩展为真实 RRQ/WRQ 与错误响应验证：
+
+1. 使用 octet 模式通过 RRQ 下载题面提供的 `network.cfg`，读取 VLAN、DNS、NTP 和备份策略字段。
+2. 请求不存在的配置文件，验证 tftpd-hpa 返回 TFTP ERROR code 1（File not found）。
+3. 对现有 `network.cfg` 发起 WRQ，验证服务端因文件不可写而拒绝覆盖。
+4. 重新下载配置，确认被拒绝的 WRQ 没有改变原始内容。
+
+TFTP 没有标准目录列表命令，因此 Challenge 通过变更记录提供必要的文件名，不要求学员虚构目录枚举。靶机将配置文件设为 root 所有、0644，tftp 服务账户只能读取。tftpd-hpa 对文件系统写入权限拒绝返回 ERROR code 0 和 `Permission denied`；Challenge 按实际响应判题，不把它误写成 code 2。Challenge 包含 6 个 Question 和 1 枚 Flag。CI #51273468283 已从全新容器验证 octet RRQ、配置字段、missing-file ERROR 1、WRQ 拒绝与原文件完整性。
+
 ### 实施顺序
 
-FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP/IMAP/POP3、Redis、Memcached 与 rsync 多阶段样板均已通过 E2E。下一批继续补齐 TFTP 与 WebDAV 的协议操作、资源枚举和权限边界，再推进 SSH、Telnet、RADIUS、RSH、Finger、IRC。每一批先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
+FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP/IMAP/POP3、Redis、Memcached、rsync 与 TFTP 多阶段样板均已通过 E2E。下一批继续补齐 WebDAV 的 OPTIONS、PROPFIND、GET、PUT 和权限边界，再推进 SSH、Telnet、RADIUS、RSH、Finger、IRC。每一批先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
 
