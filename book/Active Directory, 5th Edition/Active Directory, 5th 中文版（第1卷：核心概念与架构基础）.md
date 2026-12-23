@@ -3531,9 +3531,9 @@ LDAP SearchRequest 中的属性列表（Attribute Selection）决定服务器尝
 
 - **`LDAP_SERVER_NOTIFICATION_OID` (1.2.840.113556.1.4.528)**
 
-  此控件用于注册异步目录更改通知。请求提交后，DC 不会立即返回最终结果；当搜索范围内的对象发生修改时，服务器会向客户端发送该对象的 SearchEntry 响应。需要注意，该控件的搜索筛选器受到限制，必须使用 `(objectClass=*)`；返回的属性是原请求指定的属性，不一定都是实际发生变化的属性。Base、One Level 和 Subtree 三种搜索范围均可使用该控件；但 Windows 2000 DC 对 Subtree 搜索还有额外限制，基点必须是 NC 根，Windows Server 2003 及更高版本则不再有此限制。客户端不再需要通知时，应发送 LDAP Abandon 终止请求。
+  此控件用于注册异步目录更改通知。请求提交后，DC 保持 LDAP 请求处于活动状态；搜索范围内的对象发生修改时，服务器向客户端发送该对象的 SearchEntry 响应。请求筛选器必须为 `(objectClass=*)`，响应属性列表沿用原请求指定的属性。Base、One Level 和 Subtree 三种搜索范围均可使用该控件；Windows 2000 DC 的 Subtree 请求必须以 NC 根为基点，Windows Server 2003 及更高版本取消了这一限制。客户端结束通知时，发送 LDAP Abandon 终止请求。
 
-这种通知是依赖当前 LDAP 连接的实时通知机制，不是持久化变更日志，也不提供可在断线后继续使用的同步 Cookie。连接中断期间发生的更改不会通过该通知自动补发。需要可靠地追踪断线期间的目录变更时，应使用 DirSync 等具有 Cookie 续传机制的同步方式，而不是仅依赖 Notification 控件。参见 [Microsoft Learn：LDAP_SERVER_NOTIFICATION_OID](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f14f3610-ee22-4d07-8a24-1bf1466cba5f)。
+Notification 控件依赖当前 LDAP 连接传递实时变更，不保存持久化变更日志，也不提供断线续传 Cookie。连接中断期间发生的更改不会由该控件补发。需要跨连接追踪目录变更时，使用带 Cookie 的 DirSync。参见 [Microsoft Learn：LDAP_SERVER_NOTIFICATION_OID](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f14f3610-ee22-4d07-8a24-1bf1466cba5f)。
 
 - **`LDAP_SERVER_RANGE_OPTION_OID` (1.2.840.113556.1.4.802)**
 
@@ -3545,13 +3545,13 @@ LDAP SearchRequest 中的属性列表（Attribute Selection）决定服务器尝
 
 - **`LDAP_SERVER_SEARCH_OPTIONS_OID` (1.2.840.113556.1.4.1340)**
 
-  此控件提供的一个重要功能标志称为*虚拟根（Phantom Root）*。启用后，DC 会在搜索基点之下，对自己承载的多个命名上下文副本执行搜索；即使搜索基点本身不是该 DC 上某个 NC 的根，也可以跨越其下属的 NC 副本。是否包含某个应用程序分区，取决于该分区的 DN 是否位于搜索基点之下，以及当前 DC 是否承载该分区副本；不能笼统地认为 Phantom Root 一定排除应用程序分区。
+  此控件提供的一个重要功能标志称为*虚拟根（Phantom Root）*。启用后，DC 会在搜索基点之下，对自己承载的多个命名上下文副本执行搜索；即使搜索基点本身不是该 DC 上某个 NC 的根，也可以跨越其下属的 NC 副本。应用程序分区只有在其 DN 位于搜索基点之下、且当前 DC 承载该分区副本时，才会参与搜索。
 
 Phantom Root 不等同于林范围的全局编录搜索，也不会自动联系其他 DC。若要跨域查找，通常应连接到 GC，并注意 GC 对其他域只保存部分属性集（PAS）。对于具有不连续 DNS 命名空间的多域林，应根据实际 NC 命名空间和 DC 承载的副本选择搜索基点。AdFind 可通过 `-pr` 开关启用 Phantom Root。该控件的协议行为见 [MS-ADTS：LDAP Extended Controls](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/3c5e87db-4728-4f29-b164-01dd7d7391ea)。
 
 - **`LDAP_SERVER_SHOW_DELETED_OID` (1.2.840.113556.1.4.417)**
 
-此控件要求 DC 在搜索结果中包含已删除对象和墓碑，但不包含已回收对象。若要同时查看已回收对象，还需要加入 `LDAP_SERVER_SHOW_RECYCLED_OID`（`1.2.840.113556.1.4.2064`）。已停用的链接值（例如指向已删除对象的成员关系）需要额外使用 `LDAP_SERVER_SHOW_DEACTIVATED_LINK_OID`（`1.2.840.113556.1.4.2065`）。该链接控件会让指向已删除对象的链接值参与筛选和返回；如果还要读取存储在已删除对象自身上的链接值，则需同时使用 Show Deleted 或 Show Recycled 控件。这三类信息的可见性不同，不能把“已删除对象”“墓碑”和“已回收对象”当作同一个生命周期状态。在 AdFind 中，`-showdel` 用于包含已删除对象和墓碑；`-showrecycled` 用于包含已回收对象；`-showdelobjlinks` 用于包含已停用的链接值。参见 [Show Deleted](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/4b8f2a0e-9ea6-4be3-b639-4b019948c568)、[Show Recycled](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/b96e43b0-2783-4597-b7a0-f3f3f458cbf6) 和 [Show Deactivated Link](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/059e33fc-c7af-451e-92a9-fcb33d828f0f)。
+此控件要求 DC 在搜索结果中包含已删除对象和墓碑，不包含已回收对象。要同时返回已回收对象，加入 `LDAP_SERVER_SHOW_RECYCLED_OID`（`1.2.840.113556.1.4.2064`）。`LDAP_SERVER_SHOW_DEACTIVATED_LINK_OID`（`1.2.840.113556.1.4.2065`）使已停用的链接值（例如指向已删除对象的成员关系）参与筛选和返回；读取已删除对象自身保存的链接值时，还需使用 Show Deleted 或 Show Recycled 控件。三个控件分别控制已删除对象/墓碑、已回收对象和已停用链接值。在 AdFind 中，`-showdel` 包含已删除对象和墓碑，`-showrecycled` 包含已回收对象，`-showdelobjlinks` 包含已停用的链接值。参见 [Show Deleted](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/4b8f2a0e-9ea6-4be3-b639-4b019948c568)、[Show Recycled](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/b96e43b0-2783-4597-b7a0-f3f3f458cbf6) 和 [Show Deactivated Link](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/059e33fc-c7af-451e-92a9-fcb33d828f0f)。
 
 - **`LDAP_SERVER_SORT_OID` (1.2.840.113556.1.4.473)**
 
