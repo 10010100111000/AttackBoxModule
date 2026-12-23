@@ -139,7 +139,6 @@ if [ -z "$nfs_host" ]; then
   exit 1
 fi
 echo "NFS RPC target resolved to $nfs_host"
-printf '%s %s\\n' "$nfs_host" "$HOST" >> /etc/hosts
 echo "RPC client diagnostics:"
 printf '%s\\n' '--- /etc/netconfig ---'
 if [ -r /etc/netconfig ]; then cat /etc/netconfig; else echo "missing /etc/netconfig"; fi
