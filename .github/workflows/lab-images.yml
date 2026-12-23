@@ -200,7 +200,6 @@ jobs:
       packages: write
     concurrency:
       group: lab-release-catalog-main
-      queue: max
       cancel-in-progress: false
     steps:
       - name: Checkout current main
