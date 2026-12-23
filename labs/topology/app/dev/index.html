@@ -1,19 +1,76 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Topology Group Development</title>
-</head>
-<body>
-  <h1>Topology Group Development</h1>
-  <p>Software projects maintained by the staff of the Miskatonic University Topology Group.</p>
-  <ul>
-    <li><a href="http://latex.topology.ttp/equation.php">LaTeX Equation Generator</a></li>
-    <li>PHPMyRefDB — journal citation management with BibTeX support.</li>
-    <li>TopoMisk — topology tools by L. Klein and V. Daisley.</li>
-    <li>PlotoTopo — legacy Gnuplot scripts for topology visualizations.</li>
-  </ul>
-  <p><a href="/verification.txt">Maintenance verification record</a></p>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Vajramani Daisley - Software Developer" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap" rel="stylesheet" />
+    <script src="https://kit.fontawesome.com/fa62c117c7.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="styles.css" />
+    <title>Vajramani Daisley</title>
+  </head>
+  <body class="light" id="top">
+    <header class="header center">
+      <h3><a href="/" class="link">VD.</a></h3>
+      <nav class="nav center">
+        <ul class="nav__list center">
+          <li class="nav__list-item"><a class="link link--nav" href="#projects">Projects</a></li>
+          <li class="nav__list-item"><a class="link link--nav" href="#skills">Skills</a></li>
+          <li class="nav__list-item"><a class="link link--nav" href="#contact">Contact</a></li>
+        </ul>
+        <button type="button" aria-label="toggle theme" class="btn btn--icon">
+          <i aria-hidden="true" id="btn-theme" class="fas fa-moon"></i>
+        </button>
+        <button type="button" aria-label="toggle navigation" class="btn btn--icon nav__hamburger">
+          <i aria-hidden="true" class="fas fa-bars"></i>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <div class="about center">
+        <h1>Hi, I am <span class="about__name">Vajramani Daisley.</span></h1>
+        <h2 class="about__role">Software Developer</h2>
+        <p class="about__desc">I develop software and tools for the Miskatonic University Topology Group.</p>
+        <div class="about__contact center">
+          <a href="mailto:vdaisley@topology.ttp"><span class="btn btn--outline">Contact</span></a>
+        </div>
+      </div>
+      <section id="projects" class="section projects">
+        <h2 class="section__title">Projects</h2>
+        <div class="projects__grid">
+          <div class="project">
+            <h3>PHPMyRefDB</h3>
+            <p class="project__description">A web application to manage journal citations, with BibTeX support. Currently in development.</p>
+          </div>
+          <div class="project">
+            <h3>TopoMisk</h3>
+            <p class="project__description">A topology tool suite by L. Klein and V. Daisley. Download link upon request.</p>
+          </div>
+          <div class="project">
+            <h3>PlotoTopo</h3>
+            <p class="project__description">A collection of Gnuplot scripts to aide in visualization of topoligical problems. Legacy, source code upon request.</p>
+          </div>
+        </div>
+      </section>
+      <section class="section skills" id="skills">
+        <h2 class="section__title">Skills</h2>
+        <ul class="skills__list">
+          <li class="skills__list-item btn btn--plain">PHP</li>
+          <li class="skills__list-item btn btn--plain">LaTeX</li>
+          <li class="skills__list-item btn btn--plain">Gnuplot</li>
+        </ul>
+      </section>
+      <section class="section contact center" id="contact">
+        <h2 class="section__title">Contact</h2>
+        <a href="mailto:vdaisley@topology.ttp"><span class="btn btn--outline">vdaisley@topology.ttp</span></a>
+      </section>
+    </main>
+    <footer class="footer"><span class="footer__link">Miskatonic University · Topology Group</span></footer>
+    <div class="scroll-container">
+      <div class="scroll-top"><a aria-label="Scroll up" href="#top"><i aria-hidden="true" class="fas fa-arrow-up"></i></a></div>
+    </div>
+    <script src="./script.js"></script>
+  </body>
 </html>

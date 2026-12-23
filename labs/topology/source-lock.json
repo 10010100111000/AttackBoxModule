@@ -63,6 +63,30 @@
       "commit": "bbc6f94fb39b8472669d7dd8375c9f82f230c6d9",
       "path": "posts/topology/index.html",
       "use": "Captured original homepage project descriptions, including the LaTeX Equation Generator, PHPMyRefDB, TopoMisk and PlotoTopo wording"
+    },
+    {
+      "repository": "rjshkhr/cleanfolio-minimal",
+      "commit": "f93959147928e9e3239db3d5f56e7570e3c6fedd",
+      "path": "index.html",
+      "use": "Original Cleanfolio Minimal portfolio template used as the base for the reconstructed dev virtual-host portfolio"
+    },
+    {
+      "repository": "rjshkhr/cleanfolio-minimal",
+      "commit": "f93959147928e9e3239db3d5f56e7570e3c6fedd",
+      "path": "styles.css",
+      "use": "Exact upstream stylesheet; its size and layout match the original dev website file listing"
+    },
+    {
+      "repository": "rjshkhr/cleanfolio-minimal",
+      "commit": "f93959147928e9e3239db3d5f56e7570e3c6fedd",
+      "path": "script.js",
+      "use": "Exact upstream theme, mobile navigation and scroll behavior script, matching the original captured script.js"
+    },
+    {
+      "repository": "rjshkhr/cleanfolio-minimal",
+      "commit": "f93959147928e9e3239db3d5f56e7570e3c6fedd",
+      "path": "LICENSE",
+      "use": "MIT license for the reused Cleanfolio Minimal template assets"
     }
   ],
   "observed_services": {
@@ -98,6 +122,7 @@
     "The entrypoint keeps umask 027 for the application process but launches cron under umask 022, so root-generated stats images remain readable by Apache as in the original service.",
     "Original directory listings show /var/www/html as www-data:www-data 0775 with regular files 0664; /var/www/latex as www-data:www-data 0755 with regular files 0664, demo 0775 and tempfiles 0777; /var/www/dev as www-data:www-data 0755 with files 0644. The Docker image now reproduces these observed ownership and mode boundaries.",
     "The original equationtest.tex is copied verbatim from the public machine dump, including its blank lines and exact source bytes.",
-    "The main page's four Software Projects descriptions now use the exact wording visible in the captured original homepage source excerpt. The rest of the homepage structure remains a reconstruction because the full original index.html has not been found."
+    "The main page's four Software Projects descriptions now use the exact wording visible in the captured original homepage source excerpt. The rest of the homepage structure remains a reconstruction because the full original index.html has not been found.",
+    "The original dev site's script.js is an exact match for Cleanfolio Minimal, and its styles.css/script.js/LICENSE sizes match the observed target listing. The dev vhost now uses the upstream CSS and JS and carries the upstream MIT license. Its index.html content is reconstructed around the confirmed user identity, role and project descriptions because the modified target-specific HTML was not found."
   ]
 }
