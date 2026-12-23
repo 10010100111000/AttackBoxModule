@@ -13,6 +13,8 @@ int main(void) {
 
     if (setreuid(geteuid(), geteuid()) != 0) {
         perror("setreuid");
+        puts("Backup failed!");
+        return 1;
     }
 
     int status = system("tar -cvf /root/.backup/pandora-backup.tar.gz /var/www/pandora/pandora_console/*");
