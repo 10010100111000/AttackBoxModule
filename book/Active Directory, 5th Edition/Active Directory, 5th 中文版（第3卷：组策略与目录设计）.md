@@ -863,7 +863,7 @@ GPO 管理至少涉及三类彼此独立的权限：
 
 Microsoft KB321476 介绍了通过修改架构中 `groupPolicyContainer` 类的 `defaultSecurityDescriptor` 属性，调整新建 GPO 的默认安全描述符。该属性只影响之后创建的 GPO，不会自动更新现有 GPO 的 ACL；现有对象仍需通过 GPMC 或受控脚本单独调整。修改架构默认安全描述符属于林级架构变更，应先在测试环境验证，并确认 Schema 分区已复制到相关域控制器。参见 [Microsoft KB321476：How to change the default permissions on GPOs](https://support.microsoft.com/help/321476)。
 
-如果组策略创建者所有者( Group Policy Creator Owners )的成员创建了 GPO，该用户将被设置为该 GPO 的创建者所有者( Creator Owner )[3]，并可继续管理该 GPO。即使该用户被从所有授予 GPO 管理权限的组中移除，GPO 的创建者所有者仍可管理该 GPO。
+[3] 当 Domain Admins 或 Administrators 组成员创建 GPO 时，相应管理组成为该对象的所有者；由 Group Policy Creator Owners 成员创建时，个人用户成为对象所有者。`Creator Owner` 是 ACL 中用于表示创建者的特殊 SID，不是 `Group Policy Creator Owners` 组。参见 [Microsoft：Group Policy Creator Owners](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegation-control-wizard)。
 
 
 
