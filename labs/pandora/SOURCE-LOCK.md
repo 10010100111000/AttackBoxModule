@@ -138,3 +138,5 @@
 - 目标机定制二进制没有找到可核验的原始 C 源码；已找到公开 Ghidra 反编译记录：`https://github.com/mi3aka/mi3aka.github.io/blob/7204a887bee6e4a01c7a6b07b4f85dc3593ad6bc/htb-pandora/index.html`。该记录同时包含 `host_check` 和 `pandora_backup` 的主函数反编译。`pandora_backup` 当前实现按该反编译修正为 `getuid()`、`geteuid()`、`setreuid(euid, ruid)`，不再使用此前不准确的 `setreuid(euid, euid)`。
 
 - 容器启动适配：原版 `host_check` 在 API 调用失败时立即退出，成功后才进入约 20.55 天的长睡眠。由于本 Lab 的 Pandora Server 在容器启动时异步启动，entrypoint 必须先以 Daniel 身份等待真实 `all_agents` API 返回预期 Agent，再启动原版 host_check；不得用固定 sleep 时间替代 API readiness。SNMP 验收必须确认后台 host_check 进程持续存在，且不得将带密码的进程参数打印到 CI 日志。
+
+- 原机启动进程树已由公开 HTB 记录确认：SNMP process MIB 同时可见 `/bin/sh -c sleep 30; /bin/bash -c '/usr/bin/host_check -u daniel -p ...'`，原始二进制路径为 `/usr/bin/host_check)。当前容器必须保留该 30 秒 Shell 包装、路径和参数层级；不能只启动一个直接的 host_check 进程。Smoke test 等待 30 秒包装完成后，再验证真实 host_check 和 Shell 包装参数都出现在 SNMP process MIB 中。

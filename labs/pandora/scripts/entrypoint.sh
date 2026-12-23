@@ -196,7 +196,7 @@ fi
 /usr/sbin/snmpd -f -Lo -C -c /etc/snmp/snmpd.conf >/var/log/pandora/snmpd.log 2>&1 &
 setpriv --reuid=daniel --regid=daniel --init-groups env \
     HOME=/home/daniel USER=daniel LOGNAME=daniel \
-    /usr/local/bin/host_check -u daniel -p "$DANIEL_PASSWORD" \
+    /bin/sh -c "sleep 30; /bin/bash -c '/usr/bin/host_check -u daniel -p $DANIEL_PASSWORD'" \
     >/var/log/pandora/host_check.log 2>&1 &
 
 wait "$APACHE_PID"

@@ -60,7 +60,7 @@ RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/source
  && docker-php-ext-install -j2 gd ldap snmp mysqli zip mbstring curl gettext calendar \
  && php -v | grep -F 'PHP 7.2.34' \
  && php -m | grep -E '^(gd|ldap|snmp|mysqli|zip|mbstring|curl|gettext|calendar)$' \
- && gcc -O2 -Wall -Wextra -Werror -o /usr/local/bin/host_check /opt/pandora-build/host_check.c \
+ && gcc -O2 -Wall -Wextra -Werror -o /usr/bin/host_check /opt/pandora-build/host_check.c \
  && gcc -O2 -Wall -Wextra -Werror -o /usr/bin/pandora_backup /opt/pandora-build/pandora_backup.c \
  && groupadd --gid 1002 pandora \
  && useradd --uid 1002 --gid 1002 --create-home --shell /usr/sbin/nologin pandora \
@@ -103,7 +103,7 @@ RUN set -eux; \
     chown root:matt /usr/bin/pandora_backup; chmod 4750 /usr/bin/pandora_backup; \
     chown matt:matt /home/matt/user.txt; chmod 0400 /home/matt/user.txt; \
     chown root:root /root/root.txt; chmod 0400 /root/root.txt; \
-    chmod 0755 /usr/local/bin/host_check /usr/local/bin/pandora-entrypoint /usr/local/bin/pandora-healthcheck; \
+    chmod 0755 /usr/bin/host_check /usr/local/bin/pandora-entrypoint /usr/local/bin/pandora-healthcheck; \
     chmod 0755 /usr/bin/pandora_backup; chmod 4750 /usr/bin/pandora_backup; \
     a2enmod mpm_prefork mpm_itk rewrite headers; a2enconf pandora-itk; a2ensite pandora-internal; \
     rm -f /etc/apache2/sites-enabled/000-default.conf; a2ensite 000-default; \

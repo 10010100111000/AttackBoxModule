@@ -67,7 +67,7 @@ for agent in pandora-core edge-router-01 db-prod-01; do
   printf '%s' "$api_output" | grep -F "$agent" >/dev/null
 done
 set +e
-docker exec "$container" sh -lc 'password="$(cat /etc/pandora/daniel-password)"; exec setpriv --reuid=daniel --regid=daniel --init-groups env HOME=/home/daniel timeout 3s /usr/local/bin/host_check -u daniel -p "$password"' > "$tmp/host-check.out" 2>&1
+docker exec "$container" sh -lc 'password="$(cat /etc/pandora/daniel-password)"; exec setpriv --reuid=daniel --regid=daniel --init-groups env HOME=/home/daniel timeout 3s /usr/bin/host_check -u daniel -p "$password"' > "$tmp/host-check.out" 2>&1
 host_check_status=$?
 set -e
 test "$host_check_status" -eq 124
@@ -81,6 +81,10 @@ test "$(docker exec "$container" stat -c '%U:%G' /home/daniel/.host_check)" = 'd
 echo '[6/8] SNMP exposes the real process table and the intended TTP host identity'
 docker exec "$container" snmpget -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.1.5.0 | grep -Fq 'pandora.panda.ttp'
 docker exec "$container" snmpget -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.1.4.0 | grep -Fq 'daniel@panda.ttp'
+for attempt in $(seq 1 40); do
+  if docker exec "$container" pgrep -f '[h]ost_check -u daniel' >/dev/null; then break; fi
+  sleep 1
+done
 docker exec "$container" pgrep -f '[h]ost_check -u daniel' >/dev/null
 if ! docker exec "$container" snmpwalk -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.25.4.2.1.2 | grep -Fq host_check; then
   echo 'host_check is missing from the SNMP process MIB' >&2
@@ -90,6 +94,7 @@ if ! docker exec "$container" snmpwalk -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1
 fi
 daniel_password="$(docker exec "$container" cat /etc/pandora/daniel-password)"
 docker exec "$container" snmpwalk -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.25.4.2.1.5 | grep -Fq -- "-u daniel -p $daniel_password"
+docker exec "$container" snmpwalk -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.25.4.2.1.5 | grep -Fq -- "sleep 30; /bin/bash -c '/usr/bin/host_check -u daniel -p $daniel_password'"
 
 echo '[7/9] Pandora server and Apache mpm-itk are active'
 docker exec "$container" pgrep -f '[p]andora_server' >/dev/null
