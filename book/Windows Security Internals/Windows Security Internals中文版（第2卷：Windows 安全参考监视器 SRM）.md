@@ -332,7 +332,7 @@ NT AUTHORITY\INTERACTIVE                 Mandatory, EnabledByDefault, Enabled
 
 `Enabled` 是组属性中的重要标志，表示该组处于启用状态，可以参与访问检查。未启用的普通组不会参与权限判定；对于带有 `UseForDenyOnly` 等特殊属性的组，系统另有处理规则。带有 `EnabledByDefault` 标志的组在创建令牌时默认处于启用状态。
 
-对于允许调整的普通组属性，调用者需要具备 TOKEN_ADJUST_GROUPS 访问权限，可通过 NtAdjustGroupsToken 等相应接口调整组状态。PowerShell 的 Set-NtTokenGroup 封装了这一操作。带 SE_GROUP_MANDATORY 属性的组不能通过普通组调整接口禁用；带 SE_GROUP_USE_FOR_DENY_ONLY 属性的 SID 也不能重新启用为普通允许组。组属性的实际组合应以具体令牌为准。值得注意的是，如果通过 RPC 传递模拟令牌，且在安全服务质量结构（SQoS）中设置了仅有效令牌模式标志（`EffectiveOnly`），那么若某个组处于禁用状态，服务端生成的模拟令牌将会直接剔除该组。
+对于允许调整的普通组属性，调用者需要具备 TOKEN_ADJUST_GROUPS 访问权限，可通过 NtAdjustGroupsToken 等相应接口调整组状态。PowerShell 的 Set-NtTokenGroup 封装了这一操作。带 SE_GROUP_MANDATORY 属性的组不能通过普通组调整接口禁用；带 SE_GROUP_USE_FOR_DENY_ONLY 属性的 SID 也不能重新启用为普通允许组。组属性由令牌中的各个标志共同决定。当 RPC 通过安全服务质量结构（SQoS）的 `EffectiveOnly` 标志传递模拟令牌时，服务端生成的模拟令牌只保留源令牌中已启用的组；源令牌中处于禁用状态的组会从模拟令牌中剔除。
 
 #### LogonId 标志
 
