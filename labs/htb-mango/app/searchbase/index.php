@@ -6,7 +6,7 @@ $query = trim((string) ($_GET['q'] ?? $_POST['q'] ?? ''));
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Mango | Search Base</title>
+    <title>Mango</title>
     <link rel="stylesheet" href="/assets/searchbase.css">
 </head>
 <body class="search-page">
