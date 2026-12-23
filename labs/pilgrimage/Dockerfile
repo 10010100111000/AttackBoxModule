@@ -54,7 +54,9 @@ RUN set -eux; \
     rm -rf /var/lib/apt/lists/* /root/.cache; \
     useradd --create-home --uid 1000 --shell /bin/bash emily; \
     mkdir -p /run/php /run/sshd /run/supervisor /var/log/supervisor /var/db; \
-    touch /var/log/pilgrimage-php.log; \
+    touch /var/log/pilgrimage-php.log /var/log/pilgrimage-binwalk.log; \
+    chown root:root /var/log/pilgrimage-binwalk.log; \
+    chmod 0600 /var/log/pilgrimage-binwalk.log; \
     chown www-data:www-data /var/log/pilgrimage-php.log; \
     chmod 0640 /var/log/pilgrimage-php.log; \
     mkdir -p \
