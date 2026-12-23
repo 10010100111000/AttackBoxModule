@@ -107,5 +107,7 @@
 
 - 上游目标机定制程序的公开反汇编/字符串记录确认：它调用 `/usr/bin/curl` 请求 `pandora_console/include/api.php?op=get&op2=all_agents&return_type=csv&other_mode=url_encode_separator_%7C&user=daniel&pass=...`，将结果重定向到执行用户的 `~/.host_check`。
 - 当前重建必须由 Daniel 身份执行该请求；Linux Daniel 密码与 Pandora API-only 用户密码由同一运行时随机值派生，不在镜像、题面或 CI 日志中硬编码。
-- 容器调度适配允许 `host_check` 每 300 秒重复执行，使 Net-SNMP process MIB 持续暴露原题所需的 `-u daniel -p ...` 参数；单次执行仍使用原版 API URL、CSV 返回格式和用户家目录输出位置。
+- 公开 Ghidra 反编译显示，原版 `host_check` 在 API 调用成功后执行 `sleep(0x1B186E)`，约 20.55 天后才输出成功并退出；当前实现保留该长睡眠，使 Net-SNMP process MIB 持续暴露原题所需的 `-u daniel -p ...` 参数。为支持每实例随机密码，当前重建将原二进制中硬编码的 API 凭据改为读取 argv 参数，其余 API URL、CSV 输出位置、消息和成功/失败分支按公开反编译对齐。
 - API ACL 仅允许 loopback；Daniel 在 Pandora 数据库中为 `not_login=1` 的 API-only 用户，授予 Operator (Read) 的全组权限；验收必须验证真实 API 返回 Agent、`/home/daniel/.host_check` 文件归属以及相同密码的 SSH 登录。
+
+- 目标机定制二进制没有找到可核验的原始 C 源码；已找到公开 Ghidra 反编译记录：`https://github.com/mi3aka/mi3aka.github.io/blob/7204a887bee6e4a01c7a6b07b4f85dc3593ad6bc/htb-pandora/index.html`。该记录同时包含 `host_check` 和 `pandora_backup` 的主函数反编译。`pandora_backup` 当前实现按该反编译修正为 `getuid()`、`geteuid()`、`setreuid(euid, ruid)`，不再使用此前不准确的 `setreuid(euid, euid)`。
