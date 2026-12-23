@@ -13,10 +13,10 @@ This file records the original machine's observable components and the behavior 
 | Rails | 7.1.4 | Exact Rails release |
 | SQLite | 3.x | Jammy package used by the pinned Rails sqlite3 gem |
 | PHP | 8.1 | Jammy PHP runtime for LimeSurvey |
-| React | 18.3.1 / ReactDOM 18.3.1 | Exact frontend version restored |
-| React Router | 6.24.1 | Exact frontend version restored |
-| React Scripts | 3.0.1 | Exact frontend version restored |
-| Axios | 1.7.2 | Exact frontend version restored |
+| React | 18.3.1 / ReactDOM 18.3.1 | Exact versions pinned in package manifest |
+| React Router | 6.24.1 | Exact version pinned in package manifest |
+| React Scripts | 3.0.1 | Exact version pinned in package manifest |
+| Axios | 1.7.2 | Exact version pinned in package manifest |
 | LimeSurvey | 6.6.4 | Upstream release source |
 | PostgreSQL | 14 series | Jammy package |
 | Consul | 1.19.2 | Pinned official binary |
@@ -34,19 +34,19 @@ This file records the original machine's observable components and the behavior 
 1. Register a normal resume-builder account and use the real resume export/download workflow.
 2. Discover the authenticated file disclosure in the Rails download handler. The disclosed Rails SQLite database contains the Ralph account's bcrypt hash.
 3. Audit the hash with a small, controlled password list. The recovered password is reused for the LimeSurvey administrator account.
-4. The original LimeSurvey flow uploads, installs, and activates a plugin through PluginManager, then requests its uploaded PHP file directly. The current HealProof E2E fixture does not yet reproduce this: it skips activation and returns JSON containing UID, Flag, and config. This is a test shortcut, not accepted evidence of the original player path.
+4. The original LimeSurvey flow uploads, installs, and activates a plugin through PluginManager, then requests its uploaded PHP file directly. The acceptance test now uses the original `Y1LD1R1M` package layout and compatibility metadata, performs all three PluginManager operations, requests `upload/plugins/Y1LD1R1M/php-rev.php`, and verifies PHP execution as `www-data` through an external CI callback. The callback is a non-interactive test proof; the player-facing primitive remains direct PHP execution in the uploaded plugin directory.
 5. Read the LimeSurvey application configuration and identify the database password. That password is reused by the local SSH account `ron`.
-6. The original Root PoC uses Consul `PUT /v1/agent/service/register` with a service `Check.Args` command, waits for execution, then deregisters the service. The current E2E instead calls `/v1/agent/check/register`; although it exercises script-check execution, it is not the original PoC path and must not be treated as exact parity. The legacy ACL default policy is allow; the `encrypt` value is a gossip-encryption key, not an ACL token.
+6. The original Root PoC uses Consul `PUT /v1/agent/service/register` with a service `Check.Args` command, waits for execution, then deregisters the service. The acceptance test now follows that endpoint and request shape, polls the registered service check, and deregisters it. The legacy ACL default policy is allow; the `encrypt` value is a gossip-encryption key, not an ACL token.
 
 ## Accuracy constraints
 
 - The Rails download weakness is an application-level path traversal/file disclosure, not a named Rails CVE.
-- LimeSurvey's relevant path is authenticated plugin upload and installation through the real PluginManager. The uploaded PHP file is directly requested below the installed plugin directory; plugin activation is not required for this file-execution behavior. Do not mislabel it as an unauthenticated vulnerability or claim CVE-2021-44967 affects 6.6.4.
+- LimeSurvey's relevant path is authenticated plugin upload, installation, and activation through the real PluginManager, followed by a direct request to the uploaded PHP file below the installed plugin directory. Do not mislabel it as an unauthenticated vulnerability or claim CVE-2021-44967 affects 6.6.4.
 - CVE-2021-41805 concerns a Consul Enterprise namespace ACL privilege escalation and is not the Consul Community Edition 1.19.2 script-check path used by this machine. The Root path is the exposed local Agent API plus `enable_script_checks` and the permissive default ACL policy.
 - Do not substitute a custom PHP upload endpoint for LimeSurvey's real plugin manager.
-- Preserve the real Consul 1.19.2 Agent API, legacy ACL datacenter/default-policy behavior, exposed gossip key, and script-check execution. Do not replace it with a mock API, a scheduled shell script, or a synthetic SUID shortcut.
+- Preserve the real Consul 1.19.2 Agent API, legacy ACL datacenter/default-policy behavior, exposed gossip key, `service/register` endpoint, `Check.Args` execution, and service deregistration. Do not replace it with a mock API, direct `check/register` shortcut, scheduled shell script, or synthetic SUID shortcut.
 - The original SQLite `users` schema has `fullname`, `username`, and `is_admin`; it also has a `token_blacklists` table. The current Rails reconstruction substitutes `role` for `fullname` and omits token blacklisting; this remains a normal-business parity gap.
-- The original React bundle uses React/ReactDOM 18.3.1, React Router 6.24.1, React Scripts 3.0.1, and Axios 1.7.2. Its source map identifies `App`, `Error`, `Home`, `Profile`, `ResumeForm`, and `TakeSurvey`; the frontend now restores `Error`, `Home`, and `Profile`, React Router navigation, API-backed profile/resume loading, and logout.
+- The original React bundle uses React/ReactDOM 18.3.1, React Router 6.24.1, React Scripts 3.0.1, and Axios 1.7.2. These dependency versions are pinned in the package manifest; the lockfile workflow must regenerate the exact lock before the next E2E run. Its source map identifies `App`, `Error`, `Home`, `Profile`, `ResumeForm`, and `TakeSurvey`; the frontend restores those pages, React Router navigation, API-backed profile/resume loading, and logout.
 - The User account is `ron`; the Rails/LimeSurvey administrator is `ralph`.
 - The original survey ID is `552933`; the reconstruction now pins that ID.
 - Each Challenge starts from a fresh copy of the same single-container Lab and accumulates all earlier Flags.
