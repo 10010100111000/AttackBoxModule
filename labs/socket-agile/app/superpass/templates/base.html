@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Superpass{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='superpass.css') }}">
+</head>
+<body>
+<header class="masthead">
+  <a class="wordmark" href="/">superpass<span>·</span></a>
+  <nav>
+    {% if current_user.is_authenticated %}
+      <a href="/vault">My vault</a><a href="/vault/export">Export</a><a href="/account/logout">Sign out</a>
+    {% else %}
+      <a href="/account/login">Sign in</a><a class="nav-join" href="/account/register">Create account</a>
+    {% endif %}
+  </nav>
+</header>
+<main class="page-shell">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="messages">{% for category, message in messages %}<p class="message {{ category }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer><span>superpass</span><span>Your passwords, kept in one place.</span></footer>
+</body>
+</html>
