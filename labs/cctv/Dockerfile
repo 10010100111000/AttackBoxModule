@@ -67,11 +67,13 @@ RUN git clone --depth 1 --branch "\${ZM_TAG}" --recurse-submodules https://githu
  && cp /opt/zoneminder/distros/ubuntu2004/conf/apache2/zoneminder.conf /etc/apache2/conf-available/zoneminder.conf \
  && rm -rf /opt/zoneminder/build
 
-RUN curl -fsSL "https://github.com/Motion-Project/motion/releases/download/\${MOTION_TAG}/noble_motion_4.7.1-1_amd64.deb" -o /tmp/motion.deb \
- && echo "\${MOTION_SHA256}  /tmp/motion.deb" | sha256sum -c - \
+RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
+ && chmod 0755 /usr/sbin/policy-rc.d \
+ && curl -fsSL "https://github.com/Motion-Project/motion/releases/download/${MOTION_TAG}/noble_motion_4.7.1-1_amd64.deb" -o /tmp/motion.deb \
+ && echo "${MOTION_SHA256}  /tmp/motion.deb" | sha256sum -c - \
  && apt-get update \
  && apt-get install -y --no-install-recommends /tmp/motion.deb \
- && rm -f /tmp/motion.deb \
+ && rm -f /usr/sbin/policy-rc.d /tmp/motion.deb \
  && rm -rf /var/lib/apt/lists/*
 
 RUN git clone --depth 1 --branch "\${MOTIONEYE_TAG}" https://github.com/motioneye-project/motioneye.git /opt/motioneye-src \
