@@ -33,7 +33,7 @@
 3. 通过 SSH 本地转发访问只监听 loopback 的 Pandora FMS Apache VHost。
 4. 使用 CVE-2021-32099 影响的会话查询逻辑取得 Pandora FMS 管理身份。
 5. 主路径：在正常 Events 页面发起事件响应请求，保留原版 CVE-2020-13851：`ajax.php` 的 `page=include/ajax/events`、`perform_event_response=10000000`、`response_id=1` 与 `target` 命令字段，取得以 Matt 运行的 Web 执行上下文。原版管理员 File Manager 上传 PHP 是另一条真实可行的 Matt Web 执行路径。
-6. Matt Web Shell 中 mpm-itk 采用上游默认 UID/GID 范围（1..UINT_MAX）的 seccomp 过滤，阻止子进程切换到 Root；容器适配仅为 Apache 主进程设置 `no_new_privs`，SSH daemon 不继承该属性；公开 VHost 显式运行于 `www-data`，内部 VHost 运行于 Matt。
+6. Matt Web Shell 中 mpm-itk 采用上游默认 UID/GID 范围（1..UINT_MAX）的 seccomp 过滤，阻止子进程切换到 Root；容器适配使用 mpm-itk 上游 capability 模式，提供 `CAP_SETUID`、`CAP_SETGID`、`CAP_DAC_READ_SEARCH`、`CAP_SYS_NICE`；仅 Apache 主进程设置 `no_new_privs` 以安装 seccomp 过滤器，SSH daemon 不继承该属性。公开 VHost 使用 Apache 默认 www-data，内部 VHost 运行于 Matt。
 7. 在 SSH Matt 会话中调用 root-owned pandora_backup，其 system() 使用 PATH 中的 tar，形成 Root 提权。
 
 ## 4. 正常业务还原范围
