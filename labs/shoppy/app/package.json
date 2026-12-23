@@ -6,7 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "seed": "node ../scripts/seed.js"
+    "seed": "NODE_PATH=./node_modules node ../scripts/seed.js"
   },
   "dependencies": {
     "body-parser": "1.20.0",

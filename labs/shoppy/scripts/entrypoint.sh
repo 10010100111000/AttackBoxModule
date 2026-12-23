@@ -38,6 +38,7 @@ if [ "$mongo_ready" -ne 1 ]; then
   exit 1
 fi
 
+NODE_PATH="$APP_DIR/node_modules" \
 MONGO_URL="$MONGO_URL" \
 MONGO_DB="$MONGO_DB" \
 MANIFEST_FILE=/opt/shoppy/flags/manifest.json \
