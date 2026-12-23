@@ -1,25 +1,36 @@
 # Flink source lock
 
-- Reference: OffSec Proving Grounds Practice, Flink.
-- Upstream runtime: Apache Flink 2.0.0, Scala 2.12, Java 21.
-- Official project: https://github.com/apache/flink/tree/release-2.0
-- Official documentation: https://nightlies.apache.org/flink/flink-docs-release-2.0/
-- CLI: https://nightlies.apache.org/flink/flink-docs-release-2.0/docs/deployment/cli/
-- REST API: https://nightlies.apache.org/flink/flink-docs-release-2.0/docs/ops/rest_api/
-- Independent references:
+## Reference identity and sources
+- Platform: OffSec Proving Grounds Practice.
+- Upstream: Apache Flink 2.0.0; the public Dashboard identifies 2.0.0.
+- Runtime compatibility: Java 21 / class-file major version 65. The walkthrough records that a Java 25 class (major 69) fails with UnsupportedClassVersionError.
+- Official source: https://github.com/apache/flink/tree/release-2.0
+- Official Docker deployment: https://nightlies.apache.org/flink/flink-docs-release-2.0/docs/deployment/resource-providers/standalone/docker/
+- Official CLI: https://nightlies.apache.org/flink/flink-docs-release-2.0/docs/deployment/cli/
+- Official configuration: https://nightlies.apache.org/flink/flink-docs-release-2.0/docs/deployment/config/
+- Independent walkthroughs:
   - https://medium.com/@ece.nicko23/proving-grounds-practice-flink-101dd04b46a4
-  - https://medium.com/@nPmHacks/proving-grounds-flink-walkthrough-7f8b8b1a1e6d
+  - https://rmfsales.com/?p=452
+  - https://www.youtube.com/watch?v=j559EtJdBDY
 
-## Reconstructed behavior
-- Native Flink dashboard / REST API, including unauthenticated JAR upload and execution.
-- JobManager and TaskManager run as unprivileged `david`.
-- User Flag is `/home/david/local.txt`.
-- Sudo permits only `/home/david/flink/bin/flink` as root.
-- Root Flag is `/root/proof.txt`.
+## Confirmed machine behavior
+| Area | Evidence | Reconstruction |
+|---|---|---|
+| Services | Public walkthrough finds SSH and HTTP; HTTP is the Flink Dashboard | Keep SSH/22 and native Dashboard/REST on 8081 |
+| Dashboard | Apache Flink 2.0.0 | Use the upstream Dashboard and REST implementation |
+| Initial access | Unauthenticated Submit New Job accepts a JAR and runs its main class | Keep native JAR upload and run available without authentication |
+| Java compatibility | Runtime rejects class-file major 69 and accepts up to 65 | Java 21 runtime; payloads compiled with --release 21 |
+| User identity | Uploaded JAR opens a shell as the Flink service user; local.txt is readable | Run JobManager/TaskManager as david; User Flag at /home/david/local.txt |
+| Sudo | (root) NOPASSWD: /home/david/flink/bin/flink | Preserve the exact executable and narrow sudoers rule |
+| Root access | A second JAR executed through sudo Flink CLI returns a root shell; proof.txt is readable | Verify a separate root callback and Root Flag at /root/proof.txt |
 
-The initial foothold is the exposed job-submission feature, not a claimed CVE. The sudo CLI stage is a separate local privilege boundary.
+No Flink 2.0.0 CVE is used. The foothold is the deliberately exposed job-submission feature; the local privilege boundary is the sudo rule.
 
-## Explicit reconstruction assumption
-The public walkthroughs do not expose the complete original Flink configuration. This reconstruction sets `execution.target: local` so a root-invoked CLI job runs in its in-process MiniCluster. The root callback must prove UID 0 before the Lab can pass E2E; if it does not, this design must be revised.
+## Evidence conflict and scope
+The December 2025 video summary says its second JAR sets SUID on /bin/bash. The November 2026 written walkthrough instead describes a second reverse-shell JAR and verifies root before reading proof.txt. These accounts agree on the essential boundary: a second user-controlled JAR is executed through the sudo-authorized Flink CLI as root. The reconstruction uses an external root-shell callback and does not add a SUID side effect, because that extra side effect is not consistently documented across the independent sources.
 
-The original Linux distribution and exact full service configuration are not established by the available public sources. The Lab uses an upstream Flink 2.0.0 image with Java 21, a single-node standalone cluster, and the real upstream dashboard. No custom dashboard, fake REST endpoint, or test-only Flag API is intended.
+## Explicitly unconfirmed facts
+The public sources do not expose the original VM disk, exact Linux distribution, complete Flink config.yaml, or original service startup scripts. The username david is evidenced by the sudo path and walkthrough. The local execution target is a reconstruction setting to make the observed root execution through the CLI testable; it is not claimed to be a recovered original config value. The E2E callback must prove that the CLI job actually executes as UID 0. If it does not, the Lab must remain blocked rather than accepting a simulated result.
+
+## Normal application scope
+Retain the upstream Flink Dashboard and REST endpoints: overview, jobs, TaskManagers, configuration, uploaded JARs, job details and Submit New Job. Start one JobManager and one TaskManager in a single-node standalone session cluster. Do not replace the UI with a custom upload form, create fake REST endpoints, or add a test-only Flag route.
