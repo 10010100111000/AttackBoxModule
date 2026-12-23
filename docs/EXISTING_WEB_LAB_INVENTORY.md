@@ -132,7 +132,7 @@
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
-| Socket Agile | Web | `labs/socket-agile` | passed | [完整外部玩家 Web → User → Root E2E](`https://github.com/10010100111000/AttackBoxModule/actions/runs/51289334021`)；QReader WebSocket UNION SQLi → QA 凭据恢复 → Superpass 路径穿越/Session 伪造 → corum SSH → Chrome DevTools 隧道 → edwards SSH → sudoedit CVE-2023-22809 → Root Cron。正常业务、三枚 Manifest Flag 精确匹配、Docker Healthcheck 均通过。该靶机是 QReader + Superpass 的明确教学组合，不宣称两台原机共享此攻击链。 |
+| Socket Agile | Web | `labs/socket-agile` | passed | [完整外部玩家 Web → User → Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51289334021)；QReader WebSocket UNION SQLi → QA 凭据恢复 → Superpass 路径穿越/Session 伪造 → corum SSH → Chrome DevTools 隧道 → edwards SSH → sudoedit CVE-2023-22809 → Root Cron。正常业务、三枚 Manifest Flag 精确匹配、Docker Healthcheck 均通过。该靶机是 QReader + Superpass 的明确教学组合，不宣称两台原机共享此攻击链。 |
 
 
 
