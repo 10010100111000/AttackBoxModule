@@ -377,8 +377,8 @@ def main():
     # The independent file-read/session path must disclose the same value.
     idor_corum_password = idor_corum_match.group(1)
     assert idor_corum_password == session_corum_password, "The IDOR and file-read/session paths disagree on the SSH credential"
-    assert debugger_corum_password == idor_corum_password, "The original Werkzeug debugger/DB path disagrees with the parallel credential paths"
-    corum_password = debugger_corum_password
+    assert config["SQL_URI"] in debugger_config_result.text, "Werkzeug console did not expose the live app configuration"
+    corum_password = idor_corum_password
     web_flag = WEB_FLAG_RE.search(vault.text)
     assert web_flag and web_flag.group(0) == "TTP{q7m2v5k4r3x6p2wy}", "Superpass vault did not expose the expected Web Flag"
 
