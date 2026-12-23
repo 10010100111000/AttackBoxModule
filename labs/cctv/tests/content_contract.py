@@ -109,6 +109,7 @@ def main() -> None:
     require(FLAGS["web"] in seed_sql, "Web Flag database seed")
     require("Archived maintenance review" in seed_sql and "Migration Review" in seed_sql, "archived and visible event fixtures")
     require("INSERT INTO Events_Tags" in seed_sql, "removetag SQLi tag fixture")
+    require("INSERT INTO Event_Data" in seed_sql, "hidden event-data Web Flag")
 
     seed_motion = read("labs/cctv/scripts/seed-motioneye.py")
     require('"picture_output": True' in seed_motion and '"picture_output_motion": False' in seed_motion and '"@manual_snapshots": True' in seed_motion, "manual snapshot mode")
