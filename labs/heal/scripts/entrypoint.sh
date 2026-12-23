@@ -80,8 +80,10 @@ if [[ ! -s /var/lib/ttp/heal/survey-id ]]; then
     printf '%s\n' "$survey_id" > /var/lib/ttp/heal/survey-id
 fi
 
-log "preparing Rails database and deterministic account seed"
-runuser -u ralph -- bash -lc 'cd /home/ralph/resume_api && RAILS_ENV=production bundle exec ./bin/rails db:prepare'
+log "preparing the original Rails development database and deterministic account seed"
+runuser -u ralph -- bash -lc 'cd /home/ralph/resume_api && RAILS_ENV=development bundle exec ./bin/rails db:prepare'
+log "creating the original empty Rails test database with the same migrations"
+runuser -u ralph -- bash -lc 'cd /home/ralph/resume_api && RAILS_ENV=test bundle exec ./bin/rails db:migrate'
 ssh-keygen -A
 log "starting supervised services"
 exec /usr/bin/supervisord -n -c /etc/supervisor/supervisord.conf
