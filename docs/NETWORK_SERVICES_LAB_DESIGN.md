@@ -1,6 +1,6 @@
 # Network Services / Footprinting Lab 设计基线
 
-> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP、IMAP、POP3、Redis、Memcached 十二项多阶段扩展均已通过完整 E2E（Redis/Memcached CI #51267473647）。当前未合并 main、未发布镜像。
+> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP、IMAP、POP3、Redis、Memcached、rsync 十三项多阶段扩展均已通过完整 E2E（rsync CI #51270622171）。当前未合并 main、未发布镜像。
 > 暂定 Lab slug：`footprinting`
 > 目标分支：`feat/enterprise-footprinting`
 
@@ -577,7 +577,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | SSH | SSH/TCP | 维护账户 Home 文件内容 | 通过 |
 | DNS | DNS/TCP+UDP | AXFR 区域中的 TXT 记录 | 通过 |
 | SMB | SMB/TCP | Guest 公共共享 + NTLM 离线破解后认证读取受限财务共享 | 多阶段 E2E 通过（CI #51107652020） |
-| rsync | rsync/TCP | 匿名模块中的文件名 | 通过 |
+| rsync | rsync/TCP | public releases 模块、SHA-256 凭据审计、finance 认证归档双 Flag | 多阶段 E2E 通过（CI #51270622171） |
 | TFTP | TFTP/UDP | 配置文件内容 | 通过 |
 | SNMP | SNMP/UDP | 标准 system 组 + NET-SNMP extend 双 Flag、只读 SET 边界 | 多阶段 E2E 通过（CI #51113199908） |
 | Redis | RESP/TCP | ACL 双用户、SHA-256 离线审计与双命名空间 Flag | 多阶段 E2E 通过（CI #51267473647） |
@@ -694,7 +694,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 | SSH | 常见口令登录、读取账户文件 | 基础路径有了 | 版本与主机密钥识别、密码/公钥认证方式、认证失败信息；选择性使用 Hydra 做有限口令审计，不要求每题都爆破 |
 | DNS | UDP/TCP A 查询、NS/SOA/MX/CNAME、递归 REFUSED、AXFR 双 TXT Flag | 多阶段 E2E 已通过 | 记录类型与字段解释、UDP/TCP 差异、权威/递归边界、AXFR 风险与区域内容分析 |
 | SMB | 服务器描述、共享枚举、Guest 公共共享、NTLM 备份下载、Hashcat 破解、认证访问受限共享 | 多阶段实现中，E2E 待验收 | Guest 与认证身份区别、共享级授权、NTLM 模式、文件下载、只读写入边界；使用 smbclient/smbmap 交叉确认 |
-| rsync | 匿名模块列表、文件名 Flag | 不完整 | 模块信息、目录列表、文件下载、只读/写入边界；理解 rsync daemon 模块与普通 rsync over SSH 的区别 |
+| rsync | public/finance 模块枚举、发布文件下载、SHA-256 mode 1400、finance_ro 认证、只读写入边界 | 多阶段 E2E 已通过 | 模块列表与注释、部署材料分析、离线口令恢复、认证模块访问、文件下载和只读验证；区分 rsync daemon 与 rsync over SSH |
 | TFTP | 读取配置文件 | 有基本路径 | UDP 服务识别、RRQ 文件读取、传输模式、WRQ 写入是否被拒绝。TFTP 没有标准目录列表命令，不能要求学员用它枚举目录 |
 | SNMP | public community、sysLocation OID | 过窄 | snmpwalk 与 snmpget、sysDescr/sysName/sysContact、接口表、OID 树、community 与 SNMP 版本的关系 |
 | Redis | default 用户认证边界、audit/archive ACL、SCAN、TYPE、INFO、SHA-256 mode 1400、只读命名空间权限 | 多阶段 E2E 已通过 | PING/NOAUTH、INFO、SCAN、TYPE、GET、ACL 用户与 Key pattern、凭据恢复、NOPERM 与只读访问 |
@@ -885,7 +885,19 @@ Memcached 从单一 GET Key 扩展为统计信息与多个已知缓存项检查�
 
 Memcached 仍保持无认证开放状态；题目不假设存在可靠的通用全键枚举能力。Challenge 提供应用已知的两个 Key 名称，考察统计信息、文本协议和数据读取。CI #51267473647 已验证 version、stats、curr_items、Slab items 统计、VALUE/END 响应和两个独立缓存值。Memcached Challenge 包含 5 个 Question 和 2 枚独立 Flag。
 
+### rsync 多阶段练习（第十三项落地，已通过 E2E）
+
+rsync 从匿名模块列表与单一文件名 Flag 扩展为公开发布模块与认证归档模块：
+
+1. 枚举 daemon 根路径公开的 `releases` 与 `finance` 模块。
+2. 从公开 `releases` 模块列出并下载发布索引、部署说明和 SHA-256 凭据摘要。
+3. 使用 Hashcat mode 1400 离线恢复 `finance_ro` 同步账户口令。
+4. 验证未认证客户端不能访问 `finance` 模块；使用恢复凭据读取独立财务归档。
+5. 对认证后的归档模块执行上传尝试，确认服务端仍强制只读策略。
+
+`finance` 模块使用 rsync daemon 原生 `auth users` 与受保护的 secrets file；公开模块仅提供审计所需的部署材料。两枚 Flag 分别位于 `releases/release-index.txt` 与 `finance/quarterly-archive.txt`。Challenge 包含 7 个 Question 和 2 枚独立 Flag。CI #51270622171 已从全新容器验证模块枚举、文件下载、SHA-256 mode 1400 离线恢复、认证读取和写入拒绝。目标容器约 293.7 MiB / 512 MiB、131 PIDs。
+
 ### 实施顺序
 
-FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP/IMAP/POP3、Redis 与 Memcached 多阶段样板均已通过 E2E。后续再扩展其他服务前，先完成本批次题面、Flag Manifest、资源预算与发布前核对；不只增加题面问题而不增加相应的服务行为。
+FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP/IMAP/POP3、Redis、Memcached 与 rsync 多阶段样板均已通过 E2E。下一批继续补齐 TFTP 与 WebDAV 的协议操作、资源枚举和权限边界，再推进 SSH、Telnet、RADIUS、RSH、Finger、IRC。每一批先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
 
