@@ -172,5 +172,5 @@ if errors.any?
   exit 1
 end
 
-puts "PASS: #{checked} push/PR trigger blocks checked across #{Dir.glob(File.join(WORKFLOWS, "*.yml")).length} workflows."
+puts "PASS: #{checked} push/PR/PR-target trigger blocks checked across #{Dir.glob(File.join(WORKFLOWS, "*.yml")).length} workflows."
 puts "PASS: #{global_count} explicitly reviewed repository-wide workflows retain scoped responsibilities."
