@@ -311,6 +311,8 @@ LDAP Ping 请求筛选器可以包含域 DNS 名称、客户端 NetBIOS 名称�
 | --- | --- |
 | `Opcode` | 响应类型，例如正常定位响应、暂停响应或用户未知响应。 |
 | `Flags` | `DS_FLAG` 能力与角色位，例如 LDAP、KDC、GC、PDC 仿真器、可写 DC，以及 `DS_CLOSEST_FLAG` 所表示的“DC 与客户端位于同一站点”提示；如果请求的 NC 是应用程序 NC，还会设置 `DS_NDNC_FLAG`。具体站点名称由独立字段提供。 |
+
+**协议边界：**上表描述的是 CLDAP LDAP Ping 的 `NETLOGON_SAM_LOGON_RESPONSE_EX`。Mailslot Ping 也可能使用同名的扩展响应结构，但 `DomainGuid`、`DnsDomainName` 和 `NetbiosDomainName` 按域级语义填充；LDAP Ping 则按请求中的 NC 填充这些字段。分析抓包时，必须先确认响应来自哪一种 Ping，不能仅凭结构名称推断字段含义。参见 [MS-ADTS：NETLOGON_SAM_LOGON_RESPONSE_EX](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/8401a33f-34a8-40ca-bf03-c3484b66265f)。
 | `DomainGuid` | 请求所指定命名上下文（NC）的 GUID；普通域 DC 定位通常对应域 NC，不是 DC 计算机账户 GUID。 |
 | `DnsDomainName` / `DnsForestName` | 分别表示响应对应的 NC DNS 名称和林 DNS 名称；普通域定位时，`DnsDomainName` 通常就是域 DNS 名称。 |
 | `DnsHostName` | 候选 DC 公布的 DNS 主机名。 |
