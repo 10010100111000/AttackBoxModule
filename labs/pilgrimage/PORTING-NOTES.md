@@ -1,53 +1,68 @@
 # Pilgrimage — source and behavior lock
 
-Status: research / implementation not yet validated
+Status: implementation in progress; Docker and exploit chain are not yet CI-validated.
 Target: HTB Pilgrimage (Linux, Easy, released 2023-06-24)
 Branch: lab/htb-pilgrimage
 
-## Confirmed original attack path
+## Source provenance
 
-1. Exposed `/.git/` on the HTTP site. The original repository contains the PHP application and a bundled ImageMagick executable.
-2. The upload handler accepts PNG/JPEG, stores uploads below the web application's temporary directory, and invokes the bundled ImageMagick executable to resize the image to 50%.
-3. The bundled executable reports ImageMagick 7.1.0-49 beta (Q16-HDRI x86_64, build identifier c243c9281, 2022-09-11). CVE-2022-44268 is used for arbitrary file read by embedding file contents in the processed image metadata.
-4. The file read targets the SQLite database at `/var/db/pilgrimage`. The database contains the `emily` account credential; the original machine reuses it for SSH.
-5. Root runs `/usr/sbin/malwarescan.sh`, which watches the web application's `shrunk` directory with inotify and invokes `/usr/local/bin/binwalk -e` on newly created files.
-6. The original Binwalk version is 2.3.2. CVE-2022-4510 in the PFS extraction plugin is the intended root path. The upload directory is writable by the foothold account and watched by the root process.
+- Public mirror of the exposed original application repository: https://github.com/ch3rv35CTF/pilgrimage
+- Original application commit: e1a40beebc7035212efdcb15476f9c994e3634a7
+- The repository contains the original PHP pages, Bulletproof upload library, vendor assets and the 27,555,008-byte ImageMagick AppImage.
+- Original ImageMagick output: ImageMagick 7.1.0-49 beta Q16-HDRI x86_64, build c243c9281:20220911.
+- The TTP build adds one tracked hostname adaptation from pilgrimage.htb to pilgrimage.ttp; the original source commit remains in the exposed Git history.
+- Binwalk 2.3.2 source is pinned to commit 0499019337796d69d37939a2e0e8b8d5a055ed21 (tag v2.3.2).
+
+## Original attack path
+
+1. The web root exposes a real Git repository. The original index.php accepts PNG/JPEG uploads and invokes the bundled magick convert binary to resize them to 50%.
+2. ImageMagick 7.1.0-49 beta is vulnerable to CVE-2022-44268. A PNG tEXt chunk with keyword profile makes the image processor read a local file and preserve its bytes in a Raw profile type exif PNG metadata chunk. The output is downloadable.
+3. The SQLite database is /var/db/pilgrimage. Its users table stores Emily's password in plaintext; that credential is reused for SSH.
+4. Root runs /usr/sbin/malwarescan.sh. It watches /var/www/pilgrimage.htb/shrunk/ for newly created files and invokes /usr/local/bin/binwalk -e against them.
+5. Binwalk 2.3.2 contains CVE-2022-4510 in the PFS extractor. A crafted PFS entry can traverse outside the extraction directory. The public WalkingPath proof of concept writes a root SSH authorized_keys entry through this path.
 
 ## Source-confirmed service footprint
 
 - Debian 11
 - OpenSSH 8.4p1 (Debian 5+deb11u1)
 - nginx 1.18.0
-- ImageMagick 7.1.0-49 beta bundled as an application binary
-- Binwalk 2.3.2 at `/usr/local/bin/binwalk`
-- SQLite database: `/var/db/pilgrimage`
-- Web root: `/var/www/pilgrimage.htb`
-- Upload output directory: `/var/www/pilgrimage.htb/shrunk/`
+- PHP 7.4-FPM
+- ImageMagick 7.1.0-49 beta bundled as an AppImage
+- Binwalk 2.3.2
+- SQLite database: /var/db/pilgrimage
+- Web root: /var/www/pilgrimage.htb
+- Upload output directory: /var/www/pilgrimage.htb/shrunk/
+- TTP hostname: pilgrimage.ttp
 
 ## Porting constraints
 
-- Do not substitute distro ImageMagick or Binwalk versions without proving the vulnerable behavior.
-- Do not replace the root watcher with a direct sudo rule, SUID binary, or a startup-only one-shot command.
-- Do not add a synthetic SSH shortcut. The recovered database credential must authenticate against the actual OpenSSH service.
-- Preserve the real file upload -> image conversion -> metadata readback chain.
-- Keep the PFS extraction path traversal behavior in the actual Binwalk 2.3.2 PFS plugin. A scripted reverse shell or a custom imitation is not equivalent.
-- The web source disclosure must expose a real Git repository, not a static directory listing pretending to be Git.
-- No flag values are committed until the release flag manifest and attack tests are generated and checked together.
+- Use the actual original ImageMagick AppImage, not a distro ImageMagick replacement.
+- Preserve the real upload -> image conversion -> PNG metadata readback behavior.
+- Do not substitute Binwalk with a script or emulate its PFS extractor.
+- Preserve the root-owned inotify watcher and the actual binwalk -e invocation.
+- Do not replace the root chain with a sudo rule, SUID binary or startup-only one-shot command.
+- The recovered database password must authenticate against a real OpenSSH daemon.
+- The exposed .git must be a real Git repository with the original application commit, not a static listing.
+- The original machine has User and Root Flags; do not invent a Web Flag.
+- Flags are generated as immutable release artifacts and baked into the image. Startup must not generate or rotate them.
 
-## Implementation gates
+## Validation gates
 
-1. Pin Debian 11 package sources and record actual package versions in CI.
-2. Obtain/build the exact ImageMagick revision and verify `magick -version` plus CVE-2022-44268 end-to-end.
-3. Install and pin Binwalk 2.3.2 and verify CVE-2022-4510 through the real PFS extractor under the root watcher.
-4. Verify permissions, ownership, watcher startup, and file event handling from an unprivileged SSH session.
-5. Run one full-chain E2E against a freshly built image; verify Web read, SSH login as emily, User Flag, and Root Flag.
-6. Only after those gates pass, add the final challenge content, catalog entry, image release metadata, and dedicated CI workflow.
+1. Confirm the original AppImage executes without FUSE in the container and reports the exact version.
+2. Confirm PHP upload and actual image resize work through Nginx/PHP-FPM.
+3. Confirm CVE-2022-44268 returns the live SQLite database, not a synthetic file.
+4. Confirm the recovered credential logs in to the actual SSH service as Emily.
+5. Confirm the root watcher starts, sees a file created by Emily in shrunk/, and runs the pinned Binwalk 2.3.2.
+6. Confirm the PFS payload installs the test SSH key through the real vulnerable extractor and grants a root SSH session.
+7. Confirm User and Root Flags are readable only at their intended privilege levels.
+8. Run the full chain against one fresh target container and verify health after restart.
 
 ## Research references
 
 - https://01xjb.github.io/writeups/hackthebox/linux/easy/pilgrimage/
 - https://blog.bahmadany.com/pilgrimage/
-- https://zhenkai.dev/HTB-Pilgrimage
-- https://www.youtube.com/watch?v=aaUlHicClrI
+- https://github.com/adhikara13/CVE-2022-4510-WalkingPath
+- https://github.com/ReFirmLabs/binwalk/tree/v2.3.2
+- https://github.com/ch3rv35CTF/pilgrimage
 
-This document is a porting contract, not proof that the target has been reproduced or that any exploit currently works.
+This document records the porting contract. It is not proof that the Docker image or either exploit currently passes.
