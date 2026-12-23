@@ -730,9 +730,10 @@ echo "PASS Telnet: invalid password rejected by the login service"
 tcpdump -i eth0 -nn -s0 -w "$tmp/telnet.pcap" "host $HOST and tcp port 23" >/dev/null 2>&1 &
 telnet_capture_pid=$!
 sleep 1
-telnet_output="$(HOST="$HOST" expect <<'EOF'
+if ! HOST="$HOST" TELNET_SESSION_LOG="$tmp/telnet-session.log" expect <<'EOF' >"$tmp/telnet-expect.log" 2>&1
 set timeout 8
-log_user 0
+log_user 1
+log_file -noappend $env(TELNET_SESSION_LOG)
 spawn telnet $env(HOST) 23
 expect "login:"
 send "pi\r"
@@ -741,22 +742,27 @@ send "1234567\r"
 expect -re {\$ }
 send "cat telnet-note.txt\r"
 expect -re {TTP\{footprinting_telnet_4f82b9\}}
-send_user "TELNET_FLAG_READ\n"
-send "stat -c 'AUDIT:%a' telnet-note.txt; stat -c 'HOME:%a' .; test -r telnet-note.txt && echo READ_OK; test ! -w telnet-note.txt && echo FILE_RO; test ! -w . && echo HOME_RO\r"
-expect "AUDIT:440"
-expect "HOME:750"
-expect "READ_OK"
-expect "FILE_RO"
-expect "HOME_RO"
-send_user "TELNET_PERMISSION_AUDIT_OK\n"
+send "stat -c 'AUDIT:%a' telnet-note.txt; stat -c 'HOME:%a' .; test -r telnet-note.txt && echo READ_OK && test ! -w telnet-note.txt && echo FILE_RO && test ! -w . && echo HOME_RO && echo TELNET_PERMISSION_AUDIT_OK\r"
+expect "TELNET_PERMISSION_AUDIT_OK"
 send "exit\r"
 expect eof
 EOF
-)"
+then
+  echo "Telnet authenticated permission session failed. Expect output:" >&2
+  cat "$tmp/telnet-expect.log" >&2
+  tr -d '\000' < "$tmp/telnet-session.log" >&2 || true
+  kill -INT "$telnet_capture_pid" 2>/dev/null || true
+  wait "$telnet_capture_pid" 2>/dev/null || true
+  exit 1
+fi
 kill -INT "$telnet_capture_pid" 2>/dev/null || true
 wait "$telnet_capture_pid" 2>/dev/null || true
-grep -Fq "TELNET_FLAG_READ" <<<"$telnet_output"
-grep -Fq "TELNET_PERMISSION_AUDIT_OK" <<<"$telnet_output"
+tr -d '\000' < "$tmp/telnet-session.log" > "$tmp/telnet-session-clean.log"
+grep -Fq 'AUDIT:440' "$tmp/telnet-session-clean.log"
+grep -Fq 'HOME:750' "$tmp/telnet-session-clean.log"
+grep -Fq 'READ_OK' "$tmp/telnet-session-clean.log"
+grep -Fq 'FILE_RO' "$tmp/telnet-session-clean.log"
+grep -Fq 'HOME_RO' "$tmp/telnet-session-clean.log"
 tcpdump -nn -A -r "$tmp/telnet.pcap" > "$tmp/telnet-capture.txt" 2>/dev/null
 grep -Fq '1234567' "$tmp/telnet-capture.txt"
 grep -Fq 'pi' "$tmp/telnet-capture.txt"
