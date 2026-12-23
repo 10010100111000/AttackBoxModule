@@ -768,7 +768,7 @@ Windows Server 2012 引入了针对虚拟化域控制器的保护机制，并在
 
 图 9-4. 所选角色的依赖项
 
-安装完成后,单击"结果"窗口状态框中的"将此服务器提升为域控制器"链接。这将启动活动目录域服务( Active Directory Domain Services ,AD DS )配置向导。如果你熟悉在 Windows Server 2012 之前的 Windows 版本中提升域控制器的操作,那么该向导正是用于取代 *dcpromo* 的。如果在 Windows Server 2012 上运行 *dcpromo*,将会出现图 9-5所示的错误。
+安装 AD DS 角色后，在“结果”窗口中单击“将此服务器提升为域控制器”，启动 AD DS 配置向导。Windows Server 2012 起，服务器管理器和 ADDSDeployment PowerShell 模块取代了 *dcpromo.exe*。在 Windows Server 2012 上运行 `dcpromo` 会显示图 9-5 所示的错误。
 
 ![DCPromo error in Windows Server 2012](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663410.webp)
 
@@ -808,7 +808,7 @@ DNS 选项页面会检查父 DNS 区域是否存在创建委派所需的权限�
 
 在大型环境中，可以根据实际负载将 AD 数据库、事务日志和 SYSVOL 放在不同卷上，但不应仅凭组件名称就指定固定的 RAID 类型。`ntds.dit` 同时承受读取与写入；ESE 缓存可以减少重复磁盘读取，但不能保证整个数据库始终驻留在内存中。规划时应测量数据库容量、随机 I/O、写入延迟、吞吐量、可用空间和故障恢复能力。事务日志承载目录数据库的写入记录，尤其需要关注低延迟、持续写入能力及可靠性。RAID 级别、存储控制器和磁盘布局应结合硬件、虚拟化平台及厂商支持要求进行验证，而不是直接套用通用的 RAID-5、RAID-10 或 RAID-1 建议。
 
-SYSVOL 保存组策略模板（GPT）、登录脚本及其他需要在域控制器之间复制的文件。在大量使用组策略或保存较多脚本和软件部署内容的环境中，SYSVOL 可能占用可观的空间。ADMX 中央存储（Central Store）也位于 SYSVOL 中，因此不会消除容量规划需求。委派 GPO 编辑权限时，管理员通常也能修改该 GPO 在 SYSVOL 中对应的文件内容；应通过权限范围、变更审核、容量监控和备份控制不必要的文件增长。若 SYSVOL 与操作系统、`ntds.dit` 或事务日志共用卷，空间耗尽可能影响域控制器的整体可用性。是否将 SYSVOL 放在独立卷上，应结合环境规模和运维要求决定。
+SYSVOL 保存组策略模板（GPT）、登录脚本及其他需要在域控制器之间复制的文件。大量 GPO、脚本和软件部署内容会持续增加 SYSVOL 的容量需求；ADMX 中央存储（Central Store）也位于 SYSVOL 中。拥有 GPO 编辑权限的管理员可以修改该 GPO 在 SYSVOL 中对应的文件，因此应通过权限范围、变更审核、容量监控和备份控制文件增长。SYSVOL 与操作系统、`ntds.dit` 或事务日志共用卷时，卷空间耗尽会影响域控制器可用性。是否使用独立卷，应根据 SYSVOL 容量、复制负载和存储策略确定。
 
 在图 9-11所示的“查看选项”屏幕上，向导以易读的格式汇总您所做的选择。不过，也许更值得一提的是屏幕右下角的“查看脚本”按钮。此按钮提供使用您在向导中选择的选项来提升域控制器( Domain Controller ,DC)所需的 PowerShell 命令。这样，无需尝试弄清使用 PowerShell 提升 DC 所需的所有选项，只需运行一次向导，收集脚本，然后即可快速轻松地使用它构建多个 DC。
 
@@ -886,11 +886,11 @@ Uninstall-ADDSDomainController -Credential (Get-Credential)
 
 正常降级与强制删除不是同一操作。只有在 DC 无法联系域中其他 DC、且已评估元数据清理等后续工作时，才考虑 `-ForceRemoval`。降级前还必须处理该 DC 持有的 FSMO 角色、DNS、GC 和最后一台 DC 等情况。参见 [Microsoft Learn：Uninstall-ADDSDomainController](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/uninstall-addsdomaincontroller)。
 
-若运行的是早期版本的 Windows（Windows Server 2012 之前），则自动化 DC 构建过程更为复杂。你可以使用无人参与应答文件或 *dcpromo* 的命令行界面。我们通常建议采用应答文件方式，因为 *dcpromo* 的命令行界面并不特别友好。有关 DCPromo 无人参与应答文件的字段语法，请参阅 [Microsoft Learn：DCPromo answer file syntax](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/dcpromo)。Windows Server 2012 及更高版本仍保留这套应答文件语法的兼容说明，但已用 PowerShell cmdlet 取代 `dcpromo.exe`；新部署应使用 ADDSDeployment PowerShell 模块或服务器管理器。
+Windows Server 2012 之前的 DC 部署自动化使用无人参与应答文件或 `dcpromo` 命令行参数。应答文件集中保存提升参数，适合重复部署；`dcpromo` 命令行参数则适用于直接调用安装程序。相关字段语法见 [Microsoft Learn：DCPromo answer file syntax](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/dcpromo)。Windows Server 2012 起，`dcpromo.exe` 已由 ADDSDeployment PowerShell 模块和服务器管理器取代。
 
 ### 9.2. 虚拟化
 
-Active Directory 复制依赖单调递增的更新序列号（Update Sequence Number，USN）以及目录数据库的 Invocation ID。虚拟机快照或其他状态恢复操作可能使 DC 的数据库回到较早状态，而复制伙伴仍保留着恢复前的更新进度。如果 DC 沿用原 Invocation ID 并重新使用旧 USN，复制伙伴就可能将恢复后产生的新更改误认为已经接收过的更新，这种情况称为 USN 回滚（USN Rollback）。
+Active Directory 复制使用更新序列号（Update Sequence Number，USN）跟踪数据库更改，并使用 Invocation ID 标识产生这些更新的数据库世代。恢复虚拟机快照会使 DC 的数据库回到较早状态，而复制伙伴仍保留恢复前的复制进度。如果恢复后的 DC 沿用原 Invocation ID 并重新使用旧 USN，复制伙伴就会把这些更新识别为已经接收过的更新，造成 USN 回滚（USN Rollback）。
 
 Windows Server 2012 引入了虚拟机生成标识符（VM-Generation ID，VMGenID）保护机制。运行在兼容 Hypervisor 上的虚拟 DC 可以检测 VM 状态世代发生变化，并通过重置 Invocation ID、丢弃旧 RID 池及重新同步 SYSVOL 等措施，降低回滚对目录复制的影响。该机制并不意味着可以任意恢复快照，也不能替代受支持的 AD DS 系统状态备份与恢复流程。
 
@@ -910,7 +910,7 @@ Windows Server 2012 引入了虚拟机生成标识符（VM-Generation ID，VMGen
 
 ##### USN 回滚
 
-USN 回滚的关键，是复制伙伴将发起数据库实例的 Invocation ID 与该实例产生的 USN 关联起来。如果 DC 的数据库被恢复到较早状态，却继续沿用原来的 Invocation ID，那么它可能重新使用已经发出过的 USN。高水位向量（High-Watermark，HWM）记录某个命名上下文中，直接复制源已成功复制到目标 DC 的进度，用于控制后续增量复制；最新性向量（Up-to-Dateness Vector，UTDV）则按 Invocation ID 记录目标 DC 已经见过的最高发起 USN，用于识别经由不同复制路径传播过的发起更新。二者职责不同，不能把 HWM 理解为 UTDV 的另一种表示。如果同一 Invocation ID 下的旧 USN 被重新分配给新更改，复制伙伴可能依据 UTDV 将这些更新识别为已经接收过的内容，从而跳过真正的新更改。有关 HWM、UTDV 和 Invocation ID 的区别，请参阅《Active Directory》第 1 卷第 6 章。
+USN 回滚发生在数据库状态回退、Invocation ID 未改变且旧 USN 被重新使用时。复制伙伴将 Invocation ID 与发起更新的 USN 关联，并通过最新性向量（Up-to-Dateness Vector，UTDV）记录每个 Invocation ID 已见过的最高发起 USN。恢复后的 DC 重新使用低于该记录的 USN 时，复制伙伴会将这些更新识别为已经接收过的内容并跳过。高水位向量（High-Watermark，HWM）记录直接复制源在某个命名上下文中的增量复制进度；UTDV 跟踪发起更新在不同复制路径上的传播状态。两者职责不同。相关机制见《Active Directory》第 1 卷第 6 章。
 
 以图 9-13 中的场景为例。在此场景中，我们有两台域控制器：DC-A 和 DC-B，DC-A 是虚拟化的。为便于说明，以下假设每次示例目录更新各消耗一个 USN；实际创建或修改一个对象时，可能产生多项属性更新，因此不能根据对象数量直接推算 USN 增量。考虑以下时间线中的事件：
 
@@ -918,7 +918,7 @@ USN 回滚的关键，是复制伙伴将发起数据库实例的 Invocation ID �
 2. 在 T2，虚拟化管理员创建了 DC-A 的快照。
 3. 接下来，在 T3，Active Directory 管理员在 DC-A 上执行了 75 次目录更新。DC-A 的 `highestCommittedUSN` 现在为 175。
 4. 在 T4，虚拟化管理员还原了 DC-A 的快照。DC-A 现在回到了 T2 状态。
-5. 在 T5，管理员在 DC-A 上又执行了 15 次目录更新。由于 DC-A 已恢复到 T2 的状态，其 `highestCommittedUSN` 从 `100` 增加到 `115`。但 DC-B 的 UTDV 仍记录着 DC-A 原 Invocation ID 下最高已接收至 USN `175` 的发起更新。因此，DC-A 回滚后重新使用 USN `101` 至 `115` 产生的新更改，可能被 DC-B 识别为已经接收过的更新而跳过，无法按正常复制流程传播到 DC-B。HWM 仍用于跟踪直接复制源的增量复制进度，但识别重复发起更新的关键是 UTDV。
+5. 在 T5，管理员在 DC-A 上又执行了 15 次目录更新。DC-A 已恢复到 T2 的数据库状态，因此 `highestCommittedUSN` 从 `100` 增加到 `115`。DC-B 的 UTDV 仍记录着 DC-A 原 Invocation ID 下最高已接收至 USN `175` 的发起更新。DC-A 重新使用 USN `101` 至 `115` 时，DC-B 会依据 UTDV 将这些更新识别为已接收内容并跳过，恢复后产生的 15 项更改无法按正常复制流程传播到 DC-B。HWM 继续跟踪直接复制源的增量复制进度；识别重复发起更新的依据是 UTDV。
 
 这里描述的场景正是构成 USN 回滚的情况。现在 DC-A 上存在一个至少包含 15 处更改的孤岛，这些更改永远不会复制到林( forest )的其余部分。
 
@@ -926,17 +926,17 @@ USN 回滚的关键，是复制伙伴将发起数据库实例的 Invocation ID �
 
 图 9-13. USN 回滚时间线
 
-Windows Server 2003 SP1 及更高版本的 AD DS 包含 USN 回滚检测机制。当 DC 检测到复制伙伴在同一 Invocation ID 下再次报告已确认过的 USN 时，会在 Directory Service 事件日志中记录事件 ID 2095。为避免该 DC 继续产生无法正确复制的更新，系统会暂停 Netlogon，并自动禁用该 DC 的入站和出站 Active Directory 复制；注册表值 `HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters\Dsa Not Writable`（`REG_DWORD`）会被设置为 `0x4`。不要手动清除或修改这一保护标记。USN 回滚检测后的 DC 不能通过手动删除或修改该注册表值来“解封”，否则会使目录副本处于不受支持且可能永久不一致的状态。应先将该 DC 从网络隔离，避免其继续参与目录复制，再按 Microsoft 的恢复流程评估强制降级、重新提升或从受支持备份恢复等措施。参见 [Microsoft Learn：检测和恢复 USN 回滚](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/detect-and-recover-from-usn-rollback)。事件 2095 的来源为 `Microsoft-Windows-ActiveDirectory_DomainService`，而不是笼统的“NTDS Replication”。
+Windows Server 2003 SP1 及更高版本的 AD DS 会检测 USN 回滚。当 DC 检测到复制伙伴在同一 Invocation ID 下再次报告已确认过的 USN 时，会在 Directory Service 事件日志中记录事件 ID 2095，并暂停 Netlogon、禁用该 DC 的入站和出站 AD 复制。系统同时将 `HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters\Dsa Not Writable`（`REG_DWORD`）设为 `0x4`，阻止该 DC 继续写入目录。该保护标记不得手动清除或修改。发生 USN 回滚后，应先隔离故障 DC，再按照 Microsoft 恢复流程执行强制降级、重新提升或从受支持的系统状态备份恢复。事件 2095 的提供程序为 `Microsoft-Windows-ActiveDirectory_DomainService`。参见 [Microsoft Learn：检测和恢复 USN 回滚](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/detect-and-recover-from-usn-rollback)。
 
 > 在一次 Active Directory 域服务复制请求期间，本地域控制器( DC )识别出一个远程 DC，该远程 DC 曾使用已被确认的 USN 跟踪号从本地 DC 接收复制数据。
 >
 > 由于该远程 DC 认为自己的 Active Directory 域服务数据库比本地 DC 的更新，因此它不会将后续更改应用到自己的 Active Directory 域服务数据库副本，也不会将其复制到源自此本地 DC 的直接和传递复制伙伴。
 >
-> 如果不立即解决，此场景将导致此源 DC 以及一个或多个直接和传递复制伙伴的 Active Directory 域服务数据库出现不一致。具体而言，用户、计算机和信任关系及其密码、安全组、安全组成员身份以及其他 Active Directory 域服务配置数据的一致性可能会有所差异，从而影响登录、查找目标对象以及执行其他关键操作的能力。
+> USN 回滚会使源 DC 与一个或多个直接及传递复制伙伴的 AD DS 数据库失去一致性。受影响的数据包括用户、计算机、信任关系、密码、安全组和组成员关系，进而影响登录、对象查找和其他目录服务操作。
 >
-> 如需判断是否发生 USN 回滚，请结合事件 ID 2095、`Dsa Not Writable` 状态及复制伙伴报告的 Invocation ID/USN 信息进行诊断，并按照 [Microsoft Learn：检测和恢复 USN 回滚](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/detect-and-recover-from-usn-rollback) 执行恢复。不要通过手动清除保护标志恢复复制。
+> USN 回滚的诊断依据包括事件 ID 2095、`Dsa Not Writable` 状态，以及复制伙伴报告的 Invocation ID 和 USN。恢复必须遵循 [Microsoft Learn：检测和恢复 USN 回滚](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/detect-and-recover-from-usn-rollback) 中的受支持流程。
 >
-> 此情况最可能的原因是本地域控制器上的 Active Directory 域服务还原方式不当。
+> USN 回滚由不受支持的 AD DS 数据库还原或虚拟机状态回退引起。
 >
 > 用户操作：
 >
@@ -954,15 +954,15 @@ Windows Server 2003 SP1 及更高版本的 AD DS 包含 USN 回滚检测机制�
 
 ##### 相对标识符( Relative Identifier ,RID)池重用
 
-相对标识符（Relative Identifier，RID）用于构造域安全主体的 SID。域 SID 与 RID 组合后，形成用户、组或计算机账户的 `objectSid`。在正常运行中，已分配的 RID 不应被再次用于创建另一个安全主体。如果 DC 在不受支持的快照回滚后恢复了旧 RID 分配状态，就可能再次分配先前已经使用过的 RID，造成同一域中出现重复 SID。重复 SID 会破坏安全主体标识的唯一性，并可能使访问控制列表（ACL）中的 SID 引用产生歧义，导致错误授权或访问异常。VM-Generation ID 保护流程会丢弃旧 RID 池；若怀疑发生 RID 重用，应依照 Microsoft 的恢复指导检查 RID 分配状态和受影响对象，不能通过随意删除账户来处理。
+相对标识符（Relative Identifier，RID）用于构造域安全主体的 SID。域 SID 与 RID 组合后，形成用户、组或计算机账户的 `objectSid`。RID 一经分配，就不能再次用于创建另一个安全主体。不受支持的快照回滚会恢复旧 RID 分配状态，使 DC 重新分配已经使用过的 RID，并在域中产生重复 SID。重复 SID 会破坏安全主体标识的唯一性，使 ACL 中的 SID 引用产生歧义并导致错误授权。VM-Generation ID 保护流程会丢弃旧 RID 池，防止恢复后的 DC 继续使用此前分配的 RID。
 
 ##### 系统时钟更改
 
-虚拟化平台可能提供来宾时间同步功能，但域控制器仍应遵循 Windows 域时间服务（W32Time）的层次结构。林根域的 PDC Emulator 通常配置为从可靠的外部时间源同步；其他域控制器和域成员则按照域层次向上游同步。若虚拟机主机时间不准确，或来宾在运行期间发生较大的时钟跳变，Kerberos 时间戳校验、复制元数据及其他依赖时间的机制都可能受到影响。应明确配置 Hypervisor 时间同步与 W32Time 的职责，避免多个时间源互相覆盖，并监控 PDC Emulator 的时间偏差。
+域控制器使用 Windows 时间服务（W32Time）维护域时间层次。林根域的 PDC Emulator 从可靠的外部时间源同步；其他域控制器和域成员沿域层次向上游同步。Hypervisor 时间同步若覆盖 W32Time 的时间调整，会造成时间源冲突。应为虚拟 DC 明确配置 Hypervisor 与 W32Time 的时间同步职责，并监控 PDC Emulator 与外部时间源之间的偏差。
 
 #### 虚拟化安全还原
 
-为降低虚拟机状态回退对 AD DS 的影响，Windows Server 2012 及更高版本的虚拟化域控制器支持*虚拟机生成标识符（Virtual Machine Generation ID，VMGenID）*。VMGenID 由底层虚拟化平台提供给来宾操作系统，用于识别可能影响虚拟机状态一致性的重大变化。
+Windows Server 2012 及更高版本的虚拟化 DC 支持*虚拟机生成标识符（Virtual Machine Generation ID，VMGenID）*。Hypervisor 将 VMGenID 提供给来宾操作系统；状态世代发生变化时，来宾通过比较 VMGenID 识别虚拟机状态回退或分叉。
 
 VMGenID 最初随 Windows Server 2012 Hyper-V 引入。当前部署还包括其他实现该接口的 Hypervisor；虚拟化 DC 只有在 Hypervisor 正确提供 VMGenID、且该平台组合获得厂商支持时，才能使用这项保护机制。
 
@@ -1181,7 +1181,7 @@ Windows Server 2008 引入的一个重要 Active Directory 功能是只读域控
 
 管理员可以通过本节后面介绍的密码复制策略（Password Replication Policy，PRP），指定哪些账户的密码允许缓存在 RODC 上。还可以查看某台 RODC 当前已经缓存了哪些账户的密码。
 
-在正常 AD 目录复制模型中，RODC 接收可写 DC 的目录更新，不作为普通可写目录变更的发起复制源；RODC 也不会把目录更新或密码缓存从另一台 RODC 复制过来。这个复制限制不表示两台 RODC 之间绝不会发生网络通信：它们仍可能通过 DNS、客户端服务发现或其他网络服务交互。RODC 转发或引用合法写入请求是另一种机制：适用请求可由可写 DC 执行，再将结果复制回 RODC。RODC 本地维护的某些非复制状态也不等同于对可写目录副本的修改。图 9-17 展示了部署 RODC 后的目录复制方向。
+RODC 只接收来自可写 DC 的目录复制更新，不向其他 DC 发起普通目录变更复制，也不从另一台 RODC 获取目录数据或密码缓存。RODC 之间仍可通过 DNS、客户端服务发现和其他网络服务通信。客户端向 RODC 提交目录写入时，RODC 将适用请求转发或引用给可写 DC；可写 DC 完成写入后，再通过常规复制将结果传播到 RODC。图 9-17 展示了 RODC 的目录复制方向。
 
 ![RODC replication](./image/9.%20Domain%20Controllers/httpatomoreillycomsourceoreillyimages1663422.webp)
 
@@ -1460,11 +1460,11 @@ RODC 包含大量专门的逻辑，用于处理从客户端收到的写入请求
 
 ##### 用户密码更改
 
-RODC 不作为普通密码修改的可写目录端点。用户密码变更或管理性重置需要由适用的可写 DC 处理；RODC 的转发、引用和密码缓存刷新方式取决于所用协议、客户端版本及密码复制策略（PRP）。下文保留原书的历史客户端场景。
+RODC 不提供可写目录端点。用户密码变更和管理性重置由可写 DC 执行；RODC 根据客户端使用的协议转发相应请求，并按照 PRP 更新本地密码缓存。下文分别说明不同客户端和协议路径。
 
 先看最常见的场景：用户在工作站上按下 Ctrl-Alt-Delete，然后选择“更改密码”。
 
-Windows Vista 及更高版本的客户端，在用户通过 Ctrl-Alt-Delete 更改域账户密码时，通常使用 Kerberos change-password protocol；更早版本的 Windows 客户端使用的机制不同。需要注意，这一通用客户端行为不能直接等同于 RODC 的 `PasswordUpdateForward` 路径。Microsoft 的 RODC 专项协议说明明确列出两类由 RODC 转发的请求：Netlogon 的 `NetrServerPasswordSet` / `NetrServerPasswordSet2`，以及 SAMR 的 `SamrOemChangePasswordUser2` / `SamrUnicodeChangePasswordUser2`。前者通过 `PasswordUpdateForward` 转发，后者由 RODC 将相同的 SAMR 请求转发给同域可写 DC。实际排查时，应先确认客户端实际使用的密码修改协议和目标 DC，不能仅凭客户端 Windows 版本就把请求归入其中某条 RODC 转发路径。参见 [Microsoft：Description of password-change protocols in Windows](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/password-change-mechanisms) 和 [MS-ADOD：Change User Account Password Against an RODC](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adod/84f88bd0-ba4d-4d27-83ec-5d6149e3390b)。
+Windows Vista 及更高版本的客户端通过 Ctrl-Alt-Delete 更改域账户密码时，使用 Kerberos change-password protocol。RODC 专项转发路径处理的是 Netlogon 和 SAMR 密码设置请求：Netlogon 的 `NetrServerPasswordSet` / `NetrServerPasswordSet2` 通过 `PasswordUpdateForward` 转发；SAMR 的 `SamrOemChangePasswordUser2` / `SamrUnicodeChangePasswordUser2` 则由 RODC 转发相同的 SAMR 请求给同域可写 DC。两条 RODC 转发路径不能与客户端直接使用的 Kerberos change-password protocol 混为一谈。参见 [Microsoft：Description of password-change protocols in Windows](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/password-change-mechanisms) 和 [MS-ADOD：Change User Account Password Against an RODC](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adod/84f88bd0-ba4d-4d27-83ec-5d6149e3390b)。
 
 如果客户端运行的是 Windows XP 或更早版本，或者 Windows Server 2003 或更早版本，客户端会直接联系可写域控制器更改密码，RODC 不会收到此次密码更改的通知。下一次 RODC 与 RWDC 进行复制时，RODC 会删除该用户密码的本地副本。等用户下次尝试登录时，前面介绍的身份验证流程会再次尝试缓存密码，前提是 PRP 允许缓存。
 
@@ -1482,13 +1482,13 @@ RODC 使本地密码副本失效时，会更新对应属性的复制元数据。
 
 以 AD DS 的 LDAP 密码修改语义为例，unicodePwd 的变更与重置由服务端根据请求类型区分，并检查相应的扩展权利（User-Change-Password 或 User-Force-Change-Password）及受保护连接等条件。这个属性不能通过普通 LDAP 搜索读取密码值。LDAP 修改、Windows 密码界面、Kerberos 密码修改协议等可以为密码操作提供不同接口，最终仍由适用的权威账户服务实施验证和更新。
 
-密码更新影响账户的密码验证材料及相关长期密钥。NTLM 与 Kerberos 在网络中使用这些材料的方式不同：NTLM 依靠质询—响应证明，Kerberos 利用相应密钥和票据建立认证状态。密码的更新时间、票据的有效期、现有安全上下文是否仍可使用，需要分别判断。
+密码更新会改变账户的密码验证材料，并影响由该密码派生的长期密钥。NTLM 使用密码派生材料完成质询—响应；Kerberos 使用账户密钥加密和验证票据。密码更新不会自动撤销所有已经签发的 Kerberos 票据；票据是否仍可使用取决于票据有效期、服务端密钥状态和相应的票据验证规则。
 
 ![密码更新通知及 PDC 的辅助验证](./image/diagrams/ad-password-pdc-validation.svg)
 
 *补充示意图：普通域用户在可写 DC A 上成功修改密码；PDC 接收优先通知，而 DC B 尚未取得新状态。后续出现密码不匹配时，DC B 可在默认条件下咨询 PDC。图中不表示所有认证都会经过 PDC，也不表示通知一定成功。*
 
-在默认的常见处理模式下，可写 DC 可以在本地完成密码变更或重置，并通过 Netlogon RPC 向域的 PDC Emulator 发送更新通知。正常 AD 复制继续将变更传播给其他适用副本。若另一台 DC 因本地密码状态不匹配而无法验证用户，可以咨询 PDC 以减少因复制延迟造成的正常登录失败。PDC 不可达或存在适用的跨站点策略限制时，优先通知及辅助验证可能无法完成，密码状态仍须依赖正常复制收敛。
+可写 DC 在本地完成密码变更或重置后，会通过 Netlogon RPC 通知域的 PDC Emulator；正常 AD 复制同时将密码更新传播到其他 DC。另一台 DC 使用旧密码状态验证失败时，可以向 PDC 咨询新密码状态，以处理复制延迟造成的登录失败。PDC 不可达时，其他 DC 依靠正常 AD 复制取得新密码状态。
 
 因此，“修改密码必须联系 PDC”和“修改成功后每台 DC 立即使用新密码”均不准确。PDC 的辅助验证是一种处理分布式状态差异的机制，而不是域中每次密码身份验证的唯一入口。实际行为还需考虑账户类型；例如计算机账户的密码处理与普通用户账户有不同规则。
 
@@ -1496,7 +1496,7 @@ RODC 使本地密码副本失效时，会更新对应属性的复制元数据。
 
 ##### 计算机账户密码更改
 
-计算机账户的机器密码通常通过 Netlogon 安全通道定期更改。如果计算机已经与 RODC 建立安全通道（这意味着 RODC 已有该计算机账户的机器密码），计算机在轮换机器密码时会发送 `NetrServerPasswordSet` 或 `NetrServerPasswordSet2`。RODC 不会直接写入本地目录数据库，而是通过 MS-SAMS 的 `PasswordUpdateForward` 请求，将操作转发给与其建立安全通道的同域可写 DC。可写 DC 必须是同域的 writable NC replica，并且会检查 RODC 是否获准缓存该计算机账户的凭据；若 RODC 不符合 PRP，更新会被拒绝，错误会返回给发起方。该转发成功后，机器密码的更新由可写 DC 作为 originating update 写入目录，并通过 Active Directory 复制传播；不要把它与 SAMR 用户密码更改路径中有明确产品行为说明的 Replicate Single Object 优化混为一谈。如果计算机尚未与 RODC 建立安全通道，就不能假设请求会先到达 RODC；客户端可能需要直接联系可写 DC，或先完成账户预暂存与密码预填充。参见 [MS-SAMS：PasswordUpdateForward Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/6ac9099e-406d-4cc2-8341-2869fa4ffb2c) 和 [MS-SAMS：PasswordUpdateForward 响应端规范](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/6cc64c4a-166e-454a-959f-9f6241c6fee4)。
+计算机账户通过 Netlogon 安全通道定期更改机器密码。计算机已与 RODC 建立安全通道时，会向 RODC 发送 `NetrServerPasswordSet` 或 `NetrServerPasswordSet2`。RODC 通过 MS-SAMS 的 `PasswordUpdateForward` 请求，将操作转发给与其建立安全通道的同域可写 DC。可写 DC 必须承载该域的可写 NC 副本，并检查该 RODC 是否获准缓存计算机账户凭据；PRP 拒绝时，密码更新失败并将错误返回给客户端。PRP 允许时，可写 DC 将机器密码更新作为 originating update 写入目录，再通过 AD 复制传播。该路径不使用 SAMR 用户密码更改流程中的 RSO 优化。计算机尚未与 RODC 建立安全通道时，机器密码更改请求由客户端直接发送给可写 DC；预暂存账户和密码预填充用于建立后续 RODC 安全通道。参见 [MS-SAMS：PasswordUpdateForward Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/6ac9099e-406d-4cc2-8341-2869fa4ffb2c) 和 [MS-SAMS：PasswordUpdateForward 响应端规范](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/6cc64c4a-166e-454a-959f-9f6241c6fee4)。
 
 ##### `lastLogonTimestamp` 属性
 
@@ -1514,7 +1514,7 @@ RODC 使本地密码副本失效时，会更新对应属性的复制元数据。
 
 RODC 成功处理登录时，会在本地更新用户或计算机对象的 `lastLogon`、`logonCount` 和 `badPwdCount` 属性。这些属性的更改不会作为目录属性复制，也不会通过链式转发发送到 RWDC。不过，如果成功的 Kerberos 或 Netlogon 登录使 RODC 本地非零的 `badPwdCount` 重置为零，RODC 仍会按照非 PDC DC 的通用规则，尽力向 PDC Emulator 发送专门的 `ResetBadPwdCount` 请求。该请求是独立的状态通知，不是复制或转发 `badPwdCount`、`badPasswordTime` 属性本身；如果 PDC 不可达或请求失败，错误会被忽略。
 
-如果适用的认证处理需要记录错误密码，RODC 可以更新本机的 badPasswordTime 和 badPwdCount。这里说的是 LDAP 架构属性的本地计数与时间状态；身份验证请求本身仍可能需要转发至可写 DC。不能把本地计数不复制解释为身份验证过程不会涉及其他 DC。
+RODC 在本地处理错误密码时，会更新本机目录副本中的 `badPasswordTime` 和 `badPwdCount`。这两个属性的本地计数不会作为普通目录更新复制到可写 DC；身份验证请求仍按照凭据缓存状态和认证协议由 RODC 或可写 DC 处理。
 
 ##### Netlogon 安全通道更新
 
@@ -1619,11 +1619,11 @@ RODC 的只读目录模型会改变应用程序的目录写入、读取和复制
 
 > **注意**：原书讨论的 `RODCMode` 是 Windows Server 2008 时代用于特定应用程序兼容场景的注册表开关。将其设置为 `1` 会抑制 RODC 发出 LDAP 写入引用（Write Referral），并不会让 RODC 接受写入；应用程序必须改为直接联系可写 DC，否则写入操作会失败。该值为 `REG_DWORD`，位于 `HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters`。这是影响应用程序行为的兼容性设置，不应作为通用部署默认值。
 
-应用程序可能失败的另一种情形是:它期望写入结果能够立即在本地域控制器( Domain Controller ,DC )上读取到。只读域控制器兼容包所解决的其中一个问题,就是 Windows 打印后台处理程序( Print Spooler )服务中的一个缺陷。打印后台处理程序会通过 LDAP 将打印机发布到 Active Directory(这会触发指向可写域控制器的引用),随后立即尝试从本地域控制器读取已发布的打印机。如果该打印机不存在于本地域控制器上(本地只读域控制器正是这种情况),后台处理程序服务就会判定打印机发布失败。
+应用程序若假定目录写入完成后，结果会立即出现在当前连接的 DC 上，就无法正确处理 RODC 的只读行为。Windows 打印后台处理程序曾存在这一兼容性问题：服务通过 LDAP 将打印机发布到 AD，RODC 将写入请求引用到可写 DC；打印机对象尚未复制回 RODC 时，后台处理程序立即从 RODC 读取对象并判定发布失败。RODC 兼容更新修复了这一类读取时序问题。
 
 如果应用程序使用旧版 RPC 调用来更改 Active Directory,而这些调用指向只读域控制器,那么这些 RPC 调用将会失败。要让写入操作成功,应用程序必须显式指向一台可写域控制器。只读域控制器随后会通过常规复制过程复制这些更改。
 
-如果将某些属性加入筛选属性集（Filtered Attribute Set，FAS），应用程序就不能从 RODC 的目录副本读取这些属性；需要这些属性的应用程序必须联系承载可写副本的 DC。FAS 的过滤发生在复制源端，而不是在 RODC 收到数据后再删除属性。因此，所有可能向 RODC 提供复制数据的源 DC 都必须支持并遵循相应的 FAS 规则。对于包含旧版 DC 的多域林，还应确认林功能级别及复制源版本满足 FAS 的实施要求。有关 FAS 的设计与约束，请参阅《Active Directory》第 1 卷第 5 章及 [Microsoft Open Specifications：FAS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/46683629-4da3-4f0d-b5f9-4950d87f54d8)。
+加入筛选属性集（Filtered Attribute Set，FAS）的属性不会复制到 RODC。需要读取这些属性的应用程序必须联系承载可写目录副本的 DC。FAS 在复制源端生效，源 DC 在向 RODC 复制时就会排除这些属性；RODC 不会先接收属性再删除。FAS 的设计与版本要求见《Active Directory》第 1 卷第 5 章及 [Microsoft Open Specifications：FAS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/46683629-4da3-4f0d-b5f9-4950d87f54d8)。
 
 RODC 本身可以配置为全局编录（GC），但 Exchange 不会将 RODC 当作可写域控制器，也不能用只读 GC 替代其所需的可写目录服务。部署 Exchange 的 AD 站点必须能够访问受支持的可写 DC 和可写 GC；该站点可以同时部署 RODC，但不能只部署 RODC。Exchange 可以与 RODC 共存，但必须按 Exchange 版本的 AD 访问和 DC/GC 选择规则规划站点与网络连通性。参见 [Microsoft Learn：Planning Global Catalog Server Placement](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/planning-global-catalog-server-placement) 和 [Exchange Server：Access to Active Directory](https://learn.microsoft.com/en-us/exchange/plan-and-deploy/active-directory/ad-access)。
 
