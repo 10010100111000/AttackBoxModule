@@ -73,9 +73,9 @@
 
 ## 容器运行权限要求
 
-- CI/运行时容器必须保留 `CAP_SETUID` 与 `CAP_SETGID`，供 mpm-itk 将 Apache 请求进程切换为 VHost 指定的 Matt 用户。
-- 使用 `EnableCapabilities off` 保留原题旧式 root-worker 权限切换模型；不显式设置 `LimitUIDRange` / `LimitGIDRange`，使用 mpm-itk 2.4.7-04 上游默认范围（UID/GID 1..UINT_MAX），由 seccomp 过滤阻止子进程切换到 Root。
-- 容器适配：仅 Apache 主进程通过 `setpriv --no-new-privs` 启动，使 mpm-itk 能在不授予容器 `CAP_SYS_ADMIN` 的情况下安装 seccomp 过滤器；公开 VHost 显式以 `www-data:www-data` 运行，避免 legacy root-worker 模式把未指定身份的默认 VHost 设为 UID/GID 0。SSH daemon 在 Apache 之前独立启动，不继承该属性；验收必须同时证明 Web `NoNewPrivs=1`、SSH `NoNewPrivs=0`。
+- mpm-itk 2.4.7-04 使用上游默认 capability 模式（`EnableCapabilities` 默认开启），并使用默认 UID/GID seccomp 范围（1..UINT_MAX），阻止 Web 子进程通过 setuid/setgid 系统调用切换到 Root。
+- 容器运行时需提供 `CAP_SETUID`、`CAP_SETGID`、`CAP_DAC_READ_SEARCH` 与 `CAP_SYS_NICE`，供 mpm-itk 在 Apache worker 切换身份时保留所需能力；不要授予 `CAP_SYS_ADMIN`。
+- 容器适配：仅 Apache 主进程通过 `setpriv --no-new-privs` 启动，使 mpm-itk 能在不授予容器 `CAP_SYS_ADMIN` 的情况下安装 seccomp 过滤器。SSH daemon 在 Apache 之前独立启动，不继承该属性；验收必须同时证明 Web `NoNewPrivs=1`、SSH `NoNewPrivs=0`。
 - 禁止在 Docker 运行时全局设置 `no-new-privileges`，否则 SSH 会话也无法利用原题 SUID 行为。
 
 ## 当前实现基线与原版差异
