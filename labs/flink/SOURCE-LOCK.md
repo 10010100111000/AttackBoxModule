@@ -49,6 +49,10 @@ Relevant upstream Flink 2.0 source:
 ## Explicitly unconfirmed facts
 The public sources do not expose the original VM disk, exact Linux distribution, complete Flink config.yaml, or original service startup scripts. The username david is evidenced by the sudo path and walkthrough. The E2E callback must prove that the second JAR main method runs in the sudo-invoked CLI process as UID 0. The submitted Flink pipeline may still run on the existing david-owned cluster; this distinction is part of the original execution model.
 
+## Shell-only JAR response behavior
+
+The original payloads are plain Java main classes that start a shell and do not submit a Flink dataflow. Flink 2.0 therefore returns HTTP 400 with `No jobs included in application.` after invoking the main class. This response does not undo the already-started child shell. The E2E explicitly verifies this expected response and separately proves the external `david` callback and Flag. The same client-side main invocation model explains why the sudo Flink CLI can start the root shell before reporting that no Flink job was submitted.
+
 ## Permission reconstruction caveat
 
 The public references show the sudoers rule but do not show the owner/mode of the original `/home/david/flink/bin/flink` file or its parent directories. This reconstruction makes the Flink installation root-owned and read-only, so the documented NOPASSWD JAR-execution path remains the modeled privilege boundary rather than silently introducing an unverified writable-sudo-binary shortcut. Treat this owner/mode as a reconstruction choice, not a recovered original fact.
