@@ -85,12 +85,25 @@ def main():
         "--",
         "bash",
         "-lc",
-        "cd /home/ralph/resume_api && RAILS_ENV=production bundle exec ./bin/rails runner 'puts Rails.root'",
+        "cd /home/ralph/resume_api && RAILS_ENV=development bundle exec ./bin/rails runner 'puts Rails.root'",
     )
     require(
         rails_root.strip() == "/home/ralph/resume_api",
         "Rails API is not rooted at the original /home/ralph/resume_api path: " + rails_root.strip(),
     )
+    rails_env = run(
+        "docker",
+        "exec",
+        CONTAINER,
+        "runuser",
+        "-u",
+        "ralph",
+        "--",
+        "bash",
+        "-lc",
+        "cd /home/ralph/resume_api && RAILS_ENV=development bundle exec ./bin/rails runner 'puts Rails.env'",
+    )
+    require(rails_env == "development", "Original Rails development environment is not active")
     runtime_versions = run(
         "docker",
         "exec",
@@ -101,7 +114,7 @@ def main():
         "--",
         "bash",
         "-lc",
-        "cd /home/ralph/resume_api && RAILS_ENV=production bundle exec ruby -e 'require \"rails\"; require \"sqlite3\"; require \"rexml/document\"; puts RUBY_VERSION; puts Rails.version; puts SQLite3::SQLITE_VERSION; puts SQLite3::SQLITE_LOADED_VERSION; puts Gem.loaded_specs.fetch(\"puma\").version; puts Gem.loaded_specs.fetch(\"rexml\").version'",
+        "cd /home/ralph/resume_api && RAILS_ENV=development bundle exec ruby -e 'require \"rails\"; require \"sqlite3\"; require \"rexml/document\"; puts RUBY_VERSION; puts Rails.version; puts SQLite3::SQLITE_VERSION; puts SQLite3::SQLITE_LOADED_VERSION; puts Gem.loaded_specs.fetch(\"puma\").version; puts Gem.loaded_specs.fetch(\"rexml\").version'",
     ).splitlines()
     require(
         runtime_versions == ["3.3.5", "7.1.4", "3.45.2", "3.45.2", "6.4.3", "3.3.6"],
