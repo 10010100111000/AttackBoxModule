@@ -116,7 +116,7 @@ The original nginx configuration redirects the public IP to cozyhosting.htb. Try
 
 ## Frontend source and assets
 
-The original decompiled cloudhosting-0.0.1.jar template set was located in a public extracted-JAR reference: index.html (FlexStart, Bootstrap 5.2.3), login.html and admin.html (NiceAdmin, Bootstrap 5.2.3). The current TTP templates restore the original section copy, pricing tiers and business content while retaining local TTP styling and real Thymeleaf bindings for the protected maintenance note and form. The original JAR contains no addhost.html. The original illustration binaries are not currently part of this reconstruction; local CSS/Bootstrap Icons are used for the corresponding visual placeholders. BootstrapMade attribution is retained.
+The original decompiled cloudhosting-0.0.1.jar template set was located in a public extracted-JAR reference: index.html (FlexStart, Bootstrap 5.2.3), login.html and admin.html (NiceAdmin, Bootstrap 5.2.3). The TTP templates restore the original section copy, pricing tiers, business content, hero/service/pricing illustrations, logo, favicon and profile image from that JAR while retaining local TTP styling and real Thymeleaf bindings for the protected maintenance note and form. The original JAR contains no addhost.html. BootstrapMade attribution is retained.
 
 - Bootstrap 5.2.3 (org.webjars.npm:bootstrap)
 - Bootstrap Icons 1.11.3 (org.webjars.npm:bootstrap-icons)
