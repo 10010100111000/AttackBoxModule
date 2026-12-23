@@ -5,6 +5,7 @@ import secrets
 
 import qrcode
 import requests
+from pathlib import Path
 
 
 def main():
@@ -69,6 +70,22 @@ def main():
         timeout=10,
     )
     assert registered.status_code == 200 and "Welcome to your vault" in registered.text
+
+    # Verify the release-day record-ownership flaw with the seeded QA account.
+    qa_secret = (Path(__file__).resolve().parents[1] / "seeds" / "qa_password.txt").read_text(encoding="utf-8").strip()
+    qa_client = requests.Session()
+    qa_response = qa_client.post(
+        root + "/account/login",
+        headers=superpass,
+        data={"username": "qa", "password": qa_secret},
+        allow_redirects=True,
+        timeout=10,
+    )
+    assert qa_response.status_code == 200 and "Welcome to your vault" in qa_response.text
+    first_record = qa_client.get(root + "/vault/row/2", headers=superpass, timeout=10)
+    second_record = qa_client.get(root + "/vault/row/3", headers=superpass, timeout=10)
+    assert first_record.status_code == 200 and 'value="Agile SSH"' in first_record.text
+    assert second_record.status_code == 200 and 'value="Operations handover"' in second_record.text
 
     added = session.post(
         root + "/vault/add_row",
