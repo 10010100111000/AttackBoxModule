@@ -89,6 +89,33 @@ def main() -> None:
     if "ResponseEntity.noContent().build()" not in app_source:
         raise SystemExit("GET /logout must preserve the original HTTP 204 response")
 
+    homepage = (ROOT / "src/main/resources/templates/index.html").read_text(encoding="utf-8")
+    for required in (
+        "What do you get out of the box",
+        "All admin tools you'll ever need",
+        "Easy scaling",
+        "Reporting tools",
+        "Free Plan",
+        "Starter Plan",
+        "Business Plan",
+        "Ultimate Plan",
+        "Up to 4 hosts",
+        "Up to 20 hosts",
+    ):
+        if required not in homepage:
+            raise SystemExit(f"original Cozy Hosting homepage content is missing: {required}")
+
+    dashboard = (ROOT / "src/main/resources/templates/admin.html").read_text(encoding="utf-8")
+    for required in ('id="trafficChart"', "Keep your hosts patched!", 'action="/executessh"', "maintenanceNote"):
+        if required not in dashboard:
+            raise SystemExit(f"original Cozy Cloud dashboard behavior is missing: {required}")
+    if not (ROOT / "src/main/resources/static/assets/vendor/echarts/echarts.min.js").is_file():
+        raise SystemExit("the original Running software ECharts dependency is missing")
+
+    login = (ROOT / "src/main/resources/templates/login.html").read_text(encoding="utf-8")
+    if 'name="remember"' not in login:
+        raise SystemExit("the original Remember me form control is missing")
+
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
     if "--uid 1003 --gid 1003" not in dockerfile:
         raise SystemExit("josh must retain the original UID/GID 1003")
