@@ -1956,7 +1956,7 @@ Windows 计算机名（主机名）不能超过 15 个字符。这一限制与 W
 
 ##### 用户的命名与放置
 
-在规划用户帐户时，唯一真正需要关注的是客户端登录时使用的用户名或用户标识符。每个用户的登录名（用户对象的 `sAMAccountName` 属性）都必须在所属域内唯一。为兼容旧版 Windows 和依赖 SAM 登录名的应用程序，通常应将 `sAMAccountName` 控制在 20 个字符以内。如果你已决定在组织内委派管理，并允许委派管理员创建用户帐户，则需要创建每个管理员都将遵守的命名约定( Naming Convention )，以便为整个林( Forest )中的所有用户生成唯一的用户名。
+在规划用户帐户时，唯一真正需要关注的是客户端登录时使用的用户名或用户标识符。`sAMAccountName` 是传统 Windows 登录名，必须在所属域的所有安全主体对象中唯一。为兼容旧版 Windows 和依赖 SAM 登录名的应用程序，通常应将其控制在 20 个字符以内。如果你已决定在组织内委派管理，并允许委派管理员创建用户帐户，则需要创建每个管理员都将遵守的命名约定( Naming Convention )，以便为整个林( Forest )中的所有用户生成唯一的用户名。
 
 > **警告**：若您选择允许委派管理员创建用户账户，请务必仔细考虑其安全影响。当用户账户以分散方式创建时，通常缺乏审计跟踪、明确的归属链路或针对该账户的账号生命周期管理。我们强烈建议您通过请求流程或自动化工具集来集中管理用户创建，以建立并维护此类安全控制措施。
 
@@ -1970,13 +1970,9 @@ UPN 后缀不必与用户账户所在域的 DNS 名称相同，但不能随意�
 
 UPN 的唯一性不仅是命名约定。Windows Server 2012 R2 引入了林范围的 UPN 唯一性检查：当写入请求由运行 Windows Server 2012 R2 或更高版本的 DC 处理时，DC 会检查拟写入的 UPN 是否已在林中使用。这里的关键条件是处理写入的 DC 版本，而不是管理工具运行在哪个版本的计算机上，也不能简单地用域功能级别代替这一判断。在混合版本环境中，如果写入由较旧版本的 DC 处理，仍可能产生重复 UPN。若处理写入的 DC 不是 GC，它会尝试联系 GC 完成林范围检查；无法定位 GC 时，检查可能退化为本地范围的尽力而为检查。因此，升级环境后仍应检查历史重复值，并定期审查相关目录服务事件。参见 [Microsoft：User Naming Attributes](https://learn.microsoft.com/en-us/windows/win32/ad/naming-properties) 和 [SPN and UPN uniqueness](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/component-updates/spn-and-upn-uniqueness)。
 
-UPN 后缀可以不同于林根域或用户所属域的 DNS 名称，但它必须符合 AD DS 对 UPN 后缀的要求。使用统一后缀可以简化用户登录体验；是否采用电子邮件地址作为 UPN，则应取决于组织的邮件地址唯一性、变更流程和身份管理策略。
+UPN 的用户名部分也不必与 `sAMAccountName` 相同。如果通过 LDAP 等目录接口创建用户时没有提供 `sAMAccountName`，AD DS 可以自动生成随机值，例如 `$KJK000-H4GJL6AQOV1I`。这类值通常不适合作为用户日常使用的登录名。管理工具对该属性的要求并不完全相同：Active Directory PowerShell 的 `New-ADUser` cmdlet 要求显式提供 `-SamAccountName`，而底层目录服务允许在创建请求中省略该属性并自动生成值。实际部署时应由身份预配流程明确生成并管理登录名，再根据需要设置独立的 UPN。参见 [Microsoft：Creating a User](https://learn.microsoft.com/en-us/windows/win32/ad/creating-a-user) 和 [New-ADUser](https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-aduser)。
 
-UPN 的用户名部分也不必与 `sAMAccountName` 相同。在某些 LDAP 接口或目录对象创建流程中，如果创建用户时没有提供 `sAMAccountName`，AD DS 可以自动生成一个随机值，例如 `$KJK000-H4GJL6AQOV1I`。这种值通常不适合作为用户日常记忆和输入的登录名。需要注意，具体管理工具的要求并不相同：例如，Active Directory PowerShell 的 `New-ADUser` cmdlet 要求显式提供 `-SamAccountName` 参数。实际部署时应在身份预配流程中明确生成并管理登录名，再根据需要设置独立的 UPN。
-
-UPN 非常重要。设想用户坐在林内任意位置的客户端前，面对登录对话框。此时，用户可以输入其用户名(`sAMAccountName`)、密码和域，然后通过林进行身份验证。然而，使用 UPN 进行身份验证也是完全可行的。如果用户面对同一个登录对话框，在用户名字段中改为键入 UPN，则不再需要指定域。
-
-在满足相应身份验证条件时，用户可以使用 UPN 和密码登录，而不必在登录界面中另外选择域。域控制器会根据 UPN 定位用户所在的域；UPN 的林范围唯一性使这种登录方式适用于多域林。实际查找过程依赖目录中的 UPN 值、全局编录和 DC Locator 等机制，因此还必须保证 GC、DNS 和域控制器定位服务正常工作。使用 UPN 可以简化用户登录体验，但不意味着身份验证过程不再依赖域控制器或林内目录服务。
+用户可以在交互式登录界面中直接输入 UPN 和密码，而不必另外指定账户所属域。域控制器根据 UPN 定位用户对象及其所属域，再通过相应的域控制器完成身份验证。多域林中的 UPN 查找依赖全局编录（Global Catalog，GC）、DNS 和 DC Locator 等目录定位机制。UPN 简化了登录标识符的输入方式，但不会绕过域控制器定位或凭据验证流程。
 
 许多组织选择使用用户的电子邮件地址作为 UPN。这样，用户只需记住一个标识符即可登录和收发邮件。不过，只有在组织能够保证邮件地址在林范围内唯一，并且邮件地址变更时同步更新 UPN 的情况下，这种做法才能保持一致。邮件地址与 UPN 是两个独立属性，不能假设其中一个发生变化时另一个会自动更新。
 
