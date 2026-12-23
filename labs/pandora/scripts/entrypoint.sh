@@ -185,14 +185,14 @@ if [ ! -f "$SESSION_MARKER" ]; then
     {
         for attempt in $(seq 1 31); do
             session_id=$(openssl rand -hex 13)
-            printf "INSERT INTO tsessions_php (id_session, last_active, data) VALUES ('%s', UNIX_TIMESTAMP(), 'id_usuario|s:6:\\"daniel\\";');\\n" "$session_id"
+            printf "INSERT INTO tsessions_php (id_session, last_active, data) VALUES ('%s', UNIX_TIMESTAMP(), UNHEX('69645f7573756172696f7c733a363a2264616e69656c223b'));\\n" "$session_id"
         done
         for attempt in $(seq 1 21); do
             session_id=$(openssl rand -hex 13)
             printf "INSERT INTO tsessions_php (id_session, last_active, data) VALUES ('%s', UNIX_TIMESTAMP(), NULL);\\n" "$session_id"
         done
         matt_session_id=$(openssl rand -hex 13)
-        printf "INSERT INTO tsessions_php (id_session, last_active, data) VALUES ('%s', UNIX_TIMESTAMP(), 'id_usuario|s:4:\\"matt\\";alert_msg|a:0:{}new_chat|b:0;');\\n" "$matt_session_id"
+        printf "INSERT INTO tsessions_php (id_session, last_active, data) VALUES ('%s', UNIX_TIMESTAMP(), UNHEX('69645f7573756172696f7c733a343a226d617474223b616c6572745f6d73677c613a303a7b7d6e65775f636861747c623a303b'));\\n" "$matt_session_id"
     } > "$sessions_sql"
     mysql_root pandora < "$sessions_sql"
     rm -f "$sessions_sql"
