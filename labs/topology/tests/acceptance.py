@@ -62,7 +62,7 @@ def root_stage():
         time.sleep(5)
     if "uid=0(root)" not in proof or FLAGS["root"] not in proof:
         raise AssertionError("Root cron did not execute the player's .plt file as UID 0: " + proof[:500])
-    ssh("rm -f /opt/gnuplot/ttp-ci-proof.plt /tmp/ttp-topology-root-proof")
+    # The disposable target is removed by CI; the proof file is root-owned under /tmp.
     print("PASS: writable .plt -> real root cron -> gnuplot system() -> exact Root Flag", flush=True)
 
 def main():
