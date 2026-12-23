@@ -1622,7 +1622,14 @@
       "slug": "quackerjack",
       "path": "labs/quackerjack",
       "dockerfile": "labs/quackerjack/Dockerfile",
-      "status": "unpublished"
+      "status": "versioned",
+      "published_image_history": [],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:quackerjack-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:quackerjack-sha-a2088dfaf92a",
+      "published_commit": "a2088dfaf92a046809249a2b1d1859a8d7f38762",
+      "published_image_digest": "sha256:70090e12d68d5d47bf98115a4c42fb867388ecaa1b9e1ee451e280182e71ae09",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51430517772"
     },
     {
       "slug": "race",
