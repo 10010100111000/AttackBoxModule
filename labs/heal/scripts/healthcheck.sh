@@ -8,7 +8,7 @@ curl -fsS -H 'Host: take-survey.heal.ttp' http://127.0.0.1/ >/dev/null
 [[ "$frontend" == *"Fast Resume Builder"* ]]
 [[ "$api" == *"Rails version"* ]]
 
-database=/home/ralph/resume-builder/storage/development.sqlite3
+database=/home/ralph/resume-builder/api/storage/development.sqlite3
 test -s "$database"
 rails_admin="$(sqlite3 "$database" "SELECT COUNT(*) FROM users WHERE username='ralph' AND fullname='Administrator' AND is_admin=1;")"
 test "$rails_admin" = "1"
