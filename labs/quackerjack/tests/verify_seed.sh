@@ -1,0 +1,31 @@
+#!/bin/bash
+set -euo pipefail
+
+db_count() {
+    mysql -uroot rconfig -Nse "$1"
+}
+
+test "$(db_count "SELECT COUNT(*) FROM users WHERE username='admin' AND password='dc40b85276a1f4d7cb35f154236aa1b2'")" = "1"
+test "$(db_count "SELECT COUNT(*) FROM settings")" = "1"
+test "$(db_count "SELECT COUNT(*) FROM categories")" = "5"
+test "$(db_count "SELECT COUNT(*) FROM configcommands")" = "5"
+test "$(db_count "SELECT COUNT(*) FROM vendors")" = "1"
+test "$(db_count "SELECT COUNT(*) FROM templates")" = "4"
+test "$(db_count "SELECT COUNT(*) FROM nodes")" = "0"
+test "$(db_count "SELECT COUNT(*) FROM snippets WHERE snippetName='Legacy interface maintenance'")" = "1"
+
+test -u /usr/bin/find
+test "$(stat -c '%a' /usr/bin/find)" = "4755"
+test -f /home/rconfig/local.txt
+test "$(stat -c '%a' /home/rconfig/local.txt)" = "644"
+test -f /root/proof.txt
+test "$(stat -c '%a' /root/proof.txt)" = "600"
+test "$(stat -c '%a' /opt/quackerjack/flags)" = "700"
+test "$(stat -c '%a' /opt/quackerjack/flags/manifest.json)" = "600"
+
+if mysql -h127.0.0.1 -urconfig -p'rConfig!2026' -e 'SELECT 1' >/dev/null 2>&1; then
+    echo "The application database account unexpectedly accepts TCP authentication." >&2
+    exit 1
+fi
+
+echo "PASS: original seed shape, teaching record, local flags, SUID mode, and DB network boundary"

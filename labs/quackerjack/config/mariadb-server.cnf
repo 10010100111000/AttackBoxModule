@@ -1,0 +1,8 @@
+[mysqld]
+bind-address=0.0.0.0
+port=3306
+skip-name-resolve=1
+sql_mode=
+character-set-server=latin1
+collation-server=latin1_swedish_ci
+innodb_file_per_table=1

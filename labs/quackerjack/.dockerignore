@@ -1,0 +1,6 @@
+tests/
+*.md
+source-lock.json
+rpm-packages.lock
+.git/
+.gitignore
