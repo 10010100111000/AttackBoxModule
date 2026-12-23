@@ -32,7 +32,7 @@ RUN set -eux; \
     chmod 0644 /var/www/dev/.htaccess /var/www/dev/.htpasswd /var/www/dev/verification.txt; \
     chown -R root:root /opt/gnuplot; chmod 0733 /opt/gnuplot; chmod 0755 /opt/gnuplot/getdata.sh; chmod 0644 /opt/gnuplot/*.plt /opt/gnuplot/*.dat; \
     chmod 0644 /etc/cron.d/topology; \
-    chown vdaisley:vdaisley /home/vdaisley/user.txt; chmod 0600 /home/vdaisley/user.txt; \
+    chown root:vdaisley /home/vdaisley/user.txt; chmod 0640 /home/vdaisley/user.txt; \
     chown root:root /root/root.txt; chmod 0600 /root/root.txt; \
     chmod 0755 /usr/local/bin/topology-entrypoint /usr/local/bin/topology-healthcheck; \
     a2ensite topology; apache2ctl configtest; php -l /var/www/latex/equation.php; \

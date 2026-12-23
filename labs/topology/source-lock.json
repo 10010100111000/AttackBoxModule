@@ -1,8 +1,56 @@
 {
   "lab": "topology",
-  "machine": {"provider": "Hack The Box", "name": "Topology", "id": 546, "creator": "gedsic", "release_date": "2023-06-10", "retired_date": "2023-11-04", "os": "Ubuntu 20.04.6 LTS"},
-  "observed_services": {"http": "Apache httpd 2.4.41 (Ubuntu)", "ssh": "OpenSSH 8.2p1 Ubuntu 4ubuntu0.7"},
-  "runtime_components": ["Apache HTTP Server with PHP", "pdfLaTeX with standalone and listings packages", "ImageMagick convert with Ghostscript PDF support", "gnuplot-nox", "OpenSSH server", "cron"],
-  "behavioral_references": ["https://www.hackthebox.com/machines/topology", "https://0xdf.gitlab.io/2023/11/04/htb-topology.html"],
-  "reproduction_notes": ["Four virtual hosts are preserved: public, latex, dev and stats.", "The dev host uses the original APR1 hash and the password is reused by vdaisley over SSH.", "The LaTeX blacklist, inline-math wrapper, pdflatex rendering and ImageMagick conversion are retained.", "Root cron executes every .plt file in /opt/gnuplot once per minute and removes old .plt files every ten minutes.", "The network graph data-path typo and interface-name mismatch are retained as observable defects."]
+  "machine": {
+    "provider": "Hack The Box",
+    "name": "Topology",
+    "id": 546,
+    "creator": "gedsic",
+    "release_date": "2023-06-10",
+    "retired_date": "2023-11-04",
+    "os": "Ubuntu 20.04.6 LTS"
+  },
+  "source_references": [
+    {
+      "repository": "zharsuke/hack-the-box",
+      "commit": "eaf495a9ebe3c73da52a9d4b30a68e28b48c4602",
+      "path": "Machines/easy/topology/dump/equation.php",
+      "use": "Original LaTeX Equation Generator front-end HTML"
+    },
+    {
+      "repository": "zharsuke/hack-the-box",
+      "commit": "eaf495a9ebe3c73da52a9d4b30a68e28b48c4602",
+      "path": "Machines/easy/topology/dump/header.tex",
+      "use": "Original LaTeX header and package list"
+    },
+    {
+      "repository": "ibndias/CIPHER",
+      "commit": "cc5564c0fe44f7315c77639233dbf89d42beb3f9",
+      "path": "farr-generation/source/htb-0xdf/HTB_Topology.md",
+      "use": "Published source excerpts for the original equation.php backend, cron, getdata.sh and gnuplot scripts"
+    }
+  ],
+  "observed_services": {
+    "http": "Apache httpd 2.4.41 (Ubuntu)",
+    "ssh": "OpenSSH 8.2p1 Ubuntu 4ubuntu0.7"
+  },
+  "runtime_components": [
+    "Apache HTTP Server with PHP",
+    "pdfLaTeX with standalone and listings packages",
+    "ImageMagick convert with Ghostscript PDF support",
+    "gnuplot-nox",
+    "OpenSSH server",
+    "cron"
+  ],
+  "reproduction_notes": [
+    "The public website is a static Miskatonic University Topology Group page. Its known content includes the LaTeX generator, PHPMyRefDB, TopoMisk and PlotoTopo project descriptions; the original full index.html source has not yet been located.",
+    "The original LaTeX frontend HTML is taken from the public file dump. The backend follows the published original source excerpts: blacklist, 200-byte limit, inline math wrapper, uniqid(rand(), true), fopen/fputs, pdflatex, ImageMagick convert, PNG passthrough and cleanup.",
+    "The original LaTeX header includes the listings package and the original font/math packages.",
+    "The dev host uses the original APR1 hash; the cracked password is reused by vdaisley over SSH.",
+    "The original user.txt ownership is root:vdaisley mode 0640, allowing vdaisley to read it through group membership.",
+    "Root cron runs getdata.sh and every .plt file in /opt/gnuplot each minute, then removes .plt files older than five minutes and newer than 300 minutes every ten minutes.",
+    "The original getdata.sh intentionally filters for enp interfaces. On the deployed target eth0 did not match, but the script continues to collect load data; do not add set -e.",
+    "The original networkplot.plt references /var/www/gnuplot/netdata.dat instead of /opt/gnuplot/netdata.dat, leaving network.png empty. Preserve this defect.",
+    "TTP-specific Web, User and Root Flags are platform additions, not the original HTB flags. The Web Flag file is an added protected verification artifact and must not be represented as original machine content.",
+    "The original getdata.sh immutable filesystem attribute is not yet reproduced; verify whether the Docker storage driver supports chattr +i before deciding whether it can be represented."
+  ]
 }

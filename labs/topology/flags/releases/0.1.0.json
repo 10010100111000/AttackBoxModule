@@ -8,14 +8,13 @@
     "root": "TTP{r4o7t2p5n6c3v7xd}"
   },
   "locations": {
-    "web": "/var/www/dev/verification.txt (HTTP Basic Auth protected)",
+    "web": "/var/www/dev/verification.txt (TTP extension, HTTP Basic Auth protected)",
     "user": "/home/vdaisley/user.txt",
     "root": "/root/root.txt"
   },
   "permissions": {
     "web": "root:root 0644, protected by Apache Basic Auth",
-    "user": "vdaisley:vdaisley 0600",
+    "user": "root:vdaisley 0640 (matches original ownership pattern)",
     "root": "root:root 0600"
   },
-  "notes": "The Web Flag is available from the authenticated dev virtual host after recovering the APR1 credential. The same password authenticates SSH as vdaisley. Runtime does not generate or rotate Flags."
-}
+  "notes": "All three TTP Flags are platform additions and are not the original HTB flag values. The Web Flag is provided by an added protected verification artifact so the platform can expose a Web checkpoint; the original HTB machine did not have a separate Web Flag."

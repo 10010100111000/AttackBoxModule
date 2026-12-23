@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 test -s /home/vdaisley/user.txt
 test -s /root/root.txt
-test "$(stat -c '%a %U:%G' /home/vdaisley/user.txt)" = "600 vdaisley:vdaisley"
+test "$(stat -c '%a %U:%G' /home/vdaisley/user.txt)" = "640 root:vdaisley"
 test "$(stat -c '%a %U:%G' /root/root.txt)" = "600 root:root"
 test "$(stat -c '%a %U:%G' /opt/gnuplot)" = "733 root:root"
 test "$(stat -c '%a %U:%G' /var/www/latex/tempfiles)" = "755 www-data:www-data"
@@ -18,6 +18,8 @@ grep -q 'ServerName stats.topology.ttp' /etc/apache2/sites-enabled/topology.conf
 grep -q 'find "/opt/gnuplot" -name "*.plt" -exec gnuplot' /etc/cron.d/topology
 grep -q 'mmin +5 -mmin -300' /etc/cron.d/topology
 grep -q 'stripos($texinput, $filterstring)' /var/www/latex/equation.php
-grep -q 'pdflatex' /var/www/latex/equation.php
+grep -q 'uniqid(rand(), true)' /var/www/latex/equation.php
+grep -q 'pdflatex ' /var/www/latex/equation.php
 grep -q 'convert -density 300' /var/www/latex/equation.php
+if grep -q 'set -e' /opt/gnuplot/getdata.sh; then echo "getdata.sh must preserve original non-fatal grep behavior" >&2; exit 1; fi
 echo "Topology engineering boundaries: PASS"
