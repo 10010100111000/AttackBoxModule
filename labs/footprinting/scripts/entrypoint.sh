@@ -319,12 +319,12 @@ cat > /etc/apache2/sites-available/000-default.conf <<'EOF'
     ServerName webdav.northstar.ttp
     DocumentRoot /srv/webdav
     DavLockDB /var/lib/dav/lockdb
-    AllowMethods GET HEAD OPTIONS PROPFIND
     <Directory "/srv/webdav">
         Options -Indexes
         AllowOverride None
         Dav On
         Require all granted
+        AllowMethods GET HEAD OPTIONS PROPFIND
     </Directory>
     <Directory "/srv/webdav/private">
         AuthType Basic
@@ -332,6 +332,7 @@ cat > /etc/apache2/sites-available/000-default.conf <<'EOF'
         AuthBasicProvider file
         AuthUserFile /etc/apache2/webdav.htpasswd
         Require valid-user
+        AllowMethods GET HEAD OPTIONS PROPFIND
     </Directory>
     ErrorLog ${APACHE_LOG_DIR}/error.log
     CustomLog ${APACHE_LOG_DIR}/access.log combined
