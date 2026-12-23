@@ -4,7 +4,6 @@ level: easy
 lab: cctv
 summary: SecureVision 的旧监控系统仍与维护终端交换状态信息。调查这条内部通信，找回仍在使用的员工账户。
 tags:
-  - Network Services
   - PCAP Analysis
   - Password Cracking
   - Credential Reuse
@@ -12,14 +11,15 @@ tags:
 
 SecureVision 正在迁移摄像头监控系统。旧维护终端仍会定期向监控主机报告运行状态，运营团队需要确认这套旧系统仍使用哪些员工账户。
 
-从公开网站进入监控平台，并调查主机上的服务与维护活动。网站域名为 `cctv.ttp`。
+从公开网站进入监控平台，并调查主机上的服务与维护活动。网站域名为 \`cctv.ttp\`。
 
 ~~~quiz
 title: 维护服务账户
 kind: question
 prompt: 内部维护通信使用哪个账户进行身份验证？
 answer: "sa_mark"
-hint: 维护日志记录了成功执行的操作，但没有记录认证过程中的全部内容。
+hint: |
+  维护日志记录了成功执行的操作，但没有记录认证过程中的全部内容。
 match: trim
 ~~~
 
@@ -28,6 +28,7 @@ title: 员工账户文件
 kind: flag
 prompt: 提交从 SecureVision 员工账户中取得的完整 Flag。
 answer: "TTP{cctv_sa_mark_user_39a7b5c1}"
-hint: 员工主目录中的内部通知说明了旧监控系统的迁移背景。
+hint: |
+  员工主目录中的内部通知说明了旧监控系统的迁移背景。
 match: trim
 ~~~
