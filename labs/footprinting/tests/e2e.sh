@@ -227,12 +227,18 @@ fi
 echo "PASS TFTP: missing-file ERROR code 1"
 
 printf 'unauthorized upload\n' > "$tmp/tftp-upload.txt"
-tftp_upload="$(tftp -m octet "$HOST" -c put "$tmp/tftp-upload.txt" unauthorized-upload.txt 2>&1 || true)"
+tftp_upload="$(tftp -m octet "$HOST" -c put "$tmp/tftp-upload.txt" network.cfg 2>&1 || true)"
 if ! grep -Eiq 'Access violation|Error code 2|Access denied' <<<"$tftp_upload"; then
   printf 'TFTP unexpectedly accepted WRQ or returned an unexpected error. Response:\n%s\n' "$tftp_upload" >&2
   exit 1
 fi
 echo "PASS TFTP: WRQ rejected with access-violation boundary"
+(
+  cd "$tmp"
+  tftp -m octet "$HOST" -c get network.cfg
+)
+grep -Fxq "audit_marker=$TFTP_FLAG" "$tmp/network.cfg"
+echo "PASS TFTP: rejected WRQ leaves the original configuration unchanged"
 
 snmp_descr="$(snmpget -v2c -c public -On -t 3 -r 1 "$HOST" .1.3.6.1.2.1.1.1.0)"
 grep -Fq 'Northstar network appliance' <<<"$snmp_descr"

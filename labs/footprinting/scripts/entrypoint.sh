@@ -139,7 +139,8 @@ chown -R root:filesvc /srv/samba/finance
 chmod 0750 /srv/samba/finance
 chmod 0640 /srv/samba/finance/quarterly-review.txt
 chown -R www-data:www-data /var/lib/dav
-chown -R tftp:nogroup /srv/tftp
+chown -R root:root /srv/tftp
+chmod 0644 /srv/tftp/network.cfg
 chown test:test /home/test/connection-notes.txt
 chmod 0640 /home/test/connection-notes.txt
 chmod 0755 /srv/ftp /srv/ftp/public /srv/samba /srv/samba/public /srv/rsync /srv/rsync/releases /srv/tftp /srv/webdav
