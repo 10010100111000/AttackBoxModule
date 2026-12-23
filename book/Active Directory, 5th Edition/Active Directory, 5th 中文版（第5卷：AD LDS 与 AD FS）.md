@@ -618,9 +618,34 @@ userPassword: SecureInitialPassword1!
 
 > **注意**：Windows Server 2003 及更高版本的域控制器( Domain Controller ,DC)也能够使用 `userPassword` 属性代替 `unicodePwd`；但您必须通过 `dsheuristics` [属性](http://bit.ly/13ydHe0)启用该功能。
 
-在 AD LDS 和 AD 中，`userPassword` 属性只能用于设置操作；如果您需要更改密码，则必须使用 `unicodePwd`，如 http://support.microsoft.com/kb/263991 所述。
+AD LDS 与 AD DS 对 `userPassword` 的处理规则不同。在 AD LDS 中，`userPassword` 可以用于初次设置密码、管理员重置密码和用户更改密码；目录服务会将其写入底层密码数据。更改密码时，LDAP Modify 请求先删除旧值，再添加新值；管理员重置密码时，使用单个 `replace` 操作。`userPassword` 的值使用 UTF-8 字符串，不需要 `unicodePwd` 所要求的引号和 BER 编码，但仍须通过符合要求的 SSL/TLS 或 SASL 加密连接。
 
-使用 ADSI 脚本、*ldp.exe* 或命令行工具(例如前面提到的免费工具 *admod.exe*)处理密码要方便得多。
+用户更改密码的 LDIF 示例：
+
+~~~ldif
+ dn: cn=g.washington,cn=users,cn=AddressBook
+ changetype: modify
+ delete: userPassword
+ userPassword: OldPassword1!
+ -
+ add: userPassword
+ userPassword: NewPassword1!
+ -
+~~~
+
+管理员重置密码的 LDIF 示例：
+
+~~~ldif
+ dn: cn=g.washington,cn=users,cn=AddressBook
+ changetype: modify
+ replace: userPassword
+ userPassword: NewPassword1!
+ -
+~~~
+
+在 AD DS 中，`userPassword` 只有在域功能级别和 `dSHeuristics` 的 `fUserPwdSupport` 条件满足时才具有密码修改语义；否则它只是普通属性。AD DS 的常规 LDAP 密码修改仍使用 `unicodePwd`。参见 [MS-ADTS：userPassword](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f3adda9f-89e1-4340-a3f2-1f0a6249f1f8) 和 [Microsoft：Change Windows Active Directory and LDS user password through LDAP](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/change-windows-active-directory-user-password)。
+
+使用 ADSI 脚本、*ldp.exe* 或命令行工具（例如前面提到的 *admod.exe*）也可以执行这些密码操作。
 
 #### 创建用户代理
 
