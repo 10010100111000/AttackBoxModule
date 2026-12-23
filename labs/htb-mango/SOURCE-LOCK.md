@@ -36,8 +36,8 @@
 | Mango home | A fresh home has standard shell files and .bash_history -> /dev/null; .dbshell and .mongorc.js can appear after the player uses the Mongo shell | Do not pre-seed interaction-generated files such as .dbshell or .mongorc.js |
 | Admin home | admin UID 4000000000, GID 1001, shell /bin/sh; .bash_history -> /dev/null. Interactive jjs use can generate .jjs.history owned root:admin | Preserve UID/GID, /bin/sh, bash-history symlink and default skeleton; allow jjs to create its own history at runtime |
 | User flag | Original user.txt is in /home/admin and mode 0400 in independent shell listing | Put TTP User Flag at /home/admin/user.txt, owner admin, mode 0400 |
-| jjs | /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs is 10352 bytes, root:admin, mode 6754; mtime 2019-07-18 | Use genuine OpenJDK 11 jjs; assert binary size, owner, group and mode |
-| OpenJDK | Ubuntu Bionic package 11.0.4+11-1ubuntu2~18.04.3 was available in July 2019 and provides jjs | Pin this package revision, not the earlier 11.0.2 package |
+| jjs | /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs is 10352 bytes, root:admin, mode 6754; mtime 2019-07-18 | Use genuine OpenJDK 11 jjs; preserve the original size as reference evidence and assert the reconstructed binary size, owner, group and mode |
+| OpenJDK | Original jjs timestamp and size point to the 11.0.4 package family | Exact historical .deb is no longer in the current Bionic index; reconstruction pins the available 11.0.19+7~us1-0ubuntu1~18.04.1 package and records the binary difference |
 | Root path | admin uses jjs to read root files or write root's authorized_keys | Preserve real SUID jjs behavior and root-owned SSH directory; no simulated privilege endpoint |
 
 ## Component versions and confidence
