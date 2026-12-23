@@ -3,6 +3,7 @@ category: Linux Privilege Escalation
 tags:
   - SQLi
   - Path Traversal
+  - IDOR
   - WebSockets
   - Credential Reuse
   - SSH
