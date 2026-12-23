@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="390" viewBox="0 0 1280 390" role="img" aria-labelledby="title desc">
+  <title id="title">NTLMv2 响应与会话密钥派生</title>
+  <desc id="desc">从密码、用户名和域派生 ResponseKeyNT；结合服务器质询和客户端挑战结构计算 NTProofStr 与 SessionBaseKey；NTLMv2 的 KeyExchangeKey 等于 SessionBaseKey；最终得到 ExportedSessionKey，用于 MIC 以及方向相关的签名和密封密钥。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#536579"/></marker>
+    <style>
+      text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#203247}
+      .heading{font-size:23px;font-weight:700}
+      .name{font-size:17px;font-weight:650}
+      .formula{font-size:13px;fill:#536579}
+      .input{font-size:14px;font-weight:600;fill:#536579}
+      .node{stroke:#aebfd0;stroke-width:1.3}
+      .wire{fill:none;stroke:#536579;stroke-width:1.8;marker-end:url(#arrow)}
+      .sub{font-size:13px;fill:#536579}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1278" height="388" rx="12" fill="#ffffff" stroke="#dce3ea"/>
+  <text x="24" y="35" class="heading">NTLMv2：从响应证明到会话密钥</text>
+  <path d="M24 49H1256" stroke="#dce3ea"/>
+  <text x="95" y="78" class="input" text-anchor="middle">用户密码</text>
+  <path d="M95 84V111" class="wire"/>
+  <text x="274" y="78" class="input" text-anchor="middle">用户名 + 域名</text>
+  <path d="M274 84V111" class="wire"/>
+  <text x="650" y="78" class="input" text-anchor="middle">ServerChallenge + 客户端挑战结构</text>
+  <path d="M650 84V111" class="wire"/>
+  <rect x="18" y="111" width="160" height="112" rx="8" fill="#e8f0f8" class="node"/>
+  <text x="98" y="140" class="name" text-anchor="middle">NT OWF</text>
+  <text x="98" y="166" class="formula" text-anchor="middle">MD4(UTF-16LE</text>
+  <text x="98" y="185" class="formula" text-anchor="middle">(Password))</text>
+  <rect x="198" y="111" width="160" height="112" rx="8" fill="#e8f0f8" class="node"/>
+  <text x="278" y="140" class="name" text-anchor="middle">ResponseKeyNT</text>
+  <text x="278" y="166" class="formula" text-anchor="middle">HMAC-MD5</text>
+  <text x="278" y="185" class="formula" text-anchor="middle">NT OWF + User/Domain</text>
+  <rect x="378" y="111" width="160" height="112" rx="8" fill="#e5f2ec" class="node"/>
+  <text x="458" y="140" class="name" text-anchor="middle">NTProofStr</text>
+  <text x="458" y="166" class="formula" text-anchor="middle">HMAC-MD5</text>
+  <text x="458" y="185" class="formula" text-anchor="middle">ResponseKeyNT +</text>
+  <text x="458" y="204" class="formula" text-anchor="middle">ServerChallenge + Blob</text>
+  <rect x="558" y="111" width="160" height="112" rx="8" fill="#e5f2ec" class="node"/>
+  <text x="638" y="140" class="name" text-anchor="middle">SessionBaseKey</text>
+  <text x="638" y="166" class="formula" text-anchor="middle">HMAC-MD5</text>
+  <text x="638" y="185" class="formula" text-anchor="middle">ResponseKeyNT +</text>
+  <text x="638" y="204" class="formula" text-anchor="middle">NTProofStr</text>
+  <rect x="738" y="111" width="160" height="112" rx="8" fill="#e5f2ec" class="node"/>
+  <text x="818" y="140" class="name" text-anchor="middle">KeyExchangeKey</text>
+  <text x="818" y="166" class="formula" text-anchor="middle">KXKEY()</text>
+  <text x="818" y="185" class="formula" text-anchor="middle">NTLMv2：等于</text>
+  <text x="818" y="204" class="formula" text-anchor="middle">SessionBaseKey</text>
+  <rect x="918" y="111" width="160" height="112" rx="8" fill="#fff3dd" stroke="#d8bd85" stroke-width="1.3"/>
+  <text x="998" y="140" class="name" text-anchor="middle">ExportedSessionKey</text>
+  <text x="998" y="166" class="formula" text-anchor="middle">默认：KeyExchangeKey</text>
+  <text x="998" y="185" class="formula" text-anchor="middle">KEY_EXCH + SIGN/SEAL：</text>
+  <text x="998" y="204" class="formula" text-anchor="middle">随机 16 字节密钥</text>
+  <rect x="1098" y="111" width="164" height="112" rx="8" fill="#f3eef9" stroke="#b9a9cf" stroke-width="1.3"/>
+  <text x="1180" y="140" class="name" text-anchor="middle">后续用途</text>
+  <text x="1180" y="166" class="formula" text-anchor="middle">MIC：握手消息</text>
+  <text x="1180" y="185" class="formula" text-anchor="middle">Signing：完整性</text>
+  <text x="1180" y="204" class="formula" text-anchor="middle">Sealing：机密性</text>
+  <path d="M178 167H198" class="wire"/>
+  <path d="M358 167H378" class="wire"/>
+  <path d="M538 167H558" class="wire"/>
+  <path d="M718 167H738" class="wire"/>
+  <path d="M898 167H918" class="wire"/>
+  <path d="M1078 167H1098" class="wire"/>
+  <path d="M278 223V252H458V223" fill="none" stroke="#557ca5" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="368" y="271" class="sub" text-anchor="middle">ResponseKeyNT 同时用于响应证明与密钥派生</text>
+  <path d="M638 223V294H998V223" fill="none" stroke="#a97730" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="818" y="315" class="sub" text-anchor="middle">KEY_EXCH 分支：RC4(KeyExchangeKey, ExportedSessionKey) → EncryptedRandomSessionKey</text>
+  <text x="24" y="359" class="sub">注意：NTProofStr 是 NtChallengeResponse 的前 16 字节；其后的客户端挑战结构包含时间戳、随机数与 AV_PAIR。</text>
+  <text x="24" y="378" class="sub">MIC 字段仅在协议标志要求时出现；MIC 不等同于认证完成后的应用消息签名。</text>
+</svg>
