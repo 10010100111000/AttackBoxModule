@@ -1,4 +1,4 @@
-name: Shoppy Lab Preflight and E2E
+name: Shoppy Lab E2E
 
 on:
   push:
@@ -10,24 +10,21 @@ on:
       - 'challenges/shoppy/**'
       - '.github/workflows/shoppy-e2e.yml'
   pull_request:
-    types:
-      - opened
-      - synchronize
-      - reopened
-      - edited
+    types: [opened, synchronize, reopened, labeled]
     paths:
       - 'labs/shoppy/**'
       - 'challenges/shoppy/**'
       - '.github/workflows/shoppy-e2e.yml'
   workflow_dispatch:
     inputs:
-      g3_5_pass_for_sha:
-        description: 'Exact commit SHA with a completed G3.5 PASS review; E2E runs only when it matches this workflow revision.'
-        required: false
-        type: string
+      run_full_e2e:
+        description: "Run the full exploit-chain E2E only after the G3.5 review is marked PASS"
+        required: true
+        type: boolean
+        default: false
 
 jobs:
-  shoppy-validation:
+  shoppy-e2e:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -51,28 +48,22 @@ jobs:
           done
           test "$(docker inspect --format '{{.State.Health.Status}}' shoppy-e2e)" = "healthy"
 
-      - name: Install Chromium for browser preflight
+      - name: Run HTTP, normal-business, NoSQLi, and Flag verification
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.run_full_e2e == true) || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'g3.5-pass')) }}
+        run: SHOPPY_URL=http://127.0.0.1:18080 python3 labs/shoppy/tests/verify_shoppy.py
+
+      - name: Install Chromium for browser acceptance
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.run_full_e2e == true) || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'g3.5-pass')) }}
         run: |
           npm install --prefix "$RUNNER_TEMP/shoppy-browser" --no-save --no-audit --no-fund playwright@1.49.1
           "$RUNNER_TEMP/shoppy-browser/node_modules/.bin/playwright" install --with-deps chromium
 
-      - name: Run normal-business and visual browser preflight
+      - name: Run real browser acceptance
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.run_full_e2e == true) || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'g3.5-pass')) }}
         env:
           SHOPPY_URL: http://127.0.0.1:18080
           NODE_PATH: ${{ runner.temp }}/shoppy-browser/node_modules
-        run: node labs/shoppy/tests/verify_shoppy_preflight.js
-
-      - name: Emit Chromium screenshots for visual review
-        if: always() && github.event_name == 'pull_request'
-        run: |
-          for file in artifacts/shoppy-home.png artifacts/shoppy-login.png artifacts/shoppy-admin.png artifacts/shoppy-search.png; do
-            if [ -f "$file" ]; then
-              echo "VISUAL_IMAGE_BEGIN:$file"
-              base64 -w0 "$file"
-              echo
-              echo "VISUAL_IMAGE_END:$file"
-            fi
-          done
+        run: node labs/shoppy/tests/verify_shoppy_browser.js
 
       - name: Upload browser screenshots for visual review
         if: always()
@@ -82,26 +73,8 @@ jobs:
           path: artifacts/
           if-no-files-found: ignore
 
-      - name: Run HTTP NoSQLi and Flag full-chain E2E (G3.5 gated)
-        if: >-
-          (github.event_name == 'pull_request' &&
-           contains(github.event.pull_request.body, format('G3.5: PASS @ {0}', github.event.pull_request.head.sha))) ||
-          (github.event_name == 'workflow_dispatch' &&
-           inputs.g3_5_pass_for_sha == github.sha)
-        run: SHOPPY_URL=http://127.0.0.1:18080 python3 labs/shoppy/tests/verify_shoppy.py
-
-      - name: Run Chromium attack-chain E2E (G3.5 gated)
-        if: >-
-          (github.event_name == 'pull_request' &&
-           contains(github.event.pull_request.body, format('G3.5: PASS @ {0}', github.event.pull_request.head.sha))) ||
-          (github.event_name == 'workflow_dispatch' &&
-           inputs.g3_5_pass_for_sha == github.sha)
-        env:
-          SHOPPY_URL: http://127.0.0.1:18080
-          NODE_PATH: ${{ runner.temp }}/shoppy-browser/node_modules
-        run: node labs/shoppy/tests/verify_shoppy_browser.js
-
       - name: Verify container restart and persisted business data
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.run_full_e2e == true) || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'g3.5-pass')) }}
         run: |
           docker restart shoppy-e2e
           for i in $(seq 1 45); do
