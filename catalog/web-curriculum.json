@@ -4613,7 +4613,8 @@
         "service_pivot.ssh-tunneling",
         "service_pivot.sudoedit-cve-2023-22809",
         "service_pivot.cron-privilege-escalation",
-        "idor.direct-object-access"
+        "idor.direct-object-access",
+        "file_read.file-to-rce"
       ],
       "implemented_skills": [
         "sqli.union",
@@ -4631,25 +4632,25 @@
         "file_read.file-to-rce"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "Source review of HTB Socket QReader and HTB Agile Superpass public behavior. On clean target CI #51313344453, Docker build/startup/health, normal QReader/Superpass workflows, QReader browser Version/Update WebSocket actions, cross-account IDOR read/edit/update/delete using a disposable record, the Werkzeug debugger error/console entrypoint, and the complete external Web → User → Root chain all passed. The full chain uses the IDOR-disclosed SSH credential and independently confirms the static-session/file-read route yields the same credential. The debugger PIN-to-console-RCE path is retained from original Agile but its PIN calculation/command execution is not yet independently automated.",
-      "note": "One-container teaching adaptation combining QReader and Superpass. The original machines did not share this attack chain. QReader's desktop-client version check is exposed as browser Version and Update actions to make WebSocket inspection possible; this is a documented browser-facing adaptation, not original Socket behavior. Superpass preserves the original Agile paths: the intended download traversal -> Werkzeug debugger route, the release-day static Flask SECRET_KEY/session-forgery bypass, and the release-day IDOR bypass. IDOR read/edit/update/delete are tested with disposable cross-account records; the IDOR and static-session routes yield the same corum SSH credential. The debugger error/console entrypoint is tested, but PIN calculation and console RCE are not yet independently E2E-verified.",
+      "evidence": "Clean-target CI #51317820272 passed the dedicated Socket Agile E2E: Docker target build/startup/health; normal QReader/Superpass flows; browser WebSocket Version/Update; Superpass IDOR read/edit/update/delete on a disposable cross-account record; actual Werkzeug 2.2.2 PIN calculation from process identity, Flask module path, MAC, machine-id and cgroup; PIN authentication; debugger console OS command execution as www-data; debugger console read of live application configuration; independent static Flask session forgery; IDOR and session paths converge on the same corum credential; full Web → User → Root chain and exact Manifest Flags. The debugger-to-database credential extraction step is not separately automated; the validated file-read-to-RCE skill ends at actual console command execution.",
+      "note": "One-container teaching adaptation combining QReader and Superpass. The original machines did not share this attack chain. QReader's desktop-client version check is exposed as browser Version and Update actions; this is a documented browser-facing adaptation. Superpass preserves three original release-day paths: download traversal -> Werkzeug Debugger PIN/Console RCE, static Flask SECRET_KEY/session forgery, and IDOR. The PIN is calculated from live target data and the console executes an OS command as www-data in E2E. IDOR read/edit/update/delete are tested with disposable cross-account records; IDOR and static-session paths expose the same corum SSH credential. The E2E currently uses the IDOR credential for the actual SSH login; post-RCE database credential extraction is not separately automated. Root escalation preserves the sudoedit-writable virtualenv activation file, but the scheduled root trigger directly sources it rather than reproducing Agile's original global interactive bashrc login trigger.",
       "variant_profile": {
         "technology": "Debian 12, Flask, SQLite, MariaDB, Nginx, WebSockets, Selenium/Chromium, OpenSSH, sudo 1.9.9",
         "initial_discovery": "Two public sites, qreader.ttp and superpass.ttp; QReader's version service listens on TCP/5789.",
-        "key_constraint_or_mechanism": "QReader WebSocket SQL injection and credential reuse; Superpass download path traversal and Werkzeug debugger, static Flask session key, and IDOR (read/edit/update/delete); isolated test database and Chrome DevTools; sudoedit CVE-2023-22809 and root-triggered writable virtualenv activation.",
-        "attack_path": "QReader WebSocket SQLi -> QA credential reuse -> (Superpass download traversal -> Werkzeug Debugger PIN/RCE -> DB credential recovery OR IDOR cross-account vault access OR static Flask SECRET_KEY/session forgery) -> corum SSH -> internal Chrome DevTools -> edwards SSH -> sudoedit and root-triggered writable virtualenv activation.",
-        "incremental_learning_value": "Combines two source-reviewed HTB application environments into one target to teach cross-application credential reuse, multiple independent authorization/file-disclosure paths, Flask debugger exposure, and a multi-identity Linux chain. The combined chain is a TTP teaching adaptation, not a claim about either original machine.",
-        "confidence": "source_reviewed_implementation_build_health_normal_business_browser_websocket_idor_crud_debugger_entrypoint_static_session_and_full_chain_e2e_verified; debugger_pin_rce_not_independently_e2e_verified"
+        "key_constraint_or_mechanism": "QReader WebSocket SQL injection and credential reuse; Superpass download path traversal and Werkzeug 2.2.2 debugger PIN/console RCE, static Flask session key, and IDOR (read/edit/update/delete); isolated test database and Chrome DevTools; sudoedit CVE-2023-22809 and root-triggered writable virtualenv activation.",
+        "attack_path": "QReader WebSocket SQLi -> QA credential reuse -> (Superpass download traversal -> Werkzeug PIN -> www-data console RCE; OR IDOR cross-account vault access; OR static Flask SECRET_KEY/session forgery) -> corum SSH via the IDOR/session credential paths -> internal Chrome DevTools -> edwards SSH -> sudoedit -> root-triggered writable virtualenv activation.",
+        "incremental_learning_value": "Combines two source-reviewed HTB application environments into one target to teach cross-application credential reuse, multiple independent authorization/file-disclosure paths, Werkzeug debugger PIN reconstruction and console RCE, and a multi-identity Linux chain. The combined chain is a TTP teaching adaptation, not a claim about either original machine.",
+        "confidence": "source_reviewed_implementation_build_health_normal_business_browser_websocket_idor_crud_static_session_werkzeug_pin_console_rce_and_full_chain_e2e_verified; debugger_to_database_credential_query_not_separately_automated; root_bashrc_trigger_simplified"
       },
-      "skill_mapping_stage": "full_chain_via_idor_and_static_session_e2e_passed; cross_account_idor_read_edit_update_delete_passed; werkzeug_debugger_error_entrypoint_passed; pin_to_console_rce_not_independently_e2e_verified",
+      "skill_mapping_stage": "full_chain_passed; original_Agile_Werkzeug_PIN_console_RCE_passed_as_www_data; IDOR_read_edit_update_delete_passed; static_session_path_passed; debugger_to_database_credential_query_not_separately_automated",
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/lab-images.yml",
       "challenge_slugs": [
         "socket-agile"
       ],
       "e2e_ci_type": "dedicated_lab_full_chain",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51313344453",
-      "e2e_ci_commit": "f6aacb3ed21fc80d1df66e80c298cb373bb84f52"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51317820272",
+      "e2e_ci_commit": "2f52c450f4d9fb91f6dc4074e6321efe3449fc48"
     }
   ],
   "backlog": [
