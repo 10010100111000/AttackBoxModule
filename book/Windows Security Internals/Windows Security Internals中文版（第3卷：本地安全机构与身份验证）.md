@@ -7670,7 +7670,7 @@ Windows 提供两种不同的 RDP 安全模式，以减少远程主机上用户�
 
 #### Remote Credential Guard
 
-Remote Credential Guard 使用 Kerberos 将凭据保留在发起连接的客户端设备上。远程桌面会话中的应用程序需要访问其他网络服务时，远程主机将 Kerberos 身份验证请求转回客户端，由客户端使用自己的登录凭据向 KDC 获取相应服务票据。远程主机不会收到用户的 TGT 或密码，但在会话进行期间仍可以代表用户请求访问其他服务。
+Remote Credential Guard 使用 Kerberos 将凭据保留在发起连接的客户端设备上。远程桌面会话中的应用程序需要访问其他网络服务时，目标主机仍可请求相应的 Kerberos 服务票据，但票据请求会通过 RDP 安全通道重定向到客户端处理。远程主机不会收到用户的 TGT 或长期凭据；在会话进行期间，用户仍可通过该机制以自己的身份访问其他网络服务。
 
 这与普通 CredSSP 委派不同：远程主机并没有得到可以在会话结束后继续使用的用户凭据。客户端断开连接后，远程主机不能再通过该通道请求新的 Kerberos 票据。已经建立的会话和资源连接仍有各自的生命周期，不能把断开 RDP 连接理解为远程服务器上的所有访问状态都立即消失。
 
@@ -7681,7 +7681,7 @@ Remote Credential Guard 有严格的适用条件：
 - 该功能只适用于 RDP 直连，不支持通过 Remote Desktop Gateway 或 Connection Broker 建立的连接。
 - 客户端必须能够联系 KDC，并且目标服务及其 SPN 必须能够正常使用 Kerberos。
 
-可以使用以下命令为单次远程桌面连接启用 Remote Credential Guard：
+可以使用以下命令为单次远程桌面连接启用 Remote Credential Guard。若目标服务器承载 Remote Desktop Session Host（RDS Host）角色，Microsoft 还要求连接用户是该远程主机的管理员；普通远程桌面主机则按常规 RDP 用户权限控制：
 
 ~~~
 PS> mstsc.exe /remoteGuard
