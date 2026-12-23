@@ -494,6 +494,11 @@ jobs:
           }
           trap cleanup EXIT
           case "$LAB_SLUG" in
+            flink)
+              # Flink's standalone JobManager/TaskManager need a real container
+              # interface and hostname mapping; the E2E harness uses this mode too.
+              args=(--network bridge --add-host host.docker.internal:host-gateway)
+              ;;
             caption)
               # Caption's real administrator browser resolves its in-container
               # target hostname to loopback. Give Chromium an isolated network
@@ -756,6 +761,10 @@ jobs:
           trap cleanup EXIT
           args=(--network none)
           case "$LAB_SLUG" in
+            flink)
+              # Keep the release health smoke on the same network model as Flink E2E.
+              args=(--network bridge --add-host host.docker.internal:host-gateway)
+              ;;
             caption)
               network=caption-release-smoke
               docker network create --internal "$network"

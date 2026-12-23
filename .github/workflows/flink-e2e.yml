@@ -1,0 +1,84 @@
+name: Flink Lab E2E
+
+on:
+  pull_request:
+    paths:
+      - "labs/flink/**"
+      - "challenges/flink/**"
+      - ".github/workflows/flink-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  flink-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: labs/flink/tests/payload/pom.xml
+
+      - name: Build Java 21 validation JAR
+        run: mvn -B -ntp -f labs/flink/tests/payload/pom.xml package
+
+      - name: Validate image catalog
+        run: python3 scripts/validate_lab_image_catalog.py
+
+      - name: Build Flink image
+        run: docker build --pull -t flink-lab:e2e -f labs/flink/Dockerfile labs/flink
+
+      - name: Start isolated target
+        run: |
+          set -euo pipefail
+          docker run -d --name flink-e2e --add-host host.docker.internal:host-gateway -p 127.0.0.1:18022:22 -p 127.0.0.1:18081:8081 --memory 3g --cpus 2 --pids-limit 256 flink-lab:e2e
+          for attempt in $(seq 1 120); do
+            status="$(docker inspect --format '{{.State.Health.Status}}' flink-e2e 2>/dev/null || true)"
+            [ "$status" = "healthy" ] && exit 0
+            [ "$status" = "unhealthy" ] && { docker logs flink-e2e; exit 1; }
+            sleep 2
+          done
+          docker logs flink-e2e
+          exit 1
+
+      - name: Verify initial state, REST views, permissions and Flag contract
+        run: python3 labs/flink/tests/verify_flink.py
+
+      - name: Install Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/flink-browser" --no-save --no-audit --no-fund playwright@1.49.1
+          "$RUNNER_TEMP/flink-browser/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Review original Dashboard in Chromium
+        env:
+          FLINK_URL: http://127.0.0.1:18081
+        run: |
+          mkdir -p artifacts
+          export NODE_PATH="$RUNNER_TEMP/flink-browser/node_modules"
+          node labs/flink/tests/verify_flink_browser.js
+
+      - name: Run complete external player path
+        run: python3 labs/flink/tests/verify_flink_e2e.py
+
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flink-browser-evidence
+          path: artifacts/flink-*.png
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Print target logs
+        if: always()
+        run: docker logs flink-e2e || true
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f flink-e2e || true
