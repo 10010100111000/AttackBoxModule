@@ -4,6 +4,7 @@ level: easy
 lab: cctv
 summary: SecureVision 正在迁移旧版监控平台。检查仍在运行的监控系统，找回一条被归档的维护记录。
 tags:
+  - Web
   - SQLi
 ---
 
