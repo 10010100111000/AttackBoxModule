@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import json
+import re
+import socket
+import subprocess
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+LAB = ROOT / "labs" / "flink"
+BASE = "http://127.0.0.1:18081"
+CONTAINER = "flink-e2e"
+
+
+def docker(command: str) -> str:
+    result = subprocess.run(
+        ["docker", "exec", CONTAINER, "bash", "-lc", command],
+        check=True,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+    )
+    return result.stdout
+
+
+def get_json(path: str) -> dict:
+    with urllib.request.urlopen(BASE + path, timeout=15) as response:
+        return json.load(response)
+
+
+def main() -> None:
+    manifest = json.loads((LAB / "flags/manifest.json").read_text(encoding="utf-8"))
+    release = json.loads((LAB / "flags/releases/1.0.0.json").read_text(encoding="utf-8"))
+    assert manifest == release, "Flag release manifest differs from current manifest"
+    assert manifest["lab"] == "flink" and manifest["version"] == "1.0.0"
+
+    user_flag = manifest["flags"]["user"]["value"]
+    root_flag = manifest["flags"]["root"]["value"]
+    assert (LAB / "flags/user.txt").read_text(encoding="utf-8").strip() == user_flag
+    assert (LAB / "flags/root.txt").read_text(encoding="utf-8").strip() == root_flag
+
+    challenge = (ROOT / "challenges/flink/Flink.md").read_text(encoding="utf-8")
+    answers = re.findall(r'^answer:\s*"([^"]+)"\s*$', challenge, re.MULTILINE)
+    assert sorted(answers) == sorted([user_flag, root_flag]), "Challenge answers do not match Manifest"
+    assert "category: Linux Privilege Escalation" in challenge
+    assert "lab: flink" in challenge
+    assert re.search(r"(?m)^\s+- Sudo\s*$", challenge)
+
+    overview = get_json("/overview")
+    assert overview.get("flink-version") == "2.0.0", overview
+    assert len(get_json("/taskmanagers").get("taskmanagers", [])) == 1
+    assert isinstance(get_json("/jobs/overview").get("jobs"), list)
+    assert isinstance(get_json("/jars").get("files"), list)
+
+    with urllib.request.urlopen(BASE + "/", timeout=15) as response:
+        dashboard = response.read().decode("utf-8", errors="replace")
+    assert "Flink" in dashboard
+    assert user_flag not in dashboard and root_flag not in dashboard
+
+    with socket.create_connection(("127.0.0.1", 18022), timeout=5):
+        pass
+
+    checks = docker(
+        "set -e; "
+        "test \"$(id -u david)\" = 1000; "
+        "test \"$(stat -c '%U:%G:%a' /home/david/flink/bin/flink)\" = 'root:root:555'; "
+        "test \"$(stat -c '%U:%G:%a' /home/david/local.txt)\" = 'david:david:400'; "
+        "test \"$(stat -c '%U:%G:%a' /root/proof.txt)\" = 'root:root:400'; "
+        "runuser -u david -- test -r /home/david/local.txt; "
+        "runuser -u david -- test ! -r /root/proof.txt; "
+        "grep -A1 '^execution:' /home/david/flink/conf/config.yaml | grep -q 'target: local'; "
+        "sudo -l -U david | grep -Fq 'NOPASSWD: /home/david/flink/bin/flink'; "
+        "runuser -u david -- sudo -n -l >/dev/null; "
+        "pgrep -u david -f 'StandaloneSessionClusterEntrypoint' >/dev/null; "
+        "pgrep -u david -f 'TaskManagerRunner' >/dev/null"
+    )
+    assert checks is not None
+    print("PASS: Flink 2.0.0 / Java 21, native REST, initial state, SSH, service identity, Flags and sudo policy")
+
+
+if __name__ == "__main__":
+    main()
