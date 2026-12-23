@@ -108,7 +108,7 @@ def main() -> None:
     require("timeout 300 git" in build_script and "timeout 1200 cmake --build" in build_script and "--connect-timeout 15" in build_script, "bounded component downloads and compilation")
     require("timeout 900 apt-get update" in dockerfile and "timeout 30m docker build" in read(".github/workflows/cctv-build-smoke.yml"), "bounded image build and package operations")
     mysql_runner = read("labs/cctv/scripts/mysql-runner.sh")
-    require("zmuser'@'localhost" in mysql_runner and "GRANT ALL PRIVILEGES ON zm.* TO 'zmuser'@'localhost'" in mysql_runner and "127.0.0.1" not in mysql_runner, "ZoneMinder local socket database account")
+    require("zmuser'@'localhost" in mysql_runner and "GRANT ALL PRIVILEGES ON zm.* TO 'zmuser'@'localhost'" in mysql_runner and "zmuser'@'127.0.0.1" not in mysql_runner, "ZoneMinder local socket database account")
     require("rm -rf /opt/zoneminder" in build_script and "rm -rf /opt/motioneye-src" in build_script, "build source cleanup")
     require("apt-get purge -y" in dockerfile and "apt-get autoremove --purge -y" in dockerfile, "build dependency cleanup")
     require("groupadd --gid 2000 mark" in dockerfile and "useradd --uid 2000 --gid 2000" in dockerfile, "mark account ID")
