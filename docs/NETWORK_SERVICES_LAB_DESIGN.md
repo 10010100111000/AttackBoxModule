@@ -862,7 +862,7 @@ SMTP、IMAP、POP3 保持为三道独立 Challenge，各自只通过本协议取
 
 SMTP Challenge 包含 7 个 Question 和 1 枚 Flag；IMAP 与 POP3 各包含 5 个 Question 和 2 枚独立 Flag。CI #51129593066 从全新容器验证 SMTP 收件人策略、未授权 Relay 拒绝、IMAP 文件夹/消息读取和 POP3 双邮件检索。目标容器约 293.7 MiB / 512 MiB、131 PIDs。
 
-### Redis 多阶段练习（第十一项落地，待 E2E）
+### Redis 多阶段练习（第十一项落地，已通过 E2E）
 
 Redis 从无认证 GET 单个 Key 扩展为 ACL 双账户与凭据审计：
 
@@ -874,7 +874,7 @@ Redis 从无认证 GET 单个 Key 扩展为 ACL 双账户与凭据审计：
 
 Redis ACL 明确限制 audit 只能访问 public:*，archive 只能访问 archive:*；两个用户都只有读取相关命令权限。bootstrap 账户仅用于启动时初始化数据，不向玩家开放。CI #51267473647 已从全新容器验证默认用户关闭、ACL 命名空间隔离、SHA-256 mode 1400 离线恢复、第二枚 Flag 读取和写入拒绝。Redis Challenge 包含 8 个 Question 和 2 枚独立 Flag。
 
-### Memcached 多阶段练习（第十二项落地，待 E2E）
+### Memcached 多阶段练习（第十二项落地，已通过 E2E）
 
 Memcached 从单一 GET Key 扩展为统计信息与多个已知缓存项检查：
 
