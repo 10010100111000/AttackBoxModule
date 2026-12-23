@@ -1,7 +1,7 @@
 USE zm;
 
 UPDATE Users
-SET Password = '$2y$10$t5z8uIT.n9uCdHCNidcLf.39T1Ui9nrlCkdXrzJMnJgkTiAvRUM6m',
+SET Password = '$2y$10$cmytVWFRnt1XfqsItsJRVe/ApxWxcIFQcURnm5N.rhlULwM0jrtbm',
     Name = 'admin',
     Enabled = 1,
     Stream = 'View',
