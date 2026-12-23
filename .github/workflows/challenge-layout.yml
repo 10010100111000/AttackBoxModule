@@ -1,0 +1,26 @@
+name: Challenge layout contract
+
+on:
+  push:
+    paths:
+      - "challenges/**"
+      - "scripts/validate_challenge_layout.py"
+      - ".github/workflows/challenge-layout.yml"
+  pull_request:
+    paths:
+      - "challenges/**"
+      - "scripts/validate_challenge_layout.py"
+      - ".github/workflows/challenge-layout.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  layout-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Challenge directory layout
+        run: python3 scripts/validate_challenge_layout.py
