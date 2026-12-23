@@ -6,9 +6,6 @@ on:
       - "labs/jarmis/**"
       - "challenges/jarmis/**"
       - ".github/workflows/jarmis-e2e.yml"
-      - "catalog/web-curriculum.json"
-      - "catalog/lab-images.json"
-      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
   workflow_dispatch:
 
 permissions:
