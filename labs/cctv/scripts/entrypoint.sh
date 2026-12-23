@@ -9,7 +9,7 @@ mkdir -p /run/sshd /run/zm /run/motioneye /var/run/mysqld \
 
 chown -R mysql:mysql /var/lib/mysql /var/run/mysqld
 chown -R www-data:www-data /var/lib/zoneminder /var/cache/zoneminder /var/log/zm /run/zm
-chown -R video:video /opt/video
+chown root:root /opt/video /opt/video/backups
 chmod 0755 /opt/video /opt/video/backups
 
 if [ ! -f /var/lib/cctv/accounts-initialized ]; then
