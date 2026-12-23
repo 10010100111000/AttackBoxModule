@@ -144,6 +144,24 @@ printf '%s\\n' '--- /etc/netconfig ---'
 if [ -r /etc/netconfig ]; then cat /etc/netconfig; else echo "missing /etc/netconfig"; fi
 printf '%s\\n' '--- resolver ---'
 grep '^hosts:' /etc/nsswitch.conf || true
+printf '%s\\n' '--- /etc/hosts ---'
+cat /etc/hosts
+printf '%s\\n' '--- loopback and local hostname resolution ---'
+getent hosts localhost || true
+getent hosts 127.0.0.1 || true
+getent ahostsv4 127.0.0.1 || true
+getent hosts "$HOST" || true
+getent hosts "$nfs_host" || true
+printf '%s\\n' '--- RPC and protocol service databases ---'
+getent services sunrpc || true
+getent services 111/tcp || true
+getent protocols tcp || true
+getent protocols udp || true
+printf '%s\\n' '--- rpcinfo binary and linked libraries ---'
+command -v rpcinfo
+ldd "$(command -v rpcinfo)" || true
+printf '%s\\n' '--- resolver and RPC environment ---'
+env | grep -E '^(NETPATH|HOSTALIASES|LOCALDOMAIN|RES_OPTIONS)=' || true
 getent ahostsv4 "$HOST" || true
 getent hosts "$HOST" || true
 getent hosts "$nfs_host" || true
