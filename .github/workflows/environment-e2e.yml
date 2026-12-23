@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: environment-single-instance-e2e
+  group: environment-single-instance-e2e-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
