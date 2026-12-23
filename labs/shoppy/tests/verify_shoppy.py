@@ -64,7 +64,7 @@ def main() -> None:
     assert 'id="countdown"' in body, "original countdown element missing"
     assert expected_flag not in body, "Flag leaked on public landing page"
 
-    for asset in ("/css/shoppy.css", "/js/main.js", "/images/mountain-scene.svg"):
+    for asset in ("/css/shoppy.css", "/js/jquery.js", "/js/jquery.countdown.min.js", "/js/plugins.js", "/js/main.js", "/images/mountain-scene.svg"):
         st, _, _ = fetch(opener, f"{base_url}{asset}")
         assert st == 200, f"static asset {asset} failed: {st}"
 
@@ -97,12 +97,12 @@ def main() -> None:
     st, _, body = fetch(normal, f"{base_url}/admin/search-users?username=admin")
     assert st == 200 and "Download export" in body, "normal single-user search failed"
     anonymous, _ = make_client(follow_redirects=False)
-    st, hdrs, _ = fetch(anonymous, f"{base_url}/admin/search-users/export")
+    st, hdrs, _ = fetch(anonymous, f"{base_url}/exports/export-search.json")
     assert st == 302 and hdrs.get("Location", "").endswith("/login"), "anonymous user downloaded a generated export"
-    st, _, _ = fetch(anonymous, f"{base_url}/exports/export-search.json")
-    assert st == 404, "old public static export path still exposes generated JSON"
+    st, _, _ = fetch(anonymous, f"{base_url}/admin/search-users/export")
+    assert st == 404, "non-original export route should not exist"
 
-    st, hdrs, raw = fetch(normal, f"{base_url}/admin/search-users/export")
+    st, hdrs, raw = fetch(normal, f"{base_url}/exports/export-search.json")
     assert st == 200, f"authenticated export failed: {st}"
     assert "attachment" in hdrs.get("Content-Disposition", "").lower(), "export is not served as an attachment"
     assert "no-store" in hdrs.get("Cache-Control", "").lower(), "export response is cacheable"
@@ -123,7 +123,7 @@ def main() -> None:
     dump_query = urllib.parse.quote("' || '1'=='1")
     st, _, body = fetch(attacker, f"{base_url}/admin/search-users?username={dump_query}")
     assert st == 200 and "Download export" in body, f"NoSQLi user search failed: {st}"
-    st, _, export_raw = fetch(attacker, f"{base_url}/admin/search-users/export")
+    st, _, export_raw = fetch(attacker, f"{base_url}/exports/export-search.json")
     assert st == 200, f"failed to fetch authenticated export: {st}"
     exported = json.loads(export_raw)
     assert len(exported) == 2, f"expected 2 user records, got {len(exported)}"
