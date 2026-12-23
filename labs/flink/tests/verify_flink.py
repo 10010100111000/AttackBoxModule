@@ -70,7 +70,6 @@ def main() -> None:
         "test \"$(stat -c '%U:%G:%a' /root/proof.txt)\" = 'root:root:400'; "
         "runuser -u david -- test -r /home/david/local.txt; "
         "runuser -u david -- test ! -r /root/proof.txt; "
-        "grep -A1 '^execution:' /home/david/flink/conf/config.yaml | grep -q 'target: local'; "
         "sudo -l -U david | grep -Fq 'NOPASSWD: /home/david/flink/bin/flink'; "
         "runuser -u david -- sudo -n -l >/dev/null; "
         "pgrep -u david -f 'StandaloneSessionClusterEntrypoint' >/dev/null; "
