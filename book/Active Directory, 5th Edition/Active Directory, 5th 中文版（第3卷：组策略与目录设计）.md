@@ -681,7 +681,7 @@ GPME 支持为单个管理模板策略设置添加注释，如图 11-12 所示�
 
 #### 组策略首选项
 
-2006 年,Microsoft 收购了 DesktopStandard 公司,并由此获得了一款名为 *PolicyMaker* 的产品。PolicyMaker 后来演变为组策略首选项( Group Policy Preferences ,GPP),并自 Windows Server 2008 起随 Windows 一同发布。借助组策略首选项,你可以通过图形化方式配置许多以往需要复杂的启动和登录脚本才能实现的桌面体验组件。组策略首选项的部分主要功能包括:
+Microsoft 于 2006 年收购 DesktopStandard，并将其 PolicyMaker 技术整合为组策略首选项（Group Policy Preferences，GPP）。GPP 自 Windows Server 2008 起随 Windows 提供，使管理员能够通过图形界面部署许多过去需要启动或登录脚本才能完成的配置。常见的首选项扩展包括：
 
 - 驱动器映射
 - 快捷方式
@@ -691,15 +691,19 @@ GPME 支持为单个管理模板策略设置添加注释，如图 11-12 所示�
 
 
 
-> **历史安全说明：GPP 中的明文等效凭据风险（MS14-025）**：早期版本的组策略首选项允许在驱动器映射、本地用户和组、计划任务、服务及数据源等项目中保存用户名和密码。凭据会以可逆形式写入 SYSVOL 中的 XML 文件，通常表现为 `cpassword` 属性；由于用于解密的 AES 密钥是公开的，能够读取 SYSVOL 的域用户可能恢复这些密码。Microsoft 在 2014 年通过 MS14-025 移除了相关密码保存功能，但该更新不会自动清理此前已经写入的凭据。审计旧环境时，应检查 GPO 及其备份中的相关 XML 文件，使用 GPMC 清除受影响的首选项配置，确认变更已复制并传播到客户端，再轮换所有曾经暴露的账户密码。不要只删除配置而忽略凭据轮换，也不要在新部署中通过 GPP 分发共享账户密码。参见 [MS14-025](https://support.microsoft.com/en-us/servicing/os/windows/2014/05/ms14-025-vulnerability-in-group-policy-preferences-could-allow-elevation-of-privilege-may-13-2014) 和 [Microsoft Defender for Identity：Group policy security assessments](https://learn.microsoft.com/en-us/defender-for-identity/security-posture-assessments/group-policy)。
+**MS14-025：GPP 中已存储凭据的风险与清理**
+
+早期 GPP 允许在驱动器映射、本地用户和组、计划任务、服务及数据源等首选项项目中保存用户名和密码。凭据以可逆形式写入 SYSVOL 中的 XML 文件，通常保存在 `cpassword` 属性中；解密所需的 AES 密钥是公开的，因此能够读取 SYSVOL 的域用户可以恢复这些密码。Microsoft 于 2014 年通过 MS14-025 移除了相关首选项扩展中的密码配置功能，但更新不会自动删除此前已经写入的凭据。
+
+审计旧环境时，应检查 GPO、SYSVOL XML 文件和 GPO 备份中的 `cpassword`，识别受影响的首选项项目及其业务依赖。若还需要清理客户端上已部署的项目，应使用相应扩展支持的 Delete 动作或清理选项，并确认客户端已完成清理后再从 GPO 中移除配置。待 GPO 和 SYSVOL 复制收敛后，再轮换所有曾经暴露的账户密码。仅删除 GPO 中的密码字段不能使已经泄露的密码失效；新部署也不应使用 GPP 分发共享账户密码。参见 [MS14-025](https://learn.microsoft.com/en-us/security-updates/securitybulletins/2014/ms14-025) 和 [Microsoft Defender for Identity：Group policy security assessments](https://learn.microsoft.com/en-us/defender-for-identity/security-posture-assessments/group-policy)。
 
 可以在 GPME 的“首选项”节点下查看并探索组策略首选项支持配置的各种选项。有关组策略首选项的当前功能、客户端扩展、常见配置及项目级目标筛选，请参阅 [Microsoft：Group Policy Preferences](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-preferences)。
 
-> **注意**：GPP 不要求域功能级别升级到 Windows Server 2008，也不是由域控制器版本直接决定客户端能否处理。需要区分两个条件：管理员使用支持 GPP 的 GPMC/RSAT 创建和编辑首选项；目标客户端安装了能够识别相应首选项类型的客户端扩展（Client-Side Extension，CSE）。Windows Server 2008 及更高版本包含相应的管理工具和服务端组件；较早的 Windows 客户端需要安装对应的 GPP CSE 更新。
+GPP 不要求将域功能级别提升到 Windows Server 2008，也不需要扩展 Active Directory 架构；首选项设置保存在 GPO 的 GPT 文件中，由客户端扩展（Client-Side Extension，CSE）处理。部署时应分别确认管理端和目标客户端的支持条件：管理端需要使用支持 GPP 的 GPMC/RSAT；目标客户端必须安装相应的 GPP CSE。Windows Server 2008、Windows 7 及更高版本已包含相应 CSE；Windows XP、Windows Server 2003 和 Windows Vista 等旧版客户端需要安装 KB943729。
 
-组策略首选项（GPP）与普通策略的区别并不是是否参与后台刷新。GPP 由对应的客户端扩展处理，可以在适用的组策略刷新周期中重新应用。首选项通常不阻止用户修改相关设置；但后续刷新可能按照配置的动作重新设置该值。是否再次应用还受到 Apply once and do not reapply、项级目标设置、扩展处理规则及实际权限等条件影响。
+GPP 与策略设置的区别在于强制语义。策略设置由客户端强制执行，用户通常不能直接修改；首选项则部署一个配置值或对象，不阻止用户在本地更改。默认情况下，首选项项目会在后续组策略刷新中重新应用；启用 `Apply once and do not reapply` 后，该项目只在首次满足条件时应用，之后不再自动重写。
 
-从 GPO 中移除设置或使目标脱离作用域后，客户端状态是否自动恢复，取决于扩展及项目语义。很多受管理的注册表策略可以清理失效设置，但并非所有策略都会自动还原之前状态。GPP 项目通常可能保留已经写入的配置；适用项目可以通过 Delete 动作或 Remove this item when it is no longer applied 选项实现相应清理。后者依赖本机记录的处理历史，也有漫游配置文件等限制。图 11-13 展示了首选项动作选项。
+从 GPO 中移除首选项项目，不代表客户端此前创建或修改的对象一定会自动删除。GPP 的清理行为取决于项目类型和 Common 选项：`Delete` 动作明确删除匹配项目；`Remove this item when it is no longer applied` 则在 GPO 或项级目标不再适用时删除该首选项创建的项目，并自动将动作设为 `Replace`。没有启用相应清理行为时，驱动器映射、注册表值、计划任务或本地账户等首选项结果可能继续保留。图 11-13 展示首选项动作选项。
 
 
 
@@ -727,7 +731,7 @@ GPME 支持为单个管理模板策略设置添加注释，如图 11-12 所示�
 
   这将从客户端计算机上删除匹配的设置。
 
-> **注意**：不要把“替换（Replace）”视为所有首选项项目的通用最佳选择。Replace 会先删除匹配的现有项目，再按当前配置重新创建；例如映射驱动器可能会先断开再重新映射。若只需创建缺失项目或更新现有值，通常应根据实际需求选择 Create 或 Update。只有在确实需要重新创建项目，或需要配合“未再应用时删除”行为时，才使用 Replace，并评估其对用户会话和现有资源的影响。
+动作选择应与目标结果一致：`Create` 只在项目不存在时创建；`Update` 更新现有项目，不存在时创建；`Replace` 先删除匹配项目再重新创建；`Delete` 删除匹配项目。对于映射驱动器，`Replace` 会先断开再重新映射；对于其他项目，也可能造成服务、任务或本地对象短暂中断。只需创建缺失项目或更新现有值时，使用 `Create` 或 `Update`；只有确实需要重新创建项目，或需要配合“未再应用时删除”行为时，才选择 `Replace`。
 
 ##### 部署组策略首选项
 
@@ -743,11 +747,11 @@ GPP 由目标计算机上的客户端扩展（Client-Side Extension，CSE）负�
 | Windows Server 2008 及更高版本 | 已包含 GPP CSE | 无需为 GPP 单独安装 KB943729。 |
 | Windows 7 及更高版本 | 已包含 GPP CSE | 可处理相应版本支持的首选项扩展。 |
 
-> **历史兼容性警告**：如果仍在维护 DesktopStandard ProfileMaker，安装 GPP CSE 可能会移除其旧客户端扩展。应先完成 ProfileMaker 设置迁移，再安装 GPP CSE。Windows XP、Windows Server 2003 和 Windows Vista 均已停止支持，不应将其作为新部署的客户端平台。参见 [Microsoft：Information about new Group Policy preferences in Windows Server 2008](https://support.microsoft.com/en-us/topic/information-about-new-group-policy-preferences-in-windows-server-2008-4d8ed1e5-0b5d-3eca-259d-9585b2d1fa8b)。
+旧环境若仍使用 DesktopStandard ProfileMaker，应先迁移其配置，再安装 GPP CSE；安装 GPP CSE 会替换旧版 PolicyMaker 客户端扩展。Windows XP、Windows Server 2003 和 Windows Vista 已停止支持，不应作为新部署的客户端平台。参见 [Microsoft：Information about new Group Policy preferences in Windows Server 2008](https://support.microsoft.com/en-us/topic/information-about-new-group-policy-preferences-in-windows-server-2008-4d8ed1e5-0b5d-3eca-259d-9585b2d1fa8b)。
 
 ##### 项级目标
 
-组策略首选项( Group Policy Preferences )的一个非常强大的功能称为*项级目标*( Item-Level Targeting ,ILT )。ILT 允许您基于细粒度表达式，根据策略所应用于的用户和计算机的数十种属性，按项控制设置的应用。通常，要筛选哪些设置应用于不同的用户或计算机集，您需要创建单独的 GPO，然后应用安全筛选( Security Filtering )或 WMI 筛选器( WMI Filter )。使用 ILT，您可以筛选 GPO 内的单个首选项。
+项级目标（Item-Level Targeting，ILT）允许为单个 GPP 项目定义细粒度的适用条件。目标条件可以检查用户或计算机的组成员身份、操作系统、站点、IP 地址、注册表、文件、LDAP 查询和 WMI 查询等属性，并可组合多个条件。安全筛选和 WMI 筛选作用于整个 GPO；ILT 则只影响 GPO 内指定的首选项项目，因此同一个 GPO 可以包含面向不同用户或计算机的多个配置项。
 
 要为某个首选项配置 ILT，请打开“属性”，然后选择“公共”选项卡。在“公共”选项卡上，勾选“项级目标”，如图 11-14所示，然后单击“目标”。
 
@@ -771,17 +775,17 @@ GPP 由目标计算机上的客户端扩展（Client-Side Extension，CSE）负�
 
 #### 使用组策略运行脚本
 
-自 Windows NT 以来，登录脚本( Logon Script )一直是 Windows 域中的一项功能。你仍可以在 Active Directory 中的用户账户属性上定义单个登录脚本，Windows 客户端将在登录时运行该脚本；不过，组策略( Group Policy )为登录脚本提供了更为丰富的体验。你可以在登录时运行多个脚本，此外还可以定义在注销、计算机启动和计算机关闭期间运行的脚本。虽然此功能通常统称为“脚本”，但你可以运行批处理文件、Visual Basic (VB) 脚本、可执行文件或 Windows PowerShell 脚本。
+Windows 域长期支持通过用户账户属性指定登录脚本。组策略扩展了这一能力，允许为用户登录、注销以及计算机启动、关机分别配置多个脚本。脚本类型包括批处理文件、Visual Basic（VB）脚本、可执行文件和 Windows PowerShell 脚本。
 
 
 
-> **注意**：若要在用户登录/注销或计算机启动/关闭时运行 PowerShell 脚本，客户端计算机必须运行 Windows 7/Windows Server 2008 R2 或更高版本。
+Windows PowerShell 脚本节点由 Windows 7 和 Windows Server 2008 R2 引入；客户端必须运行这些版本或更新版本，才能按该组策略扩展处理 PowerShell 登录、注销、启动和关机脚本。
 
 你可以使用组策略管理编辑器( Group Policy Management Editor ,GPME )在组策略中指定一个或多个登录或注销脚本。登录和注销脚本设置位于 *用户配置\策略\Windows 设置\脚本(登录/注销)* 下。双击“登录”节点即可配置登录脚本。在“脚本”节点上，你可以指定除 Windows PowerShell 脚本之外的任何类型的脚本或可执行文件。PowerShell 脚本则在“PowerShell 脚本”节点上指定。配置 PowerShell 脚本与标准脚本的唯一区别在于，组策略允许你定义 PowerShell 脚本是在“脚本”选项卡上指定的脚本/项目之前还是之后运行。
 
-> **注意**：你可以在组策略管理编辑器（ Group Policy Management Editor ，GPME ）中，通过浏览到“计算机配置\策略\Windows 设置\脚本（启动/关机）”来找到启动和关机脚本。
+计算机启动和关机脚本位于 GPME 的“计算机配置”→“策略”→“Windows 设置”→“脚本（启动/关机）”；用户登录和注销脚本位于“用户配置”→“策略”→“Windows 设置”→“脚本（登录/注销）”。
 
-图 11-16 展示了一个配置为在登录时运行的单一 VB 脚本。当你配置任何类型的脚本（登录/注销或启动/关机）时，你需要将文件（及其任何依赖项）存储在所有将要执行该脚本的用户或计算机都能访问的位置。一般来说，存储这些文件最简单的位置是 Sysvol 中的组策略模板（ Group Policy template ，GPT ）文件夹内。通过将文件放在 Sysvol 中，你可以确保域中的所有域控制器（ Domain Controller ，DC ）都能够将这些文件与其关联的组策略对象（ Group Policy Object ，GPO ）一起复制。
+图 11-16 展示了一个在用户登录时运行的 VB 脚本。脚本及其依赖文件必须存储在所有目标用户或计算机均可读取的位置。将文件放入对应 GPO 的 GPT 脚本目录，可以让 SYSVOL 复制机制将其分发到域内各 DC，并由客户端通过 GPO 路径读取。
 
 
 
@@ -791,11 +795,9 @@ GPP 由目标计算机上的客户端扩展（Client-Side Extension，CSE）负�
 
 图 11-16. 登录脚本配置
 
-如果你点击 图 11-16 中的“显示文件”按钮，Windows 资源管理器将打开到你正在编辑的 GPO 和脚本类型所对应的脚本文件夹。你可以使用这个便捷的快捷方式将文件拖放到 Sysvol 中的 GPT 位置。
+在 GPME 中单击图 11-16 的“显示文件”，Windows 资源管理器会打开当前 GPO 对应的脚本目录。将脚本文件放入该目录后，SYSVOL 会按域复制拓扑分发文件。
 
-在采用了组策略的组织中，登录（和启动）脚本极为常见。这些脚本通常用于配置常见的用户体验设置，例如驱动器映射或打印机，或者用于更新域中计算机的配置。在登录或计算机启动时运行脚本的缺点在于，它们可能会导致明显的性能问题。
-
-即使编写得最好的脚本也可能遇到脚本编写者未曾想到的场景，而当这种情况发生时，计算机性能可能会受到不利影响。出于这个原因，我们将脚本与组策略这一节放在了组策略首选项（ Group Policy Preferences ）这一节之后。根据我们的经验，管理员使用登录或启动脚本执行的绝大多数任务都可以通过组策略首选项来完成。鉴于此，我们建议尽可能使用组策略首选项，而非登录脚本和启动脚本。
+登录和启动脚本常用于映射驱动器、连接打印机或执行计算机配置任务。脚本在前台处理阶段运行，执行时间会直接影响用户登录或计算机启动；脚本错误、网络超时和缺少错误处理还可能延长处理时间。驱动器映射、打印机和常见注册表配置已有对应的 GPP 扩展时，应优先使用首选项项目；只有在没有合适的内置扩展，或需要执行应用程序特定逻辑时，才编写登录或启动脚本。
 
 #### 组策略建模( Group Policy Modeling )
 
