@@ -4,7 +4,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 ENV COMPOSER_ALLOW_SUPERUSER=1
 ENV COMPOSER_HOME=/tmp/composer
 
-RUN apt-get update \
+RUN apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
  && apt-get install -y --no-install-recommends \
       apache2 \
       libapache2-mod-php7.2 \
@@ -25,10 +25,10 @@ RUN apt-get update \
       curl \
       ca-certificates \
       openssl \
- && pecl install mongodb-1.6.0 \
+ && timeout 180s pecl install mongodb-1.6.0 \
  && printf '%s\n' 'extension=mongodb.so' > /etc/php/7.2/mods-available/mongodb.ini \
  && phpenmod mongodb \
- && curl -fsSL https://getcomposer.org/download/2.2.24/composer.phar -o /usr/local/bin/composer \
+ && curl -fsSL --connect-timeout 15 --max-time 120 https://getcomposer.org/download/2.2.24/composer.phar -o /usr/local/bin/composer \
  && chmod 0755 /usr/local/bin/composer \
  && rm -rf /var/lib/apt/lists/* /tmp/pear /tmp/composer
 
@@ -45,6 +45,9 @@ RUN groupadd --gid 1000 mango \
  && install -d -o mongodb -g mongodb -m 0755 /var/log/mongodb /var/lib/mongodb \
  && install -d -o root -g root -m 0755 /run/sshd /run/apache2 /var/www/empty
 
+COPY app/staging/composer.json /var/www/staging/composer.json
+RUN cd /var/www/staging && COMPOSER_PROCESS_TIMEOUT=120 timeout 180s composer install --no-dev --prefer-dist --no-interaction --no-progress
+
 COPY app/staging/ /var/www/staging/
 COPY app/searchbase/ /var/www/searchbase/
 COPY config/000-default.conf /etc/apache2/sites-available/000-default.conf
@@ -60,8 +63,6 @@ COPY flags/root.txt /root/root.txt
 COPY tests/jjs-identity.js /tmp/mango-jjs-identity.js
 
 RUN set -eux; \
-    cd /var/www/staging; \
-    composer install --no-dev --prefer-dist --no-interaction --no-progress; \
     a2enmod ssl; \
     a2ensite 000-default 001-staging-order default-ssl; \
     openssl req -x509 -nodes -newkey rsa:2048 -days 3650 \
@@ -110,7 +111,7 @@ RUN set -eux; \
     php -r 'require "/var/www/staging/vendor/autoload.php"; new MongoDB\Client("mongodb://127.0.0.1:27017");'; \
     printf '%s\n' 'print("jjs-ready")' > /tmp/mango-jjs-smoke.js; \
     timeout 30s jjs -scripting /tmp/mango-jjs-smoke.js | grep -qx 'jjs-ready'; \
-    rm -f /tmp/mango-jjs-smoke.js /tmp/mango-jjs-identity.out
+    rm -f /tmp/mango-jjs-smoke.js /tmp/mango-jjs-identity.out /tmp/mango-jjs-sgid.out
 
 EXPOSE 22 80 443
 
