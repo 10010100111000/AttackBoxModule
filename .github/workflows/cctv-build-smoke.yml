@@ -10,12 +10,22 @@ on:
       - lab/htb-cctv
     paths:
       - "labs/cctv/**"
+      - "challenges/cctv-web/**"
+      - "challenges/cctv-user/**"
+      - "challenges/cctv/**"
+      - "catalog/lab-images.json"
+      - "scripts/validate_lab_image_catalog.py"
       - ".github/workflows/cctv-build-smoke.yml"
   pull_request:
     branches:
       - main
     paths:
       - "labs/cctv/**"
+      - "challenges/cctv-web/**"
+      - "challenges/cctv-user/**"
+      - "challenges/cctv/**"
+      - "catalog/lab-images.json"
+      - "scripts/validate_lab_image_catalog.py"
       - ".github/workflows/cctv-build-smoke.yml"
   workflow_dispatch:
 
@@ -38,6 +48,9 @@ jobs:
 
       - name: Build CCTV image
         run: docker build --pull --progress=plain -f labs/cctv/Dockerfile -t cctv:ci labs/cctv
+
+      - name: Report built image size
+        run: docker image inspect cctv:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
 
       - name: Start one isolated target
         run: |
@@ -63,6 +76,20 @@ jobs:
 
       - name: Verify normal business, Seed, permissions and live packet capture
         run: bash labs/cctv/tests/smoke.sh
+
+      - name: Verify SSH account authentication
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends sshpass
+          mark_uid="$(sshpass -p 'opensesame' ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ConnectTimeout=5 -p 12222 mark@127.0.0.1 'id -u')"
+          test "$mark_uid" = "2000"
+          sshpass -p 'opensesame' ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ConnectTimeout=5 -p 12222 mark@127.0.0.1 'test -r /opt/video/backups/server.log && test ! -r /home/sa_mark/user.txt && test ! -r /root/root.txt'
+          sa_uid="$(sshpass -p 'X1l9fx1ZjS7RZb' ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ConnectTimeout=5 -p 12222 sa_mark@127.0.0.1 'id -u')"
+          test "$sa_uid" = "2001"
+          sshpass -p 'X1l9fx1ZjS7RZb' ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ConnectTimeout=5 -p 12222 sa_mark@127.0.0.1 'test -r /home/sa_mark/user.txt && test ! -r /root/root.txt'
+          echo "CCTV SSH password authentication and account permissions: PASS"
+
 
       - name: Collect target logs on failure
         if: failure()
