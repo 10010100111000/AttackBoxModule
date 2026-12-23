@@ -1,0 +1,5 @@
+tests/
+PORTING-NOTES.md
+flags/releases/
+__pycache__/
+*.pyc
