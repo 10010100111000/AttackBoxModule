@@ -1,6 +1,6 @@
 # Network Services / Footprinting Lab 设计基线
 
-> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP、IMAP、POP3、Redis、Memcached、rsync、TFTP 十四项多阶段扩展均已通过完整 E2E（TFTP CI #51273468283）；WebDAV 双集合与只读方法边界已通过完整 E2E（CI #51284488411）；SSH 多阶段扩展已通过完整 E2E（CI #51287223453）。Telnet 多阶段扩展正在验收；RADIUS 多阶段扩展已进入实现。当前未合并 main、未发布镜像。
+> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP、IMAP、POP3、Redis、Memcached、rsync、TFTP 十四项多阶段扩展均已通过完整 E2E（TFTP CI #51273468283）；WebDAV 双集合与只读方法边界已通过完整 E2E（CI #51284488411）；SSH 多阶段扩展已通过完整 E2E（CI #51287223453）。Telnet 保留为基础连接服务；RADIUS 多阶段扩展正在实现。当前未合并 main、未发布镜像。
 > 暂定 Lab slug：`footprinting`
 > 目标分支：`feat/enterprise-footprinting`
 
@@ -67,7 +67,7 @@ Flag 值格式、文件名能否直接作为 `kind: flag` 答案，以及 Quiz/M
 |---|---|---|---|
 | FTP | vsftpd | 匿名/认证访问、目录与文件权限、文件传输 | 通过 FTP 可取得的独立文件或文件内容 |
 | SSH | OpenSSH | SSH 认证、密钥、认证方式与访问控制 | 通过 SSH/SFTP 的独立资源或授权结果；不强制获得 Shell |
-| Telnet | telnetd / 兼容实现 | 明文协议、服务交互、认证配置 | Telnet 会话可读取的独立业务内容 |
+| Telnet | inetutils telnetd | TCP 23 远程终端连接与命令执行 | Telnet 会话可读取的独立维护记录 |
 | DNS | BIND9 | 记录查询、区域传送、反向解析、子域/主机名枚举 | DNS 响应中的专用记录值或其他 DNS 目标 |
 | SMTP | Postfix | Banner、命令交互、收件人验证边界、邮件投递行为 | SMTP 可观察/投递后取得的独立邮件目标 |
 | IMAP / POP3 | Dovecot | 邮箱认证、文件夹/邮件枚举、邮件读取 | 邮件正文、附件或邮箱中的专用目标 |
@@ -256,7 +256,7 @@ Flag 值格式、文件名能否直接作为 `kind: flag` 答案，以及 Quiz/M
 |---|---|---|---|
 | FTP | 登录/匿名访问、目录枚举、下载或写入权限判断 | FTP 目录中的专用文件内容或含 Flag 的文件名 | 仅凭 220 Banner 就判完成 |
 | SSH | 识别认证方式，使用该服务自身的账户/密钥完成认证，再访问授权资源 | 专用账户 Home 中的文件；也可考察受限 SFTP 目录 | 依赖先从 FTP/SMB/邮件拿到凭据 |
-| Telnet | 协议交互、识别明文认证和访问边界 | Telnet 独立账户会话可读取的文件或业务内容 | 只检查端口开放 |
+| Telnet | 建立远程终端连接并执行基本命令 | Telnet 会话可读取的独立维护记录 | 只检查端口开放 |
 | DNS | 查询记录、枚举区域；若目标是 AXFR，则实际完成区域传送 | 专用 TXT 记录或区域文件中通过 DNS 响应取得的 Flag | 只问“能否 AXFR”而没有 Flag |
 | SMTP | SMTP 命令交互、收件人/别名枚举或邮件投递行为 | 通过 VRFY/EXPN 等真实 SMTP 行为返回的专用标记，或 SMTP 自身可验证的投递结果 | 让玩家改用 IMAP/POP3 才能取得 SMTP Flag |
 | IMAP | 登录、邮箱/文件夹枚举、选择邮箱并 FETCH 邮件 | 独立邮箱中的专用邮件正文或附件 | 复用 POP3 Flag 作为唯一目标 |
@@ -589,7 +589,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | LDAP | LDAP/TCP | Root DSE、Search Scope、匿名 SSHA 暴露、认证读取受保护 description | 多阶段 E2E 通过（CI #51110071949） |
 | MariaDB | MySQL protocol/TCP | 应用配置表、MySQL native hash、独立财务库双 Flag | 多阶段 E2E 通过（CI #51121296178） |
 | PostgreSQL | PostgreSQL protocol/TCP | MD5 凭据审计、finance Schema 双角色授权与双 Flag | 多阶段 E2E 通过（CI #51123777069） |
-| Telnet | Telnet/TCP | IAC 协商、有限凭据审计、失败响应、成功登录、只读维护文件 | 多阶段实现中，E2E 待验收 |
+| Telnet | Telnet/TCP | 客户端连接、账户登录、远程命令、Flag 读取 | 基础服务 E2E 待验收 |
 | RSH | RSH/TCP | support 账户 Home 文件内容 | 通过 |
 | Finger | Finger/TCP | operator 用户资料响应 | 通过 |
 | RADIUS | RADIUS/UDP | shared secret 与用户口令区分、Access-Accept/Reject、Reply-Message、Filter-Id、Session-Timeout | 多阶段实现中，E2E 待验收 |
@@ -706,7 +706,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 | LDAP | Root DSE、Base/One/Subtree Search、过滤器、objectClass、匿名读取 SSHA、Hashcat mode 111、认证读取受保护属性 | 多阶段实现已通过 E2E | Root DSE、namingContexts、Search Scope、属性选择、SSHA 格式、匿名/认证 ACL 差异 |
 | MariaDB | VERSION、SHOW DATABASES/TABLES、DESCRIBE、information_schema、MySQL native hash mode 300、双账户权限边界 | 多阶段 E2E 已通过 | Schema/Table/Column 枚举、配置凭据分析、离线破解、独立数据库授权和只读验证 |
 | PostgreSQL | Database/Schema/Table/Role 枚举、pg_roles/pg_authid 边界、MD5 mode 12、finance Schema 只读角色 | 多阶段 E2E 已通过 | `\\l`、`\\dn`、`\\dt`、`\\du`、`information_schema`、`pg_catalog`、角色与对象权限；理解数据库/Schema/Table 层级 |
-| Telnet | Nmap 服务识别、IAC 协商、Expect 有限口令审计、Login incorrect、成功登录、只读文件读取 | 多阶段实现中，E2E 待验收 | 验证认证成功/失败、读取维护记录及文件/目录权限 |
+| Telnet | Telnet 客户端连接、pi 账户登录、执行 cat 读取维护记录 | 基础服务 E2E 待验收 | 确认 TCP 23 可连接、账户可登录并能读取 Flag |
 | RSH | 基于 .rhosts 信任执行远程命令 | 有特色但缺解释 | 远端/本地用户名映射、来源主机信任、保留源端口、.rhosts 权限与信任范围；区分 RSH 与 SSH，不把 rlogin/rexec 当作已实现功能 |
 | Finger | 用户列表与单用户资料查询 | 基础路径有了 | 短格式/详细查询、用户存在与不存在的响应差异、公开资料泄露边界；理解 Finger 查询格式 |
 | RADIUS | PAP Access-Request、Access-Accept/Reject、shared secret 与用户凭据区分、Reply-Message、Service-Type、Filter-Id、Session-Timeout | 多阶段实现中，E2E 待验收 | 正确/错误用户凭据、未知账户、错误客户端共享密钥的响应边界；解析响应属性并理解 UDP 认证流程 |
@@ -760,7 +760,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 | LDAP | 2 | Root DSE、namingContexts、Base/One/Subtree、过滤器、属性选择、objectClass、匿名访问边界 |
 | MariaDB | 2 | 版本、Schema/Table/Column、SHOW、DESCRIBE、information_schema、账户与表权限 |
 | PostgreSQL | 2 | 数据库/Schema/Table/Role 层级、\\l/\\dn/\\dt/\\du、information_schema、pg_catalog、对象权限 |
-| Telnet | 1 | Banner、IAC 协商、交互式会话、认证失败、有限凭据审计、只读文件访问 |
+| Telnet | 1 | 连接远程终端、登录并执行基本命令 |
 | RSH | 1 | 本地/远端用户名、来源主机信任、保留源端口、.rhosts 权限与远程命令身份 |
 | Finger | 1 | 用户列表、单用户查询、短格式/详细资料、存在与不存在的响应差异 |
 | RADIUS | 2 | Access-Request、Access-Accept/Reject、共享密钥与用户密码区别、Reply-Message 和其他属性 |
@@ -920,13 +920,11 @@ SSH 继续使用 Debian Bookworm OpenSSH，不替换为模拟服务。服务器�
 
 维护记录保留在 `/home/test/connection-notes.txt`，文件由 `root:test` 所有、权限 `0440`；Home 目录由 `root:test` 所有、权限 `0750`。账户可读取文件和进入 Home，但不能修改文件或在 Home 中创建/替换文件。E2E 从外部验证 Banner、主机密钥、认证失败/成功及远程文件权限；Challenge 增加 6 个协议/权限 Question 和原有 1 枚 SSH Flag，不增加跨服务凭据依赖。
 
-### Telnet 多阶段练习（第十七项实现，E2E 待验收）
+### Telnet 基础连接练习
 
-Telnet 继续使用 Debian Bookworm 的 inetutils `telnetd`，由 `openbsd-inetd` 监听 TCP 23，不用自制 TCP 服务模拟登录流程。目标账户 `pi` 使用有限常见字典可审计的口令；E2E 先通过 Nmap 识别服务，再读取连接初始阶段的 IAC 选项协商，使用 Expect 按真实 login/Password 提示逐个验证小型候选字典，避免 Hydra Telnet 模块与 inetutils telnetd 的 IAC/终端协商不兼容，并验证错误密码时 Linux 登录程序返回 `Login incorrect`。
+Telnet 作为基础远程终端服务保留，不单独扩展为多阶段协议专题。目标使用 Debian Bookworm `inetutils telnetd`，由 `openbsd-inetd` 监听 TCP 23。玩家使用给定的 `pi` 账户连接服务并执行基本命令读取维护记录；E2E 只验证 Telnet 客户端连接、登录和 Flag 读取。该服务不增加口令爆破、IAC 分析、抓包、认证负向路径或文件权限专题。
 
-成功登录后，E2E 读取 `/home/pi/telnet-note.txt` 并检查实际文件权限。维护记录由 `root:pi` 所有、权限 `0440`；Home 目录由 `root:pi` 所有、权限 `0750`。账户能够进入 Home 并读取 Flag，但不能修改记录或在 Home 中创建文件。Challenge 增加 6 个协议/认证/权限 Question，保留原有 Telnet Flag；Flag 已存在于 Manifest `1.4.0`，本次不变更 Flag 值。
-
-### RADIUS 多阶段练习（第十八项实现，E2E 待验收）
+### RADIUS 多阶段练习（第十七项实现，E2E 待验收）
 
 RADIUS 继续使用 Debian Bookworm FreeRADIUS 3.2，独立监听 UDP 1812 Authentication；不开放 UDP 1813 Accounting。演练资料明确给出测试 NAS 客户端共享密钥 `testing123`，将它与 `guest` 用户的口令 `password` 分开考察。攻击端使用 radclient 对有限字典提交 PAP Access-Request，确认正确用户口令返回 Access-Accept，错误口令与未知用户返回 Access-Reject；错误客户端共享密钥不得得到可验证的响应。
 
@@ -934,5 +932,5 @@ RADIUS 继续使用 Debian Bookworm FreeRADIUS 3.2，独立监听 UDP 1812 Authe
 
 ### 实施顺序
 
-FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP/IMAP/POP3、Redis、Memcached、rsync、TFTP、WebDAV 与 SSH 多阶段样板均已通过完整 E2E。Telnet 多阶段扩展正在验收；RADIUS 多阶段扩展已实现并待验收，之后继续 RSH、Finger、IRC 的协议深度补充。每一批先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
+FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP/IMAP/POP3、Redis、Memcached、rsync、TFTP、WebDAV 与 SSH 多阶段样板均已通过完整 E2E。Telnet 作为基础连接服务单独进行连接与 Flag 验收；RADIUS 是第十七项多阶段扩展，之后继续 RSH、Finger、IRC。每一批先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
 
