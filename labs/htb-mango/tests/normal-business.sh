@@ -21,7 +21,7 @@ login_and_check() {
         "$target/")"
 
     test "$status" = "302"
-    grep -qi '^Location: /home.php' "$tmp/$username.headers"
+    grep -qi '^Location: home.php' "$tmp/$username.headers"
 
     curl -fsS -b "$jar" -H 'Host: staging-order.mango.ttp' \
         "$target/home.php" > "$tmp/$username.home"
