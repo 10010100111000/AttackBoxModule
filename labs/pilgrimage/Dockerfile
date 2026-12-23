@@ -8,11 +8,13 @@ RUN set -eux; \
     git -C /src checkout -B master FETCH_HEAD; \
     test "$(git -C /src rev-parse HEAD)" = "e1a40beebc7035212efdcb15476f9c994e3634a7"; \
     git -C /src remote remove origin; \
-    sed -i 's/pilgrimage\.htb/pilgrimage.ttp/g' /src/index.php; \
+    sed -i 's/pilgrimage[.]htb/pilgrimage.ttp/g' /src/index.php; \
     git -C /src config user.name "TTP Lab Builder"; \
     git -C /src config user.email "labs@trytopwn.com"; \
     git -C /src add index.php; \
-    git -C /src commit -m "Adapt public challenge hostname to pilgrimage.ttp"
+    git -C /src commit -m "Adapt public challenge hostname to pilgrimage.ttp"; \
+    git -C /src gc --prune=now; \
+    git -C /src update-server-info
 
 FROM debian:bullseye-slim
 ENV DEBIAN_FRONTEND=noninteractive APPIMAGE_EXTRACT_AND_RUN=1
@@ -21,7 +23,7 @@ RUN set -eux; \
     apt-get install -y --no-install-recommends \
       nginx php7.4-fpm php7.4-cli php7.4-sqlite3 sqlite3 \
       openssh-server inotify-tools supervisor acl \
-      python3 python3-setuptools python3-magic libmagic1 \
+      python3 python3-setuptools python3-magic libmagic1 libfuse2 \
       git ca-certificates curl procps iproute2; \
     git init /tmp/binwalk; \
     git -C /tmp/binwalk remote add origin https://github.com/ReFirmLabs/binwalk.git; \
@@ -46,7 +48,7 @@ RUN set -eux; \
     setfacl -m u:emily:rwx /var/www/pilgrimage.htb/shrunk; \
     setfacl -d -m u:emily:rwx /var/www/pilgrimage.htb/shrunk; \
     rm -f /etc/nginx/sites-enabled/default; \
-    php -v | grep -q '^PHP 7\.4\.'; \
+    php -v | grep -q '^PHP 7[.]4[.]'; \
     binwalk --help >/dev/null
 COPY --from=pilgrimage-source /src/ /var/www/pilgrimage.htb/
 COPY config/nginx.conf /etc/nginx/sites-available/pilgrimage
