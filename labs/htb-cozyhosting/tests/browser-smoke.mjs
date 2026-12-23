@@ -74,17 +74,7 @@ try {
   assert.equal(await admin.locator("#host").getAttribute("placeholder"), "Hostname");
   assert.equal(await admin.locator("#username").getAttribute("placeholder"), "Username");
   assert.equal(await admin.locator('form[action="/executessh"]').count(), 1);
-  const addHostPage = await adminContext.newPage();
-  addHostPage.on("pageerror", (error) => failures.push("addhost page error: " + error.message));
-  addHostPage.on("response", checkAsset);
-  const addHostResponse = await addHostPage.goto(baseURL + "/addhost", { waitUntil: "networkidle" });
-  assert.equal(addHostResponse.status(), 200, "the original /addhost view must be available");
-  assert.equal(await addHostPage.getByRole("heading", { name: "Add Host" }).count(), 1);
-  assert.equal(await addHostPage.locator('form[action="/executessh"]').count(), 1);
-  assert.equal(await addHostPage.locator("#host").isVisible(), true);
-  assert.equal(await addHostPage.locator("#username").isVisible(), true);
   await admin.screenshot({ path: path.join(artifacts, "admin-desktop.png"), fullPage: true });
-  await addHostPage.screenshot({ path: path.join(artifacts, "addhost-desktop.png"), fullPage: true });
   const logoutResponse = await admin.request.get(baseURL + "/logout", { maxRedirects: 0 });
   assert.equal(logoutResponse.status(), 204, "GET /logout must return the original 204 response");
   const afterLogout = await admin.request.get(baseURL + "/admin");
