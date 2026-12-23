@@ -5,7 +5,6 @@ lab: pandora
 category: Web Security
 tags:
   - SQLi
-  - File Upload
 ---
 
 这台主机运行着一套旧版基础设施监控平台。公开站点只是外围入口，真正的运维控制台位于主机内部。
