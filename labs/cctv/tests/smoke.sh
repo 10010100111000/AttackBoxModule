@@ -34,6 +34,15 @@ docker exec "$CONTAINER" grep -q "^on_picture_save " /etc/motioneye/camera-1.con
 docker exec "$CONTAINER" grep -q "^snapshot_filename " /etc/motioneye/camera-1.conf
 test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /home/sa_mark/user.txt)" = "sa_mark:sa_mark:600"
 test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /root/root.txt)" = "root:root:400"
+test "$(docker exec "$CONTAINER" id -u mark)" = "2000"
+test "$(docker exec "$CONTAINER" id -g mark)" = "2000"
+test "$(docker exec "$CONTAINER" id -u sa_mark)" = "2001"
+test "$(docker exec "$CONTAINER" id -g sa_mark)" = "2001"
+test "$(docker exec "$CONTAINER" id -u video)" = "2005"
+test "$(docker exec "$CONTAINER" id -g video)" = "2005"
+docker exec "$CONTAINER" test -r /root/root.txt
+docker exec --user sa_mark "$CONTAINER" test -r /home/sa_mark/user.txt
+docker exec --user sa_mark "$CONTAINER" test ! -r /root/root.txt
 test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /usr/local/sbin/cctv-entrypoint)" = "root:root:700"
 test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /usr/local/sbin/cctv-mysql-runner)" = "root:root:700"
 docker exec "$CONTAINER" getcap /usr/bin/tcpdump | grep -q 'cap_net_raw=eip'
