@@ -60,18 +60,31 @@ docker exec "$container" stat -c '%U:%G %a' /var/spool/pandora/data_in | grep -F
 docker exec "$container" su -s /bin/sh -c 'test -r /var/spool/pandora/data_in' matt
 docker exec "$container" stat -c '%U:%G %a' /usr/bin/pandora_backup | grep -Fx 'root:matt 4750'
 
-echo '[5/8] SNMP exposes the real process table and the intended TTP host identity'
+echo '[5/8] Pandora host_check authenticates to the real all_agents API and saves Daniel inventory'
+daniel_password="$(docker exec "$container" cat /etc/pandora/daniel-password)"
+api_output="$(docker exec "$container" curl -fsS "http://127.0.0.1/pandora_console/include/api.php?op=get&op2=all_agents&return_type=csv&other_mode=url_encode_separator_%7C&user=daniel&pass=$daniel_password")"
+for agent in pandora-core edge-router-01 db-prod-01; do
+  printf '%s' "$api_output" | grep -F "$agent" >/dev/null
+done
+docker exec "$container" sh -lc 'password="$(cat /etc/pandora/daniel-password)"; exec setpriv --reuid=daniel --regid=daniel --init-groups env HOME=/home/daniel /usr/local/bin/host_check -u daniel -p "$password"'
+docker exec "$container" test -s /home/daniel/.host_check
+for agent in pandora-core edge-router-01 db-prod-01; do
+  docker exec "$container" grep -F "$agent" /home/daniel/.host_check >/dev/null
+done
+test "$(docker exec "$container" stat -c '%U:%G' /home/daniel/.host_check)" = 'daniel:daniel'
+
+echo '[6/8] SNMP exposes the real process table and the intended TTP host identity'
 docker exec "$container" snmpget -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.1.5.0 | grep -Fq 'pandora.panda.ttp'
 docker exec "$container" snmpget -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.1.4.0 | grep -Fq 'daniel@panda.ttp'
 docker exec "$container" snmpwalk -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.25.4.2.1.2 | grep -Fq host_check
 daniel_password="$(docker exec "$container" cat /etc/pandora/daniel-password)"
 docker exec "$container" snmpwalk -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.25.4.2.1.5 | grep -Fq -- "-u daniel -p $daniel_password"
 
-echo '[6/8] Pandora server and Apache mpm-itk are active'
+echo '[7/9] Pandora server and Apache mpm-itk are active'
 docker exec "$container" pgrep -f '[p]andora_server' >/dev/null
 docker exec "$container" apache2ctl -M 2>/dev/null | grep -F mpm_itk
 
-echo '[7/8] mpm-itk web execution cannot use the SUID backup helper'
+echo '[8/9] mpm-itk web execution cannot use the SUID backup helper'
 docker exec "$container" rm -f /root/.backup/pandora-backup.tar.gz
 docker exec -i "$container" sh -c 'cat > /var/www/pandora/pandora_console/ci-mpm-itk.php' <<'PHP'
 <?php
@@ -97,7 +110,7 @@ grep -F 'Backup failed!' "$tmp/web-output"
 ! docker exec "$container" test -e /root/.backup/pandora-backup.tar.gz
 docker exec "$container" rm -f /var/www/pandora/pandora_console/ci-mpm-itk.php
 
-echo '[8/8] the same SUID helper succeeds from a normal SSH session'
+echo '[9/9] the SUID helper succeeds from a normal Matt SSH session'
 ssh-keygen -q -t ed25519 -N '' -f "$tmp/pandora-ci-key"
 docker cp "$tmp/pandora-ci-key.pub" "$container:/tmp/pandora-ci-key.pub"
 docker exec "$container" sh -lc 'cat /tmp/pandora-ci-key.pub >> /home/matt/.ssh/authorized_keys && chown matt:matt /home/matt/.ssh/authorized_keys && chmod 0600 /home/matt/.ssh/authorized_keys'
@@ -108,3 +121,11 @@ awk '$1 == "NoNewPrivs:" && $2 == "0" { found = 1 } END { exit !found }' "$tmp/s
 owner="$(docker exec "$container" stat -c '%U:%G' /root/.backup/pandora-backup.tar.gz)"
 echo "backup archive owner=$owner"
 test "$owner" = 'root:matt'
+
+echo 'Daniel password from the SNMP process entry also authenticates over SSH'
+SSHPASS="$daniel_password" sshpass -e ssh \
+  -o BatchMode=no -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+  -p 12222 daniel@127.0.0.1 \
+  'test "$(id -un)" = daniel && test -s "$HOME/.host_check" && grep -F pandora-core "$HOME/.host_check"' \
+  > "$tmp/daniel-ssh"
+test -s "$tmp/daniel-ssh"
