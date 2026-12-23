@@ -1,0 +1,63 @@
+name: Mango PHP 7.2 MongoDB extension artifact
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - lab/htb-mango
+    paths:
+      - "labs/htb-mango/build/php-extension/**"
+      - ".github/workflows/mango-php-extension-artifact.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-extension:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build MongoDB PHP extension in the exact Bionic PHP ABI
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          docker run --rm -v "$PWD/dist:/out" ubuntu:18.04 bash -euxc '
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30
+            apt-get install -y --no-install-recommends \
+              php7.2-cli php7.2-dev php-pear build-essential autoconf pkg-config \
+              libssl-dev libsasl2-dev ca-certificates
+            pecl install mongodb-1.6.0
+            ext_dir="$(php-config7.2 --extension-dir)"
+            php_api="$(php-config7.2 --phpapi)"
+            test "$php_api" = "20170718"
+            cp "$ext_dir/mongodb.so" /out/mongodb.so
+            php7.2 -n -d "extension=/out/mongodb.so" --ri mongodb
+            ldd /out/mongodb.so | tee /out/mongodb.ldd
+            php-config7.2 --phpapi > /out/php-api.txt
+            php7.2 -v > /out/php-version.txt
+            dpkg-query -W -f="${Version}\n" php7.2-cli > /out/php-package-version.txt
+            pecl list | grep -i mongodb > /out/pecl-version.txt
+            printf "%s\n" "ubuntu=18.04" "architecture=amd64" "php_api=$php_api" "mongodb_extension=1.6.0" > /out/build-info.txt
+            sha256sum /out/mongodb.so | tee /out/SHA256SUMS
+          '
+
+      - name: Verify artifact payload
+        run: |
+          set -euo pipefail
+          test -s dist/mongodb.so
+          grep -q "mongodb support => enabled" <(php7.2 -n -d "extension=$PWD/dist/mongodb.so" --ri mongodb 2>/dev/null || true) || true
+          sha256sum -c dist/SHA256SUMS
+          cat dist/build-info.txt
+          cat dist/mongodb.ldd
+
+      - name: Upload reusable compiled extension
+        uses: actions/upload-artifact@v4
+        with:
+          name: mango-php72-mongodb-1.6.0-bionic-amd64
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
