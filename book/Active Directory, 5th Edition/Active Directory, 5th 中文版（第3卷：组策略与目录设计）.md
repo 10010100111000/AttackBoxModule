@@ -158,13 +158,13 @@ SYSVOL 从 FRS 迁移到 DFSR 是一个有明确状态的域级迁移过程。Mi
 
 GPO 最初是在 Active Directory 中创建的独立对象。创建后，可以将它链接到三种位置：站点、域或组织单位（Organizational Unit，OU）。链接到域或 OU 的 GPO 存储在相关域中；默认情况下，链接到站点的 GPO 则存储在林根域中，管理员也可以根据需要更改这一位置。
 
-> **警告**：不能将 GPO 直接链接到普通容器（Container）。不过，存储在容器中的用户和计算机，仍会应用链接到其所属域或站点的策略。
+GPO 只能链接到站点、域和 OU，不能直接链接到普通容器。存储在普通容器中的用户和计算机仍会根据其所属域及计算机所在站点，接收适用的 GPO。
 
-通常，管理员会在组策略管理控制台（Group Policy Management Console，GPMC）中选择一个站点、域或 OU，然后创建 GPO 并将其链接到该位置。从界面上看，似乎是在所选位置创建了 GPO，但实际并非如此：系统会先在 Policies 容器中创建一个独立的 GPO 对象，然后再将它链接到所选站点、域或 OU。
+管理员可以在组策略管理控制台（Group Policy Management Console，GPMC）中选择站点、域或 OU，并创建 GPO 链接。GPO 对象本身仍保存在域的 `CN=Policies,CN=System` 容器中；链接只在所选目录位置建立作用域关联，不会将 GPO 对象移动到站点、域或 OU 的目录层次中。
 
-要使某个域 GPO 成为用户或计算机的候选策略，需要将其链接到适用的站点、域或 OU。普通处理模式下，用户配置和计算机配置分别根据目标用户与计算机的目录位置确定适用范围，并结合客户端所在站点。链接建立的是作用域关联，最终应用还取决于链接状态、继承、配置部分是否启用、安全筛选、WMI 筛选及客户端扩展。
+GPO 的适用范围由链接位置确定。计算机配置根据计算机对象所在的站点、域和 OU 层次结构筛选；用户配置根据用户对象所在的域和 OU 层次结构筛选，站点级用户策略则使用用户登录计算机所在的站点。计算机通过 IP 子网映射到 Active Directory 站点，因此同一用户在不同站点的计算机上登录时，可能取得不同的站点级用户策略。最终应用还取决于链接状态、继承、配置部分是否启用、安全筛选、WMI 筛选及客户端扩展。参见 [Microsoft：Group Policy processing](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing)。
 
-域级 GPO 通常进入该域用户及计算机的候选范围；OU 上的 GPO 通常进入该 OU 及后代对象的候选范围。阻止继承、强制链接和筛选条件等可以改变最终列表。父域的 GPO 不会因为 DNS 域名或目录命名结构存在父子关系而自动继承到子域。
+链接到域的 GPO 进入该域用户和计算机的候选范围；链接到 OU 的 GPO 进入该 OU 及其子 OU 中对象的候选范围。子域是独立的域策略范围，不会因为 DNS 域名或目录命名结构存在父子关系而自动继承父域的 GPO。阻止继承、强制链接和筛选条件会进一步改变最终候选列表。
 
 可以在 GPMC 中打开 GPO 的属性，并查看“作用域（Scope）”选项卡，以确认该 GPO 链接到了哪些位置。图 11-2 展示了一个名为 Desktop Policy 的 GPO。在该示例中，它只链接到 Desktops OU。
 
@@ -192,11 +192,11 @@ GPO 按照一个固定顺序应用，通常称为 *LSDOU*：首先应用本地�
 
 图 11-3. 策略应用顺序
 
-如果某个站点、域或 OU 链接了多个 GPO，管理员还可以调整这些 GPO 在该层级中的处理顺序。某个用户首先处理其所在站点链接的 GPO，站点中的 GPO 按链接优先级从低到高应用。随后处理域 GPO，再处理 OU GPO。其他站点的 GPO 不会影响该用户；域树中父域链接的 GPO 也不会自动应用到子域中的对象。GPO 的应用不会沿域树结构向下继承。
+如果同一站点、域或 OU 链接了多个 GPO，管理员可以通过链接顺序控制它们的优先级。链接顺序编号为 `1` 的 GPO 优先级最高，最后处理；编号越大，优先级越低，越早处理。因此，某一层级内的 GPO 先处理低优先级链接，再处理高优先级链接。GPO 按本地、站点、域、父 OU 到子 OU 的 LSDOU 顺序处理；不同站点的 GPO 不会影响当前计算机。父域链接的 GPO 也不会自动应用到子域对象。参见 [Microsoft：GPMC 中的 GPO 链接顺序](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-management-console) 和 [MS-GPOL：GPO Processing Order](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/41d4bdd2-352b-46bc-a8a8-5eba011bab52)。
 
 与域层级不同，OU 层次结构会直接影响 GPO 的应用。GPO 链接会沿 OU 树向下继承：子 OU 除了处理自己直接链接的 GPO，还会继承父级 OU 的 GPO 链接。因此，站点和域 GPO 处理完毕后，系统会按照 OU 从上到下的层级顺序应用相应策略。
 
-> **注意**：这里存在一些例外情况。管理员可以阻止继承、设置强制链接，或者通过 ACL 控制 GPO 的应用。本节后面将介绍这些机制。
+默认 LSDOU 顺序会受到阻止继承（Block Inheritance）、强制链接（Enforced）和安全筛选等机制影响。阻止继承改变上级 GPO 是否进入下级容器的候选列表；强制链接提高该链接的优先级，并使其不受下级阻止继承影响；安全描述符则决定用户或计算机是否具有读取和应用 GPO 的权限。
 
 例如，用户 Paul Burke 的 DN 如下（参见图 11-4）：
 
@@ -210,13 +210,9 @@ Paul 登录计算机时，首先处理其所在站点的 GPO，然后处理 *myc
 
 图 11-4. PaulBurke 用户位置的图形表示
 
-需要注意，GPO 同时包含计算机配置和用户配置。计算机启动时，系统会按优先级顺序处理适用于计算机的站点 GPO、域 GPO，以及沿 OU 层次结构向下继承的 GPO，直到处理完计算机所在 OU 的策略。此时，GPO 中的用户配置部分会被忽略。
+每个 GPO 同时包含计算机配置和用户配置两个部分，但客户端在不同处理阶段只应用相应部分。计算机启动时，系统根据计算机对象的站点、域和 OU 位置处理适用的计算机配置；用户登录时，系统根据用户对象的位置处理适用的用户配置。[2]
 
-之后，用户登录时，系统会以相同的顺序处理适用于用户的 GPO；这一阶段会应用用户配置，而忽略计算机配置。[2]
-
-> **警告**：这里讨论的是域账户的**默认账户策略**。密码策略、账户锁定策略和 Kerberos 策略的默认值必须通过链接到域根的 GPO 定义，并由该域的域控制器执行。不能仅靠 OU 层次结构为不同 OU 中的域用户配置不同的域密码或锁定策略。将密码策略或账户锁定策略配置在 OU 级别的 GPO 中，只会影响该 OU 内成员计算机的本地 SAM 账户；Kerberos 策略不适用于本地 SAM 账户，因为本地账户并不使用 Kerberos 进行身份验证。
-
-如果需要为不同用户群体设置不同的域密码或账户锁定要求，应使用细粒度密码策略（Fine-Grained Password Policy，FGPP），通过密码设置对象（Password Settings Object，PSO）将策略应用于用户或全局安全组，而不是直接应用于 OU。PSO 可以覆盖适用用户的密码和账户锁定设置，但不包含 Kerberos 策略。第 12 章将详细介绍这一机制。参见 [Microsoft Learn：Account Policies](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/account-policies) 和 [Group Policy Settings Used in Windows Authentication](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/group-policy-settings-used-in-windows-authentication)。
+域用户的默认密码策略、账户锁定策略和 Kerberos 策略由域级账户策略控制，必须定义在链接到域根的 GPO 中，并由该域的域控制器执行。将这些账户策略设置在 OU 级 GPO 中，不会为该 OU 内的域用户创建独立的域账户策略；密码和账户锁定设置只会影响接收该 GPO 的成员计算机本地 SAM 账户，Kerberos 策略不适用于本地 SAM 账户。不同域用户或组需要不同的密码和账户锁定策略时，应使用细粒度密码策略（Fine-Grained Password Policy，FGPP），通过密码设置对象（Password Settings Object，PSO）将策略分配给用户或全局安全组，而不是直接链接到 OU。PSO 不包含 Kerberos 策略。第 12 章将详细介绍这一机制。参见 [Microsoft Learn：Account Policies](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/account-policies) 和 [Group Policy Settings Used in Windows Authentication](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/group-policy-settings-used-in-windows-authentication)。如果需要为不同用户群体设置不同的域密码或账户锁定要求，应使用细粒度密码策略（Fine-Grained Password Policy，FGPP），通过密码设置对象（Password Settings Object，PSO）将策略应用于用户或全局安全组，而不是直接应用于 OU。PSO 可以覆盖适用用户的密码和账户锁定设置，但不包含 Kerberos 策略。第 12 章将详细介绍这一机制。参见 [Microsoft Learn：Account Policies](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/account-policies) 和 [Group Policy Settings Used in Windows Authentication](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/group-policy-settings-used-in-windows-authentication)。
 
 #### 组织单位中的标准 GPO 继承规则
 
@@ -232,7 +228,7 @@ GPO 中未配置的设置会被忽略，只有实际配置的设置才会参与�
 
 在未使用强制链接且两个 GPO 均适用的常见情形中，对于采用覆盖语义的同一设置，子 OU 的较高优先级设置通常生效。但不同扩展可以采用累积、合并或各自的冲突处理规则，不能将所有策略都理解为简单的“最后写入者获胜”。
 
-> **注意**：这里讨论的父级不一定是 OU，也可能是站点、域或本地策略。
+父级 GPO 可以链接到站点、域或父 OU；本地 GPO 则作为客户端本机策略参与最先处理的层级。
 
 
 #### 在组织单位 GPO 中阻止继承和覆盖阻止
@@ -241,18 +237,16 @@ GPO 中未配置的设置会被忽略，只有实际配置的设置才会参与�
 
 阻止继承（Block Inheritance）是域或 OU 的设置，阻止普通上级站点、域和 OU 链接向下进入相应分支的策略列表。强制（Enforced）链接是例外；在该容器上直接建立的适用链接也不会因为容器开启阻止继承而被禁用。
 
-> **警告**：即便勾选了“阻止继承”，本地策略仍会被处理。
-
-请回顾图 11-4。假设用户 *PaulBurke* 位于 Gurus OU 下的 Databases OU：
+阻止继承只影响从 Active Directory 上级站点、域和 OU 继承的非强制 GPO 链接，不会禁用客户端本地 GPO。请回顾图 11-4。假设用户 *PaulBurke* 位于 Gurus OU 下的 Databases OU：
 
 - 如果在 Databases OU 上阻止继承，来自 Gurus OU 及更高层级的普通 GPO 链接将不再适用。PaulBurke 仍会接收直接链接到 Databases OU 的 GPO，以及任何适用的上级强制（Enforced）链接。
 - 如果在 Gurus OU 上阻止继承，来自 Gurus 上级的普通 GPO 链接将被阻断；但直接链接到 Gurus OU 和其下级 Databases OU 的 GPO 仍会应用，适用的上级强制链接也仍然有效。
 
 阻止继承会影响从该 OU 开始的整个下级分支。实际上，可以在 *mycorp.com* 域内的任何 OU 上启用这一设置。例如，如果希望阻止普通域级和站点级 GPO 进入 Financial Sector OU 分支，可以在该 OU 上阻止继承；但必须同时检查是否存在仍会生效的强制链接。
 
-若不谨慎管理，此举可能引发问题。例如，假设您已将某组织单位分支的控制权委派给一组管理员，并允许他们操作该分支上的 GPO。您可能正将 GPO 应用于层级中更上层的组织单位，并希望此委派分支接收这些策略。然而，分支管理员有能力阻止继承您这些父组织单位的策略。他们亦能够配置与您在父 GPO 中设置的某项设置相冲突的设置；在冲突时，分支管理员的子级设置将优先。
+当 OU 分支的管理权限被委派给其他管理员时，阻止继承和子级 GPO 的优先级会影响上级策略的控制范围。上级管理员将 GPO 链接到父 OU 后，分支管理员仍可在下级 OU 启用阻止继承，阻断该分支继承的普通上级链接；他们也可以在下级 GPO 中配置与父级冲突的设置。对于采用覆盖语义的设置，下级 GPO 的较高优先级值会生效。因此，委派 OU 管理权限时，必须同时规划 GPO 编辑权限、链接管理权限和继承设置权限。
 
-您可以在组策略管理控制台( Group Policy Management Console ,GPMC)中右键单击域或组织单位，然后选择“阻止继承”来阻止继承，如图 11-5所示。
+在 GPMC 中，右键单击域或 OU 并选择“阻止继承”，即可设置该容器的继承选项，如图 11-5 所示。
 
 
 
@@ -262,16 +256,14 @@ GPO 中未配置的设置会被忽略，只有实际配置的设置才会参与�
 
 图 11-5. 使用 GPMC 阻止继承
 
-为防止此情况，您可以在单个 GPO 链接上勾选“已强制”选项。这允许管理员强制 GPO 被组织单位的所有子级继承。然而，它还有进一步的效果：阻止子组织单位中的 GPO 设置覆盖父 OU 中的冲突设置。通过右键单击 GPMC 中的组策略链接并选择“已强制”，即可使用“已强制”选项，如图 11-6所示。
+强制（Enforced）是应用于单个 GPO 链接的选项。启用后，该链接会越过下级容器的“阻止继承”，并使该链接中的设置保持高于下级普通链接的优先级。强制不会修改 GPO 本身的 ACL，也不会自动授予任何管理员编辑 GPO 或管理链接的权限。在 GPMC 中右键单击 GPO 链接并选择“已强制”，即可启用该选项，如图 11-6 所示。
 
 ![Group policy link context menu](./image/11.%20Group%20Policy%20Primer/httpatomoreillycomsourceoreillyimages1663451.webp)
 
 
 图 11-6. 组策略链接上下文菜单
 
-> **注意**：“强制”设置是基于每个组策略链接配置的。你无法将给定的组策略对象( Group Policy Object ,GPO )设置为在域范围内全局强制。
-
-假设我们通过财务部门组织单位( Organizational Unit ,OU )上的一个组策略对象更改了注册表设置。不幸的是，另一位管理员随后在专家部门组织单位上将相同的注册表设置（以及许多其他设置）设置为冲突值，并且在数据库部门组织单位上阻止了继承。默认情况下，注册表设置只会正确地应用于财务部门组织单位，因为专家部门组织单位接收到不同的设置（由于继承规则，子级在冲突时覆盖父级），而数据库部门组织单位不会继承这两个策略。要解决这两个问题，我们可以将原始的财务部门组织单位组策略对象链接设置为“强制”。这将阻止专家部门组织单位上的组策略对象中的特定设置修改它，而不会影响任何其他组策略设置。我们的组策略对象也将被强制向下传递，越过在数据库部门组织单位上设置的“阻止继承”。
+“强制”是链接级别的设置。同一个 GPO 链接到多个站点、域或 OU 时，各链接分别配置强制状态；不存在对 GPO 对象本身设置一次、使它在整个域或林范围内全局强制的选项。假设我们通过财务部门组织单位( Organizational Unit ,OU )上的一个组策略对象更改了注册表设置。不幸的是，另一位管理员随后在专家部门组织单位上将相同的注册表设置（以及许多其他设置）设置为冲突值，并且在数据库部门组织单位上阻止了继承。默认情况下，注册表设置只会正确地应用于财务部门组织单位，因为专家部门组织单位接收到不同的设置（由于继承规则，子级在冲突时覆盖父级），而数据库部门组织单位不会继承这两个策略。要解决这两个问题，我们可以将原始的财务部门组织单位组策略对象链接设置为“强制”。这将阻止专家部门组织单位上的组策略对象中的特定设置修改它，而不会影响任何其他组策略设置。我们的组策略对象也将被强制向下传递，越过在数据库部门组织单位上设置的“阻止继承”。
 
 > **补充说明**：如果不同层级的管理员对策略控制范围存在冲突，应分别审查 GPO 的编辑权限、站点或 OU 的链接管理权限以及继承设置的管理权限。强制链接影响策略选择与优先级，并不改变 GPO 本身的 ACL，也不代替合理的委派设计。参见 [Microsoft：Group Policy scope](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-scope)。
 
