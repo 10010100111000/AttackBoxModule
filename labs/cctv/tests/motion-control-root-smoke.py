@@ -2,6 +2,7 @@
 """Verify the original unauthenticated Motion 4.7.1 control-interface root path."""
 from __future__ import annotations
 
+import subprocess
 import time
 import urllib.error
 import urllib.request
@@ -23,7 +24,9 @@ def set_config(name: str, value: str) -> str:
     )
     try:
         with urllib.request.urlopen(request, timeout=8) as response:
-            return response.read().decode("utf-8", "replace")
+            body = response.read().decode("utf-8", "replace")
+            print(f"Motion control {name}: {body!r}", flush=True)
+            return body
     except urllib.error.HTTPError as error:
         detail = error.read().decode("utf-8", "replace")
         raise RuntimeError(f"Motion control returned HTTP {error.code}: {detail}") from error
@@ -45,7 +48,32 @@ def main() -> None:
             time.sleep(0.25)
 
         if not MARKER.exists():
-            raise RuntimeError("unauthenticated Motion control did not trigger on_picture_save")
+            diagnostics = []
+            for config_path in (
+                Path("/etc/motioneye/motion.conf"),
+                Path("/etc/motioneye/camera-1.conf"),
+            ):
+                if config_path.exists():
+                    selected = [
+                        line for line in config_path.read_text(encoding="utf-8", errors="replace").splitlines()
+                        if line.startswith((
+                            "camera ", "webcontrol_parms ", "picture_output ",
+                            "picture_filename ", "emulate_motion ", "on_picture_save ",
+                        ))
+                    ]
+                    diagnostics.append(f"{config_path}: " + " | ".join(selected))
+            motion_log = Path("/var/log/motioneye/motion.log")
+            if motion_log.exists():
+                diagnostics.append("motion.log tail: " + "\n".join(motion_log.read_text(encoding="utf-8", errors="replace").splitlines()[-40:]))
+            process_list = subprocess.run(
+                ["/bin/sh", "-c", "ps -eo pid,user,args | grep '[m]otion'"],
+                capture_output=True, text=True, check=False,
+            )
+            diagnostics.append("motion processes: " + process_list.stdout.strip())
+            raise RuntimeError(
+                "unauthenticated Motion control did not trigger on_picture_save; diagnostics="
+                + " || ".join(diagnostics)
+            )
         if MARKER.stat().st_uid != 0:
             raise RuntimeError("Motion control command injection did not execute as root")
 
