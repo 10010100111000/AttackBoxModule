@@ -68,7 +68,7 @@ printf '# cleanup boundary test\n' > "$cleanup_ancient"
 touch -d '10 minutes ago' "$cleanup_expired"
 touch -d '2 minutes ago' "$cleanup_fresh"
 touch -d '310 minutes ago' "$cleanup_ancient"
-find "$cleanup_dir" -name "*.plt" -mmin +5 -mmin -300 -exec /usr/bin/rm -rf {} \\;
+find "$cleanup_dir" -name "*.plt" -mmin +5 -mmin -300 -exec /usr/bin/rm -rf {} \;
 test ! -e "$cleanup_expired"
 test -e "$cleanup_fresh"
 test -e "$cleanup_ancient"
