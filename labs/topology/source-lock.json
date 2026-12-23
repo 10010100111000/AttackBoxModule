@@ -51,6 +51,12 @@
       "commit": "79a1966038832fba66dd39cfa0d8a08622530192",
       "path": "HackTheBox/Topology.md",
       "use": "Observed original /var/www/html, /var/www/latex, /var/www/latex/demo, /var/www/latex/tempfiles and /var/www/dev ownership and modes"
+    },
+    {
+      "repository": "zharsuke/hack-the-box",
+      "commit": "eaf495a9ebe3c73da52a9d4b30a68e28b48c4602",
+      "path": "Machines/easy/topology/dump/equationtest.tex",
+      "use": "Original generated equation test document, copied byte-for-byte"
     }
   ],
   "observed_services": {
