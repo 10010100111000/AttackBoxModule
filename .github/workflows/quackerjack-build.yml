@@ -23,6 +23,12 @@ jobs:
       - name: Validate the image catalog
         run: python3 scripts/validate_lab_image_catalog.py
 
+      - name: Validate the Web curriculum catalog
+        run: python3 scripts/validate_web_curriculum.py
+
+      - name: Check generated Web skill coverage
+        run: python3 scripts/generate_lab_skill_coverage.py --check
+
       - name: Build the pinned Quackerjack image
         run: docker build --pull=false -t quackerjack-lab -f labs/quackerjack/Dockerfile labs/quackerjack
 
