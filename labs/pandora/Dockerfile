@@ -12,7 +12,7 @@ RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/source
  && git -C /src sparse-checkout set pandora_console pandora_server \
  && git -C /src checkout --detach "$PANDORA_COMMIT" \
  && test "$(git -C /src rev-parse HEAD)" = "$PANDORA_COMMIT" \
- && grep -Fq "$pandora_version = 'v7.0NG.742';" /src/pandora_console/include/config_process.php \
+ && grep -Fq "\$pandora_version = 'v7.0NG.742';" /src/pandora_console/include/config_process.php \
  && grep -Fq "'PC200122'" /src/pandora_console/include/config_process.php \
  && ! grep -Fq 'io_safe_input($data[' /src/pandora_console/include/lib/User.php
 
@@ -54,6 +54,7 @@ COPY --from=source /src/pandora_console /var/www/pandora/pandora_console
 COPY --from=source /src/pandora_server /opt/pandora-source/pandora_server
 COPY --from=source /src/pandora_console/pandoradb.sql /opt/pandora-source/pandoradb.sql
 COPY --from=source /src/pandora_console/pandoradb_data.sql /opt/pandora-source/pandoradb_data.sql
+COPY database/seed.sql /opt/pandora-source/seed.sql
 COPY config/apache-public.conf /etc/apache2/sites-available/000-default.conf
 COPY config/apache-pandora.conf /etc/apache2/sites-available/pandora-internal.conf
 COPY config/sshd_config /etc/ssh/sshd_config
@@ -69,7 +70,7 @@ COPY flags/root.txt /root/root.txt
 RUN set -eux; \
     groupadd --gid 1000 matt; useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash matt; \
     groupadd --gid 1001 daniel; useradd --uid 1001 --gid 1001 --create-home --shell /bin/bash daniel; \
-    mkdir -p /run/sshd /run/mysqld /var/log/pandora /var/lib/pandora /root/.backup /home/matt/.ssh /etc/pandora; \
+    mkdir -p /run/sshd /run/mysqld /var/log/pandora /var/lib/pandora /root/.backup /home/matt/.ssh /etc/pandora; chown www-data:matt /var/lib/pandora; chmod 0770 /var/lib/pandora; \
     chown -R matt:matt /var/www/pandora /home/matt; chmod 0700 /home/matt/.ssh; \
     gcc -O2 -Wall -Wextra -Werror -o /usr/local/bin/host_check /opt/pandora-build/host_check.c; \
     gcc -O2 -Wall -Wextra -Werror -o /usr/bin/pandora_backup /opt/pandora-build/pandora_backup.c; \
