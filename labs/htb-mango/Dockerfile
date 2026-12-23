@@ -16,7 +16,7 @@ RUN apt-get update \
       mongodb-server \
       mongodb-clients \
       openssh-server \
-      openjdk-11-jre-headless \
+      openjdk-11-jre-headless=11.0.19+7~us1-0ubuntu1~18.04.1 \
       build-essential \
       autoconf \
       pkg-config \
@@ -79,7 +79,7 @@ RUN set -eux; \
     chmod 0400 /root/root.txt; \
     test -x /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
     dpkg-query -W -f='OpenJDK JRE package: ${Version}\n' openjdk-11-jre-headless; \
-    stat -c 'jjs binary size: %s' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
+    test "$(stat -c '%s' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "10320"; \
     chown root:admin /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
     chmod 6754 /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
     chown -R root:root /var/www/searchbase /var/www/staging; \
@@ -94,7 +94,7 @@ RUN set -eux; \
     php -m | grep -qi mongodb; \
     test "$(php -r 'echo phpversion("mongodb");')" = "1.6.0"; \
     php -r 'require "/var/www/staging/vendor/autoload.php"; new MongoDB\Client("mongodb://127.0.0.1:27017");'; \
-    jjs -scripting -e 'print("jjs-ready")' | grep -qx 'jjs-ready'
+    printf '%s\n' 'print("jjs-ready")' | jjs -scripting | grep -qx 'jjs-ready'
 
 EXPOSE 22 80 443
 
