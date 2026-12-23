@@ -1,35 +1,30 @@
 ---
-title: Pandora FMS 内部控制台
-difficulty: Medium
+summary: "旧版监控平台的管理控制台并未直接暴露在公网。调查其业务入口与主机服务，确认管理会话和事件记录之间的信任边界。"
+level: medium
+lab: pandora
 category: Web Security
 tags:
-  - Web Security
-  - Network Services
-lab: pandora
-flag: TTP{pandora_console_event_6d3a91b8e4c2750f}
+  - SQLi
+  - File Upload
 ---
 
-# Pandora FMS 内部控制台
+这台主机运行着一套旧版基础设施监控平台。公开站点只是外围入口，真正的运维控制台位于主机内部。
 
-这台主机运行着一套旧版基础设施监控平台。公开网站并不是它真正的管理入口，运维信息散落在主机暴露的服务与内部控制台之间。
+将 `panda.ttp` 映射到目标 IP，从公开业务与主机服务开始调查，进入 Pandora FMS 管理控制台并取得管理会话。完成后，在正常的事件管理流程中找到维护记录。
 
-将 `panda.ttp` 映射到目标 IP 后，从目标地址开始，找到 Pandora FMS 管理界面并取得管理会话。进入正常的事件管理页面，定位维护记录中的 Web Flag。
+**初始入口：** `http://<TARGET_IP>:80/`。将公开站点主机名映射到目标地址：
 
-## Summary
+~~~text
+<TARGET_IP> panda.ttp
+~~~
 
-- 目标：Pandora FMS 7.0NG.742。
-- Web Flag 记录位置：`pandora.tevento.evento` 对应的 Events 页面事件内容字段（数据库表为 `tevento`，字段为 `evento`）。
-- 本题只验收 Web 管理控制台阶段；Matt SSH 与 Root 阶段属于后续综合挑战。
-
-## Quiz
-
-1. Pandora FMS 用于保存事件正文的数据库表和字段是什么？
-   - `tevento.evento`
-2. 哪个 Apache 模块允许不同虚拟主机使用指定的 Unix 用户身份运行？
-   - `mpm-itk`
-
-## Hint
-
-- 不要只关注 TCP 服务；UDP 服务也可能暴露主机运行信息。
-- 找到 SSH 立足点后，留意只绑定在 loopback 的 Web 服务。
-- Pandora FMS 7.0NG.742 的会话处理存在已公开的 SQL 注入问题。
+~~~quiz
+title: 取得监控平台维护记录中的 Flag
+kind: flag
+prompt: |
+  在 Pandora FMS 的正常事件管理页面中找到维护验证记录，提交其中完整的 Flag。
+answer: "TTP{pandora_console_event_6d3a91b8e4c2750f}"
+match: trim
+hint: |
+  先取得管理控制台的有效会话，再从事件列表和事件详情中检查维护记录。
+~~~
