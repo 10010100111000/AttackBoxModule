@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: wondercms-xss-e2e
+  group: wondercms-xss-e2e-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
