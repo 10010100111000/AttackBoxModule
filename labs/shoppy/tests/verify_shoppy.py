@@ -73,8 +73,8 @@ def main() -> None:
         st, hdrs, _ = fetch(no_redir, f"{base_url}{protected}")
         assert st == 302 and hdrs.get("Location", "").endswith("/login"), f"{protected} should redirect to /login, got {st}"
 
-    st, _, _ = fetch(opener, f"{base_url}/exports/export-search.json")
-    assert st == 404, f"export should not exist before a search, got {st}"
+    st, hdrs, _ = fetch(no_redir, f"{base_url}/exports/export-search.json")
+    assert st == 302 and hdrs.get("Location", "").endswith("/login"), "anonymous export request should redirect to login"
 
     # Normal authenticated business flow: product listing and a single-user export.
     normal, _ = make_client()
