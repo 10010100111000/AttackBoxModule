@@ -17,3 +17,36 @@ log_level = "DEBUG"
 acl_datacenter = "heal-server"
 acl_default_policy = "allow"
 encrypt = "l5/ztsxHF+OWZmTkjlLo92IrBBCRTTNDpdUpg2mJnmQ="
+
+service {
+  id   = "heal-react-app"
+  name = "Heal React APP"
+  port = 3000
+  check {
+    http     = "http://127.0.0.1:3000/"
+    interval = "30s"
+    timeout  = "5s"
+  }
+}
+
+service {
+  id   = "ruby-api-service"
+  name = "Ruby API service"
+  port = 3001
+  check {
+    http     = "http://127.0.0.1:3001/"
+    interval = "30s"
+    timeout  = "5s"
+  }
+}
+
+service {
+  id   = "postgresql"
+  name = "PostgreSQL"
+  port = 5432
+  check {
+    tcp      = "127.0.0.1:5432"
+    interval = "30s"
+    timeout  = "5s"
+  }
+}
