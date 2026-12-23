@@ -67,7 +67,7 @@ jobs:
           dockerfile = Path("labs/heal/Dockerfile").read_text(encoding="utf-8")
           survey_config = Path("labs/heal/config/limesurvey.php").read_text(encoding="utf-8")
           dollar = chr(36)
-          assert f"ron:AdmiDi0_pA{dollar * 4}w0rd" in dockerfile, "Dockerfile must preserve two literal dollar signs after builder expansion"
+          assert r"ron:AdmiDi0_pA\044\044w0rd" in dockerfile, "Dockerfile must seed the exact double-dollar SSH password"
           assert f"'password' => 'AdmiDi0_pA{dollar * 2}w0rd'" in survey_config, "LimeSurvey DB password must match the original ron SSH password"
           assert f"password=AdmiDi0_pA{dollar * 2}w0rd" in survey_config, "LimeSurvey DSN password must match the original ron SSH password"
           PY
