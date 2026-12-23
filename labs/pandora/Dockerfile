@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1
 FROM php:7.2.34-apache-buster@sha256:25417b6c9c2e1a52b551ba89087f4d07c216f58784773c9e7a1710a1f6e2b4a1 AS source
 ARG PANDORA_COMMIT=2447514c414d873cfa398f27db76f589926b23d7
+ARG PANDORA_PERL_FIX_COMMIT=70d51413c932a00a30b4de5d1bb26cb8bc3410a3
 RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/sources.list \
  && sed -i '/security.debian.org/d' /etc/apt/sources.list \
  && printf 'Acquire::Check-Valid-Until "false";\n' > /etc/apt/apt.conf.d/99archive \
@@ -12,6 +13,12 @@ RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/source
  && printf '/pandora_console/\n/pandora_server/\n' > /src/.git/info/sparse-checkout \
  && git -C /src checkout --detach "$PANDORA_COMMIT" \
  && test "$(git -C /src rev-parse HEAD)" = "$PANDORA_COMMIT" \
+ && git -C /src merge-base --is-ancestor "$PANDORA_PERL_FIX_COMMIT" "$PANDORA_COMMIT" \
+ && ! grep -Eq 'timelocal\\(' /src/pandora_server/lib/PandoraFMS/Core.pm /src/pandora_server/lib/PandoraFMS/DataServer.pm /src/pandora_server/lib/PandoraFMS/PluginTools.pm /src/pandora_server/lib/PandoraFMS/Tools.pm \
+ && grep -Fq 'strftime("%s",' /src/pandora_server/lib/PandoraFMS/Core.pm \
+ && grep -Fq 'strftime("%s",' /src/pandora_server/lib/PandoraFMS/DataServer.pm \
+ && grep -Fq 'strftime("%s",' /src/pandora_server/lib/PandoraFMS/PluginTools.pm \
+ && grep -Fq 'strftime("%s",' /src/pandora_server/lib/PandoraFMS/Tools.pm \
  && grep -Fq "\$pandora_version = 'v7.0NG.742';" /src/pandora_console/include/config_process.php \
  && grep -Fq "'PC200122'" /src/pandora_console/include/config_process.php \
  && ! grep -Fq 'io_safe_input($data[' /src/pandora_console/include/lib/User.php
