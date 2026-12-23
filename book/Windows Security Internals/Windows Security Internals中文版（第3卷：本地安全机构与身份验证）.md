@@ -7687,7 +7687,7 @@ Remote Credential Guard 有严格的适用条件：
 PS> mstsc.exe /remoteGuard
 ~~~
 
-若要在组织中部署，还需要配置客户端和远程主机的凭据委派策略。Remote Credential Guard 允许用户在会话期间以自己的身份访问其他网络资源，但不会把可重用凭据交给远程主机。
+若要在组织中部署，还需要配置客户端和远程主机的凭据委派策略。远程主机的组策略路径为“计算机配置 → 管理模板 → 系统 → 凭据委派 → 远程主机允许委派不可导出的凭据”，应设为“已启用”。客户端可以在同一策略节点配置“限制向远程服务器委派凭据”，并选择“要求 Remote Credential Guard”“要求 Restricted Admin”或“限制凭据委派”；最后一种模式优先使用 Remote Credential Guard，在不可用且系统支持时才回退到 Restricted Admin。Remote Credential Guard 允许用户在会话期间以自己的身份访问其他网络资源，但不会把可重用凭据交给远程主机。
 
 #### Restricted Admin 模式
 
