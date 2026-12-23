@@ -3106,9 +3106,9 @@ STATUS_ACCESS_DENIED                  None User-Force-Change-Password
 
 首先，我们创建一个新的安全描述符，获取控制访问权限，并向安全描述符中添加一个ACE，授予User-Change-Password控制访问权限❶。接下来，我们查询用户模式类，并使用它构建对象类型树❷。我们需要对象类作为根节点，但将控制访问权限作为其直接子节点。我们还会查询User-Force-Change-Password控制访问权限，并将其添加到树中❸。如果用户获得此权限，服务器将允许他们强制更改密码，即使他们无法提供当前设置的密码。
 
-然后，我们执行访问检查❹，并看到用户已获得User-Change-Password控制访问权限的ControlAccess权限。现在，目录服务器可以继续执行该操作。
+然后，我们执行对象类型访问检查❹，并看到这个示例安全描述符为 `User-Change-Password` 对应的 GUID 授予了 `ControlAccess`。这里的 `Get-NtGrantedAccess` / 对象类型树用于展示 ACE 中 GUID 与访问掩码的关系；它是教学模型，不应被理解为 AD DS 在执行密码修改时只调用一次通用 `NtAccessCheckByType`。实际目录操作会按 MS-ADTS 的控制访问权检查规则，针对请求的具体控制访问权 GUID 进行判断，然后再执行该操作自身的约束。
 
-与其他类型的访问一样，安全描述符可以通过非对象ACE或在对象类上授予ControlAccess权限。从访问检查的角度来看，ControlAccess获得控制访问权限；目录服务器不一定知道其中的区别。管理员也可以扩展控制访问权限列表，尽管这通常需要第三方应用程序来检查该权限，因为目录服务器不会知道它。
+与其他类型的访问一样，安全描述符可以通过对象 ACE 授予 `ControlAccess`。在 AD DS 中，ACE 若没有 `ObjectType` GUID，则表示授予或拒绝该对象关联的所有控制访问操作；若有 GUID，则只针对对应的控制访问权。`controlAccessRight` 对象主要供管理工具识别这些 GUID 和适用对象类，并不是执行授权检查所必需的对象。管理员也可以定义新的控制访问权 GUID，但只有知道并实际检查该 GUID 的服务或应用程序，才会把它作为具体操作的授权条件。参见 [MS-ADTS：Checking Control Access Right-Based Access](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/d7e4cf8d-a771-486d-ba8e-6c83e4c6b1b2)。
 
 #### 分析写入验证访问权限
 
@@ -3135,7 +3135,7 @@ DS-Validated-Write-Computer              9b026da6-0d3c-465c-8bee-5199d7165cba
 
 访问权限的名称`Self`可能源于其作为自我组成员资格机制的使用。随着时间的推移，其用途已扩展到涵盖一些其他属性。微软的Active Directory技术规范（*MS-ADTS*，可在线获取）将其称为`RIGHT_DS_WRITE_PROPERTY_EXTENDED`，这是一个稍微更好的描述。
 
-我们不会为写入验证访问权限执行示例访问检查，因为它与代码清单 11-35中针对控制访问权限的检查相同；只需更改查询的扩展权限，并检查是否授予了Self访问权限。与ControlAccess一样，非对象ACE也可能授予Self访问权限，而无需针对写入验证访问权限的特定ACE。
+写入验证使用独立的 AD DS 授权规则，而不是把它简单等同于控制访问权检查。服务器针对请求的验证写入 GUID 检查 `Self`（`RIGHT_DS_WRITE_PROPERTY_EXTENDED`）访问位；如果 ACE 没有 `ObjectType` GUID，则该 ACE 覆盖对象关联的所有验证写入权利。即使访问检查授予了相应 Self 权限，目录服务器仍必须执行该验证写入定义的额外值检查，例如确认新增的组成员确实是请求者自身。参见 [MS-ADTS：Checking Validated Write-Based Access](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/aa2c17ed-7a7e-45f8-83b6-0682b9d95e25)。
 
 请注意，管理员无法修改写入验证访问权限列表；这是因为目录服务器不知道如何强制执行该限制。第三方应用程序也无法实现此行为，因为其目的是限制可以对目录进行的更改。
 
