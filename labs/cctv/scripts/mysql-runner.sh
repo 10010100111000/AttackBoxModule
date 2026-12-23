@@ -51,8 +51,6 @@ if [ ! -f /var/lib/cctv/db-initialized ]; then
 CREATE DATABASE IF NOT EXISTS zm CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER IF NOT EXISTS 'zmuser'@'localhost' IDENTIFIED BY 'zmpass';
 GRANT ALL PRIVILEGES ON zm.* TO 'zmuser'@'localhost';
-CREATE USER IF NOT EXISTS 'zmuser'@'127.0.0.1' IDENTIFIED BY 'zmpass';
-GRANT ALL PRIVILEGES ON zm.* TO 'zmuser'@'127.0.0.1';
 FLUSH PRIVILEGES;
 SQL
   mysql --protocol=socket --socket="$SOCKET" -uroot < /usr/share/zoneminder/db/zm_create.sql

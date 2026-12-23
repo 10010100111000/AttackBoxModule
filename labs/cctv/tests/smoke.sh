@@ -43,6 +43,8 @@ test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /opt/cctv/config/supervisord
 test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /etc/supervisor/conf.d/cctv.conf)" = "root:root:600"
 docker exec --user mark "$CONTAINER" test ! -r /opt/cctv/config/supervisord.conf
 docker exec --user mark "$CONTAINER" test ! -r /etc/supervisor/conf.d/cctv.conf
+docker exec "$CONTAINER" id -nG www-data | tr " " "\n" | grep -qx mysql
+docker exec "$CONTAINER" runuser -u www-data -- /usr/bin/zmpkg.pl status | grep -qx running
 protocol_client_pid="$(docker exec "$CONTAINER" pgrep -u video -f '/opt/cctv/protocol_client.py' | head -n1)"
 test -n "$protocol_client_pid"
 docker exec --user mark "$CONTAINER" sh -c "test ! -r /proc/$protocol_client_pid/environ"

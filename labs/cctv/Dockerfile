@@ -45,6 +45,7 @@ RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
       libnumber-bytes-human-perl libfile-slurp-perl libdatetime-perl \
       liburi-encode-perl libio-socket-ssl-perl libimage-info-perl \
       libio-interface-perl libmodule-load-conditional-perl libnet-ssleay-perl unzip \
+ && usermod -aG mysql www-data \
  && bash /opt/cctv/scripts/build-components.sh \
  && manual_packages="" \
  && while IFS= read -r package; do \

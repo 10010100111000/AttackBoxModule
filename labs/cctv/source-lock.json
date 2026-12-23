@@ -301,10 +301,12 @@
       "reason": "The EventData API lists rows independently of the classic event page; per-user API access is disabled so the hidden orphan record remains a SQLi-only discovery."
     },
     "database_connection": {
-      "transport": "TCP",
-      "host": "127.0.0.1",
-      "port": 3306,
-      "reason": "The ZoneMinder daemon runs as www-data. Use the local TCP listener so the daemon does not depend on Unix-socket filesystem permissions; grant the dedicated zmuser account loopback-only access."
+      "transport": "Unix socket",
+      "host": "localhost",
+      "socket": "/var/run/mysqld/mysqld.sock",
+      "database": "zm",
+      "user": "zmuser",
+      "reason": "Keep ZoneMinder's original localhost socket behavior. www-data is added to the mysql group so the daemon can access the MySQL socket without switching the Perl DBI client to TCP/caching_sha2 authentication."
     },
     "motioneye_auth_paths": {
       "intended": {
