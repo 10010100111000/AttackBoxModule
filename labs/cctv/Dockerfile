@@ -64,7 +64,7 @@ RUN git clone --depth 1 --branch "${ZM_TAG}" --recurse-submodules https://github
  && cmake --build /opt/zoneminder/build --parallel 2 \
  && cmake --install /opt/zoneminder/build \
  && cp /opt/zoneminder/distros/ubuntu2004/conf/apache2/zoneminder.conf /etc/apache2/conf-available/zoneminder.conf \
- && rm -rf /opt/zoneminder/build
+ && rm -rf /opt/zoneminder
 
 RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
  && chmod 0755 /usr/sbin/policy-rc.d \
@@ -80,6 +80,7 @@ RUN git clone --depth 1 --branch "${MOTIONEYE_TAG}" https://github.com/motioneye
  && python3 -m venv /opt/motioneye-venv \
  && /opt/motioneye-venv/bin/pip install --no-cache-dir --upgrade pip setuptools wheel \
  && /opt/motioneye-venv/bin/pip install --no-cache-dir /opt/motioneye-src \
+ && rm -rf /opt/motioneye-src \
  && install -d -o root -g root -m 0755 /etc/motioneye /var/lib/motioneye /var/log/motioneye /run/motioneye
 
 RUN curl -fsSL "https://github.com/bluenviron/mediamtx/releases/download/${MEDIAMTX_VERSION}/mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz" -o /tmp/mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz \

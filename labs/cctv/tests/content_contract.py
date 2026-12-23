@@ -102,6 +102,7 @@ def main() -> None:
     require("fdisk v4l-utils" in dockerfile, "MotionEye runtime utilities")
     require("cctv-zoneminder-runner" in dockerfile, "database-gated ZoneMinder startup")
     require("EXPOSE 22 80" in dockerfile, "public service boundary")
+    require("rm -rf /opt/zoneminder" in dockerfile and "rm -rf /opt/motioneye-src" in dockerfile, "build source cleanup")
     require("groupadd --gid 2000 mark" in dockerfile and "useradd --uid 2000 --gid 2000" in dockerfile, "mark account ID")
     require("groupadd --gid 2001 sa_mark" in dockerfile and "useradd --uid 2001 --gid 2001" in dockerfile, "sa_mark account ID")
     require("groupadd --gid 2005 video-service" in dockerfile and "useradd --uid 2005 --gid 2005" in dockerfile, "video service account ID")
@@ -127,6 +128,9 @@ def main() -> None:
     require('"picture_output": False' in seed_motion and '"picture_output_motion": False' in seed_motion and '"@manual_snapshots": True' in seed_motion, "manual snapshot mode")
     require('"snapshot_filename": "%Y-%m-%d-%H-%M-%S"' in seed_motion and '"picture_filename": ""' in seed_motion, "manual snapshot filename")
     require('"@admin_password": "989c5a8ee87a0e9521ec81a79187d162109282f0"' in seed_motion, "MotionEye admin signing hash")
+
+    smoke = read("labs/cctv/tests/smoke.sh")
+    require("tcpdump -ni lo -A -l -s0 'tcp dst port 5000'" in smoke and "AUTH sa_mark X1l9fx1ZjS7RZb" in smoke, "live plaintext maintenance credential capture")
 
     supervisor = read("labs/cctv/config/supervisord.conf")
     require('PROTOCOL_PASSWORD="X1l9fx1ZjS7RZb"' in supervisor, "live maintenance protocol credential")

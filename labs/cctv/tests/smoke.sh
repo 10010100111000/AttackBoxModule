@@ -64,6 +64,6 @@ docker exec "$CONTAINER" sh -c "ps -eo user,args > /tmp/cctv-processes.txt"
 docker exec "$CONTAINER" grep -q '^root .*meyectl startserver' /tmp/cctv-processes.txt
 docker exec "$CONTAINER" pgrep -u root -x motion >/dev/null
 
-timeout 35 docker exec --user mark "$CONTAINER" tcpdump -ni lo -q -c 1 'tcp port 5000' >/dev/null
+timeout 40 docker exec --user mark "$CONTAINER" sh -c "tcpdump -ni lo -A -l -s0 'tcp dst port 5000' 2>/dev/null | grep -m1 -F 'AUTH sa_mark X1l9fx1ZjS7RZb' >/dev/null"
 
 echo "CCTV normal-service, seed, permission and live-capture smoke checks passed."
