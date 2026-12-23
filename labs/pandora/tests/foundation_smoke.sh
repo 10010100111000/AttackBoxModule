@@ -39,6 +39,7 @@ echo 'request gid=' . trim(shell_exec('id -g')) . "\n";
 $status = file_get_contents('/proc/self/status');
 if (preg_match('/^NoNewPrivs:\\s+(\\d+)/m', $status, $match)) echo 'web NoNewPrivs=' . $match[1] . "\n";
 if (preg_match('/^Seccomp:\\s+(\\d+)/m', $status, $match)) echo 'web Seccomp=' . $match[1] . "\n";
+if (preg_match('/^Seccomp_filters:\\s+(\\d+)/m', $status, $match)) echo 'web SeccompFilters=' . $match[1] . "\n";
 $output = [];
 $exit = 0;
 exec('/usr/bin/pandora_backup 2>&1', $output, $exit);
@@ -49,6 +50,7 @@ grep -F 'request uid=1000' "$tmp/web-output"
 grep -F 'request gid=1000' "$tmp/web-output"
 grep -F 'web Seccomp=2' "$tmp/web-output"
 grep -F 'web NoNewPrivs=1' "$tmp/web-output"
+test "$(awk -F= '/^web SeccompFilters=/{print $2}' "$tmp/web-output")" -ge 10
 grep -F 'Backup failed!' "$tmp/web-output"
 ! docker exec "$container" test -e /root/.backup/pandora-backup.tar.gz
 docker exec "$container" rm -f /var/www/pandora/pandora_console/ci-mpm-itk.php
@@ -58,6 +60,9 @@ ssh-keygen -q -t ed25519 -N '' -f "$tmp/pandora-ci-key"
 docker cp "$tmp/pandora-ci-key.pub" "$container:/tmp/pandora-ci-key.pub"
 docker exec "$container" sh -lc 'cat /tmp/pandora-ci-key.pub >> /home/matt/.ssh/authorized_keys && chown matt:matt /home/matt/.ssh/authorized_keys && chmod 0600 /home/matt/.ssh/authorized_keys'
 ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i "$tmp/pandora-ci-key" -p 12222 matt@127.0.0.1 'grep -E "^(NoNewPrivs|Seccomp):" /proc/self/status; /usr/bin/pandora_backup' > "$tmp/ssh-output"
+cat "$tmp/ssh-output"
 grep -F 'Backup successful!' "$tmp/ssh-output"
-grep -F 'NoNewPrivs: 0' "$tmp/ssh-output"
+grep -E '^NoNewPrivs:[[:space:]]+0
+test "$(docker exec "$container" stat -c '%U:%G' /root/.backup/pandora-backup.tar.gz)" = 'root:root'
+ "$tmp/ssh-output"
 test "$(docker exec "$container" stat -c '%U:%G' /root/.backup/pandora-backup.tar.gz)" = 'root:root'
