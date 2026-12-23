@@ -93,7 +93,7 @@ RUN set -eux; \
     chown www-data:www-data /var/db/pilgrimage; \
     chmod 0640 /var/db/pilgrimage; \
     chown root:root /usr/sbin/malwarescan.sh /usr/local/sbin/pilgrimage-entrypoint /usr/local/sbin/pilgrimage-healthcheck; \
-    chmod 0644 /usr/sbin/malwarescan.sh; \
+    chmod 0755 /usr/sbin/malwarescan.sh; \
     chmod 0755 /usr/local/sbin/pilgrimage-entrypoint /usr/local/sbin/pilgrimage-healthcheck; \
     printf '%s\n' 'emily:abigchonkyboi123' | chpasswd; \
     cd /tmp; \
