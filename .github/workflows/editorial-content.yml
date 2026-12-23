@@ -9,7 +9,6 @@ on:
       - "challenges/editorial/**"
       - "scripts/generate_editorial_release.py"
       - "labs/editorial/flags/**"
-      - "docs/CHALLENGE_TAXONOMY.md"
       - ".github/workflows/editorial-e2e.yml"
       - ".github/workflows/editorial-content.yml"
   pull_request:
@@ -17,7 +16,6 @@ on:
       - "challenges/editorial/**"
       - "scripts/generate_editorial_release.py"
       - "labs/editorial/flags/**"
-      - "docs/CHALLENGE_TAXONOMY.md"
       - ".github/workflows/editorial-e2e.yml"
       - ".github/workflows/editorial-content.yml"
 
