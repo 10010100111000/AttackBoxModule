@@ -140,7 +140,7 @@ if [ -z "$nfs_host" ]; then
 fi
 echo "NFS RPC target resolved to $nfs_host"
 
-nfs_rpc="$(rpcinfo -p "$nfs_host" 2>&1)" || {
+nfs_rpc="$(rpcinfo -T tcp -p "$nfs_host" 2>&1)" || {
   printf 'Remote rpcinfo failed:\n%s\n' "$nfs_rpc" >&2
   exit 1
 }
