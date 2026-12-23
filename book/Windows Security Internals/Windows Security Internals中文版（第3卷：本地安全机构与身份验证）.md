@@ -8669,14 +8669,15 @@ Confirm SafeModeAdministratorPassword: ********
 
 在这里，您首先像之前一样安装AD-Domain-Services功能，然后运行Install-ADDSDomain命令在现有林中创建新域。与根域一样，系统会提示您输入安全模式密码。您还必须指定根域中的管理员账户以建立信任关系。您可以使用现有的*MINERAL\Administrator*账户。
 
-如果成功，服务器应重新启动。重启后，先将 DNS 客户端首选地址改为 SALESDC 自己的静态地址，并将根域控制器作为备用 DNS，以便同时解析子域和林根域：
+如果成功，服务器应重新启动。重启后，先在 SALESDC 的 DNS 服务中为林根域创建条件转发器，将 `mineral.local` 的查询转发到根域控制器；然后把 DNS 客户端首选地址设置为 SALESDC 自己的静态地址：
 
 ~~~
+PS> Add-DnsServerConditionalForwarderZone -Name mineral.local -MasterServers 192.168.99.10 -ReplicationScope Forest
 PS> $index = (Get-NetAdapter | Where-Object Status -eq 'Up').ifIndex
-PS> Set-DnsClientServerAddress -InterfaceIndex $index -ServerAddresses 192.168.99.110,192.168.99.10
+PS> Set-DnsClientServerAddress -InterfaceIndex $index -ServerAddresses 192.168.99.110
 ~~~
 
-当您能够以 *SALES\Administrator* 用户身份重新认证时，可以使用 `Get-ADTrust` 验证信任关系，如 Listing A-14 所示。
+这样，SALESDC 可以直接解析 `sales.mineral.local`，并把 `mineral.local` 根域的查询转发给 PRIMARYDC。完成后，当您能够以 *SALES\Administrator* 用户身份重新认证时，可以使用 `Get-ADTrust` 验证信任关系，如 Listing A-14 所示。
 
 ```
 PS> Get-ADTrust -Filter * | Select Target, Direction
@@ -8699,7 +8700,7 @@ mineral.local     BiDirectional
 
 第5章 介绍了安全描述符定义语言（SDDL）格式，该格式用于将安全描述符表示为字符串，并给出了一些Windows为已知SDDL SID支持的双字符别名的示例。虽然Microsoft记录了SDDL格式的SID，但并未提供单一资源来列出所有简短的SID别名字符串。唯一可用的资源是Windows SDK中的 *sddl.h* 头文件。该头文件定义了程序员可用于操作SDDL格式字符串的Windows API，并提供了简短SID别名字符串的列表。
 
-表 B-1 包含简短别名及其代表的名称和 SID。该表摘自 Windows 11（操作系统构建版本 22621）SDK 附带的 `sddl.h`。某些别名只适用于域主体：名称字段中的 `DOMAIN` 应替换为目标域的 NetBIOS 名称；SID 字段中的 `DOMAIN_SID` 则应替换为该域 SID 中标识域的三个数字子颁发机构值，不能直接填入 DNS 域名。例如，若域 SID 为 `S-1-5-21-111-222-333`，则域管理员的 SID 为 `S-1-5-21-111-222-333-512`。
+表 B-1 包含简短别名及其代表的名称和 SID。该表是 Windows 11（操作系统构建版本 22621）SDK 附带的 `sddl.h` 快照，不保证涵盖更新 SDK 新增的所有别名。某些别名只适用于域主体：名称字段中的 `DOMAIN` 应替换为目标域的 NetBIOS 名称；SID 字段中的 `DOMAIN_SID` 则应替换为该域 SID 中标识域的三个数字子颁发机构值，不能直接填入 DNS 域名。例如，若域 SID 为 `S-1-5-21-111-222-333`，则域管理员的 SID 为 `S-1-5-21-111-222-333-512`。
 
 | SID 别名 | 名称                                                   | SDDL SID              |
 | :-------- | :----------------------------------------------------- | :-------------------- |
