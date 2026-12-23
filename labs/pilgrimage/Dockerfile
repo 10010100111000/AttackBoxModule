@@ -37,6 +37,7 @@ RUN set -eux; \
       nginx php7.4-fpm php7.4-cli php7.4-sqlite3 sqlite3 \
       openssh-server inotify-tools supervisor acl \
       python3 python3-setuptools python3-magic libmagic1 libfuse2 \
+      libharfbuzz0b \
       git ca-certificates curl procps iproute2; \
     git init /tmp/binwalk; \
     git -C /tmp/binwalk remote add origin https://github.com/ReFirmLabs/binwalk.git; \
