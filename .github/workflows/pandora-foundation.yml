@@ -38,6 +38,7 @@ jobs:
           bash -n labs/pandora/scripts/entrypoint.sh
           bash -n labs/pandora/scripts/healthcheck.sh
           bash -n labs/pandora/tests/foundation_smoke.sh
+          bash -n labs/pandora/tests/component_versions.sh
       - name: Build and verify the single-container foundation
         shell: bash
         run: |
@@ -53,6 +54,7 @@ jobs:
             sleep 2
           done
           test "$(docker inspect --format '{{.State.Health.Status}}' pandora-ci)" = healthy
+          bash labs/pandora/tests/component_versions.sh
           bash labs/pandora/tests/foundation_smoke.sh pandora-ci
           mkdir -p "$RUNNER_TEMP"
           docker run --rm --network container:pandora-ci --add-host pandora.panda.ttp:127.0.0.1 -v "$GITHUB_WORKSPACE/labs/pandora/tests:/tests:ro" -v "$RUNNER_TEMP:/artifacts" mcr.microsoft.com/playwright/python:v1.50.1-noble python /tests/browser_acceptance.py
