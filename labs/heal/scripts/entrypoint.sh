@@ -81,7 +81,7 @@ if [[ ! -s /var/lib/ttp/heal/survey-id ]]; then
 fi
 
 log "preparing Rails database and deterministic account seed"
-runuser -u ralph -- bash -lc 'cd /home/ralph/resume-builder/api && RAILS_ENV=production bundle exec ./bin/rails db:prepare'
+runuser -u ralph -- bash -lc 'cd /home/ralph/resume_api && RAILS_ENV=production bundle exec ./bin/rails db:prepare'
 ssh-keygen -A
 log "starting supervised services"
 exec /usr/bin/supervisord -n -c /etc/supervisor/supervisord.conf
