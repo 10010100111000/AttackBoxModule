@@ -40,8 +40,8 @@ RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
  && rm -f /usr/sbin/policy-rc.d \
  && rm -rf /var/lib/apt/lists/*
 
-RUN git clone --depth 1 --branch "\${ZM_TAG}" --recurse-submodules https://github.com/ZoneMinder/zoneminder.git /opt/zoneminder \
- && test "$(git -C /opt/zoneminder rev-parse HEAD)" = "\${ZM_COMMIT}" \
+RUN git clone --depth 1 --branch "${ZM_TAG}" --recurse-submodules https://github.com/ZoneMinder/zoneminder.git /opt/zoneminder \
+ && test "$(git -C /opt/zoneminder rev-parse HEAD)" = "${ZM_COMMIT}" \
  && cmake -S /opt/zoneminder -B /opt/zoneminder/build \
       -DCMAKE_BUILD_TYPE=Release \
       -DCMAKE_INSTALL_PREFIX=/usr \
@@ -76,20 +76,20 @@ RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
  && rm -f /usr/sbin/policy-rc.d /tmp/motion.deb \
  && rm -rf /var/lib/apt/lists/*
 
-RUN git clone --depth 1 --branch "\${MOTIONEYE_TAG}" https://github.com/motioneye-project/motioneye.git /opt/motioneye-src \
- && test "$(git -C /opt/motioneye-src rev-parse HEAD)" = "\${MOTIONEYE_COMMIT}" \
+RUN git clone --depth 1 --branch "${MOTIONEYE_TAG}" https://github.com/motioneye-project/motioneye.git /opt/motioneye-src \
+ && test "$(git -C /opt/motioneye-src rev-parse HEAD)" = "${MOTIONEYE_COMMIT}" \
  && python3 -m venv /opt/motioneye-venv \
  && /opt/motioneye-venv/bin/pip install --no-cache-dir --upgrade pip setuptools wheel \
  && /opt/motioneye-venv/bin/pip install --no-cache-dir /opt/motioneye-src \
  && install -d -o root -g root -m 0755 /etc/motioneye /var/lib/motioneye /var/log/motioneye /run/motioneye
 
-RUN curl -fsSL "https://github.com/bluenviron/mediamtx/releases/download/\${MEDIAMTX_VERSION}/mediamtx_\${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz" -o /tmp/mediamtx_\${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz \
- && curl -fsSL "https://github.com/bluenviron/mediamtx/releases/download/\${MEDIAMTX_VERSION}/mediamtx_\${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz.sha256sum" -o /tmp/mediamtx_\${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz.sha256sum \
+RUN curl -fsSL "https://github.com/bluenviron/mediamtx/releases/download/${MEDIAMTX_VERSION}/mediamtx_${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz" -o /tmp/mediamtx_${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz \
+ && curl -fsSL "https://github.com/bluenviron/mediamtx/releases/download/${MEDIAMTX_VERSION}/mediamtx_${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz.sha256sum" -o /tmp/mediamtx_${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz.sha256sum \
  && cd /tmp \
- && sha256sum -c mediamtx_\${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz.sha256sum \
- && tar -xzf mediamtx_\${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz mediamtx \
+ && sha256sum -c mediamtx_${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz.sha256sum \
+ && tar -xzf mediamtx_${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz mediamtx \
  && install -m 0755 mediamtx /usr/local/bin/mediamtx \
- && rm -f /tmp/mediamtx_\${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz /tmp/mediamtx_\${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz.sha256sum /tmp/mediamtx
+ && rm -f /tmp/mediamtx_${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz /tmp/mediamtx_${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz.sha256sum /tmp/mediamtx
 
 COPY config/ /opt/cctv/config/
 COPY scripts/ /opt/cctv/scripts/
