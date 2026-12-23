@@ -108,6 +108,10 @@ public class CozyHostingApp {
                 .defaultSuccessUrl("/admin", true)
                 .failureUrl("/login?error")
                 .permitAll())
+            .rememberMe(remember -> remember
+                .key("cozyhosting-remember-me-key")
+                .rememberMeParameter("remember")
+                .tokenValiditySeconds(1209600))
             .logout(logout -> logout
                 .logoutUrl("/logout")
                 .logoutSuccessUrl("/")
