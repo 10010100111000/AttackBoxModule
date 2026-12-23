@@ -33,8 +33,8 @@
 | NoSQL injection | Request arrays are used directly in MongoDB query filters; $ne bypass and $regex extraction are documented | Preserve nested operator values as BSON documents; do not coerce to strings or strip operators |
 | Credentials | admin password is t9KcS3>!0B#2; mango password is h3mXK8RhU~f{]f5H | Use these exact publicly verified credentials, not arbitrary replacements |
 | SSH pivot | mango can SSH; admin cannot SSH because AllowUsers is mango root; mango can su to admin | Preserve AllowUsers mango root and local su boundary |
-| Mango home | Public writeup describes mango's home as empty | Do not seed visible files or extra shell-history clues in /home/mango |
-| Admin home | admin UID 4000000000, GID 1001; .bash_history points to /dev/null | Preserve UID/GID, history symlink and default skeleton files |
+| Mango home | A fresh home has standard shell files and .bash_history -> /dev/null; .dbshell and .mongorc.js can appear after the player uses the Mongo shell | Do not pre-seed interaction-generated files such as .dbshell or .mongorc.js |
+| Admin home | admin UID 4000000000, GID 1001, shell /bin/sh; .bash_history -> /dev/null. Interactive jjs use can generate .jjs.history owned root:admin | Preserve UID/GID, /bin/sh, bash-history symlink and default skeleton; allow jjs to create its own history at runtime |
 | User flag | Original user.txt is in /home/admin and mode 0400 in independent shell listing | Put TTP User Flag at /home/admin/user.txt, owner admin, mode 0400 |
 | jjs | /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs is 10352 bytes, root:admin, mode 6754; mtime 2019-07-18 | Use genuine OpenJDK 11 jjs; assert binary size, owner, group and mode |
 | OpenJDK | Ubuntu Bionic package 11.0.4+11-1ubuntu2~18.04.3 was available in July 2019 and provides jjs | Pin this package revision, not the earlier 11.0.2 package |
@@ -81,7 +81,7 @@ Do not describe reconstructed package revisions as original host facts when the 
 4. Do not use a fake MongoDB service, hard-coded login bypass, or test-only credential endpoint. Authentication must query the real local MongoDB collection.
 5. Do not replace jjs with a script or fake SUID executable. The Root path must use the actual OpenJDK 11 jjs binary with the original ownership and permission boundary.
 6. Do not add .dbshell or other visible files to mango's home; the original writeup describes it as empty.
-7. Do not use an artificial .jjs.history file; the observed admin history artifact is .bash_history -> /dev/null.
+7. Do not pre-create .jjs.history: it is a runtime artifact produced by interactive jjs and should be owned by root:admin as a result of the real SUID process.
 
 ## G0 status
 
