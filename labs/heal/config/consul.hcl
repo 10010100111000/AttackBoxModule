@@ -18,7 +18,7 @@ acl_datacenter = "heal-server"
 acl_default_policy = "allow"
 encrypt = "l5/ztsxHF+OWZmTkjlLo92IrBBCRTTNDpdUpg2mJnmQ="
 
-service {
+services {
   id   = "heal-react-app"
   name = "Heal React APP"
   port = 3000
@@ -29,7 +29,7 @@ service {
   }
 }
 
-service {
+services {
   id   = "ruby-api-service"
   name = "Ruby API service"
   port = 3001
@@ -40,7 +40,7 @@ service {
   }
 }
 
-service {
+services {
   id   = "postgresql"
   name = "PostgreSQL"
   port = 5432
