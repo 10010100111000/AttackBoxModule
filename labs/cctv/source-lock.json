@@ -242,7 +242,7 @@
         "database": "zm",
         "table": "Event_Data",
         "column": "Data",
-        "selector": "EventId=999999 (orphan row; no matching Events record)",
+        "selector": "EventId=999999, MonitorId=1, FrameId=1 (orphan row; no matching Events record)",
         "visibility": "No event detail page references this row; all seeded users have APIEnabled=0 to prevent the EventData API from exposing it."
       },
       "user": {
