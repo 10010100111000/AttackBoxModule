@@ -17,7 +17,7 @@ RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
  && apt-get update \
  && apt-get install -y --no-install-recommends \
       apache2 mysql-server supervisor openssh-server tcpdump libcap2-bin \
-      iproute2 net-tools procps util-linux curl wget ca-certificates git cmake \
+      iproute2 net-tools procps util-linux fdisk v4l-utils curl wget ca-certificates git cmake \
       build-essential pkg-config ffmpeg python3 python3-dev python3-venv \
       python3-pip python3-reportlab libfreetype6-dev zlib1g-dev libwebp-dev php8.3 php8.3-cli php8.3-mysql php8.3-gd \
       php8.3-apcu php8.3-xml php8.3-curl php8.3-intl php8.3-mbstring php8.3-zip \
@@ -114,7 +114,7 @@ RUN groupadd --gid 2000 mark \
  && chmod 0755 /opt/video /opt/video/backups \
  && chmod 0644 /opt/cctv/config/motion.conf \
  && chmod 0600 /opt/cctv/config/supervisord.conf \
- && chmod 0700 /opt/cctv/scripts/entrypoint.sh /opt/cctv/scripts/mysql-runner.sh /opt/cctv/scripts/seed-motioneye.py \
+ && chmod 0700 /opt/cctv/scripts/entrypoint.sh /opt/cctv/scripts/mysql-runner.sh /opt/cctv/scripts/zoneminder-runner.sh /opt/cctv/scripts/seed-motioneye.py \
  && chmod 0600 /opt/cctv/scripts/seed-zone-minder.sql /opt/cctv/config/supervisord.conf \
  && chmod 0755 /opt/cctv/scripts/healthcheck.sh \
  && setcap cap_net_raw=eip /usr/bin/tcpdump \
@@ -128,6 +128,7 @@ RUN groupadd --gid 2000 mark \
  && install -m 0600 /opt/cctv/config/supervisord.conf /etc/supervisor/conf.d/cctv.conf \
  && install -m 0700 /opt/cctv/scripts/entrypoint.sh /usr/local/sbin/cctv-entrypoint \
  && install -m 0700 /opt/cctv/scripts/mysql-runner.sh /usr/local/sbin/cctv-mysql-runner \
+ && install -m 0700 /opt/cctv/scripts/zoneminder-runner.sh /usr/local/sbin/cctv-zoneminder-runner \
  && install -m 0755 /opt/cctv/scripts/healthcheck.sh /usr/local/sbin/cctv-healthcheck \
  && install -m 0600 /opt/cctv/scripts/seed-zone-minder.sql /opt/cctv/seed-zone-minder.sql \
  && install -m 0600 /opt/cctv/scripts/seed-motioneye.py /opt/cctv/seed-motioneye.py \
