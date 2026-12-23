@@ -10,7 +10,9 @@ RUN apt-get update \
       libapache2-mod-php7.2 \
       php7.2-cli \
       php7.2-dev \
+      php7.2-zip \
       php-pear \
+      unzip \
       mongodb-server \
       mongodb-clients \
       openssh-server \
