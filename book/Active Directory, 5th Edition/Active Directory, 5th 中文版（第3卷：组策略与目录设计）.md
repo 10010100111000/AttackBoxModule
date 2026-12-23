@@ -603,23 +603,23 @@ WMI 筛选由 Windows XP、Windows Server 2003 及更新版本的组策略客户
 
 ### 11.3. 管理组策略
 
-如前所述，使用组策略时，主要工具是组策略管理控制台( Group Policy Management Console ,GPMC)。GPMC 提供了一个界面，用于查看和编辑策略、了解策略在组织中的应用位置以及排查问题。您可以使用 GPMC 中的组策略建模( Group Policy Modeling )和组策略结果( Group Policy Results )功能来了解策略将如何应用于用户和计算机，并查看最终用户计算机上的实际结果。
+组策略管理控制台（Group Policy Management Console，GPMC）是管理域 GPO 的主要工具。它用于查看 GPO 的链接范围、创建和编辑 GPO、管理筛选与权限、备份和还原策略，并运行组策略建模（Group Policy Modeling）和组策略结果（Group Policy Results）向导。建模功能模拟指定用户和计算机的策略结果；结果功能则报告目标计算机实际应用的策略。
 
 #### 使用组策略管理控制台( Group Policy Management Console ,GPMC)
 
-GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求的一站式平台。您可以浏览林( Forest )并查看 GPO 的应用位置，可以创建和链接 GPO，还可以导入和导出、备份和还原、委派控制以及查看 RSoP 报告，所有这些操作都可以在 GPMC 中完成。
+GPMC 提供 GPO 的集中管理界面。管理员可以浏览林和域，查看 GPO 的链接位置，创建、编辑、链接、导入、备份和还原 GPO，管理委派权限，并查看策略结果集（Resultant Set of Policy，RSoP）报告。
 
 打开 GPMC 时，默认会显示您的用户帐户所在的域( Domain )。如果需要编辑另一个林中的 GPO，请右键单击树中的“组策略管理”节点，然后单击“添加林”。如果需要编辑林中另一个域中的 GPO，请右键单击“域”节点，然后单击“显示域”。
 
-编辑 GPO 时，组策略工具默认会连接并使用主域控制器( Primary Domain Controller ,PDC )仿真器 FSMO 角色所有者。这可以确保不同计算机上的组策略管理编辑器( Group Policy Management Editor ,GPME )的多个副本都集中于同一个域控制器( Domain Controller ,DC )。如果 PDC 不可用，则可能覆盖此行为。如果发生这种情况，GPMC 将显示一个错误对话框，管理员可以选择另一个要使用的 DC。管理员还可以在 GPMC 中手动指定不同的域控制器。
+编辑 GPO 时，GPMC 默认连接持有 PDC Emulator FSMO 角色的域控制器（Domain Controller，DC）。这使不同管理工作站上的 GPMC/GPME 默认将修改提交到同一 DC。无法连接 PDC Emulator 时，GPMC 会提示管理员选择其他 DC；管理员也可以在 GPMC 中手动指定用于编辑的 DC。
 
-如果在多个 DC 上编辑 GPO，可能会导致不一致，因为最后写入 GPO 的人获胜。因此，应避免在多个 DC 上编辑 GPO。
+不要在多个 DC 上并发编辑同一个 GPO。GPC 的目录属性通过 AD 复制传播，GPT 文件通过 SYSVOL 复制传播；不同 DC 上的并发修改可能造成两部分版本不一致或文件冲突。应固定管理 DC，完成编辑后等待 AD 与 SYSVOL 复制收敛，再从其他管理工作站继续修改。
 
 请回顾图 11-7，了解查看 GPO 时 GPMC 的外观。如左窗格所示，您可以浏览林中的各个域，直至特定的组织单位( Organizational Unit )。如果右键单击某个组织单位，您将看到许多与图 11-6所示的相同选项。
 
-在图 11-7 中,Desktops 组织单位( Organizational Unit ,OU)已展开,表明 Desktop Policy GPO 已链接到该 OU(即带有快捷方式/箭头符号的图标)。一个虚拟的组策略对象( Group Policy Object ,GPO)容器已展开,其中列出了域中已创建的所有 GPO。此外还有一个虚拟的 WMI 筛选器( WMI Filter )容器,用于存放已创建的所有 WMI 筛选器对象。请注意,GPO、WMI 筛选器和入门 GPO( Starter GPO )容器都是虚拟的。所谓虚拟,是指组策略管理控制台( Group Policy Management Console ,GPMC)仅仅是将这些对象显示在专用容器中,以便 GPMC 更易用。实际上,这些对象并未存储在 Active Directory 的专用容器中。
+图 11-7 中，Desktops OU 已展开，Desktop Policy GPO 的链接图标显示该 GPO 已链接到此 OU。GPMC 还提供“组策略对象”“WMI 筛选器”和“入门 GPO”三个管理节点；这些节点是按对象类型组织的管理视图，底层对象并不存储在同一个位置：GPO 的 GPC 位于域的 `CN=Policies,CN=System` 容器；WMI 筛选器对象位于域的 `CN=SOM,CN=WMIPolicy,CN=System` 容器；Starter GPO 模板文件保存在 SYSVOL 的 `StarterGPOs` 目录。GPMC 将这些不同存储位置的对象汇总显示，便于管理员管理。参见 [MS-GPOD：WMI Filter Search](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/bda06cd1-8fc4-46e4-98a1-f10c6c60467c) 和 [Microsoft：Group Policy Management Console](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-management-console)。
 
-> **注意**：你还可以右键单击“站点”( Site )容器并选择“显示站点”，以浏览已链接到站点的组策略对象( Group Policy Object ,GPO)。你可以选择要显示哪些站点。
+在 GPMC 的“站点”节点上单击右键并选择“显示站点”，可以选择要显示的站点，并查看链接到这些站点的 GPO。
 
 如果我们再次查看图 11-7，可以看到左窗格中选择了 Desktop Policy，右窗格中显示了若干选项和设置。以下列表汇总了每个选项卡上可用的内容：
 
@@ -665,9 +665,9 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
 如果你需要查找某个特定设置、确认其适用的 Windows 版本或了解策略的默认值，可以使用 Microsoft 发布的 Group Policy Settings Reference Spreadsheet。该表格按 Windows 版本列出管理模板设置，适合与中央存储中的 ADMX/ADML 文件配合使用。参见 [Microsoft：Create and Manage Central Store](https://learn.microsoft.com/en-us/troubleshoot/windows-client/group-policy/create-and-manage-central-store)，其中提供了当前 Windows 版本的管理模板及对应设置参考表。
 
-组策略管理编辑器( Group Policy Management Editor ,GPME )中一个相对较新的功能,是能够为管理模板设置附加注释,如图 11-12 所示。以往,你必须在单独的工具中记录自己的组策略选择(或者像许多公司那样,干脆不做任何记录)。有了注释功能,你的组策略就能实现自我说明。你可以为自己留下提醒,说明某项设置为何要如此配置,从而避免让未来的管理员只能靠猜测。
+GPME 支持为单个管理模板策略设置添加注释，如图 11-12 所示。注释可以记录该设置的配置原因、适用范围和相关变更单，使后续管理员能够理解策略设计意图。
 
-> **注意**：还可以为单个组策略对象( Group Policy Object ,GPO)添加注释:在 GPME 中右键单击树顶部的组策略,单击“属性”,然后选择“注释”选项卡。
+单个 GPO 也有独立的说明字段：在 GPME 中右键单击树顶部的 GPO 节点，选择“属性”，再打开“注释”选项卡。GPO 级注释与单项策略设置的注释分别保存，适合记录不同层次的管理信息。
 
 
 
