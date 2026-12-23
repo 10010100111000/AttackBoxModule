@@ -186,8 +186,6 @@ GPO 的适用范围由链接位置确定。计算机配置根据计算机对象�
 
 GPO 按照一个固定顺序应用，通常称为 *LSDOU*：首先应用本地策略（Local），然后依次应用站点（Site）、域（Domain）和组织单位（OU）策略。图 11-3 展示了这一顺序。
 
-> **注意**：Active Directory 站点是根据 IP 子网和网络拓扑划分的对象，并不是用户账户的目录位置。计算机通过其 IP 地址所属的子网确定站点；用户配置中的站点级 GPO，也根据用户实际登录的计算机所在站点确定。因此，同一用户在不同站点的计算机上登录时，可能接收不同的站点级用户策略。
-
 ![Order of policy application](./image/11.%20Group%20Policy%20Primer/httpatomoreillycomsourceoreillyimages1663448.webp)
 
 图 11-3. 策略应用顺序
@@ -265,11 +263,11 @@ GPO 中未配置的设置会被忽略，只有实际配置的设置才会参与�
 
 “强制”是链接级别的设置。同一个 GPO 链接到多个站点、域或 OU 时，各链接分别配置强制状态；不存在对 GPO 对象本身设置一次、使它在整个域或林范围内全局强制的选项。假设我们通过财务部门组织单位( Organizational Unit ,OU )上的一个组策略对象更改了注册表设置。不幸的是，另一位管理员随后在专家部门组织单位上将相同的注册表设置（以及许多其他设置）设置为冲突值，并且在数据库部门组织单位上阻止了继承。默认情况下，注册表设置只会正确地应用于财务部门组织单位，因为专家部门组织单位接收到不同的设置（由于继承规则，子级在冲突时覆盖父级），而数据库部门组织单位不会继承这两个策略。要解决这两个问题，我们可以将原始的财务部门组织单位组策略对象链接设置为“强制”。这将阻止专家部门组织单位上的组策略对象中的特定设置修改它，而不会影响任何其他组策略设置。我们的组策略对象也将被强制向下传递，越过在数据库部门组织单位上设置的“阻止继承”。
 
-> **补充说明**：如果不同层级的管理员对策略控制范围存在冲突，应分别审查 GPO 的编辑权限、站点或 OU 的链接管理权限以及继承设置的管理权限。强制链接影响策略选择与优先级，并不改变 GPO 本身的 ACL，也不代替合理的委派设计。参见 [Microsoft：Group Policy scope](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-scope)。
+**管理委派与继承边界**：不同层级的管理员对策略控制范围存在冲突时，应分别审查 GPO 编辑权限、站点或 OU 的链接管理权限，以及继承设置的管理权限。强制链接影响策略选择与优先级，不会修改 GPO 本身的 ACL，也不能替代合理的委派设计。参见 [Microsoft：Group Policy scope](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-scope)。
 
 #### 组策略的刷新与客户端处理
 
-> **注意**：如果需要在正常计划之外触发组策略刷新( Group Policy Refresh ),可以使用 Windows 附带的 *gpupdate* 工具。如果修改了任何只能在计算机启动或用户登录时应用的策略,*gpupdate* 会询问你是否要重启或注销。Windows 还包含一个名为 *gpresult* 的工具,用于显示已应用策略的详细信息。
+需要立即触发策略刷新时，可以使用 Windows 自带的 `gpupdate`。如果待应用设置要求计算机启动或用户登录阶段处理，`gpupdate` 会提示是否重启计算机或注销用户。`gpresult` 用于查看当前用户和计算机实际应用的策略结果；命令成功结束并不代表所有需要前台处理的设置已经生效。
 
 Windows Server 2012 和 Windows 8 时代的组策略管理工具增加了 Invoke-GPUpdate cmdlet，用于安排本地或远程组策略刷新。它与客户端直接运行 gpupdate 的目标相似，但远程触发需要相应管理权限及网络条件，成功安排刷新并不证明目标已成功应用所有设置。
 
@@ -457,7 +455,7 @@ PS C:\> Measure-Command {
 3. 从该 GPO 的安全筛选器中移除 Authenticated Users,并添加 Finance Users 组。
 4. 将该 GPO 链接到 People OU。
 
-完成这些操作后，在普通用户组策略处理过程中，People OU 中属于 Finance Users 且满足其他筛选条件的用户可以应用该策略。需要特别注意的是，2016 年 MS16-072 安全更新后，Windows 使用计算机的安全上下文获取用户 GPO。移除 Authenticated Users 的默认筛选权限时，应确保相关计算机账户仍具备读取该 GPO 的权限，例如在 Delegation 选项卡中为 Domain Computers 授予 Read，而不必同时授予 Apply Group Policy。否则，即使用户通过了安全筛选，仍可能无法取得策略内容。参见 [Microsoft 关于用户 GPO 读取权限的说明](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/cannot-apply-user-gpo-when-computer-objects-dont-have-read-permissions)。
+完成这些操作后，People OU 中属于 Finance Users 且满足其他筛选条件的用户可以应用该策略。MS16-072（2016 年）改变了用户 GPO 的获取安全上下文：客户端使用计算机账户的安全上下文读取用户 GPO。移除 `Authenticated Users` 的默认筛选权限后，必须确保相关计算机账户仍有读取该 GPO 的权限。例如，可以在 Delegation 选项卡中为 `Domain Computers` 授予 `Read`，但不授予 `Apply Group Policy`。用户组仍需具备 `Read` 和 `Apply Group Policy`，才能通过安全筛选应用用户配置。参见 [Microsoft：用户 GPO 读取权限要求](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/cannot-apply-user-gpo-when-computer-objects-dont-have-read-permissions)。
 
 #### 环回合并模式与环回替换模式
 
@@ -579,7 +577,7 @@ PS C:\> Measure-Command {
 
 WMI 筛选允许将 Windows Management Instrumentation（WMI）查询关联到 GPO。客户端在处理组策略时，在目标计算机上评估相关查询。可根据硬件、操作系统版本、网络配置等可由 WMI 查询的条件决定是否应用 GPO。一个 GPO 可以关联一个 WMI 筛选器，而同一筛选器可以供多个 GPO 使用。
 
-> **警告**：WMI 筛选器仅在 Windows XP 及更高版本的操作系统上运行。如果带有 WMI 筛选器的策略应用于 Windows 2000 计算机，则 WMI 筛选器将被忽略。
+WMI 筛选由 Windows XP、Windows Server 2003 及更新版本的组策略客户端支持。Windows 2000 客户端不会评估 WMI 筛选器；将关联了 WMI 筛选器的 GPO 链接到包含 Windows 2000 计算机的范围时，不能依赖该筛选器排除这些计算机。
 
 例如，管理员可以根据 VPN 客户端的实际实现，使用 WMI 查询检测特定服务、进程或网络地址条件，从而筛选适合 VPN 场景的 GPO。查询条件必须结合客户端的实际状态设计；WMI 筛选器求值为真只是 GPO 继续处理的条件之一，并不绕过安全筛选或链接范围。
 
