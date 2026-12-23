@@ -47,6 +47,10 @@
 4. 从 Pandora Web RCE 得到的 Matt Shell 与通过 OpenSSH 登录的 Matt Shell 必须有可验证的行为差异。
 5. Root 阶段必须从 SSH Matt 会话触发真实 SUID helper；不得通过容器 root、Docker socket、CAP_SYS_ADMIN、宿主 PID 或测试专用入口完成。
 
+## TTP 域名适配
+
+- 原题域名后缀不直接用于平台；公开站点改为 `panda.ttp`，内部控制台改为 `pandora.panda.ttp`。题面只给必要的初始域名，内部域名仍通过后续侦察发现。
+
 ## TTP 教学扩展
 
 - 原 HTB 机器只有 User / Root 两枚原始 Flag。为符合 TryToPwn 综合 Challenge 的 Web / User / Root 累计目标，额外在真实 Pandora FMS `tevento.evento` 事件记录中加入一枚 Web Flag；该字段通过产品正常 Events 页面读取，不改变原漏洞利用链。
