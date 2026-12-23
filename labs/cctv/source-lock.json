@@ -15,7 +15,18 @@
       "tcp/22 OpenSSH 9.6p1",
       "tcp/80 Apache httpd 2.4.58"
     ],
-    "hostname": "cctv.htb"
+    "hostname": "cctv.htb",
+    "local_services": [
+      "127.0.0.1:3306 MySQL",
+      "127.0.0.1:33060 MySQL X Protocol",
+      "127.0.0.1:5000 custom plaintext maintenance protocol",
+      "127.0.0.1:7999 Motion HTTP control interface (unauthenticated)",
+      "127.0.0.1:8554 RTSP camera feed",
+      "127.0.0.1:8765 motionEye web interface",
+      "127.0.0.1:8888 HTTP 404 responder",
+      "127.0.0.1:9081 Motion MJPEG stream",
+      "127.0.0.1:1935 RTMP camera stream"
+    ]
   },
   "components": {
     "apache": {
@@ -55,9 +66,21 @@
         "admin_config_mode": "0644"
       },
       "evidence": [
-        "https://nvd.nist.gov/vuln/detail/CVE-2025-60787",
+        "https://github.com/advisories/GHSA-j945-qm58-4gjx",
+        "https://github.com/motioneye-project/motioneye/security/advisories/GHSA-g5mq-prx7-c588",
         "https://github.com/motioneye-project/motioneye/tree/0.43.1b4"
-      ]
+      ],
+      "additional_security_history": {
+        "GHSA-g5mq-prx7-c588": {
+          "affected_versions": [
+            "0.43.1b1",
+            "0.43.1b2",
+            "0.43.1b3"
+          ],
+          "fixed_version": "0.43.1b4",
+          "note": "A separate add_camera/v4l2 device-path command injection fixed in 0.43.1b4; this does not fix CVE-2025-60787."
+        }
+      }
     },
     "motion": {
       "version": "4.7.1",
@@ -90,20 +113,22 @@
   },
   "original_attack_path": [
     "SecureVision public website and Staff Login link to /zm/",
-    "ZoneMinder default admin login",
+    "ZoneMinder default admin login admin:admin",
     "Authenticated boolean-based SQL injection in event removetag tid parameter (CVE-2024-51482)",
-    "Dump zm.Users and recover mark's bcrypt password offline",
+    "Dump zm.Users and recover mark's bcrypt password hash; crack it to opensesame",
     "SSH as mark",
+    "Read /opt/video/backups/server.log to discover the periodic sa_mark maintenance activity",
     "Use tcpdump with cap_net_raw to capture the cleartext custom management protocol on TCP/5000",
-    "Recover sa_mark's password from the authentication exchange and obtain the sa_mark account",
+    "Recover sa_mark's password X1l9fx1ZjS7RZb from the authentication exchange and obtain the sa_mark account",
+    "Read the SecureVision Staff Announcement PDF in /home/sa_mark",
     "SSH local forwarding to motionEye on 127.0.0.1:8765",
-    "Authenticate to motionEye as admin using the recovered credential",
+    "Authenticate to motionEye as admin using sa_mark's password (password reuse)",
     "Bypass browser-only configuration validation and inject through image_file_name (CVE-2025-60787)",
-    "Motion runs as root, so the injected command executes as root"
+    "MotionEye and the Motion daemon both run as root, so the injected command executes as root"
   ],
   "preserved_unintended_paths": [
-    "The unauthenticated Motion web-control interface on 127.0.0.1:7999 exposes configuration operations and provides an alternate route to the Motion command-injection behavior.",
-    "The world-readable motionEye motion.conf exposes the admin password hash; this hash is accepted as a password by the original motionEye authentication flow."
+    "The unauthenticated Motion web-control interface on 127.0.0.1:7999 exposes advanced configuration parameters (webcontrol_parms=2). The mark account can set picture_output=on and a command-substitution picture_filename, then trigger the on_picture_save hook; the shell expands the filename while Motion runs as root.",
+    "The world-readable /etc/motioneye/motion.conf exposes the SHA-1 digest of sa_mark's password. motionEye accepts that digest itself as the admin password, so mark can bypass the packet-capture credential-recovery stage."
   ],
   "original_network_topology": {
     "host_is_vm": true,
@@ -126,7 +151,7 @@
       80
     ],
     "single_container_adaptation": "Run the management-protocol client and listener as separate processes in the target container and exchange real TCP packets over loopback. tcpdump retains CAP_NET_RAW and captures the live exchange; do not ship a pre-generated PCAP or hardcode the recovered credential into player-visible files.",
-    "known_topology_difference": "The original Docker bridge and separate internal container cannot be reproduced by the current single-container target runtime without a platform capability change. A separate protocol client and listener exchange live plaintext TCP over loopback, preserving packet capture with tcpdump but not claiming byte-identical bridge topology. The original proc hidepid mount option is not currently reproduced because the target runtime does not grant CAP_SYS_ADMIN.",
+    "known_topology_difference": "The original Docker bridge and separate internal container cannot be reproduced by the current single-container target runtime without a platform capability change. A separate protocol client and listener exchange live plaintext TCP over loopback, preserving packet capture with tcpdump but not the original 172.25.0.0/16 bridge peer address. The original proc hidepid mount option is not reproduced because the target runtime does not grant CAP_SYS_ADMIN.",
     "no_container_escape": true,
     "flags": "Use new TTP-owned values. Web Flag is a TTP-only annotation in a genuine archived ZoneMinder event record; User and Root Flags are installed at /home/sa_mark/user.txt and /root/root.txt.",
     "internal_protocol": {
@@ -151,12 +176,13 @@
     }
   },
   "unresolved_before_g35": [
-    "Confirm the exact Ubuntu 24.04 package revisions for Apache and OpenSSH; public evidence establishes version families but not every package revision.",
-    "Confirm the ZoneMinder 1.37.63 upstream build, database bootstrap, default login and SQL injection on a clean Ubuntu 24.04 image.",
+    "Confirm exact Ubuntu 24.04 package revisions for Apache and OpenSSH; public evidence establishes version families but not every package revision.",
+    "Confirm the ZoneMinder 1.37.63 upstream build, database bootstrap, default admin:admin login and SQL injection on a clean Ubuntu 24.04 image.",
     "Confirm the SecureVision landing page and ZoneMinder normal monitoring workflows in a fresh instance.",
-    "Confirm the MotionEye camera is backed by the local MediaMTX RTSP publisher and that the live feed works in the browser.",
-    "Confirm tcpdump captures the live plaintext protocol exchange on loopback and that mark cannot read the protocol password from process metadata or bootstrap files.",
-    "Confirm the original motion.conf hash-login and unauthenticated Motion control interface remain reachable as alternate paths.",
+    "Confirm the MotionEye camera is backed by the local MediaMTX RTSP publisher and the live feed and Motion MJPEG stream work.",
+    "Confirm tcpdump as mark captures the live plaintext TCP/5000 exchange on loopback and that mark cannot read the protocol password from process metadata or bootstrap files.",
+    "Confirm the original Motion control interface on 127.0.0.1:7999 exposes advanced configuration and its unintended path reaches root.",
+    "Confirm the world-readable motion.conf contains the SHA-1 digest of the sa_mark password and that digest login works as motionEye admin.",
     "Confirm the archived-event Web Flag is not shown in the default event list and is retrievable through the intended Web discovery path.",
     "Map each original service, route, user, permission, data object and exploit precondition to implementation and a real verification."
   ]
