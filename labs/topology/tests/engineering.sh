@@ -25,6 +25,7 @@ runuser -u www-data -- test -w /var/www/latex/tempfiles
 test "$(stat -c '%a %U:%G' /var/www/stats/files)" = "755 root:root"
 test "$(stat -c '%a %U:%G' /var/www/stats/files/load.png)" = "644 root:root"
 test "$(stat -c '%a %U:%G' /var/www/stats/files/network.png)" = "644 root:root"
+test "$(stat -c '%s' /var/www/stats/index.html)" = "108"
 test -s /var/www/stats/files/load.png
 test ! -s /var/www/stats/files/network.png
 test "$(stat -c '%a %U:%G' /home/vdaisley/user.txt)" = "640 root:vdaisley"

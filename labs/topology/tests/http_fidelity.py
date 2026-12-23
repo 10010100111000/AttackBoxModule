@@ -38,7 +38,8 @@ assert status == 200 and headers.get("Content-Type", "").startswith("image/png")
 assert image.startswith(b"\x89PNG\r\n\x1a\n")
 
 status, _, stats = get("/", "stats.topology.ttp")
-assert status == 200 and b"/files/load.png" in stats and b"/files/network.png" in stats
+expected_stats = b'<center>\n\t<p><img src="files/network.png" /></p>\n\t<p>---</p>\n\t<p><img src="files/load.png" /></p>\n</center>\n'
+assert status == 200 and stats == expected_stats, "stats homepage must match the captured 108-byte original HTML"
 status, _, directory = get("/files/", "stats.topology.ttp")
 assert status == 200 and b"Index of /files" in directory
 assert b"load.png" in directory and b"network.png" in directory
