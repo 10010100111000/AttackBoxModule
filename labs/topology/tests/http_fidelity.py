@@ -45,4 +45,10 @@ assert "Under construction" in headers.get("WWW-Authenticate", "")
 auth = "Basic " + base64.b64encode(b"vdaisley:calculus20").decode("ascii")
 status, _, dev = get("/", "dev.topology.ttp", {"Authorization": auth})
 assert status == 200 and b"Vajramani Daisley" in dev and b"PHPMyRefDB" in dev and b"TopoMisk" in dev and b"PlotoTopo" in dev
+status, _, css = get("/styles.css", "dev.topology.ttp", {"Authorization": auth})
+assert status == 200 and b".about__name" in css
+status, _, script = get("/script.js", "dev.topology.ttp", {"Authorization": auth})
+assert status == 200 and b"portfolio-theme" in script and b"btnHamburger" in script
+status, _, license_text = get("/LICENSE", "dev.topology.ttp", {"Authorization": auth})
+assert status == 200 and b"MIT License" in license_text
 print("Topology HTTP fidelity: all four vhosts, directory indexes, graph artifacts and Basic Auth realm PASS")
