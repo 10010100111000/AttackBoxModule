@@ -139,6 +139,27 @@ if [ -z "$nfs_host" ]; then
   exit 1
 fi
 echo "NFS RPC target resolved to $nfs_host"
+printf '%s %s\\n' "$nfs_host" "$HOST" >> /etc/hosts
+echo "RPC client diagnostics:"
+printf '%s\\n' '--- /etc/netconfig ---'
+if [ -r /etc/netconfig ]; then cat /etc/netconfig; else echo "missing /etc/netconfig"; fi
+printf '%s\\n' '--- resolver ---'
+grep '^hosts:' /etc/nsswitch.conf || true
+getent ahostsv4 "$HOST" || true
+getent hosts "$HOST" || true
+getent hosts "$nfs_host" || true
+printf '%s\\n' '--- local rpcinfo (expected no local rpcbind) ---'
+rpcinfo -p 127.0.0.1 2>&1 || true
+printf '%s\\n' '--- remote TCP/UDP reachability ---'
+nc -vz -w 2 "$nfs_host" 111 2>&1 || true
+printf '%s\\n' '--- remote rpcinfo over default netpath ---'
+rpcinfo -p "$nfs_host" 2>&1 || true
+printf '%s\\n' '--- remote rpcinfo over TCP netpath ---'
+NETPATH=tcp rpcinfo -p "$nfs_host" 2>&1 || true
+printf '%s\\n' '--- remote rpcinfo NULL call TCP ---'
+rpcinfo -t "$nfs_host" 100000 2 2>&1 || true
+printf '%s\\n' '--- remote rpcinfo NULL call UDP ---'
+rpcinfo -u "$nfs_host" 100000 2 2>&1 || true
 printf '%s %s\n' "$nfs_host" "$HOST" >> /etc/hosts
 if ! getent hosts "$nfs_host" | grep -Fq "$HOST"; then
   echo "NFS target IP does not reverse-resolve to the expected host alias." >&2
