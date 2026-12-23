@@ -902,7 +902,7 @@ Windows Server 2012 引入了虚拟机生成标识符（VM-Generation ID，VMGen
 
 大型组织通常由 AD 团队和虚拟化平台团队分别管理目录服务与 Hypervisor。虚拟化平台团队必须执行适用于 DC 的变更、备份、快照和恢复流程，并满足 AD 团队对可用性和恢复时间的要求。若组织无法落实管理权限分离、变更审核和 DC 专项恢复流程，应将 DC 部署在独立管理边界或专用物理平台上。
 
-还应评估虚拟化域控制器的实际冗余，而不能只统计虚拟机数量。若多台 DC 运行在同一物理主机、同一存储阵列或同一网络故障域中，一次底层故障仍可能同时使它们不可用。应使用反亲和性（Anti-affinity）或等效的放置策略，将承担冗余职责的 DC 分布到独立的物理主机、存储和网络故障域，并验证备份及恢复顺序。灾难恢复设计还应考虑 Hypervisor、DNS、网络、身份验证和管理基础设施之间的启动依赖关系；如果 AD 必须在虚拟化管理平台完全恢复之前提供服务，就需要规划独立的恢复路径，而不是默认必须保留某一台物理 DC。
+虚拟化 DC 的冗余必须按物理故障域评估。运行在同一物理主机、存储阵列或网络故障域中的多台 DC 会受到同一次底层故障影响。使用反亲和性（Anti-affinity）或等效放置策略，将承担冗余职责的 DC 分布到独立物理主机、存储和网络故障域，并验证备份与恢复顺序。灾难恢复设计还必须明确 Hypervisor、DNS、网络、身份验证和管理基础设施的启动依赖关系；AD 必须在虚拟化管理平台恢复前提供服务时，应建立独立的恢复路径。
 
 #### 虚拟化对域控制器的影响
 
@@ -912,7 +912,7 @@ Windows Server 2012 引入了虚拟机生成标识符（VM-Generation ID，VMGen
 
 USN 回滚发生在数据库状态回退、Invocation ID 未改变且旧 USN 被重新使用时。复制伙伴将 Invocation ID 与发起更新的 USN 关联，并通过最新性向量（Up-to-Dateness Vector，UTDV）记录每个 Invocation ID 已见过的最高发起 USN。恢复后的 DC 重新使用低于该记录的 USN 时，复制伙伴会将这些更新识别为已经接收过的内容并跳过。高水位向量（High-Watermark，HWM）记录直接复制源在某个命名上下文中的增量复制进度；UTDV 跟踪发起更新在不同复制路径上的传播状态。两者职责不同。相关机制见《Active Directory》第 1 卷第 6 章。
 
-以图 9-13 中的场景为例。在此场景中，我们有两台域控制器：DC-A 和 DC-B，DC-A 是虚拟化的。为便于说明，以下假设每次示例目录更新各消耗一个 USN；实际创建或修改一个对象时，可能产生多项属性更新，因此不能根据对象数量直接推算 USN 增量。考虑以下时间线中的事件：
+图 9-13 展示两台域控制器 DC-A 和 DC-B，其中 DC-A 运行在虚拟机中。为便于计算，示例将每次目录更新简化为消耗一个 USN。实际对象创建或修改会产生多项属性更新，因此 USN 增量不等于对象数量。时间线如下：
 
 1. 在 T1，DC-A 的 `highestCommittedUSN` 为 `100`，其调用 ID 为 `{P}`。DC-B 在其 UTDV 中有一个针对 DC-A 的条目，反映了此数据。此时两台域控制器均已同步。
 2. 在 T2，虚拟化管理员创建了 DC-A 的快照。
@@ -1175,9 +1175,9 @@ Windows 资源管理器也可以装载和卸载 VHD。选择 VHD 文件，在“
 
 ### 9.3 只读域控制器（Read-Only Domain Controller，RODC）
 
-Windows Server 2008 引入的一个重要 Active Directory 功能是只读域控制器（Read-Only Domain Controller，RODC）。在安全性无法得到充分保障的位置部署域控制器，一直是 Active Directory 部署中的风险之一。例如，攻击者可能直接接触服务器硬件、窃取域密码哈希，或者离线修改目录数据库（`ntds.dit`），再将修改后的数据库重新放回网络。RODC 的设计就是为了降低这类风险。
+Windows Server 2008 引入只读域控制器（Read-Only Domain Controller，RODC），用于降低在物理安全薄弱地点部署 DC 的风险。攻击者直接接触可写 DC 时，可以窃取硬件中的凭据材料，或离线修改 `ntds.dit` 后重新接入网络。RODC 限制目录写入，并控制可缓存的账户秘密，从而降低分支服务器被盗或被篡改后对域目录造成的影响。
 
-默认密码复制策略不允许将普通域用户及成员计算机的密码普遍复制到 RODC。当适用账户的凭据尚未缓存时，RODC 通常需要联系可写域控制器（Read-Write Domain Controller，RWDC）处理相关身份验证请求。应当区分普通账户的密码缓存与 RODC 自身运行必需的账户密钥；RODC 拥有其独立的 krbtgt 账户及相应密钥，并非完全不持有秘密。
+默认 PRP 不允许普通域用户和成员计算机的密码缓存到 RODC。账户秘密未缓存时，RODC 将身份验证请求转发给可写域控制器（Read-Write Domain Controller，RWDC）。RODC 自身仍持有计算机账户凭据和专属 `krbtgt` 密钥；PRP 控制的是其他用户、计算机和服务账户的秘密缓存。
 
 管理员可以通过本节后面介绍的密码复制策略（Password Replication Policy，PRP），指定哪些账户的密码允许缓存在 RODC 上。还可以查看某台 RODC 当前已经缓存了哪些账户的密码。
 
@@ -1193,7 +1193,7 @@ RODC 常见的部署场景主要有两种。
 
 第二种场景是外围网络（Perimeter Network）。外围网络是组织中相对于内部网络被视为不受信任的区域。许多组织会将面向 Internet 的服务器放在外围网络中。为了让这些服务器加入域，通常需要开放大量防火墙端口。部分组织会选择在外围网络中部署 RODC，为其中的服务器提供域身份验证服务。这样既可以支持本地网络身份验证，又能降低外围网络中的域控制器被入侵后，将恶意目录更改复制到内部网络的风险。
 
-不过，RODC 并不能消除信息泄露风险。攻击者仍可能从 RODC 获取电话号码、组织汇报结构以及其他内部目录信息。
+RODC 仍保存域目录中的用户、组、计算机、电话号码和组织关系等信息。攻击者取得 RODC 数据库后，仍可读取这些未被筛选的目录信息；RODC 的只读属性并不等于目录数据保密。
 
 阅读本节时，请始终记住 RODC 的一个核心设计原则：**应当假设 RODC 默认已经遭到入侵**。如果某项功能的行为看起来与可写域控制器不同，可以先从这一安全假设出发，理解其设计原因。
 
@@ -1221,7 +1221,7 @@ RODC 在需要立即获取单个目录对象时使用单对象复制（Replicate
 
 前面已经介绍过，RODC 默认不会缓存密码。这样，即使攻击者取得了 RODC 的 Active Directory 数据库副本，也不会直接从中获得已缓存的用户密码。
 
-但这种设计也有代价：RODC 必须通过 WAN 联系 RWDC，才能验证客户端身份。如果 WAN 中断，即使本地部署了域控制器，客户端也可能无法完成身份验证。
+这种设计的代价是，账户秘密未缓存时，RODC 必须通过 WAN 联系 RWDC 完成身份验证。WAN 中断且没有其他可用的可写 DC 时，未缓存账户的用户无法通过该 RODC 登录。
 
 密码复制策略（Password Replication Policy，PRP）就是为了解决这一问题。PRP 用于指定哪些用户和计算机账户的密码可以复制并缓存在 RODC 上，以及哪些账户不能从未缓存状态转为已缓存状态。
 
@@ -1272,19 +1272,19 @@ Windows Server 2025 的 `Add-ADDSReadOnlyDomainControllerAccount` 参数定义�
 
 还需要区分 Kerberos 的两类票据操作：RODC 要在本地验证客户端并签发 TGT，需要缓存相应用户或计算机账户的秘密；若要在本地签发服务票据（TGS），还需要能够取得目标 SPN 所属服务账户的密钥。服务账户或目标计算机账户的密钥未缓存在 RODC 时，相关 TGS 请求仍需转发给可写 DC。因此，规划 PRP 时不仅要考虑用户和工作站账户，也要考虑分支机构服务器及其承载的服务账户。
 
-规划 RODC 时，PRP 不应只是安装向导中的一次性设置，而应成为账户生命周期管理的一部分。员工入职、离职、调岗，计算机部署与退役，以及服务账户变更，都可能影响某台 RODC 应当缓存哪些秘密。常见的策略可以归纳为三种：
+PRP 必须纳入账户生命周期管理。员工入职、离职和调岗，计算机部署与退役，以及服务账户变更，都会改变各 RODC 所需缓存的账户秘密。RODC 的密码缓存策略分为三种常见模式：
 
 - **不缓存普通账户的秘密**：
 
-  RODC 不主动缓存普通用户和计算机账户的秘密属性；需要验证这些账户时，通常将请求转交给可写 DC。这是默认策略，也是限制最严格的方案，适合外围网络等物理安全风险较高的部署。这里的“不缓存普通账户密码”并不意味着 RODC 完全不持有秘密：RODC 仍有自身的计算机账户凭据和专属的 `krbtgt_<RODC-number>` 密钥。如果普通账户的秘密没有缓存，而 WAN 又无法连接可写 DC，RODC 就无法仅凭只读目录数据完成该账户的密码验证。
+  RODC 不缓存普通用户和计算机账户的密码。此类账户的身份验证请求转交给可写 DC。该模式是默认策略，适用于外围网络等物理安全风险较高的部署。RODC 仍持有自身的计算机账户凭据和专属 `krbtgt_<RODC-number>` 密钥；未缓存账户的密码验证必须由可写 DC 完成。
 
 - **尽可能缓存需要的账户秘密**：
 
-  这种策略减少了账户逐一授权的管理工作，并能提高 WAN 中断时的本地身份验证可用性，但会扩大 RODC 上秘密材料的数量。一旦 RODC 所在地点的设备或磁盘失窃，可能暴露更多账户凭据，因此不适合物理安全无法得到保障的环境。即使策略允许某账户缓存，也不代表其密码会立即复制到 RODC；仍需由适用的身份验证流程触发复制，或由管理员显式预填充。
+  该策略允许指定范围内的账户缓存密码，减少逐账户授权工作，并提高 WAN 中断时的本地身份验证可用性。代价是 RODC 保存更多账户秘密；设备或磁盘失窃会扩大凭据暴露范围，因此该模式只适用于具备相应物理安全保护的站点。PRP 允许缓存并不会立即复制密码；账户首次通过该 RODC 完成适用身份验证，或管理员执行密码预填充后，秘密才会写入本地缓存。
 
 - **只缓存指定账户的秘密**：
 
-  管理员为每台 RODC 建立明确的允许范围，通常只包含该 RODC 所服务站点内确有离线身份验证需求的用户、计算机及必要服务账户。这种方式在可用性与风险之间进行权衡，但需要持续维护每台 RODC 的允许列表。建议将 PRP 管理纳入入职、设备部署、调岗和账户回收流程；当用户跨站点移动时，也要重新评估其凭据是否应缓存到新站点的 RODC。
+  管理员为每台 RODC 建立独立允许列表，只包含该站点确有离线身份验证需求的用户、计算机和服务账户。该模式将缓存范围限制在业务必需账户，并要求 PRP 随入职、设备部署、调岗和账户回收同步更新。用户跨站点移动时，应从原站点 RODC 的缓存策略中移除，并按新站点的离线需求更新目标 RODC 的允许列表。
 
 ##### 管理密码复制策略
 
@@ -1353,7 +1353,7 @@ ADUC 的“最终策略”选项卡按以下三种结果显示账户在该 RODC 
 
 首先需要了解 RODC 与可写域控制器之间的一项重要区别：**每台 RODC 都拥有独立的 `krbtgt` 账户**。
 
-KDC 使用 `krbtgt` 账户派生的密钥加密票据授予票据（TGT）。如果所有 RODC 都共用域级别的 `krbtgt` 密钥，一台被攻陷的 RODC 就可能威胁整个域。因此，AD 会为每台 RODC 创建独立的 `krbtgt_<编号>` 账户和密钥。RODC 使用自己的密钥签发本地 TGT；可写 DC 则持有各台 RODC 对应的账户信息，以便验证由这些 RODC 签发的 TGT。
+为隔离单台 RODC 被攻陷后的影响，AD 为每台 RODC 创建独立的 `krbtgt_<编号>` 账户和密钥。KDC 使用相应密钥加密票据授予票据（TGT）；RODC 使用自己的专属密钥签发本地 TGT，可写 DC 则保存各 RODC 的 `krbtgt_<编号>` 账户信息，以验证这些 TGT。
 
 要确定某台 RODC 对应的 `krbtgt` 账户，可以查看 RODC 计算机对象上的 `msDS-KrbTgtLink` 属性，或查看对应 `krbtgt_<编号>` 对象的反向链接属性。参见 [Microsoft Learn：Active Directory Accounts — RODC and KRBTGT](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-default-user-accounts)。
 
@@ -1562,7 +1562,7 @@ HKLM\System\CurrentControlSet\Services\DNS\Parameters
 
 `DsPollingInterval` 控制 DNS 服务轮询 AD 集成区域配置的频率；`MaximumRodcRsoAttemptsPerCycle` 限制每个五分钟运行区间内的 RSO 尝试次数。两项设置控制不同的调度机制。MS-DNSP 规范允许将 `MaximumRodcRsoQueueLength` 设为 `0`，表示不限制队列长度；将 `MaximumRodcRsoAttemptsPerCycle` 设为 `0`，表示不限制尝试次数。WMI `DnsServerSetting` 类将该尝试次数参数的最小值列为 `1`，因此通过 DNS Server 管理提供程序配置时应遵循该提供程序的参数范围。参见 [MS-DNSP：DNS Server Integer Properties](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dnsp/8903e50a-9183-4a7d-9640-53f6f5a91481) 和 [DnsServerSetting class](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/dnsserverpsprov/dnsserversetting)。
 
-> **警告**：`MaximumRodcRsoAttemptsPerCycle` 的一个重要用途，是限制攻击者通过一次性向可写域控制器发送大量复制请求而实施拒绝服务（Denial-of-Service，DoS）攻击的可能性。如果增大该值，应当测量其对域控制器负载的影响。
+`MaximumRodcRsoAttemptsPerCycle` 限制每个五分钟运行区间内的 RSO 请求数量，防止 RODC 通过大量单对象复制请求使可写 DC 承受突发负载。提高该值会增加可写 DC 的复制处理压力；调整前应评估源 DC 的处理能力和请求规模。
 
 DNS 服务的 RSO 队列达到上限时，RODC 会停止接收新的 DNS 对象复制请求，直到队列深度降至上限以下。该限制只影响 DNS 对象的即时单对象复制，不会停止常规 AD 目录复制。
 
@@ -1617,7 +1617,7 @@ RODC 的只读目录模型会改变应用程序的目录写入、读取和复制
 
 尝试使用 LDAP 写入 Active Directory 的应用程序将从 RODC 收到指向可写域控制器的 LDAP 引用。只要应用程序能够*追踪*该引用,写入就会成功,并且下次 RODC 复制时,该写入将反映到本地。如果 WAN 中断,引用将失败。应用程序需要能够处理这种情况。
 
-> **注意**：原书讨论的 `RODCMode` 是 Windows Server 2008 时代用于特定应用程序兼容场景的注册表开关。将其设置为 `1` 会抑制 RODC 发出 LDAP 写入引用（Write Referral），并不会让 RODC 接受写入；应用程序必须改为直接联系可写 DC，否则写入操作会失败。该值为 `REG_DWORD`，位于 `HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters`。这是影响应用程序行为的兼容性设置，不应作为通用部署默认值。
+`RODCMode` 是 Windows Server 2008 引入的应用程序兼容性注册表值。将 `HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters\RODCMode`（`REG_DWORD`）设为 `1` 时，RODC 不返回 LDAP 写入引用；它仍然拒绝目录写入。应用程序必须直接连接可写 DC 才能完成写入。该设置只用于明确要求隐藏写入引用目标的旧版应用程序兼容场景，不作为 RODC 的通用部署配置。
 
 应用程序若假定目录写入完成后，结果会立即出现在当前连接的 DC 上，就无法正确处理 RODC 的只读行为。Windows 打印后台处理程序曾存在这一兼容性问题：服务通过 LDAP 将打印机发布到 AD，RODC 将写入请求引用到可写 DC；打印机对象尚未复制回 RODC 时，后台处理程序立即从 RODC 读取对象并判定发布失败。RODC 兼容更新修复了这一类读取时序问题。
 
@@ -1639,7 +1639,7 @@ RODC 本身可以配置为全局编录（GC），但 Exchange 不会将 RODC 当
 
 若要使外围网络中的成员服务器完成动态 DNS 注册，需要允许其通过 TCP 和 UDP 端口 53 联系相应的权威 DNS 服务器。域加入则是另一项操作，除了 DNS，还依赖域加入流程所需的身份验证、LDAP、SMB、RPC 等网络通信；开放 53 端口本身并不足以完成域加入。如果防火墙策略不允许成员服务器联系内部可写 DC，可以考虑在可写 DC 上预先创建计算机账户，确认该账户符合 RODC 的密码复制策略，并预先将其计算机密码复制到 RODC。具体端口与流程应按所采用的域加入方式和安全边界单独规划。
 
-> **注意**：计算机账户的预填充不仅要求账户出现在 RODC 的允许列表中，还要求 RWDC 上的计算机账户已经具有要供客户端使用的机器密码。预创建账户后，应为它设置部署时可安全交付给目标计算机的强随机机器密码，再通过 `repadmin /rodcpwdrepl` 将该秘密预填充到目标 RODC；仅创建计算机对象并不会自动使机器密码出现在 RODC 缓存中。命令语法中的第一个参数是目标 RODC（或 RODC 列表），第二个参数是提供密码的可写 Hub DC，后续参数是计算机账户的 distinguished name，例如：
+预填充计算机账户密码前，必须先在可写 DC 上创建计算机账户并设置目标计算机将使用的机器密码，再将该账户加入目标 RODC 的允许缓存策略。随后使用 `repadmin /rodcpwdrepl` 将机器密码复制到 RODC。该命令的参数依次为目标 RODC、提供密码的可写 Hub DC，以及计算机账户的 distinguished name：
 
 ```cmd
 repadmin /rodcpwdrepl RODC01 RWDC01 "CN=WS01,OU=Workstations,DC=cohovines,DC=com"
@@ -1701,7 +1701,7 @@ RODC 支持委派多个本地角色。最常配置的是本地 Administrators �
 
 更改复制到 RODC 后，RODC01-Admins 组成员将获得该服务器的本地 Administrators 权限。这项委派只授予 RODC 操作系统管理权，不会将组成员加入 Domain Admins、Enterprise Admins 或域内置 Administrators 组。
 
-> **注意**：作为本地管理员( Administrators )角色成员的用户，可以修改此角色以及其他本地角色的成员。
+RODC 本地 Administrators 组成员拥有本机角色管理权，可以修改 Administrators 及其他本地角色的成员关系。
 
 为每台 RODC 建立专用的本地管理员委派组，并只将不具备域级或林级管理权限的专用管理账户加入该组。使用这些账户执行 RODC 本地维护；Domain Admins、Enterprise Admins 和其他域级管理操作必须从受保护的管理工作站远程执行。RODC 管理账户不得复用域级高权限凭据，避免 RODC 被攻陷后造成域或林级凭据泄露。
 
@@ -1797,7 +1797,7 @@ Install-ADDSDomainController `
 
 `-UseExistingAccount` 使用专用参数集；不要在该命令中再次传入 `-ReadOnlyReplica`、`-SiteName` 或 `-DelegatedAdministratorAccountName`。这些 RODC 属性已在预创建阶段写入账户。参见 [Microsoft Learn：Install-ADDSDomainController](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/install-addsdomaincontroller)。
 
-> **注意**：若要在 Windows Server 2012 之前的 Windows 版本中预暂存 RODC 帐户，应改用 Active Directory 用户和计算机。要预暂存该帐户，请在 ADUC 中右键单击 Domain Controllers OU，然后单击“预创建只读域控制器帐户”。
+Windows Server 2012 之前的系统使用 Active Directory 用户和计算机（ADUC）预暂存 RODC 账户：在 Domain Controllers OU 上单击右键，选择“预创建只读域控制器帐户”。Windows Server 2012 及更高版本使用 `Add-ADDSReadOnlyDomainControllerAccount`。
 
 在 Windows Server 2008 / 2008 R2 的旧版部署流程中，可以使用 `dcpromo /UseExistingAccount:Attach` 附加预暂存账户。Windows Server 2012 及之后版本应使用前面的 `Install-ADDSDomainController -UseExistingAccount` 示例或服务器管理器向导；`dcpromo` 不再是现代 Windows Server 的部署方式。
 
