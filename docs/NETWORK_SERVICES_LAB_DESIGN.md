@@ -760,7 +760,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 | LDAP | 2 | Root DSE、namingContexts、Base/One/Subtree、过滤器、属性选择、objectClass、匿名访问边界 |
 | MariaDB | 2 | 版本、Schema/Table/Column、SHOW、DESCRIBE、information_schema、账户与表权限 |
 | PostgreSQL | 2 | 数据库/Schema/Table/Role 层级、\\l/\\dn/\\dt/\\du、information_schema、pg_catalog、对象权限 |
-| Telnet | 1 | Banner、明文认证、交互式会话、认证失败、抓包识别明文与 SSH 对照 |
+| Telnet | 1 | Banner、IAC 协商、交互式会话、认证失败、有限凭据审计、只读文件访问 |
 | RSH | 1 | 本地/远端用户名、来源主机信任、保留源端口、.rhosts 权限与远程命令身份 |
 | Finger | 1 | 用户列表、单用户查询、短格式/详细资料、存在与不存在的响应差异 |
 | RADIUS | 2 | Access-Request、Access-Accept/Reject、共享密钥与用户密码区别、Reply-Message 和其他属性 |
