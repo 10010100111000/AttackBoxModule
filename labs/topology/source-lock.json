@@ -26,7 +26,7 @@
       "repository": "ibndias/CIPHER",
       "commit": "cc5564c0fe44f7315c77639233dbf89d42beb3f9",
       "path": "farr-generation/source/htb-0xdf/HTB_Topology.md",
-      "use": "Published source excerpts for the original equation.php backend, cron, getdata.sh and gnuplot scripts"
+      "use": "Published original Gnuplot cron, getdata.sh and both .plt scripts; confirms netdata.dat had 60 rows but exposes only the first 10 values."
     },
     {
       "repository": "sckull/sckull.github.io",
@@ -131,6 +131,8 @@
     "The original dev site's script.js is an exact match for Cleanfolio Minimal, and its styles.css/script.js/LICENSE sizes match the observed target listing. The dev vhost now uses the upstream CSS and JS and carries the upstream MIT license. Its index.html content is reconstructed around the confirmed user identity, role and project descriptions because the modified target-specific HTML was not found.",
     "The original getdata.sh immutable filesystem attribute is not reproduced by TTP's current target runtime: worker/node/targets/engine.go creates target containers without HostConfig.CapAdd, and Docker's default capability set omits CAP_LINUX_IMMUTABLE. The best-effort Dockerfile and entrypoint chattr attempts therefore cannot set FS_IMMUTABLE_FL in the current platform. This is a capability-policy issue, not evidence that the backing filesystem rejects FS_IOC_SETFLAGS.",
     "Do not grant CAP_LINUX_IMMUTABLE globally for one lab. The attribute is a known fidelity difference outside the intended Web-to-User-to-Root chain; revisit only if TTP adds an explicit per-target capability policy. The entrypoint retry is useful only when a deployment explicitly grants CAP_LINUX_IMMUTABLE and the filesystem supports the flag.",
-    "Engineering CI inspects CapEff before interpreting lsattr. It reports CAPABILITY_NOT_GRANTED when capability bit 9 is absent, and probes a temporary file only when the capability is present; it no longer labels a missing immutable bit as UNSUPPORTED_BY_STORAGE."
+    "Engineering CI inspects CapEff before interpreting lsattr. It reports CAPABILITY_NOT_GRANTED when capability bit 9 is absent, and probes a temporary file only when the capability is present; it no longer labels a missing immutable bit as UNSUPPORTED_BY_STORAGE.",
+    "The 0xdf public writeup confirms the original /opt/gnuplot/netdata.dat contained 60 rows, but only its first 10 rows are published. The reconstructed netdata.dat preserves those 10 observed rows; the remaining 50 original values are unavailable and are not fabricated.",
+    "The current loaddata.dat contains 10 seed values to reproduce a non-empty load graph. No public source found in the captured materials exposes the original loaddata.dat contents, so these values are a visual reconstruction rather than a byte-for-byte copy."
   ]
 }
