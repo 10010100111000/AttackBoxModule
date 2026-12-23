@@ -53,7 +53,7 @@
 ## 6. 当前实现状态与阻断项
 
 - SourceForge 历史 tarball 尚未取得可验证 SHA-256；当前使用固定上游 Git commit 的源代码证据，不声称逐字节等同官方 tarball。
-- PHP 7.2.34 / MySQL 5.7.44 运行栈、Apache mpm-itk、Pandora Server daemon 和 SNMP hrSWRunParameters 已写入 Docker 构建与启动流程，尚未取得真实容器构建/运行证据。
+- PHP 7.2.34 / MySQL 5.7.42 运行栈、Apache mpm-itk、Pandora Server daemon 和 SNMP hrSWRunParameters 已写入 Docker 构建与启动流程，尚未取得真实容器构建/运行证据。
 - 原题定制 host_check 与 pandora_backup 的原始二进制源码未确认；若按公开行为重建，必须显式披露差异。
 - 已纳入同一上游 commit 的 Pandora Server 源码，并在镜像构建阶段执行官方 installer；运行时使用真实 server daemon。其启动、数据库注册、服务状态与资源占用仍需 foundation CI 验证。
 - 当前 foundation workflow 只执行镜像构建、服务健康、正常业务和服务边界检查，不执行漏洞利用链。G3.5 PASS 前禁止正式攻击链 E2E。
