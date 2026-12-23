@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CONTAINER="${CCTV_CONTAINER:-cctv}"
+BASE_URL="${CCTV_BASE_URL:-http://127.0.0.1:18080}"
+
+curl -fsS "$BASE_URL/" | grep -q "SecureVision"
+zm_status="$(curl -sS -o /tmp/cctv-zm.html -w '%{http_code}' "$BASE_URL/zm/")"
+case "$zm_status" in 200|302) ;; *) echo "Unexpected ZoneMinder status: $zm_status" >&2; exit 1 ;; esac
+curl -fsSL "$BASE_URL/zm/" -o /tmp/cctv-zm.html
+grep -qi "ZoneMinder" /tmp/cctv-zm.html
+
+docker exec "$CONTAINER" curl -fsS http://127.0.0.1:8765/ | grep -qi "motionEye"
+motion_control="$(docker exec "$CONTAINER" curl -fsS http://127.0.0.1:7999/ | head -n 1)"
+echo "$motion_control" | grep -q "Motion 4.7.1 Running"
+test "$(docker exec "$CONTAINER" curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8888/)" = "404"
+docker exec "$CONTAINER" ffprobe -v error -rtsp_transport tcp -show_entries stream=codec_name -of csv=p=0 rtsp://127.0.0.1:8554/cctv | grep -q .
+
+test "$(docker exec "$CONTAINER" mysql --protocol=socket -uroot -N -e "SELECT COUNT(*) FROM zm.Users WHERE Username IN ('admin','mark','superadmin')")" = "3"
+test "$(docker exec "$CONTAINER" mysql --protocol=socket -uroot -N -e "SELECT COUNT(*) FROM zm.Monitors WHERE Name='CAM 01'")" = "1"
+test "$(docker exec "$CONTAINER" mysql --protocol=socket -uroot -N -e "SELECT COUNT(*) FROM zm.Events WHERE Archived=1 AND Name='Archived maintenance review'")" = "1"
+
+test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /opt/video/backups)" = "root:root:755"
+test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /opt/video/backups/server.log)" = "video:video-service:644"
+test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /etc/motioneye/motion.conf)" = "root:root:644"
+test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /etc/motioneye/camera-1.conf)" = "root:root:644"
+test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /home/sa_mark/user.txt)" = "sa_mark:sa_mark:600"
+test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /root/root.txt)" = "root:root:400"
+test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /usr/local/sbin/cctv-entrypoint)" = "root:root:700"
+test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /usr/local/sbin/cctv-mysql-runner)" = "root:root:700"
+docker exec "$CONTAINER" getcap /usr/bin/tcpdump | grep -q 'cap_net_raw=eip'
+
+docker exec --user mark "$CONTAINER" test -r /opt/video/backups/server.log
+docker exec --user mark "$CONTAINER" test -r /etc/motioneye/motion.conf
+docker exec --user mark "$CONTAINER" test ! -r /home/sa_mark/user.txt
+docker exec --user mark "$CONTAINER" test ! -r /root/root.txt
+docker exec --user mark "$CONTAINER" test ! -r /opt/cctv/seed-zone-minder.sql
+docker exec "$CONTAINER" ps -eo user,args | grep -q '^root .*meyectl startserver'
+docker exec "$CONTAINER" ps -eo user,comm | awk '$1 == "root" && $2 == "motion" { found=1 } END { exit !found }'
+
+timeout 35 docker exec --user mark "$CONTAINER" tcpdump -ni lo -q -c 1 'tcp port 5000' >/dev/null
+
+echo "CCTV normal-service, seed, permission and live-capture smoke checks passed."
