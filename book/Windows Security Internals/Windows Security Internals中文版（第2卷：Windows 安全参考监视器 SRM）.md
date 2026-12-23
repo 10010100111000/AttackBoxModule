@@ -532,7 +532,7 @@ EnabledPrivileges           AllPrivilegesHeld
 
 SeChangeNotifyPrivilege  此特权的名称具有误导性。它允许用户接收文件系统或注册表更改的通知，但也用于绕过遍历检查。我们将在第 8 章中讨论遍历检查。
 
-SeAssignPrimaryTokenPrivilege 和 SeImpersonatePrivilege  这些特权分别允许用户绕过分配主令牌和模拟检查。与本列表中的大多数特权不同，这些特权必须在当前进程的主令牌上启用，而不是在模拟令牌上启用。
+`SeAssignPrimaryTokenPrivilege` 和 `SeImpersonatePrivilege` 分别影响主令牌分配检查与线程模拟检查。在本章讨论的这两类令牌分配路径中，SRM 检查的是调用进程主令牌中的相应特权；不能把它们理解为授予调用者对任意对象的访问权，也不能据此认为它们会绕过资源 DACL、完整性级别或沙箱策略。主令牌分配的具体条件见本章“分配主令牌”；线程模拟的检查顺序见“分配模拟令牌”。特权名称是 `SeImpersonatePrivilege`，不是 `SeImpersonationPrivilege`。
 
 SeBackupPrivilege 和 SeRestorePrivilege  这些特权允许用户在打开特定资源（如文件或注册表键）时绕过访问检查。这使得用户无需被显式授予访问权限即可备份和恢复资源。这些特权也被重新用于其他用途：例如，恢复特权允许用户加载任意的注册表配置单元。
 
@@ -546,7 +546,9 @@ SeTcbPrivilege  此特权的名称来源于*可信计算基（TCB）*，这�
 
 SeLoadDriverPrivilege  我们可以通过 NtLoadDriver 系统调用加载新的内核驱动程序，尽管更常见的是使用 SCM。此特权是成功执行该系统调用所必需的。请注意，拥有此特权并不能让你绕过内核驱动程序检查，如代码签名。
 
-SeTakeOwnershipPrivilege 和 SeRelabelPrivilege  这两个特权具有相同的直接效果：它们允许用户获得对资源的 WriteOwner 访问权限，即使正常的访问控制不允许这样做。SeTakeOwnershipPrivilege 允许用户取得资源的所有权，因为拥有 WriteOwner 权限是实现该目的所必需的。SeRelabelPrivilege 绕过对资源强制标签的检查；通常，你只能将标签设置为等于或低于调用者的完整性级别。设置强制标签还需要对句柄具有 WriteOwner 访问权限，我们将在第6章中看到。
+`SeTakeOwnershipPrivilege` 用于在没有普通自主访问控制许可的情况下取得对象所有权。相关访问检查可以把 `WRITE_OWNER` 视为已满足，但调用者仍只能把 Owner 设置为其令牌规则允许指定的安全主体；它不等于取得对象的完全访问权。
+
+`SeRelabelPrivilege` 的设计用途不同：它允许修改对象的强制完整性级别（Mandatory Integrity Label），并影响 MIC 对标签写入的限制。需要注意本书第 7 章分析的 Windows 内核实现细节：访问检查在某些路径中也会因该特权而把 `WRITE_OWNER` 从剩余访问掩码中移除，因此它可能产生超出“修改标签”直觉范围的所有权相关副作用。不能因此把它与 `SeTakeOwnershipPrivilege` 当成同一种特权，也不能把它理解为任意修改 Owner 的通用授权。创建或修改安全描述符时仍须满足相应对象类型和 API 的其他检查。参见 [Microsoft：Privilege Constants](https://learn.microsoft.com/en-us/windows/win32/secauthz/privilege-constants)；实现层面的 `WRITE_OWNER` 处理见本书第 7 章“特权检查”。
 
 我们将在后续章节讨论安全描述符(Security Descriptor)和访问检查时，查看这些特权使用的具体示例。现在，让我们转向通过沙箱限制访问的方法。
 
@@ -1096,7 +1098,7 @@ Mandatory Label\System Mandatory Level Integrity, IntegrityEnabled
 
 这在模拟场景下尤其成问题，因为另一个用户账户只需打开一个命名管道，就可能无意中让服务器获得模拟令牌。
 
-因此，SRM对普通用户在没有 `SeAssignPrimaryTokenPrivilege` 和 `SeImpersonationPrivilege` 特权的情况下能做什么施加了限制。让我们看看普通用户分配令牌必须满足的标准。
+因此，SRM 对普通用户在没有 `SeAssignPrimaryTokenPrivilege` 和 `SeImpersonatePrivilege` 特权的情况下能做什么施加了限制。让我们看看普通用户分配令牌必须满足的标准。
 
 #### 分配主令牌
 
