@@ -309,7 +309,7 @@ jobs:
           import json, pathlib, re
           manifest = json.loads(pathlib.Path("labs/goodgames/flags/releases/0.0.0-ci.json").read_text())
           flag = manifest["flag"]
-          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
+          assert re.fullmatch(r"TTP\{[a-v2-7]{16}\}", flag)
           assert pathlib.Path("labs/goodgames/flags/user.txt").read_text().strip() == flag
           challenge = pathlib.Path("challenges/goodgames/GoodGames.md").read_text()
           assert challenge.count(f'answer: "{flag}"') == 1
@@ -335,7 +335,7 @@ jobs:
           assert set(flags) == {"database", "user", "root"}
           assert len(set(flags.values())) == 3
           for name, value in flags.items():
-              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
+              assert re.fullmatch(r"TTP\{[a-v2-7]{16}\}", value)
               assert (root / f"labs/usage/flags/{name}.txt").read_text().strip() == value
           checks = {
               "challenges/11-usage/blind-recovery.md": [flags["database"]],
@@ -439,7 +439,7 @@ jobs:
           manifest = json.loads(pathlib.Path("labs/cap/flags/releases/0.0.0-ci.json").read_text())
           flags = manifest["flags"]
           assert set(flags) == {"user", "root"} and len(set(flags.values())) == 2
-          assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value) for value in flags.values())
+          assert all(re.fullmatch(r"TTP\{[a-v2-7]{16}\}", value) for value in flags.values())
           assert pathlib.Path("labs/cap/flags/user.txt").read_text().strip() == flags["user"]
           assert pathlib.Path("labs/cap/flags/root.txt").read_text().strip() == flags["root"]
           packet = pathlib.Path("challenges/cap-packet-drop/Packet-Drop.md").read_text()
@@ -487,7 +487,7 @@ jobs:
           import json, pathlib, re
           flags = json.loads(pathlib.Path("labs/nodeblog/flags/releases/0.0.0-ci.json").read_text())["flags"]
           assert len(flags) == 3 and len(set(flags.values())) == 3
-          assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value) for value in flags.values())
+          assert all(re.fullmatch(r"TTP\{[a-v2-7]{16}\}", value) for value in flags.values())
           docs = [
             (pathlib.Path("challenges/nodeblog-nosql/Backstage Pass.md"), 1),
             (pathlib.Path("challenges/nodeblog-xxe/Paper Trail.md"), 2),
@@ -518,7 +518,7 @@ jobs:
           assert set(flags) == {"web", "user", "root"}
           assert manifest["format"] == "TTP{16-lowercase-base32}"
           assert len(set(flags.values())) == 3
-          assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value) for value in flags.values())
+          assert all(re.fullmatch(r"TTP\{[a-v2-7]{16}\}", value) for value in flags.values())
           assert (root / "labs/htb-mango/flags/user.txt").read_text().strip() == flags["user"]
           assert (root / "labs/htb-mango/flags/root.txt").read_text().strip() == flags["root"]
           seed = (root / "labs/htb-mango/database/seed.js").read_text()
