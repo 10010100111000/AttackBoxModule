@@ -12,6 +12,7 @@ def main() -> None:
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     flags = {
+        'web': (ROOT / 'flags/web.txt').read_text(encoding='utf-8').strip(),
         'user': (ROOT / 'flags/user.txt').read_text(encoding='utf-8').strip(),
         'root': (ROOT / 'flags/root.txt').read_text(encoding='utf-8').strip(),
     }
