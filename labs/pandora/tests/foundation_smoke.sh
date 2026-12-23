@@ -9,6 +9,8 @@ curl -fsS -H 'Host: panda.ttp' http://127.0.0.1:18080/ | grep -F 'Infrastructure
 
 echo '[2/8] Pandora FMS internal virtual host is reachable from loopback'
 docker exec "$container" curl -fsS -H 'Host: pandora.panda.ttp' http://127.0.0.1/pandora_console/ >/dev/null
+docker exec "$container" test -s /var/www/pandora/pandora_console/include/config.php
+docker exec "$container" test ! -e /var/www/pandora/pandora_console/install.php
 
 echo '[3/8] internal vhost is not exposed through the public destination address'
 status="$(curl -sS -o "$tmp/pandora-external.html" -w '%{http_code}' -H 'Host: pandora.panda.ttp' http://127.0.0.1:18080/pandora_console/)"
