@@ -18,7 +18,7 @@ RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
  && apt-get install -y --no-install-recommends \
       apache2 mysql-server supervisor openssh-server tcpdump libcap2-bin \
       iproute2 net-tools procps util-linux curl wget ca-certificates git cmake \
-      build-essential pkg-config ffmpeg composer python3 python3-dev python3-venv \
+      build-essential pkg-config ffmpeg python3 python3-dev python3-venv \
       python3-pip python3-reportlab libfreetype6-dev zlib1g-dev libwebp-dev php8.3 php8.3-cli php8.3-mysql php8.3-gd \
       php8.3-apcu php8.3-xml php8.3-curl php8.3-intl php8.3-mbstring php8.3-zip \
       libapache2-mod-php8.3 libavcodec-dev libavdevice-dev libavformat-dev \
@@ -63,7 +63,6 @@ RUN git clone --depth 1 --branch "${ZM_TAG}" --recurse-submodules https://github
       -DZM_NO_X10=ON \
  && cmake --build /opt/zoneminder/build --parallel 2 \
  && cmake --install /opt/zoneminder/build \
- && if [ -f /usr/share/zoneminder/www/api/composer.json ]; then composer install --no-dev --no-interaction --prefer-dist --working-dir=/usr/share/zoneminder/www/api; fi \
  && cp /opt/zoneminder/distros/ubuntu2004/conf/apache2/zoneminder.conf /etc/apache2/conf-available/zoneminder.conf \
  && rm -rf /opt/zoneminder/build
 
