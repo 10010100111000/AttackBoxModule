@@ -7,8 +7,7 @@
 #include <unistd.h>
 
 int main(void) {
-    uid_t effective = geteuid();
-    if (setreuid(effective, effective) != 0) {
+    if (geteuid() == 0 && setreuid(0, 0) != 0) {
         perror("setreuid");
         return 1;
     }
