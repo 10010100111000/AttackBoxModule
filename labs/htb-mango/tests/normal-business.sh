@@ -28,9 +28,9 @@ login_and_check() {
 
     grep -q 'Under Plantation' "$tmp/$username.home"
     if [[ "$expected" == "web-flag" ]]; then
-        grep -q 'TTP{mngowebx7k2p4q6r}' "$tmp/$username.home"
+        grep -q 'TTP{mango2c4d6f7k3p5}' "$tmp/$username.home"
     else
-        ! grep -q 'TTP{mngowebx7k2p4q6r}' "$tmp/$username.home"
+        ! grep -q 'TTP{mango2c4d6f7k3p5}' "$tmp/$username.home"
     fi
 }
 
