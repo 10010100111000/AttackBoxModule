@@ -42,7 +42,19 @@
       "behavior": "The authenticated configuration search builds shell commands from request-controlled path components. The nodeId value is wrapped in slashes and concatenated into find commands without escaping, allowing shell command injection.",
       "role_in_quackerjack_chain": "primary authenticated RCE; execute the original search.crud.php nodeId command injection to obtain the apache shell",
       "access_evidence": "The upstream search.crud.php checks the rConfig session before reading nodeId and invoking the vulnerable exec calls; Exploit-DB 48241's PoC first authenticates through lib/crud/userprocess.php and then sends the crafted GET request.",
-      "public_metadata_conflict": "NVD's summary and CVSS metadata classify the issue as remote unauthenticated. The pinned rConfig 3.9.4 source checks the active session before processing nodeId, and Exploit-DB 48241's published PoC authenticates before issuing the vulnerable request. This reconstruction follows the pinned source and published PoC: the canonical route obtains the administrator session through the preceding SQLi/credential recovery step. The discrepancy is retained here rather than silently treating the NVD label as proof that this exact source revision is unauthenticated."
+      "public_metadata_conflict": "NVD's summary and CVSS metadata classify the issue as remote unauthenticated. The pinned rConfig 3.9.4 source checks the active session before processing nodeId, and Exploit-DB 48241's published PoC authenticates before issuing the vulnerable request. This reconstruction follows the pinned source and published PoC: the canonical route obtains the administrator session through the preceding SQLi/credential recovery step. The discrepancy is retained here rather than silently treating the NVD label as proof that this exact source revision is unauthenticated.",
+      "runtime_preconditions": [
+        "The rConfig session must be authenticated; the pinned search.crud.php checks $session->logged_in.",
+        "The request uses catId=2, which the upstream seed maps to the Routers category.",
+        "The target path /home/rconfig/data/Routers/ must not exist so the original find command returns non-zero and the public PoC's shell OR branch is reached.",
+        "PHP exec() must remain enabled in the web SAPI; the image does not configure disable_functions and CI asserts exec() is available.",
+        "The resulting command runs under Apache's PHP worker identity (uid 48), after which the independent SUID /usr/bin/find permission provides the Root transition."
+      ],
+      "runtime_precondition_evidence": [
+        "labs/quackerjack/tests/verify_seed.sh checks category id 2, the empty nodes table, and absence of /home/rconfig/data/Routers.",
+        "labs/quackerjack/tests/verify_seed.sh checks PHP exec() exists and is not disabled.",
+        "The public Exploit-DB 48241 PoC uses the nodeId OR branch; Quackerjack writeups show the resulting Apache shell and subsequent SUID find escalation."
+      ]
     },
     {
       "cve": "CVE-2020-13638",
@@ -133,7 +145,7 @@
     "Reach rConfig 3.9.4 over HTTPS on TCP/8081.",
     "Use the unauthenticated searchColumn SQL injection (CVE-2020-10220) to retrieve the admin MD5 hash.",
     "Recover the original admin password and authenticate.",
-    "Use the authenticated search.crud.php nodeId command injection (CVE-2020-10879) to obtain a shell as apache.",
+    "Use the authenticated search.crud.php nodeId command injection (CVE-2020-10879); the missing Routers directory makes the original find command fail and reaches the PoC's OR command branch, yielding an apache shell.",
     "Read the User checkpoint at /home/rconfig/local.txt.",
     "Enumerate local SUID binaries and use the original SUID /usr/bin/find misconfiguration to reach root.",
     "Read the Root checkpoint at /root/proof.txt."
