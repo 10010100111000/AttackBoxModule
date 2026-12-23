@@ -76,13 +76,30 @@ VALUES (
   'ROTATE_0'
 );
 
-INSERT INTO Config (Name, Value, Type, DefaultValue, Prompt, Category, Readonly)
+INSERT INTO Events (
+  MonitorId, Name, Cause, StartDateTime, EndDateTime,
+  Width, Height, Length, Frames, AlarmFrames, TotScore, AvgScore, MaxScore,
+  Archived, Videoed, Uploaded, Emailed, Messaged, Executed, Notes
+)
 VALUES (
-  'SV_MAINTENANCE_REFERENCE',
-  'TTP{cctv_web_monitor_notes_8e4d6f2a}',
-  'string',
-  '',
-  'Maintenance reference',
-  'SecureVision',
-  0
+  1,
+  'Archived maintenance review',
+  'Motion',
+  DATE_SUB(NOW(), INTERVAL 7 DAY),
+  DATE_SUB(NOW(), INTERVAL 7 DAY) + INTERVAL 2 MINUTE,
+  640,
+  480,
+  120,
+  120,
+  12,
+  100,
+  5,
+  10,
+  1,
+  0,
+  0,
+  0,
+  0,
+  0,
+  'TTP{cctv_web_monitor_notes_8e4d6f2a}'
 );
