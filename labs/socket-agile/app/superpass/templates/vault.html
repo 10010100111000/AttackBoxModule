@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}My vault — Superpass{% endblock %}
+{% block content %}
+<section class="vault-heading">
+  <div><p class="eyebrow">PERSONAL SPACE</p><h1>Welcome to your vault</h1><p class="intro">The accounts and services you have saved.</p></div>
+  <div class="heading-actions"><a class="button secondary" href="/vault/export">Export CSV</a><a class="button primary" href="/vault/add_row">Add password</a></div>
+</section>
+<section class="vault-panel">
+  <div class="table-head"><span>WEBSITE</span><span>USERNAME</span><span>PASSWORD</span><span>UPDATED</span><span></span></div>
+  {% for item in passwords %}
+  <article class="password-row">
+    <div class="site-cell"><span class="site-icon">{{ (item.url or '?')[:1]|upper }}</span><div><strong>{{ item.url }}</strong><small>Saved entry</small></div></div>
+    <div class="row-value">{{ item.username }}</div>
+    <div class="row-value password-cell"><span class="password-value" data-password="{{ item.password }}">••••••••</span><button class="reveal-button" type="button" data-action="reveal">Show</button></div>
+    <div class="row-date">{{ item.last_updated_data or item.created_date }}</div>
+    <div class="row-actions"><a href="/vault/row/{{ item.id }}">View</a><a href="/vault/edit_row/{{ item.id }}">Edit</a><form method="post" action="/vault/delete/{{ item.id }}" onsubmit="return confirm('Delete this saved entry?')"><button type="submit">Delete</button></form></div>
+  </article>
+  {% else %}
+  <div class="empty-state"><h2>Your vault is empty</h2><p>Add your first website and account details to get started.</p><a class="button primary" href="/vault/add_row">Add password</a></div>
+  {% endfor %}
+</section>
+<script>
+document.querySelectorAll('[data-action="reveal"]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const value = button.parentElement.querySelector('.password-value');
+    const visible = value.textContent !== '••••••••';
+    value.textContent = visible ? '••••••••' : value.dataset.password;
+    button.textContent = visible ? 'Show' : 'Hide';
+  });
+});
+</script>
+{% endblock %}

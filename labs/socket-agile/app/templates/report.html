@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Report an issue — QReader</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+<header class="topbar"><a class="brand" href="/"><span class="brand-mark">QR</span><span>QReader <small>QR TOOLS</small></span></a><nav><a href="/">Home</a><a href="/reader">Read a code</a><a href="/report">Report an issue</a></nav></header>
+<main class="report-main">
+  <p class="eyebrow">SUPPORT / REPORT</p><h1>Tell us what<br><em>went wrong.</em></h1>
+  <p class="lead">Share enough detail for the team to reproduce the issue.</p>
+  <form class="report-form" method="post">
+    <label>Your name<input name="name" maxlength="80" required></label>
+    <label>Email address<input name="email" type="email" maxlength="160" required></label>
+    <label>Subject<input name="subject" maxlength="120" required></label>
+    <label>What happened?<textarea name="details" maxlength="2000" rows="6" required></textarea></label>
+    <button type="submit">Send report <span>↗</span></button>
+  </form>
+  <a class="back-link" href="/">← Back to QReader</a>
+</main>
+<footer><span>QReader</span><span>Support desk</span><span>© 2026</span></footer>
+</body></html>
