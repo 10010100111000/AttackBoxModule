@@ -140,42 +140,42 @@ if [ -z "$nfs_host" ]; then
 fi
 echo "NFS RPC target resolved to $nfs_host"
 echo "RPC client diagnostics:"
-printf '%s\\n' '--- /etc/netconfig ---'
+printf '%s\n' '--- /etc/netconfig ---'
 if [ -r /etc/netconfig ]; then cat /etc/netconfig; else echo "missing /etc/netconfig"; fi
-printf '%s\\n' '--- resolver ---'
+printf '%s\n' '--- resolver ---'
 grep '^hosts:' /etc/nsswitch.conf || true
-printf '%s\\n' '--- /etc/hosts ---'
+printf '%s\n' '--- /etc/hosts ---'
 cat /etc/hosts
-printf '%s\\n' '--- loopback and local hostname resolution ---'
+printf '%s\n' '--- loopback and local hostname resolution ---'
 getent hosts localhost || true
 getent hosts 127.0.0.1 || true
 getent ahostsv4 127.0.0.1 || true
 getent hosts "$HOST" || true
 getent hosts "$nfs_host" || true
-printf '%s\\n' '--- RPC and protocol service databases ---'
+printf '%s\n' '--- RPC and protocol service databases ---'
 getent services sunrpc || true
 getent services 111/tcp || true
 getent protocols tcp || true
 getent protocols udp || true
-printf '%s\\n' '--- rpcinfo binary and linked libraries ---'
+printf '%s\n' '--- rpcinfo binary and linked libraries ---'
 command -v rpcinfo
 ldd "$(command -v rpcinfo)" || true
-printf '%s\\n' '--- resolver and RPC environment ---'
+printf '%s\n' '--- resolver and RPC environment ---'
 env | grep -E '^(NETPATH|HOSTALIASES|LOCALDOMAIN|RES_OPTIONS)=' || true
 getent ahostsv4 "$HOST" || true
 getent hosts "$HOST" || true
 getent hosts "$nfs_host" || true
-printf '%s\\n' '--- local rpcinfo (expected no local rpcbind) ---'
+printf '%s\n' '--- local rpcinfo (expected no local rpcbind) ---'
 rpcinfo -p 127.0.0.1 2>&1 || true
-printf '%s\\n' '--- remote TCP/UDP reachability ---'
+printf '%s\n' '--- remote TCP/UDP reachability ---'
 nc -vz -w 2 "$nfs_host" 111 2>&1 || true
-printf '%s\\n' '--- remote rpcinfo over default netpath ---'
+printf '%s\n' '--- remote rpcinfo over default netpath ---'
 rpcinfo -p "$nfs_host" 2>&1 || true
-printf '%s\\n' '--- remote rpcinfo over TCP netpath ---'
+printf '%s\n' '--- remote rpcinfo over TCP netpath ---'
 NETPATH=tcp rpcinfo -p "$nfs_host" 2>&1 || true
-printf '%s\\n' '--- remote rpcinfo NULL call TCP ---'
+printf '%s\n' '--- remote rpcinfo NULL call TCP ---'
 rpcinfo -t "$nfs_host" 100000 2 2>&1 || true
-printf '%s\\n' '--- remote rpcinfo NULL call UDP ---'
+printf '%s\n' '--- remote rpcinfo NULL call UDP ---'
 rpcinfo -u "$nfs_host" 100000 2 2>&1 || true
 printf '%s %s\n' "$nfs_host" "$HOST" >> /etc/hosts
 if ! getent hosts "$nfs_host" | grep -Fq "$HOST"; then
