@@ -100,6 +100,9 @@ def main() -> None:
     require("MOTION_TAG=release-4.7.1" in dockerfile, "Motion version")
     require("setcap cap_net_raw=eip /usr/bin/tcpdump" in dockerfile, "tcpdump capability")
     require("EXPOSE 22 80" in dockerfile, "public service boundary")
+    require("groupadd --gid 2000 mark" in dockerfile and "useradd --uid 2000 --gid 2000" in dockerfile, "mark account ID")
+    require("groupadd --gid 2001 sa_mark" in dockerfile and "useradd --uid 2001 --gid 2001" in dockerfile, "sa_mark account ID")
+    require("groupadd --gid 2005 video-service" in dockerfile and "useradd --uid 2005 --gid 2005" in dockerfile, "video service account ID")
     for path in ("COPY config/", "COPY scripts/", "COPY site/", "COPY flags/"):
         require(path in dockerfile, f"Docker build context {path}")
 
@@ -128,6 +131,7 @@ def main() -> None:
     require(source["components"]["motion"]["version"] == "4.7.1", "Motion source lock")
     require(source["ttp_reconstruction"]["host_mapping"]["ttp"] == "cctv.ttp", "TTP hostname mapping")
     require(source["ttp_reconstruction"]["host_mapping"]["required"] is True, "hosts mapping requirement")
+    require(source["ttp_reconstruction"]["account_ids"] == {"mark": {"uid": 2000, "gid": 2000}, "sa_mark": {"uid": 2001, "gid": 2001}, "video": {"uid": 2005, "gid": 2005}}, "TTP account IDs")
 
     catalog = json.loads(read("catalog/lab-images.json"))
     entries = [item for item in catalog["images"] if item["slug"] == "cctv"]
