@@ -94,7 +94,7 @@ Do not describe reconstructed package revisions as original host facts when the 
 | Search Base returns zero results; Analytics is a spreadsheet/pie-chart dead end | app/searchbase/index.php; app/searchbase/analytics.php; app/searchbase/assets/searchbase.css | Browser/page inspection; tests/smoke.sh checks both routes | Pending runtime; Analytics is a local visual reconstruction, not the original Flexmonster library |
 | Composer metadata publicly identifies MongoDB dependencies | app/staging/composer.json; Composer 2.2.24 build | tests/smoke.sh parses vendor/composer/installed.json and checks mongodb/mongodb 1.5.1 | Pending build |
 | Login form uses request values directly in MongoDB filters | app/staging/index.php; database/seed.js; config/mongod.conf | Normal login smoke now; NoSQL operator and regex behavior only after G3.5 | Normal business pending; exploit blocked by gate |
-| Login success redirects to /home.php | app/staging/index.php; app/staging/home.php | tests/normal-business.sh | Pending runtime |
+| Login success redirects to home.php | app/staging/index.php; app/staging/home.php | tests/normal-business.sh | Pending runtime |
 | Mango and admin credentials and password reuse | database/seed.js; Dockerfile | Normal login tests for both accounts; later independent SSH/su player path | Normal login pending; credential-pivot E2E blocked |
 | mango SSH, admin denied SSH, admin available through local su | config/sshd_config; Dockerfile account creation | sshd config check; later independent SSH/su player path | Config build check pending; exploit path blocked |
 | admin UID/GID and shell | Dockerfile | Docker workflow checks UID 4000000000, GID 1001 and /bin/sh | Pending build |
