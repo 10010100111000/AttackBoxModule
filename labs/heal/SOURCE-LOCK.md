@@ -28,7 +28,7 @@ This file records the original machine's observable components and the behavior 
 - `take-survey.heal.ttp`: LimeSurvey 6.6.4 served by Nginx FastCGI and PHP 8.1-FPM from `/var/www/limesurvey`.
 - Public ports: HTTP 80 and SSH 22.
 - Internal services: PostgreSQL on loopback 5432 and Consul Agent API on loopback 8500.
-- Original Consul catalog includes `Heal React APP`, `PostgreSQL`, `Ruby API service`, and `consul`. Public evidence establishes the service names and loopback ports (React 3000, PostgreSQL 5432, Rails API 3001), but does not establish how the original host registered them. The reconstruction uses Consul agent service stanzas to reproduce this observed catalog without claiming that the original host used the same registration mechanism.
+- Original Consul catalog includes `Heal React APP`, `PostgreSQL`, `Ruby API service`, and `consul`. Separate process/listener evidence shows the React development server on loopback 3000, Puma/Rails on loopback 3001, and PostgreSQL on loopback 5432. The public evidence does not expose the original service-to-port tuples or registration mechanism. The reconstruction maps each service name to the corresponding observed process port and uses Consul agent service stanzas; that mapping is an evidence-based inference, not a verbatim capture of the original registrations.
 
 ## Intended player path
 
