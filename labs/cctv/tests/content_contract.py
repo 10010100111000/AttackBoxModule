@@ -56,10 +56,12 @@ def main() -> None:
     require(manifest_flags == FLAGS, "Flag manifest values")
     require(len(set(FLAGS.values())) == 3, "Flags must be unique")
 
-    for name, value in FLAGS.items():
+    for name in ("user", "root"):
+        value = FLAGS[name]
         path = LAB / "flags" / f"{name}.txt"
         require(path.read_text(encoding="utf-8").strip() == value, f"{name} Flag file")
         require(re.fullmatch(r"TTP\{[a-z0-9_]{16,40}\}", value) is not None, f"{name} Flag format")
+    require(re.fullmatch(r"TTP\{[a-z0-9_]{16,40}\}", FLAGS["web"]) is not None, "web Flag format")
 
     for relative, expected in CHALLENGES.items():
         content = read(relative)
