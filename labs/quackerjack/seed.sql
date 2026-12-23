@@ -5,7 +5,8 @@ SET password = 'dc40b85276a1f4d7cb35f154236aa1b2',
 WHERE username = 'admin';
 
 UPDATE settings
-SET fileLocation = '/home/rconfig/data/'
+SET fileLocation = '/home/rconfig/data/',
+    timeZone = 'UTC'
 WHERE id = 1;
 
 DELETE FROM snippets

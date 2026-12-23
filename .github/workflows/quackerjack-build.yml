@@ -66,8 +66,10 @@ jobs:
           curl -kfsS -L -c "$cookie_file" -b "$cookie_file" \
             -d 'user=admin&pass=abgrtyu&sublogin=1' \
             https://127.0.0.1:18443/lib/crud/userprocess.php >/dev/null
-          curl -kfsS -b "$cookie_file" https://127.0.0.1:18443/dashboard.php | grep -qi 'Dashboard'
-          curl -kfsS -b "$cookie_file" https://127.0.0.1:18443/snippets.php | grep -F 'Legacy interface maintenance'
+          curl -kfsS -b "$cookie_file" -o "$RUNNER_TEMP/quackerjack-dashboard.html" https://127.0.0.1:18443/dashboard.php
+          grep -qi 'Dashboard' "$RUNNER_TEMP/quackerjack-dashboard.html"
+          curl -kfsS -b "$cookie_file" -o "$RUNNER_TEMP/quackerjack-snippets.html" https://127.0.0.1:18443/snippets.php
+          grep -F 'Legacy interface maintenance' "$RUNNER_TEMP/quackerjack-snippets.html"
 
       - name: Verify initial database, file permissions, and service boundaries
         run: |

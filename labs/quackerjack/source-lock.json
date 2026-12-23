@@ -147,5 +147,6 @@
     "/home/rconfig/backups/syslogs",
     "/home/rconfig/tmp"
   ],
-  "application_runtime_note": "The templates and reports directories are required by the upstream config.inc.php paths. The templates directory must be writable by apache for the authenticated ajaxAddTemplate.php RCE path."
+  "application_runtime_note": "The templates and reports directories are required by the upstream config.inc.php paths. The templates directory must be writable by apache for the authenticated ajaxAddTemplate.php RCE path.",
+  "database_seed_note": "The upstream settings row leaves timeZone empty. Set it to UTC for a deterministic, warning-free first boot. Dashboard publicIp.txt is an application-managed cache file; an empty, apache-owned file is created so the first page load correctly shows 'No Public IP Address' without a PHP missing-file warning. The existing AJAX refresh action still owns updating it."
 }

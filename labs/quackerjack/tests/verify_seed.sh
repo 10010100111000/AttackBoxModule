@@ -13,6 +13,10 @@ test "$(db_count "SELECT COUNT(*) FROM vendors")" = "1"
 test "$(db_count "SELECT COUNT(*) FROM templates")" = "4"
 test "$(db_count "SELECT COUNT(*) FROM nodes")" = "0"
 test "$(db_count "SELECT COUNT(*) FROM snippets WHERE snippetName='Legacy interface maintenance'")" = "1"
+test "$(db_count "SELECT COUNT(*) FROM snippets WHERE snippetName='Legacy interface maintenance' AND snippet LIKE '%TTP{quackerjack_snippet_exposure_5c1a8d}%'")" = "1"
+test "$(db_count "SELECT timeZone FROM settings WHERE id=1")" = "UTC"
+test -f /home/rconfig/www/lib/ajaxHandlers/publicIp.txt
+test "$(stat -c '%U' /home/rconfig/www/lib/ajaxHandlers/publicIp.txt)" = "apache"
 
 test -u /usr/bin/find
 test "$(stat -c '%a' /usr/bin/find)" = "4755"

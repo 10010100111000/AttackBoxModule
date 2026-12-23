@@ -83,6 +83,7 @@ RUN set -eux; \
     rm -rf /home/rconfig/www/install; \
     rm -f /etc/httpd/conf.d/ssl.conf; \
     if [ -f /usr/share/httpd/noindex/index.html ]; then cp /usr/share/httpd/noindex/index.html /var/www/html/index.html; fi; \
+    touch /home/rconfig/www/lib/ajaxHandlers/publicIp.txt; \
     chown -R apache:apache /home/rconfig; \
     chown root:root /var/ftp/pub; \
     chmod 0755 /var/ftp/pub; \
