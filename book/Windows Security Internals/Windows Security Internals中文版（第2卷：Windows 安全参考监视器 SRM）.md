@@ -548,7 +548,7 @@ SeLoadDriverPrivilege  我们可以通过 NtLoadDriver 系统调用加载新
 
 `SeTakeOwnershipPrivilege` 用于在没有普通自主访问控制许可的情况下取得对象所有权。相关访问检查可以把 `WRITE_OWNER` 视为已满足，但调用者仍只能把 Owner 设置为其令牌规则允许指定的安全主体；它不等于取得对象的完全访问权。
 
-`SeRelabelPrivilege` 的设计用途不同：它允许修改对象的强制完整性级别（Mandatory Integrity Label），并影响 MIC 对标签写入的限制。需要注意本书第 7 章分析的 Windows 内核实现细节：访问检查在某些路径中也会因该特权而把 `WRITE_OWNER` 从剩余访问掩码中移除，因此它可能产生超出“修改标签”直觉范围的所有权相关副作用。不能因此把它与 `SeTakeOwnershipPrivilege` 当成同一种特权，也不能把它理解为任意修改 Owner 的通用授权。创建或修改安全描述符时仍须满足相应对象类型和 API 的其他检查。参见 [Microsoft：Privilege Constants](https://learn.microsoft.com/en-us/windows/win32/secauthz/privilege-constants)；实现层面的 `WRITE_OWNER` 处理见本书第 7 章“特权检查”。
+`SeRelabelPrivilege` 的设计用途不同：它允许修改对象的强制完整性级别（Mandatory Integrity Label），并在适用路径中放宽 MIC 对提高标签的限制。修改对象的标签通常涉及 `WRITE_OWNER` 访问权；本书第 7 章分析的 Windows 内核实现还显示，访问检查在特定路径中会因该特权而把 `WRITE_OWNER` 从剩余访问掩码中移除。因此，该特权除了标签修改外，可能产生超出名称直觉范围的所有权相关副作用。这里要区分**特权的设计语义**与**访问检查实现中的访问掩码副作用**：不能把 `SeRelabelPrivilege` 与 `SeTakeOwnershipPrivilege` 当成同一种特权，也不能把它理解为任意修改 Owner 的通用授权。创建或修改安全描述符时，仍须满足相应对象类型、资源管理器和 API 的其他检查。参见 [Microsoft：Privilege Constants](https://learn.microsoft.com/en-us/windows/win32/secauthz/privilege-constants)；实现层面的 `WRITE_OWNER` 处理见本书第 7 章“特权检查”。
 
 我们将在后续章节讨论安全描述符(Security Descriptor)和访问检查时，查看这些特权使用的具体示例。现在，让我们转向通过沙箱限制访问的方法。
 
