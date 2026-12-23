@@ -232,18 +232,31 @@
   "template_assets": {
     "upstream_application_repo": "rconfig/rconfig-v3",
     "application_commit": "20f4e3d87e84663d922b937842fddd9af1b68dd9",
-    "source_gap": "The upstream application repository tracks templates/.gitignore but omits the five default YAML files required by deviceConnTemplates.php and ajaxGetTemplateForCreate.php.",
-    "recovery_source": "billhartcivica/docker-rconfig",
-    "recovery_commit": "abc91fac280a8b443eef1691029a7c45d5c0d493",
-    "recovery_source_version": "rConfig 3.9.2 packaging (2018-11-05)",
+    "source_directory": "templates/",
+    "verification": "All five shipped template files were fetched from the pinned official application commit and compared byte-for-byte with the files committed under labs/quackerjack/templates/.",
     "files": [
-      "base/base_template.yml",
-      "ios-telnet-noenable.yml",
-      "ios-telnet-enable.yml",
-      "ios-ssh-noenable.yml",
-      "ios-ssh-enable.yml"
+      {
+        "path": "base/base_template.yml",
+        "upstream_git_blob": "1f136306ead48687d63b8a44b67bebf754c05c34"
+      },
+      {
+        "path": "ios-telnet-noenable.yml",
+        "upstream_git_blob": "855a2ed6e06c3a844a7a7d0d6a120d8655e02bcd"
+      },
+      {
+        "path": "ios-telnet-enable.yml",
+        "upstream_git_blob": "de1aa78fde808ef4327adc771f778869c2624385"
+      },
+      {
+        "path": "ios-ssh-noenable.yml",
+        "upstream_git_blob": "863b07812ceeabd054569ce80c00be50be81884d"
+      },
+      {
+        "path": "ios-ssh-enable.yml",
+        "upstream_git_blob": "e64712c677c0d9563ae45377eb37aa53f29cd977"
+      }
     ],
-    "compatibility_note": "The four filenames and default template rows match the rConfig 3.9.4 upstream SQL dump. The archival fork is used only to recover these YAML assets; PHP application code, schema and vulnerability behavior remain pinned to rconfig/rconfig-v3. The exact byte identity of these YAML assets with the official 3.9.4 ZIP is unconfirmed."
+    "compatibility_note": "The five assets are exact copies from the pinned official rconfig/rconfig-v3 source commit 20f4e3d87e84663d922b937842fddd9af1b68dd9. No archival fork or 3.9.2 recovery source is used."
   },
   "additional_attack_surface_note": "The pinned rConfig source also contains CVE-2020-13638: unauthenticated user registration can submit userlevel id 9 and create an Administrator because the registration dispatch and Session::register() do not enforce an authenticated admin session. This is intentionally preserved and documented as an alternative entry point; the canonical Quackerjack acceptance path remains SQLi -> recovered admin credential -> authenticated template RCE -> SUID find. Other known rConfig 3.9.4 issues are also present in the pinned source: CVE-2020-12259 reflected XSS, CVE-2023-39109 compare-path SSRF, and CVE-2023-39110 file-path SSRF. They are preserved and documented as noncanonical surfaces; the canonical acceptance route remains the original Quackerjack SQLi/credential/RCE/SUID chain. CVE-2019-19509 is also present in the original Archive Logs handler. The historical CentOS installer may add the broad sudoers rules associated with CVE-2019-19585; the current image does not enable those rules, and the Archive Logs action remains pending a target-specific sudoers decision.",
   "archive_feature_and_sudoers": {

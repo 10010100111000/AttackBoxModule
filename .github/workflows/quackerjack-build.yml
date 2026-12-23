@@ -29,6 +29,9 @@ jobs:
       - name: Check generated Web skill coverage
         run: python3 scripts/generate_lab_skill_coverage.py --check
 
+      - name: Verify official rConfig template asset hashes
+        run: python3 labs/quackerjack/tests/verify_template_assets.py
+
       - name: Build the pinned Quackerjack image
         run: docker build --pull=false -t quackerjack-lab -f labs/quackerjack/Dockerfile labs/quackerjack
 
