@@ -116,6 +116,10 @@ def main() -> None:
     require("Archived maintenance review" in seed_sql and "Migration Review" in seed_sql, "archived and visible event fixtures")
     require("INSERT INTO Events_Tags" in seed_sql, "removetag SQLi tag fixture")
     require("INSERT INTO Event_Data" in seed_sql, "hidden event-data Web Flag")
+    require("VALUES (999999, NULL, NULL" in seed_sql, "orphan Event_Data Web Flag")
+    user_seed = seed_sql.split("INSERT INTO Users", 1)[1].split("INSERT INTO Monitors", 1)[0]
+    require(user_seed.count("  0,\n  0,\n  ''") == 2, "API disabled for added users")
+    require("`APIEnabled` = 0" in seed_sql, "API disabled for admin")
     require("`Groups` = 'Edit'" in seed_sql, "quoted MySQL reserved user column")
     require("`Monitors`, `Groups`, `Devices`" in seed_sql, "quoted user insert columns")
 
@@ -139,6 +143,8 @@ def main() -> None:
     require(source["ttp_reconstruction"]["host_mapping"]["ttp"] == "cctv.ttp", "TTP hostname mapping")
     require(source["ttp_reconstruction"]["host_mapping"]["required"] is True, "hosts mapping requirement")
     require(source["ttp_reconstruction"]["account_ids"] == {"mark": {"uid": 2000, "gid": 2000}, "sa_mark": {"uid": 2001, "gid": 2001}, "video": {"uid": 2005, "gid": 2005}}, "TTP account IDs")
+    require(source["ttp_reconstruction"]["flag_contract"]["web"]["selector"].endswith("EventId=999999 (orphan row; no matching Events record)"), "orphan Web Flag selector")
+    require(source["ttp_reconstruction"]["zone_minder_api_access"]["per_user"] == {"admin": 0, "mark": 0, "superadmin": 0}, "ZoneMinder API access boundary")
 
     catalog = json.loads(read("catalog/lab-images.json"))
     entries = [item for item in catalog["images"] if item["slug"] == "cctv"]
