@@ -37,6 +37,7 @@ def load_flags(manifest_path: Path, version: str) -> tuple[dict, str]:
         if (
             manifest.get("lab") != "htb-mango"
             or manifest.get("version") != version
+            or manifest.get("format") != "TTP{16-lowercase-base32}"
             or not all(isinstance(value, str) and FLAG_RE.fullmatch(value) for value in values)
             or len(set(values)) != 3
         ):
