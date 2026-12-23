@@ -34,7 +34,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: nocturnal-single-target-e2e
+  group: nocturnal-single-target-e2e-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
