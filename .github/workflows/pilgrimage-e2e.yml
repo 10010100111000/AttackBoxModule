@@ -91,6 +91,8 @@ jobs:
           docker exec pilgrimage-target sh -c 'tail -n 80 /var/log/nginx/error.log /var/log/php7.4-fpm.log /var/log/pilgrimage-php.log 2>/dev/null || true' || true
           docker exec pilgrimage-target ps -ef || true
           docker exec pilgrimage-target ls -la /var/www/pilgrimage.htb/shrunk || true
+          docker exec pilgrimage-target cat /var/log/pilgrimage-binwalk.log || true
+          docker exec pilgrimage-target sh -c 'printf "HOME=%s XDG_CONFIG_HOME=%s\n" "$HOME" "$XDG_CONFIG_HOME"; find /root/.config /var/www/.config /.config -maxdepth 5 -type f -print 2>/dev/null || true' || true
 
       - name: Verify restart health
         if: success()
