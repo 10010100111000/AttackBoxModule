@@ -3,4 +3,4 @@ name=MariaDB 10.3.23 - CentOS 7
 baseurl=https://archive.mariadb.org/mariadb-10.3.23/yum/centos7-amd64/
 enabled=1
 gpgcheck=1
-gpgkey=https://yum.mariadb.org/RPM-GPG-KEY-MariaDB
+gpgkey=https://supplychain.mariadb.com/MariaDB-Server-GPG-KEY-2010
