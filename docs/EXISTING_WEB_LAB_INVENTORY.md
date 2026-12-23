@@ -11,12 +11,12 @@
 
 - **92 台 Lab**
 - **30 台统一 E2E 通过**
-- **56 台专用完整攻击链 CI 通过**
+- **55 台专用完整攻击链 CI 通过**
 - **6 台专用分段利用 E2E 通过**
-- **0 台待完成**
+- **1 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：92 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：91 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
@@ -24,7 +24,7 @@
 - **85 / 88 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **4 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **102 / 223 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **288 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
+- **286 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -130,12 +130,12 @@
 | Time | [Web-only full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049) | PHP → JRuby → Jackson readValue/writeValueAsString → Logback/H2 Getter side effect → pericles Web Flag；仅 Web Security，不制作 SSH/User/Root/systemd 阶段。 
 | CozyHosting | [PR #399 完整攻击链 E2E #140](https://github.com/10010100111000/AttackBoxModule/actions/runs/51293785154) | 独立目标与非 root 攻击端；三道累计 Challenge（YAML/Tag/Quiz 自动契约检查通过）、桌面/移动端浏览器、原版 13 张 JAR 图片、ECharts 后台、Actuator 会话接管、Web/User/Root 三枚 Flag、GET /logout 204、PostgreSQL/会话重启持久性均通过。最新验收提交 `0db779b8efff4449c76b218d4b5cebab8c8f5a77`；原版 /addhost 映射保留但不虚构 JAR 中不存在的模板。PR #399 已合并 main 并发布 GHCR：`ghcr.io/10010100111000/attackbox-labs:htb-cozyhosting-v1.0.0`；不可变标签 `htb-cozyhosting-sha-b3e270d06362`；digest `sha256:35a750a3e33057767bf4472d6c6e1eab398be6a7a8cea09d970092c3761ab754`。 |
 
-| Quackerjack | [Web → User → Root full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51303247304) | rConfig 3.9.4 on CentOS 7; all 23 menu routes, official default template blob hashes, template manager/default YAML, Snippets full-row read including the exact Web Flag, SQLi → admin credential → template RCE as apache → User → SUID find → Root, and anonymous FTP dead end passed. The image includes sudo and zip but gives Apache no NOPASSWD sudo grants, matching target-specific Quackerjack evidence. Additional original vulnerabilities are documented in source-lock.json but are not part of the canonical chain. |
 
 ## 其余 main Lab
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
+| Quackerjack | Web | `labs/quackerjack` | pending | 原版 rConfig 3.9.4 路径已修正为 CVE-2020-10879；历史 CI #27/#28 仅验证模板 RCE 与容器内 Flag 读取，不计为外部玩家完整链。 |
 
 
 
@@ -151,7 +151,7 @@
 
 ## 下一步
 
-**当前 catalog 共 90 台 Lab，90 台已有对应范围的 E2E 通过证据。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
+**当前 catalog 共 92 台 Lab，91 台已有对应范围的 E2E 通过证据。Quackerjack 的历史验收已降级为待完成，正在补齐原版 CVE-2020-10879 外部玩家路径。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
 
 ## Race 发布门槛
 
