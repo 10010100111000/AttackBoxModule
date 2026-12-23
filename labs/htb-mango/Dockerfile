@@ -57,6 +57,7 @@ COPY scripts/entrypoint.sh /usr/local/bin/mango-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/mango-healthcheck
 COPY flags/user.txt /home/admin/user.txt
 COPY flags/root.txt /root/root.txt
+COPY tests/jjs-identity.js /tmp/mango-jjs-identity.js
 
 RUN set -eux; \
     cd /var/www/staging; \
@@ -82,6 +83,11 @@ RUN set -eux; \
     test "$(stat -c '%s' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "10320"; \
     chown root:admin /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
     chmod 6754 /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
+    runuser -u mango -- jjs -scripting /tmp/mango-jjs-identity.js > /tmp/mango-jjs-identity.out; \
+    grep -qx 'euid=0' /tmp/mango-jjs-identity.out; \
+    grep -qx 'ruid=1000' /tmp/mango-jjs-identity.out; \
+    grep -qx 'egid=1001' /tmp/mango-jjs-identity.out; \
+    grep -qx 'rgid=1000' /tmp/mango-jjs-identity.out; \
     chown -R root:root /var/www/searchbase /var/www/staging; \
     find /var/www -type d -exec chmod 0755 {} +; \
     find /var/www -type f -exec chmod 0644 {} +; \
@@ -96,7 +102,7 @@ RUN set -eux; \
     php -r 'require "/var/www/staging/vendor/autoload.php"; new MongoDB\Client("mongodb://127.0.0.1:27017");'; \
     printf '%s\n' 'print("jjs-ready")' > /tmp/mango-jjs-smoke.js; \
     jjs -scripting /tmp/mango-jjs-smoke.js | grep -qx 'jjs-ready'; \
-    rm -f /tmp/mango-jjs-smoke.js
+    rm -f /tmp/mango-jjs-smoke.js /tmp/mango-jjs-identity.js /tmp/mango-jjs-identity.out
 
 EXPOSE 22 80 443
 
