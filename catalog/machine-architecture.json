@@ -725,6 +725,27 @@
       "resource_class": "high_estimate_unmeasured",
       "research_priority": 6,
       "source_scope_note": "Route Zero identifies Chatty as OffSec PG Practice, Intermediate Linux. The exact vulnerable Rocket.Chat build must be verified before any implementation; do not assume CVE-2021-22911 solely from the generic Rocket.Chat description."
+    },
+    {
+      "machine_id": "flink",
+      "platform": "offsec_pg_practice",
+      "classification": "apache_flink_standalone_jobmanager_taskmanager",
+      "confidence": "application_version_and_execution_context_confirmed_original_os_unconfirmed",
+      "os": "Ubuntu 22.04 Jammy reconstruction; original distribution not established",
+      "runtime": "Apache Flink 2.0.0 on Java 21",
+      "framework": "Apache Flink standalone cluster with native Web Dashboard and REST API",
+      "web_server": "Flink JobManager Dashboard / REST on TCP/8081",
+      "services": [
+        "Flink JobManager",
+        "Flink TaskManager",
+        "OpenSSH",
+        "sudo-authorized Flink CLI"
+      ],
+      "path_summary": "Unauthenticated Dashboard JAR submission invokes the uploaded main class in the david-owned JobManager process. The sudo-authorized ordinary Flink CLI invokes a second JAR main class in the root client process before submitting its pipeline to the david-owned cluster.",
+      "source_url": "https://medium.com/@ece.nicko23/proving-grounds-practice-flink-101dd04b46a4",
+      "secondary_source_url": "https://github.com/apache/flink/tree/release-2.0",
+      "reuse": "The upstream Flink 2.0.0 distribution and Java 21 runtime are reusable only for targets requiring this exact Flink/runtime combination. Keep the unauthenticated JobManager submission exposure, service identity and sudo policy Lab-specific; do not share the intentionally vulnerable configuration as a generic base.",
+      "source_scope_note": "The original VM disk and Linux distribution were not publicly established. Ubuntu Jammy is a reconstruction choice, not a recovered original OS."
     }
   ],
   "tag_role_reviews": {
