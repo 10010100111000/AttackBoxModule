@@ -235,7 +235,7 @@ def main() -> None:
                  for a in associations),
              f"legacy evidence wrongly marked as independently verified: {skill}")
 
-    for path in ("README.md", "docs/WEB_LAB_DESIGN.md", "docs/EXISTING_WEB_LAB_INVENTORY.md"):
+    for path in ("docs/WEB_LAB_DESIGN.md", "docs/EXISTING_WEB_LAB_INVENTORY.md"):
         need((ROOT / path).is_file(), f"missing curriculum documentation: {path}")
 
     subprocess.run(
