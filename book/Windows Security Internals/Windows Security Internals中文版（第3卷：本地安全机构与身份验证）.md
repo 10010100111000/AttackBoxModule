@@ -6773,45 +6773,74 @@ S4U2Self 的请求还包含用于声明目标用户身份的 padata。当前 MS-
 
 ##### 基于资源的委派
 
-基于资源的约束委派（Resource-Based Constrained Delegation，RBCD）从 Windows Server 2012 开始引入。它仍基于 S4U 协议扩展，但由目标资源账户定义允许代表用户向其认证的前端主体，改变了 KDC 对委派请求的信任判断位置及相关处理规则。委派判断与票据是否具有某一标志不是完全等价的问题。
+基于资源的约束委派（Resource-Based Constrained Delegation，RBCD）从 Windows Server 2012 开始引入。传统 KCD 将允许访问的后端 SPN 列表配置在前端服务账户上；RBCD 则把信任策略放到后端资源账户，由资源所有者决定哪些前端服务主体可以代表用户向该资源进行身份验证。两者使用的仍是 S4U2Proxy 票据交换，区别在于 KDC 从哪里读取委派策略。
 
-基于资源的委派由用户或计算机对象上的 `msDS-AllowedToActOnBehalfOfOtherIdentity` 属性控制。该属性保存一个安全描述符，其中包含被允许代表用户访问该资源的账户对应的 ACE。
+RBCD 由后端服务账户上的 `msDS-AllowedToActOnBehalfOfOtherIdentity` 属性控制。该属性保存一个安全描述符，其中的 ACE 指定获准代表用户访问该资源的前端服务主体。目标账户必须是实际拥有后端 SPN 的账户：如果 SPN 注册在服务用户账户上，就配置该用户对象；如果服务以 `Local System` 或 `Network Service` 运行，网络身份通常是后端计算机账户，就应配置该计算机对象。
 
-可以使用 PowerShell 的 `Set-ADUser` 或 `Set-ADComputer` 命令设置该属性，并通过 `PrincipalsAllowedToDelegateToAccount` 参数指定被允许的用户或计算机对象。代码清单 14-25 将 *GRAPHITE* 计算机账户添加到 *alice* 用户允许委派的主体列表中。
+可以使用 Active Directory PowerShell 的 `PrincipalsAllowedToDelegateToAccount` 参数配置该安全描述符。下面的示例中，前端服务账户为 *svc_web*，后端 SQL 服务账户为 *svc_sql*；后端 SPN 注册在 *svc_sql* 上。
 
 ~~~
-PS> Set-ADUser -Identity alice
--PrincipalsAllowedToDelegateToAccount (Get-ADComputer GRAPHITE)
-PS> Get-ADUser -Identity alice -Properties
-PrincipalsAllowedToDelegateToAccount |
-Select-Object PrincipalsAllowedToDelegateToAccount
+PS> Set-ADUser -Identity svc_sql `
+    -PrincipalsAllowedToDelegateToAccount (Get-ADUser svc_web)
+
+PS> Get-ADUser -Identity svc_sql -Properties PrincipalsAllowedToDelegateToAccount |
+    Select-Object PrincipalsAllowedToDelegateToAccount
 PrincipalsAllowedToDelegateToAccount
 ------------------------------------
-❶ {CN=GRAPHITE,CN=Computers,DC=mineral,DC=com}
+{CN=svc_web,CN=Users,DC=mineral,DC=local}
+
 PS> $name = "msDS-AllowedToActOnBehalfOfOtherIdentity"
-PS> (Get-ADUser -Identity alice -Properties $name)[$name] |
-ConvertTo-NtSecurityDescriptor | Format-NtSecurityDescriptor -Summary
+PS> (Get-ADUser -Identity svc_sql -Properties $name)[$name] |
+    ConvertTo-NtSecurityDescriptor | Format-NtSecurityDescriptor -Summary
 <Owner> : BUILTIN\Administrators
 <DACL>
-❷ MINERAL\GRAPHITE$: (Allowed)(None)(Full Access)
+MINERAL\svc_web: (Allowed)(None)(Full Access)
 ~~~
 
-*代码清单 14-25：在用户账户上设置基于资源的委派*
+*代码清单 14-25：在后端服务账户上设置基于资源的委派*
 
-这里的 *GRAPHITE* 是被信任的前端主体，*alice* 是提供目标服务的资源账户。该配置表达的是允许前端在适用策略下代表用户访问该资源，而不是将资源账户 alice 固定为被代表的用户。使用 `Get-ADUser` 查询时，可以看到目标账户的完整 DN❶。如果进一步提取该属性中的安全描述符并将其格式化，就会看到 DACL 中包含一条针对 *MINERAL\GRAPHITE$* SID 的 ACE❷。
+这里的 *svc_web* 是被允许代表用户访问后端的前端服务主体，*svc_sql* 是提供目标服务的资源账户。查询结果显示目标账户的 `PrincipalsAllowedToDelegateToAccount` 配置❶；进一步读取 `msDS-AllowedToActOnBehalfOfOtherIdentity` 并格式化后，可以看到 DACL 中针对 *MINERAL\svc_web* 的授权 ACE❷。该属性是安全描述符，不是 SPN 列表。配置者必须具有修改资源账户上该属性安全描述符的目录权限。
 
-从 S4U2self 转到 S4U2proxy 时，客户端主体不需要设置 `TrustedToAuthForDelegation` 标志。作为额外的控制机制，域控制器会在令牌中加入两个组 SID，以标记令牌的来源。表 14-2 列出了这两个 SID。
+RBCD 的资源端授权不要求前端账户必须设置 `TRUSTED_TO_AUTH_FOR_DELEGATION`；但这不表示 S4U2Proxy 可以忽略证据票据的 `FORWARDABLE` 标志。RBCD 与传统 KCD 的区别在于 KDC 使用资源账户上的安全描述符判断前端主体是否获准，而不是在于绕过当前 KDC 对证据票据的可转发性检查。
 
-| 名称 | SID | 描述 |
+###### 证据票据的 FORWARDABLE 条件
+
+S4U2Proxy 请求必须附带一张代表用户、面向前端服务自身的证据票据。当前 Windows KDC 的处理还要求这张证据票据带有 `FORWARDABLE` 标志。证据票据可以来自两个来源：
+
+- **第一跳使用 Kerberos**：客户端向前端服务提交 Kerberos 服务票据。该票据必须可转发；用户账户的禁止委派设置会影响 KDC 是否签发可转发票据。
+- **第一跳使用其他身份验证协议**：前端通过 S4U2Self 向 KDC 获取用户证据票据。KDC 是否在该票据上设置 `FORWARDABLE`，由前端服务账户的 `TRUSTED_TO_AUTH_FOR_DELEGATION` 标志控制。
+
+因此，RBCD 的资源端授权不以 `TRUSTED_TO_AUTH_FOR_DELEGATION` 为条件，但当 RBCD 使用 S4U2Self 进行协议转换时，现代 KDC 仍要求证据票据可转发。此时，前端服务账户需要该 UAC 标志才能取得可转发的 S4U2Self 票据。若前端直接使用客户端提供的可转发 Kerberos 服务票据，则不需要依靠该标志生成证据票据。
+
+历史上的 Windows RBCD 实现曾允许某些非可转发的 S4U2Self 票据进入资源端委派路径。CVE-2020-16996 更新为域控制器增加了 `NonForwardableDelegation` 强制检查；在更新后的 Windows Server 2012 及更高版本域控制器上，除非管理员显式禁用该检查，KDC 会拒绝非 `FORWARDABLE` 的 S4U2Proxy 证据票据，并返回 `KRB-ERR-BADOPTION` 与 `STATUS_ACCOUNT_RESTRICTION`。因此，不能把旧版 RBCD 的非可转发票据兼容行为当作当前通用规则。所有域控制器应保持一致更新和强制模式；具体版本与注册表兼容行为见《Active Directory》第2卷第10章及 [MS-SFU：Appendix A Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/a47e0084-d6c3-40ba-8c3c-f1eeb3d85ecf)。
+
+`AccountNotDelegated`（`USER_NOT_DELEGATED`）和 Protected Users 组成员资格仍然限制用户身份被委派。RBCD 的资源端 ACE 不会覆盖用户的禁止委派状态；在当前强制检查下，用户无法获得可用于 S4U2Proxy 的非可转发证据票据时，KDC 不会签发后端服务票据。
+
+###### PAC 中的身份断言与委派审计信息
+
+S4U 票据中的 PAC 不仅携带用户授权数据，还可以标记用户身份由谁提出。Windows 使用两个特殊 SID 表达身份断言来源：
+
+| SID | 名称 | 含义 |
 | --- | --- | --- |
-| 身份验证机构断言的身份 | S-1-18-1 | 通过身份验证生成的令牌。 |
-| 服务断言的身份 | S-1-18-2 | 通过 S4U 机制生成的令牌。 |
+| `S-1-18-1` | `AUTHENTICATION_AUTHORITY_ASSERTED_IDENTITY` | 身份由认证机构根据用户凭据验证结果进行断言。 |
+| `S-1-18-2` | `SERVICE_ASSERTED_IDENTITY` | 身份由服务主体通过 S4U 等机制代表用户进行断言。 |
 
-S-1-18-1 表示身份由认证机构基于客户端凭据的持有证明进行断言；S-1-18-2 表示身份由服务断言。区分的是身份断言来源，而不是简单判断是否出现过 S4U2proxy 消息。资源管理员可以在适用 ACL 中依据这些身份来源信息制定访问规则。
+在 S4U2Self 生成的用户服务票据中，KDC 不得在 PAC 的 `KERB_VALIDATION_INFO.ExtraSids` 中加入 `AUTHENTICATION_AUTHORITY_ASSERTED_IDENTITY`（`S-1-18-1`），并应加入 `SERVICE_ASSERTED_IDENTITY`（`S-1-18-2`）。这表示本次票据中的用户身份由服务主体提出，而不是用户在这次 Kerberos 请求中直接向 KDC 证明了自己的凭据。这两个 SID 表示身份断言来源，不是普通组成员关系，也不能单独用来判断是否已经执行 S4U2Proxy。
 
-委派一旦配置不当，就可能造成严重安全问题。尤其是在 S4U2self 与受约束委派结合使用时，服务可能代表域中的任意用户（包括特权用户）请求服务票据。为降低这一风险，可以在账户上设置 `AccountNotDelegated` UAC 标志，阻止该账户被用于委派。在图形界面中，这个选项称为“账户敏感且无法委派”。
+PAC 还可以包含 `S4U_DELEGATION_INFO` 结构，用于记录委派路径。它包含：
 
-可以使用域管理员账户在域控制器上运行以下 PowerShell 命令设置该标志：
+- `S4U2proxyTarget`：本次 S4U2Proxy 所指向的目标服务主体。
+- `S4UTransitedServices`：本次客户端身份在委派过程中经过的服务列表。
+
+这些信息有助于后端审计委派路径，也可以帮助服务判断当前票据是否由其他服务代表客户端取得。它们是 PAC 中的委派信息，不应被误认为用户的普通组成员关系。
+
+###### 委派的安全边界
+
+S4U2Self 和 S4U2Proxy 不是普通的服务登录功能。允许某个服务调用 S4U2Proxy，意味着该服务在 KDC 策略允许的范围内能够代表用户访问其他服务。Microsoft 的协议安全说明指出，允许调用 S4U2Proxy 的服务应当受到接近 KDC 级别的保护，并且只应授予行为经过充分验证、确实需要委派的服务。
+
+委派一旦配置不当，就可能造成严重安全问题。尤其是在 S4U2Self 与 S4U2Proxy 结合使用时，获得相应委派能力的前端服务可以代表用户请求后端服务票据。前端必须先可靠验证第一跳用户身份，并保护服务账户及其主机。用户账户上的 `AccountNotDelegated` UAC 标志（`USER_NOT_DELEGATED`）和 Protected Users 组成员资格用于阻止该用户身份被委派；它们设置在被代表的用户账户上，不是前端服务账户的委派配置。在图形界面中，`AccountNotDelegated` 对应“账户敏感，无法被委派”。
+
+可以使用域管理员账户在域控制器上运行以下 PowerShell 命令设置该标志。此处 *alice* 是第一跳的客户端用户；前端 HTTP 服务身份为 *svc_web*。
 
 ~~~
 PS> Set-ADUser -Identity alice -AccountNotDelegated $true
@@ -6841,12 +6870,11 @@ Realm           : MINERAL.LOCAL
 
 *代码清单 14-26：检查设置 AccountNotDelegated 后的票据标志*
 
-首先确认 *alice* 的 `AccountNotDelegated` 已设为 `TRUE`❶，然后为该用户请求服务票据。解密票据后，可以看到 `Forwardable` 标志已经不再出现❷。正如前面所述，如果没有 `Forwardable` 标志，TGS 就会拒绝根据现有服务票据签发新的服务票据，从而阻止委派。
+首先确认被代表的用户 *alice* 的 `AccountNotDelegated` 已设为 `TRUE`❶，然后以 Alice 的身份请求面向 `HTTP/graphite` 的服务票据。解密票据后，可以看到 `Forwardable` 标志已经不再出现❷。传统 KCD 无法使用这张非可转发票据执行 S4U2Proxy；当前启用 `NonForwardableDelegation` 强制检查的域控制器也会拒绝将它用于 RBCD。只有历史上未启用该强制检查的旧式 RBCD 行为，才曾允许特定非可转发证据票据继续进入资源端检查。
 
-如果你刚刚修改了 `AccountNotDelegated` 标志，建议先注销，再重新以该用户身份登录，以确保用户没有继续使用缓存的旧票据。
+如果刚刚修改了 `AccountNotDelegated` 标志，建议先注销，再重新以该用户身份登录，以确保用户没有继续使用缓存的旧票据。
 
 到目前为止，Kerberos 委派示例都需要为用户或计算机配置 SPN，以便 KDC 能够选择正确的共享密钥。还有一种不同的身份验证模式，允许用户在没有为用户配置 SPN 的情况下相互进行身份验证。下一节将介绍这种用户到用户的 Kerberos 身份验证。
-
 
 #### 补充原理：区分委派协议与信任模型
 
