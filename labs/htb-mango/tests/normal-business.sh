@@ -31,7 +31,7 @@ login_and_check() {
     if [[ "$expected" == "web-flag" ]]; then
         grep -Fq "$web_flag" "$tmp/$username.home"
     else
-        ! grep -q '$web_flag' "$tmp/$username.home"
+        ! grep -Fq "$web_flag" "$tmp/$username.home"
     fi
 }
 
