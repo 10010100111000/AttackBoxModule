@@ -9,8 +9,6 @@ on:
       - "labs/pc/**"
       - "challenges/pc-user/**"
       - "challenges/pc-root/**"
-      - "catalog/lab-images.json"
-      - "catalog/web-curriculum.json"
       - ".github/workflows/pc-e2e.yml"
   pull_request:
     branches:
@@ -19,8 +17,6 @@ on:
       - "labs/pc/**"
       - "challenges/pc-user/**"
       - "challenges/pc-root/**"
-      - "catalog/lab-images.json"
-      - "catalog/web-curriculum.json"
       - ".github/workflows/pc-e2e.yml"
   workflow_dispatch:
 
