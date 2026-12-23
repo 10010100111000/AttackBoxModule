@@ -8700,7 +8700,9 @@ mineral.local     BiDirectional
 
 第5章 介绍了安全描述符定义语言（SDDL）格式，该格式用于将安全描述符表示为字符串，并给出了一些Windows为已知SDDL SID支持的双字符别名的示例。虽然Microsoft记录了SDDL格式的SID，但并未提供单一资源来列出所有简短的SID别名字符串。唯一可用的资源是Windows SDK中的 *sddl.h* 头文件。该头文件定义了程序员可用于操作SDDL格式字符串的Windows API，并提供了简短SID别名字符串的列表。
 
-表 B-1 包含简短别名及其代表的名称和 SID。该表是 Windows 11（操作系统构建版本 22621）SDK 附带的 `sddl.h` 快照，不保证涵盖更新 SDK 新增的所有别名。某些别名只适用于域主体：名称字段中的 `DOMAIN` 应替换为目标域的 NetBIOS 名称；SID 字段中的 `DOMAIN_SID` 则应替换为该域 SID 中标识域的三个数字子颁发机构值，不能直接填入 DNS 域名。例如，若域 SID 为 `S-1-5-21-111-222-333`，则域管理员的 SID 为 `S-1-5-21-111-222-333-512`。
+表 B-1 包含简短别名及其代表的名称和 SID。该表是 Windows 11（操作系统构建版本 22621）SDK 附带的 `sddl.h` 快照，不保证涵盖更新 SDK 新增的所有别名。域主体名称字段中的 `DOMAIN` 应替换为目标域的 NetBIOS 名称；SID 字段中的 `DOMAIN_SID` 则应替换为相应账户域 SID 中标识该账户域的三个数字子颁发机构值，不能直接填入 DNS 域名。例如，若域 SID 为 `S-1-5-21-111-222-333`，则域管理员的 SID 为 `S-1-5-21-111-222-333-512`。
+
+`LA` 和 `LG` 分别表示本地管理员账户和本地来宾账户，其 RID 为 500 和 501。这里的“本地”是相对于 SID 前缀所代表的账户数据库而言：若前缀是计算机的本地 SAM SID，它们表示该计算机的本地账户；若前缀是域 SID，则表示该域的内置 Administrator 或 Guest 账户。它们不是 `BA`（Builtin Administrators 组）或 `BG`（Builtin Guests 组）。完整别名说明可参阅 [Microsoft：SID Strings](https://learn.microsoft.com/en-us/windows/win32/secauthz/sid-strings)。
 
 | SID 别名 | 名称                                                   | SDDL SID              |
 | :-------- | :----------------------------------------------------- | :-------------------- |
@@ -8736,8 +8738,8 @@ mineral.local     BiDirectional
 | IS        | BUILTIN\IIS_IUSRS                                      | S-1-5-32-568          |
 | IU        | NT AUTHORITY\交互式                                   | S-1-5-4               |
 | KA        | DOMAIN\密钥管理员                                       | S-1-5-21-DOMAIN_SID-526     |
-| LA        | DOMAIN\管理员                                           | S-1-5-21-DOMAIN_SID-500     |
-| LG        | DOMAIN\来宾                                             | S-1-5-21-DOMAIN_SID-501     |
+| LA        | 本地管理员账户                                           | S-1-5-21-DOMAIN_SID-500     |
+| LG        | 本地来宾账户                                             | S-1-5-21-DOMAIN_SID-501     |
 | LS        | NT AUTHORITY\本地服务                                 | S-1-5-19              |
 | LU        | BUILTIN\性能日志用户                                  | S-1-5-32-559          |
 | LW        | 强制标签\低强制级别                                   | S-1-16-4096           |
