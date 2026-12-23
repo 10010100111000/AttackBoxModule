@@ -338,9 +338,10 @@ grep -Fq 'END' <<<"$memcached_output"
 echo "PASS Memcached: text-protocol retrieval of both independent cache values"
 
 dav_options="$(curl --silent --show-error --dump-header - --output /dev/null -X OPTIONS "http://${HOST}/")"
-grep -Eiq '^DAV:[[:space:]]*1,2' <<<"$dav_options"
-grep -Eiq '^Allow:.*PROPFIND' <<<"$dav_options"
-grep -Eiq '^Allow:.*PUT' <<<"$dav_options"
+printf 'WebDAV OPTIONS response:\n%s\n' "$dav_options" >&2
+grep -Eiq '^DAV:[[:space:]]*1,2' <<<"$dav_options" || { echo "WebDAV OPTIONS response is missing DAV: 1,2." >&2; exit 1; }
+grep -Eiq '^Allow:.*PROPFIND' <<<"$dav_options" || { echo "WebDAV OPTIONS response is missing PROPFIND in Allow." >&2; exit 1; }
+grep -Eiq '^Allow:.*PUT' <<<"$dav_options" || { echo "WebDAV OPTIONS response is missing PUT in Allow." >&2; exit 1; }
 echo "PASS WebDAV: OPTIONS, DAV classes and allowed methods"
 
 dav_propfind_body='<?xml version="1.0"?><D:propfind xmlns:D="DAV:"><D:prop><D:displayname/><D:resourcetype/></D:prop></D:propfind>'
