@@ -44,7 +44,7 @@ esac
 mysql_root_password="$(docker exec "$container" cat /etc/pandora/mysql-root-password)"
 session_data_hex="$(docker exec -e MYSQL_PWD="$mysql_root_password" "$container" \
   mysql --protocol=socket -uroot -Nse \
-  "SELECT HEX(data) FROM pandora.tsessions_php WHERE id_session='$php_session_id'")"
+  "SELECT HEX(data) FROM pandora.tsessions_php WHERE id_session='$php_session_id'" | tr 'A-F' 'a-f')"
 case "$session_data_hex" in
   *69645f7573756172696f7c733a343a226d617474223b*) ;;
   *) echo 'SQLi cookie does not resolve to a serialized Matt session' >&2; exit 1 ;;
