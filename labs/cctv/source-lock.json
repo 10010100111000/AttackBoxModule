@@ -235,7 +235,24 @@
     "reproducibility_gaps": [
       "The Ubuntu 24.04 base image is tag-pinned but not digest-pinned; apt package revisions are not frozen.",
       "MotionEye Python dependencies and ZoneMinder Composer dependencies are resolved during build rather than locked to a committed dependency lockfile."
-    ]
+    ],
+    "flag_contract": {
+      "web": {
+        "location": "zm.Events.Notes where Events.Name='Archived maintenance review'",
+        "owner": "mysql",
+        "visibility": "archived event record"
+      },
+      "user": {
+        "path": "/home/sa_mark/user.txt",
+        "owner": "sa_mark:sa_mark",
+        "mode": "0600"
+      },
+      "root": {
+        "path": "/root/root.txt",
+        "owner": "root:root",
+        "mode": "0400"
+      }
+    }
   },
   "unresolved_before_g35": [
     "Confirm exact Ubuntu 24.04 package revisions for Apache and OpenSSH; public evidence establishes version families but not every package revision.",
