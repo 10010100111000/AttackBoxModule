@@ -1,0 +1,6 @@
+.git
+**/.git
+*.md
+flags/releases/
+tests/*
+!tests/jjs-identity.js
