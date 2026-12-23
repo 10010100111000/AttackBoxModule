@@ -9,12 +9,9 @@ tags:
 lab: pandora
 flag: TTP{pandora_root_742_8a6c1d3e9f2b7054}
 flags:
-  - name: Web
-    value: TTP{pandora_console_event_6d3a91b8e4c2750f}
-  - name: User
-    value: TTP{pandora_matt_742_3f9d0a6c7b2e1d85}
-  - name: Root
-    value: TTP{pandora_root_742_8a6c1d3e9f2b7054}
+  - TTP{pandora_console_event_6d3a91b8e4c2750f}
+  - TTP{pandora_matt_742_3f9d0a6c7b2e1d85}
+  - TTP{pandora_root_742_8a6c1d3e9f2b7054}
 ---
 
 # Pandora 从监控服务到 Root
