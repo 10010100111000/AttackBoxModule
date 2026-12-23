@@ -2153,10 +2153,10 @@
       "path": "labs/shoppy",
       "dockerfile": "labs/shoppy/Dockerfile",
       "status": "versioned",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:shoppy-v1.0.1",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shoppy-sha-a4d5a4914bf7",
-      "published_image_digest": "sha256:4eb63f0004bf7d16947034e2a03cabe5225836a34a5bd425ab81e5d03ad562e8",
-      "published_image_version": "1.0.1",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:shoppy-v1.0.2",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shoppy-sha-d212d7782126",
+      "published_image_digest": "sha256:00c5bfcffdd32f0a950c0b56938e19a93dc759f74e1bc0847fdd8928ec2e09a0",
+      "published_image_version": "1.0.2",
       "published_image_history": [
         {
           "image": "ghcr.io/10010100111000/attackbox-labs:shoppy-v1.0.0",
@@ -2165,11 +2165,19 @@
           "digest": "sha256:5708dde33697aa281d0c8a5e51f8a2baf6be79f4cd9ab98756f0295bb309b81d",
           "version": "1.0.0",
           "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51120944755"
+        },
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:shoppy-v1.0.1",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shoppy-sha-a4d5a4914bf7",
+          "commit": "a4d5a4914bf74ac290696dab949aedeb63a015a4",
+          "digest": "sha256:4eb63f0004bf7d16947034e2a03cabe5225836a34a5bd425ab81e5d03ad562e8",
+          "version": "1.0.1",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51127462518"
         }
       ],
       "image_migration_status": "pending",
-      "published_commit": "a4d5a4914bf74ac290696dab949aedeb63a015a4",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51127462518"
+      "published_commit": "d212d7782126e108513d19a36726e7c2d0ce8128",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51303376038"
     },
     {
       "slug": "flink",
