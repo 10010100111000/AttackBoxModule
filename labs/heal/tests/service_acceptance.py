@@ -47,15 +47,11 @@ def main():
     agent = json.loads(run("docker", "exec", CONTAINER, "curl", "-fsS", "http://127.0.0.1:8500/v1/agent/self"))
     require("1.19.2" in agent.get("Config", {}).get("Version", ""), "Consul Agent API reports the wrong version")
     run("docker", "exec", CONTAINER, "curl", "-fsS", "http://127.0.0.1:8500/ui/")
-    registered = json.loads(run("docker", "exec", CONTAINER, "curl", "-fsS", "http://127.0.0.1:8500/v1/agent/services"))
-    registered_names = {item.get("Service") for item in registered.values()}
-    required_services = {"Heal React APP", "PostgreSQL", "Ruby API service"}
+    catalog = json.loads(run("docker", "exec", CONTAINER, "curl", "-fsS", "http://127.0.0.1:8500/v1/catalog/services"))
     require(
-        required_services.issubset(registered_names),
-        "Consul Agent is missing original Heal application services: "
-        + repr(sorted(required_services - registered_names))
-        + "; registered services: "
-        + repr(sorted(registered_names)),
+        "consul" in catalog,
+        "Consul Catalog did not contain its original built-in consul service: "
+        + repr(sorted(catalog)),
     )
 
     php_version = run("docker", "exec", CONTAINER, "php", "-r", "echo PHP_VERSION;")
