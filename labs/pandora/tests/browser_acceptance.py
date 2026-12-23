@@ -7,7 +7,7 @@ WEB_FLAG = 'TTP{pandora_console_event_6d3a91b8e4c2750f}'
 
 def main() -> None:
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
+        browser = p.chromium.launch(headless=True, args=['--host-resolver-rules=MAP pandora.panda.ttp 127.0.0.1'])
         page = browser.new_page(viewport={'width': 1440, 'height': 1000})
         page.goto(BASE + '/', wait_until='domcontentloaded')
         assert page.locator('input[name="nick"]:visible').count() == 1, 'Pandora login user field missing'
