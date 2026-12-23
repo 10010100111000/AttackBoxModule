@@ -9,13 +9,11 @@ render() {
     expression="$2"
     output="$3"
 
-    cat > "$tmpdir/$name.tex" <<EOF
-\\documentclass{standalone}
-\\input{/var/www/latex/header}
-\\begin{document}
-\\$$expression\$
-\\end{document}
-EOF
+    {
+        printf '%s\n' '\documentclass{standalone}' '\input{/var/www/latex/header}' '\begin{document}'
+        printf '$%s$\n' "$expression"
+        printf '%s\n' '\end{document}'
+    } > "$tmpdir/$name.tex"
 
     pdflatex -interaction=nonstopmode -halt-on-error -output-directory="$tmpdir" "$tmpdir/$name.tex"
     test -s "$tmpdir/$name.pdf"
