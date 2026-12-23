@@ -1,0 +1,4 @@
+ubuntu=18.04
+architecture=amd64
+php_api=20170718
+mongodb_extension=1.6.0
