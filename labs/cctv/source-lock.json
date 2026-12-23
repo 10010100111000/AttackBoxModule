@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "lab": "cctv",
+  "source_machine": {
+    "platform": "Hack The Box",
+    "name": "CCTV",
+    "creator": "holdthefort",
+    "status": "retired",
+    "release_date": "2026-03-07",
+    "retirement_date": "2026-07-11",
+    "official_url": "https://www.hackthebox.com/machines/CCTV",
+    "primary_research": "https://0xdf.gitlab.io/2026/07/11/htb-cctv.html",
+    "operating_system": "Ubuntu 24.04.4 LTS",
+    "public_entrypoints": [
+      "tcp/22 OpenSSH 9.6p1",
+      "tcp/80 Apache httpd 2.4.58"
+    ],
+    "hostname": "cctv.htb"
+  },
+  "components": {
+    "apache": {
+      "observed_version": "2.4.58",
+      "source": "Ubuntu 24.04 archive",
+      "exact_package_revision": "not established by public evidence"
+    },
+    "zoneminder": {
+      "version": "1.37.63",
+      "repository": "https://github.com/ZoneMinder/zoneminder",
+      "ref": "1.37.63",
+      "commit": "a24fbe4574b42804167fc9686d7d96d8091c67f0",
+      "license": "GPL-2.0-only",
+      "vulnerable_component": "web/ajax/event.php",
+      "vulnerability": "CVE-2024-51482",
+      "affected_range": ">=1.37.0, <1.37.65",
+      "fixed_by_commit": "9e7d31841ed9678a7dd06869037686fc9925e59f",
+      "database": "MySQL 8.x; database zm",
+      "evidence": [
+        "https://github.com/ZoneMinder/zoneminder/security/advisories/GHSA-qm8h-3xvf-m7j3",
+        "https://github.com/ZoneMinder/zoneminder/commit/9e7d31841ed9678a7dd06869037686fc9925e59f"
+      ]
+    },
+    "motioneye": {
+      "version": "0.43.1b4",
+      "repository": "https://github.com/motioneye-project/motioneye",
+      "ref": "0.43.1b4",
+      "commit": "616a5b198f77f97a08f2f2b954dcb1c0428431fb",
+      "license": "GPL-3.0-only",
+      "vulnerability": "CVE-2025-60787",
+      "affected_range": "<0.43.1b5",
+      "fixed_version": "0.43.1b5",
+      "config": {
+        "listen": "127.0.0.1:8765",
+        "motion_control": "127.0.0.1:7999",
+        "admin_config_file": "/etc/motioneye/motion.conf",
+        "admin_config_mode": "0644"
+      },
+      "evidence": [
+        "https://github.com/advisories/GHSA-j945-qm58-4gjx",
+        "https://github.com/motioneye-project/motioneye/security/advisories/GHSA-rhgp-6wq6-9j67"
+      ]
+    },
+    "motion": {
+      "version": "4.7.1",
+      "repository": "https://github.com/Motion-Project/motion",
+      "ref": "release-4.7.1",
+      "commit": "04e4a05d71a534b88158fb2ae29481c83d526c5c",
+      "license": "GPL-2.0-only",
+      "official_ubuntu_artifact": "https://github.com/Motion-Project/motion/releases/download/release-4.7.1/noble_motion_4.7.1-1_amd64.deb",
+      "official_ubuntu_artifact_sha256": "c99cdf5ff06361092187e3ad7868ef0240d80a8e0638a89f9e3a0581566034cd",
+      "control_interface": "127.0.0.1:7999",
+      "control_interface_authentication": "none"
+    },
+    "openssh": {
+      "observed_version": "9.6p1 Ubuntu 3ubuntu13.14",
+      "exact_package_revision": "not established by public evidence"
+    },
+    "mysql": {
+      "observed_version": "MySQL 8.x",
+      "exact_package_revision": "not established by public evidence"
+    }
+  },
+  "original_attack_path": [
+    "SecureVision public website and Staff Login link to /zm/",
+    "ZoneMinder default admin login",
+    "Authenticated boolean-based SQL injection in event removetag tid parameter (CVE-2024-51482)",
+    "Dump zm.Users and recover mark's bcrypt password offline",
+    "SSH as mark",
+    "Use tcpdump with cap_net_raw to capture the cleartext custom management protocol on TCP/5000",
+    "Recover sa_mark's password from the authentication exchange and obtain the sa_mark account",
+    "SSH local forwarding to motionEye on 127.0.0.1:8765",
+    "Authenticate to motionEye as admin using the recovered credential",
+    "Bypass browser-only configuration validation and inject through image_file_name (CVE-2025-60787)",
+    "Motion runs as root, so the injected command executes as root"
+  ],
+  "preserved_unintended_paths": [
+    "The unauthenticated Motion web-control interface on 127.0.0.1:7999 exposes configuration operations and provides an alternate route to the Motion command-injection behavior.",
+    "The world-readable motionEye motion.conf exposes the admin password hash; this hash is accepted as a password by the original motionEye authentication flow."
+  ],
+  "original_network_topology": {
+    "host_is_vm": true,
+    "docker_bridge": "172.25.0.0/16",
+    "internal_protocol_peer": "172.25.0.10",
+    "host_protocol_listener": "tcp/5000",
+    "captured_interface_family": [
+      "docker bridge",
+      "veth",
+      "eth0",
+      "lo"
+    ],
+    "protocol": "custom plaintext authentication plus status and disk-info commands",
+    "evidence": "0xdf CCTV writeup, sections Shell as sa_mark / Capture"
+  },
+  "ttp_reconstruction": {
+    "target_runtime": "single Linux target container per Lab",
+    "public_ports": [
+      22,
+      80
+    ],
+    "single_container_adaptation": "Run the management-protocol client and listener as separate processes in the target container and exchange real TCP packets over loopback. tcpdump retains CAP_NET_RAW and captures the live exchange; do not ship a pre-generated PCAP or hardcode the recovered credential into player-visible files.",
+    "known_topology_difference": "The original Docker bridge and separate internal container cannot be reproduced by the current single-container target runtime without a platform capability change. The loopback transport preserves live packet-capture and plaintext-protocol learning but is not claimed to be a byte-for-byte bridge-topology reproduction.",
+    "no_container_escape": true,
+    "flags": "Use new TTP-owned values, never reuse HTB flags."
+  },
+  "unresolved_before_g35": [
+    "Pin the exact Ubuntu 24.04 package revision for ZoneMinder 1.37.63 or build the exact upstream tag from source; do not silently substitute a fixed version.",
+    "Confirm the ZoneMinder 1.37.63 build and database bootstrap on a clean Ubuntu 24.04 image.",
+    "Recreate the original SecureVision landing page and functional ZoneMinder pages, including normal monitoring workflows.",
+    "Recreate a real camera stream for motionEye and Motion, not a static mock page.",
+    "Recreate the custom TCP/5000 protocol client/server and verify tcpdump on loopback captures the live plaintext exchange.",
+    "Preserve the original motion.conf hash-login and unauthenticated Motion control interface as documented alternate paths.",
+    "Map each original service, route, user, permission, data object and exploit precondition to implementation and a real verification."
+  ]
+}
