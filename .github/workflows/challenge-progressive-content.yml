@@ -146,7 +146,7 @@ jobs:
                   ).strip()
 
           changed = subprocess.check_output(
-              ["git", "diff", "--name-only", "--diff-filter=ACMRT", f"{base}...{head}"],
+              ["git", "diff", "--name-only", "--diff-filter=ACMRTD", f"{base}...{head}"],
               text=True,
           ).splitlines()
 
