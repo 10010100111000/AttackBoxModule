@@ -110,7 +110,9 @@ RUN groupadd --gid 1000 mark \
  && chmod 0755 /opt/video /opt/video/backups \
  && chmod 0644 /opt/cctv/config/motion.conf \
  && chmod 0600 /opt/cctv/config/supervisord.conf \
- && chmod 0755 /opt/cctv/scripts/*.sh /opt/cctv/scripts/*.py \
+ && chmod 0700 /opt/cctv/scripts/entrypoint.sh /opt/cctv/scripts/mysql-runner.sh /opt/cctv/scripts/seed-motioneye.py \
+ && chmod 0600 /opt/cctv/scripts/seed-zone-minder.sql /opt/cctv/config/supervisord.conf \
+ && chmod 0755 /opt/cctv/scripts/healthcheck.sh \
  && setcap cap_net_raw=eip /usr/bin/tcpdump \
  && install -m 0644 /opt/cctv/config/securevision.conf /etc/apache2/sites-available/securevision.conf \
  && a2enmod cgi rewrite headers \
@@ -120,11 +122,11 @@ RUN groupadd --gid 1000 mark \
  && ln -sf /opt/cctv/config/sshd_config /etc/ssh/sshd_config \
  && install -m 0644 /opt/cctv/config/mediamtx.yml /etc/mediamtx.yml \
  && install -m 0600 /opt/cctv/config/supervisord.conf /etc/supervisor/conf.d/cctv.conf \
- && install -m 0755 /opt/cctv/scripts/entrypoint.sh /usr/local/sbin/cctv-entrypoint \
- && install -m 0755 /opt/cctv/scripts/mysql-runner.sh /usr/local/sbin/cctv-mysql-runner \
+ && install -m 0700 /opt/cctv/scripts/entrypoint.sh /usr/local/sbin/cctv-entrypoint \
+ && install -m 0700 /opt/cctv/scripts/mysql-runner.sh /usr/local/sbin/cctv-mysql-runner \
  && install -m 0755 /opt/cctv/scripts/healthcheck.sh /usr/local/sbin/cctv-healthcheck \
- && install -m 0644 /opt/cctv/scripts/seed-zone-minder.sql /opt/cctv/seed-zone-minder.sql \
- && install -m 0644 /opt/cctv/scripts/seed-motioneye.py /opt/cctv/seed-motioneye.py \
+ && install -m 0600 /opt/cctv/scripts/seed-zone-minder.sql /opt/cctv/seed-zone-minder.sql \
+ && install -m 0600 /opt/cctv/scripts/seed-motioneye.py /opt/cctv/seed-motioneye.py \
  && install -m 0644 /opt/cctv/scripts/protocol_server.py /opt/cctv/protocol_server.py \
  && install -m 0644 /opt/cctv/scripts/protocol_client.py /opt/cctv/protocol_client.py \
  && install -m 0644 /opt/cctv/scripts/http_404.py /opt/cctv/http_404.py \
@@ -138,7 +140,7 @@ RUN groupadd --gid 1000 mark \
 RUN printf 'upload_max_filesize=16M\npost_max_size=16M\nmax_file_uploads=20\ndate.timezone=UTC\n' > /etc/php/8.3/apache2/conf.d/99-cctv.ini \
  && printf 'upload_max_filesize=16M\npost_max_size=16M\ndate.timezone=UTC\n' > /etc/php/8.3/cli/conf.d/99-cctv.ini \
  && php -r 'echo PHP_VERSION, PHP_EOL;' \
- && /opt/cctv/securevision-staff-announcement.py /home/sa_mark/'SecureVision Staff Announcement.pdf' \
+ && python3 /opt/cctv/securevision-staff-announcement.py /home/sa_mark/'SecureVision Staff Announcement.pdf' \
  && chown sa_mark:sa_mark /home/sa_mark/'SecureVision Staff Announcement.pdf' \
  && chmod 0644 /home/sa_mark/'SecureVision Staff Announcement.pdf' \
  && chown mark:mark /home/mark/.ssh \
