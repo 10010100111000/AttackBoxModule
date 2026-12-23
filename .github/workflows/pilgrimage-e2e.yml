@@ -14,7 +14,13 @@ on:
       - ".github/workflows/pilgrimage-e2e.yml"
   pull_request:
     paths:
-      - "labs/pilgrimage/**"
+      - "labs/pilgrimage/Dockerfile"
+      - "labs/pilgrimage/.dockerignore"
+      - "labs/pilgrimage/config/**"
+      - "labs/pilgrimage/scripts/**"
+      - "labs/pilgrimage/schema.sql"
+      - "labs/pilgrimage/flags/**"
+      - "labs/pilgrimage/tests/**"
       - ".github/workflows/pilgrimage-e2e.yml"
   workflow_dispatch:
 
