@@ -34,12 +34,21 @@ if ! mysql --protocol=socket -uroot -Nse "SELECT 1 FROM information_schema.schem
     mysql --protocol=socket -uroot <<SQL
 CREATE DATABASE pandora CHARACTER SET utf8 COLLATE utf8_general_ci;
 CREATE USER 'pandora'@'localhost' IDENTIFIED BY '${DB_PASSWORD}';
+CREATE USER 'pandora'@'127.0.0.1' IDENTIFIED BY '${DB_PASSWORD}';
 GRANT ALL PRIVILEGES ON pandora.* TO 'pandora'@'localhost';
+GRANT ALL PRIVILEGES ON pandora.* TO 'pandora'@'127.0.0.1';
 FLUSH PRIVILEGES;
 SQL
     mysql --protocol=socket -uroot pandora < /opt/pandora-source/pandoradb.sql
     mysql --protocol=socket -uroot pandora < /opt/pandora-source/pandoradb_data.sql
     mysql --protocol=socket -uroot pandora < /opt/pandora-source/seed.sql
+fi
+
+if [ -f /etc/pandora/pandora_server.conf ]; then
+    sed -i -E "s/^dbuser .*/dbuser pandora/; s/^dbpass .*/dbpass ${DB_PASSWORD}/; s/^dbhost .*/dbhost 127.0.0.1/; s/^(networkserver|discoveryserver|pluginserver|predictionserver|wmiserver|webserver|inventoryserver|exportserver|eventserver|icmpserver|snmpserver|transactionalserver|syslogserver|wuxserver) .*/\\1 0/; s/^dataserver .*/dataserver 1/" /etc/pandora/pandora_server.conf
+    if ! grep -q '^servername ' /etc/pandora/pandora_server.conf; then printf '%s\\n' 'servername pandora' >> /etc/pandora/pandora_server.conf; fi
+    chown root:pandora /etc/pandora/pandora_server.conf
+    chmod 0640 /etc/pandora/pandora_server.conf
 fi
 
 if [ ! -s /var/www/pandora/pandora_console/include/config.php ]; then
@@ -71,6 +80,7 @@ printf 'matt:%s\n' "$MATT_PASSWORD" | chpasswd
 install -d -o matt -g matt -m 0700 /home/matt/.ssh
 
 /usr/sbin/sshd
+if [ -x /etc/init.d/pandora_server ]; then /etc/init.d/pandora_server start; fi
 /usr/sbin/snmpd -f -Lo -C -c /etc/snmp/snmpd.conf >/var/log/pandora/snmpd.log 2>&1 &
 /usr/local/bin/host_check -u daniel -p "$DANIEL_PASSWORD" >/var/log/pandora/host_check.log 2>&1 &
 
