@@ -8,6 +8,11 @@ test -s /var/www/latex/demo/fraction.png
 test -s /var/www/latex/demo/greek.png
 test -s /var/www/latex/demo/summ.png
 test -s /var/www/latex/demo/sqrt.png
+test "$(stat -c '%a %U:%G' /var/www/stats/files)" = "755 root:root"
+test "$(stat -c '%a %U:%G' /var/www/stats/files/load.png)" = "644 root:root"
+test "$(stat -c '%a %U:%G' /var/www/stats/files/network.png)" = "644 root:root"
+test -s /var/www/stats/files/load.png
+test ! -s /var/www/stats/files/network.png
 test "$(stat -c '%a %U:%G' /home/vdaisley/user.txt)" = "640 root:vdaisley"
 test "$(stat -c '%a %U:%G' /root/root.txt)" = "600 root:root"
 test "$(stat -c '%a %U:%G' /opt/gnuplot)" = "733 root:root"
@@ -24,6 +29,8 @@ grep -q 'ServerName topology.ttp' /etc/apache2/sites-enabled/topology.conf
 grep -q 'ServerName latex.topology.ttp' /etc/apache2/sites-enabled/topology.conf
 grep -q 'ServerName dev.topology.ttp' /etc/apache2/sites-enabled/topology.conf
 grep -q 'ServerName stats.topology.ttp' /etc/apache2/sites-enabled/topology.conf
+grep -q 'AuthName "Under construction"' /var/www/dev/.htaccess
+grep -q '<Directory /var/www/stats/files>' /etc/apache2/sites-enabled/topology.conf
 grep -Fq 'find "/opt/gnuplot" -name "*.plt" -exec gnuplot' /etc/cron.d/topology
 grep -q 'mmin +5 -mmin -300' /etc/cron.d/topology
 grep -q 'stripos($texinput, $filterstring)' /var/www/latex/equation.php

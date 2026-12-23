@@ -5,7 +5,7 @@ test -s /home/vdaisley/user.txt
 test -s /root/root.txt
 ssh-keygen -A >/dev/null 2>&1
 /usr/sbin/sshd -t
-cron
+(umask 022; cron)
 /usr/sbin/sshd -D -e &
 sshd_pid=$!
 apachectl -D FOREGROUND &

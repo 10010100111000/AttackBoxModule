@@ -45,7 +45,11 @@ RUN set -eux; chmod 0755 /usr/local/bin/build-topology-latex-demo; \
     chown -R www-data:www-data /var/www/latex/demo; \
     test -s /var/www/latex/example.png; test -s /var/www/latex/demo/fraction.png; \
     test -s /var/www/latex/demo/greek.png; test -s /var/www/latex/demo/summ.png; \
-    test -s /var/www/latex/demo/sqrt.png
+    test -s /var/www/latex/demo/sqrt.png; \
+    touch /var/www/stats/files/network.png; \
+    gnuplot /opt/gnuplot/loadplot.plt; \
+    chmod 0644 /var/www/stats/files/load.png /var/www/stats/files/network.png; \
+    test -s /var/www/stats/files/load.png
 
 EXPOSE 22 80
 HEALTHCHECK --interval=20s --timeout=8s --start-period=90s --retries=5 CMD ["/usr/local/bin/topology-healthcheck"]
