@@ -6042,11 +6042,13 @@ Cipher Text     :
 
 一旦收到 AP-REQ 消息，我们就需要对其进行解密。但到目前为止，我们在示例中加密所有票据时，使用的密钥都是从计算机密码派生出来的。虽然我们或许能够提取此密码用于解密操作，但这将需要大量额外的工作。那么，如何以最小的努力解密 AP-REQ 消息中的票据呢？
 
-一种方法是指定一个 SPN，使得 TGS 使用我们自己的密码。然后，我们可以根据我们控制的账户密码派生加密密钥来解密票据。您可以使用 `setspn` 工具或 `Set-ADUser` PowerShell 命令为用户账户添加 SPN。这需要以域管理员身份执行；否则，您将没有必要的 Active Directory 访问权限来进行配置。以下命令为 *alice* 用户添加 SPN `HTTP/graphite`：
+一种方法是指定一个 SPN，使得 TGS 使用我们自己的密码。然后，我们可以根据我们控制的账户密码派生加密密钥来解密票据。您可以使用 `setspn` 工具或 `Set-ADUser` PowerShell 命令为用户账户添加 SPN。这需要以域管理员身份执行；否则，您将没有必要的 Active Directory 访问权限来进行配置。以下命令创建专用服务账户 *svc_web*，并将 SPN `HTTP/graphite` 注册到该账户。客户端用户 *alice* 与承载 HTTP 服务 SPN 的服务账户由此分离：
 
 
 ```
-PS> Set-ADUser -Identity alice -ServicePrincipalNames @{Add="HTTP/graphite"}
+PS> $svcPassword = ConvertTo-SecureString "SvcWebPassw0rd" -AsPlainText -Force
+PS> New-ADUser -Name "svc_web" -SamAccountName "svc_web" -AccountPassword $svcPassword -Enabled $true
+PS> Set-ADUser -Identity svc_web -ServicePrincipalNames @{Add="HTTP/graphite"}
 ```
 
 
@@ -6106,7 +6108,7 @@ C0 12 36 B2 39 0B 9E 82 EE FD 6E 8E 57 E5 1C E1
 
 *代码清单 14-7：为 SPN 生成 RC4 Kerberos 密钥*
 
-请注意，您必须使用运行示例时所用用户账户的有效密码。
+请注意，必须使用 SPN 所属服务账户 *svc_web* 的有效密码生成票据解密密钥；本例使用 `SvcWebPassw0rd`。客户端身份仍由票据中的 Client Name 字段单独表示。
 
 生成 AES 密钥
 
@@ -6114,13 +6116,13 @@ C0 12 36 B2 39 0B 9E 82 EE FD 6E 8E 57 E5 1C E1
 
 然而，AES 密钥则是另一回事。AES 使用基于密码的密钥派生函数 2（PBKDFv2）算法，根据密码计算一个中间密钥，然后使用此密钥生成最终密钥。PBKDFv2 需要三个值来生成中间密钥：密码、一个使密钥更难暴力破解的盐值，以及生成算法应执行的迭代次数。
 
-默认情况下，该算法使用 4,096 次迭代，并通过将领域的大写形式与客户端名称连接来从主体名称派生盐值。例如，`alice@mineral.local` 将创建盐值 `MINERAL.LOCALalice`，而我们使用的 SPN `HOST/graphite@mineral.local` 将生成 `MINERAL.LOCALhostgraphite`。仅使用 SPN 来派生密钥将产生错误的结果，因此在调用 `Get-KerberosKey` 时，您应明确指定盐值，如下所示：
+默认情况下，该算法使用 4,096 次迭代，并通过将领域的大写形式与客户端名称连接来从主体名称派生盐值。例如，`svc_web@mineral.local` 将创建盐值 `MINERAL.LOCALsvc_web`，而我们使用的 SPN `HOST/graphite@mineral.local` 将生成 `MINERAL.LOCALhostgraphite`。仅使用 SPN 来派生密钥将产生错误的结果，因此在调用 `Get-KerberosKey` 时，您应明确指定盐值，如下所示：
 
 
 ```
-PS> $aes_key = Get-KerberosKey -Password "AlicePassw0rd"
+PS> $aes_key = Get-KerberosKey -Password "SvcWebPassw0rd"
 -KeyType AES256_CTS_HMAC_SHA1_96 -NameType SRV_INST
--Principal "HTTP/graphite@mineral.local" -Salt "MINERAL.LOCALalice"
+-Principal "HTTP/graphite@mineral.local" -Salt "MINERAL.LOCALsvc_web"
 PS> $aes_key.Key | Out-HexDump
 CF 30 3E 2D BB FA 29 1D EF 87 C1 79 B2 18 7A AD
 D3 38 77 27 51 C2 5E C3 C8 DD D8 01 CC AC 0A A9
@@ -6711,7 +6713,7 @@ PS> $spns = @{'msDS-AllowedToDelegateTo'=@('CIFS/graphite')}
 PS> Set-ADUser -Identity svc_web -Add $spns
 ~~~
 
-*代码清单 14-21：为 alice 账户添加 msDS-AllowedToDelegateTo 条目*
+*代码清单 14-21：为 svc_web 服务账户添加 msDS-AllowedToDelegateTo 条目*
 
 可以使用 `Get-ADUser` 或 `Get-ADComputer` 查询该 SPN 列表，如代码清单 14-22 所示。
 
@@ -6792,20 +6794,20 @@ KDC 验证前端服务 TGT 和证据票据后，依据适用委派策略检查�
 
 RBCD 由后端服务账户上的 `msDS-AllowedToActOnBehalfOfOtherIdentity` 属性控制。该属性保存一个安全描述符，其中的 ACE 指定获准代表用户访问该资源的前端服务主体。目标账户必须是实际拥有后端 SPN 的账户：如果 SPN 注册在服务用户账户上，就配置该用户对象；如果服务以 `Local System` 或 `Network Service` 运行，网络身份通常是后端计算机账户，就应配置该计算机对象。
 
-可以使用 Active Directory PowerShell 的 `PrincipalsAllowedToDelegateToAccount` 参数配置该安全描述符。下面的示例中，前端服务账户为 *svc_web*，后端 SQL 服务账户为 *svc_sql*；后端 SPN 注册在 *svc_sql* 上。
+可以使用 Active Directory PowerShell 的 `PrincipalsAllowedToDelegateToAccount` 参数配置该安全描述符。下面的示例中，前端服务账户为 *svc_web*，后端 SQL 服务运行在计算机 *TOPAZ* 上；其 SPN `MSSQL/topaz.mineral.local` 注册在计算机账户 *TOPAZ$* 上。
 
 ~~~
-PS> Set-ADUser -Identity svc_sql `
+PS> Set-ADComputer -Identity TOPAZ `
     -PrincipalsAllowedToDelegateToAccount (Get-ADUser svc_web)
 
-PS> Get-ADUser -Identity svc_sql -Properties PrincipalsAllowedToDelegateToAccount |
+PS> Get-ADComputer -Identity TOPAZ -Properties PrincipalsAllowedToDelegateToAccount |
     Select-Object PrincipalsAllowedToDelegateToAccount
 PrincipalsAllowedToDelegateToAccount
 ------------------------------------
 {CN=svc_web,CN=Users,DC=mineral,DC=local}
 
 PS> $name = "msDS-AllowedToActOnBehalfOfOtherIdentity"
-PS> (Get-ADUser -Identity svc_sql -Properties $name)[$name] |
+PS> (Get-ADComputer -Identity TOPAZ -Properties $name)[$name] |
     ConvertTo-NtSecurityDescriptor | Format-NtSecurityDescriptor -Summary
 <Owner> : BUILTIN\Administrators
 <DACL>
@@ -6814,7 +6816,7 @@ MINERAL\svc_web: (Allowed)(None)(Full Access)
 
 *代码清单 14-25：在后端服务账户上设置基于资源的委派*
 
-这里的 *svc_web* 是被允许代表用户访问后端的前端服务主体，*svc_sql* 是提供目标服务的资源账户。查询结果显示目标账户的 `PrincipalsAllowedToDelegateToAccount` 配置❶；进一步读取 `msDS-AllowedToActOnBehalfOfOtherIdentity` 并格式化后，可以看到 DACL 中针对 *MINERAL\svc_web* 的授权 ACE❷。该属性是安全描述符，不是 SPN 列表。配置者必须具有修改资源账户上该属性安全描述符的目录权限。
+这里的 *svc_web* 是被允许代表用户访问后端的前端服务主体，*TOPAZ$* 是提供 SQL 服务的资源计算机账户。查询结果显示目标账户的 `PrincipalsAllowedToDelegateToAccount` 配置❶；进一步读取 `msDS-AllowedToActOnBehalfOfOtherIdentity` 并格式化后，可以看到 DACL 中针对 *MINERAL\svc_web* 的授权 ACE❷。该属性是安全描述符，不是 SPN 列表。配置者必须具有修改资源账户上该属性安全描述符的目录权限。
 
 RBCD 的资源端授权不要求前端账户必须设置 `TRUSTED_TO_AUTH_FOR_DELEGATION`；但这不表示 S4U2Proxy 可以忽略证据票据的 `FORWARDABLE` 标志。RBCD 与传统 KCD 的区别在于 KDC 使用资源账户上的安全描述符判断前端主体是否获准，而不是在于绕过当前 KDC 对证据票据的可转发性检查。
 
