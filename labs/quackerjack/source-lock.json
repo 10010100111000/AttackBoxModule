@@ -134,5 +134,6 @@
     "https://www.exploit-db.com/exploits/48241",
     "https://www.rconfig.com/downloads/v3-release-notes",
     "https://github.com/rconfig/rconfig-v3/commit/20f4e3d87e84663d922b937842fddd9af1b68dd9"
-  ]
+  ],
+  "database_import_compatibility": "The upstream rconfig.sql disables FOREIGN_KEY_CHECKS at import start but restores it from an unset @OLD_FOREIGN_KEY_CHECKS variable. The image build normalizes only that restore expression to the literal value 1; the application schema and seed rows remain unchanged."
 }

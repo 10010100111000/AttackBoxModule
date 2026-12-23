@@ -21,7 +21,11 @@ if [ "$ready" -ne 1 ]; then
     exit 1
 fi
 
-sed 's/DATABASE_NAME/rconfig/g' /opt/quackerjack/rconfig.sql | mysql -uroot
+mysql -uroot -e "SET FOREIGN_KEY_CHECKS=0; SET FOREIGN_KEY_CHECKS=1;"
+sed \
+    -e 's/DATABASE_NAME/rconfig/g' \
+    -e 's/SET FOREIGN_KEY_CHECKS=IF(@OLD_FOREIGN_KEY_CHECKS IS NULL, 1, @OLD_FOREIGN_KEY_CHECKS)/SET FOREIGN_KEY_CHECKS=1/' \
+    /opt/quackerjack/rconfig.sql | mysql -uroot
 mysql -uroot -e "CREATE USER 'rconfig'@'localhost' IDENTIFIED BY 'rConfig!2026'; GRANT ALL PRIVILEGES ON rconfig.* TO 'rconfig'@'localhost'; FLUSH PRIVILEGES;"
 /opt/quackerjack/scripts/seed_flags.sh
 
