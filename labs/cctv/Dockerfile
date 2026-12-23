@@ -24,7 +24,7 @@ RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
       libapache2-mod-php8.3 libavcodec-dev libavdevice-dev libavformat-dev \
       libavutil-dev libswresample-dev libswscale-dev libbz2-dev \
       libcurl4-openssl-dev libjpeg-turbo8-dev libturbojpeg0-dev libpcre2-dev \
-      default-default-libmysqlclient-dev libgnutls28-dev libjwt-dev libpolkit-gobject-1-dev libv4l-dev libvlc-dev \
+      default-libmysqlclient-dev libgnutls28-dev libjwt-dev libpolkit-gobject-1-dev libv4l-dev libvlc-dev \
       libvlccore-dev libdate-manip-perl libdbd-mysql-perl \
       libphp-serialization-perl libsys-mmap-perl libwww-perl libdata-uuid-perl \
       libssl-dev libcrypt-eksblowfish-perl libdata-entropy-perl libvncserver-dev \
@@ -96,9 +96,10 @@ COPY flags/ /opt/cctv/flags/
 
 RUN groupadd --gid 1000 mark \
  && useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash mark \
+ && usermod -aG cdrom,dip,plugdev mark \
  && groupadd --gid 1001 sa_mark \
  && useradd --uid 1001 --gid 1001 --create-home --shell /bin/sh sa_mark \
- && groupadd --gid 1005 video \
+ && groupadd --gid 1005 video-service \
  && useradd --uid 1005 --gid 1005 --home-dir /opt/video --no-create-home --shell /usr/sbin/nologin video \
  && mkdir -p /run/sshd /run/zm /run/motioneye /var/run/mysqld \
       /var/log/zm /var/log/motioneye /var/cache/zoneminder \
@@ -106,7 +107,10 @@ RUN groupadd --gid 1000 mark \
       /var/tmp/zm /opt/video/backups /home/mark/.ssh \
  && chown -R mysql:mysql /var/lib/mysql /var/run/mysqld \
  && chown -R www-data:www-data /var/lib/zoneminder /var/cache/zoneminder /var/log/zm /run/zm \
- && chown -R video:video /opt/video \
+ && chown -R root:root /opt/video \
+ && install -d -o root -g root -m 0755 /opt/video/backups \
+ && install -o video -g video-service -m 0644 /dev/null /opt/video/backups/server.log \
+
  && chmod 0755 /opt/video /opt/video/backups \
  && chmod 0644 /opt/cctv/config/motion.conf \
  && chmod 0600 /opt/cctv/config/supervisord.conf \
