@@ -156,7 +156,48 @@ WHERE NOT EXISTS (
     SELECT 1 FROM tusuario_perfil
     WHERE id_usuario='daniel' AND id_perfil=1 AND id_grupo=0
 );
+
+INSERT INTO tusuario (
+    id_user, fullname, firstname, lastname, middlename, password,
+    comments, is_admin, language, timezone, block_size, id_skin,
+    disabled, section, data_section, not_login, metaconsole_access
+) VALUES (
+    'matt', 'Matt', 'Matt', 'Pandora', '',
+    MD5('${MATT_PASSWORD}'),
+    'Pandora monitoring operator account',
+    1, 'default', '', 20, 0, 0, 'Default', '', 0, 'advanced'
+)
+ON DUPLICATE KEY UPDATE
+    password=VALUES(password), is_admin=1, disabled=0, not_login=0;
+
+INSERT INTO tusuario_perfil (id_usuario, id_perfil, id_grupo, assigned_by, id_policy, tags)
+SELECT 'matt', 5, 0, 'admin', 0, ''
+WHERE NOT EXISTS (
+    SELECT 1 FROM tusuario_perfil
+    WHERE id_usuario='matt' AND id_perfil=5 AND id_grupo=0
+);
 SQL
+
+# Reconstruct the observed 53-row PHP session corpus with per-instance IDs.
+SESSION_MARKER=/var/lib/mysql/.ttp-pandora-sessions-0.1.0
+if [ ! -f "$SESSION_MARKER" ]; then
+    sessions_sql=$(mktemp)
+    {
+        for attempt in $(seq 1 31); do
+            session_id=$(openssl rand -hex 13)
+            printf "INSERT INTO tsessions_php (id_session, last_active, data) VALUES ('%s', UNIX_TIMESTAMP(), 'id_usuario|s:6:\\"daniel\\";');\\n" "$session_id"
+        done
+        for attempt in $(seq 1 21); do
+            session_id=$(openssl rand -hex 13)
+            printf "INSERT INTO tsessions_php (id_session, last_active, data) VALUES ('%s', UNIX_TIMESTAMP(), NULL);\\n" "$session_id"
+        done
+        matt_session_id=$(openssl rand -hex 13)
+        printf "INSERT INTO tsessions_php (id_session, last_active, data) VALUES ('%s', UNIX_TIMESTAMP(), 'id_usuario|s:4:\\"matt\\";alert_msg|a:0:{}new_chat|b:0;');\\n" "$matt_session_id"
+    } > "$sessions_sql"
+    mysql_root pandora < "$sessions_sql"
+    rm -f "$sessions_sql"
+    touch "$SESSION_MARKER"
+fi
 
 /usr/sbin/sshd
 if [ -x /etc/init.d/pandora_server ]; then /etc/init.d/pandora_server start; fi
