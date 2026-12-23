@@ -87,11 +87,11 @@ jobs:
       - name: Verify public landing page and login
         run: |
           set -euo pipefail
-          curl --max-time 10 -fsS http://127.0.0.1:18080/ | grep -F "Hosting that feels"
+          curl --max-time 10 -fsS http://127.0.0.1:18080/ | grep -F "We offer modern solutions for growing your business"
           curl --max-time 10 -fsS http://127.0.0.1:18080/login | grep -F 'name="username"'
-          curl --max-time 10 -fsS http://127.0.0.1:18080/webjars/bootstrap/5.3.3/dist/js/bootstrap.bundle.min.js -o /tmp/cozy-bootstrap.js
+          curl --max-time 10 -fsS http://127.0.0.1:18080/webjars/bootstrap/5.2.3/dist/js/bootstrap.bundle.min.js -o /tmp/cozy-bootstrap.js
           test "$(wc -c < /tmp/cozy-bootstrap.js)" -gt 10000
-          curl --max-time 10 -fsS http://127.0.0.1:18080/webjars/bootstrap/5.3.3/dist/css/bootstrap.min.css -o /tmp/cozy-bootstrap.css
+          curl --max-time 10 -fsS http://127.0.0.1:18080/webjars/bootstrap/5.2.3/dist/css/bootstrap.min.css -o /tmp/cozy-bootstrap.css
           curl --max-time 10 -fsS http://127.0.0.1:18080/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css -o /tmp/cozy-icons.css
           test "$(wc -c < /tmp/cozy-bootstrap.css)" -gt 10000
           test "$(wc -c < /tmp/cozy-icons.css)" -gt 10000
@@ -139,11 +139,13 @@ jobs:
           grep -q "spring.datasource.url" /tmp/cozy-env.json
           fetch_actuator mappings http://127.0.0.1:18080/actuator/mappings /tmp/cozy-mappings.json
           grep -q "/executessh" /tmp/cozy-mappings.json
+          grep -q '"/addhost"' /tmp/cozy-mappings.json
+          curl --max-time 10 -fsS http://127.0.0.1:18080/addhost | grep -F "Add Host"
           fetch_actuator sessions http://127.0.0.1:18080/actuator/sessions /tmp/cozy-sessions.json
           grep -q "kanderson" /tmp/cozy-sessions.json
           grep -q "UNAUTHORIZED" /tmp/cozy-sessions.json
           SESSION_ID="$(python3 -c 'import json; d=json.load(open("/tmp/cozy-sessions.json")); print(next(k for k,v in d.items() if v == "kanderson"))')"
-          curl --max-time 10 -fsS --cookie "JSESSIONID=$SESSION_ID" http://127.0.0.1:18080/admin | grep -F "patch-node-01"
+          curl --max-time 10 -fsS --cookie "JSESSIONID=$SESSION_ID" http://127.0.0.1:18080/admin | grep -F "TTP{cozyweb4r7m2q5xk}"
 
       - name: Verify the dashboard and database stay private
         run: |
@@ -153,7 +155,7 @@ jobs:
           test -z "$(docker port cozy-smoke 8080/tcp)"
           docker stats --no-stream cozy-smoke --format 'CozyHosting target memory={{.MemUsage}} pids={{.PIDs}}'
 
-      - name: Verify database, seeded session and host inventory survive restart
+      - name: Verify database, seeded session and maintenance record survive restart
         run: |
           set -euo pipefail
           docker restart cozy-smoke
@@ -171,7 +173,7 @@ jobs:
           fi
           curl --max-time 15 -fsS http://127.0.0.1:18080/actuator/sessions -o /tmp/cozy-sessions-after-restart.json
           SESSION_ID="$(python3 -c 'import json; d=json.load(open("/tmp/cozy-sessions-after-restart.json")); print(next(k for k,v in d.items() if v == "kanderson"))')"
-          curl --max-time 10 -fsS --cookie "JSESSIONID=$SESSION_ID" http://127.0.0.1:18080/admin | grep -F "patch-node-01"
+          curl --max-time 10 -fsS --cookie "JSESSIONID=$SESSION_ID" http://127.0.0.1:18080/admin | grep -F "TTP{cozyweb4r7m2q5xk}"
       - name: Diagnose smoke failure
         if: failure()
         run: |
