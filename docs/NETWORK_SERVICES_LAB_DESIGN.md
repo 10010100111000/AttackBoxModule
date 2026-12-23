@@ -1,6 +1,6 @@
 # Network Services / Footprinting Lab 设计基线
 
-> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP、IMAP、POP3、Redis、Memcached、rsync、TFTP 十四项多阶段扩展均已通过完整 E2E（TFTP CI #51273468283）；WebDAV 双集合与只读方法边界已通过完整 E2E（CI #51284488411）；SSH 多阶段扩展已通过完整 E2E（CI #51287223453）。Telnet 多阶段扩展正在验收。当前未合并 main、未发布镜像。
+> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP、IMAP、POP3、Redis、Memcached、rsync、TFTP 十四项多阶段扩展均已通过完整 E2E（TFTP CI #51273468283）；WebDAV 双集合与只读方法边界已通过完整 E2E（CI #51284488411）；SSH 多阶段扩展已通过完整 E2E（CI #51287223453）。Telnet 多阶段扩展正在验收；RADIUS 多阶段扩展已进入实现。当前未合并 main、未发布镜像。
 > 暂定 Lab slug：`footprinting`
 > 目标分支：`feat/enterprise-footprinting`
 
@@ -592,7 +592,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | Telnet | Telnet/TCP | IAC 协商、Hydra 凭据审计、明文认证抓包、失败响应、只读维护文件 | 多阶段实现中，E2E 待验收 |
 | RSH | RSH/TCP | support 账户 Home 文件内容 | 通过 |
 | Finger | Finger/TCP | operator 用户资料响应 | 通过 |
-| RADIUS | RADIUS/UDP | Access-Accept 中的 Reply-Message | 通过 |
+| RADIUS | RADIUS/UDP | shared secret 与用户口令区分、Access-Accept/Reject、Reply-Message、Filter-Id、Session-Timeout | 多阶段实现中，E2E 待验收 |
 | IRC | IRC/TCP | MOTD 公告内容 | 通过 |
 
 基础服务版本的最新完整协议 E2E：21 项全部通过，运行对应提交为 `5638a97255e77de2edfe851a3d05a70ffaffeae4`。FTP 已扩展为双 Flag 多阶段路径，当前正在重新验收，不能沿用旧 E2E 结果作为扩展路径通过证据。前一轮默认资源限制（512 MB / 1 CPU / 256 PIDs）测得约 293 MiB 内存、0.16% CPU、130 PIDs。
@@ -709,7 +709,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 | Telnet | Nmap 服务识别、IAC 协商、Hydra 有限口令审计、Login incorrect、tcpdump 明文凭据捕获、只读文件读取 | 多阶段实现中，E2E 待验收 | 比较 Telnet 与 SSH 的会话保护差异；确认认证失败、真实明文口令载荷和登录后的文件/目录权限 |
 | RSH | 基于 .rhosts 信任执行远程命令 | 有特色但缺解释 | 远端/本地用户名映射、来源主机信任、保留源端口、.rhosts 权限与信任范围；区分 RSH 与 SSH，不把 rlogin/rexec 当作已实现功能 |
 | Finger | 用户列表与单用户资料查询 | 基础路径有了 | 短格式/详细查询、用户存在与不存在的响应差异、公开资料泄露边界；理解 Finger 查询格式 |
-| RADIUS | PAP Access-Request、Access-Accept、Reply-Message | 有认证主线但缺负向路径 | 正确/错误用户凭据对应的 Accept/Reject、客户端共享密钥与用户密码的区别、属性解析、UDP 请求/响应；不要把共享密钥当成用户密码 |
+| RADIUS | PAP Access-Request、Access-Accept/Reject、shared secret 与用户凭据区分、Reply-Message、Service-Type、Filter-Id、Session-Timeout | 多阶段实现中，E2E 待验收 | 正确/错误用户凭据、未知账户、错误客户端共享密钥的响应边界；解析响应属性并理解 UDP 认证流程 |
 | IRC | NICK/USER 注册、读取 MOTD | 仅为入门 | PING/PONG、LIST、JOIN、WHO/WHOIS、TOPIC；建议加入一个真实公开频道和 Topic，再决定是否将频道枚举纳入 Flag 路径 |
 
 ### 优先补充顺序
@@ -926,7 +926,13 @@ Telnet 继续使用 Debian Bookworm 的 inetutils `telnetd`，由 `openbsd-inetd
 
 成功登录后，E2E 通过 `tcpdump` 在隔离攻击容器的网络接口抓取 TCP 23 会话，直接检查载荷中是否出现账户名与口令，证明 Telnet 认证信息未加密传输。维护记录保留在 `/home/pi/telnet-note.txt`；Home 目录和文件分别由 `root:pi` 所有、权限 `0750` 与 `0440`。账户能够进入 Home 并读取 Flag，但不能修改记录或在 Home 中创建文件。Challenge 增加 6 个协议/认证/权限 Question，保留原有 Telnet Flag；Flag 已存在于 Manifest `1.4.0`，本次不变更 Flag 值。
 
+### RADIUS 多阶段练习（第十八项实现，E2E 待验收）
+
+RADIUS 继续使用 Debian Bookworm FreeRADIUS 3.2，独立监听 UDP 1812 Authentication；不开放 UDP 1813 Accounting。演练资料明确给出测试 NAS 客户端共享密钥 `testing123`，将它与 `guest` 用户的口令 `password` 分开考察。攻击端使用 radclient 对有限字典提交 PAP Access-Request，确认正确用户口令返回 Access-Accept，错误口令与未知用户返回 Access-Reject；错误客户端共享密钥不得得到可验证的响应。
+
+成功响应保留原有 Reply-Message Flag，并新增 Service-Type、Filter-Id 与 Session-Timeout 属性。E2E 检查完整响应属性，Challenge 增加 7 个协议/认证/属性 Question 和原有 1 枚 Flag，不新增跨服务依赖；Flag 值不变。
+
 ### 实施顺序
 
-FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP/IMAP/POP3、Redis、Memcached、rsync、TFTP、WebDAV 与 SSH 多阶段样板均已通过完整 E2E。Telnet 多阶段扩展正在验收；通过后继续 RADIUS、RSH、Finger、IRC 的协议深度补充。每一批先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
+FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP/IMAP/POP3、Redis、Memcached、rsync、TFTP、WebDAV 与 SSH 多阶段样板均已通过完整 E2E。Telnet 多阶段扩展正在验收；RADIUS 多阶段扩展已实现并待验收，之后继续 RSH、Finger、IRC 的协议深度补充。每一批先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
 

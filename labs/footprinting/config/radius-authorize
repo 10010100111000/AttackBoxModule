@@ -1,3 +1,5 @@
 guest Cleartext-Password := "password"
     Reply-Message := "TTP{footprinting_radius_6b20d4}",
-    Service-Type := Login-User
+    Service-Type := Login-User,
+    Filter-Id := "northstar-limited",
+    Session-Timeout := 900
