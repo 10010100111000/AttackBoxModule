@@ -8,7 +8,7 @@ RUN set -eux; \
   printf '%s\n' \
     'deb [check-valid-until=no] http://archive.debian.org/debian bullseye main' \
     'deb [check-valid-until=no] http://archive.debian.org/debian bullseye-updates main' \
-    'deb [check-valid-until=no] http://archive.debian.org/debian-security bullseye-security updates/main' \
+    'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20260831T000000Z bullseye-security main' \
     > /etc/apt/sources.list; \
   echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99snapshot; \
   apt-get update; \
