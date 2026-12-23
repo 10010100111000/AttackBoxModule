@@ -7285,7 +7285,7 @@ PS> $buf = New-LsaSecurityBuffer -Type Data -Byte @(0, 1, 2, 3) -ReadOnly
 ```
 
 
-不同安全包对只读缓冲区的处理方式并不完全相同。在本书所用 Windows NTLM 与 Kerberos 安全包的实验中，NTLM 对只读缓冲区的签名处理并不严格区分这两个标志；Kerberos 则使用 `SECBUFFER_READONLY_WITH_CHECKSUM` 明确指定需要纳入校验和的只读数据。这是安全包实现行为，不应将其推广为所有 SSP 或所有 Windows 版本的统一规则。实际编写应用时，应遵循所选安全包的文档和对应协议要求。
+不同安全包对只读缓冲区的处理方式并不完全相同。在本书所用 Windows NTLM 与 Kerberos 安全包的实验中，NTLM 对只读缓冲区的签名处理并不严格区分这两个标志；Kerberos 则使用 `SECBUFFER_READONLY_WITH_CHECKSUM` 明确指定需要纳入校验和的只读数据。这是安全包实现行为，不应将其推广为所有 SSP 或所有 Windows 版本的统一规则。实际编写应用时，应遵循所选安全包的文档和对应协议要求。缓冲区类型及属性标志的定义见 [Microsoft：SecBuffer structure](https://learn.microsoft.com/en-us/windows/win32/api/sspi/ns-sspi-secbuffer)。
 
 #### 将缓冲区与身份验证上下文一起使用
 
@@ -7391,7 +7391,7 @@ Version: 10.0.18362.15
 
 受支持的协议列表之后，是一个身份验证令牌❹。本例中，客户端发送的是初始的 NTLM NEGOTIATE 令牌。
 
-服务器认证上下文根据本机策略和自身可用的凭据，从客户端提出的机制中选择可接受的机制。SPNEGO 的机制列表顺序表达发起方偏好；接受方的选择策略则由具体实现决定。若接受方选择的机制不是发起方首选项，且所选机制支持完整性保护，SPNEGO 可能还需要通过 `mechListMIC` 保护初始机制列表，避免协商过程被篡改。选定机制后，服务器在响应中通过 `supportedMech` 告知客户端选择结果，并继续交换该机制所需的认证令牌。代码清单 15-4 展示服务器如何响应客户端请求。
+服务器认证上下文根据本机策略和自身可用的凭据，从客户端提出的机制中选择可接受的机制。SPNEGO 的机制列表顺序表达发起方偏好；接受方的选择策略则由具体实现决定。若接受方选择的机制不是发起方首选项，且所选机制支持完整性保护，SPNEGO 可能还需要通过 `mechListMIC` 保护初始机制列表，避免协商过程被篡改。选定机制后，服务器在响应中通过 `supportedMech` 告知客户端选择结果，并继续交换该机制所需的认证令牌。协商状态和机制列表完整性保护见 [RFC 4178：The GSS-API Negotiation Mechanism](https://www.rfc-editor.org/rfc/rfc4178.html)；Windows 的协议选择策略见 [Microsoft：Negotiate SSP](https://learn.microsoft.com/en-us/windows/win32/secauthn/microsoft-negotiate)。代码清单 15-4 展示服务器如何响应客户端请求。
 
 
 
