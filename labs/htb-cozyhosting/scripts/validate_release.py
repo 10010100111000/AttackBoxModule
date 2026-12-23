@@ -86,6 +86,8 @@ def main() -> None:
         raise SystemExit("/addhost must remain a view route; maintenance is handled by /executessh")
     if '@GetMapping("/logout")' not in app_source or 'session.invalidate()' not in app_source:
         raise SystemExit("GET /logout must invalidate the current session")
+    if "ResponseEntity.noContent().build()" not in app_source:
+        raise SystemExit("GET /logout must preserve the original HTTP 204 response")
 
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
     if "--uid 1003 --gid 1003" not in dockerfile:
