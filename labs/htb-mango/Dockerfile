@@ -1,0 +1,97 @@
+FROM ubuntu:18.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV COMPOSER_ALLOW_SUPERUSER=1
+ENV COMPOSER_HOME=/tmp/composer
+
+RUN sed -ri 's#http://(archive|security).ubuntu.com/ubuntu/?#http://old-releases.ubuntu.com/ubuntu/#g' /etc/apt/sources.list \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends \
+      apache2 \
+      libapache2-mod-php7.2 \
+      php7.2-cli \
+      php7.2-dev \
+      php-pear \
+      mongodb-server \
+      mongodb-clients \
+      openssh-server \
+      openjdk-11-jre-headless=11.0.2+9-3ubuntu1~18.04.3 \
+      build-essential \
+      autoconf \
+      pkg-config \
+      libssl-dev \
+      libsasl2-dev \
+      curl \
+      ca-certificates \
+      openssl \
+ && pecl install mongodb-1.6.0 \
+ && printf '%s\n' 'extension=mongodb.so' > /etc/php/7.2/mods-available/mongodb.ini \
+ && phpenmod mongodb \
+ && curl -fsSL https://getcomposer.org/download/2.2.24/composer.phar -o /usr/local/bin/composer \
+ && chmod 0755 /usr/local/bin/composer \
+ && rm -rf /var/lib/apt/lists/* /tmp/pear /tmp/composer
+
+RUN groupadd --gid 1000 mango \
+ && groupadd --gid 1001 admin \
+ && sed -ri 's/^UID_MAX[[:space:]]+.*/UID_MAX 4294967295/' /etc/login.defs \
+ && sed -ri 's/^GID_MAX[[:space:]]+.*/GID_MAX 4294967295/' /etc/login.defs \
+ && useradd --uid 1000 --gid 1000 --create-home --home-dir /home/mango --shell /bin/bash mango \
+ && useradd --uid 4000000000 --gid 1001 --groups 1001 --create-home --home-dir /home/admin --shell /bin/bash admin \
+ && printf '%s\n' 'mango:h3mXK8RhU~f{]f5H' 'admin:t9KcS3>!0B#2' | chpasswd \
+ && install -d -o mango -g mango -m 0750 /home/mango \
+ && install -d -o admin -g admin -m 0750 /home/admin \
+ && install -d -o root -g root -m 0700 /root/.ssh \
+ && install -d -m 0755 /run/sshd /run/apache2 /var/log/mongodb /var/lib/mongodb
+
+COPY app/staging/ /var/www/staging/
+COPY app/searchbase/ /var/www/searchbase/
+COPY config/000-default.conf /etc/apache2/sites-available/000-default.conf
+COPY config/001-staging-order.conf /etc/apache2/sites-available/001-staging-order.conf
+COPY config/default-ssl.conf /etc/apache2/sites-available/default-ssl.conf
+COPY config/mongod.conf /etc/mongodb.conf
+COPY config/sshd_config /etc/ssh/sshd_config
+COPY database/seed.js /opt/mango/seed.js
+COPY scripts/entrypoint.sh /usr/local/bin/mango-entrypoint
+COPY scripts/healthcheck.sh /usr/local/bin/mango-healthcheck
+COPY flags/user.txt /home/admin/user.txt
+COPY flags/root.txt /root/root.txt
+
+RUN set -eux; \
+    cd /var/www/staging; \
+    composer install --no-dev --prefer-dist --no-interaction --no-progress; \
+    a2enmod ssl; \
+    a2ensite 000-default 001-staging-order default-ssl; \
+    openssl req -x509 -nodes -newkey rsa:2048 -days 3650 \
+      -keyout /etc/ssl/private/mango.key \
+      -out /etc/ssl/certs/mango.crt \
+      -subj '/C=IN/O=Mango Prv Ltd./CN=staging-order.mango.ttp/emailAddress=admin@mango.ttp'; \
+    chmod 0600 /etc/ssl/private/mango.key; \
+    ssh-keygen -A; \
+    printf '%s\n' 'show dbs' 'use mango' 'show collections' 'db.users.find({})' > /home/mango/.dbshell; \
+    printf '%s\n' 'jjs' 'var FileWriter = Java.type("java.io.FileWriter");' > /home/admin/.jjs.history; \
+    chown mango:mango /home/mango/.dbshell; \
+    chown admin:admin /home/admin/.jjs.history; \
+    chmod 0644 /home/mango/.dbshell /home/admin/.jjs.history; \
+    chown admin:admin /home/admin/user.txt; \
+    chmod 0600 /home/admin/user.txt; \
+    chown root:root /root/root.txt; \
+    chmod 0600 /root/root.txt; \
+    test -x /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
+    chown root:admin /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
+    chmod 6754 /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
+    ln -sf /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs /usr/local/bin/jjs; \
+    chown -R root:root /var/www/searchbase; \
+    chown -R root:root /var/www/staging; \
+    find /var/www -type d -exec chmod 0755 {} +; \
+    find /var/www -type f -exec chmod 0644 {} +; \
+    chmod 0755 /usr/local/bin/mango-entrypoint /usr/local/bin/mango-healthcheck; \
+    chmod 0755 /var/www/staging/index.php /var/www/staging/home.php; \
+    apache2ctl configtest; \
+    php -m | grep -qi mongodb; \
+    jjs -scripting -e 'print("jjs-ready")' | grep -qx 'jjs-ready'
+
+EXPOSE 22 80 443
+
+HEALTHCHECK --interval=15s --timeout=10s --start-period=35s --retries=5 CMD ["/usr/local/bin/mango-healthcheck"]
+
+CMD ["/usr/local/bin/mango-entrypoint"]
