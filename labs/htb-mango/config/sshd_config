@@ -7,8 +7,8 @@ HostKey /etc/ssh/ssh_host_rsa_key
 PermitRootLogin prohibit-password
 PubkeyAuthentication yes
 PasswordAuthentication yes
-KbdInteractiveAuthentication no
-UsePAM no
+ChallengeResponseAuthentication no
+UsePAM yes
 X11Forwarding no
 PrintMotd no
 AllowUsers mango root
