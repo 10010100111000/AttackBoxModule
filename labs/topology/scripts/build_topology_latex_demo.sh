@@ -13,12 +13,14 @@ render() {
 \\documentclass{standalone}
 \\input{/var/www/latex/header}
 \\begin{document}
-$expression
+\\$$expression\$
 \\end{document}
 EOF
 
-    pdflatex -interaction=nonstopmode -halt-on-error -output-directory="$tmpdir" "$tmpdir/$name.tex" >/dev/null 2>&1
-    convert -density 300 "$tmpdir/$name.pdf" -trim +repage "$output" >/dev/null 2>&1
+    pdflatex -interaction=nonstopmode -halt-on-error -output-directory="$tmpdir" "$tmpdir/$name.tex"
+    test -s "$tmpdir/$name.pdf"
+    convert -density 300 "$tmpdir/$name.pdf" -trim +repage "$output"
+    test -s "$output"
 }
 
 mkdir -p /var/www/latex/demo

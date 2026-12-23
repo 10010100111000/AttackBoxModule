@@ -39,7 +39,7 @@ RUN set -eux; \
     chmod 0755 /usr/local/bin/topology-entrypoint /usr/local/bin/topology-healthcheck; \
     a2ensite topology; apache2ctl configtest; php -l /var/www/latex/equation.php; \
     test -x /usr/bin/pdflatex; test -x /usr/bin/gnuplot; test -x /usr/bin/convert; test -x /usr/sbin/sshd
-RUN chmod 0755 /usr/local/bin/build-topology-latex-demo; \
+RUN set -eux; chmod 0755 /usr/local/bin/build-topology-latex-demo; \
     /usr/local/bin/build-topology-latex-demo; \
     chown www-data:www-data /var/www/latex/example.png; \
     chown -R www-data:www-data /var/www/latex/demo; \
