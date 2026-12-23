@@ -37,7 +37,7 @@ fi
 RPCBIND_PID=$!
 /usr/sbin/smbd -F -s /etc/samba/smb.conf &
 SMBD_PID=$!
-/usr/sbin/vsftpd /etc/vsftpd/vsftpd.conf &
+/usr/sbin/vsftpd /etc/vsftpd/vsftpd.conf >/var/log/vsftpd-startup.log 2>&1 &
 VSFTPD_PID=$!
 /usr/sbin/sshd -D -e &
 SSHD_PID=$!
@@ -87,7 +87,7 @@ while true; do
             echo "Quackerjack service exited unexpectedly: $name (pid $pid)" >&2
             case "$name" in
                 MariaDB) tail -100 /var/log/mariadb/mariadb.log || true ;;
-                smbd) tail -100 /var/log/samba/log.smbd || true ;;
+                smbd) tail -100 /var/log/samba/log.smbd || true ;;\n                vsftpd) tail -100 /var/log/vsftpd-startup.log || true ;;
                 httpd) tail -100 /var/log/httpd/quackerjack-error.log || true ;;
             esac
             exit 1
