@@ -16,7 +16,7 @@ RUN set -eux; \
     git -C /src checkout -B master FETCH_HEAD; \
     test "$(git -C /src rev-parse HEAD)" = "e1a40beebc7035212efdcb15476f9c994e3634a7"; \
     git -C /src remote remove origin; \
-    sed -i 's/pilgrimage[.]htb/pilgrimage.ttp/g' /src/index.php; \
+    sed -i 's@http://pilgrimage[.]htb/@http://pilgrimage.ttp/@g' /src/index.php; \
     sed -i 's@header("Location: /?message=Image shrink failed\&status=fail");@error_log("Bulletproof upload rejected: " . $image->getError()); header("Location: /?message=Image shrink failed\&status=fail");@' /src/index.php; \
     git -C /src config user.name "TTP Lab Builder"; \
     git -C /src config user.email "labs@trytopwn.com"; \
