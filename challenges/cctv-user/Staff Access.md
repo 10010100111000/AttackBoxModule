@@ -1,5 +1,5 @@
 ---
-category: Linux Privilege Escalation
+category: Network Services
 level: medium
 lab: cctv
 summary: SecureVision's monitoring service exchanges maintenance information with an internal workstation. Reconstruct the operator's access and retrieve the account's protected file.
