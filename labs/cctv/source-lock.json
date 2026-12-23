@@ -204,6 +204,26 @@
       "tag": "Migration Review",
       "event_tag_rows": 2,
       "purpose": "Keep the original removetag endpoint's normal UI path functional and leave a row available after a single tag-removal request; the Web Flag remains in a separate archived event."
+    },
+    "seeded_accounts": {
+      "admin": {
+        "username": "admin",
+        "password": "admin",
+        "bcrypt": "$2y$10$cmytVWFRnt1XfqsItsJRVe/ApxWxcIFQcURnm5N.rhlULwM0jrtbm",
+        "source": "public HTB CCTV database dump"
+      },
+      "mark": {
+        "username": "mark",
+        "password": "opensesame",
+        "bcrypt": "$2y$10$prZGnazejKcuTv5bKNexXOgLyQaok0hq07LW7AJ/QNqZolbXKfFG.",
+        "source": "public HTB CCTV database dump"
+      },
+      "superadmin": {
+        "username": "superadmin",
+        "password": "not-required-for-path",
+        "bcrypt": "$2y$10$t5z8uIT.n9uCdHCNidcLf.39T1Ui9nrlCkdXrzJMnJgkTiAvRUM8m",
+        "source": "public HTB CCTV database dump"
+      }
     }
   },
   "unresolved_before_g35": [
