@@ -24,6 +24,13 @@ test -f /home/rconfig/www/lib/ajaxHandlers/publicIp.txt
 test "$(stat -c '%U' /home/rconfig/www/lib/ajaxHandlers/publicIp.txt)" = "apache"
 
 test -u /usr/bin/find
+test -x /usr/bin/sudo
+test -x /usr/bin/zip
+sudo_output="$(sudo -l -U apache 2>&1 || true)"
+if printf '%s\n' "$sudo_output" | grep -q 'NOPASSWD'; then
+    echo "Apache unexpectedly has a NOPASSWD sudo grant." >&2
+    exit 1
+fi
 test "$(stat -c '%a' /usr/bin/find)" = "4755"
 test -d /home/rconfig/templates
 test "$(stat -c '%U' /home/rconfig/templates)" = "apache"
