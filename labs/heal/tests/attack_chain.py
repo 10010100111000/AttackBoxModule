@@ -224,16 +224,22 @@ def main() -> None:
     survey_session = requests.Session()
     login_url = SURVEY + "/index.php/admin/authentication/sa/login"
     login_page = survey_session.get(login_url, timeout=30)
-    require(
-        login_page.status_code == 200
-        and re.search(r'<form\b[^>]*id=["\']loginform["\']', login_page.text, re.I)
-        and re.search(r'<input\b[^>]*name=["\']user["\']', login_page.text, re.I)
-        and re.search(r'<input\b[^>]*name=["\']password["\']', login_page.text, re.I),
-        "LimeSurvey did not render the expected administrator login form: "
-        + f"status={login_page.status_code}, url={login_page.url}, "
-        + f"cookies={sorted(survey_session.cookies.keys())}, "
-        + "body=" + " ".join(login_page.text[:500].split()),
-    )
+    form_open = re.search(r'<form\b[^>]*id=["\']loginform["\']', login_page.text, re.I)
+    input_names = re.findall(r'<input\b[^>]*\bname=["\']([^"\']+)["\']', login_page.text, re.I)
+    if (
+        login_page.status_code != 200
+        or form_open is None
+        or not {"user", "password"}.issubset(set(input_names))
+    ):
+        forms = re.findall(r"<form\b[^>]*>.*?</form>", login_page.text, re.I | re.S)
+        form_summaries = [" ".join(form[:1800].split()) for form in forms[:4]]
+        raise AssertionError(
+            "LimeSurvey login page did not render the expected Authdb form: "
+            + f"status={login_page.status_code}, url={login_page.url}, "
+            + f"cookies={sorted(survey_session.cookies.keys())}, "
+            + f"input_names={input_names}, forms={form_summaries}, "
+            + f"title={re.search(r'<title[^>]*>(.*?)</title>', login_page.text, re.I | re.S).group(1) if re.search(r'<title[^>]*>(.*?)</title>', login_page.text, re.I | re.S) else 'missing'}"
+        )
     login = survey_session.post(
         login_url,
         data={
