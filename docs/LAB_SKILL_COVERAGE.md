@@ -9,8 +9,8 @@
 
 ## Overall coverage
 
-- **91** Labs in the current catalog: **87 Web Labs** and **4 non-Web/service Labs**.
-- **84 / 87** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
+- **92** Labs in the current catalog: **88 Web Labs** and **4 non-Web/service Labs**.
+- **85 / 88** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **102 / 223** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
 - **286** passing Lab-to-skill mappings across those 102 skills.
@@ -151,6 +151,7 @@
 | **htb-time** | deserialization, information_disclosure | 一条独立 Web 利用链覆盖 Jackson 多态反序列化、反序列化后对象再序列化的 Getter 副作用、真实依赖 Gadget 和 PHP/JRuby/Java 跨语言边界；不包含 SSH、Linux User 或 Root 提权。 | `deserialization.unsafe-parse`<br>`deserialization.dependency-gadget`<br>`deserialization.restricted-gadget-chain`<br>`deserialization.language-variants`<br>`information_disclosure.verbose-errors` | — | E2E 通过 |
 | **shoppy** | nosql, auth_session, information_disclosure | Demonstrates string-concatenated MongoDB $where JavaScript expression injection (distinct from JSON operator injection in Stocker) and post-auth data export leakage. | `nosql.syntax-injection`<br>`auth_session.login-bypass`<br>`information_disclosure.authenticated-private-resource` | — | E2E 通过 |
 | **htb-cozyhosting** | auth_session, command_injection, information_disclosure | 把真实 Spring Session 会话劫持、过滤上下文中的 Bash 命令注入、JAR 配置与数据库凭据分析、bcrypt 离线恢复、SSH 凭据复用和 sudo ProxyCommand 本地执行边界串成一条累计路径；不是单纯的 Spring Actuator 信息枚举或泛化命令注入。 | `auth_session.session-hijacking`<br>`command_injection.basic-rce`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
+| **quackerjack** | sqli, information_disclosure, command_injection | A real legacy network-configuration management application with its original PHP pages and business features. Combines identifier-position SQLi, credential chaining, authenticated shell command injection and Unix SUID escalation. Anonymous FTP login is a deliberate dead end; the original nodes table remains empty. | `sqli.union`<br>`information_disclosure.chain-credential`<br>`command_injection.basic-rce` | `sqli.db-enumeration` | 待验收 |
 
 ## Supplemental tags outside the 31 Academy topics
 

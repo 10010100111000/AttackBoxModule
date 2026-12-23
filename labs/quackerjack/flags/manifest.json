@@ -1,0 +1,24 @@
+{
+  "lab": "quackerjack",
+  "version": "1.0.0",
+  "flags": [
+    {
+      "id": "web",
+      "kind": "web",
+      "value": "TTP{quackerjack_snippet_exposure_5c1a8d}",
+      "location": "rconfig database: snippets.snippet in the Legacy interface maintenance record (TTP teaching extension)"
+    },
+    {
+      "id": "user",
+      "kind": "user",
+      "value": "TTP{quackerjack_apache_foothold_84d2f6}",
+      "location": "/home/rconfig/local.txt"
+    },
+    {
+      "id": "root",
+      "kind": "root",
+      "value": "TTP{quackerjack_find_suid_root_3b9e71}",
+      "location": "/root/proof.txt"
+    }
+  ]
+}

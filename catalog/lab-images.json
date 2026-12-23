@@ -718,6 +718,19 @@
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
+      "slug": "flink",
+      "path": "labs/flink",
+      "dockerfile": "labs/flink/Dockerfile",
+      "status": "versioned",
+      "published_image_history": [],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:flink-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:flink-sha-a8592dff5aec",
+      "published_commit": "a8592dff5aecc7ce931de8646d1cc89622087d97",
+      "published_image_digest": "sha256:2a6ae2779e663420da302ed87621f132ebc5e2bb7a1239ff2666a6e855a86d95",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51284116150"
+    },
+    {
       "slug": "forge",
       "path": "labs/forge",
       "dockerfile": "labs/forge/Dockerfile",
@@ -951,6 +964,20 @@
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457790696"
     },
     {
+      "slug": "htb-cozyhosting",
+      "path": "labs/htb-cozyhosting",
+      "dockerfile": "labs/htb-cozyhosting/Dockerfile",
+      "status": "versioned",
+      "image_migration_status": "pending",
+      "published_image_history": [],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:htb-cozyhosting-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:htb-cozyhosting-sha-b3e270d06362",
+      "published_commit": "b3e270d06362805e8915ac3be7a5701ac17a885c",
+      "published_image_digest": "sha256:35a750a3e33057767bf4472d6c6e1eab398be6a7a8cea09d970092c3761ab754",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51295646295"
+    },
+    {
       "slug": "htb-headless",
       "path": "labs/htb-headless",
       "dockerfile": "labs/htb-headless/Dockerfile",
@@ -973,6 +1000,22 @@
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
+    },
+    {
+      "slug": "htb-time",
+      "path": "labs/htb-time",
+      "dockerfile": "labs/htb-time/Dockerfile",
+      "status": "versioned",
+      "image_migration_status": "pending",
+      "published_image_history": [],
+      "e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049",
+      "e2e_verified_commit": "12e92c9f50d5dc70fb55c8cc9792d5f638ec55c1",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:htb-time-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:htb-time-sha-f0ec096dfb4b",
+      "published_commit": "f0ec096dfb4b9012a6bcac5a78719c83d8adfc50",
+      "published_image_digest": "sha256:3c71a3c0d43b65a6181f735a91484dfe8d43816fc7babc2ea2a77f0b19e70ffe",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51082665222"
     },
     {
       "slug": "imagery",
@@ -1175,6 +1218,21 @@
       "published_commit": "49f775dfc77e98ac7b7085a095583af03e0ad6ec"
     },
     {
+      "slug": "networked",
+      "path": "labs/networked",
+      "dockerfile": "labs/networked/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:networked-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:networked-sha-b1791bbcf58a",
+      "published_image_digest": "sha256:2b5513481fd13047c58c4a1f888cb5ff8ebd1cf3d1404609461cd3ac6173e302",
+      "published_image_version": "1.0.0",
+      "published_image_history": [],
+      "image_migration_status": null,
+      "image_migration_evidence": null,
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970282",
+      "published_commit": "b1791bbcf58aa8dce2c6323b7ef136ebb66f822f"
+    },
+    {
       "slug": "nibbles",
       "path": "labs/nibbles",
       "dockerfile": "labs/nibbles/Dockerfile",
@@ -1339,6 +1397,20 @@
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
+    },
+    {
+      "slug": "pc",
+      "path": "labs/pc",
+      "dockerfile": "labs/pc/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:pc-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:pc-sha-4efefca322db",
+      "published_image_digest": "sha256:29db010ee7f640f8b6393f1364a5e1ef24030325e0076c5b0a8e5deb51e6bc7d",
+      "published_image_version": "1.0.0",
+      "published_image_history": [],
+      "image_migration_status": "pending",
+      "published_commit": "4efefca322db49212e3c80ce3eb95ca5d4be7018",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51059071684"
     },
     {
       "slug": "pebbles",
@@ -1547,6 +1619,12 @@
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
+      "slug": "quackerjack",
+      "path": "labs/quackerjack",
+      "dockerfile": "labs/quackerjack/Dockerfile",
+      "status": "unpublished"
+    },
+    {
       "slug": "race",
       "path": "labs/race",
       "dockerfile": "labs/race/Dockerfile",
@@ -1638,6 +1716,37 @@
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
+    },
+    {
+      "slug": "shoppy",
+      "path": "labs/shoppy",
+      "dockerfile": "labs/shoppy/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:shoppy-v1.0.2",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shoppy-sha-d212d7782126",
+      "published_image_digest": "sha256:00c5bfcffdd32f0a950c0b56938e19a93dc759f74e1bc0847fdd8928ec2e09a0",
+      "published_image_version": "1.0.2",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:shoppy-v1.0.0",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shoppy-sha-c42a195efa12",
+          "commit": "c42a195efa12bf0cb4cc2b28ff8566e85d8f0b30",
+          "digest": "sha256:5708dde33697aa281d0c8a5e51f8a2baf6be79f4cd9ab98756f0295bb309b81d",
+          "version": "1.0.0",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51120944755"
+        },
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:shoppy-v1.0.1",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shoppy-sha-a4d5a4914bf7",
+          "commit": "a4d5a4914bf74ac290696dab949aedeb63a015a4",
+          "digest": "sha256:4eb63f0004bf7d16947034e2a03cabe5225836a34a5bd425ab81e5d03ad562e8",
+          "version": "1.0.1",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51127462518"
+        }
+      ],
+      "image_migration_status": "pending",
+      "published_commit": "d212d7782126e108513d19a36726e7c2d0ce8128",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51303376038"
     },
     {
       "slug": "soccer",
@@ -1944,6 +2053,22 @@
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
+      "slug": "updown",
+      "path": "labs/updown",
+      "dockerfile": "labs/updown/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:updown-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:updown-sha-614910d73370",
+      "published_image_digest": "sha256:7575538ae43ede594750572f207dd5d30f5d1bf66b5656ecae96c54f831732fa",
+      "published_image_version": "1.0.0",
+      "published_image_history": [],
+      "image_migration_status": "complete",
+      "note": "PR #388 已合并 main。主分支完整玩家 E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664325 通过，三枚 Flag、桌面 Chromium、容器重启、Healthcheck 与权限检查通过。GHCR ghcr.io/10010100111000/attackbox-labs:updown-v1.0.0；不可变标签 ghcr.io/10010100111000/attackbox-labs:updown-sha-614910d73370；digest sha256:7575538ae43ede594750572f207dd5d30f5d1bf66b5656ecae96c54f831732fa。镜像 178,268,986 bytes，稳态内存 14.55 MiB / 8 PIDs。",
+      "published_commit": "614910d7337085e29781e3bc44ecd7383b99294d",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664229",
+      "release_gate": "merged_main_ghcr_published"
+    },
+    {
       "slug": "usage",
       "path": "labs/usage",
       "dockerfile": "labs/usage/Dockerfile",
@@ -2086,125 +2211,6 @@
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
-    },
-    {
-      "slug": "pc",
-      "path": "labs/pc",
-      "dockerfile": "labs/pc/Dockerfile",
-      "status": "versioned",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:pc-v1.0.0",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:pc-sha-4efefca322db",
-      "published_image_digest": "sha256:29db010ee7f640f8b6393f1364a5e1ef24030325e0076c5b0a8e5deb51e6bc7d",
-      "published_image_version": "1.0.0",
-      "published_image_history": [],
-      "image_migration_status": "pending",
-      "published_commit": "4efefca322db49212e3c80ce3eb95ca5d4be7018",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51059071684"
-    },
-    {
-      "slug": "networked",
-      "path": "labs/networked",
-      "dockerfile": "labs/networked/Dockerfile",
-      "status": "versioned",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:networked-v1.0.0",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:networked-sha-b1791bbcf58a",
-      "published_image_digest": "sha256:2b5513481fd13047c58c4a1f888cb5ff8ebd1cf3d1404609461cd3ac6173e302",
-      "published_image_version": "1.0.0",
-      "published_image_history": [],
-      "image_migration_status": null,
-      "image_migration_evidence": null,
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970282",
-      "published_commit": "b1791bbcf58aa8dce2c6323b7ef136ebb66f822f"
-    },
-    {
-      "slug": "updown",
-      "path": "labs/updown",
-      "dockerfile": "labs/updown/Dockerfile",
-      "status": "versioned",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:updown-v1.0.0",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:updown-sha-614910d73370",
-      "published_image_digest": "sha256:7575538ae43ede594750572f207dd5d30f5d1bf66b5656ecae96c54f831732fa",
-      "published_image_version": "1.0.0",
-      "published_image_history": [],
-      "image_migration_status": "complete",
-      "note": "PR #388 已合并 main。主分支完整玩家 E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664325 通过，三枚 Flag、桌面 Chromium、容器重启、Healthcheck 与权限检查通过。GHCR ghcr.io/10010100111000/attackbox-labs:updown-v1.0.0；不可变标签 ghcr.io/10010100111000/attackbox-labs:updown-sha-614910d73370；digest sha256:7575538ae43ede594750572f207dd5d30f5d1bf66b5656ecae96c54f831732fa。镜像 178,268,986 bytes，稳态内存 14.55 MiB / 8 PIDs。",
-      "published_commit": "614910d7337085e29781e3bc44ecd7383b99294d",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664229",
-      "release_gate": "merged_main_ghcr_published"
-    },
-    {
-      "slug": "htb-time",
-      "path": "labs/htb-time",
-      "dockerfile": "labs/htb-time/Dockerfile",
-      "status": "versioned",
-      "image_migration_status": "pending",
-      "published_image_history": [],
-      "e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51080462049",
-      "e2e_verified_commit": "12e92c9f50d5dc70fb55c8cc9792d5f638ec55c1",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:htb-time-v1.0.0",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:htb-time-sha-f0ec096dfb4b",
-      "published_commit": "f0ec096dfb4b9012a6bcac5a78719c83d8adfc50",
-      "published_image_digest": "sha256:3c71a3c0d43b65a6181f735a91484dfe8d43816fc7babc2ea2a77f0b19e70ffe",
-      "published_image_version": "1.0.0",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51082665222"
-    },
-    {
-      "slug": "shoppy",
-      "path": "labs/shoppy",
-      "dockerfile": "labs/shoppy/Dockerfile",
-      "status": "versioned",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:shoppy-v1.0.2",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shoppy-sha-d212d7782126",
-      "published_image_digest": "sha256:00c5bfcffdd32f0a950c0b56938e19a93dc759f74e1bc0847fdd8928ec2e09a0",
-      "published_image_version": "1.0.2",
-      "published_image_history": [
-        {
-          "image": "ghcr.io/10010100111000/attackbox-labs:shoppy-v1.0.0",
-          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shoppy-sha-c42a195efa12",
-          "commit": "c42a195efa12bf0cb4cc2b28ff8566e85d8f0b30",
-          "digest": "sha256:5708dde33697aa281d0c8a5e51f8a2baf6be79f4cd9ab98756f0295bb309b81d",
-          "version": "1.0.0",
-          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51120944755"
-        },
-        {
-          "image": "ghcr.io/10010100111000/attackbox-labs:shoppy-v1.0.1",
-          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shoppy-sha-a4d5a4914bf7",
-          "commit": "a4d5a4914bf74ac290696dab949aedeb63a015a4",
-          "digest": "sha256:4eb63f0004bf7d16947034e2a03cabe5225836a34a5bd425ab81e5d03ad562e8",
-          "version": "1.0.1",
-          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51127462518"
-        }
-      ],
-      "image_migration_status": "pending",
-      "published_commit": "d212d7782126e108513d19a36726e7c2d0ce8128",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51303376038"
-    },
-    {
-      "slug": "flink",
-      "path": "labs/flink",
-      "dockerfile": "labs/flink/Dockerfile",
-      "status": "versioned",
-      "published_image_history": [],
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:flink-v1.0.0",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:flink-sha-a8592dff5aec",
-      "published_commit": "a8592dff5aecc7ce931de8646d1cc89622087d97",
-      "published_image_digest": "sha256:2a6ae2779e663420da302ed87621f132ebc5e2bb7a1239ff2666a6e855a86d95",
-      "published_image_version": "1.0.0",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51284116150"
-    },
-    {
-      "slug": "htb-cozyhosting",
-      "path": "labs/htb-cozyhosting",
-      "dockerfile": "labs/htb-cozyhosting/Dockerfile",
-      "status": "versioned",
-      "image_migration_status": "pending",
-      "published_image_history": [],
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:htb-cozyhosting-v1.0.0",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:htb-cozyhosting-sha-b3e270d06362",
-      "published_commit": "b3e270d06362805e8915ac3be7a5701ac17a885c",
-      "published_image_digest": "sha256:35a750a3e33057767bf4472d6c6e1eab398be6a7a8cea09d970092c3761ab754",
-      "published_image_version": "1.0.0",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51295646295"
     }
   ]
 }
