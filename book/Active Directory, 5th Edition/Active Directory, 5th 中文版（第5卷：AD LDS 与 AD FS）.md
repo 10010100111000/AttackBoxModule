@@ -1168,7 +1168,7 @@ AD FS 使用多个证书角色，分别承担 HTTPS 通信、Federation Server �
 
 签名不等于加密。签名用于完整性和来源验证；如果 RP 要求令牌内容保密，应配置 RP 的 Token-Encryption Certificate。TLS 保护网络传输，令牌加密则保护令牌内容，两者解决的问题不同。证书私钥是 Federation Service 的关键材料，应纳入受控备份和恢复计划。
 
-参考：[Microsoft Learn：Install-AdfsFarm](https://learn.microsoft.com/en-us/powershell/module/adfs/install-adfsfarm)、[Install-WebApplicationProxy](https://learn.microsoft.com/en-us/powershell/module/webapplicationproxy/install-webapplicationproxy)、[AD FS Requirements](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/design/ad-fs-requirements)。
+参考：[Microsoft Learn：Install-AdfsFarm](https://learn.microsoft.com/en-us/powershell/module/adfs/install-adfsfarm)、[Install-WebApplicationProxy](https://learn.microsoft.com/en-us/powershell/module/webapplicationproxy/install-webapplicationproxy)、[AD FS Requirements](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/design/ad-fs-requirements)、[Obtain and Configure Token-Signing and Token-Decrypting Certificates](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/configure-ts-td-certs-ad-fs)。
 
 ### 21.4 信任关系
 
@@ -1215,9 +1215,9 @@ AD FS 不会自动将 AD DS 中的所有用户属性都放入令牌，而是根�
 
 ![AD FS 声明处理管道](./image/diagrams/adfs-claims-pipeline.svg)
 
-*补充示意图：接受上游声明、判断是否允许签发令牌、转换最终输出声明，是三个不同阶段。*
+*补充示意图：接受上游声明、判断是否允许签发令牌、转换最终输出声明，是三个不同阶段。接受转换阶段的输出会分别作为签发授权规则和签发转换规则的输入；授权阶段负责决定是否允许签发，并不是把声明集重新转换后再传给下一阶段。*
 
-如果用户直接在 AD FS 所属组织中完成身份验证，初始声明由本地身份验证过程生成；如果用户通过上游 Claims Provider Trust 登录，AD FS 收到的初始声明则来自上游 IdP 签发的令牌。两种情况下，声明都会按照相应信任关系配置的规则继续处理。
+如果用户直接在 AD FS 所属组织中完成身份验证，初始声明由本地身份验证过程生成，通常没有外部 Claims Provider Trust 的接受转换阶段；如果用户通过上游 Claims Provider Trust 登录，AD FS 收到的初始声明则来自上游 IdP 签发的令牌，并先经过该信任关系的接受转换规则。两种情况下，签发授权规则和签发转换规则仍按 RP Trust 的配置执行。
 
 #### Claim Rule 的组成
 
