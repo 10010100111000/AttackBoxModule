@@ -33,6 +33,10 @@ test "$(docker exec "$container" mysql --protocol=socket -uroot -Nse "SELECT COU
 test "$(docker exec "$container" mysql --protocol=socket -uroot -Nse "SELECT COUNT(*) FROM pandora.tagente_modulo")" -ge 6
 docker exec "$container" mysql --protocol=socket -uroot -Nse "SELECT COUNT(*) FROM pandora.tevento WHERE evento LIKE '%TTP{pandora_console_event_6d3a91b8e4c2750f}%'" | grep -Fx 1
 docker exec "$container" mysql --protocol=socket -uroot -Nse "SELECT COUNT(*) FROM pandora.tevent_response WHERE id=1 AND type='command'" | grep -Fx 1
+docker exec "$container" mysql --protocol=socket -uroot -Nse "SELECT value FROM pandora.tconfig WHERE token='auditdir'" | grep -Fx '/var/www/pandora/pandora_console'
+docker exec "$container" id matt | grep -F 'www-data'
+docker exec "$container" stat -c '%U:%G %a' /var/spool/pandora/data_in | grep -Fx 'pandora:www-data 2770'
+docker exec "$container" su -s /bin/sh -c 'test -r /var/spool/pandora/data_in' matt
 docker exec "$container" stat -c '%U:%G %a' /usr/bin/pandora_backup | grep -Fx 'root:matt 4750'
 
 echo '[5/8] SNMP exposes the real process table and host_check runtime arguments'
