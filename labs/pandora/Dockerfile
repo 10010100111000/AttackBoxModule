@@ -72,7 +72,7 @@ RUN set -eux; \
     groupadd --gid 1001 daniel; useradd --uid 1001 --gid 1001 --create-home --shell /bin/bash daniel; \
     groupadd --gid 1002 pandora; useradd --uid 1002 --gid 1002 --create-home --shell /usr/sbin/nologin pandora; \
     mkdir -p /run/sshd /run/mysqld /var/log/pandora /root/.backup /home/matt/.ssh /etc/pandora; \
-    chmod 0755 /opt/pandora-source/pandora_server/pandora_server_installer; cd /opt/pandora-source/pandora_server && ./pandora_server_installer --install --force --no-tentacle && rm -rf /opt/pandora-source/pandora_server; \
+    chmod 0755 /opt/pandora-source/pandora_server/pandora_server_installer; cd /opt/pandora-source/pandora_server && ./pandora_server_installer --install --force --no-tentacle && cd / && rm -rf /opt/pandora-source/pandora_server; \
     chown -R matt:matt /var/www/pandora /home/matt; chmod 0700 /home/matt/.ssh; \
     gcc -O2 -Wall -Wextra -Werror -o /usr/local/bin/host_check /opt/pandora-build/host_check.c; \
     gcc -O2 -Wall -Wextra -Werror -o /usr/bin/pandora_backup /opt/pandora-build/pandora_backup.c; \
