@@ -14,7 +14,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: nodeblog-dev-${{ inputs.version }}
+  group: nodeblog-dev-${{ inputs.version }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
