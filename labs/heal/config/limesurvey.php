@@ -13,6 +13,11 @@ return array(
         'session' => array(
             'sessionName' => 'LS-ZNIDJBOXUNKXWTIP',
         ),
+        'urlManager' => array(
+            'urlFormat' => 'path',
+            'rules' => require('routes.php'),
+            'showScriptName' => true,
+        ),
     ),
     'config' => array(
         'rootdir' => '/var/www/limesurvey',
@@ -20,7 +25,6 @@ return array(
         'tempdir' => '/var/www/limesurvey/tmp',
         'debug' => 0,
         'debugsql' => 0,
-        'urlFormat' => 0,
         'publicurl' => 'http://take-survey.heal.ttp',
         'adminEmail' => 'ralph@heal.ttp',
         'sitename' => 'Heal Feedback Survey',
