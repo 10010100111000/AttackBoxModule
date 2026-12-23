@@ -85,7 +85,7 @@ try {
   assert.equal(await addHostPage.locator("#username").isVisible(), true);
   await admin.screenshot({ path: path.join(artifacts, "admin-desktop.png"), fullPage: true });
   await addHostPage.screenshot({ path: path.join(artifacts, "addhost-desktop.png"), fullPage: true });
-  const logoutResponse = await admin.request.get(baseURL + "/logout");
+  const logoutResponse = await admin.request.get(baseURL + "/logout", { maxRedirects: 0 });
   assert.equal(logoutResponse.status(), 302, "GET /logout must redirect after invalidating the session");
   const afterLogout = await admin.request.get(baseURL + "/admin");
   assert.equal(afterLogout.status(), 401, "GET /logout must invalidate the authenticated session");
