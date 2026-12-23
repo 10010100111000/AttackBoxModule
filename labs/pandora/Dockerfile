@@ -74,6 +74,7 @@ COPY flags/root.txt /root/root.txt
 RUN set -eux; \
     rm -f /var/www/pandora/pandora_console/install.php; \
     groupadd --gid 1000 matt; useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash matt; \
+    usermod -a -G www-data matt; \
     groupadd --gid 1001 daniel; useradd --uid 1001 --gid 1001 --create-home --shell /bin/bash daniel; \
     groupadd --gid 1002 pandora; useradd --uid 1002 --gid 1002 --create-home --shell /usr/sbin/nologin pandora; \
     mkdir -p /run/sshd /run/mysqld /var/log/pandora /root/.backup /home/matt/.ssh /etc/pandora; \
