@@ -155,6 +155,18 @@ def main() -> None:
     require(signup.status_code == 201, "Normal account registration failed")
     auth = {"Authorization": "Bearer " + signup.json()["token"]}
 
+    package_disclosure = app.get(
+        API + "/download",
+        params={"filename": "/home/ralph/resume-builder/package.json"},
+        headers=auth,
+        timeout=20,
+    )
+    require(
+        package_disclosure.status_code == 200
+        and '"react": "18.3.1"' in package_disclosure.text,
+        "The original frontend package manifest was not readable through the Rails download route",
+    )
+
     export = app.post(
         API + "/exports",
         headers=auth,
