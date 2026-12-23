@@ -52,6 +52,8 @@ for relative, (category, expected_tags, expected_flags) in CHALLENGES.items():
 
 seed_sql = (ROOT / "labs/cctv/scripts/seed-zone-minder.sql").read_text()
 assert FLAGS["web"] in seed_sql
+assert "$2y$10$cmytVWFRnt1XfqsItsJRVe/ApxWxcIFQcURnm5N.rhlULwM0jrtbm" in seed_sql
+assert "$2y$10$t5z8uIT.n9uCdHCNidcLf.39T1Ui9nrlCkdXrzJMnJgkTiAvRUM8m" in seed_sql
 assert "StateId, Name, Cause" in seed_sql and "  1,\n  1,\n  'Archived maintenance review'" in seed_sql
 assert "Archived" in seed_sql
 assert "Migration Review" in seed_sql and "INSERT INTO Events_Tags" in seed_sql
