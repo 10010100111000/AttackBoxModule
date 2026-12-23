@@ -12,7 +12,7 @@ if [ ! -s /etc/pki/tls/private/quackerjack.key ] || [ ! -s /etc/pki/tls/certs/qu
     chmod 0600 /etc/pki/tls/private/quackerjack.key
 fi
 
-/usr/libexec/mysqld --user=mysql --console --datadir=/var/lib/mysql --bind-address=0.0.0.0 --log-error=/var/log/mariadb/mariadb.log &
+/usr/sbin/mysqld --user=mysql --console --datadir=/var/lib/mysql --bind-address=0.0.0.0 --log-error=/var/log/mariadb/mariadb.log &
 MYSQL_PID=$!
 
 ready=0
