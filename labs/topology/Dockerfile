@@ -9,7 +9,7 @@ RUN set -eux; \
     groupadd --gid 1007 vdaisley; \
     useradd --uid 1007 --gid 1007 --create-home --home-dir /home/vdaisley --shell /bin/bash vdaisley; \
     printf 'vdaisley:calculus20\n' | chpasswd; \
-    install -d -m 0755 /run/sshd /run/apache2 /var/www/html /var/www/latex/tempfiles /var/www/dev /var/www/stats/files /opt/gnuplot; \
+    install -d -m 0755 /run/sshd /run/apache2 /var/www/html /var/www/latex/demo /var/www/latex/tempfiles /var/www/dev /var/www/stats/files /opt/gnuplot; \
     chmod 0733 /opt/gnuplot
 COPY config/topology-vhosts.conf /etc/apache2/sites-available/topology.conf
 COPY config/sshd_config /etc/ssh/sshd_config
