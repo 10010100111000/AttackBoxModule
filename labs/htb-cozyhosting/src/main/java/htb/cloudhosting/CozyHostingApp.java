@@ -50,6 +50,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 
 @SpringBootApplication(excludeName = "org.springframework.boot.actuate.autoconfigure.session.SessionsEndpointAutoConfiguration")
 @EnableScheduling
@@ -148,13 +149,13 @@ class CozySiteController {
     }
 
     @GetMapping("/logout")
-    public String logout(jakarta.servlet.http.HttpServletRequest request) {
+    public ResponseEntity<Void> logout(jakarta.servlet.http.HttpServletRequest request) {
         jakarta.servlet.http.HttpSession session = request.getSession(false);
         if (session != null) {
             session.invalidate();
         }
         SecurityContextHolder.clearContext();
-        return "redirect:/";
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/admin")
