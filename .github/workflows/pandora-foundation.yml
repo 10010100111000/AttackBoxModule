@@ -62,7 +62,15 @@ jobs:
           docker exec -i pandora-ci bash -s < labs/pandora/tests/component_versions.sh
           bash labs/pandora/tests/foundation_smoke.sh pandora-ci
           mkdir -p "$RUNNER_TEMP"
-          docker run --rm --init --ipc=host --network container:pandora-ci -v "$GITHUB_WORKSPACE/labs/pandora/tests:/tests:ro" -v "$RUNNER_TEMP:/artifacts" mcr.microsoft.com/playwright/python:v1.50.0-noble bash -lc "python -m pip install --disable-pip-version-check playwright==1.50.0 && python /tests/browser_acceptance.py"
+          if ! docker run --rm --init --ipc=host --network container:pandora-ci -v "$GITHUB_WORKSPACE/labs/pandora/tests:/tests:ro" -v "$RUNNER_TEMP:/artifacts" mcr.microsoft.com/playwright/python:v1.50.0-noble bash -lc "python -m pip install --disable-pip-version-check playwright==1.50.0 && python /tests/browser_acceptance.py"; then
+            echo '--- Pandora Console application log ---'
+            docker exec pandora-ci sh -lc 'tail -n 120 /var/www/pandora/pandora_console/pandora_console.log 2>&1 || true'
+            echo '--- MySQL server log ---'
+            docker exec pandora-ci sh -lc 'tail -n 100 /var/log/pandora/mysqld.log 2>&1 || true'
+            echo '--- Generated Pandora database configuration (password redacted) ---'
+            docker exec pandora-ci sh -lc "sed -E 's/(dbpass[^=]*=).*/\\1 REDACTED/' /var/www/pandora/pandora_console/include/config.php"
+            exit 1
+          fi
           docker image inspect pandora-lab:foundation --format 'Image size: {{.Size}} bytes'
           docker stats --no-stream --format 'Memory: {{.MemUsage}} PIDs: {{.PIDs}}' pandora-ci
           docker history --human --no-trunc pandora-lab:foundation | sed -n '1,25p'
