@@ -91,7 +91,7 @@ fi
 
 if [ -f /etc/pandora/pandora_server.conf ]; then
     sed -i -E "s/^dbuser .*/dbuser pandora/; s/^dbpass .*/dbpass ${DB_PASSWORD}/; s/^dbhost .*/dbhost 127.0.0.1/; s/^(networkserver|discoveryserver|pluginserver|predictionserver|wmiserver|webserver|inventoryserver|exportserver|eventserver|icmpserver|snmpserver|transactionalserver|syslogserver|wuxserver) .*/\\1 0/; s/^dataserver .*/dataserver 1/" /etc/pandora/pandora_server.conf
-    if ! grep -q '^servername ' /etc/pandora/pandora_server.conf; then printf '%s\n' 'servername pandora' >> /etc/pandora/pandora_server.conf; fi
+    if ! grep -Fxq 'servername pandora' /etc/pandora/pandora_server.conf; then sed -i '/^servername /d' /etc/pandora/pandora_server.conf; printf '%s\n' 'servername pandora' >> /etc/pandora/pandora_server.conf; fi
     chown root:pandora /etc/pandora/pandora_server.conf
     chmod 0640 /etc/pandora/pandora_server.conf
 fi

@@ -9,10 +9,16 @@ mysql_root() {
 }
 
 echo '[1/8] public landing page'
-curl -fsS -H 'Host: panda.ttp' http://127.0.0.1:18080/ | grep -F 'Infrastructure visibility, in one place.'
+public_html=$(curl -fsS -H 'Host: panda.ttp' http://127.0.0.1:18080/)
+printf '%s' "$public_html" | grep -F '<title>Play | Landing</title>'
+printf '%s' "$public_html" | grep -F 'support@panda.ttp'
+printf '%s' "$public_html" | grep -F 'name="fullName"'
 
 echo '[2/8] Pandora FMS internal virtual host is reachable from loopback'
-docker exec "$container" curl -fsS -H 'Host: pandora.panda.ttp' http://127.0.0.1/pandora_console/ >/dev/null
+internal_headers=$(docker exec "$container" curl -sSI -H 'Host: pandora.panda.ttp' http://127.0.0.1/)
+printf '%s' "$internal_headers" | grep -iE '^Location: .*\/pandora_console/'
+console_html=$(docker exec "$container" curl -fsSL -H 'Host: pandora.panda.ttp' http://127.0.0.1/)
+printf '%s' "$console_html" | grep -F 'name="nick"'
 docker exec "$container" test -s /var/www/pandora/pandora_console/include/config.php
 docker exec "$container" test ! -e /var/www/pandora/pandora_console/install.php
 

@@ -103,7 +103,7 @@ jobs:
           docker exec pandora-ci test -s /var/www/pandora/pandora_console/audit.log
           docker image inspect pandora-lab:foundation --format 'Image size: {{.Size}} bytes'
           docker stats --no-stream --format 'Memory: {{.MemUsage}} PIDs: {{.PIDs}}' pandora-ci
-          docker history --human --no-trunc pandora-lab:foundation | sed -n '1,25p'
+          docker history --human --no-trunc pandora-lab:foundation | sed -n '1,60p'
 
       - name: Upload Pandora Console browser acceptance screenshot
         if: always()

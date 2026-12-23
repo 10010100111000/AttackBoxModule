@@ -50,7 +50,8 @@ RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/source
  && docker-php-ext-install -j2 gd ldap snmp mysqli zip mbstring curl gettext calendar \
  && php -v | grep -F 'PHP 7.2.34' \
  && php -m | grep -E '^(gd|ldap|snmp|mysqli|zip|mbstring|curl|gettext|calendar)$' \
- && rm -rf /var/lib/apt/lists/* /usr/share/keyrings/mysql.gpg
+ && apt-get clean \
+ && rm -rf /var/lib/mysql/* /var/cache/apt/archives/* /var/lib/apt/lists/* /usr/share/keyrings/mysql.gpg
 
 COPY --from=source /src/pandora_console /var/www/pandora/pandora_console
 COPY --from=source /src/pandora_server /opt/pandora-source/pandora_server
@@ -90,7 +91,7 @@ RUN set -eux; \
     a2enmod mpm_prefork mpm_itk rewrite headers; a2enconf pandora-itk; a2ensite pandora-internal; \
     rm -f /etc/apache2/sites-enabled/000-default.conf; a2ensite 000-default; \
     apache2ctl -t; /usr/sbin/sshd -t; \
-    rm -rf /var/lib/mysql/*; chown -R mysql:mysql /var/lib/mysql /run/mysqld; \
+    rm -f /usr/sbin/policy-rc.d; chown -R mysql:mysql /var/lib/mysql /run/mysqld; \
     rm -rf /var/lib/apt/lists/* /opt/pandora-build
 
 EXPOSE 22/tcp 80/tcp 161/udp
