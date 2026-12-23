@@ -107,16 +107,7 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - ".github/workflows/environment-release.yml"
-      - ".github/workflows/facts-frontend-review.yml"
-      - ".github/workflows/oouch-frontend-review.yml"
-      - ".github/workflows/principal-frontend-review.yml"
-      - ".github/workflows/race-release.yml"
-      - ".github/workflows/shared-frontend-review.yml"
-      - ".github/workflows/shared-release.yml"
-      - ".github/workflows/titanic-frontend-review.yml"
       - ".github/workflows/web-curriculum.yml"
-      - ".github/workflows/yummy-frontend-review.yml"
       - "catalog/web-competencies.json"
       - "catalog/web-curriculum.json"
       - "challenges/linkvortex-root/**"
