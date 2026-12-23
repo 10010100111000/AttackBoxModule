@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+from __future__ import annotations
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -18,24 +20,40 @@ def frontmatter(text: str) -> str:
         raise AssertionError('Challenge YAML front matter is not closed')
     return text[4:end]
 
+def quiz_answers(text: str) -> list[str]:
+    blocks = re.findall(r'(?ms)^~~~quiz\n(.*?)\n~~~\s*$', text)
+    if not blocks:
+        raise AssertionError('Challenge has no top-level Quiz blocks')
+    answers = []
+    for block in blocks:
+        if not re.search(r'(?m)^kind: flag$', block):
+            raise AssertionError('Pandora Challenge currently supports only objective Flag Quiz blocks')
+        match = re.search(r'(?m)^answer: "([^"]+)"$', block)
+        if not match:
+            raise AssertionError('Flag Quiz has no quoted answer')
+        answers.append(match.group(1))
+    return answers
+
+def check_frontmatter(meta: str, category: str, expected_tags: set[str]) -> None:
+    for field in ('summary:', 'level: medium', 'lab: pandora', 'category: ' + category, 'tags:'):
+        assert field in meta, 'missing frontmatter field: ' + field
+    assert 'title:' not in meta and 'difficulty:' not in meta and 'flag:' not in meta and 'flags:' not in meta
+    tags = set(re.findall(r'(?m)^  - (.+)$', meta))
+    assert tags == expected_tags, (tags, expected_tags)
+
 def main() -> None:
     web = WEB.read_text(encoding='utf-8')
     full = FULL.read_text(encoding='utf-8')
     web_meta = frontmatter(web)
     full_meta = frontmatter(full)
-    assert 'lab: pandora' in web_meta and 'category: Web Security' in web_meta
-    assert 'lab: pandora' in full_meta and 'category: Linux Privilege Escalation' in full_meta
-    assert 'flag: ' + FLAGS['web'] in web_meta
-    assert 'flag: ' + FLAGS['root'] in full_meta
-    assert all(value in full_meta for value in FLAGS.values())
-    assert FLAGS['web'] not in web.replace(web_meta, '')
-    assert FLAGS['user'] not in web_meta and FLAGS['root'] not in web_meta
-    for text in (web, full):
-        assert '\n## Quiz\n' in text
-        assert '\n## Hint\n' in text
-        assert 'README.md' not in text
-    assert 'tevento.evento' in web and 'Events' in web
-    print('PASS: Pandora Web and cumulative Challenge scopes/answers are consistent')
+    check_frontmatter(web_meta, 'Web Security', {'SQLi', 'File Upload'})
+    check_frontmatter(full_meta, 'Linux Privilege Escalation', {'SQLi', 'File Upload', 'SNMP', 'SSH', 'SUID', 'PATH Hijacking'})
+    assert quiz_answers(web) == [FLAGS['web']]
+    assert quiz_answers(full) == [FLAGS['web'], FLAGS['user'], FLAGS['root']]
+    assert FLAGS['user'] not in web and FLAGS['root'] not in web
+    assert 'panda.ttp' in web and 'panda.ttp' in full
+    assert 'tevento.evento' not in web and 'Events' not in web
+    print('PASS: Pandora frontmatter, controlled Tags, independent Web Flag and cumulative Flag Quiz contracts')
 
 if __name__ == '__main__':
     main()
