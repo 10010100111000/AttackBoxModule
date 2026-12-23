@@ -3,10 +3,10 @@
 return array(
     'components' => array(
         'db' => array(
-            'connectionString' => 'pgsql:host=127.0.0.1;port=5432;dbname=survey;',
+            'connectionString' => 'pgsql:host=127.0.0.1;port=5432;user=db_user;password=AdmiDi0_pA$$w0rd;dbname=survey;',
             'emulatePrepare' => true,
             'username' => 'db_user',
-            'password' => 'AdmiDi0_pA$w0rd',
+            'password' => 'AdmiDi0_pA$$w0rd',
             'charset' => 'utf8',
             'tablePrefix' => 'lime_',
         ),
