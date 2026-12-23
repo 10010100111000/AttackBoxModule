@@ -15,7 +15,9 @@ class ProfilesController < ApplicationController
         summary: "",
         experience: "",
         education: "",
-        skills: ""
+        projects: "",
+        skills: "",
+        languages: ""
       }
     }
   end
