@@ -27,7 +27,7 @@ test "$survey_id" = "552933"
 
 survey_admin="$(runuser -u postgres -- psql -XAt -d survey -c "SELECT COUNT(*) FROM lime_users WHERE users_name='ralph'")"
 survey_active="$(runuser -u postgres -- psql -XAt -d survey -c "SELECT COUNT(*) FROM lime_surveys WHERE sid=${survey_id} AND active='Y'")"
-survey_questions="$(runuser -u postgres -- psql -XAt -d survey -c "SELECT COUNT(*) FROM lime_questions WHERE sid=${survey_id} AND language='en'")"
+survey_questions="$(runuser -u postgres -- psql -XAt -d survey -c "SELECT COUNT(*) FROM lime_questions WHERE sid=${survey_id}")"
 authdb_active="$(runuser -u postgres -- psql -XAt -d survey -c "SELECT COUNT(*) FROM lime_plugins WHERE name='Authdb' AND active=1")"
 test "$survey_admin" = "1"
 test "$survey_active" = "1"
