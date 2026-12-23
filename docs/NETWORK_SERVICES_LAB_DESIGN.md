@@ -1,6 +1,6 @@
 # Network Services / Footprinting Lab 设计基线
 
-> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP、IMAP、POP3 十项多阶段扩展均已通过完整 E2E（邮件协议 CI #51129593066）；Redis 与 Memcached 正在扩展 ACL、凭据审计和缓存统计路径，最新扩展待 E2E。当前未合并 main、未发布镜像。
+> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP、IMAP、POP3、Redis、Memcached 十二项多阶段扩展均已通过完整 E2E（Redis/Memcached CI #51267473647）。当前未合并 main、未发布镜像。
 > 暂定 Lab slug：`footprinting`
 > 目标分支：`feat/enterprise-footprinting`
 
@@ -580,8 +580,8 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | rsync | rsync/TCP | 匿名模块中的文件名 | 通过 |
 | TFTP | TFTP/UDP | 配置文件内容 | 通过 |
 | SNMP | SNMP/UDP | 标准 system 组 + NET-SNMP extend 双 Flag、只读 SET 边界 | 多阶段 E2E 通过（CI #51113199908） |
-| Redis | RESP/TCP | ACL 双用户、SHA-256 离线审计与双命名空间 Flag | 多阶段实现中，E2E 待验收 |
-| Memcached | Memcached/TCP | version/stats/items 与两个已知 Key 的双 Flag | 多阶段实现中，E2E 待验收 |
+| Redis | RESP/TCP | ACL 双用户、SHA-256 离线审计与双命名空间 Flag | 多阶段 E2E 通过（CI #51267473647） |
+| Memcached | Memcached/TCP | version/stats/items 与两个已知 Key 的双 Flag | 多阶段 E2E 通过（CI #51267473647） |
 | WebDAV | HTTP/WebDAV | PROPFIND 返回的资源文件名 | 通过 |
 | SMTP | SMTP/TCP | RCPT TO 触发的自定义收件人策略响应 | 多阶段 E2E 通过（CI #51129593066） |
 | IMAP | IMAP/TCP | guest INBOX + Archive 文件夹中的两枚独立邮件 Flag | 多阶段 E2E 通过（CI #51129593066） |
@@ -697,8 +697,8 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 | rsync | 匿名模块列表、文件名 Flag | 不完整 | 模块信息、目录列表、文件下载、只读/写入边界；理解 rsync daemon 模块与普通 rsync over SSH 的区别 |
 | TFTP | 读取配置文件 | 有基本路径 | UDP 服务识别、RRQ 文件读取、传输模式、WRQ 写入是否被拒绝。TFTP 没有标准目录列表命令，不能要求学员用它枚举目录 |
 | SNMP | public community、sysLocation OID | 过窄 | snmpwalk 与 snmpget、sysDescr/sysName/sysContact、接口表、OID 树、community 与 SNMP 版本的关系 |
-| Redis | default 用户认证边界、audit/archive ACL、SCAN、TYPE、INFO、SHA-256 mode 1400、只读命名空间权限 | 多阶段实现中，E2E 待验收 | PING/NOAUTH、INFO、SCAN、TYPE、GET、ACL 用户与 Key pattern、凭据恢复、NOPERM 与只读访问 |
-| Memcached | version、stats、stats items、VALUE/END 响应、两个已知 Key 的读取 | 多阶段实现中，E2E 待验收 | 版本、curr_items、Slab item 统计、文本协议边界；不要求不存在的通用全键枚举 |
+| Redis | default 用户认证边界、audit/archive ACL、SCAN、TYPE、INFO、SHA-256 mode 1400、只读命名空间权限 | 多阶段 E2E 已通过 | PING/NOAUTH、INFO、SCAN、TYPE、GET、ACL 用户与 Key pattern、凭据恢复、NOPERM 与只读访问 |
+| Memcached | version、stats、stats items、VALUE/END 响应、两个已知 Key 的读取 | 多阶段 E2E 已通过 | 版本、curr_items、Slab item 统计、文本协议边界；不要求不存在的通用全键枚举 |
 | WebDAV | PROPFIND 资源枚举 | 基础路径有了 | OPTIONS/Allow、DAV 响应头、Depth 0/1、GET 下载、PUT 写入权限验证；区分普通 HTTP 与 WebDAV 方法 |
 | SMTP | EHLO、VRFY、RCPT TO、未授权 Relay 拒绝、收件人策略自定义响应 | 多阶段 E2E 已通过 | SMTP Flag 从 audit@northstar.ttp 的 RCPT TO 拒绝响应取得；Banner 不承载 Flag；同时验证 VRFY 与外部 Relay 边界 |
 | IMAP | guest 登录、INBOX/Archive 枚举、邮件头与正文读取 | 多阶段 E2E 已通过 | CAPABILITY、LIST、SELECT、FETCH、文件夹与消息检索；INBOX 和 Archive 各自提供独立 Flag |
@@ -751,8 +751,8 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 | rsync | 2 | 模块枚举、模块描述、文件列表与下载、daemon 模式与 SSH 模式区别、只读/写入权限 |
 | TFTP | 1 | UDP 识别、RRQ、传输模式、文件名发现、WRQ 写入边界；明确没有标准目录列表 |
 | SNMP | 2 | Community、版本、OID 树、walk/get、sysDescr/sysName/sysLocation、接口表和管理信息 |
-| Redis | 2 | PING/INFO/DBSIZE/SCAN、Key 类型、GET/HGET/LRANGE、认证与保护模式 |
-| Memcached | 1 | version、stats、文本协议结构、Key/Value 读取；不要求不存在的通用全键枚举 |
+| Redis | 2 | NOAUTH、INFO、SCAN、TYPE、SHA-256 mode 1400、ACL key pattern、NOPERM、只读 GET 与双 Flag |
+| Memcached | 2 | version、stats、stats items、curr_items、VALUE/END、两个已知 Key 的读取；不要求不存在的通用全键枚举 |
 | WebDAV | 2 | OPTIONS/Allow、DAV 响应头、PROPFIND Depth、href 编码、GET 下载、PUT 写入边界 |
 | SMTP | 1 | 220/ESMTP、EHLO PIPELINING、VRFY 252/550、audit@northstar.ttp 自定义 RCPT TO 响应、未授权 Relay 拒绝 |
 | IMAP | 2 | CAPABILITY、LIST、SELECT、SEARCH、FETCH、UID、文件夹与消息检索 |
@@ -872,7 +872,7 @@ Redis 从无认证 GET 单个 Key 扩展为 ACL 双账户与凭据审计：
 4. 验证 audit 用户读取 archive 命名空间时返回 NOPERM。
 5. 使用 archive 用户读取第二枚 Flag，并验证该用户不能执行 SET。
 
-Redis ACL 明确限制 audit 只能访问 public:*，archive 只能访问 archive:*；两个用户都只有读取相关命令权限。bootstrap 账户仅用于启动时初始化数据，不向玩家开放。当前扩展待完整协议 E2E 验收。
+Redis ACL 明确限制 audit 只能访问 public:*，archive 只能访问 archive:*；两个用户都只有读取相关命令权限。bootstrap 账户仅用于启动时初始化数据，不向玩家开放。CI #51267473647 已从全新容器验证默认用户关闭、ACL 命名空间隔离、SHA-256 mode 1400 离线恢复、第二枚 Flag 读取和写入拒绝。Redis Challenge 包含 8 个 Question 和 2 枚独立 Flag。
 
 ### Memcached 多阶段练习（第十二项落地，待 E2E）
 
@@ -883,9 +883,9 @@ Memcached 从单一 GET Key 扩展为统计信息与多个已知缓存项检查�
 3. 使用文本协议 get audit_flag 与 migration_note 读取两枚独立 Flag。
 4. 验证成功读取的 VALUE 数据块和 END 结束标记。
 
-Memcached 仍保持无认证开放状态；题目不假设存在可靠的通用全键枚举能力。Challenge 提供应用已知的两个 Key 名称，考察统计信息、文本协议和数据读取。当前扩展待完整协议 E2E 验收。
+Memcached 仍保持无认证开放状态；题目不假设存在可靠的通用全键枚举能力。Challenge 提供应用已知的两个 Key 名称，考察统计信息、文本协议和数据读取。CI #51267473647 已验证 version、stats、curr_items、Slab items 统计、VALUE/END 响应和两个独立缓存值。Memcached Challenge 包含 5 个 Question 和 2 枚独立 Flag。
 
 ### 实施顺序
 
-FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL 与 SMTP/IMAP/POP3 邮件协议多阶段样板均已通过 E2E；Redis 与 Memcached 多阶段路径正在验收。每一批都先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
+FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP/IMAP/POP3、Redis 与 Memcached 多阶段样板均已通过 E2E。后续再扩展其他服务前，先完成本批次题面、Flag Manifest、资源预算与发布前核对；不只增加题面问题而不增加相应的服务行为。
 
