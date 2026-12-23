@@ -83,6 +83,33 @@ Do not describe reconstructed package revisions as original host facts when the 
 6. Do not add .dbshell or other visible files to mango's home; the original writeup describes it as empty.
 7. Do not pre-create .jjs.history: it is a runtime artifact produced by interactive jjs and should be owned by root:admin as a result of the real SUID process.
 
+## G3.5 implementation mapping (current, not yet PASS)
+
+| Reference fact | Current implementation | Actual verification | Status |
+|---|---|---|---|
+| Ubuntu 18.04, Apache 2.4.29 family, PHP 7.2, MongoDB 3.6 family, OpenSSH 7.6p1 | Dockerfile; config/mongod.conf; config/sshd_config | Image build package inventory, process versions and service banners | Pending build |
+| TCP/80 default host returns 403 | config/000-default.conf | tests/smoke.sh | Pending runtime |
+| HTTP staging-order host shows login form | config/001-staging-order.conf; app/staging/index.php | tests/smoke.sh | Pending runtime |
+| HTTPS default and staging-order hosts show Search Base | config/default-ssl.conf; app/searchbase/index.php | tests/smoke.sh | Pending runtime |
+| Search Base returns zero results; Analytics is a spreadsheet/pie-chart dead end | app/searchbase/index.php; app/searchbase/analytics.php; app/searchbase/assets/searchbase.css | Browser/page inspection; tests/smoke.sh checks both routes | Pending runtime; Analytics is a local visual reconstruction, not the original Flexmonster library |
+| Composer metadata publicly identifies MongoDB dependencies | app/staging/composer.json; Composer 1.9.0 build | tests/smoke.sh parses vendor/composer/installed.json and checks mongodb/mongodb 1.5.1 | Pending build |
+| Login form uses request values directly in MongoDB filters | app/staging/index.php; database/seed.js; config/mongod.conf | Normal login smoke now; NoSQL operator and regex behavior only after G3.5 | Normal business pending; exploit blocked by gate |
+| Login success redirects to /home.php | app/staging/index.php; app/staging/home.php | tests/normal-business.sh | Pending runtime |
+| Mango and admin credentials and password reuse | database/seed.js; Dockerfile | Normal login tests for both accounts; later independent SSH/su player path | Normal login pending; credential-pivot E2E blocked |
+| mango SSH, admin denied SSH, admin available through local su | config/sshd_config; Dockerfile account creation | sshd config check; later independent SSH/su player path | Config build check pending; exploit path blocked |
+| admin UID/GID and shell | Dockerfile | Docker workflow checks UID 4000000000, GID 1001 and /bin/sh | Pending build |
+| User and Root file permissions | Dockerfile; flags/user.txt; flags/root.txt | Docker workflow checks mode 0400; later player-path Flag checks | Pending build; Flag path blocked |
+| jjs is genuine OpenJDK 11 binary, root:admin, mode 6754 | Dockerfile; installed OpenJDK package | Docker workflow checks executable, owner/group/mode; actual privileged file read and root SSH path only after G3.5 | Pending build; exploit blocked |
+
+### Known reconstruction differences
+
+- The original staging/Search Base PHP source is not public. Pages and routes are rebuilt from observed behavior; byte-for-byte source identity is not claimed.
+- The Analytics page is a visual local reconstruction of the documented Flexmonster-style dead end. It does not load the original commercial Flexmonster library or reproduce its remote Connect/Open integration.
+- The Web Flag is a TryToPwn-only service_reference field on the existing admin document, displayed on the authenticated home page. It is explicitly not an original HTB field.
+- Exact original PHP patch, MongoDB package revision, Composer package set and OpenJDK dpkg revision are not established. The period-correct Composer/MongoDB library versions and available Bionic OpenJDK 11 package are reconstruction pins, not original host facts.
+- No exploit-chain E2E has been run. G3.5 remains BLOCKED until build, health, normal-business smoke and page review are complete and every important difference is resolved or accepted.
+
+
 ## G0 status
 
 Reference identity, ports, virtual-host behavior, visible pages, MongoDB query mechanism, recovered credentials, account pivot and jjs privilege boundary are source-verified. Exact original PHP/MongoDB package revisions and original private application source remain unavailable; these are documented reconstruction variances, not invented facts.
