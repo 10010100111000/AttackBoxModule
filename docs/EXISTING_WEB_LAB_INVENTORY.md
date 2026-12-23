@@ -135,7 +135,7 @@
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
-| Quackerjack | Web | `labs/quackerjack` | pending | 原版 rConfig 3.9.4 路径已修正为 CVE-2020-10879；历史 CI #27/#28 仅验证模板 RCE 与容器内 Flag 读取，不计为外部玩家完整链。 |
+| Quackerjack | Web | `labs/quackerjack` | pending | 原版 rConfig 3.9.4 路径已修正为 CVE-2020-10879；历史 CI #27–#29 仅验证模板 RCE 与容器内 Flag 读取；#29 已将该测试明确标为历史回归，不计为外部玩家完整链。 |
 
 
 
