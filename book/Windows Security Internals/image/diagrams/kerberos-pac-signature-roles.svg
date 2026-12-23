@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-labelledby="title desc">
+  <title id="title">Kerberos PAC 四类签名的覆盖范围与密钥</title>
+  <desc id="desc">Ticket Signature 使用 krbtgt 密钥保护票据主体但排除 PAC。Extended KDC Signature 使用 krbtgt 密钥覆盖整个 PAC。Server Signature 使用 KDC 与服务共享的长期密钥覆盖 PAC。KDC Signature 使用 krbtgt 密钥对 Server Signature 进行反签名。</desc>
+  <defs>
+    <style>
+      text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#203247}
+      .title{font-size:23px;font-weight:700}
+      .name{font-size:17px;font-weight:700}
+      .small{font-size:14px;fill:#536579}
+      .key{font-size:13px;font-weight:650}
+      .card{stroke:#aebfd0;stroke-width:1.2}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1278" height="418" rx="12" fill="#ffffff" stroke="#dce3ea"/>
+  <text x="24" y="36" class="title">PAC 签名：保护对象不同，密钥持有者也不同</text>
+  <path d="M24 50H1256" stroke="#dce3ea"/>
+  <rect x="24" y="72" width="296" height="244" rx="9" fill="#e8f0f8" class="card"/>
+  <text x="172" y="105" class="name" text-anchor="middle">Ticket Signature</text>
+  <text x="172" y="130" class="small" text-anchor="middle">PAC buffer type 0x10</text>
+  <rect x="48" y="151" width="248" height="52" rx="7" fill="#ffffff" class="card"/>
+  <text x="172" y="173" class="key" text-anchor="middle">EncTicketPart</text>
+  <text x="172" y="192" class="small" text-anchor="middle">计算时排除 PAC</text>
+  <path d="M172 203V226" stroke="#536579" stroke-width="1.7"/>
+  <rect x="48" y="226" width="248" height="56" rx="7" fill="#ffffff" class="card"/>
+  <text x="172" y="248" class="key" text-anchor="middle">krbtgt 长期密钥</text>
+  <text x="172" y="269" class="small" text-anchor="middle">KDC 生成 / KDC 验证</text>
+  <rect x="336" y="72" width="296" height="244" rx="9" fill="#e5f2ec" class="card"/>
+  <text x="484" y="105" class="name" text-anchor="middle">Extended KDC Signature</text>
+  <text x="484" y="130" class="small" text-anchor="middle">PAC buffer type 0x13</text>
+  <rect x="360" y="151" width="248" height="52" rx="7" fill="#ffffff" class="card"/>
+  <text x="484" y="173" class="key" text-anchor="middle">整个 PAC</text>
+  <text x="484" y="192" class="small" text-anchor="middle">检测 PAC 被非 KDC 修改</text>
+  <path d="M484 203V226" stroke="#536579" stroke-width="1.7"/>
+  <rect x="360" y="226" width="248" height="56" rx="7" fill="#ffffff" class="card"/>
+  <text x="484" y="248" class="key" text-anchor="middle">krbtgt 长期密钥</text>
+  <text x="484" y="269" class="small" text-anchor="middle">其他 KDC 可验证</text>
+  <rect x="648" y="72" width="296" height="244" rx="9" fill="#fff3dd" stroke="#d8bd85" stroke-width="1.2"/>
+  <text x="796" y="105" class="name" text-anchor="middle">Server Signature</text>
+  <text x="796" y="130" class="small" text-anchor="middle">PAC buffer type 0x06</text>
+  <rect x="672" y="151" width="248" height="52" rx="7" fill="#ffffff" class="card"/>
+  <text x="796" y="173" class="key" text-anchor="middle">整个 PAC</text>
+  <text x="796" y="192" class="small" text-anchor="middle">签名字段按规范置零</text>
+  <path d="M796 203V226" stroke="#536579" stroke-width="1.7"/>
+  <rect x="672" y="226" width="248" height="56" rx="7" fill="#ffffff" class="card"/>
+  <text x="796" y="248" class="key" text-anchor="middle">KDC 与服务共享密钥</text>
+  <text x="796" y="269" class="small" text-anchor="middle">服务可验证</text>
+  <rect x="960" y="72" width="296" height="244" rx="9" fill="#f3eef9" stroke="#b9a9cf" stroke-width="1.2"/>
+  <text x="1108" y="105" class="name" text-anchor="middle">KDC Signature</text>
+  <text x="1108" y="130" class="small" text-anchor="middle">PAC buffer type 0x07</text>
+  <rect x="984" y="151" width="248" height="52" rx="7" fill="#ffffff" class="card"/>
+  <text x="1108" y="173" class="key" text-anchor="middle">Server Signature 字段</text>
+  <text x="1108" y="192" class="small" text-anchor="middle">反签名（counter-signature）</text>
+  <path d="M1108 203V226" stroke="#536579" stroke-width="1.7"/>
+  <rect x="984" y="226" width="248" height="56" rx="7" fill="#ffffff" class="card"/>
+  <text x="1108" y="248" class="key" text-anchor="middle">krbtgt 长期密钥</text>
+  <text x="1108" y="269" class="small" text-anchor="middle">其他 KDC 可验证</text>
+  <rect x="24" y="334" width="1232" height="64" rx="8" fill="#f7f9fb" stroke="#d6e0eb"/>
+  <text x="40" y="358" class="key">生成顺序：</text>
+  <text x="154" y="358" class="small">Ticket Signature → Extended KDC Signature → Server Signature → KDC Signature</text>
+  <text x="40" y="382" class="small">签名存在不代表每个服务都会验证全部签名；PAC 验证路径还取决于服务上下文、KDC 交互与系统策略。</text>
+</svg>
