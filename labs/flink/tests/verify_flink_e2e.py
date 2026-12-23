@@ -99,11 +99,18 @@ def upload_and_run() -> str:
     )
     try:
         with urllib.request.urlopen(run_request, timeout=60) as response:
-            print("Flink run response:", response.status, response.read().decode("utf-8", errors="replace")[:1500])
+            body = response.read().decode("utf-8", errors="replace")
+            raise AssertionError(
+                "Expected Flink to reject the shell-only JAR after its main method ran; "
+                f"received HTTP {response.status}: {body[:1500]}"
+            )
     except urllib.error.HTTPError as error:
-        # Flink may report that the shell-only main class did not submit a dataflow.
-        # The external callback is the proof that the actual main method ran.
-        print("Flink run response:", error.code, error.read().decode("utf-8", errors="replace")[:1500])
+        body = error.read().decode("utf-8", errors="replace")
+        if error.code != 400 or "No jobs included in application" not in body:
+            raise RuntimeError(
+                f"Unexpected Flink shell-only JAR response HTTP {error.code}: {body[:1500]}"
+            ) from error
+        print("PASS: Flink reports the expected no-job response after invoking the shell-only main class.")
     return jar_id
 
 
