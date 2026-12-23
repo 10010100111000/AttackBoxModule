@@ -56,6 +56,8 @@ def main():
 
     php_version = run("docker", "exec", CONTAINER, "php", "-r", "echo PHP_VERSION;")
     require(php_version.startswith("8.1."), "LimeSurvey PHP runtime is not PHP 8.1")
+    fpm_process = run("docker", "exec", CONTAINER, "pgrep", "-x", "php-fpm8.1")
+    require(bool(fpm_process), "LimeSurvey is not served by PHP 8.1-FPM")
 
     version_file = run("docker", "exec", CONTAINER, "cat", "/var/www/limesurvey/application/config/version.php")
     require("'6.6.4'" in version_file, "LimeSurvey source is not version 6.6.4")
@@ -77,6 +79,18 @@ def main():
     require(survey.status_code == 200 and "LimeSurvey" in survey.text, "LimeSurvey HTTP host failed")
     require("YII_CSRF_TOKEN" in survey.cookies and any(name.startswith("LS-") for name in survey.cookies),
             "LimeSurvey did not issue its original session and CSRF cookies")
+    question_count = run(
+        "docker", "exec", CONTAINER, "runuser", "-u", "postgres", "--", "psql", "-XAt",
+        "-d", "survey", "-c",
+        "SELECT COUNT(*) FROM lime_questions WHERE sid=552933 AND language='en';",
+    )
+    original_question = run(
+        "docker", "exec", CONTAINER, "runuser", "-u", "postgres", "--", "psql", "-XAt",
+        "-d", "survey", "-c",
+        "SELECT COUNT(*) FROM lime_questions WHERE sid=552933 AND gid=2 AND qid=2 AND language='en' AND type='X' AND question='What features can we add more to make the webapp more usable by its users?';",
+    )
+    require(question_count == "1" and original_question == "1",
+            "LimeSurvey does not contain the original single display-only question")
 
     print("PASS: Ubuntu target service layout, LimeSurvey 6.6.4, Consul 1.19.2, root-owned script-check configuration, all three Flag files, and three HTTP hosts.")
 
