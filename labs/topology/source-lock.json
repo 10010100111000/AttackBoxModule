@@ -84,6 +84,7 @@
     "The original dev .htaccess realm is AuthName 'Under construction'; the Basic Auth challenge response now matches it.",
     "The stats vhost serves a normal index page and enables directory indexing under /files/. The original network.png is zero bytes because networkplot.plt reads the incorrect /var/www/gnuplot/netdata.dat path; load.png remains a valid graph.",
     "The entrypoint keeps umask 027 for the application process but launches cron under umask 022, so root-generated stats images remain readable by Apache as in the original service.",
-    "Original directory listings show /var/www/html as www-data:www-data 0775 with regular files 0664; /var/www/latex as www-data:www-data 0755 with regular files 0664, demo 0775 and tempfiles 0777; /var/www/dev as www-data:www-data 0755 with files 0644. The Docker image now reproduces these observed ownership and mode boundaries."
+    "Original directory listings show /var/www/html as www-data:www-data 0775 with regular files 0664; /var/www/latex as www-data:www-data 0755 with regular files 0664, demo 0775 and tempfiles 0777; /var/www/dev as www-data:www-data 0755 with files 0644. The Docker image now reproduces these observed ownership and mode boundaries.",
+    "The original equationtest.tex is copied verbatim from the public machine dump, including its blank lines and exact source bytes."
   ]
 }
