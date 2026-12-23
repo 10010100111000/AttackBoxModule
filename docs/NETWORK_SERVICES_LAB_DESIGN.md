@@ -1,24 +1,32 @@
 # Network Services / Footprinting Lab 设计基线
 
-> 方向已校正：本 Lab 以 HTB Academy Footprinting 官方 21 个 Section 为唯一课程范围。旧分支的 21 个服务是历史实现资产，不等于 HTB 的 21 个课程 Section 已完成。停止新增 Telnet/RADIUS/RSH/Finger/IRC、Redis、Memcached、rsync、TFTP、WebDAV、LDAP、PostgreSQL 等非课程扩展。当前先重建课程映射，不合并 main、不发布镜像。
+> 方向已校正：本 Lab 按 HTB Academy Footprinting 复刻常见企业服务枚举与错误配置练习。核心是识别服务、理解协议、枚举资源与权限，并通过真实配置不当发现信息泄露或不必要的访问面。课程范围以官方 21 个 Section 为准；不扩展成无关服务大全，也不把枚举缩减为 OSINT/端口扫描。当前先校准各服务的教学目标与练习路径，不合并 main、不发布镜像。
 > 暂定 Lab slug：`footprinting`
 > 目标分支：`feat/enterprise-footprinting`
 
 ## 1. 目标与边界
 
-本 Lab 复刻 HTB Academy **Footprinting** 的教学范围与顺序。核心目标是让学员理解企业基础设施的组成，通过主动枚举、被动信息收集和服务交互，发现暴露的资产、服务、身份信息和配置线索。
+本 Lab 复刻 HTB Academy **Footprinting** 的核心学习过程：对企业常见服务进行系统枚举，理解服务用途、协议行为、可访问资源和配置边界，并发现错误配置造成的信息披露与访问面暴露。
 
-这不是网络服务大合集，也不是漏洞利用专题。不得为了增加端口、Challenge、Flag 或 Question 引入 HTB Footprinting 没有覆盖的协议。不得把 Attacking Common Services、Metasploitable、其他课程或个人偏好的服务清单混入本模块。
+Footprinting 不只是端口扫描，也不是把所有服务都做成 RCE/提权靶机。学员应能从服务识别继续深入：确认版本与能力、使用原生客户端交互、枚举账户/共享/目录/邮件/数据库/管理信息，检查匿名访问、Guest、过宽权限、错误的访问控制、开放区域传送、公开 Community、错误的中继策略等配置问题，并判断这些信息对后续评估的价值。
 
-HTB 官方课程强调：枚举的目标是理解目标基础设施并找到可用的信息入口，不是发现 SSH/RDP/WinRM 后立即进行口令爆破。凭据审计只在课程具体练习确实要求时使用，不作为通用默认流程。
+### 每个服务练习的基本结构
+
+1. **识别服务**：从端口、Banner、协议握手和版本信息确认服务类型与实现。
+2. **理解交互**：使用该服务常见客户端或协议命令，读取能力、状态码、对象和响应字段。
+3. **枚举资源**：查找可访问的共享、Export、DNS 记录、邮箱、OID、Schema、实例或管理信息。
+4. **检查错误配置**：验证该服务是否存在匿名/Guest 访问、默认或弱配置、权限过宽、敏感信息暴露、错误的网络访问策略等问题。
+5. **提取并解释信息**：取得实际暴露的文件、记录、邮件、配置或元数据，说明它揭示了什么，以及下一步应调查什么。
+
+不是每个服务都必须具备以上所有类型的错误配置。练习只选择该协议真实、典型且符合 HTB 对应章节的配置问题；没有必要的爆破、抓包、权限拒绝或多阶段认证不加入。
 
 ### 当前平台约束
 
 - 目标运行环境以 Linux amd64 Docker 为主。
 - 必须使用真实协议组件和真实可观察行为；Windows 管理协议、IPMI 硬件行为和 Oracle/MSSQL 不能用普通 Linux 服务伪装。
-- Linux 容器无法真实提供的课程章节，明确标记为独立环境需求或待实现，不用 RADIUS、IRC、Finger、RSH 等无关服务填补。
-- Domain Information、Cloud Resources、Staff 属于基础设施与 OSINT/信息收集章节，不应为了它们增加网络守护进程。
-- 每个练习从明确的目标和证据出发；Flag 只用于验证真实练习目标，不要求每个服务都机械设置一枚 Flag。
+- Windows Remote Management、IPMI、Oracle TNS 等无法由当前 Linux 容器真实提供的章节，明确记录独立环境需求，不以无关服务替代。
+- Domain Information、Cloud Resources、Staff 通过基础设施信息收集练习完成；服务章节则必须有真实可交互的服务端和学员操作路径。
+- Flag 验证实际取得的资源或信息；纯知识点、工具参数和协议响应使用 Question，不机械要求每个服务设置多枚 Flag。
 
 ## 2. HTB Footprinting 的课程结构
 
@@ -52,60 +60,61 @@ HTB 官方 Footprinting 标注为 Medium，共 21 个 Section。21 指课程章�
 
 ## 3. 教学结构与 Challenge 拆分
 
-- Enumeration Principles、Methodology、Domain Information、Cloud Resources、Staff 应作为课程内容与对应练习，不伪装成网络服务 Challenge。
-- FTP、SMB、NFS、DNS、SMTP、IMAP/POP3、SNMP、MySQL、MSSQL、Oracle TNS、IPMI 按 HTB 对应章节组织。
-- Linux 与 Windows Remote Management 分开处理；Linux 环境不得冒充 Windows RDP/WinRM。
-- 最后的 Easy、Medium、Hard 是综合实践，不是再增加三种网络服务。
-- 每个章节只保留能够证明该章节核心技能的操作、Question 和必要 Flag；不规定每题必须有 4–8 个 Question 或多个 Flag。
-- 一个服务可以有多个有价值的枚举步骤，但不为了增加难度而强制引入爆破、抓包、权限边界或额外认证路径。
-- 每项练习必须说明目标、推荐工具、关键观察结果和完成条件；E2E 只验证真实玩家路径，不引入额外的复杂测试目标。
+- Enumeration Principles / Methodology 讲清楚如何根据已知信息不断提出下一步枚举问题。
+- Domain Information、Cloud Resources、Staff 讲清楚企业基础设施、域名、云资源和组织信息如何帮助定位服务与关联资产。
+- FTP、SMB、NFS、DNS、SMTP、IMAP/POP3、SNMP、MySQL、MSSQL、Oracle TNS、IPMI、Linux/Windows Remote Management 是服务枚举主线。每个章节都要有真实服务、真实配置和学员可重复的交互练习。
+- 每个服务章节围绕该协议的枚举面与典型错误配置设计，不是单纯要求玩家运行 Nmap 后提交 Banner，也不是强行做成漏洞利用链。
+- 错误配置要能从服务外部观察和验证。例如匿名 FTP 目录、Guest SMB 共享、过宽 NFS Export、DNS AXFR、SMTP 用户验证/中继策略、公开 SNMP Community、暴露的数据库 Schema/权限、管理服务泄露的信息。
+- 题面只给必要背景和目标，不直接泄露枚举路径或答案；学员应通过服务交互发现配置问题。
+- E2E 只验证真实玩家路径：服务可连接、枚举结果符合预期、错误配置确实存在、目标信息能够取得。测试不额外引入玩家看不到的复杂步骤。
+- Easy、Medium、Hard 三个综合实践应把多个服务中发现的信息关联起来，体现 Footprinting 的方法，而不是把独立 Flag 简单汇总。
 
 ### Flag 设计规则
 
-每个 Flag 必须对应 HTB 课程章节中的真实信息收集目标，例如服务原生可读取的文件、邮件、数据库记录或协议响应。纯知识点、服务版本、命令输出和判断题使用 Question，不需要为它们额外制造 Flag。
-
+Flag 放在真实可枚举的资源中，例如匿名共享文件、可读 Export、DNS 记录、邮件、SNMP OID 或数据库记录。服务 Banner、固定协议状态码和普通知识点用 Question 检查，不为每个小步骤制造 Flag。
 
 ## 4. 官方课程范围与实现边界
 
 唯一课程范围来源：[HTB Academy - Footprinting](https://academy.hackthebox.com/course/preview/footprinting)。
 
-HTB 官方页面列出 21 个 Section：五个基础枚举/基础设施信息章节、十一项服务章节、两个远程管理章节和三个综合 Lab。
+HTB 官方说明本模块通过手工技术对企业常见服务进行枚举、Footprinting 和交互，目标是发现并理解信息披露。21 个 Section 包括基础枚举方法、基础设施信息、常见服务、远程管理和三个综合实践。
 
-| HTB 章节 | 实现方式 | 当前决策 |
+| HTB 章节 | 主要枚举目标 | 适合制作的错误配置练习 |
 |---|---|---|
-| Enumeration Principles / Methodology | 课程内容、流程图、示例与练习 | 必须补齐；不是服务端口 |
-| Domain Information | 域名、证书、DNS 与公开资产信息收集 | 必须补齐 |
-| Cloud Resources | 云对象存储与公开云资源信息收集 | 必须补齐；不增加无关 daemon |
-| Staff | 公开员工/组织信息收集 | 必须补齐；不增加无关 daemon |
-| FTP | 真实 FTP/TFTP 相关服务行为 | 当前 FTP 已有实现；TFTP 作为 FTP 章节子主题复核，不单独计数 |
-| SMB | 真实 Samba 服务 | 当前已有实现，需按课程章节复核 |
-| NFS | 真实 NFS 协议服务端 | 当前缺失；先验证容器权限与用户态实现，不得用 TFTP/rsync 替代 |
-| DNS | 真实 DNS 服务 | 当前已有实现，需按课程章节复核 |
-| SMTP | 真实 SMTP 服务 | 当前已有实现，需按课程章节复核 |
-| IMAP / POP3 | 真实邮件协议服务 | 当前已有实现，需按课程章节复核 |
-| SNMP | 真实 SNMP 服务 | 当前已有实现，需按课程章节复核 |
-| MySQL | MySQL 协议兼容数据库 | 当前 MariaDB 可作为兼容实现，需按课程章节复核 |
-| MSSQL | 真实 Microsoft SQL Server 协议与行为 | 当前缺失；评估官方 Linux 容器的资源和许可条件 |
-| Oracle TNS | 真实 Oracle TNS 服务 | 当前缺失；评估真实 Oracle 环境，不以其他数据库代替 |
-| IPMI | 真实 BMC/IPMI 行为 | 当前缺少硬件管理控制器；不得用普通 UDP 服务模拟 |
-| Linux Remote Management | 真实 Linux 远程管理协议 | 当前 SSH、rsync、RSH 资产可按子主题复核，不拆成额外课程章节 |
-| Windows Remote Management | 真实 Windows 远程管理协议 | 需要真实 Windows 环境；当前 Linux-only Lab 不得用 Linux 服务冒充 |
-| Easy / Medium / Hard Labs | 多服务综合实践 | 尚未按 HTB 结构制作 |
+| Enumeration Principles / Methodology | 主动/被动信息收集、服务发现、信息关联 | 从有限线索推断下一步调查对象；区分已知信息与待验证假设 |
+| Domain Information | 域名、子域、证书、DNS、公开资产 | 证书或 DNS 暴露额外主机名、旧服务入口、内部命名线索 |
+| Cloud Resources | 云对象存储、公开资源与资产归属 | Bucket/对象权限过宽、公开备份或目录索引 |
+| Staff | 员工与组织公开信息 | 公开资料泄露岗位、邮箱格式、技术栈和服务归属 |
+| FTP | Banner、匿名访问、目录/文件、认证边界 | Anonymous 可列目录或读取备份；权限配置导致敏感文件暴露 |
+| SMB | 主机信息、共享列表、Guest/匿名访问、文件枚举 | Guest 可列出或读取本不应公开的共享；共享与文件系统 ACL 不匹配 |
+| NFS | Export、客户端范围、挂载内容、UID/GID | Export 网段过宽、只读/读写边界错误、文件属主映射暴露数据 |
+| DNS | 记录类型、权威信息、递归、AXFR | 未授权区域传送、过宽递归、内部主机记录对外暴露 |
+| SMTP | Banner、EHLO 能力、VRFY/EXPN/RCPT 行为、中继策略 | 用户验证信息泄露、收件人响应差异、开放中继或策略配置错误 |
+| IMAP / POP3 | CAPABILITY、认证机制、邮箱/文件夹/邮件枚举 | 不安全认证配置、邮箱访问控制不当、测试账户可读取不应公开的邮件 |
+| SNMP | Community、版本、OID、系统与扩展信息 | 默认/公开 Community、过宽读取范围、敏感 OID/extend 输出暴露 |
+| MySQL | 版本、认证、Schema、账户与授权 | 远程访问范围过宽、弱/默认账户、匿名或低权限账户可见不应暴露的库表 |
+| MSSQL | 实例、版本、认证、数据库与权限信息 | 实例或元数据暴露、过宽数据库授权、错误的来宾访问策略 |
+| Oracle TNS | Listener、SID/Service Name、实例与服务信息 | Listener 信息过度暴露、服务名可枚举、错误的访问控制 |
+| IPMI | 版本、Cipher Suite、管理接口与账户信息 | 弱 Cipher Suite、默认管理配置或可枚举的管理信息 |
+| Linux Remote Management | SSH、rsync、R-services 等远程管理入口与信任关系 | SSH 配置泄露、rsync 匿名模块/过宽模块权限、R-services 信任配置过宽 |
+| Windows Remote Management | RDP、WinRM、WMI 等真实 Windows 管理服务 | 认证与授权配置不当、管理接口暴露、可枚举的主机/域信息 |
+| Footprinting Lab - Easy | 少量服务线索的组合枚举 | 从一个服务发现的信息定位另一个服务中的公开资源 |
+| Footprinting Lab - Medium | 多服务信息关联 | 共享、DNS、邮件、数据库线索互相印证 |
+| Footprinting Lab - Hard | 完整基础设施 Footprinting | 从外部资产、服务配置和管理信息构建目标基础设施图谱 |
 
-### 不属于本课程范围的现有服务
+表中错误配置是练习设计候选，不表示每个章节都必须实现全部项目。实际练习以 HTB 对应章节所教授的技术为准，优先复刻真实、典型、可从外部验证的信息披露问题。
 
-以下内容不属于 HTB Footprinting 官方独立 Section，不再作为独立课程章节：Telnet、Finger、RADIUS、IRC、Redis、Memcached、WebDAV、LDAP、PostgreSQL、VNC、distccd、RMI、AJP。rsync 与 R-services（含 RSH）归入 Linux Remote Management 子主题；TFTP 归入 FTP 章节相关内容，不另计章节。
+### 非课程服务的处理
 
-这些服务的现有实现可以作为历史代码保留，后续如有价值应迁移到独立 Lab 或其他课程，不得继续挤占 Footprinting 的制作与验收顺序。Telnet 也不再扩展成口令审计、IAC、抓包或权限专题。
+Telnet、Finger、RADIUS、IRC、Redis、Memcached、WebDAV、LDAP、PostgreSQL 等不作为独立 HTB Footprinting 章节，不继续扩展为独立专题。现有实现可作为历史资产保留，不计入课程完成率，也不替代官方服务章节。rsync 与 R-services 只在 Linux Remote Management 章节中按课程需要组织；TFTP 只有在官方 FTP 章节材料明确涉及的情况下才作为相关补充，不单独计数。
 
 ### 不得使用的替代方式
 
-- 不用 RADIUS、IRC、Finger 等非课程协议替代 HTB 明确列出的服务；rsync/R-services 与 TFTP 只能按各自 HTB 父章节的子主题处理。
+- 不用 RADIUS、IRC、Finger 等无关服务替代 HTB 明确列出的服务。
 - 不用 PostgreSQL/Redis 代替 MySQL/MSSQL/Oracle TNS。
 - 不用普通 Linux TCP 服务冒充 IPMI、RDP 或 WinRM。
 - 不用静态响应冒充真实协议实现。
 - 由于容器约束无法实现的章节，明确标记为环境缺口；不能悄悄从课程范围删除，也不能伪造完成状态。
-
 
 ## 5. 服务之间的关系
 
@@ -211,10 +220,10 @@ HTB 官方页面列出 21 个 Section：五个基础枚举/基础设施信息章
 
 ## 11. 当前明确不做
 
-- 不增加 HTB Footprinting 官方 21 个 Section 以外的服务专题。
+- 不把 Footprinting 做成 RCE/提权专题；重点是服务枚举、信息披露和错误配置验证。
 - 不把 21 个 Section 错当成 21 个服务。
-- 不为了展示工具而强行加入 Hydra、Hashcat、John、tcpdump 或协议负向测试。
-- 不在发现 SSH/RDP/WinRM 后默认进行口令爆破。
+- 不为展示工具而强行加入 Hydra、Hashcat、John、tcpdump；只有章节练习确实要求时才使用。
+- 不在发现 SSH/RDP/WinRM 后默认进行口令爆破；先枚举服务能力、认证方式、暴露信息和访问边界。
 - 不用 Linux 服务模拟 Windows Remote Management、IPMI 或 Oracle TNS。
 - 不把单服务 Flag 数量当成课程完成度。
 - 不把所有服务串成固定 Web → User → Root 攻击链。
@@ -229,12 +238,12 @@ HTB 官方页面列出 21 个 Section：五个基础枚举/基础设施信息章
 
 ## 13. Flag 与 Question 设计
 
-- Question 用于检查课程概念、工具参数、协议响应、字段含义和枚举判断。
-- Flag 用于验证真实目标资源已通过对应协议取得。
-- 不要求每个 Section 都有 Flag；基础方法、OSINT 和纯知识章节可以只设置 Question 或小练习。
-- 不要求每个服务只有一枚 Flag，也不要求每个服务必须多 Flag；数量由 HTB 该节的实际目标决定。
-- 不把 Banner、固定字符串、测试接口或容器内部文件检查伪装成服务 Flag。
-- 综合 Lab 的答案应体现多条信息线索的关联，不是把所有服务 Flag 复制到一题。
+- Question 检查服务识别、协议命令、枚举参数、响应字段、权限结果和错误配置判断。
+- Flag 放在真实暴露资源中，用于验证学员确实通过目标服务取得了数据。
+- 典型练习可以只设置一枚 Flag，也可以没有 Flag；不为了凑数量复制标记。
+- 一个服务有多个有价值的枚举步骤时，可以设置多个 Question，但每题都必须对应实际可观察结果。
+- 不把 Banner、固定状态码、测试接口或容器内部文件检查伪装成资源 Flag。
+- 综合 Lab 的答案应体现多条服务线索之间的关联，而不是把每个服务的独立 Flag 简单汇总。
 
 ## 14. HTB 课程推进顺序
 
@@ -270,22 +279,21 @@ HTB 官方页面列出 21 个 Section：五个基础枚举/基础设施信息章
 
 ## 16. Footprinting 工具使用标准
 
-工具和命令围绕 HTB 对应章节选择，不要求每个服务都经过相同的“扫描—爆破—读 Flag”流程。
+工具围绕服务的实际枚举面选择，不要求每个服务都经过相同的“扫描—爆破—读 Flag”流程。
 
-- 基础设施枚举：根据域名、证书、DNS、云资源和公开员工信息选择被动/主动信息收集来源。
-- 通用服务识别：Nmap、Netcat 等工具用于识别端口、协议和 Banner；区分发现服务与真正枚举服务。
-- FTP / TFTP：使用协议专用客户端枚举目录、文件和传输行为；SMB / NFS：枚举共享、Export 和文件。
-- DNS：使用 dig 等工具检查记录、权威信息和区域传送行为。
-- SMTP / IMAP / POP3：使用 SMTP 命令交互、邮件客户端和 OpenSSL 客户端读取协议能力与邮件内容。
-- SNMP：使用 onesixtyone、snmpwalk、snmpget 等工具检查 Community 与 OID。
-- MySQL / MSSQL / Oracle TNS：使用对应数据库客户端和课程涉及的枚举工具。
-- IPMI：使用 Nmap IPMI 脚本及课程涉及的工具；必须连接真实 IPMI 服务。
-- Linux Remote Management：按课程内容使用 SSH、rsync、R-services 等真实客户端；Windows Remote Management：使用真实 Windows 管理协议客户端。
+- 通用发现：Nmap 识别端口、服务、版本和脚本枚举结果；Netcat 用于手工协议交互。
+- FTP：ftp/lftp、Nmap FTP scripts，检查匿名登录、目录列表、文件下载和权限。
+- SMB：smbclient、smbmap、enum4linux-ng，检查主机信息、共享列表、Guest/匿名会话和文件权限。
+- NFS：showmount、mount、Nmap RPC/NFS scripts，检查 Export 范围、挂载和文件属主。
+- DNS：dig、host、dnsrecon，检查记录、权威服务器、递归与区域传送。
+- SMTP：Netcat、swaks、smtp-user-enum，检查 EHLO 能力、VRFY/EXPN/RCPT 响应与中继策略。
+- IMAP/POP3：openssl s_client 与邮件客户端，检查 CAPABILITY、认证机制、文件夹、邮件头和正文。
+- SNMP：onesixtyone、snmpwalk、snmpget、braa，检查 Community、OID 和扩展输出。
+- MySQL/MSSQL/Oracle TNS：对应数据库客户端和课程涉及的枚举工具，检查实例、Schema、用户和授权。
+- IPMI：Nmap IPMI scripts 与课程涉及的管理工具，检查版本、Cipher Suite 和管理信息。
+- Linux/Windows Remote Management：分别使用真实系统的 SSH、rsync、R-services、RDP、WinRM/WMI 客户端。
 
-HTB Enumeration Principles 明确提醒：发现 SSH、RDP、WinRM 等认证服务后，不应立即对常见用户名和密码进行无差别爆破。先理解服务、基础设施、防护措施和已有信息；只有具体章节明确要求时才进行受控凭据审计。
-
-Question 检查工具选择、参数含义、输出字段和下一步判断。Flag 只用于实际完成的资源访问目标。没有必要的抓包、爆破、权限拒绝或多阶段认证，不得为了增加测试数量而加入。
-
+先理解正常协议行为，再检查配置是否让未授权主体获得了额外信息或访问能力。凭据审计只在具体章节目标需要时进行，并限制尝试范围；不要用爆破替代协议枚举。
 
 ## 17. 参考证据
 
