@@ -10,8 +10,8 @@
 | 目标版本 v7.0NG.742_FIX_PERL2020 | [0xdf Pandora：版本识别](https://0xdf.gitlab.io/2022/05/21/htb-pandora.html) |
 | CVE-2021-32099 的真实 SQL 注入与会话解码机制 | [SonarSource 原始代码分析](https://www.sonarsource.com/blog/pandora-fms-742-critical-code-vulnerabilities-explained/) |
 | SQL 注入修复的单行上游差异 | [上游修复提交](https://github.com/pandorafms/pandorafms/commit/9f9cc9beda4b77aa96636069c8bac5a63a6aadf1) |
-| mpm-itk 阻止 Apache 子进程执行 SUID 提权，SSH 上下文恢复正常 SUID 行为 | [0xdf Pandora：Beyond Root](https://0xdf.gitlab.io/2022/05/21/htb-pandora.html) |
-| Pandora 742 官方历史源码发行目录 | [SourceForge Pandora 742](https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742/) |
+| mpm-itk 限制 Apache 子进程的 SUID/特权切换，SSH 上下文恢复正常 SUID 行为 | [0xdf Pandora：Beyond Root](https://0xdf.gitlab.io/2022/05/21/htb-pandora.html) |
+| CVE-2020-13851 Events `target` 命令注入 | [CoreSecurity 原始漏洞公告](https://www.coresecurity.com/core-labs/advisories/pandora-fms-community-multiple-vulnerabilities)；[Rapid7 Metasploit 模块](https://github.com/rapid7/metasploit-framework/blob/master/modules/exploits/linux/http/pandora_fms_events_exec.rb) |\n| Pandora 742 官方历史源码发行目录 | [SourceForge Pandora 742](https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742/) |
 
 ## 2. 上游源码验证
 
@@ -53,7 +53,7 @@
 ## 6. 当前实现状态与阻断项
 
 - SourceForge 历史 tarball 尚未取得可验证 SHA-256；当前使用固定上游 Git commit 的源代码证据，不声称逐字节等同官方 tarball。
-- PHP 7.2.34 / MySQL 5.7.42 运行栈、Apache mpm-itk、Pandora Server daemon 和 SNMP hrSWRunParameters 已写入 Docker 构建与启动流程，尚未取得真实容器构建/运行证据。
+- PHP 7.2.34 / MySQL 5.7.42 运行栈、Apache prefork + mpm-itk、Pandora Server daemon 和 SNMP hrSWRunParameters 已写入 Docker 构建与启动流程，尚未取得完整真实容器构建/运行证据。
 - 原题定制 host_check 与 pandora_backup 的原始二进制源码未确认；若按公开行为重建，必须显式披露差异。
 - 已纳入同一上游 commit 的 Pandora Server 源码，并在镜像构建阶段执行官方 installer；运行时使用真实 server daemon。其启动、数据库注册、服务状态与资源占用仍需 foundation CI 验证。
 - 当前 foundation workflow 只执行镜像构建、服务健康、正常业务和服务边界检查，不执行漏洞利用链。G3.5 PASS 前禁止正式攻击链 E2E。
