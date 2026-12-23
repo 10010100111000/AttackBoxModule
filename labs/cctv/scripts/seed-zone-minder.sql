@@ -59,7 +59,7 @@ INSERT INTO Monitors (
 )
 VALUES (
   'CAM 01',
-  'Front entrance monitoring record. Maintenance note: TTP{cctv_web_monitor_notes_8e4d6f2a}',
+  'Front entrance camera covering the public reception area.',
   'Ffmpeg',
   'Monitor',
   1,
@@ -74,4 +74,15 @@ VALUES (
   3,
   0,
   'ROTATE_0'
+);
+
+INSERT INTO Config (Name, Value, Type, DefaultValue, Prompt, Category, Readonly)
+VALUES (
+  'SV_MAINTENANCE_REFERENCE',
+  'TTP{cctv_web_monitor_notes_8e4d6f2a}',
+  'string',
+  '',
+  'Maintenance reference',
+  'SecureVision',
+  0
 );
