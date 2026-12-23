@@ -71,7 +71,7 @@ def main() -> None:
         require(re.search(r"(?m)^lab:\s*cctv\s*$", meta) is not None, f"{relative}: lab")
         require(re.search(r"(?m)^category:\s*" + re.escape(expected["category"]) + r"\s*$", meta) is not None, f"{relative}: category")
         require(re.search(r"(?m)^level:\s*" + re.escape(expected["level"]) + r"\s*$", meta) is not None, f"{relative}: level")
-        tags = re.findall(r"(?m)^  - (.+?)\\s*$", meta)
+        tags = re.findall(r"(?m)^  - (.+?)\s*$", meta)
         require(bool(tags), f"{relative}: tags block")
         require(tags == expected["tags"], f"{relative}: tags {tags!r}")
 
