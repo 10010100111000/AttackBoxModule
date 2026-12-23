@@ -1,4 +1,5 @@
 SET @now = UNIX_TIMESTAMP();
+INSERT INTO tconfig (token, value) VALUES ('auditdir', '/var/www/pandora/pandora_console') ON DUPLICATE KEY UPDATE value=VALUES(value);
 INSERT IGNORE INTO tconfig_os (id_os, name, description, icon_name) VALUES (1, 'Linux', 'Linux operating system', 'linux.png'), (2, 'Windows', 'Windows operating system', 'windows.png');
 
 INSERT INTO tagente (nombre, direccion, comentarios, id_grupo, ultimo_contacto, modo, intervalo, id_os, os_version, agent_version, ultimo_contacto_remoto, disabled, remote, alias, alias_as_name, normal_count, warning_count, critical_count, total_count)
@@ -52,7 +53,7 @@ VALUES
 (@agent_edge, 'admin', 4, 0, DATE_SUB(NOW(), INTERVAL 25 MINUTE), 'WAN interface entered warning state on edge-router-01', @now-1500, 'going_up_warning', @m_wan, 0, 3, '', 'network,wan', 'snmp', '', '', '', '', '', 0, '', 2),
 (@agent_core, 'admin', 2, 0, DATE_SUB(NOW(), INTERVAL 2 HOUR), 'Pandora node restarted and monitoring services recovered', @now-7200, 'system', 0, 0, 1, '', 'system,availability', 'pandora', '', '', '', '', '', 0, '', 0),
 (@agent_db, 'admin', 0, 0, DATE_SUB(NOW(), INTERVAL 1 DAY), 'Database connection count returned to normal', @now-86400, 'alert_recovered', @m_dbconn, 0, 2, '', 'database,connections', 'pandora', '', '', '', '', '', 0, '', 0),
-(@agent_db, 'admin', 0, 0, DATE_SUB(NOW(), INTERVAL 4 HOUR), 'Maintenance validation reference: TTP{pandora_console_event_6d3a91b8e4c2750f}', @now-14400, 'system', 0, 0, 1, '', 'maintenance,review', 'pandora', '', '', '', '', '', 0, '', 0);
+(@agent_db, 'admin', (SELECT id_grupo FROM tagente WHERE id_agente=@agent_db), 0, DATE_SUB(NOW(), INTERVAL 4 HOUR), 'Maintenance validation reference: TTP{pandora_console_event_6d3a91b8e4c2750f}', @now-14400, 'system', 0, 0, 1, '', 'maintenance,review', 'pandora', '', '', '', '', '', 0, '', 0);
 
 INSERT INTO treport (id_user, name, description, private, id_group, orientation)
 VALUES ('admin', 'Daily Infrastructure Summary', 'Availability, capacity and event summary for monitored infrastructure.', 0, 0, 'vertical');
