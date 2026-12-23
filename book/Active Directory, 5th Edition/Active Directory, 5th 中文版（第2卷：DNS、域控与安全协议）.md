@@ -2046,10 +2046,10 @@ Kerberos 票据并不是一个完全不透明的二进制块。RFC 4120 将票�
 | `flags` | 票据标志，例如 `FORWARDABLE`、`RENEWABLE`、`INITIAL` 和 `OK-AS-DELEGATE`。 |
 | `key` | KDC 为客户端与票据接收方生成的会话密钥。 |
 | `crealm` / `cname` | 客户端所属 Realm 与客户端主体名称。 |
-| `transited` | 跨 Realm 票据经过的领域路径信息；同 Realm 票据通常不需要跨域路径。 |
+| `transited` | 跨 Realm 票据经过的 Realm 路径信息；同 Realm 票据不包含跨域路径。 |
 | `authtime` / `starttime` / `endtime` / `renew-till` | 初始身份验证时间、开始生效时间、当前票据过期时间和可续订期限；部分字段按协议条件可省略。 |
 | `caddr` | 可选的客户端网络地址信息。 |
-| `authorization-data` | 可选授权数据；Windows Kerberos 通常在这里承载 PAC。 |
+| `authorization-data` | 授权数据字段；Windows KDC 在适用的域票据中通过 `AD-IF-RELEVANT` 容器承载 PAC。 |
 
 还要区分两个同名但用途不同的加密部分：`AS-REP`/`TGS-REP` 自身的 `enc-part` 是发给客户端的加密回复，负责把会话密钥等信息交给客户端；其中嵌套的 `ticket.enc-part` 则面向 TGS 或目标服务，保护票据本身。客户端能解开 KDC 回复部分，不代表它也能解开 TGT 或服务票据。
 
@@ -2262,7 +2262,7 @@ PAC 中的 `PAC_INFO_BUFFER` 数组本身没有规定固定顺序；但是，一
 
 Ticket Signature 虽然作为 PAC 缓冲区传递，但它校验的不是 PAC 内容，而是排除 PAC 后的 Kerberos 票据主体。它的一个重要安全用途，是保护 KDC 在处理约束委派（KCD）请求时所依赖的票据字段。
 
-CVE-2020-17049 是 Kerberos S4U / KCD 处理中的安全功能绕过漏洞。受攻击者控制的、已配置 KCD 的服务可能篡改一张本来不满足委派条件的服务票据，使 KDC 错误地接受它用于委派。Microsoft 的修复改变了 KDC 对 KCD 所用服务票据的验证方式，并通过 Ticket Signature 检查票据是否遭到非 KDC 主体篡改。
+CVE-2020-17049 是 Kerberos S4U/KCD 处理中的安全功能绕过漏洞。攻击者控制已配置 KCD 的服务后，可以篡改服务票据中的目标服务信息，使 KDC 将不符合委派条件的票据用于 S4U2Proxy。Microsoft 的修复强化了 KDC 对 KCD 证据票据的验证，并使用 Ticket Signature 检测非 KDC 主体对票据的篡改。
 
 因此，Ticket Signature 与后来的 Full PAC Signature 必须区分：
 
@@ -2327,7 +2327,7 @@ Silver Ticket 针对特定服务。攻击者取得服务账户长期密钥后，
 - 攻击者不能仅凭服务账户密钥生成有效的 Ticket Signature。
 - 攻击者不能仅凭服务账户密钥生成有效的 Extended KDC Signature。
 
-Silver Ticket 是否被接受，取决于目标服务的 PAC 验证路径。未执行 KDC 签名验证的旧版服务处理路径只凭服务密钥解密票据并验证 Server Signature，可能接受伪造 PAC；执行 KDC 签名验证的服务或域支持流程会拒绝缺失或无效的 KDC 签名。
+Silver Ticket 是否被接受，取决于目标服务的 PAC 验证路径。只解密服务票据并验证 Server Signature、未执行 KDC 签名验证的旧版服务处理路径会接受能够通过服务密钥验证的伪造 PAC；执行 KDC 签名验证的服务或域支持流程会拒绝缺失或无效的 KDC 签名。
 
 Silver Ticket 的 AP-REQ 不需要重新向 KDC 请求服务票据，但服务端 PAC 验证仍会通过 Netlogon 等机制联系域控制器。是否触发该验证由服务类型、Windows 版本和安全更新状态决定；不能将 Silver Ticket 描述为必然绕过域控制器。
 
@@ -2369,8 +2369,8 @@ Windows 的 Kerberos 安全更新分阶段引入了不同检查，因此 Event I
 | 35 | `Microsoft-Windows-Kerberos-Key-Distribution-Center` / System | CVE-2021-42287 | KDC 收到另一台 KDC 签发、但缺少 PAC Attributes 字段的 TGT；优先检查 DC 更新状态和混合版本兼容问题。 |
 | 36 | 同上 / System | CVE-2021-42287 相关 PAC 检查 | KDC 在处理后续票据请求时收到不含 PAC 的 TGT 或证据票据；部署阶段为警告，强制阶段为错误。 |
 | 37 | 同上 / System | CVE-2021-42287 / PAC_REQUESTOR_SID | TGT 或证据票据缺少请求者信息；部署阶段为警告，强制阶段为错误。检查签发该票据的 DC 是否更新，以及已知的密码设置、密码重置、账户创建或集群 CNO/VCO 操作问题。 |
-| 38 | 同上 / System | CVE-2021-42287 / PAC_REQUESTOR_SID | 目录中按票据 `cname` 解析出的账户 SID 与 PAC_REQUESTOR_SID 不匹配。可能是票据签发后账户被重命名，也可能是异常票据；应结合账户变更和票据来源调查。 |
-| 42 | `Kdcsvc` / System | CVE-2022-37966 | KDC 缺少账户的强密钥，提示该账户可能仍依赖不安全的加密密钥。它与弱 RC4-HMAC 协商及 Kerberos 密钥强度有关，**不是 PAC 签名失败事件**。若账户为 `krbtgt`，需按 Microsoft 指南处理密钥轮换后再评估 Full PAC Signature 强制要求。 |
+| 38 | 同上 / System | CVE-2021-42287 / PAC_REQUESTOR_SID | 目录中按票据 `cname` 解析出的账户 SID 与 `PAC_REQUESTOR_SID` 不匹配。该结果由票据签发后账户被重命名，或票据中的请求者 SID 与目录账户不一致引起；结合账户变更记录和票据来源确定原因。 |
+| 42 | `Kdcsvc` / System | CVE-2022-37966 | KDC 缺少账户强密钥。该账户仍依赖 RC4-HMAC 等弱加密密钥；**此事件不是 PAC 签名失败事件**。账户为 `krbtgt` 时，按 Microsoft 指南轮换密钥，再检查 Full PAC Signature 强制要求。 |
 | 43 | `Microsoft-Windows-Kerberos-Key-Distribution-Center` / System | CVE-2022-37967 | Full PAC Signature Failed：票据带有 Full PAC Signature，但 KDC 无法验证。 |
 | 44 | 同上 / System | CVE-2022-37967 | Full PAC Signature Missing：票据没有 Full PAC Signature。 |
 
@@ -2405,7 +2405,7 @@ Microsoft 对 CVE-2024-26248 和 CVE-2024-29056 的部署阶段已经结束：
 | 时间 | 阶段 | 行为 |
 | --- | --- | --- |
 | 2024 年 4 月 9 日 | 初始部署 / Compatibility | 加入新的 Network Ticket Logon 与 PAC Validation 行为；需要同时更新 DC 和 Windows 客户端。 |
-| 2025 年 1 月 | Enforced by default | 更新后的 DC 与客户端默认进入强制模式；此前显式配置的注册表值可能覆盖默认行为。 |
+| 2025 年 1 月 | Enforced by default | 更新后的 DC 与客户端默认进入强制模式；管理员显式配置的 `PacSignatureValidationLevel` 或 `CrossDomainFilteringLevel` 注册表值优先于默认值。 |
 | 2025 年 4 月 | Enforcement | 移除 `PacSignatureValidationLevel` 与 `CrossDomainFilteringLevel` 的兼容性控制，不再支持 Compatibility mode。 |
 
 因此，在当前受支持的 Windows 环境中，不应再把 `PacSignatureValidationLevel` 或 `CrossDomainFilteringLevel` 当作可长期切换的兼容性开关，也不应照搬早期部署文章中回退到旧验证行为的做法。`AuditKerberosTicketLogonEvents` 是 Netlogon 事件详细程度的日志控制项，不是 PAC 验证强制模式开关：1 记录关键事件，2 记录所有 Netlogon 事件，0 关闭这些 Netlogon 事件记录。
@@ -2449,7 +2449,7 @@ PAC 如何参与 Windows 登录安全上下文的建立、Kerberos 凭据缓存�
 
 **缓存、续订与实际网络行为**
 
-这三阶段是逻辑依赖关系，不表示每次访问文件都必须发送六条 Kerberos 消息。客户端可能已有 TGT 或目标服务票据，应用也可能复用已有安全上下文。Windows 域默认 TGT 最大生存期为 10 小时、续订期限为 7 天、服务票据最大生存期为 600 分钟、时钟偏差容限为 5 分钟，实际取决于域策略、票据标志和签发条件。
+AS、TGS 和 AP 是 Kerberos 的三个协议阶段，不表示每次文件访问都重新发送六条消息。登录会话缓存有效 TGT 和服务票据时，客户端直接复用；应用持有可复用的安全上下文时，不必重新执行 AP 交换。Windows 域默认 TGT 最大生存期为 10 小时、续订期限为 7 天、服务票据最大生存期为 600 分钟、时钟偏差容限为 5 分钟。实际时间以域策略和票据中的 `authtime`、`endtime`、`renew-till` 为准。
 
 **票据的时间字段与续订窗口**
 
@@ -2501,7 +2501,7 @@ Kerberos 的一次身份验证交换会使用多种加密类型（Encryption Typ
 - **AES128 / AES256**：AES Kerberos 密钥通过密码到密钥（String-to-Key）派生过程产生，涉及密码、盐值和派生参数；它们不是把 NT 哈希简单改名为 AES 密钥。
 - **AES-SHA2**：RFC 8009 定义了 AES128-CTS-HMAC-SHA256-128 和 AES256-CTS-HMAC-SHA384-192。Windows KILE 在 Windows 11 24H2 和 Windows Server 2025 及更高版本中支持这两种类型，但默认禁用；实际使用还取决于客户端、KDC、服务账户密钥及加密类型配置。对应 `msDS-SupportedEncryptionTypes` 位掩码分别为 `0x40` 和 `0x80`。这与 `0x18` 不同：`0x18` 仅表示 AES128/AES256 CTS-HMAC-SHA1。启用 AES-SHA2 时，应确认相关客户端、KDC 与服务账户都具备相应密钥材料；仅设置位掩码不会凭空生成缺失的密钥。参见 [MS-KILE：Encryption Types](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/b3fa11e2-a878-4734-a9e2-2d77a5a06108)、[Supported Encryption Types Bit Flags](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/6cfc7b50-11ed-4b4d-846d-6f08f0812919) 和 [MS-KILE：Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/1163bb03-7035-433e-b5a4-802247262d18)。
 
-`msDS-SupportedEncryptionTypes` 是账户的加密能力标志位，不是密钥本身。KDC 选择 Etype 时，同时检查账户已生成的密钥、客户端和服务支持的算法、DC 版本及域策略。旧账户在创建后从未重置密码时，目录中可能没有 AES 密钥；重置账户密码会按适用的 Kerberos 密钥派生算法生成新的 AES 密钥。修改 `msDS-SupportedEncryptionTypes` 不会生成缺失的密钥。
+`msDS-SupportedEncryptionTypes` 是账户的加密能力标志位，不是密钥本身。KDC 选择 Etype 时，同时检查账户已生成的密钥、客户端和服务支持的算法、DC 版本及域策略。账户密码在 AES 密钥派生机制启用前设置、此后从未重置时，目录中没有 AES 密钥；重置账户密码会按适用的 Kerberos 密钥派生算法生成 AES 密钥。修改 `msDS-SupportedEncryptionTypes` 不会生成缺失的密钥。
 
 **RC4 的安全现状**
 
@@ -2941,7 +2941,7 @@ RBCD 的资源端授权不依赖前端账户的 `TRUSTED_TO_AUTH_FOR_DELEGATION`
 > 1. 在所有承载 AD DS 域控制器角色的服务器上安装 2020 年 12 月 8 日或之后的更新，包括 RODC。
 > 2. 在所有相关 DC 上一致启用强制模式。2021 年 3 月 9 日及之后的更新进入强制阶段；除非注册表值显式设为 `1`（禁用），否则 DC 处于强制模式。
 > 3. 如需手动核对，注册表位置为 `HKLM\System\CurrentControlSet\Services\Kdc`，值名 `NonForwardableDelegation`，类型 `REG_DWORD`：`0` 表示启用强制模式，`1` 表示禁用强制模式。安装更新本身不会创建该值；应结合目标系统的更新阶段和实际注册表配置判断。
-> 4. 在启用强制模式前，先更新所有 DC，并等待至少一天，使此前签发的 S4U2Self 服务票据过期。不要在林或域内只更新部分 DC，否则不同 KDC 的处理差异可能造成间歇性委派失败。
+> 4. 启用强制模式前，先更新所有 DC，并等待至少一天，使此前签发的 S4U2Self 服务票据过期。林和域内的 DC 必须完成统一更新，避免不同 KDC 的委派处理规则不一致。
 > 5. Windows Server 2008 SP2 和 Windows Server 2008 R2 SP1 的部署方式另有兼容说明，应按 KB4577252 对应版本部分处理，不能直接套用 Server 2012 及以后版本的默认行为。
 >
 `NonForwardableDelegation` 强制检查会同时影响传统 KCD 和 RBCD 的协议转换路径。同一前端服务对一个目标使用不带协议转换的传统 KCD、对另一个目标使用带协议转换的 RBCD 时，强制检查会统一应用非可转发证据票据规则。启用前，应盘点该前端服务的全部委派目标和组合方式，并验证每条 S4U2Self/S4U2Proxy 路径。
