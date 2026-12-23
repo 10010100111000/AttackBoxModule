@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 php -v | head -n 1 | grep -F 'PHP 7.2.34'
-mysql --version | grep -F 'Distrib 5.7.44'
+mysql --version | grep -F 'Distrib 5.7.42'
 apache2 -v | head -n 1 | grep -F 'Apache/2.4.38'
 sshd -V 2>&1 | grep -F 'OpenSSH_7.9p1'
 snmpd --version 2>&1 | grep -F '5.7.3'
