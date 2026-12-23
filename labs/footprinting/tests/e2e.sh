@@ -139,8 +139,14 @@ if [ -z "$nfs_host" ]; then
   exit 1
 fi
 echo "NFS RPC target resolved to $nfs_host"
+printf '%s %s\\n' "$nfs_host" "$HOST" >> /etc/hosts
+if ! getent hosts "$nfs_host" | grep -Fq "$HOST"; then
+  echo "NFS target IP does not reverse-resolve to the expected host alias." >&2
+  getent hosts "$nfs_host" >&2 || true
+  exit 1
+fi
 
-nfs_rpc="$(rpcinfo -T tcp -p "$nfs_host" 2>&1)" || {
+nfs_rpc="$(rpcinfo -T tcp -p "$HOST" 2>&1)" || {
   printf 'Remote rpcinfo failed:\n%s\n' "$nfs_rpc" >&2
   exit 1
 }
