@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($account !== null) {
             $_SESSION['username'] = $account->username;
-            header('Location: /home.php', true, 302);
+            header('Location: home.php', true, 302);
             exit;
         }
     } catch (Throwable $e) {
@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Mango - Staging Order</title>
+    <title>Mango | Sweet &amp; Juicy</title>
     <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body class="login-page">
