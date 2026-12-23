@@ -132,7 +132,7 @@ printf 'daniel:%s\n' "$DANIEL_PASSWORD" | chpasswd
 printf 'matt:%s\n' "$MATT_PASSWORD" | chpasswd
 install -d -o matt -g matt -m 0700 /home/matt/.ssh
 
-mysql_root <<SQL
+mysql_root pandora <<SQL
 INSERT INTO tconfig (token, value)
 VALUES ('list_ACL_IPs_for_API', '127.0.0.1')
 ON DUPLICATE KEY UPDATE value=VALUES(value);
