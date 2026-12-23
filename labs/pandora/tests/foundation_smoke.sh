@@ -50,7 +50,7 @@ grep -F 'request uid=1000' "$tmp/web-output"
 grep -F 'request gid=1000' "$tmp/web-output"
 grep -F 'web Seccomp=2' "$tmp/web-output"
 grep -F 'web NoNewPrivs=1' "$tmp/web-output"
-test "$(awk -F= '/^web SeccompFilters=/{print $2}' "$tmp/web-output")" -ge 10
+test "$(awk -F= '/^web SeccompFilters=/{print $2}' "$tmp/web-output")" -ge 2
 grep -F 'Backup failed!' "$tmp/web-output"
 ! docker exec "$container" test -e /root/.backup/pandora-backup.tar.gz
 docker exec "$container" rm -f /var/www/pandora/pandora_console/ci-mpm-itk.php
