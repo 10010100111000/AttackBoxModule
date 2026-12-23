@@ -9,24 +9,36 @@ on:
     branches:
       - lab/htb-cctv
     paths:
-      - "labs/cctv/**"
-      - "challenges/cctv-web/**"
-      - "challenges/cctv-user/**"
-      - "challenges/cctv/**"
+      - "labs/cctv/Dockerfile"
+      - "labs/cctv/.dockerignore"
+      - "labs/cctv/config/**"
+      - "labs/cctv/scripts/**"
+      - "labs/cctv/site/**"
+      - "labs/cctv/flags/**"
+      - "labs/cctv/source-lock.json"
+      - "labs/cctv/tests/smoke.sh"
+      - "labs/cctv/tests/zoneminder-sqli-smoke.py"
+      - "labs/cctv/tests/motioneye-cve-smoke.py"
+      - "labs/cctv/tests/motion-control-root-smoke.py"
       - "catalog/lab-images.json"
       - "scripts/validate_lab_image_catalog.py"
-      - ".github/workflows/cctv-build-smoke.yml"
   pull_request:
     branches:
       - main
     paths:
-      - "labs/cctv/**"
-      - "challenges/cctv-web/**"
-      - "challenges/cctv-user/**"
-      - "challenges/cctv/**"
+      - "labs/cctv/Dockerfile"
+      - "labs/cctv/.dockerignore"
+      - "labs/cctv/config/**"
+      - "labs/cctv/scripts/**"
+      - "labs/cctv/site/**"
+      - "labs/cctv/flags/**"
+      - "labs/cctv/source-lock.json"
+      - "labs/cctv/tests/smoke.sh"
+      - "labs/cctv/tests/zoneminder-sqli-smoke.py"
+      - "labs/cctv/tests/motioneye-cve-smoke.py"
+      - "labs/cctv/tests/motion-control-root-smoke.py"
       - "catalog/lab-images.json"
       - "scripts/validate_lab_image_catalog.py"
-      - ".github/workflows/cctv-build-smoke.yml"
   workflow_dispatch:
 
 permissions:

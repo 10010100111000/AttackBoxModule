@@ -1,0 +1,36 @@
+name: CCTV content contract
+
+on:
+  push:
+    branches:
+      - lab/htb-cctv
+    paths:
+      - "challenges/cctv-web/**"
+      - "challenges/cctv-user/**"
+      - "challenges/cctv/**"
+      - "labs/cctv/tests/content_contract.py"
+      - "labs/cctv/source-lock.json"
+      - "labs/cctv/flags/**"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "challenges/cctv-web/**"
+      - "challenges/cctv-user/**"
+      - "challenges/cctv/**"
+      - "labs/cctv/tests/content_contract.py"
+      - "labs/cctv/source-lock.json"
+      - "labs/cctv/flags/**"
+
+permissions:
+  contents: read
+
+jobs:
+  content-contract:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate CCTV Challenge and Flag contracts
+        run: python3 labs/cctv/tests/content_contract.py
