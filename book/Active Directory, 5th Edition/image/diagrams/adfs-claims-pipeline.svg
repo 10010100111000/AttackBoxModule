@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1160" height="460" viewBox="0 0 1160 460" role="img" aria-labelledby="title desc">
 <title id="title">AD FS Claims Pipeline 的三个处理阶段</title>
-<desc id="desc">上游声明先经过 Acceptance Transform Rules，再经过 Relying Party 的 Issuance Authorization Rules，最后通过 Issuance Transform Rules 形成输出声明并签发令牌。</desc>
+<desc id="desc">上游声明经过 Acceptance Transform Rules 后，输出分别供 Issuance Authorization Rules 和 Issuance Transform Rules 使用。授权规则决定是否允许签发令牌；转换规则决定最终输出声明。</desc>
 <defs><marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#52667a"/></marker></defs>
 <rect width="1160" height="460" rx="18" fill="#ffffff"/>
 <g font-family="'Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif" fill="#182b3d">
@@ -23,7 +23,7 @@
 <text x="655" y="195" text-anchor="middle" font-size="18" font-weight="700">Rules</text>
 <text x="655" y="230" text-anchor="middle" font-size="16">决定是否允许签发令牌</text>
 <text x="655" y="251" text-anchor="middle" font-size="15" fill="#52667a">Relying Party Trust</text>
-<path d="M780 200H818" stroke="#52667a" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M780 200H818" stroke="#a97730" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arr)"/>
 <rect x="820" y="130" width="250" height="140" rx="12" fill="#f1ebf8" stroke="#8063a8" stroke-width="2"/>
 <text x="945" y="168" text-anchor="middle" font-size="20" font-weight="700">Issuance Transform</text>
 <text x="945" y="195" text-anchor="middle" font-size="18" font-weight="700">Rules</text>
@@ -37,5 +37,5 @@
 <rect x="240" y="320" width="540" height="70" rx="12" fill="#f7fafc" stroke="#8b9eaf" stroke-width="1.5"/>
 <text x="510" y="350" text-anchor="middle" font-size="18" font-weight="700">规则引擎处理条件与签发语句</text>
 <text x="510" y="374" text-anchor="middle" font-size="16">每条规则决定传递、过滤、转换或生成哪些 Claim</text>
-<text x="580" y="430" text-anchor="middle" font-size="15" fill="#52667a">本地身份验证产生的初始声明不一定经过上游 Claims Provider Trust 的接受转换阶段。</text>
+<text x="580" y="430" text-anchor="middle" font-size="15" fill="#52667a">实线表示声明输入；虚线表示授权决策。接受转换输出同时供授权规则和发行转换规则使用。</text>
 </g></svg>
