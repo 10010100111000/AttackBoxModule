@@ -76,6 +76,12 @@ jobs:
           grep -F 'Name of Template' "$RUNNER_TEMP/quackerjack-template-base.json"
           curl -kfsS -b "$cookie_file" -o "$RUNNER_TEMP/quackerjack-template-default.json" 'https://127.0.0.1:18443/lib/ajaxHandlers/ajaxLoadTemplateforedit.php?id=1'
           grep -F 'Cisco IOS - TELNET - No Enable' "$RUNNER_TEMP/quackerjack-template-default.json"
+          snippet_id="$(docker exec quackerjack-smoke mysql -uroot rconfig -Nse "SELECT id FROM snippets WHERE snippetName='Legacy interface maintenance' LIMIT 1")"
+          curl -kfsS -b "$cookie_file" -o "$RUNNER_TEMP/quackerjack-snippet-edit.json" "https://127.0.0.1:18443/lib/crud/snippets.crud.php?id=$snippet_id&getRow=getRow"
+          grep -F 'interface Vlan12' "$RUNNER_TEMP/quackerjack-snippet-edit.json"
+          for page in compatibility.php dashboard.php devices.php customProperties.php categories.php commands.php vendors.php configoverview.php configcompare.php search.php snippets.php configreports.php configlogging.php complianceoverview.php compliancereports.php compliancepolicies.php compliancepolicyelements.php settings.php scheduler.php useradmin.php settingsBackup.php updater.php deviceConnTemplates.php; do
+            curl -kfsS -L -b "$cookie_file" -o /dev/null "https://127.0.0.1:18443/$page"
+          done
 
       - name: Verify initial database, file permissions, and service boundaries
         run: |
