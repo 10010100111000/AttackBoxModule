@@ -8,7 +8,7 @@ from urllib.parse import urlencode
 from urllib.request import HTTPCookieProcessor, Request, build_opener
 
 BASE = "http://127.0.0.1"
-HEADERS = {"User-Agent": "Mozilla/5.0"}
+HEADERS = {"User-Agent": "Mozilla/5.0", "Host": "cctv.ttp"}
 
 
 def main() -> None:
@@ -23,10 +23,16 @@ def main() -> None:
     }).encode("ascii")
     request = Request(f"{BASE}/zm/index.php", data=login, headers=HEADERS, method="POST")
     with session.open(request, timeout=10) as response:
-        response.read()
+        login_status = response.status
+        login_url = response.geturl()
+        login_body = response.read()
 
     if not any(cookie.name == "ZMSESSID" for cookie in cookies):
-        raise SystemExit("ZoneMinder admin login did not create a ZMSESSID session")
+        body_excerpt = login_body[:600].decode("utf-8", "replace")
+        raise SystemExit(
+            "ZoneMinder admin login did not create a ZMSESSID session: "
+            f"status={login_status}, url={login_url}, body={body_excerpt!r}"
+        )
 
     def probe(tid: str) -> float:
         query = urlencode([
