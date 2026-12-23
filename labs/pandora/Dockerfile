@@ -43,7 +43,7 @@ RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/source
       gcc make build-essential sudo curl wget unzip procps iproute2 net-tools \
       libpng-dev libjpeg62-turbo-dev libfreetype6-dev libldap2-dev libsnmp-dev \
       libonig-dev libzip-dev libcurl4-openssl-dev libxml2-dev libgettextpo-dev \
-      libdbi-perl libdbd-mysql-perl libnetaddr-ip-perl libxml-simple-perl \
+      librrds-perl libdbi-perl libdbd-mysql-perl libnetaddr-ip-perl libxml-simple-perl \
       libxml-twig-perl libjson-perl libgeo-ip-perl libsocket6-perl libio-socket-inet6-perl \
       libhtml-parser-perl libtime-hires-perl libwww-perl libnet-snmp-perl libio-socket-ssl-perl libcrypt-ssleay-perl perl openssl \
  && docker-php-ext-configure gd --with-freetype-dir=/usr/include/ --with-jpeg-dir=/usr/include/ \
