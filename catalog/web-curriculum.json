@@ -4557,8 +4557,8 @@
       "e2e_ci_status": "passed",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "e2e_ci_workflow": ".github/workflows/quackerjack-build.yml",
-      "e2e_ci_commit": "06baa41d8f2d8560fc95ac2b73e5b4ebf52701fe",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51291477758",
+      "e2e_ci_commit": "1ece00feaa324e6c8f6c9db467c1059bda6a3ff3",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51293014070",
       "challenge_slugs": [
         "quackerjack-web",
         "quackerjack"
