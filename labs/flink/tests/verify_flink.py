@@ -72,6 +72,7 @@ def main() -> None:
         "runuser -u david -- test ! -r /root/proof.txt; "
         "sudo -l -U david | grep -Fq 'NOPASSWD: /home/david/flink/bin/flink'; "
         "runuser -u david -- sudo -n -l >/dev/null; "
+        "runuser -u david -- sudo -n /home/david/flink/bin/flink --version | grep -F 'Version: 2.0.0'; "
         "pgrep -u david -f 'StandaloneSessionClusterEntrypoint' >/dev/null; "
         "pgrep -u david -f 'TaskManagerRunner' >/dev/null"
     )
