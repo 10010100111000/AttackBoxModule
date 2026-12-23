@@ -12,6 +12,10 @@ if [ ! -s /etc/pki/tls/private/quackerjack.key ] || [ ! -s /etc/pki/tls/certs/qu
     chmod 0600 /etc/pki/tls/private/quackerjack.key
 fi
 
+/usr/sbin/sshd -t
+/usr/sbin/httpd -t
+testparm -s /etc/samba/smb.conf >/dev/null
+
 /usr/sbin/mysqld --user=mysql --console --datadir=/var/lib/mysql --bind-address=0.0.0.0 --log-error=/var/log/mariadb/mariadb.log &
 MYSQL_PID=$!
 
@@ -42,19 +46,50 @@ CROND_PID=$!
 /usr/sbin/httpd -DFOREGROUND &
 HTTPD_PID=$!
 
+echo "Started MariaDB pid=$MYSQL_PID"
+echo "Started rpcbind pid=$RPCBIND_PID"
+echo "Started smbd pid=$SMBD_PID"
+echo "Started vsftpd pid=$VSFTPD_PID"
+echo "Started sshd pid=$SSHD_PID"
+echo "Started crond pid=$CROND_PID"
+echo "Started httpd pid=$HTTPD_PID"
+
+SHUTTING_DOWN=0
 shutdown() {
+    if [ "$SHUTTING_DOWN" -eq 1 ]; then
+        return
+    fi
+    SHUTTING_DOWN=1
     timeout 5 mysqladmin -uroot shutdown >/dev/null 2>&1 || true
     for pid in "$HTTPD_PID" "$CROND_PID" "$SSHD_PID" "$VSFTPD_PID" "$SMBD_PID" "$RPCBIND_PID" "$MYSQL_PID"; do
         kill "$pid" >/dev/null 2>&1 || true
     done
     wait || true
 }
-trap shutdown TERM INT
+trap shutdown EXIT
+trap 'exit 0' TERM INT
+
+SERVICES=(
+    "MariaDB:$MYSQL_PID"
+    "rpcbind:$RPCBIND_PID"
+    "smbd:$SMBD_PID"
+    "vsftpd:$VSFTPD_PID"
+    "sshd:$SSHD_PID"
+    "crond:$CROND_PID"
+    "httpd:$HTTPD_PID"
+)
 
 while true; do
-    for pid in "$MYSQL_PID" "$RPCBIND_PID" "$SMBD_PID" "$VSFTPD_PID" "$SSHD_PID" "$CROND_PID" "$HTTPD_PID"; do
+    for service in "${SERVICES[@]}"; do
+        name="${service%%:*}"
+        pid="${service#*:}"
         if ! kill -0 "$pid" >/dev/null 2>&1; then
-            echo "A Quackerjack service exited unexpectedly (pid $pid)" >&2
+            echo "Quackerjack service exited unexpectedly: $name (pid $pid)" >&2
+            case "$name" in
+                MariaDB) tail -100 /var/log/mariadb/mariadb.log || true ;;
+                smbd) tail -100 /var/log/samba/log.smbd || true ;;
+                httpd) tail -100 /var/log/httpd/quackerjack-error.log || true ;;
+            esac
             exit 1
         fi
     done

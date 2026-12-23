@@ -84,7 +84,12 @@ jobs:
         if: failure()
         run: |
           docker logs quackerjack-smoke || true
-          docker exec quackerjack-smoke tail -100 /var/log/mariadb/mariadb.log || true
+          docker cp quackerjack-smoke:/var/log/mariadb/mariadb.log "$RUNNER_TEMP/quackerjack-mariadb.log" || true
+          docker cp quackerjack-smoke:/var/log/httpd/quackerjack-error.log "$RUNNER_TEMP/quackerjack-httpd.log" || true
+          docker cp quackerjack-smoke:/var/log/samba/log.smbd "$RUNNER_TEMP/quackerjack-smbd.log" || true
+          cat "$RUNNER_TEMP/quackerjack-mariadb.log" 2>/dev/null || true
+          cat "$RUNNER_TEMP/quackerjack-httpd.log" 2>/dev/null || true
+          cat "$RUNNER_TEMP/quackerjack-smbd.log" 2>/dev/null || true
 
       - name: Cleanup
         if: always()
