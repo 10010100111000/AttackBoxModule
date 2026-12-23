@@ -8,5 +8,5 @@ dpkg-query -W -f='${Version}' snmpd | grep -F '5.7.3'
 grep -Fq "\$pandora_version = 'v7.0NG.742';" /var/www/pandora/pandora_console/include/config_process.php
 apache2ctl -M 2>/dev/null | grep -F mpm_itk
 apache2ctl -L 2>/dev/null | grep -F EnableCapabilities
-dpkg-query -W -f='${Version}\\n' libapache2-mpm-itk
+dpkg-query -W -f='${Version}' libapache2-mpm-itk
 echo 'PASS: Pandora source and runtime component versions are pinned'
