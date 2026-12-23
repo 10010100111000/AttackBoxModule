@@ -146,7 +146,7 @@ if ! getent hosts "$nfs_host" | grep -Fq "$HOST"; then
   exit 1
 fi
 
-nfs_rpc="$(rpcinfo -T tcp -p "$HOST" 2>&1)" || {
+nfs_rpc="$(rpcinfo -p "$HOST" 2>&1)" || {
   printf 'Remote rpcinfo failed:\n%s\n' "$nfs_rpc" >&2
   exit 1
 }
