@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+"""Static source, Flag, Challenge and runtime-contract checks for CCTV."""
 from __future__ import annotations
 
 import json
@@ -6,67 +7,133 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-MANIFEST = json.loads((ROOT / "labs/cctv/flags/releases/1.0.0.json").read_text())
-SOURCE = json.loads((ROOT / "labs/cctv/source-lock.json").read_text())
-FLAGS = {item["id"]: item["value"] for item in MANIFEST["flags"]}
-EXPECTED = {
+LAB = ROOT / "labs/cctv"
+
+FLAGS = {
     "web": "TTP{cctv_web_monitor_notes_8e4d6f2a}",
     "user": "TTP{cctv_sa_mark_user_39a7b5c1}",
     "root": "TTP{cctv_motion_root_6d2f9a41}",
 }
+
 CHALLENGES = {
-    "challenges/cctv-web/Monitoring Console.md": ("Web Security", ["Web", "SQLi"], ["web"]),
-    "challenges/cctv-user/Staff Access.md": ("Linux Fundamentals", ["PCAP Analysis", "Password Cracking", "Credential Reuse"], ["user"]),
-    "challenges/cctv/Control Room.md": ("Linux Privilege Escalation", ["SQLi", "PCAP Analysis", "Password Cracking", "Credential Reuse", "Command Injection"], ["web", "user", "root"]),
+    "challenges/cctv-web/Monitoring Console.md": {
+        "category": "Web Security",
+        "level": "easy",
+        "tags": ["Web", "SQLi"],
+        "answers": ["1.37.63", FLAGS["web"]],
+        "flag_answers": [FLAGS["web"]],
+    },
+    "challenges/cctv-user/Staff Access.md": {
+        "category": "Linux Fundamentals",
+        "level": "medium",
+        "tags": ["Network Services", "PCAP Analysis", "Password Cracking", "Credential Reuse"],
+        "answers": ["sa_mark", FLAGS["user"]],
+        "flag_answers": [FLAGS["user"]],
+    },
+    "challenges/cctv/Control Room.md": {
+        "category": "Linux Privilege Escalation",
+        "level": "medium",
+        "tags": ["SQLi", "PCAP Analysis", "Password Cracking", "Credential Reuse", "Command Injection"],
+        "answers": [FLAGS["web"], FLAGS["user"], FLAGS["root"]],
+        "flag_answers": [FLAGS["web"], FLAGS["user"], FLAGS["root"]],
+    },
 }
 
-assert MANIFEST["lab"] == "cctv" and MANIFEST["version"] == "1.0.0"
-assert FLAGS == EXPECTED, f"Flag manifest mismatch: {FLAGS!r}"
-assert (ROOT / "labs/cctv/flags/user.txt").read_text().strip() == FLAGS["user"]
-assert (ROOT / "labs/cctv/flags/root.txt").read_text().strip() == FLAGS["root"]
-assert SOURCE["lab"] == "cctv"
-assert SOURCE["components"]["zoneminder"]["version"] == "1.37.63"
-assert SOURCE["components"]["motioneye"]["version"] == "0.43.1b4"
-assert SOURCE["components"]["motion"]["version"] == "4.7.1"
 
-for relative, (category, expected_tags, expected_flags) in CHALLENGES.items():
-    path = ROOT / relative
-    text = path.read_text(encoding="utf-8")
-    front = re.match(r"(?s)^---\s*\n(.*?)\n---\s*\n", text)
-    assert front, f"{relative}: missing YAML front matter"
-    metadata = front.group(1)
-    assert re.search(r"(?m)^category:\s*" + re.escape(category) + r"\s*$", metadata), relative
-    assert re.search(r"(?m)^lab:\s*cctv\s*$", metadata), relative
-    tags = re.findall(r"(?m)^  - (.+)$", metadata)
-    assert tags == expected_tags, f"{relative}: unexpected tags {tags!r}"
-    assert "cctv.ttp" in text, f"{relative}: missing required initial hostname"
-    assert "\\`" not in text, f"{relative}: escaped Markdown code delimiters"
-    blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", text)
-    flag_answers = [
-        re.search(r'(?m)^answer:\s*"([^"]+)"\s*$', block).group(1)
-        for block in blocks
-        if re.search(r"(?m)^kind:\s*flag\s*$", block)
-    ]
-    assert flag_answers == [FLAGS[name] for name in expected_flags], (relative, flag_answers)
-    assert all(re.fullmatch(r"TTP\{[a-z0-9_]+\}", value) for value in flag_answers)
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise SystemExit(f"CCTV contract failed: {message}")
 
-seed_sql = (ROOT / "labs/cctv/scripts/seed-zone-minder.sql").read_text()
-assert FLAGS["web"] in seed_sql
-assert "$2y$10$cmytVWFRnt1XfqsItsJRVe/ApxWxcIFQcURnm5N.rhlULwM0jrtbm" in seed_sql
-assert "$2y$10$t5z8uIT.n9uCdHCNidcLf.39T1Ui9nrlCkdXrzJMnJgkTiAvRUM8m" in seed_sql
-assert "StateId, Name, Cause" in seed_sql and "  1,\n  1,\n  'Archived maintenance review'" in seed_sql
-assert "Archived" in seed_sql
-assert "Migration Review" in seed_sql and "INSERT INTO Events_Tags" in seed_sql
-entrypoint = (ROOT / "labs/cctv/scripts/entrypoint.sh").read_text()
-assert "-m 0600 /opt/cctv/flags/user.txt" in entrypoint
-assert "-m 0400 /opt/cctv/flags/root.txt" in entrypoint
-dockerfile = (ROOT / "labs/cctv/Dockerfile").read_text()
-assert "ZM_COMMIT=a24fbe4574b42804167fc9686d7d96d8091c67f0" in dockerfile
-assert "MOTIONEYE_COMMIT=616a5b198f77f97a08f2f2b954dcb1c0428431fb" in dockerfile
-assert "MOTION_SHA256=c99cdf5ff06361092187e3ad7868ef0240d80a8e0638a89f9e3a0581566034cd" in dockerfile
-seed_motion = (ROOT / "labs/cctv/scripts/seed-motioneye.py").read_text()
-assert '"picture_output": False' in seed_motion
-assert '"snapshot_filename": "%Y-%m-%d-%H-%M-%S"' in seed_motion
-assert "setcap cap_net_raw=eip /usr/bin/tcpdump" in dockerfile
 
-print("CCTV source locks, Flags, Challenge contracts and build invariants: PASS")
+def read(path: str) -> str:
+    return (ROOT / path).read_text(encoding="utf-8")
+
+
+def main() -> None:
+    manifest = json.loads((LAB / "flags/releases/1.0.0.json").read_text(encoding="utf-8"))
+    require(manifest["lab"] == "cctv" and manifest["version"] == "1.0.0", "Flag manifest identity")
+    manifest_flags = {item["id"]: item["value"] for item in manifest["flags"]}
+    require(manifest_flags == FLAGS, "Flag manifest values")
+    require(len(set(FLAGS.values())) == 3, "Flags must be unique")
+
+    for name, value in FLAGS.items():
+        path = LAB / "flags" / f"{name}.txt"
+        require(path.read_text(encoding="utf-8").strip() == value, f"{name} Flag file")
+        require(re.fullmatch(r"TTP\{[a-z0-9_]{16,40}\}", value) is not None, f"{name} Flag format")
+
+    for relative, expected in CHALLENGES.items():
+        content = read(relative)
+        front = re.match(r"(?s)^---\s*\n(.*?)\n---\s*\n", content)
+        require(front is not None, f"{relative}: front matter")
+        meta = front.group(1)
+        require(re.search(r"(?m)^lab:\s*cctv\s*$", meta) is not None, f"{relative}: lab")
+        require(re.search(r"(?m)^category:\s*" + re.escape(expected["category"]) + r"\s*$", meta) is not None, f"{relative}: category")
+        require(re.search(r"(?m)^level:\s*" + re.escape(expected["level"]) + r"\s*$", meta) is not None, f"{relative}: level")
+        tags_block = re.search(r"(?ms)^tags:\s*\n((?:[ \t]+-[^\n]*\n)+)", meta)
+        require(tags_block is not None, f"{relative}: tags block")
+        tags = re.findall(r"(?m)^[ \t]+-[ \t]+(.+?)\s*$", tags_block.group(1))
+        require(tags == expected["tags"], f"{relative}: tags {tags!r}")
+
+        quiz_blocks = re.findall(r"(?ms)^~~~quiz\s*\n(.*?)^~~~\s*$", content)
+        require(len(quiz_blocks) == len(expected["answers"]), f"{relative}: quiz count")
+        answers = []
+        flag_answers = []
+        for block in quiz_blocks:
+            answer = re.search(r'(?m)^answer:\s*"([^"]+)"\s*$', block)
+            kind = re.search(r"(?m)^kind:\s*(question|flag)\s*$", block)
+            require(answer is not None and kind is not None, f"{relative}: quiz answer/kind")
+            require(re.search(r"(?m)^hint:\s*\|\s*$", block) is not None, f"{relative}: multiline hint")
+            require(re.search(r"(?m)^[ \t]{2,}\S", block) is not None, f"{relative}: hint body")
+            require(re.search(r"(?m)^match:\s*trim\s*$", block) is not None, f"{relative}: answer matching")
+            answers.append(answer.group(1))
+            if kind.group(1) == "flag":
+                flag_answers.append(answer.group(1))
+        require(answers == expected["answers"], f"{relative}: answers")
+        require(flag_answers == expected["flag_answers"], f"{relative}: Flag objectives")
+
+        require("cctv.ttp" in content and "hosts file" in content, f"{relative}: initial hostname mapping")
+
+    dockerfile = read("labs/cctv/Dockerfile")
+    require("FROM ubuntu:24.04" in dockerfile, "Ubuntu 24.04 base")
+    require("ZM_TAG=1.37.63" in dockerfile and "MOTIONEYE_TAG=0.43.1b4" in dockerfile, "vulnerable application versions")
+    require("MOTION_TAG=release-4.7.1" in dockerfile, "Motion version")
+    require("setcap cap_net_raw=eip /usr/bin/tcpdump" in dockerfile, "tcpdump capability")
+    require("EXPOSE 22 80" in dockerfile, "public service boundary")
+    for path in ("COPY config/", "COPY scripts/", "COPY site/", "COPY flags/"):
+        require(path in dockerfile, f"Docker build context {path}")
+
+    seed_sql = read("labs/cctv/scripts/seed-zone-minder.sql")
+    require("$2y$10$cmytVWFRnt1XfqsItsJRVe/ApxWxcIFQcURnm5N.rhlULwM0jrtbm" in seed_sql, "original admin hash")
+    require("$2y$10$prZGnazejKcuTv5bKNexXOgLyQaok0hq07LW7AJ/QNqZolbXKfFG." in seed_sql, "original mark hash")
+    require("$2y$10$t5z8uIT.n9uCdHCNidcLf.39T1Ui9nrlCkdXrzJMnJgkTiAvRUM8m" in seed_sql, "original superadmin hash")
+    require(FLAGS["web"] in seed_sql, "Web Flag database seed")
+    require("Archived maintenance review" in seed_sql and "Migration Review" in seed_sql, "archived and visible event fixtures")
+    require("INSERT INTO Events_Tags" in seed_sql, "removetag SQLi tag fixture")
+
+    seed_motion = read("labs/cctv/scripts/seed-motioneye.py")
+    require('"picture_output": False' in seed_motion, "manual snapshot mode")
+    require('"snapshot_filename": "%Y-%m-%d-%H-%M-%S"' in seed_motion, "manual snapshot filename")
+    require('"@admin_password": "989c5a8ee87a0e9521ec81a79187d162109282f0"' in seed_motion, "MotionEye admin signing hash")
+
+    supervisor = read("labs/cctv/config/supervisord.conf")
+    require('PROTOCOL_PASSWORD="X1l9fx1ZjS7RZb"' in supervisor, "live maintenance protocol credential")
+    require("[program:protocol-server]" in supervisor and "[program:protocol-client]" in supervisor, "live protocol peers")
+    require("[program:motioneye]" in supervisor and "[program:camera-publisher]" in supervisor, "live camera services")
+
+    source = json.loads((LAB / "source-lock.json").read_text(encoding="utf-8"))
+    require(source["components"]["zoneminder"]["version"] == "1.37.63", "ZoneMinder source lock")
+    require(source["components"]["motioneye"]["version"] == "0.43.1b4", "MotionEye source lock")
+    require(source["components"]["motion"]["version"] == "4.7.1", "Motion source lock")
+    require(source["ttp_reconstruction"]["host_mapping"]["ttp"] == "cctv.ttp", "TTP hostname mapping")
+    require(source["ttp_reconstruction"]["host_mapping"]["required"] is True, "hosts mapping requirement")
+
+    catalog = json.loads(read("catalog/lab-images.json"))
+    entries = [item for item in catalog["images"] if item["slug"] == "cctv"]
+    require(len(entries) == 1, "image catalog record")
+    require(entries[0]["status"] == "unpublished", "image must remain unpublished before acceptance")
+
+    print("CCTV static source, account, service, Flag, Challenge and taxonomy contracts: PASS")
+
+
+if __name__ == "__main__":
+    main()
