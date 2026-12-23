@@ -1042,6 +1042,10 @@ jobs:
         run: |
           "$RUNNER_TEMP/socket-agile-venv/bin/python" labs/socket-agile/tests/normal_business.py --target 127.0.0.1 --http-port 8080
 
+      - name: Verify QReader browser WebSocket version and update actions
+        run: |
+          docker exec -u runner socket-agile-e2e /app/venv/bin/python /opt/socket-agile/scripts/test_qreader_browser.py
+
       - name: Verify complete cross-application player chain
         run: |
           "$RUNNER_TEMP/socket-agile-venv/bin/python" labs/socket-agile/tests/e2e.py --target 127.0.0.1 --http-port 8080 --ws-port 25789 --ssh-port 22022

@@ -14,6 +14,7 @@
       <a href="/reader">Read</a>
       <a href="/report">Report an issue</a>
       <button id="check-version" class="nav-button" type="button">Version</button>
+      <button id="check-update" class="nav-button" type="button">Update</button>
     </nav>
   </header>
 
@@ -54,13 +55,12 @@
   <footer><span>QReader</span><span>QR code generator and reader</span></footer>
 
   <script>
-    const versionButton = document.getElementById("check-version");
     const versionResult = document.getElementById("version-result");
 
-    versionButton.addEventListener("click", () => {
-      versionResult.textContent = "Checking version…";
+    function requestWebSocketAction(path) {
+      versionResult.textContent = path === "/version" ? "Checking version…" : "Checking for updates…";
       const scheme = window.location.protocol === "https:" ? "wss://" : "ws://";
-      const socket = new WebSocket(scheme + window.location.hostname + ":5789/version");
+      const socket = new WebSocket(scheme + window.location.hostname + ":5789" + path);
 
       socket.addEventListener("open", () => {
         socket.send(JSON.stringify({version: "0.0.2"}));
@@ -70,12 +70,12 @@
         try {
           const response = JSON.parse(event.data);
           const message = response.message;
-          if (message && typeof message === "object") {
+          if (path === "/version" && message && typeof message === "object") {
             versionResult.textContent = "Version " + message.version +
               " · Released " + message.released_date +
               " · Downloads " + message.downloads;
           } else {
-            versionResult.textContent = String(message || response.error || "No version information.");
+            versionResult.textContent = String(message || response.error || "No update information.");
           }
         } catch {
           versionResult.textContent = "The version service returned an invalid response.";
@@ -85,7 +85,15 @@
 
       socket.addEventListener("error", () => {
         versionResult.textContent = "The version service could not be reached.";
+        socket.close();
       });
+    }
+
+    document.getElementById("check-version").addEventListener("click", () => {
+      requestWebSocketAction("/version");
+    });
+    document.getElementById("check-update").addEventListener("click", () => {
+      requestWebSocketAction("/update");
     });
   </script>
 </body>

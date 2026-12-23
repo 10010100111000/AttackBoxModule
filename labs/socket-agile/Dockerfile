@@ -74,6 +74,7 @@ COPY scripts/seed_superpass.py /opt/socket-agile/scripts/seed_superpass.py
 COPY scripts/seed_superpass.sh /usr/local/bin/seed-superpass
 COPY scripts/test_and_update.sh /app/test_and_update.sh
 COPY scripts/validate_flags.py /opt/socket-agile/scripts/validate_flags.py
+COPY scripts/test_qreader_browser.py /opt/socket-agile/scripts/test_qreader_browser.py
 
 COPY seeds/qa_password.txt /opt/socket-agile/seeds/qa_password.txt
 COPY seeds/test_edwards_password.txt /opt/socket-agile/seeds/test_edwards_password.txt
