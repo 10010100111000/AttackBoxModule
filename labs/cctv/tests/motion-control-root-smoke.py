@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import time
 import urllib.error
-import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -14,7 +13,9 @@ MARKER = MARKER_DIR / "proof"
 
 
 def set_config(name: str, value: str) -> str:
-    query = urllib.parse.urlencode({name: value})
+    # Match Motion 4.7.1's legacy URI parser: only encode the shell metacharacter and spaces.
+    encoded_value = value.replace("$", "%24").replace(" ", "%20")
+    query = f"{name}={encoded_value}"
     request = urllib.request.Request(
         f"{BASE}/1/config/set?{query}",
         headers={"User-Agent": "Mozilla/5.0"},
