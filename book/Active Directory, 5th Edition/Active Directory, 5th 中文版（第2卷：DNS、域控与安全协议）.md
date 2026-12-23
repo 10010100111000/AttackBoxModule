@@ -2509,14 +2509,14 @@ RC4-HMAC 已属于需要迁移的旧式加密类型。Kerberoasting 等离线密
 
 还应区分 Windows Server 2025 对 **TGT 加密**与 2026 年对**服务票据签发**的两项变化。Windows Server 2025 的 KDC 已不再使用 RC4-HMAC 加密新签发的 TGT；但这不等于所有 RC4 服务票据都已在所有域控制器上自动禁用。CVE-2026-20833 及其 2026 年更新针对的是 KDC 为服务账户签发服务票据时对 RC4 等弱加密类型的使用，适用范围和强制阶段应按后续时间线单独判断。参见 [Microsoft：What's new in Windows Server 2025](https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2025) 和 [KB5073381：CVE-2026-20833](https://support.microsoft.com/en-us/servicing/os/windows/2025/11/how-to-manage-kerberos-kdc-usage-of-rc4-for-service-account-ticket-issuance-changes-related-to-cve-2)。
 
-CVE-2026-20833 是 Kerberos KDC 服务票据签发中的信息泄露漏洞：在适用的默认配置下，KDC 可能为只支持弱加密类型（例如 RC4）的客户端签发服务票据，使攻击者能够取得票据并离线猜测服务账户密码。Microsoft 于 2026 年 1 月 13 日开始通过 Windows 更新部署审计与后续强制执行机制。仅安装 1 月更新并不代表漏洞已自动完全缓解；管理员仍需检查审计事件、清理 RC4 依赖，并按阶段启用或验证 Enforcement mode。
+CVE-2026-20833 是 Kerberos KDC 服务票据签发中的信息泄露漏洞。KDC 在默认加密配置下为仅支持 RC4 等弱加密类型的客户端签发服务票据时，攻击者可以获取弱加密票据并离线猜测服务账户密码。Microsoft 从 2026 年 1 月 13 日的 Windows 更新开始部署审计与强制执行机制。1 月更新不会自动启用完整防护；域管理员必须检查 KDCSVC 审计事件、清理 RC4 依赖，并将所有 DC 配置为 Enforcement mode。参见 [Microsoft KB5073381](https://support.microsoft.com/en-us/servicing/os/windows/2025/11/how-to-manage-kerberos-kdc-usage-of-rc4-for-service-account-ticket-issuance-changes-related-to-cve-2)。
 
 | 时间 | Windows Kerberos 变化 |
 | --- | --- |
 | 2022 年 11 月安全更新 | 针对 CVE-2022-37966 的更新调整了未显式配置账户的默认加密行为，减少对 RC4 的依赖，但仍存在旧账户和兼容性场景 |
-| 2026 年 1 月 13 日 | 初始部署阶段：开始记录 RC4 依赖审计事件，并提供后续强制执行控制 |
-| 2026 年 4 月 14 日 | Enforcement Phase：未显式配置账户的 KDC 默认加密类型调整为 AES-SHA1（`0x18`），并允许临时回滚 |
-| 2026 年 7 月 | Enforcement Phase：移除 `RC4DefaultDisablementPhase` 临时注册表控制；未显式允许 RC4 的旧服务依赖可能导致票据请求失败 |
+| 2026 年 1 月 13 日 | 初始部署阶段：更新增加 KDCSVC 审计事件，并引入 `RC4DefaultDisablementPhase` 部署控制；默认先记录风险，不自动启用强制模式。 |
+| 2026 年 4 月 14 日 | 带手动回滚的 Enforcement 阶段：未显式设置 `msDS-SupportedEncryptionTypes` 的账户，KDC 默认加密类型改为 AES-SHA1（`0x18`）；管理员仍可使用临时部署控制回退。 |
+| 2026 年 7 月 | 最终 Enforcement 阶段：Windows 更新移除 `RC4DefaultDisablementPhase` 注册表控制，并强制执行 RC4 加固；未显式配置兼容加密类型的 RC4 依赖服务将无法取得 RC4 服务票据。 |
 
 KDC 将相关诊断事件写入域控制器的 **System** 日志，提供程序为 `Kdcsvc`。下表概括事件之间的关系；实际事件还包含账户、目标服务、域控制器、客户端地址、通告的 Etype 及可用密钥等字段：
 
@@ -2534,7 +2534,7 @@ KDC 将相关诊断事件写入域控制器的 **System** 日志，提供程序�
 
 请求类事件按收到的 Kerberos 请求记录；Event 205 在 KDC 服务启动时检查并记录加密配置。
 
-因此，在当前 Windows 环境中，不能再把“域控制器默认会回退到 RC4”当成普遍假设。实际行为取决于域控制器安装的更新、账户密钥和明确配置。迁移前应审计用户、计算机、服务账户和非 Windows 集成，识别仍然请求或签发 RC4 票据的路径，再更新账户密钥和服务配置。
+自 2026 年 7 月最终 Enforcement 阶段起，Windows DC 不再使用 RC4 作为未显式配置账户的默认加密类型。实际票据加密由 DC 更新状态、`DefaultDomainSupportedEncTypes`、账户 `msDS-SupportedEncryptionTypes` 和已生成的账户密钥共同决定。迁移前应审计用户、计算机、服务账户和非 Windows 集成，定位 RC4 请求，再更新账户密钥和服务配置。
 
 Event 201、202、206 和 207 是审计阶段的警告事件；进入相应强制条件后，会分别对应 Event 203、204、208 和 209。Event 205 与具体票据请求不同，它提示 KDC 的显式默认加密配置仍包含非 AES-SHA1 类型；Microsoft 明确说明该事件不会转为错误，KDC 也会继续遵循管理员显式配置的值。审计阶段没有出现请求类事件，并不能证明所有非 Windows 设备和第三方服务都能顺利完成 AES 互操作，因为这些信号只覆盖特定的票据签发条件。对这类系统仍应在强制执行前进行实际兼容性测试。
 
@@ -2545,7 +2545,7 @@ Event 201、202、206 和 207 是审计阶段的警告事件；进入相应强�
 
 2026 年 4 月 14 日起，受影响 KDC 对未显式设置账户加密类型的默认支持值调整为 AES-SHA1（`0x18`）；2026 年 7 月更新进入最终强制阶段。不要为了让旧服务继续工作而全域恢复 RC4 默认值；如确有兼容需求，应先识别依赖，再按 Microsoft 指南仅对必要账户显式配置 `msDS-SupportedEncryptionTypes`。Windows Server 2025 不再读取旧注册表值 `REG_DWORD SupportedEncryptionTypes`（`HKLM\SYSTEM\CurrentControlSet\Control\Lsa\Kerberos\Parameters`）；应使用组策略“[Network security: Configure encryption types allowed for Kerberos](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-security-configure-encryption-types-allowed-for-kerberos)”。这一策略配置与账户属性 `msDS-SupportedEncryptionTypes`、KDC 默认值 `DefaultDomainSupportedEncTypes` 属于不同层次，不能互相替代。
 
-> **旧式服务兼容性例外**：如果某个非 Windows 服务暂时只能使用 RC4，Microsoft 的兼容方案是先在该服务账户上明确配置所需加密类型；例如 `msDS-SupportedEncryptionTypes = 0x24` 表示允许 RC4 服务票据并使用 AES 会话密钥。应只对确实需要的服务账户设置，并优先推动设备或 Kerberos keytab 升级。只有在无法进行账户级配置、且经过风险评估时，才考虑在相关 KDC 上调整 `DefaultDomainSupportedEncTypes` 为 `0x24`；这是全域默认行为，可能让所有未显式配置加密类型的账户继续使用 RC4，会重新扩大离线猜测风险，不应作为常规回退方案。参见 [KB5073381：RC4 与 AES 会话密钥兼容配置](https://support.microsoft.com/en-us/servicing/os/windows/2025/11/how-to-manage-kerberos-kdc-usage-of-rc4-for-service-account-ticket-issuance-changes-related-to-cve-2)。
+非 Windows 服务仅支持 RC4 服务票据时，应先在对应服务账户的 `msDS-SupportedEncryptionTypes` 中显式配置 `0x24`，表示允许 RC4 服务票据并使用 AES 会话密钥；同时更新服务端 Kerberos keytab，使其包含与账户一致的密钥。该配置只应用于仍依赖 RC4 的服务账户。`DefaultDomainSupportedEncTypes = 0x24` 是 KDC 全域默认设置，会让所有未显式配置加密类型的账户继续使用 RC4，扩大离线密码猜测风险；只有账户级配置无法实施时，才按 Microsoft KB5073381 将其作为最后的兼容措施。长期方案是升级服务端设备和 Kerberos 实现，使其支持 AES-SHA1。参见 [KB5073381：RC4 与 AES 会话密钥兼容配置](https://support.microsoft.com/en-us/servicing/os/windows/2025/11/how-to-manage-kerberos-kdc-usage-of-rc4-for-service-account-ticket-issuance-changes-related-to-cve-2)。
 
 参考：[MS-KILE：Encryption Types](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/fc59342d-e93c-498c-b030-53bbd6da9a11)、[MS-PAC：Generation of PAC Signatures](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/e64cd395-0177-48cc-9b8f-57b5f55c5afa)、[Extended KDC Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/9cf6f6ad-6b76-44b3-aefa-901aa1ff5a08)、[Server Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/a194aa34-81bd-46a0-a931-2e05b87d1098)、[KDC Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/3122bf00-ea87-4c3f-92a0-91c0a99f5eec)、[Microsoft：Detect and Remediate RC4 Usage](https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos)、[Kerberos KDC Configuration Keys](https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/kerberos-protocol-registry-kdc-configuration-keys)、[Windows Message Center：July 2026 RC4 Enforcement](https://learn.microsoft.com/en-us/windows/release-health/windows-message-center)、[KB5073381：CVE-2026-20833 Kerberos RC4 KDC 使用变更](https://support.microsoft.com/en-us/servicing/os/windows/2025/11/how-to-manage-kerberos-kdc-usage-of-rc4-for-service-account-ticket-issuance-changes-related-to-cve-2)、[Windows Server 2025：What's new](https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2025)。
 
