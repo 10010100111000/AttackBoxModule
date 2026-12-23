@@ -29,8 +29,12 @@ COPY scripts/healthcheck.sh /usr/local/bin/topology-healthcheck
 COPY scripts/build_topology_latex_demo.sh /usr/local/bin/build-topology-latex-demo
 RUN set -eux; \
     chown -R root:root /var/www; \
+    chown -R www-data:www-data /var/www/html; \
+    find /var/www/html -type d -exec chmod 0775 {} +; find /var/www/html -type f -exec chmod 0664 {} +; \
+    chown -R www-data:www-data /var/www/latex; chmod 0755 /var/www/latex; \
+    find /var/www/latex -type f -exec chmod 0664 {} +; \
+    chmod 0775 /var/www/latex/demo; chmod 0777 /var/www/latex/tempfiles; \
     chown -R www-data:www-data /var/www/dev; chown root:root /var/www/dev/verification.txt; \
-    chown -R www-data:www-data /var/www/latex/tempfiles; chmod 0755 /var/www/latex/tempfiles; \
     chmod 0644 /var/www/dev/.htaccess /var/www/dev/.htpasswd /var/www/dev/verification.txt; \
     chown -R root:root /opt/gnuplot; chmod 0733 /opt/gnuplot; chmod 0755 /opt/gnuplot/getdata.sh; chmod 0644 /opt/gnuplot/*.plt /opt/gnuplot/*.dat; \
     chmod 0644 /etc/cron.d/topology; \
@@ -41,8 +45,8 @@ RUN set -eux; \
     test -x /usr/bin/pdflatex; test -x /usr/bin/gnuplot; test -x /usr/bin/convert; test -x /usr/sbin/sshd
 RUN set -eux; chmod 0755 /usr/local/bin/build-topology-latex-demo; \
     /usr/local/bin/build-topology-latex-demo; \
-    chown www-data:www-data /var/www/latex/example.png; \
-    chown -R www-data:www-data /var/www/latex/demo; \
+    chown -R www-data:www-data /var/www/latex; chmod 0755 /var/www/latex; \
+    chmod 0664 /var/www/latex/example.png /var/www/latex/demo/*.png; chmod 0775 /var/www/latex/demo; chmod 0777 /var/www/latex/tempfiles; \
     test -s /var/www/latex/example.png; test -s /var/www/latex/demo/fraction.png; \
     test -s /var/www/latex/demo/greek.png; test -s /var/www/latex/demo/summ.png; \
     test -s /var/www/latex/demo/sqrt.png; \

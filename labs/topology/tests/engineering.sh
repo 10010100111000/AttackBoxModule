@@ -8,6 +8,14 @@ test -s /var/www/latex/demo/fraction.png
 test -s /var/www/latex/demo/greek.png
 test -s /var/www/latex/demo/summ.png
 test -s /var/www/latex/demo/sqrt.png
+test "$(stat -c '%a %U:%G' /var/www/html)" = "775 www-data:www-data"
+test "$(stat -c '%a %U:%G' /var/www/html/index.html)" = "664 www-data:www-data"
+test "$(stat -c '%a %U:%G' /var/www/latex)" = "755 www-data:www-data"
+test "$(stat -c '%a %U:%G' /var/www/latex/header.tex)" = "664 www-data:www-data"
+test "$(stat -c '%a %U:%G' /var/www/latex/demo)" = "775 www-data:www-data"
+test "$(stat -c '%a %U:%G' /var/www/latex/tempfiles)" = "777 www-data:www-data"
+runuser -u www-data -- test -w /var/www/latex
+runuser -u www-data -- test -w /var/www/latex/tempfiles
 test "$(stat -c '%a %U:%G' /var/www/stats/files)" = "755 root:root"
 test "$(stat -c '%a %U:%G' /var/www/stats/files/load.png)" = "644 root:root"
 test "$(stat -c '%a %U:%G' /var/www/stats/files/network.png)" = "644 root:root"
@@ -16,7 +24,6 @@ test ! -s /var/www/stats/files/network.png
 test "$(stat -c '%a %U:%G' /home/vdaisley/user.txt)" = "640 root:vdaisley"
 test "$(stat -c '%a %U:%G' /root/root.txt)" = "600 root:root"
 test "$(stat -c '%a %U:%G' /opt/gnuplot)" = "733 root:root"
-test "$(stat -c '%a %U:%G' /var/www/latex/tempfiles)" = "755 www-data:www-data"
 test "$(stat -c '%a %U:%G' /var/www/dev/.htaccess)" = "644 www-data:www-data"
 test "$(stat -c '%a %U:%G' /var/www/dev/.htpasswd)" = "644 www-data:www-data"
 test "$(stat -c '%a %U:%G' /var/www/dev/verification.txt)" = "644 root:root"

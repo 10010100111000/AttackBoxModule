@@ -45,6 +45,12 @@
       "commit": "79a1966038832fba66dd39cfa0d8a08622530192",
       "path": "HackTheBox/Topology.md",
       "use": "Captured original /var/www/dev/.htaccess content including the Basic Auth realm"
+    },
+    {
+      "repository": "jesusgavancho/TryHackMe_and_HackTheBox",
+      "commit": "79a1966038832fba66dd39cfa0d8a08622530192",
+      "path": "HackTheBox/Topology.md",
+      "use": "Observed original /var/www/html, /var/www/latex, /var/www/latex/demo, /var/www/latex/tempfiles and /var/www/dev ownership and modes"
     }
   ],
   "observed_services": {
@@ -77,6 +83,7 @@
     "The original public homepage HTML and full dev-site HTML/CSS/JS were not found. The main and dev pages are minimal content reconstructions from published observations (staff roles and project descriptions), not byte-for-byte source copies.",
     "The original dev .htaccess realm is AuthName 'Under construction'; the Basic Auth challenge response now matches it.",
     "The stats vhost serves a normal index page and enables directory indexing under /files/. The original network.png is zero bytes because networkplot.plt reads the incorrect /var/www/gnuplot/netdata.dat path; load.png remains a valid graph.",
-    "The entrypoint keeps umask 027 for the application process but launches cron under umask 022, so root-generated stats images remain readable by Apache as in the original service."
+    "The entrypoint keeps umask 027 for the application process but launches cron under umask 022, so root-generated stats images remain readable by Apache as in the original service.",
+    "Original directory listings show /var/www/html as www-data:www-data 0775 with regular files 0664; /var/www/latex as www-data:www-data 0755 with regular files 0664, demo 0775 and tempfiles 0777; /var/www/dev as www-data:www-data 0755 with files 0644. The Docker image now reproduces these observed ownership and mode boundaries."
   ]
 }
