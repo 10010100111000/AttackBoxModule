@@ -143,7 +143,7 @@ def main() -> None:
     require(source["ttp_reconstruction"]["host_mapping"]["ttp"] == "cctv.ttp", "TTP hostname mapping")
     require(source["ttp_reconstruction"]["host_mapping"]["required"] is True, "hosts mapping requirement")
     require(source["ttp_reconstruction"]["account_ids"] == {"mark": {"uid": 2000, "gid": 2000}, "sa_mark": {"uid": 2001, "gid": 2001}, "video": {"uid": 2005, "gid": 2005}}, "TTP account IDs")
-    require(source["ttp_reconstruction"]["flag_contract"]["web"]["selector"].endswith("EventId=999999 (orphan row; no matching Events record)"), "orphan Web Flag selector")
+    require(source["ttp_reconstruction"]["flag_contract"]["web"]["selector"].endswith("EventId=999999, MonitorId=1, FrameId=1 (orphan row; no matching Events record)"), "orphan Web Flag selector")
     require(source["ttp_reconstruction"]["zone_minder_api_access"]["per_user"] == {"admin": 0, "mark": 0, "superadmin": 0}, "ZoneMinder API access boundary")
 
     catalog = json.loads(read("catalog/lab-images.json"))
