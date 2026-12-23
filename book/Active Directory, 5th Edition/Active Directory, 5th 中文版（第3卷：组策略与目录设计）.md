@@ -929,11 +929,11 @@ GPO 变更可能影响整个域树中的用户和计算机，因此应将创建�
 
 
 
-> **注意**：在自定义入门 GPO 中可定义的设置,仅限 GPO 的"管理模板"部分中的设置。
+Starter GPO 只能包含“管理模板（Administrative Templates）”中的策略设置，不能保存脚本、软件安装、注册表首选项或其他客户端扩展的配置。
 
 创建入门 GPO 与创建普通 GPO 几乎完全相同。只需在 GPMC 中右键单击"入门 GPO"虚拟容器,然后单击"新建"即可。
 
-您可能已经注意到,"新建 GPO"对话框中多了一个用于选择入门 GPO 的选项,如图 11-21 所示。如果此时选择一个入门 GPO,该入门 GPO 中的设置将被导入到新建的 GPO 中,为您提供一个可用作起点的基线。
+创建普通 GPO 时，可以在“新建 GPO”对话框中选择一个 Starter GPO，如图 11-21 所示。GPMC 会将 Starter GPO 中的管理模板设置复制到新 GPO，作为后续配置的起点。
 
 
 
@@ -945,7 +945,7 @@ GPO 变更可能影响整个域树中的用户和计算机，因此应将创建�
 
 #### 组策略备份与还原
 
-从域控制器( Domain Controller ,DC)的系统状态备份中还原 Sysvol 容器是一个复杂且颇为棘手的过程。幸运的是,随着组策略管理控制台( Group Policy Management Console ,GPMC)的推出,现在有了简便的图形界面和基于脚本的机制,可用于备份和还原部分或全部组策略。若要使用 GPMC 备份域中的所有组策略,请右键单击组策略对象( Group Policy Object ,GPO)虚拟容器,然后选择"全部备份"选项。系统将显示一个类似于图 11-22的对话框。您必须为 GPMC 提供一个空文件夹的路径,用于存放所有 GPO 的备份,并可选择添加一条备份注释。向导完成后,您可以将目标文件夹压缩打包,从而获得一个便携且易于使用的备份。
+GPO 备份与还原可以通过组策略管理控制台（Group Policy Management Console，GPMC）或 GroupPolicy PowerShell 模块完成。要备份域中的所有 GPO，在 GPMC 的“组策略对象”节点上单击右键并选择“全部备份”。向导要求指定用于存放备份的文件夹，并允许添加备份注释；备份完成后，可以将该目录压缩归档，作为 GPO 级备份保存。
 
 
 
@@ -957,7 +957,7 @@ GPO 变更可能影响整个域树中的用户和计算机，因此应将创建�
 
 如果只需备份一个 GPO，可以在“组策略对象”容器中右键单击该 GPO，然后选择“备份”。若要将备份还原到原域中的现有 GPO，可以右键单击该 GPO 并选择“从备份还原”；若要恢复已经删除的 GPO，则应打开“管理备份”（Manage Backups），选择对应备份并执行还原。还原向导要求选择备份所在的父目录，而不是某个 GPO 的内部文件夹。
 
-  需要注意，GPO 备份与域控制器系统状态备份不是同一种备份。GPO 的策略数据分布在 Active Directory 和 SYSVOL 中；GPO 的链接则保存在站点、域或 OU 对象上。单独备份并还原 GPO，不等于备份或恢复了这些容器上的链接关系。因此，生产环境的恢复方案还应保护目录服务、SYSVOL/DFSR 以及链接配置，并定期实际演练恢复过程。
+  GPO 备份与域控制器系统状态备份不是同一种备份。GPO 的策略数据分布在 Active Directory 和 SYSVOL 中；GPO 链接则保存在站点、域或 OU 对象上。单独备份和还原 GPO 不会备份或恢复这些容器上的链接关系。生产环境的恢复方案还应保护目录服务、SYSVOL/DFSR 以及链接配置，并定期演练完整恢复过程。
 
 除了 GPMC 图形界面外，也可以使用 GroupPolicy PowerShell 模块进行批量备份和还原。备份目录必须预先创建；例如，`Backup-GPO -All -Domain contoso.com -Path C:\GPOBackup` 可以备份 contoso.com 域中的全部 GPO。若要批量还原原域中仍存在、且备份目录中有对应备份的 GPO，可运行 `Restore-GPO -All -Domain contoso.com -Path C:\GPOBackup`；它会使用每个 GPO 最近一次的备份。若 GPO 已被删除，应通过 GPMC 的“管理备份”（Manage Backups）恢复已删除对象，而不要假设 `Restore-GPO -All` 会自动重建所有已删除的 GPO。也可以通过 `-Name` 或 `-Guid` 选择单个 GPO，并通过 `-BackupId` 指定某一次备份。注意，`Restore-GPO` 要求目标域就是创建备份的原始域；若要把策略迁移到其他域，应使用 Copy 或 Import，而不是 Restore。旧版 GPMC 示例脚本（例如 `BackupAllGPOs.wsf` 和 `RestoreAllGPOs.wsf`）属于历史自动化方式；在当前 Windows Server 环境中，优先使用受支持的 GroupPolicy cmdlet。参见 [Backup-GPO](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/backup-gpo) 和 [Restore-GPO](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/restore-gpo)。
 
