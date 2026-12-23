@@ -937,7 +937,7 @@ jobs:
 
   record-release:
     needs: [plan, build, migrate-legacy]
-    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.plan.result == 'success' && needs.migrate-legacy.result == 'success' && needs.plan.outputs.has_labs == 'true' && needs.build.result != 'cancelled'
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.plan.result == 'success' && (needs.migrate-legacy.result == 'success' || needs.migrate-legacy.result == 'skipped') && needs.plan.outputs.has_labs == 'true' && needs.build.result != 'cancelled'
     runs-on: ubuntu-latest
     permissions:
       contents: write
