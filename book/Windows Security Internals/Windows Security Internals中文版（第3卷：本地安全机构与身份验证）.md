@@ -1924,7 +1924,7 @@ Kerberos 的 AS、TGS、AP 交换拥有自身的认证及密钥体系。普通�
 
 现代 Windows 对已有计算机账户的重用增加了安全检查。从 2022 年 10 月起的域加入加固更新引入了额外的账户所有权等约束，后续版本又提供适用的可信所有者策略。仅能找到同名账户或拥有部分对象写权限，并不足以保证域加入成功。旧版教材描述的行为应结合当前补丁与安全配置理解，不应为了兼容旧流程直接关闭安全保护。
 
-参考：[MS-NRPC：Pass-Through Authentication](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrpc/70697480-f285-4836-9ca7-7bb52f18c6af)、[Active Directory domain join permissions](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/active-directory-domain-join-permissions)、[计算机账户重用相关错误](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/failure-when-you-use-an-existing-computer-account-to-join-a-domain)、[机器账户密码更新策略](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/domain-member-disable-machine-account-password-changes)。
+参考：[MS-NRPC：Pass-Through Authentication](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrpc/70697480-f285-4836-9ca7-7bb52f18c6af)、[Active Directory domain join permissions](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/active-directory-domain-join-permissions)、[KB5008383：Active Directory permissions updates](https://support.microsoft.com/help/5008383)、[计算机账户重用相关错误](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/failure-when-you-use-an-existing-computer-account-to-join-a-domain)、[机器账户密码更新策略](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/domain-member-disable-machine-account-password-changes)。
 
 代码清单 11-7 展示了如何使用 `Get-LsaPrivateData` 命令查询计算机的 LSA 秘密。你需要以管理员身份运行此命令。它与我们在上一章中看到的 `Get-LsaSecret` 命令类似，只是我们无需手动打开策略和秘密对象。
 
@@ -3245,6 +3245,8 @@ PS> $user.SetPassword($pwd, $false)
 *代码清单 11-40：通过 SAM 远程服务创建工作站信任账户*
 
 `New-ADComputer` 和 SAM 远程服务展示的是不同的目录访问接口。SAMR 的配额检查和默认 Owner/Group 行为不能直接推广为所有 LDAP Add 操作的完整处理流程；域加入客户端使用的协议路径取决于具体操作接口。
+
+计算机账户的创建权限与配额规则见 [MS-SAMR：SamrCreateUser2InDomain](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-samr/a98d7fbb-1735-4fbf-b41a-ef363c899002)、[MS-ADA2：mS-DS-CreatorSID](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada2/50194611-d0ba-45d4-ba52-108945342c44) 和 [Microsoft：Default limit to number of workstations a user can join to the domain](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/default-workstation-numbers-join-domain)。
 
 ##### 复用已有计算机对象加入域
 
