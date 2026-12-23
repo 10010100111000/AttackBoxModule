@@ -26,7 +26,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: cat-single-target-smoke-${{ github.ref }}
+  group: cat-single-target-smoke-${{ github.ref }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
