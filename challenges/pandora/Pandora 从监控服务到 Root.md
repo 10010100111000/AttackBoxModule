@@ -7,6 +7,7 @@ tags:
   - Network Services
   - Linux Privilege Escalation
 lab: pandora
+flag: TTP{pandora_root_742_8a6c1d3e9f2b7054}
 flags:
   - name: Web
     value: TTP{pandora_console_event_6d3a91b8e4c2750f}
