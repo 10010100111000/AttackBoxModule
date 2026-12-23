@@ -1,4 +1,5 @@
 SET @now = UNIX_TIMESTAMP();
+INSERT IGNORE INTO tconfig_os (id_os, name, description, icon_name) VALUES (1, 'Linux', 'Linux operating system', 'linux.png'), (2, 'Windows', 'Windows operating system', 'windows.png');
 
 INSERT INTO tagente (nombre, direccion, comentarios, id_grupo, ultimo_contacto, modo, intervalo, id_os, os_version, agent_version, ultimo_contacto_remoto, disabled, remote, alias, alias_as_name, normal_count, warning_count, critical_count, total_count)
 VALUES ('pandora-core', '127.0.0.1', 'Pandora FMS local monitoring node', 2, NOW(), 0, 300, 1, 'Debian GNU/Linux 10', '7.0NG.742', NOW(), 0, 0, 'pandora-core', 1, 3, 0, 0, 3);
@@ -55,6 +56,6 @@ VALUES
 INSERT INTO treport (id_user, name, description, private, id_group, orientation)
 VALUES ('admin', 'Daily Infrastructure Summary', 'Availability, capacity and event summary for monitored infrastructure.', 0, 0, 'vertical');
 SET @report_id = LAST_INSERT_ID();
-INSERT INTO treport_content (id_report, id_agent_module, type, period, `order`, name, description, id_agent)
-VALUES (@report_id, @m_cpu, 'simple_graph', 86400, 1, 'Pandora CPU Usage', 'CPU utilization for the local Pandora node.', @agent_core),
-       (@report_id, @m_ping, 'simple_graph', 86400, 2, 'Gateway Latency', 'ICMP response time for the branch gateway.', @agent_edge);
+INSERT INTO treport_content (id_report, id_agent_module, type, period, `order`, name, description, id_agent, style)
+VALUES (@report_id, @m_cpu, 'simple_graph', 86400, 1, 'Pandora CPU Usage', 'CPU utilization for the local Pandora node.', @agent_core, ''),
+       (@report_id, @m_ping, 'simple_graph', 86400, 2, 'Gateway Latency', 'ICMP response time for the branch gateway.', @agent_edge, '');
