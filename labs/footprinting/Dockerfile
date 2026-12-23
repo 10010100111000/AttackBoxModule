@@ -18,12 +18,12 @@ RUN apt-get update \
  && printf '%s\n' \
     'postfix postfix/mailname string northstar.ttp' \
     'postfix postfix/main_mailer_type select Internet Site' | debconf-set-selections \
- && apt-get install -y --no-install-recommends bind9 bind9-utils openssh-server vsftpd samba rsync tftpd-hpa snmpd supervisor procps bash ca-certificates postfix dovecot-imapd dovecot-pop3d mariadb-server openbsd-inetd rsh-redone-server rpcbind nfs-common \
+ && apt-get install -y --no-install-recommends bind9 bind9-utils openssh-server vsftpd samba rsync tftpd-hpa snmpd supervisor procps bash ca-certificates postfix dovecot-imapd dovecot-pop3d mariadb-server openbsd-inetd rsh-redone-server rpcbind nfs-common openipmi ipmitool python3 \
  && test -x /usr/sbin/in.rshd \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --create-home --shell /bin/bash test \
  && echo 'test:123456' | chpasswd \
- && mkdir -p /run/sshd /run/samba /run/vsftpd/empty /var/cache/bind /etc/bind/zones /srv/ftp/public /srv/samba/public /srv/rsync/releases /srv/tftp /etc/footprinting /run/mysqld \
+ && mkdir -p /run/sshd /run/samba /run/vsftpd/empty /var/cache/bind /etc/bind/zones /srv/ftp/public /srv/samba/public /srv/rsync/releases /srv/tftp /etc/footprinting /etc/footprinting/ipmi /etc/footprinting/flags /run/ipmi /var/lib/footprinting/ipmi-state /run/mysqld \
  && chown -R bind:bind /var/cache/bind /etc/bind/zones \
  && ssh-keygen -A \
  && rm -f /usr/bin/ssh /usr/bin/scp /usr/bin/sftp /usr/bin/ssh-keygen /usr/bin/ssh-agent /usr/bin/ssh-add /usr/bin/openssl /usr/bin/smbclient /usr/bin/dig /usr/bin/nslookup /usr/bin/host /usr/bin/snmpwalk /usr/bin/snmpget /usr/bin/tftp /usr/bin/mariadb /usr/bin/mysql /usr/bin/mysqladmin /usr/bin/mariadb-admin /usr/bin/mariadb-dump /usr/bin/mysqldump /usr/bin/mysqlcheck /usr/bin/mariadb-check /usr/bin/rsh /usr/bin/rlogin /usr/bin/rcp /usr/bin/rexec /usr/bin/rsh-redone-rsh /usr/bin/rsh-redone-rlogin \
@@ -42,14 +42,20 @@ RUN mkdir -p /srv/nfs/public /srv/nfs/legacy \
 COPY config/postfix-main.cf /etc/postfix/main.cf
 COPY config/dovecot.conf /etc/dovecot/dovecot.conf
 COPY config/inetd.conf /etc/inetd.conf
+COPY config/ipmi-lan.conf /etc/footprinting/ipmi/lan.conf
+COPY config/ipmi-system.emu /etc/footprinting/ipmi/system.emu
+COPY flags/releases/1.9.0.json /etc/footprinting/flags/1.9.0.json
 COPY config/mariadb.cnf /etc/mysql/mariadb.conf.d/50-server.cnf
 COPY config/mariadb-init.sql /opt/footprinting/mariadb-init.sql
 COPY scripts/start-mariadb.sh /usr/local/bin/footprinting-start-mariadb
 COPY scripts/start-nfs-and-footprinting.sh /usr/local/bin/start-nfs-and-footprinting
+COPY scripts/start-all-footprinting.sh /usr/local/bin/start-all-footprinting
+COPY scripts/start-ipmi.sh /usr/local/bin/footprinting-start-ipmi
+COPY scripts/build-ipmi-fru.py /usr/local/bin/footprinting-build-ipmi-fru
 COPY scripts/entrypoint.sh /usr/local/bin/footprinting-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/footprinting-healthcheck
-RUN chmod 0755 /usr/local/bin/start-nfs-and-footprinting \
+RUN chmod 0755 /usr/local/bin/start-nfs-and-footprinting /usr/local/bin/start-all-footprinting /usr/local/bin/footprinting-start-ipmi /usr/local/bin/footprinting-build-ipmi-fru \
  && chmod 0700 /usr/local/bin/footprinting-start-mariadb /usr/local/bin/footprinting-entrypoint /usr/local/bin/footprinting-healthcheck
-EXPOSE 111 111/udp 2049 2049/udp 21 22 25 53/tcp 53/udp 69/udp 110 139 143 3306 445 514 873 161/udp
+EXPOSE 111 111/udp 2049 2049/udp 21 22 25 53/tcp 53/udp 69/udp 110 139 143 3306 445 514 623/udp 873 161/udp
 HEALTHCHECK --interval=20s --timeout=8s --start-period=35s --retries=3 CMD ["/usr/local/bin/footprinting-healthcheck"]
-ENTRYPOINT ["/usr/local/bin/start-nfs-and-footprinting"]
+ENTRYPOINT ["/usr/local/bin/start-all-footprinting"]
