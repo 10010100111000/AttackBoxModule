@@ -8672,7 +8672,7 @@ Confirm SafeModeAdministratorPassword: ********
 如果成功，服务器应重新启动。重启后，先在 SALESDC 的 DNS 服务中为林根域创建条件转发器，将 `mineral.local` 的查询转发到根域控制器；然后把 DNS 客户端首选地址设置为 SALESDC 自己的静态地址：
 
 ~~~
-PS> Add-DnsServerConditionalForwarderZone -Name mineral.local -MasterServers 192.168.99.10 -ReplicationScope Forest
+PS> Add-DnsServerConditionalForwarderZone -Name mineral.local -MasterServers 192.168.99.10 -ReplicationScope Domain
 PS> $index = (Get-NetAdapter | Where-Object Status -eq 'Up').ifIndex
 PS> Set-DnsClientServerAddress -InterfaceIndex $index -ServerAddresses 192.168.99.110
 ~~~
