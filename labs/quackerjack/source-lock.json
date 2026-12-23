@@ -41,6 +41,26 @@
       "input": "nodeId",
       "behavior": "The legacy configuration search builds shell commands from request-controlled path components. Preserve the upstream behavior as an alternate route; it is not the canonical Quackerjack path used for the main acceptance chain.",
       "role_in_quackerjack_chain": "additional original attack surface; not required for the canonical chain"
+    },
+    {
+      "cve": "CVE-2020-13638",
+      "paths": [
+        "www/lib/crud/userprocess.php",
+        "classes/usersession.class.php",
+        "classes/userdatabase.class.php"
+      ],
+      "access": "unauthenticated",
+      "inputs": [
+        "add",
+        "editid",
+        "username",
+        "password",
+        "passconf",
+        "email",
+        "ulevelid"
+      ],
+      "behavior": "The Process constructor dispatches procRegister() for add plus an empty editid without checking session authorization. Session::register() validates form fields but does not require a logged-in administrator, and userdatabase::addNewUser() persists the submitted userlevel. The seeded userlevels table maps id 9 to Administrator.",
+      "role_in_quackerjack_chain": "additional unauthenticated administrator-creation route; preserved as an alternative attack surface and not required by the canonical Quackerjack E2E path"
     }
   ],
   "canonical_attack_path": [
@@ -133,7 +153,9 @@
     "https://github.com/advisories/GHSA-hxjm-95v4-6qjj",
     "https://www.exploit-db.com/exploits/48241",
     "https://www.rconfig.com/downloads/v3-release-notes",
-    "https://github.com/rconfig/rconfig-v3/commit/20f4e3d87e84663d922b937842fddd9af1b68dd9"
+    "https://github.com/rconfig/rconfig-v3/commit/20f4e3d87e84663d922b937842fddd9af1b68dd9",
+    "https://nvd.nist.gov/vuln/detail/CVE-2020-13638",
+    "https://theguly.github.io/2020/09/rconfig-3.9.4-multiple-vulnerabilities/"
   ],
   "database_import_compatibility": "The upstream rconfig.sql disables FOREIGN_KEY_CHECKS at import start but restores it from an unset @OLD_FOREIGN_KEY_CHECKS variable. The image build normalizes only that restore expression to the literal value 1; the application schema and seed rows remain unchanged.",
   "runtime_directories": [
@@ -164,5 +186,6 @@
       "ios-ssh-enable.yml"
     ],
     "compatibility_note": "The four filenames and default template rows match the rConfig 3.9.4 upstream SQL dump. The archival fork is used only to recover these YAML assets; PHP application code, schema and vulnerability behavior remain pinned to rconfig/rconfig-v3. The exact byte identity of these YAML assets with the official 3.9.4 ZIP is unconfirmed."
-  }
+  },
+  "additional_attack_surface_note": "The pinned rConfig source also contains CVE-2020-13638: unauthenticated user registration can submit userlevel id 9 and create an Administrator because the registration dispatch and Session::register() do not enforce an authenticated admin session. This is intentionally preserved and documented as an alternative entry point; the canonical Quackerjack acceptance path remains SQLi -> recovered admin credential -> authenticated template RCE -> SUID find."
 }
