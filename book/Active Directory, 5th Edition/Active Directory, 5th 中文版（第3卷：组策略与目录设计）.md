@@ -303,7 +303,9 @@ Windows Server 2012 和 Windows 8 时代的组策略管理工具增加了 Invoke
 | `GroupPolicyRefreshTime`       | *说明:* 用户的刷新间隔*数据类型:* `REG_DWORD`*有效范围:* 0 – 64,800 分钟 |
 | `GroupPolicyRefreshTimeOffset` | *说明:* 用户的偏移间隔*数据类型:* `REG_DWORD`*有效范围:* 0 – 1,440 分钟。 |
 
-刷新间隔设为 `0` 不会关闭后台刷新。Windows 会将刷新尝试间隔缩短到约 7 秒，显著增加网络请求和客户端处理负担；该设置只适合短期测试。参见 [MS-GPOL：Appendix A—Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/464c123c-a6f3-4c90-8194-9a58c96d6b41)。#### 应对组策略导致的性能下降
+将计算机或用户策略的刷新间隔设为 `0` 不会关闭后台刷新。MS-GPOL 规定，Windows 会忽略该值，并将相应刷新基准设为约 7 秒，显著增加网络请求和客户端处理负担。禁用周期性后台刷新应使用“关闭组策略后台刷新”（Turn off background refresh of Group Policy）策略，而不是把刷新间隔设为 `0`。参见 [MS-GPOL：Appendix A—Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/464c123c-a6f3-4c90-8194-9a58c96d6b41)。
+
+#### 应对组策略导致的性能下降
 
 组策略处理会增加计算机启动和用户登录阶段的工作量。实际耗时取决于适用 GPO 的数量、客户端扩展（CSE）执行内容、目录和 SYSVOL 的访问延迟，以及筛选器的计算开销。性能优化应减少不必要的 GPO 链接和昂贵的扩展操作，同时保留必要的安全与配置策略。规划时应在代表性客户端上测量前台处理时间，并据此调整策略结构。
 
@@ -327,7 +329,7 @@ GPO 可以链接到另一个受信任域中的站点、域或 OU。例如，管�
 
 站点级 GPO 适用于按网络站点划分的用户和计算机。使用站点级策略会增加一个管理范围，故障排查时必须同时检查站点链接、域链接和 OU 链接。站点 GPO 的 GPC/GPT 若存储在远离客户端的域中，客户端还必须跨 WAN 访问源域的目录服务和 SYSVOL。部署前应确认站点划分、GPO 存储域、网络路径和故障恢复方案。
 
-组策略对象（Group Policy Object，GPO）如何跨慢速链路（Slow Link）工作
+##### GPO 在慢速链路上的处理
 
 慢速链路检测用于判断客户端与为其提供策略的域控制器（Domain Controller，DC）之间的连接速度。默认阈值为 500 Kbps（千比特每秒），而不是 500 KB/s（千字节每秒）。计算机配置和用户配置分别具有慢速链路检测设置；管理员可以分别调整两者的阈值。将阈值设为 0 时，系统会把所有连接都视为快速连接。
 
