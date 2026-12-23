@@ -2,6 +2,7 @@
 set -euxo pipefail
 command -v setpriv
 php -v | head -n 1 | grep -F 'PHP 7.2.34'
+php -i | grep -F 'mysqli.default_socket => /run/mysqld/mysqld.sock'
 mysql --version | grep -F 'Distrib 5.7.42'
 apache2 -v | head -n 1 | grep -F 'Apache/2.4.38'
 dpkg-query -W -f='${Version}' openssh-server | grep -F '7.9p1'
