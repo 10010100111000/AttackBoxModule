@@ -138,7 +138,7 @@
   ],
   "preserved_unintended_paths": [
     "The unauthenticated Motion web-control interface on 127.0.0.1:7999 exposes advanced configuration parameters (webcontrol_parms=2). The mark account can set picture_output=on and a command-substitution picture_filename, then trigger the on_picture_save hook; the shell expands the filename while Motion runs as root.",
-    "The world-readable /etc/motioneye/motion.conf exposes the SHA-1 digest of sa_mark's password. motionEye accepts that digest itself as the admin password, so mark can bypass the packet-capture credential-recovery stage."
+    "The world-readable motionEye /etc/motioneye/motion.conf exposes the SHA1 digest stored as @admin_password. MotionEye uses that digest as the admin API signing key, so it can be used directly to create signed admin requests without recovering the plaintext password. The intended path also reaches the same key by recovering sa_mark's reused password and hashing it."
   ],
   "original_network_topology": {
     "host_is_vm": true,
