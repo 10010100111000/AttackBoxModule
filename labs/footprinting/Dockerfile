@@ -8,12 +8,12 @@ RUN apt-get update \
     'postfix postfix/main_mailer_type select Internet Site' \
     'slapd slapd/no_configuration boolean true' \
     'slapd slapd/domain string northstar.ttp' | debconf-set-selections \
- && apt-get install -y --no-install-recommends apache2 bind9 bind9-utils openssh-server vsftpd samba rsync tftpd-hpa snmpd redis-server memcached supervisor procps bash ca-certificates postfix dovecot-imapd dovecot-pop3d slapd mariadb-server postgresql inetutils-telnetd openbsd-inetd rsh-redone-server efingerd freeradius ngircd \
+ && apt-get install -y --no-install-recommends apache2 apache2-utils bind9 bind9-utils openssh-server vsftpd samba rsync tftpd-hpa snmpd redis-server memcached supervisor procps bash ca-certificates postfix dovecot-imapd dovecot-pop3d slapd mariadb-server postgresql inetutils-telnetd openbsd-inetd rsh-redone-server efingerd freeradius ngircd \
  && test -x /usr/sbin/in.rshd \
  && test -x /usr/sbin/efingerd \
  && test -x /usr/sbin/freeradius \
  && test -x /usr/sbin/ngircd \
- && a2enmod dav dav_fs \
+ && a2enmod dav dav_fs auth_basic authn_file authz_user \
  && rm -rf /var/lib/apt/lists/* /var/www/html/* \
  && useradd --create-home --shell /bin/bash test \
  && echo 'test:123456' | chpasswd \

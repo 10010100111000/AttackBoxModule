@@ -1,6 +1,6 @@
 # Network Services / Footprinting Lab 设计基线
 
-> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP、IMAP、POP3、Redis、Memcached、rsync、TFTP 十四项多阶段扩展均已通过完整 E2E（TFTP CI #51273468283）。当前未合并 main、未发布镜像。
+> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP、IMAP、POP3、Redis、Memcached、rsync、TFTP 十四项多阶段扩展均已通过完整 E2E（TFTP CI #51273468283）。WebDAV 已扩展匿名/认证双集合与只读写入边界，E2E 待验收。当前未合并 main、未发布镜像。
 > 暂定 Lab slug：`footprinting`
 > 目标分支：`feat/enterprise-footprinting`
 
@@ -582,7 +582,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | SNMP | SNMP/UDP | 标准 system 组 + NET-SNMP extend 双 Flag、只读 SET 边界 | 多阶段 E2E 通过（CI #51113199908） |
 | Redis | RESP/TCP | ACL 双用户、SHA-256 离线审计与双命名空间 Flag | 多阶段 E2E 通过（CI #51267473647） |
 | Memcached | Memcached/TCP | version/stats/items 与两个已知 Key 的双 Flag | 多阶段 E2E 通过（CI #51267473647） |
-| WebDAV | HTTP/WebDAV | PROPFIND 返回的资源文件名 | 通过 |
+| WebDAV | HTTP/WebDAV | 公开维护文档 + 认证归档文件内容 | 多阶段实现中，E2E 待验收 |
 | SMTP | SMTP/TCP | RCPT TO 触发的自定义收件人策略响应 | 多阶段 E2E 通过（CI #51129593066） |
 | IMAP | IMAP/TCP | guest INBOX + Archive 文件夹中的两枚独立邮件 Flag | 多阶段 E2E 通过（CI #51129593066） |
 | POP3 | POP3/TCP | admin 邮箱两封独立邮件中的双 Flag | 多阶段 E2E 通过（CI #51129593066） |
@@ -699,7 +699,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 | SNMP | public community、sysLocation OID | 过窄 | snmpwalk 与 snmpget、sysDescr/sysName/sysContact、接口表、OID 树、community 与 SNMP 版本的关系 |
 | Redis | default 用户认证边界、audit/archive ACL、SCAN、TYPE、INFO、SHA-256 mode 1400、只读命名空间权限 | 多阶段 E2E 已通过 | PING/NOAUTH、INFO、SCAN、TYPE、GET、ACL 用户与 Key pattern、凭据恢复、NOPERM 与只读访问 |
 | Memcached | version、stats、stats items、VALUE/END 响应、两个已知 Key 的读取 | 多阶段 E2E 已通过 | 版本、curr_items、Slab item 统计、文本协议边界；不要求不存在的通用全键枚举 |
-| WebDAV | PROPFIND 资源枚举 | 基础路径有了 | OPTIONS/Allow、DAV 响应头、Depth 0/1、GET 下载、PUT 写入权限验证；区分普通 HTTP 与 WebDAV 方法 |
+| WebDAV | OPTIONS/Allow、DAV 类级别、PROPFIND Depth 0/1、href 编码、GET、Basic 认证、PUT 权限边界 | 多阶段实现中，E2E 待验收 | 通过公开客户端资料发现受限集合的认证信息；区分 401 身份认证失败与 403 文件系统写入拒绝；不允许普通 HTTP 目录索引泄露资源 |
 | SMTP | EHLO、VRFY、RCPT TO、未授权 Relay 拒绝、收件人策略自定义响应 | 多阶段 E2E 已通过 | SMTP Flag 从 audit@northstar.ttp 的 RCPT TO 拒绝响应取得；Banner 不承载 Flag；同时验证 VRFY 与外部 Relay 边界 |
 | IMAP | guest 登录、INBOX/Archive 枚举、邮件头与正文读取 | 多阶段 E2E 已通过 | CAPABILITY、LIST、SELECT、FETCH、文件夹与消息检索；INBOX 和 Archive 各自提供独立 Flag |
 | POP3 | admin 登录、STAT/LIST/UIDL、两封邮件 RETR | 多阶段 E2E 已通过 | 邮件数量、消息大小、唯一标识、消息检索；两封独立邮件分别提供 Flag |
@@ -907,6 +907,12 @@ TFTP 从单一配置文件读取扩展为真实 RRQ/WRQ 与错误响应验证：
 4. 重新下载配置，确认被拒绝的 WRQ 没有改变原始内容。
 
 TFTP 没有标准目录列表命令，因此 Challenge 通过变更记录提供必要的文件名，不要求学员虚构目录枚举。靶机将配置文件设为 root 所有、0644，tftp 服务账户只能读取。tftpd-hpa 对文件系统写入权限拒绝返回 ERROR code 0 和 `Permission denied`；Challenge 按实际响应判题，不把它误写成 code 2。Challenge 包含 6 个 Question 和 1 枚 Flag。CI #51273468283 已从全新容器验证 octet RRQ、配置字段、missing-file ERROR 1、WRQ 拒绝与原文件完整性。
+
+### WebDAV 多阶段练习（第十五项实现，E2E 待验收）
+
+WebDAV 保留 Apache `mod_dav` / `mod_dav_fs` 的真实文件系统 Provider，不用普通 HTTP 目录页模拟资源枚举。公开集合提供维护文档与旧客户端配置；客户端资料暴露 `backup` 账户的 WebDAV 凭据，`/private/` 集合通过 HTTP Basic Authentication 保护，并提供独立季度归档 Flag。
+
+验收路径覆盖 OPTIONS 的 DAV/Allow 响应头、PROPFIND Depth 0 与 Depth 1、带空格 href 的 URL 编码、公开文件 GET、未认证访问返回 401、认证后私有集合枚举与 GET，以及对公开/私有集合执行 PUT 和覆盖操作时由真实文件系统权限返回 403。Web 根目录关闭 Indexes，避免普通 HTTP 目录索引绕过 PROPFIND 学习目标；Apache 的 DavLockDB 单独由 www-data 写入，不因此开放文档目录写权限。Flag Manifest 升至 1.3.0，新增 `webdav_private`，原有 Flag 值保持不变。
 
 ### 实施顺序
 

@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-mkdir -p /run/sshd /run/samba /run/vsftpd/empty /run/redis /var/cache/bind /etc/bind/zones /srv/ftp/public /srv/samba/public /srv/samba/finance /srv/rsync/releases /srv/rsync/finance /srv/tftp /srv/webdav /etc/footprinting /var/lib/redis /var/lib/dav /var/lib/ldap /run/slapd /run/mysqld /var/lib/postgresql/15/main /run/freeradius /run/ircd
+mkdir -p /run/sshd /run/samba /run/vsftpd/empty /run/redis /var/cache/bind /etc/bind/zones /srv/ftp/public /srv/samba/public /srv/samba/finance /srv/rsync/releases /srv/rsync/finance /srv/tftp /srv/webdav/private /etc/footprinting /var/lib/redis /var/lib/dav /var/lib/ldap /run/slapd /run/mysqld /var/lib/postgresql/15/main /run/freeradius /run/ircd
 FTP_FLAG='TTP{footprinting_ftp_4a91c2}'
 FTP_PRIVATE_FLAG='TTP{footprinting_ftp_private_9f2c1a}'
 SSH_FLAG='TTP{footprinting_ssh_5e21a8}'
@@ -16,6 +16,7 @@ MEMCACHED_FLAG='TTP{footprinting_memcached_5b84e3}'
 REDIS_PRIVATE_FLAG='TTP{footprinting_redis_private_3d91c7}'
 MEMCACHED_PRIVATE_FLAG='TTP{footprinting_memcached_private_2e73b9}'
 WEBDAV_FLAG='TTP{footprinting_webdav_8d10b4}'
+WEBDAV_PRIVATE_FLAG='TTP{footprinting_webdav_private_5c72a1}'
 RSH_FLAG='TTP{footprinting_rsh_6c91e4}'
 FINGER_FLAG='TTP{footprinting_finger_3d91a7}'
 SMTP_FLAG='TTP{footprinting_smtp_4d81a7}'
@@ -50,7 +51,23 @@ ntp_server=ntp.northstar.ttp
 backup_policy=read-only
 audit_marker=$TFTP_FLAG
 EOF
-printf 'Northstar WebDAV maintenance document.\n' > "/srv/webdav/maintenance_${WEBDAV_FLAG}.txt"
+cat > "/srv/webdav/maintenance archive.txt" <<EOF
+Northstar WebDAV public maintenance record.
+Public collection review marker: $WEBDAV_FLAG
+EOF
+cat > /srv/webdav/client-profile.txt <<'EOF'
+Northstar legacy WebDAV desktop profile
+collection=/private/
+username=backup
+password=password
+EOF
+cat > "/srv/webdav/private/quarterly archive.txt" <<EOF
+Northstar restricted quarterly archive.
+Private collection review marker: $WEBDAV_PRIVATE_FLAG
+EOF
+htpasswd -bcB /etc/apache2/webdav.htpasswd backup 'password' >/dev/null
+chown root:www-data /etc/apache2/webdav.htpasswd
+chmod 0640 /etc/apache2/webdav.htpasswd
 printf 'Northstar maintenance account notes.\nSSH service flag: %s\n' "$SSH_FLAG" > /home/test/connection-notes.txt
 printf '%s\n' "$DNS_FLAG" > /etc/footprinting/dns.flag
 printf '%s\n' "$REDIS_FLAG" > /etc/footprinting/redis.flag
@@ -143,7 +160,8 @@ chown -R root:root /srv/tftp
 chmod 0644 /srv/tftp/network.cfg
 chown test:test /home/test/connection-notes.txt
 chmod 0640 /home/test/connection-notes.txt
-chmod 0755 /srv/ftp /srv/ftp/public /srv/samba /srv/samba/public /srv/rsync /srv/rsync/releases /srv/tftp /srv/webdav
+chmod 0755 /srv/ftp /srv/ftp/public /srv/samba /srv/samba/public /srv/rsync /srv/rsync/releases /srv/tftp /srv/webdav /srv/webdav/private
+chmod 0644 /srv/webdav/*.txt /srv/webdav/private/*.txt
 chmod 0644 /etc/footprinting/*.flag
 chown redis:redis /etc/footprinting/redis.flag
 chown bind:bind /etc/footprinting/dns.flag
@@ -301,17 +319,25 @@ cat > /etc/apache2/sites-available/000-default.conf <<'EOF'
     ServerName webdav.northstar.ttp
     DocumentRoot /srv/webdav
     DavLockDB /var/lib/dav/lockdb
-    <Directory /srv/webdav>
-        Options Indexes
+    <Directory "/srv/webdav">
+        Options -Indexes
         AllowOverride None
         Dav On
         Require all granted
+    </Directory>
+    <Directory "/srv/webdav/private">
+        AuthType Basic
+        AuthName "Northstar WebDAV Archive"
+        AuthBasicProvider file
+        AuthUserFile /etc/apache2/webdav.htpasswd
+        Require valid-user
     </Directory>
     ErrorLog ${APACHE_LOG_DIR}/error.log
     CustomLog ${APACHE_LOG_DIR}/access.log combined
 </VirtualHost>
 EOF
-a2enmod dav dav_fs >/dev/null
+a2enmod dav dav_fs auth_basic authn_file authz_user >/dev/null
+apache2ctl configtest
 cat > /etc/supervisor/conf.d/footprinting.conf <<'EOF'
 [unix_http_server]
 file=/run/supervisor.sock

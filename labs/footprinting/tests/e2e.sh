@@ -22,6 +22,7 @@ MEMCACHED_FLAG='TTP{footprinting_memcached_5b84e3}'
 REDIS_PRIVATE_FLAG='TTP{footprinting_redis_private_3d91c7}'
 MEMCACHED_PRIVATE_FLAG='TTP{footprinting_memcached_private_2e73b9}'
 WEBDAV_FLAG='TTP{footprinting_webdav_8d10b4}'
+WEBDAV_PRIVATE_FLAG='TTP{footprinting_webdav_private_5c72a1}'
 SMTP_FLAG='TTP{footprinting_smtp_4d81a7}'
 IMAP_FLAG='TTP{footprinting_imap_7c20b5}'
 POP3_FLAG='TTP{footprinting_pop3_9a31e6}'
@@ -336,14 +337,71 @@ grep -Fq "$MEMCACHED_PRIVATE_FLAG" <<<"$memcached_output"
 grep -Fq 'END' <<<"$memcached_output"
 echo "PASS Memcached: text-protocol retrieval of both independent cache values"
 
-dav_listing="$(curl --silent --show-error -w '\nHTTP_STATUS:%{http_code}' -X PROPFIND -H 'Depth: 1' -H 'Content-Type: application/xml' --data '<?xml version="1.0"?><propfind xmlns="DAV:"><prop><displayname/></prop></propfind>' "http://${HOST}/")"
-dav_listing_decoded="$(printf '%s' "$dav_listing" | sed -e 's/%7[Bb]/{/g' -e 's/%7[Dd]/}/g')"
-if ! grep -Fq "$WEBDAV_FLAG" <<<"$dav_listing_decoded"; then
-  printf 'WebDAV PROPFIND did not expose expected resource. Response:\n%s\n' "$dav_listing" >&2
+dav_options="$(curl --silent --show-error --dump-header - --output /dev/null -X OPTIONS "http://${HOST}/")"
+grep -Eiq '^DAV:[[:space:]]*1,2' <<<"$dav_options"
+grep -Eiq '^Allow:.*PROPFIND' <<<"$dav_options"
+grep -Eiq '^Allow:.*PUT' <<<"$dav_options"
+echo "PASS WebDAV: OPTIONS, DAV classes and allowed methods"
+
+dav_propfind_body='<?xml version="1.0"?><D:propfind xmlns:D="DAV:"><D:prop><D:displayname/><D:resourcetype/></D:prop></D:propfind>'
+dav_depth0="$(curl --silent --show-error -w '\nHTTP_STATUS:%{http_code}' -X PROPFIND -H 'Depth: 0' -H 'Content-Type: application/xml' --data "$dav_propfind_body" "http://${HOST}/")"
+grep -Fq 'HTTP_STATUS:207' <<<"$dav_depth0"
+if grep -Fq 'maintenance%20archive.txt' <<<"$dav_depth0" || grep -Fq 'client-profile.txt' <<<"$dav_depth0"; then
+  echo "WebDAV Depth 0 unexpectedly returned child resources." >&2
   exit 1
 fi
-grep -q 'HTTP_STATUS:207' <<<"$dav_listing"
-echo "PASS WebDAV: PROPFIND resource enumeration"
+echo "PASS WebDAV: PROPFIND Depth 0 collection metadata"
+
+dav_depth1="$(curl --silent --show-error -w '\nHTTP_STATUS:%{http_code}' -X PROPFIND -H 'Depth: 1' -H 'Content-Type: application/xml' --data "$dav_propfind_body" "http://${HOST}/")"
+grep -Fq 'HTTP_STATUS:207' <<<"$dav_depth1"
+grep -Fq 'maintenance%20archive.txt' <<<"$dav_depth1"
+grep -Fq 'client-profile.txt' <<<"$dav_depth1"
+grep -Fq '/private/' <<<"$dav_depth1"
+echo "PASS WebDAV: PROPFIND Depth 1 and URL-encoded href discovery"
+
+dav_root_get_status="$(curl --silent --show-error --output "$tmp/dav-root-index.html" --write-out '%{http_code}' "http://${HOST}/")"
+if [ "$dav_root_get_status" != '403' ]; then
+  printf 'Ordinary HTTP directory listing should be disabled; received %s.\n' "$dav_root_get_status" >&2
+  exit 1
+fi
+dav_public_profile="$(curl --fail --silent --show-error "http://${HOST}/client-profile.txt")"
+grep -Fxq 'collection=/private/' <<<"$dav_public_profile"
+grep -Fxq 'username=backup' <<<"$dav_public_profile"
+grep -Fxq 'password=password' <<<"$dav_public_profile"
+dav_public_document="$(curl --fail --silent --show-error "http://${HOST}/maintenance%20archive.txt")"
+grep -Fq "$WEBDAV_FLAG" <<<"$dav_public_document"
+echo "PASS WebDAV: GET public documents and retrieve the public collection flag"
+
+dav_private_unauth_status="$(curl --silent --show-error --dump-header "$tmp/dav-private-unauth.headers" --output "$tmp/dav-private-unauth.xml" --write-out '%{http_code}' -X PROPFIND -H 'Depth: 1' -H 'Content-Type: application/xml' --data "$dav_propfind_body" "http://${HOST}/private/")"
+if [ "$dav_private_unauth_status" != '401' ]; then
+  printf 'Unauthenticated private PROPFIND should return 401; received %s.\n' "$dav_private_unauth_status" >&2
+  exit 1
+fi
+grep -Eiq '^WWW-Authenticate:[[:space:]]*Basic realm="Northstar WebDAV Archive"' "$tmp/dav-private-unauth.headers"
+echo "PASS WebDAV: private collection requires HTTP Basic authentication"
+
+dav_private_depth1="$(curl --silent --show-error --user 'backup:password' -w '\nHTTP_STATUS:%{http_code}' -X PROPFIND -H 'Depth: 1' -H 'Content-Type: application/xml' --data "$dav_propfind_body" "http://${HOST}/private/")"
+grep -Fq 'HTTP_STATUS:207' <<<"$dav_private_depth1"
+grep -Fq 'quarterly%20archive.txt' <<<"$dav_private_depth1"
+dav_private_document="$(curl --fail --silent --show-error --user 'backup:password' "http://${HOST}/private/quarterly%20archive.txt")"
+grep -Fq "$WEBDAV_PRIVATE_FLAG" <<<"$dav_private_document"
+echo "PASS WebDAV: authenticated PROPFIND and GET private archive flag"
+
+printf 'attempted WebDAV upload\n' > "$tmp/dav-upload.txt"
+dav_public_put_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' -T "$tmp/dav-upload.txt" "http://${HOST}/upload-check.txt")"
+dav_private_put_status="$(curl --silent --show-error --user 'backup:password' --output /dev/null --write-out '%{http_code}' -T "$tmp/dav-upload.txt" "http://${HOST}/private/upload-check.txt")"
+dav_private_overwrite_status="$(curl --silent --show-error --user 'backup:password' --output /dev/null --write-out '%{http_code}' -T "$tmp/dav-upload.txt" "http://${HOST}/private/quarterly%20archive.txt")"
+if [ "$dav_public_put_status" != '403' ] || [ "$dav_private_put_status" != '403' ] || [ "$dav_private_overwrite_status" != '403' ]; then
+  printf 'WebDAV PUT should be denied by filesystem permissions (public=%s private=%s overwrite=%s).\n' "$dav_public_put_status" "$dav_private_put_status" "$dav_private_overwrite_status" >&2
+  exit 1
+fi
+if curl --silent --show-error --fail --user 'backup:password' "http://${HOST}/private/upload-check.txt" -o /dev/null; then
+  echo "WebDAV created a file despite the denied PUT." >&2
+  exit 1
+fi
+dav_private_after_put="$(curl --fail --silent --show-error --user 'backup:password' "http://${HOST}/private/quarterly%20archive.txt")"
+grep -Fq "$WEBDAV_PRIVATE_FLAG" <<<"$dav_private_after_put"
+echo "PASS WebDAV: PUT and overwrite denied; original archive remains unchanged"
 
 smtp_output="$(printf 'EHLO audit.ttp\r\nVRFY guest\r\nVRFY missing-user\r\nMAIL FROM:<guest@northstar.ttp>\r\nRCPT TO:<audit@northstar.ttp>\r\nQUIT\r\n' | nc -w 3 "$HOST" 25)"
 grep -Fq '220 mail.northstar.ttp ESMTP' <<<"$smtp_output"
