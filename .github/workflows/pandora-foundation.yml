@@ -1,0 +1,56 @@
+name: Pandora foundation build and business smoke
+
+on:
+  push:
+    branches: [lab/htb-pandora]
+    paths:
+      - 'labs/pandora/**'
+      - 'catalog/lab-images.json'
+      - '.github/workflows/pandora-foundation.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'labs/pandora/**'
+      - 'catalog/lab-images.json'
+      - '.github/workflows/pandora-foundation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pandora-foundation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  foundation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Validate Lab image catalog
+        run: python3 scripts/validate_lab_image_catalog.py
+      - name: Build the single-container target
+        run: docker build --pull -t pandora-lab:foundation labs/pandora
+      - name: Start target and wait for health
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'docker logs pandora-ci || true; docker rm -f pandora-ci >/dev/null 2>&1 || true' EXIT
+          docker run -d --name pandora-ci -p 127.0.0.1:18080:80 -p 127.0.0.1:12222:22 -p 127.0.0.1:1161:161/udp pandora-lab:foundation
+          for attempt in $(seq 1 180); do
+            state="$(docker inspect --format '{{.State.Status}}' pandora-ci)"
+            health="$(docker inspect --format '{{.State.Health.Status}}' pandora-ci)"
+            if [ "$health" = healthy ]; then break; fi
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs pandora-ci; exit 1; fi
+            sleep 2
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' pandora-ci)" = healthy
+      - name: Verify normal business, service boundaries and runtime identity
+        run: bash labs/pandora/tests/foundation_smoke.sh pandora-ci
+      - name: Record image and idle runtime footprint
+        run: |
+          docker image inspect pandora-lab:foundation --format 'Image size: {{.Size}} bytes'
+          docker stats --no-stream --format 'Memory: {{.MemUsage}} PIDs: {{.PIDs}}' pandora-ci
+          docker history --human --no-trunc pandora-lab:foundation | sed -n '1,25p'
