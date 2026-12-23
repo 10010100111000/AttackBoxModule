@@ -147,6 +147,16 @@ class CozySiteController {
         return "login";
     }
 
+    @GetMapping("/logout")
+    public String logout(jakarta.servlet.http.HttpServletRequest request) {
+        jakarta.servlet.http.HttpSession session = request.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
+        SecurityContextHolder.clearContext();
+        return "redirect:/";
+    }
+
     @GetMapping("/admin")
     public String admin(Authentication authentication, Model model) {
         String maintenanceNote = jdbc.queryForObject(
