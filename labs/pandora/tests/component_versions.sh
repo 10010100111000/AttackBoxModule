@@ -8,6 +8,8 @@ apache2 -v | head -n 1 | grep -F 'Apache/2.4.38'
 dpkg-query -W -f='${Version}' openssh-server | grep -F '7.9p1'
 dpkg-query -W -f='${Version}' snmpd | grep -F '5.7.3'
 grep -Fq "\$pandora_version = 'v7.0NG.742';" /var/www/pandora/pandora_console/include/config_process.php
+grep -Fx 'servername pandora' /etc/pandora/pandora_server.conf
+! grep -Fq 'servername pandora\\n' /etc/pandora/pandora_server.conf
 apache2ctl -M 2>/dev/null | grep -F mpm_itk
 apache2ctl -L 2>/dev/null | grep -F EnableCapabilities
 apache2ctl -L 2>/dev/null | grep -F LimitUIDRange
