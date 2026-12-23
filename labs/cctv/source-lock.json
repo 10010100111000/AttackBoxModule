@@ -32,12 +32,12 @@
       "vulnerable_component": "web/ajax/event.php",
       "vulnerability": "CVE-2024-51482",
       "affected_range": ">=1.37.0, <1.37.65",
-      "fixed_by_commit": "9e7d31841ed9678a7dd06869037686fc9925e59f",
       "database": "MySQL 8.x; database zm",
       "evidence": [
         "https://github.com/ZoneMinder/zoneminder/security/advisories/GHSA-qm8h-3xvf-m7j3",
         "https://github.com/ZoneMinder/zoneminder/commit/9e7d31841ed9678a7dd06869037686fc9925e59f"
-      ]
+      ],
+      "fixed_version": "1.37.65"
     },
     "motioneye": {
       "version": "0.43.1b4",
@@ -55,8 +55,8 @@
         "admin_config_mode": "0644"
       },
       "evidence": [
-        "https://github.com/advisories/GHSA-j945-qm58-4gjx",
-        "https://github.com/motioneye-project/motioneye/security/advisories/GHSA-rhgp-6wq6-9j67"
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-60787",
+        "https://github.com/motioneye-project/motioneye/tree/0.43.1b4"
       ]
     },
     "motion": {
@@ -77,6 +77,15 @@
     "mysql": {
       "observed_version": "MySQL 8.x",
       "exact_package_revision": "not established by public evidence"
+    },
+    "mediamtx": {
+      "version": "1.12.3",
+      "repository": "https://github.com/bluenviron/mediamtx",
+      "ref": "v1.12.3",
+      "license": "MIT",
+      "role": "TTP-only deterministic local RTSP/RTMP camera-stream source; not claimed as an original CCTV component",
+      "official_artifact": "https://github.com/bluenviron/mediamtx/releases/download/v1.12.3/mediamtx_v1.12.3_linux_amd64.tar.gz",
+      "integrity": "Verified against the matching official .sha256sum release asset during image build"
     }
   },
   "original_attack_path": [
@@ -117,17 +126,18 @@
       80
     ],
     "single_container_adaptation": "Run the management-protocol client and listener as separate processes in the target container and exchange real TCP packets over loopback. tcpdump retains CAP_NET_RAW and captures the live exchange; do not ship a pre-generated PCAP or hardcode the recovered credential into player-visible files.",
-    "known_topology_difference": "The original Docker bridge and separate internal container cannot be reproduced by the current single-container target runtime without a platform capability change. The loopback transport preserves live packet-capture and plaintext-protocol learning but is not claimed to be a byte-for-byte bridge-topology reproduction.",
+    "known_topology_difference": "The original Docker bridge and separate internal container cannot be reproduced by the current single-container target runtime without a platform capability change. A separate protocol client and listener exchange live plaintext TCP over loopback, preserving packet capture with tcpdump but not claiming byte-identical bridge topology. The original proc hidepid mount option is not currently reproduced because the target runtime does not grant CAP_SYS_ADMIN.",
     "no_container_escape": true,
-    "flags": "Use new TTP-owned values, never reuse HTB flags."
+    "flags": "Use new TTP-owned values. Web Flag is a TTP-only annotation in a genuine archived ZoneMinder event record; User and Root Flags are installed at /home/sa_mark/user.txt and /root/root.txt."
   },
   "unresolved_before_g35": [
-    "Pin the exact Ubuntu 24.04 package revision for ZoneMinder 1.37.63 or build the exact upstream tag from source; do not silently substitute a fixed version.",
-    "Confirm the ZoneMinder 1.37.63 build and database bootstrap on a clean Ubuntu 24.04 image.",
-    "Recreate the original SecureVision landing page and functional ZoneMinder pages, including normal monitoring workflows.",
-    "Recreate a real camera stream for motionEye and Motion, not a static mock page.",
-    "Recreate the custom TCP/5000 protocol client/server and verify tcpdump on loopback captures the live plaintext exchange.",
-    "Preserve the original motion.conf hash-login and unauthenticated Motion control interface as documented alternate paths.",
+    "Confirm the exact Ubuntu 24.04 package revisions for Apache and OpenSSH; public evidence establishes version families but not every package revision.",
+    "Confirm the ZoneMinder 1.37.63 upstream build, database bootstrap, default login and SQL injection on a clean Ubuntu 24.04 image.",
+    "Confirm the SecureVision landing page and ZoneMinder normal monitoring workflows in a fresh instance.",
+    "Confirm the MotionEye camera is backed by the local MediaMTX RTSP publisher and that the live feed works in the browser.",
+    "Confirm tcpdump captures the live plaintext protocol exchange on loopback and that mark cannot read the protocol password from process metadata or bootstrap files.",
+    "Confirm the original motion.conf hash-login and unauthenticated Motion control interface remain reachable as alternate paths.",
+    "Confirm the archived-event Web Flag is not shown in the default event list and is retrievable through the intended Web discovery path.",
     "Map each original service, route, user, permission, data object and exploit precondition to implementation and a real verification."
   ]
 }
