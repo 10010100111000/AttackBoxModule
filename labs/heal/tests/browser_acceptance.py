@@ -36,6 +36,9 @@ def main():
         page.get_by_label("Degree").fill("Computer Science")
         page.get_by_label("Company").fill("Example Corp")
         page.get_by_label("Job title").fill("Engineer")
+        page.get_by_label("Projects").fill("Resume builder project")
+        page.get_by_label("Skills").fill("Python, Linux, Web Security")
+        page.get_by_label("Languages").fill("English, Chinese")
 
         with page.expect_download(timeout=60000) as download_info:
             page.get_by_role("button", name="Export PDF").click()
