@@ -93,6 +93,7 @@
 | `Prototype Pollution` | Prototype Pollution | Client-side Prototype Pollution、Server-side Prototype Pollution |
 | `Race Conditions` | Race Conditions（并发竞态漏洞） | Web Race Condition、Single-packet Race |
 | `Authentication Bypass` | Authentication Bypass | Auth Bypass、Login Bypass；普通登录功能不算考点 |
+| `Session Hijacking` | Reuse of an exposed or stolen live session identifier/token to impersonate an authenticated principal; distinct from session fixation. | Session Hijacking、Session Token Theft；仅在真实会话标识泄露并被复用时使用 |
 | `Business Logic` | Business Logic Vulnerabilities | Business Logic Flaw、Logic Abuse |
 | `HTTP Host Header` | HTTP Host Header Attacks | Host Header Injection |
 | `OAuth` | OAuth Authentication Vulnerabilities | OAuth Misconfiguration、OAuth Bypass |

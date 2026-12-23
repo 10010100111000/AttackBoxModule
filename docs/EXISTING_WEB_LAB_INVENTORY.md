@@ -132,6 +132,7 @@
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
+| CozyHosting | Web → User → Root | [PR 完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions) | configured | 三道累计 Challenge；等待当前 main 基线上的最终独立玩家 E2E 与浏览器验收。 |
 
 
 

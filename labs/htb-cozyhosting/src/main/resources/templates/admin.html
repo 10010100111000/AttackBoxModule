@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cozy Cloud | Admin Dashboard</title>
+<link rel="icon" href="/assets/img/favicon.png">
+  <link rel="stylesheet" href="/webjars/bootstrap/5.2.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="/css/cozy.css"></head>
+<body class="admin-page">
+<header class="admin-topbar"><div class="container-fluid d-flex align-items-center justify-content-between">
+  <a class="admin-brand" href="/"><img src="/assets/img/logo.png" class="admin-logo" alt=""><span>Cozy Cloud</span></a>
+  <div class="admin-account">
+    <div class="dropdown">
+      <a class="notification" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications"><i class="bi bi-bell-fill"></i><b>1</b></a>
+      <ul class="dropdown-menu dropdown-menu-end notifications">
+        <li class="notification-item"><i class="bi bi-exclamation-circle text-warning"></i><div><h4>Keep your hosts patched!</h4><p>3 hosts require your attention.</p><p>30 min. ago</p></div></li>
+      </ul>
+    </div>
+    <img src="/assets/img/profile-img.jpg" class="account-avatar-image" alt="K. Anderson"><span th:text="${displayName}">K. Anderson</span>
+  </div>
+</div></header>
+<main class="admin-content">
+  <h1>Admin Dashboard</h1>
+  <div th:if="${param.error}" class="alert alert-warning py-2" role="alert"><span th:text="${param.error}">SSH connection failed.</span></div>
+  <div class="dashboard-grid">
+    <section class="dashboard-panel sales-panel" id="recent-sales">
+      <h2>Recent Sales <span>| Today</span></h2>
+      <div class="table-responsive"><table class="table sales-table mb-0">
+        <thead><tr><th>#</th><th>Host</th><th>Description</th><th>Cost</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><a href="#recent-sales">#2457</a></td><td>suspicious mcnulty</td><td><a href="#recent-sales">Static content</a></td><td>$64</td><td><span class="status patched">Patched</span></td></tr>
+          <tr><td><a href="#recent-sales">#2147</a></td><td>boring mahavira</td><td><a href="#recent-sales">API server</a></td><td>$47</td><td><span class="status pending">Pending</span></td></tr>
+          <tr><td><a href="#recent-sales">#2049</a></td><td>stoic varahamihira</td><td><a href="#recent-sales">Metrics backend</a></td><td>$147</td><td><span class="status patched">Patched</span></td></tr>
+          <tr><td><a href="#recent-sales">#2644</a></td><td>tender mirzakhani</td><td><a href="#recent-sales">Website</a></td><td>$67</td><td><span class="status rejected">Not patched</span></td></tr>
+          <tr><td><a href="#recent-sales">#2644</a></td><td>sleepy mcclintock</td><td><a href="#recent-sales">Administrator panel</a></td><td>$165</td><td><span class="status patched">Patched</span></td></tr>
+          <tr><td><a href="#recent-sales">#2644</a></td><td>cranky mcnulty</td><td><a href="#recent-sales">Test runner</a></td><td>$82</td><td><span class="status rejected">Not patched</span></td></tr>
+          <tr><td><a href="#recent-sales">#2644</a></td><td>goofy kalam</td><td><a href="#recent-sales">CI/CD</a></td><td>$99</td><td><span class="status patched">Patched</span></td></tr>
+          <tr><td><a href="#recent-sales">#2644</a></td><td>reverent archimedes</td><td><a href="#recent-sales">Test pipeline</a></td><td>$24</td><td><span class="status patched">Patched</span></td></tr>
+          <tr><td><a href="#recent-sales">#2644</a></td><td>awesome lalande</td><td><a href="#recent-sales">Dev environment</a></td><td>$53</td><td><span class="status rejected">Not patched</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section class="dashboard-panel software-panel">
+      <h2>Running software <span>| Today</span></h2>
+      <div id="trafficChart" class="echart" role="img" aria-label="Running software status chart" style="width:100%;height:300px;min-height:300px"></div>
+    </section>
+  </div>
+  <section class="patching-section" id="automatic-patching">
+    <h2>Include host into automatic patching</h2>
+    <div class="note-box"><h3>Please note</h3>
+      <p>For Cozy Scanner to connect the private key that you received upon registration should be included in your host's .ssh/authorised_keys file.</p>
+      <p class="maintenance-reference" id="maintenance-reference" th:text="${maintenanceNote}">Maintenance reference: TTP{cozyweb4r7m2q5xk}</p>
+    </div>
+    <form method="post" action="/executessh" class="patch-form">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <label for="host">Connection<br>settings</label>
+      <div class="patch-fields">
+        <div class="form-floating">
+          <input class="form-control" id="host" name="host" placeholder="example.com" aria-label="Hostname" required>
+          <label for="host">Hostname</label>
+        </div>
+        <div class="form-floating">
+          <input class="form-control" id="username" name="username" placeholder="user" aria-label="Username" required>
+          <label for="username">Username</label>
+        </div>
+      </div>
+      <div class="patch-actions"><button class="btn btn-primary" type="submit">Submit</button><button class="btn btn-secondary" type="reset">Reset</button></div>
+    </form>
+  </section>
+</main>
+<footer class="admin-footer">
+  <div class="copyright">© Copyright <strong>Cozy Cloud</strong>. All Rights Reserved</div>
+  <div class="credits">Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a></div>
+</footer>
+<a href="#" class="back-to-top" aria-label="Back to top"><i class="bi bi-arrow-up-short"></i></a>
+<script src="/webjars/bootstrap/5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/assets/vendor/echarts/echarts.min.js"></script>
+<script src="/js/cozy-ui.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const chart = echarts.init(document.querySelector("#trafficChart"));
+  chart.setOption({
+    tooltip: { trigger: "item" },
+    legend: { top: "5%", left: "center" },
+    series: [{
+      name: "Access From",
+      type: "pie",
+      radius: ["40%", "70%"],
+      avoidLabelOverlap: false,
+      label: { show: false, position: "center" },
+      emphasis: { label: { show: true, fontSize: 18, fontWeight: "bold" } },
+      labelLine: { show: false },
+      data: [
+        { value: 1048, name: "Pending scan" },
+        { value: 735, name: "Up to date" },
+        { value: 520, name: "Pending update" },
+        { value: 520, name: "Security update is required" }
+      ]
+    }]
+  });
+  window.addEventListener("resize", () => chart.resize());
+});
+</script>
+</body></html>

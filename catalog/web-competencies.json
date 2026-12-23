@@ -245,6 +245,11 @@
           "id": "auth_session.middleware-authorization-bypass",
           "title": "Middleware 授权边界绕过（Next.js CVE-2025-29927）",
           "first_target_level": "intermediate"
+        },
+        {
+          "id": "auth_session.session-hijacking",
+          "title": "已泄露会话标识的劫持与身份冒用",
+          "first_target_level": "beginner"
         }
       ]
     },
