@@ -169,4 +169,4 @@ WHERE T.Name = 'Migration Review';
 -- renders Event_Data for real events, but the classic UI has no event page
 -- for this unreferenced EventId. Per-user API access is disabled above.
 INSERT INTO Event_Data (`EventId`, `MonitorId`, `FrameId`, `Timestamp`, `Data`)
-VALUES (999999, NULL, NULL, NOW(3), 'TTP{cctv_web_monitor_notes_8e4d6f2a}');
+VALUES (999999, 1, 1, NOW(3), 'TTP{cctv_web_monitor_notes_8e4d6f2a}');
