@@ -174,7 +174,7 @@ Telnet、Finger、RADIUS、IRC、Redis、Memcached、WebDAV、LDAP、PostgreSQL 
 - 所有服务需在同一容器内可靠启动、退出和重启；每项服务有独立健康检查或可验证探测。
 - 资源预算优先于服务数量：先测基础镜像、服务常驻内存、启动时间、镜像体积和并发实例成本，再确定最终集合。
 - 优先 Debian slim / Alpine 中行为兼容且维护成本合理的真实组件；不要为了轻量而改变关键协议行为。
-- NFS、RPC 等可能依赖宿主内核/容器权限的服务必须先做 Docker 可行性验证；无法在当前 Worker 安全运行时明确标记不纳入，不能使用特权容器、宿主目录挂载或 Docker socket 兜底。
+- NFS 使用用户态 NFSv3 服务端 UNFS3，靶机不需要内核 NFS Server、额外 Capabilities 或 privileged。E2E 攻击容器仅为执行真实 mount 操作增加 SYS_ADMIN，不改变目标容器权限。
 - 数据初始化必须幂等，容器重启不能丢失或轮换 Flag。
 - 健康检查覆盖所有承诺提供的服务，不能只检查 SSH 或 HTTP。
 - 禁止在镜像构建或运行时依赖公网下载字典、外部 API、在线 CDN 或不可固定版本的资源。
@@ -230,7 +230,7 @@ Telnet、Finger、RADIUS、IRC、Redis、Memcached、WebDAV、LDAP、PostgreSQL 
 
 ## 12. 当前待研究事项
 
-1. NFS 在当前单容器、无额外 Capabilities 的 Worker 中能否通过真实用户态实现运行。
+1. NFS 用户态 UNFS3 的 NFSv3/MOUNT 行为、Export 枚举、挂载和 no_root_squash 路径是否在 CI 中完整通过。
 2. MSSQL 与 Oracle TNS 的真实组件、镜像资源、分发许可和启动成本。
 3. IPMI 练习是否需要独立 BMC 环境。
 4. Windows Remote Management 是否通过独立 Windows Lab 提供真实行为。
@@ -333,7 +333,7 @@ Quiz 答案由平台按普通字符串比较，支持 question 与 flag 两类�
 当前 Worker 以单个 Linux amd64 Docker 容器为目标，默认资源配额为 512 MB / 1 CPU / 256 PIDs，不授予特权容器、额外 Capabilities 或宿主机设备映射。
 
 - Linux 容器可真实运行的协议，按 HTB 对应章节实现。
-- NFS 必须先找到符合当前权限约束的真实 NFS Server；若不可行，记录为平台环境缺口。
+- NFS 使用真实 NFSv3/MOUNT 服务端 UNFS3；目标容器不依赖宿主 NFS 内核模块或额外 Capabilities。
 - MSSQL、Oracle TNS 必须使用真实协议组件，先评估资源与许可条件。
 - IPMI 需要真实 BMC/IPMI 环境；当前容器无法提供时，不做模拟。
 - Windows Remote Management 需要真实 Windows 行为；当前 Linux-only Lab 不得使用 Samba、xrdp 或自制服务冒充。
@@ -406,19 +406,17 @@ rsync、TFTP、RSH 不作为独立课程章节：rsync/RSH 按 Linux Remote Mana
 - 同一工具可以跨章节复用，但每次必须对应课程中的实际目标。
 - 最终 Easy/Medium/Hard 应考察信息关联与枚举方法，而不是重复服务端口识别。
 
-## 26. NFS 用户态服务端重新评估
+## 26. NFS 用户态服务端实现
 
-先前将 NFS 整体排除过于绝对。当前容器不具备运行内核 NFS Server 所需的额外权限，但 NFS 协议并不只有内核服务端一种实现；不过不能因此假设所有用户态 FSAL 都能在当前容器权限下运行。
+当前目标容器不具备内核 NFS Server 所需的额外权限，因此采用 **UNFS3 0.11.0**。UNFS3 是真实的用户态 NFSv3 与 MOUNT 协议实现，直接通过普通文件系统调用提供目录、文件和权限行为；不依赖宿主机 NFS 内核模块，也不要求给目标容器授予额外 Capabilities。
 
-Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空间的 NFS Server，并提供 VFS 等后端模块。VFS FSAL 虽然是用户态服务端，但仍依赖 `name_to_handle_at` / `open_by_handle_at`，需要 root 和 `CAP_DAC_READ_SEARCH`；当前 Worker 不授予该能力，因此不能用 VFS FSAL 导出普通目录。
+- 构建阶段从官方 `unfs3-0.11.0` 标签编译，运行阶段只复制 `unfsd` 二进制。
+- `rpcbind` 提供标准 RPC 服务发现；UNFS3 使用 TCP 2049 同时提供 NFSv3 与 MOUNT 服务。
+- `/srv/nfs/public` 使用只读、root_squash 配置；`/srv/nfs/legacy` 故意配置为 `rw,no_root_squash`，并包含 root:root、0600 的维护记录，供学员验证 root 身份映射错误。
+- E2E 从独立攻击容器执行 `showmount -e`、真实 NFSv3 mount 和文件读取。只有攻击容器为 mount 系统调用增加 SYS_ADMIN；目标容器仍保持原有权限边界。
+- UNFS3 不支持 NLM 文件锁定，Linux 客户端使用 `nolock`；其实现范围和限制以官方手册为准。
 
-- 组件候选：`nfs-ganesha` + `nfs-ganesha-vfs`。
-- VFS FSAL 当前不满足权限约束，不能纳入当前容器。
-- Debian Bookworm 确实提供 `nfs-ganesha-mem` 包，但上游维护者明确指出 FSAL_MEM 并非完整 FSAL，数据存储能力和部分文件操作并不完整；不能把它当成可导出普通目录的 NFS 文件系统。
-- 因此当前不把 FSAL_MEM 纳入正式靶机：它无法可靠承担普通文件目录、权限和持久性教学；不为了端口数量牺牲教学真实性。
-- 不使用需要额外 Capabilities、宿主机 NFS 模块或 privileged 的内核 NFS Server。
-
-来源：[Debian Bookworm - NFS-Ganesha](https://packages.debian.org/bookworm/net/nfs-ganesha)、[Debian Bookworm - nfs-ganesha-mem](https://packages.debian.org/bookworm/libs/nfs-ganesha-mem)、[上游关于 FSAL_MEM 并非完整 FSAL 的说明](https://github.com/nfs-ganesha/nfs-ganesha/issues/281)。
+来源：[UNFS3 官方仓库](https://github.com/unfs3/unfs3)、[UNFS3 手册](https://github.com/unfs3/unfs3/blob/master/unfsd.8)。
 
 
 ## 27. 历史实现资产盘点（不代表 HTB 课程覆盖）
@@ -431,6 +429,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | SSH | SSH/TCP | Banner、主机密钥指纹、认证方式、认证失败、密码登录与只读 Home 文件 | 多阶段 E2E 已通过（CI #51287223453） |
 | DNS | DNS/TCP+UDP | AXFR 区域中的 TXT 记录 | 通过 |
 | SMB | SMB/TCP | Samba 版本、Guest/NULL 会话、共享列表、RPC 域/共享元数据与文件下载 | 基础枚举 E2E 待验收 |
+| NFS | NFSv3/TCP | showmount Export 枚举、真实挂载、no_root_squash 暴露 root-owned 文件 | 基础枚举 E2E 待验收 |
 | rsync | rsync/TCP | public releases 模块、SHA-256 凭据审计、finance 认证归档双 Flag | 多阶段 E2E 通过（CI #51270622171） |
 | TFTP | TFTP/UDP | octet RRQ 配置字段、missing-file ERROR 1、WRQ 拒绝 | 多阶段 E2E 通过（CI #51273468283） |
 | SNMP | SNMP/UDP | 标准 system 组 + NET-SNMP extend 双 Flag、只读 SET 边界 | 多阶段 E2E 通过（CI #51113199908） |
