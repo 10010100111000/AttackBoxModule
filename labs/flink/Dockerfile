@@ -10,7 +10,7 @@ COPY scripts/entrypoint.sh /usr/local/sbin/flink-entrypoint
 COPY scripts/healthcheck.sh /usr/local/sbin/flink-healthcheck
 COPY flags/user.txt /home/david/local.txt
 COPY flags/root.txt /root/proof.txt
-RUN chown -R root:root /home/david/flink && chmod -R a-w /home/david/flink && install -d -o david -g david -m 0750 /home/david/flink/log /home/david/flink/tmp && chown david:david /home/david/local.txt && chmod 0400 /home/david/local.txt && chmod 0400 /root/proof.txt && passwd -l david && printf '%s\n' 'david ALL=(root) NOPASSWD: /home/david/flink/bin/flink' >/etc/sudoers.d/david-flink && chmod 0440 /etc/sudoers.d/david-flink && visudo -cf /etc/sudoers && chmod 0755 /usr/local/sbin/flink-entrypoint /usr/local/sbin/flink-healthcheck && /usr/sbin/sshd -t
+RUN chown -R root:root /home/david/flink && chmod -R a-w /home/david/flink && install -d -o david -g david -m 0750 /home/david/flink/log /home/david/flink/tmp && chown david:david /home/david/local.txt && chmod 0400 /home/david/local.txt && chmod 0400 /root/proof.txt && passwd -l david && printf '%s\n' 'david ALL=(root) NOPASSWD: /home/david/flink/bin/flink' >/etc/sudoers.d/david-flink && chmod 0440 /etc/sudoers.d/david-flink && visudo -cf /etc/sudoers && chmod 0755 /usr/local/sbin/flink-entrypoint /usr/local/sbin/flink-healthcheck && install -d -m 0755 /run/sshd && /usr/sbin/sshd -t
 EXPOSE 22 8081
 HEALTHCHECK --interval=15s --timeout=10s --start-period=90s --retries=6 CMD ["/usr/local/sbin/flink-healthcheck"]
 ENTRYPOINT ["/usr/local/sbin/flink-entrypoint"]
