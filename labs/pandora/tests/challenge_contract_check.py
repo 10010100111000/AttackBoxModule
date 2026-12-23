@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1].parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 WEB = ROOT / 'challenges/pandora-web/Pandora FMS 内部控制台.md'
 FULL = ROOT / 'challenges/pandora/Pandora 从监控服务到 Root.md'
 FLAGS = {
@@ -28,7 +28,7 @@ def main() -> None:
     assert 'flag: ' + FLAGS['web'] in web_meta
     assert 'flag: ' + FLAGS['root'] in full_meta
     assert all(value in full_meta for value in FLAGS.values())
-    assert FLAGS['web'] not in web.replace(web_meta, '') or FLAGS['web'] in web_meta
+    assert FLAGS['web'] not in web.replace(web_meta, '')
     assert FLAGS['user'] not in web_meta and FLAGS['root'] not in web_meta
     for text in (web, full):
         assert '\n## Quiz\n' in text
