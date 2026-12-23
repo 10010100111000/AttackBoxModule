@@ -20,6 +20,7 @@ FROM php:7.2.34-apache-buster@sha256:25417b6c9c2e1a52b551ba89087f4d07c216f587847
 ARG DEBIAN_FRONTEND=noninteractive
 ARG MYSQL_VERSION=5.7.42-1debian10
 ENV TZ=Europe/Madrid
+COPY --from=source /src/pandora_server /opt/pandora-source/pandora_server
 COPY src/host_check.c /opt/pandora-build/host_check.c
 COPY src/pandora_backup.c /opt/pandora-build/pandora_backup.c
 RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/sources.list \
@@ -54,16 +55,22 @@ RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/source
  && php -m | grep -E '^(gd|ldap|snmp|mysqli|zip|mbstring|curl|gettext|calendar)$' \
  && gcc -O2 -Wall -Wextra -Werror -o /usr/local/bin/host_check /opt/pandora-build/host_check.c \
  && gcc -O2 -Wall -Wextra -Werror -o /usr/bin/pandora_backup /opt/pandora-build/pandora_backup.c \
+ && groupadd --gid 1002 pandora \
+ && useradd --uid 1002 --gid 1002 --create-home --shell /usr/sbin/nologin pandora \
+ && chmod 0755 /opt/pandora-source/pandora_server/pandora_server_installer \
+ && cd /opt/pandora-source/pandora_server \
+ && ./pandora_server_installer --install --force --no-tentacle \
+ && cd / \
+ && rm -rf /opt/pandora-source/pandora_server \
  && PHP_EXTENSION_DIR="$(php-config --extension-dir)" \
- && runtime_packages="$(for binary in /usr/local/bin/php "$PHP_EXTENSION_DIR"/*.so /usr/lib/apache2/modules/mpm_itk.so; do [ -f "$binary" ] || continue; ldd "$binary" 2>/dev/null || true; done | awk '/=> \// {print $3} /^\// {print $1}' | sort -u | while IFS= read -r library; do dpkg-query -S "$library" 2>/dev/null | sed -n '1{s/: .*//;p;}'; done | sort -u)" \
+ && runtime_packages="$(for binary in /usr/local/bin/php "$PHP_EXTENSION_DIR"/*.so /usr/lib/apache2/modules/mpm_itk.so /usr/bin/pandora_server /usr/bin/pandora_exec; do [ -f "$binary" ] || continue; ldd "$binary" 2>/dev/null || true; done | awk '/=> \// {print $3} /^\// {print $1}' | sort -u | while IFS= read -r library; do dpkg-query -S "$library" 2>/dev/null | sed -n '1{s/: .*//;p;}'; done | sort -u)" \
  && test -n "$runtime_packages" \
  && apt-mark manual $runtime_packages \
  && apt-get purge -y --auto-remove --purge gcc make build-essential libpng-dev libjpeg62-turbo-dev libfreetype6-dev libldap2-dev libsnmp-dev libonig-dev libzip-dev libcurl4-openssl-dev libxml2-dev libgettextpo-dev \
  && apt-get clean \
- && rm -rf /var/lib/mysql/* /var/cache/apt/archives/* /var/lib/apt/lists/* /usr/share/keyrings/mysql.gpg
+ && rm -rf /var/lib/mysql/* /var/cache/apt/archives/* /var/lib/apt/lists/* /usr/share/keyrings/mysql.gpg /opt/pandora-build
 
 COPY --from=source /src/pandora_console /var/www/pandora/pandora_console
-COPY --from=source /src/pandora_server /opt/pandora-source/pandora_server
 COPY --from=source /src/pandora_console/pandoradb.sql /opt/pandora-source/pandoradb.sql
 COPY --from=source /src/pandora_console/pandoradb_data.sql /opt/pandora-source/pandoradb_data.sql
 COPY database/seed.sql /opt/pandora-source/seed.sql
@@ -84,9 +91,7 @@ RUN set -eux; \
     groupadd --gid 1000 matt; useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash matt; \
     usermod -a -G www-data matt; \
     groupadd --gid 1001 daniel; useradd --uid 1001 --gid 1001 --create-home --shell /bin/bash daniel; \
-    groupadd --gid 1002 pandora; useradd --uid 1002 --gid 1002 --create-home --shell /usr/sbin/nologin pandora; \
     mkdir -p /run/sshd /run/mysqld /var/log/pandora /root/.backup /home/matt/.ssh /etc/pandora; \
-    chmod 0755 /opt/pandora-source/pandora_server/pandora_server_installer; cd /opt/pandora-source/pandora_server && ./pandora_server_installer --install --force --no-tentacle && cd / && rm -rf /opt/pandora-source/pandora_server; \
     chown -R matt:matt /var/www/pandora /home/matt; chmod 0700 /home/matt/.ssh; \
     chown root:matt /usr/bin/pandora_backup; chmod 4750 /usr/bin/pandora_backup; \
     chown matt:matt /home/matt/user.txt; chmod 0400 /home/matt/user.txt; \
