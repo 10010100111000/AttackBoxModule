@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
+set -x
 test -s /home/vdaisley/user.txt
 test -s /root/root.txt
 test -s /var/www/latex/example.png
