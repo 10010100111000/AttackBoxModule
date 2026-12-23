@@ -1849,7 +1849,7 @@ Kerberos 单点登录从获取*票据授予票据*（Ticket-Granting Ticket，TG
 
 智能卡登录使用公钥初始身份验证（PKINIT），不使用普通密码登录的 `PA-ENC-TIMESTAMP` 路径。客户端使用智能卡等设备保护的私钥签署身份验证数据；KDC 验证签名、证书链和账户映射，并通过密钥协商或公钥保护建立 AS 回复密钥。后续 TGS 和 AP 交换仍使用对称会话密钥。
 
-域控制器验证 AS-REQ 后，就可以准备签发 TGT。TGT 被封装在身份验证服务响应（Authentication Service Reply，AS-REP）消息中，如图 10-2 所示。TGT 的加密部分包含客户端身份、票据时间和标志、客户端与票据授予服务共享的会话密钥，以及 Windows 通常携带的授权数据 PAC。PAC 不是 Windows 内核访问令牌。
+域控制器验证 AS-REQ 后，使用 AS-REP 返回 TGT。TGT 的加密部分包含客户端身份、票据时间和标志、客户端与票据授予服务共享的会话密钥，以及 Windows Kerberos 的授权数据 PAC。PAC 不是 Windows 内核访问令牌。
 
 ![身份验证服务响应数据包](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663435.webp)
 
@@ -1871,9 +1871,9 @@ AS-REP 消息中的字段包括：
 
 - **票据授予票据（Ticket-Granting Ticket，TGT）**
 
-  客户端会将 TGT 缓存在内存中，并使用它请求面向不同服务的票据。在普通同域身份验证中，TGT 的 `enc-part` 使用本域 `krbtgt` 账户的 Kerberos 长期密钥保护。票据外层领域、服务主体名称及加密类型等元数据仍可读取；客户端通常无法打开其中的受保护内容。
+  客户端将 TGT 缓存在登录会话中，并使用它请求不同服务的票据。在普通同域身份验证中，TGT 的 `enc-part` 使用本域 `krbtgt` 账户的 Kerberos 长期密钥保护。票据外层的 Realm、服务主体名称和加密类型等元数据可读取；客户端没有 `krbtgt` 密钥，不能解密 TGT 的受保护内容。
 
-  TGT 的加密部分包含会话密钥副本、客户端身份、时间、标志以及通常存在的特权属性证书（Privilege Attribute Certificate，PAC）。PAC 携带组成员身份、SID、声明等授权数据；目标系统仍需依据本地策略建立安全上下文或访问令牌。
+  TGT 的加密部分包含会话密钥、客户端身份、票据时间和标志，以及 PAC。PAC 携带组成员身份、SID 和适用的声明数据；目标系统根据这些授权信息和本地策略建立安全上下文或访问令牌。
 
 客户端收到 AS-REP 后，使用初始身份验证建立的回复密钥解密客户端回复部分，检查请求随机数（Nonce）、服务名称等关联信息，并将会话密钥与 TGT 一起缓存。后续常规 TGS 交换不必重新提交用户密码。
 
@@ -1895,7 +1895,7 @@ AS-REP 消息中的字段包括：
 
 用户账户可以使用用户主体名称（User Principal Name，UPN）作为登录名称；服务则使用服务主体名称（Service Principal Name，SPN）标识。客户端请求服务票据时，将目标 SPN 放入 TGS-REQ 的服务名称字段。
 
-SPN 通常由服务标识符和主机名组成，格式为：
+SPN 由服务类和主机名组成，基本格式为：
 
 ~~~
 service/host
@@ -1903,12 +1903,12 @@ service/host
 
 服务部分是客户端与服务实现约定的名称，例如文件共享使用 `cifs`。主机名可以使用短名称或完全限定域名（Fully Qualified Domain Name，FQDN）。客户端构造的 SPN 必须与服务账户上注册的 SPN 完全匹配；客户端会以短名称和 FQDN 访问同一服务时，应分别注册对应 SPN。
 
-例如，一台名为 *WEB01.cohovines.com* 的 Web 服务器，可能会在 Active Directory 中注册以下 SPN：
+名为 *WEB01.cohovines.com* 的 Web 服务器在 Active Directory 中注册以下 SPN：
 
 - `http/WEB01`
 - `http/WEB01.cohovines.com`
 
-某些服务还会在 SPN 中包含可选的端口号。Microsoft SQL Server 就是一个例子。一台名为 *DB01.cohovines.com* 的 SQL Server 可能会注册：
+SQL Server 等服务会在 SPN 中包含端口号。名为 *DB01.cohovines.com*、监听 TCP 1433 的 SQL Server 注册以下 SPN：
 
 - `MSSQLSvc/DB01:1433`
 - `MSSQLSvc/DB01.cohovines.com:1433`
@@ -1963,13 +1963,13 @@ setspn -F -S MSSQLSvc/DB01.cohovines.com:1433 COHOVINES\svc.DB01SQL
 
 隐式 SPN 映射由配置命名上下文（Configuration Naming Context，NC）中 `CN=Directory Service,CN=Windows NT,CN=Services` 对象的 `sPNMappings` 属性定义。管理员可以修改该属性，为 `HOST` 或其他服务名称配置隐式映射。
 
-SPN 查找可能产生以下结果：
+SPN 查找产生以下三种结果：
 
 - 找到唯一匹配项，可以继续签发服务票据。
 - 找到多个匹配项，即林中存在重复的 `servicePrincipalName` 值。此时会返回错误，因为 Active Directory 无法确定应使用哪个对象。
 - 没有找到匹配项。此时同样会返回错误。
 
-默认情况下，隐式映射到 `HOST` 的 SPN 列表见表 10-1。表中实际列出 52 项，与原书所述数量一致。`sPNMappings` 是 Configuration 命名上下文中可修改的属性；不同 Windows 版本或经过自定义的林可能包含不同映射项，例如某些环境还会出现 `msdtc`。因此，表格用于说明原书所述的默认映射集合，实际排查时应读取目标林的 `sPNMappings` 属性，并按 Microsoft 定义的映射规则判断，而不应假定所有环境完全相同。参见 [Microsoft：sPNMappings 属性](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada3/9e3f418e-9b1b-4a31-a88a-71336d811f65) 和 [MS-DRSR：MapSPN](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/77063286-8864-438e-9a71-74e1efac2a9e)。
+表 10-1 列出默认 `sPNMappings` 中隐式映射到 `HOST` 的 52 项服务类。隐式映射由 Configuration 命名上下文中的 `sPNMappings` 属性定义；管理员可以修改该属性，因此实际林中的映射集合以目录中的属性值为准。排查 SPN 时，应读取目标林的 `sPNMappings`，并按 Microsoft 定义的映射规则判断。参见 [Microsoft：sPNMappings 属性](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada3/9e3f418e-9b1b-4a31-a88a-71336d811f65) 和 [MS-DRSR：MapSPN](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/77063286-8864-438e-9a71-74e1efac2a9e)。
 
 表 10-1. 隐式 HOST SPN 映射
 
@@ -2012,13 +2012,13 @@ TGS-REP 包含以下字段：
 
 - **服务票据（Service Ticket）**
 
-  客户端向服务出示的凭证。普通服务票据的加密部分由目标 SPN 对应的服务账户长期密钥保护，包含客户端身份、服务会话密钥、票据时间与标志等。客户端通常无法打开该部分，目标服务则可使用自己的密钥解密。目标 SPN 也出现在票据外层。
+  客户端向服务出示的 Kerberos 凭据。服务票据的加密部分由目标 SPN 对应的服务账户长期密钥保护，包含客户端身份、服务会话密钥、票据时间和标志。客户端没有服务账户密钥，不能解密该部分；目标服务使用自己的密钥解密。目标 SPN 同时出现在票据外层。
 
-  Windows 的服务票据通常携带由 KDC 根据已有授权数据及适用策略处理后的 PAC，而非访问令牌的副本。服务依据 PAC 和本地策略建立安全上下文，再进行资源授权检查。服务票据有独立有效期，失效后需要取得可用凭据。
+  Windows 域服务票据携带由 KDC 根据目录授权数据和适用策略生成的 PAC，而不是访问令牌的副本。服务依据 PAC 建立本机安全上下文，再执行资源授权检查。服务票据具有独立有效期；过期后，客户端必须取得新的服务票据。
 
 #### 应用程序访问
 
-客户端取得服务票据及服务会话密钥后，用该密钥生成新的认证器，与票据一起封装进 AP-REQ。服务使用自身长期密钥打开票据，再用票据中的会话密钥验证认证器，从而确认客户端掌握相应凭据。与前面介绍的消息不同，AP-REQ 在不同应用程序中的承载方式可能不同。例如，Web 应用程序通常将它编码在 HTTP 标头中，而 LDAP 则在绑定请求中接收它。
+客户端取得服务票据和服务会话密钥后，使用该密钥生成新的认证器，并将两者封装进 AP-REQ。服务使用自身长期密钥解密票据，再使用票据中的会话密钥验证认证器，以确认客户端掌握相应凭据。应用协议负责承载 AP-REQ：HTTP Negotiate 将其放在 `Authorization` 请求头中，LDAP 则在 SASL GSS-SPNEGO 或 Kerberos Bind 中传递。
 
 > **Windows KILE 在 AP-REQ 中的附加授权数据**：除了服务票据本身的 `EncTicketPart.authorization-data`（其中可包含 PAC），Windows KILE 还可以在 AP-REQ 的 Authenticator 中携带另一组 `authorization-data`。这两处数据属于不同结构，不能把 Authenticator 中的本机数据误认为 PAC。MS-KILE 的 AP Exchange 规定了若干平台特定条目，例如 `KERB_AUTH_DATA_TOKEN_RESTRICTIONS`（141）、`KERB_AUTH_DATA_LOOPBACK`（142）、`AD-AUTH-DATA-AP-OPTIONS`（143，按需用于 Channel Binding）和 `KERB_AUTH_DATA_CLIENT_TARGET`（144）。
 >
@@ -2057,7 +2057,7 @@ Kerberos 票据并不是一个完全不透明的二进制块。RFC 4120 将票�
 
 #### 登录和服务访问摘要
 
-图 10-5 总结了前面介绍的 Kerberos 流程。用户登录工作站并访问网络服务时，通常会经历以下步骤：
+图 10-5 总结了用户登录工作站并访问网络服务的 Kerberos 流程：
 
 1. 客户端发送 AS-REQ，普通密码预身份验证使用账户长期密钥保护时间戳，而不是传输密码本身。
 2. KDC 验证请求并返回 AS-REP，其中包括 TGT 和独立的客户端加密回复部分。客户端缓存 TGT 及其会话密钥。
@@ -2153,7 +2153,7 @@ KDC 解析目标 SPN，确定对应服务账户的长期密钥，并生成新的
 
 *补充示意图：AS/TGS 交换发生在客户端和 KDC 之间，AP 交换发生在客户端与应用服务之间。省略可选预身份验证协商及子密钥。*
 
-**消息、票据、认证器分别是什么？**
+**Kerberos 消息、票据与认证器**
 
 | 名称 | 作用 |
 | --- | --- |
@@ -2168,9 +2168,9 @@ KDC 解析目标 SPN，确定对应服务账户的长期密钥，并生成新的
 
 **PAC、访问令牌和资源权限**
 
-特权属性证书（Privilege Attribute Certificate，PAC）是 Microsoft Kerberos 扩展定义的授权数据结构。它通常作为 Kerberos 票据授权数据（AuthorizationData）的一部分传递，在 Windows Kerberos 中常通过 `AD-IF-RELEVANT` 容器承载。PAC 不是 X.509 证书，也不是 Windows 内核中的访问令牌。
+特权属性证书（Privilege Attribute Certificate，PAC）是 Microsoft Kerberos 扩展定义的授权数据结构。Windows 将 PAC 放入 Kerberos 票据的 `AuthorizationData`，并通过 `AD-IF-RELEVANT` 容器承载。PAC 不是 X.509 证书，也不是 Windows 内核中的访问令牌。
 
-**PAC 中包含什么？**
+**PAC 的主要缓冲区**
 
 PAC 由多个带类型标识的缓冲区（PAC_INFO_BUFFER）组成。缓冲区组合由票据类型、身份验证场景和启用的 Windows 功能决定。下表列出理解域身份与授权所需的主要缓冲区：
 
@@ -2185,7 +2185,7 @@ PAC 由多个带类型标识的缓冲区（PAC_INFO_BUFFER）组成。缓冲区�
 | `PAC_SERVER_CHECKSUM` | `0x00000006` | Server Signature；在 TGS 交换签发的服务票据 PAC，以及 AP-REQ 所使用的服务票据 PAC 中必须存在；其他 PAC 不包含。 |
 | `PAC_PRIVSVR_CHECKSUM` | `0x00000007` | KDC Signature，即对 Server Signature 的反签名；在 TGS 交换签发的服务票据 PAC，以及 AP-REQ 所使用的服务票据 PAC 中必须存在；其他 PAC 不包含。 |
 | `PAC_TICKET_CHECKSUM` | `0x00000010` | Ticket Signature；校验排除 PAC 授权数据后的票据部分。MS-PAC 的 PAC_INFO_BUFFER 结构规定，TGS 交换签发的服务票据 PAC 必须包含一个该类型缓冲区，非 TGS 场景的 PAC 不包含该缓冲区；签名生成章节另以 **SHOULD** 说明未使用 `krbtgt` 或信任账户密钥加密的票据应包含该签名。 |
-| `PAC_ATTRIBUTES_INFO` | `0x00000011` | PAC 属性标志，例如 `PAC_WAS_REQUESTED` 与 `PAC_WAS_GIVEN_IMPLICITLY`；通常出现在 TGT 中。 |
+| `PAC_ATTRIBUTES_INFO` | `0x00000011` | PAC 属性标志，包括 `PAC_WAS_REQUESTED` 与 `PAC_WAS_GIVEN_IMPLICITLY`；Windows KDC 在 TGT PAC 中使用该缓冲区。 |
 | `PAC_REQUESTOR_SID` | `0x00000012` | TGT 中的请求者 SID；Windows KILE 在后续 TGS 交换中用它检查 TGT 请求者与账户身份是否匹配。 |
 | Extended KDC Checksum | `0x00000013` | Extended KDC Signature；对整个 PAC 计算校验值。PAC_INFO_BUFFER 结构规定，TGS 交换签发的服务票据 PAC 必须包含一个该类型缓冲区，非 TGS 场景的 PAC 不包含该缓冲区；签名生成章节另以 **SHOULD** 说明未使用 `krbtgt` 或信任账户密钥加密的票据应包含该签名。 |
 | `PAC_REQUESTOR_GUID` | `0x00000014` | 发起 PAC 请求的安全主体 GUID；是否出现取决于相应实现和票据场景。 |
@@ -2458,17 +2458,17 @@ Kerberos 票据不仅具有一个过期时间，还记录初始身份验证、�
 | 字段 | 含义 |
 | --- | --- |
 | authtime | 客户端主体完成初始身份验证的时间；后续票据可保留该初始身份验证时间 |
-| starttime | 本张票据开始有效的时间；省略时通常采用 authtime |
+| starttime | 本张票据开始有效的时间；字段省略时，按 Kerberos 规则使用 `authtime` |
 | endtime | 本张票据的有效期上限 |
 | renew-till | 可续订票据的最终续订上限，仅在适用情况下出现 |
 
-以默认 Windows 域策略为例，一张周一 09:00 取得的可续订 TGT，其首次有效期可到当日 19:00，最长续订边界可到下一周周一 09:00。实际时间由 KDC 签发结果决定，可能短于策略上限。
+以默认 Windows 域策略为例，周一 09:00 取得的可续订 TGT，其 `endtime` 最晚为当日 19:00，`renew-till` 最晚为下一周周一 09:00。KDC 按账户状态、策略和请求条件签发票据；签发时间字段是实际有效期限的权威值。
 
 ![TGT 有效期、续订与重新进行身份验证](./image/diagrams/kerberos-ticket-lifetime.svg)
 
 *补充示意图：续订发生在当前可续订票据仍有效、尚未达到 renew-till 且策略允许时。每张续订后的票据有自己的 endtime，但不会因续订而无限推迟原有的 renew-till。图中时间仅用于解释默认策略下的示例。*
 
-续订与重新进行身份验证不同。续订利用已有可用凭据与 KDC 交换新的票据；重新进行 AS 交换则需要能够完成相应的初始身份验证。当当前 TGT 已经过期而未及时续订时，不能把尚未到达 renew-till 理解为仍然可以使用该过期票据。Windows 客户端可能根据可用凭据和登录方式自动重新取得 TGT，这与续订旧票据不是一回事。
+续订与重新进行身份验证是两种不同的交换。续订使用仍有效的可续订 TGT 向 KDC 申请新 TGT；`renew-till` 只限定最后续订时间，不延长已过期 TGT 的可用性。当前 TGT 过期后，客户端必须重新执行 AS 交换并完成初始身份验证，才能取得新的 TGT。
 
 还应区分票据失效与现有应用连接失效。例如，已经通过 SMB 或 HTTP 建立的应用会话有自己的生命周期。票据到期不会必然使所有已经建立的安全上下文、访问令牌和应用连接在同一时刻全部失效；需要再次进行身份验证时，则应取得满足条件的凭据。
 
@@ -2487,21 +2487,21 @@ Kerberos 票据不仅具有一个过期时间，还记录初始身份验证、�
 
 这些标志应结合票据的服务主体、签发路径、有效期与域安全策略理解。例如，INITIAL 不等于 TGT 的唯一识别条件，FORWARDABLE 不等于资源访问权限，RENEWABLE 也不表示当前票据永不过期。
 
-域管理员可以在 Kerberos Policy 中管理最大票据生存期、最长续订时间和允许的时钟偏差。客户端实际收到的票据可能采用更严格的时间限制。诊断时既要检查域策略，也要检查具体凭据的时间与标志，而不能只依据默认值。Kerberos Policy 属于域级账户策略范围；细粒度密码策略（Fine-Grained Password Policy，FGPP）及密码设置对象（Password Settings Object，PSO）只处理密码与账户锁定策略，不负责设置 Kerberos 票据有效期。关于域级 GPO 的作用范围及 FGPP/PSO 的应用规则，参见[《Active Directory》第 3 卷：组策略与目录设计](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC3%E5%8D%B7%EF%BC%9A%E7%BB%84%E7%AD%96%E7%95%A5%E4%B8%8E%E7%9B%AE%E5%BD%95%E8%AE%BE%E8%AE%A1%EF%BC%89.md)第 11、12 章。
+域管理员通过域级 Kerberos Policy 配置最大票据生存期、最长续订时间和时钟偏差。KDC 按域策略、账户条件和请求参数确定每张票据的实际时间字段；排查时应读取票据的 `authtime`、`starttime`、`endtime` 和 `renew-till`。细粒度密码策略（Fine-Grained Password Policy，FGPP）及密码设置对象（Password Settings Object，PSO）只管理密码和账户锁定策略，不设置 Kerberos 票据有效期。关于域级 GPO 的作用范围及 FGPP/PSO 的应用规则，参见[《Active Directory》第 3 卷：组策略与目录设计](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC3%E5%8D%B7%EF%BC%9A%E7%BB%84%E7%AD%96%E7%95%A5%E4%B8%8E%E7%9B%AE%E5%BD%95%E8%AE%BE%E8%AE%A1%EF%BC%89.md)第 11、12 章。
 
 排查时先区分失败阶段：初始账户身份验证、KDC 目标服务解析与票据签发、服务端票据验证，还是身份验证后的资源授权。DNS 和时间同步是重要前提，却不能替代身份验证和授权机制。
 
 #### 补充原理：Kerberos 加密类型、长期密钥与 RC4 迁移
 
-Kerberos 并不是在一次身份验证过程中只选择一种算法，然后用它加密所有内容。AS-REQ 的预身份验证数据、AS-REP 的客户端回复部分、TGT 的加密部分、TGS-REP 的客户端回复部分、服务票据及会话密钥，都可能涉及不同的加密类型（Encryption Type，Etype）和密钥用途。排查时必须看具体票据或加密字段使用的 Etype，不能仅凭“该会话使用 AES”概括所有结构。
+Kerberos 的一次身份验证交换会使用多种加密类型（Encryption Type，Etype）和密钥用途。AS-REQ 预身份验证数据、AS-REP 客户端回复、TGT 加密部分、TGS-REP 客户端回复、服务票据和会话密钥分别按各自字段及密钥用途处理。排查时应读取具体票据或加密字段的 Etype，不能用“该会话使用 AES”概括整个交换。
 
-**长期密钥如何产生？**
+**Kerberos 长期密钥的派生与存储**
 
 - **RC4-HMAC**：历史 Windows Kerberos 中的 RC4 密钥与账户的 NT 密码哈希存在直接关系。这使得 NT 哈希在某些旧式 Kerberos 场景中也能充当长期密钥材料。
 - **AES128 / AES256**：AES Kerberos 密钥通过密码到密钥（String-to-Key）派生过程产生，涉及密码、盐值和派生参数；它们不是把 NT 哈希简单改名为 AES 密钥。
 - **AES-SHA2**：RFC 8009 定义了 AES128-CTS-HMAC-SHA256-128 和 AES256-CTS-HMAC-SHA384-192。Windows KILE 在 Windows 11 24H2 和 Windows Server 2025 及更高版本中支持这两种类型，但默认禁用；实际使用还取决于客户端、KDC、服务账户密钥及加密类型配置。对应 `msDS-SupportedEncryptionTypes` 位掩码分别为 `0x40` 和 `0x80`。这与 `0x18` 不同：`0x18` 仅表示 AES128/AES256 CTS-HMAC-SHA1。启用 AES-SHA2 时，应确认相关客户端、KDC 与服务账户都具备相应密钥材料；仅设置位掩码不会凭空生成缺失的密钥。参见 [MS-KILE：Encryption Types](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/b3fa11e2-a878-4734-a9e2-2d77a5a06108)、[Supported Encryption Types Bit Flags](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/6cfc7b50-11ed-4b4d-846d-6f08f0812919) 和 [MS-KILE：Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/1163bb03-7035-433e-b5a4-802247262d18)。
 
-账户对象上的 `msDS-SupportedEncryptionTypes` 是加密能力标志位，不是实际密钥，也不代表 KDC 一定会选择其中某个 Etype。KDC 还需要考虑账户是否真正拥有对应密钥、客户端和服务支持的类型、域控制器版本及生效策略。对于很早创建、从未重置密码的旧账户，可能缺少 AES 密钥；在支持 AES 的环境中，按计划更新这类账户的密码有助于生成相应密钥。不要只修改标志位，就假设缺失的 AES 密钥已经存在。
+`msDS-SupportedEncryptionTypes` 是账户的加密能力标志位，不是密钥本身。KDC 选择 Etype 时，同时检查账户已生成的密钥、客户端和服务支持的算法、DC 版本及域策略。旧账户在创建后从未重置密码时，目录中可能没有 AES 密钥；重置账户密码会按适用的 Kerberos 密钥派生算法生成新的 AES 密钥。修改 `msDS-SupportedEncryptionTypes` 不会生成缺失的密钥。
 
 **RC4 的安全现状**
 
@@ -2532,7 +2532,7 @@ KDC 将相关诊断事件写入域控制器的 **System** 日志，提供程序�
 | `208` | Enforcement 错误 | 客户端未通告 AES-SHA1，而服务或 KDC 已显式配置为仅支持 AES-SHA1。 |
 | `209` | Enforcement 错误 | 服务账户缺少 AES-SHA1 密钥，但服务或 KDC 的显式配置要求使用 AES-SHA1。 |
 
-请求类事件通常按请求记录；Event 205 则按 KDC 服务启动时的配置检查记录。
+请求类事件按收到的 Kerberos 请求记录；Event 205 在 KDC 服务启动时检查并记录加密配置。
 
 因此，在当前 Windows 环境中，不能再把“域控制器默认会回退到 RC4”当成普遍假设。实际行为取决于域控制器安装的更新、账户密钥和明确配置。迁移前应审计用户、计算机、服务账户和非 Windows 集成，识别仍然请求或签发 RC4 票据的路径，再更新账户密钥和服务配置。
 
