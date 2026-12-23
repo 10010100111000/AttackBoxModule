@@ -8699,7 +8699,7 @@ mineral.local     BiDirectional
 
 第5章 介绍了安全描述符定义语言（SDDL）格式，该格式用于将安全描述符表示为字符串，并给出了一些Windows为已知SDDL SID支持的双字符别名的示例。虽然Microsoft记录了SDDL格式的SID，但并未提供单一资源来列出所有简短的SID别名字符串。唯一可用的资源是Windows SDK中的 *sddl.h* 头文件。该头文件定义了程序员可用于操作SDDL格式字符串的Windows API，并提供了简短SID别名字符串的列表。
 
-表B-1 包含了简短别名及其所代表的名称和完整SID。该表摘自Windows 11（操作系统构建版本22621）SDK附带的头文件，这应是撰写本文时的权威列表。请注意，某些SID别名仅在连接到域网络时才有效。您可以通过SID名称中的 *<DOMAIN>* 占位符来识别这些别名，应将其替换为系统所连接域的名称。同时，将SDDL SID字符串中的 <DOMAIN> 占位符替换为唯一的域SID。
+表 B-1 包含简短别名及其代表的名称和 SID。该表摘自 Windows 11（操作系统构建版本 22621）SDK 附带的 `sddl.h`。某些别名只适用于域主体：名称字段中的 `DOMAIN` 应替换为目标域的 NetBIOS 名称；SID 字段中的 `DOMAIN_SID` 则应替换为该域 SID 中标识域的三个数字子颁发机构值，不能直接填入 DNS 域名。例如，若域 SID 为 `S-1-5-21-111-222-333`，则域管理员的 SID 为 `S-1-5-21-111-222-333-512`。
 
 | SID 别名 | 名称                                                   | SDDL SID              |
 | :-------- | :----------------------------------------------------- | :-------------------- |
@@ -8707,36 +8707,36 @@ mineral.local     BiDirectional
 | AC        | 应用程序包授权\所有应用程序包                          | S-1-15-2-1            |
 | AN        | NT AUTHORITY\匿名登录                                  | S-1-5-7               |
 | AO        | BUILTIN\账户操作员                                     | S-1-5-32-548          |
-| AP        | <域>\受保护用户                                       | S-1-5-21-<域>-525     |
+| AP        | DOMAIN\受保护用户                                       | S-1-5-21-DOMAIN_SID-525     |
 | AS        | 认证机构断言的身份                                     | S-1-18-1              |
 | AU        | NT AUTHORITY\已认证用户                               | S-1-5-11              |
 | BA        | BUILTIN\管理员                                         | S-1-5-32-544          |
 | BG        | BUILTIN\来宾                                           | S-1-5-32-546          |
 | BO        | BUILTIN\备份操作员                                     | S-1-5-32-551          |
 | BU        | BUILTIN\用户                                           | S-1-5-32-545          |
-| CA        | <域>\证书发布者                                       | S-1-5-21-<域>-517     |
+| CA        | DOMAIN\证书发布者                                       | S-1-5-21-DOMAIN_SID-517     |
 | CD        | BUILTIN\证书服务 DCOM 访问                            | S-1-5-32-574          |
 | CG        | 创建者组                                               | S-1-3-1               |
-| CN        | <域>\可克隆域控制器                                   | S-1-5-21-<域>-522     |
+| CN        | DOMAIN\可克隆域控制器                                   | S-1-5-21-DOMAIN_SID-522     |
 | CO        | 创建者所有者                                           | S-1-3-0               |
 | CY        | BUILTIN\加密操作员                                     | S-1-5-32-569          |
-| DA        | <域>\域管理员                                         | S-1-5-21-<域>-512     |
-| DC        | <域>\域计算机                                         | S-1-5-21-<域>-515     |
-| DD        | <域>\域控制器                                         | S-1-5-21-<域>-516     |
-| DG        | <域>\域来宾                                           | S-1-5-21-<域>-514     |
-| DU        | <域>\域用户                                           | S-1-5-21-<域>-513     |
-| EA        | <域>\企业管理员                                       | S-1-5-21-<域>-519     |
+| DA        | DOMAIN\域管理员                                         | S-1-5-21-DOMAIN_SID-512     |
+| DC        | DOMAIN\域计算机                                         | S-1-5-21-DOMAIN_SID-515     |
+| DD        | DOMAIN\域控制器                                         | S-1-5-21-DOMAIN_SID-516     |
+| DG        | DOMAIN\域来宾                                           | S-1-5-21-DOMAIN_SID-514     |
+| DU        | DOMAIN\域用户                                           | S-1-5-21-DOMAIN_SID-513     |
+| EA        | DOMAIN\企业管理员                                       | S-1-5-21-DOMAIN_SID-519     |
 | ED        | NT AUTHORITY\企业域控制器                             | S-1-5-9               |
-| EK        | <域>\企业密钥管理员                                   | S-1-5-21-<域>-527     |
+| EK        | DOMAIN\企业密钥管理员                                   | S-1-5-21-DOMAIN_SID-527     |
 | ER        | BUILTIN\事件日志读取器                                | S-1-5-32-573          |
 | ES        | BUILTIN\RDS 端点服务器                                | S-1-5-32-576          |
 | HA        | BUILTIN\Hyper-V 管理员                                | S-1-5-32-578          |
 | HI        | 强制标签\高强制级别                                   | S-1-16-12288          |
 | IS        | BUILTIN\IIS_IUSRS                                      | S-1-5-32-568          |
 | IU        | NT AUTHORITY\交互式                                   | S-1-5-4               |
-| KA        | <域>\密钥管理员                                       | S-1-5-21-<域>-526     |
-| LA        | <域>\管理员                                           | S-1-5-21-<域>-500     |
-| LG        | <域>\来宾                                             | S-1-5-21-<域>-501     |
+| KA        | DOMAIN\密钥管理员                                       | S-1-5-21-DOMAIN_SID-526     |
+| LA        | DOMAIN\管理员                                           | S-1-5-21-DOMAIN_SID-500     |
+| LG        | DOMAIN\来宾                                             | S-1-5-21-DOMAIN_SID-501     |
 | LS        | NT AUTHORITY\本地服务                                 | S-1-5-19              |
 | LU        | BUILTIN\性能日志用户                                  | S-1-5-32-559          |
 | LW        | 强制标签\低强制级别                                   | S-1-16-4096           |
@@ -8748,7 +8748,7 @@ mineral.local     BiDirectional
 | NS        | NT AUTHORITY\网络服务                                 | S-1-5-20              |
 | NU        | NT AUTHORITY\网络                                     | S-1-5-2               |
 | OW        | 所有者权限                                             | S-1-3-4               |
-| PA        | <域>\组策略创建者所有者                               | S-1-5-21-<域>-520     |
+| PA        | DOMAIN\组策略创建者所有者                               | S-1-5-21-DOMAIN_SID-520     |
 | PO        | BUILTIN\打印操作员                                    | S-1-5-32-550          |
 | PS        | NT AUTHORITY\自身                                     | S-1-5-10              |
 | PU        | BUILTIN\超级用户                                      | S-1-5-32-547          |
@@ -8757,10 +8757,10 @@ mineral.local     BiDirectional
 | RD        | BUILTIN\远程桌面用户                                  | S-1-5-32-555          |
 | RE        | BUILTIN\复制器                                        | S-1-5-32-552          |
 | RM        | BUILTIN\远程管理用户                                  | S-1-5-32-580          |
-| RO        | <域>\企业只读域控制器                                 | S-1-5-21-<域>-498     |
-| RS        | <域>\RAS 和 IAS 服务器                                | S-1-5-21-<域>-553     |
+| RO        | DOMAIN\企业只读域控制器                                 | S-1-5-21-DOMAIN_SID-498     |
+| RS        | DOMAIN\RAS 和 IAS 服务器                                | S-1-5-21-DOMAIN_SID-553     |
 | RU        | BUILTIN\预 Windows 2000 兼容访问                      | S-1-5-32-554          |
-| SA        | <域>\架构管理员                                       | S-1-5-21-<域>-518     |
+| SA        | DOMAIN\架构管理员                                       | S-1-5-21-DOMAIN_SID-518     |
 | SI        | 强制标签\系统强制级别                                 | S-1-16-16384          |
 | SO        | BUILTIN\服务器操作员                                  | S-1-5-32-549          |
 | SS        | 服务断言的身份                                         | S-1-18-2              |
