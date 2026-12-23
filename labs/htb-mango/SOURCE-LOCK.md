@@ -47,13 +47,13 @@
 | Ubuntu | 18.04 Bionic | Confirmed release family; exact rootfs package snapshot unavailable |
 | Apache | Ubuntu 2.4.29 package family | Confirmed banner; exact package revision not established |
 | OpenSSH | Ubuntu 7.6p1 package family | Confirmed banner; exact package revision 4ubuntu0.3 appears in Nmap |
-| OpenJDK | 11.0.4+11-1ubuntu2~18.04.3 | Strongly corroborated by the original jjs file timestamp and Ubuntu package record; exact dpkg status from the retired host is unavailable |
+| OpenJDK | Original evidence points to 11.0.4+11-1ubuntu2~18.04.3; that exact binary package is no longer in the current Bionic package index. The reconstruction installs the currently available Bionic OpenJDK 11 JRE and records its exact dpkg version at build time. | Original 11.0.4 is strongly corroborated by the jjs file timestamp and Ubuntu security notice; reconstructed package is an explicit availability variance |
 | PHP | PHP 7.2 on Bionic | PHP patch version not established by inspected public evidence; record actual installed package version |
 | MongoDB server | Ubuntu Bionic MongoDB 3.6.3 package family | Backend and package family confirmed by Ubuntu package references; exact original dpkg revision not captured |
 | PHP MongoDB extension | PECL mongodb 1.6.0 reconstruction pin | Compatible period release; exact original extension version not confirmed |
 | Composer library | mongodb/mongodb 1.5.5 reconstruction pin | Compatible period release; exact original installed.json package version not confirmed |
 
-Do not describe reconstructed package revisions as original host facts when the original package inventory is unavailable. Record the actual built image package inventory during validation.
+Do not describe reconstructed package revisions as original host facts when the original package inventory is unavailable. The original jjs package revision is inferred as 11.0.4 from the July 2019 binary timestamp and Ubuntu security notice, but that exact binary package is no longer present in the current Bionic package index. The reconstruction therefore uses the currently available Bionic OpenJDK 11 JRE package and records its exact dpkg version; actual jjs ownership, mode and runtime behavior remain mandatory acceptance checks.
 
 ## Service and Host behavior
 
