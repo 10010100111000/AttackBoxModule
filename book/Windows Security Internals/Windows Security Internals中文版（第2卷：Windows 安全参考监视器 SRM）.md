@@ -6574,7 +6574,7 @@ PS> Set-NtAuditPolicy -Category ObjectAccess -Policy None
 ```
 
 
-除非您出于某种原因需要启用审核策略，否则最好在完成实验后将其禁用。
+该命令会关闭 Object Access 类别下的全部子类别，而不只是撤销本轮新增的设置。如果实验前已有其他审计配置，应恢复记录下来的原始状态或从策略备份还原，不要直接将其全部设为 `None`。只有确认原始策略本来就是关闭状态时，才适合使用上面的命令作为清理步骤。
 
 #### 配置每用户审核策略
 
@@ -6618,7 +6618,7 @@ SAM           GRAPHITE\admin SuccessExclude
 
 
 ```
-PS> auditpol /remove /user:$sid
+PS> auditpol /remove "/user:{$sid}"
 ```
 
 
