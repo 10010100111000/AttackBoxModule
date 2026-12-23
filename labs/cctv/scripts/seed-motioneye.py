@@ -40,23 +40,27 @@ else:
         "username": "",
         "password": "",
     })
-    camera_id = camera.get("@id", 1)
+    camera_id = 1
     camera = config.get_camera(camera_id)
 
 camera.update({
     "camera_name": "CAM 01",
-    "still_images": True,
+    "width": 640,
+    "height": 480,
+    "netcam_use_tcp": True,
+    "netcam_keepalive": True,
+    "netcam_tolerant_check": True,
     "picture_output": True,
-    "picture_filename": "%Y-%m-%d-%H-%M-%S",
-    "capture_mode": "manual",
-    "manual_snapshots": True,
-    "streaming_port": "9081",
-    "streaming_auth_mode": "disabled",
+    "picture_output_motion": False,
+    "picture_filename": "%Y-%m-%d/%H-%M-%S",
+    "@manual_snapshots": True,
     "stream_localhost": True,
+    "stream_port": 9081,
+    "stream_maxrate": 5,
+    "stream_auth_method": 0,
     "webcontrol_port": 7999,
     "webcontrol_interface": 1,
     "webcontrol_localhost": True,
     "webcontrol_parms": 2,
-    "resolution": "640x480",
 })
 config.set_camera(camera_id, camera)
