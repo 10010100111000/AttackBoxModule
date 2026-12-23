@@ -8774,3 +8774,5 @@ mineral.local     BiDirectional
 | UD        | NT AUTHORITY\用户模式驱动程序                         | S-1-5-84-0-0-0-0-0    |
 | WD        | 所有人                                                 | S-1-1-0               |
 | WR        | NT AUTHORITY\写受限                                   | S-1-5-33              |
+
+**别名的适用范围：** 这些双字符值是 SDDL 语法中的 SID 别名，只能在支持 SDDL 的安全描述符字符串解析路径中使用。它们不是标准 SID 字符串的缩写形式。Win32 的 `ConvertStringSidToSid` 和 `ConvertSidToStringSid` 使用完整的 `S-1-...` 表示法，不接受或输出这些 SDDL 别名。若要把别名用于程序化访问检查，应先通过 SDDL 解析安全描述符，或在代码中使用对应的完整 SID。参见 [Microsoft：SID Strings](https://learn.microsoft.com/en-us/windows/win32/secauthz/sid-strings)。
