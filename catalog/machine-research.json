@@ -54,6 +54,12 @@
       "platform": "OffSec Proving Grounds (community writeup)",
       "url": "https://hackindex.io/writeups/scrutiny",
       "scope": "Additional community writeup for Scrutiny; it labels the target as Proving Grounds, but the exact official PG Play/Practice listing is not independently verified."
+    },
+    {
+      "id": "pg_flink_practice_walkthrough",
+      "platform": "OffSec PG Practice",
+      "url": "https://medium.com/@ece.nicko23/proving-grounds-practice-flink-101dd04b46a4",
+      "scope": "Independent public walkthrough for the Flink Practice machine; used with upstream Apache Flink 2.0 source to verify the Dashboard JAR execution, Java compatibility and sudo CLI execution contexts. The original VM disk image was not found publicly."
     }
   ],
   "summary": {
@@ -73,16 +79,18 @@
       }
     },
     "offsec_pg_linux": {
-      "total": 77,
+      "total": 78,
       "by_difficulty": {
         "Intermediate": 39,
         "Easy": 31,
-        "Hard": 7
+        "Hard": 7,
+        "unknown": 1
       },
       "by_status": {
         "candidate_recorded": 70,
         "deprioritized": 6,
-        "review_incomplete": 1
+        "review_incomplete": 1,
+        "existing_lab": 1
       }
     },
     "pg_play_vulnhub_origin": {
@@ -95,7 +103,7 @@
         "supplemental_reference": 17
       }
     },
-    "combined_records": 243
+    "combined_records": 244
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
@@ -5233,6 +5241,31 @@
         "status": "candidate_recorded",
         "source_scope": "PG Play/Practice community walkthrough index; individual official platform listing not independently verified",
         "writeup_url": "https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Flimsy"
+      },
+      {
+        "id": "flink",
+        "name": "Flink",
+        "platform": "offsec_pg_practice",
+        "os": "Linux",
+        "difficulty": "unknown",
+        "status": "existing_lab",
+        "source_scope": "OffSec Proving Grounds Practice machine, corroborated by public walkthroughs. Original VM disk image and original Linux distribution were not publicly established.",
+        "writeup_url": "https://medium.com/@ece.nicko23/proving-grounds-practice-flink-101dd04b46a4",
+        "additional_sources": [
+          "https://rmfsales.com/?p=452",
+          "https://www.youtube.com/watch?v=j559EtJdBDY",
+          "https://github.com/apache/flink/tree/release-2.0"
+        ],
+        "existing_lab_id": "flink",
+        "tags": [
+          "apache-flink",
+          "java-21",
+          "jar-upload",
+          "sudo",
+          "linux-privilege-escalation",
+          "ssh"
+        ],
+        "note": "已合并 main。复刻 Apache Flink 2.0.0 / Java 21 原生 Dashboard 与 REST；未认证 JAR 提交在 JobManager 的 david 身份下执行，sudo 授权的 Flink CLI 在客户端进程中执行第二个 JAR 并取得 root。PR #398 的完整玩家链 E2E 与主分支正式镜像构建/启动健康检查均通过；正式镜像版本、Digest 与发布证据以 catalog/lab-images.json 为准。原版发行版、完整 config 与原始 VM 镜像仍未确认。"
       },
       {
         "id": "fowsniff",
