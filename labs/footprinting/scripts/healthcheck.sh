@@ -5,4 +5,6 @@ printf '%s\n' "$status" | grep -c ' RUNNING ' | grep -qx '18'
 test -s /etc/bind/zones/db.northstar.ttp
 rpcinfo -p 127.0.0.1 | grep -Eq '100003[[:space:]]+3[[:space:]]+tcp[[:space:]]+2049'
 rpcinfo -p 127.0.0.1 | grep -Eq '100005[[:space:]]+3[[:space:]]+tcp[[:space:]]+2049'
+rpcinfo -p 127.0.0.1 | grep -Eq '100003[[:space:]]+3[[:space:]]+udp[[:space:]]+2049'
+rpcinfo -p 127.0.0.1 | grep -Eq '100005[[:space:]]+3[[:space:]]+udp[[:space:]]+2049'
 grep -q 'TTP{footprinting_dns_' /etc/bind/zones/db.northstar.ttp
