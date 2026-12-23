@@ -4628,8 +4628,8 @@
         "service_pivot.cron-privilege-escalation"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "Source review of HTB Socket QReader and HTB Agile Superpass public source/behavior. Docker build, container startup/health checks, normal QReader/Superpass business flows, and the complete external Web → User → Root player chain passed in https://github.com/10010100111000/AttackBoxModule/actions/runs/51290062492. All three Manifest Flags matched exactly.",
-      "note": "One-container teaching adaptation combining QReader and Superpass. The original machines did not share this attack chain. QReader's desktop-client version check is exposed as a browser action to make WebSocket inspection possible; this is a documented adaptation, not original behavior. Docker build, normal business flows, and the complete external player chain all pass.",
+      "evidence": "Source review of HTB Socket QReader and HTB Agile Superpass public source/behavior. Docker build, container startup/health checks, normal QReader/Superpass business flows, browser-driven QReader WebSocket /version and /update actions, and the complete external Web → User → Root player chain passed in https://github.com/10010100111000/AttackBoxModule/actions/runs/51298928751. All three Manifest Flags matched exactly.",
+      "note": "One-container teaching adaptation combining QReader and Superpass. The original machines did not share this attack chain. QReader's desktop-client version check is exposed as browser Version and Update actions to make WebSocket inspection possible; this is a documented adaptation, not original behavior. Docker build, health checks, normal business flows, browser WebSocket actions, and the complete external player chain all pass.",
       "variant_profile": {
         "technology": "Debian 12, Flask, SQLite, MariaDB, Nginx, WebSockets, Selenium/Chromium, OpenSSH, sudo 1.9.9",
         "initial_discovery": "Two public sites, qreader.ttp and superpass.ttp; QReader's version service listens on TCP/5789.",
@@ -4645,8 +4645,8 @@
         "socket-agile"
       ],
       "e2e_ci_type": "dedicated_lab_full_chain",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51290062492",
-      "e2e_ci_commit": "e2f095301089ce2ece8f429ec75be40c2dbe7abb"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51298928751",
+      "e2e_ci_commit": "00aac26bfd358a7d7c2e558eae29d64c8cc87e5a"
     }
   ],
   "backlog": [
