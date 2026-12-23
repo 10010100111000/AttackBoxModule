@@ -120,7 +120,14 @@ Dir.glob(File.join(WORKFLOWS, "*.yml")).sort.each do |file|
     end
   end
 
-  %w[push pull_request].each do |event|
+  if triggers.key?("workflow_run") && !global
+    errors << "#{name}: workflow_run can couple this Lab to another workflow's completion"
+  end
+  if triggers.key?("repository_dispatch") && !global
+    errors << "#{name}: repository_dispatch bypasses per-Lab path isolation"
+  end
+
+  %w[push pull_request pull_request_target].each do |event|
     next unless triggers.key?(event)
 
     config = triggers[event]
