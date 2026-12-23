@@ -83,7 +83,7 @@ RUN set -eux; \
     test "$(stat -c '%s' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "10320"; \
     chown root:admin /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
     chmod 6754 /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
-    runuser -u admin -- jjs -scripting /tmp/mango-jjs-identity.js > /tmp/mango-jjs-identity.out; \
+    timeout 30s runuser -u admin -- jjs -scripting /tmp/mango-jjs-identity.js > /tmp/mango-jjs-identity.out; \
     grep -qx 'euid=0' /tmp/mango-jjs-identity.out; \
     grep -qx 'ruid=4000000000' /tmp/mango-jjs-identity.out; \
     grep -qx 'egid=1001' /tmp/mango-jjs-identity.out; \
@@ -101,7 +101,7 @@ RUN set -eux; \
     test "$(php -r 'echo phpversion("mongodb");')" = "1.6.0"; \
     php -r 'require "/var/www/staging/vendor/autoload.php"; new MongoDB\Client("mongodb://127.0.0.1:27017");'; \
     printf '%s\n' 'print("jjs-ready")' > /tmp/mango-jjs-smoke.js; \
-    jjs -scripting /tmp/mango-jjs-smoke.js | grep -qx 'jjs-ready'; \
+    timeout 30s jjs -scripting /tmp/mango-jjs-smoke.js | grep -qx 'jjs-ready'; \
     rm -f /tmp/mango-jjs-smoke.js /tmp/mango-jjs-identity.js /tmp/mango-jjs-identity.out
 
 EXPOSE 22 80 443
