@@ -8,7 +8,6 @@ on:
       - "challenges/perfection-linux/**"
       - "labs/perfection/flags/**"
       - "scripts/generate_perfection_release.py"
-      - "docs/CHALLENGE_TAXONOMY.md"
       - ".github/workflows/perfection-content.yml"
   pull_request:
     paths:
@@ -16,7 +15,6 @@ on:
       - "challenges/perfection-linux/**"
       - "labs/perfection/flags/**"
       - "scripts/generate_perfection_release.py"
-      - "docs/CHALLENGE_TAXONOMY.md"
       - ".github/workflows/perfection-content.yml"
 
 permissions:
