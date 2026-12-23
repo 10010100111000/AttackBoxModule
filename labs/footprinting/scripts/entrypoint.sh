@@ -83,8 +83,9 @@ useradd --no-create-home --gid nogroup --shell /usr/sbin/nologin --comment 'Nort
 useradd --create-home --shell /bin/bash pi
 printf 'pi:1234567\n' | chpasswd
 printf 'Northstar legacy remote access note.\nTelnet service flag: TTP{footprinting_telnet_4f82b9}\n' > /home/pi/telnet-note.txt
-chown pi:pi /home/pi/telnet-note.txt
-chmod 0640 /home/pi/telnet-note.txt
+chown root:pi /home/pi /home/pi/telnet-note.txt
+chmod 0750 /home/pi
+chmod 0440 /home/pi/telnet-note.txt
 
 useradd --create-home --shell /bin/bash support
 printf 'support:Northstar-Backup-Only-2026\n' | chpasswd

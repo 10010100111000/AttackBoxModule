@@ -1,6 +1,6 @@
 # Network Services / Footprinting Lab 设计基线
 
-> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP、IMAP、POP3、Redis、Memcached、rsync、TFTP 十四项多阶段扩展均已通过完整 E2E（TFTP CI #51273468283）；WebDAV 双集合与只读方法边界已通过完整 E2E（CI #51284488411）。SSH 多阶段扩展正在验收。当前未合并 main、未发布镜像。
+> 状态：21 项基础服务协议 E2E 已通过（CI #51101176669）；FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP、IMAP、POP3、Redis、Memcached、rsync、TFTP 十四项多阶段扩展均已通过完整 E2E（TFTP CI #51273468283）；WebDAV 双集合与只读方法边界已通过完整 E2E（CI #51284488411）；SSH 多阶段扩展已通过完整 E2E（CI #51287223453）。Telnet 多阶段扩展正在验收。当前未合并 main、未发布镜像。
 > 暂定 Lab slug：`footprinting`
 > 目标分支：`feat/enterprise-footprinting`
 
@@ -574,7 +574,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | 服务 | 对外协议 | 独立 Flag 承载方式 | 独立 E2E 结果 |
 |---|---|---|---|
 | FTP | FTP/TCP | 匿名公共归档 + NTLM 破解后认证读取私有归档 | 多阶段 E2E 通过 |
-| SSH | SSH/TCP | Banner、主机密钥指纹、认证方式、认证失败、密码登录与只读 Home 文件 | 多阶段实现中，E2E 待验收 |
+| SSH | SSH/TCP | Banner、主机密钥指纹、认证方式、认证失败、密码登录与只读 Home 文件 | 多阶段 E2E 已通过（CI #51287223453） |
 | DNS | DNS/TCP+UDP | AXFR 区域中的 TXT 记录 | 通过 |
 | SMB | SMB/TCP | Guest 公共共享 + NTLM 离线破解后认证读取受限财务共享 | 多阶段 E2E 通过（CI #51107652020） |
 | rsync | rsync/TCP | public releases 模块、SHA-256 凭据审计、finance 认证归档双 Flag | 多阶段 E2E 通过（CI #51270622171） |
@@ -589,7 +589,7 @@ Debian Bookworm 提供 **NFS-Ganesha**，官方包说明其为运行在用户空
 | LDAP | LDAP/TCP | Root DSE、Search Scope、匿名 SSHA 暴露、认证读取受保护 description | 多阶段 E2E 通过（CI #51110071949） |
 | MariaDB | MySQL protocol/TCP | 应用配置表、MySQL native hash、独立财务库双 Flag | 多阶段 E2E 通过（CI #51121296178） |
 | PostgreSQL | PostgreSQL protocol/TCP | MD5 凭据审计、finance Schema 双角色授权与双 Flag | 多阶段 E2E 通过（CI #51123777069） |
-| Telnet | Telnet/TCP | 维护账户 Home 文件内容 | 通过 |
+| Telnet | Telnet/TCP | IAC 协商、Hydra 凭据审计、明文认证抓包、失败响应、只读维护文件 | 多阶段实现中，E2E 待验收 |
 | RSH | RSH/TCP | support 账户 Home 文件内容 | 通过 |
 | Finger | Finger/TCP | operator 用户资料响应 | 通过 |
 | RADIUS | RADIUS/UDP | Access-Accept 中的 Reply-Message | 通过 |
@@ -691,7 +691,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 | 服务 | 当前实际考点 | 基础覆盖评价 | 建议补充的考点 |
 |---|---|---|---|
 | FTP | Nmap 版本识别、匿名目录枚举、下载 NTLM 备份、Hashcat 离线破解、认证读取私有归档 | 多阶段实现中，E2E 待完成 | PWD/CWD、LIST/RETR、匿名与认证访问差异、Hash 类型与工具模式、只读权限边界 |
-| SSH | Banner/版本、Ed25519/RSA 主机密钥与 SHA256 指纹、publickey/password 认证方式、错误口令拒绝、密码登录、只读 Home 文件 | 多阶段实现中，E2E 待验收 | 识别协议版本与主机密钥；区分服务器公布的认证方式与当前账户可用凭据；验证错误口令拒绝、有限密码审计及登录后文件/目录权限 |
+| SSH | Banner/版本、Ed25519/RSA 主机密钥与 SHA256 指纹、publickey/password 认证方式、错误口令拒绝、密码登录、只读 Home 文件 | 多阶段 E2E 已通过（CI #51287223453） | 识别协议版本与主机密钥；区分服务器公布的认证方式与当前账户可用凭据；验证错误口令拒绝、有限密码审计及登录后文件/目录权限 |
 | DNS | UDP/TCP A 查询、NS/SOA/MX/CNAME、递归 REFUSED、AXFR 双 TXT Flag | 多阶段 E2E 已通过 | 记录类型与字段解释、UDP/TCP 差异、权威/递归边界、AXFR 风险与区域内容分析 |
 | SMB | 服务器描述、共享枚举、Guest 公共共享、NTLM 备份下载、Hashcat 破解、认证访问受限共享 | 多阶段实现中，E2E 待验收 | Guest 与认证身份区别、共享级授权、NTLM 模式、文件下载、只读写入边界；使用 smbclient/smbmap 交叉确认 |
 | rsync | public/finance 模块枚举、发布文件下载、SHA-256 mode 1400、finance_ro 认证、只读写入边界 | 多阶段 E2E 已通过 | 模块列表与注释、部署材料分析、离线口令恢复、认证模块访问、文件下载和只读验证；区分 rsync daemon 与 rsync over SSH |
@@ -706,7 +706,7 @@ Nmap 不必在 21 道题中重复考完全相同的命令细节；可复用基�
 | LDAP | Root DSE、Base/One/Subtree Search、过滤器、objectClass、匿名读取 SSHA、Hashcat mode 111、认证读取受保护属性 | 多阶段实现已通过 E2E | Root DSE、namingContexts、Search Scope、属性选择、SSHA 格式、匿名/认证 ACL 差异 |
 | MariaDB | VERSION、SHOW DATABASES/TABLES、DESCRIBE、information_schema、MySQL native hash mode 300、双账户权限边界 | 多阶段 E2E 已通过 | Schema/Table/Column 枚举、配置凭据分析、离线破解、独立数据库授权和只读验证 |
 | PostgreSQL | Database/Schema/Table/Role 枚举、pg_roles/pg_authid 边界、MD5 mode 12、finance Schema 只读角色 | 多阶段 E2E 已通过 | `\\l`、`\\dn`、`\\dt`、`\\du`、`information_schema`、`pg_catalog`、角色与对象权限；理解数据库/Schema/Table 层级 |
-| Telnet | 明文登录、读取账户文件 | 基础路径有了 | Banner、明文认证特征、交互式命令、认证失败响应；可通过抓包观察明文边界，并与 SSH 作对比 |
+| Telnet | Nmap 服务识别、IAC 协商、Hydra 有限口令审计、Login incorrect、tcpdump 明文凭据捕获、只读文件读取 | 多阶段实现中，E2E 待验收 | 比较 Telnet 与 SSH 的会话保护差异；确认认证失败、真实明文口令载荷和登录后的文件/目录权限 |
 | RSH | 基于 .rhosts 信任执行远程命令 | 有特色但缺解释 | 远端/本地用户名映射、来源主机信任、保留源端口、.rhosts 权限与信任范围；区分 RSH 与 SSH，不把 rlogin/rexec 当作已实现功能 |
 | Finger | 用户列表与单用户资料查询 | 基础路径有了 | 短格式/详细查询、用户存在与不存在的响应差异、公开资料泄露边界；理解 Finger 查询格式 |
 | RADIUS | PAP Access-Request、Access-Accept、Reply-Message | 有认证主线但缺负向路径 | 正确/错误用户凭据对应的 Accept/Reject、客户端共享密钥与用户密码的区别、属性解析、UDP 请求/响应；不要把共享密钥当成用户密码 |
@@ -914,13 +914,19 @@ WebDAV 保留 Apache `mod_dav` / `mod_dav_fs` 的真实文件系统 Provider，�
 
 验收路径覆盖 OPTIONS 的 DAV/Allow 响应头、PROPFIND Depth 0 与 Depth 1、带空格 href 的 URL 编码、公开文件 GET、未认证访问返回 401、认证后私有集合枚举与 GET，以及对公开/私有集合执行 PUT 和覆盖操作时由 Apache `mod_allowmethods` 的只读方法策略返回 405；底层文档仍保持 root 所有且不可写。Web 根目录关闭 Indexes，避免普通 HTTP 目录索引绕过 PROPFIND 学习目标；Apache 的 DavLockDB 单独由 www-data 写入，不因此开放文档目录写权限。Flag Manifest 升至 1.3.0，新增 `webdav_private`，原有 Flag 值保持不变。
 
-### SSH 多阶段练习（第十六项实现，E2E 待验收）
+### SSH 多阶段练习（第十六项实现，E2E 已通过）
 
 SSH 继续使用 Debian Bookworm OpenSSH，不替换为模拟服务。服务器显式启用 `PasswordAuthentication` 与 `PubkeyAuthentication`，禁止 root 直接登录，仅允许 `test` 维护账户。攻击端通过 Nmap 与 SSH Banner 识别服务版本，通过 `ssh-keyscan` 获取 Ed25519/RSA 主机密钥并用 `ssh-keygen -lf` 检查 SHA256 指纹；使用错误密码验证服务器公布的 `publickey,password` 认证方式和拒绝响应，再用有限范围的常见口令完成维护账户登录。
 
 维护记录保留在 `/home/test/connection-notes.txt`，文件由 `root:test` 所有、权限 `0440`；Home 目录由 `root:test` 所有、权限 `0750`。账户可读取文件和进入 Home，但不能修改文件或在 Home 中创建/替换文件。E2E 从外部验证 Banner、主机密钥、认证失败/成功及远程文件权限；Challenge 增加 6 个协议/权限 Question 和原有 1 枚 SSH Flag，不增加跨服务凭据依赖。
 
+### Telnet 多阶段练习（第十七项实现，E2E 待验收）
+
+Telnet 继续使用 Debian Bookworm 的 inetutils `telnetd`，由 `openbsd-inetd` 监听 TCP 23，不用自制 TCP 服务模拟登录流程。目标账户 `pi` 使用有限常见字典可审计的口令；E2E 先通过 Nmap 识别服务，再读取连接初始阶段的 IAC 选项协商，使用 Hydra 的 Telnet 模块在小型字典内恢复凭据，并验证错误密码时 Linux 登录程序返回 `Login incorrect`。
+
+成功登录后，E2E 通过 `tcpdump` 在隔离攻击容器的网络接口抓取 TCP 23 会话，直接检查载荷中是否出现账户名与口令，证明 Telnet 认证信息未加密传输。维护记录保留在 `/home/pi/telnet-note.txt`；Home 目录和文件分别由 `root:pi` 所有、权限 `0750` 与 `0440`。账户能够进入 Home 并读取 Flag，但不能修改记录或在 Home 中创建文件。Challenge 增加 6 个协议/认证/权限 Question，保留原有 Telnet Flag；Flag 已存在于 Manifest `1.4.0`，本次不变更 Flag 值。
+
 ### 实施顺序
 
-FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP/IMAP/POP3、Redis、Memcached、rsync、TFTP 与 WebDAV 多阶段样板均已通过完整 E2E。SSH 多阶段扩展正在验收；通过后继续 Telnet、RADIUS、RSH、Finger、IRC 的协议深度补充。每一批先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
+FTP、SMB、LDAP、DNS、SNMP、MariaDB、PostgreSQL、SMTP/IMAP/POP3、Redis、Memcached、rsync、TFTP、WebDAV 与 SSH 多阶段样板均已通过完整 E2E。Telnet 多阶段扩展正在验收；通过后继续 RADIUS、RSH、Finger、IRC 的协议深度补充。每一批先完成真实配置与玩家路径，再更新 Manifest、Challenge 和 E2E；不只增加题面问题而不增加相应的服务行为。
 
