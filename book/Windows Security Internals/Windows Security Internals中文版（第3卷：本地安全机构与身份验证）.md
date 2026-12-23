@@ -7486,7 +7486,7 @@ Data    :
 
 *代码清单 15-6：设置安全通道客户端身份验证上下文*
 
-在设置上下文时，你需要指定一个目标名称，通常是服务器的DNS名称。协议使用此目标名称来验证服务器是否具有该名称的有效证书。TLS连接也可以被缓存，因此协议可以检查目标名称是否已有缓存条目。在本例中，名称无关紧要，因为我们指定了`ManualCredValidation`请求属性，该属性禁用服务器证书检查，以便我们可以为服务器使用自签名证书。
+在设置上下文时，你需要指定一个目标名称，通常是服务器的DNS名称。Schannel 默认使用目标名称验证服务器证书中的身份，并将其用于查找可恢复的 TLS 会话缓存。此例指定 `ManualCredValidation`，因此 Schannel 不再自动验证服务器证书链；这并不表示证书验证变得不重要，而是将验证责任交给应用程序。应用必须检查证书链、有效期、吊销状态、用途以及证书名称是否匹配目标名称。此例使用自签名证书并跳过自动验证，只适合隔离实验，不应作为生产连接配置。
 
 然后，我们格式化身份验证令牌，它展示了TLS协议的简单记录结构（如图15-1所示）。
 
@@ -7513,9 +7513,13 @@ PS> if ($null -eq $cert) {
 PS> $credin = New-LsaCredentialHandle -Package "Schannel" -UseFlag Inbound
 -Credential $server_cred
 PS> $server = New-LsaServerContext -CredHandle $credin
-❹ PS> while(!(Test-LsaContext $client) -and !(Test-LsaContext $server)) {
-    Update-LsaServerContext -Server $server -Client $client
-    Update-LsaClientContext -Client $client -Server $server
+❹ PS> while(!(Test-LsaContext $client) -or !(Test-LsaContext $server)) {
+    if (!(Test-LsaContext $server)) {
+        Update-LsaServerContext -Server $server -Client $client
+    }
+    if (!(Test-LsaContext $client)) {
+        Update-LsaClientContext -Client $client -Server $server
+    }
 }
 ```
 
@@ -7524,11 +7528,11 @@ PS> $server = New-LsaServerContext -CredHandle $credin
 
 我们首先检查是否有一个证书，其主题名称与创建客户端身份验证上下文时指定的DNS名称匹配❶。PowerShell通过*Cert*驱动器提供程序公开系统的证书存储。在本例中，我们仅检查当前用户的个人证书存储中是否有匹配的证书。
 
-如果证书不存在，我们使用`New-SelfSignedCertificate`命令创建一个新证书，以DNS名称作为主题，并将其存储在当前用户的个人存储中❷。此证书不受TLS证书链信任。你可以将新证书添加到`Cert:\CurrentUser\Root`，这将使其受信任；然而，在本例中，更安全的做法是仅在客户端禁用证书检查。
+如果证书不存在，我们使用 `New-SelfSignedCertificate` 命令创建一个新证书，以 DNS 名称作为主题，并将其存储在当前用户的个人存储中❷。该证书不会自动获得信任。隔离实验中可以使用专用测试 CA 签发证书，或仅在测试客户端的受控信任存储中信任该自签名证书；不要为了省去证书配置而在生产客户端关闭验证。若启用 `ManualCredValidation`，应用必须显式完成上述验证步骤，否则连接无法证明对端确实是目标服务器。
 
 要使用该证书作为服务器，我们需要创建一组安全通道凭据，指定供服务器使用的证书❸。请注意，证书必须具有关联的私钥供服务器使用。如果你选择的证书没有私钥，这行代码将生成错误。我们可以使用这些凭据创建句柄，并从中创建服务器身份验证上下文。
 
-最后，我们在服务器和客户端认证上下文之间交换令牌，直到认证完成❹。当然，在实际应用中，这个过程会通过网络连接交换令牌，但为了简化起见，我们在这里完全忽略网络。
+最后，我们在服务器和客户端上下文之间交替传递令牌，直到两个上下文都报告完成❹。循环条件使用逻辑 OR：只要任一端仍未完成，就继续处理；每次只更新尚未完成的一端。实际应用中，令牌必须通过网络传输，接收方再将其作为下一次 SSPI 调用的输入。此例在同一进程中直接传递令牌，只是为了简化演示。
 
 在开始其他操作之前，我们可以检查协商的安全信息，如代码清单 15-8所示。
 
@@ -7558,6 +7562,8 @@ TLS1_2_SERVER AES_256 SHA_384 ECDH_EPHEM
 请注意，`ConnectionInfo`属性返回协商的协议和加密算法。在本例中，我们协商了使用AES256加密算法的TLS 1.2，SHA384用于完整性校验，以及椭圆曲线Diffie-Hellman用于交换临时加密密钥。
 
 我们还可以查询服务器的证书。这应该与我们在服务器凭据中使用的证书匹配。由于我们指定了手动凭据验证，我们可以检查证书是否有效；如果我们没有请求手动验证，握手过程将会生成错误。最后，我们还可以查询服务器的连接信息，以双重确认它与客户端的连接信息相同。
+
+本例中 `ManualCredValidation` 禁用了 Schannel 的自动服务器证书链验证；示例随后读取证书信息，但没有执行链、吊销、用途和主机名验证。因此，不能将“握手完成”解释为“服务器身份已得到验证”。手动验证要求见 [Microsoft：Manually Validating Schannel Credentials](https://learn.microsoft.com/en-us/windows/win32/secauthn/manually-validating-schannel-credentials) 和 [Microsoft：Performing Authentication Using Schannel](https://learn.microsoft.com/en-us/windows/win32/secauthn/performing-authentication-using-schannel)。
 
 此时，我们已经建立了连接，但尚未向服务器传输任何用户数据字节。代码清单 15-9展示了如何加密和解密通过网络连接发送的应用程序数据。
 
