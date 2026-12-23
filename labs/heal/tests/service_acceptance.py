@@ -75,6 +75,23 @@ def main():
             "Consul registration for " + name + " does not match the original loopback service port",
         )
 
+    rails_root = run(
+        "docker",
+        "exec",
+        CONTAINER,
+        "runuser",
+        "-u",
+        "ralph",
+        "--",
+        "bash",
+        "-lc",
+        "cd /home/ralph/resume_api && RAILS_ENV=production bundle exec ./bin/rails runner 'puts Rails.root'",
+    )
+    require(
+        rails_root.strip() == "/home/ralph/resume_api",
+        "Rails API is not rooted at the original /home/ralph/resume_api path: " + rails_root.strip(),
+    )
+
     php_version = run("docker", "exec", CONTAINER, "php", "-r", "echo PHP_VERSION;")
     require(php_version.startswith("8.1."), "LimeSurvey PHP runtime is not PHP 8.1")
     fpm_process = run("docker", "exec", CONTAINER, "pgrep", "-x", "php-fpm8.1")
