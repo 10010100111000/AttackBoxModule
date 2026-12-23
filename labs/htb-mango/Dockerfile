@@ -36,7 +36,7 @@ RUN groupadd --gid 1000 mango \
  && sed -ri 's/^UID_MAX[[:space:]]+.*/UID_MAX 4294967295/' /etc/login.defs \
  && sed -ri 's/^GID_MAX[[:space:]]+.*/GID_MAX 4294967295/' /etc/login.defs \
  && useradd --uid 1000 --gid 1000 --create-home --home-dir /home/mango --shell /bin/bash mango \
- && useradd --uid 4000000000 --gid 1001 --groups 1001 --create-home --home-dir /home/admin --shell /bin/bash admin \
+ && useradd --uid 4000000000 --gid 1001 --groups 1001 --create-home --home-dir /home/admin --shell /bin/sh admin \
  && printf '%s\n' 'mango:h3mXK8RhU~f{]f5H' 'admin:t9KcS3>!0B#2' | chpasswd \
  && install -d -o mango -g mango -m 0755 /home/mango \
  && install -d -o admin -g admin -m 0755 /home/admin \
@@ -68,6 +68,7 @@ RUN set -eux; \
       -subj '/C=IN/O=Mango Prv Ltd./CN=staging-order.mango.ttp/emailAddress=admin@mango.ttp'; \
     chmod 0600 /etc/ssl/private/mango.key; \
     ssh-keygen -A; \
+    ln -s /dev/null /home/mango/.bash_history; \
     ln -s /dev/null /home/admin/.bash_history; \
     chown admin:admin /home/admin/user.txt; \
     chmod 0400 /home/admin/user.txt; \
