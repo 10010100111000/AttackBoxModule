@@ -6602,7 +6602,7 @@ TrustedForDelegation
 PS> $credout = New-LsaCredentialHandle -Package "Kerberos" -UseFlag Outbound
 ❶ PS> $client = New-LsaClientContext -CredHandle $credout -Target 
 "HTTP/graphite" -RequestAttribute MutualAuth, Delegate
-PS> $key = Get-KerberosKey -Password "AlicePassw0rd" -KeyType ARCFOUR_HMAC_MD5
+PS> $key = Get-KerberosKey -Password "SvcWebPassw0rd" -KeyType ARCFOUR_HMAC_MD5
 -NameType SRV_INST -Principal "HTTP/graphite@mineral.local"
 PS> Unprotect-LsaAuthToken -Token $client.Token -Key $key |
 Format-LsaAuthToken
