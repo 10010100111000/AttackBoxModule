@@ -55,7 +55,7 @@
 ## Events 命令执行链锁定
 
 - 上游文件：`pandora_console/include/ajax/events.php`，固定 commit `2447514c414d873cfa398f27db76f589926b23d7`。
-- `perform_event_response` 分支读取 `target`，读取 `tevent_response` 的 `response_id`，并在 Community 版本路径中将命令交给 `system()`。
+- `perform_event_response=10000000` 分支读取 `target`，读取 `tevent_response` 的 `response_id`，并在 Community 版本路径中将命令交给 `system()`。原版 Metasploit 模块同样使用该请求标记。
 - 原版 `pandoradb_data.sql` 提供 `tevent_response` ID `1`（Ping to host，type `command`）；保留该默认数据，不另造一个假的 command handler。
 - 正常 Events 页面用于发现/触发事件响应请求；命令执行入口由原版 `ajax.php` 路由处理。
 - 这是 TTP 主链的真实第二个漏洞，Web Challenge 只需验证会话登录与 Web Flag；综合 Challenge 继续验证事件命令执行到 Matt。
