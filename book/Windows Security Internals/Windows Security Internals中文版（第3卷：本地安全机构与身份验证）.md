@@ -6097,7 +6097,7 @@ Cipher Text     :
 
 
 ```
-PS> $key = Get-KerberosKey -Password "AlicePassw0rd" -KeyType ARCFOUR_HMAC_MD5
+PS> $key = Get-KerberosKey -Password "SvcWebPassw0rd" -KeyType ARCFOUR_HMAC_MD5
 -NameType SRV_INST -Principal "HTTP/graphite@mineral.local"
 PS> $key.Key | Out-HexDump
 C0 12 36 B2 39 0B 9E 82 EE FD 6E 8E 57 E5 1C E1
@@ -6574,16 +6574,16 @@ Microsoft 从 Windows 2000 开始支持基于转发 TGT 的无约束委派。在
 
 HTTP 服务收到 AP-REQ 后，可以请求 LSA 为用户创建令牌。LSA 还会将 TGT 和对应的会话密钥信息保存到新的登录会话中。当 HTTP 服务需要访问数据库服务时，就可以模拟用户令牌，并启动 Kerberos 身份验证流程。此时，用户的 TGT 会被用于向 TGS 请求一张面向 `SQL/DB.MINERAL` 的服务票据❺。如果服务满足所有委派策略要求，TGS 就会返回服务票据❻。LSA 再将该票据封装到 AP-REQ 中，并发送给数据库服务❼，从而完成委派。
 
-由于委派 TGT 是通过 AP-REQ 发送的，因此可以使用 PowerShell 检查本地身份验证过程中是否发生了委派。首先，需要为用户配置 SPN。这里使用前文“解密 AP-REQ 消息”一节中已经添加了 SPN 的 *alice* 用户。然后，为该用户启用不受约束的委派。可以通过图形界面完成，也可以在域控制器上以域管理员身份运行以下命令：
+由于委派 TGT 是通过 AP-REQ 发送的，因此可以使用 PowerShell 检查本地身份验证过程中是否发生了委派。首先，将 `HTTP/graphite` SPN 注册在前端服务账户 *svc_web* 上。下面的示例以 *Alice* 作为客户端用户，以 *svc_web* 作为 HTTP 服务身份；随后为服务账户启用不受约束的委派。可以通过图形界面完成，也可以在域控制器上使用具有 `SeEnableDelegationPrivilege` 和相应对象写入权限的账户运行以下命令：
 
 ~~~
-PS> Set-ADAccountControl -Identity alice -TrustedForDelegation $true
+PS> Set-ADAccountControl -Identity svc_web -TrustedForDelegation $true
 ~~~
 
 可以使用 `Get-ADUser` 或 `Get-ADComputer`（具体取决于账户类型）验证委派是否已启用，如代码清单 14-17 所示。
 
 ~~~
-PS> Get-ADUser -Identity alice -Properties TrustedForDelegation |
+PS> Get-ADUser -Identity svc_web -Properties TrustedForDelegation |
 Select-Object TrustedForDelegation
 TrustedForDelegation
 --------------------
@@ -6702,13 +6702,13 @@ HTTP 服务需要代表用户访问数据库服务，因此会向 TGS 请求一�
 
 TGS 会检查请求。如果用户的服务票据设置了 `Forwardable` 标志，并且目标数据库服务位于发起请求的账户所配置的允许服务列表中，TGS 就会使用用户面向 HTTP 服务的票据，生成面向数据库服务的新票据❹。HTTP 服务随后可以像平常一样，将新票据及相关信息打包到 AP-REQ 中，并发送给数据库服务❺。
 
-用户看似无法控制服务是否委派自己的凭据，但实际上可以通过不请求可转发服务票据来阻止委派。后面将介绍如何取消 `Forwardable` 标志。
+客户端不会向 S4U2Proxy 单独发送“允许委派”的请求，但 KDC 仍会检查证据票据是否带有 `Forwardable` 标志，以及用户账户是否禁止委派。`AccountNotDelegated` 和 Protected Users 等限制会阻止用户身份进入委派流程。
 
-账户允许委派到的 SPN 列表保存在 Active Directory 用户或计算机对象的 `msDS-AllowedToDelegateTo` 属性中。可以使用 PowerShell 的 `Set-ADUser` 或 `Set-ADComputer` 命令设置该属性。代码清单 14-21 展示了如何向 *alice* 账户添加一个允许委派的 SPN。
+账户允许委派到的 SPN 列表保存在 Active Directory 用户或计算机对象的 `msDS-AllowedToDelegateTo` 属性中。可以使用 PowerShell 的 `Set-ADUser` 或 `Set-ADComputer` 命令设置该属性。代码清单 14-21 展示了如何向前端服务账户 *svc_web* 添加一个允许委派的 SPN。
 
 ~~~
 PS> $spns = @{'msDS-AllowedToDelegateTo'=@('CIFS/graphite')}
-PS> Set-ADUser -Identity alice -Add $spns
+PS> Set-ADUser -Identity svc_web -Add $spns
 ~~~
 
 *代码清单 14-21：为 alice 账户添加 msDS-AllowedToDelegateTo 条目*
@@ -6716,7 +6716,7 @@ PS> Set-ADUser -Identity alice -Add $spns
 可以使用 `Get-ADUser` 或 `Get-ADComputer` 查询该 SPN 列表，如代码清单 14-22 所示。
 
 ~~~
-PS> Get-ADUser -Identity alice -Properties 'msDS-AllowedToDelegateTo' |
+PS> Get-ADUser -Identity svc_web -Properties 'msDS-AllowedToDelegateTo' |
 Select-Object -Property 'msDS-AllowedToDelegateTo'
 msDS-AllowedToDelegateTo
 ------------------------
@@ -6725,7 +6725,7 @@ msDS-AllowedToDelegateTo
 
 *代码清单 14-22：查询 msDS-AllowedToDelegateTo 属性*
 
-在本例中，输出确认该账户可以委派到 `CIFS/graphite` 服务。
+在本例中，输出确认前端服务账户 *svc_web* 可以委派到 `CIFS/graphite` 服务。
 
 ##### 协议转换委派
 
