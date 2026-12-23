@@ -35,7 +35,7 @@
 - The public landing page is a Cozy Hosting marketing site. The visible navigation is Home, Services, Pricing and Login; the ordinary section links stay on the same page.
 - The public landing page screenshot identifies the FlexStart-era BootstrapMade visual system and Bootstrap 5.2.3.
 - /login is a compact centered username/password form with a Remember me checkbox.
-- /logout ends the session.
+- GET /logout invalidates the current session and returns HTTP 204 No Content.
 - /admin is authenticated and renders the Cozy Cloud Admin Dashboard. The public screenshot shows a top account bar, a Recent Sales table, a Running software donut chart and the Include host into automatic patching form.
 - The dashboard maintenance form submits host and username directly to POST /executessh. Its visible fields are empty and show Hostname and Username placeholders.
 - GET /addhost is a separate ParameterizableViewController view mapping. The route is confirmed by the original Actuator mappings; the exact original page body is not established by the available public screenshot. The reconstruction supplies an Add Host view using the real /executessh maintenance workflow and does not invent a separate host-registration API or database write.
@@ -130,6 +130,7 @@ All assets are served locally; no remote CDN is required at runtime. The UI rema
 | FlexStart-style public landing and centered login | templates/index.html, templates/login.html | Browser smoke; Home/Services/Pricing navigation, four pricing tiers, footer and Remember me control |
 | Cozy Cloud dashboard | /admin and templates/admin.html | Anonymous 401; stolen kanderson session returns 200; sales table, software chart and empty maintenance form render |
 | Add Host view | ParameterizableViewController /addhost and templates/addhost.html | GET /addhost returns the Add Host view; its form uses the real /executessh workflow |
+| Logout | CozySiteController GET /logout | HTTP 204; session invalidated and subsequent /admin request returns 401 |
 | Live session disclosure | Spring Session JDBC + Sessions actuator | /actuator/sessions exposes the seeded live session ID |
 | Maintenance note checkpoint | hosts.maintenance_note and /admin note area | Web Flag is rendered only after the session takeover |
 | SSH maintenance form | /executessh | Normal failed SSH response and username command-injection behavior |
