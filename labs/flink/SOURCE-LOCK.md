@@ -6,7 +6,7 @@
 - Public Docker base: `flink:2.0.0-scala_2.12-java21`, linux/amd64 manifest `sha256:3ad4cbfd2a5cc4c2e22aa760b54b90955e43d2bfe09616888955fa13bb399c1c`.
 - Runtime base: `eclipse-temurin:21-jre-jammy`, linux/amd64 manifest `sha256:48841ca9a17ccf207f8dcdb68fb35032e1994620c3a2458868ffbcd5afe9c3ba`.
 - No downloadable original OffSec VM disk image was found in the public references consulted; the original machine is reconstructed from public walkthrough evidence and the upstream Flink distribution.
-- Runtime compatibility: Java 21 / class-file major version 65. The walkthrough records that a Java 25 class (major 69) fails with UnsupportedClassVersionError.
+- Runtime compatibility: Java 21 / class-file major version 65. The walkthrough records that a Java 25 class (major 69) fails with UnsupportedClassVersionError. The original reverse-shell JARs are plain Java main classes compiled with javac and packaged with jar; they do not need Flink API dependencies.
 - Official source: https://github.com/apache/flink/tree/release-2.0
 - Official Docker deployment: https://nightlies.apache.org/flink/flink-docs-release-2.0/docs/deployment/resource-providers/standalone/docker/
 - Official CLI: https://nightlies.apache.org/flink/flink-docs-release-2.0/docs/deployment/cli/
