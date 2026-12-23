@@ -114,10 +114,10 @@ def main():
         "--",
         "bash",
         "-lc",
-        "cd /home/ralph/resume_api && RAILS_ENV=development bundle exec ruby -e 'require \"rails\"; require \"sqlite3\"; require \"rexml/document\"; puts RUBY_VERSION; puts Rails.version; puts SQLite3::SQLITE_VERSION; puts SQLite3::SQLITE_LOADED_VERSION; puts Gem.loaded_specs.fetch(\"puma\").version; puts Gem.loaded_specs.fetch(\"rexml\").version'",
+        "cd /home/ralph/resume_api && RAILS_ENV=development bundle exec ruby -e 'require \"rails\"; require \"sqlite3\"; require \"rexml/document\"; require \"imgkit\"; puts RUBY_VERSION; puts Rails.version; puts SQLite3::SQLITE_VERSION; puts SQLite3::SQLITE_LOADED_VERSION; puts Gem.loaded_specs.fetch(\"puma\").version; puts Gem.loaded_specs.fetch(\"rexml\").version; puts IMGKit::VERSION'",
     ).splitlines()
     require(
-        runtime_versions == ["3.3.5", "7.1.4", "3.45.2", "3.45.2", "6.4.3", "3.3.6"],
+        runtime_versions == ["3.3.5", "7.1.4", "3.45.2", "3.45.2", "6.4.3", "3.3.6", "1.6.3"],
         "Ruby, Rails, SQLite, Puma, or REXML runtime version differs from the original machine baseline: "
         + repr(runtime_versions),
     )
