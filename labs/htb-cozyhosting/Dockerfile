@@ -21,8 +21,8 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* \
  && install -d -m 0755 /app /opt/cozy /run/sshd
 
-RUN groupadd --gid 1000 josh \
- && useradd --uid 1000 --gid 1000 --create-home --home-dir /home/josh --shell /bin/bash josh \
+RUN groupadd --gid 1003 josh \
+ && useradd --uid 1003 --gid 1003 --create-home --home-dir /home/josh --shell /bin/bash josh \
  && groupadd --gid 1001 app \
  && useradd --uid 1001 --gid 1001 --create-home --home-dir /home/app --shell /bin/bash app \
  && usermod --password '$6$cozyhost$nfMW67RpgjKWxm3HjG1/N11oh8maTKqRE04gRg29QyLhpXqkrs/WwCVytW6OfWZEpnlR0JyaH4WxrvfqBks3Y/' josh \
