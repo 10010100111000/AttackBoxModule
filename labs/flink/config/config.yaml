@@ -24,5 +24,3 @@ rest:
   bind-address: 0.0.0.0
   port: 8081
   bind-port: 8081
-execution:
-  target: local
