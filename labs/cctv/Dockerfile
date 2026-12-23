@@ -95,13 +95,13 @@ COPY scripts/ /opt/cctv/scripts/
 COPY site/ /var/www/securevision/
 COPY flags/ /opt/cctv/flags/
 
-RUN groupadd --gid 1000 mark \
- && useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash mark \
+RUN groupadd --gid 2000 mark \
+ && useradd --uid 2000 --gid 2000 --create-home --shell /bin/bash mark \
  && usermod -aG cdrom,dip,plugdev mark \
- && groupadd --gid 1001 sa_mark \
- && useradd --uid 1001 --gid 1001 --create-home --shell /bin/sh sa_mark \
- && groupadd --gid 1005 video-service \
- && useradd --uid 1005 --gid 1005 --home-dir /opt/video --no-create-home --shell /usr/sbin/nologin video \
+ && groupadd --gid 2001 sa_mark \
+ && useradd --uid 2001 --gid 2001 --create-home --shell /bin/sh sa_mark \
+ && groupadd --gid 2005 video-service \
+ && useradd --uid 2005 --gid 2005 --home-dir /opt/video --no-create-home --shell /usr/sbin/nologin video \
  && mkdir -p /run/sshd /run/zm /run/motioneye /var/run/mysqld \
       /var/log/zm /var/log/motioneye /var/cache/zoneminder \
       /var/lib/zoneminder /var/lib/motioneye /var/lib/cctv \
