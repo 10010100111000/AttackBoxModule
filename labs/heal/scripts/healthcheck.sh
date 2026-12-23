@@ -4,8 +4,8 @@ set -Eeuo pipefail
 frontend="$(curl -fsS -H 'Host: heal.ttp' http://127.0.0.1/)"
 api="$(curl -fsS -H 'Host: api.heal.ttp' http://127.0.0.1/)"
 survey_headers="$(mktemp)"
-survey_body="$(curl -fsS -D "$survey_headers" -H 'Host: take-survey.heal.ttp' http://127.0.0.1/)"
-[[ "$survey_body" == *"LimeSurvey"* ]]
+survey_body="$(curl -fsS -D "$survey_headers" -H 'Host: take-survey.heal.ttp' 'http://127.0.0.1/index.php/552933?lang=en')"
+[[ "$survey_body" == *"Make PDF & PNG export better?"* ]]
 grep -qi 'YII_CSRF_TOKEN=' "$survey_headers"
 grep -qi 'Set-Cookie: LS-' "$survey_headers"
 rm -f "$survey_headers"
