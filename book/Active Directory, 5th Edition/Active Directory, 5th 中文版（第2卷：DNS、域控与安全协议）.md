@@ -2551,14 +2551,14 @@ Event 201、202、206 和 207 是审计阶段的警告事件；进入相应强�
 
 #### 补充原理：跨域 Kerberos 身份验证与 Referral TGT
 
-跨域访问并不是让账户域 KDC 直接替目标服务签发最终服务票据。账户域 KDC 通常并不掌握目标服务账户的长期密钥，因此需要借助域间信任建立一条 Kerberos Realm 路径。客户端通过引用票据（Referral TGT）逐跳向目标 Realm 的 KDC 请求服务票据。
+跨域访问由客户端沿 Kerberos Realm 信任路径逐跳获取票据。账户域 KDC 不持有目标服务账户的长期密钥，因此不会替目标服务签发最终服务票据。客户端先取得引用票据（Referral TGT），再将其提交给下一跳 Realm 的 KDC，直至取得目标服务票据。
 
 理解跨域身份验证时，先固定两个角色：
 
 - **账户域（Account Domain）**：保存用户或计算机账户，是该安全主体的身份来源。
 - **资源域（Resource Domain）**：保存用户要访问的服务和资源，负责为目标服务签发服务票据，并执行资源侧授权。
 
-假设 Alice 属于 `ENG.EXAMPLE.TEST`，需要访问 `SALES.EXAMPLE.TEST` 中的文件服务。两个域属于同一林，林根域为 `EXAMPLE.TEST`。以下是一个经林根域转发的示例；如果存在快捷信任（Shortcut Trust）或其他直接可用的信任路径，实际跳数可能更少。
+假设 Alice 属于 `ENG.EXAMPLE.TEST`，要访问 `SALES.EXAMPLE.TEST` 中的文件服务。两个域属于同一林，林根域为 `EXAMPLE.TEST`。本例使用经林根域转发的信任路径；建立快捷信任（Shortcut Trust）后，客户端可以沿更短的 Referral 路径请求目标域票据。
 
 1. **取得本域 TGT**：Alice 已经通过 AS 交换取得 `ENG.EXAMPLE.TEST` 的 TGT。该票据由账户域的 `krbtgt` 密钥保护。
 2. **请求跨域服务**：客户端向账户域 KDC 发送 TGS-REQ，目标 SPN 属于 SALES 域。账户域 KDC 根据 Active Directory 中的受信任域对象（Trusted Domain Object，TDO）及适用的名称路由信息，确定下一跳为林根域，并返回面向 `EXAMPLE.TEST` 的 Referral TGT。
@@ -2578,23 +2578,23 @@ Event 201、202、206 和 207 是审计阶段的警告事件；进入相应强�
 | Referral TGT | 下一跳 Realm 的 TGS | 对应的域间信任密钥 |
 | 最终 Service Ticket | 指定的应用服务 | 目标 SPN 对应的服务账户长期密钥 |
 
-Referral TGT 的服务主体通常形如 `krbtgt/TARGET.REALM`。票据的客户端身份仍然是 Alice；它不会因为跨越 Realm 就变成中间域的普通用户账户。Kerberos 票据中的 `transited` 字段可以记录跨 Realm 路径，但不能据此推断 Windows 已经完成 RFC 4120 定义的转介路径策略检查：MS-KILE 明确规定，Windows KDC 和应用服务器不检查 `transited` 域，应用服务器还必须忽略 `TRANSITED-POLICY-CHECKED` 标志。实际信任判断应结合 TDO、适用的域间信任密钥、Referral 处理及 PAC 的 SID Filtering 等规则，不能把 `transited` 字段或该标志当作信任验证结果。参见 [MS-KILE：Ticket Flag Details](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/de260077-1955-447c-a120-af834afe45c2) 和 [MS-KILE：Cross-Domain Trust and Referrals](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/bac4dc69-352d-416c-a9f4-730b81ababb3)。
+Referral TGT 的服务主体为 `krbtgt/TARGET.REALM`。票据中的客户端身份仍是 Alice，不会因跨越 Realm 而变成中间域的普通用户账户。Kerberos 票据的 `transited` 字段记录跨 Realm 路径；Windows KDC 和应用服务器不检查该字段中的域，应用服务器还必须忽略 `TRANSITED-POLICY-CHECKED` 标志。因此，Windows 的跨域信任判断依据是 TDO、域间信任密钥、Referral 处理和 PAC SID Filtering，而不是 `transited` 字段。参见 [MS-KILE：Ticket Flag Details](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/de260077-1955-447c-a120-af834afe45c2) 和 [MS-KILE：Cross-Domain Trust and Referrals](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/bac4dc69-352d-416c-a9f4-730b81ababb3)。
 
-**域间信任方向如何理解？**
+**域间信任方向**
 
-信任方向描述的是哪一方接受另一方的身份验证结果。为避免 ADUC 中“传出信任”和“传入信任”的命名造成混淆，本节始终从资源访问的角度描述：
+信任方向表示哪一方接受另一方域中主体的身份验证结果。以下从资源访问方向说明：
 
 - 如果资源域信任账户域，账户域中的主体可以在其他条件满足时向资源域的服务进行身份验证。
 - 这种信任不意味着账户域也自动信任资源域中的账户；单向信任不会自动变成双向信任。
 - 双向信任表示双方都接受对方域的身份验证结果，但仍不表示双方用户自动获得彼此资源的访问权限。
 
-在本例中，`SALES.EXAMPLE.TEST` 是资源域，`ENG.EXAMPLE.TEST` 是账户域。资源域接受账户域的身份验证结果，才可能沿相应信任路径为 Alice 签发目标服务票据。
+本例中，`SALES.EXAMPLE.TEST` 是资源域，`ENG.EXAMPLE.TEST` 是账户域。SALES 域信任 ENG 域后，资源域 KDC 才会沿该信任路径处理 Alice 的 Referral TGT，并签发目标服务票据。
 
 **PAC 在跨域过程中并不是原样转发**
 
-账户域 KDC 在初始 TGT 中放入账户域的身份与组信息。客户端携带 Referral TGT 向资源域 KDC 请求最终服务票据时，资源域 KDC 不会把收到的 PAC 当作一份可以无条件照单全收的授权清单。它会依据域间信任、SID 筛选规则、声明转换策略及目标资源域的组成员关系，处理授权数据，并构造适用于最终服务票据的 PAC。
+账户域 KDC 在初始 TGT 的 PAC 中放入账户域身份和组信息。客户端携带 Referral TGT 向资源域 KDC 请求最终服务票据时，资源域 KDC 根据域间信任、SID Filtering、Claims Transformation 和资源域组成员关系重新处理授权数据，并构造最终服务票据使用的 PAC。
 
-理解这一过程，需要区分 `KERB_VALIDATION_INFO` 中几个容易混淆的字段：
+`KERB_VALIDATION_INFO` 中的以下字段分别表示账户域身份、额外 SID 和资源域组：
 
 | PAC 字段 | 表示什么 | 所属范围 |
 | --- | --- | --- |
@@ -2606,9 +2606,9 @@ Referral TGT 的服务主体通常形如 `krbtgt/TARGET.REALM`。票据的客户
 
 `KERB_VALIDATION_INFO` 的 `UserFlags` 使用 `LOGON_EXTRA_SIDS` 标志表示 `ExtraSids` 中包含额外 SID，使用 `LOGON_RESOURCE_GROUPS` 标志表示 `ResourceGroupIds` 中包含资源域组成员关系。分析 PAC 时应结合这些语义标志和相应字段判断，不要只根据 `ExtraSids` 是否为空推断资源组是否存在。
 
-**资源域的 Domain Local Groups 如何进入 PAC？**
+**资源域 Domain Local Group 成员资格的计算**
 
-这是跨域授权中非常重要的一步。用户可能属于账户域中的全局组，而目标文件服务器通过资源域的域本地组授予访问权限。账户域 KDC 并不知道目标资源域中所有适用的域本地组成员关系，因此这些信息需要在目标服务票据签发阶段由资源域 KDC 处理。
+用户的账户域全局组成员关系由账户域目录维护；目标文件服务器的权限则由资源域 Domain Local Group 授予。账户域 KDC 不维护资源域的域本地组成员关系，因此资源域 KDC 在签发最终服务票据时负责解析并写入相应资源组信息。
 
 对于 TGS 请求签发的每张服务票据，除跨 Realm TGT 外，MS-KILE 要求 KDC 必须在 PAC 中填充用户在资源域的 Domain Local Group 成员关系。使用 Active Directory 作为账户数据库时，KDC 必须调用 `GetResourceDomainInfo`，以用户 SID、账户域 `GroupIds` 中的组 SID，以及 `ExtraSids` 中来自其他域的组 SID 为输入，查询目标资源域中与这些主体相关的域本地组。
 
@@ -2626,7 +2626,7 @@ Referral TGT 的服务主体通常形如 `krbtgt/TARGET.REALM`。票据的客户
 
 **Foreign Security Principal 与资源域组**
 
-当资源域中的域本地组需要包含外部域的用户或组时，Active Directory 可以在资源域的 `ForeignSecurityPrincipals` 容器中创建外部安全主体对象（Foreign Security Principal，FSP）。该对象通过 `objectSid` 表示外部安全主体的 SID，并允许它作为本域组的成员。
+将外部域用户或组加入资源域的 Domain Local Group 时，Active Directory 会在资源域的 `ForeignSecurityPrincipals` 容器中创建外部安全主体对象（Foreign Security Principal，FSP）。FSP 的 `objectSid` 保存外部主体的 SID，使该主体能够成为资源域组的成员。
 
 FSP 不是复制到资源域中的普通用户账户：
 
@@ -2635,13 +2635,13 @@ FSP 不是复制到资源域中的普通用户账户：
 - 它本身不授予文件或应用访问权限。
 - 它的作用是让资源域的组成员关系能够引用外部安全主体。
 
-当资源域 KDC 处理目标服务票据时，目录中的 FSP 成员关系可以参与资源域组成员资格的解析。最终起授权作用的是 PAC 中相应的组 SID，以及目标资源上的访问控制规则，而不是 FSP 对象本身。
+资源域 KDC 在处理目标服务票据时，会沿 FSP 所表示的 SID 解析资源域组成员关系。最终参与授权的是 PAC 中的组 SID 和目标资源上的访问控制规则；FSP 对象本身不授予资源访问权限。
 
 **sIDHistory 与 ExtraSids 不是同一个概念**
 
 `sIDHistory` 是 Active Directory 安全主体对象上的多值目录属性，用于保存该对象从其他域迁移时的历史 SID。对象迁移到新域后会取得新的 `objectSid`；旧 SID 可以保留在 `sIDHistory` 中，以便迁移后的账户继续访问仍使用旧 SID 配置 ACL 的资源。
 
-`ExtraSids` 则是 PAC 的一个协议字段，用于承载额外 SID。它可能包含来自其他域的组 SID，也可能包含从目录授权信息中取得并适用的历史 SID。两者的区别在于：
+`ExtraSids` 是 PAC 中承载额外 SID 的协议字段，内容包括适用的其他域组 SID 和从目录授权信息取得的历史 SID。它与目录属性 `sIDHistory` 的区别如下：
 
 | 项目 | sIDHistory | ExtraSids |
 | --- | --- | --- |
@@ -2650,11 +2650,11 @@ FSP 不是复制到资源域中的普通用户账户：
 | 主要作用 | 保留迁移前的 SID 身份 | 在身份验证过程中传递额外 SID |
 | 生命周期 | 随目录对象及其属性维护 | 随 KDC 签发的票据及 PAC 生命周期变化 |
 
-因此，不能把 `sIDHistory` 直接称为 PAC 字段，也不能认为 `ExtraSids` 中的每个 SID 都来自 `sIDHistory`。历史 SID 可以帮助迁移后的主体继续匹配旧资源 ACL，但如果攻击者能够向高权限账户写入不应存在的历史 SID，就可能造成权限提升。跨信任边界时，这些 SID 还要接受相应的 SID Filtering 检查。
+`sIDHistory` 是目录属性，`ExtraSids` 是 PAC 字段；`ExtraSids` 中的 SID 不都来自 `sIDHistory`。历史 SID 使迁移后的主体继续匹配旧资源 ACL。攻击者向高权限账户写入未经授权的 `sIDHistory` 时，会将旧 SID 对应的权限带入新账户。跨信任边界传递时，历史 SID 还要接受 SID Filtering 检查。
 
 **SID Filtering（SID 筛选）**
 
-SID 筛选用于限制跨越信任边界时可以被接收方采信的 SID。它不是“删除所有非账户域 SID”的统一操作。MS-PAC 根据信任边界类型和 SID 类别定义处理规则；同一个 SID 在不同信任边界下，可能有不同的处理结果。
+SID Filtering 根据信任边界类型和 SID 类别决定接收方采信哪些 SID。它不会统一删除所有非账户域 SID；同一个 SID 在不同信任边界下按照不同规则处理。
 
 常见信任边界可以概括如下：
 
@@ -2686,9 +2686,9 @@ MS-PAC 进一步将 SID 分为不同处理类别：
 
 这两种规则应与 `ForestSpecific`、`DomainSpecific` 等 SID 类别区分：前者由信任配置决定筛选范围，后者根据 SID 本身的类别及其与 PAC 来源域的关系决定处理方式。
 
-例如，`Domain Admins`、`Enterprise Admins` 等具有特殊含义的域组 SID，属于需要结合来源域和信任边界判断的身份。不能只根据 SID 的文本前缀，就断言它一定会通过或一定会被删除。
+`Domain Admins` 和 `Enterprise Admins` 等特殊域组 SID，必须结合 PAC 来源域及信任边界判断。SID 文本前缀本身不能决定其是否通过筛选。
 
-SID 筛选的结果也不一定都是“整个身份验证失败”。某些不允许通过的 SID 会被从授权数据中移除；如果 PAC 中的关键域标识或授权结构违反协议要求，跨域身份验证流程也可能直接被拒绝。具体行为取决于信任边界及相应 SID 的类别。
+SID Filtering 对不允许通过的 SID 执行筛除；当 PAC 的关键域标识或授权结构违反协议要求时，KDC 会拒绝跨域身份验证。处理结果由信任边界和 SID 类别决定。
 
 **Claims Transformation（声明转换）**
 
@@ -2709,13 +2709,13 @@ Microsoft 的跨林声明转换规范进一步明确：如果信任关系没有�
 
 **Selective Authentication（选择性身份验证）**
 
-选择性身份验证进一步限制外部账户可以向资源林中的哪些计算机或服务进行身份验证。普通林信任并不意味着外部用户可以无条件向资源林中的所有服务建立身份验证上下文。
+选择性身份验证将外部主体的身份验证范围限制在资源林中明确授权的计算机或服务。建立林信任不会自动授予外部用户向资源林所有服务进行身份验证的权限。
 
 启用选择性身份验证后，外部主体需要在目标服务对应的 Active Directory 账户安全描述符上获得 `Allowed to Authenticate`（允许进行身份验证）扩展权限。该权限由目录控制访问权定义，GUID 为：
 
 `68b1d179-0d15-4d4f-ab71-46152e79a7bc`
 
-KDC 会针对目标服务票据所对应的 Active Directory 账户对象检查 `Allowed to Authenticate` 权限；如果 SPN 注册在计算机账户上，目标对象通常就是该计算机账户；如果 SPN 注册在域用户或托管服务账户上，则应检查实际承载该 SPN 的服务账户对象。不要把“服务运行在哪台主机上”与“SPN 注册在哪个目录对象上”混为一谈。
+KDC 在目标服务 SPN 对应的 Active Directory 账户对象上检查 `Allowed to Authenticate` 权限。SPN 注册在计算机账户时，检查该计算机账户；SPN 注册在域用户或托管服务账户时，检查对应服务账户。授权对象由 SPN 的实际注册位置决定，不由服务进程所在主机名称决定。
 
 这里要区分三种权限：
 
@@ -2744,7 +2744,7 @@ KDC 会针对目标服务票据所对应的 Active Directory 账户对象检查 
 
 *补充示意图：跨域 PAC 的逻辑处理关系。SID 筛选、声明转换、资源域组成员资格扩展和选择性身份验证是不同的策略检查；图示表达它们与最终服务票据的依赖关系，不表示 KDC 内部固定的逐条执行顺序。*
 
-跨域访问成功至少依赖以下条件：存在可用的信任与 Referral 路径；资源域接受相应的身份和授权数据；目标服务满足选择性身份验证等身份验证许可；最终资源 ACL 允许当前主体执行请求的操作。任何一个条件失败，都可能使跨域访问无法完成。
+跨域访问必须同时满足以下条件：存在可用的信任和 Referral 路径；资源域接受相应身份与授权数据；目标服务通过选择性身份验证等身份验证许可；最终资源 ACL 授予请求所需的访问权。任一条件不满足，访问即失败。
 
 关于林与域信任的基本结构，参见[《Active Directory》第 1 卷：核心概念与架构基础](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC1%E5%8D%B7%EF%BC%9A%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80%EF%BC%89.md)第 2 章；关于目录对象安全描述符、ACE 和扩展权限，参见[《Active Directory》第 4 卷：权限审核与运维维护](./Active%20Directory%2C%205th%20%E4%B8%AD%E6%96%87%E7%89%88%EF%BC%88%E7%AC%AC4%E5%8D%B7%EF%BC%9A%E6%9D%83%E9%99%90%E5%AE%A1%E6%A0%B8%E4%B8%8E%E8%BF%90%E7%BB%B4%E7%BB%B4%E6%8A%A4%EF%BC%89.md)第 16 章。
 
