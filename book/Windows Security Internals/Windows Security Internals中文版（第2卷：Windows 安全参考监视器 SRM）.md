@@ -6622,6 +6622,8 @@ PS> auditpol /remove "/user:{$sid}"
 ```
 
 
+相关 API 定义与命令参考：[AUDIT_POLICY_INFORMATION](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/ns-ntsecapi-audit_policy_information)、[AuditSetPerUserPolicy](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-auditsetperuserpolicy)、[auditpol remove](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/auditpol-remove)。
+
 您还可以使用 `Get-NtAuditPolicy` 的 `AllUser` 参数枚举所有已配置策略的用户，如 代码清单 9-6 所示。
 
 
@@ -6787,6 +6789,8 @@ Access Request Information:
 
 要特别注意，4656 记录的是句柄访问请求及其访问检查结果，不等同于证明对象上的后续操作已经执行。事件 4663（成功）则表示相应访问权已经实际使用，而且没有失败事件版本。调查时应结合两类事件及其 Handle ID、进程标识和时间顺序分析。
 
+参考：[事件 4656：请求对象句柄](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4656)、[事件 4663：对象访问权已使用](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4663)、[Audit Generation](https://learn.microsoft.com/en-us/windows/win32/secauthz/audit-generation)。
+
 如何区分审计成功和审计失败？可以查看事件的 `KeywordsDisplayNames` 属性。该字段会显示 `Audit Success` 或 `Audit Failure`，表示本次审计所记录的访问请求通过或未通过相应检查。它描述的是事件对应的审计结果，不应仅凭该字段推断后续所有对象操作都已成功执行。代码清单 9-11 展示了如何提取该属性。
 
 
@@ -6804,7 +6808,7 @@ KeywordsDisplayNames
 
 *代码清单 9-11：提取KeywordsDisplayNames以查看成功或失败状态*
 
-当您关闭对象的句柄时，您会收到另一个审计事件，事件ID为4658，如代码清单 9-12所示。
+如果本次对象打开审计要求在句柄关闭时生成通知，那么关闭句柄时还会产生事件 4658，如代码清单 9-12 所示。并非每一次句柄关闭都会生成该事件。
 
 
 
