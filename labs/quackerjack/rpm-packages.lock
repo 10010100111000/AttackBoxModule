@@ -11,6 +11,8 @@
     "openssh-server": "7.4p1",
     "rpcbind": "0.2.0",
     "samba": "4.10.4",
-    "MariaDB-server": "10.3.23"
+    "MariaDB-server": "10.3.23",
+    "sudo": "1.8.23",
+    "zip": "3.0"
   }
 }

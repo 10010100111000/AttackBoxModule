@@ -40,7 +40,7 @@ RUN set -eux; \
     yum install -y \
       httpd mod_ssl \
       php php-cli php-common php-mysqlnd php-pdo php-gd php-ldap php-curl php-mbstring php-xml php-process \
-      vsftpd openssh-server rpcbind samba cronie findutils \
+      vsftpd openssh-server rpcbind samba cronie findutils sudo zip \
       MariaDB-server MariaDB-client \
       curl openssl procps-ng net-tools iproute rsync unzip tar gzip which python; \
     test "$(rpm -q --qf '%{VERSION}' httpd)" = "2.4.6"; \
@@ -50,6 +50,8 @@ RUN set -eux; \
     test "$(rpm -q --qf '%{VERSION}' rpcbind)" = "0.2.0"; \
     test "$(rpm -q --qf '%{VERSION}' samba)" = "4.10.4"; \
     test "$(rpm -q --qf '%{VERSION}' MariaDB-server)" = "10.3.23"; \
+    test "$(rpm -q --qf '%{VERSION}' sudo)" = "1.8.23"; \
+    test "$(rpm -q --qf '%{VERSION}' zip)" = "3.0"; \
     yum clean all; \
     rm -rf /var/cache/yum
 
