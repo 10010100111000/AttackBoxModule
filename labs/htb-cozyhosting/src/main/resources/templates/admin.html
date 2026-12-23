@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cozy Cloud | Admin Dashboard</title>
-<link rel="stylesheet" href="/webjars/bootstrap/5.2.3/dist/css/bootstrap.min.css">
+<link rel="icon" href="/assets/img/favicon.png">
+  <link rel="stylesheet" href="/webjars/bootstrap/5.2.3/dist/css/bootstrap.min.css">
 <link rel="stylesheet" href="/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
 <link rel="stylesheet" href="/css/cozy.css"></head>
 <body class="admin-page">
 <header class="admin-topbar"><div class="container-fluid d-flex align-items-center justify-content-between">
-  <a class="admin-brand" href="/"><span class="brand-symbol"><i class="bi bi-cloud-fill"></i></span><span>Cozy Cloud</span></a>
+  <a class="admin-brand" href="/"><img src="/assets/img/logo.png" class="admin-logo" alt=""><span>Cozy Cloud</span></a>
   <div class="admin-account">
     <div class="dropdown">
       <a class="notification" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications"><i class="bi bi-bell-fill"></i><b>1</b></a>
@@ -14,7 +15,7 @@
         <li class="notification-item"><i class="bi bi-exclamation-circle text-warning"></i><div><h4>Keep your hosts patched!</h4><p>3 hosts require your attention.</p><p>30 min. ago</p></div></li>
       </ul>
     </div>
-    <span class="account-avatar">K</span><span th:text="${displayName}">K. Anderson</span>
+    <img src="/assets/img/profile-img.jpg" class="account-avatar-image" alt="K. Anderson"><span th:text="${displayName}">K. Anderson</span>
   </div>
 </div></header>
 <main class="admin-content">
