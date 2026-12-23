@@ -63,6 +63,7 @@ COPY config/itk.conf /etc/apache2/conf-available/pandora-itk.conf
 COPY config/sshd_config /etc/ssh/sshd_config
 COPY config/snmpd.conf /etc/snmp/snmpd.conf
 COPY config/mysql.cnf /etc/mysql/conf.d/pandora.cnf
+COPY config/php-mysql.ini /usr/local/etc/php/conf.d/99-pandora-mysql.ini
 COPY public/ /var/www/html/
 COPY src/host_check.c /opt/pandora-build/host_check.c
 COPY src/pandora_backup.c /opt/pandora-build/pandora_backup.c
