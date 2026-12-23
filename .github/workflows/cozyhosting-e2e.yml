@@ -11,8 +11,6 @@ on:
       - "labs/htb-cozyhosting/scripts/**"
       - "labs/htb-cozyhosting/flags/**"
       - "labs/htb-cozyhosting/tests/**"
-      - "catalog/lab-images.json"
-      - "scripts/validate_lab_image_catalog.py"
       - ".github/workflows/cozyhosting-e2e.yml"
   pull_request:
     branches: [main]
@@ -24,8 +22,6 @@ on:
       - "labs/htb-cozyhosting/scripts/**"
       - "labs/htb-cozyhosting/flags/**"
       - "labs/htb-cozyhosting/tests/**"
-      - "catalog/lab-images.json"
-      - "scripts/validate_lab_image_catalog.py"
       - ".github/workflows/cozyhosting-e2e.yml"
   workflow_dispatch:
 
