@@ -46,6 +46,8 @@ RUN set -eux; \
     chmod 0644 /var/www/dev/.htaccess /var/www/dev/.htpasswd /var/www/dev/verification.txt; \
     chown -R root:root /opt/gnuplot; chmod 0733 /opt/gnuplot; chmod 0755 /opt/gnuplot/getdata.sh; chmod 0644 /opt/gnuplot/*.plt /opt/gnuplot/*.dat; \
     touch -d '2023-06-06 08:14:00 UTC' /opt/gnuplot/loadplot.plt /opt/gnuplot/networkplot.plt; \
+    find /opt/gnuplot/loadplot.plt -mmin +300 >/dev/null; \
+    find /opt/gnuplot/networkplot.plt -mmin +300 >/dev/null; \
     chmod 0644 /etc/cron.d/topology; \
     chown root:vdaisley /home/vdaisley/user.txt; chmod 0640 /home/vdaisley/user.txt; \
     chown root:root /root/root.txt; chmod 0600 /root/root.txt; \

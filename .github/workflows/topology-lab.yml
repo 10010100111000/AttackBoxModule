@@ -8,6 +8,7 @@ on:
       - "labs/topology/config/**"
       - "labs/topology/scripts/**"
       - "labs/topology/flags/*.txt"
+      - "labs/topology/tests/**"
   workflow_dispatch:
   pull_request:
     paths:
@@ -16,6 +17,7 @@ on:
       - "labs/topology/config/**"
       - "labs/topology/scripts/**"
       - "labs/topology/flags/*.txt"
+      - "labs/topology/tests/**"
 permissions:
   contents: read
 jobs:
