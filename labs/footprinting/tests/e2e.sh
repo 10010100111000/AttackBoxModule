@@ -674,24 +674,24 @@ set timeout 6
 log_user 0
 spawn telnet $env(HOST) 23
 expect {
-  -re {login: $} { send "pi\\r" }
+  -re {login: $} { send "pi\r" }
   timeout { exit 10 }
   eof { exit 11 }
 }
 expect {
-  -re {Password: $} { send "$env(TELNET_PASSWORD)\\r" }
+  -re {Password: $} { send "$env(TELNET_PASSWORD)\r" }
   timeout { exit 12 }
   eof { exit 13 }
 }
 expect {
   -re {[$#] $} {
-    send_user "AUTH_OK\\n"
-    send "exit\\r"
+    send_user "AUTH_OK\n"
+    send "exit\r"
     expect eof
     exit 0
   }
   -re {Login incorrect} {
-    send_user "AUTH_REJECTED\\n"
+    send_user "AUTH_REJECTED\n"
     exit 1
   }
   timeout { exit 14 }
@@ -705,7 +705,7 @@ EOF
   fi
 done
 if [ "$telnet_password" != '1234567' ]; then
-  printf 'Expect-based Telnet credential audit did not recover the expected account. Last probe:\\n%s\\n' "$telnet_probe" >&2
+  printf 'Expect-based Telnet credential audit did not recover the expected account. Last probe:\n%s\n' "$telnet_probe" >&2
   exit 1
 fi
 echo "PASS Telnet: bounded Expect credential audit against the real login prompt"
