@@ -598,20 +598,7 @@ ADUC 的“安全”选项卡提供常用权限摘要，适合管理较宽泛的
 
 权限设计不是一次性工作。组织结构、应用程序和职责会变化，定期审查权限组成员、组嵌套和 ACL 变更记录，才能发现长期未清理的授权和逐渐扩大的管理范围。
 
-##### 规则 5:记录变更日志
-
-这听起来可能显而易见,但令人惊讶的是,许多管理员都忽略了这样一个简单要求。简而言之,明智的做法始终是记录你对默认安装所做的自定义变更,以便你和他人日后可以参考。有时你可能无法在场,而又需要这类信息。以下列表展示了基本 Active Directory ACL 日志的相关字段:
-
-- 对象的唯一名称或对象在树中的 LDAP 位置
-- 正在修改的对象类
-- 正在修改的对象或属性
-- 被授予权限的用户或组
-- 正在授予的权限
-- 关于进行此变更原因的备注
-
-除 ACL 变更之外,还有一些值得记录的额外项目,包括架构默认安全描述符变更、属性集修改、属性索引变更以及属性机密性变更。
-
-现在让我们来看看如何在你自己的设计中实践这些规则。
+现在可以根据这些规则规划实际权限方案。
 
 #### 如何规划权限
 
@@ -722,7 +709,9 @@ ADUC 的“安全”选项卡提供常用权限摘要，适合管理较宽泛的
 
 > **警告**：必须谨记，每一个被审核的 Active Directory 事件都会导致系统产生额外的处理开销。如果始终在根级别为任何人的每次修改启用审核，那么当这些域控制器( Domain Controller ,DC)上发生大量 Active Directory 访问时，这将是使所有 DC 变得非常缓慢的绝佳方式。
 
-这一点值得反复强调。审核域命名上下文( Domain Naming Context ,NC)中任何对象的更改将在整个域范围内传播，并导致服务于该域 NC 的每个 DC 都将事件记录到安全事件日志中。审核配置 NC 或架构 NC 的更改将导致林中的所有 DC 开始将事件审核记录到其安全事件日志中。如果您希望查看发生的每一个安全事件，您必须拥有从多个 DC 检索日志的工具。毕竟，如果您有 100 个 DC 并且正在记录配置 NC 的更改，由于更改可能发生在任何 DC 上，您将需要收集并合并 100 个安全事件日志以获取完整的情况。
+审核事件记录在处理相应访问或原始写入请求的域控制器上，而不是在目录分区的每个副本上重复生成。域命名上下文中的对象可以由承载该域可写副本的不同 DC 接收修改请求；事件因此可能分布在这些 DC 的 Security 日志中。配置命名上下文中的许多更改也可能由不同可写 DC 处理；架构命名上下文的架构修改则必须由 Schema Master 接受。目录更新随后会复制到其他 DC，但副本接收更新不会为同一项原始修改再次生成相同的目录服务更改事件。
+
+因此，审核范围越大，事件量和日志收集要求越高。若要获得完整的域或林级视图，应集中收集所有可能处理相关操作的 DC 的 Security 日志，而不能假设每台承载该 NC 副本的 DC 都会记录同一项更改。Microsoft 的 Audit Directory Service Changes 子类别仅在配置了匹配 SACL 的域控制器上生成事件；复制过程本身则由独立的 Directory Service Replication 审核子类别记录。参见 [Microsoft：Audit Directory Service Changes](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-directory-service-changes) 和 [Advanced Audit Policy Configuration](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/advanced-audit-policy-configuration)。
 
 以下是一些设计审核方案可能派上用场的示例：
 
