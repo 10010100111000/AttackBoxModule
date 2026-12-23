@@ -289,7 +289,7 @@ Resolve-DnsName www.whitehouse.gov -DnssecOk
 
 > **Windows Server 2025 补充：NetBIOS 定位默认阻止及域名映射**
 >
-> 从 Windows Server 2025 开始，DC Locator 默认启用 Netlogon 策略 `BlockNetBIOSDiscovery`，阻止使用 WINS 或 mailslot 进行 NetBIOS 型 DC 发现。策略路径为“计算机配置 > 管理模板 > 系统 > Net Logon > DC Locator DNS Records > Block NetBIOS-based discovery for domain controller location”。默认值为 `TRUE`，Microsoft 建议保持该值。客户端仍可以把短 NetBIOS 域名映射为 DNS 域名，再执行 DNS 型定位；映射顺序依次考虑先前缓存、当前林中的域、受信任林或外部信任的顶级名称（TLN）、Windows Server 2025 新增的管理员自定义映射及受信任林域名映射，最后考虑客户端登录会话。只有这些来源都无法映射时，定位器才会尝试 NetBIOS 型发现；这与 DNS 型定位不同。若要使用 mailslot 发现，还必须单独启用 SMB 的 `EnableMailslots` 设置。
+> 从 Windows Server 2025 开始，DC Locator 默认启用 Netlogon 策略 `BlockNetBIOSDiscovery`，阻止使用 WINS 或 mailslot 进行 NetBIOS 型 DC 发现。策略路径为“计算机配置 > 管理模板 > 系统 > Net Logon > DC Locator DNS Records > Block NetBIOS-based discovery for domain controller location”。默认值为 `TRUE`，Microsoft 建议保持该值。客户端仍可以把短 NetBIOS 域名映射为 DNS 域名，再执行 DNS 型定位；映射顺序依次考虑先前缓存、当前林中的域、受信任林或外部信任的顶级名称（TLN）、Windows Server 2025 新增的管理员自定义映射及受信任林域名映射，最后考虑客户端登录会话。只有这些来源都无法映射时，才会进入 NetBIOS 型发现的回退判断：当 `BlockNetBIOSDiscovery=TRUE`（默认值）时，NetBIOS 回退被阻止；只有将策略设为 `FALSE`，并满足相应 WINS 或 mailslot 条件时，定位器才可能继续使用 NetBIOS 型发现。该策略控制的是 DNS 名称映射失败后的发现回退，不会改变前面的 DNS 名称映射过程。若要使用 mailslot 发现，还必须单独启用 SMB 的 `EnableMailslots` 设置。
 >
 > Windows Server 2025 还允许在林级别配置 DNS 域名与 NetBIOS 域名的自定义映射。映射存储在配置命名上下文中的 `serviceConnectionPoint` 对象 `CN=DCLocatorDomainNameMappings,CN=Windows NT,CN=Services,CN=Configuration,<ConfigurationNC DN>`，由 `msDS-Setting` 属性保存，值的形式为 `contoso.com:fabrikam`。客户端 Netlogon 大约每 12 小时下载并缓存这些映射。只有当现有林域名、信任关系和登录会话映射都无法满足应用需求时，才应考虑配置自定义映射；它解决的是短域名到 DNS 域名的映射问题，不会重新启用被阻止的 NetBIOS 发现。参见 [Microsoft：DC Locator](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/dc-locator)。
 
@@ -308,7 +308,7 @@ LDAP Ping 请求筛选器可以包含域 DNS 名称、客户端 NetBIOS 名称�
 | 字段 | 在定位过程中的含义 |
 | --- | --- |
 | `Opcode` | 响应类型，例如正常定位响应、暂停响应或用户未知响应。 |
-| `Flags` | `DS_FLAG` 能力与角色位，例如 LDAP、KDC、GC、PDC 仿真器、可写 DC，以及 `DS_CLOSEST_FLAG` 所表示的“DC 与客户端位于同一站点”提示；具体站点名称由独立字段提供。 |
+| `Flags` | `DS_FLAG` 能力与角色位，例如 LDAP、KDC、GC、PDC 仿真器、可写 DC，以及 `DS_CLOSEST_FLAG` 所表示的“DC 与客户端位于同一站点”提示；如果请求的 NC 是应用程序 NC，还会设置 `DS_NDNC_FLAG`。具体站点名称由独立字段提供。 |
 | `DomainGuid` | 请求所指定命名上下文（NC）的 GUID；普通域 DC 定位通常对应域 NC，不是 DC 计算机账户 GUID。 |
 | `DnsDomainName` / `DnsForestName` | 分别表示响应对应的 NC DNS 名称和林 DNS 名称；普通域定位时，`DnsDomainName` 通常就是域 DNS 名称。 |
 | `DnsHostName` | 候选 DC 公布的 DNS 主机名。 |
@@ -322,11 +322,11 @@ LDAP Ping 请求筛选器可以包含域 DNS 名称、客户端 NetBIOS 名称�
 
 例如，请求可写 DC 时，应关注响应中的可写能力标志，而不是只要 DNS 找到一台注册了 LDAP 服务的服务器就返回成功。GC 能力也涉及服务器是否已经准备好提供该服务。定位器使用响应中的站点信息评估是否需要寻找更合适的候选，并可缓存符合条件的结果。
 
-这些字段用于发现与选择服务器，并不是经过独立认证的域身份凭据。DomainGuid 一致也不能代替后续认证；UDP LDAP Ping 响应本身不建立安全通道，不证明机器账户凭据有效，也不代表用户已经取得 TGT。后续 LDAP、Kerberos、Netlogon RPC 等操作仍需执行各自的身份验证及安全检查。
+这些字段用于发现与选择服务器，并不是经过独立认证的域身份凭据。这里的 `NETLOGON_SAM_LOGON_RESPONSE_EX` 按请求中的 NC 填充 `DomainGuid`、`DnsDomainName` 和 `NetbiosDomainName`；应用程序 NC 还可通过 `DS_NDNC_FLAG` 标识。DomainGuid 一致也不能代替后续认证；UDP LDAP Ping 响应本身不建立安全通道，不证明机器账户凭据有效，也不代表用户已经取得 TGT。后续 LDAP、Kerberos、Netlogon RPC 等操作仍需执行各自的身份验证及安全检查。
 
 从运维角度看，能解析域名但找不到 DC、能收到 LDAP Ping 但无法建立安全通道、能建立安全通道但用户无法取得 Kerberos 票据，是不同层面的故障。排查应根据失败发生在哪个阶段，分别检查 DNS、站点与子网、网络可达性、机器凭据及认证服务。
 
-参考：[Microsoft：DC Locator](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/dc-locator)、[MS-ADTS：LDAP Ping](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/895a7744-aff3-4f64-bcfa-f8c05915d2e9)、[MS-ADTS：NETLOGON_SAM_LOGON_RESPONSE_EX](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/8401a33f-34a8-40ca-bf03-c3484b66265f)、[Domain Controller Response to an LDAP Ping](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/3d71aefb-787e-4d14-9a8a-a70def9e1f6c)。
+参考：[Microsoft：DC Locator](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/dc-locator)、[MS-ADTS：LDAP Ping](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/895a7744-aff3-4f64-bcfa-f8c05915d2e9)、[MS-ADTS：NETLOGON_SAM_LOGON_RESPONSE_EX](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/8401a33f-34a8-40ca-bf03-c3484b66265f)、[MS-ADTS：DS_FLAG Options Bits](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f55d3f53-351d-4407-940e-f53eb6154af0)、[Domain Controller Response to an LDAP Ping](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/3d71aefb-787e-4d14-9a8a-a70def9e1f6c)。
 
 ### 8.4. Active Directory 使用的资源记录
 
