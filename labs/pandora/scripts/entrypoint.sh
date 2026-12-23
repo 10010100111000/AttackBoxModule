@@ -49,7 +49,7 @@ if [ ! -s /var/www/pandora/pandora_console/include/config.php ]; then
         printf '%s\n' '$config["mysqli"] = true;'
         printf '%s\n' '$config["dbname"] = "pandora";'
         printf '%s\n' '$config["dbuser"] = "pandora";'
-        printf '%s\n' "$config[\"dbpass\"] = \"${DB_PASSWORD}\";"
+        printf '%s\\n' "\\$config[\\\"dbpass\\\"] = \\\"${DB_PASSWORD}\\\";"
         printf '%s\n' '$config["dbhost"] = "localhost";'
         printf '%s\n' '$config["homedir"] = "/var/www/pandora/pandora_console";'
         printf '%s\n' '$config["homeurl"] = "http://pandora.panda.htb/pandora_console";'
