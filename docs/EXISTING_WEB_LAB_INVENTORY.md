@@ -29,6 +29,7 @@
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
 <!-- END GENERATED WEB COVERAGE SUMMARY -->
+
 ## 已通过 E2E（统一或 Lab 专用）
 | Shoppy | [Web-only full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51127462540) / [main GHCR 发布 v1.0.1](https://github.com/10010100111000/AttackBoxModule/actions/runs/51127462518) | 原版 Beta 首页与倒计时、登录、六项产品目录、员工检索/导出；NoSQLi 登录绕过 → 全量用户导出 → TTP Web Flag。HTTP、匿名导出拒绝、Chromium、Manifest/Seed 一致性及容器重启持久性全部通过。镜像：`ghcr.io/10010100111000/attackbox-labs:shoppy-v1.0.1`；digest `sha256:4eb63f0004bf7d16947034e2a03cabe5225836a34a5bd425ab81e5d03ad562e8`。明确仅包含 Web 专项，不含 Mattermost、SSH 或主机提权。 |
 | Networked | [main 完整 Web → User → Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551) / [GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970282) | **已合并 PR #390 并发布。** 真实 PHP `.php.gif` Handler 差异、guly Cron 文件名命令注入、sudo `PROXY_METHOD` / 原生 `ifup` Root；三枚 Manifest Flag 一致，桌面 Chromium 正常上传/图库和完整独立玩家链均通过。GHCR `networked-v1.0.0`；不可变标签 `networked-sha-b1791bbcf58a`；digest `sha256:2b5513481fd13047c58c4a1f888cb5ff8ebd1cf3d1404609461cd3ac6173e302`。 |
