@@ -13,8 +13,8 @@ def main() -> None:
     manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
     assert manifest.get('schema_version') == 1
     assert manifest.get('version') == VERSION
-    assert set(manifest.get('flags', {})) == {'user', 'root'}
-    for name in ('user', 'root'):
+    assert set(manifest.get('flags', {})) == {'web', 'user', 'root'}
+    for name in ('web', 'user', 'root'):
         value = (ROOT / 'flags' / (name + '.txt')).read_text(encoding='utf-8').strip()
         assert FLAG_RE.fullmatch(value), name + ' Flag has invalid format'
         assert manifest['flags'][name] == value, name + ' Flag differs from release manifest'
