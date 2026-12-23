@@ -37,8 +37,8 @@
 - /login is a compact centered username/password form with a Remember me checkbox.
 - /logout ends the session.
 - /admin is authenticated and renders the Cozy Cloud Admin Dashboard. The public screenshot shows a top account bar, a Recent Sales table, a Running software donut chart and the Include host into automatic patching form.
-- The maintenance form submits host and username directly to POST /executessh. Its visible defaults are localhost and kanderson.
-- Public route evidence does not establish a separate /addhost page, a Managed Hosts sidebar, host inventory statistics or a host-registration workflow. Those additions were removed rather than treated as original behavior.
+- The dashboard maintenance form submits host and username directly to POST /executessh. Its visible fields are empty and show Hostname and Username placeholders.
+- GET /addhost is a separate ParameterizableViewController view mapping. The route is confirmed by the original Actuator mappings; the exact original page body is not established by the available public screenshot. The reconstruction supplies an Add Host view using the real /executessh maintenance workflow and does not invent a separate host-registration API or database write.
 - /executessh validates the hostname and rejects whitespace in the username, then constructs a shell command using the unescaped username. The resulting Bash command-injection boundary is intentional and must remain reproducible.
 
 The original application source was not available in the inspected public material. The application is therefore independently reconstructed against the documented route behavior, screenshots, database schema, response behavior, and Spring Boot dependency/version evidence. It is not claimed to be the original private source tree.
@@ -127,8 +127,9 @@ All assets are served locally; no remote CDN is required at runtime. The UI rema
 
 | Reference fact | Implementation | Required verification |
 |---|---|---|
-| FlexStart-style public landing and centered login | templates/index.html, templates/login.html | Browser smoke; Home/Services/Pricing/Login navigation and Remember me control |
-| Cozy Cloud dashboard | /admin and templates/admin.html | Anonymous 401; stolen kanderson session returns 200; sales table, software chart and maintenance form render |
+| FlexStart-style public landing and centered login | templates/index.html, templates/login.html | Browser smoke; Home/Services/Pricing navigation, four pricing tiers, footer and Remember me control |
+| Cozy Cloud dashboard | /admin and templates/admin.html | Anonymous 401; stolen kanderson session returns 200; sales table, software chart and empty maintenance form render |
+| Add Host view | ParameterizableViewController /addhost and templates/addhost.html | GET /addhost returns the Add Host view; its form uses the real /executessh workflow |
 | Live session disclosure | Spring Session JDBC + Sessions actuator | /actuator/sessions exposes the seeded live session ID |
 | Maintenance note checkpoint | hosts.maintenance_note and /admin note area | Web Flag is rendered only after the session takeover |
 | SSH maintenance form | /executessh | Normal failed SSH response and username command-injection behavior |
