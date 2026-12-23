@@ -591,3 +591,36 @@ RSH 不单独计为 HTB 课程 Section；它是 Linux Remote Management 章节�
 ### 当前不纳入 Footprinting 的项目
 
 Redis、Memcached、PostgreSQL、LDAP、WebDAV、RADIUS、IRC、Finger、Telnet、MQTT 不属于上述课程列出的 Footprinting 核心服务章节。本项目已从当前镜像与 Challenge 集合清理它们；若未来要教，应放到缓存、数据库、目录服务、Web 应用、AAA 或 IoT 专题，并提供对应课程依据。
+
+
+## 36. 2026-12-24 精简版 13 项服务 E2E 验收记录
+
+**状态：通过。** 精简后的服务镜像已在 GitHub Actions 中完成完整的协议级 E2E；本记录对应分支提交 `596e625cddcfa159777a78db79ff3d1f91e57650`，验收运行：[51463099288](https://github.com/10010100111000/AttackBoxModule/actions/runs/51463099288)。
+
+### NFS RPC 故障根因
+
+先前多轮失败并非目标端 NFS/rpcbind 未启动，也不是 Docker DNS 故障。攻击端镜像使用 `apt-get install --no-install-recommends` 安装 `nfs-common`，Debian 将 `netbase` 列为推荐包，因此攻击端没有安装 `netbase`。该包提供 `/etc/services` 与 `/etc/protocols` 中的服务/协议映射；缺少 RPC 所需的 `sunrpc` 映射时，`rpcinfo` 报 `RPC: Unknown host`，即使目标主机名解析和 TCP/111 连通正常也会失败。
+
+修复：攻击端 Dockerfile 显式安装 `netbase`；E2E 在执行远程 RPC 枚举前验证 `getent services sunrpc` 与 `getent protocols tcp`。随后通过远程 `rpcinfo -p`、`showmount -e`、NFSv3 实际挂载与文件读取验证完整路径。没有通过放宽目标端访问控制或伪造本地 RPC 结果绕过测试。
+
+### 13 项服务实际验收范围
+
+- FTP：服务识别、匿名目录枚举和文件读取。
+- SSH：Banner/主机密钥/认证方式识别、账户登录与文件权限。
+- DNS：记录查询、权威信息、递归拒绝、AXFR。
+- SMB：服务识别、匿名/Guest 共享与 NULL RPC 元数据。
+- NFS：RPC/NFSv3 识别、Export 枚举、挂载、root_squash 边界验证。
+- rsync：模块枚举、公开文件读取、离线口令审计、认证模块读写边界。
+- TFTP：RRQ、错误响应与 WRQ 访问控制。
+- SNMP：标准 OID、extend 信息和只读 Community。
+- SMTP：Banner、ESMTP 能力与 VRFY 用户枚举。
+- IMAP：认证、文件夹与邮件读取。
+- POP3：STAT/LIST/UIDL 与邮件读取。
+- MariaDB：引擎/Schema/Column 枚举、原生 Hash 审计和账户权限边界。
+- RSH：`.rhosts` 信任配置与远程命令执行。
+
+最终日志包含 `FOOTPRINTING_CORE_SERVICE_E2E=PASS`。本次资源快照为约 150.1 MiB / 512 MiB、42 PIDs；这是单次 CI 观察值，不作为所有运行环境的资源保证。
+
+### 验收与发布边界
+
+该结果只证明当前分支镜像和这 13 项协议练习通过 E2E，不代表镜像已发布。Catalog 中 `footprinting` 仍标记为 `unpublished`；未经后续发布流程，不得把本次 CI 通过描述为线上版本已更新。旧的 1.7.0 Flag 清单保留为历史版本，1.8.0 为精简后的活动清单。
