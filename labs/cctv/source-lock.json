@@ -254,6 +254,21 @@
         "owner": "root:root",
         "mode": "0400"
       }
+    },
+    "account_ids": {
+      "mark": {
+        "uid": 2000,
+        "gid": 2000
+      },
+      "sa_mark": {
+        "uid": 2001,
+        "gid": 2001
+      },
+      "video": {
+        "uid": 2005,
+        "gid": 2005
+      },
+      "note": "TTP runtime-specific IDs. The ZoneMinder/Motion dependency image already occupies GID 1000, so the recreated users use fixed, non-conflicting IDs; names and file permission boundaries are preserved."
     }
   },
   "unresolved_before_g35": [
