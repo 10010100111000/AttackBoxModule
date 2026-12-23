@@ -3348,6 +3348,55 @@
       "e2e_ci_commit": "9d90ebca9ff658433b4f2b1f9c8682808ae20c7a"
     },
     {
+      "id": "pilgrimage",
+      "path": "labs/pilgrimage",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "file_read",
+      "secondary_categories": [
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "file_read.path-traversal",
+        "information_disclosure.chain-credential"
+      ],
+      "implemented_skills": [
+        "file_read.path-traversal",
+        "information_disclosure.chain-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51459443988",
+      "note": "HTB Pilgrimage 单容器复刻，保留原始 PHP 网站、ImageMagick 7.1.0-49 beta AppImage 与 Binwalk 2.3.2。独立玩家端验证公开 Git 信息披露、PNG Raw Profile 本地文件读取、SQLite 凭据复用、真实 OpenSSH User 登录，以及 root 文件监控触发的 PFS 路径穿越和 Binwalk 插件加载；User/Root 两枚 Flag 与发布 Manifest 一致。目标重启后健康检查通过。镜像尚未发布 GHCR；正式发布由 main 的 lab-images.yml 负责。",
+      "variant_profile": {
+        "technology": "Debian 11, nginx 1.18, PHP 7.4-FPM, ImageMagick 7.1.0-49 beta AppImage, SQLite, OpenSSH 8.4p1, Binwalk 2.3.2",
+        "initial_discovery": "Public image-resizing service with exposed Git metadata",
+        "key_constraint_or_mechanism": "CVE-2022-44268 PNG Raw Profile local-file read; CVE-2022-4510 PFS extraction path traversal writes a root-owned Binwalk plugin",
+        "attack_path": "Public Git disclosure -> ImageMagick SQLite file read -> SSH credential reuse -> Emily/User -> root-owned inotify watcher -> Binwalk PFS traversal -> root plugin loading -> Root",
+        "incremental_learning_value": "真实图像处理组件漏洞、本地文件读取、数据库凭据复用、OpenSSH、Linux 文件监控与 PFS 路径穿越；只映射已由独立玩家链验证的路径遍历和凭据联动技能。",
+        "confidence": "dedicated single-target Web-to-Root player E2E and restart health passed"
+      },
+      "skill_mapping_stage": "full_web_user_root_original_component_e2e_and_restart_health_passed",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/pilgrimage-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51459443988",
+      "e2e_ci_commit": "63956ca6753c6c9b162292b3a6f6a22f6f60f261",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "release_version": "0.1.0",
+      "release_manifest": "labs/pilgrimage/flags/releases/0.1.0.json",
+      "release_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51459443988",
+      "challenge_slugs": [
+        "pilgrimage"
+      ],
+      "challenge_categories": {
+        "pilgrimage": "Web Security"
+      },
+      "challenge_count": 1,
+      "challenge_paths": [
+        "challenges/pilgrimage/Pilgrimage.md"
+      ]
+    },
+    {
       "id": "pollution",
       "path": "labs/pollution",
       "track": "web",

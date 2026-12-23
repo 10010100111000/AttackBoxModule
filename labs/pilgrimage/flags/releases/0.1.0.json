@@ -1,0 +1,14 @@
+{
+  "lab": "pilgrimage",
+  "version": "0.1.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "user": "TTP{hmhpenclyxuuq2oe}",
+    "root": "TTP{7brlfuh6xbozxxn4}"
+  },
+  "locations": {
+    "user": "/home/emily/user.txt",
+    "root": "/root/root.txt"
+  },
+  "notes": "Flags are baked into the image; startup never generates or rotates them."
+}
