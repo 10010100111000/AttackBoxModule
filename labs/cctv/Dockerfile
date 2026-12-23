@@ -19,7 +19,7 @@ RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
       apache2 mysql-server supervisor openssh-server tcpdump libcap2-bin \
       iproute2 net-tools procps util-linux curl wget ca-certificates git cmake \
       build-essential pkg-config ffmpeg composer python3 python3-dev python3-venv \
-      python3-pip python3-reportlab php8.3 php8.3-cli php8.3-mysql php8.3-gd \
+      python3-pip python3-reportlab libfreetype6-dev zlib1g-dev libwebp-dev php8.3 php8.3-cli php8.3-mysql php8.3-gd \
       php8.3-apcu php8.3-xml php8.3-curl php8.3-intl php8.3-mbstring php8.3-zip \
       libapache2-mod-php8.3 libavcodec-dev libavdevice-dev libavformat-dev \
       libavutil-dev libswresample-dev libswscale-dev libbz2-dev \
@@ -79,7 +79,7 @@ RUN git clone --depth 1 --branch "\${MOTIONEYE_TAG}" https://github.com/motioney
  && python3 -m venv /opt/motioneye-venv \
  && /opt/motioneye-venv/bin/pip install --no-cache-dir --upgrade pip setuptools wheel \
  && /opt/motioneye-venv/bin/pip install --no-cache-dir /opt/motioneye-src \
- && /opt/motioneye-venv/bin/motioneye_init --skip-systemd --skip-apt-update
+ && install -d -o root -g root -m 0755 /etc/motioneye /var/lib/motioneye /var/log/motioneye /run/motioneye
 
 RUN curl -fsSL "https://github.com/bluenviron/mediamtx/releases/download/\${MEDIAMTX_VERSION}/mediamtx_\${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz" -o /tmp/mediamtx_\${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz \
  && curl -fsSL "https://github.com/bluenviron/mediamtx/releases/download/\${MEDIAMTX_VERSION}/mediamtx_\${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz.sha256sum" -o /tmp/mediamtx_\${MEDIAMTX_VERSION#v}_linux_amd64.tar.gz.sha256sum \
