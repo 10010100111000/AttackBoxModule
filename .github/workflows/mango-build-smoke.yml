@@ -14,6 +14,7 @@ on:
       - "labs/htb-mango/config/**"
       - "labs/htb-mango/database/**"
       - "labs/htb-mango/scripts/**"
+      - "labs/htb-mango/tests/**"
       - "labs/htb-mango/flags/user.txt"
       - "labs/htb-mango/flags/root.txt"
       - ".github/workflows/mango-build-smoke.yml"
@@ -26,6 +27,7 @@ on:
       - "labs/htb-mango/config/**"
       - "labs/htb-mango/database/**"
       - "labs/htb-mango/scripts/**"
+      - "labs/htb-mango/tests/**"
       - "labs/htb-mango/flags/user.txt"
       - "labs/htb-mango/flags/root.txt"
       - ".github/workflows/mango-build-smoke.yml"
@@ -106,6 +108,9 @@ jobs:
 
       - name: Verify normal MongoDB-backed login
         run: bash labs/htb-mango/tests/normal-business.sh
+
+      - name: Verify MongoDB NoSQL operator behavior
+        run: bash labs/htb-mango/tests/nosqli-smoke.sh
 
       - name: Dump target logs on failure
         if: failure()
