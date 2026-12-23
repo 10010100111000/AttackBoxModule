@@ -47,6 +47,12 @@ def main():
     agent = json.loads(run("docker", "exec", CONTAINER, "curl", "-fsS", "http://127.0.0.1:8500/v1/agent/self"))
     require("1.19.2" in agent.get("Config", {}).get("Version", ""), "Consul Agent API reports the wrong version")
     run("docker", "exec", CONTAINER, "curl", "-fsS", "http://127.0.0.1:8500/ui/")
+    registered = json.loads(run("docker", "exec", CONTAINER, "curl", "-fsS", "http://127.0.0.1:8500/v1/agent/services"))
+    registered_names = {item.get("Service") for item in registered.values()}
+    require(
+        {"Heal React APP", "PostgreSQL", "Ruby API service", "consul"}.issubset(registered_names),
+        "Consul catalog is missing original Heal services: " + repr(sorted(registered_names)),
+    )
 
     php_version = run("docker", "exec", CONTAINER, "php", "-r", "echo PHP_VERSION;")
     require(php_version.startswith("8.1."), "LimeSurvey PHP runtime is not PHP 8.1")
@@ -68,7 +74,9 @@ def main():
     survey = requests.get("http://127.0.0.1/", headers={"Host": "take-survey.heal.ttp"}, timeout=30)
     require(homepage.status_code == 200 and "Fast Resume Builder" in homepage.text, "Frontend HTTP host failed")
     require(api.status_code == 200 and "Rails version" in api.text, "Rails API HTTP host failed")
-    require(survey.status_code == 200, "LimeSurvey HTTP host failed")
+    require(survey.status_code == 200 and "LimeSurvey" in survey.text, "LimeSurvey HTTP host failed")
+    require("YII_CSRF_TOKEN" in survey.cookies and any(name.startswith("LS-") for name in survey.cookies),
+            "LimeSurvey did not issue its original session and CSRF cookies")
 
     print("PASS: Ubuntu target service layout, LimeSurvey 6.6.4, Consul 1.19.2, root-owned script-check configuration, all three Flag files, and three HTTP hosts.")
 
