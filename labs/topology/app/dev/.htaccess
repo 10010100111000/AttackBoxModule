@@ -1,4 +1,4 @@
-AuthType Basic
 AuthName "Under construction"
+AuthType Basic
 AuthUserFile /var/www/dev/.htpasswd
 Require valid-user
