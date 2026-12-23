@@ -35,6 +35,7 @@ docker exec -i "$container" sh -c 'cat > /var/www/pandora/pandora_console/ci-mpm
 <?php
 header('Content-Type: text/plain');
 echo 'request uid=' . trim(shell_exec('id -u')) . "\n";
+echo 'request gid=' . trim(shell_exec('id -g')) . "\n";
 $status = file_get_contents('/proc/self/status');
 if (preg_match('/^NoNewPrivs:\\s+(\\d+)/m', $status, $match)) echo 'web NoNewPrivs=' . $match[1] . "\n";
 if (preg_match('/^Seccomp:\\s+(\\d+)/m', $status, $match)) echo 'web Seccomp=' . $match[1] . "\n";
