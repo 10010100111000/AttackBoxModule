@@ -623,24 +623,24 @@ AD LDS 与 AD DS 对 `userPassword` 的处理规则不同。在 AD LDS 中，`us
 用户更改密码的 LDIF 示例：
 
 ~~~ldif
- dn: cn=g.washington,cn=users,cn=AddressBook
- changetype: modify
- delete: userPassword
- userPassword: OldPassword1!
- -
- add: userPassword
- userPassword: NewPassword1!
- -
+dn: cn=g.washington,cn=users,cn=AddressBook
+changetype: modify
+delete: userPassword
+userPassword: OldPassword1!
+-
+add: userPassword
+userPassword: NewPassword1!
+-
 ~~~
 
 管理员重置密码的 LDIF 示例：
 
 ~~~ldif
- dn: cn=g.washington,cn=users,cn=AddressBook
- changetype: modify
- replace: userPassword
- userPassword: NewPassword1!
- -
+dn: cn=g.washington,cn=users,cn=AddressBook
+changetype: modify
+replace: userPassword
+userPassword: NewPassword1!
+-
 ~~~
 
 在 AD DS 中，`userPassword` 只有在域功能级别和 `dSHeuristics` 的 `fUserPwdSupport` 条件满足时才具有密码修改语义；否则它只是普通属性。AD DS 的常规 LDAP 密码修改仍使用 `unicodePwd`。参见 [MS-ADTS：userPassword](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f3adda9f-89e1-4340-a3f2-1f0a6249f1f8) 和 [Microsoft：Change Windows Active Directory and LDS user password through LDAP](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/change-windows-active-directory-user-password)。
