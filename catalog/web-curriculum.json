@@ -3144,6 +3144,7 @@
       "primary_category": "sqli",
       "secondary_categories": [
         "command_injection",
+        "file_upload",
         "information_disclosure",
         "service_pivot"
       ],
@@ -3151,11 +3152,11 @@
       "implemented_skills": [],
       "lab_ci_status": "unverified",
       "evidence": "https://0xdf.gitlab.io/2022/05/21/htb-pandora.html",
-      "note": "HTB Pandora；上游 Pandora FMS 7.0NG.742 Console/Server 已锁定。主链为 CVE-2021-32099 会话 SQLi + CVE-2020-13851 Events target 命令注入；TTP 在真实 tevento.evento 记录中增加一枚明确披露的 Web 教学 Flag，原机 User/Root 两枚 Flag 保持独立。当前实现与 G3.5 foundation 验收进行中。",
+      "note": "HTB Pandora；上游 Pandora FMS 7.0NG.742 Console/Server 已锁定。主路径为 CVE-2021-32099 会话 SQLi + CVE-2020-13851 Events target 命令注入；原版管理员 File Manager 上传也是有效的替代 Matt 立足路径。TTP 在真实 tevento.evento 记录中增加一枚明确披露的 Web 教学 Flag。",
       "variant_profile": {
         "technology": "Planned: PHP 7.2.34, Apache 2.4.38 with mpm-itk, MySQL 5.7.42, Pandora FMS 7.0NG.742, OpenSSH and Net-SNMP on one Debian 10 target.",
         "initial_discovery": "Map panda.ttp to the target. The public site and SNMP/SSH are discoverable from the initial host; the Pandora FMS console at pandora.panda.ttp is loopback-only and must be discovered after the SSH foothold.",
-        "key_constraint_or_mechanism": "CVE-2021-32099 session SQLi in the genuine Pandora FMS 7.0NG.742 Console, CVE-2020-13851 Events target command injection, a loopback-only Apache virtual host, mpm-itk SUID/seccomp restrictions, and a root-owned SUID backup utility that resolves tar through PATH.",
+        "key_constraint_or_mechanism": "CVE-2021-32099 session SQLi in the genuine Pandora FMS 7.0NG.742 Console, CVE-2020-13851 Events target command injection, the original administrator File Manager PHP-upload route, a loopback-only Apache virtual host, mpm-itk SUID/seccomp restrictions, and a root-owned SUID backup utility that resolves tar through PATH.",
         "attack_path": "SNMP process table -> Daniel SSH -> local port forward -> Pandora FMS session SQLi -> authenticated Events target command injection as Matt -> Matt SSH -> SUID backup PATH hijack -> Root.",
         "incremental_learning_value": "A monitoring-platform scenario where SNMP process metadata leads into a hidden loopback-only Web console; mpm-itk makes the same Matt identity behave differently from an SSH session. This is not another standalone upload form.",
         "confidence": "Upstream vulnerable source and fix commit are pinned; runtime compatibility, normal product workflows, and player-side behavior remain unverified."
