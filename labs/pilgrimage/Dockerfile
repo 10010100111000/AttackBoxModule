@@ -37,7 +37,7 @@ RUN set -eux; \
       nginx php7.4-fpm php7.4-cli php7.4-sqlite3 sqlite3 \
       openssh-server inotify-tools supervisor acl \
       python3 python3-setuptools python3-magic libmagic1 libfuse2 \
-      libharfbuzz0b \
+      libharfbuzz0b libfribidi0 \
       git ca-certificates curl procps iproute2; \
     git init /tmp/binwalk; \
     git -C /tmp/binwalk remote add origin https://github.com/ReFirmLabs/binwalk.git; \
@@ -96,6 +96,11 @@ RUN set -eux; \
     chmod 0644 /usr/sbin/malwarescan.sh; \
     chmod 0755 /usr/local/sbin/pilgrimage-entrypoint /usr/local/sbin/pilgrimage-healthcheck; \
     printf '%s\n' 'emily:abigchonkyboi123' | chpasswd; \
+    cd /tmp; \
+    /var/www/pilgrimage.htb/magick --appimage-extract >/dev/null; \
+    ldd /tmp/squashfs-root/usr/bin/magick | grep 'not found' || true; \
+    rm -rf /tmp/squashfs-root; \
+    cd /; \
     APPIMAGE_EXTRACT_AND_RUN=1 /var/www/pilgrimage.htb/magick -version | grep -F 'ImageMagick 7.1.0-49 beta'; \
     test -x /usr/local/bin/binwalk; \
     php -l /var/www/pilgrimage.htb/index.php; \
