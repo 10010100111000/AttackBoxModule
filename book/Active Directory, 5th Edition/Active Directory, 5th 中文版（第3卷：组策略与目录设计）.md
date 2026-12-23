@@ -156,11 +156,11 @@ SYSVOL 从 FRS 迁移到 DFSR 是一个有明确状态的域级迁移过程。Mi
 
 #### 组策略对象与 Active Directory
 
-GPO 最初是在 Active Directory 中创建的独立对象。创建后，可以将它链接到三种位置：站点、域或组织单位（Organizational Unit，OU）。链接到域或 OU 的 GPO 存储在相关域中；默认情况下，链接到站点的 GPO 则存储在林根域中，管理员也可以根据需要更改这一位置。
+GPO 是按域存储的独立目录对象，可以链接到站点、域或组织单位（Organizational Unit，OU）。GPO 保存在创建它的域中；站点对象位于 Configuration 命名上下文，站点链接不会改变 GPO 的存储域。站点链接可以指向林中任意域保存的 GPO。
 
 GPO 只能链接到站点、域和 OU，不能直接链接到普通容器。存储在普通容器中的用户和计算机仍会根据其所属域及计算机所在站点，接收适用的 GPO。
 
-管理员可以在组策略管理控制台（Group Policy Management Console，GPMC）中选择站点、域或 OU，并创建 GPO 链接。GPO 对象本身仍保存在域的 `CN=Policies,CN=System` 容器中；链接只在所选目录位置建立作用域关联，不会将 GPO 对象移动到站点、域或 OU 的目录层次中。
+管理员先在目标域的 `Group Policy Objects` 容器中创建 GPO，再将其链接到站点、域或 OU。GPMC 可以在域或 OU 上执行“创建并链接 GPO”；站点节点只提供“链接现有 GPO”，因此站点策略必须先在某个域中创建，再链接到站点。GPO 对象始终保存在创建它的域的 `CN=Policies,CN=System` 容器中；链接只建立作用域关联，不会移动 GPO 对象。参见 [Microsoft：Working with Group Policy Objects using GPMC](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn789193(v=ws.11))。
 
 GPO 的适用范围由链接位置确定。计算机配置根据计算机对象所在的站点、域和 OU 层次结构筛选；用户配置根据用户对象所在的域和 OU 层次结构筛选，站点级用户策略则使用用户登录计算机所在的站点。计算机通过 IP 子网映射到 Active Directory 站点，因此同一用户在不同站点的计算机上登录时，可能取得不同的站点级用户策略。最终应用还取决于链接状态、继承、配置部分是否启用、安全筛选、WMI 筛选及客户端扩展。参见 [Microsoft：Group Policy processing](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing)。
 
