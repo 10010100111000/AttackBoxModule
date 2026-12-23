@@ -170,6 +170,12 @@ def main() -> None:
     require(source["ttp_reconstruction"]["account_ids"] == {"mark": {"uid": 2000, "gid": 2000}, "sa_mark": {"uid": 2001, "gid": 2001}, "video": {"uid": 2005, "gid": 2005}}, "TTP account IDs")
     require(source["ttp_reconstruction"]["flag_contract"]["web"]["selector"].endswith("EventId=999999, MonitorId=1, FrameId=1 (orphan row; no matching Events record)"), "orphan Web Flag selector")
     require(source["ttp_reconstruction"]["zone_minder_api_access"]["per_user"] == {"admin": 0, "mark": 0, "superadmin": 0}, "ZoneMinder API access boundary")
+    require(source["ttp_reconstruction"]["flag_locations"]["web"].startswith("ZoneMinder zm.Event_Data.Data"), "Web Flag location matches the orphan Event_Data row")
+    require(source["ttp_reconstruction"]["seeded_monitoring_data"]["visible_events"] == ["Front Entrance Motion Review", "Reception Activity"], "visible event names match SQL seed")
+    motioneye_paths = source["ttp_reconstruction"]["motioneye_auth_paths"]
+    require(motioneye_paths["intended"]["sha1_of_sa_mark_password"] == "989c5a8ee87a0e9521ec81a79187d162109282f0", "intended sa_mark password reuse hash")
+    history = source["components"]["motioneye"]["additional_security_history"]
+    require("CVE-2026-32315" in history and "CVE-2026-46488" in history, "post-release motionEye alternate vulnerabilities documented")
 
     catalog = json.loads(read("catalog/lab-images.json"))
     entries = [item for item in catalog["images"] if item["slug"] == "cctv"]

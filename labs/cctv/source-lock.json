@@ -155,11 +155,9 @@
     "MotionEye and the Motion daemon both run as root, so the injected command executes as root"
   ],
   "preserved_unintended_paths": [
-    "The unauthenticated Motion web-control interface on 127.0.0.1:7999 exposes advanced configuration parameters (webcontrol_parms=2). The mark account can set picture_output=on and a command-substitution picture_filename, then trigger the on_picture_save hook; the shell expands the filename while Motion runs as root.",
-    "The world-readable motionEye /etc/motioneye/motion.conf exposes the SHA1 digest stored as @admin_password. MotionEye uses that digest as the admin API signing key, so it can be used directly to create signed admin requests without recovering the plaintext password. The intended path also reaches the same key by recovering sa_mark's reused password and hashing it.",
-    "CVE-2026-32315: mode-0644 /etc/motioneye/motion.conf and camera-*.conf expose the SHA1 admin password hash to mark.",
-    "CVE-2026-46488 (GHSA-r3cw-c95m-wfh9): client-controlled meye_username and meye_password_hash cookies permit pass-the-hash admin impersonation; preserve and document as a post-release alternate route, separate from the intended sa_mark password reuse.",
-    "The Motion control endpoint on 127.0.0.1:7999 is unauthenticated and advanced webcontrol_parms=2 allows picture_output, picture_filename and emulate_motion changes; the on_picture_save hook executes as root. This alternate root route is covered by motion-control-root-smoke.py."
+    "The unauthenticated Motion web-control interface on 127.0.0.1:7999 exposes advanced configuration parameters (webcontrol_parms=2). The mark account can set picture_output=on, a command-substitution picture_filename and emulate_motion=on; the on_picture_save hook expands the filename through a shell while Motion runs as root.",
+    "The intended motionEye route is password reuse: mark captures sa_mark's plaintext maintenance password, then uses it with the default admin username. The SHA1 of that password is the admin API signing key.",
+    "Post-release alternate motionEye paths are also present in the pinned vulnerable version: CVE-2026-32315 exposes the SHA1 admin password hash through mode-0644 motion.conf/camera-*.conf files, and CVE-2026-46488 permits client-controlled password-hash cookies to impersonate admin. These must be documented separately from the intended password-reuse route."
   ],
   "original_network_topology": {
     "host_is_vm": true,

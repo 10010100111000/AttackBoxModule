@@ -4,9 +4,8 @@ level: easy
 lab: cctv
 summary: SecureVision 的旧监控系统仍与维护终端交换状态信息。调查这条内部通信，找回仍在使用的员工账户。
 tags:
-  - PCAP Analysis
-  - Password Cracking
-  - Credential Reuse
+  - Linux Fundamentals
+  - Network Services
 ---
 
 SecureVision 正在迁移摄像头监控系统。旧维护终端仍会定期向监控主机报告运行状态，运营团队需要确认这套旧系统仍使用哪些员工账户。
