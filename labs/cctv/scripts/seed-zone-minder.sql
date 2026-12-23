@@ -104,3 +104,39 @@ VALUES (
   0,
   'TTP{cctv_web_monitor_notes_8e4d6f2a}'
 );
+
+INSERT INTO Events (
+  MonitorId, StateId, Name, Cause, StartDateTime, EndDateTime,
+  Width, Height, Length, Frames, AlarmFrames, TotScore, AvgScore, MaxScore,
+  Archived, Videoed, Uploaded, Emailed, Messaged, Executed, Notes
+)
+VALUES (
+  1,
+  1,
+  'Front entrance activity',
+  'Motion',
+  DATE_SUB(NOW(), INTERVAL 10 MINUTE),
+  DATE_SUB(NOW(), INTERVAL 8 MINUTE),
+  640,
+  480,
+  120,
+  120,
+  12,
+  100,
+  5,
+  10,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  'Routine front entrance monitoring activity.'
+);
+
+SET @cctv_visible_event_id = LAST_INSERT_ID();
+INSERT INTO Tags (Name, CreatedBy, LastAssignedDate)
+VALUES ('Migration Review', 1, NOW());
+SET @cctv_tag_id = LAST_INSERT_ID();
+INSERT INTO Events_Tags (TagId, EventId, AssignedBy)
+VALUES (@cctv_tag_id, @cctv_visible_event_id, 1);
