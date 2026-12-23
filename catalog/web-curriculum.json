@@ -4558,7 +4558,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://0xdf.gitlab.io/2024/03/02/htb-cozyhosting.html",
-      "note": "PR #399 最终提交 Run #140 完整通过：全新目标构建/启动、桌面与移动端 Playwright、原版 13 张 JAR 图片资源、ECharts/通知菜单、Actuator 会话披露与 kanderson 接管、TTP Web 维护记录 Flag、Bash 命令注入、JAR/数据库凭据提取、bcrypt 离线恢复、SSH josh/User Flag、sudo SSH ProxyCommand/Root Flag，以及 PostgreSQL/会话/维护记录重启持久性。三道累计 Challenge 独立起步；Web Flag 为 TTP 教学扩展，原版仅 User/Root。",
+      "note": "PR #399 最终提交 Run #140 完整通过：全新目标构建/启动、桌面与移动端 Playwright、原版 13 张 JAR 图片资源、ECharts/通知菜单、Actuator 会话披露与 kanderson 接管、TTP Web 维护记录 Flag、Bash 命令注入、JAR/数据库凭据提取、bcrypt 离线恢复、SSH josh/User Flag、sudo SSH ProxyCommand/Root Flag，以及 PostgreSQL/会话/维护记录重启持久性。三道累计 Challenge 独立起步；Web Flag 为 TTP 教学扩展，原版仅 User/Root。 GHCR 已发布：ghcr.io/10010100111000/attackbox-labs:htb-cozyhosting-v1.0.0；不可变标签 htb-cozyhosting-sha-b3e270d06362；digest sha256:35a750a3e33057767bf4472d6c6e1eab398be6a7a8cea09d970092c3761ab754。",
       "variant_profile": {
         "technology": "Ubuntu 22.04, nginx, Java 17, Spring Boot 3.0.2, Spring Session JDBC, Actuator, PostgreSQL 14, OpenSSH",
         "initial_discovery": "公开 Cozy Hosting 网站及可访问的 Spring Boot Actuator 端点",
