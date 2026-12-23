@@ -61,6 +61,15 @@ jobs:
           python3 scripts/generate_heal_release.py --check
           python3 scripts/validate_lab_image_catalog.py
           python3 -m py_compile labs/heal/tests/attack_chain.py labs/heal/tests/browser_acceptance.py labs/heal/tests/service_acceptance.py
+          python3 - <<'PY'
+          from pathlib import Path
+
+          dockerfile = Path("labs/heal/Dockerfile").read_text(encoding="utf-8")
+          survey_config = Path("labs/heal/config/limesurvey.php").read_text(encoding="utf-8")
+          assert "ron:AdmiDi0_pA$$w0rd" in dockerfile, "Dockerfile must preserve the two literal dollar signs after builder expansion"
+          assert "'password' => 'AdmiDi0_pA$w0rd'" in survey_config, "LimeSurvey DB password must match the original ron SSH password"
+          assert "password=AdmiDi0_pA$w0rd" in survey_config, "LimeSurvey DSN password must match the original ron SSH password"
+          PY
 
       - name: Build the real single-container target
         run: docker build --pull -f labs/heal/Dockerfile -t heal-lab:e2e labs/heal
