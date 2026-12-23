@@ -1,0 +1,18 @@
+{
+  "base_image": "centos:7.7.1908@sha256:8f2c78ca3141051eef77fb083066222abf20330a2345c970a5a61427aeb2dc7b",
+  "repositories": {
+    "centos": "vault.centos.org/7.7.1908",
+    "mariadb": "archive.mariadb.org/mariadb-10.3.23/yum/centos7-amd64"
+  },
+  "expected_package_versions": {
+    "httpd": "2.4.6",
+    "php": "5.4.16",
+    "vsftpd": "3.0.2",
+    "openssh-server": "7.4p1",
+    "rpcbind": "0.2.0",
+    "samba": "4.10.4",
+    "MariaDB-server": "10.3.23",
+    "sudo": "1.8.23",
+    "zip": "3.0"
+  }
+}
