@@ -1,7 +1,7 @@
 USE zm;
 
 UPDATE Users
-SET Password = '$2y$10$t5z8uIT.n9uCdHCNidcLf.39T1Ui9nrlCkdXrzJMnJgkTiAvRUM6m',
+SET Password = '$2y$10$cmytVWFRnt1XfqsJtsJRVe/ApxWxcIFQcURnm5N.rhlULwM0jrtbm',
     Name = 'admin',
     Enabled = 1,
     Stream = 'View',
@@ -36,7 +36,7 @@ VALUES
 ),
 (
   'superadmin',
-  '$2y$10$cmytVWFRnt1XfqsItsJRVe/ApxWxcIFQcUhnm5N.rhlULwM0jrtbm',
+  '$2y$10$t5z8uIT.n9uCdHCNidcLf.39T1Ui9nrlCkdXrzJMnJgkTiAvRUM8m',
   '',
   '',
   1,
@@ -77,11 +77,12 @@ VALUES (
 );
 
 INSERT INTO Events (
-  MonitorId, Name, Cause, StartDateTime, EndDateTime,
+  MonitorId, StateId, Name, Cause, StartDateTime, EndDateTime,
   Width, Height, Length, Frames, AlarmFrames, TotScore, AvgScore, MaxScore,
   Archived, Videoed, Uploaded, Emailed, Messaged, Executed, Notes
 )
 VALUES (
+  1,
   1,
   'Archived maintenance review',
   'Motion',
