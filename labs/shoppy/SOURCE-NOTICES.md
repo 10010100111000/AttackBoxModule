@@ -33,6 +33,16 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+## Imminent wait-page template asset
+
+The original Shoppy wait page uses the **Imminent** coming-soon template by ThemeWagon. The following asset is reused from [technext/Imminent](https://github.com/technext/Imminent), fixed at commit `a4291f81e37f31e4796c302cd011cc1ec5de5213`:
+
+- `public/images/background.jpg`: copied byte-for-byte from `images/background.jpg`, source Git blob SHA `29125ea642eed9ddc23932d400f59081aca744a4`.
+- The wait-page layout declarations in `public/css/shoppy.css` are adapted from the template's `css/style.css`; the entire template stylesheet is not copied.
+- The original template's `Theme by ThemeWagon` attribution link is retained visibly on the Shoppy wait page. See the [Imminent template](https://github.com/technext/Imminent) and [ThemeWagon license terms](https://themewagon.com/license/). The free-theme terms allow personal and commercial use; attribution removal is subject to the specific author terms.
+
+This is a separate source from TomerSitton/CTFs. The permission granted for TomerSitton/CTFs does not extend to this template; the template asset is used under its own published free-theme terms and its attribution is retained.
+
 ## Reconstruction boundary
 
 The referenced Shoppy directory contains these browser-side JavaScript assets and reconnaissance notes, but does not contain the original Shoppy backend application, HTML document, or stylesheet. The Express/Mongoose application and the EJS/CSS files in this Lab remain a TTP reconstruction based on the available machine evidence; they are not represented as upstream Shoppy source code.
