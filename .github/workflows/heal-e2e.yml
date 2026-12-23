@@ -66,9 +66,10 @@ jobs:
 
           dockerfile = Path("labs/heal/Dockerfile").read_text(encoding="utf-8")
           survey_config = Path("labs/heal/config/limesurvey.php").read_text(encoding="utf-8")
-          assert "ron:AdmiDi0_pA$$w0rd" in dockerfile, "Dockerfile must preserve the two literal dollar signs after builder expansion"
-          assert "'password' => 'AdmiDi0_pA$w0rd'" in survey_config, "LimeSurvey DB password must match the original ron SSH password"
-          assert "password=AdmiDi0_pA$w0rd" in survey_config, "LimeSurvey DSN password must match the original ron SSH password"
+          dollar = chr(36)
+          assert f"ron:AdmiDi0_pA{dollar * 4}w0rd" in dockerfile, "Dockerfile must preserve two literal dollar signs after builder expansion"
+          assert f"'password' => 'AdmiDi0_pA{dollar * 2}w0rd'" in survey_config, "LimeSurvey DB password must match the original ron SSH password"
+          assert f"password=AdmiDi0_pA{dollar * 2}w0rd" in survey_config, "LimeSurvey DSN password must match the original ron SSH password"
           PY
 
       - name: Build the real single-container target
