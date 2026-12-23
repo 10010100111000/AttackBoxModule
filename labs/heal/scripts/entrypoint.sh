@@ -8,8 +8,8 @@ log() {
 }
 
 DB_CONFIG=/var/www/limesurvey/application/config/config.php
-DB_PASSWORD="$(php -r '$config = require $argv[1]; echo $config["components"]["db"]["password"];' "$DB_CONFIG")"
-DB_USER="$(php -r '$config = require $argv[1]; echo $config["components"]["db"]["username"];' "$DB_CONFIG")"
+DB_PASSWORD="$(php -r 'define("BASEPATH", true); $config = require $argv[1]; echo $config["components"]["db"]["password"];' "$DB_CONFIG")"
+DB_USER="$(php -r 'define("BASEPATH", true); $config = require $argv[1]; echo $config["components"]["db"]["username"];' "$DB_CONFIG")"
 
 if [[ -z "$DB_PASSWORD" || -z "$DB_USER" ]]; then
     log "LimeSurvey database credentials are missing from its active configuration"
