@@ -34,6 +34,7 @@ jobs:
           python3 scripts/validate_lab_image_catalog.py
           python3 labs/pandora/scripts/generate_release.py --version 0.1.0 --check
           python3 labs/pandora/tests/flag_consistency.py
+          python3 labs/pandora/tests/challenge_contract_check.py
           bash -n labs/pandora/scripts/entrypoint.sh
           bash -n labs/pandora/scripts/healthcheck.sh
           bash -n labs/pandora/tests/foundation_smoke.sh
