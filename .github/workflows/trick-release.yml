@@ -13,7 +13,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: trick-release-\${{ inputs.version }}
+  group: trick-release-${{ inputs.version }}
   cancel-in-progress: false
 
 jobs:
@@ -22,11 +22,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: \${{ github.ref_name }}
+          ref: ${{ github.ref_name }}
           fetch-depth: 0
       - name: Generate or reuse four versioned Flags
         env:
-          VERSION: \${{ inputs.version }}
+          VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
           python3 scripts/generate_trick_release.py --version "$VERSION"
@@ -42,8 +42,8 @@ jobs:
           PY
       - name: Commit generated image seeds, manifest and Challenge answers
         env:
-          VERSION: \${{ inputs.version }}
-          BRANCH: \${{ github.ref_name }}
+          VERSION: ${{ inputs.version }}
+          BRANCH: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
