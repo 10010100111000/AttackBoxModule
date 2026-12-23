@@ -915,7 +915,7 @@ GPO 变更可能影响整个域树中的用户和计算机，因此应将创建�
 | Creator Owner（创建者所有者） | Edit settings, delete, modify security（编辑设置、删除、修改安全性） |
 | SYSTEM（本地系统） | Edit settings, delete, modify security（编辑设置、删除、修改安全性） |
 
-这里的 **Creator Owner** 是 ACL 中的特殊安全主体，用于把对象所有者权限授予实际创建该 GPO 的用户；它不是 **Group Policy Creator Owners** 组。后者是一个按域管理的安全组，成员获得创建 GPO 的权限；非管理员成员创建 GPO 后，创建者本人会成为该 GPO 的 Creator Owner，只能因此管理自己创建的 GPO，并不会自动获得其他 GPO 的编辑权限。Group Policy Creator Owners 组也不会因为其成员身份而自动获得站点、域或 OU 上的 Link GPOs 权限。
+这里的 **Creator Owner** 是 ACL 中的特殊安全主体，用于把对象所有者权限授予实际创建该 GPO 的用户；它不是 **Group Policy Creator Owners** 组。后者是一个按域管理的安全组，成员获得创建 GPO 的权限。非管理员成员创建 GPO 时，Creator Owner ACE 会解析为创建者本人的 SID；即使该用户之后离开 Group Policy Creator Owners 组，仍保留自己创建的 GPO 的编辑权限。该权限不会扩展到其他 GPO。Group Policy Creator Owners 组也不会因为成员身份而自动获得站点、域或 OU 上的 `Link GPOs` 权限。
 
 还要注意，默认 ACL 中 Authenticated Users 的 Read 与 Apply 权限意味着管理员账户也会通过该组获得应用权限。若组织希望排除专用管理账户的用户策略，可以针对明确的管理账户安全组调整 Apply Group Policy 权限；不要把 Creator Owner 特殊主体与 Group Policy Creator Owners 组混为一谈，也不要随意对通用管理员组设置拒绝权限，因为显式 Deny 会覆盖其他允许 ACE。
 
