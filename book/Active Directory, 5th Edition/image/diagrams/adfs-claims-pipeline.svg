@@ -24,6 +24,8 @@
 <text x="655" y="230" text-anchor="middle" font-size="16">决定是否允许签发令牌</text>
 <text x="655" y="251" text-anchor="middle" font-size="15" fill="#52667a">Relying Party Trust</text>
 <path d="M780 200H818" stroke="#a97730" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arr)"/>
+<path d="M365 270V288H945V270" fill="none" stroke="#398267" stroke-width="2" marker-end="url(#arr)"/>
+<text x="655" y="307" text-anchor="middle" font-size="15" fill="#398267">接受转换输出直接作为发行转换规则的输入</text>
 <rect x="820" y="130" width="250" height="140" rx="12" fill="#f1ebf8" stroke="#8063a8" stroke-width="2"/>
 <text x="945" y="168" text-anchor="middle" font-size="20" font-weight="700">Issuance Transform</text>
 <text x="945" y="195" text-anchor="middle" font-size="18" font-weight="700">Rules</text>
