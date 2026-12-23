@@ -77,12 +77,18 @@ def main():
 
     homepage = requests.get("http://127.0.0.1/", headers={"Host": "heal.ttp"}, timeout=20)
     api = requests.get("http://127.0.0.1/", headers={"Host": "api.heal.ttp"}, timeout=20)
-    survey = requests.get("http://127.0.0.1/", headers={"Host": "take-survey.heal.ttp"}, timeout=30)
+    survey_session = requests.Session()
+    survey = survey_session.get("http://127.0.0.1/", headers={"Host": "take-survey.heal.ttp"}, timeout=30)
     require(homepage.status_code == 200 and "Fast Resume Builder" in homepage.text, "Frontend HTTP host failed")
     require(api.status_code == 200 and "Rails version" in api.text, "Rails API HTTP host failed")
     require(survey.status_code == 200 and "LimeSurvey" in survey.text, "LimeSurvey HTTP host failed")
-    require("YII_CSRF_TOKEN" in survey.cookies and any(name.startswith("LS-") for name in survey.cookies),
-            "LimeSurvey did not issue its original session and CSRF cookies")
+    survey_cookie_names = set(survey_session.cookies.keys())
+    require(
+        "YII_CSRF_TOKEN" in survey_cookie_names
+        and any(name.startswith("LS-") for name in survey_cookie_names),
+        "LimeSurvey did not retain its original session and CSRF cookies across redirects: "
+        + repr(sorted(survey_cookie_names)),
+    )
     authdb_active = run(
         "docker", "exec", CONTAINER, "runuser", "-u", "postgres", "--", "psql", "-XAt",
         "-d", "survey", "-c",
