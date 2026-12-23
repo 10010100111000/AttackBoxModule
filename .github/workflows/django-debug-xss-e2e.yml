@@ -31,7 +31,7 @@ permissions:
 
 # Serialize release reads and target tests; no parallel Flag or image state changes.
 concurrency:
-  group: django-debug-xss-e2e
+  group: django-debug-xss-e2e-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
