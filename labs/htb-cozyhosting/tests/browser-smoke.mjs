@@ -85,6 +85,10 @@ try {
   assert.equal(await addHostPage.locator("#username").isVisible(), true);
   await admin.screenshot({ path: path.join(artifacts, "admin-desktop.png"), fullPage: true });
   await addHostPage.screenshot({ path: path.join(artifacts, "addhost-desktop.png"), fullPage: true });
+  const logoutResponse = await admin.request.get(baseURL + "/logout");
+  assert.equal(logoutResponse.status(), 302, "GET /logout must redirect after invalidating the session");
+  const afterLogout = await admin.request.get(baseURL + "/admin");
+  assert.equal(afterLogout.status(), 401, "GET /logout must invalidate the authenticated session");
   await adminContext.close();
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
