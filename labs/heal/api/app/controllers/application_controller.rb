@@ -14,7 +14,7 @@ class ApplicationController < ActionController::API
     ).first
     @current_user = User.find(decoded.fetch("user_id"))
   rescue JWT::DecodeError, ActiveRecord::RecordNotFound, KeyError, NoMethodError
-    render json: { errors: "Unauthorized" }, status: :unauthorized
+    render json: { errors: "Invalid token" }, status: :unauthorized
   end
 
   def encode_token(user)

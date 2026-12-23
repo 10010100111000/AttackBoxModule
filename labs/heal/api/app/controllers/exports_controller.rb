@@ -32,6 +32,10 @@ class ExportsController < ApplicationController
 
     filepath = Rails.root.join("private", "exports", params[:filename])
     send_file filepath, disposition: "attachment"
+  rescue ActionController::MissingFile
+    render json: { errors: "File not found" }, status: :not_found
+  rescue StandardError => error
+    render json: { errors: "Error downloading file: #{error.message}" }, status: :internal_server_error
   end
 
   private

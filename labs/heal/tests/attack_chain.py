@@ -174,6 +174,28 @@ def main() -> None:
     require(signup.status_code == 201, "Normal account registration failed")
     auth = {"Authorization": "Bearer " + signup.json()["token"]}
 
+    unauthenticated_download = app.get(
+        API + "/download",
+        params={"filename": "/etc/passwd"},
+        timeout=20,
+    )
+    require(
+        unauthenticated_download.status_code == 401
+        and unauthenticated_download.json().get("errors") == "Invalid token",
+        "Unauthenticated Rails download did not return the original Invalid token response",
+    )
+    missing_export = app.get(
+        API + "/download",
+        params={"filename": "missing-heal-e2e-export.pdf"},
+        headers=auth,
+        timeout=20,
+    )
+    require(
+        missing_export.status_code == 404
+        and missing_export.json().get("errors") == "File not found",
+        "Missing resume export did not return the original JSON 404 response",
+    )
+
     package_disclosure = app.get(
         API + "/download",
         params={"filename": "/home/ralph/resume-builder/package.json"},
