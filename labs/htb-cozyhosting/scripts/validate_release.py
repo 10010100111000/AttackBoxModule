@@ -36,7 +36,13 @@ def main() -> None:
 
     seed = (ROOT / "scripts" / "seed.sql").read_text(encoding="utf-8")
     if flags["web"] not in seed:
-        raise SystemExit("Web Flag is missing from the protected host maintenance record")
+        raise SystemExit("Web Flag is missing from the protected maintenance note")
+    if "CREATE TYPE role AS ENUM ('User', 'Admin')" not in seed:
+        raise SystemExit("users.role must use the original PostgreSQL role enum")
+    if "REFERENCES users(name)" not in seed:
+        raise SystemExit("hosts.username must reference users.name")
+    if "'localhost'," not in seed or "'kanderson'," not in seed:
+        raise SystemExit("the seeded maintenance record must use original form defaults")
 
     repo = ROOT.parents[1]
     expected_challenges = {
@@ -72,7 +78,14 @@ def main() -> None:
         if required not in app_source:
             raise SystemExit(f"original-compatible Sessions endpoint is missing required behavior: {required}")
 
+    if '@GetMapping("/addhost")' in app_source or '@PostMapping("/addhost")' in app_source:
+        raise SystemExit("unsupported /addhost route must not be present")
+    if (ROOT / "src/main/resources/templates/addhost.html").exists():
+        raise SystemExit("unsupported Add Host page must not be present")
+
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    if "--uid 1003 --gid 1003" not in dockerfile:
+        raise SystemExit("josh must retain the original UID/GID 1003")
     if "EXPOSE 5432" in dockerfile or "EXPOSE 8080" in dockerfile:
         raise SystemExit("PostgreSQL and the Spring Boot backend must remain loopback-only")
     if "manchesterunited" in dockerfile:
