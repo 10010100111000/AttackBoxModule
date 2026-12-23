@@ -48,8 +48,8 @@ grep -q 'ServerName stats.topology.ttp' /etc/apache2/sites-enabled/topology.conf
 grep -q 'AuthName "Under construction"' /var/www/dev/.htaccess
 grep -q '<Directory /var/www/stats/files>' /etc/apache2/sites-enabled/topology.conf
 grep -Fxq '* * * * * root /opt/gnuplot/getdata.sh' /etc/cron.d/topology
-grep -Fxq '* * * * * root find "/opt/gnuplot" -name "*.plt" -exec gnuplot {} \\;' /etc/cron.d/topology
-grep -Fxq '*/10 * * * * root find "/opt/gnuplot" -name "*.plt" -mmin +5 -mmin -300 -exec /usr/bin/rm -rf {} \\;' /etc/cron.d/topology
+grep -Fxq '* * * * * root find "/opt/gnuplot" -name "*.plt" -exec gnuplot {} \;' /etc/cron.d/topology
+grep -Fxq '*/10 * * * * root find "/opt/gnuplot" -name "*.plt" -mmin +5 -mmin -300 -exec /usr/bin/rm -rf {} \;' /etc/cron.d/topology
 
 # Exercise the original cleanup window: older than five minutes, but younger than 300.
 cleanup_expired=/opt/gnuplot/ttp-cleanup-expired.plt
@@ -58,13 +58,13 @@ cleanup_ancient=/opt/gnuplot/ttp-cleanup-ancient.plt
 cleanup_files=("$cleanup_expired" "$cleanup_fresh" "$cleanup_ancient")
 cleanup() { rm -f "${cleanup_files[@]}"; }
 trap cleanup EXIT
-printf '# cleanup boundary test\\n' > "$cleanup_expired"
-printf '# cleanup boundary test\\n' > "$cleanup_fresh"
-printf '# cleanup boundary test\\n' > "$cleanup_ancient"
+printf '# cleanup boundary test\n' > "$cleanup_expired"
+printf '# cleanup boundary test\n' > "$cleanup_fresh"
+printf '# cleanup boundary test\n' > "$cleanup_ancient"
 touch -d '10 minutes ago' "$cleanup_expired"
 touch -d '2 minutes ago' "$cleanup_fresh"
 touch -d '310 minutes ago' "$cleanup_ancient"
-find "/opt/gnuplot" -name "*.plt" -mmin +5 -mmin -300 -exec /usr/bin/rm -rf {} \\;
+find "/opt/gnuplot" -name "*.plt" -mmin +5 -mmin -300 -exec /usr/bin/rm -rf {} \;
 test ! -e "$cleanup_expired"
 test -e "$cleanup_fresh"
 test -e "$cleanup_ancient"
