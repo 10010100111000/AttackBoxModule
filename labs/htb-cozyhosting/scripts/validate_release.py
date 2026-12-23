@@ -111,6 +111,13 @@ def main() -> None:
             raise SystemExit(f"original Cozy Cloud dashboard behavior is missing: {required}")
     if not (ROOT / "src/main/resources/static/assets/vendor/echarts/echarts.min.js").is_file():
         raise SystemExit("the original Running software ECharts dependency is missing")
+    for asset in (
+        "favicon.png", "logo.png", "hero-bg.png", "hero-img.png", "footer-bg.png",
+        "profile-img.jpg", "values-1.png", "values-2.png", "values-3.png",
+        "pricing-free.png", "pricing-starter.png", "pricing-business.png", "pricing-ultimate.png",
+    ):
+        if not (ROOT / "src/main/resources/static/assets/img" / asset).is_file():
+            raise SystemExit(f"original Cozy Hosting image asset is missing: {asset}")
     if 'class="admin-footer"' not in dashboard or 'class="back-to-top"' not in dashboard:
         raise SystemExit("the Cozy Cloud dashboard footer or back-to-top control is missing")
     if not (ROOT / "src/main/resources/static/js/cozy-ui.js").is_file():
