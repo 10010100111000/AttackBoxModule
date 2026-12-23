@@ -80,10 +80,10 @@ def main() -> None:
 
     if 'addViewController("/addhost")' not in app_source:
         raise SystemExit("the original /addhost view mapping is missing")
-    if not (ROOT / "src/main/resources/templates/addhost.html").is_file():
-        raise SystemExit("the original /addhost view template is missing")
+    if (ROOT / "src/main/resources/templates/addhost.html").exists():
+        raise SystemExit("do not invent an Add Host page: the original JAR contains only index, login and admin templates")
     if '@PostMapping("/addhost")' in app_source:
-        raise SystemExit("/addhost must remain a view route; maintenance is handled by /executessh")
+        raise SystemExit("/addhost is not a host-registration API; maintenance is handled by /executessh")
     if '@GetMapping("/logout")' not in app_source or 'session.invalidate()' not in app_source:
         raise SystemExit("GET /logout must invalidate the current session")
     if "ResponseEntity.noContent().build()" not in app_source:
