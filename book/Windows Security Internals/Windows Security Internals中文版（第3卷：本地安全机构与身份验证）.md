@@ -6552,7 +6552,7 @@ Windows Kerberos 提供专门的委派机制。委派是否成立与客户端凭
 2. 无约束委派（Unconstrained Delegation）：采用转发用户 TGT 凭据的机制，后端目标不受传统约束委派 SPN 列表限制，但仍受票据、用户与域策略限制。
 3. 约束委派（Constrained Delegation）：传统模型通过指定后端服务范围约束委派，是否允许协议转换还取决于相关配置。
 
-下面将分别介绍这两种委派类型的工作方式和区别。接下来的示例会修改 Active Directory 中的委派设置，因此必须使用在域控制器上具有 `SeEnableDelegationPrivilege` 特权的账户执行。通常只有管理员拥有该特权，所以这些示例应以域管理员身份运行。
+下面分别介绍这些委派类型的工作方式和区别。修改传统委派设置时，请求者必须在处理 LDAP 请求的域控制器上具有 `SeEnableDelegationPrivilege`，并且对目标账户的相关属性具有写入权限。域管理员默认拥有这些权限；通过委派同时获得用户权利和对象写入权限的管理账户也可以执行。`SeEnableDelegationPrivilege` 不会代替对象 DACL。RBCD 则通过修改资源账户上的 `msDS-AllowedToActOnBehalfOfOtherIdentity` 安全描述符配置，所需权限应按该属性的目录访问控制规则判断。
 
 #### 不受约束的委派
 
@@ -6729,49 +6729,25 @@ msDS-AllowedToDelegateTo
 
 ##### 协议转换委派
 
-并非所有环境都能使用端到端的 Kerberos 身份验证。例如，用户可能从公共网络访问 HTTP 服务，无法直接连接 KDC 获取服务票据。这种情况下可以采用允许协议转换的约束委派。S4U2self（Service for User to Self）提供前端获取面向自身、包含用户授权数据的票据的机制；完整的后端委派还涉及 S4U2proxy 以及适用委派策略。因此，协议转换不能简单等同于 S4U2self。
+并非所有环境都能使用端到端的 Kerberos 身份验证。例如，用户可能从公共网络访问 HTTP 服务，无法直接向 KDC 请求服务票据。这种情况下，前端可以先使用表单登录、客户端证书或 NTLM 等方式验证用户，再通过 S4U2Self 取得一张面向自身、表达该用户身份的 Kerberos 服务票据。协议转换委派的完整后端访问还需要 S4U2Proxy 和相应委派策略；S4U2Self 本身不等于后端委派。
 
-协议转换委派允许前端 HTTP 服务先使用自身支持的身份验证机制验证用户，再根据已验证的用户身份向 Kerberos KDC 请求服务票据。这样，服务就可以使用用户的域身份访问后端数据库，而不要求用户直接使用 Kerberos。
+S4U2Self 是一次由前端服务发起、与 KDC 进行的 TGS 交换。服务使用自己的 TGT 证明服务身份，并在请求中指定已经通过第一跳身份验证的用户。KDC 返回面向该服务自身的服务票据，其中客户端主体和 PAC 对应被代表的用户。服务可以解密该票据并读取用户授权数据，以便在本机执行访问控制判断。S4U2Self 票据是 Kerberos 凭据，不是 Windows 访问令牌，也不会仅因票据签发而自动创建本机登录会话。
 
-图 14-10 展示了使用协议转换的受约束委派流程。
+图 14-10 展示了协议转换委派的主要流程。
 
 ![img](./image/03.PART%20III%20THE%20LOCAL%20SECURITY%20AUTHORITY%20AND%20AUTHENTICATION/Figure14-10.webp)
 
 图 14-10：使用协议转换的受约束委派概览
 
-首先，用户向 HTTP 服务发出请求并提供身份验证凭据❶。这些凭据不必与 Kerberos 凭据相同；服务可以使用任何适合的身份验证协议，例如基本 HTTP 身份验证。HTTP 服务将已验证的用户映射到一个域账户，然后使用该账户的信息向 TGS 请求一张面向自身的服务票据❷。
+首先，用户向 HTTP 服务发出请求并提供身份验证凭据❶。HTTP 服务必须先独立验证这些凭据，再将已验证的用户映射到域账户。随后，前端使用自己的 TGT 向 KDC 发起 S4U2Self 请求，取得面向自身、包含该用户授权数据的服务票据❷。该票据供前端本机使用，并可作为后续 S4U2Proxy 的证据票据。
 
-TGS 会收集目标用户的详细信息，例如组成员身份，并将这些信息写入 PAC，再把服务票据返回给 HTTP 服务。由于这张票据是发给服务自身的，LSA 可以解密它、提取 PAC，并据此创建 Token 对象。
+如果应用还需要本机 Windows 访问令牌，可以通过 LSA 的 S4U 登录路径创建登录会话。调用 `LsaLogonUser` 时使用 Kerberos 身份验证包和 `KERB_S4U_LOGON` 结构；调用者必须是域账户（域成员计算机上的 `LOCAL_SYSTEM` 也符合这一条件），并且必须能够读取被代表用户的组成员信息。若调用者请求模拟令牌，还必须在本机启用 `SeTcbPrivilege`；没有该特权时，LSA 返回身份级别令牌。`SeTcbPrivilege` 控制的是本机 LSA 是否允许调用者取得模拟令牌，不控制 KDC 是否签发可转发的 S4U2Self 票据。
 
-S4U2self 使服务能够取得供自身使用的用户授权信息，但面向该服务的票据并不是可以直接交给其他服务的通用凭据。Windows 通过 LSA 的调用权限、令牌类型及模拟级别等机制约束本地身份操作。不能由此推导出普通服务有权创建任意完整访问令牌，也不能将本地授权与后端委派混同。
-
-不过，与本地合成的令牌不同，LSA 还持有 S4U2self 服务票据的副本。如果服务账户配置了委派，就可以将该票据与 S4U2proxy 结合使用，为允许的后端服务请求服务票据❸。之后，服务可以将新票据放入 AP-REQ 中，并用它向数据库服务进行身份验证❹。
-
-要配置这种协议转换委派，需要设置 `msDS-AllowedToDelegateTo` 中的允许 SPN 列表，并将用户账户控制标志 `TrustedToAuthForDelegation` 设为 `TRUE`。前面已经介绍过如何修改允许的 SPN。下面的命令用于设置 `TrustedToAuthForDelegation` 标志：
-
-~~~
-PS> Set-ADAccountControl -Identity alice -TrustedToAuthForDelegation $true
-~~~
-
-可以使用 `Get-ADUser` 或 `Get-ADComputer` 查询该标志，如代码清单 14-23 所示。
-
-~~~
-PS> Get-ADUser -Identity alice -Properties TrustedToAuthForDelegation |
-Select-Object -Property TrustedToAuthForDelegation
-TrustedToAuthForDelegation
---------------------------
-                      True
-~~~
-
-*代码清单 14-23：查询 TrustedToAuthForDelegation 标志*
-
-请注意，这里并没有检查是否可以请求最初的 S4U2self 票据。正如前面所述，S4U2self 本身只涉及本地系统安全。如果没有配置 S4U2proxy，计算机就不能在网络请求中使用这些凭据。实际上，即使没有连接到企业网络，Windows 用户也可以通过 `LsaLogonUser` 或 PowerShell 的 `Get-NtToken` 命令请求 S4U 令牌。
-
-代码清单 14-24 展示了当前以 *alice* 身份运行时，如何尝试为另一个用户请求令牌。
+代码清单 14-24 展示了当前以服务账户 *svc_web* 运行时，如何通过 LSA 为用户 *bob* 请求 S4U 令牌。
 
 ~~~
 PS> Show-NtTokenEffective
-MINERAL\alice
+MINERAL\svc_web
 
 ❶ PS> $token = Get-NtToken -S4U -User bob -Domain MINERAL
 PS> Format-NtToken $token
@@ -6785,11 +6761,15 @@ Type       : Impersonation
 --snip--
 ~~~
 
-*代码清单 14-24：以普通用户身份请求 S4U2self 令牌*
+*代码清单 14-24：以普通服务账户请求 S4U 登录令牌*
 
-这里使用带有 `S4U` 参数的 `Get-NtToken` 命令为 *bob* 请求令牌❶。整个过程不需要提供密码。格式化令牌后，可以确认它代表的是 *bob*❷。
+这里使用带有 `S4U` 参数的 `Get-NtToken` 命令为 *bob* 请求令牌❶。该调用不需要提供 *bob* 的密码。格式化令牌后，可以确认它代表的是 *bob*❷。示例中的模拟级别为 `Identification`❸，说明令牌可用于查询身份和执行相应的身份检查，但不能用于代表该用户访问受保护资源。
 
-如果 LSA 不将这种令牌限制为 Identification 模拟级别，就会造成严重的本地安全问题。Identification 级别的令牌只能用于查询身份信息，不能代表该用户访问受保护资源❸。要获得 Impersonation 级别的令牌，需要启用 `SeTcbPrivilege`；默认情况下，只有本地 *SYSTEM* 账户拥有该特权。因此，通常会在 SYSTEM 使用的计算机账户上配置 `TrustedToAuthForDelegation`，使其能够以 Impersonation 级别使用 S4U2self 令牌，并让 LSA 继续查询 S4U2proxy 票据。
+若服务需要使用该令牌模拟用户访问本机资源，调用 `LsaLogonUser` 的服务账户必须在本机拥有 `SeTcbPrivilege`，并请求模拟令牌。该权限属于本机安全策略；默认情况下通常授予 `LOCAL_SYSTEM`。这项本机特权与域账户的 `TrustedToAuthForDelegation` 标志是两个独立控制点。
+
+`TrustedToAuthForDelegation` 对应 `userAccountControl` 中的 `TRUSTED_TO_AUTH_FOR_DELEGATION`（`0x01000000`）。它控制 KDC 是否在该服务的 S4U2Self 服务票据中设置 `FORWARDABLE` 标志。传统 KCD 使用 S4U2Self 进行协议转换时，需要可转发的证据票据，因此前端服务账户必须启用该标志。它不会授予服务本机的 `SeTcbPrivilege`，也不会单独创建模拟令牌。如果服务以 `LOCAL_SYSTEM` 运行，Kerberos 网络身份通常是域成员计算机账户；此时应在对应计算机账户上配置该 UAC 标志，而不是把它设置在无关的最终用户账户上。
+
+S4U2Self 的请求还包含用于声明目标用户身份的 padata。当前 MS-SFU 规范定义 `PA-S4U-X509-USER`（类型 130）和旧式 `PA-FOR-USER`（类型 129）。MS-SFU 26.0 的客户端行为说明了 `PhaseOutOldStyleS4U`：该设置为 TRUE 时，客户端只发送 `PA-S4U-X509-USER`；CVE-2026-20849 更新改变了 Windows 客户端的旧式请求处理。padata 的编码、校验和及跨 Realm Referral 细节见《Active Directory》第2卷第10章；这些客户端编码选择不改变本节介绍的 `FORWARDABLE`、本机令牌和委派授权边界。
 
 ##### 基于资源的委派
 
