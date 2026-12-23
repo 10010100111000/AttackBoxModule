@@ -101,7 +101,7 @@ Do not describe reconstructed package revisions as original host facts when the 
 | User and Root file permissions | Dockerfile; flags/user.txt; flags/root.txt | Docker workflow checks mode 0400; later player-path Flag checks | Pending build; Flag path blocked |
 | jjs is genuine OpenJDK 11 binary, root:admin, mode 6754 | Dockerfile; OpenJDK 11.0.19+7~us1-0ubuntu1~18.04.1 | Docker workflow checks 10320-byte executable, owner/group/mode; actual privileged file read and root SSH path only after G3.5 | Pending build; exploit blocked |
 
-- SUID/SGID acceptance is not inferred from the file mode alone. `tests/jjs-identity.js` launches `/usr/bin/id` from the actual Nashorn process and reports effective/real UID and GID; the Docker build and runtime workflow require `euid=0`, `ruid=1000`, `egid=1001`, `rgid=1000`. This is a component identity check, not the final jjs-to-root-Flag E2E.
+- SUID/SGID acceptance is not inferred from the file mode alone. `tests/jjs-identity.js` launches `/usr/bin/id` from the actual Nashorn process and reports effective/real UID and GID; the Docker build and runtime workflow run the probe as `admin` (the actual post-`su` actor) and require `euid=0`, `ruid=4000000000`, `egid=1001`, `rgid=1001`. Running it as `mango` is intentionally rejected because that account is not a member of `admin` and cannot execute the group-only binary. This is a component identity check, not the final jjs-to-root-Flag E2E.
 
 ### Known reconstruction differences
 
