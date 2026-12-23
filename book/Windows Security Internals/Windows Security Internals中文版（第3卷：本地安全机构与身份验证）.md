@@ -4733,7 +4733,7 @@ PS> New-ItemProperty -Name "LocalAccountTokenFilterPolicy" -Value 1
 
 #### 加密派生过程
 
-NTLM过程绝不会在网络中以明文形式泄露用户的密码。即便如此，NTLM仍使用密码的值来派生最终的NT响应和MIC。让我们使用PowerShell来逐步演示这一加密派生过程，并生成NT响应和MIC。要执行派生，我们需要用户的密码，以及CHALLENGE和AUTHENTICATE认证令牌。
+在正常的 NTLMv2 交换中，客户端不会把明文密码或 NT 哈希直接发送给服务器；它发送的是由账户凭据、服务器质询和客户端随机数共同计算出的响应。不过，这并不意味着捕获响应没有风险：攻击者可以离线猜测密码并重新计算响应进行比对；如果取得 NT 哈希，也可能将其作为可复用的认证材料用于特定的传递哈希攻击。下面使用 PowerShell 分步计算 NTLMv2 响应和 MIC。需要准备账户密码，以及 CHALLENGE 和 AUTHENTICATE 认证令牌。
 
 我们还需要一个函数来计算一组字节的MD5 HMAC。MD5 HMAC是一种带密钥的加密哈希算法，常用于对数据进行签名，以便验证其完整性。我们将在派生过程中多次使用此函数，该函数定义在代码清单 13-6中。
 
@@ -4754,9 +4754,9 @@ PS> function Get-Md5Hmac {
 
 *代码清单 13-6：定义Get-Md5Hmac函数*
 
-该函数很简单：它创建.NET类HMACMD5，向其传递一个密钥❶，然后对数据调用ComputeHash ❷。如果数据是字符串，则首先将其转换为Unicode编码的字节数组。
+该函数创建 .NET 的 `HMACMD5` 对象，并以指定密钥计算数据的 HMAC❶❷。如果输入是字符串，则先通过 `.NET Encoding.Unicode` 转换为字节数组。这里的 `Unicode` 指 Windows/.NET 使用的 UTF-16 little-endian 编码，而不是 UTF-8；NTLM 规范中的 `UNICODE()` 也采用相应的 UTF-16LE 字节表示。
 
-我们定义的下一个函数计算*NT单向函数版本2（NTOWFv2）*，如代码清单 13-7所示。此函数将用户名、域和密码转换为16字节的密钥以供进一步使用。
+下一个函数计算 NT 单向函数版本 2（NTOWFv2），如代码清单 13-7 所示。它将密码、用户名和域名转换为 16 字节的响应密钥 `ResponseKeyNT`，后续 NTProofStr 的计算会使用该密钥。
 
 ```
 PS> function Get-NtOwfv2 {
@@ -4778,9 +4778,7 @@ PS> $key | Out-HexDump
 
 *代码清单 13-7：定义NT单向函数*
 
-首先，请注意系统使用MD4算法对密码进行哈希处理❶。如前所述，SAM数据库存储这些MD4哈希，以便LSA无需存储其明文版本。
-
-我们将密码的MD4哈希作为密钥提供给Get-Md5Hmac函数，然后使用此函数对转换为大写字母的用户名与域名的连接进行哈希处理❷。在本例中，这些值为user和GRAPHITE，因此我们哈希字符串USERGRAPHITE。
+首先，代码对密码的 UTF-16LE 字节计算 MD4，得到 NT OWF（通常称为 NT 哈希）❶。它不是对 UTF-8 密码文本直接计算 MD4。NTLMv2 随后以该 NT OWF 作为 HMAC-MD5 的密钥，对 `Uppercase(User) || UserDom` 的 UTF-16LE 字节计算 HMAC❷，得到 `ResponseKeyNT`。注意，规范只要求将用户名转换为大写，域名按 `UserDom` 提供的值参与拼接；不要把“用户名和域名都转大写”当作算法步骤。本例中用户名为 `user`、域名为 `GRAPHITE`，所以输入文本为 `USERGRAPHITE`。
 
 要执行此操作，我们调用刚刚定义的Get-NtOwfv2函数，使用AUTHENTICATE令牌中的用户名和域❸，这些值存储在$authToken变量中。该函数生成一个16字节的密钥❹。
 
@@ -4807,9 +4805,13 @@ PS> $proof | Out-HexDump
 
 *代码清单 13-8：计算NtProofStr值*
 
-我们使用NTOWFv2密钥以及CHALLENGE和AUTHENTICATE令牌来执行NT响应的计算。首先，我们将CHALLENGE令牌中的8字节服务器质询与AUTHENTICATE令牌中的NtChallengeResponse（减去提供的16字节NT响应）连接起来❶。然后，我们使用Get-Md5Hmac函数计算NT值，以NTOWFv2作为密钥❷。结果❸应与代码清单 13-4中的NT响应值匹配（如果您使用了实际密码而不是清单中使用的pwd占位符）。
+现在使用 `ResponseKeyNT` 计算 NTLMv2 响应。AUTHENTICATE_MESSAGE 中的 `NtChallengeResponse` 由两部分组成：开头 16 字节是 `NTProofStr`，后续字节是 `NTLMv2_CLIENT_CHALLENGE` 结构❶。代码将 CHALLENGE_MESSAGE 的 8 字节 `ServerChallenge` 与这段客户端挑战结构拼接，再以 `ResponseKeyNT` 作为 HMAC-MD5 密钥计算 `NTProofStr`❷。
 
-服务器现在可以通过检查两个NT响应值是否匹配来验证客户端是否拥有用户的正确密码。然而，我们仍然需要验证消息是否以某种方式被篡改，因此我们需要计算MIC。我们在代码清单 13-9中定义执行此操作的函数。
+客户端挑战结构不是任意填充数据。它包含响应版本、保留字段、时间戳、客户端生成的 8 字节随机数，以及服务器在 TargetInfo 中提供并由客户端回送的 AV_PAIR 列表。时间戳和客户端随机数使响应与本次挑战关联；AV_PAIR 则可携带计算机/域名、目标 SPN 和通道绑定等信息。`NTProofStr` 是对这些输入的完整性证明，不是单独的 NT 哈希。
+
+服务器或域控制器会根据账户的 `ResponseKeyNT` 和收到的挑战数据重新计算 `NTProofStr`，并与客户端响应的前 16 字节比较；域账户的验证通常由域控制器完成。验证成功后，域控制器还会返回 `SessionBaseKey`，供目标服务器建立后续安全上下文。参见 [MS-NLMP：NTLM v2 Authentication](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/5e550938-91d4-459f-b67d-75d70009e3f3)。
+
+响应验证与消息完整性保护是两个不同步骤。`NTProofStr` 用于证明客户端掌握相应凭据并绑定本次质询；MIC 则保护 NEGOTIATE、CHALLENGE 和 AUTHENTICATE 三条握手消息免遭篡改。下面通过代码清单 13-9 计算 MIC。
 
 ```
 PS> function Get-Mic {
@@ -4821,12 +4823,12 @@ PS> function Get-Mic {
         $AuthToken
     )
 
-  ❶ $session_key = Get-Md5Hmac -Key $Key -Data $Proof
+  ❶ $session_base_key = Get-Md5Hmac -Key $Key -Data $Proof
 
     $auth_data = $AuthToken.ToArray()
   ❷ [array]::Clear($auth_data, $AuthToken.MessageIntegrityCodeOffset, 16)
   ❸ $data = $NegToken.ToArray() + $ChallengeToken.ToArray() + $auth_data
-  ❹ Get-Md5Hmac -Key $session_key -Data $data
+  ❹ Get-Md5Hmac -Key $session_base_key -Data $data
 }
 PS> $mic = Get-Mic -Key $key -Proof $proof -NegToken $NegToken
 -ChallengeToken $ChallengeToken -AuthToken $AuthToken
@@ -4836,11 +4838,13 @@ PS> $mic | Out-HexDump
 
 *代码清单 13-9：计算消息完整性代码*
 
-Get-Mic 函数接受五个参数：NTOWFv2 密钥、NT 响应以及客户端与服务器之间传输的所有三个令牌。首要任务是再次使用 Get-Md5Hmac 计算会话密钥 ❶。我们使用 NTOWFv2 密钥进行此 HMAC 操作，并将 NT 响应作为数据提供。接下来，我们将 AUTHENTICATE 令牌中的 MIC 字段清零 ❷，然后拼接这些令牌 ❸。我们将会话密钥和拼接后的令牌传递给 Get-Md5Hmac 以生成 MIC ❹。MIC 的值 ❺ 应与 代码清单 13-4 中生成的值匹配。
+`Get-Mic` 接受 `ResponseKeyNT`、`NTProofStr` 和三条握手消息。第一步计算 `SessionBaseKey = HMAC-MD5(ResponseKeyNT, NTProofStr)`❶。随后将 AUTHENTICATE_MESSAGE 中的 16 字节 MIC 字段清零❷，再按原始字节顺序拼接 NEGOTIATE_MESSAGE、CHALLENGE_MESSAGE 和 AUTHENTICATE_MESSAGE❸。最后以 `SessionBaseKey` 计算 HMAC-MD5，得到 MIC❹❺。
+
+这里的变量命名很重要：`SessionBaseKey` 不是明文密码，也不是 NT 哈希；它是通过本次 NTLMv2 响应派生的 128 位会话基础密钥。对于 NTLMv2，`KeyExchangeKey` 等于 `SessionBaseKey`。如果没有协商密钥交换，`ExportedSessionKey` 就使用该密钥；如果协商了 `KEY_EXCH` 且同时启用了签名或密封，则会另外生成随机 `ExportedSessionKey`，再用 `KeyExchangeKey` 保护它。下一节的代码清单 13-15 会补上这一分支。
 
 #### 传递认证
 
-NTLM 采用质询—响应模型。客户端需要具备能够生成相应响应的账户凭据信息，而验证方需要掌握该账户的验证信息或能够请求权威认证机构执行验证。对于独立计算机的本地账户，目标计算机通常依据本机 SAM 中的账户信息完成验证。
+NTLM 采用质询—响应模型。客户端需要具备能够生成相应响应的账户凭据信息；验证方则需要掌握该账户的验证信息，或能够请求权威认证机构执行验证。对于独立计算机上的本地账户，目标计算机通常依据本机 SAM 中保存的账户验证材料完成验证。
 
 域成员服务器通常不保存全部域用户的密码验证信息，因此可以利用域控制器的 Netlogon 服务完成传递认证（Pass-through Authentication）。图 13-2 展示了客户端、目标服务器与域控制器参与的域账户 NTLM 认证过程。
 
@@ -4850,9 +4854,9 @@ NTLM 采用质询—响应模型。客户端需要具备能够生成相应响应
 
 NTLM 身份验证过程正常开始：客户端向服务器发送 NEGOTIATE 令牌 ❶，服务器生成质询并通过 CHALLENGE 令牌将其返回给客户端 ❷。然后，客户端使用用户的 NT 哈希生成 AUTHENTICATE 令牌，并将其发送给服务器 ❸。
 
-目标成员服务器不能仅凭本地 SAM 验证远程域账户的 NTLM 响应。它可以通过与域控制器的 Netlogon 安全通道提交网络登录所需的验证信息，例如账户标识、服务器质询和客户端响应。域控制器依据目录中的账户信息进行验证，并向成员服务器返回结果及适用的会话安全信息。相关接口在 [MS-NRPC 规范](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrpc/) 中定义。
+目标成员服务器不能仅凭本地 SAM 验证远程域账户的 NTLM 响应。它通过 Netlogon 安全通道向域控制器提交网络登录验证信息，包括账户标识、服务器质询和客户端响应。域控制器根据 Active Directory 中的账户验证材料重新计算并检查响应；验证成功后，还会向成员服务器返回 `SessionBaseKey` 等建立安全上下文所需的信息。相关接口由 [MS-NRPC](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrpc/) 定义。
 
-域控制器处理传递认证请求，而目标服务器仍负责其自身协议上下文中的完整性检查等操作。双方应分别依据相应的认证结果及会话密钥执行后续处理，不能认为域控制器一定持有客户端和服务器交换的全部原始协议消息。
+域控制器负责验证域账户的质询—响应，并返回认证结果及会话基础密钥；目标服务器负责建立本地安全上下文、生成访问令牌，并按应用协议执行后续完整性和机密性保护。域控制器不需要成为客户端与目标服务器之间所有应用数据的中继点，也不负责目标资源的最终授权判断。
 
 正常的 NTLM 网络认证不会将用户的密码或 NT 哈希交给目标成员服务器。服务器获得的是此次认证相关的安全上下文及会话信息，而不是可以任意代表该用户向其他服务器重新认证的通用凭据。因此，在常见的多层服务环境中会出现所谓的双跳问题（Double-hop Problem）。
 
