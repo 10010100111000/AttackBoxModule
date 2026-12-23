@@ -37,7 +37,7 @@ The December 2025 video summary says its second JAR sets SUID on /bin/bash. The 
 The upstream source confirms the two different execution identities used by the original chain:
 
 - Dashboard submission: `JarRunHandler` creates a `PackagedProgram` and delegates to `DetachedApplicationRunner`. The runner calls `ClientUtils.executeProgram` with `WebSubmissionExecutorServiceLoader` and `EmbeddedExecutor`. The uploaded JAR main method is therefore invoked by the running JobManager process, which this Lab runs as `david`.
-- Sudo CLI: `DefaultCLI.toConfiguration` selects `RemoteExecutor` for the ordinary `flink run` command. `CliFrontend.executeProgram` calls `ClientUtils.executeProgram` in the CLI process. The second JAR main method is invoked by the local CLI process before its Flink pipeline is submitted to the already-running cluster. When the CLI is invoked through sudo, that main method runs as root; the submitted pipeline still executes on the david-owned cluster.
+- Sudo CLI: `DefaultCLI.toConfiguration` selects `RemoteExecutor` for the ordinary `flink run` command. `CliFrontend.executeProgram` calls `ClientUtils.executeProgram` in the CLI process. The second JAR main method is invoked by the CLI client process before its Flink pipeline is submitted to the already-running cluster. This is client-side program invocation, not Flink's local MiniCluster executor. When the CLI is invoked through sudo, that main method runs as root; the submitted pipeline still executes on the david-owned cluster.
 
 Relevant upstream Flink 2.0 source:
 - https://github.com/apache/flink/blob/release-2.0/flink-runtime-web/src/main/java/org/apache/flink/runtime/webmonitor/handlers/JarRunHandler.java
@@ -47,7 +47,7 @@ Relevant upstream Flink 2.0 source:
 - https://github.com/apache/flink/blob/release-2.0/flink-clients/src/main/java/org/apache/flink/client/cli/CliFrontend.java
 
 ## Explicitly unconfirmed facts
-The public sources do not expose the original VM disk, exact Linux distribution, complete Flink config.yaml, or original service startup scripts. The username david is evidenced by the sudo path and walkthrough. The local execution target is a reconstruction setting to make the observed root execution through the CLI testable; it is not claimed to be a recovered original config value. The E2E callback must prove that the CLI job actually executes as UID 0. If it does not, the Lab must remain blocked rather than accepting a simulated result.
+The public sources do not expose the original VM disk, exact Linux distribution, complete Flink config.yaml, or original service startup scripts. The username david is evidenced by the sudo path and walkthrough. The E2E callback must prove that the second JAR main method runs in the sudo-invoked CLI process as UID 0. The submitted Flink pipeline may still run on the existing david-owned cluster; this distinction is part of the original execution model.
 
 ## Normal application scope
 Retain the upstream Flink Dashboard and REST endpoints: overview, jobs, TaskManagers, configuration, uploaded JARs, job details and Submit New Job. Start one JobManager and one TaskManager in a single-node standalone session cluster. Do not replace the UI with a custom upload form, create fake REST endpoints, or add a test-only Flag route.
