@@ -160,6 +160,28 @@ SQL
 
 /usr/sbin/sshd
 if [ -x /etc/init.d/pandora_server ]; then /etc/init.d/pandora_server start; fi
+
+# host_check is a one-shot API client followed by the original long sleep.
+# Wait for the real Console API before launching it; otherwise an early boot
+# race makes the original utility exit and removes its process from the SNMP MIB.
+api_ready=0
+for attempt in $(seq 1 90); do
+    if setpriv --reuid=daniel --regid=daniel --init-groups env HOME=/home/daniel \
+        /usr/bin/curl --connect-timeout 2 --max-time 4 -fsS \
+        "http://127.0.0.1/pandora_console/include/api.php?op=get&op2=all_agents&return_type=csv&other_mode=url_encode_separator_%7C&user=daniel&pass=$DANIEL_PASSWORD" \
+        | grep -Fq 'pandora-core'; then
+        api_ready=1
+        break
+    fi
+    sleep 1
+done
+if [ "$api_ready" -ne 1 ]; then
+    echo 'Pandora all_agents API did not become ready for host_check' >&2
+    tail -n 80 /var/log/pandora/host_check.log 2>/dev/null || true
+    tail -n 80 /var/log/pandora/pandora_server.error 2>/dev/null || true
+    exit 1
+fi
+
 /usr/sbin/snmpd -f -Lo -C -c /etc/snmp/snmpd.conf >/var/log/pandora/snmpd.log 2>&1 &
 setpriv --reuid=daniel --regid=daniel --init-groups env \
     HOME=/home/daniel USER=daniel LOGNAME=daniel \
