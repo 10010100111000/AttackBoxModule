@@ -63,7 +63,17 @@
         "listen": "127.0.0.1:8765",
         "motion_control": "127.0.0.1:7999",
         "admin_config_file": "/etc/motioneye/motion.conf",
-        "admin_config_mode": "0644"
+        "admin_config_mode": "0644",
+        "capture_mode": "manual",
+        "still_images": true,
+        "manual_snapshots": true,
+        "image_file_name": "%Y-%m-%d-%H-%M-%S",
+        "stream_port": 9081,
+        "video_streaming": false,
+        "motion_control_port": 7999,
+        "motion_control_localhost": true,
+        "webcontrol_parms": 2,
+        "on_picture_save": "motionEye relayevent.sh hook"
       },
       "evidence": [
         "https://github.com/advisories/GHSA-j945-qm58-4gjx",
