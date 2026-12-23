@@ -3160,11 +3160,13 @@ DS-Validated-Write-Computer              9b026da6-0d3c-465c-8bee-5199d7165cba
 
 请注意，管理员无法修改写入验证访问权限列表；这是因为目录服务器不知道如何强制执行该限制。第三方应用程序也无法实现此行为，因为其目的是限制可以对目录进行的更改。
 
-#### 访问SELF SID
+#### 访问 SELF SID
 
-在第7章中讨论对象类型访问检查时，我还提到了一个主体SID，您可以在ACE中指定它来替换*SELF* SID。Active Directory使用*SELF* SID根据请求用户是否为“自我”来授予资源访问权限。它从对象的`objectSID`属性中提取用作此主体SID的SID，该属性用于存储用户或计算机账户的SID以及组SID。
+ACE 中的 `SELF`（S-1-5-10）是一个占位 Trustee SID，表示安全主体对象自身所代表的安全主体。它不是请求者当前登录身份的别名，也不是安全描述符的 Owner SID。对 AD DS 安全主体对象 O 执行访问检查时，目录服务器在评估 O 的 `nTSecurityDescriptor` 之前，将其中 Trustee SID 为 `S-1-5-10` 的 ACE 替换为 O 的 `objectSid`。随后，替换后的 SID 才与请求者安全上下文中的用户 SID 和组 SID 进行匹配，以确定该 ACE 是否适用于请求者。这个替换以被访问对象为基准，不是把请求者 SID 填入 ACE。
 
-例如，如果你想修改目录中的用户对象，服务器会查找该对象的安全描述符，并查询对象的`objectSID`属性。如果该属性存在于对象中，访问检查将使用该值作为主体SID，并结合安全描述符进行验证。如果属性不存在，则不会设置主体SID，任何带有`*SELF*` SID的ACE都不会被评估。代码清单 11-37展示了如何提取`objectSID`属性。
+`SELF` 只用于代表具有 `objectSid` 的安全主体对象自身，例如用户、组和计算机账户；它不是所有目录对象的通用占位符。`objectSid` 属性保存的是该安全主体的 SID，而不是当前请求者的 SID，也不等于该对象的 Owner SID。
+
+代码清单 11-37 展示了如何提取计算机账户的 `objectSid`。
 
 ```
 PS> $computer = Get-ADComputer -Identity $env:COMPUTERNAME
@@ -3177,11 +3179,11 @@ Name              Sid
 MINERAL\GRAPHITE$ S-1-5-21-1195776225-522706947-2538775957-1104
 ```
 
-*代码清单 11-37：获取计算机账户的objectSID*
+*代码清单 11-37：获取计算机账户的 objectSid*
 
-访问该属性有多种方式。最简单的方法是使用`Get-ADComputer`、`Get-ADUser`或`Get-ADGroup`命令，这些命令会自动提取SID。在代码清单 11-37中，我们获取了当前计算机的SID。或者，如果你使用`Get-ADObject`，可以请求`objectSID`属性直接访问该属性。
+访问该属性有多种方式。最简单的方法是使用 `Get-ADComputer`、`Get-ADUser` 或 `Get-ADGroup` 命令，这些命令会自动提取 SID。在代码清单 11-37 中，我们获取了当前计算机账户的 SID。或者，使用 `Get-ADObject` 时也可以请求 `objectSid` 属性。
 
-你还可以使用NtObjectManager模块自带的命令：`Get-DsObjectSid`，该命令需要查询对象的完整可分辨名称。此命令的主要优势在于它返回一个`Sid`类，你可以直接在访问检查中使用，无需将值转换为正确格式。你可以将返回的SID传递给`Get-NtGrantedAccess`的`Principal`参数。我们将在本章末尾的示例中使用它。
+NtObjectManager 模块提供的 `Get-DsObjectSid` 命令也能完成此操作。该命令需要对象的完整可分辨名称，并返回可直接用于访问检查的 SID 对象。将目标对象的 SID 传递给 `Get-NtGrantedAccess` 的 `Principal` 参数，可以在本地访问检查示例中模拟 AD DS 对 `SELF` 的替换。`Principal` 是调用者显式提供的替换值；访问检查辅助函数不会自动查询目录对象。模拟 AD DS 对象访问时，应传入被访问对象的 `objectSid`，而不是默认传入当前调用者的用户 SID。
 
 #### 执行额外的安全检查
 
@@ -3189,13 +3191,13 @@ MINERAL\GRAPHITE$ S-1-5-21-1195776225-522706947-2538775957-1104
 
 ##### 将工作站添加到域
 
-传统默认配置中的 Add workstations to domain 用户权利（SeMachineAccountPrivilege）允许适用的认证用户在受限制条件下创建用于域加入的计算机账户。具体行为还受到域配置、ms-DS-MachineAccountQuota、对象创建权限以及账户重用安全规则约束。创建计算机对象、成功加入域和获得对已有计算机对象的控制权限并不等价。
+`SeMachineAccountPrivilege`（Add workstations to domain）是用户权利，不是 DACL 中的 ACE，也不等同于 OU 上的 `CreateChild` 权限。在传统默认配置中，经过身份验证的用户可以使用这项权利创建数量受限的计算机账户。域加入时，如果目标计算机对象不存在，客户端会使用加入凭据执行 LDAP Add；调用者必须具有 `SeMachineAccountPrivilege`，或在目标 OU/容器上具有针对 `computer` 类的 `CreateChild` 权限。这是两条不同的授权路径：前者受域对象上的 `ms-DS-MachineAccountQuota` 配额限制，后者属于委派的目录对象创建权限，不受该配额限制。
 
-当用户尝试创建计算机对象时，目录服务器会检查调用者是否对目标对象具有`CreateChild`访问权限。如果没有，它会检查调用者是否具有`SeMachineAccountPrivilege`特权。如果具有，则允许创建操作。
+`ms-DS-MachineAccountQuota` 属性位于域对象上，默认值为 10。通过用户权利路径创建计算机账户时，目录服务使用 `mS-DS-CreatorSID` 记录创建者 SID，并根据该属性统计由该安全主体创建的计算机对象数量。`mS-DS-CreatorSID` 是创建者标识，不是安全描述符中的 Owner SID；两者可以指向不同的安全主体。
 
-然而，在后一种情况下，服务器限制了用户在创建时可以设置的属性。例如，`SeMachineAccountPrivilege`特权不允许用户设置任意的`NtSecurityDescriptor`属性；对象必须使用默认的安全描述符。用户允许设置的属性值（如用户名）也必须符合固定模式，并且安全描述符必须使用*Domain Admins* SID作为其所有者和组SID，从而限制用户在对象创建后对其的访问。
+SAMR 的 `SamrCreateUser2InDomain` 方法定义了更具体的计算机账户创建路径：当客户端没有目标容器的 `ACTRL_DS_CREATE_CHILD` 权限、请求创建工作站信任账户且令牌具有 `SE_MACHINE_ACCOUNT_NAME` 特权时，域控制器会检查配额。配额未超限时，服务器将调用者 SID 写入 `mS-DS-CreatorSID`，并将新对象默认安全描述符的 Owner 和 Group 设置为该域的 *Domain Admins* SID。因此，在这条 SAMR 特权路径中，创建者 SID 与对象所有者 SID 并不相同。配额检查只发生在缺少 `CreateChild` 权限的特权回退路径中；通过 `CreateChild` 委派权限创建对象时，不进入这条配额检查路径。
 
-单个用户只能创建固定数量的计算机账户。默认情况下，目录根部的`ms-DS-MachineAccountQuota`属性将此限制设置为10。为了在创建新计算机对象时强制执行此限制，服务器会搜索所有现有的计算机对象，并检查它们的`mS-DS-CreatorSID`属性，该属性存储了创建对象的用户的SID。然后服务器计算调用者已添加的计算机数量，如果超过配额，则拒绝请求。但是，如果调用者具有`CreateChild`访问权限，则配额不适用。代码清单 11-38展示了如何查询这些值。
+代码清单 11-38 查询域对象的配额值，以及计算机对象上的创建者 SID。输出中的 SID 来自 `mS-DS-CreatorSID`，不能将它解释为对象所有者。
 
 ```
 PS> $root_dn = (Get-ADRootDSE).defaultNamingContext
@@ -3215,21 +3217,21 @@ TOPAZ - MINERAL\alice
 PYRITE - MINERAL\bob
 ```
 
-*代码清单 11-38：查询用于强制执行计算机账户创建配额的SID*
+*代码清单 11-38：查询用于强制执行计算机账户创建配额的 SID*
 
-你可以使用`New-ADComputer`命令创建新的计算机账户，并指定所需属性。例如，代码清单 11-39创建了具有已知密码的计算机账户*DEMOCOMP*。
+可以使用 `New-ADComputer` 命令创建计算机对象，并指定所需属性。例如，代码清单 11-39 创建了具有已知密码的计算机账户 *DEMOCOMP*。
 
 ```
 PS> $pwd = ConvertTo-SecureString -String "Passw0rd1!!!" -AsPlainText -Force
 PS> $name = "DEMOCOMP"
 PS> $dnsname = "$name.$((Get-ADDomain).DNSRoot)"
-PS> New-ADComputer -Name $name -SAMAccountName "$name`$" -DNSHostName $dnsname
+PS> New-ADComputer -Name $name -SAMAccountName ($name + '$') -DNSHostName $dnsname
 -ServicePrincipalNames "HOST/$name" -AccountPassword $pwd -Enabled $true
 ```
 
 *代码清单 11-39：在域中创建新的计算机账户*
 
-你还可以使用SAM远程服务创建账户，如代码清单 11-40所示。
+也可以通过 SAM 远程服务创建工作站信任账户，如代码清单 11-40 所示。
 
 ```
 PS> $sam = Connect-SamServer -ServerName PRIMARYDC
@@ -3240,50 +3242,79 @@ PS> $pwd = ConvertTo-SecureString -String "Passw0rd1!!!" -AsPlainText -Force
 PS> $user.SetPassword($pwd, $false)
 ```
 
-*代码清单 11-40：通过SAM远程服务在域中创建新计算机*
+*代码清单 11-40：通过 SAM 远程服务创建工作站信任账户*
 
-服务器通常在将计算机加入域时以这种方式创建账户。
+`New-ADComputer` 和 SAM 远程服务展示的是不同的目录访问接口。SAMR 的配额检查和默认 Owner/Group 行为不能直接推广为所有 LDAP Add 操作的完整处理流程；域加入客户端使用的协议路径取决于具体操作接口。
+
+##### 复用已有计算机对象加入域
+
+如果目录中已经存在同名计算机对象，域加入操作不会再创建一个新对象，而是使用加入凭据对已有对象执行 LDAP Modify。加入者需要在该计算机对象上获得相应的修改权限，至少包括：
+
+- 读取所有属性和列出对象内容。
+- `Allowed to Authenticate` 控制访问权。
+- `Change Password` 和 `Reset Password` 控制访问权。
+- 对 `dNSHostName` 的验证写入权限。
+- 对 `servicePrincipalName` 的验证写入权限。
+- 对账户限制属性的写入权限，以便更新 `userAccountControl`。
+
+如果域加入过程还需要重命名计算机账户，加入者还需要写入 `computername`（Pre-Windows 2000）、`displayName` 和 `description` 的权限。预先创建对象的管理员需要在目标 OU/容器上具有 `CreateChild` 权限；执行域加入的另一个用户则需要上述已有对象修改权限。创建对象的权限不能代替对已有对象执行修改所需的权限。
+
+自 2022 年 10 月 11 日起发布的 Windows 更新进一步加固了已有计算机账户的重用。即使加入者已经拥有对象上的修改权限，域加入客户端仍会检查账户创建者或所有者是否满足信任条件。允许重用的情形包括：执行域加入的用户就是该计算机账户的创建者；该账户由 *Domain Admins*、*Enterprise Admins* 或内置 *Administrators* 组的成员创建；或者该账户的 Owner（或包含该 Owner 的组）被列入 `Domain controller: Allow computer account re-use during domain join` 策略的可信所有者列表。使用该策略需要所有成员计算机和域控制器安装 2023 年 3 月 14 日或之后发布的更新。
+
+这里必须区分两个身份字段：`mS-DS-CreatorSID` 记录通过相应创建路径写入的创建者 SID；安全描述符的 Owner 字段记录对象所有者。通过 `SeMachineAccountPrivilege` 的 SAMR 路径创建对象时，Owner 和 Group 默认可以是 *Domain Admins*，而 `mS-DS-CreatorSID` 仍记录实际创建者。因此，账户重用加固中的“创建者匹配”和“可信所有者”是两种不同的信任条件，不能仅凭 Owner SID 或 `mS-DS-CreatorSID` 中的一个字段推断全部结果。最终重用必须同时满足账户重用信任检查和已有计算机对象上的 ACL 权限要求。
+
+离线域加入（`djoin /requestODJ`）属于不同流程：应用离线域加入数据时，不要求执行加入的计算机账户对目录中的计算机对象具有上述修改权限；这不改变生成离线加入数据时所需的预配置权限。
 
 ##### 用户委派权限
 
-在默认域配置中，*Administrators* 组在域控制器上获得一项特殊特权：SeEnableDelegationPrivilege 特权，该特权允许用户修改 Kerberos 委派设置。具体来说，它允许用户执行以下操作：
+`SeEnableDelegationPrivilege`（`SE_ENABLE_DELEGATION_PRIVILEGE`）是用户权利，不是目录对象 DACL 中的访问控制项。在域控制器上，该用户权利的有效默认分配对象是 *Administrators* 组。它决定哪些用户可以将用户或计算机账户设置为受信任的委派主体；执行配置的主体还必须对目标账户的账户控制标志具有写入权限。仅具有该用户权利，并不会自动获得目标对象的 `WriteProperty` 权限，也不会绕过对象 DACL。
 
-- 设置 TrustedForDelegation 用户账户控制标志。
-- 设置 TrustedToAuthenticateForDelegation 用户账户控制标志。
-- 修改用户或计算机对象的 msDS-AllowedToDelegateTo 属性。
+Kerberos 委派配置涉及不同的账户控制标志和属性。`TRUSTED_FOR_DELEGATION` 表示账户允许不受约束的 Kerberos 委派；`TRUSTED_TO_AUTH_FOR_DELEGATION` 是用于协议转换的独立标志；`msDS-AllowedToDelegateTo` 保存经典约束委派所允许访问的后端服务 SPN。对于 `msDS-AllowedToDelegateTo` 的 LDAP Add 或 Modify，MS-ADTS 明确要求请求者具有 `SE_ENABLE_DELEGATION_PRIVILEGE`；普通的属性写入权限本身不足以满足这项检查。
 
-我们将在第14章中更详细地讨论 Kerberos 委派以及这些设置的使用。
+基于资源的约束委派（RBCD）使用另一种配置模型。目标账户上的 `msDS-AllowedToActOnBehalfOfOtherIdentity` 属性保存安全描述符，供访问检查判断某个请求者是否可以代表其他身份访问以该账户运行的服务。它不是 `msDS-AllowedToDelegateTo` 的别名，不能将经典约束委派的属性和权限检查直接套用到 RBCD。第14章将进一步讨论这些委派类型及其 Kerberos 处理过程。
 
 ##### 受保护对象
 
-架构命名上下文（Schema NC）和配置命名上下文（Configuration NC）是林范围的目录分区，其内容会复制到林中的域控制器。对这些分区中对象所做的更改可能影响整个林，因此不能把它们当作普通域对象处理。为了限制来自不同域的域控制器对特定架构或配置对象执行某些操作，Active Directory 为部分对象提供了额外的保护机制。
+架构命名上下文（Schema NC）和配置命名上下文（Configuration NC）是林范围的目录分区，其内容会复制到林中的域控制器。对这些分区中对象执行某些操作时，Active Directory 会应用额外的安全约束。相关对象的安全描述符可以包含 `SECURITY_PRIVATE_OBJECT` 位（`0x01`），该位位于 `SECURITY_DESCRIPTOR` 结构的 Resource Manager Control 字段，也就是 `Sbz1` 字节中。它不是普通对象属性，也不是 DACL 中的一条拒绝 ACE。
 
-服务器并未将此保护存储为普通对象属性或 ACE，而是在安全描述符的 Resource Manager Control 字段中设置 `SECURITY_PRIVATE_OBJECT` 位（值为 `0x01`）。该标志会触发目录服务针对架构和配置命名上下文中相关对象的额外安全检查；它不是一条普通的拒绝 ACE，也不能仅通过检查 DACL 来判断对象是否受到这种保护。
+当客户端提交的安全描述符包含 Resource Manager Control 字段时，域控制器会将该字段重置为只包含 `SECURITY_PRIVATE_OBJECT` 位，不保留其他位。因此，是否触发这类保护应检查安全描述符的 RM Control 字段，而不能只检查对象属性或 DACL。
 
-需要区分不同目录操作触发的附加条件。对于架构或配置命名上下文中设置了该标志的对象，执行 `Modify DN`（重命名或移动）操作时，协议要求请求者是该对象的所有者。修改这类对象的安全描述符所有者或组字段时，协议还会限制处理请求的域控制器：它必须属于林根域，或属于该对象当前所有者所在的域。这是针对特定操作的服务器端约束，不应概括为所有目录修改都必须由所有者发起，也不能简化为“用户的 SID 必须与域控制器属于同一域”。这些额外条件不取代相应操作本身所需的目录访问权。
+该标志对不同目录操作施加不同的附加条件：
 
-例如，配置命名上下文中的许多对象由 *Enterprise Admins* 组（在林根域中定义的通用组）拥有。对这类对象执行受上述规则约束的重命名、移动或安全描述符修改时，必须分别检查请求者的所有者身份要求和处理请求的域控制器是否符合相应条件。代码清单 11-41 包含一个简短脚本，通过检查 Resource Manager Control 字段来搜索配置命名上下文中的受保护对象。相关规则见 [MS-ADTS：Security Considerations](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/7afacb02-548b-4e74-bf96-04b0bf0c71b6) 和 [MS-ADTS：Security Descriptor Requirements](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/081c41f0-4c8d-4ab0-971d-77ec2504375a)。
+| 操作 | 附加条件 |
+| --- | --- |
+| 对 Schema NC 或 Configuration NC 中带有该标志的对象执行 `Modify DN`（重命名或移动） | 请求者必须是该对象的所有者；操作本身仍须满足名称写入、目标父对象 `CreateChild` 以及源对象删除等常规权限要求。 |
+| 修改这类对象的安全描述符 Owner 或 Group 字段 | 处理请求的域控制器必须属于林根域，或属于该对象当前 Owner 所在的域；请求者仍须满足安全描述符所有者/组字段的常规写入授权。 |
 
+修改 Active Directory 安全描述符的各部分还有独立授权要求。写入 DACL 时，请求者必须在对象上获得显式 `RIGHT_WRITE_DAC`，或者作为对象所有者获得且未被阻止的隐式 Owner 权限。写入 Owner 或 Group 字段时，请求者必须获得 `RIGHT_WRITE_OWNER`、具有 `SE_TAKE_OWNERSHIP_PRIVILEGE`，或在该对象所属命名上下文的根对象上获得 `DS-Set-Owner` 控制访问权。即使满足其中一项，Owner SID 仍受限制：通常只能设置为请求者自己的 SID，或请求者所属的默认管理员组（DAG）SID；具有 `SE_RESTORE_PRIVILEGE` 时才可以指定其他 SID。写入 SACL 则要求 `SE_SECURITY_PRIVILEGE`。
 
+这与第2卷介绍的所有者检查保持一致：对象所有者默认获得的是 `READ_CONTROL` 和 `WRITE_DAC`，并不会仅因 Owner SID 匹配而自动获得 `WRITE_OWNER`。`OWNER RIGHTS` ACE 可以限制所有者默认获得的这两项权限；AD DS 的 `BlockOwnerImplicitRights` 启发式还可以在规定的计算机对象和请求者条件下阻止隐式 Owner 权限。`SeTakeOwnershipPrivilege`、`SeRestorePrivilege` 和 `DS-Set-Owner` 分别参与不同的安全描述符修改检查，不能统称为“所有者可以修改安全描述符”。
 
+代码清单 11-41 同时扫描 Schema NC 和 Configuration NC，查找 RM Control 字段中包含 `SECURITY_PRIVATE_OBJECT` 位的对象。
 
 ```
-PS> $conf_nc = (Get-ADRootDSE).configurationNamingContext
-PS> Get-ADObject -SearchBase $conf_nc -SearchScope Subtree -Filter * |
-ForEach-Object {
-    $sd = Get-Win32SecurityDescriptor -Name $_.DistinguishedName -Type Ds
-    if ($sd.RmControl -eq 1) {
-        $_.DistinguishedName
+PS> $rootdse = Get-ADRootDSE
+PS> $ncs = @(
+    @{ Name = 'Schema'; DistinguishedName = $rootdse.schemaNamingContext },
+    @{ Name = 'Configuration'; DistinguishedName = $rootdse.configurationNamingContext }
+)
+PS> foreach ($nc in $ncs) {
+    Get-ADObject -SearchBase $nc.DistinguishedName -SearchScope Subtree -Filter * |
+    ForEach-Object {
+        $sd = Get-Win32SecurityDescriptor -Name $_.DistinguishedName -Type Ds
+        if (($sd.RmControl -band 0x01) -ne 0) {
+            [pscustomobject]@{
+                NamingContext = $nc.Name
+                DistinguishedName = $_.DistinguishedName
+            }
+        }
     }
 }
 ```
 
+*代码清单 11-41：查找受保护的架构和配置对象*
 
-*代码清单 11-41：查找受保护的配置对象*
-
-在 Active Directory 服务器的默认安装中，代码清单 11-41 应输出无结果，因为目录不应有任何受保护对象。
-
-这结束了我们对访问检查的讨论，尽管我们将在本章末尾的一个扩展工作示例中再次涉及它。接下来，我们将涵盖两个最后的 Active Directory 主题：用户和设备声明如何存储在目录中，以及组策略如何配置。
+扫描结果由当前目录中保存的安全描述符决定。空结果表示这两个命名上下文中没有读取到该位；它不是协议规定的固定结果。发现匹配对象后，还需要结合对象所属的命名上下文、Owner SID 和正在执行的目录操作，判断适用的附加约束。相关规则见 [MS-ADTS：Processing Specifics](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/e42f988c-72a0-4f8d-a705-7235eac175d9)、[MS-ADTS：Security Considerations](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/7afacb02-548b-4e74-bf96-04b0bf0c71b6)、[MS-ADTS：Blocking Implicit Owner Rights](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/fb7c101d-ec8b-4fbf-bca8-7d7c2d747d0c) 和 [MS-ADTS：Modify DN Security Considerations](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/8b33677d-490f-4f6d-864f-d9677a8f3cff)。
 
 ### 声明与中央访问策略
 
