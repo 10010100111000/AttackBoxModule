@@ -27,6 +27,8 @@ test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /opt/video/backups/server.lo
 test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /etc/motioneye/motion.conf)" = "root:root:644"
 test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /etc/motioneye/camera-1.conf)" = "root:root:644"
 docker exec "$CONTAINER" grep -q "^camera camera-1.conf$" /etc/motioneye/motion.conf
+docker exec "$CONTAINER" grep -q "^webcontrol_parms 2$" /etc/motioneye/motion.conf
+docker exec "$CONTAINER" grep -q "989c5a8ee87a0e9521ec81a79187d162109282f0" /etc/motioneye/motion.conf
 docker exec "$CONTAINER" grep -q "^on_picture_save " /etc/motioneye/camera-1.conf
 docker exec "$CONTAINER" grep -q "^snapshot_filename " /etc/motioneye/camera-1.conf
 test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /home/sa_mark/user.txt)" = "sa_mark:sa_mark:600"
