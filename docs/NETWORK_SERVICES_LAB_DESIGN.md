@@ -139,33 +139,24 @@ HTB 官方页面列出 21 个 Section：五个基础枚举/基础设施信息章
 
 参考源：[SecLists](https://github.com/danielmiessler/SecLists)；RockYou 具体来源、版本和截取方式在实现前锁定并记录。
 
-## 7. 学员工具能力与操作目标
+## 7. HTB 章节对应的工具能力
 
-本 Lab 要考察的是学员能否根据服务特征选择合适工具、正确组织查询或认证请求、读懂输出并决定下一步操作。工具名称不是学习目标本身，也不要求每道题机械使用所有候选工具。
+工具选择跟随课程章节，不建立独立的“工具展示清单”。
 
-工具考察按以下层次设计：
-
-1. **发现与识别**：使用 Nmap 等工具识别 TCP/UDP 端口、服务类型和版本；理解 UDP 的扫描不确定性、端口状态与服务版本信息。
-2. **协议枚举**：使用对应客户端查询服务信息、目录、记录、共享、用户、OID、Schema 或缓存键；理解查询范围与返回字段。
-3. **认证与访问边界**：识别匿名访问、弱口令、共享密钥、明文认证、主机信任和角色权限之间的区别；只在确有教学目标的服务上做有限凭据审计。
-4. **手工交互与故障判断**：必要时使用 Netcat、curl、OpenSSL 客户端或协议专用客户端发送请求，理解状态码、响应码、协议阶段和错误信息。
-5. **结果解释与下一步**：从输出中确定可访问对象、权限范围、配置问题或后续查询方向，而不是只提交工具打印出来的字符串。
-
-候选工具与典型用途：
-
-- 通用发现：Nmap、Netcat、curl。
-- DNS：dig、dnsrecon、fierce。
-- FTP/文件：ftp、lftp、smbclient、smbmap、rsync、tftp。
+- 基础设施枚举：Nmap、Netcat、dig、证书透明度查询、Shodan/公开资产搜索等，区分主动枚举与被动 OSINT。
+- FTP：ftp/lftp、Nmap FTP scripts。
 - SMB：smbclient、smbmap、enum4linux-ng。
-- SMTP/邮件：swaks、smtp-user-enum、curl 的 IMAP/POP3 支持、Netcat；需要加密连接时使用 OpenSSL 客户端。
-- SNMP：snmpwalk、snmpget、onesixtyone。
-- LDAP：ldapsearch。
-- 数据库与缓存：mysql/mariadb client、psql、redis-cli；Memcached 可使用 Netcat 文本协议交互。
-- WebDAV：curl、cadaver。
-- 认证审计：Hydra 仅用于确实存在在线口令认证且适合有限尝试的服务；RADIUS 使用 radclient/radtest 检查 Access-Request 与响应属性。
-- Hash 分析：只有当某项服务真实提供可获取的密码 Hash 时，才考虑 John/Hashcat；当前服务清单不应为了展示工具而强行制造 Hash 目标。
+- NFS：showmount、mount、Nmap RPC/NFS scripts。
+- DNS：dig、host、dnsrecon 等。
+- SMTP：Netcat、swaks、smtp-user-enum（仅在课程目标需要时）。
+- IMAP/POP3：openssl s_client、curl 或邮件协议客户端。
+- SNMP：onesixtyone、snmpwalk、snmpget、braa。
+- MySQL/MSSQL：对应数据库客户端与 Nmap scripts。
+- Oracle TNS：课程实际采用的 Oracle TNS 工具，例如 ODAT、sqlplus。
+- IPMI：Nmap IPMI scripts 与课程实际使用的管理工具。
+- Linux/Windows Remote Management：按真实协议选择 SSH、RDP、WinRM、WMI 等客户端。
 
-每道 Challenge 应在设计映射中写明：推荐工具、使用目的、关键参数或协议操作、需要观察的输出、玩家据此作出的判断。工具可以有替代客户端，但不能把工具名列表当成考点。
+只检查课程实际教授的操作、参数、返回结果和下一步判断。没有课程依据的 Hydra 爆破、抓包、RADIUS、IRC 或额外服务不加入。
 
 ## 8. Docker 与资源约束
 
@@ -195,96 +186,55 @@ HTB 官方页面列出 21 个 Section：五个基础枚举/基础设施信息章
 
 ## 10. 分阶段推进
 
-### Phase 0 - 研究和范围冻结（当前阶段）
+### Phase 0 - HTB 课程映射
 
-- 对照 HTB Footprinting、Attacking Common Services、Metasploitable 2、OffSec PG 和 VulnHub 的公开服务练习。
-- 补充每种服务的官方文档、真实 Linux 组件、典型枚举工具和可观察行为。
-- 为每项服务确定学员需要完成的发现、枚举、认证/访问、协议交互和结果判断；记录适用工具、关键参数、预期输出与下一步决策。
-- 调查仓库现有服务实现和可复用配置。
-- 对候选服务评估资源、容器可行性、独立 Flag 设计和 E2E 路径。
-- 输出最终纳入/不纳入清单，不开始大规模 Docker 实现。
+- 按官方 21 个 Section 建立章节清单。
+- 为每个 Section 记录学习目标、核心概念、工具、可观察输出、练习形式和验收方式。
+- 标出当前 Linux-only Docker 环境无法真实提供的章节。
+- 不新增任何 HTB 目录之外的协议服务。
 
-### Phase 1 - 服务原型与独立目标
+### Phase 1 - 基础枚举章节
 
-- 先完成少量代表性服务原型，验证同容器多服务启动、资源和健康检查。
-- 每个服务定义独立 Flag 和独立 E2E 路径。
-- 逐步扩充服务，避免一次性引入大量无法稳定运行的组件。
+完成 Enumeration Principles、Enumeration Methodology、Domain Information、Cloud Resources、Staff。优先让学员理解如何收集和关联基础设施信息，而不是先堆服务端口。
 
-### Phase 2 - 完整实现
+### Phase 2 - 服务章节
 
-- 固定基础镜像和上游组件版本。
-- 完成配置、业务数据、权限边界、Flag Manifest、启动脚本和服务健康检查。
-- 为每个服务编写从全新实例出发的外部 E2E。
+按 HTB 顺序完成 FTP、SMB、NFS、DNS、SMTP、IMAP/POP3、SNMP、MySQL、MSSQL、Oracle TNS、IPMI。每个服务只实现对应章节真正需要的协议交互和信息枚举。
 
-### Phase 3 - Challenge 与发布验收
+### Phase 3 - 远程管理章节
 
-- 按服务或合理服务组拆分独立 Challenge。
-- 每个服务 Flag 与 Manifest、初始化数据和 `quiz.answer` 精确一致。
-- 完成镜像构建、全服务 Healthcheck、资源测试、重置测试和每个 Flag 的玩家路径 E2E。
-- 更新 `catalog/lab-images.json` 及必要课程目录；执行仓库校验。
-- 不设计或要求终极综合攻击链，除非后续单独确认。
+分别处理 Linux Remote Management 与 Windows Remote Management。必须使用真实协议和对应系统行为；平台不能提供的环境单独记录，不以其他服务代替。
+
+### Phase 4 - 综合实践与最终验收
+
+制作 Footprinting Lab - Easy、Medium、Hard，综合使用前面章节的枚举方法和服务发现结果。最终验收以官方 21 个 Section 为准，不以容器里开放了多少端口为准。
 
 ## 11. 当前明确不做
 
-- 不做 Windows/AD 实验。
-- 不要求所有服务共享一套账户或密码。
-- 不把所有服务串成固定攻击链。
-- 不要求每道服务题都拿到 SSH、User 或 Root。
-- 不把单纯开放端口当作完成服务教学。
-- 不为了 Flag 数量创建没有真实服务行为支撑的隐藏接口。
-- 不在当前阶段设计终极综合题。
+- 不增加 HTB Footprinting 官方 21 个 Section 以外的服务专题。
+- 不把 21 个 Section 错当成 21 个服务。
+- 不为了展示工具而强行加入 Hydra、Hashcat、John、tcpdump 或协议负向测试。
+- 不在发现 SSH/RDP/WinRM 后默认进行口令爆破。
+- 不用 Linux 服务模拟 Windows Remote Management、IPMI 或 Oracle TNS。
+- 不把单服务 Flag 数量当成课程完成度。
+- 不把所有服务串成固定 Web → User → Root 攻击链。
 
 ## 12. 当前待研究事项
 
-1. 各候选服务在单容器中的真实运行和资源成本。
-2. NFS/RPC 的 Worker/Docker 权限可行性。
-3. 邮件服务是否同时纳入 SMTP、IMAP、POP3，以及如何为每个独立目标设置 Flag。
-4. R-services、distccd、RMI、IRC、AJP、VNC 等遗留/扩展服务是否具有足够教学价值。
-5. 各项服务的工具考察点是否覆盖基础操作、输出解释、权限判断和下一步决策，并有明确的玩家可观察证据。
-6. `kind: flag` 对非传统 Flag 值（例如文件名、特定记录值）的实际校验能力。
-7. 服务目标拆成多少道 Challenge 最自然；每道题如何从全新实例独立完成。
+1. NFS 在当前单容器、无额外 Capabilities 的 Worker 中能否通过真实用户态实现运行。
+2. MSSQL 与 Oracle TNS 的真实组件、镜像资源、分发许可和启动成本。
+3. IPMI 练习是否需要独立 BMC 环境。
+4. Windows Remote Management 是否通过独立 Windows Lab 提供真实行为。
+5. Easy/Medium/Hard 三个综合实践如何覆盖多服务线索而不变成机械 Flag 汇总。
 
+## 13. Flag 与 Question 设计
 
-
-## 13. 服务级 Flag 设计草案
-
-以下不是最终实现承诺，而是每个候选服务必须通过的设计门槛。正式纳入的每个对外服务都必须有一枚独立 Flag，并且 Flag 必须通过该服务自身的协议交互取得。Flag 值遵循 TryToPwn 项目惯例使用 `TTP{...}`；平台解析器本身将 `answer` 作为普通字符串处理，并不强制 Flag 正则。若考察文件名，完整 `TTP{...}` 应位于文件名中，玩家通过对应服务枚举并取得该文件名。
-
-| 服务 / 协议 | 玩家应完成的服务操作 | 独立 Flag 的候选承载方式 | 不允许的替代方式 |
-|---|---|---|---|
-| FTP | 登录/匿名访问、目录枚举、下载或写入权限判断 | FTP 目录中的专用文件内容或含 Flag 的文件名 | 仅凭 220 Banner 就判完成 |
-| SSH | 识别认证方式，使用该服务自身的账户/密钥完成认证，再访问授权资源 | 专用账户 Home 中的文件；也可考察受限 SFTP 目录 | 依赖先从 FTP/SMB/邮件拿到凭据 |
-| Telnet | 建立远程终端连接并执行基本命令 | Telnet 会话可读取的独立维护记录 | 只检查端口开放 |
-| DNS | 查询记录、枚举区域；若目标是 AXFR，则实际完成区域传送 | 专用 TXT 记录或区域文件中通过 DNS 响应取得的 Flag | 只问“能否 AXFR”而没有 Flag |
-| SMTP | SMTP 命令交互、收件人/别名枚举或邮件投递行为 | 通过 VRFY/EXPN 等真实 SMTP 行为返回的专用标记，或 SMTP 自身可验证的投递结果 | 让玩家改用 IMAP/POP3 才能取得 SMTP Flag |
-| IMAP | 登录、邮箱/文件夹枚举、选择邮箱并 FETCH 邮件 | 独立邮箱中的专用邮件正文或附件 | 复用 POP3 Flag 作为唯一目标 |
-| POP3 | 登录、STAT/LIST/RETR 等邮件协议交互 | 独立邮箱中的另一封专用邮件正文或附件 | 只用 IMAP 读取同一封邮件来冒充 POP3 完成 |
-| SMB | 枚举共享、判断匿名/认证与读写权限、访问文件 | 专用共享中的文件内容或文件名 | 用 HTTP 镜像共享内容替代 SMB |
-| NFS | 枚举 Export、挂载、验证 UID/GID 与权限 | Export 中可通过 NFS 取得的独立文件或文件名 | 仅在容器内部检查挂载目录 |
-| rsync | 枚举模块、列出文件、按权限读取/写入 | rsync 模块中的专用文件内容或文件名 | 直接从镜像文件系统读取 |
-| TFTP | 通过 TFTP 读取目标配置/文件，理解无认证传输边界 | TFTP 可读取的独立配置文件内容或文件名 | 通过 FTP/HTTP 提供相同文件作为替代 |
-| SNMP | 使用 SNMP 查询系统/接口/自定义 OID 信息 | 标准 MIB 对象的专用值或明确注册的教学 OID 值 | 只返回通用 sysDescr、没有目标 Flag |
-| LDAP | Root DSE/目录结构枚举，按匿名或指定权限执行 Search | 独立目录条目的专用属性值 | 通过 Web 页面复制 LDAP 数据 |
-| MySQL / MariaDB | 连接数据库、枚举 Schema/Table/Column、按权限查询 | 专用数据库记录/字段 | 从容器内部 socket 或文件直接取值 |
-| PostgreSQL | 连接数据库、枚举 Database/Schema/Role、按权限查询 | 专用记录/字段 | 通过 MySQL 或文件系统读取 |
-| Redis | 连接、识别认证/保护模式、枚举 Key 与数据类型 | 专用 Key/Value | 只检查 PING/PONG |
-| WebDAV | PROPFIND、目录枚举、GET/PUT 等真实 WebDAV 操作 | WebDAV 资源中的独立文件内容或文件名 | 普通 HTTP 静态页面直接展示 Flag |
-| distccd | 识别远程编译服务及其不安全配置，完成受控的服务端操作 | 服务进程权限范围内可取得的专用文件 | 测试脚本直接执行容器内命令 |
-| R-services（选定具体协议） | 对 rlogin/rsh/rexec 中实际纳入的协议进行交互与信任关系验证 | 该协议会话可取得的专用文件 | 只扫描 512/513/514 端口 |
-| RMI Registry | 枚举注册对象、查询实际绑定的远程对象 | 注册表对象名或远程对象返回的专用值 | 只开放 1099 端口但没有可交互对象 |
-| IRC | 连接服务、枚举频道、读取 MOTD/Topic/服务信息 | 专用频道 Topic、MOTD 或服务原生消息中的 Flag | 只用 Banner 判定完成 |
-| VNC | 完成 RFB 认证并查看桌面/会话资源 | 桌面中可通过 VNC 访问的专用文件或会话内容 | 在镜像中放一个无关截图供测试读取 |
-| AJP | 使用 AJP 客户端与真实 Tomcat AJP Connector 交互，验证目标配置/版本行为 | 经 AJP 协议取得的受保护资源或文件内容 | 通过普通 HTTP 端口读取同一 Flag |
-
-### Flag 的通用验收要求
-
-- 每个服务的 Flag 唯一，避免两个服务用同一值导致无法确认具体完成了哪项练习。
-- 每个 Flag 都有清晰的“服务 → 操作 → 证据 → Flag”映射。
-- 每个 Flag 都能从全新实例独立取得；不依赖其他服务的 Flag、账户、会话或状态。
-- Flag 可以放在文件内容、文件名、DNS TXT、SNMP OID、SMTP 响应、邮件正文、LDAP 属性、数据库字段、Redis Value、IRC Topic 等服务原生可访问对象中。
-- 如果某个服务找不到自然、真实且可独立验证的 Flag 位置，就不要纳入最终服务清单；不能为了满足数量而在 Banner、静态响应或测试接口里硬塞 Flag。
-- 若服务的核心教学目标是凭据审计，Flag 应位于认证后可取得的目标资源；若目标是匿名枚举/信息披露，Flag 可位于协议原生枚举结果中。
-- Question 可检查版本、配置、协议响应和枚举结果；但 Question 不能代替用户要求的该服务独立 Flag。
+- Question 用于检查课程概念、工具参数、协议响应、字段含义和枚举判断。
+- Flag 用于验证真实目标资源已通过对应协议取得。
+- 不要求每个 Section 都有 Flag；基础方法、OSINT 和纯知识章节可以只设置 Question 或小练习。
+- 不要求每个服务只有一枚 Flag，也不要求每个服务必须多 Flag；数量由 HTB 该节的实际目标决定。
+- 不把 Banner、固定字符串、测试接口或容器内部文件检查伪装成服务 Flag。
+- 综合 Lab 的答案应体现多条信息线索的关联，不是把所有服务 Flag 复制到一题。
 
 ## 14. HTB 课程推进顺序
 
@@ -360,46 +310,15 @@ Question 检查工具选择、参数含义、输出字段和下一步判断。Fl
 
 ## 19. 已核实的平台运行与判题约束
 
-本节基于当前 `10010100111000/attackbox` 的公开仓库实现核对，不把未查看的运行时配置当作事实。
+当前 Worker 使用单容器目标运行方式，默认配额为 512 MB / 1 CPU / 256 PIDs；不授予特权容器、额外 Capabilities、宿主机目录或设备映射。所有拟实现服务都必须在该边界下验证。
 
-### 目标容器运行方式
+Quiz 答案由平台按普通字符串比较，支持 question 与 flag 两类阶段。每道 Challenge 最多 30 个 Quiz 阶段。Challenge 结构应服务于 HTB 的课程章节和三个综合 Lab，而不是机械地为每个开放端口创建一道题。
 
-当前 Worker 的 `worker/node/targets/engine.go` 在创建靶机容器时使用单容器 `ContainerCreate`，HostConfig 明确设置目标网络、Memory、NanoCPUs、PidsLimit；未设置 `Privileged`、`CapAdd`、`Binds` 或设备映射。因此：
-- 默认一个 Lab 对应一个 Docker 容器，不能假设 Docker Compose 多容器编排可用。
-- 不应设计依赖额外 Linux Capabilities、特权容器、宿主机目录或设备映射的服务。
-- NFS 内核服务端在常见容器实现中需要 `CAP_SYS_ADMIN` 与宿主机 NFS 内核模块；在当前目标容器配置下应从第一版正式清单中移除，而不是仅标记“稍后优化”。除非平台运行策略以后明确改变，否则不实现 NFS Server。
-- UDP 服务可以作为候选，但必须通过真实外部 E2E 验证 UDP 连通性和协议响应，不能只做容器内 localhost 检查。
+- 基础方法、Domain Information、Cloud Resources、Staff：以课程内容和小型信息收集练习为主。
+- 服务章节：根据真实协议操作设置必要的 Question 与 Flag。
+- Easy/Medium/Hard：作为跨服务综合实践，分别检查枚举深度与信息关联能力。
 
-参考实现：[Worker target Docker engine](https://github.com/10010100111000/attackbox/blob/main/worker/node/targets/engine.go)。
-
-### 资源配额
-
-当前 TargetConfig 默认每个目标为 512 MB 内存、1 CPU、256 PIDs；管理配置允许 64–8192 MB、0.25–8 CPU、32–4096 PIDs。设计应以默认 512 MB 为优先预算，不要默认要求学员/管理员为这台教学靶机配置数 GB 内存。多服务原型必须实测常驻内存、启动峰值、启动时间和并发实例影响。
-
-参考实现：[Target resource configuration](https://github.com/10010100111000/attackbox/blob/main/web/shared/target-config.ts)。
-
-### Flag / Quiz 判题
-
-当前平台解析器：
-- `quiz.answer` 必须是非空字符串，最大 2000 字符；没有只允许某种 Flag 正则的检查。
-- `kind` 支持 `question` 和 `flag`，主要影响阶段类型/展示；不改变答案的字符串匹配逻辑。
-- `match` 支持 `exact`、`trim`、`ignore-case`；默认 `trim`。
-- 服务器按规范化后的用户输入与预设答案进行字符串相等比较。
-- 一个 Challenge 最多 30 个 Quiz 阶段。
-
-因此，文件名、DNS TXT、SNMP OID、SMTP 响应、邮件正文、LDAP 属性、数据库字段、Redis Value 等都可以作为答案承载位置：只要玩家能通过目标服务取得完整、稳定的值，并把它作为该服务的独立 Flag 答案提交即可。项目仍建议使用 `TTP{...}` 作为统一 Flag 值，避免不同题目格式混乱。不要把单纯文件名（不含 Flag）或随机变化的输出误当成可稳定提交的 Flag。
-
-参考实现：[Challenge parser](https://github.com/10010100111000/attackbox/blob/main/web/server/content/parser-core.ts)、[Quiz answer verification](https://github.com/10010100111000/attackbox/blob/main/web/server/utils/quiz.ts)、[Content authoring guide](https://github.com/10010100111000/attackbox/blob/main/docs/content-authoring.md)。
-
-### Challenge 拆分与分类
-
-- 同一个 Lab 镜像可以绑定多道 Challenge；每道 Challenge 有自己的起点、Quiz 和 Flag。
-- 推荐按独立服务目标拆分 Challenge，而不是把 15–20 个服务全部塞进同一个 30 阶段 Challenge。
-- 每道服务 Challenge 从全新容器状态独立开始；不要求其他服务 Challenge 已完成，也不读取其他题留下的账户/数据修改。
-- 这些题的主要目标是 Linux 网络服务枚举和访问，主分类采用现有 `Linux Fundamentals`；Tag 使用实际服务/协议名称（例如 FTP、SMB、DNS、SMTP、SNMP、LDAP、MySQL、PostgreSQL、Redis），不另造“Network Services”主分类。
-- 只有当某项练习的主要目标确实变为 Linux 本地权限提升时，才使用 `Linux Privilege Escalation`。
-
-参考：[AttackBox challenge taxonomy](https://github.com/10010100111000/attackbox/blob/main/docs/challenge-taxonomy.md)。
+同一课程章节可包含多个练习；只有需要独立启动、独立目标和独立完成条件时才拆成单独 Challenge。
 
 ## 20. 平台约束下的 HTB 章节处理
 
@@ -472,13 +391,12 @@ Question 检查工具选择、参数含义、输出字段和下一步判断。Fl
 
 ## 25. Challenge 工具考察落地要求
 
-- Challenge 的正文描述真实任务，不必在正文中列出完整命令或把工具步骤写成教程。
-- 通过 Question 检查关键工具操作的观察结果、协议知识、权限边界和判断依据；通过 Flag 检查真实目标是否完成。
-- 每项服务至少有一个核心协议操作，不能只要求扫描端口或读取 Banner；基础服务应覆盖其常见枚举与访问方式。
-- 对有认证环节的服务，区分用户名/密码、共享密钥、主机信任、协议认证机制和服务端授权，不把它们混为一谈。
-- 对只读或匿名服务，也要检查玩家是否理解查询范围、对象枚举、文件/记录读取以及写入权限是否被拒绝。
-- 不适合某项服务的工具或技术不必强行加入。例如，没有 Hash 暴露路径的服务不要求 John/Hashcat；没有真实 TLS 配置的服务不要求 TLS 枚举。
-- 同一工具可以在多道题中复用，但每次必须对应不同的服务行为或判断目标，不能只重复相同的“扫描端口—提交 Flag”流程。
+- 正文描述真实背景与任务，不把完整命令写成教程。
+- Question 检查 HTB 对应章节实际教授的概念、工具参数、返回字段和判断。
+- Flag 只用于验证真实资源访问目标，不为每个协议机械增加 Flag。
+- 不要求每个服务都做认证失败、写入拒绝、爆破、抓包或多阶段权限验证。
+- 同一工具可以跨章节复用，但每次必须对应课程中的实际目标。
+- 最终 Easy/Medium/Hard 应考察信息关联与枚举方法，而不是重复服务端口识别。
 
 ## 26. NFS 用户态服务端重新评估
 
