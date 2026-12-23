@@ -19,9 +19,27 @@ assert machine["lab_ci_status"] == "full_chain_ci"
 assert machine["e2e_ci_status"] == "passed"
 assert machine["validated_skills"] == expected_skills
 assert machine["implemented_skills"] == expected_skills
+assert "Current PR-head full-chain E2E #51290894524 passed" in machine["note"]
+assert machine["e2e_ci_commit"] == "13b522c4ff16468d496408b0e6246d81ac38fee4"
+assert machine["e2e_ci_evidence"] == "https://github.com/10010100111000/AttackBoxModule/actions/runs/51290894524"
 assert machine["e2e_ci_workflow"] == ".github/workflows/shoppy-e2e.yml"
-assert len(machine["e2e_ci_commit"]) == 40
-assert machine["e2e_ci_evidence"].startswith("https://github.com/10010100111000/AttackBoxModule/actions/runs/")
+workflow = (root / machine["e2e_ci_workflow"]).read_text(encoding="utf-8")
+assert "verify_shoppy_preflight.js" in workflow
+assert "github.event.action == 'labeled'" in workflow
+assert "github.event.label.name == 'g3.5-pass'" in workflow
+assert "inputs.run_full_e2e == true" in workflow
+wait_page = (root / "labs/shoppy/app/views/index.ejs").read_text(encoding="utf-8")
+wait_css = (root / "labs/shoppy/public/css/shoppy.css").read_text(encoding="utf-8")
+source_notices = (root / "labs/shoppy/SOURCE-NOTICES.md").read_text(encoding="utf-8")
+assert 'Theme by <a href="https://themewagon.com/"' in wait_page
+assert "background.jpg" in wait_css
+assert (root / "labs/shoppy/public/images/background.jpg").is_file()
+assert "technext/Imminent" in source_notices
+assert "ThemeWagon" in source_notices
+server = (root / "labs/shoppy/app/server.js").read_text(encoding="utf-8")
+assert "this.username == '" in server and "this.password == '" in server
+assert "this.username ===" not in server and "this.password ===" not in server
+assert "User.find({ $where: whereExpr })" in server
 assert image["status"] == "versioned"
 version = image["published_image_version"]
 assert re.fullmatch(r"\d+\.\d+\.\d+", version)
@@ -37,11 +55,14 @@ passed = inventory.split("## 已通过 E2E（统一或 Lab 专用）", 1)[1].spl
 pending = inventory.split("## 其余 main Lab", 1)[1]
 assert "| Shoppy |" in passed
 assert "| Shoppy |" not in pending
+shoppy_passed_rows = [line for line in passed.splitlines() if line.startswith("| Shoppy |")]
+assert len(shoppy_passed_rows) == 1 and "51290894524" in shoppy_passed_rows[0]
 
 coverage = (root / "docs/LAB_SKILL_COVERAGE.md").read_text(encoding="utf-8")
 shoppy_rows = [line for line in coverage.splitlines() if line.startswith("| **shoppy** |")]
 assert len(shoppy_rows) == 1
 assert all(skill in shoppy_rows[0] for skill in expected_skills)
 assert "E2E 通过" in shoppy_rows[0]
+
 
 print("ALL_SHOPPY_CATALOG_CHECKS_PASSED")

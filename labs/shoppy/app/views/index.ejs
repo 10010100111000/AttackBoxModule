@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shoppy Wait Page</title>
   <link rel="stylesheet" href="/css/shoppy.css">
-  <script src="/js/main.js" defer></script>
+  <script src="/js/jquery.js"></script>
 </head>
 <body class="wait-page">
   <div class="preloader" aria-hidden="true">
@@ -15,9 +15,10 @@
     </div>
   </div>
 
-  <main class="wrapper">
-    <ul class="scene" data-friction-x="0.1" data-friction-y="0.1" data-scalar-x="25" data-scalar-y="15" id="scene">
-      <li class="layer layer-background" data-depth="0.10"><div class="background"></div></li>
+  <div class="wrapper">
+    <ul class="scene unselectable" data-friction-x="0.1" data-friction-y="0.1" data-scalar-x="25" data-scalar-y="15" id="scene">
+      <li class="layer" data-depth="0.00"></li>
+      <li class="layer" data-depth="0.10"><div class="background"></div></li>
       <li class="layer" data-depth="0.20">
         <div class="title">
           <h2>SHOPPY</h2>
@@ -25,12 +26,16 @@
         </div>
       </li>
       <li class="layer" data-depth="0.30">
-        <section class="hero">
-          <h1 id="countdown" aria-label="Countdown to Shoppy beta"></h1>
+        <div class="hero">
+          <h1 id="countdown" aria-label="Countdown to Shoppy beta">Shoppy beta coming soon ! Stay tuned for beta access !</h1>
           <p class="sub-title">Shoppy beta coming soon ! Stay tuned for beta access !</p>
-        </section>
+        </div>
       </li>
     </ul>
-  </main>
+  </div>
+  <p class="template-credit">Theme by <a href="https://themewagon.com/" target="_blank" rel="noopener noreferrer">ThemeWagon</a></p>
+  <script src="/js/plugins.js"></script>
+  <script src="/js/jquery.countdown.min.js"></script>
+  <script src="/js/main.js"></script>
 </body>
 </html>

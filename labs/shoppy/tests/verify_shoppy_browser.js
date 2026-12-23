@@ -41,9 +41,14 @@ async function search(page, username) {
     const publicPage = await publicContext.newPage();
     await publicPage.goto(baseUrl + '/');
     assert.equal(await publicPage.title(), 'Shoppy Wait Page');
-    await publicPage.locator('#countdown .time-part').first().waitFor();
+    assert.equal(await publicPage.evaluate(() => window.jQuery.fn.jquery), '1.10.2');
+    assert.equal(await publicPage.evaluate(() => typeof window.jQuery.fn.parallax), 'function');
+    assert.equal(await publicPage.evaluate(() => typeof window.jQuery.fn.countdown), 'function');
+    assert.equal(await publicPage.evaluate(() => Boolean(window.jQuery('#scene').data('api'))), true);
+    assert.equal(await publicPage.locator('#scene > .layer').count(), 4);
+    await publicPage.locator('#countdown > div').first().waitFor();
     await publicPage.locator('.preloader').waitFor({ state: 'hidden' });
-    assert.equal(await publicPage.locator('#countdown .time-part').count(), 4);
+    assert.equal(await publicPage.locator('#countdown > div').count(), 4);
     assert.equal(await publicPage.getByText('Shoppy beta coming soon ! Stay tuned for beta access !').count(), 1);
     assert.equal(await publicPage.locator('form').count(), 0);
     await publicPage.screenshot({ path: 'artifacts/shoppy-home.png', fullPage: true });
