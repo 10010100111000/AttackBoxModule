@@ -9,6 +9,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 
+import jakarta.servlet.http.Cookie;
+
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.SpringApplication;
@@ -153,12 +155,22 @@ class CozySiteController {
     }
 
     @GetMapping("/logout")
-    public ResponseEntity<Void> logout(jakarta.servlet.http.HttpServletRequest request) {
+    public ResponseEntity<Void> logout(
+        jakarta.servlet.http.HttpServletRequest request,
+        jakarta.servlet.http.HttpServletResponse response
+    ) {
         jakarta.servlet.http.HttpSession session = request.getSession(false);
         if (session != null) {
             session.invalidate();
         }
         SecurityContextHolder.clearContext();
+        for (String cookieName : new String[] {"JSESSIONID", "remember-me"}) {
+            Cookie cookie = new Cookie(cookieName, "");
+            cookie.setPath("/");
+            cookie.setMaxAge(0);
+            cookie.setHttpOnly(true);
+            response.addCookie(cookie);
+        }
         return ResponseEntity.noContent().build();
     }
 
