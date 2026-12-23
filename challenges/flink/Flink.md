@@ -14,6 +14,17 @@ tags:
 从目标主机的公开服务开始，调查应用的任务执行方式与本机权限边界，最终取得系统最高权限。
 
 ~~~quiz
+title: 识别 Dashboard 的 Flink 版本
+kind: question
+prompt: |
+  Dashboard 当前运行的 Apache Flink 版本是多少？
+answer: "2.0.0"
+hint: |
+  在 Overview 页面查看集群的版本信息。
+match: trim
+~~~
+
+~~~quiz
 title: 取得服务账户的 Flag
 kind: flag
 prompt: |
