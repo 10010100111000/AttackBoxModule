@@ -223,18 +223,26 @@ def main() -> None:
     # Authenticate to the real LimeSurvey administrator interface.
     survey_session = requests.Session()
     login_url = SURVEY + "/index.php/admin/authentication/sa/login"
-    login_page = survey_session.get(login_url, timeout=30)
-    form_open = re.search(r'<form\b[^>]*id=["\']loginform["\']', login_page.text, re.I)
-    input_names = re.findall(r'<input\b[^>]*\bname=["\']([^"\']+)["\']', login_page.text, re.I)
-    if (
-        login_page.status_code != 200
-        or form_open is None
-        or not {"user", "password"}.issubset(set(input_names))
-    ):
+    login_page = None
+    form_open = None
+    input_names = []
+    # On a fresh LimeSurvey install, the first request can activate Authdb;
+    # the plugin is loaded by the following request in the same cookie session.
+    for _ in range(2):
+        login_page = survey_session.get(login_url, timeout=30)
+        form_open = re.search(r'<form\b[^>]*id=["\']loginform["\']', login_page.text, re.I)
+        input_names = re.findall(r'<input\b[^>]*\bname=["\']([^"\']+)["\']', login_page.text, re.I)
+        if (
+            login_page.status_code == 200
+            and form_open is not None
+            and {"user", "password"}.issubset(set(input_names))
+        ):
+            break
+    else:
         forms = re.findall(r"<form\b[^>]*>.*?</form>", login_page.text, re.I | re.S)
         form_summaries = [" ".join(form[:1800].split()) for form in forms[:4]]
         raise AssertionError(
-            "LimeSurvey login page did not render the expected Authdb form: "
+            "LimeSurvey login page did not render the expected Authdb form after its initialization request: "
             + f"status={login_page.status_code}, url={login_page.url}, "
             + f"cookies={sorted(survey_session.cookies.keys())}, "
             + f"input_names={input_names}, forms={form_summaries}, "
