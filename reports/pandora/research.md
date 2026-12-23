@@ -58,3 +58,15 @@
 - 原题定制 host_check 与 pandora_backup 的原始二进制源码未确认；若按公开行为重建，必须显式披露差异。
 - 已纳入同一上游 commit 的 Pandora Server 源码，并在镜像构建阶段执行官方 installer；运行时使用真实 server daemon。其启动、数据库注册、服务状态与资源占用仍需 foundation CI 验证。
 - 当前 foundation workflow 只执行镜像构建、服务健康、正常业务和服务边界检查，不执行漏洞利用链。G3.5 PASS 前禁止正式攻击链 E2E。
+
+## 7. Public original-source and Docker comparison (2026-12-24)
+
+- SourceForge's original 7.0NG.742 directory is dated 2019-12-18 and contains the Console tarball (84.2 MB), Server tarball (8.2 MB), and a 1.6 GB ISO.
+- Original Console tarball SHA-256: `aed9252129e153e60ec421b82d4c7d5e6eadf1b666e2471f38bd84f2cae3e79c`.
+- Original non-fixed Server tarball SHA-256: `a988b94ada91586752d0be0207f21b0c633f2676b12a28a4ea7dec55b382571d`.
+- Separate `742_FIX_PERL2020` Server tarball SHA-256: `e043ce647d2c2137b06f8a2c86bd10d4bf534b0b3269fd320f4a19bd562110fb`. The Perl fix is a Server artifact, not a different Console vulnerability version.
+- The current build still pins the auditable upstream Git commit and verifies the Perl-fix ancestor and source markers. The SourceForge hashes are recorded as authoritative package references; the current image has not yet been switched to downloading those tarballs.
+- Public GitHub/Docker Hub searches did not find a verifiable full HTB Pandora machine image or complete original HTB Docker Compose/Dockerfile. Official Pandora FMS Docker build material found during the search targets an older 7.0NG.740 product stack. The 7.0NG.742 Docker Hub result is an Agent image; neither reproduces HTB-specific Daniel/SNMP, loopback VHost, Matt identity boundary, or custom SUID helper.
+- Public `0x7377/Hack-The-Box-Machines` Pandora directory contains machine notes and extracted information, not a complete runnable target image. Original `host_check` and `pandora_backup` remain HTB-specific binaries; public Ghidra decompilation is behavioral evidence, not original C source.
+- Idan.Lab's public HTB research records 53 rows in `tsessions_php`, including one live Matt session. SonarSource documents the vulnerable `chart_generator.php?session_id` -> `PandoraFMS\\User` -> `tsessions_php` -> `session_decode()` path. CoreLabs' advisory documents CVE-2020-13851 through the original Events AJAX command path.
+- The runtime fixture reconstructs the observed session-table shape with per-instance IDs and a live Matt session; it does not claim to reproduce the original database dump byte-for-byte.
