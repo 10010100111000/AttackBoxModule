@@ -139,11 +139,11 @@ def main() -> None:
 
     zm_sqli_test = read("labs/cctv/tests/zoneminder-sqli-smoke.py")
     require("ZMSESSID" in zm_sqli_test and "removetag" in zm_sqli_test and "SLEEP(2)" in zm_sqli_test, "live CVE-2024-51482 SQL injection test")
-    require("UNION SELECT 1,2,3,4" in zm_sqli_test and "Event_Data" in zm_sqli_test and FLAGS["web"] in zm_sqli_test, "live boolean SQLi extraction of the Web Flag")
+    require("0 UNION SELECT 1,2,3,4" in zm_sqli_test and "Event_Data" in zm_sqli_test and FLAGS["web"] in zm_sqli_test, "live boolean SQLi extraction of the Web Flag")
     require('"Host": "cctv.ttp"' in zm_sqli_test and "login_status" in zm_sqli_test and "body_excerpt" in zm_sqli_test, "ZoneMinder login host and failure diagnostics")
     motioneye_test = read("labs/cctv/tests/motioneye-cve-smoke.py")
     require("compute_signature" in motioneye_test and "image_file_name" in motioneye_test and "/config/0/set/" in motioneye_test and "/snapshot/" in motioneye_test and "cctv-cve-2025-60787" in motioneye_test, "live CVE-2025-60787 root command-injection test")
-    require('ADMIN_PASSWORD = "X1l9fx1ZjS7RZb"' in motioneye_test and "hashlib.sha1(ADMIN_PASSWORD.encode" in motioneye_test and "MOTION_CONFIG" not in motioneye_test, "motionEye test verifies the intended sa_mark password-reuse path")
+    require('ADMIN_PASSWORD = os.environ.get("CCTV_CAPTURED_PASSWORD", "")' in motioneye_test and "hashlib.sha1(ADMIN_PASSWORD.encode" in motioneye_test and "MOTION_CONFIG" not in motioneye_test, "motionEye test derives admin signing key from captured sa_mark password")
     motion_control_test = read("labs/cctv/tests/motion-control-root-smoke.py")
     require("127.0.0.1:7999" in motion_control_test and "picture_filename" in motion_control_test and "emulate_motion" in motion_control_test and "cctv-motion-control-2026" in motion_control_test, "live unauthenticated Motion control alternate root path")
     require('"GET", f"/config/{camera_id}/get/"' not in motioneye_test and "build_exploit_config" in motioneye_test, "CVE-2025-60787 test follows upstream set-config request flow")
@@ -151,7 +151,7 @@ def main() -> None:
     smoke = read("labs/cctv/tests/smoke.sh")
     require("tcpdump -ni lo -A -l -s0 'tcp dst port 5000'" in smoke and "AUTH sa_mark X1l9fx1ZjS7RZb" in smoke, "live plaintext maintenance credential capture")
     require("zoneminder-sqli-smoke.py" in smoke and "motioneye-cve-smoke.py" in smoke and "motion-control-root-smoke.py" in smoke, "live CVE integration tests are executed")
-    require('docker exec --user mark "$CONTAINER" python3 "$ME_TEST_PATH"' in smoke and "test -r /etc/motioneye/motion.conf" in smoke and "test ! -r /etc/supervisor/conf.d/cctv.conf" in smoke and "/proc/$protocol_client_pid/environ" in smoke, "mark can follow the intended chain but cannot read the protocol service secret")
+    require('capture_output="$(timeout 40 docker exec --user mark "$CONTAINER" tcpdump' in smoke and 'CCTV_CAPTURED_PASSWORD="$captured_password"' in smoke and 'docker exec --user mark "$CONTAINER" python3 "$ME_TEST_PATH"' not in smoke and "test -r /etc/motioneye/motion.conf" in smoke and "test ! -r /etc/supervisor/conf.d/cctv.conf" in smoke and "/proc/$protocol_client_pid/environ" in smoke, "captured maintenance credential feeds the intended motionEye password-reuse route")
 
     supervisor = read("labs/cctv/config/supervisord.conf")
     require('PROTOCOL_PASSWORD="X1l9fx1ZjS7RZb"' in supervisor, "live maintenance protocol credential")

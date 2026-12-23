@@ -44,6 +44,8 @@ test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /etc/supervisor/conf.d/cctv.
 docker exec --user mark "$CONTAINER" test ! -r /opt/cctv/config/supervisord.conf
 docker exec --user mark "$CONTAINER" test ! -r /etc/supervisor/conf.d/cctv.conf
 docker exec "$CONTAINER" id -nG www-data | tr " " "\n" | grep -qx mysql
+test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /var/run/mysqld)" = "mysql:mysql:770"
+test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /var/run/mysqld/mysqld.sock)" = "mysql:mysql:660"
 docker exec "$CONTAINER" runuser -u www-data -- /usr/bin/zmpkg.pl status | grep -qx running
 protocol_client_pid="$(docker exec "$CONTAINER" pgrep -u video -f '/opt/cctv/protocol_client.py' | head -n1)"
 test -n "$protocol_client_pid"
@@ -96,11 +98,16 @@ trap cleanup_cve_tests EXIT
 
 docker cp "$TEST_DIR/zoneminder-sqli-smoke.py" "$CONTAINER:$ZM_TEST_PATH"
 docker exec "$CONTAINER" python3 "$ZM_TEST_PATH"
+
+# Capture the real loopback maintenance exchange as mark and recover the
+# password from the packet payload. Feed that recovered value into motionEye.
+capture_output="$(timeout 40 docker exec --user mark "$CONTAINER" tcpdump -ni lo -A -l -s0 'tcp dst port 5000' 2>/dev/null || true)"
+captured_password="$(printf '%s\n' "$capture_output" | sed -n 's/.*AUTH sa_mark \([A-Za-z0-9][A-Za-z0-9]*\).*/\1/p' | head -n1)"
+test -n "$captured_password"
+
 docker cp "$TEST_DIR/motioneye-cve-smoke.py" "$CONTAINER:$ME_TEST_PATH"
-docker exec --user mark "$CONTAINER" python3 "$ME_TEST_PATH"
+docker exec --user mark -e CCTV_CAPTURED_PASSWORD="$captured_password" "$CONTAINER" python3 "$ME_TEST_PATH"
 docker cp "$TEST_DIR/motion-control-root-smoke.py" "$CONTAINER:$MC_TEST_PATH"
 docker exec --user mark "$CONTAINER" python3 "$MC_TEST_PATH"
-
-timeout 40 docker exec --user mark "$CONTAINER" sh -c "tcpdump -ni lo -A -l -s0 'tcp dst port 5000' 2>/dev/null | grep -m1 -F 'AUTH sa_mark X1l9fx1ZjS7RZb' >/dev/null"
 
 echo "CCTV services, SQLi Flag extraction, root paths, seed, permissions and live-capture smoke checks passed."

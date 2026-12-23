@@ -4,6 +4,8 @@ set -euo pipefail
 mysqladmin --protocol=socket --socket=/var/run/mysqld/mysqld.sock -uroot ping >/dev/null
 test -f /var/lib/cctv/db-initialized
 mysql --protocol=socket --socket=/var/run/mysqld/mysqld.sock -uroot -N -e "SELECT COUNT(*) FROM zm.Users" | grep -qx 3
+test "$(stat -c '%U:%G:%a' /var/run/mysqld)" = "mysql:mysql:770"
+test "$(stat -c '%U:%G:%a' /var/run/mysqld/mysqld.sock)" = "mysql:mysql:660"
 runuser -u www-data -- env MYSQL_PWD=zmpass mysql --protocol=socket --socket=/var/run/mysqld/mysqld.sock --user=zmuser -N -e "SELECT COUNT(*) FROM zm.Users" | grep -qx 3
 curl -fsS -H 'Host: cctv.ttp' http://127.0.0.1/ >/dev/null
 curl -sS -o /dev/null -H 'Host: cctv.ttp' http://127.0.0.1/zm/

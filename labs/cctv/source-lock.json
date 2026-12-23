@@ -306,14 +306,19 @@
       "socket": "/var/run/mysqld/mysqld.sock",
       "database": "zm",
       "user": "zmuser",
-      "reason": "Keep ZoneMinder's original localhost socket behavior. www-data is added to the mysql group so the daemon can access the MySQL socket without switching the Perl DBI client to TCP/caching_sha2 authentication."
+      "reason": "Keep ZoneMinder's original localhost socket behavior. www-data is added to the mysql group so the daemon can access the MySQL socket without switching the Perl DBI client to TCP/caching_sha2 authentication.",
+      "socket_permissions": {
+        "directory": "mysql:mysql 0770",
+        "socket": "mysql:mysql 0660",
+        "consumer": "www-data via supplementary mysql group"
+      }
     },
     "motioneye_auth_paths": {
       "intended": {
-        "route": "mark captures sa_mark's plaintext maintenance password, then reuses it with the default motionEye admin username",
+        "route": "mark captures sa_mark's plaintext maintenance password from live loopback traffic, then reuses it with the default motionEye admin username to exercise CVE-2025-60787.",
         "admin_password_storage": "SHA1(password)",
         "sha1_of_sa_mark_password": "989c5a8ee87a0e9521ec81a79187d162109282f0",
-        "test": "motioneye-cve-smoke.py derives the signing key from the recovered sa_mark password and runs as mark"
+        "test": "smoke.sh captures the live loopback AUTH exchange as mark, extracts the sa_mark password from tcpdump output, and passes the recovered value into motioneye-cve-smoke.py; the test derives the SHA1 API signing key from that captured value."
       },
       "post_release_alternates": {
         "world_readable_config": {
