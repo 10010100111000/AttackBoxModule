@@ -49,5 +49,5 @@ ssh-keygen -q -t ed25519 -N '' -f "$tmp/pandora-ci-key"
 docker cp "$tmp/pandora-ci-key.pub" "$container:/tmp/pandora-ci-key.pub"
 docker exec "$container" sh -lc 'cat /tmp/pandora-ci-key.pub >> /home/matt/.ssh/authorized_keys && chown matt:matt /home/matt/.ssh/authorized_keys && chmod 0600 /home/matt/.ssh/authorized_keys'
 ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i "$tmp/pandora-ci-key" -p 12222 matt@127.0.0.1 /usr/bin/pandora_backup > "$tmp/ssh-output"
-grep -F 'uid=1000 euid=0' "$tmp/ssh-output"
+grep -F 'uid=0 euid=0' "$tmp/ssh-output"
 test "$(docker exec "$container" stat -c '%U:%G' /root/.backup/pandora-backup.tar.gz)" = 'root:root'
