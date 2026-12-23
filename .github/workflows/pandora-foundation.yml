@@ -62,7 +62,7 @@ jobs:
           docker exec -i pandora-ci bash -s < labs/pandora/tests/component_versions.sh
           bash labs/pandora/tests/foundation_smoke.sh pandora-ci
           mkdir -p "$RUNNER_TEMP"
-          docker run --rm --network container:pandora-ci -v "$GITHUB_WORKSPACE/labs/pandora/tests:/tests:ro" -v "$RUNNER_TEMP:/artifacts" mcr.microsoft.com/playwright/python:v1.50.1-noble python /tests/browser_acceptance.py
+          docker run --rm --init --ipc=host --network container:pandora-ci -v "$GITHUB_WORKSPACE/labs/pandora/tests:/tests:ro" -v "$RUNNER_TEMP:/artifacts" mcr.microsoft.com/playwright/python:v1.50.0-noble bash -lc "python -m pip install --disable-pip-version-check playwright==1.50.0 && python /tests/browser_acceptance.py"
           docker image inspect pandora-lab:foundation --format 'Image size: {{.Size}} bytes'
           docker stats --no-stream --format 'Memory: {{.MemUsage}} PIDs: {{.PIDs}}' pandora-ci
           docker history --human --no-trunc pandora-lab:foundation | sed -n '1,25p'
