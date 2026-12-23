@@ -245,10 +245,7 @@ cat > /etc/samba/smb.conf <<'EOF'
    browseable = yes
    read only = yes
    guest ok = yes
-EOFprintf 'pass%s\npass%s\n' 'word' 'word' | smbpasswd -a -s filesvc
-pdbedit -L -w filesvc | awk -F: '{print $4}' > /srv/samba/public/filesvc.ntlm
-test -s /srv/samba/public/filesvc.ntlm
-chmod 0644 /srv/samba/public/filesvc.ntlm
+EOF
 cat > /etc/rsyncd.conf <<'EOF'
 uid = nobody
 gid = nogroup
