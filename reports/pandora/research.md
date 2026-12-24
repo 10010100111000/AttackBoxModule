@@ -96,3 +96,12 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 - File Manager upload uses the original hidden form fields, checks the uploaded file owner is matt:matt, executes the PHP file over HTTP as Matt, installs a test SSH key through that shell, and verifies the User Flag through a normal SSH session.
 - The Root Flag must be returned through the fake tar invoked by the normal Matt SSH session; E2E must not read the Root Flag through docker exec or the database.
 - File Repository upload is a separate upstream feature (742_FIX_PERL2020 vendor identifier CVE-2020-5844) and remains outside the intended TryToPwn chain.
+
+### Latest CI status
+
+- CI #179 (`b75790e8df05a85a961d9651e80698a5cf37598c`) built the image and passed the initial service/foundation checks, then failed in the legacy player-path test at its File Manager stage.
+- The failure is explained by stale test assumptions: `attack_chain_e2e.sh` still retrieves the existing Matt session and immediately expects the administrator-only File Manager upload form. Matt is now intentionally non-admin, so this assertion no longer matches the corrected account model.
+- The same old E2E still uses CVE-2020-13851 Events command execution as its web-to-Matt path and reads the Root Flag via Docker-side temporary files. Both behaviors must be removed from the primary acceptance test.
+- `browser_acceptance.py` remains the pre-correction version: it logs in using product default `admin/pandora` and does not exercise SQLi session forgery. The browser step was not reached in CI #179 because the earlier E2E step failed.
+- PhantomJS missing-binary messages appeared in container logs during teardown/diagnostics, but they are not established as the direct failure cause. Do not add PhantomJS to the image without a separate product-behavior requirement.
+- Next acceptance implementation must: prove Matt session lacks File Manager authorization; obtain a separate admin session through the original `chart_generator.php?session_id` UNION injection; upload through the original File Manager form; prove the uploaded PHP executes as Matt; establish ordinary Matt SSH; and assert User/Root Flags through the external player path, with the Root Flag returned by the PATH-hijacked SUID helper rather than read using `docker exec`.
