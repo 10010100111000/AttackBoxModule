@@ -170,7 +170,7 @@ def main() -> None:
     mediamtx = read("labs/cctv/config/mediamtx.yml")
     require("rtspTransports: [tcp]" in mediamtx, "MediaMTX and the local RTSP publisher use TCP")
     motioneye_runner = read("labs/cctv/scripts/motioneye-runner.sh")
-    require("seq 1 45" in motioneye_runner and "timeout 3 ffprobe" in motioneye_runner and "select_streams v:0" in motioneye_runner, "MotionEye waits for the RTSP publisher path before decoding")
+    require("seq 1 45" in motioneye_runner and "timeout 10 ffprobe" in motioneye_runner and "select_streams v:0" in motioneye_runner, "MotionEye waits for the RTSP publisher path before decoding")
     require("timeout 15 ffmpeg" in motioneye_runner and "-map 0:v:0 -frames:v 1" in motioneye_runner and "rtsp://127.0.0.1:8554/cctv" in motioneye_runner and "meyectl startserver" in motioneye_runner, "MotionEye requires one decoded RTSP video frame")
     require("mktemp /tmp/cctv-rtsp-probe" in motioneye_runner and 'cat "$PROBE_LOG"' in motioneye_runner, "RTSP readiness failures preserve decoder diagnostics")
     require("cctv-zoneminder-runner" in supervisor, "ZoneMinder waits for database initialization")
