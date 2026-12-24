@@ -226,6 +226,13 @@ if result.get("vulnerable") is not True:
 print("PASS IPMI: cipher suite 0 establishes an unauthenticated management session")
 PY
 
+ipmi_cipher_zero_fru="$(timeout 15s ipmitool -N 2 -R 0 -I lanplus -C 0 -H "$HOST" -U admin -P "" fru print 0 2>&1)" || {
+  printf 'IPMI FRU read over Cipher Suite 0 failed:\n%s\n' "$ipmi_cipher_zero_fru" >&2
+  exit 1
+}
+grep -Fq "$IPMI_FLAG" <<<"$ipmi_cipher_zero_fru"
+echo "PASS IPMI: Cipher Suite 0 reads the FRU asset tag without a password"
+
 if ! timeout 30s zipmi --json -H "$HOST" -U admin scan rakp >"$tmp/ipmi-rakp.json" 2>"$tmp/ipmi-rakp.stderr"; then
   printf 'zipmi RAKP hash capture failed:\n%s\n' "$(cat "$tmp/ipmi-rakp.stderr")" >&2
   cat "$tmp/ipmi-rakp.json" >&2 || true
