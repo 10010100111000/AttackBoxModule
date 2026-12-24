@@ -7872,7 +7872,7 @@ Data    :
 
 *代码清单 15-6：设置安全通道客户端身份验证上下文*
 
-在设置上下文时，你需要指定一个目标名称，通常是服务器的DNS名称。Schannel 默认使用目标名称验证服务器证书中的身份，并将其用于查找可恢复的 TLS 会话缓存。此例指定 `ManualCredValidation`，因此 Schannel 不再自动验证服务器证书链；这并不表示证书验证变得不重要，而是将验证责任交给应用程序。应用必须检查证书链、有效期、吊销状态、用途以及证书名称是否匹配目标名称。此例使用自签名证书并跳过自动验证，只适合隔离实验，不应作为生产连接配置。
+在设置上下文时，需要指定目标名称，通常是服务器 DNS 名称。Schannel 默认通过 `WinVerifyTrust` 验证服务器证书的完整性和所有权，并使用目标名称检查服务器身份；目标名称也可用于查找可恢复的 TLS 会话缓存。此例指定 `ManualCredValidation`，因此 Schannel 不再自动执行默认的服务器证书验证，验证责任转交给应用程序。应用必须检查证书链、有效期、吊销状态、用途以及证书名称是否匹配目标名称。此例使用自签名证书并跳过自动验证，只适合隔离实验，不应作为生产连接配置。
 
 然后，我们格式化身份验证令牌，它展示了TLS协议的简单记录结构（如图15-1所示）。
 
@@ -8008,7 +8008,38 @@ PS> ConvertFrom-LsaSecurityBuffer $data | Out-HexDump
 
 默认情况下，TLS 握手由服务器提供 X.509 证书，客户端据此验证服务器身份；客户端证书身份验证则是可选的，需要由服务器主动请求。服务器调用 `AcceptSecurityContext` 时设置 `ASC_REQ_MUTUAL_AUTH`（本书封装中的 `MutualAuth` 请求属性），在 Schannel 中该标志要求客户端提供用于客户端身份验证的证书。这个包特定行为不要与 Kerberos/Negotiate 中 `MUTUAL_AUTH` 的协议级含义混为一谈。客户端 Schannel 默认尝试从证书存储中选择合适的证书并发送；应用也可以在创建客户端凭据时指定要使用的证书。
 
-服务器可以使用服务器认证上下文上的 `RemoteCertificate` 属性查询客户端证书。服务器端 Schannel 不替应用完成客户端证书的信任验证；服务器应用仍须按其策略检查证书链、有效期、吊销状态和用途，并决定是否接受证书。仅仅收到客户端证书，并不表示该证书已经代表一个可登录的 Windows 用户。若启用了 Windows 证书到账户映射，Schannel 会尝试将收到的客户端证书映射到用户账户。上下文建立后，服务器应用可通过 `QuerySecurityContextToken` 获取映射账户的访问令牌，也可调用 `ImpersonateSecurityContext` 模拟该用户；本书封装将可用令牌暴露为上下文的 `Token` 属性。证书映射只建立证书与账户的身份关联，不代替应用对具体资源执行授权检查。相关行为见 [Microsoft：Performing Authentication Using Schannel](https://learn.microsoft.com/en-us/windows/win32/secauthn/performing-authentication-using-schannel)、[AcceptSecurityContext](https://learn.microsoft.com/en-us/windows/win32/secauthn/acceptsecuritycontext--general) 和 [Mapping Certificates](https://learn.microsoft.com/en-us/windows/win32/secauthn/mapping-certificates)。
+服务器可以使用服务器认证上下文上的 `RemoteCertificate` 属性查询客户端证书。Schannel 的服务器端不会替应用完成客户端证书的信任验证；服务器应用仍须按策略检查证书链、有效期、吊销状态和用途，并决定是否接受证书。仅仅收到客户端证书，并不表示该证书已经代表一个可登录的 Windows 用户。证书验证与证书到账户映射是两个连续但不同的步骤：前者判断证书是否可信并满足用途要求，后者才把证书身份关联到 Windows 账户。若启用了 Windows 证书到账户映射，Schannel 会尝试将收到的客户端证书映射到用户账户。映射成功后，服务器应用可通过 `QuerySecurityContextToken` 获取映射账户的访问令牌，也可调用 `ImpersonateSecurityContext` 模拟该用户；本书封装将可用令牌暴露为上下文的 `Token` 属性。证书映射只建立证书与账户的身份关联，不代替应用对具体资源执行授权检查。相关行为见 [Microsoft：Performing Authentication Using Schannel](https://learn.microsoft.com/en-us/windows/win32/secauthn/performing-authentication-using-schannel)、[AcceptSecurityContext](https://learn.microsoft.com/en-us/windows/win32/secauthn/acceptsecuritycontext--general) 和 [Mapping Certificates](https://learn.microsoft.com/en-us/windows/win32/secauthn/mapping-certificates)。
+
+#### 客户端证书映射：从 X.509 身份到 Windows Token
+
+客户端证书身份验证不是“证书一出现就得到用户令牌”。服务器必须先请求客户端证书；应用按策略验证证书链、有效期、吊销状态和用途；随后才可能将证书映射到 AD 或本地 Windows 账户。映射方式由 Schannel 的 `CertificateMappingMethods` 控制，注册表位置为 `HKLM\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL`：
+
+| 映射方式 | 对应位值 | 默认状态 | 映射依据 |
+| --- | --- | --- | --- |
+| Subject / Issuer | `0x01` | 关闭 | 证书主体与颁发者的显式映射 |
+| Issuer | `0x02` | 关闭 | 证书颁发者映射 |
+| UPN | `0x04` | 关闭 | 证书中的 UPN 与账户关联 |
+| S4U2Self | `0x08` | 开启 | 使用 Kerberos S4U 扩展将证书身份映射为用户 |
+| S4U2Self Explicit | `0x10` | 开启 | 使用显式 S4U2Self 证书映射 |
+
+这些值是 `CertificateMappingMethods` 的位标志，不是互斥的枚举编号。启用哪种方法决定 Schannel 如何寻找账户；它不取代证书链和用途验证。参见 [Microsoft：TLS registry settings — CertificateMappingMethods](https://learn.microsoft.com/en-us/windows-server/security/tls/tls-registry-settings)。
+
+S4U 映射把本章第 14 章介绍的 S4U2Self 引入了 TLS 客户端证书场景。服务使用自己的 Kerberos 身份向 KDC 请求一张**面向自身、代表证书用户的服务票据**。当用户由证书识别时，协议使用 `PA-S4U-X509-USER`；KDC 在返回的服务票据中提供该用户的授权数据。它解决的是服务如何取得已通过其他方式认证用户的 Kerberos 授权信息，不会把用户 TGT 交给服务，也不会因此自动获得 S4U2Proxy 的后端委派能力。参见 [MS-SFU：S4U2self](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/02636893-7a1f-4357-af9a-b672e3e3de13) 和 [MS-SFU：Protocol Overview](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/1fb9caca-449f-4183-8f7a-1a5fc7e7290a)。
+
+映射成功后，Schannel 安全上下文才可以向服务器应用提供映射账户的访问令牌。应用通过 `QuerySecurityContextToken` 取得 Token 句柄；若需要让当前线程以该用户身份执行本机访问检查，再调用 `ImpersonateSecurityContext`，并在操作结束后恢复线程身份。这里有四个不同对象：客户端 X.509 证书、S4U2Self 服务票据、Windows Access Token、线程模拟状态。它们分别承担证书身份凭据、Kerberos 授权数据、Windows 本机访问检查和线程有效身份的作用，不能互相替代。
+
+
+![Schannel 客户端证书映射与 S4U2Self](./image/diagrams/schannel-client-cert-s4u-mapping.svg)
+
+*补充示意图：证书先由应用验证，再映射到账户；S4U2Self 票据提供用户授权数据，Access Token 用于 Windows 本机访问检查。*
+
+![Schannel 客户端证书映射与 S4U2Self](./image/diagrams/schannel-client-cert-s4u-mapping.svg)
+
+*补充示意图：证书先由应用验证，再映射到账户；S4U2Self 票据提供用户授权数据，Access Token 用于 Windows 本机访问检查。*
+
+#### CredSSP
+
+#### CredSSP
 
 #### CredSSP
 
@@ -8026,7 +8057,7 @@ PS> ConvertFrom-LsaSecurityBuffer $data | Out-HexDump
 
 微软采用*网络级身份验证（Network Level Authentication，NLA）*解决上述问题。NLA 从 Windows Vista 开始提供支持，它将身份验证前置到完整远程交互会话的创建过程之前：客户端先通过 CredSSP 完成认证，服务器确认成功后才继续创建用户桌面。这样可以减少未认证连接触发 LogonUI、桌面和用户会话初始化所造成的资源消耗。NLA 本身不决定凭据如何委派：在普通 CredSSP 凭据委派模式下，客户端会把可重用的用户凭据交给目标服务器；Remote Credential Guard 则使用另一种凭据结构，并通过 RDP 身份验证重定向机制保留对关键 Kerberos 操作的客户端控制。
 
-CredSSP 是 RDP 实现 NLA 时使用的安全协议。它先建立 TLS 加密通道；MS-CSSP 将 TLS 作为加密管道，不依赖 TLS 自身的客户端或服务器身份验证服务来完成 CredSSP 的用户身份验证。随后，CredSSP 在 TLS 通道中使用 SPNEGO 建立 GSS 安全上下文。SPNEGO 可以协商 Kerberos 或 NTLM；在 Windows 的 RDP 场景中，Kerberos 通常在受支持且目标服务可通过 Kerberos 认证时被选中，只有 Kerberos 不受支持或不可用时才选择 NTLM。Kerberos 能够验证服务器身份，因此是通常优先使用的机制。双方再通过 `pubKeyAuth` 将 TLS 握手中的服务器公钥绑定到 GSS 安全上下文；客户端验证服务器返回的绑定响应后，才发送包含 `TSCredentials` 的 `authInfo`。`TSCredentials` 的类型决定承载的是密码凭据、智能卡凭据，还是 Remote Credential Guard 使用的重定向凭据；这些数据由 GSS 机密性服务保护，并随 CredSSP 消息一起经 TLS 传输。Remote Credential Guard 后续使用的 Kerberos 票据操作属于另一条 RDPEAR 流程，不是 CredSSP 初始 SPNEGO 交换。普通凭据委派模式不是 Kerberos 约束委派。图 15-3 展示了使用 NLA 连接远程桌面服务器的概述。
+CredSSP 是 RDP 实现 NLA 时使用的安全协议。它先建立 TLS 加密通道；MS-CSSP 将 TLS 作为加密管道，不依赖 TLS 自身的客户端或服务器身份验证服务来完成 CredSSP 的用户身份验证。随后，CredSSP 在 TLS 通道中使用 SPNEGO 建立 GSS 安全上下文。SPNEGO 可以协商 Kerberos 或 NTLM。Windows CredSSP 的产品行为明确规定：SPNEGO 客户端始终优先选择 Kerberos；只有一方或双方不支持 Kerberos 时才协商 NTLM。Kerberos 能够提供服务端身份认证，因此通常是更合适的选择。参见 [MS-CSSP：Appendix A Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/0b458a93-de59-44af-82f1-ebedb585f5c6)。双方再通过 `pubKeyAuth` 将 TLS 握手中的服务器公钥绑定到 GSS 安全上下文；客户端验证服务器返回的绑定响应后，才发送包含 `TSCredentials` 的 `authInfo`。`TSCredentials` 的类型决定承载的是密码凭据、智能卡凭据，还是 Remote Credential Guard 使用的重定向凭据；这些数据由 GSS 机密性服务保护，并随 CredSSP 消息一起经 TLS 传输。Remote Credential Guard 后续使用的 Kerberos 票据操作属于另一条 RDPEAR 流程，不是 CredSSP 初始 SPNEGO 交换。普通凭据委派模式不是 Kerberos 约束委派。图 15-3 展示了使用 NLA 连接远程桌面服务器的概述。
 
 
 
@@ -8042,13 +8073,13 @@ CredSSP 是 RDP 实现 NLA 时使用的安全协议。它先建立 TLS 加密通
 
 CredSSP 的消息封装结构是 `TSRequest`。客户端与服务器先完成 TLS 握手；此时服务器不会请求客户端提供 X.509 证书，客户端在 CredSSP 身份验证阶段尚未证明自己的用户身份。MS-CSSP 将 TLS 作为加密管道，并不依赖 TLS 自身的客户端或服务器身份验证服务。此后交换的 CredSSP 消息都在 TLS 通道内传输。
 
-TLS 通道建立后，双方在 `TSRequest.negoTokens` 中交换 SPNEGO 令牌。SPNEGO 协商 Kerberos 或 NTLM 等 GSS 机制，并在完成相互身份验证后建立双方共享的安全密钥。Windows 的 RDP 场景通常选择 Kerberos；当 Kerberos 不受支持或不可用时，才可能选择 NTLM。TLS 握手可能提供服务器证书，客户端也可以按 TLS 配置验证该证书；但 MS-CSSP 不把 TLS 的客户端/服务器认证服务当作 CredSSP 身份验证的替代。CredSSP 仍通过 SPNEGO 完成相互身份验证，并使用 `pubKeyAuth` 将 TLS 通道与 SPNEGO 安全上下文绑定：客户端使用所选 GSS 机制的机密性服务保护服务器 TLS 公钥，并将结果放入 `TSRequest.pubKeyAuth`。服务器验证收到的公钥与 TLS 握手所用公钥一致，再返回受保护的绑定响应；客户端验证响应后，才会继续发送凭据。这个阶段防止攻击者仅替换 TLS 连接，就把认证过程转接到另一台服务器。
+TLS 通道建立后，双方在 `TSRequest.negoTokens` 中交换 SPNEGO 令牌。SPNEGO 协商 Kerberos 或 NTLM 等 GSS 机制，并在完成相互身份验证后建立双方共享的安全密钥。Windows CredSSP 的 SPNEGO 客户端始终优先选择 Kerberos；只有一方或双方不支持 Kerberos 时才协商 NTLM。TLS 握手可能提供服务器证书，客户端也可以按 TLS 配置验证该证书；但 MS-CSSP 不把 TLS 的客户端/服务器认证服务当作 CredSSP 身份验证的替代。CredSSP 仍通过 SPNEGO 完成相互身份验证，并使用 `pubKeyAuth` 将 TLS 通道与 SPNEGO 安全上下文绑定：客户端使用所选 GSS 机制的机密性服务保护服务器 TLS 公钥，并将结果放入 `TSRequest.pubKeyAuth`。服务器验证收到的公钥与 TLS 握手所用公钥一致，再返回受保护的绑定响应；客户端验证响应后，才会继续发送凭据。这个阶段防止攻击者仅替换 TLS 连接，就把认证过程转接到另一台服务器。
 
 CredSSP 版本 5 及更高版本使用 32 字节随机 `clientNonce`，并通过 SHA-256 计算公钥绑定值；版本 2 至 4 使用较早的公钥保护方式。Microsoft 将版本 5 视为一次重要的安全改进，并建议协议实现仅支持版本 5 或更高版本。版本 5 随 CVE-2018-0886 的 CredSSP 安全更新引入，该更新修复了认证请求验证中的加密预言机漏洞。组策略“Encryption Oracle Remediation”控制与旧版本对端的兼容性：`Mitigated` 阻止客户端回退到不安全版本，但服务器仍接受未修补客户端；`Force Updated Clients` 同时阻止客户端回退并拒绝未修补客户端；`Vulnerable` 则允许回退到不安全版本。生产环境应更新客户端和服务器，并避免使用 `Vulnerable`。参见 [Microsoft：CredSSP updates for CVE-2018-0886](https://support.microsoft.com/en-us/servicing/os/windows-server/2019/09/credssp-updates-for-cve-2018-0886)。客户端完成服务器绑定验证后，将包含 `TSCredentials` 的 `TSRequest.authInfo` 发送给服务器。该字段由协商出的 GSS 机制加密，整个消息同时受到 TLS 通道保护。这里的双层保护针对凭据委派数据；不能据此推断后续所有 RDP 应用数据都再次经过 Kerberos 或 NTLM 加密。
 
 在普通凭据委派模式下，用户在 RDP 客户端提供凭据❶，通常是用于登录远程服务器的用户名和密码，也可以是受支持的智能卡凭据。CredSSP 不会在 TLS 握手一开始就发送这些凭据；它先完成 SPNEGO 身份验证和 TLS 公钥绑定，客户端确认对端身份后才将相应的 `TSCredentials` 放入 `authInfo`。Remote Credential Guard 使用的 `TSRemoteGuardCreds` 则采用不同的数据结构，后文单独说明。
 
-客户端随后使用 CredSSP 安全支持提供程序与远程服务器执行上述消息交换❷。服务器端 CredSSP 组件处理收到的令牌；本次 SPNEGO 交换实际使用 Kerberos 还是 NTLM，应以协商出的 `supportedMech` 和双方环境为准，而不能仅凭“CredSSP”名称判断。Windows RDP 通常在 Kerberos 可用时使用 Kerberos；若 Kerberos 不受支持或不可用，才可能选择 NTLM❸。若认证或公钥绑定失败，客户端不会继续委派用户凭据，服务器也可以在创建远程桌面会话之前终止连接。在 Windows 的安全包枚举和 4622 审计事件中，还可能看到 `tspkg.dll : TSSSP`。它是 Terminal Services 相关的安全包，参与 Windows 终端服务的登录集成；它与 CredSSP 在线消息层及 SPNEGO 选择的 Kerberos/NTLM 机制处于不同层次。
+客户端随后使用 CredSSP 安全支持提供程序与远程服务器执行上述消息交换❷。服务器端 CredSSP 组件处理收到的令牌；本次 SPNEGO 交换实际使用 Kerberos 还是 NTLM，应以协商出的 `supportedMech` 和双方环境为准，而不能仅凭“CredSSP”名称判断。Windows CredSSP 的 SPNEGO 客户端优先选择 Kerberos；只有一方或双方不支持 Kerberos 时才协商 NTLM❸。若认证或公钥绑定失败，客户端不会继续委派用户凭据，服务器也可以在创建远程桌面会话之前终止连接。在 Windows 的安全包枚举和 4622 审计事件中，还可能看到 `tspkg.dll : TSSSP`。它是 Terminal Services 相关的安全包，参与 Windows 终端服务的登录集成；它与 CredSSP 在线消息层及 SPNEGO 选择的 Kerberos/NTLM 机制处于不同层次。
 
 网络身份验证完成后，远程桌面还需要解决后续访问其他网络资源的问题。普通 NTLM 或 Kerberos 网络登录会在服务器上建立代表用户的登录会话，但认证本身不会自动把用户的可重用凭据交给该服务器用于下一次出站认证。服务器可以依据本地访问令牌访问自身资源；当会话中的应用再以用户身份访问第三台计算机时，如果没有配置适用的凭据委派机制，第二跳就会失败。这就是第 13 章讨论的“双跳问题（Double-Hop Problem）”。Kerberos 委派是解决这一问题的另一种机制，其票据委派规则与 CredSSP 的完整凭据委派不同。
 
@@ -8345,21 +8376,23 @@ Context Flags   : Identity
 
 ### 使用低盒令牌进行网络认证
 
-当进程使用低盒令牌（如第4章所述）运行时，LSA会对网络认证的使用施加限制。这是为了增加沙盒应用滥用网络认证以获取用户登录会话凭据，进而访问其资源的难度。
+当进程使用低盒令牌（如第 4 章所述）运行时，LSA 会限制它如何使用用户登录会话中的默认网络凭据。这是为了防止沙盒应用借助用户现有的域身份，任意向网络服务建立身份验证上下文。
 
-然而，如果低盒进程能够创建客户端认证上下文，则仅在以下三种场景下可以生成认证令牌：
+首先要确认进程确实运行在 AppContainer 中。MSIX 包身份本身并不意味着进程处于 AppContainer：例如，默认以 medium IL 运行的 WinUI 3 桌面应用仍属于 full-trust 进程；只有显式配置为 AppContainer trust level 的应用才受这里讨论的 LowBox 限制。`internetClient`、`privateNetworkClientServer` 等能力控制网络可达范围；`enterpriseAuthentication` 则允许 AppContainer 访问需要 Windows 域凭据的企业资源。它不会替代网络能力、用户授权、Windows 防火墙或目标资源 ACL，也不会把普通桌面程序自动变成沙盒程序。
 
-- 使用具有企业认证能力的登录会话凭据
-- 使用登录会话凭据向已知的Web代理进行认证
-- 使用显式凭据，例如用户名和密码
+在本节讨论的 Windows LSA 行为中，低盒进程使用客户端认证上下文的路径可归纳为三类：
 
-下面我们逐一讨论这些场景。
+- 通过 `enterpriseAuthentication` 能力使用用户登录会话中的企业凭据。
+- 在满足系统代理检查的条件下，使用登录会话凭据向已知的 HTTP 代理认证。
+- 使用调用者显式提供的凭据，例如用户名和密码；这条路径不等于访问用户登录会话中的默认凭据。
+
+下面逐一讨论这些场景。
 
 #### 使用企业认证能力进行认证
 
 *企业认证能力*（`enterpriseAuthentication`，SID `S-1-15-3-8`）是 AppContainer 的受限能力。具备该能力的低盒进程可以在受支持的企业身份验证场景中，通过 SSPI 使用用户登录会话中的 Windows 域凭据，例如建立 Kerberos 或 NTLM 安全上下文。它授予的是企业身份验证能力，不会取消 AppContainer 的网络能力限制，也不会绕过目标服务器的身份验证和资源授权。
 
-企业认证能力主要用于企业内部的业务应用程序。它属于受限能力，Microsoft Store 应用必须经过相应审核，不能像普通网络能力一样随意声明。代码清单 15-20 是研究实验：脚本直接创建一个带有该 Capability SID 的 LowBox 令牌，用于观察 LSA 的行为；这不代表普通商店应用可以绕过能力声明和审核要求。相关资料见 [Microsoft：Networking basics](https://learn.microsoft.com/en-us/windows/uwp/networking/networking-basics)、[Microsoft：App capability declarations](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/app-capability-declarations) 和 [Microsoft：AllowUnprivilegedProxyAuth 注册表值](https://support.microsoft.com/en-us/servicing/os/windows-10/2020/09/description-of-the-allowunprivilegedproxyauth-registry-value)。
+企业认证能力主要用于企业内部业务应用，属于受限能力；应用需要按照相应的包能力声明和分发审核规则取得使用资格。代码清单 15-20 是研究实验：脚本直接创建带有该 Capability SID 的 LowBox 令牌，用于观察 LSA 行为；这不代表普通应用可以绕过包清单声明或能力审批。还要把它与 `sharedUserCertificates` 区分开：后者涉及共享用户证书（例如智能卡证书）的访问，不是企业域凭据能力。参见 [Microsoft：Networking basics](https://learn.microsoft.com/en-us/windows/apps/develop/networking/networking-basics)、[App capability declarations](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/app-capability-declarations) 和 [AllowUnprivilegedProxyAuth 注册表值](https://support.microsoft.com/en-us/topic/description-of-the-allowunprivilegedproxyauth-registry-value)。
 
 ```
 PS> $cred = New-LsaCredentialHandle -Package "Negotiate" -UseFlag Outbound
@@ -8472,28 +8505,53 @@ CVE-2020-1509 的修复之后，代理目标检查仍存在 SPN 解析缺陷。S
 
 身份验证审计记录与第 9 章介绍的对象访问审计事件一样，都保存在 Windows 安全事件日志中。可以使用相同的日志查询方式，根据事件 ID 筛选需要分析的记录。下面列出几种重要的身份验证审计事件：
 
-这些事件来自不同的系统组件，不能把它们当作同一条认证流程的重复记录。4624/4625 在创建或尝试创建登录会话的目标计算机上记录结果；4768/4771/4772 记录域控制器处理 Kerberos AS/TGT 请求的结果，4769/4770/4773 记录域控制器处理 TGS 服务票据请求或续订的结果；4776 则记录负责验证凭据的权威计算机处理 NTLM 凭据验证的结果。Kerberos 服务票据签发成功（4769）并不表示目标服务已经接受 AP-REQ，更不表示用户通过了该服务的资源授权检查。相关事件还取决于目标系统和域控制器上是否启用了对应的高级审核策略；没有事件记录不等于没有发生认证。
+这些事件来自不同的系统组件，不能把它们当作同一条认证流程的重复记录。4624 在登录会话实际创建的计算机上记录成功结果；4625 在登录尝试发生的计算机上记录失败结果，两者的记录位置不应简单理解为总是同一台“目标服务器”。4768/4771/4772 记录域控制器处理 Kerberos AS/TGT 请求的结果，4769/4770/4773 记录域控制器处理 TGS 服务票据请求或续订的结果；4776 则只出现在负责验证凭据的权威计算机上：域账户通常是域控制器，本地账户则是保存该账户的本机。4776 的 `Workstation` 字段标识发起认证的来源工作站，不提供最终目标服务器名称。Kerberos 服务票据签发成功（4769）并不表示目标服务已经接受 AP-REQ，更不表示用户通过了该服务的资源授权检查。相关事件还取决于目标系统和域控制器上是否启用了对应的高级审核策略；没有事件记录不等于没有发生认证。
 
 | 事件 ID | 含义 | 主要位置 / 说明 |
 | --- | --- | --- |
-| 4624 | 账户成功登录。 | 登录发生的目标计算机；包含登录类型、身份验证包和 Logon ID。 |
-| 4625 | 账户登录失败。 | 登录发生的目标计算机；包含失败状态和子状态。 |
-| 4634 | 登录会话结束。 | 登录发生的目标计算机；可用 Logon ID 与 4624 关联。 |
+| 4624 | 账户成功登录。 | 创建登录会话的计算机；包含登录类型、身份验证包和 Logon ID。 |
+| 4625 | 账户登录失败。 | 登录尝试发生的计算机；包含失败状态和子状态。 |
+| 4634 | 登录会话结束。 | 登录会话所在计算机；可用 Logon ID 与 4624 关联。 |
 | 4647 | 用户发起注销。 | 记录用户请求注销，不等同于 4634 的会话终止事件。 |
-| 4648 | 使用显式凭据尝试登录。 | 记录调用者、目标账户和目标服务器等信息；不代表身份验证一定成功。 |
+| 4648 | 使用显式凭据尝试登录。 | 记录执行该调用的进程、发起者、所用目标账户和目标服务器；不代表身份验证一定成功，正常系统活动也可能产生。 |
 | 4768 | 请求 Kerberos TGT。 | 仅域控制器；记录 AS 交换与 TGT 签发。 |
 | 4769 | 请求 Kerberos 服务票据。 | 仅域控制器；记录 TGS 请求、目标服务和票据加密信息。 |
 | 4770 | 续订 Kerberos 服务票据。 | 仅域控制器；记录服务票据续订。 |
 | 4771 | Kerberos 预身份验证失败。 | 仅域控制器；记录 AS 预身份验证阶段的失败。 |
 | 4772 | Kerberos TGT 请求失败。 | 仅域控制器；记录未能签发 TGT 的请求。 |
 | 4773 | Kerberos 服务票据请求失败。 | 仅域控制器；记录未能签发服务票据的请求。 |
-| 4776 | NTLM 凭据验证。 | 对域账户由权威域控制器记录；对本地账户由权威本机记录，不说明最终访问的目标服务器。 |
+| 4776 | NTLM 凭据验证。 | 只在凭据权威计算机记录：域账户通常是 DC，本地账户是账户所在计算机；包含来源工作站，不包含最终目标服务器。 |
 | 4778 | 终端服务会话重新连接。 | 记录 RDP / Terminal Services 会话重新连接。 |
 | 4779 | 终端服务会话断开。 | 记录 RDP / Terminal Services 会话断开，不等同于注销。 |
 
-4769 事件的 XML 结构还会随 Windows 更新而演进：Windows Server 2016 及更高版本在安装 2025 年 1 月 14 日或之后的安全累积更新后，会记录更新版本的 4769 事件，增加账户/服务加密类型和可用密钥等字段。分析工具应按 XML 中的 `Data Name` 读取字段，不要假定 `EventRecord.Properties` 的位置在不同事件版本中固定不变。
+4769 事件的 XML 结构还会随 Windows 更新而演进：Windows Server 2016 及更高版本在安装 2025 年 1 月 14 日或之后的安全累积更新后，会记录 Version 2 事件。新增字段包括 `AccountSupportedEncryptionTypes`、`AccountAvailableKeys`、`ServiceSupportedEncryptionTypes`、`ServiceAvailableKeys`、`DCSupportedEncryptionTypes`、`DCAvailableKeys`、`ClientAdvertizedEncryptionTypes` 和 `SessionKeyEncryptionType`；原有 `TicketEncryptionType` 仍表示服务票据本身的加密类型。分析工具应按 XML 中的 `Data Name` 读取字段，不要假定 `EventRecord.Properties` 的位置在不同事件版本中固定不变。参见 [Microsoft：4769 服务票据请求事件](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4769)。
 
 这些事件由不同的高级审核子类别控制：4624/4625/4648 主要与 **Audit Logon** 有关；4768/4771/4772 与 **Audit Kerberos Authentication Service** 有关；4769/4770/4773 与 **Audit Kerberos Service Ticket Operations** 有关；4776 与 **Audit Credential Validation** 有关。
+
+![Windows 身份验证审计事件的机器位置与协议阶段](./image/diagrams/authentication-audit-event-locations.svg)
+
+*补充示意图：KDC、资源服务器、凭据权威计算机和显式凭据调用方分别记录不同阶段的事件。*
+
+#### 将审计事件放回一次网络身份验证流程
+
+#### 将审计事件放回一次网络身份验证流程
+
+审计事件记录的是不同机器上的不同阶段。以客户端访问域成员服务器为例：
+
+| 阶段 | 发生位置 | 可能出现的事件 | 事件能证明什么 |
+| --- | --- | --- | --- |
+| 客户端向 KDC 请求 TGT | 域控制器 | 4768；预身份验证失败时 4771；TGT 请求失败时 4772 | KDC 处理了 AS 请求；不代表目标服务已被访问 |
+| 客户端向 KDC 请求服务票据 | 域控制器 | 4769；服务票据请求失败时 4773；续订时 4770 | KDC 处理了 TGS 请求；不代表目标服务接受了票据 |
+| 目标服务接受网络身份验证并创建登录会话 | 目标计算机 | 4624，常见为 Logon Type 3 | 目标计算机创建了 Network 登录会话；仍不代表具体文件、注册表或应用资源授权成功 |
+| 目标计算机拒绝登录 | 登录尝试发生的计算机 | 4625 | 本机登录路径失败；需结合 Status、SubStatus、Logon Type 判断 |
+| NTLM 凭据验证 | 凭据权威计算机 | 4776 | 权威计算机验证了 NTLM 凭据；事件本身不包含最终目标服务器 |
+| 进程显式提供另一组凭据 | 发起该调用的计算机 | 4648 | 某进程尝试使用显式凭据；不能据此断言远端认证成功 |
+
+因此，排查一次 Kerberos 网络访问时，应把 DC 上的 4768/4769 与资源端的 4624 放在一起看；排查 NTLM 时，可把权威计算机上的 4776 与资源端的 4624/4625 关联。`Logon GUID` 在被记录且非全零时可辅助跨主机关联；`Logon ID` 是本机登录会话标识，只能在同一台计算机上关联。没有 `Logon GUID` 时，应结合账户、时间、源地址、服务名和进程等字段进行时间窗口关联，不能把不同机器上数值相同的 Logon ID 当成同一个会话。
+
+![Windows 身份验证审计事件的机器位置与协议阶段](./image/diagrams/authentication-audit-event-locations.svg)
+
+*补充示意图：KDC、资源服务器、凭据权威计算机和显式凭据调用方分别记录不同阶段的事件。*
 
 下面来看这些事件记录了哪些信息。代码清单 15-23 首先查询安全事件日志中的成功登录事件（事件 ID 4624）。请以管理员身份运行该命令。
 
@@ -8928,7 +8986,7 @@ Mode               LastWriteTime           Length Name
 
 本章首先介绍 SSPI 如何通过安全缓冲区在应用与安全包之间传递数据，以及这些缓冲区在身份验证、签名和加密中的用法。`CredHandle`、`CtxtHandle` 和从上下文取得的 Access Token 句柄是不同对象，分别通过 `FreeCredentialsHandle`、`DeleteSecurityContext` 和 `CloseHandle` 释放。随后介绍 Negotiate：应用可以让双方在可用机制和策略允许的范围内协商，而不是预先写死一种认证协议；Kerberos 通常优先，但客户端必须提供 SPN、UPN 或 NetBIOS 账户名称等目标信息。协商本身也不等于建立了安全上下文；应用仍要检查最终返回状态。
 
-本章还介绍了用于 TLS 的 [Schannel](https://learn.microsoft.com/en-us/windows/win32/secauthn/secure-channel) 和面向凭据委派场景的 CredSSP。Schannel 默认验证服务器证书，客户端证书则由服务器主动请求，应用仍需按策略验证客户端证书并处理账户映射。CredSSP 在 TLS 通道中使用 SPNEGO 协商 Kerberos 或 NTLM；Windows RDP 通常在 Kerberos 可用时选择 Kerberos，Remote Credential Guard 则强制要求 Kerberos 并禁止 NTLM 回退。普通 CredSSP 会把可重用凭据委派给目标服务器，Remote Credential Guard 与 Restricted Admin 则采用不同的后续网络身份机制。匿名上下文、只允许识别的上下文，以及 AppContainer 的网络身份验证限制，也分别说明了服务知道来访者是谁，与服务能代表对方做什么，是两个问题。
+本章还介绍了用于 TLS 的 [Schannel](https://learn.microsoft.com/en-us/windows/win32/secauthn/secure-channel) 和面向凭据委派场景的 CredSSP。Schannel 默认验证服务器证书；客户端证书由服务器主动请求，服务器应用仍需验证证书信任，并可通过 UPN、显式映射或 S4U2Self 将证书身份映射到 Windows 账户。S4U2Self 票据携带用户授权数据，但不是用户 TGT，也不等于 S4U2Proxy 委派。CredSSP 在 TLS 通道中使用 SPNEGO 协商 Kerberos 或 NTLM；Windows CredSSP 的 SPNEGO 客户端优先选择 Kerberos，只有一方或双方不支持 Kerberos 时才协商 NTLM。Remote Credential Guard 则强制要求 Kerberos，并禁止 NTLM 回退。普通 CredSSP 会把可重用凭据委派给目标服务器，Remote Credential Guard 与 Restricted Admin 则采用不同的后续网络身份机制。AppContainer 的 `enterpriseAuthentication` 与普通网络能力分别控制域凭据使用和网络可达范围；审计事件则分别记录 KDC 票据交换、资源端登录会话、NTLM 凭据验证和显式凭据调用，不能把它们视为同一个认证结果。匿名上下文和只允许识别的上下文，也说明了服务知道来访者是谁，与服务能代表对方做什么，是两个问题。
 
 最后，本章介绍了用于追踪身份验证的安全审计事件。读日志时，先看事件记录在哪台计算机，以及它记录的是哪一步。例如，[4768](https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4768) 只在域控制器上记录 Kerberos TGT 请求；[4624](https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4624) 则在建立登录会话的目标计算机上记录成功登录。看到票据事件，不等于目标服务上已经建立会话，更不等于访问了某项具体资源。
 
