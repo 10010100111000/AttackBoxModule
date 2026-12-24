@@ -100,8 +100,9 @@ jobs:
           gpg --batch --keyserver hkps://keyserver.ubuntu.com --recv-keys BCA43417C3B485DD128EC6D4B7B3B788A8D3785C
           test "$(gpg --batch --with-colons --fingerprint BCA43417C3B485DD128EC6D4B7B3B788A8D3785C | awk -F: '$1 == "fpr" {print $10; exit}')" = 'BCA43417C3B485DD128EC6D4B7B3B788A8D3785C'
           gpg --batch --export BCA43417C3B485DD128EC6D4B7B3B788A8D3785C > "$keys_dir/mysql-archive.gpg"
+          sudo install -m 0644 "$keys_dir/mysql-archive.gpg" /usr/share/keyrings/pandora-mysql.gpg
           rm -rf "$GNUPGHOME"
-          echo 'deb [signed-by='"$keys_dir"'/mysql-archive.gpg] https://repo.mysql.com/apt/debian/ buster mysql-5.7' | sudo tee /etc/apt/sources.list.d/pandora-mysql.list >/dev/null
+          echo 'deb [signed-by=/usr/share/keyrings/pandora-mysql.gpg] https://repo.mysql.com/apt/debian/ buster mysql-5.7' | sudo tee /etc/apt/sources.list.d/pandora-mysql.list >/dev/null
           sudo apt-get update
           apt-cache madison mysql-community-server | grep -F '5.7.42-1debian10'
           mysql_work="$RUNNER_TEMP/pandora-mysql-packages"
