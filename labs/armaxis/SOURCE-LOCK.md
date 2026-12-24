@@ -60,8 +60,13 @@ The original Dockerfile uses a floating `node:alpine` tag, installs npm dependen
 - Replace `.htb` mailbox/account names with the platform's `.ttp` domain convention; do not change the vulnerability logic.
 - Replace the upstream Flag with one TTP Web Flag at `/flag.txt`.
 - Keep the two HTTP entry points and the internal MailHog service.
-- Keep the upstream UI and static assets; no runtime CDN dependency.
+- Keep the upstream UI and static assets. Bootstrap JavaScript is vendored locally for account/reset controls; the original Google Font link is decorative and may fall back to a local monospace font when offline.
 - Add image-build pinning, health checks, content contract checks, and an external-player E2E without replacing the original app source.
+
+## Runtime image and local frontend dependency
+
+- Runtime base: `node:22.20.0-alpine3.22`, pinned to the Docker Hub multi-platform index digest `sha256:dbcedd8aeab47fbc0f4dd4bffa55b7c3c729a707875968d467aaaea42d6225af`.
+- MailHog: official `v1.0.1` Linux AMD64 release asset. The release metadata exposes its expected size (13,367,472 bytes); the Docker build checks that size before starting the service. The original upstream Dockerfile also downloads this binary at build time.
 
 ## Local frontend dependency
 
