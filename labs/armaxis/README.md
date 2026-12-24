@@ -20,3 +20,7 @@ At container startup the entrypoint generates per-instance MailHog credentials, 
 ## Build and smoke evidence
 
 [Armaxis one-pass build and smoke](https://github.com/10010100111000/AttackBoxModule/actions/runs/51625697113) passed the source SHA contract, Docker build, startup health and normal registration / reset / mailbox / login flow. The official administrator password-reset-to-Markdown-Web-Flag chain has not yet passed a full independent-player test; do not treat this image as published.
+
+## Two-instance readiness evidence
+
+[Two-instance isolation and restart smoke](https://github.com/10010100111000/AttackBoxModule/actions/runs/51627208132) passed with two fresh containers. The run checks independent registration/login state, per-instance mailbox credentials, protected Flag file modes, both HTTP apps, MailHog, SQLite and account persistence after restart. This is an infrastructure and ordinary-business smoke, not an administrator reset-to-Web-Flag exploit E2E.

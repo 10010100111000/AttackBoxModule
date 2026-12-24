@@ -84,3 +84,7 @@ The original Dockerfile uses a floating `node:alpine` tag, installs npm dependen
 ## Per-instance MailHog credentials
 
 The original upstream image generated MailHog credentials at image build time. The TryToPwn runtime entrypoint now generates them per container instance, before Supervisor starts, with the same htpasswd format and password-file interface. This leaves the original mail UI and MailHog config unchanged while avoiding shared credentials across parallel targets.
+
+## Two-instance smoke and restart
+
+[CI evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/51627208132) records a successful image build and a pair of isolated containers: main/inbox/MailHog/SQLite healthy, registration and own-account reset, separate user DB and mailbox credentials, Flag mode 0400, and account persistence after restart. The original exploitation path is not yet validated by end-to-end player automation and remains pending. No GHCR image has been published.
