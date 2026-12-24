@@ -23,10 +23,10 @@ RUN set -eux; \
     apt_update; \
     apt-get install -y --no-install-recommends -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 ca-certificates; \
     printf '%s\n' \
-      'deb [snapshot=20230610T000000Z] http://archive.ubuntu.com/ubuntu focal main restricted universe multiverse' \
-      'deb [snapshot=20230610T000000Z] http://archive.ubuntu.com/ubuntu focal-updates main restricted universe multiverse' \
-      'deb [snapshot=20230610T000000Z] http://archive.ubuntu.com/ubuntu focal-backports main restricted universe multiverse' \
-      'deb [snapshot=20230610T000000Z] http://security.ubuntu.com/ubuntu focal-security main restricted universe multiverse' \
+      'deb https://snapshot.ubuntu.com/ubuntu/20230610T000000Z focal main restricted universe multiverse' \
+      'deb https://snapshot.ubuntu.com/ubuntu/20230610T000000Z focal-updates main restricted universe multiverse' \
+      'deb https://snapshot.ubuntu.com/ubuntu/20230610T000000Z focal-backports main restricted universe multiverse' \
+      'deb https://snapshot.ubuntu.com/ubuntu/20230610T000000Z focal-security main restricted universe multiverse' \
       > /etc/apt/sources.list; \
     apt_update 20230610T000000Z; \
     apt-get install -y --no-install-recommends -o Dir::Etc::sourceparts=- -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
@@ -47,7 +47,6 @@ RUN set -eux; \
       openssh-server=1:8.2p1-4ubuntu0.7 \
       openssh-client=1:8.2p1-4ubuntu0.7 \
       openssh-sftp-server=1:8.2p1-4ubuntu0.7; \
-    sed -i 's/\[snapshot=20230610T000000Z\] //' /etc/apt/sources.list; \
     test "$(dpkg-query -W -f='${Version}' openssh-server)" = "1:8.2p1-4ubuntu0.7"; \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*; \
     if [ -f /etc/ImageMagick-6/policy.xml ]; then sed -i '/pattern="PDF"/s/rights="none"/rights="read|write"/' /etc/ImageMagick-6/policy.xml; fi; \
