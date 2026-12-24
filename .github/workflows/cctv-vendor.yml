@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: lab/htb-cctv
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: Build pinned source archives and offline artifacts
         run: |
@@ -47,4 +47,6 @@ jobs:
             exit 0
           fi
           git commit -m "chore(cctv): vendor pinned upstream sources [skip ci]"
+          git fetch origin "refs/heads/${GITHUB_REF_NAME}:refs/remotes/origin/${GITHUB_REF_NAME}"
+          git rebase "origin/${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
