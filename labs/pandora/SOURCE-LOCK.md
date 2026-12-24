@@ -73,6 +73,7 @@
 - 该漏洞要求 Administrator 权限。原版 HTB 路径先通过 CVE-2021-32099 伪造 admin PHP Session，再访问 index.php?sec=gsetup&sec2=godmode/setup/file_manager。
 - 原机公开复盘还观察到一个 id_usuario=matt 的已有 PHP Session；它与管理员 Session 不同，不能直接获得 File Manager 上传权限。当前重建保留这个 Matt Session，并将 Matt Console 账户设为非管理员。
 - 当前重建选择 Pandora Operator (Write) / profile 2 作为 Matt 的非管理员权限配置：官方 profile 定义授予 Events Write（EW），但不授予 Pandora Management（PM），因此可以保留 CVE-2020-13851 Events 路线，同时拒绝 File Manager。公开证据只确认 Matt 不是管理员，没有确认原机精确 profile ID；因此 profile 2 是为复现两条路线而作的权限级别适配，不声称字节级复刻原始角色配置。
+- 权限映射有代码与数据库双重依据：原版 `include/ajax/events.php` 的 `perform_event_response` 分支要求 `EW`；原版 `godmode/setup/file_manager.php` 要求 `PM`；官方 profile 数据中 profile 2 的 `event_edit=1` 且 `pandora_management=0`。`foundation_smoke.sh` 对这两个权限位作数据库断言，避免只凭 Profile 名称推断。
 - 管理员 admin 账户继续保留真实 Administrator 权限，但初始化时生成实例级随机密码并持久化，避免产品默认 admin/pandora 凭据绕过原题的预认证 SQLi 考点。该随机密码仅供容器内部管理，不进入 SNMP、题面或 CI 日志。
 - File Manager 上传后的 PHP 文件由 mpm-itk 以 Matt 身份执行；随后必须通过正常 SSH 登录 Matt，才能利用 SUID pandora_backup 的 PATH 查找行为。
 
