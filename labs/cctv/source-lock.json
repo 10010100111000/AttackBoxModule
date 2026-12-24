@@ -48,7 +48,9 @@
         "https://github.com/ZoneMinder/zoneminder/security/advisories/GHSA-qm8h-3xvf-m7j3",
         "https://github.com/ZoneMinder/zoneminder/commit/9e7d31841ed9678a7dd06869037686fc9925e59f"
       ],
-      "fixed_version": "1.37.65"
+      "fixed_version": "1.37.65",
+      "vendor_source": "labs/cctv/vendor/sources/zoneminder-1.37.63.tar.gz",
+      "vendor_compiled_rootfs": "labs/cctv/vendor/packages/zoneminder-1.37.63-ubuntu2404-rootfs.tar.gz"
     },
     "motioneye": {
       "version": "0.43.1b4",
@@ -108,7 +110,10 @@
           "fixed_version": "0.44.0",
           "note": "Client-controlled meye_username and meye_password_hash cookies can impersonate a user when the corresponding hash is known. This is a post-release alternate path, not the intended sa_mark password-reuse route."
         }
-      }
+      },
+      "vendor_source": "labs/cctv/vendor/sources/motioneye-0.43.1b4.tar.gz",
+      "vendor_wheelhouse": "labs/cctv/vendor/python-wheels/",
+      "vendor_requirements_lock": "labs/cctv/vendor/python-requirements.lock"
     },
     "motion": {
       "version": "4.7.1",
@@ -119,7 +124,9 @@
       "official_ubuntu_artifact": "https://github.com/Motion-Project/motion/releases/download/release-4.7.1/noble_motion_4.7.1-1_amd64.deb",
       "official_ubuntu_artifact_sha256": "c99cdf5ff06361092187e3ad7868ef0240d80a8e0638a89f9e3a0581566034cd",
       "control_interface": "127.0.0.1:7999",
-      "control_interface_authentication": "none"
+      "control_interface_authentication": "none",
+      "vendor_source": "labs/cctv/vendor/sources/motion-release-4.7.1.tar.gz",
+      "vendor_package": "labs/cctv/vendor/packages/motion_4.7.1-1_amd64.deb"
     },
     "openssh": {
       "observed_version": "9.6p1 Ubuntu 3ubuntu13.14",
@@ -136,7 +143,10 @@
       "license": "MIT",
       "role": "TTP-only deterministic local RTSP/RTMP camera-stream source; not claimed as an original CCTV component",
       "official_artifact": "https://github.com/bluenviron/mediamtx/releases/download/v1.12.3/mediamtx_v1.12.3_linux_amd64.tar.gz",
-      "integrity": "Verified against the matching official .sha256sum release asset during image build"
+      "integrity": "Verified against the matching official .sha256sum release asset during image build",
+      "vendor_source": "labs/cctv/vendor/sources/mediamtx-v1.12.3.tar.gz",
+      "vendor_package": "labs/cctv/vendor/packages/mediamtx_v1.12.3_linux_amd64.tar.gz",
+      "vendor_checksum": "labs/cctv/vendor/packages/mediamtx_v1.12.3_linux_amd64.tar.gz.sha256sum"
     }
   },
   "original_attack_path": [
@@ -255,8 +265,7 @@
       "challenge_instruction": "Map the target IP to cctv.ttp in the player's hosts file."
     },
     "reproducibility_gaps": [
-      "The Ubuntu 24.04 base image is tag-pinned but not digest-pinned; apt package revisions are not frozen.",
-      "MotionEye Python dependencies and ZoneMinder Composer dependencies are resolved during build rather than locked to a committed dependency lockfile."
+      "Ubuntu APT package revisions are not frozen to a repository snapshot. The Ubuntu base image digest and all CCTV application source/artifact versions are pinned."
     ],
     "flag_contract": {
       "web": {
@@ -370,17 +379,13 @@
     },
     "securevision_site": {
       "template_source": {
-        "repository": "evolvedgamerr/EYEFORTRESS-CCTV-WEBSITE",
-        "commit": "ca37e557719d93bc1fee4561259d29d6bd150a7b",
-        "source_page": "index.html",
-        "source_stylesheet": "css/style.css",
-        "source_theme": "css/colors/scheme-01.css",
-        "import_method": "Pinned shallow Git fetch during Docker image build; full css/, js/, images/, fonts/ and images_02/ directories are retained.",
-        "adapter": "labs/cctv/scripts/adapt-securevision-template.py",
-        "excluded_assets": [
-          "images/icon.webp: replaced by images/svg-color/cctv.svg",
-          "images/logo.webp: replaced by SecureVision text wordmark"
-        ]
+        "repository": "10010100111000/AttackBoxModule",
+        "source_commit": "9c799459e968d62b9d3b35331e0000fee6b4e60d",
+        "source_page": "labs/cctv/site/index.html",
+        "source_stylesheet": "labs/cctv/site/styles.css",
+        "import_method": "First-party HTML and CSS are committed in the same repository and copied directly into the image.",
+        "external_assets": [],
+        "license": "First-party project content"
       },
       "identity": {
         "name": "SecureVision CCTV & Security Solutions",
@@ -390,23 +395,22 @@
         "address": "603 Honey Pot Lane, Suite 125, Metropolis"
       },
       "navigation": {
-        "home": "#top",
+        "home": "/",
         "services": "#services",
         "about": "#about",
-        "projects": "#projects",
-        "faq": "#faq",
         "contact": "#contact",
         "staff_login": "/zm/"
       },
       "theme": {
-        "upstream_layout": "retained",
-        "upstream_javascript_and_animation": "retained",
-        "upstream_images_and_icon_fonts": "retained",
-        "accent_color": "#FFD337"
+        "implementation": "First-party responsive CSS with an inline SVG camera illustration",
+        "external_javascript": false,
+        "external_fonts": false,
+        "external_images": false,
+        "accent_color": "#D5A64A"
       },
       "verification": {
-        "static_source_contract": "content_contract.py",
-        "runtime_asset_checks": "tests/smoke.sh",
+        "static_source_contract": "labs/cctv/tests/content_contract.py",
+        "runtime_asset_checks": "labs/cctv/tests/smoke.sh",
         "browser_visual_review": "pending",
         "player_attack_chain_e2e": "Partial CI coverage: Web SQLi Flag extraction, mark SSH access, live maintenance PCAP capture, sa_mark SSH access and User Flag read, SSH forwarding to motionEye, and root command execution are verified. Bcrypt cracking from SQLi and Root Flag extraction through the exploit are not yet covered."
       }
@@ -445,9 +449,12 @@
         "github_blob_sha": "79a8807610e466ed881525da09e403e0fead5194",
         "sha256": "2d001167e20f3a8c27c8eada9dc606b50c15eb3a5dfc3822d41da2234c058956",
         "entries": 92,
-        "target_password_position": 27
+        "target_password_position": 27,
+        "file": "labs/cctv/vendor/test-data/rockyou-10.txt",
+        "license": "MIT (SecLists)",
+        "license_file": "labs/cctv/vendor/licenses/seclists-LICENSE"
       },
-      "image_inclusion": "The wordlist is downloaded by the CI runner at a pinned commit and is not included in the target image."
+      "image_inclusion": "Committed in the repository for CI use; not included in the target image."
     },
     "network_topology_adaptation": {
       "status": "accepted_by_user",
@@ -478,7 +485,7 @@
     "Confirm the world-readable motion.conf contains the SHA-1 digest of the sa_mark password and that digest login works as motionEye admin.",
     "Confirm the orphan Event_Data row (EventId=999999) is not visible in the classic UI or API and remains retrievable through the authenticated ZoneMinder SQL injection.",
     "Map each original service, route, user, permission, data object and exploit precondition to implementation and a real verification.",
-    "Review the imported SecureVision page in a browser at desktop and mobile widths; confirm that all upstream CSS, images, fonts, animation scripts and internal section links render correctly.",
+    "Review the first-party SecureVision page in a browser at desktop and mobile widths.",
     "Complete the player attack-chain E2E: recover and crack mark's bcrypt hash through the SQLi oracle, then retrieve and compare the actual Root Flag through the intended root exploit rather than only checking a root-owned marker."
   ],
   "g35_review": {
@@ -504,9 +511,9 @@
       {
         "area": "website and ZoneMinder entry",
         "original_evidence": "The original website is a minimal CCTV business page with Staff Login linking to /zm/; ZoneMinder 1.37.63 accepts admin:admin.",
-        "implementation": "labs/cctv/site, labs/cctv/scripts/adapt-securevision-template.py, labs/cctv/config/securevision.conf, ZoneMinder 1.37.63 build",
-        "verification": "External HTTP checks and ZoneMinder login/SQLi smoke.",
-        "result": "ACCEPTED_TTP_UI_ADAPTATION: user-approved public CCTV template is used for the SecureVision site; its expanded marketing sections are not claimed as original CCTV pages."
+        "implementation": "labs/cctv/site/index.html, labs/cctv/site/styles.css, labs/cctv/config/securevision.conf and the ZoneMinder 1.37.63 vendor rootfs",
+        "verification": "External HTTP checks validate the first-party SecureVision landing page, local stylesheet and /zm/ ZoneMinder route.",
+        "result": "FIRST_PARTY_UI_ADAPTATION: SecureVision is maintained locally without a third-party website build dependency."
       },
       {
         "area": "ZoneMinder SQL injection",
@@ -555,7 +562,7 @@
       "One target container is retained. The original Docker Bridge peer 172.25.0.10 and veth discovery are not reproduced; the separate maintenance client/server processes use live loopback TCP. User explicitly accepted this adaptation.",
       "The original mark password opensesame is replaced with password1 from the pinned RockYou-10 list to make offline cracking short and deterministic; original value remains recorded separately.",
       "New TTP-owned Web, User and Root Flags are used; the orphan Event_Data Web Flag is a TTP teaching extension, not an original HTB flag.",
-      "The original CCTV landing page is replaced with the user-approved SecureVision open-source template adaptation.",
+      "The original CCTV landing page is recreated as first-party SecureVision HTML/CSS in the repository; no unlicensed third-party website template is redistributed.",
       "MediaMTX and a deterministic synthetic camera feed are TTP-only components used to provide reproducible RTSP/RTMP/MJPEG video without physical camera hardware.",
       "Original proc hidepid=invisible is not reproduced because the target runtime does not grant CAP_SYS_ADMIN; process-environment access remains separately permission-checked."
     ],
@@ -565,9 +572,28 @@
       "Move the CVE-2025-60787 test from docker exec to the external SSH local-forwarded motionEye endpoint.",
       "Replace the root-owned marker assertion with retrieval and exact comparison of /root/root.txt through the exploit path.",
       "Move the optional Motion 4.7.1 Beyond Root test off docker exec or keep it separate from the intended attack chain.",
-      "Complete browser visual review of the SecureVision page at desktop and mobile widths.",
+      "Complete browser visual review of the first-party SecureVision page at desktop and mobile widths.",
       "Verify the orphan Web Flag is absent from normal event pages and the EventData API while remaining retrievable through SQLi."
     ],
     "gate_note": "The GitHub workflow now runs build and health checks on push. Attack-chain E2E steps require a manual workflow_dispatch with g35_passed=true. G3.5 remains BLOCKED; no formal E2E is authorized yet."
+  },
+  "vendor_bundle": {
+    "manifest": "labs/cctv/vendor/manifest.json",
+    "checksums": "labs/cctv/vendor/SHA256SUMS",
+    "build_base": "ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+    "committed_artifacts": true,
+    "docker_build_access": "BuildKit read-only bind mount; vendor files are not copied into image layers.",
+    "contents": {
+      "zoneminder_source": "labs/cctv/vendor/sources/zoneminder-1.37.63.tar.gz",
+      "zoneminder_compiled_rootfs": "labs/cctv/vendor/packages/zoneminder-1.37.63-ubuntu2404-rootfs.tar.gz",
+      "motioneye_source": "labs/cctv/vendor/sources/motioneye-0.43.1b4.tar.gz",
+      "motioneye_wheelhouse": "labs/cctv/vendor/python-wheels/",
+      "motioneye_requirements": "labs/cctv/vendor/python-requirements.lock",
+      "motion_source": "labs/cctv/vendor/sources/motion-release-4.7.1.tar.gz",
+      "motion_package": "labs/cctv/vendor/packages/motion_4.7.1-1_amd64.deb",
+      "mediamtx_source": "labs/cctv/vendor/sources/mediamtx-v1.12.3.tar.gz",
+      "mediamtx_package": "labs/cctv/vendor/packages/mediamtx_v1.12.3_linux_amd64.tar.gz",
+      "rockyou_10": "labs/cctv/vendor/test-data/rockyou-10.txt"
+    }
   }
 }
