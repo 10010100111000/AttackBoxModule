@@ -94,6 +94,31 @@ try {
         }
     }
 
+    // A later edit to the same product repairs a leftover prepared journal before writing.
+    $productRecoveryPath = LAB_UPLOAD_DIR . '/source/catalog-recovery-product-4.bin';
+    $productRecoveryOriginal = 'product-recovery-original-' . bin2hex(random_bytes(4));
+    $productRecoveryReplacement = 'product-recovery-replacement-' . bin2hex(random_bytes(4));
+    file_put_contents($productRecoveryPath, $productRecoveryOriginal);
+    $productRecoveryJournal = lab_prepare_file_operation(4, [$productRecoveryPath]);
+    if ($productRecoveryJournal === null) {
+        throw new RuntimeException('Unable to prepare the per-product recovery test journal.');
+    }
+    file_put_contents($productRecoveryPath, $productRecoveryReplacement);
+    if (!lab_recover_catalog_file_operations_for_product(4)) {
+        throw new RuntimeException('A product edit could not recover its pending file journal.');
+    }
+    if (file_get_contents($productRecoveryPath) !== $productRecoveryOriginal) {
+        throw new RuntimeException('Per-product recovery did not restore the previous image file.');
+    }
+    $productRecoveryCount = $writer->prepare(
+        'SELECT COUNT(*) FROM catalog_file_operations WHERE operation_id = :operation_id'
+    );
+    $productRecoveryCount->execute([':operation_id' => $productRecoveryJournal['operation_id']]);
+    if ((int) $productRecoveryCount->fetchColumn() !== 0) {
+        throw new RuntimeException('Per-product recovery left a stale file operation journal.');
+    }
+    @unlink($productRecoveryPath);
+
     // Simulate another administrator changing product 2 after this request read product 1.
     $writer->prepare(
         'UPDATE products SET name = :name, row_version = row_version + 1 WHERE id = 2'
