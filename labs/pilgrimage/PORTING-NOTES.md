@@ -114,4 +114,6 @@ The E2E root proof is intentionally explicit about what is original and what is 
 - The dedicated full-chain E2E passed after synchronization and CI isolation in Actions run 51469173111 on commit 3bc552a20ba0a162f297f45e7bfeab3010399085.
 - Main remains active; at this snapshot the branch is 52 commits ahead and 0 behind main. Compare again immediately before any PR, merge, or image publication.
 - Workflow Lint, Web Curriculum consistency, and Challenge Layout all passed on merge commit 8d534b5f9093ff20607bdecaff84d6932cc2a23a (Actions runs 51469015703, 51469015885, 51469016169).
+- Trigger-isolation evidence: a commit changing only `labs/pilgrimage/tests/attack_chain.py` triggered only the dedicated E2E (run 51469173111); the later catalog/docs evidence update triggered Workflow Lint (run 51469566288) and Web Curriculum consistency (run 51469566376), but not the dedicated E2E or image publication workflow.
+- All post-sync checks passed: full-chain E2E 51469173111, Workflow Lint 51469566288, Web Curriculum 51469566376, and Challenge Layout 51469016169.
 - No PR, merge into main, or GHCR publication has been performed.
