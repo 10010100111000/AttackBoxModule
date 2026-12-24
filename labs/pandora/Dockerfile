@@ -1,33 +1,46 @@
 # syntax=docker/dockerfile:1
 FROM php:7.2.34-apache-buster@sha256:25417b6c9c2e1a52b551ba89087f4d07c216f58784773c9e7a1710a1f6e2b4a1 AS source
-ARG PANDORA_COMMIT=2447514c414d873cfa398f27db76f589926b23d7
-ARG PANDORA_PERL_FIX_COMMIT=70d51413c932a00a30b4de5d1bb26cb8bc3410a3
+ARG PANDORA_CONSOLE_SHA256=aed9252129e153e60ec421b82d4c7d5e6eadf1b666e2471f38bd84f2cae3e79c
+ARG PANDORA_SERVER_SHA256=e043ce647d2c2137b06f8a2c86bd10d4bf534b0b3269fd320f4a19bd562110fb
 RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/sources.list \
  && sed -i '/security.debian.org/d' /etc/apt/sources.list \
  && printf 'Acquire::Check-Valid-Until "false";\n' > /etc/apt/apt.conf.d/99archive \
  && apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates git \
- && rm -rf /var/lib/apt/lists/* \
- && git clone --filter=blob:none --no-checkout https://github.com/pandorafms/pandorafms.git /src \
- && git -C /src config core.sparseCheckout true \
- && printf '/pandora_console/\n/pandora_server/\n' > /src/.git/info/sparse-checkout \
- && git -C /src checkout --detach "$PANDORA_COMMIT" \
- && test "$(git -C /src rev-parse HEAD)" = "$PANDORA_COMMIT" \
- && git -C /src merge-base --is-ancestor "$PANDORA_PERL_FIX_COMMIT" "$PANDORA_COMMIT" \
- && ! grep -Eq 'timelocal\(' /src/pandora_server/lib/PandoraFMS/Core.pm /src/pandora_server/lib/PandoraFMS/DataServer.pm /src/pandora_server/lib/PandoraFMS/PluginTools.pm /src/pandora_server/lib/PandoraFMS/Tools.pm \
+ && apt-get install -y --no-install-recommends ca-certificates curl tar \
+ && mkdir -p /src \
+ && curl --fail --location --retry 3 --retry-delay 2 --connect-timeout 30 --max-time 900 \
+      -o /tmp/pandorafms_console-7.0NG.742.tar.gz \
+      "https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742/Tarball/pandorafms_console-7.0NG.742.tar.gz/download" \
+ && echo "$PANDORA_CONSOLE_SHA256  /tmp/pandorafms_console-7.0NG.742.tar.gz" | sha256sum -c - \
+ && curl --fail --location --retry 3 --retry-delay 2 --connect-timeout 30 --max-time 900 \
+      -o /tmp/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz \
+      "https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742_FIX_PERL2020/Tarball/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz/download" \
+ && echo "$PANDORA_SERVER_SHA256  /tmp/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz" | sha256sum -c - \
+ && tar -xzf /tmp/pandorafms_console-7.0NG.742.tar.gz -C /src \
+ && tar -xzf /tmp/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz -C /src \
+ && grep -Fq "\$pandora_version = 'v7.0NG.742';" /src/pandora_console/include/config_process.php \
+ && grep -Fq "'PC191218'" /src/pandora_console/include/config_process.php \
+ && grep -Fq 'PI_VERSION="7.0NG.742_FIX_PERL2020"' /src/pandora_server/pandora_server_installer \
+ && grep -Fq 'PI_BUILD="200103"' /src/pandora_server/pandora_server_installer \
+ && ! grep -Fq 'timelocal(' /src/pandora_server/lib/PandoraFMS/Core.pm /src/pandora_server/lib/PandoraFMS/DataServer.pm /src/pandora_server/lib/PandoraFMS/PluginTools.pm /src/pandora_server/lib/PandoraFMS/Tools.pm \
  && grep -Fq 'strftime("%s",' /src/pandora_server/lib/PandoraFMS/Core.pm \
  && grep -Fq 'strftime("%s",' /src/pandora_server/lib/PandoraFMS/DataServer.pm \
  && grep -Fq 'strftime("%s",' /src/pandora_server/lib/PandoraFMS/PluginTools.pm \
  && grep -Fq 'strftime("%s",' /src/pandora_server/lib/PandoraFMS/Tools.pm \
- && grep -Fq "\$pandora_version = 'v7.0NG.742';" /src/pandora_console/include/config_process.php \
- && grep -Fq "'PC200122'" /src/pandora_console/include/config_process.php \
- && ! grep -Fq 'io_safe_input($data[' /src/pandora_console/include/lib/User.php
+ && ! grep -Fq 'io_safe_input($data[' /src/pandora_console/include/lib/User.php \
+ && grep -Fq 'session_id' /src/pandora_console/include/chart_generator.php \
+ && grep -Fq 'system(' /src/pandora_console/include/ajax/events.php \
+ && grep -Fq 'upload_file_or_zip' /src/pandora_console/include/functions_filemanager.php \
+ && printf 'console=7.0NG.742 build=PC191218 sha256=%s\nserver=7.0NG.742_FIX_PERL2020 build=200103 sha256=%s\n' "$PANDORA_CONSOLE_SHA256" "$PANDORA_SERVER_SHA256" > /src/source-versions.txt \
+ && rm -f /tmp/pandorafms_console-7.0NG.742.tar.gz /tmp/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz \
+ && rm -rf /var/lib/apt/lists/*
 
 FROM php:7.2.34-apache-buster@sha256:25417b6c9c2e1a52b551ba89087f4d07c216f58784773c9e7a1710a1f6e2b4a1
 ARG DEBIAN_FRONTEND=noninteractive
 ARG MYSQL_VERSION=5.7.42-1debian10
 ENV TZ=Europe/Madrid
 COPY --from=source /src/pandora_server /opt/pandora-source/pandora_server
+COPY --from=source /src/source-versions.txt /opt/pandora-source/source-versions.txt
 COPY src/host_check.c /opt/pandora-build/host_check.c
 COPY src/pandora_backup.c /opt/pandora-build/pandora_backup.c
 RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/sources.list \
