@@ -521,8 +521,8 @@
         "area": "ZoneMinder SQL injection",
         "original_evidence": "CVE-2024-51482 affects event.php removetag tid in ZoneMinder versions through 1.37.64; original machine runs 1.37.63.",
         "implementation": "ZoneMinder source commit a24fbe4574b42804167fc9686d7d96d8091c67f0; labs/cctv/tests/zoneminder-sqli-smoke.py",
-        "verification": "The external player test logs in to ZoneMinder, checks the normal Events page and the valid Events API endpoint for absence of the orphan Event_Data Web Flag, then exercises the authenticated boolean SQLi oracle to extract the Web Flag and mark bcrypt hash. API responses must be HTTP 200 without the row or 401/403 when access is disabled/unauthorized; HTTP 404 is rejected as an invalid endpoint. Runtime checks remain pending the G3.5 gate.",
-        "result": "IMPLEMENTED_NOT_YET_EXECUTED: normal UI/API visibility checks and SQLi extraction are in the player-side test; gated runtime verification remains pending."
+        "verification": "The external player test logs in to ZoneMinder, verifies the orphan Event_Data row is absent from the normal Events page and valid Events API, then uses the authenticated boolean oracle to binary-search the Web Flag length and recover each character with ASCII(SUBSTRING()). The recovered value is compared with the Web Flag Manifest. The same oracle separately recovers mark's bcrypt hash. Runtime checks remain pending the G3.5 gate.",
+        "result": "CHARACTER_BY_CHARACTER_EXTRACTION_IMPLEMENTED_NOT_YET_EXECUTED: the Web Flag is no longer validated only by a known-value equality predicate."
       },
       {
         "area": "mark password cracking",
@@ -571,7 +571,7 @@
     "blockers": [
       "Run the SQLi hash extraction and pinned RockYou-10 John cracking only after G3.5 PASS; verify the recovered password is used for SSH.",
       "Run the external motionEye test in the authorized player-chain validation and verify the exact /root/root.txt value against the Root Flag Manifest.",
-      "Execute the new pre-SQLi visibility checks and confirm the orphan Web Flag is absent from the normal Events page and Events API while remaining retrievable through the authenticated SQL injection."
+      "Execute the pre-SQLi Events UI/API visibility checks and the character-by-character boolean SQLi Web Flag extraction; confirm the recovered value exactly matches the Web Flag Manifest."
     ],
     "gate_note": "The exact Root Flag retrieval and Manifest comparison are implemented in the external motionEye player test and pass the static content contract. Runtime execution remains gated by G3.5. The candidate Docker build and health workflow and vendor archive workflow are manual-only; the lightweight content contract remains automatic on relevant pushes. CCTV acceptance focuses on the vulnerable machine, service behavior and player attack chain; mobile layout and product-style visual review are out of scope.",
     "build_validation": {
@@ -604,6 +604,14 @@
         "test": "labs/cctv/tests/motioneye-cve-smoke.py",
         "proof": "The external motionEye API exploit writes /root/root.txt to a proof file via the vulnerable image_file_name path; the runner checks root ownership, reads the contents over mark SSH, and compares the exact value with the Root Flag Manifest.",
         "implementation_status": "CODED_AND_STATIC_CONTRACT_PASSED",
+        "runtime_status": "NOT_RUN: G3.5-gated player-chain E2E."
+      },
+      "sql_injection_web_flag_extraction": {
+        "test": "labs/cctv/tests/zoneminder-sqli-smoke.py",
+        "oracle": "Authenticated boolean SQLi oracle using the HTTP response distinction for true and false predicates.",
+        "method": "Binary-search LENGTH(expression), then binary-search ASCII(SUBSTRING(expression, position, 1)) for each character.",
+        "expected": "The reconstructed value exactly matches the Web Flag in labs/cctv/flags/releases/1.0.0.json and is printed as WEB_FLAG=...",
+        "implementation_status": "CODED; Python syntax checked by content_contract.py AST parsing.",
         "runtime_status": "NOT_RUN: G3.5-gated player-chain E2E."
       }
     }

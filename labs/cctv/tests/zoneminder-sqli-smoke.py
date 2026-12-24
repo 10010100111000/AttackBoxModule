@@ -131,7 +131,7 @@ def main() -> None:
         raise SystemExit(
             f"ZoneMinder boolean oracle mismatch: true={true_status}, false={false_status}"
         )
-   def extract_sql_value(expression: str, max_length: int = 128) -> str:
+    def extract_sql_value(expression: str, max_length: int = 128) -> str:
         low, high = 1, max_length
 
         # Binary-search the length of the SQL value.
