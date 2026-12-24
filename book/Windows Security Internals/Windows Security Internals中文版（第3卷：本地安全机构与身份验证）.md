@@ -8624,12 +8624,12 @@ PS> function New-TestVM {
         [Parameter(Mandatory)]
         [string]$VmDirectory
     )
-  ❶ New-VM -Name $VmName -MemoryStartupBytes 2GB -Generation 2
--NewVHDPath "$VmDirectory\$VmName\$VmName.vhdx" -NewVHDSizeBytes 80GB
+  ❶ New-VM -Name $VmName -MemoryStartupBytes 2GB -Generation 2 `
+-NewVHDPath "$VmDirectory\$VmName\$VmName.vhdx" -NewVHDSizeBytes 80GB `
 -Path "$VmDirectory" -SwitchName "Domain Network"
   ❷ Set-VM -Name $VmName -ProcessorCount 2 -DynamicMemory
   ❸ Add-VMScsiController -VMName $VmName
-    Add-VMDvdDrive -VMName $VmName -ControllerNumber 1 -ControllerLocation 0
+    Add-VMDvdDrive -VMName $VmName -ControllerNumber 1 -ControllerLocation 0 `
 -Path $InstallerImage
     $dvd = Get-VMDvdDrive -VMName $VmName
     Set-VMFirmware -VMName $VmName -FirstBootDevice $dvd
@@ -8639,7 +8639,7 @@ PS> function New-TestVM {
 
 *清单 A-2：定义 New-TestVM 函数*
 
-New-TestVM 函数接收虚拟机名称，以便创建 DVD 映像的安装路径和虚拟机资产的基目录。我们首先调用 New-VM 命令来创建虚拟机 ❶。我们将其内存设置为 4GB，并创建一个 80GB 的虚拟硬盘。（如果你愿意，可以增加这些大小。）我们还将默认网络适配器分配给我们之前在清单 A-1中创建的“域网络”交换机。
+New-TestVM 函数接收虚拟机名称，以便创建 DVD 映像的安装路径和虚拟机资产的基目录。我们首先调用 New-VM 命令来创建虚拟机 ❶。代码将启动内存设置为 2GB，并创建一个 80GB 的虚拟硬盘。（如果你愿意，可以增加这些大小。）我们还将默认网络适配器分配给我们之前在清单 A-1中创建的“域网络”交换机。
 
 接下来，我们使用 Set-VM 命令配置一些 New-VM 未公开的虚拟机选项 ❷。我们为虚拟机分配两个 CPU，因为我发现现代版本的 Windows 在只有一个 CPU 的情况下运行会比较吃力。如果你的宿主机有多个 CPU 核心，可以增加 CPU 数量。
 
@@ -8657,7 +8657,7 @@ New-TestVM 函数接收虚拟机名称，以便创建 DVD 映像的安装路径�
 
 
 ```
-PS> New-TestVM -VmName "PRIMARYDC" -InstallerImage "C:\iso\server.iso"
+PS> New-TestVM -VmName "PRIMARYDC" -InstallerImage "C:\iso\server.iso" `
 -VmDirectory "C:\vms"
 PS> vmconnect localhost PRIMARYDC
 PS> Start-VM -VmName "PRIMARYDC"
@@ -8679,7 +8679,7 @@ PS> Start-VM -VmName "PRIMARYDC"
 
 ```
 PS> $index = (Get-NetAdapter).ifIndex
-PS> New-NetIPAddress -InterfaceIndex $index -IPAddress 192.168.99.10
+PS> New-NetIPAddress -InterfaceIndex $index -IPAddress 192.168.99.10 `
 -PrefixLength 24 -DefaultGateway 192.168.99.1
 PS> Set-DnsClientServerAddress -InterfaceIndex $index -ServerAddresses 8.8.8.8
 ```
@@ -8714,7 +8714,7 @@ PS> Rename-Computer -NewName "PRIMARYDC" -Restart
 
 ```
 PS> Install-WindowsFeature AD-Domain-Services
-PS> Install-ADDSForest -DomainName mineral.local -DomainNetbiosName MINERAL
+PS> Install-ADDSForest -DomainName mineral.local -DomainNetbiosName MINERAL `
 -InstallDns -Force
 SafeModeAdministratorPassword: ********
 Confirm SafeModeAdministratorPassword: ********
@@ -8733,13 +8733,13 @@ Confirm SafeModeAdministratorPassword: ********
 
 
 ```
-❶ PS> Set-ADDefaultDomainPasswordPolicy -Identity mineral.local 
+❶ PS> Set-ADDefaultDomainPasswordPolicy -Identity mineral.local `
 -MaxPasswordAge 0
 ❷ PS> $pwd = ConvertTo-SecureString -String "Passw0rd1" -AsPlainText -Force
-PS> New-ADUser -Name alice -Country USA -AccountPassword $pwd
+PS> New-ADUser -Name alice -Country USA -AccountPassword $pwd `
 -GivenName "Alice Bombas" -Enabled $true
 PS> $pwd = ConvertTo-SecureString -String "Passw0rd2" -AsPlainText -Force
-PS> New-ADUser -Name bob -Country JP -AccountPassword $pwd
+PS> New-ADUser -Name bob -Country JP -AccountPassword $pwd `
 -GivenName "Bob Cordite" -Enabled $true
 
 ❸ PS> New-ADGroup -Name 'Local Resource' -GroupScope DomainLocal
@@ -8776,7 +8776,7 @@ Listing A-7 中的最后一项任务是创建三个 Active Directory 组 ❸，�
 
 
 ```
-PS> New-TestVM -VmName "GRAPHITE" -InstallerImage "C:\iso\client.iso"
+PS> New-TestVM -VmName "GRAPHITE" -InstallerImage "C:\iso\client.iso" `
 -VmDirectory "C:\vms"
 PS> vmconnect localhost GRAPHITE
 PS> Start-VM -VmName "GRAPHITE"
@@ -8794,9 +8794,9 @@ Listing A-9 设置了网络，如 Listing A-4 所示。
 
 ```
 PS> $index = (Get-NetAdapter).ifIndex
-PS> New-NetIPAddress -InterfaceIndex $index -IPAddress 192.168.99.50
+PS> New-NetIPAddress -InterfaceIndex $index -IPAddress 192.168.99.50 `
 -PrefixLength 24 -DefaultGateway 192.168.99.1
-PS> Set-DnsClientServerAddress -InterfaceIndex $index
+PS> Set-DnsClientServerAddress -InterfaceIndex $index `
 -ServerAddresses 192.168.99.10
 PS> Resolve-DnsName primarydc.mineral.local
 Name                     Type   TTL   Section    IPAddress
@@ -8843,7 +8843,7 @@ PS> Restart-Computer
 Listing A-11 包含了与*PRIMARYDC*虚拟机相同的命令，但使用了不同的值。
 
 ```
-PS> New-TestVM -VmName "SALESDC" -InstallerImage "C:\iso\server.iso"
+PS> New-TestVM -VmName "SALESDC" -InstallerImage "C:\iso\server.iso" `
 -VmDirectory "C:\vms"
 PS> vmconnect localhost SALESDC
 PS> Start-VM -VmName "SALESDC"
@@ -8857,9 +8857,9 @@ Listing A-12 使用*PRIMARYDC*上的DNS服务器配置虚拟机的网络。
 
 ```
 PS> $index = (Get-NetAdapter).ifIndex
-PS> New-NetIPAddress -InterfaceIndex $index -IPAddress 192.168.99.110
+PS> New-NetIPAddress -InterfaceIndex $index -IPAddress 192.168.99.110 `
 -PrefixLength 24 -DefaultGateway 192.168.99.1
-PS> Set-DnsClientServerAddress -InterfaceIndex $index
+PS> Set-DnsClientServerAddress -InterfaceIndex $index `
 -ServerAddresses 192.168.99.10
 PS> Rename-Computer -NewName "SALESDC" -Restart
 ```
@@ -8870,7 +8870,7 @@ PS> Rename-Computer -NewName "SALESDC" -Restart
 
 ```
 PS> Install-WindowsFeature AD-Domain-Services
-PS> Install-ADDSDomain -NewDomainName sales -ParentDomainName mineral.local
+PS> Install-ADDSDomain -NewDomainName sales -ParentDomainName mineral.local `
 -NewDomainNetbiosName SALES -InstallDns -Credential (Get-Credential) -Force
 SafeModeAdministratorPassword: ********
 Confirm SafeModeAdministratorPassword: ********
