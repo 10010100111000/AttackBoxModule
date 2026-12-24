@@ -42,7 +42,7 @@ test -s /tmp/cctv-rtsp-codec.txt
 docker exec "$CONTAINER" curl -fsS "http://127.0.0.1:7999/1/config/set?log_level=9" > /tmp/cctv-motion-log-level.txt
 docker exec "$CONTAINER" timeout 15 ffmpeg -hide_banner -loglevel error -rtsp_transport tcp -i rtsp://127.0.0.1:8554/cctv -frames:v 1 -y /tmp/cctv-rtsp-frame.jpg
 docker exec "$CONTAINER" test -s /tmp/cctv-rtsp-frame.jpg
-docker exec "$CONTAINER" timeout 15 ffmpeg -hide_banner -loglevel error -f mjpeg -i http://127.0.0.1:9081/ -frames:v 1 -y /tmp/cctv-motion-frame.jpg
+docker exec "$CONTAINER" timeout 15 ffmpeg -hide_banner -loglevel error -f mpjpeg -i http://127.0.0.1:9081/ -frames:v 1 -y /tmp/cctv-motion-frame.jpg
 docker exec "$CONTAINER" test -s /tmp/cctv-motion-frame.jpg
 
 test "$(docker exec "$CONTAINER" mysql --protocol=socket -uroot -N -e "SELECT COUNT(*) FROM zm.Users WHERE Username IN ('admin','mark','superadmin')")" = "3"
