@@ -31,6 +31,8 @@
   <text class="body" x="1210" y="236">接受 AP-REQ 并创建登录会话</text>
   <text class="small" x="1210" y="264">4624：成功；4625：失败</text>
   <path class="line" d="M1000 220H1180"/>
+  <path class="line" d="M1360 285V360H820V340"/>
+  <text class="small" x="1090" y="353" text-anchor="middle">TLS S4U：应用服务器 → KDC</text>
   <text class="small" x="1065" y="205">服务票据</text>
 
   <rect class="amber" x="55" y="390" width="470" height="150" rx="10"/>
