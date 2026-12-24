@@ -113,7 +113,7 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 - Browser acceptance passed rejection of product-default admin/pandora and successfully logged in with the root-only randomized administrator password. It then reached the File Manager page.
 - The browser test failed at its File Manager assertion because it searched body.inner_text() for Upload Files. The original File Manager places its upload dialog in CSS-hidden DOM; inner_text() omits that hidden text. This is an observation/assertion bug, not evidence that the administrator was denied access.
 - The test now checks the raw DOM HTML and prints URL/title/body/HTML on failure. Its upload-form selector accepts either upstream field name (upload_file_or_zip or upload_file), and upload submission waits for navigation. Commit: e022361ee7a2f8617cd8f777db718bb0e5597507.
-- CI #195 will validate the corrected DOM assertion, forged admin Session, original File Manager PHP upload and Matt UID execution.
+- CI #195 is validating the corrected DOM assertion, forged admin Session, original File Manager PHP upload and Matt UID execution.
 
 ### CI #193 result
 
@@ -136,7 +136,7 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 - Attempt 1 failed during the Docker source stage because SourceForge returned HTTP 503 while serving the official Pandora Console 7.0NG.742 tarball. The configured retries were exhausted; the image was not built and neither foundation smoke nor the dual-route tests ran.
 - Only the failed GitHub Actions job was re-run as attempt 2. The Docker image and foundation tests passed; the Events route passed end-to-end. Browser acceptance failed at an over-broad default-login assertion, so the admin File Manager route remains pending.
 
-### Corrected dual-route tests (pending CI #195)
+### Corrected dual-route tests (CI #195 running)
 
 - attack_chain_e2e.sh now exercises the non-admin Matt path first: it asserts Matt is denied the administrator-only File Manager, uses Matt's Events Write permission for CVE-2020-13851, establishes a normal Matt SSH session, reads User Flag, and captures Root Flag from the SUID PATH-hijack output instead of Docker-side temporary files.
 - browser_acceptance.py now separately tests the admin path: product default admin/pandora must fail; the random root-only administrator secret must log in; the original CVE-2021-32099 session SQLi must forge a second administrator session; the original File Manager form uploads a harmless PHP marker file and the browser verifies execution as Matt.
