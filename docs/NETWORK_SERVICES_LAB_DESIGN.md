@@ -580,7 +580,7 @@ RSH 不单独计为 HTB 课程 Section；它是 Linux Remote Management 章节�
 | MSSQL | 无 | 未实现；官方 Linux 版最低 2 GB RAM / 2 CPU / 6 GB 磁盘，当前 512 MB Debian 镜像不适合直接集成；需评估独立镜像或调整资源与基础镜像 |
 | Oracle TNS | 无 | 未实现 |
 | IPMI | OpenIPMI 2.0.33 `ipmi_sim` + RMCP+ 兼容补丁 | 已实现，CI #258 协议级 E2E 全部通过 |
-| Linux Remote Management | OpenSSH、RSH、Rlogin、Rexec、rsync | SSH/RSH/rsync 已验收；RSH/Rlogin/Rexec 已接入真实 netkit-rsh 服务端，CI #262 全链路通过；CI #265 对 Rexec NUL 字段与拒绝断言做最终复验 |
+| Linux Remote Management | OpenSSH、RSH、Rlogin、Rexec、rsync | SSH/RSH/rsync 已验收；RSH/Rlogin/Rexec 已接入真实 netkit-rsh 服务端，CI #265 协议 E2E 全部通过；R-Services 家族其他命令仍不计为已覆盖 |
 | Windows Remote Management | 无 | 按用户要求排除 |
 | TFTP/SFTP | TFTP；SFTP 由 OpenSSH 子系统提供 | 由 Attacking Common Services 补充覆盖 |
 | Domain Information / Cloud Resources / Staff | 无对应网络服务容器 | 应作为独立侦察课程或练习，不塞入服务镜像 |
@@ -690,12 +690,25 @@ CI 目标容器启动并健康后、攻击端 E2E 开始前的资源快照：内
 
 ## 38. Linux R-Services 扩展实现（2026-12-24）
 
-原实现只安装 `rsh-redone-server` 并在 inetd 中注册 RSH（TCP/514），因此当时只有 RSH 实际对外。当前分支已改用 Debian Bookworm 的真实 `rsh-server`（netkit-rsh）组件，提供 `rexecd`、`rlogind` 和 `rshd`；`inetd.conf` 分别注册 Rexec（TCP/512）、Rlogin（TCP/513）和 RSH（TCP/514）。
+原实现只安装 `rsh-redone-server` 并在 inetd 中注册 RSH（TCP/514），因此当时只有 RSH 实际对外。当前分支改用 Debian Bookworm 的真实 `rsh-server`（netkit-rsh）组件，提供 `rexecd`、`rlogind` 和 `rshd`；`inetd.conf` 分别注册 Rexec（TCP/512）、Rlogin（TCP/513）和 RSH（TCP/514）。
 
-本次 E2E 验收三个真实服务：确认 TCP/512、513、514 可达；RSH 通过 `.rhosts` 完成无口令远程命令；Rlogin 通过同一主机信任配置建立交互式登录并读取备份记录；Rexec 接收 NUL 分隔的端口、用户名、口令和命令字段，并对错误口令拒绝认证。Rexec 用户名/口令字段受协议缓冲区长度限制，测试口令控制在 16 字符以内；测试客户端直接使用 TCP 协议，不依赖不存在于 Debian Bookworm `rsh-redone-client` 的 rexec 命令，也不以静态响应替代真实服务。
+### 实际验收范围
 
-CI #261 证明 RSH/Rlogin 路径通过，但 Rexec 测试口令超出协议字段限制。CI #262 在缩短测试口令后完整 E2E 通过，日志包含 `PASS Rexec: password authentication rejects invalid credentials` 和 `FOOTPRINTING_CORE_SERVICE_E2E=PASS`。随后又发现测试断言未严格区分“无成功标记”与异常响应，且一次编辑把 NUL 分隔符多转义了一层；CI #265 使用正确 NUL 字节并检查成功标记是否缺失，作为最终复验。
+- TCP/512、513、514 均可从攻击端连接。
+- RSH 使用 `.rhosts` 主机信任规则完成无口令远程命令，并读取 `support` 账户的备份记录。
+- Rlogin 使用相同的主机信任配置建立交互式登录；E2E 等待登录 Shell 提示符后才发送命令，避免把测试时序问题误判为服务故障。
+- Rexec 由真实 `rexecd` 处理，测试客户端使用 NUL 分隔的协议字段；以短于实现字段限制的错误口令发起认证，确认没有收到 Rexec 成功标记。Debian netkit-rsh 的 PAM 认证失败路径会直接结束会话，因此测试同时接受无成功标记的正常关闭或协议错误响应，不要求服务端一定返回错误字节。
 
-**状态：真实服务实现已接入；CI #262 完整 E2E 通过，CI #265 正在验证修正后的 Rexec 测试客户端与断言。最终完成状态以 #265 结果为准。**
+### E2E 复盘与最终状态
 
-参考：[Debian rsh-redone-server](https://packages.debian.org/bookworm/rsh-redone-server)、[Debian rsh-server](https://packages.debian.org/bookworm/rsh-server)。
+- CI #260：目标镜像构建、启动和健康检查通过；Rlogin E2E 过早发送命令，未等待交互式 Shell 提示符。
+- CI #261：Rlogin 改用 Expect 后通过；Rexec 测试口令超出服务端字段长度，导致连接提前中止。
+- CI #262：缩短口令后，完整 E2E 通过；但 Rexec 的拒绝断言仍然过于宽松。
+- CI #264：一次测试代码编辑把 NUL 分隔符多转义了一层，协议请求格式错误，未通过。
+- **CI #265：最终通过。** 使用正确的 NUL 分隔符和短口令，验证三个端口、RSH 信任访问、Rlogin 交互式登录及 Rexec 错误口令拒绝；最终日志输出 `FOOTPRINTING_CORE_SERVICE_E2E=PASS`。
+
+本次目标容器启动并健康后的资源快照为 151.7 MiB / 512 MiB、CPU 0.06%、45 PIDs。该值是攻击端 E2E 开始前的单次快照，不代表运行峰值。
+
+**状态：RSH、Rlogin、Rexec 三项协议练习已实现并通过 CI #265；这不代表 rcp、rwho、rusers 等全部 R-Services 子主题已覆盖。** Footprinting 镜像仍为 `unpublished`，本次 CI 不代表镜像已发布或已合并 main。
+
+参考：[Debian rsh-redone-server](https://packages.debian.org/bookworm/rsh-redone-server)、[Debian rsh-server](https://packages.debian.org/bookworm/rsh-server)、[rexecd protocol](https://manpages.debian.org/bookworm/rsh-server/in.rexecd.8.en.html)。
