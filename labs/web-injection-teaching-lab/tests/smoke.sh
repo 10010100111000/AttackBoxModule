@@ -212,13 +212,20 @@ XML
             "$BASE_URL/cgi-bin/supplier-label-preview.cgi")"
         printf '%s' "$status_via_cgi" | grep -Fq 'Apache Server Status'
 
+        echo 'Checking CGI response Content-Type can invoke the PHP handler'
+        php_handler_response="$(curl --fail --silent --show-error --get \
+            --data-urlencode 'return_to=/uploads/previews/3-supplier-label.preview' \
+            --data-urlencode 'renderer_type=application/x-httpd-php' \
+            "$BASE_URL/cgi-bin/supplier-label-preview.cgi")"
+        printf '%s' "$php_handler_response" | grep -Fq 'APACHE_HANDLER'
+
         echo 'Checking fixed supplier preview backend does not preserve arbitrary handler metadata'
         safe_handler_response="$(curl --location --fail --silent --show-error --get \
             --data-urlencode 'return_to=/uploads/previews/3-supplier-label.preview' \
-            --data-urlencode 'renderer_type=server-status' \
+            --data-urlencode 'renderer_type=application/x-httpd-php' \
             "$BASE_URL/cgi-bin/supplier-label-preview-safe.cgi")"
-        if printf '%s' "$safe_handler_response" | grep -Fq 'Apache Server Status'; then
-            echo 'Safe supplier preview invoked the server-status handler.' >&2
+        if printf '%s' "$safe_handler_response" | grep -Fq 'APACHE_HANDLER'; then
+            echo 'Safe supplier preview executed the uploaded PHP marker.' >&2
             exit 1
         fi
         printf '%s' "$safe_handler_response" | grep -Fq '<?php'
