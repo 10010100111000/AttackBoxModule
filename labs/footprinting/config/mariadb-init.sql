@@ -1,11 +1,14 @@
 CREATE DATABASE IF NOT EXISTS footprinting;
 CREATE DATABASE IF NOT EXISTS finance;
 
-CREATE USER IF NOT EXISTS 'mysql'@'%' IDENTIFIED BY 'password';
-GRANT SELECT ON footprinting.* TO 'mysql'@'%';
+DROP USER IF EXISTS 'mysql'@'%';
+DROP USER IF EXISTS 'finance_ro'@'%';
 
-CREATE USER IF NOT EXISTS 'finance_ro'@'%' IDENTIFIED BY 'password';
-GRANT SELECT ON finance.* TO 'finance_ro'@'%';
+CREATE USER IF NOT EXISTS 'mysql'@'127.0.0.1' IDENTIFIED BY 'password';
+GRANT SELECT ON footprinting.* TO 'mysql'@'127.0.0.1';
+
+CREATE USER IF NOT EXISTS 'finance_ro'@'127.0.0.1' IDENTIFIED BY 'password';
+GRANT SELECT ON finance.* TO 'finance_ro'@'127.0.0.1';
 
 USE footprinting;
 CREATE TABLE IF NOT EXISTS audit_marker (

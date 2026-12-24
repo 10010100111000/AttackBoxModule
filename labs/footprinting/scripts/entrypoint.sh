@@ -25,6 +25,15 @@ cat > /srv/samba/public/operations-note.txt <<EOF
 Northstar SMB operations note.
 Public share marker: $SMB_FLAG
 EOF
+cp /opt/footprinting/ssh-key-candidates/maintenance_ed25519.pub /srv/samba/public/maintenance-key.pub
+cat > /srv/samba/public/deployment-note.txt <<'EOF'
+Northstar maintenance handover.
+SSH account: test
+Authorized user key: maintenance-key.pub
+The public key identifies the client account. The SSH host key identifies the server; these are different credentials.
+Candidate private keys are retained in the public release archive.
+EOF
+chmod 0644 /srv/samba/public/maintenance-key.pub /srv/samba/public/deployment-note.txt
 printf 'Northstar release index.\nPublic audit marker: %s\n' "$RSYNC_FLAG" > /srv/rsync/releases/release-index.txt
 printf '%s' 'password' | sha256sum | awk '{print $1}' > /srv/rsync/releases/legacy-sync.sha256
 cat > /srv/rsync/releases/deployment-note.txt <<EOF
@@ -119,13 +128,20 @@ ListenAddress 0.0.0.0
 HostKey /etc/ssh/ssh_host_ed25519_key
 HostKey /etc/ssh/ssh_host_rsa_key
 PermitRootLogin no
-PasswordAuthentication yes
+PasswordAuthentication no
 PubkeyAuthentication yes
+AuthenticationMethods publickey
 KbdInteractiveAuthentication no
 UsePAM yes
 AllowUsers test
+AllowTcpForwarding local
+PermitOpen 127.0.0.1:3306
+AllowAgentForwarding no
+X11Forwarding no
+PermitTunnel no
 Subsystem sftp internal-sftp
 EOF
+sshd -t
 cat > /etc/vsftpd.conf <<'EOF'
 listen=YES
 listen_ipv6=NO

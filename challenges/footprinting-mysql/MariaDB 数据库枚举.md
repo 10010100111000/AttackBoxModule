@@ -2,25 +2,35 @@
 category: Linux Fundamentals
 level: medium
 lab: footprinting
-summary: 枚举 MariaDB 数据库对象，分析应用配置中暴露的原生密码 Hash，并验证恢复出的账户对独立财务数据库的权限。
+summary: 通过 SMB/rsync 关联维护用户密钥，建立受限 SSH 本地转发，再枚举仅监听 Loopback 的 MariaDB。
 tags:
   - MySQL
   - MariaDB
   - Database Enumeration
   - Password Cracking
+  - SSH Tunneling
 ---
 # 数据库服务审计
 
-Northstar 的旧应用仍然使用 MariaDB 保存运行记录和数据库连接配置。一次权限复核发现，应用配置中遗留了另一个数据库账户的认证材料，而财务归档由独立数据库保存。
+Northstar 的旧应用仍然使用 MariaDB 保存运行记录和数据库连接配置。出于网络隔离要求，数据库只监听维护主机的 Loopback 地址，不再直接暴露 TCP/3306。迁移交接资料分别保留在公共 SMB 共享与 rsync 发布归档中，其中包含维护账户的公钥线索和候选私钥材料。
 
-请识别数据库版本，枚举当前账户可见的 Schema、Table 和 Column，分析应用配置中的密码 Hash，并验证恢复出的账户是否能够访问独立财务数据库。
+请先关联用户公钥与候选私钥，使用 SSH 公钥认证建立受限的本地端口转发，再通过转发通道访问 MariaDB。随后枚举当前账户可见的 Schema、Table 和 Column，分析应用配置中的密码 Hash，并验证恢复出的账户对独立财务数据库的权限。
 
 ~~~quiz
 title: 数据库引擎
 kind: question
-prompt: 连接服务后，查询版本信息时返回的数据库引擎名称是什么？
+prompt: 建立 SSH 本地端口转发并连接服务后，查询版本信息时返回的数据库引擎名称是什么？
 answer: "MariaDB"
-hint: 使用 SELECT VERSION()，不要仅根据 3306 端口推断。
+hint: 通过 SSH -L 访问目标侧 127.0.0.1:3306，再使用 SELECT VERSION()；不要仅根据端口推断。
+match: trim
+~~~
+
+~~~quiz
+title: 直接访问边界
+kind: question
+prompt: 从攻击端直接连接目标 TCP/3306 是否能够建立数据库会话？
+answer: "NO"
+hint: 比较直接访问目标地址与经 SSH 本地端口转发访问的结果。
 match: trim
 ~~~
 
@@ -101,7 +111,7 @@ title: 公共审计记录
 kind: flag
 prompt: 查询 footprinting.audit_marker 表的 marker 字段，提交其中保存的完整标记值。
 answer: "TTP{footprinting_mysql_1e72d4}"
-hint: 使用原始账户读取 footprinting.audit_marker.marker。
+hint: 通过 SSH 本地端口转发使用原始账户读取 footprinting.audit_marker.marker。
 match: trim
 ~~~
 

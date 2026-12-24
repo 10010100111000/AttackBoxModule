@@ -54,6 +54,13 @@ RUN apt-get update \
  && mkdir -p /run/sshd /run/samba /run/vsftpd/empty /var/cache/bind /etc/bind/zones /srv/ftp/public /srv/samba/public /srv/rsync/releases /srv/tftp /etc/footprinting /etc/footprinting/ipmi /etc/footprinting/flags /run/ipmi /var/lib/footprinting/ipmi-state /run/mysqld \
  && chown -R bind:bind /var/cache/bind /etc/bind/zones \
  && ssh-keygen -A \
+ && install -d -o test -g test -m 0700 /home/test/.ssh \
+ && install -d -m 0700 /opt/footprinting/ssh-key-candidates \
+ && ssh-keygen -q -t ed25519 -N '' -C 'northstar-maintenance' -f /opt/footprinting/ssh-key-candidates/maintenance_ed25519 \
+ && ssh-keygen -q -t ed25519 -N '' -C 'northstar-legacy-backup' -f /opt/footprinting/ssh-key-candidates/legacy_backup_ed25519 \
+ && install -o test -g test -m 0600 /opt/footprinting/ssh-key-candidates/maintenance_ed25519.pub /home/test/.ssh/authorized_keys \
+ && tar -cf /srv/rsync/releases/ssh-key-candidates.tar -C /opt/footprinting/ssh-key-candidates maintenance_ed25519 legacy_backup_ed25519 \
+ && chmod 0644 /srv/rsync/releases/ssh-key-candidates.tar.gz \
  && rm -f /usr/bin/ssh /usr/bin/scp /usr/bin/sftp /usr/bin/ssh-keygen /usr/bin/ssh-agent /usr/bin/ssh-add /usr/bin/openssl /usr/bin/smbclient /usr/bin/dig /usr/bin/nslookup /usr/bin/host /usr/bin/snmpwalk /usr/bin/snmpget /usr/bin/tftp /usr/bin/mariadb /usr/bin/mysql /usr/bin/mysqladmin /usr/bin/mariadb-admin /usr/bin/mariadb-dump /usr/bin/mysqldump /usr/bin/mysqlcheck /usr/bin/mariadb-check /usr/bin/rsh /usr/bin/rlogin /usr/bin/rcp /usr/bin/rexec /usr/bin/rsh-redone-rsh /usr/bin/rsh-redone-rlogin \
  && for tool in nmap hydra john hashcat smbclient snmpwalk snmpget dig nslookup host tftp ssh ftp curl nc openssl mariadb mysql mysqladmin mariadb-admin mysqldump rsh rlogin rcp rexec rsh-redone-rsh rsh-redone-rlogin; do ! command -v "$tool" >/dev/null 2>&1; done
 
@@ -87,6 +94,6 @@ COPY scripts/entrypoint.sh /usr/local/bin/footprinting-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/footprinting-healthcheck
 RUN chmod 0755 /usr/local/bin/start-nfs-and-footprinting /usr/local/bin/start-all-footprinting /usr/local/bin/footprinting-start-ipmi /usr/local/bin/footprinting-build-ipmi-fru \
  && chmod 0700 /usr/local/bin/footprinting-start-mariadb /usr/local/bin/footprinting-entrypoint /usr/local/bin/footprinting-healthcheck
-EXPOSE 111 111/udp 2049 2049/udp 21 22 25 53/tcp 53/udp 69/udp 110 139 143 3306 445 512 513 514 623/udp 873 161/udp
+EXPOSE 111 111/udp 2049 2049/udp 21 22 25 53/tcp 53/udp 69/udp 110 139 143 445 512 513 514 623/udp 873 161/udp
 HEALTHCHECK --interval=20s --timeout=15s --start-period=35s --retries=3 CMD ["/usr/local/bin/footprinting-healthcheck"]
 ENTRYPOINT ["/usr/local/bin/start-all-footprinting"]

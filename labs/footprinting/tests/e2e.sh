@@ -2,7 +2,22 @@
 set -euo pipefail
 HOST="${TARGET_HOST:?TARGET_HOST is required}"
 tmp="$(mktemp -d)"
-trap 'umount "$tmp/nfs-legacy" >/dev/null 2>&1 || true; umount "$tmp/nfs-public" >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
+ssh_tunnel_pid=''
+ssh_blocked_tunnel_pid=''
+cleanup() {
+  if [ -n "$ssh_tunnel_pid" ]; then
+    kill "$ssh_tunnel_pid" 2>/dev/null || true
+    wait "$ssh_tunnel_pid" 2>/dev/null || true
+  fi
+  if [ -n "$ssh_blocked_tunnel_pid" ]; then
+    kill "$ssh_blocked_tunnel_pid" 2>/dev/null || true
+    wait "$ssh_blocked_tunnel_pid" 2>/dev/null || true
+  fi
+  umount "$tmp/nfs-legacy" >/dev/null 2>&1 || true
+  umount "$tmp/nfs-public" >/dev/null 2>&1 || true
+  rm -rf "$tmp"
+}
+trap cleanup EXIT
 
 FTP_FLAG='TTP{footprinting_ftp_4a91c2}'
 SSH_FLAG='TTP{footprinting_ssh_5e21a8}'
@@ -47,19 +62,10 @@ ssh_host_keys="$(ssh-keyscan -T 3 -t ed25519,rsa "$HOST" 2>/dev/null)"
 grep -Fq ' ssh-ed25519 ' <<<"$ssh_host_keys"
 grep -Fq ' ssh-rsa ' <<<"$ssh_host_keys"
 printf '%s\n' "$ssh_host_keys" | awk '$2 == "ssh-ed25519" { print $2, $3 }' > "$tmp/ssh-ed25519.pub"
-ssh_key_fingerprint="$(ssh-keygen -lf "$tmp/ssh-ed25519.pub")"
-grep -Fq 'SHA256:' <<<"$ssh_key_fingerprint"
-echo "PASS SSH: Ed25519/RSA host keys and SHA256 fingerprint"
-
-ssh_wrong_auth="$(sshpass -p 'wrong-password' ssh -vv -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1 "test@$HOST" true 2>&1 || true)"
-grep -Fq 'Authentications that can continue: publickey,password' <<<"$ssh_wrong_auth"
-grep -Fq 'Permission denied (publickey,password).' <<<"$ssh_wrong_auth"
-echo "PASS SSH: advertised authentication methods and rejected wrong password"
-
-ssh_output="$(sshpass -p '123456' ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no "test@$HOST" 'cat connection-notes.txt; printf "FILE_MODE="; stat -c "%a" connection-notes.txt; test -r connection-notes.txt; ! test -w connection-notes.txt; ! test -w .')"
-grep -Fq "$SSH_FLAG" <<<"$ssh_output"
-grep -Fq 'FILE_MODE=440' <<<"$ssh_output"
-echo "PASS SSH: password login, authorized read, and read-only home permissions"
+ssh_host_fingerprint="$(ssh-keygen -lf "$tmp/ssh-ed25519.pub" | awk '{print $2}')"
+grep -Fq 'SHA256:' <<<"$ssh_host_fingerprint"
+printf '%s\n' "$ssh_host_keys" > "$tmp/ssh-known_hosts"
+echo "PASS SSH: Ed25519/RSA host keys and SHA256 host fingerprint"
 
 dns_a_udp="$(dig +time=3 +tries=1 +short @"$HOST" files.northstar.ttp A)"
 if [ -z "$dns_a_udp" ]; then
@@ -285,6 +291,7 @@ rsync_public_list="$(rsync --list-only "rsync://${HOST}/releases/")"
 grep -Fq "release-index.txt" <<<"$rsync_public_list"
 grep -Fq "legacy-sync.sha256" <<<"$rsync_public_list"
 grep -Fq "deployment-note.txt" <<<"$rsync_public_list"
+grep -Fq "ssh-key-candidates.tar" <<<"$rsync_public_list"
 rsync "rsync://${HOST}/releases/release-index.txt" "$tmp/rsync-release-index.txt" >/dev/null
 grep -Fq "$RSYNC_FLAG" "$tmp/rsync-release-index.txt"
 rsync "rsync://${HOST}/releases/legacy-sync.sha256" "$tmp/rsync-legacy-sync.sha256" >/dev/null
@@ -322,6 +329,62 @@ if ! grep -Fqi "read only" "$tmp/rsync-write.log"; then
   exit 1
 fi
 echo "PASS rsync: authenticated private archive read and read-only boundary"
+
+smbclient -N "//$HOST/public" -c "get maintenance-key.pub $tmp/maintenance-key.pub; get deployment-note.txt $tmp/deployment-note.txt" >/dev/null
+grep -Fq "SSH account: test" "$tmp/deployment-note.txt"
+grep -Fq "Authorized user key: maintenance-key.pub" "$tmp/deployment-note.txt"
+user_key_type="$(awk 'NR == 1 { print $1 }' "$tmp/maintenance-key.pub")"
+test "$user_key_type" = "ssh-ed25519"
+user_key_fingerprint="$(ssh-keygen -lf "$tmp/maintenance-key.pub" | awk '{print $2}')"
+grep -Fq 'SHA256:' <<<"$user_key_fingerprint"
+if [ "$user_key_fingerprint" = "$ssh_host_fingerprint" ]; then
+  echo "SSH user key fingerprint unexpectedly matches the server host key fingerprint." >&2
+  exit 1
+fi
+
+rsync "rsync://$HOST/releases/ssh-key-candidates.tar" "$tmp/ssh-key-candidates.tar" >/dev/null
+mkdir -p "$tmp/ssh-key-candidates"
+tar -xf "$tmp/ssh-key-candidates.tar" -C "$tmp/ssh-key-candidates"
+candidate_count="$(find "$tmp/ssh-key-candidates" -maxdepth 1 -type f | wc -l)"
+if [ "$candidate_count" -ne 2 ]; then
+  printf 'Expected exactly two SSH private-key candidates; found %s.\n' "$candidate_count" >&2
+  exit 1
+fi
+expected_public="$(awk 'NF >= 2 { print $1 " " $2; exit }' "$tmp/maintenance-key.pub")"
+matching_key=''
+decoy_key=''
+for candidate in "$tmp"/ssh-key-candidates/*; do
+  chmod 0600 "$candidate"
+  derived_public="$(ssh-keygen -y -f "$candidate" | awk 'NF >= 2 { print $1 " " $2; exit }')"
+  if [ "$derived_public" = "$expected_public" ]; then
+    if [ -n "$matching_key" ]; then
+      echo "More than one private key matched the SMB public key." >&2
+      exit 1
+    fi
+    matching_key="$candidate"
+  else
+    decoy_key="$candidate"
+  fi
+done
+if [ -z "$matching_key" ] || [ -z "$decoy_key" ]; then
+  echo "The SMB public key did not uniquely identify one private-key candidate." >&2
+  exit 1
+fi
+if [ "$(basename "$matching_key")" != "maintenance_ed25519" ]; then
+  echo "The expected maintenance key did not match the published user public key." >&2
+  exit 1
+fi
+
+ssh_wrong_key="$(ssh -vv -i "$decoy_key" -o IdentitiesOnly=yes -o IdentityAgent=none -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/ssh-known_hosts" -o BatchMode=yes "test@$HOST" true 2>&1 || true)"
+grep -Fq 'Permission denied (publickey).' <<<"$ssh_wrong_key"
+ssh_wrong_auth="$(sshpass -p '123456' ssh -vv -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/ssh-known_hosts" -o PreferredAuthentications=password -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1 "test@$HOST" true 2>&1 || true)"
+grep -Fq 'Authentications that can continue: publickey' <<<"$ssh_wrong_auth"
+grep -Fq 'Permission denied (publickey).' <<<"$ssh_wrong_auth"
+
+ssh_output="$(ssh -i "$matching_key" -o IdentitiesOnly=yes -o IdentityAgent=none -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/ssh-known_hosts" -o BatchMode=yes "test@$HOST" 'cat connection-notes.txt; printf "FILE_MODE="; stat -c "%a" connection-notes.txt; test -r connection-notes.txt; ! test -w connection-notes.txt; ! test -w .')"
+grep -Fq "$SSH_FLAG" <<<"$ssh_output"
+grep -Fq 'FILE_MODE=440' <<<"$ssh_output"
+echo "PASS SSH: SMB-to-rsync user-key matching, publickey-only login, decoy rejection, and read-only home permissions"
 
 (
   cd "$tmp"
@@ -435,14 +498,52 @@ grep -Fq "$POP3_FLAG" <<<"$pop3_session"
 grep -Fq "$POP3_PRIVATE_FLAG" <<<"$pop3_session"
 echo "PASS POP3: STAT/LIST/UIDL and retrieval of both messages"
 
-mysql_version="$(mariadb --connect-timeout=3 -h "$HOST" -u mysql -p"$MYSQL_PASS" --batch --skip-column-names -e 'SELECT VERSION()')"
+if nc -z -w 2 "$HOST" 3306; then
+  echo "MariaDB TCP/3306 is unexpectedly reachable directly from the attacker network." >&2
+  exit 1
+fi
+if mariadb --connect-timeout=2 --protocol=tcp -h "$HOST" -P 3306 -u mysql -p"$MYSQL_PASS" -e 'SELECT 1' >"$tmp/mariadb-direct.log" 2>&1; then
+  echo "MariaDB accepted a direct attacker-network connection." >&2
+  exit 1
+fi
+echo "PASS MariaDB: direct TCP/3306 access is blocked"
+
+SSH_LOCAL_PORT=13306
+if nc -z -w 1 127.0.0.1 "$SSH_LOCAL_PORT"; then
+  echo "The selected local SSH forwarding port is already in use." >&2
+  exit 1
+fi
+ssh -i "$matching_key" -N -L "127.0.0.1:$SSH_LOCAL_PORT:127.0.0.1:3306" \
+  -o ExitOnForwardFailure=yes -o IdentitiesOnly=yes -o IdentityAgent=none \
+  -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/ssh-known_hosts" \
+  -o ServerAliveInterval=5 -o ServerAliveCountMax=2 "test@$HOST" \
+  >"$tmp/ssh-tunnel.log" 2>&1 &
+ssh_tunnel_pid=$!
+tunnel_ready=no
+for attempt in $(seq 1 30); do
+  if nc -z -w 1 127.0.0.1 "$SSH_LOCAL_PORT"; then
+    tunnel_ready=yes
+    break
+  fi
+  if ! kill -0 "$ssh_tunnel_pid" 2>/dev/null; then
+    break
+  fi
+  sleep 0.2
+done
+if [ "$tunnel_ready" != yes ]; then
+  printf 'SSH local port forwarding did not become ready:\n%s\n' "$(cat "$tmp/ssh-tunnel.log")" >&2
+  exit 1
+fi
+echo "PASS SSH: local forwarding reaches the target loopback database"
+
+mysql_version="$(mariadb --connect-timeout=3 --protocol=tcp -h 127.0.0.1 -P "$SSH_LOCAL_PORT" -u mysql -p"$MYSQL_PASS" --batch --skip-column-names -e 'SELECT VERSION()')"
 if ! grep -qi 'MariaDB' <<<"$mysql_version"; then
   printf 'Expected MariaDB version string. Received: %s\n' "$mysql_version" >&2
   exit 1
 fi
 echo "PASS MariaDB: engine and version identification"
 
-mysql_databases="$(mariadb --connect-timeout=3 -h "$HOST" -u mysql -p"$MYSQL_PASS" --batch --skip-column-names -e 'SHOW DATABASES')"
+mysql_databases="$(mariadb --connect-timeout=3 --protocol=tcp -h 127.0.0.1 -P "$SSH_LOCAL_PORT" -u mysql -p"$MYSQL_PASS" --batch --skip-column-names -e 'SHOW DATABASES')"
 grep -Fxq 'footprinting' <<<"$mysql_databases"
 if grep -Fxq 'finance' <<<"$mysql_databases"; then
   echo "Low-privilege MariaDB account unexpectedly lists finance database." >&2
@@ -450,21 +551,21 @@ if grep -Fxq 'finance' <<<"$mysql_databases"; then
 fi
 echo "PASS MariaDB: database enumeration and visibility boundary"
 
-mysql_tables="$(mariadb --connect-timeout=3 -h "$HOST" -u mysql -p"$MYSQL_PASS" --batch --skip-column-names -e 'SHOW TABLES FROM footprinting')"
+mysql_tables="$(mariadb --connect-timeout=3 --protocol=tcp -h 127.0.0.1 -P "$SSH_LOCAL_PORT" -u mysql -p"$MYSQL_PASS" --batch --skip-column-names -e 'SHOW TABLES FROM footprinting')"
 grep -Fxq 'app_config' <<<"$mysql_tables"
 grep -Fxq 'audit_marker' <<<"$mysql_tables"
 echo "PASS MariaDB: schema table enumeration"
 
-mysql_columns="$(mariadb --connect-timeout=3 -h "$HOST" -u mysql -p"$MYSQL_PASS" --batch --skip-column-names -e "SELECT COLUMN_NAME FROM information_schema.columns WHERE table_schema='footprinting' AND table_name='app_config' ORDER BY ORDINAL_POSITION")"
+mysql_columns="$(mariadb --connect-timeout=3 --protocol=tcp -h 127.0.0.1 -P "$SSH_LOCAL_PORT" -u mysql -p"$MYSQL_PASS" --batch --skip-column-names -e "SELECT COLUMN_NAME FROM information_schema.columns WHERE table_schema='footprinting' AND table_name='app_config' ORDER BY ORDINAL_POSITION")"
 grep -Fxq 'config_key' <<<"$mysql_columns"
 grep -Fxq 'config_value' <<<"$mysql_columns"
 echo "PASS MariaDB: information_schema column enumeration"
 
-mysql_output="$(mariadb --connect-timeout=3 -h "$HOST" -u mysql -p"$MYSQL_PASS" --batch --skip-column-names -e 'SELECT marker FROM footprinting.audit_marker')"
+mysql_output="$(mariadb --connect-timeout=3 --protocol=tcp -h 127.0.0.1 -P "$SSH_LOCAL_PORT" -u mysql -p"$MYSQL_PASS" --batch --skip-column-names -e 'SELECT marker FROM footprinting.audit_marker')"
 grep -Fxq "$MYSQL_FLAG" <<<"$mysql_output"
 echo "PASS MariaDB: public audit record retrieval"
 
-mysql_hash="$(mariadb --connect-timeout=3 -h "$HOST" -u mysql -p"$MYSQL_PASS" --batch --skip-column-names -e "SELECT config_value FROM footprinting.app_config WHERE config_key='finance_password_hash'")"
+mysql_hash="$(mariadb --connect-timeout=3 --protocol=tcp -h 127.0.0.1 -P "$SSH_LOCAL_PORT" -u mysql -p"$MYSQL_PASS" --batch --skip-column-names -e "SELECT config_value FROM footprinting.app_config WHERE config_key='finance_password_hash'")"
 printf '%s\n' "${mysql_hash#\*}" > "$tmp/mariadb-native.hash"
 if [ "${mysql_hash:0:1}" != "*" ] || [ "${#mysql_hash}" -ne 41 ]; then
   printf 'Unexpected MySQL native password hash format: %s\n' "$mysql_hash" >&2
@@ -477,21 +578,62 @@ if ! grep -Fq 'password' "$tmp/mariadb-hashcat-cracked.txt" 2>/dev/null; then
 fi
 echo "PASS MariaDB: native password hash mode 300 recovery"
 
-mysql_service_user="$(mariadb --connect-timeout=3 -h "$HOST" -u mysql -p"$MYSQL_PASS" --batch --skip-column-names -e "SELECT config_value FROM footprinting.app_config WHERE config_key='finance_user'")"
+mysql_service_user="$(mariadb --connect-timeout=3 --protocol=tcp -h 127.0.0.1 -P "$SSH_LOCAL_PORT" -u mysql -p"$MYSQL_PASS" --batch --skip-column-names -e "SELECT config_value FROM footprinting.app_config WHERE config_key='finance_user'")"
 grep -Fxq 'finance_ro' <<<"$mysql_service_user"
-if mariadb --connect-timeout=3 -h "$HOST" -u mysql -p"$MYSQL_PASS" --batch --skip-column-names -e 'SELECT marker FROM finance.audit_archive' >"$tmp/mariadb-denied.log" 2>&1; then
+if mariadb --connect-timeout=3 --protocol=tcp -h 127.0.0.1 -P "$SSH_LOCAL_PORT" -u mysql -p"$MYSQL_PASS" --batch --skip-column-names -e 'SELECT marker FROM finance.audit_archive' >"$tmp/mariadb-denied.log" 2>&1; then
   echo "Low-privilege MariaDB account unexpectedly reads finance archive." >&2
   exit 1
 fi
 echo "PASS MariaDB: low-privilege account denied on finance database"
 
-mysql_private="$(mariadb --connect-timeout=3 -h "$HOST" -u finance_ro -p"$MYSQL_PASS" --batch --skip-column-names -D finance -e 'SELECT marker FROM audit_archive')"
+mysql_private="$(mariadb --connect-timeout=3 --protocol=tcp -h 127.0.0.1 -P "$SSH_LOCAL_PORT" -u finance_ro -p"$MYSQL_PASS" --batch --skip-column-names -D finance -e 'SELECT marker FROM audit_archive')"
 grep -Fxq "$MYSQL_PRIVATE_FLAG" <<<"$mysql_private"
-if mariadb --connect-timeout=3 -h "$HOST" -u finance_ro -p"$MYSQL_PASS" -D finance -e "INSERT INTO audit_archive (id, marker) VALUES (2, 'write-check')" >"$tmp/mariadb-write.log" 2>&1; then
+if mariadb --connect-timeout=3 --protocol=tcp -h 127.0.0.1 -P "$SSH_LOCAL_PORT" -u finance_ro -p"$MYSQL_PASS" -D finance -e "INSERT INTO audit_archive (id, marker) VALUES (2, 'write-check')" >"$tmp/mariadb-write.log" 2>&1; then
   echo "Finance read-only account unexpectedly permits INSERT." >&2
   exit 1
 fi
 echo "PASS MariaDB: recovered account reads private archive and cannot write"
+
+SSH_BLOCKED_PORT=13307
+ssh -vv -i "$matching_key" -N -L "127.0.0.1:$SSH_BLOCKED_PORT:127.0.0.1:25" \
+  -o ExitOnForwardFailure=yes -o IdentitiesOnly=yes -o IdentityAgent=none \
+  -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/ssh-known_hosts" \
+  "test@$HOST" >"$tmp/ssh-blocked-tunnel.log" 2>&1 &
+ssh_blocked_tunnel_pid=$!
+blocked_tunnel_ready=no
+for attempt in $(seq 1 30); do
+  if nc -z -w 1 127.0.0.1 "$SSH_BLOCKED_PORT"; then
+    blocked_tunnel_ready=yes
+    break
+  fi
+  if ! kill -0 "$ssh_blocked_tunnel_pid" 2>/dev/null; then
+    break
+  fi
+  sleep 0.2
+done
+if [ "$blocked_tunnel_ready" != yes ]; then
+  printf 'SSH restricted-forward listener did not become ready:\n%s\n' "$(cat "$tmp/ssh-blocked-tunnel.log")" >&2
+  exit 1
+fi
+nc -w 2 127.0.0.1 "$SSH_BLOCKED_PORT" < /dev/null >/dev/null 2>&1 || true
+sleep 0.2
+if ! grep -Fq 'administratively prohibited' "$tmp/ssh-blocked-tunnel.log"; then
+  printf 'SSH PermitOpen did not reject the unauthorized target:\n%s\n' "$(cat "$tmp/ssh-blocked-tunnel.log")" >&2
+  exit 1
+fi
+kill "$ssh_blocked_tunnel_pid" 2>/dev/null || true
+wait "$ssh_blocked_tunnel_pid" 2>/dev/null || true
+ssh_blocked_tunnel_pid=''
+echo "PASS SSH: PermitOpen rejects forwarding to unauthorized loopback ports"
+
+kill "$ssh_tunnel_pid" 2>/dev/null || true
+wait "$ssh_tunnel_pid" 2>/dev/null || true
+ssh_tunnel_pid=''
+if nc -z -w 1 127.0.0.1 "$SSH_LOCAL_PORT"; then
+  echo "SSH local forwarding listener remained open after the tunnel exited." >&2
+  exit 1
+fi
+echo "PASS SSH: local forwarding listener closes with the SSH session"
 
 r_services_scan="$(nmap -Pn -n -sV --version-light -p 512,513,514 "$HOST")"
 printf '%s\n' "$r_services_scan"

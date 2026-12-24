@@ -6,6 +6,20 @@ if ! pgrep -x ipmi_sim >/dev/null; then
   exit 1
 fi
 printf '%s\n' "$status" | grep -c ' RUNNING ' | grep -qx '11'
+python3 - <<'PY'
+from pathlib import Path
+
+listeners = []
+for table in ('/proc/net/tcp', '/proc/net/tcp6'):
+    for line in Path(table).read_text().splitlines()[1:]:
+        fields = line.split()
+        local_address = fields[1]
+        if fields[3] == '0A' and local_address.rsplit(':', 1)[-1].upper() == '0CEA':
+            listeners.append((table, local_address))
+expected = [('/proc/net/tcp', '0100007F:0CEA')]
+if listeners != expected:
+    raise SystemExit(f'MariaDB must listen only on 127.0.0.1:3306; found {listeners!r}')
+PY
 test -s /etc/bind/zones/db.northstar.ttp
 rpcinfo -p 127.0.0.1 | grep -Eq '100003[[:space:]]+3[[:space:]]+tcp[[:space:]]+2049'
 rpcinfo -p 127.0.0.1 | grep -Eq '100005[[:space:]]+3[[:space:]]+tcp[[:space:]]+2049'
