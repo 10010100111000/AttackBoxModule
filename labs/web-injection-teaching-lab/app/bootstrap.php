@@ -6,6 +6,21 @@ define('PUBLIC_ROOT', dirname(__DIR__) . '/public');
 define('LAB_DATA_DIR', getenv('LAB_DATA_DIR') ?: '/var/lib/web-injection-lab');
 define('LAB_UPLOAD_DIR', getenv('LAB_UPLOAD_DIR') ?: LAB_DATA_DIR . '/uploads');
 
+final class LabOrderPreview
+{
+    private $internalNote;
+
+    public function __construct(string $internalNote)
+    {
+        $this->internalNote = $internalNote;
+    }
+
+    public function getInternalNote(): string
+    {
+        return $this->internalNote;
+    }
+}
+
 require_once __DIR__ . '/database.php';
 
 if (session_status() !== PHP_SESSION_ACTIVE) {

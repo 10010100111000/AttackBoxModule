@@ -7,6 +7,7 @@ $context = [
     'order_reference' => 'NS-2026-0142',
     'delivery_date' => 'December 30, 2026',
     'support_email' => 'support@northstar.example',
+    'order' => new LabOrderPreview('Supplier rebate: USD 41.20 per unit. Internal use only.'),
 ];
 
 $templateSource = (string) file_get_contents(APP_ROOT . '/views/email/order-confirmation.twig');
@@ -75,7 +76,7 @@ lab_render_header('Email Template Preview');
                         <button class="btn btn-primary" type="submit" name="render_mode" value="legacy">Legacy preview</button>
                         <button class="btn btn-outline-primary" type="submit" name="render_mode" value="sandbox">Restricted sandbox preview</button>
                     </div>
-                    <p class="form-hint mt-2 mb-0">The legacy path compiles editable text as Twig source. The sandbox path permits only an explicit tag/filter allowlist and exposes no application objects or functions.</p>
+                    <p class="form-hint mt-2 mb-0">The legacy path compiles editable text as Twig source with the order preview object in context. The sandbox applies a tag/filter allowlist and blocks unapproved object methods, properties and functions.</p>
                 </form>
             </div>
         </div>

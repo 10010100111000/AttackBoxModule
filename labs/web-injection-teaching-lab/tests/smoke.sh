@@ -396,6 +396,18 @@ test "$restored_inventory" = "6"
     printf '%s' "$email_preview" | grep -Fq 'Hello CI Customer'
     printf '%s' "$email_preview" | grep -Fq 'Calculation: 49'
 
+    echo 'Checking legacy Twig preview can access the order preview object'
+    legacy_object_preview="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
+        --data-urlencode 'template_source=Internal note: {{ order.internalNote }}' \
+        "$BASE_URL/admin/email-preview.php")"
+    printf '%s' "$legacy_object_preview" | grep -Fq 'Internal note: Supplier rebate: USD 41.20 per unit. Internal use only.'
+
+    echo 'Checking legacy Twig preview exposes registered built-in functions'
+    legacy_function_preview="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
+        --data-urlencode "template_source=PHP runtime: {{ constant('PHP_VERSION') }}" \
+        "$BASE_URL/admin/email-preview.php")"
+    printf '%s' "$legacy_function_preview" | grep -Fq 'PHP runtime: 7.4.33'
+
     echo 'Checking the Twig sandbox allowlist preserves ordinary template rendering'
     sandbox_email_preview="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
         --data-urlencode 'render_mode=sandbox' \
@@ -406,6 +418,15 @@ test "$restored_inventory" = "6"
     printf '%s' "$sandbox_email_preview" | grep -Fq 'Hello CI CUSTOMER'
     printf '%s' "$sandbox_email_preview" | grep -Fq 'Calculation: 49'
     printf '%s' "$sandbox_email_preview" | grep -Fq 'Restricted sandbox preview'
+
+    echo 'Checking the Twig sandbox rejects unapproved order object properties'
+    sandbox_object_status="$(curl --silent --show-error --output "$INJECTION_BODY" --write-out '%{http_code}' \
+        --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
+        --data-urlencode 'render_mode=sandbox' \
+        --data-urlencode 'template_source=Internal note: {{ order.internalNote }}' \
+        "$BASE_URL/admin/email-preview.php")"
+    test "$sandbox_object_status" = "400"
+    grep -Fq 'The email template could not be rendered.' "$INJECTION_BODY"
 
     echo 'Checking the Twig sandbox rejects unapproved functions'
     sandbox_function_status="$(curl --silent --show-error --output "$INJECTION_BODY" --write-out '%{http_code}' \
