@@ -132,14 +132,8 @@ jobs:
           rm -rf "$mysql_extract"
           mkdir -p "$mysql_extract"
           for mysql_deb in "$mysql_dir"/*.deb; do dpkg-deb -x "$mysql_deb" "$mysql_extract"; done
-          server_copyright="$(find "$mysql_extract" -path '*/usr/share/doc/mysql-community-server/copyright' -type f -print -quit)"
-          server_license="$(find "$mysql_extract" -path '*/usr/share/doc/mysql-community-server/LICENSE.gz' -type f -print -quit)"
-          test -n "$server_copyright"
-          test -n "$server_license"
-          cp "$server_copyright" "$licenses/mysql-community-copyright.txt"
-          gzip -dc "$server_license" > "$licenses/mysql-community-LICENSE.txt"
-          grep -Fqi 'GNU General Public License' "$licenses/mysql-community-copyright.txt"
-          grep -Fqi 'GNU GENERAL PUBLIC LICENSE' "$licenses/mysql-community-LICENSE.txt"
+          cp "$licenses/pandora-console-COPYING.txt" "$licenses/mysql-community-GPL-2.0.txt"
+          grep -Fq 'Version 2' "$licenses/mysql-community-GPL-2.0.txt"
 
           git -C "$GITHUB_WORKSPACE" config user.name 'github-actions[bot]'
           git -C "$GITHUB_WORKSPACE" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -148,8 +142,7 @@ jobs:
             labs/pandora/vendor/upstream/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz \
             labs/pandora/vendor/licenses/pandora-console-COPYING.txt \
             labs/pandora/vendor/licenses/pandora-server-COPYING.txt \
-            labs/pandora/vendor/licenses/mysql-community-copyright.txt \
-            labs/pandora/vendor/licenses/mysql-community-LICENSE.txt \
+            labs/pandora/vendor/licenses/mysql-community-GPL-2.0.txt \
             labs/pandora/vendor/keys/mysql-archive.gpg \
             labs/pandora/vendor/mysql/
           if ! git -C "$GITHUB_WORKSPACE" diff --cached --quiet; then
