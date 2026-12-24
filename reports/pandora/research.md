@@ -106,6 +106,15 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 - Browser acceptance then failed at the default admin/pandora rejection assertion. The test searched the full HTML source for the word logout, which also occurs in unauthenticated page scripts/resources; this was an over-broad assertion, not evidence that default credentials authenticated. The visible login field remained present.
 - The assertion has been narrowed to require the login field to remain visible and the rendered body not to contain Pandora FMS Overview. CI #192 did not reach this browser step because the SourceForge archive transfer failed before the image was built. CI #193 built successfully after the download strategy change, but browser acceptance stopped on an animation-sensitive login click. CI #194 validates the form.requestSubmit() correction.
 
+### CI #195 result
+
+- Official Console/Server downloads and SHA-256 checks, Docker build, pinned component checks and foundation smoke all passed.
+- The non-admin Matt Events route passed fully: SNMP -> Daniel SSH -> SQLi Matt Session -> File Manager PM denial -> CVE-2020-13851 Events RCE -> Matt Web -> normal Matt SSH -> User Flag -> SUID PATH -> Root UID 0 -> Root Flag.
+- The browser administrator route passed its Web phase: product default admin/pandora rejected; root-only random administrator password login succeeded; CVE-2021-32099 UNION forged admin Session succeeded; original File Manager page and upload form were accessible; uploaded PHP executed over HTTP and returned Matt UID.
+- The browser test now inspects raw HTML for the CSS-hidden upload form, accepts either upload_file_or_zip or upload_file, and waits for the upload navigation. CI #195 job conclusion is success and the browser step emitted PASS.
+- Evidence boundary: Events route independently proves SSH -> User -> Root. File Manager route currently proves admin SQLi -> original upload -> PHP execution as Matt, but has not yet independently established SSH, User Flag and Root Flag from that upload path. Do not reuse the Events route's Root PASS as independent post-upload evidence.
+- Next: add a second File Manager -> Matt SSH -> User -> SUID PATH -> Root branch to attack_chain_e2e.sh; strengthen the profile 2 smoke assertion to agent_edit=0 (AW denied), event_edit=1 (EW allowed), pandora_management=0 (PM denied).
+
 ### CI #194 result
 
 - Official Console/Server archive downloads, SHA-256 verification, Docker image build, pinned version checks and foundation smoke passed.
@@ -113,7 +122,7 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 - Browser acceptance passed rejection of product-default admin/pandora and successfully logged in with the root-only randomized administrator password. It then reached the File Manager page.
 - The browser test failed at its File Manager assertion because it searched body.inner_text() for Upload Files. The original File Manager places its upload dialog in CSS-hidden DOM; inner_text() omits that hidden text. This is an observation/assertion bug, not evidence that the administrator was denied access.
 - The test now checks the raw DOM HTML and prints URL/title/body/HTML on failure. Its upload-form selector accepts either upstream field name (upload_file_or_zip or upload_file), and upload submission waits for navigation. Commit: e022361ee7a2f8617cd8f777db718bb0e5597507.
-- CI #195 is validating the corrected DOM assertion, forged admin Session, original File Manager PHP upload and Matt UID execution.
+- CI #195 passed the corrected DOM assertion, forged admin Session, original File Manager PHP upload and Matt UID execution. The remaining task is to independently establish Matt SSH -> User -> Root from this second Web entry path.
 
 ### CI #193 result
 
@@ -136,7 +145,7 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 - Attempt 1 failed during the Docker source stage because SourceForge returned HTTP 503 while serving the official Pandora Console 7.0NG.742 tarball. The configured retries were exhausted; the image was not built and neither foundation smoke nor the dual-route tests ran.
 - Only the failed GitHub Actions job was re-run as attempt 2. The Docker image and foundation tests passed; the Events route passed end-to-end. Browser acceptance failed at an over-broad default-login assertion, so the admin File Manager route remains pending.
 
-### Corrected dual-route tests (CI #195 running)
+### Next: independent File Manager-to-Root E2E
 
 - attack_chain_e2e.sh now exercises the non-admin Matt path first: it asserts Matt is denied the administrator-only File Manager, uses Matt's Events Write permission for CVE-2020-13851, establishes a normal Matt SSH session, reads User Flag, and captures Root Flag from the SUID PATH-hijack output instead of Docker-side temporary files.
 - browser_acceptance.py now separately tests the admin path: product default admin/pandora must fail; the random root-only administrator secret must log in; the original CVE-2021-32099 session SQLi must forge a second administrator session; the original File Manager form uploads a harmless PHP marker file and the browser verifies execution as Matt.
