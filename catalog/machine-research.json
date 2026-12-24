@@ -3207,7 +3207,7 @@
         ],
         "writeup_url": "https://0xdf.gitlab.io/2022/05/21/htb-pandora.html",
         "branch": "lab/htb-pandora",
-        "note": "Implementation branch lab/htb-pandora. Pandora FMS 7.0NG.742. Previous Dockerfile baseline passed both original Web RCE routes independently in CI #199. Current Dockerfile optimization uses COPY --chown for the Console and User Flag and removes recursive chown over the 208 MB Console tree; CI #200 must revalidate both independent routes, browser, ACLs and health checks. GHCR remains unpublished; main unchanged.",
+        "note": "Implementation branch lab/htb-pandora. Pandora FMS 7.0NG.742. CI #200 passed both original Web RCE routes independently on the optimized Docker image: Events -> Matt SSH -> User -> Root and forged admin -> File Manager PHP -> Matt SSH -> User -> separate File Manager PATH helper -> Root. COPY --chown removed the duplicate recursive ownership layer, reducing image size from 1,269,912,209 to 1,061,697,350 bytes (16.4%). Browser, source SHA-256, Docker build, foundation smoke and profile 2 AW/EW/PM checks passed. Stable memory 298.9 MiB; 50 PIDs. GHCR remains unpublished; main unchanged.",
         "existing_lab_id": null
       },
       {
