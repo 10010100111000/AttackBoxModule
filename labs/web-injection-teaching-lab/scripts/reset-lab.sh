@@ -9,6 +9,7 @@ rm -f /var/www/html/public/uploads/thumbs/* /var/www/html/public/uploads/preview
 mkdir -p "$DATA_DIR/documents" "$DATA_DIR/product-files" "$UPLOAD_DIR/source" /var/www/html/public/uploads/thumbs /var/www/html/public/uploads/previews
 mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -e "DROP DATABASE IF EXISTS northstar;"
 mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot < /opt/web-injection-lab/database/schema.sql
+mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot < /opt/web-injection-lab/database/allocator.sql
 php /usr/local/bin/web-injection-seed-products
 mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot < /opt/web-injection-lab/database/seed-inventory.sql
 cp /opt/web-injection-lab/seed/coupons.json "$DATA_DIR/coupons.json"
