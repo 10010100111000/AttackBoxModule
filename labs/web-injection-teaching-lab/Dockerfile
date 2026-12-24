@@ -17,6 +17,8 @@ RUN set -eux; \
     apt-get install -y --no-install-recommends imagemagick curl unzip; \
     rm -rf /var/lib/apt/lists/*; \
     a2enmod rewrite headers; \
+    apache2 -v; \
+    dpkg-query -W -f='${binary:Package}=${Version}\n' apache2-bin apache2-data apache2-utils; \
     test -x /usr/bin/convert; \
     php -r 'if (PHP_VERSION_ID !== 70433) { fwrite(STDERR, PHP_VERSION . PHP_EOL); exit(1); }'
 
