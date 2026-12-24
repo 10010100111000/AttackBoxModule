@@ -144,6 +144,7 @@ def main() -> None:
 
     zm_sqli_test = read("labs/cctv/tests/zoneminder-sqli-smoke.py")
     require("ZMSESSID" in zm_sqli_test and "removetag" in zm_sqli_test and "SLEEP(2)" in zm_sqli_test, "live CVE-2024-51482 SQL injection test")
+    require('BASE = os.environ.get("CCTV_BASE_URL"' in zm_sqli_test and 'CCTV_BASE_URL="$BASE_URL" python3' in read("labs/cctv/tests/smoke.sh"), "SQLi verification uses the external HTTP player entry")
     require("0 UNION SELECT 1,2,3,4" in zm_sqli_test and "Event_Data" in zm_sqli_test and FLAGS["web"] in zm_sqli_test, "live boolean SQLi extraction of the Web Flag")
     require("hash_expression = " in zm_sqli_test and "ASCII(SUBSTRING" in zm_sqli_test and "MARK_BCRYPT_HASH=" in zm_sqli_test, "authenticated SQLi extracts mark bcrypt hash through the boolean oracle")
     require('"Host": "cctv.ttp"' in zm_sqli_test and "login_status" in zm_sqli_test and "body_excerpt" in zm_sqli_test, "ZoneMinder login host and failure diagnostics")
