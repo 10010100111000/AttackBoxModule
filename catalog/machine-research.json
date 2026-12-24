@@ -3207,7 +3207,7 @@
         ],
         "writeup_url": "https://0xdf.gitlab.io/2022/05/21/htb-pandora.html",
         "branch": "lab/htb-pandora",
-        "note": "Implementation branch lab/htb-pandora. Pandora FMS 7.0NG.742. CI #195 passed full Matt Events -> SSH -> User -> SUID PATH -> Root and admin SQLi -> File Manager upload -> Matt PHP execution. The latest commit adds an independent File Manager -> Matt SSH -> User -> SUID PATH -> Root branch and explicit profile 2 AW/EW/PM ACL assertions. CI #197 is running; full dual-route Root acceptance remains pending.",
+        "note": "Implementation branch lab/htb-pandora. Pandora FMS 7.0NG.742. CI #197 passed Events -> Matt SSH -> User -> Root and File Manager -> Matt PHP -> Matt SSH -> User. Audit found the File Manager Root step reused the Events branch's /home/matt/bin/tar. CI #198 was cancelled by a newer commit. CI #199 installs a fresh /home/matt/filemanager-bin/tar through the File Manager route's own Matt SSH session and asserts the path was absent beforehand; independent File Manager -> Root remains pending.",
         "existing_lab_id": null
       },
       {
