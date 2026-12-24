@@ -7664,7 +7664,7 @@ CredSSP 版本 5 及更高版本使用 32 字节随机 `clientNonce`，并通过
 
 用户在 RDP 客户端提供凭据❶，通常是用于登录远程服务器的用户名和密码，也可以是受支持的智能卡凭据。CredSSP 不会在 TLS 握手一开始就发送这些凭据；它先完成 SPNEGO 身份验证和 TLS 公钥绑定，客户端确认对端身份后才发送 `authInfo`。
 
-客户端随后使用 CredSSP 安全支持提供程序与远程服务器执行上述消息交换❷。服务器端 CredSSP 组件处理收到的令牌，并由 SPNEGO 选择的 Kerberos 或 NTLM 机制完成底层身份验证❸。如果认证或公钥绑定失败，客户端不会继续委派用户凭据，服务器也可以在创建远程桌面会话之前终止连接。
+客户端随后使用 CredSSP 安全支持提供程序与远程服务器执行上述消息交换❷。服务器端 CredSSP 组件处理收到的令牌，并由 SPNEGO 选择的 Kerberos 或 NTLM 机制完成底层身份验证❸。如果认证或公钥绑定失败，客户端不会继续委派用户凭据，服务器也可以在创建远程桌面会话之前终止连接。在 Windows 的安全包枚举和 4622 审计事件中，还可能看到 `tspkg.dll : TSSSP`；这是 Terminal Services 相关的安全包名称，不是 SPNEGO 选择的 Kerberos/NTLM 机制，也不代表 CredSSP 在线协议的另一个阶段。
 
 网络身份验证完成后，远程桌面还需要解决后续访问其他网络资源的问题。普通 NTLM 或 Kerberos 网络登录会在服务器上建立代表用户的登录会话，但认证本身不会自动把用户的可重用凭据交给该服务器用于下一次出站认证。服务器可以依据本地访问令牌访问自身资源；当会话中的应用再以用户身份访问第三台计算机时，如果没有配置适用的凭据委派机制，第二跳就会失败。这就是第 13 章讨论的“双跳问题（Double-Hop Problem）”。Kerberos 委派是解决这一问题的另一种机制，其票据委派规则与 CredSSP 的完整凭据委派不同。
 
@@ -7792,9 +7792,9 @@ Exception calling "Unprotect" with "3" argument(s): "The data is invalid."
 
 不幸的是，直接调用 `ProtectedData.Unprotect` 会返回“数据无效”。原因不只是 DPAPI 密钥不匹配：首先，输入文件包含 Credential Manager 自身的容器头和元数据，并不是裸 DPAPI blob；其次，域密码凭据可能带有 LSA 专用保护标志，普通应用程序不能按普通用户 DPAPI 数据的方式解密。需要区分“解析凭据文件容器”“解密其中的 DPAPI 数据”和“读取仅供身份验证包使用的域密码 CredentialBlob”这三个步骤。
 
-有多种方法可以成功解密这些文件：例如，您可以将代码注入LSA进程并从那里解密，或者使用用户密码和SECURITY数据库注册表键中的值派生DPAPI密钥，然后自行解密。如果您想走后者路线，我建议查看现有工具，如Mimikatz，它已经实现了此功能。
+处理这类凭据文件时，必须区分凭据容器、DPAPI 主密钥和 Credential Manager 的 LSA 保护标志。对用户配置文件中的凭据文件进行离线解密，首先需要取得对应用户的 DPAPI 主密钥：本地用户的主密钥由该用户密码派生的密钥保护；域用户的主密钥还可以通过 Active Directory 域控制器保存的 DPAPI 备份密钥恢复。`SECURITY` hive 中的 `DPAPI_SYSTEM` LSA secret 用于系统或服务身份的系统范围 DPAPI 主密钥，不能替代普通用户主密钥。即使取得用户主密钥，LSA 写入的系统保护标志仍会影响普通 `CryptUnprotectData` 路径；离线工具必须正确处理该标志和凭据容器格式。另一条路径是通过 LSASS 内部的凭据管理器接口读取或备份凭据。Mimikatz 等工具提供 DPAPI 相关解密功能，但仍需要与目标凭据匹配的主密钥或域备份密钥。相关机制见 [Microsoft：DPAPI 备份密钥](https://learn.microsoft.com/en-us/windows/win32/seccng/cng-dpapi-backup-keys-on-ad-domain-controllers)、[SpecterOps：Offensive DPAPI With Nemesis](https://specterops.io/blog/2026/03/04/offensive-dpapi-with-nemesis/) 和 [James Forshaw：Dumping Stored Credentials with SeTrustedCredmanAccessPrivilege](https://www.tiraniddo.dev/2021/05/)。
 
-Windows Vista 引入了 Credential Manager 的受信任调用者备份/恢复机制。`SeTrustedCredmanAccessPrivilege` 是访问该机制所需的用户权利；它不是普通 `CredRead` 的通用读取权限。Microsoft 指出，该特权默认只分配给 Winlogon 服务，不应授予其他账户或进程，因为保存的用户凭据可能因此暴露。参见 [Microsoft：Access Credential Manager as a trusted caller](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/access-credential-manager-as-a-trusted-caller)。`CredBackupCredentials` 可以将用户凭据备份到文件，供受支持的恢复流程使用；备份内容可能包含受保护的密码值。
+Windows Vista 起，Credential Manager 提供受信任调用者的凭据备份/恢复路径。`SeTrustedCredmanAccessPrivilege` 是访问该路径所需的用户权利，不是普通 `CredRead` 的通用读取权限。Microsoft 的安全策略文档指出，该特权默认只分配给 Winlogon 服务，不应授予其他账户或进程，因为保存的用户凭据可能因此暴露。参见 [Microsoft：Access Credential Manager as a trusted caller](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/access-credential-manager-as-a-trusted-caller)。`CredBackupCredentials` 是 Windows 提供的凭据备份接口，但它没有列入公开的 WinCred API 文档集合；其实现会检查 `SeTrustedCredmanAccessPrivilege`，并可将指定登录会话中的凭据备份到文件。备份数据可能包含受保护的域密码凭据。该接口的行为和调用要求见 [James Forshaw：Dumping Stored Credentials with SeTrustedCredmanAccessPrivilege](https://www.tiraniddo.dev/2021/05/)。
 
 代码清单 15-13 展示了如何从凭据管理器备份用户的凭据。您必须以管理员身份运行这些命令，因为您需要访问特权进程以获取带有 `SeTrustedCredmanAccessPrivilege` 的令牌，该特权仅授予特定类型的进程。
 
@@ -7823,7 +7823,7 @@ Select-String "^Domain:" -Context 0, 2
 
 *代码清单 15-13：从凭据管理器备份用户的凭据*
 
-我们首先打开特权的 Winlogon 进程，并复制其主令牌 ❶。接下来，我们获取要备份的用户令牌的副本，在本例中为当前进程令牌 ❷。然后，我们可以模拟从 Winlogon 复制的令牌 ❸，启用 `SeTrustedCredmanAccessPrivilege`，并调用 `Backup-Win32Credential` PowerShell 命令，该命令调用底层的 `CredBackupCredentials` API。
+我们首先打开 Winlogon 进程，并复制其主令牌 ❶。接下来，获取需要备份的用户令牌副本；本例使用当前进程的令牌 ❷。随后，线程模拟从 Winlogon 复制的令牌 ❸，启用 `SeTrustedCredmanAccessPrivilege`，再调用 `Backup-Win32Credential`。该命令是 NtObjectManager 对 `CredBackupCredentials` 内部接口的封装，不是普通应用可依赖的公开 `CredRead` 替代接口。
 
 该命令返回包含备份的字节数组。该字节数组采用专有格式，因此我们选择其所有 Unicode 字符串，并查找以字符串 `Domain:` 开头的字符串 ❹。我们可以看到存储的远程桌面服务凭据，包括名称和密码。
 
