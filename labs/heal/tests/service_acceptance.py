@@ -157,9 +157,13 @@ def main():
     web_meta = run("docker", "exec", CONTAINER, "stat", "-c", "%U:%G %a", "/var/lib/ttp/heal/web.txt")
     user_meta = run("docker", "exec", CONTAINER, "stat", "-c", "%U:%G %a", "/home/ron/user.txt")
     root_meta = run("docker", "exec", CONTAINER, "stat", "-c", "%U:%G %a", "/root/root.txt")
+    root_value = run("docker", "exec", CONTAINER, "cat", "/root/root.txt")
     require(web_meta == "www-data:www-data 640", "Web Flag ownership or mode is incorrect")
     require(user_meta == "ron:ron 600", "User Flag ownership or mode is incorrect")
     require(root_meta == "root:root 600", "Root Flag ownership or mode is incorrect")
+    # This is an out-of-band fixture-integrity check only; player-path root
+    # acquisition is independently proved by the SUID Bash test.
+    require(root_value == FLAGS["root"], "Root Flag contents differ from the immutable release manifest")
 
     homepage = requests.get("http://127.0.0.1/", headers={"Host": "heal.ttp"}, timeout=20)
     api = requests.get("http://127.0.0.1/", headers={"Host": "api.heal.ttp"}, timeout=20)
