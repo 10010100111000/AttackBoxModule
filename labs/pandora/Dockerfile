@@ -8,7 +8,7 @@ RUN set -eu; \
     mkdir -p /src; \
     tar -xzf pandorafms_console-7.0NG.742.tar.gz -C /src; \
     tar -xzf pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz -C /src; \
-    grep -Fq "\\$pandora_version = 'v7.0NG.742';" /src/pandora_console/include/config_process.php; \
+    grep -Fq "pandora_version = 'v7.0NG.742';" /src/pandora_console/include/config_process.php; \
     grep -Fq "'PC191218'" /src/pandora_console/include/config_process.php; \
     grep -Fq 'PI_VERSION="7.0NG.742_FIX_PERL2020"' /src/pandora_server/pandora_server_installer; \
     grep -Fq 'PI_BUILD="200103"' /src/pandora_server/pandora_server_installer; \
@@ -21,7 +21,7 @@ RUN set -eu; \
     grep -Fq 'session_id' /src/pandora_console/include/chart_generator.php; \
     grep -Fq 'system(' /src/pandora_console/include/ajax/events.php; \
     grep -Fq 'upload_file_or_zip' /src/pandora_console/include/functions_filemanager.php; \
-    printf 'console=7.0NG.742 build=PC191218 sha256=%s\\nserver=7.0NG.742_FIX_PERL2020 build=200103 sha256=%s\\n' "$PANDORA_CONSOLE_SHA256" "$PANDORA_SERVER_SHA256" > /src/source-versions.txt; \
+    printf 'console=7.0NG.742 build=PC191218 sha256=%s\nserver=7.0NG.742_FIX_PERL2020 build=200103 sha256=%s\n' "$PANDORA_CONSOLE_SHA256" "$PANDORA_SERVER_SHA256" > /src/source-versions.txt; \
     rm -rf /tmp/pandora-upstream
 
 FROM php:7.2.34-apache-buster@sha256:25417b6c9c2e1a52b551ba89087f4d07c216f58784773c9e7a1710a1f6e2b4a1
