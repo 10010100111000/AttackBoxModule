@@ -116,7 +116,6 @@ try {
         ':row_version' => (int) $originalThree['row_version'],
         ':id' => 3,
     ]);
-    @unlink($committedPath);
 }
 
 // Leave a prepared journal and modified files behind. The smoke runner restarts the
