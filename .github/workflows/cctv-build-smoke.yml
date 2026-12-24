@@ -20,6 +20,7 @@ on:
       - "labs/cctv/tests/zoneminder-sqli-smoke.py"
       - "labs/cctv/tests/motioneye-cve-smoke.py"
       - "labs/cctv/tests/motion-control-root-smoke.py"
+      - ".github/workflows/cctv-build-smoke.yml"
       - "catalog/lab-images.json"
       - "scripts/validate_lab_image_catalog.py"
   pull_request:
@@ -37,6 +38,7 @@ on:
       - "labs/cctv/tests/zoneminder-sqli-smoke.py"
       - "labs/cctv/tests/motioneye-cve-smoke.py"
       - "labs/cctv/tests/motion-control-root-smoke.py"
+      - ".github/workflows/cctv-build-smoke.yml"
       - "catalog/lab-images.json"
       - "scripts/validate_lab_image_catalog.py"
   workflow_dispatch:
@@ -96,14 +98,17 @@ jobs:
           done
           if [ "$ready" != 1 ]; then docker logs cctv; exit 1; fi
 
+      - name: Install attack-chain verification tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends sshpass
+
       - name: Verify normal services, CVEs, Seed, permissions and live packet capture
         run: bash labs/cctv/tests/smoke.sh
 
       - name: Verify SSH account authentication
         run: |
           set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends sshpass
           mark_uid="$(sshpass -p 'opensesame' ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ConnectTimeout=5 -p 12222 mark@127.0.0.1 'id -u')"
           test "$mark_uid" = "2000"
           sshpass -p 'opensesame' ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ConnectTimeout=5 -p 12222 mark@127.0.0.1 'test -r /opt/video/backups/server.log && test ! -r /home/sa_mark/user.txt && test ! -r /root/root.txt'
