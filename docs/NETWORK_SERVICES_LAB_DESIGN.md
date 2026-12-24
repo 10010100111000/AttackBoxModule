@@ -465,6 +465,7 @@ rsync、TFTP、RSH 不作为独立课程章节：rsync/RSH 按 Linux Remote Mana
 - `footprinting-ssh`
 - `footprinting-rsync`
 - `footprinting-rsh`
+- `footprinting-ipmi`
 
 Finger、IRC、LDAP、Memcached、PostgreSQL、RADIUS、Redis、Telnet、WebDAV 已从当前 Challenge 集合与 Footprinting 镜像清理；相关原始提交仍可从 Git 历史追溯。LDAP、PostgreSQL、缓存服务和 WebDAV 如需继续教学，应分别归入目录服务/AD、数据库、缓存或 Web 应用专项，不在本 Lab 中保留。
 
@@ -578,7 +579,7 @@ RSH 不单独计为 HTB 课程 Section；它是 Linux Remote Management 章节�
 | MySQL | MariaDB（MySQL 协议兼容） | 部分覆盖；明确不是 Oracle MySQL 引擎 |
 | MSSQL | 无 | 未实现；可评估 Linux SQL Server，不等同于 Windows Remote Management |
 | Oracle TNS | 无 | 未实现 |
-| IPMI | 无 | 未实现 |
+| IPMI | OpenIPMI 2.0.33 `ipmi_sim` | 已实现，等待协议级 E2E |
 | Linux Remote Management | OpenSSH、RSH、rsync | 已覆盖基础入口；R-services 家族仍不完整 |
 | Windows Remote Management | 无 | 按用户要求排除 |
 | TFTP/SFTP | TFTP；SFTP 由 OpenSSH 子系统提供 | 由 Attacking Common Services 补充覆盖 |
@@ -624,3 +625,26 @@ Redis、Memcached、PostgreSQL、LDAP、WebDAV、RADIUS、IRC、Finger、Telnet�
 ### 验收与发布边界
 
 该结果只证明当前分支镜像和这 13 项协议练习通过 E2E，不代表镜像已发布。Catalog 中 `footprinting` 仍标记为 `unpublished`；未经后续发布流程，不得把本次 CI 通过描述为线上版本已更新。旧的 1.7.0 Flag 清单保留为历史版本，1.8.0 为精简后的活动清单。
+
+
+## 37. IPMI 带外管理服务实现（2026-12-24）
+
+**状态：已接入镜像，协议级 E2E 待验收。** 新增 `footprinting-ipmi`，使用 Debian Bookworm 的 OpenIPMI 2.0.33 `ipmi_sim` 提供真实 IPMI LAN / RMCP+ 会话，不使用静态 UDP 响应，也不依赖物理 BMC 或 Windows。
+
+### 教学路径
+
+- UDP/623 服务发现与 IPMI 2.0 版本识别。
+- 枚举 BMC 广告的 Cipher Suite，区分 RAKP 认证算法、完整性算法和加密算法。
+- 使用 RAKP2 HMAC-MD5 认证材料进行离线口令审计，Hashcat 模式为 50。
+- 使用 Cipher Suite 3 建立经过认证且带 AES 加密的 RMCP+ 会话。
+- 读取 FRU Product Asset Tag，取得独立 Flag。
+
+### 配置与实现边界
+
+OpenIPMI 上游模拟器提供真实 RMCP / RMCP+ 协议和会话处理；本练习模拟 BMC 的网络管理行为，不模拟真实主板、BIOS、传感器电气读数或宿主机操作系统。RAKP HMAC-MD5 仅用于演示旧式认证算法和离线审计；正常管理路径使用 Suite 3。
+
+### 验收计划
+
+E2E 需要通过 Nmap `ipmi-version`、RAKP2 HMAC-MD5 捕获、Hashcat mode 50 口令恢复、错误口令认证失败、Suite 3 认证会话和 FRU Flag 读取。全部通过后才把 IPMI 计入已验收服务数量。
+
+参考：[OpenIPMI](https://github.com/cminyard/openipmi)、[Debian Bookworm openipmi 文件清单](https://packages.debian.org/bookworm/amd64/openipmi/filelist)、[zipmi](https://github.com/zenfish/zipmi)。

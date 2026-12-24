@@ -32,12 +32,19 @@ jobs:
         run: |
           set -euo pipefail
           for attempt in $(seq 1 90); do
-            state="$(docker inspect --format '{{.State.Health.Status}}' footprinting-target)"
-            if [ "$state" = healthy ]; then
+            state="$(docker inspect --format '{{.State.Status}}|{{.State.Health.Status}}' footprinting-target)"
+            container_state="${state%%|*}"
+            health_state="${state#*|}"
+            if [ "$container_state" != running ]; then
+              docker logs footprinting-target || true
+              echo "Target container exited (state=$container_state)." >&2
+              exit 1
+            fi
+            if [ "$health_state" = healthy ]; then
               echo "All target services report healthy."
               exit 0
             fi
-            if [ "$state" = unhealthy ]; then
+            if [ "$health_state" = unhealthy ]; then
               docker logs footprinting-target
               exit 1
             fi

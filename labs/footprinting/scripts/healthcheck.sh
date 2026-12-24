@@ -10,5 +10,3 @@ rpcinfo -p 127.0.0.1 | grep -Eq '100005[[:space:]]+3[[:space:]]+udp[[:space:]]+2
 grep -q 'TTP{footprinting_dns_' /etc/bind/zones/db.northstar.ttp
 ipmi_info="$(ipmitool -N 2 -R 0 -I lanplus -C 3 -H 127.0.0.1 -U admin -P trinity mc info)"
 printf '%s\n' "$ipmi_info" | grep -Fq 'IPMI Version : 2.0'
-ipmi_cipher_zero="$(ipmitool -N 2 -R 0 -I lanplus -C 0 -H 127.0.0.1 -U admin -P deliberately-wrong mc info)"
-printf '%s\n' "$ipmi_cipher_zero" | grep -Fq 'IPMI Version : 2.0'

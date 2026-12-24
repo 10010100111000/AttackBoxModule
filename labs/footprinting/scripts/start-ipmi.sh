@@ -17,10 +17,8 @@ for attempt in $(seq 1 20); do
   sleep 1
 done
 if [ "$ready" -ne 1 ]; then
-  echo "OpenIPMI simulator did not become ready for IPMI 2.0 sessions." >&2
+  echo "OpenIPMI simulator did not become ready for IPMI 2.0 suite 3 sessions." >&2
   exit 1
 fi
-cipher_zero_info="$(/usr/bin/ipmitool -N 2 -R 0 -I lanplus -C 0 -H 127.0.0.1 -U admin -P deliberately-wrong mc info)"
-printf '%s\n' "$cipher_zero_info" | grep -Fq 'IPMI Version : 2.0'
-echo "OpenIPMI BMC ready on UDP/623; cipher suite 0 is intentionally exposed."
+echo "OpenIPMI BMC ready on UDP/623 using authenticated cipher suite 3."
 wait "$sim_pid"
