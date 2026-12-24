@@ -4111,8 +4111,8 @@ LSA 登录会话具有引用生命周期。身份验证包在适用登录过程�
 | --- | --- |
 | `MINERAL\alice` | 域用户账户 |
 | `MINERAL\Domain Users` | 域组成员资格 |
-| `Authentication authority asserted identity` | 身份验证过程中自动生成 |
-| `NT AUTHORITY\Claims Valid` | 身份验证过程中自动生成 |
+| `Authentication authority asserted identity` | 认证机构基于凭据持有证明断言身份时加入 |
+| `NT AUTHORITY\Claims Valid` | 账户域中的声明被查询等适用条件满足时加入 |
 | `MINERAL\Local Resource` | 域本地资源组成员资格 |
 | `BUILTIN\Administrators` | 本地组成员资格 |
 | `BUILTIN\Users` | 本地组成员资格 |
@@ -4127,7 +4127,7 @@ LSA 登录会话具有引用生命周期。身份验证包在适用登录过程�
 
 第一项来自域用户账户本身。如果执行的是本地身份验证，该项则来自本地用户账户。
 
-接下来是域组成员资格。这些组来自前一章讨论过的通用组和全局组范围。在本例中，*alice* 属于 *Domain Users* 组。另外两个组会在身份验证过程中自动生成。其中，*Authentication authority asserted identity*（`S-1-18-1`）表示客户端身份由认证机构基于客户端持有凭据的证明而断言；这是 Kerberos KDC 可提供的身份上下文 SID，并非普通的域组成员资格。与之不同，*Claims Valid*（`S-1-5-21-0-0-0-497`）表示账户域中的声明已被查询，并在跨林边界时可能涉及声明转换。它们描述的是认证和声明处理上下文，不应当作授予一般资源访问权的业务组。相关定义见 [MS-DTYP：Well-Known SID Structures](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/81d92bba-d22b-4a8c-908a-554ab29148ab)。
+接下来是域组成员资格。这些组来自前一章讨论过的通用组和全局组范围。在本例中，*alice* 属于 *Domain Users* 组。另外两项不是每次登录都会无条件加入的普通组，而是取决于身份验证和声明处理结果的上下文 SID。*Authentication authority asserted identity*（`S-1-18-1`）表示认证机构基于客户端持有凭据的证明断言了客户端身份；Kerberos KDC 可以在适用的认证流程中提供这一 SID。与之不同，*Claims Valid*（`S-1-5-21-0-0-0-497`）表示账户域中的声明已被查询；如果跨越林边界，还可能涉及声明转换。它们描述认证机构的身份断言和声明处理上下文，不应当作授予一般资源访问权的业务组。相关定义见 [MS-DTYP：Well-Known SID Structures](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/81d92bba-d22b-4a8c-908a-554ab29148ab)。
 
 第三类来源是适用的域本地资源组。域身份验证返回的授权信息可以包含相关组身份与属性。在本章所述 Netlogon 场景中，这些数据通过适用的登录验证信息结构返回；Kerberos 场景则使用 PAC 等授权数据结构。不能将 Netlogon 返回的数据结构直接等同于 Kerberos PAC。第 14 章将进一步讨论 PAC 的作用。
 
