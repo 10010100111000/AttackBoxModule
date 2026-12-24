@@ -72,6 +72,28 @@ INSERT IGNORE INTO customer_accounts (id, email, display_name, password_md5, sta
     (2, 'morgan@example.test', 'Morgan Lee', MD5('warehouse2026'), 'active'),
     (3, 'casey@example.test', 'Casey Former', MD5('oldpassword'), 'disabled');
 
+-- Keep the legacy verifier inside a definer routine; the application profile receives EXECUTE, not SELECT on password_md5.
+DROP FUNCTION IF EXISTS verify_customer_password;
+DELIMITER //
+CREATE FUNCTION verify_customer_password(p_email VARCHAR(190), p_password VARCHAR(255))
+RETURNS TINYINT
+READS SQL DATA
+SQL SECURITY DEFINER
+BEGIN
+    DECLARE stored_hash CHAR(32) DEFAULT NULL;
+
+    SELECT password_md5
+      INTO stored_hash
+      FROM customer_accounts
+     WHERE email = p_email
+       AND status = 'active'
+     ORDER BY id ASC
+     LIMIT 1;
+
+    RETURN IF(stored_hash IS NOT NULL AND stored_hash = MD5(p_password), 1, 0);
+END//
+DELIMITER ;
+
 INSERT IGNORE INTO orders (id, order_number, customer_id, status, total, placed_at) VALUES
     (1, 'NS-ORD-2026-1042', 1, 'Shipped', 124.50, '2026-12-18 09:15:00'),
     (2, 'NS-ORD-2026-1043', 2, 'Processing', 89.00, '2026-12-19 13:42:00'),
@@ -154,8 +176,11 @@ GRANT DELETE ON northstar.catalog_file_operations
 TO 'northstar_catalog_write'@'127.0.0.1';
 
 -- Customer authentication
-GRANT SELECT (id, email, display_name, password_md5, status)
+GRANT SELECT (id, email, display_name, status)
 ON northstar.customer_accounts TO 'northstar_customer_auth'@'127.0.0.1';
+
+GRANT EXECUTE ON FUNCTION northstar.verify_customer_password
+TO 'northstar_customer_auth'@'127.0.0.1';
 
 -- Customer order history
 GRANT SELECT (customer_id, order_number, status, total, placed_at)
