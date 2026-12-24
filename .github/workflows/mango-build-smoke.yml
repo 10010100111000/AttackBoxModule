@@ -1,7 +1,7 @@
 name: Mango build and normal-business smoke
 
 concurrency:
-  group: mango-build-smoke-${{ github.ref }}
+  group: mango-build-smoke-${{ github.ref }}-recovered-jdk
   cancel-in-progress: false
 
 on:
