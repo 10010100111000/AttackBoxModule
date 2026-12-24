@@ -251,6 +251,7 @@ def main() -> None:
     require(vendor_manifest["components"]["mediamtx"]["version"] == source["components"]["mediamtx"]["version"], "MediaMTX vendor version matches the source lock")
     require("labs/cctv/vendor/SHA256SUMS" in source["vendor_bundle"]["checksums"], "vendor checksum manifest is source-locked")
     require("rockyou-10.txt" in read("labs/cctv/vendor/SHA256SUMS"), "RockYou-10 is committed with the vendor bundle")
+    require(vendor_manifest["test_data"]["rockyou_10"]["license_file"] == "licenses/seclists-LICENSE" and "licenses/seclists-LICENSE" in read("labs/cctv/vendor/SHA256SUMS") and "MIT License" in read("labs/cctv/vendor/licenses/seclists-LICENSE"), "SecLists test data license is committed and checksummed")
     require("cctv-motioneye-runner" in read("labs/cctv/Dockerfile"), "MotionEye RTSP readiness runner is installed in the image")
     require("timeout 15 ffmpeg" in read("labs/cctv/tests/smoke.sh") and "-f mpjpeg -i http://127.0.0.1:9081/" in read("labs/cctv/tests/smoke.sh"), "player-service smoke decodes the multipart Motion MJPEG endpoint")
     catalog = json.loads(read("catalog/lab-images.json"))
