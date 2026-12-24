@@ -522,7 +522,7 @@ import socket
 import sys
 
 host = sys.argv[1]
-payload = b"0\0support\0definitely-wrong-password\0id\0"
+payload = b"0\0support\0wrongpass\0id\0"
 with socket.create_connection((host, 512), timeout=4) as client:
     client.settimeout(4)
     client.sendall(payload)
