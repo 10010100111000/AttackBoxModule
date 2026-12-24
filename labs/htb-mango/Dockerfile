@@ -95,10 +95,10 @@ RUN set -eux; \
     chown root:root /root/root.txt; \
     chmod 0400 /root/root.txt; \
     test -x /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
-    test "$(dpkg-query -W -f='${Version}' openjdk-11-jre-headless)" = "11.0.4+11-1ubuntu2~18.04.3"; \
+    test "$(dpkg-query -W -f='${Version}' openjdk-11-jre-headless)" = "11.0.19+7~us1-0ubuntu1~18.04.1"; \
     test "$(mongod --version | sed -n '1s/^db version v//p')" = "4.0.12"; \
     test "$(mongo --version | sed -n '1s/^MongoDB shell version v//p')" = "4.0.12"; \
-    test "$(stat -c '%s' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "10352"; \
+    test "$(stat -c '%s' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "10320"; \
     chown root:admin /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
     chmod 6754 /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
     timeout 30s runuser -u admin -- jjs -scripting /tmp/mango-jjs-identity.js > /tmp/mango-jjs-identity.out; \
