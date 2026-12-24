@@ -1,0 +1,50 @@
+name: CCTV vendor upstream sources
+
+on:
+  push:
+    branches:
+      - lab/htb-cctv
+    paths:
+      - ".github/workflows/cctv-vendor.yml"
+      - "labs/cctv/scripts/vendor-upstream.sh"
+  workflow_dispatch:
+
+concurrency:
+  group: cctv-vendor-\${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  vendor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout target branch
+        uses: actions/checkout@v4
+        with:
+          ref: lab/htb-cctv
+          fetch-depth: 1
+
+      - name: Build pinned source archives and offline artifacts
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
+            ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09 \
+            bash labs/cctv/scripts/vendor-upstream.sh
+
+      - name: Commit the vendor bundle to the same branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add labs/cctv/vendor
+          if git diff --cached --quiet; then
+            echo "Vendor bundle is already up to date."
+            exit 0
+          fi
+          git commit -m "chore(cctv): vendor pinned upstream sources [skip ci]"
+          git push origin "HEAD:\${GITHUB_REF_NAME}"
