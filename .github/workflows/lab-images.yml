@@ -140,8 +140,24 @@ jobs:
           subprocess.run(['python3', 'scripts/validate_lab_image_catalog.py'], check=True)
           selected_dirs = set()
           root_rel = root.relative_to(repo)
-          if any(name in changed for name in (
-              'catalog/lab-images.json',
+          # Catalog changes select only entries newly added or transitioned to unpublished.
+          # A metadata edit to another Lab must not fan out into every unpublished image.
+          if 'catalog/lab-images.json' in changed:
+              base_catalog_text = subprocess.check_output(
+                  ['git', 'show', f'{base}:catalog/lab-images.json'], text=True
+              )
+              base_catalog = json.loads(base_catalog_text)
+              previous_entries = {entry['slug']: entry for entry in base_catalog['images']}
+              newly_unpublished = []
+              for entry in catalog['images']:
+                  previous = previous_entries.get(entry['slug'])
+                  if entry.get('status') == 'unpublished' and (
+                      previous is None or previous.get('status') != 'unpublished'
+                  ):
+                      selected_dirs.add((repo / entry['path']).resolve())
+                      newly_unpublished.append(entry['slug'])
+              print('Catalog entries newly unpublished in this change:', ', '.join(sorted(newly_unpublished)) or '(none)')
+          elif any(name in changed for name in (
               'scripts/migrate_legacy_lab_images.py',
               '.github/workflows/lab-images.yml',
           )):

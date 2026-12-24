@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Generate or reuse immutable User and Root Flags for the Pilgrimage image."""
+from __future__ import annotations
+
+import argparse
+import base64
+import json
+import re
+import secrets
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+LAB = ROOT / "labs/pilgrimage"
+FLAGS = LAB / "flags"
+MANIFESTS = FLAGS / "releases"
+NAMES = ("user", "root")
+FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
+VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
+
+
+def new_flag() -> str:
+    token = base64.b32encode(secrets.token_bytes(10)).decode("ascii").rstrip("=").lower()
+    return f"TTP{{{token}}}"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--version", required=True)
+    args = parser.parse_args()
+    if not VERSION_RE.fullmatch(args.version):
+        raise SystemExit("version must be numeric semver, e.g. 1.0.0")
+
+    MANIFESTS.mkdir(parents=True, exist_ok=True)
+    path = MANIFESTS / f"{args.version}.json"
+    if path.exists():
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+        flags = manifest.get("flags", {})
+        if manifest.get("lab") != "pilgrimage" or manifest.get("version") != args.version:
+            raise SystemExit("Pilgrimage release manifest Lab/version mismatch")
+        if set(flags) != set(NAMES) or any(not isinstance(flags[n], str) or not FLAG_RE.fullmatch(flags[n]) for n in NAMES):
+            raise SystemExit("Pilgrimage release manifest must contain two valid Flags")
+        if len(set(flags.values())) != 2:
+            raise SystemExit("Pilgrimage User and Root Flags must be distinct")
+        action = "reused"
+    else:
+        flags = {name: new_flag() for name in NAMES}
+        manifest = {
+            "lab": "pilgrimage",
+            "version": args.version,
+            "format": "TTP{16-lowercase-base32}",
+            "flags": flags,
+            "locations": {
+                "user": "/home/emily/user.txt",
+                "root": "/root/root.txt"
+            },
+            "notes": "Flags are baked into the image; startup never generates or rotates them."
+        }
+        path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        action = "generated"
+
+    for name in NAMES:
+        (FLAGS / f"{name}.txt").write_text(flags[name] + "\n", encoding="utf-8")
+
+    print(f"Pilgrimage release {args.version}: {action}; User and Root Flag files synchronized.")
+    print("Flag values are intentionally not printed.")
+
+
+if __name__ == "__main__":
+    main()
