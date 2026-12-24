@@ -28,6 +28,13 @@
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
+      "slug": "armaxis",
+      "path": "labs/armaxis",
+      "dockerfile": "labs/armaxis/Dockerfile",
+      "status": "unpublished",
+      "published_image_history": []
+    },
+    {
       "slug": "artificial",
       "path": "labs/artificial",
       "dockerfile": "labs/artificial/Dockerfile",
@@ -729,6 +736,12 @@
       "published_image_digest": "sha256:2a6ae2779e663420da302ed87621f132ebc5e2bb7a1239ff2666a6e855a86d95",
       "published_image_version": "1.0.0",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51284116150"
+    },
+    {
+      "slug": "footprinting",
+      "path": "labs/footprinting",
+      "dockerfile": "labs/footprinting/Dockerfile",
+      "status": "unpublished"
     },
     {
       "slug": "forge",

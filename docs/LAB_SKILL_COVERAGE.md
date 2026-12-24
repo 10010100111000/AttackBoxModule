@@ -2,15 +2,15 @@
 
 <!-- GENERATED FILE: edit the source JSON, then run scripts/generate_lab_skill_coverage.py -->
 
-**Snapshot:** 2026-12-24  
+**Snapshot:** 2026-12-25  
 **Source of truth:** `catalog/web-curriculum.json` and `catalog/web-competencies.json`
 
 本文以 **Lab 为统计单位**：打开一台 Lab，即可查看它明确考察的细分技能、仅实现但未专项映射的技能，以及对应的 E2E 状态。不要把“技术在攻击链中出现”自动等同于独立考察点。
 
 ## Overall coverage
 
-- **95** Labs in the current catalog: **91 Web Labs** and **4 non-Web/service Labs**.
-- **88 / 91** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
+- **96** Labs in the current catalog: **92 Web Labs** and **4 non-Web/service Labs**.
+- **88 / 92** Web Labs declare `validated_skills`; **4** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **103 / 223** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
 - **298** passing Lab-to-skill mappings across those 103 skills.
@@ -61,6 +61,7 @@
 | Lab | Category | Learning focus | Validated skill IDs | Implemented, not individually mapped | E2E |
 |---|---|---|---|---|---|
 | **alert** | xss, file_read, auth_session | Stored XSS and loopback-only administrator browser capability with real filesystem traversal; distinct from reflected WonderCMS | `xss.stored`<br>`xss.cross-user-action`<br>`file_read.path-traversal` | — | E2E 通过 |
+| **armaxis** | idor, auth_session, file_read, command_injection | A compact Web chain connecting password-reset IDOR with server-side Markdown local-file access in a realistic multi-service application. | — | `auth_session.password-reset`<br>`idor.direct-object-access`<br>`file_read.lfi`<br>`command_injection.basic-rce` | 待验收 |
 | **artificial** | deserialization, information_disclosure, jwt, service_pivot | 真实 HDF5 反序列化与备份管理平台的 JWT、快照恢复和命令执行边界 | `deserialization.unsafe-parse`<br>`information_disclosure.backup-files`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **base** | auth_session, file_upload | A separate Web-only target stops at the www-data Web Flag. The integrated Challenge repeats the full path and accumulates Web, john User and sudo-find Root Flags. Unix permissions are real: www-data can enumerate /home/john but cannot read user.txt; john cannot read root.txt. | `auth_session.login-bypass`<br>`file_upload.unrestricted-upload` | — | E2E 通过 |
 | **bashed** | exposed_interface | 主要训练 Web 暴露入口，而非普通命令注入表单 | `exposed_interface.webshell-discovery` | — | E2E 通过 |
