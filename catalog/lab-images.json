@@ -931,12 +931,14 @@
       "slug": "heal",
       "path": "labs/heal",
       "dockerfile": "labs/heal/Dockerfile",
-      "status": "unpublished",
-      "published_image": null,
-      "published_image_immutable_tag": null,
-      "published_image_digest": null,
-      "published_image_version": null,
-      "published_image_history": []
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:heal-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:heal-sha-353cca8deb85",
+      "published_image_digest": "sha256:b795b35c76f395c628780885fa7715588a7bc51c4d07e2ceb50e676de55b335a",
+      "published_image_version": "1.0.0",
+      "published_image_history": [],
+      "published_commit": "353cca8deb858c87f2a95483af7efd55932e60aa",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51537503155"
     },
     {
       "slug": "health",
