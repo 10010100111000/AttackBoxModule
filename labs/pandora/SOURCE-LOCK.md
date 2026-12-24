@@ -145,7 +145,7 @@
 - 浏览器管理员路线完整通过 Web 阶段：默认 admin/pandora 被拒绝；root-only 随机管理员密码登录成功；CVE-2021-32099 UNION 伪造管理员 Session 成功；原版 File Manager 页面与上传表单可用；上传 PHP 通过 HTTP 执行并验证为 Matt UID。
 - 修正后的浏览器测试通过原始 HTML 检查隐藏上传表单，兼容 upload_file_or_zip / upload_file 字段，并等待上传导航。CI #195 Job conclusion 为 success，浏览器步骤最后输出 PASS。
 - 验收边界：Events 路线已经独立跑通 SSH -> User -> Root；File Manager 路线目前已验证到 Matt Web UID，但还没有独立从这条上传路径建立 SSH、读取 User Flag 和取得 Root Flag。不能把 Events 路线的 Root PASS 作为 File Manager 路线后半段的独立证据。
-- 下一步：在 attack_chain_e2e.sh 增加独立 File Manager -> Matt SSH -> User -> SUID PATH -> Root 分支；同时在 profile 2 smoke 中明确断言 agent_edit=0（AW denied）、event_edit=1（EW allowed）、pandora_management=0（PM denied）。
+- 已提交的下一版：attack_chain_e2e.sh 增加独立 File Manager -> Matt SSH -> User -> SUID PATH -> Root 分支，使用 forged admin Session、原始上传表单、只写入 SSH authorized_keys 的受限 PHP 验证文件，再通过独立 Matt SSH key 验收 User / Root；foundation_smoke 同时断言 profile 2 的 agent_edit=0（AW denied）、event_edit=1（EW allowed）、pandora_management=0（PM denied）。CI #197 正在验证这一轮修改。
 
 ### CI #194 结果（2026-12-24）
 
