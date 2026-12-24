@@ -3143,6 +3143,7 @@
       "provisional_difficulty": "intermediate",
       "primary_category": "sqli",
       "secondary_categories": [
+        "command_injection",
         "file_upload",
         "information_disclosure",
         "service_pivot"
@@ -3151,13 +3152,13 @@
       "implemented_skills": [],
       "lab_ci_status": "unverified",
       "evidence": "https://0xdf.gitlab.io/2022/05/21/htb-pandora.html",
-      "note": "HTB Pandora；上游 Pandora FMS 7.0NG.742 Console/Server 已锁定。复核后的主路径为 CVE-2021-32099 伪造管理员 Session + CVE-2020-7935 原版 File Manager PHP 上传；已有 Matt Session 是非管理员会话，不能直接上传。TTP 在真实 tevento.evento 记录中增加一枚明确披露的 Web 教学 Flag。旧 CI #178 的 Events RCE 主链不作为当前原版攻击链证据。",
+      "note": "HTB Pandora；上游 Pandora FMS 7.0NG.742 Console/Server 已锁定。保留两条原版 Web RCE 路线：Matt 非管理员 Session -> CVE-2020-13851 Events RCE；以及 CVE-2021-32099 伪造管理员 Session -> CVE-2020-7935 File Manager PHP 上传。两条路线均以 Matt 身份执行并汇合到 SSH/SUID PATH。Matt 的 profile 1 / Operator Read 是权限级别适配；原机精确 Profile ID 尚未确认。CI #179 因旧 E2E 用 Matt Session 访问管理员专属 File Manager 而失败，双路线新 E2E 仍待验收。",
       "variant_profile": {
         "technology": "Planned: PHP 7.2.34, Apache 2.4.38 with mpm-itk, MySQL 5.7.42, Pandora FMS 7.0NG.742, OpenSSH and Net-SNMP on one Debian 10 target.",
         "initial_discovery": "Map panda.ttp to the target. The public site and SNMP/SSH are discoverable from the initial host; the Pandora FMS console at pandora.panda.ttp is loopback-only and must be discovered after the SSH foothold.",
-        "key_constraint_or_mechanism": "CVE-2021-32099 session SQLi in the genuine Pandora FMS 7.0NG.742 Console, the existing non-admin Matt session, forged administrator session, CVE-2020-7935 original File Manager PHP upload, loopback-only Apache virtual host, mpm-itk SUID/seccomp restrictions, and a root-owned SUID backup utility that resolves tar through PATH.",
-        "attack_path": "SNMP process table -> Daniel SSH -> local port forward -> Matt non-admin session observation -> CVE-2021-32099 forged admin session -> original File Manager PHP upload -> Matt SSH -> SUID backup PATH hijack -> Root.",
-        "incremental_learning_value": "A monitoring-platform scenario where SNMP process metadata leads into a hidden loopback-only Web console; session SQLi forges the administrator identity needed by the real File Manager upload, while mpm-itk separates Web execution from a normal SSH session.",
+        "key_constraint_or_mechanism": "CVE-2021-32099 session SQLi with two original follow-on routes: CVE-2020-13851 Events command execution from the existing non-admin Matt session, or forged administrator session followed by CVE-2020-7935 File Manager PHP upload. Both execute as Matt under loopback-only Apache mpm-itk; the ordinary SSH session is required for SUID PATH hijack.",
+        "attack_path": "SNMP process table -> Daniel SSH -> loopback Console -> CVE-2021-32099 SQLi -> [existing Matt session -> CVE-2020-13851 Events RCE OR forged admin session -> CVE-2020-7935 File Manager upload] -> Matt Web execution -> normal Matt SSH -> SUID pandora_backup PATH hijack -> Root.",
+        "incremental_learning_value": "A monitoring-platform scenario with two independent routes from session SQLi to the same Matt Web execution identity: role-limited Events command execution and administrator-only File Manager upload. Both expose the distinction between Apache mpm-itk execution and a normal SSH session before the SUID PATH escalation.",
         "confidence": "Upstream vulnerable source and fix commit are pinned; runtime compatibility, normal product workflows, and player-side behavior remain unverified."
       },
       "skill_mapping_stage": "source_locked_implementation_in_progress",
