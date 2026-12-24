@@ -350,16 +350,43 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 - 管理员商品编辑仍使用 PDO 原生预处理语句，保证正常业务更新与漏洞查询路径清楚区分。
 - CI 覆盖正常搜索、搜索条件注入、商品详情 UNION 注入，以及商品编辑/图片上传回归；同时继续运行 PHP、Apache 与 Alias 授权错误的既有测试。
 
+### 第二批：客户账户与订单查询 SQL Injection
+
+**已实现并通过专属 Docker CI：**
+
+- 客户账户登录页 `/account/login.php`：旧式 MD5 密码校验查询将邮箱和密码拼接进 SQL；Smoke Test 覆盖正常登录和认证绕过。
+- 客户账户页 `/account/index.php`：根据会话中的客户 ID 查询订单，使用 PDO 原生预处理语句作为安全对照。
+- 访客订单查询页 `/track-order.php`：订单号和邮箱均进入字符串 SQL 上下文；Smoke Test 覆盖正常查询、订单号条件注入与邮箱条件注入导致的订单访问控制绕过。
+- 增加 `customer_accounts` 与 `orders` 表及固定演示数据。MD5 是该旧式登录流程的遗留实现，不把弱密码哈希与 SQL Injection 根因混为一谈；本场景不冒称第三方产品 CVE。
+
+### 第三批：销售报表 Blind SQL Injection 与支持工单 Second-order SQL Injection
+
+**已实现并通过专属 Docker CI：**
+
+| 页面 / 业务功能 | 实际数据流与 SQL 上下文 | 状态 |
+|---|---|---|
+| 管理员月度销售报表 `/admin/sales-report.php` | MariaDB 聚合查询；客户邮箱拼接进 WHERE 条件；页面只返回订单数与收入汇总 | 已实现 |
+| 销售报表 Boolean-based Blind | 真假条件改变聚合结果数量，不返回匹配订单明细 | 已实现 |
+| 销售报表 Time-based Blind | MariaDB `IF(..., SLEEP(1), 0)` 在查询条件中产生可测量延迟 | 已实现 |
+| 客户支持表单 `/support.php` | 客户邮箱通过 PDO 预处理语句写入 `support_requests` | 已实现 |
+| 员工支持队列 `/admin/support-queue.php` | 读取已存储的邮箱，再拼接进客户关联查询；二次使用时触发注入 | 已实现 |
+
+验证重点：
+
+- 销售报表只输出聚合数量与金额，不显示匹配订单记录；Smoke Test 分别验证真条件、假条件和时间延迟。
+- 支持表单的 INSERT 使用 PDO 预处理语句，恶意邮箱在第一次写入时只是普通数据；员工打开支持队列时，系统才把已存储邮箱拼入新的 SELECT，验证 Second-order SQL Injection。
+- 支持队列对工单内容进行 HTML 转义；本场景的漏洞是后续 SQL 使用不安全，不是存储阶段 SQL 注入，也不是 XSS。
+- `support_requests` 表通过数据库 schema 初始化，Lab reset 会重新创建数据库与演示数据。
+- 专属 Smoke Test 覆盖正常报表、Boolean 条件差异、Time 延迟、工单安全写入及后续客户关联结果。
+
 ### 后续 SQL 场景
 
 | 页面 / 业务功能 | 后续 SQL 知识点 | 状态 |
 |---|---|---|
-| 客户账户登录 | SQL 认证绕过、密码校验查询 | 待研究 |
-| 订单查询 | 字符串条件、Boolean-based / Time-based Blind | 待研究 |
-| 销售报表 | Error-based、Boolean-based Blind、Time-based Blind | 候选 |
-| 客户备注 / 已保存筛选条件 | Second-order SQL Injection（写入与后续使用分离） | 候选 |
-| 库存调整 | UPDATE 上下文与字段边界 | 候选 |
+| 库存调整 | UPDATE 上下文、字段边界与业务完整性 | 候选 |
 | 管理员批量操作 | Stacked Queries；只有确认实际驱动支持并可稳定复现后才加入 | 暂不实现 |
+| 报表错误回显 | Error-based SQLi；先确认真实错误处理与页面行为 | 待研究 |
+| 其他盲注上下文 | 不同查询结构下的 Boolean / Time-based Blind | 待研究 |
 
 SQL 研究必须继续固定 MariaDB 版本、PDO/MySQLi 调用方式、错误模式、数据库用户权限和 SQL mode。ORM Injection 没有真实 ORM 就不虚构；OOB SQLi 没有真实支持机制就不列入；不要为了增加数量把所有场景堆进同一个查询。
 
@@ -440,4 +467,4 @@ SQL 研究必须继续固定 MariaDB 版本、PDO/MySQLi 调用方式、错误�
 
 ---
 
-本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 第一批商品搜索/详情场景均已实现并通过专属 Docker CI。2026-12-24 当前 SQL 代码提交为 `420cac0`；push run `51518872133`、PR run `51518861675` 与工作流 lint `51518872236` 均通过。PR #403 仍为 draft/open，尚未合并；Build and publish lab images 工作流单独跟踪，不将运行中状态算作镜像发布完成。下一步继续客户账户登录、订单查询与报表 SQL 场景的研究和实现。
+本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Blind SQLi 和支持工单 Second-order SQLi 均已实现并通过专属 Docker CI。2026-12-24 当前代码头为 `df315da`；Docker CI push run `51522144256` 与 PR run `51522151368` 均通过，Workflow Lint run `51522151367` 通过。Build and publish lab images run `51522151452` 当时仍在运行，需单独确认其最终结果。PR #403 仍为 draft/open，尚未合并。下一步研究库存 UPDATE 上下文与是否存在真实可复现的 Error-based SQLi 场景。
