@@ -4006,7 +4006,7 @@ Windows 还支持云身份验证，例如 Microsoft 账户和 Microsoft Entra ID
 
 为支持离线登录，Windows 可以根据本机安全策略保存此前成功域交互式登录的缓存验证信息。域控制器不可达且满足缓存登录条件时，本机 MSV1_0 可以使用 LSA 中保存的缓存登录数据验证用户，而不必联系域控制器。缓存是否启用、保存哪些用户的信息以及保留数量取决于配置和实现；并非每次任意形式的域网络身份验证都会更新这一缓存。
 
-缓存域登录不是一次在线 KDC 认证，也不会因为本地缓存验证成功就签发新的 TGT。缓存数据是用于验证离线登录的本机验证材料，不等同于用户的明文密码、可直接用于网络认证的 NT 哈希或 Kerberos 票据。用户进入桌面后，如果要访问要求域身份验证的远程资源，仍需要适用的在线认证机制；域控制器恢复可达后，系统才可以按相应路径执行新的网络身份验证。缓存登录的数量由本机安全策略控制，对应 `HKLM\Software\Microsoft\Windows NT\CurrentVersion\Winlogon\CachedLogonsCount`。Microsoft 文档列出的有效范围为 0–50；大多数 Windows 版本默认缓存最近 10 次成功登录（Windows Server 2008 是例外）。将其设为 0 会关闭缓存登录。域控制器不可用时，缓存登录的用户不能访问要求域控制器验证身份的网络资源，但仍可访问不要求域验证的资源。参见 Microsoft 的 [Cached domain logon information](https://learn.microsoft.com/en-us/troubleshoot/windows-server/user-profiles-and-logon/cached-domain-logon-information)。
+缓存域登录不是一次在线 KDC 认证，也不会因为本地缓存验证成功就签发新的 TGT。缓存数据是用于验证离线登录的本机验证材料，不能将其当作用户的明文密码、Kerberos TGT 或可直接用于远程网络认证的凭据。用户进入桌面后，如果要访问要求域身份验证的远程资源，仍需要适用的在线认证机制；域控制器恢复可达后，系统才可以按相应路径执行新的网络身份验证。缓存登录的数量由本机安全策略控制，对应 `HKLM\Software\Microsoft\Windows NT\CurrentVersion\Winlogon\CachedLogonsCount`。Microsoft 文档列出的有效范围为 0–50；大多数 Windows 版本默认缓存最近 10 次成功登录（Windows Server 2008 是例外）。将其设为 0 会关闭缓存登录。域控制器不可用时，缓存登录的用户不能访问要求域控制器验证身份的网络资源，但仍可访问不要求域验证的资源。参见 Microsoft 的 [Cached domain logon information](https://learn.microsoft.com/en-us/troubleshoot/windows-server/user-profiles-and-logon/cached-domain-logon-information)。
 
 上一章提到，这些缓存凭据保存在 SECURITY 注册表配置单元中。本书不再深入讨论其内部存储方式，因为该实现可能会随着 Windows 版本变化。
 
