@@ -188,6 +188,33 @@ if [ -n "${SMOKE_IMAGE:-}" ]; then
     printf '%s' "$support_queue" | grep -Fq "unknown@example.test&#039; OR &#039;1&#039;=&#039;1"
     printf '%s' "$support_queue" | grep -Fq 'Linked customer: Taylor Reed'
 
+    echo 'Checking normal inventory adjustment UPDATE'
+    normal_inventory="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" \
+        --data-urlencode 'sku=NS-DOCK-08' \
+        --data-urlencode 'quantity=20' \
+        "$BASE_URL/admin/inventory-adjustment.php")"
+    printf '%s' "$normal_inventory" | grep -Fq '1 inventory row updated'
+    printf '%s' "$normal_inventory" | grep -Fq '20'
+
+    echo 'Checking SQL expression injection in numeric UPDATE value'
+    expression_inventory="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" \
+        --data-urlencode 'sku=NS-DOCK-08' \
+        --data-urlencode 'quantity=IF(1=1,77,0)' \
+        "$BASE_URL/admin/inventory-adjustment.php")"
+    printf '%s' "$expression_inventory" | grep -Fq '1 inventory row updated'
+    printf '%s' "$expression_inventory" | grep -Fq '77'
+
+    echo 'Checking SQL injection in UPDATE target condition'
+    target_inventory="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" \
+        --data-urlencode "sku=NS-DOCK-08' OR '1'='1" \
+        --data-urlencode 'quantity=99' \
+        "$BASE_URL/admin/inventory-adjustment.php")"
+    printf '%s' "$target_inventory" | grep -Fq '6 inventory rows updated'
+    printf '%s' "$target_inventory" | grep -Fq 'Compact UPS'
+
+    echo 'Restoring seeded inventory quantities after UPDATE injection tests'
+    docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -e "UPDATE inventory SET quantity = CASE product_id WHEN 1 THEN 17 WHEN 2 THEN 12 WHEN 3 THEN 8 WHEN 4 THEN 23 WHEN 5 THEN 45 WHEN 6 THEN 6 END, last_counted_at = NULL"
+
     echo 'Checking the default Twig email template'
     email_default="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" "$BASE_URL/admin/email-preview.php")"
     printf '%s' "$email_default" | grep -Fq 'Hello Taylor Reed'

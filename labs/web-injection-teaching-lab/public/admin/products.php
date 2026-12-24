@@ -14,6 +14,7 @@ lab_render_header('Catalog Management');
         <a class="btn btn-outline-secondary" href="/admin/import-report-settings.php">Import report settings</a>
         <a class="btn btn-outline-secondary" href="/admin/sales-report.php">Sales report</a>
         <a class="btn btn-outline-secondary" href="/admin/support-queue.php">Support queue</a>
+        <a class="btn btn-outline-secondary" href="/admin/inventory-adjustment.php">Inventory adjustment</a>
         <a class="btn btn-primary" href="/admin/product-edit.php">Add product</a>
     </div>
 </div>

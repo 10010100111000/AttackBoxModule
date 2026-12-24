@@ -78,3 +78,22 @@ CREATE TABLE IF NOT EXISTS support_requests (
     PRIMARY KEY (id),
     KEY idx_support_status_created (status, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS inventory (
+    product_id INT UNSIGNED NOT NULL,
+    quantity INT NOT NULL DEFAULT 0,
+    reorder_point INT NOT NULL DEFAULT 5,
+    last_counted_at DATETIME NULL,
+    PRIMARY KEY (product_id),
+    CONSTRAINT fk_inventory_product
+      FOREIGN KEY (product_id) REFERENCES products(id)
+      ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO inventory (product_id, quantity, reorder_point) VALUES
+    (1, 17, 5),
+    (2, 12, 4),
+    (3, 8, 6),
+    (4, 23, 8),
+    (5, 45, 12),
+    (6, 6, 3);
