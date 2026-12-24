@@ -578,7 +578,7 @@ RSH 不单独计为 HTB 课程 Section；它是 Linux Remote Management 章节�
 | SNMP | Net-SNMP | 已实现，需以精简版 E2E 为准 |
 | MySQL | MariaDB（MySQL 协议兼容） | 部分覆盖；明确不是 Oracle MySQL 引擎 |
 | MSSQL | 无 | 未实现；官方 Linux 版最低 2 GB RAM / 2 CPU / 6 GB 磁盘，当前 512 MB Debian 镜像不适合直接集成；需评估独立镜像或调整资源与基础镜像 |
-| Oracle TNS | 无 | 未实现 |
+| Oracle TNS | Oracle Database Free 26ai Free / Oracle Net Listener | 未实现；官方容器基于 Oracle Linux，最低 1 GB RAM、推荐 2 GB、至少 10 GB 磁盘；当前 Debian Bookworm / 512 MB 单容器无法直接集成 |
 | IPMI | OpenIPMI 2.0.33 `ipmi_sim` + RMCP+ 兼容补丁 | 已实现，CI #258 协议级 E2E 全部通过 |
 | Linux Remote Management | OpenSSH、RSH、Rlogin、Rexec、rsync | SSH/RSH/rsync 已验收；RSH/Rlogin/Rexec 已接入真实 netkit-rsh 服务端，CI #265 协议 E2E 全部通过；R-Services 家族其他命令仍不计为已覆盖 |
 | Windows Remote Management | 无 | 按用户要求排除 |
@@ -712,3 +712,23 @@ CI 目标容器启动并健康后、攻击端 E2E 开始前的资源快照：内
 **状态：RSH、Rlogin、Rexec 三项协议练习已实现并通过 CI #265；这不代表 rcp、rwho、rusers 等全部 R-Services 子主题已覆盖。** Footprinting 镜像仍为 `unpublished`，本次 CI 不代表镜像已发布或已合并 main。
 
 参考：[Debian rsh-redone-server](https://packages.debian.org/bookworm/rsh-redone-server)、[Debian rsh-server](https://packages.debian.org/bookworm/rsh-server)、[rexecd protocol](https://manpages.debian.org/bookworm/rsh-server/in.rexecd.8.en.html)。
+
+
+## 39. Oracle TNS 真实组件可行性评估（2026-12-24）
+
+Oracle TNS 不能用静态 Listener 响应或自制协议服务替代。Oracle 官方提供 Oracle AI Database Free 26ai 的容器镜像，真实包含数据库和 Oracle Net Listener，可用于版本/Listener 识别、Service Name/SID 枚举及真实数据库连接。官方 Free 版本可免费用于开发与测试，但受 Free Use Terms 限制；单个逻辑环境只允许一个 Free 安装，数据库处理最多使用 2 CPU，RAM 上限 2 GB，用户数据上限 12 GB。
+
+### 资源与镜像边界
+
+- Oracle 官方 Linux 安装要求最低 1 GB RAM、推荐 2 GB，至少 10 GB 磁盘；支持的 Linux 平台是指定版本的 Oracle Linux / RHEL。
+- Oracle Container Registry 提供 Full 与 Lite 两种 Oracle Database Free 镜像；Lite 是精简镜像，但仍是 Oracle Linux 基础的真实数据库容器，不是可直接复制到 Debian 镜像的单个 Listener 二进制。
+- 当前 Footprinting 主镜像基于 Debian Bookworm，CI 限制 512 MB RAM，且工作流按一个 `labs/<slug>/Dockerfile` 构建、启动和验收一个 Lab 容器。直接把 Oracle Free 加入当前镜像不符合官方平台/资源条件；用普通 UDP/TCP 服务模拟 TNS 也不允许。
+
+### 可行路线
+
+1. **独立 Oracle TNS Lab 镜像（推荐）**：新增专用 `footprinting-oracle` Lab slug，使用 Oracle Database Free Lite 作为真实数据库基础镜像，按至少 1 GB、建议 2 GB RAM 和 10 GB 磁盘配置独立 E2E；现有 Debian Footprinting 镜像保持不变。Oracle Challenge 使用自己的 Lab slug，因此它是同一 Footprinting 学习范围内的独立目标机。
+2. **迁移整个 Footprinting 镜像到 Oracle Linux**：把当前 13 项服务及其脚本、配置、依赖、OpenIPMI 补丁和 E2E 全部迁移到 Oracle Linux，再加入 Oracle Free。该路线改动面大，容易破坏已验收服务，不建议在没有明确收益时采用。
+
+当前结论：Oracle TNS 有真实、免费的官方组件路线，但它不能低成本地并入现有 Debian / 512 MB 单容器。未获准拆分目标机前，不创建模拟 Listener，也不改动当前已验收镜像。
+
+官方依据：[Oracle Database Free Linux requirements](https://docs.oracle.com/en/database/oracle/oracle-database/26/xeinl/requirements/system-requirements.html)、[Oracle Database Free licensing restrictions](https://docs.oracle.com/en/database/oracle/oracle-database/26/xeinl/licensing-restrictions.html)、[Oracle Container Registry - Database Free](https://container-registry.oracle.com)。
