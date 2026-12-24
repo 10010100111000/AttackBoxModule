@@ -6,8 +6,7 @@ COPY --from=composer:2.2.34@sha256:87195c17567ac3307a7fb1661335176f2da60279e2e7d
 
 ENV DEBIAN_FRONTEND=noninteractive \
     LAB_DATA_DIR=/var/lib/web-injection-lab \
-    LAB_UPLOAD_DIR=/var/lib/web-injection-lab/uploads \
-    LAB_MARKER_DIR=/tmp/
+    LAB_UPLOAD_DIR=/var/lib/web-injection-lab/uploads
 
 # Bullseye is archived. Keep the PHP image's PHP build and use the signed
 # Debian archive only for the ImageMagick runtime dependency.
