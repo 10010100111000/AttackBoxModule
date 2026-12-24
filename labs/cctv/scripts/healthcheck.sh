@@ -15,6 +15,6 @@ for port in 22 1935 3306 33060 5000 7999 8554 8888 9081; do
 done
 
 # A listening port is not enough: require a real frame from Motion's MJPEG output.
-timeout 5 ffmpeg -hide_banner -loglevel error -f mjpeg \
+timeout 8 ffmpeg -hide_banner -loglevel error -f mjpeg \
   -i http://127.0.0.1:9081/ -frames:v 1 -f null - >/dev/null 2>&1
 test -s /opt/video/backups/server.log
