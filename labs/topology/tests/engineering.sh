@@ -26,7 +26,7 @@ test "$pdflatex_format" = "/var/lib/texmf/web2c/pdftex/pdflatex.fmt"
 test -s "$pdflatex_format"
 
 tex_probe="$(mktemp -d /tmp/topology-tex-version.XXXXXX)"
-printf '%s\\n' '\\documentclass{article}' '\\begin{document}' 'version probe' '\\end{document}' > "$tex_probe/version.tex"
+printf '%s\n' '\documentclass{article}' '\begin{document}' 'version probe' '\end{document}' > "$tex_probe/version.tex"
 if ! (cd "$tex_probe" && pdflatex -interaction=nonstopmode version.tex > "$tex_probe/version.stdout" 2>&1); then
     cat "$tex_probe/version.stdout"
     exit 1
