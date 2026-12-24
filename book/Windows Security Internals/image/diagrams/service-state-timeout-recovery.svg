@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1000" viewBox="0 0 1800 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Windows service state, timeout and recovery lifecycle</title>
+  <desc id="desc">A Windows service starts through SCM, connects its dispatcher, and reports either start pending with progress checkpoints or running with controls disabled while initialization continues. It later accepts controls, stops through a cleanup phase, and reports stopped. Configured failure actions apply to qualifying failures. Separate timeout mechanisms govern dispatcher connection, status progress, and system-wide startup waits.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#49627D"/></marker>
+    <style>
+      .bg{fill:#F5F8FC}.title{font:700 34px 'Microsoft YaHei',sans-serif;fill:#172B45}.label{font:700 19px 'Microsoft YaHei',sans-serif;fill:#536A83}
+      .head{font:700 21px 'Microsoft YaHei',sans-serif;fill:#17324D}.body{font:500 17px 'Microsoft YaHei',sans-serif;fill:#30465E}.small{font:500 14px 'Microsoft YaHei',sans-serif;fill:#52677E}
+      .box{fill:#FFFFFF;stroke:#9FB2C7;stroke-width:2}.blue{fill:#EAF3FF;stroke:#6E9ACB;stroke-width:2}.teal{fill:#E8F6F3;stroke:#6BA99C;stroke-width:2}.amber{fill:#FFF4DF;stroke:#D2A34E;stroke-width:2}.green{fill:#EAF6EA;stroke:#78A978;stroke-width:2}.red{fill:#FFF0EE;stroke:#D58C82;stroke-width:2}
+      .arrow{fill:none;stroke:#49627D;stroke-width:3;marker-end:url(#arrow)}.dash{fill:none;stroke:#8396AA;stroke-width:2;stroke-dasharray:8 7}.lane{fill:#EDF2F8;stroke:#D6E0EA;stroke-width:1.5}
+    </style>
+  </defs>
+  <rect class="bg" width="1800" height="1000"/>
+  <text class="title" x="55" y="58">服务状态、启动期限与失败恢复</text>
+  <text class="small" x="55" y="92">SCM 状态、应用就绪、宿主进程和 LSA 登录会话分别管理。</text>
+
+  <rect class="blue" x="50" y="145" width="250" height="125" rx="10"/>
+  <text class="head" x="75" y="190">SCM 启动服务</text>
+  <text class="body" x="75" y="225">配置 · 依赖 · 宿主</text>
+  <text class="small" x="75" y="250">必要时执行 Service 登录</text>
+
+  <rect class="box" x="355" y="145" width="280" height="125" rx="10"/>
+  <text class="head" x="380" y="190">控制分派器连接</text>
+  <text class="body" x="380" y="225">StartServiceCtrlDispatcher</text>
+  <text class="small" x="380" y="250">进程启动后 30 秒内</text>
+
+  <rect class="blue" x="690" y="145" width="280" height="125" rx="10"/>
+  <text class="head" x="715" y="190">ServiceMain 线程</text>
+  <text class="body" x="715" y="225">注册 HandlerEx</text>
+  <text class="small" x="715" y="250">报告初始状态</text>
+
+  <polygon points="1130,130 1300,205 1130,280 960,205" fill="#FFF4DF" stroke="#D2A34E" stroke-width="2"/>
+  <text class="head" x="1130" y="198" text-anchor="middle">初始化</text>
+  <text class="head" x="1130" y="226" text-anchor="middle">耗时？</text>
+
+  <rect class="amber" x="1370" y="115" width="380" height="150" rx="10"/>
+  <text class="head" x="1395" y="160">路径 A：START_PENDING</text>
+  <text class="body" x="1395" y="200">WaitHint + CheckPoint</text>
+  <text class="small" x="1395" y="235">只在真实进展时更新</text>
+
+  <rect class="teal" x="1370" y="315" width="380" height="150" rx="10"/>
+  <text class="head" x="1395" y="360">路径 B：RUNNING</text>
+  <text class="body" x="1395" y="400">ControlsAccepted = 0</text>
+  <text class="small" x="1395" y="435">后台继续初始化，稍后开放控制</text>
+
+  <rect class="green" x="885" y="360" width="380" height="130" rx="10"/>
+  <text class="head" x="910" y="405">服务已可接受控制</text>
+  <text class="body" x="910" y="445">SERVICE_RUNNING</text>
+  <text class="small" x="910" y="470">应用就绪仍由自身健康检查定义</text>
+
+  <rect class="box" x="885" y="570" width="380" height="130" rx="10"/>
+  <text class="head" x="910" y="615">SERVICE_STOP_PENDING</text>
+  <text class="body" x="910" y="655">停止事件 · 工作线程退出</text>
+  <text class="small" x="910" y="680">关闭连接并完成资源清理</text>
+
+  <rect class="green" x="390" y="570" width="380" height="130" rx="10"/>
+  <text class="head" x="415" y="615">SERVICE_STOPPED</text>
+  <text class="body" x="415" y="655">报告退出码，一次</text>
+  <text class="small" x="415" y="680">共享宿主可能继续运行</text>
+
+  <rect class="red" x="50" y="570" width="285" height="130" rx="10"/>
+  <text class="head" x="75" y="615">符合失败条件</text>
+  <text class="body" x="75" y="655">进程异常终止</text>
+  <text class="small" x="75" y="680">或启用非崩溃失败标志</text>
+
+  <rect class="amber" x="50" y="770" width="1700" height="160" rx="10"/>
+  <text class="head" x="78" y="812">SCM 失败动作（需要预先配置）</text>
+  <rect class="box" x="78" y="838" width="270" height="62" rx="8"/>
+  <text class="body" x="213" y="876" text-anchor="middle">NONE</text>
+  <rect class="box" x="378" y="838" width="270" height="62" rx="8"/>
+  <text class="body" x="513" y="876" text-anchor="middle">RESTART</text>
+  <rect class="box" x="678" y="838" width="270" height="62" rx="8"/>
+  <text class="body" x="813" y="876" text-anchor="middle">REBOOT</text>
+  <rect class="box" x="978" y="838" width="270" height="62" rx="8"/>
+  <text class="body" x="1113" y="876" text-anchor="middle">RUN_COMMAND</text>
+  <text class="small" x="1280" y="862">失败次数 / ResetPeriod</text>
+  <text class="small" x="1280" y="886">动作队列按配置执行</text>
+
+  <path class="arrow" d="M300 207 H355"/>
+  <path class="arrow" d="M635 207 H690"/>
+  <path class="arrow" d="M970 207 H960"/>
+  <path class="arrow" d="M1300 205 H1370"/>
+  <text class="small" x="1325" y="190">需较长时间</text>
+  <path class="arrow" d="M1130 280 V345 H1265 V425 H1265"/>
+  <path class="arrow" d="M1370 190 H1330 V425 H1265"/>
+  <path class="arrow" d="M1370 390 H1265"/>
+  <path class="arrow" d="M1075 490 V570"/>
+  <path class="arrow" d="M885 635 H770"/>
+  <path class="arrow" d="M390 635 H335"/>
+  <path class="arrow" d="M190 700 V770"/>
+  <path class="dash" d="M1075 700 V740 H1200 V770"/>
+  <path class="arrow" d="M1750 205 H1770 V520 H1075 V570"/>
+
+  <rect class="lane" x="50" y="950" width="1700" height="38" rx="6"/>
+  <text class="small" x="75" y="975">不同计时器：Dispatcher 连接 30 秒 · START_PENDING 的 WaitHint/CheckPoint · ServicesPipeTimeout（系统级）· 控制处理器阻塞 30 秒</text>
+</svg>

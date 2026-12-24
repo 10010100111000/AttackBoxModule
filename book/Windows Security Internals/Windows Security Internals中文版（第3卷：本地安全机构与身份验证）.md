@@ -4339,13 +4339,45 @@ SCM 并不是简单地执行服务的 EXE 文件。它负责把服务对象、�
 4. **建立进程主令牌。** 登录成功后，LSA 建立登录会话并提供访问令牌。该令牌包含账户 SID、组、特权及登录会话信息；SCM 再根据服务配置加入服务 SID、服务登录 SID，并应用 `RequiredPrivileges` 筛选。若要创建共享宿主，令牌必须代表整个宿主进程，而不是为每个 DLL 服务分别创建一个主令牌。若复用已经运行的共享宿主，则该进程已经有自己的主令牌，不会因启动另一个服务而自动换成新令牌。
 5. **创建进程并放行执行。** 对新宿主，SCM 创建服务进程，在服务代码开始运行前将登录令牌指定为进程主令牌，然后允许进程继续执行。此时服务程序的入口函数（例如 C/C++ 程序的 `main`）开始运行；这一步完成的是进程启动，不代表服务已经完成初始化。
 6. **连接控制分派器并调用 ServiceMain。** 服务程序必须调用 `StartServiceCtrlDispatcher` 连接 SCM。对于独占进程服务，主线程应尽快调用该函数；共享进程可以先做所有服务共用的短暂初始化，但超过约 30 秒时应让主线程先进入分派器，并把耗时工作放到其他线程。分派器根据 `SERVICE_TABLE_ENTRY` 中的服务名称找到相应入口，并创建线程执行该服务的 `ServiceMain`。
-7. **服务初始化并报告状态。** `ServiceMain` 应尽快注册 `RegisterServiceCtrlHandlerEx` 控制处理函数，然后向 SCM 报告 `SERVICE_START_PENDING`，执行服务自身的初始化，最后通过 `SetServiceStatus` 报告 `SERVICE_RUNNING`。耗时初始化期间应更新检查点和等待提示，不能让 SCM 误以为服务已经无响应。
+7. **服务初始化并报告状态。** `ServiceMain` 应尽快注册 `RegisterServiceCtrlHandlerEx`，再按初始化耗时选择状态报告方式。耗时很短的初始化可以直接在 `ServiceMain` 中完成；初始化预计超过一秒时，可以持续报告 `SERVICE_START_PENDING`，提供合理的 `dwWaitHint`，并在实际取得进展时增加 `dwCheckPoint`；也可以先报告 `SERVICE_RUNNING`，同时将 `dwControlsAccepted` 保持为零，在后台完成较长的初始化，准备好接收控制请求后再更新可接受的控制代码。后一种方式使 SCM 可以继续管理其他服务，但 SCM 的 `SERVICE_RUNNING` 状态不再等同于应用已经对外就绪。
 
 因此，`StartService` 返回并不等于服务已经可用：它可以在分派器确认 `ServiceMain` 线程已成功创建后返回，而服务仍处于 `SERVICE_START_PENDING`。调用者应继续查询服务状态。SCM 则在收到服务已进入 `SERVICE_RUNNING` 的通知后释放启动锁。若服务进程在报告运行状态前退出，或长时间不更新状态，SCM 会将启动视为失败或无响应。参见 Microsoft 的[按需启动服务](https://learn.microsoft.com/en-us/windows/win32/services/starting-services-on-demand)、[服务启动](https://learn.microsoft.com/en-us/windows/win32/services/service-startup)、[服务入口点](https://learn.microsoft.com/en-us/windows/desktop/Services/service-entry-point)、[ServiceMain 函数](https://learn.microsoft.com/windows/win32/services/service-servicemain-function)和[StartService](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-startservicea)。
 
 ![SCM 从服务配置到 SERVICE_RUNNING 的启动顺序](./image/diagrams/scm-service-startup.svg)
 
 *补充示意图：共享宿主已存在时，SCM 复用现有进程和主令牌；只有需要新建宿主时，才进入新的 Service 登录、令牌构造和进程创建阶段。*
+
+
+
+
+
+#### 服务停止、失败恢复与启动超时
+
+服务启动和停止都由 SCM 维护状态，但服务程序负责报告真实进度。服务的状态字段、服务进程是否存在，以及应用是否已经可以处理业务请求，是三个不同维度。
+
+**启动期限分为多个层次。**
+
+- **进程连接期限。** SCM 启动服务进程后，主线程应在 30 秒内调用 `StartServiceCtrlDispatcher`。独占进程服务应立即进入分派器；共享进程只有在确实需要进程级公共初始化时，才可以先在主线程完成这部分工作，且耗时必须少于 30 秒。更长的公共初始化应放到另一个线程，主线程先连接 SCM。
+- **StartService 返回时机。** 对普通 Win32 服务，`StartService` 在 SCM 收到控制分派器已经成功创建该服务 `ServiceMain` 线程的通知后返回，而不是等待初始化完成。SCM 返回时会把状态设为 `SERVICE_START_PENDING`，初始 `dwCheckPoint` 为 0，默认 `dwWaitHint` 为 2 秒。启动程序随后应使用 `QueryServiceStatus` 或 `QueryServiceStatusEx` 查询状态。以上规则针对普通 Win32 服务；驱动服务的 `StartService` 返回时机不同，它会等待驱动完成初始化。
+- **服务自己的初始化期限。** `dwWaitHint` 是服务向 SCM 和启动程序报告的预计等待时间；`dwCheckPoint` 表示初始化进度。启动程序通常按等待提示的约十分之一轮询，单次等待限制在 1 至 10 秒。服务应只在真实取得进展时更新检查点和等待提示。Microsoft 的服务启动说明还规定：服务在 80 秒加上最后一次等待提示的时间内没有更新状态时，SCM 会将其视为无响应，记录事件并停止服务。
+- **系统级启动超时。** `ServicesPipeTimeout` 位于 `HKLM\SYSTEM\CurrentControlSet\Control`，以毫秒配置 SCM 等待服务启动的系统级期限。Microsoft 的故障排查文档记录了默认 30,000 毫秒及事件 7000/7011 场景；修改该值需要重启。它与每个服务的 `dwWaitHint` 和 `dwCheckPoint` 是不同机制，扩大系统级等待值不会让卡住的初始化线程产生真实进展。
+- **控制处理器等待期限。** `StartService` 和 `ControlService` 还可能因为某个服务正在处理控制通知而等待；若处理器在 30 秒内没有返回，调用方会收到 `ERROR_SERVICE_REQUEST_TIMEOUT`。这是控制通知串行处理造成的等待，与进程连接期限和服务初始化期限不同。
+
+对于耗时初始化，服务可以持续处于 `SERVICE_START_PENDING`，并通过检查点报告实际进度；也可以先进入 `SERVICE_RUNNING`、暂不接受控制代码，让 SCM 释放服务启动锁，再继续后台初始化。采用第二种方式时，监控程序看到的 `SERVICE_RUNNING` 只表示服务已进入运行状态，不能替代应用自己的健康检查或就绪信号。参见 [Microsoft：Service Entry Point](https://learn.microsoft.com/en-us/windows/win32/services/service-entry-point)、[StartService](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-startservicew)、[Starting a Service](https://learn.microsoft.com/en-us/windows/desktop/Services/starting-a-service)、[Service Startup](https://learn.microsoft.com/en-us/windows/win32/services/service-startup) 和 [服务启动超时事件 7000/7011](https://learn.microsoft.com/en-us/troubleshoot/windows-server/system-management-components/service-not-start-events-7000-7011-time-out-error)。
+
+**正常停止是一个有序的状态转换。** SCM 只有在服务声明接受 `SERVICE_CONTROL_STOP` 时才会发送停止控制。控制处理函数应快速切换到停止流程，例如设置停止事件、通知工作线程并返回；需要等待的线程退出、连接关闭和资源清理应由服务自己的工作线程或 `ServiceMain` 协调完成。清理过程较长时，服务报告 `SERVICE_STOP_PENDING` 并在真实进展时更新检查点；清理完成后，由最后退出的服务线程通过 `SetServiceStatus` 报告 `SERVICE_STOPPED`，同时填写 Win32 或服务专用退出码。服务只报告一次 `SERVICE_STOPPED`，报告后不再执行其他工作，因为 SCM 可以随时终止服务进程。参见 [Microsoft：Service ServiceMain Function](https://learn.microsoft.com/en-us/windows/win32/services/service-servicemain-function) 和 [SetServiceStatus](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-setservicestatus)。
+
+**服务停止不等于宿主进程退出。** 在 `SERVICE_WIN32_OWN_PROCESS` 模式下，服务停止后，分派器在进程内所有服务都停止时才返回，随后服务进程可以退出。在 `SERVICE_WIN32_SHARE_PROCESS` 模式下，某个服务报告 `SERVICE_STOPPED` 后，宿主进程仍可继续承载其他服务；该宿主的主令牌和登录会话也会继续存在。服务状态、`ServiceMain` 线程生命周期与共享宿主进程生命周期因此必须分别判断。
+
+**失败恢复由 SCM 配置决定。** 管理员通过 `ChangeServiceConfig2` 的 `SERVICE_CONFIG_FAILURE_ACTIONS` 配置 `SERVICE_FAILURE_ACTIONS`。每次失败可以选择 `SC_ACTION_NONE`（不操作）、`SC_ACTION_RESTART`（延迟重启服务）、`SC_ACTION_REBOOT`（重启计算机）或 `SC_ACTION_RUN_COMMAND`（运行配置的命令）；延迟以毫秒计。`dwResetPeriod` 指定连续无故障多长时间后把失败计数清零。第 N 次失败执行动作数组的第 N 项；失败次数超过数组长度时，重复最后一项。`SC_ACTION_RUN_COMMAND` 启动的命令以服务自身账户运行，因此该命令同样处于服务账户的权限边界内。
+
+默认失败定义是服务进程终止时没有向 SCM 报告 `SERVICE_STOPPED`。若服务已经报告 `SERVICE_STOPPED`，但 `dwWin32ExitCode` 非零，只有在 `SERVICE_FAILURE_ACTIONS_FLAG` 的 `fFailureActionsOnNonCrashFailures` 设置为 TRUE 时，已配置的失败动作才会排队；该标志的修改在下次系统启动后生效。正常停止并返回 `ERROR_SUCCESS` 不触发失败动作。`ERROR_SERVICE_LOGON_FAILED` 则发生在服务程序启动之前，表示 SCM 的 Service 登录失败；它属于账户凭据或登录权利问题，不是服务进程崩溃，诊断时应回到 `ObjectName`、密码材料、`SeServiceLogonRight` 和拒绝登录策略。参见 [Microsoft：SERVICE_FAILURE_ACTIONS](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_failure_actionsw)、[SERVICE_FAILURE_ACTIONS_FLAG](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_failure_actions_flag)、[SC_ACTION](https://learn.microsoft.com/en-us/windows/desktop/api/Winsvc/ns-winsvc-sc_action)、[ChangeServiceConfig2](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-changeserviceconfig2w) 和 [StartService 错误码](https://learn.microsoft.com/en-us/windows/desktop/api/Winsvc/nf-winsvc-startservicea)。
+
+**停止、重启与 LSA 登录会话释放。** Service 登录成功后，LSA 为服务建立登录会话，令牌的 `AuthenticationId` 保存该会话的 LUID。服务报告 `SERVICE_STOPPED` 只表示该服务完成了停止流程；只要宿主进程仍在运行，进程主令牌仍引用原来的登录会话。独占服务进程退出时，系统释放进程持有的主令牌引用；若仍有复制令牌、线程模拟令牌、子进程或其他令牌句柄引用该登录上下文，LSA 会继续保留该登录会话。所有相关令牌引用释放、引用计数归零后，LSA 才删除登录会话。SCM 执行重启动作时，会重新进入服务启动/分派路径；只有需要创建新宿主时才会重新执行新的 Service 登录并构造新的进程主令牌。共享宿主仍然存活时，重新启动其中一个服务可以复用现有宿主及其主令牌。登录会话的引用计数规则见本章“登录会话的引用生命周期”及 [Microsoft：LSA Logon Sessions](https://learn.microsoft.com/en-us/windows/win32/secauthn/lsa-logon-sessions)。
+
+![服务状态、启动期限与失败恢复](./image/diagrams/service-state-timeout-recovery.svg)
+
+*补充示意图：启动期限、服务状态报告和恢复动作是不同层次；恢复动作重新进入 SCM 启动路径，而登录会话是否重新创建取决于宿主进程是否需要新建。*
 
 
 
@@ -4703,7 +4735,7 @@ CUSTOMDOMAIN\ALL USERS                 Mandatory, EnabledByDefault, Enabled ❽
 
 示例用 `Get-NtToken` 调用 `LsaLogonUser` 来观察返回的令牌。能否使用该令牌模拟用户，由系统的模拟规则决定；显式凭据创建的令牌是[文档列明的一种情形](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-impersonateloggedonuser)，不能只比较 Origin ID 和 Authentication ID 来判断。章中也通过 `New-Win32Process` 说明了 `CreateProcessWithLogonW` 如何使用指定账户启动进程。登录、模拟和启动进程是不同的操作，各自有相应的检查。
 
-最后，本章讨论了服务登录、内置服务账户和 IIS 匿名身份，也区分了本机的服务身份与远端看到的网络身份。SCM 启动服务时，先解析服务配置并确定宿主；只有需要新建宿主时才执行新的 Service 登录、构造进程主令牌并创建进程。服务程序随后连接控制分派器、执行 ServiceMain 初始化，报告 SERVICE_RUNNING 后才算完成启动。共享宿主中的服务共用一个进程主令牌，服务 SID、Restricted SID 和 RequiredPrivileges 都必须结合宿主范围理解。gMSA 则把 KDS 密码派生、AD DS 密码检索授权、Service 登录和 Kerberos 身份验证连接起来：KDS 产生托管密码，KDC 签发 TGT/TGS，SPN 把服务名称映射到账户。下一章转向网络身份验证：当用户访问另一台 Windows 计算机时，由哪些组件验证身份、目标系统据此如何建立访问所需的安全上下文。
+最后，本章讨论了服务登录、内置服务账户和 IIS 匿名身份，也区分了本机的服务身份与远端看到的网络身份。SCM 启动服务时，先解析服务配置并确定宿主；只有需要新建宿主时才执行新的 Service 登录、构造进程主令牌并创建进程。服务程序随后连接控制分派器、执行 ServiceMain 初始化，报告运行状态后才完成相应的启动阶段。服务状态、宿主进程和 LSA 登录会话具有各自的生命周期；失败恢复动作也只在相应的失败条件满足时执行。共享宿主中的服务共用一个进程主令牌，服务 SID、Restricted SID 和 RequiredPrivileges 都必须结合宿主范围理解。gMSA 则把 KDS 密码派生、AD DS 密码检索授权、Service 登录和 Kerberos 身份验证连接起来：KDS 产生托管密码，KDC 签发 TGT/TGS，SPN 把服务名称映射到账户。下一章转向网络身份验证：当用户访问另一台 Windows 计算机时，由哪些组件验证身份、目标系统据此如何建立访问所需的安全上下文。
 
 ## 13. 网络身份验证
 
@@ -5788,6 +5820,29 @@ try {
 
 如果身份验证完成，我们现在应该拥有一个有效的连接，因此可以开始发送消息。我们从控制台读取一行文本 ❺ 并将其发送到服务器。然后，我们等待回复并将其打印到控制台。如果我们输入空行，循环应退出，TCP套接字应关闭。这应导致服务器收到空消息，此时服务器也可以退出。
 
+
+
+#### NTLM 安全上下文、凭据句柄与访问令牌的生命周期
+
+NTLM 认证完成后，客户端和服务器各自保留一份本地 SSPI 安全上下文。两端交换的是 NEGOTIATE、CHALLENGE 和 AUTHENTICATE 等协议令牌；`CtxtHandle` 是本地安全包维护的上下文句柄，不会通过网络传递给对端。上下文保存本端后续签名、加密、序列控制及认证状态所需的数据。
+
+**删除安全上下文。** 通信结束后，客户端和服务器分别调用 `DeleteSecurityContext` 删除自己的上下文。该操作终止本地 SSPI 上下文并释放其关联资源；上下文处于未完成、被拒绝或认证失败状态时，也需要执行清理。成功删除后，该上下文句柄立即失效，后续不能再用于 `InitializeSecurityContext`、`AcceptSecurityContext` 或消息保护操作。TCP 套接字关闭只结束传输连接，不会自动删除两端的 SSPI 上下文。
+
+**释放凭据句柄。** `AcquireCredentialsHandle` 返回的 `CredHandle` 与每次连接建立的 `CtxtHandle` 是不同对象。一个凭据句柄可以用于创建多个安全上下文，因此应用应先删除由它创建的上下文，再调用 `FreeCredentialsHandle` 释放凭据句柄。只有当凭据集合的所有引用都释放后，安全系统才会移除该凭据集合。当前 PowerShell 示例中的 `context.Dispose()` 会调用 `DeleteSecurityContext`，而 `credin.Dispose()`（客户端对应 `credout.Dispose()`）释放独立的凭据句柄；`finally` 确保认证失败、网络异常或正常断开时都执行这两步。NtObjectManager 当前使用版本的 [ServerAuthenticationContext](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/852b1586b8c4527f8be3f486801e4830220c76d0/NtCoreLib/Win32/Security/Authentication/ServerAuthenticationContext.cs) 与 [ClientAuthenticationContext](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/852b1586b8c4527f8be3f486801e4830220c76d0/NtCoreLib/Win32/Security/Authentication/ClientAuthenticationContext.cs) 实现了这一释放顺序。参见 [Microsoft：Ending an SSPI Session](https://learn.microsoft.com/en-us/windows/win32/secauthn/ending-an-sspi-session)、[DeleteSecurityContext](https://learn.microsoft.com/en-us/windows/win32/api/sspi/nf-sspi-deletesecuritycontext) 和 [FreeCredentialsHandle](https://learn.microsoft.com/en-us/windows/win32/api/sspi/nf-sspi-freecredentialshandle)。
+
+**访问令牌是第三类独立资源。** 服务器可以调用 `QuerySecurityContextToken`，从已建立的 SSPI 上下文取得代表客户端的访问令牌句柄。NtObjectManager 的 `Get-LsaAccessToken` 封装正是调用该 API，并将返回句柄包装为 `NtToken` 对象。这个句柄是独立的 Token 对象句柄，必须在不再使用时通过 `CloseHandle` 关闭；它既不是 `CtxtHandle`，也不是 `CredHandle`。如果服务复制该令牌、把它设置为线程模拟令牌，或用它创建子进程，这些操作会产生各自的令牌引用。关闭最初由 `QuerySecurityContextToken` 返回的句柄，不会自动撤销线程上的模拟令牌、子进程的主令牌或其他复制令牌。参见 [Microsoft：QuerySecurityContextToken](https://learn.microsoft.com/en-us/windows/win32/api/sspi/nf-sspi-querysecuritycontexttoken)。
+
+**令牌引用决定 LSA 登录会话的存续。** NTLM 网络认证成功时，服务器侧建立 Network 登录会话，访问令牌的 `AuthenticationId` 指向该会话的 LUID。删除 SSPI 上下文会释放协议上下文资源；关闭凭据句柄会释放凭据集合引用；关闭访问令牌句柄则释放相应的 Token 对象引用。这些操作分别作用于不同对象。只要仍有进程主令牌、线程模拟令牌或复制令牌引用该登录会话，LSA 就继续保留该会话；当令牌引用计数归零时，登录会话才会删除。第 12 章“登录会话的引用生命周期”介绍了这套 LSA 引用计数规则。
+
+在代码清单 13-5 中，`Use-NtObject` 只在读取 `$token.User` 时暂时持有 `Get-LsaAccessToken` 返回的令牌对象，并在代码块结束时释放该句柄。这个示例用于检查已认证用户身份，并未把客户端令牌长期保留为服务线程的模拟令牌。若服务需要实际模拟客户端，应在请求处理期间显式管理令牌句柄和线程模拟状态，在请求结束时先撤销模拟，再释放自己持有的令牌句柄。
+
+
+
+![NTLM 安全上下文、凭据句柄与令牌的生命周期](./image/diagrams/ntlm-sspi-token-lifecycle.svg)
+
+*补充示意图：客户端与服务器分别管理本地 SSPI 上下文；服务器取得的客户端 Token 句柄及其副本，则继续影响 LSA 登录会话的引用计数。*
+
+
 #### NTLM身份验证测试
 
 让我们测试刚刚编写的客户端和服务器。为此，您需要两个PowerShell控制台。在第一个控制台中，使用以下命令运行服务器脚本：
@@ -5865,7 +5920,7 @@ VERBOSE:           00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F  - 0123456789
 
 判断一次登录由谁验证，要看账户归谁管理：本地账户由目标计算机验证，域成员服务器则通常请域控制器验证域账户。无论由谁验证，目标服务仍要判断用户是否有权访问资源。第一跳登录成功也不等于目标服务得到了代表用户访问另一台服务器的能力。
 
-本章还把 NTLM 网络登录与服务登录分开：SCM 为服务账户建立的 Service 登录会话提供服务进程主令牌；每次 NTLM 客户端认证则在服务器上建立独立的 Network 登录会话，服务可以在满足模拟检查时把客户端令牌附加到工作线程。SeImpersonatePrivilege 参与本机模拟授权，不执行 NTLM 认证，也不提供 Kerberos 委派能力。本章讨论了 NTLM 中继风险，以及 Windows 如何通过活动服务器质询检查、通道绑定等措施缓解风险。身份验证、消息完整性和消息保密是不同的目标：后两者分别由签名和加密提供，是否实际使用取决于协议和应用的配置。
+本章还把 NTLM 网络登录与服务登录分开：SCM 为服务账户建立的 Service 登录会话提供服务进程主令牌；每次 NTLM 客户端认证则在服务器上建立独立的 Network 登录会话，服务可以在满足模拟检查时把客户端令牌附加到工作线程。SeImpersonatePrivilege 参与本机模拟授权，不执行 NTLM 认证，也不提供 Kerberos 委派能力。通信结束时，客户端和服务器分别删除本地 SSPI 安全上下文并释放凭据句柄；服务若单独取得客户端访问令牌，还要独立关闭该 Token 句柄。SSPI 上下文释放、Token 句柄关闭和 LSA 登录会话删除遵循不同的生命周期。本章讨论了 NTLM 中继风险，以及 Windows 如何通过活动服务器质询检查、通道绑定等措施缓解风险。身份验证、消息完整性和消息保密是不同的目标：后两者分别由签名和加密提供，是否实际使用取决于协议和应用的配置。
 
 下一章转向 Kerberos：先认识由谁签发票据、由谁验证票据，再看票据如何建立服务端的安全上下文。
 
