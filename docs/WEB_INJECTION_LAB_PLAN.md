@@ -1,12 +1,12 @@
 # Web Injection Teaching Lab — 漏洞点与页面规划
-> 状态：PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690 与 SQL Injection 第一轮均已实现；十个 MariaDB profile 的列级授权和 SQLi 越权字段回归已通过 Docker CI。当前继续核对获准列的跨行访问范围与各漏洞的数据暴露边界。
+> 状态：PHP-01 至 PHP-09 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690，以及 SQL Injection 前六批均已实现。十个 MariaDB profile 的列级授权、行级访问边界和越权字段回归已通过专属 Docker Smoke。当前重点转为集成回归、依赖可复现性与发布前审查；Lab 仍未发布。
 > 开发分支：`feat/web-injection-teaching-lab`
 > 项目性质：自主设计的集中式教学 Lab，不是对某台 HTB / PG / THM 靶机的完整复刻。
 > 当前不设计 Flag、Quiz 或玩家题面；SQL 专题已进入利用边界与数据暴露范围复核。
 ## 1. 项目边界
 - 一个 Lab、一个 Linux/amd64 Docker 镜像、一个容器；不使用 Docker Compose，不拆分 Web 与数据库容器。
 - 当前 PHP 基线固定为 PHP 7.4 + Apache。PHP 7.4 是教学兼容性选择，已结束官方支持；Apache 也固定为可复现的 Debian 包版本。镜像仅在隔离教学环境运行，不作为生产服务，不直接暴露公网。Apache 既是 PHP 前面的请求处理层，也是独立攻击面；通过现有商城路由、图片、文档、模板、CGI 和配置呈现，不拆成第二个靶场。
-- 当前 PHP 阶段先运行 Apache + PHP，业务种子数据使用容器外不可直接访问的 JSON 文件；不为了 PHP 实验提前引入数据库服务。进入 SQL 阶段时，再把 MariaDB 加入同一个容器，由容器内进程管理器统一管理；仍然不使用 Docker Compose，也不拆分容器。
+- 当前镜像包含 Apache、PHP 7.4.33 和 MariaDB 10.11.18，仍为单镜像、单容器，由容器内进程管理器统一管理，不使用 Docker Compose。PHP 漏洞场景的业务种子数据使用容器外不可直接访问的 JSON 文件；SQL 场景使用同容器内 MariaDB。
 - 前端复用 Tabler 的必要静态组件。页面根据真实业务功能选择，不做完整商城，不要求所有实验共用一个页面模板。
 - 不设 BASE 分类。HTTP 请求、Apache/PHP 执行身份、PHP 类型转换、文件权限、PDO/MySQLi、数据库权限等知识直接放进相关业务页面观察。
 - Python、Node.js 暂不进入当前实现；只有后续知识点确实需要其原生运行时，才评估同容器扩展进程，不提前加入。
@@ -21,19 +21,19 @@
 6. 能否用可观察行为验证根因，并给出对应的安全实现？
 参考依据优先级：官方源码/文档与固定版本 → CVE/厂商安全公告 → 公开源码审计和真实事故分析 → 可信安全研究。自设训练场景可以原创，但必须标注为教学设计，不冒称 CVE。找不到自然业务场景或真实执行路径的点先列为候选，不为了凑数量硬做。
 ## 3. 第一部分：PHP 应用与 PHP 生态漏洞
-先完成本节页面与漏洞研究，再开始 SQL 专题。PHP 页面可以在后续 SQL 专题中继续被复用，但不能为了提前做 SQLi 而改变当前 PHP 漏洞的根因。
+PHP-01 至 PHP-09 已完成第一轮实现；SQL 专题复用现有商城、账户、订单、报表和库存业务页面。各漏洞保持独立数据流，不为堆叠数量改变原有根因。
 ### 当前代码实现范围（第一轮）
 已在 `labs/web-injection-teaching-lab/` 建立单容器应用骨架；当前代码状态以分支和对应 CI 为准。
 - 运行环境：PHP 7.4.33 + Apache 2.4 + ImageMagick，单个 Docker 镜像和容器；Apache 启用 `mod_rewrite`、`mod_cgi`、`mod_status`、`mod_proxy` 和 `mod_proxy_http`。供应商库存后端是同一 Apache 进程的 loopback 内部 vhost（127.0.0.1:8081），不增加容器或独立服务进程。
 - PHP 阶段数据：使用 `/var/lib/web-injection-lab/` 下的 JSON 种子数据；不启动数据库服务。进入 SQL 阶段时才把 MariaDB 加入同一容器。
-- 现有业务页面：商品目录/详情（含供应商库存查询）、优惠码、商品文档预览、帮助中心、商品管理、商品图片上传、邮件模板预览、供应商 XML 导入、员工目录和报表设置导入。
-- 已写入的 PHP 漏洞根因：优惠码松散比较、文档路径穿越、帮助页动态 PHP include、商品图片缩略图目标路径未进行 Shell 转义、Twig SSTI、XXE、XPath Injection、PHP Object Injection；Apache CVE-2024-38475 文件系统路径映射、CVE-2024-38474 编码问号 Handler 混淆、CVE-2024-38476 CGI 内部重定向 Handler 混淆、CVE-2023-25690 mod_rewrite/mod_proxy 请求拆分。
+- 现有业务页面：商品目录/详情（含供应商库存查询）、优惠码、商品文档预览、帮助中心、商品管理、商品图片上传、邮件模板预览、供应商 XML 导入、员工目录、账户与订单、月度销售报表/佣金公式、库存调整、支持工单和报表设置导入。
+- 已写入的 PHP 漏洞根因：优惠码松散比较、文档路径穿越、帮助页动态 PHP include、商品图片缩略图目标路径未进行 Shell 转义、Twig SSTI、XXE（含 loopback OOB）、XPath Injection、PHP Object Injection / PHAR 元数据反序列化，以及销售佣金公式的 Legacy recursive-regex + eval。佣金公式只验证 ReDoS / PCRE recursion-limit 边界，不宣称 RCE。Apache CVE-2024-38475 文件系统路径映射、CVE-2024-38474 编码问号 Handler 混淆、CVE-2024-38476 CGI 内部重定向 Handler 混淆、CVE-2023-25690 mod_rewrite/mod_proxy 请求拆分。
 - 图片处理使用真实 ImageMagick CLI；上传源文件路径和目标文件路径采用不同处理方式，目标路径来自上传文件名。缩略图尺寸从应用内部媒体处理配置读取；该文件不在 DocumentRoot 下，并用于 Apache 路径映射场景。商品原图另有预览副本，供管理员查看上传原件；同时生成无已知 MIME 扩展名的 `.preview` 供应商预览工件，复用现有商品编辑页和 CGI 预览网关验证 Apache Handler 混淆，不新增独立网站。
 - 邮件模板预览使用 Twig 2.16.7；默认模板通过文件加载器渲染，编辑预览把表单中的模板正文交给 `createTemplate()` 编译，保留 SSTI 的真实数据流。
-- 当前不含 Flag、Quiz、Challenge 题面和 SQL 注入；XXE、XPath、PHP Object Injection 已加入应用并由专属 Smoke Test 覆盖。
-### 第一轮验证结果（2026-12-24）
-专属工作流 `Web Injection Teaching Lab` 已完成真实 Docker 构建、容器启动、健康检查和 Smoke Test；当前分支的 push 与 PR 专属工作流均通过。工作流隔离检查与全目录 Action lint 也通过。该结果覆盖当前 PHP 第一轮与 Apache CVE-2024-38475、CVE-2024-38474、CVE-2024-38476、CVE-2023-25690 场景，不代表其他 Apache 配置错误或 SQL 专题已经完成。
-PR 镜像矩阵的变更基准已修正为当前 base branch 与真实 PR head SHA；最新计划输出仅选择 `labs/web-injection-teaching-lab`，未再选择 Pilgrimage，`socket-agile-e2e` 保持 skipped。PR 构建只验证镜像，不发布 GHCR 镜像。
+- 当前不设计 Flag、Quiz 或玩家题面；PHP、Apache 和 SQL 注入场景均已加入应用并由专属 Smoke Test 覆盖。Lab 镜像目录仍标记为 unpublished。
+### 当前集成验证结果（2026-12-24）
+专属工作流 `Web Injection Teaching Lab` 已完成真实 Docker 构建、容器启动、健康检查和完整 Smoke Test。普通 Lab 代码提交只触发这一条专属 Smoke；通用镜像 PR 矩阵排除本 Lab，workflow lint 只在工作流/校验脚本变更时运行，避免同一次改动重复构建。当前 PR #403 保持 Draft/open，不合并 main，也不发布 GHCR 镜像。
+
 Smoke Test 已验证：
 - PHP 7.4.33 + Apache + ImageMagick 的单镜像构建与健康状态。
 - 商品目录、详情、优惠码、文档库、帮助中心等正常业务路径。
@@ -45,10 +45,10 @@ Smoke Test 已验证：
 - Apache CVE-2024-38474：原始 GIF 上传预览默认作为静态文件返回；带编码问号的请求通过 RewriteRule 将 PHP Handler 应用到 `.gif` 文件，验证嵌入的无害 PHP 标记被执行；切换到安全 vhost 后该标记不再出现。
 - Apache CVE-2024-38476：商品上传流程生成无 MIME 扩展名的 `.preview` 工件；直接访问时为静态内容。受影响 CGI 网关返回本地 200 重定向，并把请求可控的 renderer Content-Type 传入内部重定向。直接访问受限的 `/server-status?auto` 返回 403；经 CGI 内部重定向到商品预览路径、将 Content-Type 设为 `server-status` 后可调用状态处理器；将其设为 `application/x-httpd-php` 时可执行工件内的无害 PHP 标记。安全 CGI 版本改用 302 客户端重定向并固定 Content-Type，同样请求只返回原始静态内容。
 - Apache CVE-2023-25690：商品详情页的供应商库存链接经 Apache 反向代理到 loopback 内部 vhost。宽泛 RewriteRule 把用户可控 request-target 捕获值写入代理请求；CI 使用编码空格和 CRLF 构造请求拆分，使第二条 `/internal/warehouse-audit` 请求到达只在内部 vhost 存在的处理器并写入标记文件。切换到 SKU 白名单规则和 `[B,P,L]` 后，正常库存查询仍可用，同一请求不再触发内部标记。
-- Twig 运行时版本检查、默认邮件模板渲染，以及编辑模板中的 `{{ 7 * 7 }}` 表达式求值结果 `49`。
-- XXE：供应商 XML 文件导入能够读取容器内采购资料；XPath Injection：员工目录搜索条件能够改变 XPath 查询结果；PHP Object Injection：旧版报表设置反序列化触发应用 gadget 的文件写入。
+- Twig 运行时版本检查、默认邮件模板渲染，以及编辑模板中的 `{{ 7 * 7 }}` 表达式求值结果 `49`；同时验证 Twig 2.16.7 的 macro/embed autoescape 传播、Sandbox 对对象属性和 `__toString()` 的限制。
+- XXE：供应商 XML 导入可读取本地采购资料，并可经外部 DTD 触发 loopback HTTP 回连；Restricted XML 模式仍可导入正常订单，并拒绝 DOCTYPE / 外部实体。XPath Injection：员工目录搜索条件能够改变 XPath 查询结果。PHP Object Injection：旧版报表设置反序列化触发应用 gadget 文件写入；账户偏好恢复还覆盖 `.prefs` 对象注入、PHP 7.4 PHAR 元数据和 JSON 安全对照。
 - Apache：正常商品图片通过 rewrite 路由提供；内部媒体 profile 直接访问为 404；易受影响的绝对路径 substitution 能读取 profile；切换到固定目录前缀与文件名白名单规则后，同一请求返回 404。
-当前通过的 CI 覆盖 PHP 第一轮路径（包括 Twig、XXE、XPath、PHP Object Injection），以及 Apache CVE-2024-38475 文件系统映射、CVE-2024-38474 编码问号 Handler 混淆、CVE-2024-38476 CGI 内部重定向 Handler 混淆、CVE-2023-25690 mod_proxy 请求拆分和对应安全配置对照。
+当前通过的 CI 覆盖 PHP-01 至 PHP-09（包括 Twig/Sandbox、XXE/OOB XXE、XPath、PHP Object Injection/PHAR、公式 Legacy eval 与安全解析器），Apache CVE-2024-38475 文件系统映射、CVE-2024-38474 编码问号 Handler 混淆、CVE-2024-38476 CGI 内部重定向 Handler 混淆、CVE-2023-25690 mod_proxy 请求拆分，以及 SQL Injection 前六批、十个 MariaDB profile、列级权限和行级越权边界。当前尚未发布镜像；Composer lock 未提交，仍是发布前依赖可复现性事项。
 ### PHP-01 — 优惠码 / 邀请码验证
 **真实业务功能：** 用户提交优惠码、邀请令牌或一次性验证值，系统检查有效性并返回状态。
 **主要漏洞点：**
