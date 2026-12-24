@@ -356,7 +356,7 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 - 权限回归验证 `support_resolve` 能读取 ID / 状态并更新状态，但不能读取邮箱、修改邮箱/主题、插入或删除工单；Smoke Test 实际关闭刚提交的工单，并从 MariaDB 确认状态已持久化为 `closed`。
 - 商品编辑只保留商品表的 INSERT / UPDATE，不授予 DELETE；报表只读；工单提交只写入，员工队列只读取；库存账户不能修改商品或读取订单。
 - 健康检查改用 `inventory_write` 身份验证商品与库存数据可读，种子脚本使用 `catalog_write`。
-- 新增 `tests/database-privileges.php`，分别验证各身份允许的正常操作与必须被拒绝的跨表读取、越权更新、删除和写入；Smoke Test 同时确认旧的全库账户已不存在。
+- 新增 `tests/database-privileges.php`，分别验证各身份允许的正常操作与必须被拒绝的跨表读取、越权 UPDATE、INSERT 和 DELETE；新增负向断言覆盖只读客户/访客/报表 profile、只写工单提交 profile、只读工单审核 profile、工单状态列级 profile、库存更新 profile，以及 catalog writer 不得自行插入/删除 allocator 行。Smoke Test 同时确认旧的全库账户已不存在。
 - **边界说明：** 这些是每条业务数据库连接的权限边界，不是 PHP 进程之间的秘密隔离。凭据仍存在同一个容器的 PHP 环境变量中；若攻击者已取得任意 PHP 代码执行能力，仍可能读取其他 profile 凭据。因此这项改造用于限制 SQL 注入连接的权限范围，不应被描述成能够隔离 RCE 的安全边界。
 
 
