@@ -333,7 +333,7 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 
 ### 数据库账户与权限边界（2026-12-24）
 
-原来的 `northstar_app` 拥有整个 `northstar.*` 的 SELECT / INSERT / UPDATE / DELETE 权限，任何一个 SQL 注入点都可能借用这组宽泛权限访问其他业务表。现已移除该账户，改为九个按业务能力划分的数据库身份：
+原来的 `northstar_app` 拥有整个 `northstar.*` 的 SELECT / INSERT / UPDATE / DELETE 权限，任何一个 SQL 注入点都可能借用这组宽泛权限访问其他业务表。现已移除该账户，改为十个按业务能力划分的数据库身份：
 
 | PDO profile | 数据库权限 | 使用位置 |
 |---|---|---|
@@ -345,12 +345,15 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 | `sales_report` | SELECT `orders`、`customer_accounts` | 销售报表及其 Blind / Error-based 注入场景 |
 | `support_submit` | 仅 INSERT `support_requests` | 公开支持工单提交 |
 | `support_review` | SELECT `support_requests`、`customer_accounts` | 员工支持队列及 Second-order SQLi |
+| `support_resolve` | SELECT `support_requests.id/status`；仅 UPDATE `support_requests.status` | 员工关闭支持工单 |
 | `inventory_write` | SELECT `products`、`inventory`；UPDATE `inventory` | 库存盘点与调整 |
 
 实现与验证：
 
 - `lab_db(profile)` 按业务 profile 缓存独立 PDO 连接；各页面不再共享一个全库 CRUD 账户。
 - Schema 初始化时先移除旧的 `northstar_app`，再为各 profile 清除已有授权并重新授予精确的表级权限，避免旧授权残留。
+- 支持队列将只读的 `support_review` 与状态变更的 `support_resolve` 分开；关闭工单使用 PDO 预处理语句和 CSRF Token，数据库只授予 `id/status` 列 SELECT 与 `status` 列 UPDATE。
+- 权限回归验证 `support_resolve` 能读取 ID / 状态并更新状态，但不能读取邮箱、修改邮箱/主题、插入或删除工单；Smoke Test 实际关闭刚提交的工单，并从 MariaDB 确认状态已持久化为 `closed`。
 - 商品编辑只保留商品表的 INSERT / UPDATE，不授予 DELETE；报表只读；工单提交只写入，员工队列只读取；库存账户不能修改商品或读取订单。
 - 健康检查改用 `inventory_write` 身份验证商品与库存数据可读，种子脚本使用 `catalog_write`。
 - 新增 `tests/database-privileges.php`，分别验证各身份允许的正常操作与必须被拒绝的跨表读取、越权更新、删除和写入；Smoke Test 同时确认旧的全库账户已不存在。
@@ -531,4 +534,4 @@ SQL 研究必须继续固定 MariaDB 版本、PDO/MySQLi 调用方式、错误�
 
 ---
 
-本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE、商品详情数字型 Blind SQLi 和 MariaDB 最小权限改造均已实现并通过专属 Docker CI。2026-12-24 当前代码头为 `1d782a9`；Docker CI push run `51528926072` 与 PR run `51528932266` 均通过，Workflow Lint run `51528932175` 通过。Build and publish lab images run `51528932269` 已完成：镜像 Build 与容器启动/健康检查通过；PR 事件下 Registry 登录、Publish built image 与 release metadata 步骤被跳过，因此不代表已推送公开镜像。PR #403 仍为 draft/open，尚未合并。下一步评估支持工单状态流转的列级 UPDATE 权限，并继续审查不同业务查询上下文的 SQL 注入影响范围。
+本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE、商品详情数字型 Blind SQLi、十个 MariaDB 最小权限 profile 和工单状态列级 UPDATE 均已实现并通过专属 Docker CI。2026-12-24 当前代码头为 `7adf41e`；Docker CI push run `51530379534` 与 PR run `51530388995` 均通过，Workflow Lint run `51530388902` 通过。Build and publish lab images run `51530389041` 已完成：镜像 Build 与容器启动/健康检查通过；PR 事件下 Registry 登录、Publish built image 与 release metadata 步骤被跳过，因此不代表已推送公开镜像。PR #403 仍为 draft/open，尚未合并。下一步审查 DELETE / 软删除及事务边界是否有真实业务场景值得加入。
