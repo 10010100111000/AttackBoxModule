@@ -1,26 +1,57 @@
 local parser = require "resty.multipart.parser"
-local allowed = { jpg = true, jpeg = true, png = true }
+
+local allowed_extensions = { "jpg", "png", "gif" }
+
 ngx.req.read_body()
 local body = ngx.req.get_body_data()
+
 if not body then
- local body_file = ngx.req.get_body_file()
- if body_file then local f=io.open(body_file,"rb"); if f then body=f:read("*a");f:close() end end
+    local body_file = ngx.req.get_body_file()
+    if body_file then
+        local file, err = io.open(body_file, "rb")
+        if file then
+            body = file:read("*all")
+            file:close()
+        else
+            ngx.log(ngx.ERR, "failed to open body file: " .. (err or "unknown error"))
+        end
+    end
 end
-if not body then return ngx.exit(ngx.HTTP_BAD_REQUEST) end
-local multipart = parser.new(body,ngx.var.http_content_type)
-if not multipart then return ngx.exit(ngx.HTTP_BAD_REQUEST) end
-local found=false
+
+if not body then
+    ngx.log(ngx.ERR, "Request body is empty")
+    return ngx.exit(ngx.HTTP_BAD_REQUEST)
+end
+
+local multipart, err = parser.new(body, ngx.var.http_content_type)
+if not multipart then
+    ngx.log(ngx.ERR, "failed to create multipart parser: " .. (err or "unknown error"))
+    return ngx.exit(ngx.HTTP_BAD_REQUEST)
+end
+
 while true do
- local part,name,_mime,filename=multipart:parse_part()
- if part==nil then break end
- if name=="file" then
-  found=true
-  local ext=filename and filename:match("%.([%w]+)$")
-  if not ext or not allowed[string.lower(ext)] then
-   ngx.status=ngx.HTTP_UNSUPPORTED_MEDIA_TYPE
-   ngx.say("evidence must be a JPG, JPEG or PNG image")
-   return ngx.exit(ngx.HTTP_UNSUPPORTED_MEDIA_TYPE)
-  end
- end
+    local part_body, name, mime, filename = multipart:parse_part()
+    if not part_body then
+        break
+    end
+
+    if filename then
+        local extension = string.match(filename, "%.([^.]+)$")
+        if extension then
+            extension = extension:lower()
+            local allowed = false
+            for _, ext in ipairs(allowed_extensions) do
+                if ext == extension then
+                    allowed = true
+                    break
+                end
+            end
+            if not allowed then
+                ngx.log(ngx.ERR, "File extension not allowed: " .. extension)
+                return ngx.exit(ngx.HTTP_BAD_REQUEST)
+            end
+        end
+    end
 end
-if not found then return ngx.exit(ngx.HTTP_BAD_REQUEST) end
+
+ngx.req.set_body_data(body)
