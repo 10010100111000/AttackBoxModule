@@ -97,12 +97,12 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 - The Root Flag must be returned through the fake tar invoked by the normal Matt SSH session; E2E must not read the Root Flag through docker exec or the database.
 - File Repository upload is a separate upstream feature (742_FIX_PERL2020 vendor identifier CVE-2020-5844) and remains outside the intended TryToPwn chain.
 
-### Corrected dual-route tests (pending CI #190)
+### Corrected dual-route tests (pending CI #191)
 
 - attack_chain_e2e.sh now exercises the non-admin Matt path first: it asserts Matt is denied the administrator-only File Manager, uses Matt's Events Write permission for CVE-2020-13851, establishes a normal Matt SSH session, reads User Flag, and captures Root Flag from the SUID PATH-hijack output instead of Docker-side temporary files.
 - browser_acceptance.py now separately tests the admin path: product default admin/pandora must fail; the random root-only administrator secret must log in; the original CVE-2021-32099 session SQLi must forge a second administrator session; the original File Manager form uploads a harmless PHP marker file and the browser verifies execution as Matt.
 - The upload test keeps a .php filename while declaring the multipart MIME type as image/png, matching the vulnerable upload handler's client-provided MIME check. The PHP marker only prints a fixed marker and UID; it does not spawn a shell or execute an OS command.
-- These test changes are committed but not yet validated. CI #190 is the first run that can establish whether the two independent paths work against the pinned 7.0NG.742 build.
+- These test changes are committed but not yet validated. CI #191 is the first run that can establish whether the two independent paths work against the pinned 7.0NG.742 build.
 
 ### Latest CI status
 
