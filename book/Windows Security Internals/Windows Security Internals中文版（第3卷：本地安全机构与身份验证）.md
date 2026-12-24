@@ -7622,9 +7622,9 @@ PS> ConvertFrom-LsaSecurityBuffer $data | Out-HexDump
 
 这些示例让 Schannel 看起来比较容易使用，但实际应用中的处理过程更加复杂。例如，应用程序还需要处理用于报告连接问题的带外警报。为应用程序添加 TLS 支持时，通常建议使用现有的封装类，例如 .NET 提供的 `SslStream`；只有在这些类未提供所需功能时，才需要考虑直接使用底层接口。
 
-默认情况下，TLS协议在安全通道连接中仅验证服务器，使用X.509证书；然而，服务器可以请求客户端也提供有效证书以供验证。若要要求客户端发送证书，请在创建服务器认证上下文时指定`MutualAuth`请求属性。默认情况下，安全通道会尝试在客户端上为用户查找合适的证书，但您可以通过在生成客户端凭据时设置显式证书来覆盖此搜索。
+默认情况下，TLS 握手由服务器提供 X.509 证书，客户端据此验证服务器身份；客户端证书身份验证则是可选的，需要由服务器主动请求。服务器调用 `AcceptSecurityContext` 时设置 `ASC_REQ_MUTUAL_AUTH`（本书封装中的 `MutualAuth` 请求属性），Schannel 就会要求客户端在握手中提供证书。客户端 Schannel 默认尝试从证书存储中选择合适的证书并发送；应用也可以在创建客户端凭据时指定要使用的证书。
 
-服务器可以使用服务器认证上下文上的相同`RemoteCertificate`属性查询客户端证书。请注意，安全通道默认不验证客户端证书的内容；这由服务器应用程序负责。安全通道唯一保证的是客户端能够证明其拥有与证书对应的私钥。如果服务器属于企业网络，可以将身份证书添加到Active Directory中，以便客户端证书可以映射到用户账户，并且无需进一步认证即可查询`Token`对象以获取用户身份。
+服务器可以使用服务器认证上下文上的 `RemoteCertificate` 属性查询客户端证书。服务器端 Schannel 不替应用完成客户端证书的信任验证；服务器应用仍须按其策略检查证书链、有效期、吊销状态和用途，并决定是否接受证书。若启用了 Windows 证书到账户映射，Schannel 会尝试将收到的客户端证书映射到用户账户。上下文建立后，服务器应用可通过 `QuerySecurityContextToken` 获取映射账户的访问令牌，也可调用 `ImpersonateSecurityContext` 模拟该用户；本书封装将可用令牌暴露为上下文的 `Token` 属性。证书映射只建立证书与账户的身份关联，不代替应用对具体资源执行授权检查。相关行为见 [Microsoft：Performing Authentication Using Schannel](https://learn.microsoft.com/en-us/windows/win32/secauthn/performing-authentication-using-schannel)、[AcceptSecurityContext](https://learn.microsoft.com/en-us/windows/win32/secauthn/acceptsecuritycontext--general) 和 [Mapping Certificates](https://learn.microsoft.com/en-us/windows/win32/secauthn/mapping-certificates)。
 
 #### CredSSP
 
@@ -7747,9 +7747,7 @@ MINERAL\Administrator
 
 凭据按目标名称存储，对于域凭据，目标名称是服务的SPN（本例中为TERMSRV/primarydc.domain.local）。查找凭据时，还需要指定类型，本例中为DomainPassword。
 
-这里，我们格式化输出以仅显示用户名和密码。但您可能会注意到一个问题：密码列为空。这是服务的有意行为。如果凭据代表域密码，则除非调用者在LSA进程内运行，否则不会返回密码。
-
-这种行为是有意设计的。`CRED_TYPE_DOMAIN_PASSWORD` 的 `CredentialBlob` 保存明文 Unicode 密码，但 Microsoft 规定它只能由身份验证包读取；普通应用可以读取凭据条目的目标名称和用户名等元数据，却不能直接读取该密码。Kerberos、NTLM 和 Negotiate 等 Microsoft 身份验证包会在连接相应目标时使用这类凭据。CredSSP 可以通过这些身份验证包使用已保存的凭据完成连接，但这不意味着任意运行在 LSASS 进程中的代码都能通过普通 `CredRead` 调用读取密码。该服务将凭据存储在用户配置文件中的各个文件中，如代码清单 15-11所示。
+这里，我们格式化输出以仅显示用户名和密码。密码列为空，是因为该条目的类型为 `CRED_TYPE_DOMAIN_PASSWORD`。此类型的 `CredentialBlob` 保存明文 Unicode 密码，但 Microsoft 将该字段的读取权限限制给身份验证包；普通应用通过 `CredRead` 读取凭据时，可以获得目标名称、用户名等元数据，却不能读取该密码。NTLM、Kerberos 和 Negotiate 等 Microsoft 身份验证包会在连接相应目标时使用这类凭据。这个限制针对凭据类型和身份验证包的读取路径，并不意味着任意代码只要在 LSASS 进程中运行，就能通过普通 `CredRead` 读取密码。凭据文件存储在用户配置文件中，如代码清单 15-11 所示。参见 [Microsoft：CREDENTIAL 结构](https://learn.microsoft.com/en-us/windows/win32/api/wincred/ns-wincred-credentialw)。
 
 ```
 PS> ls "$env:LOCALAPPDATA\Microsoft\Credentials" -Hidden
@@ -7782,7 +7780,7 @@ Exception calling "Unprotect" with "3" argument(s): "The data is invalid."
 
 有多种方法可以成功解密这些文件：例如，您可以将代码注入LSA进程并从那里解密，或者使用用户密码和SECURITY数据库注册表键中的值派生DPAPI密钥，然后自行解密。如果您想走后者路线，我建议查看现有工具，如Mimikatz，它已经实现了此功能。
 
-Windows Vista 引入了 Credential Manager 的受信任调用者备份/恢复机制。`SeTrustedCredmanAccessPrivilege` 是访问该机制所需的用户权利；它不是普通 `CredRead` 的通用读取权限。Microsoft 指出，该特权默认只分配给 Winlogon 服务，不应授予其他账户或进程，因为保存的用户凭据可能因此暴露。`CredBackupCredentials` 可以将用户凭据备份到文件，供受支持的恢复流程使用；备份内容可能包含受保护的密码值。
+Windows Vista 引入了 Credential Manager 的受信任调用者备份/恢复机制。`SeTrustedCredmanAccessPrivilege` 是访问该机制所需的用户权利；它不是普通 `CredRead` 的通用读取权限。Microsoft 指出，该特权默认只分配给 Winlogon 服务，不应授予其他账户或进程，因为保存的用户凭据可能因此暴露。参见 [Microsoft：Access Credential Manager as a trusted caller](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/access-credential-manager-as-a-trusted-caller)。`CredBackupCredentials` 可以将用户凭据备份到文件，供受支持的恢复流程使用；备份内容可能包含受保护的密码值。
 
 代码清单 15-13 展示了如何从凭据管理器备份用户的凭据。您必须以管理员身份运行这些命令，因为您需要访问特权进程以获取带有 `SeTrustedCredmanAccessPrivilege` 的令牌，该特权仅授予特定类型的进程。
 
@@ -8526,9 +8524,9 @@ Mode               LastWriteTime           Length Name
 
 ### 结语
 
-在结束这最后一章之际，我希望您能将所学到的Windows安全内部机制知识应用到自己的实践中。我已详细涵盖了许多领域，从安全参考监视器(Security Reference Monitor, SRM)和令牌到访问检查和认证，并提供了示例来演示重要主题。
+本卷从安全参考监视器（Security Reference Monitor，SRM）和访问令牌，延伸到访问检查、身份验证及相关安全包，并通过实验示例展示了其中的关键机制。
 
-然而，我未能提供脚本来演示我们讨论过的所有功能组合。因此，建议您查阅NtObjectManager模块中各种命令的帮助功能，并尝试使用它们。如果您在Windows虚拟机上进行测试，几乎不会造成什么损害。（实际上，如果在实验过程中系统出现蓝屏死机，深入探究原因可能是个好主意，因为您可能发现了安全漏洞。）
+本卷的脚本无法覆盖所有功能组合。进一步实验时，可以查阅 NtObjectManager 模块中各命令的帮助信息，并在隔离的 Windows 虚拟机中观察不同参数和调用路径的行为。若实验导致系统崩溃，应保留转储并结合调试信息分析触发条件和根因；蓝屏本身并不能证明存在安全漏洞。
 
 本章之后附有一些参考资料：附录A 包含设置域网络进行测试的指南，附录B 包含SDDL别名列表。
 
