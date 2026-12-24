@@ -16,7 +16,7 @@ RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends imagemagick curl unzip; \
     rm -rf /var/lib/apt/lists/*; \
-    a2enmod rewrite headers; \
+    a2enmod rewrite headers cgi; \
     apache2 -v; \
     dpkg-query -W -f='${binary:Package}=${Version}\n' apache2-bin apache2-data apache2-utils; \
     APACHE_BIN_VERSION="$(dpkg-query -W -f='${Version}' apache2-bin)"; \
@@ -34,6 +34,7 @@ RUN set -eux; \
     rm -rf /root/.composer/cache
 COPY app/ /var/www/html/app/
 COPY public/ /var/www/html/public/
+COPY cgi-bin/ /usr/lib/cgi-bin/
 COPY seed/ /opt/web-injection-lab/seed/
 COPY scripts/entrypoint.sh /usr/local/bin/web-injection-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/web-injection-healthcheck
@@ -50,6 +51,9 @@ RUN set -eux; \
     chmod 0755 /usr/local/bin/web-injection-entrypoint \
       /usr/local/bin/web-injection-healthcheck \
       /usr/local/bin/web-injection-reset; \
+    chmod 0755 /usr/lib/cgi-bin/supplier-label-preview.cgi \
+      /usr/lib/cgi-bin/supplier-label-preview-safe.cgi; \
+    apache2ctl -M 2>/dev/null | grep -q 'cgi_module'; \
     find /var/www/html/app /var/www/html/public -type f -name '*.php' -print0 \
       | xargs -0 -n1 php -l; \
     apache2ctl -t

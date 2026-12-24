@@ -184,7 +184,11 @@ lab_render_header($id > 0 ? 'Edit Product' : 'Add Product');
                 <h3 class="card-title">Current image</h3>
                 <img class="w-100 rounded border" src="<?= lab_e($product['image']) ?>" alt="<?= lab_e($product['name']) ?>">
                 <?php if (!empty($product['original_image'])): ?>
-                    <p class="mt-3 mb-0"><a href="<?= lab_e($product['original_image']) ?>" target="_blank" rel="noopener">Open original upload preview</a></p>
+                    <p class="mt-3 mb-2"><a href="<?= lab_e($product['original_image']) ?>" target="_blank" rel="noopener">Open original upload preview</a></p>
+                    <form method="get" action="/cgi-bin/supplier-label-preview.cgi">
+                        <input type="hidden" name="return_to" value="<?= lab_e($product['original_image']) ?>">
+                        <button class="btn btn-sm btn-outline-secondary" type="submit">Open through legacy preview gateway</button>
+                    </form>
                 <?php endif; ?>
             </div>
         </div>

@@ -178,6 +178,44 @@ XML
         echo 'Checking encoded-question-mark handler confusion'
         handler_response="$(curl --path-as-is --fail --silent --show-error "$BASE_URL/uploads/previews/2-handler-test.gif%3fhandler.php")"
         printf '%s' "$handler_response" | grep -Fq 'APACHE_HANDLER'
+
+        echo 'Preparing a second uploaded image for the legacy supplier label gateway'
+        label_upload_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
+            --form 'name=Managed 8-Port Switch' \
+            --form 'sku=NS-NET-08' \
+            --form 'category=Networking' \
+            --form 'price=119.00' \
+            --form 'description=Supplier label preview handler regression' \
+            --form "image=@${HANDLER_IMAGE};filename=supplier-label.gif" \
+            "$BASE_URL/admin/product-edit.php?id=3")"
+        test "$label_upload_status" = "302"
+        docker exec "$CONTAINER_NAME" test -f /var/www/html/public/uploads/previews/3-supplier-label.gif
+
+        echo 'Checking direct supplier label preview stays static'
+        static_label="$(curl --fail --silent --show-error "$BASE_URL/uploads/previews/3-supplier-label.gif")"
+        if printf '%s' "$static_label" | grep -Fq 'APACHE_HANDLER'; then
+            echo 'Static supplier label executed PHP without a handler redirect.' >&2
+            exit 1
+        fi
+
+        echo 'Checking Apache CVE-2024-38476 CGI internal redirect handler confusion'
+        handler_confusion="$(curl --fail --silent --show-error --get \
+            --data-urlencode 'return_to=/uploads/previews/3-supplier-label.gif' \
+            --header 'X-Preview-Type: application/x-httpd-php' \
+            "$BASE_URL/cgi-bin/supplier-label-preview.cgi")"
+        printf '%s' "$handler_confusion" | grep -Fq 'APACHE_HANDLER'
+
+        echo 'Checking fixed supplier preview backend ignores untrusted handler metadata'
+        safe_handler_response="$(curl --location --fail --silent --show-error --get \
+            --data-urlencode 'return_to=/uploads/previews/3-supplier-label.gif' \
+            --header 'X-Preview-Type: application/x-httpd-php' \
+            "$BASE_URL/cgi-bin/supplier-label-preview-safe.cgi")"
+        if printf '%s' "$safe_handler_response" | grep -Fq 'APACHE_HANDLER'; then
+            echo 'Safe supplier preview executed the uploaded PHP marker.' >&2
+            exit 1
+        fi
+        printf '%s' "$safe_handler_response" | grep -Fq '<?php'
     fi
 
     if [ -n "${CONTAINER_NAME:-}" ]; then
