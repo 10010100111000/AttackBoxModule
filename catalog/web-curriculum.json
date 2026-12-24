@@ -3172,14 +3172,14 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://0xdf.gitlab.io/2022/05/21/htb-pandora.html",
-      "note": "HTB Pandora; upstream Pandora FMS 7.0NG.742 Console/Server locked. CI #200 passed both original Web RCE routes independently after Docker ownership optimization: Matt Events Session -> SSH -> User -> SUID PATH -> Root, and forged admin Session -> original File Manager PHP upload -> Matt Web -> route-specific SSH key -> Matt SSH -> User -> separate File Manager PATH helper -> Root. COPY --chown removed the duplicate recursive ownership layer, reducing the image by 208,214,859 bytes (16.4%) versus CI #199. Browser, source SHA-256, Docker build, foundation smoke and profile 2 AW/EW/PM checks passed. GHCR remains unpublished because lab-images publication is main-only; branch remains lab/htb-pandora.",
+      "note": "HTB Pandora; official Pandora FMS 7.0NG.742 Console PC191218 and 7.0NG.742_FIX_PERL2020 Server Build 200103 archives are vendored with SHA-256 and GPLv2 notices. Foundation CI #51600532788 passed using repository-local archives: both independent Web RCE routes reach Matt SSH -> User -> Root, browser login/Agent/Event/Report flows, restart persistence, and Flag/Challenge consistency. GHCR remains unpublished because image publication is main-only; branch remains lab/htb-pandora.",
       "variant_profile": {
-        "technology": "Planned: PHP 7.2.34, Apache 2.4.38 with mpm-itk, MySQL 5.7.42, Pandora FMS 7.0NG.742, OpenSSH and Net-SNMP on one Debian 10 target.",
+        "technology": "Verified runtime: PHP 7.2.34, Apache 2.4.38 with mpm-itk, MySQL 5.7.42, Pandora FMS 7.0NG.742 Console PC191218, Pandora Server 7.0NG.742_FIX_PERL2020 Build 200103, OpenSSH 7.9p1 and Net-SNMP 5.7.3 on one Debian 10 target.",
         "initial_discovery": "Map panda.ttp to the target. The public site and SNMP/SSH are discoverable from the initial host; the Pandora FMS console at pandora.panda.ttp is loopback-only and must be discovered after the SSH foothold.",
         "key_constraint_or_mechanism": "CVE-2021-32099 session SQLi with two original follow-on routes: CVE-2020-13851 Events command execution from the existing non-admin Matt session (profile 2 / Operator Write: EW granted, PM denied), or forged administrator session followed by CVE-2020-7935 File Manager PHP upload. Both execute as Matt under loopback-only Apache mpm-itk; the ordinary SSH session is required for SUID PATH hijack.",
         "attack_path": "SNMP process table -> Daniel SSH -> loopback Console -> CVE-2021-32099 SQLi -> [existing Matt session -> CVE-2020-13851 Events RCE OR forged admin session -> CVE-2020-7935 File Manager upload] -> Matt Web execution -> normal Matt SSH -> SUID pandora_backup PATH hijack -> Root.",
         "incremental_learning_value": "A monitoring-platform scenario with two independent routes from session SQLi to the same Matt Web execution identity: role-limited Events command execution and administrator-only File Manager upload. Both expose the distinction between Apache mpm-itk execution and a normal SSH session before the SUID PATH escalation.",
-        "confidence": "Both original Web RCE routes independently passed Matt SSH -> User -> Root in CI #200 on the optimized Docker image. CI #199 passed the same routes on the previous image; CI #200 additionally verifies the 16.4% image-size reduction without changing runtime behavior."
+        "confidence": "Both original Web RCE routes independently passed Matt SSH -> User -> Root in CI #200. CI #51600532788 revalidated both routes and browser workflows after vendoring the official Console and FIX_PERL2020 Server archives; the Docker build verifies their SHA-256 from repository-local files without fetching Pandora packages from SourceForge."
       },
       "skill_mapping_stage": "verified_snmp_sqli_auth_bypass_events_rce_file_upload_ssh_pivot_path_hijack_full_chain_ci_passed",
       "e2e_ci_status": "passed",
@@ -3196,8 +3196,8 @@
       "full_chain_e2e": {
         "status": "passed",
         "test_type": "independent_nonroot_network_client",
-        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51559947519",
-        "commit": "2a34581f313d765b939fade45660e59c5885a97f",
+        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51600532788",
+        "commit": "757b3cc75bf6addfc834f80ad9281d7f642547be",
         "verified_flags": [
           "web",
           "user",
@@ -3205,7 +3205,6 @@
         ],
         "additional_gates": [
           "official_pandora_742_console_and_fix_perl2020_server_sha256",
-          "sourceforge_resumable_mirror_download",
           "pinned_source_runtime_component_versions",
           "snmpv2c_process_table_recovers_daniel_credential",
           "daniel_ssh_authentication_and_loopback_console_tunnel",
@@ -3226,15 +3225,17 @@
           "randomized_admin_password_default_credential_rejected",
           "browser_agent_event_report_workflows",
           "database_and_password_persistence_after_restart",
-          "flag_manifest_challenge_contract_and_web_flag_consistency"
+          "flag_manifest_challenge_contract_and_web_flag_consistency",
+          "vendored_official_console_and_fix_perl2020_server_archives_sha256",
+          "docker_build_uses_repository_archives_without_sourceforge_download"
         ],
         "image_bytes": 1061697350,
-        "steady_state_memory": "298.9 MiB",
+        "steady_state_memory": "291.5 MiB",
         "pids": 50
       },
       "e2e_ci_workflow": ".github/workflows/pandora-foundation.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51559947519",
-      "e2e_ci_commit": "2a34581f313d765b939fade45660e59c5885a97f",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51600532788",
+      "e2e_ci_commit": "757b3cc75bf6addfc834f80ad9281d7f642547be",
       "e2e_ci_type": "dedicated_lab_full_chain"
     },
     {

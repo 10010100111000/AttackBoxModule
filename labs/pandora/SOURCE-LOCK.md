@@ -306,3 +306,22 @@
 - `labs/pandora/vendor/licenses/` 保存从两个归档中提取的原始 `COPYING` 文件；归档本身也保持未修改，第三方版权与许可声明随归档保留。
 - `pandora-package-provenance.yml` 负责缺失时的首次下载、哈希校验、许可证提取和入库提交；完成后显式触发 `pandora-foundation.yml`。常规 Docker build 只读取仓库文件。
 - 普通 7.0NG.742 Server 归档仅用于历史对照，不是 Docker 构建输入，因此不额外增加仓库体积。
+
+
+## 2026-12-24 完整验收与离线发行包构建结果
+
+- 最新完整 Foundation Run：[https://github.com/10010100111000/AttackBoxModule/actions/runs/51600532788](https://github.com/10010100111000/AttackBoxModule/actions/runs/51600532788)；验收提交：`757b3cc75bf6addfc834f80ad9281d7f642547be`；Job conclusion：success。
+- Docker source stage 从 `labs/pandora/vendor/upstream/` 复制两个原始官方发行包，Console SHA-256 `aed9252129e153e60ec421b82d4c7d5e6eadf1b666e2471f38bd84f2cae3e79c`、Server FIX_PERL2020 SHA-256 `e043ce647d2c2137b06f8a2c86bd10d4bf534b0b3269fd320f4a19bd562110fb` 均在构建中通过 `SHA256SUMS` 校验。Pandora Console / Server 构建输入不再从 SourceForge 下载。
+- 版本检查通过：Console 7.0NG.742 / PC191218；Server 7.0NG.742_FIX_PERL2020 / Build 200103；PHP 7.2.34、Apache 2.4.38、MySQL 5.7.42、OpenSSH 7.9p1、Net-SNMP 5.7.3 与 mpm-itk。
+- Foundation smoke、容器健康、真实 Pandora API、SNMP process table、Daniel SSH、loopback VHost、Matt 非管理员权限、mpm-itk seccomp / NoNewPrivs / SSH SUID 边界全部通过。
+- 两条独立攻击链均通过：Matt 非管理员 Session -> CVE-2020-13851 Events RCE -> 普通 Matt SSH -> User Flag -> Events 专属 PATH helper -> SUID Root -> Root Flag；以及 CVE-2021-32099 伪造 admin Session -> 原版 CVE-2020-7935 File Manager 上传 -> Matt Web -> 本路线 SSH -> User Flag -> 独立 File Manager PATH helper -> SUID Root -> Root Flag。
+- Browser acceptance 通过：默认 admin/pandora 凭据拒绝、实例随机管理员登录、Agent inventory、Event review、Report inventory；重启后数据库和密码持久性通过。
+- 镜像大小 1,061,697,350 bytes；本次稳态内存 291.5 MiB；50 PIDs。上一轮 CI #200 的 298.9 MiB 是另一轮测量值，保留其历史记录，不覆盖历史证据。
+- 浏览器验收截图 Artifact：`17774383187`（`pandora-console-foundation-browser`）。
+- 结论：当前分支的 Lab 构建、基础运行、两条完整攻击链与浏览器正常业务验收均通过。GHCR 尚未发布，原因是仓库镜像发布工作流限定 main push；本轮没有合并 main，也没有发布镜像。Lab image catalog 应继续标记 `unpublished`，不能把 Foundation PASS 等同于已发布。
+
+## 当前仍需保留的差异披露
+
+- `host_check` 与 `pandora_backup` 是 HTB 目标机定制程序；当前按公开 Ghidra 反编译和可观察行为重建，不声称与原始二进制逐字节相同。
+- Matt 的 profile 2 / Operator Write 是为复现 EW 可用、PM/AW 不可用的行为级适配；公开资料只确认原机 Matt 不是管理员，未确认原机精确 profile ID。
+- 固定 Git commit `2447514c414d873cfa398f27db76f589926b23d7` 仅用于对照官方历史发行包，不是 Docker 构建输入。Docker 实际使用 PC191218 Console 与 PC200103 FIX_PERL2020 Server 官方 tarball。

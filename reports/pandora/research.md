@@ -18,15 +18,15 @@
 
 ## 2. 上游源码验证
 
-已读取固定上游 commit 2447514c414d873cfa398f27db76f589926b23d7 中以下文件（未读取任何 README）：
+已读取固定上游 Git 对照 commit `2447514c414d873cfa398f27db76f589926b23d7` 中以下文件（未读取任何 README）。该 commit 是后续源码快照 PC200122，仅用于与官方历史发行包比较，不是 Docker 构建输入：
 
-- pandora_console/include/config_process.php：v7.0NG.742，Build PC200122。
-- pandora_console/include/chart_generator.php：读取 $_REQUEST['session_id'] 并创建 PandoraFMS User。
-- pandora_console/include/lib/User.php：将外部 session id 用作 tsessions_php.id_session 查询值，再将数据库 session data 交给 session_decode()。
-- pandora_console/include/db/mysql.php：mysql_db_format_array_where_clause_sql() 对字符串值直接构造 SQL 条件。
-- pandora_console/pandoradb.sql 与 pandoradb_data.sql：原版数据库 schema 与默认数据，分别约 160 KB / 1.17 MB。
+- Git 对照快照 `pandora_console/include/config_process.php`：v7.0NG.742，Build PC200122；Docker 实际使用的官方 Console tarball 标记为 PC191218。
+- `pandora_console/include/chart_generator.php`：读取 `$_REQUEST['session_id']` 并创建 PandoraFMS User。
+- `pandora_console/include/lib/User.php`：将外部 session id 用作 `tsessions_php.id_session` 查询值，再将数据库 session data 交给 `session_decode()`。
+- `pandora_console/include/db/mysql.php`：`mysql_db_format_array_where_clause_sql()` 对字符串值直接构造 SQL 条件。
+- Git 对照快照中的 `pandoradb.sql` 与 `pandoradb_data.sql` 用于比较数据库差异；Docker 以官方 PC191218 Console tarball 内的 schema / seed 为准。
 
-上游修复 commit 9f9cc9b 在 2020-01-23 将 User.php 的查询值改为 io_safe_input()。固定父 commit 保留漏洞代码，且版本文件标记为 7.0NG.742 / PC200122。
+上游修复 commit `9f9cc9b` 在 2020-01-23 将 User.php 的查询值改为 `io_safe_input()`。固定 Git 对照快照保留漏洞代码；官方 PC191218 tarball 的版本标记与漏洞路径也已在 Docker 构建及运行验收中验证。
 
 ## 3. 预期攻击与权限链
 
@@ -53,14 +53,17 @@
 - 原机 User/Root 两枚 Flag 保持不变；TTP 在真实 `tevento.evento` 维护记录中增加一枚明确披露的 Web 教学 Flag。综合 Challenge 累计验证 Web、User、Root 三枚 Flag。
 - 不创建 Writeup，除非用户后续明确要求。
 
-## 6. 当前实现状态与阻断项
+## 6. 当前实现状态与验收结论
 
-- Package provenance evidence: [hash verification workflow #1](https://github.com/10010100111000/AttackBoxModule/actions/runs/51514376123), artifact `17737903403`; [source comparison workflow #4](https://github.com/10010100111000/AttackBoxModule/actions/runs/51515460520), artifact `17738473724`. The latter contains selected unified diffs and the ordinary-vs-FIX Server file list.
-- SourceForge 官方 Console、普通 Server 与 FIX_PERL2020 Server tarball 已由独立 GitHub Actions provenance workflow #1 实际下载并重新计算 SHA-256，三份均匹配官方公布值。artifact 17737903403 保存了校验清单与包内文件列表。当前镜像仍使用固定上游 Git commit 构建；官方包完整性已验证，但 tarball 与 Git 源码树的逐文件一致性仍待比较。
-- PHP 7.2.34 / MySQL 5.7.42 运行栈、Apache prefork + mpm-itk、官方 Pandora Console 7.0NG.742 PC191218、官方 Server 7.0NG.742_FIX_PERL2020 PC200103 和 SNMP hrSWRunParameters 已在 CI #178 的真实 Docker 构建与运行中验收；镜像约 1.269 GB，运行内存约 295 MiB。
-- 原题定制 host_check 与 pandora_backup 的原始二进制源码未确认；若按公开行为重建，必须显式披露差异。
-- 已纳入同一上游 commit 的 Pandora Server 源码，并在镜像构建阶段执行官方 installer；运行时使用真实 server daemon。CI #172 已验证服务启动、数据库注册、服务状态、业务 API 与资源占用。
-- 旧 Pandora foundation workflow #178 的完整攻击链断言存在原版偏差：browser test 使用默认 admin/pandora 登录；Matt Console 账户被错误提升为管理员；E2E 没有区分 Matt Session 与 admin Session。旧 CI 仍证明官方包构建、正常业务、服务启动、SNMP、Daniel SSH、loopback VHost、mpm-itk、Events 命令执行、File Manager 上传和 SUID/SSH 行为，但未证明正确的双路线权限模型，不作为修正后双路线 E2E 的最终证据。
+- 当前唯一制作分支：`lab/htb-pandora`。最新完整 Foundation Run：[CI #51600532788](https://github.com/10010100111000/AttackBoxModule/actions/runs/51600532788)；验收提交：`757b3cc75bf6addfc834f80ad9281d7f642547be`；Job conclusion：success。
+- 上游 Console 与 Server 的原始官方发行包已经直接提交到 `labs/pandora/vendor/upstream/`；对应 Console / Server SHA-256 清单与两份原始 GPLv2 COPYING 文件一并入库。Docker source stage 通过 `COPY vendor/upstream/` 使用仓库内归档并在解包前校验哈希，不再访问 SourceForge。
+- 官方归档身份：Console 7.0NG.742 / PC191218，SHA-256 `aed9252129e153e60ec421b82d4c7d5e6eadf1b666e2471f38bd84f2cae3e79c`；Server 7.0NG.742_FIX_PERL2020 / Build 200103，SHA-256 `e043ce647d2c2137b06f8a2c86bd10d4bf534b0b3269fd320f4a19bd562110fb`。普通 742 Server 仅为历史比较输入，不参与构建。
+- 真实 Docker build、源包 SHA-256、版本检查、健康检查、Foundation smoke、SNMP/Daniel SSH/loopback Console、MySQL/Pandora API、mpm-itk/seccomp/NoNewPrivs 与 SSH SUID 边界均通过。
+- 两条完整攻击链分别通过：Matt 非管理员 Session -> CVE-2020-13851 Events RCE -> Matt SSH -> User -> Events 独立 PATH helper -> Root；伪造 admin Session -> CVE-2020-7935 File Manager 上传 -> Matt Web -> 本路线 SSH -> User -> File Manager 独立 PATH helper -> Root。两条路线没有共享 PATH helper。
+- Browser acceptance 通过默认凭据拒绝、随机管理员登录、Agent inventory、Event review、Report inventory；数据库和密码重启持久性也通过。Flag Manifest、Challenge 契约和 Web Flag 一致性检查通过。
+- 最新镜像大小 1,061,697,350 bytes；CI #51600532788 稳态内存 291.5 MiB、50 PIDs。浏览器验收 Artifact：`17774383187`。
+- 原题定制 `host_check` 与 `pandora_backup` 仍是按公开 Ghidra 反编译及行为重建的程序，不声称为原始二进制副本；Matt profile 2 是行为级权限适配，原机精确 Profile ID 未确认。
+- 当前 Lab 运行与双路线 E2E 没有未通过的技术门槛。GHCR 仍未发布，因为镜像发布工作流限定 main push；本轮未合并 main。故 `catalog/lab-images.json` 继续标记 `pandora.status=unpublished`，不能将 Foundation PASS 当成镜像已发布。
 
 ## 7. Public original-source and Docker comparison (2026-12-24)
 
@@ -68,7 +71,7 @@
 - Original Console tarball SHA-256: `aed9252129e153e60ec421b82d4c7d5e6eadf1b666e2471f38bd84f2cae3e79c`.
 - Original non-fixed Server tarball SHA-256: `a988b94ada91586752d0be0207f21b0c633f2676b12a28a4ea7dec55b382571d`.
 - Separate `742_FIX_PERL2020` Server tarball SHA-256: `e043ce647d2c2137b06f8a2c86bd10d4bf534b0b3269fd320f4a19bd562110fb`. The Perl fix is a Server artifact, not a different Console vulnerability version.
-- The Docker build now downloads the official Console 7.0NG.742 PC191218 tarball and Server 7.0NG.742_FIX_PERL2020 PC200103 tarball, verifies both SHA-256 values, and records them in `/opt/pandora-source/source-versions.txt`. Provenance workflow #1 also verified the standard Server tarball as a comparator. CI #178 passed the complete build and attack-chain suite using these official package inputs.
+- The Docker build copies the official Console 7.0NG.742 PC191218 and Server 7.0NG.742_FIX_PERL2020 PC200103 tarballs from `labs/pandora/vendor/upstream/`, verifies both SHA-256 values before extraction, and records them in `/opt/pandora-source/source-versions.txt`. It does not download Pandora packages from SourceForge during image builds. The standard 742 Server tarball remains comparison-only and is not vendored as a build input.
 - Public GitHub/Docker Hub searches did not find a verifiable full HTB Pandora machine image or complete original HTB Docker Compose/Dockerfile. Official Pandora FMS Docker build material found during the search targets an older 7.0NG.740 product stack. The 7.0NG.742 Docker Hub result is an Agent image; neither reproduces HTB-specific Daniel/SNMP, loopback VHost, Matt identity boundary, or custom SUID helper.
 - Public `0x7377/Hack-The-Box-Machines` Pandora directory contains machine notes and extracted information, not a complete runnable target image. Original `host_check` and `pandora_backup` remain HTB-specific binaries; public Ghidra decompilation is behavioral evidence, not original C source.
 - Public HTB session-table snapshots differ by capture time and writeup (46, 53 and 56 rows have been reported); they consistently show many Daniel/NULL rows and one Matt session. The exact live count is not a stable invariant. SonarSource documents the vulnerable chart_generator.php?session_id -> PandoraFMS\\User -> tsessions_php -> session_decode() path.
@@ -191,3 +194,14 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 - CI #198 was cancelled by the newer commit. GHCR remains unpublished because publishing is restricted to the main-branch lab-images workflow; no merge to main was performed.
 - CVE-2020-13851 remains a valid supported route alongside the administrator Session + File Manager path. Do not collapse one into the other.
 - Root Flag assertions use the SUID helper's normal Matt SSH output, not Docker-side reads.
+
+
+## 9. Latest vendored-package and full-chain revalidation (2026-12-24)
+
+- Latest run: [Pandora foundation #51600532788](https://github.com/10010100111000/AttackBoxModule/actions/runs/51600532788), commit `757b3cc75bf6addfc834f80ad9281d7f642547be`, conclusion `success`.
+- The two official Pandora archives are committed under `labs/pandora/vendor/upstream/`; their checksums are verified by the Docker source stage. The build no longer depends on SourceForge for the Console or Server archives. The provenance workflow remains a first-import / integrity workflow, not a per-build package downloader.
+- The build used the repository archives and passed the official build-marker and Perl 2020 source checks. Runtime component versions, database readiness, Pandora API, SNMP, SSH, loopback VHost and mpm-itk security boundaries passed.
+- Both independent player paths passed from a fresh network client: (1) Matt non-admin Session -> Events RCE -> Matt SSH -> User -> its own PATH helper -> Root; (2) forged admin Session -> original File Manager upload -> Matt Web -> its own SSH key -> Matt SSH -> User -> its own PATH helper -> Root.
+- Browser workflows passed default-credential rejection, randomized administrator login, Agent inventory, Event review and Report inventory. Database/password persistence after restart and Flag/Challenge consistency checks passed.
+- Image size: 1,061,697,350 bytes; steady-state memory: 291.5 MiB; PIDs: 50. Browser artifact: `17774383187`.
+- Lab runtime and dual-route full-chain verification are complete on `lab/htb-pandora`; GHCR publication remains pending because publishing is main-only. No merge or publication was performed.
