@@ -1,9 +1,9 @@
 # Web Injection Teaching Lab — 漏洞点与页面规划
 
-> 状态：PHP 第一轮与 Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690 场景已实现并通过专属 CI；下一步补齐常见 Apache 配置错误，再进入 SQL Injection。
+> 状态：PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690 与 SQL Injection 第一轮均已实现；十个 MariaDB profile 的列级授权和 SQLi 越权字段回归已通过 Docker CI。当前继续核对获准列的跨行访问范围与各漏洞的数据暴露边界。
 > 开发分支：`feat/web-injection-teaching-lab`
 > 项目性质：自主设计的集中式教学 Lab，不是对某台 HTB / PG / THM 靶机的完整复刻。
-> 当前不设计 Flag、Quiz 或玩家题面；PHP 专题完成后再进入 SQL。
+> 当前不设计 Flag、Quiz 或玩家题面；SQL 专题已进入利用边界与数据暴露范围复核。
 
 ## 1. 项目边界
 
