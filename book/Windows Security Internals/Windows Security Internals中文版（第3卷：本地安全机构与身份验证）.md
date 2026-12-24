@@ -4703,7 +4703,7 @@ CUSTOMDOMAIN\ALL USERS                 Mandatory, EnabledByDefault, Enabled ❽
 
 示例用 `Get-NtToken` 调用 `LsaLogonUser` 来观察返回的令牌。能否使用该令牌模拟用户，由系统的模拟规则决定；显式凭据创建的令牌是[文档列明的一种情形](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-impersonateloggedonuser)，不能只比较 Origin ID 和 Authentication ID 来判断。章中也通过 `New-Win32Process` 说明了 `CreateProcessWithLogonW` 如何使用指定账户启动进程。登录、模拟和启动进程是不同的操作，各自有相应的检查。
 
-最后，本章讨论了服务登录、内置服务账户和 IIS 匿名身份，也区分了本机的服务身份与远端看到的网络身份。下一章转向网络身份验证：当用户访问另一台 Windows 计算机时，由哪些组件验证身份、目标系统据此如何建立访问所需的安全上下文。
+最后，本章讨论了服务登录、内置服务账户和 IIS 匿名身份，也区分了本机的服务身份与远端看到的网络身份。SCM 启动服务时，先解析服务配置并确定宿主；只有需要新建宿主时才执行新的 Service 登录、构造进程主令牌并创建进程。服务程序随后连接控制分派器、执行 ServiceMain 初始化，报告 SERVICE_RUNNING 后才算完成启动。共享宿主中的服务共用一个进程主令牌，服务 SID、Restricted SID 和 RequiredPrivileges 都必须结合宿主范围理解。gMSA 则把 KDS 密码派生、AD DS 密码检索授权、Service 登录和 Kerberos 身份验证连接起来：KDS 产生托管密码，KDC 签发 TGT/TGS，SPN 把服务名称映射到账户。下一章转向网络身份验证：当用户访问另一台 Windows 计算机时，由哪些组件验证身份、目标系统据此如何建立访问所需的安全上下文。
 
 ## 13. 网络身份验证
 
@@ -5865,7 +5865,7 @@ VERBOSE:           00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F  - 0123456789
 
 判断一次登录由谁验证，要看账户归谁管理：本地账户由目标计算机验证，域成员服务器则通常请域控制器验证域账户。无论由谁验证，目标服务仍要判断用户是否有权访问资源。第一跳登录成功也不等于目标服务得到了代表用户访问另一台服务器的能力。
 
-本章讨论了 NTLM 中继风险，以及 Windows 如何通过活动服务器质询检查、通道绑定等措施缓解风险。身份验证、消息完整性和消息保密是不同的目标：后两者分别由签名和加密提供，是否实际使用取决于协议和应用的配置。
+本章还把 NTLM 网络登录与服务登录分开：SCM 为服务账户建立的 Service 登录会话提供服务进程主令牌；每次 NTLM 客户端认证则在服务器上建立独立的 Network 登录会话，服务可以在满足模拟检查时把客户端令牌附加到工作线程。SeImpersonatePrivilege 参与本机模拟授权，不执行 NTLM 认证，也不提供 Kerberos 委派能力。本章讨论了 NTLM 中继风险，以及 Windows 如何通过活动服务器质询检查、通道绑定等措施缓解风险。身份验证、消息完整性和消息保密是不同的目标：后两者分别由签名和加密提供，是否实际使用取决于协议和应用的配置。
 
 下一章转向 Kerberos：先认识由谁签发票据、由谁验证票据，再看票据如何建立服务端的安全上下文。
 
