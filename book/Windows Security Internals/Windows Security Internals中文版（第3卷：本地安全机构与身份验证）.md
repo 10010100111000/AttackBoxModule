@@ -8990,6 +8990,25 @@ Mode               LastWriteTime           Length Name
 
 最后，本章介绍了用于追踪身份验证的安全审计事件。读日志时，先看事件记录在哪台计算机，以及它记录的是哪一步。例如，[4768](https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4768) 只在域控制器上记录 Kerberos TGT 请求；[4624](https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4624) 则在建立登录会话的目标计算机上记录成功登录。看到票据事件，不等于目标服务上已经建立会话，更不等于访问了某项具体资源。
 
+#### 第 3 卷对象与术语边界
+
+第 12 至 15 章反复出现登录、身份验证、令牌和凭据等概念。它们处于不同层次，阅读协议流程或分析事件日志时应按对象本身区分：
+
+| 术语 | 表示什么 | 不应与什么混为一谈 |
+| --- | --- | --- |
+| LSA / LSASS | LSA 是负责本机安全策略、登录会话和访问令牌相关工作的安全子系统；LSASS（`lsass.exe`）是承载 LSA 及相关安全组件的进程。 | 不应把 LSA 子系统和 LSASS 进程当成同一个术语。 |
+| Authentication Package / SSP / SSPI | 身份验证包按自身协议验证登录数据并向 LSA 返回身份信息；SSP 是安全支持提供程序；SSPI 是应用调用安全包的编程接口。 | SSPI 不是网络协议，SSP 也不是 Windows Access Token。 |
+| Credential / Logon Session | 凭据用于证明身份或建立安全上下文；登录会话是本机维护的身份验证上下文，以 LUID 标识。 | 凭据、登录会话和访问令牌不是同一个对象。 |
+| `AuthenticationId` / Logon ID | 访问令牌的 `AuthenticationId` 保存其关联登录会话的 LUID；安全事件中的 `Logon ID` 也标识本机登录会话。 | 它不是 Token ID，也不是跨计算机通用的会话编号。 |
+| Token ID / Terminal Services `SessionId` | Token ID 标识一个具体令牌对象；Terminal Services `SessionId` 标识交互式会话所属的终端会话。 | 两者都不等于 `AuthenticationId` / Logon ID。 |
+| 协议认证令牌 / Access Token | 协议认证令牌是 SSP 生成并由应用传输的消息数据；Access Token 是 Windows 安全主体对象，包含 SID、组、特权和限制等授权信息，供本机访问检查使用。 | Kerberos Ticket、NTLM AUTHENTICATE 和 SPNEGO Token 都不是 Windows Access Token。 |
+| Kerberos Ticket / PAC / Access Token | Ticket 是由 Kerberos 密钥保护的协议票据；PAC 携带身份和授权数据；LSA 验证并处理适用的授权数据后，才创建 Windows Access Token。 | Ticket 或 PAC 本身不是 Access Token。 |
+| `CredHandle` / `CtxtHandle` / Token Handle | `CredHandle` 引用安全包可使用的凭据；`CtxtHandle` 表示一次安全上下文；Token Handle 引用单独取得的 Windows 令牌对象。 | 三种句柄有不同生命周期，分别使用 `FreeCredentialsHandle`、`DeleteSecurityContext` 和 `CloseHandle`。 |
+| Logon Type / Token Type / Impersonation Level | Logon Type 描述登录会话如何建立；Token Type 区分主令牌与模拟令牌；Impersonation Level 描述服务可在何种程度上代表客户端执行操作。 | 三者不是同一个枚举，也不能互相推断。 |
+| Thread Impersonation / Kerberos Delegation | 线程模拟让当前线程在本机访问检查中使用客户端身份；Kerberos 委派使服务能够按 KDC 策略使用代表用户的票据访问后端服务。 | `SeImpersonatePrivilege` 或 `SecurityDelegation` 模拟级别本身不会替服务打开 KDC 委派策略。 |
+
+最实用的判断顺序是：先确认当前讨论的是凭据、协议票据、登录会话还是 Access Token；再确认对象属于客户端、服务进程、工作线程、LSA 还是 KDC；最后才判断它能执行哪一种本地访问或后续网络认证。
+
 ### 结语
 
 本卷从安全参考监视器（Security Reference Monitor，SRM）和访问令牌，延伸到访问检查、身份验证及相关安全包，并通过实验示例展示了其中的关键机制。
