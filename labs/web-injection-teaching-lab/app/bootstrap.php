@@ -6,6 +6,8 @@ define('PUBLIC_ROOT', dirname(__DIR__) . '/public');
 define('LAB_DATA_DIR', getenv('LAB_DATA_DIR') ?: '/var/lib/web-injection-lab');
 define('LAB_UPLOAD_DIR', getenv('LAB_UPLOAD_DIR') ?: LAB_DATA_DIR . '/uploads');
 
+require_once __DIR__ . '/database.php';
+
 if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
@@ -36,12 +38,58 @@ function lab_write_json(string $name, array $data): bool
 
 function lab_products(): array
 {
-    return lab_read_json('products.json');
+    return lab_db()->query(
+        'SELECT id, name, sku, category, price, description, image, spec_file, original_image, legacy_preview
+         FROM products ORDER BY id'
+    )->fetchAll();
 }
 
 function lab_save_products(array $products): bool
 {
-    return lab_write_json('products.json', array_values($products));
+    $connection = null;
+    try {
+        $connection = lab_db();
+        $statement = $connection->prepare(
+            'INSERT INTO products
+                (id, name, sku, category, price, description, image, spec_file, original_image, legacy_preview)
+             VALUES
+                (:id, :name, :sku, :category, :price, :description, :image, :spec_file, :original_image, :legacy_preview)
+             ON DUPLICATE KEY UPDATE
+                name = VALUES(name),
+                sku = VALUES(sku),
+                category = VALUES(category),
+                price = VALUES(price),
+                description = VALUES(description),
+                image = VALUES(image),
+                spec_file = VALUES(spec_file),
+                original_image = VALUES(original_image),
+                legacy_preview = VALUES(legacy_preview)'
+        );
+
+        $connection->beginTransaction();
+        foreach ($products as $product) {
+            $statement->execute([
+                ':id' => (int) $product['id'],
+                ':name' => (string) $product['name'],
+                ':sku' => (string) $product['sku'],
+                ':category' => (string) $product['category'],
+                ':price' => (float) $product['price'],
+                ':description' => (string) $product['description'],
+                ':image' => (string) $product['image'],
+                ':spec_file' => isset($product['spec_file']) ? (string) $product['spec_file'] : null,
+                ':original_image' => isset($product['original_image']) ? (string) $product['original_image'] : null,
+                ':legacy_preview' => isset($product['legacy_preview']) ? (string) $product['legacy_preview'] : null,
+            ]);
+        }
+        $connection->commit();
+        return true;
+    } catch (Throwable $error) {
+        if ($connection instanceof PDO && $connection->inTransaction()) {
+            $connection->rollBack();
+        }
+        error_log('Catalog database save failed: ' . $error->getMessage());
+        return false;
+    }
 }
 
 function lab_product_by_id(int $id): ?array

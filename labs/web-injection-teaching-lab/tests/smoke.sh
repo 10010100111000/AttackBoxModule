@@ -20,6 +20,24 @@ response="$(curl --fail --silent --show-error "$BASE_URL/product.php?id=1")"
 printf '%s' "$response" | grep -Fq 'USB-C Docking Station'
 printf '%s' "$response" | grep -Fq 'Download technical specification'
 
+echo 'Checking normal SQL catalog search'
+normal_search="$(curl --fail --silent --show-error --get --data-urlencode 'q=Dock' "$BASE_URL/")"
+printf '%s' "$normal_search" | grep -Fq 'USB-C Docking Station'
+if printf '%s' "$normal_search" | grep -Fq 'Managed 8-Port Switch'; then
+    echo 'Normal product search returned an unrelated product.' >&2
+    exit 1
+fi
+
+echo 'Checking SQL string-context injection in catalog search'
+search_injection="$(curl --fail --silent --show-error --get --data-urlencode "q=%' OR '1'='1') -- " "$BASE_URL/")"
+printf '%s' "$search_injection" | grep -Fq 'Managed 8-Port Switch'
+
+echo 'Checking numeric-context UNION injection in product detail'
+union_payload="0 UNION SELECT 999, 'SQL Union Item', 'NS-UNION-01', 'Security', 1.00, 'UNION_INJECTION_CONFIRMED', '/assets/product-placeholder.svg', NULL, NULL, NULL"
+union_response="$(curl --fail --silent --show-error --get --data-urlencode "id=$union_payload" "$BASE_URL/product.php")"
+printf '%s' "$union_response" | grep -Fq 'SQL Union Item'
+printf '%s' "$union_response" | grep -Fq 'UNION_INJECTION_CONFIRMED'
+
 echo 'Checking public product specification download'
 public_spec="$(curl --fail --silent --show-error "$BASE_URL/product-files/public/NS-DOCK-08-spec.txt")"
 printf '%s' "$public_spec" | grep -Fq 'Northstar USB-C Docking Station'

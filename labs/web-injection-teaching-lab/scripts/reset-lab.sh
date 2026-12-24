@@ -7,7 +7,9 @@ rm -f "$DATA_DIR/products.json" "$DATA_DIR/coupons.json" "$DATA_DIR/users.json"
 rm -rf "$DATA_DIR/documents" "$DATA_DIR/product-files" "$UPLOAD_DIR"
 rm -f /var/www/html/public/uploads/thumbs/* /var/www/html/public/uploads/previews/* /tmp/web-injection-proxy-smuggled
 mkdir -p "$DATA_DIR/documents" "$DATA_DIR/product-files" "$UPLOAD_DIR/source" /var/www/html/public/uploads/thumbs /var/www/html/public/uploads/previews
-cp /opt/web-injection-lab/seed/products.json "$DATA_DIR/products.json"
+mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -e "DROP DATABASE IF EXISTS northstar;"
+mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot < /opt/web-injection-lab/database/schema.sql
+php /usr/local/bin/web-injection-seed-products
 cp /opt/web-injection-lab/seed/coupons.json "$DATA_DIR/coupons.json"
 cp /opt/web-injection-lab/seed/users.json "$DATA_DIR/users.json"
 cp -R /opt/web-injection-lab/seed/documents/. "$DATA_DIR/documents/"

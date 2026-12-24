@@ -1,43 +1,29 @@
 <?php
 require __DIR__ . '/../app/bootstrap.php';
 
-$products = lab_products();
 $query = isset($_GET['q']) && is_string($_GET['q']) ? trim($_GET['q']) : '';
 $category = isset($_GET['category']) && is_string($_GET['category']) ? trim($_GET['category']) : '';
-$sort = isset($_GET['sort']) && is_string($_GET['sort']) ? $_GET['sort'] : 'featured';
+$sort = isset($_GET['sort']) && is_string($_GET['sort']) ? $_GET['sort'] : 'id';
+
+$sql = 'SELECT id, name, sku, category, price, description, image
+        FROM products
+        WHERE 1 = 1';
 
 if ($query !== '') {
-    $products = array_values(array_filter($products, function ($product) use ($query) {
-        $haystack = ($product['name'] ?? '') . ' ' . ($product['sku'] ?? '') . ' ' . ($product['description'] ?? '');
-        return stripos($haystack, $query) !== false;
-    }));
+    // Intentionally vulnerable: search text is inserted into a LIKE expression.
+    $sql .= " AND (name LIKE '%" . $query . "%' OR sku LIKE '%" . $query . "%' OR description LIKE '%" . $query . "%')";
 }
 
 if ($category !== '') {
-    $products = array_values(array_filter($products, function ($product) use ($category) {
-        return ($product['category'] ?? '') === $category;
-    }));
+    // Intentionally vulnerable: category is concatenated into a quoted SQL value.
+    $sql .= " AND category = '" . $category . "'";
 }
 
-if ($sort === 'price-low') {
-    usort($products, function ($a, $b) {
-        return (float) $a['price'] <=> (float) $b['price'];
-    });
-} elseif ($sort === 'price-high') {
-    usort($products, function ($a, $b) {
-        return (float) $b['price'] <=> (float) $a['price'];
-    });
-} elseif ($sort === 'name') {
-    usort($products, function ($a, $b) {
-        return strcmp((string) $a['name'], (string) $b['name']);
-    });
-}
+// Intentionally vulnerable: the selected sort expression is inserted as SQL.
+$sql .= ' ORDER BY ' . ($sort === 'featured' ? 'id' : $sort);
 
-$categories = [];
-foreach (lab_products() as $product) {
-    $categories[] = $product['category'];
-}
-$categories = array_values(array_unique($categories));
+$products = lab_db()->query($sql)->fetchAll();
+$categories = lab_db()->query('SELECT DISTINCT category FROM products ORDER BY category')->fetchAll(PDO::FETCH_COLUMN);
 
 lab_render_header('Products');
 ?>
@@ -59,9 +45,9 @@ lab_render_header('Products');
         <div class="col-md-2">
             <label class="form-label" for="sort">Sort by</label>
             <select class="form-select" id="sort" name="sort">
-                <option value="featured" <?= $sort === 'featured' ? 'selected' : '' ?>>Featured</option>
-                <option value="price-low" <?= $sort === 'price-low' ? 'selected' : '' ?>>Price: low to high</option>
-                <option value="price-high" <?= $sort === 'price-high' ? 'selected' : '' ?>>Price: high to low</option>
+                <option value="id" <?= $sort === 'id' ? 'selected' : '' ?>>Featured</option>
+                <option value="price ASC" <?= $sort === 'price ASC' ? 'selected' : '' ?>>Price: low to high</option>
+                <option value="price DESC" <?= $sort === 'price DESC' ? 'selected' : '' ?>>Price: high to low</option>
                 <option value="name" <?= $sort === 'name' ? 'selected' : '' ?>>Name</option>
             </select>
         </div>
