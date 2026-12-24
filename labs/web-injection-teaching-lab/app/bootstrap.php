@@ -159,9 +159,14 @@ function lab_rollback_file_changes(array $journal): void
     }
 
     if ($restored && $journal) {
-        $directory = dirname($journal[0]['backup'] ?: '');
-        if ($directory !== '.' && is_dir($directory)) {
-            @rmdir($directory);
+        foreach ($journal as $change) {
+            if ($change['backup'] !== null) {
+                $directory = dirname($change['backup']);
+                if (is_dir($directory)) {
+                    @rmdir($directory);
+                }
+                break;
+            }
         }
     }
 }
