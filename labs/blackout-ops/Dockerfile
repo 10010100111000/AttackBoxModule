@@ -2,9 +2,12 @@
 FROM node:22.20.0-bookworm-slim AS deps
 ENV PUPPETEER_CACHE_DIR=/opt/puppeteer-cache
 WORKDIR /opt/blackout
-RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ pkg-config && rm -rf /var/lib/apt/lists/*
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends python3 make g++ pkg-config libsqlite3-dev \
+ && rm -rf /var/lib/apt/lists/*
 COPY package.json ./
-RUN npm install --omit=dev --no-audit --no-fund && npm cache clean --force
+RUN npm install --omit=dev --no-audit --no-fund \
+ && npm cache clean --force
 
 FROM node:22.20.0-bookworm-slim
 ENV NODE_ENV=production \
@@ -18,7 +21,7 @@ ENV NODE_ENV=production \
 RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
-      ca-certificates curl gnupg tini util-linux python3 make g++ \
+      ca-certificates curl gnupg tini util-linux libsqlite3-0 \
       fonts-liberation libasound2 libatk-bridge2.0-0 libatk1.0-0 libatspi2.0-0 \
       libcairo2 libcups2 libdbus-1-3 libdrm2 libexpat1 libfontconfig1 libgbm1 \
       libglib2.0-0 libgtk-3-0 libnspr4 libnss3 libpango-1.0-0 libpangocairo-1.0-0 \
@@ -50,8 +53,11 @@ COPY config/openresty.conf /usr/local/openresty/nginx/conf/nginx.conf
 
 RUN set -eux; \
     chmod 0755 /usr/local/bin/blackout-entrypoint; \
-    chown -R root:blackout-web /opt/blackout/flags /opt/blackout/seeds /opt/puppeteer-cache; \
-    chmod 0440 /opt/blackout/flags/web.txt /opt/blackout/seeds/admin.json; \
+    chown root:blackout-web /opt/blackout/flags/web.txt; \
+    chmod 0440 /opt/blackout/flags/web.txt; \
+    chown root:root /opt/blackout/seeds/admin.json; \
+    chmod 0400 /opt/blackout/seeds/admin.json; \
+    chown -R root:blackout-web /opt/puppeteer-cache; \
     chmod -R g+rX /opt/puppeteer-cache; \
     node --check /opt/blackout/app.js; \
     node --check /opt/blackout/bot.js; \
