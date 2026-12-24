@@ -19,7 +19,7 @@ The MySQL Community packages used by the runtime image are also stored locally s
 | `mysql-community-client` | `5.7.42-1debian10` | same signed repository |
 | `mysql-client` | `5.7.42-1debian10` | same signed repository |
 
-The three `.deb` files and their SHA-256 manifest are in [mysql/](mysql/). The MySQL repository signing key is preserved at [keys/mysql-archive.gpg](keys/mysql-archive.gpg); its full fingerprint is `BCA43417C3B485DD128EC6D4B7B3B788A8D3785C`. The MySQL server package's original `copyright` metadata and `LICENSE.gz` are preserved as `licenses/mysql-community-copyright.txt` and `licenses/mysql-community-LICENSE.txt`; the Pandora Console and Server `COPYING` files remain alongside them. The one-time provenance workflow downloads the packages through APT only after validating the signed repository metadata and the signing-key fingerprint.
+The three `.deb` files and their SHA-256 manifest are in [mysql/](mysql/). The MySQL repository signing key is preserved at [keys/mysql-archive.gpg](keys/mysql-archive.gpg); its full fingerprint is `BCA43417C3B485DD128EC6D4B7B3B788A8D3785C`. The MySQL Community GPLv2 license text is preserved as `licenses/mysql-community-GPL-2.0.txt`; package-specific copyright and third-party notices remain intact inside the unmodified `.deb` archives. The Pandora Console and Server `COPYING` files remain alongside it. The one-time provenance workflow downloads the packages through APT only after validating the signed repository metadata and the signing-key fingerprint.
 
 The Debian Buster archive remains the source for ordinary operating-system and PHP build dependencies; those are not copied wholesale into this Lab repository.
 
