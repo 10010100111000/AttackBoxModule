@@ -53,7 +53,7 @@ The original Dockerfile uses a floating `node:alpine` tag, installs npm dependen
 4. Sign in as the administrator and access weapon dispatch.
 5. Dispatch a Markdown note containing an image URL. The parser interpolates the URL into an unquoted `curl` command via `execSync`.
 6. A `file://` URL reads a local file; the returned bytes are Base64-embedded in the weapon note displayed to the normal account.
-7. The unquoted shell interpolation also creates a command-injection side path. Preserve the upstream behavior and test it with a harmless marker.
+7. The unquoted shell interpolation also creates a command-injection side path. Preserve the upstream behavior. This side path is source-confirmed but is not yet covered by the smoke E2E; runtime validation remains pending.
 
 ## TryToPwn-only adaptation
 
@@ -74,3 +74,9 @@ The original Dockerfile uses a floating `node:alpine` tag, installs npm dependen
 - Original bundle is stored at `vendor/bootstrap-5.3.0/bootstrap.bundle.min.js` with its upstream Git blob SHA preserved.
 - The runtime copy of the original layout is pointed at the local bundle so the account and password-reset UI does not depend on a live CDN.
 - Bootstrap's upstream MIT license is stored beside the bundle.
+
+## Current validation state
+
+- The exact 23-file upstream application tree is archived and its Git blob identities match the source repository.
+- The TryToPwn Dockerfile, local Bootstrap bundle, Web Flag manifests, content contract and ordinary account/mailbox smoke test are committed.
+- The Docker image has not yet been built; the reset-IDOR-to-Flag player chain, MailHog health and full application behavior remain unverified. No image has been published.
