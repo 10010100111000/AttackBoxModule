@@ -32,7 +32,7 @@ lab_render_header('Track an order');
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="email">Email address</label>
-                        <input class="form-control" id="email" name="email" type="email" value="<?= lab_e($email) ?>" required>
+                        <input class="form-control" id="email" name="email" type="text" inputmode="email" autocomplete="email" value="<?= lab_e($email) ?>" required>
                     </div>
                     <button class="btn btn-primary" type="submit">Find order</button>
                 </form>
