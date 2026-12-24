@@ -480,5 +480,94 @@
     "Map each original service, route, user, permission, data object and exploit precondition to implementation and a real verification.",
     "Review the imported SecureVision page in a browser at desktop and mobile widths; confirm that all upstream CSS, images, fonts, animation scripts and internal section links render correctly.",
     "Complete the player attack-chain E2E: recover and crack mark's bcrypt hash through the SQLi oracle, then retrieve and compare the actual Root Flag through the intended root exploit rather than only checking a root-owned marker."
-  ]
+  ],
+  "g35_review": {
+    "status": "BLOCKED",
+    "reviewed_at": "2026-12-24",
+    "e2e_authorized": false,
+    "reference_sources": [
+      "https://www.hackthebox.com/machines/CCTV",
+      "https://0xdf.gitlab.io/2026/07/11/htb-cctv.html",
+      "https://github.com/ZoneMinder/zoneminder/security/advisories/GHSA-qm8h-3xvf-m7j3",
+      "https://github.com/advisories/GHSA-j945-qm58-4gjx",
+      "https://github.com/motioneye-project/motioneye/tree/0.43.1b4",
+      "https://github.com/bluenviron/mediamtx/tree/v1.12.3"
+    ],
+    "verified_mappings": [
+      {
+        "area": "identity and initial services",
+        "original_evidence": "The original is HTB CCTV by holdthefort, Ubuntu 24.04.4, with SSH 22 and HTTP 80; Nmap reports OpenSSH 9.6p1 Ubuntu 3ubuntu13.14 and Apache 2.4.58.",
+        "implementation": "labs/cctv/Dockerfile, labs/cctv/config/securevision.conf, labs/cctv/config/sshd_config, labs/cctv/source-lock.json",
+        "verification": "Current build image version and listener checks; previous successful normal-service smoke.",
+        "result": "PARTIAL: OS and service versions are represented; exact Ubuntu package revisions are not pinned."
+      },
+      {
+        "area": "website and ZoneMinder entry",
+        "original_evidence": "The original website is a minimal CCTV business page with Staff Login linking to /zm/; ZoneMinder 1.37.63 accepts admin:admin.",
+        "implementation": "labs/cctv/site, labs/cctv/scripts/adapt-securevision-template.py, labs/cctv/config/securevision.conf, ZoneMinder 1.37.63 build",
+        "verification": "External HTTP checks and ZoneMinder login/SQLi smoke.",
+        "result": "ACCEPTED_TTP_UI_ADAPTATION: user-approved public CCTV template is used for the SecureVision site; its expanded marketing sections are not claimed as original CCTV pages."
+      },
+      {
+        "area": "ZoneMinder SQL injection",
+        "original_evidence": "CVE-2024-51482 affects event.php removetag tid in ZoneMinder versions through 1.37.64; original machine runs 1.37.63.",
+        "implementation": "ZoneMinder source commit a24fbe4574b42804167fc9686d7d96d8091c67f0; labs/cctv/tests/zoneminder-sqli-smoke.py",
+        "verification": "Authenticated boolean oracle and extraction of the orphan Event_Data Web Flag; candidate test now also extracts mark's bcrypt hash from Users.Password.",
+        "result": "VULNERABILITY_AND_WEB_FLAG_PREVIOUSLY_VERIFIED; new hash extraction awaits current candidate CI."
+      },
+      {
+        "area": "mark password cracking",
+        "original_evidence": "The original hash is bcrypt and the original password is opensesame, recovered using the full RockYou wordlist.",
+        "implementation": "TTP changes mark's password to password1, uses the matching bcrypt hash in labs/cctv/scripts/seed-zone-minder.sql, and pins SecLists rockyou-10.txt in source-lock.json.",
+        "verification": "SQLi extracts the stored hash; CI runs John against the pinned list and uses the recovered value for SSH.",
+        "result": "ACCEPTED_PASSWORD_DIFFICULTY_ADAPTATION; current candidate CI pending."
+      },
+      {
+        "area": "maintenance protocol and packet capture",
+        "original_evidence": "The original mark shell can capture cleartext TCP/5000 traffic between the host and Docker peer 172.25.0.10; tcpdump has cap_net_raw.",
+        "implementation": "labs/cctv/scripts/protocol_client.py, labs/cctv/scripts/protocol_server.py, labs/cctv/config/supervisord.conf; client and server are separate video-owned processes on loopback.",
+        "verification": "SSH as mark, live tcpdump on loopback, recover sa_mark credential, SSH as sa_mark and read User Flag.",
+        "result": "ACCEPTED_SINGLE_CONTAINER_ADAPTATION; previous CI proved this path."
+      },
+      {
+        "area": "motionEye intended route",
+        "original_evidence": "The original exposes motionEye 0.43.1b4 on 127.0.0.1:8765 and uses SSH local forwarding; admin password reuse is based on sa_mark's captured password.",
+        "implementation": "labs/cctv/config/motioneye.conf, labs/cctv/scripts/seed-motioneye.py, labs/cctv/tests/motioneye-cve-smoke.py",
+        "verification": "The SSH tunnel itself is checked; the current exploit test still runs via docker exec rather than through the tunnel.",
+        "result": "BLOCKED: player-side exploit verification must use the external SSH-forwarded endpoint."
+      },
+      {
+        "area": "intended Root exploitation",
+        "original_evidence": "CVE-2025-60787 abuses image_file_name after bypassing browser-side validation; MotionEye and Motion run as root, allowing a root shell and root.txt read.",
+        "implementation": "MotionEye 0.43.1b4, Motion 4.7.1, labs/cctv/tests/motioneye-cve-smoke.py",
+        "verification": "Current test proves root command execution with a root-owned marker only.",
+        "result": "BLOCKED: test must retrieve and compare the actual TTP Root Flag through the exploit path."
+      },
+      {
+        "area": "unintended Motion control route",
+        "original_evidence": "0xdf documents unauthenticated Motion 4.7.1 control-interface command injection as a Beyond Root path, separate from the intended CVE-2025-60787 chain.",
+        "implementation": "Motion 4.7.1 on 127.0.0.1:7999; labs/cctv/tests/motion-control-root-smoke.py",
+        "verification": "Previous CI proved the command execution, but the test currently uses docker exec.",
+        "result": "SEPARATE_BEYOND_ROOT_PATH; remove it from the intended player chain or verify it through mark's SSH session without docker exec."
+      }
+    ],
+    "accepted_differences": [
+      "One target container is retained. The original Docker Bridge peer 172.25.0.10 and veth discovery are not reproduced; the separate maintenance client/server processes use live loopback TCP. User explicitly accepted this adaptation.",
+      "The original mark password opensesame is replaced with password1 from the pinned RockYou-10 list to make offline cracking short and deterministic; original value remains recorded separately.",
+      "New TTP-owned Web, User and Root Flags are used; the orphan Event_Data Web Flag is a TTP teaching extension, not an original HTB flag.",
+      "The original CCTV landing page is replaced with the user-approved SecureVision open-source template adaptation.",
+      "MediaMTX and a deterministic synthetic camera feed are TTP-only components used to provide reproducible RTSP/RTMP/MJPEG video without physical camera hardware.",
+      "Original proc hidepid=invisible is not reproduced because the target runtime does not grant CAP_SYS_ADMIN; process-environment access remains separately permission-checked."
+    ],
+    "blockers": [
+      "Current candidate must pass image build and startup health checks after the password/SQLi changes.",
+      "Run the SQLi hash extraction and pinned RockYou-10 John cracking only after G3.5 PASS; verify the recovered password is used for SSH.",
+      "Move the CVE-2025-60787 test from docker exec to the external SSH local-forwarded motionEye endpoint.",
+      "Replace the root-owned marker assertion with retrieval and exact comparison of /root/root.txt through the exploit path.",
+      "Move the optional Motion 4.7.1 Beyond Root test off docker exec or keep it separate from the intended attack chain.",
+      "Complete browser visual review of the SecureVision page at desktop and mobile widths.",
+      "Verify the orphan Web Flag is absent from normal event pages and the EventData API while remaining retrievable through SQLi."
+    ],
+    "gate_note": "The GitHub workflow now runs build and health checks on push. Attack-chain E2E steps require a manual workflow_dispatch with g35_passed=true. G3.5 remains BLOCKED; no formal E2E is authorized yet."
+  }
 }
