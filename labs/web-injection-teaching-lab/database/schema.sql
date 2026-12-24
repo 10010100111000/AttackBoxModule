@@ -95,6 +95,16 @@ CREATE USER IF NOT EXISTS 'northstar_support_submit'@'127.0.0.1' IDENTIFIED BY '
 CREATE USER IF NOT EXISTS 'northstar_support_review'@'127.0.0.1' IDENTIFIED BY 'northstar-support-review-74';
 CREATE USER IF NOT EXISTS 'northstar_inventory_write'@'127.0.0.1' IDENTIFIED BY 'northstar-inventory-write-74';
 
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_catalog_read'@'127.0.0.1';
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_catalog_write'@'127.0.0.1';
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_customer_auth'@'127.0.0.1';
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_customer_orders'@'127.0.0.1';
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_order_lookup'@'127.0.0.1';
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_sales_report'@'127.0.0.1';
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_support_submit'@'127.0.0.1';
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_support_review'@'127.0.0.1';
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_inventory_write'@'127.0.0.1';
+
 GRANT SELECT ON northstar.products TO 'northstar_catalog_read'@'127.0.0.1';
 GRANT SELECT, INSERT, UPDATE ON northstar.products TO 'northstar_catalog_write'@'127.0.0.1';
 
