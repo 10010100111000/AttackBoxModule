@@ -4784,6 +4784,44 @@
       "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
       "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783"
+    },
+    {
+      "id": "blackout-ops",
+      "path": "labs/blackout-ops",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "graphql",
+      "secondary_categories": [
+        "file_upload",
+        "xss",
+        "auth_session"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "graphql.introspection",
+        "file_upload.parser-mismatch",
+        "xss.blind",
+        "xss.stored"
+      ],
+      "lab_ci_status": "partial",
+      "e2e_ci_status": "pending",
+      "evidence": "",
+      "note": "Blackout Ops is reconstructed from the HTB official Business CTF 2025 writeup, official screenshots and independent CWES/community reproductions. Original application source archive was not found publicly. The official intended chain is GraphQL inviteCode disclosure -> account verification -> OpenResty/Busboy filename parser differential -> SVG XSS -> administrator browser -> protected admin page. A separate report-field Stored XSS path is documented by an independent writeup and is treated as an alternate path. Exact original OpenResty/Busboy versions are not public; current versions are reconstruction choices. Full image build, parser differential, browser exploit and player-path Flag E2E remain pending.",
+      "variant_profile": {
+        "technology": "Node.js 22, Express, GraphQL.js 15.8, SQLite, OpenResty, lua-resty-multipart-parser, Busboy 1.6.0, Puppeteer",
+        "initial_discovery": "Blackout Ops login and command-center pages; registration accepts @blackout.ttp accounts",
+        "key_constraint_or_mechanism": "OpenResty Lua checks ordinary filename while Node Busboy resolves filename*; uploaded SVG executes in administrator browser context",
+        "attack_path": "GraphQL inviteCode disclosure -> account verification -> multipart filename parser differential -> SVG XSS -> admin browser -> protected /admin Flag",
+        "incremental_learning_value": "Combines GraphQL schema/field exposure, multipart parser differential and blind administrator-browser XSS in a realistic evidence-review workflow.",
+        "confidence": "Official writeup and independent reproductions agree on the intended parser mismatch and administrator browser chain; original application source remains unavailable."
+      },
+      "source_status": "official_writeup_and_independent_writeups_verified",
+      "research_sources": [
+        "https://github.com/hackthebox/business-ctf-2025/tree/master/web/Blackout%20Ops",
+        "https://github.com/DanielCesar7/DanielCesar7/tree/main/Writeups/Certificaciones/HTBAcademy/CWES/CWES_Preparation_CTF/Challengue/Blackout%20Ops",
+        "https://github.com/Bin-Chicken-Cartel/HTB-Global-Cyber-Skills-Benchmark-CTF-2025-Operation-Blackout/blob/main/Web/Blackout-Ops.md",
+        "https://github.com/KOREONE42/HackTheBox-Stuff/blob/main/Challenges/Web/Blackout%20Ops/exploit.py"
+      ]
     }
   ],
   "backlog": [
