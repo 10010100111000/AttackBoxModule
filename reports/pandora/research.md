@@ -98,6 +98,11 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 - The Root Flag must be returned through the fake tar invoked by the normal Matt SSH session; E2E must not read the Root Flag through docker exec or the database.
 - File Repository upload is a separate upstream feature (742_FIX_PERL2020 vendor identifier CVE-2020-5844) and remains outside the intended TryToPwn chain.
 
+### CI #191 first attempt / retry
+
+- Attempt 1 failed during the Docker source stage because SourceForge returned HTTP 503 while serving the official Pandora Console 7.0NG.742 tarball. The configured retries were exhausted; the image was not built and neither foundation smoke nor the dual-route tests ran.
+- Only the failed GitHub Actions job was re-run as attempt 2. It is currently in progress; no pass/fail conclusion for the new tests is available yet.
+
 ### Corrected dual-route tests (pending CI #191)
 
 - attack_chain_e2e.sh now exercises the non-admin Matt path first: it asserts Matt is denied the administrator-only File Manager, uses Matt's Events Write permission for CVE-2020-13851, establishes a normal Matt SSH session, reads User Flag, and captures Root Flag from the SUID PATH-hijack output instead of Docker-side temporary files.
