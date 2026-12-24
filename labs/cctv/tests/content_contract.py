@@ -249,7 +249,7 @@ def main() -> None:
     site_css = read("labs/cctv/site/styles.css")
     for fragment in ("SecureVision", "A clearer view of what matters.", "Staff Login", 'href="/zm/"', 'id="services"', 'id="about"', 'id="contact"'):
         require(fragment in site_html, f"first-party SecureVision page: {fragment}")
-    require('href="/styles.css"' in site_html and "--ink:" in site_css and "@media (max-width: 540px)" in site_css, "local responsive SecureVision stylesheet")
+    require('href="/styles.css"' in site_html and "--ink:" in site_css and "@media" not in site_css, "local desktop-only SecureVision stylesheet without mobile layout rules")
     require("eyefortress" not in site_html.lower() and "evolvedgamerr" not in site_html.lower(), "no unlicensed upstream website branding")
     require("COPY site/ /var/www/securevision/" in dockerfile, "first-party SecureVision page is copied from the repository")
     require("evolvedgamerr/EYEFORTRESS-CCTV-WEBSITE" not in build_script and "git clone" not in build_script, "Docker build has no third-party website clone")

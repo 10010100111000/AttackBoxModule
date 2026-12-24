@@ -402,11 +402,13 @@
         "staff_login": "/zm/"
       },
       "theme": {
-        "implementation": "First-party responsive CSS with an inline SVG camera illustration",
+        "implementation": "First-party desktop-oriented CSS with an inline SVG camera illustration; no mobile breakpoint rules.",
         "external_javascript": false,
         "external_fonts": false,
         "external_images": false,
-        "accent_color": "#D5A64A"
+        "accent_color": "#D5A64A",
+        "responsive_layout": false,
+        "target": "Desktop browser"
       },
       "verification": {
         "static_source_contract": "labs/cctv/tests/content_contract.py",
@@ -414,7 +416,7 @@
         "browser_visual_review": "pending",
         "player_attack_chain_e2e": "Partial CI coverage: Web SQLi Flag extraction, mark SSH access, live maintenance PCAP capture, sa_mark SSH access and User Flag read, SSH forwarding to motionEye, and root command execution are verified. Bcrypt cracking from SQLi and Root Flag extraction through the exploit are not yet covered."
       },
-      "acceptance_scope": "Functional challenge entry only: serve the local landing page, load its local stylesheet, and route Staff Login to /zm/. Product-style desktop/mobile layout review is not part of lab acceptance."
+      "acceptance_scope": "Functional challenge entry only: serve the local landing page, load its local stylesheet, and route Staff Login to /zm/. The page is desktop-oriented; mobile-responsive layout and product-style visual review are not part of lab acceptance."
     },
     "player_attack_chain_validation": {
       "status": "partial",
@@ -571,7 +573,7 @@
       "Run the external motionEye test in the authorized player-chain validation and verify the exact /root/root.txt value against the Root Flag Manifest.",
       "Execute the new pre-SQLi visibility checks and confirm the orphan Web Flag is absent from the normal Events page and Events API while remaining retrievable through the authenticated SQL injection."
     ],
-    "gate_note": "The candidate Docker build and health workflow is manual-only; the vendor archive workflow is manual-only. The lightweight content contract remains automatic on relevant pushes. CCTV acceptance focuses on the vulnerable machine, service behavior and player attack chain; product-style visual/mobile review is out of scope. Player attack-chain E2E remains gated by G3.5 and is not authorized yet.",
+    "gate_note": "The candidate Docker build and health workflow is manual-only; the vendor archive workflow is manual-only. The lightweight content contract remains automatic on relevant pushes. CCTV acceptance focuses on the vulnerable machine, service behavior and player attack chain; mobile layout and product-style visual review are out of scope. Player attack-chain E2E remains gated by G3.5 and is not authorized yet.",
     "build_validation": {
       "workflow": "CCTV build and normal-service smoke",
       "run_number": 171,

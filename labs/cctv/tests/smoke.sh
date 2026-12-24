@@ -21,7 +21,10 @@ if grep -Eqi "eyefortress|evolvedgamerr|fonts.googleapis|cdnjs.cloudflare" /tmp/
 fi
 curl -fsS "$BASE_URL/styles.css" -o /tmp/cctv-site-style.css
 grep -q -- "--ink:" /tmp/cctv-site-style.css
-grep -q -- "@media (max-width: 540px)" /tmp/cctv-site-style.css
+if grep -q "@media" /tmp/cctv-site-style.css; then
+  echo "Mobile layout rules are outside CCTV lab scope" >&2
+  exit 1
+fi
 if grep -Eqi "@import|url\\(['\"]?https?://" /tmp/cctv-site-style.css; then
   echo "SecureVision stylesheet contains a remote dependency" >&2
   exit 1
