@@ -2048,7 +2048,14 @@
       "slug": "topology",
       "path": "labs/topology",
       "dockerfile": "labs/topology/Dockerfile",
-      "status": "unpublished"
+      "status": "versioned",
+      "published_image_history": [],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:topology-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:topology-sha-889e15a8532d",
+      "published_commit": "889e15a8532d40b8611869ac89e023a2e8ae7291",
+      "published_image_digest": "sha256:02a0f3f9459dd665f9eebf7c269968ae86a3c4f6b1109a1ac41bd2dea56054a6",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51544646599"
     },
     {
       "slug": "trick",
