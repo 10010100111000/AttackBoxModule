@@ -95,14 +95,14 @@ Smoke Test 已验证：
 **页面要求：** 有固定模板与动态变量的正常邮件预览；另一个可编辑模板功能体现错误的“用户内容成为模板源码”数据流。必须真实调用 Twig，不允许自己写字符串替换模拟模板引擎。
 **研究与实现结果：**
 - 上游 Twig 3.11.3 的 Composer 元数据仍允许 PHP 7.4，但该旧分支不再是适合新项目的维护基线；当前 Twig 3.x 的 PHP 运行要求已提高。
-- PHP 7.4 教学镜像采用安全回补分支 `se7enxweb/twig` v2.16.7（Git tag `v2.16.7`，固定源码提交 `70a8183b94b3ed51c0af3f79338d1675f7eb5b99`）。该 fork 的发布记录声明回补了对应 Twig 安全公告修复；它不是上游 `twig/twig`，依赖来源必须在教材中明确说明。
+- PHP 7.4 教学镜像采用安全回补分支 `se7enxweb/twig` v2.16.7（Git tag `v2.16.7`，固定源码提交 `70a818e34c9ba8d50dc527d865f07605b2aaf085`）。该 fork 的发布记录声明回补了对应 Twig 安全公告修复；它不是上游 `twig/twig`，依赖来源必须在教材中明确说明。
 - Composer 依赖固定为 `se7enxweb/twig 2.16.7`、`symfony/polyfill-mbstring 1.33.0`、`symfony/polyfill-ctype 1.33.0`、`symfony/polyfill-php72 1.31.0`；Composer 2.2.34 仅用于构建期依赖安装，不进入最终运行镜像。
 - 当前 `composer.json` 对直接依赖使用精确版本约束；Composer lock 文件在镜像构建时生成，尚未提交到仓库。发布前应把构建生成的 lock 文件纳入版本控制，进一步固定 dist/source 引用。
 - 页面实现：GET 使用文件系统加载器渲染默认订单通知；POST 的 Legacy Preview 将管理员编辑的邮件正文交给 `Twig\Environment::createTemplate()` 编译，再使用订单上下文渲染。Smoke Test 已验证 `{{ 7 * 7 }}` 被执行并输出 `49`。
-- 同一邮件预览业务增加 Restricted Sandbox Preview 作为安全对照：使用 Twig 2.16.7 fork 原生 `SandboxExtension` + `SecurityPolicy`，只允许 `if/for/set` 标签及有限展示过滤器；不允许模板函数、对象方法和对象属性访问。订单预览对象同时进入两种模式的上下文：Legacy Preview 可读取 `order.internalNote`，Sandbox Preview 必须拒绝该属性访问。Smoke Test 还验证 `constant()` 函数与 `include` 标签被拒绝。
+- 同一邮件预览业务增加 Restricted Sandbox Preview 作为安全对照：使用 Twig 2.16.7 fork 原生 `SandboxExtension` + `SecurityPolicy`，只允许 `if/for/set` 标签及有限展示过滤器；不允许模板函数、对象方法、对象属性访问或 `__toString()`。订单预览对象同时进入两种模式的上下文：Legacy Preview 可读取 `order.internalNote` 并调用 `__toString()`；Sandbox Preview 拒绝属性访问，并在数组 union 后通过 `join` 转字符串时拒绝 `__toString()`。Smoke Test 还验证 `constant()` 函数与 `include` 标签被拒绝。
 - Legacy Preview 仍保留故意的 SSTI 数据流；Sandbox Preview 是同一业务的安全实现对照，不改变原漏洞入口，也不依赖 Twig 引擎 CVE。两种模式都启用 HTML 自动转义。
-- Sandbox API 已对照锁定 fork 的源码核实：`SandboxExtension` 支持全局 sandbox 开关，`SecurityPolicy` 分别校验标签、过滤器、函数、对象方法和对象属性；参考 [SandboxExtension](https://github.com/se7enxweb/Twig/blob/2.x/src/Extension/SandboxExtension.php) 与 [SecurityPolicy](https://github.com/se7enxweb/Twig/blob/2.x/src/Sandbox/SecurityPolicy.php)。
-**后续研究门槛：** 继续审查 fork 的安全回补差异和真实 callable object 暴露面；当前 sandbox 不暴露对象或自定义函数。更高影响的模板表达式单独研究，不把 SSTI 与引擎 CVE 混为一谈。
+- Fork 安全回补已按发布提交和差异复核：2.16.7 将 Twig 3.32.1 的 CVE-2026-156285（embed 自动转义）、CVE-2026-156286（macro 自动转义）、CVE-2026-156287（嵌套/交错 sandbox 状态）和 CVE-2026-156288（数组 union / 算术结果的 `__toString()` 检查）回补到 2.x；2.16.6 还包含 CVE-2026-133764、-133767、-133768、-133770、-133771 的回补。当前 Smoke 验证宏和 embed 的 autoescape 策略，以及 CVE-2026-156288 的数组 union stringification 拒绝。CVE-2026-156287 的 Fiber 交错测试需要 PHP 8.1，当前 PHP 7.4 镜像仅核对源码实现，不声称运行时验收。参考 [Twig 2.16.7 security backport PR](https://github.com/se7enxweb/Twig/pull/4)、[SandboxExtension](https://github.com/se7enxweb/Twig/blob/2.x/src/Extension/SandboxExtension.php) 与 [SandboxNodeVisitor](https://github.com/se7enxweb/Twig/blob/2.x/src/NodeVisitor/SandboxNodeVisitor.php)。
+**后续研究门槛：** 继续审查 fork 的 callable object / 自定义函数暴露面；当前 sandbox 上下文包含订单对象，但不允许读取其属性、调用方法或执行 `__toString()`，也未注册自定义函数。Fiber 交错 sandbox 行为尚未在 PHP 7.4 运行时验证。更高影响的模板表达式单独研究，不把 SSTI 与引擎 CVE 混为一谈。
 ### PHP-05 — 供应商订单 XML 导入
 **真实业务功能：** 仓库员工上传供应商采购订单 XML，系统解析订单号、供应商、行项目和备注。
 **技术底座：** PHP DOMDocument / XMLReader / SimpleXML 与 libxml。

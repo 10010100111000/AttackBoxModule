@@ -427,6 +427,10 @@ if [ -n "${SMOKE_IMAGE:-}" ]; then
 restored_inventory="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT COUNT(*) FROM northstar.inventory WHERE quantity = CASE product_id WHEN 1 THEN 17 WHEN 2 THEN 12 WHEN 3 THEN 8 WHEN 4 THEN 23 WHEN 5 THEN 45 WHEN 6 THEN 6 END')"
 test "$restored_inventory" = "6"
 
+    echo 'Checking the pinned Twig fork runtime version'
+    twig_version="$(docker exec "$CONTAINER_NAME" php -r 'require "/var/www/html/vendor/autoload.php"; echo \\Twig\\Environment::VERSION;')"
+    test "$twig_version" = "2.16.7"
+
     echo 'Checking the default Twig email template'
     email_default="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" "$BASE_URL/admin/email-preview.php")"
     printf '%s' "$email_default" | grep -Fq 'Hello Taylor Reed'
@@ -454,6 +458,20 @@ test "$restored_inventory" = "6"
         "$BASE_URL/admin/email-preview.php")"
     printf '%s' "$legacy_function_preview" | grep -Fq 'PHP runtime: 7.4.33'
 
+    echo 'Checking Twig 2.16.7 autoescape strategy reaches macros'
+    macro_autoescape_preview="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
+        --data-urlencode 'customer_name=<br />' \
+        --data-urlencode "template_source={% autoescape 'js' %}{% macro js(value) %}{{ value }}{% endmacro %}{% endautoescape %}{{ _self.js(customer_name) }}" \
+        "$BASE_URL/admin/email-preview.php")"
+    printf '%s' "$macro_autoescape_preview" | grep -Fq 'u003Cbr'
+
+    echo 'Checking Twig 2.16.7 autoescape strategy reaches embedded blocks'
+    embed_autoescape_preview="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
+        --data-urlencode 'customer_name=<br />' \
+        --data-urlencode "template_source={% autoescape 'js' %}{% embed 'preview-layout.twig' %}{% block content %}{{ customer_name }}{% endblock %}{% endembed %}{% endautoescape %}" \
+        "$BASE_URL/admin/email-preview.php")"
+    printf '%s' "$embed_autoescape_preview" | grep -Fq 'u003Cbr'
+
     echo 'Checking the Twig sandbox allowlist preserves ordinary template rendering'
     sandbox_email_preview="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
         --data-urlencode 'render_mode=sandbox' \
@@ -473,6 +491,21 @@ test "$restored_inventory" = "6"
         "$BASE_URL/admin/email-preview.php")"
     test "$sandbox_object_status" = "400"
     grep -Fq 'The email template could not be rendered.' "$INJECTION_BODY"
+
+    echo 'Checking Twig sandbox blocks __toString through an array union'
+    sandbox_string_status="$(curl --silent --show-error --output "$INJECTION_BODY" --write-out '%{http_code}' \
+        --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
+        --data-urlencode 'render_mode=sandbox' \
+        --data-urlencode 'template_source=Object label: {{ ([order] + [])|join }}' \
+        "$BASE_URL/admin/email-preview.php")"
+    test "$sandbox_string_status" = "400"
+    grep -Fq 'The email template could not be rendered.' "$INJECTION_BODY"
+
+    echo 'Checking legacy Twig preview can invoke the order __toString method'
+    legacy_string_preview="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
+        --data-urlencode 'template_source=Object label: {{ order }}' \
+        "$BASE_URL/admin/email-preview.php")"
+    printf '%s' "$legacy_string_preview" | grep -Fq 'Object label: Supplier rebate: USD 41.20 per unit. Internal use only.'
 
     echo 'Checking the Twig sandbox rejects unapproved functions'
     sandbox_function_status="$(curl --silent --show-error --output "$INJECTION_BODY" --write-out '%{http_code}' \

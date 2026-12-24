@@ -19,6 +19,11 @@ final class LabOrderPreview
     {
         return $this->internalNote;
     }
+
+    public function __toString(): string
+    {
+        return $this->internalNote;
+    }
 }
 
 final class DashboardPreferences
