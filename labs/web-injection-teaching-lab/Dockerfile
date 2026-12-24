@@ -35,7 +35,7 @@ RUN set -eux; \
 COPY app/ /var/www/html/app/
 COPY public/ /var/www/html/public/
 COPY cgi-bin/ /usr/lib/cgi-bin/
-COPY internal-backend/ /opt/web-injection-lab/internal-backend/
+COPY internal-backend/ /var/www/html/internal-backend/
 COPY seed/ /opt/web-injection-lab/seed/
 COPY scripts/entrypoint.sh /usr/local/bin/web-injection-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/web-injection-healthcheck
@@ -57,7 +57,7 @@ RUN set -eux; \
     apache2ctl -M 2>/dev/null | grep -q 'cgi_module'; \
     apache2ctl -M 2>/dev/null | grep -q 'proxy_module'; \
     apache2ctl -M 2>/dev/null | grep -q 'proxy_http_module'; \
-    php -l /opt/web-injection-lab/internal-backend/router.php; \
+    find /var/www/html/internal-backend -type f -name '*.php' -print0 | xargs -0 -n1 php -l; \
     find /var/www/html/app /var/www/html/public -type f -name '*.php' -print0 \
       | xargs -0 -n1 php -l; \
     apache2ctl -t

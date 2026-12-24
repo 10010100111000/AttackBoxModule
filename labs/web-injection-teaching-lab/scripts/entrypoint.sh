@@ -27,20 +27,4 @@ chmod 0750 "$DATA_DIR"
 chmod 0750 "$UPLOAD_DIR" "$UPLOAD_DIR/source"
 chmod 0755 /var/www/html/public/uploads /var/www/html/public/uploads/thumbs /var/www/html/public/uploads/previews
 
-# Internal supplier stock API: one additional process inside this same Lab container.
-su -s /bin/sh -c 'php -S 127.0.0.1:8081 -t /opt/web-injection-lab/internal-backend /opt/web-injection-lab/internal-backend/router.php' www-data >/tmp/web-injection-internal-backend.log 2>&1 &
-BACKEND_PID=$!
-backend_ready=false
-for attempt in $(seq 1 30); do
-    if curl --fail --silent --show-error --max-time 2 http://127.0.0.1:8081/health.php 2>/dev/null | grep -qx 'ok'; then
-        backend_ready=true
-        break
-    fi
-    sleep 1
-done
-if [ "$backend_ready" != true ] || ! kill -0 "$BACKEND_PID" 2>/dev/null; then
-    cat /tmp/web-injection-internal-backend.log >&2
-    exit 1
-fi
-
 exec apache2-foreground
