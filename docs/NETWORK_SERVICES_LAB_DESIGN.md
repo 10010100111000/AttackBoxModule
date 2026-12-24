@@ -653,6 +653,14 @@ CI #271 已通过（[GitHub Actions #271](https://github.com/10010100111000/Atta
 
 此轮没有新增 Flag，现有 Flag Manifest 1.9.0 的 IMAP/POP3 映射保持不变。
 
+### 2026-12-24 Challenge / Flag Manifest 一致性复核
+
+- 当前共有 14 个独立 Footprinting Challenge 文件（含独立 IPMI Challenge）。
+- Challenge 正文共包含 19 个 Flag 答案；活动清单 `labs/footprinting/flags/releases/1.9.0.json` 包含 19 个唯一 Flag。
+- 逐项比较 Challenge、活动 Manifest 与外部 E2E：19 个 Flag 集合完全一致，无缺失、无额外项、无重复项。
+- E2E 对全部 19 个 Flag 均有对应的协议读取断言。FTP、SMB、SMTP 的新增写入/签名/中继边界属于访问控制行为验证，不额外制造 Flag；SMTP Challenge 因此没有独立 Flag。
+- CI #267–#274 的 SSH、FTP、SMB、SMTP、IMAP、POP3 新增考点没有改变 Flag 内容，活动 Manifest 保持 `1.9.0`。
+
 ### 验收与发布边界
 
 该结果只证明当前分支镜像和这 13 项核心服务协议练习通过 E2E，不代表镜像已发布。独立的 IPMI Challenge 仍按其单独的协议验收记录管理。Catalog 中 `footprinting` 仍标记为 `unpublished`；未经后续发布流程，不得把本次 CI 通过描述为线上版本已更新。Flag Manifest `1.7.0` 与 `1.8.0` 保留为历史版本，`1.9.0` 是当前活动清单；CI #267–#274 的新增考点均复用现有 Flag，没有新增 Flag。
