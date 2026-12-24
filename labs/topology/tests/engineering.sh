@@ -27,7 +27,10 @@ test -s "$pdflatex_format"
 
 tex_probe="$(mktemp -d /tmp/topology-tex-version.XXXXXX)"
 printf '%s\\n' '\\documentclass{article}' '\\begin{document}' 'version probe' '\\end{document}' > "$tex_probe/version.tex"
-(cd "$tex_probe" && pdflatex -interaction=nonstopmode version.tex > "$tex_probe/version.stdout")
+if ! (cd "$tex_probe" && pdflatex -interaction=nonstopmode version.tex > "$tex_probe/version.stdout" 2>&1); then
+    cat "$tex_probe/version.stdout"
+    exit 1
+fi
 format_line="$(grep -m1 'preloaded format=pdflatex' "$tex_probe/version.stdout" || true)"
 printf 'runtime pdflatex banner: %s\\n' "$format_line"
 grep -Fq 'preloaded format=pdflatex)' "$tex_probe/version.stdout"
