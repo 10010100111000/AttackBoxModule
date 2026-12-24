@@ -45,8 +45,8 @@ RUN apt-get update \
     'postfix postfix/mailname string northstar.ttp' \
     'postfix postfix/main_mailer_type select Internet Site' | debconf-set-selections \
  && apt-get install -y --no-install-recommends bind9 bind9-utils openssh-server vsftpd samba rsync tftpd-hpa snmpd supervisor procps bash ca-certificates postfix dovecot-imapd dovecot-pop3d mariadb-server openbsd-inetd rsh-server rpcbind nfs-common openipmi ipmitool python3 \
- && test -x /usr/sbin/in.rexecd \ 
- && test -x /usr/sbin/in.rlogind \ 
+ && test -x /usr/sbin/in.rexecd \
+ && test -x /usr/sbin/in.rlogind \
  && test -x /usr/sbin/in.rshd \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --create-home --shell /bin/bash test \
