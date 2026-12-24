@@ -1,6 +1,6 @@
 # Pilgrimage — source and behavior lock
 
-Status: full Web → User → Root Docker E2E, Challenge/Manifest consistency checks, and post-exploitation restart health passed after CI isolation changes on commit 63956ca6753c6c9b162292b3a6f6a22f6f60f261. Latest evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/51459443988
+Status: full Web → User → Root Docker E2E, Challenge/Manifest consistency checks, and post-exploitation restart health passed after latest-main synchronization. Tested commit: 3bc552a20ba0a162f297f45e7bfeab3010399085. Latest evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/51469173111
 Target: HTB Pilgrimage (Linux, Easy, released 2023-06-24)
 Branch: lab/htb-pilgrimage
 Release manifest: labs/pilgrimage/flags/releases/0.1.0.json
@@ -111,6 +111,7 @@ The E2E root proof is intentionally explicit about what is original and what is 
 ### Branch synchronization snapshot
 
 - This integration refreshes the Pilgrimage branch from main snapshot c8aacddbc0bc745177946e27d441a5812aba5772 while preserving the validated Lab implementation and the existing curriculum records.
-- The dedicated full-chain E2E passed on the prior synchronized implementation in Actions run 51459443988. The new merge commit must receive a fresh run before any PR or publication.
-- Main remains active; compare the branch against main again immediately before any PR, merge, or image publication.
+- The dedicated full-chain E2E passed after synchronization and CI isolation in Actions run 51469173111 on commit 3bc552a20ba0a162f297f45e7bfeab3010399085.
+- Main remains active; at this snapshot the branch is 52 commits ahead and 0 behind main. Compare again immediately before any PR, merge, or image publication.
+- Workflow Lint, Web Curriculum consistency, and Challenge Layout all passed on merge commit 8d534b5f9093ff20607bdecaff84d6932cc2a23a (Actions runs 51469015703, 51469015885, 51469016169).
 - No PR, merge into main, or GHCR publication has been performed.
