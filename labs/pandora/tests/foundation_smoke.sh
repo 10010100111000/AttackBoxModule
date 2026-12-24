@@ -14,9 +14,11 @@ docker exec "$container" tini --version | grep -F 'tini version 0.18.0'
 
 echo '[1/8] public landing page'
 public_html=$(curl -fsS -H 'Host: panda.ttp' http://127.0.0.1:18080/)
-printf '%s' "$public_html" | grep -F '<title>Play | Landing</title>'
+printf '%s' "$public_html" | grep -F '<title>PLAY by Panda.TTP | Network Monitoring</title>'
+printf '%s' "$public_html" | grep -F 'Make your infrastructure easier to understand.'
+printf '%s' "$public_html" | grep -F 'Platform selection'
 printf '%s' "$public_html" | grep -F 'support@panda.ttp'
-printf '%s' "$public_html" | grep -F 'name="fullName"'
+! printf '%s' "$public_html" | grep -F 'name="fullName"'
 
 echo '[2/8] Pandora FMS internal virtual host is reachable from loopback'
 internal_headers=$(docker exec "$container" curl -sSI -H 'Host: pandora.panda.ttp' http://127.0.0.1/)
