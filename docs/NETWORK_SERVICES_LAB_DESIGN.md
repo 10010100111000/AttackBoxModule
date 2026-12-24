@@ -617,6 +617,18 @@ Redis、Memcached、PostgreSQL、LDAP、WebDAV、RADIUS、IRC、Finger、Telnet�
 
 最终日志包含 `FOOTPRINTING_CORE_SERVICE_E2E=PASS`。本次资源快照为约 150.1 MiB / 512 MiB、42 PIDs；这是单次 CI 观察值，不作为所有运行环境的资源保证。
 
+### 2026-12-24 后续复验：SSH 用户密钥与 MariaDB 隧道（CI #267）
+
+本次复验在原 13 项服务 E2E 基线上加入跨服务 SSH 用户密钥链。运行对应代码提交为 `212d86bf4f70ff816f3f44d1413e4b58c229150b`，后续状态文档提交为 `4d022f327b7060cd1147124e1a283c1e3d0c62b0`。
+
+- Docker 目标镜像构建、容器启动和健康检查通过；MariaDB 仅监听目标容器的 `127.0.0.1:3306`。
+- SSH 用户密钥从 SMB 公钥和 rsync 候选私钥归档中完成匹配；错误候选被拒绝，密码认证被拒绝。
+- 攻击端直接访问 TCP/3306 失败；通过 SSH 本地转发后完成 MariaDB 版本、Schema、Column、Flag 和账户权限查询。
+- `PermitOpen` 拒绝转发至未授权的目标端口；隧道退出后，本地转发监听关闭。
+- 最终日志包含 `FOOTPRINTING_CORE_SERVICE_E2E=PASS`。资源快照约 151.9 MiB / 512 MiB、0.07% CPU、45 PIDs。
+
+此结果证明当前分支的服务实现和 E2E 通过，不代表镜像已发布。后续 FTP 匿名写入拒绝验证另行记录，不混入本次验收范围。
+
 ### 验收与发布边界
 
 该结果只证明当前分支镜像和这 13 项协议练习通过 E2E，不代表镜像已发布。Catalog 中 `footprinting` 仍标记为 `unpublished`；未经后续发布流程，不得把本次 CI 通过描述为线上版本已更新。旧的 1.7.0 Flag 清单保留为历史版本，1.8.0 为精简后的活动清单。
@@ -770,6 +782,9 @@ HTB 官方课程目录仍可作为来源参考；官方目录中存在某章节�
 - MariaDB 改为仅监听 `127.0.0.1:3306`，数据库账户授权限定到 `127.0.0.1`；Docker 对外端口声明已移除。
 - SSH 与 MariaDB Challenge 已同步改为跨服务密钥关联、公钥登录和 SSH 本地转发路径；原有数据库 Flag 不变。
 - 代码提交：`68ad0c3`；Docker 归档权限路径修正：`212d86b`。
-- CI #266 在 Docker 构建阶段因归档扩展名不一致失败；已修正。CI #267 正在重新执行完整服务 E2E，当前尚未获得通过结果。
+- CI #266 曾在 Docker 构建阶段因归档扩展名不一致失败；已修正。
+- **CI #267 已通过**（[GitHub Actions #267](https://github.com/10010100111000/AttackBoxModule/actions/runs/51563249512)）：目标镜像构建、容器启动与健康检查、独立攻击端镜像构建，以及全部 13 项服务的协议级 E2E 均通过。
+- 新增链路实际通过：SMB Guest 公钥线索 → rsync 候选私钥匹配（含诱饵拒绝）→ SSH publickey-only 登录 → Loopback-only MariaDB 本地转发 → 数据库查询与权限边界 → `PermitOpen` 未授权目标拒绝 → 隧道关闭后本地监听清理。
+- CI 资源快照：约 151.9 MiB / 512 MiB、0.07% CPU、45 PIDs；仅代表该次运行观测值。
 
-**验收口径：** 只有 CI #267 的目标镜像构建、容器健康检查和完整外部 E2E 全部通过后，才将 SSH/MariaDB 扩展标记为完成。
+**验收状态：SSH/MariaDB 扩展已通过协议级 E2E。** Footprinting 镜像仍为 `unpublished`；CI 通过不代表镜像已经发布。

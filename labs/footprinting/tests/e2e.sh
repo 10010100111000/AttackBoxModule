@@ -52,6 +52,33 @@ curl --fail --silent --show-error "ftp://${HOST}/public/quarterly-report.txt" -o
 grep -Fq "$FTP_FLAG" "$tmp/ftp-quarterly-report.txt"
 echo "PASS FTP: anonymous directory enumeration and public file retrieval"
 
+printf 'unauthorized FTP upload\n' > "$tmp/ftp-write-check.txt"
+python3 - "$HOST" "$tmp/ftp-write-check.txt" <<'PY'
+import ftplib
+import sys
+
+host, source = sys.argv[1:3]
+filename = "unauthorized-upload.txt"
+ftp = ftplib.FTP()
+ftp.connect(host, 21, timeout=5)
+ftp.login()
+ftp.cwd("public")
+if filename in ftp.nlst():
+    raise SystemExit("FTP write-check filename already exists before the test.")
+try:
+    with open(source, "rb") as handle:
+        ftp.storbinary(f"STOR {filename}", handle)
+except ftplib.error_perm as exc:
+    if not str(exc).startswith(("550", "553")):
+        raise SystemExit(f"FTP STOR failed with an unexpected response: {exc}")
+else:
+    raise SystemExit("Anonymous FTP unexpectedly accepted STOR.")
+if filename in ftp.nlst():
+    raise SystemExit("FTP upload-denial test left an unexpected file in the public directory.")
+ftp.quit()
+print("PASS FTP: anonymous STOR denied and public directory unchanged")
+PY
+
 ssh_scan="$(nmap -Pn -n -sV --version-light -p 22 "$HOST")"
 grep -Fq 'OpenSSH' <<<"$ssh_scan"
 ssh_banner="$(nc -w 2 "$HOST" 22 < /dev/null || true)"
