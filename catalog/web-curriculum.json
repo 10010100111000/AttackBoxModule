@@ -487,7 +487,7 @@
       "evidence": "https://github.com/hackthebox/university-ctf-2024/tree/master/web/%5BVery%20Easy%5D%20Armaxis",
       "note": "The original application source and assets have been imported from the public HTB University CTF 2024 source mirror with matching upstream Git blob SHAs. The original two HTTP apps, SQLite database, MailHog flow, reset logic and Markdown parser are retained. TryToPwn-specific domain and Flag adaptation are applied in the Docker image. Runtime build and player E2E are pending; do not treat this Lab as released.",
       "variant_profile": {
-        "technology": "Node.js 22.16.0 (TryToPwn runtime pin), Express, Nunjucks, SQLite, MailHog v1.0.1; upstream application source preserved.",
+        "technology": "Node.js 22.20.0 (TryToPwn runtime pin), Express, Nunjucks, SQLite, MailHog v1.0.1; upstream application source preserved.",
         "initial_discovery": "Two HTTP applications are exposed: the Armaxis main site on TCP 1337 and the dedicated mailbox on TCP 8080. MailHog SMTP and API remain internal.",
         "key_constraint_or_mechanism": "The password-reset handler validates token existence and expiry but does not bind the reset record's user_id to the target email. The Markdown image parser invokes curl for image URLs and embeds the returned bytes as Base64.",
         "attack_path": "Register a normal account -> request a password-reset email -> use its token against the administrator account -> sign in as administrator -> dispatch a Markdown note -> recover the Web Flag from the rendered record.",

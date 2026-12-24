@@ -1,4 +1,4 @@
-FROM node:22.16.0-alpine3.22 AS dependencies
+FROM node:22.20.0-alpine3.22@sha256:dbcedd8aeab47fbc0f4dd4bffa55b7c3c729a707875968d467aaaea42d6225af AS dependencies
 RUN apk add --no-cache python3 make g++ sqlite-dev
 ENV npm_config_build_from_source=true
 WORKDIR /app
@@ -8,7 +8,7 @@ WORKDIR /email
 COPY upstream/web_armaxis/email-app/package.json ./package.json
 RUN npm install --omit=dev --no-audit --no-fund
 
-FROM node:22.16.0-alpine3.22
+FROM node:22.20.0-alpine3.22@sha256:dbcedd8aeab47fbc0f4dd4bffa55b7c3c729a707875968d467aaaea42d6225af
 ENV NODE_ENV=production
 RUN apk add --no-cache supervisor apache2-utils curl ca-certificates libstdc++ sqlite-libs \
     && curl -fsSL https://github.com/mailhog/MailHog/releases/download/v1.0.1/MailHog_linux_amd64 -o /MailHog_linux_amd64 \
