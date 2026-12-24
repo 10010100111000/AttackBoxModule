@@ -30,7 +30,7 @@
 | TLS certificate | CN staging-order.mango.htb; organization Mango Prv Ltd.; email admin@mango.htb | Generate local certificate using corresponding .ttp names; certificate remains a discovery clue |
 | Search Base | Sparse Google-like page; search returns zero results; most links are dead; Analytics is the only useful link | Preserve page and zero-result behavior; do not invent a search backend |
 | Analytics | /analytics.php presents a Flexmonster-style pivot table and pie chart; its remote Connect/Open options are a dead end | Preserve this rabbit hole without adding an unrelated backend or attack path |
-| Login application | PHP `index.php` passes `$_POST` values directly to MongoDB `find()` and iterates the cursor; successful authentication redirects 302 to `/home.php` | Preserve the cursor iteration and last-match session behavior, form POST and under-construction page |
+| Login application | 0xdf's public analysis shows the original PHP query uses `$users->find(array("username"=>$_POST['username'], "password"=>$_POST['password']))`; successful authentication redirects 302 to `/home.php` | Preserve the form POST and `find()` query. The private source does not expose the exact cursor iteration/session-selection loop; the reconstruction iterates the cursor and uses the last matching username as an explicit implementation choice |
 | Composer disclosure | /vendor/composer/installed.json is publicly reachable and reveals MongoDB dependencies | Keep public Composer metadata path and a real MongoDB PHP library |
 | Database | MongoDB Server and Shell 4.0.12; original startup log records `/etc/mongod.conf`, `127.0.0.1:27017`, journaling enabled, and `/var/log/mongodb/mongod.log` | Run genuine MongoDB 4.0.12 bound to loopback with the original config path, journal setting and log path; seed `mango.users` |
 | NoSQL injection | Request arrays are used directly in MongoDB query filters; $ne bypass and $regex extraction are documented | Preserve nested operator values as BSON documents; do not coerce to strings or strip operators |
@@ -81,7 +81,7 @@ Do not describe reconstructed package revisions as original host facts when the 
 
 ## Reconstruction boundaries and unresolved evidence
 
-1. The original PHP source for the staging application and Search Base is not publicly available in the inspected sources. Rebuild observed behavior and page structure; do not claim byte-for-byte source identity.
+1. The original PHP source for the staging application and Search Base is not publicly available in the inspected sources. 0xdf documents the `find()` query shape, but not the exact cursor iteration/session-selection loop. Rebuild observed behavior and page structure; do not claim byte-for-byte source identity.
 2. MongoDB Server and Shell 4.0.12 are directly observed. Exact original PHP patch release, PHP extension version and Composer library set are not established by public writeups; record reconstruction pins without claiming they are original.
 3. Analytics is a documented dead end. Preserve the visible pivot-table/chart route, but do not add a server-side analytics backend.
 4. Do not use a fake MongoDB service, hard-coded login bypass, or test-only credential endpoint. Authentication must query the real local MongoDB collection.
@@ -99,7 +99,7 @@ Do not describe reconstructed package revisions as original host facts when the 
 | HTTPS default and staging-order hosts show Search Base | config/default-ssl.conf; app/searchbase/index.php | tests/smoke.sh | Pending runtime |
 | Search Base returns zero results; Analytics is a spreadsheet/pie-chart dead end | app/searchbase/index.php; app/searchbase/analytics.php; app/searchbase/assets/searchbase.css | Browser/page inspection; tests/smoke.sh checks both routes | Pending runtime; Analytics is a local visual reconstruction, not the original Flexmonster library |
 | Composer metadata publicly identifies MongoDB dependencies | app/staging/composer.json; Composer 2.2.24 build | tests/smoke.sh parses vendor/composer/installed.json and checks mongodb/mongodb 1.5.1 | Pending runtime |
-| Login form uses request values directly in MongoDB filters | app/staging/index.php; database/seed.js; config/mongod.conf | Normal login smoke now; NoSQL operator and regex behavior only after G3.5 | Normal business pending; exploit blocked by gate |
+| Login form uses request values directly in MongoDB filters | app/staging/index.php; database/seed.js; config/mongod.conf | Normal login smoke and NoSQL operator tests; cursor iteration/session selection is a documented reconstruction choice pending runtime review | Normal business pending; exploit blocked by gate |
 | Login success redirects to home.php | app/staging/index.php; app/staging/home.php | tests/normal-business.sh | Pending runtime |
 | Mango and admin credentials and password reuse | database/seed.js; Dockerfile | `tests/player-path.py` performs external regex enumeration, recovers both credentials, then uses the recovered mango password for SSH and admin password for su | Player-path test authored; runtime pending |
 | mango SSH, admin denied SSH, admin available through local su | config/sshd_config; Dockerfile account creation | `tests/player-path.py` verifies external SSH as mango, su to admin, and direct SSH denial for admin | Player-path test authored; runtime pending |
