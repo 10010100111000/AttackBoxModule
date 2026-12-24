@@ -4366,7 +4366,7 @@ SCM 还会把服务登录 SID 和 Local SID（`S-1-2-0`）加入服务进程令�
 
 组托管服务账户（gMSA）与虚拟服务账户也不能混为一谈。gMSA 是 Active Directory 中的域账户对象，可以让多个获授权的 Windows Server 域成员主机以同一个域身份运行服务。gMSA 依赖 Windows Server 2012 或更高版本的 AD DS/KDS 能力；域和林功能级别应满足相应版本要求，并且域内必须建立并复制 KDS 根密钥。域控制器通过 Key Distribution Service（KDS）和根密钥计算 gMSA 的托管密码；授权主机从 AD DS 的 `msDS-ManagedPassword` 属性取得密码材料。密码检索权限由 gMSA 对象上的 `msDS-GroupMSAMembership` 安全描述符控制，PowerShell 的 `PrincipalsAllowedToRetrieveManagedPassword` 参数用于配置获准的计算机账户或安全组。能够通过 LDAP 连接域控制器，并不等于主机自动获准读取该属性。
 
-每台要运行该 gMSA 的主机都必须先安装并验证账户。`Install-ADServiceAccount` 会检查当前计算机是否有资格托管该账户，并准备本地使用所需的状态；`Test-ADServiceAccount` 可验证主机是否能够使用它。配置 Windows 服务时，服务账户名称使用 `DOMAIN\\gmsaName$`，密码字段留空，由系统在服务登录过程中取得托管密码材料。密码轮换默认间隔为 30 天；如果需要自定义间隔，必须在创建 gMSA 时指定，创建后不能直接修改该间隔。检索密码的主机授权与 `SeServiceLogonRight`（作为服务登录）是两种不同的检查：主机即使获准取得密码，服务账户仍须满足服务登录权利和拒绝登录策略。由于服务启动时需要从域控制器取得当前密码材料，服务启动路径还依赖域控制器及必要的目录服务通信可用。
+每台要运行该 gMSA 的主机都必须先安装并验证账户。`Install-ADServiceAccount` 会检查当前计算机是否有资格托管该账户，并准备本地使用所需的状态；`Test-ADServiceAccount` 可验证主机是否能够使用它。配置 Windows 服务时，服务账户名称使用 `DOMAIN\gmsaName$`，密码字段留空，由系统在服务登录过程中取得托管密码材料。密码轮换默认间隔为 30 天；如果需要自定义间隔，必须在创建 gMSA 时指定，创建后不能直接修改该间隔。检索密码的主机授权与 `SeServiceLogonRight`（作为服务登录）是两种不同的检查：主机即使获准取得密码，服务账户仍须满足服务登录权利和拒绝登录策略。由于服务启动时需要从域控制器取得当前密码材料，服务启动路径还依赖域控制器及必要的目录服务通信可用。
 
 服务成功登录后，LSA 为服务建立以 gMSA 为用户身份的登录会话和访问令牌。服务访问本机资源时，仍按该令牌中的 gMSA SID、组成员资格、特权和资源 DACL 执行访问检查；访问远程资源时，则可使用 gMSA 身份执行出站身份验证。获准检索 gMSA 密码的每台主机都是该账户的信任边界：如果其中一台主机被完全控制，攻击者可能滥用该主机取得或使用的 gMSA 凭据，因此不应把不需要运行该服务的计算机加入允许检索密码的主体范围。
 
