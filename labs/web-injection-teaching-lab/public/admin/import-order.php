@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $document->resolveExternals = true;
         $document->substituteEntities = true;
 
-        $loaded = $document->loadXML($xml, LIBXML_NOENT | LIBXML_DTDLOAD | LIBXML_NONET);
+        $loaded = $document->loadXML($xml, LIBXML_NOENT | LIBXML_DTDLOAD);
 
         if (!$loaded) {
             $error = 'The supplier order could not be parsed. Check the XML structure.';
