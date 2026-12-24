@@ -7686,7 +7686,9 @@ Windows 提供两种不同的 RDP 安全模式，以减少远程主机上用户�
 
 #### Remote Credential Guard
 
-Remote Credential Guard 使用 Kerberos，并通过 RDP 身份验证重定向虚拟通道（Remote Desktop Protocol: Authentication Redirection，RDPEAR）将用户凭据的使用过程留在发起连接的客户端设备上。远程桌面会话中的应用程序需要访问其他网络服务时，目标主机通过该虚拟通道向客户端转发 Kerberos 身份验证请求；客户端使用本地持有的用户凭据处理请求，再将认证结果返回目标主机。目标主机仍会取得访问目标服务所需的 Kerberos 服务票据，但不会收到用户的 TGT、密码或长期凭据。会话期间，远程主机可以通过该通道代表用户访问其他网络资源，因此 Remote Credential Guard 防止的是凭据材料交付，而不是禁止远程主机在会话期间使用用户身份。
+Remote Credential Guard 是 RDP 的凭据保护模式，并不替代 Kerberos。RDP 在建立 NLA 时仍使用 CredSSP；但 `TSRequest.authInfo` 中的 `TSCredentials.credType` 为 `6` 时，携带的是 `TSRemoteGuardCreds`，而不是包含用户密码或智能卡凭据的 `TSPasswordCreds` 或 `TSSmartCardCreds`。`TSRemoteGuardCreds` 包含登录凭据和可选的安全包补充凭据，具体格式由相应的认证包定义。
+
+会话期间，远程桌面中的应用程序需要访问其他网络服务时，目标主机通过 RDP 身份验证重定向虚拟通道（Remote Desktop Protocol: Authentication Redirection，RDPEAR）向客户端转发 Kerberos 身份验证请求；客户端使用本地持有的用户凭据处理请求，再将认证结果返回目标主机。目标主机仍会取得访问目标服务所需的 Kerberos 服务票据，但不会收到用户的 TGT、密码或长期凭据。远程主机可以在会话期间通过该通道代表用户访问其他网络资源，因此 Remote Credential Guard 防止的是凭据材料交付，而不是禁止远程主机在会话期间使用用户身份。
 
 这与普通 CredSSP 委派不同：远程主机并没有得到可以在会话结束后继续使用的用户凭据。客户端断开连接后，远程主机不能再通过该通道请求新的 Kerberos 票据。已经建立的会话和资源连接仍有各自的生命周期，不能把断开 RDP 连接理解为远程服务器上的所有访问状态都立即消失。
 
@@ -7729,7 +7731,7 @@ PS> mstsc.exe /RestrictedAdmin
 
 因此，Remote Credential Guard 与 Restricted Admin 不能简单视为同一种功能的两种开关：前者保留用户身份的 Kerberos 单点登录能力，但把票据请求留在客户端；后者不保留用户身份的网络单点登录，而是让远程会话使用目标主机的计算机身份。
 
-相关要求和限制见 [Microsoft：Remote Credential Guard](https://learn.microsoft.com/en-us/windows/security/identity-protection/remote-credential-guard)、[MS-RDPEAR：Authentication Redirection Virtual Channel](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpear/2379443a-7f62-4945-a5ff-8eff15d265ce)、[Microsoft：Restricted Admin 模式与凭据保护](https://learn.microsoft.com/en-us/security-updates/SecurityAdvisories/2016/2871997) 和 [Microsoft：Remote Credential Guard 配置要求](https://learn.microsoft.com/en-us/windows/access-protection/remote-credential-guard)。
+相关要求和限制见 [Microsoft：Remote Credential Guard](https://learn.microsoft.com/en-us/windows/security/identity-protection/remote-credential-guard)、[MS-CSSP：TSCredentials](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/94a1ab00-5500-42fd-8d3d-7a84e6c2cf03)、[MS-CSSP：TSRemoteGuardCreds](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/7ef8229c-44ea-4c1b-867f-00369b882b38)、[MS-RDPEAR：Authentication Redirection Virtual Channel](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpear/2379443a-7f62-4945-a5ff-8eff15d265ce)、[Microsoft：Restricted Admin 模式与凭据保护](https://learn.microsoft.com/en-us/security-updates/SecurityAdvisories/2016/2871997) 和 [Microsoft：Remote Credential Guard 配置要求](https://learn.microsoft.com/en-us/windows/access-protection/remote-credential-guard)。
 
 ### 凭据管理器
 
