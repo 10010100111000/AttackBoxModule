@@ -428,6 +428,35 @@ function lab_recover_catalog_file_operation(string $operationId): bool
     }
 }
 
+function lab_recover_catalog_file_operations_for_product(int $productId): bool
+{
+    if ($productId < 1) {
+        throw new InvalidArgumentException('Product recovery requires a positive product ID.');
+    }
+
+    try {
+        $connection = lab_db('catalog_write');
+        $statement = $connection->prepare(
+            'SELECT operation_id FROM catalog_file_operations
+             WHERE product_id = :product_id
+             ORDER BY created_at, operation_id'
+        );
+        $statement->execute([':product_id' => $productId]);
+
+        foreach ($statement->fetchAll(PDO::FETCH_COLUMN) as $operationId) {
+            if (!lab_recover_catalog_file_operation((string) $operationId)) {
+                error_log('Unable to recover pending catalog file operation for product ' . $productId);
+                return false;
+            }
+        }
+
+        return true;
+    } catch (Throwable $error) {
+        error_log('Product catalog file recovery failed: ' . $error->getMessage());
+        return false;
+    }
+}
+
 function lab_recover_catalog_file_operations(): array
 {
     $startedAt = microtime(true);
