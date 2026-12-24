@@ -4370,11 +4370,20 @@ SCM 还会把服务登录 SID 和 Local SID（`S-1-2-0`）加入服务进程令�
 
 服务成功登录后，LSA 为服务建立以 gMSA 为用户身份的登录会话和访问令牌。服务访问本机资源时，仍按该令牌中的 gMSA SID、组成员资格、特权和资源 DACL 执行访问检查；访问远程资源时，则可使用 gMSA 身份执行出站身份验证。获准检索 gMSA 密码的每台主机都是该账户的信任边界：如果其中一台主机被完全控制，攻击者可能滥用该主机取得或使用的 gMSA 凭据，因此不应把不需要运行该服务的计算机加入允许检索密码的主体范围。
 
-Kerberos 还需要区分入站和出站两个方向。对于客户端连接到该服务的入站认证，服务所使用的 SPN 必须注册在正确的 gMSA 对象上；客户端向 KDC 请求该 SPN 的服务票据，KDC 才能把服务名称映射到正确账户。对于服务访问其他系统的出站认证，服务则以 gMSA 的域身份请求目标服务的票据。SPN 解决“客户端要找哪个服务主体”，`msDS-GroupMSAMembership` 解决“哪台主机能取得 gMSA 密码”，二者不能互相替代。如果创建 gMSA 时指定 `-RestrictToOutboundAuthenticationOnly`，该账户只用于出站身份验证，不能把它当作需要接受入站 Kerberos 服务票据的普通服务账户。Kerberos 正常工作还要求 SPN 注册正确、DNS 名称解析正常、系统时间同步，并且参与系统支持所需的 Kerberos 加密类型。参见 [Microsoft：Manage group Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts)。
+Kerberos 还需要区分入站和出站两个方向。对于客户端连接到该服务的入站认证，服务所使用的 SPN 必须注册在正确的 gMSA 对象上；客户端向 KDC 请求该 SPN 的服务票据，KDC 才能把服务名称映射到正确账户，并使用该账户对应的 Kerberos 密钥保护服务票据。服务端再利用本机可用的托管密钥材料验证票据并建立服务安全上下文。对于服务访问其他系统的出站认证，服务登录会话使用 gMSA 身份完成 Kerberos 初始认证并取得 TGT，随后再向 KDC 请求目标服务的票据。SPN 解决“客户端要找哪个服务主体”，`msDS-GroupMSAMembership` 解决“哪台主机能取得 gMSA 密码”，二者不能互相替代。如果创建 gMSA 时指定 `-RestrictToOutboundAuthenticationOnly`，该账户只用于出站身份验证，不能把它当作需要接受入站 Kerberos 服务票据的普通服务账户。Kerberos 正常工作还要求 SPN 注册正确、DNS 名称解析正常、系统时间同步，并且参与系统支持所需的 Kerberos 加密类型。参见 [Microsoft：Manage group Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts)。
 
 ![gMSA 密码检索、服务登录与 Kerberos 身份验证](./image/diagrams/gmsa-logon-and-kerberos.svg)
 
 *补充示意图：密码检索授权、服务登录、出站身份验证和入站 SPN 解析是相互关联但彼此独立的阶段。*
+
+| 安全边界 | 控制内容 | 关键配置或对象 |
+| --- | --- | --- |
+| 密码检索授权 | 哪些计算机可以取得 gMSA 托管密码 | `msDS-GroupMSAMembership` / `PrincipalsAllowedToRetrieveManagedPassword` |
+| 服务登录 | gMSA 是否允许建立服务登录会话 | `SeServiceLogonRight` / `SeDenyServiceLogonRight` |
+| 入站服务识别 | 客户端请求的服务名称映射到哪个域账户 | 注册在 gMSA 对象上的 SPN |
+| 资源授权 | 服务登录后能访问哪些本机或远程资源 | gMSA SID、组成员资格和目标资源 DACL |
+
+这四项必须分别配置和验证：允许主机检索密码，不等于服务一定能登录；服务能够登录，也不等于客户端能通过 Kerberos 找到正确的 SPN；Kerberos 认证成功，更不代表目标资源会授予访问权。
 
 虚拟服务账户则是本机管理的服务身份，通常借用计算机账户进行网络身份验证。虚拟账户不能像 gMSA 一样作为同一个域主体在多台服务器之间共享；若服务需要在多台主机上使用统一的 Kerberos 服务主体和自动密码管理，gMSA 通常更合适。参见 [Microsoft：Service accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-service-accounts)、[Manage group Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts) 和 [MS-ADTS：msDS-ManagedPassword](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/9cd2fc5e-7305-4fb8-b233-2a60bc3eec68)。
 
