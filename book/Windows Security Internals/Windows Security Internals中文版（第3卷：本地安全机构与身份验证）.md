@@ -4346,9 +4346,9 @@ MINERAL\alice S-1-5-21-1195776225-522706947-2538775957-1110
 
 Windows 还支持虚拟服务账户（Virtual Service Account），名称通常为 `NT SERVICE\<ServiceName>`。它是系统自动管理的本地登录身份，与 `LocalService`、`NetworkService` 这类可由多个服务共用的预定义账户不同。管理员无须为虚拟账户分配或维护密码。
 
-虚拟服务账户的主要安全价值是为服务提供独立的本地登录身份。管理员可以在文件、注册表、命名对象等资源的 ACL 中授予 `NT SERVICE\<ServiceName>` 对应 SID 所需的最小权限，而不必把多个服务都加入同一个宽泛的本地用户组。需要区分两件事：虚拟服务账户是服务的登录账户；服务 SID 类型则决定 SCM 是否把该服务 SID 作为附加组加入服务进程令牌，以及是否将它放入受限 SID 列表。即使服务以 LocalSystem、NetworkService 或域账户登录，SCM 也可以将该服务自己的 SID 加入进程令牌。服务 SID 的存在不意味着服务进程自动获得额外权限，实际访问仍取决于令牌中的 SID 及其属性、受限 SID 检查和资源 DACL。
+虚拟服务账户的主要安全价值是为服务提供独立的本地登录身份。管理员可以在文件、注册表、命名对象等资源的 ACL 中授予 `NT SERVICE\<ServiceName>` 对应 SID 所需的最小权限，而不必把多个服务都加入同一个宽泛的本地用户组。若服务以虚拟服务账户登录，该 SID 就是令牌所代表的用户身份；如果服务改用 LocalSystem、NetworkService 或域账户登录，SCM 仍可以把该服务的 SID 作为附加组加入服务进程令牌。`SERVICE_SID_TYPE` 配置控制的是这项附加服务 SID 的加入方式，而不是服务实际使用哪个账户登录。
 
-虚拟服务账户回答的是「以哪个身份登录」；服务 SID 类型回答的是「SCM 如何把服务身份加入进程令牌」。`SERVICE_SID_TYPE_NONE` 表示不向进程令牌添加该服务 SID；`SERVICE_SID_TYPE_UNRESTRICTED` 将服务 SID 作为启用的组 SID 加入进程令牌，使资源 ACL 可以单独授权该服务；`SERVICE_SID_TYPE_RESTRICTED` 则包含 Unrestricted 的行为，并把该服务 SID 额外加入令牌的 Restricted SID 列表。
+虚拟服务账户回答的是「以哪个账户身份登录」；服务 SID 类型回答的是「SCM 是否把该服务 SID 作为附加组放入进程令牌，以及是否把它列为受限 SID」。这里的 `UNRESTRICTED` 和 `RESTRICTED` 描述的是服务 SID 在令牌中的状态，不是说整个进程令牌因此变成了“无限制”或“受限”令牌。`SERVICE_SID_TYPE_NONE` 不添加附加服务 SID；`SERVICE_SID_TYPE_UNRESTRICTED` 将服务 SID 作为启用的组 SID 加入进程令牌，使资源 ACL 可以单独授权该服务；`SERVICE_SID_TYPE_RESTRICTED` 则包含 Unrestricted 的行为，并把该服务 SID 额外加入令牌的 Restricted SID 列表。若服务本身以 `NT SERVICE\<ServiceName>` 虚拟账户登录，该 SID 仍然作为令牌的用户 SID 存在；`NONE` 只表示 SCM 不再额外注入服务组 SID。
 
 | 服务 SID 类型 | 令牌中的处理方式 | 安全效果 |
 | --- | --- | --- |
