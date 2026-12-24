@@ -240,7 +240,7 @@ function lab_prepare_file_operation(int $productId, array $paths): ?array
     $directory = lab_catalog_operation_directory($operationId);
 
     try {
-        if (is_link($root) || (!is_dir($root) && !mkdir($root, 0700, true) && !is_dir($root))) {
+        if (lab_catalog_path_has_symlink_component($root) || (!is_dir($root) && !mkdir($root, 0700, true) && !is_dir($root))) {
             throw new RuntimeException('Unable to create a safe catalog transaction directory.');
         }
         if (is_link($directory) || !mkdir($directory, 0700)) {
@@ -320,7 +320,7 @@ function lab_catalog_restore_manifest(string $operationId, array $changes): bool
     $directory = lab_catalog_operation_directory($operationId);
     $root = dirname($directory);
 
-    if (is_link($root) || is_link($directory)) {
+    if (lab_catalog_path_has_symlink_component($root) || is_link($directory)) {
         error_log('Catalog recovery rejected a symbolic-link backup directory.');
         return false;
     }
@@ -601,8 +601,8 @@ function lab_recover_catalog_file_operations(): array
     }
 
     $root = LAB_UPLOAD_DIR . '/.transactions';
-    if (is_link($root)) {
-        throw new RuntimeException('Catalog transaction root must not be a symbolic link.');
+    if (lab_catalog_path_has_symlink_component($root)) {
+        throw new RuntimeException('Catalog transaction root must not contain symbolic-link path components.');
     }
     if (file_exists($root) && !is_dir($root)) {
         throw new RuntimeException('Catalog transaction root exists but is not a directory.');
