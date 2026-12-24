@@ -63,9 +63,9 @@
 
 ## Events 命令路径范围
 
-- CVE-2020-13851 的厂商 CVE 索引对应 Pandora FMS 7.44；CoreLabs 公告列出 742/743 Virtual Appliance ISO 为测试包，但该信息不足以把 Events RCE 认定为 HTB 7.0NG.742_FIX_PERL2020 的主利用路径。
-- 原版数据库仍保留 tevent_response ID 1（Ping to host，type command），正常 Events 页面及响应选择器属于产品业务范围；保留它不代表将 Events RCE 纳入本 Lab 的必需攻击链。
-- 当前 Challenge 与主链不依赖 ajax.php?page=include/ajax/events、perform_event_response=10000000 或 target 命令注入。不得用该路径替代原版 File Manager.
+- CVE-2020-13851 是 Pandora FMS Events 功能的命令执行漏洞。厂商当前 CVE 索引把该条目标记为 7.44，但 CoreLabs 原始公告的受测包明确包含 7.0NG.742/743 Virtual Appliance ISO；Rapid7 Metasploit 模块也明确列出 742、743、744。0xdf 的 HTB Pandora 复盘实际在目标上使用该路径。因此不能仅凭厂商索引的版本字段排除 742。
+- 原版数据库保留 tevent_response ID 1（Ping to host，type command），Events 页面和响应选择器属于正常业务。CVE-2020-13851 可由已有 Matt 非管理员 Session 触发，是原题的一条有效 Web RCE 路线。
+- 当前 Lab 同时保留 Events RCE 与管理员 File Manager 两条路线。Events 路线必须使用 Matt Session；File Manager 路线必须先通过 CVE-2021-32099 伪造 admin Session。两条路线都应验证最终 HTTP PHP 执行身份为 Matt。
 
 ## File Manager 主 Web RCE 路径
 
@@ -120,7 +120,7 @@
 | SNMP process MIB 暴露真实 host_check 参数 | PASS | foundation_smoke.sh |
 | Daniel SSH、loopback VHost 隧道、外部访问拒绝 | PASS | foundation_smoke.sh + attack_chain_e2e.sh |
 | CVE-2021-32099 SQLi | PARTIAL | 旧 E2E 只取回已有 Matt Session，没有验证 UNION 伪造 admin Session |
-| CVE-2020-13851 Events RCE | 不作为主链证据 | 厂商 CVE 索引将其标为 7.44；CoreLabs 测试包列表不足以证明它是 HTB 742 主链 |
+| CVE-2020-13851 Events RCE | 有效的原版替代路线 | CoreLabs 受测包含 742/743；Rapid7 模块列出 742/743/744；0xdf 在 HTB Pandora 上实际演示 |
 | mpm-itk 身份、Seccomp、NoNewPrivs 与 SUID 边界 | PASS | Web 上下文失败、普通 SSH Matt 上下文成功 |
 | pandora_backup 重建差异、文件权限与 PATH 行为 | PASS（行为级） | 公开 Ghidra 反编译 + 真实 SUID E2E；不是原始二进制副本 |
 | Flag Manifest、Seed、Challenge 静态一致性 | PASS（旧契约） | flag_consistency.py、challenge_contract_check.py；本次 Tag 与攻击链描述已更新，需重新运行静态检查 |
@@ -136,12 +136,12 @@
 | Matt / admin 身份 | 7Rocky 观察到 Matt Session，但明确需另行伪造 admin Session；HHousen 同样记录 SQLi 登录管理员 | entrypoint.sh：Matt 非管理员；SOURCE-LOCK 记录 profile 1 为权限级别适配 | attack_chain_e2e：Matt Session 无 File Manager 上传权限；admin UNION Session 有权限 | 实现已映射，运行验收待本轮 CI；原机精确 Matt profile ID 未确认 |
 | SQLi 机制 | CVE-2021-32099：chart_generator.php session_id SQLi；UNION 返回三列并伪造 id_usuario|s:5:"admin"; | 官方 Console 7.0NG.742 tarball；attack_chain_e2e / browser_acceptance 使用原路由与序列化值 | File Manager 管理员 ACL 作为外部可见身份验证 | 一致性有原版来源和代码映射；运行验收待本轮 CI |
 | File Manager RCE | Pandora 官方 CVE 索引：CVE-2020-7935，through 7.42，管理员上传 PHP 到可访问目录；7Rocky / HHousen 复盘实际使用该路径 | 官方 Console File Manager、images 目录、mpm-itk Matt | 解析原始上传表单隐藏字段、上传 PHP、HTTP 执行并验证 matt 身份 | 一致性有版本与公开运行证据；新 E2E 待本轮 CI |
-| Events RCE | 厂商索引将 CVE-2020-13851 标为 7.44；CoreLabs 测试包列表不能单独证明 HTB 742 主链 | 产品保留正常 Events 页面与原始响应数据；不作为必需 RCE | 不纳入当前主链 | 不作为当前复刻目标 |
+| Events RCE | CoreLabs 受测包含 742/743；Rapid7 模块明确支持 742/743/744；0xdf 实际在 HTB Pandora 上演示 | 原版 ajax.php Events 响应处理路径；Matt 的非管理员 Session | 用 Matt Session 触发原版 Events 路径，验证命令以 Matt 身份执行 | 有公开版本与实际 HTB 运行证据；修正后 E2E 待验证 |
 | mpm-itk / SUID | 原版 Web shell 与 SSH shell 的 SUID 行为不同；公开 Beyond Root 与 mpm-itk seccomp 源码 | itk.conf、Apache VHost、entrypoint 的 Apache NoNewPrivs 启动方式 | foundation_smoke + SSH Matt 会话 | 一致；旧 CI #178 已验证，当前复用 |
 | User / Root | 原版 User 位于 /home/matt；pandora_backup root-owned SUID，调用 PATH 中 tar | flags/user.txt、flags/root.txt、pandora_backup.c、Dockerfile | 外部 Matt SSH 读取 User；PATH fake tar 从 Root 上下文输出 Root Flag | 实现已映射；修正后完整 E2E 待本轮 CI |
 | Flag / Challenge | 原机 User/Root；Web 为明确教学扩展 | Manifest、seed.sql、Challenge 两份正文 | flag_consistency.py、challenge_contract_check.py、玩家路径 E2E | 当前静态契约已更新；本轮 CI 重新校验 |
 
-**G3.5 复盘结论：原版主链与实现设计已对齐，但完整 E2E 尚未通过。** 原版主链由多个公开 HTB 复盘和厂商版本化 CVE 索引交叉确认；当前实现设计映射为 admin Session forgery -> File Manager upload -> Matt SSH -> SUID PATH。profile 1 是对“Matt 非管理员”事实的明确适配，不声称精确还原未知的原机 profile ID。
+**G3.5 复盘结论：两条原版 Web RCE 路线均有公开证据，但完整 E2E 尚未通过。** 路线 A 为 Matt 非管理员 Session -> CVE-2020-13851 Events RCE；路线 B 为 CVE-2021-32099 伪造 admin Session -> CVE-2020-7935 File Manager 上传。两条路线均以 Matt Web 执行身份汇合，再通过正常 Matt SSH 和 SUID PATH 到达 Root。profile 1 是当前对 Matt 非管理员权限的明确适配，不声称精确还原未知的原机 profile ID。
 
 ### CI #179 结果（2026-12-24）
 
@@ -151,7 +151,7 @@
 - 日志停在 `[4/7] original File Manager form upload and PHP execution`。该脚本仍用 Matt 的 Session 访问 File Manager；本轮已把 Matt 改为非管理员，因此旧测试的身份前提已经失效。这是本次失败的直接断点。
 - `/usr/bin/phantomjs: not found` 是容器日志中同时出现的 Pandora 图表/报表运行时告警；由于流程在旧 E2E 阶段已退出，浏览器验收步骤没有执行，现有证据不足以把 PhantomJS 缺失判定为 CI 的直接失败原因。
 - 当前 browser_acceptance.py 仍是旧版默认登录测试；不能把它描述为已完成默认凭据拒绝和 SQLi 管理员会话验证。
-- 因此 CI #179 不构成修正后主链验收。下一步必须先更新 E2E：单独验证 Matt Session 无 File Manager 上传权限，再通过原版 CVE-2021-32099 UNION 会话伪造取得管理员权限，随后通过原版 File Manager 上传获得 Matt Web 执行上下文。旧 Events RCE 路径不得再作为主链。
+- 因此 CI #179 不构成修正后验收。直接失败原因仍是旧 E2E 用 Matt Session 访问管理员专属 File Manager。下一版 E2E 必须分别验证：Matt Session 可以触发 Events RCE 但不能使用 File Manager；伪造的 admin Session 可以使用 File Manager；两者上传/执行结果均以 Matt 身份运行。之后分别建立正常 Matt SSH 并验证 SUID PATH 提权。
 
 ## 官方发行包差异与当前选择
 
