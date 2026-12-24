@@ -32,25 +32,19 @@ COPY --from=source /src/pandora_server /opt/pandora-source/pandora_server
 COPY --from=source /src/source-versions.txt /opt/pandora-source/source-versions.txt
 COPY src/host_check.c /opt/pandora-build/host_check.c
 COPY src/pandora_backup.c /opt/pandora-build/pandora_backup.c
-RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/sources.list \
+RUN --mount=type=bind,source=vendor/mysql,target=/tmp/mysql-debs,ro \sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/sources.list \
  && sed -i '/security.debian.org/d' /etc/apt/sources.list \
  && printf 'Acquire::Check-Valid-Until "false";\n' > /etc/apt/apt.conf.d/99archive \
  && apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates curl gnupg dirmngr \
- && export GNUPGHOME="$(mktemp -d)" \
- && gpg --batch --keyserver hkps://keyserver.ubuntu.com --recv-keys BCA43417C3B485DD128EC6D4B7B3B788A8D3785C \
- && test "$(gpg --batch --with-colons --fingerprint BCA43417C3B485DD128EC6D4B7B3B788A8D3785C | awk -F: '$1 == "fpr" {print $10; exit}')" = 'BCA43417C3B485DD128EC6D4B7B3B788A8D3785C' \
- && gpg --batch --export BCA43417C3B485DD128EC6D4B7B3B788A8D3785C > /usr/share/keyrings/mysql.gpg \
- && rm -rf "$GNUPGHOME" \
- && echo 'deb [signed-by=/usr/share/keyrings/mysql.gpg] https://repo.mysql.com/apt/debian/ buster mysql-5.7' > /etc/apt/sources.list.d/mysql.list \
- && apt-get update \
- && apt-cache madison mysql-community-server | grep -F "$MYSQL_VERSION" \
+ && apt-get install -y --no-install-recommends ca-certificates curl \
+ && sha256sum -c /tmp/mysql-debs/SHA256SUMS \
+ && for mysql_deb in /tmp/mysql-debs/*.deb; do test "$(dpkg-deb -f "$mysql_deb" Version)" = "$MYSQL_VERSION"; done \
+ && test "$(find /tmp/mysql-debs -maxdepth 1 -type f -name '*.deb' | wc -l)" -eq 3 \
  && printf 'mysql-community-server mysql-community-server/root-pass password\n' | debconf-set-selections \
  && printf 'mysql-community-server mysql-community-server/re-root-pass password\n' | debconf-set-selections \
  && printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
  && chmod 0755 /usr/sbin/policy-rc.d \
- && apt-get install -y --no-install-recommends \
-      mysql-community-server="$MYSQL_VERSION" mysql-community-client="$MYSQL_VERSION" \
+ && apt-get install -y --no-install-recommends /tmp/mysql-debs/*.deb \
       libapache2-mpm-itk openssh-server snmpd snmp tini graphviz fping rrdtool \
       gcc make build-essential sudo curl wget unzip procps iproute2 net-tools \
       libpng-dev libjpeg62-turbo-dev libfreetype6-dev libldap2-dev libsnmp-dev \
@@ -77,7 +71,7 @@ RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/source
  && apt-mark manual $runtime_packages \
  && apt-get purge -y --auto-remove --purge gcc make build-essential libpng-dev libjpeg62-turbo-dev libfreetype6-dev libldap2-dev libsnmp-dev libonig-dev libzip-dev libcurl4-openssl-dev libxml2-dev libgettextpo-dev \
  && apt-get clean \
- && rm -rf /var/lib/mysql/* /var/cache/apt/archives/* /var/lib/apt/lists/* /usr/share/keyrings/mysql.gpg /opt/pandora-build \
+ && rm -rf /var/lib/mysql/* /var/cache/apt/archives/* /var/lib/apt/lists/* /opt/pandora-build \
  && groupadd --gid 1000 matt \
  && useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash matt \
  && groupadd --gid 1001 daniel \

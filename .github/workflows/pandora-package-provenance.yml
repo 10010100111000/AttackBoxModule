@@ -93,13 +93,64 @@ jobs:
           grep -Fq 'GNU GENERAL PUBLIC LICENSE' "$licenses/pandora-server-COPYING.txt"
           grep -Fq 'Version 2' "$licenses/pandora-server-COPYING.txt"
 
+          mysql_dir="$vendor/mysql"
+          keys_dir="$vendor/keys"
+          mkdir -p "$mysql_dir" "$keys_dir"
+          export GNUPGHOME="$(mktemp -d)"
+          gpg --batch --keyserver hkps://keyserver.ubuntu.com --recv-keys BCA43417C3B485DD128EC6D4B7B3B788A8D3785C
+          test "$(gpg --batch --with-colons --fingerprint BCA43417C3B485DD128EC6D4B7B3B788A8D3785C | awk -F: '$1 == "fpr" {print $10; exit}')" = 'BCA43417C3B485DD128EC6D4B7B3B788A8D3785C'
+          gpg --batch --export BCA43417C3B485DD128EC6D4B7B3B788A8D3785C > "$keys_dir/mysql-archive.gpg"
+          rm -rf "$GNUPGHOME"
+          echo 'deb [signed-by='"$keys_dir"'/mysql-archive.gpg] https://repo.mysql.com/apt/debian/ buster mysql-5.7' | sudo tee /etc/apt/sources.list.d/pandora-mysql.list >/dev/null
+          sudo apt-get update
+          apt-cache madison mysql-community-server | grep -F '5.7.42-1debian10'
+          mysql_work="$RUNNER_TEMP/pandora-mysql-packages"
+          mkdir -p "$mysql_work"
+          (
+            cd "$mysql_work"
+            apt-get download \
+              mysql-community-server=5.7.42-1debian10 \
+              mysql-community-client=5.7.42-1debian10 \
+              mysql-client=5.7.42-1debian10
+          )
+          rm -f "$mysql_dir"/*.deb
+          cp "$mysql_work"/*.deb "$mysql_dir/"
+          for mysql_deb in "$mysql_dir"/*.deb; do
+            package_name="$(dpkg-deb -f "$mysql_deb" Package)"
+            package_version="$(dpkg-deb -f "$mysql_deb" Version)"
+            test "$package_version" = '5.7.42-1debian10'
+            size="$(stat -c '%s' "$mysql_deb")"
+            if [ "$size" -ge 100000000 ]; then
+              echo "MySQL package exceeds GitHub's 100 MB single-file limit: $mysql_deb ($size bytes)" >&2
+              exit 1
+            fi
+            printf 'MySQL package: %s %s (%s bytes)\\n' "$package_name" "$package_version" "$size"
+          done
+          (cd "$mysql_dir" && sha256sum *.deb > SHA256SUMS && sha256sum --check SHA256SUMS)
+          mysql_extract="$RUNNER_TEMP/pandora-mysql-extract"
+          rm -rf "$mysql_extract"
+          mkdir -p "$mysql_extract"
+          for mysql_deb in "$mysql_dir"/*.deb; do dpkg-deb -x "$mysql_deb" "$mysql_extract"; done
+          server_copyright="$(find "$mysql_extract" -path '*/usr/share/doc/mysql-community-server/copyright' -type f -print -quit)"
+          client_copyright="$(find "$mysql_extract" -path '*/usr/share/doc/mysql-community-client/copyright' -type f -print -quit)"
+          test -n "$server_copyright"
+          test -n "$client_copyright"
+          cp "$server_copyright" "$licenses/mysql-community-server-copyright.txt"
+          cp "$client_copyright" "$licenses/mysql-community-client-copyright.txt"
+          grep -Fqi 'GNU General Public License' "$licenses/mysql-community-server-copyright.txt"
+          grep -Fqi 'GNU General Public License' "$licenses/mysql-community-client-copyright.txt"
+
           git -C "$GITHUB_WORKSPACE" config user.name 'github-actions[bot]'
           git -C "$GITHUB_WORKSPACE" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git -C "$GITHUB_WORKSPACE" add \
             labs/pandora/vendor/upstream/pandorafms_console-7.0NG.742.tar.gz \
             labs/pandora/vendor/upstream/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz \
             labs/pandora/vendor/licenses/pandora-console-COPYING.txt \
-            labs/pandora/vendor/licenses/pandora-server-COPYING.txt
+            labs/pandora/vendor/licenses/pandora-server-COPYING.txt \
+            labs/pandora/vendor/licenses/mysql-community-server-copyright.txt \
+            labs/pandora/vendor/licenses/mysql-community-client-copyright.txt \
+            labs/pandora/vendor/keys/mysql-archive.gpg \
+            labs/pandora/vendor/mysql/
           if ! git -C "$GITHUB_WORKSPACE" diff --cached --quiet; then
             git -C "$GITHUB_WORKSPACE" commit -m "vendor(pandora): pin official 7.0NG.742 packages"
             git -C "$GITHUB_WORKSPACE" push origin HEAD:refs/heads/lab/htb-pandora

@@ -301,11 +301,11 @@
 
 ## 2026-12-24 上游发行包入库策略
 
-- 两个实际构建输入已固定为仓库内的原始发行包：Console 7.0NG.742 / PC191218 与 Server 7.0NG.742_FIX_PERL2020 / Build 200103。
-- 文件路径、来源 URL、SHA-256 与许可说明见 `labs/pandora/vendor/README.md`；校验清单为 `labs/pandora/vendor/upstream/SHA256SUMS`。
-- `labs/pandora/vendor/licenses/` 保存从两个归档中提取的原始 `COPYING` 文件；归档本身也保持未修改，第三方版权与许可声明随归档保留。
-- `pandora-package-provenance.yml` 负责缺失时的首次下载、哈希校验、许可证提取和入库提交；完成后显式触发 `pandora-foundation.yml`。常规 Docker build 只读取仓库文件。
-- 普通 7.0NG.742 Server 归档仅用于历史对照，不是 Docker 构建输入，因此不额外增加仓库体积。
+- Pandora FMS 的两个实际构建输入固定为仓库内原始发行包：Console 7.0NG.742 / PC191218 与 Server 7.0NG.742_FIX_PERL2020 / Build 200103；MySQL 5.7.42 的 `mysql-community-server`、`mysql-community-client`、`mysql-client` 三个 `.deb` 也固定在仓库内。
+- 文件路径、来源 URL、SHA-256 与许可说明见 `labs/pandora/vendor/README.md`；Pandora 归档清单为 `labs/pandora/vendor/upstream/SHA256SUMS`，MySQL 包清单为 `labs/pandora/vendor/mysql/SHA256SUMS`。
+- `labs/pandora/vendor/licenses/` 保存 Pandora Console / Server 的 GPLv2 `COPYING` 和 MySQL Community 包内的 copyright / license notice；MySQL APT 仓库签名公钥保存在 `labs/pandora/vendor/keys/mysql-archive.gpg`，指纹为 `BCA43417C3B485DD128EC6D4B7B3B788A8D3785C`。
+- `pandora-package-provenance.yml` 负责缺失时从 SourceForge / MySQL APT Repository 首次下载、验证签名元数据与 SHA-256、提取许可证并入库。常规 Docker build 只读取仓库文件；MySQL `.deb` 通过 BuildKit read-only bind mount 安装，不进入最终镜像层。
+- 普通 7.0NG.742 Server 归档仅用于历史对照，不是 Docker 构建输入。MySQL 的系统依赖仍由 Debian Buster archive 提供，不把整个 Debian 依赖闭包复制进 Lab 仓库。
 
 
 ## 2026-12-24 完整验收与离线发行包构建结果
