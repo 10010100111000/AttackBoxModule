@@ -43,13 +43,19 @@ permissions:
 jobs:
   build-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Inspect runner storage and Buildx
+        run: |
+          docker info --format 'Storage driver={{.Driver}} root={{.DockerRootDir}}'
+          df -hT
+          docker buildx version
+
       - name: Build Mango image
-        run: timeout 35m docker build --progress=plain --pull -t mango:smoke -f labs/htb-mango/Dockerfile labs/htb-mango
+        run: timeout 45m docker buildx build --progress=plain --pull --provenance=false --output=type=docker,compression=gzip,compression-level=1,force-compression=true -t mango:smoke -f labs/htb-mango/Dockerfile labs/htb-mango
 
       - name: Record built image size
         run: |
