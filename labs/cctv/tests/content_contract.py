@@ -194,6 +194,10 @@ def main() -> None:
     require("http://127.0.0.1:9081/" in healthcheck and "timeout 8 ffmpeg" in healthcheck and "-f mpjpeg" in healthcheck, "container health decodes a live multipart Motion MJPEG frame")
 
     source = json.loads((LAB / "source-lock.json").read_text(encoding="utf-8"))
+    g35 = source["g35_review"]
+    require(g35["status"] == "BLOCKED" and g35["e2e_authorized"] is False, "G3.5 remains blocked until explicit review completion")
+    workflow = read(".github/workflows/cctv-build-smoke.yml")
+    require("g35_passed" in workflow and "inputs.g35_passed == true" in workflow, "player E2E workflow requires explicit G3.5 approval")
     topology = source["ttp_reconstruction"]["network_topology_adaptation"]
     require(topology["status"] == "accepted_by_user" and topology["target_runtime"] == "one Linux target container and one network namespace", "single-container topology is the approved TTP design")
     require(topology["capture_interface"] == "loopback" and "real TCP" in topology["fidelity_statement"], "single-container adaptation preserves live packet capture")
