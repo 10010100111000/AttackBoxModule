@@ -7882,7 +7882,7 @@ Cipher Text     :
 ```
 
 
-*代码清单 15-16：发送匿名Kerberos AP-REQ消息*
+*代码清单 15-16：匿名状态下 SSPI 封装的 Kerberos 格式化占位输出（非有效线上 AP-REQ）*
 
 代码清单 15-16 展示的是封装层对该状态的表示，不应将其当作线上可验证的 Kerberos `KRB_AP_REQ`。RFC 4120 的 AP-REQ 必须包含票据和认证器；若网络捕获中出现空票据/空认证器的占位数据，应先确认它是否真的被发送，以及具体 SSP 如何处理，不能仅凭格式化输出断言 Kerberos 匿名认证已经成功。Windows 常见的 NULL 会话示例是 NTLM 匿名会话，而不是将空 AP-REQ 当作标准 Kerberos 认证。
 
