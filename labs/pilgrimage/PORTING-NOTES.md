@@ -108,10 +108,20 @@ The E2E root proof is intentionally explicit about what is original and what is 
 - The branch was synchronized with main before this retrospective update, but main has advanced again; see the synchronization snapshot below. Do not claim the image is published until the main-branch release workflow records its immutable tag and digest.
 
 
+## Final release and shared CI regression follow-up (2026-12-24)
+
+- Main integration commit: 9098c2360c5494b3057206f10cf5c179cf642e03.
+- Main Web → User → Root E2E passed, including Flag/Manifest/Challenge consistency and post-exploitation restart health: https://github.com/10010100111000/AttackBoxModule/actions/runs/51469818945.
+- First GHCR release: pilgrimage-v1.0.0, immutable tag pilgrimage-sha-82851a89a162, digest sha256:cae0d35eb4ff2dd51891db51e9349d9b6973c2e64d72f5d7bdc2c332949a028e. Evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/51470227896.
+- A docs-only update to PORTING-NOTES.md was initially misclassified as an image input and caused a redundant v1.0.1 build. Current published version is pilgrimage-v1.0.1, immutable tag pilgrimage-sha-a67823f7d5c7, digest sha256:d4627abbc137e0c62644a1f6be1e055a0a5aa0e94c4d72ae0f03014d43f28cee. Evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/51470992350. v1.0.0 remains in published_image_history.
+- The shared planner now ignores all Markdown files inside Lab directories. A docs-only follow-up on commit ccd582c4968d8aca585e83d5a66bedd868b44cdd selected no Lab builds; both build and record-release were skipped in Actions run 51471601434.
+- The initial main release attempt selected Pilgrimage but skipped the build because the optional migrate-legacy dependency was skipped and the build job inherited the default success() condition. The build condition now explicitly uses always() with needs.plan.result == 'success' and has_labs == 'true'; validate_ci_isolation.rb enforces it.
+- Corrected publication completed in Actions run 51470227896. The image build, main startup/health check, both GHCR tags, release artifact, and Catalog metadata write all succeeded.
+- Workflow Lint passed after the build-condition and Markdown planner guards: https://github.com/10010100111000/AttackBoxModule/actions/runs/51471395045. The later catalog/docs consistency check passed: https://github.com/10010100111000/AttackBoxModule/actions/runs/51471601457.
+
 ### Branch synchronization snapshot
 
 - Pilgrimage implementation merged to main in 9098c2360c5494b3057206f10cf5c179cf642e03.
-- Shared image build-condition fix committed as 82851a89a162e2093a0e71624201e698d30b4641.
-- GHCR release v1.0.0 was followed by a docs-only rebuild v1.0.1 because Markdown documentation was not excluded from the planner. This is now corrected in main; the prior v1.0.0 digest is retained in Catalog history.
-- Current main snapshot at this update: 698b89e156d88b86dbda1ed9a904f19495a7e01b. The lab branch must be fast-forwarded to this main state before further work.
+- Shared image build-condition fix committed as 82851a89a162e2093a0e71624201e698d30b4641; Markdown rebuild isolation fix committed as 698b89e156d88b86dbda1ed9a904f19495a7e01b.
+- Last verified main snapshot before this record update: ccd582c4968d8aca585e83d5a66bedd868b44cdd. Fast-forward the lab branch to current main before any further work.
 - No PR was created; main integration and GHCR publication are complete.
