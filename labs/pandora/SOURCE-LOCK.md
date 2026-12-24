@@ -17,7 +17,8 @@
 | SNMP | SNMPv2c，community 为公开默认值；可读 system、network、process MIB | 使用真实 Net-SNMP snmpd，不能用 HTTP 假接口模拟 |
 | 初始身份 | SNMP 进程参数暴露 host_check 的账户凭据；host_check 使用 Pandora FMS `api.php?op=get&op2=all_agents` 查询并将 CSV 保存到 Daniel 的 `~/.host_check`，同一凭据可用于 SSH | 必须保留真实 API 调用、API-only 用户、loopback API ACL、Daniel 文件归属及可验证的 SSH 密码登录；不得以 HTTP 首页探测代替 |
 | 内部 Web | Apache 的 Pandora VHost 仅对 localhost 可达，ServerName 为原题内部域名 | 必须保持 loopback 访问边界；玩家通过真实 SSH 本地转发访问 |
-| Web 产品 | Pandora FMS Community Console v7.0NG.742，Build PC200122 | 使用真实上游 Pandora FMS 代码与数据库结构 |
+| Web Console | 官方 Pandora FMS 7.0NG.742 Tarball，Build PC191218，SHA-256 `aed9252129e153e60ec421b82d4c7d5e6eadf1b666e2471f38bd84f2cae3e79c` | Docker 构建直接使用官方发行包 |
+| Pandora Server | 官方 7.0NG.742_FIX_PERL2020 Tarball，Build 200103，SHA-256 `e043ce647d2c2137b06f8a2c86bd10d4bf534b0b3269fd320f4a19bd562110fb` | 使用官方 Perl 2020 修复版，不再使用普通 742 Server 包 |
 | PHP / DB 兼容线 | Pandora FMS 官方安装资料将 7.0NG 729–758 对应 PHP 7.2；742 时代的数据库使用 MySQL 5.7 兼容线 | 优先固定 PHP 7.2 与 MySQL 5.7；任何兼容替代都必须记录证据和行为差异 |
 | Web 漏洞一 | CVE-2021-32099：chart_generator.php 的 session_id 进入 PandoraFMS User session 查询，导致会话身份伪造 | 必须使用漏洞修复前的真实上游代码，不得重写一个同名 SQLi 路由 |
 | Web 漏洞二 | CVE-2020-13851：Events 的 `ajax.php?page=include/ajax/events` 请求把 `target` 参数传给命令执行路径 | 必须保留原版 `include/ajax/events.php` 代码和原版 `tevent_response` ID 1；不以文件上传代替事件命令执行 |
@@ -27,15 +28,15 @@
 ## 上游源码锁定
 
 - 上游仓库：https://github.com/pandorafms/pandorafms
-- 漏洞修复前源码 commit：2447514c414d873cfa398f27db76f589926b23d7
+- Git 对照源码 commit：`2447514c414d873cfa398f27db76f589926b23d7`（PC200122）。它是后续 Git 快照，仅用于与官方发行包比较，不再作为 Docker 构建输入。
 - 修复提交：9f9cc9beda4b77aa96636069c8bac5a63a6aadf1
 - 修复提交日期：2020-01-23
 - Perl 2020 Server 修复提交：`70d51413c932a00a30b4de5d1bb26cb8bc3410a3`（2020-01-02，message: `timelocal to strftime`）。它修改 `Core.pm`、`DataServer.pm`、`PluginTools.pm`、`Tools.pm` 四个 Server 文件，将受影响的 `timelocal()` 日期转换替换为 `strftime("%s", ...)`。
 - 已通过 GitHub compare 确认 Perl 修复提交是当前固定源码 `2447514c414d873cfa398f27db76f589926b23d7` 的祖先（ahead_by 189，merge base 即修复提交）；四个文件中所有相关修复行与修复提交一致，且当前四文件不再含 `timelocal(` 调用。因此当前固定 Git Server 源码已经包含 Perl 2020 修复，不需要再手工补丁。
-- Docker source stage 必须验证 Perl 修复提交祖先关系、四个文件的 `strftime("%s", ...)` 标记和无残留 `timelocal(` 调用，防止未来误换回未修复 Server 源码。
-- 这证明的是源码行为等价，不是官方 FIX_PERL2020 RPM/Tarball 的逐字节身份。当前 Server spec 仍显示版本 `7.0NG.742` / release `200122`，官方修复 RPM 名称为 `pandorafms_server-7.0NG.742_FIX_PERL2020-1.noarch.rpm`；包级哈希仍未取得，不能冒称当前自编 Server 与官方 RPM 完全相同。
+- Docker source stage 直接下载并验证官方 Console 742 与 Server FIX_PERL2020 Tarball 的 SHA-256；同时检查 Console build PC191218、Server build 200103、四个 Perl 文件使用 `strftime("%s", ...)` 且不含残留 `timelocal(`。
+- 官方 FIX_PERL2020 Tarball 已下载并通过 SHA-256 复验；当前 Docker 镜像直接使用该官方包，不再以 Git Server 源码推断包级一致性。
 - 修复差异：pandora_console/include/lib/User.php 将 id_session 查询值改为 io_safe_input($data['phpsessionid'])。
-- 固定源码中的 pandora_console/include/config_process.php 标记 v7.0NG.742 / PC200122。
+- 官方 Console Tarball 中 `pandora_console/include/config_process.php` 标记为 v7.0NG.742 / PC191218；Docker 运行时版本检查验证该 build 标记。
 - 固定源码中的 pandora_console/include/chart_generator.php 将 $_REQUEST['session_id'] 传入 PandoraFMS User；User.php 再将其用于 tsessions_php 查询。
 - 固定源码中的 pandora_console/include/db/mysql.php 通过字符串拼接构造 WHERE 条件，确认该参数在修复前没有被安全处理。
 
@@ -45,8 +46,8 @@
 - HTB 页面版本标记为 `v7.0NG.742_FIX_PERL2020`；SourceForge 确实另有官方目录：https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742_FIX_PERL2020/，目录时间为 2020-01-03，包含 Debian_Ubuntu、RHEL_CentOS、SUSE、Windows、Tarball 子目录和 1.6 GB 的 `PandoraFMS7.0NG.742_FIX_PERL2020.iso`。
 - Pandora FMS 官方社区说明 Perl 2020 修复需要单独更新 Server；社区回复给出的 RPM 名为 `pandorafms_server-7.0NG.742_FIX_PERL2020-1.noarch.rpm`。SourceForge FIX_PERL2020/Tarball 目录提供 `pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz`，公开 SHA-256 为 `e043ce647d2c2137b06f8a2c86bd10d4bf534b0b3269fd320f4a19bd562110fb`。因此不能把 Perl 修复误认为 Console 代码变化，也不能把原始 742 Server tarball 当成修复包。
 - 官方社区同时说明 Server、Console 与数据库 MR 是三个独立组件；迁移数据库时需要匹配并执行对应 MR，不能只替换 Console 或只导入旧版 SQL。
-- 当前固定 Git 源码 commit `2447514c414d873cfa398f27db76f589926b23d7` 创建于 2020-01-23，Console 标记为 v7.0NG.742 / PC200122，且漏洞代码仍符合 CVE-2021-32099 与 CVE-2020-13851 的原版路径。该提交时间晚于 FIX_PERL2020 目录时间，但尚未取得 FIX_PERL2020 Tarball 的可核验 SHA-256，故只能确认版本标记和漏洞行为，不宣称与 HTB 原包逐字节相同。
-- 本 Lab 暂继续使用上述固定 Git commit 作为 Console/Server 可审计源码；后续若取得 FIX_PERL2020 官方 Tarball/RPM，应逐文件比较后再决定是否替换。不得退回 2019-12-18 的旧 Server tarball 来冒充 Perl 修复版。
+- 官方包与 Git 对照结果：Console 的 `User.php`、File Manager 页面、`load_session.php` 与 Git 快照一致；`chart_generator.php` 差异仅为前端脚本引用；Events AJAX 的 severity/SSH port 处理有差异，但 `system()` 命令执行路径保留；File Manager handler 的 MIME fallback / download link 有差异，上传逻辑保留。数据库 schema 的差异包括 Git 快照额外增加 `tserver.port`、`tgroup.id_group_map`，以及 `tevent_filter.severity` 类型不同；`pandoradb_data.sql` 有一条 `custom_module_units` 数据差异。
+- 当前 Docker 构建使用官方 Console PC191218 与 Server FIX_PERL2020 PC200103 Tarball；Git commit `2447514...` 仅保留为比较参考。Server FIX 包与 Git 快照的 Perl 修复逻辑一致（Core.pm 仅空行差异，DataServer.pm / Tools.pm 相同，PluginTools.pm 有 build metadata 差异，installer 版本字段不同）；普通 Server 与 FIX_PERL2020 Server 包之间共有 14 个文件差异。不得退回普通 742 Server Tarball 冒充修复版。
 
 ## 必须保留的身份与服务边界
 
@@ -101,15 +102,15 @@
 
 ## G3.5 验收状态（2026-12-24）
 
-<badge>CI #175 PASS</badge>
+<badge>CI #178 PASS</badge>
 
-最新完整验收提交：`3a84f5c2c7b1a8af00625f5f7b447c467462b021`
+最新完整验收提交：`4dcc1209029a29a20287c55bffe941b34077e586`
 
-CI：[Pandora foundation #172](https://github.com/10010100111000/AttackBoxModule/actions/runs/51511904628)
+CI：[Pandora foundation #172](https://github.com/10010100111000/AttackBoxModule/actions/runs/51515941390)
 
 | 验收项 | 状态 | 证据 / 限制 |
 |---|---|---|
-| 固定上游源码树、版本标记、PHP/DB 兼容性 | PASS | component_versions.sh；固定 Console commit、PHP 7.2.34、MySQL 5.7.42 |
+| 官方发行包源码、版本标记、PHP/DB 兼容性 | PASS | 官方 Console PC191218 + Server FIX_PERL2020 PC200103；Dockerfile 校验包哈希，component_versions.sh 校验来源清单；PHP 7.2.34、MySQL 5.7.42 |
 | 官方 7.0NG.742 Console / Server 发行包哈希 | PASS | Provenance workflow #1：三个官方 tarball SHA-256 全部匹配；artifact 17737903403 |
 | Console 登录、Agent、Event、Report 业务流程 | PASS | browser_acceptance.py |
 | Admin / File Manager 实际上传与 PHP 执行 | PASS | CI #175：Matt 会话访问原版页面、解析实际表单隐藏字段、上传 PHP 探针、验证 images 路径与 matt:matt 属主，并通过 HTTP 执行 |
@@ -120,18 +121,18 @@ CI：[Pandora foundation #172](https://github.com/10010100111000/AttackBoxModule
 | mpm-itk 身份、Seccomp、NoNewPrivs 与 SUID 边界 | PASS | Web 上下文失败、普通 SSH Matt 上下文成功 |
 | pandora_backup 重建差异、文件权限与 PATH 行为 | PASS（行为级） | 公开 Ghidra 反编译 + 真实 SUID E2E；不是原始二进制副本 |
 | User / Root Flag、Manifest、Seed、Challenge 一致性 | PASS | flag_consistency.py、challenge_contract_check.py、foundation_smoke.sh |
-| Docker 重启后的 MySQL、服务与数据持久性 | PASS | CI #172；清理失效 MySQL PID/Socket 后重新启动成功 |
+| Docker 重启后的 MySQL、服务与数据持久性 | PASS | CI #172 / #178；清理失效 MySQL PID/Socket 后重新启动成功 |
 | PHP Session 空记录清理行为 | PASS | CI #174：遵循上游 `load_session.php` 删除 `data IS NULL` 的行为，验证 Matt 与 Daniel 持久基准记录 |
 
 ### G3.5 结论
 
 - 主攻击链已具备完整 E2E 证据：SNMP → Daniel SSH → loopback Console → CVE-2021-32099 → Matt Session → CVE-2020-13851 → Matt SSH → SUID PATH → Root Flag。
-- CI #169 首次跑通主链；CI #171 发现容器重启后的 MySQL 残留 PID/Socket 问题；CI #172 修复后重新通过主链、浏览器业务与重启持久性验收。
+- CI #169 首次跑通主链；CI #171 发现容器重启后的 MySQL 残留 PID/Socket 问题；CI #172 修复后重新通过主链、浏览器业务与重启持久性验收；CI #178 切换官方 Console / FIX_PERL2020 Server Tarball 后再次通过。
 - CI #173 没有进入攻击链阶段：基础 Smoke Test 把初始 53 条 Session 快照错误地当成应用启动后的持久行数。上游 `load_session.php` 会主动删除 `data IS NULL` 的空会话；当前测试已改为检查持久的 Matt / Daniel 基准记录，不再要求空会话保留。CI #174 已通过修正后的 Session 验收。
 - File Manager 是原版可用的替代 Web RCE 路径；CI #175 已独立验证原版表单上传、文件属主 matt:matt 与 PHP HTTP 执行。它是替代路径，不替代 Events 主链。
 - File Repository 是另一个独立功能；当前不属于 TryToPwn 主链验收范围。
-- 官方 SourceForge Console、普通 Server 与 FIX_PERL2020 Server 三个 tarball 已由独立 GitHub Actions provenance workflow #1 实际下载并重新计算 SHA-256，三份均匹配 SourceForge 公布值。校验清单与包内文件列表已上传为 artifact 17737903403。当前镜像仍从固定上游 Git commit 构建，因此官方包完整性已验证，但 Git 源码树与 tarball 的逐文件一致性仍需比较。
-- 因此：CI #175 证明基础镜像、主攻击链、File Manager 替代路径、浏览器业务与 Docker 重启持久性验收通过；官方 tarball 与固定 Git commit 的逐文件差异、HTB 定制二进制的字节级一致性仍是剩余工作。
+- 官方 SourceForge Console、普通 Server 与 FIX_PERL2020 Server 三个 tarball 已由独立 provenance workflow 实际下载并重新计算 SHA-256，三份均匹配官方公布值；Dockerfile 现直接使用 Console PC191218 与 Server FIX_PERL2020 PC200103，并在构建时再次校验哈希。
+- 因此：CI #178 证明基础镜像、官方发行包构建、主攻击链、File Manager 替代路径、浏览器业务与 Docker 重启持久性验收通过。Git 快照与官方 tarball 的差异已分类；HTB 定制 host_check / pandora_backup 的原始二进制字节级一致性仍未证明。
 ## 官方发行包差异与当前选择
 
 - 已确认 HTB 使用的版本后缀 `FIX_PERL2020` 对应 SourceForge 独立官方发行目录，不是普通 `742` 目录的同一组文件。
