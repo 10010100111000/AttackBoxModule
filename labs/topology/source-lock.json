@@ -111,6 +111,12 @@
       "commit": "31ace4cdd16ee1246ac51e4f5441074a574cb86e",
       "path": "writeups/hackthebox/easy/topology.md",
       "use": "Original /opt directory listing records the gnuplot directory mtime as Jun 6 08:14; supports that stock plot files predate the five-hour cleanup exclusion window."
+    },
+    {
+      "repository": "Propnomicon",
+      "commit": "2008-12-02",
+      "path": "miskatonic-university-seal-redux.html",
+      "use": "The seal shown in the original Topology homepage screenshot closely matches this published Miskatonic seal. The author identifies CC BY-NC-SA 3.0 Unported terms; it is not redistributed because commercial-use compatibility for TryToPwn is unconfirmed."
     }
   ],
   "observed_services": {
@@ -147,9 +153,9 @@
     "The original equationtest.tex is copied verbatim from the public machine dump, including its blank lines and exact source bytes.",
     "The main page's four Software Projects descriptions use the exact wording visible in the captured original homepage source excerpt. The welcome text, staff credentials/roles, office hours, email and phone are taken from the public screenshot transcription. The HTML and layout remain reconstructed because the original 6,767-byte index.html has not been recovered.",
     "The original dev site's script.js is an exact match for Cleanfolio Minimal, and its styles.css/script.js/LICENSE sizes match the observed target listing. The dev vhost now uses the upstream CSS and JS and carries the upstream MIT license. Its index.html content is reconstructed around the confirmed user identity, role and project descriptions because the modified target-specific HTML was not found.",
-    "The original getdata.sh immutable filesystem attribute is not reproduced by TTP's current target runtime: worker/node/targets/engine.go creates target containers without HostConfig.CapAdd, and Docker's default capability set omits CAP_LINUX_IMMUTABLE. The best-effort Dockerfile and entrypoint chattr attempts therefore cannot set FS_IMMUTABLE_FL in the current platform. This is a capability-policy issue, not evidence that the backing filesystem rejects FS_IOC_SETFLAGS.",
-    "Do not grant CAP_LINUX_IMMUTABLE globally for one lab. The attribute is a known fidelity difference outside the intended Web-to-User-to-Root chain; revisit only if TTP adds an explicit per-target capability policy. The entrypoint retry is useful only when a deployment explicitly grants CAP_LINUX_IMMUTABLE and the filesystem supports the flag.",
-    "Engineering CI inspects CapEff before interpreting lsattr. It reports CAPABILITY_NOT_GRANTED when capability bit 9 is absent, and probes a temporary file only when the capability is present; it no longer labels a missing immutable bit as UNSUPPORTED_BY_STORAGE.",
+    "The original getdata.sh immutable filesystem attribute cannot be set in TTP's current target runtime because target containers lack CAP_LINUX_IMMUTABLE. The Dockerfile and entrypoint retain a best-effort chattr +i attempt; when it fails they apply a sticky-bit fallback (directory mode 1733) so vdaisley can still create .plt files but cannot unlink or replace root-owned getdata.sh. This is behaviorally equivalent for the player path but not byte-for-byte identical to the original FS_IMMUTABLE_FL attribute.",
+    "Do not grant CAP_LINUX_IMMUTABLE globally for one lab. If TTP later adds per-target capability policy, the exact FS_IMMUTABLE_FL attribute can be restored for this lab and the sticky fallback removed.",
+    "Engineering CI accepts either the original immutable attribute with directory mode 733 or the sticky-directory fallback with mode 1733. It verifies that vdaisley cannot remove getdata.sh in either mode while retaining write access to /opt/gnuplot.",
     "The 0xdf public writeup confirms the original /opt/gnuplot/netdata.dat contained 60 rows, but only its first 10 rows are published. The reconstructed netdata.dat preserves those 10 observed rows; the remaining 50 original values are unavailable and are not fabricated.",
     "The current loaddata.dat contains 10 seed values to reproduce a non-empty load graph. No public source found in the captured materials exposes the original loaddata.dat contents, so these values are a visual reconstruction rather than a byte-for-byte copy.",
     "The original Nmap service fingerprint reports OpenSSH 8.2p1 Ubuntu 4ubuntu0.7. The Docker build now installs openssh-server, openssh-client and openssh-sftp-server at 1:8.2p1-4ubuntu0.7 from the Ubuntu archive snapshot 20230610T000000Z, rather than silently taking the current focal security package. Engineering CI asserts the exact server and client package versions. Other Ubuntu packages are not yet fully snapshot-pinned.",

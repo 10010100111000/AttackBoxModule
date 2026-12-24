@@ -26,6 +26,13 @@ assert b"Vajramani Daisley, PhD" in page
 assert b"Derek Abrahams, BEng" in page
 assert all(name in page for name in (b"PHPMyRefDB", b"TopoMisk", b"PlotoTopo", b"LaTeX Equation Generator"))
 assert b"latex.topology.ttp/equation.php" in page
+assert b"/css/w3.css" in page
+assert all(name in page for name in (b"Knot invariants", b"Braid theory", b"Manifold decomposition", b"Three-Manifolds", b"University departments", b"Biology", b"Chemistry", b"Publications (2020 - now)"))
+assert b"/assets/site.css" not in page
+
+status, headers, w3css = get("/css/w3.css", "topology.ttp")
+assert status == 200 and headers.get("Content-Type", "").startswith("text/css")
+assert len(w3css) == 23427 and b"W3.CSS 4.15" in w3css
 
 status, _, listing = get("/", "latex.topology.ttp")
 assert status == 200 and b"Index of /" in listing

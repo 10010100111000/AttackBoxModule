@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 umask 027
-if command -v chattr >/dev/null 2>&1; then chattr +i /opt/gnuplot/getdata.sh 2>/dev/null || true; fi
+if command -v chattr >/dev/null 2>&1 && chattr +i /opt/gnuplot/getdata.sh 2>/dev/null; then chmod 0733 /opt/gnuplot; else chmod 1733 /opt/gnuplot; fi
 test -s /home/vdaisley/user.txt
 test -s /root/root.txt
 ssh-keygen -A >/dev/null 2>&1

@@ -65,7 +65,7 @@ RUN set -eux; chmod 0755 /usr/local/bin/build-topology-latex-demo; \
     gnuplot /opt/gnuplot/loadplot.plt; \
     chmod 0644 /var/www/stats/files/load.png /var/www/stats/files/network.png; \
     test -s /var/www/stats/files/load.png; \
-    if command -v chattr >/dev/null 2>&1; then chattr +i /opt/gnuplot/getdata.sh 2>/dev/null || true; fi
+    if command -v chattr >/dev/null 2>&1 && chattr +i /opt/gnuplot/getdata.sh 2>/dev/null; then chmod 0733 /opt/gnuplot; else chmod 1733 /opt/gnuplot; fi
 
 EXPOSE 22 80
 HEALTHCHECK --interval=20s --timeout=8s --start-period=90s --retries=5 CMD ["/usr/local/bin/topology-healthcheck"]
