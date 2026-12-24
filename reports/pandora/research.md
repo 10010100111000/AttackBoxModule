@@ -46,11 +46,12 @@
 - DB seed：至少包含多台 Agent、不同状态 Module、历史数据、Event、Report、用户与权限关系；所有导航项必须有真实页面或明确权限状态，不能出现意外 404/500/空白页。
 - 不运行多目标主机；所有服务和数据库都在单一容器边界内。
 
-## 5. Challenge 设计草案
+## 5. Challenge 设计与实现
 
-- pandora-web：Web Security。独立从初始目标开始；服务发现与内部 VHost 发现是本题入口的一部分。完成 SNMP/SSH 隧道后，验证 Pandora FMS SQLi 会话身份边界并取得 Web Flag。
-- pandora：Linux Privilege Escalation。独立从全新目标开始，包含前置 SNMP/SSH、管理员 SQLi 会话伪造、原版 File Manager 上传和 Matt SSH 路径，随后利用真实 SUID/PATH 边界取得 Root Flag。
+- `challenges/pandora-web/Pandora FMS 内部控制台.md`：Web Security，独立从初始目标开始；服务发现与内部 VHost 发现是本题入口的一部分。完成 SNMP/SSH 隧道后，验证 Pandora FMS SQLi 会话身份边界并取得 Web Flag。
+- `challenges/pandora/Pandora 从监控服务到 Root.md`：Linux Privilege Escalation，独立从全新目标开始，包含前置 SNMP/SSH、会话身份边界、原版 File Manager 上传与 Matt SSH 路径，随后利用真实 SUID/PATH 边界取得 Root Flag。
 - 原机 User/Root 两枚 Flag 保持不变；TTP 在真实 `tevento.evento` 维护记录中增加一枚明确披露的 Web 教学 Flag。综合 Challenge 累计验证 Web、User、Root 三枚 Flag。
+- 两份 Challenge 的 Flag、Frontmatter、受控 Tags、独立 Web Flag 与累计 Flag Quiz 契约已由 `challenge_contract_check.py` 验证，并随 Foundation CI #51600532788 通过。
 - 不创建 Writeup，除非用户后续明确要求。
 
 ## 6. 当前实现状态与验收结论
