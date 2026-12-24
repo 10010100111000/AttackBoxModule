@@ -36,7 +36,7 @@ async function visitReport(url, adminEmail, adminPassword) {
 
     console.log('[blackout-ops-bot] reviewing evidence:', target.href);
     await page.goto(target.href, { waitUntil: 'domcontentloaded', timeout: 15000 });
-    await page.waitForTimeout(12000);
+    await new Promise((resolve) => setTimeout(resolve, 12000));
     return true;
   } finally {
     await browser.close().catch(() => {});
