@@ -27,7 +27,7 @@ CHALLENGES = {
         "category": "Linux Fundamentals",
         "level": "easy",
         "tags": ["PCAP Analysis", "Credential Reuse", "SQLi", "Password Cracking", "SSH"],
-        "answers": ["opensesame", "sa_mark", FLAGS["user"]],
+        "answers": ["password1", "sa_mark", FLAGS["user"]],
         "flag_answers": [FLAGS["user"]],
     },
     "challenges/cctv/Control Room.md": {
@@ -121,7 +121,7 @@ def main() -> None:
 
     seed_sql = read("labs/cctv/scripts/seed-zone-minder.sql")
     require("$2y$10$t5z8uIT.n9uCdHCNidcLf.39T1Ui9nrlCkdXrzJMnJgkTiAvRUM6m" in seed_sql, "original admin hash")
-    require("$2y$10$prZGnazejKcuTv5bKNexXOgLyQaok0hq07LW7AJ/QNqZolbXKfFG." in seed_sql, "original mark hash")
+    require("$2y$10$p2Jdv7dSPbPertKqT.yLN.UR3TiRvvVj4I6moa9AFUyFenRr3/0cG" in seed_sql, "original mark hash")
     require("$2y$10$cmytVWFRnt1XfqsItsJRVe/ApxWxcIFQcURnm5N.rhlULwM0jrtbm" in seed_sql, "original superadmin hash")
     require(FLAGS["web"] in seed_sql, "Web Flag database seed")
     require("Archived maintenance review" in seed_sql and "Migration Review" in seed_sql, "archived and visible event fixtures")
@@ -145,6 +145,7 @@ def main() -> None:
     zm_sqli_test = read("labs/cctv/tests/zoneminder-sqli-smoke.py")
     require("ZMSESSID" in zm_sqli_test and "removetag" in zm_sqli_test and "SLEEP(2)" in zm_sqli_test, "live CVE-2024-51482 SQL injection test")
     require("0 UNION SELECT 1,2,3,4" in zm_sqli_test and "Event_Data" in zm_sqli_test and FLAGS["web"] in zm_sqli_test, "live boolean SQLi extraction of the Web Flag")
+    require("hash_expression = " in zm_sqli_test and "ASCII(SUBSTRING" in zm_sqli_test and "MARK_BCRYPT_HASH=" in zm_sqli_test, "authenticated SQLi extracts mark bcrypt hash through the boolean oracle")
     require('"Host": "cctv.ttp"' in zm_sqli_test and "login_status" in zm_sqli_test and "body_excerpt" in zm_sqli_test, "ZoneMinder login host and failure diagnostics")
     motioneye_test = read("labs/cctv/tests/motioneye-cve-smoke.py")
     require("compute_signature" in motioneye_test and "image_file_name" in motioneye_test and "/config/0/set/" in motioneye_test and "/snapshot/" in motioneye_test and "cctv-cve-2025-60787" in motioneye_test, "live CVE-2025-60787 root command-injection test")
