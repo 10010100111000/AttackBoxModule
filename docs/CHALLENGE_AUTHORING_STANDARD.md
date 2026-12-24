@@ -19,9 +19,9 @@
 - `level`：`easy`、`medium` 或 `hard`。
 - `lab`：实际绑定的 Lab slug。
 - `summary`：卡片简介，真实对应题目背景，不泄露技术路径；平台最多 500 字。
-- `tags`：必填 1–8 个，每个 1–32 字符；采用 [CHALLENGE_TAXONOMY.md](CHALLENGE_TAXONOMY.md) 中的规范名称，按真实考点填写。
+- `tags`：必填 1–8 个，每个 1–32 字符；采用 [CHALLENGE_TAXONOMY.md](CHALLENGE_TAXONOMY.md) 中的规范名称，按真实考点填写。Category 是大分类，Tag 是更细的实际考点；`Web Security` 是 Category，不使用单独的 `Web` Tag。
 
-YAML 不添加平台不认识的自定义字段。Challenge 显示名称来自文件名，不添加顶层 `title`。
+YAML 不添加平台不认识的自定义字段。Challenge 显示名称来自文件名，不添加顶层 `title`。文件名可以是有辨识度的英文或中文，不要求中文文件名；玩家可见正文和 Quiz 文案的语言要求以 `CHALLENGE_AUTHORING.md` 为准。
 
 ## Quiz 固定约定
 

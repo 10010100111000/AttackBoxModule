@@ -6,7 +6,9 @@
 
 ## 设计原则
 
-主分类描述用户想学习的主要方向或能力目标，不单纯描述靶机操作系统、某个组件或单一漏洞。用户先通过主分类找到学习方向，再用与真实考核相匹配的 Tag 缩小范围。
+主分类（Category）描述用户想学习的较大方向或能力目标；Tag 则进一步细分到本题实际考核的漏洞、权限机制、协议或技能点。用户先通过主分类找到学习方向，再用更具体的 Tag 缩小范围。**Category 与 Tag 是两个层级，不可互相替代。**
+
+例如，`Web Security` 是 Category，不是 Tag；Web 题不能只贴一个泛化的 `Web` Tag。应根据真实考点选择 `SQLi`、`Path Traversal`、`SSTI`、`SSRF`、`File Upload` 等细分标签。Linux Privilege Escalation 题则可使用 `SUID`、`Sudo`、`Capabilities` 等实际机制 Tag。
 
 - 每个 Challenge 只设置一个主分类。
 - 同一个 Lab 可以被多个 Challenge 复用；不同 Challenge 有各自唯一的 Challenge slug、可自由命名的显示名称和主分类，通过同一个 YAML `lab` 字段共享靶机。**Flag 也可以复用**，不要求每道 Challenge 都有独立 Flag。
@@ -36,7 +38,7 @@
 
 ## Tag 规范：以筛选质量为准
 
-**一句话原则：Web Tag 用业内公认的漏洞类型名，统一为一套固定显示名称；SQLi 就叫 `SQLi`，XSS 就叫 `XSS`。** 不把同一种漏洞拆成多个玩家筛选项，不用 AI 自创的“Browser Security”“Cookie Security”“Browser Automation”之类模糊标签替代具体漏洞。
+**Web Security 是大分类，不是一个 Tag。** Web Security 分类下的 Tag 应使用业内公认的具体漏洞类型或确实独立考核的技术主题，统一为一套固定显示名称；例如 SQLi 就叫 `SQLi`，XSS 就叫 `XSS`，不使用单独的 `Web` Tag。 不把同一种漏洞拆成多个玩家筛选项，不用 AI 自创的“Browser Security”“Cookie Security”“Browser Automation”之类模糊标签替代具体漏洞。
 
 ### 标准来源与边界
 
@@ -45,7 +47,7 @@
 - **说明**：下表是 **trytopwn 为稳定筛选而选定的显示名称**，参考行业标准术语，并非宣称 OWASP 或 PortSwigger 官方强制采用 `SQLi`、`NoSQLi` 等缩写。
 - Web 题目优先选择下面的**漏洞类别/可独立练习的技术类别**；Linux、Windows、AD 题目依照本节非 Web 规范。未来确有新类型，可依据官方或广泛接受的名称扩展，但**不得由 AI 自由起新词**。
 
-### Web Tag 规范名称（新 Challenge 按此写）
+### Web Security 分类下的细分 Tag 规范名称（新 Challenge 按此写）
 
 | 唯一显示 Tag | 行业对应的漏洞或训练主题 | 不再另建的同义/细分 Tag |
 |---|---|---|
