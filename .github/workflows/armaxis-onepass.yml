@@ -48,8 +48,48 @@ jobs:
           exit 1
       - name: Verify original normal business flow externally
         run: python3 labs/armaxis/tests/e2e.py
+      - name: Start an independent second target instance
+        run: docker run --detach --name armaxis-smoke-b -p 127.0.0.1:2337:1337 -p 127.0.0.1:28080:8080 armaxis:smoke
+      - name: Wait for the second target and check isolation
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 40); do
+            status=$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{end}}' armaxis-smoke-b)
+            if [[ "$status" == "healthy" ]]; then
+              break
+            fi
+            sleep 3
+          done
+          test "$(docker inspect -f '{{.State.Health.Status}}' armaxis-smoke-b)" = healthy
+          python3 labs/armaxis/tests/instance_isolation.py
+          secret_a="$(docker exec armaxis-smoke sha256sum /email/password.txt | cut -d' ' -f1)"
+          secret_b="$(docker exec armaxis-smoke-b sha256sum /email/password.txt | cut -d' ' -f1)"
+          test "$secret_a" != "$secret_b"
+          test "$(docker exec armaxis-smoke stat -c '%a' /flag.txt)" = 400
+          test "$(docker exec armaxis-smoke-b stat -c '%a' /flag.txt)" = 400
+          echo "PASS: distinct inbox credentials, SQLite isolation and protected Flag files"
+      - name: Restart first target and verify account persistence
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker restart armaxis-smoke
+          for i in $(seq 1 40); do
+            status=$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{end}}' armaxis-smoke)
+            if [[ "$status" == "healthy" ]]; then
+              break
+            fi
+            sleep 3
+          done
+          test "$(docker inspect -f '{{.State.Health.Status}}' armaxis-smoke)" = healthy
+          code="$(curl -sS -o /tmp/armaxis-login-result -w '%{http_code}' -H 'Content-Type: application/json' -d '{"email":"isolation-check@armaxis.ttp","password":"unique-to-first"}' http://127.0.0.1:1337/login)"
+          test "$code" = 200
+          curl -fsS http://127.0.0.1:8080/ > /dev/null
+          echo "PASS: restart preserves user database; both Web apps and mailbox available"
       - name: Collect service logs
         if: always()
         run: |
           docker logs armaxis-smoke 2>&1 || true
+          docker logs armaxis-smoke-b 2>&1 || true
+          docker rm -f armaxis-smoke-b 2>/dev/null || true
           docker rm -f armaxis-smoke 2>/dev/null || true
