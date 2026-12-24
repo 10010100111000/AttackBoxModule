@@ -235,9 +235,10 @@
       },
       "mark": {
         "username": "mark",
-        "password": "opensesame",
-        "bcrypt": "$2y$10$prZGnazejKcuTv5bKNexXOgLyQaok0hq07LW7AJ/QNqZolbXKfFG.",
-        "source": "public HTB CCTV database dump"
+        "password": "password1",
+        "bcrypt": "$2y$10$p2Jdv7dSPbPertKqT.yLN.UR3TiRvvVj4I6moa9AFUyFenRr3/0cG",
+        "source": "TTP teaching adaptation: password1 is selected from the pinned SecLists RockYou-10 list; the original HTB CCTV password was opensesame.",
+        "original_password": "opensesame"
       },
       "superadmin": {
         "username": "superadmin",
@@ -318,7 +319,7 @@
         "route": "mark captures sa_mark's plaintext maintenance password from live loopback traffic, then reuses it with the default motionEye admin username to exercise CVE-2025-60787.",
         "admin_password_storage": "SHA1(password)",
         "sha1_of_sa_mark_password": "989c5a8ee87a0e9521ec81a79187d162109282f0",
-        "test": "CI verifies the mark SSH account can read the maintenance log, captures the live loopback AUTH exchange with tcpdump as mark, recovers the sa_mark password from the packet payload, authenticates as sa_mark and reads the User Flag, and checks that SSH local forwarding reaches the loopback-only motionEye UI. The captured password is passed to the motionEye CVE test, which derives the SHA1 API signing key from it. Root command execution is verified by a root-owned marker."
+        "test": "CI extracts mark's bcrypt hash through the authenticated ZoneMinder boolean SQLi oracle, cracks it with the pinned SecLists RockYou-10 wordlist using John, and uses the recovered password for the real SSH mark session. It then captures the live loopback AUTH exchange with tcpdump as mark, recovers the sa_mark password from the packet payload, authenticates as sa_mark and reads the User Flag, and checks that SSH local forwarding reaches the loopback-only motionEye UI. The captured password is passed to the motionEye CVE test, which derives the SHA1 API signing key from it. Root command execution is verified by a root-owned marker."
       },
       "post_release_alternates": {
         "world_readable_config": {
@@ -336,7 +337,7 @@
         }
       }
     },
-    "seeded_accounts_note": "Bcrypt hashes are mapped to the original public CCTV Users dump: admin is the hash recovered as 'admin'; mark is the hash recovered as 'opensesame'; superadmin remains unrecovered. Keep these identities aligned with the original Users table.",
+    "seeded_accounts_note": "The original public HTB CCTV Users dump has mark's password opensesame. TTP keeps the original admin and superadmin hashes but deliberately changes mark's training password to password1, a RockYou-10 entry at position 27, so the password-cracking step remains quick and reproducible in the single-container Lab. The TTP mark bcrypt hash is generated for password1 and must be recovered through the ZoneMinder SQLi oracle before offline cracking.",
     "motion_camera_runtime": {
       "camera_framerate": 5,
       "rtsp_publisher_framerate": 5,
@@ -426,10 +427,27 @@
         "Unauthenticated Motion 4.7.1 alternate root execution path"
       ],
       "not_yet_covered": [
-        "Recover mark's bcrypt hash through the SQLi oracle and crack it with a pinned public wordlist instead of using the known password in CI",
+        "Run the current candidate CI to verify the SQLi-extracted mark bcrypt hash is cracked by the pinned RockYou-10 wordlist and the recovered password is used for SSH.",
         "Read and compare the actual Root Flag through the exploit path; current CVE tests prove root execution with a root-owned marker"
       ],
       "note": "The current smoke run proves individual vulnerable mechanisms and the SSH/PCAP/user-flag path. It is not yet the complete end-to-end Web-to-Root player attack chain."
+    },
+    "password_cracking": {
+      "target_account": "mark",
+      "target_password": "password1",
+      "original_reference_password": "opensesame",
+      "algorithm": "bcrypt cost 10",
+      "method": "Authenticated CVE-2024-51482 boolean SQLi extracts the complete Users.Password value; John the Ripper cracks it offline.",
+      "wordlist": {
+        "repository": "danielmiessler/SecLists",
+        "commit": "d3d6b5508b08e469e2e59560e6251b9f0fbf10f3",
+        "path": "Passwords/Leaked-Databases/rockyou-10.txt",
+        "github_blob_sha": "79a8807610e466ed881525da09e403e0fead5194",
+        "sha256": "2d001167e20f3a8c27c8eada9dc606b50c15eb3a5dfc3822d41da2234c058956",
+        "entries": 92,
+        "target_password_position": 27
+      },
+      "image_inclusion": "The wordlist is downloaded by the CI runner at a pinned commit and is not included in the target image."
     }
   },
   "unresolved_before_g35": [
