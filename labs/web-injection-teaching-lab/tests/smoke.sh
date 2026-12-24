@@ -26,9 +26,18 @@ echo 'Checking document library'
 response="$(curl --fail --silent --show-error "$BASE_URL/documents.php")"
 printf '%s' "$response" | grep -Fq 'Shipping policy'
 
+echo 'Checking document path traversal behavior'
+traversal_response="$(curl --fail --silent --show-error --get --data-urlencode 'file=../../../../var/www/html/app/bootstrap.php' "$BASE_URL/documents.php")"
+printf '%s' "$traversal_response" | grep -Fq 'function lab_read_json'
+
 echo 'Checking help center'
 response="$(curl --fail --silent --show-error "$BASE_URL/help.php")"
 printf '%s' "$response" | grep -Fq 'Shipping and delivery'
+
+echo 'Checking PHP include path traversal behavior'
+lfi_response="$(curl --fail --silent --show-error --get --data-urlencode 'view=../footer.php' "$BASE_URL/help.php")"
+lfi_footer_count="$(printf '%s' "$lfi_response" | grep -Fo 'Product information and account services' | wc -l | tr -d '[:space:]')"
+test "$lfi_footer_count" = "2"
 
 echo 'Checking normal promotion code'
 coupon_response="$(curl --fail --silent --show-error --data 'code=NORTHSTAR10' "$BASE_URL/coupon.php")"
