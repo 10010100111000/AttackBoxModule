@@ -17,9 +17,10 @@ if (isset($_GET['email'])) {
               AND (c.email = '" . $email . "')";
     try {
         $report = lab_db()->query($sql)->fetch();
-    } catch (Throwable $error) {
+    } catch (PDOException $error) {
         error_log('Sales report query failed: ' . $error->getMessage());
-        $reportError = 'The report could not be generated.';
+        // Intentionally vulnerable legacy diagnostic: the database exception is rendered to the admin.
+        $reportError = $error->getMessage();
     }
 }
 
@@ -43,7 +44,10 @@ lab_render_header('Monthly sales report');
             </div>
         </div>
         <?php if ($reportError !== ''): ?>
-            <div class="alert alert-warning mt-3"><?= lab_e($reportError) ?></div>
+            <div class="alert alert-warning mt-3">
+                <p class="mb-1">The report could not be generated. Database diagnostic:</p>
+                <code><?= lab_e($reportError) ?></code>
+            </div>
         <?php elseif ($report !== null): ?>
             <div class="row row-cards mt-2">
                 <div class="col-sm-6">
