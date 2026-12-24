@@ -179,8 +179,8 @@ def main() -> None:
         and "actual_root_flag != root_flag" in motioneye_test
         and "touch {MARKER}" not in motioneye_test,
         "motionEye exploit retrieves and compares the exact Root Flag"
-    require("retrieved and matched the exact Root Flag" in motioneye_test, "motionEye runtime result reports exact Root Flag comparison")
     )
+    require("retrieved and matched the exact Root Flag" in motioneye_test, "motionEye runtime result reports exact Root Flag comparison")
     require("docker exec" not in motioneye_test and "docker cp" not in motioneye_test, "motionEye test runs on the external player side")
     motion_control_test = read("labs/cctv/tests/motion-control-root-smoke.py")
     require("127.0.0.1:7999" in motion_control_test and "picture_filename" in motion_control_test and "emulate_motion" in motion_control_test and "cctv-motion-control-2026" in motion_control_test, "live unauthenticated Motion control alternate root path")
