@@ -24,7 +24,7 @@ def main():
     require(package["dependencies"]["nunjucks"] == "3.2.4", "Nunjucks version")
 
     docker = read("labs/blackout-ops/Dockerfile")
-    for needle in ("openresty", "lua-resty-multipart-parser", "COPY flags/web.txt", "EXPOSE 80"):
+    for needle in ("openresty", "lua-resty-multipart-parser", "COPY flags/web.txt", "EXPOSE 1337"):
         require(needle in docker, "Dockerfile missing " + needle)
 
     parser = read("labs/blackout-ops/vendor/lua-resty-multipart-parser/lib/resty/multipart/parser.lua")
