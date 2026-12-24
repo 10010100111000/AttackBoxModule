@@ -12,6 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             WHERE email = '" . $email . "'
               AND password_md5 = MD5('" . $password . "')
               AND status = 'active'
+            ORDER BY id ASC
             LIMIT 1";
     $account = lab_db()->query($sql)->fetch();
 

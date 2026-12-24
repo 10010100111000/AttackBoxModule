@@ -12,6 +12,7 @@ if ($orderNumber !== '' && $email !== '') {
             INNER JOIN customer_accounts c ON c.id = o.customer_id
             WHERE o.order_number = '" . $orderNumber . "'
               AND c.email = '" . $email . "'
+            ORDER BY o.id ASC
             LIMIT 1";
     $order = lab_db()->query($sql)->fetch();
 }
