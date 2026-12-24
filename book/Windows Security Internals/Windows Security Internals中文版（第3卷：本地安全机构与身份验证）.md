@@ -4334,7 +4334,7 @@ Windows 还支持虚拟服务账户（Virtual Service Account），名称通常�
 
 虚拟服务账户的主要安全价值是为服务提供独立的身份边界。管理员可以在文件、注册表、命名对象等资源的 ACL 中授予 `NT SERVICE\\<ServiceName>` 对应服务 SID 所需的最小权限，而不必把多个服务都加入同一个宽泛的本地用户组。要注意，服务 SID 能否形成有效隔离，取决于服务进程令牌实际包含哪些服务 SID，以及服务是否配置了适当的 SID 类型和受限模式；多个服务若共享进程或令牌，不能仅凭服务名称不同就假设它们已彼此隔离。服务 SID 的存在也不意味着服务进程自动获得额外权限，实际访问仍取决于令牌中的 SID 及其属性、受限 SID 检查和资源 DACL。
 
-虚拟服务账户回答的是「以哪个身份登录」；服务 SID 回答的是「怎样在令牌和资源 ACL 中标识某个服务」。即使服务以普通本地账户或域账户登录，SCM 也可以按配置把该服务的 SID 加入进程令牌。设为 `SERVICE_SID_TYPE_RESTRICTED` 时，该 SID 还会进入令牌的受限 SID 列表，参与对写入类访问的附加检查。仅凭账户名称，不能判断令牌是否受限。
+虚拟服务账户回答的是「以哪个身份登录」；服务 SID 回答的是「怎样在令牌和资源 ACL 中标识某个服务」。即使服务以普通本地账户或域账户登录，SCM 也可以按配置把该服务的 SID 加入进程令牌。设为 `SERVICE_SID_TYPE_RESTRICTED` 时，服务 SID 会同时进入令牌的受限 SID 列表；访问检查因此执行两次：一次使用令牌中正常启用的用户和组 SID，另一次使用受限 SID 列表，两次都必须允许请求的访问权。SCM 还会把 World SID、服务登录 SID 和写入受限 SID（`S-1-5-33`）加入受限 SID 列表；其中写入受限 SID 专门参与写入访问检查，不能把它与整个受限 SID 列表的双重检查混为一谈。若多个服务托管在同一进程中，只要其中一个服务配置为 `SERVICE_SID_TYPE_RESTRICTED`，同一进程中的其他服务也必须采用该类型。仅凭账户名称，不能判断令牌是否受限。参见 [Microsoft：SERVICE_SID_INFO](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_sid_info) 和 [Microsoft：Restricted Tokens](https://learn.microsoft.com/en-us/windows/win32/secauthz/restricted-tokens)。
 
 虚拟服务账户在本机仍以服务自身的身份访问资源；在加入域的计算机上，它访问网络资源时使用计算机账户的凭据，远端看到的通常是 `DOMAIN\COMPUTER$`。因此，给某个虚拟账户授予本地文件权限，并不会让它在远端也以这个虚拟账户出现。若服务需要独立的域身份访问远程资源，可评估组托管服务账户（gMSA）。
 
