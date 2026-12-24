@@ -150,7 +150,7 @@
     },
     {
       "repository": "10010100111000/AttackBoxModule",
-      "commit": "lab/htb-topology",
+      "commit": "a85fea81a15567c9bf74ae6ba4daddfd18a743d2",
       "path": "labs/topology/app/main/images/{miskatonic-seal,lilian-klein,vajramani-daisley,derek-abrahams}.svg",
       "use": "Original local replacement artwork created for the TTP reconstruction; an academic seal and three coordinated illustrated staff portraits. These are not original HTB binary assets."
     }
