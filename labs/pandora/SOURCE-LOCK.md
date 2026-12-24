@@ -21,8 +21,8 @@
 | Pandora Server | 官方 7.0NG.742_FIX_PERL2020 Tarball，Build 200103，SHA-256 `e043ce647d2c2137b06f8a2c86bd10d4bf534b0b3269fd320f4a19bd562110fb` | 使用官方 Perl 2020 修复版，不再使用普通 742 Server 包 |
 | PHP / DB 兼容线 | Pandora FMS 官方安装资料将 7.0NG 729–758 对应 PHP 7.2；742 时代的数据库使用 MySQL 5.7 兼容线 | 优先固定 PHP 7.2 与 MySQL 5.7；任何兼容替代都必须记录证据和行为差异 |
 | Web 漏洞一 | CVE-2021-32099：chart_generator.php 的 session_id 进入 PandoraFMS User session 查询，导致会话身份伪造 | 必须使用漏洞修复前的真实上游代码，不得重写一个同名 SQLi 路由 |
-| Web 漏洞二 | CVE-2020-13851：Events 的 `ajax.php?page=include/ajax/events` 请求把 `target` 参数传给命令执行路径 | 必须保留原版 `include/ajax/events.php` 代码和原版 `tevent_response` ID 1；不以文件上传代替事件命令执行 |
-| Web 身份边界 | Apache mpm-itk 的 Pandora VHost 使用 AssignUserID matt matt | 必须验证真实 mpm-itk 身份隔离及其 SUID/seccomp 限制（重点检查 Web RCE 与 SSH 会话中的 `NoNewPrivs` / SUID 执行结果） |
+| Web RCE | CVE-2020-7935：Pandora FMS 7.0NG.742 File Manager 的管理员 PHP 上传 | 必须保留原版 File Manager 表单、上传校验、`images` 目录与 PHP 执行行为；管理员身份由 CVE-2021-32099 会话 SQLi 获得 |
+| Web 身份边界 | Apache mpm-itk 的 Pandora VHost 使用 AssignUserID matt matt；公开复盘中的 Matt Session 不是管理员，不能直接使用 File Manager | 必须区分已有 Matt Session 与伪造的 admin Session；File Manager 由 admin 会话访问，但 PHP 文件实际以 Matt 身份执行；并验证 Web 与 SSH 的 SUID/seccomp 行为 |
 | Root 边界 | /usr/bin/pandora_backup 为 root-owned SUID，调用 tar 时没有使用绝对路径 | 必须通过 SSH 的 Matt 会话验证 SUID 与 PATH 查找；Apache 子进程不能直接获得相同结果 |
 
 ## 上游源码锁定
@@ -61,19 +61,20 @@
 
 - 原题域名后缀不直接用于平台；公开站点改为 `panda.ttp`，内部控制台改为 `pandora.panda.ttp`。题面只给必要的初始域名，内部域名仍通过后续侦察发现。
 
-## Events 命令执行链锁定
+## Events 命令路径范围
 
-- 上游文件：`pandora_console/include/ajax/events.php`，固定 commit `2447514c414d873cfa398f27db76f589926b23d7`。
-- `perform_event_response=10000000` 分支读取 `target`，读取 `tevent_response` 的 `response_id`，并在 Community 版本路径中将命令交给 `system()`。原版 Metasploit 模块同样使用该请求标记。
-- 原版 `pandoradb_data.sql` 提供 `tevent_response` ID `1`（Ping to host，type `command`）；保留该默认数据，不另造一个假的 command handler。
-- 正常 Events 页面用于发现/触发事件响应请求；命令执行入口由原版 `ajax.php` 路由处理。
-- 这是 TTP 主链的真实第二个漏洞，Web Challenge 只需验证会话登录与 Web Flag；综合 Challenge 继续验证事件命令执行到 Matt。
+- CVE-2020-13851 的厂商 CVE 索引对应 Pandora FMS 7.44；CoreLabs 公告列出 742/743 Virtual Appliance ISO 为测试包，但该信息不足以把 Events RCE 认定为 HTB 7.0NG.742_FIX_PERL2020 的主利用路径。
+- 原版数据库仍保留 tevent_response ID 1（Ping to host，type command），正常 Events 页面及响应选择器属于产品业务范围；保留它不代表将 Events RCE 纳入本 Lab 的必需攻击链。
+- 当前 Challenge 与主链不依赖 ajax.php?page=include/ajax/events、perform_event_response=10000000 或 target 命令注入。不得用该路径替代原版 File Manager.
 
-## 原版 File Manager 替代路径
+## File Manager 主 Web RCE 路径
 
-- Pandora FMS 7.0NG.742 自带管理员 File Manager；管理员可通过原版文件管理工作流上传 PHP 文件并在 Web 上下文中执行。
-- 该路径与 Events CVE-2020-13851 一样，最终应落到 mpm-itk 指定的 Matt 用户；保留原版页面、上传校验、目录和执行行为，不新增 TTP 自制上传路由。
-- 课程综合 Challenge 以 Events 命令注入作为主路径，File Manager 是原版可行的替代路径，不视为兔子洞。
+- Pandora FMS 7.0NG.742 的原版 File Manager 允许管理员将 PHP 文件上传至可通过 HTTP 访问的 pandora_console/images 目录，并在 Web 上下文中执行；厂商将该版本范围的问题标记为 CVE-2020-7935。
+- 该漏洞要求 Administrator 权限。原版 HTB 路径先通过 CVE-2021-32099 伪造 admin PHP Session，再访问 index.php?sec=gsetup&sec2=godmode/setup/file_manager。
+- 原机公开复盘还观察到一个 id_usuario=matt 的已有 PHP Session；它与管理员 Session 不同，不能直接获得 File Manager 上传权限。当前重建保留这个 Matt Session，并将 Matt Console 账户设为非管理员。
+- 当前重建选择 Pandora Operator (Read) / profile 1 作为 Matt 的非管理员权限配置，以确保其不具备 File Manager 上传权限。公开证据只确认 Matt 不是管理员，没有确认原机精确 profile ID；因此 profile 1 是明确披露的权限级别适配，不声称字节级复刻原始角色配置。
+- 管理员 admin 账户继续保留真实 Administrator 权限，但初始化时生成实例级随机密码并持久化，避免产品默认 admin/pandora 凭据绕过原题的预认证 SQLi 考点。该随机密码仅供容器内部管理，不进入 SNMP、题面或 CI 日志。
+- File Manager 上传后的 PHP 文件由 mpm-itk 以 Matt 身份执行；随后必须通过正常 SSH 登录 Matt，才能利用 SUID pandora_backup 的 PATH 查找行为。
 
 ## TTP 教学扩展
 
@@ -96,43 +97,52 @@
 
 ## 明确披露的重建边界
 
-- 原题 host_check 与 pandora_backup 是目标机定制文件，不属于 Pandora FMS 上游源码。若无法取得原始文件，将分别按公开运行行为重建，并在实现记录中标注；不得宣称它们是原始二进制副本。
+- 原题 host_check 与 pandora_backup 是目标机定制文件，不属于 Pandora FMS 上游源码。当前分别按公开 Ghidra 反编译和可观察运行行为重建，并明确标注差异；不得宣称它们是原始二进制副本。
 - 若无法确认原题的精确发行包与上游 commit 完全相同，必须说明本 Lab 使用的是版本标记一致、漏洞修复前的固定上游源码快照，不冒称原始 tarball 的逐字节复刻。
 - 原 HTB 机器只有 User / Root 两枚原始 Flag；TryToPwn 综合 Challenge 明确增加一枚 Web 教学 Flag，存放在真实 Pandora FMS 的 `tevento.evento` 维护记录中。该扩展已由 `flag_consistency.py` 与 `challenge_contract_check.py` 校验，不声称来自原始 HTB 镜像。
 
-## G3.5 验收状态（2026-12-24）
+## G3.5 历史验收与修正后复盘（2026-12-24）
 
-<badge>CI #178 PASS</badge>
+<badge color="warning">旧攻击链 E2E 证据已撤销</badge>
 
-最新完整验收提交：`4dcc1209029a29a20287c55bffe941b34077e586`
+历史完整构建提交：`4dcc1209029a29a20287c55bffe941b34077e586`
 
-CI：[Pandora foundation #172](https://github.com/10010100111000/AttackBoxModule/actions/runs/51515941390)
+历史 CI：[Pandora foundation #178](https://github.com/10010100111000/AttackBoxModule/actions/runs/51515941390)
 
-| 验收项 | 状态 | 证据 / 限制 |
+### 历史 CI 仍可复用的证据
+
+| 验收项 | 历史状态 | 证据 / 当前解释 |
 |---|---|---|
-| 官方发行包源码、版本标记、PHP/DB 兼容性 | PASS | 官方 Console PC191218 + Server FIX_PERL2020 PC200103；Dockerfile 校验包哈希，component_versions.sh 校验来源清单；PHP 7.2.34、MySQL 5.7.42 |
+| 官方发行包源码、版本标记、PHP/DB 兼容性 | PASS | 官方 Console PC191218 + Server FIX_PERL2020 PC200103；Dockerfile 校验包哈希；PHP 7.2.34、MySQL 5.7.42 |
 | 官方 7.0NG.742 Console / Server 发行包哈希 | PASS | Provenance workflow #1：三个官方 tarball SHA-256 全部匹配；artifact 17737903403 |
-| Console 登录、Agent、Event、Report 业务流程 | PASS | browser_acceptance.py |
-| Admin / File Manager 实际上传与 PHP 执行 | PASS | CI #175：Matt 会话访问原版页面、解析实际表单隐藏字段、上传 PHP 探针、验证 images 路径与 matt:matt 属主，并通过 HTTP 执行 |
+| 正常 Console 页面、Agent、Event、Report 业务 | PARTIAL | 旧 browser test 能打开业务页面，但以默认 admin/pandora 登录；认证路径断言无效，修正后需重新浏览器验收 |
+| Admin / File Manager 实际上传与 PHP 执行 | PARTIAL | 旧 CI 上传成功，但 Matt 被错误设置为 Administrator；没有验证原版 admin 与 Matt 的权限差异 |
 | SNMP process MIB 暴露真实 host_check 参数 | PASS | foundation_smoke.sh |
 | Daniel SSH、loopback VHost 隧道、外部访问拒绝 | PASS | foundation_smoke.sh + attack_chain_e2e.sh |
-| CVE-2021-32099 SQLi 与 Matt Session 身份 | PASS | E2E 检查返回 PHPSESSID 对应的数据库行，并验证序列化身份为 Matt |
-| CVE-2020-13851 Events RCE | PASS | 原版 AJAX 路径执行，产物属主为 matt:matt |
+| CVE-2021-32099 SQLi | PARTIAL | 旧 E2E 只取回已有 Matt Session，没有验证 UNION 伪造 admin Session |
+| CVE-2020-13851 Events RCE | 不作为主链证据 | 厂商 CVE 索引将其标为 7.44；CoreLabs 测试包列表不足以证明它是 HTB 742 主链 |
 | mpm-itk 身份、Seccomp、NoNewPrivs 与 SUID 边界 | PASS | Web 上下文失败、普通 SSH Matt 上下文成功 |
 | pandora_backup 重建差异、文件权限与 PATH 行为 | PASS（行为级） | 公开 Ghidra 反编译 + 真实 SUID E2E；不是原始二进制副本 |
-| User / Root Flag、Manifest、Seed、Challenge 一致性 | PASS | flag_consistency.py、challenge_contract_check.py、foundation_smoke.sh |
+| Flag Manifest、Seed、Challenge 静态一致性 | PASS（旧契约） | flag_consistency.py、challenge_contract_check.py；本次 Tag 与攻击链描述已更新，需重新运行静态检查 |
 | Docker 重启后的 MySQL、服务与数据持久性 | PASS | CI #172 / #178；清理失效 MySQL PID/Socket 后重新启动成功 |
-| PHP Session 空记录清理行为 | PASS | CI #174：遵循上游 `load_session.php` 删除 `data IS NULL` 的行为，验证 Matt 与 Daniel 持久基准记录 |
 
-### G3.5 结论
+### 本轮修正后的 G3.5 复盘
 
-- 主攻击链已具备完整 E2E 证据：SNMP → Daniel SSH → loopback Console → CVE-2021-32099 → Matt Session → CVE-2020-13851 → Matt SSH → SUID PATH → Root Flag。
-- CI #169 首次跑通主链；CI #171 发现容器重启后的 MySQL 残留 PID/Socket 问题；CI #172 修复后重新通过主链、浏览器业务与重启持久性验收；CI #178 切换官方 Console / FIX_PERL2020 Server Tarball 后再次通过。
-- CI #173 没有进入攻击链阶段：基础 Smoke Test 把初始 53 条 Session 快照错误地当成应用启动后的持久行数。上游 `load_session.php` 会主动删除 `data IS NULL` 的空会话；当前测试已改为检查持久的 Matt / Daniel 基准记录，不再要求空会话保留。CI #174 已通过修正后的 Session 验收。
-- File Manager 是原版可用的替代 Web RCE 路径；CI #175 已独立验证原版表单上传、文件属主 matt:matt 与 PHP HTTP 执行。它是替代路径，不替代 Events 主链。
-- File Repository 是另一个独立功能；当前不属于 TryToPwn 主链验收范围。
-- 官方 SourceForge Console、普通 Server 与 FIX_PERL2020 Server 三个 tarball 已由独立 provenance workflow 实际下载并重新计算 SHA-256，三份均匹配官方公布值；Dockerfile 现直接使用 Console PC191218 与 Server FIX_PERL2020 PC200103，并在构建时再次校验哈希。
-- 因此：CI #178 证明基础镜像、官方发行包构建、主攻击链、File Manager 替代路径、浏览器业务与 Docker 重启持久性验收通过。Git 快照与官方 tarball 的差异已分类；HTB 定制 host_check / pandora_backup 的原始二进制字节级一致性仍未证明。
+| 对照项 | 原版证据 | 当前实现位置 | 实际验证方式 | 结论 |
+|---|---|---|---|---|
+| 初始服务与凭据 | 7Rocky / HHousen：22/tcp、80/tcp、161/udp；SNMP process table 暴露 Daniel 凭据 | Dockerfile、snmpd.conf、host_check、entrypoint.sh | foundation_smoke + 外部 snmpwalk/SSH | 一致；旧 CI #178 已验证 |
+| 内部 Console | 原版 Apache localhost VHost、ServerName pandora.panda.htb、AssignUserID matt | apache-pandora.conf、apache-public.conf | Daniel SSH tunnel；外部访问返回 404 | 一致；旧 CI #178 已验证 |
+| 默认凭据 | HTB 公开复盘明确默认凭据不可用；产品通用默认值为 admin/pandora | entrypoint.sh 随机化 admin 密码，root-only 持久文件 | browser_acceptance 尝试默认凭据并断言失败；restart 校验密码不变 | 实现已映射，运行验收待本轮 CI |
+| Matt / admin 身份 | 7Rocky 观察到 Matt Session，但明确需另行伪造 admin Session；HHousen 同样记录 SQLi 登录管理员 | entrypoint.sh：Matt 非管理员；SOURCE-LOCK 记录 profile 1 为权限级别适配 | attack_chain_e2e：Matt Session 无 File Manager 上传权限；admin UNION Session 有权限 | 实现已映射，运行验收待本轮 CI；原机精确 Matt profile ID 未确认 |
+| SQLi 机制 | CVE-2021-32099：chart_generator.php session_id SQLi；UNION 返回三列并伪造 id_usuario|s:5:"admin"; | 官方 Console 7.0NG.742 tarball；attack_chain_e2e / browser_acceptance 使用原路由与序列化值 | File Manager 管理员 ACL 作为外部可见身份验证 | 一致性有原版来源和代码映射；运行验收待本轮 CI |
+| File Manager RCE | Pandora 官方 CVE 索引：CVE-2020-7935，through 7.42，管理员上传 PHP 到可访问目录；7Rocky / HHousen 复盘实际使用该路径 | 官方 Console File Manager、images 目录、mpm-itk Matt | 解析原始上传表单隐藏字段、上传 PHP、HTTP 执行并验证 matt 身份 | 一致性有版本与公开运行证据；新 E2E 待本轮 CI |
+| Events RCE | 厂商索引将 CVE-2020-13851 标为 7.44；CoreLabs 测试包列表不能单独证明 HTB 742 主链 | 产品保留正常 Events 页面与原始响应数据；不作为必需 RCE | 不纳入当前主链 | 不作为当前复刻目标 |
+| mpm-itk / SUID | 原版 Web shell 与 SSH shell 的 SUID 行为不同；公开 Beyond Root 与 mpm-itk seccomp 源码 | itk.conf、Apache VHost、entrypoint 的 Apache NoNewPrivs 启动方式 | foundation_smoke + SSH Matt 会话 | 一致；旧 CI #178 已验证，当前复用 |
+| User / Root | 原版 User 位于 /home/matt；pandora_backup root-owned SUID，调用 PATH 中 tar | flags/user.txt、flags/root.txt、pandora_backup.c、Dockerfile | 外部 Matt SSH 读取 User；PATH fake tar 从 Root 上下文输出 Root Flag | 实现已映射；修正后完整 E2E 待本轮 CI |
+| Flag / Challenge | 原机 User/Root；Web 为明确教学扩展 | Manifest、seed.sql、Challenge 两份正文 | flag_consistency.py、challenge_contract_check.py、玩家路径 E2E | 当前静态契约已更新；本轮 CI 重新校验 |
+
+**当前 G3.5 结论：PASS，允许启动修正后的 E2E。** 原版主链已由多个独立公开 HTB 复盘和厂商版本化 CVE 索引交叉确认；当前实现映射为 admin Session forgery -> File Manager upload -> Matt SSH -> SUID PATH。profile 1 是对“Matt 非管理员”事实的明确适配，不声称精确还原未知的原机 profile ID。正式运行验证由本轮修正后的 Pandora foundation workflow 执行；旧 CI #178 不再作为当前攻击链通过证据。
+
 ## 官方发行包差异与当前选择
 
 - 已确认 HTB 使用的版本后缀 `FIX_PERL2020` 对应 SourceForge 独立官方发行目录，不是普通 `742` 目录的同一组文件。
@@ -167,8 +177,9 @@ CI：[Pandora foundation #172](https://github.com/10010100111000/AttackBoxModule
 
 ## Matt Console identity and PHP session corpus
 
-- Public HTB research reports 53 rows in `tsessions_php`, including one live Matt session; the remaining observed rows are Daniel sessions or NULL session data. This is an observation of the original target, not an export of its database.
-- The reconstruction creates a real Pandora Console account `matt` with administrator privileges (profile 5) and a per-instance random password shared with the Linux `matt` account. This password is not exposed through SNMP.
-- On first database initialization, the reconstruction creates 53 fixture rows: 31 Daniel-shaped sessions, 21 NULL rows, and one live Matt session. IDs are generated per instance. Pandora Console health checks and unauthenticated page visits create runtime PHP sessions, while Daniel API calls create additional Daniel-shaped sessions. The live table is expected to contain at least 53 rows; Daniel and NULL counts may exceed their fixture baselines. This is an explicit behavioral reconstruction, not a claim that original IDs or stale-row distribution were copied.
-- The Matt session payload uses the original PHP serialization shape: `id_usuario|s:4:"matt";alert_msg|a:0:{}new_chat|b:0;`. The real `chart_generator.php` and `PandoraFMS\\User` code must consume this row; no custom SQLi route or synthetic login endpoint is permitted.
-- Full-chain acceptance must discover Daniel's password from the SNMP process table, use Daniel SSH port forwarding to reach the loopback VHost, exercise the vulnerable `session_id` lookup to assume Matt, invoke the original Events AJAX command path as Matt, establish a normal Matt SSH session, and prove SUID PATH lookup reads the Root Flag.
+- Public HTB writeups show one existing Matt session plus multiple Daniel and NULL session rows. Reported live table counts vary across snapshots (for example, 46, 53 and 56), so the exact row count is not an invariant and must not be represented as a fixed original database export.
+- The reconstruction creates a real Pandora Console account `matt` as a non-administrator (profile 1 / Operator Read adaptation) and a per-instance random password shared with the Linux `matt` account. Public evidence confirms Matt is not an administrator but does not establish the exact original profile ID. This password is not exposed through SNMP.
+- On first database initialization, the reconstruction creates representative fixture rows: 31 Daniel-shaped sessions, 21 NULL rows, and one Matt session. IDs are generated per instance. These counts are a chosen synthetic baseline, not a claim that the original database had exactly 53 rows. Pandora Console requests create runtime sessions; the upstream session handler also deletes NULL rows during initialization. The stable teaching facts are that a Matt session can be observed and that it is not equivalent to an administrator session.
+- The Matt session payload uses the original PHP serialization shape: `id_usuario|s:4:"matt";alert_msg|a:0:{}new_chat|b:0;`. The real `chart_generator.php` and `PandoraFMS\\User` code must consume this row. This session is deliberately non-admin and must not expose the File Manager upload form.
+- A separate UNION payload forges the serialized administrator session id_usuario|s:5:"admin";; the real chart_generator.php must consume this result and issue the PHP session cookie. No custom SQLi route or synthetic login endpoint is permitted.
+- Full-chain acceptance must discover Daniel credentials from SNMP, use Daniel SSH port forwarding to reach the loopback VHost, demonstrate the Matt session lacks File Manager permission, forge an admin session through the original SQLi, upload a PHP shell through the original File Manager, prove its HTTP execution identity is Matt, establish normal Matt SSH, and obtain the Root Flag through SUID PATH lookup.

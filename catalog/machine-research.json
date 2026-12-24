@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-12-23",
+  "updated_on": "2026-12-24",
   "purpose": "Curated source-machine candidates and main-Lab identity links. Do not duplicate current Lab verification or image publication state here.",
   "policy": {
     "source_priority": [
@@ -3193,8 +3193,6 @@
           "sqli-union",
           "sqlmap",
           "auth-bypass",
-          "cve-2020-13851",
-          "command-injection",
           "upload",
           "webshell",
           "path-hijack",
@@ -3202,11 +3200,12 @@
           "apache",
           "youtube",
           "oscp-like-v2",
-          "oscp-like-v3"
+          "oscp-like-v3",
+          "cve-2020-7935"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2022/05/21/htb-pandora.html",
         "branch": "lab/htb-pandora",
-        "note": "Implementation branch lab/htb-pandora. Source-locked Pandora FMS 7.0NG.742 Console/Server; planned cumulative TTP Web/User/Root Flags (Web is a disclosed Events-record teaching extension; original HTB has User/Root). Foundation build and normal-business CI pending; no exploit E2E before G3.5.",
+        "note": "Implementation branch lab/htb-pandora. Source-locked Pandora FMS 7.0NG.742 Console/Server. Corrected main chain: SNMP -> Daniel SSH -> loopback console -> CVE-2021-32099 forged administrator session -> CVE-2020-7935 original File Manager upload -> Matt SSH -> SUID PATH hijack. Events CVE-2020-13851 is not treated as the HTB 742 primary path; version-specific applicability remains separate.",
         "existing_lab_id": null
       },
       {
