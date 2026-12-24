@@ -29,9 +29,11 @@ expect_denied($catalogRead, 'SELECT id FROM customer_accounts LIMIT 1', 'catalog
 expect_denied($catalogRead, 'UPDATE products SET name = name WHERE id = 1', 'catalog read cannot update products');
 
 $catalogWrite = lab_db('catalog_write');
-expect_query($catalogWrite, 'SELECT id FROM product_id_sequence ORDER BY id DESC LIMIT 1', 'catalog writer can read the ID sequence');
+expect_query($catalogWrite, 'SELECT allocator_id, last_id FROM product_id_allocator WHERE allocator_id = 1', 'catalog writer can read the bounded ID allocator');
 expect_query($catalogWrite, 'SELECT operation_id FROM catalog_file_operations LIMIT 1', 'catalog writer can read file operation journals');
-expect_denied($catalogRead, 'SELECT id FROM product_id_sequence LIMIT 1', 'catalog reader cannot reserve product IDs');
+expect_denied($catalogWrite, 'SELECT id FROM product_id_sequence LIMIT 1', 'catalog writer cannot use the retired append-only sequence');
+expect_denied($catalogWrite, 'DELETE FROM product_id_allocator WHERE allocator_id = 1', 'catalog writer cannot delete the ID allocator');
+expect_denied($catalogRead, 'SELECT allocator_id FROM product_id_allocator LIMIT 1', 'catalog reader cannot inspect product ID allocation state');
 expect_denied($catalogRead, 'SELECT operation_id FROM catalog_file_operations LIMIT 1', 'catalog reader cannot inspect file operation journals');
 $catalogWrite->beginTransaction();
 try {
