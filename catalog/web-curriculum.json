@@ -3181,7 +3181,7 @@
         "incremental_learning_value": "A monitoring-platform scenario with two independent routes from session SQLi to the same Matt Web execution identity: role-limited Events command execution and administrator-only File Manager upload. Both expose the distinction between Apache mpm-itk execution and a normal SSH session before the SUID PATH escalation.",
         "confidence": "Both original Web RCE routes independently passed Matt SSH -> User -> Root in CI #199 on the previous Dockerfile. The current COPY --chown optimization is a new image candidate; full-chain revalidation is pending CI #200."
       },
-      "skill_mapping_stage": "verified_snmp_sqli_auth_bypass_events_rce_file_upload_ssh_pivot_path_hijack_full_chain_ci_passed",
+      "skill_mapping_stage": "skills_mapped_ci199_baseline_full_chain_revalidation_pending_ci200",
       "e2e_ci_status": "pending",
       "challenge_slugs": [
         "pandora-web",
