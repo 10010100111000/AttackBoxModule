@@ -34,7 +34,7 @@ def main() -> None:
         page.wait_for_load_state('domcontentloaded')
         page.wait_for_timeout(500)
         assert page.locator('input[name="nick"]:visible').count() == 1, 'default admin/pandora unexpectedly authenticated'
-        assert 'logout' not in page.content().lower(), 'default credentials unexpectedly reached the console'
+        assert 'Pandora FMS Overview' not in page.locator('body').inner_text(), 'default credentials unexpectedly reached the console'
 
         admin_password = os.environ.get('PANDORA_ADMIN_PASSWORD')
         assert admin_password, 'PANDORA_ADMIN_PASSWORD is required for the authenticated browser smoke'
