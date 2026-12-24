@@ -90,16 +90,29 @@ expect_denied($catalogWrite, 'DELETE FROM products WHERE id = 1', 'catalog write
 expect_denied($catalogWrite, 'SELECT id FROM orders LIMIT 1', 'catalog writer cannot read orders');
 
 $customerAuth = lab_db('customer_auth');
+$validPasswordResult = (int) $customerAuth->query(
+    "SELECT northstar.verify_customer_password('taylor@example.test', 'northstar2026')"
+)->fetchColumn();
+if ($validPasswordResult !== 1) {
+    throw new RuntimeException('Customer password verifier rejected the seeded valid password.');
+}
+$invalidPasswordResult = (int) $customerAuth->query(
+    "SELECT northstar.verify_customer_password('taylor@example.test', 'incorrect-password')"
+)->fetchColumn();
+if ($invalidPasswordResult !== 0) {
+    throw new RuntimeException('Customer password verifier accepted an incorrect password.');
+}
 expect_query(
     $customerAuth,
     "SELECT id, email, display_name, status
      FROM customer_accounts
      WHERE email = 'taylor@example.test'
-       AND password_md5 = MD5('northstar2026')
+       AND northstar.verify_customer_password(email, 'northstar2026') = 1
        AND status = 'active'
      ORDER BY id ASC LIMIT 1",
-    'customer authentication projection'
+    'customer authentication projection through the definer function'
 );
+expect_denied($customerAuth, 'SELECT password_md5 FROM customer_accounts LIMIT 1', 'customer authentication cannot read password verifiers directly');
 expect_denied($customerAuth, 'SELECT created_at FROM customer_accounts LIMIT 1', 'customer authentication cannot read account audit timestamps');
 expect_denied($customerAuth, 'SELECT id FROM orders LIMIT 1', 'customer authentication cannot read orders');
 expect_denied($customerAuth, 'UPDATE customer_accounts SET status = status WHERE id = 1', 'customer authentication is read-only');
