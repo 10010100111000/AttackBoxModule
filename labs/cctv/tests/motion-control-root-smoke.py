@@ -1,41 +1,57 @@
 #!/usr/bin/env python3
-"""Verify the original unauthenticated Motion 4.7.1 control-interface root path."""
+"""Verify the original unauthenticated Motion 4.7.1 Beyond Root route over SSH."""
 from __future__ import annotations
 
+import os
+import shlex
 import subprocess
 import time
-import urllib.error
-import urllib.request
-from pathlib import Path
+import urllib.parse
 
-BASE = "http://127.0.0.1:7999"
-MARKER_DIR = Path("/tmp/cctv-motion-control-2026")
-MARKER = MARKER_DIR / "proof"
+SSH_HOST = os.environ.get("CCTV_SSH_HOST", "127.0.0.1")
+SSH_PORT = int(os.environ.get("CCTV_SSH_PORT", "12222"))
+MARK_PASSWORD = os.environ.get("CCTV_MARK_PASSWORD", "")
+MARKER_DIR = "/tmp/cctv-motion-control-2026"
+MARKER = MARKER_DIR + "/proof"
+SSH_OPTIONS = [
+    "-o", "StrictHostKeyChecking=no",
+    "-o", "UserKnownHostsFile=/dev/null",
+    "-o", "PreferredAuthentications=password",
+    "-o", "PubkeyAuthentication=no",
+    "-o", "ConnectTimeout=5",
+    "-o", "LogLevel=ERROR",
+    "-p", str(SSH_PORT),
+]
+
+
+def mark_ssh(command: str, timeout: int = 20) -> str:
+    result = subprocess.run(
+        ["sshpass", "-p", MARK_PASSWORD, "ssh", *SSH_OPTIONS,
+         f"mark@{SSH_HOST}", command],
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(
+            f"SSH command as mark failed ({result.returncode}): {result.stderr.strip()}"
+        )
+    return result.stdout.strip()
 
 
 def set_config(name: str, value: str) -> str:
-    # Match Motion 4.7.1's legacy URI parser: only encode the shell metacharacter and spaces.
-    encoded_value = value.replace("$", "%24").replace(" ", "%20")
-    query = f"{name}={encoded_value}"
-    request = urllib.request.Request(
-        f"{BASE}/1/config/set?{query}",
-        headers={"User-Agent": "Mozilla/5.0"},
-        method="GET",
-    )
-    try:
-        with urllib.request.urlopen(request, timeout=8) as response:
-            body = response.read().decode("utf-8", "replace")
-            print(f"Motion control {name}: {body!r}", flush=True)
-            return body
-    except urllib.error.HTTPError as error:
-        detail = error.read().decode("utf-8", "replace")
-        raise RuntimeError(f"Motion control returned HTTP {error.code}: {detail}") from error
+    encoded_value = urllib.parse.quote(value, safe="/()")
+    url = f"http://127.0.0.1:7999/1/config/set?{name}={encoded_value}"
+    output = mark_ssh(f"curl -fsS --max-time 8 {shlex.quote(url)}")
+    print(f"Motion control {name}: {output!r}", flush=True)
+    return output
 
 
 def main() -> None:
-    MARKER_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
-    MARKER_DIR.chmod(0o700)
-    MARKER.unlink(missing_ok=True)
+    if not MARK_PASSWORD:
+        raise SystemExit("mark SSH password is required")
+    mark_ssh(f"install -d -m 0755 {MARKER_DIR} && rm -f {MARKER}")
 
     cleanup_error = None
     try:
@@ -43,40 +59,13 @@ def main() -> None:
         set_config("picture_filename", f"$(touch {MARKER})")
         set_config("emulate_motion", "on")
 
-        deadline = time.monotonic() + 45
-        while time.monotonic() < deadline and not MARKER.exists():
-            time.sleep(0.25)
-
-        if not MARKER.exists():
-            diagnostics = []
-            for config_path in (
-                Path("/etc/motioneye/motion.conf"),
-                Path("/etc/motioneye/camera-1.conf"),
-            ):
-                if config_path.exists():
-                    selected = [
-                        line for line in config_path.read_text(encoding="utf-8", errors="replace").splitlines()
-                        if line.startswith((
-                            "camera ", "webcontrol_parms ", "netcam_url ",
-                            "framerate ", "pre_capture ", "minimum_motion_frames ",
-                            "picture_output ", "picture_filename ", "emulate_motion ",
-                            "on_picture_save ",
-                        ))
-                    ]
-                    diagnostics.append(f"{config_path}: " + " | ".join(selected))
-            motion_log = Path("/var/log/motioneye/motion.log")
-            if motion_log.exists():
-                diagnostics.append("motion.log tail: " + "\n".join(motion_log.read_text(encoding="utf-8", errors="replace").splitlines()[-40:]))
-            process_list = subprocess.run(
-                ["/bin/sh", "-c", "ps -eo pid,user,args | grep '[m]otion'"],
-                capture_output=True, text=True, check=False,
-            )
-            diagnostics.append("motion processes: " + process_list.stdout.strip())
-            raise RuntimeError(
-                "unauthenticated Motion control did not trigger on_picture_save; diagnostics="
-                + " || ".join(diagnostics)
-            )
-        if MARKER.stat().st_uid != 0:
+        wait_command = (
+            f"for attempt in $(seq 1 60); do "
+            f"if [ -s {MARKER} ] && [ \"$(stat -c %u {MARKER})\" = 0 ]; then "
+            f"stat -c %u {MARKER}; exit 0; fi; sleep 1; done; exit 1"
+        )
+        marker_owner = mark_ssh(wait_command, timeout=70)
+        if marker_owner != "0":
             raise RuntimeError("Motion control command injection did not execute as root")
 
     finally:
@@ -86,16 +75,15 @@ def main() -> None:
             set_config("picture_filename", "")
         except Exception as error:
             cleanup_error = error
-        MARKER.unlink(missing_ok=True)
         try:
-            MARKER_DIR.rmdir()
-        except FileNotFoundError:
-            pass
+            mark_ssh(f"rm -rf {MARKER_DIR}", timeout=10)
+        except Exception as error:
+            cleanup_error = cleanup_error or error
 
     if cleanup_error is not None:
-        raise RuntimeError(f"Motion control configuration cleanup failed: {cleanup_error}") from cleanup_error
+        raise RuntimeError(f"Motion Beyond Root cleanup failed: {cleanup_error}") from cleanup_error
 
-    print("Unauthenticated Motion 4.7.1 control-interface root path: PASS")
+    print("Separate Motion 4.7.1 Beyond Root path via mark SSH: PASS")
 
 
 if __name__ == "__main__":
