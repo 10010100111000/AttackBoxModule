@@ -1,5 +1,19 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blackout Ops | Command Center</title><link rel="stylesheet" href="/assets/style.css"></head><body><div class="scanlines"></div><header class="topbar"><a class="brand" href="/dashboard">⬡ COMMAND CENTER</a><nav><a href="/dashboard">DASHBOARD</a><a href="/evidence">EVIDENCE</a><form action="/logout" method="post"><button class="nav-button">DISCONNECT</button></form></nav></header><main class="page-shell"><section class="status-grid"><article class="status-card"><h3>SYSTEM_STATUS</h3><strong>OPERATIONAL</strong></article><article class="status-card"><h3>DATA_STORAGE</h3><strong>84% AVAILABLE</strong></article><article class="status-card"><h3>POWER_LEVEL</h3><strong>MAXIMUM</strong></article></section><section class="panel"><h2>⚠ INCIDENT_REPORT</h2><form id="f" class="stack-form"><input id="title" placeholder="INCIDENT_TITLE" required><textarea id="details" placeholder="INCIDENT_DETAILS" rows="4" required></textarea><input id="evidenceUrl" type="url" placeholder="EVIDENCE_URL"><button class="primary-button">SUBMIT_REPORT</button></form><p id="message" class="message"></p></section><section class="panel"><h2>AGENT_PROFILE</h2><p id="profile" class="muted">Loading...</p></section></main><script>
-async function gql(query,variables={}){const r=await fetch('/graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,variables})});return r.json();}
-gql('query{me{email verified}}').then(d=>{if(d.errors||!d.data.me)return location.href='/';profile.textContent=d.data.me.email+' / '+(d.data.me.verified?'VERIFIED':'PENDING');});
-document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const d=await gql('mutation($title:String!,$details:String!,$evidenceUrl:String){submitIncidentReport(title:$title,details:$details,evidenceUrl:$evidenceUrl){id status}}',{title:title.value,details:details.value,evidenceUrl:evidenceUrl.value||null});message.textContent=d.errors?'REPORT REJECTED: '+d.errors[0].message:'REPORT #'+d.data.submitIncidentReport.id+' QUEUED FOR REVIEW';});
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blackout Ops | Command Center</title><link rel="stylesheet" href="/assets/style.css"></head>
+<body><div class="scanlines"></div><header class="topbar"><a class="brand" href="/dashboard">⬡ COMMAND CENTER</a><nav><a href="/dashboard">DASHBOARD</a><a href="/evidence">EVIDENCE</a><form action="/logout" method="post"><button class="nav-button">DISCONNECT</button></form></nav></header>
+<main class="page-shell"><section class="status-grid"><article class="status-card"><h3>SYSTEM_STATUS</h3><strong>OPERATIONAL</strong></article><article class="status-card"><h3>DATA_STORAGE</h3><strong>84% AVAILABLE</strong></article><article class="status-card"><h3>POWER_LEVEL</h3><strong>MAXIMUM</strong></article></section>
+<section class="panel"><h2>⚠ INCIDENT_REPORT</h2><form id="report-form" class="stack-form"><input id="title" placeholder="INCIDENT_TITLE" required><textarea id="details" placeholder="INCIDENT_DETAILS" rows="4" required></textarea><input id="evidence-url" type="url" placeholder="EVIDENCE_URL"><button class="primary-button">SUBMIT_REPORT</button></form><p id="message" class="message" aria-live="polite"></p></section>
+<section class="panel"><h2>AGENT_PROFILE</h2><p id="profile" class="muted">Loading...</p></section></main>
+<script>
+async function gql(query,variables={}){const response=await fetch('/graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,variables})});return response.json();}
+gql('query{me{email verified}}').then(result=>{if(result.errors||!result.data.me)return window.location.assign('/');document.getElementById('profile').textContent=result.data.me.email+' / '+(result.data.me.verified?'VERIFIED':'PENDING');});
+document.getElementById('report-form').addEventListener('submit',async(event)=>{
+ event.preventDefault();
+ const title=document.getElementById('title').value;
+ const details=document.getElementById('details').value;
+ const evidenceUrl=document.getElementById('evidence-url').value||null;
+ const result=await gql('mutation($title:String!,$details:String!,$evidenceUrl:String){submitIncidentReport(title:$title,details:$details,evidenceUrl:$evidenceUrl){id status}}',{title,details,evidenceUrl});
+ const message=document.getElementById('message');
+ message.textContent=result.errors?'REPORT REJECTED: '+result.errors[0].message:'REPORT #'+result.data.submitIncidentReport.id+' QUEUED FOR REVIEW';
+});
 </script></body></html>
