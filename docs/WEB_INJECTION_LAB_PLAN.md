@@ -360,6 +360,28 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 - **边界说明：** 这些是每条业务数据库连接的权限边界，不是 PHP 进程之间的秘密隔离。凭据仍存在同一个容器的 PHP 环境变量中；若攻击者已取得任意 PHP 代码执行能力，仍可能读取其他 profile 凭据。因此这项改造用于限制 SQL 注入连接的权限范围，不应被描述成能够隔离 RCE 的安全边界。
 
 
+### 商品目录事务与文件补偿（2026-12-24）
+
+**已实现并通过专属 Docker CI：**
+
+- 原 `lab_save_products()` 将整个目录的旧快照逐行 UPSERT；现改为 `lab_save_product()`，每次只插入或更新当前商品，避免编辑商品 A 时把商品 B 的陈旧数据一并覆盖。
+- `products` 增加 `row_version`。编辑表单提交读取时的版本号；保存事务通过 `SELECT ... FOR UPDATE` 锁定目标行并比较版本。版本不匹配时返回冲突提示，不覆盖较新的修改。
+- 单行 UPDATE 在同一个 InnoDB 事务内完成，并递增 `row_version`；INSERT 仍为单行事务。
+- 图片上传、原图预览、旧版供应商预览和缩略图属于文件系统，无法与 MariaDB 共用一个 ACID 事务。现在在覆盖文件前建立请求级备份日志：数据库提交成功后清除备份；数据库保存失败或上传/转换失败时恢复旧文件，删除新文件。
+- Smoke Test 覆盖：保存商品 1 不会覆盖另一管理员刚修改的商品 2；同一商品的陈旧版本被拒绝；重复 SKU 导致数据库更新失败时，原 source / preview / thumbnail 哈希保持不变；新商品 INSERT 失败时不会留下孤立文件或数据库行。
+- 文件补偿是请求内的失败恢复机制，不是跨数据库与文件系统的真正分布式事务。若进程在文件移动后、数据库提交前被强制终止，仍可能留下待清理的临时文件；后续如需生产级持久化，应增加可恢复的 outbox / 文件任务记录。
+
+**并发创建的剩余限制：**
+
+- 现有商品编辑冲突通过 `row_version` 解决；新增商品 ID 仍按当前最大 ID + 1 分配。两个管理员同时创建时，唯一主键会阻止重复写入，但其中一个创建请求可能失败。若后续需要支持并发创建，应迁移到 AUTO_INCREMENT 或独立 ID 分配器，而不是把失败误判为 SQL Injection。
+
+### DELETE / 软删除评估
+
+- 当前商品目录没有归档、下架或删除业务操作；订单也没有取消/删除工作流。支持工单使用 `open → closed` 状态流转。
+- `ON DELETE CASCADE` 仅是外键关系的数据库行为，不代表应用存在删除功能；当前十个业务 profile 均没有 DELETE 权限。
+- 因此本阶段不新增虚构的 DELETE / soft-delete 页面或 SQLi 场景。若未来增加真实的商品下架或订单取消流程，再依据其实际数据保留规则决定使用状态字段、软删除还是受控硬删除。
+
+
 ### 第一批：商品目录 SQL Injection
 
 **已实现并通过专属 Docker CI：**
@@ -534,4 +556,4 @@ SQL 研究必须继续固定 MariaDB 版本、PDO/MySQLi 调用方式、错误�
 
 ---
 
-本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE、商品详情数字型 Blind SQLi、十个 MariaDB 最小权限 profile 和工单状态列级 UPDATE 均已实现并通过专属 Docker CI。2026-12-24 当前代码头为 `7adf41e`；Docker CI push run `51530379534` 与 PR run `51530388995` 均通过，Workflow Lint run `51530388902` 通过。Build and publish lab images run `51530389041` 已完成：镜像 Build 与容器启动/健康检查通过；PR 事件下 Registry 登录、Publish built image 与 release metadata 步骤被跳过，因此不代表已推送公开镜像。PR #403 仍为 draft/open，尚未合并。下一步审查 DELETE / 软删除及事务边界是否有真实业务场景值得加入。
+本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE、商品详情数字型 Blind SQLi、十个 MariaDB 最小权限 profile、工单状态列级 UPDATE、商品单行事务与文件补偿均已实现并通过专属 Docker CI。2026-12-24 当前代码头为 `c141cb0`；Docker CI push run `51533446256` 与 PR run `51533456160` 均通过，Workflow Lint run `51533456044` 通过。Build and publish lab images run `51533456069` 已完成：镜像 Build 与容器启动/健康检查通过；PR 事件下 Registry 登录、Publish built image 与 release metadata 步骤被跳过，因此不代表已推送公开镜像。PR #403 仍为 draft/open，尚未合并。并发创建的 max+1 ID 分配仍是已知限制；不新增不存在的 DELETE / 软删除业务。下一步审查 ID 分配和文件中断后的可恢复清理策略。
