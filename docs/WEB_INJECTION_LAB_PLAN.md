@@ -233,7 +233,7 @@ Apache 不单独建立网站或容器；它作为现有商城的 HTTP 处理层�
 
 ### Apache-01 — mod_rewrite 文件系统路径映射（优先研究）
 
-- 真实案例：CVE-2024-38475，Apache HTTP Server 2.4.0–2.4.59。
+- 真实案例：CVE-2024-38475，Apache HTTP Server 2.4.0–2.4.59。当前镜像实测包版本为 `2.4.54-1~deb11u1`，版本前提满足；具体重写规则和文件访问边界仍需单独实现与回归。
 - 根因：server/vhost context 中 RewriteRule 的 substitution 以 backreference 或变量作为第一个 segment 时，输出转义不正确，可能将请求映射到本来允许 Apache 服务、但没有设计成可直接 URL 访问的文件系统路径。
 - 业务落点：优先复用现有商品媒体/文档路由，不增加“Apache 漏洞测试”页面。目标文件可以是现有的内部媒体元数据或模板文件；必须证明文件目录在 Apache 授权范围内，但不在正常 URL 路由中。
 - 验收：正常商品媒体/文档请求不受影响；只有特定 RewriteRule 路径映射触发越界映射；对照修复规则与 Apache 2.4.60+ 的 `UnsafePrefixStat` 行为。
@@ -269,7 +269,9 @@ Apache 不单独建立网站或容器；它作为现有商城的 HTTP 处理层�
 ### Apache 版本与镜像策略
 
 - 当前基础镜像为固定 digest 的 `php:7.4.33-apache-bullseye`。它发布多年，不能假设其中 Apache 仍是安全版本。
-- 当前 Dockerfile 将 APT 源改为 Bullseye archive 的 main，尚未显式加入 Debian security 源或执行 Apache 安全更新；因此实际 Apache package version 必须从镜像内 `dpkg-query` 读取，不能凭 tag 猜测。 构建日志已加入 `apache2 -v` 与 `dpkg-query` 输出；下一次专属 CI 会记录容器实际安装的 Apache 包版本。
+- 当前 Dockerfile 将 APT 源改为 Bullseye archive 的 main，尚未显式加入 Debian security 源或执行 Apache 安全更新；因此实际 Apache package version 必须从镜像内 `dpkg-query` 读取，不能凭 tag 猜测。
+- 2026-12-24 专属 CI 已实测：`Apache/2.4.54 (Debian)`，`apache2-bin=2.4.54-1~deb11u1`、`apache2-data=2.4.54-1~deb11u1`、`apache2-utils=2.4.54-1~deb11u1`；`mod_rewrite` 已启用。该包版本低于 CVE-2024-38475 的上游修复版本，满足版本前提，但 CVE 是否可利用仍取决于具体 RewriteRule 配置，不能仅凭版本判定漏洞已复现。
+- Dockerfile 与专属 CI 已加入 Apache 版本输出和版本前提检查；该次镜像构建、容器健康检查和现有 PHP Smoke Test 全部通过。
 - 计划中的 CVE 复现必须显式固定易受影响的 Apache 包版本，并只在隔离 Lab 使用；不得把旧 Apache 镜像作为生产/公网服务。
 - 如果基础镜像的 Apache 已经包含 Debian backport 修复，不能仅凭上游版本号宣称 CVE 可复现；要么采用可核实的未修复包，要么将该点改为配置错误教学，不强行伪造 CVE。
 - 每个 Apache 实验都要同时验证正常路由、受影响路由、修复后配置/版本的对照行为。
