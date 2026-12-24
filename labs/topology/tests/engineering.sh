@@ -20,16 +20,19 @@ case "$pdflatex_version" in
     "pdfTeX 3.14159265-2.6-1.40.20 (TeX Live 2019/Debian)") ;;
     *) echo "Unexpected pdfTeX version: $pdflatex_version" >&2; exit 1 ;;
 esac
-printf 'pdflatex selected format: %s\\n' "$(kpsewhich --engine=pdftex pdflatex.fmt)"
-printf 'pdflatex format candidates:\\n'
-kpsewhich --engine=pdftex -all pdflatex.fmt || true
-printf 'TEXFORMATS: %s\\n' "$(kpsewhich --engine=pdftex -var-value=TEXFORMATS)"
+pdflatex_format="$(kpsewhich --engine=pdftex pdflatex.fmt)"
+printf 'pdflatex selected format: %s\\n' "$pdflatex_format"
+test "$pdflatex_format" = "/var/lib/texmf/web2c/pdftex/pdflatex.fmt"
+test -s "$pdflatex_format"
+test -s /var/lib/texmf/web2c/pdftex/pdflatex.log
+grep -Fq 'preloaded format=pdflatex 2022.2.15' /var/lib/texmf/web2c/pdftex/pdflatex.log
+
 tex_probe="$(mktemp -d /tmp/topology-tex-version.XXXXXX)"
-printf '%s\n' '\documentclass{article}' '\begin{document}' 'version probe' '\end{document}' > "$tex_probe/version.tex"
-(cd "$tex_probe" && SOURCE_DATE_EPOCH=1644883200 FORCE_SOURCE_DATE=1 pdflatex -interaction=nonstopmode version.tex > "$tex_probe/version.stdout")
+printf '%s\\n' '\\documentclass{article}' '\\begin{document}' 'version probe' '\\end{document}' > "$tex_probe/version.tex"
+(cd "$tex_probe" && pdflatex -interaction=nonstopmode version.tex > "$tex_probe/version.stdout")
 format_line="$(grep -m1 'preloaded format=pdflatex' "$tex_probe/version.stdout" || true)"
-printf 'pdflatex format fingerprint: %s\\n' "$format_line"
-grep -Fq 'preloaded format=pdflatex 2022.2.15' "$tex_probe/version.stdout"
+printf 'runtime pdflatex banner: %s\\n' "$format_line"
+grep -Fq 'preloaded format=pdflatex)' "$tex_probe/version.stdout"
 rm -rf "$tex_probe"
 test -s /var/www/latex/example.png
 test -s /var/www/latex/demo/fraction.png
