@@ -127,6 +127,11 @@
 | Flag Manifest、Seed、Challenge 静态一致性 | PASS（旧契约） | flag_consistency.py、challenge_contract_check.py；本次 Tag 与攻击链描述已更新，需重新运行静态检查 |
 | Docker 重启后的 MySQL、服务与数据持久性 | PASS | CI #172 / #178；清理失效 MySQL PID/Socket 后重新启动成功 |
 
+### CI #191 第一次尝试与重跑状态
+
+- CI #191 attempt 1 在 Docker source stage 下载官方 Pandora Console 742 tarball 时收到 SourceForge HTTP 503，重试后仍失败；构建没有进入容器启动、foundation smoke、Events E2E 或 browser acceptance。因此这次失败不提供任何关于双路线代码正确性的结论。
+- 已通过 GitHub Actions 仅重跑失败 job（attempt 2），避免把未通过的构建当成 E2E 失败。attempt 2 当前运行中；完成前不标记 PASS。
+
 ### 修正后的双路线验收脚本（待 CI #191 验证）
 
 - attack_chain_e2e.sh 已调整为 Matt 非管理员 Session 路线：确认 File Manager 因缺少 PM 权限而拒绝 Matt；再使用其 EW 权限验证 CVE-2020-13851 Events 响应执行；建立普通 Matt SSH，读取 User Flag，并通过 SUID PATH 劫持的标准输出取得 Root Flag，不再从 Docker 内部临时文件读取。
