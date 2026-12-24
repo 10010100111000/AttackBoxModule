@@ -3,14 +3,29 @@ name: Topology Lab acceptance
 # Manual dispatch remains available for an explicit re-check without a new commit.
 on:
   push:
-    branches: [lab/htb-topology]
+    branches: [main, lab/htb-topology]
     paths:
       - "labs/topology/**"
       - "challenges/topology-web/**"
       - "challenges/topology-user/**"
       - "challenges/topology-linux/**"
       - "scripts/generate_topology_release.py"
+      - "catalog/lab-images.json"
       - ".github/workflows/topology-lab.yml"
+      - ".github/workflows/topology-build.yml"
+      - ".github/workflows/topology-content.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "labs/topology/**"
+      - "challenges/topology-web/**"
+      - "challenges/topology-user/**"
+      - "challenges/topology-linux/**"
+      - "scripts/generate_topology_release.py"
+      - "catalog/lab-images.json"
+      - ".github/workflows/topology-lab.yml"
+      - ".github/workflows/topology-build.yml"
+      - ".github/workflows/topology-content.yml"
   workflow_dispatch:
 permissions:
   contents: read
