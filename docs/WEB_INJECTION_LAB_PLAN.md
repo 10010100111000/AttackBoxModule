@@ -151,10 +151,14 @@ Smoke Test 已验证：
 **影响边界：** 这是应用自有备份对象的有限 POP 行为，当前可修改当前会话的主题和组件列表；没有证明命令执行或第三方依赖 RCE，不将其描述为真实库 gadget 或 CVE。
 **版本条件与证据：** PHAR 元数据自动反序列化仅用于固定的 PHP 7.4.33 历史行为；PHP 8.0 起该自动行为已改变。PHP 7.4.33 源码 `ext/phar/phar.c` 的 `phar_parse_metadata()` 调用 `php_var_unserialize()`，归档通过 PHAR stream wrapper 打开时会解析 manifest；参考 [PHP 7.4.33 phar.c](https://github.com/php/php-src/blob/php-7.4.33/ext/phar/phar.c) 与 [PHAR metadata RFC](https://wiki.php.net/rfc/phar_stop_autoloading_metadata)。
 **Smoke 覆盖：** 正常账户偏好页、`.prefs` 对象恢复、PHAR `file_exists()` 元数据路径、JSON 白名单成功恢复和未知组件拒绝。
-### PHP-09 — 动态规则 / 报表公式（候选，不默认制作）
-**真实业务功能：** 管理员配置折扣公式、报表表达式或自定义计算规则。
-**候选漏洞点：** PHP Code Injection / Eval Injection，用户可控数据被传给 `eval()` 或其他 PHP 代码求值机制。
-**制作门槛：** 必须找到可信的真实代码模式或历史项目案例，并能说明为什么业务选择了动态 PHP 求值。若只是为了展示 `eval()` 而设计一个“输入 PHP 代码”的空页面，则不制作。优先考虑更自然的模板表达式或规则引擎场景，避免与 SSTI 重复。
+### PHP-09 — 销售佣金公式预览：Unsafe Formula Evaluation / ReDoS
+**真实业务功能：** 财务人员在月度销售报表中配置佣金公式，按收入金额预览应付佣金。
+**公开源码依据：** YesWiki v4.6.5 的 `tools/bazar/fields/CalcField.php` 使用递归 PCRE 校验公式结构，随后将表达式交给 `eval()`；v4.6.6 改为 tokenizer + recursive-descent parser。参考 [YesWiki v4.6.5 CalcField.php](https://github.com/YesWiki/yeswiki/blob/v4.6.5/tools/bazar/fields/CalcField.php)、[v4.6.6 修复版](https://github.com/YesWiki/yeswiki/blob/v4.6.6/tools/bazar/fields/CalcField.php)、[CVE-2026-52778 / GHSA-px5m-h76g-p7p8](https://github.com/advisories/GHSA-px5m-h76g-p7p8) 与 [修复提交](https://github.com/YesWiki/yeswiki/commit/dd2bd8fb099de0d21504bda8a810693b3fcb8e52)。
+**本 Lab 实现：** 复用 `/admin/sales-report.php`，增加佣金公式预览。Legacy 模式保留 YesWiki v4.6.5 的核心结构：tokenize / substitute numeric report values → recursive regex validation → `eval()`；Restricted 模式采用 v4.6.6 的 tokenizer + recursive-descent 思路，不调用 `eval()`。
+**验收范围：** 两种模式均正确计算 `revenue * 0.05`；安全解析器拒绝未知函数；Smoke 在独立 CLI 子进程中将 `pcre.recursion_limit` 降至 64，验证深层括号使 Legacy 递归校验触发 PCRE recursion/backtrack limit。该测试不通过 HTTP 触发，不尝试崩溃 Apache worker。
+**影响边界：** 公开 GHSA 确认递归正则可触发 ReDoS / PCRE stack exhaustion；其 RCE 描述依赖后续验证绕过，公开 PoC 段落并未给出已验证的通用绕过。本 Lab 只复现真实公式求值架构与受控递归限制失败，不宣称复现 YesWiki CVE，也不声称已证明 RCE。此教学实现的公式编辑入口受管理员认证保护，权限条件与 YesWiki 的 Bazar 表单权限不同。
+**修复对照：** 不再使用正则表达式为 `eval()` 建立安全边界；使用明确 token、变量白名单、函数白名单和递归下降解析器。
+
 ## 4. PHP 页面优先级与边界
 建议先按以下顺序研究与制作，不代表必须一次全部实现：
 1. PHP-01 优惠码/邀请码：类型转换与比较。
@@ -165,7 +169,7 @@ Smoke Test 已验证：
 6. PHP-06 员工目录：XPath Injection。
 7. PHP-07 商品图片处理：从现有商品编辑流程发现 Command Injection / Blind。
 8. PHP-08 备份恢复：PHP Object Injection / PHAR。
-9. PHP-09 动态规则：Eval Injection，先研究，后决定是否制作。
+9. PHP-09 销售佣金公式：已实现 Legacy eval 与安全解析器对照。
 每个页面的漏洞点必须可独立描述为：业务输入 → PHP 变量/处理 → 危险 API/解释器 → 可观察影响。若一个页面只有一个不自然的参数框，或必须依赖人为硬编码的结果，重新设计场景。
 ## 5. Apache HTTP Server 层（顺带融入现有业务）
 Apache 不单独建立网站或容器；它作为现有商城的 HTTP 处理层，与 PHP 应用共享同一入口和业务数据。优先选择能通过商品媒体、文档预览、帮助页和访问控制自然体现的漏洞。
@@ -390,6 +394,9 @@ SQL 研究继续固定 MariaDB 版本、PDO/MySQLi 调用方式、错误模式�
 - PHP escapeshellarg：<https://www.php.net/manual/en/function.escapeshellarg.php>
 - PHP DOMDocument / libxml：<https://www.php.net/manual/en/class.domdocument.php>
 - PHP Phar Metadata RFC：<https://wiki.php.net/rfc/phar_stop_autoloading_metadata>
+- YesWiki v4.6.5 CalcField formula evaluator：<https://github.com/YesWiki/yeswiki/blob/v4.6.5/tools/bazar/fields/CalcField.php>
+- YesWiki v4.6.6 safe formula parser：<https://github.com/YesWiki/yeswiki/blob/v4.6.6/tools/bazar/fields/CalcField.php>
+- YesWiki CVE-2026-52778 / GHSA-px5m-h76g-p7p8：<https://github.com/advisories/GHSA-px5m-h76g-p7p8>
 - e107 2.3.5 原始图片处理器：<https://github.com/e107inc/e107/blob/v2.3.5/e107_handlers/resize_handler.php>
 - e107 2.3.6 修复后的图片处理器：<https://github.com/e107inc/e107/blob/v2.3.6/e107_handlers/resize_handler.php>
 - PortSwigger File Upload：<https://portswigger.net/web-security/file-upload>

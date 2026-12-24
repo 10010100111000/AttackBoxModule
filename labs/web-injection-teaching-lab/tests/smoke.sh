@@ -300,6 +300,34 @@ if [ -n "${SMOKE_IMAGE:-}" ]; then
     printf '%s' "$normal_report" | grep -Fq '2 orders matched'
     printf '%s' "$normal_report" | grep -Fq '$183.00'
 
+    echo 'Checking the legacy sales commission formula evaluator'
+    legacy_commission="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
+        --data-urlencode 'revenue=10000' \
+        --data-urlencode 'formula=revenue * 0.05' \
+        --data-urlencode 'formula_mode=legacy' \
+        "$BASE_URL/admin/sales-report.php")"
+    printf '%s' "$legacy_commission" | grep -Fq 'Commission payout:'
+    printf '%s' "$legacy_commission" | grep -Fq '500.00'
+
+    echo 'Checking the restricted sales commission formula parser'
+    safe_commission="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
+        --data-urlencode 'revenue=10000' \
+        --data-urlencode 'formula=revenue * 0.05' \
+        --data-urlencode 'formula_mode=safe' \
+        "$BASE_URL/admin/sales-report.php")"
+    printf '%s' "$safe_commission" | grep -Fq 'Commission payout:'
+    printf '%s' "$safe_commission" | grep -Fq '500.00'
+
+    echo 'Checking the restricted formula parser rejects unknown functions'
+    rejected_formula="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
+        --data-urlencode 'revenue=10000' \
+        --data-urlencode 'formula=system(1)' \
+        --data-urlencode 'formula_mode=safe' \
+        "$BASE_URL/admin/sales-report.php")"
+    printf '%s' "$rejected_formula" | grep -Fq 'The commission formula could not be evaluated.'
+
+    echo 'Checking the legacy recursive formula validator reaches its bounded PCRE recursion limit'
+    docker exec "$CONTAINER_NAME" php -d pcre.recursion_limit=64 -r 'require "/var/www/html/app/ReportFormulaCalculator.php"; $formula = str_repeat("(", 200) . "1" . str_repeat(")", 200); try { ReportFormulaCalculator::evaluateLegacy($formula, []); exit(1); } catch (Throwable $error) { if (in_array(preg_last_error(), [PREG_RECURSION_LIMIT_ERROR, PREG_BACKTRACK_LIMIT_ERROR], true)) { echo "PCRE_LIMIT_REACHED"; exit(0); } throw $error; }'
     echo 'Checking Boolean-based blind SQL injection in sales report'
     true_report="$(curl --fail --silent --show-error --get --cookie "$COOKIE_JAR" \
         --data-urlencode "email=nobody@example.test' OR '1'='1" "$BASE_URL/admin/sales-report.php")"
