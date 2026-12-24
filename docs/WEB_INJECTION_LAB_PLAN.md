@@ -331,6 +331,32 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 - PDO 连接默认使用 `PDO::ATTR_EMULATE_PREPARES=false`，并显式设置 `PDO::MYSQL_ATTR_MULTI_STATEMENTS=false`。这只是当前安全连接的默认设置，不代表所有 PHP MySQL 驱动都禁止多语句；Stacked Queries 不在本批实现，必须单独验证具体驱动与配置后再决定是否加入。
 - PHP 7.4 基础镜像未预装 PDO MySQL 驱动，因此 Docker 构建显式执行 `docker-php-ext-install pdo_mysql`，并由构建检查与运行时健康检查双重验证。
 
+### 数据库账户与权限边界（2026-12-24）
+
+原来的 `northstar_app` 拥有整个 `northstar.*` 的 SELECT / INSERT / UPDATE / DELETE 权限，任何一个 SQL 注入点都可能借用这组宽泛权限访问其他业务表。现已移除该账户，改为九个按业务能力划分的数据库身份：
+
+| PDO profile | 数据库权限 | 使用位置 |
+|---|---|---|
+| `catalog_read` | 仅 SELECT `products` | 商品列表、商品详情、公开搜索 |
+| `catalog_write` | SELECT / INSERT / UPDATE `products` | 管理员商品编辑、镜像种子写入 |
+| `customer_auth` | 仅 SELECT `customer_accounts` | 客户登录查询 |
+| `customer_orders` | 仅 SELECT `orders` | 登录客户的订单列表 |
+| `order_lookup` | SELECT `orders`、`customer_accounts` | 访客订单查询 |
+| `sales_report` | SELECT `orders`、`customer_accounts` | 销售报表及其 Blind / Error-based 注入场景 |
+| `support_submit` | 仅 INSERT `support_requests` | 公开支持工单提交 |
+| `support_review` | SELECT `support_requests`、`customer_accounts` | 员工支持队列及 Second-order SQLi |
+| `inventory_write` | SELECT `products`、`inventory`；UPDATE `inventory` | 库存盘点与调整 |
+
+实现与验证：
+
+- `lab_db(profile)` 按业务 profile 缓存独立 PDO 连接；各页面不再共享一个全库 CRUD 账户。
+- Schema 初始化时先移除旧的 `northstar_app`，再为各 profile 清除已有授权并重新授予精确的表级权限，避免旧授权残留。
+- 商品编辑只保留商品表的 INSERT / UPDATE，不授予 DELETE；报表只读；工单提交只写入，员工队列只读取；库存账户不能修改商品或读取订单。
+- 健康检查改用 `inventory_write` 身份验证商品与库存数据可读，种子脚本使用 `catalog_write`。
+- 新增 `tests/database-privileges.php`，分别验证各身份允许的正常操作与必须被拒绝的跨表读取、越权更新、删除和写入；Smoke Test 同时确认旧的全库账户已不存在。
+- **边界说明：** 这些是每条业务数据库连接的权限边界，不是 PHP 进程之间的秘密隔离。凭据仍存在同一个容器的 PHP 环境变量中；若攻击者已取得任意 PHP 代码执行能力，仍可能读取其他 profile 凭据。因此这项改造用于限制 SQL 注入连接的权限范围，不应被描述成能够隔离 RCE 的安全边界。
+
+
 ### 第一批：商品目录 SQL Injection
 
 **已实现并通过专属 Docker CI：**
@@ -390,7 +416,7 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 - 测试结束后恢复所有库存种子数量，并验证六条记录均恢复，避免测试污染后续回归。
 - 库存种子依赖商品记录，因此由 `database/seed-inventory.sql` 在商品种子写入后执行；entrypoint 与 reset 流程保持相同顺序，健康检查也验证库存记录数。
 
-### 第六批：商品详情数字型 Blind SQL Injection
+### 第五批：商品详情数字型 Blind SQL Injection
 
 **已实现并通过专属 Docker CI：**
 
@@ -399,7 +425,7 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 - Time-based Blind：数字型查询条件中使用 MariaDB `SLEEP(1)`，Smoke Test 验证响应延迟超过阈值。
 - 这组测试与商品详情已有的 UNION 注入并存，分别覆盖数字型上下文的结果集注入与盲注观测。
 
-### 第五批：销售报表 Error-based SQL Injection
+### 第六批：销售报表 Error-based SQL Injection
 
 **已实现并通过专属 Docker CI：**
 
@@ -505,4 +531,4 @@ SQL 研究必须继续固定 MariaDB 版本、PDO/MySQLi 调用方式、错误�
 
 ---
 
-本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE 和商品详情数字型 Boolean/Time-based Blind SQLi 均已实现并通过专属 Docker CI。2026-12-24 当前代码提交为 `76494a1`；Docker CI push run `51527375508` 与 PR run `51527381845` 均通过，Workflow Lint run `51527381838` 通过。Build and publish lab images run `51527381793` 已完成：镜像 Build 与容器启动/健康检查通过；PR 事件下 Registry 登录、Publish built image 与 release metadata 步骤被跳过，因此不代表已推送公开镜像。PR #403 仍为 draft/open，尚未合并。下一步研究其他真实业务查询上下文，并保持 Stacked Queries 暂不实现。
+本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE、商品详情数字型 Blind SQLi 和 MariaDB 最小权限改造均已实现并通过专属 Docker CI。2026-12-24 当前代码头为 `1d782a9`；Docker CI push run `51528926072` 与 PR run `51528932266` 均通过，Workflow Lint run `51528932175` 通过。Build and publish lab images run `51528932269` 已完成：镜像 Build 与容器启动/健康检查通过；PR 事件下 Registry 登录、Publish built image 与 release metadata 步骤被跳过，因此不代表已推送公开镜像。PR #403 仍为 draft/open，尚未合并。下一步评估支持工单状态流转的列级 UPDATE 权限，并继续审查不同业务查询上下文的 SQL 注入影响范围。
