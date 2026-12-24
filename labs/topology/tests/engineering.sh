@@ -38,6 +38,11 @@ test -s /var/www/html/css/w3.css
 test "$(stat -c '%a %U:%G' /var/www/html/css/w3.css)" = "664 www-data:www-data"
 test "$(stat -c '%s' /var/www/html/css/w3.css)" = "23427"
 test ! -e /var/www/html/assets/site.css
+test "$(stat -c '%a %U:%G' /var/www/html/images)" = "775 www-data:www-data"
+for image in miskatonic-seal.svg lilian-klein.svg vajramani-daisley.svg derek-abrahams.svg; do
+    test -s "/var/www/html/images/$image"
+    test "$(stat -c '%a %U:%G' "/var/www/html/images/$image")" = "664 www-data:www-data"
+done
 test -s /var/www/html/css/w3.css
 test "$(stat -c '%a %U:%G' /var/www/html/css/w3.css)" = "664 www-data:www-data"
 test "$(stat -c '%s' /var/www/html/css/w3.css)" = "23427"
