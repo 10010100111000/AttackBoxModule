@@ -168,6 +168,13 @@ def main() -> None:
     require('ADMIN_PASSWORD = os.environ.get("CCTV_CAPTURED_PASSWORD", "")' in motioneye_test and "hashlib.sha1(ADMIN_PASSWORD.encode" in motioneye_test and "MOTION_CONFIG" not in motioneye_test, "motionEye test derives admin signing key from captured sa_mark password")
     require('CCTV_MOTIONEYE_BASE_URL' in motioneye_test and 'parsed_base.port != 18765' in motioneye_test, "motionEye exploit is sent through the runner SSH-forwarded endpoint")
     require('["sshpass", "-p", MARK_PASSWORD, "ssh"' in motioneye_test and "camera-" in motioneye_test and "stat -c %u" in motioneye_test, "motionEye test uses mark SSH to verify persisted config and root execution")
+   require(
+    "expected_root_flag" in motioneye_test
+    and "cat /root/root.txt" in motioneye_test
+    and "actual_root_flag != root_flag" in motioneye_test
+    and "touch {MARKER}" not in motioneye_test,
+    "motionEye exploit retrieves and compares the exact Root Flag"
+    )
     require("docker exec" not in motioneye_test and "docker cp" not in motioneye_test, "motionEye test runs on the external player side")
     motion_control_test = read("labs/cctv/tests/motion-control-root-smoke.py")
     require("127.0.0.1:7999" in motion_control_test and "picture_filename" in motion_control_test and "emulate_motion" in motion_control_test and "cctv-motion-control-2026" in motion_control_test, "live unauthenticated Motion control alternate root path")
