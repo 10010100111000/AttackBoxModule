@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: cctv-vendor-\${{ github.ref }}
+  group: cctv-vendor-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -47,4 +47,4 @@ jobs:
             exit 0
           fi
           git commit -m "chore(cctv): vendor pinned upstream sources [skip ci]"
-          git push origin "HEAD:\${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
