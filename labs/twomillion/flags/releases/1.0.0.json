@@ -2,24 +2,21 @@
   "schema_version": 1,
   "lab": "twomillion",
   "version": "1.0.0",
+  "format": "TTP{16-lowercase-base32}",
   "flags": {
-    "web": {
-      "value": "TTP{m2w3b7q5n4c6v2kp}",
-      "path": "/var/www/html/.env",
-      "owner": "root:www-data",
-      "mode": "0640"
-    },
-    "user": {
-      "value": "TTP{m2u3s7r5q4n6c2kp}",
-      "path": "/home/admin/user.txt",
-      "owner": "root:admin",
-      "mode": "0640"
-    },
-    "root": {
-      "value": "TTP{m2r3t7x5p4q6n2kc}",
-      "path": "/root/root.txt",
-      "owner": "root:root",
-      "mode": "0600"
-    }
-  }
+    "web": "TTP{m2w3b7q5n4c6v2kp}",
+    "user": "TTP{m2u3s7r5q4n6c2kp}",
+    "root": "TTP{m2r3t7x5p4q6n2kc}"
+  },
+  "locations": {
+    "web": "/var/www/html/.env",
+    "user": "/home/admin/user.txt",
+    "root": "/root/root.txt"
+  },
+  "permissions": {
+    "web": "root:www-data 0640",
+    "user": "root:admin 0640",
+    "root": "root:root 0600"
+  },
+  "notes": "Three distinct Flags are baked into one target image. The Web Flag is a TryToPwn-added objective in the original-style application configuration. Root uses a container-local glibc adaptation rather than the original host-kernel CVE."
 }
