@@ -345,8 +345,8 @@
       "readiness_gate": {
         "supervisor_command": "/usr/local/sbin/cctv-motioneye-runner",
         "behavior": "Wait up to 45 seconds for ffprobe to see a video track on rtsp://127.0.0.1:8554/cctv, then allow up to 15 seconds for FFmpeg to decode one real frame. Docker health uses FFmpeg's mpjpeg demuxer to decode one frame from the Motion HTTP multipart/x-mixed-replace stream at http://127.0.0.1:9081/ within 8 seconds.",
-        "evidence_from_failed_ci": "The first MotionEye start raced MediaMTX: DESCRIBE returned 404 before the publisher registered path cctv. Supervisor restarted MotionEye; the next attempt decoded a frame and MotionEye started. Motion HTTP returned 200 with Content-Type multipart/x-mixed-replace; boundary=BoundaryString and transferred 575366 bytes in five seconds. The old health check forced FFmpeg's raw mjpeg demuxer, which does not parse the HTTP multipart wrapper.",
-        "rationale": "Separate RTSP path availability from frame decoding. Avoid starting MotionEye before MediaMTX has a publisher, and use FFmpeg's mpjpeg demuxer for the actual multipart MJPEG HTTP stream.",
+        "evidence_from_failed_ci": "The first MotionEye start raced MediaMTX: DESCRIBE returned 404 before the publisher registered path cctv. Supervisor restarted MotionEye; the next attempt decoded a frame and MotionEye started. Motion HTTP returned 200 with Content-Type multipart/x-mixed-replace; boundary=BoundaryString and transferred 575366 bytes in five seconds. The old health check forced FFmpeg's raw mjpeg demuxer, which does not parse the HTTP multipart wrapper. A separate ffprobe command against the live stream took approximately 5.7 seconds in the diagnostic log, so the path-discovery probe now has a 10-second cap rather than 3 seconds.",
+        "rationale": "Wait up to 45 seconds for the publisher path, allowing 10 seconds for ffprobe to identify the video track, then perform a separate 15-second real-frame decode. Use FFmpeg's mpjpeg demuxer for the HTTP multipart stream.",
         "expected_first_frame_seconds": 60
       },
       "rtsp_publisher": {
