@@ -4848,7 +4848,7 @@ Version: 10.0.XXXXX.XX
 
 您可能想知道为什么设置了 `ExtendedSessionSecurity` 标志。此标志将 NTLMv1 更改为 NTLMv2 会话安全性，但我之前提到过 NTLMv1 默认是禁用的。LSA 仍然设置该标志，以防服务器响应请求 NTLMv1。除了 `Version` 之外，这些标志都表示客户端所需的功能。`Version` 标志指示操作系统版本的主要、次要和构建值，以及 NTLM 协议版本，自 Windows Server 2003 以来该版本已固定为 15。
 
-为确保认证协议的完整性，NTLM 根据交换中的值生成加密密钥，然后使用该密钥对整个交换应用*消息完整性代码（MIC）*。MIC 是当前交换中发送和接收的认证令牌的加密哈希。它用于检测认证令牌是否在网络传输过程中被篡改。
+NTLM 可以使用 MIC（Message Integrity Code）保护身份验证握手。MIC 是以 `ExportedSessionKey` 为密钥，对 NEGOTIATE、CHALLENGE 和 AUTHENTICATE 三条原始消息计算的 HMAC-MD5；计算 AUTHENTICATE 消息时，先把其中的 MIC 字段置零。MIC 保护的是认证协商消息，不是后续每一条应用数据。它也不是 `MakeSignature` 生成的消息签名：后者在认证完成后，使用方向性签名密钥和消息序列号保护每条受保护消息。MIC 字段并非每次 NTLMv2 交换都必然出现；当服务器的 TargetInfo 带有 `MsvAvTimestamp` 时，客户端 SHOULD 提供 MIC，并在 `MsvAvFlags` 中设置表示 MIC 存在的标志位。服务器根据该标志判断是否需要验证 MIC。参见 [Microsoft：Client Receives a CHALLENGE_MESSAGE](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/c0250a97-2940-40c7-82fb-20d208c71e96) 和 [Server Receives an AUTHENTICATE_MESSAGE](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/f9e6fbc4-a953-4f24-b229-ccdcc213b9ec)。
 
 由于加密出口限制，NTLM 支持 40 位密钥以及 56 位和 128 位密钥，具体取决于 `Key56Bit` 和 `Key128Bit` 标志的存在。如果两个标志均未设置，NTLM 将使用 40 位密钥。`Format-LsaAuthToken` 命令隐藏了认证令牌的底层二进制值，但为了以十六进制查看令牌，我们可以向此命令传递 `AsBytes` 参数，如 代码清单 13-2 所示。
 
@@ -5063,6 +5063,27 @@ PS> New-ItemProperty -Name "LocalAccountTokenFilterPolicy" -Value 1
 
 NTLM过程绝不会在网络中以明文形式泄露用户的密码。即便如此，NTLM仍使用密码的值来派生最终的NT响应和MIC。让我们使用PowerShell来逐步演示这一加密派生过程，并生成NT响应和MIC。要执行派生，我们需要用户的密码，以及CHALLENGE和AUTHENTICATE认证令牌。
 
+NTLMv2 的密钥派生不是一步从密码直接得到“会话密钥”，而是一条有明确分工的链：
+
+| 名称 | 派生方式 / 来源 | 用途 |
+| --- | --- | --- |
+| `ResponseKeyNT`（即 `NTOWFv2`） | `HMAC-MD5(MD4(UNICODE(Password)), UNICODE(Uppercase(User) + Domain))` | 计算 NTLMv2 质询响应的长期密钥材料 |
+| `NTProofStr` | `HMAC-MD5(ResponseKeyNT, ServerChallenge || NTLMv2_Blob)` | 证明客户端掌握相应的密码派生密钥 |
+| `SessionBaseKey` | `HMAC-MD5(ResponseKeyNT, NTProofStr)` | 从本次质询响应派生基础会话密钥 |
+| `KeyExchangeKey` | NTLMv2 中等于 `SessionBaseKey` | 在协商密钥交换时保护随机会话密钥 |
+| `ExportedSessionKey` | 有密钥交换时为随机 16 字节值；否则等于 `KeyExchangeKey` | 后续 MIC、签名密钥和密封密钥的共同输入 |
+
+其中 `NTLMv2_Blob` 是 NT 响应中紧随 16 字节 `NTProofStr` 之后的结构化数据，包含响应版本、时间戳、客户端质询及服务器提供的 TargetInfo。双竖线 `||` 表示按字节连接，而不是字符串加法。
+
+这几种密钥不能互换。尤其是 `SessionBaseKey` 并不总是最终交给消息保护使用的 `ExportedSessionKey`：当协商了 `NTLMSSP_NEGOTIATE_KEY_EXCH`，且同时协商签名或密封时，客户端会生成随机的 `ExportedSessionKey`，再用 `KeyExchangeKey` 通过 RC4 加密后放进 AUTHENTICATE 消息的 `EncryptedRandomSessionKey` 字段。服务器验证 NT 响应后，使用同一个 `KeyExchangeKey` 解密该字段。若没有执行这一步，`ExportedSessionKey` 就直接等于 `KeyExchangeKey`。NTLMv2 的 `KeyExchangeKey` 明确等于 `SessionBaseKey`；NTLMv1 的 KXKEY 则会根据协商标志和 LM 响应走不同的派生分支。参见 [Microsoft：NTLM v2 Authentication](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/5e550938-91d4-459f-b67d-75d70009e3f3)、[KXKEY](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/d86303b5-b29e-4fb9-b119-77579c761370) 和 [Client Receives a CHALLENGE_MESSAGE](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/c0250a97-2940-40c7-82fb-20d208c71e96)。
+
+![NTLMv2 从密码派生到消息保护密钥](./image/diagrams/ntlmv2-key-derivation.svg)
+
+*补充示意图：NTProofStr 验证客户端响应；SessionBaseKey 与 KXKEY 派生 ExportedSessionKey；MIC 保护认证握手，方向性 SigningKey 和 SealingKey 保护后续消息。*
+
+
+
+
 我们还需要一个函数来计算一组字节的MD5 HMAC。MD5 HMAC是一种带密钥的加密哈希算法，常用于对数据进行签名，以便验证其完整性。我们将在派生过程中多次使用此函数，该函数定义在代码清单 13-6中。
 
 ```
@@ -5106,11 +5127,11 @@ PS> $key | Out-HexDump
 
 *代码清单 13-7：定义NT单向函数*
 
-首先，请注意系统使用MD4算法对密码进行哈希处理❶。如前所述，SAM数据库存储这些MD4哈希，以便LSA无需存储其明文版本。
+首先，系统使用 MD4 对 Unicode 编码的密码计算 NT 哈希❶。本地账户的验证材料由 SAM 保存；域账户的验证材料由 AD DS 保存。这个 NT 哈希是 NTOWFv2 的输入密钥材料，不是 NTLMv2 网络响应本身。
 
 我们将密码的MD4哈希作为密钥提供给Get-Md5Hmac函数，然后使用此函数对转换为大写字母的用户名与域名的连接进行哈希处理❷。在本例中，这些值为user和GRAPHITE，因此我们哈希字符串USERGRAPHITE。
 
-要执行此操作，我们调用刚刚定义的Get-NtOwfv2函数，使用AUTHENTICATE令牌中的用户名和域❸，这些值存储在$authToken变量中。该函数生成一个16字节的密钥❹。
+要执行此操作，我们调用刚刚定义的Get-NtOwfv2函数，使用AUTHENTICATE令牌中的用户名和域❸，这些值存储在$authToken变量中。该函数生成一个16字节的 `ResponseKeyNT`，也就是 NTLMv2 公式中的 `NTOWFv2`，并不是最终的 `ExportedSessionKey`❹。
 
 现在我们有了基于用户密码的密钥，我们将使用它通过代码清单 13-8中定义的函数来计算NT响应值。
 
@@ -5135,28 +5156,31 @@ PS> $proof | Out-HexDump
 
 *代码清单 13-8：计算NtProofStr值*
 
-我们使用NTOWFv2密钥以及CHALLENGE和AUTHENTICATE令牌来执行NT响应的计算。首先，我们将CHALLENGE令牌中的8字节服务器质询与AUTHENTICATE令牌中的NtChallengeResponse（减去提供的16字节NT响应）连接起来❶。然后，我们使用Get-Md5Hmac函数计算NT值，以NTOWFv2作为密钥❷。结果❸应与代码清单 13-4中的NT响应值匹配（如果您使用了实际密码而不是清单中使用的pwd占位符）。
+我们使用 `ResponseKeyNT` 以及 CHALLENGE 和 AUTHENTICATE 令牌计算 NT 响应。首先，把 CHALLENGE 中的 8 字节 `ServerChallenge` 与 AUTHENTICATE 的 `NtChallengeResponse` 中除前 16 字节以外的 NTLMv2 Blob 连接起来❶。随后计算 `HMAC-MD5(ResponseKeyNT, ServerChallenge || NTLMv2_Blob)`❷，得到 16 字节 `NTProofStr`❸。它应与 AUTHENTICATE 中 NT 响应的前 16 字节一致。服务器也按相同算法重新计算并比较；只有匹配时，才能确认客户端掌握对应的密码派生密钥。这个校验过程验证的是质询响应，不是把密码发送给服务器。
 
-服务器现在可以通过检查两个NT响应值是否匹配来验证客户端是否拥有用户的正确密码。然而，我们仍然需要验证消息是否以某种方式被篡改，因此我们需要计算MIC。我们在代码清单 13-9中定义执行此操作的函数。
+服务器验证 NT 响应后，还要从 `ResponseKeyNT` 和 `NTProofStr` 派生 `SessionBaseKey`：`HMAC-MD5(ResponseKeyNT, NTProofStr)`。对于 NTLMv2，`KeyExchangeKey` 等于该 `SessionBaseKey`。如果本次交换没有协商密钥交换，`ExportedSessionKey` 就是这个值；如果协商了 `KEY_EXCH` 且同时启用了签名或密封，则还要用它解密 AUTHENTICATE 中的随机会话密钥，得到 `ExportedSessionKey`。MIC 使用的是 `ExportedSessionKey`，不是在所有情况下都直接使用 `SessionBaseKey`。代码清单 13-9 先展示没有独立随机会话密钥时的计算方式，随后代码清单 13-15 再补上 KEY_EXCH 分支。
 
 ```
 PS> function Get-Mic {
     Param(
-        $Key,
-        $Proof,
+        $ResponseKeyNT,
+        $NTProofStr,
         $NegToken,
         $ChallengeToken,
         $AuthToken
     )
 
-  ❶ $session_key = Get-Md5Hmac -Key $Key -Data $Proof
+  ❶ $session_base_key = Get-Md5Hmac -Key $ResponseKeyNT -Data $NTProofStr
 
     $auth_data = $AuthToken.ToArray()
-  ❷ [array]::Clear($auth_data, $AuthToken.MessageIntegrityCodeOffset, 16)
+  ❷ if ($AuthToken.MessageIntegrityCode.Length -ne 16) {
+        throw "This AUTHENTICATE message does not contain a MIC field."
+    }
+    [array]::Clear($auth_data, $AuthToken.MessageIntegrityCodeOffset, 16)
   ❸ $data = $NegToken.ToArray() + $ChallengeToken.ToArray() + $auth_data
-  ❹ Get-Md5Hmac -Key $session_key -Data $data
+  ❹ Get-Md5Hmac -Key $session_base_key -Data $data
 }
-PS> $mic = Get-Mic -Key $key -Proof $proof -NegToken $NegToken
+PS> $mic = Get-Mic -ResponseKeyNT $key -NTProofStr $proof -NegToken $NegToken
 -ChallengeToken $ChallengeToken -AuthToken $AuthToken
 PS> $mic | Out-HexDump
 ❺ F0 E9 5D BE B5 3C 88 5C 06 19 FB 61 C5 AF 59 56
@@ -5164,7 +5188,7 @@ PS> $mic | Out-HexDump
 
 *代码清单 13-9：计算消息完整性代码*
 
-Get-Mic 函数接受五个参数：NTOWFv2 密钥、NT 响应以及客户端与服务器之间传输的所有三个令牌。首要任务是再次使用 Get-Md5Hmac 计算会话密钥 ❶。我们使用 NTOWFv2 密钥进行此 HMAC 操作，并将 NT 响应作为数据提供。接下来，我们将 AUTHENTICATE 令牌中的 MIC 字段清零 ❷，然后拼接这些令牌 ❸。我们将会话密钥和拼接后的令牌传递给 Get-Md5Hmac 以生成 MIC ❹。MIC 的值 ❺ 应与 代码清单 13-4 中生成的值匹配。
+Get-Mic 函数接受 `ResponseKeyNT`、`NTProofStr` 以及客户端与服务器交换的三个令牌。首先计算 `SessionBaseKey = HMAC-MD5(ResponseKeyNT, NTProofStr)`❶。在本例的代码清单 13-4 中没有协商 `KEY_EXCH`，因此 `KeyExchangeKey` 和 `ExportedSessionKey` 都等于 `SessionBaseKey`。接下来，将 AUTHENTICATE 令牌中的 MIC 字段清零❷，再按 NEGOTIATE、CHALLENGE、AUTHENTICATE 的顺序拼接三条原始消息❸。最后以 `ExportedSessionKey` 为 HMAC 密钥计算 MIC❹。此处的 `ExportedSessionKey` 与 `SessionBaseKey` 数值相同，是因为代码清单 13-4 没有独立的随机会话密钥。结果❺应与代码清单 13-4 中的 MIC 匹配。
 
 #### 传递认证
 
@@ -5362,11 +5386,15 @@ SMB 服务器返回 CHALLENGE 令牌。攻击者将该令牌转发给客户端�
 
 另一种防御 NTLM 中继攻击的方式，是让承载 NTLM 身份验证的外层协议（例如 SMB）与 NTLM 身份验证过程建立密码学关联。这样，攻击者就无法只转发身份验证令牌，而不掌握用户凭据所保护的密钥材料。
 
-SSPI API 和 NTLM 支持在 AUTHENTICATE 令牌中包含一个随机生成的会话密钥，该密钥由用户密码派生的密钥加密。随后，可以使用该会话密钥生成消息完整性代码（Message Integrity Code，MIC），这种操作称为*签名（Signing）*。外层协议可以通过 SSPI 的 `MakeSignature` API 生成签名，并使用 `VerifySignature` API 验证签名。
+在认证阶段，`SessionBaseKey` 经 KXKEY 规则得到 `KeyExchangeKey`。若协商 `NTLMSSP_NEGOTIATE_KEY_EXCH`，且同时协商了 `SIGN` 或 `SEAL`，客户端生成随机 16 字节 `ExportedSessionKey`，再用 `RC4(KeyExchangeKey, ExportedSessionKey)` 形成 `EncryptedRandomSessionKey` 放入 AUTHENTICATE 令牌。服务器验证响应后，用相同的 KXKEY 解密该字段。若没有这个密钥交换分支，`ExportedSessionKey` 就等于 `KeyExchangeKey`。因此，KEY_EXCH 保护的是随机会话密钥的传递，不是把每条应用消息都再加密一次。
 
-同一个会话密钥还可以用于加密和解密任意数据，这种操作称为*密封（Sealing）*。相应的 SSPI API 是 `EncryptMessage` 和 `DecryptMessage`。由于攻击者无法在不知道用户密码的情况下解密会话密钥，因此无法为中继连接生成有效的签名或加密数据。
+`ExportedSessionKey` 随后用于派生消息保护密钥。协商 Extended Session Security（ESS）时，客户端到服务器和服务器到客户端分别派生独立的 `ClientSigningKey`、`ServerSigningKey`、`ClientSealingKey` 和 `ServerSealingKey`。签名密钥通过 `SIGNKEY` 的方向性 magic constant 派生；密封密钥通过 `SEALKEY` 派生，并受协商的 40、56 或 128 位密钥强度标志影响。未协商 ESS 时，不会派生这组 ESS 专用签名密钥，也不使用上述 ESS 的 HMAC-MD5 截断校验公式；如果仍协商了 SIGN/SEAL，旧式签名结构会使用 CRC32、RandomPad、序列号及 RC4 状态。它与 ESS 的 HMAC-MD5 签名结构不同，不能混为一谈。参见 [Microsoft：Without Extended Session Security](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/0b1fb6a6-7224-4d5b-af35-fdd45c0791e5)。两端方向密钥不同，不能把它们简化成一个“会话密钥同时签名和加密”。参见 [Microsoft：SIGNKEY](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/524cdccb-563e-4793-92b0-7bc321fce096) 和 [SEALKEY](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/bf39181d-e95d-40d7-a740-ab4ec3dc363d)。
 
-创建客户端或服务器上下文时，可以通过 `RequestAttribute` 参数请求会话密钥，并指定 `Confidentiality` 或 `Integrity` 标志。例如，下面的命令在创建客户端上下文时请求完整性保护：
+*签名（Signing）*通过 SSPI 的 `MakeSignature` 生成每条消息的完整性签名，并由 `VerifySignature` 验证；*密封（Sealing）*通过 `EncryptMessage` 和 `DecryptMessage` 加密、解密消息。密封同时提供完整性，因此协商了 Confidentiality 时，消息会被密封并隐式签名。MIC 与消息签名的区别在于：MIC 保护认证握手中的三条协议消息；Signing 保护认证完成后的应用数据消息。
+
+在 ESS 模式下，每条消息的 16 字节签名结构由三部分组成：4 字节版本值（固定为 1）、8 字节校验值，以及 4 字节消息序列号。校验值为 `HMAC-MD5(SigningKey, SeqNum || Message)` 的前 8 字节；如果协商了密钥交换，NTLM SSP 还会用当前方向的 RC4 密封密钥状态加密这 8 字节校验值。接收方按同样的序列号和消息内容重新计算，再比较签名。参见 [Microsoft：With Extended Session Security](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/a92716d5-d164-4960-9e15-300f4eef44a8)。在密封操作中，SSPI 先使用当前方向的 RC4 状态加密消息，再用同一状态完成消息签名所需的校验值处理；两端必须保持相同的消息顺序和 RC4 状态，不能把每条连接型消息都当作独立 RC4 流重新初始化。
+
+创建客户端或服务器上下文时，可以通过 `RequestAttribute` 参数请求会话安全，并指定 `Confidentiality` 或 `Integrity` 标志。例如，下面的命令在创建客户端上下文时请求完整性保护：
 
 ~~~
 PS> $client = New-LsaClientContext -CredHandle $credout -RequestAttribute Integrity
@@ -5388,21 +5416,29 @@ MIC        : 5F5E9B1F1556ADA1C07E83A715A7809F
 
 *代码清单 13-14：检查 AUTHENTICATE 令牌中的会话密钥*
 
-输出显示，启用签名或密封会使 NTLM 流程发生两个重要变化。首先，AUTHENTICATE 令牌中会设置 NTLM 的 `KeyExchange` 标志❶，表示客户端已经生成会话密钥。令牌中还会设置 `Signing` 标志，向服务器表明客户端希望使用会话密钥保护消息完整性。如果请求的是 `Confidentiality`，则 AUTHENTICATE 令牌会同时设置 `Signing` 和 `Sealing` 标志。
+注意，`Format-LsaAuthToken` 为了便于阅读，把 AUTHENTICATE 中的 `EncryptedRandomSessionKey` 字段显示为 `Session Key`❷。由于本例协商了 `KeyExchange`，这里显示的是经过 RC4 保护的随机会话密钥密文，不是可直接用于签名和密封的 `ExportedSessionKey` 明文。
 
-当其中任一标志被设置时，NTLMv2 质询响应中都会包含一个由客户端生成、经过加密的会话密钥❷。该密钥用于后续的签名和加密操作。它使用 RC4 加密算法加密，密钥则由用户哈希和 NT 响应派生。
+输出显示，此次协商同时启用了 `Signing` 和 `KeyExchange`❶。`Signing` 表示客户端请求消息完整性；若请求 `Confidentiality`，则还会协商 `Sealing`，而密封本身隐含完整性保护。`KeyExchange` 表示双方将使用单独生成的随机 `ExportedSessionKey`，而不是直接把 KXKEY 作为最终消息保护密钥。
 
-如果此时再验证 MIC，会发现计算结果不再与 AUTHENTICATE 令牌中的 MIC 匹配。这是因为在加密会话密钥可用时，系统会使用它，而不是基础会话密钥。要修正第 13-9 代码清单中的 `Get-Mic` 函数，需要加入以下代码：
+在 NTLMv2 中，KXKEY 等于 `SessionBaseKey`。客户端生成随机 16 字节 `ExportedSessionKey`，再使用 RC4 和 KXKEY 将它加密，形成 AUTHENTICATE 中的 `EncryptedRandomSessionKey`❷。服务器验证 NT 响应后执行相反操作，得到相同的 ExportedSessionKey。后续 MIC、签名密钥和密封密钥均从该值派生。
+
+因此，若仍用代码清单 13-9 的基础版本直接以 `SessionBaseKey` 计算 MIC，结果就会与 AUTHENTICATE 令牌中的 MIC 不匹配。这里必须先按 NTLMv2 的 KXKEY 规则得到 `KeyExchangeKey`，再使用 RC4 解密 `EncryptedRandomSessionKey`，取得真正的 `ExportedSessionKey`。代码清单 13-15 展示这一分支：
 
 ~~~
-$session_key = Get-Md5Hmac -Key $Key -Data $Proof
+$session_base_key = Get-Md5Hmac -Key $ResponseKeyNT -Data $NTProofStr
+$key_exchange_key = $session_base_key # NTLMv2: KXKEY = SessionBaseKey
+$exported_session_key = $key_exchange_key
 if ($authToken.EncryptedSessionKey.Count -gt 0) {
-    $session_key = Unprotect-RC4 -Key $session_key
+    $exported_session_key = Unprotect-RC4 -Key $key_exchange_key
 -Data $AuthToken.EncryptedSessionKey
 }
+$auth_data = $AuthToken.ToArray()
+[array]::Clear($auth_data, $AuthToken.MessageIntegrityCodeOffset, 16)
+$data = $NegToken.ToArray() + $ChallengeToken.ToArray() + $auth_data
+Get-Md5Hmac -Key $exported_session_key -Data $data
 ~~~
 
-*代码清单 13-15：修改 Get-Mic 函数，在计算 MIC 前解密会话密钥*
+*代码清单 13-15：修改 Get-Mic 函数，在计算 MIC 前取得 ExportedSessionKey 并使用它计算 MIC*
 
 SSPI 的 `MakeSignature` 和 `VerifySignature` API 分别通过 PowerShell 命令 `Get-LsaContextSignature` 和 `Test-LsaContextSignature` 暴露；`EncryptMessage` 和 `DecryptMessage` 则分别对应 `Protect-LsaContextMessage` 和 `Unprotect-LsaContextMessage`。本章末尾的实战示例会进一步介绍这些加密命令。现在先通过代码清单 13-16 看一个签名操作的简单示例。
 
@@ -5429,11 +5465,11 @@ False
 
 接着，使用服务器身份验证上下文调用 `Test-LsaContextSignature`，验证该签名❸。命令返回一个布尔值，表示签名是否有效。第一次验证返回 `True`。但再次验证同一个签名❹时，结果变成了 `False`。原因在于客户端和服务器身份验证上下文都会维护一个*序列号*，初始值为 0。每次执行签名或加密操作时，序列号都会递增。签名中会包含当前序列号，服务器据此检测旧签名是否被重放。
 
-在代码清单 13-16 中，客户端使用序列号 0 生成签名。服务器第一次验证时，其序列号同样为 0，因此验证成功。验证完成后，服务器的序列号递增为 1。再次提交相同签名时，序列号不再匹配，验证自然失败。
+在面向连接的 NTLM 会话中，发送方的消息序列从 0 开始，每发送一条受保护消息递增一次；接收方要求收到的下一条消息携带预期序列号。客户端到服务器与服务器到客户端是两个独立的消息方向，各自维护自己的序列状态。代码清单 13-16 中，客户端用序列号 0 生成签名，服务器第一次验证时也期待 0，因此验证成功，随后期待值变为 1。再次提交同一签名时，序列号仍为 0，接收方检测到顺序不符并拒绝该消息；失败的验证不会推进接收序列号。这个机制检测的是重放和乱序，不是单纯比较签名字节是否重复。无连接模式不同：序列号通常由承载协议提供，RC4 状态按消息重新初始化。参见 [Microsoft：Message Signature Functions](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/bd5ae0a8-a131-46a8-891b-0dc2b9ca9bf7)。
 
-用于签名和密封的 RC4 算法存在多项弱点，本书不在此展开。不过，这种机制仍能在一定程度上缓解 NTLM 中继攻击，并在没有其他密钥交换机制的情况下，为外层网络协议提供基本的完整性和机密性保护。
+NTLM 的会话安全机制依赖 RC4 和 MD5 等较旧算法，具有明显的现代密码学局限；它能为协商后的消息提供完整性和机密性，但不能把它视为现代 TLS 或 Kerberos AES 保护的等价替代。中继防护还取决于服务绑定、通道绑定以及外层协议的配置。
 
-SMB 支持基于身份验证过程生成的签名和加密密钥。不过，由于 RC4 存在弱点，SMB 并不使用 `MakeSignature` 或 `EncryptMessage` API，而是通过 SSPI 的 `QueryContextAttribute` API 提取解密后的会话密钥，再使用自己的加密和完整性检查算法。可以通过客户端或服务器身份验证上下文的 `SessionKey` 属性查询会话密钥，如代码清单 13-17 所示。
+SMB 不直接把 NTLM 的 `MakeSignature` 或 `EncryptMessage` 消息格式当作 SMB 数据包签名格式，因为 SMB 自己定义了与方言版本匹配的签名和加密算法。认证完成后，SMB 从身份验证机制取得 SessionKey，再按 SMB 方言派生和使用协议密钥：SMB 2.0.2/2.1 使用 HMAC-SHA-256；SMB 3.x 使用 AES-CMAC，较新的 Windows 版本还支持 AES-GMAC；SMB 3.x 的数据加密则使用 AES-CCM 或 AES-GCM。这里不是“因为 NTLM 使用 RC4，所以 SMB 不用 SSPI 签名 API”这么简单，而是 SMB 必须遵循自己的线上消息格式、密钥派生和算法协商。参见 [Microsoft：SMB signing overview](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/overview-server-message-block-signing)、[MS-SMB2：Versioning and Capability Negotiation](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2/fac3655a-7eb5-4337-b0ab-244bbcd014e8) 和 [Handling a New Authentication](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2/7fd079ca-17e6-4f02-8449-46b606ea289c)。可以通过客户端或服务器身份验证上下文的 `SessionKey` 属性查询会话密钥，如代码清单 13-17 所示。
 
 ~~~
 PS> $server.SessionKey | Out-HexDump
