@@ -2,7 +2,7 @@
 
 Status: merged to main; full Web → User → Root E2E passed on main commit 9098c2360c5494b3057206f10cf5c179cf642e03; GHCR image published successfully as pilgrimage-v1.0.1. E2E evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/51469818945. Latest image publish evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/51470992350
 Target: HTB Pilgrimage (Linux, Easy, released 2023-06-24)
-Branch: lab/htb-pilgrimage
+Branch: lab/htb-pilgrimage (implementation integrated into main)
 Release manifest: labs/pilgrimage/flags/releases/0.1.0.json
 Challenge: challenges/pilgrimage/Pilgrimage.md
 GHCR publication: complete. Current image: ghcr.io/10010100111000/attackbox-labs:pilgrimage-v1.0.1; immutable tag: ghcr.io/10010100111000/attackbox-labs:pilgrimage-sha-a67823f7d5c7; digest: sha256:d4627abbc137e0c62644a1f6be1e055a0a5aa0e94c4d72ae0f03014d43f28cee; release commit: a67823f7d5c79438fa7658f64ac246899cd40041. Previous image v1.0.0 remains in published_image_history with its original digest.
@@ -68,7 +68,7 @@ GHCR publication: complete. Current image: ghcr.io/10010100111000/attackbox-labs
 - https://github.com/ReFirmLabs/binwalk/tree/v2.3.2
 - https://github.com/ch3rv35CTF/pilgrimage
 
-This document records the porting contract. The dedicated independent player E2E has verified the complete Web → User → Root chain and a clean target restart; GHCR publication remains pending.
+This document records the porting contract and final validation. The dedicated independent-player E2E verified the complete Web → User → Root chain and a clean target restart. GHCR publication is complete as pilgrimage-v1.0.1; the immutable tag and digest are recorded at the top of this document.
 
 
 ## Implementation retrospective (2026-12-24)
@@ -105,7 +105,7 @@ The E2E root proof is intentionally explicit about what is original and what is 
 - The shared lab-images.yml remains a repository-wide planner, but a Lab Dockerfile/config change selects only that Lab. Catalog edits select only entries newly added or transitioned to unpublished; unrelated catalog metadata edits do not fan out into every unpublished image. A direct change to the global migration script or image workflow intentionally validates all unpublished images.
 - workflow-lint.yml remains repository-wide by design: it runs the Web workflow-reference validator, the CI-isolation validator, and actionlint across the workflow directory with ShellCheck/Pyflakes disabled. It is a lightweight global policy check, not a Lab exploit E2E; do not narrow it to one Lab.
 - GHCR publication remains main-only through the shared lab-images.yml workflow. The dedicated E2E workflow does not publish images.
-- The branch was synchronized with main before this retrospective update, but main has advanced again; see the synchronization snapshot below. Do not claim the image is published until the main-branch release workflow records its immutable tag and digest.
+- The implementation branch was synchronized with main before the final documentation snapshot. Later main-only release and catalog-record commits are documented below. The current main integration and published image state are recorded at the top and in the Final release section.
 
 
 ## Final release and shared CI regression follow-up (2026-12-24)

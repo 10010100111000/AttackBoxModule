@@ -3367,7 +3367,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51469818945",
-      "note": "HTB Pilgrimage 单容器复刻，保留原始 PHP 网站、ImageMagick 7.1.0-49 beta AppImage 与 Binwalk 2.3.2。独立玩家端验证公开 Git 信息披露、PNG Raw Profile 本地文件读取、SQLite 凭据复用、真实 OpenSSH User 登录，以及 root 文件监控触发的 PFS 路径穿越和 Binwalk 插件加载；User/Root 两枚 Flag 与发布 Manifest 一致。目标重启后健康检查通过。GHCR 已发布：ghcr.io/10010100111000/attackbox-labs:pilgrimage-v1.0.1；不可变标签 ghcr.io/10010100111000/attackbox-labs:pilgrimage-sha-a67823f7d5c7；Digest sha256:d4627abbc137e0c62644a1f6be1e055a0a5aa0e94c4d72ae0f03014d43f28cee。v1.0.0 历史版本保留在镜像 Catalog。",
+      "note": "HTB Pilgrimage 单容器复刻，已集成到 main（commit 9098c2360c5494b3057206f10cf5c179cf642e03）。独立玩家端验证公开 Git 信息披露、PNG Raw Profile 本地文件读取、SQLite 凭据复用、真实 OpenSSH User 登录，以及 root 文件监控触发的 PFS 路径穿越和 Binwalk 插件加载；User/Root 两枚 Flag 与发布 Manifest 一致，目标重启后健康检查通过。GHCR 已发布 v1.0.1；不可变标签 pilgrimage-sha-a67823f7d5c7；Digest sha256:d4627abbc137e0c62644a1f6be1e055a0a5aa0e94c4d72ae0f03014d43f28cee。v1.0.0 历史版本保留在镜像 Catalog。",
       "variant_profile": {
         "technology": "Debian 11, nginx 1.18, PHP 7.4-FPM, ImageMagick 7.1.0-49 beta AppImage, SQLite, OpenSSH 8.4p1, Binwalk 2.3.2",
         "initial_discovery": "Public image-resizing service with exposed Git metadata",
@@ -3394,7 +3394,16 @@
       "challenge_count": 1,
       "challenge_paths": [
         "challenges/pilgrimage/Pilgrimage.md"
-      ]
+      ],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:pilgrimage-v1.0.1",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:pilgrimage-sha-a67823f7d5c7",
+      "published_image_digest": "sha256:d4627abbc137e0c62644a1f6be1e055a0a5aa0e94c4d72ae0f03014d43f28cee",
+      "published_image_version": "1.0.1",
+      "published_commit": "a67823f7d5c79438fa7658f64ac246899cd40041",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51470992350",
+      "release_gate": "merged_main_ghcr_published",
+      "release_gate_commit": "9098c2360c5494b3057206f10cf5c179cf642e03",
+      "release_gate_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51469818945"
     },
     {
       "id": "pollution",
