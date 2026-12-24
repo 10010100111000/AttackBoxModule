@@ -8366,7 +8366,7 @@ TimeCreated           UserName      DomainName  StatusName              SubStatu
 
 #### 使用安全通道提取服务器的TLS证书
 
-接下来，让我们通过一个简单示例来了解如何使用安全通道身份验证协议。我们将与一个安全的Web服务器建立TCP连接并提取其服务器证书，然后使用它来检索可能拥有该服务器的组织的详细信息以及证书是否有效。
+接下来，通过一个简单示例了解如何使用 Schannel 与 Web 服务器建立 TLS 连接，并提取服务器证书供后续检查。请注意，本例使用 `ManualCredValidation`，因此 Schannel 不会自动验证证书链和目标主机名；脚本只负责取得证书，不能据此判断服务器身份可信或证书有效。
 
 请注意，获取服务器证书的方法可能比此示例中采用的方法更好。例如，大多数Web浏览器允许你通过浏览到服务器来显示和导出证书。然而，这不会帮助你了解安全通道的工作原理。首先，将代码清单 15-30的内容复制到脚本文件*get_server_cert.ps1*中。
 
@@ -8377,7 +8377,8 @@ TimeCreated           UserName      DomainName  StatusName              SubStatu
 ❶ param(
     [Parameter(Mandatory, Position = 0)]
     [string]$Hostname,
-    [int]$Port = 443
+    [int]$Port = 443,
+    [int]$TimeoutMilliseconds = 10000
 )
 
 $ErrorActionPreference = "Stop"
@@ -8385,10 +8386,12 @@ $ErrorActionPreference = "Stop"
 ❷ function Get-SocketClient {
     param(
         [Parameter(Mandatory)]
-        $Socket
+        $Socket,
+        [int]$Timeout = 10000
     )
 
-    $Socket.ReceiveTimeout = 1000
+    $Socket.ReceiveTimeout = $Timeout
+    $Socket.SendTimeout = $Timeout
     $Socket.Client.NoDelay = $true
     $stream = $Socket.GetStream()
     return @{
@@ -8404,30 +8407,43 @@ $ErrorActionPreference = "Stop"
     )
     $reader = $Client.Reader
     $header = $reader.ReadBytes(5)
-    $length = ([int]$header[3] -shl 8) -bor ($header[4])
+    if ($header.Length -ne 5) {
+        throw "Incomplete TLS record header."
+    }
+
+    $length = ([int]$header[3] -shl 8) -bor [int]$header[4]
+    if ($length -gt 18432) {
+        throw "TLS record exceeds the permitted record size."
+    }
+
     $data = @()
   ❹ while($length -gt 0) {
         $next = $reader.ReadBytes($length)
         if ($next.Length -eq 0) {
-            throw "End of stream."
+            throw "Unexpected end of TLS stream."
         }
         $data += $next
         $length -= $next.Length
     }
 
-    Get-LsaAuthToken -Token ($header+$data)
+    Get-LsaAuthToken -Token ($header + $data)
 }
 
-❺ Use-NtObject($socket = [System.Net.Sockets.TcpClient]::new($Hostname, 443)) {
-    $tcp_client = Get-SocketClient $socket
+❺ Use-NtObject($socket = [System.Net.Sockets.TcpClient]::new($Hostname, $Port)) {
+    $tcp_client = Get-SocketClient -Socket $socket -Timeout $TimeoutMilliseconds
 
   ❻ $credout = New-LsaCredentialHandle -Package "Schannel" -UseFlag Outbound
     $client = New-LsaClientContext -CredHandle $credout -Target $Hostname
 -RequestAttribute ManualCredValidation
 
-  ❼ while(!(Test-LsaContext -Context $client)) {
+  ❼ while($true) {
       ❽ if ($client.Token.Length -gt 0) {
             $tcp_client.Writer.Write($client.Token.ToArray())
+            $tcp_client.Writer.Flush()
+        }
+
+        if (Test-LsaContext -Context $client) {
+            break
         }
 
       ❾ $record = Read-TlsRecordToken -Client $tcp_client
@@ -8440,17 +8456,17 @@ $ErrorActionPreference = "Stop"
 
 *代码清单 15-30：用于读取 TLS 服务器证书的脚本*
 
-我们首先定义几个参数，用于指定服务器的主机名和可选的 TCP 端口❶。HTTPS 使用众所周知的端口 443；然而，TLS 并不仅限于该端口，因此如果您想针对不同的服务，可以更改此端口。
+我们首先定义服务器主机名、TCP 端口和读取/写入超时❶。HTTPS 通常使用 443 端口，但 TLS 并不局限于此端口；脚本现在会实际使用传入的 `$Port`，而不是把连接端口写死为 443。
 
 接着，我们定义了几个函数。第一个函数 `Get-SocketClient` 将 TCP 客户端对象转换为 `BinaryReader` 和 `BinaryWriter`❷。TLS 协议具有相对简单的二进制记录结构，因此使用这些类可以更轻松地解析网络流量。
 
-第二个函数 `Read-TlsRecordToken` 从服务器读取单个 TLS 记录，并将其作为身份验证令牌返回❸。我们首先从记录中读取 5 字节的头部，提取数据的长度，然后从流中读取数据。由于 TCP 是流式协议，无法保证所有所需数据在一次读取中全部返回，因此您必须循环执行读取，直到接收到所需的所有数据❹。
+第二个函数 `Read-TlsRecordToken` 从服务器读取单个 TLS 记录，并将其作为身份验证令牌返回❸。TLS 记录头固定为 5 字节，因此代码先检查头部是否完整，再读取记录长度并拒绝超出记录上限的输入。由于 TCP 是字节流，记录负载可能分多次到达；读取循环会持续读取，直到收齐该记录的负载❹。
 
 现在进入脚本的主体部分。我们首先通过脚本参数提供的主机名和 TCP 端口建立 TCP 连接❺。然后，将套接字转换为读取器和写入器对象。接下来，我们创建 Schannel 凭据和客户端上下文❻，将客户端上下文的目标设置为主机名，并启用手动凭据验证，因为在此示例中我们并不关心服务器证书是否有效。
 
-现在，我们可以循环，直到客户端上下文完成身份验证❼。如果有令牌要发送到服务器，我们将其转换为字节并写入 TCP 套接字❽。正如我们之前所见，TLS 客户端和服务器可以生成多个 TLS 记录，上下文必须在生成新令牌之前处理这些记录。
+现在，我们循环处理客户端上下文❼：如果 Schannel 生成了输出令牌，就先将其写入并刷新 TCP 流❽；若上下文仍未完成，再读取服务器返回的 TLS 记录并交给 Schannel 处理❾。即使某次更新后上下文已报告完成，也要先发送该次调用生成的最终输出令牌（如果存在），因此循环在发送令牌后再检查完成状态。
 
-一旦我们发送了客户端身份验证令牌，就可以从服务器读取下一个 TLS 记录并更新客户端❾。此循环将持续进行，直到身份验证成功完成或异常停止脚本。最后，我们可以从脚本返回服务器的证书❿。
+循环会继续读取和处理服务器记录，直到客户端安全上下文完成或发生异常。最后，脚本返回 Schannel 观察到的服务器证书❿。由于使用了 `ManualCredValidation`，返回证书只表示已取得证书对象，不代表证书链、有效期、吊销状态或主机名匹配已经通过验证。
 
 代码清单 15-31 展示了如何使用我们编写的脚本。
 
