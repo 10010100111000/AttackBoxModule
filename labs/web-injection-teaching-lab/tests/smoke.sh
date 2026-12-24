@@ -239,7 +239,7 @@ printf '%s' "$stock_response" | grep -Fq '"available":17'
 
 echo 'Checking internal warehouse audit is not exposed on the public vhost'
 audit_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$BASE_URL/internal/warehouse-audit")"
-test "$audit_status" = "404"
+test "$audit_status" = "403"
 
 echo 'Checking normal catalog media rewrite'
 media_response="$(curl --fail --silent --show-error "$BASE_URL/catalog-media/assets/product-placeholder.svg")"
