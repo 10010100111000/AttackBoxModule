@@ -327,7 +327,7 @@ if [ -n "${SMOKE_IMAGE:-}" ]; then
     printf '%s' "$rejected_formula" | grep -Fq 'The commission formula could not be evaluated.'
 
     echo 'Checking the legacy recursive formula validator reaches its bounded PCRE recursion limit'
-    docker exec "$CONTAINER_NAME" php -d pcre.recursion_limit=64 -r 'require "/var/www/html/app/ReportFormulaCalculator.php"; $formula = str_repeat("(", 200) . "1" . str_repeat(")", 200); try { ReportFormulaCalculator::evaluateLegacy($formula, []); exit(1); } catch (Throwable $error) { if (in_array(preg_last_error(), [PREG_RECURSION_LIMIT_ERROR, PREG_BACKTRACK_LIMIT_ERROR], true)) { echo "PCRE_LIMIT_REACHED"; exit(0); } throw $error; }'
+    docker exec "$CONTAINER_NAME" php -d pcre.jit=0 -d pcre.recursion_limit=16 -d pcre.backtrack_limit=1000 -r 'require "/var/www/html/app/ReportFormulaCalculator.php"; $formula = str_repeat("(", 2000) . "1" . str_repeat(")", 2000); try { ReportFormulaCalculator::evaluateLegacy($formula, []); exit(1); } catch (Throwable $error) { $code = preg_last_error(); if (in_array($code, [PREG_RECURSION_LIMIT_ERROR, PREG_BACKTRACK_LIMIT_ERROR], true)) { echo "PCRE_LIMIT_REACHED=" . $code; exit(0); } echo "UNEXPECTED_PCRE_ERROR=" . $code; exit(2); }'
     echo 'Checking Boolean-based blind SQL injection in sales report'
     true_report="$(curl --fail --silent --show-error --get --cookie "$COOKIE_JAR" \
         --data-urlencode "email=nobody@example.test' OR '1'='1" "$BASE_URL/admin/sales-report.php")"
