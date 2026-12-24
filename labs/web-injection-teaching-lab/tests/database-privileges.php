@@ -54,11 +54,13 @@ $customerAuth = lab_db('customer_auth');
 expect_query($customerAuth, 'SELECT id FROM customer_accounts LIMIT 1', 'customer authentication');
 expect_denied($customerAuth, 'SELECT id FROM orders LIMIT 1', 'customer authentication cannot read orders');
 expect_denied($customerAuth, 'UPDATE customer_accounts SET status = status WHERE id = 1', 'customer authentication is read-only');
+expect_denied($customerAuth, "INSERT INTO customer_accounts (email, display_name, password_md5) VALUES ('x@example.test', 'x', MD5('x'))", 'customer authentication cannot insert accounts');
 
 $customerOrders = lab_db('customer_orders');
 expect_query($customerOrders, 'SELECT id FROM orders LIMIT 1', 'customer order history');
 expect_denied($customerOrders, 'SELECT id FROM customer_accounts LIMIT 1', 'customer order history cannot read account records');
 expect_denied($customerOrders, 'UPDATE orders SET status = status WHERE id = 1', 'customer order history is read-only');
+expect_denied($customerOrders, "INSERT INTO orders (order_number, customer_id, status, total, placed_at) VALUES ('PRIV-ORDER-1', 1, 'Pending', 1, NOW())", 'customer order history cannot insert orders');
 
 $orderLookup = lab_db('order_lookup');
 expect_query(
@@ -68,6 +70,7 @@ expect_query(
 );
 expect_denied($orderLookup, 'SELECT id FROM support_requests LIMIT 1', 'order lookup cannot read support requests');
 expect_denied($orderLookup, 'UPDATE orders SET status = status WHERE id = 1', 'guest order lookup is read-only');
+expect_denied($orderLookup, "INSERT INTO orders (order_number, customer_id, status, total, placed_at) VALUES ('PRIV-ORDER-2', 1, 'Pending', 1, NOW())", 'guest order lookup cannot insert orders');
 
 $salesReport = lab_db('sales_report');
 expect_query(
@@ -77,6 +80,7 @@ expect_query(
 );
 expect_denied($salesReport, 'SELECT id FROM support_requests LIMIT 1', 'sales report cannot read support requests');
 expect_denied($salesReport, 'UPDATE orders SET status = status WHERE id = 1', 'sales report is read-only');
+expect_denied($salesReport, "INSERT INTO orders (order_number, customer_id, status, total, placed_at) VALUES ('PRIV-ORDER-3', 1, 'Pending', 1, NOW())", 'sales report cannot insert orders');
 
 $supportSubmit = lab_db('support_submit');
 $supportSubmit->beginTransaction();
@@ -111,6 +115,7 @@ expect_denied($supportResolve, 'SELECT email FROM support_requests LIMIT 1', 'su
 expect_denied($supportResolve, 'UPDATE support_requests SET email = email WHERE id = 1', 'support resolver cannot modify email');
 expect_denied($supportResolve, 'UPDATE support_requests SET subject = subject WHERE id = 1', 'support resolver cannot modify subject');
 expect_denied($supportResolve, 'DELETE FROM support_requests WHERE id = 1', 'support resolver cannot delete requests');
+expect_denied($supportResolve, "INSERT INTO support_requests (email, subject, message) VALUES ('x@example.test', 'x', 'x')", 'support resolver cannot insert requests');
 $supportResolve->beginTransaction();
 try {
     $supportResolve->exec("UPDATE support_requests SET status = 'closed' WHERE id = -1 AND status = 'open'");
@@ -133,5 +138,6 @@ try {
 expect_denied($inventoryWrite, 'UPDATE products SET name = name WHERE id = 1', 'inventory cannot modify catalog');
 expect_denied($inventoryWrite, 'SELECT id FROM orders LIMIT 1', 'inventory cannot read orders');
 expect_denied($inventoryWrite, 'DELETE FROM inventory WHERE product_id = 1', 'inventory cannot delete inventory rows');
+expect_denied($inventoryWrite, 'INSERT INTO inventory (product_id, quantity) VALUES (999, 1)', 'inventory cannot insert inventory rows');
 
 echo "Database least-privilege checks passed.\n";
