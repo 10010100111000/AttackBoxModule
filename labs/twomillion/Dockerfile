@@ -45,6 +45,7 @@ COPY config/sshd_config /etc/ssh/sshd_config
 COPY sql/schema.sql /opt/twomillion/schema.sql
 COPY root/admin-mail /var/mail/admin
 COPY flags/releases/1.0.0.json /opt/twomillion/flags-release.json
+COPY flags/web.txt /opt/twomillion/web.txt
 COPY flags/user.txt /opt/twomillion/user.txt
 COPY flags/root.txt /opt/twomillion/root.txt
 COPY scripts/entrypoint.sh /usr/local/bin/twomillion-entrypoint
@@ -66,6 +67,8 @@ RUN chown -R root:root /var/www/html \
   && chmod 0755 /usr/local/bin/twomillion-entrypoint /usr/local/bin/twomillion-healthcheck \
   && nginx -t \
   && find /var/www/html -type f -name '*.php' -print0 | xargs -0 -n1 php -l >/dev/null \
+  && bash -n /usr/local/bin/twomillion-entrypoint /usr/local/bin/twomillion-healthcheck /var/www/html/VPN/gen.sh \
+  && php -r '$m=json_decode(file_get_contents("/opt/twomillion/flags-release.json"), true); $e=parse_ini_file("/var/www/html/.env", false, INI_SCANNER_RAW); $f=$m["flags"] ?? []; if (count($f) !== 3 || count(array_unique(array_values($f))) !== 3 || ($e["WEB_FLAG"] ?? null) !== ($f["web"] ?? null) || trim(file_get_contents("/opt/twomillion/web.txt")) !== ($f["web"] ?? null) || trim(file_get_contents("/home/admin/user.txt")) !== ($f["user"] ?? null) || trim(file_get_contents("/root/root.txt")) !== ($f["root"] ?? null)) exit(1); foreach ($f as $flag) { if (!preg_match("/^TTP\\{[a-z2-7]{16}\\}$/", $flag)) exit(1); }' \
   && /usr/sbin/sshd -t \
   && test "$(dpkg --print-architecture)" = "amd64" \
   && test "$(ldd --version | head -n1 | awk '{print $NF}')" = "2.35" \
