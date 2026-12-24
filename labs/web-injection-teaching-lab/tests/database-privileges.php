@@ -1,0 +1,110 @@
+<?php
+declare(strict_types=1);
+
+require '/var/www/html/app/database.php';
+
+function expect_denied(PDO $connection, string $sql, string $label): void
+{
+    try {
+        $connection->query($sql)->fetchAll();
+    } catch (PDOException $error) {
+        $driverCode = isset($error->errorInfo[1]) ? (int) $error->errorInfo[1] : 0;
+        if ($driverCode === 1142 || $driverCode === 1143) {
+            return;
+        }
+        throw $error;
+    }
+
+    throw new RuntimeException('Expected database permission denial: ' . $label);
+}
+
+function expect_query(PDO $connection, string $sql, string $label): void
+{
+    $connection->query($sql)->fetchAll();
+}
+
+$catalogRead = lab_db('catalog_read');
+expect_query($catalogRead, 'SELECT id FROM products LIMIT 1', 'catalog read');
+expect_denied($catalogRead, 'SELECT id FROM customer_accounts LIMIT 1', 'catalog cannot read customer accounts');
+expect_denied($catalogRead, 'UPDATE products SET name = name WHERE id = 1', 'catalog read cannot update products');
+
+$catalogWrite = lab_db('catalog_write');
+$catalogWrite->beginTransaction();
+try {
+    $catalogWrite->exec(
+        "INSERT INTO products (id, name, sku, category, price, description, image)
+         VALUES (999, 'Privilege Test', 'PRIV-TEST-999', 'Security', 1.00, 'Temporary privilege test', '/assets/product-placeholder.svg')"
+    );
+    $catalogWrite->exec("UPDATE products SET name = 'Privilege Test Updated' WHERE id = 999");
+} finally {
+    $catalogWrite->rollBack();
+}
+expect_denied($catalogWrite, 'DELETE FROM products WHERE id = 1', 'catalog writer cannot delete products');
+expect_denied($catalogWrite, 'SELECT id FROM orders LIMIT 1', 'catalog writer cannot read orders');
+
+$customerAuth = lab_db('customer_auth');
+expect_query($customerAuth, 'SELECT id FROM customer_accounts LIMIT 1', 'customer authentication');
+expect_denied($customerAuth, 'SELECT id FROM orders LIMIT 1', 'customer authentication cannot read orders');
+expect_denied($customerAuth, 'UPDATE customer_accounts SET status = status WHERE id = 1', 'customer authentication is read-only');
+
+$customerOrders = lab_db('customer_orders');
+expect_query($customerOrders, 'SELECT id FROM orders LIMIT 1', 'customer order history');
+expect_denied($customerOrders, 'SELECT id FROM customer_accounts LIMIT 1', 'customer order history cannot read account records');
+
+$orderLookup = lab_db('order_lookup');
+expect_query(
+    $orderLookup,
+    'SELECT o.order_number, c.email FROM orders o INNER JOIN customer_accounts c ON c.id = o.customer_id LIMIT 1',
+    'guest order lookup'
+);
+expect_denied($orderLookup, 'SELECT id FROM support_requests LIMIT 1', 'order lookup cannot read support requests');
+
+$salesReport = lab_db('sales_report');
+expect_query(
+    $salesReport,
+    'SELECT COUNT(*) FROM orders o INNER JOIN customer_accounts c ON c.id = o.customer_id',
+    'sales report aggregation'
+);
+expect_denied($salesReport, 'SELECT id FROM support_requests LIMIT 1', 'sales report cannot read support requests');
+expect_denied($salesReport, 'UPDATE orders SET status = status WHERE id = 1', 'sales report is read-only');
+
+$supportSubmit = lab_db('support_submit');
+$supportSubmit->beginTransaction();
+try {
+    $insert = $supportSubmit->prepare(
+        'INSERT INTO support_requests (email, order_number, subject, message) VALUES (:email, :order_number, :subject, :message)'
+    );
+    $insert->execute([
+        ':email' => 'privilege-check@example.test',
+        ':order_number' => '',
+        ':subject' => 'Privilege check',
+        ':message' => 'This insert is rolled back by the test.',
+    ]);
+} finally {
+    $supportSubmit->rollBack();
+}
+expect_denied($supportSubmit, 'SELECT id FROM support_requests LIMIT 1', 'support submitter cannot read support requests');
+expect_denied($supportSubmit, 'SELECT id FROM customer_accounts LIMIT 1', 'support submitter cannot read customer accounts');
+
+$supportReview = lab_db('support_review');
+expect_query($supportReview, 'SELECT id FROM support_requests LIMIT 1', 'support queue');
+expect_query($supportReview, 'SELECT id FROM customer_accounts LIMIT 1', 'support customer matching');
+expect_denied($supportReview, 'INSERT INTO support_requests (email, subject, message) VALUES (\'x@example.test\', \'x\', \'x\')', 'support reviewer cannot create requests');
+expect_denied($supportReview, 'UPDATE support_requests SET status = status WHERE id = 1', 'support reviewer cannot modify requests');
+
+$inventoryWrite = lab_db('inventory_write');
+expect_query(
+    $inventoryWrite,
+    'SELECT p.sku, i.quantity FROM inventory i INNER JOIN products p ON p.id = i.product_id LIMIT 1',
+    'inventory screen'
+);
+$inventoryWrite->beginTransaction();
+try {
+    $inventoryWrite->exec('UPDATE inventory SET quantity = quantity WHERE product_id = 1');
+} finally {
+    $inventoryWrite->rollBack();
+}
+expect_denied($inventoryWrite, 'UPDATE products SET name = name WHERE id = 1', 'inventory cannot modify catalog');
+expect_denied($inventoryWrite, 'SELECT id FROM orders LIMIT 1', 'inventory cannot read orders');
+
+echo "Database least-privilege checks passed.\n";

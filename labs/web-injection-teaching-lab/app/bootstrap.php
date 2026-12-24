@@ -38,7 +38,7 @@ function lab_write_json(string $name, array $data): bool
 
 function lab_products(): array
 {
-    return lab_db()->query(
+    return lab_db('catalog_read')->query(
         'SELECT id, name, sku, category, price, description, image, spec_file, original_image, legacy_preview
          FROM products ORDER BY id'
     )->fetchAll();
@@ -48,7 +48,7 @@ function lab_save_products(array $products): bool
 {
     $connection = null;
     try {
-        $connection = lab_db();
+        $connection = lab_db('catalog_write');
         $statement = $connection->prepare(
             'INSERT INTO products
                 (id, name, sku, category, price, description, image, spec_file, original_image, legacy_preview)

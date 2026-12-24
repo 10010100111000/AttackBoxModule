@@ -2,14 +2,6 @@ CREATE DATABASE IF NOT EXISTS northstar
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
-CREATE USER IF NOT EXISTS 'northstar_app'@'127.0.0.1'
-  IDENTIFIED BY 'northstar-lab-74';
-
-GRANT SELECT, INSERT, UPDATE, DELETE
-  ON northstar.* TO 'northstar_app'@'127.0.0.1';
-
-FLUSH PRIVILEGES;
-
 USE northstar;
 
 CREATE TABLE IF NOT EXISTS products (
@@ -90,3 +82,35 @@ CREATE TABLE IF NOT EXISTS inventory (
       ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Remove the former all-table application account; each feature now uses a scoped identity.
+DROP USER IF EXISTS 'northstar_app'@'127.0.0.1';
+
+CREATE USER IF NOT EXISTS 'northstar_catalog_read'@'127.0.0.1' IDENTIFIED BY 'northstar-catalog-read-74';
+CREATE USER IF NOT EXISTS 'northstar_catalog_write'@'127.0.0.1' IDENTIFIED BY 'northstar-catalog-write-74';
+CREATE USER IF NOT EXISTS 'northstar_customer_auth'@'127.0.0.1' IDENTIFIED BY 'northstar-customer-auth-74';
+CREATE USER IF NOT EXISTS 'northstar_customer_orders'@'127.0.0.1' IDENTIFIED BY 'northstar-customer-orders-74';
+CREATE USER IF NOT EXISTS 'northstar_order_lookup'@'127.0.0.1' IDENTIFIED BY 'northstar-order-lookup-74';
+CREATE USER IF NOT EXISTS 'northstar_sales_report'@'127.0.0.1' IDENTIFIED BY 'northstar-sales-report-74';
+CREATE USER IF NOT EXISTS 'northstar_support_submit'@'127.0.0.1' IDENTIFIED BY 'northstar-support-submit-74';
+CREATE USER IF NOT EXISTS 'northstar_support_review'@'127.0.0.1' IDENTIFIED BY 'northstar-support-review-74';
+CREATE USER IF NOT EXISTS 'northstar_inventory_write'@'127.0.0.1' IDENTIFIED BY 'northstar-inventory-write-74';
+
+GRANT SELECT ON northstar.products TO 'northstar_catalog_read'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE ON northstar.products TO 'northstar_catalog_write'@'127.0.0.1';
+
+GRANT SELECT ON northstar.customer_accounts TO 'northstar_customer_auth'@'127.0.0.1';
+GRANT SELECT ON northstar.orders TO 'northstar_customer_orders'@'127.0.0.1';
+GRANT SELECT ON northstar.orders TO 'northstar_order_lookup'@'127.0.0.1';
+GRANT SELECT ON northstar.customer_accounts TO 'northstar_order_lookup'@'127.0.0.1';
+
+GRANT SELECT ON northstar.orders TO 'northstar_sales_report'@'127.0.0.1';
+GRANT SELECT ON northstar.customer_accounts TO 'northstar_sales_report'@'127.0.0.1';
+
+GRANT INSERT ON northstar.support_requests TO 'northstar_support_submit'@'127.0.0.1';
+GRANT SELECT ON northstar.support_requests TO 'northstar_support_review'@'127.0.0.1';
+GRANT SELECT ON northstar.customer_accounts TO 'northstar_support_review'@'127.0.0.1';
+
+GRANT SELECT ON northstar.products TO 'northstar_inventory_write'@'127.0.0.1';
+GRANT SELECT, UPDATE ON northstar.inventory TO 'northstar_inventory_write'@'127.0.0.1';
+
+FLUSH PRIVILEGES;

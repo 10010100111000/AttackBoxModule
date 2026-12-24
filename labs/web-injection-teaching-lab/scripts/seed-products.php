@@ -10,7 +10,7 @@ if (!is_array($products)) {
     exit(1);
 }
 
-$pdo = lab_db();
+$pdo = lab_db('catalog_write');
 $statement = $pdo->prepare(
     'INSERT INTO products
         (id, name, sku, category, price, description, image, spec_file, original_image, legacy_preview)

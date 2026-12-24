@@ -10,8 +10,24 @@ ENV DEBIAN_FRONTEND=noninteractive \
     LAB_DB_HOST=127.0.0.1 \
     LAB_DB_PORT=3306 \
     LAB_DB_NAME=northstar \
-    LAB_DB_USER=northstar_app \
-    LAB_DB_PASSWORD=northstar-lab-74
+    LAB_DB_CATALOG_READ_USER=northstar_catalog_read \
+    LAB_DB_CATALOG_READ_PASSWORD=northstar-catalog-read-74 \
+    LAB_DB_CATALOG_WRITE_USER=northstar_catalog_write \
+    LAB_DB_CATALOG_WRITE_PASSWORD=northstar-catalog-write-74 \
+    LAB_DB_CUSTOMER_AUTH_USER=northstar_customer_auth \
+    LAB_DB_CUSTOMER_AUTH_PASSWORD=northstar-customer-auth-74 \
+    LAB_DB_CUSTOMER_ORDERS_USER=northstar_customer_orders \
+    LAB_DB_CUSTOMER_ORDERS_PASSWORD=northstar-customer-orders-74 \
+    LAB_DB_ORDER_LOOKUP_USER=northstar_order_lookup \
+    LAB_DB_ORDER_LOOKUP_PASSWORD=northstar-order-lookup-74 \
+    LAB_DB_SALES_REPORT_USER=northstar_sales_report \
+    LAB_DB_SALES_REPORT_PASSWORD=northstar-sales-report-74 \
+    LAB_DB_SUPPORT_SUBMIT_USER=northstar_support_submit \
+    LAB_DB_SUPPORT_SUBMIT_PASSWORD=northstar-support-submit-74 \
+    LAB_DB_SUPPORT_REVIEW_USER=northstar_support_review \
+    LAB_DB_SUPPORT_REVIEW_PASSWORD=northstar-support-review-74 \
+    LAB_DB_INVENTORY_WRITE_USER=northstar_inventory_write \
+    LAB_DB_INVENTORY_WRITE_PASSWORD=northstar-inventory-write-74
 
 # Bullseye is archived. Keep the PHP/Apache base fixed for the Apache CVE labs.
 # MariaDB 10.11.18 is the pinned Bullseye build; this legacy platform is lab-only.
@@ -50,6 +66,7 @@ COPY config/000-default.conf /etc/apache2/sites-available/web-injection-lab.conf
 COPY config/php.ini /usr/local/etc/php/conf.d/99-web-injection-lab.ini
 COPY config/99-web-injection-lab.cnf /etc/mysql/mariadb.conf.d/99-web-injection-lab.cnf
 COPY database/ /opt/web-injection-lab/database/
+COPY tests/database-privileges.php /opt/web-injection-lab/tests/database-privileges.php
 COPY composer.json /var/www/html/composer.json
 RUN set -eux; \
     cd /var/www/html; \
