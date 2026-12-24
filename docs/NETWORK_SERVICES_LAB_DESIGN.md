@@ -47,8 +47,8 @@ HTB 官方 Footprinting 标注为 Medium，共 21 个 Section。21 指课程章�
 | 11 | IMAP / POP3 | 邮箱认证、邮箱/邮件枚举与读取 |
 | 12 | SNMP | Community、OID、设备与系统信息枚举 |
 | 13 | MySQL | 数据库识别、认证、Schema 与数据枚举 |
-| 14 | MSSQL | SQL Server 识别、认证与数据库枚举 |
-| 15 | Oracle TNS | Oracle 服务识别、SID/服务枚举与数据库信息收集 |
+| 14 | MSSQL | 官方课程参考项；本项目明确排除，不制作靶机 |
+| 15 | Oracle TNS | 官方课程参考项；本项目明确排除，不制作靶机 |
 | 16 | IPMI | 带外管理接口识别与信息收集 |
 | 17 | Linux Remote Management Protocols | SSH、rsync、R-services（rlogin/rsh/rexec 等）等 Linux 远程管理子主题 |
 | 18 | Windows Remote Management Protocols | Windows 远程管理服务枚举，使用真实 Windows 行为 |
@@ -62,7 +62,7 @@ HTB 官方 Footprinting 标注为 Medium，共 21 个 Section。21 指课程章�
 
 - Enumeration Principles / Methodology 讲清楚如何根据已知信息不断提出下一步枚举问题。
 - Domain Information、Cloud Resources、Staff 讲清楚企业基础设施、域名、云资源和组织信息如何帮助定位服务与关联资产。
-- FTP、SMB、NFS、DNS、SMTP、IMAP/POP3、SNMP、MySQL、MSSQL、Oracle TNS、IPMI、Linux/Windows Remote Management 是官方服务枚举范围。当前 Linux 靶机实现 Linux 可提供的真实服务；Windows Remote Management 按用户要求排除，IPMI 以协议级 BMC 模拟器实现，MSSQL/Oracle TNS 保持真实组件待评估。
+- FTP、SMB、NFS、DNS、SMTP、IMAP/POP3、SNMP、MySQL、IPMI 与 Linux Remote Management 是本项目实际制作范围。MSSQL、Oracle TNS 和 Windows Remote Management 虽出现在 HTB 官方课程目录中，但按用户明确决定从本项目排除；不创建对应 Challenge、独立镜像或模拟服务。IPMI 以协议级 BMC 模拟器实现。
 - 每个服务章节围绕该协议的枚举面与典型错误配置设计，不是单纯要求玩家运行 Nmap 后提交 Banner，也不是强行做成漏洞利用链。
 - 错误配置要能从服务外部观察和验证。例如匿名 FTP 目录、Guest SMB 共享、过宽 NFS Export、DNS AXFR、SMTP 用户验证/中继策略、公开 SNMP Community、暴露的数据库 Schema/权限、管理服务泄露的信息。
 - 题面只给必要背景和目标，不直接泄露枚举路径或答案；学员应通过服务交互发现配置问题。
@@ -93,8 +93,6 @@ HTB 官方说明本模块通过手工技术对企业常见服务进行枚举、F
 | IMAP / POP3 | CAPABILITY、认证机制、邮箱/文件夹/邮件枚举 | 不安全认证配置、邮箱访问控制不当、测试账户可读取不应公开的邮件 |
 | SNMP | Community、版本、OID、系统与扩展信息 | 默认/公开 Community、过宽读取范围、敏感 OID/extend 输出暴露 |
 | MySQL | 版本、认证、Schema、账户与授权 | 远程访问范围过宽、弱/默认账户、匿名或低权限账户可见不应暴露的库表 |
-| MSSQL | 实例、版本、认证、数据库与权限信息 | 实例或元数据暴露、过宽数据库授权、错误的来宾访问策略 |
-| Oracle TNS | Listener、SID/Service Name、实例与服务信息 | Listener 信息过度暴露、服务名可枚举、错误的访问控制 |
 | IPMI | 版本、Cipher Suite、管理接口与账户信息 | 弱 Cipher Suite、默认管理配置或可枚举的管理信息 |
 | Linux Remote Management | SSH、rsync、R-services 等远程管理入口与信任关系 | SSH 配置泄露、rsync 匿名模块/过宽模块权限、R-services 信任配置过宽 |
 | Windows Remote Management | RDP、WinRM、WMI 等真实 Windows 管理服务 | 认证与授权配置不当、管理接口暴露、可枚举的主机/域信息 |
@@ -111,7 +109,7 @@ Telnet、Finger、RADIUS、IRC、Redis、Memcached、WebDAV、LDAP、PostgreSQL 
 ### 不得使用的替代方式
 
 - 不用 RADIUS、IRC、Finger 等无关服务替代 HTB 明确列出的服务。
-- 不用 PostgreSQL/Redis 代替 MySQL/MSSQL/Oracle TNS。
+- 不用 PostgreSQL/Redis 代替 MySQL。MSSQL 与 Oracle TNS 不属于本项目制作范围，不需要寻找替代服务。
 - 不用普通 Linux TCP/UDP 服务或静态响应冒充 IPMI、RDP 或 WinRM。IPMI 允许使用 OpenIPMI `ipmi_sim` 提供协议级 BMC 模拟，但不得声称模拟真实硬件。
 - 不用静态响应冒充真实协议实现。
 - 由于容器约束无法实现的章节，明确标记为环境缺口；不能悄悄从课程范围删除，也不能伪造完成状态。
@@ -160,8 +158,7 @@ Telnet、Finger、RADIUS、IRC、Redis、Memcached、WebDAV、LDAP、PostgreSQL 
 - SMTP：Netcat、swaks、smtp-user-enum（仅在课程目标需要时）。
 - IMAP/POP3：openssl s_client、curl 或邮件协议客户端。
 - SNMP：onesixtyone、snmpwalk、snmpget、braa。
-- MySQL/MSSQL：对应数据库客户端与 Nmap scripts。
-- Oracle TNS：课程实际采用的 Oracle TNS 工具，例如 ODAT、sqlplus。
+- MySQL：对应数据库客户端与 Nmap scripts。
 - IPMI：Nmap IPMI scripts 与课程实际使用的管理工具。
 - Linux Remote Management：使用真实 SSH、rsync、R-services 客户端；Windows Remote Management 按用户要求从当前靶机范围排除。
 
@@ -208,7 +205,7 @@ Telnet、Finger、RADIUS、IRC、Redis、Memcached、WebDAV、LDAP、PostgreSQL 
 
 ### Phase 2 - 服务章节
 
-按 HTB 顺序完成 FTP、SMB、NFS、DNS、SMTP、IMAP/POP3、SNMP、MySQL、MSSQL、Oracle TNS、IPMI。每个服务只实现对应章节真正需要的协议交互和信息枚举。
+按本项目确定的范围完成 FTP、SMB、NFS、DNS、SMTP、IMAP/POP3、SNMP、MySQL、IPMI。MSSQL、Oracle TNS 不纳入制作计划。每个保留服务只实现对应章节真正需要的协议交互和信息枚举。
 
 ### Phase 3 - 远程管理章节
 
@@ -224,14 +221,14 @@ Telnet、Finger、RADIUS、IRC、Redis、Memcached、WebDAV、LDAP、PostgreSQL 
 - 不把 21 个 Section 错当成 21 个服务。
 - 不为展示工具而强行加入 Hydra、Hashcat、John、tcpdump；只有章节练习确实要求时才使用。
 - 不在发现 SSH/RDP/WinRM 后默认进行口令爆破；先枚举服务能力、认证方式、暴露信息和访问边界。
-- 不用 Linux 服务模拟 Windows Remote Management 或 Oracle TNS；IPMI 只使用 OpenIPMI `ipmi_sim` 这种协议级 BMC 模拟器，不使用静态 UDP 响应，也不声称复现物理硬件。
+- MSSQL、Oracle TNS、Windows Remote Management 均按用户决定明确排除；不创建模拟服务，也不另立独立镜像。IPMI 只使用 OpenIPMI `ipmi_sim` 这种协议级 BMC 模拟器，不使用静态 UDP 响应，也不声称复现物理硬件。
 - 不把单服务 Flag 数量当成课程完成度。
 - 不把所有服务串成固定 Web → User → Root 攻击链。
 
 ## 12. 当前待研究事项
 
 1. NFS 用户态 UNFS3 的 NFSv3/MOUNT 行为、Export 枚举、挂载和 no_root_squash 路径是否在 CI 中完整通过。
-2. MSSQL 与 Oracle TNS 的真实组件、镜像资源、分发许可和启动成本。MSSQL Linux 官方最低要求为 2 GB RAM、2 CPU 核和 6 GB 磁盘，支持的平台为 RHEL/SLES/Ubuntu；当前 Footprinting E2E 仅给 512 MB 且基于 Debian Bookworm，不能直接把 SQL Server 塞进现有镜像。应评估独立 MSSQL Lab 镜像或单独提高资源并调整基础镜像，禁止用 MariaDB/TDS 代理冒充。
+2. MSSQL 与 Oracle TNS 不属于本项目制作范围，不再进行组件评估、独立镜像规划或替代服务开发。
 3. IPMI 已使用 OpenIPMI `ipmi_sim` 提供协议级 BMC 行为；剩余边界是物理传感器、固件等硬件专属行为不纳入此容器靶机，且后续不应把协议模拟描述为真实硬件仿真。
 4. Windows Remote Management 当前按用户要求排除，不纳入本靶机；若未来单独立项，必须使用真实 Windows 环境。
 5. Easy/Medium/Hard 三个综合实践如何覆盖多服务线索而不变成机械 Flag 汇总。
@@ -253,11 +250,11 @@ Telnet、Finger、RADIUS、IRC、Redis、Memcached、WebDAV、LDAP、PostgreSQL 
 2. Domain Information、Cloud Resources、Staff。
 3. FTP（含课程相关 TFTP 内容）、SMB、NFS、DNS。
 4. SMTP、IMAP/POP3、SNMP。
-5. MySQL、MSSQL、Oracle TNS、IPMI。
+5. MySQL、IPMI。
 6. Linux Remote Management（含 SSH、rsync、R-services 等课程子主题）、Windows Remote Management。
 7. Footprinting Lab - Easy、Medium、Hard。
 
-每个章节先核对 HTB 教学目标，再确定真实组件、工具、练习数据和验收条件。当前 Windows Remote Management 按用户要求排除；IPMI 以协议级 BMC 模拟器提供网络协议行为、明确排除硬件专属行为；Oracle TNS/MSSQL 仍须接入真实协议组件，不得用其他服务补位。
+每个保留章节先核对 HTB 教学目标，再确定真实组件、工具、练习数据和验收条件。Windows Remote Management、MSSQL、Oracle TNS 均按用户决定明确排除，不列为待办，不创建替代服务；IPMI 以协议级 BMC 模拟器提供网络协议行为，明确排除硬件专属行为。
 
 
 ## 15. 用户名与密码来源的精确约定
@@ -289,7 +286,7 @@ Telnet、Finger、RADIUS、IRC、Redis、Memcached、WebDAV、LDAP、PostgreSQL 
 - SMTP：Netcat、swaks、smtp-user-enum，检查 EHLO 能力、VRFY/EXPN/RCPT 响应与中继策略。
 - IMAP/POP3：openssl s_client 与邮件客户端，检查 CAPABILITY、认证机制、文件夹、邮件头和正文。
 - SNMP：onesixtyone、snmpwalk、snmpget、braa，检查 Community、OID 和扩展输出。
-- MySQL/MSSQL/Oracle TNS：对应数据库客户端和课程涉及的枚举工具，检查实例、Schema、用户和授权。
+- MySQL：对应数据库客户端和课程涉及的枚举工具，检查实例、Schema、用户和授权。
 - IPMI：Nmap IPMI scripts 与课程涉及的管理工具，检查版本、Cipher Suite 和管理信息。
 - Linux Remote Management：使用真实 SSH、rsync、R-services 客户端；Windows Remote Management 按用户要求排除。
 
@@ -307,9 +304,9 @@ Telnet、Finger、RADIUS、IRC、Redis、Memcached、WebDAV、LDAP、PostgreSQL 
 
 只有以下条件全部满足，才可将本 Lab 标记为完成：
 
-- [ ] 官方 21 个 Section 均有明确的课程内容、练习或已记录的平台环境限制。
+- [ ] 官方 21 个 Section 的项目适用范围已明确；MSSQL、Oracle TNS、Windows Remote Management 等明确排除项不计为待完成任务。
 - [ ] 五个基础枚举/基础设施章节已完成：Principles、Methodology、Domain Information、Cloud Resources、Staff。
-- [ ] HTB 列出的服务章节逐项完成真实组件与协议行为验收，或明确记录真实环境缺口。
+- [ ] 本项目保留的服务章节逐项完成真实组件与协议行为验收；明确排除的服务不计入完成率或待办。
 - [ ] Linux Remote Management 按真实协议验证；Windows Remote Management 按当前范围排除，不用 Linux 服务冒充 Windows。
 - [ ] Easy、Medium、Hard 三个综合实践能考察信息关联，而不是单纯汇总单服务 Flag。
 - [ ] Question 与 Flag 数量由教学目标决定，不设固定数量，不堆砌无关步骤。
@@ -334,12 +331,12 @@ Quiz 答案由平台按普通字符串比较，支持 question 与 flag 两类�
 
 - Linux 容器可真实运行的协议，按 HTB 对应章节实现。
 - NFS 使用真实 NFSv3/MOUNT 服务端 UNFS3；目标容器不依赖宿主 NFS 内核模块或额外 Capabilities。
-- MSSQL、Oracle TNS 必须使用真实协议组件，先评估资源与许可条件。
+- MSSQL、Oracle TNS 按用户决定明确排除，不制作、不模拟、不另建独立镜像。
 - IPMI 可使用 OpenIPMI ipmi_sim 提供协议级 BMC 行为；必须通过真实 RMCP/RMCP+ 客户端验证 Cipher Suite、RAKP 和 FRU 读取，不允许静态 UDP 响应。该模拟器不声称复现物理主板、BIOS、传感器或固件。
 - Windows Remote Management 需要真实 Windows 行为；当前 Linux-only Lab 不得使用 Samba、xrdp 或自制服务冒充。
 - Domain Information、Cloud Resources、Staff 通过课程内容和独立练习完成，不在服务容器中伪造相应端口。
 
-平台限制只决定实现环境，不改变 HTB 课程范围。未能实现的章节必须显式保留为待解决项。
+项目制作范围以用户确认的取舍为准。MSSQL、Oracle TNS 和 Windows Remote Management 是明确排除项，不作为平台缺口、待解决项或未来独立镜像计划。
 
 
 ## 21. 非课程服务的处理
@@ -538,7 +535,7 @@ RSH 不单独计为 HTB 课程 Section；它是 Linux Remote Management 章节�
 
 从当前镜像与 Challenge 集合移除 Finger、IRC、LDAP、Memcached、PostgreSQL、RADIUS、Redis、Telnet、WebDAV。移除意味着不再安装服务端、不开端口、不保留活动 Challenge，也不纳入 E2E；清理前的实现只保留在 Git 历史中。LDAP、PostgreSQL、Redis/Memcached、WebDAV 可以在未来独立课程中重新评估，但不作为 Footprinting 的服务。
 
-用户已明确排除 Windows 专属服务，因此不制作 RDP、WinRM、WMI 等 Windows Remote Management 服务，也不以 Linux 服务模拟。Oracle TNS 与 MSSQL 仍作为真实组件待评估项；IPMI 已通过 OpenIPMI 协议级模拟器实现并完成协议 E2E，不通过额外端口伪装为已完成。
+用户已明确排除 Windows Remote Management、MSSQL 和 Oracle TNS，因此不制作这些服务、不创建对应 Challenge 或独立镜像，也不以其他服务模拟。IPMI 已通过 OpenIPMI 协议级模拟器实现并完成协议 E2E，不通过额外端口伪装为已完成。
 
 当前镜像的 E2E 只验证保留服务的学员可见协议路径；旧版本的 21 服务 E2E 记录属于清理前历史证据，不能用来代表精简后镜像的验收结果。
 
@@ -577,8 +574,8 @@ RSH 不单独计为 HTB 课程 Section；它是 Linux Remote Management 章节�
 | IMAP/POP3 | Dovecot | 已实现，需以精简版 E2E 为准 |
 | SNMP | Net-SNMP | 已实现，需以精简版 E2E 为准 |
 | MySQL | MariaDB（MySQL 协议兼容） | 部分覆盖；明确不是 Oracle MySQL 引擎 |
-| MSSQL | 无 | 未实现；官方 Linux 版最低 2 GB RAM / 2 CPU / 6 GB 磁盘，当前 512 MB Debian 镜像不适合直接集成；需评估独立镜像或调整资源与基础镜像 |
-| Oracle TNS | Oracle Database Free 26ai Free / Oracle Net Listener | 未实现；官方容器基于 Oracle Linux，最低 1 GB RAM、推荐 2 GB、至少 10 GB 磁盘；当前 Debian Bookworm / 512 MB 单容器无法直接集成 |
+| MSSQL | — | 用户明确排除；不制作、不计为待完成项 |
+| Oracle TNS | — | 用户明确排除；不制作、不计为待完成项 |
 | IPMI | OpenIPMI 2.0.33 `ipmi_sim` + RMCP+ 兼容补丁 | 已实现，CI #258 协议级 E2E 全部通过 |
 | Linux Remote Management | OpenSSH、RSH、Rlogin、Rexec、rsync | SSH/RSH/rsync 已验收；RSH/Rlogin/Rexec 已接入真实 netkit-rsh 服务端，CI #265 协议 E2E 全部通过；R-Services 家族其他命令仍不计为已覆盖 |
 | Windows Remote Management | 无 | 按用户要求排除 |
@@ -671,16 +668,6 @@ CI #258（提交 `0bd66324`）通过，最终输出 `FOOTPRINTING_CORE_SERVICE_E
 - Hashcat mode 50 恢复测试口令。
 - Suite 3 拒绝错误口令，并允许认证会话读取 FRU Flag。
 
-### MSSQL 实现环境评估（2026-12-24）
-
-Microsoft 官方 SQL Server on Linux 文档要求至少 2 GB 内存、2 个 CPU 核、2 GHz CPU 和 6 GB 磁盘；SQL Server 数据文件只支持 XFS/ext4，不支持 Btrfs；受支持的平台包括 RHEL、SLES、Ubuntu，Linux 容器仅支持 x86-64。当前 Footprinting CI 将目标容器限制为 512 MB，基础镜像为 Debian Bookworm，因此当前单镜像既不满足资源下限，也不属于官方支持的 Linux 发行版。
-
-官方依据：[SQL Server on Linux 安装要求](https://learn.microsoft.com/sql/linux/sql-server-linux-setup)、[SQL Server Linux 容器快速入门](https://learn.microsoft.com/sql/linux/quickstart-install-connect-docker)。
-
-结论：MSSQL 仍是 HTB 官方范围内的未覆盖项，但不在当前 Debian / 512 MB 镜像中用 MariaDB、TDS 代理或自制协议服务替代。真实实现需要独立的 Ubuntu/RHEL/SLES 基础镜像并配置至少 2 GB RAM / 2 CPU / 6 GB 磁盘；Oracle TNS 则需要 Oracle Linux 基础镜像和至少 1 GB RAM（建议 2 GB）。两者官方支持的基础系统不同，不能在当前单容器工作流里以一个受支持的系统基底同时承载。
-
-Microsoft 官方依据：[SQL Server on Linux 安装要求](https://learn.microsoft.com/sql/linux/sql-server-linux-setup)。
-
 ### 资源快照与剩余事项
 
 CI 目标容器启动并健康后、攻击端 E2E 开始前的资源快照：内存 151.9 MiB / 512 MiB、CPU 0.06%、44 PIDs。该数值是空闲阶段快照，不代表攻击期间峰值。
@@ -716,21 +703,14 @@ CI 目标容器启动并健康后、攻击端 E2E 开始前的资源快照：内
 参考：[Debian rsh-redone-server](https://packages.debian.org/bookworm/rsh-redone-server)、[Debian rsh-server](https://packages.debian.org/bookworm/rsh-server)、[rexecd protocol](https://manpages.debian.org/bookworm/rsh-server/in.rexecd.8.en.html)。
 
 
-## 39. Oracle TNS 真实组件可行性评估（2026-12-24）
+## 39. 明确排除的服务（2026-12-24）
 
-Oracle TNS 不能用静态 Listener 响应或自制协议服务替代。Oracle 官方提供 Oracle AI Database Free 26ai 的容器镜像，真实包含数据库和 Oracle Net Listener，可用于版本/Listener 识别、Service Name/SID 枚举及真实数据库连接。官方 Free 版本可免费用于开发与测试，但受 Free Use Terms 限制；单个逻辑环境只允许一个 Free 安装，数据库处理最多使用 2 CPU，RAM 上限 2 GB，用户数据上限 12 GB。
+用户已明确决定不制作 MSSQL 和 Oracle TNS。两者虽然出现在 HTB Academy Footprinting 的官方目录中，但不属于本项目最终选定的靶机范围。
 
-### 资源与镜像边界
+- 不制作 MSSQL 或 Oracle TNS Challenge。
+- 不创建 `footprinting-mssql`、`footprinting-oracle` 等独立 Lab 镜像。
+- 不在当前 Debian 多服务镜像中加入数据库，也不开发静态响应、协议代理或其他替代服务。
+- 不再为这两项进行资源、基础镜像、许可或部署方案评估。
+- 完成率与待办清单按用户确认的项目范围计算，不把这两项记为未完成或平台缺口。
 
-- Oracle 官方 Linux 安装要求最低 1 GB RAM、推荐 2 GB，至少 10 GB 磁盘；支持的 Linux 平台是指定版本的 Oracle Linux / RHEL。
-- Oracle Container Registry 提供 Full 与 Lite 两种 Oracle Database Free 镜像；Lite 是精简镜像，但仍是 Oracle Linux 基础的真实数据库容器，不是可直接复制到 Debian 镜像的单个 Listener 二进制。
-- 当前 Footprinting 主镜像基于 Debian Bookworm，CI 限制 512 MB RAM，且工作流按一个 `labs/<slug>/Dockerfile` 构建、启动和验收一个 Lab 容器。直接把 Oracle Free 加入当前镜像不符合官方平台/资源条件；用普通 UDP/TCP 服务模拟 TNS 也不允许。
-
-### 可行路线
-
-1. **独立 Oracle TNS Lab 镜像（推荐）**：新增专用 `footprinting-oracle` Lab slug，使用 Oracle Database Free Lite 作为真实数据库基础镜像，按至少 1 GB、建议 2 GB RAM 和 10 GB 磁盘配置独立 E2E；现有 Debian Footprinting 镜像保持不变。Oracle Challenge 使用自己的 Lab slug，因此它是同一 Footprinting 学习范围内的独立目标机。
-2. **迁移整个 Footprinting 镜像到 Oracle Linux**：把当前 13 项服务及其脚本、配置、依赖、OpenIPMI 补丁和 E2E 全部迁移到 Oracle Linux，再加入 Oracle Free。该路线改动面大，容易破坏已验收服务，不建议在没有明确收益时采用。
-
-当前结论：Oracle TNS 有真实、免费的官方组件路线，但它不能低成本地并入现有 Debian / 512 MB 单容器。未获准拆分目标机前，不创建模拟 Listener，也不改动当前已验收镜像。
-
-官方依据：[Oracle Database Free Linux requirements](https://docs.oracle.com/en/database/oracle/oracle-database/26/xeinl/requirements/system-requirements.html)、[Oracle Database Free licensing restrictions](https://docs.oracle.com/en/database/oracle/oracle-database/26/xeinl/licensing-restrictions.html)、[Oracle Container Registry - Database Free](https://container-registry.oracle.com)。
+HTB 官方课程目录仍可作为来源参考；官方目录中存在某章节，不代表本项目必须制作该章节对应的靶机。
