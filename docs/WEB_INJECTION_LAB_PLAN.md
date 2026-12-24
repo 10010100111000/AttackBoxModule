@@ -1,9 +1,9 @@
 # Web Injection Teaching Lab — 漏洞点与页面规划
 
-> 状态：漏洞设计阶段；当前先研究 PHP 相关漏洞，再进入 SQL Injection。
+> 状态：PHP 第一轮业务与漏洞基础已实现并通过专属 CI；继续完成 Twig/XML/对象注入研究，再进入 SQL Injection。
 > 开发分支：`feat/web-injection-teaching-lab`
 > 项目性质：自主设计的集中式教学 Lab，不是对某台 HTB / PG / THM 靶机的完整复刻。
-> 本阶段范围：只确定漏洞根因、真实业务页面、技术执行路径与研究门槛；暂不设计 Flag、Quiz 或玩家题面。
+> 当前不设计 Flag、Quiz 或玩家题面；PHP 专题完成后再进入 SQL。
 
 ## 1. 项目边界
 
@@ -42,6 +42,22 @@
 - 已写入的 PHP 漏洞根因：优惠码松散比较、文档路径穿越、帮助页动态 PHP include、商品图片缩略图目标路径未进行 Shell 转义。
 - 图片处理使用真实 ImageMagick CLI；上传源文件路径和目标文件路径采用不同处理方式，目标路径来自上传文件名。页面仍是商品编辑，不新增新闻投稿或网络诊断业务。
 - 当前不含 Flag、Quiz、Challenge 题面和 SQL 注入；Twig、XXE、XPath、PHP Object Injection 等仍按本节顺序逐项研究和添加。
+
+### 第一轮验证结果（2026-12-24）
+
+专属工作流 `Web Injection Teaching Lab` 已完成真实 Docker 构建、容器启动、健康检查和 Smoke Test；当前分支的 push 与 PR 专属工作流均通过。工作流隔离检查与全目录 Action lint 也通过。该结果只验收当前 PHP 第一轮，不代表后续 PHP 模块或 SQL 专题已经完成。
+
+Smoke Test 已验证：
+
+- PHP 7.4.33 + Apache + ImageMagick 的单镜像构建与健康状态。
+- 商品目录、详情、优惠码、文档库、帮助中心等正常业务路径。
+- 正常优惠码可用；PHP 7.4 松散比较分支仍保留类型混淆行为。
+- 文档预览能够读取应用内部文件，验证 Path Traversal。
+- 帮助中心动态 include 能加载帮助目录之外的 PHP 视图，验证 LFI。
+- 管理员登录、商品图片上传、真实缩略图生成。
+- 商品图片处理目标路径中的 Shell 命令替换行为：测试用无副作用的 `whoami` 替换文件名片段，并验证 ImageMagick 实际生成了替换后的输出文件。
+
+当前通过的 CI 只覆盖上述第一轮路径。后续需要为 Twig、XXE、XPath 和 PHP Object Injection 分别补充版本核验、真实业务实现与独立回归测试。
 
 
 ### PHP-01 — 优惠码 / 邀请码验证
