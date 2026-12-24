@@ -84,6 +84,7 @@ jobs:
             heal-lab:e2e
 
       - name: Wait for target health
+        id: target_health
         run: |
           for attempt in $(seq 1 60); do
             status="$(docker inspect --format='{{.State.Health.Status}}' heal-e2e 2>/dev/null || true)"
@@ -116,9 +117,12 @@ jobs:
         run: /tmp/heal-venv/bin/python labs/heal/tests/attack_chain.py
 
       - name: Build desktop Chromium acceptance image
+        id: browser_image
+        if: always() && steps.target_health.outcome == 'success'
         run: docker build -f labs/heal/tests/Dockerfile.browser -t heal-browser:e2e labs/heal/tests
 
       - name: Verify ordinary resume-builder and survey workflow
+        if: always() && steps.target_health.outcome == 'success' && steps.browser_image.outcome == 'success'
         run: |
           docker run --rm --network host \
             --add-host=heal.ttp:127.0.0.1 \
@@ -131,6 +135,8 @@ jobs:
         if: failure()
         run: |
           docker logs heal-e2e || true
+          echo "=== Bash privilege state ==="
+          docker exec heal-e2e stat -c '%U:%G %a' /bin/bash || true
           echo "=== LimeSurvey plugin database row ==="
           docker exec heal-e2e runuser -u postgres -- psql -X -d survey -c "SELECT id, name, active, plugin_type FROM lime_plugins WHERE name='Y1LD1R1M';" || true
           echo "=== Uploaded plugin files ==="
