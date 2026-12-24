@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 mkdir -p /var/lib/blackout-ops/uploads /run/blackout
+if ! grep -q 'blackout.ttp' /etc/hosts; then printf '%s\n' '127.0.0.1 blackout.ttp' >> /etc/hosts; fi
 chown -R blackout-web:blackout-web /var/lib/blackout-ops /run/blackout
 node /opt/blackout/seed.js
 chown -R blackout-web:blackout-web /var/lib/blackout-ops
