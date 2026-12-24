@@ -92,6 +92,19 @@ expect_query($supportReview, 'SELECT id FROM customer_accounts LIMIT 1', 'suppor
 expect_denied($supportReview, 'INSERT INTO support_requests (email, subject, message) VALUES (\'x@example.test\', \'x\', \'x\')', 'support reviewer cannot create requests');
 expect_denied($supportReview, 'UPDATE support_requests SET status = status WHERE id = 1', 'support reviewer cannot modify requests');
 
+$supportResolve = lab_db('support_resolve');
+expect_query($supportResolve, 'SELECT id, status FROM support_requests LIMIT 1', 'support status transition lookup');
+expect_denied($supportResolve, 'SELECT email FROM support_requests LIMIT 1', 'support resolver cannot read customer email');
+expect_denied($supportResolve, 'UPDATE support_requests SET email = email WHERE id = 1', 'support resolver cannot modify email');
+expect_denied($supportResolve, 'UPDATE support_requests SET subject = subject WHERE id = 1', 'support resolver cannot modify subject');
+expect_denied($supportResolve, 'DELETE FROM support_requests WHERE id = 1', 'support resolver cannot delete requests');
+$supportResolve->beginTransaction();
+try {
+    $supportResolve->exec("UPDATE support_requests SET status = 'closed' WHERE id = -1 AND status = 'open'");
+} finally {
+    $supportResolve->rollBack();
+}
+
 $inventoryWrite = lab_db('inventory_write');
 expect_query(
     $inventoryWrite,

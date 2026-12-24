@@ -26,6 +26,8 @@ ENV DEBIAN_FRONTEND=noninteractive \
     LAB_DB_SUPPORT_SUBMIT_PASSWORD=northstar-support-submit-74 \
     LAB_DB_SUPPORT_REVIEW_USER=northstar_support_review \
     LAB_DB_SUPPORT_REVIEW_PASSWORD=northstar-support-review-74 \
+    LAB_DB_SUPPORT_RESOLVE_USER=northstar_support_resolve \
+    LAB_DB_SUPPORT_RESOLVE_PASSWORD=northstar-support-resolve-74 \
     LAB_DB_INVENTORY_WRITE_USER=northstar_inventory_write \
     LAB_DB_INVENTORY_WRITE_PASSWORD=northstar-inventory-write-74
 

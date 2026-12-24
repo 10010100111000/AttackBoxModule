@@ -38,6 +38,10 @@ function lab_db(string $profile = 'catalog_read'): PDO
         'LAB_DB_SUPPORT_REVIEW_USER', 'LAB_DB_SUPPORT_REVIEW_PASSWORD',
         'northstar_support_review', 'northstar-support-review-74'
     ],
+    'support_resolve' => [
+        'LAB_DB_SUPPORT_RESOLVE_USER', 'LAB_DB_SUPPORT_RESOLVE_PASSWORD',
+        'northstar_support_resolve', 'northstar-support-resolve-74'
+    ],
     'inventory_write' => [
         'LAB_DB_INVENTORY_WRITE_USER', 'LAB_DB_INVENTORY_WRITE_PASSWORD',
         'northstar_inventory_write', 'northstar-inventory-write-74'

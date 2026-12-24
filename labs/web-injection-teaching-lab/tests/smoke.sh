@@ -217,6 +217,21 @@ if [ -n "${SMOKE_IMAGE:-}" ]; then
     printf '%s' "$support_queue" | grep -Fq "unknown@example.test&#039; OR &#039;1&#039;=&#039;1"
     printf '%s' "$support_queue" | grep -Fq 'Linked customer: Taylor Reed'
 
+    echo 'Checking column-scoped support request status transition'
+    support_request_id="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse "SELECT id FROM northstar.support_requests WHERE subject = 'Delivery question' ORDER BY id DESC LIMIT 1")"
+    test -n "$support_request_id"
+    support_csrf_token="$(printf '%s' "$support_queue" | sed -n 's/.*name="csrf_token" value="\([^"]*\)".*/\1/p' | head -n 1)"
+    test -n "$support_csrf_token"
+    close_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+        --cookie "$COOKIE_JAR" \
+        --data-urlencode "csrf_token=$support_csrf_token" \
+        --data-urlencode "request_id=$support_request_id" \
+        "$BASE_URL/admin/support-queue.php")"
+    test "$close_status" = "302"
+    closed_queue="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" "$BASE_URL/admin/support-queue.php")"
+    printf '%s' "$closed_queue" | grep -Fq 'Request closed.'
+    printf '%s' "$closed_queue" | grep -Fq '>closed</span>'
+
     echo 'Checking normal inventory adjustment UPDATE'
     normal_inventory="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" \
         --data-urlencode 'sku=NS-DOCK-08' \

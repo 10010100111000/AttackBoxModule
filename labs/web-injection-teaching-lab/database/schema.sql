@@ -93,6 +93,7 @@ CREATE USER IF NOT EXISTS 'northstar_order_lookup'@'127.0.0.1' IDENTIFIED BY 'no
 CREATE USER IF NOT EXISTS 'northstar_sales_report'@'127.0.0.1' IDENTIFIED BY 'northstar-sales-report-74';
 CREATE USER IF NOT EXISTS 'northstar_support_submit'@'127.0.0.1' IDENTIFIED BY 'northstar-support-submit-74';
 CREATE USER IF NOT EXISTS 'northstar_support_review'@'127.0.0.1' IDENTIFIED BY 'northstar-support-review-74';
+CREATE USER IF NOT EXISTS 'northstar_support_resolve'@'127.0.0.1' IDENTIFIED BY 'northstar-support-resolve-74';
 CREATE USER IF NOT EXISTS 'northstar_inventory_write'@'127.0.0.1' IDENTIFIED BY 'northstar-inventory-write-74';
 
 REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_catalog_read'@'127.0.0.1';
@@ -103,6 +104,7 @@ REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_order_lookup'@'127.0.0.1';
 REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_sales_report'@'127.0.0.1';
 REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_support_submit'@'127.0.0.1';
 REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_support_review'@'127.0.0.1';
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_support_resolve'@'127.0.0.1';
 REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_inventory_write'@'127.0.0.1';
 
 GRANT SELECT ON northstar.products TO 'northstar_catalog_read'@'127.0.0.1';
@@ -119,6 +121,8 @@ GRANT SELECT ON northstar.customer_accounts TO 'northstar_sales_report'@'127.0.0
 GRANT INSERT ON northstar.support_requests TO 'northstar_support_submit'@'127.0.0.1';
 GRANT SELECT ON northstar.support_requests TO 'northstar_support_review'@'127.0.0.1';
 GRANT SELECT ON northstar.customer_accounts TO 'northstar_support_review'@'127.0.0.1';
+GRANT SELECT (id, status) ON northstar.support_requests TO 'northstar_support_resolve'@'127.0.0.1';
+GRANT UPDATE (status) ON northstar.support_requests TO 'northstar_support_resolve'@'127.0.0.1';
 
 GRANT SELECT ON northstar.products TO 'northstar_inventory_write'@'127.0.0.1';
 GRANT SELECT, UPDATE ON northstar.inventory TO 'northstar_inventory_write'@'127.0.0.1';
