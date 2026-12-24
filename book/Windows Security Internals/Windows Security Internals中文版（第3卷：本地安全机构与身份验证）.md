@@ -4363,7 +4363,7 @@ NT AUTHORITY\SYSTEM 11         31             False        False
 
 *代码清单 12-9：获取* SYSTEM *用户令牌*
 
-即使以管理员身份运行，当前进程令牌也不一定包含 `SeTcbPrivilege`。`-WithTcb` 是 NtObjectManager 提供的辅助选项，不是 Windows 自动授予特权的机制。在该模块的公开实现中，它先尝试在当前有效令牌上启用 `SeTcbPrivilege`；如果失败，则尝试通过 `SeDebugPrivilege` 和进程/令牌访问权限，查找一个未筛选、完整性级别为 System、且令牌中包含 `SeTcbPrivilege` 的 `LocalSystem` 进程令牌，再复制并模拟该令牌。若无法打开这样的现有令牌，辅助流程就会失败。因此，`-WithTcb` 依赖调用者已经具备取得合适 SYSTEM 令牌的权限，不能从普通管理员令牌中凭空制造 `SeTcbPrivilege`。实现细节见 NtObjectManager 的 [`GetNtTokenCmdlet`](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/main/NtObjectManager/Cmdlets/Object/GetNtTokenCmdlet.cs) 和 [`PSUtils.ImpersonateSystem`](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/main/NtObjectManager/Utils/PSUtils.cs)。您还可以通过使用 `Service` 参数并指定要创建的服务用户名称来简化服务账户的创建。
+即使以管理员身份运行，当前进程令牌也不一定包含 `SeTcbPrivilege`。`-WithTcb` 是 NtObjectManager 提供的辅助选项，不是 Windows 自动授予特权的机制。在该模块的公开实现中，它先尝试在当前有效令牌上启用 `SeTcbPrivilege`；如果失败，则尝试通过 `SeDebugPrivilege` 和进程/令牌访问权限，查找一个未筛选、完整性级别为 System、且令牌中包含 `SeTcbPrivilege` 的 `LocalSystem` 进程令牌，再复制并模拟该令牌。若无法打开这样的现有令牌，辅助流程就会失败。因此，`-WithTcb` 依赖调用者已经具备取得合适 SYSTEM 令牌的权限，不能从普通管理员令牌中凭空制造 `SeTcbPrivilege`。实现细节见 NtObjectManager 的 [`GetNtTokenCmdlet`](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/852b1586b8c4527f8be3f486801e4830220c76d0/NtObjectManager/Cmdlets/Object/GetNtTokenCmdlet.cs) 和 [`PSUtils.ImpersonateSystem`](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/852b1586b8c4527f8be3f486801e4830220c76d0/NtObjectManager/Utils/PSUtils.cs)。您还可以通过使用 `Service` 参数并指定要创建的服务用户名称来简化服务账户的创建。
 
 ### 工作示例
 
