@@ -3880,22 +3880,26 @@ Windows NT 最初引入了一项称为安全注意序列（Secure Attention Sequ
 
 前面介绍了 Windows 创建用户桌面的基本过程。现在进一步分析 `LsaLogonUser` API，了解它如何为 Winlogon 以及本地系统中的其他应用程序提供交互式身份验证服务。
 
-这个 API 看起来比较复杂。概念上，调用者需要指定请求的登录类型、身份验证包以及该包要求的认证数据。实际接口还包含 LSA 句柄、登录来源、认证数据长度、可选的本地组、令牌来源等参数；这些参数会影响调用权限、审计信息和最终令牌，不能把 API 的完整契约简化为三个字段。
+这个 API 看起来比较复杂。调用者除了指定登录类型，还必须提供 LSA 连接句柄、登录来源名称、身份验证包标识符，以及由该身份验证包定义的认证数据缓冲区和长度。身份验证包标识符通常通过 `LsaLookupAuthenticationPackage` 查询；认证数据并不固定为用户名和密码，例如 MSV1_0 与 Kerberos 使用不同的输入结构。调用者还可以提供可选的 `LocalGroups` 和 `TOKEN_SOURCE`。`LocalGroups` 用于向新令牌额外加入组 SID，不是读取用户原有组成员关系的参数；只要该参数非空，调用者就必须具有 `SeTcbPrivilege`。
+
+API 还会返回多个彼此独立的结果：身份验证包定义的 `ProfileBuffer` 及其长度、唯一标识登录会话的 `LogonId`、新建的用户令牌句柄、主令牌对应的进程配额，以及用于解释账户限制失败原因的 `SubStatus`。例如，外层返回 `STATUS_ACCOUNT_RESTRICTION` 时，`SubStatus` 可能进一步指出登录时间受限、工作站限制、密码过期或账户已禁用。不能把 `NTSTATUS` 与 `SubStatus` 当成同一个错误码：前者说明 API 调用是否成功，后者在特定账户限制失败时提供更具体的原因。返回的 `ProfileBuffer` 由 LSA 分配，调用者使用完毕后必须调用 `LsaFreeReturnBuffer` 释放；令牌句柄则使用 `CloseHandle` 关闭。参见 [Microsoft：LsaLogonUser](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-lsalogonuser)。
 
 API 使用*登录类型（Logon Type）*区分不同的身份验证场景。表 12-1 列出了应用程序最常使用的登录类型。
 
 | 登录类型 | 描述 |
 | --- | --- |
-| 交互式（Interactive） | 用户登录本地桌面并与之交互。 |
-| 批处理（Batch） | 用于后台进程，即使没有可用桌面也可以运行。 |
-| 服务（Service） | 用于作为系统服务运行的进程。 |
-| 网络（Network） | 用于从网络客户端向系统进行身份验证。 |
-| 网络明文（NetworkCleartext） | 本机身份验证包接收的是未经哈希处理的密码，并保留供后续使用的凭据。这个类型名称不表示密码在网络上传输时未受保护。 |
-| 新凭据（NewCredentials） | 新登录会话保留调用者的本地身份，为对外连接指定另一组凭据；本机访问检查不会因此改用另一个用户的身份。 |
-| 远程交互式（RemoteInteractive） | 通过远程桌面协议与桌面进行交互。 |
-| 解锁（Unlock） | 验证用户凭据，以解除已锁定的桌面。 |
+| 交互式（Interactive，2） | 用户以交互方式登录，例如本地控制台登录。 |
+| 网络（Network，3） | 用户通过网络向目标计算机进行身份验证，例如访问 SMB 或其他网络服务。 |
+| 批处理（Batch，4） | 用于计划任务等非交互式批处理登录。 |
+| 服务（Service，5） | 用于以服务账户身份启动服务进程。 |
+| 解锁（Unlock，7） | 验证用户凭据，以解除已锁定的工作站。 |
+| 网络明文（NetworkCleartext，8） | 本机身份验证包接收未经哈希处理的密码，并可将其保留供后续网络认证使用。这个类型名称不表示密码在网络上传输时未受保护。 |
+| 新凭据（NewCredentials，9） | 复制调用者当前的本地身份上下文，为出站网络连接指定另一组凭据；本机访问检查不会因此改用另一个用户的身份。 |
+| 远程交互式（RemoteInteractive，10） | 通过终端服务或远程桌面建立远程交互式会话。 |
+| 缓存交互式（CachedInteractive，11） | 使用本机缓存的域登录信息进行交互式登录，不需要当次联系域控制器。 |
+| 缓存解锁（CachedUnlock，13） | 使用缓存登录信息完成工作站解锁。 |
 
-解锁是一种特殊登录类型，主要由 Winlogon 验证用户在锁屏界面中输入的凭据，应用程序通常不会直接使用它。阅读[事件 4624 的登录类型](https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4624)时，也要分清本机如何处理凭据、用于对外连接的身份，以及网络传输本身采用何种保护。
+上述数值来自 `SECURITY_LOGON_TYPE` 枚举。枚举还定义了 `UndefinedLogonType`（0）、`Proxy`（6）和 `CachedRemoteInteractive`（12）：`UndefinedLogonType` 常用于没有通过常规用户登录建立的系统会话；`Proxy` 在当前文档中标记为不支持；`CachedRemoteInteractive` 与 `RemoteInteractive` 语义相同，但用于内部审计。`CachedUnlock` 是缓存凭据参与的解锁类型，不应与每次解锁都创建新用户登录会话混为一谈。阅读[事件 4624 的登录类型](https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4624)时，也要分清枚举值、实际登录流程和审计事件对登录类型的呈现；这些编号不代表每一种类型都适合由普通应用直接传给 `LsaLogonUser`。参见 [Microsoft：SECURITY_LOGON_TYPE](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/ne-ntsecapi-security_logon_type)。
 
 Windows 以可扩展的安全包（Security Package）实现不同身份验证及安全服务。身份验证包（Authentication Package，AP）通过 LSA 的登录接口处理认证数据和登录会话；安全支持提供程序（Security Support Provider，SSP）通过 SSPI 提供网络安全上下文等服务。同一个组件可以同时实现两类接口，此时称为 SSP/AP。因而安全包、SSP 和 AP 的称谓具有联系，但不能在所有上下文中无条件互换。
 
@@ -4162,7 +4166,7 @@ LSA 登录会话具有引用生命周期。身份验证包在适用登录过程�
 
 了解 `LsaLogonUser` 的工作方式后，下面来看如何通过 NtObjectManager PowerShell 模块调用它。
 
-除非当前 PowerShell 进程拥有 `SeTcbPrivilege`，否则 API 的某些功能会受到限制，例如向新令牌中添加任意组 SID。不过，只要知道用户的用户名和密码，仍然可以创建该用户的令牌。
+`SeTcbPrivilege` 并不是调用 `LsaLogonUser` 的普遍前提。普通登录请求在不使用子身份验证包、不以需要模拟令牌的方式调用 `KERB_S4U_LOGON`，且 `LocalGroups` 为空时，可以通过 `LsaConnectUntrusted` 取得不受信任的 LSA 连接句柄并执行登录。只有使用子身份验证包、以特定方式使用 `KERB_S4U_LOGON` 请求模拟令牌，或传入非空 `LocalGroups` 时，调用者才需要 `SeTcbPrivilege`。需要受信任 LSA 连接的登录进程可以使用 `LsaRegisterLogonProcess`；这与普通应用建立不受信任连接是两种不同的权限路径。因而，知道用户名和密码通常足以发起普通登录，但不意味着调用者可以任意向目标令牌添加组 SID。参见 [Microsoft：LsaLogonUser](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-lsalogonuser)、[LsaConnectUntrusted](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-lsaconnectuntrusted) 和 [LsaRegisterLogonProcess](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-lsaregisterlogonprocess)。
 
 可以使用 `Get-NtToken` 命令，并指定 `Logon` 参数来调用该 API。代码清单 12-4 展示了如何使用 `Get-NtToken` 对用户进行身份验证。
 
