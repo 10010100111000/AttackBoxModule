@@ -133,13 +133,13 @@ jobs:
           mkdir -p "$mysql_extract"
           for mysql_deb in "$mysql_dir"/*.deb; do dpkg-deb -x "$mysql_deb" "$mysql_extract"; done
           server_copyright="$(find "$mysql_extract" -path '*/usr/share/doc/mysql-community-server/copyright' -type f -print -quit)"
-          client_copyright="$(find "$mysql_extract" -path '*/usr/share/doc/mysql-community-client/copyright' -type f -print -quit)"
+          server_license="$(find "$mysql_extract" -path '*/usr/share/doc/mysql-community-server/LICENSE.gz' -type f -print -quit)"
           test -n "$server_copyright"
-          test -n "$client_copyright"
-          cp "$server_copyright" "$licenses/mysql-community-server-copyright.txt"
-          cp "$client_copyright" "$licenses/mysql-community-client-copyright.txt"
-          grep -Fqi 'GNU General Public License' "$licenses/mysql-community-server-copyright.txt"
-          grep -Fqi 'GNU General Public License' "$licenses/mysql-community-client-copyright.txt"
+          test -n "$server_license"
+          cp "$server_copyright" "$licenses/mysql-community-copyright.txt"
+          gzip -dc "$server_license" > "$licenses/mysql-community-LICENSE.txt"
+          grep -Fqi 'GNU General Public License' "$licenses/mysql-community-copyright.txt"
+          grep -Fqi 'GNU GENERAL PUBLIC LICENSE' "$licenses/mysql-community-LICENSE.txt"
 
           git -C "$GITHUB_WORKSPACE" config user.name 'github-actions[bot]'
           git -C "$GITHUB_WORKSPACE" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -148,8 +148,8 @@ jobs:
             labs/pandora/vendor/upstream/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz \
             labs/pandora/vendor/licenses/pandora-console-COPYING.txt \
             labs/pandora/vendor/licenses/pandora-server-COPYING.txt \
-            labs/pandora/vendor/licenses/mysql-community-server-copyright.txt \
-            labs/pandora/vendor/licenses/mysql-community-client-copyright.txt \
+            labs/pandora/vendor/licenses/mysql-community-copyright.txt \
+            labs/pandora/vendor/licenses/mysql-community-LICENSE.txt \
             labs/pandora/vendor/keys/mysql-archive.gpg \
             labs/pandora/vendor/mysql/
           if ! git -C "$GITHUB_WORKSPACE" diff --cached --quiet; then
