@@ -123,7 +123,7 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 - The browser administrator route passed its Web phase: product default admin/pandora rejected; root-only random administrator password login succeeded; CVE-2021-32099 UNION forged admin Session succeeded; original File Manager page and upload form were accessible; uploaded PHP executed over HTTP and returned Matt UID.
 - The browser test now inspects raw HTML for the CSS-hidden upload form, accepts either upload_file_or_zip or upload_file, and waits for the upload navigation. CI #195 job conclusion is success and the browser step emitted PASS.
 - Evidence boundary: Events route independently proves SSH -> User -> Root. File Manager route currently proves admin SQLi -> original upload -> PHP execution as Matt, but has not yet independently established SSH, User Flag and Root Flag from that upload path. Do not reuse the Events route's Root PASS as independent post-upload evidence.
-- The next commit adds a separate File Manager -> Matt SSH -> User -> SUID PATH -> Root branch to attack_chain_e2e.sh. It uses the forged admin Session, original upload form and a constrained PHP verifier that only writes the test SSH public key into Matt's authorized_keys, then connects with a separate Matt SSH key. foundation_smoke also asserts profile 2 agent_edit=0 (AW denied), event_edit=1 (EW allowed), pandora_management=0 (PM denied). CI #197 is running these changes.
+- CI #197 ran the separate File Manager -> Matt SSH -> User branch and passed it, but audit found its Root stage reused the Events branch's /home/matt/bin/tar. The current correction installs the same inert verifier fixture through the File Manager-derived SSH session into a dedicated /home/matt/filemanager-bin/tar path, asserting the path is absent first. CI #199 is validating this isolation; profile 2 AW/EW/PM bit assertions passed in CI #197.
 
 ### CI #194 result
 
@@ -132,7 +132,7 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 - Browser acceptance passed rejection of product-default admin/pandora and successfully logged in with the root-only randomized administrator password. It then reached the File Manager page.
 - The browser test failed at its File Manager assertion because it searched body.inner_text() for Upload Files. The original File Manager places its upload dialog in CSS-hidden DOM; inner_text() omits that hidden text. This is an observation/assertion bug, not evidence that the administrator was denied access.
 - The test now checks the raw DOM HTML and prints URL/title/body/HTML on failure. Its upload-form selector accepts either upstream field name (upload_file_or_zip or upload_file), and upload submission waits for navigation. Commit: e022361ee7a2f8617cd8f777db718bb0e5597507.
-- CI #195 passed the corrected DOM assertion, forged admin Session, original File Manager PHP upload and Matt UID execution. A second independent File Manager -> Matt SSH -> User -> Root branch has now been committed; CI #197 is validating it.
+- CI #195 passed the corrected DOM assertion, forged admin Session, original File Manager PHP upload and Matt UID execution. CI #197 passed File Manager-derived Matt SSH and User Flag, but its Root step reused the Events PATH helper. CI #199 validates the route-specific PATH helper.
 
 ### CI #193 result
 
