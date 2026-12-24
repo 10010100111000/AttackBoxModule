@@ -51,7 +51,7 @@ def main() -> None:
     check_frontmatter(web_meta, 'Web Security', {'SQLi'})
     check_frontmatter(full_meta, 'Linux Privilege Escalation', {'SQLi', 'Command Injection', 'File Upload', 'SNMP', 'SSH', 'SUID', 'PATH Hijacking'})
     module_rows = re.findall(
-        r"(?m)^\\(@agent_(\\w+),\\s*(\\d+),\\s*'[^']*',\\s*'[^']*',\\s*'([^']+)',\\s*'[^']*',\\s*\\d+,\\s*\\d+,\\s*\\d+,\\s*(\\d+),",
+        r"(?m)^\(@agent_(\w+),\s*(\d+),\s*'[^']*',\s*'[^']*',\s*'([^']+)',\s*'[^']*',\s*\d+,\s*\d+,\s*\d+,\s*(\d+),",
         seed,
     )
     module_server_types = {name: int(server_type) for _, _, name, server_type in module_rows}
@@ -73,7 +73,7 @@ def main() -> None:
     assert FLAGS['user'] not in web and FLAGS['root'] not in web
     assert 'panda.ttp' in web and 'panda.ttp' in full
     assert 'tevento.evento' not in web and 'Events' not in web
-    print('PASS: Pandora frontmatter, controlled Tags, independent Web Flag and cumulative Flag Quiz contracts')
+    print('PASS: Pandora frontmatter, controlled Tags, Flag Quiz contracts and module server-type seed mappings')
 
 if __name__ == '__main__':
     main()
