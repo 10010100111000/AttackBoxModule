@@ -101,17 +101,17 @@
 
 ## G3.5 验收状态（2026-12-24）
 
-<badge>CI #172 PASS</badge>
+<badge>CI #175 PASS</badge>
 
-最新完整验收提交：`1c878274f1dbf92e682a3cdfaa68a9ad99ba721b`
+最新完整验收提交：`3a84f5c2c7b1a8af00625f5f7b447c467462b021`
 
-CI：[Pandora foundation #172](https://github.com/10010100111000/AttackBoxModule/actions/runs/51468421831)
+CI：[Pandora foundation #172](https://github.com/10010100111000/AttackBoxModule/actions/runs/51511904628)
 
 | 验收项 | 状态 | 证据 / 限制 |
 |---|---|---|
 | 固定上游源码树、版本标记、PHP/DB 兼容性 | PASS | component_versions.sh；固定 Console commit、PHP 7.2.34、MySQL 5.7.42 |
 | Console 登录、Agent、Event、Report 业务流程 | PASS | browser_acceptance.py |
-| Admin / File Manager 实际上传流程 | 待验收 | 已确认原版页面、ACL 与公开 HTB 替代路径；尚无独立上传执行 E2E |
+| Admin / File Manager 实际上传与 PHP 执行 | PASS | CI #175：Matt 会话访问原版页面、解析实际表单隐藏字段、上传 PHP 探针、验证 images 路径与 matt:matt 属主，并通过 HTTP 执行 |
 | SNMP process MIB 暴露真实 host_check 参数 | PASS | foundation_smoke.sh |
 | Daniel SSH、loopback VHost 隧道、外部访问拒绝 | PASS | foundation_smoke.sh + attack_chain_e2e.sh |
 | CVE-2021-32099 SQLi 与 Matt Session 身份 | PASS | E2E 检查返回 PHPSESSID 对应的数据库行，并验证序列化身份为 Matt |
@@ -120,17 +120,17 @@ CI：[Pandora foundation #172](https://github.com/10010100111000/AttackBoxModule
 | pandora_backup 重建差异、文件权限与 PATH 行为 | PASS（行为级） | 公开 Ghidra 反编译 + 真实 SUID E2E；不是原始二进制副本 |
 | User / Root Flag、Manifest、Seed、Challenge 一致性 | PASS | flag_consistency.py、challenge_contract_check.py、foundation_smoke.sh |
 | Docker 重启后的 MySQL、服务与数据持久性 | PASS | CI #172；清理失效 MySQL PID/Socket 后重新启动成功 |
-| PHP Session 空记录清理行为 | 待 CI #174 复验 | 上游 `load_session.php` 会删除 `data IS NULL`；CI #173 暴露 Smoke Test 错误要求保留这些行，已改为验证 31 条 Daniel 与 1 条 Matt 持久基准记录 |
+| PHP Session 空记录清理行为 | PASS | CI #174：遵循上游 `load_session.php` 删除 `data IS NULL` 的行为，验证 Matt 与 Daniel 持久基准记录 |
 
 ### G3.5 结论
 
 - 主攻击链已具备完整 E2E 证据：SNMP → Daniel SSH → loopback Console → CVE-2021-32099 → Matt Session → CVE-2020-13851 → Matt SSH → SUID PATH → Root Flag。
 - CI #169 首次跑通主链；CI #171 发现容器重启后的 MySQL 残留 PID/Socket 问题；CI #172 修复后重新通过主链、浏览器业务与重启持久性验收。
-- CI #173 没有进入攻击链阶段：基础 Smoke Test 把初始 53 条 Session 快照错误地当成应用启动后的持久行数。上游 `load_session.php` 会主动删除 `data IS NULL` 的空会话；当前测试已改为检查持久的 Matt / Daniel 基准记录，不再要求空会话保留。修正后的验收仍需 CI #174 结果确认。
-- File Manager 是原版可用的替代 Web RCE 路径，当前仅有上游实现和公开 HTB 行为证据，未纳入主链 PASS 结论。不得将其写成已通过 E2E。
+- CI #173 没有进入攻击链阶段：基础 Smoke Test 把初始 53 条 Session 快照错误地当成应用启动后的持久行数。上游 `load_session.php` 会主动删除 `data IS NULL` 的空会话；当前测试已改为检查持久的 Matt / Daniel 基准记录，不再要求空会话保留。CI #174 已通过修正后的 Session 验收。
+- File Manager 是原版可用的替代 Web RCE 路径；CI #175 已独立验证原版表单上传、文件属主 matt:matt 与 PHP HTTP 执行。它是替代路径，不替代 Events 主链。
 - File Repository 是另一个独立功能；当前不属于 TryToPwn 主链验收范围。
-- 官方 SourceForge tarball 的公开 SHA-256 已记录，但尚未下载后本地复算；当前镜像仍从固定上游 Git commit 构建。不得宣称包级逐字节复刻。
-- 因此：CI #172 证明主链与基础镜像验收通过；CI #173 的 Session 断言修正尚待复验；File Manager 替代路径、官方发行包本地哈希复验仍是剩余工作。
+- 官方 SourceForge tarball 的公开 SHA-256 已记录；本地下载尝试因容器外网 DNS 不可用而失败，尚未重新计算包体哈希。当前镜像仍从固定上游 Git commit 构建。不得宣称包级逐字节复刻。
+- 因此：CI #175 证明基础镜像、主攻击链、File Manager 替代路径、浏览器业务与 Docker 重启持久性验收通过；官方发行包本地哈希复验和 HTB 定制二进制的字节级一致性仍是剩余工作。
 ## 官方发行包差异与当前选择
 
 - 已确认 HTB 使用的版本后缀 `FIX_PERL2020` 对应 SourceForge 独立官方发行目录，不是普通 `742` 目录的同一组文件。

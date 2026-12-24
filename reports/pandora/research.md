@@ -53,11 +53,11 @@
 
 ## 6. 当前实现状态与阻断项
 
-- SourceForge 官方页面已公开 Console、普通 Server 与 FIX_PERL2020 Server tarball 的 SHA-256；本轮未下载 tarball 并在本地重新计算，因此记录为“官方公布哈希已核对、包体尚未本地复验”。当前仍使用固定上游 Git commit 构建，不声称逐字节等同官方 tarball。
+- SourceForge 官方页面已公开 Console、普通 Server 与 FIX_PERL2020 Server tarball 的 SHA-256；本轮尝试下载普通 Server tarball，但容器运行环境无法解析外部 DNS，未取得包体，因而不能声称已完成本地哈希复验。当前仍使用固定上游 Git commit 构建，不声称逐字节等同官方 tarball。
 - PHP 7.2.34 / MySQL 5.7.42 运行栈、Apache prefork + mpm-itk、Pandora Server daemon 和 SNMP hrSWRunParameters 已在 CI #172 的真实 Docker 构建与运行中验收；镜像约 1.275 GB，运行内存约 302 MiB。
 - 原题定制 host_check 与 pandora_backup 的原始二进制源码未确认；若按公开行为重建，必须显式披露差异。
 - 已纳入同一上游 commit 的 Pandora Server 源码，并在镜像构建阶段执行官方 installer；运行时使用真实 server daemon。CI #172 已验证服务启动、数据库注册、服务状态、业务 API 与资源占用。
-- 当前 Pandora foundation workflow 已包含镜像构建、服务健康、正常业务、服务边界、SQLi 会话身份证明、Events RCE、Matt SSH、SUID Root、浏览器业务和容器重启持久性验收。CI #169 首次完整攻击链通过；CI #172 在修复 MySQL 重启残留 PID/Socket 后再次全部通过。CI #173 失败于 Smoke Test 对空 Session 行数的错误预期；上游应用会主动删除这些行，测试已修正，等待下一轮确认。仍未覆盖的替代路径（File Manager 上传）单独列为待验收，不得用主链通过替代。
+- 当前 Pandora foundation workflow 已包含镜像构建、服务健康、正常业务、服务边界、SQLi 会话身份证明、Events RCE、File Manager 上传与 PHP 执行、Matt SSH、SUID Root、浏览器业务和容器重启持久性验收。CI #169 首次完整攻击链通过；CI #172 在修复 MySQL 重启残留 PID/Socket 后再次全部通过；CI #174 通过 Session 清理行为修正；CI #175 再次通过主链并独立验证 File Manager 原版上传与 PHP 执行。
 
 ## 7. Public original-source and Docker comparison (2026-12-24)
 
@@ -78,6 +78,7 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 
 - CoreLabs CORE-2020-0010 describes CVE-2020-13851 in the Events feature. The vulnerable request uses `ajax.php`, `page=include/ajax/events`, `perform_event_response=10000000`, `target`, and `response_id=1`. The advisory's default Apache execution identity is adapted to Matt by this lab's mpm-itk VHost; CI #169 verifies the actual file owner is `matt:matt`.
 - The original 7.0NG.742 File Manager issue is listed by Pandora FMS as CVE-2020-7935 (through 7.42). The later CoreLabs advisory also describes CVE-2020-13852 for File Manager and lists 7.0NG.742 Virtual Appliance ISO among its tested packages, alongside 743/744 builds. For this HTB 742 reconstruction, record CVE-2020-7935 as the version-matched vendor identifier and CVE-2020-13852 as the related CoreLabs advisory identifier; do not silently treat the 744 Docker build as the exact HTB package.
+- The pinned Git source tree tracks `pandora_console/attachment/.htaccess` (deny by default) but does not track `pandora_console/images/.htaccess`. The current official community deployment script removes `php_flag engine off` from both images and attachment `.htaccess` files. CI #175 confirms PHP executes in the reconstructed `images` path; the exact 742 tarball's generated/packaged `images/.htaccess` still requires package-level verification.
 - The File Manager workflow is the original `index.php?sec=gsetup&sec2=godmode/setup/file_manager` route. It uploads a PHP file into `pandora_console/images`; the file is then directly reachable below `/pandora_console/images/`. The upstream upload handler requires the logged-in user to pass the `AW` ACL check, and the File Manager page requires `PM`; Matt's Administrator profile satisfies both. Public HTB writeups confirm this practical alternative route to the Matt web execution context.
 - File Repository is a separate feature and upload handler. For the 7.0NG.742_FIX_PERL2020 package, Pandora FMS lists CVE-2020-5844 at `index.php?sec=godmode/extensions&sec2=extensions/files_repo`; the later CoreLabs advisory's CVE-2020-13855 applies to its 744 File Repository finding. Do not label the 742 File Repository path as CVE-2020-13855 without package-specific evidence.
 - HTB writeups for Pandora confirm the practical File Manager route: obtain an administrator session, upload a PHP file through Admin Tools -> File Manager, then access it in `pandora_console/images/` to obtain the Matt web execution context.
@@ -85,7 +86,7 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 ### Current lab coverage
 
 - Main chain: CVE-2021-32099 session SQLi -> CVE-2020-13851 Events RCE -> normal Matt SSH -> SUID `pandora_backup` PATH hijack. This passed in CI #169 and was revalidated in CI #172.
-- Exact SQLi identity proof: the E2E test verifies that the PHP session cookie returned by `chart_generator.php` maps to a database row whose serialized session data contains `id_usuario=matt`; the cookie row is required to exist exactly once. This proof passed in CI #172.
+- Exact SQLi identity proof: the E2E test verifies that the PHP session cookie returned by `chart_generator.php` maps to a database row whose serialized session data contains `id_usuario=matt`; the cookie row is required to exist exactly once. This proof passed in CI #172 and #175.
 - Container restart: CI #171 exposed a stale MySQL PID/socket startup failure after `docker restart`. Entrypoint now checks whether the PID belongs to a live mysqld process and removes only stale runtime artifacts; CI #172 passed the full restart/persistence checks.
-- File Manager upload is a documented original alternative path (742 vendor identifier CVE-2020-7935; related CoreLabs identifier CVE-2020-13852) but is not yet covered by an independent runtime acceptance test.
+- File Manager upload is a documented original alternative path (742 vendor identifier CVE-2020-7935; related CoreLabs identifier CVE-2020-13852). CI #175 exercises the real Matt File Manager form, uploads a benign PHP probe using form-generated hidden fields, checks `matt:matt` ownership, and verifies PHP execution over HTTP.
 - File Repository upload is a separate upstream feature (742_FIX_PERL2020 vendor identifier CVE-2020-5844) and is not currently part of the intended TryToPwn chain or acceptance scope.
