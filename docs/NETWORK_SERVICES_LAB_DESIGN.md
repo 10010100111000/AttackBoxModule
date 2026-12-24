@@ -24,7 +24,7 @@ Footprinting 不只是端口扫描，也不是把所有服务都做成 RCE/提�
 
 - 目标运行环境以 Linux amd64 Docker 为主。
 - 必须使用真实协议组件和真实可观察行为；Windows 管理协议、IPMI 硬件行为和 Oracle/MSSQL 不能用普通 Linux 服务伪装。
-- Windows Remote Management、IPMI、Oracle TNS 等无法由当前 Linux 容器真实提供的章节，明确记录独立环境需求，不以无关服务替代。
+- 当前 Linux 容器不实现 Windows Remote Management；IPMI 使用 OpenIPMI `ipmi_sim` 提供协议级 BMC 行为，但不模拟真实主板、固件或传感器；Oracle TNS/MSSQL 只有在接入真实协议组件后才计为实现。
 - Domain Information、Cloud Resources、Staff 通过基础设施信息收集练习完成；服务章节则必须有真实可交互的服务端和学员操作路径。
 - Flag 验证实际取得的资源或信息；纯知识点、工具参数和协议响应使用 Question，不机械要求每个服务设置多枚 Flag。
 
@@ -62,7 +62,7 @@ HTB 官方 Footprinting 标注为 Medium，共 21 个 Section。21 指课程章�
 
 - Enumeration Principles / Methodology 讲清楚如何根据已知信息不断提出下一步枚举问题。
 - Domain Information、Cloud Resources、Staff 讲清楚企业基础设施、域名、云资源和组织信息如何帮助定位服务与关联资产。
-- FTP、SMB、NFS、DNS、SMTP、IMAP/POP3、SNMP、MySQL、MSSQL、Oracle TNS、IPMI、Linux/Windows Remote Management 是服务枚举主线。每个章节都要有真实服务、真实配置和学员可重复的交互练习。
+- FTP、SMB、NFS、DNS、SMTP、IMAP/POP3、SNMP、MySQL、MSSQL、Oracle TNS、IPMI、Linux/Windows Remote Management 是官方服务枚举范围。当前 Linux 靶机实现 Linux 可提供的真实服务；Windows Remote Management 按用户要求排除，IPMI 以协议级 BMC 模拟器实现，MSSQL/Oracle TNS 保持真实组件待评估。
 - 每个服务章节围绕该协议的枚举面与典型错误配置设计，不是单纯要求玩家运行 Nmap 后提交 Banner，也不是强行做成漏洞利用链。
 - 错误配置要能从服务外部观察和验证。例如匿名 FTP 目录、Guest SMB 共享、过宽 NFS Export、DNS AXFR、SMTP 用户验证/中继策略、公开 SNMP Community、暴露的数据库 Schema/权限、管理服务泄露的信息。
 - 题面只给必要背景和目标，不直接泄露枚举路径或答案；学员应通过服务交互发现配置问题。
@@ -112,7 +112,7 @@ Telnet、Finger、RADIUS、IRC、Redis、Memcached、WebDAV、LDAP、PostgreSQL 
 
 - 不用 RADIUS、IRC、Finger 等无关服务替代 HTB 明确列出的服务。
 - 不用 PostgreSQL/Redis 代替 MySQL/MSSQL/Oracle TNS。
-- 不用普通 Linux TCP 服务冒充 IPMI、RDP 或 WinRM。
+- 不用普通 Linux TCP/UDP 服务或静态响应冒充 IPMI、RDP 或 WinRM。IPMI 允许使用 OpenIPMI `ipmi_sim` 提供协议级 BMC 模拟，但不得声称模拟真实硬件。
 - 不用静态响应冒充真实协议实现。
 - 由于容器约束无法实现的章节，明确标记为环境缺口；不能悄悄从课程范围删除，也不能伪造完成状态。
 
@@ -224,7 +224,7 @@ Telnet、Finger、RADIUS、IRC、Redis、Memcached、WebDAV、LDAP、PostgreSQL 
 - 不把 21 个 Section 错当成 21 个服务。
 - 不为展示工具而强行加入 Hydra、Hashcat、John、tcpdump；只有章节练习确实要求时才使用。
 - 不在发现 SSH/RDP/WinRM 后默认进行口令爆破；先枚举服务能力、认证方式、暴露信息和访问边界。
-- 不用 Linux 服务模拟 Windows Remote Management、IPMI 或 Oracle TNS。
+- 不用 Linux 服务模拟 Windows Remote Management 或 Oracle TNS；IPMI 只使用 OpenIPMI `ipmi_sim` 这种协议级 BMC 模拟器，不使用静态 UDP 响应，也不声称复现物理硬件。
 - 不把单服务 Flag 数量当成课程完成度。
 - 不把所有服务串成固定 Web → User → Root 攻击链。
 
@@ -232,7 +232,7 @@ Telnet、Finger、RADIUS、IRC、Redis、Memcached、WebDAV、LDAP、PostgreSQL 
 
 1. NFS 用户态 UNFS3 的 NFSv3/MOUNT 行为、Export 枚举、挂载和 no_root_squash 路径是否在 CI 中完整通过。
 2. MSSQL 与 Oracle TNS 的真实组件、镜像资源、分发许可和启动成本。
-3. IPMI 是否可由协议级 BMC 模拟器提供，并在当前资源配额下稳定实现 RMCP/RMCP+、RAKP、Cipher Suite 和 FRU 行为；物理传感器、固件等硬件专属行为不纳入此容器靶机。
+3. IPMI 已使用 OpenIPMI `ipmi_sim` 提供协议级 BMC 行为；剩余边界是物理传感器、固件等硬件专属行为不纳入此容器靶机，且后续不应把协议模拟描述为真实硬件仿真。
 4. Windows Remote Management 是否通过独立 Windows Lab 提供真实行为。
 5. Easy/Medium/Hard 三个综合实践如何覆盖多服务线索而不变成机械 Flag 汇总。
 
@@ -257,7 +257,7 @@ Telnet、Finger、RADIUS、IRC、Redis、Memcached、WebDAV、LDAP、PostgreSQL 
 6. Linux Remote Management（含 SSH、rsync、R-services 等课程子主题）、Windows Remote Management。
 7. Footprinting Lab - Easy、Medium、Hard。
 
-每个章节先核对 HTB 教学目标，再确定真实组件、工具、练习数据和验收条件。Linux-only 环境无法提供的 Windows/IPMI/Oracle/MSSQL 行为必须单独记录环境缺口，不得用其他服务补位。
+每个章节先核对 HTB 教学目标，再确定真实组件、工具、练习数据和验收条件。当前 Windows Remote Management 按用户要求排除；IPMI 以协议级 BMC 模拟器提供网络协议行为、明确排除硬件专属行为；Oracle TNS/MSSQL 仍须接入真实协议组件，不得用其他服务补位。
 
 
 ## 15. 用户名与密码来源的精确约定
@@ -534,11 +534,11 @@ RSH 不单独计为 HTB 课程 Section；它是 Linux Remote Management 章节�
 
 ## 34. 2026-12-24 服务范围精简记录
 
-本次按 HTB Academy Footprinting、Attacking Common Services 与 OffSec PEN-200 的公开课程范围重新收敛。当前保留 FTP、TFTP、SMB、NFS、DNS、SMTP、IMAP/POP3、SNMP、MySQL/MariaDB、SSH/SFTP、rsync 与 RSH。TFTP 保留为文件传输子主题；RSH/rsync 归入 Linux Remote Management；不把协议数量等同于课程覆盖率。
+本次按 HTB Academy Footprinting、Attacking Common Services 与 OffSec PEN-200 的公开课程范围重新收敛。当前保留 FTP、TFTP、SMB、NFS、DNS、SMTP、IMAP/POP3、SNMP、MySQL/MariaDB、IPMI、SSH/SFTP、rsync 与 RSH。TFTP 保留为补充文件传输练习；RSH/rsync 归入 Linux Remote Management；不把协议数量等同于课程覆盖率。
 
 从当前镜像与 Challenge 集合移除 Finger、IRC、LDAP、Memcached、PostgreSQL、RADIUS、Redis、Telnet、WebDAV。移除意味着不再安装服务端、不开端口、不保留活动 Challenge，也不纳入 E2E；清理前的实现只保留在 Git 历史中。LDAP、PostgreSQL、Redis/Memcached、WebDAV 可以在未来独立课程中重新评估，但不作为 Footprinting 的服务。
 
-用户已明确排除 Windows 专属服务，因此不制作 RDP、WinRM、WMI 等 Windows Remote Management 服务，也不以 Linux 服务模拟。HTB 官方范围中的 Oracle TNS、IPMI、MSSQL 等尚未实现项保持为单独待评估项，不通过额外端口伪装为已完成。
+用户已明确排除 Windows 专属服务，因此不制作 RDP、WinRM、WMI 等 Windows Remote Management 服务，也不以 Linux 服务模拟。Oracle TNS 与 MSSQL 仍作为真实组件待评估项；IPMI 已通过 OpenIPMI 协议级模拟器实现并完成协议 E2E，不通过额外端口伪装为已完成。
 
 当前镜像的 E2E 只验证保留服务的学员可见协议路径；旧版本的 21 服务 E2E 记录属于清理前历史证据，不能用来代表精简后镜像的验收结果。
 
@@ -579,7 +579,7 @@ RSH 不单独计为 HTB 课程 Section；它是 Linux Remote Management 章节�
 | MySQL | MariaDB（MySQL 协议兼容） | 部分覆盖；明确不是 Oracle MySQL 引擎 |
 | MSSQL | 无 | 未实现；可评估 Linux SQL Server，不等同于 Windows Remote Management |
 | Oracle TNS | 无 | 未实现 |
-| IPMI | OpenIPMI 2.0.33 `ipmi_sim` | 已实现，等待协议级 E2E |
+| IPMI | OpenIPMI 2.0.33 `ipmi_sim` + RMCP+ 兼容补丁 | 已实现，CI #258 协议级 E2E 全部通过 |
 | Linux Remote Management | OpenSSH、RSH、rsync | 已覆盖基础入口；R-services 家族仍不完整 |
 | Windows Remote Management | 无 | 按用户要求排除 |
 | TFTP/SFTP | TFTP；SFTP 由 OpenSSH 子系统提供 | 由 Attacking Common Services 补充覆盖 |
@@ -629,29 +629,44 @@ Redis、Memcached、PostgreSQL、LDAP、WebDAV、RADIUS、IRC、Finger、Telnet�
 
 ## 37. IPMI 带外管理服务实现（2026-12-24）
 
-**状态：已接入镜像，协议级 E2E 待验收。** 新增 `footprinting-ipmi`，使用 Debian Bookworm 的 OpenIPMI 2.0.33 `ipmi_sim` 提供真实 IPMI LAN / RMCP+ 会话，不使用静态 UDP 响应，也不依赖物理 BMC 或 Windows。
+<badge>状态记录：协议级 E2E 已通过</badge>
 
-### 教学路径
+**状态：已接入靶机镜像，CI #258 完成完整协议验收；镜像仍未发布。** 新增 `footprinting-ipmi`，使用 Debian Bookworm 的 OpenIPMI 2.0.33 `ipmi_sim` 提供真实 IPMI LAN / RMCP+ 协议处理，不使用静态 UDP 响应，也不依赖物理 BMC 或 Windows。
 
-- UDP/623 服务发现与 IPMI 2.0 版本识别。
-- 枚举 BMC 广告的 Cipher Suite，区分 RAKP 认证算法、完整性算法和加密算法。
-- 使用 RAKP2 HMAC-MD5 认证材料进行离线口令审计，Hashcat 模式为 50。
-- 使用 Cipher Suite 3 建立经过认证且带 AES 加密的 RMCP+ 会话。
-- 读取 FRU Product Asset Tag，取得独立 Flag。
+### 靶机实际暴露的攻击面
+
+- UDP/623 提供 IPMI 2.0 服务。
+- BMC 公布并接受 Cipher Suite 0、3、6。
+- Suite 0（无认证 / 无完整性保护 / 无加密）可建立无认证管理会话，并可在不提供有效口令的情况下读取 FRU Product Asset Tag。
+- Suite 6（HMAC-MD5 / 无完整性保护 / 无加密）用于 RAKP2 离线口令审计；固定版本 `zipmi` 获取材料后，Hashcat mode 50 可恢复测试账户口令。
+- Suite 3（HMAC-SHA1 / HMAC-SHA1-96 / AES-CBC-128）用于正常认证管理会话和 FRU 读取；错误口令被拒绝。
+- FRU Product Asset Tag 保存独立 Flag。
 
 ### 配置与实现边界
 
-OpenIPMI 上游模拟器提供真实 RMCP / RMCP+ 协议和会话处理；本练习模拟 BMC 的网络管理行为，不模拟真实主板、BIOS、传感器电气读数或宿主机操作系统。RAKP HMAC-MD5 仅用于演示旧式认证算法和离线审计；正常管理路径使用 Suite 3。
+当前容器使用 Debian Bookworm OpenIPMI 2.0.33 的 `ipmi_sim` 提供协议级 BMC 行为。这不是静态 UDP 响应，但不包含真实主板、BIOS、固件、传感器电气读数或宿主机带外管理控制器。
 
-### 验收计划
+为兼容 RMCP+ 无会话 Cipher Suite 查询，镜像构建阶段对 OpenIPMI 2.0.33 LAN 服务端应用局部源码补丁：允许无会话 RMCP+ 请求进入原有处理器，并以 RMCP+ Session ID 0 / Sequence 0 返回响应；Cipher Suite、RAKP 和 FRU 数据仍由 OpenIPMI 原有实现生成。
 
-E2E 需要通过 Nmap `ipmi-version`、RAKP2 HMAC-MD5 捕获、Hashcat mode 50 口令恢复、错误口令认证失败、Suite 3 认证会话和 FRU Flag 读取。全部通过后才把 IPMI 计入已验收服务数量。
+IPMI 模拟器由 `start-all-footprinting.sh` 单独启动；若模拟器或主服务组退出，入口脚本会使容器退出，而不是继续运行一个缺少 IPMI 的半残环境。健康检查同时确认模拟器进程、其余 11 个 Supervisor 服务和 Suite 3 管理会话。
+
+### E2E 验收记录
+
+CI #258（提交 `0bd66324`）通过，最终输出 `FOOTPRINTING_CORE_SERVICE_E2E=PASS)。IPMI 验收包括：
+
+- Nmap 识别 UDP/623 和 IPMI 2.0。
+- 未认证 RMCP+ Cipher Suite 枚举发现 Suite 0、3、6。
+- 已认证 Get Channel Cipher Suites 响应与枚举结果一致。
+- `zipmi scan cipher-zero` 确认 Suite 0 可建立无认证管理会话。
+- `ipmitool -C 0` 在无有效口令的情况下读取 FRU Asset Tag Flag。
+- `zipmi scan rakp` 获取 admin 的 RAKP2 HMAC-MD5 材料。
+- Hashcat mode 50 恢复测试口令。
+- Suite 3 拒绝错误口令，并允许认证会话读取 FRU Flag。
+
+### 资源快照与剩余事项
+
+CI 目标容器启动并健康后、攻击端 E2E 开始前的资源快照：内存 151.9 MiB / 512 MiB、CPU 0.06%、44 PIDs。该数值是空闲阶段快照，不代表攻击期间峰值。
+
+协议 E2E 与持续健康检查已通过；容器故障注入和显式重启恢复尚未单独验收。Catalog 仍为 `unpublished`，本次 CI 通过不代表镜像已发布。
 
 参考：[OpenIPMI](https://github.com/cminyard/openipmi)、[Debian Bookworm openipmi 文件清单](https://packages.debian.org/bookworm/amd64/openipmi/filelist)、[zipmi](https://github.com/zenfish/zipmi)。
-
-
-### IPMI 协议级模拟器与验收边界（2026-12-24）
-
-当前容器使用 Debian Bookworm OpenIPMI 2.0.33 的 `ipmi_sim` 提供真实 RMCP/RMCP+ 协议处理、RAKP 会话协商和 FRU 读取；这是协议级 BMC 模拟，不是静态 UDP 响应，但不包含真实硬件、固件、传感器或宿主机带外管理控制器。为兼容 RMCP+ 无会话 Cipher Suite 查询，镜像构建阶段对 OpenIPMI 2.0.33 的 LAN 服务端应用了局部源码补丁：允许 RMCP+ 无会话请求进入原有处理器，并以 RMCP+ Session ID 0 / Sequence 0 返回响应；不修改 Cipher Suite、RAKP 或 FRU 的协议数据生成逻辑。
-
-靶机同时提供 Suite 0（无认证 / 无完整性保护 / 无加密）、Suite 3（SHA1 / SHA1-96 / AES-CBC-128）和 Suite 6（HMAC-MD5 / 无完整性保护 / 无加密）。Suite 0 是本练习刻意保留的无认证管理面错误配置；Suite 3 用于正常认证管理会话与 FRU 读取；Suite 6 用于展示 RAKP2 HMAC-MD5 离线口令审计。E2E 必须分别验证未认证 Cipher Suite 枚举、Suite 0 无密码会话与 FRU 读取、RAKP 材料捕获与口令恢复、Suite 3 管理会话，以及错误口令拒绝。不能仅凭 UDP/623 开放或健康检查成功认定 IPMI 完成。
