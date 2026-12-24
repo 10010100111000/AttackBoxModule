@@ -147,6 +147,12 @@
       "commit": "2023-11-04",
       "path": "2023/11/04/htb-topology.html (screenshots image-20230906175002708.png and image-20230907105933702.png)",
       "use": "Public original-machine screenshots for the Miskatonic University homepage and Klein&Daisley TopSoft dev page; confirms the six departments, four publication entries, Courses section, project cards and nine skills. Screenshots only; not the original HTML or original image assets."
+    },
+    {
+      "repository": "10010100111000/AttackBoxModule",
+      "commit": "lab/htb-topology",
+      "path": "labs/topology/app/main/images/{miskatonic-seal,lilian-klein,vajramani-daisley,derek-abrahams}.svg",
+      "use": "Original local replacement artwork created for the TTP reconstruction; an academic seal and three coordinated illustrated staff portraits. These are not original HTB binary assets."
     }
   ],
   "observed_services": {
@@ -199,7 +205,8 @@
     "All OS packages are now installed from the Ubuntu Focal snapshot 20230610T000000Z, the machine's public release date, rather than mixing live apt packages with snapshot-pinned OpenSSH. OpenSSH remains explicitly pinned to 1:8.2p1-4ubuntu0.7. PHP, Ghostscript and ImageMagick versions are logged from this snapshot; public writeups do not expose their exact original package versions, so these are reproducible date-aligned baselines rather than claims of exact original binary matches.",
     "The first all-package snapshot build failed before package installation because the minimal ubuntu:20.04 base had no CA bundle, so apt could not verify snapshot.ubuntu.com over HTTPS. The Dockerfile now bootstraps only ca-certificates from the live Ubuntu archive over the base image's HTTP source, then switches all challenge/runtime packages to the 20230610T000000Z snapshot. The CA bundle is a transport bootstrap dependency; application/runtime packages remain snapshot-pinned.",
     "The original LaTeX header.tex is 502 bytes and its content matches the public recovered copy. Engineering validation now asserts the exact file size. The original static equation.php page uses one literal backslash in its visible LaTeX examples (\\frac, \\alpha, \\beta, \\gamma, \\sum, \\infty, \\sqrt); the reconstructed page had doubled these slashes in HTML text, so the HTML tail has been corrected and HTTP fidelity now asserts the single-backslash examples.",
-    "The desktop homepage and dev portfolio were checked against the public 0xdf screenshots. No mobile-specific CSS or mobile acceptance was added in this pass. The upstream Cleanfolio Minimal styles.css and script.js remain byte-for-byte unchanged."
+    "The desktop homepage and dev portfolio were checked against the public 0xdf screenshots. No mobile-specific CSS or mobile acceptance was added in this pass. The upstream Cleanfolio Minimal styles.css and script.js remain byte-for-byte unchanged.",
+    "The original university seal and staff portrait binaries were not recovered as reusable source assets. The homepage now bundles four original, locally authored SVG replacements: a circular Miskatonic academic seal with an open book and three coordinated editorial staff illustrations. These are explicitly replacement artwork, not claims to reproduce the original seal or actual staff photographs. The SVG files are served from /images and copied into the target by the existing COPY app/main/ Docker instruction; no runtime image CDN is required."
   ],
   "observed_package_versions": {
     "openssh_server": "1:8.2p1-4ubuntu0.7",
