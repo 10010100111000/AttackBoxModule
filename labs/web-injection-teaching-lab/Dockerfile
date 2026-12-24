@@ -33,6 +33,7 @@ RUN set -eux; \
       mariadb-server-core="$MARIADB_VERSION" \
       mariadb-client-core="$MARIADB_VERSION"; \
     rm -f /usr/sbin/policy-rc.d /tmp/mariadb_repo_setup; \
+    docker-php-ext-install pdo_mysql; \
     rm -rf /var/lib/apt/lists/*; \
     a2enmod rewrite headers cgi status proxy proxy_http; \
     apache2 -v; \
