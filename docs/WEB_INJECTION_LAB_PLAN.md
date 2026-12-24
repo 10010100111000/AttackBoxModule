@@ -140,11 +140,11 @@ Smoke Test 已验证：
 - PHP 7.4 教学镜像采用安全回补分支 `se7enxweb/twig` v2.16.7（Git tag `v2.16.7`，固定源码提交 `70a8183b94b3ed51c0af3f79338d1675f7eb5b99`）。该 fork 的发布记录声明回补了对应 Twig 安全公告修复；它不是上游 `twig/twig`，依赖来源必须在教材中明确说明。
 - Composer 依赖固定为 `se7enxweb/twig 2.16.7`、`symfony/polyfill-mbstring 1.33.0`、`symfony/polyfill-ctype 1.33.0`、`symfony/polyfill-php72 1.31.0`；Composer 2.2.34 仅用于构建期依赖安装，不进入最终运行镜像。
 - 当前 `composer.json` 对直接依赖使用精确版本约束；Composer lock 文件在镜像构建时生成，尚未提交到仓库。发布前应把构建生成的 lock 文件纳入版本控制，进一步固定 dist/source 引用。
-- 页面实现：GET 使用文件系统加载器渲染默认订单通知；POST 将管理员编辑的邮件正文交给 `Twig\Environment::createTemplate()` 编译，再使用订单上下文渲染。Smoke Test 已验证 `{{ 7 * 7 }}` 被执行并输出 `49`。
-- 本实验根因是应用把用户可编辑的模板正文当作模板源码执行，不依赖 Twig 引擎 CVE；默认模板变量仍使用 HTML 自动转义。
-
+- 页面实现：GET 使用文件系统加载器渲染默认订单通知；POST 的 Legacy Preview 将管理员编辑的邮件正文交给 `Twig\\Environment::createTemplate()` 编译，再使用订单上下文渲染。Smoke Test 已验证 `{{ 7 * 7 }}` 被执行并输出 `49`。
+- 同一邮件预览业务增加 Restricted Sandbox Preview 作为安全对照：使用 Twig 2.16.7 fork 原生 `SandboxExtension` + `SecurityPolicy`，只允许 `if/for/set` 标签及有限展示过滤器；不允许模板函数、对象方法和对象属性访问，不把应用对象放入模板上下文。Smoke Test 验证普通变量、算术和 `upper` 过滤器可用，并验证 `constant()` 函数与 `include` 标签被拒绝。
+- Legacy Preview 仍保留故意的 SSTI 数据流；Sandbox Preview 是同一业务的安全实现对照，不改变原漏洞入口，也不依赖 Twig 引擎 CVE。两种模式都启用 HTML 自动转义。
 **后续研究门槛：** 继续审查 fork 的安全回补差异和模板对象/函数暴露面；Sandbox、可调用对象和更高影响的模板表达式单独研究，不把 SSTI 与引擎 CVE 混为一谈。
-
+**后续研究门槛：** 继续审查 fork 的安全回补差异和真实 callable object 暴露面；当前 sandbox 不暴露对象或自定义函数。更高影响的模板表达式单独研究，不把 SSTI 与引擎 CVE 混为一谈。
 ### PHP-05 — 供应商 XML 订单导入
 
 **真实业务功能：** 供应商上传 XML 采购订单，系统解析商品、数量和价格。

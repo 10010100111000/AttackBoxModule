@@ -714,6 +714,34 @@ function lab_twig(): \Twig\Environment
     return $environment;
 }
 
+function lab_twig_sandbox(): \Twig\Environment
+{
+    require_once dirname(APP_ROOT) . '/vendor/autoload.php';
+
+    static $environment = null;
+    if ($environment instanceof \Twig\Environment) {
+        return $environment;
+    }
+
+    $loader = new \Twig\Loader\FilesystemLoader(APP_ROOT . '/views/email');
+    $environment = new \Twig\Environment($loader, [
+        'autoescape' => 'html',
+        'cache' => false,
+        'strict_variables' => true,
+    ]);
+
+    $policy = new \Twig\Sandbox\SecurityPolicy(
+        ['if', 'for', 'set'],
+        ['escape', 'e', 'upper', 'lower', 'default', 'date', 'format', 'join', 'length', 'capitalize'],
+        [],
+        [],
+        []
+    );
+    $environment->addExtension(new \Twig\Extension\SandboxExtension($policy, true));
+
+    return $environment;
+}
+
 function lab_render_header(string $title): void
 {
     $pageTitle = $title;

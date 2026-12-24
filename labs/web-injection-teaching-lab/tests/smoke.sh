@@ -396,6 +396,35 @@ test "$restored_inventory" = "6"
     printf '%s' "$email_preview" | grep -Fq 'Hello CI Customer'
     printf '%s' "$email_preview" | grep -Fq 'Calculation: 49'
 
+    echo 'Checking the Twig sandbox allowlist preserves ordinary template rendering'
+    sandbox_email_preview="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
+        --data-urlencode 'render_mode=sandbox' \
+        --data-urlencode 'customer_name=CI Customer' \
+        --data-urlencode 'order_reference=NS-CI-001' \
+        --data-urlencode 'template_source=Hello {{ customer_name|upper }}. Calculation: {{ 7 * 7 }}' \
+        "$BASE_URL/admin/email-preview.php")"
+    printf '%s' "$sandbox_email_preview" | grep -Fq 'Hello CI CUSTOMER'
+    printf '%s' "$sandbox_email_preview" | grep -Fq 'Calculation: 49'
+    printf '%s' "$sandbox_email_preview" | grep -Fq 'Restricted sandbox preview'
+
+    echo 'Checking the Twig sandbox rejects unapproved functions'
+    sandbox_function_status="$(curl --silent --show-error --output "$INJECTION_BODY" --write-out '%{http_code}' \
+        --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
+        --data-urlencode 'render_mode=sandbox' \
+        --data-urlencode "template_source={{ constant('PHP_VERSION') }}" \
+        "$BASE_URL/admin/email-preview.php")"
+    test "$sandbox_function_status" = "400"
+    grep -Fq 'The email template could not be rendered.' "$INJECTION_BODY"
+
+    echo 'Checking the Twig sandbox rejects unapproved include tags'
+    sandbox_include_status="$(curl --silent --show-error --output "$INJECTION_BODY" --write-out '%{http_code}' \
+        --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
+        --data-urlencode 'render_mode=sandbox' \
+        --data-urlencode "template_source={% include 'order-confirmation.twig' %}" \
+        "$BASE_URL/admin/email-preview.php")"
+    test "$sandbox_include_status" = "400"
+    grep -Fq 'The email template could not be rendered.' "$INJECTION_BODY"
+
     echo 'Checking the supplier XML import page'
     xml_default="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" "$BASE_URL/admin/import-order.php")"
     printf '%s' "$xml_default" | grep -Fq 'Supplier Order Import'

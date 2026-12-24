@@ -12,8 +12,12 @@ $context = [
 $templateSource = (string) file_get_contents(APP_ROOT . '/views/email/order-confirmation.twig');
 $preview = '';
 $error = '';
+$renderMode = 'legacy';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (isset($_POST['render_mode']) && is_string($_POST['render_mode']) && $_POST['render_mode'] === 'sandbox') {
+        $renderMode = 'sandbox';
+    }
     foreach (['customer_name', 'order_reference', 'delivery_date', 'support_email'] as $field) {
         if (isset($_POST[$field]) && is_string($_POST[$field])) {
             $context[$field] = trim($_POST[$field]);
@@ -25,7 +29,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     try {
-        $preview = lab_twig()->createTemplate($templateSource)->render($context);
+        $engine = $renderMode === 'sandbox' ? lab_twig_sandbox() : lab_twig();
+        $preview = $engine->createTemplate($templateSource)->render($context);
     } catch (Throwable $exception) {
         error_log('Email template preview failed: ' . $exception->getMessage());
         http_response_code(400);
@@ -66,7 +71,11 @@ lab_render_header('Email Template Preview');
                         <textarea class="form-control font-monospace" id="template_source" name="template_source" rows="12"><?= lab_e($templateSource) ?></textarea>
                         <div class="form-hint">Preview the message before sending it to a customer.</div>
                     </div>
-                    <button class="btn btn-primary" type="submit">Preview email</button>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-primary" type="submit" name="render_mode" value="legacy">Legacy preview</button>
+                        <button class="btn btn-outline-primary" type="submit" name="render_mode" value="sandbox">Restricted sandbox preview</button>
+                    </div>
+                    <p class="form-hint mt-2 mb-0">The legacy path compiles editable text as Twig source. The sandbox path permits only an explicit tag/filter allowlist and exposes no application objects or functions.</p>
                 </form>
             </div>
         </div>
@@ -74,7 +83,7 @@ lab_render_header('Email Template Preview');
     <div class="col-lg-6">
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title mb-0">Rendered email preview</h3>
+                <h3 class="card-title mb-0"><?= $renderMode === 'sandbox' ? 'Restricted sandbox preview' : 'Legacy template preview' ?></h3>
             </div>
             <div class="card-body email-preview">
                 <?php if ($error !== ''): ?>
