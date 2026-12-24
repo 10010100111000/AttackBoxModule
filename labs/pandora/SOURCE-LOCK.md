@@ -127,13 +127,13 @@
 | Flag Manifest、Seed、Challenge 静态一致性 | PASS（旧契约） | flag_consistency.py、challenge_contract_check.py；本次 Tag 与攻击链描述已更新，需重新运行静态检查 |
 | Docker 重启后的 MySQL、服务与数据持久性 | PASS | CI #172 / #178；清理失效 MySQL PID/Socket 后重新启动成功 |
 
-### 修正后的双路线验收脚本（待 CI #190 验证）
+### 修正后的双路线验收脚本（待 CI #191 验证）
 
 - attack_chain_e2e.sh 已调整为 Matt 非管理员 Session 路线：确认 File Manager 因缺少 PM 权限而拒绝 Matt；再使用其 EW 权限验证 CVE-2020-13851 Events 响应执行；建立普通 Matt SSH，读取 User Flag，并通过 SUID PATH 劫持的标准输出取得 Root Flag，不再从 Docker 内部临时文件读取。
 - browser_acceptance.py 已调整为独立验证管理员路线：先断言产品默认 admin/pandora 登录失败；再使用容器内 root-only 随机管理员密码验证正常 UI；随后单独使用 CVE-2021-32099 会话 SQLi 伪造管理员 Session，访问 File Manager，通过原始上传表单上传无害 PHP 标记文件，并验证该文件以 Matt UID 执行。
 - File Manager 上传测试保留 .php 文件名，同时将 multipart MIME 标记为 image/png，对应原始上传处理器对客户端 MIME 类型的检查边界；PHP 文件只输出固定标记与有效 UID，不执行系统命令。
 - Matt 的 profile 2 / Operator Write 同时满足两个原版 ACL：EW 允许 Events RCE，PM 缺失则拒绝 File Manager。两条路线的 Web 执行身份仍应为 Matt。
-- 上述脚本修改已提交，尚未通过 GitHub Actions；CI #190 是本轮双路线脚本的首个完整验收，不得提前标记 PASS。
+- 上述脚本修改已提交，尚未通过 GitHub Actions；CI #191 是修正 SQLi 字符串转义后的首个完整双路线验收，不得提前标记 PASS。
 
 ### CI #180 复核结果（2026-12-24）
 
