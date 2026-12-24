@@ -50,13 +50,13 @@ jobs:
           python3 labs/topology/tests/site_content.py
           for script in labs/topology/scripts/*.sh; do bash -n "$script"; done
 
-      - name: Inspect pinned Ubuntu base package state
+      - name: Verify pinned Focal base package baseline
         run: |
           docker run --rm ubuntu:20.04@sha256:b39db7fc56971aac21dee02187e898db759c4f26b9b27b1d80b6ad32ff330c76 sh -ec '
-            dpkg-query -W -f="\${Package}=\${Version}\\n" perl-base perl ca-certificates 2>/dev/null || true
-            printf "source files: "
-            find /etc/apt/sources.list.d -maxdepth 1 -type f -printf "%f " 2>/dev/null || true
-            printf "\\n"
+            version="$(dpkg-query -W -f="\${Version}" perl-base)"
+            test "$version" = "5.30.0-9ubuntu0.3"
+            test -z "$(find /etc/apt/sources.list.d -maxdepth 1 -type f -print -quit)"
+            printf "Pinned Focal base perl-base: %s\n" "$version"
           '
 
       - name: Build target image
