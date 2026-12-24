@@ -33,8 +33,8 @@ answer: "TTP{c4n7p2w5r6x3m7qa}"
 title: 内部服务权限边界
 kind: flag
 prompt: |
-  提交通过本机内部服务以 Root 身份读取到的完整 Flag。
-hint: 取得普通 SSH 会话后，继续检查本机内部服务的运行方式与权限边界，特别留意服务检查任务由哪个系统账户执行。
+  提交完成 Root 阶段目标后取得的完整 Flag。
+hint: 取得普通 SSH 会话后，继续检查本机内部服务的运行方式与权限边界；重点关注健康检查任务的执行身份，以及它对本地可执行文件权限的影响。
 answer: "TTP{z6h3k5m2v7q4p6bc}"
 match: trim
 ~~~
