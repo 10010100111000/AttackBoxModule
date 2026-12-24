@@ -362,7 +362,7 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 
 ### 商品目录事务与文件补偿（2026-12-24）
 
-**基础恢复逻辑已通过专项 Docker CI；最新恢复边界强化正在复验。**
+**已实现并通过专项 Docker CI（最新代码提交 `ba74b5e`）。**
 
 - 原 `lab_save_products()` 将整个目录的旧快照逐行 UPSERT；现改为 `lab_save_product()`，每次只插入或更新当前商品，避免编辑商品 A 时把商品 B 的陈旧数据一并覆盖。
 - `products` 增加 `row_version`。编辑表单提交读取时的版本号；保存事务通过 `SELECT ... FOR UPDATE` 锁定目标行并比较版本。版本不匹配时返回冲突提示，不覆盖较新的修改。
@@ -383,7 +383,7 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 - 分配时执行单条 InnoDB UPDATE：`last_id = LAST_INSERT_ID(last_id + 1)`。行锁保证并发分配严格递增；每次分配不新增记录，也不需要业务账户 DELETE 权限。
 - 启动迁移先取旧序列表与现有商品 ID 的最大值，合并到单行 allocator，再清空旧表并撤销应用账户对旧表的权限。种子脚本同步商品最大 ID；reset 流程执行相同初始化。
 - 专项测试覆盖：同商品锁互斥、不同商品锁独立、锁释放后可重新获取；商品编辑前按商品恢复遗留 prepared journal；单文件和多文件损坏备份均被拒绝且不改动现有文件，修复后恢复成功；未知事务根目录条目阻止启动；符号链接父目录被拒绝；硬链接临时目标不会修改无关文件；连续 ID 分配、单行高水位，以及重启时从旧自增表迁移高水位并继续分配更大的 ID。
-- 旧 smoke 断言曾在迁移后继续读取已退役的 `product_id_sequence`，导致 run `51550138317` 失败；已改为读取 allocator 高水位。提交 `23f9913` 的完整 Docker Smoke run `51556956314` 已通过上述多文件、未知条目、符号链接父目录和硬链接恢复测试。最新提交 `ba74b5e` 进一步将事务根目录的逐级符号链接检查统一到恢复、准备和启动路径；其专项 Docker Smoke run `51557092327` 正在执行。
+- 旧 smoke 断言曾在迁移后继续读取已退役的 `product_id_sequence`，导致 run `51550138317` 失败；已改为读取 allocator 高水位。提交 `23f9913` 的完整 Docker Smoke run `51556956314` 已通过多文件、未知条目、符号链接父目录和硬链接恢复测试。最新提交 `ba74b5e` 进一步将事务根目录的逐级符号链接检查统一到恢复、准备和启动路径；其专项 Docker Smoke run `51557092327` 已通过。
 
 ### DELETE / 软删除评估
 
@@ -566,4 +566,4 @@ SQL 研究必须继续固定 MariaDB 版本、PDO/MySQLi 调用方式、错误�
 
 ---
 
-本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE、商品详情数字型 Blind SQLi、十个 MariaDB 最小权限 profile、工单状态列级 UPDATE、商品单行事务、商品级互斥锁、单行 ID allocator、按商品运行时恢复、SHA-256 备份校验和多文件恢复预检均已实现。2026-12-24 当前代码头为 `ba74b5e`：Workflow Lint run `51557092340` 通过；提交 `23f9913` 的完整 Docker Smoke run `51556956314` 通过；最新提交 `ba74b5e` 的 Docker Smoke run `51557092327` 与镜像构建 run `51557092306` 尚在执行。Build 为 PR 事件，Registry 登录、公开镜像推送和 release metadata 步骤会被跳过，不把构建通过等同于公开发布。PR #403 仍为 draft/open，未合并。
+本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE、商品详情数字型 Blind SQLi、十个 MariaDB 最小权限 profile、工单状态列级 UPDATE、商品单行事务、商品级互斥锁、单行 ID allocator、按商品运行时恢复、SHA-256 备份校验、多文件恢复预检、事务目录异常项检测和符号链接 / 硬链接防护均已实现。2026-12-24 当前代码头为 `ba74b5e`：Workflow Lint run `51557092340`、Web Injection Teaching Lab 完整 Docker Smoke run `51557092327`、Build and publish lab images run `51557092306` 均通过。镜像 Build 与启动/健康检查通过；PR 事件下 Registry 登录、公开镜像推送和 release metadata 步骤被跳过，不把构建通过等同于公开发布。PR #403 仍为 draft/open，未合并。
