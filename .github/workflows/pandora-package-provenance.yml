@@ -87,6 +87,8 @@ jobs:
           console="$work/extracted-console/pandora_console"
           standard="$work/extracted-standard/pandora_server"
           fixed="$work/extracted-fixed/pandora_server"
+          compare_file "Console database schema" "$console/pandoradb.sql" "$upstream/pandora_console/pandoradb.sql"
+          compare_file "Console database seed" "$console/pandoradb_data.sql" "$upstream/pandora_console/pandoradb_data.sql"
           compare_file "Console config_process.php" "$console/include/config_process.php" "$upstream/pandora_console/include/config_process.php"
           compare_file "Console chart_generator.php" "$console/include/chart_generator.php" "$upstream/pandora_console/include/chart_generator.php"
           compare_file "Console User.php" "$console/include/lib/User.php" "$upstream/pandora_console/include/lib/User.php"
@@ -96,6 +98,9 @@ jobs:
           compare_file "Console load_session.php" "$console/include/load_session.php" "$upstream/pandora_console/include/load_session.php"
           compare_file "Server installer FIX_PERL2020" "$fixed/pandora_server_installer" "$upstream/pandora_server/pandora_server_installer"
           compare_file "Server Core.pm FIX_PERL2020" "$fixed/lib/PandoraFMS/Core.pm" "$upstream/pandora_server/lib/PandoraFMS/Core.pm"
+          compare_file "Server DataServer.pm FIX_PERL2020" "$fixed/lib/PandoraFMS/DataServer.pm" "$upstream/pandora_server/lib/PandoraFMS/DataServer.pm"
+          compare_file "Server PluginTools.pm FIX_PERL2020" "$fixed/lib/PandoraFMS/PluginTools.pm" "$upstream/pandora_server/lib/PandoraFMS/PluginTools.pm"
+          compare_file "Server Tools.pm FIX_PERL2020" "$fixed/lib/PandoraFMS/Tools.pm" "$upstream/pandora_server/lib/PandoraFMS/Tools.pm"
 
           diff -qr "$standard" "$fixed" > "$work/server-package-diff.txt" || true
           while IFS= read -r diff_line; do
