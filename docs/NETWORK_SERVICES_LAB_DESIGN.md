@@ -580,7 +580,7 @@ RSH 不单独计为 HTB 课程 Section；它是 Linux Remote Management 章节�
 | MSSQL | 无 | 未实现；官方 Linux 版最低 2 GB RAM / 2 CPU / 6 GB 磁盘，当前 512 MB Debian 镜像不适合直接集成；需评估独立镜像或调整资源与基础镜像 |
 | Oracle TNS | 无 | 未实现 |
 | IPMI | OpenIPMI 2.0.33 `ipmi_sim` + RMCP+ 兼容补丁 | 已实现，CI #258 协议级 E2E 全部通过 |
-| Linux Remote Management | OpenSSH、RSH、Rlogin、Rexec、rsync | SSH/RSH/rsync 已验收；Rlogin/Rexec 已接入真实 netkit-rsh 服务端与 inetd，CI #260 协议验收待完成 |
+| Linux Remote Management | OpenSSH、RSH、Rlogin、Rexec、rsync | SSH/RSH/rsync 已验收；RSH/Rlogin/Rexec 已接入真实 netkit-rsh 服务端，CI #262 全链路通过；CI #265 对 Rexec NUL 字段与拒绝断言做最终复验 |
 | Windows Remote Management | 无 | 按用户要求排除 |
 | TFTP/SFTP | TFTP；SFTP 由 OpenSSH 子系统提供 | 由 Attacking Common Services 补充覆盖 |
 | Domain Information / Cloud Resources / Staff | 无对应网络服务容器 | 应作为独立侦察课程或练习，不塞入服务镜像 |
@@ -692,8 +692,10 @@ CI 目标容器启动并健康后、攻击端 E2E 开始前的资源快照：内
 
 原实现只安装 `rsh-redone-server` 并在 inetd 中注册 RSH（TCP/514），因此当时只有 RSH 实际对外。当前分支已改用 Debian Bookworm 的真实 `rsh-server`（netkit-rsh）组件，提供 `rexecd`、`rlogind` 和 `rshd`；`inetd.conf` 分别注册 Rexec（TCP/512）、Rlogin（TCP/513）和 RSH（TCP/514）。
 
-本次 E2E 增加三项协议验收：确认三个 TCP 端口可达；使用 Rlogin 通过主机信任配置建立交互式登录并读取备份记录；向 Rexec 提交错误口令，确认密码认证不会被绕过。RSH 原有的 `.rhosts` 信任与远程命令执行验收保持不变。Rexec 使用原始协议格式的测试客户端，不以静态响应替代真实服务。
+本次 E2E 验收三个真实服务：确认 TCP/512、513、514 可达；RSH 通过 `.rhosts` 完成无口令远程命令；Rlogin 通过同一主机信任配置建立交互式登录并读取备份记录；Rexec 接收 NUL 分隔的端口、用户名、口令和命令字段，并对错误口令拒绝认证。Rexec 用户名/口令字段受协议缓冲区长度限制，测试口令控制在 16 字符以内；测试客户端直接使用 TCP 协议，不依赖不存在于 Debian Bookworm `rsh-redone-client` 的 rexec 命令，也不以静态响应替代真实服务。
 
-**状态：实现已提交（`7688b59c`），CI #260 正在执行；在协议 E2E 通过前不计为完整 R-Services。**
+CI #261 证明 RSH/Rlogin 路径通过，但 Rexec 测试口令超出协议字段限制。CI #262 在缩短测试口令后完整 E2E 通过，日志包含 `PASS Rexec: password authentication rejects invalid credentials` 和 `FOOTPRINTING_CORE_SERVICE_E2E=PASS`。随后又发现测试断言未严格区分“无成功标记”与异常响应，且一次编辑把 NUL 分隔符多转义了一层；CI #265 使用正确 NUL 字节并检查成功标记是否缺失，作为最终复验。
+
+**状态：真实服务实现已接入；CI #262 完整 E2E 通过，CI #265 正在验证修正后的 Rexec 测试客户端与断言。最终完成状态以 #265 结果为准。**
 
 参考：[Debian rsh-redone-server](https://packages.debian.org/bookworm/rsh-redone-server)、[Debian rsh-server](https://packages.debian.org/bookworm/rsh-server)。
