@@ -9,6 +9,7 @@ on:
       - "scripts/migrate_legacy_lab_images.py"
       - "scripts/validate_lab_image_catalog.py"
       - "scripts/generate_shocker_release.py"
+      - ".github/workflows/lab-images.yml"
   push:
     branches: [main]
     paths:
@@ -572,6 +573,13 @@ jobs:
           }
           trap cleanup EXIT
           case "$LAB_SLUG" in
+            footprinting)
+              # Multi-service lab uses UDP, NFS RPC and TFTP listeners. Keep it
+              # isolated on an internal network while giving daemons a real interface.
+              smoke_network=footprinting-smoke-net
+              docker network create --internal "$smoke_network"
+              args=(--network "$smoke_network" --network-alias footprinting)
+              ;;
             flink)
               # Flink's standalone JobManager/TaskManager need a real container
               # interface and hostname mapping; the E2E harness uses this mode too.
