@@ -572,7 +572,25 @@
       "Complete browser visual review of the first-party SecureVision page at desktop and mobile widths.",
       "Verify the orphan Web Flag is absent from normal event pages and the EventData API while remaining retrievable through SQLi."
     ],
-    "gate_note": "The GitHub workflow now runs build and health checks on push. Attack-chain E2E steps require a manual workflow_dispatch with g35_passed=true. G3.5 remains BLOCKED; no formal E2E is authorized yet."
+    "gate_note": "The GitHub workflow now runs build and health checks on push. Attack-chain E2E steps require a manual workflow_dispatch with g35_passed=true. G3.5 remains BLOCKED; no formal E2E is authorized yet.",
+    "build_validation": {
+      "workflow": "CCTV build and normal-service smoke",
+      "run_number": 171,
+      "run_id": 51603460447,
+      "commit": "88f258cbce60fc8f1d888c4fb4222305e98cfa04",
+      "result": "PASS",
+      "checks": {
+        "source_and_flag_contracts": "PASS",
+        "repository_lab_catalog": "PASS",
+        "docker_build": "PASS",
+        "image_size_bytes": 1404894403,
+        "image_size_budget_bytes": 1700000000,
+        "image_layer_and_runtime_directory_inspection": "PASS",
+        "isolated_container_start": "PASS",
+        "container_healthcheck": "PASS"
+      },
+      "player_attack_chain_e2e": "NOT_RUN: gated by G3.5 acceptance; the workflow skipped player-side attack-chain steps."
+    }
   },
   "vendor_bundle": {
     "manifest": "labs/cctv/vendor/manifest.json",
@@ -593,5 +611,23 @@
       "rockyou_10": "labs/cctv/vendor/test-data/rockyou-10.txt",
       "seclists_license": "labs/cctv/vendor/licenses/seclists-LICENSE"
     }
+  },
+  "candidate_build_validation": {
+    "workflow": "CCTV build and normal-service smoke",
+    "run_number": 171,
+    "run_id": 51603460447,
+    "commit": "88f258cbce60fc8f1d888c4fb4222305e98cfa04",
+    "result": "PASS",
+    "checks": {
+      "source_and_flag_contracts": "PASS",
+      "repository_lab_catalog": "PASS",
+      "docker_build": "PASS",
+      "image_size_bytes": 1404894403,
+      "image_size_budget_bytes": 1700000000,
+      "image_layer_and_runtime_directory_inspection": "PASS",
+      "isolated_container_start": "PASS",
+      "container_healthcheck": "PASS"
+    },
+    "player_attack_chain_e2e": "NOT_RUN: gated by G3.5 acceptance; the workflow skipped player-side attack-chain steps."
   }
 }
