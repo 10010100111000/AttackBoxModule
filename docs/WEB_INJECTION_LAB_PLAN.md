@@ -46,7 +46,7 @@
 
 ### 第一轮验证结果（2026-12-24）
 
-专属工作流 `Web Injection Teaching Lab` 已完成真实 Docker 构建、容器启动、健康检查和 Smoke Test；当前分支的 push 与 PR 专属工作流均通过。工作流隔离检查与全目录 Action lint 也通过。该结果只验收当前 PHP 第一轮，不代表后续 PHP 模块或 SQL 专题已经完成。
+专属工作流 `Web Injection Teaching Lab` 已完成真实 Docker 构建、容器启动、健康检查和 Smoke Test；当前分支的 push 与 PR 专属工作流均通过。工作流隔离检查与全目录 Action lint 也通过。该结果覆盖当前 PHP 第一轮与 Apache CVE-2024-38475 场景，不代表 Apache 其他候选或 SQL 专题已经完成。
 
 Smoke Test 已验证：
 
@@ -58,6 +58,8 @@ Smoke Test 已验证：
 - 管理员登录、商品图片上传、真实缩略图生成。
 - 商品图片处理目标路径中的 Shell 命令替换行为：测试用无副作用的 `whoami` 替换文件名片段，并验证 ImageMagick 实际生成了替换后的输出文件。
 - Twig 运行时版本检查、默认邮件模板渲染，以及编辑模板中的 `{{ 7 * 7 }}` 表达式求值结果 `49`。
+- XXE：供应商 XML 文件导入能够读取容器内采购资料；XPath Injection：员工目录搜索条件能够改变 XPath 查询结果；PHP Object Injection：旧版报表设置反序列化触发应用 gadget 的文件写入。
+- Apache：正常商品图片通过 rewrite 路由提供；内部媒体 profile 直接访问为 404；易受影响的绝对路径 substitution 能读取 profile；切换到固定目录前缀与文件名白名单规则后，同一请求返回 404。
 
 当前通过的 CI 覆盖 PHP 第一轮路径（包括 Twig、XXE、XPath、PHP Object Injection）以及 Apache CVE-2024-38475 的易受影响重写映射与安全配置对照。后续 Apache Handler/编码场景仍需逐项研究和单独验收。
 
@@ -233,7 +235,7 @@ Apache 不单独建立网站或容器；它作为现有商城的 HTTP 处理层�
 
 ### Apache-01 — mod_rewrite 文件系统路径映射
 
-<badge>已实现并通过专属 CI</badge>
+**状态：已实现并通过专属 CI。**
 
 - 真实案例：CVE-2024-38475，Apache HTTP Server 2.4.0–2.4.59。当前镜像精确锁定 `apache2-bin=2.4.54-1~deb11u1`。
 - 正常业务：商品占位图片通过 `/catalog-media/assets/product-placeholder.svg` 提供；vhost 先用固定 `/assets/` 映射处理正常图片，再保留旧式通用媒体路径回退。
