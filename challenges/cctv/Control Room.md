@@ -32,7 +32,7 @@ kind: flag
 prompt: 提交从 SecureVision 员工账户中取得的完整 Flag。
 answer: "TTP{cctv_sa_mark_user_39a7b5c1}"
 hint: |
-  维护终端的周期性通信与员工账户之间存在联系。
+  周期性维护通信与员工账户之间存在联系。
 match: trim
 ~~~
 
