@@ -7640,9 +7640,9 @@ PS> ConvertFrom-LsaSecurityBuffer $data | Out-HexDump
 
 这种模式在建立完整远程交互会话之前，没有先完成用户身份验证。任何能够连接到 RDP 服务的客户端，都可以先触发服务器创建 LogonUI 并将其呈现给客户端，随后才提交用户凭据。这意味着服务器必须为尚未完成身份验证的连接创建界面和会话资源；攻击者可以通过大量连接消耗服务器资源。同时，用户需要在远程主机提供的登录界面中输入凭据，若连接到恶意服务器，可能将密码直接交给对方。
 
-微软采用*网络级身份验证（Network Level Authentication，NLA）*解决上述问题。NLA 从 Windows Vista 开始提供支持，它将身份验证前置到完整远程交互会话的创建过程之前：客户端先通过 CredSSP 完成认证，服务器确认成功后才继续创建用户桌面。这样可以减少未认证连接触发 LogonUI、桌面和用户会话初始化所造成的资源消耗。NLA 并不意味着服务器看不到用户凭据；在客户端策略允许委派时，CredSSP 会将用户凭据交给目标服务器。
+微软采用*网络级身份验证（Network Level Authentication，NLA）*解决上述问题。NLA 从 Windows Vista 开始提供支持，它将身份验证前置到完整远程交互会话的创建过程之前：客户端先通过 CredSSP 完成认证，服务器确认成功后才继续创建用户桌面。这样可以减少未认证连接触发 LogonUI、桌面和用户会话初始化所造成的资源消耗。NLA 本身不决定凭据如何委派：在普通 CredSSP 凭据委派模式下，客户端会把可重用的用户凭据交给目标服务器；Remote Credential Guard 则使用另一种凭据结构，并通过 RDP 身份验证重定向机制保留对关键 Kerberos 操作的客户端控制。
 
-CredSSP 是 RDP 实现 NLA 时使用的安全协议。它先建立 TLS 通道，但 MS-CSSP 将 TLS 作为加密传输管道，并不依赖 TLS 握手本身完成 CredSSP 的客户端与服务器身份认证。随后，CredSSP 在 TLS 通道中使用 SPNEGO 协商 Kerberos 或 NTLM，建立相互认证的 GSS 安全上下文。双方再通过 `pubKeyAuth` 将 TLS 握手中服务器证书的公钥绑定到该 GSS 上下文；客户端验证服务器返回的绑定响应后，才发送包含用户凭据的 `authInfo`。凭据由 GSS 机密性服务保护，并随 CredSSP 消息一起经 TLS 传输。CredSSP 的凭据委派不是 Kerberos 约束委派。图 15-3 展示了使用 NLA 连接远程桌面服务器的概述。
+CredSSP 是 RDP 实现 NLA 时使用的安全协议。它先建立 TLS 通道，但 MS-CSSP 将 TLS 作为加密传输管道，并不依赖 TLS 握手本身完成 CredSSP 的客户端与服务器身份认证。随后，CredSSP 在 TLS 通道中使用 SPNEGO 协商 Kerberos 或 NTLM，建立相互认证的 GSS 安全上下文。双方再通过 `pubKeyAuth` 将 TLS 握手中服务器证书的公钥绑定到该 GSS 上下文；客户端验证服务器返回的绑定响应后，才发送包含 `TSCredentials` 的 `authInfo`。`TSCredentials` 的类型决定承载的是密码凭据、智能卡凭据，还是 Remote Credential Guard 使用的重定向凭据；这些数据由 GSS 机密性服务保护，并随 CredSSP 消息一起经 TLS 传输。普通凭据委派模式不是 Kerberos 约束委派。图 15-3 展示了使用 NLA 连接远程桌面服务器的概述。
 
 
 
@@ -7662,13 +7662,13 @@ TLS 通道建立后，双方在 `TSRequest.negoTokens` 中交换 SPNEGO 令牌�
 
 CredSSP 版本 5 及更高版本使用 32 字节随机 `clientNonce`，并通过 SHA-256 计算公钥绑定值；版本 2 至 4 使用较早的公钥保护方式。Microsoft 将版本 5 视为一次重要的安全改进，并建议协议实现仅支持版本 5 或更高版本。客户端完成服务器绑定验证后，将包含 `TSCredentials` 的 `TSRequest.authInfo` 发送给服务器。该字段由协商出的 GSS 机制加密，整个消息同时受到 TLS 通道保护。这里的双层保护针对凭据委派数据；不能据此推断后续所有 RDP 应用数据都再次经过 Kerberos 或 NTLM 加密。
 
-用户在 RDP 客户端提供凭据❶，通常是用于登录远程服务器的用户名和密码，也可以是受支持的智能卡凭据。CredSSP 不会在 TLS 握手一开始就发送这些凭据；它先完成 SPNEGO 身份验证和 TLS 公钥绑定，客户端确认对端身份后才发送 `authInfo`。
+在普通凭据委派模式下，用户在 RDP 客户端提供凭据❶，通常是用于登录远程服务器的用户名和密码，也可以是受支持的智能卡凭据。CredSSP 不会在 TLS 握手一开始就发送这些凭据；它先完成 SPNEGO 身份验证和 TLS 公钥绑定，客户端确认对端身份后才将相应的 `TSCredentials` 放入 `authInfo`。Remote Credential Guard 使用的 `TSRemoteGuardCreds` 则采用不同的数据结构，后文单独说明。
 
 客户端随后使用 CredSSP 安全支持提供程序与远程服务器执行上述消息交换❷。服务器端 CredSSP 组件处理收到的令牌，并由 SPNEGO 选择的 Kerberos 或 NTLM 机制完成底层身份验证❸。如果认证或公钥绑定失败，客户端不会继续委派用户凭据，服务器也可以在创建远程桌面会话之前终止连接。在 Windows 的安全包枚举和 4622 审计事件中，还可能看到 `tspkg.dll : TSSSP`。它是 Terminal Services 相关的安全包，参与 Windows 终端服务的登录集成；CredSSP 在线消息仍由 MS-CSSP 定义，底层网络身份验证机制则由 SPNEGO 选择 Kerberos 或 NTLM。
 
 网络身份验证完成后，远程桌面还需要解决后续访问其他网络资源的问题。普通 NTLM 或 Kerberos 网络登录会在服务器上建立代表用户的登录会话，但认证本身不会自动把用户的可重用凭据交给该服务器用于下一次出站认证。服务器可以依据本地访问令牌访问自身资源；当会话中的应用再以用户身份访问第三台计算机时，如果没有配置适用的凭据委派机制，第二跳就会失败。这就是第 13 章讨论的“双跳问题（Double-Hop Problem）”。Kerberos 委派是解决这一问题的另一种机制，其票据委派规则与 CredSSP 的完整凭据委派不同。
 
-CredSSP 通过 `authInfo` 将用户凭据委派给目标服务器❹，使服务器能够使用这些凭据建立后续网络身份验证。这里委派的不是一个受限的 Kerberos 服务票据，而是可用于用户身份验证的完整凭据材料。
+在普通凭据委派模式下，CredSSP 通过 `authInfo` 将用户凭据委派给目标服务器❹，使服务器能够使用这些凭据建立后续网络身份验证。`TSPasswordCreds` 携带用户密码，`TSSmartCardCreds` 携带智能卡凭据；这里委派的不是一个受限的 Kerberos 服务票据，而是可用于用户身份验证的完整凭据材料。Remote Credential Guard 使用的 `TSRemoteGuardCreds` 不属于这两种普通凭据结构。
 
 这里必须明确一个安全边界：**目标服务器就是凭据的预期接收方，能够解密并取得客户端委派的凭据材料**。TLS 和 GSS 保护数据在传输途中不被第三方读取或篡改，但不会阻止目标服务器本身读取凭据。服务器获得密码或智能卡 PIN 等凭据后，可以代表用户访问其他网络资源；如果目标服务器已被攻陷，攻击者也可能窃取这些凭据并在其他位置重用。因此，CredSSP 不是“服务器看不到密码”的机制，而是将凭据委托给指定服务器的机制。Microsoft 明确指出，CredSSP 会将用户的完整凭据传递给目标服务器，且不具备约束委派的范围限制。
 
@@ -7686,9 +7686,9 @@ Windows 提供两种不同的 RDP 安全模式，以减少远程主机上用户�
 
 #### Remote Credential Guard
 
-Remote Credential Guard 是 RDP 的凭据保护模式，并不替代 Kerberos。RDP 在建立 NLA 时仍使用 CredSSP；但 `TSRequest.authInfo` 中的 `TSCredentials.credType` 为 `6` 时，携带的是 `TSRemoteGuardCreds`，而不是包含用户密码或智能卡凭据的 `TSPasswordCreds` 或 `TSSmartCardCreds`。`TSRemoteGuardCreds` 包含登录凭据和可选的安全包补充凭据，具体格式由相应的认证包定义。
+Remote Credential Guard 是 RDP 的凭据保护模式，并不替代 Kerberos。RDP 在建立 NLA 时仍使用 CredSSP；但 `TSRequest.authInfo` 中的 `TSCredentials.credType` 为 `6` 时，携带的是 `TSRemoteGuardCreds`，而不是普通模式下的 `TSPasswordCreds` 或 `TSSmartCardCreds`。`TSRemoteGuardCreds` 包含登录凭据和可选的安全包补充凭据，具体格式由相应的认证包定义。在 Windows 实现中，登录凭据采用 `KERB_TICKET_LOGON`：其中包含用户的 TGT（编码为 `KRB_CRED`）及其加密的会话密钥，还包含发给计算机账户的服务票据。因此，不能笼统地说远程主机完全收不到 TGT 票据数据；它会收到受保护的票据材料，但不会得到可独立使用该 TGT 的明文会话密钥，也不会收到用户的明文密码。
 
-会话期间，远程桌面中的应用程序需要访问其他网络服务时，目标主机通过 RDP 身份验证重定向虚拟通道（Remote Desktop Protocol: Authentication Redirection，RDPEAR）向客户端转发 Kerberos 身份验证请求；客户端使用本地持有的用户凭据处理请求，再将认证结果返回目标主机。目标主机仍会取得访问目标服务所需的 Kerberos 服务票据，但不会收到用户的 TGT、密码或长期凭据。远程主机可以在会话期间通过该通道代表用户访问其他网络资源，因此 Remote Credential Guard 防止的是凭据材料交付，而不是禁止远程主机在会话期间使用用户身份。
+会话期间，远程桌面中的应用程序需要访问其他网络服务时，目标主机通过 RDP 身份验证重定向虚拟通道（Remote Desktop Protocol: Authentication Redirection，RDPEAR）向客户端转发 Kerberos 操作。客户端负责计算 TGS 请求所需的 HMAC 和认证器，并处理 KDC 返回的、需要用户会话密钥解密的响应；随后将服务票据及相应会话密钥材料返回目标主机。目标主机因此能够在会话期间以用户身份访问其他网络资源，但不能脱离客户端独立使用用户的 TGT 持续请求新票据。Remote Credential Guard 保护的是可独立使用的长期凭据和 TGT 会话密钥，而不是让远程主机完全不知道用户的票据身份。
 
 这与普通 CredSSP 委派不同：远程主机并没有得到可以在会话结束后继续使用的用户凭据。客户端断开连接后，远程主机不能再通过该通道请求新的 Kerberos 票据。已经建立的会话和资源连接仍有各自的生命周期，不能把断开 RDP 连接理解为远程服务器上的所有访问状态都立即消失。
 
