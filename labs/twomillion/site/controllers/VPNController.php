@@ -29,14 +29,7 @@ class VPNController extends BaseController
 
     public function download_user_vpn($router): string
     {
-        if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true
-            || empty($_SESSION['username'])) {
-            http_response_code(401);
-            return '';
-        }
-
-        $username = $this->remove_special_chars((string)$_SESSION['username']);
-        return $this->download_vpn($username . '.ovpn');
+        return $this->regenerate_user_vpn($router);
     }
 
     public function admin_vpn($router): string

@@ -50,9 +50,9 @@ COPY flags/root.txt /opt/twomillion/root.txt
 COPY scripts/entrypoint.sh /usr/local/bin/twomillion-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/twomillion-healthcheck
 
-RUN chown root:www-data /var/www/html/.env \
+RUN chown -R root:root /var/www/html \
+  && chown root:www-data /var/www/html/.env \
   && chmod 0640 /var/www/html/.env \
-  && chown -R root:root /var/www/html \
   && chown -R www-data:www-data /var/www/html/VPN/user \
   && chmod 0775 /var/www/html/VPN/user \
   && chmod 0755 /var/www/html/VPN/gen.sh \
@@ -68,7 +68,9 @@ RUN chown root:www-data /var/www/html/.env \
   && php -l /var/www/html/index.php \
   && php -l /var/www/html/health.php \
   && /usr/sbin/sshd -t \
-  && test "$(ldd --version | head -n1 | awk '{print $NF}')" = "2.35"
+  && test "$(ldd --version | head -n1 | awk '{print $NF}')" = "2.35" \
+  && test "$(dpkg-query -W -f='${Version}' libc6)" = "2.35-0ubuntu3.3" \
+  && test -u /usr/bin/su
 
 EXPOSE 22 80
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=5 CMD ["/usr/local/bin/twomillion-healthcheck"]

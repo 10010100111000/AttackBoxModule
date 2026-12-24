@@ -6,7 +6,7 @@ if [[ -z "$username" ]]; then
     exit 1
 fi
 
-install -d -o www-data -g www-data -m 0775 /var/www/html/VPN/user
+mkdir -p /var/www/html/VPN/user
 output="/var/www/html/VPN/user/$username.ovpn"
 key_file="$(mktemp)"
 cert_file="$(mktemp)"
@@ -35,8 +35,9 @@ openssl req -x509 -newkey rsa:2048 -nodes \
         "# Certificate Subject: O=$username, CN=$username" \
         '<cert>'
     sed -n '/-----BEGIN CERTIFICATE-----/,/-----END CERTIFICATE-----/p' "$cert_file"
-    printf '%s\n' '</cert>'
+    printf '%s\n' '</cert>' '<key>'
+    cat "$key_file"
+    printf '%s\n' '</key>'
 } > "$output"
 
-chown www-data:www-data "$output"
 chmod 0640 "$output"
