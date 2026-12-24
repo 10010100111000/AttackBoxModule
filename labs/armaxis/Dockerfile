@@ -1,6 +1,5 @@
 FROM --platform=linux/amd64 node:22.20.0-alpine3.22@sha256:dbcedd8aeab47fbc0f4dd4bffa55b7c3c729a707875968d467aaaea42d6225af AS dependencies
-RUN apk add --no-cache python3 make g++ sqlite-dev
-ENV npm_config_build_from_source=true
+RUN apk add --no-cache python3 make g++ sqlite-dev py3-setuptools
 WORKDIR /app
 COPY upstream/web_armaxis/challenge/package.json ./package.json
 RUN npm install --omit=dev --no-audit --no-fund

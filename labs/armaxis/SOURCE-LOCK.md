@@ -43,7 +43,7 @@ Inbox app:
 - mailhog ^4.16.0
 - nunjucks ^3.2.4
 
-The original Dockerfile uses a floating `node:alpine` tag, installs npm dependencies without lockfiles, and downloads the MailHog v1.0.1 Linux binary at build time. Those are upstream reproducibility limitations, not reasons to rewrite the application logic.
+The original Dockerfile uses a floating `node:alpine` tag, installs npm dependencies without lockfiles, and downloads the MailHog v1.0.1 Linux binary at build time. The upstream sqlite3 v5.1.7 release publishes N-API v6 Linux-musl x64 prebuilds, so the pinned Node 22 runtime can use the upstream native asset without forcing a source rebuild. Those are upstream reproducibility limitations, not reasons to rewrite the application logic.
 
 ## Original attack path
 
