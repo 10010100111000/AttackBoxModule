@@ -57,5 +57,5 @@ COPY scripts/healthcheck.sh /usr/local/bin/footprinting-healthcheck
 RUN chmod 0755 /usr/local/bin/start-nfs-and-footprinting /usr/local/bin/start-all-footprinting /usr/local/bin/footprinting-start-ipmi /usr/local/bin/footprinting-build-ipmi-fru \
  && chmod 0700 /usr/local/bin/footprinting-start-mariadb /usr/local/bin/footprinting-entrypoint /usr/local/bin/footprinting-healthcheck
 EXPOSE 111 111/udp 2049 2049/udp 21 22 25 53/tcp 53/udp 69/udp 110 139 143 3306 445 514 623/udp 873 161/udp
-HEALTHCHECK --interval=20s --timeout=8s --start-period=35s --retries=3 CMD ["/usr/local/bin/footprinting-healthcheck"]
+HEALTHCHECK --interval=20s --timeout=15s --start-period=35s --retries=3 CMD ["/usr/local/bin/footprinting-healthcheck"]
 ENTRYPOINT ["/usr/local/bin/start-all-footprinting"]
