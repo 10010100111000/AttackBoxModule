@@ -2,17 +2,21 @@
 set -euo pipefail
 
 RTSP_URL="rtsp://127.0.0.1:8554/cctv"
+PROBE_LOG="$(mktemp /tmp/cctv-rtsp-probe.XXXXXX)"
 
-# MotionEye starts Motion asynchronously. Do not start it until the publisher
-# is serving an actual decodable frame; an open TCP port is not sufficient.
-for attempt in $(seq 1 45); do
-  if timeout 3 ffmpeg -hide_banner -loglevel error -rtsp_transport tcp \
-      -i "$RTSP_URL" -frames:v 1 -f null - >/dev/null 2>&1; then
-    echo "MotionEye: RTSP camera source is ready"
-    exec /opt/motioneye-venv/bin/meyectl startserver -c /etc/motioneye/motioneye.conf
-  fi
-  sleep 1
-done
+# Supervisor starts MediaMTX and the publisher before this program. FFmpeg
+# still needs time to probe H.264, wait for an IDR, and decode its first frame.
+# A 3-second kill deadline interrupted that initialization and created a new
+# RTSP reader session every few seconds without ever testing a complete frame.
+if timeout 15 ffmpeg -hide_banner -loglevel warning -rtsp_transport tcp \
+    -i "$RTSP_URL" -map 0:v:0 -frames:v 1 -f null - \
+    >/dev/null 2>"$PROBE_LOG"; then
+  rm -f "$PROBE_LOG"
+  echo "MotionEye: RTSP camera source delivered a decodable video frame"
+  exec /opt/motioneye-venv/bin/meyectl startserver -c /etc/motioneye/motioneye.conf
+fi
 
-echo "MotionEye: RTSP camera source did not produce a frame within 45 attempts" >&2
+echo "MotionEye: RTSP source did not deliver a decodable frame within 15 seconds" >&2
+cat "$PROBE_LOG" >&2 || true
+rm -f "$PROBE_LOG"
 exit 1
