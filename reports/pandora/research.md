@@ -98,6 +98,14 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 - The Root Flag must be returned through the fake tar invoked by the normal Matt SSH session; E2E must not read the Root Flag through docker exec or the database.
 - File Repository upload is a separate upstream feature (742_FIX_PERL2020 vendor identifier CVE-2020-5844) and remains outside the intended TryToPwn chain.
 
+### CI #191 attempt 2 result
+
+- Docker image build and source/runtime version checks passed.
+- Foundation smoke passed: service tree, public/internal VHosts, Pandora Console/database, SNMP, Daniel SSH, loopback VHost, mpm-itk, NoNewPrivs/Seccomp, normal Matt SSH and SUID helper.
+- The complete non-admin route passed: SNMP -> Daniel SSH -> tunnel -> Matt Session -> File Manager ACL denial -> CVE-2020-13851 Events RCE as matt:matt -> normal Matt SSH -> User Flag -> SUID PATH -> Root UID 0 -> Root Flag. The job log contains the explicit PASS line.
+- Browser acceptance then failed at the default admin/pandora rejection assertion. The test searched the full HTML source for the word logout, which also occurs in unauthenticated page scripts/resources; this was an over-broad assertion, not evidence that default credentials authenticated. The visible login field remained present.
+- The assertion has been narrowed to require the login field to remain visible and the rendered body not to contain Pandora FMS Overview. The next CI run will continue to the randomized administrator login, SQLi-forged admin Session, File Manager PHP upload and Matt UID execution.
+
 ### CI #191 first attempt / retry
 
 - Attempt 1 failed during the Docker source stage because SourceForge returned HTTP 503 while serving the official Pandora Console 7.0NG.742 tarball. The configured retries were exhausted; the image was not built and neither foundation smoke nor the dual-route tests ran.
