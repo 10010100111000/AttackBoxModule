@@ -146,7 +146,7 @@
 ### CI #191 第一次尝试与重跑状态
 
 - CI #191 attempt 1 在 Docker source stage 下载官方 Pandora Console 742 tarball 时收到 SourceForge HTTP 503，重试后仍失败；构建没有进入容器启动、foundation smoke、Events E2E 或 browser acceptance。因此这次失败不提供任何关于双路线代码正确性的结论。
-- 已通过 GitHub Actions 仅重跑失败 job（attempt 2），避免把未通过的构建当成 E2E 失败。attempt 2 当前运行中；完成前不标记 PASS。
+- 已通过 GitHub Actions 仅重跑失败 job（attempt 2）。重跑完成后，Docker 构建、foundation smoke 与 Matt 非管理员 Events -> SSH -> User -> SUID PATH -> Root 路线全部通过；浏览器管理员路线因默认登录断言过宽而未继续执行，具体记录见上方 CI #191 Attempt 2 结果。
 
 ### 修正后的双路线验收脚本（待 CI #193 验证）
 
