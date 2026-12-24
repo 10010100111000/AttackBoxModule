@@ -13,6 +13,13 @@ echo 'Checking health endpoint'
 response="$(curl --fail --silent --show-error "$BASE_URL/health.php")"
 printf '%s' "$response" | grep -Fqx 'ok'
 
+if [ -n "${CONTAINER_NAME:-}" ]; then
+    echo 'Checking database least-privilege profiles'
+    docker exec "$CONTAINER_NAME" php /opt/web-injection-lab/tests/database-privileges.php
+    legacy_app_user_count="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse "SELECT COUNT(*) FROM mysql.user WHERE User = 'northstar_app' AND Host = '127.0.0.1'")"
+    test "$legacy_app_user_count" = "0"
+fi
+
 echo 'Checking product catalog'
 response="$(curl --fail --silent --show-error "$BASE_URL/")"
 printf '%s' "$response" | grep -Fq 'Northstar Supply'
