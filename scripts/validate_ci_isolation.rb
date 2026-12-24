@@ -112,6 +112,9 @@ Dir.glob(File.join(WORKFLOWS, "*.yml")).sort.each do |file|
              source.include?("base_catalog_text")
         errors << "#{name}: global exemption requires a changed-Lab planner that does not fan out on unrelated catalog edits"
       end
+      unless source.include?("rel.suffix.lower() == '.md'")
+        errors << "#{name}: Markdown documentation inside a Lab directory must not trigger image builds"
+      end
       unless build_condition.include?("always()") &&
              build_condition.include?("needs.plan.result") &&
              build_condition.include?("needs.plan.outputs.has_labs")
