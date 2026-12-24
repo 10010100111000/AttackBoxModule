@@ -284,10 +284,23 @@ Apache 不单独建立网站或容器；它作为现有商城的 HTTP 处理层�
 
 ### Apache-05 — 配置与访问控制错误（持续融入）
 
-这些不是 Apache CVE，必须标为配置错误，不冒称产品漏洞：
+这些不是 Apache CVE，必须标为配置错误，不冒称产品漏洞。
+
+#### 已实现：Alias 与 `<Directory>` / `<Location>` 授权范围冲突
+
+**状态：已实现并通过专属 CI。**
+
+- 业务落点：商品详情页提供真实的技术规格书下载链接。规格书与供应商结算资料存储在 DocumentRoot 之外的 `/var/lib/web-injection-lab/product-files/`，通过 Apache `Alias` 映射到 `/product-files/`；没有新增网站或独立服务。
+- 目录级策略：`<Directory "/var/lib/web-injection-lab/product-files">` 设置 `Require all denied`，默认拒绝整个文件存储目录；`Options -Indexes` 关闭目录索引。
+- 错误配置：为了让商品规格书可以下载，旧配置额外添加了 `<Location "/product-files/"> Require all granted </Location>`。该 URL 规则覆盖了整个 Alias 路径，而不只是公开规格书目录。
+- 根因：Apache 先合并 `<Directory>`，再合并 `<Location>`；后续配置段如果定义了新的授权规则，默认 `AuthMerging Off` 会以新规则替换前一段授权逻辑。因此 URL 层的 `Require all granted` 覆盖了文件系统层的拒绝规则。
+- 可观察影响：公开规格书正常返回；内部供应商结算文件也能通过已知路径读取；目录索引仍被禁用。CI 对两种文件分别检查，避免把目录索引与文件授权混为一谈。
+- 修复对照：移除宽泛的 `<Location>` 授权，只在真实公开目录 `/var/lib/web-injection-lab/product-files/public` 的 `<Directory>` 中授予访问；公开规格书仍返回 200，内部结算文件与私有目录请求返回 403。
+- 该场景是 Apache 配置错误教学，不属于 CVE；重点是 URL 空间规则与文件系统规则的作用对象、合并顺序和授权替换语义。
+
+#### 后续配置错误候选
 
 - `DocumentRoot`、`Alias` 与目录映射边界。
-- `<Directory>`、`<Location>`、`<Files>` 授权规则的匹配范围与优先级。
 - `Options`、`FollowSymLinks`、目录索引、符号链接。
 - PHP Handler、CGI Handler、静态文件与脚本源码处理差异。
 - 上传目录、内部文档目录、模板目录的 Apache 可访问性。
@@ -370,6 +383,10 @@ SQL 专题进入研究时再固定 MariaDB 版本、PDO/MySQLi 的具体调用�
 ### Apache HTTP Server
 - Apache 2.4 Security Advisories：<https://httpd.apache.org/security/vulnerabilities_24.html>
 - Apache mod_rewrite flags / UnsafePrefixStat / UnsafeAllow3F：<https://httpd.apache.org/docs/current/en/rewrite/flags.html>
+- Apache configuration section merge order（`<Directory>` / `<Location>`）：<https://httpd.apache.org/docs/2.4/sections.html>
+- Apache `mod_alias` / `Alias`：<https://httpd.apache.org/docs/2.4/mod/mod_alias.html>
+- Apache `mod_authz_core` / `AuthMerging`：<https://httpd.apache.org/docs/2.4/mod/mod_authz_core.html>
+- Apache URL mapping / files outside DocumentRoot：<https://httpd.apache.org/docs/2.4/urlmapping.html>
 - Apache CVE-2024-38476 advisory：<https://httpd.apache.org/security/vulnerabilities_24.html#CVE-2024-38476>
 - Apache CVE-2023-25690 advisory：<https://httpd.apache.org/security/vulnerabilities_24.html#CVE-2023-25690>
 - Apache CVE-2023-25690 request-target validation patch：<https://github.com/apache/httpd/commit/8789f6bb926fa4c33b4231a8444340515c82bdff>
@@ -391,4 +408,4 @@ SQL 专题进入研究时再固定 MariaDB 版本、PDO/MySQLi 的具体调用�
 
 ---
 
-本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮及 Apache CVE-2024-38475、CVE-2024-38474、CVE-2024-38476、CVE-2023-25690 场景均已实现并通过专属 CI；下一步继续补齐 Apache 配置错误场景，再进入 SQL 专题。
+本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690，以及 Alias + `<Directory>` / `<Location>` 授权范围冲突场景均已实现并通过专属 CI。2026-12-24 当前代码头为 `75b958ca`；专属 Docker CI 的 push run `51516667441` 与 PR run `51516674539` 均通过，工作流 lint `51516674518` 通过。PR #403 仍为 draft/open，尚未合并；镜像构建/发布工作流另行跟踪，不将其排队或运行中状态算作发布完成。下一阶段转入 SQL Injection 的数据库版本、schema、PHP PDO 调用链和同容器 MariaDB 生命周期设计。
