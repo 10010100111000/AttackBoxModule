@@ -24,7 +24,7 @@ test -f /etc/zm/zm.conf
 MOTION_DEB="$VENDOR_DIR/packages/motion_4.7.1-1_amd64.deb"
 echo "c99cdf5ff06361092187e3ad7868ef0240d80a8e0638a89f9e3a0581566034cd  $MOTION_DEB" | sha256sum -c -
 apt-get install -y --no-install-recommends "$MOTION_DEB"
-motion --version 2>&1 | grep -q "4.7.1"
+test "$(dpkg-query -W -f='${Version}' motion)" = "4.7.1-1"
 
 # Install the exact MotionEye wheel and every locked dependency without
 # consulting PyPI or building from an unpinned dependency resolution.
