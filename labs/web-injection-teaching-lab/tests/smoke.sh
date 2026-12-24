@@ -19,8 +19,24 @@ if [ -n "${CONTAINER_NAME:-}" ]; then
     docker exec "$CONTAINER_NAME" php /opt/web-injection-lab/tests/database-privileges.php
     legacy_app_user_count="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse "SELECT COUNT(*) FROM mysql.user WHERE User = 'northstar_app' AND Host = '127.0.0.1'")"
     test "$legacy_app_user_count" = "0"
-    echo 'Checking single-row catalog transactions and stale-edit conflicts'
+    echo 'Checking catalog ID allocation and durable file recovery'
     docker exec "$CONTAINER_NAME" php /opt/web-injection-lab/tests/catalog-transaction.php
+    echo 'Restarting the container to recover an interrupted catalog file operation'
+    docker restart "$CONTAINER_NAME" >/dev/null
+    recovery_ready=false
+    for attempt in $(seq 1 45); do
+        if curl --fail --silent --show-error --max-time 2 "$BASE_URL/health.php" >/dev/null 2>&1; then
+            recovery_ready=true
+            break
+        fi
+        sleep 1
+    done
+    test "$recovery_ready" = true
+    docker exec "$CONTAINER_NAME" sh -ec 'test "$(cat /var/lib/web-injection-lab/uploads/source/catalog-recovery-pending.bin)" = "$(cat /var/lib/web-injection-lab/catalog-recovery-expected.txt)"'
+    docker exec "$CONTAINER_NAME" test ! -e /var/www/html/public/uploads/previews/catalog-recovery-pending.preview
+    pending_journal_count="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT COUNT(*) FROM northstar.catalog_file_operations')"
+    test "$pending_journal_count" = "0"
+    docker exec "$CONTAINER_NAME" rm -f /var/lib/web-injection-lab/uploads/source/catalog-recovery-pending.bin /var/lib/web-injection-lab/catalog-recovery-expected.txt
 fi
 
 echo 'Checking product catalog'
@@ -346,9 +362,12 @@ XML
         --form "image=@${SMOKE_IMAGE};filename=smoke.png" \
         "$BASE_URL/admin/product-edit.php")"
     test "$upload_status" = "302"
-    curl --fail --silent --show-error "$BASE_URL/uploads/thumbs/7-smoke.png" --output /dev/null
+    SMOKE_PRODUCT_ID="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse "SELECT id FROM northstar.products WHERE sku = 'CI-SMOKE-001'")"
+    test -n "$SMOKE_PRODUCT_ID"
+    curl --fail --silent --show-error "$BASE_URL/uploads/thumbs/$SMOKE_PRODUCT_ID-smoke.png" --output /dev/null
 
     echo 'Checking uploaded files are rolled back when the catalog INSERT fails'
+    ROLLBACK_SEQUENCE_BEFORE="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT COALESCE(MAX(id), 0) FROM northstar.product_id_sequence')"
     rollback_status="$(curl --silent --show-error --output "$INJECTION_BODY" --write-out '%{http_code}' \
         --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
         --form 'name=Rollback Smoke Product' \
@@ -361,19 +380,21 @@ XML
         "$BASE_URL/admin/product-edit.php")"
     test "$rollback_status" = "200"
     grep -Fq 'The catalog could not be saved.' "$INJECTION_BODY"
-    docker exec "$CONTAINER_NAME" test ! -e /var/lib/web-injection-lab/uploads/source/8-rollback-test.png
-    docker exec "$CONTAINER_NAME" test ! -e /var/www/html/public/uploads/previews/8-rollback-test.png
-    docker exec "$CONTAINER_NAME" test ! -e /var/www/html/public/uploads/previews/8-supplier-label.preview
-    docker exec "$CONTAINER_NAME" test ! -e /var/www/html/public/uploads/thumbs/8-rollback-test.png
-    rollback_product_count="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT COUNT(*) FROM northstar.products WHERE id = 8')"
+    ROLLBACK_PRODUCT_ID="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT COALESCE(MAX(id), 0) FROM northstar.product_id_sequence')"
+    test "$ROLLBACK_PRODUCT_ID" -gt "$ROLLBACK_SEQUENCE_BEFORE"
+    docker exec "$CONTAINER_NAME" test ! -e "/var/lib/web-injection-lab/uploads/source/$ROLLBACK_PRODUCT_ID-rollback-test.png"
+    docker exec "$CONTAINER_NAME" test ! -e "/var/www/html/public/uploads/previews/$ROLLBACK_PRODUCT_ID-rollback-test.png"
+    docker exec "$CONTAINER_NAME" test ! -e "/var/www/html/public/uploads/previews/$ROLLBACK_PRODUCT_ID-supplier-label.preview"
+    docker exec "$CONTAINER_NAME" test ! -e "/var/www/html/public/uploads/thumbs/$ROLLBACK_PRODUCT_ID-rollback-test.png"
+    rollback_product_count="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse "SELECT COUNT(*) FROM northstar.products WHERE id = $ROLLBACK_PRODUCT_ID")"
     test "$rollback_product_count" = "0"
 
     echo 'Checking rollback restores pre-existing image assets when a product UPDATE fails'
     docker exec "$CONTAINER_NAME" convert -size 9x9 xc:black /tmp/lab-rollback.png
     docker cp "$CONTAINER_NAME:/tmp/lab-rollback.png" "$ROLLBACK_IMAGE"
-    source_hash_before="$(docker exec "$CONTAINER_NAME" sha256sum /var/lib/web-injection-lab/uploads/source/7-smoke.png | awk '{print $1}')"
-    preview_hash_before="$(docker exec "$CONTAINER_NAME" sha256sum /var/www/html/public/uploads/previews/7-smoke.png | awk '{print $1}')"
-    thumbnail_hash_before="$(docker exec "$CONTAINER_NAME" sha256sum /var/www/html/public/uploads/thumbs/7-smoke.png | awk '{print $1}')"
+    source_hash_before="$(docker exec "$CONTAINER_NAME" sha256sum /var/lib/web-injection-lab/uploads/source/$SMOKE_PRODUCT_ID-smoke.png | awk '{print $1}')"
+    preview_hash_before="$(docker exec "$CONTAINER_NAME" sha256sum /var/www/html/public/uploads/previews/$SMOKE_PRODUCT_ID-smoke.png | awk '{print $1}')"
+    thumbnail_hash_before="$(docker exec "$CONTAINER_NAME" sha256sum /var/www/html/public/uploads/thumbs/$SMOKE_PRODUCT_ID-smoke.png | awk '{print $1}')"
     rollback_update_status="$(curl --silent --show-error --output "$INJECTION_BODY" --write-out '%{http_code}' \
         --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
         --form 'name=Rollback Smoke Product' \
@@ -383,16 +404,16 @@ XML
         --form 'description=The failed update must restore the original image assets.' \
         --form 'expected_version=1' \
         --form "image=@$ROLLBACK_IMAGE;filename=smoke.png" \
-        "$BASE_URL/admin/product-edit.php?id=7")"
+        "$BASE_URL/admin/product-edit.php?id=$SMOKE_PRODUCT_ID")"
     test "$rollback_update_status" = "200"
     grep -Fq 'The catalog could not be saved.' "$INJECTION_BODY"
-    source_hash_after="$(docker exec "$CONTAINER_NAME" sha256sum /var/lib/web-injection-lab/uploads/source/7-smoke.png | awk '{print $1}')"
-    preview_hash_after="$(docker exec "$CONTAINER_NAME" sha256sum /var/www/html/public/uploads/previews/7-smoke.png | awk '{print $1}')"
-    thumbnail_hash_after="$(docker exec "$CONTAINER_NAME" sha256sum /var/www/html/public/uploads/thumbs/7-smoke.png | awk '{print $1}')"
+    source_hash_after="$(docker exec "$CONTAINER_NAME" sha256sum /var/lib/web-injection-lab/uploads/source/$SMOKE_PRODUCT_ID-smoke.png | awk '{print $1}')"
+    preview_hash_after="$(docker exec "$CONTAINER_NAME" sha256sum /var/www/html/public/uploads/previews/$SMOKE_PRODUCT_ID-smoke.png | awk '{print $1}')"
+    thumbnail_hash_after="$(docker exec "$CONTAINER_NAME" sha256sum /var/www/html/public/uploads/thumbs/$SMOKE_PRODUCT_ID-smoke.png | awk '{print $1}')"
     test "$source_hash_before" = "$source_hash_after"
     test "$preview_hash_before" = "$preview_hash_after"
     test "$thumbnail_hash_before" = "$thumbnail_hash_after"
-    rollback_product_sku="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT sku FROM northstar.products WHERE id = 7')"
+    rollback_product_sku="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT sku FROM northstar.products WHERE id = $SMOKE_PRODUCT_ID')"
     test "$rollback_product_sku" = "CI-SMOKE-001"
 
     if [ -n "${HANDLER_IMAGE:-}" ]; then
