@@ -14,7 +14,8 @@ RUN apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
  && wget -qO /tmp/mongodb-org-shell.deb https://repo.mongodb.org/apt/ubuntu/dists/bionic/mongodb-org/4.0/multiverse/binary-amd64/mongodb-org-shell_4.0.12_amd64.deb \
  && test "$(dpkg-deb -f /tmp/mongodb-org-server.deb Version)" = "4.0.12" \
  && test "$(dpkg-deb -f /tmp/mongodb-org-shell.deb Version)" = "4.0.12" \
- && sha256sum /tmp/mongodb-org-server.deb /tmp/mongodb-org-shell.deb \
+ && test "$(sha256sum /tmp/mongodb-org-server.deb | cut -d' ' -f1)" = "fc027075f993a4be55c18827c556ff790f82833a45c0a596990ee9101efd9587" \
+ && test "$(sha256sum /tmp/mongodb-org-shell.deb | cut -d' ' -f1)" = "305ab2a694e49e828bb9c5e1f547fbe67236ae8f41e1db5847c1209c73c1ca46" \
  && apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
  && apt-get install -y --no-install-recommends \
       apache2 \
