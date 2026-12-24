@@ -90,6 +90,8 @@ assert status == 200 and len(network) == 0, "original network graph should remai
 status, headers, _ = get("/", "dev.topology.ttp")
 assert status == 401
 assert "Under construction" in headers.get("WWW-Authenticate", "")
+status, _, _ = get("/verification.txt", "dev.topology.ttp")
+assert status == 401, "The Web Flag must remain protected by the dev virtual host Basic Auth"
 auth = "Basic " + base64.b64encode(b"vdaisley:calculus20").decode("ascii")
 status, _, dev = get("/", "dev.topology.ttp", {"Authorization": auth})
 assert status == 200 and b"Klein&amp;Daisley TopSoft." in dev
