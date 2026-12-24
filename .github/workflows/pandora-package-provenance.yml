@@ -9,7 +9,6 @@ on:
 
 permissions:
   contents: write
-  actions: write
 
 jobs:
   verify-official-packages:
@@ -96,44 +95,45 @@ jobs:
           mysql_dir="$vendor/mysql"
           keys_dir="$vendor/keys"
           mkdir -p "$mysql_dir" "$keys_dir"
-          export GNUPGHOME="$(mktemp -d)"
-          gpg --batch --keyserver hkps://keyserver.ubuntu.com --recv-keys BCA43417C3B485DD128EC6D4B7B3B788A8D3785C
-          test "$(gpg --batch --with-colons --fingerprint BCA43417C3B485DD128EC6D4B7B3B788A8D3785C | awk -F: '$1 == "fpr" {print $10; exit}')" = 'BCA43417C3B485DD128EC6D4B7B3B788A8D3785C'
-          gpg --batch --export BCA43417C3B485DD128EC6D4B7B3B788A8D3785C > "$keys_dir/mysql-archive.gpg"
-          sudo install -m 0644 "$keys_dir/mysql-archive.gpg" /usr/share/keyrings/pandora-mysql.gpg
-          rm -rf "$GNUPGHOME"
-          echo 'deb [signed-by=/usr/share/keyrings/pandora-mysql.gpg] https://repo.mysql.com/apt/debian/ buster mysql-5.7' | sudo tee /etc/apt/sources.list.d/pandora-mysql.list >/dev/null
-          sudo apt-get update
-          apt-cache madison mysql-community-server | grep -F '5.7.42-1debian10'
-          mysql_work="$RUNNER_TEMP/pandora-mysql-packages"
-          mkdir -p "$mysql_work"
-          (
-            cd "$mysql_work"
-            apt-get download \
-              mysql-community-server=5.7.42-1debian10 \
-              mysql-community-client=5.7.42-1debian10 \
-              mysql-client=5.7.42-1debian10
-          )
-          rm -f "$mysql_dir"/*.deb
-          cp "$mysql_work"/*.deb "$mysql_dir/"
-          for mysql_deb in "$mysql_dir"/*.deb; do
-            package_name="$(dpkg-deb -f "$mysql_deb" Package)"
-            package_version="$(dpkg-deb -f "$mysql_deb" Version)"
-            test "$package_version" = '5.7.42-1debian10'
-            size="$(stat -c '%s' "$mysql_deb")"
-            if [ "$size" -ge 100000000 ]; then
-              echo "MySQL package exceeds GitHub's 100 MB single-file limit: $mysql_deb ($size bytes)" >&2
-              exit 1
-            fi
-            printf 'MySQL package: %s %s (%s bytes)\\n' "$package_name" "$package_version" "$size"
-          done
-          (cd "$mysql_dir" && sha256sum *.deb > SHA256SUMS && sha256sum --check SHA256SUMS)
-          mysql_extract="$RUNNER_TEMP/pandora-mysql-extract"
-          rm -rf "$mysql_extract"
-          mkdir -p "$mysql_extract"
-          for mysql_deb in "$mysql_dir"/*.deb; do dpkg-deb -x "$mysql_deb" "$mysql_extract"; done
-          cp "$licenses/pandora-console-COPYING.txt" "$licenses/mysql-community-GPL-2.0.txt"
-          grep -Fq 'Version 2' "$licenses/mysql-community-GPL-2.0.txt"
+          if [ ! -s "$mysql_dir/SHA256SUMS" ] || [ ! -s "$keys_dir/mysql-archive.gpg" ] || [ ! -s "$licenses/mysql-community-GPL-2.0.txt" ]; then
+            export GNUPGHOME="$(mktemp -d)"
+            gpg --batch --keyserver hkps://keyserver.ubuntu.com --recv-keys BCA43417C3B485DD128EC6D4B7B3B788A8D3785C
+            test "$(gpg --batch --with-colons --fingerprint BCA43417C3B485DD128EC6D4B7B3B788A8D3785C | awk -F: '$1 == "fpr" {print $10; exit}')" = 'BCA43417C3B485DD128EC6D4B7B3B788A8D3785C'
+            gpg --batch --export BCA43417C3B485DD128EC6D4B7B3B788A8D3785C > "$keys_dir/mysql-archive.gpg"
+            sudo install -m 0644 "$keys_dir/mysql-archive.gpg" /usr/share/keyrings/pandora-mysql.gpg
+            rm -rf "$GNUPGHOME"
+            echo 'deb [signed-by=/usr/share/keyrings/pandora-mysql.gpg] https://repo.mysql.com/apt/debian/ buster mysql-5.7' | sudo tee /etc/apt/sources.list.d/pandora-mysql.list >/dev/null
+            sudo apt-get update
+            apt-cache madison mysql-community-server | grep -F '5.7.42-1debian10'
+            mysql_work="$RUNNER_TEMP/pandora-mysql-packages"
+            mkdir -p "$mysql_work"
+            (
+              cd "$mysql_work"
+              apt-get download \
+                mysql-community-server=5.7.42-1debian10 \
+                mysql-community-client=5.7.42-1debian10 \
+                mysql-client=5.7.42-1debian10
+            )
+            rm -f "$mysql_dir"/*.deb
+            cp "$mysql_work"/*.deb "$mysql_dir/"
+            for mysql_deb in "$mysql_dir"/*.deb; do
+              package_name="$(dpkg-deb -f "$mysql_deb" Package)"
+              package_version="$(dpkg-deb -f "$mysql_deb" Version)"
+              test "$package_version" = '5.7.42-1debian10'
+              size="$(stat -c '%s' "$mysql_deb")"
+              if [ "$size" -ge 100000000 ]; then
+                echo "MySQL package exceeds GitHub's 100 MB single-file limit: $mysql_deb ($size bytes)" >&2
+                exit 1
+              fi
+              printf 'MySQL package: %s %s (%s bytes)\\n' "$package_name" "$package_version" "$size"
+            done
+            (cd "$mysql_dir" && sha256sum *.deb > SHA256SUMS && sha256sum --check SHA256SUMS)
+            cp "$licenses/pandora-console-COPYING.txt" "$licenses/mysql-community-GPL-2.0.txt"
+            grep -Fq 'Version 2' "$licenses/mysql-community-GPL-2.0.txt"
+          else
+            (cd "$mysql_dir" && sha256sum --check SHA256SUMS)
+            gpg --batch --no-default-keyring --keyring "$keys_dir/mysql-archive.gpg" --with-colons --fingerprint | grep -Fq 'BCA43417C3B485DD128EC6D4B7B3B788A8D3785C'
+          fi
 
           git -C "$GITHUB_WORKSPACE" config user.name 'github-actions[bot]'
           git -C "$GITHUB_WORKSPACE" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -207,6 +207,8 @@ jobs:
           name: pandora-official-package-provenance
           path: |
             labs/pandora/vendor/upstream/SHA256SUMS
+            labs/pandora/vendor/mysql/SHA256SUMS
+            labs/pandora/vendor/keys/mysql-archive.gpg
             labs/pandora/vendor/licenses/*.txt
             ${{ runner.temp }}/pandora-official-packages/*.files.txt
             ${{ runner.temp }}/pandora-official-packages/source-comparison.txt
@@ -214,7 +216,3 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Dispatch Pandora foundation validation
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run pandora-foundation.yml --ref lab/htb-pandora
