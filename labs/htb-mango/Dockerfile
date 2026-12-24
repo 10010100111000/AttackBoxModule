@@ -12,25 +12,6 @@ RUN apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
  && update-ca-certificates \
  && wget -q --timeout=30 --tries=3 -O /tmp/mongodb-org-server.deb https://repo.mongodb.org/apt/ubuntu/dists/bionic/mongodb-org/4.0/multiverse/binary-amd64/mongodb-org-server_4.0.12_amd64.deb \
  && wget -q --timeout=30 --tries=3 -O /tmp/mongodb-org-shell.deb https://repo.mongodb.org/apt/ubuntu/dists/bionic/mongodb-org/4.0/multiverse/binary-amd64/mongodb-org-shell_4.0.12_amd64.deb \
- && (for package_url in \
-      https://security.ubuntu.com/ubuntu/pool/main/o/openjdk-lts/openjdk-11-jre-headless_11.0.4+11-1ubuntu2~18.04.3_amd64.deb \
-      https://archive.ubuntu.com/ubuntu/pool/main/o/openjdk-lts/openjdk-11-jre-headless_11.0.4+11-1ubuntu2~18.04.3_amd64.deb \
-      http://us-central1.gce.archive.ubuntu.com/ubuntu/pool/main/o/openjdk-lts/openjdk-11-jre-headless_11.0.4+11-1ubuntu2~18.04.3_amd64.deb \
-      http://us-east-2.ec2.archive.ubuntu.com/ubuntu/pool/main/o/openjdk-lts/openjdk-11-jre-headless_11.0.4+11-1ubuntu2~18.04.3_amd64.deb; do \
-      rm -f /tmp/openjdk11.deb; \
-      echo "Trying original OpenJDK package mirror: $package_url"; \
-      if wget -nv --timeout=20 --tries=1 -O /tmp/openjdk11.deb "$package_url" \
-        && test "$(stat -c '%s' /tmp/openjdk11.deb)" = "37392372" \
-        && test "$(md5sum /tmp/openjdk11.deb | cut -d' ' -f1)" = "4cf6fd3655c3c3d5d6990d19c43a9bdf"; then \
-        echo "Verified original OpenJDK 11.0.4 package"; \
-        break; \
-      fi; \
-    done; \
-    test -f /tmp/openjdk11.deb \
-      && test "$(stat -c '%s' /tmp/openjdk11.deb)" = "37392372" \
-      && test "$(md5sum /tmp/openjdk11.deb | cut -d' ' -f1)" = "4cf6fd3655c3c3d5d6990d19c43a9bdf") \
- && test "$(dpkg-deb -f /tmp/openjdk11.deb Version)" = "11.0.4+11-1ubuntu2~18.04.3" \
- && test "$(dpkg-deb -f /tmp/openjdk11.deb Version)" = "11.0.4+11-1ubuntu2~18.04.3" \
  && test "$(dpkg-deb -f /tmp/mongodb-org-server.deb Version)" = "4.0.12" \
  && test "$(dpkg-deb -f /tmp/mongodb-org-shell.deb Version)" = "4.0.12" \
  && test "$(sha256sum /tmp/mongodb-org-server.deb | cut -d' ' -f1)" = "fc027075f993a4be55c18827c556ff790f82833a45c0a596990ee9101efd9587" \
@@ -43,16 +24,16 @@ RUN apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
       php7.2-zip \
       unzip \
       openssh-server \
+      openjdk-11-jre-headless=11.0.19+7~us1-0ubuntu1~18.04.1 \
       libssl1.1 \
       libsasl2-2 \
       util-linux \
       openssl \
       /tmp/mongodb-org-server.deb \
       /tmp/mongodb-org-shell.deb \
-      /tmp/openjdk11.deb \
  && wget -q --timeout=30 --tries=3 -O /usr/local/bin/composer https://getcomposer.org/download/2.2.24/composer.phar \
  && chmod 0755 /usr/local/bin/composer \
- && rm -f /tmp/mongodb-org-server.deb /tmp/mongodb-org-shell.deb /tmp/openjdk11.deb \
+ && rm -f /tmp/mongodb-org-server.deb /tmp/mongodb-org-shell.deb \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 
 COPY build/php/ubuntu18.04-amd64/php7.2-api-20170718/mongodb.so /usr/lib/php/20170718/mongodb.so
@@ -117,10 +98,10 @@ RUN set -eux; \
     chown root:root /root/root.txt; \
     chmod 0400 /root/root.txt; \
     test -x /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
-    test "$(dpkg-query -W -f='${Version}' openjdk-11-jre-headless)" = "11.0.4+11-1ubuntu2~18.04.3"; \
+    test "$(dpkg-query -W -f='${Version}' openjdk-11-jre-headless)" = "11.0.19+7~us1-0ubuntu1~18.04.1"; \
     test "$(mongod --version | sed -n '1s/^db version v//p')" = "4.0.12"; \
     test "$(mongo --version | sed -n '1s/^MongoDB shell version v//p')" = "4.0.12"; \
-    test "$(stat -c '%s' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "10352"; \
+    test "$(stat -c '%s' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "10320"; \
     chown root:admin /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
     chmod 6754 /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
     timeout 30s runuser -u admin -- jjs -scripting /tmp/mango-jjs-identity.js > /tmp/mango-jjs-identity.out; \
