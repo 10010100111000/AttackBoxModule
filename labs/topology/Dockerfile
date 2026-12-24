@@ -1,6 +1,8 @@
 FROM ubuntu:20.04
 ENV DEBIAN_FRONTEND=noninteractive TZ=UTC
 RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends ca-certificates; \
     sed -i 's/^deb /deb [snapshot=yes] /' /etc/apt/sources.list; \
     apt-get update --snapshot 20230610T000000Z; \
     apt-get --snapshot 20230610T000000Z install -y --no-install-recommends \
@@ -15,7 +17,6 @@ RUN set -eux; \
       gnuplot-nox \
       net-tools \
       cron \
-      ca-certificates \
       curl \
       tini \
       procps \
