@@ -20,11 +20,13 @@ COPY upstream/web_armaxis/email-app/ /email/
 COPY --from=dependencies /app/node_modules/ /app/node_modules/
 COPY --from=dependencies /email/node_modules/ /email/node_modules/
 COPY upstream/web_armaxis/config/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+COPY vendor/bootstrap-5.3.0/bootstrap.bundle.min.js /app/static/bootstrap.bundle.min.js
 COPY flags/web.txt /flag.txt
 
 RUN set -eux; \
     sed -i 's/admin@armaxis\.htb/admin@armaxis.ttp/g' /app/database.js; \
     sed -i 's/test@email\.htb/test@armaxis.ttp/g' /email/routes/index.js /email/views/home.html; \
+    sed -i 's#https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js#/static/bootstrap.bundle.min.js#g' /app/views/layout.html; \
     mkdir -p /var/mail; \
     RANDOM_VALUE="$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')"; \
     htpasswd -nbBC 10 test "$RANDOM_VALUE" > /mailhog-auth; \

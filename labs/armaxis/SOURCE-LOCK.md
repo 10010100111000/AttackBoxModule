@@ -62,3 +62,10 @@ The original Dockerfile uses a floating `node:alpine` tag, installs npm dependen
 - Keep the two HTTP entry points and the internal MailHog service.
 - Keep the upstream UI and static assets; no runtime CDN dependency.
 - Add image-build pinning, health checks, content contract checks, and an external-player E2E without replacing the original app source.
+
+## Local frontend dependency
+
+- Bootstrap JavaScript bundle: v5.3.0, imported from https://github.com/twbs/bootstrap/tree/v5.3.0.
+- Original bundle is stored at `vendor/bootstrap-5.3.0/bootstrap.bundle.min.js` with its upstream Git blob SHA preserved.
+- The runtime copy of the original layout is pointed at the local bundle so the account and password-reset UI does not depend on a live CDN.
+- Bootstrap's upstream MIT license is stored beside the bundle.

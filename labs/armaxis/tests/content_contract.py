@@ -61,6 +61,10 @@ def main() -> None:
     assert "upstream/web_armaxis/challenge/" in dockerfile
     assert "upstream/web_armaxis/email-app/" in dockerfile
     assert "MailHog/releases/download/v1.0.1/MailHog_linux_amd64" in dockerfile
+    assert "vendor/bootstrap-5.3.0/bootstrap.bundle.min.js" in dockerfile
+    assert "/static/bootstrap.bundle.min.js" in dockerfile
+    bootstrap = ROOT / "vendor/bootstrap-5.3.0/bootstrap.bundle.min.js"
+    assert git_blob_sha(bootstrap.read_bytes()) == "fe19d88aeb7277028a2265b9ed06ab8f1bd29fe1"
     assert "admin@armaxis\\.htb/admin@armaxis.ttp" in dockerfile
     assert "test@email\\.htb/test@armaxis.ttp" in dockerfile
     assert EXPECTED_FLAG in challenge
