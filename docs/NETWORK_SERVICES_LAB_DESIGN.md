@@ -804,7 +804,7 @@ HTB 官方课程目录仍可作为来源参考；官方目录中存在某章节�
 ### 对其他服务考点深度的初步判断
 
 - **已有较完整行为链**：NFS（Export/挂载/no_root_squash）、DNS（记录/递归/AXFR）、SNMP（OID/extend/SET 边界）、IPMI（Suite/RAKP/FRU）、rsync（模块/凭据/只读边界）、R-Services（信任/交互登录/口令认证）。
-- **后续服务补强**：FTP 匿名写入拒绝（CI #268）、SMB 方言协商/签名策略（CI #270）、SMTP 未认证外部中继拒绝（CI #271）、IMAP STARTTLS / POP3 STLS 与明文认证边界（CI #274）均已通过协议级 E2E。
+- **后续服务补强**：FTP 匿名写入拒绝（CI #268）、SMB 方言协商/签名策略（CI #270）、SMTP 未认证外部中继拒绝（CI #271）、IMAP/POP3 TLS 能力与明文认证（CI #274）均已通过协议级 E2E；显式发送 STARTTLS/STLS 后验证拒绝响应正在补入 CI #275。
 - **考核形式要求**：尽量让学员执行真实枚举、密钥匹配、会话建立、文件读取或访问拒绝；不要把“默认端口是多少”“某个算法叫什么”作为主要完成条件。Quiz 可检查关键概念，Flag 必须来自实际服务行为。
 
 **实现状态（2026-12-24）：**
@@ -823,7 +823,8 @@ HTB 官方课程目录仍可作为来源参考；官方目录中存在某章节�
 
 - CI #272：IMAP STARTTLS 检查通过；POP3 CAPA 响应格式断言最初未匹配 Dovecot 实际返回值。
 - CI #273：修正为匹配 `+OK` 和 `USER` 后，发现网络响应为 CRLF，严格行匹配未先规范化换行。
-- CI #274 已通过（[GitHub Actions #274](https://github.com/10010100111000/AttackBoxModule/actions/runs/51606600142)）：IMAP 预认证 CAPABILITY 不提供 STARTTLS；普通未加密 IMAP LOGIN 认证和邮件读取成功；POP3 CAPA 不提供 STLS；普通未加密 USER/PASS 认证、STAT/LIST/UIDL 和两封邮件读取成功。完整 13 项服务协议 E2E 通过。
+- CI #274 已通过（[GitHub Actions #274](https://github.com/10010100111000/AttackBoxModule/actions/runs/51606600142)）：IMAP 预认证 CAPABILITY 不提供 STARTTLS，普通未加密 LOGIN 认证和邮件读取成功；POP3 CAPA 不提供 STLS，普通未加密 USER/PASS、STAT/LIST/UIDL 和两封邮件读取成功。完整 13 项服务协议 E2E 通过。
+- 当前补强：Challenge 题面要求尝试 STARTTLS/STLS。CI #274 验证了能力列表未提供升级项和明文认证可用；为让题面中的“尝试升级”也有协议级断言，CI #275 将显式发送 STARTTLS/STLS，检查服务端拒绝升级后明文认证仍成功。
 - CI #274 资源快照约 151.9 MiB / 512 MiB、0.08% CPU、44 PIDs；仅代表该次运行观测值。
 
 Footprinting 镜像仍为 `unpublished`；CI 通过不代表镜像已经发布。

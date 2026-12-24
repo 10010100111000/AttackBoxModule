@@ -532,6 +532,17 @@ if grep -Eiq '(^|[[:space:]])STARTTLS([[:space:]]|$)' <<<"$imap_pre_auth_capabil
 fi
 echo "PASS IMAP: STARTTLS is not advertised"
 
+imap_starttls_probe="$(printf 'a001 STARTTLS\r\na002 LOGIN guest 12345\r\na003 LOGOUT\r\n' | nc -w 3 "$HOST" 143)"
+if ! grep -Eiq '^a001 (BAD|NO)([[:space:]]|$)' <<<"$imap_starttls_probe"; then
+  printf 'IMAP STARTTLS command was not rejected with a tagged BAD/NO response:\n%s\n' "$imap_starttls_probe" >&2
+  exit 1
+fi
+if ! grep -Eiq '^a002 OK([[:space:]]|$)' <<<"$imap_starttls_probe"; then
+  printf 'IMAP cleartext LOGIN did not succeed after STARTTLS rejection:\n%s\n' "$imap_starttls_probe" >&2
+  exit 1
+fi
+echo "PASS IMAP: STARTTLS command rejected and cleartext LOGIN remains accepted"
+
 imap_output="$(curl --silent --show-error --user 'guest:12345' "imap://$HOST/INBOX/;MAILINDEX=1")"
 if ! grep -Fq "$IMAP_FLAG" <<<"$imap_output"; then
   printf 'IMAP INBOX retrieval did not expose expected message. Response:\n%s\n' "$imap_output" >&2
@@ -563,6 +574,21 @@ if grep -Eiq '(^|[[:space:]])STLS([[:space:]]|$)' <<<"$pop3_capability"; then
   exit 1
 fi
 echo "PASS POP3: STLS is not advertised"
+
+pop3_stls_probe="$(printf 'STLS\r\nUSER admin\r\nPASS password\r\nSTAT\r\nQUIT\r\n' | nc -w 3 "$HOST" 110 | tr -d '\r')"
+if ! grep -Eiq '^-ERR([[:space:]]|$)' <<<"$pop3_stls_probe"; then
+  printf 'POP3 STLS command was not rejected:\n%s\n' "$pop3_stls_probe" >&2
+  exit 1
+fi
+if ! grep -Eiq '^\+OK Logged in' <<<"$pop3_stls_probe"; then
+  printf 'POP3 cleartext USER/PASS did not succeed after STLS rejection:\n%s\n' "$pop3_stls_probe" >&2
+  exit 1
+fi
+if ! grep -Eq '^\+OK 2 [0-9]+' <<<"$pop3_stls_probe"; then
+  printf 'POP3 STAT did not report the two mailbox messages after STLS rejection:\n%s\n' "$pop3_stls_probe" >&2
+  exit 1
+fi
+echo "PASS POP3: STLS command rejected and cleartext USER/PASS remains accepted"
 
 pop3_output="$(curl --silent --show-error --user 'admin:password' "pop3://$HOST/1")"
 if ! grep -Fq "$POP3_FLAG" <<<"$pop3_output"; then
