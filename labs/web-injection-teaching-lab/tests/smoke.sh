@@ -428,7 +428,7 @@ restored_inventory="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --
 test "$restored_inventory" = "6"
 
     echo 'Checking the pinned Twig fork runtime version'
-    twig_version="$(docker exec "$CONTAINER_NAME" php -r 'require "/var/www/html/vendor/autoload.php"; echo \\Twig\\Environment::VERSION;')"
+    twig_version="$(docker exec "$CONTAINER_NAME" php -r 'require "/var/www/html/vendor/autoload.php"; echo \Twig\Environment::VERSION;')"
     test "$twig_version" = "2.16.7"
 
     echo 'Checking the default Twig email template'
