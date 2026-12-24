@@ -106,6 +106,20 @@ XML
         --form "xml_file=@$XML_FILE;type=application/xml" "$BASE_URL/admin/import-order.php")"
     printf '%s' "$xxe_response" | grep -Fq 'Tier A wholesale cost: $18.40 per unit.'
 
+    echo 'Checking normal XPath staff directory search'
+    staff_search="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" --get --data-urlencode 'q=Avery Chen' "$BASE_URL/admin/staff-directory.php")"
+    printf '%s' "$staff_search" | grep -Fq 'Avery Chen'
+    if printf '%s' "$staff_search" | grep -Fq 'Morgan Lee'; then
+        echo 'Normal staff search returned an unrelated employee.' >&2
+        exit 1
+    fi
+
+    echo 'Checking XPath injection behavior in the staff directory'
+    xpath_injection="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" --get --data-urlencode "q=' or '1'='1" "$BASE_URL/admin/staff-directory.php")"
+    printf '%s' "$xpath_injection" | grep -Fq 'Avery Chen'
+    printf '%s' "$xpath_injection" | grep -Fq 'Morgan Lee'
+    printf '%s' "$xpath_injection" | grep -Fq 'Riley Park'
+
     echo 'Checking normal product image upload and thumbnail generation'
     upload_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
         --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \

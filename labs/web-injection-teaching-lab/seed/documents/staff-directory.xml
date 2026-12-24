@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<directory>
+    <employee>
+        <name>Avery Chen</name>
+        <department>Purchasing</department>
+        <email>avery.chen@northstar.example</email>
+    </employee>
+    <employee>
+        <name>Morgan Lee</name>
+        <department>Finance</department>
+        <email>morgan.lee@northstar.example</email>
+    </employee>
+    <employee>
+        <name>Riley Park</name>
+        <department>Operations</department>
+        <email>riley.park@northstar.example</email>
+    </employee>
+</directory>
