@@ -36,6 +36,7 @@ product_count="$(mariadb --protocol=socket --socket="$DB_SOCKET" -uroot -Nse 'SE
 if [ "$product_count" -eq 0 ]; then
     php /usr/local/bin/web-injection-seed-products
 fi
+mariadb --protocol=socket --socket="$DB_SOCKET" -uroot < /opt/web-injection-lab/database/seed-inventory.sql
 
 mkdir -p "$DATA_DIR/documents" "$UPLOAD_DIR/source" \
   /var/www/html/public/uploads/thumbs \

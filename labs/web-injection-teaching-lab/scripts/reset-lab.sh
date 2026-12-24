@@ -10,6 +10,7 @@ mkdir -p "$DATA_DIR/documents" "$DATA_DIR/product-files" "$UPLOAD_DIR/source" /v
 mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -e "DROP DATABASE IF EXISTS northstar;"
 mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot < /opt/web-injection-lab/database/schema.sql
 php /usr/local/bin/web-injection-seed-products
+mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot < /opt/web-injection-lab/database/seed-inventory.sql
 cp /opt/web-injection-lab/seed/coupons.json "$DATA_DIR/coupons.json"
 cp /opt/web-injection-lab/seed/users.json "$DATA_DIR/users.json"
 cp -R /opt/web-injection-lab/seed/documents/. "$DATA_DIR/documents/"
