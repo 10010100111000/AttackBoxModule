@@ -73,7 +73,7 @@
   <rect class="teal" x="1235" y="395" width="490" height="105" rx="8"/>
   <text class="head" x="1255" y="435">LM Response</text>
   <text class="body" x="1255" y="472">HMAC-MD5(ResponseKeyLM, Server || Client)</text>
-  <text class="small" x="1255" y="490">再拼接 ClientChallenge；有时间戳时常为 Z(24)</text>
+  <text class="small" x="1255" y="490">再拼接 ClientChallenge；TargetInfo 含 MsvAvTimestamp 时 SHOULD 为 Z(24)</text>
 
   <rect class="purple" x="1235" y="525" width="490" height="95" rx="8"/>
   <text class="head" x="1255" y="565">SessionBaseKey</text>

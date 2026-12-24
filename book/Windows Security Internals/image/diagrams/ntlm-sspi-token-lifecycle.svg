@@ -22,7 +22,7 @@
   <rect class="teal" x="715" y="125" width="370" height="170" rx="10"/>
   <text class="head" x="740" y="170">网络传输</text>
   <text class="body" x="740" y="210">NEGOTIATE · CHALLENGE</text>
-  <text class="body" x="740" y="245">AUTHENTICATE · MIC</text>
+  <text class="body" x="740" y="245">AUTHENTICATE（可含 MIC）</text>
   <text class="small" x="740" y="275">只交换协议令牌，不传递本地句柄</text>
 
   <rect class="blue" x="1420" y="125" width="330" height="170" rx="10"/>

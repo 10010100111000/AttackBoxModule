@@ -90,7 +90,7 @@
 
   <text class="head" x="55" y="935">4. 从 ExportedSessionKey 派生不同用途的密钥</text>
   <rect class="purple" x="50" y="960" width="350" height="65" rx="8"/>
-  <text class="head" x="75" y="1002">MIC：认证握手</text>
+  <text class="head" x="75" y="1002">MIC：认证握手（若适用）</text>
   <rect class="blue" x="460" y="960" width="400" height="65" rx="8"/>
   <text class="head" x="485" y="1002">Client / Server SigningKey</text>
   <rect class="teal" x="920" y="960" width="400" height="65" rx="8"/>
