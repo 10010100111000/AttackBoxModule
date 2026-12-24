@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-VENDOR_DIR="\${CCTV_VENDOR_DIR:-/tmp/cctv-vendor}"
-test -d "$VENDOR_DIR"
+VENDOR_DIR="${CCTV_VENDOR_DIR:-/tmp/cctv-vendor}"
+echo "CCTV vendor bundle mount: $VENDOR_DIR"
+if [ ! -d "$VENDOR_DIR" ]; then
+  echo "Required read-only vendor mount is missing" >&2
+  exit 1
+fi
+find "$VENDOR_DIR" -maxdepth 2 -type f -printf '%P %s bytes\n' | sort | head -n 30
 (
   cd "$VENDOR_DIR"
   sha256sum -c SHA256SUMS
