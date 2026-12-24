@@ -56,6 +56,8 @@
 | PHP MongoDB extension | Prebuilt `mongodb.so`, PECL mongodb 1.6.0, PHP 7.2.24, PHP API 20170718, Ubuntu 18.04 amd64; checked into `build/php/ubuntu18.04-amd64/php7.2-api-20170718/` | Binary is SHA256-pinned and loaded at image build; no PECL compiler/toolchain runs in the image build |
 | Composer library | mongodb/mongodb 1.5.1 and psr/log 1.1.0 reconstruction pins | Period-correct packages available before the machine release; exact original installed.json package versions are not confirmed |
 
+The MongoDB 4.0 repository is configured over HTTPS with exact 4.0.12 package version pins and `trusted=yes` for historical repository-signature compatibility. APT still checks package hashes against the downloaded Packages index, but the index signature is not authenticated by APT; before GHCR publication, add separately recorded SHA256 pins for the exact server and shell .deb artifacts.
+
 Do not describe reconstructed package revisions as original host facts when the original package inventory is unavailable. MongoDB 4.0.12 is directly observed in the original shell/server transcript. Ubuntu published the Bionic OpenJDK package `11.0.4+11-1ubuntu2~18.04.3`, matching the original jjs evidence; the build pins that package and still requires runtime checks for binary size, ownership, mode and SUID/SGID behavior.
 
 ## Service and Host behavior
