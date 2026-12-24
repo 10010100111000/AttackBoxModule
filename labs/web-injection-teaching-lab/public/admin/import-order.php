@@ -25,9 +25,26 @@ $order = null;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $xml = isset($_POST['xml']) && is_string($_POST['xml']) ? $_POST['xml'] : '';
 
-    if ($xml === '') {
+    if (isset($_FILES['xml_file']) && $_FILES['xml_file']['error'] !== UPLOAD_ERR_NO_FILE) {
+        if ($_FILES['xml_file']['error'] !== UPLOAD_ERR_OK) {
+            $error = 'The XML upload did not complete.';
+        } elseif ((int) $_FILES['xml_file']['size'] > 1024 * 1024) {
+            $error = 'The XML file must be smaller than 1 MB.';
+        } else {
+            $uploadedXml = file_get_contents($_FILES['xml_file']['tmp_name']);
+            if ($uploadedXml === false) {
+                $error = 'The uploaded XML file could not be read.';
+            } else {
+                $xml = $uploadedXml;
+            }
+        }
+    }
+
+    if ($error === '' && $xml === '') {
         $error = 'The supplier order is empty.';
-    } else {
+    }
+
+    if ($error === '') {
         $previousErrorMode = libxml_use_internal_errors(true);
         $document = new DOMDocument('1.0', 'UTF-8');
         $document->resolveExternals = true;
@@ -75,11 +92,16 @@ lab_render_header('Supplier Order Import');
                 <h3 class="card-title mb-0">Supplier purchase order</h3>
             </div>
             <div class="card-body">
-                <p class="text-secondary">Paste the XML purchase order supplied with a delivery. The importer extracts the order reference, supplier, line items and notes.</p>
+                <p class="text-secondary">Upload or paste the XML purchase order supplied with a delivery. The importer extracts the order reference, supplier, line items and notes.</p>
                 <?php if ($error !== ''): ?>
                     <div class="alert alert-warning"><?= lab_e($error) ?></div>
                 <?php endif; ?>
-                <form method="post">
+                <form method="post" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label" for="xml_file">XML file (optional)</label>
+                        <input class="form-control" type="file" id="xml_file" name="xml_file" accept=".xml,application/xml,text/xml">
+                        <div class="form-hint">Maximum 1 MB. If no file is selected, the XML text below is used.</div>
+                    </div>
                     <label class="form-label" for="xml">Purchase order XML</label>
                     <textarea class="form-control font-monospace" id="xml" name="xml" rows="18"><?= lab_e($xml) ?></textarea>
                     <div class="mt-3">
