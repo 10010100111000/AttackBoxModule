@@ -85,7 +85,7 @@ RUN groupadd --gid 2000 mark \
  && chmod 0755 /opt/video /opt/video/backups \
  && chmod 0644 /opt/cctv/config/motion.conf \
  && chmod 0600 /opt/cctv/config/supervisord.conf \
- && chmod 0700 /opt/cctv/scripts/entrypoint.sh /opt/cctv/scripts/mysql-runner.sh /opt/cctv/scripts/zoneminder-runner.sh /opt/cctv/scripts/seed-motioneye.py \
+ && chmod 0700 /opt/cctv/scripts/entrypoint.sh /opt/cctv/scripts/mysql-runner.sh /opt/cctv/scripts/zoneminder-runner.sh /opt/cctv/scripts/motioneye-runner.sh /opt/cctv/scripts/seed-motioneye.py \
  && chmod 0600 /opt/cctv/scripts/seed-zone-minder.sql /opt/cctv/config/supervisord.conf \
  && chmod 0755 /opt/cctv/scripts/healthcheck.sh \
  && setcap cap_net_raw=eip /usr/bin/tcpdump \
@@ -100,6 +100,7 @@ RUN groupadd --gid 2000 mark \
  && install -m 0700 /opt/cctv/scripts/entrypoint.sh /usr/local/sbin/cctv-entrypoint \
  && install -m 0700 /opt/cctv/scripts/mysql-runner.sh /usr/local/sbin/cctv-mysql-runner \
  && install -m 0700 /opt/cctv/scripts/zoneminder-runner.sh /usr/local/sbin/cctv-zoneminder-runner \
+ && install -m 0700 /opt/cctv/scripts/motioneye-runner.sh /usr/local/sbin/cctv-motioneye-runner \
  && install -m 0755 /opt/cctv/scripts/healthcheck.sh /usr/local/sbin/cctv-healthcheck \
  && install -m 0600 /opt/cctv/scripts/seed-zone-minder.sql /opt/cctv/seed-zone-minder.sql \
  && install -m 0600 /opt/cctv/scripts/seed-motioneye.py /opt/cctv/seed-motioneye.py \
@@ -135,5 +136,5 @@ LABEL ctf.name="CCTV" \
       ctf.stack="zoneminder,motioneye,motion,mysql"
 
 EXPOSE 22 80
-HEALTHCHECK --interval=10s --timeout=5s --start-period=120s --retries=12 CMD ["/usr/local/sbin/cctv-healthcheck"]
+HEALTHCHECK --interval=10s --timeout=12s --start-period=120s --retries=12 CMD ["/usr/local/sbin/cctv-healthcheck"]
 ENTRYPOINT ["/usr/local/sbin/cctv-entrypoint"]
