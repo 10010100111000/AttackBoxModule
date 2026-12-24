@@ -318,7 +318,7 @@
         "route": "mark captures sa_mark's plaintext maintenance password from live loopback traffic, then reuses it with the default motionEye admin username to exercise CVE-2025-60787.",
         "admin_password_storage": "SHA1(password)",
         "sha1_of_sa_mark_password": "989c5a8ee87a0e9521ec81a79187d162109282f0",
-        "test": "smoke.sh captures the live loopback AUTH exchange as mark, extracts the sa_mark password from tcpdump output, and passes the recovered value into motioneye-cve-smoke.py; the test derives the SHA1 API signing key from that captured value."
+        "test": "CI verifies the mark SSH account can read the maintenance log, captures the live loopback AUTH exchange with tcpdump as mark, recovers the sa_mark password from the packet payload, authenticates as sa_mark and reads the User Flag, and checks that SSH local forwarding reaches the loopback-only motionEye UI. The captured password is passed to the motionEye CVE test, which derives the SHA1 API signing key from it. Root command execution is verified by a root-owned marker."
       },
       "post_release_alternates": {
         "world_readable_config": {
@@ -407,8 +407,29 @@
         "static_source_contract": "content_contract.py",
         "runtime_asset_checks": "tests/smoke.sh",
         "browser_visual_review": "pending",
-        "player_attack_chain_e2e": "not part of this frontend integration step"
+        "player_attack_chain_e2e": "Partial CI coverage: Web SQLi Flag extraction, mark SSH access, live maintenance PCAP capture, sa_mark SSH access and User Flag read, SSH forwarding to motionEye, and root command execution are verified. Bcrypt cracking from SQLi and Root Flag extraction through the exploit are not yet covered."
       }
+    },
+    "player_attack_chain_validation": {
+      "status": "partial",
+      "covered": [
+        "SecureVision public website and ZoneMinder entry point",
+        "CVE-2024-51482 time-based and boolean SQL injection",
+        "Extraction of the orphan Event_Data Web Flag",
+        "SSH password authentication as mark and account permission boundaries",
+        "Read the periodic maintenance log as mark",
+        "Capture the live loopback TCP/5000 AUTH exchange with tcpdump as mark",
+        "Recover the sa_mark password from captured packets",
+        "SSH password authentication as sa_mark and read the User Flag",
+        "SSH local forwarding to the loopback-only motionEye UI",
+        "CVE-2025-60787 command execution as root via captured-password reuse",
+        "Unauthenticated Motion 4.7.1 alternate root execution path"
+      ],
+      "not_yet_covered": [
+        "Recover mark's bcrypt hash through the SQLi oracle and crack it with a pinned public wordlist instead of using the known password in CI",
+        "Read and compare the actual Root Flag through the exploit path; current CVE tests prove root execution with a root-owned marker"
+      ],
+      "note": "The current smoke run proves individual vulnerable mechanisms and the SSH/PCAP/user-flag path. It is not yet the complete end-to-end Web-to-Root player attack chain."
     }
   },
   "unresolved_before_g35": [
@@ -420,6 +441,7 @@
     "Confirm the world-readable motion.conf contains the SHA-1 digest of the sa_mark password and that digest login works as motionEye admin.",
     "Confirm the orphan Event_Data row (EventId=999999) is not visible in the classic UI or API and remains retrievable through the authenticated ZoneMinder SQL injection.",
     "Map each original service, route, user, permission, data object and exploit precondition to implementation and a real verification.",
-    "Review the imported SecureVision page in a browser at desktop and mobile widths; confirm that all upstream CSS, images, fonts, animation scripts and internal section links render correctly."
+    "Review the imported SecureVision page in a browser at desktop and mobile widths; confirm that all upstream CSS, images, fonts, animation scripts and internal section links render correctly.",
+    "Complete the player attack-chain E2E: recover and crack mark's bcrypt hash through the SQLi oracle, then retrieve and compare the actual Root Flag through the intended root exploit rather than only checking a root-owned marker."
   ]
 }
