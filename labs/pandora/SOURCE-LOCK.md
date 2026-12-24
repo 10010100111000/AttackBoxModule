@@ -67,7 +67,7 @@
 - 原版数据库保留 tevent_response ID 1（Ping to host，type command），Events 页面和响应选择器属于正常业务。CVE-2020-13851 可由已有 Matt 非管理员 Session 触发，是原题的一条有效 Web RCE 路线。
 - 当前 Lab 同时保留 Events RCE 与管理员 File Manager 两条路线。Events 路线必须使用 Matt Session；File Manager 路线必须先通过 CVE-2021-32099 伪造 admin Session。两条路线都应验证最终 HTTP PHP 执行身份为 Matt。
 
-## File Manager 主 Web RCE 路径
+## File Manager 管理员 Web RCE 路径
 
 - Pandora FMS 7.0NG.742 的原版 File Manager 允许管理员将 PHP 文件上传至可通过 HTTP 访问的 pandora_console/images 目录，并在 Web 上下文中执行；厂商将该版本范围的问题标记为 CVE-2020-7935。
 - 该漏洞要求 Administrator 权限。原版 HTB 路径先通过 CVE-2021-32099 伪造 admin PHP Session，再访问 index.php?sec=gsetup&sec2=godmode/setup/file_manager。
