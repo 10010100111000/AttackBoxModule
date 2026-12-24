@@ -151,10 +151,14 @@ def main() -> None:
     motioneye_test = read("labs/cctv/tests/motioneye-cve-smoke.py")
     require("compute_signature" in motioneye_test and "image_file_name" in motioneye_test and "/config/0/set/" in motioneye_test and "/snapshot/" in motioneye_test and "cctv-cve-2025-60787" in motioneye_test, "live CVE-2025-60787 root command-injection test")
     require('ADMIN_PASSWORD = os.environ.get("CCTV_CAPTURED_PASSWORD", "")' in motioneye_test and "hashlib.sha1(ADMIN_PASSWORD.encode" in motioneye_test and "MOTION_CONFIG" not in motioneye_test, "motionEye test derives admin signing key from captured sa_mark password")
+    require('CCTV_MOTIONEYE_BASE_URL' in motioneye_test and 'parsed_base.port != 18765' in motioneye_test, "motionEye exploit is sent through the runner SSH-forwarded endpoint")
+    require('["sshpass", "-p", MARK_PASSWORD, "ssh"' in motioneye_test and "camera-" in motioneye_test and "stat -c %u" in motioneye_test, "motionEye test uses mark SSH to verify persisted config and root execution")
+    require("docker exec" not in motioneye_test and "docker cp" not in motioneye_test, "motionEye test runs on the external player side")
     motion_control_test = read("labs/cctv/tests/motion-control-root-smoke.py")
     require("127.0.0.1:7999" in motion_control_test and "picture_filename" in motion_control_test and "emulate_motion" in motion_control_test and "cctv-motion-control-2026" in motion_control_test, "live unauthenticated Motion control alternate root path")
-    require("%24" in motion_control_test and "%20" in motion_control_test and "urllib.parse.urlencode" not in motion_control_test, "Motion 4.7.1 URI encoding preserves parentheses and path separators")
-    require("time.monotonic() + 45" in motion_control_test, "Motion camera startup settling window")
+    require("urllib.parse.quote(value, safe=\"/()\")" in motion_control_test, "Motion 4.7.1 URI encoding preserves parentheses and path separators")
+    require('["sshpass", "-p", MARK_PASSWORD, "ssh"' in motion_control_test and "curl -fsS" in motion_control_test, "Motion Beyond Root requests originate from mark SSH session")
+    require("docker exec" not in motion_control_test and "docker cp" not in motion_control_test, "Motion Beyond Root test runs from the external player side")
 
     require('"GET", f"/config/{camera_id}/get/"' not in motioneye_test and "build_exploit_config" in motioneye_test, "CVE-2025-60787 test follows upstream set-config request flow")
 
@@ -162,11 +166,11 @@ def main() -> None:
     require("MARK_BCRYPT_HASH=" in smoke and "CCTV_ROCKYOU_WORDLIST" in smoke and "john --format=bcrypt" in smoke and "RockYou-10 offline bcrypt cracking: PASS" in smoke, "player path cracks the SQLi-recovered bcrypt hash with John and the pinned RockYou wordlist")
     require('mark_password="$(cat /tmp/cctv-mark-password)"' in smoke and 'mark_password="opensesame"' not in smoke, "SSH mark login uses the recovered dictionary password, not a hardcoded value")
     require('tcpdump -ni lo -A -l -s0 "tcp dst port 5000"' in smoke and "AUTH sa_mark" in smoke and "captured_password" in smoke, "live plaintext maintenance credential capture")
-    require("zoneminder-sqli-smoke.py" in smoke and "motioneye-cve-smoke.py" in smoke and "motion-control-root-smoke.py" in smoke, "live CVE integration tests are executed")
+    require("zoneminder-sqli-smoke.py" in smoke and "motioneye-cve-smoke.py" in smoke and "motion-control-root-smoke.py" not in smoke, "intended player chain excludes the separate Motion Beyond Root path")
     require("http://127.0.0.1:9081/" in smoke and "cctv-motion-frame.jpg" in smoke, "Motion camera produces a live MJPEG frame before exploit validation")
 
     require('capture_output="$(timeout 50 sshpass -p "$mark_password" ssh' in smoke and 'CCTV_CAPTURED_PASSWORD="$captured_password"' in smoke and 'cat /home/sa_mark/user.txt' in smoke and 'test "$user_flag" = "TTP{cctv_sa_mark_user_39a7b5c1}"' in smoke, "SSH mark captures the live maintenance password and SSH sa_mark retrieves the User Flag")
-    require("18765:127.0.0.1:8765" in smoke and "CCTV-motioneye" not in smoke and "motionEye" in smoke, "motionEye is reached through an SSH local forward")
+    require("18765:127.0.0.1:8765" in smoke and 'CCTV_MOTIONEYE_BASE_URL="http://127.0.0.1:18765"' in smoke and "motioneye-cve-smoke.py" in smoke, "motionEye exploit is sent from the runner through the SSH local forward")
     require("test -r /etc/motioneye/motion.conf" in smoke and "test ! -r /etc/supervisor/conf.d/cctv.conf" in smoke and "/proc/$protocol_client_pid/environ" in smoke, "mark can read vulnerable MotionEye config but not protected service bootstrap metadata")
 
     supervisor = read("labs/cctv/config/supervisord.conf")
