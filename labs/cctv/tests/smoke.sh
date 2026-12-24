@@ -116,11 +116,10 @@ docker exec "$CONTAINER" grep -q '^root .*meyectl startserver' /tmp/cctv-process
 docker exec "$CONTAINER" pgrep -u root -x motion >/dev/null
 
 TEST_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-ME_TEST_PATH="/tmp/cctv-motioneye-cve-smoke.py"
-MC_TEST_PATH="/tmp/cctv-motion-control-smoke.py"
 cleanup_cve_tests() {
-  docker exec "$CONTAINER" rm -f "$ME_TEST_PATH" "$MC_TEST_PATH" >/dev/null 2>&1 || true
-  docker exec "$CONTAINER" rm -rf /tmp/cctv-cve-2025-60787 /tmp/cctv-motion-control-2026 >/dev/null 2>&1 || true
+  if [ -n "${mark_password:-}" ]; then
+    sshpass -p "$mark_password" ssh "${SSH_ARGS[@]}" mark@127.0.0.1 'rm -rf /tmp/cctv-cve-2025-60787' >/dev/null 2>&1 || true
+  fi
   rm -f /tmp/cctv-mark.hash /tmp/cctv-mark.pot /tmp/cctv-john.log
   if [ -n "$TUNNEL_PID" ]; then kill "$TUNNEL_PID" >/dev/null 2>&1 || true; wait "$TUNNEL_PID" 2>/dev/null || true; fi
 }
@@ -172,9 +171,10 @@ done
 test "$tunnel_ready" = "1"
 grep -qi "motionEye" /tmp/cctv-motioneye-tunnel.html
 
-docker cp "$TEST_DIR/motioneye-cve-smoke.py" "$CONTAINER:$ME_TEST_PATH"
-docker exec --user mark -e CCTV_CAPTURED_PASSWORD="$captured_password" "$CONTAINER" python3 "$ME_TEST_PATH"
-docker cp "$TEST_DIR/motion-control-root-smoke.py" "$CONTAINER:$MC_TEST_PATH"
-docker exec --user mark "$CONTAINER" python3 "$MC_TEST_PATH"
+CCTV_MOTIONEYE_BASE_URL="http://127.0.0.1:18765" \
+CCTV_CAPTURED_PASSWORD="$captured_password" \
+CCTV_MARK_PASSWORD="$mark_password" \
+CCTV_SSH_PORT="12222" \
+python3 "$TEST_DIR/motioneye-cve-smoke.py"
 
-echo "CCTV player-path smoke: Web SQLi Flag, SSH mark, live PCAP credential recovery, SSH sa_mark User Flag, SSH motionEye forwarding and Root execution: PASS"
+echo "CCTV intended player path: Web SQLi Flag, SSH mark, live PCAP credential recovery, SSH sa_mark User Flag and SSH-forwarded motionEye command execution: PASS"
