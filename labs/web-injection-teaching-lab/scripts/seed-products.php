@@ -45,10 +45,19 @@ try {
         ]);
     }
     $pdo->commit();
-    $pdo->exec(
-        'INSERT IGNORE INTO product_id_sequence (id)
-         SELECT MAX(id) FROM products HAVING MAX(id) IS NOT NULL'
+    $maxProductId = (int) $pdo->query('SELECT COALESCE(MAX(id), 0) FROM products')->fetchColumn();
+    $syncSequence = $pdo->prepare(
+        'UPDATE product_id_allocator
+         SET last_id = GREATEST(last_id, :max_id)
+         WHERE allocator_id = 1'
     );
+    $syncSequence->execute([':max_id' => $maxProductId]);
+    $sequenceHighWater = $pdo->query(
+        'SELECT last_id FROM product_id_allocator WHERE allocator_id = 1'
+    )->fetchColumn();
+    if ($sequenceHighWater === false || (int) $sequenceHighWater < $maxProductId) {
+        throw new RuntimeException('The product ID allocator could not be synchronized with the seeded catalog.');
+    }
 } catch (Throwable $error) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
