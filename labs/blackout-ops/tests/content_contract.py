@@ -55,6 +55,10 @@ def main():
     require(FLAG in challenge and "File Upload" in challenge and "XSS" in challenge,
             "Challenge metadata and Flag")
 
+    smoke = read("labs/blackout-ops/tests/parser_diff_smoke.py")
+    require("filename*=" in smoke and "duplicate-" in smoke and "BLACKOUT_MULTIPART_PARSER_PROOF" in smoke,
+            "multipart differential smoke coverage")
+
     print("Blackout Ops static content contract: PASS")
 
 if __name__ == "__main__":
