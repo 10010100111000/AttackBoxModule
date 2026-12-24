@@ -200,6 +200,7 @@ def main() -> None:
     require('capture_output="$(timeout 50 sshpass -p "$mark_password" ssh' in smoke and 'CCTV_CAPTURED_PASSWORD="$captured_password"' in smoke and 'cat /home/sa_mark/user.txt' in smoke and 'test "$user_flag" = "TTP{cctv_sa_mark_user_39a7b5c1}"' in smoke, "SSH mark captures the live maintenance password and SSH sa_mark retrieves the User Flag")
     require('/tmp/cctv-captured-password' in smoke and 'chmod 0600 /tmp/cctv-captured-password' in smoke, "captured sa_mark password is persisted securely for the following SSH verification step")
     require("18765:127.0.0.1:8765" in smoke and 'CCTV_MOTIONEYE_BASE_URL="http://127.0.0.1:18765"' in smoke and "motioneye-cve-smoke.py" in smoke, "motionEye exploit is sent from the runner through the SSH local forward")
+    require("SSH-forwarded motionEye exact Root Flag retrieval: PASS" in smoke, "intended player path summary reports exact Root Flag retrieval, not only command execution")
     require("test -r /etc/motioneye/motion.conf" in smoke and "test ! -r /etc/supervisor/conf.d/cctv.conf" in smoke and "/proc/$protocol_client_pid/environ" in smoke, "mark can read vulnerable MotionEye config but not protected service bootstrap metadata")
 
     supervisor = read("labs/cctv/config/supervisord.conf")

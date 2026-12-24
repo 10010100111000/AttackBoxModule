@@ -181,4 +181,4 @@ CCTV_MARK_PASSWORD="$mark_password" \
 CCTV_SSH_PORT="12222" \
 python3 "$TEST_DIR/motioneye-cve-smoke.py"
 
-echo "CCTV intended player path: Web SQLi Flag, SSH mark, live PCAP credential recovery, SSH sa_mark User Flag and SSH-forwarded motionEye command execution: PASS"
+echo "CCTV intended player path: Web SQLi Flag, SSH mark, live PCAP credential recovery, SSH sa_mark User Flag and SSH-forwarded motionEye exact Root Flag retrieval: PASS"
