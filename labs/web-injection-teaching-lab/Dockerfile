@@ -102,6 +102,7 @@ RUN set -eux; \
     apache2ctl -M 2>/dev/null | grep -q 'proxy_http_module'; \
     apache2ctl -M 2>/dev/null | grep -q 'alias_module'; \
     php -l /usr/local/bin/web-injection-seed-products; \
+    php -l /opt/web-injection-lab/tests/database-privileges.php; \
     find /var/www/html/internal-backend -type f -name '*.php' -print0 | xargs -0 -n1 php -l; \
     find /var/www/html/app /var/www/html/public -type f -name '*.php' -print0 \
       | xargs -0 -n1 php -l; \
