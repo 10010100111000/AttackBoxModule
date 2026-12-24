@@ -1,6 +1,6 @@
 # Web Injection Teaching Lab — 漏洞点与页面规划
 
-> 状态：PHP 第一轮业务与漏洞基础已实现并通过专属 CI；继续完成 Twig/XML/对象注入研究，再进入 SQL Injection。
+> 状态：PHP 第一轮（弱类型、文件处理、图片命令注入、Twig SSTI）已实现并通过专属 CI；继续完成 XML/对象注入研究，再进入 SQL Injection。
 > 开发分支：`feat/web-injection-teaching-lab`
 > 项目性质：自主设计的集中式教学 Lab，不是对某台 HTB / PG / THM 靶机的完整复刻。
 > 当前不设计 Flag、Quiz 或玩家题面；PHP 专题完成后再进入 SQL。
@@ -38,10 +38,11 @@
 
 - 运行环境：PHP 7.4.33 + Apache 2.4 + ImageMagick，单个 Docker 镜像和容器。
 - PHP 阶段数据：使用 `/var/lib/web-injection-lab/` 下的 JSON 种子数据；不启动数据库服务。进入 SQL 阶段时才把 MariaDB 加入同一容器。
-- 现有业务页面：商品目录/详情、优惠码、商品文档预览、帮助中心、商品管理和商品图片上传。
+- 现有业务页面：商品目录/详情、优惠码、商品文档预览、帮助中心、商品管理、商品图片上传和邮件模板预览。
 - 已写入的 PHP 漏洞根因：优惠码松散比较、文档路径穿越、帮助页动态 PHP include、商品图片缩略图目标路径未进行 Shell 转义。
 - 图片处理使用真实 ImageMagick CLI；上传源文件路径和目标文件路径采用不同处理方式，目标路径来自上传文件名。页面仍是商品编辑，不新增新闻投稿或网络诊断业务。
-- 当前不含 Flag、Quiz、Challenge 题面和 SQL 注入；Twig、XXE、XPath、PHP Object Injection 等仍按本节顺序逐项研究和添加。
+- 邮件模板预览使用 Twig 2.16.7；默认模板通过文件加载器渲染，编辑预览把表单中的模板正文交给 `createTemplate()` 编译，保留 SSTI 的真实数据流。
+- 当前不含 Flag、Quiz、Challenge 题面和 SQL 注入；XXE、XPath、PHP Object Injection 仍待实现。
 
 ### 第一轮验证结果（2026-12-24）
 
@@ -56,8 +57,9 @@ Smoke Test 已验证：
 - 帮助中心动态 include 能加载帮助目录之外的 PHP 视图，验证 LFI。
 - 管理员登录、商品图片上传、真实缩略图生成。
 - 商品图片处理目标路径中的 Shell 命令替换行为：测试用无副作用的 `whoami` 替换文件名片段，并验证 ImageMagick 实际生成了替换后的输出文件。
+- Twig 运行时版本检查、默认邮件模板渲染，以及编辑模板中的 `{{ 7 * 7 }}` 表达式求值结果 `49`。
 
-当前通过的 CI 只覆盖上述第一轮路径。后续需要为 Twig、XXE、XPath 和 PHP Object Injection 分别补充版本核验、真实业务实现与独立回归测试。
+当前通过的 CI 覆盖上述 PHP 第一轮路径。后续需要为 XXE、XPath 和 PHP Object Injection 分别补充版本核验、真实业务实现与独立回归测试。
 
 
 ### PHP-01 — 优惠码 / 邀请码验证
@@ -125,7 +127,16 @@ Smoke Test 已验证：
 
 **页面要求：** 有固定模板与动态变量的正常邮件预览；另一个可编辑模板功能体现错误的“用户内容成为模板源码”数据流。必须真实调用 Twig，不允许自己写字符串替换模拟模板引擎。
 
-**研究门槛：** 先验证 Twig 版本与 PHP 7.4 的依赖兼容性，再锁定 Composer 版本。不能为了复现 SSTI 而误用一个已知存在独立模板引擎安全漏洞的旧版本；本实验根因应是应用错误地把用户输入当模板执行，而不是把引擎 CVE 混进来。
+**研究与实现结果：**
+
+- 上游 Twig 3.11.3 的 Composer 元数据仍允许 PHP 7.4，但该旧分支不再是适合新项目的维护基线；当前 Twig 3.x 的 PHP 运行要求已提高。
+- PHP 7.4 教学镜像采用安全回补分支 `se7enxweb/twig` v2.16.7（Git tag `v2.16.7`，固定源码提交 `70a8183b94b3ed51c0af3f79338d1675f7eb5b99`）。该 fork 的发布记录声明回补了对应 Twig 安全公告修复；它不是上游 `twig/twig`，依赖来源必须在教材中明确说明。
+- Composer 依赖固定为 `se7enxweb/twig 2.16.7`、`symfony/polyfill-mbstring 1.33.0`、`symfony/polyfill-ctype 1.33.0`、`symfony/polyfill-php72 1.31.0`；Composer 2.2.34 仅用于构建期依赖安装，不进入最终运行镜像。
+- 当前 `composer.json` 对直接依赖使用精确版本约束；Composer lock 文件在镜像构建时生成，尚未提交到仓库。发布前应把构建生成的 lock 文件纳入版本控制，进一步固定 dist/source 引用。
+- 页面实现：GET 使用文件系统加载器渲染默认订单通知；POST 将管理员编辑的邮件正文交给 `Twig\Environment::createTemplate()` 编译，再使用订单上下文渲染。Smoke Test 已验证 `{{ 7 * 7 }}` 被执行并输出 `49`。
+- 本实验根因是应用把用户可编辑的模板正文当作模板源码执行，不依赖 Twig 引擎 CVE；默认模板变量仍使用 HTML 自动转义。
+
+**后续研究门槛：** 继续审查 fork 的安全回补差异和模板对象/函数暴露面；Sandbox、可调用对象和更高影响的模板表达式单独研究，不把 SSTI 与引擎 CVE 混为一谈。
 
 ### PHP-05 — 供应商 XML 订单导入
 
