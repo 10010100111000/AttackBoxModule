@@ -5,6 +5,26 @@ test -s /home/vdaisley/user.txt
 test -s /root/root.txt
 test "$(dpkg-query -W -f='${Version}' openssh-server)" = "1:8.2p1-4ubuntu0.7"
 test "$(dpkg-query -W -f='${Version}' openssh-client)" = "1:8.2p1-4ubuntu0.7"
+echo "Topology runtime package versions:"
+dpkg-query -W -f='${binary:Package}=${Version}\n' apache2 libapache2-mod-php7.4 php7.4-cli imagemagick ghostscript texlive-latex-base texlive-latex-extra texlive-fonts-recommended gnuplot-nox
+printf 'apache2: %s\n' "$(apache2 -v | sed -n '1p')"
+printf 'php: %s\n' "$(php -v | sed -n '1p')"
+printf 'pdflatex: %s\n' "$(pdflatex --version | sed -n '1p')"
+printf 'ghostscript: %s\n' "$(gs --version)"
+printf 'imagemagick: %s\n' "$(convert -version | sed -n '1p')"
+printf 'gnuplot: %s\n' "$(gnuplot --version)"
+test "$(apache2 -v | sed -n '1p')" = "Server version: Apache/2.4.41 (Ubuntu)"
+test "$(gnuplot --version)" = "gnuplot 5.2 patchlevel 8"
+pdflatex_version="$(pdflatex --version | sed -n '1p')"
+case "$pdflatex_version" in
+    "pdfTeX 3.14159265-2.6-1.40.20 (TeX Live 2019/Debian)") ;;
+    *) echo "Unexpected pdfTeX version: $pdflatex_version" >&2; exit 1 ;;
+esac
+tex_probe="$(mktemp -d /tmp/topology-tex-version.XXXXXX)"
+printf '%s\n' '\documentclass{article}' '\begin{document}' 'version probe' '\end{document}' > "$tex_probe/version.tex"
+(cd "$tex_probe" && pdflatex -interaction=nonstopmode version.tex >/dev/null)
+grep -Fq 'preloaded format=pdflatex 2022.2.15' "$tex_probe/version.log"
+rm -rf "$tex_probe"
 test -s /var/www/latex/example.png
 test -s /var/www/latex/demo/fraction.png
 test -s /var/www/latex/demo/greek.png
