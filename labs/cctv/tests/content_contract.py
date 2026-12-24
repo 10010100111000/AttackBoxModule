@@ -193,6 +193,10 @@ def main() -> None:
     require("http://127.0.0.1:9081/" in healthcheck and "timeout 8 ffmpeg" in healthcheck and "-f mpjpeg" in healthcheck, "container health decodes a live multipart Motion MJPEG frame")
 
     source = json.loads((LAB / "source-lock.json").read_text(encoding="utf-8"))
+    topology = source["ttp_reconstruction"]["network_topology_adaptation"]
+    require(topology["status"] == "accepted_by_user" and topology["target_runtime"] == "one Linux target container and one network namespace", "single-container topology is the approved TTP design")
+    require(topology["capture_interface"] == "loopback" and "real TCP" in topology["fidelity_statement"], "single-container adaptation preserves live packet capture")
+    require("separate Docker Bridge peer address" in topology["not_reproduced"], "original bridge topology difference is explicit")
     password_cracking = source["ttp_reconstruction"]["password_cracking"]
     require(password_cracking["target_password"] == "password1", "TTP mark password is the selected RockYou candidate")
     require(password_cracking["wordlist"]["repository"] == "danielmiessler/SecLists" and password_cracking["wordlist"]["commit"] == "d3d6b5508b08e469e2e59560e6251b9f0fbf10f3", "RockYou wordlist source is pinned")
