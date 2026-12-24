@@ -47,26 +47,23 @@ function lab_products(): array
 function lab_allocate_product_id(): int
 {
     $connection = lab_db('catalog_write');
-    $lockName = 'webinj-product-id-sequence';
-    $lock = $connection->prepare('SELECT GET_LOCK(:lock_name, 15)');
-    $lock->execute([':lock_name' => $lockName]);
-    if ((int) $lock->fetchColumn() !== 1) {
-        throw new RuntimeException('The catalog product ID sequence is busy.');
+    $statement = $connection->prepare(
+        'UPDATE product_id_allocator
+         SET last_id = LAST_INSERT_ID(last_id + 1)
+         WHERE allocator_id = 1'
+    );
+    $statement->execute();
+
+    if ($statement->rowCount() !== 1) {
+        throw new RuntimeException('The catalog product ID allocator is not initialized.');
     }
 
-    try {
-        $connection->exec('INSERT INTO product_id_sequence () VALUES ()');
-        $id = (int) $connection->lastInsertId();
-        if ($id < 1) {
-            throw new RuntimeException('The catalog product ID sequence returned an invalid ID.');
-        }
-        $prune = $connection->prepare('DELETE FROM product_id_sequence WHERE id < :id');
-        $prune->execute([':id' => $id]);
-        return $id;
-    } finally {
-        $release = $connection->prepare('SELECT RELEASE_LOCK(:lock_name)');
-        $release->execute([':lock_name' => $lockName]);
+    $id = (int) $connection->query('SELECT LAST_INSERT_ID()')->fetchColumn();
+    if ($id < 1) {
+        throw new RuntimeException('The catalog product ID allocator returned an invalid ID.');
     }
+
+    return $id;
 }
 
 function lab_catalog_product_lock_name(int $productId): string
