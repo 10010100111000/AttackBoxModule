@@ -1,10 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Legacy report export job restored from serialized presets.
- * The destructor is intentionally unsafe for the object-injection lesson.
- */
 class ReportExportJob
 {
     public $title = 'Untitled report';

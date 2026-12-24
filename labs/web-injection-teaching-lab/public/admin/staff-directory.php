@@ -16,7 +16,6 @@ if (!$documentLoaded) {
     if ($query === '') {
         $expression = '/directory/employee';
     } else {
-        // Intentional teaching flaw: the search term is concatenated into XPath source.
         $expression = "/directory/employee[name = '" . $query . "']";
     }
 

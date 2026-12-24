@@ -50,7 +50,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $document->resolveExternals = true;
         $document->substituteEntities = true;
 
-        // Intentional teaching flaw: DTD and entity substitution are enabled.
         $loaded = $document->loadXML($xml, LIBXML_NOENT | LIBXML_DTDLOAD | LIBXML_NONET);
 
         if (!$loaded) {

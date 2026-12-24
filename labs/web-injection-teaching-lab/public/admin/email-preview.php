@@ -25,7 +25,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     try {
-        // Intentional teaching flaw: the editable email body is compiled as Twig source.
         $preview = lab_twig()->createTemplate($templateSource)->render($context);
     } catch (Throwable $exception) {
         error_log('Email template preview failed: ' . $exception->getMessage());

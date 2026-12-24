@@ -21,7 +21,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($serializedSettings === '') {
         $error = 'The saved report settings are empty.';
     } else {
-        // Intentional teaching flaw: legacy PHP objects are restored without an allowed_classes restriction.
         $job = @unserialize($serializedSettings);
 
         if ($job instanceof ReportExportJob) {
