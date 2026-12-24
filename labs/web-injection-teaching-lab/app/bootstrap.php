@@ -21,6 +21,27 @@ final class LabOrderPreview
     }
 }
 
+final class DashboardPreferences
+{
+    public $theme;
+    public $widgets;
+
+    public function __construct(string $theme, array $widgets)
+    {
+        $this->theme = $theme;
+        $this->widgets = $widgets;
+    }
+
+    // The restore hook is intentionally limited to the current session.
+    public function __wakeup(): void
+    {
+        $_SESSION['dashboard_preferences'] = [
+            'theme' => $this->theme,
+            'widgets' => $this->widgets,
+        ];
+    }
+}
+
 require_once __DIR__ . '/database.php';
 
 if (session_status() !== PHP_SESSION_ACTIVE) {

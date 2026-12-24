@@ -129,6 +129,47 @@ customer_login_status="$(curl --silent --show-error --output /dev/null --write-o
 test "$customer_login_status" = "302"
 customer_dashboard="$(curl --fail --silent --show-error --cookie "$CUSTOMER_COOKIE_JAR" "$BASE_URL/account/index.php")"
 printf '%s' "$customer_dashboard" | grep -Fq 'NS-ORD-2026-1042'
+printf '%s' "$customer_dashboard" | grep -Fq 'Preferences and backups'
+
+echo 'Checking the dashboard preferences restore page'
+preferences_page="$(curl --fail --silent --show-error --cookie "$CUSTOMER_COOKIE_JAR" "$BASE_URL/account/preferences.php")"
+printf '%s' "$preferences_page" | grep -Fq 'Current theme:</strong> light'
+printf '%s' "$preferences_page" | grep -Fq 'Widgets:</strong> orders, support'
+
+echo 'Checking PHP Object Injection in legacy serialized preference restore'
+docker exec "$CONTAINER_NAME" php -r 'require "/var/www/html/app/bootstrap.php"; file_put_contents("/tmp/northstar-preferences.prefs", serialize(new DashboardPreferences("dark", ["orders", "internal-audit"])));'
+docker cp "$CONTAINER_NAME:/tmp/northstar-preferences.prefs" /tmp/northstar-preferences.prefs
+serialized_restore="$(curl --fail --silent --show-error --cookie "$CUSTOMER_COOKIE_JAR" --cookie-jar "$CUSTOMER_COOKIE_JAR" \
+    --form "backup_file=@/tmp/northstar-preferences.prefs;filename=preferences.prefs" \
+    "$BASE_URL/account/preferences.php")"
+printf '%s' "$serialized_restore" | grep -Fq 'Preferences restored from a serialized backup.'
+printf '%s' "$serialized_restore" | grep -Fq 'Current theme:</strong> dark'
+printf '%s' "$serialized_restore" | grep -Fq 'orders, internal-audit'
+
+echo 'Checking PHAR metadata deserialization through the backup manifest file_exists path'
+docker exec "$CONTAINER_NAME" rm -f /tmp/northstar-preferences.phar
+docker exec "$CONTAINER_NAME" php -d phar.readonly=0 -r 'require "/var/www/html/app/bootstrap.php"; $archive = new Phar("/tmp/northstar-preferences.phar"); $archive->startBuffering(); $archive->addFromString("manifest.json", "{"version":1}"); $archive->setMetadata(new DashboardPreferences("contrast", ["orders", "phar-restored"])); $archive->setStub("<?php __HALT_COMPILER(); ?>"); $archive->stopBuffering();'
+docker cp "$CONTAINER_NAME:/tmp/northstar-preferences.phar" /tmp/northstar-preferences.phar
+phar_restore="$(curl --fail --silent --show-error --cookie "$CUSTOMER_COOKIE_JAR" --cookie-jar "$CUSTOMER_COOKIE_JAR" \
+    --form "backup_file=@/tmp/northstar-preferences.phar;filename=preferences.phar" \
+    "$BASE_URL/account/preferences.php")"
+printf '%s' "$phar_restore" | grep -Fq 'PHAR manifest inspected'
+printf '%s' "$phar_restore" | grep -Fq 'Current theme:</strong> contrast'
+printf '%s' "$phar_restore" | grep -Fq 'orders, phar-restored'
+
+echo 'Checking validated JSON restore rejects unknown widget names'
+printf '%s' '{"theme":"light","widgets":["orders","support"]}' > /tmp/northstar-preferences.json
+json_restore="$(curl --fail --silent --show-error --cookie "$CUSTOMER_COOKIE_JAR" --cookie-jar "$CUSTOMER_COOKIE_JAR" \
+    --form "backup_file=@/tmp/northstar-preferences.json;filename=preferences.json" \
+    "$BASE_URL/account/preferences.php")"
+printf '%s' "$json_restore" | grep -Fq 'Preferences restored from validated JSON.'
+printf '%s' "$json_restore" | grep -Fq 'Current theme:</strong> light'
+printf '%s' '{"theme":"dark","widgets":["internal-audit"]}' > /tmp/northstar-preferences-invalid.json
+invalid_json_status="$(curl --silent --show-error --output "$INJECTION_BODY" --write-out '%{http_code}' \
+    --cookie "$CUSTOMER_COOKIE_JAR" --cookie-jar "$CUSTOMER_COOKIE_JAR" \
+    --form "backup_file=@/tmp/northstar-preferences-invalid.json;filename=preferences.json" \
+    "$BASE_URL/account/preferences.php")"
+test "$invalid_json_status" = "400"
 
 echo 'Checking legacy customer login SQL injection'
 bypass_login_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \

@@ -23,7 +23,10 @@ lab_render_header('Your account');
         <h1 class="h2 mb-1">Hello, <?= lab_e($_SESSION['customer_name'] ?? 'Customer') ?></h1>
         <p class="text-secondary mb-0">Your recent Northstar orders.</p>
     </div>
-    <a class="btn btn-outline-secondary" href="/account/logout.php">Sign out</a>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" href="/account/preferences.php">Preferences and backups</a>
+        <a class="btn btn-outline-secondary" href="/account/logout.php">Sign out</a>
+    </div>
 </div>
 <div class="card">
     <div class="table-responsive">

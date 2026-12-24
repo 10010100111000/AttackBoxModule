@@ -138,14 +138,14 @@ Smoke Test 已验证：
 - 相邻知识：如果真实 ImageMagick 调用在不经过 Shell 的情况下仍允许用户控制程序选项，再独立评估 Argument Injection；不能将它与 Command Injection 混为一谈。
 **实现门槛：** 必须固定 ImageMagick 版本、PHP 调用 API、参数顺序、文件路径生成规则和运行用户。先复核 e107 2.3.5/2.3.6 的代码差异，再决定自制应用是否采用同一种根因；若为了安全和稳定简化了关键条件，应标为“受真实案例启发的教学实现”，不能声称复现 e107 CVE。图片处理必须真实执行，不能用伪造的缩略图结果或测试专用接口。
 ### PHP-08 — 备份 / 偏好设置恢复
-**真实业务功能：** 用户导出并恢复仪表盘布局、搜索偏好或应用配置备份。
-**主要漏洞点：**
-- PHP Object Injection：不可信数据进入 `unserialize()`。
-- Magic Methods（如 `__wakeup()`、`__destruct()`）与对象生命周期。
-- POP Chain：利用应用或真实依赖中已存在的 gadget 形成可观察影响。
-- 可信数据签名、HMAC 校验、JSON 等安全替代格式。
-**页面要求：** 不能为了制造 POP chain 随意写一个专门的危险类。优先寻找真实 PHP 依赖中存在的 gadget，并锁定版本；若没有可信依赖链，先做对象注入行为与影响边界实验，不虚构“真实库漏洞”。
-**高级候选：** PHP 7.4 中 PHAR 元数据在部分文件操作路径上的自动反序列化行为。它必须与普通 `unserialize()` 区分，依赖真实 PHAR 文件处理调用链；PHP 8.0 起该自动行为已改变，因此 PHP 7.4 适合做版本明确的历史机制对照。只有找到自然的图片/文档元数据处理场景后才制作，不单独造一个 phar 测试页面。
+**真实业务功能：** 客户导出并恢复仪表盘布局、主题和常用组件。
+**已实现：** `/account/preferences.php` 同时接受三种备份格式：
+- `.prefs`：Legacy Restore 直接调用 `unserialize()`，不限制允许类；应用自有 `DashboardPreferences::__wakeup()` 会把对象字段写入当前会话，演示对象注入导致的会话偏好篡改。
+- `.phar`：PHAR 归档包含 `manifest.json` 和 `DashboardPreferences` 元数据；页面使用 `file_exists('phar://.../manifest.json')` 检查清单。在 PHP 7.4.33 中打开归档时会解析并反序列化元数据，从而触发同一个 `__wakeup()`。这与显式 `unserialize()` 是不同触发路径。
+- `.json`：安全对照路径使用 `json_decode()`，并对白名单主题和组件名称做严格校验；未知组件会被拒绝。
+**影响边界：** 这是应用自有备份对象的有限 POP 行为，当前可修改当前会话的主题和组件列表；没有证明命令执行或第三方依赖 RCE，不将其描述为真实库 gadget 或 CVE。
+**版本条件与证据：** PHAR 元数据自动反序列化仅用于固定的 PHP 7.4.33 历史行为；PHP 8.0 起该自动行为已改变。PHP 7.4.33 源码 `ext/phar/phar.c` 的 `phar_parse_metadata()` 调用 `php_var_unserialize()`，归档通过 PHAR stream wrapper 打开时会解析 manifest；参考 [PHP 7.4.33 phar.c](https://github.com/php/php-src/blob/php-7.4.33/ext/phar/phar.c) 与 [PHAR metadata RFC](https://wiki.php.net/rfc/phar_stop_autoloading_metadata)。
+**Smoke 覆盖：** 正常账户偏好页、`.prefs` 对象恢复、PHAR `file_exists()` 元数据路径、JSON 白名单成功恢复和未知组件拒绝。
 ### PHP-09 — 动态规则 / 报表公式（候选，不默认制作）
 **真实业务功能：** 管理员配置折扣公式、报表表达式或自定义计算规则。
 **候选漏洞点：** PHP Code Injection / Eval Injection，用户可控数据被传给 `eval()` 或其他 PHP 代码求值机制。
