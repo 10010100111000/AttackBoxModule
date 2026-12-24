@@ -106,9 +106,15 @@ RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/source
  && apt-mark manual $runtime_packages \
  && apt-get purge -y --auto-remove --purge gcc make build-essential libpng-dev libjpeg62-turbo-dev libfreetype6-dev libldap2-dev libsnmp-dev libonig-dev libzip-dev libcurl4-openssl-dev libxml2-dev libgettextpo-dev \
  && apt-get clean \
- && rm -rf /var/lib/mysql/* /var/cache/apt/archives/* /var/lib/apt/lists/* /usr/share/keyrings/mysql.gpg /opt/pandora-build
+ && rm -rf /var/lib/mysql/* /var/cache/apt/archives/* /var/lib/apt/lists/* /usr/share/keyrings/mysql.gpg /opt/pandora-build \
+ && groupadd --gid 1000 matt \
+ && useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash matt \
+ && groupadd --gid 1001 daniel \
+ && useradd --uid 1001 --gid 1001 --create-home --shell /bin/bash daniel \
+ && mkdir -p /var/www/pandora \
+ && chown matt:matt /var/www/pandora
 
-COPY --from=source /src/pandora_console /var/www/pandora/pandora_console
+COPY --chown=matt:matt --from=source /src/pandora_console /var/www/pandora/pandora_console
 COPY --from=source /src/pandora_console/pandoradb.sql /opt/pandora-source/pandoradb.sql
 COPY --from=source /src/pandora_console/pandoradb_data.sql /opt/pandora-source/pandoradb_data.sql
 COPY database/seed.sql /opt/pandora-source/seed.sql
@@ -122,15 +128,13 @@ COPY config/php-mysql.ini /usr/local/etc/php/conf.d/99-pandora-mysql.ini
 COPY public/ /var/www/html/
 COPY scripts/entrypoint.sh /usr/local/bin/pandora-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/pandora-healthcheck
-COPY flags/user.txt /home/matt/user.txt
+COPY --chown=matt:matt flags/user.txt /home/matt/user.txt
 COPY flags/root.txt /root/root.txt
 RUN set -eux; \
     rm -f /var/www/pandora/pandora_console/install.php; \
-    groupadd --gid 1000 matt; useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash matt; \
     usermod -a -G www-data matt; \
-    groupadd --gid 1001 daniel; useradd --uid 1001 --gid 1001 --create-home --shell /bin/bash daniel; \
     mkdir -p /run/sshd /run/mysqld /var/log/pandora /root/.backup /home/matt/.ssh /etc/pandora; \
-    chown -R matt:matt /var/www/pandora /home/matt; chmod 0700 /home/matt/.ssh; \
+    chown matt:matt /home/matt/.ssh; chmod 0700 /home/matt/.ssh; \
     chown root:matt /usr/bin/pandora_backup; chmod 4750 /usr/bin/pandora_backup; \
     chown matt:matt /home/matt/user.txt; chmod 0400 /home/matt/user.txt; \
     chown root:root /root/root.txt; chmod 0400 /root/root.txt; \
