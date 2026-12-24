@@ -88,6 +88,8 @@ jobs:
           seed_agents_before="$(mysql_root -Nse "SELECT COUNT(*) FROM pandora.tagente WHERE nombre IN ('pandora-core','edge-router-01','db-prod-01')")"
           seed_events_before="$(mysql_root -Nse "SELECT COUNT(*) FROM pandora.tevento WHERE evento LIKE '%TTP{pandora_console_event_6d3a91b8e4c2750f}%'")"
           daniel_password_before="$(docker exec pandora-ci sha256sum /etc/pandora/daniel-password | awk '{print $1}')"
+          admin_password_before="$(docker exec pandora-ci sha256sum /etc/pandora/admin-password | awk '{print $1}')"
+          admin_hash_before="$(mysql_root -Nse "SELECT password FROM pandora.tusuario WHERE id_user='admin'")"
           docker restart pandora-ci
           for attempt in $(seq 1 90); do
             state="$(docker inspect --format '{{.State.Status}}' pandora-ci)"
@@ -108,6 +110,8 @@ jobs:
           test "$(mysql_root -Nse "SELECT COUNT(*) FROM pandora.tagente WHERE nombre IN ('pandora-core','edge-router-01','db-prod-01')")" = "$seed_agents_before"
           test "$(mysql_root -Nse "SELECT COUNT(*) FROM pandora.tevento WHERE evento LIKE '%TTP{pandora_console_event_6d3a91b8e4c2750f}%'")" = "$seed_events_before"
           test "$(docker exec pandora-ci sha256sum /etc/pandora/daniel-password | awk '{print $1}')" = "$daniel_password_before"
+          test "$(docker exec pandora-ci sha256sum /etc/pandora/admin-password | awk '{print $1}')" = "$admin_password_before"
+          test "$(mysql_root -Nse "SELECT password FROM pandora.tusuario WHERE id_user='admin'")" = "$admin_hash_before"
           docker exec pandora-ci test -s /var/www/pandora/pandora_console/audit.log
           docker image inspect pandora-lab:foundation --format 'Image size: {{.Size}} bytes'
           docker stats --no-stream --format 'Memory: {{.MemUsage}} PIDs: {{.PIDs}}' pandora-ci

@@ -55,8 +55,16 @@ test "$(mysql_root -Nse "SELECT COUNT(*) FROM pandora.tagente_modulo")" -ge 6
 mysql_root -Nse "SELECT COUNT(*) FROM pandora.tevento WHERE evento LIKE '%TTP{pandora_console_event_6d3a91b8e4c2750f}%'" | grep -Fx 1
 mysql_root -Nse "SELECT COUNT(*) FROM pandora.tevent_response WHERE id=1 AND type='command'" | grep -Fx 1
 mysql_root -Nse "SELECT value FROM pandora.tconfig WHERE token='auditdir'" | grep -Fx '/var/www/pandora/pandora_console'
-mysql_root -Nse "SELECT COUNT(*) FROM pandora.tusuario WHERE id_user='matt' AND is_admin=1 AND disabled=0 AND not_login=0" | grep -Fx 1
-mysql_root -Nse "SELECT COUNT(*) FROM pandora.tusuario_perfil WHERE id_usuario='matt' AND id_perfil=5 AND id_grupo=0" | grep -Fx 1
+mysql_root -Nse "SELECT COUNT(*) FROM pandora.tusuario WHERE id_user='matt' AND is_admin=0 AND disabled=0 AND not_login=0" | grep -Fx 1
+mysql_root -Nse "SELECT COUNT(*) FROM pandora.tusuario_perfil WHERE id_usuario='matt' AND id_perfil=1 AND id_grupo=0" | grep -Fx 1
+echo 'Original administrator remains an administrator but product default credentials are disabled'
+mysql_root -Nse "SELECT COUNT(*) FROM pandora.tusuario WHERE id_user='admin' AND is_admin=1 AND disabled=0 AND not_login=0" | grep -Fx 1
+admin_password_hash="$(mysql_root -Nse "SELECT password FROM pandora.tusuario WHERE id_user='admin'")"
+default_admin_hash="$(printf 'pandora' | md5sum | awk '{print $1}')"
+test -n "$admin_password_hash"
+test "$admin_password_hash" != "$default_admin_hash"
+test "$(docker exec "$container" stat -c '%U:%G %a' /etc/pandora/admin-password)" = 'root:root 600'
+! docker exec "$container" su -s /bin/sh -c 'test -r /etc/pandora/admin-password' matt
 # First initialization reconstructs the observed 53-row snapshot (31 Daniel,
 # 21 NULL and one Matt). Real Pandora load_session.php deletes all rows whose
 # data IS NULL when the session handler initializes. Console/API requests also

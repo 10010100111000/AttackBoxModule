@@ -21,6 +21,14 @@ chown root:root "$DB_PASSWORD_FILE"
 chmod 0600 "$DB_PASSWORD_FILE"
 DB_PASSWORD=$(cat "$DB_PASSWORD_FILE")
 
+ADMIN_PASSWORD_FILE=/etc/pandora/admin-password
+if [ ! -s "$ADMIN_PASSWORD_FILE" ]; then
+    openssl rand -hex 16 > "$ADMIN_PASSWORD_FILE"
+fi
+chown root:root "$ADMIN_PASSWORD_FILE"
+chmod 0600 "$ADMIN_PASSWORD_FILE"
+ADMIN_PASSWORD=$(cat "$ADMIN_PASSWORD_FILE")
+
 if [ ! -d /var/lib/mysql/mysql ]; then
     mysqld --initialize-insecure --user=mysql --datadir=/var/lib/mysql
 fi
@@ -162,6 +170,10 @@ printf 'matt:%s\n' "$MATT_PASSWORD" | chpasswd
 install -d -o matt -g matt -m 0700 /home/matt/.ssh
 
 mysql_root pandora <<SQL
+UPDATE tusuario
+SET password=MD5('${ADMIN_PASSWORD}')
+WHERE id_user='admin';
+
 INSERT INTO tconfig (token, value)
 VALUES ('list_ACL_IPs_for_API', '127.0.0.1')
 ON DUPLICATE KEY UPDATE value=VALUES(value);
@@ -193,21 +205,31 @@ INSERT INTO tusuario (
 ) VALUES (
     'matt', 'Matt', 'Matt', 'Pandora', '',
     MD5('${MATT_PASSWORD}'),
-    'Pandora monitoring operator account',
-    1, 'default', '', 20, 0, 0, 'Default', '', 0, 'advanced'
+    'Matt monitoring account; not a Pandora Console administrator',
+    0, 'default', '', 20, 0, 0, 'Default', '', 0, 'advanced'
 )
 ON DUPLICATE KEY UPDATE
-    password=VALUES(password), is_admin=1, disabled=0, not_login=0;
+    password=VALUES(password), is_admin=0, disabled=0, not_login=0;
 
+DELETE FROM tusuario_perfil WHERE id_usuario='matt' AND id_perfil<>1;
 INSERT INTO tusuario_perfil (id_usuario, id_perfil, id_grupo, assigned_by, id_policy, tags)
-SELECT 'matt', 5, 0, 'admin', 0, ''
+SELECT 'matt', 1, 0, 'admin', 0, ''
 WHERE NOT EXISTS (
     SELECT 1 FROM tusuario_perfil
-    WHERE id_usuario='matt' AND id_perfil=5 AND id_grupo=0
+    WHERE id_usuario='matt' AND id_perfil=1 AND id_grupo=0
 );
 SQL
 
-# Reconstruct the observed 53-row PHP session corpus with per-instance IDs.
+admin_account_count=$(mysql_root pandora -Nse "SELECT COUNT(*) FROM tusuario WHERE id_user='admin' AND is_admin=1 AND disabled=0 AND not_login=0")
+matt_account_count=$(mysql_root pandora -Nse "SELECT COUNT(*) FROM tusuario WHERE id_user='matt' AND is_admin=0 AND disabled=0 AND not_login=0")
+matt_profile_count=$(mysql_root pandora -Nse "SELECT COUNT(*) FROM tusuario_perfil WHERE id_usuario='matt' AND id_perfil=1 AND id_grupo=0")
+if [ "$admin_account_count" != 1 ] || [ "$matt_account_count" != 1 ] || [ "$matt_profile_count" != 1 ]; then
+    echo 'Pandora Console admin/Matt identity seed is inconsistent' >&2
+    exit 1
+fi
+
+# Reconstruct representative Daniel, Matt and empty PHP session fixtures.
+# Public writeups show different live row counts; the exact count is not an invariant.
 SESSION_MARKER=/var/lib/mysql/.ttp-pandora-sessions-0.1.0
 if [ ! -f "$SESSION_MARKER" ]; then
     sessions_sql=$(mktemp)
