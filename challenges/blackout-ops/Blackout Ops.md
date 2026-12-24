@@ -13,6 +13,8 @@ Blackout Ops 正在招募新的事件响应代理。注册账号、完成验证�
 
 值班人员会自动检查你提交的证据。平台看起来很正规——至少界面是这么说的。
 
+访问入口：`http://<靶机IP>:1337/`
+
 ~~~quiz
 title: Administrator review
 kind: flag
