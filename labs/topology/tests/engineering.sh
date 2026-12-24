@@ -20,6 +20,10 @@ case "$pdflatex_version" in
     "pdfTeX 3.14159265-2.6-1.40.20 (TeX Live 2019/Debian)") ;;
     *) echo "Unexpected pdfTeX version: $pdflatex_version" >&2; exit 1 ;;
 esac
+printf 'pdflatex selected format: %s\\n' "$(kpsewhich pdflatex.fmt)"
+printf 'pdflatex format candidates:\\n'
+kpsewhich -all pdflatex.fmt || true
+printf 'TEXFORMATS: %s\\n' "$(kpsewhich -var-value=TEXFORMATS)"
 tex_probe="$(mktemp -d /tmp/topology-tex-version.XXXXXX)"
 printf '%s\n' '\documentclass{article}' '\begin{document}' 'version probe' '\end{document}' > "$tex_probe/version.tex"
 (cd "$tex_probe" && pdflatex -interaction=nonstopmode version.tex > "$tex_probe/version.stdout")
