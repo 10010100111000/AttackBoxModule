@@ -21,6 +21,7 @@ COPY --from=dependencies /app/node_modules/ /app/node_modules/
 COPY --from=dependencies /email/node_modules/ /email/node_modules/
 COPY upstream/web_armaxis/config/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 COPY vendor/bootstrap-5.3.0/bootstrap.bundle.min.js /app/static/bootstrap.bundle.min.js
+COPY scripts/healthcheck.js /healthcheck.js
 COPY flags/web.txt /flag.txt
 
 RUN set -eux; \
@@ -36,5 +37,5 @@ RUN set -eux; \
 
 EXPOSE 1337 8080
 HEALTHCHECK --interval=15s --timeout=5s --start-period=45s --retries=6 \
-  CMD /bin/sh -c 'curl -fsS http://127.0.0.1:1337/ >/dev/null && curl -fsS http://127.0.0.1:8080/ >/dev/null && curl -fsS -u "test:$(cat /email/password.txt)" "http://127.0.0.1:9000/api/v2/messages?limit=1" >/dev/null'
+  CMD /bin/sh -c 'curl -fsS http://127.0.0.1:1337/ >/dev/null && curl -fsS http://127.0.0.1:8080/ >/dev/null && curl -fsS -u "test:$(cat /email/password.txt)" "http://127.0.0.1:9000/api/v2/messages?limit=1" >/dev/null && node /healthcheck.js'
 CMD ["supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]

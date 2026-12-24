@@ -62,6 +62,7 @@ def main() -> None:
     assert "upstream/web_armaxis/email-app/" in dockerfile
     assert "MailHog/releases/download/v1.0.1/MailHog_linux_amd64" in dockerfile
     assert "vendor/bootstrap-5.3.0/bootstrap.bundle.min.js" in dockerfile
+    assert "COPY scripts/healthcheck.js /healthcheck.js" in dockerfile
     assert "/static/bootstrap.bundle.min.js" in dockerfile
     bootstrap = ROOT / "vendor/bootstrap-5.3.0/bootstrap.bundle.min.js"
     assert git_blob_sha(bootstrap.read_bytes()) == "fe19d88aeb7277028a2265b9ed06ab8f1bd29fe1"
