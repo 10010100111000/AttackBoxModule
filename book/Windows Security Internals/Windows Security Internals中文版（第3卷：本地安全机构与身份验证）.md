@@ -7686,7 +7686,7 @@ Windows 提供两种不同的 RDP 安全模式，以减少远程主机上用户�
 
 #### Remote Credential Guard
 
-Remote Credential Guard 使用 Kerberos，并通过 RDP 身份验证重定向虚拟通道（Remote Desktop Protocol: Authentication Redirection，RDPEAR）将用户凭据的使用过程留在发起连接的客户端设备上。远程桌面会话中的应用程序需要访问其他网络服务时，目标主机通过该虚拟通道向客户端转发 Kerberos 身份验证请求；客户端使用本机用户登录会话中的凭据处理请求，再将认证结果返回目标主机。目标主机仍会取得访问目标服务所需的 Kerberos 服务票据，但不会收到用户的 TGT、密码或长期凭据。会话期间，远程主机可以通过该通道代表用户访问其他网络资源，因此 Remote Credential Guard 防止的是凭据材料交付，而不是禁止远程主机在会话期间使用用户身份。
+Remote Credential Guard 使用 Kerberos，并通过 RDP 身份验证重定向虚拟通道（Remote Desktop Protocol: Authentication Redirection，RDPEAR）将用户凭据的使用过程留在发起连接的客户端设备上。远程桌面会话中的应用程序需要访问其他网络服务时，目标主机通过该虚拟通道向客户端转发 Kerberos 身份验证请求；客户端使用本地持有的用户凭据处理请求，再将认证结果返回目标主机。目标主机仍会取得访问目标服务所需的 Kerberos 服务票据，但不会收到用户的 TGT、密码或长期凭据。会话期间，远程主机可以通过该通道代表用户访问其他网络资源，因此 Remote Credential Guard 防止的是凭据材料交付，而不是禁止远程主机在会话期间使用用户身份。
 
 这与普通 CredSSP 委派不同：远程主机并没有得到可以在会话结束后继续使用的用户凭据。客户端断开连接后，远程主机不能再通过该通道请求新的 Kerberos 票据。已经建立的会话和资源连接仍有各自的生命周期，不能把断开 RDP 连接理解为远程服务器上的所有访问状态都立即消失。
 
