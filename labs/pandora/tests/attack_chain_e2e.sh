@@ -226,6 +226,8 @@ ssh "${ssh_filemanager_opts[@]}" matt@127.0.0.1 \
   'test "$(id -un)" = matt; grep -E "^(NoNewPrivs|Seccomp):" /proc/self/status; cat /home/matt/user.txt' > "$tmp/filemanager-ssh"
 awk '$1=="NoNewPrivs:" && $2=="0" {found=1} END {exit !found}' "$tmp/filemanager-ssh"
 grep -Fq 'TTP{pandora_matt_742_3f9d0a6c7b2e1d85}' "$tmp/filemanager-ssh"
+# Install the shared inert tar-verifier fixture through this route's own Matt SSH session.
+ssh "${ssh_filemanager_opts[@]}" matt@127.0.0.1 'test ! -e /home/matt/filemanager-bin/tar'
 ssh "${ssh_filemanager_opts[@]}" matt@127.0.0.1 \
   "mkdir -p /home/matt/filemanager-bin && printf '%s' '$fake_tar' | base64 -d > /home/matt/filemanager-bin/tar && chmod 0755 /home/matt/filemanager-bin/tar && PATH=/home/matt/filemanager-bin:/usr/bin:/bin /usr/bin/pandora_backup" > "$tmp/filemanager-backup"
 grep -Fq 'Backup successful!' "$tmp/filemanager-backup"
