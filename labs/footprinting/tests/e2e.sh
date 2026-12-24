@@ -187,6 +187,10 @@ if ! grep -Eqi 'IPMI|Version: 2\.0' <<<"$ipmi_scan"; then
   exit 1
 fi
 echo "PASS IPMI: UDP/623 service and IPMI 2.0 identification"
+ipmi_ciphers="$(timeout 15s zipmi -H "$HOST" scan ciphers 2>&1)"
+grep -Eq '^[[:space:]]*3:[[:space:]]*sha1/sha1-96/aes-cbc-128' <<<"$ipmi_ciphers"
+grep -Eq '^[[:space:]]*6:[[:space:]]*md5/none/none' <<<"$ipmi_ciphers"
+echo "PASS IPMI: advertised Suite 3 and Suite 6 algorithms"
 
 timeout 30s zipmi --json -H "$HOST" -U admin scan rakp >"$tmp/ipmi-rakp.json"
 python3 - "$tmp/ipmi-rakp.json" "$tmp/ipmi-rakp.hash" <<'PY'
@@ -216,13 +220,13 @@ ipmi_password="$(head -n 1 "$tmp/ipmi-cracked.txt")"
 test "$ipmi_password" = "trinity"
 echo "PASS IPMI: Hashcat mode 50 offline password recovery"
 
-if ipmitool -N 1 -R 0 -I lanplus -C 3 -H "$HOST" -U admin -P deliberately-wrong mc info >"$tmp/ipmi-wrong-password.log" 2>&1; then
+if timeout 15s ipmitool -N 1 -R 0 -I lanplus -C 3 -H "$HOST" -U admin -P deliberately-wrong mc info >"$tmp/ipmi-wrong-password.log" 2>&1; then
   echo "IPMI cipher suite 3 unexpectedly accepted the wrong password." >&2
   exit 1
 fi
-ipmi_info="$(ipmitool -N 2 -R 0 -I lanplus -C 3 -H "$HOST" -U admin -P "$ipmi_password" mc info)"
+ipmi_info="$(timeout 15s ipmitool -N 2 -R 0 -I lanplus -C 3 -H "$HOST" -U admin -P "$ipmi_password" mc info)"
 grep -Fq 'IPMI Version : 2.0' <<<"$ipmi_info"
-ipmi_fru="$(ipmitool -N 2 -R 0 -I lanplus -C 3 -H "$HOST" -U admin -P "$ipmi_password" fru print 0)"
+ipmi_fru="$(timeout 15s ipmitool -N 2 -R 0 -I lanplus -C 3 -H "$HOST" -U admin -P "$ipmi_password" fru print 0)"
 grep -Fq "$IPMI_FLAG" <<<"$ipmi_fru"
 echo "PASS IPMI: authenticated cipher suite 3 and FRU asset tag retrieval"
 

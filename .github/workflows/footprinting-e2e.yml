@@ -45,12 +45,14 @@ jobs:
               exit 0
             fi
             if [ "$health_state" = unhealthy ]; then
-              docker logs footprinting-target
+              docker inspect --format '{{json .State.Health}}' footprinting-target || true
+              docker logs footprinting-target || true
               exit 1
             fi
             sleep 2
           done
-          docker logs footprinting-target
+          docker inspect --format '{{json .State.Health}}' footprinting-target || true
+          docker logs footprinting-target || true
           echo "Target did not become healthy." >&2
           exit 1
       - name: Report target resource usage
