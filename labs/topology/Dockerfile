@@ -10,7 +10,7 @@ RUN set -eux; \
             printf '%s\\n' "$output"; return 0; \
           fi; \
         else \
-          if output="$(apt-get update --snapshot "$1" -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 2>&1)" && ! printf '%s\\n' "$output" | grep -Eiq 'failed to fetch|some index files failed|503 service unavailable|connection timed out|temporary failure resolving'; then \
+          if output="$(apt-get update --snapshot "$1" -o Dir::Etc::sourceparts=- -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 2>&1)" && ! printf '%s\\n' "$output" | grep -Eiq 'failed to fetch|some index files failed|503 service unavailable|connection timed out|temporary failure resolving'; then \
             printf '%s\\n' "$output"; return 0; \
           fi; \
         fi; \
@@ -22,9 +22,14 @@ RUN set -eux; \
     }; \
     apt_update; \
     apt-get install -y --no-install-recommends -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 ca-certificates; \
-    sed -i 's/^deb /deb [snapshot=yes] /' /etc/apt/sources.list; \
+    printf '%s\n' \
+      'deb [snapshot=yes] http://archive.ubuntu.com/ubuntu focal main restricted universe multiverse' \
+      'deb [snapshot=yes] http://archive.ubuntu.com/ubuntu focal-updates main restricted universe multiverse' \
+      'deb [snapshot=yes] http://archive.ubuntu.com/ubuntu focal-backports main restricted universe multiverse' \
+      'deb [snapshot=yes] http://security.ubuntu.com/ubuntu focal-security main restricted universe multiverse' \
+      > /etc/apt/sources.list; \
     apt_update 20230610T000000Z; \
-    apt-get --snapshot 20230610T000000Z install -y --no-install-recommends -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
+    apt-get --snapshot 20230610T000000Z install -y --no-install-recommends -o Dir::Etc::sourceparts=- -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
       apache2 \
       libapache2-mod-php \
       php-cli \
