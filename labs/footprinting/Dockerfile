@@ -44,7 +44,9 @@ RUN apt-get update \
  && printf '%s\n' \
     'postfix postfix/mailname string northstar.ttp' \
     'postfix postfix/main_mailer_type select Internet Site' | debconf-set-selections \
- && apt-get install -y --no-install-recommends bind9 bind9-utils openssh-server vsftpd samba rsync tftpd-hpa snmpd supervisor procps bash ca-certificates postfix dovecot-imapd dovecot-pop3d mariadb-server openbsd-inetd rsh-redone-server rpcbind nfs-common openipmi ipmitool python3 \
+ && apt-get install -y --no-install-recommends bind9 bind9-utils openssh-server vsftpd samba rsync tftpd-hpa snmpd supervisor procps bash ca-certificates postfix dovecot-imapd dovecot-pop3d mariadb-server openbsd-inetd rsh-server rpcbind nfs-common openipmi ipmitool python3 \
+ && test -x /usr/sbin/in.rexecd \ 
+ && test -x /usr/sbin/in.rlogind \ 
  && test -x /usr/sbin/in.rshd \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --create-home --shell /bin/bash test \
@@ -85,6 +87,6 @@ COPY scripts/entrypoint.sh /usr/local/bin/footprinting-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/footprinting-healthcheck
 RUN chmod 0755 /usr/local/bin/start-nfs-and-footprinting /usr/local/bin/start-all-footprinting /usr/local/bin/footprinting-start-ipmi /usr/local/bin/footprinting-build-ipmi-fru \
  && chmod 0700 /usr/local/bin/footprinting-start-mariadb /usr/local/bin/footprinting-entrypoint /usr/local/bin/footprinting-healthcheck
-EXPOSE 111 111/udp 2049 2049/udp 21 22 25 53/tcp 53/udp 69/udp 110 139 143 3306 445 514 623/udp 873 161/udp
+EXPOSE 111 111/udp 2049 2049/udp 21 22 25 53/tcp 53/udp 69/udp 110 139 143 3306 445 512 513 514 623/udp 873 161/udp
 HEALTHCHECK --interval=20s --timeout=15s --start-period=35s --retries=3 CMD ["/usr/local/bin/footprinting-healthcheck"]
 ENTRYPOINT ["/usr/local/bin/start-all-footprinting"]

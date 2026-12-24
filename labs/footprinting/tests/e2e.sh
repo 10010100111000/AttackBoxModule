@@ -493,8 +493,49 @@ if mariadb --connect-timeout=3 -h "$HOST" -u finance_ro -p"$MYSQL_PASS" -D finan
 fi
 echo "PASS MariaDB: recovered account reads private archive and cannot write"
 
+r_services_scan="$(nmap -Pn -n -sV --version-light -p 512,513,514 "$HOST")"
+printf '%s\n' "$r_services_scan"
+for port in 512 513 514; do
+  grep -Eq "^[[:space:]]*$port/tcp[[:space:]]+open" <<<"$r_services_scan"
+done
+echo "PASS R-Services: rexec, rlogin and rsh ports are reachable"
+
 rsh_output="$(rsh-redone-rsh -l support "$HOST" 'cat rsh-note.txt')"
 grep -Fxq "RSH trust marker: $RSH_FLAG" <<<"$rsh_output"
 echo "PASS RSH: .rhosts trust and remote command execution"
+
+rlogin_output="$(printf 'cat rsh-note.txt\nexit\n' | timeout 12s script -q -e -c "rsh-redone-rlogin -l support $HOST" /dev/null 2>&1 || true)"
+if ! grep -Fq "RSH trust marker: $RSH_FLAG" <<<"$rlogin_output"; then
+  printf 'Rlogin did not establish the expected trusted session:\n%s\n' "$rlogin_output" >&2
+  exit 1
+fi
+echo "PASS Rlogin: .rhosts trust and interactive remote login"
+
+python3 - "$HOST" <<'PY'
+import socket
+import sys
+
+host = sys.argv[1]
+payload = b"0\0support\0definitely-wrong-password\0id\0"
+with socket.create_connection((host, 512), timeout=4) as client:
+    client.settimeout(4)
+    client.sendall(payload)
+    client.shutdown(socket.SHUT_WR)
+    chunks = []
+    while True:
+        try:
+            part = client.recv(4096)
+        except socket.timeout:
+            break
+        if not part:
+            break
+        chunks.append(part)
+response = b"".join(chunks)
+if response and response[0] == 0:
+    print("Rexec unexpectedly accepted an invalid password.", file=sys.stderr)
+    print(response[1:].decode("utf-8", "replace"), file=sys.stderr)
+    raise SystemExit(1)
+print("PASS Rexec: password authentication rejects invalid credentials")
+PY
 
 echo "FOOTPRINTING_CORE_SERVICE_E2E=PASS"
