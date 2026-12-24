@@ -6199,6 +6199,13 @@ Windows 的入站 Kerberos 服务认证通常需要 PAC Validation。Network Tic
 
 若 `NETLOGON_TICKET_LOGON_INFO.RequestOptions.KerberosOptions.SkipPacSignatures` 未设置，KDC 会验证解密票据中**实际存在的全部签名**：
 
+- `Ticket Signature`：检查最终 `EncTicketPart` 的完整性。
+- `Extended KDC Signature`：检查整个 PAC 的 KDC 完整性签名。
+- `Server Signature`：检查 PAC 与保护票据加密部分的密钥之间的绑定；普通票据使用服务账户密钥，U2U 使用验证方 TGT 会话密钥。
+- `KDC Signature`：检查对 `Server Signature` 的 KDC countersignature。
+
+这些签名并非每张票据都必须同时存在；KDC 验证的是该 PAC / 票据实际携带、且适用于当前票据类型的签名。
+
 `NETLOGON_TICKET_LOGON_INFO` 还包含 `AdditionalTicket`。普通服务票据通常不需要额外票据；但对于 U2U 服务票据，`AdditionalTicket` **必须提供用于产生服务票据会话密钥的 TGT**。KDC 会先解密该 TGT，取得会话密钥，再用它解密 U2U 服务票据。这正是 U2U 的 PAC Server Signature 不能简单按普通服务账户长期密钥验证的原因。参见 [MS-NRPC：NETLOGON_TICKET_LOGON_INFO](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrpc/e1c68d5c-e6c6-4593-8da8-54be559c90f8)、[MS-KILE：Key Distribution Center Processes Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/5445bcc9-1232-42d3-9f66-99f40463a92c) 和 [MS-APDS：KERB_VERIFY_PAC_REQUEST](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/c283e05d-a611-4166-a1e6-d4e55ef68ce2)。
 
 **兼容性与强制模式。** MS-NRPC 定义了旧 DC 不认识 Network Ticket Logon 请求时的协议回退条件：若信任链上的 DC 返回 `STATUS_INVALID_INFO_CLASS` 或 `RPC_NT_BAD_STUB_DATA`，客户端可以转用旧式 PAC form。Windows 产品行为则取决于部署阶段：Compatibility mode 允许回退到旧请求；Enforced mode 不允许该回退，无法完成新流程时会拒绝认证。2025 年 1 月起的更新默认进入 Enforced mode，但此前显式配置的注册表值仍可能覆盖默认行为；2025 年 4 月起的更新移除了 `PacSignatureValidationLevel` 与 `CrossDomainFilteringLevel` 兼容模式开关，不再支持 Compatibility mode。Security-Kerberos 事件 23 在允许回退时表现为 Warning，在强制模式拒绝回退时表现为 Error。跨域信任链上的 DC 必须全部更新，否则可能出现 PAC Validation 或跨域筛选失败。
