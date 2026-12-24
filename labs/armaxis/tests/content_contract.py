@@ -70,7 +70,7 @@ def main() -> None:
     assert "admin@armaxis\\.htb/admin@armaxis.ttp" in dockerfile
     assert "test@email\\.htb/test@armaxis.ttp" in dockerfile
     assert EXPECTED_FLAG in challenge
-    assert "chmod 0500 /flag.txt" in dockerfile
+    assert "chmod 0400 /flag.txt" in dockerfile
 
     print(f"PASS: {len(SOURCE_BLOBS)} upstream Git blobs unchanged; Flag and Docker adaptation contract valid.")
 

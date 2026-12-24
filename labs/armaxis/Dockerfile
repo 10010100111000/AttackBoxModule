@@ -29,7 +29,7 @@ RUN set -eux; \
     sed -i 's/test@email\.htb/test@armaxis.ttp/g' /email/routes/index.js /email/views/home.html; \
     sed -i 's#https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js#/static/bootstrap.bundle.min.js#g' /app/views/layout.html; \
     mkdir -p /var/mail; \
-    chmod 0500 /flag.txt; \
+    chmod 0400 /flag.txt; \
     chown root:root /flag.txt; \
     chmod 0755 /usr/local/bin/armaxis-entrypoint
 EXPOSE 1337 8080
