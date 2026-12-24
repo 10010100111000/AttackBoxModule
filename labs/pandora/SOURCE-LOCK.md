@@ -141,7 +141,17 @@
 | User / Root | 原版 User 位于 /home/matt；pandora_backup root-owned SUID，调用 PATH 中 tar | flags/user.txt、flags/root.txt、pandora_backup.c、Dockerfile | 外部 Matt SSH 读取 User；PATH fake tar 从 Root 上下文输出 Root Flag | 实现已映射；修正后完整 E2E 待本轮 CI |
 | Flag / Challenge | 原机 User/Root；Web 为明确教学扩展 | Manifest、seed.sql、Challenge 两份正文 | flag_consistency.py、challenge_contract_check.py、玩家路径 E2E | 当前静态契约已更新；本轮 CI 重新校验 |
 
-**当前 G3.5 结论：PASS，允许启动修正后的 E2E。** 原版主链已由多个独立公开 HTB 复盘和厂商版本化 CVE 索引交叉确认；当前实现映射为 admin Session forgery -> File Manager upload -> Matt SSH -> SUID PATH。profile 1 是对“Matt 非管理员”事实的明确适配，不声称精确还原未知的原机 profile ID。正式运行验证由本轮修正后的 Pandora foundation workflow 执行；旧 CI #178 不再作为当前攻击链通过证据。
+**G3.5 复盘结论：原版主链与实现设计已对齐，但完整 E2E 尚未通过。** 原版主链由多个公开 HTB 复盘和厂商版本化 CVE 索引交叉确认；当前实现设计映射为 admin Session forgery -> File Manager upload -> Matt SSH -> SUID PATH。profile 1 是对“Matt 非管理员”事实的明确适配，不声称精确还原未知的原机 profile ID。
+
+### CI #179 结果（2026-12-24）
+
+- Run: https://github.com/10010100111000/AttackBoxModule/actions/runs/51522131435
+- Commit: `b75790e8df05a85a961d9651e80698a5cf37598c`
+- Docker 镜像构建、服务启动、组件版本检查与 foundation smoke 已进入通过阶段；失败发生在旧版 `attack_chain_e2e.sh`。
+- 日志停在 `[4/7] original File Manager form upload and PHP execution`。该脚本仍用 Matt 的 Session 访问 File Manager；本轮已把 Matt 改为非管理员，因此旧测试的身份前提已经失效。这是本次失败的直接断点。
+- `/usr/bin/phantomjs: not found` 是容器日志中同时出现的 Pandora 图表/报表运行时告警；由于流程在旧 E2E 阶段已退出，浏览器验收步骤没有执行，现有证据不足以把 PhantomJS 缺失判定为 CI 的直接失败原因。
+- 当前 browser_acceptance.py 仍是旧版默认登录测试；不能把它描述为已完成默认凭据拒绝和 SQLi 管理员会话验证。
+- 因此 CI #179 不构成修正后主链验收。下一步必须先更新 E2E：单独验证 Matt Session 无 File Manager 上传权限，再通过原版 CVE-2021-32099 UNION 会话伪造取得管理员权限，随后通过原版 File Manager 上传获得 Matt Web 执行上下文。旧 Events RCE 路径不得再作为主链。
 
 ## 官方发行包差异与当前选择
 
