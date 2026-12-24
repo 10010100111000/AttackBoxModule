@@ -35,6 +35,7 @@ jobs:
             -w /workspace \
             ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09 \
             bash labs/cctv/scripts/vendor-upstream.sh
+          sudo chown -R "$(id -u):$(id -g)" labs/cctv/vendor
 
       - name: Commit the vendor bundle to the same branch
         run: |
