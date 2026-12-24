@@ -4156,7 +4156,7 @@ LSA 登录会话具有引用生命周期。身份验证包在适用登录过程�
 
 对于属于 Administrators 等管理组、且适用管理员批准模式的账户，交互式登录在启用 UAC 的情况下通常会产生一对关联的令牌：完整管理员令牌和经过筛选的标准用户令牌。筛选令牌会移除或禁用部分管理组与特权；完整令牌保留相应的管理能力。两者通过 LinkedToken 关系关联，但并不因此共享同一个 Authentication ID：这对令牌可分别引用不同的登录会话 LUID。初始桌面通常使用筛选令牌，用户同意提升后，获准启动的进程才使用完整令牌。这也解释了为什么代码清单 12-2 中同一个账户可能出现两个关联的登录会话。是否拆分取决于账户类型、登录路径和 UAC 策略，不能仅凭账户名称判断。
 
-可以通过调整系统的 UAC 设置禁用令牌拆分。对于内置的 *Administrator* 账户，默认也不会执行令牌拆分。该账户在安装 Windows 时创建，其 SID 的最后一个 RID 固定为 500。LSA 会检查用户 SID 的最后一个 RID；如果值为 500，就会识别出这是内置 Administrator 账户，并跳过令牌拆分。
+可以通过调整系统的 UAC 设置禁用令牌拆分。内置 *Administrator* 账户的 SID 最后一个 RID 固定为 500；在默认策略下，该账户不启用 Admin Approval Mode，因此使用完整管理员令牌，不创建 UAC 受限令牌与完整令牌的关联对。此行为由策略“User Account Control: Admin Approval Mode for the built-in Administrator account”控制，对应注册表值 `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\FilterAdministratorToken`：默认值 `0` 表示禁用，设为 `1` 后，内置 Administrator 也进入 Admin Approval Mode，按 UAC 规则使用受限令牌并在获准提升时使用完整令牌。因此，RID 500 只标识内置账户，不能单独作为“必定跳过令牌拆分”的判断条件。参考：[Microsoft：User Account Control settings and configuration](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/settings-and-configuration)、[MS-GPSB：FilterAdministratorToken](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpsb/7c705718-f58e-4886-8057-37c8fd9aede1)。
 
 ### 从 PowerShell 中使用 LsaLogonUser API
 
