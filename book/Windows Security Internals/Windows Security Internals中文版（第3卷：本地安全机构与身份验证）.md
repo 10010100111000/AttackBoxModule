@@ -3884,6 +3884,10 @@ Windows NT 最初引入了一项称为安全注意序列（Secure Attention Sequ
 
 API 还会返回多个彼此独立的结果：身份验证包定义的 `ProfileBuffer` 及其长度、唯一标识登录会话的 `LogonId`、新建的用户令牌句柄、主令牌对应的进程配额，以及用于解释账户限制失败原因的 `SubStatus`。例如，外层返回 `STATUS_ACCOUNT_RESTRICTION` 时，`SubStatus` 可能进一步指出登录时间受限、工作站限制、密码过期或账户已禁用。不能把 `NTSTATUS` 与 `SubStatus` 当成同一个错误码：前者说明 API 调用是否成功，后者在特定账户限制失败时提供更具体的原因。返回的 `ProfileBuffer` 内容由身份验证包决定，并通过 LSA 返回给调用者；调用者使用完毕后必须调用 `LsaFreeReturnBuffer` 释放；令牌句柄则使用 `CloseHandle` 关闭。参见 [Microsoft：LsaLogonUser](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-lsalogonuser)。
 
+![LsaLogonUser：身份验证包与 LSA 的职责边界](./image/diagrams/lsalogonuser-boundary.svg)
+
+*补充示意图：身份验证包负责按自身协议验证凭据、建立登录会话并返回令牌所需信息；LSA 负责分派请求、结合本机策略构造访问令牌并返回调用结果。*
+
 API 使用*登录类型（Logon Type）*区分不同的身份验证场景。表 12-1 列出了应用程序最常使用的登录类型。
 
 | 登录类型 | 描述 |
