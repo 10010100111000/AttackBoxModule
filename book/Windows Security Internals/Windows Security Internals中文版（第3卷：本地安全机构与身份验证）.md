@@ -4042,13 +4042,13 @@ LogonId           UserName                     LogonType          SessionId
 
 本例中同一个用户对应两个登录会话，与示例所展示的 UAC 登录及令牌拆分行为有关。第 4 章已介绍过 UAC；后面的令牌创建部分将结合此处输出进一步解释相关登录会话与令牌之间的关系。
 
-输出同时包含 `LogonId` 与 `SessionId`。前者是认证会话的 LUID，后者表示与该登录会话记录关联的 Windows 会话编号。两者分别描述身份验证上下文和会话环境，不存在固定的一一对应关系。例如，同一交互式 Windows 会话可以包含普通用户、DWM 及其他系统组件的不同登录会话；访问令牌也具有自己的 Session ID。
+输出中的 `LogonId` 是标识 LSA 登录会话的 LUID；`SessionId` 则是与该登录会话记录关联的 Terminal Services 会话编号。它们描述不同层次：一个 Windows 交互会话可以包含用户、DWM、UMFD 等多个 LSA 登录会话。访问令牌也有独立的 `TokenSessionId` 信息；通常它与创建该令牌时的终端会话一致，但具有 `SeTcbPrivilege` 且满足系统检查的调用者可以通过 `SetTokenInformation(TokenSessionId)` 修改令牌的会话编号。因此，不能把 `AuthenticationId` 与 `SessionId` 当成同一个标识，也不能认为它们之间存在不可改变的一一映射。参见 [Microsoft：SECURITY_LOGON_SESSION_DATA](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/ns-ntsecapi-security_logon_session_data) 和 [TOKEN_INFORMATION_CLASS](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ne-winnt-token_information_class)。
 
 ![Logon ID、Token ID 与 Session ID](./image/diagrams/logon-id-session-id.svg)
 
 *补充示意图：示意同一交互会话中多个登录安全上下文，以及多个令牌可引用同一登录会话。编号仅用于区分关系。*
 
-LSA 登录会话信息包含与其关联的 Windows 会话编号，而不意味着所有引用该登录会话的令牌都必须处在同一个交互环境中。代码清单 12-3 使用 `Get-NtConsoleSession` 查看 Windows 会话信息。
+`Get-NtLogonSession` 显示的是 LSA 登录会话记录中的 `Session` 字段；`Get-NtConsoleSession` 则查询 Windows Terminal Services 会话本身。前者回答“这个登录上下文关联哪个 Windows 会话”，后者回答“系统有哪些控制台或远程交互会话，以及它们当前处于什么状态”。代码清单 12-3 使用 `Get-NtConsoleSession` 查看 Windows 会话信息。
 
 ~~~
 PS> Get-NtConsoleSession
@@ -4073,7 +4073,13 @@ SessionId UserName      SessionName            State
 
 图 12-4：控制台会话与登录会话
 
-可以看到，控制台会话 0 包含服务登录会话，例如 Local System、Network Service 和 Local Service。Local System 登录会话也用于在控制台会话 2 中运行的 LogonUI 进程。右下方的控制台会话 1 则包含同一用户的两个登录会话：一个对应 UAC 管理员令牌，另一个对应经过筛选的非管理员令牌。
+可以看到，控制台会话 0 包含服务登录会话，例如 Local System、Network Service 和 Local Service。Local System 登录会话也用于在控制台会话 2 中运行的 LogonUI 进程。右下方的控制台会话 1 则包含同一用户的两个登录会话：一个对应 UAC 管理员完整令牌，另一个对应经过筛选的令牌。两个登录会话各有自己的 LUID；这不意味着创建了两个 Windows Terminal Services 会话。
+
+##### 登录会话的引用生命周期
+
+登录会话不是简单地与某个进程或桌面窗口同生共死。身份验证成功后，身份验证包建立登录会话，并向 LSA 返回创建访问令牌所需的信息；令牌中的 `AuthenticationId` 保存该登录会话的 LUID。创建令牌时，登录会话的引用计数增加；复制令牌、为进程创建主令牌、生成模拟令牌等操作也会增加相应引用。令牌及其副本不再使用并被释放后，引用计数才会递减；当计数归零时，LSA 才删除该登录会话。
+
+因此，关闭某个进程或关闭一个令牌句柄，并不必然意味着登录会话立即消失：只要另一个进程、线程或令牌副本仍然引用该登录上下文，登录会话就可能继续存在。反过来，身份验证失败时，身份验证包不应留下一个未清理的登录会话；若它必须先建立会话才能完成后续验证，则验证失败时必须删除该会话。参见 [Microsoft：LSA Logon Sessions](https://learn.microsoft.com/en-us/windows/win32/secauthn/lsa-logon-sessions)。
 
 #### 网络凭据
 
@@ -4321,7 +4327,7 @@ MINERAL\alice S-1-5-21-1195776225-522706947-2538775957-1110
 
 ### 服务登录类型
 
-服务控制管理器（Service Control Manager，SCM）为使用账户运行的服务建立服务登录，并以相应的令牌启动进程。普通本地或域账户要以服务身份登录，必须具有 `SeServiceLogonRight`（作为服务登录）；如果该账户也适用 `SeDenyServiceLogonRight`，拒绝优先。这两项决定账户能否以服务身份登录，不决定服务进程启动后能访问哪些资源。参见 Microsoft 的[作为服务登录](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/log-on-as-a-service)。
+服务控制管理器（Service Control Manager，SCM）负责读取服务配置，并在启动服务时使用配置的账户执行服务登录。登录成功后，系统取得相应访问令牌，并将其用于服务进程；该令牌决定服务访问文件、注册表、命名管道等受保护对象时所代表的主体。服务可以独占一个进程，也可以与其他服务托管在共享进程中，因此“一个服务”与“一个进程”并不总是一一对应。普通本地或域账户要以服务身份登录，必须具有 `SeServiceLogonRight`（作为服务登录）；如果该账户也适用 `SeDenyServiceLogonRight`，拒绝优先。这两项决定账户能否完成服务登录，不决定服务进程启动后能访问哪些资源。服务还必须获得资源 ACL、组成员资格及令牌特权所需的授权。参见 Microsoft 的[服务用户账户](https://learn.microsoft.com/en-us/windows/win32/services/service-user-accounts)和[作为服务登录](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/log-on-as-a-service)。
 
 然而，LSA 还支持若干预定义的服务或服务相关安全主体。其中，LocalSystem、LocalService 和 NetworkService 是 Windows 内置服务账户；IUSR 则是 IIS 匿名身份验证使用的内置安全主体。它们具有固定的众所周知 SID，不应将它们都视为普通 SAM 用户账户。表 12-6 列出本节要讨论的四个主体。通过指定域名为 `NT AUTHORITY`、选择服务登录类型及相应用户名，可以在具备所需权限的条件下请求创建相应令牌。
 
@@ -4340,17 +4346,29 @@ MINERAL\alice S-1-5-21-1195776225-522706947-2538775957-1110
 
 Windows 还支持虚拟服务账户（Virtual Service Account），名称通常为 `NT SERVICE\<ServiceName>`。它是系统自动管理的本地登录身份，与 `LocalService`、`NetworkService` 这类可由多个服务共用的预定义账户不同。管理员无须为虚拟账户分配或维护密码。
 
-虚拟服务账户的主要安全价值是为服务提供独立的身份边界。管理员可以在文件、注册表、命名对象等资源的 ACL 中授予 `NT SERVICE\<ServiceName>` 对应服务 SID 所需的最小权限，而不必把多个服务都加入同一个宽泛的本地用户组。要注意，服务 SID 能否形成有效隔离，取决于服务进程令牌实际包含哪些服务 SID，以及服务是否配置了适当的 SID 类型和受限模式；多个服务若共享进程或令牌，不能仅凭服务名称不同就假设它们已彼此隔离。服务 SID 的存在也不意味着服务进程自动获得额外权限，实际访问仍取决于令牌中的 SID 及其属性、受限 SID 检查和资源 DACL。
+虚拟服务账户的主要安全价值是为服务提供独立的本地登录身份。管理员可以在文件、注册表、命名对象等资源的 ACL 中授予 `NT SERVICE\<ServiceName>` 对应 SID 所需的最小权限，而不必把多个服务都加入同一个宽泛的本地用户组。需要区分两件事：虚拟服务账户是服务的登录账户；服务 SID 类型则决定 SCM 是否把该服务 SID 作为附加组加入服务进程令牌，以及是否将它放入受限 SID 列表。即使服务以 LocalSystem、NetworkService 或域账户登录，SCM 也可以将该服务自己的 SID 加入进程令牌。服务 SID 的存在不意味着服务进程自动获得额外权限，实际访问仍取决于令牌中的 SID 及其属性、受限 SID 检查和资源 DACL。
 
-虚拟服务账户回答的是「以哪个身份登录」；服务 SID 回答的是「怎样在令牌和资源 ACL 中标识某个服务」。即使服务以普通本地账户或域账户登录，SCM 也可以按配置把该服务的 SID 加入进程令牌。设为 `SERVICE_SID_TYPE_RESTRICTED` 时，服务 SID 会同时进入令牌的受限 SID 列表；访问检查因此执行两次：一次使用令牌中正常启用的用户和组 SID，另一次使用受限 SID 列表，两次都必须允许请求的访问权。SCM 还会把 World SID、服务登录 SID 和写入受限 SID（`S-1-5-33`）加入受限 SID 列表；其中写入受限 SID 专门参与写入访问检查，不能把它与整个受限 SID 列表的双重检查混为一谈。若多个服务托管在同一进程中，只要其中一个服务配置为 `SERVICE_SID_TYPE_RESTRICTED`，同一进程中的其他服务也必须采用该类型。仅凭账户名称，不能判断令牌是否受限。参见 [Microsoft：SERVICE_SID_INFO](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_sid_info) 和 [Microsoft：Restricted Tokens](https://learn.microsoft.com/en-us/windows/win32/secauthz/restricted-tokens)。
+虚拟服务账户回答的是「以哪个身份登录」；服务 SID 类型回答的是「SCM 如何把服务身份加入进程令牌」。`SERVICE_SID_TYPE_NONE` 表示不向进程令牌添加该服务 SID；`SERVICE_SID_TYPE_UNRESTRICTED` 将服务 SID 作为启用的组 SID 加入进程令牌，使资源 ACL 可以单独授权该服务；`SERVICE_SID_TYPE_RESTRICTED` 则包含 Unrestricted 的行为，并把该服务 SID 额外加入令牌的 Restricted SID 列表。
+
+| 服务 SID 类型 | 令牌中的处理方式 | 安全效果 |
+| --- | --- | --- |
+| `SERVICE_SID_TYPE_NONE` | 不添加服务 SID | 兼容性模式；无法仅凭该服务 SID 对服务资源进行独立授权。 |
+| `SERVICE_SID_TYPE_UNRESTRICTED` | 将服务 SID 作为启用的组 SID 加入进程令牌 | 资源 DACL 可以允许或拒绝该服务 SID；但不会因此对服务进程实施 Restricted SID 双重检查。 |
+| `SERVICE_SID_TYPE_RESTRICTED` | 添加普通服务 SID，并将其加入 Restricted SID 列表 | 在普通 SID 检查之外，还必须通过受限 SID 检查；适合进一步限制服务可访问的资源。 |
+
+在 Restricted 模式下，SCM 还会把 World SID（`S-1-1-0`）、服务登录 SID 和写入受限 SID（`S-1-5-33`）加入 Restricted SID 列表；其中写入受限 SID 用于写入受限访问检查，不能把它与整个 Restricted SID 列表的第二次访问检查混为一谈。SCM 还会在服务进程令牌对象的安全描述符中加入允许服务登录 SID 完全访问该令牌对象的 ACE。服务登录 SID（通常形如 `S-1-5-5-X-Y`）是登录会话相关的 SID，不是服务 SID（`S-1-5-80-...`）。若多个服务托管在同一进程中，只要其中一个服务配置为 `SERVICE_SID_TYPE_RESTRICTED`，同一进程中的其他服务也必须采用该类型。该配置变更要到系统下一次启动时才生效。参见 [Microsoft：SERVICE_SID_INFO](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_sid_info) 和 [Raymond Chen：Windows service SID types](https://devblogs.microsoft.com/oldnewthing/20231004-00/?p=108849)。
 
 虚拟服务账户在本机仍以服务自身的身份访问资源；在加入域的计算机上，它访问网络资源时使用计算机账户的凭据，远端看到的通常是 `DOMAIN\COMPUTER$`。因此，给某个虚拟账户授予本地文件权限，并不会让它在远端也以这个虚拟账户出现。若服务需要独立的域身份访问远程资源，可评估组托管服务账户（gMSA）。
 
-组托管服务账户（gMSA）与虚拟服务账户也不能混为一谈。gMSA 是 Active Directory 中的域账户对象，由域控制器及受授权主机管理其密码更新，适合需要以独立域身份访问网络资源的服务；虚拟服务账户则是本机服务身份，通常借用计算机账户进行网络身份验证。选择哪一种身份，取决于服务需要访问的本地资源、远程资源和隔离边界。
+组托管服务账户（gMSA）与虚拟服务账户也不能混为一谈。gMSA 是 Active Directory 中的域账户对象，可以在多个授权的域成员主机上运行服务，并以同一个域身份访问网络资源。域控制器通过 Key Distribution Service（KDS）和域内 KDS 根密钥计算 gMSA 的托管密码；授权主机通过读取 AD DS 中的 `msDS-ManagedPassword` 获取当前密码材料，Windows 会按配置的周期自动轮换，默认间隔为 30 天。
+
+允许哪些主机取得 gMSA 密码，由 gMSA 对象上的 `msDS-GroupMSAMembership` 安全描述符控制；PowerShell 的 `PrincipalsAllowedToRetrieveManagedPassword` 参数用于配置这一策略。通常将获准的计算机账户加入专用安全组，再把该组指定为允许检索密码的主体。**能检索 gMSA 密码的主机范围**与**服务能否在该主机上以 gMSA 登录**是两个不同的检查：服务仍须满足服务登录权利及服务配置要求；登录成功后，gMSA 的域 SID 和组成员资格才参与本机及远程资源授权。不能把“主机已加入域”或“能够访问 LDAP”误解为它自动有权取得任意 gMSA 的密码。
+
+虚拟服务账户则是本机管理的服务身份，通常借用计算机账户进行网络身份验证。虚拟账户不能像 gMSA 一样作为同一个域主体在多台服务器之间共享；若服务需要在多台主机上使用统一的 Kerberos 服务主体和自动密码管理，gMSA 通常更合适。参见 [Microsoft：Service accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-service-accounts)、[Manage group Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts) 和 [MS-ADTS：msDS-ManagedPassword](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/9cd2fc5e-7305-4fb8-b233-2a60bc3eec68)。
 
 最后，服务身份只是授权决策的一部分。服务仍受 `SeServiceLogonRight`、`SeDenyServiceLogonRight`、服务对象 DACL、服务配置权限、进程令牌中的组和特权，以及服务自身对客户端的模拟行为影响。即使某个服务账户默认包含 `SeImpersonatePrivilege`，也不意味着攻击者仅凭该特权就能直接获得 SYSTEM；还必须存在可被利用的客户端模拟路径、可访问的服务接口及满足系统模拟检查的条件。
 
-参考：[Windows 服务账户与虚拟账户](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-service-accounts)、[服务 SID 类型](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_sid_info)。
+参考：[Windows 服务账户与虚拟账户](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-service-accounts)、[服务 SID 类型](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_sid_info)、[组托管服务账户概述](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts)。
 
 对于这些内置服务身份，调用者无需提供普通用户密码，但这不意味着任何进程只要知道账户名称或 SID 就能取得相应令牌。服务控制管理器通过受保护的服务配置和系统登录路径启动服务；直接通过 LSA 请求这些特殊身份则涉及受信任的 LSA 调用路径及相应权限检查。`SeTcbPrivilege`（Act as part of the operating system）是高度敏感的系统特权，可用于建立受信任的 LSA 登录进程及执行特定受信任登录操作；它不是普通的“服务登录权限”，也不是进程创建 API 的通用要求。`LsaLogonUser` 并非所有调用都要求该特权：Microsoft 文档列出的特定情况包括使用子身份验证包、以特定方式使用 `KERB_S4U_LOGON`，以及传入非空 `LocalGroups` 参数。是否能请求某个内置服务身份，还必须结合调用所使用的 LSA 句柄、认证包及系统对该身份的专门处理判断，不能把 `SeTcbPrivilege` 简化为“防止服务账户在服务之外使用”的唯一安全边界。
 
