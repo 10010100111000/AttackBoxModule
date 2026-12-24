@@ -8329,7 +8329,8 @@ TargetUserName            : alice
 ```
 ❶ PS> function ConvertTo-NtStatusName {
     param(
-        [Parameter(Mandatory)]
+        [AllowNull()]
+        [AllowEmptyString()]
         [string]$HexValue
     )
 
