@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Independent player E2E: Git disclosure -> ImageMagick file read -> SSH -> Binwalk root."""
+# Keep this player isolated from target internals; revalidate it after main-sync changes.
 from __future__ import annotations
 
 import os
