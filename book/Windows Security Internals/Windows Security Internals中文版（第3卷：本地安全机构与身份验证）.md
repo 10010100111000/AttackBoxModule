@@ -7297,7 +7297,7 @@ Update-LsaClientContext和Update-LsaServerContext PowerShell命令使用的SSPI 
 ```
 ❶ PS> $in_buf = New-LsaSecurityBuffer -Type PkgParams -String "AuthParam"
 ❷ PS> $out_buf = New-LsaSecurityBuffer -Type Data -Size 100
-❸ PS> Update-LsaClientContext -Client $client -Token $token -InputBuffer $in_buf
+❸ PS> Update-LsaClientContext -Client $client -Token $token -InputBuffer $in_buf `
 -OutputBuffer $out_buf
 PS> $out_buf.Type
 Extra
@@ -7327,7 +7327,7 @@ PS> ConvertFrom-LsaSecurityBuffer $out_buf | Out-HexDump
 
 
 ```
-PS> $header = New-LsaSecurityBuffer -Type Data -Byte @(0, 1, 3, 4)
+PS> $header = New-LsaSecurityBuffer -Type Data -Byte @(0, 1, 3, 4) `
 -ReadOnlyWithChecksum
 PS> $data = New-LsaSecurityBuffer -Type Data -String "HELLO"
 PS> $sig = Protect-LsaContextMessage -Context $client -Buffer $header, $data
@@ -7337,7 +7337,7 @@ PS> ConvertFrom-LsaSecurityBuffer -Buffer $header | Out-HexDump
 PS> ConvertFrom-LsaSecurityBuffer -Buffer $data | Out-HexDump
 D5 05 4F 40 22 5A 9F F9 49 66
 
-PS> Unprotect-LsaContextMessage -Context $server -Buffer $header, $data
+PS> Unprotect-LsaContextMessage -Context $server -Buffer $header, $data `
 -Signature $sig
 PS> ConvertFrom-LsaSecurityBuffer -Buffer $data -AsString
 HELLO
@@ -7469,7 +7469,7 @@ Windows 通过 Schannel 安全包提供 TLS 实现。应用程序可以使用与
 ```
 PS> $credout = New-LsaCredentialHandle -Package "Schannel" -UseFlag Outbound
 PS> $name = "NotReallyReal.com"
-PS> $client = New-LsaClientContext -CredHandle $credout -Target $name
+PS> $client = New-LsaClientContext -CredHandle $credout -Target $name `
 -RequestAttribute ManualCredValidation
 PS> Format-LsaAuthToken -Token $client.Token
 SChannel Record 0
@@ -7510,7 +7510,7 @@ PS> if ($null -eq $cert) {
 ❷     $cert = New-SelfSignedCertificate -DnsName $name -CertStoreLocation $store
 }
 ❸ PS> $server_cred = Get-LsaSchannelCredential -Certificate $cert
-PS> $credin = New-LsaCredentialHandle -Package "Schannel" -UseFlag Inbound
+PS> $credin = New-LsaCredentialHandle -Package "Schannel" -UseFlag Inbound `
 -Credential $server_cred
 PS> $server = New-LsaServerContext -CredHandle $credin
 ❹ PS> while(!(Test-LsaContext $client) -or !(Test-LsaContext $server)) {
@@ -7571,10 +7571,10 @@ TLS1_2_SERVER AES_256 SHA_384 ECDH_EPHEM
 
 
 ```
-❶ PS> $header = New-LsaSecurityBuffer -Type StreamHeader
+❶ PS> $header = New-LsaSecurityBuffer -Type StreamHeader `
 -Size $client.StreamHeaderSize
 PS> $data = New-LsaSecurityBuffer -Type Data -Byte 0, 1, 2, 3
-PS> $trailer = New-LsaSecurityBuffer -Type StreamTrailer
+PS> $trailer = New-LsaSecurityBuffer -Type StreamTrailer `
 -Size $client.StreamTrailerSize
 PS> $empty = New-LsaSecurityBuffer -Empty
 PS> $bufs = $header, $data, $trailer, $empty
@@ -7828,7 +7828,7 @@ Select-String "^Domain:" -Context 0, 2
 
 
 ```
-PS> $client = New-LsaClientContext -CredHandle $credout
+PS> $client = New-LsaClientContext -CredHandle $credout `
 -RequestAttribute NullSession
 ```
 
@@ -8020,7 +8020,7 @@ Flags: Unicode, Oem, RequestTarget, NTLM, AlwaysSign,...
 最后一个选项，如代码清单 15-22所示，是在创建提供给客户端认证上下文的凭据句柄时指定显式凭据。
 
 ```
-PS> $cred = New-LsaCredentialHandle -Package "Negotiate" -UseFlag Outbound
+PS> $cred = New-LsaCredentialHandle -Package "Negotiate" -UseFlag Outbound `
 -ReadCredential
 UserName: user
 Domain: GRAPHITE
@@ -8453,7 +8453,7 @@ $ErrorActionPreference = "Stop"
     $tcp_client = Get-SocketClient -Socket $socket -Timeout $TimeoutMilliseconds
 
   ❻ $credout = New-LsaCredentialHandle -Package "Schannel" -UseFlag Outbound
-    $client = New-LsaClientContext -CredHandle $credout -Target $Hostname
+    $client = New-LsaClientContext -CredHandle $credout -Target $Hostname `
 -RequestAttribute ManualCredValidation
 
   ❼ while($true) {
