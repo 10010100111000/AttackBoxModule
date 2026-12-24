@@ -3148,11 +3148,31 @@
         "information_disclosure",
         "service_pivot"
       ],
-      "validated_skills": [],
-      "implemented_skills": [],
+      "validated_skills": [
+        "sqli.union",
+        "command_injection.basic-rce",
+        "command_injection.environment-manipulation",
+        "file_upload.unrestricted-upload",
+        "file_upload.content-type-bypass",
+        "information_disclosure.chain-credential",
+        "service_pivot.snmp-enumeration",
+        "service_pivot.ssh-credential",
+        "service_pivot.ssh-tunneling"
+      ],
+      "implemented_skills": [
+        "sqli.union",
+        "command_injection.basic-rce",
+        "command_injection.environment-manipulation",
+        "file_upload.unrestricted-upload",
+        "file_upload.content-type-bypass",
+        "information_disclosure.chain-credential",
+        "service_pivot.snmp-enumeration",
+        "service_pivot.ssh-credential",
+        "service_pivot.ssh-tunneling"
+      ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://0xdf.gitlab.io/2022/05/21/htb-pandora.html",
-      "note": "HTB Pandora; upstream Pandora FMS 7.0NG.742 Console/Server locked. CI #199 passed both original Web RCE routes independently: Matt Events Session -> SSH -> User -> SUID PATH -> Root, and forged admin Session -> original File Manager PHP upload -> Matt SSH -> User -> separate File Manager PATH helper -> Root. The File Manager helper path was asserted absent before installation and created through its own SSH route. Browser, source SHA-256, Docker build, foundation smoke and profile 2 AW/EW/PM checks passed. GHCR image remains unpublished because publication is main-only; branch remains lab/htb-pandora.",
+      "note": "HTB Pandora; upstream Pandora FMS 7.0NG.742 Console/Server locked. CI #199 passed both original Web RCE routes independently: Matt non-admin Events Session -> SSH -> User -> SUID PATH -> Root, and forged admin Session -> original File Manager PHP upload -> Matt Web -> route-specific SSH key -> Matt SSH -> User -> separate File Manager PATH helper -> Root. File Manager helper path was asserted absent before installation and created through its own SSH route. Browser, source SHA-256, Docker build, foundation smoke and profile 2 AW/EW/PM checks passed. GHCR remains unpublished because lab-images publication is main-only; branch remains lab/htb-pandora.",
       "variant_profile": {
         "technology": "Planned: PHP 7.2.34, Apache 2.4.38 with mpm-itk, MySQL 5.7.42, Pandora FMS 7.0NG.742, OpenSSH and Net-SNMP on one Debian 10 target.",
         "initial_discovery": "Map panda.ttp to the target. The public site and SNMP/SSH are discoverable from the initial host; the Pandora FMS console at pandora.panda.ttp is loopback-only and must be discovered after the SSH foothold.",
@@ -3161,7 +3181,7 @@
         "incremental_learning_value": "A monitoring-platform scenario with two independent routes from session SQLi to the same Matt Web execution identity: role-limited Events command execution and administrator-only File Manager upload. Both expose the distinction between Apache mpm-itk execution and a normal SSH session before the SUID PATH escalation.",
         "confidence": "Both original Web RCE routes independently passed Matt SSH -> User -> Root in CI #199. Events route also passed in CI #191 attempt 2, #193, #195 and #197. File Manager route passed through Matt PHP in CI #195 and SSH/User in CI #197 before the independent PATH correction was fully validated in CI #199."
       },
-      "skill_mapping_stage": "source_locked_implementation_in_progress",
+      "skill_mapping_stage": "verified_snmp_sqli_dual_web_rce_file_upload_ssh_pivot_path_hijack_full_chain_ci_passed",
       "e2e_ci_status": "passed",
       "challenge_slugs": [
         "pandora-web",
@@ -3211,7 +3231,11 @@
         "image_bytes": 1269912209,
         "steady_state_memory": "297.8 MiB",
         "pids": 50
-      }
+      },
+      "e2e_ci_workflow": ".github/workflows/pandora-foundation.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51556916910",
+      "e2e_ci_commit": "ef68dbc7f79638ac77ad38a47ac58b38e77bb078",
+      "e2e_ci_type": "dedicated_lab_full_chain"
     },
     {
       "id": "pc",
