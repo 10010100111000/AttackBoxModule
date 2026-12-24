@@ -7640,9 +7640,9 @@ PS> ConvertFrom-LsaSecurityBuffer $data | Out-HexDump
 
 这种实现远程桌面的方法存在几个安全问题。首先，它不对客户端进行验证；这允许任何人连接，然后尝试猜测用户密码或利用LogonUI中的某些漏洞来获取服务器访问权限。其次，为用户界面启动桌面会话是一项相当昂贵的操作；很容易通过向远程桌面服务器发起足够多的连接来耗尽机器资源并导致拒绝服务条件。最后，用户存在凭据被钓鱼的风险，因为他们可能被诱骗连接到恶意远程服务器并提供凭据。
 
-微软对这些问题的解决方案是*网络级身份验证（NLA）*。NLA从Windows Vista开始可用，并且是启用远程桌面连接时使用的默认认证机制。NLA通过将认证集成到远程桌面协议中，并在启动桌面会话之前验证用户具有有效凭据，从而避免了上述问题。这确认了客户端的身份，防止了在认证成功之前进行昂贵的桌面设置操作，并允许用户避免向服务器披露其凭据。
+微软采用*网络级身份验证（Network Level Authentication，NLA）*解决上述问题。NLA 从 Windows Vista 开始提供支持，它将身份验证前置到完整远程交互会话的创建过程之前：客户端先通过 CredSSP 完成认证，服务器确认成功后才继续创建用户桌面。这样可以减少未认证连接触发 LogonUI、桌面和用户会话初始化所造成的资源消耗。NLA 并不意味着服务器看不到用户凭据；在客户端策略允许委派时，CredSSP 会将用户凭据交给目标服务器。
 
-CredSSP 协议实现了 NLA。它首先建立 TLS 加密通道，再在该通道中使用 SPNEGO 协商 Kerberos 或 NTLM，完成用户与目标服务器之间的相互认证，并使用所选 GSS 机制的机密性服务保护随后发送的凭据材料。TLS 在这里提供传输保护；SPNEGO/GSS 负责认证及将凭据保护绑定到该通道。CredSSP 的凭据委派不是 Kerberos 约束委派。图15-3展示了使用NLA连接到远程桌面服务器的概述。
+CredSSP 是 RDP 实现 NLA 时使用的安全协议。它先建立 TLS 通道，但 MS-CSSP 将 TLS 作为加密传输管道，并不依赖 TLS 握手本身完成 CredSSP 的客户端与服务器身份认证。随后，CredSSP 在 TLS 通道中使用 SPNEGO 协商 Kerberos 或 NTLM，建立相互认证的 GSS 安全上下文。双方再通过 `pubKeyAuth` 将 TLS 握手中服务器证书的公钥绑定到该 GSS 上下文；客户端验证服务器返回的绑定响应后，才发送包含用户凭据的 `authInfo`。凭据由 GSS 机密性服务保护，并随 CredSSP 消息一起经 TLS 传输。CredSSP 的凭据委派不是 Kerberos 约束委派。图 15-3 展示了使用 NLA 连接远程桌面服务器的概述。
 
 
 
@@ -7650,19 +7650,33 @@ CredSSP 协议实现了 NLA。它首先建立 TLS 加密通道，再在该通道
 
 图 15-3：使用网络级身份验证的远程桌面连接
 
-首先，用户不是立即建立连接，而是向远程桌面客户端提供其凭据❶。这通常包括他们用于远程服务器的用户名和密码。
+### 补充原理：CredSSP 的协议阶段
 
-客户端随后使用CredSSP包与远程服务器建立连接，并通过TLS保护网络流量❷。服务器设置相应的CredSSP认证上下文以实现此通信。接下来，其CredSSP上下文利用TSSSP包，基于现有的网络认证协议（如NTLM或Kerberos）来验证客户端❸。如果此验证步骤失败，服务器可在创建昂贵的桌面环境之前关闭连接。
+![CredSSP：TLS、SPNEGO 与凭据委派的协议顺序](./image/diagrams/credssp-protocol-sequence.svg)
 
-网络身份验证完成后，服务器似乎就可以直接为用户创建桌面，但远程桌面还需要考虑一个问题：通常，使用 NTLM 或 Kerberos 等协议进行网络身份验证时，服务器上的登录会话只能访问本地资源，因为用户凭据仍然保存在客户端计算机上。这就是第 13 章讨论 NTLM 域网络身份验证时提到的“双跳问题（Double-Hop Problem）”。
+*补充示意图：TLS 提供外层加密通道；SPNEGO 建立底层身份验证上下文；`pubKeyAuth` 将服务器 TLS 公钥绑定到该上下文；`authInfo` 传递受保护的用户凭据。*
 
-如果远程桌面用户仅访问服务器上的本地资源，这种行为是可行的。但使用远程桌面时，用户通常期望能够对网络上的其他机器执行单点登录，以便从该远程桌面会话中继续工作。为解决单点登录问题，客户端的CredSSP上下文将用户的凭据委托给服务器❹。它使用网络认证中协商的会话密钥对这些凭据进行加密。
+CredSSP 的消息封装结构是 `TSRequest`。客户端与服务器先完成 TLS 握手；此时服务器不会请求客户端提供 X.509 证书，客户端在 CredSSP 身份验证阶段尚未证明自己的用户身份。MS-CSSP 将 TLS 作为加密管道，并不依赖 TLS 自身的客户端或服务器身份验证服务。此后交换的 CredSSP 消息都在 TLS 通道内传输。
 
-这里必须明确一个安全边界：**目标服务器就是凭据的预期接收方，能够解密并取得客户端委派的凭据材料**。CredSSP 的 TLS 和 GSS 保护防止第三方在传输途中读取或篡改数据，但不会阻止目标服务器本身读取凭据。服务器获得凭据后，可以代表用户访问其他网络资源；如果目标服务器已被攻陷，攻击者也可能窃取这些凭据并在其他位置重用。因此，CredSSP 不是“服务器看不到密码”的机制，而是将凭据委托给指定服务器的机制。Microsoft 明确指出，CredSSP 会将用户的完整凭据传递给目标服务器，且不具备约束委派的范围限制。
+TLS 通道建立后，双方在 `TSRequest.negoTokens` 中交换 SPNEGO 令牌。SPNEGO 选择 Kerberos 或 NTLM 等 GSS 机制，并在完成相互身份验证后建立双方共享的安全密钥。客户端随后使用该机制的 GSS 机密性服务保护服务器 TLS 证书中的公钥，并将结果放入 `TSRequest.pubKeyAuth`。服务器验证收到的公钥与 TLS 握手所用公钥一致，再返回受保护的绑定响应；客户端验证响应后，才会继续发送凭据。这个阶段把 TLS 通道与 SPNEGO 建立的身份验证上下文绑定起来，避免攻击者仅替换 TLS 连接而把认证过程转接到另一台服务器。
 
-CredSSP 虽然最初是为远程桌面连接设计的，但也可用于其他需要凭据委托的场景。例如，PowerShell 远程处理使用的 Windows 远程管理（WinRM）协议也支持 CredSSP，使远程 PowerShell 会话能够使用客户端委托的凭据访问其他网络系统。
+CredSSP 版本 5 及更高版本使用 32 字节随机 `clientNonce`，并通过 SHA-256 计算公钥绑定值；版本 2 至 4 使用较早的公钥保护方式。Microsoft 将版本 5 视为一次重要的安全改进，并建议协议实现仅支持版本 5 或更高版本。客户端完成服务器绑定验证后，将包含 `TSCredentials` 的 `TSRequest.authInfo` 发送给服务器。该字段由协商出的 GSS 机制加密，整个消息同时受到 TLS 通道保护。这里的双层保护针对凭据委派数据；不能据此推断后续所有 RDP 应用数据都再次经过 Kerberos 或 NTLM 加密。
 
-因此，只应对可信且经过管理的目标服务器启用 CredSSP，并通过组策略限制允许接收委派凭据的服务器范围。若任务只需要远程管理而不需要将可重用凭据交给目标主机，应优先评估 Remote Credential Guard 或 Restricted Admin 等模式；它们的能力和兼容性并不相同，不能视为 CredSSP 的简单别名。相关协议边界见 [MS-CSSP：Introduction](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/e59164fc-93c5-4c01-b43f-47fcaa7de4c7)、[MS-CSSP：Security Considerations for Implementers](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/57c0f867-a053-4c11-b47f-dff91c647405) 和 [Microsoft：Credential Security Support Provider](https://learn.microsoft.com/en-us/windows/win32/secauthn/credential-security-support-provider)。接下来，我们讨论其他尚未涉及的身份验证机制。
+用户在 RDP 客户端提供凭据❶，通常是用于登录远程服务器的用户名和密码，也可以是受支持的智能卡凭据。CredSSP 不会在 TLS 握手一开始就发送这些凭据；它先完成 SPNEGO 身份验证和 TLS 公钥绑定，客户端确认对端身份后才发送 `authInfo`。
+
+客户端随后使用 CredSSP 安全支持提供程序与远程服务器执行上述消息交换❷。服务器端 CredSSP 组件处理收到的令牌，并由 SPNEGO 选择的 Kerberos 或 NTLM 机制完成底层身份验证❸。如果认证或公钥绑定失败，客户端不会继续委派用户凭据，服务器也可以在创建远程桌面会话之前终止连接。
+
+网络身份验证完成后，远程桌面还需要解决后续访问其他网络资源的问题。普通 NTLM 或 Kerberos 网络登录会在服务器上建立代表用户的登录会话，但认证本身不会自动把用户的可重用凭据交给该服务器用于下一次出站认证。服务器可以依据本地访问令牌访问自身资源；当会话中的应用再以用户身份访问第三台计算机时，如果没有配置适用的凭据委派机制，第二跳就会失败。这就是第 13 章讨论的“双跳问题（Double-Hop Problem）”。Kerberos 委派是解决这一问题的另一种机制，其票据委派规则与 CredSSP 的完整凭据委派不同。
+
+CredSSP 通过 `authInfo` 将用户凭据委派给目标服务器❹，使服务器能够使用这些凭据建立后续网络身份验证。这里委派的不是一个受限的 Kerberos 服务票据，而是可用于用户身份验证的完整凭据材料。
+
+这里必须明确一个安全边界：**目标服务器就是凭据的预期接收方，能够解密并取得客户端委派的凭据材料**。TLS 和 GSS 保护数据在传输途中不被第三方读取或篡改，但不会阻止目标服务器本身读取凭据。服务器获得密码或智能卡 PIN 等凭据后，可以代表用户访问其他网络资源；如果目标服务器已被攻陷，攻击者也可能窃取这些凭据并在其他位置重用。因此，CredSSP 不是“服务器看不到密码”的机制，而是将凭据委托给指定服务器的机制。Microsoft 明确指出，CredSSP 会将用户的完整凭据传递给目标服务器，且不具备约束委派的范围限制。
+
+CredSSP 虽然最初是为远程桌面连接设计的，但也可用于其他需要凭据委派的场景。例如，Windows 远程管理（WinRM）支持 CredSSP 身份验证，使远程 PowerShell 会话能够使用客户端委派的凭据访问其他网络系统。
+
+CredSSP 的凭据委派默认关闭。管理员必须通过组策略明确指定允许接收凭据的服务器，相关设置位于“计算机配置 → 管理模板 → 系统 → 凭据委派”，并通过目标服务器的 SPN 限定委派范围。策略可以分别控制默认凭据、提示输入的新凭据和凭据管理器中保存的凭据。即使启用了这些策略，CredSSP 仍然是完整凭据委派，而不是 Kerberos 约束委派；只有在目标服务器可信且经过管理时，才应允许它接收用户凭据。若任务只需要远程管理而不需要将可重用凭据交给目标主机，应优先评估 Remote Credential Guard 或 Restricted Admin 等模式；它们的能力和兼容性并不相同，不能视为 CredSSP 的简单别名。
+
+相关资料：[MS-CSSP：Introduction](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/e59164fc-93c5-4c01-b43f-47fcaa7de4c7)、[MS-CSSP：Processing Events and Sequencing Rules](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/385a7489-d46b-464c-b224-f7340e308a5c)、[MS-CSSP：TSRequest](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/6aac4dea-08ef-47a6-8747-22ea7f6d8685)、[MS-CSSP：Security Considerations for Implementors](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/57c0f867-a053-4c11-b47f-dff91c647405)、[Microsoft：CredSSP Group Policy Settings](https://learn.microsoft.com/en-us/windows/win32/secauthn/credssp-group-policy-settings)、[Microsoft：Credential Security Support Provider](https://learn.microsoft.com/en-us/windows/win32/secauthn/credential-security-support-provider)。接下来，我们讨论其他尚未涉及的身份验证机制。
 
 ### 远程凭据保护与受限管理模式
 
