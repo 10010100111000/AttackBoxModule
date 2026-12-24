@@ -12,6 +12,8 @@
 - Primary technical reference: https://0xdf.gitlab.io/2020/04/18/htb-mango.html
 - Independent cross-check: https://gingerbread.space/writeups/htb/mango/
 - Additional independent reference: https://opsecbible.hackliberty.org/hacking/Medium/50.html
+- MongoDB 4.0.12 original `local.startup_log` dump: https://github.com/ivanitlearning/CTF-Repos/blob/b5364388a861fc7457409d494a9d075d73e7867e/HTB/Mango/mongodb-local-db.txt
+- Original Apache virtual-host configuration capture: https://github.com/ivanitlearning/CTF-Repos/blob/b5364388a861fc7457409d494a9d075d73e7867e/HTB/Mango/vhost-config.txt
 - MongoDB 4.0.12 transcript and original PHP query: https://ivanitlearning.wordpress.com/2020/11/03/hackthebox-mango/
 - OpenJDK 11.0.4 package evidence: https://lists.ubuntu.com/archives/foundations-bugs/2019-December/403992.html
 - MongoDB PHP extension release history: https://pecl.php.net/package/mongodb
@@ -22,15 +24,15 @@
 |---|---|---|
 | OS | Ubuntu 18.04.2 LTS; kernel 4.15.0-64-generic appears in SSH transcripts | Use Ubuntu 18.04 root filesystem; do not replace with Debian or Alpine |
 | SSH | OpenSSH 7.6p1 Ubuntu 4ubuntu0.3 on TCP/22; `AllowUsers mango root` | Preserve password SSH for mango, deny SSH login to admin, and permit root public-key login with `PermitRootLogin prohibit-password` |
-| HTTP | Apache 2.4.29 on TCP/80; default IP/host returns 403 | Keep default HTTP virtual host forbidden |
+| HTTP | Apache 2.4.29 on TCP/80; default vhost uses `/var/www/html` and returns 403; `staging-order.mango.htb` maps to `/var/www/staging` | Preserve the default 403 and the order-host route without exposing a new service |
 | HTTP virtual host | staging-order.mango.htb on TCP/80 serves the PHP login page | Use staging-order.mango.ttp; preserve Host-based route |
-| HTTPS | Apache 2.4.29 on TCP/443; default site title is Mango | Search Base is served over HTTPS; staging-order host over HTTPS also returns Search Base |
+| HTTPS | Apache 2.4.29 on TCP/443; default SSL vhost uses `/var/www/live` and the Apache certificate/key paths | Search Base is served over HTTPS for both the default host and staging-order host |
 | TLS certificate | CN staging-order.mango.htb; organization Mango Prv Ltd.; email admin@mango.htb | Generate local certificate using corresponding .ttp names; certificate remains a discovery clue |
 | Search Base | Sparse Google-like page; search returns zero results; most links are dead; Analytics is the only useful link | Preserve page and zero-result behavior; do not invent a search backend |
 | Analytics | /analytics.php presents a Flexmonster-style pivot table and pie chart; its remote Connect/Open options are a dead end | Preserve this rabbit hole without adding an unrelated backend or attack path |
 | Login application | PHP `index.php` passes `$_POST` values directly to MongoDB `find()` and iterates the cursor; successful authentication redirects 302 to `/home.php` | Preserve the cursor iteration and last-match session behavior, form POST and under-construction page |
 | Composer disclosure | /vendor/composer/installed.json is publicly reachable and reveals MongoDB dependencies | Keep public Composer metadata path and a real MongoDB PHP library |
-| Database | MongoDB Server and Shell 4.0.12; login queries the `mango.users` collection | Run genuine MongoDB 4.0.12 bound to loopback and seed `mango.users` |
+| Database | MongoDB Server and Shell 4.0.12; original startup log records `/etc/mongod.conf`, `127.0.0.1:27017`, journaling enabled, and `/var/log/mongodb/mongod.log` | Run genuine MongoDB 4.0.12 bound to loopback with the original config path, journal setting and log path; seed `mango.users` |
 | NoSQL injection | Request arrays are used directly in MongoDB query filters; $ne bypass and $regex extraction are documented | Preserve nested operator values as BSON documents; do not coerce to strings or strip operators |
 | Credentials | admin password is t9KcS3>!0B#2; mango password is h3mXK8RhU~f{]f5H | Use these exact publicly verified credentials, not arbitrary replacements |
 | SSH pivot | mango can SSH; admin cannot SSH because AllowUsers is mango root; mango can su to admin | Preserve AllowUsers mango root and local su boundary |
@@ -61,6 +63,7 @@ Do not describe reconstructed package revisions as original host facts when the 
 - TCP/22: OpenSSH.
 - TCP/80: default host returns 403; staging-order.mango.ttp serves the login application.
 - TCP/443: Search Base is served for both the default host and staging-order.mango.ttp.
+- MongoDB startup: `/etc/mongod.conf`, bind IP `127.0.0.1`, port `27017`, journal enabled, log `/var/log/mongodb/mongod.log`.
 - The TLS certificate's staging-order hostname is a real discovery clue.
 - MongoDB listens only on 127.0.0.1:27017 and is not exposed as a target port.
 - No FTP, Telnet, database-management UI, or unrelated service is required.
