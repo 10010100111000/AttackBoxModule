@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "machine": {
+    "platform": "HTB Business CTF 2025",
+    "name": "Blackout Ops",
+    "difficulty": "Easy",
+    "os": "Linux Docker"
+  },
+  "references": [
+    {
+      "url": "https://github.com/hackthebox/business-ctf-2025/tree/master/web/Blackout%20Ops",
+      "use": "Official author writeup and original login/dashboard screenshots."
+    },
+    {
+      "url": "https://github.com/DanielCesar7/DanielCesar7/tree/main/Writeups/Certificaciones/HTBAcademy/CWES/CWES_Preparation_CTF/Challengue/Blackout%20Ops",
+      "use": "Independent CWES reproduction: GraphQL inviteCode disclosure, account verification, upload parser differential and administrator browser."
+    },
+    {
+      "url": "https://github.com/Bin-Chicken-Cartel/HTB-Global-Cyber-Skills-Benchmark-CTF-2025-Operation-Blackout/blob/main/Web/Blackout-Ops.md",
+      "use": "Independent Express, GraphQL, SQLite, report XSS and administrator browser analysis."
+    },
+    {
+      "url": "https://github.com/KOREONE42/HackTheBox-Stuff/blob/main/Challenges/Web/Blackout%20Ops/exploit.py",
+      "use": "Independent automation script; its duplicate filename parameter variant conflicts with the official filename* path and is not treated as the primary exploit."
+    },
+    {
+      "url": "https://github.com/agentzh/lua-resty-multipart-parser/tree/8841d7d44f7e5cacec71eec3666da35c10a987a4",
+      "use": "Upstream OpenResty multipart parser source, BSD licensed."
+    },
+    {
+      "url": "https://github.com/mscdex/busboy/tree/9aadb7afbcb8c70c81c93b1018313c1b1835afb0",
+      "use": "Busboy v1.6.0 source; filename* takes precedence over filename."
+    }
+  ],
+  "components": [
+    {
+      "name": "Node.js",
+      "version": "22.x",
+      "license": "MIT",
+      "use": "Reconstructed Express and GraphQL application; original exact runtime version is not public."
+    },
+    {
+      "name": "OpenResty",
+      "version": "1.27.1.2",
+      "license": "BSD-2-Clause and bundled component licenses",
+      "use": "Real Lua upload validation and reverse proxy; original exact package version is not public."
+    },
+    {
+      "name": "lua-resty-multipart-parser",
+      "version": "8841d7d44f7e5cacec71eec3666da35c10a987a4",
+      "license": "BSD",
+      "use": "Vendored upstream parser; reads the ordinary filename parameter."
+    },
+    {
+      "name": "Busboy",
+      "version": "1.6.0",
+      "license": "MIT",
+      "use": "Real Node multipart parser; prefers filename*."
+    },
+    {
+      "name": "GraphQL.js",
+      "version": "15.8.0",
+      "license": "MIT",
+      "use": "Real schema and resolver execution."
+    },
+    {
+      "name": "Puppeteer",
+      "version": "24.17.0",
+      "license": "Apache-2.0",
+      "use": "Real target-local administrator review browser."
+    }
+  ],
+  "reconstruction_boundaries": [
+    "The original HTB application ZIP was not found in public GitHub repositories. The app is reconstructed from the official writeup, official screenshots and independent public writeups; it is not claimed to be original HTB source.",
+    "The official chain is GraphQL inviteCode disclosure, account verification, OpenResty/Busboy multipart parser differential, SVG XSS, administrator browser and protected /admin page.",
+    "The official writeup names OpenResty and Busboy but does not publish their exact package versions. Pinned versions are reproducible reconstruction choices.",
+    "An independent writeup reports a second Stored XSS route through report title/details. This is an alternate path, not the only intended chain.",
+    "A separate exploit script uses duplicate filename parameters. Busboy 1.6.0 retains the first duplicate ordinary parameter while preferring filename*. The duplicate-parameter variant is not the primary bypass.",
+    "Additional community claims such as upload path traversal are excluded until independently demonstrated."
+  ]
+}
