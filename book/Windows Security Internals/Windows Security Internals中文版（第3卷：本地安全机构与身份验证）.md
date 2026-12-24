@@ -7614,7 +7614,7 @@ PS> ConvertFrom-LsaSecurityBuffer $data | Out-HexDump
 
 现在，我们可以通过将所有四个缓冲区传递给`Protect-LsaContextMessage`命令来加密数据❷。需要注意的重要一点是，您还应该传递`NoSignature`参数。任何生成的签名都将是生成的协议数据的一部分，不会单独返回，因此命令无需自动处理签名。
 
-加密的结果是，头、数据和尾部缓冲区被填充了传输数据到服务器所需的 TLS 记录内容。我们使用 `ConvertFrom-LsaSecurityBuffer` 将缓冲区连接在一起❸。此例协商的是 TLS 1.2，因此外层记录类型变为 `ApplicationData`❹，表示记录承载受保护的数据。需要注意，TLS 1.3 会把加密后的握手消息也封装在外层类型为 `ApplicationData` 的记录中；在 TLS 1.3 中，必须解密记录并检查内部内容类型，不能仅凭外层类型判断其中一定是应用数据。
+加密的结果是，头、数据和尾部缓冲区被填充了传输数据到服务器所需的 TLS 记录内容。我们使用 `ConvertFrom-LsaSecurityBuffer` 将缓冲区连接在一起❸。此例协商的是 TLS 1.2，因此外层记录类型变为 `ApplicationData`❹，表示记录承载受保护的数据。需要注意，TLS 1.3 会把加密后的握手消息也封装在外层类型为 `ApplicationData` 的记录中；在 TLS 1.3 中，必须解密记录并检查内部内容类型，不能仅凭外层类型判断其中一定是应用数据。这一点由 [RFC 8446 §5.1–5.2：Record Layer 与 Record Payload Protection](https://www.rfc-editor.org/rfc/rfc8446.html#section-5) 规定；版本协商应查看握手版本字段和 `supported_versions` 扩展，而不是记录层兼容字段。
 
 现在我们需要在服务器上解密数据。为此，我们再次需要四个缓冲区；然而，它们的配置略有不同。对于解密，我们必须将整个TLS记录放在第一个缓冲区中，类型为`Data`❺。接下来的三个缓冲区可以为空；它们将在解密过程中被填充为消息的相应部分。
 
