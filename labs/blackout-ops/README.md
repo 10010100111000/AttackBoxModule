@@ -15,7 +15,7 @@ Blackout Ops is an HTB Business CTF 2025 Web challenge. Independent writeups con
 - Apollo Server 4.12.2 with GraphQL 16.9.0.
 - Nunjucks 3.2.4 with server-side autoescape enabled.
 - Busboy 0.3.1, using the legacy constructor and callback API visible in the LAC source excerpt.
-- OpenResty 1.27.1.2 and the upstream lua-resty-multipart-parser.
+- OpenResty 1.27.1.2 on port 1337 and the upstream lua-resty-multipart-parser; Node listens on loopback port 3000.
 - SQLite and a target-local Puppeteer administrator browser.
 
 The exact original package lock was not found in a public source repository. Busboy 0.3.1 is selected because its API matches the independent source excerpt; the exact original version remains to be confirmed against the HTB source archive.
