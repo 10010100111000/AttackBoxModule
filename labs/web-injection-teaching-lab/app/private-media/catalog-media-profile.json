@@ -1,0 +1,7 @@
+{
+  "profile_name": "northstar-catalog-default",
+  "thumbnail_geometry": "640x480",
+  "format": "source",
+  "max_upload_bytes": 5242880,
+  "notes": "Internal image pipeline defaults for the product catalog."
+}

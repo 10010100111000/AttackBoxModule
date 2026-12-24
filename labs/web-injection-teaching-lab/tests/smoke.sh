@@ -19,6 +19,18 @@ echo 'Checking product detail'
 response="$(curl --fail --silent --show-error "$BASE_URL/product.php?id=1")"
 printf '%s' "$response" | grep -Fq 'USB-C Docking Station'
 
+echo 'Checking normal catalog media rewrite'
+media_response="$(curl --fail --silent --show-error "$BASE_URL/catalog-media/assets/product-placeholder.svg")"
+printf '%s' "$media_response" | grep -Fq '<svg'
+
+echo 'Checking internal media profile is not directly reachable'
+direct_media_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$BASE_URL/app/private-media/catalog-media-profile.json")"
+test "$direct_media_status" = "404"
+
+echo 'Checking Apache mod_rewrite absolute filesystem mapping'
+apache_media_response="$(curl --path-as-is --fail --silent --show-error "$BASE_URL/catalog-media//var/www/html/app/private-media/catalog-media-profile.json")"
+printf '%s' "$apache_media_response" | grep -Fq '"thumbnail_geometry": "640x480"'
+
 echo 'Checking promotions page'
 response="$(curl --fail --silent --show-error "$BASE_URL/coupon.php")"
 printf '%s' "$response" | grep -Fq 'Apply a promotion'

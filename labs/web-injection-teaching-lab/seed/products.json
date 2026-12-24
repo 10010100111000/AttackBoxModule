@@ -4,53 +4,53 @@
     "name": "USB-C Docking Station",
     "sku": "NS-DOCK-08",
     "category": "Accessories",
-    "price": 89.00,
+    "price": 89,
     "description": "A compact docking station for shared workspaces, with display, network and peripheral connectivity.",
-    "image": "/assets/product-placeholder.svg"
+    "image": "/catalog-media/assets/product-placeholder.svg"
   },
   {
     "id": 2,
     "name": "Portable NVMe Enclosure",
     "sku": "NS-SSD-14",
     "category": "Storage",
-    "price": 42.50,
+    "price": 42.5,
     "description": "Aluminium enclosure for M.2 NVMe storage, designed for field backups and quick transfers.",
-    "image": "/assets/product-placeholder.svg"
+    "image": "/catalog-media/assets/product-placeholder.svg"
   },
   {
     "id": 3,
     "name": "Managed 8-Port Switch",
     "sku": "NS-NET-08",
     "category": "Networking",
-    "price": 119.00,
+    "price": 119,
     "description": "An eight-port managed switch for small office and lab networks.",
-    "image": "/assets/product-placeholder.svg"
+    "image": "/catalog-media/assets/product-placeholder.svg"
   },
   {
     "id": 4,
     "name": "Wireless Presentation Adapter",
     "sku": "NS-AV-02",
     "category": "Accessories",
-    "price": 56.00,
+    "price": 56,
     "description": "A simple presentation adapter for meeting rooms and shared displays.",
-    "image": "/assets/product-placeholder.svg"
+    "image": "/catalog-media/assets/product-placeholder.svg"
   },
   {
     "id": 5,
     "name": "USB Security Key",
     "sku": "NS-SEC-01",
     "category": "Security",
-    "price": 29.00,
+    "price": 29,
     "description": "A hardware security key for account sign-in and workstation access.",
-    "image": "/assets/product-placeholder.svg"
+    "image": "/catalog-media/assets/product-placeholder.svg"
   },
   {
     "id": 6,
     "name": "Compact UPS",
     "sku": "NS-PWR-06",
     "category": "Power",
-    "price": 149.00,
+    "price": 149,
     "description": "Battery backup for small network cabinets and office equipment.",
-    "image": "/assets/product-placeholder.svg"
+    "image": "/catalog-media/assets/product-placeholder.svg"
   }
 ]

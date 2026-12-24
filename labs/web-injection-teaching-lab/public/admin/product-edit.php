@@ -28,7 +28,7 @@ if ($product === null) {
         'category' => 'Accessories',
         'price' => '0.00',
         'description' => '',
-        'image' => '/assets/product-placeholder.svg'
+        'image' => '/catalog-media/assets/product-placeholder.svg'
     ];
 }
 
@@ -75,7 +75,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if (!move_uploaded_file($temporaryPath, $sourcePath)) {
                         $error = 'The uploaded image could not be stored.';
                     } else {
-                        $command = '/usr/bin/convert -strip -thumbnail 640x480 '
+                        $profilePath = APP_ROOT . '/private-media/catalog-media-profile.json';
+                        $mediaProfile = json_decode((string) @file_get_contents($profilePath), true);
+                        $thumbnailGeometry = is_array($mediaProfile) && isset($mediaProfile['thumbnail_geometry'])
+                            ? (string) $mediaProfile['thumbnail_geometry']
+                            : '640x480';
+                        if (!preg_match('/^[0-9]{2,4}x[0-9]{2,4}$/D', $thumbnailGeometry)) {
+                            $thumbnailGeometry = '640x480';
+                        }
+
+                        $command = '/usr/bin/convert -strip -thumbnail ' . escapeshellarg($thumbnailGeometry) . ' '
                             . escapeshellarg($sourcePath) . ' "' . $thumbnailPath . '" 2>&1';
                         $convertOutput = [];
                         $convertStatus = 1;

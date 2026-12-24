@@ -19,6 +19,8 @@ RUN set -eux; \
     a2enmod rewrite headers; \
     apache2 -v; \
     dpkg-query -W -f='${binary:Package}=${Version}\n' apache2-bin apache2-data apache2-utils; \
+    APACHE_BIN_VERSION="$(dpkg-query -W -f='${Version}' apache2-bin)"; \
+    test "$APACHE_BIN_VERSION" = '2.4.54-1~deb11u1'; \
     test -x /usr/bin/convert; \
     php -r 'if (PHP_VERSION_ID !== 70433) { fwrite(STDERR, PHP_VERSION . PHP_EOL); exit(1); }'
 
