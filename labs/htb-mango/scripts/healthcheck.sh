@@ -15,6 +15,6 @@ wget --timeout=5 --tries=1 -qO- --header='Host: staging-order.mango.ttp' http://
 wget --no-check-certificate --timeout=5 --tries=1 -qO- --header='Host: mango.ttp' https://127.0.0.1/ | grep -q 'Search Results: 0 results found'
 
 stat -c '%U:%G:%a' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs | grep -qx 'root:admin:6754'
-test "$(stat -c '%s' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "10352"
+test "$(stat -c '%s' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "10320"
 test "$(mongod --version | sed -n '1s/^db version v//p')" = "4.0.12"
 test "$(mongo --version | sed -n '1s/^MongoDB shell version v//p')" = "4.0.12"
