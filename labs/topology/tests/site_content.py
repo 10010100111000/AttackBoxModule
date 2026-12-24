@@ -50,6 +50,21 @@ for value in (
 assert MAIN.count("<li>L. Klein,") == 4, "Expected four publication entries"
 assert 'href="http://latex.topology.ttp/equation.php"' in MAIN
 
+ASSET_DIR = ROOT / "labs/topology/app/main/images"
+ASSETS = {
+    "miskatonic-seal.svg": "Miskatonic University academic seal",
+    "lilian-klein.svg": "Illustration of Professor Lilian Klein",
+    "vajramani-daisley.svg": "Illustration of Vajramani Daisley",
+    "derek-abrahams.svg": "Illustration of Derek Abrahams",
+}
+for filename, title in ASSETS.items():
+    asset = ASSET_DIR / filename
+    assert asset.is_file(), f"Missing local replacement artwork: {filename}"
+    svg = asset.read_text(encoding="utf-8")
+    assert "<svg " in svg and title in svg, f"Invalid or mislabeled SVG asset: {filename}"
+    assert filename in MAIN, f"Homepage does not use local asset: {filename}"
+assert "not recovered" not in MAIN, "A temporary portrait placeholder remains"
+
 for value in (
     "<title>Klein&amp;Daisley TopSoft.</title>",
     "Klein&amp;Daisley TopSoft.",
