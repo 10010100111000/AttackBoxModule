@@ -3205,7 +3205,7 @@
         ],
         "writeup_url": "https://0xdf.gitlab.io/2022/05/21/htb-pandora.html",
         "branch": "lab/htb-pandora",
-        "note": "Implementation branch lab/htb-pandora. Source-locked Pandora FMS 7.0NG.742 Console/Server. Corrected main chain: SNMP -> Daniel SSH -> loopback console -> CVE-2021-32099 forged administrator session -> CVE-2020-7935 original File Manager upload -> Matt SSH -> SUID PATH hijack. Events CVE-2020-13851 is not treated as the HTB 742 primary path; version-specific applicability remains separate.",
+        "note": "Implementation branch lab/htb-pandora. Source-locked Pandora FMS 7.0NG.742 Console/Server. Corrected design chain: SNMP -> Daniel SSH -> loopback console -> CVE-2021-32099 forged administrator session -> CVE-2020-7935 original File Manager upload -> Matt SSH -> SUID PATH hijack. CI #179 (commit b75790e) passed build/foundation smoke but failed at the stale E2E File Manager stage because the test still uses the non-admin Matt session for admin-only upload; browser acceptance was not reached. The current test scripts still need the corrected admin-session and File Manager path. Events CVE-2020-13851 is not treated as the HTB 742 primary path.",
         "existing_lab_id": null
       },
       {
