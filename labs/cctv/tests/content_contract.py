@@ -232,7 +232,7 @@ def main() -> None:
         require(fragment in adapter, f"upstream CCTV website adapter contract: {fragment}")
     require("eyefortress" in adapter.lower() and "cctv.ttp" in adapter and "ravikant7257" in adapter, "adapter replaces upstream brand and contact identity")
     require('"images/icon.webp", "images/logo.webp"' in adapter and "unused_path.unlink()" in adapter, "unused upstream brand images are removed from the runtime image")
-    require('COPY site/ /var/www/securevision/' in read("labs/cctv/Dockerfile"), "SecureVision document root remains a single static site")
+    require("COPY site/" not in read("labs/cctv/Dockerfile"), "SecureVision is sourced only from the pinned upstream template")
     require("cctv-motioneye-runner" in read("labs/cctv/Dockerfile"), "MotionEye RTSP readiness runner is installed in the image")
     require("timeout 15 ffmpeg" in read("labs/cctv/tests/smoke.sh") and "-f mpjpeg -i http://127.0.0.1:9081/" in read("labs/cctv/tests/smoke.sh"), "player-service smoke decodes the multipart Motion MJPEG endpoint")
     catalog = json.loads(read("catalog/lab-images.json"))
