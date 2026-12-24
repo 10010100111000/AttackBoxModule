@@ -72,12 +72,12 @@ RUN --mount=type=bind,source=vendor/mysql,target=/tmp/mysql-debs,ro \
  && test -n "$runtime_packages" \
  && apt-mark manual $runtime_packages \
  && apt-get purge -y --auto-remove --purge gcc make build-essential libpng-dev libjpeg62-turbo-dev libfreetype6-dev libldap2-dev libsnmp-dev libonig-dev libzip-dev libcurl4-openssl-dev libxml2-dev libgettextpo-dev \
- && dpkg-query -W -f='${db:Status-Abbrev} ${binary:Package}=${Version}\\n' \\
-    | awk '$1 ~ /^ii/ {print $2}' | LC_ALL=C sort > /tmp/pandora-apt-packages.actual \\
- && diff -u /opt/pandora-source/apt-packages.lock /tmp/pandora-apt-packages.actual \\
- && echo 'PASS: Debian Buster runtime package closure matches apt-packages.lock' \\
- && rm -f /tmp/pandora-apt-packages.actual \\
- && apt-get clean \\
+ && dpkg-query -W -f='${db:Status-Abbrev} ${binary:Package}=${Version}\n' \
+    | awk '$1 ~ /^ii/ {print $2}' | LC_ALL=C sort > /tmp/pandora-apt-packages.actual \
+ && diff -u /opt/pandora-source/apt-packages.lock /tmp/pandora-apt-packages.actual \
+ && echo 'PASS: Debian Buster runtime package closure matches apt-packages.lock' \
+ && rm -f /tmp/pandora-apt-packages.actual \
+ && apt-get clean \
  && rm -rf /var/lib/mysql/* /var/cache/apt/archives/* /var/lib/apt/lists/* /opt/pandora-build \
  && groupadd --gid 1000 matt \
  && useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash matt \
