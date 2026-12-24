@@ -362,7 +362,7 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 
 ### 商品目录事务与文件补偿（2026-12-24）
 
-**实现已推送；最新专项 Docker CI 正在验收。**
+**已实现并通过专项 Docker CI（代码提交 `65a5eea`）。**
 
 - 原 `lab_save_products()` 将整个目录的旧快照逐行 UPSERT；现改为 `lab_save_product()`，每次只插入或更新当前商品，避免编辑商品 A 时把商品 B 的陈旧数据一并覆盖。
 - `products` 增加 `row_version`。编辑表单提交读取时的版本号；保存事务通过 `SELECT ... FOR UPDATE` 锁定目标行并比较版本。版本不匹配时返回冲突提示，不覆盖较新的修改。
@@ -563,4 +563,4 @@ SQL 研究必须继续固定 MariaDB 版本、PDO/MySQLi 调用方式、错误�
 
 ---
 
-本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE、商品详情数字型 Blind SQLi、十个 MariaDB 最小权限 profile、工单状态列级 UPDATE、商品单行事务、商品图片互斥锁、单行 ID allocator 和可恢复文件操作日志均已实现。2026-12-24 当前实现代码头为 `65a5eea`；Workflow Lint run `51550467409` 通过，专项 Docker run `51550467422` 与镜像构建 run `51550467401` 尚未完成。PR #403 仍为 draft/open，未合并；PR 事件下 Registry 登录、公开镜像推送与 release metadata 步骤不会因构建通过而自动视为已完成。不新增不存在的 DELETE / 软删除业务。
+本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE、商品详情数字型 Blind SQLi、十个 MariaDB 最小权限 profile、工单状态列级 UPDATE、商品单行事务、商品图片互斥锁、单行 ID allocator 和可恢复文件操作日志均已实现。2026-12-24 实现代码提交 `65a5eea`：Workflow Lint run `51550467409` 通过；Web Injection Teaching Lab run `51550467422` 通过完整 Docker / PHP / SQL / 文件恢复 / Apache Smoke；Build and publish lab images run `51550467401` 通过镜像 Build 与启动/健康检查。该 Build 为 PR 事件，Registry 登录、Publish built image 和 release metadata 步骤被跳过，不代表已推送公开镜像。PR #403 仍为 draft/open，未合并；后续文档状态提交不改变上述已验收代码。
