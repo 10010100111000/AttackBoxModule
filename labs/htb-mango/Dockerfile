@@ -6,24 +6,25 @@ ENV COMPOSER_HOME=/tmp/composer
 
 COPY app/staging/composer.json /var/www/staging/composer.json
 
-RUN apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
+RUN printf '%s\n' 'deb [arch=amd64 trusted=yes] https://repo.mongodb.org/apt/ubuntu bionic/mongodb-org/4.0 multiverse' > /etc/apt/sources.list.d/mongodb-org-4.0.list \
+ && apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
  && apt-get install -y --no-install-recommends \
       apache2 \
       libapache2-mod-php7.2 \
       php7.2-cli \
       php7.2-zip \
       unzip \
-      mongodb-server \
-      mongodb-clients \
+      mongodb-org-server=4.0.12 \
+      mongodb-org-shell=4.0.12 \
       openssh-server \
-      openjdk-11-jre-headless=11.0.19+7~us1-0ubuntu1~18.04.1 \
+      openjdk-11-jre-headless=11.0.4+11-1ubuntu2~18.04.3 \
       libssl1.1 \
       libsasl2-2 \
-      curl \
+      wget \
       util-linux \
       ca-certificates \
       openssl \
- && curl -fsSL --connect-timeout 15 --max-time 120 https://getcomposer.org/download/2.2.24/composer.phar -o /usr/local/bin/composer \
+ && wget -qO /usr/local/bin/composer https://getcomposer.org/download/2.2.24/composer.phar \
  && chmod 0755 /usr/local/bin/composer \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 
@@ -61,7 +62,7 @@ COPY app/searchbase/ /var/www/searchbase/
 COPY config/000-default.conf /etc/apache2/sites-available/000-default.conf
 COPY config/001-staging-order.conf /etc/apache2/sites-available/001-staging-order.conf
 COPY config/default-ssl.conf /etc/apache2/sites-available/default-ssl.conf
-COPY config/mongod.conf /etc/mongodb.conf
+COPY config/mongod.conf /etc/mongod.conf
 COPY config/sshd_config /etc/ssh/sshd_config
 COPY database/seed.js /opt/mango/seed.js
 COPY scripts/entrypoint.sh /usr/local/bin/mango-entrypoint
@@ -88,8 +89,10 @@ RUN set -eux; \
     chown root:root /root/root.txt; \
     chmod 0400 /root/root.txt; \
     test -x /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
-    dpkg-query -W -f='OpenJDK JRE package: ${Version}\n' openjdk-11-jre-headless; \
-    test "$(stat -c '%s' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "10320"; \
+    test "$(dpkg-query -W -f='${Version}' openjdk-11-jre-headless)" = "11.0.4+11-1ubuntu2~18.04.3"; \
+    test "$(mongod --version | sed -n '1s/^db version v//p')" = "4.0.12"; \
+    test "$(mongo --version | sed -n '1s/^MongoDB shell version v//p')" = "4.0.12"; \
+    test "$(stat -c '%s' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "10352"; \
     chown root:admin /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
     chmod 6754 /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs; \
     timeout 30s runuser -u admin -- jjs -scripting /tmp/mango-jjs-identity.js > /tmp/mango-jjs-identity.out; \
