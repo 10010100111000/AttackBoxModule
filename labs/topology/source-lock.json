@@ -1,0 +1,227 @@
+{
+  "lab": "topology",
+  "machine": {
+    "provider": "Hack The Box",
+    "name": "Topology",
+    "id": 546,
+    "creator": "gedsic",
+    "release_date": "2023-06-10",
+    "retired_date": "2023-11-04",
+    "os": "Ubuntu 20.04.6 LTS"
+  },
+  "source_references": [
+    {
+      "repository": "zharsuke/hack-the-box",
+      "commit": "eaf495a9ebe3c73da52a9d4b30a68e28b48c4602",
+      "path": "Machines/easy/topology/dump/equation.php",
+      "use": "Original LaTeX Equation Generator front-end HTML"
+    },
+    {
+      "repository": "zharsuke/hack-the-box",
+      "commit": "eaf495a9ebe3c73da52a9d4b30a68e28b48c4602",
+      "path": "Machines/easy/topology/dump/header.tex",
+      "use": "Original LaTeX header and package list"
+    },
+    {
+      "repository": "ibndias/CIPHER",
+      "commit": "cc5564c0fe44f7315c77639233dbf89d42beb3f9",
+      "path": "farr-generation/source/htb-0xdf/HTB_Topology.md",
+      "use": "Published original Gnuplot cron, getdata.sh and both .plt scripts; confirms netdata.dat had 60 rows but exposes only the first 10 values."
+    },
+    {
+      "repository": "sckull/sckull.github.io",
+      "commit": "53b474bc37f731bfb9445e7615cc75a8145b1fdb",
+      "path": "posts/topology/index.html",
+      "use": "Full captured equation.php source, including error handling, empty-input condition and cleanup behavior"
+    },
+    {
+      "repository": "rollentube/ctf-writeups",
+      "commit": "cfbd6bc41c8ee0a3954246c38060e24df0f90ec9",
+      "path": "hackthebox/Machines/Topology/Topology.md",
+      "use": "Published virtual-host ServerName and DocumentRoot observations for all four original vhosts"
+    },
+    {
+      "repository": "jesusgavancho/TryHackMe_and_HackTheBox",
+      "commit": "79a1966038832fba66dd39cfa0d8a08622530192",
+      "path": "HackTheBox/Topology.md",
+      "use": "Captured original /var/www/dev/.htaccess content including the Basic Auth realm"
+    },
+    {
+      "repository": "jesusgavancho/TryHackMe_and_HackTheBox",
+      "commit": "79a1966038832fba66dd39cfa0d8a08622530192",
+      "path": "HackTheBox/Topology.md",
+      "use": "Observed original /var/www/html, /var/www/latex, /var/www/latex/demo, /var/www/latex/tempfiles and /var/www/dev ownership and modes"
+    },
+    {
+      "repository": "zharsuke/hack-the-box",
+      "commit": "eaf495a9ebe3c73da52a9d4b30a68e28b48c4602",
+      "path": "Machines/easy/topology/dump/equationtest.tex",
+      "use": "Original generated equation test document, copied byte-for-byte"
+    },
+    {
+      "repository": "PyHacking/CyberSpider",
+      "commit": "bbc6f94fb39b8472669d7dd8375c9f82f230c6d9",
+      "path": "posts/topology/index.html",
+      "use": "Captured original homepage project descriptions, including the LaTeX Equation Generator, PHPMyRefDB, TopoMisk and PlotoTopo wording"
+    },
+    {
+      "repository": "rjshkhr/cleanfolio-minimal",
+      "commit": "f93959147928e9e3239db3d5f56e7570e3c6fedd",
+      "path": "index.html",
+      "use": "Original Cleanfolio Minimal portfolio template used as the base for the reconstructed dev virtual-host portfolio"
+    },
+    {
+      "repository": "rjshkhr/cleanfolio-minimal",
+      "commit": "f93959147928e9e3239db3d5f56e7570e3c6fedd",
+      "path": "styles.css",
+      "use": "Exact upstream stylesheet; its size and layout match the original dev website file listing"
+    },
+    {
+      "repository": "rjshkhr/cleanfolio-minimal",
+      "commit": "f93959147928e9e3239db3d5f56e7570e3c6fedd",
+      "path": "script.js",
+      "use": "Exact upstream theme, mobile navigation and scroll behavior script, matching the original captured script.js"
+    },
+    {
+      "repository": "rjshkhr/cleanfolio-minimal",
+      "commit": "f93959147928e9e3239db3d5f56e7570e3c6fedd",
+      "path": "LICENSE",
+      "use": "MIT license for the reused Cleanfolio Minimal template assets"
+    },
+    {
+      "repository": "10010100111000/attackbox",
+      "commit": "2cf49650cfce271643a52e506938166e3e401e5a",
+      "path": "worker/node/targets/engine.go",
+      "use": "TTP target containers are created without HostConfig.CapAdd, so Docker's default capability set applies and CAP_LINUX_IMMUTABLE is not granted."
+    },
+    {
+      "repository": "lists.ubuntu.com/ubuntu/focal-changes",
+      "commit": "2023-05-10",
+      "path": "focal-updates/2023-May/040380.html",
+      "use": "Ubuntu focal-updates publication record confirms OpenSSH 1:8.2p1-4ubuntu0.7 was the current package in May 2023."
+    },
+    {
+      "repository": "AbraXa5/personal-blog",
+      "commit": "dfcb4c443027a862a08c269ff14efc9ce6ccaaec",
+      "path": "content/blog/htb-topology/index.md",
+      "use": "Published raw HTTP response captures the original stats homepage markup: centered network.png, separator, and load.png. The captured response is 108 bytes."
+    },
+    {
+      "repository": "rouvinerh/SecJournal",
+      "commit": "31ace4cdd16ee1246ac51e4f5441074a574cb86e",
+      "path": "writeups/hackthebox/easy/topology.md",
+      "use": "Original /opt directory listing records the gnuplot directory mtime as Jun 6 08:14; supports that stock plot files predate the five-hour cleanup exclusion window."
+    },
+    {
+      "repository": "Propnomicon",
+      "commit": "2008-12-02",
+      "path": "miskatonic-university-seal-redux.html",
+      "use": "The seal shown in the original Topology homepage screenshot closely matches this published Miskatonic seal. The author identifies CC BY-NC-SA 3.0 Unported terms; it is not redistributed because commercial-use compatibility for TryToPwn is unconfirmed."
+    },
+    {
+      "repository": "EricHogue/EricHogue.github.io",
+      "commit": "769b9f23451bba9e011fcdf8f2fcbb6a2d8f3dbd",
+      "path": "_posts/2023-11-04-HackTheBox-Walkthrough-Topology.md",
+      "use": "Public directory-enumeration output records the original binary asset sizes: images/seal.png 338,411 bytes, portraits/dabrahams.jpg 778,606 bytes, portraits/vdaisley.jpg 831,181 bytes, portraits/lklein.jpg 950,557 bytes, and images/seal.jpg 86,504 bytes. These are useful recovery fingerprints; the binaries themselves are not included."
+    },
+    {
+      "repository": "purplestormctf/Writeups",
+      "commit": "08fefb277cb25d60f4beb70677a9fd84ff73ba31",
+      "path": "htb/machines/topology/topology_writeup.md",
+      "use": "Original target texput.log shows pdfTeX 3.14159265-2.6-1.40.20, TeX Live 2019/Debian, preloaded pdflatex format 2022.2.15."
+    },
+    {
+      "repository": "SrivathsanNayak/ethical-hacking-notes",
+      "commit": "fb31f4ec4ccbf03cc86fa18f02cf64927a7d59e9",
+      "path": "HackTheBox/Topology.md",
+      "use": "Public original-machine enumeration reports gnuplot version 5.2, patchlevel 8."
+    },
+    {
+      "repository": "zharsuke/hack-the-box",
+      "commit": "eaf495a9ebe3c73da52a9d4b30a68e28b48c4602",
+      "path": "Machines/easy/topology/dump/equation.php",
+      "use": "Recovered original static LaTeX Equation Generator page and visible example strings; the examples use single backslashes."
+    },
+    {
+      "repository": "0xdf.gitlab.io",
+      "commit": "2023-11-04",
+      "path": "2023/11/04/htb-topology.html (screenshots image-20230906175002708.png and image-20230907105933702.png)",
+      "use": "Public original-machine screenshots for the Miskatonic University homepage and Klein&Daisley TopSoft dev page; confirms the six departments, four publication entries, Courses section, project cards and nine skills. Screenshots only; not the original HTML or original image assets."
+    },
+    {
+      "repository": "10010100111000/AttackBoxModule",
+      "commit": "a85fea81a15567c9bf74ae6ba4daddfd18a743d2",
+      "path": "labs/topology/app/main/images/{miskatonic-seal,lilian-klein,vajramani-daisley,derek-abrahams}.svg",
+      "use": "Original local replacement artwork created for the TTP reconstruction; an academic seal and three coordinated illustrated staff portraits. These are not original HTB binary assets."
+    }
+  ],
+  "observed_services": {
+    "http": "Apache httpd 2.4.41 (Ubuntu)",
+    "ssh": "OpenSSH 8.2p1 Ubuntu 4ubuntu0.7"
+  },
+  "runtime_components": [
+    "Apache HTTP Server with PHP",
+    "pdfLaTeX with standalone and listings packages",
+    "ImageMagick convert with Ghostscript PDF support",
+    "gnuplot-nox",
+    "OpenSSH server",
+    "cron"
+  ],
+  "reproduction_notes": [
+    "The public website is a static Miskatonic University Topology Group page. Its known content includes the LaTeX generator, PHPMyRefDB, TopoMisk and PlotoTopo project descriptions; the original full index.html source has not yet been located.",
+    "The original LaTeX frontend HTML is taken from the public file dump. The backend follows the published original source excerpts: blacklist, 200-byte limit, inline math wrapper, uniqid(rand(), true), fopen/fputs, pdflatex, ImageMagick convert, PNG passthrough and cleanup.",
+    "The original LaTeX header includes the listings package and the original font/math packages.",
+    "The dev host uses the original APR1 hash; the cracked password is reused by vdaisley over SSH.",
+    "The original user.txt ownership is root:vdaisley mode 0640, allowing vdaisley to read it through group membership.",
+    "Root cron runs getdata.sh and every .plt file in /opt/gnuplot each minute, then removes .plt files older than five minutes and newer than 300 minutes every ten minutes.",
+    "The original getdata.sh intentionally filters for enp interfaces. On the deployed target eth0 did not match, but the script continues to collect load data; do not add set -e.",
+    "The original networkplot.plt references /var/www/gnuplot/netdata.dat instead of /opt/gnuplot/netdata.dat, leaving network.png empty. Preserve this defect.",
+    "TTP-specific Web, User and Root Flags are platform additions, not the original HTB flags. The Web Flag file is an added protected verification artifact and must not be represented as original machine content.",
+    "The full captured equation.php includes error_reporting(0), an empty($_GET['eqn']) check, and an Input too long message without added dollar delimiters. The 0xdf source excerpt also shows an additional *.log cleanup; that cleanup is retained.",
+    "The original dev virtual host directory and its .htaccess/.htpasswd files are owned by www-data:www-data; the image now preserves that ownership.",
+    "The dev directory, .htaccess and .htpasswd are owned by www-data:www-data mode 0644, matching the published filesystem listing. The additional TTP verification.txt remains root:root mode 0644.",
+    "The original equationtest aux/log/out/pdf/png artifacts are copied from the public file dump. The original example.png and four demo PNG assets were absent from that dump; equivalent assets are generated at image-build time from the formula examples in the captured frontend.",
+    "The original public homepage HTML and the target-specific dev HTML were not recovered from public source repositories. The 0xdf Topology walkthrough screenshots (2023-09-06 main site and 2023-09-07 dev site) are the visual/content reference. The main page restores the visible two-column layout, six university departments, three staff entries, four software projects, four publication records and Courses section. The dev page restores Klein&Daisley TopSoft, the original about copy, three project cards, nine skills, contact section and Cleanfolio attribution. The original seal and portrait binaries are not included because the seal has non-commercial published terms and the portrait asset licensing has not been established; initials remain explicit placeholders rather than invented portraits.",
+    "The original dev .htaccess realm is AuthName 'Under construction'; the Basic Auth challenge response now matches it.",
+    "The original stats homepage is exactly 108 bytes: a centered network.png image, a paragraph containing '---', and a load.png image. The current /var/www/stats/index.html is restored byte-for-byte from the captured public HTTP response; /files/ remains directory-indexed. The network graph is intentionally zero bytes because networkplot.plt references the wrong data path.",
+    "The entrypoint keeps umask 027 for the application process but launches cron under umask 022, so root-generated stats images remain readable by Apache as in the original service.",
+    "Original directory listings show /var/www/html as www-data:www-data 0775 with regular files 0664; /var/www/latex as www-data:www-data 0755 with regular files 0664, demo 0775 and tempfiles 0777; /var/www/dev as www-data:www-data 0755 with files 0644. The Docker image now reproduces these observed ownership and mode boundaries.",
+    "The original equationtest.tex is copied verbatim from the public machine dump, including its blank lines and exact source bytes.",
+    "The main page's four Software Projects descriptions use the exact wording visible in the captured original homepage source excerpt. The welcome text, staff credentials/roles, office hours, email and phone are taken from the public screenshot transcription. The HTML and layout remain reconstructed because the original 6,767-byte index.html has not been recovered.",
+    "The original dev site's script.js is an exact match for Cleanfolio Minimal, and its styles.css/script.js/LICENSE sizes match the observed target listing. The dev vhost now uses the upstream CSS and JS and carries the upstream MIT license. Its index.html content is reconstructed around the confirmed user identity, role and project descriptions because the modified target-specific HTML was not found.",
+    "The original getdata.sh immutable filesystem attribute cannot be set in TTP's current target runtime because target containers lack CAP_LINUX_IMMUTABLE. The Dockerfile and entrypoint retain a best-effort chattr +i attempt; when it fails they apply a sticky-bit fallback (directory mode 1733) so vdaisley can still create .plt files but cannot unlink or replace root-owned getdata.sh. This is behaviorally equivalent for the player path but not byte-for-byte identical to the original FS_IMMUTABLE_FL attribute.",
+    "Do not grant CAP_LINUX_IMMUTABLE globally for one lab. If TTP later adds per-target capability policy, the exact FS_IMMUTABLE_FL attribute can be restored for this lab and the sticky fallback removed.",
+    "Engineering CI accepts either the original immutable attribute with directory mode 733 or the sticky-directory fallback with mode 1733. It verifies that vdaisley cannot remove getdata.sh in either mode while retaining write access to /opt/gnuplot.",
+    "The 0xdf public writeup confirms the original /opt/gnuplot/netdata.dat contained 60 rows, but only its first 10 rows are published. The reconstructed netdata.dat preserves those 10 observed rows; the remaining 50 original values are unavailable and are not fabricated.",
+    "The current loaddata.dat contains 10 seed values to reproduce a non-empty load graph. No public source found in the captured materials exposes the original loaddata.dat contents, so these values are a visual reconstruction rather than a byte-for-byte copy.",
+    "The original Nmap service fingerprint reports OpenSSH 8.2p1 Ubuntu 4ubuntu0.7. The Docker build now installs openssh-server, openssh-client and openssh-sftp-server at 1:8.2p1-4ubuntu0.7 from the Ubuntu archive snapshot 20230610T000000Z, rather than silently taking the current focal security package. Engineering CI asserts the exact server and client package versions. Other Ubuntu packages are not yet fully snapshot-pinned.",
+    "The first snapshot-pinning CI attempt successfully downloaded the 20230610T000000Z package indexes but the subsequent apt-get install omitted its own --snapshot argument, so apt selected the live package index and could not resolve the historical 0ubuntu0.7 version. The install command now explicitly uses the same snapshot ID; the package-version assertions remain mandatory.",
+    "The stats homepage restoration is checked in two places: HTTP fidelity compares the exact response bytes, and engineering validation asserts /var/www/stats/index.html is 108 bytes. The original markup uses relative files/network.png and files/load.png paths, in that order.",
+    "The cleanup cron removes .plt files only when they are older than five minutes but younger than 300 minutes. A public original-machine listing records /opt/gnuplot directory mtime Jun 6 08:14, consistent with stock plot files being older than the five-hour cutoff. Docker COPY would otherwise give stock loadplot.plt and networkplot.plt fresh build-context mtimes, making them eligible for deletion. The Docker build now restores both stock plot files to the observed old-time window (Jun 6 08:14 UTC). Engineering cleanup-boundary tests now run in an isolated temporary directory so they do not delete the stock plot scripts before later assertions. This preserves the original cleanup cron behavior rather than disabling it.",
+    "The first isolated cleanup-test run exposed a shell-escaping error: the generated find -exec terminator contained two backslashes, so find reported 'missing argument to -exec'. The test now uses exactly one escaped semicolon and then separately verifies that both stock plot files still exist and are older than 300 minutes.",
+    "The Docker build now verifies both stock .plt files are older than 300 minutes immediately after restoring their historical mtime. The Topology Lab acceptance workflow also watches labs/topology/tests/** for both push and pull_request events, so changes to engineering or player-path tests cannot silently receive content-only validation.",
+    "The original homepage's public directory scan records the following recovery fingerprints: /images/seal.png 338,411 bytes; /images/seal.jpg 86,504 bytes; /portraits/dabrahams.jpg 778,606 bytes; /portraits/vdaisley.jpg 831,181 bytes; /portraits/lklein.jpg 950,557 bytes. No matching original binary copies were found in the public GitHub repositories searched so far. Do not substitute unrelated photos or third-party images without confirming their licensing.",
+    "The original target's public texput.log confirms pdfTeX 3.14159265-2.6-1.40.20, TeX Live 2019/Debian, with preloaded pdflatex format date 2022.2.15. The build now checks this exact runtime fingerprint. Public writeups also identify gnuplot 5.2 patchlevel 8 and Apache 2.4.41; the engineering test now asserts both.",
+    "All OS packages are now installed from the Ubuntu Focal snapshot 20230610T000000Z, the machine's public release date, rather than mixing live apt packages with snapshot-pinned OpenSSH. OpenSSH remains explicitly pinned to 1:8.2p1-4ubuntu0.7. PHP, Ghostscript and ImageMagick versions are logged from this snapshot; public writeups do not expose their exact original package versions, so these are reproducible date-aligned baselines rather than claims of exact original binary matches.",
+    "The first all-package snapshot build failed before package installation because the minimal ubuntu:20.04 base had no CA bundle, so apt could not verify snapshot.ubuntu.com over HTTPS. The Dockerfile now bootstraps only ca-certificates from the live Ubuntu archive over the base image's HTTP source, then switches all challenge/runtime packages to the 20230610T000000Z snapshot. The CA bundle is a transport bootstrap dependency; application/runtime packages remain snapshot-pinned.",
+    "The original LaTeX header.tex is 502 bytes and its content matches the public recovered copy. Engineering validation now asserts the exact file size. The original static equation.php page uses one literal backslash in its visible LaTeX examples (\\frac, \\alpha, \\beta, \\gamma, \\sum, \\infty, \\sqrt); the reconstructed page had doubled these slashes in HTML text, so the HTML tail has been corrected and HTTP fidelity now asserts the single-backslash examples.",
+    "The desktop homepage and dev portfolio were checked against the public 0xdf screenshots. No mobile-specific CSS or mobile acceptance was added in this pass. The upstream Cleanfolio Minimal styles.css and script.js remain byte-for-byte unchanged.",
+    "The original university seal and staff portrait binaries were not recovered as reusable source assets. The homepage now bundles four original, locally authored SVG replacements: a circular Miskatonic academic seal with an open book and three coordinated editorial staff illustrations. These are explicitly replacement artwork, not claims to reproduce the original seal or actual staff photographs. The SVG files are served from /images and copied into the target by the existing COPY app/main/ Docker instruction; no runtime image CDN is required.",
+    "The Docker build pins the Ubuntu 20.04 focal-20230308 image digest and uses a bounded apt_update helper for the initial CA bootstrap and the 20230610T000000Z snapshot. Both stages use the snapshot sources; the helper clears partial indexes, retries transient failures, and rejects incomplete-index/503/timeout/DNS warnings.",
+    "The build pins the Focal base to the 2023-03-08 amd64 image and uses only direct snapshot.ubuntu.com URLs for the 20230610T000000Z archive. The CA bootstrap is fetched from that same signed Ubuntu snapshot; TLS peer verification is disabled only for the initial CA bootstrap because the minimal base has no CA bundle, then normal HTTPS verification is restored for subsequent package operations. APT package signatures remain verified. This avoids mixing a newer base-image Perl package with the historical package snapshot.",
+    "The original target's texput.log records the pdfTeX format build stamp as 2022.2.15. The Docker build regenerates pdflatex with SOURCE_DATE_EPOCH=1644883200 and FORCE_SOURCE_DATE=1, and fails the image build unless fmtutil-sys output contains the exact stamp. The TeX Live 2019/Debian runtime banner omits the date even when the regenerated format is active; engineering acceptance therefore checks the active pdflatex format path and a successful runtime compile separately."
+  ],
+  "observed_package_versions": {
+    "openssh_server": "1:8.2p1-4ubuntu0.7",
+    "openssh_client": "1:8.2p1-4ubuntu0.7",
+    "openssh_sftp_server": "1:8.2p1-4ubuntu0.7",
+    "ubuntu_snapshot": "20230610T000000Z"
+  },
+  "build_inputs": {
+    "ubuntu_base_image": "ubuntu:20.04@sha256:b39db7fc56971aac21dee02187e898db759c4f26b9b27b1d80b6ad32ff330c76",
+    "ubuntu_snapshot": "20230610T000000Z",
+    "ubuntu_base_tag": "focal-20230308",
+    "pdflatex_format_date": "2022.2.15",
+    "pdflatex_format_epoch": 1644883200
+  }
+}

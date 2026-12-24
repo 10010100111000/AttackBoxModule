@@ -1,0 +1,53 @@
+name: Topology content validation
+on:
+  push:
+    branches: [main, lab/htb-topology]
+    paths:
+      - "labs/topology/source-lock.json"
+      - "labs/topology/flags/*.txt"
+      - "labs/topology/flags/releases/**"
+      - "labs/topology/tests/**"
+      - "labs/topology/app/main/index.html"
+      - "labs/topology/app/dev/index.html"
+      - "labs/topology/app/main/images/**"
+      - ".github/workflows/topology-content.yml"
+      - "challenges/topology-web/**"
+      - "challenges/topology-user/**"
+      - "challenges/topology-linux/**"
+      - "scripts/generate_topology_release.py"
+  pull_request:
+    paths:
+      - "labs/topology/source-lock.json"
+      - "labs/topology/flags/*.txt"
+      - "labs/topology/flags/releases/**"
+      - "labs/topology/tests/**"
+      - "labs/topology/app/main/index.html"
+      - "labs/topology/app/dev/index.html"
+      - "labs/topology/app/main/images/**"
+      - ".github/workflows/topology-content.yml"
+      - "challenges/topology-web/**"
+      - "challenges/topology-user/**"
+      - "challenges/topology-linux/**"
+      - "scripts/generate_topology_release.py"
+permissions:
+  contents: read
+jobs:
+  validate-content:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate release manifests and challenge answers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m json.tool labs/topology/source-lock.json >/dev/null
+          for manifest in labs/topology/flags/releases/*.json; do
+            test -f "$manifest"
+            version="$(basename "$manifest" .json)"
+            python3 -m json.tool "$manifest" >/dev/null
+            python3 scripts/generate_topology_release.py --version "$version" --check
+          done
+          python3 -m py_compile scripts/generate_topology_release.py labs/topology/tests/acceptance.py labs/topology/tests/http_fidelity.py labs/topology/tests/site_content.py
+          python3 labs/topology/tests/site_content.py
+          bash -n labs/topology/tests/engineering.sh
+          find labs/topology/scripts -type f -name '*.sh' -print0 | xargs -0 -r -n1 bash -n
