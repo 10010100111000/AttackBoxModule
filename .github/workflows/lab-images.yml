@@ -5,6 +5,9 @@ on:
   pull_request:
     paths:
       - "labs/**"
+      # The dedicated Web Injection workflow already builds, starts and fully smokes this Lab.
+      # Do not run the generic image startup matrix again for this Lab's PR.
+      - "!labs/web-injection-teaching-lab/**"
       - "catalog/lab-images.json"
       - "scripts/migrate_legacy_lab_images.py"
       - "scripts/validate_lab_image_catalog.py"
