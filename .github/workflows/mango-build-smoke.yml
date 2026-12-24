@@ -90,8 +90,8 @@ jobs:
           test "$(docker exec mango-smoke ps -o user= -C mongod | xargs)" = "mongodb"
           test "$(docker exec mango-smoke mongod --version | sed -n '1s/^db version v//p')" = "4.0.12"
           test "$(docker exec mango-smoke mongo --version | sed -n '1s/^MongoDB shell version v//p')" = "4.0.12"
-          test "$(docker exec mango-smoke dpkg-query -W -f='${Version}' openjdk-11-jre-headless)" = "11.0.19+7~us1-0ubuntu1~18.04.1"
-          test "$(docker exec mango-smoke stat -c '%s' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "10320"
+          test "$(docker exec mango-smoke dpkg-query -W -f='${Version}' openjdk-11-jre-headless)" = "11.0.4+11-1ubuntu2~18.04.3"
+          test "$(docker exec mango-smoke stat -c '%s' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "10352"
           test "$(docker exec mango-smoke stat -c '%U:%G:%a' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs)" = "root:admin:6754"
           docker cp labs/htb-mango/tests/jjs-identity.js mango-smoke:/tmp/mango-jjs-identity.js
           timeout 30s docker exec mango-smoke runuser -u admin -- jjs -scripting /tmp/mango-jjs-identity.js > /tmp/mango-jjs-identity.out
