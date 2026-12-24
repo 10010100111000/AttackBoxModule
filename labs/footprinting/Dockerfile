@@ -10,6 +10,32 @@ RUN mkdir -p /src/unfs3 /stage \
  && make -j2 \
  && make install DESTDIR=/stage
 
+FROM debian:bookworm-slim AS openipmi-build
+ENV DEBIAN_FRONTEND=noninteractive
+RUN printf '%s\n' 'deb-src http://deb.debian.org/debian bookworm main' > /etc/apt/sources.list.d/debian-src.list \
+ && apt-get update \
+ && apt-get build-dep -y --no-install-recommends openipmi \
+ && apt-get install -y --no-install-recommends patch \
+ && mkdir -p /src \
+ && cd /src \
+ && apt-get source openipmi \
+ && rm -rf /var/lib/apt/lists/*
+COPY patches/openipmi-sessionless-rmcpp.patch /tmp/openipmi-sessionless-rmcpp.patch
+RUN set -eu; \
+    src="$(find /src -mindepth 1 -maxdepth 1 -type d -name 'openipmi-*' -print -quit)"; \
+    test -n "$src"; \
+    cd "$src"; \
+    patch -p1 < /tmp/openipmi-sessionless-rmcpp.patch; \
+    DEB_BUILD_OPTIONS=nocheck dpkg-buildpackage -b -uc -us -d; \
+    mkdir -p /stage; \
+    for package in /src/*.deb; do \
+      if dpkg-deb -c "$package" | grep -Eq 'usr/bin/ipmi_sim|libIPMIlanserv\.so'; then \
+        dpkg-deb -x "$package" /stage; \
+      fi; \
+    done; \
+    test -x /stage/usr/bin/ipmi_sim; \
+    find /stage/usr/lib -name 'libIPMIlanserv.so*' -print -quit | grep -q .
+
 FROM debian:bookworm-slim
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -30,6 +56,9 @@ RUN apt-get update \
  && for tool in nmap hydra john hashcat smbclient snmpwalk snmpget dig nslookup host tftp ssh ftp curl nc openssl mariadb mysql mysqladmin mariadb-admin mysqldump rsh rlogin rcp rexec rsh-redone-rsh rsh-redone-rlogin; do ! command -v "$tool" >/dev/null 2>&1; done
 
 COPY --from=unfs3-build /stage/usr/sbin/unfsd /usr/sbin/unfsd
+COPY --from=openipmi-build /stage/usr/bin/ipmi_sim /usr/bin/ipmi_sim
+COPY --from=openipmi-build /stage/usr/lib/ /usr/lib/
+RUN ldconfig && ! ldd /usr/bin/ipmi_sim | grep -q 'not found'
 COPY config/exports /etc/exports
 RUN mkdir -p /srv/nfs/public /srv/nfs/legacy \
  && printf '%s\n' 'Northstar NFS public export. Read-only and root-squashed.' > /srv/nfs/public/readme.txt \
