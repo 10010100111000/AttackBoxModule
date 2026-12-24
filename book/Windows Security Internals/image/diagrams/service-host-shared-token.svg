@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1480" height="760" viewBox="0 0 1480 760" role="img" aria-labelledby="title desc">
   <title id="title">共享 svchost 进程中的服务 SID 与 RequiredPrivileges</title>
-  <desc id="desc">服务 A 和服务 B 使用同一个账户并由同一个 svchost 进程托管。SCM 为共享进程构造一个进程令牌，包含该宿主组需要的服务 SID，并把各服务 RequiredPrivileges 的集合合并为并集。进程中的服务代码共享该进程令牌，因此服务 SID 不构成进程内部隔离。分离到不同进程后，才能分别使用不同进程令牌和权限集合。</desc>
+  <desc id="desc">服务 A 和服务 B 使用同一个账户并由同一个 svchost 进程托管。SCM 为共享进程构造一个进程令牌，包含该宿主组需要的服务 SID，并把各服务 RequiredPrivileges 的集合合并为并集；未配置列表的服务会按默认分配的全部特权参与并集。进程中的服务代码共享该进程令牌，因此服务 SID 不构成进程内部隔离。分离到不同进程后，才能分别使用不同进程令牌和权限集合。</desc>
   <defs>
     <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#425466"/></marker>
     <style>
@@ -63,7 +63,7 @@
   <rect x="36" y="478" width="1408" height="112" fill="#fff7ed" stroke="#d6a56d" stroke-width="1.4"/>
   <text x="60" y="514" class="head">共享进程的安全后果</text>
   <text x="60" y="545" class="body">• 服务 A 与 B 的代码都运行在同一个进程令牌下；该令牌中的两个服务 SID 都对宿主进程可见。</text>
-  <text x="60" y="572" class="body">• RequiredPrivileges 取并集；服务 A 不能仅靠自己的配置从共享令牌中移除服务 B 需要的特权。</text>
+  <text x="60" y="572" class="body">• RequiredPrivileges 取并集；未配置列表的成员会把默认分配的全部特权也带入并集。</text>
 
   <rect x="36" y="618" width="1408" height="104" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
   <text x="60" y="653" class="head">需要真正的服务间进程隔离时</text>

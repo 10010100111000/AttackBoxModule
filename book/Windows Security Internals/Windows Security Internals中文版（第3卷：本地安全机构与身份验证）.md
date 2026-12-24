@@ -4402,12 +4402,12 @@ Windows 还支持虚拟服务账户（Virtual Service Account），名称通常�
 
 虚拟服务账户的主要安全价值是为服务提供独立的本地登录身份。管理员可以在文件、注册表、命名对象等资源的 ACL 中授予 `NT SERVICE\<ServiceName>` 对应 SID 所需的最小权限，而不必把多个服务都加入同一个宽泛的本地用户组。若服务以虚拟服务账户登录，该 SID 就是令牌所代表的用户身份；如果服务改用 LocalSystem、NetworkService 或域账户登录，SCM 仍可以把该服务的 SID 作为附加组加入服务进程令牌。`SERVICE_SID_TYPE` 配置控制的是这项附加服务 SID 的加入方式，而不是服务实际使用哪个账户登录。
 
-虚拟服务账户回答的是「以哪个账户身份登录」；服务 SID 类型回答的是「SCM 是否把该服务 SID 作为附加组放入进程令牌，以及是否把它列为受限 SID」。这里的 `UNRESTRICTED` 和 `RESTRICTED` 描述的是服务 SID 在令牌中的状态，不是说整个进程令牌因此变成了“无限制”或“受限”令牌。`SERVICE_SID_TYPE_NONE` 不添加附加服务 SID；`SERVICE_SID_TYPE_UNRESTRICTED` 将服务 SID 作为启用的组 SID 加入进程令牌，使资源 ACL 可以单独授权该服务；`SERVICE_SID_TYPE_RESTRICTED` 则包含 Unrestricted 的行为，并把该服务 SID 额外加入令牌的 Restricted SID 列表。若服务本身以 `NT SERVICE\<ServiceName>` 虚拟账户登录，该 SID 仍然作为令牌的用户 SID 存在；`NONE` 只表示 SCM 不再额外注入服务组 SID。
+`SERVICE_SID_TYPE_UNRESTRICTED` 将服务 SID 加入进程令牌，属性包含 `SE_GROUP_ENABLED_BY_DEFAULT | SE_GROUP_OWNER`，使资源 ACL 可以单独授权该服务；
 
 | 服务 SID 类型 | 令牌中的处理方式 | 安全效果 |
 | --- | --- | --- |
 | `SERVICE_SID_TYPE_NONE` | 不添加服务 SID | 兼容性模式；无法仅凭该服务 SID 对服务资源进行独立授权。 |
-| `SERVICE_SID_TYPE_UNRESTRICTED` | 将服务 SID 作为启用的组 SID 加入进程令牌 | 资源 DACL 可以允许或拒绝该服务 SID；但不会因此对服务进程实施 Restricted SID 双重检查。 |
+| `SERVICE_SID_TYPE_UNRESTRICTED` | 将服务 SID 加入进程令牌，属性包含 `SE_GROUP_ENABLED_BY_DEFAULT | SE_GROUP_OWNER` | 资源 DACL 可以允许或拒绝该服务 SID；它也具备被选作 `TokenOwner` 的资格，但不会因此自动成为默认 Owner 或触发 Restricted SID 双重检查。 |
 | `SERVICE_SID_TYPE_RESTRICTED` | 添加普通服务 SID，并将其加入 Restricted SID 列表 | 在普通 SID 检查之外，还必须通过受限 SID 检查；适合进一步限制服务可访问的资源。 |
 
 ![服务登录账户与服务 SID 的关系](./image/diagrams/service-account-and-service-sid.svg)
@@ -4487,7 +4487,7 @@ Windows Server 2025 还引入了委派托管服务账户（dMSA）。dMSA 将认
 
 服务 SID 是加入进程令牌的组 SID，不会自动改变服务的 `TokenUser`，也不会自动把服务创建的文件或注册表对象的所有者改成服务 SID。若两个服务都以 `LocalService` 运行，服务 A 创建的对象通常仍以 `LocalService` 作为所有者；服务 B 也以同一账户运行时，仍可能凭该账户原有的权限访问这些对象。服务 SID 只是给令牌增加一项额外身份：它可以让 DACL 向特定服务授予额外访问权，但不会撤销该服务登录账户本来拥有的权限。
 
-当多个服务共享同一个 `svchost.exe` 或其他宿主进程时，SCM 必须在创建进程时构造一个共享进程令牌。该令牌可能包含宿主组中多个服务的服务 SID；宿主内的服务代码共享同一个进程令牌，因此不能把“DACL 允许 Service A SID”理解为“只有 Service A 的代码能访问”。只要 Service B 也在同一进程中运行，并且该 SID 已存在于共享令牌中，B 的代码同样可以利用这项组成员资格。服务 SID 适合在独立进程之间细化授权，但它本身不是同一进程内部的代码隔离机制。另一个容易忽略的区别是，Unrestricted 服务 SID 不会自动成为新建对象的 Owner；若要改变新对象的所有者，必须显式调整令牌的 `TokenOwner` 或对象安全描述符。参见 [Raymond Chen：On the confusing names for the Windows service SID types](https://devblogs.microsoft.com/oldnewthing/20231004-00/?p=108849)。
+另一个容易忽略的区别是，Unrestricted 服务 SID 带有 `SE_GROUP_OWNER`，表示它**可以被选为**令牌或对象的 Owner；这项属性不会自动把令牌的默认所有者改成服务 SID。新对象的默认 Owner 由令牌的 `TokenOwner` 字段决定，除非创建方提供了显式安全描述符。若要让服务 SID 成为默认 Owner，必须在令牌中显式设置合法的 `TokenOwner`；若只改变单个对象，则在该对象的安全描述符中指定 Owner。参见 [Microsoft：SERVICE_SID_INFO](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_sid_info)、[TOKEN_OWNER](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntifs/ns-ntifs-_token_owner) 和 [TOKEN_GROUPS](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-token_groups)。
 
 `svchost.exe` 是承载 DLL 服务的共享宿主。Windows 会按服务的安全要求把服务组织到不同宿主组中；这意味着共享关系取决于服务配置和系统版本，并非所有服务都进入同一个 `svchost.exe`。Microsoft 对 Windows 10 的说明指出，从 Windows 10 1703 开始，Client Desktop SKU 在内存超过 3.5 GB 时会把许多原先分组的服务拆分到独立宿主进程，但仍有必须保持分组的例外；内存较低的系统继续使用共享宿主。这个规则是特定 Windows 10 客户端版本的行为，不应推广成所有 Windows 版本或 Windows Server 的通用保证。参见 [Microsoft：Service host grouping in Windows 10](https://learn.microsoft.com/en-us/windows/application-management/svchost-service-refactoring)。
 
@@ -4517,7 +4517,7 @@ Windows Server 2025 还引入了委派托管服务账户（dMSA）。dMSA 将认
 
 服务 SID 控制令牌中的身份标识，`RequiredPrivileges` 控制进程令牌保留哪些特权，两者是不同的安全配置。服务可以通过 `ChangeServiceConfig2` 的 `SERVICE_CONFIG_REQUIRED_PRIVILEGES_INFO` 配置 `SERVICE_REQUIRED_PRIVILEGES_INFO` 结构；其中 `pmszRequiredPrivileges` 是以双 NUL 结尾的多字符串，列出该服务运行所需的特权。
 
-如果没有设置 `RequiredPrivileges`，SCM 会保留默认分配给进程令牌的全部特权。如果设置了该列表，SCM 在服务启动时会从进程令牌中移除未列出的特权；配置变更在下一次服务启动时生效。`SeChangeNotifyPrivilege` 是兼容性例外，即使没有服务显式请求，SCM 也不会将其移除。若多个服务共享同一进程，SCM 会计算这些服务所需特权的并集，再据此构造共享进程令牌。因此，共享宿主中的服务不能各自拥有一份独立的进程特权列表：只要其中一个服务需要某项特权，该特权就可能保留在整个宿主进程的令牌中。参见 [Microsoft：SERVICE_REQUIRED_PRIVILEGES_INFOW](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_required_privileges_infow) 和 [ChangeServiceConfig2W](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-changeserviceconfig2w)。
+若多个服务共享同一进程，SCM 会计算这些服务所需特权的并集，再据此构造共享进程令牌。因此，共享宿主中的服务不能各自拥有一份独立的进程特权列表：只要其中一个服务需要某项特权，该特权就可能保留在整个宿主进程的令牌中。还要注意，若共享宿主中的某个服务没有配置 `RequiredPrivileges`，SCM 会按默认分配给进程令牌的全部特权处理该服务；这些默认特权也会参与并集，可能使其他服务设置的较窄列表无法真正收窄整个宿主令牌。
 
 ##### 服务模拟客户端：SeImpersonatePrivilege 不是万能通行证
 
