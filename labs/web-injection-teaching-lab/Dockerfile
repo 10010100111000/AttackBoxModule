@@ -15,7 +15,7 @@ RUN set -eux; \
     printf '%s\n' 'deb http://archive.debian.org/debian bullseye main' > /etc/apt/sources.list; \
     printf '%s\n' 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99-archive; \
     apt-get update; \
-    apt-get install -y --no-install-recommends imagemagick curl; \
+    apt-get install -y --no-install-recommends imagemagick curl unzip; \
     rm -rf /var/lib/apt/lists/*; \
     a2enmod rewrite headers; \
     test -x /usr/bin/convert; \
