@@ -29,7 +29,8 @@ RUN set -eux; \
       'deb https://snapshot.ubuntu.com/ubuntu/20230610T000000Z focal-security main restricted universe multiverse' \
       > /etc/apt/sources.list; \
     apt_update 20230610T000000Z; \
-    apt-cache policy apache2 apache2-bin perl libapache2-mod-php7.4 php7.4-cli imagemagick-6.q16 texlive-base texlive-binaries; \
+    apt-cache policy apache2 apache2-bin perl libapache2-mod-php7.4 php7.4-cli imagemagick-6.q16 texlive-base texlive-binaries openssh-server openssh-client openssh-sftp-server; \
+    apt-get -s install -y --no-install-recommends apache2 libapache2-mod-php php-cli imagemagick ghostscript e2fsprogs texlive-latex-extra texlive-fonts-recommended gnuplot-nox net-tools cron curl tini procps || true; \
     apt-get install -y --no-install-recommends -o Dir::Etc::sourceparts=- -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
       apache2 \
       libapache2-mod-php \
