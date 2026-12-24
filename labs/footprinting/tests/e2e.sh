@@ -205,6 +205,18 @@ if ! grep -Eq '^[[:space:]]*3[[:space:]]' <<<"$ipmi_ciphers" || ! grep -Eq '^[[:
 fi
 echo "PASS IPMI: authenticated Get Channel Cipher Suites reports Suite 3 and Suite 6"
 
+ipmi_cipher_zero="$(timeout 15s zipmi -H "$HOST" -U admin scan cipher-zero 2>&1 || true)"
+printf '%s\\n' "$ipmi_cipher_zero"
+if grep -Eqi 'VULNERABLE' <<<"$ipmi_cipher_zero"; then
+  echo "IPMI cipher suite 0 unexpectedly grants unauthenticated management access." >&2
+  exit 1
+fi
+if ! grep -Eqi 'not vulnerable' <<<"$ipmi_cipher_zero"; then
+  printf 'Could not confirm that IPMI cipher suite 0 is unusable:\\n%s\\n' "$ipmi_cipher_zero" >&2
+  exit 1
+fi
+echo "PASS IPMI: cipher suite 0 does not grant unauthenticated management access"
+
 if ! timeout 30s zipmi --json -H "$HOST" -U admin scan rakp >"$tmp/ipmi-rakp.json" 2>"$tmp/ipmi-rakp.stderr"; then
   printf 'zipmi RAKP hash capture failed:\n%s\n' "$(cat "$tmp/ipmi-rakp.stderr")" >&2
   cat "$tmp/ipmi-rakp.json" >&2 || true
