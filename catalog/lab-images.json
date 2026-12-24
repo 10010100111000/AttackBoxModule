@@ -928,6 +928,19 @@
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
+      "slug": "heal",
+      "path": "labs/heal",
+      "dockerfile": "labs/heal/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:heal-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:heal-sha-353cca8deb85",
+      "published_image_digest": "sha256:b795b35c76f395c628780885fa7715588a7bc51c4d07e2ceb50e676de55b335a",
+      "published_image_version": "1.0.0",
+      "published_image_history": [],
+      "published_commit": "353cca8deb858c87f2a95483af7efd55932e60aa",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51537503155"
+    },
+    {
       "slug": "health",
       "path": "labs/health",
       "dockerfile": "labs/health/Dockerfile",
@@ -1485,6 +1498,34 @@
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
+      "slug": "pilgrimage",
+      "path": "labs/pilgrimage",
+      "dockerfile": "labs/pilgrimage/Dockerfile",
+      "status": "versioned",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:pilgrimage-v1.0.0",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:pilgrimage-sha-82851a89a162",
+          "commit": "82851a89a162e2093a0e71624201e698d30b4641",
+          "digest": "sha256:cae0d35eb4ff2dd51891db51e9349d9b6973c2e64d72f5d7bdc2c332949a028e",
+          "version": "1.0.0",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51470227896"
+        }
+      ],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:pilgrimage-v1.0.1",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:pilgrimage-sha-a67823f7d5c7",
+      "published_commit": "a67823f7d5c79438fa7658f64ac246899cd40041",
+      "published_image_digest": "sha256:d4627abbc137e0c62644a1f6be1e055a0a5aa0e94c4d72ae0f03014d43f28cee",
+      "published_image_version": "1.0.1",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51470992350",
+      "e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51469818945",
+      "e2e_verified_commit": "9098c2360c5494b3057206f10cf5c179cf642e03",
+      "release_gate": "merged_main_ghcr_published",
+      "release_gate_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51469818945",
+      "release_gate_commit": "9098c2360c5494b3057206f10cf5c179cf642e03",
+      "note": "Pilgrimage is complete and integrated into main in commit 9098c2360c5494b3057206f10cf5c179cf642e03. Main-branch independent-player Web -> User -> Root E2E passed, including Flag/Manifest/Challenge consistency and post-exploitation restart health (run 51469818945). GHCR v1.0.1 published as ghcr.io/10010100111000/attackbox-labs:pilgrimage-v1.0.1; immutable tag ghcr.io/10010100111000/attackbox-labs:pilgrimage-sha-a67823f7d5c7; digest sha256:d4627abbc137e0c62644a1f6be1e055a0a5aa0e94c4d72ae0f03014d43f28cee (publication run 51470992350). No PR was created."
+    },
+    {
       "slug": "pollution",
       "path": "labs/pollution",
       "dockerfile": "labs/pollution/Dockerfile",
@@ -1778,6 +1819,21 @@
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
+    },
+    {
+      "slug": "socket-agile",
+      "path": "labs/socket-agile",
+      "dockerfile": "labs/socket-agile/Dockerfile",
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:socket-agile-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:socket-agile-sha-3f16ff250be7",
+      "published_image_digest": "sha256:afefac0f9d2967fa31526122969cbc0e45ab29173de9c60910b76be300d66952",
+      "published_image_version": "1.0.0",
+      "published_image_history": [],
+      "image_migration_status": null,
+      "image_migration_evidence": null,
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51442849824",
+      "published_commit": "3f16ff250be77c6dd4e245fbd1ef944a01db31da"
     },
     {
       "slug": "soulmate",
