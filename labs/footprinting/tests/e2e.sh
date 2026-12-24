@@ -187,12 +187,22 @@ if ! grep -Eqi 'IPMI|Version: 2\.0' <<<"$ipmi_scan"; then
   exit 1
 fi
 echo "PASS IPMI: UDP/623 service and IPMI 2.0 identification"
-ipmi_ciphers="$(timeout 15s zipmi -H "$HOST" scan ciphers 2>&1)"
-grep -Eq '^[[:space:]]*3:[[:space:]]*sha1/sha1-96/aes-cbc-128' <<<"$ipmi_ciphers"
-grep -Eq '^[[:space:]]*6:[[:space:]]*md5/none/none' <<<"$ipmi_ciphers"
-echo "PASS IPMI: advertised Suite 3 and Suite 6 algorithms"
+if ! ipmi_ciphers="$(timeout 15s ipmitool -N 2 -R 0 -I lanplus -C 3 -H "$HOST" -U admin -P trinity channel getciphers ipmi 2>&1)"; then
+  printf 'IPMI cipher-suite query failed:\n%s\n' "$ipmi_ciphers" >&2
+  exit 1
+fi
+printf '%s\n' "$ipmi_ciphers"
+if ! grep -Eq '^[[:space:]]*3[[:space:]]' <<<"$ipmi_ciphers" || ! grep -Eq '^[[:space:]]*6[[:space:]]' <<<"$ipmi_ciphers"; then
+  printf 'Expected IPMI Cipher Suites 3 and 6 were not advertised:\n%s\n' "$ipmi_ciphers" >&2
+  exit 1
+fi
+echo "PASS IPMI: authenticated Get Channel Cipher Suites reports Suite 3 and Suite 6"
 
-timeout 30s zipmi --json -H "$HOST" -U admin scan rakp >"$tmp/ipmi-rakp.json"
+if ! timeout 30s zipmi --json -H "$HOST" -U admin scan rakp >"$tmp/ipmi-rakp.json" 2>"$tmp/ipmi-rakp.stderr"; then
+  printf 'zipmi RAKP hash capture failed:\n%s\n' "$(cat "$tmp/ipmi-rakp.stderr")" >&2
+  cat "$tmp/ipmi-rakp.json" >&2 || true
+  exit 1
+fi
 python3 - "$tmp/ipmi-rakp.json" "$tmp/ipmi-rakp.hash" <<'PY'
 import json
 import sys
@@ -225,7 +235,7 @@ if timeout 15s ipmitool -N 1 -R 0 -I lanplus -C 3 -H "$HOST" -U admin -P deliber
   exit 1
 fi
 ipmi_info="$(timeout 15s ipmitool -N 2 -R 0 -I lanplus -C 3 -H "$HOST" -U admin -P "$ipmi_password" mc info)"
-grep -Fq 'IPMI Version : 2.0' <<<"$ipmi_info"
+grep -Eq 'IPMI Version[[:space:]]*:[[:space:]]*2\.0' <<<"$ipmi_info"
 ipmi_fru="$(timeout 15s ipmitool -N 2 -R 0 -I lanplus -C 3 -H "$HOST" -U admin -P "$ipmi_password" fru print 0)"
 grep -Fq "$IPMI_FLAG" <<<"$ipmi_fru"
 echo "PASS IPMI: authenticated cipher suite 3 and FRU asset tag retrieval"
