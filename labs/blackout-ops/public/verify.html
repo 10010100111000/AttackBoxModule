@@ -1,3 +1,14 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blackout Ops | Verify</title><link rel="stylesheet" href="/assets/style.css"></head><body><div class="scanlines"></div><main class="page-shell narrow"><section class="panel"><h2>VERIFY ACCOUNT</h2><p class="muted">Enter the verification code sent to your registered address.</p><form id="f" class="stack-form"><input id="inviteCode" placeholder="_VERIFICATION_CODE" required><button class="primary-button">VERIFY ACCOUNT</button></form><p id="message" class="message"></p></section></main><script>
-document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const r=await fetch('/graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:'mutation($inviteCode:String!){verifyAccount(inviteCode:$inviteCode){verified}}',variables:{inviteCode:inviteCode.value}})});const d=await r.json();if(d.errors){message.textContent='VERIFICATION FAILED';return;}location.href='/dashboard';});
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blackout Ops | Verify</title><link rel="stylesheet" href="/assets/style.css"></head>
+<body><div class="scanlines"></div><main class="page-shell narrow"><section class="panel"><h2>VERIFY ACCOUNT</h2><p class="muted">Enter the verification code sent to your registered address.</p>
+<form id="verify-form" class="stack-form"><input id="invite-code" placeholder="_VERIFICATION_CODE" required><button class="primary-button">VERIFY ACCOUNT</button></form><p id="message" class="message" aria-live="polite"></p></section></main>
+<script>
+document.getElementById('verify-form').addEventListener('submit',async(event)=>{
+ event.preventDefault();
+ const inviteCode=document.getElementById('invite-code').value;
+ const response=await fetch('/graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:'mutation($inviteCode:String!){verifyAccount(inviteCode:$inviteCode){verified}}',variables:{inviteCode}})});
+ const result=await response.json();
+ if(result.errors){document.getElementById('message').textContent='VERIFICATION FAILED';return;}
+ window.location.assign('/dashboard');
+});
 </script></body></html>
