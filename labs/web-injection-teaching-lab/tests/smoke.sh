@@ -21,7 +21,12 @@ if [ -n "${CONTAINER_NAME:-}" ]; then
     test "$legacy_app_user_count" = "0"
     echo 'Checking catalog ID allocation and durable file recovery'
     docker exec "$CONTAINER_NAME" php /opt/web-injection-lab/tests/catalog-transaction.php
-    echo 'Restarting the container to recover an interrupted catalog file operation'
+    echo 'Preparing a legacy sequence high-water mark for startup migration'
+    SEQUENCE_HIGH_WATER_BEFORE_RESTART="$(docker exec "$CONTAINER_NAME" cat /var/lib/web-injection-lab/catalog-sequence-highwater.txt)"
+    LEGACY_SEQUENCE_HIGH_WATER="$((SEQUENCE_HIGH_WATER_BEFORE_RESTART + 50))"
+    docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -e "INSERT INTO northstar.product_id_sequence (id) VALUES ($LEGACY_SEQUENCE_HIGH_WATER)"
+    docker exec "$CONTAINER_NAME" sh -c "printf '%s\\n' '$LEGACY_SEQUENCE_HIGH_WATER' > /var/lib/web-injection-lab/catalog-sequence-highwater.txt"
+    echo 'Restarting the container to recover file operations and migrate the legacy sequence'
     docker restart "$CONTAINER_NAME" >/dev/null
     recovery_ready=false
     for attempt in $(seq 1 45); do
@@ -52,6 +57,8 @@ if [ -n "${CONTAINER_NAME:-}" ]; then
     SEQUENCE_HIGH_WATER="$(docker exec "$CONTAINER_NAME" cat /var/lib/web-injection-lab/catalog-sequence-highwater.txt)"
     NEXT_SEQUENCE_ID="$(docker exec "$CONTAINER_NAME" php -r 'require "/var/www/html/app/bootstrap.php"; echo lab_allocate_product_id();')"
     test "$NEXT_SEQUENCE_ID" -gt "$SEQUENCE_HIGH_WATER"
+    legacy_sequence_rows="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT COUNT(*) FROM northstar.product_id_sequence')"
+    test "$legacy_sequence_rows" = "0"
     allocator_row_count="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT COUNT(*) FROM northstar.product_id_allocator')"
     test "$allocator_row_count" = "1"
     allocator_high_water="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT last_id FROM northstar.product_id_allocator WHERE allocator_id = 1')"
