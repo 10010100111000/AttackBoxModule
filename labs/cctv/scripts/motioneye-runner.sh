@@ -8,7 +8,7 @@ READY=0
 # Supervisor starts MediaMTX and the publisher concurrently. Wait for the
 # publisher to register path cctv before attempting the more expensive decode.
 for attempt in $(seq 1 45); do
-  if timeout 3 ffprobe -v error -rtsp_transport tcp \
+  if timeout 10 ffprobe -v error -rtsp_transport tcp \
       -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 \
       "$RTSP_URL" >"$PROBE_LOG" 2>&1 && test -s "$PROBE_LOG"; then
     READY=1
