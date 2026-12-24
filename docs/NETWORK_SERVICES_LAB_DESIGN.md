@@ -231,7 +231,7 @@ Telnet、Finger、RADIUS、IRC、Redis、Memcached、WebDAV、LDAP、PostgreSQL 
 ## 12. 当前待研究事项
 
 1. NFS 用户态 UNFS3 的 NFSv3/MOUNT 行为、Export 枚举、挂载和 no_root_squash 路径是否在 CI 中完整通过。
-2. MSSQL 与 Oracle TNS 的真实组件、镜像资源、分发许可和启动成本。
+2. MSSQL 与 Oracle TNS 的真实组件、镜像资源、分发许可和启动成本。MSSQL Linux 官方最低要求为 2 GB RAM、2 CPU 核和 6 GB 磁盘，支持的平台为 RHEL/SLES/Ubuntu；当前 Footprinting E2E 仅给 512 MB 且基于 Debian Bookworm，不能直接把 SQL Server 塞进现有镜像。应评估独立 MSSQL Lab 镜像或单独提高资源并调整基础镜像，禁止用 MariaDB/TDS 代理冒充。
 3. IPMI 已使用 OpenIPMI `ipmi_sim` 提供协议级 BMC 行为；剩余边界是物理传感器、固件等硬件专属行为不纳入此容器靶机，且后续不应把协议模拟描述为真实硬件仿真。
 4. Windows Remote Management 当前按用户要求排除，不纳入本靶机；若未来单独立项，必须使用真实 Windows 环境。
 5. Easy/Medium/Hard 三个综合实践如何覆盖多服务线索而不变成机械 Flag 汇总。
@@ -577,10 +577,10 @@ RSH 不单独计为 HTB 课程 Section；它是 Linux Remote Management 章节�
 | IMAP/POP3 | Dovecot | 已实现，需以精简版 E2E 为准 |
 | SNMP | Net-SNMP | 已实现，需以精简版 E2E 为准 |
 | MySQL | MariaDB（MySQL 协议兼容） | 部分覆盖；明确不是 Oracle MySQL 引擎 |
-| MSSQL | 无 | 未实现；可评估 Linux SQL Server，不等同于 Windows Remote Management |
+| MSSQL | 无 | 未实现；官方 Linux 版最低 2 GB RAM / 2 CPU / 6 GB 磁盘，当前 512 MB Debian 镜像不适合直接集成；需评估独立镜像或调整资源与基础镜像 |
 | Oracle TNS | 无 | 未实现 |
 | IPMI | OpenIPMI 2.0.33 `ipmi_sim` + RMCP+ 兼容补丁 | 已实现，CI #258 协议级 E2E 全部通过 |
-| Linux Remote Management | OpenSSH、RSH、rsync | 已覆盖基础入口；R-services 家族仍不完整 |
+| Linux Remote Management | OpenSSH、RSH、rsync | SSH/RSH/rsync 已验收；R-Services 目前只配置 RSH（514/tcp），rlogin（513/tcp）和 rexec（512/tcp）尚未接入 |
 | Windows Remote Management | 无 | 按用户要求排除 |
 | TFTP/SFTP | TFTP；SFTP 由 OpenSSH 子系统提供 | 由 Attacking Common Services 补充覆盖 |
 | Domain Information / Cloud Resources / Staff | 无对应网络服务容器 | 应作为独立侦察课程或练习，不塞入服务镜像 |
@@ -671,6 +671,14 @@ CI #258（提交 `0bd66324`）通过，最终输出 `FOOTPRINTING_CORE_SERVICE_E
 - Hashcat mode 50 恢复测试口令。
 - Suite 3 拒绝错误口令，并允许认证会话读取 FRU Flag。
 
+### MSSQL 实现环境评估（2026-12-24）
+
+Microsoft 官方 SQL Server on Linux 文档要求至少 2 GB 内存、2 个 CPU 核和 6 GB 磁盘；受支持的平台包括 RHEL、SLES、Ubuntu，Linux 容器仅支持 x86-64。当前 Footprinting CI 将目标容器限制为 512 MB，基础镜像为 Debian Bookworm，因此当前单镜像不能直接加入真实 SQL Server 并继续沿用现有资源预算。
+
+官方依据：[SQL Server on Linux 安装要求](https://learn.microsoft.com/sql/linux/sql-server-linux-setup)、[SQL Server Linux 容器快速入门](https://learn.microsoft.com/sql/linux/quickstart-install-connect-docker)。
+
+结论：MSSQL 仍是 HTB 官方范围内的未覆盖项，但不在当前 512 MB 镜像中用 MariaDB、TDS 代理或自制协议服务替代。后续需要在独立 MSSQL Lab 镜像与提高 Footprinting 目标资源/更换受支持基础镜像之间作出选择。Oracle TNS 继续按此前决定暂缓到专门环境。
+
 ### 资源快照与剩余事项
 
 CI 目标容器启动并健康后、攻击端 E2E 开始前的资源快照：内存 151.9 MiB / 512 MiB、CPU 0.06%、44 PIDs。该数值是空闲阶段快照，不代表攻击期间峰值。
@@ -678,3 +686,12 @@ CI 目标容器启动并健康后、攻击端 E2E 开始前的资源快照：内
 协议 E2E 与持续健康检查已通过；容器故障注入和显式重启恢复尚未单独验收。Catalog 仍为 `unpublished`，本次 CI 通过不代表镜像已发布。
 
 参考：[OpenIPMI](https://github.com/cminyard/openipmi)、[Debian Bookworm openipmi 文件清单](https://packages.debian.org/bookworm/amd64/openipmi/filelist)、[zipmi](https://github.com/zenfish/zipmi)。
+
+
+## 38. Linux R-Services 覆盖缺口（2026-12-24）
+
+当前靶机安装 Debian Bookworm 的 `rsh-redone-server`，该实现提供 `rshd` 与 `rlogind`；但 `labs/footprinting/config/inetd.conf` 只注册 `shell`（RSH，TCP/514），因此实际对外只有 RSH，不能把当前状态描述为完整 R-Services 覆盖。Debian 的传统 `rsh-server` 包则提供 `rexecd`、`rlogind` 和 `rshd`，可作为真实组件候选。
+
+当前验收只覆盖 RSH 的 `.rhosts` 信任关系和远程命令执行。下一步应基于真实服务组件补充并分别验证 Rlogin（TCP/513）的交互式登录行为、Rexec（TCP/512）的用户名/口令认证行为，再决定是否需要独立 Challenge；不能只开端口或把 RSH 结果当作三个协议都已完成。
+
+参考：[Debian rsh-redone-server](https://packages.debian.org/bookworm/rsh-redone-server)、[Debian rsh-server](https://packages.debian.org/bookworm/rsh-server)。
