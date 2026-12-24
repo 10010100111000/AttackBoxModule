@@ -9,27 +9,23 @@ TUNNEL_PID=""
 
 curl -fsS -o /tmp/cctv-home.html "$BASE_URL/"
 grep -q "SecureVision" /tmp/cctv-home.html
-grep -q "Protection You Can Trust" /tmp/cctv-home.html
-grep -q "Professional CCTV Installation and Security Services" /tmp/cctv-home.html
-grep -q "Our Happy Customers" /tmp/cctv-home.html
+grep -q "A clearer view of what matters" /tmp/cctv-home.html
 grep -q "Staff Login" /tmp/cctv-home.html
 grep -q 'href="/zm/"' /tmp/cctv-home.html
 grep -q 'id="services"' /tmp/cctv-home.html
 grep -q 'id="about"' /tmp/cctv-home.html
-grep -q 'id="projects"' /tmp/cctv-home.html
-grep -q 'id="faq"' /tmp/cctv-home.html
 grep -q 'id="contact"' /tmp/cctv-home.html
-if grep -qi "eyefortress" /tmp/cctv-home.html; then echo "Original company branding remains" >&2; exit 1; fi
-curl -fsS "$BASE_URL/css/style.css" -o /tmp/cctv-site-style.css
-grep -q "#FFD337" /tmp/cctv-site-style.css
-curl -fsS "$BASE_URL/css/colors/scheme-01.css" -o /tmp/cctv-site-theme.css
-grep -q "#FFD337" /tmp/cctv-site-theme.css
-curl -fsS "$BASE_URL/js/designesia.js" -o /tmp/cctv-site-js.js
-grep -q "header_sticky" /tmp/cctv-site-js.js
-curl -fsS "$BASE_URL/images/slider/1.webp" -o /tmp/cctv-site-hero.webp
-test -s /tmp/cctv-site-hero.webp
-curl -fsS "$BASE_URL/fonts/fontawesome6/webfonts/fa-solid-900.woff2" -o /tmp/cctv-site-icons.woff2
-test -s /tmp/cctv-site-icons.woff2
+if grep -Eqi "eyefortress|evolvedgamerr|fonts.googleapis|cdnjs.cloudflare" /tmp/cctv-home.html; then
+  echo "External CCTV template branding or CDN dependency remains" >&2
+  exit 1
+fi
+curl -fsS "$BASE_URL/styles.css" -o /tmp/cctv-site-style.css
+grep -q -- "--ink:" /tmp/cctv-site-style.css
+grep -q -- "@media (max-width: 540px)" /tmp/cctv-site-style.css
+if grep -Eqi "@import|url\\(['\"]?https?://" /tmp/cctv-site-style.css; then
+  echo "SecureVision stylesheet contains a remote dependency" >&2
+  exit 1
+fi
 zm_status="$(curl -sS -o /tmp/cctv-zm.html -w '%{http_code}' "$BASE_URL/zm/")"
 case "$zm_status" in 200|302) ;; *) echo "Unexpected ZoneMinder status: $zm_status" >&2; exit 1 ;; esac
 curl -fsSL "$BASE_URL/zm/" -o /tmp/cctv-zm.html
@@ -96,6 +92,8 @@ test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /usr/local/sbin/cctv-entrypo
 test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /usr/local/sbin/cctv-mysql-runner)" = "root:root:700"
 test "$(docker exec "$CONTAINER" stat -c '%U:%G:%a' /usr/local/sbin/cctv-zoneminder-runner)" = "root:root:700"
 docker exec "$CONTAINER" test ! -e /opt/zoneminder
+docker exec "$CONTAINER" test ! -e /tmp/cctv-vendor
+docker exec "$CONTAINER" test ! -e /opt/cctv/vendor
 docker exec "$CONTAINER" test ! -e /opt/motioneye-src
 docker exec "$CONTAINER" test ! -x /usr/bin/gcc
 docker exec "$CONTAINER" test ! -x /usr/bin/g++
