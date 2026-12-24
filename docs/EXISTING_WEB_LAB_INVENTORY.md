@@ -31,6 +31,7 @@
 <!-- END GENERATED WEB COVERAGE SUMMARY -->
 
 ## 已通过 E2E（统一或 Lab 专用）
+| Pandora | [独立双路线完整 E2E（CI #200）](https://github.com/10010100111000/AttackBoxModule/actions/runs/51559947519) | Events Session 与管理员 File Manager 两条原版 Web RCE 路线，分别完成 Matt SSH、User Flag、独立 PATH helper、SUID Root Flag；镜像 ownership 优化减少 16.4%。 |
 | Shoppy | [Web-only full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51127462540) / [main GHCR 发布 v1.0.1](https://github.com/10010100111000/AttackBoxModule/actions/runs/51127462518) | 原版 Beta 首页与倒计时、登录、六项产品目录、员工检索/导出；NoSQLi 登录绕过 → 全量用户导出 → TTP Web Flag。HTTP、匿名导出拒绝、Chromium、Manifest/Seed 一致性及容器重启持久性全部通过。镜像：`ghcr.io/10010100111000/attackbox-labs:shoppy-v1.0.1`；digest `sha256:4eb63f0004bf7d16947034e2a03cabe5225836a34a5bd425ab81e5d03ad562e8`。明确仅包含 Web 专项，不含 Mattermost、SSH 或主机提权。 |
 | Networked | [main 完整 Web → User → Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551) / [GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970282) | **已合并 PR #390 并发布。** 真实 PHP `.php.gif` Handler 差异、guly Cron 文件名命令注入、sudo `PROXY_METHOD` / 原生 `ifup` Root；三枚 Manifest Flag 一致，桌面 Chromium 正常上传/图库和完整独立玩家链均通过。GHCR `networked-v1.0.0`；不可变标签 `networked-sha-b1791bbcf58a`；digest `sha256:2b5513481fd13047c58c4a1f888cb5ff8ebd1cf3d1404609461cd3ac6173e302`。 |
 | UpDown | [主分支完整外部玩家 Web → User → Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664325) / [GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/51080664229) | **已合并 PR #388 并发布 v1.0.0。** PHP 源码审计 → PHAR/LFI + proc_open → SUID Python/PYTHONPATH → sudo easy_install；桌面 Chromium、正常业务、三枚 Manifest Flag、Healthcheck 均通过。GHCR `updown-v1.0.0`；不可变标签 `updown-sha-614910d73370`；digest `sha256:7575538ae43ede594750572f207dd5d30f5d1bf66b5656ecae96c54f831732fa`。 |
@@ -132,7 +133,7 @@
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
-| pandora | Web | `labs/pandora/`；`challenges/pandora/` | pending | CI #199 通过上一版 Dockerfile；当前 COPY --chown ownership-layer 优化由 CI #200 重新验收 |
+
 
 
 
@@ -148,7 +149,7 @@
 
 ## 下一步
 
-**当前 catalog 共 91 台 Lab，90 台已有对应范围的 E2E 通过证据，1 台待完成当前镜像重验。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。**
+**当前 catalog 共 91 台 Lab，91 台已有对应范围的 E2E 通过证据。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。**
 
 ## Race 发布门槛
 
