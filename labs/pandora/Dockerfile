@@ -38,7 +38,7 @@ RUN --mount=type=bind,source=vendor/mysql,target=/tmp/mysql-debs,ro \
  && printf 'Acquire::Check-Valid-Until "false";\n' > /etc/apt/apt.conf.d/99archive \
  && apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl \
- && sha256sum -c /tmp/mysql-debs/SHA256SUMS \
+ && (cd /tmp/mysql-debs && sha256sum -c SHA256SUMS) \
  && for mysql_deb in /tmp/mysql-debs/*.deb; do test "$(dpkg-deb -f "$mysql_deb" Version)" = "$MYSQL_VERSION"; done \
  && test "$(find /tmp/mysql-debs -maxdepth 1 -type f -name '*.deb' | wc -l)" -eq 3 \
  && printf 'mysql-community-server mysql-community-server/root-pass password\n' | debconf-set-selections \
