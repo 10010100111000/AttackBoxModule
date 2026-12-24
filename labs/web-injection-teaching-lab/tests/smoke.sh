@@ -41,13 +41,21 @@ if [ -n "${CONTAINER_NAME:-}" ]; then
     docker exec "$CONTAINER_NAME" test ! -d "/var/lib/web-injection-lab/uploads/.transactions/$ORPHAN_OPERATION_ID"
     pending_journal_count="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT COUNT(*) FROM northstar.catalog_file_operations')"
     test "$pending_journal_count" = "0"
+    SEQUENCE_HIGH_WATER="$(docker exec "$CONTAINER_NAME" cat /var/lib/web-injection-lab/catalog-sequence-highwater.txt)"
+    NEXT_SEQUENCE_ID="$(docker exec "$CONTAINER_NAME" php -r 'require "/var/www/html/app/bootstrap.php"; echo lab_allocate_product_id();')"
+    test "$NEXT_SEQUENCE_ID" -gt "$SEQUENCE_HIGH_WATER"
+    allocator_row_count="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT COUNT(*) FROM northstar.product_id_allocator')"
+    test "$allocator_row_count" = "1"
+    allocator_high_water="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT last_id FROM northstar.product_id_allocator WHERE allocator_id = 1')"
+    test "$allocator_high_water" = "$NEXT_SEQUENCE_ID"
     docker exec "$CONTAINER_NAME" rm -f \
         /var/lib/web-injection-lab/uploads/source/catalog-recovery-pending.bin \
         /var/lib/web-injection-lab/uploads/source/catalog-recovery-committed.bin \
         /var/lib/web-injection-lab/catalog-recovery-expected.txt \
         /var/lib/web-injection-lab/catalog-recovery-committed-expected.txt \
         /var/lib/web-injection-lab/catalog-recovery-committed-operation.txt \
-        /var/lib/web-injection-lab/catalog-recovery-orphan-operation.txt
+        /var/lib/web-injection-lab/catalog-recovery-orphan-operation.txt \
+        /var/lib/web-injection-lab/catalog-sequence-highwater.txt
 fi
 
 echo 'Checking product catalog'
