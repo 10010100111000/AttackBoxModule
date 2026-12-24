@@ -30,6 +30,8 @@ RUN apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
       openssl \
       /tmp/mongodb-org-server.deb \
       /tmp/mongodb-org-shell.deb \
+ && wget -qO /usr/local/bin/composer https://getcomposer.org/download/2.2.24/composer.phar \
+ && chmod 0755 /usr/local/bin/composer \
  && rm -f /tmp/mongodb-org-server.deb /tmp/mongodb-org-shell.deb \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 
