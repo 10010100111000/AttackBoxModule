@@ -40,10 +40,11 @@
 
 ## 4. 正常业务还原范围
 
-- 公网默认站点：保留原题业务入口、页面导航、正常链接与表单行为。
+- 公网入口：PLAY by Panda.TTP 静态业务页已完成模板清理，保留品牌关系、监控服务介绍、联系方式和营业时间；导航、站内锚点、邮件链接均有实际去向。没有后端提交接口，因此不展示伪造的联系表单；无效价格、客户评价、合作商 Logo 和空链接已移除。静态资源与离线字体检查由 public-site CI #51607384337 通过。
 - Pandora FMS：使用真实上游 Console、原版数据库 schema 和默认 seed，不以自制登录页或静态截图替代。产品默认 admin/pandora 凭据必须在 HTB 风格实例中失效，管理员身份由真实 SQLi 会话伪造取得。
-- 正常页面抽查范围：登录、Dashboard、Agent 列表/详情、Module 数据、Event 列表/详情、Report 列表/查看、SNMP Console、用户/角色管理、File Manager。原题存在两条有效 Web RCE 路线：Matt Session 下的 Events RCE，以及伪造管理员 Session 后的 File Manager 上传。
+- 已有浏览器验收：登录、默认凭据拒绝、随机管理员登录、Agent inventory、Event 列表与 Web Flag、Report inventory、管理员 File Manager 原版上传和 PHP 以 Matt 身份执行；两条 RCE 路线的 SSH / User / Root 由独立 E2E 验证。
 - DB seed：至少包含多台 Agent、不同状态 Module、历史数据、Event、Report、用户与权限关系；所有导航项必须有真实页面或明确权限状态，不能出现意外 404/500/空白页。
+- 仍需逐页补齐浏览器验收：Dashboard、Agent 详情、Module 历史数据、Event 详情、SNMP Console、用户列表、角色/Profile 管理，以及 File Manager 的目录浏览和文件查看。当前缺少的是这些页面的验收证据，不代表页面已确认故障。
 - 不运行多目标主机；所有服务和数据库都在单一容器边界内。
 
 ## 5. Challenge 设计与实现
@@ -57,11 +58,12 @@
 ## 6. 当前实现状态与验收结论
 
 - 当前唯一制作分支：lab/htb-pandora。最新完整 Foundation Run：[CI #51603817930](https://github.com/10010100111000/AttackBoxModule/actions/runs/51603817930)；验收提交：8f089f4eb7239e264b1b13b489c70f1546a579c8；Job conclusion：success。
+- 公网入口已完成第一轮清理：[public-site CI #51607384337](https://github.com/10010100111000/AttackBoxModule/actions/runs/51607384337) 通过站内锚点、资源路径、无模板残留、无伪造表单和离线字体检查。它是静态页面验收，不替代 Pandora Console 浏览器验收。
 - Pandora Console / Server 两个官方发行包已直接提交到 labs/pandora/vendor/upstream/；Docker source stage 通过 COPY vendor/upstream/ 使用仓库内归档，解包前验证 SHA-256 和 PC191218 / Build 200103 标记，不再访问 SourceForge。
 - MySQL Community 5.7.42 的 mysql-client、mysql-community-client、mysql-community-server 三个 .deb 及 SHA-256 清单、签名公钥和 GPLv2 许可文本也已入库。Docker 使用 BuildKit read-only bind mount 校验并安装本地包，不再访问 MySQL APT Repository 或 keyserver；普通 Debian Buster OS / PHP 依赖仍来自 Debian archive。
 - 真实 Docker build、Pandora / MySQL 包哈希和版本检查、健康检查、Foundation smoke、SNMP/Daniel SSH/loopback Console、MySQL/Pandora API、mpm-itk/seccomp/NoNewPrivs 与 SSH SUID 边界均通过。
 - 两条完整攻击链分别通过：Matt 非管理员 Session -> CVE-2020-13851 Events RCE -> Matt SSH -> User -> Events 独立 PATH helper -> Root；伪造 admin Session -> CVE-2020-7935 File Manager 上传 -> Matt Web -> 本路线 SSH -> User -> File Manager 独立 PATH helper -> Root。两条路线没有共享 PATH helper。
-- Browser acceptance 通过默认凭据拒绝、随机管理员登录、Agent inventory、Event review、Report inventory；数据库和密码重启持久性也通过。Flag Manifest、Challenge 契约和 Web Flag 一致性检查通过。
+- Browser acceptance 通过默认凭据拒绝、随机管理员登录、Agent inventory、Event review、Report inventory 和管理员 File Manager 上传执行；数据库和密码重启持久性也通过。Flag Manifest、Challenge 契约和 Web Flag 一致性检查通过。Dashboard、Agent 详情、Module 历史、Event 详情、SNMP Console、用户/角色管理和 File Manager 浏览仍需补充逐页验收。
 - 最新镜像大小 1054653562 bytes；CI #51603817930 稳态内存 298.2 MiB、50 PIDs。浏览器验收 Artifact：17775860822。
 - 原题定制 host_check 与 pandora_backup 仍是按公开 Ghidra 反编译及行为重建的程序，不声称为原始二进制副本；Matt profile 2 是行为级权限适配，原机精确 Profile ID 未确认。
 - Lab 运行与双路线 E2E 已通过。GHCR 仍未发布，因为镜像发布工作流限定 main push；本轮未合并 main。故 catalog/lab-images.json 继续标记 pandora.status=unpublished，不能将 Foundation PASS 当成镜像已发布。
