@@ -154,7 +154,7 @@
 
 ## 下一步
 
-**当前 catalog 共 94 台 Lab，92 台已有对应范围的 E2E 通过证据，2 台待完成（Quackerjack、HTB Mango）。** Socket Agile 已通过完整 Web → User → Root E2E，包括原版 Debugger → 数据库凭据恢复与全局 bashrc / Root 登录触发机制；Quackerjack 正在补齐原版 CVE-2020-10879 外部玩家路径；HTB Mango 已固定 MongoDB 4.0.12 官方包哈希、恢复原机 PHP `find()` 查询形态（多记录会话选择仍属重建实现），并增加 NoSQLi → SSH mango → su admin → jjs 写入 root authorized_keys → SSH root 的外部玩家路径测试；原版 OpenJDK 11.0.4 包暂不可从官方镜像下载，当前使用 11.0.19 并披露 jjs 二进制差异。构建 #121 的 Dockerfile 步骤已完成，但镜像层导出超时，容器运行验收尚未开始；工作流修复后的 #123 已排队。尚未通过 G3.5 或玩家路径 E2E。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
+**当前 catalog 共 94 台 Lab，92 台已有对应范围的 E2E 通过证据，2 台待完成（Quackerjack、HTB Mango）。** Socket Agile 已通过完整 Web → User → Root E2E，包括原版 Debugger → 数据库凭据恢复与全局 bashrc / Root 登录触发机制；Quackerjack 正在补齐原版 CVE-2020-10879 外部玩家路径；HTB Mango 已固定 MongoDB 4.0.12 官方包哈希、恢复原机 PHP `find()` 查询形态（多记录会话选择仍属重建实现），并增加 NoSQLi → SSH mango → su admin → jjs 写入 root authorized_keys → SSH root 的外部玩家路径测试；原版 OpenJDK 11.0.4 包暂不可从官方镜像下载，当前使用 11.0.19 并披露 jjs 二进制差异。构建 #121 的 Dockerfile 步骤已完成，但镜像层导出超时，容器运行验收尚未开始；工作流修复后的 #123 正在构建；另发现并修复 NoSQL 测试中 `$regex` shell 变量在 `set -u` 下未定义的问题，#124 等待执行修正后的测试。尚未通过 G3.5 或玩家路径 E2E。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
 
 ## Race 发布门槛
 
