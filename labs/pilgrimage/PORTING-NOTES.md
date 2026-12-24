@@ -123,7 +123,7 @@ The E2E root proof is intentionally explicit about what is original and what is 
 
 - Pilgrimage implementation merged to main in commit 9098c2360c5494b3057206f10cf5c179cf642e03.
 - Shared image build-condition fix committed as 82851a89a162e2093a0e71624201e698d30b4641; Markdown documentation exclusion fix committed as 698b89e156d88b86dbda1ed9a904f19495a7e01b.
-- Main and lab/htb-pilgrimage are now synchronized at 434843b44c10b1bc1b54a535faa819aef579a8e5; comparison showed zero unique commits on either side.
+- At the start of this final record update, main and lab/htb-pilgrimage were identical at 49dd5f1445320d63a8ab3a98bc7723ab388481da; comparison showed zero unique commits on either side. This documentation-only commit is then fast-forwarded back to the lab branch.
 - The final fast-forward push passed Workflow Lint and Web Curriculum consistency (runs 51471987585 and 51471987589).
 - The docs-only release-record update selected no Lab builds; plan output was empty and both build and record-release were skipped in run 51472089546.
 - GHCR publication is complete. Current image is pilgrimage-v1.0.1; v1.0.0 remains in published history. No PR was created.
