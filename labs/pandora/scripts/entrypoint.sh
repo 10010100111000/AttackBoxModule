@@ -211,18 +211,18 @@ INSERT INTO tusuario (
 ON DUPLICATE KEY UPDATE
     password=VALUES(password), is_admin=0, disabled=0, not_login=0;
 
-DELETE FROM tusuario_perfil WHERE id_usuario='matt' AND id_perfil<>1;
+DELETE FROM tusuario_perfil WHERE id_usuario='matt' AND id_perfil<>2;
 INSERT INTO tusuario_perfil (id_usuario, id_perfil, id_grupo, assigned_by, id_policy, tags)
-SELECT 'matt', 1, 0, 'admin', 0, ''
+SELECT 'matt', 2, 0, 'admin', 0, ''
 WHERE NOT EXISTS (
     SELECT 1 FROM tusuario_perfil
-    WHERE id_usuario='matt' AND id_perfil=1 AND id_grupo=0
+    WHERE id_usuario='matt' AND id_perfil=2 AND id_grupo=0
 );
 SQL
 
 admin_account_count=$(mysql_root pandora -Nse "SELECT COUNT(*) FROM tusuario WHERE id_user='admin' AND is_admin=1 AND disabled=0 AND not_login=0")
 matt_account_count=$(mysql_root pandora -Nse "SELECT COUNT(*) FROM tusuario WHERE id_user='matt' AND is_admin=0 AND disabled=0 AND not_login=0")
-matt_profile_count=$(mysql_root pandora -Nse "SELECT COUNT(*) FROM tusuario_perfil WHERE id_usuario='matt' AND id_perfil=1 AND id_grupo=0")
+matt_profile_count=$(mysql_root pandora -Nse "SELECT COUNT(*) FROM tusuario_perfil WHERE id_usuario='matt' AND id_perfil=2 AND id_grupo=0")
 if [ "$admin_account_count" != 1 ] || [ "$matt_account_count" != 1 ] || [ "$matt_profile_count" != 1 ]; then
     echo 'Pandora Console admin/Matt identity seed is inconsistent' >&2
     exit 1
