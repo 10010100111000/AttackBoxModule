@@ -7660,7 +7660,7 @@ CredSSP 的消息封装结构是 `TSRequest`。客户端与服务器先完成 TL
 
 TLS 通道建立后，双方在 `TSRequest.negoTokens` 中交换 SPNEGO 令牌。SPNEGO 选择 Kerberos 或 NTLM 等 GSS 机制，并在完成相互身份验证后建立双方共享的安全密钥。客户端随后使用该机制的 GSS 机密性服务保护服务器 TLS 证书中的公钥，并将结果放入 `TSRequest.pubKeyAuth`。服务器验证收到的公钥与 TLS 握手所用公钥一致，再返回受保护的绑定响应；客户端验证响应后，才会继续发送凭据。这个阶段把 TLS 通道与 SPNEGO 建立的身份验证上下文绑定起来，避免攻击者仅替换 TLS 连接而把认证过程转接到另一台服务器。
 
-CredSSP 版本 5 及更高版本使用 32 字节随机 `clientNonce`，并通过 SHA-256 计算公钥绑定值；版本 2 至 4 使用较早的公钥保护方式。Microsoft 将版本 5 视为一次重要的安全改进，并建议协议实现仅支持版本 5 或更高版本。客户端完成服务器绑定验证后，将包含 `TSCredentials` 的 `TSRequest.authInfo` 发送给服务器。该字段由协商出的 GSS 机制加密，整个消息同时受到 TLS 通道保护。这里的双层保护针对凭据委派数据；不能据此推断后续所有 RDP 应用数据都再次经过 Kerberos 或 NTLM 加密。
+CredSSP 版本 5 及更高版本使用 32 字节随机 `clientNonce`，并通过 SHA-256 计算公钥绑定值；版本 2 至 4 使用较早的公钥保护方式。Microsoft 将版本 5 视为一次重要的安全改进，并建议协议实现仅支持版本 5 或更高版本。版本 5 随 CVE-2018-0886 的 CredSSP 安全更新引入，该更新修复了认证请求验证中的加密预言机漏洞。组策略“Encryption Oracle Remediation”控制与旧版本对端的兼容性：`Mitigated` 阻止客户端回退到不安全版本，但服务器仍接受未修补客户端；`Force Updated Clients` 同时阻止客户端回退并拒绝未修补客户端；`Vulnerable` 则允许回退到不安全版本。生产环境应更新客户端和服务器，并避免使用 `Vulnerable`。参见 [Microsoft：CredSSP updates for CVE-2018-0886](https://support.microsoft.com/en-us/servicing/os/windows-server/2019/09/credssp-updates-for-cve-2018-0886)。客户端完成服务器绑定验证后，将包含 `TSCredentials` 的 `TSRequest.authInfo` 发送给服务器。该字段由协商出的 GSS 机制加密，整个消息同时受到 TLS 通道保护。这里的双层保护针对凭据委派数据；不能据此推断后续所有 RDP 应用数据都再次经过 Kerberos 或 NTLM 加密。
 
 在普通凭据委派模式下，用户在 RDP 客户端提供凭据❶，通常是用于登录远程服务器的用户名和密码，也可以是受支持的智能卡凭据。CredSSP 不会在 TLS 握手一开始就发送这些凭据；它先完成 SPNEGO 身份验证和 TLS 公钥绑定，客户端确认对端身份后才将相应的 `TSCredentials` 放入 `authInfo`。Remote Credential Guard 使用的 `TSRemoteGuardCreds` 则采用不同的数据结构，后文单独说明。
 
