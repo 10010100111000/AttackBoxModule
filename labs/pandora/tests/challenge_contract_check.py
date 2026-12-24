@@ -47,7 +47,7 @@ def main() -> None:
     web_meta = frontmatter(web)
     full_meta = frontmatter(full)
     check_frontmatter(web_meta, 'Web Security', {'SQLi'})
-    check_frontmatter(full_meta, 'Linux Privilege Escalation', {'SQLi', 'File Upload', 'SNMP', 'SSH', 'SUID', 'PATH Hijacking'})
+    check_frontmatter(full_meta, 'Linux Privilege Escalation', {'SQLi', 'Command Injection', 'File Upload', 'SNMP', 'SSH', 'SUID', 'PATH Hijacking'})
     assert quiz_answers(web) == [FLAGS['web']]
     assert quiz_answers(full) == [FLAGS['web'], FLAGS['user'], FLAGS['root']]
     assert FLAGS['user'] not in web and FLAGS['root'] not in web
