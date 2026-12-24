@@ -5,8 +5,12 @@ import base64
 import json
 import os
 import subprocess
+from pathlib import Path
+
 import requests
 
+ROOT = Path(__file__).resolve().parents[3]
+FLAGS = json.loads((ROOT / "labs/heal/flags/releases/0.1.0.json").read_text(encoding="utf-8"))["flags"]
 CONTAINER = os.environ.get("HEAL_CONTAINER", "heal-e2e")
 
 
