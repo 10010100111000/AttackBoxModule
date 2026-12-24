@@ -43,7 +43,7 @@ def assert_orphan_flag_not_exposed(session) -> None:
         api_status = error.code
         api_body = error.read()
 
-    if api_status not in (200, 401, 403, 404):
+    if api_status not in (200, 401, 403):
         raise SystemExit(f"ZoneMinder Events API returned unexpected HTTP {api_status}")
     if WEB_FLAG.encode("utf-8") in api_body or b"999999" in api_body:
         raise SystemExit("orphan Event_Data Web Flag is exposed through the Events API")
