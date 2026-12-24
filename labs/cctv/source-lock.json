@@ -345,7 +345,7 @@
       "readiness_gate": {
         "supervisor_command": "/usr/local/sbin/cctv-motioneye-runner",
         "behavior": "Wait up to 45 seconds for ffprobe to see a video track on rtsp://127.0.0.1:8554/cctv, then allow up to 15 seconds for FFmpeg to decode one real frame. Docker health uses FFmpeg's mpjpeg demuxer to decode one frame from the Motion HTTP multipart/x-mixed-replace stream at http://127.0.0.1:9081/ within 8 seconds.",
-        "evidence_from_failed_ci": "The first MotionEye start raced MediaMTX: DESCRIBE returned 404 before the publisher registered path cctv. Supervisor restarted MotionEye; the next attempt decoded a frame and MotionEye started. Motion HTTP returned 200 with Content-Type multipart/x-mixed-replace; boundary=BoundaryString and transferred 575366 bytes in five seconds. The old health check forced FFmpeg's raw mjpeg demuxer, which does not parse the HTTP multipart wrapper. A separate ffprobe command against the live stream took approximately 5.7 seconds in the diagnostic log, so the path-discovery probe now has a 10-second cap rather than 3 seconds.",
+        "evidence_from_failed_ci": "The first MotionEye start raced MediaMTX: DESCRIBE returned 404 before the publisher registered path cctv. Supervisor restarted MotionEye; the next attempt decoded a frame and MotionEye started. Motion HTTP returned 200 with Content-Type multipart/x-mixed-replace; boundary=BoundaryString and transferred 575366 bytes in five seconds. The old health check forced FFmpeg's raw mjpeg demuxer, which does not parse the HTTP multipart wrapper. A separate ffprobe command against the live stream took approximately 5.7 seconds in the diagnostic log, so the path-discovery probe now has a 10-second cap rather than 3 seconds. The MotionEye process did start on the second supervisor attempt, but the container health probe then failed because it forced raw mjpeg on an HTTP multipart/x-mixed-replace stream. The health and smoke checks now use mpjpeg.",
         "rationale": "Wait up to 45 seconds for the publisher path, allowing 10 seconds for ffprobe to identify the video track, then perform a separate 15-second real-frame decode. Use FFmpeg's mpjpeg demuxer for the HTTP multipart stream.",
         "expected_first_frame_seconds": 60
       },
@@ -356,6 +356,15 @@
         "keyframe_interval_seconds": 2,
         "encoder": "libx264",
         "rationale": "The previous 5 fps publisher used libx264's default 250-frame maximum GOP. At 5 fps that can leave up to 50 seconds between IDR frames. A late-joining RTSP client could read H.264 stream metadata but receive no decodable video frame within the 15-second smoke timeout. The publisher now emits an IDR every 10 frames (2 seconds) and uses TCP."
+      },
+      "http_stream_validation": {
+        "endpoint": "http://127.0.0.1:9081/",
+        "response_content_type": "multipart/x-mixed-replace; boundary=BoundaryString",
+        "ffmpeg_demuxer": "mpjpeg",
+        "healthcheck_timeout_seconds": 8,
+        "smoke_timeout_seconds": 15,
+        "rationale": "Motion returns a multipart MJPEG HTTP stream, not a raw concatenated MJPEG byte stream. FFmpeg's mpjpeg demuxer is required to parse the multipart boundary and decode a frame.",
+        "ci_observation": "The failed health run returned HTTP 200 and transferred 575366 bytes in five seconds; the prior health check forced the raw mjpeg demuxer."
       }
     },
     "securevision_site": {
