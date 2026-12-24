@@ -137,6 +137,16 @@
 - Browser acceptance 随后失败于默认 admin/pandora 凭据拒绝断言。测试在页面 HTML 中搜索 `logout` 字符串，但该词存在于未认证页面的脚本/资源内容中；并非证明登录成功。页面上的 `nick` 登录字段仍然可见，说明本次直接断言过宽。
 - 已将判断修正为：登录字段仍可见，且渲染正文不包含 `Pandora FMS Overview`。下一次 CI 验证后续随机管理员登录、SQLi 伪造管理员 Session、File Manager PHP 上传及 Matt UID 执行。
 
+### CI #195 结果（2026-12-24）
+
+- Run: https://github.com/10010100111000/AttackBoxModule/actions/runs/51550006767
+- 官方 Console / Server 下载与 SHA-256、Docker 构建、组件版本检查、Foundation Smoke 全部通过。
+- Matt 非管理员 Events 路线完整通过：SNMP -> Daniel SSH -> SQLi Matt Session -> File Manager PM 拒绝 -> CVE-2020-13851 Events RCE -> Matt Web -> 正常 Matt SSH -> User Flag -> SUID PATH -> Root UID 0 -> Root Flag。
+- 浏览器管理员路线完整通过 Web 阶段：默认 admin/pandora 被拒绝；root-only 随机管理员密码登录成功；CVE-2021-32099 UNION 伪造管理员 Session 成功；原版 File Manager 页面与上传表单可用；上传 PHP 通过 HTTP 执行并验证为 Matt UID。
+- 修正后的浏览器测试通过原始 HTML 检查隐藏上传表单，兼容 upload_file_or_zip / upload_file 字段，并等待上传导航。CI #195 Job conclusion 为 success，浏览器步骤最后输出 PASS。
+- 验收边界：Events 路线已经独立跑通 SSH -> User -> Root；File Manager 路线目前已验证到 Matt Web UID，但还没有独立从这条上传路径建立 SSH、读取 User Flag 和取得 Root Flag。不能把 Events 路线的 Root PASS 作为 File Manager 路线后半段的独立证据。
+- 下一步：在 attack_chain_e2e.sh 增加独立 File Manager -> Matt SSH -> User -> SUID PATH -> Root 分支；同时在 profile 2 smoke 中明确断言 agent_edit=0（AW denied）、event_edit=1（EW allowed）、pandora_management=0（PM denied）。
+
 ### CI #194 结果（2026-12-24）
 
 - Run: https://github.com/10010100111000/AttackBoxModule/actions/runs/51549180619
@@ -145,7 +155,7 @@
 - Browser acceptance 已通过默认 admin/pandora 凭据拒绝测试，并通过 root-only 随机管理员密码登录 Pandora Console；随后到达 File Manager 页面。
 - 浏览器测试在 File Manager 断言处失败：使用 body.inner_text() 搜索 Upload Files，但原版 File Manager 将上传对话框内容放在 CSS 隐藏的 DOM 节点中，inner_text() 不包含隐藏文本。这是测试观察方式错误，不能据此认定管理员权限或 File Manager 页面失败。
 - 已改为检查原始 DOM HTML，并在失败时输出 URL、标题、正文和 HTML 诊断；上传表单选择器兼容 upload_file_or_zip / upload_file 两种上游字段；上传提交改为 expect_navigation 等待。修正提交：`e022361ee7a2f8617cd8f777db718bb0e5597507`。
-- CI #195 正在验证 DOM 断言、SQLi 伪造 admin Session、File Manager PHP 上传和 Matt UID 执行。
+- CI #195 已通过 SQLi 伪造 admin Session、File Manager PHP 上传和 Matt UID 执行；下一步需要从该 Web Shell 独立建立 Matt SSH 并完成 User / Root 验收。
 
 ### CI #193 结果（2026-12-24）
 
@@ -169,7 +179,7 @@
 - CI #191 attempt 1 在 Docker source stage 下载官方 Pandora Console 742 tarball 时收到 SourceForge HTTP 503，重试后仍失败；构建没有进入容器启动、foundation smoke、Events E2E 或 browser acceptance。因此这次失败不提供任何关于双路线代码正确性的结论。
 - 已通过 GitHub Actions 仅重跑失败 job（attempt 2）。重跑完成后，Docker 构建、foundation smoke 与 Matt 非管理员 Events -> SSH -> User -> SUID PATH -> Root 路线全部通过；浏览器管理员路线因默认登录断言过宽而未继续执行，具体记录见上方 CI #191 Attempt 2 结果。
 
-### 修正后的双路线验收脚本（CI #195 运行中）
+### 下一步：File Manager 路线的独立 SSH / Root E2E
 
 - attack_chain_e2e.sh 已调整为 Matt 非管理员 Session 路线：确认 File Manager 因缺少 PM 权限而拒绝 Matt；再使用其 EW 权限验证 CVE-2020-13851 Events 响应执行；建立普通 Matt SSH，读取 User Flag，并通过 SUID PATH 劫持的标准输出取得 Root Flag，不再从 Docker 内部临时文件读取。
 - browser_acceptance.py 已调整为独立验证管理员路线：先断言产品默认 admin/pandora 登录失败；再使用容器内 root-only 随机管理员密码验证正常 UI；随后单独使用 CVE-2021-32099 会话 SQLi 伪造管理员 Session，访问 File Manager，通过原始上传表单上传无害 PHP 标记文件，并验证该文件以 Matt UID 执行。
