@@ -41,7 +41,7 @@ def web_stage():
     assert "vdaisley:" in extracted and "$apr1$" in extracted and "1ONUB/S2" in extracted, "LFI did not reveal the original APR1 password file: " + extracted[:400]
     status, _, denied = request("/", "dev.topology.ttp"); assert status == 401, f"dev should require Basic Auth, got {status}"
     auth = "Basic " + base64.b64encode(b"vdaisley:calculus20").decode("ascii")
-    status, _, dev = request("/", "dev.topology.ttp", {"Authorization":auth}); assert status == 200 and b"Topology Group Development" in dev
+    status, _, dev = request("/", "dev.topology.ttp", {"Authorization":auth}); assert status == 200 and b"Klein&amp;Daisley TopSoft." in dev and b"LaTeX Equation Generator" in dev and b"PHPMyRefDB" in dev
     status, _, flag = request("/verification.txt", "dev.topology.ttp", {"Authorization":auth})
     assert status == 200 and FLAGS["web"].encode() in flag
     print("PASS: LaTeX file read -> APR1 hash -> protected dev site -> exact Web Flag", flush=True)
