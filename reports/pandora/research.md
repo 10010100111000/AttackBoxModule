@@ -54,10 +54,10 @@
 ## 6. 当前实现状态与阻断项
 
 - SourceForge 官方页面已公开 Console、普通 Server 与 FIX_PERL2020 Server tarball 的 SHA-256；本轮未下载 tarball 并在本地重新计算，因此记录为“官方公布哈希已核对、包体尚未本地复验”。当前仍使用固定上游 Git commit 构建，不声称逐字节等同官方 tarball。
-- PHP 7.2.34 / MySQL 5.7.42 运行栈、Apache prefork + mpm-itk、Pandora Server daemon 和 SNMP hrSWRunParameters 已写入 Docker 构建与启动流程，尚未取得完整真实容器构建/运行证据。
+- PHP 7.2.34 / MySQL 5.7.42 运行栈、Apache prefork + mpm-itk、Pandora Server daemon 和 SNMP hrSWRunParameters 已在 CI #172 的真实 Docker 构建与运行中验收；镜像约 1.275 GB，运行内存约 302 MiB。
 - 原题定制 host_check 与 pandora_backup 的原始二进制源码未确认；若按公开行为重建，必须显式披露差异。
-- 已纳入同一上游 commit 的 Pandora Server 源码，并在镜像构建阶段执行官方 installer；运行时使用真实 server daemon。其启动、数据库注册、服务状态与资源占用仍需 foundation CI 验证。
-- 当前 Pandora foundation workflow 已包含镜像构建、服务健康、正常业务、服务边界、SQLi 会话身份证明、Events RCE、Matt SSH、SUID Root、浏览器业务和容器重启持久性验收。CI #169 首次完整攻击链通过；CI #172 在修复 MySQL 重启残留 PID/Socket 后再次全部通过。仍未覆盖的替代路径（File Manager 上传）单独列为待验收，不得用主链通过替代。
+- 已纳入同一上游 commit 的 Pandora Server 源码，并在镜像构建阶段执行官方 installer；运行时使用真实 server daemon。CI #172 已验证服务启动、数据库注册、服务状态、业务 API 与资源占用。
+- 当前 Pandora foundation workflow 已包含镜像构建、服务健康、正常业务、服务边界、SQLi 会话身份证明、Events RCE、Matt SSH、SUID Root、浏览器业务和容器重启持久性验收。CI #169 首次完整攻击链通过；CI #172 在修复 MySQL 重启残留 PID/Socket 后再次全部通过。CI #173 失败于 Smoke Test 对空 Session 行数的错误预期；上游应用会主动删除这些行，测试已修正，等待下一轮确认。仍未覆盖的替代路径（File Manager 上传）单独列为待验收，不得用主链通过替代。
 
 ## 7. Public original-source and Docker comparison (2026-12-24)
 
@@ -69,7 +69,7 @@
 - Public GitHub/Docker Hub searches did not find a verifiable full HTB Pandora machine image or complete original HTB Docker Compose/Dockerfile. Official Pandora FMS Docker build material found during the search targets an older 7.0NG.740 product stack. The 7.0NG.742 Docker Hub result is an Agent image; neither reproduces HTB-specific Daniel/SNMP, loopback VHost, Matt identity boundary, or custom SUID helper.
 - Public `0x7377/Hack-The-Box-Machines` Pandora directory contains machine notes and extracted information, not a complete runnable target image. Original `host_check` and `pandora_backup` remain HTB-specific binaries; public Ghidra decompilation is behavioral evidence, not original C source.
 - Idan.Lab's public HTB research records 53 rows in `tsessions_php`, including one live Matt session. SonarSource documents the vulnerable `chart_generator.php?session_id` -> `PandoraFMS\\User` -> `tsessions_php` -> `session_decode()` path. CoreLabs' advisory documents CVE-2020-13851 through the original Events AJAX command path.
-- The runtime fixture reconstructs 53 observed-shape rows with per-instance IDs (31 Daniel, 21 NULL, one Matt). Health checks and normal Console visits create additional live PHP sessions, while Daniel API calls create additional Daniel-shaped rows. Tests assert the single Matt fixture, minimum Daniel/NULL fixture counts and a total lower bound, not exact live table counts. This does not claim to reproduce the original database dump byte-for-byte.
+- First initialization reconstructs the observed 53-row snapshot with per-instance IDs (31 Daniel, 21 NULL, one Matt). The real upstream `load_session.php` deletes all rows with `data IS NULL` when initializing the session handler; ordinary Console requests and Daniel API calls also create runtime sessions. Therefore post-startup tests assert one Matt fixture, at least 31 Daniel fixtures and a total lower bound of 32, not preservation of the original 53-row snapshot or any NULL-row count. This is deliberate original-application behavior, not a byte-for-byte copy of the HTB database.
 
 
 ## 8. File Manager and File Repository alternate RCE paths

@@ -97,7 +97,7 @@
 
 - 原题 host_check 与 pandora_backup 是目标机定制文件，不属于 Pandora FMS 上游源码。若无法取得原始文件，将分别按公开运行行为重建，并在实现记录中标注；不得宣称它们是原始二进制副本。
 - 若无法确认原题的精确发行包与上游 commit 完全相同，必须说明本 Lab 使用的是版本标记一致、漏洞修复前的固定上游源码快照，不冒称原始 tarball 的逐字节复刻。
-- 原题没有独立 Web Flag；默认只保留 User 与 Root 两枚 Flag，不为每个利用步骤额外制造 Flag。
+- 原 HTB 机器只有 User / Root 两枚原始 Flag；TryToPwn 综合 Challenge 明确增加一枚 Web 教学 Flag，存放在真实 Pandora FMS 的 `tevento.evento` 维护记录中。该扩展已由 `flag_consistency.py` 与 `challenge_contract_check.py` 校验，不声称来自原始 HTB 镜像。
 
 ## G3.5 验收状态（2026-12-24）
 
@@ -120,15 +120,17 @@ CI：[Pandora foundation #172](https://github.com/10010100111000/AttackBoxModule
 | pandora_backup 重建差异、文件权限与 PATH 行为 | PASS（行为级） | 公开 Ghidra 反编译 + 真实 SUID E2E；不是原始二进制副本 |
 | User / Root Flag、Manifest、Seed、Challenge 一致性 | PASS | flag_consistency.py、challenge_contract_check.py、foundation_smoke.sh |
 | Docker 重启后的 MySQL、服务与数据持久性 | PASS | CI #172；清理失效 MySQL PID/Socket 后重新启动成功 |
+| PHP Session 空记录清理行为 | 待 CI #174 复验 | 上游 `load_session.php` 会删除 `data IS NULL`；CI #173 暴露 Smoke Test 错误要求保留这些行，已改为验证 31 条 Daniel 与 1 条 Matt 持久基准记录 |
 
 ### G3.5 结论
 
 - 主攻击链已具备完整 E2E 证据：SNMP → Daniel SSH → loopback Console → CVE-2021-32099 → Matt Session → CVE-2020-13851 → Matt SSH → SUID PATH → Root Flag。
 - CI #169 首次跑通主链；CI #171 发现容器重启后的 MySQL 残留 PID/Socket 问题；CI #172 修复后重新通过主链、浏览器业务与重启持久性验收。
+- CI #173 没有进入攻击链阶段：基础 Smoke Test 把初始 53 条 Session 快照错误地当成应用启动后的持久行数。上游 `load_session.php` 会主动删除 `data IS NULL` 的空会话；当前测试已改为检查持久的 Matt / Daniel 基准记录，不再要求空会话保留。修正后的验收仍需 CI #174 结果确认。
 - File Manager 是原版可用的替代 Web RCE 路径，当前仅有上游实现和公开 HTB 行为证据，未纳入主链 PASS 结论。不得将其写成已通过 E2E。
 - File Repository 是另一个独立功能；当前不属于 TryToPwn 主链验收范围。
 - 官方 SourceForge tarball 的公开 SHA-256 已记录，但尚未下载后本地复算；当前镜像仍从固定上游 Git commit 构建。不得宣称包级逐字节复刻。
-- 因此：主链与基础镜像验收通过；File Manager 替代路径、官方发行包本地哈希复验仍是剩余工作。
+- 因此：CI #172 证明主链与基础镜像验收通过；CI #173 的 Session 断言修正尚待复验；File Manager 替代路径、官方发行包本地哈希复验仍是剩余工作。
 ## 官方发行包差异与当前选择
 
 - 已确认 HTB 使用的版本后缀 `FIX_PERL2020` 对应 SourceForge 独立官方发行目录，不是普通 `742` 目录的同一组文件。
