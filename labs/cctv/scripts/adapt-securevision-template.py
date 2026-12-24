@@ -23,6 +23,9 @@ for name in ("css", "js", "images", "fonts", "images_02"):
 
 page = (source / "index.html").read_text(encoding="utf-8")
 
+if "Protection You Can Trust" not in page:
+    raise SystemExit("Pinned upstream homepage hero content has changed")
+
 def replace_required(old: str, new: str, label: str) -> None:
     global page
     if old not in page:
