@@ -4079,9 +4079,9 @@ SessionId UserName      SessionName            State
 
 安全包可以管理与登录会话相关联的网络认证凭据，使应用访问其他服务时不必重复要求用户输入信息。可用凭据的种类与保留条件取决于登录类型、认证包、登录方式及系统保护策略。普通 Network 登录通常不会为服务端提供可任意用于后续网络认证的用户凭据；NetworkCleartext 则是具有不同凭据处理语义的登录类型。其名称描述本地登录接口如何处理凭据，不应直接理解为某个网络协议必然以明文传输密码。
 
-新凭据（NewCredentials）登录类型的行为有所不同：它不会对另一个用户执行新的本地身份验证。相反，LSA 会复制调用者的令牌，创建一个新的登录会话，并将调用者提供的凭据仅用于后续网络身份验证。
+新凭据（NewCredentials）登录类型的行为有所不同：它不会对另一个用户执行新的本地身份验证。相反，系统会复制调用者当前的本地身份上下文，建立新的登录会话，并将调用者提供的凭据仅用于后续出站网络身份验证。
 
-这种方式允许用户在本地继续使用原来的身份，同时在访问远程资源时使用另一组凭据。需要注意的是，调用 `LsaLogonUser` 时并不会验证新提供的凭据；只有在后续实际使用这些凭据进行网络身份验证时，系统才会验证它们。因此，即使提供了错误的凭据，`LsaLogonUser` 也可能返回成功，而错误会在凭据真正用于访问网络资源时才显现。
+这种方式允许用户在本地继续使用原来的身份，同时在访问远程资源时使用另一组凭据。新凭据不会在创建登录会话时立即向域控制器验证；只有在后续实际使用这些凭据进行网络身份验证时，系统才会验证它们。因此，即使提供了错误的凭据，`LogonUserW` 的 `NewCredentials` 登录也可能成功返回，而错误会在凭据真正用于访问网络资源时才显现。该登录类型在 Win32 `LogonUserW` 中仅支持 `LOGON32_PROVIDER_WINNT50`，不能使用 `LOGON32_PROVIDER_DEFAULT`。
 
 后续章节会进一步介绍网络身份验证，以及它如何使用登录会话中保存的网络凭据。
 
@@ -4213,7 +4213,7 @@ LogonId           UserName         LogonType SessionId
 | Batch | 主令牌 | 用于计划任务等批处理登录；通常由任务计划程序管理所需凭据。 |
 | Service | 主令牌 | 由服务控制管理器（SCM）用于启动服务进程；受服务登录权利和服务配置约束。 |
 | Network | 模拟令牌 | 用于访问本机网络服务；通常不向目标计算机提供可供再次向外认证的可重用用户凭据。 |
-| NetworkCleartext | 主令牌 | 认证包保留可用于后续认证的用户名和密码；“Cleartext”描述凭据交给认证包的形式，不表示密码必然以明文在网络上传输。 |
+| NetworkCleartext | 主令牌（Win32 `LogonUserW`） | 认证包保留可用于后续认证的用户名和密码；“Cleartext”描述凭据交给认证包的形式，不表示密码必然以明文在网络上传输。 |
 | NewCredentials | 主令牌 | 复制当前本地身份上下文，但为后续出站网络连接指定另一组凭据；`LogonUserW` 仅允许与 `LOGON32_PROVIDER_WINNT50` 配合使用，且不支持 gMSA。 |
 | RemoteInteractive | 主令牌 | 用于远程桌面等远程交互式登录；建立独立的登录/桌面上下文。 |
 | Unlock | 使用现有登录上下文 | 用于解锁已存在的工作站会话，不应理解为每次解锁都创建一个全新的用户登录会话。 |
@@ -5106,7 +5106,7 @@ PS> $credout = Invoke-NtToken -System {
 ```
 PS> $password = Read-Host -AsSecureString -Prompt "Password"
 PS> $new_token = Get-NtToken -Logon -LogonType NewCredentials
--User "Administrator" -Domain "GRAPHITE" -SecurePassword $password
+-LogonProvider WinNT50 -User "Administrator" -Domain "GRAPHITE" -SecurePassword $password
 PS> $credout = Invoke-NtToken $new_token {
     New-LsaCredentialHandle -Package "NTLM" -UseFlag Outbound
 }
@@ -5115,7 +5115,7 @@ PS> $credout = Invoke-NtToken $new_token {
 
 *代码清单 13-13：使用 NewCredentials 令牌创建凭据句柄*
 
-在这里，我们通过使用 `Get-NtToken` 命令生成一个 `NewCredentials` 类型的令牌来创建凭据句柄，然后在调用 `New-LsaCredentialHandle` 时模拟该令牌。
+在这里，我们通过使用 `Get-NtToken` 命令生成一个 `NewCredentials` 类型的令牌来创建凭据句柄，然后在调用 `New-LsaCredentialHandle` 时模拟该令牌。命令显式指定 `-LogonProvider WinNT50`，因为底层 Win32 `LogonUserW` 只允许 `LOGON32_LOGON_NEW_CREDENTIALS` 与 `LOGON32_PROVIDER_WINNT50` 配合；若省略此参数，cmdlet 默认使用 `LOGON32_PROVIDER_DEFAULT`，这不符合该登录类型的 API 要求。
 
 您可能会想，既然知道完整的凭据，为什么不直接在创建凭据句柄时指定它们呢？在本例中，这确实是更简单的解决方案。然而，有时您无法直接控制凭据句柄的创建。这种情况可能发生在网络身份验证发生在另一个API内部，而该API使用调用者的身份来访问远程资源时。在这种情况下，您可以在调用该API时模拟 `NewCredentials` 令牌，以使用您指定的凭据。重要的是，由于模拟，只有网络凭据会改变；本地身份保持不变，因此您不会意外地使用错误的用户账户访问本地资源。
 
