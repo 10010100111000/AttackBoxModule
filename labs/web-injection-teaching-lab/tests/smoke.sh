@@ -148,7 +148,7 @@ printf '%s' "$serialized_restore" | grep -Fq 'orders, internal-audit'
 
 echo 'Checking PHAR metadata deserialization through the backup manifest file_exists path'
 docker exec "$CONTAINER_NAME" rm -f /tmp/northstar-preferences.phar
-docker exec "$CONTAINER_NAME" php -d phar.readonly=0 -r 'require "/var/www/html/app/bootstrap.php"; $archive = new Phar("/tmp/northstar-preferences.phar"); $archive->startBuffering(); $archive->addFromString("manifest.json", "{"version":1}"); $archive->setMetadata(new DashboardPreferences("contrast", ["orders", "phar-restored"])); $archive->setStub("<?php __HALT_COMPILER(); ?>"); $archive->stopBuffering();'
+docker exec "$CONTAINER_NAME" php -d phar.readonly=0 -r 'require "/var/www/html/app/bootstrap.php"; $archive = new Phar("/tmp/northstar-preferences.phar"); $archive->startBuffering(); $archive->addFromString("manifest.json", json_encode(["version" => 1])); $archive->setMetadata(new DashboardPreferences("contrast", ["orders", "phar-restored"])); $archive->setStub("<?php __HALT_COMPILER(); ?>"); $archive->stopBuffering();'
 docker cp "$CONTAINER_NAME:/tmp/northstar-preferences.phar" /tmp/northstar-preferences.phar
 phar_restore="$(curl --fail --silent --show-error --cookie "$CUSTOMER_COOKIE_JAR" --cookie-jar "$CUSTOMER_COOKIE_JAR" \
     --form "backup_file=@/tmp/northstar-preferences.phar;filename=preferences.phar" \
