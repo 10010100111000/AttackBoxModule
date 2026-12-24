@@ -35,7 +35,8 @@
   <path d="M252 276H1028" class="wire"/>
   <text x="640" y="269" text-anchor="middle" class="message">TSRequest.negoTokens：SPNEGO 令牌（Kerberos 优先；仅当一方或双方不支持 Kerberos 时使用 NTLM）</text>
   <path d="M1028 297H252" class="wireback"/>
-  <text x="640" y="291" text-anchor="middle" class="message">继续交换所选机制的令牌，完成相互认证并建立 GSS 安全密钥</text>
+  <text x="640" y="291" text-anchor="middle" class="message">继续交换令牌，完成相互认证并建立 GSS 安全密钥</text>
+  <text x="640" y="306" text-anchor="middle" class="note">客户端最后一个 negoTokens 可与首次 pubKeyAuth 同包</text>
   <rect x="42" y="322" width="1196" height="91" fill="#f3f7f2" stroke="#d4e3d6"/>
   <text x="58" y="344" class="stage">3. TLS 会话绑定</text>
   <path d="M252 366H1028" class="wire"/>
