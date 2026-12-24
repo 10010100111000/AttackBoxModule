@@ -3149,10 +3149,10 @@
         "service_pivot"
       ],
       "validated_skills": [
+        "sqli.auth-bypass",
         "sqli.union",
         "command_injection.basic-rce",
         "command_injection.environment-manipulation",
-        "file_upload.unrestricted-upload",
         "file_upload.content-type-bypass",
         "information_disclosure.chain-credential",
         "service_pivot.snmp-enumeration",
@@ -3160,10 +3160,10 @@
         "service_pivot.ssh-tunneling"
       ],
       "implemented_skills": [
+        "sqli.auth-bypass",
         "sqli.union",
         "command_injection.basic-rce",
         "command_injection.environment-manipulation",
-        "file_upload.unrestricted-upload",
         "file_upload.content-type-bypass",
         "information_disclosure.chain-credential",
         "service_pivot.snmp-enumeration",
@@ -3181,7 +3181,7 @@
         "incremental_learning_value": "A monitoring-platform scenario with two independent routes from session SQLi to the same Matt Web execution identity: role-limited Events command execution and administrator-only File Manager upload. Both expose the distinction between Apache mpm-itk execution and a normal SSH session before the SUID PATH escalation.",
         "confidence": "Both original Web RCE routes independently passed Matt SSH -> User -> Root in CI #199. Events route also passed in CI #191 attempt 2, #193, #195 and #197. File Manager route passed through Matt PHP in CI #195 and SSH/User in CI #197 before the independent PATH correction was fully validated in CI #199."
       },
-      "skill_mapping_stage": "verified_snmp_sqli_dual_web_rce_file_upload_ssh_pivot_path_hijack_full_chain_ci_passed",
+      "skill_mapping_stage": "verified_snmp_sqli_auth_bypass_events_rce_file_upload_ssh_pivot_path_hijack_full_chain_ci_passed",
       "e2e_ci_status": "passed",
       "challenge_slugs": [
         "pandora-web",
