@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1000" viewBox="0 0 1800 1000" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1040" viewBox="0 0 1800 1040" role="img" aria-labelledby="title desc">
   <title id="title">Kerberos service process identity, client token and delegation credentials</title>
   <desc id="desc">The service process keeps its SCM Service logon primary token. A normal Kerberos AP-REQ creates a separate client Network logon security context and token, which can be impersonated on a worker thread. Normal AP-REQ does not deliver the user's TGT. Unconstrained delegation forwards a user TGT in KRB-CRED; constrained delegation and resource-based constrained delegation use the service's own TGT plus an evidence ticket in S4U2Proxy to obtain a backend ticket representing the user. S4U2Self obtains a ticket to the service, not a Windows access token.</desc>
   <defs>
@@ -10,7 +10,7 @@
       .arrow{fill:none;stroke:#49627D;stroke-width:3;marker-end:url(#arrow)}.dash{fill:none;stroke:#8396AA;stroke-width:2;stroke-dasharray:8 7}
     </style>
   </defs>
-  <rect class="bg" width="1800" height="1000"/>
+  <rect class="bg" width="1800" height="1040"/>
   <text class="title" x="55" y="58">Kerberos：服务主令牌、客户端令牌与委派凭据</text>
   <text class="small" x="55" y="92">身份验证建立客户端安全上下文；模拟改变线程的有效身份；委派决定服务能否代表用户取得后续票据。</text>
 
@@ -75,6 +75,7 @@
   <path class="arrow" d="M880 715 H920"/>
   <text class="small" x="660" y="800">KDC 返回面向后端、客户端身份为用户的服务票据</text>
   <text class="small" x="660" y="830">不把用户 TGT 交给前端服务</text>
+  <text class="small" x="660" y="855">S4U2Proxy 证据票据必须满足当前 KDC 的 FORWARDABLE 检查</text>
 
   <rect class="box" x="1225" y="610" width="530" height="270" rx="10"/>
   <text class="head" x="1250" y="650">S4U2Self</text>
@@ -87,7 +88,9 @@
   <path class="arrow" d="M1470 715 H1510"/>
   <text class="small" x="1250" y="800">票据本身不是 Windows Access Token</text>
   <text class="small" x="1250" y="830">需要 Token 时另走 LsaLogonUser / KERB_S4U_LOGON</text>
+  <text class="small" x="1250" y="855">S4U2Self 的 FORWARDABLE 标志按 KDC 规则判断</text>
 
-  <rect class="green" x="45" y="910" width="1710" height="60" rx="8"/>
-  <text class="body" x="70" y="948">区分控制层：SeImpersonatePrivilege = 本机线程模拟；DELEGATE = SSPI 委派请求；KCD/RBCD = KDC 委派策略；SeTcbPrivilege = 本机 S4U 登录令牌条件。</text>
+  <rect class="green" x="45" y="900" width="1710" height="105" rx="8"/>
+  <text class="body" x="70" y="935">区分控制层：SeImpersonatePrivilege = 本机线程模拟；DELEGATE = SSPI 委派请求；KCD/RBCD = KDC 委派策略；SeTcbPrivilege = 本机 S4U 登录令牌条件。</text>
+  <text class="small" x="70" y="972">当前 KDC 的 S4U2Proxy 要求可转发的证据票据；RBCD 资源端 ACL 不会把非可转发票据自动变成可转发票据。</text>
 </svg>

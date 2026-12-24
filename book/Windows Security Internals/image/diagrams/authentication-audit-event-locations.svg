@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="940" viewBox="0 0 1600 940" role="img" aria-labelledby="title desc">
   <title id="title">Windows authentication audit events by machine and protocol stage</title>
   <desc id="desc">The client requests a TGT and service ticket from the domain controller, which records events 4768 and 4769. The target server records 4624 when a logon session is created or 4625 when a logon attempt fails. For NTLM, the authoritative credential computer records 4776; it contains the source workstation but not the final target server. The computer where a process explicitly supplies credentials records 4648. These events describe separate stages and must be correlated.</desc>
   <defs>
@@ -9,7 +9,7 @@
       .blue{fill:#EAF3FF;stroke:#6E9ACB;stroke-width:2}.teal{fill:#E8F6F3;stroke:#6BA99C;stroke-width:2}.amber{fill:#FFF4DF;stroke:#D2A34E;stroke-width:2}.purple{fill:#F1EDFF;stroke:#9788C7;stroke-width:2}.green{fill:#EAF6EA;stroke:#78A978;stroke-width:2}.red{fill:#FFF0EE;stroke:#D58C82;stroke-width:2}.line{fill:none;stroke:#52677E;stroke-width:2.7;marker-end:url(#arrow)}
     </style>
   </defs>
-  <rect class="bg" width="1600" height="900"/>
+  <rect class="bg" width="1600" height="940"/>
   <text class="title" x="48" y="55">Windows 身份验证审计：事件出现在哪台机器</text>
   <text class="sub" x="48" y="88">一次访问会经过多个组件；每条事件只记录其中一个阶段。</text>
 
@@ -51,4 +51,6 @@
   <text class="body" x="82" y="710">4769 成功 ≠ 目标服务接受 AP-REQ；4624 成功 ≠ 具体资源授权成功；4776 只显示来源工作站，不提供最终目标服务器。</text>
   <text class="body" x="82" y="750">Logon ID 是本机 LUID，只在同一台计算机内关联；Logon GUID 在存在且非全零时，才可辅助跨主机关联。</text>
   <text class="small" x="82" y="775">排查时结合时间、账户、源地址、服务名、Logon Type、Status / SubStatus 与进程信息。</text>
+  <text class="small" x="55" y="835">协议专用日志另见正文：NTLM 4021–4023；PAC Validation 21–23 / Netlogon 5842–5843；Schannel 368xx；RDP 1149。</text>
+  <text class="small" x="55" y="862">4622 是安全包加载，5168 是 SMB SPN 检查失败；4624 记录登录会话，不是每次 SSPI 握手。</text>
 </svg>

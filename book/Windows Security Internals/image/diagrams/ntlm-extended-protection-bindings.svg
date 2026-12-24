@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="760" viewBox="0 0 1800 760" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="790" viewBox="0 0 1800 790" role="img" aria-labelledby="title desc">
   <title id="title">NTLM Extended Protection service binding and channel binding</title>
   <desc id="desc">Extended Protection for Authentication has two distinct binding mechanisms. Service binding carries an SPN in the MsvAvTargetName AV pair and requires server-side SPN validation. Channel binding carries an MD5 hash of GSS channel bindings derived from the TLS channel in MsvAvChannelBindings. Server policy determines which bindings are required.</desc>
   <defs>
@@ -10,7 +10,7 @@
       .arrow{fill:none;stroke:#49627D;stroke-width:3;marker-end:url(#arrow)}
     </style>
   </defs>
-  <rect class="bg" width="1800" height="760"/>
+  <rect class="bg" width="1800" height="790"/>
   <text class="title" x="55" y="58">EPA：服务绑定与通道绑定是两种不同检查</text>
   <text class="small" x="55" y="92">NTLMv2 在 AUTHENTICATE 的 AV_PAIR 中携带两种绑定信息；服务器策略决定是否要求验证。</text>
 
@@ -59,6 +59,8 @@
   <text class="body" x="1275" y="555">通常使用服务绑定 SPN</text>
   <text class="small" x="1275" y="590">后端验证客户端所请求的代理/服务端点</text>
 
-  <rect class="green" x="50" y="665" width="1700" height="60" rx="8"/>
-  <text class="body" x="75" y="703">核心区别：SPN 证明“客户端想连接哪个服务”；CBT 证明“认证发生在哪条 TLS 通道”。字段可选；MsvAvChannelBindings 全零表示无 CBT。字段存在不等于完成验证，服务端必须按策略检查。</text>
+  <rect class="green" x="50" y="645" width="1700" height="120" rx="8"/>
+  <text class="body" x="75" y="682">核心区别：SPN 声明客户端要访问的服务端点；CBT 将认证绑定到当前 TLS 通道。字段可选，服务端必须按策略检查。</text>
+  <text class="small" x="75" y="712">MsvAvChannelBindings 全零表示未提供 CBT；单独携带 MsvAvTargetName 也不等于服务器已验证该 SPN。</text>
+  <text class="small" x="75" y="742">SMB signing 是第三种独立的 SMB 消息保护，不属于 EPA 的服务绑定或通道绑定。</text>
 </svg>

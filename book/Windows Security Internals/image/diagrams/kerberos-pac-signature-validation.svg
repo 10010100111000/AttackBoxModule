@@ -69,19 +69,19 @@
 
   <text class="head" x="55" y="715">3. PAC Validation 的适用条件</text>
   <rect class="green" x="55" y="745" width="520" height="150"/>
-  <text class="head" x="80" y="785">需要域端 PAC 验证</text>
-  <text class="body" x="80" y="825">Windows OS 通过 Netlogon 请求 DC</text>
-  <text class="small" x="80" y="860">验证 KDC 签名链后再使用授权数据</text>
+  <text class="head" x="80" y="785">Windows 入站 Kerberos 默认路径</text>
+  <text class="body" x="80" y="825">Network Ticket Logon → Netlogon → DC</text>
+  <text class="small" x="80" y="860">除明确跳过条件外执行 PAC Validation</text>
 
   <rect class="red" x="640" y="745" width="520" height="150"/>
-  <text class="head" x="665" y="785">常见跳过条件</text>
-  <text class="body" x="665" y="825">服务拥有 SeTcbPrivilege；或由 Task Scheduler 运行</text>
-  <text class="small" x="665" y="860">SYSTEM 服务通常拥有 TCB，但判断条件是权限和执行路径</text>
+  <text class="head" x="665" y="785">文档明确的跳过条件</text>
+  <text class="body" x="665" y="825">服务进程拥有 SeTcbPrivilege；或由 Task Scheduler 启动</text>
+  <text class="small" x="665" y="860">检查实际进程令牌和启动路径，不只看账户名</text>
 
   <rect class="blue" x="1225" y="745" width="520" height="150"/>
-  <text class="head" x="1250" y="785">应用自身的适用范围</text>
-  <text class="body" x="1250" y="825">处理 PAC 并向其他服务传递授权数据的应用适用</text>
-  <text class="small" x="1250" y="860">自包含应用可以不执行该域端验证</text>
+  <text class="head" x="1250" y="785">自定义协议栈</text>
+  <text class="body" x="1250" y="825">若绕过 Windows LSA / Network Ticket Logon</text>
+  <text class="small" x="1250" y="860">应用自行验证其使用或转发的 PAC 授权数据</text>
 
   <text class="small" x="55" y="940">关键：服务密钥可以验证 Server Signature，但不能生成或验证 krbtgt 签名；PAC 验证不是资源授权，资源仍需独立执行访问检查。</text>
 </svg>

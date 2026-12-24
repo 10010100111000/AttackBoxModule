@@ -4424,6 +4424,8 @@ SCM 还会把服务登录 SID 和 Local SID（`S-1-2-0`）加入服务进程令�
 
 服务成功登录后，LSA 为服务建立以 gMSA 为用户身份的登录会话和访问令牌。服务访问本机资源时，仍按该令牌中的 gMSA SID、组成员资格、特权和资源 DACL 执行访问检查；访问远程资源时，则可使用 gMSA 身份执行出站身份验证。获准检索 gMSA 密码的每台主机都是该账户的信任边界：如果其中一台主机被完全控制，攻击者可能滥用该主机取得或使用的 gMSA 凭据，因此不应把不需要运行该服务的计算机加入允许检索密码的主体范围。
 
+这里要把凭据材料与令牌授权数据分开：gMSA 托管密码及其派生的 Kerberos 长期密钥由 LSA/身份验证包用于 Service 登录和 Kerberos 认证；TGT、服务票据及其会话密钥属于该登录会话的 Kerberos 凭据路径。它们不会作为密码或 Kerberos 密钥写入进程主令牌。进程主令牌的 `TokenUser` 是 gMSA 账户 SID，令牌还包含组、特权及服务相关 SID 等授权数据。服务 SID 是否加入令牌由 `SERVICE_SID_TYPE` 决定；服务登录 SID 则标识该次登录会话，两者都不是 gMSA 密码。
+
 Kerberos 还需要区分入站和出站两个方向。对于客户端连接到该服务的入站认证，服务所使用的 SPN 必须注册在正确的 gMSA 对象上；客户端向 KDC 请求该 SPN 的服务票据，KDC 才能把服务名称映射到正确账户，并使用该账户对应的 Kerberos 密钥保护服务票据。服务端再利用本机可用的托管密钥材料验证票据并建立服务安全上下文。对于服务访问其他系统的出站认证，服务登录会话使用 gMSA 身份完成 Kerberos 初始认证并取得 TGT，随后再向 KDC 请求目标服务的票据。SPN 解决“客户端要找哪个服务主体”，`msDS-GroupMSAMembership` 解决“哪台主机能取得 gMSA 密码”，二者不能互相替代。如果创建 gMSA 时指定 `-RestrictToOutboundAuthenticationOnly`，该账户只用于出站身份验证，不能把它当作需要接受入站 Kerberos 服务票据的普通服务账户。Kerberos 正常工作还要求 SPN 注册正确、DNS 名称解析正常、系统时间同步，并且参与系统支持所需的 Kerberos 加密类型。参见 [Microsoft：Manage group Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts)。
 
 
@@ -4842,11 +4844,16 @@ Version: 10.0.XXXXX.XX
 | Oem                     | 客户端支持字节字符串（例如，ASCII）。                        |
 | RequestTarget           | 客户端要求服务器在响应中发送目标名称。                       |
 | NTLM                    | 表示使用 NTLM 协议能力；不单独标识 NTLMv1 或 NTLMv2 响应算法。 |
-| AlwaysSign              | 客户端请求对认证进行签名以确保完整性。                       |
+| `SIGN` (`0x00000010`) | 请求真实的 NTLM 消息签名；是否启用以最终协商标志和会话密钥状态为准。 |
+| `SEAL` (`0x00000020`) | 请求消息密封（加密）；密封同时提供完整性保护。 |
+| `ALWAYS_SIGN` (`0x00008000`) | 兼容性标志；未协商真实 `SIGN` 时可能使用 16 字节零占位签名，本身不提供密码学完整性。 |
+| `KEY_EXCH` (`0x40000000`) | 在协商签名或密封时，允许通过 KXKEY 加密传递随机 `ExportedSessionKey`。 |
 | ExtendedSessionSecurity | 请求扩展会话安全（ESS）；若响应算法预先配置为 NTLMv1，则可形成 NTLM2 Session。 |
 | Version                 | 客户端已发送操作系统和 NTLM 协议版本。                       |
 | Key128Bit               | 客户端请求 128 位签名密钥。                                  |
 | Key56Bit                | 客户端请求 56 位签名密钥。                                   |
+
+必须区分 `SIGN` 与 `ALWAYS_SIGN`：前者建立真实的 HMAC-MD5 消息签名，后者只是旧式占位行为。Windows 自 2026-11-10 起分阶段强化 NTLM 签名：第一阶段客户端默认对非匿名连接提供 `SIGN`，服务器仍接受签名和未签名客户端；`ClientAllowUnsignedNtlm=0` 为默认客户端行为，`ServerRequireNtlmSign=1` 可提前要求服务器拒绝未签名客户端。微软计划在 2027 年 5 月进入第二阶段，服务器默认要求签名。按微软的 Phase 2-ready 判定，协商结果应同时包含 `SIGN`、`KEY_EXCH`，并且会话密钥状态为 Present；旧服务器未回显 `SIGN` 时，客户端仍可能回退到 `ALWAYS_SIGN`。这些策略针对 NTLM/SSPI 消息保护，不等同于 SMB signing。参见 [Microsoft KB5135557：NTLM signing security improvements](https://support.microsoft.com/en-us/servicing/os/windows/docs/2026/11/kb5135557-ntlm-signing-security-improvements)。
 
 `ExtendedSessionSecurity` 是能力标志，不是响应算法版本选择器。客户端在 NEGOTIATE 中提出 ESS 能力，服务器可在 CHALLENGE 中确认支持；当双方协商 ESS、而本机预先配置的响应算法为 NTLMv1 时，客户端生成的是 NTLM2 Session 响应。若本机配置的是 NTLMv2，则仍按 NTLMv2 的 `NTProofStr` 和 Blob 算法计算响应，只是同时使用协商到的 ESS 会话安全能力。换言之，ESS 不会把 NTLMv1 响应算法改造成 NTLMv2，也不是服务器“请求客户端使用 NTLMv1”。除 `Version` 外，这些标志描述本次交换支持或请求的功能；`Version` 字段用于携带操作系统版本信息，不负责选择 NTLM 响应算法。
 
@@ -5297,9 +5304,13 @@ LUID
 
 让我们更仔细地看看LocalCall标志。它的值基于NEGOTIATE认证令牌中的域名和工作站名称。如果这些值指向本地机器，则启用本地回环认证。初始令牌中没有其他唯一标识符来触发该标志，并且不需要有正在进行的出站认证过程来选择该标志。此外，该标志未在NEGOTIATE令牌的标志中指定，因此它不是在客户端和服务器之间协商的。
 
+LocalCall 使用的是 `NEGOTIATE_MESSAGE` 中客户端提供的 `DomainName` 和 `Workstation`；不要把它们与 `CHALLENGE_MESSAGE.TargetInfo` 中由服务器返回的 `MsvAvNbComputerName`、`MsvAvNbDomainName` 混为一谈。EPA 又使用另一组字段：`MsvAvTargetName` 表示客户端声明的目标服务 SPN，`MsvAvChannelBindings` 承载 CBT。自 2026-11-10 的 NTLM 签名强化更新起，当 NTLMv2 协商完整性或保密性时，服务器的 TargetInfo 必须同时包含 `MsvAvNbComputerName` 和 `MsvAvNbDomainName`；缺少任一项会导致 `STATUS_LOGON_FAILURE`。客户端的 4021 事件可用于定位 Target Information 为 Not Found 的情况。参见 [Microsoft KB5135557](https://support.microsoft.com/en-us/servicing/os/windows/docs/2026/11/kb5135557-ntlm-signing-security-improvements) 与 [MS-NLMP：AV_PAIR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/83f5e789-660d-4781-8491-5f8c6641f75e)。
+
 在撰写本文时，微软未在*MS-NLMP*中记录LocalCall标志，大概是因为它不应在本地机器之外被支持。然而，如你所见，仅提供正确的NEGOTIATE令牌就会触发本地回环认证。记录此标志将有助于诊断可能因该标志在网络中出现而导致的认证失败。
 
 为什么LSA要实现本地回环认证？一个原因是网络认证会导致用户被重新认证，而某些本地服务（如SMB）允许本地交互用户访问文件共享，但不允许网络用户。因此，这种本地回环允许SMB服务器看到本地用户并授予访问权限。
+
+本节的 LocalCall 是 NTLM 本地身份验证路径，不是 IIS 集成身份验证的回环检查（例如 `BackConnectionHostNames` / `DisableLoopbackCheck`），也不是后文活动服务器质询表实施的 NTLM 反射保护。它们都可能涉及本机名称或回环连接，但触发条件、执行组件和安全目的不同。参见 [Microsoft：MS08-068 与 NTLM 反射保护](https://support.microsoft.com/en-us/servicing/os/windows-server/2018/04/ms08-068-vulnerability-in-smb-could-allow-remote-code-execution)。
 
 #### 替代客户端凭据
 
@@ -5408,7 +5419,7 @@ SMB 服务器返回 CHALLENGE 令牌。攻击者将该令牌转发给客户端�
 
 #### 签名与密封
 
-另一种防御 NTLM 中继攻击的方式，是让承载 NTLM 身份验证的外层协议（例如 SMB）与 NTLM 身份验证过程建立密码学关联。这样，攻击者就无法只转发身份验证令牌，而不掌握用户凭据所保护的密钥材料。
+NTLM SSPI 消息签名与 SMB 协议签名属于两个不同层次。前者由 NTLM 安全上下文通过 `MakeSignature`/`VerifySignature` 保护应用消息；后者由 SMB2/3 按方言和 SMB 会话密钥保护 SMB 消息。两者的密钥材料有关联，但线上格式、协商位置和强制策略各自独立，不能仅凭 NTLM `SIGN` 标志推断 SMB signing 已启用。
 
 在认证阶段，`SessionBaseKey` 经 KXKEY 规则得到 `KeyExchangeKey`。若协商 `NTLMSSP_NEGOTIATE_KEY_EXCH`，且同时协商了 `SIGN` 或 `SEAL`，客户端生成随机 16 字节 `ExportedSessionKey`，再用 `RC4(KeyExchangeKey, ExportedSessionKey)` 形成 `EncryptedRandomSessionKey` 放入 AUTHENTICATE 令牌。服务器验证响应后，用相同的 KXKEY 解密该字段。若没有这个密钥交换分支，`ExportedSessionKey` 就等于 `KeyExchangeKey`。因此，KEY_EXCH 保护的是随机会话密钥的传递，不是把每条应用消息都再加密一次。
 
@@ -5494,6 +5505,8 @@ False
 NTLM 的会话安全机制依赖 RC4 和 MD5 等较旧算法，具有明显的现代密码学局限；它能为协商后的消息提供完整性和机密性，但不能把它视为现代 TLS 或 Kerberos AES 保护的等价替代。中继防护还取决于服务绑定、通道绑定以及外层协议的配置。
 
 SMB 不直接把 NTLM 的 `MakeSignature` 或 `EncryptMessage` 消息格式当作 SMB 数据包签名格式，因为 SMB 自己定义了与方言版本匹配的签名和加密算法。认证完成后，SMB 从身份验证机制取得 SessionKey，再按 SMB 方言派生和使用协议密钥：SMB 2.0.2/2.1 使用 HMAC-SHA-256；SMB 3.x 使用 AES-CMAC，较新的 Windows 版本还支持 AES-GMAC；SMB 3.x 的数据加密则使用 AES-CCM 或 AES-GCM。这里不是“因为 NTLM 使用 RC4，所以 SMB 不用 SSPI 签名 API”这么简单，而是 SMB 必须遵循自己的线上消息格式、密钥派生和算法协商。参见 [Microsoft：SMB signing overview](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/overview-server-message-block-signing)、[MS-SMB2：Versioning and Capability Negotiation](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2/fac3655a-7eb5-4337-b0ab-244bbcd014e8) 和 [Handling a New Authentication](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2/7fd079ca-17e6-4f02-8449-46b606ea289c)。可以通过客户端或服务器身份验证上下文的 `SessionKey` 属性查询会话密钥，如代码清单 13-17 所示。
+
+在 NTLM-to-SMB 中继场景中，只有当目标 SMB 服务器要求入站 SMB signing 时，签名才会阻止中继者构造后续有效的 SMB 请求：中继者可以转发 NTLM 握手，但没有该会话密钥就无法生成匹配的 SMB 消息签名。它不阻止 NTLM 握手本身被转发，也不保护 HTTP、LDAP 等其他承载协议。Windows 11 24H2 Pro、Enterprise 和 Education 默认要求入站与出站 SMB signing；Home 版不默认要求。Windows Server 2025 默认要求出站签名，入站服务器签名仍需按实际策略核对。Windows 11 24H2 和 Windows Server 2025 还支持 SMB 客户端阻断出站 NTLM；这是 SMB 客户端侧的协议选择控制，不等于全局禁用 NTLM。参见 [Microsoft：Control SMB signing behavior](https://learn.microsoft.com/windows-server/storage/file-server/smb-signing) 和 [SMB features in Windows and Windows Server](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-feature-descriptions)。
 
 ~~~
 PS> $server.SessionKey | Out-HexDump
@@ -6172,7 +6185,7 @@ Silver Ticket（银票）是使用目标服务账户长期密钥伪造的服务�
 
 服务端通常能够使用自己持有的服务密钥验证 PAC 的 Server Signature。它无法仅凭这把服务密钥验证由 `krbtgt` 密钥生成的 KDC 签名、Extended KDC Signature 或 Ticket Signature。若 Windows 服务操作系统需要对 PAC 执行域端验证，会通过 Netlogon 安全通道把验证请求转交域控制器，再由 KDC 检查相应签名并返回身份与设备信息。这个过程称为 PAC Validation / Network Ticket Logon；它不是每个应用都无条件执行的额外网络往返。
 
-PAC 验证的适用范围与服务如何使用 PAC 有关：处理并解释 PAC、再把授权数据传递给其他服务的 Kerberos 应用适用此验证；自包含应用可以不执行该流程。Windows 的产品行为还规定了明确的跳过条件：服务具有 `SeTcbPrivilege` 时通常跳过 PAC Validation，Task Scheduler 启动的服务也属于跳过情形。许多以 `Local System` 运行的系统服务（例如 SMB 文件共享或 LDAP 服务）拥有 `SeTcbPrivilege`，但真正的判断条件是权限和执行路径，而不是笼统地说“所有 SYSTEM 服务都不验证”。其他需要 PAC Validation 的入站 Kerberos 流程则通过 Netlogon 向 DC 验证。CVE-2024-26248 / CVE-2024-29056 的更新也改变了这条 Network Ticket Logon 路径：2025 年 1 月起，更新后的 Windows 客户端和域控制器默认进入 Enforced mode；2025 年 4 月的更新移除了 `PacSignatureValidationLevel` 和 `CrossDomainFilteringLevel` 的兼容模式回退。跨域验证路径上的 Windows 客户端和域控制器必须完成更新，否则旧 DC 可能无法识别新的 Netlogon 请求结构，导致验证失败或触发兼容性回退。接受入站 Kerberos 的服务器可在 System 日志中检查 `Security-Kerberos` 事件 21（DC 对 SID 等授权数据执行了非致命筛选）、22（DC 拒绝 Network Ticket Logon）和 23（无法转发到 DC，可能发生兼容性回退）；Netlogon 事件 5842 / 5843 可辅助定位请求处理或转发失败。参见 [MS-APDS：Kerberos PAC Validation](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/e578677f-9a02-4f70-a03b-ee345c47ac7a)、[Microsoft：CVE-2024-26248 / CVE-2024-29056 PAC Validation changes](https://support.microsoft.com/en-us/servicing/os/windows/2024/04/how-to-manage-pac-validation-changes-related-to-cve-2024-26248-and-cve-2024-29056)。
+Windows 的入站 Kerberos 服务认证通常通过 Network Ticket Logon 执行 PAC Validation：资源服务器上的 Windows Kerberos/LSA 将验证请求通过 Netlogon 安全通道转发到服务账户所属域的域控制器，由 KDC 验证 PAC 签名并返回用户与设备授权信息。微软说明，除特定跳过情形外，PAC Validation 会在所有入站 Kerberos 身份验证流程中执行；文档明确列出的跳过情形包括服务拥有 `SeTcbPrivilege`，或服务由 Task Scheduler 启动。判断依据是服务进程实际令牌与启动路径，而不是只看账户名是否为 `LocalSystem`。若应用绕过 Windows LSA 登录路径，使用自有协议栈解析或转发 PAC，则属于另一种实现边界；Windows 不会因此自动替应用执行 Network Ticket Logon，应用需要自行定义如何验证其使用或转发的授权数据。参见 [Microsoft：PAC Validation changes related to CVE-2024-26248 / CVE-2024-29056](https://support.microsoft.com/en-us/servicing/os/windows/2024/04/how-to-manage-pac-validation-changes-related-to-cve-2024-26248-and-cve-2024-29056)。
 
 因此，Silver Ticket 是否能够通过认证，不能只用“服务是否运行在 SYSTEM”这一项来判断。应分别核对：服务密钥是否泄露、服务端能否验证 Server Signature、当前 Windows 服务是否执行 Network Ticket Logon、KDC 是否验证 PAC 签名，以及目标服务如何消费 PAC。若 PAC 验证被跳过，攻击者可能利用已泄露的服务密钥构造带有伪造授权信息的服务票据；若执行 KDC 验证，攻击者缺少 `krbtgt` 密钥就无法生成有效的 KDC 签名链。PAC Validation 也不是资源授权本身，票据通过验证后，目标系统仍须执行本地访问检查。
 
@@ -7202,16 +7215,17 @@ RBCD 的资源端授权不要求前端账户必须设置 `TRUSTED_TO_AUTH_FOR_DE
 
 ###### 证据票据的 FORWARDABLE 条件
 
-S4U2Proxy 请求必须附带一张代表用户、面向前端服务自身的证据票据。当前 Windows KDC 的处理还要求这张证据票据带有 `FORWARDABLE` 标志。证据票据可以来自两个来源：
+S4U2Proxy 请求必须附带一张代表用户、面向前端服务自身的证据票据。当前 Windows KDC 要求这张证据票据带有 `FORWARDABLE` 标志；当前 [MS-SFU 26.0 §3.2.5.2.3](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/dd1b47f9-580c-4c4e-8f34-4485b9728331) 明确规定，如果附加票据没有设置该标志，KDC 必须返回 `KRB-ERR-BADOPTION` 与 `STATUS_ACCOUNT_RESTRICTION`。该要求也适用于资源型委派分支，不能把早期版本曾允许的非可转发 RBCD 证据票据当作当前通用行为。
 
-- **第一跳使用 Kerberos**：客户端向前端服务提交 Kerberos 服务票据。该票据必须可转发；用户账户的禁止委派设置会影响 KDC 是否签发可转发票据。
-- **第一跳使用其他身份验证协议**：前端通过 S4U2Self 向 KDC 获取用户证据票据。KDC 是否在该票据上设置 `FORWARDABLE`，由前端服务账户的 `TRUSTED_TO_AUTH_FOR_DELEGATION` 标志控制。
+- **第一跳使用 Kerberos**：客户端向前端服务提交的 Kerberos 服务票据必须可转发；用户账户的禁止委派设置仍会影响 KDC 是否签发可转发票据。
+- **第一跳使用 NTLM 等其他协议**：前端通过 S4U2Self 向 KDC 获取用户证据票据。MS-SFU §3.2.5.1.2 规定，`TrustedToAuthenticationForDelegation=TRUE` 时 KDC 必须设置 `FORWARDABLE`；若该值为 FALSE 且传统 KCD 的 `ServicesAllowedToSendForwardedTicketsTo`（`msDS-AllowedToDelegateTo`）列表非空，KDC 不得设置该标志。RBCD-only 配置的传统 KCD 列表可能为空，因此不能仅凭 RBCD ACL 或 UAC 位推断最终票据标志；应检查实际 S4U2Self 返回的票据。
 
-因此，RBCD 的资源端授权不以 `TRUSTED_TO_AUTH_FOR_DELEGATION` 为条件，但当 RBCD 使用 S4U2Self 进行协议转换时，现代 KDC 仍要求证据票据可转发。此时，前端服务账户需要该 UAC 标志才能取得可转发的 S4U2Self 票据。若前端直接使用客户端提供的可转发 Kerberos 服务票据，则不需要依靠该标志生成证据票据。
+这也说明两个检查必须分开：RBCD 的资源端安全描述符决定前端服务是否获准代表用户访问后端；S4U2Proxy 仍要求提交满足当前 KDC 规则的可转发证据票据。当前 MS-SFU 的证据票据要求见 [§3.2.5.2.3：Using ServicesAllowedToReceiveForwardedTicketsFrom](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/dd1b47f9-580c-4c4e-8f34-4485b9728331)，S4U2Self 的标志规则见 [§3.2.5.1.2：KDC Replies with Service Ticket](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/ad98268b-f75b-42c3-b09b-959282770642)。
 
-RBCD 的资源端安全描述符检查本身不定义证据票据的可转发性；在 `NonForwardableDelegation` 强制检查关闭的旧式兼容行为中，Windows KDC 可以继续处理某些非可转发的 S4U2Self 证据票据，但仍须检查用户的禁止委派状态和资源端安全描述符。CVE-2020-16996 更新为域控制器增加了 `NonForwardableDelegation` 强制检查；在更新后的 Windows Server 2012 及更高版本域控制器上，除非管理员显式禁用该检查，KDC 会拒绝非 `FORWARDABLE` 的 S4U2Proxy 证据票据，并返回 `KRB-ERR-BADOPTION` 与 `STATUS_ACCOUNT_RESTRICTION`。因此，不能把旧版 RBCD 的非可转发票据兼容行为当作当前通用规则。所有域控制器应保持一致更新和强制模式；具体版本与注册表兼容行为见《Active Directory》第2卷第10章、[Microsoft KB4577252：CVE-2020-16996 的 RBCD / Protected Users 保护部署](https://support.microsoft.com/en-us/servicing/os/windows-server/2020/12/kb4577252-managing-deployment-of-rbcd-protected-user-changes-for-cve-2020-16996) 及 [MS-SFU：Appendix A Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/a47e0084-d6c3-40ba-8c3c-f1eeb3d85ecf)。
+CVE-2020-16996 的 `NonForwardableDelegation` 强制检查进一步落实了这一要求。注册表位置为 `HKLM\System\CurrentControlSet\Services\Kdc`：显式设置为 `0` 启用强制检查，设置为 `1` 则禁用。更新安装本身不会创建该注册表值；Windows Server 2012 及更高版本的域控制器在 2021-03-09 强制阶段更新后默认进入强制模式，除非存在值为 `1` 的显式兼容覆盖。涉及委派的所有域控制器必须保持一致更新和模式，否则会出现间歇性委派失败。参见 [Microsoft KB4577252：CVE-2020-16996 的 RBCD / Protected Users 保护部署](https://support.microsoft.com/en-us/servicing/os/windows-server/2020/12/kb4577252-managing-deployment-of-rbcd-protected-user-changes-for-cve-2020-16996)。
 
-`AccountNotDelegated`（`USER_NOT_DELEGATED`）和 Protected Users 组成员资格仍然限制用户身份被委派。RBCD 的资源端 ACE 不会覆盖用户的禁止委派状态；在当前强制检查下，如果用户只能获得非可转发证据票据，KDC 就不会签发后端服务票据。
+`AccountNotDelegated`（`USER_NOT_DELEGATED`）和 Protected Users 组成员资格仍然限制用户身份被委派。RBCD 的资源端 ACE 不会覆盖用户的禁止委派状态；即使前端已获得资源端授权，KDC 仍会依据用户状态和证据票据条件决定是否签发后端服务票据。
+
 
 ###### PAC 中的身份断言与委派审计信息
 
@@ -7615,6 +7629,8 @@ SSPI 中几个名称相近的句柄，引用的是不同对象。理解它们的
 **上下文句柄对应一次安全会话。** 客户端通过 `InitializeSecurityContext` 创建并逐轮更新本地 `CtxtHandle`；服务器通过 `AcceptSecurityContext` 建立自己的上下文。双方的句柄不是同一个对象，也不会通过网络传递。网络上传输的是安全包生成的令牌数据，接收方把这些数据交给自己的 SSPI 上下文继续处理。上下文通常与应用层连接或认证会话同寿命，但关闭 Socket 不会自动释放 `CtxtHandle`。上下文即使处于 `ContinueNeeded`、部分完成或失败状态，只要应用决定不再继续使用，也必须调用 `DeleteSecurityContext` 释放它；释放后不能再使用该句柄。
 
 **访问令牌句柄又是第三种对象。** 服务器可以通过 `QuerySecurityContextToken` 从已验证的客户端安全上下文取得 Token 句柄，以便在 SSPI 之外执行模拟或启动子进程。这个句柄必须独立调用 `CloseHandle` 关闭；删除 `CtxtHandle` 不等于替应用关闭它，也不等于删除整个 Windows 登录会话。若应用调用 `ImpersonateSecurityContext`，还必须在工作完成后调用 `RevertSecurityContext` 恢复线程原有身份。线程模拟状态、Token 句柄、安全上下文和登录会话各自有独立的生命周期。
+
+`CtxtHandle` 的创建和 `QuerySecurityContextToken` 取得 Token 句柄，都不等同于新建 LSA 登录会话。Security 事件 4624 记录的是登录会话创建，不是每次 `InitializeSecurityContext`、`AcceptSecurityContext` 或 TLS 握手；一个 SSPI 上下文可以使用已有登录会话的凭据，因此不能把 4624 当作 SSPI 握手计数器。
 
 正常清理顺序是：先停止使用并删除所有相关 `CtxtHandle`，再对不再需要的 `CredHandle` 调用 `FreeCredentialsHandle`；单独取得的 Token 句柄则在不再使用时调用 `CloseHandle`。释放凭据句柄不会删除用户账户、密码或原有登录会话；它只是通知安全系统，调用者不再持有该凭据句柄引用。若还有其他上下文或调用者引用同一凭据集，底层凭据不会因为一个句柄被释放就立即消失。参见 [Microsoft：Ending an SSPI Session](https://learn.microsoft.com/en-us/windows/win32/secauthn/ending-an-sspi-session)、[DeleteSecurityContext](https://learn.microsoft.com/en-us/windows/win32/api/sspi/nf-sspi-deletesecuritycontext)、[FreeCredentialsHandle](https://learn.microsoft.com/en-us/windows/win32/api/sspi/nf-sspi-freecredentialshandle) 和 [QuerySecurityContextToken](https://learn.microsoft.com/en-us/windows/win32/api/sspi/nf-sspi-querysecuritycontexttoken)。
 
@@ -8507,6 +8523,7 @@ CVE-2020-1509 的修复之后，代理目标检查仍存在 SPN 解析缺陷。S
 
 | 事件 ID | 含义 | 主要位置 / 说明 |
 | --- | --- | --- |
+| 4622 | LSA 加载安全包。 | 发起加载安全包的本机；不代表每次 SSPI 调用或某次认证成功。 |
 | 4624 | 账户成功登录。 | 创建登录会话的计算机；包含登录类型、身份验证包和 Logon ID。 |
 | 4625 | 账户登录失败。 | 登录尝试发生的计算机；包含失败状态和子状态。 |
 | 4634 | 登录会话结束。 | 登录会话所在计算机；可用 Logon ID 与 4624 关联。 |
@@ -8519,12 +8536,26 @@ CVE-2020-1509 的修复之后，代理目标检查仍存在 SPN 解析缺陷。S
 | 4772 | Kerberos TGT 请求失败。 | 仅域控制器；记录未能签发 TGT 的请求。 |
 | 4773 | Kerberos 服务票据请求失败。 | 仅域控制器；记录未能签发服务票据的请求。 |
 | 4776 | NTLM 凭据验证。 | 只在凭据权威计算机记录：域账户通常是 DC，本地账户是账户所在计算机；包含来源工作站，不包含最终目标服务器。 |
+| 5168 | SMB/SMB2 的 SPN 检查失败。 | SMB 服务器；由 **Audit File Share (Failure)** 记录，不是通用 NTLM 中继告警。 |
 | 4778 | 终端服务会话重新连接。 | 记录 RDP / Terminal Services 会话重新连接。 |
 | 4779 | 终端服务会话断开。 | 记录 RDP / Terminal Services 会话断开，不等同于注销。 |
 
+上表是 Security 日志中的登录与资源审计事件。协议实现还会在各自的 Operational 或 System 通道记录更细的阶段信息；这些事件不应被合并成同一条登录记录：
+
+| 通道 / 事件 | 记录位置与含义 | 解释边界 |
+|---|---|---|
+| `Security` 4622 | LSA 加载安全包；对应 **Audit Security System Extension**。 | 记录包加载，不是每次 `AcquireCredentialsHandle` 或 SSPI 握手。 |
+| `Security` 5168 | SMB/SMB2 的 SPN 检查失败；对应 **Audit File Share (Failure)**。 | 说明 SMB 服务端 SPN 验证失败，可能是配置问题或异常认证尝试；不代表所有 NTLM 中继都会生成此事件。 |
+| `Microsoft-Windows-NTLM/Operational` 4021 | NTLM 客户端发现 Target Information 缺失或未找到。 | 用于定位空或不完整的 CHALLENGE TargetInfo；不是签名成功事件。 |
+| `Microsoft-Windows-NTLM/Operational` 4022 / 4023 | 分别为 NTLM 客户端 / 服务端的协商结果，包含 `SIGN` 标志和 Session Key 状态。 | Windows Server 2019 及更高版本需启用 NTLM Enhanced auditing；判断是否真实签名应检查 `SIGN`、`KEY_EXCH` 和 Session Key，而不是只看事件级别。 |
+| `System / Security-Kerberos` 21 / 22 / 23 | 接收入站 Kerberos 的资源服务器：21 记录 DC 执行的非致命筛选；22 表示 DC 拒绝 Network Ticket Logon；23 表示请求无法转发到理解新协议的 DC，可能回退或被拒绝。 | 这些事件位于服务端 System 日志，记录 PAC Validation / Network Ticket Logon 阶段，不是 KDC 的 4769。 |
+| `System / Netlogon` 5842 / 5843 | Network Ticket Logon 转发链中的 Netlogon 错误或无法转发；`AuditKerberosTicketLogonEvents=1` 记录关键事件，`=2` 记录全部事件（含 5843）。 | 5843 默认不记录；先完成全域更新再启用详细记录。参见 [Microsoft PAC Validation 部署说明](https://support.microsoft.com/en-us/servicing/os/windows/2024/04/how-to-manage-pac-validation-changes-related-to-cve-2024-26248-and-cve-2024-29056)。 |
+| `System / Schannel` 36874 / 36875 / 36879 / 36880 / 36887 / 36888 | TLS 密码套件不匹配、缺少合适客户端证书、客户端证书未映射到账户、握手完成、收到或生成致命 Alert。 | TLS 传输层事件不证明证书已映射为 Windows 用户，也不证明已创建登录会话；36875 可能按服务器策略继续匿名连接。 |
+| `TerminalServices-RemoteConnectionManager/Operational` 1149 | RDP 服务器记录用户身份验证阶段成功。 | 不等同于交互式会话已建立；应与 `TerminalServices-LocalSessionManager/Operational` 21（Session logon succeeded）、22（Shell start）和 Security 4624 交叉核对。 |
+
 4769 事件的 XML 结构还会随 Windows 更新而演进：Windows Server 2016 及更高版本在安装 2025 年 1 月 14 日或之后的安全累积更新后，会记录 Version 2 事件。新增字段包括 `AccountSupportedEncryptionTypes`、`AccountAvailableKeys`、`ServiceSupportedEncryptionTypes`、`ServiceAvailableKeys`、`DCSupportedEncryptionTypes`、`DCAvailableKeys`、`ClientAdvertizedEncryptionTypes` 和 `SessionKeyEncryptionType`；原有 `TicketEncryptionType` 仍表示服务票据本身的加密类型。分析工具应按 XML 中的 `Data Name` 读取字段，不要假定 `EventRecord.Properties` 的位置在不同事件版本中固定不变。参见 [Microsoft：4769 服务票据请求事件](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4769)。
 
-这些事件由不同的高级审核子类别控制：4624/4625/4648 主要与 **Audit Logon** 有关；4768/4771/4772 与 **Audit Kerberos Authentication Service** 有关；4769/4770/4773 与 **Audit Kerberos Service Ticket Operations** 有关；4776 与 **Audit Credential Validation** 有关。
+这些事件由不同的高级审核子类别控制：4622 与 **Audit Security System Extension** 有关；4624/4625/4648 主要与 **Audit Logon** 有关；4768/4771/4772 与 **Audit Kerberos Authentication Service** 有关；4769/4770/4773 与 **Audit Kerberos Service Ticket Operations** 有关；4776 与 **Audit Credential Validation** 有关；5168 则由 **Audit File Share (Failure)** 记录。协议专用的 Operational / System 事件还受各自提供程序和注册表诊断开关控制。
 
 #### 将审计事件放回一次网络身份验证流程
 
