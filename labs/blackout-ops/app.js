@@ -1,0 +1,13 @@
+'use strict';
+const express=require('express'),session=require('express-session');
+const {graphqlHTTP}=require('express-graphql');
+const schema=require('./graphql/schema'),resolvers=require('./graphql/resolvers'),pages=require('./routes/pages'),db=require('./db');
+const app=express(),PORT=Number(process.env.PORT||3000);
+app.disable('x-powered-by');app.set('view engine','ejs');app.set('views','/opt/blackout/views');
+app.use(session({secret:'your-secret-key',resave:false,saveUninitialized:false,cookie:{httpOnly:true,sameSite:'lax',secure:false,maxAge:8*60*60*1000}}));
+app.use(express.json({limit:'1mb'}));app.use(express.urlencoded({extended:false,limit:'1mb'}));app.use('/assets',express.static('/opt/blackout/public'));
+app.get('/healthz',async(_req,res)=>{try{await db.get('SELECT 1 AS ok');res.json({status:'ok',database:'ok'});}catch(_e){res.status(503).json({status:'degraded',database:'unavailable'});}});
+app.use('/graphql',graphqlHTTP(req=>({schema,rootValue:resolvers,context:{req},graphiql:false})));
+app.use('/',pages);
+app.use((err,_req,res,_next)=>{console.error('[blackout]',err.message);if(!res.headersSent)res.status(500).send('Internal server error');});
+app.listen(PORT,'127.0.0.1',()=>console.log('Blackout Ops listening on '+PORT));
