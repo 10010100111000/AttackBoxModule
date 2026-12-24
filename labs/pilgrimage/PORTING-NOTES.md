@@ -1,11 +1,11 @@
 # Pilgrimage — source and behavior lock
 
-Status: merged to main; full Web → User → Root E2E passed on main commit 9098c2360c5494b3057206f10cf5c179cf642e03; GHCR image published successfully. E2E evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/51469818945. Image publish evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/51470227896
+Status: merged to main; full Web → User → Root E2E passed on main commit 9098c2360c5494b3057206f10cf5c179cf642e03; GHCR image published successfully as pilgrimage-v1.0.1. E2E evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/51469818945. Latest image publish evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/51470992350
 Target: HTB Pilgrimage (Linux, Easy, released 2023-06-24)
 Branch: lab/htb-pilgrimage
 Release manifest: labs/pilgrimage/flags/releases/0.1.0.json
 Challenge: challenges/pilgrimage/Pilgrimage.md
-GHCR publication: complete. Image: ghcr.io/10010100111000/attackbox-labs:pilgrimage-v1.0.0; immutable tag: ghcr.io/10010100111000/attackbox-labs:pilgrimage-sha-82851a89a162; digest: sha256:cae0d35eb4ff2dd51891db51e9349d9b6973c2e64d72f5d7bdc2c332949a028e; release commit: 82851a89a162e2093a0e71624201e698d30b4641.
+GHCR publication: complete. Current image: ghcr.io/10010100111000/attackbox-labs:pilgrimage-v1.0.1; immutable tag: ghcr.io/10010100111000/attackbox-labs:pilgrimage-sha-a67823f7d5c7; digest: sha256:d4627abbc137e0c62644a1f6be1e055a0a5aa0e94c4d72ae0f03014d43f28cee; release commit: a67823f7d5c79438fa7658f64ac246899cd40041. Previous image v1.0.0 remains in published_image_history with its original digest.
 
 ## Source provenance
 
@@ -110,7 +110,8 @@ The E2E root proof is intentionally explicit about what is original and what is 
 
 ### Branch synchronization snapshot
 
-- The Pilgrimage implementation and CI isolation changes were merged into main in commit 9098c2360c5494b3057206f10cf5c179cf642e03.
-- The shared image workflow fix was committed as 82851a89a162e2093a0e71624201e698d30b4641. The release workflow then wrote the published image metadata back to the Catalog; current main is b84f519090e8ad040b71d5222766edbba70e1b19.
-- The lab branch may now be behind main because the build-condition fix and release metadata were committed after integration. Resynchronize it if further Lab work is needed.
-- No PR was created; integration used a merge commit. GHCR publication is complete.
+- Pilgrimage implementation merged to main in 9098c2360c5494b3057206f10cf5c179cf642e03.
+- Shared image build-condition fix committed as 82851a89a162e2093a0e71624201e698d30b4641.
+- GHCR release v1.0.0 was followed by a docs-only rebuild v1.0.1 because Markdown documentation was not excluded from the planner. This is now corrected in main; the prior v1.0.0 digest is retained in Catalog history.
+- Current main snapshot at this update: 698b89e156d88b86dbda1ed9a904f19495a7e01b. The lab branch must be fast-forwarded to this main state before further work.
+- No PR was created; main integration and GHCR publication are complete.
