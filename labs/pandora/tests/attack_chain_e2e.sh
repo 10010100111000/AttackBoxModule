@@ -54,73 +54,14 @@ curl -fsS --max-time 20 -b "$tmp/cookies" -H 'Host: pandora.panda.ttp' \
 grep -qi 'logout' "$tmp/matt.html"
 grep -qi 'matt' "$tmp/matt.html"
 
-echo '[4/7] original File Manager form upload and PHP execution'
+echo '[4/7] existing Matt session cannot access administrator-only File Manager'
 curl -fsS --max-time 20 -b "$tmp/cookies" -H 'Host: pandora.panda.ttp' \
-  "$base/index.php?sec=gsetup&sec2=godmode/setup/file_manager" -o "$tmp/file-manager.html"
-grep -Fq 'Upload Files' "$tmp/file-manager.html"
-python3 - "$tmp/file-manager.html" "$tmp/file-manager-fields.json" <<'PY'
-import json
-import sys
-from html.parser import HTMLParser
+  "$base/index.php?sec=gsetup&sec2=godmode/setup/file_manager" -o "$tmp/matt-file-manager.html"
+if grep -Fq 'Upload Files' "$tmp/matt-file-manager.html"; then
+  echo 'Matt unexpectedly has Pandora Management/File Manager access' >&2
+  exit 1
+fi
 
-class UploadFormParser(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.current = None
-        self.matches = []
-
-    def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
-        if tag == "form":
-            self.current = {"fields": {}}
-        elif tag == "input" and self.current is not None:
-            name = attrs.get("name")
-            if name:
-                self.current["fields"][name] = attrs.get("value", "")
-
-    def handle_endtag(self, tag):
-        if tag == "form" and self.current is not None:
-            if self.current["fields"].get("upload_file_or_zip") == "1":
-                self.matches.append(self.current["fields"])
-            self.current = None
-
-parser = UploadFormParser()
-with open(sys.argv[1], encoding="utf-8") as source:
-    parser.feed(source.read())
-if len(parser.matches) != 1:
-    raise SystemExit("expected exactly one original File Manager upload form")
-fields = parser.matches[0]
-required = ("real_directory", "directory", "hash", "hash2", "upload_file_or_zip")
-missing = [name for name in required if not fields.get(name)]
-if missing:
-    raise SystemExit("original upload form is missing fields: " + ", ".join(missing))
-with open(sys.argv[2], "w", encoding="utf-8") as output:
-    json.dump(fields, output)
-PY
-upload_real_directory="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["real_directory"])' "$tmp/file-manager-fields.json")"
-upload_directory="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["directory"])' "$tmp/file-manager-fields.json")"
-upload_hash="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["hash"])' "$tmp/file-manager-fields.json")"
-upload_hash2="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["hash2"])' "$tmp/file-manager-fields.json")"
-upload_umask="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("umask", ""))' "$tmp/file-manager-fields.json")"
-test "$upload_real_directory" = /var/www/pandora/pandora_console/images
-test "$upload_directory" = images
-printf '%s\n' "<?php echo 'FILEMANAGER-PHP-EXECUTED'; ?>" > "$tmp/filemanager-check.php"
-curl -fsS --max-time 20 -b "$tmp/cookies" -c "$tmp/cookies" \
-  -H 'Host: pandora.panda.ttp' \
-  -F "file=@$tmp/filemanager-check.php;filename=ttp-pandora-filemanager-check.php;type=application/x-php" \
-  --form-string "umask=$upload_umask" \
-  --form-string "real_directory=$upload_real_directory" \
-  --form-string "directory=$upload_directory" \
-  --form-string "hash=$upload_hash" \
-  --form-string "hash2=$upload_hash2" \
-  --form-string 'upload_file_or_zip=1' \
-  "$base/index.php?sec=gsetup&sec2=godmode/setup/file_manager" -o "$tmp/file-manager-upload.html"
-docker exec "$container" test -s /var/www/pandora/pandora_console/images/ttp-pandora-filemanager-check.php
-test "$(docker exec "$container" stat -c '%U:%G' /var/www/pandora/pandora_console/images/ttp-pandora-filemanager-check.php)" = matt:matt
-curl -fsS --max-time 20 -b "$tmp/cookies" -H 'Host: pandora.panda.ttp' \
-  "$base/images/ttp-pandora-filemanager-check.php" -o "$tmp/filemanager-output"
-grep -Fxq 'FILEMANAGER-PHP-EXECUTED' "$tmp/filemanager-output"
-docker exec "$container" rm -f /var/www/pandora/pandora_console/images/ttp-pandora-filemanager-check.php
 
 perform_event() {
   local command="$1"
