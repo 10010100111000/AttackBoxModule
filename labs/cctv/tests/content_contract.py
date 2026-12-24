@@ -110,7 +110,7 @@ def main() -> None:
     require("passwd" in dockerfile and "command -v usermod" in dockerfile and "usermod -aG mysql www-data" in dockerfile, "www-data can be added to the MySQL socket group")
     require('VENDOR_DIR="${CCTV_VENDOR_DIR:-/tmp/cctv-vendor}"' in build_script and "sha256sum -c SHA256SUMS" in build_script and "zoneminder-1.37.63-ubuntu2404-rootfs.tar.gz" in build_script, "vendor mount expands locally and ZoneMinder uses the verified compiled rootfs")
     require("--no-index" in build_script and "--find-links" in build_script and "python-requirements.lock" in build_script, "MotionEye installs only the committed offline wheelhouse")
-    require("motion_4.7.1-1_amd64.deb" in build_script and "mediamtx_v1.12.3_linux_amd64.tar.gz" in build_script, "Motion and MediaMTX install from local archived packages")
+    require("motion_4.7.1-1_amd64.deb" in build_script and "dpkg-query -W" in build_script and "mediamtx_v1.12.3_linux_amd64.tar.gz" in build_script, "Motion and MediaMTX install from local archived packages and verify installed version")
     require("git clone" not in build_script and "curl " not in build_script, "application build has no live GitHub or PyPI dependency")
     require("timeout 900 apt-get update" in dockerfile and "timeout 30m docker build" in read(".github/workflows/cctv-build-smoke.yml"), "bounded image build and package operations")
     require("RUN --mount=type=bind,source=vendor,target=/tmp/cctv-vendor,ro" in dockerfile, "vendor archives are mounted read-only and excluded from image layers")
