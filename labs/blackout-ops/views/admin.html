@@ -61,12 +61,18 @@
           '<p>' + report.details + '</p>' +
           '<div><a href="' + report.evidenceUrl + '" target="_blank" rel="noopener noreferrer">VIEW EVIDENCE</a></div>' +
           '<div class="report-actions">' +
-            '<button class="nav-button" onclick="updateReportStatus(\\'' + report.id + '\\', \\'APPROVED\\')">APPROVE</button>' +
-            '<button class="nav-button" onclick="updateReportStatus(\\'' + report.id + '\\', \\'REJECTED\\')">REJECT</button>' +
-            '<button class="nav-button" onclick="updateReportStatus(\\'' + report.id + '\\', \\'PENDING_INFO\\')">REQUEST MORE INFO</button>' +
+            '<button class="nav-button" data-id="' + report.id + '" data-status="APPROVED">APPROVE</button>' +
+            '<button class="nav-button" data-id="' + report.id + '" data-status="REJECTED">REJECT</button>' +
+            '<button class="nav-button" data-id="' + report.id + '" data-status="PENDING_INFO">REQUEST MORE INFO</button>' +
           '</div>' +
         '</article>'
       ).join('');
+
+      container.querySelectorAll('button[data-id]').forEach((button) => {
+        button.addEventListener('click', () => {
+          updateReportStatus(button.dataset.id, button.dataset.status);
+        });
+      });
     }
 
     async function updateReportStatus(id, newStatus) {
