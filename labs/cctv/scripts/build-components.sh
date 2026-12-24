@@ -9,6 +9,20 @@ set -euo pipefail
 : "${MOTIONEYE_COMMIT:=616a5b198f77f97a08f2f2b954dcb1c0428431fb}"
 : "${MEDIAMTX_VERSION:=v1.12.3}"
 
+: "${SECUREVISION_TEMPLATE_COMMIT:=ca37e557719d93bc1fee4561259d29d6bd150a7b}"
+
+# Import the complete upstream CCTV website at a fixed source revision.
+SECUREVISION_TEMPLATE_DIR=/opt/securevision-template
+mkdir -p "${SECUREVISION_TEMPLATE_DIR}"
+git -C "${SECUREVISION_TEMPLATE_DIR}" init
+git -C "${SECUREVISION_TEMPLATE_DIR}" remote add origin https://github.com/evolvedgamerr/EYEFORTRESS-CCTV-WEBSITE.git
+timeout 300 git -C "${SECUREVISION_TEMPLATE_DIR}" -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch --depth 1 origin "${SECUREVISION_TEMPLATE_COMMIT}"
+git -C "${SECUREVISION_TEMPLATE_DIR}" checkout --detach FETCH_HEAD
+test "$(git -C "${SECUREVISION_TEMPLATE_DIR}" rev-parse HEAD)" = "${SECUREVISION_TEMPLATE_COMMIT}"
+python3 /opt/cctv/scripts/adapt-securevision-template.py "${SECUREVISION_TEMPLATE_DIR}" /var/www/securevision
+rm -rf "${SECUREVISION_TEMPLATE_DIR}"
+
+
 timeout 300 git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 clone --depth 1 --branch "${ZM_TAG}" --recurse-submodules https://github.com/ZoneMinder/zoneminder.git /opt/zoneminder
 test "$(git -C /opt/zoneminder rev-parse HEAD)" = "${ZM_COMMIT}"
 
