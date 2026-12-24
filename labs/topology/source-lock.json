@@ -141,6 +141,12 @@
       "commit": "eaf495a9ebe3c73da52a9d4b30a68e28b48c4602",
       "path": "Machines/easy/topology/dump/equation.php",
       "use": "Recovered original static LaTeX Equation Generator page and visible example strings; the examples use single backslashes."
+    },
+    {
+      "repository": "0xdf.gitlab.io",
+      "commit": "2023-11-04",
+      "path": "2023/11/04/htb-topology.html (screenshots image-20230906175002708.png and image-20230907105933702.png)",
+      "use": "Public original-machine screenshots for the Miskatonic University homepage and Klein&Daisley TopSoft dev page; confirms the six departments, four publication entries, Courses section, project cards and nine skills. Screenshots only; not the original HTML or original image assets."
     }
   ],
   "observed_services": {
@@ -169,7 +175,7 @@
     "The original dev virtual host directory and its .htaccess/.htpasswd files are owned by www-data:www-data; the image now preserves that ownership.",
     "The dev directory, .htaccess and .htpasswd are owned by www-data:www-data mode 0644, matching the published filesystem listing. The additional TTP verification.txt remains root:root mode 0644.",
     "The original equationtest aux/log/out/pdf/png artifacts are copied from the public file dump. The original example.png and four demo PNG assets were absent from that dump; equivalent assets are generated at image-build time from the formula examples in the captured frontend.",
-    "The original public homepage HTML and full dev-site HTML/CSS/JS were not found. The main page now reconstructs the screenshot-confirmed two-column content, welcome text, staff identities/roles, contact details, office hours and four software-project descriptions. It is not a byte-for-byte copy and omits the unavailable original seal and portrait assets. The dev page remains a content reconstruction using the recovered Cleanfolio Minimal CSS/JS.",
+    "The original public homepage HTML and the target-specific dev HTML were not recovered from public source repositories. The 0xdf Topology walkthrough screenshots (2023-09-06 main site and 2023-09-07 dev site) are the visual/content reference. The main page restores the visible two-column layout, six university departments, three staff entries, four software projects, four publication records and Courses section. The dev page restores Klein&Daisley TopSoft, the original about copy, three project cards, nine skills, contact section and Cleanfolio attribution. The original seal and portrait binaries are not included because the seal has non-commercial published terms and the portrait asset licensing has not been established; initials remain explicit placeholders rather than invented portraits.",
     "The original dev .htaccess realm is AuthName 'Under construction'; the Basic Auth challenge response now matches it.",
     "The original stats homepage is exactly 108 bytes: a centered network.png image, a paragraph containing '---', and a load.png image. The current /var/www/stats/index.html is restored byte-for-byte from the captured public HTTP response; /files/ remains directory-indexed. The network graph is intentionally zero bytes because networkplot.plt references the wrong data path.",
     "The entrypoint keeps umask 027 for the application process but launches cron under umask 022, so root-generated stats images remain readable by Apache as in the original service.",
@@ -192,7 +198,8 @@
     "The original target's public texput.log confirms pdfTeX 3.14159265-2.6-1.40.20, TeX Live 2019/Debian, with preloaded pdflatex format date 2022.2.15. The build now checks this exact runtime fingerprint. Public writeups also identify gnuplot 5.2 patchlevel 8 and Apache 2.4.41; the engineering test now asserts both.",
     "All OS packages are now installed from the Ubuntu Focal snapshot 20230610T000000Z, the machine's public release date, rather than mixing live apt packages with snapshot-pinned OpenSSH. OpenSSH remains explicitly pinned to 1:8.2p1-4ubuntu0.7. PHP, Ghostscript and ImageMagick versions are logged from this snapshot; public writeups do not expose their exact original package versions, so these are reproducible date-aligned baselines rather than claims of exact original binary matches.",
     "The first all-package snapshot build failed before package installation because the minimal ubuntu:20.04 base had no CA bundle, so apt could not verify snapshot.ubuntu.com over HTTPS. The Dockerfile now bootstraps only ca-certificates from the live Ubuntu archive over the base image's HTTP source, then switches all challenge/runtime packages to the 20230610T000000Z snapshot. The CA bundle is a transport bootstrap dependency; application/runtime packages remain snapshot-pinned.",
-    "The original LaTeX header.tex is 502 bytes and its content matches the public recovered copy. Engineering validation now asserts the exact file size. The original static equation.php page uses one literal backslash in its visible LaTeX examples (\\frac, \\alpha, \\beta, \\gamma, \\sum, \\infty, \\sqrt); the reconstructed page had doubled these slashes in HTML text, so the HTML tail has been corrected and HTTP fidelity now asserts the single-backslash examples."
+    "The original LaTeX header.tex is 502 bytes and its content matches the public recovered copy. Engineering validation now asserts the exact file size. The original static equation.php page uses one literal backslash in its visible LaTeX examples (\\frac, \\alpha, \\beta, \\gamma, \\sum, \\infty, \\sqrt); the reconstructed page had doubled these slashes in HTML text, so the HTML tail has been corrected and HTTP fidelity now asserts the single-backslash examples.",
+    "The desktop homepage and dev portfolio were checked against the public 0xdf screenshots. No mobile-specific CSS or mobile acceptance was added in this pass. The upstream Cleanfolio Minimal styles.css and script.js remain byte-for-byte unchanged."
   ],
   "observed_package_versions": {
     "openssh_server": "1:8.2p1-4ubuntu0.7",
