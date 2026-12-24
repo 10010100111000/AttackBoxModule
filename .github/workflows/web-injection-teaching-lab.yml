@@ -1,0 +1,125 @@
+name: Web Injection Teaching Lab
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "labs/web-injection-teaching-lab/**"
+      - ".github/workflows/web-injection-teaching-lab.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-injection-teaching-lab-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the single-container PHP 7.4 lab
+        run: docker build --pull --tag web-injection-teaching-lab:ci labs/web-injection-teaching-lab
+
+      - name: Start isolated lab container
+        run: |
+          set -euo pipefail
+          docker run --detach \
+            --name web-injection-teaching-lab-ci \
+            --publish 127.0.0.1:18080:80 \
+            --memory 512m \
+            --cpus 1 \
+            --pids-limit 128 \
+            web-injection-teaching-lab:ci
+
+      - name: Report Apache runtime and Debian package versions
+        run: |
+          set -euo pipefail
+          docker exec web-injection-teaching-lab-ci apache2 -v
+          docker exec web-injection-teaching-lab-ci dpkg-query -W -f='${binary:Package}=${Version}\n' apache2-bin apache2-data apache2-utils
+          apache_pkg_version="$(docker exec web-injection-teaching-lab-ci dpkg-query -W -f='${Version}' apache2-bin)"
+          test "$apache_pkg_version" = '2.4.54-1~deb11u1'
+          docker exec web-injection-teaching-lab-ci mariadb --version
+          mariadb_pkg_version="$(docker exec web-injection-teaching-lab-ci dpkg-query -W -f='${Version}' mariadb-server)"
+          test "$mariadb_pkg_version" = '1:10.11.18+maria~deb11'
+
+      - name: Wait for container health
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 30); do
+            state="$(docker inspect --format '{{.State.Health.Status}}' web-injection-teaching-lab-ci)"
+            if [ "$state" = "healthy" ]; then
+              exit 0
+            fi
+            if [ "$state" = "unhealthy" ]; then
+              docker logs web-injection-teaching-lab-ci
+              exit 1
+            fi
+            sleep 2
+          done
+          docker logs web-injection-teaching-lab-ci
+          exit 1
+
+      - name: Prepare real image fixtures
+        run: |
+          set -euo pipefail
+          docker exec web-injection-teaching-lab-ci convert -size 8x8 xc:white /tmp/lab-smoke.png
+          docker cp web-injection-teaching-lab-ci:/tmp/lab-smoke.png /tmp/lab-smoke.png
+          docker exec web-injection-teaching-lab-ci convert -size 8x8 xc:white /tmp/lab-handler.gif
+          docker exec web-injection-teaching-lab-ci sh -c "printf '%s' '<?php echo strtoupper("apache")."_".strtoupper("handler"); ?>' >> /tmp/lab-handler.gif"
+          docker cp web-injection-teaching-lab-ci:/tmp/lab-handler.gif /tmp/lab-handler.gif
+
+      - name: Verify normal PHP business paths and image processing
+        env:
+          BASE_URL: http://127.0.0.1:18080
+          SMOKE_IMAGE: /tmp/lab-smoke.png
+          HANDLER_IMAGE: /tmp/lab-handler.gif
+          CONTAINER_NAME: web-injection-teaching-lab-ci
+        run: sh labs/web-injection-teaching-lab/tests/smoke.sh
+
+      - name: Verify the constrained Apache rewrite configuration
+        env:
+          BASE_URL: http://127.0.0.1:18080
+        run: |
+          set -euo pipefail
+          docker cp labs/web-injection-teaching-lab/tests/apache-fixed-vhost.conf web-injection-teaching-lab-ci:/etc/apache2/sites-available/web-injection-lab.conf
+          docker exec web-injection-teaching-lab-ci apache2ctl -t
+          docker exec web-injection-teaching-lab-ci apache2ctl -k graceful
+          sleep 1
+          curl --fail --silent --show-error "$BASE_URL/catalog-media/assets/product-placeholder.svg" | grep -Fq '<svg'
+          echo 'Checking public product specification remains accessible after the access-control fix'
+          public_spec="$(curl --fail --silent --show-error "$BASE_URL/product-files/public/NS-DOCK-08-spec.txt")"
+          printf '%s' "$public_spec" | grep -Fq 'Northstar USB-C Docking Station'
+          private_spec_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$BASE_URL/product-files/private/supplier-pricing.txt")"
+          test "$private_spec_status" = "403"
+          private_listing_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$BASE_URL/product-files/private/")"
+          test "$private_listing_status" = "403"
+          blocked_status="$(curl --path-as-is --silent --show-error --output /dev/null --write-out '%{http_code}' "$BASE_URL/catalog-media//var/www/html/app/private-media/catalog-media-profile.json")"
+          test "$blocked_status" = "404"
+          fixed_handler_response="$(curl --path-as-is --silent --show-error "$BASE_URL/uploads/previews/2-handler-test.gif%3fhandler.php")"
+          if printf '%s' "$fixed_handler_response" | grep -Fq 'APACHE_HANDLER'; then
+            echo "Encoded question-mark handler mapping remained active after the fixed config." >&2
+            exit 1
+          fi
+          echo 'Checking normal supplier stock proxy after the safe rewrite'
+          safe_stock_response="$(curl --fail --silent --show-error "$BASE_URL/supplier-stock/NS-DOCK-08")"
+          printf '%s' "$safe_stock_response" | grep -Fq '"sku":"NS-DOCK-08"'
+          docker exec web-injection-teaching-lab-ci rm -f /tmp/web-injection-proxy-smuggled
+          safe_proxy_status="$(curl --path-as-is --silent --show-error --output /dev/null --write-out '%{http_code}' "$BASE_URL/supplier-stock/NS-DOCK-08%20HTTP/1.1%0d%0aHost:%20localhost%0d%0a%0d%0aGET%20/internal/warehouse-audit" || true)"
+          sleep 1
+          if docker exec web-injection-teaching-lab-ci test -s /tmp/web-injection-proxy-smuggled; then
+            echo "Safe supplier stock proxy still allowed a smuggled backend request (HTTP $safe_proxy_status)." >&2
+            exit 1
+          fi
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs web-injection-teaching-lab-ci || true
+
+      - name: Remove lab container
+        if: always()
+        run: docker rm --force web-injection-teaching-lab-ci || true

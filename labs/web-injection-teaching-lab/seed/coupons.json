@@ -1,0 +1,12 @@
+{
+  "legacy": {
+    "code": 0,
+    "discount_percent": 10,
+    "label": "Welcome discount"
+  },
+  "standard": {
+    "code": "NORTHSTAR10",
+    "discount_percent": 10,
+    "label": "Northstar promotion"
+  }
+}

@@ -1,0 +1,12 @@
+Northstar USB-C Docking Station
+SKU: NS-DOCK-08
+Revision: 3
+
+Ports:
+- 2 x USB-C host connection
+- 2 x HDMI display output
+- 1 x Gigabit Ethernet
+- 3 x USB-A peripheral ports
+
+Power input: 100-240V AC
+Warranty: 24 months

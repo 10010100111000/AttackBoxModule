@@ -5,6 +5,9 @@ on:
   pull_request:
     paths:
       - "labs/**"
+      # The dedicated Web Injection workflow already builds, starts and fully smokes this Lab.
+      # Do not run the generic image startup matrix again for this Lab's PR.
+      - "!labs/web-injection-teaching-lab/**"
       - "catalog/lab-images.json"
       - "scripts/migrate_legacy_lab_images.py"
       - "scripts/validate_lab_image_catalog.py"
@@ -37,7 +40,8 @@ jobs:
       - id: changed
         env:
           EVENT_NAME: ${{ github.event_name }}
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PUSH_BEFORE_SHA: ${{ github.event.before }}
           HEAD_SHA: ${{ github.sha }}
         run: |
@@ -49,10 +53,16 @@ jobs:
           from pathlib import Path
 
           event = os.environ['EVENT_NAME']
-          head = os.environ['HEAD_SHA']
           if event == 'pull_request':
-              base = os.environ['PR_BASE_SHA']
+              base_ref = os.environ['PR_BASE_REF']
+              subprocess.run(
+                  ['git', 'fetch', 'origin', f'+refs/heads/{base_ref}:refs/remotes/origin/{base_ref}'],
+                  check=True,
+              )
+              base = subprocess.check_output(['git', 'rev-parse', f'origin/{base_ref}'], text=True).strip()
+              head = os.environ['PR_HEAD_SHA']
           elif event == 'push':
+              head = os.environ['HEAD_SHA']
               base = os.environ.get('PUSH_BEFORE_SHA', '')
               if not base or set(base) == {'0'}:
                   base = subprocess.check_output(['git', 'rev-parse', f'{head}^'], text=True).strip()
@@ -96,7 +106,8 @@ jobs:
       - id: plan
         env:
           EVENT_NAME: ${{ github.event_name }}
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PUSH_BEFORE_SHA: ${{ github.event.before }}
           HEAD_SHA: ${{ github.sha }}
         run: |
@@ -113,8 +124,13 @@ jobs:
           event = os.environ['EVENT_NAME']
           owner = os.environ['GITHUB_REPOSITORY_OWNER'].lower()
           if event == 'pull_request':
-              base = os.environ.get('PR_BASE_SHA', '')
-              head = os.environ['HEAD_SHA']
+              base_ref = os.environ['PR_BASE_REF']
+              subprocess.run(
+                  ['git', 'fetch', 'origin', f'+refs/heads/{base_ref}:refs/remotes/origin/{base_ref}'],
+                  check=True,
+              )
+              base = subprocess.check_output(['git', 'rev-parse', f'origin/{base_ref}'], text=True).strip()
+              head = os.environ['PR_HEAD_SHA']
           elif event == 'push' and os.environ.get('GITHUB_REF') == 'refs/heads/main':
               base = os.environ.get('PUSH_BEFORE_SHA', '')
               head = os.environ['HEAD_SHA']
