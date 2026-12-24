@@ -1,7 +1,16 @@
 name: Topology Lab acceptance
-# Full player-path E2E is intentionally manual. Ordinary website/content edits
-# must not launch the Web -> User -> Root chain automatically.
+# Run the complete player path automatically whenever the Topology branch changes.
+# Manual dispatch remains available for an explicit re-check without a new commit.
 on:
+  push:
+    branches: [lab/htb-topology]
+    paths:
+      - "labs/topology/**"
+      - "challenges/topology-web/**"
+      - "challenges/topology-user/**"
+      - "challenges/topology-linux/**"
+      - "scripts/generate_topology_release.py"
+      - ".github/workflows/topology-lab.yml"
   workflow_dispatch:
 permissions:
   contents: read
