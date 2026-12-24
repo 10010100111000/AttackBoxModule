@@ -358,6 +358,11 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 - 健康检查改用 `inventory_write` 身份验证商品与库存数据可读，种子脚本使用 `catalog_write`。
 - 新增 `tests/database-privileges.php`，分别验证各身份允许的正常操作与必须被拒绝的跨表读取、越权 UPDATE、INSERT 和 DELETE；新增负向断言覆盖只读客户/访客/报表 profile、只写工单提交 profile、只读工单审核 profile、工单状态列级 profile、库存更新 profile，以及 catalog writer 不得自行插入/删除 allocator 行。Smoke Test 同时确认旧的全库账户已不存在。
 - **边界说明：** 这些是每条业务数据库连接的权限边界，不是 PHP 进程之间的秘密隔离。凭据仍存在同一个容器的 PHP 环境变量中；若攻击者已取得任意 PHP 代码执行能力，仍可能读取其他 profile 凭据。因此这项改造用于限制 SQL 注入连接的权限范围，不应被描述成能够隔离 RCE 的安全边界。
+- **列级权限复核发现（待修复）：** 当前部分 profile 仍使用整表授权，业务隔离尚未达到最小列集。
+`sales_report` 与 `order_lookup` 可读取客户账户整表字段，超出页面所需的邮箱/显示名范围；`support_review` 可读取客户账户整表字段，超出关联客户所需的 ID、邮箱和显示名；`support_submit` 的整表 INSERT 允许显式指定状态与创建时间；`inventory_write` 的整表 UPDATE 允许修改补货阈值和商品关联字段。
+建议改为列级 SELECT / INSERT / UPDATE，并在权限测试中验证密码验证值、订单无关字段、工单状态/时间、库存补货阈值和 product_id 均无法越权访问或修改。
+`customer_auth` 需要读取密码验证值用于现有登录比较逻辑，这是该 profile 的必要权限，不应错误地从其授权中移除。
+- 当前代码仍保留上述表级授权；列级收敛尚未提交，不能把本次审查发现写成已修复。
 
 
 ### 商品目录事务与文件补偿（2026-12-24）
