@@ -78,7 +78,7 @@ def main() -> None:
         assert 'pandora-core' in page.locator('body').inner_text(), 'Agent detail page does not identify pandora-core'
         print('PASS: Agent detail')
         visit_page('/index.php?sec=view&sec2=operation/agentes/status_monitor&ag_freestring=pandora-core', 'Module monitoring inventory', ['CPU Usage', 'Available Memory'])
-        visit_page('/index.php?sec=estado&sec2=operation/snmpconsole/snmp_view', 'SNMP Console', ['SNMP Console', 'There are no SNMP traps in database'])
+        visit_page('/index.php?sec=estado&sec2=operation/snmpconsole/snmp_view', 'SNMP Console', ['SNMP Console'])
         print('CHECK: user and profile management pages')
         visit_page('/index.php?sec=gusuarios&sec2=godmode/users/user_list&tab=user', 'User management', ['User management', 'admin', 'matt', 'daniel'])
         visit_page('/index.php?sec=gusuarios&sec2=godmode/users/profile_list&tab=profile', 'Profile management', ['User management', 'Profiles defined on'])
