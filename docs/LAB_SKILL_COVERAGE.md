@@ -9,11 +9,11 @@
 
 ## Overall coverage
 
-- **93** Labs in the current catalog: **89 Web Labs** and **4 non-Web/service Labs**.
-- **86 / 89** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
+- **94** Labs in the current catalog: **90 Web Labs** and **4 non-Web/service Labs**.
+- **87 / 90** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **103 / 223** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **294** passing Lab-to-skill mappings across those 103 skills.
+- **296** passing Lab-to-skill mappings across those 103 skills.
 - **27 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
@@ -24,10 +24,10 @@
 |---|---:|---|
 | SQL injection (`sqli`) | 12 / 15 | `cat`、`cronos`、`gavel`、`goodgames`、`health`、`intense`、`magic`、`metatwo`、`pc`、`pebbles`、`shared`、`soccer`、`socket-agile`、`trick`、`union`、`usage`、`validation`、`yummy`、`zipping` |
 | Authentication vulnerabilities (`auth_session`) | 6 / 11 | `base`、`devvortex`、`environment`、`facts`、`horizontall`、`htb-cozyhosting`、`intense`、`nocturnal`、`previous`、`previse`、`race`、`shoppy`、`socket-agile`、`soulmate`、`timing` |
-| Path traversal (`file_read`) | 8 / 9 | `alert`、`broscience`、`caption`、`code`、`forge`、`friendzone`、`guardian`、`imagery`、`inject`、`intense`、`overgraph`、`pollution`、`previous`、`socket-agile`、`timing`、`titanic`、`trick`、`updown`、`variatype`、`yummy`、`zipping` |
+| Path traversal (`file_read`) | 8 / 9 | `alert`、`broscience`、`caption`、`code`、`forge`、`friendzone`、`guardian`、`imagery`、`inject`、`intense`、`overgraph`、`pilgrimage`、`pollution`、`previous`、`socket-agile`、`timing`、`titanic`、`trick`、`updown`、`variatype`、`yummy`、`zipping` |
 | OS command injection (`command_injection`) | 5 / 7 | `broscience`、`caption`、`cronos`、`crossfit`、`down`、`environment`、`horizontall`、`htb-cozyhosting`、`htb-headless`、`imagery`、`inject`、`magic`、`mailroom`、`networked`、`nocturnal`、`oouch`、`openadmin`、`photobomb`、`postman`、`precious`、`previse`、`sau`、`shocker`、`union`、`variatype` |
 | Business logic vulnerabilities (`business_logic`) | 2 / 6 | `delivery`、`timing` |
-| Information disclosure (`information_disclosure`) | 5 / 7 | `artificial`、`boardlight`、`broscience`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`crossfit`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`forgot`、`friendzone`、`greenhorn`、`guardian`、`hacknet`、`health`、`horizontall`、`htb-cozyhosting`、`htb-time`、`linkvortex`、`magic`、`mailroom`、`metatwo`、`networked`、`nocturnal`、`oouch`、`outbound`、`pc`、`perfection`、`postman`、`previse`、`principal`、`race`、`shared`、`shoppy`、`socket-agile`、`soulmate`、`stocker`、`timing`、`titanic`、`variatype` |
+| Information disclosure (`information_disclosure`) | 5 / 7 | `artificial`、`boardlight`、`broscience`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`crossfit`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`forgot`、`friendzone`、`greenhorn`、`guardian`、`hacknet`、`health`、`horizontall`、`htb-cozyhosting`、`htb-time`、`linkvortex`、`magic`、`mailroom`、`metatwo`、`networked`、`nocturnal`、`oouch`、`outbound`、`pc`、`perfection`、`pilgrimage`、`postman`、`previse`、`principal`、`race`、`shared`、`shoppy`、`socket-agile`、`soulmate`、`stocker`、`timing`、`titanic`、`variatype` |
 | Access control (`idor`) | 4 / 7 | `cap`、`era`、`facts`、`guardian`、`ledger`、`nocturnal`、`socket-agile` |
 | File upload vulnerabilities (`file_upload`) | 6 / 8 | `base`、`environment`、`greenhorn`、`magic`、`networked`、`nibbles`、`soccer`、`soulmate`、`updown`、`usage`、`variatype`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
@@ -124,6 +124,7 @@
 | **pebbles** | sqli, cms_vulnerability | 历史版本栈与普通 UNION 不同 | `sqli.file-operations`<br>`cms_vulnerability.versioned-cve` | — | E2E 通过 |
 | **perfection** | ssti, information_disclosure, service_pivot | A real ERB template injection in the weighted-grade calculator leads to the Susan application account; the original published SHA-256 password hash is recovered with a full one-to-nine digit Hashcat mask, reused for real SSH authentication, and the account's sudo privilege boundary is verified to reach UID 0. | `ssti.expression`<br>`ssti.code-execution`<br>`information_disclosure.chain-credential` | `ssti.engine-detection` | E2E 通过 |
 | **photobomb** | command_injection, auth_session | 文件处理输入面的命令注入 | `command_injection.basic-rce`<br>`command_injection.environment-manipulation` | — | E2E 通过 |
+| **pilgrimage** | file_read, information_disclosure, service_pivot | 真实图像处理组件漏洞、本地文件读取、数据库凭据复用、OpenSSH、Linux 文件监控与 PFS 路径穿越；只映射已由独立玩家链验证的路径遍历和凭据联动技能。 | `file_read.path-traversal`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **pollution** | xxe, file_read, prototype_pollution, auth_session, service_pivot | Three cumulative Challenges exercise blind OOB XXE, business-role token handling, APR1 password cracking, Redis-backed session tampering, PHP Filter Chain, FastCGI pool identity boundaries and Node.js server-side prototype pollution. Each stage is independently started from a clean target and begins at the public IP entry with real virtual-host discovery. | `xxe.file-read`<br>`xxe.parameter-entity`<br>`xxe.blind-oob`<br>`file_read.lfi`<br>`file_read.wrapper-abuse`<br>`prototype_pollution.json-source`<br>`prototype_pollution.server-side`<br>`service_pivot.fastcgi-pool` | — | E2E 通过 |
 | **postman** | command_injection, information_disclosure, service_pivot | Dedicated Redis unauthenticated persistence service lab paired with a genuine upstream Webmin 1.910 CVE-2019-12840 privilege escalation. | `command_injection.basic-rce`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
 | **precious** | command_injection | 识别生成文件元数据并将组件版本线索映射到真实依赖漏洞 | `command_injection.basic-rce` | — | E2E 通过 |
