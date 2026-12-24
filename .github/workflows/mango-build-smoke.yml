@@ -49,7 +49,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Build Mango image
-        run: docker build --progress=plain --pull -t mango:smoke -f labs/htb-mango/Dockerfile labs/htb-mango
+        run: timeout 20m docker build --progress=plain --pull -t mango:smoke -f labs/htb-mango/Dockerfile labs/htb-mango
 
       - name: Start target
         run: |
