@@ -1,0 +1,59 @@
+name: Pandora official package provenance
+
+on:
+  push:
+    branches: [lab/htb-pandora]
+    paths:
+      - '.github/workflows/pandora-package-provenance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-official-packages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Download and verify official Pandora 7.0NG.742 packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/pandora-official-packages"
+          mkdir -p "$work"
+          cd "$work"
+
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 30 --max-time 900 \
+            -o pandorafms_console-7.0NG.742.tar.gz \
+            "https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742/Tarball/pandorafms_console-7.0NG.742.tar.gz/download"
+
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 30 --max-time 900 \
+            -o pandorafms_server-7.0NG.742.tar.gz \
+            "https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742/Tarball/pandorafms_server-7.0NG.742.tar.gz/download"
+
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 30 --max-time 900 \
+            -o pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz \
+            "https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742_FIX_PERL2020/Tarball/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz/download"
+
+          cat > SHA256SUMS <<'SUMS'
+          aed9252129e153e60ec421b82d4c7d5e6eadf1b666e2471f38bd84f2cae3e79c  pandorafms_console-7.0NG.742.tar.gz
+          a988b94ada91586752d0be0207f21b0c633f2676b12a28a4ea7dec55b382571d  pandorafms_server-7.0NG.742.tar.gz
+          e043ce647d2c2137b06f8a2c86bd10d4bf534b0b3269fd320f4a19bd562110fb  pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz
+          SUMS
+
+          sha256sum --check SHA256SUMS
+
+          for package in *.tar.gz; do
+            tar -tzf "$package" > "$package.files.txt"
+            printf '%s  %s bytes  %s entries\n' "$package" "$(stat -c '%s' "$package")" "$(wc -l < "$package.files.txt")"
+          done
+
+      - name: Upload package verification evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: pandora-official-package-provenance
+          path: |
+            ${{ runner.temp }}/pandora-official-packages/SHA256SUMS
+            ${{ runner.temp }}/pandora-official-packages/*.files.txt
+          if-no-files-found: error
+          retention-days: 30
