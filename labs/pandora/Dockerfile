@@ -32,7 +32,8 @@ COPY --from=source /src/pandora_server /opt/pandora-source/pandora_server
 COPY --from=source /src/source-versions.txt /opt/pandora-source/source-versions.txt
 COPY src/host_check.c /opt/pandora-build/host_check.c
 COPY src/pandora_backup.c /opt/pandora-build/pandora_backup.c
-RUN --mount=type=bind,source=vendor/mysql,target=/tmp/mysql-debs,ro \sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/sources.list \
+RUN --mount=type=bind,source=vendor/mysql,target=/tmp/mysql-debs,ro \
+    sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g' /etc/apt/sources.list \
  && sed -i '/security.debian.org/d' /etc/apt/sources.list \
  && printf 'Acquire::Check-Valid-Until "false";\n' > /etc/apt/apt.conf.d/99archive \
  && apt-get update \
