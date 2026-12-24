@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 require '/var/www/html/app/bootstrap.php';
 
-$reader = lab_db('catalog_read');
+$reader = lab_db('catalog_write');
 $writer = lab_db('catalog_write');
 
 function fetch_product_for_transaction_test(PDO $connection, int $id): array
