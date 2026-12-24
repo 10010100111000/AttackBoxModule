@@ -54,11 +54,11 @@ RUN groupadd --gid 1000 mango \
  && install -d -o admin -g admin -m 0755 /home/admin \
  && install -d -o root -g root -m 0700 /root/.ssh \
  && install -d -o mongodb -g mongodb -m 0755 /var/log/mongodb /var/lib/mongodb \
- && install -d -o root -g root -m 0755 /run/sshd /run/apache2 /var/www/empty
+ && install -d -o root -g root -m 0755 /run/sshd /run/apache2 /var/www/html
 
 
 COPY app/staging/ /var/www/staging/
-COPY app/searchbase/ /var/www/searchbase/
+COPY app/searchbase/ /var/www/live/
 COPY config/000-default.conf /etc/apache2/sites-available/000-default.conf
 COPY config/001-staging-order.conf /etc/apache2/sites-available/001-staging-order.conf
 COPY config/default-ssl.conf /etc/apache2/sites-available/default-ssl.conf
@@ -73,12 +73,13 @@ COPY tests/jjs-identity.js /tmp/mango-jjs-identity.js
 
 RUN set -eux; \
     a2enmod ssl; \
+    rm -f /var/www/html/index.html; \
     a2ensite 000-default 001-staging-order default-ssl; \
     openssl req -x509 -nodes -newkey rsa:2048 -days 3650 \
-      -keyout /etc/ssl/private/mango.key \
-      -out /etc/ssl/certs/mango.crt \
+      -keyout /etc/ssl/private/apache.key \
+      -out /etc/ssl/certs/apache.crt \
       -subj '/C=IN/O=Mango Prv Ltd./CN=staging-order.mango.ttp/emailAddress=admin@mango.ttp'; \
-    chmod 0600 /etc/ssl/private/mango.key; \
+    chmod 0600 /etc/ssl/private/apache.key; \
     ssh-keygen -A; \
     sshd -t -f /etc/ssh/sshd_config; \
     test "$(getent passwd admin | cut -d: -f3-4)" = "4000000000:1001"; \
@@ -108,15 +109,15 @@ RUN set -eux; \
     grep -qx 'egid=1001' /tmp/mango-jjs-sgid.out; \
     grep -qx 'rgid=2000' /tmp/mango-jjs-sgid.out; \
     userdel jjsprobe; \
-    chown -R root:root /var/www/searchbase /var/www/staging; \
+    chown -R root:root /var/www/live /var/www/staging; \
     find /var/www -type d -exec chmod 0755 {} +; \
     find /var/www -type f -exec chmod 0644 {} +; \
     chmod 0755 /usr/local/bin/mango-entrypoint /usr/local/bin/mango-healthcheck; \
     apache2ctl configtest; \
     php -l /var/www/staging/index.php; \
     php -l /var/www/staging/home.php; \
-    php -l /var/www/searchbase/index.php; \
-    php -l /var/www/searchbase/analytics.php; \
+    php -l /var/www/live/index.php; \
+    php -l /var/www/live/analytics.php; \
     php -m | grep -qi mongodb; \
     test "$(php -r 'echo phpversion("mongodb");')" = "1.6.0"; \
     php -r 'require "/var/www/staging/vendor/autoload.php"; new MongoDB\Client("mongodb://127.0.0.1:27017");'; \
