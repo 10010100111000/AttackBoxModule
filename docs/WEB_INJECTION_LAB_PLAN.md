@@ -360,7 +360,8 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 - **边界说明：** 这些是每条业务数据库连接的权限边界，不是 PHP 进程之间的秘密隔离。凭据仍存在同一个容器的 PHP 环境变量中；若攻击者已取得任意 PHP 代码执行能力，仍可能读取其他 profile 凭据。因此这项改造用于限制 SQL 注入连接的权限范围，不应被描述成能够隔离 RCE 的安全边界。
 - **列级授权已生效：** 用户手动更新 `database/schema.sql` 与 `database/allocator.sql`；MariaDB 启动、健康检查及真实权限测试均通过。列级权限测试验证各 profile 的正常投影与未授权列拒绝，包括密码验证值、商品原图/旧预览/审计列、订单内部字段、工单状态/时间、库存补货策略与商品关联字段。
 - **SQLi 利用边界 Smoke（2026-12-24）：** 新增真实 HTTP 请求，验证商品 UNION 不能读取 `original_image`；访客订单、销售报表及 Second-order 支持队列不能读取客户 `password_md5`；库存 UPDATE 注入不能修改 `reorder_point`，也不能通过子查询读取商品 `price`。拒绝由 MariaDB 列权限错误触发，业务库存值保持不变。
-- **行级边界说明：** MariaDB 这些 GRANT 是列级权限，不是行级安全策略。SQLi 仍可在获准列范围内跨行访问：访客订单条件注入能返回其他客户的订单摘要；销售报表 Boolean SQLi 能聚合符合日期范围的全部订单；库存 WHERE 注入能将获准的 quantity 更新扩展到全部库存行。客户认证改为 DEFINER 函数后，应用账户不能直接读取 `password_md5`，但可调用布尔验证函数；SQLi 因此仍存在在线密码猜测 oracle，且旧式 MD5 算法仍然弱，不把它描述成完整凭据隔离。
+- **行级边界说明：** MariaDB 这些 GRANT 是列级权限，不是行级安全策略。当前 SQLi 可在获准列范围内跨行访问：访客订单注入可绕过邮箱条件，读取指定的另一客户订单摘要（演示数据中 Morgan 的订单 `NS-ORD-2026-1043`）；销售报表 Boolean SQLi 可聚合日期范围内两个客户的全部 3 笔订单；库存 WHERE 注入可把获准的 `quantity` 更新扩展到全部 6 条库存记录。Second-order 工单注入可让员工队列的客户关联查询返回与提交邮箱不匹配的客户公开显示名。客户认证改为 DEFINER 函数后，应用账户不能直接读取 `password_md5`，但可调用布尔验证函数；SQLi 仍存在在线密码猜测 oracle，且旧式 MD5 算法仍然弱，不把它描述成完整凭据隔离。
+- **行范围回归（新增）：** Smoke 明确断言访客订单注入在不提供 Morgan 邮箱时仍能返回其指定订单；报表注入返回 `3 orders matched`；库存注入后由 MariaDB 直接查询确认 `quantity=99` 的记录数为 6。上述断言用于量化当前教学漏洞的行范围，不表示这些跨行访问已经被隔离。
 - 用户已手动完成 `database/schema.sql` 与 `database/allocator.sql` 的列级 GRANT 修改。MariaDB 实际初始化、十个 profile 的正向查询和未授权字段拒绝测试均通过。
 - 商品事务测试曾错误使用公开 `catalog_read` 读取管理员专用 original_image / legacy_preview / row_version；已将该测试连接改为 `catalog_write`。商品种子使用 `INSERT IGNORE`，不要求应用账户更新商品主键。
 - 最新 SQLi 权限边界提交 `765a0e3` 的 Docker Smoke 与 Workflow Lint 均通过：商品 UNION 的 original_image、订单/报表/二次工单中的 password_md5、库存 reorder_point UPDATE 与 products.price 子查询均被数据库拒绝；原有 SQLi 成功利用测试仍通过。
@@ -575,4 +576,4 @@ SQL 研究必须继续固定 MariaDB 版本、PDO/MySQLi 调用方式、错误�
 
 ---
 
-本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE、商品详情数字型 Blind SQLi、十个 MariaDB 业务 profile、列级数据库权限、SQLi 实际列权限边界回归、客户密码验证 DEFINER 封装、商品单行事务、商品级互斥锁、单行 ID allocator、按商品运行时恢复、SHA-256 备份校验、多文件恢复预检、事务目录异常项检测、符号链接 / 硬链接防护和数据库越权拒绝测试均已实现。客户密码验证值由 SQL SECURITY DEFINER 函数读取，应用 profile 只有 EXECUTE；Docker Smoke 与 Workflow Lint 均通过。函数仍提供布尔密码验证 oracle，底层 MD5 仅作为教学遗留实现。镜像 Build / Health run `51606728099` 仍在执行；PR #403 保持 draft/open，未合并 main。
+本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE、商品详情数字型 Blind SQLi、十个 MariaDB 业务 profile、列级数据库权限、SQLi 实际列权限边界回归、客户密码验证 DEFINER 封装、商品单行事务、商品级互斥锁、单行 ID allocator、按商品运行时恢复、SHA-256 备份校验、多文件恢复预检、事务目录异常项检测、符号链接 / 硬链接防护和数据库越权拒绝测试均已实现。列级权限已通过真实 MariaDB 测试；行级回归新增指定客户订单绕过、报表跨客户聚合及六条库存记录受影响的精确断言。客户密码验证值由 SQL SECURITY DEFINER 函数读取，应用 profile 只有 EXECUTE；函数仍提供布尔密码验证 oracle，底层 MD5 仅作为教学遗留实现。PR #403 保持 draft/open，未合并 main。
