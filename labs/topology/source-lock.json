@@ -117,6 +117,12 @@
       "commit": "2008-12-02",
       "path": "miskatonic-university-seal-redux.html",
       "use": "The seal shown in the original Topology homepage screenshot closely matches this published Miskatonic seal. The author identifies CC BY-NC-SA 3.0 Unported terms; it is not redistributed because commercial-use compatibility for TryToPwn is unconfirmed."
+    },
+    {
+      "repository": "EricHogue/EricHogue.github.io",
+      "commit": "769b9f23451bba9e011fcdf8f2fcbb6a2d8f3dbd",
+      "path": "_posts/2023-11-04-HackTheBox-Walkthrough-Topology.md",
+      "use": "Public directory-enumeration output records the original binary asset sizes: images/seal.png 338,411 bytes, portraits/dabrahams.jpg 778,606 bytes, portraits/vdaisley.jpg 831,181 bytes, portraits/lklein.jpg 950,557 bytes, and images/seal.jpg 86,504 bytes. These are useful recovery fingerprints; the binaries themselves are not included."
     }
   ],
   "observed_services": {
@@ -163,7 +169,8 @@
     "The stats homepage restoration is checked in two places: HTTP fidelity compares the exact response bytes, and engineering validation asserts /var/www/stats/index.html is 108 bytes. The original markup uses relative files/network.png and files/load.png paths, in that order.",
     "The cleanup cron removes .plt files only when they are older than five minutes but younger than 300 minutes. A public original-machine listing records /opt/gnuplot directory mtime Jun 6 08:14, consistent with stock plot files being older than the five-hour cutoff. Docker COPY would otherwise give stock loadplot.plt and networkplot.plt fresh build-context mtimes, making them eligible for deletion. The Docker build now restores both stock plot files to the observed old-time window (Jun 6 08:14 UTC). Engineering cleanup-boundary tests now run in an isolated temporary directory so they do not delete the stock plot scripts before later assertions. This preserves the original cleanup cron behavior rather than disabling it.",
     "The first isolated cleanup-test run exposed a shell-escaping error: the generated find -exec terminator contained two backslashes, so find reported 'missing argument to -exec'. The test now uses exactly one escaped semicolon and then separately verifies that both stock plot files still exist and are older than 300 minutes.",
-    "The Docker build now verifies both stock .plt files are older than 300 minutes immediately after restoring their historical mtime. The Topology Lab acceptance workflow also watches labs/topology/tests/** for both push and pull_request events, so changes to engineering or player-path tests cannot silently receive content-only validation."
+    "The Docker build now verifies both stock .plt files are older than 300 minutes immediately after restoring their historical mtime. The Topology Lab acceptance workflow also watches labs/topology/tests/** for both push and pull_request events, so changes to engineering or player-path tests cannot silently receive content-only validation.",
+    "The original homepage's public directory scan records the following recovery fingerprints: /images/seal.png 338,411 bytes; /images/seal.jpg 86,504 bytes; /portraits/dabrahams.jpg 778,606 bytes; /portraits/vdaisley.jpg 831,181 bytes; /portraits/lklein.jpg 950,557 bytes. No matching original binary copies were found in the public GitHub repositories searched so far. Do not substitute unrelated photos or third-party images without confirming their licensing."
   ],
   "observed_package_versions": {
     "openssh_server": "1:8.2p1-4ubuntu0.7",
