@@ -199,20 +199,24 @@ XML
             exit 1
         fi
 
-        echo 'Checking Apache CVE-2024-38476 CGI internal redirect handler confusion'
-        handler_confusion="$(curl --fail --silent --show-error --get \
-            --data-urlencode 'return_to=/uploads/previews/3-supplier-label.gif' \
-            --data-urlencode 'renderer_type=application/x-httpd-php' \
-            "$BASE_URL/cgi-bin/supplier-label-preview.cgi")"
-        printf '%s' "$handler_confusion" | grep -Fq 'APACHE_HANDLER'
+        echo 'Checking direct server-status is restricted to local clients'
+        direct_status_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$BASE_URL/server-status?auto")"
+        test "$direct_status_code" = "403"
 
-        echo 'Checking fixed supplier preview backend ignores untrusted handler metadata'
+        echo 'Checking Apache CVE-2024-38476 CGI internal redirect handler confusion'
+        status_via_cgi="$(curl --fail --silent --show-error --get \
+            --data-urlencode 'return_to=/uploads/previews/3-supplier-label.gif' \
+            --data-urlencode 'renderer_type=server-status' \
+            "$BASE_URL/cgi-bin/supplier-label-preview.cgi")"
+        printf '%s' "$status_via_cgi" | grep -Fq 'Apache Server Status'
+
+        echo 'Checking fixed supplier preview backend does not preserve arbitrary handler metadata'
         safe_handler_response="$(curl --location --fail --silent --show-error --get \
             --data-urlencode 'return_to=/uploads/previews/3-supplier-label.gif' \
-            --data-urlencode 'renderer_type=application/x-httpd-php' \
+            --data-urlencode 'renderer_type=server-status' \
             "$BASE_URL/cgi-bin/supplier-label-preview-safe.cgi")"
-        if printf '%s' "$safe_handler_response" | grep -Fq 'APACHE_HANDLER'; then
-            echo 'Safe supplier preview executed the uploaded PHP marker.' >&2
+        if printf '%s' "$safe_handler_response" | grep -Fq 'Apache Server Status'; then
+            echo 'Safe supplier preview invoked the server-status handler.' >&2
             exit 1
         fi
         printf '%s' "$safe_handler_response" | grep -Fq '<?php'

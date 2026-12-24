@@ -1,7 +1,7 @@
 #!/usr/local/bin/php
 <?php
-// Legacy supplier label gateway: the renderer's Content-Type metadata is
-// forwarded from a request header and preserved across a local CGI redirect.
+// Legacy supplier label gateway: renderer Content-Type metadata is copied
+// from request-controlled input and preserved across a local CGI redirect.
 $query = [];
 parse_str((string) (getenv('QUERY_STRING') ?: ''), $query);
 $target = isset($query['return_to']) && is_string($query['return_to'])
