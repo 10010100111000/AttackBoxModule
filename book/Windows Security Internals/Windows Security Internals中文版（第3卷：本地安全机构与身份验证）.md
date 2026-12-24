@@ -4042,7 +4042,7 @@ LogonId           UserName                     LogonType          SessionId
 
 本例中同一个用户对应两个登录会话，与示例所展示的 UAC 登录及令牌拆分行为有关。第 4 章已介绍过 UAC；后面的令牌创建部分将结合此处输出进一步解释相关登录会话与令牌之间的关系。
 
-输出中的 `LogonId` 是标识 LSA 登录会话的 LUID；`SessionId` 则是与该登录会话记录关联的 Terminal Services 会话编号。它们描述不同层次：一个 Windows 交互会话可以包含用户、DWM、UMFD 等多个 LSA 登录会话。访问令牌也有独立的 `TokenSessionId` 信息；通常它与创建该令牌时的终端会话一致，但具有 `SeTcbPrivilege` 且满足系统检查的调用者可以通过 `SetTokenInformation(TokenSessionId)` 修改令牌的会话编号。因此，不能把 `AuthenticationId` 与 `SessionId` 当成同一个标识，也不能认为它们之间存在不可改变的一一映射。参见 [Microsoft：SECURITY_LOGON_SESSION_DATA](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/ns-ntsecapi-security_logon_session_data) 和 [TOKEN_INFORMATION_CLASS](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ne-winnt-token_information_class)。
+输出中的 `LogonId` 是标识 LSA 登录会话的 LUID；`SessionId` 则是与该登录会话记录关联的 Terminal Services 会话编号。它们描述不同层次：一个 Windows 交互会话可以包含用户、DWM、UMFD 等多个 LSA 登录会话。`Session` 字段为 0 是有效值，常见于服务和非交互式系统上下文，并不表示没有登录会话。访问令牌也有独立的 `TokenSessionId` 信息；通常它与创建该令牌时的终端会话一致，但具有 `SeTcbPrivilege` 且满足系统检查的调用者可以通过 `SetTokenInformation(TokenSessionId)` 修改令牌的会话编号。因此，不能把 `AuthenticationId` 与 `SessionId` 当成同一个标识，也不能认为它们之间存在不可改变的一一映射。参见 [Microsoft：SECURITY_LOGON_SESSION_DATA](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/ns-ntsecapi-security_logon_session_data) 和 [TOKEN_INFORMATION_CLASS](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ne-winnt-token_information_class)。
 
 ![Logon ID、Token ID 与 Session ID](./image/diagrams/logon-id-session-id.svg)
 
@@ -4362,7 +4362,7 @@ SCM 还会把服务登录 SID 和 Local SID（`S-1-2-0`）加入服务进程令�
 
 虚拟服务账户在本机仍以服务自身的身份访问资源；在加入域的计算机上，它访问网络资源时使用计算机账户的凭据，远端看到的通常是 `DOMAIN\COMPUTER$`。因此，给某个虚拟账户授予本地文件权限，并不会让它在远端也以这个虚拟账户出现。若服务需要独立的域身份访问远程资源，可评估组托管服务账户（gMSA）。
 
-组托管服务账户（gMSA）与虚拟服务账户也不能混为一谈。gMSA 是 Active Directory 中的域账户对象，可以在多个授权的域成员主机上运行服务，并以同一个域身份访问网络资源。域控制器通过 Key Distribution Service（KDS）和域内 KDS 根密钥计算 gMSA 的托管密码；授权主机通过读取 AD DS 中的 `msDS-ManagedPassword` 获取当前密码材料，Windows 会按配置的周期自动轮换，默认间隔为 30 天。
+组托管服务账户（gMSA）与虚拟服务账户也不能混为一谈。gMSA 是 Active Directory 中的域账户对象，可以在多个授权的域成员主机上运行服务，并以同一个域身份访问网络资源。gMSA 依赖 Windows Server 2012 或更高版本的 AD DS/KDS 能力，域内必须先建立并复制 KDS 根密钥。域控制器通过 Key Distribution Service（KDS）和该根密钥计算 gMSA 的托管密码；授权主机通过读取 AD DS 中的 `msDS-ManagedPassword` 获取当前密码材料，Windows 会按配置的周期自动轮换，默认间隔为 30 天。若服务需要 Kerberos 相互身份验证，还必须确保相应 SPN 注册在正确的 gMSA 对象上，并且 DNS 名称解析与域内 Kerberos 配置正确。
 
 允许哪些主机取得 gMSA 密码，由 gMSA 对象上的 `msDS-GroupMSAMembership` 安全描述符控制；PowerShell 的 `PrincipalsAllowedToRetrieveManagedPassword` 参数用于配置这一策略。通常将获准的计算机账户加入专用安全组，再把该组指定为允许检索密码的主体。**能检索 gMSA 密码的主机范围**与**服务能否在该主机上以 gMSA 登录**是两个不同的检查：服务仍须满足服务登录权利及服务配置要求；登录成功后，gMSA 的域 SID 和组成员资格才参与本机及远程资源授权。不能把“主机已加入域”或“能够访问 LDAP”误解为它自动有权取得任意 gMSA 的密码。
 
