@@ -74,8 +74,8 @@
   <text class="small" x="940" y="735">证据票据 + 委派策略</text>
   <path class="arrow" d="M880 715 H920"/>
   <text class="small" x="660" y="800">KDC 返回面向后端、客户端身份为用户的服务票据</text>
-  <text class="small" x="660" y="830">不把用户 TGT 交给前端服务</text>
-  <text class="small" x="660" y="855">S4U2Proxy 证据票据必须满足当前 KDC 的 FORWARDABLE 检查</text>
+  <text class="small" x="660" y="830">不交用户 TGT；后端票据会话密钥由前端 Service 1 持有</text>
+  <text class="small" x="660" y="855">KDC 校验证据票据 PAC；当前 S4U2Proxy 要求 FORWARDABLE</text>
 
   <rect class="box" x="1225" y="610" width="530" height="270" rx="10"/>
   <text class="head" x="1250" y="650">S4U2Self</text>

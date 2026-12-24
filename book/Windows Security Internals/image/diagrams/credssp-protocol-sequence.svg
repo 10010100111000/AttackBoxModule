@@ -39,9 +39,9 @@
   <rect x="42" y="322" width="1196" height="91" fill="#f3f7f2" stroke="#d4e3d6"/>
   <text x="58" y="344" class="stage">3. TLS 会话绑定</text>
   <path d="M252 366H1028" class="wire"/>
-  <text x="640" y="359" text-anchor="middle" class="message">TSRequest.pubKeyAuth：客户端保护服务器 TLS 公钥（v5+ 使用随机 clientNonce 与 SHA-256）</text>
+  <text x="640" y="359" text-anchor="middle" class="message">TSRequest.pubKeyAuth：v5–6 用 clientNonce + Client-To-Server Binding Hash；v2–4 加密 SubjectPublicKey</text>
   <path d="M1028 397H252" class="wireback"/>
-  <text x="640" y="390" text-anchor="middle" class="message">服务器返回绑定响应；客户端验证服务器公钥与认证上下文一致</text>
+  <text x="640" y="390" text-anchor="middle" class="message">服务器回传 Server-To-Client Binding Hash（v5–6）；v2–4 返回首字节加 1 的公钥</text>
   <rect x="42" y="424" width="1196" height="57" fill="#fff4df" stroke="#d8bd85"/>
   <text x="58" y="446" class="stage">4. 凭据委派</text>
   <path d="M252 464H1028" class="wire"/>

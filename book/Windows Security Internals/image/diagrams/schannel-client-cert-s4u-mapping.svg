@@ -31,7 +31,7 @@
   <path class="line" d="M810 210H900"/>
 
   <rect class="amber" x="1320" y="115" width="230" height="100" rx="10"/>
-  <text class="head" x="1342" y="153">S4U2Self</text>
+  <text class="head" x="1342" y="153">S4U2Self → KDC</text>
   <text class="small" x="1342" y="183">PA-S4U-X509-USER</text>
   <path class="line" d="M1230 180H1320"/>
 
@@ -62,4 +62,5 @@
   <rect class="red" x="50" y="755" width="1500" height="100" rx="10"/>
   <text class="head" x="78" y="795">四种对象分别承担不同职责</text>
   <text class="body" x="78" y="829">X.509 证书 = 客户端凭据；S4U2Self 票据 = 用户授权数据；Access Token = Windows 访问检查主体；线程模拟 = 当前线程的有效身份。</text>
+  <text class="small" x="78" y="850">S4U 请求由应用服务器发往 KDC；KDC 执行强证书绑定检查，相关 Kdcsvc 事件为 39 / 40 / 41。</text>
 </svg>
