@@ -53,11 +53,11 @@
 
 ## 6. 当前实现状态与阻断项
 
-- SourceForge 历史 tarball 尚未取得可验证 SHA-256；当前使用固定上游 Git commit 的源代码证据，不声称逐字节等同官方 tarball。
+- SourceForge 官方页面已公开 Console、普通 Server 与 FIX_PERL2020 Server tarball 的 SHA-256；本轮未下载 tarball 并在本地重新计算，因此记录为“官方公布哈希已核对、包体尚未本地复验”。当前仍使用固定上游 Git commit 构建，不声称逐字节等同官方 tarball。
 - PHP 7.2.34 / MySQL 5.7.42 运行栈、Apache prefork + mpm-itk、Pandora Server daemon 和 SNMP hrSWRunParameters 已写入 Docker 构建与启动流程，尚未取得完整真实容器构建/运行证据。
 - 原题定制 host_check 与 pandora_backup 的原始二进制源码未确认；若按公开行为重建，必须显式披露差异。
 - 已纳入同一上游 commit 的 Pandora Server 源码，并在镜像构建阶段执行官方 installer；运行时使用真实 server daemon。其启动、数据库注册、服务状态与资源占用仍需 foundation CI 验证。
-- 当前 foundation workflow 只执行镜像构建、服务健康、正常业务和服务边界检查，不执行漏洞利用链。G3.5 PASS 前禁止正式攻击链 E2E。
+- 当前 Pandora foundation workflow 已包含镜像构建、服务健康、正常业务、服务边界、SQLi 会话身份证明、Events RCE、Matt SSH、SUID Root、浏览器业务和容器重启持久性验收。CI #169 首次完整攻击链通过；CI #172 在修复 MySQL 重启残留 PID/Socket 后再次全部通过。仍未覆盖的替代路径（File Manager 上传）单独列为待验收，不得用主链通过替代。
 
 ## 7. Public original-source and Docker comparison (2026-12-24)
 
@@ -84,7 +84,8 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 
 ### Current lab coverage
 
-- Main chain: CVE-2021-32099 session SQLi -> CVE-2020-13851 Events RCE -> normal Matt SSH -> SUID `pandora_backup` PATH hijack. This completed in CI #169.
-- Exact SQLi identity proof: the E2E test is being tightened to verify that the PHP session cookie returned by `chart_generator.php` maps back to a serialized `id_usuario=matt` row in `tsessions_php`; CI #170 is the current validation.
+- Main chain: CVE-2021-32099 session SQLi -> CVE-2020-13851 Events RCE -> normal Matt SSH -> SUID `pandora_backup` PATH hijack. This passed in CI #169 and was revalidated in CI #172.
+- Exact SQLi identity proof: the E2E test verifies that the PHP session cookie returned by `chart_generator.php` maps to a database row whose serialized session data contains `id_usuario=matt`; the cookie row is required to exist exactly once. This proof passed in CI #172.
+- Container restart: CI #171 exposed a stale MySQL PID/socket startup failure after `docker restart`. Entrypoint now checks whether the PID belongs to a live mysqld process and removes only stale runtime artifacts; CI #172 passed the full restart/persistence checks.
 - File Manager upload is a documented original alternative path (742 vendor identifier CVE-2020-7935; related CoreLabs identifier CVE-2020-13852) but is not yet covered by an independent runtime acceptance test.
 - File Repository upload is a separate upstream feature (742_FIX_PERL2020 vendor identifier CVE-2020-5844) and is not currently part of the intended TryToPwn chain or acceptance scope.
