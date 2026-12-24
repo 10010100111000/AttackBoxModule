@@ -187,6 +187,13 @@ if ! grep -Eqi 'IPMI|Version: 2\.0' <<<"$ipmi_scan"; then
   exit 1
 fi
 echo "PASS IPMI: UDP/623 service and IPMI 2.0 identification"
+ipmi_ciphers_unauth="$(timeout 15s zipmi -H "$HOST" scan ciphers 2>&1)"
+printf '%s\n' "$ipmi_ciphers_unauth"
+if ! grep -Eq '^[[:space:]]*3:[[:space:]]*sha1/sha1-96/aes-cbc-128' <<<"$ipmi_ciphers_unauth" || ! grep -Eq '^[[:space:]]*6:[[:space:]]*md5/none/none' <<<"$ipmi_ciphers_unauth"; then
+  printf 'Unauthenticated RMCP+ Cipher Suite enumeration failed:\n%s\n' "$ipmi_ciphers_unauth" >&2
+  exit 1
+fi
+echo "PASS IPMI: unauthenticated RMCP+ Cipher Suite discovery reports Suite 3 and Suite 6"
 if ! ipmi_ciphers="$(timeout 15s ipmitool -N 2 -R 0 -I lanplus -C 3 -H "$HOST" -U admin -P trinity channel getciphers ipmi 2>&1)"; then
   printf 'IPMI cipher-suite query failed:\n%s\n' "$ipmi_ciphers" >&2
   exit 1
