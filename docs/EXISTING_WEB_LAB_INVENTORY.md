@@ -11,20 +11,20 @@
 
 - **91 台 Lab**
 - **30 台统一 E2E 通过**
-- **55 台专用完整攻击链 CI 通过**
+- **54 台专用完整攻击链 CI 通过**
 - **6 台专用分段利用 E2E 通过**
-- **0 台待完成**
+- **1 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：91 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：90 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、222 个细分技能**，以 Lab 为单位统计。
 - **84 / 87 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **4 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **102 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **289 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
+- **101 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
+- **283 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -132,6 +132,7 @@
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
+| pandora | Web | `labs/pandora/`；`challenges/pandora/` | pending | CI #199 通过上一版 Dockerfile；当前 COPY --chown ownership-layer 优化由 CI #200 重新验收 |
 
 
 
@@ -147,7 +148,7 @@
 
 ## 下一步
 
-**当前 catalog 共 90 台 Lab，90 台已有对应范围的 E2E 通过证据。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
+**当前 catalog 共 91 台 Lab，90 台已有对应范围的 E2E 通过证据，1 台待完成当前镜像重验。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。**
 
 ## Race 发布门槛
 
