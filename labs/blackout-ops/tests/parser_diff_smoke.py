@@ -58,7 +58,7 @@ duplicate_get=session.get(BASE+"/files/"+duplicate_name,timeout=10)
 assert duplicate_get.status_code==200 and duplicate_get.content==marker
 
 extended_name="extended-"+uuid.uuid4().hex[:8]+".svg"
-extended=upload(f'filename="image.png"; filename*=UTF-8\\'\\'{extended_name}',marker)
+extended=upload(f"filename=\"image.png\"; filename*=UTF-8''{extended_name}",marker)
 assert extended.status_code==200,(extended.status_code,extended.text)
 extended_get=session.get(BASE+"/files/"+extended_name,timeout=10)
 assert extended_get.status_code==200 and extended_get.content==marker
