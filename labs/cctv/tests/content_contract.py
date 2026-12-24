@@ -165,10 +165,14 @@ def main() -> None:
     require('PROTOCOL_PASSWORD="X1l9fx1ZjS7RZb"' in supervisor, "live maintenance protocol credential")
     require("[program:protocol-server]" in supervisor and "[program:protocol-client]" in supervisor, "live protocol peers")
     require("[program:motioneye]" in supervisor and "[program:camera-publisher]" in supervisor, "live camera services")
+    require("cctv-motioneye-runner" in supervisor, "MotionEye waits for the local RTSP publisher")
+    motioneye_runner = read("labs/cctv/scripts/motioneye-runner.sh")
+    require("timeout 3 ffmpeg" in motioneye_runner and "rtsp://127.0.0.1:8554/cctv" in motioneye_runner and "meyectl startserver" in motioneye_runner, "MotionEye startup waits for an actual RTSP frame")
     require("cctv-zoneminder-runner" in supervisor, "ZoneMinder waits for database initialization")
     healthcheck = read("labs/cctv/scripts/healthcheck.sh")
     require("db-initialized" in healthcheck and "zm.Users" in healthcheck, "database seed health gate")
     require("runuser -u www-data" in healthcheck and "protocol=socket" in healthcheck and "mysqld.sock" in healthcheck and "MYSQL_PWD=zmpass" in healthcheck, "ZoneMinder runtime account database socket access")
+    require("http://127.0.0.1:9081/" in healthcheck and "timeout 5 ffmpeg" in healthcheck, "container health requires a live Motion MJPEG frame")
 
     source = json.loads((LAB / "source-lock.json").read_text(encoding="utf-8"))
     require(source["components"]["zoneminder"]["version"] == "1.37.63", "ZoneMinder source lock")
@@ -196,6 +200,7 @@ def main() -> None:
         require(fragment in adapter, f"upstream CCTV website adapter contract: {fragment}")
     require("eyefortress" in adapter.lower() and "cctv.ttp" in adapter and "ravikant7257" in adapter, "adapter replaces upstream brand and contact identity")
     require('COPY site/ /var/www/securevision/' in read("labs/cctv/Dockerfile"), "SecureVision document root remains a single static site")
+    require("cctv-motioneye-runner" in read("labs/cctv/Dockerfile"), "MotionEye RTSP readiness runner is installed in the image")
     catalog = json.loads(read("catalog/lab-images.json"))
     entries = [item for item in catalog["images"] if item["slug"] == "cctv"]
     require(len(entries) == 1, "image catalog record")
