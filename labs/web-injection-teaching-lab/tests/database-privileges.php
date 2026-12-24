@@ -9,7 +9,7 @@ function expect_denied(PDO $connection, string $sql, string $label): void
         $connection->query($sql)->fetchAll();
     } catch (PDOException $error) {
         $driverCode = isset($error->errorInfo[1]) ? (int) $error->errorInfo[1] : 0;
-        if ($driverCode === 1142 || $driverCode === 1143) {
+        if ($driverCode === 1142 || $driverCode === 1143 || $driverCode === 1370) {
             return;
         }
         throw $error;
@@ -40,6 +40,11 @@ expect_denied($catalogRead, 'SELECT original_image FROM products LIMIT 1', 'publ
 expect_denied($catalogRead, 'SELECT legacy_preview FROM products LIMIT 1', 'public catalog cannot read legacy preview paths');
 expect_denied($catalogRead, 'SELECT created_at FROM products LIMIT 1', 'public catalog cannot read product audit timestamps');
 expect_denied($catalogRead, 'SELECT id FROM customer_accounts LIMIT 1', 'catalog cannot read customer accounts');
+expect_denied(
+    $catalogRead,
+    "SELECT northstar.verify_customer_password('taylor@example.test', 'northstar2026')",
+    'only the customer authentication profile can execute the password verifier'
+);
 expect_denied($catalogRead, 'UPDATE products SET name = name WHERE id = 1', 'catalog read cannot update products');
 expect_denied(
     $catalogRead,
