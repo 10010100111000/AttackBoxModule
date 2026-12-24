@@ -4,8 +4,7 @@ level: easy
 lab: cctv
 summary: SecureVision 正在迁移旧版监控平台。检查仍在运行的监控系统，找回一条迁移后仍留在数据库中的维护记录。
 tags:
-  - Web
-  - Web Security
+  - SQLi
 ---
 
 SecureVision 正在将摄像头监控业务迁移到新平台。迁移前，运营团队需要核对旧系统中保留的监控记录。
