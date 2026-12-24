@@ -48,6 +48,8 @@
 
 专属工作流 `Web Injection Teaching Lab` 已完成真实 Docker 构建、容器启动、健康检查和 Smoke Test；当前分支的 push 与 PR 专属工作流均通过。工作流隔离检查与全目录 Action lint 也通过。该结果覆盖当前 PHP 第一轮与 Apache CVE-2024-38475 场景，不代表 Apache 其他候选或 SQL 专题已经完成。
 
+PR 镜像矩阵的变更基准已修正为当前 base branch 与真实 PR head SHA；最新计划输出仅选择 `labs/web-injection-teaching-lab`，未再选择 Pilgrimage，`socket-agile-e2e` 保持 skipped。PR 构建只验证镜像，不发布 GHCR 镜像。
+
 Smoke Test 已验证：
 
 - PHP 7.4.33 + Apache + ImageMagick 的单镜像构建与健康状态。
