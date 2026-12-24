@@ -6195,7 +6195,7 @@ Silver Ticket（银票）是使用目标服务账户长期密钥伪造的服务�
 
 Windows 的入站 Kerberos 服务认证通常需要 PAC Validation。Network Ticket Logon 是对传统 PAC Validation 的更新请求格式，不只是旧流程换了一个名称。它适用于服务进程不可信，或服务账户与计算机账户处于不同域等场景；是否执行仍受服务令牌与启动路径中的明确跳过条件影响。微软列出的跳过情形包括服务拥有 `SeTcbPrivilege`，或服务由 Task Scheduler 启动。判断依据是实际服务进程令牌和启动路径，而不是只看账户名称是否为 `LocalSystem`。
 
-请求和响应每经过一个信任边界，Netlogon 都会按 Network Ticket Logon 的 `RequestOptions` 执行适用的 ingress / egress filtering。正常路径会应用 SID 与 namespace filtering；但 `RequestOptions.TransitOptions` 明确定义了 `SkipSidFiltering` 和 `SkipNameSpaceFiltering` 两个跳过标志，设置时会跳过对应过滤。计算机账户域的 `ComputerDomainOptions` 还包括 `SkipResourceGroups` 与 `SkipA2AChecks`，分别影响资源组扩展和 A2A / A2ATo 检查。因此，不能把每跳过滤描述成完全不受请求选项影响的绝对动作，也不能把 PAC 签名验证与 SID Filtering 当成同一个检查。参见 [MS-NRPC：NETLOGON_TICKET_LOGON_INFO](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrpc/e1c68d5c-e6c6-4593-8da8-54be559c90f8)。
+请求和响应每经过一个信任边界，Netlogon 都会按 Network Ticket Logon 的 `RequestOptions` 执行适用的 ingress / egress filtering。正常路径会应用 SID 与 namespace filtering；但 `RequestOptions.TransitOptions.SkipSidFiltering` 和 `RequestOptions.TransitOptions.SkipNameSpaceFiltering` 是两个明确的跳过标志，设置时会跳过对应过滤。计算机账户域的 `RequestOptions.ComputerDomainOptions.SkipResourceGroups` 与 `RequestOptions.ComputerDomainOptions.SkipA2AChecks` 分别影响资源组扩展和 A2A / A2ATo 检查。因此，不能把每跳过滤描述成完全不受请求选项影响的绝对动作，也不能把 PAC 签名验证与 SID Filtering 当成同一个检查。参见 [MS-NRPC：NETLOGON_TICKET_LOGON_INFO](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrpc/e1c68d5c-e6c6-4593-8da8-54be559c90f8)。
 
 若 `NETLOGON_TICKET_LOGON_INFO.RequestOptions.KerberosOptions.SkipPacSignatures` 未设置，KDC 会验证解密票据中**实际存在的全部签名**：
 
