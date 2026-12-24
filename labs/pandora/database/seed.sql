@@ -1,9 +1,10 @@
 SET @now = UNIX_TIMESTAMP();
--- The target is preconfigured; mark both upstream first-run wizards as completed.
+-- The target is preconfigured; mark both upstream first-run wizards as completed and disable online Update Manager checks for this offline lab.
 INSERT INTO tconfig (token, value) VALUES
 ('auditdir', '/var/www/pandora/pandora_console'),
 ('initial_wizard', '1'),
-('welcome_state', '-1')
+('welcome_state', '-1'),
+('autoupdate', '0')
 ON DUPLICATE KEY UPDATE value=VALUES(value);
 INSERT IGNORE INTO tconfig_os (id_os, name, description, icon_name) VALUES (1, 'Linux', 'Linux operating system', 'linux.png'), (2, 'Windows', 'Windows operating system', 'windows.png');
 
