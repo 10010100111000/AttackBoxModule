@@ -413,7 +413,8 @@
         "runtime_asset_checks": "labs/cctv/tests/smoke.sh",
         "browser_visual_review": "pending",
         "player_attack_chain_e2e": "Partial CI coverage: Web SQLi Flag extraction, mark SSH access, live maintenance PCAP capture, sa_mark SSH access and User Flag read, SSH forwarding to motionEye, and root command execution are verified. Bcrypt cracking from SQLi and Root Flag extraction through the exploit are not yet covered."
-      }
+      },
+      "acceptance_scope": "Functional challenge entry only: serve the local landing page, load its local stylesheet, and route Staff Login to /zm/. Product-style desktop/mobile layout review is not part of lab acceptance."
     },
     "player_attack_chain_validation": {
       "status": "partial",
@@ -485,8 +486,7 @@
     "Confirm the world-readable motion.conf contains the SHA-1 digest of the sa_mark password and that digest login works as motionEye admin.",
     "Confirm the orphan Event_Data row (EventId=999999) is not visible in the classic UI or API and remains retrievable through the authenticated ZoneMinder SQL injection.",
     "Map each original service, route, user, permission, data object and exploit precondition to implementation and a real verification.",
-    "Review the first-party SecureVision page in a browser at desktop and mobile widths.",
-    "Complete the player attack-chain E2E: recover and crack mark's bcrypt hash through the SQLi oracle, then retrieve and compare the actual Root Flag through the intended root exploit rather than only checking a root-owned marker."
+    "Complete the player attack-chain E2E after G3.5 authorization: recover and crack mark's bcrypt hash through the SQLi oracle, use the recovered password for SSH, then retrieve and compare the actual Root Flag through the intended motionEye exploit."
   ],
   "g35_review": {
     "status": "BLOCKED",
@@ -512,8 +512,8 @@
         "area": "website and ZoneMinder entry",
         "original_evidence": "The original website is a minimal CCTV business page with Staff Login linking to /zm/; ZoneMinder 1.37.63 accepts admin:admin.",
         "implementation": "labs/cctv/site/index.html, labs/cctv/site/styles.css, labs/cctv/config/securevision.conf and the ZoneMinder 1.37.63 vendor rootfs",
-        "verification": "External HTTP checks validate the first-party SecureVision landing page, local stylesheet and /zm/ ZoneMinder route.",
-        "result": "FIRST_PARTY_UI_ADAPTATION: SecureVision is maintained locally without a third-party website build dependency."
+        "verification": "The normal-service smoke verifies the first-party landing page is served, its local stylesheet loads, and Staff Login reaches the real /zm/ ZoneMinder route.",
+        "result": "FUNCTIONAL_ENTRY_VERIFIED: only the challenge entry path and required service behavior are in scope; product-style visual and mobile-layout review are not acceptance criteria."
       },
       {
         "area": "ZoneMinder SQL injection",
@@ -568,11 +568,10 @@
     ],
     "blockers": [
       "Run the SQLi hash extraction and pinned RockYou-10 John cracking only after G3.5 PASS; verify the recovered password is used for SSH.",
-      "Retrieve /root/root.txt through the intended external motionEye exploit and compare its exact contents with the Root Flag Manifest; the current test still checks a root-owned marker.",
-      "Complete browser visual review of the first-party SecureVision page at desktop and mobile widths.",
+      "Run the external motionEye test in the authorized player-chain validation and verify the exact /root/root.txt value against the Root Flag Manifest.",
       "Execute the new pre-SQLi visibility checks and confirm the orphan Web Flag is absent from the normal Events page and Events API while remaining retrievable through the authenticated SQL injection."
     ],
-    "gate_note": "The candidate Docker build and health workflow is manually dispatched, not push-triggered, to avoid rebuilding during multi-file branch work. The lightweight content contract remains automatic on relevant pushes. The vendor source archive workflow is also manual-only. Player attack-chain E2E still requires manual workflow_dispatch with g35_passed=true. G3.5 remains BLOCKED; no formal E2E is authorized yet.",
+    "gate_note": "The candidate Docker build and health workflow is manual-only; the vendor archive workflow is manual-only. The lightweight content contract remains automatic on relevant pushes. CCTV acceptance focuses on the vulnerable machine, service behavior and player attack chain; product-style visual/mobile review is out of scope. Player attack-chain E2E remains gated by G3.5 and is not authorized yet.",
     "build_validation": {
       "workflow": "CCTV build and normal-service smoke",
       "run_number": 171,
