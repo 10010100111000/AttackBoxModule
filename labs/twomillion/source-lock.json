@@ -72,6 +72,20 @@
         "fonts/fontawesome-webfont.woff2"
       ],
       "use": "Font Awesome 4.7 CSS and WOFF2 font used by the captured public HTML."
+    },
+    {
+      "id": "johndinglasan-vpn-controller-analysis",
+      "repository": "johndinglasan-20/Hack-The-Box-Writeups",
+      "commit": "fa5ff1c434dd454f889c9bdc936cc81a23d2bbb2",
+      "path": "HTB-2Million.md",
+      "use": "Documents the original admin_vpn call chain: VPN regeneration followed by a shell_exec cat using the raw username."
+    },
+    {
+      "id": "wovy-twomillion-security-analysis",
+      "repository": "WOVY/WOVY.github.io",
+      "commit": "faac7d45ecf9e238bd9a6054c8682885952f9c43",
+      "path": "content/posts/htb-twomillion.md",
+      "use": "Independent vulnerability analysis for the AdminController type-confusion authorization bug, VPN command injection, credential reuse and original CVE-2023-0386 root path."
     }
   ],
   "reconstruction_notes": [
