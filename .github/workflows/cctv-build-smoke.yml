@@ -103,7 +103,11 @@ jobs:
       - name: Install attack-chain verification tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends sshpass
+          sudo apt-get install -y --no-install-recommends sshpass john
+          curl -fsS --retry 3 -o "$RUNNER_TEMP/rockyou-10.txt" \
+            "https://raw.githubusercontent.com/danielmiessler/SecLists/d3d6b5508b08e469e2e59560e6251b9f0fbf10f3/Passwords/Leaked-Databases/rockyou-10.txt"
+          echo "2d001167e20f3a8c27c8eada9dc606b50c15eb3a5dfc3822d41da2234c058956  $RUNNER_TEMP/rockyou-10.txt" | sha256sum -c -
+          echo "CCTV_ROCKYOU_WORDLIST=$RUNNER_TEMP/rockyou-10.txt" >> "$GITHUB_ENV"
 
       - name: Verify normal services, CVEs, Seed, permissions and live packet capture
         run: bash labs/cctv/tests/smoke.sh
@@ -111,9 +115,10 @@ jobs:
       - name: Verify SSH account authentication
         run: |
           set -euo pipefail
-          mark_uid="$(sshpass -p 'opensesame' ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ConnectTimeout=5 -p 12222 mark@127.0.0.1 'id -u')"
+          mark_password="$(cat /tmp/cctv-mark-password)"
+          mark_uid="$(sshpass -p "$mark_password" ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ConnectTimeout=5 -p 12222 mark@127.0.0.1 'id -u')"
           test "$mark_uid" = "2000"
-          sshpass -p 'opensesame' ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ConnectTimeout=5 -p 12222 mark@127.0.0.1 'test -r /opt/video/backups/server.log && test ! -r /home/sa_mark/user.txt && test ! -r /root/root.txt'
+          sshpass -p "$mark_password" ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ConnectTimeout=5 -p 12222 mark@127.0.0.1 'test -r /opt/video/backups/server.log && test ! -r /home/sa_mark/user.txt && test ! -r /root/root.txt'
           sa_uid="$(sshpass -p 'X1l9fx1ZjS7RZb' ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ConnectTimeout=5 -p 12222 sa_mark@127.0.0.1 'id -u')"
           test "$sa_uid" = "2001"
           sshpass -p 'X1l9fx1ZjS7RZb' ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ConnectTimeout=5 -p 12222 sa_mark@127.0.0.1 'test -r /home/sa_mark/user.txt && test ! -r /root/root.txt'
@@ -129,4 +134,6 @@ jobs:
 
       - name: Cleanup
         if: always()
-        run: docker rm -f cctv || true
+        run: |
+          docker rm -f cctv || true
+          rm -f /tmp/cctv-mark-password /tmp/cctv-mark.hash /tmp/cctv-mark.pot /tmp/cctv-john.log
