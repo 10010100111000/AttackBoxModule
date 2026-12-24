@@ -14,7 +14,7 @@ login_with_regex() {
     local headers="$tmp/$label.headers"
     local body="$tmp/$label.body"
     local status
-    status="$(curl -sS -D "$headers" -o "$body" -w '%{http_code}' -c "$jar" -b "$jar" -H 'Host: staging-order.mango.ttp' --data-urlencode 'username=admin' --data-urlencode "password[$regex]=$pattern" --data-urlencode 'login=login' "$target/")"
+    status="$(curl -sS -D "$headers" -o "$body" -w '%{http_code}' -c "$jar" -b "$jar" -H 'Host: staging-order.mango.ttp' --data-urlencode 'username=admin' --data-urlencode "password[\$regex]=$pattern" --data-urlencode 'login=login' "$target/")"
     if [[ "$expected" == "success" ]]; then
         test "$status" = "302"
         grep -qi '^Location: home.php' "$headers"
@@ -47,7 +47,6 @@ curl -fsS -b "$admin_jar" -H 'Host: staging-order.mango.ttp' "$target/home.php" 
 grep -q 'Under Plantation' "$tmp/admin-ne.home"
 grep -Fq "$web_flag" "$tmp/admin-ne.home"
 
-regex='$regex'
 login_with_regex "regex-match" '^t9K' "success"
 login_with_regex "regex-miss" '^not-a-prefix' "failure"
 
