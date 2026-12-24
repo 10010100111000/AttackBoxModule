@@ -521,6 +521,17 @@ fi
 echo "PASS SMTP: unauthenticated external relay rejected"
 
 
+imap_pre_auth_capability="$(printf 'a001 CAPABILITY\r\na002 LOGOUT\r\n' | nc -w 3 "$HOST" 143)"
+if ! grep -Fq 'IMAP4rev1' <<<"$imap_pre_auth_capability"; then
+  printf 'IMAP pre-authentication CAPABILITY did not return IMAP4rev1:\n%s\n' "$imap_pre_auth_capability" >&2
+  exit 1
+fi
+if grep -Eiq '(^|[[:space:]])STARTTLS([[:space:]]|$)' <<<"$imap_pre_auth_capability"; then
+  printf 'IMAP unexpectedly advertises STARTTLS:\n%s\n' "$imap_pre_auth_capability" >&2
+  exit 1
+fi
+echo "PASS IMAP: STARTTLS is not advertised"
+
 imap_output="$(curl --silent --show-error --user 'guest:12345' "imap://$HOST/INBOX/;MAILINDEX=1")"
 if ! grep -Fq "$IMAP_FLAG" <<<"$imap_output"; then
   printf 'IMAP INBOX retrieval did not expose expected message. Response:\n%s\n' "$imap_output" >&2
@@ -541,6 +552,17 @@ if ! grep -Fq "$IMAP_PRIVATE_FLAG" <<<"$imap_archive"; then
   exit 1
 fi
 echo "PASS IMAP: folder enumeration, Archive selection and second message retrieval"
+
+pop3_capability="$(printf 'CAPA\r\nQUIT\r\n' | nc -w 3 "$HOST" 110)"
+if ! grep -Fq '+OK Capability list follows' <<<"$pop3_capability"; then
+  printf 'POP3 CAPA did not return a capability list:\n%s\n' "$pop3_capability" >&2
+  exit 1
+fi
+if grep -Eiq '(^|[[:space:]])STLS([[:space:]]|$)' <<<"$pop3_capability"; then
+  printf 'POP3 unexpectedly advertises STLS:\n%s\n' "$pop3_capability" >&2
+  exit 1
+fi
+echo "PASS POP3: STLS is not advertised"
 
 pop3_output="$(curl --silent --show-error --user 'admin:password' "pop3://$HOST/1")"
 if ! grep -Fq "$POP3_FLAG" <<<"$pop3_output"; then

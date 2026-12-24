@@ -2,7 +2,7 @@
 category: Linux Fundamentals
 level: medium
 lab: footprinting
-summary: 审计一个遗留 IMAP 邮箱，枚举邮箱文件夹与邮件元数据，并读取归档文件夹中保留的历史消息。
+summary: 审计遗留 IMAP 邮箱，枚举文件夹与邮件元数据，并检查 STARTTLS 和明文认证边界。
 tags:
   - IMAP
   - Credential Auditing
@@ -12,7 +12,7 @@ tags:
 
 邮件团队需要复核一份遗留邮箱的访问控制。该邮箱仍保留 INBOX 和独立的 Archive 文件夹，历史消息可能包含迁移期间留下的业务审计信息。
 
-请识别 IMAP 服务与能力，使用给定邮箱凭据完成认证，枚举文件夹和邮件元数据，并读取归档消息。
+请识别 IMAP 服务与能力，检查未认证 CAPABILITY 响应中的 STARTTLS 支持情况；随后使用给定凭据完成认证，枚举文件夹和邮件元数据，并读取归档消息。
 
 ~~~quiz
 title: IMAP 协议能力
@@ -20,6 +20,24 @@ kind: question
 prompt: CAPABILITY 响应中声明的基础 IMAP 协议版本标识是什么？
 answer: "IMAP4rev1"
 hint: 登录前执行 CAPABILITY，检查服务器支持的协议能力。
+match: trim
+~~~
+
+~~~quiz
+title: STARTTLS 支持
+kind: question
+prompt: IMAP 服务器是否在预认证 CAPABILITY 响应中提供 STARTTLS？
+answer: "NO"
+hint: 在未认证会话中执行 CAPABILITY，检查 STARTTLS 能力标识。
+match: trim
+~~~
+
+~~~quiz
+title: 明文 LOGIN 边界
+kind: question
+prompt: 未建立 TLS 的 IMAP 连接是否仍接受给定账户的 LOGIN 认证？
+answer: "YES"
+hint: 使用普通 imap:// 连接完成认证，不要启用 IMAPS 或 TLS。
 match: trim
 ~~~
 

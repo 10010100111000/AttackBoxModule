@@ -639,7 +639,7 @@ SMB 配置显式限定最低方言为 `SMB2_02`、最高方言为 `SMB3_11`，�
 
 **CI #270 已通过**（[GitHub Actions #270](https://github.com/10010100111000/AttackBoxModule/actions/runs/51601734687)）：五种 SMB2/SMB3 方言均被识别，SMB1 未被接受；Nmap `smb2-security-mode` 实际报告 `Message signing enabled but not required`。Guest 共享、NULL RPC 与完整 13 项服务 E2E 均通过。目标容器资源快照约 151.6 MiB / 512 MiB、0.07% CPU、45 PIDs。
 
-下一项 SMTP 补强：验证未认证客户端向外部域发送邮件时，Postfix 在 RCPT TO 阶段返回 `554 5.7.1 Relay access denied`；该测试与 Challenge 已准备，等待 CI #271。
+CI #271 已通过（[GitHub Actions #271](https://github.com/10010100111000/AttackBoxModule/actions/runs/51603031854)）：外部攻击端通过 SMTP 提交 `MAIL FROM` 和外部域 `RCPT TO`，Postfix 在收件人阶段返回 `554 5.7.1 Relay access denied`；未认证外部中继被拒绝，完整 13 项服务 E2E 通过。资源快照约 152 MiB / 512 MiB、0.07% CPU、46 PIDs。
 
 参考：[Samba smb.conf 官方文档](https://www.samba.org/samba/docs/current/man-html/smb.conf.5.html)、[Nmap smb-protocols](https://nmap.org/nsedoc/scripts/smb-protocols.html)、[Nmap smb2-security-mode](https://nmap.org/nsedoc/scripts/smb2-security-mode.html)。
 
@@ -786,7 +786,7 @@ HTB 官方课程目录仍可作为来源参考；官方目录中存在某章节�
 ### 对其他服务考点深度的初步判断
 
 - **已有较完整行为链**：NFS（Export/挂载/no_root_squash）、DNS（记录/递归/AXFR）、SNMP（OID/extend/SET 边界）、IPMI（Suite/RAKP/FRU）、rsync（模块/凭据/只读边界）、R-Services（信任/交互登录/口令认证）。
-- **后续服务补强**：FTP 匿名写入拒绝已由 CI #268 验收；SMB 方言协商/签名策略已由 CI #270 验收；SMTP 当前补充未认证外部中继拒绝；IMAP/POP3 后续验证认证与 TLS 能力边界。
+- **后续服务补强**：FTP 匿名写入拒绝已由 CI #268 验收；SMB 方言协商/签名策略已由 CI #270 验收；SMTP 未认证外部中继拒绝已由 CI #271 验收；IMAP/POP3 当前补充 STARTTLS/STLS 能力与明文认证边界。
 - **考核形式要求**：尽量让学员执行真实枚举、密钥匹配、会话建立、文件读取或访问拒绝；不要把“默认端口是多少”“某个算法叫什么”作为主要完成条件。Quiz 可检查关键概念，Flag 必须来自实际服务行为。
 
 **实现状态（2026-12-24）：**
@@ -801,4 +801,4 @@ HTB 官方课程目录仍可作为来源参考；官方目录中存在某章节�
 - 新增链路实际通过：SMB Guest 公钥线索 → rsync 候选私钥匹配（含诱饵拒绝）→ SSH publickey-only 登录 → Loopback-only MariaDB 本地转发 → 数据库查询与权限边界 → `PermitOpen` 未授权目标拒绝 → 隧道关闭后本地监听清理。
 - CI #267 资源快照：约 151.9 MiB / 512 MiB、0.07% CPU、45 PIDs；CI #268 资源快照：约 151.7 MiB / 512 MiB、0.08% CPU、44 PIDs。均为单次运行观测值，不作为资源保证。
 
-**验收状态：SSH/MariaDB、FTP 匿名写入边界和 SMB 方言/签名策略均已通过协议级 E2E。** SMTP 未认证外部中继拒绝正在补强。Footprinting 镜像仍为 `unpublished`；CI 通过不代表镜像已经发布。
+**验收状态：SSH/MariaDB、FTP 匿名写入边界、SMB 方言/签名策略和 SMTP 外部中继拒绝均已通过协议级 E2E。** IMAP/POP3 TLS 能力与明文认证边界正在补强。Footprinting 镜像仍为 `unpublished`；CI 通过不代表镜像已经发布。
