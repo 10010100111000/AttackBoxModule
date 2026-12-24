@@ -4,7 +4,7 @@ level: easy
 lab: blackout-ops
 summary: Blackout Ops 的事件响应平台开放了新一轮代理注册。值班人员会审查提交的证据，但这套流程真的可靠吗？
 tags:
-  - GraphQL
+  - Authentication Bypass
   - File Upload
   - XSS
 ---
