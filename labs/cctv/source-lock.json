@@ -535,7 +535,7 @@
         "area": "maintenance protocol and packet capture",
         "original_evidence": "The original mark shell can capture cleartext TCP/5000 traffic between the host and Docker peer 172.25.0.10; tcpdump has cap_net_raw.",
         "implementation": "labs/cctv/scripts/protocol_client.py, labs/cctv/scripts/protocol_server.py, labs/cctv/config/supervisord.conf; client and server are separate video-owned processes on loopback.",
-        "verification": "SSH as mark, live tcpdump on loopback, recover sa_mark credential, SSH as sa_mark and read User Flag.",
+        "verification": "The player logs in as mark using the SQLi-recovered and RockYou-cracked password, reads the maintenance log, captures the live loopback TCP/5000 exchange with mark's tcpdump capability, extracts the sa_mark password, uses it to read the User Flag, and securely passes that recovered credential to the following SSH permission check. The workflow no longer uses a hard-coded sa_mark password for this check. Runtime execution remains gated by G3.5.",
         "result": "ACCEPTED_SINGLE_CONTAINER_ADAPTATION; previous CI proved this path."
       },
       {
@@ -612,6 +612,19 @@
         "method": "Binary-search LENGTH(expression), then binary-search ASCII(SUBSTRING(expression, position, 1)) for each character.",
         "expected": "The reconstructed value exactly matches the Web Flag in labs/cctv/flags/releases/1.0.0.json and is printed as WEB_FLAG=...",
         "implementation_status": "CODED; Python syntax checked by content_contract.py AST parsing.",
+        "runtime_status": "NOT_RUN: G3.5-gated player-chain E2E."
+      },
+      "live_credential_chain": {
+        "test": "labs/cctv/tests/smoke.sh",
+        "sequence": [
+          "SQLi recovers mark's bcrypt hash",
+          "John cracks it with the committed RockYou-10 wordlist",
+          "SSH authenticates as mark using the recovered password",
+          "mark reads the maintenance log and captures the live TCP/5000 AUTH exchange",
+          "captured sa_mark password retrieves the User Flag",
+          "the workflow's follow-up SSH check reuses the captured password; no hard-coded CI credential is accepted"
+        ],
+        "credential_handoff": "/tmp/cctv-captured-password, mode 0600, removed by the workflow's always-run cleanup.",
         "runtime_status": "NOT_RUN: G3.5-gated player-chain E2E."
       }
     }

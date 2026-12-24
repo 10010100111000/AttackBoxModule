@@ -195,6 +195,7 @@ def main() -> None:
     require("http://127.0.0.1:9081/" in smoke and "cctv-motion-frame.jpg" in smoke, "Motion camera produces a live MJPEG frame before exploit validation")
 
     require('capture_output="$(timeout 50 sshpass -p "$mark_password" ssh' in smoke and 'CCTV_CAPTURED_PASSWORD="$captured_password"' in smoke and 'cat /home/sa_mark/user.txt' in smoke and 'test "$user_flag" = "TTP{cctv_sa_mark_user_39a7b5c1}"' in smoke, "SSH mark captures the live maintenance password and SSH sa_mark retrieves the User Flag")
+    require('/tmp/cctv-captured-password' in smoke and 'chmod 0600 /tmp/cctv-captured-password' in smoke, "captured sa_mark password is persisted securely for the following SSH verification step")
     require("18765:127.0.0.1:8765" in smoke and 'CCTV_MOTIONEYE_BASE_URL="http://127.0.0.1:18765"' in smoke and "motioneye-cve-smoke.py" in smoke, "motionEye exploit is sent from the runner through the SSH local forward")
     require("test -r /etc/motioneye/motion.conf" in smoke and "test ! -r /etc/supervisor/conf.d/cctv.conf" in smoke and "/proc/$protocol_client_pid/environ" in smoke, "mark can read vulnerable MotionEye config but not protected service bootstrap metadata")
 
@@ -227,6 +228,8 @@ def main() -> None:
     require(g35["status"] == "BLOCKED" and g35["e2e_authorized"] is False, "G3.5 remains blocked until explicit review completion")
     workflow = read(".github/workflows/cctv-build-smoke.yml")
     require("g35_passed" in workflow and "inputs.g35_passed == true" in workflow, "player E2E workflow requires explicit G3.5 approval")
+    require('captured_password="$(cat /tmp/cctv-captured-password)"' in workflow and 'sshpass -p "$captured_password"' in workflow and "sshpass -p 'X1l9fx1ZjS7RZb'" not in workflow, "sa_mark SSH verification reuses the password recovered from live packet capture")
+    require("/tmp/cctv-captured-password" in workflow.split("      - name: Cleanup", 1)[-1], "captured sa_mark password is removed by the final workflow cleanup")
     topology = source["ttp_reconstruction"]["network_topology_adaptation"]
     require(topology["status"] == "accepted_by_user" and topology["target_runtime"] == "one Linux target container and one network namespace", "single-container topology is the approved TTP design")
     require(topology["capture_interface"] == "loopback" and "real TCP" in topology["fidelity_statement"], "single-container adaptation preserves live packet capture")
