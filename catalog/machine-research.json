@@ -3207,7 +3207,7 @@
         ],
         "writeup_url": "https://0xdf.gitlab.io/2022/05/21/htb-pandora.html",
         "branch": "lab/htb-pandora",
-        "note": "Implementation branch lab/htb-pandora. Pandora FMS 7.0NG.742. Two original Web RCE routes are retained: Matt Operator Write Session -> CVE-2020-13851 Events RCE; and CVE-2021-32099 forged admin Session -> CVE-2020-7935 File Manager PHP upload. CI #191 attempt 2 passed the non-admin Matt Events -> SSH -> User -> SUID PATH -> Root route. Browser acceptance failed at an over-broad default-login assertion, now fixed; CI #192 was blocked before build by SourceForge curl exit 18. Dockerfile now uses a preferred SourceForge mirror and resumable SHA-256-verified downloads. CI #193 pending; administrator File Manager route remains unverified.",
+        "note": "Implementation branch lab/htb-pandora. Pandora FMS 7.0NG.742. Two original Web RCE routes retained: Matt Operator Write Session -> CVE-2020-13851 Events RCE; and CVE-2021-32099 forged admin Session -> CVE-2020-7935 File Manager PHP upload. CI #191 attempt 2 and CI #193 passed the Matt Events -> SSH -> User -> SUID PATH -> Root route. CI #193 also passed SourceForge mirror/resume download and SHA-256 checks. Browser acceptance timed out on Playwright click against an animated login button; commit da7bfa8 replaces clicks with form.requestSubmit(). CI #194 queued; admin File Manager route still unverified.",
         "existing_lab_id": null
       },
       {
