@@ -337,37 +337,34 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 
 | PDO profile | 数据库权限 | 使用位置 |
 |---|---|---|
-| `catalog_read` | 仅 SELECT `products` | 商品列表、商品详情、公开搜索 |
-| `catalog_write` | SELECT / INSERT / UPDATE `products` | 管理员商品编辑、镜像种子写入 |
-| `customer_auth` | 仅 SELECT `customer_accounts` | 客户登录查询 |
-| `customer_orders` | 仅 SELECT `orders` | 登录客户的订单列表 |
-| `order_lookup` | SELECT `orders`、`customer_accounts` | 访客订单查询 |
-| `sales_report` | SELECT `orders`、`customer_accounts` | 销售报表及其 Blind / Error-based 注入场景 |
-| `support_submit` | 仅 INSERT `support_requests` | 公开支持工单提交 |
-| `support_review` | SELECT `support_requests`、`customer_accounts` | 员工支持队列及 Second-order SQLi |
-| `support_resolve` | SELECT `support_requests.id/status`；仅 UPDATE `support_requests.status` | 员工关闭支持工单 |
-| `inventory_write` | SELECT `products`、`inventory`；UPDATE `inventory` | 库存盘点与调整 |
+| `catalog_read` | SELECT 商品公开列：`id/name/sku/category/price/description/image/spec_file` | 商品列表、商品详情、公开搜索 |
+| `catalog_write` | 商品管理所需列级 SELECT / INSERT / UPDATE；allocator 仅读 `allocator_id/last_id`、更新 `last_id`；文件日志仅读/写所需列并清理日志行 | 管理员商品编辑、镜像种子写入 |
+| `customer_auth` | SELECT `id/email/display_name/password_md5/status` | 客户登录查询；密码验证值是现有旧式登录比较所需 |
+| `customer_orders` | SELECT `customer_id/order_number/status/total/placed_at` | 登录客户的订单列表 |
+| `order_lookup` | SELECT 订单摘要列，以及客户 `id/email/display_name`；不含 `password_md5` | 访客订单查询 |
+| `sales_report` | SELECT 订单 `customer_id/total/placed_at` 与客户 `id/email`；不含订单号、状态或密码验证值 | 销售报表及其 Blind / Error-based 注入场景 |
+| `support_submit` | 仅 INSERT 工单 `email/order_number/subject/message`，不允许指定状态和创建时间 | 公开支持工单提交 |
+| `support_review` | SELECT 工单展示列及客户 `id/email/display_name`；不含密码验证值 | 员工支持队列及 Second-order SQLi |
+| `support_resolve` | SELECT 工单 `id/status`；仅 UPDATE `status` | 员工关闭支持工单 |
+| `inventory_write` | SELECT 商品 `id/sku/name` 和库存展示列；仅 UPDATE 库存 `quantity/last_counted_at` | 库存盘点与调整 |
 
 实现与验证：
 
 - `lab_db(profile)` 按业务 profile 缓存独立 PDO 连接；各页面不再共享一个全库 CRUD 账户。
-- Schema 初始化时先移除旧的 `northstar_app`，再为各 profile 清除已有授权并重新授予精确的表级权限，避免旧授权残留。
+- Schema 初始化时先移除旧的 `northstar_app`，再为各 profile 清除已有授权并重新授予列级权限，避免旧授权残留。商品文件日志仅对 `catalog_file_operations` 保留所需的行清理 DELETE；业务商品、客户、订单、工单和库存表不授予 DELETE。
 - 支持队列将只读的 `support_review` 与状态变更的 `support_resolve` 分开；关闭工单使用 PDO 预处理语句和 CSRF Token，数据库只授予 `id/status` 列 SELECT 与 `status` 列 UPDATE。
 - 权限回归验证 `support_resolve` 能读取 ID / 状态并更新状态，但不能读取邮箱、修改邮箱/主题、插入或删除工单；Smoke Test 实际关闭刚提交的工单，并从 MariaDB 确认状态已持久化为 `closed`。
-- 商品编辑只保留商品表的 INSERT / UPDATE，不授予 DELETE；报表只读；工单提交只写入，员工队列只读取；库存账户不能修改商品或读取订单。
+- 商品编辑只保留商品表必要列的 INSERT / UPDATE，不授予 DELETE；报表只读；工单提交只写入指定内容列，员工队列只读取；库存账户只能更新盘点数量与时间，不能改商品关联或补货策略。
 - 健康检查改用 `inventory_write` 身份验证商品与库存数据可读，种子脚本使用 `catalog_write`。
 - 新增 `tests/database-privileges.php`，分别验证各身份允许的正常操作与必须被拒绝的跨表读取、越权 UPDATE、INSERT 和 DELETE；新增负向断言覆盖只读客户/访客/报表 profile、只写工单提交 profile、只读工单审核 profile、工单状态列级 profile、库存更新 profile，以及 catalog writer 不得自行插入/删除 allocator 行。Smoke Test 同时确认旧的全库账户已不存在。
 - **边界说明：** 这些是每条业务数据库连接的权限边界，不是 PHP 进程之间的秘密隔离。凭据仍存在同一个容器的 PHP 环境变量中；若攻击者已取得任意 PHP 代码执行能力，仍可能读取其他 profile 凭据。因此这项改造用于限制 SQL 注入连接的权限范围，不应被描述成能够隔离 RCE 的安全边界。
-- **列级权限复核发现（待修复）：** 当前部分 profile 仍使用整表授权，业务隔离尚未达到最小列集。
-`sales_report` 与 `order_lookup` 可读取客户账户整表字段，超出页面所需的邮箱/显示名范围；`support_review` 可读取客户账户整表字段，超出关联客户所需的 ID、邮箱和显示名；`support_submit` 的整表 INSERT 允许显式指定状态与创建时间；`inventory_write` 的整表 UPDATE 允许修改补货阈值和商品关联字段。
-建议改为列级 SELECT / INSERT / UPDATE，并在权限测试中验证密码验证值、订单无关字段、工单状态/时间、库存补货阈值和 product_id 均无法越权访问或修改。
-`customer_auth` 需要读取密码验证值用于现有登录比较逻辑，这是该 profile 的必要权限，不应错误地从其授权中移除。
-- 用户已授权实施列级权限收敛。应用层调整已提交：`aa382c6` 将管理员商品列表/编辑读取切换到 `catalog_write`；`b5794ef` 从公开商品详情查询移除未使用的原图与旧预览字段；`255a8f4` 将 UNION 注入回归 payload 调整为公开查询的八列投影。
-- 上述应用调整的 Workflow Lint、Web Injection Teaching Lab Docker Smoke 与镜像 Build / Health 均通过（run `51563343245`、`51563343291`、`51563343273`）。
-- 用户已手动完成 `database/schema.sql` 与 `database/allocator.sql` 的列级 GRANT 修改。当前列权限已实际进入 MariaDB 初始化，并由 `tests/database-privileges.php` 逐 profile 验证：公开商品投影、管理员商品投影、客户认证、客户订单、访客订单、销售报表、工单提交/审核/状态处理、库存盘点，以及未授权字段的 SELECT / INSERT / UPDATE 拒绝。
+- **列级授权已生效：** 用户手动更新 `database/schema.sql` 与 `database/allocator.sql`；MariaDB 启动、健康检查及真实权限测试均通过。列级权限测试验证各 profile 的正常投影与未授权列拒绝，包括密码验证值、商品原图/旧预览/审计列、订单内部字段、工单状态/时间、库存补货策略与商品关联字段。
+- **SQLi 利用边界 Smoke（2026-12-24）：** 新增真实 HTTP 请求，验证商品 UNION 不能读取 `original_image`；访客订单、销售报表及 Second-order 支持队列不能读取客户 `password_md5`；库存 UPDATE 注入不能修改 `reorder_point`，也不能通过子查询读取商品 `price`。拒绝由 MariaDB 列权限错误触发，业务库存值保持不变。
+- **行级边界说明：** MariaDB 这些 GRANT 是列级权限，不是行级安全策略。SQLi 仍可在获准列范围内跨行访问：访客订单条件注入能返回其他客户的订单摘要；销售报表 Boolean SQLi 能聚合符合日期范围的全部订单；库存 WHERE 注入能将获准的 quantity 更新扩展到全部库存行。客户认证 profile 必须读取 `password_md5`，因此该登录 SQLi 的权限边界仍包含客户密码验证值。不要把列级权限描述成完整的数据行隔离。
+- 用户已手动完成 `database/schema.sql` 与 `database/allocator.sql` 的列级 GRANT 修改。MariaDB 实际初始化、十个 profile 的正向查询和未授权字段拒绝测试均通过。
 - 首轮启动发现 allocator.sql 对已由 schema.sql 全部撤销的旧序列表权限重复 REVOKE，MariaDB 报 1147；用户删除重复 REVOKE 后恢复初始化。随后发现种子脚本 `ON DUPLICATE KEY UPDATE` 与禁止更新 products.id 的列级授权冲突；改为 `INSERT IGNORE`，保留幂等补种且不开放主键 UPDATE。
-- 列级权限测试通过后，商品事务测试仍错误使用公开 `catalog_read` 读取管理员专用 original_image / legacy_preview / row_version；已将该测试连接改为 `catalog_write`，与真实管理员操作一致。
-- 最新提交 `8c35d00` 的完整 Web Injection Teaching Lab Docker Smoke run `51603687766` 已通过：容器构建、启动、健康检查、真实图片 fixture、正常业务路径、数据库列级权限测试、商品事务/恢复测试及 Apache rewrite 回归均通过。Workflow Lint run `51603687732` 通过；Build and publish lab images run `51603687779` 仍在构建，未把它标记为完成。
+- 商品事务测试曾错误使用公开 `catalog_read` 读取管理员专用 original_image / legacy_preview / row_version；已将该测试连接改为 `catalog_write`。
+- 最新代码提交 `765a0e3` 新增 HTTP 层权限边界回归：商品 UNION 的 original_image、订单/报表/二次工单中的 password_md5、库存 reorder_point UPDATE 与 products.price 子查询均被数据库拒绝；原有 SQLi 成功利用测试仍通过，库存行在越权写入尝试后保持不变。完整 Docker Smoke run `51605096084` 与 Workflow Lint run `51605095888` 均通过。镜像 Build / Health run `51605096110` 仍在执行；PR 事件下 Registry 登录、公开镜像推送和 release metadata 会跳过，不把构建通过等同于公开发布。
 - 当前实际状态：应用层投影已收敛；数据库层最小列权限尚未生效。下一步需要由有权限的仓库写入路径允许修改授权 SQL，再同时提交 schema、allocator、healthcheck/权限测试和文档，并以完整 Docker Smoke 验证每条业务查询及越权字段拒绝。
 
 
@@ -577,4 +574,4 @@ SQL 研究必须继续固定 MariaDB 版本、PDO/MySQLi 调用方式、错误�
 
 ---
 
-本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE、商品详情数字型 Blind SQLi、十个 MariaDB 业务 profile、列级数据库权限、商品单行事务、商品级互斥锁、单行 ID allocator、按商品运行时恢复、SHA-256 备份校验、多文件恢复预检、事务目录异常项检测、符号链接 / 硬链接防护和数据库越权拒绝测试均已实现。列级授权现已生效并通过实际 MariaDB 权限测试。当前代码头 `8c35d00`：Workflow Lint run `51603687732`、完整 Docker Smoke run `51603687766` 均通过；镜像 Build / startup health run `51603687779` 仍在执行，PR 事件下 Registry 登录、公开镜像推送和 release metadata 会被跳过，不把构建通过等同于公开发布。PR #403 保持 draft/open，未合并 main。
+本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE、商品详情数字型 Blind SQLi、十个 MariaDB 业务 profile、列级数据库权限、SQLi 实际列权限边界回归、商品单行事务、商品级互斥锁、单行 ID allocator、按商品运行时恢复、SHA-256 备份校验、多文件恢复预检、事务目录异常项检测、符号链接 / 硬链接防护和数据库越权拒绝测试均已实现。当前代码头 `765a0e3`：Workflow Lint run `51605095888` 与完整 Docker Smoke run `51605096084` 均通过；Build and publish lab images run `51605096110` 仍在执行。列级权限不提供行级隔离，获准字段的跨行访问仍按漏洞业务路径存在；客户认证 profile 必须读取密码验证值。PR #403 保持 draft/open，未合并 main。
