@@ -1,3 +1,17 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blackout Ops | Registration</title><link rel="stylesheet" href="/assets/style.css"></head><body><div class="scanlines"></div><main class="login-shell"><section class="login-panel"><h1>NEW AGENT</h1><p class="subtitle">REGISTRATION TERMINAL</p><form id="f"><input id="email" type="email" placeholder="_EMAIL @BLACKOUT.TTP" required><input id="password" type="password" placeholder="_ACCESS_CODE" minlength="8" required><button class="primary-button">REGISTER →</button></form><p id="message" class="message"></p><a class="register-link" href="/">RETURN TO LOGIN</a></section></main><script>
-document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const r=await fetch('/graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:'mutation($email:String!,$password:String!){register(email:$email,password:$password){id}}',variables:{email:email.value,password:password.value}})});const d=await r.json();message.textContent=d.errors?d.errors[0].message:'AGENT REGISTERED. SIGN IN TO VERIFY.';if(!d.errors)setTimeout(()=>location.href='/',800);});
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blackout Ops | Registration</title><link rel="stylesheet" href="/assets/style.css"></head>
+<body><div class="scanlines"></div><main class="login-shell"><section class="login-panel"><h1>NEW AGENT</h1><p class="subtitle">REGISTRATION TERMINAL</p>
+<form id="register-form"><input id="email" type="email" placeholder="_EMAIL @BLACKOUT.TTP" required><input id="password" type="password" placeholder="_ACCESS_CODE" minlength="8" required><button class="primary-button">REGISTER →</button></form>
+<p id="message" class="message" aria-live="polite"></p><a class="register-link" href="/">RETURN TO LOGIN</a></section></main>
+<script>
+document.getElementById('register-form').addEventListener('submit',async(event)=>{
+ event.preventDefault();
+ const email=document.getElementById('email').value;
+ const password=document.getElementById('password').value;
+ const response=await fetch('/graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:'mutation($email:String!,$password:String!){register(email:$email,password:$password){id}}',variables:{email,password}})});
+ const result=await response.json();
+ const message=document.getElementById('message');
+ message.textContent=result.errors?result.errors[0].message:'AGENT REGISTERED. SIGN IN TO VERIFY.';
+ if(!result.errors)setTimeout(()=>window.location.assign('/'),800);
+});
 </script></body></html>
