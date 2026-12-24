@@ -364,7 +364,10 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 `customer_auth` 需要读取密码验证值用于现有登录比较逻辑，这是该 profile 的必要权限，不应错误地从其授权中移除。
 - 用户已授权实施列级权限收敛。应用层调整已提交：`aa382c6` 将管理员商品列表/编辑读取切换到 `catalog_write`；`b5794ef` 从公开商品详情查询移除未使用的原图与旧预览字段；`255a8f4` 将 UNION 注入回归 payload 调整为公开查询的八列投影。
 - 上述应用调整的 Workflow Lint、Web Injection Teaching Lab Docker Smoke 与镜像 Build / Health 均通过（run `51563343245`、`51563343291`、`51563343273`）。
-- 数据库授权语句尚未修改：本轮对 `database/schema.sql` 的列级 GRANT 更新再次被仓库写入安全检查拦截。没有改走 entrypoint、另建 SQL 文件或低层 Git 对象写入来规避拦截。现有 profile 仍保留原表级授权；列级权限拒绝测试没有提交，避免让当前 CI 在旧授权上出现预期失败。
+- 用户已手动完成 `database/schema.sql` 与 `database/allocator.sql` 的列级 GRANT 修改。当前列权限已实际进入 MariaDB 初始化，并由 `tests/database-privileges.php` 逐 profile 验证：公开商品投影、管理员商品投影、客户认证、客户订单、访客订单、销售报表、工单提交/审核/状态处理、库存盘点，以及未授权字段的 SELECT / INSERT / UPDATE 拒绝。
+- 首轮启动发现 allocator.sql 对已由 schema.sql 全部撤销的旧序列表权限重复 REVOKE，MariaDB 报 1147；用户删除重复 REVOKE 后恢复初始化。随后发现种子脚本 `ON DUPLICATE KEY UPDATE` 与禁止更新 products.id 的列级授权冲突；改为 `INSERT IGNORE`，保留幂等补种且不开放主键 UPDATE。
+- 列级权限测试通过后，商品事务测试仍错误使用公开 `catalog_read` 读取管理员专用 original_image / legacy_preview / row_version；已将该测试连接改为 `catalog_write`，与真实管理员操作一致。
+- 最新提交 `8c35d00` 的完整 Web Injection Teaching Lab Docker Smoke run `51603687766` 已通过：容器构建、启动、健康检查、真实图片 fixture、正常业务路径、数据库列级权限测试、商品事务/恢复测试及 Apache rewrite 回归均通过。Workflow Lint run `51603687732` 通过；Build and publish lab images run `51603687779` 仍在构建，未把它标记为完成。
 - 当前实际状态：应用层投影已收敛；数据库层最小列权限尚未生效。下一步需要由有权限的仓库写入路径允许修改授权 SQL，再同时提交 schema、allocator、healthcheck/权限测试和文档，并以完整 Docker Smoke 验证每条业务查询及越权字段拒绝。
 
 
@@ -574,4 +577,4 @@ SQL 研究必须继续固定 MariaDB 版本、PDO/MySQLi 调用方式、错误�
 
 ---
 
-本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE、商品详情数字型 Blind SQLi、十个 MariaDB 业务 profile、工单状态列级 UPDATE、商品单行事务、商品级互斥锁、单行 ID allocator、按商品运行时恢复、SHA-256 备份校验、多文件恢复预检、事务目录异常项检测、符号链接 / 硬链接防护和数据库越权拒绝测试均已实现。列级权限收敛已获用户授权，但数据库 GRANT 修改再次被仓库写入安全检查拦截；未绕过该拦截。应用层提交 `aa382c6`、`b5794ef`、`255a8f4` 的 Lint、Docker Smoke 和镜像 Build / Health 均通过。当前分支仍为 `feat/web-injection-teaching-lab`，PR #403 保持 draft/open，未合并 main；PR 事件构建不等于公开镜像发布。
+本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE、商品详情数字型 Blind SQLi、十个 MariaDB 业务 profile、列级数据库权限、商品单行事务、商品级互斥锁、单行 ID allocator、按商品运行时恢复、SHA-256 备份校验、多文件恢复预检、事务目录异常项检测、符号链接 / 硬链接防护和数据库越权拒绝测试均已实现。列级授权现已生效并通过实际 MariaDB 权限测试。当前代码头 `8c35d00`：Workflow Lint run `51603687732`、完整 Docker Smoke run `51603687766` 均通过；镜像 Build / startup health run `51603687779` 仍在执行，PR 事件下 Registry 登录、公开镜像推送和 release metadata 会被跳过，不把构建通过等同于公开发布。PR #403 保持 draft/open，未合并 main。
