@@ -2764,14 +2764,14 @@
       ],
       "lab_ci_status": "partial",
       "evidence": "",
-      "note": "HTB Mango is being reconstructed on branch lab/htb-mango. Original service/Host behavior, database query path, recovered account credentials and jjs ownership/mode are source-locked. Build and normal-business smoke workflow is authored but no run evidence is available yet. G3.5 and player-path E2E have not passed; exact original PHP/MongoDB package revisions and private application source remain unavailable.",
+      "note": "HTB Mango is being reconstructed on branch lab/htb-mango. Source review confirms MongoDB Server/Shell 4.0.12, OpenJDK 11.0.4 jjs (10,352 bytes), original PHP find() cursor behavior, service/Host routes, account boundaries and the SUID/SGID permissions. The build and runtime workflow has been updated but has not yet passed; G3.5, complete player-path E2E, merge and GHCR publication remain unverified. Exact PHP patch, PHP extension and Composer package set and the private application source remain unresolved.",
       "variant_profile": {
-        "technology": "Ubuntu 18.04, Apache 2.4.29, PHP 7.2, MongoDB 3.6 package family, OpenSSH 7.6p1, OpenJDK 11.0.19 Bionic package (original jjs evidence points to 11.0.4)",
+        "technology": "Ubuntu 18.04, Apache 2.4.29, PHP 7.2, MongoDB Server/Shell 4.0.12, OpenSSH 7.6p1, OpenJDK 11.0.4 Bionic package",
         "initial_discovery": "TCP/80 default host returns 403; HTTPS Search Base certificate reveals staging-order host; HTTP on that host exposes the login form",
-        "key_constraint_or_mechanism": "PHP form-urlencoded nested arrays are passed into real MongoDB query filters; $ne authentication bypass and $regex-based credential extraction",
+        "key_constraint_or_mechanism": "PHP form-urlencoded nested arrays are passed directly into MongoDB find() filters and the cursor is iterated; preserve $ne authentication bypass, $regex-based credential extraction and the original last-match session behavior.",
         "attack_path": "TLS certificate / Host discovery -> MongoDB NoSQL authentication bypass and regex extraction -> SSH mango -> su admin -> SUID/SGID jjs -> root",
         "incremental_learning_value": "A PHP form-encoded MongoDB injection variant with blind regex credential extraction, followed by password reuse across SSH/su and a real Java Nashorn jjs SUID/SGID boundary.",
-        "confidence": "Original machine chain and key identities are corroborated by 0xdf and independent writeups. Exact PHP/MongoDB package revisions and original application source remain unresolved; no runtime build or exploit acceptance is claimed."
+        "confidence": "Original service behavior, MongoDB 4.0.12, PHP query shape, credentials, account boundary and 11.0.4 jjs metadata are corroborated by independent writeups and Ubuntu package records. Exact PHP patch, extension/Composer versions and private application source remain unresolved; no runtime build or exploit acceptance is claimed."
       },
       "skill_mapping_stage": "source_locked_and_initial_runtime_skeleton; build_and_player_path_not_verified",
       "challenge_slugs": [
