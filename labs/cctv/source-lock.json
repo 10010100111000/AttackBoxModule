@@ -540,22 +540,22 @@
         "area": "motionEye intended route",
         "original_evidence": "The original exposes motionEye 0.43.1b4 on 127.0.0.1:8765 and uses SSH local forwarding; admin password reuse is based on sa_mark's captured password.",
         "implementation": "labs/cctv/config/motioneye.conf, labs/cctv/scripts/seed-motioneye.py, labs/cctv/tests/motioneye-cve-smoke.py",
-        "verification": "The SSH tunnel itself is checked; the current exploit test still runs via docker exec rather than through the tunnel.",
-        "result": "BLOCKED: player-side exploit verification must use the external SSH-forwarded endpoint."
+        "verification": "The external runner opens the SSH local forward to 127.0.0.1:8765, authenticates using the captured sa_mark password, creates a camera through the motionEye API, and triggers the vulnerable snapshot path. The test no longer uses docker exec; it currently verifies a root-owned marker.",
+        "result": "PLAYER_SIDE_PATH_IMPLEMENTED: external SSH-forwarded exploit test is in place; exact Root Flag retrieval remains blocked."
       },
       {
         "area": "intended Root exploitation",
         "original_evidence": "CVE-2025-60787 abuses image_file_name after bypassing browser-side validation; MotionEye and Motion run as root, allowing a root shell and root.txt read.",
         "implementation": "MotionEye 0.43.1b4, Motion 4.7.1, labs/cctv/tests/motioneye-cve-smoke.py",
-        "verification": "Current test proves root command execution with a root-owned marker only.",
-        "result": "BLOCKED: test must retrieve and compare the actual TTP Root Flag through the exploit path."
+        "verification": "The current external motionEye API test triggers command execution and checks that the resulting marker is owned by root. It does not yet read /root/root.txt or compare the value with the Root Flag Manifest.",
+        "result": "BLOCKED: exact Root Flag retrieval and comparison remain unimplemented."
       },
       {
         "area": "unintended Motion control route",
         "original_evidence": "0xdf documents unauthenticated Motion 4.7.1 control-interface command injection as a Beyond Root path, separate from the intended CVE-2025-60787 chain.",
         "implementation": "Motion 4.7.1 on 127.0.0.1:7999; labs/cctv/tests/motion-control-root-smoke.py",
-        "verification": "Previous CI proved the command execution, but the test currently uses docker exec.",
-        "result": "SEPARATE_BEYOND_ROOT_PATH; remove it from the intended player chain or verify it through mark's SSH session without docker exec."
+        "verification": "The separate Beyond Root test uses mark SSH to call the loopback Motion control API; it is excluded from the intended player chain and no longer uses docker exec. The updated test has not been run in the gated E2E.",
+        "result": "SEPARATE_PLAYER_SIDE_TEST_IMPLEMENTED: runtime verification remains pending."
       }
     ],
     "accepted_differences": [
@@ -567,11 +567,8 @@
       "Original proc hidepid=invisible is not reproduced because the target runtime does not grant CAP_SYS_ADMIN; process-environment access remains separately permission-checked."
     ],
     "blockers": [
-      "Current candidate must pass image build and startup health checks after the password/SQLi changes.",
       "Run the SQLi hash extraction and pinned RockYou-10 John cracking only after G3.5 PASS; verify the recovered password is used for SSH.",
-      "Move the CVE-2025-60787 test from docker exec to the external SSH local-forwarded motionEye endpoint.",
-      "Replace the root-owned marker assertion with retrieval and exact comparison of /root/root.txt through the exploit path.",
-      "Move the optional Motion 4.7.1 Beyond Root test off docker exec or keep it separate from the intended attack chain.",
+      "Retrieve /root/root.txt through the intended external motionEye exploit and compare its exact contents with the Root Flag Manifest; the current test still checks a root-owned marker.",
       "Complete browser visual review of the first-party SecureVision page at desktop and mobile widths.",
       "Verify the orphan Web Flag is absent from normal event pages and the EventData API while remaining retrievable through SQLi."
     ],
@@ -593,7 +590,8 @@
       "motion_package": "labs/cctv/vendor/packages/motion_4.7.1-1_amd64.deb",
       "mediamtx_source": "labs/cctv/vendor/sources/mediamtx-v1.12.3.tar.gz",
       "mediamtx_package": "labs/cctv/vendor/packages/mediamtx_v1.12.3_linux_amd64.tar.gz",
-      "rockyou_10": "labs/cctv/vendor/test-data/rockyou-10.txt"
+      "rockyou_10": "labs/cctv/vendor/test-data/rockyou-10.txt",
+      "seclists_license": "labs/cctv/vendor/licenses/seclists-LICENSE"
     }
   }
 }
