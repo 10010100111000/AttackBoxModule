@@ -15,6 +15,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: pandorafms/pandorafms
+          ref: 2447514c414d873cfa398f27db76f589926b23d7
+          path: pandora-upstream
       - name: Download and verify official Pandora 7.0NG.742 packages
         shell: bash
         run: |
@@ -48,6 +53,50 @@ jobs:
             printf '%s  %s bytes  %s entries\n' "$package" "$(stat -c '%s' "$package")" "$(wc -l < "$package.files.txt")"
           done
 
+      - name: Compare package source with the pinned upstream Git commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/pandora-official-packages"
+          upstream="$GITHUB_WORKSPACE/pandora-upstream"
+          mkdir -p "$work/extracted-console" "$work/extracted-standard" "$work/extracted-fixed"
+          tar -xzf "$work/pandorafms_console-7.0NG.742.tar.gz" -C "$work/extracted-console"
+          tar -xzf "$work/pandorafms_server-7.0NG.742.tar.gz" -C "$work/extracted-standard"
+          tar -xzf "$work/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz" -C "$work/extracted-fixed"
+
+          report="$work/source-comparison.txt"
+          echo "Pinned upstream commit: $(git -C "$upstream" rev-parse HEAD)" > "$report"
+          compare_file() {
+            label="$1"
+            package_file="$2"
+            git_file="$3"
+            if [ ! -f "$package_file" ] || [ ! -f "$git_file" ]; then
+              echo "MISSING $label package=$package_file git=$git_file" | tee -a "$report"
+            elif cmp -s "$package_file" "$git_file"; then
+              echo "MATCH $label" | tee -a "$report"
+            else
+              echo "DIFF $label" | tee -a "$report"
+              sha256sum "$package_file" "$git_file" | tee -a "$report"
+            fi
+          }
+
+          console="$work/extracted-console/pandora_console"
+          standard="$work/extracted-standard/pandora_server"
+          fixed="$work/extracted-fixed/pandora_server"
+          compare_file "Console config_process.php" "$console/include/config_process.php" "$upstream/pandora_console/include/config_process.php"
+          compare_file "Console chart_generator.php" "$console/include/chart_generator.php" "$upstream/pandora_console/include/chart_generator.php"
+          compare_file "Console User.php" "$console/include/lib/User.php" "$upstream/pandora_console/include/lib/User.php"
+          compare_file "Console Events AJAX" "$console/include/ajax/events.php" "$upstream/pandora_console/include/ajax/events.php"
+          compare_file "Console File Manager page" "$console/godmode/setup/file_manager.php" "$upstream/pandora_console/godmode/setup/file_manager.php"
+          compare_file "Console File Manager handler" "$console/include/functions_filemanager.php" "$upstream/pandora_console/include/functions_filemanager.php"
+          compare_file "Console load_session.php" "$console/include/load_session.php" "$upstream/pandora_console/include/load_session.php"
+          compare_file "Server installer FIX_PERL2020" "$fixed/pandora_server_installer" "$upstream/pandora_server/pandora_server_installer"
+          compare_file "Server Core.pm FIX_PERL2020" "$fixed/lib/PandoraFMS/Core.pm" "$upstream/pandora_server/lib/PandoraFMS/Core.pm"
+
+          diff -qr "$standard" "$fixed" > "$work/server-package-diff.txt" || true
+          echo "Server standard vs FIX_PERL2020 changed-file summary:"
+          wc -l "$work/server-package-diff.txt"
+          cat "$report"
       - name: Upload package verification evidence
         uses: actions/upload-artifact@v4
         with:
@@ -55,5 +104,7 @@ jobs:
           path: |
             ${{ runner.temp }}/pandora-official-packages/SHA256SUMS
             ${{ runner.temp }}/pandora-official-packages/*.files.txt
+            ${{ runner.temp }}/pandora-official-packages/source-comparison.txt
+            ${{ runner.temp }}/pandora-official-packages/server-package-diff.txt
           if-no-files-found: error
           retention-days: 30
