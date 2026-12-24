@@ -43,7 +43,7 @@ def main() -> None:
         set_config("picture_filename", f"$(touch {MARKER})")
         set_config("emulate_motion", "on")
 
-        deadline = time.monotonic() + 20
+        deadline = time.monotonic() + 45
         while time.monotonic() < deadline and not MARKER.exists():
             time.sleep(0.25)
 
@@ -57,8 +57,10 @@ def main() -> None:
                     selected = [
                         line for line in config_path.read_text(encoding="utf-8", errors="replace").splitlines()
                         if line.startswith((
-                            "camera ", "webcontrol_parms ", "picture_output ",
-                            "picture_filename ", "emulate_motion ", "on_picture_save ",
+                            "camera ", "webcontrol_parms ", "netcam_url ",
+                            "framerate ", "pre_capture ", "minimum_motion_frames ",
+                            "picture_output ", "picture_filename ", "emulate_motion ",
+                            "on_picture_save ",
                         ))
                     ]
                     diagnostics.append(f"{config_path}: " + " | ".join(selected))
