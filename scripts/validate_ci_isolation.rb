@@ -105,11 +105,17 @@ Dir.glob(File.join(WORKFLOWS, "*.yml")).sort.each do |file|
     case name
     when "lab-images.yml"
       planner = document.dig("jobs", "plan").to_s
+      build_condition = document.dig("jobs", "build", "if").to_s
       source = File.read(file)
       unless planner.include?("selected_dirs") &&
              source.include?("newly_unpublished") &&
              source.include?("base_catalog_text")
         errors << "#{name}: global exemption requires a changed-Lab planner that does not fan out on unrelated catalog edits"
+      end
+      unless build_condition.include?("always()") &&
+             build_condition.include?("needs.plan.result") &&
+             build_condition.include?("needs.plan.outputs.has_labs")
+        errors << "#{name}: build must run when the plan succeeds even if optional migration jobs were skipped"
       end
     when "challenge-progressive-content.yml"
       unless File.read(file).include?("Detect changed Challenge groups") &&

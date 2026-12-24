@@ -285,7 +285,9 @@ jobs:
 
   build:
     needs: plan
-    if: needs.plan.outputs.has_labs == 'true'
+    if: >-
+      always() && needs.plan.result == 'success' &&
+      needs.plan.outputs.has_labs == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
