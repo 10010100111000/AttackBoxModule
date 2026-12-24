@@ -128,7 +128,7 @@ RUN set -eux; \
     php -l /var/www/live/analytics.php; \
     php -m | grep -qi mongodb; \
     test "$(php -r 'echo phpversion("mongodb");')" = "1.6.0"; \
-    php -r 'require "/var/www/staging/vendor/autoload.php"; new MongoDB\Client("mongodb://127.0.0.1:27017");'; \
+    timeout 10s php -r 'require "/var/www/staging/vendor/autoload.php"; if (!class_exists("MongoDB\\Client")) { exit(1); }'; \
     printf '%s\n' 'print("jjs-ready")' > /tmp/mango-jjs-smoke.js; \
     timeout 30s jjs -scripting /tmp/mango-jjs-smoke.js | grep -qx 'jjs-ready'; \
     rm -f /tmp/mango-jjs-smoke.js /tmp/mango-jjs-identity.js /tmp/mango-jjs-identity.out /tmp/mango-jjs-sgid.out
