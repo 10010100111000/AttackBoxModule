@@ -60,7 +60,7 @@ RUN apt-get update \
  && ssh-keygen -q -t ed25519 -N '' -C 'northstar-legacy-backup' -f /opt/footprinting/ssh-key-candidates/legacy_backup_ed25519 \
  && install -o test -g test -m 0600 /opt/footprinting/ssh-key-candidates/maintenance_ed25519.pub /home/test/.ssh/authorized_keys \
  && tar -cf /srv/rsync/releases/ssh-key-candidates.tar -C /opt/footprinting/ssh-key-candidates maintenance_ed25519 legacy_backup_ed25519 \
- && chmod 0644 /srv/rsync/releases/ssh-key-candidates.tar.gz \
+ && chmod 0644 /srv/rsync/releases/ssh-key-candidates.tar \
  && rm -f /usr/bin/ssh /usr/bin/scp /usr/bin/sftp /usr/bin/ssh-keygen /usr/bin/ssh-agent /usr/bin/ssh-add /usr/bin/openssl /usr/bin/smbclient /usr/bin/dig /usr/bin/nslookup /usr/bin/host /usr/bin/snmpwalk /usr/bin/snmpget /usr/bin/tftp /usr/bin/mariadb /usr/bin/mysql /usr/bin/mysqladmin /usr/bin/mariadb-admin /usr/bin/mariadb-dump /usr/bin/mysqldump /usr/bin/mysqlcheck /usr/bin/mariadb-check /usr/bin/rsh /usr/bin/rlogin /usr/bin/rcp /usr/bin/rexec /usr/bin/rsh-redone-rsh /usr/bin/rsh-redone-rlogin \
  && for tool in nmap hydra john hashcat smbclient snmpwalk snmpget dig nslookup host tftp ssh ftp curl nc openssl mariadb mysql mysqladmin mariadb-admin mysqldump rsh rlogin rcp rexec rsh-redone-rsh rsh-redone-rlogin; do ! command -v "$tool" >/dev/null 2>&1; done
 
