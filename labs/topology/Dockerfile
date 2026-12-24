@@ -48,7 +48,10 @@ RUN set -eux; \
       openssh-server=1:8.2p1-4ubuntu0.7 \
       openssh-client=1:8.2p1-4ubuntu0.7 \
       openssh-sftp-server=1:8.2p1-4ubuntu0.7; \
-    SOURCE_DATE_EPOCH=1644883200 FORCE_SOURCE_DATE=1 fmtutil-sys --byfmt pdflatex; \
+    fmtutil_output="$(SOURCE_DATE_EPOCH=1644883200 FORCE_SOURCE_DATE=1 fmtutil-sys --byfmt pdflatex 2>&1)"; \
+    printf '%s\\n' "$fmtutil_output"; \
+    printf '%s\\n' "$fmtutil_output" > /var/lib/texmf/web2c/pdftex/pdflatex-build.log; \
+    printf '%s\\n' "$fmtutil_output" | grep -Fq 'preloaded format=pdflatex 2022.2.15'; \
     test "$(dpkg-query -W -f='${Version}' openssh-server)" = "1:8.2p1-4ubuntu0.7"; \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*; \
     if [ -f /etc/ImageMagick-6/policy.xml ]; then sed -i '/pattern="PDF"/s/rights="none"/rights="read|write"/' /etc/ImageMagick-6/policy.xml; fi; \
