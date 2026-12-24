@@ -18,4 +18,10 @@ ON DUPLICATE KEY UPDATE last_id = GREATEST(last_id, VALUES(last_id));
 
 TRUNCATE TABLE product_id_sequence;
 REVOKE ALL PRIVILEGES ON northstar.product_id_sequence FROM 'northstar_catalog_write'@'127.0.0.1';
-GRANT SELECT, UPDATE ON northstar.product_id_allocator TO 'northstar_catalog_write'@'127.0.0.1';
+GRANT SELECT (allocator_id, last_id)
+ON northstar.product_id_allocator
+TO 'northstar_catalog_write'@'127.0.0.1';
+
+GRANT UPDATE (last_id)
+ON northstar.product_id_allocator
+TO 'northstar_catalog_write'@'127.0.0.1';
