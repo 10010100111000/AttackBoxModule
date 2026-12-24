@@ -3945,9 +3945,9 @@ Negotiate 则是面向 SSPI 的安全支持提供程序（SSP）。当应用使�
 
 图 12-2：使用 LsaLogonUser 的本地身份验证过程
 
-由于 `LsaLogonUser` API 的参数较多，应用程序通常会使用系统提供的封装 API。例如，`LogonUser` 接收用户名、域名、密码和登录类型，再将这些信息转换为底层安全包所需的参数格式。
+由于 `LsaLogonUser` API 的参数较多，应用程序有时会改用 Win32 `LogonUserW`。后者接收用户名、域名或账户数据库名称、密码、登录类型和登录提供程序，并尝试在调用它的本地计算机上建立登录上下文。域名参数指定账户数据库，不表示 `LogonUserW` 会把用户登录到远程计算机；若要使用本地 SAM 验证，域名可指定为 `.`。两种 API 的选择机制不同：`LsaLogonUser` 要求调用者传入已经查询到的身份验证包标识符和该包专用的认证数据；`LogonUserW` 则由 `dwLogonProvider` 指定登录提供程序。
 
-随后，LogonUser 的底层登录流程将适用的认证数据交给 LSA❶，由相应身份验证包处理。本例使用由 MSV1_0.DLL 实现的 MSV1_0 身份验证包。这是本地账户登录流程，不需要因此假设一定发生了 NTLM 网络协议交换。
+`LogonUserW` 根据登录提供程序和账户类型进入相应的系统登录路径，再由 LSA 将认证请求交给身份验证包❶。本例使用由 MSV1_0.DLL 实现的 MSV1_0 身份验证包。这是本地账户登录流程，不需要因此假设一定发生了 NTLM 网络质询—响应交换。
 
 安全包首先检查用户是否存在于本地 SAM 数据库中。如果存在，就将用户密码转换为 NT 哈希（详见第 10 章），并与数据库中保存的值进行比较❷。如果哈希匹配且用户账户已启用，身份验证便可以继续。安全包还会从 SAM 中读取用户的账户信息，例如组成员身份，以供后续步骤使用。
 
@@ -3980,9 +3980,11 @@ Negotiate 则是面向 SSPI 的安全支持提供程序（SSP）。当应用使�
 
 图 12-3：使用 LsaLogonUser 的域身份验证过程
 
-域身份验证同样从应用程序向 LSA 进程中的 `LsaLogonUser` API 提交凭据和其他参数开始❶。此时，API 通常会使用 Negotiate 安全包，以选择合适的身份验证安全包。
+本节所示的 Winlogon 域交互式登录路径中，Winlogon 将认证数据交给 LSA 的 `LsaLogonUser`，并指定 MSV1_0 身份验证包及其 `MSV1_0_INTERACTIVE_LOGON` 输入结构❶。`LsaLogonUser` 本身不会自动挑选 Negotiate；调用者必须明确指定身份验证包标识符。
 
-为了便于说明，本例仍然使用 NTLM。但在现代 Windows 网络中，更常见的是 Kerberos。Kerberos 交互式身份验证的过程更加复杂，因此第 14 章会专门介绍其细节。
+这里讨论的是 MSV1_0 的域传递身份验证路径：本机 MSV1_0 通过 Netlogon 安全通道联系域控制器上的 MSV1_0，由域控制器验证域账户。它不是 NTLM 网络登录时在客户端与目标服务器之间执行的质询—响应流程。若应用程序改用 Win32 `LogonUserW`，则由 `dwLogonProvider` 决定提供程序：`LOGON32_PROVIDER_DEFAULT` 通常使用 Negotiate；`LOGON32_PROVIDER_WINNT50` 使用 Negotiate；`LOGON32_PROVIDER_WINNT40` 使用 NTLM。`DEFAULT` 在域名为 NULL 且用户名不是 UPN 格式时会回退到 NTLM。这里的登录提供程序选择与 `LsaLogonUser` 的 `AuthenticationPackage` 参数不是同一概念。
+
+Kerberos 交互式登录则可以直接指定 Kerberos 身份验证包，并提供 `KERB_INTERACTIVE_LOGON` 等对应输入结构。它与 MSV1_0 通过 Netlogon 执行的域传递身份验证是不同的路径。Kerberos 的完整交互过程将在第 14 章介绍。
 
 Windows 还支持云身份验证，例如 Microsoft 账户和 Microsoft Entra ID（原 Azure Active Directory）账户。Windows 在相应的云账户登录流程中使用 *CloudAP*（Cloud Authentication Provider）处理云身份验证，并可与 Microsoft Entra ID 交互以取得 Primary Refresh Token（PRT）。CloudAP 是独立的云身份验证组件，不是 Negotiate 在 Kerberos 与 NTLM 之间选择时的第三个候选协议；登录界面、凭据提供程序和 LSA 会根据账户类型及登录配置进入相应的 CloudAP 流程。参见 [Microsoft：Understanding the Primary Refresh Token](https://learn.microsoft.com/en-us/entra/identity/devices/concept-primary-refresh-token) 和 [Microsoft：Windows Hello for Business authentication](https://learn.microsoft.com/en-us/windows/security/identity-protection/hello-for-business/how-it-works-authentication)。
 
@@ -3998,9 +4000,9 @@ Windows 还支持云身份验证，例如 Microsoft 账户和 Microsoft Entra ID
 
 当加入域的 Windows 计算机与企业网络断开连接，或者域控制器暂时不可用时，用户如何登录计算机？如果每次身份验证都必须通过网络联系域控制器，那么用户可能连登录系统并修改网络配置的机会都没有。虽然可以为每个用户额外创建一个本地账户，但这并不是理想的解决方案。
 
-为支持离线登录，Windows 可以根据本机安全策略保存此前成功域登录的验证信息。域控制器不可达且满足缓存登录条件时，系统可以在本机检查用户提交的认证信息，并依据缓存记录及适用策略允许交互式登录。缓存是否启用、保存哪些用户的信息以及具体凭据类型取决于配置和实现；并非每次任意形式的域网络身份验证都会更新这一缓存。
+为支持离线登录，Windows 可以根据本机安全策略保存此前成功域交互式登录的缓存验证信息。域控制器不可达且满足缓存登录条件时，本机 MSV1_0 可以使用 LSA 中保存的缓存登录数据验证用户，而不必联系域控制器。缓存是否启用、保存哪些用户的信息以及保留数量取决于配置和实现；并非每次任意形式的域网络身份验证都会更新这一缓存。
 
-缓存域登录并不是一次在线 KDC 认证，也不会仅凭缓存验证成功而签发新的 TGT。如果网络尚未恢复且没有适用的网络凭据，用户可能无法访问要求在线域认证的资源。网络恢复后，系统可根据当前登录方式和凭据可用性进行相应网络身份验证。缓存登录的数量由本机安全策略控制；默认情况下，Windows 通常保留最近若干次成功交互式域登录的缓存信息。参见 Microsoft 的 [Cached domain logon information](https://learn.microsoft.com/en-us/troubleshoot/windows-server/user-profiles-and-logon/cached-domain-logon-information)。
+缓存域登录不是一次在线 KDC 认证，也不会因为本地缓存验证成功就签发新的 TGT。缓存数据是用于验证离线登录的本机验证材料，不等同于用户的明文密码、可直接用于网络认证的 NT 哈希或 Kerberos 票据。用户进入桌面后，如果要访问要求域身份验证的远程资源，仍需要适用的在线认证机制；域控制器恢复可达后，系统才可以按相应路径执行新的网络身份验证。缓存登录的数量由本机安全策略控制；默认情况下，Windows 通常保留最近若干次成功交互式域登录的缓存信息。参见 Microsoft 的 [Cached domain logon information](https://learn.microsoft.com/en-us/troubleshoot/windows-server/user-profiles-and-logon/cached-domain-logon-information)。
 
 上一章提到，这些缓存凭据保存在 SECURITY 注册表配置单元中。本书不再深入讨论其内部存储方式，因为该实现可能会随着 Windows 版本变化。
 
@@ -4166,11 +4168,13 @@ LSA 登录会话具有引用生命周期。身份验证包在适用登录过程�
 
 可以通过调整系统的 UAC 设置禁用令牌拆分。内置 *Administrator* 账户的 SID 最后一个 RID 固定为 500；在默认策略下，该账户不启用 Admin Approval Mode，因此使用完整管理员令牌，不创建 UAC 受限令牌与完整令牌的关联对。此行为由策略“User Account Control: Admin Approval Mode for the built-in Administrator account”控制，对应注册表值 `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\FilterAdministratorToken`：默认值 `0` 表示禁用，设为 `1` 后，内置 Administrator 也进入 Admin Approval Mode，按 UAC 规则使用受限令牌并在获准提升时使用完整令牌。因此，RID 500 只标识内置账户，不能单独作为“必定跳过令牌拆分”的判断条件。参考：[Microsoft：User Account Control settings and configuration](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/settings-and-configuration)、[MS-GPSB：FilterAdministratorToken](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpsb/7c705718-f58e-4886-8057-37c8fd9aede1)。
 
-### 从 PowerShell 中使用 LsaLogonUser API
+### 使用 NtObjectManager 获取登录令牌
 
-了解 `LsaLogonUser` 的工作方式后，下面来看如何通过 NtObjectManager PowerShell 模块调用它。
+前面介绍的是原生 `LsaLogonUser` 的调用契约。下面的 PowerShell 示例则演示如何通过 NtObjectManager 的 `Get-NtToken -Logon` 获取登录令牌；需要注意，它并不是对原生 `LsaLogonUser` 的直接调用。
 
-`SeTcbPrivilege` 并不是调用 `LsaLogonUser` 的普遍前提。普通登录请求在不使用子身份验证包、不以需要模拟令牌的方式调用 `KERB_S4U_LOGON`，且 `LocalGroups` 为空时，可以通过 `LsaConnectUntrusted` 取得不受信任的 LSA 连接句柄并执行登录。只有使用子身份验证包、以特定方式使用 `KERB_S4U_LOGON` 请求模拟令牌，或传入非空 `LocalGroups` 时，调用者才需要 `SeTcbPrivilege`。需要受信任 LSA 连接的登录进程可以使用 `LsaRegisterLogonProcess`；这与普通应用建立不受信任连接是两种不同的权限路径。因而，知道用户名和密码通常足以发起普通登录，但不意味着调用者可以任意向目标令牌添加组 SID。参见 [Microsoft：LsaLogonUser](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-lsalogonuser)、[LsaConnectUntrusted](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-lsaconnectuntrusted) 和 [LsaRegisterLogonProcess](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-lsaregisterlogonprocess)。
+原生 `LsaLogonUser` 的 `SeTcbPrivilege` 要求取决于调用参数：普通登录请求在不使用子身份验证包、不以需要模拟令牌的方式调用 `KERB_S4U_LOGON`，且 `LocalGroups` 为空时，可以通过 `LsaConnectUntrusted` 取得不受信任的 LSA 连接句柄执行登录。只有使用子身份验证包、以特定方式使用 `KERB_S4U_LOGON` 请求模拟令牌，或传入非空 `LocalGroups` 时，调用者才需要 `SeTcbPrivilege`。需要受信任 LSA 连接的登录进程可以使用 `LsaRegisterLogonProcess`；这与普通应用建立不受信任连接是两种不同的权限路径。因而，知道用户名和密码通常足以发起普通登录，但不意味着调用者可以任意向目标令牌添加组 SID。参见 [Microsoft：LsaLogonUser](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-lsalogonuser)、[LsaConnectUntrusted](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-lsaconnectuntrusted) 和 [LsaRegisterLogonProcess](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-lsaregisterlogonprocess)。
+
+**本例的实际调用路径：** 当前仓库使用的 NtObjectManager 版本中，`Get-NtToken -Logon` 先进入 `GetNtTokenCmdlet.GetLogonToken`，再调用库内部的 `Win32Security.LsaLogonUser` 辅助方法；该辅助方法实际调用 `Advapi32!LogonUserW`，而不是 `Secur32!LsaLogonUser`。如果指定 `-AdditionalGroup`，实现则改用 `LogonUserExExW`。这里的辅助方法名称是 NtObjectManager 的内部命名，不代表底层调用了同名原生 API。参见该版本的 [`GetNtTokenCmdlet`](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/852b1586b8c4527f8be3f486801e4830220c76d0/NtObjectManager/Cmdlets/Object/GetNtTokenCmdlet.cs#L589-L623)、[`Win32Security`](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/852b1586b8c4527f8be3f486801e4830220c76d0/NtCoreLib/Win32/Security/Win32Security.cs#L604-L655) 和 [`SecurityNativeMethods`](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/852b1586b8c4527f8be3f486801e4830220c76d0/NtCoreLib/Win32/Security/Interop/SecurityNativeMethods.cs#L751-L768)。原生 `LsaLogonUser` 则由 `LsaLogonHandle.LsaLogonUser` 直接封装，调用时显式提供身份验证包、来源名称、`TOKEN_SOURCE` 和包专用认证数据。
 
 可以使用 `Get-NtToken` 命令，并指定 `Logon` 参数来调用该 API。代码清单 12-4 展示了如何使用 `Get-NtToken` 对用户进行身份验证。
 
@@ -4189,13 +4193,13 @@ LogonId           UserName         LogonType SessionId
 
 不要直接在命令行中输入密码。这里使用 `Read-Host` 的 `AsSecureString` 参数，将密码读取为安全字符串。
 
-然后调用 `Get-NtToken`，指定用户名、域名和密码。本例将域设置为本地计算机名，表示要使用本地账户进行身份验证。可以指定不同的登录类型；这里选择 `Network`，因为它会返回模拟令牌，适合演示身份验证与令牌检查，而不要求创建交互式桌面进程。是否允许这次登录，取决于被验证的账户在本机是否获授 `SeNetworkLogonRight`（从网络访问此计算机）。如果同一账户也适用 `SeDenyNetworkLogonRight`，拒绝优先。这里检查的是被验证账户的登录权利，不是调用者令牌中的特权。其他登录类型适用各自的登录权利及策略。参见 Microsoft 的[网络登录拒绝策略](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/deny-access-to-this-computer-from-the-network)。
+然后调用 `Get-NtToken`，指定用户名、域名和密码。本例将域设置为本地计算机名，表示使用本机 SAM 中的账户进行身份验证。未指定 `-LogonProvider` 时，cmdlet 使用 `LOGON32_PROVIDER_DEFAULT`；这通常表示 Negotiate，但若域名为 NULL 且用户名不是 UPN 格式，则会使用 NTLM。可以指定不同的登录类型；这里选择 `Network`，因为 Win32 `LogonUserW` 会返回模拟令牌，适合演示身份验证与令牌检查，而不要求创建交互式桌面进程。是否允许这次登录，取决于被验证的账户在本机是否获授 `SeNetworkLogonRight`（从网络访问此计算机）。如果同一账户也适用 `SeDenyNetworkLogonRight`，拒绝优先。这里检查的是被验证账户的登录权利，不是调用者令牌中的特权。其他登录类型适用各自的登录权利及策略。参见 Microsoft 的 [LogonUserW](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-logonuserw) 和[网络登录拒绝策略](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/deny-access-to-this-computer-from-the-network)。
 
 > **注意**
 >
 > 如果目标计算机启用了[使用空密码的本地账户只允许进行控制台登录](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/accounts-limit-local-account-use-of-blank-passwords-to-console-logon-only)策略，本例中的本地账户不能用空密码完成 `Network` 登录。这是对本地账户的策略限制，不是 `LsaLogonUser` 对所有账户一概施加的限制；这项策略不影响物理控制台登录，也不适用于域账户。
 
-登录类型会影响登录会话的建立方式、令牌类型以及后续凭据处理，但不能把它理解为只负责选择主令牌或模拟令牌。Microsoft 对 LsaLogonUser 明确说明：Interactive 和 Batch 会生成主令牌，Network 会生成模拟令牌；其他类型的具体行为还应结合相应登录路径理解。表 12-5 总结常见行为，不应被当作所有 Windows 版本和所有身份验证包都必须遵守的无例外映射。主令牌与模拟令牌也可在满足访问权限和模拟级别要求时通过复制或转换得到。
+登录类型会影响登录会话的建立方式、令牌类型以及后续凭据处理，但不能把它理解为只负责选择主令牌或模拟令牌。Microsoft 对原生 `LsaLogonUser` 明确说明：`Interactive` 和 `Batch` 会生成主令牌，`Network` 会生成模拟令牌；Win32 `LogonUserW` 对 `Network` 登录也返回模拟令牌。其他类型的具体行为还应结合相应登录路径理解。表 12-5 总结常见行为，不应被当作所有 Windows 版本和所有身份验证包都必须遵守的无例外映射。主令牌与模拟令牌也可在满足访问权限和模拟级别要求时通过复制或转换得到。
 
 表 12-5. 常见登录类型与令牌行为
 
@@ -4206,7 +4210,7 @@ LogonId           UserName         LogonType SessionId
 | Service | 主令牌 | 由服务控制管理器（SCM）用于启动服务进程；受服务登录权利和服务配置约束。 |
 | Network | 模拟令牌 | 用于访问本机网络服务；通常不向目标计算机提供可供再次向外认证的可重用用户凭据。 |
 | NetworkCleartext | 通常为模拟令牌 | 认证包接收可用于后续认证的凭据形式；“Cleartext”描述凭据交给认证包的形式，不表示密码必然以明文在网络上传输。 |
-| NewCredentials | 主令牌 | 复制当前本地身份上下文，但为后续出站网络连接指定另一组凭据；新凭据通常在实际访问远程资源时才被验证。 |
+| NewCredentials | 主令牌 | 复制当前本地身份上下文，但为后续出站网络连接指定另一组凭据；`LogonUserW` 仅允许与 `LOGON32_PROVIDER_WINNT50` 配合使用，且不支持 gMSA。 |
 | RemoteInteractive | 主令牌 | 用于远程桌面等远程交互式登录；建立独立的登录/桌面上下文。 |
 | Unlock | 使用现有登录上下文 | 用于解锁已存在的工作站会话，不应理解为每次解锁都创建一个全新的用户登录会话。 |
 | CachedInteractive | 主令牌 | 使用本机缓存的域登录信息完成适用的交互式登录，不代表完成在线域控制器或 KDC 认证。 |
@@ -4215,7 +4219,7 @@ LogonId           UserName         LogonType SessionId
 
 还要区分“登录类型”和“登录会话中是否保留可重用凭据”。例如，Network 登录通常不会在目标计算机的 LSA 登录会话中保留可供再次向其他网络资源认证的用户凭据；NetworkCleartext、Batch、Service 和 RemoteInteractive 等场景则可能保留可重用凭据，具体形式可能是密码、密码哈希或 Kerberos 票据。NewCredentials 会为出站连接使用另一组凭据，而不改变本地令牌所代表的用户身份。缓存交互式登录则是使用本机缓存完成登录，并不表示本次登录已经联系域控制器。此处的“保留”描述 LSASS 中登录会话的凭据暴露面，不等于应用程序可以直接读取明文密码。可参阅 Microsoft 的[登录类型与凭据暴露参考](https://learn.microsoft.com/en-us/windows-server/identity/securing-privileged-access/reference-tools-logon-types)。
 
-代码清单 12-4 中的命令返回了一个模拟令牌。你可能会疑惑：如果令牌属于另一个用户，而调用者没有启用 `SeImpersonatePrivilege`，为什么仍然允许模拟它？
+代码清单 12-4 中的命令通过 `LogonUserW` 返回了一个模拟令牌。`LOGON32_LOGON_NETWORK` 是该 API 的高性能登录类型，不会为该登录缓存凭据。如果将这个模拟令牌复制为主令牌并用它启动进程，该进程通常不能再通过 Windows 网络重定向器访问其他受访问控制的网络资源；这与普通交互式登录令牌的网络访问能力不同。你可能会疑惑：如果令牌属于另一个用户，而调用者没有启用 `SeImpersonatePrivilege`，为什么仍然允许模拟它？
 
 这里涉及令牌的 Origin（起源登录会话）信息。Windows 的 `ImpersonateLoggedOnUser` 等模拟函数允许在若干条件下执行模拟：调用者具有 `SeImpersonatePrivilege`；或者目标令牌是由调用者（或其登录会话中的进程）通过 `LogonUser` / `LsaLogonUser` 使用显式凭据创建的；或者目标身份与调用者相同。因而，示例并不是“因为 Origin ID 与 Authentication ID 相同，所以任何令牌都可模拟”，而是显式凭据创建令牌这一情形适用系统规定的例外。该例外仍受令牌句柄访问权限和模拟级别约束：传给 `ImpersonateLoggedOnUser` 的令牌必须达到 `SecurityImpersonation` 或 `SecurityDelegation` 级别；`SecurityIdentification` 只能用于读取客户端身份并执行访问验证，不能让线程以客户端身份访问本机资源；`SecurityAnonymous` 则连客户端身份信息也不向服务器公开。即使调用者拥有 `SeImpersonatePrivilege`，也不能把 Identification 级别的令牌提升为可模拟令牌。
 
@@ -4309,7 +4313,7 @@ MINERAL\alice S-1-5-21-1195776225-522706947-2538775957-1110
 
 该API会返回进程和线程句柄以供使用。例如，我们可以查询进程用户，结果显示它是使用*alice*用户的认证令牌创建的。
 
-该API不允许你指定用户的登录类型（默认使用交互式登录），但你可以在`LogonFlags`参数中指定`NetCredentialsOnly`标志，以改用`NewCredentials`登录类型。
+该 API 不允许你任意指定用户的登录类型（默认使用交互式登录），但可以在 `LogonFlags` 参数中指定 `NetCredentialsOnly` 标志，以改用 `NewCredentials` 登录类型。对直接调用 `LogonUserW` 的代码而言，`LOGON32_LOGON_NEW_CREDENTIALS` 仅支持 `LOGON32_PROVIDER_WINNT50`；Microsoft 还明确说明该登录类型不支持 gMSA。
 
 ### 服务登录类型
 
