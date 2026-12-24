@@ -80,3 +80,7 @@ The original Dockerfile uses a floating `node:alpine` tag, installs npm dependen
 - The exact 23-file upstream application tree is archived and its Git blob identities match the source repository.
 - The TryToPwn Dockerfile, local Bootstrap bundle, Web Flag manifests, content contract and ordinary account/mailbox smoke test are committed.
 - The Docker image has not yet been built; the reset-IDOR-to-Flag player chain, MailHog health and full application behavior remain unverified. No image has been published.
+
+## Per-instance MailHog credentials
+
+The original upstream image generated MailHog credentials at image build time. The TryToPwn runtime entrypoint now generates them per container instance, before Supervisor starts, with the same htpasswd format and password-file interface. This leaves the original mail UI and MailHog config unchanged while avoiding shared credentials across parallel targets.

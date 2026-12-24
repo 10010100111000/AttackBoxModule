@@ -14,3 +14,5 @@ The original application and assets are preserved under upstream/web_armaxis/. T
 ## Scope
 
 One Web objective. The original challenge does not provide SSH or a Linux privilege-escalation path.
+
+At container startup the entrypoint generates per-instance MailHog credentials, then starts the original Supervisor services. The original upstream files stay byte-for-byte intact.

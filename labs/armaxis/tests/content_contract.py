@@ -54,21 +54,23 @@ def main() -> None:
     assert flag == EXPECTED_FLAG
     assert manifest["lab"] == "armaxis"
     assert manifest["flags"] == [{"id": "web", "value": EXPECTED_FLAG, "location": "/flag.txt"}]
-    assert release["flags"]["web"]["value"] == EXPECTED_FLAG
-    assert release["flags"]["web"]["location"] == "/flag.txt"
-    assert release["flags"]["web"]["owner"] == "root:root"
-    assert release["flags"]["web"]["mode"] == "0400"
+    assert release["flags"] == [{"id": "web", "value": EXPECTED_FLAG, "location": "/flag.txt"}]
     assert "upstream/web_armaxis/challenge/" in dockerfile
     assert "upstream/web_armaxis/email-app/" in dockerfile
     assert "MailHog/releases/download/v1.0.1/MailHog_linux_amd64" in dockerfile
     assert "vendor/bootstrap-5.3.0/bootstrap.bundle.min.js" in dockerfile
     assert "COPY scripts/healthcheck.js /healthcheck.js" in dockerfile
+    assert 'ENTRYPOINT ["/usr/local/bin/armaxis-entrypoint"]' in dockerfile
+    entrypoint = (ROOT / "scripts/entrypoint.sh").read_text()
+    assert "exec supervisord" in entrypoint
+    assert "htpasswd -nbBC 10 test" in entrypoint
     assert "/static/bootstrap.bundle.min.js" in dockerfile
     bootstrap = ROOT / "vendor/bootstrap-5.3.0/bootstrap.bundle.min.js"
     assert git_blob_sha(bootstrap.read_bytes()) == "fe19d88aeb7277028a2265b9ed06ab8f1bd29fe1"
     assert "admin@armaxis\\.htb/admin@armaxis.ttp" in dockerfile
     assert "test@email\\.htb/test@armaxis.ttp" in dockerfile
     assert EXPECTED_FLAG in challenge
+    assert "chmod 0500 /flag.txt" in dockerfile
 
     print(f"PASS: {len(SOURCE_BLOBS)} upstream Git blobs unchanged; Flag and Docker adaptation contract valid.")
 
