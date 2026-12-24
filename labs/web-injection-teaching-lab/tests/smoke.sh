@@ -401,7 +401,7 @@ XML
     curl --fail --silent --show-error "$BASE_URL/uploads/thumbs/$SMOKE_PRODUCT_ID-smoke.png" --output /dev/null
 
     echo 'Checking uploaded files are rolled back when the catalog INSERT fails'
-    ROLLBACK_SEQUENCE_BEFORE="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT COALESCE(MAX(id), 0) FROM northstar.product_id_sequence')"
+    ROLLBACK_SEQUENCE_BEFORE="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT last_id FROM northstar.product_id_allocator WHERE allocator_id = 1')"
     rollback_status="$(curl --silent --show-error --output "$INJECTION_BODY" --write-out '%{http_code}' \
         --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
         --form 'name=Rollback Smoke Product' \
@@ -414,7 +414,7 @@ XML
         "$BASE_URL/admin/product-edit.php")"
     test "$rollback_status" = "200"
     grep -Fq 'The catalog could not be saved.' "$INJECTION_BODY"
-    ROLLBACK_PRODUCT_ID="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT COALESCE(MAX(id), 0) FROM northstar.product_id_sequence')"
+    ROLLBACK_PRODUCT_ID="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT last_id FROM northstar.product_id_allocator WHERE allocator_id = 1')"
     test "$ROLLBACK_PRODUCT_ID" -gt "$ROLLBACK_SEQUENCE_BEFORE"
     docker exec "$CONTAINER_NAME" test ! -e "/var/lib/web-injection-lab/uploads/source/$ROLLBACK_PRODUCT_ID-rollback-test.png"
     docker exec "$CONTAINER_NAME" test ! -e "/var/www/html/public/uploads/previews/$ROLLBACK_PRODUCT_ID-rollback-test.png"
