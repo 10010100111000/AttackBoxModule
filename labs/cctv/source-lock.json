@@ -542,15 +542,15 @@
         "area": "motionEye intended route",
         "original_evidence": "The original exposes motionEye 0.43.1b4 on 127.0.0.1:8765 and uses SSH local forwarding; admin password reuse is based on sa_mark's captured password.",
         "implementation": "labs/cctv/config/motioneye.conf, labs/cctv/scripts/seed-motioneye.py, labs/cctv/tests/motioneye-cve-smoke.py",
-        "verification": "The external runner opens the SSH local forward to 127.0.0.1:8765, authenticates using the captured sa_mark password, creates a camera through the motionEye API, and triggers the vulnerable snapshot path. The test no longer uses docker exec; it currently verifies a root-owned marker.",
-        "result": "PLAYER_SIDE_PATH_IMPLEMENTED: external SSH-forwarded exploit test is in place; exact Root Flag retrieval remains blocked."
+        "verification": "The external runner opens the SSH local forward to 127.0.0.1:8765, authenticates using the captured sa_mark password, creates a camera through the motionEye API, triggers the vulnerable snapshot path, then reads the root-owned proof file over mark SSH. The test compares the exact file contents with the Root Flag Manifest. Runtime execution remains pending the G3.5 gate.",
+        "result": "PLAYER_SIDE_EXACT_FLAG_CHECK_IMPLEMENTED: exact Root Flag retrieval and Manifest comparison are coded; runtime verification remains pending."
       },
       {
         "area": "intended Root exploitation",
         "original_evidence": "CVE-2025-60787 abuses image_file_name after bypassing browser-side validation; MotionEye and Motion run as root, allowing a root shell and root.txt read.",
         "implementation": "MotionEye 0.43.1b4, Motion 4.7.1, labs/cctv/tests/motioneye-cve-smoke.py",
-        "verification": "The current external motionEye API test triggers command execution and checks that the resulting marker is owned by root. It does not yet read /root/root.txt or compare the value with the Root Flag Manifest.",
-        "result": "BLOCKED: exact Root Flag retrieval and comparison remain unimplemented."
+        "verification": "The external motionEye API test sets image_file_name to execute a read of /root/root.txt into a proof file. The runner verifies that the file is root-owned, reads it over mark SSH, and compares its contents with the Root Flag Manifest. The test is implemented but has not run in the gated player-chain E2E.",
+        "result": "EXACT_ROOT_FLAG_CHECK_IMPLEMENTED_NOT_YET_EXECUTED: runtime exploit and exact comparison remain to be verified."
       },
       {
         "area": "unintended Motion control route",
@@ -573,7 +573,7 @@
       "Run the external motionEye test in the authorized player-chain validation and verify the exact /root/root.txt value against the Root Flag Manifest.",
       "Execute the new pre-SQLi visibility checks and confirm the orphan Web Flag is absent from the normal Events page and Events API while remaining retrievable through the authenticated SQL injection."
     ],
-    "gate_note": "The candidate Docker build and health workflow is manual-only; the vendor archive workflow is manual-only. The lightweight content contract remains automatic on relevant pushes. CCTV acceptance focuses on the vulnerable machine, service behavior and player attack chain; mobile layout and product-style visual review are out of scope. Player attack-chain E2E remains gated by G3.5 and is not authorized yet.",
+    "gate_note": "The exact Root Flag retrieval and Manifest comparison are implemented in the external motionEye player test and pass the static content contract. Runtime execution remains gated by G3.5. The candidate Docker build and health workflow and vendor archive workflow are manual-only; the lightweight content contract remains automatic on relevant pushes. CCTV acceptance focuses on the vulnerable machine, service behavior and player attack chain; mobile layout and product-style visual review are out of scope.",
     "build_validation": {
       "workflow": "CCTV build and normal-service smoke",
       "run_number": 171,
@@ -599,6 +599,12 @@
         "events_api": "GET /zm/api/events.json?sort=Id&direction=desc&limit=100",
         "expected": "The orphan Event_Data Web Flag and EventId 999999 are absent from both responses; the authenticated SQLi oracle can still extract the Web Flag.",
         "runtime_status": "NOT_RUN: G3.5-gated player E2E."
+      },
+      "motioneye_root_flag_retrieval": {
+        "test": "labs/cctv/tests/motioneye-cve-smoke.py",
+        "proof": "The external motionEye API exploit writes /root/root.txt to a proof file via the vulnerable image_file_name path; the runner checks root ownership, reads the contents over mark SSH, and compares the exact value with the Root Flag Manifest.",
+        "implementation_status": "CODED_AND_STATIC_CONTRACT_PASSED",
+        "runtime_status": "NOT_RUN: G3.5-gated player-chain E2E."
       }
     }
   },
