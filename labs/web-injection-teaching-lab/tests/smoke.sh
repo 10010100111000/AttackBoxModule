@@ -202,14 +202,14 @@ XML
         echo 'Checking Apache CVE-2024-38476 CGI internal redirect handler confusion'
         handler_confusion="$(curl --fail --silent --show-error --get \
             --data-urlencode 'return_to=/uploads/previews/3-supplier-label.gif' \
-            --header 'X-Preview-Type: application/x-httpd-php' \
+            --data-urlencode 'renderer_type=application/x-httpd-php' \
             "$BASE_URL/cgi-bin/supplier-label-preview.cgi")"
         printf '%s' "$handler_confusion" | grep -Fq 'APACHE_HANDLER'
 
         echo 'Checking fixed supplier preview backend ignores untrusted handler metadata'
         safe_handler_response="$(curl --location --fail --silent --show-error --get \
             --data-urlencode 'return_to=/uploads/previews/3-supplier-label.gif' \
-            --header 'X-Preview-Type: application/x-httpd-php' \
+            --data-urlencode 'renderer_type=application/x-httpd-php' \
             "$BASE_URL/cgi-bin/supplier-label-preview-safe.cgi")"
         if printf '%s' "$safe_handler_response" | grep -Fq 'APACHE_HANDLER'; then
             echo 'Safe supplier preview executed the uploaded PHP marker.' >&2
