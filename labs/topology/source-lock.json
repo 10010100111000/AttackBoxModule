@@ -206,12 +206,17 @@
     "The first all-package snapshot build failed before package installation because the minimal ubuntu:20.04 base had no CA bundle, so apt could not verify snapshot.ubuntu.com over HTTPS. The Dockerfile now bootstraps only ca-certificates from the live Ubuntu archive over the base image's HTTP source, then switches all challenge/runtime packages to the 20230610T000000Z snapshot. The CA bundle is a transport bootstrap dependency; application/runtime packages remain snapshot-pinned.",
     "The original LaTeX header.tex is 502 bytes and its content matches the public recovered copy. Engineering validation now asserts the exact file size. The original static equation.php page uses one literal backslash in its visible LaTeX examples (\\frac, \\alpha, \\beta, \\gamma, \\sum, \\infty, \\sqrt); the reconstructed page had doubled these slashes in HTML text, so the HTML tail has been corrected and HTTP fidelity now asserts the single-backslash examples.",
     "The desktop homepage and dev portfolio were checked against the public 0xdf screenshots. No mobile-specific CSS or mobile acceptance was added in this pass. The upstream Cleanfolio Minimal styles.css and script.js remain byte-for-byte unchanged.",
-    "The original university seal and staff portrait binaries were not recovered as reusable source assets. The homepage now bundles four original, locally authored SVG replacements: a circular Miskatonic academic seal with an open book and three coordinated editorial staff illustrations. These are explicitly replacement artwork, not claims to reproduce the original seal or actual staff photographs. The SVG files are served from /images and copied into the target by the existing COPY app/main/ Docker instruction; no runtime image CDN is required."
+    "The original university seal and staff portrait binaries were not recovered as reusable source assets. The homepage now bundles four original, locally authored SVG replacements: a circular Miskatonic academic seal with an open book and three coordinated editorial staff illustrations. These are explicitly replacement artwork, not claims to reproduce the original seal or actual staff photographs. The SVG files are served from /images and copied into the target by the existing COPY app/main/ Docker instruction; no runtime image CDN is required.",
+    "The Docker build now pins the observed Ubuntu 20.04 image digest and uses a bounded apt_update helper for both the live ca-certificates bootstrap and the 20230610T000000Z snapshot. The helper removes partial package indexes before each attempt, retries up to five times with increasing delay, and rejects apt output containing failed-fetch, incomplete-index, HTTP 503, timeout or DNS failure warnings. The separate topology-build workflow exercises the image and website without running player-path E2E."
   ],
   "observed_package_versions": {
     "openssh_server": "1:8.2p1-4ubuntu0.7",
     "openssh_client": "1:8.2p1-4ubuntu0.7",
     "openssh_sftp_server": "1:8.2p1-4ubuntu0.7",
+    "ubuntu_snapshot": "20230610T000000Z"
+  },
+  "build_inputs": {
+    "ubuntu_base_image": "ubuntu:20.04@sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214",
     "ubuntu_snapshot": "20230610T000000Z"
   }
 }
