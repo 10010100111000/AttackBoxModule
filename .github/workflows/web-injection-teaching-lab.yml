@@ -41,6 +41,12 @@ jobs:
             --pids-limit 128 \
             web-injection-teaching-lab:ci
 
+      - name: Report Apache runtime and Debian package versions
+        run: |
+          set -euo pipefail
+          docker exec web-injection-teaching-lab-ci apache2 -v
+          docker exec web-injection-teaching-lab-ci dpkg-query -W -f='${binary:Package}=${Version}\n' apache2-bin apache2-data apache2-utils
+
       - name: Wait for container health
         run: |
           set -euo pipefail
