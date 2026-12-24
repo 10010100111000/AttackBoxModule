@@ -1,8 +1,7 @@
 'use strict';
 
 const puppeteer = require('puppeteer');
-
-const INTERNAL_ORIGIN = process.env.BOT_APP_ORIGIN || 'http://127.0.0.1:3000';
+const INTERNAL_ORIGIN = process.env.BOT_APP_ORIGIN || 'http://127.0.0.1:1337';
 
 async function visitReport(url, adminEmail, adminPassword) {
   const target = new URL(url);
@@ -24,9 +23,7 @@ async function visitReport(url, adminEmail, adminPassword) {
   try {
     const page = await browser.newPage();
     page.setDefaultNavigationTimeout(15000);
-    page.on('pageerror', (error) => {
-      console.error('[blackout-ops-bot] page error:', error.message);
-    });
+    page.on('pageerror', (error) => console.error('[blackout-ops-bot] page error:', error.message));
 
     await page.goto(INTERNAL_ORIGIN + '/', { waitUntil: 'domcontentloaded' });
     await page.locator('#email').fill(adminEmail);
