@@ -1,5 +1,5 @@
 FROM debian:bookworm-slim
-RUN apt-get update && apt-get install -y --no-install-recommends bash ca-certificates netbase curl dnsutils util-linux nfs-common smbclient samba-common-bin rsync tftp-hpa snmp netcat-openbsd openssh-client sshpass mariadb-client ipmitool python3-venv perl rsh-redone-client hydra hashcat ocl-icd-libopencl1 pocl-opencl-icd nmap \
+RUN apt-get update && apt-get install -y --no-install-recommends bash ca-certificates netbase curl dnsutils expect nfs-common smbclient samba-common-bin rsync tftp-hpa snmp netcat-openbsd openssh-client sshpass mariadb-client ipmitool python3-venv perl rsh-redone-client hydra hashcat ocl-icd-libopencl1 pocl-opencl-icd nmap \
  && mkdir -p /tmp/zipmi-src \
  && curl -fsSL https://github.com/zenfish/zipmi/archive/c80a18f0e4f57b4a57bcf9374b699c10533271c4.tar.gz | tar -xz --strip-components=1 -C /tmp/zipmi-src \
  && python3 -m venv /opt/zipmi-venv \

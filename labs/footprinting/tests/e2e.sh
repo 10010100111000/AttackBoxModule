@@ -504,11 +504,17 @@ rsh_output="$(rsh-redone-rsh -l support "$HOST" 'cat rsh-note.txt')"
 grep -Fxq "RSH trust marker: $RSH_FLAG" <<<"$rsh_output"
 echo "PASS RSH: .rhosts trust and remote command execution"
 
-rlogin_output="$(printf 'cat rsh-note.txt\nexit\n' | timeout 12s script -q -e -c "rsh-redone-rlogin -l support $HOST" /dev/null 2>&1 || true)"
-if ! grep -Fq "RSH trust marker: $RSH_FLAG" <<<"$rlogin_output"; then
-  printf 'Rlogin did not establish the expected trusted session:\n%s\n' "$rlogin_output" >&2
-  exit 1
-fi
+rlogin_output="$(HOST="$HOST" RSH_FLAG="$RSH_FLAG" expect <<'EXPECT'
+set timeout 12
+log_user 1
+spawn rsh-redone-rlogin -l support $env(HOST)
+expect -re {support@.*\$ }
+send "cat rsh-note.txt\r"
+expect -exact "RSH trust marker: $env(RSH_FLAG)"
+send "exit\r"
+expect eof
+EXPECT
+)"
 echo "PASS Rlogin: .rhosts trust and interactive remote login"
 
 python3 - "$HOST" <<'PY'
