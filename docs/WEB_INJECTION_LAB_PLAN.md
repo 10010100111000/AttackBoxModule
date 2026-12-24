@@ -318,22 +318,50 @@ Apache 不单独建立网站或容器；它作为现有商城的 HTTP 处理层�
 - 如果基础镜像的 Apache 已经包含 Debian backport 修复，不能仅凭上游版本号宣称 CVE 可复现；要么采用可核实的未修复包，要么将该点改为配置错误教学，不强行伪造 CVE。
 - 每个 Apache 实验都要同时验证正常路由、受影响路由、修复后配置/版本的对照行为。
 
-## 6. 第二部分：SQL Injection（PHP 专题完成后再进入）
+## 6. 第二部分：SQL Injection
 
-SQL 专题复用同一个 PHP 7.4 Web 应用与数据库，不另建一个完整商城。当前只保留候选页面方向，不在本轮展开实现：
+PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一个 Lab 容器。数据库是现有商城的业务数据层，不另建第二个容器或第二套网站。
 
-| 页面 / 业务功能 | 后续 SQL 知识点 |
-|---|---|
-| 商品搜索与分类 | 数字型/字符串型、WHERE/LIKE、逻辑条件 |
-| 登录与记住我 | SQL 认证绕过、Cookie/POST 输入源 |
-| 商品详情 | UNION、列数与类型匹配、数据枚举 |
-| 商品排序与分页 | ORDER BY、动态标识符、LIMIT 上下文 |
-| 销售报表 | Error-based、Boolean-based Blind、Time-based Blind |
-| 用户资料与客户报告 | Second-order SQL Injection（写入与后续使用必须分离） |
-| 库存调整 | INSERT/UPDATE 上下文、动态 SQL |
-| 管理员批量操作 | Stacked Queries（仅当实际驱动调用和配置允许时） |
+### SQL 阶段底座（2026-12-24）
 
-SQL 专题进入研究时再固定 MariaDB 版本、PDO/MySQLi 的具体调用方式、错误模式、权限和多语句设置。MariaDB 的行为不得泛化为 PostgreSQL、MSSQL 或 Oracle；ORM Injection 没有真实 ORM 就不虚构，OOB SQLi 没有真实支持机制就不列入。
+- 数据库固定为 MariaDB 10.11.18，使用 MariaDB 官方仓库提供的 Debian Bullseye 构建包；软件包版本固定为 `1:10.11.18+maria~deb11`。
+- 选择 10.11 LTS 而不是 Bullseye 自带的 MariaDB 10.5。注意：Debian 11 已结束常规支持，MariaDB 也已停止为 Bullseye 构建新包；这里固定最后可用的 Bullseye 构建，只用于隔离教学环境，不用于生产部署。
+- MariaDB 监听 `127.0.0.1:3306`，不对容器外暴露数据库端口。Apache、PHP 与 MariaDB 由同一个容器管理；entrypoint 负责初始化、启动和等待数据库，再启动 Apache。
+- 数据库 schema 为 `northstar`，商品目录迁移到 `products` 表，原 `products.json` 只作为初始种子来源。商品编辑功能通过 PDO 原生预处理语句更新数据库。
+- PDO 连接默认使用 `PDO::ATTR_EMULATE_PREPARES=false`，并显式设置 `PDO::MYSQL_ATTR_MULTI_STATEMENTS=false`。这只是当前安全连接的默认设置，不代表所有 PHP MySQL 驱动都禁止多语句；Stacked Queries 不在本批实现，必须单独验证具体驱动与配置后再决定是否加入。
+- PHP 7.4 基础镜像未预装 PDO MySQL 驱动，因此 Docker 构建显式执行 `docker-php-ext-install pdo_mysql`，并由构建检查与运行时健康检查双重验证。
+
+### 第一批：商品目录 SQL Injection
+
+**已实现并通过专属 Docker CI：**
+
+| 页面 / 业务功能 | 实际 SQL 上下文 | 状态 |
+|---|---|---|
+| 首页商品搜索 | 字符串拼接、`LIKE`、布尔条件 | 已实现 |
+| 商品详情 | 数字型 ID 查询、UNION | 已实现 |
+| 商品排序 | 动态 `ORDER BY` 表达式 | 已实现 |
+| 商品分类筛选 | 字符串型条件拼接 | 已实现 |
+
+实现要求与验证：
+
+- 首页仍是原有商品目录页面；搜索、分类与排序都作用于真实 MariaDB 商品表，不新增独立演示网站。
+- 搜索与分类查询故意将请求值拼接进 SQL；排序参数直接进入 `ORDER BY`。这些是明确的教学漏洞路径，不作为安全编码范例。
+- 商品详情查询故意保留原始数字型 SQL 上下文，Smoke Test 使用无副作用的 UNION 查询证明可控查询结果进入正常商品详情模板。
+- 管理员商品编辑仍使用 PDO 原生预处理语句，保证正常业务更新与漏洞查询路径清楚区分。
+- CI 覆盖正常搜索、搜索条件注入、商品详情 UNION 注入，以及商品编辑/图片上传回归；同时继续运行 PHP、Apache 与 Alias 授权错误的既有测试。
+
+### 后续 SQL 场景
+
+| 页面 / 业务功能 | 后续 SQL 知识点 | 状态 |
+|---|---|---|
+| 客户账户登录 | SQL 认证绕过、密码校验查询 | 待研究 |
+| 订单查询 | 字符串条件、Boolean-based / Time-based Blind | 待研究 |
+| 销售报表 | Error-based、Boolean-based Blind、Time-based Blind | 候选 |
+| 客户备注 / 已保存筛选条件 | Second-order SQL Injection（写入与后续使用分离） | 候选 |
+| 库存调整 | UPDATE 上下文与字段边界 | 候选 |
+| 管理员批量操作 | Stacked Queries；只有确认实际驱动支持并可稳定复现后才加入 | 暂不实现 |
+
+SQL 研究必须继续固定 MariaDB 版本、PDO/MySQLi 调用方式、错误模式、数据库用户权限和 SQL mode。ORM Injection 没有真实 ORM 就不虚构；OOB SQLi 没有真实支持机制就不列入；不要为了增加数量把所有场景堆进同一个查询。
 
 ## 7. 当前不纳入
 
@@ -403,9 +431,13 @@ SQL 专题进入研究时再固定 MariaDB 版本、PDO/MySQLi 的具体调用�
 
 ### SQL（第二阶段）
 - PortSwigger SQL Injection：<https://portswigger.net/web-security/sql-injection>
+- MariaDB 10.11.18 Release Notes：<https://mariadb.com/kb/en/mariadb-10-11-18-release-notes/>
+- MariaDB Package Repository Setup：<https://mariadb.com/docs/server/server-management/install-and-upgrade-mariadb/mariadb-package-repository-setup-and-usage>
+- PHP PDO MySQL：<https://www.php.net/manual/en/ref.pdo-mysql.php>
+- PHP PDO prepare：<https://www.php.net/manual/en/pdo.prepare.php>
 - PortSwigger Blind SQLi：<https://portswigger.net/web-security/sql-injection/blind>
 - PortSwigger UNION Attacks：<https://portswigger.net/web-security/sql-injection/union-attacks>
 
 ---
 
-本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690，以及 Alias + `<Directory>` / `<Location>` 授权范围冲突场景均已实现并通过专属 CI。2026-12-24 当前代码头为 `75b958ca`；专属 Docker CI 的 push run `51516667441` 与 PR run `51516674539` 均通过，工作流 lint `51516674518` 通过。PR #403 仍为 draft/open，尚未合并；镜像构建/发布工作流另行跟踪，不将其排队或运行中状态算作发布完成。下一阶段转入 SQL Injection 的数据库版本、schema、PHP PDO 调用链和同容器 MariaDB 生命周期设计。
+本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 第一批商品搜索/详情场景均已实现并通过专属 Docker CI。2026-12-24 当前 SQL 代码提交为 `420cac0`；push run `51518872133`、PR run `51518861675` 与工作流 lint `51518872236` 均通过。PR #403 仍为 draft/open，尚未合并；Build and publish lab images 工作流单独跟踪，不将运行中状态算作镜像发布完成。下一步继续客户账户登录、订单查询与报表 SQL 场景的研究和实现。
