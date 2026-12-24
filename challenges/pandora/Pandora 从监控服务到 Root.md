@@ -5,6 +5,7 @@ lab: pandora
 category: Linux Privilege Escalation
 tags:
   - SQLi
+  - Command Injection
   - File Upload
   - SNMP
   - SSH
