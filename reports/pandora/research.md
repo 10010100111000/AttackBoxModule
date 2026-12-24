@@ -116,6 +116,7 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 - Before installing the File Manager PATH helper, the test asserted /home/matt/filemanager-bin/tar did not exist. It then created the helper through the File Manager route's own Matt SSH session and invoked pandora_backup with that dedicated directory first in PATH. This no longer depends on the Events route's /home/matt/bin/tar.
 - Profile 2 ACL assertions passed: agent_edit=0 (AW denied), event_edit=1 (EW allowed), pandora_management=0 (PM denied).
 - Browser acceptance passed: default admin/pandora rejected, randomized administrator login, Agent inventory, Event review and Report inventory workflows.
+- Skill mapping: `catalog/web-curriculum.json` now records nine validated skill IDs spanning SQLi auth bypass/UNION, Events command execution, PATH environment manipulation, File Manager Content-Type bypass, credential disclosure, SNMP enumeration and SSH pivot/tunneling. The generated `docs/LAB_SKILL_COVERAGE.md` and `docs/EXISTING_WEB_LAB_INVENTORY.md` were refreshed from the updated catalog.
 - Resource snapshot: image 1,269,912,209 bytes; steady-state memory 297.8 MiB; 50 PIDs.
 - Both original Web RCE routes now have independent Matt SSH -> User -> Root evidence. The lab image remains unpublished because the lab-images workflow publishes only on a push to main; this work remains on lab/htb-pandora and main was not changed.
 
