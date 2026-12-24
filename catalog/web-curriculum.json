@@ -4806,14 +4806,14 @@
       "lab_ci_status": "partial",
       "e2e_ci_status": "pending",
       "evidence": "",
-      "note": "Blackout Ops is reconstructed from the HTB official Business CTF 2025 writeup, official screenshots and independent CWES/community reproductions. Original application source archive was not found publicly. The official intended chain is GraphQL inviteCode disclosure -> account verification -> OpenResty/Busboy filename parser differential -> SVG XSS -> administrator browser -> protected admin page. A separate report-field Stored XSS path is documented by an independent writeup and is treated as an alternate path. Exact original OpenResty/Busboy versions are not public; current versions are reconstruction choices. Full image build, parser differential, browser exploit and player-path Flag E2E remain pending.",
+      "note": "Blackout Ops is reconstructed from the HTB official Business CTF 2025 writeup, official screenshots and independent CWES/community source excerpts. The original application archive is described as downloadable from the HTB challenge page, but no complete public GitHub mirror was found. The official path is GraphQL inviteCode disclosure -> account verification -> OpenResty/Busboy multipart parser differential -> SVG XSS -> administrator browser -> protected admin page. A separate report-field Stored XSS path is documented by independent source analysis. OpenResty 1.27.1.2 is corroborated by the live response header. The LAC source excerpt uses the legacy Busboy API; 0.3.1 is the matching reconstruction version, not a verified original package-lock value. Docker build, parser differential smoke, browser exploit and player-path Flag E2E remain pending.",
       "variant_profile": {
-        "technology": "Node.js 22, Express, GraphQL.js 15.8, SQLite, OpenResty, lua-resty-multipart-parser, Busboy 1.6.0, Puppeteer",
+        "technology": "Node.js 22.20.0, Express 4.21.2, Apollo Server 4.12.2, GraphQL.js 16.9.0, Nunjucks 3.2.4, SQLite, OpenResty 1.27.1.2, lua-resty-multipart-parser, Busboy 0.3.1, Puppeteer 24.17.0",
         "initial_discovery": "Blackout Ops login and command-center pages; registration accepts @blackout.ttp accounts",
-        "key_constraint_or_mechanism": "OpenResty Lua checks ordinary filename while Node Busboy resolves filename*; uploaded SVG executes in administrator browser context",
+        "key_constraint_or_mechanism": "OpenResty Lua checks the ordinary filename while legacy Busboy resolves extended or repeated filename parameters; SVG executes in the target-local administrator browser. Nunjucks server-side autoescape does not protect the report list built with client-side innerHTML.",
         "attack_path": "GraphQL inviteCode disclosure -> account verification -> multipart filename parser differential -> SVG XSS -> admin browser -> protected /admin Flag",
         "incremental_learning_value": "Combines GraphQL schema/field exposure, multipart parser differential and blind administrator-browser XSS in a realistic evidence-review workflow.",
-        "confidence": "Official writeup and independent reproductions agree on the intended parser mismatch and administrator browser chain; original application source remains unavailable."
+        "confidence": "Official writeup and multiple independent source excerpts agree on the parser differential and admin browser chain. The exact original source archive and package lock remain unavailable."
       },
       "source_status": "official_writeup_and_independent_writeups_verified",
       "research_sources": [
