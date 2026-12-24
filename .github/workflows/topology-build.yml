@@ -1,0 +1,100 @@
+name: Topology build and website smoke
+
+on:
+  push:
+    branches: [main, lab/htb-topology]
+    paths:
+      - "labs/topology/Dockerfile"
+      - "labs/topology/app/**"
+      - "labs/topology/config/**"
+      - "labs/topology/scripts/**"
+      - "labs/topology/flags/**"
+      - "labs/topology/tests/**"
+      - "labs/topology/source-lock.json"
+      - "scripts/generate_topology_release.py"
+      - ".github/workflows/topology-build.yml"
+  pull_request:
+    paths:
+      - "labs/topology/Dockerfile"
+      - "labs/topology/app/**"
+      - "labs/topology/config/**"
+      - "labs/topology/scripts/**"
+      - "labs/topology/flags/**"
+      - "labs/topology/tests/**"
+      - "labs/topology/source-lock.json"
+      - "scripts/generate_topology_release.py"
+      - ".github/workflows/topology-build.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: topology-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-website-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate release metadata and static website content
+        run: |
+          set -euo pipefail
+          python3 -m json.tool labs/topology/source-lock.json >/dev/null
+          python3 -m json.tool labs/topology/flags/releases/0.1.0.json >/dev/null
+          python3 scripts/generate_topology_release.py --version 0.1.0 --check
+          python3 -m py_compile scripts/generate_topology_release.py labs/topology/tests/acceptance.py labs/topology/tests/http_fidelity.py labs/topology/tests/site_content.py
+          python3 labs/topology/tests/site_content.py
+          for script in labs/topology/scripts/*.sh; do bash -n "$script"; done
+
+      - name: Build target image
+        run: docker build --pull --progress=plain -t topology:smoke ./labs/topology
+
+      - name: Start disposable target
+        run: docker run -d --name topology-smoke -p 127.0.0.1:18080:80 topology:smoke
+
+      - name: Wait for target health
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 90); do
+            state="$(docker inspect -f '{{.State.Status}}' topology-smoke)"
+            health="$(docker inspect -f '{{.State.Health.Status}}' topology-smoke)"
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker logs topology-smoke
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then
+              echo "Topology target health: PASS"
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs topology-smoke
+          echo "Topology health check timed out"
+          exit 1
+
+      - name: Verify all original virtual hosts and local artwork
+        env:
+          TARGET_URL: http://127.0.0.1:18080
+        run: python3 labs/topology/tests/http_fidelity.py
+
+      - name: Verify package versions, file permissions and runtime boundaries
+        run: |
+          set -euo pipefail
+          docker cp labs/topology/tests/engineering.sh topology-smoke:/tmp/engineering.sh
+          docker exec topology-smoke bash /tmp/engineering.sh
+
+      - name: Report target image footprint
+        if: always()
+        run: docker image inspect topology:smoke --format 'image_bytes={{.Size}}' || true
+
+      - name: Capture target logs on failure
+        if: failure()
+        run: docker logs topology-smoke || true
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f topology-smoke || true
