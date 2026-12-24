@@ -153,8 +153,9 @@ def main():
     version_file = run("docker", "exec", CONTAINER, "cat", "/var/www/limesurvey/application/config/version.php")
     require("'6.6.4'" in version_file, "LimeSurvey source is not version 6.6.4")
 
-    # Internal checks validate placement and permissions only. Flag values are
-    # verified exclusively through the external player path in attack_chain.py.
+    # Internal checks validate placement and permissions. Web/User Flag values
+    # are checked through the player path; Root Flag content is checked out of band
+    # here because attack_chain.py separately proves the SUID Bash identity transition.
     bash_meta = run("docker", "exec", CONTAINER, "stat", "-c", "%U:%G %a", "/bin/bash")
     require(bash_meta == "root:root 755", "Bash must not start with the SUID bit set")
 

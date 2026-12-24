@@ -64,6 +64,10 @@ This file records the original machine's observable components and the behavior 
 - The `MassAction` acceptance fixture is test-only and is not copied into the runtime image. Its `config.xml` is copied from the public upstream package (version `2.0.0`, author Olle Haerstedt, compatibility `6.0`); its `php-rev.php` is a callback-only proof for CI. The attack-chain test and CI diagnostics now use the actual `MassAction` plugin identity; the obsolete `Y1LD1R1M` fixture has been removed. CI verifies direct PHP file execution through an external callback, including the effective OS identity, Web checkpoint, and readable LimeSurvey configuration. This is a non-interactive execution proof, not a claim that CI uses the original reverse-shell payload.
 - Each Challenge starts from a fresh copy of the same single-container Lab and accumulates all earlier Flags.
 
+## Latest acceptance evidence
+
+- 2026-12-24: GitHub Actions Heal E2E Run [#199](https://github.com/10010100111000/AttackBoxModule/actions/runs/51515297560) completed successfully on commit `c7cf12a3514f7a44b32151e8a7d106d835ae597b`. The run built the single-container image, started a fresh target, passed health and service/version/Flag-placement checks, completed the Web → SSH User → Consul → SUID Bash effective-UID-0 player path, and passed the Chromium resume-builder/export/logout/original-survey workflow. Root Flag content was separately verified against the immutable release manifest as an out-of-band fixture-integrity check; the player-path proof independently verified the privilege transition.
+
 ## Source references
 
 - https://writeups.csirt.muni.cz/content/htb/Machines/Heal/writeup/
