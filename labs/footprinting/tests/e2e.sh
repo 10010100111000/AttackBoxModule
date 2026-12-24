@@ -554,8 +554,8 @@ fi
 echo "PASS IMAP: folder enumeration, Archive selection and second message retrieval"
 
 pop3_capability="$(printf 'CAPA\r\nQUIT\r\n' | nc -w 3 "$HOST" 110)"
-if ! grep -Fq '+OK Capability list follows' <<<"$pop3_capability"; then
-  printf 'POP3 CAPA did not return a capability list:\n%s\n' "$pop3_capability" >&2
+if ! grep -Fxq '+OK' <<<"$pop3_capability" || ! grep -Fxq 'USER' <<<"$pop3_capability"; then
+  printf 'POP3 CAPA did not return the expected positive response and USER capability:\n%s\n' "$pop3_capability" >&2
   exit 1
 fi
 if grep -Eiq '(^|[[:space:]])STLS([[:space:]]|$)' <<<"$pop3_capability"; then

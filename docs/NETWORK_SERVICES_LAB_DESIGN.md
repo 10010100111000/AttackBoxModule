@@ -801,4 +801,4 @@ HTB 官方课程目录仍可作为来源参考；官方目录中存在某章节�
 - 新增链路实际通过：SMB Guest 公钥线索 → rsync 候选私钥匹配（含诱饵拒绝）→ SSH publickey-only 登录 → Loopback-only MariaDB 本地转发 → 数据库查询与权限边界 → `PermitOpen` 未授权目标拒绝 → 隧道关闭后本地监听清理。
 - CI #267 资源快照：约 151.9 MiB / 512 MiB、0.07% CPU、45 PIDs；CI #268 资源快照：约 151.7 MiB / 512 MiB、0.08% CPU、44 PIDs。均为单次运行观测值，不作为资源保证。
 
-**验收状态：SSH/MariaDB、FTP 匿名写入边界、SMB 方言/签名策略和 SMTP 外部中继拒绝均已通过协议级 E2E。** IMAP/POP3 TLS 能力与明文认证边界正在补强。Footprinting 镜像仍为 `unpublished`；CI 通过不代表镜像已经发布。
+**验收状态：SSH/MariaDB、FTP 匿名写入边界、SMB 方言/签名策略和 SMTP 外部中继拒绝均已通过协议级 E2E。** IMAP/POP3 TLS 能力与明文认证边界正在补强。CI #272 首次运行已通过 IMAP `STARTTLS` 缺失验证，但 POP3 测试错误地期待 `+OK Capability list follows`；Dovecot 实际返回 `+OK` 后直接列出 `USER`、`SASL PLAIN LOGIN` 等能力。现已按实际 CAPA 响应修正断言，保留 STLS 缺失与明文 USER/PASS 认证检查，等待重跑。Footprinting 镜像仍为 `unpublished`；CI 通过不代表镜像已经发布。
