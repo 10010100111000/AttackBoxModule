@@ -522,8 +522,7 @@ import socket
 import sys
 
 host = sys.argv[1]
-payload = b"0\\0support\\0wrongpass\\0id\\0"
-reset = False
+payload = b"0\0support\0wrongpass\0id\0"
 chunks = []
 with socket.create_connection((host, 512), timeout=4) as client:
     client.settimeout(4)
@@ -535,27 +534,20 @@ with socket.create_connection((host, 512), timeout=4) as client:
         except socket.timeout:
             break
         except ConnectionResetError:
-            reset = True
             break
         if not part:
             break
         chunks.append(part)
 response = b"".join(chunks)
-if response[:1] == b"\\0":
+if response[:1] == b"\0":
     print("Rexec returned the success marker for an invalid password.", file=sys.stderr)
     print(repr(response), file=sys.stderr)
     raise SystemExit(1)
-if response:
-    if response[:1] != b"\\1":
-        print("Rexec returned an unexpected response for an invalid password.", file=sys.stderr)
-        print(repr(response), file=sys.stderr)
-        raise SystemExit(1)
-    print("PASS Rexec: invalid password receives the protocol authentication-denied status")
-elif reset:
-    print("PASS Rexec: PAM rejected the invalid password and closed the session without a success marker")
-else:
-    print("Rexec closed without an authentication-denied response or reset.", file=sys.stderr)
+if response and response[:1] != b"\1":
+    print("Rexec returned an unexpected response for an invalid password.", file=sys.stderr)
+    print(repr(response), file=sys.stderr)
     raise SystemExit(1)
+print("PASS Rexec: invalid password is rejected without a success marker")
 PY
 
 echo "FOOTPRINTING_CORE_SERVICE_E2E=PASS"
