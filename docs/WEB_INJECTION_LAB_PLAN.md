@@ -362,8 +362,10 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 `sales_report` 与 `order_lookup` 可读取客户账户整表字段，超出页面所需的邮箱/显示名范围；`support_review` 可读取客户账户整表字段，超出关联客户所需的 ID、邮箱和显示名；`support_submit` 的整表 INSERT 允许显式指定状态与创建时间；`inventory_write` 的整表 UPDATE 允许修改补货阈值和商品关联字段。
 建议改为列级 SELECT / INSERT / UPDATE，并在权限测试中验证密码验证值、订单无关字段、工单状态/时间、库存补货阈值和 product_id 均无法越权访问或修改。
 `customer_auth` 需要读取密码验证值用于现有登录比较逻辑，这是该 profile 的必要权限，不应错误地从其授权中移除。
-- 用户已授权实施列级权限收敛。应用层预备调整已提交：`aa382c6` 将管理员商品读取切换到 `catalog_write`；`b5794ef` 从公开商品详情查询移除未使用的原图与旧预览字段，以便 `catalog_read` 只保留公开展示所需字段。
-- 数据库授权语句尚未修改：仓库写入层拒绝了本轮对 `schema.sql` / `allocator.sql` 的授权变更请求，因此没有绕过该限制，也没有提交未验收的 GRANT 变更。现有 profile 仍保留整表授权；列级权限拒绝测试尚未加入，待授权语句可以安全写入后再一并实施和验收。
+- 用户已授权实施列级权限收敛。应用层调整已提交：`aa382c6` 将管理员商品列表/编辑读取切换到 `catalog_write`；`b5794ef` 从公开商品详情查询移除未使用的原图与旧预览字段；`255a8f4` 将 UNION 注入回归 payload 调整为公开查询的八列投影。
+- 上述应用调整的 Workflow Lint、Web Injection Teaching Lab Docker Smoke 与镜像 Build / Health 均通过（run `51563343245`、`51563343291`、`51563343273`）。
+- 数据库授权语句尚未修改：本轮对 `database/schema.sql` 的列级 GRANT 更新再次被仓库写入安全检查拦截。没有改走 entrypoint、另建 SQL 文件或低层 Git 对象写入来规避拦截。现有 profile 仍保留原表级授权；列级权限拒绝测试没有提交，避免让当前 CI 在旧授权上出现预期失败。
+- 当前实际状态：应用层投影已收敛；数据库层最小列权限尚未生效。下一步需要由有权限的仓库写入路径允许修改授权 SQL，再同时提交 schema、allocator、healthcheck/权限测试和文档，并以完整 Docker Smoke 验证每条业务查询及越权字段拒绝。
 
 
 ### 商品目录事务与文件补偿（2026-12-24）
@@ -572,4 +574,4 @@ SQL 研究必须继续固定 MariaDB 版本、PDO/MySQLi 调用方式、错误�
 
 ---
 
-本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE、商品详情数字型 Blind SQLi、十个 MariaDB 业务 profile、工单状态列级 UPDATE、商品单行事务、商品级互斥锁、单行 ID allocator、按商品运行时恢复、SHA-256 备份校验、多文件恢复预检、事务目录异常项检测、符号链接 / 硬链接防护和扩展的数据库越权写入拒绝测试均已实现。列级权限收敛已获用户授权，但数据库 GRANT 尚未变更；应用层准备提交 `aa382c6`、`b5794ef` 已完成，完整 Docker Smoke 正在复验。PR #403 保持 draft/open，未合并；PR 事件下 Registry 登录、公开镜像推送和 release metadata 步骤被跳过，不把构建通过等同于公开发布。
+本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE、商品详情数字型 Blind SQLi、十个 MariaDB 业务 profile、工单状态列级 UPDATE、商品单行事务、商品级互斥锁、单行 ID allocator、按商品运行时恢复、SHA-256 备份校验、多文件恢复预检、事务目录异常项检测、符号链接 / 硬链接防护和数据库越权拒绝测试均已实现。列级权限收敛已获用户授权，但数据库 GRANT 修改再次被仓库写入安全检查拦截；未绕过该拦截。应用层提交 `aa382c6`、`b5794ef`、`255a8f4` 的 Lint、Docker Smoke 和镜像 Build / Health 均通过。当前分支仍为 `feat/web-injection-teaching-lab`，PR #403 保持 draft/open，未合并 main；PR 事件构建不等于公开镜像发布。
