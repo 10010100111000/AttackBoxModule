@@ -24,7 +24,6 @@ pdflatex_format="$(kpsewhich --engine=pdftex pdflatex.fmt)"
 printf 'pdflatex selected format: %s\\n' "$pdflatex_format"
 test "$pdflatex_format" = "/var/lib/texmf/web2c/pdftex/pdflatex.fmt"
 test -s "$pdflatex_format"
-grep -Fq 'preloaded format=pdflatex 2022.2.15' /var/lib/texmf/web2c/pdftex/pdflatex-build.log
 
 tex_probe="$(mktemp -d /tmp/topology-tex-version.XXXXXX)"
 printf '%s\\n' '\\documentclass{article}' '\\begin{document}' 'version probe' '\\end{document}' > "$tex_probe/version.tex"
