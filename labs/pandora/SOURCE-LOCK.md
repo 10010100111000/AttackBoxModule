@@ -127,6 +127,14 @@
 | Flag Manifest、Seed、Challenge 静态一致性 | PASS（旧契约） | flag_consistency.py、challenge_contract_check.py；本次 Tag 与攻击链描述已更新，需重新运行静态检查 |
 | Docker 重启后的 MySQL、服务与数据持久性 | PASS | CI #172 / #178；清理失效 MySQL PID/Socket 后重新启动成功 |
 
+### CI #191 Attempt 2 结果（2026-12-24）
+
+- Docker 镜像重新构建成功，source/runtime component version checks 通过。
+- foundation smoke 全部通过：tini、双 VHost 暴露边界、Pandora Console/数据库、SNMP、Daniel SSH、loopback VHost、mpm-itk、NoNewPrivs/Seccomp、普通 Matt SSH 和 SUID helper。
+- 完整非管理员攻击链全部通过：SNMP -> Daniel SSH -> tunnel -> Matt Session -> File Manager ACL 拒绝 -> CVE-2020-13851 Events RCE（matt:matt）-> 普通 Matt SSH -> User Flag -> SUID PATH -> Root UID 0 -> Root Flag。日志明确输出 PASS。
+- Browser acceptance 随后失败于默认 admin/pandora 凭据拒绝断言。测试在页面 HTML 中搜索 `logout` 字符串，但该词存在于未认证页面的脚本/资源内容中；并非证明登录成功。页面上的 `nick` 登录字段仍然可见，说明本次直接断言过宽。
+- 已将判断修正为：登录字段仍可见，且渲染正文不包含 `Pandora FMS Overview`。下一次 CI 验证后续随机管理员登录、SQLi 伪造管理员 Session、File Manager PHP 上传及 Matt UID 执行。
+
 ### CI #191 第一次尝试与重跑状态
 
 - CI #191 attempt 1 在 Docker source stage 下载官方 Pandora Console 742 tarball 时收到 SourceForge HTTP 503，重试后仍失败；构建没有进入容器启动、foundation smoke、Events E2E 或 browser acceptance。因此这次失败不提供任何关于双路线代码正确性的结论。
