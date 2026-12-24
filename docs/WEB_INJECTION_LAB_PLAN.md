@@ -362,15 +362,16 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 
 ### 商品目录事务与文件补偿（2026-12-24）
 
-**已实现并通过专项 Docker CI（代码提交 `65a5eea`）。**
+**已实现并通过专项 Docker CI（代码提交 `8b93216`）。**
 
 - 原 `lab_save_products()` 将整个目录的旧快照逐行 UPSERT；现改为 `lab_save_product()`，每次只插入或更新当前商品，避免编辑商品 A 时把商品 B 的陈旧数据一并覆盖。
 - `products` 增加 `row_version`。编辑表单提交读取时的版本号；保存事务通过 `SELECT ... FOR UPDATE` 锁定目标行并比较版本。版本不匹配时返回冲突提示，不覆盖较新的修改。
 - 单行 UPDATE 在同一个 InnoDB 事务内完成，并递增 `row_version`；INSERT 仍为单行事务。
 - 图片上传、原图预览、旧版供应商预览和缩略图属于文件系统，无法与 MariaDB 共用一个 ACID 事务。现在在覆盖文件前先建立持久化操作日志 `catalog_file_operations`，并将备份文件放在 `LAB_UPLOAD_DIR/.transactions/<operation_id>/`。
-- 同一商品的图片文件替换通过 MariaDB 命名锁 `webinj-catalog-product-<id>` 串行化；不同商品使用不同锁。锁覆盖备份、替换、数据库提交和失败恢复全过程，防止陈旧请求恢复掉另一请求已经提交的图片。数据库连接断开时命名锁由 MariaDB 自动释放。
+- 所有商品编辑均通过 MariaDB 命名锁 `webinj-catalog-product-<id>` 串行化；不同商品使用不同锁。锁覆盖 pending journal 检查、备份、替换、数据库提交和失败恢复全过程，防止陈旧请求恢复掉另一请求已经提交的图片。数据库连接断开时命名锁由 MariaDB 自动释放。
+- 获得商品锁后先按 `product_id` 检查遗留 journal：`prepared` 恢复旧文件，`committed` 保留新文件并清理备份，`rolled_back` 完成清理。恢复失败时拒绝本次商品编辑，避免在不一致文件状态上继续写入。
 - 操作状态为 `prepared → committed` 或 `prepared → rolled_back`。商品行 INSERT / UPDATE 与日志状态切换到 `committed` 在同一个 MariaDB InnoDB 事务内提交；因此恢复程序能够判断文件变更是否随商品数据一起提交。
-- 上传、转换或数据库提交失败时，恢复程序按日志清单恢复旧 source / preview / legacy preview / thumbnail，并删除原本不存在的新文件。已提交的操作只清除备份，不回滚新文件。
+- 上传、转换或数据库提交失败时，恢复程序按日志清单恢复旧 source / preview / legacy preview / thumbnail，并删除原本不存在的新文件。新 journal 保存备份文件的 SHA-256，恢复前校验完整性；校验失败时保留 journal 并拒绝恢复，修复备份后可以重试。旧版无 checksum 的 journal 仍保持兼容。已提交的操作只清除备份，不回滚新文件。
 - 新增 `scripts/recover-catalog-files.php`，entrypoint 在启动 Apache 前运行恢复：未提交的 `prepared` 操作执行回滚并标记 `rolled_back`；`committed` / `rolled_back` 操作清理备份后删除日志；同时清理创建备份目录后、写入数据库日志前发生中断所留下的孤立目录。恢复脚本输出结构化摘要：各状态处理数量、孤立目录清理数量、剩余 journal / 备份项数量和耗时；发现残留或异常项时启动失败。
 - **一致性边界：** 这是可跨 PHP 进程 / 容器重启恢复的补偿日志，不是 MariaDB 与文件系统之间的分布式 ACID 事务。它依赖数据库日志和备份文件仍然可用；磁盘损坏、备份目录丢失或整容器数据层被删除不在本机制的恢复范围内。操作日志中的目标路径限定在 source / previews / thumbs 目录，并在恢复时重新校验。
 
@@ -379,7 +380,7 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 - 原 `product_id_sequence` 自增日志表改为兼容迁移来源；新增单行 `product_id_allocator`，仅保存 `last_id` 高水位。
 - 分配时执行单条 InnoDB UPDATE：`last_id = LAST_INSERT_ID(last_id + 1)`。行锁保证并发分配严格递增；每次分配不新增记录，也不需要业务账户 DELETE 权限。
 - 启动迁移先取旧序列表与现有商品 ID 的最大值，合并到单行 allocator，再清空旧表并撤销应用账户对旧表的权限。种子脚本同步商品最大 ID；reset 流程执行相同初始化。
-- 专项测试覆盖：同商品锁互斥、不同商品锁独立、锁释放后可重新获取、连续 ID 分配、单行高水位，以及重启时从旧自增表迁移高水位并继续分配更大的 ID。
+- 专项测试覆盖：同商品锁互斥、不同商品锁独立、锁释放后可重新获取；商品编辑前按商品恢复遗留 prepared journal；损坏备份被拒绝且不改动当前文件，修复备份后恢复成功；连续 ID 分配、单行高水位，以及重启时从旧自增表迁移高水位并继续分配更大的 ID。
 - 旧 smoke 断言曾在迁移后继续读取已退役的 `product_id_sequence`，导致 run `51550138317` 失败；已改为读取 allocator 高水位。最新代码提交 `65a5eea` 的专项 Docker CI 尚待完成。
 
 ### DELETE / 软删除评估
@@ -563,4 +564,4 @@ SQL 研究必须继续固定 MariaDB 版本、PDO/MySQLi 调用方式、错误�
 
 ---
 
-本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE、商品详情数字型 Blind SQLi、十个 MariaDB 最小权限 profile、工单状态列级 UPDATE、商品单行事务、商品图片互斥锁、单行 ID allocator 和可恢复文件操作日志均已实现。2026-12-24 实现代码提交 `65a5eea`：Workflow Lint run `51550467409` 通过；Web Injection Teaching Lab run `51550467422` 通过完整 Docker / PHP / SQL / 文件恢复 / Apache Smoke；Build and publish lab images run `51550467401` 通过镜像 Build 与启动/健康检查。该 Build 为 PR 事件，Registry 登录、Publish built image 和 release metadata 步骤被跳过，不代表已推送公开镜像。PR #403 仍为 draft/open，未合并；后续文档状态提交不改变上述已验收代码。
+本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE、商品详情数字型 Blind SQLi、十个 MariaDB 最小权限 profile、工单状态列级 UPDATE、商品单行事务、商品级互斥锁、单行 ID allocator、按商品运行时恢复及 SHA-256 备份校验均已实现。2026-12-24 实现代码提交 `8b93216`：Workflow Lint run `51551518201` 通过；Web Injection Teaching Lab run `51551518145` 通过完整 Docker / PHP / SQL / 文件恢复 / Apache Smoke，包括损坏备份拒绝恢复与修复后重试。Build and publish lab images run `51551518311` 尚在队列；前一代码提交 `5138fb9` 的镜像 Build 与启动/健康检查 run `51551493575` 已通过。PR 事件下 Registry 登录、公开镜像推送和 release metadata 步骤会被跳过，不把构建通过等同于公开发布。PR #403 仍为 draft/open，未合并。
