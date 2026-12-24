@@ -13,10 +13,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // The original application passes request values directly to MongoDB.
         // Do not coerce arrays or remove query operators: this is the intended flaw.
-        $account = $client->mango->users->findOne($filter);
+        // Match the original application: iterate the find() cursor rather than
+        // selecting a single document. When an operator matches both records,
+        // the final matching username becomes the authenticated session identity.
+        $matchedUsername = null;
+        foreach ($client->mango->users->find($filter) as $account) {
+            $matchedUsername = $account->username;
+        }
 
-        if ($account !== null) {
-            $_SESSION['username'] = $account->username;
+        if ($matchedUsername !== null) {
+            $_SESSION['username'] = $matchedUsername;
             header('Location: home.php', true, 302);
             exit;
         }
