@@ -159,7 +159,9 @@ def main() -> None:
     require("zoneminder-sqli-smoke.py" in smoke and "motioneye-cve-smoke.py" in smoke and "motion-control-root-smoke.py" in smoke, "live CVE integration tests are executed")
     require("http://127.0.0.1:9081/" in smoke and "cctv-motion-frame.jpg" in smoke, "Motion camera produces a live MJPEG frame before exploit validation")
 
-    require('capture_output="$(timeout 40 docker exec --user mark "$CONTAINER" tcpdump' in smoke and 'CCTV_CAPTURED_PASSWORD="$captured_password"' in smoke and 'docker exec --user mark "$CONTAINER" python3 "$ME_TEST_PATH"' not in smoke and "test -r /etc/motioneye/motion.conf" in smoke and "test ! -r /etc/supervisor/conf.d/cctv.conf" in smoke and "/proc/$protocol_client_pid/environ" in smoke, "captured maintenance credential feeds the intended motionEye password-reuse route")
+    require('capture_output="$(timeout 50 sshpass -p "$mark_password" ssh' in smoke and 'CCTV_CAPTURED_PASSWORD="$captured_password"' in smoke and 'cat /home/sa_mark/user.txt' in smoke and 'test "$user_flag" = "TTP{cctv_sa_mark_user_39a7b5c1}"' in smoke, "SSH mark captures the live maintenance password and SSH sa_mark retrieves the User Flag")
+    require("18765:127.0.0.1:8765" in smoke and "CCTV-motioneye" not in smoke and "motionEye" in smoke, "motionEye is reached through an SSH local forward")
+    require("test -r /etc/motioneye/motion.conf" in smoke and "test ! -r /etc/supervisor/conf.d/cctv.conf" in smoke and "/proc/$protocol_client_pid/environ" in smoke, "mark can read vulnerable MotionEye config but not protected service bootstrap metadata")
 
     supervisor = read("labs/cctv/config/supervisord.conf")
     require('PROTOCOL_PASSWORD="X1l9fx1ZjS7RZb"' in supervisor, "live maintenance protocol credential")
