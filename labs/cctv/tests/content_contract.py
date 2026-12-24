@@ -155,7 +155,7 @@ def main() -> None:
     require('"GET", f"/config/{camera_id}/get/"' not in motioneye_test and "build_exploit_config" in motioneye_test, "CVE-2025-60787 test follows upstream set-config request flow")
 
     smoke = read("labs/cctv/tests/smoke.sh")
-    require("tcpdump -ni lo -A -l -s0 'tcp dst port 5000'" in smoke and "AUTH sa_mark" in smoke and "captured_password" in smoke, "live plaintext maintenance credential capture")
+    require('tcpdump -ni lo -A -l -s0 "tcp dst port 5000"' in smoke and "AUTH sa_mark" in smoke and "captured_password" in smoke, "live plaintext maintenance credential capture")
     require("zoneminder-sqli-smoke.py" in smoke and "motioneye-cve-smoke.py" in smoke and "motion-control-root-smoke.py" in smoke, "live CVE integration tests are executed")
     require("http://127.0.0.1:9081/" in smoke and "cctv-motion-frame.jpg" in smoke, "Motion camera produces a live MJPEG frame before exploit validation")
 
