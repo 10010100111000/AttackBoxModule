@@ -45,6 +45,10 @@ try {
         ]);
     }
     $pdo->commit();
+    $pdo->exec(
+        'INSERT IGNORE INTO product_id_sequence (id)
+         SELECT MAX(id) FROM products HAVING MAX(id) IS NOT NULL'
+    );
 } catch (Throwable $error) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();

@@ -70,6 +70,7 @@ COPY config/99-web-injection-lab.cnf /etc/mysql/mariadb.conf.d/99-web-injection-
 COPY database/ /opt/web-injection-lab/database/
 COPY tests/database-privileges.php /opt/web-injection-lab/tests/database-privileges.php
 COPY tests/catalog-transaction.php /opt/web-injection-lab/tests/catalog-transaction.php
+COPY scripts/recover-catalog-files.php /usr/local/bin/web-injection-recover-catalog-files
 COPY composer.json /var/www/html/composer.json
 RUN set -eux; \
     cd /var/www/html; \
@@ -97,7 +98,8 @@ RUN set -eux; \
     chmod 0755 /usr/local/bin/web-injection-entrypoint \
       /usr/local/bin/web-injection-healthcheck \
       /usr/local/bin/web-injection-reset \
-      /usr/local/bin/web-injection-seed-products; \
+      /usr/local/bin/web-injection-seed-products \
+      /usr/local/bin/web-injection-recover-catalog-files; \
     chmod 0755 /usr/lib/cgi-bin/supplier-label-preview.cgi \
       /usr/lib/cgi-bin/supplier-label-preview-safe.cgi; \
     apache2ctl -M 2>/dev/null | grep -q 'cgi_module'; \
@@ -107,6 +109,7 @@ RUN set -eux; \
     php -l /usr/local/bin/web-injection-seed-products; \
     php -l /opt/web-injection-lab/tests/database-privileges.php; \
     php -l /opt/web-injection-lab/tests/catalog-transaction.php; \
+    php -l /usr/local/bin/web-injection-recover-catalog-files; \
     find /var/www/html/internal-backend -type f -name '*.php' -print0 | xargs -0 -n1 php -l; \
     find /var/www/html/app /var/www/html/public -type f -name '*.php' -print0 \
       | xargs -0 -n1 php -l; \

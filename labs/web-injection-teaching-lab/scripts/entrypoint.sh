@@ -36,6 +36,7 @@ product_count="$(mariadb --protocol=socket --socket="$DB_SOCKET" -uroot -Nse 'SE
 if [ "$product_count" -eq 0 ]; then
     php /usr/local/bin/web-injection-seed-products
 fi
+mariadb --protocol=socket --socket="$DB_SOCKET" -uroot -D northstar -e "INSERT IGNORE INTO product_id_sequence (id) SELECT MAX(id) FROM products HAVING MAX(id) IS NOT NULL"
 mariadb --protocol=socket --socket="$DB_SOCKET" -uroot < /opt/web-injection-lab/database/seed-inventory.sql
 
 mkdir -p "$DATA_DIR/documents" "$UPLOAD_DIR/source" \
@@ -70,5 +71,7 @@ chown -R www-data:www-data "$DATA_DIR" /var/www/html/public/uploads
 chmod 0750 "$DATA_DIR"
 chmod 0750 "$UPLOAD_DIR" "$UPLOAD_DIR/source"
 chmod 0755 /var/www/html/public/uploads /var/www/html/public/uploads/thumbs /var/www/html/public/uploads/previews
+
+php /usr/local/bin/web-injection-recover-catalog-files
 
 exec apache2-foreground

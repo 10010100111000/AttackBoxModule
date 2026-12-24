@@ -24,6 +24,23 @@ CREATE TABLE IF NOT EXISTS products (
     KEY idx_products_price (price)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS product_id_sequence (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    reserved_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS catalog_file_operations (
+    operation_id CHAR(32) NOT NULL,
+    product_id INT UNSIGNED NOT NULL,
+    state ENUM('prepared', 'committed', 'rolled_back') NOT NULL DEFAULT 'prepared',
+    manifest LONGTEXT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (operation_id),
+    KEY idx_catalog_file_operations_state_created (state, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS customer_accounts (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     email VARCHAR(190) NOT NULL,
@@ -110,6 +127,8 @@ REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_inventory_write'@'127.0.0.1'
 
 GRANT SELECT ON northstar.products TO 'northstar_catalog_read'@'127.0.0.1';
 GRANT SELECT, INSERT, UPDATE ON northstar.products TO 'northstar_catalog_write'@'127.0.0.1';
+GRANT SELECT, INSERT ON northstar.product_id_sequence TO 'northstar_catalog_write'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON northstar.catalog_file_operations TO 'northstar_catalog_write'@'127.0.0.1';
 
 GRANT SELECT ON northstar.customer_accounts TO 'northstar_customer_auth'@'127.0.0.1';
 GRANT SELECT ON northstar.orders TO 'northstar_customer_orders'@'127.0.0.1';

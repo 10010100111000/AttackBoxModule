@@ -38,8 +38,7 @@ $isNewProduct = ((int) $product['id'] === 0);
 $expectedVersion = (int) ($product['row_version'] ?? 0);
 $error = '';
 $notice = '';
-$fileJournal = [];
-$fileJournalDirectory = LAB_UPLOAD_DIR . '/.rollback-' . bin2hex(random_bytes(8));
+$fileJournal = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $expectedVersion = isset($_POST['expected_version']) ? (int) $_POST['expected_version'] : 0;
@@ -55,11 +54,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Price must be zero or greater.';
     } else {
         if ((int) $product['id'] === 0) {
-            $ids = array_map(function ($item) { return (int) $item['id']; }, $products);
-            $product['id'] = $ids ? max($ids) + 1 : 1;
+            try {
+                $product['id'] = lab_allocate_product_id();
+            } catch (Throwable $allocationError) {
+                error_log('Product ID allocation failed: ' . $allocationError->getMessage());
+                $error = 'A product ID could not be allocated.';
+            }
         }
 
-        if (isset($_FILES['image']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE) {
+        if ($error === '' && isset($_FILES['image']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE) {
             if ($_FILES['image']['error'] !== UPLOAD_ERR_OK) {
                 $error = 'The image upload did not complete.';
             } else {
@@ -81,15 +84,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $legacyPreviewName = (int) $product['id'] . '-supplier-label.preview';
                     $legacyPreviewPath = PUBLIC_ROOT . '/uploads/previews/' . $legacyPreviewName;
                     $thumbnailPath = PUBLIC_ROOT . '/uploads/thumbs/' . $storedName;
-                    $journaled = true;
-                    foreach ([$sourcePath, $previewPath, $legacyPreviewPath, $thumbnailPath] as $assetPath) {
-                        if (!lab_journal_file_change($assetPath, $fileJournal, $fileJournalDirectory)) {
-                            $journaled = false;
-                            break;
-                        }
-                    }
+                    $fileJournal = lab_prepare_file_operation(
+                        (int) $product['id'],
+                        [$sourcePath, $previewPath, $legacyPreviewPath, $thumbnailPath]
+                    );
 
-                    if (!$journaled) {
+                    if ($fileJournal === null) {
                         $error = 'The existing product image could not be protected for replacement.';
                     } elseif (!move_uploaded_file($temporaryPath, $sourcePath)) {
                         $error = 'The uploaded image could not be stored.';
@@ -125,23 +125,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
-        if ($error !== '' && $fileJournal) {
-            lab_rollback_file_changes($fileJournal);
-            $fileJournal = [];
+        if ($error !== '' && $fileJournal !== null) {
+            lab_recover_catalog_file_operation($fileJournal['operation_id']);
+            $fileJournal = null;
         }
 
         if ($error === '') {
-            $saveResult = lab_save_product($product, $isNewProduct, $expectedVersion);
+            $operationId = $fileJournal !== null ? $fileJournal['operation_id'] : null;
+            $saveResult = lab_save_product($product, $isNewProduct, $expectedVersion, $operationId);
             if ($saveResult !== 'saved') {
-                lab_rollback_file_changes($fileJournal);
-                $fileJournal = [];
+                if ($operationId !== null) {
+                    lab_recover_catalog_file_operation($operationId);
+                }
+                $fileJournal = null;
                 if ($saveResult === 'conflict') {
                     $error = 'This product changed after you opened the form. Reload it and apply your changes again.';
                 } else {
                     $error = 'The catalog could not be saved.';
                 }
             } else {
-                lab_commit_file_changes($fileJournal);
+                if ($operationId !== null && !lab_finalize_file_operation($operationId)) {
+                    error_log('Catalog save committed; file journal cleanup will retry during the next startup.');
+                }
                 header('Location: /admin/products.php');
                 exit;
             }

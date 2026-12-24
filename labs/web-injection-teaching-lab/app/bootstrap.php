@@ -44,7 +44,18 @@ function lab_products(): array
     )->fetchAll();
 }
 
-function lab_save_product(array $product, bool $isNew, int $expectedVersion = 0): string
+function lab_allocate_product_id(): int
+{
+    $connection = lab_db('catalog_write');
+    $connection->exec('INSERT INTO product_id_sequence () VALUES ()');
+    $id = (int) $connection->lastInsertId();
+    if ($id < 1) {
+        throw new RuntimeException('The catalog product ID sequence returned an invalid ID.');
+    }
+    return $id;
+}
+
+function lab_save_product(array $product, bool $isNew, int $expectedVersion = 0, ?string $operationId = null): string
 {
     $connection = null;
     try {
@@ -104,6 +115,18 @@ function lab_save_product(array $product, bool $isNew, int $expectedVersion = 0)
             }
         }
 
+        if ($operationId !== null) {
+            $mark = $connection->prepare(
+                "UPDATE catalog_file_operations
+                 SET state = 'committed'
+                 WHERE operation_id = :operation_id AND state = 'prepared'"
+            );
+            $mark->execute([':operation_id' => $operationId]);
+            if ($mark->rowCount() !== 1) {
+                throw new RuntimeException('The catalog file operation journal could not be committed.');
+            }
+        }
+
         $connection->commit();
         return 'saved';
     } catch (Throwable $error) {
@@ -115,81 +138,278 @@ function lab_save_product(array $product, bool $isNew, int $expectedVersion = 0)
     }
 }
 
-function lab_journal_file_change(string $path, array &$journal, string $journalDirectory): bool
+function lab_catalog_operation_directory(string $operationId): string
 {
-    foreach ($journal as $change) {
-        if ($change['path'] === $path) {
+    if (!preg_match('/^[a-f0-9]{32}$/D', $operationId)) {
+        throw new InvalidArgumentException('Invalid catalog file operation ID.');
+    }
+    return LAB_UPLOAD_DIR . '/.transactions/' . $operationId;
+}
+
+function lab_catalog_file_path_allowed(string $path): bool
+{
+    if ($path === '' || strpos($path, "\0") !== false || preg_match('#(^|/)\.\.?(/|$)#', $path)) {
+        return false;
+    }
+
+    $prefixes = [
+        LAB_UPLOAD_DIR . '/source/',
+        PUBLIC_ROOT . '/uploads/previews/',
+        PUBLIC_ROOT . '/uploads/thumbs/',
+    ];
+    foreach ($prefixes as $prefix) {
+        if (strpos($path, $prefix) === 0) {
             return true;
         }
     }
+    return false;
+}
 
-    $backup = null;
-    if (is_file($path)) {
-        if (!is_dir($journalDirectory) && !mkdir($journalDirectory, 0700, true) && !is_dir($journalDirectory)) {
+function lab_prepare_file_operation(int $productId, array $paths): ?array
+{
+    $operationId = bin2hex(random_bytes(16));
+    $root = LAB_UPLOAD_DIR . '/.transactions';
+    $directory = lab_catalog_operation_directory($operationId);
+
+    try {
+        if (!is_dir($root) && !mkdir($root, 0700, true) && !is_dir($root)) {
+            throw new RuntimeException('Unable to create catalog transaction directory.');
+        }
+        if (!mkdir($directory, 0700)) {
+            throw new RuntimeException('Unable to create catalog operation backup directory.');
+        }
+
+        $changes = [];
+        foreach (array_values(array_unique($paths)) as $path) {
+            if (!lab_catalog_file_path_allowed($path) || is_link($path) || is_dir($path)) {
+                throw new RuntimeException('Catalog file operation contains an invalid target path.');
+            }
+
+            $existed = is_file($path);
+            $backupName = null;
+            $mode = null;
+            $uid = null;
+            $gid = null;
+            if ($existed) {
+                $backupName = count($changes) . '.bak';
+                if (!copy($path, $directory . '/' . $backupName)) {
+                    throw new RuntimeException('Unable to back up an existing catalog file.');
+                }
+                $mode = fileperms($path) & 0777;
+                $uid = fileowner($path);
+                $gid = filegroup($path);
+            }
+
+            $changes[] = [
+                'path' => $path,
+                'existed' => $existed,
+                'backup' => $backupName,
+                'mode' => $mode,
+                'uid' => $uid,
+                'gid' => $gid,
+            ];
+        }
+
+        $manifest = json_encode($changes, JSON_UNESCAPED_SLASHES);
+        if ($manifest === false) {
+            throw new RuntimeException('Unable to serialize catalog file operation manifest.');
+        }
+
+        $statement = lab_db('catalog_write')->prepare(
+            "INSERT INTO catalog_file_operations (operation_id, product_id, state, manifest)
+             VALUES (:operation_id, :product_id, 'prepared', :manifest)"
+        );
+        $statement->execute([
+            ':operation_id' => $operationId,
+            ':product_id' => $productId,
+            ':manifest' => $manifest,
+        ]);
+
+        return ['operation_id' => $operationId, 'directory' => $directory, 'changes' => $changes];
+    } catch (Throwable $error) {
+        error_log('Catalog file journal preparation failed: ' . $error->getMessage());
+        if (is_dir($directory)) {
+            foreach (glob($directory . '/*') ?: [] as $file) {
+                if (is_file($file) || is_link($file)) {
+                    @unlink($file);
+                }
+            }
+            @rmdir($directory);
+        }
+        return null;
+    }
+}
+
+function lab_catalog_restore_manifest(string $operationId, array $changes): bool
+{
+    $directory = lab_catalog_operation_directory($operationId);
+
+    foreach (array_reverse($changes) as $change) {
+        if (!is_array($change) || !isset($change['path']) || !lab_catalog_file_path_allowed((string) $change['path'])) {
+            error_log('Catalog recovery rejected an invalid target path.');
             return false;
         }
 
-        $backup = $journalDirectory . '/' . count($journal) . '.bak';
-        if (!copy($path, $backup)) {
-            return false;
+        $path = (string) $change['path'];
+        if (!empty($change['existed'])) {
+            $backupName = $change['backup'] ?? null;
+            if (!is_string($backupName) || !preg_match('/^[0-9]+\.bak$/D', $backupName)) {
+                error_log('Catalog recovery rejected an invalid backup name.');
+                return false;
+            }
+            $backupPath = $directory . '/' . $backupName;
+            if (!is_file($backupPath)) {
+                error_log('Catalog recovery backup is missing: ' . $backupPath);
+                return false;
+            }
+
+            $parent = dirname($path);
+            if (!is_dir($parent) && !mkdir($parent, 0755, true) && !is_dir($parent)) {
+                return false;
+            }
+            $temporaryPath = $path . '.recover-' . $operationId;
+            if (!copy($backupPath, $temporaryPath)) {
+                return false;
+            }
+
+            if (isset($change['mode']) && is_int($change['mode'])) {
+                @chmod($temporaryPath, $change['mode']);
+            }
+            if (isset($change['uid']) && is_int($change['uid']) && fileowner($temporaryPath) !== $change['uid']) {
+                if (!@chown($temporaryPath, $change['uid']) || fileowner($temporaryPath) !== $change['uid']) {
+                    @unlink($temporaryPath);
+                    return false;
+                }
+            }
+            if (isset($change['gid']) && is_int($change['gid']) && filegroup($temporaryPath) !== $change['gid']) {
+                if (!@chgrp($temporaryPath, $change['gid']) || filegroup($temporaryPath) !== $change['gid']) {
+                    @unlink($temporaryPath);
+                    return false;
+                }
+            }
+
+            if (!@rename($temporaryPath, $path)) {
+                @unlink($temporaryPath);
+                return false;
+            }
+        } else {
+            if (is_dir($path) && !is_link($path)) {
+                error_log('Catalog recovery expected a file but found a directory: ' . $path);
+                return false;
+            }
+            if ((is_file($path) || is_link($path)) && !@unlink($path)) {
+                return false;
+            }
         }
     }
 
-    $journal[] = ['path' => $path, 'backup' => $backup];
     return true;
 }
 
-function lab_rollback_file_changes(array $journal): void
+function lab_catalog_cleanup_operation_directory(string $operationId): bool
 {
-    $restored = true;
-    foreach (array_reverse($journal) as $change) {
-        if ($change['backup'] !== null && is_file($change['backup'])) {
-            if (!@copy($change['backup'], $change['path'])) {
-                error_log('Catalog file rollback failed for: ' . $change['path']);
-                $restored = false;
-                continue;
+    $directory = lab_catalog_operation_directory($operationId);
+    if (!is_dir($directory)) {
+        return true;
+    }
+
+    foreach (scandir($directory) ?: [] as $entry) {
+        if ($entry === '.' || $entry === '..') {
+            continue;
+        }
+        $path = $directory . '/' . $entry;
+        if (is_file($path) || is_link($path)) {
+            if (!@unlink($path)) {
+                return false;
             }
         } else {
-            @unlink($change['path']);
-        }
-
-        if ($change['backup'] !== null) {
-            @unlink($change['backup']);
+            error_log('Catalog operation directory contains an unexpected nested directory.');
+            return false;
         }
     }
 
-    if ($restored && $journal) {
-        foreach ($journal as $change) {
-            if ($change['backup'] !== null) {
-                $directory = dirname($change['backup']);
-                if (is_dir($directory)) {
-                    @rmdir($directory);
-                }
-                break;
+    return @rmdir($directory);
+}
+
+function lab_recover_catalog_file_operation(string $operationId): bool
+{
+    try {
+        $connection = lab_db('catalog_write');
+        $statement = $connection->prepare(
+            'SELECT state, manifest FROM catalog_file_operations WHERE operation_id = :operation_id'
+        );
+        $statement->execute([':operation_id' => $operationId]);
+        $operation = $statement->fetch();
+
+        if (!$operation) {
+            return true;
+        }
+
+        $state = (string) $operation['state'];
+        if ($state === 'prepared') {
+            $changes = json_decode((string) $operation['manifest'], true);
+            if (!is_array($changes) || !lab_catalog_restore_manifest($operationId, $changes)) {
+                return false;
+            }
+
+            $mark = $connection->prepare(
+                "UPDATE catalog_file_operations SET state = 'rolled_back'
+                 WHERE operation_id = :operation_id AND state = 'prepared'"
+            );
+            $mark->execute([':operation_id' => $operationId]);
+            $state = 'rolled_back';
+        }
+
+        if (!in_array($state, ['committed', 'rolled_back'], true)) {
+            error_log('Catalog recovery encountered an unknown journal state.');
+            return false;
+        }
+
+        if (!lab_catalog_cleanup_operation_directory($operationId)) {
+            return false;
+        }
+
+        $delete = $connection->prepare(
+            'DELETE FROM catalog_file_operations WHERE operation_id = :operation_id AND state = :state'
+        );
+        $delete->execute([':operation_id' => $operationId, ':state' => $state]);
+        return true;
+    } catch (Throwable $error) {
+        error_log('Catalog file operation recovery failed: ' . $error->getMessage());
+        return false;
+    }
+}
+
+function lab_recover_catalog_file_operations(): void
+{
+    $connection = lab_db('catalog_write');
+    $operationIds = $connection->query(
+        'SELECT operation_id FROM catalog_file_operations ORDER BY created_at, operation_id'
+    )->fetchAll(PDO::FETCH_COLUMN);
+
+    foreach ($operationIds as $operationId) {
+        if (!lab_recover_catalog_file_operation((string) $operationId)) {
+            throw new RuntimeException('Unable to recover catalog file operation ' . $operationId);
+        }
+    }
+
+    $known = array_fill_keys(array_map('strval', $operationIds), true);
+    $root = LAB_UPLOAD_DIR . '/.transactions';
+    if (is_dir($root)) {
+        foreach (scandir($root) ?: [] as $entry) {
+            if ($entry === '.' || $entry === '..' || !preg_match('/^[a-f0-9]{32}$/D', $entry)) {
+                continue;
+            }
+            if (!isset($known[$entry]) && !lab_catalog_cleanup_operation_directory($entry)) {
+                throw new RuntimeException('Unable to remove an orphan catalog backup directory.');
             }
         }
     }
 }
 
-function lab_commit_file_changes(array $journal): void
+function lab_finalize_file_operation(string $operationId): bool
 {
-    foreach ($journal as $change) {
-        if ($change['backup'] !== null) {
-            @unlink($change['backup']);
-        }
-    }
-
-    if ($journal) {
-        foreach ($journal as $change) {
-            if ($change['backup'] !== null) {
-                $directory = dirname($change['backup']);
-                if (is_dir($directory)) {
-                    @rmdir($directory);
-                }
-                break;
-            }
-        }
-    }
+    return lab_recover_catalog_file_operation($operationId);
 }
 
 function lab_product_by_id(int $id): ?array

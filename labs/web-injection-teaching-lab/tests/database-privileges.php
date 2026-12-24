@@ -29,6 +29,10 @@ expect_denied($catalogRead, 'SELECT id FROM customer_accounts LIMIT 1', 'catalog
 expect_denied($catalogRead, 'UPDATE products SET name = name WHERE id = 1', 'catalog read cannot update products');
 
 $catalogWrite = lab_db('catalog_write');
+expect_query($catalogWrite, 'SELECT id FROM product_id_sequence ORDER BY id DESC LIMIT 1', 'catalog writer can read the ID sequence');
+expect_query($catalogWrite, 'SELECT operation_id FROM catalog_file_operations LIMIT 1', 'catalog writer can read file operation journals');
+expect_denied($catalogRead, 'SELECT id FROM product_id_sequence LIMIT 1', 'catalog reader cannot reserve product IDs');
+expect_denied($catalogRead, 'SELECT operation_id FROM catalog_file_operations LIMIT 1', 'catalog reader cannot inspect file operation journals');
 $catalogWrite->beginTransaction();
 try {
     $catalogWrite->exec(
