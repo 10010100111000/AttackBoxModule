@@ -340,3 +340,9 @@
 - Browser acceptance 通过默认凭据拒绝、随机管理员登录、Agent / Event / Report 正常业务；数据库和密码重启持久性通过；Flag Manifest、Challenge 契约与 Web Flag 一致性通过。
 - 最新镜像大小 1054653562 bytes；稳态内存 298.2 MiB；50 PIDs。浏览器验收 Artifact：17775860822。
 - GHCR 仍未发布，因镜像发布工作流限定 main push；没有合并 main，也没有发布镜像。Catalog 继续标记 unpublished。
+## 2026-12-24 Package provenance workflow
+
+- Latest provenance workflow: https://github.com/10010100111000/AttackBoxModule/actions/runs/51605118865 — success.
+- Artifact 17775459862 (`pandora-official-package-provenance`) records Pandora package comparison, SHA-256 manifests, MySQL package manifest and the MySQL APT signing key.
+- The provenance workflow is idempotent: once the archives, MySQL `.deb` files, key and license text exist, a later verification run checks local hashes and the key fingerprint without downloading the packages again.
+- The workflow no longer dispatches a duplicate Foundation run; committing vendored package files under `labs/pandora/` naturally triggers `pandora-foundation.yml` through its path filter.
