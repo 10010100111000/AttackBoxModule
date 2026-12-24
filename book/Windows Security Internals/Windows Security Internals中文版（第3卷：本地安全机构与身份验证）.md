@@ -8063,7 +8063,7 @@ Flags: Unicode, Oem, RequestTarget, NTLM, AlwaysSign,...
 
 身份验证审计记录与第 9 章介绍的对象访问审计事件一样，都保存在 Windows 安全事件日志中。可以使用相同的日志查询方式，根据事件 ID 筛选需要分析的记录。下面列出几种重要的身份验证审计事件：
 
-这些事件来自不同的系统组件，不能把它们当作同一条认证流程的重复记录。4624/4625 记录目标计算机上的登录结果；4768/4769/4771 记录域控制器处理 Kerberos 票据请求的结果；4776 记录 NTLM 凭据验证。Kerberos 服务票据签发成功（4769）并不表示目标服务已经接受 AP-REQ，更不表示用户通过了该服务的资源授权检查。相关事件还取决于目标系统和域控制器上是否启用了对应的高级审核策略；没有事件记录不等于没有发生认证。
+这些事件来自不同的系统组件，不能把它们当作同一条认证流程的重复记录。4624/4625 在创建或尝试创建登录会话的目标计算机上记录结果；4768/4771/4772 记录域控制器处理 Kerberos AS/TGT 请求的结果，4769/4770/4773 记录域控制器处理 TGS 服务票据请求或续订的结果；4776 则记录负责验证凭据的权威计算机处理 NTLM 凭据验证的结果。Kerberos 服务票据签发成功（4769）并不表示目标服务已经接受 AP-REQ，更不表示用户通过了该服务的资源授权检查。相关事件还取决于目标系统和域控制器上是否启用了对应的高级审核策略；没有事件记录不等于没有发生认证。
 
 | 事件 ID | 含义 | 主要位置 / 说明 |
 | --- | --- | --- |
@@ -8081,6 +8081,10 @@ Flags: Unicode, Oem, RequestTarget, NTLM, AlwaysSign,...
 | 4776 | NTLM 凭据验证。 | 对域账户由权威域控制器记录；对本地账户由权威本机记录，不说明最终访问的目标服务器。 |
 | 4778 | 终端服务会话重新连接。 | 记录 RDP / Terminal Services 会话重新连接。 |
 | 4779 | 终端服务会话断开。 | 记录 RDP / Terminal Services 会话断开，不等同于注销。 |
+
+4769 事件的 XML 结构还会随 Windows 更新而演进：Windows Server 2016 及更高版本在安装 2025 年 1 月 14 日或之后的安全累积更新后，会记录更新版本的 4769 事件，增加账户/服务加密类型和可用密钥等字段。分析工具应按 XML 中的 `Data Name` 读取字段，不要假定 `EventRecord.Properties` 的位置在不同事件版本中固定不变。
+
+这些事件由不同的高级审核子类别控制：4624/4625/4648 主要与 **Audit Logon** 有关；4768/4771/4772 与 **Audit Kerberos Authentication Service** 有关；4769/4770/4773 与 **Audit Kerberos Service Ticket Operations** 有关；4776 与 **Audit Credential Validation** 有关。
 
 下面来看这些事件记录了哪些信息。代码清单 15-23 首先查询安全事件日志中的成功登录事件（事件 ID 4624）。请以管理员身份运行该命令。
 
@@ -8138,7 +8142,7 @@ Detailed Authentication Information:
 
 代码清单展示了一条成功身份验证的事件记录。对于经常使用的系统，日志中可能包含大量此类事件，这里只选择其中一条进行分析。
 
-事件记录包含多种信息，但并非每个字段都适用于所有登录类型。记录首先列出发起身份验证请求的账户信息。在交互式身份验证场景中，发起请求的主体可能是 SYSTEM 等特权账户。接下来的登录信息（Logon Information）包含常见登录类型包括：0（System）、2（Interactive，交互式）、3（Network，网络）、4（Batch，批处理）、5（Service，服务）、7（Unlock，解锁）、8（NetworkCleartext，网络明文凭据传递给身份验证包）、9（NewCredentials，为出站连接指定新凭据）、10（RemoteInteractive，远程交互式/RDP）和 11（CachedInteractive，使用缓存域凭据的交互式登录）。这些类型描述登录会话的创建方式，不代表该会话已经访问了某项资源。该部分还会指出是否使用了受限管理模式（Restricted Admin Mode），以及对应的令牌是否已提升权限。随后，记录会列出令牌的模拟级别（Impersonation Level）。
+事件记录包含多种信息，但并非每个字段都适用于所有登录类型。记录首先列出发起身份验证请求的账户信息。在交互式身份验证场景中，发起请求的主体可能是 SYSTEM 等特权账户。接下来的登录信息（Logon Information）包含常见登录类型包括：0（System）、2（Interactive，交互式）、3（Network，网络）、4（Batch，批处理）、5（Service，服务）、7（Unlock，解锁）、8（NetworkCleartext，网络明文身份验证类型：密码以未哈希形式交给本机身份验证包，但不表示密码在网络上传输为明文）、9（NewCredentials，为出站连接指定新凭据）、10（RemoteInteractive，远程交互式/RDP）和 11（CachedInteractive，使用缓存域凭据的交互式登录）。这些类型描述登录会话的创建方式，不代表该会话已经访问了某项资源。该部分还会指出是否使用了受限管理模式（Restricted Admin Mode），以及对应的令牌是否已提升权限。随后，记录会列出令牌的模拟级别（Impersonation Level）。
 
 下一部分记录身份验证成功后创建的登录会话信息，包括用户的 SID、账户名称及所属域。本例的 `Logon ID` 标识新建的登录会话；`Linked Logon ID` 标识与之配对的另一个登录会话。在启用 UAC 的管理员交互式登录中，这通常对应同一用户的提升与未提升登录会话。`Elevated Token: Yes` 描述的是当前事件所记录的这个登录令牌；若要确认配对会话的具体状态，应再按 `Linked Logon ID` 查询对应事件或令牌，不能只从该字段推断另一会话一定处于未提升状态。
 
@@ -8188,7 +8192,23 @@ Failure Information:
 
 输出中只展示了一条事件记录。由于其中许多字段与成功身份验证的事件记录相同，此处省略了两类记录共有的部分。
 
-第一部分记录身份验证失败时提供的目标账户信息。`TargetUserSid` 在账户尚未解析或登录失败的某些路径中可能显示 `S-1-0-0`（NULL SID）；这不是 `alice` 的实际 SID，也不能仅凭这个值判断账户不存在。应结合 `TargetUserName`、`TargetDomainName`、`Status` 和 `SubStatus` 一起分析。接下来的失败信息（Failure Information）提供了更具体的原因，包括错误的文本说明以及 NT 状态代码。本例的状态代码是 `STATUS_LOGON_FAILURE`。子状态代码（Sub Status）进一步说明了失败原因：这里是 `STATUS_WRONG_PASSWORD`，表示未提供正确的密码。其他常见状态还包括 `STATUS_NO_SUCH_USER`（`0xC0000064`，账户不存在）、`STATUS_ACCOUNT_DISABLED`（`0xC0000072`，账户已禁用）、`STATUS_ACCOUNT_LOCKED_OUT`（`0xC0000234`，账户已锁定）、`STATUS_PASSWORD_EXPIRED`（`0xC0000071`，密码已过期）、`STATUS_INVALID_LOGON_HOURS`（`0xC000006F`，不在允许的登录时间内）、`STATUS_INVALID_WORKSTATION`（`0xC0000070`，来源工作站不允许）和 `STATUS_LOGON_TYPE_NOT_GRANTED`（`0xC000015B`，未授予所请求的登录类型）。这些值可能出现在 `Status` 或 `SubStatus`，应以实际事件字段为准。
+第一部分记录身份验证失败时提供的目标账户信息。`TargetUserSid` 在账户尚未解析或登录失败的某些路径中可能显示 `S-1-0-0`（NULL SID）；这不是 `alice` 的实际 SID，也不能仅凭这个值判断账户不存在。应结合 `TargetUserName`、`TargetDomainName`、`Status` 和 `SubStatus` 一起分析。接下来的失败信息（Failure Information）包含 `Status` 和 `SubStatus` 两个 NTSTATUS 值。`Status` 通常表示较宽泛的失败类别；`SubStatus` 在可用时进一步说明具体原因。本例的 `Status` 是 `STATUS_LOGON_FAILURE`（`0xC000006D`），`SubStatus` 是 `STATUS_WRONG_PASSWORD`（`0xC000006A`）。在 4625 事件中，常见值包括：
+
+| NTSTATUS | 含义 |
+| --- | --- |
+| `0xC000006D` `STATUS_LOGON_FAILURE` | 登录失败的通用状态，可能是用户名或认证信息错误。 |
+| `0xC000006A` `STATUS_WRONG_PASSWORD` | 密码错误。 |
+| `0xC0000064` `STATUS_NO_SUCH_USER` | 账户不存在。 |
+| `0xC0000072` `STATUS_ACCOUNT_DISABLED` | 账户已禁用。 |
+| `0xC0000234` `STATUS_ACCOUNT_LOCKED_OUT` | 账户已锁定。 |
+| `0xC0000071` `STATUS_PASSWORD_EXPIRED` | 用户密码已过期。 |
+| `0xC000006F` `STATUS_INVALID_LOGON_HOURS` | 不在允许的登录时间内。 |
+| `0xC0000070` `STATUS_INVALID_WORKSTATION` | 来源工作站不允许该账户登录。 |
+| `0xC000015B` `STATUS_LOGON_TYPE_NOT_GRANTED` | 未授予所请求的登录类型。 |
+| `0xC0000193` `STATUS_ACCOUNT_EXPIRED` | 账户已过期。 |
+| `0xC000005E` `STATUS_NO_LOGON_SERVERS` | 当前没有可处理登录请求的登录服务器。 |
+
+这些值可能出现在 `Status` 或 `SubStatus`；应以实际事件字段为准。`SubStatus = 0x0` 表示事件没有提供更具体的子状态，并不意味着 4625 登录成功。
 
 最后来看注销事件。登录会话被删除时，系统会生成这类事件。通常，当不再有任何令牌对象引用该登录会话时，会话就会被删除。请以管理员身份运行代码清单 15-26 中的命令。
 
