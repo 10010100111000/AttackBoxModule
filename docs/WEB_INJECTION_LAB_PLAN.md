@@ -1,6 +1,6 @@
 # Web Injection Teaching Lab — 漏洞点与页面规划
 
-> 状态：PHP 第一轮（弱类型、文件处理、图片命令注入、Twig SSTI）已实现并通过专属 CI；继续完成 XML/对象注入研究，再进入 SQL Injection。
+> 状态：PHP 专题进行中；Apache HTTP Server 作为同一应用的第二层攻击面纳入，不另建项目或容器；SQL Injection 在 PHP/Apache 重点场景确认后推进。
 > 开发分支：`feat/web-injection-teaching-lab`
 > 项目性质：自主设计的集中式教学 Lab，不是对某台 HTB / PG / THM 靶机的完整复刻。
 > 当前不设计 Flag、Quiz 或玩家题面；PHP 专题完成后再进入 SQL。
@@ -8,7 +8,7 @@
 ## 1. 项目边界
 
 - 一个 Lab、一个 Linux/amd64 Docker 镜像、一个容器；不使用 Docker Compose，不拆分 Web 与数据库容器。
-- 当前 PHP 基线固定为 PHP 7.4 + Apache。PHP 7.4 是教学兼容性选择，已结束官方支持；镜像仅在隔离教学环境运行，不作为生产服务，不直接暴露公网。
+- 当前 PHP 基线固定为 PHP 7.4 + Apache。PHP 7.4 是教学兼容性选择，已结束官方支持；Apache 也固定为可复现的 Debian 包版本。镜像仅在隔离教学环境运行，不作为生产服务，不直接暴露公网。Apache 既是 PHP 前面的请求处理层，也是独立攻击面；它的漏洞通过现有商城路由、图片、文档、模板和配置呈现，不拆成第二个靶场。
 - 当前 PHP 阶段先运行 Apache + PHP，业务种子数据使用容器外不可直接访问的 JSON 文件；不为了 PHP 实验提前引入数据库服务。进入 SQL 阶段时，再把 MariaDB 加入同一个容器，由容器内进程管理器统一管理；仍然不使用 Docker Compose，也不拆分容器。
 - 前端复用 Tabler 的必要静态组件。页面根据真实业务功能选择，不做完整商城，不要求所有实验共用一个页面模板。
 - 不设 BASE 分类。HTTP 请求、Apache/PHP 执行身份、PHP 类型转换、文件权限、PDO/MySQLi、数据库权限等知识直接放进相关业务页面观察。
@@ -227,7 +227,54 @@ Smoke Test 已验证：
 
 每个页面的漏洞点必须可独立描述为：业务输入 → PHP 变量/处理 → 危险 API/解释器 → 可观察影响。若一个页面只有一个不自然的参数框，或必须依赖人为硬编码的结果，重新设计场景。
 
-## 5. 第二部分：SQL Injection（PHP 专题完成后再进入）
+## 5. Apache HTTP Server 层（顺带融入现有业务）
+
+Apache 不单独建立网站或容器；它作为现有商城的 HTTP 处理层，与 PHP 应用共享同一入口和业务数据。优先选择能通过商品媒体、文档预览、帮助页和访问控制自然体现的漏洞。
+
+### Apache-01 — mod_rewrite 文件系统路径映射（优先研究）
+
+- 真实案例：CVE-2024-38475，Apache HTTP Server 2.4.0–2.4.59。
+- 根因：server/vhost context 中 RewriteRule 的 substitution 以 backreference 或变量作为第一个 segment 时，输出转义不正确，可能将请求映射到本来允许 Apache 服务、但没有设计成可直接 URL 访问的文件系统路径。
+- 业务落点：优先复用现有商品媒体/文档路由，不增加“Apache 漏洞测试”页面。目标文件可以是现有的内部媒体元数据或模板文件；必须证明文件目录在 Apache 授权范围内，但不在正常 URL 路由中。
+- 验收：正常商品媒体/文档请求不受影响；只有特定 RewriteRule 路径映射触发越界映射；对照修复规则与 Apache 2.4.60+ 的 `UnsafePrefixStat` 行为。
+- 版本门槛：官方修复版本为 2.4.60；Debian Bullseye 的安全回补版本为 2.4.61-1~deb11u1。不能只看 `apache2 -v` 的 upstream 数字，必须记录 `apache2-bin` 的 Debian package version 并核实是否回补。
+
+### Apache-02 — mod_rewrite 编码与 handler 映射（候选）
+
+- CVE-2024-38474：编码问号与 backreference 的 substitution 处理，影响 2.4.0–2.4.59；可能使配置允许但 URL 不直接可达的脚本被执行，或泄露本应仅作为 CGI 执行的脚本源码。
+- CVE-2024-38476：内部重定向时 handler 选择与后端响应头交互，可导致信息泄露、SSRF 或本地脚本执行；与旧式 `AddType` handler 配置有关，修复后应采用正确的 `SetHandler` 配置。
+- 业务落点：复用商品图片、文档预览和帮助模板的 Apache handler/内部重定向配置；不额外建页面。
+- 制作门槛：分别固定触发配置、handler 类型和 Apache 包版本；不可把 38474/38475/38476 合并成一个模糊的“Rewrite 漏洞”。
+
+### Apache-03 — mod_proxy 请求走私（后续候选）
+
+- 真实案例：CVE-2023-25690，影响 Apache HTTP Server 2.4.0–2.4.55 的特定 mod_proxy + RewriteRule/ProxyPassMatch 配置。
+- 根因：不具体的请求路径匹配捕获用户 request-target，再通过变量替换写入被代理请求，导致请求拆分/走私；可能绕过代理访问控制或污染缓存。
+- 业务落点：只有在现有业务确实需要一个内部服务代理（例如商品媒体转换/订单服务）时才加入；不为了 CVE 额外部署第二个容器。若单容器内没有自然的代理上游，则先不制作。
+- 版本门槛：上游修复于 2.4.56；Debian Bullseye 修复包为 2.4.56-1~deb11u1。
+
+### Apache-04 — 配置与访问控制错误（持续融入）
+
+这些不是 Apache CVE，必须标为配置错误，不冒称产品漏洞：
+
+- `DocumentRoot`、`Alias` 与目录映射边界。
+- `<Directory>`、`<Location>`、`<Files>` 授权规则的匹配范围与优先级。
+- `Options`、`FollowSymLinks`、目录索引、符号链接。
+- PHP Handler、CGI Handler、静态文件与脚本源码处理差异。
+- 上传目录、内部文档目录、模板目录的 Apache 可访问性。
+- `.htaccess` 与 `AllowOverride` 的实际作用范围。
+
+这些配置点应复用商品上传、文档库、帮助中心等现有业务；同一配置不要为了制造多个点而重复计数。
+
+### Apache 版本与镜像策略
+
+- 当前基础镜像为固定 digest 的 `php:7.4.33-apache-bullseye`。它发布多年，不能假设其中 Apache 仍是安全版本。
+- 当前 Dockerfile 将 APT 源改为 Bullseye archive 的 main，尚未显式加入 Debian security 源或执行 Apache 安全更新；因此实际 Apache package version 必须从镜像内 `dpkg-query` 读取，不能凭 tag 猜测。
+- 计划中的 CVE 复现必须显式固定易受影响的 Apache 包版本，并只在隔离 Lab 使用；不得把旧 Apache 镜像作为生产/公网服务。
+- 如果基础镜像的 Apache 已经包含 Debian backport 修复，不能仅凭上游版本号宣称 CVE 可复现；要么采用可核实的未修复包，要么将该点改为配置错误教学，不强行伪造 CVE。
+- 每个 Apache 实验都要同时验证正常路由、受影响路由、修复后配置/版本的对照行为。
+
+## 6. 第二部分：SQL Injection（PHP 专题完成后再进入）
 
 SQL 专题复用同一个 PHP 7.4 Web 应用与数据库，不另建一个完整商城。当前只保留候选页面方向，不在本轮展开实现：
 
@@ -244,7 +291,7 @@ SQL 专题复用同一个 PHP 7.4 Web 应用与数据库，不另建一个完整
 
 SQL 专题进入研究时再固定 MariaDB 版本、PDO/MySQLi 的具体调用方式、错误模式、权限和多语句设置。MariaDB 的行为不得泛化为 PostgreSQL、MSSQL 或 Oracle；ORM Injection 没有真实 ORM 就不虚构，OOB SQLi 没有真实支持机制就不列入。
 
-## 6. 当前不纳入
+## 7. 当前不纳入
 
 - 独立 BASE 分类或环境信息页面。
 - PHP 5.x/7.x/8.x 多版本矩阵；首轮统一 PHP 7.4。
@@ -253,7 +300,7 @@ SQL 专题进入研究时再固定 MariaDB 版本、PDO/MySQLi 的具体调用�
 - 为凑高级程度而加入没有真实解析器/执行路径的 OOB、ORM、Stacked Query 或 Eval 场景。
 - Flag、Quiz、题面和 Challenge 拆分：本阶段暂不设计，等漏洞点和页面确认后再处理。
 
-## 7. 每个漏洞点的研究记录格式
+## 8. 每个漏洞点的研究记录格式
 
 进入实现前，每个漏洞点至少确定：
 
@@ -271,7 +318,7 @@ SQL 专题进入研究时再固定 MariaDB 版本、PDO/MySQLi 的具体调用�
 
 不要求每个点都来自 CVE；但每个点都必须有可核查的技术依据，并且实际实现与依据一致。
 
-## 8. 主要参考资料
+## 9. 主要参考资料
 
 ### PHP 与应用漏洞
 - PHP Type Juggling：<https://www.php.net/manual/en/language.types.type-juggling.php>
@@ -288,6 +335,12 @@ SQL 专题进入研究时再固定 MariaDB 版本、PDO/MySQLi 的具体调用�
 - PortSwigger SSTI Research：<https://portswigger.net/research/server-side-template-injection>
 - PortSwigger PHP Code Injection：<https://portswigger.net/kb/issues/00100c00_php-code-injection>
 - OWASP PHP Object Injection：<https://owasp.org/www-community/vulnerabilities/PHP_Object_Injection>
+
+### Apache HTTP Server
+- Apache 2.4 Security Advisories：<https://httpd.apache.org/security/vulnerabilities_24.html>
+- Apache mod_rewrite flags / UnsafePrefixStat：<https://httpd.apache.org/docs/current/en/rewrite/flags.html>
+- Debian CVE-2024-38475 tracker：<https://security-tracker.debian.org/tracker/CVE-2024-38475>
+- Debian CVE-2023-25690 tracker：<https://security-tracker.debian.org/tracker/CVE-2023-25690>
 
 ### SQL（第二阶段）
 - PortSwigger SQL Injection：<https://portswigger.net/web-security/sql-injection>
