@@ -1504,7 +1504,13 @@
       "published_commit": "a67823f7d5c79438fa7658f64ac246899cd40041",
       "published_image_digest": "sha256:d4627abbc137e0c62644a1f6be1e055a0a5aa0e94c4d72ae0f03014d43f28cee",
       "published_image_version": "1.0.1",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51470992350"
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51470992350",
+      "e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51469818945",
+      "e2e_verified_commit": "9098c2360c5494b3057206f10cf5c179cf642e03",
+      "release_gate": "merged_main_ghcr_published",
+      "release_gate_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51469818945",
+      "release_gate_commit": "9098c2360c5494b3057206f10cf5c179cf642e03",
+      "note": "Pilgrimage is complete and integrated into main in commit 9098c2360c5494b3057206f10cf5c179cf642e03. Main-branch independent-player Web -> User -> Root E2E passed, including Flag/Manifest/Challenge consistency and post-exploitation restart health (run 51469818945). GHCR v1.0.1 published as ghcr.io/10010100111000/attackbox-labs:pilgrimage-v1.0.1; immutable tag ghcr.io/10010100111000/attackbox-labs:pilgrimage-sha-a67823f7d5c7; digest sha256:d4627abbc137e0c62644a1f6be1e055a0a5aa0e94c4d72ae0f03014d43f28cee (publication run 51470992350). No PR was created."
     },
     {
       "slug": "pollution",
