@@ -341,11 +341,20 @@
       "camera_framerate": 5,
       "rtsp_publisher_framerate": 5,
       "stream_port": 9081,
-      "reason": "The seeded Motion camera is configured at the same frame rate as the synthetic RTSP publisher. CI captures a real MJPEG frame before triggering emulate_motion so the test cannot mistake a running Motion process for an initialized camera handler.",
+      "reason": "The publisher uses a 2-second fixed GOP, MotionEye waits for a decodable RTSP frame before starting, and Docker health verifies a real Motion MJPEG frame.",
       "readiness_gate": {
         "supervisor_command": "/usr/local/sbin/cctv-motioneye-runner",
         "behavior": "MotionEye does not start until ffmpeg can decode one real frame from rtsp://127.0.0.1:8554/cctv. The Docker healthcheck then requires one real frame from http://127.0.0.1:9081/.",
-        "reason": "Avoid a race where Motion starts before MediaMTX has an active publisher and leaves the camera handler in a failed state."
+        "reason": "Avoid a race where Motion starts before MediaMTX has an active publisher and leaves the camera handler in a failed state.",
+        "expected_first_frame_seconds": 3
+      },
+      "rtsp_publisher": {
+        "transport": "tcp",
+        "frame_rate": 5,
+        "gop_frames": 10,
+        "keyframe_interval_seconds": 2,
+        "encoder": "libx264",
+        "rationale": "The previous 5 fps publisher used libx264's default 250-frame maximum GOP. At 5 fps that can leave up to 50 seconds between IDR frames. A late-joining RTSP client could read H.264 stream metadata but receive no decodable video frame within the 15-second smoke timeout. The publisher now emits an IDR every 10 frames (2 seconds) and uses TCP."
       }
     },
     "securevision_site": {
@@ -391,7 +400,7 @@
   "unresolved_before_g35": [
     "Confirm exact Ubuntu 24.04 package revisions for Apache and OpenSSH; public evidence establishes version families but not every package revision.",
     "Confirm the ZoneMinder 1.37.63 upstream build, database bootstrap, default admin:admin login and SQL injection on a clean Ubuntu 24.04 image.",
-    "Re-run fresh-instance verification after adding the RTSP frame readiness gate; confirm the publisher, Motion camera handler and MJPEG stream stay live.",
+    "Re-run fresh-instance verification after fixing the RTSP publisher's GOP and transport; confirm the publisher, Motion camera handler and MJPEG stream stay live.",
     "Confirm tcpdump as mark captures the live plaintext TCP/5000 exchange on loopback and that mark cannot read the protocol password from process metadata or bootstrap files.",
     "Confirm the original Motion control interface on 127.0.0.1:7999 exposes advanced configuration and its unintended path reaches root.",
     "Confirm the world-readable motion.conf contains the SHA-1 digest of the sa_mark password and that digest login works as motionEye admin.",
