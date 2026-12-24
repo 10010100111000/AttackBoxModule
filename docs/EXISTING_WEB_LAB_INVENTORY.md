@@ -138,7 +138,7 @@
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
 | Quackerjack | Web | `labs/quackerjack` | pending | 原版 rConfig 3.9.4 主路线为 CVE-2020-10220 -> 管理员认证 -> CVE-2020-10879 -> SUID find。CI #27–#29 验证替代模板 RCE；#36–#38 验证源码与普通搜索路由；#41 验证 PoC 所需的 Routers 目录缺失条件；#42 验证 PHP exec() 可用且未被禁用。nodeId 命令执行及外部玩家完整链仍待直接验收。 |
-| Mango | Web | `labs/htb-mango` | pending | HTB Mango：已对齐 MongoDB 4.0.12、OpenJDK 11.0.4 和原始 PHP `find()` 游标行为；Docker 构建、运行验收及玩家路径 E2E 仍待通过。 |
+| Mango | Web | `labs/htb-mango` | pending | HTB Mango：MongoDB 4.0.12 已改为 SHA256 固定的官方包；PHP `find()` 游标行为已恢复；当前使用 Bionic OpenJDK 11.0.19，明确记录 jjs 与原机 32 字节差异；构建及完整玩家路径仍待验收。 |
 
 
 
@@ -154,7 +154,7 @@
 
 ## 下一步
 
-**当前 catalog 共 94 台 Lab，92 台已有对应范围的 E2E 通过证据，2 台待完成（Quackerjack、HTB Mango）。** Socket Agile 已通过完整 Web → User → Root E2E，包括原版 Debugger → 数据库凭据恢复与全局 bashrc / Root 登录触发机制；Quackerjack 正在补齐原版 CVE-2020-10879 外部玩家路径；HTB Mango 已修正 MongoDB 4.0.12、OpenJDK 11.0.4 和原始 PHP 游标语义；当前构建/运行验收仍在等待结果，尚未通过 G3.5 或玩家路径 E2E。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
+**当前 catalog 共 94 台 Lab，92 台已有对应范围的 E2E 通过证据，2 台待完成（Quackerjack、HTB Mango）。** Socket Agile 已通过完整 Web → User → Root E2E，包括原版 Debugger → 数据库凭据恢复与全局 bashrc / Root 登录触发机制；Quackerjack 正在补齐原版 CVE-2020-10879 外部玩家路径；HTB Mango 已固定 MongoDB 4.0.12 官方包哈希、恢复原始 PHP 游标语义，并增加从 NoSQLi 到 Root 的外部玩家路径测试；当前使用 OpenJDK 11.0.19 并披露 jjs 二进制差异。构建/运行验收仍在进行，尚未通过 G3.5 或玩家路径 E2E。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
 
 ## Race 发布门槛
 
