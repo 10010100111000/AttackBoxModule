@@ -52,7 +52,7 @@ jobs:
 
       - name: Inspect pinned Ubuntu base package state
         run: |
-          docker run --rm ubuntu:20.04@sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214 sh -ec '
+          docker run --rm ubuntu:20.04@sha256:b39db7fc56971aac21dee02187e898db759c4f26b9b27b1d80b6ad32ff330c76 sh -ec '
             dpkg-query -W -f="\${Package}=\${Version}\\n" perl-base perl ca-certificates 2>/dev/null || true
             printf "source files: "
             find /etc/apt/sources.list.d -maxdepth 1 -type f -printf "%f " 2>/dev/null || true
