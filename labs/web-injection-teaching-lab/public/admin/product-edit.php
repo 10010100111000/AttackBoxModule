@@ -64,6 +64,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
+        if ($error === '') {
+            $fileLockAcquired = lab_acquire_catalog_product_lock((int) $product['id']);
+            if (!$fileLockAcquired) {
+                $error = 'Another update for this product is in progress. Please retry.';
+            } elseif (!lab_recover_catalog_file_operations_for_product((int) $product['id'])) {
+                $recoveryFailed = true;
+                $error = 'An earlier product update could not be safely recovered. Restart the lab before retrying.';
+            }
+        }
+
         if ($error === '' && isset($_FILES['image']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE) {
             if ($_FILES['image']['error'] !== UPLOAD_ERR_OK) {
                 $error = 'The image upload did not complete.';
@@ -80,10 +90,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } elseif ((int) $_FILES['image']['size'] > 5 * 1024 * 1024) {
                     $error = 'The image must be smaller than 5 MB.';
                 } else {
-                    $fileLockAcquired = lab_acquire_catalog_product_lock((int) $product['id']);
-                    if (!$fileLockAcquired) {
-                        $error = 'Another image update for this product is in progress. Please retry.';
-                    } else {
                     $storedName = (int) $product['id'] . '-' . $clientName;
                     $sourcePath = LAB_UPLOAD_DIR . '/source/' . $storedName;
                     $previewPath = PUBLIC_ROOT . '/uploads/previews/' . $storedName;
@@ -126,7 +132,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $product['image'] = '/uploads/thumbs/' . rawurlencode($storedName);
                             $notice = 'Product image updated.';
                         }
-                    }
                     }
                 }
             }
