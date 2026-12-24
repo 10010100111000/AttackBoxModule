@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -25,14 +26,28 @@ def main() -> None:
         assert page.locator('input[name="nick"]').count() == 1, 'Pandora login user field missing from rendered HTML'
         assert page.locator('input[name="nick"]:visible').count() == 1, 'Pandora login user field is not visible'
         assert page.locator('input[name="pass"]:visible').count() == 1, 'Pandora login password field missing'
+        print('CHECK: product default admin/pandora credentials are rejected')
         page.locator('input[name="nick"]:visible').fill('admin')
         page.locator('input[name="pass"]:visible').fill('pandora')
         page.locator('input[name="login_button"]:visible').click()
         page.wait_for_load_state('domcontentloaded')
+        page.wait_for_timeout(500)
+        assert page.locator('input[name="nick"]:visible').count() == 1, 'default admin/pandora unexpectedly authenticated'
+        assert 'logout' not in page.content().lower(), 'default credentials unexpectedly reached the console'
+
+        admin_password = os.environ.get('PANDORA_ADMIN_PASSWORD')
+        assert admin_password, 'PANDORA_ADMIN_PASSWORD is required for the authenticated browser smoke'
+        page.locator('input[name="nick"]:visible').fill('admin')
+        page.locator('input[name="pass"]:visible').fill(admin_password)
+        page.locator('input[name="login_button"]:visible').click()
+        page.wait_for_load_state('domcontentloaded')
         page.wait_for_timeout(1200)
         body = page.locator('body').inner_text()
-        assert 'Pandora FMS Overview' in body, 'login did not reach the Pandora console'
+        assert 'Pandora FMS Overview' in body, 'randomized administrator login did not reach the Pandora console'
         assert 'logout' in page.content().lower(), 'authenticated navigation/logout control missing'
+
+        page.goto(BASE + '/index.php?sec=gsetup&sec2=godmode/setup/file_manager', wait_until='domcontentloaded')
+        assert 'Upload Files' in page.locator('body').inner_text(), 'real administrator cannot access original File Manager'
 
         page.goto(BASE + '/index.php?sec=estado&sec2=operation/agentes/estado_agente', wait_until='domcontentloaded')
         assert 'pandora-core' in page.locator('body').inner_text(), 'agent inventory did not render seeded agents'
