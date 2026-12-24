@@ -104,8 +104,17 @@ try {
         throw new RuntimeException('Unable to prepare the per-product recovery test journal.');
     }
     file_put_contents($productRecoveryPath, $productRecoveryReplacement);
+    $productRecoveryBackup = $productRecoveryJournal['directory'] . '/' . $productRecoveryJournal['changes'][0]['backup'];
+    file_put_contents($productRecoveryBackup, 'corrupted-backup-content');
+    if (lab_recover_catalog_file_operations_for_product(4)) {
+        throw new RuntimeException('Per-product recovery accepted a corrupted backup file.');
+    }
+    if (file_get_contents($productRecoveryPath) !== $productRecoveryReplacement) {
+        throw new RuntimeException('Failed integrity verification modified the current product file.');
+    }
+    file_put_contents($productRecoveryBackup, $productRecoveryOriginal);
     if (!lab_recover_catalog_file_operations_for_product(4)) {
-        throw new RuntimeException('A product edit could not recover its pending file journal.');
+        throw new RuntimeException('A product edit could not recover its pending file journal after backup repair.');
     }
     if (file_get_contents($productRecoveryPath) !== $productRecoveryOriginal) {
         throw new RuntimeException('Per-product recovery did not restore the previous image file.');
