@@ -3207,7 +3207,7 @@
         ],
         "writeup_url": "https://0xdf.gitlab.io/2022/05/21/htb-pandora.html",
         "branch": "lab/htb-pandora",
-        "note": "Implementation branch lab/htb-pandora. Source-locked Pandora FMS 7.0NG.742 Console/Server. Two original Web RCE routes are supported by public HTB evidence: existing non-admin Matt Session -> CVE-2020-13851 Events RCE; and CVE-2021-32099 forged admin session -> CVE-2020-7935 File Manager upload. Both converge on Matt SSH and SUID PATH hijack. CI #179 failed because stale E2E incorrectly used Matt's non-admin session for File Manager; it did not invalidate the Events route. Corrected dual-route E2E is still pending. Runtime seed now uses profile 2 / Operator Write: the upstream profile grants event_edit (EW) and denies pandora_management (PM), preserving Events RCE while denying File Manager.",
+        "note": "Implementation branch lab/htb-pandora. Pandora FMS 7.0NG.742. Two original Web RCE routes are retained: Matt Operator Write Session -> CVE-2020-13851 Events RCE; and CVE-2021-32099 forged admin Session -> CVE-2020-7935 File Manager PHP upload. CI #191 attempt 2 passed the non-admin Matt Events -> SSH -> User -> SUID PATH -> Root route. Browser acceptance failed at an over-broad default-login assertion, now fixed; CI #192 was blocked before build by SourceForge curl exit 18. Dockerfile now uses a preferred SourceForge mirror and resumable SHA-256-verified downloads. CI #193 pending; administrator File Manager route remains unverified.",
         "existing_lab_id": null
       },
       {
