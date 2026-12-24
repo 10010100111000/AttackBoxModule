@@ -1,17 +1,11 @@
 --- a/lanserv/lanserv_ipmi.c
 +++ b/lanserv/lanserv_ipmi.c
-@@
+@@ -439,1 +439,3 @@
 -    if (session && session->rmcpplus) {
 +    if ((session && session->rmcpplus)
 +        || (!session && msg->sid == 0
 +            && msg->authtype == IPMI_AUTHTYPE_RMCP_PLUS)) {
- 	return_rmcpp_rsp(lan, session, msg, msg->rmcpp.payload,
- 			 rsp->data, rsp->data_len, NULL, 0);
- 	return;
-@@
+@@ -784,1 +786,2 @@
 -    if (msg->authtype != IPMI_AUTHTYPE_NONE) {
 +    if (msg->authtype != IPMI_AUTHTYPE_NONE
-+	&& msg->authtype != IPMI_AUTHTYPE_RMCP_PLUS) {
- 	lan->sysinfo->log(lan->sysinfo, INVALID_MSG, msg,
- 			 "No session message failed: Invalid authtype: %d",
- 			 msg->authtype);
++        && msg->authtype != IPMI_AUTHTYPE_RMCP_PLUS) {
