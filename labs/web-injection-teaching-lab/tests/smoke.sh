@@ -41,6 +41,14 @@ if [ -n "${CONTAINER_NAME:-}" ]; then
     docker exec "$CONTAINER_NAME" test ! -d "/var/lib/web-injection-lab/uploads/.transactions/$ORPHAN_OPERATION_ID"
     pending_journal_count="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT COUNT(*) FROM northstar.catalog_file_operations')"
     test "$pending_journal_count" = "0"
+    docker logs "$CONTAINER_NAME" | grep -Fq '"prepared_rolled_back":1'
+    docker logs "$CONTAINER_NAME" | grep -Fq '"committed_finalized":1'
+    docker logs "$CONTAINER_NAME" | grep -Fq '"orphan_directories_removed":1'
+    recovery_summary="$(docker exec "$CONTAINER_NAME" php /usr/local/bin/web-injection-recover-catalog-files)"
+    printf '%s' "$recovery_summary" | grep -Fq '"journal_rows_seen":0'
+    printf '%s' "$recovery_summary" | grep -Fq '"journal_rows_remaining":0'
+    printf '%s' "$recovery_summary" | grep -Fq '"backup_directories_remaining":0'
+    printf '%s' "$recovery_summary" | grep -Fq '"unexpected_backup_entries_remaining":0'
     SEQUENCE_HIGH_WATER="$(docker exec "$CONTAINER_NAME" cat /var/lib/web-injection-lab/catalog-sequence-highwater.txt)"
     NEXT_SEQUENCE_ID="$(docker exec "$CONTAINER_NAME" php -r 'require "/var/www/html/app/bootstrap.php"; echo lab_allocate_product_id();')"
     test "$NEXT_SEQUENCE_ID" -gt "$SEQUENCE_HIGH_WATER"
