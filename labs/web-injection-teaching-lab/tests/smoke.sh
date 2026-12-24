@@ -18,6 +18,7 @@ printf '%s' "$response" | grep -Fq 'Northstar Supply'
 echo 'Checking product detail'
 response="$(curl --fail --silent --show-error "$BASE_URL/product.php?id=1")"
 printf '%s' "$response" | grep -Fq 'USB-C Docking Station'
+printf '%s' "$response" | grep -Fq 'Download technical specification'
 
 echo 'Checking public product specification download'
 public_spec="$(curl --fail --silent --show-error "$BASE_URL/product-files/public/NS-DOCK-08-spec.txt")"
