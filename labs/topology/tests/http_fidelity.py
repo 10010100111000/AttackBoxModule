@@ -45,6 +45,16 @@ assert b"Department of Mathematics home page" in page
 assert b"Powered by" in page and b"w3.css" in page
 assert b"/assets/site.css" not in page
 
+for image_name in (
+    "miskatonic-seal.svg",
+    "lilian-klein.svg",
+    "vajramani-daisley.svg",
+    "derek-abrahams.svg",
+):
+    status, headers, image = get("/images/" + image_name, "topology.ttp")
+    assert status == 200 and headers.get("Content-Type", "").startswith("image/svg+xml")
+    assert b"<svg " in image and b"<title" in image
+
 status, headers, w3css = get("/css/w3.css", "topology.ttp")
 assert status == 200 and headers.get("Content-Type", "").startswith("text/css")
 assert len(w3css) == 23427 and b"W3.CSS 4.15" in w3css
