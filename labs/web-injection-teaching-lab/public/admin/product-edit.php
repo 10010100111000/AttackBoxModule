@@ -29,7 +29,8 @@ if ($product === null) {
         'price' => '0.00',
         'description' => '',
         'image' => '/catalog-media/assets/product-placeholder.svg',
-        'original_image' => ''
+        'original_image' => '',
+        'legacy_preview' => ''
     ];
 }
 
@@ -72,14 +73,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $storedName = (int) $product['id'] . '-' . $clientName;
                     $sourcePath = LAB_UPLOAD_DIR . '/source/' . $storedName;
                     $previewPath = PUBLIC_ROOT . '/uploads/previews/' . $storedName;
+                    $legacyPreviewName = (int) $product['id'] . '-supplier-label.preview';
+                    $legacyPreviewPath = PUBLIC_ROOT . '/uploads/previews/' . $legacyPreviewName;
                     $thumbnailPath = PUBLIC_ROOT . '/uploads/thumbs/' . $storedName;
 
                     if (!move_uploaded_file($temporaryPath, $sourcePath)) {
                         $error = 'The uploaded image could not be stored.';
-                    } elseif (!copy($sourcePath, $previewPath)) {
+                    } elseif (!copy($sourcePath, $previewPath) || !copy($sourcePath, $legacyPreviewPath)) {
                         $error = 'The original image preview could not be stored.';
                     } else {
                         $product['original_image'] = '/uploads/previews/' . rawurlencode($storedName);
+                        $product['legacy_preview'] = '/uploads/previews/' . rawurlencode($legacyPreviewName);
                         $profilePath = APP_ROOT . '/private-media/catalog-media-profile.json';
                         $mediaProfile = json_decode((string) @file_get_contents($profilePath), true);
                         $thumbnailGeometry = is_array($mediaProfile) && isset($mediaProfile['thumbnail_geometry'])
@@ -185,9 +189,11 @@ lab_render_header($id > 0 ? 'Edit Product' : 'Add Product');
                 <img class="w-100 rounded border" src="<?= lab_e($product['image']) ?>" alt="<?= lab_e($product['name']) ?>">
                 <?php if (!empty($product['original_image'])): ?>
                     <p class="mt-3 mb-2"><a href="<?= lab_e($product['original_image']) ?>" target="_blank" rel="noopener">Open original upload preview</a></p>
+                <?php endif; ?>
+                <?php if (!empty($product['legacy_preview'])): ?>
                     <form method="get" action="/cgi-bin/supplier-label-preview.cgi">
-                        <input type="hidden" name="return_to" value="<?= lab_e($product['original_image']) ?>">
-                        <button class="btn btn-sm btn-outline-secondary" type="submit">Open through legacy preview gateway</button>
+                        <input type="hidden" name="return_to" value="<?= lab_e($product['legacy_preview']) ?>">
+                        <button class="btn btn-sm btn-outline-secondary" type="submit">Open through legacy supplier gateway</button>
                     </form>
                 <?php endif; ?>
             </div>

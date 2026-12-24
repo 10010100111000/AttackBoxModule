@@ -191,9 +191,11 @@ XML
             "$BASE_URL/admin/product-edit.php?id=3")"
         test "$label_upload_status" = "302"
         docker exec "$CONTAINER_NAME" test -f /var/www/html/public/uploads/previews/3-supplier-label.gif
+        docker exec "$CONTAINER_NAME" test -f /var/www/html/public/uploads/previews/3-supplier-label.preview
 
         echo 'Checking direct supplier label preview stays static'
-        static_label="$(curl --fail --silent --show-error "$BASE_URL/uploads/previews/3-supplier-label.gif")"
+        static_label="$(curl --fail --silent --show-error "$BASE_URL/uploads/previews/3-supplier-label.preview")"
+        printf '%s' "$static_label" | grep -Fq '<?php'
         if printf '%s' "$static_label" | grep -Fq 'APACHE_HANDLER'; then
             echo 'Static supplier label executed PHP without a handler redirect.' >&2
             exit 1
@@ -205,14 +207,14 @@ XML
 
         echo 'Checking Apache CVE-2024-38476 CGI internal redirect handler confusion'
         status_via_cgi="$(curl --fail --silent --show-error --get \
-            --data-urlencode 'return_to=/uploads/previews/3-supplier-label.gif' \
+            --data-urlencode 'return_to=/uploads/previews/3-supplier-label.preview' \
             --data-urlencode 'renderer_type=server-status' \
             "$BASE_URL/cgi-bin/supplier-label-preview.cgi")"
         printf '%s' "$status_via_cgi" | grep -Fq 'Apache Server Status'
 
         echo 'Checking fixed supplier preview backend does not preserve arbitrary handler metadata'
         safe_handler_response="$(curl --location --fail --silent --show-error --get \
-            --data-urlencode 'return_to=/uploads/previews/3-supplier-label.gif' \
+            --data-urlencode 'return_to=/uploads/previews/3-supplier-label.preview' \
             --data-urlencode 'renderer_type=server-status' \
             "$BASE_URL/cgi-bin/supplier-label-preview-safe.cgi")"
         if printf '%s' "$safe_handler_response" | grep -Fq 'Apache Server Status'; then
