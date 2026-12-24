@@ -467,4 +467,4 @@ SQL 研究必须继续固定 MariaDB 版本、PDO/MySQLi 调用方式、错误�
 
 ---
 
-本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Blind SQLi 和支持工单 Second-order SQLi 均已实现并通过专属 Docker CI。2026-12-24 当前代码头为 `df315da`；Docker CI push run `51522144256` 与 PR run `51522151368` 均通过，Workflow Lint run `51522151367` 通过。Build and publish lab images run `51522151452` 当时仍在运行，需单独确认其最终结果。PR #403 仍为 draft/open，尚未合并。下一步研究库存 UPDATE 上下文与是否存在真实可复现的 Error-based SQLi 场景。
+本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Blind SQLi 和支持工单 Second-order SQLi 均已实现并通过专属 Docker CI。2026-12-24 当前代码头为 `df315da`；Docker CI push run `51522144256` 与 PR run `51522151368` 均通过，Workflow Lint run `51522151367` 通过。Build and publish lab images run `51522151452` 已完成：镜像 Build 与容器启动/健康检查通过；PR 事件下 Registry 登录、Publish built image 与 release metadata 步骤被跳过，因此不代表已推送公开镜像。PR #403 仍为 draft/open，尚未合并。下一步研究库存 UPDATE 上下文与是否存在真实可复现的 Error-based SQLi 场景。
