@@ -124,12 +124,16 @@ jobs:
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y sshpass
-          docker cp labs/htb-mango/tests/jjs-read-root.js mango-smoke:/tmp/mango-jjs-read-root.js
+          ssh-keygen -q -t ed25519 -N "" -f /tmp/mango-root-e2e
+          docker cp labs/htb-mango/tests/jjs-authorize-root.js mango-smoke:/tmp/mango-jjs-authorize-root.js
+          docker cp /tmp/mango-root-e2e.pub mango-smoke:/tmp/mango-attacker.pub
           python3 -m py_compile labs/htb-mango/tests/player-path.py
           python3 labs/htb-mango/tests/player-path.py \
             --target http://127.0.0.1:18080 \
             --ssh-host 127.0.0.1 \
-            --ssh-port 18022
+            --ssh-port 18022 \
+            --root-key /tmp/mango-root-e2e
+          rm -f /tmp/mango-root-e2e /tmp/mango-root-e2e.pub
 
       - name: Dump target logs on failure
         if: failure()
