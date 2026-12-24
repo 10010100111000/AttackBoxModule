@@ -3945,7 +3945,7 @@ Negotiate 则是面向 SSPI 的安全支持提供程序（SSP）。当应用使�
 
 图 12-2：使用 LsaLogonUser 的本地身份验证过程
 
-由于 `LsaLogonUser` API 的参数较多，应用程序有时会改用 Win32 `LogonUserW`。后者接收用户名、域名或账户数据库名称、密码、登录类型和登录提供程序，并尝试在调用它的本地计算机上建立登录上下文。域名参数指定账户数据库，不表示 `LogonUserW` 会把用户登录到远程计算机；若要使用本地 SAM 验证，域名可指定为 `.`。两种 API 的选择机制不同：`LsaLogonUser` 要求调用者传入已经查询到的身份验证包标识符和该包专用的认证数据；`LogonUserW` 则由 `dwLogonProvider` 指定登录提供程序。
+由于 `LsaLogonUser` API 的参数较多，应用程序有时会改用 Win32 `LogonUserW`。后者接收用户名、域名或账户数据库名称、密码、登录类型和登录提供程序，并尝试在调用它的本地计算机上建立登录上下文。域名参数指定账户数据库，不表示 `LogonUserW` 会把用户登录到远程计算机；若要使用本地 SAM 验证，域名可指定为 `.`。密码参数以明文形式提供给 API，不代表密码必然以明文在网络上传输。两种 API 的选择机制不同：`LsaLogonUser` 要求调用者传入已经查询到的身份验证包标识符和该包专用的认证数据；`LogonUserW` 则由 `dwLogonProvider` 指定登录提供程序。
 
 `LogonUserW` 根据登录提供程序和账户类型进入相应的系统登录路径，再由 LSA 将认证请求交给身份验证包❶。本例使用由 MSV1_0.DLL 实现的 MSV1_0 身份验证包。这是本地账户登录流程，不需要因此假设一定发生了 NTLM 网络质询—响应交换。
 
@@ -3980,9 +3980,13 @@ Negotiate 则是面向 SSPI 的安全支持提供程序（SSP）。当应用使�
 
 图 12-3：使用 LsaLogonUser 的域身份验证过程
 
-本节所示的 Winlogon 域交互式登录路径中，Winlogon 将认证数据交给 LSA 的 `LsaLogonUser`，并指定 MSV1_0 身份验证包及其 `MSV1_0_INTERACTIVE_LOGON` 输入结构❶。`LsaLogonUser` 本身不会自动挑选 Negotiate；调用者必须明确指定身份验证包标识符。
+本节所示的传统用户名/密码 Winlogon 域交互式登录路径中，Winlogon 将认证数据交给 LSA 的 `LsaLogonUser`，并指定 MSV1_0 身份验证包及其 `MSV1_0_INTERACTIVE_LOGON` 输入结构❶。智能卡、Windows Hello 等其他登录凭据可以进入不同的身份验证路径，不能据此推断所有交互式登录都使用 MSV1_0。`LsaLogonUser` 本身不会自动挑选 Negotiate；调用者必须明确指定身份验证包标识符。
 
 这里讨论的是 MSV1_0 的域传递身份验证路径：本机 MSV1_0 通过 Netlogon 安全通道联系域控制器上的 MSV1_0，由域控制器验证域账户。它不是 NTLM 网络登录时在客户端与目标服务器之间执行的质询—响应流程。若应用程序改用 Win32 `LogonUserW`，则由 `dwLogonProvider` 决定提供程序：`LOGON32_PROVIDER_DEFAULT` 通常使用 Negotiate；`LOGON32_PROVIDER_WINNT50` 使用 Negotiate；`LOGON32_PROVIDER_WINNT40` 使用 NTLM。`DEFAULT` 在域名为 NULL 且用户名不是 UPN 格式时会回退到 NTLM。这里的登录提供程序选择与 `LsaLogonUser` 的 `AuthenticationPackage` 参数不是同一概念。
+
+![LogonUserW 与 LsaLogonUser 的选择边界](./image/diagrams/logonuser-provider-vs-package.svg)
+
+*补充示意图：`LsaLogonUser` 要求调用者明确指定身份验证包；`LogonUserW` 则接收登录提供程序，由系统按提供程序和账户信息选择相应认证路径。*
 
 Kerberos 交互式登录则可以直接指定 Kerberos 身份验证包，并提供 `KERB_INTERACTIVE_LOGON` 等对应输入结构。它与 MSV1_0 通过 Netlogon 执行的域传递身份验证是不同的路径。Kerberos 的完整交互过程将在第 14 章介绍。
 
@@ -4002,7 +4006,7 @@ Windows 还支持云身份验证，例如 Microsoft 账户和 Microsoft Entra ID
 
 为支持离线登录，Windows 可以根据本机安全策略保存此前成功域交互式登录的缓存验证信息。域控制器不可达且满足缓存登录条件时，本机 MSV1_0 可以使用 LSA 中保存的缓存登录数据验证用户，而不必联系域控制器。缓存是否启用、保存哪些用户的信息以及保留数量取决于配置和实现；并非每次任意形式的域网络身份验证都会更新这一缓存。
 
-缓存域登录不是一次在线 KDC 认证，也不会因为本地缓存验证成功就签发新的 TGT。缓存数据是用于验证离线登录的本机验证材料，不等同于用户的明文密码、可直接用于网络认证的 NT 哈希或 Kerberos 票据。用户进入桌面后，如果要访问要求域身份验证的远程资源，仍需要适用的在线认证机制；域控制器恢复可达后，系统才可以按相应路径执行新的网络身份验证。缓存登录的数量由本机安全策略控制；默认情况下，Windows 通常保留最近若干次成功交互式域登录的缓存信息。参见 Microsoft 的 [Cached domain logon information](https://learn.microsoft.com/en-us/troubleshoot/windows-server/user-profiles-and-logon/cached-domain-logon-information)。
+缓存域登录不是一次在线 KDC 认证，也不会因为本地缓存验证成功就签发新的 TGT。缓存数据是用于验证离线登录的本机验证材料，不等同于用户的明文密码、可直接用于网络认证的 NT 哈希或 Kerberos 票据。用户进入桌面后，如果要访问要求域身份验证的远程资源，仍需要适用的在线认证机制；域控制器恢复可达后，系统才可以按相应路径执行新的网络身份验证。缓存登录的数量由本机安全策略控制，对应 `HKLM\Software\Microsoft\Windows NT\CurrentVersion\Winlogon\CachedLogonsCount`。Microsoft 文档列出的有效范围为 0–50；大多数 Windows 版本默认缓存最近 10 次成功登录（Windows Server 2008 是例外）。将其设为 0 会关闭缓存登录。域控制器不可用时，缓存登录的用户不能访问要求域控制器验证身份的网络资源，但仍可访问不要求域验证的资源。参见 Microsoft 的 [Cached domain logon information](https://learn.microsoft.com/en-us/troubleshoot/windows-server/user-profiles-and-logon/cached-domain-logon-information)。
 
 上一章提到，这些缓存凭据保存在 SECURITY 注册表配置单元中。本书不再深入讨论其内部存储方式，因为该实现可能会随着 Windows 版本变化。
 
@@ -4193,7 +4197,7 @@ LogonId           UserName         LogonType SessionId
 
 不要直接在命令行中输入密码。这里使用 `Read-Host` 的 `AsSecureString` 参数，将密码读取为安全字符串。
 
-然后调用 `Get-NtToken`，指定用户名、域名和密码。本例将域设置为本地计算机名，表示使用本机 SAM 中的账户进行身份验证。未指定 `-LogonProvider` 时，cmdlet 使用 `LOGON32_PROVIDER_DEFAULT`；这通常表示 Negotiate，但若域名为 NULL 且用户名不是 UPN 格式，则会使用 NTLM。可以指定不同的登录类型；这里选择 `Network`，因为 Win32 `LogonUserW` 会返回模拟令牌，适合演示身份验证与令牌检查，而不要求创建交互式桌面进程。是否允许这次登录，取决于被验证的账户在本机是否获授 `SeNetworkLogonRight`（从网络访问此计算机）。如果同一账户也适用 `SeDenyNetworkLogonRight`，拒绝优先。这里检查的是被验证账户的登录权利，不是调用者令牌中的特权。其他登录类型适用各自的登录权利及策略。参见 Microsoft 的 [LogonUserW](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-logonuserw) 和[网络登录拒绝策略](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/deny-access-to-this-computer-from-the-network)。
+然后调用 `Get-NtToken`，指定用户名、域名和密码。本例将域设置为本地计算机名，表示使用本机 SAM 中的账户进行身份验证。未指定 `-LogonProvider` 时，cmdlet 使用 `LOGON32_PROVIDER_DEFAULT`；这通常表示 Negotiate，但若域名为 NULL 且用户名不是 UPN 格式，则会使用 NTLM。可以指定不同的登录类型；这里选择 `Network`，因为 Win32 `LogonUserW` 对该登录类型返回模拟令牌，适合演示身份验证与令牌检查，而不要求创建交互式桌面进程。`LogonUserW` 对其他常见登录类型通常返回主令牌；`Network` 是明确的例外。是否允许这次登录，取决于被验证的账户在本机是否获授 `SeNetworkLogonRight`（从网络访问此计算机）。如果同一账户也适用 `SeDenyNetworkLogonRight`，拒绝优先。这里检查的是被验证账户的登录权利，不是调用者令牌中的特权。其他登录类型适用各自的登录权利及策略。参见 Microsoft 的 [LogonUserW](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-logonuserw) 和[网络登录拒绝策略](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/deny-access-to-this-computer-from-the-network)。
 
 > **注意**
 >
@@ -4209,7 +4213,7 @@ LogonId           UserName         LogonType SessionId
 | Batch | 主令牌 | 用于计划任务等批处理登录；通常由任务计划程序管理所需凭据。 |
 | Service | 主令牌 | 由服务控制管理器（SCM）用于启动服务进程；受服务登录权利和服务配置约束。 |
 | Network | 模拟令牌 | 用于访问本机网络服务；通常不向目标计算机提供可供再次向外认证的可重用用户凭据。 |
-| NetworkCleartext | 通常为模拟令牌 | 认证包接收可用于后续认证的凭据形式；“Cleartext”描述凭据交给认证包的形式，不表示密码必然以明文在网络上传输。 |
+| NetworkCleartext | 主令牌 | 认证包保留可用于后续认证的用户名和密码；“Cleartext”描述凭据交给认证包的形式，不表示密码必然以明文在网络上传输。 |
 | NewCredentials | 主令牌 | 复制当前本地身份上下文，但为后续出站网络连接指定另一组凭据；`LogonUserW` 仅允许与 `LOGON32_PROVIDER_WINNT50` 配合使用，且不支持 gMSA。 |
 | RemoteInteractive | 主令牌 | 用于远程桌面等远程交互式登录；建立独立的登录/桌面上下文。 |
 | Unlock | 使用现有登录上下文 | 用于解锁已存在的工作站会话，不应理解为每次解锁都创建一个全新的用户登录会话。 |
@@ -4440,7 +4444,7 @@ PS> Remove-LocalUser $user
 
 接下来，我们为用户分配`SeDebugPrivilege`特权❸。这是一个可赋予进程强大调试能力的管理特权。UAC 的令牌筛选并不只看账户是否属于 *Administrators* 组；某些被视为管理等效的特权也会触发交互式登录的令牌筛选。因此，即使本例中的 *Test* 用户属于普通 *BUILTIN\\Users* 组，加入`SeDebugPrivilege`后，交互式登录仍可能产生完整与筛选两种令牌。当我们再次进行交互式身份验证时，发现`SeDebugPrivilege`已从当前筛选令牌中移除❹，且`ElevationType`显示为`Limited`。
 
-然而，我们可以改用网络身份验证❺。本例展示的 `Network` 登录不会走相同的交互式 UAC 令牌拆分路径，因此该特权会保留在返回的令牌中❻，`ElevationType`显示为`Default`。这不表示网络登录绕过所有安全检查：它仍受网络登录权利、拒绝登录权利及其他适用策略约束；此外，远程网络登录还可能受到本地账户远程 UAC 限制。
+然而，我们可以改用网络身份验证❺。本例展示的 `Network` 登录不会走相同的交互式 UAC 令牌拆分路径，因此该特权会保留在返回的令牌中❻，`ElevationType`显示为`Default`。这不表示网络登录绕过所有安全检查：它仍受网络登录权利、拒绝登录权利及其他适用策略约束；此外，远程网络登录还可能受到本地账户远程 UAC 限制。`LogonUserW` 本身通常不要求调用者拥有 `SeTcbPrivilege`；Microsoft 文档列出的例外是 Passport 账户登录。
 
 接下来观察允许和拒绝同时适用的情况。该用户仍通过 `BUILTIN\Users` 组获得 `SeInteractiveLogonRight`。本例不修改组成员或其允许设置，而是给这个用户的 SID 单独分配 `SeDenyInteractiveLogonRight`❼。按 [Microsoft 的本地登录策略](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/deny-log-on-locally)，拒绝优先，所以再次尝试本地交互式登录时返回错误❽。这并不表示密码错误。
 
