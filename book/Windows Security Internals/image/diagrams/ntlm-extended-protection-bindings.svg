@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1800" height="790" viewBox="0 0 1800 790" role="img" aria-labelledby="title desc">
   <title id="title">NTLM Extended Protection service binding and channel binding</title>
-  <desc id="desc">Extended Protection for Authentication has two distinct binding mechanisms. Service binding carries an SPN in the MsvAvTargetName AV pair and requires server-side SPN validation. Channel binding carries an MD5 hash of GSS channel bindings derived from the TLS channel in MsvAvChannelBindings. Server policy determines which bindings are required.</desc>
+  <desc id="desc">Extended Protection for Authentication has two distinct binding mechanisms. Service binding carries an SPN in the MsvAvTargetName AV pair and requires server-side SPN validation. Channel binding carries an MD5 hash of GSS channel bindings derived from the TLS channel in MsvAvChannelBindings. NTLMSSP_SIGN protects SSPI context messages, while SMB signing protects SMB protocol messages; both are independent of EPA binding checks.</desc>
   <defs>
     <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#49627D"/></marker>
     <style>
@@ -62,5 +62,5 @@
   <rect class="green" x="50" y="645" width="1700" height="120" rx="8"/>
   <text class="body" x="75" y="682">核心区别：SPN 声明客户端要访问的服务端点；CBT 将认证绑定到当前 TLS 通道。字段可选，服务端必须按策略检查。</text>
   <text class="small" x="75" y="712">MsvAvChannelBindings 全零表示未提供 CBT；单独携带 MsvAvTargetName 也不等于服务器已验证该 SPN。</text>
-  <text class="small" x="75" y="742">SMB signing 是第三种独立的 SMB 消息保护，不属于 EPA 的服务绑定或通道绑定。</text>
+  <text class="small" x="75" y="742">NTLMSSP_SIGN 保护 SSPI 安全上下文消息；SMB signing 保护 SMB 数据包；两者均独立于 EPA。</text>
 </svg>
