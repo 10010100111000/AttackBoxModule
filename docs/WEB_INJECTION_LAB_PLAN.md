@@ -36,7 +36,7 @@
 
 已在 `labs/web-injection-teaching-lab/` 建立单容器应用骨架；当前代码状态以分支和对应 CI 为准。
 
-- 运行环境：PHP 7.4.33 + Apache 2.4 + ImageMagick，单个 Docker 镜像和容器。
+- 运行环境：PHP 7.4.33 + Apache 2.4 + ImageMagick，单个 Docker 镜像和容器；Apache 启用 `mod_rewrite`、`mod_cgi` 和 `mod_status`，CGI 后端脚本仍在同一容器内运行，不增加独立服务。
 - PHP 阶段数据：使用 `/var/lib/web-injection-lab/` 下的 JSON 种子数据；不启动数据库服务。进入 SQL 阶段时才把 MariaDB 加入同一容器。
 - 现有业务页面：商品目录/详情、优惠码、商品文档预览、帮助中心、商品管理、商品图片上传、邮件模板预览、供应商 XML 导入、员工目录和报表设置导入。
 - 已写入的 PHP 漏洞根因：优惠码松散比较、文档路径穿越、帮助页动态 PHP include、商品图片缩略图目标路径未进行 Shell 转义、Twig SSTI、XXE、XPath Injection、PHP Object Injection；Apache CVE-2024-38475 文件系统路径映射、CVE-2024-38474 编码问号 Handler 混淆、CVE-2024-38476 CGI 内部重定向 Handler 混淆。
@@ -264,7 +264,7 @@ Apache 不单独建立网站或容器；它作为现有商城的 HTTP 处理层�
 
 - 真实案例：CVE-2024-38476，Apache HTTP Server 2.4.0–2.4.59。
 - 业务落点：复用商品图片上传和原图预览；旧供应商标签网关由本地 CGI 脚本生成本地重定向。上传流程额外生成无 MIME 扩展名的 `.preview` 工件，避免目标文件扩展名的 MIME 映射覆盖 CGI 返回的 Content-Type。
-- 漏洞数据流：CGI 输出 `Location: /uploads/previews/<id>-supplier-label.preview` 与请求可控的 `Content-Type`。当状态为 200 且 Location 是本地路径时，`mod_cgi` 调用 `ap_internal_redirect_handler`；该函数把旧请求的 Content-Type 复制到新请求。由于目标扩展名没有 MIME 映射，Content-Type 保留并被用作 Handler。
+- 漏洞数据流：CGI 输出 `Location: /uploads/previews/<id>-supplier-label.preview` 与请求可控的 `Content-Type`。这里不依赖 CRLF/Header Injection；CGI 后端把一个不可信的 renderer 元数据值直接作为响应 Content-Type。状态为 200 且 Location 是本地路径时，`mod_cgi` 调用 `ap_internal_redirect_handler`；该函数把旧请求的 Content-Type 复制到新请求。由于目标扩展名没有 MIME 映射，Content-Type 保留并被用作 Handler。
 - 可观察影响：将 Content-Type 设为 `server-status`，可以从一个不受 `<Location /server-status>` 限制的上传预览 URI 调用状态处理器；直接访问 `/server-status?auto` 仍因 `Require local` 返回 403。将 Content-Type 设为 `application/x-httpd-php`，可执行预览工件内的无害 PHP 标记。
 - 应用侧对照：安全 CGI 版本不接受请求提供的 Content-Type，固定响应类型，并使用 302 客户端重定向，避免 Apache 在同一请求中进行内部 Handler 选择；CI 验证静态文件原始 PHP 源码仍在、执行标记不出现。
 - Apache 平台修复：2.4.60 的 `ap_invoke_handler` 只在 `AP_REQUEST_IS_TRUSTED_CT(r)` 为真时才将 Content-Type 当作 Handler；CGI 响应头经 `ap_set_content_type()` 标记为不可信。当前 CI 在 2.4.54 上复现漏洞并验证应用侧缓解；没有把应用侧缓解冒称为已测试 2.4.60 二进制补丁。
