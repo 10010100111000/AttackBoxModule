@@ -67,7 +67,7 @@ if [ -n "${SMOKE_IMAGE:-}" ]; then
             --form 'category=Accessories' \
             --form 'price=89.00' \
             --form 'description=Image processing security regression test' \
-            --form "image=@${SMOKE_IMAGE};filename=\$(touch\${IFS}\lab-command-injection-proof).png" \
+            --form "image=@${SMOKE_IMAGE};filename=\$(touch\${IFS}lab-command-injection-proof).png" \
             "$BASE_URL/admin/product-edit.php?id=1")"
         test "$injection_status" = "200"
         grep -Fq 'could not be processed' "$INJECTION_BODY"
