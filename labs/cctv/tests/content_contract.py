@@ -116,8 +116,9 @@ def main() -> None:
     require("groupadd --gid 2000 mark" in dockerfile and "useradd --uid 2000 --gid 2000" in dockerfile, "mark account ID")
     require("groupadd --gid 2001 sa_mark" in dockerfile and "useradd --uid 2001 --gid 2001" in dockerfile, "sa_mark account ID")
     require("groupadd --gid 2005 video-service" in dockerfile and "useradd --uid 2005 --gid 2005" in dockerfile, "video service account ID")
-    for path in ("COPY config/", "COPY scripts/", "COPY site/", "COPY flags/"):
+    for path in ("COPY config/", "COPY scripts/", "COPY flags/"):
         require(path in dockerfile, f"Docker build context {path}")
+    require("COPY site/" not in dockerfile, "SecureVision is imported from the pinned upstream website source")
 
     seed_sql = read("labs/cctv/scripts/seed-zone-minder.sql")
     require("$2y$10$t5z8uIT.n9uCdHCNidcLf.39T1Ui9nrlCkdXrzJMnJgkTiAvRUM6m" in seed_sql, "original admin hash")
