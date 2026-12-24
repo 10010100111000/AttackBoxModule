@@ -520,8 +520,20 @@ XML
 </purchaseOrder>
 XML
     xxe_response="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
-        --form "xml_file=@$XML_FILE;type=application/xml" "$BASE_URL/admin/import-order.php")"
+        --form "xml_file=@$XML_FILE;type=application/xml" \
+        --form 'parser_mode=legacy' "$BASE_URL/admin/import-order.php")"
     printf '%s' "$xxe_response" | grep -Fq 'Tier A wholesale cost: $18.40 per unit.'
+
+    echo 'Checking restricted XML mode rejects local external entities'
+    safe_file_status="$(curl --silent --show-error --output "$INJECTION_BODY" --write-out '%{http_code}' \
+        --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
+        --form "xml_file=@$XML_FILE;type=application/xml" \
+        --form 'parser_mode=safe' "$BASE_URL/admin/import-order.php")"
+    test "$safe_file_status" = "400"
+    if grep -Fq 'Tier A wholesale cost: $18.40 per unit.' "$INJECTION_BODY"; then
+        echo 'Restricted XML mode unexpectedly expanded a local external entity.' >&2
+        exit 1
+    fi
 
     echo 'Checking loopback OOB XXE callback through an external DTD'
     docker exec "$CONTAINER_NAME" sh -c "printf 'OOB_XXE_MARKER' > /tmp/xxe-proof.txt && rm -f /tmp/web-injection-xxe-callback.log"
@@ -545,6 +557,19 @@ XML
         sleep 1
     done
     docker exec "$CONTAINER_NAME" grep -Fq 'OOB_XXE_MARKER' /tmp/web-injection-xxe-callback.log
+
+    echo 'Checking restricted XML mode blocks the external DTD callback'
+    docker exec "$CONTAINER_NAME" rm -f /tmp/web-injection-xxe-callback.log
+    safe_oob_status="$(curl --silent --show-error --output "$INJECTION_BODY" --write-out '%{http_code}' \
+        --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
+        --form "xml_file=@$XML_FILE;type=application/xml" \
+        --form 'parser_mode=safe' "$BASE_URL/admin/import-order.php")"
+    test "$safe_oob_status" = "400"
+    if docker exec "$CONTAINER_NAME" test -e /tmp/web-injection-xxe-callback.log; then
+        echo 'Restricted XML mode unexpectedly triggered an external DTD callback.' >&2
+        exit 1
+    fi
+
     external_callback_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
         "$BASE_URL/internal/xxe-callback.php?data=EXTERNAL_PROBE")"
     test "$external_callback_status" = "403"

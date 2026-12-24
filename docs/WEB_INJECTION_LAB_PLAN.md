@@ -116,7 +116,7 @@ Smoke Test 已验证：
 - Loopback OOB XXE：外部 DTD 从 `http://127.0.0.1/internal/xxe.dtd` 加载；DTD 读取 `/tmp/xxe-proof.txt`，再向本地回调端点发送独立 HTTP 请求。回调只允许 loopback，外部直连返回 403。
 - 这证明的是容器内部 HTTP 回连路径，不宣称外网 DNS/HTTP OOB；保留单容器，不新增服务进程或容器。
 **配置依据：** 导入器显式启用 `LIBXML_NOENT` 与 `LIBXML_DTDLOAD`，不设置 `LIBXML_NONET`，因此允许外部 DTD 网络请求。内部 DTD 和回调端点由 Apache `<Location "/internal/"> Require local` 限制为本机访问。
-**修复对照：** 生产式实现应关闭实体替换/外部 DTD，或启用 `LIBXML_NONET` 并使用安全解析选项；本 Lab 的易受攻击配置仅用于隔离教学。
+**安全对照：** 同一导入页增加 Restricted XML Import：关闭 `resolveExternals` / `substituteEntities`，只使用 `LIBXML_NONET`；Smoke 验证本地文件实体被拒绝，外部 DTD 不产生 loopback 回调。Legacy 与 Restricted 两种模式复用同一订单业务和页面，不新增演示端点。
 ### PHP-06 — 员工目录 / XML 数据搜索
 **真实业务功能：** 员工或供应商目录以 XML 保存，用户通过姓名、部门或编号查询。
 **技术底座：** PHP DOMDocument + DOMXPath。

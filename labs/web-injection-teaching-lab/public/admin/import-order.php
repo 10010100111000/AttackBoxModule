@@ -21,8 +21,12 @@ XML;
 $xml = $defaultXml;
 $error = '';
 $order = null;
+$parserMode = 'legacy';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $parserMode = isset($_POST['parser_mode']) && is_string($_POST['parser_mode']) && $_POST['parser_mode'] === 'safe'
+        ? 'safe'
+        : 'legacy';
     $xml = isset($_POST['xml']) && is_string($_POST['xml']) ? $_POST['xml'] : '';
 
     if (isset($_FILES['xml_file']) && $_FILES['xml_file']['error'] !== UPLOAD_ERR_NO_FILE) {
@@ -47,10 +51,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($error === '') {
         $previousErrorMode = libxml_use_internal_errors(true);
         $document = new DOMDocument('1.0', 'UTF-8');
-        $document->resolveExternals = true;
-        $document->substituteEntities = true;
-
-        $loaded = $document->loadXML($xml, LIBXML_NOENT | LIBXML_DTDLOAD);
+        if ($parserMode === 'safe') {
+            // Safe comparison: do not load external subsets or substitute entities.
+            $document->resolveExternals = false;
+            $document->substituteEntities = false;
+            $loaded = $document->loadXML($xml, LIBXML_NONET);
+        } else {
+            // Legacy importer intentionally resolves external entities for the XXE exercise.
+            $document->resolveExternals = true;
+            $document->substituteEntities = true;
+            $loaded = $document->loadXML($xml, LIBXML_NOENT | LIBXML_DTDLOAD);
+        }
 
         if (!$loaded) {
             $error = 'The supplier order could not be parsed. Check the XML structure.';
@@ -103,9 +114,11 @@ lab_render_header('Supplier Order Import');
                     </div>
                     <label class="form-label" for="xml">Purchase order XML</label>
                     <textarea class="form-control font-monospace" id="xml" name="xml" rows="18"><?= lab_e($xml) ?></textarea>
-                    <div class="mt-3">
-                        <button class="btn btn-primary" type="submit">Import order</button>
+                    <div class="mt-3 d-flex flex-wrap gap-2">
+                        <button class="btn btn-primary" type="submit" name="parser_mode" value="legacy">Legacy XML import</button>
+                        <button class="btn btn-outline-primary" type="submit" name="parser_mode" value="safe">Restricted XML import</button>
                     </div>
+                    <p class="form-hint mt-2 mb-0">Legacy mode loads external DTDs and expands entities. Restricted mode disables external resolution and network access.</p>
                 </form>
             </div>
         </div>
