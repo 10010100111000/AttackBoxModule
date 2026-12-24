@@ -3150,16 +3150,16 @@
       ],
       "validated_skills": [],
       "implemented_skills": [],
-      "lab_ci_status": "unverified",
+      "lab_ci_status": "partial",
       "evidence": "https://0xdf.gitlab.io/2022/05/21/htb-pandora.html",
-      "note": "HTB Pandora; upstream Pandora FMS 7.0NG.742 Console/Server locked. Two original Web RCE routes are retained: non-admin Matt Session -> CVE-2020-13851 Events RCE; and CVE-2021-32099 forged administrator Session -> CVE-2020-7935 File Manager PHP upload. CI #191 attempt 2 passed foundation smoke and the full Matt Events -> SSH -> User -> SUID PATH -> Root chain. Browser acceptance stopped at an over-broad default-login assertion; this assertion is fixed. CI #192 was blocked before build by a truncated SourceForge archive transfer (curl exit 18). Dockerfile now selects a preferred SourceForge mirror and resumes downloads with SHA-256 verification; CI #193 pending. File Manager browser route and full dual-route acceptance remain pending.",
+      "note": "HTB Pandora; upstream Pandora FMS 7.0NG.742 Console/Server locked. Two original Web RCE routes retained: non-admin Matt Operator Write Session -> CVE-2020-13851 Events RCE; and CVE-2021-32099 forged admin Session -> CVE-2020-7935 File Manager PHP upload. CI #191 attempt 2 and CI #193 both passed image build/foundation smoke and the full Matt Events -> SSH -> User -> SUID PATH -> Root route. CI #193 also verified the SourceForge mirror/resume download fix and SHA-256 checks. Its browser test stopped at Playwright click timeout caused by an animated login button; submit now uses form.requestSubmit() and CI #194 is queued. Admin SQLi/File Manager route remains unverified.",
       "variant_profile": {
         "technology": "Planned: PHP 7.2.34, Apache 2.4.38 with mpm-itk, MySQL 5.7.42, Pandora FMS 7.0NG.742, OpenSSH and Net-SNMP on one Debian 10 target.",
         "initial_discovery": "Map panda.ttp to the target. The public site and SNMP/SSH are discoverable from the initial host; the Pandora FMS console at pandora.panda.ttp is loopback-only and must be discovered after the SSH foothold.",
         "key_constraint_or_mechanism": "CVE-2021-32099 session SQLi with two original follow-on routes: CVE-2020-13851 Events command execution from the existing non-admin Matt session (profile 2 / Operator Write: EW granted, PM denied), or forged administrator session followed by CVE-2020-7935 File Manager PHP upload. Both execute as Matt under loopback-only Apache mpm-itk; the ordinary SSH session is required for SUID PATH hijack.",
         "attack_path": "SNMP process table -> Daniel SSH -> loopback Console -> CVE-2021-32099 SQLi -> [existing Matt session -> CVE-2020-13851 Events RCE OR forged admin session -> CVE-2020-7935 File Manager upload] -> Matt Web execution -> normal Matt SSH -> SUID pandora_backup PATH hijack -> Root.",
         "incremental_learning_value": "A monitoring-platform scenario with two independent routes from session SQLi to the same Matt Web execution identity: role-limited Events command execution and administrator-only File Manager upload. Both expose the distinction between Apache mpm-itk execution and a normal SSH session before the SUID PATH escalation.",
-        "confidence": "Events RCE, Matt SSH, User Flag, SUID PATH and Root Flag passed in CI #191 attempt 2. Browser-based administrator Session forgery and File Manager upload remain unverified; CI #193 is validating the revised SourceForge download strategy before that route can run."
+        "confidence": "Matt Events RCE, Matt SSH, User Flag, SUID PATH and Root Flag passed in CI #191 attempt 2 and CI #193. SourceForge archive download fix passed in CI #193. Browser administrator Session forgery and File Manager upload remain unverified; CI #194 tests the animation-safe form submission."
       },
       "skill_mapping_stage": "source_locked_implementation_in_progress",
       "e2e_ci_status": "pending",
