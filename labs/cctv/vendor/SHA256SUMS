@@ -10,7 +10,7 @@ ad3c4e145481ed2ab3699fdc996afa25118b087849a5e06de53c8cac40122425  ./manifest.jso
 450d1172bf6708cbd630eada115ccfc33453227e16750369113d1dfe34f876d8  ./packages/mediamtx_v1.12.3_linux_amd64.tar.gz
 1097985e21ec2ffe2012cbe521811b8488a252215c4e077592cb901e71752caa  ./packages/mediamtx_v1.12.3_linux_amd64.tar.gz.sha256sum
 c99cdf5ff06361092187e3ad7868ef0240d80a8e0638a89f9e3a0581566034cd  ./packages/motion_4.7.1-1_amd64.deb
-8bf28408804ed508ab4ae3c96c0a097a85c867cf891ef5fc372fa29e267e7a48  ./packages/zoneminder-1.37.63-ubuntu2404-rootfs.tar.gz
+abdc69ccd255975082fa7cdd4f8a5d4e6ee25c3846b9a35b9e373f7228d42a15  ./packages/zoneminder-1.37.63-ubuntu2404-rootfs.tar.gz
 e0e10f659fec3dd9b7b78a1a9fa6a52014267c83e247e7005915bedb13ae3fd9  ./python-requirements.lock
 6d49734aed1d595b2c065d012174df8c83964692f26fc461702281634dd7555b  ./python-wheels/babel-2.19.0-py3-none-any.whl
 a431015e3ceb770c82c8742c43ab0371045576f36931ed9701698602d20dd974  ./python-wheels/boto3-1.45.8-py3-none-any.whl
@@ -18,7 +18,7 @@ a431015e3ceb770c82c8742c43ab0371045576f36931ed9701698602d20dd974  ./python-wheel
 85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67  ./python-wheels/jinja2-3.1.6-py3-none-any.whl
 a5663118de4908c91729bea0acadca56526eb2698e83de10cd116ae0f4e97c64  ./python-wheels/jmespath-1.1.0-py3-none-any.whl
 8e124f974786f831d6043728e38296969d3579db8896fe004682f5758e613581  ./python-wheels/markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
-19f947ae92cc0dfac322ba0fa69c97ff117ef25b6d54f7a46c106a9fbf0257e6  ./python-wheels/motioneye-0.43.1b4-py3-none-any.whl
+517e23109ecfcfd7a363ad8d2258f12cf0657a1cc6c03174f8e0dd54135b63bd  ./python-wheels/motioneye-0.43.1b4-py3-none-any.whl
 42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca  ./python-wheels/pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
 3790624780082365f47549d032f3770eeb2b1e8bd1f7b2e02dace1afa361b4ed  ./python-wheels/pip-24.3.1-py3-none-any.whl
 ed56cb7089bf00729543d160e8195ec246f35d36ae9b740a2181e02df03c5607  ./python-wheels/pycurl-7.49.1-cp312-cp312-manylinux_2_28_x86_64.whl
@@ -29,8 +29,8 @@ ce74b49e8f7110f9bf04883b730f4765b774ef3ef28f722cce7c273d253aaf7d  ./python-wheel
 0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec  ./python-wheels/tzdata-2026.6-py2.py3-none-any.whl
 12e17a1ecf5a4b92c85b50e43c624b039033bf0ffadb98f77cd8e53fa57b0435  ./python-wheels/urllib3-2.8.1-py3-none-any.whl
 708e7481cc80179af0e556bbf0cc00b8444c7321e2700b8d8580231d13017248  ./python-wheels/wheel-0.45.1-py3-none-any.whl
-9389c31eb39b7049c05bc6554423b96d97b8f78ac0d5fe56a2ecff32f2aec5b1  ./sources/mediamtx-v1.12.3.tar.gz
-d277d066683e010e020a98ed27d3d9477d5dcdcc935c69f49d19a803a71e0c50  ./sources/motion-release-4.7.1.tar.gz
-afdc9b966b1e7410dcc447541093566074041678e2192dd6817a6c7db40b687b  ./sources/motioneye-0.43.1b4.tar.gz
-c0ac4ee755f2a89c5a71febb5de437a87fac9a08343ac11dd5f924c384d0453f  ./sources/zoneminder-1.37.63.tar.gz
+239da52f3d8710dbfdfd704b0c03f64855323befa489dc6df18423abfda793a8  ./sources/mediamtx-v1.12.3.tar.gz
+f7a941e871fe71b92f64be6ff5156291508028523588a700a0351b2886d263c4  ./sources/motion-release-4.7.1.tar.gz
+db5e792373f2cc6cc9458032c0af546203a9940f02012db68339844a56dfb15c  ./sources/motioneye-0.43.1b4.tar.gz
+dce63bc8eb174f6849dde6fd85ca3ed4e41a28bb76ce70f45ac17e1f56909bcd  ./sources/zoneminder-1.37.63.tar.gz
 2d001167e20f3a8c27c8eada9dc606b50c15eb3a5dfc3822d41da2234c058956  ./test-data/rockyou-10.txt
