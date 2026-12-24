@@ -1,0 +1,16 @@
+CCTV vendor bundle
+
+This directory contains pinned upstream source archives and prebuilt artifacts
+used to make the CCTV Lab independent of upstream GitHub availability.
+
+ZoneMinder is GPL-2.0-only. MotionEye is GPL-3.0-only. Motion is GPL-2.0-only.
+MediaMTX is MIT. Their corresponding upstream license/copyright files are
+preserved under licenses/.
+
+The SecureVision website template is intentionally not redistributed here:
+the pinned upstream repository did not expose a LICENSE file at the time of
+review. Its build-time dependency must be replaced with a first-party page or
+a separately licensed template before the Lab can claim a fully offline build.
+
+The RockYou-10 wordlist is test data from the pinned SecLists commit. Its
+content hash is checked independently from the application sources.

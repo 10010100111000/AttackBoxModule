@@ -1,0 +1,17 @@
+Jinja2==3.1.6
+MarkupSafe==3.0.4
+babel==2.19.0
+boto3==1.45.8
+botocore==1.45.8
+jmespath==1.1.0
+motioneye==0.43.1b4
+pillow==13.0.0
+pip==24.3.1
+pycurl==7.49.1
+python-dateutil==4.0.0
+s3transfer==0.19.5
+setuptools==75.6.0
+tornado==6.6.2
+tzdata==2026.6
+urllib3==2.8.1
+wheel==0.45.1
