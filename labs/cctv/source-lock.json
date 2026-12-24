@@ -342,17 +342,56 @@
       "rtsp_publisher_framerate": 5,
       "stream_port": 9081,
       "reason": "The seeded Motion camera is configured at the same frame rate as the synthetic RTSP publisher. CI captures a real MJPEG frame before triggering emulate_motion so the test cannot mistake a running Motion process for an initialized camera handler."
+    },
+    "securevision_site": {
+      "template_source": {
+        "repository": "evolvedgamerr/EYEFORTRESS-CCTV-WEBSITE",
+        "commit": "ca37e557719d93bc1fee4561259d29d6bd150a7b",
+        "source_page": "index.html",
+        "source_stylesheet": "css/style.css",
+        "source_theme": "css/colors/scheme-01.css",
+        "import_method": "Pinned shallow Git fetch during Docker image build; full css/, js/, images/, fonts/ and images_02/ directories are retained.",
+        "adapter": "labs/cctv/scripts/adapt-securevision-template.py"
+      },
+      "identity": {
+        "name": "SecureVision CCTV & Security Solutions",
+        "hostname": "cctv.ttp",
+        "email": "info@cctv.ttp",
+        "phone": "+1 (555) 555-4567",
+        "address": "603 Honey Pot Lane, Suite 125, Metropolis"
+      },
+      "navigation": {
+        "home": "#top",
+        "services": "#services",
+        "about": "#about",
+        "projects": "#projects",
+        "faq": "#faq",
+        "contact": "#contact",
+        "staff_login": "/zm/"
+      },
+      "theme": {
+        "upstream_layout": "retained",
+        "upstream_javascript_and_animation": "retained",
+        "upstream_images_and_icon_fonts": "retained",
+        "accent_color": "#FFD337"
+      },
+      "verification": {
+        "static_source_contract": "content_contract.py",
+        "runtime_asset_checks": "tests/smoke.sh",
+        "browser_visual_review": "pending",
+        "player_attack_chain_e2e": "not part of this frontend integration step"
+      }
     }
   },
   "unresolved_before_g35": [
     "Confirm exact Ubuntu 24.04 package revisions for Apache and OpenSSH; public evidence establishes version families but not every package revision.",
     "Confirm the ZoneMinder 1.37.63 upstream build, database bootstrap, default admin:admin login and SQL injection on a clean Ubuntu 24.04 image.",
-    "Confirm the SecureVision landing page and ZoneMinder normal monitoring workflows in a fresh instance.",
     "Confirm the MotionEye camera is backed by the local MediaMTX RTSP publisher and the live feed and Motion MJPEG stream work.",
     "Confirm tcpdump as mark captures the live plaintext TCP/5000 exchange on loopback and that mark cannot read the protocol password from process metadata or bootstrap files.",
     "Confirm the original Motion control interface on 127.0.0.1:7999 exposes advanced configuration and its unintended path reaches root.",
     "Confirm the world-readable motion.conf contains the SHA-1 digest of the sa_mark password and that digest login works as motionEye admin.",
     "Confirm the orphan Event_Data row (EventId=999999) is not visible in the classic UI or API and remains retrievable through the authenticated ZoneMinder SQL injection.",
-    "Map each original service, route, user, permission, data object and exploit precondition to implementation and a real verification."
+    "Map each original service, route, user, permission, data object and exploit precondition to implementation and a real verification.",
+    "Review the imported SecureVision page in a browser at desktop and mobile widths; confirm that all upstream CSS, images, fonts, animation scripts and internal section links render correctly."
   ]
 }
