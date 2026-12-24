@@ -50,6 +50,15 @@ jobs:
           python3 labs/topology/tests/site_content.py
           for script in labs/topology/scripts/*.sh; do bash -n "$script"; done
 
+      - name: Inspect pinned Ubuntu base package state
+        run: |
+          docker run --rm ubuntu:20.04@sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214 sh -ec '
+            dpkg-query -W -f="\${Package}=\${Version}\\n" perl-base perl ca-certificates 2>/dev/null || true
+            printf "source files: "
+            find /etc/apt/sources.list.d -maxdepth 1 -type f -printf "%f " 2>/dev/null || true
+            printf "\\n"
+          '
+
       - name: Build target image
         run: docker build --pull --progress=plain -t topology:smoke ./labs/topology
 
