@@ -9,11 +9,11 @@
 
 ## Overall coverage
 
-- **94** Labs in the current catalog: **90 Web Labs** and **4 non-Web/service Labs**.
-- **87 / 90** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
+- **95** Labs in the current catalog: **91 Web Labs** and **4 non-Web/service Labs**.
+- **88 / 91** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **103 / 223** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **296** passing Lab-to-skill mappings across those 103 skills.
+- **298** passing Lab-to-skill mappings across those 103 skills.
 - **27 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
@@ -24,10 +24,10 @@
 |---|---:|---|
 | SQL injection (`sqli`) | 12 / 15 | `cat`、`cronos`、`gavel`、`goodgames`、`health`、`intense`、`magic`、`metatwo`、`pc`、`pebbles`、`shared`、`soccer`、`socket-agile`、`trick`、`union`、`usage`、`validation`、`yummy`、`zipping` |
 | Authentication vulnerabilities (`auth_session`) | 6 / 11 | `base`、`devvortex`、`environment`、`facts`、`horizontall`、`htb-cozyhosting`、`intense`、`nocturnal`、`previous`、`previse`、`race`、`shoppy`、`socket-agile`、`soulmate`、`timing` |
-| Path traversal (`file_read`) | 8 / 9 | `alert`、`broscience`、`caption`、`code`、`forge`、`friendzone`、`guardian`、`imagery`、`inject`、`intense`、`overgraph`、`pilgrimage`、`pollution`、`previous`、`socket-agile`、`timing`、`titanic`、`trick`、`updown`、`variatype`、`yummy`、`zipping` |
+| Path traversal (`file_read`) | 8 / 9 | `alert`、`broscience`、`caption`、`code`、`forge`、`friendzone`、`guardian`、`heal`、`imagery`、`inject`、`intense`、`overgraph`、`pilgrimage`、`pollution`、`previous`、`socket-agile`、`timing`、`titanic`、`trick`、`updown`、`variatype`、`yummy`、`zipping` |
 | OS command injection (`command_injection`) | 5 / 7 | `broscience`、`caption`、`cronos`、`crossfit`、`down`、`environment`、`horizontall`、`htb-cozyhosting`、`htb-headless`、`imagery`、`inject`、`magic`、`mailroom`、`networked`、`nocturnal`、`oouch`、`openadmin`、`photobomb`、`postman`、`precious`、`previse`、`sau`、`shocker`、`union`、`variatype` |
 | Business logic vulnerabilities (`business_logic`) | 2 / 6 | `delivery`、`timing` |
-| Information disclosure (`information_disclosure`) | 5 / 7 | `artificial`、`boardlight`、`broscience`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`crossfit`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`forgot`、`friendzone`、`greenhorn`、`guardian`、`hacknet`、`health`、`horizontall`、`htb-cozyhosting`、`htb-time`、`linkvortex`、`magic`、`mailroom`、`metatwo`、`networked`、`nocturnal`、`oouch`、`outbound`、`pc`、`perfection`、`pilgrimage`、`postman`、`previse`、`principal`、`race`、`shared`、`shoppy`、`socket-agile`、`soulmate`、`stocker`、`timing`、`titanic`、`variatype` |
+| Information disclosure (`information_disclosure`) | 5 / 7 | `artificial`、`boardlight`、`broscience`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`crossfit`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`forgot`、`friendzone`、`greenhorn`、`guardian`、`hacknet`、`heal`、`health`、`horizontall`、`htb-cozyhosting`、`htb-time`、`linkvortex`、`magic`、`mailroom`、`metatwo`、`networked`、`nocturnal`、`oouch`、`outbound`、`pc`、`perfection`、`pilgrimage`、`postman`、`previse`、`principal`、`race`、`shared`、`shoppy`、`socket-agile`、`soulmate`、`stocker`、`timing`、`titanic`、`variatype` |
 | Access control (`idor`) | 4 / 7 | `cap`、`era`、`facts`、`guardian`、`ledger`、`nocturnal`、`socket-agile` |
 | File upload vulnerabilities (`file_upload`) | 6 / 8 | `base`、`environment`、`greenhorn`、`magic`、`networked`、`nibbles`、`soccer`、`soulmate`、`updown`、`usage`、`variatype`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
@@ -97,6 +97,7 @@
 | **greenhorn** | file_upload, information_disclosure, cms_vulnerability | A focused Web-only progression covering source/config disclosure, password-hash recovery, authenticated arbitrary file upload, and server-side PHP execution. | `file_upload.unrestricted-upload`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **guardian** | idor, information_disclosure, xss, csrf, file_read, service_pivot | A complete Web-to-Linux progression across business-object authorization, source and credential disclosure, offline password recovery, real browser session theft, same-site CSRF, PHP include abuse, SSH authentication and two distinct Linux privilege boundaries. All seven exact Flags are retrieved by one independent non-root player. | `idor.direct-object-access`<br>`information_disclosure.chain-credential`<br>`xss.stored`<br>`csrf.xss-combination`<br>`file_read.wrapper-abuse`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
 | **hacknet** | ssti, deserialization, cache_poisoning, information_disclosure, service_pivot | 同一社交网络应用串联模板注入、缓存反序列化、密钥口令恢复与历史数据库快照取证 | `ssti.code-execution`<br>`deserialization.unsafe-parse`<br>`information_disclosure.backup-files` | — | E2E 通过 |
+| **heal** | file_read, information_disclosure | 同一主机上的简历应用、调查管理和本地维护服务形成真实跨应用身份链；从 Web 文件访问边界与凭据恢复，推进到 SSH 初始访问和 Consul Agent 权限边界。三阶段共用单容器，但各 Challenge 可从全新状态独立起步。 | `file_read.path-traversal`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **health** | ssrf, sqli, information_disclosure, service_pivot | 将 SSRF 与真实内部 Git 服务 SQLi、凭据恢复及 Root 计划任务数据边界组合 | `ssrf.redirect-bypass`<br>`sqli.union`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **horizontall** | auth_session, cms_vulnerability, command_injection, deserialization, information_disclosure, service_pivot, api_testing | The two cumulative Challenges are independently assignable: Stage One stops after the Web-to-strapi User foothold; the Root Challenge starts from a fresh target and repeats the full chain through the loopback Laravel debug service and Ignition PHAR deserialization. Both boundaries are asserted by independent player-side E2E. | `auth_session.password-reset`<br>`command_injection.basic-rce`<br>`deserialization.dependency-gadget`<br>`information_disclosure.verbose-errors`<br>`api_testing.api-recon` | — | E2E 通过 |
 | **htb-cozyhosting** | auth_session, command_injection, information_disclosure | 把真实 Spring Session 会话劫持、过滤上下文中的 Bash 命令注入、JAR 配置与数据库凭据分析、bcrypt 离线恢复、SSH 凭据复用和 sudo ProxyCommand 本地执行边界串成一条累计路径；不是单纯的 Spring Actuator 信息枚举或泛化命令注入。 | `auth_session.session-hijacking`<br>`command_injection.basic-rce`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | E2E 通过 |

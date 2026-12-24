@@ -1,0 +1,10 @@
+{
+  "lab": "heal",
+  "version": "0.1.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "web": "TTP{m7q2v5k3n6x4p2ra}",
+    "user": "TTP{c4n7p2w5r6x3m7qa}",
+    "root": "TTP{z6h3k5m2v7q4p6bc}"
+  }
+}

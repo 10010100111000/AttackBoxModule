@@ -1,0 +1,28 @@
+name: Heal Challenge content validation
+
+on:
+  push:
+    branches: [main, lab/htb-heal]
+    paths:
+      - challenges/heal-*/**
+      - labs/heal/flags/**
+      - scripts/generate_heal_release.py
+      - .github/workflows/heal-content.yml
+  pull_request:
+    paths:
+      - challenges/heal-*/**
+      - labs/heal/flags/**
+      - scripts/generate_heal_release.py
+      - .github/workflows/heal-content.yml
+
+permissions:
+  contents: read
+
+jobs:
+  content:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate cumulative Flags and Challenge content
+        run: |
+          python3 scripts/generate_heal_release.py --check

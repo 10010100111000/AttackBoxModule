@@ -9,22 +9,22 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **94 台 Lab**
+- **95 台 Lab**
 - **30 台统一 E2E 通过**
-- **57 台专用完整攻击链 CI 通过**
+- **58 台专用完整攻击链 CI 通过**
 - **6 台专用分段利用 E2E 通过**
 - **1 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：93 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：94 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、223 个细分技能**，以 Lab 为单位统计。
-- **87 / 90 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **88 / 91 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **4 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **103 / 223 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **296 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
+- **298 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -73,6 +73,7 @@
 | Goodgames | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46011059390) / [Catalog E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/49447397604) |
 | HackNet | [五阶段玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47416236959)、[业务 smoke](https://github.com/10010100111000/AttackBoxModule/actions/runs/47416214453) | 单目标 Django 模板注入、Mikey SSH、FileBasedCache pickle、Sandy、GPG 历史 SQL 快照与 Root 凭据复用；五枚 Flag 通过独立 Kali AttackBox 验证。母稿与两份累积 Challenge Writeup 已生成。 / [Catalog E2E evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/49444196065) |
 | Headless | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223) | 单靶机三道复用 Challenge、两枚版本化 Flag。真实 User-Agent blind XSS -> 持久 Chromium 管理员会话 -> Dashboard 命令注入 -> User Flag；sudo syscheck 相对路径执行 -> Root Flag。CI 客户端 UID 65534，不发布。镜像 325,828,215 bytes，运行内存 278.1 MiB，117 PIDs。只交付靶机镜像。 |
+| Heal | [完整外部玩家 Web → User → Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51515297560) | Rails 下载路径穿越 → SQLite bcrypt 凭据恢复 → LimeSurvey Authdb / MassAction 插件执行 → SSH ron → Consul 1.19.2 Agent Check.Args → SUID Bash Root。完整链与桌面 Chromium 正常业务验收通过；本次记录为分支验收证据，正式镜像仍待 main 发布。 |
 | Health | [完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47169948767)、[最终 PR-head E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47169934468) | 单容器 Debian 12 / PHP 8.3 / Laravel 13.17+ / MariaDB 10.11；真实 Gogs 0.5.5.1010 Beta。普通 Webhook CRUD、重定向 SSRF、Gogs SQLi、PBKDF2 凭据恢复、SSH User、Root cron 文件读取与 SSH Root 全链通过。三枚版本化 Flag、三个累积 Challenge；镜像 647,125,447 bytes，运行内存 130.2 MiB、33 PIDs；GHCR `health-latest` / `health-sha-b419b2fe010d` 已发布。 |
 | Imagery | [PR #201](https://github.com/10010100111000/AttackBoxModule/pull/201) / [三 Flag 完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016202) | E2E 通过 | 单容器 Flask/Chromium/ImageMagick/Charcol；存储型 XSS、管理员路径遍历、凭据恢复、crop 命令注入、mark 与 root cron 完整验证。镜像 341,700,394 bytes；运行 247.1 MiB / 131 PIDs。PR #201 已合并，GHCR 已发布 imagery-latest 与 imagery-sha-79cefe98485b（sha256:e88d31497403329e8839cac5e5f80a27404c2a387ac1ffb18d599dca8eb904e8）。Web Flag 为 TryToPwn 教学扩展；原始应用源码与 Charcol 二进制不可得，差异已披露。 |
 | Inject | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46286769401) | 单靶机、单 Web Challenge 完整 E2E 通过：真实 Java UrlResource 上传目录枚举与路径遍历 -> pom.xml 指纹识别 -> Spring Cloud Function Web 3.2.2 / CVE-2022-22963 -> /functionRouter SpEL RCE -> Web Flag 回调提取。镜像 110520594 bytes，运行内存 118.2 MiB，27 PIDs。只交付靶机镜像，测试客户端不发布；不包含 SSH、phil 或 Root 阶段。 |
