@@ -65,11 +65,14 @@ jobs:
           tar -xzf "$work/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz" -C "$work/extracted-fixed"
 
           report="$work/source-comparison.txt"
+          diffs="$work/diffs"
+          mkdir -p "$diffs"
           echo "Pinned upstream commit: $(git -C "$upstream" rev-parse HEAD)" > "$report"
           compare_file() {
             label="$1"
             package_file="$2"
             git_file="$3"
+            safe_label="$(printf '%s' "$label" | tr ' /' '__')"
             if [ ! -f "$package_file" ] || [ ! -f "$git_file" ]; then
               echo "MISSING $label package=$package_file git=$git_file" | tee -a "$report"
             elif cmp -s "$package_file" "$git_file"; then
@@ -77,6 +80,7 @@ jobs:
             else
               echo "DIFF $label" | tee -a "$report"
               sha256sum "$package_file" "$git_file" | tee -a "$report"
+              diff -u --label "git/$label" --label "package/$label" "$git_file" "$package_file" > "$diffs/$safe_label.patch" || true
             fi
           }
 
@@ -94,6 +98,17 @@ jobs:
           compare_file "Server Core.pm FIX_PERL2020" "$fixed/lib/PandoraFMS/Core.pm" "$upstream/pandora_server/lib/PandoraFMS/Core.pm"
 
           diff -qr "$standard" "$fixed" > "$work/server-package-diff.txt" || true
+          while IFS= read -r diff_line; do
+            case "$diff_line" in
+              Files*" differ")
+                pair="$(printf '%s\n' "$diff_line" | sed -E 's/^Files (.*) and (.*) differ$/\1 \2/')"
+                read -r left right <<< "$pair"
+                relative="$(basename "$left")"
+                safe_relative="$(printf '%s' "$relative" | tr '/ ' '__')"
+                diff -u --label "standard/$relative" --label "FIX_PERL2020/$relative" "$left" "$right" > "$diffs/server-$safe_relative.patch" || true
+                ;;
+            esac
+          done < "$work/server-package-diff.txt"
           echo "Server standard vs FIX_PERL2020 changed-file summary:"
           wc -l "$work/server-package-diff.txt"
           cat "$report"
@@ -106,5 +121,6 @@ jobs:
             ${{ runner.temp }}/pandora-official-packages/*.files.txt
             ${{ runner.temp }}/pandora-official-packages/source-comparison.txt
             ${{ runner.temp }}/pandora-official-packages/server-package-diff.txt
+            ${{ runner.temp }}/pandora-official-packages/diffs/*.patch
           if-no-files-found: error
           retention-days: 30
