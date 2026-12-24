@@ -65,8 +65,7 @@ RUN chown -R root:root /var/www/html \
   && chmod 0644 /opt/looney/source/* \
   && chmod 0755 /usr/local/bin/twomillion-entrypoint /usr/local/bin/twomillion-healthcheck \
   && nginx -t \
-  && php -l /var/www/html/index.php \
-  && php -l /var/www/html/health.php \
+  && find /var/www/html -type f -name '*.php' -print0 | xargs -0 -n1 php -l >/dev/null \
   && /usr/sbin/sshd -t \
   && test "$(ldd --version | head -n1 | awk '{print $NF}')" = "2.35" \
   && test "$(dpkg-query -W -f='${Version}' libc6)" = "2.35-0ubuntu3.3" \

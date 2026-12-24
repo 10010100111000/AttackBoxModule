@@ -45,8 +45,33 @@
       "id": "looney-tunables-poc",
       "repository": "leesh3288/CVE-2023-4911",
       "commit": "acf0d3a8bd4c437475a7c4c83f5790e53e8103cb",
-      "paths": ["exp.c", "gen_libc.py", "Makefile", "README.md"],
+      "paths": [
+        "exp.c",
+        "gen_libc.py",
+        "Makefile",
+        "README.md"
+      ],
       "use": "Container-local CVE-2023-4911 Root adaptation."
+    },
+    {
+      "id": "bootstrap-3.3.6",
+      "repository": "twbs/bootstrap",
+      "ref": "v3.3.6",
+      "paths": [
+        "dist/css/bootstrap.min.css",
+        "dist/fonts/glyphicons-halflings-regular.woff2"
+      ],
+      "use": "Bootstrap 3.3.6 CSS and its Glyphicon font used by the captured public HTML."
+    },
+    {
+      "id": "font-awesome-4.7.0",
+      "repository": "FortAwesome/Font-Awesome",
+      "ref": "v4.7.0",
+      "paths": [
+        "css/font-awesome.min.css",
+        "fonts/fontawesome-webfont.woff2"
+      ],
+      "use": "Font Awesome 4.7 CSS and WOFF2 font used by the captured public HTML."
     }
   ],
   "reconstruction_notes": [
