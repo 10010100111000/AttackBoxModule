@@ -7596,6 +7596,29 @@ SSPI 将应用程序与具体安全协议的实现分离。客户端可以调用
 
 *补充示意图：示意一般的 SSPI 令牌交换；应用负责传输，安全包决定所需消息和返回状态，协议轮数并不固定。*
 
+#### SSPI 句柄：凭据、上下文与访问令牌的生命周期
+
+SSPI 中几个名称相近的句柄，引用的是不同对象。理解它们的创建和释放顺序，比把它们统称为“认证句柄”更重要。
+
+| 对象 | 创建 / 获取方式 | 表示什么 | 释放方式 |
+| --- | --- | --- | --- |
+| `CredHandle` | `AcquireCredentialsHandle` | 某个安全包可使用的一组凭据的本地引用；可以引用当前登录会话已有凭据，也可以使用调用者提供的替代凭据 | `FreeCredentialsHandle` |
+| `CtxtHandle` | `InitializeSecurityContext` 或 `AcceptSecurityContext` | 一次客户端或服务器安全上下文的本地状态，包括协商进度、会话密钥及消息保护状态 | `DeleteSecurityContext` |
+| Access Token 句柄 | `QuerySecurityContextToken` | 从服务器端客户端安全上下文取得的 Windows 访问令牌句柄 | `CloseHandle` |
+
+**凭据句柄不是一次网络登录。** `AcquireCredentialsHandle` 取得的是供后续 SSPI 调用使用的凭据引用；它不会单独向远程服务器发送认证消息，也不等于调用 `LsaLogonUser` 创建了新的 Windows 登录会话。一个 `CredHandle` 可以用于建立多个安全上下文；客户端与服务器分别持有各自的句柄和上下文状态。
+
+**上下文句柄对应一次安全会话。** 客户端通过 `InitializeSecurityContext` 创建并逐轮更新本地 `CtxtHandle`；服务器通过 `AcceptSecurityContext` 建立自己的上下文。双方的句柄不是同一个对象，也不会通过网络传递。网络上传输的是安全包生成的令牌数据，接收方把这些数据交给自己的 SSPI 上下文继续处理。上下文通常与应用层连接或认证会话同寿命，但关闭 Socket 不会自动释放 `CtxtHandle`。上下文即使处于 `ContinueNeeded`、部分完成或失败状态，只要应用决定不再继续使用，也必须调用 `DeleteSecurityContext` 释放它；释放后不能再使用该句柄。
+
+**访问令牌句柄又是第三种对象。** 服务器可以通过 `QuerySecurityContextToken` 从已验证的客户端安全上下文取得 Token 句柄，以便在 SSPI 之外执行模拟或启动子进程。这个句柄必须独立调用 `CloseHandle` 关闭；删除 `CtxtHandle` 不等于替应用关闭它，也不等于删除整个 Windows 登录会话。若应用调用 `ImpersonateSecurityContext`，还必须在工作完成后调用 `RevertSecurityContext` 恢复线程原有身份。线程模拟状态、Token 句柄、安全上下文和登录会话各自有独立的生命周期。
+
+正常清理顺序是：先停止使用并删除所有相关 `CtxtHandle`，再对不再需要的 `CredHandle` 调用 `FreeCredentialsHandle`；单独取得的 Token 句柄则在不再使用时调用 `CloseHandle`。释放凭据句柄不会删除用户账户、密码或原有登录会话；它只是通知安全系统，调用者不再持有该凭据句柄引用。若还有其他上下文或调用者引用同一凭据集，底层凭据不会因为一个句柄被释放就立即消失。参见 [Microsoft：Ending an SSPI Session](https://learn.microsoft.com/en-us/windows/win32/secauthn/ending-an-sspi-session)、[DeleteSecurityContext](https://learn.microsoft.com/en-us/windows/win32/api/sspi/nf-sspi-deletesecuritycontext)、[FreeCredentialsHandle](https://learn.microsoft.com/en-us/windows/win32/api/sspi/nf-sspi-freecredentialshandle) 和 [QuerySecurityContextToken](https://learn.microsoft.com/en-us/windows/win32/api/sspi/nf-sspi-querysecuritycontexttoken)。
+
+![SSPI 凭据句柄、上下文句柄与访问令牌的生命周期](./image/diagrams/sspi-handle-lifecycle.svg)
+
+*补充示意图：一个凭据句柄可以支撑多个安全上下文；每个上下文又可能单独导出访问令牌句柄。它们不能互相替代，也不能用一次释放动作代替全部清理。*
+
+
 用于建立安全上下文、加密或签名的 SSPI 接口可以接收 `SecBuffer` 结构组成的数组，并通过 `SecBufferDesc` 描述这些缓冲区。每个 `SecBuffer` 包含缓冲区类型、长度以及指向数据的指针。原书使用的 PowerShell 模块将其封装为 `SecurityBuffer` 对象，可以通过 `New-LsaSecurityBuffer` 创建用于实验的缓冲区。
 
 
@@ -7748,7 +7771,7 @@ Version: 10.0.18362.15
 
 *代码清单 15-3：初始化协商客户端认证*
 
-我们指定使用协商安全包的凭据❶，然后创建客户端上下文。格式化后的令牌首先显示 `SPNEGO Init`，表示这是一个初始化令牌❷；其后是客户端提供的机制列表❸。RFC 4178 要求发起方按偏好从高到低排列机制，但这只是客户端的提议顺序，不是服务器最终选择的保证。本例调用 `New-LsaClientContext` 时没有提供 `Target`，因此没有向 Negotiate 提供足以选择 Kerberos 的目标名称；Windows Negotiate 在这种情况下选择 NTLM。不能仅凭这份列表就推断 Windows 普遍优先使用 NTLM，也不能仅凭计算机是否加入域判断 Kerberos 是否可用。
+我们指定使用协商安全包的凭据❶，然后创建客户端上下文。格式化后的令牌首先显示 `SPNEGO Init`，表示这是一个初始化令牌❷；其后是客户端提供的机制列表❸。RFC 4178 要求发起方按偏好从高到低排列机制，但这只是客户端的提议顺序，不是服务器最终选择的保证。本例调用 `New-LsaClientContext` 时没有提供 `Target`，因此没有向 Negotiate 提供足以选择 Kerberos 的目标名称；Windows Negotiate 在这种情况下选择 NTLM。Microsoft 文档规定，客户端应用要让 Negotiate 选择 Kerberos，应提供 SPN、UPN 或 NetBIOS 账户名称作为目标；缺少这些信息时，Negotiate 会选择 NTLM。即使提供了目标名称，若 Kerberos 无法在任一端使用，仍可能选择 NTLM；但这不等于任何 Kerberos 认证失败都会无条件降级。不能仅凭这份机制列表就推断 Windows 普遍优先使用 NTLM，也不能仅凭计算机是否加入域判断 Kerberos 是否可用。参见 [Microsoft：Negotiate SSP](https://learn.microsoft.com/en-us/windows/win32/secauthn/microsoft-negotiate)。
 
 机制列表中包含两个 Kerberos OID。`1.2.840.113554.1.2.2` 是通用 Kerberos V5 机制 OID；`1.2.840.48018.1.2.2` 是历史上 Windows 使用的 Microsoft Kerberos OID。后者与 Windows 2000 时代对 OID 弧值编码的兼容问题有关，Windows 为兼容既有实现而继续识别它们。列表中的第四项 `1.3.6.1.4.1.311.2.2.30` 是 NEGOEX，即 SPNEGO Extended Negotiation 机制。它扩展了 SPNEGO 的机制协商能力，不等同于最外层的 Microsoft Negotiate SSP。
 
@@ -7983,9 +8006,9 @@ PS> ConvertFrom-LsaSecurityBuffer $data | Out-HexDump
 
 这些示例让 Schannel 看起来比较容易使用，但实际应用中的处理过程更加复杂。例如，应用程序还需要处理用于报告连接问题的带外警报。为应用程序添加 TLS 支持时，通常建议使用现有的封装类，例如 .NET 提供的 `SslStream`；只有在这些类未提供所需功能时，才需要考虑直接使用底层接口。
 
-默认情况下，TLS 握手由服务器提供 X.509 证书，客户端据此验证服务器身份；客户端证书身份验证则是可选的，需要由服务器主动请求。服务器调用 `AcceptSecurityContext` 时设置 `ASC_REQ_MUTUAL_AUTH`（本书封装中的 `MutualAuth` 请求属性），Schannel 就会要求客户端在握手中提供证书。客户端 Schannel 默认尝试从证书存储中选择合适的证书并发送；应用也可以在创建客户端凭据时指定要使用的证书。
+默认情况下，TLS 握手由服务器提供 X.509 证书，客户端据此验证服务器身份；客户端证书身份验证则是可选的，需要由服务器主动请求。服务器调用 `AcceptSecurityContext` 时设置 `ASC_REQ_MUTUAL_AUTH`（本书封装中的 `MutualAuth` 请求属性），在 Schannel 中该标志要求客户端提供用于客户端身份验证的证书。这个包特定行为不要与 Kerberos/Negotiate 中 `MUTUAL_AUTH` 的协议级含义混为一谈。客户端 Schannel 默认尝试从证书存储中选择合适的证书并发送；应用也可以在创建客户端凭据时指定要使用的证书。
 
-服务器可以使用服务器认证上下文上的 `RemoteCertificate` 属性查询客户端证书。服务器端 Schannel 不替应用完成客户端证书的信任验证；服务器应用仍须按其策略检查证书链、有效期、吊销状态和用途，并决定是否接受证书。若启用了 Windows 证书到账户映射，Schannel 会尝试将收到的客户端证书映射到用户账户。上下文建立后，服务器应用可通过 `QuerySecurityContextToken` 获取映射账户的访问令牌，也可调用 `ImpersonateSecurityContext` 模拟该用户；本书封装将可用令牌暴露为上下文的 `Token` 属性。证书映射只建立证书与账户的身份关联，不代替应用对具体资源执行授权检查。相关行为见 [Microsoft：Performing Authentication Using Schannel](https://learn.microsoft.com/en-us/windows/win32/secauthn/performing-authentication-using-schannel)、[AcceptSecurityContext](https://learn.microsoft.com/en-us/windows/win32/secauthn/acceptsecuritycontext--general) 和 [Mapping Certificates](https://learn.microsoft.com/en-us/windows/win32/secauthn/mapping-certificates)。
+服务器可以使用服务器认证上下文上的 `RemoteCertificate` 属性查询客户端证书。服务器端 Schannel 不替应用完成客户端证书的信任验证；服务器应用仍须按其策略检查证书链、有效期、吊销状态和用途，并决定是否接受证书。仅仅收到客户端证书，并不表示该证书已经代表一个可登录的 Windows 用户。若启用了 Windows 证书到账户映射，Schannel 会尝试将收到的客户端证书映射到用户账户。上下文建立后，服务器应用可通过 `QuerySecurityContextToken` 获取映射账户的访问令牌，也可调用 `ImpersonateSecurityContext` 模拟该用户；本书封装将可用令牌暴露为上下文的 `Token` 属性。证书映射只建立证书与账户的身份关联，不代替应用对具体资源执行授权检查。相关行为见 [Microsoft：Performing Authentication Using Schannel](https://learn.microsoft.com/en-us/windows/win32/secauthn/performing-authentication-using-schannel)、[AcceptSecurityContext](https://learn.microsoft.com/en-us/windows/win32/secauthn/acceptsecuritycontext--general) 和 [Mapping Certificates](https://learn.microsoft.com/en-us/windows/win32/secauthn/mapping-certificates)。
 
 #### CredSSP
 
@@ -8003,7 +8026,7 @@ PS> ConvertFrom-LsaSecurityBuffer $data | Out-HexDump
 
 微软采用*网络级身份验证（Network Level Authentication，NLA）*解决上述问题。NLA 从 Windows Vista 开始提供支持，它将身份验证前置到完整远程交互会话的创建过程之前：客户端先通过 CredSSP 完成认证，服务器确认成功后才继续创建用户桌面。这样可以减少未认证连接触发 LogonUI、桌面和用户会话初始化所造成的资源消耗。NLA 本身不决定凭据如何委派：在普通 CredSSP 凭据委派模式下，客户端会把可重用的用户凭据交给目标服务器；Remote Credential Guard 则使用另一种凭据结构，并通过 RDP 身份验证重定向机制保留对关键 Kerberos 操作的客户端控制。
 
-CredSSP 是 RDP 实现 NLA 时使用的安全协议。它先建立 TLS 通道，但 MS-CSSP 将 TLS 作为加密传输管道，并不依赖 TLS 握手本身完成 CredSSP 的客户端与服务器身份认证。随后，CredSSP 在 TLS 通道中使用 SPNEGO 建立 GSS 安全上下文。SPNEGO 规范支持 Kerberos 和 NTLM，但 Windows CredSSP 客户端在这一初始认证交换中不会发送 Kerberos，而是使用 NTLM；这与普通 Negotiate 安全包优先选择 Kerberos 的行为不同。双方再通过 `pubKeyAuth` 将 TLS 握手中服务器证书的公钥绑定到该 GSS 上下文；客户端验证服务器返回的绑定响应后，才发送包含 `TSCredentials` 的 `authInfo`。`TSCredentials` 的类型决定承载的是密码凭据、智能卡凭据，还是 Remote Credential Guard 使用的重定向凭据；这些数据由 GSS 机密性服务保护，并随 CredSSP 消息一起经 TLS 传输。Remote Credential Guard 后续使用的 Kerberos 票据操作属于另一条 RDPEAR 流程，不是 CredSSP 初始 SPNEGO 交换。普通凭据委派模式不是 Kerberos 约束委派。图 15-3 展示了使用 NLA 连接远程桌面服务器的概述。
+CredSSP 是 RDP 实现 NLA 时使用的安全协议。它先建立 TLS 加密通道；MS-CSSP 将 TLS 作为加密管道，不依赖 TLS 自身的客户端或服务器身份验证服务来完成 CredSSP 的用户身份验证。随后，CredSSP 在 TLS 通道中使用 SPNEGO 建立 GSS 安全上下文。SPNEGO 可以协商 Kerberos 或 NTLM；在 Windows 的 RDP 场景中，Kerberos 通常在受支持且目标服务可通过 Kerberos 认证时被选中，只有 Kerberos 不受支持或不可用时才选择 NTLM。Kerberos 能够验证服务器身份，因此是通常优先使用的机制。双方再通过 `pubKeyAuth` 将 TLS 握手中的服务器公钥绑定到 GSS 安全上下文；客户端验证服务器返回的绑定响应后，才发送包含 `TSCredentials` 的 `authInfo`。`TSCredentials` 的类型决定承载的是密码凭据、智能卡凭据，还是 Remote Credential Guard 使用的重定向凭据；这些数据由 GSS 机密性服务保护，并随 CredSSP 消息一起经 TLS 传输。Remote Credential Guard 后续使用的 Kerberos 票据操作属于另一条 RDPEAR 流程，不是 CredSSP 初始 SPNEGO 交换。普通凭据委派模式不是 Kerberos 约束委派。图 15-3 展示了使用 NLA 连接远程桌面服务器的概述。
 
 
 
@@ -8019,13 +8042,13 @@ CredSSP 是 RDP 实现 NLA 时使用的安全协议。它先建立 TLS 通道，
 
 CredSSP 的消息封装结构是 `TSRequest`。客户端与服务器先完成 TLS 握手；此时服务器不会请求客户端提供 X.509 证书，客户端在 CredSSP 身份验证阶段尚未证明自己的用户身份。MS-CSSP 将 TLS 作为加密管道，并不依赖 TLS 自身的客户端或服务器身份验证服务。此后交换的 CredSSP 消息都在 TLS 通道内传输。
 
-TLS 通道建立后，双方在 `TSRequest.negoTokens` 中交换 SPNEGO 令牌。SPNEGO 选择 Kerberos 或 NTLM 等 GSS 机制，并在完成相互身份验证后建立双方共享的安全密钥。客户端随后使用该机制的 GSS 机密性服务保护服务器 TLS 证书中的公钥，并将结果放入 `TSRequest.pubKeyAuth`。服务器验证收到的公钥与 TLS 握手所用公钥一致，再返回受保护的绑定响应；客户端验证响应后，才会继续发送凭据。这个阶段把 TLS 通道与 SPNEGO 建立的身份验证上下文绑定起来，避免攻击者仅替换 TLS 连接而把认证过程转接到另一台服务器。
+TLS 通道建立后，双方在 `TSRequest.negoTokens` 中交换 SPNEGO 令牌。SPNEGO 协商 Kerberos 或 NTLM 等 GSS 机制，并在完成相互身份验证后建立双方共享的安全密钥。Windows 的 RDP 场景通常选择 Kerberos；当 Kerberos 不受支持或不可用时，才可能选择 NTLM。TLS 握手可能提供服务器证书，客户端也可以按 TLS 配置验证该证书；但 MS-CSSP 不把 TLS 的客户端/服务器认证服务当作 CredSSP 身份验证的替代。CredSSP 仍通过 SPNEGO 完成相互身份验证，并使用 `pubKeyAuth` 将 TLS 通道与 SPNEGO 安全上下文绑定：客户端使用所选 GSS 机制的机密性服务保护服务器 TLS 公钥，并将结果放入 `TSRequest.pubKeyAuth`。服务器验证收到的公钥与 TLS 握手所用公钥一致，再返回受保护的绑定响应；客户端验证响应后，才会继续发送凭据。这个阶段防止攻击者仅替换 TLS 连接，就把认证过程转接到另一台服务器。
 
 CredSSP 版本 5 及更高版本使用 32 字节随机 `clientNonce`，并通过 SHA-256 计算公钥绑定值；版本 2 至 4 使用较早的公钥保护方式。Microsoft 将版本 5 视为一次重要的安全改进，并建议协议实现仅支持版本 5 或更高版本。版本 5 随 CVE-2018-0886 的 CredSSP 安全更新引入，该更新修复了认证请求验证中的加密预言机漏洞。组策略“Encryption Oracle Remediation”控制与旧版本对端的兼容性：`Mitigated` 阻止客户端回退到不安全版本，但服务器仍接受未修补客户端；`Force Updated Clients` 同时阻止客户端回退并拒绝未修补客户端；`Vulnerable` 则允许回退到不安全版本。生产环境应更新客户端和服务器，并避免使用 `Vulnerable`。参见 [Microsoft：CredSSP updates for CVE-2018-0886](https://support.microsoft.com/en-us/servicing/os/windows-server/2019/09/credssp-updates-for-cve-2018-0886)。客户端完成服务器绑定验证后，将包含 `TSCredentials` 的 `TSRequest.authInfo` 发送给服务器。该字段由协商出的 GSS 机制加密，整个消息同时受到 TLS 通道保护。这里的双层保护针对凭据委派数据；不能据此推断后续所有 RDP 应用数据都再次经过 Kerberos 或 NTLM 加密。
 
 在普通凭据委派模式下，用户在 RDP 客户端提供凭据❶，通常是用于登录远程服务器的用户名和密码，也可以是受支持的智能卡凭据。CredSSP 不会在 TLS 握手一开始就发送这些凭据；它先完成 SPNEGO 身份验证和 TLS 公钥绑定，客户端确认对端身份后才将相应的 `TSCredentials` 放入 `authInfo`。Remote Credential Guard 使用的 `TSRemoteGuardCreds` 则采用不同的数据结构，后文单独说明。
 
-客户端随后使用 CredSSP 安全支持提供程序与远程服务器执行上述消息交换❷。服务器端 CredSSP 组件处理收到的令牌；在 Windows CredSSP 客户端的实现中，初始 SPNEGO 认证使用 NTLM❸。如果认证或公钥绑定失败，客户端不会继续委派用户凭据，服务器也可以在创建远程桌面会话之前终止连接。在 Windows 的安全包枚举和 4622 审计事件中，还可能看到 `tspkg.dll : TSSSP`。它是 Terminal Services 相关的安全包，参与 Windows 终端服务的登录集成；它与 CredSSP 在线消息层及初始 SPNEGO 使用的 NTLM 机制处于不同层次。
+客户端随后使用 CredSSP 安全支持提供程序与远程服务器执行上述消息交换❷。服务器端 CredSSP 组件处理收到的令牌；本次 SPNEGO 交换实际使用 Kerberos 还是 NTLM，应以协商出的 `supportedMech` 和双方环境为准，而不能仅凭“CredSSP”名称判断。Windows RDP 通常在 Kerberos 可用时使用 Kerberos；若 Kerberos 不受支持或不可用，才可能选择 NTLM❸。若认证或公钥绑定失败，客户端不会继续委派用户凭据，服务器也可以在创建远程桌面会话之前终止连接。在 Windows 的安全包枚举和 4622 审计事件中，还可能看到 `tspkg.dll : TSSSP`。它是 Terminal Services 相关的安全包，参与 Windows 终端服务的登录集成；它与 CredSSP 在线消息层及 SPNEGO 选择的 Kerberos/NTLM 机制处于不同层次。
 
 网络身份验证完成后，远程桌面还需要解决后续访问其他网络资源的问题。普通 NTLM 或 Kerberos 网络登录会在服务器上建立代表用户的登录会话，但认证本身不会自动把用户的可重用凭据交给该服务器用于下一次出站认证。服务器可以依据本地访问令牌访问自身资源；当会话中的应用再以用户身份访问第三台计算机时，如果没有配置适用的凭据委派机制，第二跳就会失败。这就是第 13 章讨论的“双跳问题（Double-Hop Problem）”。Kerberos 委派是解决这一问题的另一种机制，其票据委派规则与 CredSSP 的完整凭据委派不同。
 
@@ -8047,7 +8070,7 @@ Windows 提供两种不同的 RDP 安全模式，以减少远程主机上用户�
 
 #### Remote Credential Guard
 
-Remote Credential Guard 是 RDP 的凭据保护模式，并不替代 Kerberos。RDP 在建立 NLA 时仍使用 CredSSP；Windows CredSSP 的初始 SPNEGO 认证使用 NTLM，而后续用于访问网络资源的 Kerberos 操作由 Remote Credential Guard 和 RDPEAR 处理。`TSRequest.authInfo` 中的 `TSCredentials.credType` 为 `6` 时，携带的是 `TSRemoteGuardCreds`，而不是普通模式下的 `TSPasswordCreds` 或 `TSSmartCardCreds`。`TSRemoteGuardCreds` 包含登录凭据和可选的安全包补充凭据，具体格式由相应的认证包定义。该结构从 Windows 10 版本 1607 客户端和 Windows Server 2016 服务器开始受支持。在 Windows 实现中，登录凭据采用 `KERB_TICKET_LOGON`：其中 `TicketGrantingTicket` 是 ASN.1 编码的 `KRB_CRED`，`KrbCredInfo.EncryptionKey` 使用 `KERB_RPC_ENCRYPTION_KEY` 结构；此外还包含发给计算机账户的 `ServiceTicket`，其会话密钥用于加密 `KRB_CRED` 的 `EncryptedData`。因此，不能笼统地说远程主机完全收不到 TGT 票据数据；它会收到受保护的票据材料，但不会得到可独立使用该 TGT 的明文会话密钥，也不会收到用户的明文密码。
+Remote Credential Guard 是 RDP 的凭据保护模式，其身份验证本身就要求 Kerberos。RDP 在建立 NLA 时仍使用 CredSSP，但 CredSSP 内部的 SPNEGO 必须选择 Kerberos；若客户端无法使用 Kerberos，Remote Credential Guard 不允许回退到 NTLM，连接会失败。会话建立后，应用访问其他网络资源所需的 Kerberos 操作，再由 Remote Credential Guard 和 RDPEAR 转发到客户端处理。`TSRequest.authInfo` 中的 `TSCredentials.credType` 为 `6` 时，携带的是 `TSRemoteGuardCreds`，而不是普通模式下的 `TSPasswordCreds` 或 `TSSmartCardCreds`。`TSRemoteGuardCreds` 包含登录凭据和可选的安全包补充凭据，具体格式由相应的认证包定义。该结构从 Windows 10 版本 1607 客户端和 Windows Server 2016 服务器开始受支持。在 Windows 实现中，登录凭据采用 `KERB_TICKET_LOGON`：其中 `TicketGrantingTicket` 是 ASN.1 编码的 `KRB_CRED`，`KrbCredInfo.EncryptionKey` 使用 `KERB_RPC_ENCRYPTION_KEY` 结构；此外还包含发给计算机账户的 `ServiceTicket`，其会话密钥用于加密 `KRB_CRED` 的 `EncryptedData`。因此，不能笼统地说远程主机完全收不到 TGT 票据数据；它会收到受保护的票据材料，但不会得到可独立使用该 TGT 的明文会话密钥，也不会收到用户的明文密码。
 
 会话期间，远程桌面中的应用程序需要访问其他网络服务时，目标主机通过 RDP 身份验证重定向虚拟通道（Remote Desktop Protocol: Authentication Redirection，RDPEAR）向客户端转发 Kerberos 操作。客户端负责计算 TGS 请求所需的 HMAC 和认证器，并处理 KDC 返回的、需要相应密钥解密的响应；解密结果中的服务会话密钥材料随后返回目标主机。服务票据本身由 KDC 在 TGS-REP 中返回给目标主机。目标主机因此能够在会话期间以用户身份访问其他网络资源，但不能脱离客户端独立使用用户的 TGT 持续请求新票据。Remote Credential Guard 的保护边界是让关键 Kerberos 操作依赖客户端持有的密钥，而不是让远程主机完全不知道用户的票据身份或任何凭据相关数据。
 
