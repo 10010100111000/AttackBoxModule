@@ -9,7 +9,7 @@ tags:
 
 SecureVision 正在将摄像头监控业务迁移到新平台。迁移前，运营团队需要核对旧系统中遗留的数据。
 
-请先将靶机 IP 映射到本机 hosts 文件中的 `cctv.ttp`，再访问 `http://cctv.ttp/`，从公开网站进入员工使用的监控平台并检查业务数据。
+请先将靶机 IP 映射到本机 hosts 文件中的 `cctv.ttp`，然后直接访问旧版监控控制台：`http://cctv.ttp/zm/`。
 
 ~~~quiz
 title: 监控平台版本
