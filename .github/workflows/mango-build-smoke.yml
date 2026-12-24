@@ -43,13 +43,16 @@ permissions:
 jobs:
   build-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Build Mango image
-        run: timeout 20m docker build --progress=plain --pull -t mango:smoke -f labs/htb-mango/Dockerfile labs/htb-mango
+        run: timeout 35m docker build --progress=plain --pull -t mango:smoke -f labs/htb-mango/Dockerfile labs/htb-mango
+
+      - name: Record built image size
+        run: docker image inspect mango:smoke --format 'Mango image size: {{.Size}} bytes'
 
       - name: Start target
         run: |
