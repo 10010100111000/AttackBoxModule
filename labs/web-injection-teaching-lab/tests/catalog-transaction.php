@@ -26,8 +26,74 @@ $originalThree = fetch_product_for_transaction_test($reader, 3);
 $markerTwo = 'TXN-CONCURRENT-' . bin2hex(random_bytes(4));
 $markerOne = 'TXN-STALE-' . bin2hex(random_bytes(4));
 $committedPath = LAB_UPLOAD_DIR . '/source/catalog-recovery-committed.bin';
+$sequenceHighWaterPath = LAB_DATA_DIR . '/catalog-sequence-highwater.txt';
 
 try {
+    // Image writes for one product serialize, while different products remain independent.
+    $lockDsn = sprintf(
+        'mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4',
+        getenv('LAB_DB_HOST') ?: '127.0.0.1',
+        (int) (getenv('LAB_DB_PORT') ?: 3306),
+        getenv('LAB_DB_NAME') ?: 'northstar'
+    );
+    $lockProbe = new PDO(
+        $lockDsn,
+        getenv('LAB_DB_CATALOG_WRITE_USER') ?: 'northstar_catalog_write',
+        getenv('LAB_DB_CATALOG_WRITE_PASSWORD') ?: 'northstar-catalog-write-74',
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+    );
+    $productThreeLock = lab_catalog_product_lock_name(3);
+    $productFourLock = lab_catalog_product_lock_name(4);
+    $heldProductLock = false;
+    $probeHeldProductLock = false;
+    $probeGetLock = function (string $name) use ($lockProbe): int {
+        $statement = $lockProbe->prepare('SELECT GET_LOCK(:lock_name, 0)');
+        $statement->execute([':lock_name' => $name]);
+        $value = $statement->fetchColumn();
+        return $value === null ? -1 : (int) $value;
+    };
+    $probeReleaseLock = function (string $name) use ($lockProbe): int {
+        $statement = $lockProbe->prepare('SELECT RELEASE_LOCK(:lock_name)');
+        $statement->execute([':lock_name' => $name]);
+        $value = $statement->fetchColumn();
+        return $value === null ? -1 : (int) $value;
+    };
+
+    try {
+        if (!lab_acquire_catalog_product_lock(3, 0)) {
+            throw new RuntimeException('Unable to acquire the product 3 image lock.');
+        }
+        $heldProductLock = true;
+        if ($probeGetLock($productThreeLock) !== 0) {
+            throw new RuntimeException('A second connection acquired an already-held product image lock.');
+        }
+        if ($probeGetLock($productFourLock) !== 1) {
+            throw new RuntimeException('An image lock for a different product was blocked.');
+        }
+        if ($probeReleaseLock($productFourLock) !== 1) {
+            throw new RuntimeException('Unable to release the independent product image lock.');
+        }
+        if (!lab_release_catalog_product_lock(3)) {
+            throw new RuntimeException('Unable to release the product 3 image lock.');
+        }
+        $heldProductLock = false;
+        if ($probeGetLock($productThreeLock) !== 1) {
+            throw new RuntimeException('The product image lock was not released for the next request.');
+        }
+        $probeHeldProductLock = true;
+        if ($probeReleaseLock($productThreeLock) !== 1) {
+            throw new RuntimeException('Unable to release the product 3 probe lock.');
+        }
+        $probeHeldProductLock = false;
+    } finally {
+        if ($probeHeldProductLock) {
+            $probeReleaseLock($productThreeLock);
+        }
+        if ($heldProductLock) {
+            lab_release_catalog_product_lock(3);
+        }
+    }
+
     // Simulate another administrator changing product 2 after this request read product 1.
     $writer->prepare(
         'UPDATE products SET name = :name, row_version = row_version + 1 WHERE id = 2'
@@ -59,12 +125,28 @@ try {
         throw new RuntimeException('The stale edit overwrote the newer product 1 value.');
     }
 
-    // AUTO_INCREMENT on the dedicated allocator gives distinct IDs without MAX(id)+1 races.
+    // A single InnoDB row provides atomic, bounded ID allocation without MAX(id)+1 races.
     $maxProductId = (int) $reader->query('SELECT COALESCE(MAX(id), 0) FROM products')->fetchColumn();
+    $allocatorRows = (int) $writer->query('SELECT COUNT(*) FROM product_id_allocator')->fetchColumn();
+    $allocatorBefore = (int) $writer->query(
+        'SELECT last_id FROM product_id_allocator WHERE allocator_id = 1'
+    )->fetchColumn();
+    if ($allocatorRows !== 1 || $allocatorBefore < $maxProductId) {
+        throw new RuntimeException('The product ID allocator is not synchronized with the catalog.');
+    }
     $reservedOne = lab_allocate_product_id();
     $reservedTwo = lab_allocate_product_id();
-    if ($reservedOne <= $maxProductId || $reservedTwo <= $maxProductId || $reservedOne === $reservedTwo) {
-        throw new RuntimeException('The product ID sequence did not allocate distinct IDs above the seeded catalog.');
+    if ($reservedOne <= $maxProductId || $reservedTwo <= $reservedOne) {
+        throw new RuntimeException('The product ID allocator did not return strictly increasing IDs.');
+    }
+    $allocatorAfter = (int) $writer->query(
+        'SELECT last_id FROM product_id_allocator WHERE allocator_id = 1'
+    )->fetchColumn();
+    if ($allocatorAfter !== $reservedTwo) {
+        throw new RuntimeException('The product ID allocator high-water value did not match the last reservation.');
+    }
+    if (file_put_contents($sequenceHighWaterPath, $reservedTwo . PHP_EOL) === false) {
+        throw new RuntimeException('Unable to persist the product ID allocator high-water test marker.');
     }
 
     // A committed journal must keep the replacement file and only discard its backup.
@@ -147,4 +229,4 @@ if (!mkdir($orphanDirectory, 0700)) {
 file_put_contents($orphanDirectory . '/orphan.bak', 'orphan-backup');
 file_put_contents(LAB_DATA_DIR . '/catalog-recovery-orphan-operation.txt', $orphanOperationId . PHP_EOL);
 
-echo "Catalog sequence, row transaction, committed journal, and crash-recovery preparation checks passed.\n";
+echo "Catalog lock isolation, bounded ID allocation, row transaction, committed journal, and crash-recovery preparation checks passed.\n";
