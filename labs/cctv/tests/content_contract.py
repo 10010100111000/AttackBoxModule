@@ -158,6 +158,8 @@ def main() -> None:
     require('"GET", f"/config/{camera_id}/get/"' not in motioneye_test and "build_exploit_config" in motioneye_test, "CVE-2025-60787 test follows upstream set-config request flow")
 
     smoke = read("labs/cctv/tests/smoke.sh")
+    require("MARK_BCRYPT_HASH=" in smoke and "CCTV_ROCKYOU_WORDLIST" in smoke and "john --format=bcrypt" in smoke and "RockYou-10 offline bcrypt cracking: PASS" in smoke, "player path cracks the SQLi-recovered bcrypt hash with John and the pinned RockYou wordlist")
+    require('mark_password="$(cat /tmp/cctv-mark-password)"' in smoke and 'mark_password="opensesame"' not in smoke, "SSH mark login uses the recovered dictionary password, not a hardcoded value")
     require('tcpdump -ni lo -A -l -s0 "tcp dst port 5000"' in smoke and "AUTH sa_mark" in smoke and "captured_password" in smoke, "live plaintext maintenance credential capture")
     require("zoneminder-sqli-smoke.py" in smoke and "motioneye-cve-smoke.py" in smoke and "motion-control-root-smoke.py" in smoke, "live CVE integration tests are executed")
     require("http://127.0.0.1:9081/" in smoke and "cctv-motion-frame.jpg" in smoke, "Motion camera produces a live MJPEG frame before exploit validation")
@@ -191,6 +193,11 @@ def main() -> None:
     require("http://127.0.0.1:9081/" in healthcheck and "timeout 8 ffmpeg" in healthcheck and "-f mpjpeg" in healthcheck, "container health decodes a live multipart Motion MJPEG frame")
 
     source = json.loads((LAB / "source-lock.json").read_text(encoding="utf-8"))
+    password_cracking = source["ttp_reconstruction"]["password_cracking"]
+    require(password_cracking["target_password"] == "password1", "TTP mark password is the selected RockYou candidate")
+    require(password_cracking["wordlist"]["repository"] == "danielmiessler/SecLists" and password_cracking["wordlist"]["commit"] == "d3d6b5508b08e469e2e59560e6251b9f0fbf10f3", "RockYou wordlist source is pinned")
+    require(password_cracking["wordlist"]["path"] == "Passwords/Leaked-Databases/rockyou-10.txt" and password_cracking["wordlist"]["sha256"] == "2d001167e20f3a8c27c8eada9dc606b50c15eb3a5dfc3822d41da2234c058956", "RockYou wordlist path and SHA-256 are locked")
+    require(password_cracking["wordlist"]["target_password_position"] == 27, "mark password is present in the pinned RockYou-10 list")
     require(source["components"]["zoneminder"]["version"] == "1.37.63", "ZoneMinder source lock")
     require(source["components"]["motioneye"]["version"] == "0.43.1b4", "MotionEye source lock")
     require(source["components"]["motion"]["version"] == "4.7.1", "Motion source lock")
