@@ -21,6 +21,12 @@ for name in ("css", "js", "images", "fonts", "images_02"):
         raise SystemExit(f"Pinned CCTV website source is missing {name}/")
     shutil.copytree(origin, destination / name, dirs_exist_ok=True)
 
+# These upstream brand assets are replaced by SecureVision text and its CCTV SVG favicon.
+for unused in ("images/icon.webp", "images/logo.webp"):
+    unused_path = destination / unused
+    if unused_path.exists():
+        unused_path.unlink()
+
 page = (source / "index.html").read_text(encoding="utf-8")
 
 if "Protection You Can Trust" not in page:
