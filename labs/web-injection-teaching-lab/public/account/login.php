@@ -14,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               AND status = 'active'
             ORDER BY id ASC
             LIMIT 1";
-    $account = lab_db()->query($sql)->fetch();
+    $account = lab_db('customer_auth')->query($sql)->fetch();
 
     if ($account) {
         session_regenerate_id(true);

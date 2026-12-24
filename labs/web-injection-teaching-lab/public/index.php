@@ -22,8 +22,8 @@ if ($category !== '') {
 // Intentionally vulnerable: the selected sort expression is inserted as SQL.
 $sql .= ' ORDER BY ' . ($sort === 'featured' ? 'id' : $sort);
 
-$products = lab_db()->query($sql)->fetchAll();
-$categories = lab_db()->query('SELECT DISTINCT category FROM products ORDER BY category')->fetchAll(PDO::FETCH_COLUMN);
+$products = lab_db('catalog_read')->query($sql)->fetchAll();
+$categories = lab_db('catalog_read')->query('SELECT DISTINCT category FROM products ORDER BY category')->fetchAll(PDO::FETCH_COLUMN);
 
 lab_render_header('Products');
 ?>

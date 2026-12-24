@@ -14,7 +14,7 @@ if ($orderNumber !== '' && $email !== '') {
               AND c.email = '" . $email . "'
             ORDER BY o.id ASC
             LIMIT 1";
-    $order = lab_db()->query($sql)->fetch();
+    $order = lab_db('order_lookup')->query($sql)->fetch();
 }
 
 lab_render_header('Track an order');

@@ -12,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Email, subject and message are required.';
     } else {
         // The untrusted email is stored safely. The second-order flaw is in the later staff lookup.
-        $statement = lab_db()->prepare(
+        $statement = lab_db('support_submit')->prepare(
             'INSERT INTO support_requests (email, order_number, subject, message)
              VALUES (:email, :order_number, :subject, :message)'
         );

@@ -2,7 +2,7 @@
 require dirname(__DIR__, 2) . '/app/bootstrap.php';
 lab_require_admin();
 
-$requests = lab_db()->query(
+$requests = lab_db('support_review')->query(
     "SELECT id, email, order_number, subject, message, status, created_at
      FROM support_requests
      ORDER BY id DESC"
@@ -17,7 +17,7 @@ foreach ($requests as $request) {
             WHERE email = '" . $request['email'] . "'
             ORDER BY id ASC
             LIMIT 1";
-    $linkedCustomers[(int) $request['id']] = lab_db()->query($sql)->fetch();
+    $linkedCustomers[(int) $request['id']] = lab_db('support_review')->query($sql)->fetch();
 }
 
 lab_render_header('Customer support queue');

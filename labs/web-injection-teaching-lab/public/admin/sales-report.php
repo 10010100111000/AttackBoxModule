@@ -17,7 +17,7 @@ if (isset($_GET['email'])) {
               AND o.placed_at < '2027-01-01'
               AND (c.email = '" . $email . "')";
     try {
-        $report = lab_db()->query($sql)->fetch();
+        $report = lab_db('sales_report')->query($sql)->fetch();
     } catch (PDOException $error) {
         error_log('Sales report query failed: ' . $error->getMessage());
         // Intentionally vulnerable legacy diagnostic: the database exception is rendered to the admin.

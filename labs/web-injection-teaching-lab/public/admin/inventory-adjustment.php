@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     i.last_counted_at = NOW()
                 WHERE p.sku = '" . $sku . "'";
         try {
-            $affectedRows = lab_db()->exec($sql);
+            $affectedRows = lab_db('inventory_write')->exec($sql);
             $notice = (int) $affectedRows . ' inventory row' . ((int) $affectedRows === 1 ? '' : 's') . ' updated.';
         } catch (Throwable $exception) {
             error_log('Inventory adjustment failed: ' . $exception->getMessage());
@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$inventory = lab_db()->query(
+$inventory = lab_db('inventory_write')->query(
     'SELECT p.sku, p.name, i.quantity, i.reorder_point, i.last_counted_at
      FROM inventory i
      INNER JOIN products p ON p.id = i.product_id

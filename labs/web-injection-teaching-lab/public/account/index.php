@@ -7,7 +7,7 @@ if ($customerId < 1) {
     exit;
 }
 
-$statement = lab_db()->prepare(
+$statement = lab_db('customer_orders')->prepare(
     'SELECT order_number, status, total, placed_at
      FROM orders
      WHERE customer_id = :customer_id

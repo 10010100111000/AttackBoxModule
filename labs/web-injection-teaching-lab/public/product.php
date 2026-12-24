@@ -5,7 +5,7 @@ require __DIR__ . '/../app/bootstrap.php';
 $id = isset($_GET['id']) && is_string($_GET['id']) ? $_GET['id'] : '0';
 $sql = 'SELECT id, name, sku, category, price, description, image, spec_file, original_image, legacy_preview
         FROM products WHERE id = ' . $id . ' LIMIT 1';
-$product = lab_db()->query($sql)->fetch();
+$product = lab_db('catalog_read')->query($sql)->fetch();
 
 if (!$product) {
     http_response_code(404);
