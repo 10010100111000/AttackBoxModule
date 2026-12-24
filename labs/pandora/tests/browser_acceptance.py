@@ -30,7 +30,10 @@ def main() -> None:
         print('CHECK: product default admin/pandora credentials are rejected')
         page.locator('input[name="nick"]:visible').fill('admin')
         page.locator('input[name="pass"]:visible').fill('pandora')
-        page.locator('input[name="login_button"]:visible').click()
+        with page.expect_navigation(wait_until='domcontentloaded', timeout=15000):
+            page.locator('input[name="login_button"]:visible').evaluate(
+                "(button) => button.form.requestSubmit(button)"
+            )
         page.wait_for_load_state('domcontentloaded')
         page.wait_for_timeout(500)
         assert page.locator('input[name="nick"]:visible').count() == 1, 'default admin/pandora unexpectedly authenticated'
@@ -40,7 +43,10 @@ def main() -> None:
         assert admin_password, 'PANDORA_ADMIN_PASSWORD is required for the authenticated browser smoke'
         page.locator('input[name="nick"]:visible').fill('admin')
         page.locator('input[name="pass"]:visible').fill(admin_password)
-        page.locator('input[name="login_button"]:visible').click()
+        with page.expect_navigation(wait_until='domcontentloaded', timeout=15000):
+            page.locator('input[name="login_button"]:visible').evaluate(
+                "(button) => button.form.requestSubmit(button)"
+            )
         page.wait_for_load_state('domcontentloaded')
         page.wait_for_timeout(1200)
         body = page.locator('body').inner_text()
