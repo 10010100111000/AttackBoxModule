@@ -27,12 +27,14 @@ $catalogRead = lab_db('catalog_read');
 expect_query($catalogRead, 'SELECT id FROM products LIMIT 1', 'catalog read');
 expect_denied($catalogRead, 'SELECT id FROM customer_accounts LIMIT 1', 'catalog cannot read customer accounts');
 expect_denied($catalogRead, 'UPDATE products SET name = name WHERE id = 1', 'catalog read cannot update products');
+expect_denied($catalogRead, "INSERT INTO products (id, name, sku, category, price, description, image) VALUES (998, 'x', 'READ-ONLY-998', 'x', 1, 'x', 'x')", 'catalog reader cannot insert products');
 
 $catalogWrite = lab_db('catalog_write');
 expect_query($catalogWrite, 'SELECT allocator_id, last_id FROM product_id_allocator WHERE allocator_id = 1', 'catalog writer can read the bounded ID allocator');
 expect_query($catalogWrite, 'SELECT operation_id FROM catalog_file_operations LIMIT 1', 'catalog writer can read file operation journals');
 expect_denied($catalogWrite, 'SELECT id FROM product_id_sequence LIMIT 1', 'catalog writer cannot use the retired append-only sequence');
 expect_denied($catalogWrite, 'DELETE FROM product_id_allocator WHERE allocator_id = 1', 'catalog writer cannot delete the ID allocator');
+expect_denied($catalogWrite, 'INSERT INTO product_id_allocator (allocator_id, last_id) VALUES (2, 1)', 'catalog writer cannot create allocator rows');
 expect_denied($catalogRead, 'SELECT allocator_id FROM product_id_allocator LIMIT 1', 'catalog reader cannot inspect product ID allocation state');
 expect_denied($catalogRead, 'SELECT operation_id FROM catalog_file_operations LIMIT 1', 'catalog reader cannot inspect file operation journals');
 $catalogWrite->beginTransaction();
@@ -56,6 +58,7 @@ expect_denied($customerAuth, 'UPDATE customer_accounts SET status = status WHERE
 $customerOrders = lab_db('customer_orders');
 expect_query($customerOrders, 'SELECT id FROM orders LIMIT 1', 'customer order history');
 expect_denied($customerOrders, 'SELECT id FROM customer_accounts LIMIT 1', 'customer order history cannot read account records');
+expect_denied($customerOrders, 'UPDATE orders SET status = status WHERE id = 1', 'customer order history is read-only');
 
 $orderLookup = lab_db('order_lookup');
 expect_query(
@@ -64,6 +67,7 @@ expect_query(
     'guest order lookup'
 );
 expect_denied($orderLookup, 'SELECT id FROM support_requests LIMIT 1', 'order lookup cannot read support requests');
+expect_denied($orderLookup, 'UPDATE orders SET status = status WHERE id = 1', 'guest order lookup is read-only');
 
 $salesReport = lab_db('sales_report');
 expect_query(
@@ -91,12 +95,15 @@ try {
 }
 expect_denied($supportSubmit, 'SELECT id FROM support_requests LIMIT 1', 'support submitter cannot read support requests');
 expect_denied($supportSubmit, 'SELECT id FROM customer_accounts LIMIT 1', 'support submitter cannot read customer accounts');
+expect_denied($supportSubmit, 'UPDATE support_requests SET status = status WHERE id = 1', 'support submitter cannot update requests');
+expect_denied($supportSubmit, 'DELETE FROM support_requests WHERE id = 1', 'support submitter cannot delete requests');
 
 $supportReview = lab_db('support_review');
 expect_query($supportReview, 'SELECT id FROM support_requests LIMIT 1', 'support queue');
 expect_query($supportReview, 'SELECT id FROM customer_accounts LIMIT 1', 'support customer matching');
 expect_denied($supportReview, 'INSERT INTO support_requests (email, subject, message) VALUES (\'x@example.test\', \'x\', \'x\')', 'support reviewer cannot create requests');
 expect_denied($supportReview, 'UPDATE support_requests SET status = status WHERE id = 1', 'support reviewer cannot modify requests');
+expect_denied($supportReview, 'DELETE FROM support_requests WHERE id = 1', 'support reviewer cannot delete requests');
 
 $supportResolve = lab_db('support_resolve');
 expect_query($supportResolve, 'SELECT id, status FROM support_requests LIMIT 1', 'support status transition lookup');
@@ -125,5 +132,6 @@ try {
 }
 expect_denied($inventoryWrite, 'UPDATE products SET name = name WHERE id = 1', 'inventory cannot modify catalog');
 expect_denied($inventoryWrite, 'SELECT id FROM orders LIMIT 1', 'inventory cannot read orders');
+expect_denied($inventoryWrite, 'DELETE FROM inventory WHERE product_id = 1', 'inventory cannot delete inventory rows');
 
 echo "Database least-privilege checks passed.\n";
