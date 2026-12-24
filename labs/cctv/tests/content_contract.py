@@ -27,7 +27,7 @@ CHALLENGES = {
         "category": "Linux Fundamentals",
         "level": "easy",
         "tags": ["PCAP Analysis", "Credential Reuse", "SQLi", "Password Cracking", "SSH"],
-        "answers": ["sa_mark", FLAGS["user"]],
+        "answers": ["opensesame", "sa_mark", FLAGS["user"]],
         "flag_answers": [FLAGS["user"]],
     },
     "challenges/cctv/Control Room.md": {
@@ -93,6 +93,8 @@ def main() -> None:
         require(flag_answers == expected["flag_answers"], f"{relative}: Flag objectives")
 
         require("cctv.ttp" in content and "hosts 文件" in content, f"{relative}: initial hostname mapping")
+        if relative == "challenges/cctv-web/Monitoring Console.md":
+            require("http://cctv.ttp/" in content, "Web Challenge exposes its direct application entry")
 
     dockerfile = read("labs/cctv/Dockerfile")
     require("FROM ubuntu:24.04" in dockerfile, "Ubuntu 24.04 base")
