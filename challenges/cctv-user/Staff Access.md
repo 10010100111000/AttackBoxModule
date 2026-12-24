@@ -19,7 +19,7 @@ SecureVision 正在迁移摄像头监控系统。旧维护流程仍会定期执�
 title: mark 的 SSH 密码
 kind: question
 prompt: 从 ZoneMinder 用户记录中恢复的 mark 密码是什么？
-answer: "opensesame"
+answer: "password1"
 hint: |
   识别密码哈希的类型，再使用离线字典检查常见弱口令。
 match: trim
