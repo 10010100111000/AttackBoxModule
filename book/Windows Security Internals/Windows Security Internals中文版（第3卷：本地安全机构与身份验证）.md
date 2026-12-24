@@ -7686,7 +7686,7 @@ Windows 提供两种不同的 RDP 安全模式，以减少远程主机上用户�
 
 #### Remote Credential Guard
 
-Remote Credential Guard 是 RDP 的凭据保护模式，并不替代 Kerberos。RDP 在建立 NLA 时仍使用 CredSSP；Windows CredSSP 的初始 SPNEGO 认证使用 NTLM，而后续用于访问网络资源的 Kerberos 操作由 Remote Credential Guard 和 RDPEAR 处理。`TSRequest.authInfo` 中的 `TSCredentials.credType` 为 `6` 时，携带的是 `TSRemoteGuardCreds`，而不是普通模式下的 `TSPasswordCreds` 或 `TSSmartCardCreds`。`TSRemoteGuardCreds` 包含登录凭据和可选的安全包补充凭据，具体格式由相应的认证包定义。在 Windows 实现中，登录凭据采用 `KERB_TICKET_LOGON`：其中包含用户的 TGT（编码为 `KRB_CRED`）及其加密的会话密钥，还包含发给计算机账户的服务票据。因此，不能笼统地说远程主机完全收不到 TGT 票据数据；它会收到受保护的票据材料，但不会得到可独立使用该 TGT 的明文会话密钥，也不会收到用户的明文密码。
+Remote Credential Guard 是 RDP 的凭据保护模式，并不替代 Kerberos。RDP 在建立 NLA 时仍使用 CredSSP；Windows CredSSP 的初始 SPNEGO 认证使用 NTLM，而后续用于访问网络资源的 Kerberos 操作由 Remote Credential Guard 和 RDPEAR 处理。`TSRequest.authInfo` 中的 `TSCredentials.credType` 为 `6` 时，携带的是 `TSRemoteGuardCreds`，而不是普通模式下的 `TSPasswordCreds` 或 `TSSmartCardCreds`。`TSRemoteGuardCreds` 包含登录凭据和可选的安全包补充凭据，具体格式由相应的认证包定义。在 Windows 实现中，登录凭据采用 `KERB_TICKET_LOGON`：其中 `TicketGrantingTicket` 是 ASN.1 编码的 `KRB_CRED`，`KrbCredInfo.EncryptionKey` 使用 `KERB_RPC_ENCRYPTION_KEY` 结构；此外还包含发给计算机账户的 `ServiceTicket`，其会话密钥用于加密 `KRB_CRED` 的 `EncryptedData`。因此，不能笼统地说远程主机完全收不到 TGT 票据数据；它会收到受保护的票据材料，但不会得到可独立使用该 TGT 的明文会话密钥，也不会收到用户的明文密码。
 
 会话期间，远程桌面中的应用程序需要访问其他网络服务时，目标主机通过 RDP 身份验证重定向虚拟通道（Remote Desktop Protocol: Authentication Redirection，RDPEAR）向客户端转发 Kerberos 操作。客户端负责计算 TGS 请求所需的 HMAC 和认证器，并处理 KDC 返回的、需要用户会话密钥解密的响应；随后将服务票据及相应会话密钥材料返回目标主机。目标主机因此能够在会话期间以用户身份访问其他网络资源，但不能脱离客户端独立使用用户的 TGT 持续请求新票据。Remote Credential Guard 保护的是可独立使用的长期凭据和 TGT 会话密钥，而不是让远程主机完全不知道用户的票据身份。
 
@@ -7694,7 +7694,7 @@ Remote Credential Guard 是 RDP 的凭据保护模式，并不替代 Kerberos。
 
 ![Remote Credential Guard：RDPEAR 服务票据请求流程](./image/diagrams/remote-credential-guard-rdpear.svg)
 
-*补充示意图：RDP 服务器收到包含 TGT 和加密会话密钥的登录材料；后续 TGS 请求中的 HMAC、认证器生成以及 TGS-REP 解密由客户端参与，服务器再使用取得的服务票据访问目标服务。*
+*补充示意图：RDP 服务器收到包含 `KRB_CRED`/TGT 与 `KERB_RPC_ENCRYPTION_KEY` 的登录材料；`KRB_CRED` 的 `EncryptedData` 由发给计算机账户的 `ServiceTicket` 会话密钥加密。后续 TGS 请求中的 HMAC、认证器生成以及 TGS-REP 解密由客户端参与，服务器再使用取得的服务票据访问目标服务。*
 
 这与普通 CredSSP 委派不同：远程主机没有获得可独立使用用户 TGT 的会话密钥，也不能绕过客户端自行完成后续 TGS 请求。客户端断开连接后，RDPEAR 通道关闭，远程主机不能再向客户端请求新的认证计算。不过，此前取得的服务票据仍受各自有效期和目标服务授权规则约束，已经建立的资源连接与登录会话也有自己的生命周期；断开 RDP 连接不会立即清除远程服务器上的所有访问状态。
 
