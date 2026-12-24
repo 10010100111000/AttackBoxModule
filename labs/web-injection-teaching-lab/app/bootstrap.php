@@ -574,7 +574,11 @@ function lab_recover_catalog_file_operations(): array
     }
     if (is_dir($root)) {
         foreach (scandir($root) ?: [] as $entry) {
-            if ($entry === '.' || $entry === '..' || !preg_match('/^[a-f0-9]{32}$/D', $entry)) {
+            if ($entry === '.' || $entry === '..') {
+                continue;
+            }
+            if (!preg_match('/^[a-f0-9]{32}$/D', $entry)) {
+                error_log('Catalog transaction root contains an unrecognized entry: ' . $entry);
                 continue;
             }
             if (!isset($known[$entry])) {
@@ -593,7 +597,11 @@ function lab_recover_catalog_file_operations(): array
     $summary['unexpected_backup_entries_remaining'] = 0;
     if (is_dir($root)) {
         foreach (scandir($root) ?: [] as $entry) {
-            if ($entry === '.' || $entry === '..' || !preg_match('/^[a-f0-9]{32}$/D', $entry)) {
+            if ($entry === '.' || $entry === '..') {
+                continue;
+            }
+            if (!preg_match('/^[a-f0-9]{32}$/D', $entry)) {
+                $summary['unexpected_backup_entries_remaining']++;
                 continue;
             }
             $entryPath = $root . '/' . $entry;
