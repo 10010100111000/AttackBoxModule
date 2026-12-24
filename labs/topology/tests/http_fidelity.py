@@ -27,7 +27,22 @@ assert b"Derek Abrahams, BEng" in page
 assert all(name in page for name in (b"PHPMyRefDB", b"TopoMisk", b"PlotoTopo", b"LaTeX Equation Generator"))
 assert b"latex.topology.ttp/equation.php" in page
 assert b"/css/w3.css" in page
-assert all(name in page for name in (b"Knot invariants", b"Braid theory", b"Manifold decomposition", b"Three-Manifolds", b"University departments", b"Biology", b"Chemistry", b"Publications (2020 - now)"))
+assert all(name in page for name in (
+    b"Knot invariants", b"Braid theory", b"Manifold decomposition", b"Three-Manifolds",
+    b"University departments", b"Mathematics", b"Biology", b"Chemistry", b"Physics",
+    b"Anthropology", b"Psychology", b"Publications (2020 - now)", b"Courses",
+))
+assert all(title in page for title in (
+    b"Measurability Methods in Non-Linear Measure Theory",
+    b"Some Convergence Results for Analytically Euclidean, Analytically Thompson Algebras",
+    b"On Computational Group Theory",
+    b"Some Ellipticity Results For Singular Paths",
+))
+assert b"Please contact Prof. Klein for papers published before 2020." in page
+assert b"BibTeX reference list will be provided soon." in page
+assert b"currently on sabbatical leave" in page
+assert b"Department of Mathematics home page" in page
+assert b"Powered by" in page and b"w3.css" in page
 assert b"/assets/site.css" not in page
 
 status, headers, w3css = get("/css/w3.css", "topology.ttp")
@@ -67,7 +82,15 @@ assert status == 401
 assert "Under construction" in headers.get("WWW-Authenticate", "")
 auth = "Basic " + base64.b64encode(b"vdaisley:calculus20").decode("ascii")
 status, _, dev = get("/", "dev.topology.ttp", {"Authorization": auth})
-assert status == 200 and b"Vajramani Daisley" in dev and b"PHPMyRefDB" in dev and b"TopoMisk" in dev and b"PlotoTopo" in dev
+assert status == 200 and b"Klein&amp;Daisley TopSoft." in dev
+assert b"Software for your mathematical needs." in dev
+assert b"We work at the Department of Mathematics at Miskatonic University" in dev
+assert all(name in dev for name in (b"LaTeX Equation Generator", b"Coming soon", b"PHPMyRefDB"))
+assert all(skill in dev for skill in (
+    b"Python", b"Fortran", b"LaTeX", b"HTML", b"JavaScript", b"PHP", b"Gnuplot", b"Git", b"GNU Octave",
+))
+assert b"cleanfolio-minimal created by Raj Shekhar" in dev
+assert b"Vajramani Daisley" not in dev and b"TopoMisk" not in dev and b"PlotoTopo" not in dev
 status, _, css = get("/styles.css", "dev.topology.ttp", {"Authorization": auth})
 assert status == 200 and b".about__name" in css
 status, _, script = get("/script.js", "dev.topology.ttp", {"Authorization": auth})
