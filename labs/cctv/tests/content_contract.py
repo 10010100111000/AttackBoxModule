@@ -186,6 +186,16 @@ def main() -> None:
     history = source["components"]["motioneye"]["additional_security_history"]
     require("CVE-2026-32315" in history and "CVE-2026-46488" in history, "post-release motionEye alternate vulnerabilities documented")
 
+    site_source = source["ttp_reconstruction"]["securevision_site"]["template_source"]
+    require(site_source["repository"] == "evolvedgamerr/EYEFORTRESS-CCTV-WEBSITE", "SecureVision uses the public CCTV website source")
+    require(site_source["commit"] == "ca37e557719d93bc1fee4561259d29d6bd150a7b", "SecureVision website source is pinned to an immutable commit")
+    build_components = read("labs/cctv/scripts/build-components.sh")
+    require('SECUREVISION_TEMPLATE_COMMIT:=ca37e557719d93bc1fee4561259d29d6bd150a7b' in build_components and "fetch --depth 1 origin" in build_components, "build imports the exact pinned upstream website revision")
+    adapter = read("labs/cctv/scripts/adapt-securevision-template.py")
+    for fragment in ("shutil.copytree", '"css", "js", "images", "fonts", "images_02"', "Protection You Can Trust", "Staff Login", 'href="/zm/"', "#FFD337"):
+        require(fragment in adapter, f"upstream CCTV website adapter contract: {fragment}")
+    require("eyefortress" in adapter.lower() and "cctv.ttp" in adapter and "ravikant7257" in adapter, "adapter replaces upstream brand and contact identity")
+    require('COPY site/ /var/www/securevision/' in read("labs/cctv/Dockerfile"), "SecureVision document root remains a single static site")
     catalog = json.loads(read("catalog/lab-images.json"))
     entries = [item for item in catalog["images"] if item["slug"] == "cctv"]
     require(len(entries) == 1, "image catalog record")
