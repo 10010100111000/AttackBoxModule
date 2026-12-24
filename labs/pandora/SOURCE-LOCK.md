@@ -174,7 +174,7 @@
 - attack_chain_e2e.sh 已调整为 Matt 非管理员 Session 路线：确认 File Manager 因缺少 PM 权限而拒绝 Matt；再使用其 EW 权限验证 CVE-2020-13851 Events 响应执行；建立普通 Matt SSH，读取 User Flag，并通过 SUID PATH 劫持的标准输出取得 Root Flag，不再从 Docker 内部临时文件读取。
 - browser_acceptance.py 已调整为独立验证管理员路线：先断言产品默认 admin/pandora 登录失败；再使用容器内 root-only 随机管理员密码验证正常 UI；随后单独使用 CVE-2021-32099 会话 SQLi 伪造管理员 Session，访问 File Manager，通过原始上传表单上传无害 PHP 标记文件，并验证该文件以 Matt UID 执行。
 - File Manager 上传测试保留 .php 文件名，同时将 multipart MIME 标记为 image/png，对应原始上传处理器对客户端 MIME 类型的检查边界；PHP 文件只输出固定标记与有效 UID，不执行系统命令。
-- Matt 的 profile 2 / Operator Write 同时满足两个原版 ACL：EW 允许 Events RCE，PM 缺失则拒绝 File Manager。两条路线的 Web 执行身份仍应为 Matt。
+- Matt 的 profile 2 / Operator Write 授予 EW（Events Write），但不授予 PM（Pandora Management）或 AW（Agent Write）。因此 Matt 可触发 Events RCE，但 File Manager 页面因缺少 PM 被拒绝，上传处理器也不会授予 Matt AW。管理员 Session 由 `is_user_admin()` 在 `check_acl()` 中直接通过 ACL 检查，故管理员可访问页面并调用上传处理器；上传后的 PHP 仍由 mpm-itk 以 Matt 身份执行。
 - Events 路线已在 CI #191 attempt 2 完整通过；管理员 File Manager 路线的浏览器验收尚未执行成功。CI #193 已验证 SourceForge 断点续传和 Matt Events 路线；CI #194 已通过默认密码拒绝与随机管理员登录，但 File Manager 隐藏 DOM 的断言方式有误；CI #195 验证原始 HTML 检查及上传路线，不得提前标记双路线 PASS。
 
 ### CI #180 复核结果（2026-12-24）
@@ -202,7 +202,7 @@
 | User / Root | 原版 User 位于 /home/matt；pandora_backup root-owned SUID，调用 PATH 中 tar | flags/user.txt、flags/root.txt、pandora_backup.c、Dockerfile | 外部 Matt SSH 读取 User；PATH fake tar 从 Root 上下文输出 Root Flag | 实现已映射；修正后完整 E2E 待本轮 CI |
 | Flag / Challenge | 原机 User/Root；Web 为明确教学扩展 | Manifest、seed.sql、Challenge 两份正文 | flag_consistency.py、challenge_contract_check.py、玩家路径 E2E | 当前静态契约已更新；本轮 CI 重新校验 |
 
-**G3.5 复盘结论：两条原版 Web RCE 路线均有公开证据，但完整 E2E 尚未通过。** 路线 A 为 Matt 非管理员 Session -> CVE-2020-13851 Events RCE；路线 B 为 CVE-2021-32099 伪造 admin Session -> CVE-2020-7935 File Manager 上传。两条路线均以 Matt Web 执行身份汇合，再通过正常 Matt SSH 和 SUID PATH 到达 Root。profile 2 / Operator Write 是当前对 Matt 非管理员权限的行为级适配：授予 EW，但不授予 PM，不声称精确还原未知的原机 profile ID。
+**G3.5 复盘结论：两条原版 Web RCE 路线均有公开证据，但完整 E2E 尚未通过。** 路线 A 为 Matt 非管理员 Session -> CVE-2020-13851 Events RCE；路线 B 为 CVE-2021-32099 伪造 admin Session -> CVE-2020-7935 File Manager 上传。两条路线均以 Matt Web 执行身份汇合，再通过正常 Matt SSH 和 SUID PATH 到达 Root。profile 2 / Operator Write 是当前对 Matt 非管理员权限的行为级适配：授予 EW，不授予 PM 或 AW；原机精确 Profile ID 尚未确认。File Manager 页面需要 PM，上传处理器需要 AW；伪造的 Administrator Session 在 `check_acl()` 中通过管理员短路检查。
 
 ### CI #179 结果（2026-12-24）
 
