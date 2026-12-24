@@ -107,14 +107,14 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 - Browser acceptance then failed at the default admin/pandora rejection assertion. The test searched the full HTML source for the word logout, which also occurs in unauthenticated page scripts/resources; this was an over-broad assertion, not evidence that default credentials authenticated. The visible login field remained present.
 - The assertion has been narrowed to require the login field to remain visible and the rendered body not to contain Pandora FMS Overview. CI #192 did not reach this browser step because the SourceForge archive transfer failed before the image was built. CI #193 built successfully after the download strategy change, but browser acceptance stopped on an animation-sensitive login click. CI #194 validates the form.requestSubmit() correction.
 
-### CI #200: ownership-layer optimization revalidation (running)
+### CI #200 result: Docker ownership-layer optimization passed
 
-- Dockerfile now creates matt/daniel before copying the Console; the Console and User Flag use COPY --chown=matt:matt.
-- Removed recursive chown over the entire /var/www/pandora and /home/matt trees. Only the runtime-created /home/matt/.ssh directory receives an explicit chown. This should avoid a second copy-up layer for the approximately 208 MB Console tree.
-- CI #199 baseline image size was 1,269,912,209 bytes. An approximately 208 MB reduction is expected but must be confirmed from CI #200's actual image history and size.
-- Because Dockerfile changed, CI #200 must rerun both independent Web-to-Root paths, browser acceptance, ACL boundaries and health checks. CI #199 remains the passing baseline for the previous Dockerfile; the optimized candidate is pending revalidation.
 - Run: https://github.com/10010100111000/AttackBoxModule/actions/runs/51559947519
-- GHCR remains unpublished; its workflow publishes only on main pushes, and this branch remains lab/htb-pandora.
+- Dockerfile now creates matt/daniel before copying the Console; the Console and User Flag use COPY --chown=matt:matt. Recursive chown over the full Console and Matt home trees was removed; only the runtime-created SSH directory receives explicit ownership.
+- New image size: 1,061,697,350 bytes (about 1,012.5 MiB), down 208,214,859 bytes (about 198.6 MiB / 16.4%) from CI #199's 1,269,912,209-byte baseline.
+- Full revalidation passed: pinned source versions and SHA-256, foundation smoke, profile 2 AW/EW/PM ACLs, Events -> Matt SSH -> User -> Root, File Manager -> Matt SSH -> User -> its own PATH helper -> Root, and browser default-credential rejection / randomized administrator login / Agent / Event / Report workflows.
+- Steady-state resource snapshot: 298.9 MiB and 50 PIDs.
+- The optimized image now has independent full-chain CI evidence for both original Web RCE routes. GHCR remains unpublished because the publishing workflow runs only on main pushes; this branch remains lab/htb-pandora.
 
 ### CI #199 result
 
