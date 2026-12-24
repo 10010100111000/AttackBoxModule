@@ -1,6 +1,6 @@
 # Web Injection Teaching Lab — 漏洞点与页面规划
 
-> 状态：PHP 第一轮与 Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 场景已实现并通过专属 CI；下一步研究 mod_proxy 请求走私与常见 Apache 配置错误，再进入 SQL Injection。
+> 状态：PHP 第一轮与 Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690 场景已实现并通过专属 CI；下一步补齐常见 Apache 配置错误，再进入 SQL Injection。
 > 开发分支：`feat/web-injection-teaching-lab`
 > 项目性质：自主设计的集中式教学 Lab，不是对某台 HTB / PG / THM 靶机的完整复刻。
 > 当前不设计 Flag、Quiz 或玩家题面；PHP 专题完成后再进入 SQL。
@@ -36,17 +36,17 @@
 
 已在 `labs/web-injection-teaching-lab/` 建立单容器应用骨架；当前代码状态以分支和对应 CI 为准。
 
-- 运行环境：PHP 7.4.33 + Apache 2.4 + ImageMagick，单个 Docker 镜像和容器；Apache 启用 `mod_rewrite`、`mod_cgi` 和 `mod_status`，CGI 后端脚本仍在同一容器内运行，不增加独立服务。
+- 运行环境：PHP 7.4.33 + Apache 2.4 + ImageMagick，单个 Docker 镜像和容器；Apache 启用 `mod_rewrite`、`mod_cgi`、`mod_status`、`mod_proxy` 和 `mod_proxy_http`。供应商库存后端是同一 Apache 进程的 loopback 内部 vhost（127.0.0.1:8081），不增加容器或独立服务进程。
 - PHP 阶段数据：使用 `/var/lib/web-injection-lab/` 下的 JSON 种子数据；不启动数据库服务。进入 SQL 阶段时才把 MariaDB 加入同一容器。
-- 现有业务页面：商品目录/详情、优惠码、商品文档预览、帮助中心、商品管理、商品图片上传、邮件模板预览、供应商 XML 导入、员工目录和报表设置导入。
-- 已写入的 PHP 漏洞根因：优惠码松散比较、文档路径穿越、帮助页动态 PHP include、商品图片缩略图目标路径未进行 Shell 转义、Twig SSTI、XXE、XPath Injection、PHP Object Injection；Apache CVE-2024-38475 文件系统路径映射、CVE-2024-38474 编码问号 Handler 混淆、CVE-2024-38476 CGI 内部重定向 Handler 混淆。
+- 现有业务页面：商品目录/详情（含供应商库存查询）、优惠码、商品文档预览、帮助中心、商品管理、商品图片上传、邮件模板预览、供应商 XML 导入、员工目录和报表设置导入。
+- 已写入的 PHP 漏洞根因：优惠码松散比较、文档路径穿越、帮助页动态 PHP include、商品图片缩略图目标路径未进行 Shell 转义、Twig SSTI、XXE、XPath Injection、PHP Object Injection；Apache CVE-2024-38475 文件系统路径映射、CVE-2024-38474 编码问号 Handler 混淆、CVE-2024-38476 CGI 内部重定向 Handler 混淆、CVE-2023-25690 mod_rewrite/mod_proxy 请求拆分。
 - 图片处理使用真实 ImageMagick CLI；上传源文件路径和目标文件路径采用不同处理方式，目标路径来自上传文件名。缩略图尺寸从应用内部媒体处理配置读取；该文件不在 DocumentRoot 下，并用于 Apache 路径映射场景。商品原图另有预览副本，供管理员查看上传原件；同时生成无已知 MIME 扩展名的 `.preview` 供应商预览工件，复用现有商品编辑页和 CGI 预览网关验证 Apache Handler 混淆，不新增独立网站。
 - 邮件模板预览使用 Twig 2.16.7；默认模板通过文件加载器渲染，编辑预览把表单中的模板正文交给 `createTemplate()` 编译，保留 SSTI 的真实数据流。
 - 当前不含 Flag、Quiz、Challenge 题面和 SQL 注入；XXE、XPath、PHP Object Injection 已加入应用并由专属 Smoke Test 覆盖。
 
 ### 第一轮验证结果（2026-12-24）
 
-专属工作流 `Web Injection Teaching Lab` 已完成真实 Docker 构建、容器启动、健康检查和 Smoke Test；当前分支的 push 与 PR 专属工作流均通过。工作流隔离检查与全目录 Action lint 也通过。该结果覆盖当前 PHP 第一轮与 Apache CVE-2024-38475、CVE-2024-38474、CVE-2024-38476 场景，不代表 mod_proxy 或 SQL 专题已经完成。
+专属工作流 `Web Injection Teaching Lab` 已完成真实 Docker 构建、容器启动、健康检查和 Smoke Test；当前分支的 push 与 PR 专属工作流均通过。工作流隔离检查与全目录 Action lint 也通过。该结果覆盖当前 PHP 第一轮与 Apache CVE-2024-38475、CVE-2024-38474、CVE-2024-38476、CVE-2023-25690 场景，不代表其他 Apache 配置错误或 SQL 专题已经完成。
 
 PR 镜像矩阵的变更基准已修正为当前 base branch 与真实 PR head SHA；最新计划输出仅选择 `labs/web-injection-teaching-lab`，未再选择 Pilgrimage，`socket-agile-e2e` 保持 skipped。PR 构建只验证镜像，不发布 GHCR 镜像。
 
@@ -61,11 +61,12 @@ Smoke Test 已验证：
 - 商品图片处理目标路径中的 Shell 命令替换行为：测试用无副作用的 `whoami` 替换文件名片段，并验证 ImageMagick 实际生成了替换后的输出文件。
 - Apache CVE-2024-38474：原始 GIF 上传预览默认作为静态文件返回；带编码问号的请求通过 RewriteRule 将 PHP Handler 应用到 `.gif` 文件，验证嵌入的无害 PHP 标记被执行；切换到安全 vhost 后该标记不再出现。
 - Apache CVE-2024-38476：商品上传流程生成无 MIME 扩展名的 `.preview` 工件；直接访问时为静态内容。受影响 CGI 网关返回本地 200 重定向，并把请求可控的 renderer Content-Type 传入内部重定向。直接访问受限的 `/server-status?auto` 返回 403；经 CGI 内部重定向到商品预览路径、将 Content-Type 设为 `server-status` 后可调用状态处理器；将其设为 `application/x-httpd-php` 时可执行工件内的无害 PHP 标记。安全 CGI 版本改用 302 客户端重定向并固定 Content-Type，同样请求只返回原始静态内容。
+- Apache CVE-2023-25690：商品详情页的供应商库存链接经 Apache 反向代理到 loopback 内部 vhost。宽泛 RewriteRule 把用户可控 request-target 捕获值写入代理请求；CI 使用编码空格和 CRLF 构造请求拆分，使第二条 `/internal/warehouse-audit` 请求到达只在内部 vhost 存在的处理器并写入标记文件。切换到 SKU 白名单规则和 `[B,P,L]` 后，正常库存查询仍可用，同一请求不再触发内部标记。
 - Twig 运行时版本检查、默认邮件模板渲染，以及编辑模板中的 `{{ 7 * 7 }}` 表达式求值结果 `49`。
 - XXE：供应商 XML 文件导入能够读取容器内采购资料；XPath Injection：员工目录搜索条件能够改变 XPath 查询结果；PHP Object Injection：旧版报表设置反序列化触发应用 gadget 的文件写入。
 - Apache：正常商品图片通过 rewrite 路由提供；内部媒体 profile 直接访问为 404；易受影响的绝对路径 substitution 能读取 profile；切换到固定目录前缀与文件名白名单规则后，同一请求返回 404。
 
-当前通过的 CI 覆盖 PHP 第一轮路径（包括 Twig、XXE、XPath、PHP Object Injection），以及 Apache CVE-2024-38475 文件系统映射、CVE-2024-38474 编码问号 Handler 混淆、CVE-2024-38476 CGI 内部重定向 Handler 混淆和应用侧安全对照。
+当前通过的 CI 覆盖 PHP 第一轮路径（包括 Twig、XXE、XPath、PHP Object Injection），以及 Apache CVE-2024-38475 文件系统映射、CVE-2024-38474 编码问号 Handler 混淆、CVE-2024-38476 CGI 内部重定向 Handler 混淆、CVE-2023-25690 mod_proxy 请求拆分和对应安全配置对照。
 
 
 ### PHP-01 — 优惠码 / 邀请码验证
@@ -270,12 +271,16 @@ Apache 不单独建立网站或容器；它作为现有商城的 HTTP 处理层�
 - Apache 平台修复：2.4.60 的 `ap_invoke_handler` 只在 `AP_REQUEST_IS_TRUSTED_CT(r)` 为真时才将 Content-Type 当作 Handler；CGI 响应头经 `ap_set_content_type()` 标记为不可信。当前 CI 在 2.4.54 上复现漏洞并验证应用侧缓解；没有把应用侧缓解冒称为已测试 2.4.60 二进制补丁。
 - 版本范围：Apache 2.4.0–2.4.59；上游修复版本 2.4.60。当前实验固定 Apache Debian 包 2.4.54-1~deb11u1。
 
-### Apache-04 — mod_proxy 请求走私（后续候选）
+### Apache-04 — mod_proxy 请求拆分
 
-- 真实案例：CVE-2023-25690，影响 Apache HTTP Server 2.4.0–2.4.55 的特定 mod_proxy + RewriteRule/ProxyPassMatch 配置。
-- 根因：不具体的请求路径匹配捕获用户 request-target，再通过变量替换写入被代理请求，导致请求拆分/走私；可能绕过代理访问控制或污染缓存。
-- 业务落点：只有在现有业务确实需要一个内部服务代理（例如商品媒体转换/订单服务）时才加入；不为了 CVE 额外部署第二个容器。若单容器内没有自然的代理上游，则先不制作。
-- 版本门槛：上游修复于 2.4.56；Debian Bullseye 修复包为 2.4.56-1~deb11u1。
+**状态：已实现并通过专属 CI。**
+
+- 真实案例：CVE-2023-25690，Apache HTTP Server 2.4.0–2.4.55 的特定 mod_proxy + RewriteRule/ProxyPassMatch 配置。
+- 业务落点：商品详情页的“Check supplier availability”调用供应商库存网关。前端 Apache 通过 mod_proxy_http 代理到同一 Apache 进程监听的 loopback 内部 vhost 127.0.0.1:8081；内部 vhost 提供库存 JSON 和不对公网映射的仓库审计路由。没有 Docker Compose、第二容器或额外服务进程。
+- 漏洞配置：宽泛 RewriteRule 把 /supplier-stock/(.*) 捕获值重新插入 http://127.0.0.1:8081/supplier-stock.php?sku=$1。用户可控 request-target 中的编码空格和 CRLF 被带入代理请求，导致后端请求拆分。
+- 回归证据：正常 SKU 查询返回库存 JSON；公网前端直接访问 /internal/warehouse-audit 为 404；利用请求使内部 vhost 的审计处理器执行并创建 CI 标记文件。前端代理返回 HTTP 200，后端隐藏路由已被处理。
+- 安全对照：固定 vhost 把捕获范围限制为 [A-Za-z0-9_-]+ 的 SKU，并使用 [B,P,L]；正常库存查询继续工作，同一请求拆分测试不再创建标记文件。该项验证的是安全配置对照，不冒称在旧 Apache 二进制上模拟了 2.4.56 的源码补丁。
+- 上游修复：Apache 2.4.56 在 mod_rewrite 代理请求路径处理中拒绝控制字符和空格；Debian Bullseye 安全修复包为 2.4.56-1~deb11u1。当前实验固定 Apache 2.4.54-1~deb11u1，只用于隔离教学。
 
 ### Apache-05 — 配置与访问控制错误（持续融入）
 
@@ -294,7 +299,7 @@ Apache 不单独建立网站或容器；它作为现有商城的 HTTP 处理层�
 
 - 当前基础镜像为固定 digest 的 `php:7.4.33-apache-bullseye`。它发布多年，不能假设其中 Apache 仍是安全版本。
 - 当前 Dockerfile 将 APT 源改为 Bullseye archive 的 main，尚未显式加入 Debian security 源或执行 Apache 安全更新；因此实际 Apache package version 必须从镜像内 `dpkg-query` 读取，不能凭 tag 猜测。
-- 2026-12-24 专属 CI 已实测：`Apache/2.4.54 (Debian)`，`apache2-bin=2.4.54-1~deb11u1`、`apache2-data=2.4.54-1~deb11u1`、`apache2-utils=2.4.54-1~deb11u1`；`mod_rewrite` 已启用。该包版本低于 CVE-2024-38475 的上游修复版本，满足版本前提，但 CVE 是否可利用仍取决于具体 RewriteRule 配置，不能仅凭版本判定漏洞已复现。
+- 2026-12-24 专属 CI 已实测：`Apache/2.4.54 (Debian)`，`apache2-bin=2.4.54-1~deb11u1`、`apache2-data=2.4.54-1~deb11u1`、`apache2-utils=2.4.54-1~deb11u1`；`mod_rewrite`、`mod_cgi`、`mod_status`、`mod_proxy`、`mod_proxy_http` 已启用。该包版本低于 CVE-2024-38475、CVE-2024-38476 和 CVE-2023-25690 的上游修复版本；具体漏洞仍需以请求链和行为回归为证，不能仅凭版本判定复现。
 - Dockerfile 与专属 CI 精确检查 `apache2-bin=2.4.54-1~deb11u1`；2026-12-24 的 Apache 回归通过真实 Docker 构建、容器健康检查、正常媒体请求、内部文件直接访问阻断、易受影响重写映射和安全规则对照。
 - 计划中的 CVE 复现必须显式固定易受影响的 Apache 包版本，并只在隔离 Lab 使用；不得把旧 Apache 镜像作为生产/公网服务。
 - 如果基础镜像的 Apache 已经包含 Debian backport 修复，不能仅凭上游版本号宣称 CVE 可复现；要么采用可核实的未修复包，要么将该点改为配置错误教学，不强行伪造 CVE。
@@ -366,6 +371,9 @@ SQL 专题进入研究时再固定 MariaDB 版本、PDO/MySQLi 的具体调用�
 - Apache 2.4 Security Advisories：<https://httpd.apache.org/security/vulnerabilities_24.html>
 - Apache mod_rewrite flags / UnsafePrefixStat / UnsafeAllow3F：<https://httpd.apache.org/docs/current/en/rewrite/flags.html>
 - Apache CVE-2024-38476 advisory：<https://httpd.apache.org/security/vulnerabilities_24.html#CVE-2024-38476>
+- Apache CVE-2023-25690 advisory：<https://httpd.apache.org/security/vulnerabilities_24.html#CVE-2023-25690>
+- Apache CVE-2023-25690 request-target validation patch：<https://github.com/apache/httpd/commit/8789f6bb926fa4c33b4231a8444340515c82bdff>
+- Apache CVE-2023-25690 proxy/rewrite follow-up patch：<https://github.com/apache/httpd/commit/8b93a6512f14f5f68887ddfe677e91233ed79fb0>
 - Apache 2.4.59 CGI local redirect：<https://github.com/apache/httpd/blob/2.4.59/modules/generators/mod_cgi.c#L1012-L1038>
 - Apache 2.4.59 internal redirect handler：<https://github.com/apache/httpd/blob/2.4.59/modules/http/http_request.c#L800-L816>
 - Apache 2.4.59 Content-Type handler fallback：<https://github.com/apache/httpd/blob/2.4.59/server/config.c#L389-L443>
@@ -383,4 +391,4 @@ SQL 专题进入研究时再固定 MariaDB 版本、PDO/MySQLi 的具体调用�
 
 ---
 
-本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮及 Apache CVE-2024-38475 场景已实现并通过专属 CI；Apache 其他候选与 SQL 专题仍按本文件顺序推进。
+本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮及 Apache CVE-2024-38475、CVE-2024-38474、CVE-2024-38476、CVE-2023-25690 场景均已实现并通过专属 CI；下一步继续补齐 Apache 配置错误场景，再进入 SQL 专题。
