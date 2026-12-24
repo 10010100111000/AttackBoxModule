@@ -270,7 +270,7 @@ if [ -n "${SMOKE_IMAGE:-}" ]; then
     awk -v elapsed="$delayed_seconds" 'BEGIN { if (elapsed < 0.8) exit 1 }'
 
     echo 'Checking sales report SQLi cannot read customer password verifiers'
-    report_secret_payload="nobody@example.test' OR (SELECT password_md5 FROM customer_accounts LIMIT 1) IS NOT NULL -- -"
+    report_secret_payload="nobody@example.test' OR (SELECT password_md5 FROM customer_accounts LIMIT 1) IS NOT NULL OR c.email = 'nobody@example.test"
     report_secret="$(curl --fail --silent --show-error --get --cookie "$COOKIE_JAR" \
         --data-urlencode "email=$report_secret_payload" "$BASE_URL/admin/sales-report.php")"
     printf '%s' "$report_secret" | grep -Fq '1143'
