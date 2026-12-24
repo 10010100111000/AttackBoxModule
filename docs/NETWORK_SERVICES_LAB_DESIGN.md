@@ -1,6 +1,6 @@
 # Network Services / Footprinting Lab 设计基线
 
-> 方向已校正：本 Lab 按 HTB Academy Footprinting 复刻常见企业服务枚举与错误配置练习。核心是识别服务、理解协议、枚举资源与权限，并通过真实配置不当发现信息泄露或不必要的访问面。课程范围以官方 21 个 Section 为准；不扩展成无关服务大全，也不把枚举缩减为 OSINT/端口扫描。当前先校准各服务的教学目标与练习路径，不合并 main、不发布镜像。
+> 方向已校正：本 Lab 按 HTB Academy Footprinting 设计配套靶机，复刻常见企业服务枚举与错误配置练习。核心是先明确知识点和可观察目标，再用真实服务、真实协议和可验证的错误配置实现靶机。课程范围以官方 21 个 Section 为设计依据；不扩展成无关服务大全，也不把枚举缩减为 OSINT/端口扫描。本文件是靶机制作的上游设计与验收约束，不是未来面向学员的独立学习模块。当前继续在目标分支完成实现，不合并 main、不发布镜像。
 > 暂定 Lab slug：`footprinting`
 > 目标分支：`feat/enterprise-footprinting`
 
@@ -163,7 +163,7 @@ Telnet、Finger、RADIUS、IRC、Redis、Memcached、WebDAV、LDAP、PostgreSQL 
 - MySQL/MSSQL：对应数据库客户端与 Nmap scripts。
 - Oracle TNS：课程实际采用的 Oracle TNS 工具，例如 ODAT、sqlplus。
 - IPMI：Nmap IPMI scripts 与课程实际使用的管理工具。
-- Linux/Windows Remote Management：按真实协议选择 SSH、RDP、WinRM、WMI 等客户端。
+- Linux Remote Management：使用真实 SSH、rsync、R-services 客户端；Windows Remote Management 按用户要求从当前靶机范围排除。
 
 只检查课程实际教授的操作、参数、返回结果和下一步判断。没有课程依据的 Hydra 爆破、抓包、RADIUS、IRC 或额外服务不加入。
 
@@ -199,7 +199,7 @@ Telnet、Finger、RADIUS、IRC、Redis、Memcached、WebDAV、LDAP、PostgreSQL 
 
 - 按官方 21 个 Section 建立章节清单。
 - 为每个 Section 记录学习目标、核心概念、工具、可观察输出、练习形式和验收方式。
-- 标出当前 Linux-only Docker 环境无法真实提供的章节。
+- 标出当前 Linux-only Docker 环境无法提供的真实平台行为，以及只能通过协议级模拟提供的部分；明确独立环境需求。
 - 不新增任何 HTB 目录之外的协议服务。
 
 ### Phase 1 - 基础枚举章节
@@ -212,7 +212,7 @@ Telnet、Finger、RADIUS、IRC、Redis、Memcached、WebDAV、LDAP、PostgreSQL 
 
 ### Phase 3 - 远程管理章节
 
-分别处理 Linux Remote Management 与 Windows Remote Management。必须使用真实协议和对应系统行为；平台不能提供的环境单独记录，不以其他服务代替。
+当前阶段只制作 Linux Remote Management，使用真实 SSH、rsync 和 R-services 行为。Windows Remote Management 按用户要求排除，不以 Linux 服务模拟；未来若另行建设，必须使用真实 Windows 环境。
 
 ### Phase 4 - 综合实践与最终验收
 
@@ -233,7 +233,7 @@ Telnet、Finger、RADIUS、IRC、Redis、Memcached、WebDAV、LDAP、PostgreSQL 
 1. NFS 用户态 UNFS3 的 NFSv3/MOUNT 行为、Export 枚举、挂载和 no_root_squash 路径是否在 CI 中完整通过。
 2. MSSQL 与 Oracle TNS 的真实组件、镜像资源、分发许可和启动成本。
 3. IPMI 已使用 OpenIPMI `ipmi_sim` 提供协议级 BMC 行为；剩余边界是物理传感器、固件等硬件专属行为不纳入此容器靶机，且后续不应把协议模拟描述为真实硬件仿真。
-4. Windows Remote Management 是否通过独立 Windows Lab 提供真实行为。
+4. Windows Remote Management 当前按用户要求排除，不纳入本靶机；若未来单独立项，必须使用真实 Windows 环境。
 5. Easy/Medium/Hard 三个综合实践如何覆盖多服务线索而不变成机械 Flag 汇总。
 
 ## 13. Flag 与 Question 设计
@@ -291,7 +291,7 @@ Telnet、Finger、RADIUS、IRC、Redis、Memcached、WebDAV、LDAP、PostgreSQL 
 - SNMP：onesixtyone、snmpwalk、snmpget、braa，检查 Community、OID 和扩展输出。
 - MySQL/MSSQL/Oracle TNS：对应数据库客户端和课程涉及的枚举工具，检查实例、Schema、用户和授权。
 - IPMI：Nmap IPMI scripts 与课程涉及的管理工具，检查版本、Cipher Suite 和管理信息。
-- Linux/Windows Remote Management：分别使用真实系统的 SSH、rsync、R-services、RDP、WinRM/WMI 客户端。
+- Linux Remote Management：使用真实 SSH、rsync、R-services 客户端；Windows Remote Management 按用户要求排除。
 
 先理解正常协议行为，再检查配置是否让未授权主体获得了额外信息或访问能力。凭据审计只在具体章节目标需要时进行，并限制尝试范围；不要用爆破替代协议枚举。
 
@@ -310,7 +310,7 @@ Telnet、Finger、RADIUS、IRC、Redis、Memcached、WebDAV、LDAP、PostgreSQL 
 - [ ] 官方 21 个 Section 均有明确的课程内容、练习或已记录的平台环境限制。
 - [ ] 五个基础枚举/基础设施章节已完成：Principles、Methodology、Domain Information、Cloud Resources、Staff。
 - [ ] HTB 列出的服务章节逐项完成真实组件与协议行为验收，或明确记录真实环境缺口。
-- [ ] Linux 与 Windows Remote Management 分开验证，不用 Linux 服务冒充 Windows。
+- [ ] Linux Remote Management 按真实协议验证；Windows Remote Management 按当前范围排除，不用 Linux 服务冒充 Windows。
 - [ ] Easy、Medium、Hard 三个综合实践能考察信息关联，而不是单纯汇总单服务 Flag。
 - [ ] Question 与 Flag 数量由教学目标决定，不设固定数量，不堆砌无关步骤。
 - [ ] 所有实现均从学员可见的外部路径验证；历史服务资产不计入 HTB 课程完成率。
@@ -629,9 +629,17 @@ Redis、Memcached、PostgreSQL、LDAP、WebDAV、RADIUS、IRC、Finger、Telnet�
 
 ## 37. IPMI 带外管理服务实现（2026-12-24）
 
-<badge>状态记录：协议级 E2E 已通过</badge>
+**状态记录：协议级 E2E 已通过。**
 
 **状态：已接入靶机镜像，CI #258 完成完整协议验收；镜像仍未发布。** 新增 `footprinting-ipmi`，使用 Debian Bookworm 的 OpenIPMI 2.0.33 `ipmi_sim` 提供真实 IPMI LAN / RMCP+ 协议处理，不使用静态 UDP 响应，也不依赖物理 BMC 或 Windows。
+
+### 知识点与预期掌握
+
+- IPMI over LAN 的服务识别、UDP/623 和 IPMI 2.0 版本确认。
+- Cipher Suite 三个独立维度：认证算法、完整性算法和保密算法；理解 Suite 0、3、6 的安全差异。
+- RMCP+ 无会话 Cipher Suite 枚举与会话协商的区别。
+- RAKP2 认证材料的来源、HMAC-MD5 算法及离线口令审计边界。
+- BMC FRU 库存数据的读取方式，以及带外管理面暴露的资产信息。
 
 ### 靶机实际暴露的攻击面
 
@@ -652,7 +660,7 @@ IPMI 模拟器由 `start-all-footprinting.sh` 单独启动；若模拟器或主�
 
 ### E2E 验收记录
 
-CI #258（提交 `0bd66324`）通过，最终输出 `FOOTPRINTING_CORE_SERVICE_E2E=PASS)。IPMI 验收包括：
+CI #258（提交 `0bd66324`）通过，最终输出 `FOOTPRINTING_CORE_SERVICE_E2E=PASS`。IPMI 验收包括：
 
 - Nmap 识别 UDP/623 和 IPMI 2.0。
 - 未认证 RMCP+ Cipher Suite 枚举发现 Suite 0、3、6。
