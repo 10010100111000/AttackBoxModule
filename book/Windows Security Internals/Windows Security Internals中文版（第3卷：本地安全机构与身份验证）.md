@@ -5308,6 +5308,8 @@ LocalCall 使用的是 `NEGOTIATE_MESSAGE` 中客户端提供的 `DomainName` �
 
 这条分类链有明确的实现边界。研究人员对 CVE-2025-33073 的分析发现，Windows SMB 客户端会先处理目标名称中可能存在的 marshalled target information，再执行本机目标判断；在受影响版本中，特殊目标信息可能使原本指向远端的名称在解包后被识别为本机名称，进而进入 LocalCall 路径。该问题属于 SMB 客户端目标名称处理缺陷，不是 NTLM 协议新增的 LocalCall 功能。微软于 2025 年 6 月 10 日发布了相应安全更新；不能把 LocalCall 握手本身当作跨主机认证功能，也不能依赖名称比较代替修补和 SMB signing。参见 [Synacktiv：CVE-2025-33073 技术分析](https://www.synacktiv.com/en/publications/ntlm-reflection-is-dead-long-live-ntlm-reflection-an-in-depth-analysis-of-cve-2025) 和 [Microsoft MSRC：CVE-2025-33073](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-33073)。
 
+微软针对 CVE-2025-33073 的 SMB 客户端修补在 `mrxsmb.sys` 中检查目标名称是否包含 marshalled target information；若 `CredUnmarshalTargetInfo` 识别到这类附加信息，SMB 客户端会拒绝建立该连接。这个修补封堵的是 CMTI 目标名称诱导路径，不是从 NTLM 协议中移除 LocalCall。它也不同于活动服务器质询记录：后者检查普通质询—响应认证是否反射本机已发出的质询；CMTI 路径则可能把认证引入 LocalCall 的本机令牌传递分支。两项机制保护的路径不同，不能互相替代。参见 [Synacktiv：CVE-2025-33073 补丁分析](https://www.synacktiv.com/en/publications/ntlm-reflection-is-dead-long-live-ntlm-reflection-an-in-depth-analysis-of-cve-2025)。
+
 微软没有在 *MS-NLMP* 中定义 `NTLMSSP_NEGOTIATE_LOCAL_CALL` 作为通用网络协商能力；它是 Windows 本地实现使用的标志。客户端提供的 `DomainName` 和 `Workstation` 只是服务器作出本地调用判断的输入，真正的本地路径还依赖客户端对目标名称的本机分类以及服务器端的字段匹配。若在普通远端认证抓包中看到 `LocalCall` 或非零 `Reserved`，应把它视为需要调查的实现行为，而不是普通 NTLM 握手的标准步骤。
 
 为什么LSA要实现本地回环认证？一个原因是网络认证会导致用户被重新认证，而某些本地服务（如SMB）允许本地交互用户访问文件共享，但不允许网络用户。因此，这种本地回环允许SMB服务器看到本地用户并授予访问权限。
