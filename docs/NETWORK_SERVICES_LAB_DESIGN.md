@@ -643,6 +643,16 @@ CI #271 已通过（[GitHub Actions #271](https://github.com/10010100111000/Atta
 
 参考：[Samba smb.conf 官方文档](https://www.samba.org/samba/docs/current/man-html/smb.conf.5.html)、[Nmap smb-protocols](https://nmap.org/nsedoc/scripts/smb-protocols.html)、[Nmap smb2-security-mode](https://nmap.org/nsedoc/scripts/smb2-security-mode.html)。
 
+### 2026-12-24 后续复验：IMAP STARTTLS 与 POP3 STLS 边界（CI #274）
+
+本轮没有改变邮件内容或账户，直接对现有 Dovecot 服务检查预认证传输能力，并复用现有凭据验证未加密认证路径。
+
+- IMAP：在预认证会话执行 CAPABILITY，确认服务提供 IMAP4rev1 但不提供 STARTTLS；随后通过普通 `imap://` 连接完成 guest LOGIN，读取 INBOX 与 Archive。
+- POP3：在预认证会话执行 CAPA，确认服务提供 `USER` 和 `SASL PLAIN LOGIN`，但不提供 STLS；随后通过普通 TCP/110 USER/PASS 完成 admin 认证，执行 STAT/LIST/UIDL 并读取两封邮件。
+- 首轮和第二轮失败均为 E2E 对 Dovecot 实际 CAPA 文本/CRLF 处理不准确；修正后 CI #274 的目标镜像、攻击端镜像、健康检查和完整协议 E2E 全部通过。
+
+此轮没有新增 Flag，现有 Flag Manifest 1.9.0 的 IMAP/POP3 映射保持不变。
+
 ### 验收与发布边界
 
 该结果只证明当前分支镜像和这 13 项协议练习通过 E2E，不代表镜像已发布。Catalog 中 `footprinting` 仍标记为 `unpublished`；未经后续发布流程，不得把本次 CI 通过描述为线上版本已更新。旧的 1.7.0 Flag 清单保留为历史版本，1.8.0 为精简后的活动清单。
@@ -786,7 +796,7 @@ HTB 官方课程目录仍可作为来源参考；官方目录中存在某章节�
 ### 对其他服务考点深度的初步判断
 
 - **已有较完整行为链**：NFS（Export/挂载/no_root_squash）、DNS（记录/递归/AXFR）、SNMP（OID/extend/SET 边界）、IPMI（Suite/RAKP/FRU）、rsync（模块/凭据/只读边界）、R-Services（信任/交互登录/口令认证）。
-- **后续服务补强**：FTP 匿名写入拒绝已由 CI #268 验收；SMB 方言协商/签名策略已由 CI #270 验收；SMTP 未认证外部中继拒绝已由 CI #271 验收；IMAP/POP3 当前补充 STARTTLS/STLS 能力与明文认证边界。
+- **后续服务补强**：FTP 匿名写入拒绝（CI #268）、SMB 方言协商/签名策略（CI #270）、SMTP 未认证外部中继拒绝（CI #271）、IMAP STARTTLS / POP3 STLS 与明文认证边界（CI #274）均已通过协议级 E2E。
 - **考核形式要求**：尽量让学员执行真实枚举、密钥匹配、会话建立、文件读取或访问拒绝；不要把“默认端口是多少”“某个算法叫什么”作为主要完成条件。Quiz 可检查关键概念，Flag 必须来自实际服务行为。
 
 **实现状态（2026-12-24）：**
@@ -801,4 +811,11 @@ HTB 官方课程目录仍可作为来源参考；官方目录中存在某章节�
 - 新增链路实际通过：SMB Guest 公钥线索 → rsync 候选私钥匹配（含诱饵拒绝）→ SSH publickey-only 登录 → Loopback-only MariaDB 本地转发 → 数据库查询与权限边界 → `PermitOpen` 未授权目标拒绝 → 隧道关闭后本地监听清理。
 - CI #267 资源快照：约 151.9 MiB / 512 MiB、0.07% CPU、45 PIDs；CI #268 资源快照：约 151.7 MiB / 512 MiB、0.08% CPU、44 PIDs。均为单次运行观测值，不作为资源保证。
 
-**验收状态：SSH/MariaDB、FTP 匿名写入边界、SMB 方言/签名策略和 SMTP 外部中继拒绝均已通过协议级 E2E。** IMAP/POP3 TLS 能力与明文认证边界正在补强。CI #272 首次运行已通过 IMAP `STARTTLS` 缺失验证，但 POP3 测试错误地期待 `+OK Capability list follows`；Dovecot 实际返回 `+OK` 后直接列出 `USER`、`SASL PLAIN LOGIN` 等能力。已将 CAPA 正向响应与 USER 能力断言改为匹配实际 `+OK` / `USER`；第二次运行发现 POP3 响应使用 CRLF，严格整行匹配未先剥离回车字符。现已在 E2E 中统一去除 `\\r` 后再断言，保留 STLS 缺失与明文 USER/PASS 认证检查，等待重跑。Footprinting 镜像仍为 `unpublished`；CI 通过不代表镜像已经发布。
+**验收状态：SSH/MariaDB、FTP 匿名写入边界、SMB 方言/签名策略、SMTP 外部中继拒绝及 IMAP/POP3 TLS 能力与明文认证边界均已通过协议级 E2E。**
+
+- CI #272：IMAP STARTTLS 检查通过；POP3 CAPA 响应格式断言最初未匹配 Dovecot 实际返回值。
+- CI #273：修正为匹配 `+OK` 和 `USER` 后，发现网络响应为 CRLF，严格行匹配未先规范化换行。
+- CI #274 已通过（[GitHub Actions #274](https://github.com/10010100111000/AttackBoxModule/actions/runs/51606600142)）：IMAP 预认证 CAPABILITY 不提供 STARTTLS；普通未加密 IMAP LOGIN 认证和邮件读取成功；POP3 CAPA 不提供 STLS；普通未加密 USER/PASS 认证、STAT/LIST/UIDL 和两封邮件读取成功。完整 13 项服务协议 E2E 通过。
+- CI #274 资源快照约 151.9 MiB / 512 MiB、0.08% CPU、44 PIDs；仅代表该次运行观测值。
+
+Footprinting 镜像仍为 `unpublished`；CI 通过不代表镜像已经发布。
