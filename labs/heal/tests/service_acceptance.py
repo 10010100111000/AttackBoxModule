@@ -47,8 +47,8 @@ def main():
     agent = json.loads(run("docker", "exec", CONTAINER, "curl", "-fsS", "http://127.0.0.1:8500/v1/agent/self"))
     require("1.19.2" in agent.get("Config", {}).get("Version", ""), "Consul Agent API reports the wrong version")
     require(
-        agent.get("Config", {}).get("NodeName") == "heal-internal",
-        "Consul Agent node_name does not match the original heal-internal value",
+        agent.get("Config", {}).get("NodeName") == "consul-01",
+        "Consul Agent node_name does not match the original consul-01 process argument",
     )
     run("docker", "exec", CONTAINER, "curl", "-fsS", "http://127.0.0.1:8500/ui/")
     catalog = json.loads(run("docker", "exec", CONTAINER, "curl", "-fsS", "http://127.0.0.1:8500/v1/catalog/services"))
