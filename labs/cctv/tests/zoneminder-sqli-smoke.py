@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import http.cookiejar
+import json
 import os
 import time
 import urllib.error
@@ -16,6 +17,46 @@ FLAG_QUERY = (
     "(SELECT Data FROM Event_Data "
     "WHERE EventId=999999 AND MonitorId=1 AND FrameId=1)"
 )
+
+
+def assert_orphan_flag_not_exposed(session) -> None:
+    event_request = Request(
+        f"{BASE}/zm/index.php?view=events",
+        headers=HEADERS,
+        method="GET",
+    )
+    with session.open(event_request, timeout=10) as response:
+        event_page = response.read()
+    if WEB_FLAG.encode("utf-8") in event_page or b"999999" in event_page:
+        raise SystemExit("orphan Event_Data Web Flag is exposed on the normal Events page")
+
+    api_request = Request(
+        f"{BASE}/zm/api/events.json?sort=Id&direction=desc&limit=100",
+        headers=HEADERS,
+        method="GET",
+    )
+    try:
+        with session.open(api_request, timeout=10) as response:
+            api_status = response.status
+            api_body = response.read()
+    except urllib.error.HTTPError as error:
+        api_status = error.code
+        api_body = error.read()
+
+    if api_status not in (200, 401, 403, 404):
+        raise SystemExit(f"ZoneMinder Events API returned unexpected HTTP {api_status}")
+    if WEB_FLAG.encode("utf-8") in api_body or b"999999" in api_body:
+        raise SystemExit("orphan Event_Data Web Flag is exposed through the Events API")
+    if api_status == 200:
+        try:
+            api_data = json.loads(api_body.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise SystemExit(f"ZoneMinder Events API returned invalid JSON: {error}") from error
+        serialized = json.dumps(api_data, sort_keys=True)
+        if WEB_FLAG in serialized or "999999" in serialized:
+            raise SystemExit("orphan Event_Data Web Flag is present in Events API data")
+
+    print("Orphan Event_Data Web Flag is hidden from normal Events UI and API: PASS")
 
 
 def main() -> None:
@@ -40,6 +81,8 @@ def main() -> None:
             "ZoneMinder admin login did not create a ZMSESSID session: "
             f"status={login_status}, url={login_url}, body={body_excerpt!r}"
         )
+
+    assert_orphan_flag_not_exposed(session)
 
     def status_for_tid(tid: str) -> int:
         query = urlencode([
