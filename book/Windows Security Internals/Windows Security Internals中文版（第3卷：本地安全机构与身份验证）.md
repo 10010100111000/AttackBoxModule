@@ -4336,7 +4336,9 @@ MINERAL\alice S-1-5-21-1195776225-522706947-2538775957-1110
 | LOCAL SERVICE 或 LocalService    | S-1-5-19 |
 | NETWORK SERVICE 或 NetworkService | S-1-5-20 |
 
-*LocalSystem*（`NT AUTHORITY\SYSTEM`）具有极高的本地权限，通常能够访问本机的大多数系统资源，并以计算机账户身份访问网络。LocalService 和 NetworkService 则是为服务设计的低权限身份：它们在本机通常只有接近普通用户的权限，区别在于访问网络时使用的身份不同——LocalService 通常使用匿名凭据，NetworkService 使用计算机账户凭据。两者的默认令牌通常包含 `SeImpersonatePrivilege`，但这项特权本身并不会使它们等同于管理员；能否利用模拟能力扩大权限，还取决于服务是否接受可被模拟的客户端身份及其他安全条件。IUSR 用于 IIS 匿名访问，默认用户权利与 LocalService、NetworkService 不同，不能笼统地说它也拥有 `SeImpersonatePrivilege`。参见 [LocalSystem Account](https://learn.microsoft.com/en-us/windows/win32/services/localsystem-account)、[LocalService Account](https://learn.microsoft.com/en-us/windows/win32/services/localservice-account)、[NetworkService Account](https://learn.microsoft.com/en-us/windows/win32/services/networkservice-account) 和 [IUSR](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-special-identities-groups)。
+*LocalSystem*（`NT AUTHORITY\SYSTEM`）具有极高的本地权限，通常能够访问本机的大多数系统资源，并以计算机账户身份访问网络。LocalService 和 NetworkService 则是为服务设计的低权限身份：它们在本机通常只有接近普通用户的权限，区别在于访问网络时使用的身份不同——LocalService 通常使用匿名凭据，NetworkService 使用计算机账户凭据。
+
+`SeImpersonatePrivilege` 不是 LocalService 或 NetworkService 独有的特权。默认用户权利分配还包括 `Administrators` 和 `NT AUTHORITY\SERVICE`；由 SCM 启动的服务进程会在令牌中包含内置 Service 组（`S-1-5-6`），因此通常也会取得这项用户权利。不过，服务的 `RequiredPrivileges` 配置可以让 SCM 在启动时从进程令牌中移除未列出的特权，所以不能仅凭账户名称或“由 SCM 启动”就断言运行中的令牌一定保留 `SeImpersonatePrivilege`。IUSR 用于 IIS 匿名访问，不应与 Service 组或 LocalService、NetworkService 的默认权利分配混为一谈。参见 [LocalSystem Account](https://learn.microsoft.com/en-us/windows/win32/services/localsystem-account)、[LocalService Account](https://learn.microsoft.com/en-us/windows/win32/services/localservice-account)、[NetworkService Account](https://learn.microsoft.com/en-us/windows/win32/services/networkservice-account)、[Impersonate a client after authentication](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/impersonate-a-client-after-authentication) 和 [IUSR](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-special-identities-groups)。
 
 *IUSR* 是 IIS 匿名身份验证默认使用的内置安全主体之一。当请求没有提供用户凭据且站点启用了匿名身份验证时，IIS 会使用配置的匿名身份（默认通常为 *IUSR*）代表该请求进行身份验证和授权。实际访问文件或其他资源时使用的安全上下文，还取决于 IIS 的匿名身份验证设置、应用程序池身份及应用程序是否启用了模拟；不能笼统认为所有请求都会在整个处理过程中始终以 IUSR 令牌运行。使用受限的匿名身份，可以避免把匿名请求直接赋予应用程序池或其他高权限账户的全部访问能力。
 
@@ -4358,7 +4360,7 @@ Windows 还支持虚拟服务账户（Virtual Service Account），名称通常�
 
 *补充示意图：登录账户决定令牌代表的用户身份和网络凭据；服务 SID 类型独立控制每服务 SID 如何进入进程令牌；服务登录 SID 则标识登录会话。*
 
-SCM 还会把服务登录 SID 和 Local SID（`S-1-2-0`）加入服务进程令牌。启用 Restricted 模式时，Restricted SID 列表另外包含 World SID（`S-1-1-0`）、服务登录 SID 和写入受限 SID（`S-1-5-33`）；其中写入受限 SID 用于写入受限访问检查，不能把它与整个 Restricted SID 列表的第二次访问检查混为一谈。SCM 还会在服务进程令牌对象的安全描述符中加入允许服务登录 SID 完全访问该令牌对象的 ACE。服务登录 SID（通常形如 `S-1-5-5-X-Y`）是登录会话相关的 SID，不是服务 SID（`S-1-5-80-...`）。若多个服务托管在同一进程中，只要其中一个服务配置为 `SERVICE_SID_TYPE_RESTRICTED`，同一进程中的其他服务也必须采用该类型。该配置变更要到系统下一次启动时才生效。参见 [Microsoft：SERVICE_SID_INFO](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_sid_info) 和 [Raymond Chen：Windows service SID types](https://devblogs.microsoft.com/oldnewthing/20231004-00/?p=108849)。
+SCM 还会把服务登录 SID 和 Local SID（`S-1-2-0`）加入服务进程令牌。启用 Restricted 模式时，Restricted SID 列表另外包含 World SID（`S-1-1-0`）、服务登录 SID 和写入受限 SID（`S-1-5-33`）；其中写入受限 SID 用于写入受限访问检查，不能把它与整个 Restricted SID 列表的第二次访问检查混为一谈。SCM 还会在服务进程令牌对象的安全描述符中加入允许服务登录 SID 完全访问该令牌对象的 ACE。服务登录 SID（通常形如 `S-1-5-5-X-Y`）是登录会话相关的 SID，不是服务 SID（`S-1-5-80-...`）。若多个服务托管在同一进程中，只要其中一个服务配置为 `SERVICE_SID_TYPE_RESTRICTED`，同一进程中的其他服务也必须采用该类型；这是因为 Restricted SID 限制施加在共享的进程令牌上，而不是为每个服务自动创建独立的线程令牌。该配置变更要到系统下一次启动时才生效。参见 [Microsoft：SERVICE_SID_INFO](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_sid_info) 和 [Raymond Chen：Windows service SID types](https://devblogs.microsoft.com/oldnewthing/20231004-00/?p=108849)。
 
 虚拟服务账户在本机仍以服务自身的身份访问资源；在加入域的计算机上，它访问网络资源时使用计算机账户的凭据，远端看到的通常是 `DOMAIN\COMPUTER$`。因此，给某个虚拟账户授予本地文件权限，并不会让它在远端也以这个虚拟账户出现。若服务需要独立的域身份访问远程资源，可评估组托管服务账户（gMSA）。
 
@@ -4368,7 +4370,31 @@ SCM 还会把服务登录 SID 和 Local SID（`S-1-2-0`）加入服务进程令�
 
 虚拟服务账户则是本机管理的服务身份，通常借用计算机账户进行网络身份验证。虚拟账户不能像 gMSA 一样作为同一个域主体在多台服务器之间共享；若服务需要在多台主机上使用统一的 Kerberos 服务主体和自动密码管理，gMSA 通常更合适。参见 [Microsoft：Service accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-service-accounts)、[Manage group Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts) 和 [MS-ADTS：msDS-ManagedPassword](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/9cd2fc5e-7305-4fb8-b233-2a60bc3eec68)。
 
-最后，服务身份只是授权决策的一部分。服务仍受 `SeServiceLogonRight`、`SeDenyServiceLogonRight`、服务对象 DACL、服务配置权限、进程令牌中的组和特权，以及服务自身对客户端的模拟行为影响。即使某个服务账户默认包含 `SeImpersonatePrivilege`，也不意味着攻击者仅凭该特权就能直接获得 SYSTEM；还必须存在可被利用的客户端模拟路径、可访问的服务接口及满足系统模拟检查的条件。
+##### 服务 SID 与共享进程：隔离边界
+
+服务 SID 是加入进程令牌的组 SID，不会自动改变服务的 `TokenUser`，也不会自动把服务创建的文件或注册表对象的所有者改成服务 SID。若两个服务都以 `LocalService` 运行，服务 A 创建的对象通常仍以 `LocalService` 作为所有者；服务 B 也以同一账户运行时，仍可能凭该账户原有的权限访问这些对象。服务 SID 只是给令牌增加一项额外身份：它可以让 DACL 向特定服务授予额外访问权，但不会撤销该服务登录账户本来拥有的权限。
+
+当多个服务共享同一个 `svchost.exe` 或其他宿主进程时，SCM 必须在创建进程时构造一个共享进程令牌。该令牌可能包含宿主组中多个服务的服务 SID；宿主内的服务代码共享同一个进程令牌，因此不能把“DACL 允许 Service A SID”理解为“只有 Service A 的代码能访问”。只要 Service B 也在同一进程中运行，并且该 SID 已存在于共享令牌中，B 的代码同样可以利用这项组成员资格。服务 SID 适合在独立进程之间细化授权，但它本身不是同一进程内部的代码隔离机制。另一个容易忽略的区别是，Unrestricted 服务 SID 不会自动成为新建对象的 Owner；若要改变新对象的所有者，必须显式调整令牌的 `TokenOwner` 或对象安全描述符。参见 [Raymond Chen：On the confusing names for the Windows service SID types](https://devblogs.microsoft.com/oldnewthing/20231004-00/?p=108849)。
+
+`svchost.exe` 是承载 DLL 服务的共享宿主。Windows 会按服务的安全要求把服务组织到不同宿主组中；这意味着共享关系取决于服务配置和系统版本，并非所有服务都进入同一个 `svchost.exe`。Microsoft 对 Windows 10 的说明指出，从 Windows 10 1703 开始，Client Desktop SKU 在内存超过 3.5 GB 时会把许多原先分组的服务拆分到独立宿主进程，但仍有必须保持分组的例外；内存较低的系统继续使用共享宿主。这个规则是特定 Windows 10 客户端版本的行为，不应推广成所有 Windows 版本或 Windows Server 的通用保证。参见 [Microsoft：Service host grouping in Windows 10](https://learn.microsoft.com/en-us/windows/application-management/svchost-service-refactoring)。
+
+![共享服务宿主中的服务 SID 与 RequiredPrivileges](./image/diagrams/service-host-shared-token.svg)
+
+*补充示意图：共享宿主进程只持有一个进程令牌；宿主内服务需要的服务 SID 和特权会共同影响这个令牌。*
+
+##### RequiredPrivileges：SCM 对服务进程特权的筛选
+
+服务 SID 控制令牌中的身份标识，`RequiredPrivileges` 控制进程令牌保留哪些特权，两者是不同的安全配置。服务可以通过 `ChangeServiceConfig2` 的 `SERVICE_CONFIG_REQUIRED_PRIVILEGES_INFO` 配置 `SERVICE_REQUIRED_PRIVILEGES_INFO` 结构；其中 `pmszRequiredPrivileges` 是以双 NUL 结尾的多字符串，列出该服务运行所需的特权。
+
+如果没有设置 `RequiredPrivileges`，SCM 会保留默认分配给进程令牌的全部特权。如果设置了该列表，SCM 在服务启动时会从进程令牌中移除未列出的特权；配置变更在下一次服务启动时生效。`SeChangeNotifyPrivilege` 是兼容性例外，即使没有服务显式请求，SCM 也不会将其移除。若多个服务共享同一进程，SCM 会计算这些服务所需特权的并集，再据此构造共享进程令牌。因此，共享宿主中的服务不能各自拥有一份独立的进程特权列表：只要其中一个服务需要某项特权，该特权就可能保留在整个宿主进程的令牌中。参见 [Microsoft：SERVICE_REQUIRED_PRIVILEGES_INFOW](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_required_privileges_infow) 和 [ChangeServiceConfig2W](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-changeserviceconfig2w)。
+
+##### 服务模拟客户端：SeImpersonatePrivilege 不是万能通行证
+
+SCM 启动的服务通常通过令牌中的 Service 组取得 `SeImpersonatePrivilege`，但能否真正模拟客户端还取决于调用路径和客户端允许的模拟级别。命名管道服务器可以调用 `ImpersonateNamedPipeClient`，RPC 服务器可以调用 `RpcImpersonateClient`；客户端可通过安全服务质量（SQOS）设置限制服务获得的模拟级别。`SecurityIdentification` 允许服务器读取客户端身份并进行访问检查，但不能让线程以客户端身份访问本机对象；`SecurityImpersonation` 允许在本机模拟；`SecurityDelegation` 才可能在认证协议和委派策略也允许时代表客户端访问远程系统。
+
+`SeImpersonatePrivilege` 只满足一类模拟检查，并不凭空生成客户端令牌，也不保证每个连接都提供可用的模拟令牌。系统还存在受限例外，例如客户端与服务身份相同、令牌由当前登录会话使用显式凭据创建，或请求的模拟级别低于 `SecurityImpersonation`。服务应检查模拟 API 的返回值；完成客户端操作后必须调用 `RevertToSelf` 恢复服务自身的线程安全上下文。若模拟失败，不应继续使用服务进程本身可能更高权限的令牌处理该客户端请求。参见 [Microsoft：Impersonate a client after authentication](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/impersonate-a-client-after-authentication)、[Impersonating a Named Pipe Client](https://learn.microsoft.com/en-us/windows/win32/ipc/impersonating-a-named-pipe-client) 和 [Impersonation Levels](https://learn.microsoft.com/en-us/windows/win32/secauthz/impersonation-levels)。
+
+最后，服务身份只是授权决策的一部分。服务仍受 `SeServiceLogonRight`、`SeDenyServiceLogonRight`、服务对象 DACL、服务配置权限、进程令牌中的组和特权，以及服务自身对客户端的模拟行为影响。即使某个服务进程具有 `SeImpersonatePrivilege`，也不意味着攻击者仅凭该特权就能直接获得 SYSTEM；还必须存在可被利用的客户端模拟路径、可访问的服务接口及满足系统模拟检查的条件。
 
 参考：[Windows 服务账户与虚拟账户](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-service-accounts)、[服务 SID 类型](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_sid_info)、[组托管服务账户概述](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts)。
 
