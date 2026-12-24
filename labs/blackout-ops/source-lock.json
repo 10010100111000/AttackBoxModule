@@ -34,6 +34,18 @@
     {
       "url": "https://openresty.org/en/ann-1027001002.html",
       "use": "Official OpenResty 1.27.1.2 release; Debian Bookworm package is pinned to 1.27.1.2-1~bookworm1."
+    },
+    {
+      "url": "https://devblog.lac.co.jp/entry/20250606",
+      "use": "LAC security team source excerpts for GraphQL resolvers, OpenResty allow-list and the legacy Busboy upload route."
+    },
+    {
+      "url": "https://ilias1988.me/writeups/hackthebox/challenges/web/blackout-ops/",
+      "use": "Independent source review identifying the downloadable source archive layout, Nunjucks autoescape, admin innerHTML rendering, public files serving and stored-XSS-to-admin-upload path."
+    },
+    {
+      "url": "https://github.com/mscdex/busboy/tree/da0e67d503cc39727dfa3a85c142d19de6f2c8c7",
+      "use": "Busboy v0.3.1 upstream source; legacy constructor and file event API match the LAC source excerpt."
     }
   ],
   "components": [
@@ -56,12 +68,6 @@
       "use": "Vendored upstream parser; reads the ordinary filename parameter."
     },
     {
-      "name": "Busboy",
-      "version": "1.6.0",
-      "license": "MIT",
-      "use": "Real Node multipart parser; prefers filename*."
-    },
-    {
       "name": "GraphQL.js",
       "version": "15.8.0",
       "license": "MIT",
@@ -79,6 +85,27 @@
       "source": "https://github.com/google/fonts/tree/main/ofl/pressstart2p",
       "license": "SIL Open Font License 1.1",
       "use": "Bundled local font and full OFL text; no external CDN."
+    },
+    {
+      "name": "Busboy",
+      "version": "0.3.1",
+      "source": "https://github.com/mscdex/busboy/tree/da0e67d503cc39727dfa3a85c142d19de6f2c8c7",
+      "license": "MIT",
+      "use": "Legacy multipart parser; selected to match the constructor and file-event API in the LAC source excerpt. Exact original package version remains unconfirmed."
+    },
+    {
+      "name": "Apollo Server",
+      "version": "4.12.2",
+      "source": "https://github.com/apollographql/apollo-server",
+      "license": "MIT",
+      "use": "Express GraphQL middleware reconstruction based on independent source excerpts."
+    },
+    {
+      "name": "Nunjucks",
+      "version": "3.2.4",
+      "source": "https://github.com/mozilla/nunjucks",
+      "license": "BSD-2-Clause",
+      "use": "Server-side HTML templates with autoescape; client-side report innerHTML remains intentionally unsafe."
     }
   ],
   "reconstruction_boundaries": [
@@ -87,6 +114,9 @@
     "The official writeup names OpenResty and Busboy but does not publish their exact package versions. Pinned versions are reproducible reconstruction choices.",
     "An independent writeup reports a second Stored XSS route through report title/details. This is an alternate path, not the only intended chain.",
     "A separate exploit script uses duplicate filename parameters. Busboy 1.6.0 retains the first duplicate ordinary parameter while preferring filename*. The duplicate-parameter variant is not the primary bypass.",
-    "Additional community claims such as upload path traversal are excluded until independently demonstrated."
+    "Additional community claims such as upload path traversal are excluded until independently demonstrated.",
+    "The LAC source excerpt uses the legacy Busboy constructor new Busboy({ headers }) and file callback (fieldname, file, filename, encoding, mimetype). Busboy 0.3.1 matches this API; the exact original version is inferred, not confirmed by a recovered package lock.",
+    "The official writeup documents the filename* differential. Independent writeups also document duplicate filename parameters and a malformed quoted-parameter variant. The player E2E is intended to cover filename* and duplicate filename; the malformed quoted-parameter variant remains an additional compatibility check.",
+    "An independent writeup verifies stored XSS in report fields and an admin-browser upload of the Flag as a public .jpg. This is an alternate route in addition to the official SVG upload path."
   ]
 }
