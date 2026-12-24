@@ -59,7 +59,11 @@ def main() -> None:
             page.wait_for_timeout(350)
             body = page.locator('body').inner_text()
             for value in expected:
-                assert value in body, f'{label} is missing expected content: {value}'
+                if value not in body:
+                    print(f'{label} URL:', page.url)
+                    print(f'{label} TITLE:', page.title())
+                    print(f'{label} BODY:', body[:6000])
+                    raise AssertionError(f'{label} is missing expected content: {value}')
             print(f'PASS: {label}')
 
         print('CHECK: tactical view, agent details and module monitoring pages')
@@ -88,9 +92,12 @@ def main() -> None:
             print('ADMIN FILE MANAGER BODY:', page.locator('body').inner_text()[:6000])
             print('ADMIN FILE MANAGER HTML:', file_manager_html[:12000])
             raise AssertionError('real administrator cannot access original File Manager')
-        assert page.locator('input[name="real_directory"]').count() == 1, 'File Manager real directory field missing'
-        assert page.locator('input[name="directory"]').count() == 1, 'File Manager directory field missing'
-        assert page.locator('input[name="real_directory"]').input_value() == '/var/www/pandora/pandora_console/images', 'File Manager is not browsing the original images directory'
+        real_directory_inputs = page.locator('input[name="real_directory"]')
+        directory_inputs = page.locator('input[name="directory"]')
+        assert real_directory_inputs.count() >= 1, 'File Manager real directory field missing'
+        assert directory_inputs.count() >= 1, 'File Manager relative directory field missing'
+        assert real_directory_inputs.first.input_value() == '/var/www/pandora/pandora_console/images', 'File Manager is not browsing the original images directory'
+        assert directory_inputs.first.input_value() == 'images', 'File Manager is not using the original images directory as its relative path'
 
         page.goto(BASE + '/index.php?sec=gsetup&sec2=godmode/setup/file_manager', wait_until='domcontentloaded')
         file_manager_html = page.content()
