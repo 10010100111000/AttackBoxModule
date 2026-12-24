@@ -119,7 +119,7 @@
 | 官方发行包源码、版本标记、PHP/DB 兼容性 | PASS | 官方 Console PC191218 + Server FIX_PERL2020 PC200103；Dockerfile 校验包哈希；PHP 7.2.34、MySQL 5.7.42 |
 | 官方 7.0NG.742 Console / Server 发行包哈希 | PASS | Provenance workflow #1：三个官方 tarball SHA-256 全部匹配；artifact 17737903403 |
 | 正常 Console 页面、Agent、Event、Report 业务 | PASS | CI #195 / #197 browser acceptance：随机管理员登录、Agent inventory、Event review、Report inventory |
-| Admin / File Manager 实际上传与 PHP 执行 | PASS（Web / Matt SSH / User） | CI #195 browser 验证伪造 admin Session 与原版 PHP 上传；CI #197 从上传 PHP 独立安装 SSH key、Matt SSH 并读取 User Flag；独立 PATH helper 由 CI #199 再验 |
+| Admin / File Manager 实际上传与 PHP 执行 | PASS（完整路线） | CI #195 / #197 / #199：伪造 admin Session、原版 PHP 上传、Matt UID、独立 SSH、User Flag、专属 PATH helper、SUID Root Flag |
 | SNMP process MIB 暴露真实 host_check 参数 | PASS | foundation_smoke.sh |
 | Daniel SSH、loopback VHost 隧道、外部访问拒绝 | PASS | foundation_smoke.sh + attack_chain_e2e.sh |
 | CVE-2021-32099 SQLi | PASS | CI #195 / #197：原版 chart_generator.php 三列 UNION 伪造 Administrator Session，随后访问 File Manager |
@@ -136,6 +136,18 @@
 - 完整非管理员攻击链全部通过：SNMP -> Daniel SSH -> tunnel -> Matt Session -> File Manager ACL 拒绝 -> CVE-2020-13851 Events RCE（matt:matt）-> 普通 Matt SSH -> User Flag -> SUID PATH -> Root UID 0 -> Root Flag。日志明确输出 PASS。
 - Browser acceptance 随后失败于默认 admin/pandora 凭据拒绝断言。测试在页面 HTML 中搜索 `logout` 字符串，但该词存在于未认证页面的脚本/资源内容中；并非证明登录成功。页面上的 `nick` 登录字段仍然可见，说明本次直接断言过宽。
 - 已将判断修正为：登录字段仍可见，且渲染正文不包含 `Pandora FMS Overview`。下一次 CI 验证后续随机管理员登录、SQLi 伪造管理员 Session、File Manager PHP 上传及 Matt UID 执行。
+
+### CI #199 结果（2026-12-24）
+
+- Run: https://github.com/10010100111000/AttackBoxModule/actions/runs/51556916910
+- Job conclusion: success；官方 Console / Server 下载与 SHA-256、Docker 构建、版本锁定、foundation smoke、浏览器业务验收全部通过。
+- Events 路线独立完整通过：Matt 非管理员 Session -> CVE-2020-13851 Events RCE -> Matt SSH -> User Flag -> Events 专属 PATH helper -> SUID Root -> Root Flag。
+- File Manager 路线独立完整通过：CVE-2021-32099 伪造 admin Session -> 原版 File Manager 上传 -> PHP 以 Matt 身份执行 -> 安装本路线 SSH key -> Matt SSH -> User Flag -> 本路线专属 /home/matt/filemanager-bin/tar -> SUID Root -> Root Flag。
+- File Manager 路线在安装 PATH helper 前明确断言 /home/matt/filemanager-bin/tar 不存在；随后经该路线自己的 Matt SSH 会话创建专属 helper，并使用仅包含该目录优先级的 PATH 调用 pandora_backup。该验证不再依赖 Events 路线的 /home/matt/bin/tar。
+- Foundation profile 2 ACL 位检查通过：agent_edit=0（AW denied）、event_edit=1（EW allowed）、pandora_management=0（PM denied）。
+- 浏览器业务验收通过：默认 admin/pandora 拒绝、随机管理员登录、登录后 Agent / Event / Report 工作流。
+- 运行资源记录：镜像 1,269,912,209 bytes；稳定态内存 297.8 MiB；PIDs 50。
+- 结论：两条原版 Web RCE 路线均已独立完成 Matt SSH -> User -> Root 验收；CI #199 是当前双路线 full-chain 基线。GHCR 仍未发布，原因是 lab-images 发布工作流只在 main push 时运行；当前分支继续保持 lab/htb-pandora，不合并 main。
 
 ### CI #197 结果（2026-12-24）
 
@@ -216,13 +228,13 @@
 | 默认凭据 | HTB 公开复盘明确默认凭据不可用；产品通用默认值为 admin/pandora | entrypoint.sh 随机化 admin 密码，root-only 持久文件 | browser_acceptance 尝试默认凭据并断言失败；restart 校验密码不变 | 实现已映射，运行验收待本轮 CI |
 | Matt / admin 身份 | 7Rocky 观察到 Matt Session，但明确需另行伪造 admin Session；HHousen 同样记录 SQLi 登录管理员 | entrypoint.sh：Matt profile 2 Operator Write；admin 保留真实管理员身份 | CI #197：Matt Session 被 PM 拒绝；admin UNION Session 可访问 File Manager；AW/EW/PM 位断言通过 | 行为级适配已运行验收；原机精确 Matt profile ID 未确认 |
 | SQLi 机制 | CVE-2021-32099：chart_generator.php session_id SQLi；UNION 返回三列并伪造 id_usuario|s:5:"admin"; | 官方 Console 7.0NG.742 tarball；attack_chain_e2e / browser_acceptance 使用原路由与序列化值 | CI #195 / #197：管理员 Session 成功访问 File Manager | 原版请求与身份伪造行为已通过运行验收 |
-| File Manager RCE | Pandora 官方 CVE 索引：CVE-2020-7935，through 7.42，管理员上传 PHP 到可访问目录；7Rocky / HHousen 复盘实际使用该路径 | 官方 Console File Manager、images 目录、mpm-itk Matt | CI #195 / #197：原始表单上传、HTTP Matt UID、独立 SSH、User Flag；专属 PATH helper 待 CI #199 | Web 与 SSH/User 已通过；独立 Root 正在验收 |
+| File Manager RCE | Pandora 官方 CVE 索引：CVE-2020-7935，through 7.42，管理员上传 PHP 到可访问目录；7Rocky / HHousen 复盘实际使用该路径 | 官方 Console File Manager、images 目录、mpm-itk Matt | CI #195 / #197 / #199：原始表单上传、HTTP Matt UID、独立 SSH、User Flag、专属 PATH helper、Root Flag | 独立完整路线已通过 |
 | Events RCE | CoreLabs 受测包含 742/743；Rapid7 模块明确支持 742/743/744；0xdf 实际在 HTB Pandora 上演示 | 原版 ajax.php Events 响应处理路径；Matt 的非管理员 Session | CI #191 attempt 2、#193、#195、#197：Matt 身份执行并独立 SSH -> User -> Root | 完整路线已通过重复运行验收 |
 | mpm-itk / SUID | 原版 Web shell 与 SSH shell 的 SUID 行为不同；公开 Beyond Root 与 mpm-itk seccomp 源码 | itk.conf、Apache VHost、entrypoint 的 Apache NoNewPrivs 启动方式 | foundation_smoke + SSH Matt 会话 | 一致；旧 CI #178 已验证，当前复用 |
-| User / Root | 原版 User 位于 /home/matt；pandora_backup root-owned SUID，调用 PATH 中 tar | flags/user.txt、flags/root.txt、pandora_backup.c、Dockerfile | Events 路线已独立通过；File Manager 路线已通过 Matt SSH/User，专属 PATH helper 由 CI #199 验证 | Events 完整通过；File Manager 独立 Root 待 CI #199 |
+| User / Root | 原版 User 位于 /home/matt；pandora_backup root-owned SUID，调用 PATH 中 tar | flags/user.txt、flags/root.txt、pandora_backup.c、Dockerfile | CI #199：Events 与 File Manager 各自通过 Matt SSH、User Flag、独立 PATH helper、Root UID 0 与 Root Flag | 两条独立路线均已通过 |
 | Flag / Challenge | 原机 User/Root；Web 为明确教学扩展 | Manifest、seed.sql、Challenge 两份正文 | flag_consistency.py、challenge_contract_check.py、玩家路径 E2E | 当前静态契约已更新；本轮 CI 重新校验 |
 
-**G3.5 复盘结论：Events 路线的完整 E2E 已通过；File Manager 路线的原版上传、Matt Web 执行、独立 SSH 与 User Flag 已通过，但 CI #197 的 Root 阶段复用了 Events 路线预先创建的 PATH helper。** 因此不能把 CI #197 当作第二条独立 Root 完整链的证据。CI #199 已改用 /home/matt/filemanager-bin/tar 独立安装并先断言路径不存在，待该轮通过后才将双路线 full_chain_e2e 标记完成。profile 2 / Operator Write 是行为级适配：授予 EW，不授予 PM 或 AW；原机精确 Profile ID 尚未确认。File Manager 页面需要 PM，上传处理器需要 AW；伪造的 Administrator Session 在 `check_acl()` 中通过管理员短路检查。
+**G3.5 复盘结论：两条原版 Web RCE 路线均已通过独立完整 E2E。** Events 路线通过 Matt 非管理员 Session -> CVE-2020-13851 -> Matt SSH -> User -> SUID PATH -> Root；File Manager 路线通过伪造管理员 Session -> CVE-2020-7935 -> Matt Web -> 本路线 SSH key -> Matt SSH -> User -> 独立 PATH helper -> Root。CI #199 明确断言 File Manager 专属 helper 路径在安装前不存在，避免复用 Events 路线状态。profile 2 / Operator Write 是行为级适配：授予 EW，不授予 PM 或 AW；原机精确 Profile ID 尚未确认。File Manager 页面需要 PM，上传处理器需要 AW；伪造的 Administrator Session 在 `check_acl()` 中通过管理员短路检查。
 
 ### CI #179 结果（2026-12-24）
 
