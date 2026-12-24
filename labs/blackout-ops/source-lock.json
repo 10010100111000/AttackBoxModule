@@ -30,18 +30,22 @@
     {
       "url": "https://github.com/mscdex/busboy/tree/9aadb7afbcb8c70c81c93b1018313c1b1835afb0",
       "use": "Busboy v1.6.0 source; filename* takes precedence over filename."
+    },
+    {
+      "url": "https://openresty.org/en/ann-1027001002.html",
+      "use": "Official OpenResty 1.27.1.2 release; Debian Bookworm package is pinned to 1.27.1.2-1~bookworm1."
     }
   ],
   "components": [
     {
       "name": "Node.js",
-      "version": "22.x",
+      "version": "22.20.0",
       "license": "MIT",
       "use": "Reconstructed Express and GraphQL application; original exact runtime version is not public."
     },
     {
       "name": "OpenResty",
-      "version": "1.27.1.2",
+      "version": "1.27.1.2-1~bookworm1",
       "license": "BSD-2-Clause and bundled component licenses",
       "use": "Real Lua upload validation and reverse proxy; original exact package version is not public."
     },
@@ -68,6 +72,13 @@
       "version": "24.17.0",
       "license": "Apache-2.0",
       "use": "Real target-local administrator review browser."
+    },
+    {
+      "name": "Press Start 2P",
+      "version": "Google Fonts source snapshot",
+      "source": "https://github.com/google/fonts/tree/main/ofl/pressstart2p",
+      "license": "SIL Open Font License 1.1",
+      "use": "Bundled local font and full OFL text; no external CDN."
     }
   ],
   "reconstruction_boundaries": [
