@@ -232,13 +232,19 @@ function lab_prepare_file_operation(int $productId, array $paths): ?array
 
             $existed = is_file($path);
             $backupName = null;
+            $backupSha256 = null;
             $mode = null;
             $uid = null;
             $gid = null;
             if ($existed) {
                 $backupName = count($changes) . '.bak';
-                if (!copy($path, $directory . '/' . $backupName)) {
+                $sourceSha256 = hash_file('sha256', $path);
+                if ($sourceSha256 === false || !copy($path, $directory . '/' . $backupName)) {
                     throw new RuntimeException('Unable to back up an existing catalog file.');
+                }
+                $backupSha256 = hash_file('sha256', $directory . '/' . $backupName);
+                if ($backupSha256 === false || !hash_equals($sourceSha256, $backupSha256)) {
+                    throw new RuntimeException('Catalog file backup failed its integrity check.');
                 }
                 $mode = fileperms($path) & 0777;
                 $uid = fileowner($path);
@@ -249,6 +255,7 @@ function lab_prepare_file_operation(int $productId, array $paths): ?array
                 'path' => $path,
                 'existed' => $existed,
                 'backup' => $backupName,
+                'backup_sha256' => $backupSha256,
                 'mode' => $mode,
                 'uid' => $uid,
                 'gid' => $gid,
@@ -306,6 +313,22 @@ function lab_catalog_restore_manifest(string $operationId, array $changes): bool
             if (!is_file($backupPath)) {
                 error_log('Catalog recovery backup is missing: ' . $backupPath);
                 return false;
+            }
+            $actualBackupSha256 = hash_file('sha256', $backupPath);
+            if ($actualBackupSha256 === false) {
+                error_log('Catalog recovery backup could not be hashed: ' . $backupPath);
+                return false;
+            }
+            if (isset($change['backup_sha256'])) {
+                $expectedBackupSha256 = $change['backup_sha256'];
+                if (
+                    !is_string($expectedBackupSha256)
+                    || !preg_match('/^[a-f0-9]{64}$/D', $expectedBackupSha256)
+                    || !hash_equals($expectedBackupSha256, $actualBackupSha256)
+                ) {
+                    error_log('Catalog recovery backup failed its integrity check: ' . $backupPath);
+                    return false;
+                }
             }
 
             $parent = dirname($path);
