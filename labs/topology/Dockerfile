@@ -50,7 +50,6 @@ RUN set -eux; \
       openssh-sftp-server=1:8.2p1-4ubuntu0.7; \
     fmtutil_output="$(SOURCE_DATE_EPOCH=1644883200 FORCE_SOURCE_DATE=1 fmtutil-sys --byfmt pdflatex 2>&1)"; \
     printf '%s\\n' "$fmtutil_output"; \
-    printf '%s\\n' "$fmtutil_output" > /var/lib/texmf/web2c/pdftex/pdflatex-build.log; \
     printf '%s\\n' "$fmtutil_output" | grep -Fq 'preloaded format=pdflatex 2022.2.15'; \
     test "$(dpkg-query -W -f='${Version}' openssh-server)" = "1:8.2p1-4ubuntu0.7"; \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*; \
