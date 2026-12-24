@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")/../../.." && pwd)"
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)"
 VENDOR="$ROOT/labs/cctv/vendor"
-WORK="\${CCTV_VENDOR_WORKDIR:-/tmp/cctv-vendor-work}"
+WORK="${CCTV_VENDOR_WORKDIR:-/tmp/cctv-vendor-work}"
 rm -rf "$VENDOR" "$WORK"
 mkdir -p "$VENDOR/sources" "$VENDOR/packages" "$VENDOR/python-wheels" \
   "$VENDOR/licenses" "$VENDOR/test-data" "$WORK"
