@@ -4461,7 +4461,9 @@ SCM 启动 gMSA 服务时，仍然走 Service 登录路径：SCM 把登录请求
 
 这四项必须分别配置和验证：允许主机检索密码，不等于服务一定能登录；服务能够登录，也不等于客户端能通过 Kerberos 找到正确的 SPN；Kerberos 认证成功，更不代表目标资源会授予访问权。
 
-虚拟服务账户则是本机管理的服务身份，通常借用计算机账户进行网络身份验证。虚拟账户不能像 gMSA 一样作为同一个域主体在多台服务器之间共享；若服务需要在多台主机上使用统一的 Kerberos 服务主体和自动密码管理，gMSA 通常更合适。参见 [Microsoft：Service accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-service-accounts)、[Manage group Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts) 和 [MS-ADTS：msDS-ManagedPassword](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/9cd2fc5e-7305-4fb8-b233-2a60bc3eec68)。
+虚拟服务账户则是本机管理的服务身份，通常借用计算机账户进行网络身份验证。虚拟账户不能像 gMSA 一样作为同一个域主体在多台服务器之间共享；若服务需要在多台主机上使用统一的 Kerberos 服务主体和自动密码管理，gMSA 通常更合适。
+
+Windows Server 2025 还引入了委派托管服务账户（dMSA）。dMSA 将认证绑定到获授权的计算机身份，并使用与计算机身份关联的完全随机化密钥；它不是 gMSA 的另一种密码轮换模式，也不依赖多台主机共享同一服务账户密码。本章聚焦 gMSA 的 KDS、托管密码和 Kerberos 票据路径；dMSA 的设备绑定迁移机制属于 Windows Server 2025 新增功能。参见 [Microsoft：Service accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-service-accounts)、[Manage group Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts) 和 [MS-ADTS：msDS-ManagedPassword](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/9cd2fc5e-7305-4fb8-b233-2a60bc3eec68)。
 
 
 
@@ -8022,9 +8024,11 @@ PS> ConvertFrom-LsaSecurityBuffer $data | Out-HexDump
 | S4U2Self | `0x08` | 开启 | 使用 Kerberos S4U 扩展将证书身份映射为用户 |
 | S4U2Self Explicit | `0x10` | 开启 | 使用显式 S4U2Self 证书映射 |
 
-这些值是 `CertificateMappingMethods` 的位标志，不是互斥的枚举编号。启用哪种方法决定 Schannel 如何寻找账户；它不取代证书链和用途验证。参见 [Microsoft：TLS registry settings — CertificateMappingMethods](https://learn.microsoft.com/en-us/windows-server/security/tls/tls-registry-settings)。
+这些值是 `CertificateMappingMethods` 的位标志，不是互斥的枚举编号。Schannel 按该位掩码尝试已启用的映射方法，并优先尝试 S4U2Self。Subject/Issuer、Issuer 和 UPN 属于弱映射方式，当前默认关闭；S4U2Self 与 S4U2Self Explicit 属于强映射方式，默认启用。参见 [Microsoft：TLS registry settings — CertificateMappingMethods](https://learn.microsoft.com/en-us/windows-server/security/tls/tls-registry-settings)。
 
-S4U 映射把本章第 14 章介绍的 S4U2Self 引入了 TLS 客户端证书场景。服务使用自己的 Kerberos 身份向 KDC 请求一张**面向自身、代表证书用户的服务票据**。当用户由证书识别时，协议使用 `PA-S4U-X509-USER`；KDC 在返回的服务票据中提供该用户的授权数据。它解决的是服务如何取得已通过其他方式认证用户的 Kerberos 授权信息，不会把用户 TGT 交给服务，也不会因此自动获得 S4U2Proxy 的后端委派能力。参见 [MS-SFU：S4U2self](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/02636893-7a1f-4357-af9a-b672e3e3de13) 和 [MS-SFU：Protocol Overview](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/1fb9caca-449f-4183-8f7a-1a5fc7e7290a)。
+Schannel 的 `CertificateMappingMethods` 与域控制器的强证书绑定验证是两个独立层次：前者决定服务器端尝试哪些证书映射方法；后者由 KDC 验证证书与 AD 账户之间的强绑定。自 2025 年 2 月 11 日更新起，域控制器默认进入 Full Enforcement；2025 年 9 月 9 日更新后，`StrongCertificateBindingEnforcement` 兼容模式注册表回退不再受支持。弱 Subject/Issuer、Issuer 和 UPN 映射即使被重新加入 Schannel 位掩码，也不能据此绕过 KDC 的强映射要求。强映射可使用证书 SID 扩展，或 `altSecurityIdentities` 中基于 Issuer+Serial、SKI、SHA1 公钥的显式映射。TLS 客户端证书的 S4U 请求由应用服务器发往域控制器，而不是由客户端直接向 KDC 发起 PKINIT；因此，排查这类认证时，应检查应用服务器上的 Kerberos 相关事件和域控制器的 KDC 事件。参见 [Microsoft KB5014754：Certificate-based authentication changes](https://support.microsoft.com/en-us/topic/kb5014754-certificate-based-authentication-changes-on-windows-domain-controllers)。
+
+与 PKINIT 不同，Schannel 客户端证书映射不会让客户端直接用证书取得自己的 TGT。TLS 客户端先向服务器证明持有证书；服务器再使用自己的 Kerberos 身份执行 S4U2Self，请求一张**面向自身、代表证书用户的服务票据**。当用户由证书识别时，协议使用 `PA-S4U-X509-USER`；KDC 在返回的服务票据中提供该用户的授权数据。这个过程让服务取得已认证用户的 Kerberos 授权信息，不会把用户 TGT 交给服务，也不会因此自动获得 S4U2Proxy 的后端委派能力。参见 [MS-SFU：S4U2self](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/02636893-7a1f-4357-af9a-b672e3e3de13) 和 [MS-SFU：Protocol Overview](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/1fb9caca-449f-4183-8f7a-1a5fc7e7290a)。
 
 映射成功后，Schannel 安全上下文才可以向服务器应用提供映射账户的访问令牌。应用通过 `QuerySecurityContextToken` 取得 Token 句柄；若需要让当前线程以该用户身份执行本机访问检查，再调用 `ImpersonateSecurityContext`，并在操作结束后恢复线程身份。这里有四个不同对象：客户端 X.509 证书、S4U2Self 服务票据、Windows Access Token、线程模拟状态。它们分别承担证书身份凭据、Kerberos 授权数据、Windows 本机访问检查和线程有效身份的作用，不能互相替代。
 
@@ -8032,14 +8036,6 @@ S4U 映射把本章第 14 章介绍的 S4U2Self 引入了 TLS 客户端证书场
 ![Schannel 客户端证书映射与 S4U2Self](./image/diagrams/schannel-client-cert-s4u-mapping.svg)
 
 *补充示意图：证书先由应用验证，再映射到账户；S4U2Self 票据提供用户授权数据，Access Token 用于 Windows 本机访问检查。*
-
-![Schannel 客户端证书映射与 S4U2Self](./image/diagrams/schannel-client-cert-s4u-mapping.svg)
-
-*补充示意图：证书先由应用验证，再映射到账户；S4U2Self 票据提供用户授权数据，Access Token 用于 Windows 本机访问检查。*
-
-#### CredSSP
-
-#### CredSSP
 
 #### CredSSP
 
@@ -8527,12 +8523,6 @@ CVE-2020-1509 的修复之后，代理目标检查仍存在 SPN 解析缺陷。S
 4769 事件的 XML 结构还会随 Windows 更新而演进：Windows Server 2016 及更高版本在安装 2025 年 1 月 14 日或之后的安全累积更新后，会记录 Version 2 事件。新增字段包括 `AccountSupportedEncryptionTypes`、`AccountAvailableKeys`、`ServiceSupportedEncryptionTypes`、`ServiceAvailableKeys`、`DCSupportedEncryptionTypes`、`DCAvailableKeys`、`ClientAdvertizedEncryptionTypes` 和 `SessionKeyEncryptionType`；原有 `TicketEncryptionType` 仍表示服务票据本身的加密类型。分析工具应按 XML 中的 `Data Name` 读取字段，不要假定 `EventRecord.Properties` 的位置在不同事件版本中固定不变。参见 [Microsoft：4769 服务票据请求事件](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4769)。
 
 这些事件由不同的高级审核子类别控制：4624/4625/4648 主要与 **Audit Logon** 有关；4768/4771/4772 与 **Audit Kerberos Authentication Service** 有关；4769/4770/4773 与 **Audit Kerberos Service Ticket Operations** 有关；4776 与 **Audit Credential Validation** 有关。
-
-![Windows 身份验证审计事件的机器位置与协议阶段](./image/diagrams/authentication-audit-event-locations.svg)
-
-*补充示意图：KDC、资源服务器、凭据权威计算机和显式凭据调用方分别记录不同阶段的事件。*
-
-#### 将审计事件放回一次网络身份验证流程
 
 #### 将审计事件放回一次网络身份验证流程
 
