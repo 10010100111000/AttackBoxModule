@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import http.cookiejar
+import os
 import time
 import urllib.error
 from urllib.parse import urlencode
 from urllib.request import HTTPCookieProcessor, Request, build_opener
 
-BASE = "http://127.0.0.1"
+BASE = os.environ.get("CCTV_BASE_URL", "http://127.0.0.1:18080")
 HEADERS = {"User-Agent": "Mozilla/5.0", "Host": "cctv.ttp"}
 WEB_FLAG = "TTP{cctv_web_monitor_notes_8e4d6f2a}"
 FLAG_QUERY = (
