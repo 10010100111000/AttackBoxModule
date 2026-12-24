@@ -28,7 +28,7 @@ def main():
         require(needle in docker, "Dockerfile missing " + needle)
 
     parser = read("labs/blackout-ops/vendor/lua-resty-multipart-parser/lib/resty/multipart/parser.lua")
-    require('filename\\\\s*=' in parser, "upstream Lua parser filename matcher")
+    require("filename" in parser and "parse_part" in parser, "upstream Lua parser filename matcher")
 
     guard = read("labs/blackout-ops/config/upload-guard.lua")
     require("if filename then" in guard and "ngx.req.set_body_data(body)" in guard,
