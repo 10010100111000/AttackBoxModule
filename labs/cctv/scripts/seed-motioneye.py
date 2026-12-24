@@ -47,6 +47,7 @@ camera.update({
     "camera_name": "CAM 01",
     "width": 640,
     "height": 480,
+    "framerate": 5,
     "netcam_use_tcp": True,
     "netcam_keepalive": True,
     "netcam_tolerant_check": True,
