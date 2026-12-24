@@ -367,7 +367,7 @@ PG Walkthroughs 的 115 台机器目录还包含大量并非“先打 Web”的 
 | 机器 | 关注点 | 初步研究价值 | 状态 |
 |---|---|---|---|
 | [Broker](https://www.hackthebox.com/machines/broker) | ActiveMQ / 消息队列管理面 | 消息队列管理控制台、协议和配置边界 | discovered |
-| [Topology](https://www.hackthebox.com/machines/topology) | LaTeX / Apache 虚拟主机 / gnuplot Cron | 单容器复刻完成；Web、User、Root 三条独立攻击路径通过自动 E2E；GHCR 镜像待 main 发布 | lab_e2e_verified |
+| [Topology](https://www.hackthebox.com/machines/topology) | LaTeX / Apache 虚拟主机 / gnuplot Cron | 单容器复刻完成；[Web/User/Root 独立 E2E 通过](https://github.com/10010100111000/AttackBoxModule/actions/runs/51543827916)；GHCR `topology-v1.0.0` 已发布，digest `sha256:02a0f3f9459dd665f9eebf7c269968ae86a3c4f6b1109a1ac41bd2dea56054a6` | lab_released |
 | [CozyHosting](https://www.hackthebox.com/machines/cozyhosting) | Spring Boot / PostgreSQL | 现代 Java Web 与数据库凭据链 | writeup_verified |
 | [Chemistry](https://www.hackthebox.com/machines/chemistry) | CIF 文件解析 / SQLite / aiohttp | 文件格式解析器与本机服务 | writeup_verified |
 | [BoardLight](https://www.hackthebox.com/machines/boardlight) | Dolibarr ERP | 企业应用、子域名与本机权限 | writeup_verified |
