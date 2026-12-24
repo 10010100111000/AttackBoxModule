@@ -146,6 +146,7 @@
 - File Manager 路线在安装 PATH helper 前明确断言 /home/matt/filemanager-bin/tar 不存在；随后经该路线自己的 Matt SSH 会话创建专属 helper，并使用仅包含该目录优先级的 PATH 调用 pandora_backup。该验证不再依赖 Events 路线的 /home/matt/bin/tar。
 - Foundation profile 2 ACL 位检查通过：agent_edit=0（AW denied）、event_edit=1（EW allowed）、pandora_management=0（PM denied）。
 - 浏览器业务验收通过：默认 admin/pandora 拒绝、随机管理员登录、登录后 Agent / Event / Report 工作流。
+- `catalog/web-curriculum.json` 已登记 9 个经 CI #199 验证的技能映射；`docs/LAB_SKILL_COVERAGE.md` 与 `docs/EXISTING_WEB_LAB_INVENTORY.md` 已按当前 catalog 刷新。
 - 运行资源记录：镜像 1,269,912,209 bytes；稳定态内存 297.8 MiB；PIDs 50。
 - 结论：两条原版 Web RCE 路线均已独立完成 Matt SSH -> User -> Root 验收；CI #199 是当前双路线 full-chain 基线。GHCR 仍未发布，原因是 lab-images 发布工作流只在 main push 时运行；当前分支继续保持 lab/htb-pandora，不合并 main。
 
