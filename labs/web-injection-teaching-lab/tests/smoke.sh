@@ -4,7 +4,8 @@ set -eu
 BASE_URL="${BASE_URL:-http://127.0.0.1}"
 COOKIE_JAR="$(mktemp)"
 INJECTION_BODY="$(mktemp)"
-trap 'rm -f "$COOKIE_JAR" "$INJECTION_BODY"' EXIT
+XML_FILE="$(mktemp --suffix=.xml)"
+trap 'rm -f "$COOKIE_JAR" "$INJECTION_BODY" "$XML_FILE"' EXIT
 
 echo 'Checking health endpoint'
 response="$(curl --fail --silent --show-error "$BASE_URL/health.php")"
@@ -73,17 +74,36 @@ if [ -n "${SMOKE_IMAGE:-}" ]; then
     xml_default="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" "$BASE_URL/admin/import-order.php")"
     printf '%s' "$xml_default" | grep -Fq 'Supplier Order Import'
 
-    echo 'Checking normal supplier XML import'
+    echo 'Checking normal supplier XML file import'
+    cat > "$XML_FILE" <<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<purchaseOrder>
+  <orderNumber>PO-CI-NORMAL</orderNumber>
+  <supplier>CI Supplier</supplier>
+  <items><item><sku>NS-DOCK-08</sku><quantity>2</quantity><unitPrice>89.00</unitPrice></item></items>
+  <notes>Receiving desk delivery.</notes>
+</purchaseOrder>
+XML
     normal_order_response="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
-        --data-urlencode 'xml=<?xml version="1.0"?><purchaseOrder><orderNumber>PO-CI-NORMAL</orderNumber><supplier>CI Supplier</supplier><items><item><sku>NS-DOCK-08</sku><quantity>2</quantity><unitPrice>89.00</unitPrice></item></items><notes>Receiving desk delivery.</notes></purchaseOrder>' \
-        "$BASE_URL/admin/import-order.php")"
+        --form "xml_file=@$XML_FILE;type=application/xml" "$BASE_URL/admin/import-order.php")"
     printf '%s' "$normal_order_response" | grep -Fq 'PO-CI-NORMAL'
     printf '%s' "$normal_order_response" | grep -Fq 'Receiving desk delivery.'
 
     echo 'Checking XML external entity expansion in the isolated order importer'
+    cat > "$XML_FILE" <<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE purchaseOrder [
+  <!ENTITY vendorNote SYSTEM "file:///var/lib/web-injection-lab/documents/vendor-pricing.txt">
+]>
+<purchaseOrder>
+  <orderNumber>PO-CI-XXE</orderNumber>
+  <supplier>CI Supplier</supplier>
+  <items><item><sku>NS-DOCK-08</sku><quantity>1</quantity><unitPrice>89.00</unitPrice></item></items>
+  <notes>&vendorNote;</notes>
+</purchaseOrder>
+XML
     xxe_response="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
-        --data-urlencode 'xml=<?xml version="1.0"?><!DOCTYPE purchaseOrder [<!ENTITY vendorNote SYSTEM "file:///var/lib/web-injection-lab/documents/vendor-pricing.txt">]><purchaseOrder><orderNumber>PO-CI-XXE</orderNumber><supplier>CI Supplier</supplier><items><item><sku>NS-DOCK-08</sku><quantity>1</quantity><unitPrice>89.00</unitPrice></item></items><notes>&vendorNote;</notes></purchaseOrder>' \
-        "$BASE_URL/admin/import-order.php")"
+        --form "xml_file=@$XML_FILE;type=application/xml" "$BASE_URL/admin/import-order.php")"
     printf '%s' "$xxe_response" | grep -Fq 'Tier A wholesale cost: $18.40 per unit.'
 
     echo 'Checking normal product image upload and thumbnail generation'
