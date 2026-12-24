@@ -104,32 +104,41 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 - Foundation smoke passed: service tree, public/internal VHosts, Pandora Console/database, SNMP, Daniel SSH, loopback VHost, mpm-itk, NoNewPrivs/Seccomp, normal Matt SSH and SUID helper.
 - The complete non-admin route passed: SNMP -> Daniel SSH -> tunnel -> Matt Session -> File Manager ACL denial -> CVE-2020-13851 Events RCE as matt:matt -> normal Matt SSH -> User Flag -> SUID PATH -> Root UID 0 -> Root Flag. The job log contains the explicit PASS line.
 - Browser acceptance then failed at the default admin/pandora rejection assertion. The test searched the full HTML source for the word logout, which also occurs in unauthenticated page scripts/resources; this was an over-broad assertion, not evidence that default credentials authenticated. The visible login field remained present.
-- The assertion has been narrowed to require the login field to remain visible and the rendered body not to contain Pandora FMS Overview. CI #192 did not reach this browser step because the SourceForge archive transfer failed before the image was built. CI #193 will resume this validation after the download strategy change.
+- The assertion has been narrowed to require the login field to remain visible and the rendered body not to contain Pandora FMS Overview. CI #192 did not reach this browser step because the SourceForge archive transfer failed before the image was built. CI #193 built successfully after the download strategy change, but browser acceptance stopped on an animation-sensitive login click. CI #194 validates the form.requestSubmit() correction.
+
+### CI #193 result
+
+- SourceForge Console and Server archives downloaded successfully using the revised mirror/resume strategy; both expected SHA-256 checks passed. Docker image build and pinned source/runtime version checks passed.
+- Foundation smoke passed: service tree, public/internal VHosts, Console/database, SNMP, Daniel SSH, loopback VHost, mpm-itk, NoNewPrivs/Seccomp, normal Matt SSH and SUID helper.
+- The non-admin Matt route passed again end-to-end: SQLi Matt Session -> File Manager PM denial -> CVE-2020-13851 Events RCE -> Matt Web execution -> ordinary SSH -> User Flag -> SUID PATH -> Root UID 0 -> Root Flag.
+- Browser acceptance failed before submitting the default credentials. Playwright's real mouse click on the login submit control timed out after 30 seconds because the animated element never became stable. The log does not show that default credentials were accepted, and randomized admin login / SQLi admin forgery / File Manager upload were not reached.
+- The two animation-sensitive submit clicks have been replaced with form.requestSubmit(button) wrapped in expect_navigation. Commit: da7bfa84e0b448eb11aeb5a8e6a19b696f593d5e. CI #194 is queued to validate this change and continue the admin route.
+- Conclusion: the download strategy and Matt Events route are proven again; administrator File Manager route remains unverified.
 
 ### CI #192 result
 
 - This run did not reach image startup or any acceptance test. During the Docker source stage, the SourceForge Console 742 download was interrupted; curl reported `curl: (18) transfer closed with 6336589 bytes remaining to read`. This is the same external archive-transfer reliability class as CI #191 attempt 1's HTTP 503.
 - CI #191 attempt 2 already proved the image build, foundation smoke, non-admin Matt Events RCE, normal Matt SSH, User Flag, SUID PATH and Root Flag. Its browser acceptance stopped at an over-broad default-login assertion, so the administrator File Manager route remains unverified.
 - Dockerfile now uses SourceForge's documented mirror-selection query `use_mirror=netactuate` plus curl resumable downloads (`--continue-at -`), with SHA-256 verification after every successful transfer. The pinned official archives and expected hashes are unchanged.
-- CI #193 is validating this download strategy. Do not mark the image build or File Manager route passed until that run completes.
+- CI #193 confirmed the download strategy and image build. Do not mark the administrator File Manager route passed until CI #194 completes it.
 
 ### CI #191 first attempt / retry
 
 - Attempt 1 failed during the Docker source stage because SourceForge returned HTTP 503 while serving the official Pandora Console 7.0NG.742 tarball. The configured retries were exhausted; the image was not built and neither foundation smoke nor the dual-route tests ran.
 - Only the failed GitHub Actions job was re-run as attempt 2. The Docker image and foundation tests passed; the Events route passed end-to-end. Browser acceptance failed at an over-broad default-login assertion, so the admin File Manager route remains pending.
 
-### Corrected dual-route tests (pending CI #193)
+### Corrected dual-route tests (pending CI #194)
 
 - attack_chain_e2e.sh now exercises the non-admin Matt path first: it asserts Matt is denied the administrator-only File Manager, uses Matt's Events Write permission for CVE-2020-13851, establishes a normal Matt SSH session, reads User Flag, and captures Root Flag from the SUID PATH-hijack output instead of Docker-side temporary files.
 - browser_acceptance.py now separately tests the admin path: product default admin/pandora must fail; the random root-only administrator secret must log in; the original CVE-2021-32099 session SQLi must forge a second administrator session; the original File Manager form uploads a harmless PHP marker file and the browser verifies execution as Matt.
 - The upload test keeps a .php filename while declaring the multipart MIME type as image/png, matching the vulnerable upload handler's client-provided MIME check. The PHP marker only prints a fixed marker and UID; it does not spawn a shell or execute an OS command.
-- These test changes are committed but not yet validated. CI #191 is the first run that can establish whether the two independent paths work against the pinned 7.0NG.742 build.
+- The Matt Events route is validated in CI #191 attempt 2 and #193. The administrator browser route is still pending CI #194.
 
 ### Latest CI status
 
 - CI #191 attempt 2 built the image and passed foundation smoke. Its Matt non-admin route passed end-to-end: Session -> File Manager ACL denial -> CVE-2020-13851 Events RCE -> Matt SSH -> User Flag -> SUID PATH -> Root Flag.
-- CI #191 browser acceptance stopped at the default admin/pandora rejection assertion because it searched the whole HTML source for `logout`; that string exists in unauthenticated page assets. The assertion was corrected to inspect the visible login form and rendered dashboard text. The administrator SQLi/File Manager browser route has not yet run successfully.
+- CI #191 browser acceptance stopped at an over-broad logout assertion; CI #193 passed that point after the assertion was narrowed, but then timed out trying to click the login button because its CSS animation kept the element unstable. No evidence shows default credentials were accepted. The submit action is now performed with form.requestSubmit(button); CI #194 will test the rest of the admin route.
 - CI #192 did not build the image: SourceForge interrupted the Console tarball transfer with curl exit 18. This is external artifact transport, not an application or attack-chain failure.
-- Dockerfile now pins a preferred SourceForge mirror, resumes interrupted transfers with curl `--continue-at -`, and validates the expected SHA-256 on every completed download. CI #193 is checking this change.
+- Dockerfile now pins a preferred SourceForge mirror, resumes interrupted transfers with curl `--continue-at -`, and validates the expected SHA-256 on every completed download. CI #193 verified the download change; CI #194 is validating the browser submit correction.
 - CVE-2020-13851 remains a valid supported route alongside the original administrator Session + File Manager path. Do not collapse one into the other.
 - The Root Flag is now asserted from the PATH-hijacked SUID helper's normal Matt SSH output, not read using `docker exec`.
