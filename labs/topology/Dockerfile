@@ -39,6 +39,7 @@ RUN set -eux; \
       curl \
       tini \
       procps \
+      perl \
       openssh-server=1:8.2p1-4ubuntu0.7 \
       openssh-client=1:8.2p1-4ubuntu0.7 \
       openssh-sftp-server=1:8.2p1-4ubuntu0.7; \
