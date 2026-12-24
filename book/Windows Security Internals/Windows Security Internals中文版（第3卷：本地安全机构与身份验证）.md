@@ -4356,6 +4356,10 @@ Windows 还支持虚拟服务账户（Virtual Service Account），名称通常�
 | `SERVICE_SID_TYPE_UNRESTRICTED` | 将服务 SID 作为启用的组 SID 加入进程令牌 | 资源 DACL 可以允许或拒绝该服务 SID；但不会因此对服务进程实施 Restricted SID 双重检查。 |
 | `SERVICE_SID_TYPE_RESTRICTED` | 添加普通服务 SID，并将其加入 Restricted SID 列表 | 在普通 SID 检查之外，还必须通过受限 SID 检查；适合进一步限制服务可访问的资源。 |
 
+![服务登录账户与服务 SID 的关系](./image/diagrams/service-account-and-service-sid.svg)
+
+*补充示意图：登录账户决定令牌代表的用户身份和网络凭据；服务 SID 类型独立控制每服务 SID 如何进入进程令牌；服务登录 SID 则标识登录会话。*
+
 在 Restricted 模式下，SCM 还会把 World SID（`S-1-1-0`）、服务登录 SID 和写入受限 SID（`S-1-5-33`）加入 Restricted SID 列表；其中写入受限 SID 用于写入受限访问检查，不能把它与整个 Restricted SID 列表的第二次访问检查混为一谈。SCM 还会在服务进程令牌对象的安全描述符中加入允许服务登录 SID 完全访问该令牌对象的 ACE。服务登录 SID（通常形如 `S-1-5-5-X-Y`）是登录会话相关的 SID，不是服务 SID（`S-1-5-80-...`）。若多个服务托管在同一进程中，只要其中一个服务配置为 `SERVICE_SID_TYPE_RESTRICTED`，同一进程中的其他服务也必须采用该类型。该配置变更要到系统下一次启动时才生效。参见 [Microsoft：SERVICE_SID_INFO](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_sid_info) 和 [Raymond Chen：Windows service SID types](https://devblogs.microsoft.com/oldnewthing/20231004-00/?p=108849)。
 
 虚拟服务账户在本机仍以服务自身的身份访问资源；在加入域的计算机上，它访问网络资源时使用计算机账户的凭据，远端看到的通常是 `DOMAIN\COMPUTER$`。因此，给某个虚拟账户授予本地文件权限，并不会让它在远端也以这个虚拟账户出现。若服务需要独立的域身份访问远程资源，可评估组托管服务账户（gMSA）。
