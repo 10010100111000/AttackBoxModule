@@ -120,6 +120,12 @@ XML
     printf '%s' "$xpath_injection" | grep -Fq 'Morgan Lee'
     printf '%s' "$xpath_injection" | grep -Fq 'Riley Park'
 
+    echo 'Checking legacy serialized report settings import'
+    serialized_payload="$(docker exec "$CONTAINER_NAME" php -r 'require "/var/www/html/app/ReportExportJob.php"; $job = new ReportExportJob(); $job->title = "CI Export"; $job->format = "text"; $job->outputPath = "/tmp/php-object-injection-proof"; $job->content = "OBJECT_INJECTION_EXECUTED"; $payload = serialize($job); $job->outputPath = ""; echo $payload;')"
+    object_response="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" --data-urlencode "settings=$serialized_payload" "$BASE_URL/admin/import-report-settings.php")"
+    printf '%s' "$object_response" | grep -Fq 'CI Export'
+    docker exec "$CONTAINER_NAME" grep -Fq 'OBJECT_INJECTION_EXECUTED' /tmp/php-object-injection-proof
+
     echo 'Checking normal product image upload and thumbnail generation'
     upload_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
         --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
