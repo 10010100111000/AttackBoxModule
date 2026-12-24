@@ -12,20 +12,10 @@ if (!is_array($products)) {
 
 $pdo = lab_db('catalog_write');
 $statement = $pdo->prepare(
-    'INSERT INTO products
+    'INSERT IGNORE INTO products
         (id, name, sku, category, price, description, image, spec_file, original_image, legacy_preview)
      VALUES
-        (:id, :name, :sku, :category, :price, :description, :image, :spec_file, :original_image, :legacy_preview)
-     ON DUPLICATE KEY UPDATE
-        name = VALUES(name),
-        sku = VALUES(sku),
-        category = VALUES(category),
-        price = VALUES(price),
-        description = VALUES(description),
-        image = VALUES(image),
-        spec_file = VALUES(spec_file),
-        original_image = VALUES(original_image),
-        legacy_preview = VALUES(legacy_preview)'
+        (:id, :name, :sku, :category, :price, :description, :image, :spec_file, :original_image, :legacy_preview)'
 );
 
 $pdo->beginTransaction();
