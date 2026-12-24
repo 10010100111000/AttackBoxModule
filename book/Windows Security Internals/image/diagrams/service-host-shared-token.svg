@@ -54,7 +54,7 @@
   <text x="1072" y="180" class="name">User SID：LocalService</text>
   <rect x="1050" y="210" width="368" height="72" fill="#ffffff" stroke="#86a98e"/>
   <text x="1072" y="238" class="name">Group SID</text>
-  <text x="1072" y="263" class="body">Service A SID + Service B SID</text>
+  <text x="1072" y="263" class="body">SERVICE (S-1-5-6) + Service A SID + Service B SID</text>
   <rect x="1050" y="292" width="368" height="92" fill="#ffffff" stroke="#86a98e"/>
   <text x="1072" y="320" class="name">Privileges（合并并集）</text>
   <text x="1072" y="347" class="body">A + B + C</text>
