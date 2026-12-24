@@ -3927,9 +3927,9 @@ CREDSSP                                      Microsoft CredSSP Security Provider
 
 应用通常通过统一接口使用安全包。LsaLogonUser 接收身份验证包标识符及与该包匹配的认证数据；SSPI 则提供网络安全上下文建立与后续安全服务的接口。两组接口职责不同，并不要求应用直接实现 Kerberos 或 NTLM 的网络消息。
 
-本例列出了 Negotiate❶ 和与 NTLM 相关的安全包❷。MSV1_0（Microsoft Authentication Package V1.0）是 Windows 的身份验证包名称，与本地账户验证及 NTLM 相关的处理有关；NTLM 则指相应的网络身份验证协议。应区分软件组件名称、API 接口和实际在线路上使用的协议。
+本例列出了 Negotiate❶ 和与 NTLM 相关的安全包❷。MSV1_0（Microsoft Authentication Package V1.0）是 Windows 的身份验证包名称，负责处理本地账户密码登录，也支持通过 Netlogon 向域控制器执行传递身份验证；NTLM 则是相关的网络质询—响应协议。对域密码登录而言，MSV1_0 并不会因为账户属于域就自动变成 Kerberos：它可以把请求转交给域控制器上的 MSV1_0 实例验证。应区分软件组件名称、API 接口和实际在线路上使用的协议。
 
-Negotiate 安全包能够根据身份验证场景选择合适的协议。例如，用户向本地 SAM 数据库进行身份验证时，Negotiate 可能选择 NTLM；用户向域进行身份验证时，则可能选择 Kerberos。
+Negotiate 则是面向 SSPI 的安全支持提供程序（SSP）。当应用使用 SSPI 请求 Negotiate 时，它根据目标名称信息和系统策略在 Kerberos 与 NTLM 之间选择：通常优先 Kerberos；如果无法使用 Kerberos，或调用者没有提供足够的目标身份信息，则使用 NTLM。选择依据不是简单的“本地账户用 NTLM、域账户用 Kerberos”。这也与 `LsaLogonUser` 的调用契约不同：该 API 接收明确的身份验证包标识符及与该包匹配的认证数据，不能把它概括为每次登录都由 Negotiate 自动选择协议。参见 [Microsoft：Negotiate SSP](https://learn.microsoft.com/en-us/windows/win32/secauthn/microsoft-negotiate) 和 [MSV1_0 Authentication Package](https://learn.microsoft.com/en-us/windows/win32/secauthn/msv1-0-authentication-package)。
 
 不同身份验证包支持的认证数据类型及登录方式并不相同。NTLM 的质询—响应证明依赖适用的密码派生凭据；Kerberos 的初始认证除密码方式外，还可以使用 PKINIT 等公钥机制。在网络认证中，应用也可使用既有安全上下文或系统管理的凭据，而不必每次重新收集用户密码。
 
@@ -3980,7 +3980,7 @@ Negotiate 安全包能够根据身份验证场景选择合适的协议。例如�
 
 为了便于说明，本例仍然使用 NTLM。但在现代 Windows 网络中，更常见的是 Kerberos。Kerberos 交互式身份验证的过程更加复杂，因此第 14 章会专门介绍其细节。
 
-Windows 还支持云身份验证，例如 Microsoft 账户和 Microsoft Entra ID（原 Azure Active Directory）账户。这类账户可使用 *CloudAP* 安全包处理相应的云身份验证。如果 Negotiate 判断 CloudAP 是最合适的安全包，就会自动选择它。该选择过程的详细机制超出了本书的讨论范围；第 15 章会介绍 Negotiate 的部分工作方式。
+Windows 还支持云身份验证，例如 Microsoft 账户和 Microsoft Entra ID（原 Azure Active Directory）账户。Windows 在相应的云账户登录流程中使用 *CloudAP*（Cloud Authentication Provider）处理云身份验证，并可与 Microsoft Entra ID 交互以取得 Primary Refresh Token（PRT）。CloudAP 是独立的云身份验证组件，不是 Negotiate 在 Kerberos 与 NTLM 之间选择时的第三个候选协议；登录界面、凭据提供程序和 LSA 会根据账户类型及登录配置进入相应的 CloudAP 流程。参见 [Microsoft：Understanding the Primary Refresh Token](https://learn.microsoft.com/en-us/entra/identity/devices/concept-primary-refresh-token) 和 [Microsoft：Windows Hello for Business authentication](https://learn.microsoft.com/en-us/windows/security/identity-protection/hello-for-business/how-it-works-authentication)。
 
 本例使用 MSV1_0 处理域交互式登录。成员计算机不能将本机 SAM 作为域账户的权威身份来源，因此需要定位相应域控制器，并通过 Netlogon 安全通道提交适用的交互式登录验证信息。MS-NRPC 定义了不同登录信息结构及相应保护规则。这里讨论的是域交互式登录，不应与第 13 章中向成员服务器传递 NTLM 网络质询—响应数据的场景混为一谈。
 
