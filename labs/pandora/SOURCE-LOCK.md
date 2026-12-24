@@ -137,6 +137,16 @@
 - Browser acceptance 随后失败于默认 admin/pandora 凭据拒绝断言。测试在页面 HTML 中搜索 `logout` 字符串，但该词存在于未认证页面的脚本/资源内容中；并非证明登录成功。页面上的 `nick` 登录字段仍然可见，说明本次直接断言过宽。
 - 已将判断修正为：登录字段仍可见，且渲染正文不包含 `Pandora FMS Overview`。下一次 CI 验证后续随机管理员登录、SQLi 伪造管理员 Session、File Manager PHP 上传及 Matt UID 执行。
 
+### CI #194 结果（2026-12-24）
+
+- Run: https://github.com/10010100111000/AttackBoxModule/actions/runs/51549180619
+- 官方 Console / Server 下载、SHA-256 校验、Docker 构建、版本检查和 foundation smoke 均通过。
+- Matt 非管理员路线再次完整通过：Matt Session -> File Manager ACL 拒绝 -> CVE-2020-13851 Events RCE -> Matt Web -> 正常 SSH -> User Flag -> SUID PATH -> Root Flag。
+- Browser acceptance 已通过默认 admin/pandora 凭据拒绝测试，并通过 root-only 随机管理员密码登录 Pandora Console；随后到达 File Manager 页面。
+- 浏览器测试在 File Manager 断言处失败：使用 body.inner_text() 搜索 Upload Files，但原版 File Manager 将上传对话框内容放在 CSS 隐藏的 DOM 节点中，inner_text() 不包含隐藏文本。这是测试观察方式错误，不能据此认定管理员权限或 File Manager 页面失败。
+- 已改为检查原始 DOM HTML，并在失败时输出 URL、标题、正文和 HTML 诊断；上传表单选择器兼容 upload_file_or_zip / upload_file 两种上游字段；上传提交改为 expect_navigation 等待。修正提交：`e022361ee7a2f8617cd8f777db718bb0e5597507`。
+- CI #195 将验证 DOM 断言、SQLi 伪造 admin Session、File Manager PHP 上传和 Matt UID 执行。
+
 ### CI #193 结果（2026-12-24）
 
 - Run: https://github.com/10010100111000/AttackBoxModule/actions/runs/51543870941
@@ -159,13 +169,13 @@
 - CI #191 attempt 1 在 Docker source stage 下载官方 Pandora Console 742 tarball 时收到 SourceForge HTTP 503，重试后仍失败；构建没有进入容器启动、foundation smoke、Events E2E 或 browser acceptance。因此这次失败不提供任何关于双路线代码正确性的结论。
 - 已通过 GitHub Actions 仅重跑失败 job（attempt 2）。重跑完成后，Docker 构建、foundation smoke 与 Matt 非管理员 Events -> SSH -> User -> SUID PATH -> Root 路线全部通过；浏览器管理员路线因默认登录断言过宽而未继续执行，具体记录见上方 CI #191 Attempt 2 结果。
 
-### 修正后的双路线验收脚本（待 CI #194 验证）
+### 修正后的双路线验收脚本（待 CI #195 验证）
 
 - attack_chain_e2e.sh 已调整为 Matt 非管理员 Session 路线：确认 File Manager 因缺少 PM 权限而拒绝 Matt；再使用其 EW 权限验证 CVE-2020-13851 Events 响应执行；建立普通 Matt SSH，读取 User Flag，并通过 SUID PATH 劫持的标准输出取得 Root Flag，不再从 Docker 内部临时文件读取。
 - browser_acceptance.py 已调整为独立验证管理员路线：先断言产品默认 admin/pandora 登录失败；再使用容器内 root-only 随机管理员密码验证正常 UI；随后单独使用 CVE-2021-32099 会话 SQLi 伪造管理员 Session，访问 File Manager，通过原始上传表单上传无害 PHP 标记文件，并验证该文件以 Matt UID 执行。
 - File Manager 上传测试保留 .php 文件名，同时将 multipart MIME 标记为 image/png，对应原始上传处理器对客户端 MIME 类型的检查边界；PHP 文件只输出固定标记与有效 UID，不执行系统命令。
 - Matt 的 profile 2 / Operator Write 同时满足两个原版 ACL：EW 允许 Events RCE，PM 缺失则拒绝 File Manager。两条路线的 Web 执行身份仍应为 Matt。
-- Events 路线已在 CI #191 attempt 2 完整通过；管理员 File Manager 路线的浏览器验收尚未执行成功。CI #193 已验证 SourceForge 断点续传和 Matt Events 路线；CI #194 将验证动画安全的登录表单提交及管理员路线，不得提前标记双路线 PASS。
+- Events 路线已在 CI #191 attempt 2 完整通过；管理员 File Manager 路线的浏览器验收尚未执行成功。CI #193 已验证 SourceForge 断点续传和 Matt Events 路线；CI #194 已通过默认密码拒绝与随机管理员登录，但 File Manager 隐藏 DOM 的断言方式有误；CI #195 验证原始 HTML 检查及上传路线，不得提前标记双路线 PASS。
 
 ### CI #180 复核结果（2026-12-24）
 
