@@ -39,4 +39,4 @@ The exact original package lock was not found in a public source repository. Bus
 
 ## Current status
 
-The source-backed implementation and two independent player-path test scripts are present. Docker build, clean startup, normal browser regression, both multipart variants, stored XSS, admin upload and exact Flag retrieval still require runtime execution.
+The source-backed application scaffold and a harmless multipart differential smoke test are present. The smoke test checks ordinary SVG rejection, duplicate filename precedence, filename* handling and public retrieval of uploaded marker bytes. Docker build, clean startup, normal browser regression, admin-browser XSS and exact Flag retrieval remain unverified.
