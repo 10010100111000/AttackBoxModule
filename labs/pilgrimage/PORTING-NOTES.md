@@ -1,11 +1,11 @@
 # Pilgrimage — source and behavior lock
 
-Status: full Web → User → Root Docker E2E, Challenge/Manifest consistency checks, and post-exploitation restart health passed after latest-main synchronization. Tested commit: 3bc552a20ba0a162f297f45e7bfeab3010399085. Latest evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/51469173111
+Status: merged to main; full Web → User → Root E2E passed on main commit 9098c2360c5494b3057206f10cf5c179cf642e03; GHCR image published successfully. E2E evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/51469818945. Image publish evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/51470227896
 Target: HTB Pilgrimage (Linux, Easy, released 2023-06-24)
 Branch: lab/htb-pilgrimage
 Release manifest: labs/pilgrimage/flags/releases/0.1.0.json
 Challenge: challenges/pilgrimage/Pilgrimage.md
-GHCR publication: pending; the repository's standard lab-images workflow publishes only after a push to main. No merge or publication has been performed.
+GHCR publication: complete. Image: ghcr.io/10010100111000/attackbox-labs:pilgrimage-v1.0.0; immutable tag: ghcr.io/10010100111000/attackbox-labs:pilgrimage-sha-82851a89a162; digest: sha256:cae0d35eb4ff2dd51891db51e9349d9b6973c2e64d72f5d7bdc2c332949a028e; release commit: 82851a89a162e2093a0e71624201e698d30b4641.
 
 ## Source provenance
 
@@ -110,10 +110,7 @@ The E2E root proof is intentionally explicit about what is original and what is 
 
 ### Branch synchronization snapshot
 
-- This integration refreshes the Pilgrimage branch from main snapshot c8aacddbc0bc745177946e27d441a5812aba5772 while preserving the validated Lab implementation and the existing curriculum records.
-- The dedicated full-chain E2E passed after synchronization and CI isolation in Actions run 51469173111 on commit 3bc552a20ba0a162f297f45e7bfeab3010399085.
-- Main remains active; at this snapshot the branch is 52 commits ahead and 0 behind main. Compare again immediately before any PR, merge, or image publication.
-- Workflow Lint, Web Curriculum consistency, and Challenge Layout all passed on merge commit 8d534b5f9093ff20607bdecaff84d6932cc2a23a (Actions runs 51469015703, 51469015885, 51469016169).
-- Trigger-isolation evidence: a commit changing only `labs/pilgrimage/tests/attack_chain.py` triggered only the dedicated E2E (run 51469173111); the later catalog/docs evidence update triggered Workflow Lint (run 51469566288) and Web Curriculum consistency (run 51469566376), but not the dedicated E2E or image publication workflow.
-- All post-sync checks passed: full-chain E2E 51469173111, Workflow Lint 51469566288, Web Curriculum 51469566376, and Challenge Layout 51469016169.
-- No PR, merge into main, or GHCR publication has been performed.
+- The Pilgrimage implementation and CI isolation changes were merged into main in commit 9098c2360c5494b3057206f10cf5c179cf642e03.
+- The shared image workflow fix was committed as 82851a89a162e2093a0e71624201e698d30b4641. The release workflow then wrote the published image metadata back to the Catalog; current main is b84f519090e8ad040b71d5222766edbba70e1b19.
+- The lab branch may now be behind main because the build-condition fix and release metadata were committed after integration. Resynchronize it if further Lab work is needed.
+- No PR was created; integration used a merge commit. GHCR publication is complete.
