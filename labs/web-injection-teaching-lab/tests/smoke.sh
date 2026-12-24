@@ -222,13 +222,13 @@ if [ -n "${SMOKE_IMAGE:-}" ]; then
     test -n "$support_request_id"
     support_csrf_token="$(printf '%s' "$support_queue" | sed -n 's/.*name="csrf_token" value="\([^"]*\)".*/\1/p' | head -n 1)"
     test -n "$support_csrf_token"
-    close_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
-        --cookie "$COOKIE_JAR" \
+    closed_queue="$(curl --fail --silent --show-error --location \
+        --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
         --data-urlencode "csrf_token=$support_csrf_token" \
         --data-urlencode "request_id=$support_request_id" \
         "$BASE_URL/admin/support-queue.php")"
-    test "$close_status" = "302"
-    closed_queue="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" "$BASE_URL/admin/support-queue.php")"
+    closed_db_status="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse "SELECT status FROM northstar.support_requests WHERE id = $support_request_id")"
+    test "$closed_db_status" = "closed"
     printf '%s' "$closed_queue" | grep -Fq 'Request closed.'
     printf '%s' "$closed_queue" | grep -Fq '>closed</span>'
 
