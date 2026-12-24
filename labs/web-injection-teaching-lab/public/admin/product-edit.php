@@ -39,6 +39,8 @@ $expectedVersion = (int) ($product['row_version'] ?? 0);
 $error = '';
 $notice = '';
 $fileJournal = null;
+$fileLockAcquired = false;
+$recoveryFailed = false;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $expectedVersion = isset($_POST['expected_version']) ? (int) $_POST['expected_version'] : 0;
@@ -78,6 +80,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } elseif ((int) $_FILES['image']['size'] > 5 * 1024 * 1024) {
                     $error = 'The image must be smaller than 5 MB.';
                 } else {
+                    $fileLockAcquired = lab_acquire_catalog_product_lock((int) $product['id']);
+                    if (!$fileLockAcquired) {
+                        $error = 'Another image update for this product is in progress. Please retry.';
+                    } else {
                     $storedName = (int) $product['id'] . '-' . $clientName;
                     $sourcePath = LAB_UPLOAD_DIR . '/source/' . $storedName;
                     $previewPath = PUBLIC_ROOT . '/uploads/previews/' . $storedName;
@@ -121,12 +127,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $notice = 'Product image updated.';
                         }
                     }
+                    }
                 }
             }
         }
 
         if ($error !== '' && $fileJournal !== null) {
-            lab_recover_catalog_file_operation($fileJournal['operation_id']);
+            if (!lab_recover_catalog_file_operation($fileJournal['operation_id'])) {
+                $recoveryFailed = true;
+                $error = 'The image update could not be safely restored. Restart the lab before retrying.';
+            }
             $fileJournal = null;
         }
 
@@ -134,11 +144,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $operationId = $fileJournal !== null ? $fileJournal['operation_id'] : null;
             $saveResult = lab_save_product($product, $isNewProduct, $expectedVersion, $operationId);
             if ($saveResult !== 'saved') {
-                if ($operationId !== null) {
-                    lab_recover_catalog_file_operation($operationId);
-                }
+                $rollbackSucceeded = $operationId === null
+                    || lab_recover_catalog_file_operation($operationId);
                 $fileJournal = null;
-                if ($saveResult === 'conflict') {
+                if (!$rollbackSucceeded) {
+                    $recoveryFailed = true;
+                    $error = 'The image update could not be safely restored. Restart the lab before retrying.';
+                } elseif ($saveResult === 'conflict') {
                     $error = 'This product changed after you opened the form. Reload it and apply your changes again.';
                 } else {
                     $error = 'The catalog could not be saved.';
@@ -147,10 +159,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($operationId !== null && !lab_finalize_file_operation($operationId)) {
                     error_log('Catalog save committed; file journal cleanup will retry during the next startup.');
                 }
+                if ($fileLockAcquired) {
+                    if (!lab_release_catalog_product_lock((int) $product['id'])) {
+                        error_log('Catalog product lock release failed after a successful image update.');
+                    }
+                    $fileLockAcquired = false;
+                }
                 header('Location: /admin/products.php');
                 exit;
             }
         }
+    }
+    if ($fileLockAcquired) {
+        if (!lab_release_catalog_product_lock((int) $product['id'])) {
+            error_log('Catalog product lock release failed after an image update attempt.');
+        }
+        $fileLockAcquired = false;
+    }
+    if ($recoveryFailed) {
+        http_response_code(503);
     }
 }
 
