@@ -158,6 +158,36 @@ try {
         throw new RuntimeException('Unable to clean up the catalog symlink path test.');
     }
 
+    // A pre-existing hard link at the deterministic recovery temp path must be unlinked
+    // before copying a backup, otherwise the unrelated linked file could be overwritten.
+    $hardlinkRecoveryPath = LAB_UPLOAD_DIR . '/source/catalog-hardlink-recovery.bin';
+    $hardlinkMarkerPath = LAB_UPLOAD_DIR . '/source/catalog-hardlink-marker.bin';
+    $hardlinkOriginal = 'hardlink-recovery-original-' . bin2hex(random_bytes(4));
+    $hardlinkReplacement = 'hardlink-recovery-replacement-' . bin2hex(random_bytes(4));
+    $hardlinkMarker = 'unrelated-hardlink-marker-' . bin2hex(random_bytes(4));
+    file_put_contents($hardlinkRecoveryPath, $hardlinkOriginal);
+    file_put_contents($hardlinkMarkerPath, $hardlinkMarker);
+    $hardlinkJournal = lab_prepare_file_operation(4, [$hardlinkRecoveryPath]);
+    if ($hardlinkJournal === null) {
+        throw new RuntimeException('Unable to prepare the hard-link recovery test journal.');
+    }
+    file_put_contents($hardlinkRecoveryPath, $hardlinkReplacement);
+    $hardlinkTemporaryPath = $hardlinkRecoveryPath . '.recover-' . $hardlinkJournal['operation_id'];
+    if (!link($hardlinkMarkerPath, $hardlinkTemporaryPath)) {
+        throw new RuntimeException('Unable to prepare the hard-link recovery test target.');
+    }
+    if (!lab_recover_catalog_file_operations_for_product(4)) {
+        throw new RuntimeException('Catalog recovery failed with a pre-existing hard-link temp target.');
+    }
+    if (
+        file_get_contents($hardlinkRecoveryPath) !== $hardlinkOriginal
+        || file_get_contents($hardlinkMarkerPath) !== $hardlinkMarker
+    ) {
+        throw new RuntimeException('Catalog recovery modified an unrelated file through a hard link.');
+    }
+    @unlink($hardlinkRecoveryPath);
+    @unlink($hardlinkMarkerPath);
+
     // Unknown entries in the transaction root must remain visible and block startup.
     $unknownBackupEntry = LAB_UPLOAD_DIR . '/.transactions/unexpected-entry.txt';
     if (file_put_contents($unknownBackupEntry, 'unrecognized transaction artifact') === false) {
