@@ -99,18 +99,36 @@
 - 若无法确认原题的精确发行包与上游 commit 完全相同，必须说明本 Lab 使用的是版本标记一致、漏洞修复前的固定上游源码快照，不冒称原始 tarball 的逐字节复刻。
 - 原题没有独立 Web Flag；默认只保留 User 与 Root 两枚 Flag，不为每个利用步骤额外制造 Flag。
 
-## G3.5 未放行事项
+## G3.5 验收状态（2026-12-24）
 
-以下项目在实现后必须逐项复核；全部有证据且差异分类完成之前，不得启动正式攻击链 E2E：
+<badge>CI #172 PASS</badge>
 
-- 固定上游源码树与版本标记、PHP/DB 兼容性。
-- Pandora Console 安装后的真实页面、菜单、仪表盘、Agent、Module、Event、Report、Admin/File Manager 工作流。
-- SNMP process MIB 是否真实返回运行中 host_check 的参数。
-- SSH 隧道访问 Pandora VHost 的 loopback 绑定与外部拒绝行为。
-- CVE-2021-32099 的原始触发条件与会话身份变化。
-- mpm-itk 的真实运行身份及 seccomp/SUID 行为。
-- 原题定制 SUID helper 的重建差异、文件权限、system/tar 调用行为。
-- User/Root Flag 的真实权限边界、Manifest、Seed 与 Challenge 答案一致性。
+最新完整验收提交：`1c878274f1dbf92e682a3cdfaa68a9ad99ba721b`
+
+CI：[Pandora foundation #172](https://github.com/10010100111000/AttackBoxModule/actions/runs/51468421831)
+
+| 验收项 | 状态 | 证据 / 限制 |
+|---|---|---|
+| 固定上游源码树、版本标记、PHP/DB 兼容性 | PASS | component_versions.sh；固定 Console commit、PHP 7.2.34、MySQL 5.7.42 |
+| Console 登录、Agent、Event、Report 业务流程 | PASS | browser_acceptance.py |
+| Admin / File Manager 实际上传流程 | 待验收 | 已确认原版页面、ACL 与公开 HTB 替代路径；尚无独立上传执行 E2E |
+| SNMP process MIB 暴露真实 host_check 参数 | PASS | foundation_smoke.sh |
+| Daniel SSH、loopback VHost 隧道、外部访问拒绝 | PASS | foundation_smoke.sh + attack_chain_e2e.sh |
+| CVE-2021-32099 SQLi 与 Matt Session 身份 | PASS | E2E 检查返回 PHPSESSID 对应的数据库行，并验证序列化身份为 Matt |
+| CVE-2020-13851 Events RCE | PASS | 原版 AJAX 路径执行，产物属主为 matt:matt |
+| mpm-itk 身份、Seccomp、NoNewPrivs 与 SUID 边界 | PASS | Web 上下文失败、普通 SSH Matt 上下文成功 |
+| pandora_backup 重建差异、文件权限与 PATH 行为 | PASS（行为级） | 公开 Ghidra 反编译 + 真实 SUID E2E；不是原始二进制副本 |
+| User / Root Flag、Manifest、Seed、Challenge 一致性 | PASS | flag_consistency.py、challenge_contract_check.py、foundation_smoke.sh |
+| Docker 重启后的 MySQL、服务与数据持久性 | PASS | CI #172；清理失效 MySQL PID/Socket 后重新启动成功 |
+
+### G3.5 结论
+
+- 主攻击链已具备完整 E2E 证据：SNMP → Daniel SSH → loopback Console → CVE-2021-32099 → Matt Session → CVE-2020-13851 → Matt SSH → SUID PATH → Root Flag。
+- CI #169 首次跑通主链；CI #171 发现容器重启后的 MySQL 残留 PID/Socket 问题；CI #172 修复后重新通过主链、浏览器业务与重启持久性验收。
+- File Manager 是原版可用的替代 Web RCE 路径，当前仅有上游实现和公开 HTB 行为证据，未纳入主链 PASS 结论。不得将其写成已通过 E2E。
+- File Repository 是另一个独立功能；当前不属于 TryToPwn 主链验收范围。
+- 官方 SourceForge tarball 的公开 SHA-256 已记录，但尚未下载后本地复算；当前镜像仍从固定上游 Git commit 构建。不得宣称包级逐字节复刻。
+- 因此：主链与基础镜像验收通过；File Manager 替代路径、官方发行包本地哈希复验仍是剩余工作。
 ## 官方发行包差异与当前选择
 
 - 已确认 HTB 使用的版本后缀 `FIX_PERL2020` 对应 SourceForge 独立官方发行目录，不是普通 `742` 目录的同一组文件。
