@@ -519,8 +519,8 @@
         "area": "ZoneMinder SQL injection",
         "original_evidence": "CVE-2024-51482 affects event.php removetag tid in ZoneMinder versions through 1.37.64; original machine runs 1.37.63.",
         "implementation": "ZoneMinder source commit a24fbe4574b42804167fc9686d7d96d8091c67f0; labs/cctv/tests/zoneminder-sqli-smoke.py",
-        "verification": "Authenticated boolean oracle and extraction of the orphan Event_Data Web Flag; candidate test now also extracts mark's bcrypt hash from Users.Password.",
-        "result": "VULNERABILITY_AND_WEB_FLAG_PREVIOUSLY_VERIFIED; new hash extraction awaits current candidate CI."
+        "verification": "The external player test logs in to ZoneMinder, checks that the orphan Event_Data Web Flag is absent from the normal Events page and Events API, then exercises the authenticated boolean SQLi oracle to extract the Web Flag and mark bcrypt hash. The new visibility checks are implemented but have not yet run in the gated player E2E.",
+        "result": "IMPLEMENTED_NOT_YET_EXECUTED: normal UI/API visibility checks and SQLi extraction are in the player-side test; gated runtime verification remains pending."
       },
       {
         "area": "mark password cracking",
@@ -570,7 +570,7 @@
       "Run the SQLi hash extraction and pinned RockYou-10 John cracking only after G3.5 PASS; verify the recovered password is used for SSH.",
       "Retrieve /root/root.txt through the intended external motionEye exploit and compare its exact contents with the Root Flag Manifest; the current test still checks a root-owned marker.",
       "Complete browser visual review of the first-party SecureVision page at desktop and mobile widths.",
-      "Verify the orphan Web Flag is absent from normal event pages and the EventData API while remaining retrievable through SQLi."
+      "Execute the new pre-SQLi visibility checks and confirm the orphan Web Flag is absent from the normal Events page and Events API while remaining retrievable through the authenticated SQL injection."
     ],
     "gate_note": "The GitHub workflow now runs build and health checks on push. Attack-chain E2E steps require a manual workflow_dispatch with g35_passed=true. G3.5 remains BLOCKED; no formal E2E is authorized yet.",
     "build_validation": {
@@ -590,6 +590,15 @@
         "container_healthcheck": "PASS"
       },
       "player_attack_chain_e2e": "NOT_RUN: gated by G3.5 acceptance; the workflow skipped player-side attack-chain steps."
+    },
+    "player_side_checks": {
+      "orphan_web_flag_visibility": {
+        "test": "labs/cctv/tests/zoneminder-sqli-smoke.py",
+        "normal_events_page": "GET /zm/index.php?view=events",
+        "events_api": "GET /zm/api/events.json?sort=Id&direction=desc&limit=100",
+        "expected": "The orphan Event_Data Web Flag and EventId 999999 are absent from both responses; the authenticated SQLi oracle can still extract the Web Flag.",
+        "runtime_status": "NOT_RUN: G3.5-gated player E2E."
+      }
     }
   },
   "vendor_bundle": {
