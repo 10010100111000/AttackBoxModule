@@ -341,13 +341,13 @@
       "camera_framerate": 5,
       "rtsp_publisher_framerate": 5,
       "stream_port": 9081,
-      "reason": "MediaMTX confirms the publisher and RTSP reader sessions; FFmpeg reports continuously advancing publisher frames. The previous per-attempt 3-second timeout interrupted FFmpeg's input probing before a frame could be decoded. The readiness probe now allows 15 seconds and explicitly maps one video frame.",
+      "reason": "The RTSP publisher is active and MotionEye can decode a frame after the publisher registers the path. The earlier 404 was a startup race. The HTTP stream is multipart/x-mixed-replace, so validation must use FFmpeg's mpjpeg demuxer rather than raw mjpeg.",
       "readiness_gate": {
         "supervisor_command": "/usr/local/sbin/cctv-motioneye-runner",
-        "behavior": "MotionEye starts only after FFmpeg decodes one video frame from rtsp://127.0.0.1:8554/cctv within a 15-second probe. Docker health then requires one decoded Motion MJPEG frame from http://127.0.0.1:9081/ within 8 seconds.",
-        "evidence_from_failed_ci": "MediaMTX logged a publisher session and repeated reader sessions on path cctv. The FFmpeg publisher reported continuously advancing output frames. The old readiness probe killed each RTSP reader after 3 seconds, before FFmpeg's H.264 probe/IDR/decode initialization had completed. The next CI run must verify that a 15-second bounded probe decodes an actual frame.",
-        "rationale": "Use a single bounded decode probe instead of rapidly reconnecting readers. Preserve FFmpeg diagnostics on failure. Supervisor starts MediaMTX and the camera publisher at earlier priorities.",
-        "expected_first_frame_seconds": 15
+        "behavior": "Wait up to 45 seconds for ffprobe to see a video track on rtsp://127.0.0.1:8554/cctv, then allow up to 15 seconds for FFmpeg to decode one real frame. Docker health uses FFmpeg's mpjpeg demuxer to decode one frame from the Motion HTTP multipart/x-mixed-replace stream at http://127.0.0.1:9081/ within 8 seconds.",
+        "evidence_from_failed_ci": "The first MotionEye start raced MediaMTX: DESCRIBE returned 404 before the publisher registered path cctv. Supervisor restarted MotionEye; the next attempt decoded a frame and MotionEye started. Motion HTTP returned 200 with Content-Type multipart/x-mixed-replace; boundary=BoundaryString and transferred 575366 bytes in five seconds. The old health check forced FFmpeg's raw mjpeg demuxer, which does not parse the HTTP multipart wrapper.",
+        "rationale": "Separate RTSP path availability from frame decoding. Avoid starting MotionEye before MediaMTX has a publisher, and use FFmpeg's mpjpeg demuxer for the actual multipart MJPEG HTTP stream.",
+        "expected_first_frame_seconds": 60
       },
       "rtsp_publisher": {
         "transport": "tcp",
@@ -405,7 +405,7 @@
   "unresolved_before_g35": [
     "Confirm exact Ubuntu 24.04 package revisions for Apache and OpenSSH; public evidence establishes version families but not every package revision.",
     "Confirm the ZoneMinder 1.37.63 upstream build, database bootstrap, default admin:admin login and SQL injection on a clean Ubuntu 24.04 image.",
-    "Re-run fresh-instance verification after allowing 15 seconds for FFmpeg H.264 probing in the MotionEye readiness gate; confirm one RTSP frame decodes, Motion starts, and the MJPEG stream remains live.",
+    "Re-run fresh-instance verification with the RTSP path wait gate and multipart mpjpeg health probe; confirm MotionEye starts without supervisor restart and the MJPEG stream yields a decoded frame.",
     "Confirm tcpdump as mark captures the live plaintext TCP/5000 exchange on loopback and that mark cannot read the protocol password from process metadata or bootstrap files.",
     "Confirm the original Motion control interface on 127.0.0.1:7999 exposes advanced configuration and its unintended path reaches root.",
     "Confirm the world-readable motion.conf contains the SHA-1 digest of the sa_mark password and that digest login works as motionEye admin.",
