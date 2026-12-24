@@ -572,6 +572,9 @@ function lab_recover_catalog_file_operations(): array
     if (is_link($root)) {
         throw new RuntimeException('Catalog transaction root must not be a symbolic link.');
     }
+    if (file_exists($root) && !is_dir($root)) {
+        throw new RuntimeException('Catalog transaction root exists but is not a directory.');
+    }
     if (is_dir($root)) {
         foreach (scandir($root) ?: [] as $entry) {
             if ($entry === '.' || $entry === '..') {
