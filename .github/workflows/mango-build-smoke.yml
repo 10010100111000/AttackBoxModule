@@ -1,7 +1,7 @@
 name: Mango build and normal-business smoke
 
 concurrency:
-  group: mango-build-smoke-${{ github.ref }}-final-runtime
+  group: mango-build-smoke-${{ github.ref }}-root-ssh-v2
   cancel-in-progress: false
 
 on:
