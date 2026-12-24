@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1050" viewBox="0 0 1800 1050" role="img" aria-labelledby="title desc">
   <title id="title">Kerberos PAC signatures and domain-side validation</title>
-  <desc id="desc">A KDC creates four distinct signatures: Ticket Signature with the krbtgt key over the ticket without PAC; Extended KDC Signature with the krbtgt key over the PAC; Server Signature with the ticket encryption key (the verifier TGT session key for U2U); and KDC Signature with the krbtgt key as a countersignature of the server signature. Network Ticket Logon normally verifies all signatures present unless SkipPacSignatures is set. RequestOptions can also skip SID or namespace filtering at trust hops. The U2U flow supplies the source TGT as AdditionalTicket so the KDC can recover the session key.</desc>
+  <desc id="desc">A KDC creates four distinct signatures: Ticket Signature with the krbtgt key over the ticket without PAC; Extended KDC Signature with the krbtgt key over the PAC; Server Signature with the ticket encryption key (the verifier TGT session key for U2U); and KDC Signature with the krbtgt key as a countersignature of the server signature. Network Ticket Logon normally verifies all signatures present unless RequestOptions.KerberosOptions.SkipPacSignatures is set. RequestOptions.TransitOptions can skip SID or namespace filtering at trust hops. The U2U flow supplies the source TGT as AdditionalTicket so the KDC can recover the session key.</desc>
   <defs>
     <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#49627D"/></marker>
     <style>
@@ -87,5 +87,5 @@
   <text class="small" x="55" y="940">关键：服务端验证 Server Signature；Network Ticket Logon 的 KDC 验证完整签名链。PAC 验证不等于资源授权。</text>
   <text class="small" x="55" y="972">跨域时先联系计算机账户域 DC；Netlogon 沿信任链转发，逐跳过滤受 RequestOptions 控制。</text>
   <text class="small" x="55" y="1004">旧 PAC form 使用 KERB_VERIFY_PAC_REQUEST；新 Network Ticket Logon 提交服务票据。兼容模式可回退，强制模式拒绝回退。</text>
-  <text class="small" x="55" y="1032">SkipPacSignatures 可跳过 PAC 签名验证；TransitOptions.SkipSidFiltering / SkipNameSpaceFiltering 可跳过对应的逐跳过滤。</text>
+  <text class="small" x="55" y="1032">RequestOptions.KerberosOptions.SkipPacSignatures 可跳过 PAC 签名；RequestOptions.TransitOptions.SkipSidFiltering / SkipNameSpaceFiltering 可跳过逐跳过滤。</text>
 </svg>
