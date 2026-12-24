@@ -7,7 +7,8 @@ INJECTION_BODY="$(mktemp)"
 XML_FILE="$(mktemp --suffix=.xml)"
 CUSTOMER_COOKIE_JAR="$(mktemp)"
 BYPASS_COOKIE_JAR="$(mktemp)"
-trap 'rm -f "$COOKIE_JAR" "$INJECTION_BODY" "$XML_FILE" "$CUSTOMER_COOKIE_JAR" "$BYPASS_COOKIE_JAR"' EXIT
+ROLLBACK_IMAGE="$(mktemp --suffix=.png)"
+trap 'rm -f "$COOKIE_JAR" "$INJECTION_BODY" "$XML_FILE" "$CUSTOMER_COOKIE_JAR" "$BYPASS_COOKIE_JAR" "$ROLLBACK_IMAGE"' EXIT
 
 echo 'Checking health endpoint'
 response="$(curl --fail --silent --show-error "$BASE_URL/health.php")"
@@ -366,6 +367,33 @@ XML
     docker exec "$CONTAINER_NAME" test ! -e /var/www/html/public/uploads/thumbs/8-rollback-test.png
     rollback_product_count="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT COUNT(*) FROM northstar.products WHERE id = 8')"
     test "$rollback_product_count" = "0"
+
+    echo 'Checking rollback restores pre-existing image assets when a product UPDATE fails'
+    docker exec "$CONTAINER_NAME" convert -size 9x9 xc:black /tmp/lab-rollback.png
+    docker cp "$CONTAINER_NAME:/tmp/lab-rollback.png" "$ROLLBACK_IMAGE"
+    source_hash_before="$(docker exec "$CONTAINER_NAME" sha256sum /var/lib/web-injection-lab/uploads/source/7-smoke.png | awk '{print $1}')"
+    preview_hash_before="$(docker exec "$CONTAINER_NAME" sha256sum /var/www/html/public/uploads/previews/7-smoke.png | awk '{print $1}')"
+    thumbnail_hash_before="$(docker exec "$CONTAINER_NAME" sha256sum /var/www/html/public/uploads/thumbs/7-smoke.png | awk '{print $1}')"
+    rollback_update_status="$(curl --silent --show-error --output "$INJECTION_BODY" --write-out '%{http_code}' \
+        --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
+        --form 'name=Rollback Smoke Product' \
+        --form 'sku=NS-DOCK-08' \
+        --form 'category=Accessories' \
+        --form 'price=1.00' \
+        --form 'description=The failed update must restore the original image assets.' \
+        --form 'expected_version=1' \
+        --form "image=@$ROLLBACK_IMAGE;filename=smoke.png" \
+        "$BASE_URL/admin/product-edit.php?id=7")"
+    test "$rollback_update_status" = "200"
+    grep -Fq 'The catalog could not be saved.' "$INJECTION_BODY"
+    source_hash_after="$(docker exec "$CONTAINER_NAME" sha256sum /var/lib/web-injection-lab/uploads/source/7-smoke.png | awk '{print $1}')"
+    preview_hash_after="$(docker exec "$CONTAINER_NAME" sha256sum /var/www/html/public/uploads/previews/7-smoke.png | awk '{print $1}')"
+    thumbnail_hash_after="$(docker exec "$CONTAINER_NAME" sha256sum /var/www/html/public/uploads/thumbs/7-smoke.png | awk '{print $1}')"
+    test "$source_hash_before" = "$source_hash_after"
+    test "$preview_hash_before" = "$preview_hash_after"
+    test "$thumbnail_hash_before" = "$thumbnail_hash_after"
+    rollback_product_sku="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT sku FROM northstar.products WHERE id = 7')"
+    test "$rollback_product_sku" = "CI-SMOKE-001"
 
     if [ -n "${HANDLER_IMAGE:-}" ]; then
         echo 'Checking the original image preview business path'
