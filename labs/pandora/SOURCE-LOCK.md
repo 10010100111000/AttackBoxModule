@@ -137,14 +137,15 @@
 - Browser acceptance 随后失败于默认 admin/pandora 凭据拒绝断言。测试在页面 HTML 中搜索 `logout` 字符串，但该词存在于未认证页面的脚本/资源内容中；并非证明登录成功。页面上的 `nick` 登录字段仍然可见，说明本次直接断言过宽。
 - 已将判断修正为：登录字段仍可见，且渲染正文不包含 `Pandora FMS Overview`。下一次 CI 验证后续随机管理员登录、SQLi 伪造管理员 Session、File Manager PHP 上传及 Matt UID 执行。
 
-### CI #200：镜像 ownership-layer 优化重验（运行中）
+### CI #200 结果：镜像 ownership-layer 优化已通过（2026-12-24）
 
-- Dockerfile 将 matt / daniel 账户创建提前到 Console 复制之前；Pandora Console 使用 `COPY --chown=matt:matt`，User Flag 使用同样的 copy-time ownership。
-- 删除对整个 `/var/www/pandora` 和 `/home/matt` 的递归 chown，只对运行时创建的 `/home/matt/.ssh` 显式设置 matt 所有权。这样避免对约 208 MB Console 树产生第二个完整 copy-up 层。
-- CI #199 的基线镜像为 1,269,912,209 bytes；预期减少约 208 MB，但新镜像大小必须以 CI #200 实际输出为准。
-- 该改动影响 Dockerfile，因此 CI #200 必须重新执行完整双路线 E2E、浏览器、权限边界和健康检查。CI #199 仍是上一版 Dockerfile 的完整通过证据；当前优化候选在 CI #200 结束前标记为待重验。
 - Run: https://github.com/10010100111000/AttackBoxModule/actions/runs/51559947519
-- 不发布 GHCR；发布流程仍只在 main push 时运行，当前分支保持 lab/htb-pandora。
+- Dockerfile 将 matt / daniel 账户创建提前到 Console 复制之前；Pandora Console 与 User Flag 使用 `COPY --chown=matt:matt`。
+- 删除对整个 `/var/www/pandora` 和 `/home/matt` 的递归 chown，只对运行时创建的 `/home/matt/.ssh` 显式设置 matt 所有权。原有文件执行身份与 ACL 行为保持不变。
+- 新镜像为 1,061,697,350 bytes（约 1,012.5 MiB），相较 CI #199 的 1,269,912,209 bytes 减少 208,214,859 bytes（约 198.6 MiB，16.4%）。
+- 完整重新验收通过：官方版本与 SHA-256、foundation smoke、profile 2 AW/EW/PM、Events -> Matt SSH -> User -> Root、File Manager -> Matt SSH -> User -> 独立 PATH helper -> Root、浏览器默认凭据拒绝 / 随机管理员登录 / Agent / Event / Report。
+- 稳定态资源：298.9 MiB，50 PIDs。
+- 结论：优化后的镜像已取得双路线 full-chain CI 通过证据。GHCR 仍未发布；发布工作流仅在 main push 时运行，当前分支保持 lab/htb-pandora。
 
 ### CI #199 结果（2026-12-24）
 
