@@ -5456,9 +5456,9 @@ F3 FA 3A E0 8D F7 EE 34 75 C5 00 9F BF 77 0E E1
 PS> $client = New-LsaClientContext -CredHandle $credout -Target "HTTP/localhost"
 ~~~
 
-`TargetName` 是客户端提供的目标服务 SPN，协议把它作为可选的 `MsvAvTargetName` 放入 NTLMv2 的 AV_PAIR 列表。该值描述客户端打算认证的服务端点，不是服务器进程的 `TokenUser`，也不是由 NTLM 自动验证过的服务器身份。NTLM 中的 SPN 字符串只作为服务绑定数据传递，不会像 Kerberos 那样触发 KDC 查找服务账户或签发服务票据。服务端必须把收到的 `ClientTargetName` 与自己配置的预期 SPN 或允许列表进行比较；只有在服务端执行这项检查时，目标名称才能形成服务绑定（Service Binding）。单独携带 `MsvAvTargetName` 并不能阻止中继。
+`TargetName` 是客户端提供的目标服务 SPN，协议把它作为可选的 `MsvAvTargetName` 放入 NTLMv2 的 AV_PAIR 列表。该值描述客户端打算认证的服务端点，不是服务器进程的 `TokenUser`，也不是由 NTLM 自动验证过的服务器身份。NTLM 中的 SPN 字符串只作为服务绑定数据传递，不会像 Kerberos 那样触发 KDC 查找服务账户或签发服务票据。客户端是否提供该值由 `ClientSuppliedTargetName` 参数控制，该参数在 [MS-NLMP：Variables Exposed to the Application](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/a4a41f0d-ca27-44bf-ad1d-6f8c3a3796f2) 中定义为可选。服务端必须把收到的 `ClientTargetName` 与自己配置的预期 SPN 或允许列表进行比较；只有在服务端执行这项检查时，目标名称才能形成服务绑定（Service Binding）。单独携带 `MsvAvTargetName` 并不能阻止中继。
 
-目标名称采用 Kerberos 使用的 SPN 格式，但在 NTLM 中它只是服务绑定数据，不会触发 KDC 查找账户或签发票据。下一章将介绍 Kerberos 如何把 SPN 用作服务票据中的服务主体名称。
+目标名称采用 Kerberos 使用的 SPN 格式；下一章将介绍 Kerberos 如何把 SPN 用作服务票据中的服务主体名称。
 
 运行 NTLM 身份验证后，可以在 NTLMv2 质询响应块中看到目标名称：
 
@@ -5504,7 +5504,7 @@ PS> $server = New-LsaServerContext -CredHandle $credin -ChannelBinding @(1, 2, 3
 ChannelBinding - BAD4B8274DC394EDC375CA8ABF2D2AEE
 ~~~
 
-`MsvAvChannelBindings` 中的值是 `gss_channel_bindings_struct`（RFC 2744）按 RFC 4121 规则计算得到的 MD5 哈希。Windows SSPI 接收的 `SEC_CHANNEL_BINDINGS` 是另一种输入缓冲区布局，其中包含 8 个字段，包括各数据段的偏移量；它不能与 NTLM AV_PAIR 中的哈希输入字节布局混为一谈。本例的 `Get-BindingHash` 为便于演示，构造的是 GSS 通道绑定结构中地址字段均为空、只提供 application data 的逻辑字节序列。参见 [MS-NLMP：AV_PAIR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/83f5e789-660d-4781-8491-5f8c6641f75e)、[RFC 2744](https://www.rfc-editor.org/rfc/rfc2744.html) 和 [RFC 4121](https://www.rfc-editor.org/rfc/rfc4121.html)。
+`MsvAvChannelBindings` 中的值是 `gss_channel_bindings_struct`（RFC 2744）按 RFC 4121 规则计算得到的 MD5 哈希。Windows SSPI 接收的 `SEC_CHANNEL_BINDINGS` 是另一种输入缓冲区布局，其中包含 8 个字段，包括各数据段的偏移量；应用将它作为 `SECBUFFER_CHANNEL_BINDINGS` 输入缓冲区传给 SSPI。它不能与 NTLM AV_PAIR 中的哈希输入字节布局混为一谈。本例的 `Get-BindingHash` 为便于演示，构造的是 GSS 通道绑定结构中地址字段均为空、只提供 application data 的逻辑字节序列。参见 [MS-NLMP：AV_PAIR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/83f5e789-660d-4781-8491-5f8c6641f75e)、[RFC 2744](https://www.rfc-editor.org/rfc/rfc2744.html) 和 [RFC 4121](https://www.rfc-editor.org/rfc/rfc4121.html)。
 
 ~~~
 PS> function Get-BindingHash {
