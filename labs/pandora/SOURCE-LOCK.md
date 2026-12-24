@@ -34,6 +34,7 @@
 - Perl 2020 Server 修复提交：`70d51413c932a00a30b4de5d1bb26cb8bc3410a3`（2020-01-02，message: `timelocal to strftime`）。它修改 `Core.pm`、`DataServer.pm`、`PluginTools.pm`、`Tools.pm` 四个 Server 文件，将受影响的 `timelocal()` 日期转换替换为 `strftime("%s", ...)`。
 - 已通过 GitHub compare 确认 Perl 修复提交是当前固定源码 `2447514c414d873cfa398f27db76f589926b23d7` 的祖先（ahead_by 189，merge base 即修复提交）；四个文件中所有相关修复行与修复提交一致，且当前四文件不再含 `timelocal(` 调用。因此当前固定 Git Server 源码已经包含 Perl 2020 修复，不需要再手工补丁。
 - Docker source stage 直接下载并验证官方 Console 742 与 Server FIX_PERL2020 Tarball 的 SHA-256；同时检查 Console build PC191218、Server build 200103、四个 Perl 文件使用 `strftime("%s", ...)` 且不含残留 `timelocal(`。
+- SourceForge 下载使用官方文档支持的 `use_mirror=netactuate` 选择镜像，并用 `curl --continue-at -` 断点续传；最多尝试 5 次，每次完成均先校验预期 SHA-256。这样处理 503 与传输中断，不降低发行包身份校验标准。
 - 官方 FIX_PERL2020 Tarball 已下载并通过 SHA-256 复验；当前 Docker 镜像直接使用该官方包，不再以 Git Server 源码推断包级一致性。
 - 修复差异：pandora_console/include/lib/User.php 将 id_session 查询值改为 io_safe_input($data['phpsessionid'])。
 - 官方 Console Tarball 中 `pandora_console/include/config_process.php` 标记为 v7.0NG.742 / PC191218；Docker 运行时版本检查验证该 build 标记。
@@ -135,18 +136,25 @@
 - Browser acceptance 随后失败于默认 admin/pandora 凭据拒绝断言。测试在页面 HTML 中搜索 `logout` 字符串，但该词存在于未认证页面的脚本/资源内容中；并非证明登录成功。页面上的 `nick` 登录字段仍然可见，说明本次直接断言过宽。
 - 已将判断修正为：登录字段仍可见，且渲染正文不包含 `Pandora FMS Overview`。下一次 CI 验证后续随机管理员登录、SQLi 伪造管理员 Session、File Manager PHP 上传及 Matt UID 执行。
 
+### CI #192 结果（2026-12-24）
+
+- 本次未进入镜像构建后的任何验收步骤。Docker source stage 从 SourceForge 下载 Console 742 时连接中途关闭，curl 报告 `curl: (18) transfer closed with 6336589 bytes remaining to read`；该失败与 CI #191 attempt 1 的 HTTP 503 属于同一外部发行包传输不稳定问题。
+- CI #191 attempt 2 已经证明镜像本身、foundation smoke、Matt 非管理员 Events RCE、正常 Matt SSH、User Flag、SUID PATH 和 Root Flag 均通过；但 browser acceptance 在默认凭据拒绝断言处提前退出，管理员 File Manager 路线尚未执行。
+- Dockerfile 已改用 SourceForge 官方支持的镜像选择参数 `use_mirror=netactuate`，并加入基于 `curl --continue-at -` 的断点续传与每次尝试后的 SHA-256 校验。当前官方 Console / Server 文件及其 SHA-256 未变。
+- CI #193 正在验证新的下载策略；在该运行结束前，不把镜像构建或 File Manager 路线标记为通过。
+
 ### CI #191 第一次尝试与重跑状态
 
 - CI #191 attempt 1 在 Docker source stage 下载官方 Pandora Console 742 tarball 时收到 SourceForge HTTP 503，重试后仍失败；构建没有进入容器启动、foundation smoke、Events E2E 或 browser acceptance。因此这次失败不提供任何关于双路线代码正确性的结论。
 - 已通过 GitHub Actions 仅重跑失败 job（attempt 2），避免把未通过的构建当成 E2E 失败。attempt 2 当前运行中；完成前不标记 PASS。
 
-### 修正后的双路线验收脚本（待 CI #191 验证）
+### 修正后的双路线验收脚本（待 CI #193 验证）
 
 - attack_chain_e2e.sh 已调整为 Matt 非管理员 Session 路线：确认 File Manager 因缺少 PM 权限而拒绝 Matt；再使用其 EW 权限验证 CVE-2020-13851 Events 响应执行；建立普通 Matt SSH，读取 User Flag，并通过 SUID PATH 劫持的标准输出取得 Root Flag，不再从 Docker 内部临时文件读取。
 - browser_acceptance.py 已调整为独立验证管理员路线：先断言产品默认 admin/pandora 登录失败；再使用容器内 root-only 随机管理员密码验证正常 UI；随后单独使用 CVE-2021-32099 会话 SQLi 伪造管理员 Session，访问 File Manager，通过原始上传表单上传无害 PHP 标记文件，并验证该文件以 Matt UID 执行。
 - File Manager 上传测试保留 .php 文件名，同时将 multipart MIME 标记为 image/png，对应原始上传处理器对客户端 MIME 类型的检查边界；PHP 文件只输出固定标记与有效 UID，不执行系统命令。
 - Matt 的 profile 2 / Operator Write 同时满足两个原版 ACL：EW 允许 Events RCE，PM 缺失则拒绝 File Manager。两条路线的 Web 执行身份仍应为 Matt。
-- 上述脚本修改已提交，尚未通过 GitHub Actions；CI #191 是修正 SQLi 字符串转义后的首个完整双路线验收，不得提前标记 PASS。
+- Events 路线已在 CI #191 attempt 2 完整通过；管理员 File Manager 路线的浏览器验收尚未执行成功。CI #193 将首先验证 SourceForge 断点续传，再继续管理员路线；不得提前标记双路线 PASS。
 
 ### CI #180 复核结果（2026-12-24）
 
