@@ -46,14 +46,16 @@
       "commit": "d3d6b5508b08e469e2e59560e6251b9f0fbf10f3",
       "path": "Passwords/Leaked-Databases/rockyou-10.txt",
       "file": "test-data/rockyou-10.txt",
-      "sha256": "2d001167e20f3a8c27c8eada9dc606b50c15eb3a5dfc3822d41da2234c058956"
+      "sha256": "2d001167e20f3a8c27c8eada9dc606b50c15eb3a5dfc3822d41da2234c058956",
+      "license": "MIT",
+      "license_file": "licenses/seclists-LICENSE"
     }
   },
   "excluded": {
     "securevision_website": {
       "repository": "https://github.com/evolvedgamerr/EYEFORTRESS-CCTV-WEBSITE",
       "commit": "ca37e557719d93bc1fee4561259d29d6bd150a7b",
-      "reason": "No LICENSE file was present in the reviewed upstream repository; not redistributed until licensing is confirmed or replaced."
+      "reason": "No LICENSE file was present in the reviewed upstream repository. The third-party template is excluded; the Lab uses first-party HTML/CSS under labs/cctv/site/."
     }
   }
 }
