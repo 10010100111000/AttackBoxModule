@@ -78,14 +78,15 @@ def main():
         survey_page.wait_for_load_state("load", timeout=30000)
         survey_page.wait_for_load_state("networkidle", timeout=30000)
         survey_body = survey_page.locator("body").inner_text(timeout=30000)
-        if "Make PDF & PNG export better?" not in survey_body:
+        survey_title = survey_page.title().strip()
+        if survey_title != "Make PDF & PNG export better?":
             response_status = survey_page.evaluate(
                 "() => performance.getEntriesByType('navigation')[0]?.responseStatus ?? -1"
             )
             raise AssertionError(
-                "The Heal survey route reached the expected URL but the expected survey title was absent; "
+                "The Heal survey document title differs from the original; "
                 + "url=" + survey_page.url
-                + "; title=" + survey_page.title()
+                + "; title=" + survey_title
                 + "; response_status=" + str(response_status)
                 + "; page_errors=" + repr(survey_page_errors)
                 + "; body=" + survey_body[:1800]
@@ -109,9 +110,9 @@ def main():
         direct_survey_response = page.goto(survey_url, wait_until="load", timeout=60000)
         page.wait_for_load_state("networkidle", timeout=30000)
         body = page.locator("body").inner_text(timeout=30000)
-        if "Make PDF & PNG export better?" not in body:
+        if page.title().strip() != "Make PDF & PNG export better?":
             raise AssertionError(
-                "The direct Heal feedback survey URL did not render the expected title; "
+                "The direct Heal feedback survey document title differs from the original; "
                 + "status=" + str(direct_survey_response.status if direct_survey_response else -1)
                 + "; url=" + page.url
                 + "; title=" + page.title()
