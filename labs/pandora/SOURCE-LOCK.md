@@ -17,8 +17,8 @@
 | SNMP | SNMPv2c，community 为公开默认值；可读 system、network、process MIB | 使用真实 Net-SNMP snmpd，不能用 HTTP 假接口模拟 |
 | 初始身份 | SNMP 进程参数暴露 host_check 的账户凭据；host_check 使用 Pandora FMS `api.php?op=get&op2=all_agents` 查询并将 CSV 保存到 Daniel 的 `~/.host_check`，同一凭据可用于 SSH | 必须保留真实 API 调用、API-only 用户、loopback API ACL、Daniel 文件归属及可验证的 SSH 密码登录；不得以 HTTP 首页探测代替 |
 | 内部 Web | Apache 的 Pandora VHost 仅对 localhost 可达，ServerName 为原题内部域名 | 必须保持 loopback 访问边界；玩家通过真实 SSH 本地转发访问 |
-| Web Console | 官方 Pandora FMS 7.0NG.742 Tarball，Build PC191218，SHA-256 `aed9252129e153e60ec421b82d4c7d5e6eadf1b666e2471f38bd84f2cae3e79c` | Docker 构建直接使用官方发行包 |
-| Pandora Server | 官方 7.0NG.742_FIX_PERL2020 Tarball，Build 200103，SHA-256 `e043ce647d2c2137b06f8a2c86bd10d4bf534b0b3269fd320f4a19bd562110fb` | 使用官方 Perl 2020 修复版，不再使用普通 742 Server 包 |
+| Web Console | 官方 Pandora FMS 7.0NG.742 Tarball，Build PC191218，SHA-256 `aed9252129e153e60ec421b82d4c7d5e6eadf1b666e2471f38bd84f2cae3e79c` | 原始发行包保存在 `labs/pandora/vendor/upstream/`；Docker 从仓库复制并校验 SHA-256，不在构建时访问 SourceForge |
+| Pandora Server | 官方 7.0NG.742_FIX_PERL2020 Tarball，Build 200103，SHA-256 `e043ce647d2c2137b06f8a2c86bd10d4bf534b0b3269fd320f4a19bd562110fb` | 原始 FIX_PERL2020 发行包保存在 `labs/pandora/vendor/upstream/`；不使用普通 742 Server 包 |
 | PHP / DB 兼容线 | Pandora FMS 官方安装资料将 7.0NG 729–758 对应 PHP 7.2；742 时代的数据库使用 MySQL 5.7 兼容线 | 优先固定 PHP 7.2 与 MySQL 5.7；任何兼容替代都必须记录证据和行为差异 |
 | Web 漏洞一 | CVE-2021-32099：chart_generator.php 的 session_id 进入 PandoraFMS User session 查询，导致会话身份伪造 | 必须使用漏洞修复前的真实上游代码，不得重写一个同名 SQLi 路由 |
 | Web RCE route A | CVE-2020-13851：Pandora FMS Events 响应命令执行 | 使用现有 Matt 非管理员 Session 与其 EW（Events Write）权限；保留原版 AJAX 请求、响应 ID 1 和 target 命令执行路径；HTTP 执行身份为 Matt |
@@ -34,9 +34,9 @@
 - 修复提交日期：2020-01-23
 - Perl 2020 Server 修复提交：`70d51413c932a00a30b4de5d1bb26cb8bc3410a3`（2020-01-02，message: `timelocal to strftime`）。它修改 `Core.pm`、`DataServer.pm`、`PluginTools.pm`、`Tools.pm` 四个 Server 文件，将受影响的 `timelocal()` 日期转换替换为 `strftime("%s", ...)`。
 - 已通过 GitHub compare 确认 Perl 修复提交是当前固定源码 `2447514c414d873cfa398f27db76f589926b23d7` 的祖先（ahead_by 189，merge base 即修复提交）；四个文件中所有相关修复行与修复提交一致，且当前四文件不再含 `timelocal(` 调用。因此当前固定 Git Server 源码已经包含 Perl 2020 修复，不需要再手工补丁。
-- Docker source stage 直接下载并验证官方 Console 742 与 Server FIX_PERL2020 Tarball 的 SHA-256；同时检查 Console build PC191218、Server build 200103、四个 Perl 文件使用 `strftime("%s", ...)` 且不含残留 `timelocal(`。
-- SourceForge 下载使用官方文档支持的 `use_mirror=netactuate` 选择镜像，并用 `curl --continue-at -` 断点续传；最多尝试 5 次，每次完成均先校验预期 SHA-256。这样处理 503 与传输中断，不降低发行包身份校验标准。
-- 官方 FIX_PERL2020 Tarball 已下载并通过 SHA-256 复验；当前 Docker 镜像直接使用该官方包，不再以 Git Server 源码推断包级一致性。
+- Docker source stage 从 `labs/pandora/vendor/upstream/` 复制官方 Console 742 与 Server FIX_PERL2020 Tarball，先执行 `SHA256SUMS` 校验，再检查 Console build PC191218、Server build 200103、四个 Perl 文件使用 `strftime("%s", ...)` 且不含残留 `timelocal(`。构建阶段不访问 SourceForge。
+- 首次入库流程使用 SourceForge 的 `use_mirror=netactuate`、断点续传和最多 5 次重试；下载后必须匹配固定 SHA-256 才允许提交。归档入库后，Docker 构建和常规验收只使用仓库内文件，不再依赖 SourceForge。
+- 官方 FIX_PERL2020 Tarball 已下载并通过 SHA-256 复验；现作为原始发行包保存在 `labs/pandora/vendor/upstream/`，Docker 直接使用该文件，不再以 Git Server 源码推断包级一致性。
 - 修复差异：pandora_console/include/lib/User.php 将 id_session 查询值改为 io_safe_input($data['phpsessionid'])。
 - 官方 Console Tarball 中 `pandora_console/include/config_process.php` 标记为 v7.0NG.742 / PC191218；Docker 运行时版本检查验证该 build 标记。
 - 固定源码中的 pandora_console/include/chart_generator.php 将 $_REQUEST['session_id'] 传入 PandoraFMS User；User.php 再将其用于 tsessions_php 查询。
@@ -297,3 +297,12 @@
 - The Matt session payload uses the original PHP serialization shape: `id_usuario|s:4:"matt";alert_msg|a:0:{}new_chat|b:0;`. The real `chart_generator.php` and `PandoraFMS\\User` code must consume this row. This session is deliberately non-admin and must not expose the File Manager upload form.
 - A separate UNION payload forges the serialized administrator session id_usuario|s:5:"admin";; the real chart_generator.php must consume this result and issue the PHP session cookie. No custom SQLi route or synthetic login endpoint is permitted.
 - Full-chain acceptance must discover Daniel credentials from SNMP, use Daniel SSH port forwarding to reach the loopback VHost, demonstrate the Matt session lacks File Manager permission, forge an admin session through the original SQLi, upload a PHP shell through the original File Manager, prove its HTTP execution identity is Matt, establish normal Matt SSH, and obtain the Root Flag through SUID PATH lookup.
+
+
+## 2026-12-24 上游发行包入库策略
+
+- 两个实际构建输入已固定为仓库内的原始发行包：Console 7.0NG.742 / PC191218 与 Server 7.0NG.742_FIX_PERL2020 / Build 200103。
+- 文件路径、来源 URL、SHA-256 与许可说明见 `labs/pandora/vendor/README.md`；校验清单为 `labs/pandora/vendor/upstream/SHA256SUMS`。
+- `labs/pandora/vendor/licenses/` 保存从两个归档中提取的原始 `COPYING` 文件；归档本身也保持未修改，第三方版权与许可声明随归档保留。
+- `pandora-package-provenance.yml` 负责缺失时的首次下载、哈希校验、许可证提取和入库提交；完成后显式触发 `pandora-foundation.yml`。常规 Docker build 只读取仓库文件。
+- 普通 7.0NG.742 Server 归档仅用于历史对照，不是 Docker 构建输入，因此不额外增加仓库体积。

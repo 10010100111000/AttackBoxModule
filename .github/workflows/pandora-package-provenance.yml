@@ -8,50 +8,104 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+  actions: write
 
 jobs:
   verify-official-packages:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: lab/htb-pandora
+          fetch-depth: 0
+
       - uses: actions/checkout@v4
         with:
           repository: pandorafms/pandorafms
           ref: 2447514c414d873cfa398f27db76f589926b23d7
           path: pandora-upstream
-      - name: Download and verify official Pandora 7.0NG.742 packages
+
+      - name: Vendor and verify official Pandora 7.0NG.742 packages
         shell: bash
         run: |
           set -euo pipefail
-          work="$RUNNER_TEMP/pandora-official-packages"
-          mkdir -p "$work"
-          cd "$work"
+          vendor="$GITHUB_WORKSPACE/labs/pandora/vendor"
+          archives="$vendor/upstream"
+          licenses="$vendor/licenses"
+          mkdir -p "$archives" "$licenses"
 
-          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 30 --max-time 900 \
-            -o pandorafms_console-7.0NG.742.tar.gz \
-            "https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742/Tarball/pandorafms_console-7.0NG.742.tar.gz/download"
+          fetch_sourceforge() {
+            url="$1"
+            output="$2"
+            expected="$3"
+            attempt=1
+            : > "$output"
+            while [ "$attempt" -le 5 ]; do
+              if curl --fail --location --connect-timeout 30 --max-time 900 --continue-at - --output "$output" "$url"; then
+                if echo "$expected  $output" | sha256sum -c - >/dev/null 2>&1; then
+                  return 0
+                fi
+                rm -f "$output"
+                : > "$output"
+              elif [ -f "$output" ] && echo "$expected  $output" | sha256sum -c - >/dev/null 2>&1; then
+                return 0
+              fi
+              sleep "$attempt"
+              attempt=$((attempt + 1))
+            done
+            echo "Failed to fetch verified SourceForge archive: $output" >&2
+            return 1
+          }
 
-          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 30 --max-time 900 \
-            -o pandorafms_server-7.0NG.742.tar.gz \
-            "https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742/Tarball/pandorafms_server-7.0NG.742.tar.gz/download"
+          if [ ! -s "$archives/pandorafms_console-7.0NG.742.tar.gz" ]; then
+            fetch_sourceforge \
+              "https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742/Tarball/pandorafms_console-7.0NG.742.tar.gz/download?use_mirror=netactuate" \
+              "$archives/pandorafms_console-7.0NG.742.tar.gz" "aed9252129e153e60ec421b82d4c7d5e6eadf1b666e2471f38bd84f2cae3e79c"
+          fi
+          if [ ! -s "$archives/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz" ]; then
+            fetch_sourceforge \
+              "https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742_FIX_PERL2020/Tarball/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz/download?use_mirror=netactuate" \
+              "$archives/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz" "e043ce647d2c2137b06f8a2c86bd10d4bf534b0b3269fd320f4a19bd562110fb"
+          fi
 
-          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 30 --max-time 900 \
-            -o pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz \
-            "https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742_FIX_PERL2020/Tarball/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz/download"
-
-          cat > SHA256SUMS <<'SUMS'
+          cat > "$RUNNER_TEMP/pandora-SHA256SUMS.expected" <<'SUMS'
           aed9252129e153e60ec421b82d4c7d5e6eadf1b666e2471f38bd84f2cae3e79c  pandorafms_console-7.0NG.742.tar.gz
-          a988b94ada91586752d0be0207f21b0c633f2676b12a28a4ea7dec55b382571d  pandorafms_server-7.0NG.742.tar.gz
           e043ce647d2c2137b06f8a2c86bd10d4bf534b0b3269fd320f4a19bd562110fb  pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz
           SUMS
+          cmp "$RUNNER_TEMP/pandora-SHA256SUMS.expected" "$archives/SHA256SUMS"
+          (cd "$archives" && sha256sum --check SHA256SUMS)
 
-          sha256sum --check SHA256SUMS
-
-          for package in *.tar.gz; do
-            tar -tzf "$package" > "$package.files.txt"
-            printf '%s  %s bytes  %s entries\n' "$package" "$(stat -c '%s' "$package")" "$(wc -l < "$package.files.txt")"
+          for package in "$archives/pandorafms_console-7.0NG.742.tar.gz" "$archives/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz"; do
+            size="$(stat -c '%s' "$package")"
+            if [ "$size" -ge 100000000 ]; then
+              echo "Archive exceeds GitHub's 100 MB single-file limit: $package ($size bytes)" >&2
+              exit 1
+            fi
+            tar -tzf "$package" > "$RUNNER_TEMP/$(basename "$package").files.txt"
           done
+
+          tar -xOf "$archives/pandorafms_console-7.0NG.742.tar.gz" pandora_console/COPYING > "$licenses/pandora-console-COPYING.txt"
+          tar -xOf "$archives/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz" pandora_server/COPYING > "$licenses/pandora-server-COPYING.txt"
+          grep -Fq 'GNU GENERAL PUBLIC LICENSE' "$licenses/pandora-console-COPYING.txt"
+          grep -Fq 'Version 2' "$licenses/pandora-console-COPYING.txt"
+          grep -Fq 'GNU GENERAL PUBLIC LICENSE' "$licenses/pandora-server-COPYING.txt"
+          grep -Fq 'Version 2' "$licenses/pandora-server-COPYING.txt"
+
+          git -C "$GITHUB_WORKSPACE" config user.name 'github-actions[bot]'
+          git -C "$GITHUB_WORKSPACE" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C "$GITHUB_WORKSPACE" add \
+            labs/pandora/vendor/upstream/pandorafms_console-7.0NG.742.tar.gz \
+            labs/pandora/vendor/upstream/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz \
+            labs/pandora/vendor/licenses/pandora-console-COPYING.txt \
+            labs/pandora/vendor/licenses/pandora-server-COPYING.txt
+          if ! git -C "$GITHUB_WORKSPACE" diff --cached --quiet; then
+            git -C "$GITHUB_WORKSPACE" commit -m "vendor(pandora): pin official 7.0NG.742 packages"
+            git -C "$GITHUB_WORKSPACE" push origin HEAD:refs/heads/lab/htb-pandora
+          else
+            echo 'Vendored Pandora packages and licenses are already present.'
+          fi
 
       - name: Compare package source with the pinned upstream Git commit
         shell: bash
@@ -59,14 +113,12 @@ jobs:
           set -euo pipefail
           work="$RUNNER_TEMP/pandora-official-packages"
           upstream="$GITHUB_WORKSPACE/pandora-upstream"
-          mkdir -p "$work/extracted-console" "$work/extracted-standard" "$work/extracted-fixed"
-          tar -xzf "$work/pandorafms_console-7.0NG.742.tar.gz" -C "$work/extracted-console"
-          tar -xzf "$work/pandorafms_server-7.0NG.742.tar.gz" -C "$work/extracted-standard"
-          tar -xzf "$work/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz" -C "$work/extracted-fixed"
+          archives="$GITHUB_WORKSPACE/labs/pandora/vendor/upstream"
+          mkdir -p "$work/extracted-console" "$work/extracted-fixed" "$work/diffs"
+          tar -xzf "$archives/pandorafms_console-7.0NG.742.tar.gz" -C "$work/extracted-console"
+          tar -xzf "$archives/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz" -C "$work/extracted-fixed"
 
           report="$work/source-comparison.txt"
-          diffs="$work/diffs"
-          mkdir -p "$diffs"
           echo "Pinned upstream commit: $(git -C "$upstream" rev-parse HEAD)" > "$report"
           compare_file() {
             label="$1"
@@ -80,12 +132,11 @@ jobs:
             else
               echo "DIFF $label" | tee -a "$report"
               sha256sum "$package_file" "$git_file" | tee -a "$report"
-              diff -u --label "git/$label" --label "package/$label" "$git_file" "$package_file" > "$diffs/$safe_label.patch" || true
+              diff -u --label "git/$label" --label "package/$label" "$git_file" "$package_file" > "$work/diffs/$safe_label.patch" || true
             fi
           }
 
           console="$work/extracted-console/pandora_console"
-          standard="$work/extracted-standard/pandora_server"
           fixed="$work/extracted-fixed/pandora_server"
           compare_file "Console database schema" "$console/pandoradb.sql" "$upstream/pandora_console/pandoradb.sql"
           compare_file "Console database seed" "$console/pandoradb_data.sql" "$upstream/pandora_console/pandoradb_data.sql"
@@ -102,30 +153,23 @@ jobs:
           compare_file "Server PluginTools.pm FIX_PERL2020" "$fixed/lib/PandoraFMS/PluginTools.pm" "$upstream/pandora_server/lib/PandoraFMS/PluginTools.pm"
           compare_file "Server Tools.pm FIX_PERL2020" "$fixed/lib/PandoraFMS/Tools.pm" "$upstream/pandora_server/lib/PandoraFMS/Tools.pm"
 
-          diff -qr "$standard" "$fixed" > "$work/server-package-diff.txt" || true
-          while IFS= read -r diff_line; do
-            case "$diff_line" in
-              Files*" differ")
-                pair="$(printf '%s\n' "$diff_line" | sed -E 's/^Files (.*) and (.*) differ$/\1 \2/')"
-                read -r left right <<< "$pair"
-                relative="$(basename "$left")"
-                safe_relative="$(printf '%s' "$relative" | tr '/ ' '__')"
-                diff -u --label "standard/$relative" --label "FIX_PERL2020/$relative" "$left" "$right" > "$diffs/server-$safe_relative.patch" || true
-                ;;
-            esac
-          done < "$work/server-package-diff.txt"
-          echo "Server standard vs FIX_PERL2020 changed-file summary:"
-          wc -l "$work/server-package-diff.txt"
+          echo 'Package/source comparison summary:'
           cat "$report"
+
       - name: Upload package verification evidence
         uses: actions/upload-artifact@v4
         with:
           name: pandora-official-package-provenance
           path: |
-            ${{ runner.temp }}/pandora-official-packages/SHA256SUMS
+            labs/pandora/vendor/upstream/SHA256SUMS
+            labs/pandora/vendor/licenses/*.txt
             ${{ runner.temp }}/pandora-official-packages/*.files.txt
             ${{ runner.temp }}/pandora-official-packages/source-comparison.txt
-            ${{ runner.temp }}/pandora-official-packages/server-package-diff.txt
             ${{ runner.temp }}/pandora-official-packages/diffs/*.patch
           if-no-files-found: error
           retention-days: 30
+
+      - name: Dispatch Pandora foundation validation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pandora-foundation.yml --ref lab/htb-pandora

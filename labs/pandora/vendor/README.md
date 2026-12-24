@@ -1,0 +1,28 @@
+# Pandora upstream release archives
+
+This directory contains the **original, unmodified** upstream archives used to build the Pandora Lab. They are committed as source inputs so Docker builds do not depend on SourceForge availability.
+
+| Archive | Upstream release | SHA-256 |
+|---|---|---|
+| `pandorafms_console-7.0NG.742.tar.gz` | Pandora FMS 7.0NG.742, Console build PC191218 | `aed9252129e153e60ec421b82d4c7d5e6eadf1b666e2471f38bd84f2cae3e79c` |
+| `pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz` | Pandora FMS 7.0NG.742_FIX_PERL2020, Server build 200103 | `e043ce647d2c2137b06f8a2c86bd10d4bf534b0b3269fd320f4a19bd562110fb` |
+
+The hashes above are repeated in [SHA256SUMS](upstream/SHA256SUMS) and are checked before extraction by the Docker source stage.
+
+## Upstream locations
+
+- [Console 7.0NG.742](https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742/Tarball/pandorafms_console-7.0NG.742.tar.gz/)
+- [Server 7.0NG.742_FIX_PERL2020](https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742_FIX_PERL2020/Tarball/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz/)
+- Upstream source comparison commit: [2447514c414d873cfa398f27db76f589926b23d7](https://github.com/pandorafms/pandorafms/commit/2447514c414d873cfa398f27db76f589926b23d7)
+
+## Licensing and notices
+
+The historical 7.0NG.742 Community release is identified as GPLv2 on its SourceForge release page. The pinned upstream source tree also carries separate GPL version 2 `COPYING` files for Console and Server. The exact license files extracted from the release archives are kept in the sibling `licenses/` directory.
+
+The archives are kept intact. Preserve all copyright, license, and third-party notices bundled inside them; do not strip or rewrite their contents. This note records the provenance of these specific historical community release packages and does not make a claim about the licensing of later Pandora FMS editions.
+
+## Build policy
+
+- The Docker build consumes only these two archives.
+- The ordinary 7.0NG.742 Server tarball is not vendored because it is comparison-only and is not a build input.
+- SourceForge is used only by the one-time vendor-import workflow when an archive is absent. Once committed, local and CI image builds use the repository copy and perform SHA-256 verification without fetching Pandora packages from upstream.
