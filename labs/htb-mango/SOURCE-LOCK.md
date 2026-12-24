@@ -133,3 +133,10 @@ Reference identity, ports, virtual-host behavior, visible pages, MongoDB 4.0.12 
 - Ubuntu OpenJDK 11 package record: https://lists.ubuntu.com/archives/foundations-bugs/2019-December/403992.html
 - Ubuntu OpenJDK 11.0.4 Bionic package record: https://ubuntu.com/security/notices/USN-4083-1
 - MongoDB 4.0.12 original host transcript: https://ivanitlearning.wordpress.com/2020/11/03/hackthebox-mango/
+
+## Latest CI observations (2026-12-24)
+
+- Mango build #121 (`51570033463`) completed with failure at the 20-minute step timeout. The final Dockerfile RUN step completed successfully; BuildKit then spent 1,146.7 seconds exporting image layers and the timeout wrapper cancelled the build before the image exporter completed. No container was started, so health, HTTP/HTTPS, normal login, NoSQLi and player-path checks were skipped. This is an image-export timeout, not a failing Dockerfile RUN assertion.
+- Workflow run #122 (`51600511201`) failed before creating a job after the image-size diagnostic was added as an inline YAML scalar containing a colon. The diagnostic is now a block scalar.
+- Current workflow commit `c7e98ce4fbafb75e926f46ed8136499bc1d3e2bf` increases the Docker build allowance to 35 minutes and the job allowance to 50 minutes, and records the built image size before starting the target. Mango build #123 (`51600589691`) is queued; no build or runtime pass is claimed.
+- The latest Web curriculum consistency run for this branch's prior catalog changes passed; the newest consistency run for the current workflow commit is still running.
