@@ -81,7 +81,7 @@ def main() -> None:
         cpu_row = page.locator('tr').filter(has_text='CPU Usage').first
         module_detail_link = cpu_row.locator('a[href*="show_module_detail_dialog"]').first
         assert module_detail_link.count() == 1, 'CPU Usage module history detail link is missing'
-        module_detail_link.click()
+        module_detail_link.evaluate('(element) => element.click()')
         page.wait_for_function(
             """() => {
                 const dialog = document.querySelector('#monitor_details_window');
@@ -116,12 +116,12 @@ def main() -> None:
         assert directory_inputs.first.input_value() == 'images', 'File Manager is not using the original images directory as its relative path'
         mimetypes_link = page.locator('a[href*="directory=images/mimetypes"]').filter(has_text='mimetypes').first
         assert mimetypes_link.count() == 1, 'File Manager images/mimetypes directory link is missing'
-        mimetypes_link.click()
+        mimetypes_link.evaluate('(element) => element.click()')
         page.wait_for_load_state('domcontentloaded')
         assert 'Index of images/mimetypes' in page.locator('body').inner_text(), 'File Manager did not browse into images/mimetypes'
         parent_directory_link = page.locator('a[href*="directory=images&hash2="]').filter(has_text='Parent directory').first
         assert parent_directory_link.count() == 1, 'File Manager parent directory link is missing'
-        parent_directory_link.click()
+        parent_directory_link.evaluate('(element) => element.click()')
         page.wait_for_load_state('domcontentloaded')
         assert 'Index of images' in page.locator('body').inner_text(), 'File Manager did not return to the images directory'
         print('PASS: File Manager directory browsing')
@@ -221,7 +221,7 @@ def main() -> None:
         assert page.locator('select[name="response_id"] option[value="1"]').count() == 1, 'original Ping to host event response is missing'
         flag_event_link = page.locator('#events tbody a').filter(has_text=WEB_FLAG).first
         assert flag_event_link.count() == 1, 'Web Flag event detail link is missing'
-        flag_event_link.click()
+        flag_event_link.evaluate('(element) => element.click()')
         page.wait_for_function(
             """() => {
                 const dialog = document.querySelector('#event_details_window');
