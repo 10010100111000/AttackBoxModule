@@ -32,11 +32,11 @@ if [ "$database_ready" != true ] || ! kill -0 "$DB_PID" 2>/dev/null; then
 fi
 
 mariadb --protocol=socket --socket="$DB_SOCKET" -uroot < /opt/web-injection-lab/database/schema.sql
+mariadb --protocol=socket --socket="$DB_SOCKET" -uroot < /opt/web-injection-lab/database/allocator.sql
 product_count="$(mariadb --protocol=socket --socket="$DB_SOCKET" -uroot -Nse 'SELECT COUNT(*) FROM northstar.products')"
 if [ "$product_count" -eq 0 ]; then
     php /usr/local/bin/web-injection-seed-products
 fi
-mariadb --protocol=socket --socket="$DB_SOCKET" -uroot -D northstar -e "INSERT IGNORE INTO product_id_sequence (id) SELECT MAX(id) FROM products HAVING MAX(id) IS NOT NULL"
 mariadb --protocol=socket --socket="$DB_SOCKET" -uroot < /opt/web-injection-lab/database/seed-inventory.sql
 
 mkdir -p "$DATA_DIR/documents" "$UPLOAD_DIR/source" \
