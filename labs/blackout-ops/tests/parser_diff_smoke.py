@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+import os
+import uuid
+import requests
+
+BASE=os.environ.get("TARGET_URL","http://blackout-ops-target:80").rstrip("/")
+session=requests.Session()
+
+def gql(query,variables=None):
+    response=session.post(BASE+"/graphql",json={"query":query,"variables":variables or {}},timeout=15)
+    response.raise_for_status()
+    data=response.json()
+    assert "errors" not in data,data.get("errors")
+    return data["data"]
+
+email="parser-"+uuid.uuid4().hex[:8]+"@blackout.ttp"
+password="Blackout-Ops-2026"
+user=gql(
+    "mutation($email:String!,$password:String!){register(email:$email,password:$password){id email inviteCode verified}}",
+    {"email":email,"password":password}
+)["register"]
+assert user["verified"] is False and len(user["inviteCode"])==8
+
+login=gql(
+    "mutation($email:String!,$password:String!){login(email:$email,password:$password){id verified}}",
+    {"email":email,"password":password}
+)["login"]
+assert login["verified"] is False
+
+verified=gql(
+    "mutation($code:String!){verifyAccount(inviteCode:$code){id verified}}",
+    {"code":user["inviteCode"]}
+)["verifyAccount"]
+assert verified["verified"] is True
+
+def upload(parameters,body):
+    boundary="----BlackoutParser"+uuid.uuid4().hex
+    payload=(
+        f"--{boundary}\r\n"
+        f'Content-Disposition: form-data; name="file"; {parameters}\r\n'
+        "Content-Type: image/png\r\n\r\n"
+    ).encode()+body+f"\r\n--{boundary}--\r\n".encode()
+    return session.post(
+        BASE+"/upload",
+        data=payload,
+        headers={"Content-Type":f"multipart/form-data; boundary={boundary}"},
+        timeout=15
+    )
+
+blocked=upload('filename="blocked.svg"',b"blocked")
+assert blocked.status_code==400,(blocked.status_code,blocked.text)
+
+marker=b"BLACKOUT_MULTIPART_PARSER_PROOF"
+duplicate_name="duplicate-"+uuid.uuid4().hex[:8]+".svg"
+duplicate=upload(f'filename="image.png"; filename="{duplicate_name}"',marker)
+assert duplicate.status_code==200,(duplicate.status_code,duplicate.text)
+duplicate_get=session.get(BASE+"/files/"+duplicate_name,timeout=10)
+assert duplicate_get.status_code==200 and duplicate_get.content==marker
+
+extended_name="extended-"+uuid.uuid4().hex[:8]+".svg"
+extended=upload(f'filename="image.png"; filename*=UTF-8\\'\\'{extended_name}',marker)
+assert extended.status_code==200,(extended.status_code,extended.text)
+extended_get=session.get(BASE+"/files/"+extended_name,timeout=10)
+assert extended_get.status_code==200 and extended_get.content==marker
+
+print("BLACKOUT OPS MULTIPART DIFFERENTIAL SMOKE PASS")
