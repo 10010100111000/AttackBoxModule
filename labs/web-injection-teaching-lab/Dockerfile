@@ -2,6 +2,8 @@
 # PHP 7.4 is intentional for this isolated teaching environment.
 FROM php:7.4.33-apache-bullseye@sha256:18b3497ee7f2099a90b66c23a0bc3d5261b12bab367263e1b40e9b004c39e882
 
+COPY --from=composer:2.2.34@sha256:87195c17567ac3307a7fb1661335176f2da60279e2e7d113e4d6855147b323cf /usr/bin/composer /usr/local/bin/composer
+
 ENV DEBIAN_FRONTEND=noninteractive \
     LAB_DATA_DIR=/var/lib/web-injection-lab \
     LAB_UPLOAD_DIR=/var/lib/web-injection-lab/uploads \
@@ -21,6 +23,12 @@ RUN set -eux; \
 
 COPY config/000-default.conf /etc/apache2/sites-available/web-injection-lab.conf
 COPY config/php.ini /usr/local/etc/php/conf.d/99-web-injection-lab.ini
+COPY composer.json /var/www/html/composer.json
+RUN set -eux; \
+    cd /var/www/html; \
+    COMPOSER_ALLOW_SUPERUSER=1 composer update --no-dev --prefer-dist --no-interaction --no-progress --no-scripts; \
+    rm -f /usr/local/bin/composer; \
+    rm -rf /root/.composer/cache
 COPY app/ /var/www/html/app/
 COPY public/ /var/www/html/public/
 COPY seed/ /opt/web-injection-lab/seed/
