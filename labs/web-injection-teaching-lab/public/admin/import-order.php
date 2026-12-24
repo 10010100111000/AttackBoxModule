@@ -48,6 +48,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'The supplier order is empty.';
     }
 
+    if ($error === '' && $parserMode === 'safe' && preg_match('/<!DOCTYPE\\b/i', $xml)) {
+        $error = 'Restricted XML import does not accept document type declarations.';
+        http_response_code(400);
+    }
+
     if ($error === '') {
         $previousErrorMode = libxml_use_internal_errors(true);
         $document = new DOMDocument('1.0', 'UTF-8');

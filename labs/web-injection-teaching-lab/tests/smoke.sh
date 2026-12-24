@@ -506,6 +506,13 @@ XML
     printf '%s' "$normal_order_response" | grep -Fq 'PO-CI-NORMAL'
     printf '%s' "$normal_order_response" | grep -Fq 'Receiving desk delivery.'
 
+    echo 'Checking normal supplier XML import in restricted mode'
+    safe_normal_response="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
+        --form "xml_file=@$XML_FILE;type=application/xml" \
+        --form 'parser_mode=safe' "$BASE_URL/admin/import-order.php")"
+    printf '%s' "$safe_normal_response" | grep -Fq 'PO-CI-NORMAL'
+    printf '%s' "$safe_normal_response" | grep -Fq 'Receiving desk delivery.'
+
     echo 'Checking XML external entity expansion in the isolated order importer'
     cat > "$XML_FILE" <<'XML'
 <?xml version="1.0" encoding="UTF-8"?>
