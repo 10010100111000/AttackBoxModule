@@ -3,17 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Vajramani Daisley - Software Developer" />
+    <meta name="description" content="Klein&Daisley TopSoft. Software for your mathematical needs." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap" rel="stylesheet" />
     <script src="https://kit.fontawesome.com/fa62c117c7.js" crossorigin="anonymous"></script>
     <link rel="stylesheet" href="styles.css" />
-    <title>Vajramani Daisley</title>
+    <title>Klein&amp;Daisley TopSoft.</title>
   </head>
   <body class="light" id="top">
     <header class="header center">
-      <h3><a href="/" class="link">VD.</a></h3>
+      <h3><a href="/" class="link">K&amp;D</a></h3>
       <nav class="nav center">
         <ul class="nav__list center">
           <li class="nav__list-item"><a class="link link--nav" href="#projects">Projects</a></li>
@@ -28,49 +28,93 @@
         </button>
       </nav>
     </header>
+
     <main>
       <div class="about center">
-        <h1>Hi, I am <span class="about__name">Vajramani Daisley.</span></h1>
-        <h2 class="about__role">Software Developer</h2>
-        <p class="about__desc">I develop software and tools for the Miskatonic University Topology Group.</p>
+        <h1>Klein&amp;Daisley TopSoft.</h1>
+        <h2 class="about__role">Software for your mathematical needs.</h2>
+        <p class="about__desc">
+          We work at the Department of Mathematics at Miskatonic University and develop mathematical software, in addition to our research. We are experienced in software development and have been working on a variety of software projects over the past few years. We are passionate about developing new software to help solve mathematical problems and improve the daily routines of researchers.
+        </p>
         <div class="about__contact center">
-          <a href="mailto:vdaisley@topology.ttp"><span class="btn btn--outline">Contact</span></a>
+          <a href="https://github.com/" aria-label="github" class="link link--icon">
+            <i aria-hidden="true" class="fab fa-github"></i>
+          </a>
+          <a href="https://www.linkedin.com/" aria-label="linkedin" class="link link--icon">
+            <i aria-hidden="true" class="fab fa-linkedin"></i>
+          </a>
         </div>
       </div>
+
       <section id="projects" class="section projects">
         <h2 class="section__title">Projects</h2>
         <div class="projects__grid">
           <div class="project">
+            <h3>LaTeX Equation Generator</h3>
+            <p class="project__description">This web-based solution allows you to generate an image file out of LaTeX code, for simple embedding in websites.</p>
+            <ul class="project__stack">
+              <li class="project__stack-item">LaTeX</li>
+              <li class="project__stack-item">PHP</li>
+            </ul>
+            <a href="http://latex.topology.ttp/equation.php" aria-label="live preview" class="link link--icon">
+              <i aria-hidden="true" class="fas fa-external-link-alt"></i>
+            </a>
+          </div>
+
+          <div class="project">
+            <h3>Coming soon</h3>
+            <p class="project__description">Work in progress, Lorem ipsum etc.</p>
+            <ul class="project__stack">
+              <li class="project__stack-item">TODO</li>
+              <li class="project__stack-item">TBA</li>
+            </ul>
+            <p class="project__description">The next great computer algebra system?</p>
+          </div>
+
+          <div class="project">
             <h3>PHPMyRefDB</h3>
-            <p class="project__description">A web application to manage journal citations, with BibTeX support. Currently in development.</p>
-          </div>
-          <div class="project">
-            <h3>TopoMisk</h3>
-            <p class="project__description">A topology tool suite by L. Klein and V. Daisley. Download link upon request.</p>
-          </div>
-          <div class="project">
-            <h3>PlotoTopo</h3>
-            <p class="project__description">A collection of Gnuplot scripts to aide in visualization of topoligical problems. Legacy, source code upon request.</p>
+            <p class="project__description">Web application and database to keep track of your references. Supports BibTeX import and export.</p>
+            <ul class="project__stack">
+              <li class="project__stack-item">SASS</li>
+              <li class="project__stack-item">TypeScript</li>
+              <li class="project__stack-item">React</li>
+            </ul>
+            <p class="project__description">Currently under development!</p>
           </div>
         </div>
       </section>
+
       <section class="section skills" id="skills">
         <h2 class="section__title">Skills</h2>
         <ul class="skills__list">
-          <li class="skills__list-item btn btn--plain">PHP</li>
+          <li class="skills__list-item btn btn--plain">Python</li>
+          <li class="skills__list-item btn btn--plain">Fortran</li>
           <li class="skills__list-item btn btn--plain">LaTeX</li>
+          <li class="skills__list-item btn btn--plain">HTML</li>
+          <li class="skills__list-item btn btn--plain">JavaScript</li>
+          <li class="skills__list-item btn btn--plain">PHP</li>
           <li class="skills__list-item btn btn--plain">Gnuplot</li>
+          <li class="skills__list-item btn btn--plain">Git</li>
+          <li class="skills__list-item btn btn--plain">GNU Octave</li>
         </ul>
       </section>
+
       <section class="section contact center" id="contact">
         <h2 class="section__title">Contact</h2>
-        <a href="mailto:vdaisley@topology.ttp"><span class="btn btn--outline">vdaisley@topology.ttp</span></a>
+        <a href="mailto:vdaisley@topology.ttp"><span class="btn btn--outline">email me</span></a>
       </section>
     </main>
-    <footer class="footer"><span class="footer__link">Miskatonic University · Topology Group Development</span></footer>
+
+    <footer class="footer">
+      <a href="https://github.com/rjshkhr/cleanfolio-minimal" class="link footer__link">cleanfolio-minimal created by Raj Shekhar</a>
+    </footer>
+
     <div class="scroll-container">
-      <div class="scroll-top"><a aria-label="Scroll up" href="#top"><i aria-hidden="true" class="fas fa-arrow-up"></i></a></div>
+      <div class="scroll-top">
+        <a aria-label="Scroll up" href="#top"><i aria-hidden="true" class="fas fa-arrow-up"></i></a>
+      </div>
     </div>
+
     <script src="./script.js"></script>
   </body>
 </html>
