@@ -152,6 +152,9 @@ curl -fsSL --retry 4 --retry-all-errors --connect-timeout 15 --max-time 120 \
   -o "$ROCKYOU"
 echo "2d001167e20f3a8c27c8eada9dc606b50c15eb3a5dfc3822d41da2234c058956  $ROCKYOU" \
   | sha256sum -c -
+curl -fsSL --retry 4 --retry-all-errors --connect-timeout 15 --max-time 60 \
+  https://raw.githubusercontent.com/danielmiessler/SecLists/d3d6b5508b08e469e2e59560e6251b9f0fbf10f3/LICENSE \
+  -o "$VENDOR/licenses/seclists-LICENSE"
 
 cat >"$VENDOR/NOTICES.txt" <<'EOF'
 CCTV vendor bundle
@@ -169,7 +172,9 @@ review. Its build-time dependency must be replaced with a first-party page or
 a separately licensed template before the Lab can claim a fully offline build.
 
 The RockYou-10 wordlist is test data from the pinned SecLists commit. Its
-content hash is checked independently from the application sources.
+content hash is checked independently from the application sources. SecLists
+is distributed under the MIT License; its license is preserved at
+licenses/seclists-LICENSE.
 EOF
 
 python3 - "$VENDOR/manifest.json" "$ZM_COMMIT" "$ME_COMMIT" "$MOTION_COMMIT" "$MEDIAMTX_COMMIT" <<'PY'
@@ -226,7 +231,9 @@ manifest = {
             "commit": "d3d6b5508b08e469e2e59560e6251b9f0fbf10f3",
             "path": "Passwords/Leaked-Databases/rockyou-10.txt",
             "file": "test-data/rockyou-10.txt",
-            "sha256": "2d001167e20f3a8c27c8eada9dc606b50c15eb3a5dfc3822d41da2234c058956"
+            "sha256": "2d001167e20f3a8c27c8eada9dc606b50c15eb3a5dfc3822d41da2234c058956",
+            "license": "MIT",
+            "license_file": "licenses/seclists-LICENSE"
         }
     },
     "excluded": {
