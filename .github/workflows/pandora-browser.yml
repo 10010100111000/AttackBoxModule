@@ -1,0 +1,71 @@
+name: Pandora Console browser business acceptance
+
+on:
+  push:
+    branches: [lab/htb-pandora]
+    paths:
+      - 'labs/pandora/tests/browser_acceptance.py'
+      - '.github/workflows/pandora-browser.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'labs/pandora/tests/browser_acceptance.py'
+      - '.github/workflows/pandora-browser.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-business:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build Pandora image and start the single-container target
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'docker logs pandora-browser || true; docker rm -f pandora-browser >/dev/null 2>&1 || true' EXIT
+          docker build --pull -t pandora-lab:browser labs/pandora
+          docker run -d --name pandora-browser \
+            --cap-add=SETUID --cap-add=SETGID --cap-add=DAC_READ_SEARCH --cap-add=SYS_NICE \
+            pandora-lab:browser
+          for attempt in $(seq 1 180); do
+            state="$(docker inspect --format '{{.State.Status}}' pandora-browser)"
+            health="$(docker inspect --format '{{.State.Health.Status}}' pandora-browser)"
+            if [ "$health" = healthy ]; then break; fi
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              docker inspect --format '{{json .State.Health}}' pandora-browser || true
+              docker logs pandora-browser || true
+              exit 1
+            fi
+            sleep 2
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' pandora-browser)" = healthy
+          mkdir -p "$RUNNER_TEMP"
+          PANDORA_ADMIN_PASSWORD="$(docker exec pandora-browser cat /etc/pandora/admin-password)"
+          export PANDORA_ADMIN_PASSWORD
+          if ! docker run --rm --init --ipc=host --network container:pandora-browser \
+            -e PANDORA_ADMIN_PASSWORD \
+            -v "$GITHUB_WORKSPACE/labs/pandora/tests:/tests:ro" \
+            -v "$RUNNER_TEMP:/artifacts" \
+            mcr.microsoft.com/playwright/python:v1.50.0-noble \
+            bash -lc "python -m pip install --disable-pip-version-check playwright==1.50.0 && python /tests/browser_acceptance.py"; then
+            unset PANDORA_ADMIN_PASSWORD
+            docker logs pandora-browser || true
+            exit 1
+          fi
+          unset PANDORA_ADMIN_PASSWORD
+
+      - name: Upload Pandora Console browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pandora-console-browser-business
+          path: |
+            ${{ runner.temp }}/pandora-console-acceptance.png
+            ${{ runner.temp }}/pandora-login-diagnostic.png
+          if-no-files-found: ignore
+          retention-days: 30

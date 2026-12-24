@@ -53,6 +53,45 @@ def main() -> None:
         assert 'Pandora FMS Overview' in body, 'randomized administrator login did not reach the Pandora console'
         assert 'logout' in page.content().lower(), 'authenticated navigation/logout control missing'
 
+        def visit_page(path, label, expected):
+            response = page.goto(BASE + path, wait_until='domcontentloaded')
+            assert response is not None and response.status == 200, f'{label} did not return HTTP 200'
+            page.wait_for_timeout(350)
+            body = page.locator('body').inner_text()
+            for value in expected:
+                assert value in body, f'{label} is missing expected content: {value}'
+            print(f'PASS: {label}')
+
+        print('CHECK: tactical view, agent details and module monitoring pages')
+        visit_page('/index.php?sec=estado&sec2=operation/agentes/tactical', 'Tactical view', ['pandora-core'])
+        visit_page('/index.php?sec=estado&sec2=operation/agentes/estado_agente', 'Agent inventory', ['pandora-core', 'edge-router-01', 'db-prod-01'])
+        agent_link = page.locator('a[href*="operation/agentes/ver_agente"][href*="id_agente="]').filter(has_text='pandora-core').first
+        assert agent_link.count() == 1, 'pandora-core detail link is missing from Agent inventory'
+        agent_href = agent_link.get_attribute('href')
+        assert agent_href, 'pandora-core detail link has no destination'
+        detail_response = page.goto(BASE + '/' + agent_href, wait_until='domcontentloaded')
+        assert detail_response is not None and detail_response.status == 200, 'Agent detail page did not return HTTP 200'
+        assert 'pandora-core' in page.locator('body').inner_text(), 'Agent detail page does not identify pandora-core'
+        print('PASS: Agent detail')
+        visit_page('/index.php?sec=view&sec2=operation/agentes/status_monitor', 'Module monitoring inventory', ['CPU Usage', 'Available Memory'])
+        visit_page('/index.php?sec=snmpconsole&sec2=operation/snmpconsole/snmp_view', 'SNMP Console', ['SNMP Traps'])
+        print('CHECK: user and profile management pages')
+        visit_page('/index.php?sec=gusuarios&sec2=godmode/users/user_list&tab=user', 'User management', ['User management', 'admin', 'matt', 'daniel'])
+        visit_page('/index.php?sec=gusuarios&sec2=godmode/users/profile_list&tab=profile', 'Profile management', ['User management', 'Profiles defined on'])
+
+        print('CHECK: original administrator File Manager page and upload form')
+        page.goto(BASE + '/index.php?sec=gsetup&sec2=godmode/setup/file_manager', wait_until='domcontentloaded')
+        file_manager_html = page.content()
+        if 'Upload Files' not in file_manager_html:
+            print('ADMIN FILE MANAGER URL:', page.url)
+            print('ADMIN FILE MANAGER TITLE:', page.title())
+            print('ADMIN FILE MANAGER BODY:', page.locator('body').inner_text()[:6000])
+            print('ADMIN FILE MANAGER HTML:', file_manager_html[:12000])
+            raise AssertionError('real administrator cannot access original File Manager')
+        assert page.locator('input[name="real_directory"]').count() == 1, 'File Manager real directory field missing'
+        assert page.locator('input[name="directory"]').count() == 1, 'File Manager directory field missing'
+        assert page.locator('input[name="real_directory"]').input_value() == '/var/www/pandora/pandora_console/images', 'File Manager is not browsing the original images directory'
+
         page.goto(BASE + '/index.php?sec=gsetup&sec2=godmode/setup/file_manager', wait_until='domcontentloaded')
         file_manager_html = page.content()
         if 'Upload Files' not in file_manager_html:
@@ -150,7 +189,7 @@ def main() -> None:
         page.goto(BASE + '/index.php?sec=reporting&sec2=operation/reporting/reporting_viewer&id=1', wait_until='domcontentloaded')
         assert 'Daily Infrastructure Summary' in page.locator('body').inner_text(), 'normal report inventory did not render'
         page.screenshot(path='/artifacts/pandora-console-acceptance.png', full_page=True)
-        print('PASS: Pandora login, agent inventory, event review and report inventory browser workflows')
+        print('PASS: Pandora login, tactical view, agent detail, module monitoring, SNMP console, user/profile management, File Manager, event review and report inventory browser workflows')
         browser.close()
 
 if __name__ == '__main__':

@@ -9,6 +9,7 @@ on:
       - '!labs/pandora/**/*.md'
       - '!labs/pandora/public/**'
       - '!labs/pandora/tests/public_site_check.py'
+      - '!labs/pandora/tests/browser_acceptance.py'
       - 'catalog/lab-images.json'
   pull_request:
     branches: [main]
@@ -18,6 +19,7 @@ on:
       - '!labs/pandora/**/*.md'
       - '!labs/pandora/public/**'
       - '!labs/pandora/tests/public_site_check.py'
+      - '!labs/pandora/tests/browser_acceptance.py'
       - 'catalog/lab-images.json'
   workflow_dispatch:
 
