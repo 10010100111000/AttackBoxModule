@@ -390,11 +390,26 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 - 测试结束后恢复所有库存种子数量，并验证六条记录均恢复，避免测试污染后续回归。
 - 库存种子依赖商品记录，因此由 `database/seed-inventory.sql` 在商品种子写入后执行；entrypoint 与 reset 流程保持相同顺序，健康检查也验证库存记录数。
 
+### 第五批：销售报表 Error-based SQL Injection
+
+**已实现并通过专属 Docker CI：**
+
+- 销售报表 `/admin/sales-report.php` 捕获 `PDOException`，将数据库诊断信息经过 HTML 转义后显示在管理员页面；这形成真实的数据库错误回显通道，而不是单纯在服务器日志中记录错误。
+- 注入点仍是原有客户邮箱字符串条件。使用 MariaDB `GROUP BY`、`RAND(0)` 与 `CONCAT()` 形成重复分组键，触发 MariaDB 1062 `Duplicate entry` 错误。
+- 重复键错误文本包含被拼接的数据库表达式结果；Smoke Test 断言响应中存在错误码 `1062`、`Duplicate entry` 和当前数据库名 `northstar`。
+- 成功的正常报表仍只返回聚合数量与收入；Boolean-based、Time-based 和 Error-based 三种观测方式都落在同一个真实报表业务流中。
+- 错误消息使用 `lab_e()` 转义，因此这里验证的是数据库错误信息泄露，不是 HTML / JavaScript 注入。
+
+**版本安全取舍：**
+
+- 曾评估 `EXTRACTVALUE()` / `UPDATEXML()` 的 XPath 错误回显，但没有把它们作为本 Lab 的默认向量。
+- MariaDB 问题跟踪 MDEV-40849 记录了 10.11 分支深层 XPath 谓词可能导致服务器崩溃，修复版本为 10.11.19；当前 Lab 固定 10.11.18。为避免教学测试触发整个数据库进程崩溃，不运行深层 XPath 测试，也不把该函数作为默认 Error-based 路径。
+- 本批采用重复键错误机制，并在固定 MariaDB 10.11.18 镜像中通过 Docker Smoke Test 验证。
+
 ### 后续 SQL 场景
 
 | 页面 / 业务功能 | 后续 SQL 知识点 | 状态 |
 |---|---|---|
-| 报表错误回显 | Error-based SQLi；先确认真实错误处理与页面行为 | 待研究 |
 | 其他盲注上下文 | 不同查询结构下的 Boolean / Time-based Blind | 待研究 |
 | 管理员批量操作 | Stacked Queries；只有确认实际驱动支持并可稳定复现后才加入 | 暂不实现 |
 
@@ -474,7 +489,11 @@ SQL 研究必须继续固定 MariaDB 版本、PDO/MySQLi 调用方式、错误�
 - PHP PDO prepare：<https://www.php.net/manual/en/pdo.prepare.php>
 - PortSwigger Blind SQLi：<https://portswigger.net/web-security/sql-injection/blind>
 - PortSwigger UNION Attacks：<https://portswigger.net/web-security/sql-injection/union-attacks>
+- MariaDB RAND()：<https://mariadb.com/docs/server/reference/sql-functions/numeric-functions/rand>
+- MariaDB Error 1062：<https://mariadb.com/docs/server/reference/error-codes/mariadb-error-codes-1000-to-1099/e1062>
+- MariaDB MDEV-40849（EXTRACTVALUE / UPDATEXML 深层 XPath 崩溃）：<https://jira.mariadb.org/browse/MDEV-40849>
+- PHP PDO error handling：<https://www.php.net/manual/en/pdo.error-handling.php>
 
 ---
 
-本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Blind SQLi、支持工单 Second-order SQLi 和库存 UPDATE 场景均已实现并通过专属 Docker CI。2026-12-24 当前代码头为 `121d484`；Docker CI push run `51523326631` 与 PR run `51523336133` 均通过，Workflow Lint run `51523336194` 通过。Build and publish lab images run `51523336207` 已完成：镜像 Build 与容器启动/健康检查通过；PR 事件下 Registry 登录、Publish built image 与 release metadata 步骤被跳过，因此不代表已推送公开镜像。PR #403 仍为 draft/open，尚未合并。下一步研究是否存在真实、可观察且适合当前 MariaDB/PDO 组合的 Error-based SQLi 场景。
+本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Blind SQLi、支持工单 Second-order SQLi、库存 UPDATE 和报表 Error-based SQLi 均已实现并通过专属 Docker CI。2026-12-24 当前 SQL 实现代码提交为 `5a956f4`；Docker CI push run `51526354264` 与 PR run `51526361805` 均通过，Workflow Lint run `51526361810` 通过。Build and publish lab images run `51526361764` 已完成：镜像 Build 与容器启动/健康检查通过；PR 事件下 Registry 登录、Publish built image 与 release metadata 步骤被跳过，因此不代表已推送公开镜像。PR #403 仍为 draft/open，尚未合并。下一步研究其他查询上下文的盲注覆盖，并保持 Stacked Queries 暂不实现。
