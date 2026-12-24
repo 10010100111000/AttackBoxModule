@@ -2370,7 +2370,7 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "07 Jun 2023",
-        "status": "candidate_recorded",
+        "status": "implementation_in_progress",
         "tags": [
           "ffuf",
           "feroxbuster",
@@ -2385,7 +2385,10 @@
           "cyberchef",
           "youtube"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2023/06/07/htb-twomillion.html"
+        "writeup_url": "https://0xdf.gitlab.io/2023/06/07/htb-twomillion.html",
+        "implementation_branch": "feat/htb-twomillion",
+        "selection_note": "Implementation started from the recorded HTB candidate. Public page captures and source fragments are locked in labs/twomillion/source-lock.json. The original private PHP backend was not located; the observed API behavior is being reconstructed. The original CVE-2023-0386 kernel path is not run inside Docker; the Lab uses a disclosed CVE-2023-4911 glibc userspace adaptation for the Root stage.",
+        "implementation_scope": "One Docker target: Nginx/PHP 8.1/MariaDB/OpenSSH; invite/register/login; admin role type bug; VPN command injection; admin credential reuse; container-local glibc Root path."
       },
       {
         "id": "precious",
