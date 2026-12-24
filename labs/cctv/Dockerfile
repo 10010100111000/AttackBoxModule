@@ -26,7 +26,7 @@ RUN --mount=type=bind,source=vendor,target=/tmp/cctv-vendor,ro \
  && chmod 0755 /usr/sbin/policy-rc.d \
  && timeout 900 apt-get update \
  && timeout 900 apt-get install -y --no-install-recommends \
-      apache2 mysql-server supervisor openssh-server tcpdump libcap2-bin \
+      apache2 mysql-server passwd supervisor openssh-server tcpdump libcap2-bin \
       iproute2 net-tools procps util-linux fdisk v4l-utils curl ca-certificates \
       ffmpeg python3 python3-venv python3-reportlab libfreetype6-dev zlib1g-dev libwebp-dev php8.3 php8.3-cli php8.3-mysql php8.3-gd \
       php8.3-apcu php8.3-xml php8.3-curl php8.3-intl php8.3-mbstring php8.3-zip \
@@ -46,6 +46,9 @@ RUN --mount=type=bind,source=vendor,target=/tmp/cctv-vendor,ro \
       libnumber-bytes-human-perl libfile-slurp-perl libdatetime-perl \
       liburi-encode-perl libio-socket-ssl-perl libimage-info-perl \
       libio-interface-perl libmodule-load-conditional-perl libnet-ssleay-perl \
+ && command -v usermod \
+ && getent group mysql \
+ && id www-data \
  && usermod -aG mysql www-data \
  && bash /opt/cctv/scripts/build-components.sh \
  && manual_packages="" \
