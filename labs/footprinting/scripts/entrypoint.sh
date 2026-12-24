@@ -205,6 +205,9 @@ cat > /etc/samba/smb.conf <<'EOF'
    netbios name = NORTHSTAR-FS
    server string = Northstar File Services
    server role = standalone server
+   server min protocol = SMB2_02
+   server max protocol = SMB3_11
+   server signing = auto
    map to guest = Bad User
    restrict anonymous = 0
    usershare allow guests = yes
@@ -218,6 +221,7 @@ cat > /etc/samba/smb.conf <<'EOF'
    read only = yes
    guest ok = yes
 EOF
+testparm -s >/dev/null
 cat > /etc/rsyncd.conf <<'EOF'
 uid = nobody
 gid = nogroup

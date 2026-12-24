@@ -627,7 +627,17 @@ Redis、Memcached、PostgreSQL、LDAP、WebDAV、RADIUS、IRC、Finger、Telnet�
 - `PermitOpen` 拒绝转发至未授权的目标端口；隧道退出后，本地转发监听关闭。
 - 最终日志包含 `FOOTPRINTING_CORE_SERVICE_E2E=PASS`。资源快照约 151.9 MiB / 512 MiB、0.07% CPU、45 PIDs。
 
-此结果证明当前分支的服务实现和 E2E 通过，不代表镜像已发布。后续 FTP 匿名写入拒绝验证另行记录，不混入本次验收范围。
+此结果证明当前分支的服务实现和 E2E 通过，不代表镜像已发布。
+
+### 2026-12-24 后续复验：FTP 匿名写入边界（CI #268）
+
+在原有匿名目录枚举与文件读取之外，增加真实 FTP `STOR` 请求。vsftpd 显式关闭匿名上传、建目录和其他写操作；外部 E2E 确认服务端拒绝上传，且重新枚举后公共目录没有新增文件。CI #268 的目标镜像、攻击端镜像、健康检查和完整服务协议 E2E 全部通过。
+
+### 2026-12-24 后续补强：SMB 方言协商与消息签名策略（CI #269）
+
+SMB 配置显式限定最低方言为 `SMB2_02`、最高方言为 `SMB3_11`，并将 `server signing` 设为 `auto`。该策略保留 Guest 只读共享：SMB2/SMB3 协商中消息签名处于 enabled、not required 状态；SMB1 不再接受。外部 E2E 使用 Nmap 的 `smb-protocols` 与 `smb2-security-mode` NSE 脚本读取真实协商结果，并检查全部预期方言与签名状态。当前代码已提交，CI #269 尚待验收。
+
+参考：[Samba smb.conf 官方文档](https://www.samba.org/samba/docs/current/man-html/smb.conf.5.html)、[Nmap smb-protocols](https://nmap.org/nsedoc/scripts/smb-protocols.html)、[Nmap smb2-security-mode](https://nmap.org/nsedoc/scripts/smb2-security-mode.html)。
 
 ### 验收与发布边界
 
@@ -772,7 +782,7 @@ HTB 官方课程目录仍可作为来源参考；官方目录中存在某章节�
 ### 对其他服务考点深度的初步判断
 
 - **已有较完整行为链**：NFS（Export/挂载/no_root_squash）、DNS（记录/递归/AXFR）、SNMP（OID/extend/SET 边界）、IPMI（Suite/RAKP/FRU）、rsync（模块/凭据/只读边界）、R-Services（信任/交互登录/口令认证）。
-- **仍可补强但优先级低于 SSH**：FTP 增加明确的匿名写入拒绝验证；SMB 增加协议协商/签名策略识别；SMTP 增加开放中继拒绝验证；IMAP/POP3 增加认证与 TLS 能力边界验证。
+- **后续服务补强**：FTP 匿名写入拒绝已由 CI #268 验收；SMB 当前补充协议协商/签名策略识别；SMTP 继续验证开放中继拒绝；IMAP/POP3 后续验证认证与 TLS 能力边界。
 - **考核形式要求**：尽量让学员执行真实枚举、密钥匹配、会话建立、文件读取或访问拒绝；不要把“默认端口是多少”“某个算法叫什么”作为主要完成条件。Quiz 可检查关键概念，Flag 必须来自实际服务行为。
 
 **实现状态（2026-12-24）：**
@@ -785,6 +795,6 @@ HTB 官方课程目录仍可作为来源参考；官方目录中存在某章节�
 - CI #266 曾在 Docker 构建阶段因归档扩展名不一致失败；已修正。
 - **CI #267 已通过**（[GitHub Actions #267](https://github.com/10010100111000/AttackBoxModule/actions/runs/51563249512)）：目标镜像构建、容器启动与健康检查、独立攻击端镜像构建，以及全部 13 项服务的协议级 E2E 均通过。
 - 新增链路实际通过：SMB Guest 公钥线索 → rsync 候选私钥匹配（含诱饵拒绝）→ SSH publickey-only 登录 → Loopback-only MariaDB 本地转发 → 数据库查询与权限边界 → `PermitOpen` 未授权目标拒绝 → 隧道关闭后本地监听清理。
-- CI 资源快照：约 151.9 MiB / 512 MiB、0.07% CPU、45 PIDs；仅代表该次运行观测值。
+- CI #267 资源快照：约 151.9 MiB / 512 MiB、0.07% CPU、45 PIDs；CI #268 资源快照：约 151.7 MiB / 512 MiB、0.08% CPU、44 PIDs。均为单次运行观测值，不作为资源保证。
 
-**验收状态：SSH/MariaDB 扩展已通过协议级 E2E。** Footprinting 镜像仍为 `unpublished`；CI 通过不代表镜像已经发布。
+**验收状态：SSH/MariaDB 扩展与 FTP 匿名写入边界均已通过协议级 E2E。** SMB 方言/签名策略补强已进入实现与验收阶段。Footprinting 镜像仍为 `unpublished`；CI 通过不代表镜像已经发布。

@@ -135,6 +135,25 @@ smb_scan="$(nmap -Pn -n -sV --version-light -p 139,445 "$HOST")"
 grep -Fq "Samba smbd" <<<"$smb_scan"
 echo "PASS SMB: Nmap service/version identification"
 
+smb_negotiation="$(nmap -Pn -n -p 445 --script smb-protocols,smb2-security-mode "$HOST")"
+for dialect in 2.0.2 2.1 3.0 3.0.2 3.1.1; do
+  if ! grep -Fq "$dialect" <<<"$smb_negotiation"; then
+    printf 'SMB server did not negotiate expected dialect %s:\n%s\n' "$dialect" "$smb_negotiation" >&2
+    exit 1
+  fi
+done
+if grep -Fq 'NT LM 0.12 (SMBv1)' <<<"$smb_negotiation"; then
+  printf 'SMB1 is unexpectedly enabled:\n%s\n' "$smb_negotiation" >&2
+  exit 1
+fi
+echo "PASS SMB: SMB2/SMB3 dialect negotiation and SMB1 disabled"
+
+if ! grep -Fq 'Message signing enabled but not required' <<<"$smb_negotiation"; then
+  printf 'SMB2 signing negotiation did not report the expected policy:\n%s\n' "$smb_negotiation" >&2
+  exit 1
+fi
+echo "PASS SMB: message signing enabled but not required"
+
 smb_shares="$(smbclient -N -L "//$HOST" 2>&1)"
 grep -Fq "Northstar File Services" <<<"$smb_shares"
 grep -Fq "public" <<<"$smb_shares"
