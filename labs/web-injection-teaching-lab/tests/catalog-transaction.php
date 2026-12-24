@@ -94,30 +94,45 @@ try {
         }
     }
 
-    // A later edit to the same product repairs a leftover prepared journal before writing.
+    // A later edit repairs a prepared multi-file journal before writing. If one
+    // backup is corrupt, preflight must leave every current file untouched.
     $productRecoveryPath = LAB_UPLOAD_DIR . '/source/catalog-recovery-product-4.bin';
+    $productRecoverySecondPath = LAB_UPLOAD_DIR . '/source/catalog-recovery-product-4-preview.bin';
     $productRecoveryOriginal = 'product-recovery-original-' . bin2hex(random_bytes(4));
+    $productRecoverySecondOriginal = 'product-recovery-second-original-' . bin2hex(random_bytes(4));
     $productRecoveryReplacement = 'product-recovery-replacement-' . bin2hex(random_bytes(4));
+    $productRecoverySecondReplacement = 'product-recovery-second-replacement-' . bin2hex(random_bytes(4));
     file_put_contents($productRecoveryPath, $productRecoveryOriginal);
-    $productRecoveryJournal = lab_prepare_file_operation(4, [$productRecoveryPath]);
+    file_put_contents($productRecoverySecondPath, $productRecoverySecondOriginal);
+    $productRecoveryJournal = lab_prepare_file_operation(
+        4,
+        [$productRecoveryPath, $productRecoverySecondPath]
+    );
     if ($productRecoveryJournal === null) {
         throw new RuntimeException('Unable to prepare the per-product recovery test journal.');
     }
     file_put_contents($productRecoveryPath, $productRecoveryReplacement);
+    file_put_contents($productRecoverySecondPath, $productRecoverySecondReplacement);
     $productRecoveryBackup = $productRecoveryJournal['directory'] . '/' . $productRecoveryJournal['changes'][0]['backup'];
     file_put_contents($productRecoveryBackup, 'corrupted-backup-content');
     if (lab_recover_catalog_file_operations_for_product(4)) {
         throw new RuntimeException('Per-product recovery accepted a corrupted backup file.');
     }
-    if (file_get_contents($productRecoveryPath) !== $productRecoveryReplacement) {
-        throw new RuntimeException('Failed integrity verification modified the current product file.');
+    if (
+        file_get_contents($productRecoveryPath) !== $productRecoveryReplacement
+        || file_get_contents($productRecoverySecondPath) !== $productRecoverySecondReplacement
+    ) {
+        throw new RuntimeException('A failed multi-file recovery modified one of the current product files.');
     }
     file_put_contents($productRecoveryBackup, $productRecoveryOriginal);
     if (!lab_recover_catalog_file_operations_for_product(4)) {
         throw new RuntimeException('A product edit could not recover its pending file journal after backup repair.');
     }
-    if (file_get_contents($productRecoveryPath) !== $productRecoveryOriginal) {
-        throw new RuntimeException('Per-product recovery did not restore the previous image file.');
+    if (
+        file_get_contents($productRecoveryPath) !== $productRecoveryOriginal
+        || file_get_contents($productRecoverySecondPath) !== $productRecoverySecondOriginal
+    ) {
+        throw new RuntimeException('Per-product recovery did not restore every previous image file.');
     }
     $productRecoveryCount = $writer->prepare(
         'SELECT COUNT(*) FROM catalog_file_operations WHERE operation_id = :operation_id'
@@ -127,6 +142,7 @@ try {
         throw new RuntimeException('Per-product recovery left a stale file operation journal.');
     }
     @unlink($productRecoveryPath);
+    @unlink($productRecoverySecondPath);
 
     // Simulate another administrator changing product 2 after this request read product 1.
     $writer->prepare(
