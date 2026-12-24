@@ -19,6 +19,18 @@ echo 'Checking product detail'
 response="$(curl --fail --silent --show-error "$BASE_URL/product.php?id=1")"
 printf '%s' "$response" | grep -Fq 'USB-C Docking Station'
 
+echo 'Checking public product specification download'
+public_spec="$(curl --fail --silent --show-error "$BASE_URL/product-files/public/NS-DOCK-08-spec.txt")"
+printf '%s' "$public_spec" | grep -Fq 'Northstar USB-C Docking Station'
+
+echo 'Checking Location authorization overrides the restrictive Directory rule'
+private_pricing="$(curl --fail --silent --show-error "$BASE_URL/product-files/private/supplier-pricing.txt")"
+printf '%s' "$private_pricing" | grep -Fq 'Negotiated unit cost: USD 41.20'
+
+echo 'Checking product-file directory listing remains disabled'
+private_listing_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$BASE_URL/product-files/private/")"
+test "$private_listing_status" = "403"
+
 echo 'Checking normal supplier stock reverse proxy'
 stock_response="$(curl --fail --silent --show-error "$BASE_URL/supplier-stock/NS-DOCK-08")"
 printf '%s' "$stock_response" | grep -Fq '"sku":"NS-DOCK-08"'

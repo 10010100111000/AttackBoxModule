@@ -6,7 +6,8 @@
     "category": "Accessories",
     "price": 89,
     "description": "A compact docking station for shared workspaces, with display, network and peripheral connectivity.",
-    "image": "/catalog-media/assets/product-placeholder.svg"
+    "image": "/catalog-media/assets/product-placeholder.svg",
+    "spec_file": "/product-files/public/NS-DOCK-08-spec.txt"
   },
   {
     "id": 2,

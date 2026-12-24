@@ -93,6 +93,13 @@ jobs:
           docker exec web-injection-teaching-lab-ci apache2ctl -k graceful
           sleep 1
           curl --fail --silent --show-error "$BASE_URL/catalog-media/assets/product-placeholder.svg" | grep -Fq '<svg'
+          echo 'Checking public product specification remains accessible after the access-control fix'
+          public_spec="$(curl --fail --silent --show-error "$BASE_URL/product-files/public/NS-DOCK-08-spec.txt")"
+          printf '%s' "$public_spec" | grep -Fq 'Northstar USB-C Docking Station'
+          private_spec_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$BASE_URL/product-files/private/supplier-pricing.txt")"
+          test "$private_spec_status" = "403"
+          private_listing_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$BASE_URL/product-files/private/")"
+          test "$private_listing_status" = "403"
           blocked_status="$(curl --path-as-is --silent --show-error --output /dev/null --write-out '%{http_code}' "$BASE_URL/catalog-media//var/www/html/app/private-media/catalog-media-profile.json")"
           test "$blocked_status" = "404"
           fixed_handler_response="$(curl --path-as-is --silent --show-error "$BASE_URL/uploads/previews/2-handler-test.gif%3fhandler.php")"

@@ -22,6 +22,16 @@ for seed_file in /opt/web-injection-lab/seed/documents/*; do
   fi
 done
 
+for seed_file in /opt/web-injection-lab/seed/product-files/public/* /opt/web-injection-lab/seed/product-files/private/*; do
+  [ -f "$seed_file" ] || continue
+  relative_path="${seed_file#/opt/web-injection-lab/seed/product-files/}"
+  target_file="$DATA_DIR/product-files/$relative_path"
+  mkdir -p "$(dirname "$target_file")"
+  if [ ! -e "$target_file" ]; then
+    cp "$seed_file" "$target_file"
+  fi
+done
+
 chown -R www-data:www-data "$DATA_DIR" /var/www/html/public/uploads
 chmod 0750 "$DATA_DIR"
 chmod 0750 "$UPLOAD_DIR" "$UPLOAD_DIR/source"

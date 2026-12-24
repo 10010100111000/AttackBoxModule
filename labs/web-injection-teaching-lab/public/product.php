@@ -28,6 +28,9 @@ lab_render_header($product['name']);
             <a class="btn btn-primary" href="/coupon.php">Apply a promotion</a>
             <a class="btn btn-outline-secondary" href="/">Back to products</a>
             <a class="btn btn-outline-secondary" href="/supplier-stock/<?= rawurlencode($product['sku']) ?>">Check supplier availability</a>
+            <?php if (!empty($product['spec_file'])): ?>
+                <a class="btn btn-outline-secondary" href="<?= lab_e($product['spec_file']) ?>">Download technical specification</a>
+            <?php endif; ?>
         </div>
         <div class="border-top mt-4 pt-3 text-secondary small">
             Product images are resized automatically when a catalog editor uploads a replacement.
