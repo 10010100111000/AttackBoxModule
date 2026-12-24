@@ -29,6 +29,7 @@ RUN set -eux; \
       'deb https://snapshot.ubuntu.com/ubuntu/20230610T000000Z focal-security main restricted universe multiverse' \
       > /etc/apt/sources.list; \
     apt_update 20230610T000000Z; \
+    apt-cache policy apache2 apache2-bin perl libapache2-mod-php7.4 php7.4-cli imagemagick-6.q16 texlive-base texlive-binaries; \
     apt-get install -y --no-install-recommends -o Dir::Etc::sourceparts=- -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
       apache2 \
       libapache2-mod-php \
