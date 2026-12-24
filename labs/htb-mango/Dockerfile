@@ -8,7 +8,7 @@ COPY app/staging/composer.json /var/www/staging/composer.json
 
 # Bootstrap trusted HTTPS before downloading the archived MongoDB packages.
 RUN apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
- && apt-get install -y --no-install-recommends ca-certificates wget \
+ && apt-get install -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -y --no-install-recommends ca-certificates wget \
  && update-ca-certificates \
  && wget -q --timeout=30 --tries=3 -O /tmp/mongodb-org-server.deb https://repo.mongodb.org/apt/ubuntu/dists/bionic/mongodb-org/4.0/multiverse/binary-amd64/mongodb-org-server_4.0.12_amd64.deb \
  && wget -q --timeout=30 --tries=3 -O /tmp/mongodb-org-shell.deb https://repo.mongodb.org/apt/ubuntu/dists/bionic/mongodb-org/4.0/multiverse/binary-amd64/mongodb-org-shell_4.0.12_amd64.deb \
@@ -17,7 +17,7 @@ RUN apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
  && test "$(sha256sum /tmp/mongodb-org-server.deb | cut -d' ' -f1)" = "fc027075f993a4be55c18827c556ff790f82833a45c0a596990ee9101efd9587" \
  && test "$(sha256sum /tmp/mongodb-org-shell.deb | cut -d' ' -f1)" = "305ab2a694e49e828bb9c5e1f547fbe67236ae8f41e1db5847c1209c73c1ca46" \
  && apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
- && apt-get install -y --no-install-recommends \
+ && apt-get install -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -y --no-install-recommends \
       apache2 \
       libapache2-mod-php7.2 \
       php7.2-cli \
