@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-24",
-  "main_snapshot_commit": "7aaed36f9f5b67cdc9197f175e835e81620bf68d",
+  "main_snapshot_commit": "c67d1b3d876027a603cd43f523092b40e55ffb6a",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2103,6 +2103,39 @@
       "e2e_ci_workflow": ".github/workflows/hacknet-player-path.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/49444196065",
       "e2e_ci_commit": "2403813701086821837a8df8c188fe3100a43d80",
+      "e2e_ci_type": "dedicated_lab_full_chain"
+    },
+    {
+      "id": "heal",
+      "path": "labs/heal",
+      "track": "web",
+      "primary_category": "file_read",
+      "secondary_categories": [
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "file_read.path-traversal",
+        "information_disclosure.chain-credential"
+      ],
+      "implemented_skills": [
+        "file_read.path-traversal",
+        "information_disclosure.chain-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51515297560",
+      "note": "Heal 的真实 Web 路径从普通用户注册和简历导出开始：认证后的 Rails 下载处理器存在路径穿越，可读取 SQLite 用户库；恢复出的 bcrypt 凭据复用于 LimeSurvey Authdb 管理员账户，再经真实 PluginManager 安装 MassAction 插件并取得 www-data 执行权限。后续从 LimeSurvey 配置取得的数据库凭据复用于 SSH ron，最后通过 Consul 1.19.2 Agent 服务注册与 root Check.Args 完成 SUID Bash 权限转换。2026-12-24 的完整外部玩家链与桌面 Chromium 正常业务验收 Run #199 通过；测试提交为 c7cf12a3514f7a44b32151e8a7d106d835ae597b。",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04, Nginx, React 18.3.1, Rails 7.1.4, SQLite 3.45.2, LimeSurvey 6.6.4/PHP 8.1, PostgreSQL 14, Consul 1.19.2, OpenSSH",
+        "initial_discovery": "heal.ttp 在线简历编辑器；前端公开资源映射出 api.heal.ttp 与 take-survey.heal.ttp 两个业务主机名。",
+        "key_constraint_or_mechanism": "认证后的 Rails 下载路径穿越读取 SQLite bcrypt 记录；跨应用凭据复用进入 LimeSurvey 管理界面；真实 PluginManager 插件安装触发 PHP 执行；本地 Consul Agent 的服务检查以 root 身份执行。",
+        "attack_path": "简历导出 → Rails 下载路径穿越 → SQLite bcrypt → LimeSurvey 管理员登录 → MassAction 插件 PHP 执行 / Web Flag → 数据库密码复用 → SSH ron / User Flag → Consul service/register Check.Args → SUID Bash -p / Root Flag。",
+        "incremental_learning_value": "同一主机上的简历应用、调查管理和本地维护服务形成真实跨应用身份链；从 Web 文件访问边界与凭据恢复，推进到 SSH 初始访问和 Consul Agent 权限边界。三阶段共用单容器，但各 Challenge 可从全新状态独立起步。",
+        "confidence": "Pinned component baseline and public Heal writeups are recorded in SOURCE-LOCK.md. Full fresh-target player-path E2E #199 and desktop Chromium business acceptance passed on c7cf12a3514f7a44b32151e8a7d106d835ae597b; later branch changes were limited to Challenge prose, source notes and acceptance comments."
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/heal-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51515297560",
+      "e2e_ci_commit": "c7cf12a3514f7a44b32151e8a7d106d835ae597b",
       "e2e_ci_type": "dedicated_lab_full_chain"
     },
     {

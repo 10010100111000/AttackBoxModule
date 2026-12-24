@@ -1,0 +1,154 @@
+name: Heal runtime, business, and full player-path acceptance (Bundler and CRA install checks)
+
+on:
+  push:
+    branches: [main, lab/htb-heal]
+    paths:
+      - labs/heal/Dockerfile
+      - labs/heal/config/**
+      - labs/heal/scripts/**
+      - labs/heal/api/**
+      - labs/heal/frontend/**
+      - labs/heal/flags/**
+      - labs/heal/tests/**
+      - .github/workflows/heal-e2e.yml
+      - .github/workflows/heal-lockfiles.yml
+  pull_request:
+    paths:
+      - labs/heal/**
+      - .github/workflows/heal-e2e.yml
+      - .github/workflows/heal-lockfiles.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: heal-runtime-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Wait for dependency lockfiles
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+              git fetch origin "$GITHUB_REF_NAME"
+              git checkout --detach FETCH_HEAD
+            fi
+            if [ -s labs/heal/api/Gemfile.lock ] && [ -s labs/heal/frontend/package-lock.json ] && [ -s labs/heal/LOCKFILES.sha256 ]; then
+              expected="$(sha256sum labs/heal/api/Gemfile labs/heal/api/Gemfile.lock labs/heal/frontend/package.json labs/heal/frontend/package-lock.json | sha256sum | awk '{print $1}')"
+              actual="$(cat labs/heal/LOCKFILES.sha256)"
+              if [ "$expected" = "$actual" ]; then
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          echo "Heal dependency lockfiles were not generated."
+          exit 1
+
+      - name: Validate release and image inventory
+        run: |
+          python3 scripts/generate_heal_release.py --check
+          python3 scripts/validate_lab_image_catalog.py
+          python3 -m py_compile labs/heal/tests/attack_chain.py labs/heal/tests/browser_acceptance.py labs/heal/tests/service_acceptance.py
+          python3 - <<'PY'
+          from pathlib import Path
+
+          dockerfile = Path("labs/heal/Dockerfile").read_text(encoding="utf-8")
+          survey_config = Path("labs/heal/config/limesurvey.php").read_text(encoding="utf-8")
+          dollar = chr(36)
+          assert r"ron:AdmiDi0_pA\044\044w0rd" in dockerfile, "Dockerfile must seed the exact double-dollar SSH password"
+          assert f"'password' => 'AdmiDi0_pA{dollar * 2}w0rd'" in survey_config, "LimeSurvey DB password must match the original ron SSH password"
+          assert f"password=AdmiDi0_pA{dollar * 2}w0rd" in survey_config, "LimeSurvey DSN password must match the original ron SSH password"
+          PY
+
+      - name: Build the real single-container target
+        run: docker build --pull -f labs/heal/Dockerfile -t heal-lab:e2e labs/heal
+
+      - name: Start one fresh target
+        run: |
+          sudo sh -c 'echo "127.0.0.1 heal.ttp api.heal.ttp take-survey.heal.ttp" >> /etc/hosts'
+          docker run -d --name heal-e2e \
+            --memory=1536m --cpus=2 --pids-limit=512 \
+            -p 127.0.0.1:80:80 -p 127.0.0.1:12222:22 \
+            heal-lab:e2e
+
+      - name: Wait for target health
+        id: target_health
+        run: |
+          for attempt in $(seq 1 60); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' heal-e2e 2>/dev/null || true)"
+            if [ "$status" = "healthy" ]; then exit 0; fi
+            if [ "$status" = "unhealthy" ]; then
+              docker logs heal-e2e
+              exit 1
+            fi
+            sleep 10
+          done
+          docker logs heal-e2e
+          exit 1
+
+      - name: Install attack-side tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y sshpass
+          python3 -m venv /tmp/heal-venv
+          /tmp/heal-venv/bin/pip install requests==2.32.3 bcrypt==4.2.1
+
+      - name: Validate target versions, services, and Flag placement
+        env:
+          HEAL_CONTAINER: heal-e2e
+        run: /tmp/heal-venv/bin/python labs/heal/tests/service_acceptance.py
+
+      - name: Run complete reconnaissance-to-root player path
+        env:
+          HEAL_SSH_PORT: "12222"
+          HEAL_CONTAINER: heal-e2e
+        run: /tmp/heal-venv/bin/python labs/heal/tests/attack_chain.py
+
+      - name: Build desktop Chromium acceptance image
+        id: browser_image
+        if: always() && steps.target_health.outcome == 'success'
+        run: docker build -f labs/heal/tests/Dockerfile.browser -t heal-browser:e2e labs/heal/tests
+
+      - name: Verify ordinary resume-builder and survey workflow
+        if: always() && steps.target_health.outcome == 'success' && steps.browser_image.outcome == 'success'
+        run: |
+          docker run --rm --network host \
+            --add-host=heal.ttp:127.0.0.1 \
+            --add-host=api.heal.ttp:127.0.0.1 \
+            --add-host=take-survey.heal.ttp:127.0.0.1 \
+            -e HEAL_BASE_URL=http://heal.ttp \
+            heal-browser:e2e
+
+      - name: Collect target logs on failure
+        if: failure()
+        run: |
+          docker logs heal-e2e || true
+          echo "=== Bash privilege state ==="
+          docker exec heal-e2e stat -c '%U:%G %a' /bin/bash || true
+          echo "=== LimeSurvey plugin database row ==="
+          docker exec heal-e2e runuser -u postgres -- psql -X -d survey -c "SELECT id, name, active, plugin_type FROM lime_plugins WHERE name='MassAction';" || true
+          echo "=== Uploaded plugin files ==="
+          docker exec heal-e2e find /var/www/limesurvey/upload/plugins -maxdepth 3 -type f -printf '%p\\n' || true
+          echo "=== Upload and temporary directory permissions ==="
+          docker exec heal-e2e stat -c '%A %U:%G %n' /var/www/limesurvey/upload /var/www/limesurvey/upload/plugins /var/www/limesurvey/tmp || true
+          echo "=== PHP and Nginx log files ==="
+          docker exec heal-e2e find /var/log -maxdepth 2 -type f -print || true
+          docker exec heal-e2e sh -lc 'for f in /var/log/php8.1-fpm.log /var/log/nginx/error.log /var/log/nginx/access.log /var/log/syslog; do if [ -f "$f" ]; then echo "=== $f ==="; tail -n 100 "$f"; fi; done' || true
+
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rm -f heal-e2e || true
+          docker image rm heal-browser:e2e heal-lab:e2e || true

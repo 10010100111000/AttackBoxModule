@@ -928,6 +928,17 @@
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
+      "slug": "heal",
+      "path": "labs/heal",
+      "dockerfile": "labs/heal/Dockerfile",
+      "status": "unpublished",
+      "published_image": null,
+      "published_image_immutable_tag": null,
+      "published_image_digest": null,
+      "published_image_version": null,
+      "published_image_history": []
+    },
+    {
       "slug": "health",
       "path": "labs/health",
       "dockerfile": "labs/health/Dockerfile",
