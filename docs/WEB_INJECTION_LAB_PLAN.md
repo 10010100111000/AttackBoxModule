@@ -1,6 +1,6 @@
 # Web Injection Teaching Lab — 漏洞点与页面规划
 
-> 状态：PHP 第一轮与 Apache CVE-2024-38475 / CVE-2024-38474 场景已实现并通过专属 CI；继续研究 Apache 内部重定向与代理场景，再进入 SQL Injection。
+> 状态：PHP 第一轮与 Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 场景已实现并通过专属 CI；下一步研究 mod_proxy 请求走私与常见 Apache 配置错误，再进入 SQL Injection。
 > 开发分支：`feat/web-injection-teaching-lab`
 > 项目性质：自主设计的集中式教学 Lab，不是对某台 HTB / PG / THM 靶机的完整复刻。
 > 当前不设计 Flag、Quiz 或玩家题面；PHP 专题完成后再进入 SQL。
@@ -8,7 +8,7 @@
 ## 1. 项目边界
 
 - 一个 Lab、一个 Linux/amd64 Docker 镜像、一个容器；不使用 Docker Compose，不拆分 Web 与数据库容器。
-- 当前 PHP 基线固定为 PHP 7.4 + Apache。PHP 7.4 是教学兼容性选择，已结束官方支持；Apache 也固定为可复现的 Debian 包版本。镜像仅在隔离教学环境运行，不作为生产服务，不直接暴露公网。Apache 既是 PHP 前面的请求处理层，也是独立攻击面；它的漏洞通过现有商城路由、图片、文档、模板和配置呈现，不拆成第二个靶场。
+- 当前 PHP 基线固定为 PHP 7.4 + Apache。PHP 7.4 是教学兼容性选择，已结束官方支持；Apache 也固定为可复现的 Debian 包版本。镜像仅在隔离教学环境运行，不作为生产服务，不直接暴露公网。Apache 既是 PHP 前面的请求处理层，也是独立攻击面；通过现有商城路由、图片、文档、模板、CGI 和配置呈现，不拆成第二个靶场。
 - 当前 PHP 阶段先运行 Apache + PHP，业务种子数据使用容器外不可直接访问的 JSON 文件；不为了 PHP 实验提前引入数据库服务。进入 SQL 阶段时，再把 MariaDB 加入同一个容器，由容器内进程管理器统一管理；仍然不使用 Docker Compose，也不拆分容器。
 - 前端复用 Tabler 的必要静态组件。页面根据真实业务功能选择，不做完整商城，不要求所有实验共用一个页面模板。
 - 不设 BASE 分类。HTTP 请求、Apache/PHP 执行身份、PHP 类型转换、文件权限、PDO/MySQLi、数据库权限等知识直接放进相关业务页面观察。
@@ -39,14 +39,14 @@
 - 运行环境：PHP 7.4.33 + Apache 2.4 + ImageMagick，单个 Docker 镜像和容器。
 - PHP 阶段数据：使用 `/var/lib/web-injection-lab/` 下的 JSON 种子数据；不启动数据库服务。进入 SQL 阶段时才把 MariaDB 加入同一容器。
 - 现有业务页面：商品目录/详情、优惠码、商品文档预览、帮助中心、商品管理、商品图片上传、邮件模板预览、供应商 XML 导入、员工目录和报表设置导入。
-- 已写入的 PHP 漏洞根因：优惠码松散比较、文档路径穿越、帮助页动态 PHP include、商品图片缩略图目标路径未进行 Shell 转义、Twig SSTI、XXE、XPath Injection、PHP Object Injection；Apache CVE-2024-38475 文件系统路径映射和 CVE-2024-38474 编码问号导致的 Handler 混淆。
-- 图片处理使用真实 ImageMagick CLI；上传源文件路径和目标文件路径采用不同处理方式，目标路径来自上传文件名。缩略图尺寸从应用内部媒体处理配置读取；该文件不在 DocumentRoot 下，并用于 Apache 路径映射场景。商品原图另有预览副本，供管理员查看上传原件；Apache Handler 混淆场景复用该预览路径。页面仍是商品编辑，不新增新闻投稿或网络诊断业务。
+- 已写入的 PHP 漏洞根因：优惠码松散比较、文档路径穿越、帮助页动态 PHP include、商品图片缩略图目标路径未进行 Shell 转义、Twig SSTI、XXE、XPath Injection、PHP Object Injection；Apache CVE-2024-38475 文件系统路径映射、CVE-2024-38474 编码问号 Handler 混淆、CVE-2024-38476 CGI 内部重定向 Handler 混淆。
+- 图片处理使用真实 ImageMagick CLI；上传源文件路径和目标文件路径采用不同处理方式，目标路径来自上传文件名。缩略图尺寸从应用内部媒体处理配置读取；该文件不在 DocumentRoot 下，并用于 Apache 路径映射场景。商品原图另有预览副本，供管理员查看上传原件；同时生成无已知 MIME 扩展名的 `.preview` 供应商预览工件，复用现有商品编辑页和 CGI 预览网关验证 Apache Handler 混淆，不新增独立网站。
 - 邮件模板预览使用 Twig 2.16.7；默认模板通过文件加载器渲染，编辑预览把表单中的模板正文交给 `createTemplate()` 编译，保留 SSTI 的真实数据流。
 - 当前不含 Flag、Quiz、Challenge 题面和 SQL 注入；XXE、XPath、PHP Object Injection 已加入应用并由专属 Smoke Test 覆盖。
 
 ### 第一轮验证结果（2026-12-24）
 
-专属工作流 `Web Injection Teaching Lab` 已完成真实 Docker 构建、容器启动、健康检查和 Smoke Test；当前分支的 push 与 PR 专属工作流均通过。工作流隔离检查与全目录 Action lint 也通过。该结果覆盖当前 PHP 第一轮与 Apache CVE-2024-38475、CVE-2024-38474 场景，不代表 Apache 其他候选或 SQL 专题已经完成。
+专属工作流 `Web Injection Teaching Lab` 已完成真实 Docker 构建、容器启动、健康检查和 Smoke Test；当前分支的 push 与 PR 专属工作流均通过。工作流隔离检查与全目录 Action lint 也通过。该结果覆盖当前 PHP 第一轮与 Apache CVE-2024-38475、CVE-2024-38474、CVE-2024-38476 场景，不代表 mod_proxy 或 SQL 专题已经完成。
 
 PR 镜像矩阵的变更基准已修正为当前 base branch 与真实 PR head SHA；最新计划输出仅选择 `labs/web-injection-teaching-lab`，未再选择 Pilgrimage，`socket-agile-e2e` 保持 skipped。PR 构建只验证镜像，不发布 GHCR 镜像。
 
@@ -60,11 +60,12 @@ Smoke Test 已验证：
 - 管理员登录、商品图片上传、真实缩略图生成。
 - 商品图片处理目标路径中的 Shell 命令替换行为：测试用无副作用的 `whoami` 替换文件名片段，并验证 ImageMagick 实际生成了替换后的输出文件。
 - Apache CVE-2024-38474：原始 GIF 上传预览默认作为静态文件返回；带编码问号的请求通过 RewriteRule 将 PHP Handler 应用到 `.gif` 文件，验证嵌入的无害 PHP 标记被执行；切换到安全 vhost 后该标记不再出现。
+- Apache CVE-2024-38476：商品上传流程生成无 MIME 扩展名的 `.preview` 工件；直接访问时为静态内容。受影响 CGI 网关返回本地 200 重定向，并把请求可控的 renderer Content-Type 传入内部重定向。直接访问受限的 `/server-status?auto` 返回 403；经 CGI 内部重定向到商品预览路径、将 Content-Type 设为 `server-status` 后可调用状态处理器；将其设为 `application/x-httpd-php` 时可执行工件内的无害 PHP 标记。安全 CGI 版本改用 302 客户端重定向并固定 Content-Type，同样请求只返回原始静态内容。
 - Twig 运行时版本检查、默认邮件模板渲染，以及编辑模板中的 `{{ 7 * 7 }}` 表达式求值结果 `49`。
 - XXE：供应商 XML 文件导入能够读取容器内采购资料；XPath Injection：员工目录搜索条件能够改变 XPath 查询结果；PHP Object Injection：旧版报表设置反序列化触发应用 gadget 的文件写入。
 - Apache：正常商品图片通过 rewrite 路由提供；内部媒体 profile 直接访问为 404；易受影响的绝对路径 substitution 能读取 profile；切换到固定目录前缀与文件名白名单规则后，同一请求返回 404。
 
-当前通过的 CI 覆盖 PHP 第一轮路径（包括 Twig、XXE、XPath、PHP Object Injection），以及 Apache CVE-2024-38475 的文件系统映射、CVE-2024-38474 的编码问号 Handler 混淆和各自安全配置对照。CVE-2024-38476 与 mod_proxy 场景仍待研究。
+当前通过的 CI 覆盖 PHP 第一轮路径（包括 Twig、XXE、XPath、PHP Object Injection），以及 Apache CVE-2024-38475 文件系统映射、CVE-2024-38474 编码问号 Handler 混淆、CVE-2024-38476 CGI 内部重定向 Handler 混淆和应用侧安全对照。
 
 
 ### PHP-01 — 优惠码 / 邀请码验证
@@ -257,11 +258,17 @@ Apache 不单独建立网站或容器；它作为现有商城的 HTTP 处理层�
 - 回归测试：CI 上传带有无害 PHP 标记的 GIF；直接预览 URL 只返回静态文件内容，带编码问号的 URL 则触发 PHP Handler 并输出标记。切换安全 vhost（移除 Handler rewrite，预览目录继承 `php_admin_flag engine off`）后，同一请求不再执行标记。
 - 修复边界：Apache 2.4.60 引入 `UnsafeAllow3F` 显式 opt-in 机制；不应在用户可控路径中随意启用。优先重构 URL，避免将编码问号带入 backreference。
 
-### Apache-03 — 内部重定向与 Handler Confusion（候选）
+### Apache-03 — CGI 内部重定向与 Handler Confusion
 
-- 真实案例：CVE-2024-38476。Apache 内部重定向过程中，可能因后端应用输出的响应头而选择可利用的本地 Handler。
-- 业务落点：优先研究现有商品媒体预览或帮助中心是否有真实的 PHP 后端响应头/内部重定向路径；不为了 CVE 增加新的代理容器。
-- 制作门槛：必须复核触发所需的 `AddType` / `SetHandler` / 内部重定向配置，证明是 Apache Handler 选择问题，而不是普通 PHP Header Injection；没有真实数据流就保持候选。
+**状态：已实现并通过专属 CI。**
+
+- 真实案例：CVE-2024-38476，Apache HTTP Server 2.4.0–2.4.59。
+- 业务落点：复用商品图片上传和原图预览；旧供应商标签网关由本地 CGI 脚本生成本地重定向。上传流程额外生成无 MIME 扩展名的 `.preview` 工件，避免目标文件扩展名的 MIME 映射覆盖 CGI 返回的 Content-Type。
+- 漏洞数据流：CGI 输出 `Location: /uploads/previews/<id>-supplier-label.preview` 与请求可控的 `Content-Type`。当状态为 200 且 Location 是本地路径时，`mod_cgi` 调用 `ap_internal_redirect_handler`；该函数把旧请求的 Content-Type 复制到新请求。由于目标扩展名没有 MIME 映射，Content-Type 保留并被用作 Handler。
+- 可观察影响：将 Content-Type 设为 `server-status`，可以从一个不受 `<Location /server-status>` 限制的上传预览 URI 调用状态处理器；直接访问 `/server-status?auto` 仍因 `Require local` 返回 403。将 Content-Type 设为 `application/x-httpd-php`，可执行预览工件内的无害 PHP 标记。
+- 应用侧对照：安全 CGI 版本不接受请求提供的 Content-Type，固定响应类型，并使用 302 客户端重定向，避免 Apache 在同一请求中进行内部 Handler 选择；CI 验证静态文件原始 PHP 源码仍在、执行标记不出现。
+- Apache 平台修复：2.4.60 的 `ap_invoke_handler` 只在 `AP_REQUEST_IS_TRUSTED_CT(r)` 为真时才将 Content-Type 当作 Handler；CGI 响应头经 `ap_set_content_type()` 标记为不可信。当前 CI 在 2.4.54 上复现漏洞并验证应用侧缓解；没有把应用侧缓解冒称为已测试 2.4.60 二进制补丁。
+- 版本范围：Apache 2.4.0–2.4.59；上游修复版本 2.4.60。当前实验固定 Apache Debian 包 2.4.54-1~deb11u1。
 
 ### Apache-04 — mod_proxy 请求走私（后续候选）
 
@@ -358,6 +365,12 @@ SQL 专题进入研究时再固定 MariaDB 版本、PDO/MySQLi 的具体调用�
 ### Apache HTTP Server
 - Apache 2.4 Security Advisories：<https://httpd.apache.org/security/vulnerabilities_24.html>
 - Apache mod_rewrite flags / UnsafePrefixStat / UnsafeAllow3F：<https://httpd.apache.org/docs/current/en/rewrite/flags.html>
+- Apache CVE-2024-38476 advisory：<https://httpd.apache.org/security/vulnerabilities_24.html#CVE-2024-38476>
+- Apache 2.4.59 CGI local redirect：<https://github.com/apache/httpd/blob/2.4.59/modules/generators/mod_cgi.c#L1012-L1038>
+- Apache 2.4.59 internal redirect handler：<https://github.com/apache/httpd/blob/2.4.59/modules/http/http_request.c#L800-L816>
+- Apache 2.4.59 Content-Type handler fallback：<https://github.com/apache/httpd/blob/2.4.59/server/config.c#L389-L443>
+- Apache 2.4.60 trusted Content-Type check：<https://github.com/apache/httpd/blob/2.4.60/server/config.c#L415-L445>
+- Apache 2.4.60 trusted Content-Type API：<https://github.com/apache/httpd/blob/2.4.60/modules/http/http_protocol.c#L1093-L1107>
 - CVE-2024-38475 官方公告：<https://httpd.apache.org/security/vulnerabilities_24.html#CVE-2024-38475>
 - Orange Tsai Confusion Attacks 研究：<https://blog.orange.tw/posts/2024-08-confusion-attacks-en/index.html>
 - Debian CVE-2024-38475 tracker：<https://security-tracker.debian.org/tracker/CVE-2024-38475>
