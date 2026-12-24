@@ -1,6 +1,6 @@
 # Web Injection Teaching Lab — 漏洞点与页面规划
 
-> 状态：PHP 专题进行中；Apache HTTP Server 作为同一应用的第二层攻击面纳入，不另建项目或容器；SQL Injection 在 PHP/Apache 重点场景确认后推进。
+> 状态：PHP 第一轮与 Apache CVE-2024-38475 场景已实现并通过专属 CI；继续补充 Apache Handler/编码场景，再进入 SQL Injection。
 > 开发分支：`feat/web-injection-teaching-lab`
 > 项目性质：自主设计的集中式教学 Lab，不是对某台 HTB / PG / THM 靶机的完整复刻。
 > 当前不设计 Flag、Quiz 或玩家题面；PHP 专题完成后再进入 SQL。
@@ -38,11 +38,11 @@
 
 - 运行环境：PHP 7.4.33 + Apache 2.4 + ImageMagick，单个 Docker 镜像和容器。
 - PHP 阶段数据：使用 `/var/lib/web-injection-lab/` 下的 JSON 种子数据；不启动数据库服务。进入 SQL 阶段时才把 MariaDB 加入同一容器。
-- 现有业务页面：商品目录/详情、优惠码、商品文档预览、帮助中心、商品管理、商品图片上传和邮件模板预览。
-- 已写入的 PHP 漏洞根因：优惠码松散比较、文档路径穿越、帮助页动态 PHP include、商品图片缩略图目标路径未进行 Shell 转义。
-- 图片处理使用真实 ImageMagick CLI；上传源文件路径和目标文件路径采用不同处理方式，目标路径来自上传文件名。页面仍是商品编辑，不新增新闻投稿或网络诊断业务。
+- 现有业务页面：商品目录/详情、优惠码、商品文档预览、帮助中心、商品管理、商品图片上传、邮件模板预览、供应商 XML 导入、员工目录和报表设置导入。
+- 已写入的 PHP 漏洞根因：优惠码松散比较、文档路径穿越、帮助页动态 PHP include、商品图片缩略图目标路径未进行 Shell 转义、Twig SSTI、XXE、XPath Injection、PHP Object Injection；Apache mod_rewrite 文件系统路径映射。
+- 图片处理使用真实 ImageMagick CLI；上传源文件路径和目标文件路径采用不同处理方式，目标路径来自上传文件名。缩略图尺寸从应用内部媒体处理配置读取；该文件不在 DocumentRoot 下，并用于 Apache 路径映射场景。页面仍是商品编辑，不新增新闻投稿或网络诊断业务。
 - 邮件模板预览使用 Twig 2.16.7；默认模板通过文件加载器渲染，编辑预览把表单中的模板正文交给 `createTemplate()` 编译，保留 SSTI 的真实数据流。
-- 当前不含 Flag、Quiz、Challenge 题面和 SQL 注入；XXE、XPath、PHP Object Injection 仍待实现。
+- 当前不含 Flag、Quiz、Challenge 题面和 SQL 注入；XXE、XPath、PHP Object Injection 已加入应用并由专属 Smoke Test 覆盖。
 
 ### 第一轮验证结果（2026-12-24）
 
@@ -59,7 +59,7 @@ Smoke Test 已验证：
 - 商品图片处理目标路径中的 Shell 命令替换行为：测试用无副作用的 `whoami` 替换文件名片段，并验证 ImageMagick 实际生成了替换后的输出文件。
 - Twig 运行时版本检查、默认邮件模板渲染，以及编辑模板中的 `{{ 7 * 7 }}` 表达式求值结果 `49`。
 
-当前通过的 CI 覆盖上述 PHP 第一轮路径。后续需要为 XXE、XPath 和 PHP Object Injection 分别补充版本核验、真实业务实现与独立回归测试。
+当前通过的 CI 覆盖 PHP 第一轮路径（包括 Twig、XXE、XPath、PHP Object Injection）以及 Apache CVE-2024-38475 的易受影响重写映射与安全配置对照。后续 Apache Handler/编码场景仍需逐项研究和单独验收。
 
 
 ### PHP-01 — 优惠码 / 邀请码验证
@@ -231,13 +231,16 @@ Smoke Test 已验证：
 
 Apache 不单独建立网站或容器；它作为现有商城的 HTTP 处理层，与 PHP 应用共享同一入口和业务数据。优先选择能通过商品媒体、文档预览、帮助页和访问控制自然体现的漏洞。
 
-### Apache-01 — mod_rewrite 文件系统路径映射（优先研究）
+### Apache-01 — mod_rewrite 文件系统路径映射
 
-- 真实案例：CVE-2024-38475，Apache HTTP Server 2.4.0–2.4.59。当前镜像实测包版本为 `2.4.54-1~deb11u1`，版本前提满足；具体重写规则和文件访问边界仍需单独实现与回归。
-- 根因：server/vhost context 中 RewriteRule 的 substitution 以 backreference 或变量作为第一个 segment 时，输出转义不正确，可能将请求映射到本来允许 Apache 服务、但没有设计成可直接 URL 访问的文件系统路径。
-- 业务落点：优先复用现有商品媒体/文档路由，不增加“Apache 漏洞测试”页面。目标文件可以是现有的内部媒体元数据或模板文件；必须证明文件目录在 Apache 授权范围内，但不在正常 URL 路由中。
-- 验收：正常商品媒体/文档请求不受影响；只有特定 RewriteRule 路径映射触发越界映射；对照修复规则与 Apache 2.4.60+ 的 `UnsafePrefixStat` 行为。
-- 版本门槛：官方修复版本为 2.4.60；Debian Bullseye 的安全回补版本为 2.4.61-1~deb11u1。不能只看 `apache2 -v` 的 upstream 数字，必须记录 `apache2-bin` 的 Debian package version 并核实是否回补。
+<badge>已实现并通过专属 CI</badge>
+
+- 真实案例：CVE-2024-38475，Apache HTTP Server 2.4.0–2.4.59。当前镜像精确锁定 `apache2-bin=2.4.54-1~deb11u1`。
+- 正常业务：商品占位图片通过 `/catalog-media/assets/product-placeholder.svg` 提供；vhost 先用固定 `/assets/` 映射处理正常图片，再保留旧式通用媒体路径回退。
+- 漏洞配置：server/vhost context 中第二条 RewriteRule 的 substitution 直接使用首段为 backreference 的 `$1`；`MergeSlashes Off` 保留重复斜杠。请求可将绝对文件系统路径作为捕获值，Apache 2.4.54 的 prefix_stat 仅检查首段路径是否存在，可能跳过 DocumentRoot 前缀。
+- 目标文件：`/var/www/html/app/private-media/catalog-media-profile.json`，由商品图片处理流程读取，位于 DocumentRoot 之外；直接 URL 访问为 404，但易受影响的 rewrite 路由可映射到它。
+- 回归测试：正常商品媒体 URL 返回 SVG；直接访问内部 profile 返回 404；易受影响路由返回 profile 内容。随后 CI 在同一容器中切换到固定目录前缀、单文件名白名单的安全 RewriteRule，确认正常图片仍可访问、绝对路径映射返回 404。
+- 版本边界：Apache 上游从 2.4.60 起加入 `UnsafePrefixStat` 前缀检查；Debian Bullseye 的安全回补版本为 2.4.61-1~deb11u1。当前实验固定使用旧包，只用于隔离教学，不用于生产或公网服务。
 
 ### Apache-02 — mod_rewrite 编码与 handler 映射（候选）
 
@@ -271,7 +274,7 @@ Apache 不单独建立网站或容器；它作为现有商城的 HTTP 处理层�
 - 当前基础镜像为固定 digest 的 `php:7.4.33-apache-bullseye`。它发布多年，不能假设其中 Apache 仍是安全版本。
 - 当前 Dockerfile 将 APT 源改为 Bullseye archive 的 main，尚未显式加入 Debian security 源或执行 Apache 安全更新；因此实际 Apache package version 必须从镜像内 `dpkg-query` 读取，不能凭 tag 猜测。
 - 2026-12-24 专属 CI 已实测：`Apache/2.4.54 (Debian)`，`apache2-bin=2.4.54-1~deb11u1`、`apache2-data=2.4.54-1~deb11u1`、`apache2-utils=2.4.54-1~deb11u1`；`mod_rewrite` 已启用。该包版本低于 CVE-2024-38475 的上游修复版本，满足版本前提，但 CVE 是否可利用仍取决于具体 RewriteRule 配置，不能仅凭版本判定漏洞已复现。
-- Dockerfile 与专属 CI 已加入 Apache 版本输出和版本前提检查；该次镜像构建、容器健康检查和现有 PHP Smoke Test 全部通过。
+- Dockerfile 与专属 CI 精确检查 `apache2-bin=2.4.54-1~deb11u1`；2026-12-24 的 Apache 回归通过真实 Docker 构建、容器健康检查、正常媒体请求、内部文件直接访问阻断、易受影响重写映射和安全规则对照。
 - 计划中的 CVE 复现必须显式固定易受影响的 Apache 包版本，并只在隔离 Lab 使用；不得把旧 Apache 镜像作为生产/公网服务。
 - 如果基础镜像的 Apache 已经包含 Debian backport 修复，不能仅凭上游版本号宣称 CVE 可复现；要么采用可核实的未修复包，要么将该点改为配置错误教学，不强行伪造 CVE。
 - 每个 Apache 实验都要同时验证正常路由、受影响路由、修复后配置/版本的对照行为。
@@ -341,6 +344,8 @@ SQL 专题进入研究时再固定 MariaDB 版本、PDO/MySQLi 的具体调用�
 ### Apache HTTP Server
 - Apache 2.4 Security Advisories：<https://httpd.apache.org/security/vulnerabilities_24.html>
 - Apache mod_rewrite flags / UnsafePrefixStat：<https://httpd.apache.org/docs/current/en/rewrite/flags.html>
+- CVE-2024-38475 官方公告：<https://httpd.apache.org/security/vulnerabilities_24.html#CVE-2024-38475>
+- Orange Tsai Confusion Attacks 研究：<https://blog.orange.tw/posts/2024-08-confusion-attacks-en/index.html>
 - Debian CVE-2024-38475 tracker：<https://security-tracker.debian.org/tracker/CVE-2024-38475>
 - Debian CVE-2023-25690 tracker：<https://security-tracker.debian.org/tracker/CVE-2023-25690>
 
@@ -351,4 +356,4 @@ SQL 专题进入研究时再固定 MariaDB 版本、PDO/MySQLi 的具体调用�
 
 ---
 
-本文件是漏洞与页面规划，不代表任何漏洞代码、Docker 镜像或实验已经实现。当前工作顺序固定为 PHP 漏洞研究/页面设计在前，SQL 注入研究/页面设计在后。
+本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮及 Apache CVE-2024-38475 场景已实现并通过专属 CI；Apache 其他候选与 SQL 专题仍按本文件顺序推进。
