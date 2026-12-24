@@ -122,7 +122,7 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 - Browser acceptance passed rejection of product-default admin/pandora and successfully logged in with the root-only randomized administrator password. It then reached the File Manager page.
 - The browser test failed at its File Manager assertion because it searched body.inner_text() for Upload Files. The original File Manager places its upload dialog in CSS-hidden DOM; inner_text() omits that hidden text. This is an observation/assertion bug, not evidence that the administrator was denied access.
 - The test now checks the raw DOM HTML and prints URL/title/body/HTML on failure. Its upload-form selector accepts either upstream field name (upload_file_or_zip or upload_file), and upload submission waits for navigation. Commit: e022361ee7a2f8617cd8f777db718bb0e5597507.
-- CI #195 passed the corrected DOM assertion, forged admin Session, original File Manager PHP upload and Matt UID execution. The remaining task is to independently establish Matt SSH -> User -> Root from this second Web entry path.
+- CI #195 passed the corrected DOM assertion, forged admin Session, original File Manager PHP upload and Matt UID execution. A second independent File Manager -> Matt SSH -> User -> Root branch has now been committed; CI #197 is validating it.
 
 ### CI #193 result
 
@@ -130,7 +130,7 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 - Foundation smoke passed: service tree, public/internal VHosts, Console/database, SNMP, Daniel SSH, loopback VHost, mpm-itk, NoNewPrivs/Seccomp, normal Matt SSH and SUID helper.
 - The non-admin Matt route passed again end-to-end: SQLi Matt Session -> File Manager PM denial -> CVE-2020-13851 Events RCE -> Matt Web execution -> ordinary SSH -> User Flag -> SUID PATH -> Root UID 0 -> Root Flag.
 - Browser acceptance failed before submitting the default credentials. Playwright's real mouse click on the login submit control timed out after 30 seconds because the animated element never became stable. The log does not show that default credentials were accepted, and randomized admin login / SQLi admin forgery / File Manager upload were not reached.
-- The two animation-sensitive submit clicks have been replaced with form.requestSubmit(button) wrapped in expect_navigation. Commit: da7bfa84e0b448eb11aeb5a8e6a19b696f593d5e. CI #194 confirmed the form submission correction, rejected the default password and logged in with the random administrator secret; it then hit an incorrect hidden-DOM File Manager assertion. CI #195 validates the raw HTML check and upload.
+- The two animation-sensitive submit clicks were replaced with form.requestSubmit(button) wrapped in expect_navigation. Commit: da7bfa84e0b448eb11aeb5a8e6a19b696f593d5e. CI #194 confirmed the form submission correction, rejected the default password and logged in with the random administrator secret; it then hit an incorrect hidden-DOM File Manager assertion. CI #195 subsequently passed raw HTML detection and PHP upload.
 - Conclusion: the download strategy and Matt Events route are proven again; administrator File Manager route remains unverified.
 
 ### CI #192 result
@@ -150,13 +150,13 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 - attack_chain_e2e.sh now exercises the non-admin Matt path first: it asserts Matt is denied the administrator-only File Manager, uses Matt's Events Write permission for CVE-2020-13851, establishes a normal Matt SSH session, reads User Flag, and captures Root Flag from the SUID PATH-hijack output instead of Docker-side temporary files.
 - browser_acceptance.py now separately tests the admin path: product default admin/pandora must fail; the random root-only administrator secret must log in; the original CVE-2021-32099 session SQLi must forge a second administrator session; the original File Manager form uploads a harmless PHP marker file and the browser verifies execution as Matt.
 - The upload test keeps a .php filename while declaring the multipart MIME type as image/png, matching the vulnerable upload handler's client-provided MIME check. The PHP marker only prints a fixed marker and UID; it does not spawn a shell or execute an OS command.
-- The Matt Events route is validated in CI #191 attempt 2 and #193. The administrator browser route passed default-credential rejection and randomized login in CI #194, but File Manager DOM detection and upload remain pending CI #195.
+- The Matt Events route is validated in CI #191 attempt 2, #193 and #195. The administrator browser route passed default-credential rejection, randomized login, forged admin Session and File Manager PHP execution as Matt in CI #195; its independent SSH/User/Root continuation is pending CI #197.
 
 ### Latest CI status
 
 - CI #191 attempt 2 built the image and passed foundation smoke. Its Matt non-admin route passed end-to-end: Session -> File Manager ACL denial -> CVE-2020-13851 Events RCE -> Matt SSH -> User Flag -> SUID PATH -> Root Flag.
 - CI #191 browser acceptance stopped at an over-broad logout assertion; CI #193 passed that point after the assertion was narrowed, but then timed out trying to click the login button because its CSS animation kept the element unstable. No evidence shows default credentials were accepted. The submit action is now performed with form.requestSubmit(button); CI #194 will test the rest of the admin route.
 - CI #192 did not build the image: SourceForge interrupted the Console tarball transfer with curl exit 18. This is external artifact transport, not an application or attack-chain failure.
-- Dockerfile now pins a preferred SourceForge mirror, resumes interrupted transfers with curl `--continue-at -`, and validates the expected SHA-256 on every completed download. CI #193 verified the download change; CI #194 passed the animation-safe form submission; CI #195 validates the File Manager DOM/upload correction.
+- Dockerfile now pins a preferred SourceForge mirror, resumes interrupted transfers with curl `--continue-at -`, and validates the expected SHA-256 on every completed download. CI #193 and #195 verified the download change; CI #194 passed the animation-safe form submission; CI #195 passed the File Manager DOM/upload correction. CI #197 validates the independent File Manager-to-Root branch.
 - CVE-2020-13851 remains a valid supported route alongside the original administrator Session + File Manager path. Do not collapse one into the other.
 - The Root Flag is now asserted from the PATH-hijacked SUID helper's normal Matt SSH output, not read using `docker exec`.
