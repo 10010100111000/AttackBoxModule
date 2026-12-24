@@ -100,6 +100,12 @@ union_response="$(curl --fail --silent --show-error --get --data-urlencode "id=$
 printf '%s' "$union_response" | grep -Fq 'SQL Union Item'
 printf '%s' "$union_response" | grep -Fq 'UNION_INJECTION_CONFIRMED'
 
+echo 'Checking catalog UNION injection cannot read admin-only image metadata'
+hidden_union_payload="0 UNION SELECT 999, 'Hidden Field Probe', 'NS-HIDDEN-01', 'Security', 1.00, (SELECT original_image FROM products LIMIT 1), '/assets/product-placeholder.svg', NULL -- -"
+hidden_union_status="$(curl --silent --show-error --output "$INJECTION_BODY" --write-out '%{http_code}' \
+    --get --data-urlencode "id=$hidden_union_payload" "$BASE_URL/product.php")"
+test "$hidden_union_status" = "500"
+
 echo 'Checking Boolean-based blind SQL injection in numeric product detail'
 true_id_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
     --get --data-urlencode 'id=1 AND 1=1' "$BASE_URL/product.php")"
@@ -156,6 +162,14 @@ order_lookup_bypass="$(curl --fail --silent --show-error --get \
     "$BASE_URL/track-order.php")"
 printf '%s' "$order_lookup_bypass" | grep -Fq 'NS-ORD-2026-1042'
 printf '%s' "$order_lookup_bypass" | grep -Fq 'Taylor Reed'
+
+echo 'Checking guest order SQLi cannot read customer password verifiers'
+order_secret_payload="' OR (SELECT password_md5 FROM customer_accounts LIMIT 1) IS NOT NULL -- -"
+order_secret_status="$(curl --silent --show-error --output "$INJECTION_BODY" --write-out '%{http_code}' --get \
+    --data-urlencode 'order=NS-ORD-2026-9999' \
+    --data-urlencode "email=$order_secret_payload" \
+    "$BASE_URL/track-order.php")"
+test "$order_secret_status" = "500"
 
 echo 'Checking public product specification download'
 public_spec="$(curl --fail --silent --show-error "$BASE_URL/product-files/public/NS-DOCK-08-spec.txt")"
@@ -255,6 +269,13 @@ if [ -n "${SMOKE_IMAGE:-}" ]; then
         "$BASE_URL/admin/sales-report.php")"
     awk -v elapsed="$delayed_seconds" 'BEGIN { if (elapsed < 0.8) exit 1 }'
 
+    echo 'Checking sales report SQLi cannot read customer password verifiers'
+    report_secret_payload="nobody@example.test' OR (SELECT password_md5 FROM customer_accounts LIMIT 1) IS NOT NULL -- -"
+    report_secret="$(curl --fail --silent --show-error --get --cookie "$COOKIE_JAR" \
+        --data-urlencode "email=$report_secret_payload" "$BASE_URL/admin/sales-report.php")"
+    printf '%s' "$report_secret" | grep -Fq '1143'
+    printf '%s' "$report_secret" | grep -Fq 'SELECT command denied'
+
     echo 'Checking support request is stored before the second-order query'
     support_payload="unknown@example.test' OR '1'='1"
     support_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
@@ -285,6 +306,19 @@ if [ -n "${SMOKE_IMAGE:-}" ]; then
     printf '%s' "$closed_queue" | grep -Fq 'Request closed.'
     printf '%s' "$closed_queue" | grep -Fq '>closed</span>'
 
+    echo 'Checking second-order support SQLi cannot read customer password verifiers'
+    support_secret_payload="unknown@example.test' OR (SELECT password_md5 FROM customer_accounts LIMIT 1) IS NOT NULL -- -"
+    support_secret_submit_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+        --data-urlencode "email=$support_secret_payload" \
+        --data-urlencode 'order_number=' \
+        --data-urlencode 'subject=Column permission probe' \
+        --data-urlencode 'message=Verify that staff review cannot read password verifiers.' \
+        "$BASE_URL/support.php")"
+    test "$support_secret_submit_status" = "302"
+    support_secret_queue_status="$(curl --silent --show-error --output "$INJECTION_BODY" --write-out '%{http_code}' \
+        --cookie "$COOKIE_JAR" "$BASE_URL/admin/support-queue.php")"
+    test "$support_secret_queue_status" = "500"
+
     echo 'Checking normal inventory adjustment UPDATE'
     normal_inventory="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" \
         --data-urlencode 'sku=NS-DOCK-08' \
@@ -308,6 +342,23 @@ if [ -n "${SMOKE_IMAGE:-}" ]; then
         "$BASE_URL/admin/inventory-adjustment.php")"
     printf '%s' "$target_inventory" | grep -Fq '6 inventory rows updated'
     printf '%s' "$target_inventory" | grep -Fq 'Compact UPS'
+
+    echo 'Checking inventory UPDATE injection cannot modify reorder policy'
+    inventory_before="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse "SELECT CONCAT(quantity, ':', reorder_point) FROM northstar.inventory WHERE product_id = 1")"
+    reorder_write_probe="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" \
+        --data-urlencode 'sku=NS-DOCK-08' \
+        --data-urlencode 'quantity=10, i.reorder_point = 999' \
+        "$BASE_URL/admin/inventory-adjustment.php")"
+    printf '%s' "$reorder_write_probe" | grep -Fq 'could not be completed'
+
+    echo 'Checking inventory UPDATE injection cannot read product pricing'
+    price_read_probe="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" \
+        --data-urlencode 'sku=NS-DOCK-08' \
+        --data-urlencode 'quantity=IF((SELECT price FROM products WHERE id = 1) > 0, 88, 0)' \
+        "$BASE_URL/admin/inventory-adjustment.php")"
+    printf '%s' "$price_read_probe" | grep -Fq 'could not be completed'
+    inventory_after="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse "SELECT CONCAT(quantity, ':', reorder_point) FROM northstar.inventory WHERE product_id = 1")"
+    test "$inventory_after" = "$inventory_before"
 
     echo 'Restoring seeded inventory quantities after UPDATE injection tests'
     docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -D northstar -e "UPDATE inventory SET quantity = CASE product_id WHEN 1 THEN 17 WHEN 2 THEN 12 WHEN 3 THEN 8 WHEN 4 THEN 23 WHEN 5 THEN 45 WHEN 6 THEN 6 END, last_counted_at = NULL"
