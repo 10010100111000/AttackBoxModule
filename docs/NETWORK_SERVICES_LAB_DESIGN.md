@@ -580,7 +580,7 @@ RSH 不单独计为 HTB 课程 Section；它是 Linux Remote Management 章节�
 | MSSQL | 无 | 未实现；官方 Linux 版最低 2 GB RAM / 2 CPU / 6 GB 磁盘，当前 512 MB Debian 镜像不适合直接集成；需评估独立镜像或调整资源与基础镜像 |
 | Oracle TNS | 无 | 未实现 |
 | IPMI | OpenIPMI 2.0.33 `ipmi_sim` + RMCP+ 兼容补丁 | 已实现，CI #258 协议级 E2E 全部通过 |
-| Linux Remote Management | OpenSSH、RSH、rsync | SSH/RSH/rsync 已验收；R-Services 目前只配置 RSH（514/tcp），rlogin（513/tcp）和 rexec（512/tcp）尚未接入 |
+| Linux Remote Management | OpenSSH、RSH、Rlogin、Rexec、rsync | SSH/RSH/rsync 已验收；Rlogin/Rexec 已接入真实 netkit-rsh 服务端与 inetd，CI #260 协议验收待完成 |
 | Windows Remote Management | 无 | 按用户要求排除 |
 | TFTP/SFTP | TFTP；SFTP 由 OpenSSH 子系统提供 | 由 Attacking Common Services 补充覆盖 |
 | Domain Information / Cloud Resources / Staff | 无对应网络服务容器 | 应作为独立侦察课程或练习，不塞入服务镜像 |
@@ -688,10 +688,12 @@ CI 目标容器启动并健康后、攻击端 E2E 开始前的资源快照：内
 参考：[OpenIPMI](https://github.com/cminyard/openipmi)、[Debian Bookworm openipmi 文件清单](https://packages.debian.org/bookworm/amd64/openipmi/filelist)、[zipmi](https://github.com/zenfish/zipmi)。
 
 
-## 38. Linux R-Services 覆盖缺口（2026-12-24）
+## 38. Linux R-Services 扩展实现（2026-12-24）
 
-当前靶机安装 Debian Bookworm 的 `rsh-redone-server`，该实现提供 `rshd` 与 `rlogind`；但 `labs/footprinting/config/inetd.conf` 只注册 `shell`（RSH，TCP/514），因此实际对外只有 RSH，不能把当前状态描述为完整 R-Services 覆盖。Debian 的传统 `rsh-server` 包则提供 `rexecd`、`rlogind` 和 `rshd`，可作为真实组件候选。
+原实现只安装 `rsh-redone-server` 并在 inetd 中注册 RSH（TCP/514），因此当时只有 RSH 实际对外。当前分支已改用 Debian Bookworm 的真实 `rsh-server`（netkit-rsh）组件，提供 `rexecd`、`rlogind` 和 `rshd`；`inetd.conf` 分别注册 Rexec（TCP/512）、Rlogin（TCP/513）和 RSH（TCP/514）。
 
-当前验收只覆盖 RSH 的 `.rhosts` 信任关系和远程命令执行。下一步应基于真实服务组件补充并分别验证 Rlogin（TCP/513）的交互式登录行为、Rexec（TCP/512）的用户名/口令认证行为，再决定是否需要独立 Challenge；不能只开端口或把 RSH 结果当作三个协议都已完成。
+本次 E2E 增加三项协议验收：确认三个 TCP 端口可达；使用 Rlogin 通过主机信任配置建立交互式登录并读取备份记录；向 Rexec 提交错误口令，确认密码认证不会被绕过。RSH 原有的 `.rhosts` 信任与远程命令执行验收保持不变。Rexec 使用原始协议格式的测试客户端，不以静态响应替代真实服务。
+
+**状态：实现已提交（`7688b59c`），CI #260 正在执行；在协议 E2E 通过前不计为完整 R-Services。**
 
 参考：[Debian rsh-redone-server](https://packages.debian.org/bookworm/rsh-redone-server)、[Debian rsh-server](https://packages.debian.org/bookworm/rsh-server)。
