@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="980" viewBox="0 0 1800 980" role="img" aria-labelledby="title desc">
+  <title id="title">Kerberos PAC signatures and domain-side validation</title>
+  <desc id="desc">A KDC creates four distinct signatures: Ticket Signature with the krbtgt key over the ticket without PAC; Extended KDC Signature with the krbtgt key over the PAC; Server Signature with the service account key over the PAC; and KDC Signature with the krbtgt key as a countersignature of the server signature. The service can verify the server signature locally with its service key. When PAC validation is required, the server operating system uses Netlogon to ask the domain controller and KDC to validate the PAC. Validation may be skipped when the service has SeTcbPrivilege, often in LocalSystem services, or runs under Task Scheduler; it is optional for self-contained applications.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#49627D"/></marker>
+    <style>
+      .bg{fill:#F7F9FC}.title{font:700 34px 'Microsoft YaHei',sans-serif;fill:#172B45}.sub{font:500 17px 'Microsoft YaHei',sans-serif;fill:#52677E}
+      .head{font:700 20px 'Microsoft YaHei',sans-serif;fill:#17324D}.body{font:500 16px 'Microsoft YaHei',sans-serif;fill:#30465E}.small{font:500 14px 'Microsoft YaHei',sans-serif;fill:#52677E}
+      .line{fill:#FFFFFF;stroke:#9FB2C7;stroke-width:2}.blue{fill:#EAF3FF;stroke:#6E9ACB;stroke-width:2}.teal{fill:#E8F6F3;stroke:#6BA99C;stroke-width:2}.amber{fill:#FFF4DF;stroke:#D2A34E;stroke-width:2}.purple{fill:#F1EDFF;stroke:#9788C7;stroke-width:2}.green{fill:#EAF6EA;stroke:#78A978;stroke-width:2}.red{fill:#FFF0EE;stroke:#D58C82;stroke-width:2}
+      .arrow{fill:none;stroke:#49627D;stroke-width:3;marker-end:url(#arrow)}.dash{fill:none;stroke:#8396AA;stroke-width:2.5;stroke-dasharray:9 7}
+    </style>
+  </defs>
+  <rect class="bg" width="1800" height="980"/>
+  <text class="title" x="55" y="58">Kerberos PAC：四种签名与两条验证路径</text>
+  <text class="sub" x="55" y="92">Server Signature 可用服务密钥本地验证；krbtgt 签名需要 KDC 密钥，必要时通过 Netlogon 请求域端验证。</text>
+
+  <text class="head" x="55" y="150">1. KDC 生成签名：覆盖范围和密钥各不相同</text>
+  <rect class="blue" x="55" y="180" width="400" height="135"/>
+  <text class="head" x="80" y="220">Ticket Signature · 0x10</text>
+  <text class="body" x="80" y="260">krbtgt key</text>
+  <text class="small" x="80" y="290">最终 EncTicketPart，不含 PAC</text>
+
+  <rect class="purple" x="500" y="180" width="400" height="135"/>
+  <text class="head" x="525" y="220">Extended KDC Signature · 0x13</text>
+  <text class="body" x="525" y="260">krbtgt key</text>
+  <text class="small" x="525" y="290">整个 PAC 的 keyed hash</text>
+
+  <rect class="teal" x="945" y="180" width="400" height="135"/>
+  <text class="head" x="970" y="220">Server Signature · 0x06</text>
+  <text class="body" x="970" y="260">KDC 与服务共享的长期密钥</text>
+  <text class="small" x="970" y="290">整个 PAC；服务可本地验证</text>
+
+  <rect class="amber" x="1390" y="180" width="355" height="135"/>
+  <text class="head" x="1415" y="220">KDC Signature · 0x07</text>
+  <text class="body" x="1415" y="260">krbtgt key</text>
+  <text class="small" x="1415" y="290">对 Server Signature 做 countersignature</text>
+
+  <path class="arrow" d="M455 247 H500"/>
+  <path class="arrow" d="M900 247 H945"/>
+  <path class="arrow" d="M1345 247 H1390"/>
+  <text class="small" x="55" y="355">生成顺序：Ticket Signature → Extended KDC Signature → Server Signature → KDC Signature</text>
+
+  <text class="head" x="55" y="425">2. 服务收到 AP-REQ 后的验证路径</text>
+  <rect class="line" x="55" y="455" width="350" height="135"/>
+  <text class="head" x="80" y="495">目标服务</text>
+  <text class="body" x="80" y="535">使用服务密钥解密 Ticket</text>
+  <text class="small" x="80" y="565">取得 PAC 与服务会话密钥</text>
+
+  <rect class="teal" x="500" y="455" width="420" height="135"/>
+  <text class="head" x="525" y="495">本地 Server Signature 检查</text>
+  <text class="body" x="525" y="535">用服务密钥重新计算并比较</text>
+  <text class="small" x="525" y="565">只证明 PAC 与服务密钥匹配</text>
+  <path class="arrow" d="M405 522 H500"/>
+
+  <rect class="amber" x="1015" y="455" width="350" height="135"/>
+  <text class="head" x="1040" y="495">Windows OS / Netlogon</text>
+  <text class="body" x="1040" y="535">Network Ticket Logon</text>
+  <text class="small" x="1040" y="565">将 PAC 验证请求转交 DC</text>
+  <path class="arrow" d="M920 522 H1015"/>
+
+  <rect class="purple" x="1460" y="455" width="285" height="135"/>
+  <text class="head" x="1485" y="495">域控制器 KDC</text>
+  <text class="body" x="1485" y="535">验证 krbtgt 签名</text>
+  <text class="small" x="1485" y="565">返回验证结果与身份信息</text>
+  <path class="arrow" d="M1365 522 H1460"/>
+
+  <path class="dash" d="M1630 590 V650 H700 V590"/>
+  <text class="small" x="930" y="640">验证结果返回服务操作系统</text>
+
+  <text class="head" x="55" y="715">3. PAC Validation 的适用条件</text>
+  <rect class="green" x="55" y="745" width="520" height="150"/>
+  <text class="head" x="80" y="785">需要域端 PAC 验证</text>
+  <text class="body" x="80" y="825">Windows OS 通过 Netlogon 请求 DC</text>
+  <text class="small" x="80" y="860">验证 KDC 签名链后再使用授权数据</text>
+
+  <rect class="red" x="640" y="745" width="520" height="150"/>
+  <text class="head" x="665" y="785">常见跳过条件</text>
+  <text class="body" x="665" y="825">服务拥有 SeTcbPrivilege；或由 Task Scheduler 运行</text>
+  <text class="small" x="665" y="860">SYSTEM 服务通常拥有 TCB，但判断条件是权限和执行路径</text>
+
+  <rect class="blue" x="1225" y="745" width="520" height="150"/>
+  <text class="head" x="1250" y="785">应用自身的适用范围</text>
+  <text class="body" x="1250" y="825">处理 PAC 并向其他服务传递授权数据的应用适用</text>
+  <text class="small" x="1250" y="860">自包含应用可以不执行该域端验证</text>
+
+  <text class="small" x="55" y="940">关键：服务密钥可以验证 Server Signature，但不能生成或验证 krbtgt 签名；PAC 验证不是资源授权，资源仍需独立执行访问检查。</text>
+</svg>

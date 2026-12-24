@@ -6162,13 +6162,19 @@ Kerberos 服务认证完成后，服务器得到的是一个与远端客户端�
 *补充示意图：服务主令牌、AP-REQ 客户端令牌与可用于后续网络认证的委派凭据处于不同的身份和凭据层次。*
 
 
-银票与 Kerberoasting
+#### Silver Ticket 与 PAC 验证
 
-银票是一种比金票更受限的伪造票据类型，但可能更容易获取。此攻击使用服务的共享加密密钥（而非 krbtgt 密钥）来为服务伪造票据，而无需向域控制器请求。票据的内容（包括 PAC）可以模拟任何域用户，包括特权用户。请注意，这种 PAC 修改仅在服务器不通过 KDC 验证 PAC 时才有效。当服务器以特权用户（如 SYSTEM）身份运行时，通常不会启用此验证。
+Silver Ticket（银票）是使用目标服务账户长期密钥伪造的服务票据。与 Golden Ticket 使用 `krbtgt` 密钥伪造 TGT 不同，Silver Ticket 的伪造范围受目标服务账户及其密钥控制：攻击者需要掌握 SPN 所属账户的服务密钥，才能构造能够被目标服务解密的票据。伪造票据可以携带攻击者自行构造的 PAC，从而声明任意用户 SID、组 SID 或其他授权数据；但这不等于自动获得域内所有资源的权限，最终结果仍取决于目标服务接受票据的方式、PAC 验证路径和资源授权。
 
-攻击者如何获取服务的共享加密密钥？他们可能先前已入侵服务器并从 LSA 中提取了服务密钥。如果密钥未更改，则可能导致服务的长期受损。另一种方法是暴力破解用于派生加密密钥的密码。如果攻击者能猜出密码，他们可以加密服务票据并检查服务是否接受它。
+服务端通常能够使用自己持有的服务密钥验证 PAC 的 Server Signature。它无法仅凭这把服务密钥验证由 `krbtgt` 密钥生成的 KDC 签名、Extended KDC Signature 或 Ticket Signature。若 Windows 服务操作系统需要对 PAC 执行域端验证，会通过 Netlogon 安全通道把验证请求转交域控制器，再由 KDC 检查相应签名并返回身份与设备信息。这个过程称为 PAC Validation / Network Ticket Logon；它不是每个应用都无条件执行的额外网络往返。
 
-一种更高效的攻击称为 Kerberoasting，它利用了从 TGS 请求的服务票据已使用服务密钥加密这一事实。攻击者可以为其目标请求服务票据，然后使用返回的信息对密码发起离线暴力破解攻击。我们将在本章的实战示例中介绍 Kerberoasting 的一个案例。
+PAC 验证的适用范围与服务如何使用 PAC 有关：处理并解释 PAC、再把授权数据传递给其他服务的 Kerberos 应用适用此验证；自包含应用可以不执行该流程。Windows 的产品行为还规定了明确的跳过条件：服务具有 `SeTcbPrivilege` 时通常跳过 PAC Validation，Task Scheduler 启动的服务也属于跳过情形。许多以 `Local System` 运行的系统服务（例如 SMB 文件共享或 LDAP 服务）拥有 `SeTcbPrivilege`，但真正的判断条件是权限和执行路径，而不是笼统地说“所有 SYSTEM 服务都不验证”。其他需要 PAC Validation 的入站 Kerberos 流程则通过 Netlogon 向 DC 验证。CVE-2024-26248 / CVE-2024-29056 的更新也改变了这条 Network Ticket Logon 路径：2025 年 1 月起，更新后的 Windows 客户端和域控制器默认进入 Enforced mode；2025 年 4 月的更新移除了 `PacSignatureValidationLevel` 和 `CrossDomainFilteringLevel` 的兼容模式回退。跨域验证路径上的 Windows 客户端和域控制器必须完成更新，否则旧 DC 可能无法识别新的 Netlogon 请求结构，导致验证失败或触发兼容性回退。接受入站 Kerberos 的服务器可在 System 日志中检查 `Security-Kerberos` 事件 21（DC 对 SID 等授权数据执行了非致命筛选）、22（DC 拒绝 Network Ticket Logon）和 23（无法转发到 DC，可能发生兼容性回退）；Netlogon 事件 5842 / 5843 可辅助定位请求处理或转发失败。参见 [MS-APDS：Kerberos PAC Validation](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/e578677f-9a02-4f70-a03b-ee345c47ac7a)、[Microsoft：CVE-2024-26248 / CVE-2024-29056 PAC Validation changes](https://support.microsoft.com/en-us/servicing/os/windows/2024/04/how-to-manage-pac-validation-changes-related-to-cve-2024-26248-and-cve-2024-29056)。
+
+因此，Silver Ticket 是否能够通过认证，不能只用“服务是否运行在 SYSTEM”这一项来判断。应分别核对：服务密钥是否泄露、服务端能否验证 Server Signature、当前 Windows 服务是否执行 Network Ticket Logon、KDC 是否验证 PAC 签名，以及目标服务如何消费 PAC。若 PAC 验证被跳过，攻击者可能利用已泄露的服务密钥构造带有伪造授权信息的服务票据；若执行 KDC 验证，攻击者缺少 `krbtgt` 密钥就无法生成有效的 KDC 签名链。PAC Validation 也不是资源授权本身，票据通过验证后，目标系统仍须执行本地访问检查。
+
+#### Kerberoasting 概述
+
+Kerberoasting 针对的是 TGS-REP 中由服务账户长期密钥保护的服务票据加密部分，而不是 TGT，也不是票据内供客户端和服务端使用的会话密钥。经过身份验证的域用户通常可以向 KDC 请求已注册 SPN 的服务票据，并对返回的密文进行离线密码猜测；是否能够成功恢复密码，取决于服务账户密码强度、票据加密类型和可用计算资源。详细的 SPN 映射、加密类型和防御措施见本章后面的“服务票据加密与 Kerberoasting 风险”一节。
 
 #### 补充原理：从 Kerberos 凭据到 Windows 安全上下文
 
@@ -6645,15 +6651,29 @@ Signature        : 1F97471A222BBCDE8EC717BC
 
 *代码清单 14-14：PAC 签名*
 
-第一个签名覆盖整个 PAC。然而，由于签名字段嵌入在 PAC 内部，在计算签名时它们会被替换为零。此签名使用用于加密票证的共享密钥生成。
+代码清单 14-14 展示了示例解析器识别出的 ServerChecksum、KDCChecksum 和 TicketChecksum。理解它们时，应把**签名覆盖的数据、持有密钥的一方以及签名生成顺序**分开：
 
-第二个签名用于验证服务器签名是否由 KDC 签发。此签名仅覆盖服务器部分，并使用 *krbtgt* 用户的加密密钥。要验证该签名，服务器需要将其发送给 KDC，因为它不知道加密密钥。出于性能考虑，当服务器以特权用户（如 *SYSTEM*）身份运行时，通常不执行此验证。
+| 签名 | PAC / 票据字段 | 使用的密钥 | 覆盖范围与作用 |
+| --- | --- | --- | --- |
+| Ticket Signature | PAC buffer `0x10` | `krbtgt` 长期密钥 | 对最终票据的 `EncTicketPart` 计算校验，计算时将 PAC 授权数据替换为单字节零值；检测 KDC 以外主体对票据其他字段的篡改。对于未加密给 `krbtgt` 或信任账户的票据，规范 SHOULD 包含此签名。 |
+| Extended KDC Signature | PAC buffer `0x13` | `krbtgt` 长期密钥 | 对整个 PAC 计算 keyed hash，保护 PAC 内容不被 KDC 以外的主体修改；对于未加密给 `krbtgt` 或信任账户的票据，规范 SHOULD 包含。 |
+| Server Signature | PAC buffer `0x06` | KDC 与目标服务共享的长期密钥，通常是服务票据的加密密钥 | 对整个 PAC 计算 keyed hash，使目标服务能够使用自己的服务密钥验证 PAC 内容。 |
+| KDC Signature | PAC buffer `0x07` | `krbtgt` 长期密钥 | 对 Server Signature 做 countersignature；它证明服务器签名是由掌握 KDC 密钥的一方签发的。 |
 
-最后一个签名是根据移除 PAC 后的整个票证计算得出的。用于此签名的加密密钥是 *krbtgt* 用户的密钥。此签名使 KDC 能够检测票证的任何篡改，而服务器签名无法覆盖这一点，因为它仅验证 PAC。
+Ticket Signature 不覆盖 PAC，因此 KDC 可以先计算它。随后计算 Extended KDC Signature，再计算 Server Signature；KDC Signature 最后生成，因为它是 Server Signature 的 countersignature。PAC 中各签名字段在计算其他签名时按规范置零。这里的“签名顺序”是生成顺序，不一定与格式化工具打印字段的顺序相同。
+
+Server Signature 可以由持有目标服务密钥的一方本地验证；KDC Signature、Extended KDC Signature 和 Ticket Signature 使用 `krbtgt` 密钥，普通服务并不持有这把密钥。需要域端 PAC 验证时，Windows 服务操作系统通过 Netlogon 的 `KERB_VERIFY_PAC_REQUEST` / Network Ticket Logon 路径请求 DC 验证；KDC 使用自己掌握的密钥检查相应签名。不能把“服务能够验证 Server Signature”误认为“服务已经验证 KDC 签名”。参见 [MS-PAC：Generation of PAC Signatures](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/e64cd395-0177-48cc-9b8f-57b5f55c5afa)、[Ticket Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/76c10ef5-de76-44bf-b208-0d8750fc2edd)、[Extended KDC Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/9cf6f6ad-6b76-44b3-aefa-901aa1ff5a08)、[Server Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/a194aa34-81bd-46a0-a931-2e05b87d1098) 和 [KDC Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/3122bf00-ea87-4c3f-92a0-91c0a99f5eec)。
+
+本例的格式化输出只显示了三项签名，不应据此推断所有现代 PAC 都只有三项。CVE-2022-37966 / CVE-2022-37967 相关更新引入并强化了 Extended KDC Signature；当前 PAC 还可能包含独立的 `0x13` 签名缓冲区。若工具没有显示该字段，首先应检查解析器支持的 PAC buffer 类型和被分析票据的实际版本，而不是认定协议中不存在它。
 
 > 注意
 >
-> *Windows 曾面临多个与 PAC 签名验证相关的安全问题。最著名的是 CVE-2014-6324，该问题源于 TGS 接受 CRC32 作为有效的签名机制。由于 CRC32 不具备密码学安全性，且可被轻易暴力破解，攻击者可以创建包含任意所需组（包括完整域管理员组）的有效 PAC。*
+> *Windows 曾面临多个与 PAC 签名验证相关的安全问题。CVE-2014-6324 涉及 KDC 对 PAC 签名类型的处理；后续 CVE-2022-37966 / CVE-2022-37967 又推动了 Extended KDC Signature 与强制签名验证机制的更新。分析 PAC 时必须同时考虑协议签名结构和系统更新后的验证策略，不能只检查 ServerChecksum 是否存在。*
+
+![Kerberos PAC 签名与域端验证路径](./image/diagrams/kerberos-pac-signature-validation.svg)
+
+*补充示意图：服务密钥只能验证 Server Signature；需要验证 krbtgt 签名时，Windows 可通过 Netlogon 将验证交给域控制器。*
+
 
 代码清单 14-15 展示了已解密 AS-REQ 消息的最后一个组件，即验证器。
 
@@ -7494,7 +7514,7 @@ SRV_INST - krbtgt/MINERAL.LOCAL      AES256_CTS_HMAC_SHA1_96     AES256_CTS_HMAC
 
 Kerberoasting 关注的不是 TGT，也不是客户端—服务端会话密钥，而是**服务票据中由目标服务账户长期密钥保护的加密部分**。客户端只要能够向 KDC 请求目标 SPN 的服务票据，通常就能取得返回给自己的票据；但客户端不能直接解密票据中由服务账户密钥保护的部分。若该账户的密码较弱，攻击者便可能针对已取得的票据离线验证密码猜测，而不需要对目标服务反复进行在线登录尝试。
 
-因此，首先要确认 SPN 实际注册在哪个对象上。服务票据的加密类型取决于 SPN 所属账户可用的密钥、`msDS-SupportedEncryptionTypes`、客户端通告的加密类型，以及 KDC 的默认和强制策略。域支持 AES 并不意味着所有服务账户都已经拥有 AES 密钥；同样，查询到 `msDS-SupportedEncryptionTypes` 为空，也不能单凭该字段断言 KDC 一定会签发 RC4 票据。
+因此，首先要确认 SPN 实际注册在哪个 AD 对象上。SPN 标识服务主体，KDC 将它解析到用户、计算机或 gMSA 等账户对象，再使用该对象的长期密钥加密服务票据；密钥属于账户，不是每个 SPN 各自拥有一把独立密钥。同一账户注册的多个 SPN 通常共享该账户密钥。以 `LocalSystem` 或 `NetworkService` 运行的域成员服务通常使用计算机账户的网络身份；使用专用域用户或 gMSA 的服务则使用对应账户的密钥。服务票据的加密类型取决于 SPN 所属账户可用的密钥、`msDS-SupportedEncryptionTypes`、客户端通告的加密类型，以及 KDC 的默认和强制策略。域支持 AES 并不意味着所有服务账户都已经拥有 AES 密钥；同样，查询到 `msDS-SupportedEncryptionTypes` 为空，也不能单凭该字段断言 KDC 一定会签发 RC4 票据。
 
 代码清单 14-33 枚举注册了 SPN 的用户账户，并同时读取加密类型配置。这里的 SQL SPN 使用标准服务类 `MSSQLSvc`，并包含示例端口 `1433`。
 
@@ -7511,7 +7531,7 @@ SamAccountName ServicePrincipalName                         msDS-SupportedEncryp
 
 *代码清单 14-33：枚举用户服务账户及其 Kerberos 加密类型配置*
 
-查询结果中，`svc_web` 是 HTTP 服务账户，`sqlserver` 是 SQL 服务账户。目录中还可能出现 `krbtgt` 的 `kadmin/changepw` SPN；它不应与普通应用服务账户混为一谈。`msDS-SupportedEncryptionTypes` 是账户支持的加密类型位字段；它记录的是目录中的显式配置，不一定等于 KDC 最终处理后的有效值。若该属性未设置，KDC 会使用域控制器的默认支持类型策略。
+查询结果中，`svc_web` 是 HTTP 服务账户，`sqlserver` 是 SQL 服务账户。此清单只枚举用户对象，不包含计算机账户和 gMSA；完整盘点还应按需查询 `Get-ADComputer` 与 `Get-ADServiceAccount`。目录中还可能出现 `krbtgt` 的 `kadmin/changepw` SPN；它不应与普通应用服务账户混为一谈。`msDS-SupportedEncryptionTypes` 是账户支持的加密类型位字段；它记录的是目录中的显式配置，不一定等于 KDC 最终处理后的有效值。若该属性未设置，KDC 会使用域控制器的默认支持类型策略。对于 gMSA，密码由 AD 自动生成并轮换；应检查其实际可用密钥和加密类型，而不是按普通用户服务账户手工管理密码。参见 [Microsoft：Service Accounts in Windows Server](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-service-accounts)。
 
 代码清单 14-34 请求 SQL 服务票据，并检查返回票据的加密类型。下面的 `AES256_CTS_HMAC_SHA1_96` 是假设目标服务账户已拥有 AES256 密钥、且客户端和 KDC 支持该类型时的示例输出；实际结果应以目标域和服务账户的配置为准。此处仅展示受控实验中如何识别票据属性，不执行密码猜测或导出服务账户密钥。
 
@@ -7536,21 +7556,21 @@ Cipher Text     :
 
 输出中的 `Encryption Type` 表示服务票据加密部分所使用的算法。若显示 `ARCFOUR_HMAC_MD5`（etype 23，十六进制 `0x17`），表示票据由 RC4-HMAC 密钥保护；若显示 `AES128_CTS_HMAC_SHA1_96`（etype 17，`0x11`）或 `AES256_CTS_HMAC_SHA1_96`（etype 18，`0x12`），则表示票据使用相应的 AES 密钥保护。不要把这里的票据加密类型与 `Session Key Type` 混淆：Kerberoasting 针对的是服务账户密钥保护的票据加密部分，而不是票据内用于后续 AP 认证的会话密钥。
 
-RC4-HMAC（etype 23）的 Windows 密钥与账户密码的 NT 哈希相关；AES 密钥则使用 Kerberos string-to-key 算法从密码、主体盐值和迭代参数派生。AES 增加了离线猜测的计算成本，但不会使弱密码变得安全。若服务账户密码较弱，即使使用 AES，仍然可能受到离线密码猜测。为服务账户启用 AES 支持后，还应重置密码以确保相应 AES 密钥材料已经生成；只修改加密类型属性而不更新旧密码，不能保证账户已经拥有所需的 AES 密钥。
+RC4-HMAC（etype 23）的 Windows 密钥与账户密码的 NT 哈希相关；AES 密钥则使用 Kerberos string-to-key 算法从密码、主体盐值和迭代参数派生。AES 增加了离线猜测的计算成本，但不会使弱密码变得安全；即使使用 AES，弱服务账户密码仍可能遭到离线猜测。`msDS-SupportedEncryptionTypes` 只声明账户支持哪些加密类型，不会凭空生成缺失的密钥材料。应通过事件 4769 的 `ServiceAvailableKeys` 或其他受支持的密钥盘点方式确认账户实际拥有 AES 密钥；如果旧账户缺少 AES 密钥，再按账户类型执行密码轮换或 gMSA 密码更新，使 AES 密钥材料生成。参见 [Microsoft：4769 服务票据请求事件](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4769)。
 
 ##### 2026 年之后的 RC4 默认行为
 
-本书早期实验输出中的 `ARCFOUR_HMAC_MD5` 是旧式兼容配置下的示例，不能再描述为当前 Windows 域控制器的普遍默认行为。针对 CVE-2026-20833，Microsoft 在 2026 年 1 月开始部署审计与保护；2026 年 4 月 14 日起，更新后的 KDC 对没有显式 `msDS-SupportedEncryptionTypes` 配置的账户，将默认支持类型调整为 AES-SHA1（`0x18`）；2026 年 7 月起进入强制阶段并移除回退开关。需要继续使用 RC4 的旧式服务必须经过兼容性评估，并在服务账户的 `msDS-SupportedEncryptionTypes` 中显式配置相应支持；不应为了让旧服务继续工作而将整个域恢复到不安全的默认配置。
+本书早期实验输出中的 `ARCFOUR_HMAC_MD5` 是旧式兼容配置下的示例，不能再描述为当前 Windows 域控制器的普遍默认行为。针对 CVE-2026-20833，Microsoft 于 2026 年 1 月 13 日开始部署审计阶段；2026 年 4 月 14 日起，更新后的 KDC 对没有显式 `msDS-SupportedEncryptionTypes` 配置的账户，将 `DefaultDomainSupportedEncTypes` 默认值调整为 AES-SHA1（`0x18`）。这是“可手动回退的强制阶段”：更新后的域控制器默认进入 Enforcement，但管理员在过渡期仍可回退到 Audit。2026 年 7 月起发布的更新移除 `RC4DefaultDisablementPhase` 回退机制，保留强制行为。若确有旧式服务必须继续使用 RC4，应先完成兼容性评估，并仅在对应服务账户的 `msDS-SupportedEncryptionTypes` 中显式配置所需支持；不要为了单个旧服务把整个域的默认策略恢复为 RC4。参见 [Microsoft KB5073381：CVE-2026-20833 RC4 服务票据签发变更](https://support.microsoft.com/en-us/servicing/os/windows/2025/11/how-to-manage-kerberos-kdc-usage-of-rc4-for-service-account-ticket-issuance-changes-related-to-cve-2)。
 
 防御侧应结合以下信息判断风险：
 
-- **Security 事件 4769**：检查服务票据请求、目标账户、客户端通告的加密类型以及实际签发的 Ticket Encryption Type。RC4-HMAC 对应 `0x17`。
+- **Security 事件 4769**：该事件只在 KDC（域控制器）记录。Windows Server 2016 及更高版本安装 2025 年 1 月 14 日或之后的累积更新后，会输出更新版事件；可检查 `ServiceName`、`ServiceSid`、`TicketEncryptionType`、`SessionKeyEncryptionType`、`ServiceSupportedEncryptionTypes`、`ServiceAvailableKeys` 和 `ClientAdvertizedEncryptionTypes`。RC4-HMAC 对应 `0x17`，AES128 对应 `0x11`，AES256 对应 `0x12`。分析时要区分票据加密类型与会话密钥类型，并结合请求账户、源地址、请求频率和业务基线识别异常；单个 4769 事件并不能证明发生 Kerberoasting。
 - **System 日志中的 KDCSVC 事件 201–209**：用于识别 RC4 默认行为变更可能影响的服务、客户端和域控制器配置；在强制模式下，部分原先依赖 RC4 默认值的请求会被拒绝。
 - **账户密钥与属性**：检查 SPN 所属对象的 `msDS-SupportedEncryptionTypes`、可用密钥及密码更新时间。不要仅凭属性为空就判断账户只支持 RC4，也不要只凭 AES 标志就认为旧密码已经生成 AES 密钥。
 
-还要注意，**没有出现 KDCSVC 201–209 审计事件，不代表所有非 Windows 服务或设备都已兼容 AES-SHA1**。例如，服务账户已拥有 AES 密钥，但非 Windows 服务仍只部署了 RC4 keytab 时，KDC 可能成功签发 AES 票据，而真正的失败发生在服务端解密阶段；此时域控制器未必会产生上述 KDC 兼容性警告。应重新导出包含 AES-SHA1 密钥的 keytab，并在目标服务上验证端到端认证，不能只依赖 KDC 事件判断兼容性。
+还要注意，**没有出现 KDCSVC 201–209 审计事件，不代表所有非 Windows 服务或设备都已兼容 AES-SHA1**。例如，服务账户已拥有 AES 密钥，但非 Windows 服务仍只部署了 RC4 keytab 时，KDC 可能成功签发 AES 票据，而真正的失败发生在服务端解密阶段；此时域控制器未必会产生上述 KDC 兼容性警告。应重新导出包含 AES-SHA1 密钥的 keytab，并在目标服务上验证端到端认证，不能只依赖 KDC 事件判断兼容性。Microsoft 的事件 4769 还区分 `ServiceAvailableKeys` 与 `ServiceSupportedEncryptionTypes`：前者反映账户实际可用的密钥材料，后者反映账户声明或处理后的加密类型支持。两者不能互相替代。
 
-缓解 Kerberoasting 的关键仍然是减少不必要的 SPN、优先使用 gMSA 或强随机服务账户密码、确保服务账户拥有并实际使用 AES 密钥，并监控异常的服务票据请求。AES 是必要的加固措施之一，但不能替代强密码和服务账户治理。
+缓解 Kerberoasting 的关键仍然是减少不必要的 SPN、优先使用 gMSA 或强随机服务账户密码、确保服务账户拥有并实际使用 AES 密钥，并监控异常的服务票据请求。AES 会提高离线猜测成本，但不会消除 Kerberoasting：弱密码的 AES 服务票据仍可被离线猜测。RC4 默认行为变化也不是 Kerberoasting 的完整修复；服务账户治理、强随机密钥、密钥轮换和请求监控仍然必要。
 
 参考：[RFC 3962：AES Encryption for Kerberos](https://www.rfc-editor.org/rfc/rfc3962)、[RFC 4757：RC4-HMAC](https://www.rfc-editor.org/rfc/rfc4757)、[MS-KILE：Cryptographic Material](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/7a7b081d-c0c6-46f4-acbf-a439664270b8)、[Microsoft：Detect and remediate RC4 usage in Kerberos](https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos)、[Microsoft KB5073381：CVE-2026-20833 的 RC4 服务票据签发变更](https://support.microsoft.com/help/5073381)、[Microsoft：Kerberoasting 缓解指导](https://www.microsoft.com/en-us/security/blog/2024/10/11/microsofts-guidance-to-help-mitigate-kerberoasting/)。
 
@@ -7558,7 +7578,7 @@ RC4-HMAC（etype 23）的 Windows 密钥与账户密码的 NT 哈希相关；AES
 
 本章以 Windows 域为背景梳理了 Kerberos 的三个角色：客户端、目标服务和双方信任的[密钥分发中心（KDC）](https://learn.microsoft.com/en-us/windows/desktop/secauthn/key-distribution-center)。域控制器上的 KDC 使用本域 AD DS 作为账户数据库。客户端先从 KDC 取得票据授予票据（TGT），再用它申请目标服务的票据；服务验证来访者身份后，仍由资源一侧决定访问权限。
 
-本章也介绍了约束委派和非约束委派，以及用于某些委派场景的服务用户（S4U）机制。普通 AP-REQ 建立的客户端网络登录上下文不会自动替换服务进程的 Service 主令牌，也不会自动交付用户 TGT；只有无约束委派或 S4U2Proxy 等适用机制，才会按策略提供后续访问所需的 Kerberos 凭据。`SeImpersonatePrivilege`、SSPI 的 `DELEGATE` 属性、AD 委派配置和 `SeTcbPrivilege` 分属本机模拟、SSPI 上下文、KDC 委派与本机 S4U 登录等不同控制层。用户在前端通过身份验证，并不自动授权后续访问。最后介绍了用户到用户（User-to-User，U2U）认证：KDC 使用验证方 TGT 中的会话密钥保护服务票据，服务端仍使用自己的 TGT 会话密钥验证票据。U2U 改变的是票据加密密钥，不会替换票据中的客户端身份，也不等于 S4U 委派。
+本章也介绍了约束委派和非约束委派，以及用于某些委派场景的服务用户（S4U）机制。普通 AP-REQ 建立的客户端网络登录上下文不会自动替换服务进程的 Service 主令牌，也不会自动交付用户 TGT；只有无约束委派或 S4U2Proxy 等适用机制，才会按策略提供后续访问所需的 Kerberos 凭据。`SeImpersonatePrivilege`、SSPI 的 `DELEGATE` 属性、AD 委派配置和 `SeTcbPrivilege` 分属本机模拟、SSPI 上下文、KDC 委派与本机 S4U 登录等不同控制层。PAC 也有不同用途的 Ticket Signature、Extended KDC Signature、Server Signature 与 KDC Signature；是否执行域端 PAC Validation 取决于应用、服务令牌权限和 Windows 验证路径。Silver Ticket 利用的是服务账户密钥，Kerberoasting 针对服务票据加密部分的离线密码猜测；AES 提高猜测成本，但弱密码仍然存在风险。用户在前端通过身份验证，并不自动授权后续访问。最后介绍了用户到用户（User-to-User，U2U）认证：KDC 使用验证方 TGT 中的会话密钥保护服务票据，服务端仍使用自己的 TGT 会话密钥验证票据。U2U 改变的是票据加密密钥，不会替换票据中的客户端身份，也不等于 S4U 委派。
 
 下一章（也是最后一章）将介绍一些额外的网络认证协议，并更深入地探讨SSPI API的使用方式。
 
