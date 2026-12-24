@@ -3207,7 +3207,7 @@
         ],
         "writeup_url": "https://0xdf.gitlab.io/2022/05/21/htb-pandora.html",
         "branch": "lab/htb-pandora",
-        "note": "Implementation branch lab/htb-pandora. Pandora FMS 7.0NG.742. CI #199 passed both original Web RCE routes independently: Matt Events Session -> SSH -> User -> SUID PATH -> Root, and forged admin Session -> original File Manager PHP upload -> Matt SSH -> User -> separate File Manager PATH helper -> Root. The File Manager helper path was asserted absent before installation and created through its own SSH route. Browser, source SHA-256, Docker build, foundation smoke and profile 2 AW/EW/PM checks passed. Image 1,269,912,209 bytes; steady-state memory 297.8 MiB; 50 PIDs. GHCR remains unpublished; main unchanged.",
+        "note": "Implementation branch lab/htb-pandora. Pandora FMS 7.0NG.742. CI #199 passed both original Web RCE routes independently: Matt Events Session -> SSH -> User -> SUID PATH -> Root, and forged admin Session -> original File Manager PHP upload -> Matt SSH -> User -> separate File Manager PATH helper -> Root. The File Manager helper path was asserted absent before installation and created through its own SSH route. Browser, source SHA-256, Docker build, foundation smoke, profile 2 AW/EW/PM checks and nine validated skill mappings passed. Image 1,269,912,209 bytes; steady-state memory 297.8 MiB; 50 PIDs. GHCR remains unpublished; main unchanged.",
         "existing_lab_id": null
       },
       {
