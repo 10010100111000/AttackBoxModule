@@ -11,7 +11,7 @@ class VPNController extends BaseController
     public function regenerate_user_vpn($router, $user = null): string
     {
         if ($user !== null) {
-            // Intentionally mirrors the original unquoted argument flow.
+            $user = $this->remove_special_chars((string)$user);
             exec("/bin/bash /var/www/html/VPN/gen.sh $user", $output, $returnCode);
             return '';
         }

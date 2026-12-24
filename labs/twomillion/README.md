@@ -12,7 +12,7 @@ TwoMillion reconstructs the retired HTB Linux/Easy machine as one target contain
 
 ## Reconstructed behavior
 
-The application implements the observed invite, registration, login, dashboard, Access and API routes. The original authorization type bug is retained: AdminController::is_admin() returns a JSON string, while update_settings() treats that non-empty string as a boolean. A logged-in non-admin can therefore update the account role. The administrator VPN route then passes a supplied username into shell commands without consistent escaping, reproducing the www-data command-injection foothold.
+The application implements the observed invite, registration, login, dashboard, Access and API routes. The original authorization type bug is retained: AdminController::is_admin() returns a JSON string, while update_settings() treats that non-empty string as a boolean. A logged-in non-admin can therefore update the account role. The administrator VPN route first passes the supplied username through the VPN regeneration sanitizer, but then uses the original raw username in a shell_exec cat command. That mismatch preserves the original www-data command-injection foothold.
 
 The .env file contains the database credential reused by the local admin account. The Web Flag is an additional TryToPwn objective stored in that same configuration file.
 
