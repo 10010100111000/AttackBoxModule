@@ -139,7 +139,7 @@ Reference identity, ports, virtual-host behavior, visible pages, MongoDB 4.0.12 
 - Mango build #121 (`51570033463`) completed with failure at the 20-minute step timeout. The final Dockerfile RUN step completed successfully; BuildKit then spent 1,146.7 seconds exporting image layers and the timeout wrapper cancelled the build before the image exporter completed. No container was started, so health, HTTP/HTTPS, normal login, NoSQLi and player-path checks were skipped. This is an image-export timeout, not a failing Dockerfile RUN assertion.
 - Workflow run #122 (`51600511201`) failed before creating a job after the image-size diagnostic was added as an inline YAML scalar containing a colon. The diagnostic is now a block scalar.
 - Current workflow commit `c7e98ce4fbafb75e926f46ed8136499bc1d3e2bf` increases the Docker build allowance to 35 minutes and the job allowance to 50 minutes, and records the built image size before starting the target. Mango build #123 (`51600589691`) is queued; no build or runtime pass is claimed.
-- The latest Web curriculum consistency run for this branch's prior catalog changes passed; the newest consistency run for the current workflow commit is still running.
+- Web curriculum consistency #3791 (`51600937641`) passed for the corrected NoSQL smoke-test commit `ea3ca3f5f8b5f3f8b343fd1ae8515c039e2d63a6`.
 - Static review found the NoSQL smoke test referenced `$regex` through an unset shell variable under `set -u`; the request key now escapes `# HTB Mango — Source Lock
 
 ## Reference identity
