@@ -358,7 +358,7 @@ function lab_catalog_cleanup_operation_directory(string $operationId): bool
         return false;
     }
     if (!is_dir($directory)) {
-        return true;
+        return !file_exists($directory);
     }
 
     foreach (scandir($directory) ?: [] as $entry) {
@@ -428,20 +428,41 @@ function lab_recover_catalog_file_operation(string $operationId): bool
     }
 }
 
-function lab_recover_catalog_file_operations(): void
+function lab_recover_catalog_file_operations(): array
 {
+    $startedAt = microtime(true);
     $connection = lab_db('catalog_write');
-    $operationIds = $connection->query(
-        'SELECT operation_id FROM catalog_file_operations ORDER BY created_at, operation_id'
-    )->fetchAll(PDO::FETCH_COLUMN);
+    $operations = $connection->query(
+        'SELECT operation_id, state FROM catalog_file_operations ORDER BY created_at, operation_id'
+    )->fetchAll();
+    $summary = [
+        'journal_rows_seen' => count($operations),
+        'prepared_rolled_back' => 0,
+        'committed_finalized' => 0,
+        'rolled_back_finalized' => 0,
+        'orphan_directories_removed' => 0,
+    ];
 
-    foreach ($operationIds as $operationId) {
-        if (!lab_recover_catalog_file_operation((string) $operationId)) {
+    $known = [];
+    foreach ($operations as $operation) {
+        $operationId = (string) $operation['operation_id'];
+        $state = (string) $operation['state'];
+        $known[$operationId] = true;
+
+        if (!lab_recover_catalog_file_operation($operationId)) {
+            error_log('Catalog startup recovery failed for operation ' . $operationId . ' in state ' . $state);
             throw new RuntimeException('Unable to recover catalog file operation ' . $operationId);
+        }
+
+        if ($state === 'prepared') {
+            $summary['prepared_rolled_back']++;
+        } elseif ($state === 'committed') {
+            $summary['committed_finalized']++;
+        } elseif ($state === 'rolled_back') {
+            $summary['rolled_back_finalized']++;
         }
     }
 
-    $known = array_fill_keys(array_map('strval', $operationIds), true);
     $root = LAB_UPLOAD_DIR . '/.transactions';
     if (is_link($root)) {
         throw new RuntimeException('Catalog transaction root must not be a symbolic link.');
@@ -451,11 +472,45 @@ function lab_recover_catalog_file_operations(): void
             if ($entry === '.' || $entry === '..' || !preg_match('/^[a-f0-9]{32}$/D', $entry)) {
                 continue;
             }
-            if (!isset($known[$entry]) && !lab_catalog_cleanup_operation_directory($entry)) {
-                throw new RuntimeException('Unable to remove an orphan catalog backup directory.');
+            if (!isset($known[$entry])) {
+                if (!lab_catalog_cleanup_operation_directory($entry)) {
+                    throw new RuntimeException('Unable to remove orphan catalog backup entry ' . $entry);
+                }
+                $summary['orphan_directories_removed']++;
             }
         }
     }
+
+    $summary['journal_rows_remaining'] = (int) $connection->query(
+        'SELECT COUNT(*) FROM catalog_file_operations'
+    )->fetchColumn();
+    $summary['backup_directories_remaining'] = 0;
+    $summary['unexpected_backup_entries_remaining'] = 0;
+    if (is_dir($root)) {
+        foreach (scandir($root) ?: [] as $entry) {
+            if ($entry === '.' || $entry === '..' || !preg_match('/^[a-f0-9]{32}$/D', $entry)) {
+                continue;
+            }
+            $entryPath = $root . '/' . $entry;
+            if (is_dir($entryPath) && !is_link($entryPath)) {
+                $summary['backup_directories_remaining']++;
+            } elseif (file_exists($entryPath) || is_link($entryPath)) {
+                $summary['unexpected_backup_entries_remaining']++;
+            }
+        }
+    }
+    $summary['duration_ms'] = max(0, (int) round((microtime(true) - $startedAt) * 1000));
+
+    if (
+        $summary['journal_rows_remaining'] !== 0
+        || $summary['backup_directories_remaining'] !== 0
+        || $summary['unexpected_backup_entries_remaining'] !== 0
+    ) {
+        error_log('Catalog recovery completed with residual state: ' . json_encode($summary));
+        throw new RuntimeException('Catalog recovery completed with pending journals or backup entries.');
+    }
+
+    return $summary;
 }
 
 function lab_finalize_file_operation(string $operationId): bool
