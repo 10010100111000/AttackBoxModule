@@ -6203,7 +6203,7 @@ Windows 的入站 Kerberos 服务认证通常需要 PAC Validation。Network Tic
 
 若应用绕过 Windows LSA 登录路径，使用自有协议栈解析或转发 PAC，则不属于 Windows Network Ticket Logon 路径；Windows 不会自动替应用验证其自定义处理的 PAC，应用需要自行定义并执行相应验证。参见 [MS-NRPC：Network Ticket Logon](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrpc/6e6a6d1b-465a-458a-9f37-ccf2b2cdddb7)、[MS-KILE：Network Ticket Logon](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/a7e5c52f-1757-4b3c-93c0-ce714fb9fce2) 和 [Microsoft：PAC Validation deployment guidance](https://support.microsoft.com/en-us/servicing/os/windows/2024/04/how-to-manage-pac-validation-changes-related-to-cve-2024-26248-and-cve-2024-29056)。
 
-因此，Silver Ticket 是否能够通过认证，不能只用“服务是否运行在 SYSTEM”这一项来判断。应分别核对：服务密钥是否泄露、服务端能否验证 Server Signature、当前 Windows 服务是否执行 Network Ticket Logon、KDC 是否验证 PAC 签名，以及目标服务如何消费 PAC。若 PAC 验证被跳过，攻击者可能利用已泄露的服务密钥构造带有伪造授权信息的服务票据；若执行 KDC 验证，攻击者缺少 `krbtgt` 密钥就无法生成有效的 KDC 签名链。PAC Validation 也不是资源授权本身，票据通过验证后，目标系统仍须执行本地访问检查。
+因此，Silver Ticket 是否能够通过认证，不能只用“服务是否运行在 SYSTEM”这一项来判断。应分别核对：服务密钥是否泄露、服务端能否验证 Server Signature、当前 Windows 服务是否执行 Network Ticket Logon，以及请求是否设置 `KerberosOptions.SkipPacSignatures`。Network Ticket Logon 的存在本身不等于一定执行了完整签名检查：未设置 `SkipPacSignatures` 时，KDC 验证票据中实际存在的 PAC 签名；设置该选项时，KDC 会跳过 PAC 签名验证。另一个独立控制面是跨信任边界的 `TransitOptions`：`SkipSidFiltering` 与 `SkipNameSpaceFiltering` 只影响逐跳过滤，不等于跳过 PAC 签名。只有在 KDC 实际执行 PAC 签名验证时，攻击者缺少相应 `krbtgt` 密钥才无法生成有效的 KDC 签名链。PAC Validation 也不是资源授权本身，票据通过验证后，目标系统仍须执行本地访问检查。
 
 #### Kerberoasting 概述
 
