@@ -4,7 +4,7 @@ MYSQL_PWD="$(cat /etc/pandora/mysql-root-password)" mysqladmin --protocol=socket
 PUBLIC_IP=$(ip -4 -o addr show dev eth0 | awk '{split($4, address, "/"); print address[1]}')
 test -n "$PUBLIC_IP"
 public_html=$(curl -fsS -H 'Host: panda.ttp' "http://${PUBLIC_IP}/")
-printf '%s' "$public_html" | grep -F '<title>Play | Landing</title>' >/dev/null
+printf '%s' "$public_html" | grep -F '<title>PLAY by Panda.TTP | Network Monitoring</title>' >/dev/null
 console_headers=$(curl -sSI -H 'Host: pandora.panda.ttp' http://127.0.0.1/)
 printf '%s' "$console_headers" | grep -iE '^Location: .*\/pandora_console/' >/dev/null
 console_html=$(curl -fsSL -H 'Host: pandora.panda.ttp' http://127.0.0.1/)

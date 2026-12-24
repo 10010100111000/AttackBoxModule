@@ -5,11 +5,13 @@ on:
     branches: [lab/htb-pandora]
     paths:
       - 'labs/pandora/tests/browser_acceptance.py'
+      - 'labs/pandora/scripts/healthcheck.sh'
       - '.github/workflows/pandora-browser.yml'
   pull_request:
     branches: [main]
     paths:
       - 'labs/pandora/tests/browser_acceptance.py'
+      - 'labs/pandora/scripts/healthcheck.sh'
       - '.github/workflows/pandora-browser.yml'
   workflow_dispatch:
 
