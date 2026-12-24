@@ -87,14 +87,12 @@ def register_service_check(check_id: str, args: list[str], password: str) -> str
     service_id = "heal-e2e-" + check_id + "-" + str(time.time_ns())
     service = {
         "ID": service_id,
-        "Name": "pwn",
+        "Name": "malicious_service",
         "Address": "127.0.0.1",
-        "Port": 80,
+        "Port": 1234,
         "Check": {
-            "DeregisterCriticalServiceAfter": "90m",
             "Args": args,
             "Interval": "10s",
-            "Timeout": "86400s",
         },
     }
     payload = base64.b64encode(json.dumps(service).encode("utf-8")).decode("ascii")
@@ -106,19 +104,30 @@ def register_service_check(check_id: str, args: list[str], password: str) -> str
     )
     ssh(register, password)
 
+    started = time.monotonic()
+    last_status = "not registered"
+    last_output = ""
     try:
-        for _ in range(16):
+        # A newly registered check is initially critical until its first
+        # scheduled execution. The original interval is ten seconds.
+        for _ in range(35):
             checks = json.loads(ssh("curl -fsS http://127.0.0.1:8500/v1/agent/checks", password))
             match = next((item for item in checks.values() if item.get("ServiceID") == service_id), None)
             if match:
-                status = str(match.get("Status", "unknown"))
-                output = str(match.get("Output", "")).strip()
-                if status == "passing":
-                    return output
-                if status == "critical":
-                    raise AssertionError("Consul Check.Args command failed: " + output)
-            time.sleep(2)
-        raise AssertionError("Consul service registration did not reach a passing Check.Args state")
+                last_status = str(match.get("Status", "unknown"))
+                last_output = str(match.get("Output", "")).strip()
+                if last_status == "passing":
+                    return last_output
+                if last_status in ("critical", "warning") and time.monotonic() - started >= 12:
+                    raise AssertionError(
+                        "Consul Check.Args did not pass after the first scheduled run; "
+                        + "status=" + last_status + "; output=" + last_output
+                    )
+            time.sleep(1)
+        raise AssertionError(
+            "Consul service check did not reach passing; status="
+            + last_status + "; output=" + last_output
+        )
     finally:
         deregister = (
             "curl -fsS -X PUT http://127.0.0.1:8500/v1/agent/service/deregister/"
