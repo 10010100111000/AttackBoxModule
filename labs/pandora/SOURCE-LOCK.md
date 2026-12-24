@@ -2,10 +2,10 @@
 
 ## 当前完成状态（2026-12-24）
 
-- 核心 Lab：Docker 构建、Foundation smoke、两条独立 Web RCE -> Matt SSH -> User -> Root 攻击链、浏览器基础业务与重启持久性已通过 [CI #51603817930](https://github.com/10010100111000/AttackBoxModule/actions/runs/51603817930)。
+- 核心 Lab：原始完整验收 [CI #51603817930](https://github.com/10010100111000/AttackBoxModule/actions/runs/51603817930) 已通过。最新 [CI #51611710552](https://github.com/10010100111000/AttackBoxModule/actions/runs/51611710552) 再次通过 Docker 构建、Foundation Smoke、Events -> Matt SSH -> User -> Root 与 File Manager -> Matt SSH -> User -> Root 两条独立攻击链；整体 Job 仅在浏览器 SNMP Console 空状态文案断言处失败，页面本身返回 HTTP 200 并显示 SNMP Console 标题。
 - 上游应用包：Pandora Console、FIX_PERL2020 Server、MySQL 5.7.42 三个 `.deb` 均已入库并在构建时校验 SHA-256；Docker 不再从 SourceForge 或 MySQL APT 下载这些应用包。
 - 公网入口：PLAY by Panda.TTP 页面已清理通用模板残留，静态资源、站内锚点、邮件链接与离线字体检查由 [public-site CI #51607384337](https://github.com/10010100111000/AttackBoxModule/actions/runs/51607384337) 通过。
-- 尚未完成：Pandora Console 的 Dashboard、Agent 详情、Module 历史数据、Event 详情、SNMP Console、用户/角色管理和 File Manager 浏览等正常业务页面，仍需补充逐页浏览器验收；当前通过的 Agent/Event/Report 测试不代表这些页面已经全部验收。
+- 正常业务验收：Tactical View、Agent 列表、Agent 详情、Module 监控列表已通过浏览器检查；模块列表空白问题已修复（`tagente_modulo.id_modulo` 正确关联 `tmodule.id_module`）。专用 Dashboard 菜单由上游 Enterprise `dashboard_menu` hook 注入，不属于固定 Community 源码快照；本题验收默认 `Pandora FMS Overview`。Module 历史详情、Event 详情、用户/角色管理和 File Manager 目录浏览仍需逐页验收；SNMP Console 页面可达，当前浏览器测试只检查页面标题，不假设 trap 空状态文案。浏览器专项 [CI #51612226424](https://github.com/10010100111000/AttackBoxModule/actions/runs/51612226424) 正在执行。
 - 构建可复现性：PHP 基础镜像使用 digest，Pandora/MySQL 应用包已固定；普通 Debian Buster 系统依赖仍从归档源安装，尚未形成逐包版本清单。
 - 原题差异：`host_check` / `pandora_backup` 是行为级重建；Debian 10 与原题 Ubuntu 20.04 系列存在系统差异；Matt profile 2 是行为级权限适配。
 - 发布：GHCR 尚未发布，`catalog/lab-images.json` 继续保持 `unpublished`；没有合并 main。

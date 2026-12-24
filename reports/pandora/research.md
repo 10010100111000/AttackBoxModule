@@ -44,7 +44,9 @@
 - Pandora FMS：使用真实上游 Console、原版数据库 schema 和默认 seed，不以自制登录页或静态截图替代。产品默认 admin/pandora 凭据必须在 HTB 风格实例中失效，管理员身份由真实 SQLi 会话伪造取得。
 - 已有浏览器验收：登录、默认凭据拒绝、随机管理员登录、Agent inventory、Event 列表与 Web Flag、Report inventory、管理员 File Manager 原版上传和 PHP 以 Matt 身份执行；两条 RCE 路线的 SSH / User / Root 由独立 E2E 验证。
 - DB seed：至少包含多台 Agent、不同状态 Module、历史数据、Event、Report、用户与权限关系；所有导航项必须有真实页面或明确权限状态，不能出现意外 404/500/空白页。
-- 仍需逐页补齐浏览器验收：Dashboard、Agent 详情、Module 历史数据、Event 详情、SNMP Console、用户列表、角色/Profile 管理，以及 File Manager 的目录浏览和文件查看。当前缺少的是这些页面的验收证据，不代表页面已确认故障。
+- 专用 Dashboard 菜单由固定上游 Community 源码中的 `enterprise_hook('dashboard_menu')` 注入，Dashboard 属于 Enterprise 扩展；Community 目标验收默认 `Pandora FMS Overview`，不把缺失的 Enterprise 页面记为靶机故障。
+- 最新浏览器证据：Tactical View、Agent inventory、Agent detail、Module monitoring inventory 均通过。Module 列表此前为空白，是七个种子模块的 `id_modulo` 全部误设为 0；原版 `status_monitor.php` 将其 INNER JOIN 到 `tmodule.id_module`，故记录被排除。现修正为六个 Agent module (`id_modulo=1`) 和一个 Network module (`id_modulo=2`)，并由 `challenge_contract_check.py` 静态验证七条映射。
+- SNMP Console 的 Community 路由返回 HTTP 200 并显示 `SNMP Console` 标题；页面正文未稳定暴露预期的空 trap 提示，因此浏览器契约只验证页面可达和标题，不强制空状态文案。仍待补齐：Module 历史详情、Event 详情、用户列表、角色/Profile 管理，以及 File Manager 的目录浏览和文件查看。浏览器专项 CI #51612226424 正在验证。
 - 不运行多目标主机；所有服务和数据库都在单一容器边界内。
 
 ## 5. Challenge 设计与实现
@@ -57,14 +59,15 @@
 
 ## 6. 当前实现状态与验收结论
 
-- 当前唯一制作分支：lab/htb-pandora。最新完整 Foundation Run：[CI #51603817930](https://github.com/10010100111000/AttackBoxModule/actions/runs/51603817930)；验收提交：8f089f4eb7239e264b1b13b489c70f1546a579c8；Job conclusion：success。
+- 当前唯一制作分支：lab/htb-pandora。原始完整 Foundation Run：[CI #51603817930](https://github.com/10010100111000/AttackBoxModule/actions/runs/51603817930)；验收提交：8f089f4eb7239e264b1b13b489c70f1546a579c8；Job conclusion：success。
 - 公网入口已完成第一轮清理：[public-site CI #51607384337](https://github.com/10010100111000/AttackBoxModule/actions/runs/51607384337) 通过站内锚点、资源路径、无模板残留、无伪造表单和离线字体检查。它是静态页面验收，不替代 Pandora Console 浏览器验收。
 - 工作流隔离修正：第一版 public-site 测试脚本位于 `labs/pandora/tests/`，未被原 Foundation path filter 排除，因此误触发 Foundation #51607383923。该次失败来自 `healthcheck.sh` 仍断言旧首页标题 `Play | Landing`，不是攻击链失败；已更新为新标题，并将 public assets、public/browser-only test scripts、healthcheck 与 catalog-only 状态更新从 Foundation 触发路径排除。静态页面由 `pandora-public.yml` 检查，额外 Console 页面由 `pandora-browser.yml` 单独检查。
+- Foundation #51610904470 曾因模块映射静态检查的正则过度转义失败；#51611036164 已通过该静态检查与镜像构建，但 `foundation_smoke.sh` 仍要求旧页面标题和已移除的 `fullName` 表单。该 smoke 断言已在 #73587e1 修正。最新 #51611710552 的 Foundation smoke 和两条独立攻击链均通过；其整体 Job 仍因旧浏览器断言要求 SNMP Console 必须显示特定 no-traps 文案而失败。#51612226424 使用修正后的页面可达性断言重新执行浏览器专项。
 - Pandora Console / Server 两个官方发行包已直接提交到 labs/pandora/vendor/upstream/；Docker source stage 通过 COPY vendor/upstream/ 使用仓库内归档，解包前验证 SHA-256 和 PC191218 / Build 200103 标记，不再访问 SourceForge。
 - MySQL Community 5.7.42 的 mysql-client、mysql-community-client、mysql-community-server 三个 .deb 及 SHA-256 清单、签名公钥和 GPLv2 许可文本也已入库。Docker 使用 BuildKit read-only bind mount 校验并安装本地包，不再访问 MySQL APT Repository 或 keyserver；普通 Debian Buster OS / PHP 依赖仍来自 Debian archive。
 - 真实 Docker build、Pandora / MySQL 包哈希和版本检查、健康检查、Foundation smoke、SNMP/Daniel SSH/loopback Console、MySQL/Pandora API、mpm-itk/seccomp/NoNewPrivs 与 SSH SUID 边界均通过。
 - 两条完整攻击链分别通过：Matt 非管理员 Session -> CVE-2020-13851 Events RCE -> Matt SSH -> User -> Events 独立 PATH helper -> Root；伪造 admin Session -> CVE-2020-7935 File Manager 上传 -> Matt Web -> 本路线 SSH -> User -> File Manager 独立 PATH helper -> Root。两条路线没有共享 PATH helper。
-- Browser acceptance 通过默认凭据拒绝、随机管理员登录、Agent inventory、Event review、Report inventory 和管理员 File Manager 上传执行；数据库和密码重启持久性也通过。Flag Manifest、Challenge 契约和 Web Flag 一致性检查通过。Dashboard、Agent 详情、Module 历史、Event 详情、SNMP Console、用户/角色管理和 File Manager 浏览仍需补充逐页验收。
+- Browser acceptance 已通过默认凭据拒绝、随机管理员登录、Tactical View、Agent inventory/detail、Module monitoring inventory；此前的基础 Event review、Report inventory 和管理员 File Manager 上传执行也已通过。Module history / Event detail modal、用户/角色管理与 File Manager 浏览仍需逐页验收。
 - 最新镜像大小 1054653562 bytes；CI #51603817930 稳态内存 298.2 MiB、50 PIDs。浏览器验收 Artifact：17775860822。
 - 原题定制 host_check 与 pandora_backup 仍是按公开 Ghidra 反编译及行为重建的程序，不声称为原始二进制副本；Matt profile 2 是行为级权限适配，原机精确 Profile ID 未确认。
 - Lab 运行与双路线 E2E 已通过。GHCR 仍未发布，因为镜像发布工作流限定 main push；本轮未合并 main。故 catalog/lab-images.json 继续标记 pandora.status=unpublished，不能将 Foundation PASS 当成镜像已发布。
