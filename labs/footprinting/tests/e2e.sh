@@ -537,11 +537,11 @@ with socket.create_connection((host, 512), timeout=4) as client:
             break
         chunks.append(part)
 response = b"".join(chunks)
-if response and response[0] == 0:
-    print("Rexec unexpectedly accepted an invalid password.", file=sys.stderr)
-    print(response[1:].decode("utf-8", "replace"), file=sys.stderr)
+if not response or response[0] != 1:
+    print("Rexec did not return the protocol authentication-denied status for an invalid password.", file=sys.stderr)
+    print(repr(response), file=sys.stderr)
     raise SystemExit(1)
-print("PASS Rexec: password authentication rejects invalid credentials")
+print("PASS Rexec: invalid password receives an explicit authentication-denied response")
 PY
 
 echo "FOOTPRINTING_CORE_SERVICE_E2E=PASS"
