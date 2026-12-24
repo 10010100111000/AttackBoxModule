@@ -30,6 +30,7 @@ lab_render_header('Products');
 <div class="d-flex gap-2 mb-3">
     <a class="btn btn-outline-secondary btn-sm" href="/track-order.php">Track an order</a>
     <a class="btn btn-outline-secondary btn-sm" href="/account/login.php">Customer sign in</a>
+    <a class="btn btn-outline-secondary btn-sm" href="/support.php">Contact support</a>
 </div>
 <div class="catalog-toolbar">
     <form class="row g-2 align-items-end" method="get">

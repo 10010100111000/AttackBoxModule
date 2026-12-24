@@ -66,3 +66,15 @@ INSERT IGNORE INTO orders (id, order_number, customer_id, status, total, placed_
     (1, 'NS-ORD-2026-1042', 1, 'Shipped', 124.50, '2026-12-18 09:15:00'),
     (2, 'NS-ORD-2026-1043', 2, 'Processing', 89.00, '2026-12-19 13:42:00'),
     (3, 'NS-ORD-2026-1044', 1, 'Delivered', 58.50, '2026-12-20 16:05:00');
+
+CREATE TABLE IF NOT EXISTS support_requests (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    email VARCHAR(190) NOT NULL,
+    order_number VARCHAR(40) NOT NULL DEFAULT '',
+    subject VARCHAR(160) NOT NULL,
+    message TEXT NOT NULL,
+    status ENUM('open', 'closed') NOT NULL DEFAULT 'open',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_support_status_created (status, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
