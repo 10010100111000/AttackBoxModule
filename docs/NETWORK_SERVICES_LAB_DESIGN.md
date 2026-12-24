@@ -232,7 +232,7 @@ Telnet、Finger、RADIUS、IRC、Redis、Memcached、WebDAV、LDAP、PostgreSQL 
 
 1. NFS 用户态 UNFS3 的 NFSv3/MOUNT 行为、Export 枚举、挂载和 no_root_squash 路径是否在 CI 中完整通过。
 2. MSSQL 与 Oracle TNS 的真实组件、镜像资源、分发许可和启动成本。
-3. IPMI 练习是否需要独立 BMC 环境。
+3. IPMI 是否可由协议级 BMC 模拟器提供，并在当前资源配额下稳定实现 RMCP/RMCP+、RAKP、Cipher Suite 和 FRU 行为；物理传感器、固件等硬件专属行为不纳入此容器靶机。
 4. Windows Remote Management 是否通过独立 Windows Lab 提供真实行为。
 5. Easy/Medium/Hard 三个综合实践如何覆盖多服务线索而不变成机械 Flag 汇总。
 
@@ -335,7 +335,7 @@ Quiz 答案由平台按普通字符串比较，支持 question 与 flag 两类�
 - Linux 容器可真实运行的协议，按 HTB 对应章节实现。
 - NFS 使用真实 NFSv3/MOUNT 服务端 UNFS3；目标容器不依赖宿主 NFS 内核模块或额外 Capabilities。
 - MSSQL、Oracle TNS 必须使用真实协议组件，先评估资源与许可条件。
-- IPMI 需要真实 BMC/IPMI 环境；当前容器无法提供时，不做模拟。
+- IPMI 可使用 OpenIPMI ipmi_sim 提供协议级 BMC 行为；必须通过真实 RMCP/RMCP+ 客户端验证 Cipher Suite、RAKP 和 FRU 读取，不允许静态 UDP 响应。该模拟器不声称复现物理主板、BIOS、传感器或固件。
 - Windows Remote Management 需要真实 Windows 行为；当前 Linux-only Lab 不得使用 Samba、xrdp 或自制服务冒充。
 - Domain Information、Cloud Resources、Staff 通过课程内容和独立练习完成，不在服务容器中伪造相应端口。
 
@@ -648,3 +648,10 @@ OpenIPMI 上游模拟器提供真实 RMCP / RMCP+ 协议和会话处理；本练
 E2E 需要通过 Nmap `ipmi-version`、RAKP2 HMAC-MD5 捕获、Hashcat mode 50 口令恢复、错误口令认证失败、Suite 3 认证会话和 FRU Flag 读取。全部通过后才把 IPMI 计入已验收服务数量。
 
 参考：[OpenIPMI](https://github.com/cminyard/openipmi)、[Debian Bookworm openipmi 文件清单](https://packages.debian.org/bookworm/amd64/openipmi/filelist)、[zipmi](https://github.com/zenfish/zipmi)。
+
+
+### IPMI 协议级模拟器与验收边界（2026-12-24）
+
+当前容器使用 Debian Bookworm OpenIPMI 2.0.33 的 `ipmi_sim` 提供真实 RMCP/RMCP+ 协议处理、RAKP 会话协商和 FRU 读取；这是协议级 BMC 模拟，不是静态 UDP 响应，但不包含真实硬件、固件、传感器或宿主机带外管理控制器。
+
+靶机同时提供 Suite 3（SHA1 / SHA1-96 / AES-CBC-128）和 Suite 6（HMAC-MD5 / 无完整性保护 / 无加密）。Suite 3 用于认证管理会话与 FRU 读取；Suite 6 用于展示 RAKP2 HMAC-MD5 离线口令审计。E2E 必须分别验证 Cipher Suite 枚举、RAKP 材料捕获与口令恢复、错误口令拒绝，以及 FRU 资产标记读取。不能仅凭 UDP/623 开放或健康检查成功认定 IPMI 完成。
