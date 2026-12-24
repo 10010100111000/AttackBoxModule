@@ -113,7 +113,7 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 - The browser administrator route passed its Web phase: product default admin/pandora rejected; root-only random administrator password login succeeded; CVE-2021-32099 UNION forged admin Session succeeded; original File Manager page and upload form were accessible; uploaded PHP executed over HTTP and returned Matt UID.
 - The browser test now inspects raw HTML for the CSS-hidden upload form, accepts either upload_file_or_zip or upload_file, and waits for the upload navigation. CI #195 job conclusion is success and the browser step emitted PASS.
 - Evidence boundary: Events route independently proves SSH -> User -> Root. File Manager route currently proves admin SQLi -> original upload -> PHP execution as Matt, but has not yet independently established SSH, User Flag and Root Flag from that upload path. Do not reuse the Events route's Root PASS as independent post-upload evidence.
-- Next: add a second File Manager -> Matt SSH -> User -> SUID PATH -> Root branch to attack_chain_e2e.sh; strengthen the profile 2 smoke assertion to agent_edit=0 (AW denied), event_edit=1 (EW allowed), pandora_management=0 (PM denied).
+- The next commit adds a separate File Manager -> Matt SSH -> User -> SUID PATH -> Root branch to attack_chain_e2e.sh. It uses the forged admin Session, original upload form and a constrained PHP verifier that only writes the test SSH public key into Matt's authorized_keys, then connects with a separate Matt SSH key. foundation_smoke also asserts profile 2 agent_edit=0 (AW denied), event_edit=1 (EW allowed), pandora_management=0 (PM denied). CI #197 is running these changes.
 
 ### CI #194 result
 
