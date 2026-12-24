@@ -269,7 +269,7 @@ Apache 不单独建立网站或容器；它作为现有商城的 HTTP 处理层�
 ### Apache 版本与镜像策略
 
 - 当前基础镜像为固定 digest 的 `php:7.4.33-apache-bullseye`。它发布多年，不能假设其中 Apache 仍是安全版本。
-- 当前 Dockerfile 将 APT 源改为 Bullseye archive 的 main，尚未显式加入 Debian security 源或执行 Apache 安全更新；因此实际 Apache package version 必须从镜像内 `dpkg-query` 读取，不能凭 tag 猜测。
+- 当前 Dockerfile 将 APT 源改为 Bullseye archive 的 main，尚未显式加入 Debian security 源或执行 Apache 安全更新；因此实际 Apache package version 必须从镜像内 `dpkg-query` 读取，不能凭 tag 猜测。 构建日志已加入 `apache2 -v` 与 `dpkg-query` 输出；下一次专属 CI 会记录容器实际安装的 Apache 包版本。
 - 计划中的 CVE 复现必须显式固定易受影响的 Apache 包版本，并只在隔离 Lab 使用；不得把旧 Apache 镜像作为生产/公网服务。
 - 如果基础镜像的 Apache 已经包含 Debian backport 修复，不能仅凭上游版本号宣称 CVE 可复现；要么采用可核实的未修复包，要么将该点改为配置错误教学，不强行伪造 CVE。
 - 每个 Apache 实验都要同时验证正常路由、受影响路由、修复后配置/版本的对照行为。
