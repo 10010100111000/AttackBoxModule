@@ -125,26 +125,83 @@ REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_support_review'@'127.0.0.1';
 REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_support_resolve'@'127.0.0.1';
 REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_inventory_write'@'127.0.0.1';
 
-GRANT SELECT ON northstar.products TO 'northstar_catalog_read'@'127.0.0.1';
-GRANT SELECT, INSERT, UPDATE ON northstar.products TO 'northstar_catalog_write'@'127.0.0.1';
-GRANT SELECT, INSERT ON northstar.product_id_sequence TO 'northstar_catalog_write'@'127.0.0.1';
-GRANT SELECT, INSERT, UPDATE, DELETE ON northstar.catalog_file_operations TO 'northstar_catalog_write'@'127.0.0.1';
 
-GRANT SELECT ON northstar.customer_accounts TO 'northstar_customer_auth'@'127.0.0.1';
-GRANT SELECT ON northstar.orders TO 'northstar_customer_orders'@'127.0.0.1';
-GRANT SELECT ON northstar.orders TO 'northstar_order_lookup'@'127.0.0.1';
-GRANT SELECT ON northstar.customer_accounts TO 'northstar_order_lookup'@'127.0.0.1';
+-- Public catalog
+GRANT SELECT (id, name, sku, category, price, description, image, spec_file)
+ON northstar.products TO 'northstar_catalog_read'@'127.0.0.1';
 
-GRANT SELECT ON northstar.orders TO 'northstar_sales_report'@'127.0.0.1';
-GRANT SELECT ON northstar.customer_accounts TO 'northstar_sales_report'@'127.0.0.1';
+-- Admin catalog
+GRANT SELECT (id, name, sku, category, price, description, image, spec_file, original_image, legacy_preview, row_version)
+ON northstar.products TO 'northstar_catalog_write'@'127.0.0.1';
 
-GRANT INSERT ON northstar.support_requests TO 'northstar_support_submit'@'127.0.0.1';
-GRANT SELECT ON northstar.support_requests TO 'northstar_support_review'@'127.0.0.1';
-GRANT SELECT ON northstar.customer_accounts TO 'northstar_support_review'@'127.0.0.1';
-GRANT SELECT (id, status) ON northstar.support_requests TO 'northstar_support_resolve'@'127.0.0.1';
-GRANT UPDATE (status) ON northstar.support_requests TO 'northstar_support_resolve'@'127.0.0.1';
+GRANT INSERT (id, name, sku, category, price, description, image, spec_file, original_image, legacy_preview)
+ON northstar.products TO 'northstar_catalog_write'@'127.0.0.1';
 
-GRANT SELECT ON northstar.products TO 'northstar_inventory_write'@'127.0.0.1';
-GRANT SELECT, UPDATE ON northstar.inventory TO 'northstar_inventory_write'@'127.0.0.1';
+GRANT UPDATE (name, sku, category, price, description, image, spec_file, original_image, legacy_preview, row_version)
+ON northstar.products TO 'northstar_catalog_write'@'127.0.0.1';
+
+-- Catalog file operation journal
+GRANT SELECT (operation_id, product_id, state, manifest, created_at)
+ON northstar.catalog_file_operations TO 'northstar_catalog_write'@'127.0.0.1';
+
+GRANT INSERT (operation_id, product_id, state, manifest)
+ON northstar.catalog_file_operations TO 'northstar_catalog_write'@'127.0.0.1';
+
+GRANT UPDATE (state)
+ON northstar.catalog_file_operations TO 'northstar_catalog_write'@'127.0.0.1';
+
+GRANT DELETE ON northstar.catalog_file_operations
+TO 'northstar_catalog_write'@'127.0.0.1';
+
+-- Customer authentication
+GRANT SELECT (id, email, display_name, password_md5, status)
+ON northstar.customer_accounts TO 'northstar_customer_auth'@'127.0.0.1';
+
+-- Customer order history
+GRANT SELECT (customer_id, order_number, status, total, placed_at)
+ON northstar.orders TO 'northstar_customer_orders'@'127.0.0.1';
+
+-- Guest order lookup
+GRANT SELECT (id, order_number, customer_id, status, total, placed_at)
+ON northstar.orders TO 'northstar_order_lookup'@'127.0.0.1';
+
+GRANT SELECT (id, email, display_name)
+ON northstar.customer_accounts TO 'northstar_order_lookup'@'127.0.0.1';
+
+-- Sales report
+GRANT SELECT (customer_id, total, placed_at)
+ON northstar.orders TO 'northstar_sales_report'@'127.0.0.1';
+
+GRANT SELECT (id, email)
+ON northstar.customer_accounts TO 'northstar_sales_report'@'127.0.0.1';
+
+-- Public support submission
+GRANT INSERT (email, order_number, subject, message)
+ON northstar.support_requests TO 'northstar_support_submit'@'127.0.0.1';
+
+-- Staff support review
+GRANT SELECT (id, email, order_number, subject, message, status, created_at)
+ON northstar.support_requests TO 'northstar_support_review'@'127.0.0.1';
+
+GRANT SELECT (id, email, display_name)
+ON northstar.customer_accounts TO 'northstar_support_review'@'127.0.0.1';
+
+-- Support status transition
+GRANT SELECT (id, status)
+ON northstar.support_requests TO 'northstar_support_resolve'@'127.0.0.1';
+
+GRANT UPDATE (status)
+ON northstar.support_requests TO 'northstar_support_resolve'@'127.0.0.1';
+
+-- Inventory
+GRANT SELECT (id, sku, name)
+ON northstar.products TO 'northstar_inventory_write'@'127.0.0.1';
+
+GRANT SELECT (product_id, quantity, reorder_point, last_counted_at)
+ON northstar.inventory TO 'northstar_inventory_write'@'127.0.0.1';
+
+GRANT UPDATE (quantity, last_counted_at)
+ON northstar.inventory TO 'northstar_inventory_write'@'127.0.0.1';
+
 
 FLUSH PRIVILEGES;
