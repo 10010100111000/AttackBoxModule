@@ -21,7 +21,8 @@
 | Pandora Server | 官方 7.0NG.742_FIX_PERL2020 Tarball，Build 200103，SHA-256 `e043ce647d2c2137b06f8a2c86bd10d4bf534b0b3269fd320f4a19bd562110fb` | 使用官方 Perl 2020 修复版，不再使用普通 742 Server 包 |
 | PHP / DB 兼容线 | Pandora FMS 官方安装资料将 7.0NG 729–758 对应 PHP 7.2；742 时代的数据库使用 MySQL 5.7 兼容线 | 优先固定 PHP 7.2 与 MySQL 5.7；任何兼容替代都必须记录证据和行为差异 |
 | Web 漏洞一 | CVE-2021-32099：chart_generator.php 的 session_id 进入 PandoraFMS User session 查询，导致会话身份伪造 | 必须使用漏洞修复前的真实上游代码，不得重写一个同名 SQLi 路由 |
-| Web RCE | CVE-2020-7935：Pandora FMS 7.0NG.742 File Manager 的管理员 PHP 上传 | 必须保留原版 File Manager 表单、上传校验、`images` 目录与 PHP 执行行为；管理员身份由 CVE-2021-32099 会话 SQLi 获得 |
+| Web RCE route A | CVE-2020-13851：Pandora FMS Events 响应命令执行 | 使用现有 Matt 非管理员 Session 与其 EW（Events Write）权限；保留原版 AJAX 请求、响应 ID 1 和 target 命令执行路径；HTTP 执行身份为 Matt |
+| Web RCE route B | CVE-2020-7935：Pandora FMS 7.0NG.742 File Manager 的管理员 PHP 上传 | 必须保留原版 File Manager 表单、上传校验、`images` 目录与 PHP 执行行为；管理员身份由 CVE-2021-32099 会话 SQLi 获得；HTTP 执行身份为 Matt |
 | Web 身份边界 | Apache mpm-itk 的 Pandora VHost 使用 AssignUserID matt matt；公开复盘中的 Matt Session 不是管理员，不能直接使用 File Manager | 必须区分已有 Matt Session 与伪造的 admin Session；File Manager 由 admin 会话访问，但 PHP 文件实际以 Matt 身份执行；并验证 Web 与 SSH 的 SUID/seccomp 行为 |
 | Root 边界 | /usr/bin/pandora_backup 为 root-owned SUID，调用 tar 时没有使用绝对路径 | 必须通过 SSH 的 Matt 会话验证 SUID 与 PATH 查找；Apache 子进程不能直接获得相同结果 |
 
