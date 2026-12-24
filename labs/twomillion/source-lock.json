@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "lab": "twomillion",
+  "sources": [
+    {
+      "id": "miosp-public-site-capture",
+      "repository": "Miosp/two-million-hackthebox",
+      "commit": "69e412ffdeae2910eccdb6b1f5d755246a6d96d2",
+      "paths": [
+        "tmp/index.html",
+        "tmp/login.html",
+        "tmp/register.html",
+        "tmp/invite.html",
+        "tmp/home.html",
+        "tmp/access.html",
+        "tmp/htb-frontend.min.js",
+        "tmp/htb-frontpage.min.js",
+        "tmp/htb-backend.min.js",
+        "tmp/inviteapi.min.js"
+      ],
+      "use": "Public HTML and browser JavaScript capture. The repository does not contain the original private PHP application source or original CSS assets."
+    },
+    {
+      "id": "h4r1337-admin-source-analysis",
+      "repository": "h4r1337/h4r1337.github.io",
+      "commit": "8a51d500d0979e67dd871e449db86f864b01391d",
+      "path": "posts/two-million/index.html",
+      "use": "AdminController is_admin/update_settings and VPNController admin_vpn source fragments."
+    },
+    {
+      "id": "miosp-live-recon",
+      "repository": "Miosp/two-million-hackthebox",
+      "commit": "69e412ffdeae2910eccdb6b1f5d755246a6d96d2",
+      "paths": [
+        "tmp/apiv1.json",
+        "2026-11-18-22:12-invite-api.md",
+        "2026-11-18-22:14-register-login.md",
+        "2026-11-18-22:30-admin-bypass.md",
+        "2026-11-18-22:34-rce-vpn-generate.md",
+        "2026-11-18-22:44-cve-2023-0386-root.md"
+      ],
+      "use": "Observed route methods, invite API semantics, registration/login flow, command-injection behavior and original kernel-root path."
+    },
+    {
+      "id": "looney-tunables-poc",
+      "repository": "leesh3288/CVE-2023-4911",
+      "commit": "acf0d3a8bd4c437475a7c4c83f5790e53e8103cb",
+      "paths": ["exp.c", "gen_libc.py", "Makefile", "README.md"],
+      "use": "Container-local CVE-2023-4911 Root adaptation."
+    }
+  ],
+  "reconstruction_notes": [
+    "The original private PHP source was not located in the reviewed public repositories. Backend logic is reconstructed from source fragments and observed API contracts.",
+    "The original CSS assets were not present in the captured repository; the page styling will be recreated locally.",
+    "The original CVE-2023-0386 exploit is not run inside Docker because it targets the shared host kernel. Root uses a genuine vulnerable glibc userspace path instead."
+  ]
+}

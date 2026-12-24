@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "lab": "twomillion",
+  "version": "1.0.0",
+  "flags": {
+    "web": {
+      "value": "TTP{m2w3b7q5n4c6v2kp}",
+      "path": "/var/www/html/.env",
+      "owner": "root:www-data",
+      "mode": "0640"
+    },
+    "user": {
+      "value": "TTP{m2u3s7r5q4n6c2kp}",
+      "path": "/home/admin/user.txt",
+      "owner": "root:admin",
+      "mode": "0640"
+    },
+    "root": {
+      "value": "TTP{m2r3t7x5p4q6n2kc}",
+      "path": "/root/root.txt",
+      "owner": "root:root",
+      "mode": "0600"
+    }
+  }
+}

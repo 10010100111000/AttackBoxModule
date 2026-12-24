@@ -1,0 +1,11 @@
+From root Tue Oct 10 09:12:00 2023
+To: admin
+Subject: libc maintenance window
+
+The application host is still on the September image baseline.
+Please review the dynamic loader advisory for GLIBC_TUNABLES and the
+October maintenance notes before the next patch window.
+
+The temporary reproduction files are under /opt/looney.
+Keep the test on this host; do not move the patched loader into the
+system library directories.
