@@ -673,11 +673,13 @@ CI #258（提交 `0bd66324`）通过，最终输出 `FOOTPRINTING_CORE_SERVICE_E
 
 ### MSSQL 实现环境评估（2026-12-24）
 
-Microsoft 官方 SQL Server on Linux 文档要求至少 2 GB 内存、2 个 CPU 核和 6 GB 磁盘；受支持的平台包括 RHEL、SLES、Ubuntu，Linux 容器仅支持 x86-64。当前 Footprinting CI 将目标容器限制为 512 MB，基础镜像为 Debian Bookworm，因此当前单镜像不能直接加入真实 SQL Server 并继续沿用现有资源预算。
+Microsoft 官方 SQL Server on Linux 文档要求至少 2 GB 内存、2 个 CPU 核、2 GHz CPU 和 6 GB 磁盘；SQL Server 数据文件只支持 XFS/ext4，不支持 Btrfs；受支持的平台包括 RHEL、SLES、Ubuntu，Linux 容器仅支持 x86-64。当前 Footprinting CI 将目标容器限制为 512 MB，基础镜像为 Debian Bookworm，因此当前单镜像既不满足资源下限，也不属于官方支持的 Linux 发行版。
 
 官方依据：[SQL Server on Linux 安装要求](https://learn.microsoft.com/sql/linux/sql-server-linux-setup)、[SQL Server Linux 容器快速入门](https://learn.microsoft.com/sql/linux/quickstart-install-connect-docker)。
 
-结论：MSSQL 仍是 HTB 官方范围内的未覆盖项，但不在当前 512 MB 镜像中用 MariaDB、TDS 代理或自制协议服务替代。后续需要在独立 MSSQL Lab 镜像与提高 Footprinting 目标资源/更换受支持基础镜像之间作出选择。Oracle TNS 继续按此前决定暂缓到专门环境。
+结论：MSSQL 仍是 HTB 官方范围内的未覆盖项，但不在当前 Debian / 512 MB 镜像中用 MariaDB、TDS 代理或自制协议服务替代。真实实现需要独立的 Ubuntu/RHEL/SLES 基础镜像并配置至少 2 GB RAM / 2 CPU / 6 GB 磁盘；Oracle TNS 则需要 Oracle Linux 基础镜像和至少 1 GB RAM（建议 2 GB）。两者官方支持的基础系统不同，不能在当前单容器工作流里以一个受支持的系统基底同时承载。
+
+Microsoft 官方依据：[SQL Server on Linux 安装要求](https://learn.microsoft.com/sql/linux/sql-server-linux-setup)。
 
 ### 资源快照与剩余事项
 
