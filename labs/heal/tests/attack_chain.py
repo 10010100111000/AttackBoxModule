@@ -519,8 +519,8 @@ def main() -> None:
         "ron did not obtain effective UID 0 through the SUID Bash transition: " + repr(identity_lines),
     )
 
-    print("PASS: fresh-target Heal path from business reconnaissance through Web, SSH User, and Consul Root.")
-    print("PASS: Web/User/Root Flags exactly match the immutable release manifest.")
+    print("PASS: fresh-target Heal path from business reconnaissance through Web, SSH User, and SUID Bash effective UID 0.")
+    print("PASS: Web/User Flags match the player-path manifest; Root Flag file integrity is checked separately by service acceptance.")
 
 
 if __name__ == "__main__":
