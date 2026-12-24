@@ -7975,7 +7975,7 @@ Context Flags   : Identity
 
 *企业认证能力*（`enterpriseAuthentication`，SID `S-1-15-3-8`）是 AppContainer 的受限能力。具备该能力的低盒进程可以在受支持的企业身份验证场景中，通过 SSPI 使用用户登录会话中的 Windows 域凭据，例如建立 Kerberos 或 NTLM 安全上下文。它授予的是企业身份验证能力，不会取消 AppContainer 的网络能力限制，也不会绕过目标服务器的身份验证和资源授权。
 
-企业认证能力主要用于企业内部的业务应用程序。它属于受限能力，Microsoft Store 应用必须经过相应审核，不能像普通网络能力一样随意声明。代码清单 15-20 是研究实验：脚本直接创建一个带有该 Capability SID 的 LowBox 令牌，用于观察 LSA 的行为；这不代表普通商店应用可以绕过能力声明和审核要求。相关能力用途见 [Microsoft：Networking basics](https://learn.microsoft.com/en-us/windows/uwp/networking/networking-basics) 和 [Microsoft：App capability declarations](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/app-capability-declarations)。
+企业认证能力主要用于企业内部的业务应用程序。它属于受限能力，Microsoft Store 应用必须经过相应审核，不能像普通网络能力一样随意声明。代码清单 15-20 是研究实验：脚本直接创建一个带有该 Capability SID 的 LowBox 令牌，用于观察 LSA 的行为；这不代表普通商店应用可以绕过能力声明和审核要求。相关资料见 [Microsoft：Networking basics](https://learn.microsoft.com/en-us/windows/uwp/networking/networking-basics)、[Microsoft：App capability declarations](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/app-capability-declarations) 和 [Microsoft：AllowUnprivilegedProxyAuth 注册表值](https://support.microsoft.com/en-us/servicing/os/windows-10/2020/09/description-of-the-allowunprivilegedproxyauth-registry-value)。
 
 ```
 PS> $cred = New-LsaCredentialHandle -Package "Negotiate" -UseFlag Outbound
@@ -8005,7 +8005,7 @@ Mechanism List    :
 
 #### 向已知的Web代理进行认证
 
-低盒进程在特定条件下可以使用登录会话凭据向系统配置的 HTTP 代理进行身份验证。此例外针对的是由系统代理配置或自动代理发现注册的代理端点，并不是允许低盒进程把任意服务器伪装成代理。Windows 10 的相关实现还受 `AllowUnprivilegedProxyAuth` 控制；Microsoft 文档说明该值可允许不声明 `enterpriseAuthentication` 的 UWP / Application Guard 应用自动向 HTTP 代理进行身份验证。
+低盒进程在特定条件下可以使用登录会话凭据向系统配置的 HTTP 代理进行身份验证。此例外针对由系统代理配置或自动代理发现注册的代理端点，并不是允许低盒进程把任意服务器伪装成代理。Microsoft 还记录了 Windows 10 1709 至 2004 的特定企业版、教育版和 IoT Enterprise 版本中的 `AllowUnprivilegedProxyAuth` 注册表值：该值为非零时，未声明 `enterpriseAuthentication` 的 UWP 和 Application Guard 应用也可以自动向 HTTP 代理进行身份验证；未创建该值时默认按 `1` 处理。Microsoft 特别警告，启用此行为会让应用接触到 NTLM 身份验证流量，增加中间人、字典和暴力破解风险；设置为 `0` 则禁止这些应用自动使用默认凭据向代理进行身份验证。该值是特定 Windows 版本的系统级兼容设置，不是 `enterpriseAuthentication` 能力的等价替代。
 
 例如，假设目标名称为`HTTP/proxy.mineral.local`。系统管理员必须通过组策略或使用*代理自动配置（PAC）*脚本配置代理地址，以确保具有任意代理配置的Web请求不会通过LSA的检查。代码清单 15-21演示了使用Web代理目标名称来允许网络认证。您必须已配置系统Web代理，此脚本才能正常工作。
 
