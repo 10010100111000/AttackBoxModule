@@ -15,14 +15,15 @@ VALUES ('db-prod-01', '10.10.10.20', 'Primary application database', 8, DATE_SUB
 SET @agent_db = LAST_INSERT_ID();
 
 INSERT INTO tagente_modulo (id_agente, id_tipo_modulo, descripcion, extended_info, nombre, unit, module_interval, id_module_group, flag, id_modulo, disabled, history_data, critical_instructions, warning_instructions, unknown_instructions, disabled_types_event, module_macros, parent_module_id)
+-- id_modulo references tmodule.id_module: 1=Agent module, 2=Network module.
 VALUES
-(@agent_core, 1, 'CPU utilization on the Pandora node', '', 'CPU Usage', '%', 300, 0, 1, 0, 0, 1, '', '', '', '', '', 0),
-(@agent_core, 1, 'Available memory on the Pandora node', '', 'Available Memory', 'MB', 300, 0, 1, 0, 0, 1, '', '', '', '', '', 0),
-(@agent_core, 2, 'Apache service availability', '', 'Apache Service', '', 300, 0, 1, 0, 0, 1, '', '', '', '', '', 0),
-(@agent_edge, 7, 'Gateway ICMP response time', '', 'ICMP Latency', 'ms', 300, 0, 1, 0, 0, 1, '', '', '', '', '', 0),
-(@agent_edge, 2, 'WAN interface operational state', '', 'WAN Interface', '', 300, 0, 1, 0, 0, 1, '', '', '', '', '', 0),
-(@agent_db, 1, 'Active database connections', '', 'MySQL Connections', 'connections', 300, 0, 1, 0, 0, 1, '', '', '', '', '', 0),
-(@agent_db, 2, 'Database service availability', '', 'MySQL Service', '', 300, 0, 1, 0, 0, 1, '', '', '', '', '', 0);
+(@agent_core, 1, 'CPU utilization on the Pandora node', '', 'CPU Usage', '%', 300, 0, 1, 1, 0, 1, '', '', '', '', '', 0),
+(@agent_core, 1, 'Available memory on the Pandora node', '', 'Available Memory', 'MB', 300, 0, 1, 1, 0, 1, '', '', '', '', '', 0),
+(@agent_core, 2, 'Apache service availability', '', 'Apache Service', '', 300, 0, 1, 1, 0, 1, '', '', '', '', '', 0),
+(@agent_edge, 7, 'Gateway ICMP response time', '', 'ICMP Latency', 'ms', 300, 0, 1, 2, 0, 1, '', '', '', '', '', 0),
+(@agent_edge, 2, 'WAN interface operational state', '', 'WAN Interface', '', 300, 0, 1, 1, 0, 1, '', '', '', '', '', 0),
+(@agent_db, 1, 'Active database connections', '', 'MySQL Connections', 'connections', 300, 0, 1, 1, 0, 1, '', '', '', '', '', 0),
+(@agent_db, 2, 'Database service availability', '', 'MySQL Service', '', 300, 0, 1, 1, 0, 1, '', '', '', '', '', 0);
 
 SET @m_cpu = (SELECT id_agente_modulo FROM tagente_modulo WHERE id_agente=@agent_core AND nombre='CPU Usage' LIMIT 1);
 SET @m_mem = (SELECT id_agente_modulo FROM tagente_modulo WHERE id_agente=@agent_core AND nombre='Available Memory' LIMIT 1);

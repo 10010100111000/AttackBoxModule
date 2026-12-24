@@ -6,6 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 WEB = ROOT / 'challenges/pandora-web/Pandora FMS 内部控制台.md'
 FULL = ROOT / 'challenges/pandora/Pandora 从监控服务到 Root.md'
+SEED = ROOT / 'labs/pandora/database/seed.sql'
 FLAGS = {
     'web': 'TTP{pandora_console_event_6d3a91b8e4c2750f}',
     'user': 'TTP{pandora_matt_742_3f9d0a6c7b2e1d85}',
@@ -44,10 +45,29 @@ def check_frontmatter(meta: str, category: str, expected_tags: set[str]) -> None
 def main() -> None:
     web = WEB.read_text(encoding='utf-8')
     full = FULL.read_text(encoding='utf-8')
+    seed = SEED.read_text(encoding='utf-8')
     web_meta = frontmatter(web)
     full_meta = frontmatter(full)
     check_frontmatter(web_meta, 'Web Security', {'SQLi'})
     check_frontmatter(full_meta, 'Linux Privilege Escalation', {'SQLi', 'Command Injection', 'File Upload', 'SNMP', 'SSH', 'SUID', 'PATH Hijacking'})
+    module_rows = re.findall(
+        r"(?m)^\\(@agent_(\\w+),\\s*(\\d+),\\s*'[^']*',\\s*'[^']*',\\s*'([^']+)',\\s*'[^']*',\\s*\\d+,\\s*\\d+,\\s*\\d+,\\s*(\\d+),",
+        seed,
+    )
+    module_server_types = {name: int(server_type) for _, _, name, server_type in module_rows}
+    expected_server_types = {
+        'CPU Usage': 1,
+        'Available Memory': 1,
+        'Apache Service': 1,
+        'ICMP Latency': 2,
+        'WAN Interface': 1,
+        'MySQL Connections': 1,
+        'MySQL Service': 1,
+    }
+    assert module_server_types == expected_server_types, (
+        'Pandora module server-type IDs must reference the upstream tmodule table',
+        module_server_types,
+    )
     assert quiz_answers(web) == [FLAGS['web']]
     assert quiz_answers(full) == [FLAGS['web'], FLAGS['user'], FLAGS['root']]
     assert FLAGS['user'] not in web and FLAGS['root'] not in web
