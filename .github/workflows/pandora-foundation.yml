@@ -72,7 +72,10 @@ jobs:
           bash labs/pandora/tests/foundation_smoke.sh pandora-ci
           bash labs/pandora/tests/attack_chain_e2e.sh pandora-ci
           mkdir -p "$RUNNER_TEMP"
-          if ! docker run --rm --init --ipc=host --network container:pandora-ci -v "$GITHUB_WORKSPACE/labs/pandora/tests:/tests:ro" -v "$RUNNER_TEMP:/artifacts" mcr.microsoft.com/playwright/python:v1.50.0-noble bash -lc "python -m pip install --disable-pip-version-check playwright==1.50.0 && python /tests/browser_acceptance.py"; then
+          PANDORA_ADMIN_PASSWORD="$(docker exec pandora-ci cat /etc/pandora/admin-password)"
+          export PANDORA_ADMIN_PASSWORD
+          if ! docker run --rm --init --ipc=host --network container:pandora-ci -e PANDORA_ADMIN_PASSWORD -v "$GITHUB_WORKSPACE/labs/pandora/tests:/tests:ro" -v "$RUNNER_TEMP:/artifacts" mcr.microsoft.com/playwright/python:v1.50.0-noble bash -lc "python -m pip install --disable-pip-version-check playwright==1.50.0 && python /tests/browser_acceptance.py"; then
+            unset PANDORA_ADMIN_PASSWORD
             echo '--- Pandora Console application log ---'
             docker exec pandora-ci sh -lc 'tail -n 120 /var/www/pandora/pandora_console/pandora_console.log 2>&1 || true'
             echo '--- MySQL server log ---'
