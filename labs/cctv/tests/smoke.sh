@@ -18,6 +18,8 @@ docker exec "$CONTAINER" grep -q "Motion 4.7.1 Running" /tmp/cctv-motion-control
 test "$(docker exec "$CONTAINER" curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8888/)" = "404"
 docker exec "$CONTAINER" ffprobe -v error -rtsp_transport tcp -show_entries stream=codec_name -of csv=p=0 rtsp://127.0.0.1:8554/cctv > /tmp/cctv-rtsp-codec.txt
 test -s /tmp/cctv-rtsp-codec.txt
+docker exec "$CONTAINER" timeout 15 ffmpeg -hide_banner -loglevel error -i http://127.0.0.1:9081/ -frames:v 1 -y /tmp/cctv-motion-frame.jpg
+docker exec "$CONTAINER" test -s /tmp/cctv-motion-frame.jpg
 
 test "$(docker exec "$CONTAINER" mysql --protocol=socket -uroot -N -e "SELECT COUNT(*) FROM zm.Users WHERE Username IN ('admin','mark','superadmin')")" = "3"
 test "$(docker exec "$CONTAINER" mysql --protocol=socket -uroot -N -e "SELECT COUNT(*) FROM zm.Monitors WHERE Name='CAM 01'")" = "1"
