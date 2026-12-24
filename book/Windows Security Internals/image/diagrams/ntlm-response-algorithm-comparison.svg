@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1000" viewBox="0 0 1800 1000" role="img" aria-labelledby="title desc">
+  <title id="title">NTLMv1, NTLM2 Session and NTLMv2 response algorithms</title>
+  <desc id="desc">Three columns compare NTLMv1 without extended session security, NTLM2 Session which is NTLMv1 with extended session security, and NTLMv2. They show the NT response, LM response, SessionBaseKey and KeyExchangeKey formulas. Protocol version is configured rather than negotiated; flags negotiate capabilities such as ESS.</desc>
+  <defs>
+    <style>
+      .bg{fill:#F5F8FC}.title{font:700 34px 'Microsoft YaHei',sans-serif;fill:#172B45}.sub{font:500 17px 'Microsoft YaHei',sans-serif;fill:#50647C}
+      .head{font:700 21px 'Microsoft YaHei',sans-serif;fill:#17324D}.body{font:500 16px 'Microsoft YaHei',sans-serif;fill:#30465E}.small{font:500 14px 'Microsoft YaHei',sans-serif;fill:#52677E}
+      .panel{fill:#FFFFFF;stroke:#B4C2D1;stroke-width:2}.blue{fill:#EAF3FF;stroke:#6E9ACB;stroke-width:2}.teal{fill:#E8F6F3;stroke:#6BA99C;stroke-width:2}.amber{fill:#FFF4DF;stroke:#D2A34E;stroke-width:2}.purple{fill:#F1EDFF;stroke:#9788C7;stroke-width:2}.green{fill:#EAF6EA;stroke:#78A978;stroke-width:2}
+      .line{stroke:#49627D;stroke-width:2.5;fill:none}
+    </style>
+  </defs>
+  <rect class="bg" width="1800" height="1000"/>
+  <text class="title" x="55" y="58">NTLM：三种响应算法，不是三个可协商版本</text>
+  <text class="sub" x="55" y="94">响应算法由客户端与服务器预先配置；NegotiateFlags 交换 ESS、签名、密封、密钥交换等能力。</text>
+
+  <rect class="panel" x="45" y="140" width="550" height="710" rx="12"/>
+  <rect class="blue" x="65" y="160" width="510" height="70" rx="8"/>
+  <text class="head" x="90" y="204">NTLMv1（未协商 ESS）</text>
+
+  <rect class="blue" x="75" y="265" width="490" height="105" rx="8"/>
+  <text class="head" x="95" y="305">NT Response</text>
+  <text class="body" x="95" y="342">DESL(NTOWFv1, ServerChallenge)</text>
+  <text class="small" x="95" y="360">固定 24 字节</text>
+
+  <rect class="teal" x="75" y="395" width="490" height="105" rx="8"/>
+  <text class="head" x="95" y="435">LM Response</text>
+  <text class="body" x="95" y="472">DESL(LMOWFv1, ServerChallenge)</text>
+  <text class="small" x="95" y="490">NoLMResponseNTLMv1=TRUE 时使用 NT Response</text>
+
+  <rect class="purple" x="75" y="525" width="490" height="95" rx="8"/>
+  <text class="head" x="95" y="565">SessionBaseKey</text>
+  <text class="body" x="95" y="600">MD4(NTOWFv1)</text>
+
+  <rect class="amber" x="75" y="645" width="490" height="170" rx="8"/>
+  <text class="head" x="95" y="685">KeyExchangeKey</text>
+  <text class="body" x="95" y="722">LM_KEY → LMOWF + DES</text>
+  <text class="body" x="95" y="754">REQUEST_NON_NT_SESSION_KEY → LMOWF[0..7] + Z(8)</text>
+  <text class="small" x="95" y="790">否则等于 SessionBaseKey</text>
+
+  <rect class="panel" x="625" y="140" width="550" height="710" rx="12"/>
+  <rect class="teal" x="645" y="160" width="510" height="70" rx="8"/>
+  <text class="head" x="670" y="204">NTLM2 Session（NTLMv1 + ESS）</text>
+
+  <rect class="blue" x="655" y="265" width="490" height="105" rx="8"/>
+  <text class="head" x="675" y="305">NT Response</text>
+  <text class="body" x="675" y="342">DESL(NTOWFv1, MD5(ServerChallenge ||</text>
+  <text class="body" x="675" y="362">ClientChallenge)[0..7])</text>
+
+  <rect class="teal" x="655" y="395" width="490" height="105" rx="8"/>
+  <text class="head" x="675" y="435">LM Response</text>
+  <text class="body" x="675" y="472">ClientChallenge (8 bytes) || Z(16)</text>
+  <text class="small" x="675" y="490">不是 LMv2 HMAC</text>
+
+  <rect class="purple" x="655" y="525" width="490" height="95" rx="8"/>
+  <text class="head" x="675" y="565">SessionBaseKey</text>
+  <text class="body" x="675" y="600">MD4(NTOWFv1)</text>
+
+  <rect class="amber" x="655" y="645" width="490" height="170" rx="8"/>
+  <text class="head" x="675" y="685">KeyExchangeKey</text>
+  <text class="body" x="675" y="722">HMAC-MD5(SessionBaseKey,</text>
+  <text class="body" x="675" y="752">ServerChallenge || ClientChallenge)</text>
+  <text class="small" x="675" y="790">ESS 改变 KXKEY，不改变 NTLMv1 响应算法</text>
+
+  <rect class="panel" x="1205" y="140" width="550" height="710" rx="12"/>
+  <rect class="purple" x="1225" y="160" width="510" height="70" rx="8"/>
+  <text class="head" x="1250" y="204">NTLMv2</text>
+
+  <rect class="blue" x="1235" y="265" width="490" height="105" rx="8"/>
+  <text class="head" x="1255" y="305">NT Response</text>
+  <text class="body" x="1255" y="342">NTProofStr (16 bytes) || NTLMv2 Blob</text>
+  <text class="small" x="1255" y="360">Blob 含时间戳、客户端质询、TargetInfo</text>
+
+  <rect class="teal" x="1235" y="395" width="490" height="105" rx="8"/>
+  <text class="head" x="1255" y="435">LM Response</text>
+  <text class="body" x="1255" y="472">HMAC-MD5(ResponseKeyLM, Server || Client)</text>
+  <text class="small" x="1255" y="490">再拼接 ClientChallenge；有时间戳时常为 Z(24)</text>
+
+  <rect class="purple" x="1235" y="525" width="490" height="95" rx="8"/>
+  <text class="head" x="1255" y="565">SessionBaseKey</text>
+  <text class="body" x="1255" y="600">HMAC-MD5(ResponseKeyNT, NTProofStr)</text>
+
+  <rect class="amber" x="1235" y="645" width="490" height="170" rx="8"/>
+  <text class="head" x="1255" y="685">KeyExchangeKey</text>
+  <text class="body" x="1255" y="722">KeyExchangeKey = SessionBaseKey</text>
+  <text class="small" x="1255" y="760">后续再按 KEY_EXCH 派生 ExportedSessionKey</text>
+  <text class="small" x="1255" y="790">NTOWFv2 同时产生 ResponseKeyNT / LM</text>
+
+  <rect class="green" x="45" y="885" width="1710" height="75" rx="10"/>
+  <text class="head" x="70" y="930">识别关键：</text>
+  <text class="body" x="220" y="930">NTLMv1 与 NTLM2 Session 的 NT Response 都是 24 字节；NTLM2 Session 常见 LM Response = ClientChallenge || Z(16)。NTLMv2 的 NT Response 是 NTProofStr + Blob。</text>
+</svg>

@@ -4759,9 +4759,9 @@ NTLM 源自 *LAN Manager（LM）* 身份验证协议。LM 最初作为 LAN Manag
 
 **NTLMv2**：在 NT 4 Service Pack 4 中引入的 NTLM 版本，增加了额外的安全特性。
 
-**NTLM2 Session（NTLMv1 Extended Session Security）**：在 NTLMv1 基础上使用扩展会话安全机制，不应与使用 NTLMv2 响应算法的 NTLMv2 身份验证混淆。
+**NTLM2 Session（NTLMv1 + Extended Session Security，ESS）**：仍使用 NTLMv1 的固定 24 字节 DES 响应算法，只是在服务器质询中引入客户端质询，并使用 ESS 的会话密钥派生与消息保护机制。它不是 NTLMv2 响应算法。
 
-本章以 NTLMv2 为例。能使用哪些认证模式取决于系统版本和安全策略：[Windows 11 24H2 与 Windows Server 2025 已移除 NTLMv1](https://learn.microsoft.com/windows/whats-new/deprecated-features-resources)，这不等于移除了整个 NTLM。现代环境应优先使用 Kerberos，并限制不再需要的 NTLM 使用。还要区分版本选择和能力协商：[NegotiateFlags](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/10691036-e7f7-46d6-8aad-cab283993bd8) 协商的是协议能力，不是在 NTLMv1 和 NTLMv2 之间商定一个版本。
+本章以 NTLMv2 为例。能使用哪些认证模式取决于系统版本和安全策略：[Windows 11 24H2 与 Windows Server 2025 已移除 NTLMv1](https://learn.microsoft.com/windows/whats-new/deprecated-features-resources)，这不等于移除了整个 NTLM。现代环境应优先使用 Kerberos，并限制不再需要的 NTLM 使用。还要区分**响应算法选择**与**能力协商**：MS-NLMP 明确规定，LM、NTLMv1 和 NTLMv2 响应算法不由协议协商，而必须在客户端和服务器上预先配置；`NegotiateFlags` 交换的是 Unicode、签名、密封、ESS、密钥交换等能力。`ExtendedSessionSecurity` 也不是“选择 NTLMv2”的版本标志。参见 [Microsoft：NTLM v1 Authentication](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/464551a8-9fc4-428e-b3d3-bc5bfb2e73a5)、[NTLM v2 Authentication](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/5e550938-91d4-459f-b67d-75d70009e3f3) 和 [NEGOTIATE flags](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/99d90ff4-957f-4c8a-80e4-5bfe5a9a9832)。
 
 图 13-1 概述了 Windows 客户端应用程序与 Windows 服务器之间的 NTLM 身份验证过程。
 
@@ -4839,14 +4839,14 @@ Version: 10.0.XXXXX.XX
 | Unicode                 | 客户端支持 Unicode 字符串。                                  |
 | Oem                     | 客户端支持字节字符串（例如，ASCII）。                        |
 | RequestTarget           | 客户端要求服务器在响应中发送目标名称。                       |
-| NTLM                    | 客户端请求使用 NTLM 哈希。                                   |
+| NTLM                    | 表示使用 NTLM 协议能力；不单独标识 NTLMv1 或 NTLMv2 响应算法。 |
 | AlwaysSign              | 客户端请求对认证进行签名以确保完整性。                       |
-| ExtendedSessionSecurity | 客户端请求 NTLMv2 会话安全性。                               |
+| ExtendedSessionSecurity | 请求扩展会话安全（ESS）；若响应算法预先配置为 NTLMv1，则可形成 NTLM2 Session。 |
 | Version                 | 客户端已发送操作系统和 NTLM 协议版本。                       |
 | Key128Bit               | 客户端请求 128 位签名密钥。                                  |
 | Key56Bit                | 客户端请求 56 位签名密钥。                                   |
 
-您可能想知道为什么设置了 `ExtendedSessionSecurity` 标志。此标志将 NTLMv1 更改为 NTLMv2 会话安全性，但我之前提到过 NTLMv1 默认是禁用的。LSA 仍然设置该标志，以防服务器响应请求 NTLMv1。除了 `Version` 之外，这些标志都表示客户端所需的功能。`Version` 标志指示操作系统版本的主要、次要和构建值，以及 NTLM 协议版本，自 Windows Server 2003 以来该版本已固定为 15。
+`ExtendedSessionSecurity` 是能力标志，不是响应算法版本选择器。客户端在 NEGOTIATE 中提出 ESS 能力，服务器可在 CHALLENGE 中确认支持；当双方协商 ESS、而本机预先配置的响应算法为 NTLMv1 时，客户端生成的是 NTLM2 Session 响应。若本机配置的是 NTLMv2，则仍按 NTLMv2 的 `NTProofStr` 和 Blob 算法计算响应，只是同时使用协商到的 ESS 会话安全能力。换言之，ESS 不会把 NTLMv1 响应算法改造成 NTLMv2，也不是服务器“请求客户端使用 NTLMv1”。除 `Version` 外，这些标志描述本次交换支持或请求的功能；`Version` 字段用于携带操作系统版本信息，不负责选择 NTLM 响应算法。
 
 NTLM 可以使用 MIC（Message Integrity Code）保护身份验证握手。MIC 是以 `ExportedSessionKey` 为密钥，对 NEGOTIATE、CHALLENGE 和 AUTHENTICATE 三条原始消息计算的 HMAC-MD5；计算 AUTHENTICATE 消息时，先把其中的 MIC 字段置零。MIC 保护的是认证协商消息，不是后续每一条应用数据。它也不是 `MakeSignature` 生成的消息签名：后者在认证完成后，使用方向性签名密钥和消息序列号保护每条受保护消息。MIC 字段并非每次 NTLMv2 交换都必然出现；当服务器的 TargetInfo 带有 `MsvAvTimestamp` 时，客户端 SHOULD 提供 MIC，并在 `MsvAvFlags` 中设置表示 MIC 存在的标志位。服务器根据该标志判断是否需要验证 MIC。参见 [Microsoft：Client Receives a CHALLENGE_MESSAGE](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/c0250a97-2940-40c7-82fb-20d208c71e96) 和 [Server Receives an AUTHENTICATE_MESSAGE](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/f9e6fbc4-a953-4f24-b229-ccdcc213b9ec)。
 
@@ -4983,15 +4983,35 @@ NT Response: 96018E031BBF1666211D91304A0939D27EA972776C6C0191
 ```
 
 
-你还可以通过查看标志和LM哈希来区分NTLMv1和NTLMv2 Session。如果设置了ExtendedSessionSecurity标志，则表明正在使用NTLMv2 Session；否则，系统正在使用NTLMv1。在NTLMv2中，LM哈希字段被重新用于包含客户端质询，这可能会让你感到困惑，因为你可能认为已协商了LM哈希。你可以通过客户端质询仅8字节长来区分哈希和客户端质询，如下所示：
+本例的 LM Response 为 `CB00748C3F04CB57` 后接 16 字节零值。前 8 字节是客户端质询，因此该字段呈现的是 NTLM2 Session 的 `ClientChallenge || Z(16)` 形式，而不是 NTLMv2 的 LMv2 HMAC 响应。仅凭 NT Response 长度或 `ExtendedSessionSecurity` 标志，不能判断响应算法版本；详细区分见下一节。
+
+#### NTLMv1、NTLM2 Session 与 NTLMv2：响应算法的边界
+
+三种机制使用相同的 NEGOTIATE、CHALLENGE、AUTHENTICATE 消息流程，但计算响应的算法不同。尤其要注意：**NTLM2 Session 不是 NTLMv2**。它仍然使用 NTLMv1 的固定 24 字节 NT 响应，只是在服务器质询中引入客户端质询，并使用 ESS 派生会话密钥。
+
+| 比较项 | NTLMv1（未协商 ESS） | NTLM2 Session（NTLMv1 + ESS） | NTLMv2 |
+| --- | --- | --- | --- |
+| 响应算法 | NTOWFv1 / LMOWFv1 + DESL | NTOWFv1 + DESL，质询先经 MD5 组合 | NTOWFv2 / LMOWFv2 + HMAC-MD5 |
+| NT Response | 固定 24 字节：`DESL(NTOWFv1, ServerChallenge)` | 固定 24 字节：`DESL(NTOWFv1, MD5(ServerChallenge || ClientChallenge)[0..7])` | 16 字节 `NTProofStr` + 可变长度 NTLMv2 Blob |
+| LM Response | `DESL(LMOWFv1, ServerChallenge)`；若 `NoLMResponseNTLMv1` 为 TRUE，则发送 NT Response | 8 字节 `ClientChallenge` + 16 字节零填充 | LMv2：16 字节 HMAC-MD5 + 8 字节 `ClientChallenge`；若服务器 TargetInfo 含时间戳，客户端 SHOULD 发送 24 字节零值而不发送 LMv2 响应 |
+| SessionBaseKey | `MD4(NTOWFv1)` | `MD4(NTOWFv1)` | `HMAC-MD5(ResponseKeyNT, NTProofStr)` |
+| KeyExchangeKey | 依赖 `LM_KEY`、`REQUEST_NON_NT_SESSION_KEY` 等标志；否则等于 SessionBaseKey | `HMAC-MD5(SessionBaseKey, ServerChallenge || ClientChallenge)` | 等于 SessionBaseKey |
+
+![NTLMv1、NTLM2 Session 与 NTLMv2 的响应算法对比](./image/diagrams/ntlm-response-algorithm-comparison.svg)
+
+*补充示意图：NTLM2 Session 仍是 NTLMv1 响应算法；ESS 改变质询输入和 KXKEY，而 NTLMv2 使用独立的 HMAC 响应结构。*
+
+**NTLMv1 的响应。** `NTOWFv1` 是密码的 Unicode 字节串经 MD4 计算得到的 16 字节 NT 哈希。`DESL` 将 16 字节响应密钥补零到 21 字节，分成三个 7 字节 DES 密钥，分别加密同一个 8 字节服务器质询，最后连接成 24 字节响应。LM 响应使用另一种历史密钥派生 `LMOWFv1`；该算法把密码转换为大写并按 14 字符分段，因此无法表示超过 14 个字符的密码。MS-NLMP 将 `NoLMResponseNTLMv1` 的默认值定义为 TRUE；此时 LM Response 字段使用 NT Response 的值，而不是再计算 LM 响应。参见 [Microsoft：NTLM v1 Authentication](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/464551a8-9fc4-428e-b3d3-bc5bfb2e73a5) 和 [Variables Internal to the Protocol](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/f711d059-3983-4b9d-afbb-ff2f8c97ffbf)。
+
+对于未协商 ESS 的 NTLMv1，KXKEY 还存在两个历史兼容分支：若协商 `LM_KEY`，则计算 `DES(LMOWF[0..6], LMResponse[0..7]) || DES(LMOWF[7] || 0xBDBDBDBDBDBD, LMResponse[0..7])`，连接两个 8 字节结果得到 128 位 KXKEY；否则，若协商 `REQUEST_NON_NT_SESSION_KEY`，则取 LMOWF 的前 8 字节并追加 8 字节零值；两者都未设置时，KXKEY 才等于 SessionBaseKey。`LM_KEY` 与 ESS 互斥；若双方同时提出，协议要求优先保留 ESS。NTLM2 Session 使用 ESS 专用的 HMAC-MD5 分支；NTLMv2 则直接把 SessionBaseKey 作为 KXKEY。参见 [Microsoft：KXKEY](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/d86303b5-b29e-4fb9-b119-77579c761370) 和 [NEGOTIATE flags](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/99d90ff4-957f-4c8a-80e4-5bfe5a9a9832)。
+
+**NTLM2 Session 的响应。** ESS 协商成功且响应算法预先配置为 NTLMv1 时，客户端生成 8 字节随机 `ClientChallenge`，计算 `MD5(ServerChallenge || ClientChallenge)`，取结果前 8 字节作为新的 DESL 输入。NT Response 仍是 24 字节 DESL 结果；LM Response 则直接放入 `ClientChallenge || Z(16)`。因此，抓包中看到 LM Response 的前 8 字节像随机质询、后 16 字节全零，是 NTLM2 Session 的典型形态，不是 NTLMv2 的 LMv2 响应。它的 SessionBaseKey 仍沿用 NTLMv1 规则，但 KXKEY 改为 `HMAC-MD5(SessionBaseKey, ServerChallenge || LMResponse[0..7])`；由于 LM Response 前 8 字节就是 ClientChallenge，这也可以写成 `HMAC-MD5(SessionBaseKey, ServerChallenge || ClientChallenge)`。参见 [Microsoft：NEGOTIATE flags](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/99d90ff4-957f-4c8a-80e4-5bfe5a9a9832) 和 [KXKEY](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/d86303b5-b29e-4fb9-b119-77579c761370)。
+
+**NTLMv2 的响应。** `ResponseKeyNT` 与 `ResponseKeyLM` 都由 NTOWFv2 产生。NT Response 由 `NTProofStr || NTLMv2_Blob` 组成：Blob 包含响应版本、时间戳、客户端质询以及服务器提供的 AV_PAIR TargetInfo；`NTProofStr` 则是对服务器质询和整个 Blob 计算的 HMAC-MD5。若发送 LMv2 响应，其格式是 `HMAC-MD5(ResponseKeyLM, ServerChallenge || ClientChallenge) || ClientChallenge`，不是“客户端质询 + 16 个零”。若 CHALLENGE 的 TargetInfo 含 `MsvAvTimestamp`，客户端 SHOULD 不发送 LMv2 响应，并以 24 字节零值代替。参见 [Microsoft：NTLM v2 Authentication](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/5e550938-91d4-459f-b67d-75d70009e3f3)、[LMv2_RESPONSE](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/8659238f-f5a9-44ad-8ee7-f37d3a172e56) 和 [Client Receives a CHALLENGE_MESSAGE](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/c0250a97-2940-40c7-82fb-20d208c71e96)。
+
+**抓包判断。** 不能只凭 24 字节 NT Response 就断言是 NTLMv1：NTLMv1 和 NTLM2 Session 都使用固定 24 字节 NT Response。应结合 `ExtendedSessionSecurity` 标志及 LM Response 内容判断：NTLM2 Session 常见的 LM Response 是 `ClientChallenge || Z(16)`；NTLMv2 的 NT Response 则以 16 字节 NTProofStr 开头，后接带时间戳、客户端质询和 TargetInfo 的 Blob。NTLMv2 的 LM Response 可能是 LMv2 HMAC 响应，也可能因服务器提供时间戳而为 24 字节零值。实际系统还可能省略 LM Response，因此应联合检查响应长度、字段内容和协商标志，不能依赖单一字段。
 
 
-```
-LM Response: CB00748C3F04CB5700000000000000000000000000000000
-```
-
-
-剩余的16字节用零填充。
 
 ##### 请求令牌对象
 
@@ -5964,7 +5984,9 @@ VERBOSE:           00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F  - 0123456789
 
 判断一次登录由谁验证，要看账户归谁管理：本地账户由目标计算机验证，域成员服务器则通常请域控制器验证域账户。无论由谁验证，目标服务仍要判断用户是否有权访问资源。第一跳登录成功也不等于目标服务得到了代表用户访问另一台服务器的能力。
 
-本章还把 NTLM 网络登录与服务登录分开：SCM 为服务账户建立的 Service 登录会话提供服务进程主令牌；每次 NTLM 客户端认证则在服务器上建立独立的 Network 登录会话，服务可以在满足模拟检查时把客户端令牌附加到工作线程。SeImpersonatePrivilege 参与本机模拟授权，不执行 NTLM 认证，也不提供 Kerberos 委派能力。NTLMv2 的密钥派生链从 NTOWFv2 和 NTProofStr 开始，经 SessionBaseKey、KeyExchangeKey 得到 ExportedSessionKey；MIC 保护认证握手，方向性 SigningKey 和 SealingKey 则保护后续消息。通信结束时，客户端和服务器分别删除本地 SSPI 安全上下文并释放凭据句柄；服务若单独取得客户端访问令牌，还要独立关闭该 Token 句柄。SSPI 上下文释放、Token 句柄关闭和 LSA 登录会话删除遵循不同的生命周期。本章还区分了 NTLM 的服务绑定（目标 SPN）与通道绑定（TLS CBT）：它们是 EPA 的两种独立机制，只有服务器配置并执行相应验证时才构成中继防护。本章讨论了 NTLM 中继风险，以及 Windows 如何通过活动服务器质询检查和扩展保护身份验证缓解风险。身份验证、消息完整性和消息保密是不同的目标：后两者分别由签名和加密提供，是否实际使用取决于协议和应用的配置。
+本章还区分了三种响应算法：NTLMv1 使用固定长度 DES 响应；NTLM2 Session 是 NTLMv1 与 ESS 的组合；NTLMv2 使用 NTProofStr 和结构化 Blob。响应算法由双方预先配置，ESS 是能力协商，不是版本选择。三者的 SessionBaseKey 与 KXKEY 派生路径也不同。NTLMv2 的密钥派生链从 NTOWFv2 和 NTProofStr 开始，经 SessionBaseKey、KeyExchangeKey 得到 ExportedSessionKey；MIC 保护认证握手，方向性 SigningKey 和 SealingKey 则保护后续消息。
+
+本章还把 NTLM 网络登录与服务登录分开：SCM 为服务账户建立的 Service 登录会话提供服务进程主令牌；每次 NTLM 客户端认证则在服务器上建立独立的 Network 登录会话，服务可以在满足模拟检查时把客户端令牌附加到工作线程。SeImpersonatePrivilege 参与本机模拟授权，不执行 NTLM 认证，也不提供 Kerberos 委派能力。通信结束时，客户端和服务器分别删除本地 SSPI 安全上下文并释放凭据句柄；服务若单独取得客户端访问令牌，还要独立关闭该 Token 句柄。SSPI 上下文释放、Token 句柄关闭和 LSA 登录会话删除遵循不同的生命周期。本章还区分了 NTLM 的服务绑定（目标 SPN）与通道绑定（TLS CBT）：它们是 EPA 的两种独立机制，只有服务器配置并执行相应验证时才构成中继防护。本章讨论了 NTLM 中继风险，以及 Windows 如何通过活动服务器质询检查和扩展保护身份验证缓解风险。身份验证、消息完整性和消息保密是不同的目标：后两者分别由签名和加密提供，是否实际使用取决于协议和应用的配置。
 
 下一章转向 Kerberos：先认识由谁签发票据、由谁验证票据，再看票据如何建立服务端的安全上下文。
 
