@@ -121,7 +121,8 @@ The E2E root proof is intentionally explicit about what is original and what is 
 
 ### Branch synchronization snapshot
 
-- Pilgrimage implementation merged to main in 9098c2360c5494b3057206f10cf5c179cf642e03.
-- Shared image build-condition fix committed as 82851a89a162e2093a0e71624201e698d30b4641; Markdown rebuild isolation fix committed as 698b89e156d88b86dbda1ed9a904f19495a7e01b.
-- Last verified main snapshot before this record update: ccd582c4968d8aca585e83d5a66bedd868b44cdd. Fast-forward the lab branch to current main before any further work.
-- No PR was created; main integration and GHCR publication are complete.
+- Pilgrimage implementation merged to main in commit 9098c2360c5494b3057206f10cf5c179cf642e03.
+- Shared image build-condition fix committed as 82851a89a162e2093a0e71624201e698d30b4641; Markdown documentation exclusion fix committed as 698b89e156d88b86dbda1ed9a904f19495a7e01b.
+- Main and lab/htb-pilgrimage were fast-forwarded to the same commit b58c3bc12168d314caccd04eaf34ecddabd5e9b4 after release metadata and documentation updates. The comparison showed zero unique commits on either side.
+- The fast-forward push triggered only Workflow Lint and Web Curriculum consistency; both passed in Actions runs 51471987585 and 51471987589. The dedicated E2E did not run because no target runtime or player-test files changed.
+- GHCR publication is complete; current published image is pilgrimage-v1.0.1, with v1.0.0 retained in history. No PR was created.
