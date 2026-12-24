@@ -6,26 +6,31 @@ ENV COMPOSER_HOME=/tmp/composer
 
 COPY app/staging/composer.json /var/www/staging/composer.json
 
-RUN printf '%s\n' 'deb [arch=amd64 trusted=yes] https://repo.mongodb.org/apt/ubuntu bionic/mongodb-org/4.0 multiverse' > /etc/apt/sources.list.d/mongodb-org-4.0.list \
- && apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
+# Bootstrap trusted HTTPS before downloading the archived MongoDB packages.
+RUN apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
+ && apt-get install -y --no-install-recommends ca-certificates wget \
+ && update-ca-certificates \
+ && wget -qO /tmp/mongodb-org-server.deb https://repo.mongodb.org/apt/ubuntu/dists/bionic/mongodb-org/4.0/multiverse/binary-amd64/mongodb-org-server_4.0.12_amd64.deb \
+ && wget -qO /tmp/mongodb-org-shell.deb https://repo.mongodb.org/apt/ubuntu/dists/bionic/mongodb-org/4.0/multiverse/binary-amd64/mongodb-org-shell_4.0.12_amd64.deb \
+ && test "$(dpkg-deb -f /tmp/mongodb-org-server.deb Version)" = "4.0.12" \
+ && test "$(dpkg-deb -f /tmp/mongodb-org-shell.deb Version)" = "4.0.12" \
+ && sha256sum /tmp/mongodb-org-server.deb /tmp/mongodb-org-shell.deb \
+ && apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
  && apt-get install -y --no-install-recommends \
       apache2 \
       libapache2-mod-php7.2 \
       php7.2-cli \
       php7.2-zip \
       unzip \
-      mongodb-org-server=4.0.12 \
-      mongodb-org-shell=4.0.12 \
       openssh-server \
-      openjdk-11-jre-headless=11.0.4+11-1ubuntu2~18.04.3 \
+      openjdk-11-jre-headless=11.0.19+7~us1-0ubuntu1~18.04.1 \
       libssl1.1 \
       libsasl2-2 \
-      wget \
       util-linux \
-      ca-certificates \
       openssl \
- && wget -qO /usr/local/bin/composer https://getcomposer.org/download/2.2.24/composer.phar \
- && chmod 0755 /usr/local/bin/composer \
+      /tmp/mongodb-org-server.deb \
+      /tmp/mongodb-org-shell.deb \
+ && rm -f /tmp/mongodb-org-server.deb /tmp/mongodb-org-shell.deb \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 
 COPY build/php/ubuntu18.04-amd64/php7.2-api-20170718/mongodb.so /usr/lib/php/20170718/mongodb.so
