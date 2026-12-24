@@ -8372,7 +8372,7 @@ PS> function Get-AuthFailureStatus {
 ❸ PS> Get-NtToken -Logon -User $env:USERNAME -Domain $env:USERDOMAIN -Password "InvalidPassword"
 PS> Get-NtToken -Logon -User "NotARealUser" -Domain $env:USERDOMAIN -Password "pwd"
 ❹ PS> Get-WinEvent -FilterHashtable @{logname='Security';id=@(4625)} |
-Sort-Object TimeCreated | Select-Object -Last 2 |
+Sort-Object TimeCreated -Descending | Select-Object -First 2 |
 Get-EventLogProperty | Get-AuthFailureStatus
 TimeCreated           UserName      DomainName  StatusName              SubStatusName
 -----------           --------      ----------  ----------              -------------
@@ -8385,7 +8385,7 @@ TimeCreated           UserName      DomainName  StatusName              SubStatu
 
 我们首先定义一个函数，将记录属性转换为更容易分析的对象❶。除了时间戳、用户名和域名，还保留原始 `Status` / `SubStatus` 十六进制值，并分别将它们转换为 NTSTATUS 名称❷。`ConvertTo-NtStatusName` 先把无符号十六进制值转换为 32 位有符号整数，因为 `Get-NtStatus -Status` 接收的是 `Int32`；这样可以正确处理最高位为 1 的 NTSTATUS 值，而不会发生有符号整数溢出。保留原始代码也很重要，便于在名称未知或版本差异时回查。
 
-然后，我们执行两次失败的身份验证以在事件日志中生成一些条目❸。我们按时间升序选择这两条新记录，避免 `Get-WinEvent` 默认的最新优先顺序与示例输出顺序相反；随后将记录转换为更容易阅读的对象❹。在生成的输出中，我们可以看到两个条目。第一个的子状态为STATUS_WRONG_PASSWORD，表明用户有效但密码错误。第二个的子状态为STATUS_NO_SUCH_USER，表明用户不存在。
+然后，我们执行两次失败的身份验证以在事件日志中生成一些条目❸。`Get-WinEvent` 默认按最新时间优先返回记录；示例显式按时间降序排序并选取最新两条，使输出顺序稳定❹。在生成的输出中，我们可以看到两个条目。第一个的子状态为STATUS_WRONG_PASSWORD，表明用户有效但密码错误。第二个的子状态为STATUS_NO_SUCH_USER，表明用户不存在。
 
 #### 使用安全通道提取服务器的TLS证书
 
