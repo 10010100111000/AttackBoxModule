@@ -161,6 +161,7 @@ def main() -> None:
     require('BASE = os.environ.get("CCTV_BASE_URL"' in zm_sqli_test and 'CCTV_BASE_URL="$BASE_URL" python3' in read("labs/cctv/tests/smoke.sh"), "SQLi verification uses the external HTTP player entry")
     require("0 UNION SELECT 1,2,3,4" in zm_sqli_test and "Event_Data" in zm_sqli_test and FLAGS["web"] in zm_sqli_test, "live boolean SQLi extraction of the Web Flag")
     require("assert_orphan_flag_not_exposed" in zm_sqli_test and "view=events" in zm_sqli_test and "/zm/api/events.json" in zm_sqli_test, "orphan Event_Data Web Flag is checked against the normal Events UI and API before SQLi")
+    require("api_status not in (200, 401, 403)" in zm_sqli_test and "api_status not in (200, 401, 403, 404)" not in zm_sqli_test, "Events API visibility check rejects a missing or incorrect endpoint")
     require("hash_expression = " in zm_sqli_test and "ASCII(SUBSTRING" in zm_sqli_test and "MARK_BCRYPT_HASH=" in zm_sqli_test, "authenticated SQLi extracts mark bcrypt hash through the boolean oracle")
     require('"Host": "cctv.ttp"' in zm_sqli_test and "login_status" in zm_sqli_test and "body_excerpt" in zm_sqli_test, "ZoneMinder login host and failure diagnostics")
     motioneye_test = read("labs/cctv/tests/motioneye-cve-smoke.py")

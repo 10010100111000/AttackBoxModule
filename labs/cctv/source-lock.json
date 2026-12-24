@@ -521,7 +521,7 @@
         "area": "ZoneMinder SQL injection",
         "original_evidence": "CVE-2024-51482 affects event.php removetag tid in ZoneMinder versions through 1.37.64; original machine runs 1.37.63.",
         "implementation": "ZoneMinder source commit a24fbe4574b42804167fc9686d7d96d8091c67f0; labs/cctv/tests/zoneminder-sqli-smoke.py",
-        "verification": "The external player test logs in to ZoneMinder, checks that the orphan Event_Data Web Flag is absent from the normal Events page and Events API, then exercises the authenticated boolean SQLi oracle to extract the Web Flag and mark bcrypt hash. The new visibility checks are implemented but have not yet run in the gated player E2E.",
+        "verification": "The external player test logs in to ZoneMinder, checks the normal Events page and the valid Events API endpoint for absence of the orphan Event_Data Web Flag, then exercises the authenticated boolean SQLi oracle to extract the Web Flag and mark bcrypt hash. API responses must be HTTP 200 without the row or 401/403 when access is disabled/unauthorized; HTTP 404 is rejected as an invalid endpoint. Runtime checks remain pending the G3.5 gate.",
         "result": "IMPLEMENTED_NOT_YET_EXECUTED: normal UI/API visibility checks and SQLi extraction are in the player-side test; gated runtime verification remains pending."
       },
       {
@@ -597,8 +597,8 @@
         "test": "labs/cctv/tests/zoneminder-sqli-smoke.py",
         "normal_events_page": "GET /zm/index.php?view=events",
         "events_api": "GET /zm/api/events.json?sort=Id&direction=desc&limit=100",
-        "expected": "The orphan Event_Data Web Flag and EventId 999999 are absent from both responses; the authenticated SQLi oracle can still extract the Web Flag.",
-        "runtime_status": "NOT_RUN: G3.5-gated player E2E."
+        "expected": "The orphan Event_Data Web Flag and EventId 999999 are absent from both responses. The Events API must be a valid endpoint: HTTP 200 with data that excludes the orphan row, or HTTP 401/403 because API access is disabled or unauthorized. HTTP 404 is a test failure, not proof of invisibility.",
+        "runtime_status": "NOT_RUN: G3.5-gated player-chain E2E."
       },
       "motioneye_root_flag_retrieval": {
         "test": "labs/cctv/tests/motioneye-cve-smoke.py",
