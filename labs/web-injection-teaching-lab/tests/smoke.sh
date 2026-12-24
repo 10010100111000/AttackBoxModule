@@ -67,12 +67,11 @@ if [ -n "${SMOKE_IMAGE:-}" ]; then
             --form 'category=Accessories' \
             --form 'price=89.00' \
             --form 'description=Image processing security regression test' \
-            --form "image=@${SMOKE_IMAGE};filename="'$(touch${IFS}lab-command-injection-proof).png' \
+            --form "image=@${SMOKE_IMAGE};filename="'$(whoami).png' \
             "$BASE_URL/admin/product-edit.php?id=1")"
         test "$injection_status" = "200"
         grep -Fq 'could not be processed' "$INJECTION_BODY"
-        marker_path="$(docker exec "$CONTAINER_NAME" find /var/www/html /tmp -type f -name lab-command-injection-proof -print -quit)"
-        test -n "$marker_path"
+        docker exec "$CONTAINER_NAME" test -f /var/www/html/public/uploads/thumbs/1-www-data.png
     fi
 fi
 
