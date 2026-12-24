@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="760" viewBox="0 0 1800 760" role="img" aria-labelledby="title desc">
+  <title id="title">NTLM Extended Protection service binding and channel binding</title>
+  <desc id="desc">Extended Protection for Authentication has two distinct binding mechanisms. Service binding carries an SPN in the MsvAvTargetName AV pair and requires server-side SPN validation. Channel binding carries an MD5 hash of GSS channel bindings derived from the TLS channel in MsvAvChannelBindings. Server policy determines which bindings are required.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#49627D"/></marker>
+    <style>
+      .bg{fill:#F5F8FC}.title{font:700 34px 'Microsoft YaHei',sans-serif;fill:#172B45}.label{font:700 19px 'Microsoft YaHei',sans-serif;fill:#536A83}
+      .head{font:700 21px 'Microsoft YaHei',sans-serif;fill:#17324D}.body{font:500 17px 'Microsoft YaHei',sans-serif;fill:#30465E}.small{font:500 14px 'Microsoft YaHei',sans-serif;fill:#52677E}
+      .box{fill:#FFFFFF;stroke:#9FB2C7;stroke-width:2}.blue{fill:#EAF3FF;stroke:#6E9ACB;stroke-width:2}.teal{fill:#E8F6F3;stroke:#6BA99C;stroke-width:2}.amber{fill:#FFF4DF;stroke:#D2A34E;stroke-width:2}.green{fill:#EAF6EA;stroke:#78A978;stroke-width:2}
+      .arrow{fill:none;stroke:#49627D;stroke-width:3;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect class="bg" width="1800" height="760"/>
+  <text class="title" x="55" y="58">EPA：服务绑定与通道绑定是两种不同检查</text>
+  <text class="small" x="55" y="92">NTLMv2 在 AUTHENTICATE 的 AV_PAIR 中携带两种绑定信息；服务器策略决定是否要求验证。</text>
+
+  <rect class="blue" x="50" y="150" width="350" height="190" rx="10"/>
+  <text class="head" x="75" y="195">客户端应用</text>
+  <text class="body" x="75" y="238">目标服务 SPN</text>
+  <text class="small" x="75" y="270">HTTP/host.example</text>
+  <text class="body" x="75" y="310">TLS 通道绑定数据</text>
+
+  <rect class="teal" x="510" y="150" width="430" height="190" rx="10"/>
+  <text class="head" x="535" y="195">NTLMv2 AUTHENTICATE</text>
+  <rect class="box" x="535" y="220" width="380" height="46" rx="7"/>
+  <text class="body" x="555" y="250">MsvAvTargetName = SPN（可选）</text>
+  <rect class="box" x="535" y="280" width="380" height="46" rx="7"/>
+  <text class="body" x="555" y="310">MsvAvChannelBindings = MD5(GSS CBT)（可选）</text>
+
+  <rect class="amber" x="1060" y="120" width="690" height="250" rx="10"/>
+  <text class="head" x="1085" y="165">服务器端 EPA 验证</text>
+  <rect class="box" x="1085" y="190" width="300" height="145" rx="8"/>
+  <text class="head" x="1110" y="230">服务绑定</text>
+  <text class="body" x="1110" y="270">SPN 对照服务端点</text>
+  <text class="small" x="1110" y="300">MsvAvTargetName</text>
+  <rect class="box" x="1410" y="190" width="315" height="145" rx="8"/>
+  <text class="head" x="1435" y="230">通道绑定</text>
+  <text class="body" x="1435" y="270">CBT 对照 TLS 通道</text>
+  <text class="small" x="1435" y="300">MsvAvChannelBindings</text>
+
+  <path class="arrow" d="M400 245 H510"/>
+  <path class="arrow" d="M940 245 H1060"/>
+  <path class="arrow" d="M400 305 H470 V560 H1085"/>
+  <path class="arrow" d="M940 305 H990 V560 H1410"/>
+
+  <text class="label" x="55" y="435">常见部署场景</text>
+  <rect class="blue" x="50" y="470" width="500" height="155" rx="10"/>
+  <text class="head" x="75" y="515">直接 TLS / HTTPS</text>
+  <text class="body" x="75" y="555">主要使用通道绑定 CBT</text>
+  <text class="small" x="75" y="590">TLS 端点数据把认证关联到当前安全通道</text>
+
+  <rect class="teal" x="650" y="470" width="500" height="155" rx="10"/>
+  <text class="head" x="675" y="515">HTTP / 无 TLS</text>
+  <text class="body" x="675" y="555">主要使用服务绑定 SPN</text>
+  <text class="small" x="675" y="590">服务端检查客户端提供的目标服务名称</text>
+
+  <rect class="amber" x="1250" y="470" width="500" height="155" rx="10"/>
+  <text class="head" x="1275" y="515">TLS 卸载 / 代理转发</text>
+  <text class="body" x="1275" y="555">通常使用服务绑定 SPN</text>
+  <text class="small" x="1275" y="590">后端验证客户端所请求的代理/服务端点</text>
+
+  <rect class="green" x="50" y="665" width="1700" height="60" rx="8"/>
+  <text class="body" x="75" y="703">核心区别：SPN 证明“客户端想连接哪个服务”；CBT 证明“认证发生在哪条 TLS 通道”。字段可选；MsvAvChannelBindings 全零表示无 CBT。字段存在不等于完成验证，服务端必须按策略检查。</text>
+</svg>

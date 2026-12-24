@@ -5446,9 +5446,9 @@ F3 FA 3A E0 8D F7 EE 34 75 C5 00 9F BF 77 0E E1
 
 #### 目标名称
 
-缓解 NTLM 中继攻击的另一种方法，是在 AUTHENTICATE 令牌中加入目标名称，明确指出本次 NTLM 身份验证原本要连接的服务。由于 AUTHENTICATE 令牌受到 MIC 保护，而 MIC 的密钥材料源自用户凭据，因此攻击者很难篡改这个目标名称。
+缓解 NTLM 中继攻击的另一种方法，是在 AUTHENTICATE 令牌中加入目标名称，明确指出本次 NTLM 身份验证原本要连接的服务。目标名称位于 NTLMv2 响应的 AV_PAIR 列表中，并由 `NTProofStr` 的 HMAC 校验保护；如果本次交换还包含 MIC，MIC 会进一步保护 NEGOTIATE、CHALLENGE 和 AUTHENTICATE 三条消息。因此，客户端提供的服务名称具备密码学完整性，但它是否与服务器实际提供的服务相符，仍由服务端验证策略决定。
 
-回到前面的中继场景。如果客户端启用了目标名称保护，它可能会将目标名称设置为 *HTTP/attacker.domain.local*。其中，*HTTP* 表示请求的服务类型，*attacker.domain.local* 则表示客户端正在连接的服务器地址。攻击者即使将 AUTHENTICATE 令牌转发给 SMB 服务器，服务器实际提供的服务类型是 *CIFS*，主机名又是 *fileserver.domain.local*，因此目标名称不匹配，身份验证就会失败。
+回到前面的中继场景。客户端连接攻击者的 Web 服务时，可能会把目标名称设置为 *HTTP/attacker.domain.local*。其中，*HTTP* 表示服务类型，*attacker.domain.local* 表示客户端认为自己正在连接的服务端点。攻击者把 AUTHENTICATE 令牌转发给 SMB 文件服务器后，服务器实际期望的 SPN 可能是 *CIFS/fileserver.domain.local*。若服务器要求并验证客户端 SPN，这两个名称不匹配，SMB 会话就会被拒绝。
 
 创建客户端身份验证上下文时，可以通过 `Target` 参数指定目标名称：
 
@@ -5456,9 +5456,9 @@ F3 FA 3A E0 8D F7 EE 34 75 C5 00 9F BF 77 0E E1
 PS> $client = New-LsaClientContext -CredHandle $credout -Target "HTTP/localhost"
 ~~~
 
-目标名称本身可以是任意字符串，但其中的服务类型和网络地址必须符合实际目标。例如，单独使用 *BLAH* 不会被拒绝；但使用 *BLAH/microsoft.com* 时，如果当前服务器并不位于 *microsoft.com*，该名称就会被拒绝。
+`TargetName` 是客户端提供的目标服务 SPN，协议把它作为可选的 `MsvAvTargetName` 放入 NTLMv2 的 AV_PAIR 列表。该值描述客户端打算认证的服务端点，不是服务器进程的 `TokenUser`，也不是由 NTLM 自动验证过的服务器身份。NTLM 中的 SPN 字符串只作为服务绑定数据传递，不会像 Kerberos 那样触发 KDC 查找服务账户或签发服务票据。服务端必须把收到的 `ClientTargetName` 与自己配置的预期 SPN 或允许列表进行比较；只有在服务端执行这项检查时，目标名称才能形成服务绑定（Service Binding）。单独携带 `MsvAvTargetName` 并不能阻止中继。
 
-目标名称采用 Kerberos 使用的 SPN 格式。下一章将进一步介绍 Kerberos 如何使用 SPN。
+目标名称采用 Kerberos 使用的 SPN 格式，但在 NTLM 中它只是服务绑定数据，不会触发 KDC 查找账户或签发票据。下一章将介绍 Kerberos 如何把 SPN 用作服务票据中的服务主体名称。
 
 运行 NTLM 身份验证后，可以在 NTLMv2 质询响应块中看到目标名称：
 
@@ -5473,15 +5473,20 @@ PS> $server.ClientTargetName
 HTTP/localhost
 ~~~
 
-目标名称保护只有在客户端和服务器主动启用时才会生效。默认情况下，客户端不会设置目标名称，SMB 服务器也不会要求客户端提供该值。此外，攻击者还可能通过污染客户端 DNS 缓存或其他本地网络攻击，劫持服务器 IP 地址，从而使目标名称检查无法达到预期效果。
+目标名称字段是可选的，服务端验证策略决定是否要求客户端提供以及如何比较该 SPN。Windows SMB 的“Microsoft network server: Server SPN target name validation level”策略提供 Off、Accept if provided by client 和 Required from client 三种验证级别；Off 不要求也不验证，Accept if provided 会验证客户端提供的 SPN，Required 则要求客户端必须提供匹配的 SPN。该策略默认值为 Off。通用 SSPI 服务也可以自行执行相同的检查：代码清单 13-20 中服务器将 `ClientTargetName` 与 `BOOK/<ADDRESS>` 比较，正是应用程序实施服务绑定的例子。IIS 的 Extended Protection 配置则通过 SPN 列表定义服务绑定端点。客户端若从不可信的名称解析结果生成 SPN，DNS 污染也可能使其向攻击者提供本来指向真实目标的 SPN；因此服务端仍须按自身配置的服务端点验证该值。参见 [Microsoft：Server SPN target name validation level](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/microsoft-network-server-server-spn-target-name-validation-level) 和 [IIS Extended Protection SPN](https://learn.microsoft.com/en-us/iis/configuration/system.webserver/security/authentication/windowsauthentication/extendedprotection/spn)。
+
+![NTLM Extended Protection 的服务绑定与通道绑定](./image/diagrams/ntlm-extended-protection-bindings.svg)
+
+*补充示意图：服务绑定验证客户端请求的 SPN；通道绑定验证客户端与 TLS 通道之间的关联。EPA 根据连接拓扑和服务器策略选择并执行相应检查。*
+
 
 #### 通道绑定
 
-针对 NTLM 中继的最后一种保护机制是*通道绑定（Channel Binding）*，Microsoft 也将其称为*扩展保护身份验证（Extended Protection for Authentication，EPA）*。通道绑定会在 NTLMv2 AUTHENTICATE 令牌中加入一个额外值，并通过 MIC 保护该值，防止其在传输过程中被篡改。
+通道绑定（Channel Binding）是*扩展保护身份验证（Extended Protection for Authentication，EPA）*的两种绑定机制之一。EPA 还包括服务绑定（Service Binding）：服务绑定使用 SPN 标识客户端要访问的服务端点；通道绑定使用 Channel Binding Token（CBT）把身份验证与实际传输通道关联起来。NTLMv2 在 AUTHENTICATE 令牌的 AV_PAIR 列表中分别使用可选的 `MsvAvTargetName` 和 `MsvAvChannelBindings` 承载这两类信息；`MsvAvChannelBindings` 全零表示没有提供通道绑定。NTLMv2 响应校验及 MIC（若存在）保护相应认证数据。两者都属于 EPA，但作用对象不同。
 
-与目标名称不同，通道绑定使用的不是任意字符串，而是与外层网络协议属性相关的二进制数据。一个常见应用场景是传输层安全协议（Transport Layer Security，TLS）。TLS 可以为其他流式协议提供加密和身份验证保护，防止网络观察者读取通信内容，也能检测数据是否遭到篡改。例如，HTTPS 就是通过 TLS 保护 HTTP。
+与服务绑定不同，通道绑定使用的是与外层安全通道相关的二进制数据。一个常见应用场景是传输层安全协议（Transport Layer Security，TLS）。TLS 可以为 HTTP 等应用协议提供加密和完整性保护；客户端与服务器在 TLS 层取得通道绑定数据后，再将其提供给 Windows 身份验证组件。
 
-在 TLS 通信中，客户端和服务器可以将 TLS 服务器的 X.509 证书作为通道绑定数据。TLS 首先验证证书，确认连接的确指向预期服务器，然后将 NTLM 身份验证绑定到该 TLS 通道。如果攻击者将 TLS 连接重定向到自己控制的服务器，该服务器提供的证书就会不同，生成的通道绑定值也会随之不同。
+对于常见的 TLS 端点绑定，应用提供的数据包含 `tls-server-end-point:` 标识和服务器证书的摘要，而不是直接把 X.509 证书原始字节作为绑定值。NTLM 将应用提供的通道绑定数据放入 GSS 通道绑定结构，再计算协议要求的哈希。如果攻击者把客户端连接重定向到自己控制的 TLS 服务器，该服务器的证书摘要不同，双方计算的 CBT 也会不同，服务端据此拒绝认证。对于不使用 TLS 的连接，或 TLS 在代理/负载均衡器处终止的场景，EPA 可以使用服务绑定 SPN 来验证服务端点。参见 [Microsoft：SEC_CHANNEL_BINDINGS](https://learn.microsoft.com/en-us/windows/win32/api/sspi/ns-sspi-sec_channel_bindings) 和 [IIS Extended Protection](https://learn.microsoft.com/en-us/iis/configuration/system.webserver/security/authentication/windowsauthentication/extendedprotection/spn)。
 
 要启用通道绑定，需要在客户端和服务器身份验证上下文中指定 `ChannelBinding` 参数：
 
@@ -5490,13 +5495,16 @@ PS> $client = New-LsaClientContext -CredHandle $credout -ChannelBinding @(1, 2, 
 PS> $server = New-LsaServerContext -CredHandle $credin -ChannelBinding @(1, 2, 3)
 ~~~
 
+
+本例中的 `@(1, 2, 3)` 是用于演示双方输入必须一致的占位应用数据，不是实际 HTTPS 连接的 TLS 通道绑定值。真实应用应从当前 TLS/Schannel 上下文取得 CBT，而不是在生产环境中固定写入这组测试字节。
+
 再次运行 NTLM 身份验证后，通道绑定值就不再全为零，而会出现类似下面的值：
 
 ~~~
 ChannelBinding - BAD4B8274DC394EDC375CA8ABF2D2AEE
 ~~~
 
-`ChannelBinding` 值是 `SEC_CHANNEL_BINDINGS` 结构的 MD5 哈希。该结构包含传递给身份验证上下文的通道绑定数据。只要输入数据相同，计算得到的哈希值就应保持一致。对于 PowerShell 模块中使用的实现，可以运行代码清单 13-18 中的函数计算该哈希：
+`MsvAvChannelBindings` 中的值是 `gss_channel_bindings_struct`（RFC 2744）按 RFC 4121 规则计算得到的 MD5 哈希。Windows SSPI 接收的 `SEC_CHANNEL_BINDINGS` 是另一种输入缓冲区布局，其中包含 8 个字段，包括各数据段的偏移量；它不能与 NTLM AV_PAIR 中的哈希输入字节布局混为一谈。本例的 `Get-BindingHash` 为便于演示，构造的是 GSS 通道绑定结构中地址字段均为空、只提供 application data 的逻辑字节序列。参见 [MS-NLMP：AV_PAIR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/83f5e789-660d-4781-8491-5f8c6641f75e)、[RFC 2744](https://www.rfc-editor.org/rfc/rfc2744.html) 和 [RFC 4121](https://www.rfc-editor.org/rfc/rfc4121.html)。
 
 ~~~
 PS> function Get-BindingHash {
@@ -5505,12 +5513,12 @@ PS> function Get-BindingHash {
     )
     $stm = [System.IO.MemoryStream]::new()
     $writer = [System.IO.BinaryWriter]::new($stm)
-    $writer.Write(0) # dwInitiatorAddrType
-    $writer.Write(0) # cbInitiatorLength
-    $writer.Write(0) # dwAcceptorAddrType
-    $writer.Write(0) # cbAcceptorLength
-    $writer.Write($ChannelBinding.Count) # cbApplicationDataLength
-    $writer.Write($ChannelBinding) # Application Data
+    $writer.Write(0) # initiator_addrtype
+    $writer.Write(0) # initiator_address.length
+    $writer.Write(0) # acceptor_addrtype
+    $writer.Write(0) # acceptor_address.length
+    $writer.Write($ChannelBinding.Count) # application_data.length
+    $writer.Write($ChannelBinding) # application_data.value
     [System.Security.Cryptography.MD5Cng]::new().ComputeHash($stm.ToArray())
 }
 PS> Get-BindingHash -ChannelBinding @(1, 2, 3) | Out-HexDump
@@ -5519,7 +5527,7 @@ BA D4 B8 27 4D C3 94 ED C3 75 CA 8A BF 2D 2A EE
 
 *代码清单 13-18：计算通道绑定哈希*
 
-与目标名称保护一样，通道绑定也需要由系统主动启用。如果服务器没有指定通道绑定数据，AUTHENTICATE 令牌中的通道绑定哈希就不会被检查。只有在服务器指定了通道绑定数据，而客户端提供的哈希与之不匹配时，身份验证才会失败。
+通道绑定同样由服务器策略决定是否要求：IIS Extended Protection 的 `tokenChecking` 可以设为 None、Allow 或 Require；Require 会拒绝没有有效 CBT 的客户端。对于不要求 CBT 的场景，服务器仍可使用服务绑定 SPN。只有当服务器要求并验证相应绑定数据时，客户端提供的值才构成有效的中继防护。
 
 
 ### 工作示例
@@ -5920,7 +5928,7 @@ VERBOSE:           00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F  - 0123456789
 
 判断一次登录由谁验证，要看账户归谁管理：本地账户由目标计算机验证，域成员服务器则通常请域控制器验证域账户。无论由谁验证，目标服务仍要判断用户是否有权访问资源。第一跳登录成功也不等于目标服务得到了代表用户访问另一台服务器的能力。
 
-本章还把 NTLM 网络登录与服务登录分开：SCM 为服务账户建立的 Service 登录会话提供服务进程主令牌；每次 NTLM 客户端认证则在服务器上建立独立的 Network 登录会话，服务可以在满足模拟检查时把客户端令牌附加到工作线程。SeImpersonatePrivilege 参与本机模拟授权，不执行 NTLM 认证，也不提供 Kerberos 委派能力。通信结束时，客户端和服务器分别删除本地 SSPI 安全上下文并释放凭据句柄；服务若单独取得客户端访问令牌，还要独立关闭该 Token 句柄。SSPI 上下文释放、Token 句柄关闭和 LSA 登录会话删除遵循不同的生命周期。本章讨论了 NTLM 中继风险，以及 Windows 如何通过活动服务器质询检查、通道绑定等措施缓解风险。身份验证、消息完整性和消息保密是不同的目标：后两者分别由签名和加密提供，是否实际使用取决于协议和应用的配置。
+本章还把 NTLM 网络登录与服务登录分开：SCM 为服务账户建立的 Service 登录会话提供服务进程主令牌；每次 NTLM 客户端认证则在服务器上建立独立的 Network 登录会话，服务可以在满足模拟检查时把客户端令牌附加到工作线程。SeImpersonatePrivilege 参与本机模拟授权，不执行 NTLM 认证，也不提供 Kerberos 委派能力。通信结束时，客户端和服务器分别删除本地 SSPI 安全上下文并释放凭据句柄；服务若单独取得客户端访问令牌，还要独立关闭该 Token 句柄。SSPI 上下文释放、Token 句柄关闭和 LSA 登录会话删除遵循不同的生命周期。本章还区分了 NTLM 的服务绑定（目标 SPN）与通道绑定（TLS CBT）：它们是 EPA 的两种独立机制，只有服务器配置并执行相应验证时才构成中继防护。本章讨论了 NTLM 中继风险，以及 Windows 如何通过活动服务器质询检查和扩展保护身份验证缓解风险。身份验证、消息完整性和消息保密是不同的目标：后两者分别由签名和加密提供，是否实际使用取决于协议和应用的配置。
 
 下一章转向 Kerberos：先认识由谁签发票据、由谁验证票据，再看票据如何建立服务端的安全上下文。
 
