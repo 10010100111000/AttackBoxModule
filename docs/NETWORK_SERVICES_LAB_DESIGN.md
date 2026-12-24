@@ -564,21 +564,21 @@ RSH 不单独计为 HTB 课程 Section；它是 Linux Remote Management 章节�
 
 | 课程主题 | 当前实现 | 判定 |
 | --- | --- | --- |
-| FTP | vsftpd | 已实现，需以精简版 E2E 为准 |
-| SMB | Samba | 已实现，需以精简版 E2E 为准 |
-| NFS | UNFS3/NFSv3 | 已实现；远程 RPC 枚举修复后复验中 |
-| DNS | BIND9 | 已实现，需以精简版 E2E 为准 |
-| SMTP | Postfix | 已实现，需以精简版 E2E 为准 |
-| IMAP/POP3 | Dovecot | 已实现，需以精简版 E2E 为准 |
-| SNMP | Net-SNMP | 已实现，需以精简版 E2E 为准 |
-| MySQL | MariaDB（MySQL 协议兼容） | 部分覆盖；明确不是 Oracle MySQL 引擎 |
+| FTP | vsftpd | CI #265 外部协议 E2E 通过 |
+| SMB | Samba | CI #265 外部协议 E2E 通过 |
+| NFS | UNFS3/NFSv3 | CI #265 外部协议 E2E 通过，含 RPC/Export/挂载读取 |
+| DNS | BIND9 | CI #265 外部协议 E2E 通过，含 UDP/TCP 查询与 AXFR |
+| SMTP | Postfix | CI #265 外部协议 E2E 通过，含 ESMTP 能力与 VRFY 枚举 |
+| IMAP/POP3 | Dovecot | CI #265 外部协议 E2E 通过，含邮件/文件夹读取 |
+| SNMP | Net-SNMP | CI #265 外部协议 E2E 通过，含 OID、extend 与只读边界 |
+| MySQL | MariaDB（MySQL 协议兼容） | CI #265 外部协议 E2E 通过；引擎为 MariaDB，不宣称是 Oracle MySQL |
 | MSSQL | — | 用户明确排除；不制作、不计为待完成项 |
 | Oracle TNS | — | 用户明确排除；不制作、不计为待完成项 |
-| IPMI | OpenIPMI 2.0.33 `ipmi_sim` + RMCP+ 兼容补丁 | 已实现，CI #258 协议级 E2E 全部通过 |
-| Linux Remote Management | OpenSSH、RSH、Rlogin、Rexec、rsync | SSH/RSH/rsync 已验收；RSH/Rlogin/Rexec 已接入真实 netkit-rsh 服务端，CI #265 协议 E2E 全部通过；R-Services 家族其他命令仍不计为已覆盖 |
+| IPMI | OpenIPMI 2.0.33 `ipmi_sim` + RMCP+ 兼容补丁 | CI #265 外部协议 E2E 通过，含 Suite 0 无认证 FRU、Suite 6 RAKP/Hashcat、Suite 3 认证会话 |
+| Linux Remote Management | OpenSSH、RSH、Rlogin、Rexec、rsync | CI #265 外部协议 E2E 通过；R-Services 其他命令不计为已覆盖 |
 | Windows Remote Management | 无 | 按用户要求排除 |
-| TFTP/SFTP | TFTP；SFTP 由 OpenSSH 子系统提供 | 由 Attacking Common Services 补充覆盖 |
-| Domain Information / Cloud Resources / Staff | 无对应网络服务容器 | 应作为独立侦察课程或练习，不塞入服务镜像 |
+| TFTP/SFTP | TFTP；SFTP 由 OpenSSH 子系统提供 | TFTP E2E 通过；SFTP 随 OpenSSH 提供，未单独作为 Challenge 验收 |
+| Domain Information / Cloud Resources / Staff | 无对应网络服务容器 | 不属于当前服务镜像，需另行设计对应练习 |
 
 ### Linux Remote Management 的后续完整度
 
@@ -626,7 +626,7 @@ Redis、Memcached、PostgreSQL、LDAP、WebDAV、RADIUS、IRC、Finger、Telnet�
 
 **状态记录：协议级 E2E 已通过。**
 
-**状态：已接入靶机镜像，CI #258 完成完整协议验收；镜像仍未发布。** 新增 `footprinting-ipmi`，使用 Debian Bookworm 的 OpenIPMI 2.0.33 `ipmi_sim` 提供真实 IPMI LAN / RMCP+ 协议处理，不使用静态 UDP 响应，也不依赖物理 BMC 或 Windows。
+**状态：已接入靶机镜像，CI #265 完成完整协议验收；镜像仍未发布。** 新增 `footprinting-ipmi`，使用 Debian Bookworm 的 OpenIPMI 2.0.33 `ipmi_sim` 提供真实 IPMI LAN / RMCP+ 协议处理，不使用静态 UDP 响应，也不依赖物理 BMC 或 Windows。
 
 ### 知识点与预期掌握
 
@@ -655,10 +655,10 @@ IPMI 模拟器由 `start-all-footprinting.sh` 单独启动；若模拟器或主�
 
 ### E2E 验收记录
 
-CI #258（提交 `0bd66324`）通过，最终输出 `FOOTPRINTING_CORE_SERVICE_E2E=PASS`。IPMI 验收包括：
+CI #265（提交 `7f445a76`）通过，最终输出 `FOOTPRINTING_CORE_SERVICE_E2E=PASS`。IPMI 验收包括：
 
 - Nmap 识别 UDP/623 和 IPMI 2.0。
-- 未认证 RMCP+ Cipher Suite 枚举发现 Suite 0、3、6。
+- 未认证 RMCP+ Cipher Suite 枚举确认 Suite 3、6；独立的 Suite 0 探测确认无认证会话可建立，避免将会话可用性与枚举列表混为一谈。
 - 已认证 Get Channel Cipher Suites 响应与枚举结果一致。
 - `zipmi scan cipher-zero` 确认 Suite 0 可建立无认证管理会话。
 - `ipmitool -C 0` 在无有效口令的情况下读取 FRU Asset Tag Flag。
