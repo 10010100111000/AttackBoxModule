@@ -362,22 +362,25 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 
 ### 商品目录事务与文件补偿（2026-12-24）
 
-**已实现并通过专属 Docker CI：**
+**实现已推送；最新专项 Docker CI 正在验收。**
 
 - 原 `lab_save_products()` 将整个目录的旧快照逐行 UPSERT；现改为 `lab_save_product()`，每次只插入或更新当前商品，避免编辑商品 A 时把商品 B 的陈旧数据一并覆盖。
 - `products` 增加 `row_version`。编辑表单提交读取时的版本号；保存事务通过 `SELECT ... FOR UPDATE` 锁定目标行并比较版本。版本不匹配时返回冲突提示，不覆盖较新的修改。
 - 单行 UPDATE 在同一个 InnoDB 事务内完成，并递增 `row_version`；INSERT 仍为单行事务。
 - 图片上传、原图预览、旧版供应商预览和缩略图属于文件系统，无法与 MariaDB 共用一个 ACID 事务。现在在覆盖文件前先建立持久化操作日志 `catalog_file_operations`，并将备份文件放在 `LAB_UPLOAD_DIR/.transactions/<operation_id>/`。
+- 同一商品的图片文件替换通过 MariaDB 命名锁 `webinj-catalog-product-<id>` 串行化；不同商品使用不同锁。锁覆盖备份、替换、数据库提交和失败恢复全过程，防止陈旧请求恢复掉另一请求已经提交的图片。数据库连接断开时命名锁由 MariaDB 自动释放。
 - 操作状态为 `prepared → committed` 或 `prepared → rolled_back`。商品行 INSERT / UPDATE 与日志状态切换到 `committed` 在同一个 MariaDB InnoDB 事务内提交；因此恢复程序能够判断文件变更是否随商品数据一起提交。
 - 上传、转换或数据库提交失败时，恢复程序按日志清单恢复旧 source / preview / legacy preview / thumbnail，并删除原本不存在的新文件。已提交的操作只清除备份，不回滚新文件。
-- 新增 `scripts/recover-catalog-files.php`，entrypoint 在启动 Apache 前运行恢复：未提交的 `prepared` 操作执行回滚并标记 `rolled_back`；`committed` / `rolled_back` 操作清理备份后删除日志；同时清理创建备份目录后、写入数据库日志前发生中断所留下的孤立目录。无法安全恢复时启动失败，不让应用带着不一致文件状态继续服务。
-- Smoke Test 覆盖：保存商品 1 不会覆盖另一管理员刚修改的商品 2；同一商品的陈旧版本被拒绝；重复 SKU 导致数据库更新失败时原 source / preview / thumbnail 哈希保持不变；新商品 INSERT 失败时不会留下孤立文件或数据库行；模拟数据库提交后进程中断，重启容器后保留已提交的新文件并清理备份；模拟数据库提交前进程中断，重启后恢复旧文件并删除新文件；同时清理无数据库日志的孤立备份目录，最后断言操作日志表为空。
+- 新增 `scripts/recover-catalog-files.php`，entrypoint 在启动 Apache 前运行恢复：未提交的 `prepared` 操作执行回滚并标记 `rolled_back`；`committed` / `rolled_back` 操作清理备份后删除日志；同时清理创建备份目录后、写入数据库日志前发生中断所留下的孤立目录。恢复脚本输出结构化摘要：各状态处理数量、孤立目录清理数量、剩余 journal / 备份项数量和耗时；发现残留或异常项时启动失败。
 - **一致性边界：** 这是可跨 PHP 进程 / 容器重启恢复的补偿日志，不是 MariaDB 与文件系统之间的分布式 ACID 事务。它依赖数据库日志和备份文件仍然可用；磁盘损坏、备份目录丢失或整容器数据层被删除不在本机制的恢复范围内。操作日志中的目标路径限定在 source / previews / thumbs 目录，并在恢复时重新校验。
 
-**并发创建 ID：**
+**商品 ID 分配与生命周期：**
 
-- 新增 `product_id_sequence` 独立自增序列表。启动与种子脚本先用现有商品最大 ID 同步序列，新增商品通过原子 INSERT / LAST_INSERT_ID 预留 ID，不再使用 `MAX(id)+1`。
-- 并发创建可以取得不同 ID；失败创建会留下序列空洞，这是正常行为，不回收 ID。Smoke Test 先连续预留两个 ID 验证唯一性，再动态读取实际创建商品 ID，避免测试依赖固定数字。
+- 原 `product_id_sequence` 自增日志表改为兼容迁移来源；新增单行 `product_id_allocator`，仅保存 `last_id` 高水位。
+- 分配时执行单条 InnoDB UPDATE：`last_id = LAST_INSERT_ID(last_id + 1)`。行锁保证并发分配严格递增；每次分配不新增记录，也不需要业务账户 DELETE 权限。
+- 启动迁移先取旧序列表与现有商品 ID 的最大值，合并到单行 allocator，再清空旧表并撤销应用账户对旧表的权限。种子脚本同步商品最大 ID；reset 流程执行相同初始化。
+- 专项测试覆盖：同商品锁互斥、不同商品锁独立、锁释放后可重新获取、连续 ID 分配、单行高水位，以及重启时从旧自增表迁移高水位并继续分配更大的 ID。
+- 旧 smoke 断言曾在迁移后继续读取已退役的 `product_id_sequence`，导致 run `51550138317` 失败；已改为读取 allocator 高水位。最新代码提交 `65a5eea` 的专项 Docker CI 尚待完成。
 
 ### DELETE / 软删除评估
 
@@ -560,4 +563,4 @@ SQL 研究必须继续固定 MariaDB 版本、PDO/MySQLi 调用方式、错误�
 
 ---
 
-本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE、商品详情数字型 Blind SQLi、十个 MariaDB 最小权限 profile、工单状态列级 UPDATE、商品单行事务、独立自增 ID 序列和可恢复文件操作日志均已实现并通过专属 Docker CI。2026-12-24 当前代码头为 `be4192e`；Docker CI push run `51545553601` 与 PR run `51545563526` 均通过，Workflow Lint run `51545563431` 通过。Build and publish lab images run `51545563442` 已完成：镜像 Build 与容器启动/健康检查通过；PR 事件下 Registry 登录、Publish built image 与 release metadata 步骤被跳过，因此不代表已推送公开镜像。Smoke Test 实际重启容器，分别验证 committed / prepared 日志恢复及无日志孤立目录清理。PR #403 仍为 draft/open，尚未合并。不新增不存在的 DELETE / 软删除业务；下一步可审查恢复任务的运维观测和序列/日志保留策略。
+本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE、商品详情数字型 Blind SQLi、十个 MariaDB 最小权限 profile、工单状态列级 UPDATE、商品单行事务、商品图片互斥锁、单行 ID allocator 和可恢复文件操作日志均已实现。2026-12-24 当前实现代码头为 `65a5eea`；Workflow Lint run `51550467409` 通过，专项 Docker run `51550467422` 与镜像构建 run `51550467401` 尚未完成。PR #403 仍为 draft/open，未合并；PR 事件下 Registry 登录、公开镜像推送与 release metadata 步骤不会因构建通过而自动视为已完成。不新增不存在的 DELETE / 软删除业务。
