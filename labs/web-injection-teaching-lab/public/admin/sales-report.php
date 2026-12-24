@@ -8,7 +8,8 @@ $reportError = '';
 
 if (isset($_GET['email'])) {
     // Intentionally vulnerable: the customer email is concatenated into the monthly aggregate query.
-    // The page returns only aggregate values, not the matching order rows.
+    // The legacy report also renders PDO diagnostics, creating an error-based SQLi response channel.
+    // The page returns only aggregate values on successful queries, not matching order rows.
     $sql = "SELECT COUNT(*) AS order_count, COALESCE(SUM(o.total), 0) AS revenue
             FROM orders o
             INNER JOIN customer_accounts c ON c.id = o.customer_id
