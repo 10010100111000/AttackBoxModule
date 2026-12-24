@@ -23,8 +23,8 @@ Footprinting 不只是端口扫描，也不是把所有服务都做成 RCE/提�
 ### 当前平台约束
 
 - 目标运行环境以 Linux amd64 Docker 为主。
-- 必须使用真实协议组件和真实可观察行为；Windows 管理协议、IPMI 硬件行为和 Oracle/MSSQL 不能用普通 Linux 服务伪装。
-- 当前 Linux 容器不实现 Windows Remote Management；IPMI 使用 OpenIPMI `ipmi_sim` 提供协议级 BMC 行为，但不模拟真实主板、固件或传感器；Oracle TNS/MSSQL 只有在接入真实协议组件后才计为实现。
+- 必须使用真实协议组件和真实可观察行为，不用静态响应或无关服务伪装保留范围内的协议。
+- 当前 Linux 容器不实现 Windows Remote Management；该类服务按用户决定排除。IPMI 使用 OpenIPMI `ipmi_sim` 提供协议级 BMC 行为，但不模拟真实主板、固件或传感器。
 - Domain Information、Cloud Resources、Staff 通过基础设施信息收集练习完成；服务章节则必须有真实可交互的服务端和学员操作路径。
 - Flag 验证实际取得的资源或信息；纯知识点、工具参数和协议响应使用 Question，不机械要求每个服务设置多枚 Flag。
 
@@ -367,8 +367,6 @@ rsync、TFTP、RSH 不作为独立课程章节：rsync/RSH 按 Linux Remote Mana
 | IMAP / POP3 | IMAP / POP3 | TCP 143 / 110，TLS 端口按课程需要决定 |
 | SNMP | SNMP | UDP 161 |
 | MySQL | MySQL-compatible | TCP 3306 |
-| MSSQL | Microsoft SQL Server | TCP 1433 |
-| Oracle TNS | Oracle TNS | TCP 1521 |
 | IPMI | IPMI RMCP | UDP 623 |
 | Linux Remote Management | 按课程实际协议确定 | 以组件默认值为准 |
 | Windows Remote Management | 按真实 Windows 环境确定 | 以组件默认值为准 |
