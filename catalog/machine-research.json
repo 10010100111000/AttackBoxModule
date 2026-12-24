@@ -3201,11 +3201,13 @@
           "youtube",
           "oscp-like-v2",
           "oscp-like-v3",
-          "cve-2020-7935"
+          "cve-2020-7935",
+          "cve-2020-13851",
+          "command-injection"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2022/05/21/htb-pandora.html",
         "branch": "lab/htb-pandora",
-        "note": "Implementation branch lab/htb-pandora. Source-locked Pandora FMS 7.0NG.742 Console/Server. Corrected design chain: SNMP -> Daniel SSH -> loopback console -> CVE-2021-32099 forged administrator session -> CVE-2020-7935 original File Manager upload -> Matt SSH -> SUID PATH hijack. CI #179 (commit b75790e) passed build/foundation smoke but failed at the stale E2E File Manager stage because the test still uses the non-admin Matt session for admin-only upload; browser acceptance was not reached. The current test scripts still need the corrected admin-session and File Manager path. Events CVE-2020-13851 is not treated as the HTB 742 primary path.",
+        "note": "Implementation branch lab/htb-pandora. Source-locked Pandora FMS 7.0NG.742 Console/Server. Two original Web RCE routes are supported by public HTB evidence: existing non-admin Matt Session -> CVE-2020-13851 Events RCE; and CVE-2021-32099 forged admin session -> CVE-2020-7935 File Manager upload. Both converge on Matt SSH and SUID PATH hijack. CI #179 failed because stale E2E incorrectly used Matt's non-admin session for File Manager; it did not invalidate the Events route. Corrected dual-route E2E is still pending.",
         "existing_lab_id": null
       },
       {
