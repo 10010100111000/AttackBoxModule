@@ -134,6 +134,9 @@ def main() -> None:
 
     seed_motion = read("labs/cctv/scripts/seed-motioneye.py")
     require('"picture_output": False' in seed_motion and '"picture_output_motion": False' in seed_motion and '"@manual_snapshots": True' in seed_motion, "manual snapshot mode")
+    require('"framerate": 5' in seed_motion, "Motion camera framerate matches the RTSP publisher")
+    motion_conf = read("labs/cctv/config/motion.conf")
+    require("log_file /var/log/motioneye/motion.log" in motion_conf, "Motion runtime diagnostics are persisted")
     require('"snapshot_filename": "%Y-%m-%d-%H-%M-%S"' in seed_motion and '"picture_filename": ""' in seed_motion, "manual snapshot filename")
     require('"@admin_password": "989c5a8ee87a0e9521ec81a79187d162109282f0"' in seed_motion, "MotionEye admin signing hash")
 
@@ -147,11 +150,15 @@ def main() -> None:
     motion_control_test = read("labs/cctv/tests/motion-control-root-smoke.py")
     require("127.0.0.1:7999" in motion_control_test and "picture_filename" in motion_control_test and "emulate_motion" in motion_control_test and "cctv-motion-control-2026" in motion_control_test, "live unauthenticated Motion control alternate root path")
     require("%24" in motion_control_test and "%20" in motion_control_test and "urllib.parse.urlencode" not in motion_control_test, "Motion 4.7.1 URI encoding preserves parentheses and path separators")
+    require("time.monotonic() + 45" in motion_control_test, "Motion camera startup settling window")
+
     require('"GET", f"/config/{camera_id}/get/"' not in motioneye_test and "build_exploit_config" in motioneye_test, "CVE-2025-60787 test follows upstream set-config request flow")
 
     smoke = read("labs/cctv/tests/smoke.sh")
     require("tcpdump -ni lo -A -l -s0 'tcp dst port 5000'" in smoke and "AUTH sa_mark" in smoke and "captured_password" in smoke, "live plaintext maintenance credential capture")
     require("zoneminder-sqli-smoke.py" in smoke and "motioneye-cve-smoke.py" in smoke and "motion-control-root-smoke.py" in smoke, "live CVE integration tests are executed")
+    require("http://127.0.0.1:9081/" in smoke and "cctv-motion-frame.jpg" in smoke, "Motion camera produces a live MJPEG frame before exploit validation")
+
     require('capture_output="$(timeout 40 docker exec --user mark "$CONTAINER" tcpdump' in smoke and 'CCTV_CAPTURED_PASSWORD="$captured_password"' in smoke and 'docker exec --user mark "$CONTAINER" python3 "$ME_TEST_PATH"' not in smoke and "test -r /etc/motioneye/motion.conf" in smoke and "test ! -r /etc/supervisor/conf.d/cctv.conf" in smoke and "/proc/$protocol_client_pid/environ" in smoke, "captured maintenance credential feeds the intended motionEye password-reuse route")
 
     supervisor = read("labs/cctv/config/supervisord.conf")

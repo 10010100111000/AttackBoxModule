@@ -336,7 +336,13 @@
         }
       }
     },
-    "seeded_accounts_note": "Bcrypt hashes are mapped to the original public CCTV Users dump: admin is the hash recovered as 'admin'; mark is the hash recovered as 'opensesame'; superadmin remains unrecovered. Keep these identities aligned with the original Users table."
+    "seeded_accounts_note": "Bcrypt hashes are mapped to the original public CCTV Users dump: admin is the hash recovered as 'admin'; mark is the hash recovered as 'opensesame'; superadmin remains unrecovered. Keep these identities aligned with the original Users table.",
+    "motion_camera_runtime": {
+      "camera_framerate": 5,
+      "rtsp_publisher_framerate": 5,
+      "stream_port": 9081,
+      "reason": "The seeded Motion camera is configured at the same frame rate as the synthetic RTSP publisher. CI captures a real MJPEG frame before triggering emulate_motion so the test cannot mistake a running Motion process for an initialized camera handler."
+    }
   },
   "unresolved_before_g35": [
     "Confirm exact Ubuntu 24.04 package revisions for Apache and OpenSSH; public evidence establishes version families but not every package revision.",
