@@ -57,6 +57,8 @@ test "$(mysql_root -Nse "SELECT COUNT(*) FROM pandora.tagente_modulo")" -ge 6
 mysql_root -Nse "SELECT COUNT(*) FROM pandora.tevento WHERE evento LIKE '%TTP{pandora_console_event_6d3a91b8e4c2750f}%'" | grep -Fx 1
 mysql_root -Nse "SELECT COUNT(*) FROM pandora.tevent_response WHERE id=1 AND type='command'" | grep -Fx 1
 mysql_root -Nse "SELECT value FROM pandora.tconfig WHERE token='auditdir'" | grep -Fx '/var/www/pandora/pandora_console'
+mysql_root -Nse "SELECT value FROM pandora.tconfig WHERE token='initial_wizard'" | grep -Fx '1'
+mysql_root -Nse "SELECT value FROM pandora.tconfig WHERE token='welcome_state'" | grep -Fx -- '-1'
 mysql_root -Nse "SELECT COUNT(*) FROM pandora.tusuario WHERE id_user='matt' AND is_admin=0 AND disabled=0 AND not_login=0" | grep -Fx 1
 mysql_root -Nse "SELECT COUNT(*) FROM pandora.tusuario_perfil WHERE id_usuario='matt' AND id_perfil=2 AND id_grupo=0" | grep -Fx 1
 mysql_root -Nse "SELECT COUNT(*) FROM pandora.tperfil WHERE id_perfil=2 AND agent_edit=0 AND event_edit=1 AND pandora_management=0" | grep -Fx 1

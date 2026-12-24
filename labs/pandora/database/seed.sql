@@ -1,5 +1,10 @@
 SET @now = UNIX_TIMESTAMP();
-INSERT INTO tconfig (token, value) VALUES ('auditdir', '/var/www/pandora/pandora_console') ON DUPLICATE KEY UPDATE value=VALUES(value);
+-- The target is preconfigured; mark both upstream first-run wizards as completed.
+INSERT INTO tconfig (token, value) VALUES
+('auditdir', '/var/www/pandora/pandora_console'),
+('initial_wizard', '1'),
+('welcome_state', '-1')
+ON DUPLICATE KEY UPDATE value=VALUES(value);
 INSERT IGNORE INTO tconfig_os (id_os, name, description, icon_name) VALUES (1, 'Linux', 'Linux operating system', 'linux.png'), (2, 'Windows', 'Windows operating system', 'windows.png');
 
 INSERT INTO tagente (nombre, direccion, comentarios, id_grupo, ultimo_contacto, modo, intervalo, id_os, os_version, agent_version, ultimo_contacto_remoto, disabled, remote, alias, alias_as_name, normal_count, warning_count, critical_count, total_count)
