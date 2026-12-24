@@ -9,6 +9,7 @@ lab_render_header('Catalog Management');
     <div class="text-secondary small"><?= count($products) ?> catalog items</div>
     <div class="d-flex gap-2">
         <a class="btn btn-outline-primary" href="/admin/email-preview.php">Preview email templates</a>
+        <a class="btn btn-outline-secondary" href="/admin/import-order.php">Import supplier XML</a>
         <a class="btn btn-primary" href="/admin/product-edit.php">Add product</a>
     </div>
 </div>

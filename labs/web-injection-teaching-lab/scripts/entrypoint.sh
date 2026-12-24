@@ -13,9 +13,13 @@ for seed in products.json coupons.json users.json; do
   fi
 done
 
-if [ -z "$(find "$DATA_DIR/documents" -mindepth 1 -maxdepth 1 -print -quit)" ]; then
-  cp -R /opt/web-injection-lab/seed/documents/. "$DATA_DIR/documents/"
-fi
+for seed_file in /opt/web-injection-lab/seed/documents/*; do
+  [ -f "$seed_file" ] || continue
+  target_file="$DATA_DIR/documents/$(basename "$seed_file")"
+  if [ ! -e "$target_file" ]; then
+    cp "$seed_file" "$target_file"
+  fi
+done
 
 chown -R www-data:www-data "$DATA_DIR" /var/www/html/public/uploads
 chmod 0750 "$DATA_DIR"

@@ -69,6 +69,16 @@ if [ -n "${SMOKE_IMAGE:-}" ]; then
     printf '%s' "$email_preview" | grep -Fq 'Hello CI Customer'
     printf '%s' "$email_preview" | grep -Fq 'Calculation: 49'
 
+    echo 'Checking the supplier XML import page'
+    xml_default="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" "$BASE_URL/admin/import-order.php")"
+    printf '%s' "$xml_default" | grep -Fq 'Supplier Order Import'
+
+    echo 'Checking XML external entity expansion in the isolated order importer'
+    xxe_response="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
+        --data-urlencode 'xml=<?xml version="1.0"?><!DOCTYPE purchaseOrder [<!ENTITY vendorNote SYSTEM "file:///var/lib/web-injection-lab/documents/vendor-pricing.txt">]><purchaseOrder><orderNumber>PO-CI-XXE</orderNumber><supplier>CI Supplier</supplier><items><item><sku>NS-DOCK-08</sku><quantity>1</quantity><unitPrice>89.00</unitPrice></item></items><notes>&vendorNote;</notes></purchaseOrder>' \
+        "$BASE_URL/admin/import-order.php")"
+    printf '%s' "$xxe_response" | grep -Fq 'Tier A wholesale cost: $18.40 per unit.'
+
     echo 'Checking normal product image upload and thumbnail generation'
     upload_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
         --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
