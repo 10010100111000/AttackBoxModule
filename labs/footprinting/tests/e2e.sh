@@ -136,7 +136,7 @@ grep -Fq "Samba smbd" <<<"$smb_scan"
 echo "PASS SMB: Nmap service/version identification"
 
 smb_negotiation="$(nmap -Pn -n -p 445 --script smb-protocols,smb2-security-mode "$HOST")"
-for dialect in 2.0.2 2.1 3.0 3.0.2 3.1.1; do
+for dialect in 202 210 300 302 311; do
   if ! grep -Fq "$dialect" <<<"$smb_negotiation"; then
     printf 'SMB server did not negotiate expected dialect %s:\n%s\n' "$dialect" "$smb_negotiation" >&2
     exit 1

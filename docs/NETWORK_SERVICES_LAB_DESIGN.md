@@ -635,7 +635,7 @@ Redis、Memcached、PostgreSQL、LDAP、WebDAV、RADIUS、IRC、Finger、Telnet�
 
 ### 2026-12-24 后续补强：SMB 方言协商与消息签名策略（CI #269）
 
-SMB 配置显式限定最低方言为 `SMB2_02`、最高方言为 `SMB3_11`，并将 `server signing` 设为 `auto`。该策略保留 Guest 只读共享：SMB2/SMB3 协商中消息签名处于 enabled、not required 状态；SMB1 不再接受。外部 E2E 使用 Nmap 的 `smb-protocols` 与 `smb2-security-mode` NSE 脚本读取真实协商结果，并检查全部预期方言与签名状态。当前代码已提交，CI #269 尚待验收。
+SMB 配置显式限定最低方言为 `SMB2_02`、最高方言为 `SMB3_11`，并将 `server signing` 设为 `auto`。该策略保留 Guest 只读共享：SMB2/SMB3 协商中消息签名处于 enabled、not required 状态；SMB1 不再接受。外部 E2E 使用 Nmap 的 `smb-protocols` 与 `smb2-security-mode` NSE 脚本读取真实协商结果，并检查全部预期方言与签名状态。CI #269 首次运行在 E2E 方言断言处失败：Samba 实际接受全部五种预期方言，但 Nmap 7.93 将它们显示为 `202/210/300/302/311`，而测试错误地期待 `2.0.2/2.1/3.0/3.0.2/3.1.1`。SMB 签名策略断言已从同一次输出中确认通过；现已修正测试与 Challenge 的显示记法，等待重跑。
 
 参考：[Samba smb.conf 官方文档](https://www.samba.org/samba/docs/current/man-html/smb.conf.5.html)、[Nmap smb-protocols](https://nmap.org/nsedoc/scripts/smb-protocols.html)、[Nmap smb2-security-mode](https://nmap.org/nsedoc/scripts/smb2-security-mode.html)。
 
