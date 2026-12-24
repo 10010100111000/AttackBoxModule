@@ -7207,6 +7207,8 @@ RC4-HMAC（etype 23）的 Windows 密钥与账户密码的 NT 哈希相关；AES
 - **System 日志中的 KDCSVC 事件 201–209**：用于识别 RC4 默认行为变更可能影响的服务、客户端和域控制器配置；在强制模式下，部分原先依赖 RC4 默认值的请求会被拒绝。
 - **账户密钥与属性**：检查 SPN 所属对象的 `msDS-SupportedEncryptionTypes`、可用密钥及密码更新时间。不要仅凭属性为空就判断账户只支持 RC4，也不要只凭 AES 标志就认为旧密码已经生成 AES 密钥。
 
+还要注意，**没有出现 KDCSVC 201–209 审计事件，不代表所有非 Windows 服务或设备都已兼容 AES-SHA1**。例如，服务账户已拥有 AES 密钥，但非 Windows 服务仍只部署了 RC4 keytab 时，KDC 可能成功签发 AES 票据，而真正的失败发生在服务端解密阶段；此时域控制器未必会产生上述 KDC 兼容性警告。应重新导出包含 AES-SHA1 密钥的 keytab，并在目标服务上验证端到端认证，不能只依赖 KDC 事件判断兼容性。
+
 缓解 Kerberoasting 的关键仍然是减少不必要的 SPN、优先使用 gMSA 或强随机服务账户密码、确保服务账户拥有并实际使用 AES 密钥，并监控异常的服务票据请求。AES 是必要的加固措施之一，但不能替代强密码和服务账户治理。
 
 参考：[RFC 3962：AES Encryption for Kerberos](https://www.rfc-editor.org/rfc/rfc3962)、[RFC 4757：RC4-HMAC](https://www.rfc-editor.org/rfc/rfc4757)、[MS-KILE：Cryptographic Material](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/7a7b081d-c0c6-46f4-acbf-a439664270b8)、[Microsoft：Detect and remediate RC4 usage in Kerberos](https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos)、[Microsoft KB5073381：CVE-2026-20833 的 RC4 服务票据签发变更](https://support.microsoft.com/help/5073381)、[Microsoft：Kerberoasting 缓解指导](https://www.microsoft.com/en-us/security/blog/2024/10/11/microsofts-guidance-to-help-mitigate-kerberoasting/)。
