@@ -1,0 +1,64 @@
+# Armaxis source lock
+
+## Upstream challenge
+
+- Challenge: HTB University CTF 2024, Web, Very Easy.
+- Author: Xclow3n.
+- Official challenge/write-up: https://github.com/hackthebox/university-ctf-2024/tree/master/web/%5BVery%20Easy%5D%20Armaxis
+- Source mirror: https://github.com/DJumanto/HTB-UNIV-2024-SOLVER/tree/main/web_armaxis
+- Source repository commit: `93cea7fd3e5bdeb38f0b24bffb3b089191806672` (2024-12-18).
+- The extracted source tree is preserved under `labs/armaxis/upstream/web_armaxis/` with its original directory structure and original Git blob identities.
+
+## Cross-check mirrors
+
+- https://github.com/Idriz4work/HTB/tree/main/web_armaxis
+- https://github.com/pharaoh583/University-ctf-2024/tree/main/Web/web_armaxis
+
+The core files in the three public mirrors were compared by Git blob SHA. The Dockerfile, database.js, markdown.js, main routes, and inbox routes match exactly; they are mirrors of the same upstream snapshot.
+
+## Original service topology
+
+- Main Node/Express app: TCP 1337.
+- Inbox Node/Express app: TCP 8080.
+- MailHog SMTP: TCP 1025.
+- MailHog API/UI: 127.0.0.1:9000.
+- One Docker container, with MailHog, main app, and inbox app supervised by supervisord.
+- SQLite stores users, weapons, and password reset records.
+- There is no intended SSH or Linux privilege-escalation stage. The TryToPwn reproduction has one Web Flag.
+
+## Original dependency declarations
+
+Main app:
+- cookie-parser ^1.4.7
+- express ^4.21.1
+- jsonwebtoken ^9.0.2
+- markdown-it ^14.1.0
+- nodemailer ^6.9.16
+- nunjucks ^3.2.4
+- sqlite3 ^5.1.7
+
+Inbox app:
+- axios ^1.6.8
+- express ^4.18.2
+- mailhog ^4.16.0
+- nunjucks ^3.2.4
+
+The original Dockerfile uses a floating `node:alpine` tag, installs npm dependencies without lockfiles, and downloads the MailHog v1.0.1 Linux binary at build time. Those are upstream reproducibility limitations, not reasons to rewrite the application logic.
+
+## Original attack path
+
+1. Register a normal account and request a password-reset token.
+2. Read the token from the test mailbox.
+3. Submit that token together with the administrator email. The reset handler checks token validity/expiry but does not compare the reset row's user_id to the requested target account.
+4. Sign in as the administrator and access weapon dispatch.
+5. Dispatch a Markdown note containing an image URL. The parser interpolates the URL into an unquoted `curl` command via `execSync`.
+6. A `file://` URL reads a local file; the returned bytes are Base64-embedded in the weapon note displayed to the normal account.
+7. The unquoted shell interpolation also creates a command-injection side path. Preserve the upstream behavior and test it with a harmless marker.
+
+## TryToPwn-only adaptation
+
+- Replace `.htb` mailbox/account names with the platform's `.ttp` domain convention; do not change the vulnerability logic.
+- Replace the upstream Flag with one TTP Web Flag at `/flag.txt`.
+- Keep the two HTTP entry points and the internal MailHog service.
+- Keep the upstream UI and static assets; no runtime CDN dependency.
+- Add image-build pinning, health checks, content contract checks, and an external-player E2E without replacing the original app source.
