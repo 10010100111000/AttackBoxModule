@@ -46,6 +46,11 @@ jobs:
             sleep 2
           done
           test "$(docker inspect --format '{{.State.Health.Status}}' pandora-browser)" = healthy
+          docker exec pandora-browser dpkg-query -W -f='${db:Status-Abbrev} ${binary:Package}=${Version}\n' \
+            | awk '$1 ~ /^ii/ {print $2}' | LC_ALL=C sort > "$RUNNER_TEMP/pandora-apt-packages.lock"
+          echo "PANDORA_APT_PACKAGES_BEGIN"
+          cat "$RUNNER_TEMP/pandora-apt-packages.lock"
+          echo "PANDORA_APT_PACKAGES_END"
           mkdir -p "$RUNNER_TEMP"
           PANDORA_ADMIN_PASSWORD="$(docker exec pandora-browser cat /etc/pandora/admin-password)"
           export PANDORA_ADMIN_PASSWORD
@@ -69,5 +74,6 @@ jobs:
           path: |
             ${{ runner.temp }}/pandora-console-acceptance.png
             ${{ runner.temp }}/pandora-login-diagnostic.png
+            ${{ runner.temp }}/pandora-apt-packages.lock
           if-no-files-found: ignore
           retention-days: 30
