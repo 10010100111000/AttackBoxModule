@@ -6,8 +6,9 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 web_flag="$(python3 -c 'import json; print(json.load(open("labs/htb-mango/flags/releases/1.0.0.json"))["flags"]["web"])')"
 
-# The original PHP iterates the full MongoDB cursor. A broad $ne bypass
-# matches multiple seeded accounts; the final cursor row becomes the session identity.
+# The reconstruction iterates the MongoDB find() cursor. A broad $ne bypass
+# may match multiple accounts, so assert only the redirect and never assume
+# MongoDB natural cursor order or a particular selected session identity.
 ne_jar="$tmp/ne-bypass.cookies"
 ne_headers="$tmp/ne-bypass.headers"
 ne_body="$tmp/ne-bypass.body"
