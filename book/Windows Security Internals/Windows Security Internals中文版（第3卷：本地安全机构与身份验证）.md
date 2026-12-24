@@ -8080,7 +8080,7 @@ CVE-2020-1509 的修复之后，代理目标检查仍存在 SPN 解析缺陷。S
 
 另有一项 NTLM loopback 行为与上述代理检查绕过不同。在 Windows 10 1803/1809 的研究案例中，调用者向 `AcquireCredentialsHandle` 提供 `SEC_WINNT_AUTH_IDENTITY_EX`，其中设置用户名和域、但不提供密码时，本机 NTLM loopback 身份验证可能返回一个网络登录令牌，而不是通常的调用者令牌副本。该行为对应 [CVE-2019-0543](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2019-0543)。原始研究只提出它在授予 `enterpriseAuthentication` 能力的 AppContainer 中也许可用，并未确认这一点；因此不能把它描述成 CVE-2020-1509 的成因，也不能将其等同于代理目标检查绕过。
 
-如果环境不需要低盒应用自动使用登录会话凭据向 HTTP 代理进行身份验证，可以评估将 `HKLM\System\CurrentControlSet\Control\Lsa\AllowUnprivilegedProxyAuth`（REG_DWORD）设为 `0`。Microsoft 对该值的说明指出：未创建该值时默认行为为启用；设为 `0` 后，不使用 `enterpriseAuthentication` 能力的应用不能再自动使用默认凭据向 HTTP 代理认证，但可能影响依赖该功能的应用联网。该文档明确列出的适用范围是 Windows 10 1709 及后续若干 Enterprise、Education 和 IoT Enterprise 版本；部署时应核对目标系统版本，而不要假设此注册表值在所有 Windows SKU 上的行为完全相同。该值也是 Microsoft 针对残余的非特权代理自动认证绕过所记录的缓解设置之一。参见 [Microsoft：AllowUnprivilegedProxyAuth](https://support.microsoft.com/en-us/topic/description-of-the-allowunprivilegedproxyauth-registry-value)。
+如果环境不需要低盒应用自动使用登录会话凭据向 HTTP 代理进行身份验证，可以评估将 `HKLM\System\CurrentControlSet\Control\Lsa\AllowUnprivilegedProxyAuth`（REG_DWORD）设为 `0`。Microsoft 对该值的说明指出：未创建该值时默认行为为启用；设为 `0` 后，未声明 `enterpriseAuthentication` 能力的 UWP 和 Application Guard 应用不再自动使用默认凭据向 HTTP 代理认证；依赖该功能的应用可能因此无法通过代理完成单点登录。该文档明确列出的适用范围是 Windows 10 1709 及后续若干 Enterprise、Education 和 IoT Enterprise 版本；部署时应核对目标系统版本，而不要假设此注册表值在所有 Windows SKU 上的行为完全相同。该值也是 Microsoft 针对残余的非特权代理自动认证绕过所记录的缓解设置之一。参见 [Microsoft：AllowUnprivilegedProxyAuth](https://support.microsoft.com/en-us/topic/description-of-the-allowunprivilegedproxyauth-registry-value)。
 
 ### 身份验证审计事件日志
 
