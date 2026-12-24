@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import base64
+import codecs
+import os
+import secrets
+
+import requests
+import urllib3
+
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+BASE = os.environ.get("TWOMILLION_TARGET", "http://twomillion-target").rstrip("/")
+session = requests.Session()
+session.headers.update({"Host": "2million.trytopwn.test"})
+
+
+def check(condition: bool, message: str) -> None:
+    if not condition:
+        raise AssertionError(message)
+    print("[PASS] " + message, flush=True)
+
+
+def call(method: str, path: str, **kwargs) -> requests.Response:
+    kwargs.setdefault("timeout", 20)
+    kwargs.setdefault("verify", False)
+    kwargs.setdefault("allow_redirects", False)
+    return session.request(method, BASE + path, **kwargs)
+
+
+def main() -> None:
+    landing = call("GET", "/")
+    check(landing.status_code == 200 and "Hack The Box" in landing.text,
+          "Captured public landing page is served")
+
+    invite_page = call("GET", "/invite")
+    check(invite_page.status_code == 200 and "inviteapi.min.js" in invite_page.text,
+          "Invite page loads the captured invite API script")
+
+    how = call("POST", "/api/v1/invite/how/to/generate").json()
+    check(how.get("success") == 1 and how["data"]["enctype"] == "ROT13",
+          "Invite API returns the observed ROT13 instruction")
+    instruction = codecs.decode(how["data"]["data"], "rot_13")
+    check("/api/v1/invite/generate" in instruction,
+          "ROT13 instruction identifies the invite generation route")
+
+    generated = call("POST", "/api/v1/invite/generate").json()
+    invite_code = base64.b64decode(generated["data"]["code"]).decode("ascii")
+    check(len(invite_code) == 23 and invite_code.count("-") == 3,
+          "Invite code is base64-encoded in the API response")
+
+    verified = call("POST", "/api/v1/invite/verify", data={"code": invite_code}).json()
+    check(verified.get("success") == 1 and verified["data"]["message"] == "Invite code is valid!",
+          "Form-encoded invite verification accepts the decoded code")
+
+    suffix = secrets.token_hex(4)
+    username = "ci_" + suffix
+    email = username + "@example.test"
+    password = "TTP-TwoMillion-CI!2026"
+    registered = call(
+        "POST",
+        "/api/v1/user/register",
+        data={
+            "code": invite_code,
+            "username": username,
+            "email": email,
+            "password": password,
+            "password_confirmation": password,
+        },
+    )
+    check(registered.status_code == 302 and registered.headers.get("Location", "").startswith("/login"),
+          "Invite-backed registration creates a normal account")
+
+    login = call("POST", "/api/v1/user/login", data={"email": email, "password": password})
+    check(login.status_code == 302 and login.headers.get("Location") == "/home",
+          "Email-based login creates an authenticated session")
+
+    dashboard = call("GET", "/home")
+    access = call("GET", "/home/access")
+    check(dashboard.status_code == 200 and "Dashboard" in dashboard.text,
+          "Authenticated dashboard is available")
+    check(access.status_code == 200 and "/api/v1/user/vpn/generate" in access.text,
+          "Access page exposes the VPN connection-pack routes")
+
+    auth = call("GET", "/api/v1/user/auth").json()
+    check(auth.get("loggedin") is True and auth.get("is_admin") == 0,
+          "New account starts as an ordinary authenticated user")
+
+    admin_before = call("GET", "/api/v1/admin/auth").json()
+    check(admin_before.get("message") is False,
+          "Admin status endpoint reports false for the new account")
+
+    promoted = call(
+        "PUT",
+        "/api/v1/admin/settings/update",
+        json={"email": email, "is_admin": 1},
+    )
+    check(promoted.status_code == 200 and promoted.json().get("status") == "success",
+          "JSON settings update reproduces the original authorization type bug")
+
+    admin_after = call("GET", "/api/v1/admin/auth").json()
+    check(admin_after.get("message") is True,
+          "Database role update is visible to the admin status endpoint")
+
+    stale_session = call(
+        "POST",
+        "/api/v1/admin/vpn/generate",
+        json={"username": "ordinary-user"},
+    )
+    check(stale_session.status_code == 401,
+          "Existing session does not silently refresh its cached admin role")
+
+    call("GET", "/logout")
+    relogin = call("POST", "/api/v1/user/login", data={"email": email, "password": password})
+    check(relogin.status_code == 302 and relogin.headers.get("Location") == "/home",
+          "Re-login refreshes the session role from the database")
+
+    vpn = call("GET", "/api/v1/user/vpn/generate")
+    check(vpn.status_code == 200 and "BEGIN CERTIFICATE" in vpn.text and "BEGIN PRIVATE KEY" in vpn.text,
+          "Authenticated VPN route returns a generated connection pack")
+
+    print("TwoMillion application acceptance: PASS", flush=True)
+
+
+if __name__ == "__main__":
+    main()
