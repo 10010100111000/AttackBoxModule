@@ -5,8 +5,8 @@ RUN set -eux; \
       attempt=1; \
       while [ "$attempt" -le 5 ]; do \
         rm -rf /var/lib/apt/lists/*; \
-        if [ "$#" -eq 0 ]; then \
-          if output="$(apt-get update -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 2>&1)" && ! printf '%s\\n' "$output" | grep -Eiq 'failed to fetch|some index files failed|503 service unavailable|connection timed out|temporary failure resolving'; then \
+        if [ "$#" -gt 1 ]; then \
+          if output="$(apt-get update --snapshot "$1" -o Acquire::https::Verify-Peer=false -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 2>&1)" && ! printf '%s\\n' "$output" | grep -Eiq 'failed to fetch|some index files failed|503 service unavailable|connection timed out|temporary failure resolving'; then \
             printf '%s\\n' "$output"; return 0; \
           fi; \
         else \
@@ -20,9 +20,9 @@ RUN set -eux; \
         attempt=$((attempt + 1)); \
       done; \
     }; \
-    apt_update; \
-    apt-get install -y --no-install-recommends -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 ca-certificates; \
     sed -i 's/^deb /deb [snapshot=yes] /' /etc/apt/sources.list; \
+    apt_update 20230610T000000Z bootstrap; \
+    apt-get --snapshot 20230610T000000Z install -y --no-install-recommends -o Acquire::https::Verify-Peer=false -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 ca-certificates; \
     apt_update 20230610T000000Z; \
     apt-get --snapshot 20230610T000000Z install -y --no-install-recommends -o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
       apache2 \
