@@ -136,25 +136,35 @@
 - Browser acceptance 随后失败于默认 admin/pandora 凭据拒绝断言。测试在页面 HTML 中搜索 `logout` 字符串，但该词存在于未认证页面的脚本/资源内容中；并非证明登录成功。页面上的 `nick` 登录字段仍然可见，说明本次直接断言过宽。
 - 已将判断修正为：登录字段仍可见，且渲染正文不包含 `Pandora FMS Overview`。下一次 CI 验证后续随机管理员登录、SQLi 伪造管理员 Session、File Manager PHP 上传及 Matt UID 执行。
 
+### CI #193 结果（2026-12-24）
+
+- Run: https://github.com/10010100111000/AttackBoxModule/actions/runs/51543870941
+- SourceForge Console / Server 下载成功，断点续传策略下两个官方压缩包均完成 SHA-256 校验；Docker 镜像构建成功，官方版本标记检查通过。
+- Foundation smoke 全部通过：服务树、双 VHost、Console/数据库、SNMP、Daniel SSH、loopback VHost、mpm-itk、NoNewPrivs/Seccomp、正常 Matt SSH 与 SUID helper。
+- Matt 非管理员攻击路线再次完整通过：SQLi 获取 Matt Session -> File Manager PM ACL 拒绝 -> CVE-2020-13851 Events RCE -> Matt Web 执行 -> 普通 SSH -> User Flag -> SUID PATH -> Root UID 0 -> Root Flag。
+- Browser acceptance 在默认凭据测试提交前失败：Playwright 对登录按钮执行真实鼠标 click 时持续报告元素不稳定（CSS 动画期间），30 秒后超时。日志没有证明默认密码被接受，也没有进入随机管理员登录、SQLi admin Session 或 File Manager 上传测试。
+- 已把两次动画敏感的按钮 click 改为 form.requestSubmit(button)，并用 expect_navigation 等待真实表单导航。此修改提交为 da7bfa84e0b448eb11aeb5a8e6a19b696f593d5e，由 CI #194 验证。
+- 因此：CI #193 证明下载修复、镜像构建及 Matt Events 路线通过；管理员 File Manager 路线仍未验证。
+
 ### CI #192 结果（2026-12-24）
 
 - 本次未进入镜像构建后的任何验收步骤。Docker source stage 从 SourceForge 下载 Console 742 时连接中途关闭，curl 报告 `curl: (18) transfer closed with 6336589 bytes remaining to read`；该失败与 CI #191 attempt 1 的 HTTP 503 属于同一外部发行包传输不稳定问题。
 - CI #191 attempt 2 已经证明镜像本身、foundation smoke、Matt 非管理员 Events RCE、正常 Matt SSH、User Flag、SUID PATH 和 Root Flag 均通过；但 browser acceptance 在默认凭据拒绝断言处提前退出，管理员 File Manager 路线尚未执行。
 - Dockerfile 已改用 SourceForge 官方支持的镜像选择参数 `use_mirror=netactuate`，并加入基于 `curl --continue-at -` 的断点续传与每次尝试后的 SHA-256 校验。当前官方 Console / Server 文件及其 SHA-256 未变。
-- CI #193 正在验证新的下载策略；在该运行结束前，不把镜像构建或 File Manager 路线标记为通过。
+- CI #193 已验证新的下载策略并成功构建镜像；File Manager 管理员路线仍待 CI #194 验证。
 
 ### CI #191 第一次尝试与重跑状态
 
 - CI #191 attempt 1 在 Docker source stage 下载官方 Pandora Console 742 tarball 时收到 SourceForge HTTP 503，重试后仍失败；构建没有进入容器启动、foundation smoke、Events E2E 或 browser acceptance。因此这次失败不提供任何关于双路线代码正确性的结论。
 - 已通过 GitHub Actions 仅重跑失败 job（attempt 2）。重跑完成后，Docker 构建、foundation smoke 与 Matt 非管理员 Events -> SSH -> User -> SUID PATH -> Root 路线全部通过；浏览器管理员路线因默认登录断言过宽而未继续执行，具体记录见上方 CI #191 Attempt 2 结果。
 
-### 修正后的双路线验收脚本（待 CI #193 验证）
+### 修正后的双路线验收脚本（待 CI #194 验证）
 
 - attack_chain_e2e.sh 已调整为 Matt 非管理员 Session 路线：确认 File Manager 因缺少 PM 权限而拒绝 Matt；再使用其 EW 权限验证 CVE-2020-13851 Events 响应执行；建立普通 Matt SSH，读取 User Flag，并通过 SUID PATH 劫持的标准输出取得 Root Flag，不再从 Docker 内部临时文件读取。
 - browser_acceptance.py 已调整为独立验证管理员路线：先断言产品默认 admin/pandora 登录失败；再使用容器内 root-only 随机管理员密码验证正常 UI；随后单独使用 CVE-2021-32099 会话 SQLi 伪造管理员 Session，访问 File Manager，通过原始上传表单上传无害 PHP 标记文件，并验证该文件以 Matt UID 执行。
 - File Manager 上传测试保留 .php 文件名，同时将 multipart MIME 标记为 image/png，对应原始上传处理器对客户端 MIME 类型的检查边界；PHP 文件只输出固定标记与有效 UID，不执行系统命令。
 - Matt 的 profile 2 / Operator Write 同时满足两个原版 ACL：EW 允许 Events RCE，PM 缺失则拒绝 File Manager。两条路线的 Web 执行身份仍应为 Matt。
-- Events 路线已在 CI #191 attempt 2 完整通过；管理员 File Manager 路线的浏览器验收尚未执行成功。CI #193 将首先验证 SourceForge 断点续传，再继续管理员路线；不得提前标记双路线 PASS。
+- Events 路线已在 CI #191 attempt 2 完整通过；管理员 File Manager 路线的浏览器验收尚未执行成功。CI #193 已验证 SourceForge 断点续传和 Matt Events 路线；CI #194 将验证动画安全的登录表单提交及管理员路线，不得提前标记双路线 PASS。
 
 ### CI #180 复核结果（2026-12-24）
 
