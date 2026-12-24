@@ -23,6 +23,8 @@ esac
 tex_probe="$(mktemp -d /tmp/topology-tex-version.XXXXXX)"
 printf '%s\n' '\documentclass{article}' '\begin{document}' 'version probe' '\end{document}' > "$tex_probe/version.tex"
 (cd "$tex_probe" && pdflatex -interaction=nonstopmode version.tex >/dev/null)
+format_line="$(grep -m1 '^preloaded format=pdflatex' "$tex_probe/version.log" || true)"
+printf 'pdflatex format fingerprint: %s\\n' "$format_line"
 grep -Fq 'preloaded format=pdflatex 2022.2.15' "$tex_probe/version.log"
 rm -rf "$tex_probe"
 test -s /var/www/latex/example.png
