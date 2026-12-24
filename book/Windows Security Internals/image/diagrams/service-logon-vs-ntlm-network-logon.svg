@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="780" viewBox="0 0 1800 780" role="img" aria-labelledby="title desc">
+  <title id="title">Service logon and NTLM network logon are separate token paths</title>
+  <desc id="desc">SCM creates a service process primary token through a Service logon. A later inbound NTLM authentication creates a separate Network logon session and client token that may be attached temporarily to a service worker thread for local access checks.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#49627D"/></marker>
+    <style>
+      .bg{fill:#F5F8FC}.title{font:700 34px 'Microsoft YaHei',sans-serif;fill:#172B45}.label{font:700 20px 'Microsoft YaHei',sans-serif;fill:#536A83}
+      .head{font:700 20px 'Microsoft YaHei',sans-serif;fill:#17324D}.body{font:500 16px 'Microsoft YaHei',sans-serif;fill:#30465E}.small{font:500 14px 'Microsoft YaHei',sans-serif;fill:#52677E}
+      .box{fill:#FFFFFF;stroke:#9FB2C7;stroke-width:2}.blue{fill:#EAF3FF;stroke:#6E9ACB;stroke-width:2}.teal{fill:#E8F6F3;stroke:#6BA99C;stroke-width:2}.amber{fill:#FFF4DF;stroke:#D2A34E;stroke-width:2}.green{fill:#EAF6EA;stroke:#78A978;stroke-width:2}
+      .arrow{fill:none;stroke:#49627D;stroke-width:3;marker-end:url(#arrow)}.dashed{fill:none;stroke:#8396AA;stroke-width:2;stroke-dasharray:8 7}
+    </style>
+  </defs>
+  <rect class="bg" width="1800" height="780"/>
+  <text class="title" x="55" y="58">Service 登录与 NTLM Network 登录：进程主令牌不会被客户端替换</text>
+
+  <text class="label" x="55" y="125">A. 服务启动：建立服务进程的主令牌（Service logon）</text>
+  <rect class="box" x="45" y="155" width="250" height="145" rx="10"/>
+  <text class="head" x="67" y="195">SCM</text>
+  <text class="body" x="67" y="235">启动服务</text>
+  <text class="small" x="67" y="270">LogonType: Service (5)</text>
+
+  <rect class="blue" x="330" y="155" width="280" height="145" rx="10"/>
+  <text class="head" x="352" y="195">LSA Service 登录</text>
+  <text class="body" x="352" y="235">验证服务账户</text>
+  <text class="small" x="352" y="270">建立服务登录会话</text>
+
+  <rect class="teal" x="645" y="155" width="300" height="145" rx="10"/>
+  <text class="head" x="667" y="195">主令牌 A</text>
+  <text class="body" x="667" y="235">TokenUser = 服务账户</text>
+  <text class="small" x="667" y="270">AuthenticationId = LUID A</text>
+
+  <rect class="green" x="980" y="155" width="340" height="145" rx="10"/>
+  <text class="head" x="1002" y="195">服务进程</text>
+  <text class="body" x="1002" y="235">Primary token = A</text>
+  <text class="small" x="1002" y="270">进程身份持续代表服务账户</text>
+
+  <rect class="box" x="1355" y="155" width="400" height="145" rx="10"/>
+  <text class="head" x="1377" y="195">服务工作线程</text>
+  <text class="body" x="1377" y="235">默认使用进程主令牌 A</text>
+  <text class="small" x="1377" y="270">尚未模拟客户端时</text>
+
+  <path class="arrow" d="M295 227 H330"/>
+  <path class="arrow" d="M610 227 H645"/>
+  <path class="arrow" d="M945 227 H980"/>
+  <path class="arrow" d="M1320 227 H1355"/>
+
+  <text class="label" x="55" y="390">B. 远端客户端连接：建立独立的 NTLM 网络登录会话（Network logon）</text>
+  <rect class="box" x="45" y="420" width="250" height="155" rx="10"/>
+  <text class="head" x="67" y="460">远端客户端</text>
+  <text class="body" x="67" y="500">用户 / 计算机身份</text>
+  <text class="small" x="67" y="540">发送 NTLM 消息</text>
+
+  <rect class="blue" x="330" y="420" width="280" height="155" rx="10"/>
+  <text class="head" x="352" y="460">NTLM 交换</text>
+  <text class="body" x="352" y="500">NEGOTIATE → CHALLENGE</text>
+  <text class="small" x="352" y="540">AUTHENTICATE → 验证</text>
+
+  <rect class="teal" x="645" y="420" width="300" height="155" rx="10"/>
+  <text class="head" x="667" y="460">服务器 LSA</text>
+  <text class="body" x="667" y="500">Network logon (3)</text>
+  <text class="small" x="667" y="540">建立客户端登录会话</text>
+
+  <rect class="amber" x="980" y="420" width="340" height="155" rx="10"/>
+  <text class="head" x="1002" y="460">客户端令牌 B</text>
+  <text class="body" x="1002" y="500">TokenUser = 远端用户</text>
+  <text class="small" x="1002" y="540">AuthenticationId = LUID B</text>
+
+  <rect class="green" x="1355" y="420" width="400" height="155" rx="10"/>
+  <text class="head" x="1377" y="460">线程模拟客户端</text>
+  <text class="body" x="1377" y="500">Thread token = B</text>
+  <text class="small" x="1377" y="540">本机访问检查按客户端身份执行</text>
+
+  <path class="arrow" d="M295 497 H330"/>
+  <path class="arrow" d="M610 497 H645"/>
+  <path class="arrow" d="M945 497 H980"/>
+  <path class="arrow" d="M1320 497 H1355"/>
+  <path class="arrow" d="M1150 300 V355 H1555 V420"/>
+  <text class="small" x="1335" y="345">服务进程不变；仅线程附加 B</text>
+
+  <rect class="box" x="45" y="625" width="1710" height="100" rx="10"/>
+  <text class="head" x="70" y="665">关键区别</text>
+  <text class="body" x="230" y="665">Service (5) 建立服务进程主令牌；Network (3) 建立远端客户端上下文。两者有不同的 Authentication ID。</text>
+  <text class="small" x="230" y="700">SeImpersonatePrivilege 只参与本机模拟授权，不执行 NTLM 认证；Network 登录不提供可直接用于第二跳的用户凭据。</text>
+</svg>

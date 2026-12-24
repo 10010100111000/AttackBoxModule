@@ -4327,6 +4327,28 @@ MINERAL\alice S-1-5-21-1195776225-522706947-2538775957-1110
 
 服务控制管理器（Service Control Manager，SCM）负责读取服务配置，并在启动服务时使用配置的账户执行服务登录。登录成功后，系统取得相应访问令牌，并将其用于服务进程；该令牌决定服务访问文件、注册表、命名管道等受保护对象时所代表的主体。服务可以独占一个进程，也可以与其他服务托管在共享进程中，因此“一个服务”与“一个进程”并不总是一一对应。普通本地或域账户要以服务身份登录，必须具有 `SeServiceLogonRight`（作为服务登录）；如果该账户也适用 `SeDenyServiceLogonRight`，拒绝优先。这两项决定账户能否完成服务登录，不决定服务进程启动后能访问哪些资源。服务还必须获得资源 ACL、组成员资格及令牌特权所需的授权。参见 Microsoft 的[服务用户账户](https://learn.microsoft.com/en-us/windows/win32/services/service-user-accounts)和[作为服务登录](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/log-on-as-a-service)。
 
+
+
+#### SCM 启动服务：从配置读取到 SERVICE_RUNNING
+
+SCM 并不是简单地执行服务的 EXE 文件。它负责把服务对象、登录身份、进程令牌和服务程序的控制接口串成一条启动路径。服务配置保存在服务数据库中，并持久化于注册表的 `HKLM\SYSTEM\CurrentControlSet\Services\<ServiceName>` 项下。服务控制程序调用 `StartService` 后，SCM 才按服务类型和配置决定是否需要新建进程。
+
+1. **请求检查与依赖解析。** 调用者必须通过服务对象的安全描述符取得 `SERVICE_START` 权限。SCM 检查服务状态和依赖项，按 `DependOnService`、`DependOnGroup` 以及适用的启动顺序规则先启动依赖服务。随后，SCM 获取服务启动锁；启动过程尚未完成时，其他服务启动请求可能被阻塞。
+2. **读取配置并选择宿主。** SCM 使用 `Type`、`ImagePath`、`ObjectName`、依赖项、服务 SID 类型和 `RequiredPrivileges` 等配置决定运行方式。`SERVICE_WIN32_OWN_PROCESS` 通常需要独立进程；`SERVICE_WIN32_SHARE_PROCESS` 则允许多个服务程序共享一个进程。如果兼容的共享宿主已经运行，SCM 可以直接向它发送该服务的启动请求；否则才需要创建新的宿主进程。
+3. **新进程的 Service 登录。** 只有在需要创建新进程时，SCM 才需要为该宿主准备登录身份。SCM 读取服务账户信息，并通过 LSA 的 Service 登录路径验证账户。普通账户必须具有 `SeServiceLogonRight`，且不能受到 `SeDenyServiceLogonRight` 拒绝；这一登录会话的登录类型是 Service（5）。gMSA 的托管密码检索也发生在这一登录准备阶段；`LocalSystem` 则走特殊的系统身份路径，不是普通的密码登录。
+4. **建立进程主令牌。** 登录成功后，LSA 建立登录会话并提供访问令牌。该令牌包含账户 SID、组、特权及登录会话信息；SCM 再根据服务配置加入服务 SID、服务登录 SID，并应用 `RequiredPrivileges` 筛选。若要创建共享宿主，令牌必须代表整个宿主进程，而不是为每个 DLL 服务分别创建一个主令牌。若复用已经运行的共享宿主，则该进程已经有自己的主令牌，不会因启动另一个服务而自动换成新令牌。
+5. **创建进程并放行执行。** 对新宿主，SCM 创建服务进程，在服务代码开始运行前将登录令牌指定为进程主令牌，然后允许进程继续执行。此时服务程序的入口函数（例如 C/C++ 程序的 `main`）开始运行；这一步完成的是进程启动，不代表服务已经完成初始化。
+6. **连接控制分派器并调用 ServiceMain。** 服务程序必须调用 `StartServiceCtrlDispatcher` 连接 SCM。对于独占进程服务，主线程应尽快调用该函数；共享进程可以先做所有服务共用的短暂初始化，但超过约 30 秒时应让主线程先进入分派器，并把耗时工作放到其他线程。分派器根据 `SERVICE_TABLE_ENTRY` 中的服务名称找到相应入口，并创建线程执行该服务的 `ServiceMain`。
+7. **服务初始化并报告状态。** `ServiceMain` 应尽快注册 `RegisterServiceCtrlHandlerEx` 控制处理函数，然后向 SCM 报告 `SERVICE_START_PENDING`，执行服务自身的初始化，最后通过 `SetServiceStatus` 报告 `SERVICE_RUNNING`。耗时初始化期间应更新检查点和等待提示，不能让 SCM 误以为服务已经无响应。
+
+因此，`StartService` 返回并不等于服务已经可用：它可以在分派器确认 `ServiceMain` 线程已成功创建后返回，而服务仍处于 `SERVICE_START_PENDING`。调用者应继续查询服务状态。SCM 则在收到服务已进入 `SERVICE_RUNNING` 的通知后释放启动锁。若服务进程在报告运行状态前退出，或长时间不更新状态，SCM 会将启动视为失败或无响应。参见 Microsoft 的[按需启动服务](https://learn.microsoft.com/en-us/windows/win32/services/starting-services-on-demand)、[服务启动](https://learn.microsoft.com/en-us/windows/win32/services/service-startup)、[服务入口点](https://learn.microsoft.com/en-us/windows/desktop/Services/service-entry-point)、[ServiceMain 函数](https://learn.microsoft.com/windows/win32/services/service-servicemain-function)和[StartService](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-startservicea)。
+
+![SCM 从服务配置到 SERVICE_RUNNING 的启动顺序](./image/diagrams/scm-service-startup.svg)
+
+*补充示意图：共享宿主已存在时，SCM 复用现有进程和主令牌；只有需要新建宿主时，才进入新的 Service 登录、令牌构造和进程创建阶段。*
+
+
+
 然而，LSA 还支持若干预定义的服务或服务相关安全主体。其中，LocalSystem、LocalService 和 NetworkService 是 Windows 内置服务账户；IUSR 则是 IIS 匿名身份验证使用的内置安全主体。它们具有固定的众所周知 SID，不应将它们都视为普通 SAM 用户账户。表 12-6 列出本节要讨论的四个主体。通过指定域名为 `NT AUTHORITY`、选择服务登录类型及相应用户名，可以在具备所需权限的条件下请求创建相应令牌。
 
 | 用户名                           | 用户 SID |
@@ -4366,11 +4388,33 @@ SCM 还会把服务登录 SID 和 Local SID（`S-1-2-0`）加入服务进程令�
 
 组托管服务账户（gMSA）与虚拟服务账户也不能混为一谈。gMSA 是 Active Directory 中的域账户对象，可以让多个获授权的 Windows Server 域成员主机以同一个域身份运行服务。gMSA 依赖 Windows Server 2012 或更高版本的 AD DS/KDS 能力；域和林功能级别应满足相应版本要求，并且域内必须建立并复制 KDS 根密钥。域控制器通过 Key Distribution Service（KDS）和根密钥计算 gMSA 的托管密码；授权主机从 AD DS 的 `msDS-ManagedPassword` 属性取得密码材料。密码检索权限由 gMSA 对象上的 `msDS-GroupMSAMembership` 安全描述符控制，PowerShell 的 `PrincipalsAllowedToRetrieveManagedPassword` 参数用于配置获准的计算机账户或安全组。能够通过 LDAP 连接域控制器，并不等于主机自动获准读取该属性。
 
-每台要运行该 gMSA 的主机都必须先安装并验证账户。`Install-ADServiceAccount` 会检查当前计算机是否有资格托管该账户，并准备本地使用所需的状态；`Test-ADServiceAccount` 可验证主机是否能够使用它。配置 Windows 服务时，服务账户名称使用 `DOMAIN\gmsaName$`，密码字段留空，由系统在服务登录过程中取得托管密码材料。密码轮换默认间隔为 30 天；如果需要自定义间隔，必须在创建 gMSA 时指定，创建后不能直接修改该间隔。检索密码的主机授权与 `SeServiceLogonRight`（作为服务登录）是两种不同的检查：主机即使获准取得密码，服务账户仍须满足服务登录权利和拒绝登录策略。由于服务启动时需要从域控制器取得当前密码材料，服务启动路径还依赖域控制器及必要的目录服务通信可用。
+每台要运行该 gMSA 的主机都必须先安装并验证账户。`Install-ADServiceAccount` 会检查当前计算机是否有资格托管该账户，并准备本地使用所需的状态；`Test-ADServiceAccount` 可验证主机是否能够使用它。配置 Windows 服务时，服务账户名称使用 `DOMAIN\gmsaName$`，密码字段留空，由系统在服务登录过程中取得托管密码材料。密码轮换默认间隔为 30 天；如果需要自定义间隔，必须在创建 gMSA 时指定，创建后不能直接修改该间隔。检索密码的主机授权与 `SeServiceLogonRight`（作为服务登录）是两种不同的检查：主机即使获准取得密码，服务账户仍须满足服务登录权利和拒绝登录策略。gMSA 的密码检索并非每次服务启动都必须实时访问域控制器。Windows 为 gMSA 凭据获取定义了 CredFetchDefault 模式：系统先尝试本地缓存；到达重新查询时间时才联系域控制器，如果查询失败，仍可在缓存中有可用密码的情况下以成功状态返回缓存值。因此，已经取得有效缓存的主机可以在域控制器暂时不可用时完成服务登录，但这不是无限期离线保证：首次取得密码、缓存不存在或缓存无法继续使用时，仍需要能够联系域控制器。即使本地 Service 登录成功，服务若要新获取 Kerberos TGT 或目标服务票据，仍需要访问 KDC。
 
 服务成功登录后，LSA 为服务建立以 gMSA 为用户身份的登录会话和访问令牌。服务访问本机资源时，仍按该令牌中的 gMSA SID、组成员资格、特权和资源 DACL 执行访问检查；访问远程资源时，则可使用 gMSA 身份执行出站身份验证。获准检索 gMSA 密码的每台主机都是该账户的信任边界：如果其中一台主机被完全控制，攻击者可能滥用该主机取得或使用的 gMSA 凭据，因此不应把不需要运行该服务的计算机加入允许检索密码的主体范围。
 
 Kerberos 还需要区分入站和出站两个方向。对于客户端连接到该服务的入站认证，服务所使用的 SPN 必须注册在正确的 gMSA 对象上；客户端向 KDC 请求该 SPN 的服务票据，KDC 才能把服务名称映射到正确账户，并使用该账户对应的 Kerberos 密钥保护服务票据。服务端再利用本机可用的托管密钥材料验证票据并建立服务安全上下文。对于服务访问其他系统的出站认证，服务登录会话使用 gMSA 身份完成 Kerberos 初始认证并取得 TGT，随后再向 KDC 请求目标服务的票据。SPN 解决“客户端要找哪个服务主体”，`msDS-GroupMSAMembership` 解决“哪台主机能取得 gMSA 密码”，二者不能互相替代。如果创建 gMSA 时指定 `-RestrictToOutboundAuthenticationOnly`，该账户只用于出站身份验证，不能把它当作需要接受入站 Kerberos 服务票据的普通服务账户。Kerberos 正常工作还要求 SPN 注册正确、DNS 名称解析正常、系统时间同步，并且参与系统支持所需的 Kerberos 加密类型。参见 [Microsoft：Manage group Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts)。
+
+
+
+##### gMSA 的密码派生、服务登录与 Kerberos 票据
+
+理解 gMSA，首先要把 KDS 和 KDC 分开。**Key Distribution Service（KDS）不负责签发 Kerberos 票据；Kerberos Key Distribution Center（KDC）也不负责生成 gMSA 的托管密码。** KDS 的职责是为 Active Directory 账户派生受时间约束的密钥材料；KDC 的职责是执行 Kerberos AS、TGS 交换并签发 TGT 和服务票据。
+
+**密码从哪里来。** 域控制器保存 KDS 根密钥。KDS 使用 MS-GKDI 定义的密钥派生机制，根据根密钥、时间对应的组密钥标识（L0/L1/L2）和 KDS 使用的目标安全描述符取得组密钥。AD DS 构造 gMSA 密码时，再把该组密钥与 gMSA 的账户 SID 等账户信息一起用于生成密码。这里的 KDS 目标安全描述符（协议中的 GmsaSD）与 gMSA 对象上 msDS-GroupMSAMembership 的 LDAP 属性读取授权是两项不同的检查：前者约束组密钥派生，后者决定成员主机能否取回构造出的密码。成员主机并不会直接取得 KDS 根密钥；它请求的是 AD DS 构造的 `msDS-ManagedPassword` 属性。创建 KDS 根密钥后，域控制器最多等待 10 小时，以便根密钥对象复制到其他域控制器；这段等待是复制安全窗口，不是 gMSA 密码的轮换周期。参见 [Microsoft：Create a KDS Root Key](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/create-the-key-distribution-services-kds-root-key) 和 [MS-GKDI：GetKey](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gkdi/4cac87a3-521e-4918-a272-240f8fabed39)。
+
+**目录属性并不是一个静态哈希。** `msDS-ManagedPassword` 是 AD DS 的构造属性：域控制器在读取请求中按当前密码周期计算并返回 `MSDS-MANAGEDPASSWORD_BLOB`。结构包含当前密码、可选的先前密码、重新查询间隔和密码保持不变的间隔。协议定义中的 `CurrentPassword` 与 `PreviousPassword` 是以 WCHAR 字符串表示的明文密码值，不是不可逆哈希，也不是一个由主机自行解密的密文。正因为它包含可用的密码材料，AD DS 要求 LDAP 连接具备加密保护；调用者还必须在 `msDS-GroupMSAMembership` 安全描述符上具有 `RIGHT_DS_READ_PROPERTY`。这项授权决定“谁能读取托管密码”，不等于已经授予该账户在某项资源上的访问权。参见 [MS-ADTS：msDS-ManagedPassword](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/9cd2fc5e-7305-4fb8-b233-2a60bc3eec68) 和 [MSDS-MANAGEDPASSWORD_BLOB](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/a9019740-3d73-46ef-a9ae-3ea8eb86ac2e)。
+
+**主机怎样取得密码。** 在允许的主机上，安全支持提供程序可以通过 GetServiceAccountPassword 并指定 CredFetchDefault 取得密码。该模式先检查本地凭据缓存；到达 QueryPasswordInterval 后才需要重新查询。若域控制器查询失败，接口仍可在有可用缓存时返回缓存密码。因此，“gMSA 服务登录”与“每次启动都必须在线查询 DC”不是同一命题。QueryPasswordInterval 表示接收方必须再次查询的时间间隔；UnchangedPasswordInterval 则表示在该间隔内重复查询仍会得到相同的密码值。`PreviousPassword` 为密码轮换期间的兼容性提供了过渡材料。管理员应把获准读取密码的计算机账户范围限制在真正承载服务的主机上，因为任何获准取得密码的主机都进入了该 gMSA 的凭据信任边界。参见 [Microsoft：CRED_FETCH](https://learn.microsoft.com/en-us/windows/win32/secmgmt/cred-fetch) 和 [GetServiceAccountPassword](https://learn.microsoft.com/en-us/windows/win32/secmgmt/getserviceaccountpassword)。
+
+SCM 启动 gMSA 服务时，仍然走 Service 登录路径：SCM 把登录请求交给本机 LSA，LSA 取得当前可用的托管密码材料并完成账户登录，之后才构造进程主令牌并启动新宿主。主机获准读取 gMSA 密码，不会自动绕过 `SeServiceLogonRight` 或 `SeDenyServiceLogonRight`。微软记录过一个 Windows Server 2012 R2 域控制器上的特定启动死锁案例：自动或延迟启动的 gMSA 服务与 Trigger Start 的 KdsSvc 同时出现时，SCM 正在持有服务启动锁并等待 gMSA 登录，LSASS 为读取 `msDS-ManagedPassword` 又需要本机域控制器上的 KDS 组件，而 KDS 服务本身恰好需要 SCM 才能触发启动。该问题是特定启动配置下的组件缺陷，不是正常流程必然发生；它说明 gMSA 密码检索位于 LSA 登录阶段，并可能把目录服务/KDS 的启动依赖带入服务启动路径。参见 [Microsoft：Service using gMSA account doesn't start](https://learn.microsoft.com/en-us/troubleshoot/windows-server/performance/service-using-gmsa-account-not-start)。
+
+**密码如何变成 Kerberos 身份。** gMSA 托管密码是账户的长期凭据来源；Windows 根据账户启用的 Kerberos 加密类型，从该密码得到相应的长期密钥材料。它不是 TGT，也不是服务票据本身。对于出站认证，gMSA 登录会话作为 Kerberos 客户端，在用户/服务登录时或第一次需要服务票据时执行 AS 交换：客户端使用 gMSA 的密钥材料生成预认证数据，KDC 验证账户后返回 TGT。TGT 内部由 KDC 的 `krbtgt` 密钥保护，客户端部分则由 gMSA 的密钥材料保护。随后，服务需要访问某个远程服务时，使用 TGT 发起 TGS 请求，并指定目标 SPN；KDC 根据 SPN 找到目标服务账户，返回由**目标服务账户密钥**保护的服务票据。这里票据的加密密钥属于目标服务，而不是发起请求的 gMSA。参见 [Microsoft：Authentication Service Exchange](https://learn.microsoft.com/windows/win32/secauthn/authentication-service-exchange)、[Ticket-Granting Service Exchange](https://learn.microsoft.com/windows/win32/secauthn/ticket-granting-service-exchange) 和 [Key Distribution Center](https://learn.microsoft.com/en-us/windows/win32/secauthn/key-distribution-center)。
+
+入站认证的方向正好相反：客户端使用自己的 TGT，向 KDC 请求 gMSA 所承载服务的 SPN；KDC 把该 SPN 映射到 gMSA 对象，并使用 gMSA 对应的长期密钥保护服务票据。服务主机使用本地可用的 gMSA 密钥材料处理 AP-REQ，验证票据和认证器。由于多个获授权主机取得的是同一个 gMSA 身份的密码材料，它们可以代表同一个 SPN 接受客户端的 Kerberos 服务票据，这正是 gMSA 适用于服务场和负载均衡的原因。
+
+因此，四个概念必须分开：**KDS 根密钥**派生 gMSA 托管密码；**gMSA 托管密码**为服务登录和 Kerberos 长期密钥提供凭据材料；**SPN**把客户端请求的服务名称映射到 AD 中的服务账户；**TGT/TGS**则由 KDC 在 Kerberos 交换中签发。SPN 不是密码，也不直接授予资源权限；`msDS-GroupMSAMembership` 控制密码检索权限，也不负责把服务名称映射到账户。创建时使用 `-RestrictToOutboundAuthenticationOnly` 的 gMSA 只用于出站身份验证，不能把它当作需要接受入站服务票据的服务主体。
+
+
 
 ![gMSA 密码检索、服务登录与 Kerberos 身份验证](./image/diagrams/gmsa-logon-and-kerberos.svg)
 
@@ -4387,6 +4431,22 @@ Kerberos 还需要区分入站和出站两个方向。对于客户端连接到�
 
 虚拟服务账户则是本机管理的服务身份，通常借用计算机账户进行网络身份验证。虚拟账户不能像 gMSA 一样作为同一个域主体在多台服务器之间共享；若服务需要在多台主机上使用统一的 Kerberos 服务主体和自动密码管理，gMSA 通常更合适。参见 [Microsoft：Service accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-service-accounts)、[Manage group Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts) 和 [MS-ADTS：msDS-ManagedPassword](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/9cd2fc5e-7305-4fb8-b233-2a60bc3eec68)。
 
+
+
+##### 服务组与宿主进程：svchost 的 -k 组不等于加载顺序组
+
+判断服务会进入哪个进程，首先看服务类型和 `ImagePath`。`SERVICE_WIN32_OWN_PROCESS` 表示服务程序使用独占进程；`SERVICE_WIN32_SHARE_PROCESS` 表示程序可以在一个进程中承载多个服务。对于由 `svchost.exe` 承载的 DLL 服务，服务的 `ImagePath` 通常包含 `svchost.exe -k <HostGroup>`，而 `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Svchost` 下同名的 `REG_MULTI_SZ` 值列出该宿主组的服务成员。每个服务的 `Parameters\ServiceDll` 则指向实际加载的服务 DLL。SCM 根据这些配置启动或复用相应的 Service Host 实例。
+
+这里至少有三种容易混淆的“组”：
+
+- `svchost.exe -k <HostGroup>` 中的宿主组决定哪些 DLL 服务可以由同一个 Service Host 进程承载。
+- 服务注册表项下的 `Group` 值表示加载顺序组；系统使用 `ServiceGroupOrder`、`GroupOrderList` 和相应的依赖设置安排启动顺序。它不是 `svchost -k` 的宿主组名称。
+- `DependOnService` 和 `DependOnGroup` 描述启动依赖。依赖某个服务组，表示该组中至少有一个成员成功运行即可满足相应依赖条件；这不意味着依赖方与该组成员共享同一进程。
+
+同一共享宿主只能有一个进程主令牌。宿主内的服务代码共享同一个 `TokenUser`、登录会话、组和进程特权，不能为每个 DLL 服务分别保留一套不同的主令牌。因此，共享宿主已经运行时，SCM 是把新服务分派给现有进程，而不是为该服务再执行一次独立的 Service 登录。若需要不同账户身份、不同进程令牌或更强的故障/内存隔离，就不能仅靠把服务移入另一个逻辑依赖组实现；必须考虑独立宿主进程及其账户、服务 SID 和令牌配置。参见 [Microsoft：Service Programs](https://learn.microsoft.com/en-us/windows/win32/services/service-programs)、[Automatically Starting Services](https://learn.microsoft.com/en-us/windows/win32/services/automatically-starting-services)、[Service host grouping in Windows 10](https://learn.microsoft.com/en-us/windows/application-management/svchost-service-refactoring) 和 [Preparing to Debug the Service Application](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/preparing-to-debug-the-service-application)。
+
+
+
 ##### 服务 SID 与共享进程：隔离边界
 
 服务 SID 是加入进程令牌的组 SID，不会自动改变服务的 `TokenUser`，也不会自动把服务创建的文件或注册表对象的所有者改成服务 SID。若两个服务都以 `LocalService` 运行，服务 A 创建的对象通常仍以 `LocalService` 作为所有者；服务 B 也以同一账户运行时，仍可能凭该账户原有的权限访问这些对象。服务 SID 只是给令牌增加一项额外身份：它可以让 DACL 向特定服务授予额外访问权，但不会撤销该服务登录账户本来拥有的权限。
@@ -4394,6 +4454,24 @@ Kerberos 还需要区分入站和出站两个方向。对于客户端连接到�
 当多个服务共享同一个 `svchost.exe` 或其他宿主进程时，SCM 必须在创建进程时构造一个共享进程令牌。该令牌可能包含宿主组中多个服务的服务 SID；宿主内的服务代码共享同一个进程令牌，因此不能把“DACL 允许 Service A SID”理解为“只有 Service A 的代码能访问”。只要 Service B 也在同一进程中运行，并且该 SID 已存在于共享令牌中，B 的代码同样可以利用这项组成员资格。服务 SID 适合在独立进程之间细化授权，但它本身不是同一进程内部的代码隔离机制。另一个容易忽略的区别是，Unrestricted 服务 SID 不会自动成为新建对象的 Owner；若要改变新对象的所有者，必须显式调整令牌的 `TokenOwner` 或对象安全描述符。参见 [Raymond Chen：On the confusing names for the Windows service SID types](https://devblogs.microsoft.com/oldnewthing/20231004-00/?p=108849)。
 
 `svchost.exe` 是承载 DLL 服务的共享宿主。Windows 会按服务的安全要求把服务组织到不同宿主组中；这意味着共享关系取决于服务配置和系统版本，并非所有服务都进入同一个 `svchost.exe`。Microsoft 对 Windows 10 的说明指出，从 Windows 10 1703 开始，Client Desktop SKU 在内存超过 3.5 GB 时会把许多原先分组的服务拆分到独立宿主进程，但仍有必须保持分组的例外；内存较低的系统继续使用共享宿主。这个规则是特定 Windows 10 客户端版本的行为，不应推广成所有 Windows 版本或 Windows Server 的通用保证。参见 [Microsoft：Service host grouping in Windows 10](https://learn.microsoft.com/en-us/windows/application-management/svchost-service-refactoring)。
+
+
+
+判断一项服务配置是否形成独立安全边界，不能只看它是否出现在服务注册表项中：
+
+| 机制 | 实际形成的边界 | 不能据此推断的事情 |
+| --- | --- | --- |
+| `SERVICE_WIN32_OWN_PROCESS` | 独立进程地址空间和进程主令牌对象 | 不会自动产生不同账户身份；若两个进程使用同一账户，它们仍可能拥有相同的资源访问权限。 |
+| 不同服务登录账户 | 不同的 `TokenUser`、登录会话和账户凭据 | 账户不同不等于服务代码已经被隔离；还要看进程是否独立以及资源 ACL。 |
+| `SERVICE_SID_TYPE_UNRESTRICTED` | 在令牌中增加服务专属 SID，可用于资源 DACL 的精细授权 | 不会撤销服务登录账户原有权限，也不会隔离同一进程中的其他服务代码。 |
+| `SERVICE_SID_TYPE_RESTRICTED` | 把服务 SID 加入 Restricted SID 集合，使访问检查受到受限 SID 检查约束 | 限制施加在进程令牌上；共享进程中的服务不能各自拥有独立的 Restricted SID 列表。 |
+| `RequiredPrivileges` | 从进程令牌中移除未列出的特权 | 共享进程按服务需求的并集构造令牌，不是每个服务各有一份特权集合。 |
+| 服务对象 DACL | 控制谁能查询、启动、停止、删除或更改服务配置 | 不等于服务运行时访问文件、注册表或命名管道的资源 DACL。 |
+| `svchost -k`、加载顺序 `Group`、服务依赖 | 决定宿主分组或启动顺序 | 它们本身不是访问控制边界。 |
+
+因此，真正的隔离通常需要把**进程边界、登录账户、服务 SID、受限 SID、特权筛选和资源 DACL**组合起来。尤其要记住：服务 SID 解决的是“资源 ACL 如何识别某个服务”，独立进程解决的是“服务代码是否共享地址空间和进程令牌”；这两者不是同一个问题。
+
+
 
 ![共享服务宿主中的服务 SID 与 RequiredPrivileges](./image/diagrams/service-host-shared-token.svg)
 
@@ -4409,7 +4487,9 @@ Kerberos 还需要区分入站和出站两个方向。对于客户端连接到�
 
 SCM 启动的服务通常通过令牌中的 Service 组取得 `SeImpersonatePrivilege`，但能否真正模拟客户端还取决于调用路径和客户端允许的模拟级别。命名管道服务器可以调用 `ImpersonateNamedPipeClient`，RPC 服务器可以调用 `RpcImpersonateClient`；客户端可通过安全服务质量（SQOS）设置限制服务获得的模拟级别。`SecurityIdentification` 允许服务器读取客户端身份并进行访问检查，但不能让线程以客户端身份访问本机对象；`SecurityImpersonation` 允许在本机模拟；`SecurityDelegation` 才可能在认证协议和委派策略也允许时代表客户端访问远程系统。
 
-`SeImpersonatePrivilege` 只满足一类模拟检查，并不凭空生成客户端令牌，也不保证每个连接都提供可用的模拟令牌。系统还存在受限例外，例如客户端与服务身份相同、令牌由当前登录会话使用显式凭据创建，或请求的模拟级别低于 `SecurityImpersonation`。服务应检查模拟 API 的返回值；完成客户端操作后必须调用 `RevertToSelf` 恢复服务自身的线程安全上下文。若模拟失败，不应继续使用服务进程本身可能更高权限的令牌处理该客户端请求。参见 [Microsoft：Impersonate a client after authentication](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/impersonate-a-client-after-authentication)、[Impersonating a Named Pipe Client](https://learn.microsoft.com/en-us/windows/win32/ipc/impersonating-a-named-pipe-client) 和 [Impersonation Levels](https://learn.microsoft.com/en-us/windows/win32/secauthz/impersonation-levels)。
+`SeImpersonatePrivilege` 只满足一类模拟检查，并不凭空生成客户端令牌，也不保证每个连接都提供可用的模拟令牌。系统还存在受限例外，例如客户端与服务身份相同、令牌由当前登录会话使用显式凭据创建，或请求的模拟级别低于 `SecurityImpersonation`。服务应检查模拟 API 的返回值；完成客户端操作后必须调用 `RevertToSelf` 恢复服务自身的线程安全上下文。若模拟失败，不应继续使用服务进程本身可能更高权限的令牌处理该客户端请求。
+
+在典型的线程模拟路径中，客户端令牌只是临时成为该线程的有效安全上下文；服务进程的主令牌仍然是 SCM 在 Service 登录阶段为服务账户建立的令牌。NTLM 服务端认证完成后取得的 Network 登录令牌，正是这种远端客户端身份的一个例子；第 13 章会把它与服务自身的 Service 登录会话并列说明。参见 [Microsoft：Impersonate a client after authentication](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/impersonate-a-client-after-authentication)、[Impersonating a Named Pipe Client](https://learn.microsoft.com/en-us/windows/win32/ipc/impersonating-a-named-pipe-client) 和 [Impersonation Levels](https://learn.microsoft.com/en-us/windows/win32/secauthz/impersonation-levels)。
 
 最后，服务身份只是授权决策的一部分。服务仍受 `SeServiceLogonRight`、`SeDenyServiceLogonRight`、服务对象 DACL、服务配置权限、进程令牌中的组和特权，以及服务自身对客户端的模拟行为影响。即使某个服务进程具有 `SeImpersonatePrivilege`，也不意味着攻击者仅凭该特权就能直接获得 SYSTEM；还必须存在可被利用的客户端模拟路径、可访问的服务接口及满足系统模拟检查的条件。
 
@@ -4905,7 +4985,33 @@ LogonId           UserName       LogonType SessionId
 
 我们首先再次调用Update-LsaServerContext以完成认证过程。一旦所有令牌都已传输，客户端和服务器上下文将进入*完成状态*，这意味着它们不再需要任何信息来完成认证过程。你可以使用Test-LsaContext命令验证此状态。
 
-认证完成后，我们可以调用Get-LsaAccessToken命令返回用户的Token对象。我们显示Token的登录会话，并验证它使用了网络认证。
+认证完成后，我们可以调用Get-LsaAccessToken命令返回用户的Token对象。我们显示Token的登录会话，并验证它使用了网络认证。这里显示的令牌属于 NTLM 客户端上下文，不是服务器进程的主令牌。
+
+
+
+#### 服务登录与 NTLM 网络登录：两条不同的令牌路径
+
+代码清单 13-5 中显示的 `Network` 登录会话属于刚刚通过 NTLM 认证的远端用户，不是运行该服务器程序的服务账户。服务启动时，SCM 已经通过 Service 登录为服务账户建立了登录会话，并把对应的主令牌交给服务进程；之后每个 NTLM 客户端连接都可以建立独立的网络安全上下文。认证客户端不会把服务进程的主令牌替换成自己的令牌。
+
+| 比较项 | 服务登录 | NTLM 网络登录 |
+| --- | --- | --- |
+| 触发者 | SCM 启动服务 | 远端客户端完成 NTLM 质询—响应 |
+| 登录类型 | Service（常见审计值为 5） | Network（常见审计值为 3） |
+| 代表的主体 | 服务配置中的账户，例如 LocalService、域账户或 gMSA | 通过 NTLM 验证的远端用户或计算机账户 |
+| 令牌用途 | 服务进程的主令牌 | 代表客户端的安全上下文；服务可以在允许时把它作为线程模拟令牌 |
+| 生命周期 | 通常随服务进程持续存在 | 与该网络认证上下文及其令牌引用相关 |
+| 网络凭据 | 服务账户自己的凭据材料 | 普通 Network 登录不会向服务提供可再次用于第二跳的明文密码或 TGT |
+
+这里的 Network 是登录类型 3，不是 NetworkCleartext（登录类型 8）；两者不能因名称相近而混为一谈。
+
+服务端可以通过 `QuerySecurityContextToken` 取得与 SSPI 安全上下文关联的客户端访问令牌，再通过 `ImpersonateSecurityContext` 把客户端身份附加到处理请求的线程。此时线程有两个相关的身份来源：进程主令牌仍代表服务账户；线程模拟令牌代表远端客户端。执行访问检查时，若线程正在模拟客户端，系统会按该线程令牌判断其对本机对象的访问权限。完成请求后，服务必须调用与模拟 API 对应的撤销操作，例如 `RevertSecurityContext` 或 `RevertToSelf`，恢复服务自身的上下文。参见 [Microsoft：QuerySecurityContextToken](https://learn.microsoft.com/en-us/windows/win32/api/sspi/nf-sspi-querysecuritycontexttoken)、[ImpersonateSecurityContext](https://learn.microsoft.com/en-us/windows/win32/api/sspi/nf-sspi-impersonatesecuritycontext) 和 [Impersonation Tokens](https://learn.microsoft.com/en-us/windows/win32/secauthz/impersonation-tokens)。
+
+`SeImpersonatePrivilege` 属于服务端本机的模拟授权检查，不是 NTLM 质询—响应算法的一部分。NTLM 可以先成功验证客户端，但服务线程仍可能因为没有相应模拟权限、客户端只允许较低模拟级别或调用路径不满足条件而无法模拟该客户端。反过来，服务拥有 `SeImpersonatePrivilege` 也不会凭空生成客户端令牌，更不会让 NTLM 获得 Kerberos 委派能力。普通 NTLM Network 登录不提供可供第二跳使用的用户凭据；服务若要访问另一台计算机，必须使用自己的网络身份，或设计其他受支持的委派/凭据方案。有关模拟级别和例外条件，参见第 12 章“服务模拟客户端”。
+
+![服务自身的 Service 登录与 NTLM 客户端 Network 登录](./image/diagrams/service-logon-vs-ntlm-network-logon.svg)
+
+*补充示意图：服务进程主令牌与远端客户端的线程模拟令牌分别来自两次独立的登录过程，拥有不同的 Authentication ID。*
+
 
 网络认证与本地管理员
 
@@ -5160,6 +5266,8 @@ PS> $credout = Invoke-NtToken -System {
 在代码清单 13-12中，我们为*SYSTEM*用户创建了一个凭据句柄。*SYSTEM*用户没有显式密码可用于使用代码清单 13-11中的方法进行认证；因此，你必须模拟令牌来为其创建凭据句柄。
 
 在调用 `New-LsaCredentialHandle` 命令时，您只需模拟令牌一次。后续用于创建和更新客户端上下文的所有调用都不需要您模拟该令牌。
+
+这里的模拟发生在**发起出站身份验证的客户端侧**：`Invoke-NtToken` 让创建凭据句柄的调用临时使用指定令牌所代表的上下文，从而选择相应的出站网络凭据。它与本章前面描述的服务端客户端模拟方向相反：服务端是在 `AcceptSecurityContext` 完成后，把已经认证的远端用户令牌附加到服务工作线程，以便本机访问检查按客户端身份执行。两者都使用“模拟”一词，但一个决定“我以谁的凭据向外认证”，另一个决定“服务器线程以谁的身份访问本机资源”，不能混为同一种登录或令牌创建机制。
 
 如果您拥有完整的凭据，另一种方法是使用 `NewCredentials` 登录类型创建令牌，这在第12章中简要提及。这将创建一个具有相同本地用户身份的令牌，但会替换网络身份验证凭据，如代码清单 13-13所示。
 
