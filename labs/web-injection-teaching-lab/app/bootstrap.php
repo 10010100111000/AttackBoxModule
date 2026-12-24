@@ -47,12 +47,60 @@ function lab_products(): array
 function lab_allocate_product_id(): int
 {
     $connection = lab_db('catalog_write');
-    $connection->exec('INSERT INTO product_id_sequence () VALUES ()');
-    $id = (int) $connection->lastInsertId();
-    if ($id < 1) {
-        throw new RuntimeException('The catalog product ID sequence returned an invalid ID.');
+    $lockName = 'webinj-product-id-sequence';
+    $lock = $connection->prepare('SELECT GET_LOCK(:lock_name, 15)');
+    $lock->execute([':lock_name' => $lockName]);
+    if ((int) $lock->fetchColumn() !== 1) {
+        throw new RuntimeException('The catalog product ID sequence is busy.');
     }
-    return $id;
+
+    try {
+        $connection->exec('INSERT INTO product_id_sequence () VALUES ()');
+        $id = (int) $connection->lastInsertId();
+        if ($id < 1) {
+            throw new RuntimeException('The catalog product ID sequence returned an invalid ID.');
+        }
+        $prune = $connection->prepare('DELETE FROM product_id_sequence WHERE id < :id');
+        $prune->execute([':id' => $id]);
+        return $id;
+    } finally {
+        $release = $connection->prepare('SELECT RELEASE_LOCK(:lock_name)');
+        $release->execute([':lock_name' => $lockName]);
+    }
+}
+
+function lab_catalog_product_lock_name(int $productId): string
+{
+    if ($productId < 1) {
+        throw new InvalidArgumentException('A catalog product lock requires a positive product ID.');
+    }
+    return 'webinj-catalog-product-' . $productId;
+}
+
+function lab_acquire_catalog_product_lock(int $productId, int $timeoutSeconds = 15): bool
+{
+    try {
+        $statement = lab_db('catalog_write')->prepare('SELECT GET_LOCK(:lock_name, :timeout)');
+        $statement->bindValue(':lock_name', lab_catalog_product_lock_name($productId), PDO::PARAM_STR);
+        $statement->bindValue(':timeout', max(0, min(60, $timeoutSeconds)), PDO::PARAM_INT);
+        $statement->execute();
+        return (int) $statement->fetchColumn() === 1;
+    } catch (Throwable $error) {
+        error_log('Catalog product lock acquisition failed: ' . $error->getMessage());
+        return false;
+    }
+}
+
+function lab_release_catalog_product_lock(int $productId): bool
+{
+    try {
+        $statement = lab_db('catalog_write')->prepare('SELECT RELEASE_LOCK(:lock_name)');
+        $statement->execute([':lock_name' => lab_catalog_product_lock_name($productId)]);
+        return (int) $statement->fetchColumn() === 1;
+    } catch (Throwable $error) {
+        error_log('Catalog product lock release failed: ' . $error->getMessage());
+        return false;
+    }
 }
 
 function lab_save_product(array $product, bool $isNew, int $expectedVersion = 0, ?string $operationId = null): string
