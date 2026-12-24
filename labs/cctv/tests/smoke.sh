@@ -116,19 +116,17 @@ docker exec "$CONTAINER" grep -q '^root .*meyectl startserver' /tmp/cctv-process
 docker exec "$CONTAINER" pgrep -u root -x motion >/dev/null
 
 TEST_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-ZM_TEST_PATH="/tmp/cctv-zoneminder-sqli-smoke.py"
 ME_TEST_PATH="/tmp/cctv-motioneye-cve-smoke.py"
 MC_TEST_PATH="/tmp/cctv-motion-control-smoke.py"
 cleanup_cve_tests() {
-  docker exec "$CONTAINER" rm -f "$ZM_TEST_PATH" "$ME_TEST_PATH" "$MC_TEST_PATH" >/dev/null 2>&1 || true
+  docker exec "$CONTAINER" rm -f "$ME_TEST_PATH" "$MC_TEST_PATH" >/dev/null 2>&1 || true
   docker exec "$CONTAINER" rm -rf /tmp/cctv-cve-2025-60787 /tmp/cctv-motion-control-2026 >/dev/null 2>&1 || true
   rm -f /tmp/cctv-mark.hash /tmp/cctv-mark.pot /tmp/cctv-john.log
   if [ -n "$TUNNEL_PID" ]; then kill "$TUNNEL_PID" >/dev/null 2>&1 || true; wait "$TUNNEL_PID" 2>/dev/null || true; fi
 }
 trap cleanup_cve_tests EXIT
 
-docker cp "$TEST_DIR/zoneminder-sqli-smoke.py" "$CONTAINER:$ZM_TEST_PATH"
-sqli_output="$(docker exec "$CONTAINER" python3 "$ZM_TEST_PATH")"
+sqli_output="$(CCTV_BASE_URL="$BASE_URL" python3 "$TEST_DIR/zoneminder-sqli-smoke.py")"
 printf '%s\n' "$sqli_output"
 mark_hash="$(printf '%s\n' "$sqli_output" | sed -n 's/^MARK_BCRYPT_HASH=//p' | tail -n1)"
 test -n "$mark_hash"
