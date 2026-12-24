@@ -107,6 +107,18 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 - Browser acceptance then failed at the default admin/pandora rejection assertion. The test searched the full HTML source for the word logout, which also occurs in unauthenticated page scripts/resources; this was an over-broad assertion, not evidence that default credentials authenticated. The visible login field remained present.
 - The assertion has been narrowed to require the login field to remain visible and the rendered body not to contain Pandora FMS Overview. CI #192 did not reach this browser step because the SourceForge archive transfer failed before the image was built. CI #193 built successfully after the download strategy change, but browser acceptance stopped on an animation-sensitive login click. CI #194 validates the form.requestSubmit() correction.
 
+### CI #199 result
+
+- Run: https://github.com/10010100111000/AttackBoxModule/actions/runs/51556916910
+- Job conclusion: success. Official Console/Server archive downloads and SHA-256, Docker build, pinned version checks, foundation smoke and browser acceptance all passed.
+- Events route independently passed: non-admin Matt Session -> CVE-2020-13851 Events RCE -> Matt SSH -> User Flag -> Events-specific PATH helper -> SUID Root -> Root Flag.
+- File Manager route independently passed: CVE-2021-32099 forged admin Session -> original File Manager upload -> PHP as Matt -> route-specific SSH key -> Matt SSH -> User Flag -> route-specific /home/matt/filemanager-bin/tar -> SUID Root -> Root Flag.
+- Before installing the File Manager PATH helper, the test asserted /home/matt/filemanager-bin/tar did not exist. It then created the helper through the File Manager route's own Matt SSH session and invoked pandora_backup with that dedicated directory first in PATH. This no longer depends on the Events route's /home/matt/bin/tar.
+- Profile 2 ACL assertions passed: agent_edit=0 (AW denied), event_edit=1 (EW allowed), pandora_management=0 (PM denied).
+- Browser acceptance passed: default admin/pandora rejected, randomized administrator login, Agent inventory, Event review and Report inventory workflows.
+- Resource snapshot: image 1,269,912,209 bytes; steady-state memory 297.8 MiB; 50 PIDs.
+- Both original Web RCE routes now have independent Matt SSH -> User -> Root evidence. The lab image remains unpublished because the lab-images workflow publishes only on a push to main; this work remains on lab/htb-pandora and main was not changed.
+
 ### CI #197 result
 
 - Run: https://github.com/10010100111000/AttackBoxModule/actions/runs/51551125154
@@ -165,8 +177,7 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 ### Latest CI status
 
 - CI #197 completed successfully. It passed Docker build, source SHA-256, foundation smoke, profile 2 AW/EW/PM checks, the complete Events route, and the File Manager route through Matt SSH and User Flag.
-- A post-run audit found that CI #197's File Manager Root step reused /home/matt/bin/tar created by the Events branch. The File Manager path therefore did not yet independently prove its own PATH hijack.
-- CI #198 was cancelled by the newer commit. CI #199 installs a separate fake tar at /home/matt/filemanager-bin/tar through the File Manager-derived Matt SSH session and first asserts that this path is absent. It is currently running.
-- Until CI #199 passes, keep full_chain_e2e.status=pending, machine status implementation_in_progress, and GHCR publishing blocked.
+- CI #197's File Manager Root step reused /home/matt/bin/tar created by the Events branch, so that run alone did not prove the second Root path. CI #199 corrected this by asserting /home/matt/filemanager-bin/tar was absent, installing it through the File Manager-derived Matt SSH session, and completing the second SUID PATH -> Root Flag check. CI #199 passed; both routes now have independent full-chain evidence.
+- CI #198 was cancelled by the newer commit. GHCR remains unpublished because publishing is restricted to the main-branch lab-images workflow; no merge to main was performed.
 - CVE-2020-13851 remains a valid supported route alongside the administrator Session + File Manager path. Do not collapse one into the other.
 - Root Flag assertions use the SUID helper's normal Matt SSH output, not Docker-side reads.
