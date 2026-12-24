@@ -52,7 +52,8 @@ jobs:
         run: timeout 35m docker build --progress=plain --pull -t mango:smoke -f labs/htb-mango/Dockerfile labs/htb-mango
 
       - name: Record built image size
-        run: docker image inspect mango:smoke --format 'Mango image size: {{.Size}} bytes'
+        run: |
+          docker image inspect mango:smoke --format 'Mango image size: {{.Size}} bytes'
 
       - name: Start target
         run: |
