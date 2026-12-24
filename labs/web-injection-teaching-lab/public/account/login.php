@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $sql = "SELECT id, email, display_name, status
             FROM customer_accounts
             WHERE email = '" . $email . "'
-              AND password_md5 = MD5('" . $password . "')
+              AND northstar.verify_customer_password(email, '" . $password . "') = 1
               AND status = 'active'
             ORDER BY id ASC
             LIMIT 1";
