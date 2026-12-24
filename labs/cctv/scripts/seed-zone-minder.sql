@@ -22,7 +22,7 @@ INSERT INTO Users (
 VALUES
 (
   'mark',
-  '$2y$10$prZGnazejKcuTv5bKNexXOgLyQaok0hq07LW7AJ/QNqZolbXKfFG.',
+  '$2y$10$p2Jdv7dSPbPertKqT.yLN.UR3TiRvvVj4I6moa9AFUyFenRr3/0cG',
   'mark',
   '',
   1,
