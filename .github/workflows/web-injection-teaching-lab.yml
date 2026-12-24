@@ -1,8 +1,8 @@
 name: Web Injection Teaching Lab
 
 on:
-  pull_request:
-    branches: [main]
+  push:
+    branches: [feat/web-injection-teaching-lab]
     paths:
       - "labs/web-injection-teaching-lab/**"
       - ".github/workflows/web-injection-teaching-lab.yml"
