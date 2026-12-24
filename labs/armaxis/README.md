@@ -16,3 +16,7 @@ The original application and assets are preserved under upstream/web_armaxis/. T
 One Web objective. The original challenge does not provide SSH or a Linux privilege-escalation path.
 
 At container startup the entrypoint generates per-instance MailHog credentials, then starts the original Supervisor services. The original upstream files stay byte-for-byte intact.
+
+## Build and smoke evidence
+
+[Armaxis one-pass build and smoke](https://github.com/10010100111000/AttackBoxModule/actions/runs/51625697113) passed the source SHA contract, Docker build, startup health and normal registration / reset / mailbox / login flow. The official administrator password-reset-to-Markdown-Web-Flag chain has not yet passed a full independent-player test; do not treat this image as published.

@@ -16,7 +16,7 @@
 - **2 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：94 台 `full_chain_ci`、1 台 `partial`、1 台 `unverified`
+- 旧字段 `lab_ci_status`：94 台 `full_chain_ci`、2 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
@@ -140,7 +140,7 @@
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
 | Quackerjack | Web | `labs/quackerjack` | pending | 原版 rConfig 3.9.4 主路线为 CVE-2020-10220 -> 管理员认证 -> CVE-2020-10879 -> SUID find。CI #27–#29 验证替代模板 RCE；#36–#38 验证源码与普通搜索路由；#41 验证 PoC 所需的 Routers 目录缺失条件；#42 验证 PHP exec() 可用且未被禁用。nodeId 命令执行及外部玩家完整链仍待直接验收。 |
-| Armaxis | Web | `labs/armaxis` | pending | HTB University CTF 2024 原版源码已按 Git Blob SHA 归档；保留主站、邮箱站、SQLite、MailHog 与原始漏洞逻辑。Docker 构建、服务健康检查和玩家 E2E 尚待完成。 |
+| Armaxis | Web | `labs/armaxis`（制作分支） | pending | 原版 23 个 Git Blob 已完整归档；[首次 Docker 构建、主站、邮箱、MailHog、SQLite 及正常账户流程 Smoke 已通过](https://github.com/10010100111000/AttackBoxModule/actions/runs/51625697113)。管理员重置至 Markdown Web Flag 完整玩家链尚未验收，尚未发布 GHCR。 |
 
 ## 状态定义
 

@@ -79,7 +79,7 @@ The original Dockerfile uses a floating `node:alpine` tag, installs npm dependen
 
 - The exact 23-file upstream application tree is archived and its Git blob identities match the source repository.
 - The TryToPwn Dockerfile, local Bootstrap bundle, Web Flag manifests, content contract and ordinary account/mailbox smoke test are committed.
-- The Docker image has not yet been built; the reset-IDOR-to-Flag player chain, MailHog health and full application behavior remain unverified. No image has been published.
+- First image build succeeded. Both HTTP apps, MailHog, SQLite and normal mailbox/account flow passed on https://github.com/10010100111000/AttackBoxModule/actions/runs/51625697113. The reset-IDOR-to-Flag player chain remains unverified. No image has been published.
 
 ## Per-instance MailHog credentials
 

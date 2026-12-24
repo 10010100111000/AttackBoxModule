@@ -483,22 +483,23 @@
         "file_read.lfi",
         "command_injection.basic-rce"
       ],
-      "lab_ci_status": "unverified",
+      "lab_ci_status": "partial",
       "evidence": "https://github.com/hackthebox/university-ctf-2024/tree/master/web/%5BVery%20Easy%5D%20Armaxis",
-      "note": "The original application source and assets have been imported from the public HTB University CTF 2024 source mirror with matching upstream Git blob SHAs. The original two HTTP apps, SQLite database, MailHog flow, reset logic and Markdown parser are retained. Deployment-only adaptations pin the Node image, vendor Bootstrap JavaScript locally, replace mailbox/admin domain strings and install the TTP Flag. Runtime build and player E2E are pending; do not treat this Lab as released.",
+      "note": "The exact 23-file public upstream application source tree is archived. First real Docker image build, supervised three-service startup, HTTP/SQLite/MailHog readiness, normal registration, mailbox delivery, own-account reset, login and role boundary all passed on https://github.com/10010100111000/AttackBoxModule/actions/runs/51625697113. TTP Flag and mailbox-domain changes are confined to image adaptations; the original application logic is unchanged. Full administrator-reset/Markdown-to-Web-Flag player exploitation is not yet E2E-verified; GHCR image is unpublished.",
       "variant_profile": {
         "technology": "Node.js 22.20.0 (TryToPwn runtime pin), Express, Nunjucks, SQLite, MailHog v1.0.1; upstream application source preserved.",
         "initial_discovery": "Two HTTP applications are exposed: the Armaxis main site on TCP 1337 and the dedicated mailbox on TCP 8080. MailHog SMTP and API remain internal.",
         "key_constraint_or_mechanism": "The password-reset handler validates token existence and expiry but does not bind the reset record's user_id to the target email. The Markdown image parser invokes curl for image URLs and embeds the returned bytes as Base64.",
         "attack_path": "Register a normal account -> request a password-reset email -> use its token against the administrator account -> sign in as administrator -> dispatch a Markdown note -> recover the Web Flag from the rendered record.",
         "incremental_learning_value": "A compact Web chain connecting password-reset IDOR with server-side Markdown local-file access in a realistic multi-service application.",
-        "confidence": "The original source tree is archived and core files retain their upstream Git blob identities. Container build, service health and full player attack-chain validation remain pending."
+        "confidence": "Source blobs match the upstream repository (23/23). Docker build and normal business smoke passed on https://github.com/10010100111000/AttackBoxModule/actions/runs/51625697113. Full original vulnerability chain remains unverified."
       },
-      "skill_mapping_stage": "upstream_source_imported_runtime_pending",
+      "skill_mapping_stage": "upstream_source_imported_docker_smoke_passed_full_chain_pending",
       "e2e_ci_status": "pending",
       "challenge_slugs": [
         "armaxis"
-      ]
+      ],
+      "smoke_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51625697113"
     },
     {
       "id": "artificial",
