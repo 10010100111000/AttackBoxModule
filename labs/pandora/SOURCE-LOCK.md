@@ -126,6 +126,16 @@
 | Flag Manifest、Seed、Challenge 静态一致性 | PASS（旧契约） | flag_consistency.py、challenge_contract_check.py；本次 Tag 与攻击链描述已更新，需重新运行静态检查 |
 | Docker 重启后的 MySQL、服务与数据持久性 | PASS | CI #172 / #178；清理失效 MySQL PID/Socket 后重新启动成功 |
 
+### CI #180 复核结果（2026-12-24）
+
+- Run: https://github.com/10010100111000/AttackBoxModule/actions/runs/51534020658
+- 静态镜像目录、Flag Manifest、Challenge 契约检查全部通过。
+- Docker 镜像构建、服务健康、数据库连接、Matt 非管理员账户、admin 随机密码及权限、SNMP、Daniel SSH、loopback VHost、mpm-itk Seccomp/NoNewPrivs、正常 Matt SSH 和 SUID helper 检查全部通过。
+- 完整攻击链测试仍停在 `[4/7] original File Manager form upload and PHP execution`。当前脚本在步骤 3 取得的是 Matt 非管理员 Session，随后错误地要求该 Session 显示管理员专属的 `Upload Files` 表单。该失败是测试前提不匹配，不是镜像启动或 File Manager 上传器自身的已证实故障。
+- 因为该步骤提前退出，后续 Events RCE、Root 路径和 browser acceptance 都没有执行。
+- `/usr/bin/phantomjs: not found` 出现在失败后的容器日志输出中；本次流程没有进入 browser acceptance，不能把它归为直接失败原因，也暂不为此安装 PhantomJS。
+- CI #180 再次确认：基础运行栈已过 smoke；当前阻断是旧 E2E 没有区分 Matt Session 与管理员 Session。新 E2E 必须保留两条独立路线：Matt -> Events RCE，以及 forged admin -> File Manager -> Matt。
+
 ### 本轮修正后的 G3.5 复盘
 
 | 对照项 | 原版证据 | 当前实现位置 | 实际验证方式 | 结论 |
