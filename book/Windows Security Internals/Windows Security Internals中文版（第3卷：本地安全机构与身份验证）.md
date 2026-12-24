@@ -6682,12 +6682,12 @@ Signature        : 1F97471A222BBCDE8EC717BC
 | --- | --- | --- | --- |
 | Ticket Signature | PAC buffer `0x10` | 签发 KDC 的 `krbtgt` 密钥；若由 RODC 签发，使用该 RODC 对应的 `krbtgt_N` 密钥 | 对最终 `EncTicketPart` 的 DER 编码计算校验；计算时将 `AuthorizationData` 中 PAC 的 `ad-data` 替换为单字节零值。对于未加密给 `krbtgt` 或信任账户的票据，规范 SHOULD 包含此签名。 |
 | Extended KDC Signature | PAC buffer `0x13` | 签发 KDC 的 `krbtgt` 密钥；若由 RODC 签发，使用该 RODC 对应的 `krbtgt_N` 密钥 | 对整个 PAC 计算 keyed hash，保护 PAC 内容不被 KDC 以外的主体修改；对于未加密给 `krbtgt` 或信任账户的票据，规范 SHOULD 包含。 |
-| Server Signature | PAC buffer `0x06` | 用于保护票据加密部分的密钥；普通服务票据通常是服务账户长期密钥，U2U 票据使用验证方 TGT 的会话密钥 | 对整个 PAC 计算 keyed hash；目标服务使用解密票据时持有的相应密钥验证。 |
-| KDC Signature | PAC buffer `0x07` | 签发 KDC 的 `krbtgt` 密钥；若由 RODC 签发，使用该 RODC 对应的 `krbtgt_N` 密钥 | 对 Server Signature 做 countersignature；若由 RODC 签发，签名数据还携带用于识别 RODC 的 `RODCIdentifier`。 |
+| Server Signature | PAC buffer `0x06` | 用于保护票据加密部分的密钥；普通服务票据通常是服务账户长期密钥，U2U 票据使用验证方 TGT 的会话密钥 | 对整个 PAC 计算 keyed hash；目标服务使用解密票据时持有的相应密钥验证。若签发 KDC 是 RODC，关联的 `PAC_SIGNATURE_DATA` 也包含 `RODCIdentifier`。 |
+| KDC Signature | PAC buffer `0x07` | 签发 KDC 的 `krbtgt` 密钥；若由 RODC 签发，使用该 RODC 对应的 `krbtgt_N` 密钥 | 对 Server Signature 做 countersignature；RODC 签发时，关联的 `PAC_SIGNATURE_DATA` 包含 `RODCIdentifier`。 |
 
 Ticket Signature 不覆盖 PAC，因此 KDC 可以先计算它。随后计算 Extended KDC Signature，再计算 Server Signature；KDC Signature 最后生成，因为它是 Server Signature 的 countersignature。PAC 中各签名字段在计算其他签名时按规范置零。这里的“签名顺序”是生成顺序，不一定与格式化工具打印字段的顺序相同。
 
-这里有两个容易被普通服务票据示例掩盖的边界。第一，Server Signature 使用的是**实际保护票据密文的密钥**：普通服务票据中通常就是服务账户长期密钥；U2U 票据没有依赖服务账户长期密钥，而是使用验证方 TGT 的会话密钥，因此服务端也必须用这把 TGT 会话密钥验证相应 Server Signature。第二，RODC 签发的 PAC 签名使用该 RODC 自己的 `krbtgt_N` 密钥，并通过 `RODCIdentifier` 标识签发 RODC；不能把所有 KDC 签名都理解成只使用可写 DC 的通用 `krbtgt` 密钥。
+这里有两个容易被普通服务票据示例掩盖的边界。第一，Server Signature 使用的是**实际保护票据密文的密钥**：普通服务票据中通常就是服务账户长期密钥；U2U 票据没有依赖服务账户长期密钥，而是使用验证方 TGT 的会话密钥，因此服务端也必须用这把 TGT 会话密钥验证相应 Server Signature。第二，RODC 签发的 PAC 签名使用该 RODC 自己的 `krbtgt_N` 密钥。RODC 场景中的 `RODCIdentifier` 是 16 位字段，取自密钥版本号（KVNO）的前 16 位；它位于服务器签名和 KDC 签名各自对应的 `PAC_SIGNATURE_DATA` 结构中，并非 KDC Signature 独有字段。参见 [MS-PAC：PAC_SIGNATURE_DATA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/6e95edd3-af93-41d4-8303-6c7955297315)。
 
 Server Signature 可由持有票据加密密钥的一方本地验证；普通服务票据通常使用服务账户长期密钥，U2U 则使用验证方 TGT 会话密钥。KDC Signature、Extended KDC Signature 和 Ticket Signature 使用签发 KDC 的 `krbtgt` 密钥（RODC 场景使用对应 RODC 密钥），普通服务并不持有这些密钥。旧式 PAC form 的 `KERB_VERIFY_PAC_REQUEST` 主要提交 Server Signature 与 KDC Signature；新的 Network Ticket Logon 则把服务票据交给 DC/KDC 处理。正常 Network Ticket Logon 路径中，KDC 会验证解密票据中的 Server Signature、KDC countersignature、Ticket Signature 和 Extended KDC Signature，而不是只验证一项 `krbtgt` 签名。不能把“服务能够验证 Server Signature”误认为“服务已经验证 KDC 签名”。参见 [MS-KILE：Network Ticket Logon](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/a7e5c52f-1757-4b3c-93c0-ce714fb9fce2) 和 [MS-NRPC：Network Ticket Logon](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrpc/6e6a6d1b-465a-458a-9f37-ccf2b2cdddb7)。
 

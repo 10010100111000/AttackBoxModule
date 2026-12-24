@@ -28,12 +28,12 @@
   <rect class="teal" x="945" y="180" width="400" height="135"/>
   <text class="head" x="970" y="220">Server Signature · 0x06</text>
   <text class="body" x="970" y="260">保护票据密文的密钥</text>
-  <text class="small" x="970" y="290">普通票据为服务密钥；U2U 为 TGT 会话密钥</text>
+  <text class="small" x="970" y="290">普通票据为服务密钥；U2U 为 TGT 密钥；RODC 有 ID</text>
 
   <rect class="amber" x="1390" y="180" width="355" height="135"/>
   <text class="head" x="1415" y="220">KDC Signature · 0x07</text>
   <text class="body" x="1415" y="260">签发 KDC 的 krbtgt 密钥</text>
-  <text class="small" x="1415" y="290">RODC 使用专属 krbtgt_N 密钥与 RODCIdentifier</text>
+  <text class="small" x="1415" y="290">RODC 使用 krbtgt_N；两个签名结构均带 RODCIdentifier</text>
 
   <path class="arrow" d="M455 247 H500"/>
   <path class="arrow" d="M900 247 H945"/>
