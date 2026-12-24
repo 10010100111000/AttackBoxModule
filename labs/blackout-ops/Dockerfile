@@ -66,7 +66,7 @@ RUN set -eux; \
     openresty -t
 
 WORKDIR /opt/blackout
-EXPOSE 80
+EXPOSE 1337
 HEALTHCHECK --interval=20s --timeout=8s --start-period=90s --retries=5 CMD ["node", "/opt/blackout/healthcheck.js"]
 STOPSIGNAL SIGTERM
 ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/blackout-entrypoint"]
