@@ -69,7 +69,7 @@
     },
     {
       "name": "GraphQL.js",
-      "version": "15.8.0",
+      "version": "16.9.0",
       "license": "MIT",
       "use": "Real schema and resolver execution."
     },
@@ -106,6 +106,20 @@
       "source": "https://github.com/mozilla/nunjucks",
       "license": "BSD-2-Clause",
       "use": "Server-side HTML templates with autoescape; client-side report innerHTML remains intentionally unsafe."
+    },
+    {
+      "name": "Express",
+      "version": "4.21.2",
+      "source": "https://github.com/expressjs/express",
+      "license": "MIT",
+      "use": "HTTP application server and static upload-file delivery."
+    },
+    {
+      "name": "SQLite",
+      "version": "sqlite3 5.1.7",
+      "source": "https://github.com/TryGhost/node-sqlite3",
+      "license": "BSD-3-Clause",
+      "use": "Persistent account, incident-report and upload metadata store."
     }
   ],
   "reconstruction_boundaries": [
@@ -117,6 +131,7 @@
     "Additional community claims such as upload path traversal are excluded until independently demonstrated.",
     "The LAC source excerpt uses the legacy Busboy constructor new Busboy({ headers }) and file callback (fieldname, file, filename, encoding, mimetype). Busboy 0.3.1 matches this API; the exact original version is inferred, not confirmed by a recovered package lock.",
     "The official writeup documents the filename* differential. Independent writeups also document duplicate filename parameters and a malformed quoted-parameter variant. The player E2E is intended to cover filename* and duplicate filename; the malformed quoted-parameter variant remains an additional compatibility check.",
-    "An independent writeup verifies stored XSS in report fields and an admin-browser upload of the Flag as a public .jpg. This is an alternate route in addition to the official SVG upload path."
+    "An independent writeup verifies stored XSS in report fields and an admin-browser upload of the Flag as a public .jpg. This is an alternate route in addition to the official SVG upload path.",
+    "The OpenResty reverse proxy listens on container port 1337 and forwards to the Node application on loopback port 3000, matching the internal URL convention shown in independent writeups."
   ]
 }
