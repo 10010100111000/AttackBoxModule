@@ -3,7 +3,7 @@ require __DIR__ . '/../app/bootstrap.php';
 
 // Intentionally vulnerable numeric SQL context for the catalog detail lookup.
 $id = isset($_GET['id']) && is_string($_GET['id']) ? $_GET['id'] : '0';
-$sql = 'SELECT id, name, sku, category, price, description, image, spec_file, original_image, legacy_preview
+$sql = 'SELECT id, name, sku, category, price, description, image, spec_file
         FROM products WHERE id = ' . $id . ' LIMIT 1';
 $product = lab_db('catalog_read')->query($sql)->fetch();
 
