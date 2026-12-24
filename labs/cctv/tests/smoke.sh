@@ -6,6 +6,27 @@ BASE_URL="${CCTV_BASE_URL:-http://127.0.0.1:18080}"
 
 curl -fsS -o /tmp/cctv-home.html "$BASE_URL/"
 grep -q "SecureVision" /tmp/cctv-home.html
+grep -q "Protection You Can Trust" /tmp/cctv-home.html
+grep -q "Professional CCTV Installation and Security Services" /tmp/cctv-home.html
+grep -q "Our Happy Customers" /tmp/cctv-home.html
+grep -q "Staff Login" /tmp/cctv-home.html
+grep -q 'href="/zm/"' /tmp/cctv-home.html
+grep -q 'id="services"' /tmp/cctv-home.html
+grep -q 'id="about"' /tmp/cctv-home.html
+grep -q 'id="projects"' /tmp/cctv-home.html
+grep -q 'id="faq"' /tmp/cctv-home.html
+grep -q 'id="contact"' /tmp/cctv-home.html
+if grep -qi "eyefortress" /tmp/cctv-home.html; then echo "Original company branding remains" >&2; exit 1; fi
+curl -fsS "$BASE_URL/css/style.css" -o /tmp/cctv-site-style.css
+grep -q "#FFD337" /tmp/cctv-site-style.css
+curl -fsS "$BASE_URL/css/colors/scheme-01.css" -o /tmp/cctv-site-theme.css
+grep -q "#FFD337" /tmp/cctv-site-theme.css
+curl -fsS "$BASE_URL/js/designesia.js" -o /tmp/cctv-site-js.js
+grep -q "header_sticky" /tmp/cctv-site-js.js
+curl -fsS "$BASE_URL/images/slider/1.webp" -o /tmp/cctv-site-hero.webp
+test -s /tmp/cctv-site-hero.webp
+curl -fsS "$BASE_URL/fonts/fontawesome6/webfonts/fa-solid-900.woff2" -o /tmp/cctv-site-icons.woff2
+test -s /tmp/cctv-site-icons.woff2
 zm_status="$(curl -sS -o /tmp/cctv-zm.html -w '%{http_code}' "$BASE_URL/zm/")"
 case "$zm_status" in 200|302) ;; *) echo "Unexpected ZoneMinder status: $zm_status" >&2; exit 1 ;; esac
 curl -fsSL "$BASE_URL/zm/" -o /tmp/cctv-zm.html
