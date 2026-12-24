@@ -38,6 +38,12 @@ status, _, listing = get("/", "latex.topology.ttp")
 assert status == 200 and b"Index of /" in listing
 assert all(name in listing for name in (b"header.tex", b"demo/", b"tempfiles/", b"equation.php"))
 
+status, _, equation_page = get("/equation.php", "latex.topology.ttp")
+assert status == 200 and b"LaTeX Equation Generator" in equation_page
+assert b"\\frac{x+5}{y-3}" in equation_page and b"\\\\frac{x+5}{y-3}" not in equation_page
+assert b"\\alpha \\beta \\gamma" in equation_page and b"\\\\alpha" not in equation_page
+assert b"\\sum_{n=1}^\\infty" in equation_page and b"\\sqrt[n]{1+x}" in equation_page
+
 status, _, demo = get("/demo/", "latex.topology.ttp")
 assert status == 200 and all(name in demo for name in (b"fraction.png", b"greek.png", b"summ.png", b"sqrt.png"))
 status, headers, image = get("/demo/fraction.png", "latex.topology.ttp")

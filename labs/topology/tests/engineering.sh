@@ -44,6 +44,7 @@ test "$(stat -c '%s' /var/www/html/css/w3.css)" = "23427"
 test ! -e /var/www/html/assets/site.css
 test "$(stat -c '%a %U:%G' /var/www/latex)" = "755 www-data:www-data"
 test "$(stat -c '%a %U:%G' /var/www/latex/header.tex)" = "664 www-data:www-data"
+test "$(stat -c '%s' /var/www/latex/header.tex)" = "502"
 test "$(stat -c '%a %U:%G' /var/www/latex/demo)" = "775 www-data:www-data"
 test "$(stat -c '%a %U:%G' /var/www/latex/tempfiles)" = "777 www-data:www-data"
 runuser -u www-data -- test -w /var/www/html

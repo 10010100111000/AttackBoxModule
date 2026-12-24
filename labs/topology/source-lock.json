@@ -135,6 +135,12 @@
       "commit": "fb31f4ec4ccbf03cc86fa18f02cf64927a7d59e9",
       "path": "HackTheBox/Topology.md",
       "use": "Public original-machine enumeration reports gnuplot version 5.2, patchlevel 8."
+    },
+    {
+      "repository": "zharsuke/hack-the-box",
+      "commit": "eaf495a9ebe3c73da52a9d4b30a68e28b48c4602",
+      "path": "Machines/easy/topology/dump/equation.php",
+      "use": "Recovered original static LaTeX Equation Generator page and visible example strings; the examples use single backslashes."
     }
   ],
   "observed_services": {
@@ -185,7 +191,8 @@
     "The original homepage's public directory scan records the following recovery fingerprints: /images/seal.png 338,411 bytes; /images/seal.jpg 86,504 bytes; /portraits/dabrahams.jpg 778,606 bytes; /portraits/vdaisley.jpg 831,181 bytes; /portraits/lklein.jpg 950,557 bytes. No matching original binary copies were found in the public GitHub repositories searched so far. Do not substitute unrelated photos or third-party images without confirming their licensing.",
     "The original target's public texput.log confirms pdfTeX 3.14159265-2.6-1.40.20, TeX Live 2019/Debian, with preloaded pdflatex format date 2022.2.15. The build now checks this exact runtime fingerprint. Public writeups also identify gnuplot 5.2 patchlevel 8 and Apache 2.4.41; the engineering test now asserts both.",
     "All OS packages are now installed from the Ubuntu Focal snapshot 20230610T000000Z, the machine's public release date, rather than mixing live apt packages with snapshot-pinned OpenSSH. OpenSSH remains explicitly pinned to 1:8.2p1-4ubuntu0.7. PHP, Ghostscript and ImageMagick versions are logged from this snapshot; public writeups do not expose their exact original package versions, so these are reproducible date-aligned baselines rather than claims of exact original binary matches.",
-    "The first all-package snapshot build failed before package installation because the minimal ubuntu:20.04 base had no CA bundle, so apt could not verify snapshot.ubuntu.com over HTTPS. The Dockerfile now bootstraps only ca-certificates from the live Ubuntu archive over the base image's HTTP source, then switches all challenge/runtime packages to the 20230610T000000Z snapshot. The CA bundle is a transport bootstrap dependency; application/runtime packages remain snapshot-pinned."
+    "The first all-package snapshot build failed before package installation because the minimal ubuntu:20.04 base had no CA bundle, so apt could not verify snapshot.ubuntu.com over HTTPS. The Dockerfile now bootstraps only ca-certificates from the live Ubuntu archive over the base image's HTTP source, then switches all challenge/runtime packages to the 20230610T000000Z snapshot. The CA bundle is a transport bootstrap dependency; application/runtime packages remain snapshot-pinned.",
+    "The original LaTeX header.tex is 502 bytes and its content matches the public recovered copy. Engineering validation now asserts the exact file size. The original static equation.php page uses one literal backslash in its visible LaTeX examples (\\frac, \\alpha, \\beta, \\gamma, \\sum, \\infty, \\sqrt); the reconstructed page had doubled these slashes in HTML text, so the HTML tail has been corrected and HTTP fidelity now asserts the single-backslash examples."
   ],
   "observed_package_versions": {
     "openssh_server": "1:8.2p1-4ubuntu0.7",

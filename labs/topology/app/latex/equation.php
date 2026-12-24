@@ -98,10 +98,10 @@ body {
     <tr><th scope="col">Description</th><th scope="col">LaTeX code</th><th scope="col">Output</th></tr>
   </thead>
   <tbody>
-    <tr><th scope="row">Fractions</th><td><samp>\\frac{x+5}{y-3}</samp></td><td><img src="demo/fraction.png" /></td></tr>
-    <tr><th scope="row">Greek letters</th><td><samp>\\alpha \\beta \\gamma</samp></td><td><img src="demo/greek.png" /></td></tr>
-    <tr><th scope="row">Summations</th><td><samp>\\sum_{n=1}^\\infty</samp></td><td><img src="demo/summ.png" /></td></tr>
-    <tr><th scope="row">Square root</th><td><samp>\\sqrt[n]{1+x}</samp></td><td><img src="demo/sqrt.png" /></td></tr>
+    <tr><th scope="row">Fractions</th><td><samp>\frac{x+5}{y-3}</samp></td><td><img src="demo/fraction.png" /></td></tr>
+    <tr><th scope="row">Greek letters</th><td><samp>\alpha \beta \gamma</samp></td><td><img src="demo/greek.png" /></td></tr>
+    <tr><th scope="row">Summations</th><td><samp>\sum_{n=1}^\infty</samp></td><td><img src="demo/summ.png" /></td></tr>
+    <tr><th scope="row">Square root</th><td><samp>\sqrt[n]{1+x}</samp></td><td><img src="demo/sqrt.png" /></td></tr>
   </tbody>
 </table>
 </div>
