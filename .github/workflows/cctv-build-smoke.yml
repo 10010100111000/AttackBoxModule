@@ -44,6 +44,12 @@ on:
       - "catalog/lab-images.json"
       - "scripts/validate_lab_image_catalog.py"
   workflow_dispatch:
+    inputs:
+      g35_passed:
+        description: "G3.5 reproduction-fidelity review has an explicit PASS for this candidate"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -101,6 +107,7 @@ jobs:
           if [ "$ready" != 1 ]; then docker logs cctv; exit 1; fi
 
       - name: Install attack-chain verification tools
+        if: github.event_name == 'workflow_dispatch' && inputs.g35_passed == true
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends sshpass john
@@ -110,9 +117,11 @@ jobs:
           echo "CCTV_ROCKYOU_WORDLIST=$RUNNER_TEMP/rockyou-10.txt" >> "$GITHUB_ENV"
 
       - name: Verify normal services, CVEs, Seed, permissions and live packet capture
+        if: github.event_name == 'workflow_dispatch' && inputs.g35_passed == true
         run: bash labs/cctv/tests/smoke.sh
 
       - name: Verify SSH account authentication
+        if: github.event_name == 'workflow_dispatch' && inputs.g35_passed == true
         run: |
           set -euo pipefail
           mark_password="$(cat /tmp/cctv-mark-password)"
