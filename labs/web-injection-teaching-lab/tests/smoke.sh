@@ -120,6 +120,11 @@ id_delayed_seconds="$(curl --silent --show-error --output /dev/null --write-out 
     --get --data-urlencode "id=$id_time_payload" "$BASE_URL/product.php")"
 awk -v elapsed="$id_delayed_seconds" 'BEGIN { if (elapsed < 0.8) exit 1 }'
 
+echo 'Checking PDO rejects stacked SQL statements'
+stacked_query_status="$(curl --silent --show-error --output "$INJECTION_BODY" --write-out '%{http_code}' \
+    --get --data-urlencode 'id=1; SELECT 1' "$BASE_URL/product.php")"
+test "$stacked_query_status" = "500"
+
 echo 'Checking normal customer SQL sign-in'
 customer_login_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
     --cookie-jar "$CUSTOMER_COOKIE_JAR" \

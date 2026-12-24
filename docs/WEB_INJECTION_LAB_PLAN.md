@@ -353,12 +353,13 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 - 曾评估 `EXTRACTVALUE()` / `UPDATEXML()` 的 XPath 错误回显，但没有把它们作为本 Lab 的默认向量。
 - MariaDB 问题跟踪 MDEV-40849 记录了 10.11 分支深层 XPath 谓词可能导致服务器崩溃，修复版本为 10.11.19；当前 Lab 固定 10.11.18。为避免教学测试触发整个数据库进程崩溃，不运行深层 XPath 测试，也不把该函数作为默认 Error-based 路径。
 - 本批采用重复键错误机制，并在固定 MariaDB 10.11.18 镜像中通过 Docker Smoke Test 验证。
-### 后续 SQL 场景
-| 页面 / 业务功能 | 后续 SQL 知识点 | 状态 |
+### SQL 能力边界与后续研究
+| 页面 / 业务功能 | SQL 知识点 | 状态 |
 |---|---|---|
-| 其他盲注上下文 | 不同查询结构下的 Boolean / Time-based Blind | 待研究 |
-| 管理员批量操作 | Stacked Queries；只有确认实际驱动支持并可稳定复现后才加入 | 暂不实现 |
-SQL 研究必须继续固定 MariaDB 版本、PDO/MySQLi 调用方式、错误模式、数据库用户权限和 SQL mode。ORM Injection 没有真实 ORM 就不虚构；OOB SQLi 没有真实支持机制就不列入；不要为了增加数量把所有场景堆进同一个查询。
+| 商品详情数字型查询、销售报表聚合查询 | Boolean-based / Time-based Blind SQL Injection | 已覆盖，两种不同查询结构均有 Smoke |
+| 当前 PDO 业务连接 | Stacked Queries | 明确禁用：所有 PDO profile 设置 `PDO::MYSQL_ATTR_MULTI_STATEMENTS=false`；Smoke 验证第二条语句被拒绝 |
+| 管理员批量操作 | Stacked Queries | 当前不制作：驱动能力已明确关闭，不为了凑场景另造绕过连接配置的页面 |
+SQL 研究继续固定 MariaDB 版本、PDO/MySQLi 调用方式、错误模式、数据库用户权限和 SQL mode。ORM Injection 没有真实 ORM 就不虚构；OOB SQLi 没有真实支持机制就不列入；不要为了增加数量把所有场景堆进同一个查询。
 ## 7. 当前不纳入
 - 独立 BASE 分类或环境信息页面。
 - PHP 5.x/7.x/8.x 多版本矩阵；首轮统一 PHP 7.4。
