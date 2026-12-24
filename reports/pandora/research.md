@@ -53,7 +53,7 @@
 
 ## 6. 当前实现状态与阻断项
 
-- SourceForge 官方页面已公开 Console、普通 Server 与 FIX_PERL2020 Server tarball 的 SHA-256；本轮尝试下载普通 Server tarball，但容器运行环境无法解析外部 DNS，未取得包体，因而不能声称已完成本地哈希复验。当前仍使用固定上游 Git commit 构建，不声称逐字节等同官方 tarball。
+- SourceForge 官方 Console、普通 Server 与 FIX_PERL2020 Server tarball 已由独立 GitHub Actions provenance workflow #1 实际下载并重新计算 SHA-256，三份均匹配官方公布值。artifact 17737903403 保存了校验清单与包内文件列表。当前镜像仍使用固定上游 Git commit 构建；官方包完整性已验证，但 tarball 与 Git 源码树的逐文件一致性仍待比较。
 - PHP 7.2.34 / MySQL 5.7.42 运行栈、Apache prefork + mpm-itk、Pandora Server daemon 和 SNMP hrSWRunParameters 已在 CI #172 的真实 Docker 构建与运行中验收；镜像约 1.275 GB，运行内存约 302 MiB。
 - 原题定制 host_check 与 pandora_backup 的原始二进制源码未确认；若按公开行为重建，必须显式披露差异。
 - 已纳入同一上游 commit 的 Pandora Server 源码，并在镜像构建阶段执行官方 installer；运行时使用真实 server daemon。CI #172 已验证服务启动、数据库注册、服务状态、业务 API 与资源占用。
@@ -65,7 +65,7 @@
 - Original Console tarball SHA-256: `aed9252129e153e60ec421b82d4c7d5e6eadf1b666e2471f38bd84f2cae3e79c`.
 - Original non-fixed Server tarball SHA-256: `a988b94ada91586752d0be0207f21b0c633f2676b12a28a4ea7dec55b382571d`.
 - Separate `742_FIX_PERL2020` Server tarball SHA-256: `e043ce647d2c2137b06f8a2c86bd10d4bf534b0b3269fd320f4a19bd562110fb`. The Perl fix is a Server artifact, not a different Console vulnerability version.
-- The current build still pins the auditable upstream Git commit and verifies the Perl-fix ancestor and source markers. The SourceForge hashes are recorded as authoritative package references; the current image has not yet been switched to downloading those tarballs.
+- The current build still pins the auditable upstream Git commit and verifies the Perl-fix ancestor and source markers. Provenance workflow #1 downloaded the official Console, standard Server and FIX_PERL2020 Server tarballs and independently matched all three published SHA-256 values. Artifact 17737903403 contains the checksums and archive file lists. The image still builds from the pinned Git commit; package integrity is proven, but a full file-by-file diff between the tarballs and Git tree remains outstanding.
 - Public GitHub/Docker Hub searches did not find a verifiable full HTB Pandora machine image or complete original HTB Docker Compose/Dockerfile. Official Pandora FMS Docker build material found during the search targets an older 7.0NG.740 product stack. The 7.0NG.742 Docker Hub result is an Agent image; neither reproduces HTB-specific Daniel/SNMP, loopback VHost, Matt identity boundary, or custom SUID helper.
 - Public `0x7377/Hack-The-Box-Machines` Pandora directory contains machine notes and extracted information, not a complete runnable target image. Original `host_check` and `pandora_backup` remain HTB-specific binaries; public Ghidra decompilation is behavioral evidence, not original C source.
 - Idan.Lab's public HTB research records 53 rows in `tsessions_php`, including one live Matt session. SonarSource documents the vulnerable `chart_generator.php?session_id` -> `PandoraFMS\\User` -> `tsessions_php` -> `session_decode()` path. CoreLabs' advisory documents CVE-2020-13851 through the original Events AJAX command path.
