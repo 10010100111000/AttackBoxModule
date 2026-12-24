@@ -6185,7 +6185,15 @@ Silver Ticket（银票）是使用目标服务账户长期密钥伪造的服务�
 
 服务端通常能够使用自己持有的服务密钥验证 PAC 的 Server Signature。它无法仅凭这把服务密钥验证由 `krbtgt` 密钥生成的 KDC 签名、Extended KDC Signature 或 Ticket Signature。若 Windows 服务操作系统需要对 PAC 执行域端验证，会通过 Netlogon 安全通道把验证请求转交域控制器，再由 KDC 检查相应签名并返回身份与设备信息。这个过程称为 PAC Validation / Network Ticket Logon；它不是每个应用都无条件执行的额外网络往返。
 
-Windows 的入站 Kerberos 服务认证通常通过 Network Ticket Logon 执行 PAC Validation：资源服务器上的 Windows Kerberos/LSA 将验证请求通过 Netlogon 安全通道转发到服务账户所属域的域控制器，由 KDC 验证 PAC 签名并返回用户与设备授权信息。微软说明，除特定跳过情形外，PAC Validation 会在所有入站 Kerberos 身份验证流程中执行；文档明确列出的跳过情形包括服务拥有 `SeTcbPrivilege`，或服务由 Task Scheduler 启动。判断依据是服务进程实际令牌与启动路径，而不是只看账户名是否为 `LocalSystem`。若应用绕过 Windows LSA 登录路径，使用自有协议栈解析或转发 PAC，则属于另一种实现边界；Windows 不会因此自动替应用执行 Network Ticket Logon，应用需要自行定义如何验证其使用或转发的授权数据。参见 [Microsoft：PAC Validation changes related to CVE-2024-26248 / CVE-2024-29056](https://support.microsoft.com/en-us/servicing/os/windows/2024/04/how-to-manage-pac-validation-changes-related-to-cve-2024-26248-and-cve-2024-29056)。
+Windows 的入站 Kerberos 服务认证通常需要 PAC Validation。Network Ticket Logon 是对传统 PAC Validation 的更新请求格式，不只是旧流程换了一个名称。它适用于服务进程不可信，或服务账户与计算机账户处于不同域等场景；是否执行仍受服务令牌与启动路径中的明确跳过条件影响。微软列出的跳过情形包括服务拥有 `SeTcbPrivilege`，或服务由 Task Scheduler 启动。判断依据是实际服务进程令牌和启动路径，而不是只看账户名称是否为 `LocalSystem`。
+
+**Network Ticket Logon 的跨域路径。** 接收 AP-REQ 的 Windows 服务器首先通过 Netlogon 将验证请求转交给**计算机账户所属域**的 DC。如果服务账户与计算机账户位于同一域，该域的 DC 就执行验证；如果服务账户位于另一域，请求会沿适用信任关系继续转发，直到到达服务账户所属域。最终 DC 调用 KDC 验证服务票据中的 PAC 签名，并将用户与设备授权信息返回服务器。请求和响应每经过一个信任边界，各 DC 都会执行适用的 ingress / egress filtering，筛除不应跨越该边界传播的授权数据。因此，不能把验证路径简化成“资源服务器直接联系服务账户域 DC”，也不能把 PAC 签名验证与 SID Filtering 当成同一个检查。
+
+**Network Ticket Logon 与旧式 PAC form。** 旧式 `KERB_VERIFY_PAC_REQUEST` 主要携带 PAC 中的 Server Signature 和 KDC Signature；Network Ticket Logon 则把服务票据交给 DC/KDC 解密和验证。正常请求中，KDC 会检查 Server Signature、KDC countersignature、Ticket Signature 和 Extended KDC Signature，并返回相应的验证信息。两种请求格式属于 PAC Validation 的不同实现路径，不能把旧式请求中只携带两个签名字段的结构套用到新的整票据验证路径。
+
+**兼容性与强制模式。** MS-NRPC 定义了旧 DC 不认识 Network Ticket Logon 请求时的协议回退条件：若信任链上的 DC 返回 `STATUS_INVALID_INFO_CLASS` 或 `RPC_NT_BAD_STUB_DATA`，客户端可以转用旧式 PAC form。Windows 产品行为则取决于部署阶段：Compatibility mode 允许回退到旧请求；Enforced mode 不允许该回退，无法完成新流程时会拒绝认证。2025 年 1 月起的更新默认进入 Enforced mode，但此前显式配置的注册表值仍可能覆盖默认行为；2025 年 4 月起的更新移除了 `PacSignatureValidationLevel` 与 `CrossDomainFilteringLevel` 兼容模式开关，不再支持 Compatibility mode。Security-Kerberos 事件 23 在允许回退时表现为 Warning，在强制模式拒绝回退时表现为 Error。跨域信任链上的 DC 必须全部更新，否则可能出现 PAC Validation 或跨域筛选失败。
+
+若应用绕过 Windows LSA 登录路径，使用自有协议栈解析或转发 PAC，则不属于 Windows Network Ticket Logon 路径；Windows 不会自动替应用验证其自定义处理的 PAC，应用需要自行定义并执行相应验证。参见 [MS-NRPC：Network Ticket Logon](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrpc/6e6a6d1b-465a-458a-9f37-ccf2b2cdddb7)、[MS-KILE：Network Ticket Logon](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/a7e5c52f-1757-4b3c-93c0-ce714fb9fce2) 和 [Microsoft：PAC Validation deployment guidance](https://support.microsoft.com/en-us/servicing/os/windows/2024/04/how-to-manage-pac-validation-changes-related-to-cve-2024-26248-and-cve-2024-29056)。
 
 因此，Silver Ticket 是否能够通过认证，不能只用“服务是否运行在 SYSTEM”这一项来判断。应分别核对：服务密钥是否泄露、服务端能否验证 Server Signature、当前 Windows 服务是否执行 Network Ticket Logon、KDC 是否验证 PAC 签名，以及目标服务如何消费 PAC。若 PAC 验证被跳过，攻击者可能利用已泄露的服务密钥构造带有伪造授权信息的服务票据；若执行 KDC 验证，攻击者缺少 `krbtgt` 密钥就无法生成有效的 KDC 签名链。PAC Validation 也不是资源授权本身，票据通过验证后，目标系统仍须执行本地访问检查。
 
@@ -6539,7 +6547,7 @@ Encryption Key  : 27BD4DE38A47B87D08E03500DF116AB5
 
 此会话密钥用于加密认证器。客户端和服务器也可能使用它来加密和验证它们后续传输的任何密钥或数据。
 
-之后是一系列授权数据值，服务器可以使用这些值来确定客户端用户的安全属性。其中最重要的是PAC，它包含接收Windows系统构建用户Token对象所需的一切。PAC本身分为多个部分。代码清单 14-10包含其登录信息。
+其中最重要的是 PAC，它携带构造用户授权上下文所需的主要域身份数据，例如用户与组 SID、声明及适用的设备信息。PAC 不是完整的 Windows Access Token，也不包含目标主机上的全部本地组、登录权利、特权、完整性级别或本地策略；LSA 还要结合本机 SAM、LSA 数据库和登录上下文构造最终令牌。
 
 
 
@@ -6672,14 +6680,16 @@ Signature        : 1F97471A222BBCDE8EC717BC
 
 | 签名 | PAC / 票据字段 | 使用的密钥 | 覆盖范围与作用 |
 | --- | --- | --- | --- |
-| Ticket Signature | PAC buffer `0x10` | `krbtgt` 长期密钥 | 对最终票据的 `EncTicketPart` 计算校验，计算时将 PAC 授权数据替换为单字节零值；检测 KDC 以外主体对票据其他字段的篡改。对于未加密给 `krbtgt` 或信任账户的票据，规范 SHOULD 包含此签名。 |
-| Extended KDC Signature | PAC buffer `0x13` | `krbtgt` 长期密钥 | 对整个 PAC 计算 keyed hash，保护 PAC 内容不被 KDC 以外的主体修改；对于未加密给 `krbtgt` 或信任账户的票据，规范 SHOULD 包含。 |
-| Server Signature | PAC buffer `0x06` | KDC 与目标服务共享的长期密钥，通常是服务票据的加密密钥 | 对整个 PAC 计算 keyed hash，使目标服务能够使用自己的服务密钥验证 PAC 内容。 |
-| KDC Signature | PAC buffer `0x07` | `krbtgt` 长期密钥 | 对 Server Signature 做 countersignature；它证明服务器签名是由掌握 KDC 密钥的一方签发的。 |
+| Ticket Signature | PAC buffer `0x10` | 签发 KDC 的 `krbtgt` 密钥；若由 RODC 签发，使用该 RODC 对应的 `krbtgt_N` 密钥 | 对最终 `EncTicketPart` 的 DER 编码计算校验；计算时将 `AuthorizationData` 中 PAC 的 `ad-data` 替换为单字节零值。对于未加密给 `krbtgt` 或信任账户的票据，规范 SHOULD 包含此签名。 |
+| Extended KDC Signature | PAC buffer `0x13` | 签发 KDC 的 `krbtgt` 密钥；若由 RODC 签发，使用该 RODC 对应的 `krbtgt_N` 密钥 | 对整个 PAC 计算 keyed hash，保护 PAC 内容不被 KDC 以外的主体修改；对于未加密给 `krbtgt` 或信任账户的票据，规范 SHOULD 包含。 |
+| Server Signature | PAC buffer `0x06` | 用于保护票据加密部分的密钥；普通服务票据通常是服务账户长期密钥，U2U 票据使用验证方 TGT 的会话密钥 | 对整个 PAC 计算 keyed hash；目标服务使用解密票据时持有的相应密钥验证。 |
+| KDC Signature | PAC buffer `0x07` | 签发 KDC 的 `krbtgt` 密钥；若由 RODC 签发，使用该 RODC 对应的 `krbtgt_N` 密钥 | 对 Server Signature 做 countersignature；若由 RODC 签发，签名数据还携带用于识别 RODC 的 `RODCIdentifier`。 |
 
 Ticket Signature 不覆盖 PAC，因此 KDC 可以先计算它。随后计算 Extended KDC Signature，再计算 Server Signature；KDC Signature 最后生成，因为它是 Server Signature 的 countersignature。PAC 中各签名字段在计算其他签名时按规范置零。这里的“签名顺序”是生成顺序，不一定与格式化工具打印字段的顺序相同。
 
-Server Signature 可以由持有目标服务密钥的一方本地验证；KDC Signature、Extended KDC Signature 和 Ticket Signature 使用 `krbtgt` 密钥，普通服务并不持有这把密钥。需要域端 PAC 验证时，Windows 服务操作系统通过 Netlogon 的 `KERB_VERIFY_PAC_REQUEST` / Network Ticket Logon 路径请求 DC 验证；KDC 使用自己掌握的密钥检查相应签名。不能把“服务能够验证 Server Signature”误认为“服务已经验证 KDC 签名”。参见 [MS-PAC：Generation of PAC Signatures](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/e64cd395-0177-48cc-9b8f-57b5f55c5afa)、[Ticket Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/76c10ef5-de76-44bf-b208-0d8750fc2edd)、[Extended KDC Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/9cf6f6ad-6b76-44b3-aefa-901aa1ff5a08)、[Server Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/a194aa34-81bd-46a0-a931-2e05b87d1098) 和 [KDC Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/3122bf00-ea87-4c3f-92a0-91c0a99f5eec)。
+这里有两个容易被普通服务票据示例掩盖的边界。第一，Server Signature 使用的是**实际保护票据密文的密钥**：普通服务票据中通常就是服务账户长期密钥；U2U 票据没有依赖服务账户长期密钥，而是使用验证方 TGT 的会话密钥，因此服务端也必须用这把 TGT 会话密钥验证相应 Server Signature。第二，RODC 签发的 PAC 签名使用该 RODC 自己的 `krbtgt_N` 密钥，并通过 `RODCIdentifier` 标识签发 RODC；不能把所有 KDC 签名都理解成只使用可写 DC 的通用 `krbtgt` 密钥。
+
+Server Signature 可由持有票据加密密钥的一方本地验证；普通服务票据通常使用服务账户长期密钥，U2U 则使用验证方 TGT 会话密钥。KDC Signature、Extended KDC Signature 和 Ticket Signature 使用签发 KDC 的 `krbtgt` 密钥（RODC 场景使用对应 RODC 密钥），普通服务并不持有这些密钥。旧式 PAC form 的 `KERB_VERIFY_PAC_REQUEST` 主要提交 Server Signature 与 KDC Signature；新的 Network Ticket Logon 则把服务票据交给 DC/KDC 处理。正常 Network Ticket Logon 路径中，KDC 会验证解密票据中的 Server Signature、KDC countersignature、Ticket Signature 和 Extended KDC Signature，而不是只验证一项 `krbtgt` 签名。不能把“服务能够验证 Server Signature”误认为“服务已经验证 KDC 签名”。参见 [MS-KILE：Network Ticket Logon](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/a7e5c52f-1757-4b3c-93c0-ce714fb9fce2) 和 [MS-NRPC：Network Ticket Logon](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrpc/6e6a6d1b-465a-458a-9f37-ccf2b2cdddb7)。
 
 本例的格式化输出只显示了三项签名，不应据此推断所有现代 PAC 都只有三项。CVE-2022-37966 / CVE-2022-37967 相关更新引入并强化了 Extended KDC Signature；当前 PAC 还可能包含独立的 `0x13` 签名缓冲区。若工具没有显示该字段，首先应检查解析器支持的 PAC buffer 类型和被分析票据的实际版本，而不是认定协议中不存在它。
 
@@ -6873,6 +6883,8 @@ AD 账户的安全标识符（SID）通常由域标识部分与相对标识符�
 跨域认证中，信任路径使目标域能够接受经过适用信任密钥保护的引用凭据。目标域不会因为这种信任而自动获得账户域全部服务的长期密钥，也不会将引用票据直接作为任意应用服务的认证凭据。
 
 授权信息跨越信任边界时，还要遵循相应的 SID 筛选（SID Filtering）、声明转换（Claims Transformation）以及其他信任策略。不同信任类型具有不同处理规则，不应将所有跨域身份信息视为无条件可信。若适用条件不满足，即使源域内的初始认证成功，跨域认证或后续授权仍可能失败。
+
+还要区分两种跨域处理场景：TGS Referral 路径中的目标域 KDC 会处理引用票据携带的 PAC 与信任策略；Network Ticket Logon 则在服务端收到 AP-REQ 后，通过计算机账户域 DC 向服务账户域转发票据验证请求。两者都可能跨越多个信任边界并触发 SID Filtering / Claims Transformation，但前者属于票据签发阶段，后者属于入站服务票据验证阶段。它们都不等于最终资源服务器对文件、注册表或应用对象执行的 DACL 访问检查。
 
 **三个独立的安全判断**
 
@@ -8117,6 +8129,8 @@ Windows 提供两种不同的 RDP 安全模式，以减少远程主机上用户�
 
 Remote Credential Guard 是 RDP 的凭据保护模式，其身份验证本身就要求 Kerberos。RDP 在建立 NLA 时仍使用 CredSSP，但 CredSSP 内部的 SPNEGO 必须选择 Kerberos；若客户端无法使用 Kerberos，Remote Credential Guard 不允许回退到 NTLM，连接会失败。会话建立后，应用访问其他网络资源所需的 Kerberos 操作，再由 Remote Credential Guard 和 RDPEAR 转发到客户端处理。`TSRequest.authInfo` 中的 `TSCredentials.credType` 为 `6` 时，携带的是 `TSRemoteGuardCreds`，而不是普通模式下的 `TSPasswordCreds` 或 `TSSmartCardCreds`。`TSRemoteGuardCreds` 包含登录凭据和可选的安全包补充凭据，具体格式由相应的认证包定义。该结构从 Windows 10 版本 1607 客户端和 Windows Server 2016 服务器开始受支持。在 Windows 实现中，登录凭据采用 `KERB_TICKET_LOGON`：其中 `TicketGrantingTicket` 是 ASN.1 编码的 `KRB_CRED`，`KrbCredInfo.EncryptionKey` 使用 `KERB_RPC_ENCRYPTION_KEY` 结构；此外还包含发给计算机账户的 `ServiceTicket`，其会话密钥用于加密 `KRB_CRED` 的 `EncryptedData`。因此，不能笼统地说远程主机完全收不到 TGT 票据数据；它会收到受保护的票据材料，但不会得到可独立使用该 TGT 的明文会话密钥，也不会收到用户的明文密码。
 
+微软产品文档所说的“凭据及其派生材料不会传递到目标主机”，应理解为目标主机不会获得可独立重用的明文凭据或可独立使用的 TGT 会话密钥；这不表示线上完全没有票据数据。协议层仍会传送 `KRB_CRED`/TGT 和受保护的 `KERB_RPC_ENCRYPTION_KEY`，同时附带发给计算机账户的服务票据。目标主机收到的是受保护的票据材料；后续 TGS 请求的 HMAC、认证器生成和 TGS-REP 解密仍需客户端参与。这样才能同时解释产品层的“凭据不暴露”和 MS-CSSP / RDPEAR 的具体消息结构。参见 [Microsoft：Remote Credential Guard](https://learn.microsoft.com/en-us/windows/security/identity-protection/remote-credential-guard) 与 [KERB_TICKET_LOGON](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/ns-ntsecapi-kerb_ticket_logon)。
+
 会话期间，远程桌面中的应用程序需要访问其他网络服务时，目标主机通过 RDP 身份验证重定向虚拟通道（Remote Desktop Protocol: Authentication Redirection，RDPEAR）向客户端转发 Kerberos 操作。客户端负责计算 TGS 请求所需的 HMAC 和认证器，并处理 KDC 返回的、需要相应密钥解密的响应；解密结果中的服务会话密钥材料随后返回目标主机。服务票据本身由 KDC 在 TGS-REP 中返回给目标主机。目标主机因此能够在会话期间以用户身份访问其他网络资源，但不能脱离客户端独立使用用户的 TGT 持续请求新票据。Remote Credential Guard 的保护边界是让关键 Kerberos 操作依赖客户端持有的密钥，而不是让远程主机完全不知道用户的票据身份或任何凭据相关数据。
 
 ##### 补充原理：RDPEAR 如何请求服务票据
@@ -8536,7 +8550,7 @@ CVE-2020-1509 的修复之后，代理目标检查仍存在 SPN 解析缺陷。S
 | 4772 | Kerberos TGT 请求失败。 | 仅域控制器；记录未能签发 TGT 的请求。 |
 | 4773 | Kerberos 服务票据请求失败。 | 仅域控制器；记录未能签发服务票据的请求。 |
 | 4776 | NTLM 凭据验证。 | 只在凭据权威计算机记录：域账户通常是 DC，本地账户是账户所在计算机；包含来源工作站，不包含最终目标服务器。 |
-| 5168 | SMB/SMB2 的 SPN 检查失败。 | SMB 服务器；由 **Audit File Share (Failure)** 记录，不是通用 NTLM 中继告警。 |
+| 5168 | SMB/SMB2 的 SPN 检查失败。 | SMB 服务器；由 **Audit File Share** 子类别记录的失败事件，不是通用 NTLM 中继告警。 |
 | 4778 | 终端服务会话重新连接。 | 记录 RDP / Terminal Services 会话重新连接。 |
 | 4779 | 终端服务会话断开。 | 记录 RDP / Terminal Services 会话断开，不等同于注销。 |
 
@@ -8545,17 +8559,17 @@ CVE-2020-1509 的修复之后，代理目标检查仍存在 SPN 解析缺陷。S
 | 通道 / 事件 | 记录位置与含义 | 解释边界 |
 |---|---|---|
 | `Security` 4622 | LSA 加载安全包；对应 **Audit Security System Extension**。 | 记录包加载，不是每次 `AcquireCredentialsHandle` 或 SSPI 握手。 |
-| `Security` 5168 | SMB/SMB2 的 SPN 检查失败；对应 **Audit File Share (Failure)**。 | 说明 SMB 服务端 SPN 验证失败，可能是配置问题或异常认证尝试；不代表所有 NTLM 中继都会生成此事件。 |
+| `Security` 5168 | SMB/SMB2 的 SPN 检查失败；对应 **Audit File Share** 子类别。 | 这是失败事件，说明 SMB 服务端 SPN 验证失败，可能是配置问题或异常认证尝试；不代表所有 NTLM 中继都会生成此事件。 |
 | `Microsoft-Windows-NTLM/Operational` 4021 | NTLM 客户端发现 Target Information 缺失或未找到。 | 用于定位空或不完整的 CHALLENGE TargetInfo；不是签名成功事件。 |
 | `Microsoft-Windows-NTLM/Operational` 4022 / 4023 | 分别为 NTLM 客户端 / 服务端的协商结果，包含 `SIGN` 标志和 Session Key 状态。 | Windows Server 2019 及更高版本需启用 NTLM Enhanced auditing；判断是否真实签名应检查 `SIGN`、`KEY_EXCH` 和 Session Key，而不是只看事件级别。 |
-| `System / Security-Kerberos` 21 / 22 / 23 | 接收入站 Kerberos 的资源服务器：21 记录 DC 执行的非致命筛选；22 表示 DC 拒绝 Network Ticket Logon；23 表示请求无法转发到理解新协议的 DC，可能回退或被拒绝。 | 这些事件位于服务端 System 日志，记录 PAC Validation / Network Ticket Logon 阶段，不是 KDC 的 4769。 |
-| `System / Netlogon` 5842 / 5843 | Network Ticket Logon 转发链中的 Netlogon 错误或无法转发；`AuditKerberosTicketLogonEvents=1` 记录关键事件，`=2` 记录全部事件（含 5843）。 | 5843 默认不记录；先完成全域更新再启用详细记录。参见 [Microsoft PAC Validation 部署说明](https://support.microsoft.com/en-us/servicing/os/windows/2024/04/how-to-manage-pac-validation-changes-related-to-cve-2024-26248-and-cve-2024-29056)。 |
-| `System / Schannel` 36874 / 36875 / 36879 / 36880 / 36887 / 36888 | TLS 密码套件不匹配、缺少合适客户端证书、客户端证书未映射到账户、握手完成、收到或生成致命 Alert。 | TLS 传输层事件不证明证书已映射为 Windows 用户，也不证明已创建登录会话；36875 可能按服务器策略继续匿名连接。 |
+| `System / Security-Kerberos` 21 / 22 / 23 | 接收入站 Kerberos 的资源服务器：21 记录 DC 对用户/设备 SID 或复合身份执行的非致命筛选；22 表示 DC 拒绝 Network Ticket Logon；23 表示请求无法转发到理解新协议的 DC。 | 23 为 Warning 表示 Compatibility mode 允许回退到旧 PAC form；为 Error 表示 Enforced mode 拒绝回退。2025 年 4 月更新后不再支持 Compatibility mode。它们记录 PAC Validation 阶段，不是 KDC 的 4769。 |
+| `System / Netlogon` 5842 / 5843 | 5842 表示 Netlogon 处理 Network Ticket Logon 时发生意外错误；5843 表示无法将请求转发给不识别新请求格式的 DC。 | `AuditKerberosTicketLogonEvents=1` 记录关键事件（含 5842）；`=2` 记录全部事件并包含默认关闭的 5843。跨域场景中，5843 不一定能指出信任链上具体哪一台 DC 未更新。参见 [Microsoft PAC Validation 部署说明](https://support.microsoft.com/en-us/servicing/os/windows/2024/04/how-to-manage-pac-validation-changes-related-to-cve-2024-26248-and-cve-2024-29056)。 |
+| `System / Schannel` 36874 / 36875 / 36879 / 36880 / 36887 / 36888 | 36874：服务器收到客户端请求但没有共同支持的密码套件；36875：远端要求客户端证书但客户端没有合适证书，连接可能继续为匿名；36879：收到的客户端证书未成功映射到账户；36880：TLS 握手成功；36887：收到致命 Alert；36888：本机生成致命 Alert。 | 这些是 TLS/证书层诊断，不证明证书映射成功或 Windows 登录会话已创建；36879 本身也不一定导致应用拒绝连接。 |
 | `TerminalServices-RemoteConnectionManager/Operational` 1149 | RDP 服务器记录用户身份验证阶段成功。 | 不等同于交互式会话已建立；应与 `TerminalServices-LocalSessionManager/Operational` 21（Session logon succeeded）、22（Shell start）和 Security 4624 交叉核对。 |
 
 4769 事件的 XML 结构还会随 Windows 更新而演进：Windows Server 2016 及更高版本在安装 2025 年 1 月 14 日或之后的安全累积更新后，会记录 Version 2 事件。新增字段包括 `AccountSupportedEncryptionTypes`、`AccountAvailableKeys`、`ServiceSupportedEncryptionTypes`、`ServiceAvailableKeys`、`DCSupportedEncryptionTypes`、`DCAvailableKeys`、`ClientAdvertizedEncryptionTypes` 和 `SessionKeyEncryptionType`；原有 `TicketEncryptionType` 仍表示服务票据本身的加密类型。分析工具应按 XML 中的 `Data Name` 读取字段，不要假定 `EventRecord.Properties` 的位置在不同事件版本中固定不变。参见 [Microsoft：4769 服务票据请求事件](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4769)。
 
-这些事件由不同的高级审核子类别控制：4622 与 **Audit Security System Extension** 有关；4624/4625/4648 主要与 **Audit Logon** 有关；4768/4771/4772 与 **Audit Kerberos Authentication Service** 有关；4769/4770/4773 与 **Audit Kerberos Service Ticket Operations** 有关；4776 与 **Audit Credential Validation** 有关；5168 则由 **Audit File Share (Failure)** 记录。协议专用的 Operational / System 事件还受各自提供程序和注册表诊断开关控制。
+5168 则由 **Audit File Share** 子类别记录（该事件表示 SPN 检查失败）。
 
 #### 将审计事件放回一次网络身份验证流程
 
