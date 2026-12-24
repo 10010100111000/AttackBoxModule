@@ -8569,7 +8569,7 @@ PS> Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All
 PS> New-VMSwitch -Name "Domain Network" -SwitchType Internal
 PS> $index = (Get-NetAdapter |
 Where-Object Name -Match "Domain Network").ifIndex
-PS> New-NetIPAddress -IPAddress 192.168.99.1 -PrefixLength 24
+PS> New-NetIPAddress -IPAddress 192.168.99.1 -PrefixLength 24 `
 -InterfaceIndex $index
 PS> New-NetNat -Name DomNAT -InternalIPInterfaceAddressPrefix 192.168.99.0/24
 ```
