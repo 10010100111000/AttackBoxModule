@@ -10,8 +10,8 @@ COPY app/staging/composer.json /var/www/staging/composer.json
 RUN apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
  && apt-get install -y --no-install-recommends ca-certificates wget \
  && update-ca-certificates \
- && wget -qO /tmp/mongodb-org-server.deb https://repo.mongodb.org/apt/ubuntu/dists/bionic/mongodb-org/4.0/multiverse/binary-amd64/mongodb-org-server_4.0.12_amd64.deb \
- && wget -qO /tmp/mongodb-org-shell.deb https://repo.mongodb.org/apt/ubuntu/dists/bionic/mongodb-org/4.0/multiverse/binary-amd64/mongodb-org-shell_4.0.12_amd64.deb \
+ && wget -q --timeout=30 --tries=3 -O /tmp/mongodb-org-server.deb https://repo.mongodb.org/apt/ubuntu/dists/bionic/mongodb-org/4.0/multiverse/binary-amd64/mongodb-org-server_4.0.12_amd64.deb \
+ && wget -q --timeout=30 --tries=3 -O /tmp/mongodb-org-shell.deb https://repo.mongodb.org/apt/ubuntu/dists/bionic/mongodb-org/4.0/multiverse/binary-amd64/mongodb-org-shell_4.0.12_amd64.deb \
  && test "$(dpkg-deb -f /tmp/mongodb-org-server.deb Version)" = "4.0.12" \
  && test "$(dpkg-deb -f /tmp/mongodb-org-shell.deb Version)" = "4.0.12" \
  && test "$(sha256sum /tmp/mongodb-org-server.deb | cut -d' ' -f1)" = "fc027075f993a4be55c18827c556ff790f82833a45c0a596990ee9101efd9587" \
@@ -31,7 +31,7 @@ RUN apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
       openssl \
       /tmp/mongodb-org-server.deb \
       /tmp/mongodb-org-shell.deb \
- && wget -qO /usr/local/bin/composer https://getcomposer.org/download/2.2.24/composer.phar \
+ && wget -q --timeout=30 --tries=3 -O /usr/local/bin/composer https://getcomposer.org/download/2.2.24/composer.phar \
  && chmod 0755 /usr/local/bin/composer \
  && rm -f /tmp/mongodb-org-server.deb /tmp/mongodb-org-shell.deb \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
