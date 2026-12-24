@@ -138,7 +138,7 @@
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
 | Quackerjack | Web | `labs/quackerjack` | pending | 原版 rConfig 3.9.4 主路线为 CVE-2020-10220 -> 管理员认证 -> CVE-2020-10879 -> SUID find。CI #27–#29 验证替代模板 RCE；#36–#38 验证源码与普通搜索路由；#41 验证 PoC 所需的 Routers 目录缺失条件；#42 验证 PHP exec() 可用且未被禁用。nodeId 命令执行及外部玩家完整链仍待直接验收。 |
-| Mango | Web | `labs/htb-mango` | pending | HTB Mango：MongoDB 4.0.12 已改为 SHA256 固定的官方包；原机 PHP `find()` 查询形态已恢复，具体多记录会话选择逻辑按重建行为处理；已核实 Ubuntu 原版 OpenJDK 11.0.4 包记录，但官方镜像均返回 404；当前使用 Bionic 11.0.19 并披露 jjs 32 字节差异；构建 #121 的 Dockerfile 步骤已全部完成，但 BuildKit 导出镜像层耗时 1,146.7 秒后触发 20 分钟超时；容器运行测试未启动。工作流 YAML 问题 #122 已修复，#123 使用 35 分钟构建/50 分钟 Job 限制并排队中；完整玩家路径仍待验收。 |
+| Mango | Web | `labs/htb-mango` | pending | HTB Mango：MongoDB 4.0.12 已改为 SHA256 固定的官方包；原机 PHP `find()` 查询形态已恢复，具体多记录会话选择逻辑按重建行为处理；已核实 Ubuntu 原版 OpenJDK 11.0.4 包记录，但官方镜像均返回 404；当前使用 Bionic 11.0.19 并披露 jjs 32 字节差异；构建 #121 的 Dockerfile 步骤已全部完成，但 BuildKit 导出镜像层耗时 1,146.7 秒后触发 20 分钟超时；容器运行测试未启动。工作流 YAML 问题 #122 已修复，#123 使用 35 分钟构建/50 分钟 Job 限制并正在构建；另发现并修复 NoSQL 测试中 `$regex` shell 变量在 `set -u` 下未定义的问题，#124 等待执行修正后的测试；完整玩家路径仍待验收。 |
 
 
 
