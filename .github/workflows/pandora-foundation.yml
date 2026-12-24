@@ -84,6 +84,7 @@ jobs:
             docker exec pandora-ci sh -lc "sed -E 's/(dbpass[^=]*=).*/\\1 REDACTED/' /var/www/pandora/pandora_console/include/config.php"
             exit 1
           fi
+          unset PANDORA_ADMIN_PASSWORD
           docker exec pandora-ci test -s /var/www/pandora/pandora_console/audit.log
           mysql_root() {
             docker exec pandora-ci sh -lc 'MYSQL_PWD="$(cat /etc/pandora/mysql-root-password)" mysql --protocol=socket -uroot "$@"' sh "$@"
