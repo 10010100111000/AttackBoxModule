@@ -22,7 +22,7 @@ COPY flags/ /opt/cctv/flags/
 COPY site/ /var/www/securevision/
 
 RUN --mount=type=bind,source=vendor,target=/tmp/cctv-vendor,ro \
- && printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
+    printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
  && chmod 0755 /usr/sbin/policy-rc.d \
  && timeout 900 apt-get update \
  && timeout 900 apt-get install -y --no-install-recommends \
