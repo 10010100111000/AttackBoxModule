@@ -144,6 +144,32 @@ try {
     @unlink($productRecoveryPath);
     @unlink($productRecoverySecondPath);
 
+    // Unknown entries in the transaction root must remain visible and block startup.
+    $unknownBackupEntry = LAB_UPLOAD_DIR . '/.transactions/unexpected-entry.txt';
+    if (file_put_contents($unknownBackupEntry, 'unrecognized transaction artifact') === false) {
+        throw new RuntimeException('Unable to create the unknown transaction-root test entry.');
+    }
+    $unknownEntryRejected = false;
+    try {
+        lab_recover_catalog_file_operations();
+    } catch (RuntimeException $error) {
+        $unknownEntryRejected = true;
+    }
+    if (!$unknownEntryRejected || !is_file($unknownBackupEntry)) {
+        throw new RuntimeException('Catalog recovery did not report and preserve an unrecognized transaction-root entry.');
+    }
+    if (!unlink($unknownBackupEntry)) {
+        throw new RuntimeException('Unable to remove the unknown transaction-root test entry.');
+    }
+    $cleanRecoverySummary = lab_recover_catalog_file_operations();
+    if (
+        $cleanRecoverySummary['journal_rows_remaining'] !== 0
+        || $cleanRecoverySummary['backup_directories_remaining'] !== 0
+        || $cleanRecoverySummary['unexpected_backup_entries_remaining'] !== 0
+    ) {
+        throw new RuntimeException('Catalog recovery did not return to a clean state after removing the unknown entry.');
+    }
+
     // Simulate another administrator changing product 2 after this request read product 1.
     $writer->prepare(
         'UPDATE products SET name = :name, row_version = row_version + 1 WHERE id = 2'
