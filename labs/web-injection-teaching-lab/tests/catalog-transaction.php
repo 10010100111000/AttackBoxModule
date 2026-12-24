@@ -144,6 +144,20 @@ try {
     @unlink($productRecoveryPath);
     @unlink($productRecoverySecondPath);
 
+    // A valid-looking target beneath a symlinked parent must be rejected.
+    $symlinkProbeId = bin2hex(random_bytes(4));
+    $symlinkProbeTarget = LAB_UPLOAD_DIR . '/source/catalog-symlink-target-' . $symlinkProbeId;
+    $symlinkProbeLink = LAB_UPLOAD_DIR . '/source/catalog-symlink-link-' . $symlinkProbeId;
+    if (!mkdir($symlinkProbeTarget, 0700) || !symlink($symlinkProbeTarget, $symlinkProbeLink)) {
+        throw new RuntimeException('Unable to prepare the catalog symlink path test.');
+    }
+    if (lab_catalog_file_path_allowed($symlinkProbeLink . '/outside.bin')) {
+        throw new RuntimeException('Catalog file path validation accepted a symlinked parent directory.');
+    }
+    if (!unlink($symlinkProbeLink) || !rmdir($symlinkProbeTarget)) {
+        throw new RuntimeException('Unable to clean up the catalog symlink path test.');
+    }
+
     // Unknown entries in the transaction root must remain visible and block startup.
     $unknownBackupEntry = LAB_UPLOAD_DIR . '/.transactions/unexpected-entry.txt';
     if (file_put_contents($unknownBackupEntry, 'unrecognized transaction artifact') === false) {
