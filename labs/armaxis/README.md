@@ -2,7 +2,7 @@
 
 HTB University CTF 2024, Very Easy Web challenge.
 
-The original application and assets are preserved under upstream/web_armaxis/. The image copies the original main app, inbox app, Nunjucks templates, CSS, SQLite layer, Markdown parser, and Supervisor configuration. Bootstrap 5.3.0 JavaScript is vendored locally so the main application does not depend on a live CDN for its form controls. Only the runtime mailbox/admin domain strings and the Flag are adapted for TryToPwn.
+The original application and assets are preserved under upstream/web_armaxis/. The image copies the original main app, inbox app, Nunjucks templates, CSS, SQLite layer, Markdown parser, and Supervisor configuration. Bootstrap 5.3.0 JavaScript is vendored locally so the main application does not depend on a live CDN for its form controls. Deployment-only adaptations pin the Node image, localize Bootstrap JavaScript, replace the mailbox/admin domain strings, and install the TTP Flag. The application routes and vulnerability logic remain upstream.
 
 ## Services
 
