@@ -4274,7 +4274,7 @@ by the client"
 
 `CreateProcessWithTokenW` 也有自身限制。例如，在终端服务环境中，它会在调用者所在的会话中创建进程，而不是自动切换到目标令牌的 Session ID；需要指定目标会话时，应使用适当的 `CreateProcessAsUserW` 路径。它也不支持 `CreateProcessAsUserW` 的所有功能。参见 [CreateProcessAsUserW](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessasuserw) 和 [CreateProcessWithTokenW](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-createprocesswithtokenw)。
 
-此外，非管理员用户也可以使用另一条路径创建以其他用户身份运行的进程：`CreateProcessWithLogonW`。该 API 接收用户名、域名和密码，而不是现成的令牌句柄；它不要求调用者拥有 `SeAssignPrimaryTokenPrivilege` 或 `SeImpersonatePrivilege`，但目标账户必须满足该 API 要求的登录条件，且调用仍可能受账户限制和安全策略影响。它通过系统登录机制验证凭据并创建目标进程。三种 API 的边界可概括为：`CreateProcessAsUserW` 使用现成主令牌并检查相应特权；`CreateProcessWithTokenW` 使用现成主令牌并要求 `SeImpersonatePrivilege`；`CreateProcessWithLogonW` 使用凭据建立登录上下文，不要求调用者具备上述两项特权。`SeTcbPrivilege` 不是这三种进程创建 API 的通用前置条件。
+此外，非管理员用户也可以使用另一条路径创建以其他用户身份运行的进程：`CreateProcessWithLogonW`。该 API 接收用户名、域名和密码，而不是现成的令牌句柄；它不要求调用者拥有 `SeAssignPrimaryTokenPrivilege` 或 `SeImpersonatePrivilege`，但目标账户必须满足该 API 要求的登录条件，且调用仍可能受账户限制和安全策略影响。它通过系统登录机制验证凭据并创建目标进程。该 API 不能由运行在 `LocalSystem` 身份下的进程调用，因为调用进程必须具有登录 SID；以 SYSTEM 身份运行的服务应改用 `CreateProcessAsUserW` 或 `CreateProcessWithTokenW`，并提供适用的用户令牌。三种 API 的边界可概括为：`CreateProcessAsUserW` 使用现成主令牌并检查相应特权；`CreateProcessWithTokenW` 使用现成主令牌并要求 `SeImpersonatePrivilege`；`CreateProcessWithLogonW` 使用凭据建立登录上下文，不要求调用者具备上述两项特权。`SeTcbPrivilege` 不是这三种进程创建 API 的通用前置条件。参见 [Microsoft：CreateProcessWithLogonW](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-createprocesswithlogonw)。
 
 你可以在调用`New-Win32Process`命令时指定`Credential`参数来使用`CreateProcessWithLogon`，如代码清单 12-8所示。
 
