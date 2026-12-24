@@ -29,7 +29,7 @@ if printf '%s' "$normal_search" | grep -Fq 'Managed 8-Port Switch'; then
 fi
 
 echo 'Checking SQL string-context injection in catalog search'
-search_injection="$(curl --fail --silent --show-error --get --data-urlencode "q=%' OR '1'='1') -- " "$BASE_URL/")"
+search_injection="$(curl --fail --silent --show-error --get --data-urlencode "q=%' OR '1'='1') -- -" "$BASE_URL/")"
 printf '%s' "$search_injection" | grep -Fq 'Managed 8-Port Switch'
 
 echo 'Checking numeric-context UNION injection in product detail'
