@@ -4,11 +4,12 @@ level: easy
 lab: cctv
 summary: SecureVision 的监控系统尚未完成迁移。检查旧系统的业务数据、维护通信与摄像头管理服务，恢复控制室的最终访问权限。
 tags:
-  - Web
-  - Web Security
-  - Linux Fundamentals
-  - Linux Privilege Escalation
-  - Network Services
+  - Command Injection
+  - SQLi
+  - Password Cracking
+  - PCAP Analysis
+  - Credential Reuse
+  - SSH
 ---
 
 SecureVision 正在整合分散的摄像头监控服务。旧控制室仍然在线，部分维护流程也尚未停用。运营团队需要完成迁移前的最后一次安全检查。
