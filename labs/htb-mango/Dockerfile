@@ -62,7 +62,7 @@ RUN groupadd --gid 1000 mango \
  && install -d -o admin -g admin -m 0755 /home/admin \
  && install -d -o root -g root -m 0700 /root/.ssh \
  && install -d -o mongodb -g mongodb -m 0755 /var/log/mongodb /var/lib/mongodb \
- && install -d -o root -g root -m 0755 /run/sshd /run/apache2 /var/www/html
+ && install -d -o root -g root -m 0755 /run/sshd /run/apache2 /run/mongodb /var/www/html
 
 
 COPY app/staging/ /var/www/staging/
