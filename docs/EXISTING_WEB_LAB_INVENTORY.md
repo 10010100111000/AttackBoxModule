@@ -138,7 +138,7 @@
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
 | Quackerjack | Web | `labs/quackerjack` | pending | 原版 rConfig 3.9.4 主路线为 CVE-2020-10220 -> 管理员认证 -> CVE-2020-10879 -> SUID find。CI #27–#29 验证替代模板 RCE；#36–#38 验证源码与普通搜索路由；#41 验证 PoC 所需的 Routers 目录缺失条件；#42 验证 PHP exec() 可用且未被禁用。nodeId 命令执行及外部玩家完整链仍待直接验收。 |
-| Mango | Web | `labs/htb-mango` | pending | HTB Mango：MongoDB 4.0.12 已改为 SHA256 固定的官方包；PHP `find()` 游标行为已恢复；当前使用 Bionic OpenJDK 11.0.19，明确记录 jjs 与原机 32 字节差异；构建及完整玩家路径仍待验收。 |
+| Mango | Web | `labs/htb-mango` | pending | HTB Mango：MongoDB 4.0.12 已改为 SHA256 固定的官方包；原机 PHP `find()` 查询形态已恢复，具体多记录会话选择逻辑按重建行为处理；当前使用 Bionic OpenJDK 11.0.19，明确记录 jjs 与原机 32 字节差异；构建及完整玩家路径仍待验收。 |
 
 
 
