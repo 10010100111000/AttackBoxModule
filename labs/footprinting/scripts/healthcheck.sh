@@ -10,7 +10,5 @@ rpcinfo -p 127.0.0.1 | grep -Eq '100005[[:space:]]+3[[:space:]]+udp[[:space:]]+2
 grep -q 'TTP{footprinting_dns_' /etc/bind/zones/db.northstar.ttp
 ipmi_info="$(ipmitool -N 2 -R 0 -I lanplus -C 3 -H 127.0.0.1 -U admin -P trinity mc info)"
 printf '%s\n' "$ipmi_info" | grep -Fq 'IPMI Version : 2.0'
-if ipmitool -N 1 -R 0 -I lanplus -C 0 -H 127.0.0.1 -U admin -P trinity mc info >/dev/null 2>&1; then
-  echo 'IPMI cipher suite 0 unexpectedly accepted.' >&2
-  exit 1
-fi
+ipmi_cipher_zero="$(ipmitool -N 2 -R 0 -I lanplus -C 0 -H 127.0.0.1 -U admin -P deliberately-wrong mc info)"
+printf '%s\n' "$ipmi_cipher_zero" | grep -Fq 'IPMI Version : 2.0'
