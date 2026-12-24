@@ -26,7 +26,7 @@ kpsewhich --engine=pdftex -all pdflatex.fmt || true
 printf 'TEXFORMATS: %s\\n' "$(kpsewhich --engine=pdftex -var-value=TEXFORMATS)"
 tex_probe="$(mktemp -d /tmp/topology-tex-version.XXXXXX)"
 printf '%s\n' '\documentclass{article}' '\begin{document}' 'version probe' '\end{document}' > "$tex_probe/version.tex"
-(cd "$tex_probe" && pdflatex -interaction=nonstopmode version.tex > "$tex_probe/version.stdout")
+(cd "$tex_probe" && SOURCE_DATE_EPOCH=1644883200 FORCE_SOURCE_DATE=1 pdflatex -interaction=nonstopmode version.tex > "$tex_probe/version.stdout")
 format_line="$(grep -m1 'preloaded format=pdflatex' "$tex_probe/version.stdout" || true)"
 printf 'pdflatex format fingerprint: %s\\n' "$format_line"
 grep -Fq 'preloaded format=pdflatex 2022.2.15' "$tex_probe/version.stdout"
