@@ -4217,7 +4217,7 @@ LogonId           UserName         LogonType SessionId
 
 代码清单 12-4 中的命令返回了一个模拟令牌。你可能会疑惑：如果令牌属于另一个用户，而调用者没有启用 `SeImpersonatePrivilege`，为什么仍然允许模拟它？
 
-这里涉及令牌的 Origin（起源登录会话）信息。Windows 的 `ImpersonateLoggedOnUser` 等模拟函数允许在若干条件下执行模拟：调用者具有 `SeImpersonatePrivilege`；或者目标令牌是由调用者（或其登录会话中的进程）通过 `LogonUser` / `LsaLogonUser` 使用显式凭据创建的；或者目标身份与调用者相同。因而，示例并不是“因为 Origin ID 与 Authentication ID 相同，所以任何令牌都可模拟”，而是显式凭据创建令牌这一情形适用系统规定的例外。该例外仍受令牌句柄访问权限、模拟级别等条件约束。
+这里涉及令牌的 Origin（起源登录会话）信息。Windows 的 `ImpersonateLoggedOnUser` 等模拟函数允许在若干条件下执行模拟：调用者具有 `SeImpersonatePrivilege`；或者目标令牌是由调用者（或其登录会话中的进程）通过 `LogonUser` / `LsaLogonUser` 使用显式凭据创建的；或者目标身份与调用者相同。因而，示例并不是“因为 Origin ID 与 Authentication ID 相同，所以任何令牌都可模拟”，而是显式凭据创建令牌这一情形适用系统规定的例外。该例外仍受令牌句柄访问权限和模拟级别约束：传给 `ImpersonateLoggedOnUser` 的令牌必须达到 `SecurityImpersonation` 或 `SecurityDelegation` 级别；`SecurityIdentification` 只能用于读取客户端身份并执行访问验证，不能让线程以客户端身份访问本机资源；`SecurityAnonymous` 则连客户端身份信息也不向服务器公开。即使调用者拥有 `SeImpersonatePrivilege`，也不能把 Identification 级别的令牌提升为可模拟令牌。
 
 `TOKEN_ORIGIN` 中的 `OriginatingLogonSession` 记录令牌来源登录会话的 LUID；对于网络身份验证产生的令牌，该字段可能为零。因此，不应把 Origin ID 当作每个令牌都必然等于其 Authentication ID 的字段。代码清单 12-5 展示的是本例显式凭据登录路径下的具体结果，而不是所有登录类型的普遍规律。参见 Microsoft 的 [ImpersonateLoggedOnUser](https://learn.microsoft.com/zh-cn/windows/desktop/api/securitybaseapi/nf-securitybaseapi-impersonateloggedonuser) 和 [TOKEN_ORIGIN](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-token_origin)。
 
