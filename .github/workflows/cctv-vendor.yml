@@ -1,12 +1,6 @@
 name: CCTV vendor upstream sources
 
 on:
-  push:
-    branches:
-      - lab/htb-cctv
-    paths:
-      - ".github/workflows/cctv-vendor.yml"
-      - "labs/cctv/scripts/vendor-upstream.sh"
   workflow_dispatch:
 
 concurrency:

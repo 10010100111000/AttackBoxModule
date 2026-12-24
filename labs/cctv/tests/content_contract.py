@@ -2,6 +2,7 @@
 """Static source, Flag, Challenge and runtime-contract checks for CCTV."""
 from __future__ import annotations
 
+import ast
 import json
 import re
 from pathlib import Path
@@ -50,6 +51,13 @@ def read(path: str) -> str:
 
 
 def main() -> None:
+    for source_path in (
+        "labs/cctv/tests/zoneminder-sqli-smoke.py",
+        "labs/cctv/tests/motioneye-cve-smoke.py",
+        "labs/cctv/tests/motion-control-root-smoke.py",
+    ):
+        ast.parse(read(source_path), filename=source_path)
+
     manifest = json.loads((LAB / "flags/releases/1.0.0.json").read_text(encoding="utf-8"))
     require(manifest["lab"] == "cctv" and manifest["version"] == "1.0.0", "Flag manifest identity")
     manifest_flags = {item["id"]: item["value"] for item in manifest["flags"]}

@@ -572,7 +572,7 @@
       "Complete browser visual review of the first-party SecureVision page at desktop and mobile widths.",
       "Execute the new pre-SQLi visibility checks and confirm the orphan Web Flag is absent from the normal Events page and Events API while remaining retrievable through the authenticated SQL injection."
     ],
-    "gate_note": "The GitHub workflow now runs build and health checks on push. Attack-chain E2E steps require a manual workflow_dispatch with g35_passed=true. G3.5 remains BLOCKED; no formal E2E is authorized yet.",
+    "gate_note": "The candidate Docker build and health workflow is manually dispatched, not push-triggered, to avoid rebuilding during multi-file branch work. The lightweight content contract remains automatic on relevant pushes. The vendor source archive workflow is also manual-only. Player attack-chain E2E still requires manual workflow_dispatch with g35_passed=true. G3.5 remains BLOCKED; no formal E2E is authorized yet.",
     "build_validation": {
       "workflow": "CCTV build and normal-service smoke",
       "run_number": 171,
