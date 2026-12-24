@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="540" viewBox="0 0 1280 540" role="img" aria-labelledby="title desc">
   <title id="title">CredSSP：TLS、SPNEGO 与凭据委派的协议顺序</title>
-  <desc id="desc">客户端与服务器先建立 TLS 通道，再通过 TSRequest.negoTokens 交换 SPNEGO 令牌并协商 Kerberos 或 NTLM。随后双方使用 pubKeyAuth 将服务器 TLS 公钥绑定到 GSS 安全上下文，客户端验证服务器后通过 authInfo 发送受保护的 TSCredentials。所有 CredSSP 消息都在 TLS 通道内传输。</desc>
+  <desc id="desc">客户端与服务器先建立 TLS 通道，再通过 TSRequest.negoTokens 交换 SPNEGO 令牌并协商 Kerberos 或 NTLM。客户端可在携带最后一个 negoTokens 的同一 TSRequest 中附带首次 pubKeyAuth。随后双方使用 pubKeyAuth 将服务器 TLS 公钥绑定到 GSS 安全上下文，客户端验证服务器后通过 authInfo 发送受保护的 TSCredentials。所有 CredSSP 消息都在 TLS 通道内传输。</desc>
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#536579"/></marker>
     <style>
