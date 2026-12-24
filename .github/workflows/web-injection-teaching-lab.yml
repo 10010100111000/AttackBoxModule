@@ -6,11 +6,6 @@ on:
     paths:
       - "labs/web-injection-teaching-lab/**"
       - ".github/workflows/web-injection-teaching-lab.yml"
-  push:
-    branches: [feat/web-injection-teaching-lab]
-    paths:
-      - "labs/web-injection-teaching-lab/**"
-      - ".github/workflows/web-injection-teaching-lab.yml"
   workflow_dispatch:
 
 permissions:
