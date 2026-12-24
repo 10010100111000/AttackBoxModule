@@ -1,3 +1,16 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blackout Ops | Secure Terminal</title><link rel="stylesheet" href="/assets/style.css"></head><body class="login-page"><div class="scanlines"></div><main class="login-shell"><section class="login-panel"><div class="shield">⬡</div><h1>BLACKOUT OPS</h1><p class="subtitle">SECURE TERMINAL v2.25</p><form id="login-form"><input id="email" type="email" autocomplete="username" placeholder="_EMAIL" required><input id="password" type="password" autocomplete="current-password" placeholder="_ACCESS_CODE" required><button id="login-submit" class="primary-button">LOGIN →</button></form><p id="message" class="message"></p><a class="register-link" href="/register">NEW AGENT REGISTRATION</a></section></main><script>
-document.getElementById('login-form').addEventListener('submit',async e=>{e.preventDefault();const r=await fetch('/graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:'mutation($email:String!,$password:String!){login(email:$email,password:$password){id verified}}',variables:{email:email.value,password:password.value}})});const d=await r.json();if(d.errors){message.textContent='ACCESS DENIED';return;}location.href=d.data.login.verified?'/dashboard':'/verify';});
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blackout Ops | Secure Terminal</title><link rel="stylesheet" href="/assets/style.css"></head>
+<body class="login-page"><div class="scanlines"></div><main class="login-shell"><section class="login-panel"><div class="shield">⬡</div><h1>BLACKOUT OPS</h1><p class="subtitle">SECURE TERMINAL v2.25</p>
+<form id="login-form"><input id="email" type="email" autocomplete="username" placeholder="_EMAIL" required><input id="password" type="password" autocomplete="current-password" placeholder="_ACCESS_CODE" required><button id="login-submit" class="primary-button">LOGIN →</button></form>
+<p id="message" class="message" aria-live="polite"></p><a class="register-link" href="/register">NEW AGENT REGISTRATION</a></section></main>
+<script>
+document.getElementById('login-form').addEventListener('submit',async(event)=>{
+ event.preventDefault();
+ const email=document.getElementById('email').value;
+ const password=document.getElementById('password').value;
+ const response=await fetch('/graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:'mutation($email:String!,$password:String!){login(email:$email,password:$password){id verified}}',variables:{email,password}})});
+ const result=await response.json();
+ if(result.errors){document.getElementById('message').textContent='ACCESS DENIED';return;}
+ window.location.assign(result.data.login.verified?'/dashboard':'/verify');
+});
 </script></body></html>
