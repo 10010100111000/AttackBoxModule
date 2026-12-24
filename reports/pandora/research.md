@@ -46,7 +46,7 @@
 - DB seed：至少包含多台 Agent、不同状态 Module、历史数据、Event、Report、用户与权限关系；所有导航项必须有真实页面或明确权限状态，不能出现意外 404/500/空白页。
 - 专用 Dashboard 菜单由固定上游 Community 源码中的 `enterprise_hook('dashboard_menu')` 注入，Dashboard 属于 Enterprise 扩展；Community 目标验收默认 `Pandora FMS Overview`，不把缺失的 Enterprise 页面记为靶机故障。
 - 最新浏览器证据：Tactical View、Agent inventory、Agent detail、Module monitoring inventory 均通过。Module 列表此前为空白，是七个种子模块的 `id_modulo` 全部误设为 0；原版 `status_monitor.php` 将其 INNER JOIN 到 `tmodule.id_module`，故记录被排除。现修正为六个 Agent module (`id_modulo=1`) 和一个 Network module (`id_modulo=2`)，并由 `challenge_contract_check.py` 静态验证七条映射。
-- SNMP Console 的 Community 路由返回 HTTP 200 并显示 `SNMP Console` 标题；页面正文未稳定暴露预期的空 trap 提示，因此浏览器契约只验证页面可达和标题，不强制空状态文案。仍待补齐：Module 历史详情、Event 详情、用户列表、角色/Profile 管理，以及 File Manager 的目录浏览和文件查看。浏览器专项 CI #51612226424 正在验证。
+- SNMP Console 的 Community 路由返回 HTTP 200 并显示 `SNMP Console` 标题；页面正文未稳定暴露预期的空 trap 提示，因此浏览器契约只验证页面可达和标题，不强制空状态文案。浏览器专项 CI #51612226424 已通过 SNMP Console、User/Profile 管理、File Manager 原版页面、Event 列表和 Report inventory。仍待补齐：Module 历史详情、Event 详情、File Manager 的目录浏览和文件查看；CI #51613114398 正在验证这些交互。
 - 不运行多目标主机；所有服务和数据库都在单一容器边界内。
 
 ## 5. Challenge 设计与实现
@@ -67,7 +67,7 @@
 - MySQL Community 5.7.42 的 mysql-client、mysql-community-client、mysql-community-server 三个 .deb 及 SHA-256 清单、签名公钥和 GPLv2 许可文本也已入库。Docker 使用 BuildKit read-only bind mount 校验并安装本地包，不再访问 MySQL APT Repository 或 keyserver；普通 Debian Buster OS / PHP 依赖仍来自 Debian archive。
 - 真实 Docker build、Pandora / MySQL 包哈希和版本检查、健康检查、Foundation smoke、SNMP/Daniel SSH/loopback Console、MySQL/Pandora API、mpm-itk/seccomp/NoNewPrivs 与 SSH SUID 边界均通过。
 - 两条完整攻击链分别通过：Matt 非管理员 Session -> CVE-2020-13851 Events RCE -> Matt SSH -> User -> Events 独立 PATH helper -> Root；伪造 admin Session -> CVE-2020-7935 File Manager 上传 -> Matt Web -> 本路线 SSH -> User -> File Manager 独立 PATH helper -> Root。两条路线没有共享 PATH helper。
-- Browser acceptance 已通过默认凭据拒绝、随机管理员登录、Tactical View、Agent inventory/detail、Module monitoring inventory；此前的基础 Event review、Report inventory 和管理员 File Manager 上传执行也已通过。Module history / Event detail modal、用户/角色管理与 File Manager 浏览仍需逐页验收。
+- Browser acceptance CI #51612226424 通过默认凭据拒绝、随机管理员登录、Tactical View、Agent inventory/detail、Module monitoring inventory、SNMP Console、User/Profile 管理、原版 File Manager 页面、Event review 与 Report inventory。File Manager PHP 上传执行和 Matt 身份也由现有攻击链验收覆盖。Module history / Event detail modal 与 File Manager 目录浏览仍在 CI #51613114398 中补测。
 - 最新镜像大小 1054653562 bytes；CI #51603817930 稳态内存 298.2 MiB、50 PIDs。浏览器验收 Artifact：17775860822。
 - 原题定制 host_check 与 pandora_backup 仍是按公开 Ghidra 反编译及行为重建的程序，不声称为原始二进制副本；Matt profile 2 是行为级权限适配，原机精确 Profile ID 未确认。
 - Lab 运行与双路线 E2E 已通过。GHCR 仍未发布，因为镜像发布工作流限定 main push；本轮未合并 main。故 catalog/lab-images.json 继续标记 pandora.status=unpublished，不能将 Foundation PASS 当成镜像已发布。
