@@ -509,6 +509,18 @@ if ! grep -Fq "$HOST: missing-user <no such user>" <<<"$smtp_users"; then
 fi
 echo "PASS SMTP: VRFY user enumeration distinguishes valid and unknown mailboxes"
 
+smtp_relay="$(printf 'EHLO audit.ttp\r\nMAIL FROM:<audit@northstar.ttp>\r\nRCPT TO:<relay-check@example.net>\r\nQUIT\r\n' | nc -w 3 "$HOST" 25)"
+if ! grep -Fq '554 5.7.1' <<<"$smtp_relay" || ! grep -Fq 'Relay access denied' <<<"$smtp_relay"; then
+  printf 'Unauthenticated SMTP relay attempt was not rejected as expected:\n%s\n' "$smtp_relay" >&2
+  exit 1
+fi
+if grep -Fq '250 2.1.5' <<<"$smtp_relay"; then
+  printf 'SMTP accepted an external recipient without authentication:\n%s\n' "$smtp_relay" >&2
+  exit 1
+fi
+echo "PASS SMTP: unauthenticated external relay rejected"
+
+
 imap_output="$(curl --silent --show-error --user 'guest:12345' "imap://$HOST/INBOX/;MAILINDEX=1")"
 if ! grep -Fq "$IMAP_FLAG" <<<"$imap_output"; then
   printf 'IMAP INBOX retrieval did not expose expected message. Response:\n%s\n' "$imap_output" >&2

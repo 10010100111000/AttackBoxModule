@@ -635,7 +635,11 @@ Redis、Memcached、PostgreSQL、LDAP、WebDAV、RADIUS、IRC、Finger、Telnet�
 
 ### 2026-12-24 后续补强：SMB 方言协商与消息签名策略（CI #269）
 
-SMB 配置显式限定最低方言为 `SMB2_02`、最高方言为 `SMB3_11`，并将 `server signing` 设为 `auto`。该策略保留 Guest 只读共享：SMB2/SMB3 协商中消息签名处于 enabled、not required 状态；SMB1 不再接受。外部 E2E 使用 Nmap 的 `smb-protocols` 与 `smb2-security-mode` NSE 脚本读取真实协商结果，并检查全部预期方言与签名状态。CI #269 首次运行在 E2E 方言断言处失败：Samba 实际接受全部五种预期方言，但 Nmap 7.93 将它们显示为 `202/210/300/302/311`，而测试错误地期待 `2.0.2/2.1/3.0/3.0.2/3.1.1`。同一份 Nmap 输出也显示消息签名为 enabled but not required；但 E2E 在前置方言格式断言处提前退出，因此签名状态断言尚未执行。现已修正测试与 Challenge 的显示记法，等待重跑。
+SMB 配置显式限定最低方言为 `SMB2_02`、最高方言为 `SMB3_11`，并将 `server signing` 设为 `auto`。该策略保留 Guest 只读共享：SMB2/SMB3 协商中消息签名处于 enabled、not required 状态；SMB1 不再接受。外部 E2E 使用 Nmap 的 `smb-protocols` 与 `smb2-security-mode` NSE 脚本读取真实协商结果，并检查全部预期方言与签名状态。CI #269 首次运行在 E2E 方言断言处失败：Samba 实际接受全部五种预期方言，但 Nmap 7.93 将它们显示为 `202/210/300/302/311`，而测试错误地期待 `2.0.2/2.1/3.0/3.0.2/3.1.1`。同一份 Nmap 输出也显示消息签名为 enabled but not required；但 E2E 在前置方言格式断言处提前退出，因此签名状态断言尚未执行。已按实际输出修正测试与 Challenge。
+
+**CI #270 已通过**（[GitHub Actions #270](https://github.com/10010100111000/AttackBoxModule/actions/runs/51601734687)）：五种 SMB2/SMB3 方言均被识别，SMB1 未被接受；Nmap `smb2-security-mode` 实际报告 `Message signing enabled but not required`。Guest 共享、NULL RPC 与完整 13 项服务 E2E 均通过。目标容器资源快照约 151.6 MiB / 512 MiB、0.07% CPU、45 PIDs。
+
+下一项 SMTP 补强：验证未认证客户端向外部域发送邮件时，Postfix 在 RCPT TO 阶段返回 `554 5.7.1 Relay access denied`；该测试与 Challenge 已准备，等待 CI #271。
 
 参考：[Samba smb.conf 官方文档](https://www.samba.org/samba/docs/current/man-html/smb.conf.5.html)、[Nmap smb-protocols](https://nmap.org/nsedoc/scripts/smb-protocols.html)、[Nmap smb2-security-mode](https://nmap.org/nsedoc/scripts/smb2-security-mode.html)。
 
@@ -782,7 +786,7 @@ HTB 官方课程目录仍可作为来源参考；官方目录中存在某章节�
 ### 对其他服务考点深度的初步判断
 
 - **已有较完整行为链**：NFS（Export/挂载/no_root_squash）、DNS（记录/递归/AXFR）、SNMP（OID/extend/SET 边界）、IPMI（Suite/RAKP/FRU）、rsync（模块/凭据/只读边界）、R-Services（信任/交互登录/口令认证）。
-- **后续服务补强**：FTP 匿名写入拒绝已由 CI #268 验收；SMB 当前补充协议协商/签名策略识别；SMTP 继续验证开放中继拒绝；IMAP/POP3 后续验证认证与 TLS 能力边界。
+- **后续服务补强**：FTP 匿名写入拒绝已由 CI #268 验收；SMB 方言协商/签名策略已由 CI #270 验收；SMTP 当前补充未认证外部中继拒绝；IMAP/POP3 后续验证认证与 TLS 能力边界。
 - **考核形式要求**：尽量让学员执行真实枚举、密钥匹配、会话建立、文件读取或访问拒绝；不要把“默认端口是多少”“某个算法叫什么”作为主要完成条件。Quiz 可检查关键概念，Flag 必须来自实际服务行为。
 
 **实现状态（2026-12-24）：**
@@ -797,4 +801,4 @@ HTB 官方课程目录仍可作为来源参考；官方目录中存在某章节�
 - 新增链路实际通过：SMB Guest 公钥线索 → rsync 候选私钥匹配（含诱饵拒绝）→ SSH publickey-only 登录 → Loopback-only MariaDB 本地转发 → 数据库查询与权限边界 → `PermitOpen` 未授权目标拒绝 → 隧道关闭后本地监听清理。
 - CI #267 资源快照：约 151.9 MiB / 512 MiB、0.07% CPU、45 PIDs；CI #268 资源快照：约 151.7 MiB / 512 MiB、0.08% CPU、44 PIDs。均为单次运行观测值，不作为资源保证。
 
-**验收状态：SSH/MariaDB 扩展与 FTP 匿名写入边界均已通过协议级 E2E。** SMB 方言/签名策略补强已进入实现与验收阶段。Footprinting 镜像仍为 `unpublished`；CI 通过不代表镜像已经发布。
+**验收状态：SSH/MariaDB、FTP 匿名写入边界和 SMB 方言/签名策略均已通过协议级 E2E。** SMTP 未认证外部中继拒绝正在补强。Footprinting 镜像仍为 `unpublished`；CI 通过不代表镜像已经发布。
