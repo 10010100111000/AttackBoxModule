@@ -413,7 +413,7 @@ XML
     test "$source_hash_before" = "$source_hash_after"
     test "$preview_hash_before" = "$preview_hash_after"
     test "$thumbnail_hash_before" = "$thumbnail_hash_after"
-    rollback_product_sku="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT sku FROM northstar.products WHERE id = $SMOKE_PRODUCT_ID')"
+    rollback_product_sku="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse "SELECT sku FROM northstar.products WHERE id = $SMOKE_PRODUCT_ID")"
     test "$rollback_product_sku" = "CI-SMOKE-001"
 
     if [ -n "${HANDLER_IMAGE:-}" ]; then
