@@ -12,7 +12,9 @@ if (!preg_match('#^/uploads/previews/[A-Za-z0-9._ -]+$#D', $target)) {
     $target = '/admin/import-order.php';
 }
 
-$contentType = getenv('HTTP_X_PREVIEW_TYPE');
+$contentType = isset($query['renderer_type']) && is_string($query['renderer_type'])
+    ? $query['renderer_type']
+    : getenv('HTTP_X_PREVIEW_TYPE');
 if ($contentType === false || $contentType === '') {
     $contentType = 'text/html';
 }
