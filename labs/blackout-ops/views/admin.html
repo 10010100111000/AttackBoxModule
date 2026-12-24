@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blackout Ops - Admin</title>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand">⬡ COMMAND CENTER</div>
+      <nav>
+        <a href="/dashboard">DASHBOARD</a>
+        <a href="/evidence">EVIDENCE</a>
+        <form action="/logout" method="post"><button class="nav-button">DISCONNECT</button></form>
+      </nav>
+    </header>
+
+    <main class="panel">
+      <h2>⚠ INCIDENT REPORTS</h2>
+      <h4 class="admin-flag">{{ flag }}</h4>
+      <br>
+      <div id="reports-container" class="report-list">
+        <!-- Incident reports will be dynamically inserted here -->
+      </div>
+    </main>
+  </div>
+
+  <script>
+    async function fetchIncidentReports() {
+      const query = 'query { incidentReports { id title details evidenceUrl submittedAt status } }';
+      try {
+        const response = await fetch('/graphql', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query })
+        });
+        const result = await response.json();
+        if (result.errors) {
+          console.error('GraphQL errors', result.errors);
+          return;
+        }
+        renderReports(result.data.incidentReports);
+      } catch (error) {
+        console.error('Error fetching incident reports', error);
+      }
+    }
+
+    function renderReports(reports) {
+      const container = document.getElementById('reports-container');
+      container.innerHTML = reports.map(report =>
+        '<article class="report-item">' +
+          '<div class="report-heading">' +
+            '<div>' +
+              '<h3>' + report.title + '</h3>' +
+              '<p>' + new Date(report.submittedAt).toLocaleString() + '</p>' +
+            '</div>' +
+            '<span class="status-pill">' + report.status + '</span>' +
+          '</div>' +
+          '<p>' + report.details + '</p>' +
+          '<div><a href="' + report.evidenceUrl + '" target="_blank" rel="noopener noreferrer">VIEW EVIDENCE</a></div>' +
+          '<div class="report-actions">' +
+            '<button class="nav-button" onclick="updateReportStatus(\\'' + report.id + '\\', \\'APPROVED\\')">APPROVE</button>' +
+            '<button class="nav-button" onclick="updateReportStatus(\\'' + report.id + '\\', \\'REJECTED\\')">REJECT</button>' +
+            '<button class="nav-button" onclick="updateReportStatus(\\'' + report.id + '\\', \\'PENDING_INFO\\')">REQUEST MORE INFO</button>' +
+          '</div>' +
+        '</article>'
+      ).join('');
+    }
+
+    async function updateReportStatus(id, newStatus) {
+      const mutation = 'mutation { updateIncidentReportStatus(id: "' + id + '", status: "' + newStatus + '") { id status } }';
+      try {
+        const response = await fetch('/graphql', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: mutation })
+        });
+        const result = await response.json();
+        if (result.errors) alert('Error: ' + result.errors[0].message);
+        fetchIncidentReports();
+      } catch (error) {
+        console.error('Error updating report status', error);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', fetchIncidentReports);
+  </script>
+</body>
+</html>
