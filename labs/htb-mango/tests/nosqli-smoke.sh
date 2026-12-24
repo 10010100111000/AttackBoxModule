@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-target="\${1:-http://127.0.0.1:18080}"
+target="${1:-http://127.0.0.1:18080}"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 web_flag="$(python3 -c 'import json; print(json.load(open("labs/htb-mango/flags/releases/1.0.0.json"))["flags"]["web"])')"
