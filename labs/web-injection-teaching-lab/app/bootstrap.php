@@ -349,7 +349,11 @@ function lab_catalog_restore_manifest(string $operationId, array $changes): bool
         }
 
         $temporaryPath = $path . '.recover-' . $operationId;
-        if (is_link($temporaryPath) || is_dir($temporaryPath)) {
+        if (
+            is_link($temporaryPath)
+            || is_dir($temporaryPath)
+            || (file_exists($temporaryPath) && !is_file($temporaryPath))
+        ) {
             error_log('Catalog recovery rejected an unsafe temporary target: ' . $temporaryPath);
             return false;
         }
@@ -416,6 +420,11 @@ function lab_catalog_restore_manifest(string $operationId, array $changes): bool
             }
 
             $temporaryPath = $entry['temporary_path'];
+            // Remove any previous regular file first so a pre-planted hard link
+            // cannot redirect copy() writes into another file's inode.
+            if (is_file($temporaryPath) && !@unlink($temporaryPath)) {
+                return false;
+            }
             if (!copy($entry['backup_path'], $temporaryPath)) {
                 return false;
             }
