@@ -139,6 +139,7 @@ CI：[Pandora foundation #172](https://github.com/10010100111000/AttackBoxModule
 
 ## 公开复刻与发行包参考
 
+- Official versioned CVE mapping: CVE-2020-7935 is the File Manager PHP upload issue through 7.42; CVE-2020-8511 is the separate File Repository upload issue through 7.42; CVE-2020-5844 is the File Repository issue specifically documented for 7.0NG.742_FIX_PERL2020; CVE-2020-13852 and CVE-2020-13855 are the later 7.44 File Manager and File Repository findings. Source: https://pandorafms.com/en/security/common-vulnerabilities-and-exposures/.
 - SourceForge 原始 742 文件目录：https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742/
 - SourceForge 原始 742 Tarball 目录：https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742/Tarball/
 - SourceForge 742_FIX_PERL2020 官方目录：https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742_FIX_PERL2020/
