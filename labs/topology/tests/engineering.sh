@@ -24,8 +24,14 @@ pdflatex_format="$(kpsewhich --engine=pdftex pdflatex.fmt)"
 printf 'pdflatex selected format: %s\\n' "$pdflatex_format"
 test "$pdflatex_format" = "/var/lib/texmf/web2c/pdftex/pdflatex.fmt"
 test -s "$pdflatex_format"
-test -s /var/lib/texmf/web2c/pdftex/pdflatex.log
-grep -Fq 'preloaded format=pdflatex 2022.2.15' /var/lib/texmf/web2c/pdftex/pdflatex.log
+grep -Fq 'preloaded format=pdflatex 2022.2.15' /var/lib/texmf/web2c/pdftex/pdflatex-build.log
+
+tex_probe="$(mktemp -d /tmp/topology-tex-version.XXXXXX)"
+printf '%s\\n' '\\documentclass{article}' '\\begin{document}' 'version probe' '\\end{document}' > "$tex_probe/version.tex"
+(cd "$tex_probe" && pdflatex -interaction=nonstopmode version.tex > "$tex_probe/version.stdout")
+format_line="$(grep -m1 'preloaded format=pdflatex' "$tex_probe/version.stdout" || true)"
+printf 'runtime pdflatex banner: %s\\n' "$format_line"
+grep -Fq 'preloaded format=pdflatex)' "$tex_probe/version.stdout"
 
 tex_probe="$(mktemp -d /tmp/topology-tex-version.XXXXXX)"
 printf '%s\\n' '\\documentclass{article}' '\\begin{document}' 'version probe' '\\end{document}' > "$tex_probe/version.tex"
