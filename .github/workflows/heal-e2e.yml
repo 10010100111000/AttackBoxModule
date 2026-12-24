@@ -138,7 +138,7 @@ jobs:
           echo "=== Bash privilege state ==="
           docker exec heal-e2e stat -c '%U:%G %a' /bin/bash || true
           echo "=== LimeSurvey plugin database row ==="
-          docker exec heal-e2e runuser -u postgres -- psql -X -d survey -c "SELECT id, name, active, plugin_type FROM lime_plugins WHERE name='Y1LD1R1M';" || true
+          docker exec heal-e2e runuser -u postgres -- psql -X -d survey -c "SELECT id, name, active, plugin_type FROM lime_plugins WHERE name='MassAction';" || true
           echo "=== Uploaded plugin files ==="
           docker exec heal-e2e find /var/www/limesurvey/upload/plugins -maxdepth 3 -type f -printf '%p\\n' || true
           echo "=== Upload and temporary directory permissions ==="
