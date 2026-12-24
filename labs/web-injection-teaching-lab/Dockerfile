@@ -4,7 +4,8 @@ FROM php:7.4.33-apache-bullseye@sha256:18b3497ee7f2099a90b66c23a0bc3d5261b12bab3
 
 ENV DEBIAN_FRONTEND=noninteractive \
     LAB_DATA_DIR=/var/lib/web-injection-lab \
-    LAB_UPLOAD_DIR=/var/lib/web-injection-lab/uploads
+    LAB_UPLOAD_DIR=/var/lib/web-injection-lab/uploads \
+    LAB_MARKER_DIR=/tmp/
 
 # Bullseye is archived. Keep the PHP image's PHP build and use the signed
 # Debian archive only for the ImageMagick runtime dependency.
