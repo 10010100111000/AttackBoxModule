@@ -652,6 +652,6 @@ E2E 需要通过 Nmap `ipmi-version`、RAKP2 HMAC-MD5 捕获、Hashcat mode 50 �
 
 ### IPMI 协议级模拟器与验收边界（2026-12-24）
 
-当前容器使用 Debian Bookworm OpenIPMI 2.0.33 的 `ipmi_sim` 提供真实 RMCP/RMCP+ 协议处理、RAKP 会话协商和 FRU 读取；这是协议级 BMC 模拟，不是静态 UDP 响应，但不包含真实硬件、固件、传感器或宿主机带外管理控制器。
+当前容器使用 Debian Bookworm OpenIPMI 2.0.33 的 `ipmi_sim` 提供真实 RMCP/RMCP+ 协议处理、RAKP 会话协商和 FRU 读取；这是协议级 BMC 模拟，不是静态 UDP 响应，但不包含真实硬件、固件、传感器或宿主机带外管理控制器。为兼容 RMCP+ 无会话 Cipher Suite 查询，镜像构建阶段对 OpenIPMI 2.0.33 的 LAN 服务端应用了局部源码补丁：允许 RMCP+ 无会话请求进入原有处理器，并以 RMCP+ Session ID 0 / Sequence 0 返回响应；不修改 Cipher Suite、RAKP 或 FRU 的协议数据生成逻辑。
 
 靶机同时提供 Suite 3（SHA1 / SHA1-96 / AES-CBC-128）和 Suite 6（HMAC-MD5 / 无完整性保护 / 无加密）。Suite 3 用于认证管理会话与 FRU 读取；Suite 6 用于展示 RAKP2 HMAC-MD5 离线口令审计。E2E 必须分别验证 Cipher Suite 枚举、RAKP 材料捕获与口令恢复、错误口令拒绝，以及 FRU 资产标记读取。不能仅凭 UDP/623 开放或健康检查成功认定 IPMI 完成。
