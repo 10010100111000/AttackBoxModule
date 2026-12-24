@@ -6193,9 +6193,11 @@ Silver Ticket（银票）是使用目标服务账户长期密钥伪造的服务�
 
 Windows 的入站 Kerberos 服务认证通常需要 PAC Validation。Network Ticket Logon 是对传统 PAC Validation 的更新请求格式，不只是旧流程换了一个名称。它适用于服务进程不可信，或服务账户与计算机账户处于不同域等场景；是否执行仍受服务令牌与启动路径中的明确跳过条件影响。微软列出的跳过情形包括服务拥有 `SeTcbPrivilege`，或服务由 Task Scheduler 启动。判断依据是实际服务进程令牌和启动路径，而不是只看账户名称是否为 `LocalSystem`。
 
-**Network Ticket Logon 的跨域路径。** 接收 AP-REQ 的 Windows 服务器首先通过 Netlogon 将验证请求转交给**计算机账户所属域**的 DC。如果服务账户与计算机账户位于同一域，该域的 DC 就执行验证；如果服务账户位于另一域，请求会沿适用信任关系继续转发，直到到达服务账户所属域。最终 DC 调用 KDC 验证服务票据中的 PAC 签名，并将用户与设备授权信息返回服务器。请求和响应每经过一个信任边界，各 DC 都会执行适用的 ingress / egress filtering，筛除不应跨越该边界传播的授权数据。因此，不能把验证路径简化成“资源服务器直接联系服务账户域 DC”，也不能把 PAC 签名验证与 SID Filtering 当成同一个检查。
+请求和响应每经过一个信任边界，Netlogon 都会按 Network Ticket Logon 的 `RequestOptions` 执行适用的 ingress / egress filtering。正常路径会应用 SID 与 namespace filtering；但 `TransitOptions` 明确定义了 `SkipSidFiltering` 和 `SkipNameSpaceFiltering` 两个跳过标志，设置时会跳过对应过滤。计算机账户域的 `ComputerDomainOptions` 还包括 `SkipResourceGroups` 与 `SkipA2AChecks`，分别影响资源组扩展和 A2A / A2ATo 检查。因此，不能把每跳过滤描述成完全不受请求选项影响的绝对动作，也不能把 PAC 签名验证与 SID Filtering 当成同一个检查。参见 [MS-NRPC：NETLOGON_TICKET_LOGON_INFO](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrpc/e1c68d5c-e6c6-4593-8da8-54be559c90f8)。
 
-**Network Ticket Logon 与旧式 PAC form。** 旧式 `KERB_VERIFY_PAC_REQUEST` 主要携带 PAC 中的 Server Signature 和 KDC Signature；Network Ticket Logon 则把服务票据交给 DC/KDC 解密和验证。正常请求中，KDC 会检查 Server Signature、KDC countersignature、Ticket Signature 和 Extended KDC Signature，并返回相应的验证信息。两种请求格式属于 PAC Validation 的不同实现路径，不能把旧式请求中只携带两个签名字段的结构套用到新的整票据验证路径。
+**Network Ticket Logon 与旧式 PAC form。** 旧式 `KERB_VERIFY_PAC_REQUEST` 只携带 PAC 中的 Server Signature 与 KDC Signature；DC 验证的是 KDC Signature 对 Server Signature 的 countersignature，并不因此验证 Ticket Signature 或 Extended KDC Signature。Network Ticket Logon 则提交 `ServiceTicket`，由 KDC 解密整张服务票据。若请求未设置 `KerberosOptions.SkipPacSignatures`，KDC 会验证解密票据中**实际存在的全部签名**：Server Signature、KDC countersignature、Ticket Signature 和 Extended KDC Signature；Ticket Signature 与 Extended KDC Signature 属于 SHOULD 包含的签名，因此旧票据或特定票据可能没有这些字段。若 PAC 含 KDC full PAC signature，且验证成功，KDC 会在 `NETLOGON_VALIDATION_TICKET_LOGON` 响应中设置 `FullSignaturePresent`。如果设置了 `SkipPacSignatures`，KDC 会跳过 PAC 签名验证；不能把完整签名检查描述为不受请求选项影响的无条件动作。
+
+`NETLOGON_TICKET_LOGON_INFO` 还包含 `AdditionalTicket`。普通服务票据通常不需要额外票据；但对于 U2U 服务票据，`AdditionalTicket` **必须提供用于产生服务票据会话密钥的 TGT**。KDC 会先解密该 TGT，取得会话密钥，再用它解密 U2U 服务票据。这正是 U2U 的 PAC Server Signature 不能简单按普通服务账户长期密钥验证的原因。参见 [MS-NRPC：NETLOGON_TICKET_LOGON_INFO](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrpc/e1c68d5c-e6c6-4593-8da8-54be559c90f8)、[MS-KILE：Key Distribution Center Processes Request](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/5445bcc9-1232-42d3-9f66-99f40463a92c) 和 [MS-APDS：KERB_VERIFY_PAC_REQUEST](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/c283e05d-a611-4166-a1e6-d4e55ef68ce2)。
 
 **兼容性与强制模式。** MS-NRPC 定义了旧 DC 不认识 Network Ticket Logon 请求时的协议回退条件：若信任链上的 DC 返回 `STATUS_INVALID_INFO_CLASS` 或 `RPC_NT_BAD_STUB_DATA`，客户端可以转用旧式 PAC form。Windows 产品行为则取决于部署阶段：Compatibility mode 允许回退到旧请求；Enforced mode 不允许该回退，无法完成新流程时会拒绝认证。2025 年 1 月起的更新默认进入 Enforced mode，但此前显式配置的注册表值仍可能覆盖默认行为；2025 年 4 月起的更新移除了 `PacSignatureValidationLevel` 与 `CrossDomainFilteringLevel` 兼容模式开关，不再支持 Compatibility mode。Security-Kerberos 事件 23 在允许回退时表现为 Warning，在强制模式拒绝回退时表现为 Error。跨域信任链上的 DC 必须全部更新，否则可能出现 PAC Validation 或跨域筛选失败。
 
@@ -7188,12 +7190,12 @@ S4U2Self 的请求还包含用于声明目标用户身份的 padata。当前 MS-
 
 S4U2Proxy 使用标准的 Kerberos TGS-REQ / TGS-REP 消息，但请求中还要携带能够证明用户身份的证据票据。前端服务使用自己的 TGT 证明服务身份，并在 TGS-REQ 中提供以下信息：
 
-| 请求字段 | 作用 |
-| --- | --- |
-| `additional-tickets` | 携带用户面向前端服务自身的证据票据。 |
-| `CNAME-IN-ADDL-TKT` | 指示 KDC 从附加票据中取得被代表用户的客户端身份。 |
-| `sname` / Realm | 指定要访问的后端服务 SPN 及其领域。 |
-| `PA-PAC-OPTIONS` | 使用 RBCD 时携带资源型委派标志，使 KDC 进入资源端授权路径。 |
+| 请求元素 | 所在结构 | 作用 |
+| --- | --- | --- |
+| `additional-tickets` | `KDC-REQ-BODY` | 携带用户面向前端服务自身的证据票据。 |
+| `CNAME-IN-ADDL-TKT` | `KDCOptions` | 指示 KDC 从附加票据中取得被代表用户的客户端身份。 |
+| `sname` / Realm | `KDC-REQ-BODY` | 指定要访问的后端服务 SPN 及其领域。 |
+| `PA-PAC-OPTIONS` | `padata` | 使用 RBCD 时携带资源型委派标志，使 KDC 进入资源端授权路径。 |
 
 KDC 验证前端服务 TGT 和证据票据后，依据适用委派策略检查前端主体是否可以代表该用户访问目标服务。传统 KCD 检查前端账户的 `msDS-AllowedToDelegateTo` 目标 SPN 列表；RBCD 则检查后端资源账户的 `msDS-AllowedToActOnBehalfOfOtherIdentity` 安全描述符。无论采用哪种策略，证据票据的可转发性和用户的禁止委派状态仍然有效。
 
