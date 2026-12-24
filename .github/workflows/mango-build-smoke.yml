@@ -111,7 +111,9 @@ jobs:
           docker cp labs/htb-mango/tests/jjs-read-root.js mango-smoke:/tmp/mango-jjs-read-root.js
           expected_root_flag="$(cat labs/htb-mango/flags/root.txt)"
           timeout 30s docker exec mango-smoke runuser -u admin -- jjs -scripting /tmp/mango-jjs-read-root.js | grep -Fqx "rootflag=$expected_root_flag"
-          docker exec mango-smoke bash -lc 'printf "%s\n" "t9KcS3>!0B#2" | runuser -u mango -- su - admin -c "id -u" | grep -qx 4000000000'
+          docker cp labs/htb-mango/tests/su-pivot.sh mango-smoke:/tmp/su-pivot.sh
+          docker exec mango-smoke bash /tmp/su-pivot.sh
+          docker exec mango-smoke rm -f /tmp/su-pivot.sh
           docker exec mango-smoke rm -f /tmp/mango-jjs-read-root.js
           test "$(docker exec mango-smoke stat -c '%a' /home/admin/user.txt)" = "400"
           test "$(docker exec mango-smoke stat -c '%a' /root/root.txt)" = "400"

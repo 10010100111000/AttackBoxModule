@@ -20,6 +20,7 @@ RUN apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire
       libssl1.1 \
       libsasl2-2 \
       curl \
+      util-linux \
       ca-certificates \
       openssl \
  && curl -fsSL --connect-timeout 15 --max-time 120 https://getcomposer.org/download/2.2.24/composer.phar -o /usr/local/bin/composer \
