@@ -100,6 +100,16 @@ jobs:
             echo "Encoded question-mark handler mapping remained active after the fixed config." >&2
             exit 1
           fi
+          echo 'Checking normal supplier stock proxy after the safe rewrite'
+          safe_stock_response="$(curl --fail --silent --show-error "$BASE_URL/supplier-stock/NS-DOCK-08")"
+          printf '%s' "$safe_stock_response" | grep -Fq '"sku":"NS-DOCK-08"'
+          docker exec web-injection-teaching-lab-ci rm -f /tmp/web-injection-proxy-smuggled
+          safe_proxy_status="$(curl --path-as-is --silent --show-error --output /dev/null --write-out '%{http_code}' "$BASE_URL/supplier-stock/NS-DOCK-08%20HTTP/1.1%0d%0aHost:%20localhost%0d%0a%0d%0aGET%20/internal/warehouse-audit" || true)"
+          sleep 1
+          if docker exec web-injection-teaching-lab-ci test -s /tmp/web-injection-proxy-smuggled; then
+            echo "Safe supplier stock proxy still allowed a smuggled backend request (HTTP $safe_proxy_status)." >&2
+            exit 1
+          fi
 
       - name: Show container logs on failure
         if: failure()

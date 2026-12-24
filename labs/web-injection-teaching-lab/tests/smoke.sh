@@ -19,6 +19,15 @@ echo 'Checking product detail'
 response="$(curl --fail --silent --show-error "$BASE_URL/product.php?id=1")"
 printf '%s' "$response" | grep -Fq 'USB-C Docking Station'
 
+echo 'Checking normal supplier stock reverse proxy'
+stock_response="$(curl --fail --silent --show-error "$BASE_URL/supplier-stock/NS-DOCK-08")"
+printf '%s' "$stock_response" | grep -Fq '"sku":"NS-DOCK-08"'
+printf '%s' "$stock_response" | grep -Fq '"available":17'
+
+echo 'Checking internal warehouse audit is not exposed on the public vhost'
+audit_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$BASE_URL/internal/warehouse-audit")"
+test "$audit_status" = "404"
+
 echo 'Checking normal catalog media rewrite'
 media_response="$(curl --fail --silent --show-error "$BASE_URL/catalog-media/assets/product-placeholder.svg")"
 printf '%s' "$media_response" | grep -Fq '<svg'
@@ -218,6 +227,14 @@ XML
             --data-urlencode 'renderer_type=application/x-httpd-php' \
             "$BASE_URL/cgi-bin/supplier-label-preview.cgi")"
         printf '%s' "$php_handler_response" | grep -Fq 'APACHE_HANDLER'
+
+        echo 'Checking Apache CVE-2023-25690 mod_rewrite and mod_proxy request splitting'
+        docker exec "$CONTAINER_NAME" rm -f /tmp/web-injection-proxy-smuggled
+        proxy_smuggle_status="$(curl --path-as-is --silent --show-error --output "$INJECTION_BODY" --write-out '%{http_code}' \
+            "$BASE_URL/supplier-stock/NS-DOCK-08%20HTTP/1.1%0d%0aHost:%20localhost%0d%0a%0d%0aGET%20/internal/warehouse-audit")"
+        test "$proxy_smuggle_status" = "200"
+        sleep 1
+        docker exec "$CONTAINER_NAME" test -s /tmp/web-injection-proxy-smuggled
 
         echo 'Checking fixed supplier preview backend does not preserve arbitrary handler metadata'
         safe_handler_response="$(curl --location --fail --silent --show-error --get \

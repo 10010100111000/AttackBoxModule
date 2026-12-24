@@ -27,6 +27,7 @@ lab_render_header($product['name']);
         <div class="product-actions mt-4">
             <a class="btn btn-primary" href="/coupon.php">Apply a promotion</a>
             <a class="btn btn-outline-secondary" href="/">Back to products</a>
+            <a class="btn btn-outline-secondary" href="/supplier-stock/<?= rawurlencode($product['sku']) ?>">Check supplier availability</a>
         </div>
         <div class="border-top mt-4 pt-3 text-secondary small">
             Product images are resized automatically when a catalog editor uploads a replacement.

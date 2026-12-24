@@ -16,7 +16,7 @@ RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends imagemagick curl unzip; \
     rm -rf /var/lib/apt/lists/*; \
-    a2enmod rewrite headers cgi status; \
+    a2enmod rewrite headers cgi status proxy proxy_http; \
     apache2 -v; \
     dpkg-query -W -f='${binary:Package}=${Version}\n' apache2-bin apache2-data apache2-utils; \
     APACHE_BIN_VERSION="$(dpkg-query -W -f='${Version}' apache2-bin)"; \
@@ -35,6 +35,7 @@ RUN set -eux; \
 COPY app/ /var/www/html/app/
 COPY public/ /var/www/html/public/
 COPY cgi-bin/ /usr/lib/cgi-bin/
+COPY internal-backend/ /opt/web-injection-lab/internal-backend/
 COPY seed/ /opt/web-injection-lab/seed/
 COPY scripts/entrypoint.sh /usr/local/bin/web-injection-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/web-injection-healthcheck
@@ -54,6 +55,9 @@ RUN set -eux; \
     chmod 0755 /usr/lib/cgi-bin/supplier-label-preview.cgi \
       /usr/lib/cgi-bin/supplier-label-preview-safe.cgi; \
     apache2ctl -M 2>/dev/null | grep -q 'cgi_module'; \
+    apache2ctl -M 2>/dev/null | grep -q 'proxy_module'; \
+    apache2ctl -M 2>/dev/null | grep -q 'proxy_http_module'; \
+    php -l /opt/web-injection-lab/internal-backend/router.php; \
     find /var/www/html/app /var/www/html/public -type f -name '*.php' -print0 \
       | xargs -0 -n1 php -l; \
     apache2ctl -t
