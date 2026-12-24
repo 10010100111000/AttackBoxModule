@@ -18,6 +18,8 @@ if [ -n "${CONTAINER_NAME:-}" ]; then
     docker exec "$CONTAINER_NAME" php /opt/web-injection-lab/tests/database-privileges.php
     legacy_app_user_count="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse "SELECT COUNT(*) FROM mysql.user WHERE User = 'northstar_app' AND Host = '127.0.0.1'")"
     test "$legacy_app_user_count" = "0"
+    echo 'Checking single-row catalog transactions and stale-edit conflicts'
+    docker exec "$CONTAINER_NAME" php /opt/web-injection-lab/tests/catalog-transaction.php
 fi
 
 echo 'Checking product catalog'
@@ -345,12 +347,33 @@ XML
     test "$upload_status" = "302"
     curl --fail --silent --show-error "$BASE_URL/uploads/thumbs/7-smoke.png" --output /dev/null
 
+    echo 'Checking uploaded files are rolled back when the catalog INSERT fails'
+    rollback_status="$(curl --silent --show-error --output "$INJECTION_BODY" --write-out '%{http_code}' \
+        --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
+        --form 'name=Rollback Smoke Product' \
+        --form 'sku=NS-DOCK-08' \
+        --form 'category=Accessories' \
+        --form 'price=1.00' \
+        --form 'description=This duplicate SKU must not persist.' \
+        --form 'expected_version=0' \
+        --form "image=@${SMOKE_IMAGE};filename=rollback-test.png" \
+        "$BASE_URL/admin/product-edit.php")"
+    test "$rollback_status" = "200"
+    grep -Fq 'The catalog could not be saved.' "$INJECTION_BODY"
+    docker exec "$CONTAINER_NAME" test ! -e /var/lib/web-injection-lab/uploads/source/8-rollback-test.png
+    docker exec "$CONTAINER_NAME" test ! -e /var/www/html/public/uploads/previews/8-rollback-test.png
+    docker exec "$CONTAINER_NAME" test ! -e /var/www/html/public/uploads/previews/8-supplier-label.preview
+    docker exec "$CONTAINER_NAME" test ! -e /var/www/html/public/uploads/thumbs/8-rollback-test.png
+    rollback_product_count="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT COUNT(*) FROM northstar.products WHERE id = 8')"
+    test "$rollback_product_count" = "0"
+
     if [ -n "${HANDLER_IMAGE:-}" ]; then
         echo 'Checking the original image preview business path'
         handler_upload_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
             --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
             --form 'name=Portable NVMe Enclosure' \
             --form 'sku=NS-SSD-14' \
+            --form 'expected_version=1' \
             --form 'category=Storage' \
             --form 'price=42.50' \
             --form 'description=Original product image preview regression' \
@@ -378,6 +401,7 @@ XML
             --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
             --form 'name=Managed 8-Port Switch' \
             --form 'sku=NS-NET-08' \
+            --form 'expected_version=1' \
             --form 'category=Networking' \
             --form 'price=119.00' \
             --form 'description=Supplier label preview handler regression' \
@@ -439,6 +463,7 @@ XML
             --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
             --form 'name=USB-C Docking Station' \
             --form 'sku=NS-DOCK-08' \
+            --form 'expected_version=1' \
             --form 'category=Accessories' \
             --form 'price=89.00' \
             --form 'description=Image processing security regression test' \

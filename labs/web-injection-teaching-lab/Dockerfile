@@ -69,6 +69,7 @@ COPY config/php.ini /usr/local/etc/php/conf.d/99-web-injection-lab.ini
 COPY config/99-web-injection-lab.cnf /etc/mysql/mariadb.conf.d/99-web-injection-lab.cnf
 COPY database/ /opt/web-injection-lab/database/
 COPY tests/database-privileges.php /opt/web-injection-lab/tests/database-privileges.php
+COPY tests/catalog-transaction.php /opt/web-injection-lab/tests/catalog-transaction.php
 COPY composer.json /var/www/html/composer.json
 RUN set -eux; \
     cd /var/www/html; \
@@ -105,6 +106,7 @@ RUN set -eux; \
     apache2ctl -M 2>/dev/null | grep -q 'alias_module'; \
     php -l /usr/local/bin/web-injection-seed-products; \
     php -l /opt/web-injection-lab/tests/database-privileges.php; \
+    php -l /opt/web-injection-lab/tests/catalog-transaction.php; \
     find /var/www/html/internal-backend -type f -name '*.php' -print0 | xargs -0 -n1 php -l; \
     find /var/www/html/app /var/www/html/public -type f -name '*.php' -print0 \
       | xargs -0 -n1 php -l; \

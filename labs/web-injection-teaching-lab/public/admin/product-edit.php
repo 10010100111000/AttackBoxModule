@@ -34,10 +34,15 @@ if ($product === null) {
     ];
 }
 
+$isNewProduct = ((int) $product['id'] === 0);
+$expectedVersion = (int) ($product['row_version'] ?? 0);
 $error = '';
 $notice = '';
+$fileJournal = [];
+$fileJournalDirectory = LAB_UPLOAD_DIR . '/.rollback-' . bin2hex(random_bytes(8));
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $expectedVersion = isset($_POST['expected_version']) ? (int) $_POST['expected_version'] : 0;
     $product['name'] = isset($_POST['name']) && is_string($_POST['name']) ? trim($_POST['name']) : '';
     $product['sku'] = isset($_POST['sku']) && is_string($_POST['sku']) ? trim($_POST['sku']) : '';
     $product['category'] = isset($_POST['category']) && is_string($_POST['category']) ? trim($_POST['category']) : 'Accessories';
@@ -76,8 +81,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $legacyPreviewName = (int) $product['id'] . '-supplier-label.preview';
                     $legacyPreviewPath = PUBLIC_ROOT . '/uploads/previews/' . $legacyPreviewName;
                     $thumbnailPath = PUBLIC_ROOT . '/uploads/thumbs/' . $storedName;
+                    $journaled = true;
+                    foreach ([$sourcePath, $previewPath, $legacyPreviewPath, $thumbnailPath] as $assetPath) {
+                        if (!lab_journal_file_change($assetPath, $fileJournal, $fileJournalDirectory)) {
+                            $journaled = false;
+                            break;
+                        }
+                    }
 
-                    if (!move_uploaded_file($temporaryPath, $sourcePath)) {
+                    if (!$journaled) {
+                        $error = 'The existing product image could not be protected for replacement.';
+                    } elseif (!move_uploaded_file($temporaryPath, $sourcePath)) {
                         $error = 'The uploaded image could not be stored.';
                     } elseif (!copy($sourcePath, $previewPath) || !copy($sourcePath, $legacyPreviewPath)) {
                         $error = 'The original image preview could not be stored.';
@@ -111,22 +125,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
-        if ($error === '') {
-            $updated = false;
-            foreach ($products as $index => $item) {
-                if ((int) $item['id'] === (int) $product['id']) {
-                    $products[$index] = $product;
-                    $updated = true;
-                    break;
-                }
-            }
-            if (!$updated) {
-                $products[] = $product;
-            }
+        if ($error !== '' && $fileJournal) {
+            lab_rollback_file_changes($fileJournal);
+            $fileJournal = [];
+        }
 
-            if (!lab_save_products($products)) {
-                $error = 'The catalog could not be saved.';
+        if ($error === '') {
+            $saveResult = lab_save_product($product, $isNewProduct, $expectedVersion);
+            if ($saveResult !== 'saved') {
+                lab_rollback_file_changes($fileJournal);
+                $fileJournal = [];
+                if ($saveResult === 'conflict') {
+                    $error = 'This product changed after you opened the form. Reload it and apply your changes again.';
+                } else {
+                    $error = 'The catalog could not be saved.';
+                }
             } else {
+                lab_commit_file_changes($fileJournal);
                 header('Location: /admin/products.php');
                 exit;
             }
@@ -143,6 +158,7 @@ lab_render_header($id > 0 ? 'Edit Product' : 'Add Product');
                 <?php if ($error !== ''): ?><div class="alert alert-danger"><?= lab_e($error) ?></div><?php endif; ?>
                 <?php if ($notice !== ''): ?><div class="alert alert-success"><?= lab_e($notice) ?></div><?php endif; ?>
                 <form method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="expected_version" value="<?= (int) $expectedVersion ?>">
                     <div class="row g-3">
                         <div class="col-md-8">
                             <label class="form-label" for="name">Product name</label>
