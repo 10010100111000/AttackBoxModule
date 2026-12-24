@@ -549,7 +549,7 @@
         "area": "intended Root exploitation",
         "original_evidence": "CVE-2025-60787 abuses image_file_name after bypassing browser-side validation; MotionEye and Motion run as root, allowing a root shell and root.txt read.",
         "implementation": "MotionEye 0.43.1b4, Motion 4.7.1, labs/cctv/tests/motioneye-cve-smoke.py",
-        "verification": "The external motionEye API test sets image_file_name to execute a read of /root/root.txt into a proof file. The runner verifies that the file is root-owned, reads it over mark SSH, and compares its contents with the Root Flag Manifest. The test is implemented but has not run in the gated player-chain E2E.",
+        "verification": "The external motionEye API test injects a command that reads /root/root.txt into a proof file and explicitly sets mode 0644. The player-side SSH check requires root ownership and mode 0644 before reading the file, then compares its contents with the Root Flag Manifest. Runtime execution remains pending the G3.5 gate.",
         "result": "EXACT_ROOT_FLAG_CHECK_IMPLEMENTED_NOT_YET_EXECUTED: runtime exploit and exact comparison remain to be verified."
       },
       {
@@ -573,7 +573,7 @@
       "Run the external motionEye test in the authorized player-chain validation and verify the exact /root/root.txt value against the Root Flag Manifest.",
       "Execute the pre-SQLi Events UI/API visibility checks and the character-by-character boolean SQLi Web Flag extraction; confirm the recovered value exactly matches the Web Flag Manifest."
     ],
-    "gate_note": "The exact Root Flag retrieval and Manifest comparison are implemented in the external motionEye player test and pass the static content contract. Runtime execution remains gated by G3.5. The candidate Docker build and health workflow and vendor archive workflow are manual-only; the lightweight content contract remains automatic on relevant pushes. CCTV acceptance focuses on the vulnerable machine, service behavior and player attack chain; mobile layout and product-style visual review are out of scope.",
+    "gate_note": "Static review only. No Docker build, vendor workflow, or player-chain E2E was run. The root proof file has an explicit readable mode so its verification does not depend on the Motion process umask.",
     "build_validation": {
       "workflow": "CCTV build and normal-service smoke",
       "run_number": 171,
@@ -602,8 +602,8 @@
       },
       "motioneye_root_flag_retrieval": {
         "test": "labs/cctv/tests/motioneye-cve-smoke.py",
-        "proof": "The external motionEye API exploit writes /root/root.txt to a proof file via the vulnerable image_file_name path; the runner checks root ownership, reads the contents over mark SSH, and compares the exact value with the Root Flag Manifest.",
-        "implementation_status": "CODED_AND_STATIC_CONTRACT_PASSED",
+        "proof": "The external motionEye API exploit writes /root/root.txt to a proof file via the vulnerable image_file_name path, explicitly chmods the file to 0644, and the runner verifies UID 0 and mode 0644 before reading it over mark SSH and comparing the exact value with the Root Flag Manifest.",
+        "implementation_status": "CODED: explicit root-owned 0644 proof file and exact Manifest comparison; static contract pending.",
         "runtime_status": "NOT_RUN: G3.5-gated player-chain E2E."
       },
       "sql_injection_web_flag_extraction": {
