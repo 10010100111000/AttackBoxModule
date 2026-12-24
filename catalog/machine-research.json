@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-12-23",
+  "updated_on": "2026-12-25",
   "purpose": "Curated source-machine candidates and main-Lab identity links. Do not duplicate current Lab verification or image publication state here.",
   "policy": {
     "source_priority": [
@@ -73,10 +73,11 @@
         "unknown": 1
       },
       "by_status": {
-        "candidate_recorded": 66,
+        "candidate_recorded": 65,
         "merged_main_ghcr_published": 82,
         "existing_lab": 1,
-        "e2e_passed_pending_merge": 0
+        "e2e_passed_pending_merge": 0,
+        "implementation_in_progress": 1
       }
     },
     "offsec_pg_linux": {
@@ -108,8 +109,8 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": null,
-    "note": "No Lab is currently active and no next candidate is preselected. Select one source machine at a time when requested; candidate discovery remains frozen."
+    "recommended_next": "twomillion",
+    "note": "TwoMillion is the active single-machine implementation on feat/htb-twomillion. Do not start another Lab until this one is completed or explicitly paused."
   },
   "inventories": {
     "htb_linux": [

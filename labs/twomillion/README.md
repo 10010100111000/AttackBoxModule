@@ -40,3 +40,7 @@ docker run --rm -d --name twomillion-dev -p 127.0.0.1:18080:80 -p 127.0.0.1:1002
 Add 127.0.0.1 2million.trytopwn.test to the player's hosts file, then open http://2million.trytopwn.test:18080/. The published Lab uses the allocated target address.
 
 Keep the vulnerable services on an isolated lab network; do not expose them to the public Internet.
+
+## Verification status
+
+The implementation branch contains the target runtime, reconstructed application, captured public pages, source lock, release manifest and application acceptance harness. Docker build, full player-path E2E, SSH/User and Root acceptance have not yet been run; the Lab remains in progress.
