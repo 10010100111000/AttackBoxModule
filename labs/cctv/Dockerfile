@@ -17,7 +17,6 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 COPY config/ /opt/cctv/config/
 COPY scripts/ /opt/cctv/scripts/
-COPY site/ /var/www/securevision/
 COPY flags/ /opt/cctv/flags/
 
 RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
