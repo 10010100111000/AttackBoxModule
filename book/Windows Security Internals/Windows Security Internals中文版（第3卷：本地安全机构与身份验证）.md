@@ -3880,9 +3880,9 @@ Windows NT 最初引入了一项称为安全注意序列（Secure Attention Sequ
 
 前面介绍了 Windows 创建用户桌面的基本过程。现在进一步分析 `LsaLogonUser` API，了解它如何为 Winlogon 以及本地系统中的其他应用程序提供交互式身份验证服务。
 
-这个 API 看起来比较复杂。调用者除了指定登录类型，还必须提供 LSA 连接句柄、登录来源名称、身份验证包标识符，以及由该身份验证包定义的认证数据缓冲区和长度。身份验证包标识符通常通过 `LsaLookupAuthenticationPackage` 查询；认证数据并不固定为用户名和密码，例如 MSV1_0 与 Kerberos 使用不同的输入结构。调用者还可以提供可选的 `LocalGroups` 和 `TOKEN_SOURCE`。`LocalGroups` 用于向新令牌额外加入组 SID，不是读取用户原有组成员关系的参数；只要该参数非空，调用者就必须具有 `SeTcbPrivilege`。
+这个 API 看起来比较复杂。调用者除了指定登录类型，还必须提供 LSA 连接句柄、登录来源名称、身份验证包标识符，以及由该身份验证包定义的认证数据缓冲区和长度。身份验证包标识符通常通过 `LsaLookupAuthenticationPackage` 查询；认证数据并不固定为用户名和密码，例如 MSV1_0 与 Kerberos 使用不同的输入结构。调用者还可以提供可选的 `LocalGroups` 和 `TOKEN_SOURCE`。`LocalGroups` 用于向新令牌额外加入组 SID，不是读取用户原有组成员关系的参数；只要该参数非空，调用者就必须具有 `SeTcbPrivilege`。`TOKEN_SOURCE` 则记录发起登录请求的来源模块及其上下文信息，随后可通过 `GetTokenInformation(TokenSource)` 从令牌中查询；它不是身份验证包名称，也不决定用户身份。
 
-API 还会返回多个彼此独立的结果：身份验证包定义的 `ProfileBuffer` 及其长度、唯一标识登录会话的 `LogonId`、新建的用户令牌句柄、主令牌对应的进程配额，以及用于解释账户限制失败原因的 `SubStatus`。例如，外层返回 `STATUS_ACCOUNT_RESTRICTION` 时，`SubStatus` 可能进一步指出登录时间受限、工作站限制、密码过期或账户已禁用。不能把 `NTSTATUS` 与 `SubStatus` 当成同一个错误码：前者说明 API 调用是否成功，后者在特定账户限制失败时提供更具体的原因。返回的 `ProfileBuffer` 由 LSA 分配，调用者使用完毕后必须调用 `LsaFreeReturnBuffer` 释放；令牌句柄则使用 `CloseHandle` 关闭。参见 [Microsoft：LsaLogonUser](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-lsalogonuser)。
+API 还会返回多个彼此独立的结果：身份验证包定义的 `ProfileBuffer` 及其长度、唯一标识登录会话的 `LogonId`、新建的用户令牌句柄、主令牌对应的进程配额，以及用于解释账户限制失败原因的 `SubStatus`。例如，外层返回 `STATUS_ACCOUNT_RESTRICTION` 时，`SubStatus` 可能进一步指出登录时间受限、工作站限制、密码过期或账户已禁用。不能把 `NTSTATUS` 与 `SubStatus` 当成同一个错误码：前者说明 API 调用是否成功，后者在特定账户限制失败时提供更具体的原因。返回的 `ProfileBuffer` 内容由身份验证包决定，并通过 LSA 返回给调用者；调用者使用完毕后必须调用 `LsaFreeReturnBuffer` 释放；令牌句柄则使用 `CloseHandle` 关闭。参见 [Microsoft：LsaLogonUser](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-lsalogonuser)。
 
 API 使用*登录类型（Logon Type）*区分不同的身份验证场景。表 12-1 列出了应用程序最常使用的登录类型。
 
