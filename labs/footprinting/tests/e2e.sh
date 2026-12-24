@@ -189,7 +189,7 @@ fi
 echo "PASS IPMI: UDP/623 service and IPMI 2.0 identification"
 ipmi_ciphers_unauth="$(timeout 15s zipmi -H "$HOST" scan ciphers 2>&1)"
 printf '%s\n' "$ipmi_ciphers_unauth"
-if ! grep -Eq '^[[:space:]]*3:[[:space:]]*sha1/sha1-96/aes-cbc-128' <<<"$ipmi_ciphers_unauth" || ! grep -Eq '^[[:space:]]*6:[[:space:]]*md5/none/none' <<<"$ipmi_ciphers_unauth"; then
+if ! grep -Eq '^[[:space:]]*0:[[:space:]]*none/none/none' <<<"$ipmi_ciphers_unauth" || ! grep -Eq '^[[:space:]]*3:[[:space:]]*sha1/sha1-96/aes-cbc-128' <<<"$ipmi_ciphers_unauth" || ! grep -Eq '^[[:space:]]*6:[[:space:]]*md5/none/none' <<<"$ipmi_ciphers_unauth"; then
   printf 'Unauthenticated RMCP+ Cipher Suite enumeration failed:\n%s\n' "$ipmi_ciphers_unauth" >&2
   exit 1
 fi
@@ -199,7 +199,7 @@ if ! ipmi_ciphers="$(timeout 15s ipmitool -N 2 -R 0 -I lanplus -C 3 -H "$HOST" -
   exit 1
 fi
 printf '%s\n' "$ipmi_ciphers"
-if ! grep -Eq '^[[:space:]]*3[[:space:]]' <<<"$ipmi_ciphers" || ! grep -Eq '^[[:space:]]*6[[:space:]]' <<<"$ipmi_ciphers"; then
+if ! grep -Eq '^[[:space:]]*0[[:space:]]' <<<"$ipmi_ciphers" || ! grep -Eq '^[[:space:]]*3[[:space:]]' <<<"$ipmi_ciphers" || ! grep -Eq '^[[:space:]]*6[[:space:]]' <<<"$ipmi_ciphers"; then
   printf 'Expected IPMI Cipher Suites 3 and 6 were not advertised:\n%s\n' "$ipmi_ciphers" >&2
   exit 1
 fi
@@ -219,11 +219,11 @@ import json
 import sys
 with open(sys.argv[1], encoding="utf-8") as stream:
     result = json.load(stream)
-if result.get("vulnerable") is not False:
-    print("IPMI cipher suite 0 unexpectedly grants unauthenticated management access.", file=sys.stderr)
+if result.get("vulnerable") is not True:
+    print("IPMI cipher suite 0 did not establish the intended unauthenticated management session.", file=sys.stderr)
     print(json.dumps(result, indent=2), file=sys.stderr)
     raise SystemExit(1)
-print("PASS IPMI: cipher suite 0 does not grant unauthenticated management access")
+print("PASS IPMI: cipher suite 0 establishes an unauthenticated management session")
 PY
 
 if ! timeout 30s zipmi --json -H "$HOST" -U admin scan rakp >"$tmp/ipmi-rakp.json" 2>"$tmp/ipmi-rakp.stderr"; then
