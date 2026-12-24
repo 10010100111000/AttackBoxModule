@@ -7,7 +7,10 @@ lab_render_header('Catalog Management');
 ?>
 <div class="d-flex justify-content-between align-items-center mb-3">
     <div class="text-secondary small"><?= count($products) ?> catalog items</div>
-    <a class="btn btn-primary" href="/admin/product-edit.php">Add product</a>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" href="/admin/email-preview.php">Preview email templates</a>
+        <a class="btn btn-primary" href="/admin/product-edit.php">Add product</a>
+    </div>
 </div>
 <div class="card">
     <div class="table-responsive">

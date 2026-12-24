@@ -54,6 +54,21 @@ if [ -n "${SMOKE_IMAGE:-}" ]; then
         --data 'username=manager&password=catalog-demo-74' "$BASE_URL/admin/login.php")"
     test "$login_status" = "302"
 
+    echo 'Checking the default Twig email template'
+    email_default="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" "$BASE_URL/admin/email-preview.php")"
+    printf '%s' "$email_default" | grep -Fq 'Hello Taylor Reed'
+
+    echo 'Checking editable Twig email preview and template evaluation'
+    email_preview="$(curl --fail --silent --show-error --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \\
+        --data-urlencode 'customer_name=CI Customer' \\
+        --data-urlencode 'order_reference=NS-CI-001' \\
+        --data-urlencode 'delivery_date=January 5, 2027' \\
+        --data-urlencode 'support_email=support@northstar.example' \\
+        --data-urlencode 'template_source=Hello {{ customer_name }}. Order {{ order_reference }}. Calculation: {{ 7 * 7 }}' \\
+        "$BASE_URL/admin/email-preview.php")"
+    printf '%s' "$email_preview" | grep -Fq 'Hello CI Customer'
+    printf '%s' "$email_preview" | grep -Fq 'Calculation: 49'
+
     echo 'Checking normal product image upload and thumbnail generation'
     upload_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
         --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
