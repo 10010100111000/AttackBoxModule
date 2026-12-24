@@ -66,16 +66,20 @@ jobs:
           docker logs web-injection-teaching-lab-ci
           exit 1
 
-      - name: Prepare a real image fixture
+      - name: Prepare real image fixtures
         run: |
           set -euo pipefail
           docker exec web-injection-teaching-lab-ci convert -size 8x8 xc:white /tmp/lab-smoke.png
           docker cp web-injection-teaching-lab-ci:/tmp/lab-smoke.png /tmp/lab-smoke.png
+          docker exec web-injection-teaching-lab-ci convert -size 8x8 xc:white /tmp/lab-handler.gif
+          docker exec web-injection-teaching-lab-ci sh -c "printf '%s' '<?php echo strtoupper("apache")."_".strtoupper("handler"); ?>' >> /tmp/lab-handler.gif"
+          docker cp web-injection-teaching-lab-ci:/tmp/lab-handler.gif /tmp/lab-handler.gif
 
       - name: Verify normal PHP business paths and image processing
         env:
           BASE_URL: http://127.0.0.1:18080
           SMOKE_IMAGE: /tmp/lab-smoke.png
+          HANDLER_IMAGE: /tmp/lab-handler.gif
           CONTAINER_NAME: web-injection-teaching-lab-ci
         run: sh labs/web-injection-teaching-lab/tests/smoke.sh
 
@@ -91,6 +95,11 @@ jobs:
           curl --fail --silent --show-error "$BASE_URL/catalog-media/assets/product-placeholder.svg" | grep -Fq '<svg'
           blocked_status="$(curl --path-as-is --silent --show-error --output /dev/null --write-out '%{http_code}' "$BASE_URL/catalog-media//var/www/html/app/private-media/catalog-media-profile.json")"
           test "$blocked_status" = "404"
+          fixed_handler_response="$(curl --path-as-is --silent --show-error "$BASE_URL/uploads/previews/2-handler-test.gif%3fhandler.php")"
+          if printf '%s' "$fixed_handler_response" | grep -Fq 'APACHE_HANDLER'; then
+            echo "Encoded question-mark handler mapping remained active after the fixed config." >&2
+            exit 1
+          fi
 
       - name: Show container logs on failure
         if: failure()

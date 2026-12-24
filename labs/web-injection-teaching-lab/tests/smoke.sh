@@ -151,6 +151,35 @@ XML
     test "$upload_status" = "302"
     curl --fail --silent --show-error "$BASE_URL/uploads/thumbs/7-smoke.png" --output /dev/null
 
+    if [ -n "${HANDLER_IMAGE:-}" ]; then
+        echo 'Checking the original image preview business path'
+        handler_upload_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --cookie "$COOKIE_JAR" --cookie-jar "$COOKIE_JAR" \
+            --form 'name=Portable NVMe Enclosure' \
+            --form 'sku=NS-SSD-14' \
+            --form 'category=Storage' \
+            --form 'price=42.50' \
+            --form 'description=Original product image preview regression' \
+            --form "image=@${HANDLER_IMAGE};filename=handler-test.gif" \
+            "$BASE_URL/admin/product-edit.php?id=2")"
+        case "$handler_upload_status" in
+            200|302) ;;
+            *) echo "Unexpected original image upload status: $handler_upload_status" >&2; exit 1 ;;
+        esac
+        docker exec "$CONTAINER_NAME" test -f /var/www/html/public/uploads/previews/2-handler-test.gif
+
+        echo 'Checking original GIF is served as a static image'
+        static_preview="$(curl --fail --silent --show-error "$BASE_URL/uploads/previews/2-handler-test.gif")"
+        if printf '%s' "$static_preview" | grep -Fq 'APACHE_HANDLER'; then
+            echo 'Original preview executed PHP without a handler rewrite.' >&2
+            exit 1
+        fi
+
+        echo 'Checking encoded-question-mark handler confusion'
+        handler_response="$(curl --path-as-is --fail --silent --show-error "$BASE_URL/uploads/previews/2-handler-test.gif%3fhandler.php")"
+        printf '%s' "$handler_response" | grep -Fq 'APACHE_HANDLER'
+    fi
+
     if [ -n "${CONTAINER_NAME:-}" ]; then
         echo 'Checking isolated image-processing command-injection behavior'
         injection_status="$(curl --silent --show-error --output "$INJECTION_BODY" --write-out '%{http_code}' \

@@ -28,7 +28,8 @@ if ($product === null) {
         'category' => 'Accessories',
         'price' => '0.00',
         'description' => '',
-        'image' => '/catalog-media/assets/product-placeholder.svg'
+        'image' => '/catalog-media/assets/product-placeholder.svg',
+        'original_image' => ''
     ];
 }
 
@@ -70,11 +71,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     $storedName = (int) $product['id'] . '-' . $clientName;
                     $sourcePath = LAB_UPLOAD_DIR . '/source/' . $storedName;
+                    $previewPath = PUBLIC_ROOT . '/uploads/previews/' . $storedName;
                     $thumbnailPath = PUBLIC_ROOT . '/uploads/thumbs/' . $storedName;
 
                     if (!move_uploaded_file($temporaryPath, $sourcePath)) {
                         $error = 'The uploaded image could not be stored.';
+                    } elseif (!copy($sourcePath, $previewPath)) {
+                        $error = 'The original image preview could not be stored.';
                     } else {
+                        $product['original_image'] = '/uploads/previews/' . rawurlencode($storedName);
                         $profilePath = APP_ROOT . '/private-media/catalog-media-profile.json';
                         $mediaProfile = json_decode((string) @file_get_contents($profilePath), true);
                         $thumbnailGeometry = is_array($mediaProfile) && isset($mediaProfile['thumbnail_geometry'])
@@ -178,6 +183,9 @@ lab_render_header($id > 0 ? 'Edit Product' : 'Add Product');
             <div class="card-body">
                 <h3 class="card-title">Current image</h3>
                 <img class="w-100 rounded border" src="<?= lab_e($product['image']) ?>" alt="<?= lab_e($product['name']) ?>">
+                <?php if (!empty($product['original_image'])): ?>
+                    <p class="mt-3 mb-0"><a href="<?= lab_e($product['original_image']) ?>" target="_blank" rel="noopener">Open original upload preview</a></p>
+                <?php endif; ?>
             </div>
         </div>
     </div>
