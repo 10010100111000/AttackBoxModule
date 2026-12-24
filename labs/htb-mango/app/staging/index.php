@@ -13,9 +13,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // The original application passes request values directly to MongoDB.
         // Do not coerce arrays or remove query operators: this is the intended flaw.
-        // Match the original application: iterate the find() cursor rather than
-        // selecting a single document. When an operator matches both records,
-        // the final matching username becomes the authenticated session identity.
+        // The public writeup documents the original use of find() with raw POST
+        // values. The private PHP source is unavailable, so this reconstruction
+        // iterates the cursor and retains the last matching username.
         $matchedUsername = null;
         foreach ($client->mango->users->find($filter) as $account) {
             $matchedUsername = $account->username;
