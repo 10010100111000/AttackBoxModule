@@ -390,6 +390,15 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 - 测试结束后恢复所有库存种子数量，并验证六条记录均恢复，避免测试污染后续回归。
 - 库存种子依赖商品记录，因此由 `database/seed-inventory.sql` 在商品种子写入后执行；entrypoint 与 reset 流程保持相同顺序，健康检查也验证库存记录数。
 
+### 第六批：商品详情数字型 Blind SQL Injection
+
+**已实现并通过专属 Docker CI：**
+
+- 复用商品详情页 `/product.php` 的原有数字型 ID SQL 查询，不新增演示页面或数据库表。
+- Boolean-based Blind：`id=1 AND 1=1` 与 `id=1 AND 1=2` 分别产生 HTTP 200 / 404，测试只观察状态与页面是否存在，不直接读取注入表达式结果。
+- Time-based Blind：数字型查询条件中使用 MariaDB `SLEEP(1)`，Smoke Test 验证响应延迟超过阈值。
+- 这组测试与商品详情已有的 UNION 注入并存，分别覆盖数字型上下文的结果集注入与盲注观测。
+
 ### 第五批：销售报表 Error-based SQL Injection
 
 **已实现并通过专属 Docker CI：**
@@ -496,4 +505,4 @@ SQL 研究必须继续固定 MariaDB 版本、PDO/MySQLi 调用方式、错误�
 
 ---
 
-本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Blind SQLi、支持工单 Second-order SQLi、库存 UPDATE 和报表 Error-based SQLi 均已实现并通过专属 Docker CI。2026-12-24 当前 SQL 实现代码提交为 `5a956f4`；Docker CI push run `51526354264` 与 PR run `51526361805` 均通过，Workflow Lint run `51526361810` 通过。Build and publish lab images run `51526361764` 已完成：镜像 Build 与容器启动/健康检查通过；PR 事件下 Registry 登录、Publish built image 与 release metadata 步骤被跳过，因此不代表已推送公开镜像。PR #403 仍为 draft/open，尚未合并。下一步研究其他查询上下文的盲注覆盖，并保持 Stacked Queries 暂不实现。
+本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE 和商品详情数字型 Boolean/Time-based Blind SQLi 均已实现并通过专属 Docker CI。2026-12-24 当前代码提交为 `76494a1`；Docker CI push run `51527375508` 与 PR run `51527381845` 均通过，Workflow Lint run `51527381838` 通过。Build and publish lab images run `51527381793` 当时仍在执行；需确认其最终 Build 与容器健康检查结果。PR #403 仍为 draft/open，尚未合并。下一步研究其他真实业务查询上下文，并保持 Stacked Queries 暂不实现。
