@@ -82,12 +82,21 @@ try {
         (int) $originalThree['row_version'],
         $committedJournal['operation_id']
     );
-    if ($commitResult !== 'saved' || !lab_finalize_file_operation($committedJournal['operation_id'])) {
-        throw new RuntimeException('Committed catalog file operation did not finalize.');
+    if ($commitResult !== 'saved') {
+        throw new RuntimeException('Committed catalog file operation did not save.');
+    }
+    $committedState = $writer->prepare(
+        'SELECT state FROM catalog_file_operations WHERE operation_id = :operation_id'
+    );
+    $committedState->execute([':operation_id' => $committedJournal['operation_id']]);
+    if ($committedState->fetchColumn() !== 'committed') {
+        throw new RuntimeException('The file journal was not committed atomically with the product row.');
     }
     if (file_get_contents($committedPath) !== $committedReplacement) {
-        throw new RuntimeException('Committed file operation was incorrectly rolled back.');
+        throw new RuntimeException('Committed file replacement was not present before restart.');
     }
+    file_put_contents(LAB_DATA_DIR . '/catalog-recovery-committed-expected.txt', $committedReplacement . PHP_EOL);
+    file_put_contents(LAB_DATA_DIR . '/catalog-recovery-committed-operation.txt', $committedJournal['operation_id'] . PHP_EOL);
 } finally {
     $restore = $writer->prepare(
         'UPDATE products SET name = :name, row_version = :row_version WHERE id = :id'
@@ -127,4 +136,16 @@ file_put_contents($pendingSource, $pendingReplacement);
 file_put_contents($pendingNewFile, 'new-file-from-interrupted-operation');
 file_put_contents(LAB_DATA_DIR . '/catalog-recovery-expected.txt', $pendingOriginal . PHP_EOL);
 
-echo "Catalog sequence, row transaction, committed cleanup, and crash-recovery preparation checks passed.\n";
+// An operation directory without a database row represents interruption before journal INSERT.
+$orphanOperationId = bin2hex(random_bytes(16));
+$orphanDirectory = LAB_UPLOAD_DIR . '/.transactions/' . $orphanOperationId;
+if (!is_dir(dirname($orphanDirectory)) && !mkdir(dirname($orphanDirectory), 0700, true) && !is_dir(dirname($orphanDirectory))) {
+    throw new RuntimeException('Unable to create orphan journal test root.');
+}
+if (!mkdir($orphanDirectory, 0700)) {
+    throw new RuntimeException('Unable to create orphan journal test directory.');
+}
+file_put_contents($orphanDirectory . '/orphan.bak', 'orphan-backup');
+file_put_contents(LAB_DATA_DIR . '/catalog-recovery-orphan-operation.txt', $orphanOperationId . PHP_EOL);
+
+echo "Catalog sequence, row transaction, committed journal, and crash-recovery preparation checks passed.\n";

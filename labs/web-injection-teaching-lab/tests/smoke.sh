@@ -34,9 +34,20 @@ if [ -n "${CONTAINER_NAME:-}" ]; then
     test "$recovery_ready" = true
     docker exec "$CONTAINER_NAME" sh -ec 'test "$(cat /var/lib/web-injection-lab/uploads/source/catalog-recovery-pending.bin)" = "$(cat /var/lib/web-injection-lab/catalog-recovery-expected.txt)"'
     docker exec "$CONTAINER_NAME" test ! -e /var/www/html/public/uploads/previews/catalog-recovery-pending.preview
+    docker exec "$CONTAINER_NAME" sh -ec 'test "$(cat /var/lib/web-injection-lab/uploads/source/catalog-recovery-committed.bin)" = "$(cat /var/lib/web-injection-lab/catalog-recovery-committed-expected.txt)"'
+    COMMITTED_OPERATION_ID="$(docker exec "$CONTAINER_NAME" cat /var/lib/web-injection-lab/catalog-recovery-committed-operation.txt)"
+    docker exec "$CONTAINER_NAME" test ! -d "/var/lib/web-injection-lab/uploads/.transactions/$COMMITTED_OPERATION_ID"
+    ORPHAN_OPERATION_ID="$(docker exec "$CONTAINER_NAME" cat /var/lib/web-injection-lab/catalog-recovery-orphan-operation.txt)"
+    docker exec "$CONTAINER_NAME" test ! -d "/var/lib/web-injection-lab/uploads/.transactions/$ORPHAN_OPERATION_ID"
     pending_journal_count="$(docker exec "$CONTAINER_NAME" mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse 'SELECT COUNT(*) FROM northstar.catalog_file_operations')"
     test "$pending_journal_count" = "0"
-    docker exec "$CONTAINER_NAME" rm -f /var/lib/web-injection-lab/uploads/source/catalog-recovery-pending.bin /var/lib/web-injection-lab/catalog-recovery-expected.txt
+    docker exec "$CONTAINER_NAME" rm -f \
+        /var/lib/web-injection-lab/uploads/source/catalog-recovery-pending.bin \
+        /var/lib/web-injection-lab/uploads/source/catalog-recovery-committed.bin \
+        /var/lib/web-injection-lab/catalog-recovery-expected.txt \
+        /var/lib/web-injection-lab/catalog-recovery-committed-expected.txt \
+        /var/lib/web-injection-lab/catalog-recovery-committed-operation.txt \
+        /var/lib/web-injection-lab/catalog-recovery-orphan-operation.txt
 fi
 
 echo 'Checking product catalog'

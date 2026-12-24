@@ -172,10 +172,10 @@ function lab_prepare_file_operation(int $productId, array $paths): ?array
     $directory = lab_catalog_operation_directory($operationId);
 
     try {
-        if (!is_dir($root) && !mkdir($root, 0700, true) && !is_dir($root)) {
-            throw new RuntimeException('Unable to create catalog transaction directory.');
+        if (is_link($root) || (!is_dir($root) && !mkdir($root, 0700, true) && !is_dir($root))) {
+            throw new RuntimeException('Unable to create a safe catalog transaction directory.');
         }
-        if (!mkdir($directory, 0700)) {
+        if (is_link($directory) || !mkdir($directory, 0700)) {
             throw new RuntimeException('Unable to create catalog operation backup directory.');
         }
 
@@ -309,6 +309,9 @@ function lab_catalog_restore_manifest(string $operationId, array $changes): bool
 function lab_catalog_cleanup_operation_directory(string $operationId): bool
 {
     $directory = lab_catalog_operation_directory($operationId);
+    if (is_link($directory)) {
+        return false;
+    }
     if (!is_dir($directory)) {
         return true;
     }
@@ -395,6 +398,9 @@ function lab_recover_catalog_file_operations(): void
 
     $known = array_fill_keys(array_map('strval', $operationIds), true);
     $root = LAB_UPLOAD_DIR . '/.transactions';
+    if (is_link($root)) {
+        throw new RuntimeException('Catalog transaction root must not be a symbolic link.');
+    }
     if (is_dir($root)) {
         foreach (scandir($root) ?: [] as $entry) {
             if ($entry === '.' || $entry === '..' || !preg_match('/^[a-f0-9]{32}$/D', $entry)) {
