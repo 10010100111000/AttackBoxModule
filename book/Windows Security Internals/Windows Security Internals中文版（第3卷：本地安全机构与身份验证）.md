@@ -7677,9 +7677,9 @@ Remote Credential Guard 使用 Kerberos 将凭据保留在发起连接的客户�
 Remote Credential Guard 有严格的适用条件：
 
 - 客户端和目标主机必须使用 Kerberos 完成身份验证；不允许回退到 NTLM。
-- 目标主机必须加入 Active Directory 域，并允许将不可导出的凭据委派给客户端设备。
-- 该功能只适用于 RDP 直连，不支持通过 Remote Desktop Gateway 或 Connection Broker 建立的连接。
-- 客户端必须能够联系 KDC，并且目标服务及其 SPN 必须能够正常使用 Kerberos。
+- 目标主机必须允许 RDP 访问，并启用“Remote host allows delegation of nonexportable credentials”策略。
+- 客户端必须使用 Kerberos 连接目标主机；若无法联系域控制器，RDP 可能尝试回退到 NTLM，但 Remote Credential Guard 不允许 NTLM 回退。
+- 该功能只适用于 RDP 直连，不支持通过 Remote Desktop Gateway 或 Remote Desktop Connection Broker 建立的连接；目标服务及其 SPN 必须能够正常使用 Kerberos。
 
 可以使用以下命令为单次远程桌面连接启用 Remote Credential Guard。若目标服务器承载 Remote Desktop Session Host（RDS Host）角色，Microsoft 还要求连接用户是该远程主机的管理员；普通远程桌面主机则按常规 RDP 用户权限控制：
 
