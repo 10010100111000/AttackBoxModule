@@ -5302,11 +5302,13 @@ LUID
 
 最后的变化出现在AUTHENTICATE令牌中。虽然LocalCall标志仍然存在❹，但LM响应和NT响应字段现在完全为空❺。这明确表明认证过程已经改变。如果我们检查最终令牌对象的登录会话，会发现它是一个交互式会话，而不是网络会话❻。原因是LSA已将调用者的令牌副本返回给服务器，正如通过比较登录ID与有效令牌中的认证ID所看到的那样❼。
 
-让我们更仔细地看看LocalCall标志。它的值基于NEGOTIATE认证令牌中的域名和工作站名称。如果这些值指向本地机器，则启用本地回环认证。初始令牌中没有其他唯一标识符来触发该标志，并且不需要有正在进行的出站认证过程来选择该标志。此外，该标志未在NEGOTIATE令牌的标志中指定，因此它不是在客户端和服务器之间协商的。
+LocalCall 不是客户端在 NEGOTIATE flags 中直接提出的能力。当前 Windows 实现分为客户端和服务器两个判断阶段。在客户端侧，NTLM 提供程序先根据目标名称判断目标是否属于本机；在已观察的实现中，FQDN、计算机主机名、`localhost` 和本机 IP 都会参与这一判断。若目标被判定为本机、调用未使用 NULL Session，且没有提供显式用户名、域或密码等替代凭据，客户端会把本机工作站名与主域名写入 `NEGOTIATE_MESSAGE`。服务器端 `MSV1_0` 随后比较消息中的 `Workstation` 和 `DomainName` 是否与本机计算机名和主域名一致；匹配时才在 `CHALLENGE_MESSAGE` 中设置 `NTLMSSP_NEGOTIATE_LOCAL_CALL`，并把服务器上下文标识写入 `Reserved`。因此，LocalCall 是客户端目标名称分类与服务器端字段匹配共同形成的本机快速路径；`LocalCall` 位由服务器在 CHALLENGE 中设置，不是客户端在 NEGOTIATE 中协商的 flag。
 
 LocalCall 使用的是 `NEGOTIATE_MESSAGE` 中客户端提供的 `DomainName` 和 `Workstation`；不要把它们与 `CHALLENGE_MESSAGE.TargetInfo` 中由服务器返回的 `MsvAvNbComputerName`、`MsvAvNbDomainName` 混为一谈。EPA 又使用另一组字段：`MsvAvTargetName` 表示客户端声明的目标服务 SPN，`MsvAvChannelBindings` 承载 CBT。自 2026-11-10 的 NTLM 签名强化更新起，当 NTLMv2 协商完整性或保密性时，服务器的 TargetInfo 必须同时包含 `MsvAvNbComputerName` 和 `MsvAvNbDomainName`；缺少任一项会导致 `STATUS_LOGON_FAILURE`。客户端的 4021 事件可用于定位 Target Information 为 Not Found 的情况。参见 [Microsoft KB5135557](https://support.microsoft.com/en-us/servicing/os/windows/docs/2026/11/kb5135557-ntlm-signing-security-improvements) 与 [MS-NLMP：AV_PAIR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/83f5e789-660d-4781-8491-5f8c6641f75e)。
 
-在撰写本文时，微软未在*MS-NLMP*中记录LocalCall标志，大概是因为它不应在本地机器之外被支持。然而，如你所见，仅提供正确的NEGOTIATE令牌就会触发本地回环认证。记录此标志将有助于诊断可能因该标志在网络中出现而导致的认证失败。
+这条分类链有明确的实现边界。研究人员对 CVE-2025-33073 的分析发现，Windows SMB 客户端会先处理目标名称中可能存在的 marshalled target information，再执行本机目标判断；在受影响版本中，特殊目标信息可能使原本指向远端的名称在解包后被识别为本机名称，进而进入 LocalCall 路径。该问题属于 SMB 客户端目标名称处理缺陷，不是 NTLM 协议新增的 LocalCall 功能。微软于 2025 年 6 月 10 日发布了相应安全更新；不能把 LocalCall 握手本身当作跨主机认证功能，也不能依赖名称比较代替修补和 SMB signing。参见 [Synacktiv：CVE-2025-33073 技术分析](https://www.synacktiv.com/en/publications/ntlm-reflection-is-dead-long-live-ntlm-reflection-an-in-depth-analysis-of-cve-2025) 和 [Microsoft MSRC：CVE-2025-33073](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-33073)。
+
+微软没有在 *MS-NLMP* 中定义 `NTLMSSP_NEGOTIATE_LOCAL_CALL` 作为通用网络协商能力；它是 Windows 本地实现使用的标志。客户端提供的 `DomainName` 和 `Workstation` 只是服务器作出本地调用判断的输入，真正的本地路径还依赖客户端对目标名称的本机分类以及服务器端的字段匹配。若在普通远端认证抓包中看到 `LocalCall` 或非零 `Reserved`，应把它视为需要调查的实现行为，而不是普通 NTLM 握手的标准步骤。
 
 为什么LSA要实现本地回环认证？一个原因是网络认证会导致用户被重新认证，而某些本地服务（如SMB）允许本地交互用户访问文件共享，但不允许网络用户。因此，这种本地回环允许SMB服务器看到本地用户并授予访问权限。
 
@@ -5413,9 +5415,9 @@ SMB 服务器返回 CHALLENGE 令牌。攻击者将该令牌转发给客户端�
 
 最简单的一种 NTLM 中继方式，是将身份验证中继回受害者自己的计算机。例如在图 13-3 中，HTTP 客户端和 SMB 服务器可能运行在同一台 Windows 计算机上。如果该计算机同时充当客户端和服务器，那么被中继的凭据就可能在本机上被接受。
 
-为缓解这种攻击，Windows 会维护一张当前活动服务器质询表。如果 CHALLENGE 令牌中的质询值是由同一台计算机发出的，系统就会拒绝生成相应的 AUTHENTICATE 令牌。
+为缓解这种攻击，Windows 会维护本机活动服务器质询记录。客户端仍会依据收到的 `CHALLENGE` 生成并发送 `AUTHENTICATE`；当服务器端处理该响应时，NTLM/LSA 会检查其所依据的服务器质询是否仍对应本机为另一条入站连接发出的活动质询。如果匹配，服务器将其识别为反射或重放并拒绝该认证。拒绝发生在服务器验证阶段，不是客户端停止生成 `AUTHENTICATE`。微软对 MS08-068 本地认证失败的说明也描述了 LSA 在本机缓存中识别已发出质询对应的响应并将其作为重放拒绝的行为。
 
-两台不同计算机生成相同质询值的概率很低。由于服务器质询是随机生成的 8 字节值，这种情况通常很少发生。
+服务器质询是随机生成的 8 字节值。不同计算机偶然产生相同质询而触发误判的概率很低；这解释的是缓存检查的碰撞风险，不是反射防护的触发条件。反射防护针对的是本机确实发出过、仍处于活动记录中的质询。
 
 #### 签名与密封
 
@@ -5426,6 +5428,10 @@ NTLM SSPI 消息签名与 SMB 协议签名属于两个不同层次。前者由 N
 `ExportedSessionKey` 随后用于派生消息保护密钥。协商 Extended Session Security（ESS）时，客户端到服务器和服务器到客户端分别派生独立的 `ClientSigningKey`、`ServerSigningKey`、`ClientSealingKey` 和 `ServerSealingKey`。签名密钥通过 `SIGNKEY` 的方向性 magic constant 派生；密封密钥通过 `SEALKEY` 派生，并受协商的 40、56 或 128 位密钥强度标志影响。未协商 ESS 时，不会派生这组 ESS 专用签名密钥，也不使用上述 ESS 的 HMAC-MD5 截断校验公式；如果仍协商了 SIGN/SEAL，旧式签名结构会使用 CRC32、RandomPad、序列号及 RC4 状态。它与 ESS 的 HMAC-MD5 签名结构不同，不能混为一谈。参见 [Microsoft：Without Extended Session Security](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/0b1fb6a6-7224-4d5b-af35-fdd45c0791e5)。两端方向密钥不同，不能把它们简化成一个“会话密钥同时签名和加密”。参见 [Microsoft：SIGNKEY](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/524cdccb-563e-4793-92b0-7bc321fce096) 和 [SEALKEY](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/bf39181d-e95d-40d7-a740-ab4ec3dc363d)。
 
 *签名（Signing）*通过 SSPI 的 `MakeSignature` 生成每条消息的完整性签名，并由 `VerifySignature` 验证；*密封（Sealing）*通过 `EncryptMessage` 和 `DecryptMessage` 加密、解密消息。密封同时提供完整性，因此协商了 Confidentiality 时，消息会被密封并隐式签名。MIC 与消息签名的区别在于：MIC 保护认证握手中的三条协议消息；Signing 保护认证完成后的应用数据消息。
+
+**2026 年 NTLM 消息签名强化。** KB5135557 将 NTLM 签名分阶段部署：第一阶段自 2026 年 11 月 10 日开始，Windows 客户端默认在连接中提出真实的 `SIGN`；服务器暂时仍接受已签名和未签名的客户端。第二阶段计划于 2027 年 5 月开始，服务器默认要求 NTLM 签名。这里的 `NTLMSSP_NEGOTIATE_SIGN`（`0x00000010`）才会协商真实的 HMAC-MD5 消息签名并建立会话密钥；`NTLMSSP_NEGOTIATE_ALWAYS_SIGN`（`0x00008000`）只是兼容旧应用的占位签名，不提供密码学完整性。排查时应同时检查 `SIGN`、`KEY_EXCH`（`0x40000000`）以及 Session Key 是否存在，不能只看 `ALWAYS_SIGN` 或事件级别。若服务器没有在 CHALLENGE 中回显 `SIGN`，兼容路径可能退回 `ALWAYS_SIGN`，所以第一阶段的客户端默认提出签名并不等于服务器已经强制签名。
+
+两个注册表值分别控制两端：`HKLM\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0\ClientAllowUnsignedNtlm=1` 会让客户端不再提出 `SIGN`（仅供临时兼容）；`ServerRequireNtlmSign=1` 会让服务器拒绝未签名客户端，且无需重启。服务器应先通过 NTLM Enhanced Auditing 确认兼容性，再启用强制值。客户端事件 4022 与服务器事件 4023 可用于检查协商标志和 Session Key 状态。以上是 NTLM SSPI 消息签名，不是 SMB signing；SMB 仍使用自己的会话密钥派生、消息格式和强制策略。参见 [Microsoft KB5135557：NTLM signing security improvements](https://support.microsoft.com/en-us/servicing/os/windows/docs/2026/11/kb5135557-ntlm-signing-security-improvements)。
 
 在 ESS 模式下，每条消息的 16 字节签名结构由三部分组成：4 字节版本值（固定为 1）、8 字节校验值，以及 4 字节消息序列号。校验值为 `HMAC-MD5(SigningKey, SeqNum || Message)` 的前 8 字节；如果协商了密钥交换，NTLM SSP 还会用当前方向的 RC4 密封密钥状态加密这 8 字节校验值。接收方按同样的序列号和消息内容重新计算，再比较签名。参见 [Microsoft：With Extended Session Security](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/a92716d5-d164-4960-9e15-300f4eef44a8)。在密封操作中，SSPI 先使用当前方向的 RC4 状态加密消息，再用同一状态完成消息签名所需的校验值处理；两端必须保持相同的消息顺序和 RC4 状态，不能把每条连接型消息都当作独立 RC4 流重新初始化。
 
@@ -8561,7 +8567,7 @@ CVE-2020-1509 的修复之后，代理目标检查仍存在 SPN 解析缺陷。S
 | `Security` 4622 | LSA 加载安全包；对应 **Audit Security System Extension**。 | 记录包加载，不是每次 `AcquireCredentialsHandle` 或 SSPI 握手。 |
 | `Security` 5168 | SMB/SMB2 的 SPN 检查失败；对应 **Audit File Share** 子类别。 | 这是失败事件，说明 SMB 服务端 SPN 验证失败，可能是配置问题或异常认证尝试；不代表所有 NTLM 中继都会生成此事件。 |
 | `Microsoft-Windows-NTLM/Operational` 4021 | NTLM 客户端发现 Target Information 缺失或未找到。 | 用于定位空或不完整的 CHALLENGE TargetInfo；不是签名成功事件。 |
-| `Microsoft-Windows-NTLM/Operational` 4022 / 4023 | 分别为 NTLM 客户端 / 服务端的协商结果，包含 `SIGN` 标志和 Session Key 状态。 | Windows Server 2019 及更高版本需启用 NTLM Enhanced auditing；判断是否真实签名应检查 `SIGN`、`KEY_EXCH` 和 Session Key，而不是只看事件级别。 |
+| `Microsoft-Windows-NTLM/Operational` 4022 / 4023 | 分别为 NTLM 客户端 / 服务端的协商结果，包含 `SIGN` 标志和 Session Key 状态。 | Windows 11 24H2 / Server 2025 支持增强审计；Server 2022 与 Server 2019 需安装 2026-10-13 或之后的更新并启用 NTLM Enhanced Auditing。2026-11-10 起客户端默认提出 SIGN，2027-05 计划服务器默认要求 SIGN；判断真实签名应检查 `SIGN`（`0x10`）、`KEY_EXCH`（`0x40000000`）和 Session Key，而不是只看事件级别。 |
 | `System / Security-Kerberos` 21 / 22 / 23 | 接收入站 Kerberos 的资源服务器：21 记录 DC 对用户/设备 SID 或复合身份执行的非致命筛选；22 表示 DC 拒绝 Network Ticket Logon；23 表示请求无法转发到理解新协议的 DC。 | 23 为 Warning 表示 Compatibility mode 允许回退到旧 PAC form；为 Error 表示 Enforced mode 拒绝回退。2025 年 4 月更新后不再支持 Compatibility mode。它们记录 PAC Validation 阶段，不是 KDC 的 4769。 |
 | `System / Netlogon` 5842 / 5843 | 5842 表示 Netlogon 处理 Network Ticket Logon 时发生意外错误；5843 表示无法将请求转发给不识别新请求格式的 DC。 | `AuditKerberosTicketLogonEvents=1` 记录关键事件（含 5842）；`=2` 记录全部事件并包含默认关闭的 5843。跨域场景中，5843 不一定能指出信任链上具体哪一台 DC 未更新。参见 [Microsoft PAC Validation 部署说明](https://support.microsoft.com/en-us/servicing/os/windows/2024/04/how-to-manage-pac-validation-changes-related-to-cve-2024-26248-and-cve-2024-29056)。 |
 | `System / Schannel` 36874 / 36875 / 36879 / 36880 / 36887 / 36888 | 36874：服务器收到客户端请求但没有共同支持的密码套件；36875：远端要求客户端证书但客户端没有合适证书，连接可能继续为匿名；36879：收到的客户端证书未成功映射到账户；36880：TLS 握手成功；36887：收到致命 Alert；36888：本机生成致命 Alert。 | 这些是 TLS/证书层诊断，不证明证书映射成功或 Windows 登录会话已创建；36879 本身也不一定导致应用拒绝连接。 |
