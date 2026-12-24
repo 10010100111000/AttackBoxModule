@@ -325,3 +325,18 @@
 - `host_check` 与 `pandora_backup` 是 HTB 目标机定制程序；当前按公开 Ghidra 反编译和可观察行为重建，不声称与原始二进制逐字节相同。
 - Matt 的 profile 2 / Operator Write 是为复现 EW 可用、PM/AW 不可用的行为级适配；公开资料只确认原机 Matt 不是管理员，未确认原机精确 profile ID。
 - 固定 Git commit `2447514c414d873cfa398f27db76f589926b23d7` 仅用于对照官方历史发行包，不是 Docker 构建输入。Docker 实际使用 PC191218 Console 与 PC200103 FIX_PERL2020 Server 官方 tarball。
+
+## 2026-12-24 MySQL 本地包安装与完整验收
+
+- 最新完整 Foundation Run：[CI #51603817930](https://github.com/10010100111000/AttackBoxModule/actions/runs/51603817930)；验收提交：`8f089f4eb7239e264b1b13b489c70f1546a579c8`；Job conclusion：success。
+- Pandora Console / Server 原始官方归档继续从 labs/pandora/vendor/upstream/ 读取并通过 SHA-256、版本标记检查。
+- MySQL Community 5.7.42 三个本地 .deb 包在 Docker 构建中通过 SHA-256 与版本校验：
+  - mysql-client_5.7.42-1debian10_amd64.deb: cad007f8d24952ded313b7b1badc42e7e00d5747771005d05f227846c93a8907
+  - mysql-community-client_5.7.42-1debian10_amd64.deb: 41a9aaa64fbedecb1effeebb857d4f16542817c1c3560110e12e5cebd07ab7a0
+  - mysql-community-server_5.7.42-1debian10_amd64.deb: b10deeef3adbf59394e913adb857c83b47b919779de1cb5bb4c1db419f749ba0
+- MySQL 安装通过 BuildKit read-only bind mount 读取仓库文件，未把 .deb 写入最终镜像层。Docker build 不再访问 MySQL APT Repository 或 keyserver；Debian Buster archive 仍负责普通 OS / PHP 依赖。
+- Foundation smoke、真实 Pandora API、SNMP、Daniel SSH、loopback VHost、mpm-itk / seccomp / NoNewPrivs / SSH SUID 边界全部通过。
+- 两条独立攻击链均通过：Matt 非管理员 Session -> Events RCE -> 普通 Matt SSH -> User -> 独立 PATH helper -> Root；伪造 admin Session -> 原版 File Manager 上传 -> Matt Web -> 独立 SSH -> User -> 独立 PATH helper -> Root。
+- Browser acceptance 通过默认凭据拒绝、随机管理员登录、Agent / Event / Report 正常业务；数据库和密码重启持久性通过；Flag Manifest、Challenge 契约与 Web Flag 一致性通过。
+- 最新镜像大小 1054653562 bytes；稳态内存 298.2 MiB；50 PIDs。浏览器验收 Artifact：17775860822。
+- GHCR 仍未发布，因镜像发布工作流限定 main push；没有合并 main，也没有发布镜像。Catalog 继续标记 unpublished。

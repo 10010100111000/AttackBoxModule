@@ -56,16 +56,15 @@
 
 ## 6. 当前实现状态与验收结论
 
-- 当前唯一制作分支：`lab/htb-pandora`。最新完整 Foundation Run：[CI #51600532788](https://github.com/10010100111000/AttackBoxModule/actions/runs/51600532788)；验收提交：`757b3cc75bf6addfc834f80ad9281d7f642547be`；Job conclusion：success。
-- 上游 Console 与 Server 的原始官方发行包已经直接提交到 `labs/pandora/vendor/upstream/`；对应 Console / Server SHA-256 清单与两份原始 GPLv2 COPYING 文件一并入库。Docker source stage 通过 `COPY vendor/upstream/` 使用仓库内归档并在解包前校验哈希，不再访问 SourceForge。
-- 官方归档身份：Console 7.0NG.742 / PC191218，SHA-256 `aed9252129e153e60ec421b82d4c7d5e6eadf1b666e2471f38bd84f2cae3e79c`；Server 7.0NG.742_FIX_PERL2020 / Build 200103，SHA-256 `e043ce647d2c2137b06f8a2c86bd10d4bf534b0b3269fd320f4a19bd562110fb`。普通 742 Server 仅为历史比较输入，不参与构建。
-- 真实 Docker build、源包 SHA-256、版本检查、健康检查、Foundation smoke、SNMP/Daniel SSH/loopback Console、MySQL/Pandora API、mpm-itk/seccomp/NoNewPrivs 与 SSH SUID 边界均通过。
+- 当前唯一制作分支：lab/htb-pandora。最新完整 Foundation Run：[CI #51603817930](https://github.com/10010100111000/AttackBoxModule/actions/runs/51603817930)；验收提交：8f089f4eb7239e264b1b13b489c70f1546a579c8；Job conclusion：success。
+- Pandora Console / Server 两个官方发行包已直接提交到 labs/pandora/vendor/upstream/；Docker source stage 通过 COPY vendor/upstream/ 使用仓库内归档，解包前验证 SHA-256 和 PC191218 / Build 200103 标记，不再访问 SourceForge。
+- MySQL Community 5.7.42 的 mysql-client、mysql-community-client、mysql-community-server 三个 .deb 及 SHA-256 清单、签名公钥和 GPLv2 许可文本也已入库。Docker 使用 BuildKit read-only bind mount 校验并安装本地包，不再访问 MySQL APT Repository 或 keyserver；普通 Debian Buster OS / PHP 依赖仍来自 Debian archive。
+- 真实 Docker build、Pandora / MySQL 包哈希和版本检查、健康检查、Foundation smoke、SNMP/Daniel SSH/loopback Console、MySQL/Pandora API、mpm-itk/seccomp/NoNewPrivs 与 SSH SUID 边界均通过。
 - 两条完整攻击链分别通过：Matt 非管理员 Session -> CVE-2020-13851 Events RCE -> Matt SSH -> User -> Events 独立 PATH helper -> Root；伪造 admin Session -> CVE-2020-7935 File Manager 上传 -> Matt Web -> 本路线 SSH -> User -> File Manager 独立 PATH helper -> Root。两条路线没有共享 PATH helper。
 - Browser acceptance 通过默认凭据拒绝、随机管理员登录、Agent inventory、Event review、Report inventory；数据库和密码重启持久性也通过。Flag Manifest、Challenge 契约和 Web Flag 一致性检查通过。
-- 最新镜像大小 1,061,697,350 bytes；CI #51600532788 稳态内存 291.5 MiB、50 PIDs。浏览器验收 Artifact：`17774383187`。
-- 原题定制 `host_check` 与 `pandora_backup` 仍是按公开 Ghidra 反编译及行为重建的程序，不声称为原始二进制副本；Matt profile 2 是行为级权限适配，原机精确 Profile ID 未确认。
-- 当前 Lab 运行与双路线 E2E 没有未通过的技术门槛。GHCR 仍未发布，因为镜像发布工作流限定 main push；本轮未合并 main。故 `catalog/lab-images.json` 继续标记 `pandora.status=unpublished`，不能将 Foundation PASS 当成镜像已发布。
-
+- 最新镜像大小 1054653562 bytes；CI #51603817930 稳态内存 298.2 MiB、50 PIDs。浏览器验收 Artifact：17775860822。
+- 原题定制 host_check 与 pandora_backup 仍是按公开 Ghidra 反编译及行为重建的程序，不声称为原始二进制副本；Matt profile 2 是行为级权限适配，原机精确 Profile ID 未确认。
+- Lab 运行与双路线 E2E 已通过。GHCR 仍未发布，因为镜像发布工作流限定 main push；本轮未合并 main。故 catalog/lab-images.json 继续标记 pandora.status=unpublished，不能将 Foundation PASS 当成镜像已发布。
 ## 7. Public original-source and Docker comparison (2026-12-24)
 
 - SourceForge's original 7.0NG.742 directory is dated 2019-12-18 and contains the Console tarball (84.2 MB), Server tarball (8.2 MB), and a 1.6 GB ISO.
@@ -199,10 +198,11 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 
 ## 9. Latest vendored-package and full-chain revalidation (2026-12-24)
 
-- Latest run: [Pandora foundation #51600532788](https://github.com/10010100111000/AttackBoxModule/actions/runs/51600532788), commit `757b3cc75bf6addfc834f80ad9281d7f642547be`, conclusion `success`.
-- The two official Pandora archives are committed under `labs/pandora/vendor/upstream/`; their checksums are verified by the Docker source stage. The build no longer depends on SourceForge for the Console or Server archives. The provenance workflow remains a first-import / integrity workflow, not a per-build package downloader.
-- The build used the repository archives and passed the official build-marker and Perl 2020 source checks. Runtime component versions, database readiness, Pandora API, SNMP, SSH, loopback VHost and mpm-itk security boundaries passed.
+- Latest run: [Pandora foundation #51603817930](https://github.com/10010100111000/AttackBoxModule/actions/runs/51603817930), commit 8f089f4eb7239e264b1b13b489c70f1546a579c8, conclusion success.
+- The official Console 7.0NG.742 PC191218 and Server 7.0NG.742_FIX_PERL2020 Build 200103 archives are committed under labs/pandora/vendor/upstream/; their SHA-256 values are checked before extraction.
+- MySQL Community 5.7.42 mysql-client, mysql-community-client and mysql-community-server packages are committed under labs/pandora/vendor/mysql/. Docker verifies their SHA-256 and package versions, then installs them from a BuildKit read-only bind mount. No MySQL APT repository or public keyserver access is required during Docker build.
+- The build passed runtime version checks, MySQL readiness, Pandora API, SNMP process table, Daniel SSH, loopback VHost, mpm-itk / seccomp / NoNewPrivs and SSH SUID boundaries.
 - Both independent player paths passed from a fresh network client: (1) Matt non-admin Session -> Events RCE -> Matt SSH -> User -> its own PATH helper -> Root; (2) forged admin Session -> original File Manager upload -> Matt Web -> its own SSH key -> Matt SSH -> User -> its own PATH helper -> Root.
 - Browser workflows passed default-credential rejection, randomized administrator login, Agent inventory, Event review and Report inventory. Database/password persistence after restart and Flag/Challenge consistency checks passed.
-- Image size: 1,061,697,350 bytes; steady-state memory: 291.5 MiB; PIDs: 50. Browser artifact: `17774383187`.
-- Lab runtime and dual-route full-chain verification are complete on `lab/htb-pandora`; GHCR publication remains pending because publishing is main-only. No merge or publication was performed.
+- Image size: 1054653562 bytes; steady-state memory: 298.2 MiB; PIDs: 50. Browser artifact: 17775860822.
+- Lab runtime and dual-route full-chain verification are complete on lab/htb-pandora; GHCR publication remains pending because publishing is main-only. No merge or publication was performed.

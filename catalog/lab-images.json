@@ -1377,7 +1377,7 @@
       "dockerfile": "labs/pandora/Dockerfile",
       "status": "unpublished",
       "published_image_history": [],
-      "note": "Foundation CI #51600532788 passed on 757b3cc75bf6addfc834f80ad9281d7f642547be: repository-vendored Console/Server archives, SHA-256, Docker build, health, both independent Web RCE -> Matt SSH -> User -> Root paths, browser workflows and restart persistence. Image remains unpublished; publishing is main-only and this branch has not been merged."
+      "note": "Foundation CI #51603817930 passed on 8f089f4eb7239e264b1b13b489c70f1546a579c8: repository-vendored Pandora Console/Server archives and MySQL 5.7.42 .deb packages, SHA-256/version checks, Docker build, health, both independent Web RCE -> Matt SSH -> User -> Root paths, browser workflows and restart persistence. Image remains unpublished; publishing is main-only and this branch has not been merged."
     },
     {
       "slug": "pc",
