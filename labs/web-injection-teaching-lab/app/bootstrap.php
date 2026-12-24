@@ -295,31 +295,62 @@ function lab_prepare_file_operation(int $productId, array $paths): ?array
 function lab_catalog_restore_manifest(string $operationId, array $changes): bool
 {
     $directory = lab_catalog_operation_directory($operationId);
+    $root = dirname($directory);
 
+    if (is_link($root) || is_link($directory)) {
+        error_log('Catalog recovery rejected a symbolic-link backup directory.');
+        return false;
+    }
+
+    // Preflight every target and backup before changing any file. A corrupt later
+    // backup must never leave earlier files in a multi-file operation half-restored.
+    $validatedChanges = [];
     foreach (array_reverse($changes) as $change) {
-        if (!is_array($change) || !isset($change['path']) || !lab_catalog_file_path_allowed((string) $change['path'])) {
-            error_log('Catalog recovery rejected an invalid target path.');
+        if (
+            !is_array($change)
+            || !isset($change['path'])
+            || !is_string($change['path'])
+            || !lab_catalog_file_path_allowed($change['path'])
+            || !array_key_exists('existed', $change)
+            || !is_bool($change['existed'])
+        ) {
+            error_log('Catalog recovery rejected an invalid manifest entry.');
             return false;
         }
 
-        $path = (string) $change['path'];
-        if (!empty($change['existed'])) {
+        $path = $change['path'];
+        $parent = dirname($path);
+        if (is_link($parent) || (file_exists($parent) && !is_dir($parent))) {
+            error_log('Catalog recovery rejected an unsafe target parent directory: ' . $parent);
+            return false;
+        }
+
+        $temporaryPath = $path . '.recover-' . $operationId;
+        if (is_link($temporaryPath) || is_dir($temporaryPath)) {
+            error_log('Catalog recovery rejected an unsafe temporary target: ' . $temporaryPath);
+            return false;
+        }
+
+        $backupPath = null;
+        if ($change['existed']) {
             $backupName = $change['backup'] ?? null;
-            if (!is_string($backupName) || !preg_match('/^[0-9]+\.bak$/D', $backupName)) {
+            if (!is_string($backupName) || !preg_match('/^[0-9]+\\.bak$/D', $backupName)) {
                 error_log('Catalog recovery rejected an invalid backup name.');
                 return false;
             }
+
             $backupPath = $directory . '/' . $backupName;
-            if (!is_file($backupPath)) {
-                error_log('Catalog recovery backup is missing: ' . $backupPath);
+            if (is_link($backupPath) || !is_file($backupPath)) {
+                error_log('Catalog recovery backup is missing or unsafe: ' . $backupPath);
                 return false;
             }
+
             $actualBackupSha256 = hash_file('sha256', $backupPath);
             if ($actualBackupSha256 === false) {
                 error_log('Catalog recovery backup could not be hashed: ' . $backupPath);
                 return false;
             }
-            if (isset($change['backup_sha256'])) {
+            if (array_key_exists('backup_sha256', $change)) {
                 $expectedBackupSha256 = $change['backup_sha256'];
                 if (
                     !is_string($expectedBackupSha256)
@@ -331,25 +362,51 @@ function lab_catalog_restore_manifest(string $operationId, array $changes): bool
                 }
             }
 
+            foreach (['mode', 'uid', 'gid'] as $metadataKey) {
+                if (isset($change[$metadataKey]) && !is_int($change[$metadataKey])) {
+                    error_log('Catalog recovery rejected invalid file metadata: ' . $metadataKey);
+                    return false;
+                }
+            }
+        } elseif (is_dir($path) && !is_link($path)) {
+            error_log('Catalog recovery expected a file but found a directory: ' . $path);
+            return false;
+        }
+
+        $validatedChanges[] = [
+            'path' => $path,
+            'change' => $change,
+            'backup_path' => $backupPath,
+            'temporary_path' => $temporaryPath,
+        ];
+    }
+
+    // All backups and destinations passed validation; now apply the restoration.
+    foreach ($validatedChanges as $entry) {
+        $path = $entry['path'];
+        $change = $entry['change'];
+
+        if ($change['existed']) {
             $parent = dirname($path);
             if (!is_dir($parent) && !mkdir($parent, 0755, true) && !is_dir($parent)) {
                 return false;
             }
-            $temporaryPath = $path . '.recover-' . $operationId;
-            if (!copy($backupPath, $temporaryPath)) {
+
+            $temporaryPath = $entry['temporary_path'];
+            if (!copy($entry['backup_path'], $temporaryPath)) {
                 return false;
             }
 
-            if (isset($change['mode']) && is_int($change['mode'])) {
+            if (isset($change['mode'])) {
                 @chmod($temporaryPath, $change['mode']);
             }
-            if (isset($change['uid']) && is_int($change['uid']) && fileowner($temporaryPath) !== $change['uid']) {
+            if (isset($change['uid']) && fileowner($temporaryPath) !== $change['uid']) {
                 if (!@chown($temporaryPath, $change['uid']) || fileowner($temporaryPath) !== $change['uid']) {
                     @unlink($temporaryPath);
                     return false;
                 }
             }
-            if (isset($change['gid']) && is_int($change['gid']) && filegroup($temporaryPath) !== $change['gid']) {
+            if (isset($change['gid']) && filegroup($temporaryPath) !== $change['gid']) {
                 if (!@chgrp($temporaryPath, $change['gid']) || filegroup($temporaryPath) !== $change['gid']) {
                     @unlink($temporaryPath);
                     return false;
@@ -361,10 +418,6 @@ function lab_catalog_restore_manifest(string $operationId, array $changes): bool
                 return false;
             }
         } else {
-            if (is_dir($path) && !is_link($path)) {
-                error_log('Catalog recovery expected a file but found a directory: ' . $path);
-                return false;
-            }
             if ((is_file($path) || is_link($path)) && !@unlink($path)) {
                 return false;
             }
