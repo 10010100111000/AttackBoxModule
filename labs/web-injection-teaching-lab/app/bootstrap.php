@@ -38,7 +38,7 @@ function lab_write_json(string $name, array $data): bool
 
 function lab_products(): array
 {
-    return lab_db('catalog_read')->query(
+    return lab_db('catalog_write')->query(
         'SELECT id, name, sku, category, price, description, image, spec_file, original_image, legacy_preview, row_version
          FROM products ORDER BY id'
     )->fetchAll();
