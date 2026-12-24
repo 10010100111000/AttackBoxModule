@@ -110,10 +110,15 @@ def register_service_check(check_id: str, args: list[str], password: str) -> str
         for _ in range(16):
             checks = json.loads(ssh("curl -fsS http://127.0.0.1:8500/v1/agent/checks", password))
             match = next((item for item in checks.values() if item.get("ServiceID") == service_id), None)
-            if match and match.get("Output"):
-                return str(match["Output"]).strip()
+            if match:
+                status = str(match.get("Status", "unknown"))
+                output = str(match.get("Output", "")).strip()
+                if status == "passing":
+                    return output
+                if status == "critical":
+                    raise AssertionError("Consul Check.Args command failed: " + output)
             time.sleep(2)
-        raise AssertionError("Consul service registration did not execute its Check.Args command")
+        raise AssertionError("Consul service registration did not reach a passing Check.Args state")
     finally:
         deregister = (
             "curl -fsS -X PUT http://127.0.0.1:8500/v1/agent/service/deregister/"

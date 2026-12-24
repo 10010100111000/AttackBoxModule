@@ -70,12 +70,28 @@ def main():
 
         survey_url = "http://take-survey.heal.ttp/index.php/552933?lang=en"
         survey_page = context.new_page()
+        survey_page_errors = []
+        survey_page.on("pageerror", lambda error: survey_page_errors.append(str(error)))
         survey_page.goto(BASE, wait_until="domcontentloaded", timeout=60000)
         survey_page.get_by_role("link", name="Survey").click()
         survey_page.wait_for_url(survey_url, timeout=30000)
+        survey_page.wait_for_load_state("load", timeout=30000)
+        survey_page.wait_for_load_state("networkidle", timeout=30000)
         survey_body = survey_page.locator("body").inner_text(timeout=30000)
         if "Make PDF & PNG export better?" not in survey_body:
-            raise AssertionError("The original Heal survey route did not redirect to the expected survey")
+            response_status = survey_page.evaluate(
+                "() => performance.getEntriesByType('navigation')[0]?.responseStatus ?? -1"
+            )
+            raise AssertionError(
+                "The Heal survey route reached the expected URL but the expected survey title was absent; "
+                + "url=" + survey_page.url
+                + "; title=" + survey_page.title()
+                + "; response_status=" + str(response_status)
+                + "; page_errors=" + repr(survey_page_errors)
+                + "; body=" + survey_body[:1800]
+            )
+        if "What features can we add more to make the webapp more usable by its users?" not in survey_body:
+            raise AssertionError("The original Heal survey question was not visible: " + survey_body[:1800])
         survey_page.close()
 
         token_before_logout = page.evaluate("localStorage.getItem('token')")
@@ -90,10 +106,19 @@ def main():
         if invalidated.status != 401:
             raise AssertionError("The logout endpoint did not invalidate the previous bearer token")
 
-        page.goto(survey_url, wait_until="domcontentloaded", timeout=60000)
+        direct_survey_response = page.goto(survey_url, wait_until="load", timeout=60000)
+        page.wait_for_load_state("networkidle", timeout=30000)
         body = page.locator("body").inner_text(timeout=30000)
         if "Make PDF & PNG export better?" not in body:
-            raise AssertionError("The original Heal feedback survey did not load")
+            raise AssertionError(
+                "The direct Heal feedback survey URL did not render the expected title; "
+                + "status=" + str(direct_survey_response.status if direct_survey_response else -1)
+                + "; url=" + page.url
+                + "; title=" + page.title()
+                + "; body=" + body[:1800]
+            )
+        if "What features can we add more to make the webapp more usable by its users?" not in body:
+            raise AssertionError("The direct Heal survey page did not render the original question: " + body[:1800])
         if errors:
             raise AssertionError("Browser errors: " + "; ".join(errors))
         browser.close()
