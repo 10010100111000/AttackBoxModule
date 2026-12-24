@@ -94,7 +94,7 @@ HTB 官方说明本模块通过手工技术对企业常见服务进行枚举、F
 | SNMP | Community、版本、OID、系统与扩展信息 | 默认/公开 Community、过宽读取范围、敏感 OID/extend 输出暴露 |
 | MySQL | 版本、认证、Schema、账户与授权 | 远程访问范围过宽、弱/默认账户、匿名或低权限账户可见不应暴露的库表 |
 | IPMI | 版本、Cipher Suite、管理接口与账户信息 | 弱 Cipher Suite、默认管理配置或可枚举的管理信息 |
-| Linux Remote Management | SSH、rsync、R-services 等远程管理入口与信任关系 | SSH 配置泄露、rsync 匿名模块/过宽模块权限、R-services 信任配置过宽 |
+| Linux Remote Management | SSH、rsync、R-services 等远程管理入口与信任关系 | SSH 主机密钥与用户密钥区分、跨服务私钥暴露/公钥指纹关联、SSH Local Port Forwarding、rsync 模块权限、R-services 信任配置 |
 | Windows Remote Management | RDP、WinRM、WMI 等真实 Windows 管理服务 | 认证与授权配置不当、管理接口暴露、可枚举的主机/域信息 |
 | Footprinting Lab - Easy | 少量服务线索的组合枚举 | 从一个服务发现的信息定位另一个服务中的公开资源 |
 | Footprinting Lab - Medium | 多服务信息关联 | 共享、DNS、邮件、数据库线索互相印证 |
@@ -421,7 +421,7 @@ rsync、TFTP、RSH 不作为独立课程章节：rsync/RSH 按 Linux Remote Mana
 | 服务 | 对外协议 | 独立 Flag 承载方式 | 独立 E2E 结果 |
 |---|---|---|---|
 | FTP | FTP/TCP | vsftpd Banner、匿名登录、公共目录枚举与文件下载 | 基础枚举 E2E 待验收 |
-| SSH | SSH/TCP | Banner、主机密钥指纹、认证方式、认证失败、密码登录与只读 Home 文件 | 多阶段 E2E 已通过（CI #51287223453） |
+| SSH | SSH/TCP | 当前已验收 Banner、服务端主机密钥、认证方式、密码登录与只读 Home；尚未验收用户公钥认证、跨服务私钥发现和端口转发 | 旧 E2E 仅覆盖密码路径；新考点待设计与实现 |
 | DNS | DNS/TCP+UDP | AXFR 区域中的 TXT 记录 | 通过 |
 | SMB | SMB/TCP | Samba 版本、Guest/NULL 会话、共享列表、RPC 域/共享元数据与文件下载 | 基础枚举 E2E 待验收 |
 | NFS | NFSv3/TCP | showmount Export 枚举、真实挂载、no_root_squash 暴露 root-owned 文件 | 完整协议 E2E 通过（CI #51440907390；后续失败为 RADIUS） |
@@ -712,3 +712,55 @@ CI 目标容器启动并健康后、攻击端 E2E 开始前的资源快照：内
 - 完成率与待办清单按用户确认的项目范围计算，不把这两项记为未完成或平台缺口。
 
 HTB 官方课程目录仍可作为来源参考；官方目录中存在某章节，不代表本项目必须制作该章节对应的靶机。
+
+
+## 40. SSH 考点深度复盘与扩展方案（2026-12-24）
+
+### 当前考点与缺口
+
+当前 `footprinting-ssh` 主要覆盖 SSH-2.0 Banner、服务端 Ed25519/RSA Host Key、SHA256 指纹、服务器公布的 `publickey,password` 认证方式、密码登录，以及登录后文件/目录只读权限。E2E 实际使用 `sshpass` 的密码路径；虽然服务器开启了 `PubkeyAuthentication`，但没有实际验证用户公钥认证。
+
+必须区分两类密钥：
+
+- **Host Key（主机密钥）**：服务端证明“我是这台 SSH 服务器”；`ssh-keyscan` 获取的是服务端公钥，不是学员用于登录的用户公钥。
+- **User Key（用户密钥）**：客户端使用私钥证明“我是被授权的用户”；服务端在目标账户的 `authorized_keys` 中保存对应公钥。
+
+因此，当前 SSH Challenge 里的 Host Key 枚举不能算作用户密钥认证考点。当前 E2E 也没有使用 `ssh -L`、`ssh -D` 或 `ssh -R`。另外，MariaDB 目前监听 `0.0.0.0:3306` 并对外暴露，学员可以直接连接数据库，SSH 隧道没有实际用途。
+
+### 建议新增的知识目标
+
+1. **Host Key 与 User Key 的区别**：识别服务器身份密钥、用户认证密钥、`authorized_keys` 的作用；理解公钥可以公开，私钥才是认证凭据。
+2. **跨服务凭据关联**：从一个公开文件服务取得用户公钥/指纹或部署账户线索，再从另一个公开归档中找到候选私钥；使用 `ssh-keygen -lf` 或 `ssh-keygen -y` 验证密钥配对，拒绝只凭文件名猜测。
+3. **真实公钥认证**：使用找到的私钥登录对应账户；验证错误/诱饵私钥被拒绝，并检查私钥权限、密钥注释、账户映射和登录后的实际权限。
+4. **SSH Local Port Forwarding**：通过 `ssh -L` 将攻击端本地端口映射到目标端仅监听 `127.0.0.1` 的服务；理解连接由 SSH 服务端在目标侧发起，而不是要求攻击端直接访问内部监听地址。
+5. **转发授权边界**：区分 `AllowTcpForwarding` 与 `PermitOpen`；验证允许的目标端口可转发、未授权目标端口被拒绝。当前阶段重点考察 Local Forwarding（`-L`）；`-D` SOCKS 动态转发和 `-R` 反向转发只做概念辨析，不为凑考点增加额外服务。
+
+### 推荐的单容器实现路径
+
+保持当前单容器架构，不引入容器间通信：
+
+- SMB Guest 公共共享放置一份用户公钥和部署线索，说明密钥归属账户，但不直接给出私钥。
+- rsync 的公开 `releases` 模块放置一个备份归档，内含多个候选 SSH 私钥（至少一个诱饵）；学员需将私钥派生出的公钥与 SMB 中的公钥/指纹匹配。
+- 将匹配的公钥配置到 SSH 账户的 `authorized_keys`，使该账户实际使用公钥认证。为使该考点成为必经路径，应关闭该账户的密码认证，不能保留一个同样容易的弱密码绕过路线。
+- 将现有 MariaDB 改为仅监听 `127.0.0.1:3306`，不再把 TCP/3306 暴露给攻击网络；通过 SSH `-L` 映射到攻击端本地高位端口后，再使用 MariaDB 客户端完成数据库枚举。
+- SSH 服务端显式配置 `AllowTcpForwarding local` 和 `PermitOpen 127.0.0.1:3306`，使转发能力清晰且受限，而不是依赖 OpenSSH 默认值。
+
+这样形成一条真实的跨服务链：**SMB 公钥线索 → rsync 备份中的候选私钥 → SSH 公钥认证 → SSH 本地端口转发 → Loopback-only MariaDB → 数据库权限与 Flag**。所有服务仍在同一容器中，符合当前资源和网络架构。
+
+### 必须增加的外部 E2E
+
+- 从 SMB 公共共享读取用户公钥；从 rsync 公开模块下载候选私钥归档。
+- 验证只有与授权公钥匹配的私钥能登录；错误私钥和密码认证均失败。
+- 使用 SSH Host Key 独立建立/验证 `known_hosts`，避免把 Host Key 当作 User Key。
+- 确认攻击端无法直接连接目标 TCP/3306。
+- 建立 `ssh -L local_port:127.0.0.1:3306` 隧道后，确认可通过本地映射端口完成真实 MariaDB 查询。
+- 确认 `PermitOpen` 以外的目标端口不能通过同一 SSH 账户转发。
+- 隧道退出后，本地映射失效；目标容器健康检查不因隧道生命周期改变。
+
+### 对其他服务考点深度的初步判断
+
+- **已有较完整行为链**：NFS（Export/挂载/no_root_squash）、DNS（记录/递归/AXFR）、SNMP（OID/extend/SET 边界）、IPMI（Suite/RAKP/FRU）、rsync（模块/凭据/只读边界）、R-Services（信任/交互登录/口令认证）。
+- **仍可补强但优先级低于 SSH**：FTP 增加明确的匿名写入拒绝验证；SMB 增加协议协商/签名策略识别；SMTP 增加开放中继拒绝验证；IMAP/POP3 增加认证与 TLS 能力边界验证。
+- **考核形式要求**：尽量让学员执行真实枚举、密钥匹配、会话建立、文件读取或访问拒绝；不要把“默认端口是多少”“某个算法叫什么”作为主要完成条件。Quiz 可检查关键概念，Flag 必须来自实际服务行为。
+
+**状态：以上为考点复盘和推荐设计，尚未修改 SSH/MariaDB 服务配置或 Challenge 行为。实施前需先按此方案更新 Flag/凭据映射和 E2E，再一次性调整服务配置。**
