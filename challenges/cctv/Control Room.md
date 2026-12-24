@@ -17,9 +17,9 @@ SecureVision 正在整合分散的摄像头监控服务。旧控制室仍然在�
 从公开网站进入监控平台，调查仍在运行的服务，并找回控制室中受保护的记录。请先将靶机 IP 映射到本机 hosts 文件中的 `cctv.ttp`，再访问网站。
 
 ~~~quiz
-title: 归档监控记录
+title: 迁移遗留监控数据
 kind: flag
-prompt: 提交从监控数据库遗留记录中取得的完整 Flag。
+prompt: 提交从旧监控数据库中取得的完整 Flag。
 answer: "TTP{cctv_web_monitor_notes_8e4d6f2a}"
 hint: |
   检查监控系统保存的业务记录，不要只依赖默认列表。
