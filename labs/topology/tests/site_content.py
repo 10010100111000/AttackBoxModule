@@ -52,7 +52,7 @@ assert 'href="http://latex.topology.ttp/equation.php"' in MAIN
 
 ASSET_DIR = ROOT / "labs/topology/app/main/images"
 ASSETS = {
-    "miskatonic-seal.svg": "Miskatonic University academic seal",
+    "miskatonic-seal.svg": "Miskatonic University seal",
     "lilian-klein.svg": "Illustration of Professor Lilian Klein",
     "vajramani-daisley.svg": "Illustration of Vajramani Daisley",
     "derek-abrahams.svg": "Illustration of Derek Abrahams",
