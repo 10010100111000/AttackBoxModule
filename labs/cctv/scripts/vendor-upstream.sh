@@ -166,10 +166,9 @@ ZoneMinder is GPL-2.0-only. MotionEye is GPL-3.0-only. Motion is GPL-2.0-only.
 MediaMTX is MIT. Their corresponding upstream license/copyright files are
 preserved under licenses/.
 
-The SecureVision website template is intentionally not redistributed here:
-the pinned upstream repository did not expose a LICENSE file at the time of
-review. Its build-time dependency must be replaced with a first-party page or
-a separately licensed template before the Lab can claim a fully offline build.
+The third-party SecureVision website repository did not expose a LICENSE file
+at the time of review and is not redistributed. The Lab uses first-party
+HTML/CSS under labs/cctv/site/ and has no build-time dependency on that site.
 
 The RockYou-10 wordlist is test data from the pinned SecLists commit. Its
 content hash is checked independently from the application sources. SecLists
@@ -240,7 +239,7 @@ manifest = {
         "securevision_website": {
             "repository": "https://github.com/evolvedgamerr/EYEFORTRESS-CCTV-WEBSITE",
             "commit": "ca37e557719d93bc1fee4561259d29d6bd150a7b",
-            "reason": "No LICENSE file was present in the reviewed upstream repository; not redistributed until licensing is confirmed or replaced."
+            "reason": "No LICENSE file was present in the reviewed upstream repository. The third-party template is excluded; the Lab uses first-party HTML/CSS under labs/cctv/site/."
         }
     }
 }
