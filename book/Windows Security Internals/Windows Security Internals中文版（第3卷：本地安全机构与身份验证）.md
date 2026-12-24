@@ -6129,6 +6129,39 @@ LSA 将 AP-REQ 返回给用户 ❹。此时，客户端应用程序重新获得�
 
 Kerberos 使用*认证协议应答（AP-REP）*消息将此加密值发送回客户端 ❽。AP-REP 加密部分包含与客户端认证器对应的时间戳及微秒字段，并可包含子会话密钥和序列号。该部分由票据会话密钥保护。客户端验证关联信息，确认对端掌握相应会话密钥，从而完成相互认证。
 
+#### 补充原理：服务进程身份、Kerberos 客户端令牌与委派凭据
+
+Kerberos 服务认证完成后，服务器得到的是一个与远端客户端关联的安全上下文；这不会替换服务进程自己的主令牌。这里应同时观察两个身份：
+
+- **服务进程主令牌**：由 SCM 在 Service 登录阶段为服务账户建立，代表服务进程本身。它通常在服务整个进程生命周期内保持不变；共享宿主中的服务还共用宿主进程主令牌。
+- **客户端访问令牌**：由服务器 LSA 根据 AP-REQ 中验证通过的票据、认证器、PAC 和本地策略建立，代表远端用户。代码清单 14-4 显示该登录会话的类型为 `Network`。服务可以通过 `QuerySecurityContextToken` 取得独立的 Token 句柄；如果要让当前工作线程以客户端身份访问本机资源，应调用 `ImpersonateSecurityContext` 或相应模拟 API，并在请求结束时调用 `RevertSecurityContext`。单纯取得 Token 句柄并不会自动把它设置为线程令牌。参见 [Microsoft：QuerySecurityContextToken](https://learn.microsoft.com/en-us/windows/win32/api/sspi/nf-sspi-querysecuritycontexttoken) 和 [ImpersonateSecurityContext](https://learn.microsoft.com/en-us/windows/win32/api/sspi/nf-sspi-impersonatesecuritycontext)。
+
+普通 AP-REQ 建立的客户端网络登录会话，不等于服务已经取得用户的 TGT。应区分以下几条路径：
+
+| 认证路径 | 服务端得到的凭据 | 是否得到用户 TGT |
+| --- | --- | --- |
+| 普通 Kerberos AP-REQ | 面向本服务的票据、服务会话密钥和客户端安全上下文 | 否。普通服务票据不能直接用于向 KDC 请求其他服务票据 |
+| 普通 NTLM Network 登录 | 通过质询—响应验证的客户端安全上下文 | 否。普通 Network 登录不提供可用于第二跳的用户密码或 TGT |
+| 无约束委派 | AP-REQ 认证器中的 KRB-CRED，包含转发的用户 TGT 及其会话密钥 | 是。服务可在相应登录会话中使用转发凭据申请其他服务票据 |
+| 传统 KCD / RBCD | 服务自己的 TGT、用户面向前端的证据票据，以及 S4U2Proxy 返回的后端服务票据 | 否。KDC 代表用户签发后端票据，但不把用户 TGT 交给前端 |
+| S4U2Self | 一张面向前端自身、表达指定用户身份和授权数据的服务票据 | 否。该票据不是用户 TGT，也不是 Windows Access Token |
+
+因此，“模拟客户端”和“代表客户端向另一台服务器认证”是两个不同层次。线程模拟令牌用于当前计算机上的访问检查；委派则决定服务是否拥有足够的 Kerberos 凭据，能够向 KDC 取得代表该用户的后续服务票据。
+
+**相关控制点也不能互相替代：**
+
+- `SeImpersonatePrivilege` 是本机令牌模拟授权检查的一部分；它本身不会生成 TGT，也不会让 KDC 允许委派。
+- SSPI 的 `ISC_REQ_DELEGATE` / `ASC_REQ_DELEGATE` 是安全上下文的委派请求属性。Windows 文档说明它只适用于 Kerberos，并要求相互认证；无约束委派还受服务账户信任状态、票据标志和用户限制约束。约束委派通过 S4U2Proxy 执行，不是靠这个上下文标志代替 KDC 策略。
+- `TrustedForDelegation`、`OK-AS-DELEGATE`、`Forwardable` 及 KCD/RBCD 配置影响 KDC 是否签发或允许使用相应的委派凭据。
+- `SeTcbPrivilege` 是本机 LSA S4U 登录路径的权限条件之一；它影响 `LsaLogonUser` 能否为调用者返回模拟令牌，不会替服务账户在 AD 中打开委派权限。
+
+这也解释了第 13 章的 NTLM 双跳问题与 Kerberos 委派的差别：两者都可以建立客户端身份的网络登录上下文，但普通 NTLM Network 登录没有可供后端使用的用户 TGT；Kerberos 只有在无约束委派或受约束委派等适用机制成功后，才会获得代表用户访问后端所需的票据。S4U2Self 只取得面向自身的用户票据；若应用还需要本机 Windows Token，必须另行走 `LsaLogonUser` 的 `KERB_S4U_LOGON` 路径。参见 [Microsoft：Context Requirements](https://learn.microsoft.com/en-us/windows/win32/secauthn/context-requirements)、[InitializeSecurityContext (Kerberos)](https://learn.microsoft.com/en-us/windows/win32/secauthn/initializesecuritycontext--kerberos)、[LsaLogonUser](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-lsalogonuser) 和 [MS-SFU：Security Considerations](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/e9a5f224-1c36-464b-b67d-dd4c8094b405)。
+
+![Kerberos 服务进程身份、客户端令牌与委派凭据](./image/diagrams/kerberos-service-context-delegation.svg)
+
+*补充示意图：服务主令牌、AP-REQ 客户端令牌与可用于后续网络认证的委派凭据处于不同的身份和凭据层次。*
+
+
 银票与 Kerberoasting
 
 银票是一种比金票更受限的伪造票据类型，但可能更容易获取。此攻击使用服务的共享加密密钥（而非 krbtgt 密钥）来为服务伪造票据，而无需向域控制器请求。票据的内容（包括 PAC）可以模拟任何域用户，包括特权用户。请注意，这种 PAC 修改仅在服务器不通过 KDC 验证 PAC 时才有效。当服务器以特权用户（如 SYSTEM）身份运行时，通常不会启用此验证。
@@ -7525,7 +7558,7 @@ RC4-HMAC（etype 23）的 Windows 密钥与账户密码的 NT 哈希相关；AES
 
 本章以 Windows 域为背景梳理了 Kerberos 的三个角色：客户端、目标服务和双方信任的[密钥分发中心（KDC）](https://learn.microsoft.com/en-us/windows/desktop/secauthn/key-distribution-center)。域控制器上的 KDC 使用本域 AD DS 作为账户数据库。客户端先从 KDC 取得票据授予票据（TGT），再用它申请目标服务的票据；服务验证来访者身份后，仍由资源一侧决定访问权限。
 
-本章也介绍了约束委派和非约束委派，以及用于某些委派场景的服务用户（S4U）机制。前端服务能否代表用户访问后端，取决于委派类型和相应的信任、策略与主体条件；用户在前端通过身份验证，并不自动授权这个后续动作。最后介绍了用户到用户（User-to-User，U2U）认证：KDC 使用验证方 TGT 中的会话密钥保护服务票据，服务端仍使用自己的 TGT 会话密钥验证票据。U2U 改变的是票据加密密钥，不会替换票据中的客户端身份，也不等于 S4U 委派。
+本章也介绍了约束委派和非约束委派，以及用于某些委派场景的服务用户（S4U）机制。普通 AP-REQ 建立的客户端网络登录上下文不会自动替换服务进程的 Service 主令牌，也不会自动交付用户 TGT；只有无约束委派或 S4U2Proxy 等适用机制，才会按策略提供后续访问所需的 Kerberos 凭据。`SeImpersonatePrivilege`、SSPI 的 `DELEGATE` 属性、AD 委派配置和 `SeTcbPrivilege` 分属本机模拟、SSPI 上下文、KDC 委派与本机 S4U 登录等不同控制层。用户在前端通过身份验证，并不自动授权后续访问。最后介绍了用户到用户（User-to-User，U2U）认证：KDC 使用验证方 TGT 中的会话密钥保护服务票据，服务端仍使用自己的 TGT 会话密钥验证票据。U2U 改变的是票据加密密钥，不会替换票据中的客户端身份，也不等于 S4U 委派。
 
 下一章（也是最后一章）将介绍一些额外的网络认证协议，并更深入地探讨SSPI API的使用方式。
 
