@@ -40,11 +40,16 @@
     e.addEventListener("click", () => {
       navbarToggler.classList.remove("active");
       navbarCollapse.classList.remove("show");
+      navbarToggler.setAttribute("aria-expanded", "false");
+      navbarToggler.setAttribute("aria-label", "Open navigation");
     })
   );
   navbarToggler.addEventListener("click", function () {
     navbarToggler.classList.toggle("active");
     navbarCollapse.classList.toggle("show");
+    const expanded = navbarCollapse.classList.contains("show");
+    navbarToggler.setAttribute("aria-expanded", expanded ? "true" : "false");
+    navbarToggler.setAttribute("aria-label", expanded ? "Close navigation" : "Open navigation");
   });
 
   // ===== submenu
