@@ -379,14 +379,24 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 - `support_requests` 表通过数据库 schema 初始化，Lab reset 会重新创建数据库与演示数据。
 - 专属 Smoke Test 覆盖正常报表、Boolean 条件差异、Time 延迟、工单安全写入及后续客户关联结果。
 
+### 第四批：库存调整 UPDATE Injection
+
+**已实现并通过专属 Docker CI：**
+
+- 新增 `inventory` 表，使用真实商品外键、库存数量、补货阈值和最后盘点时间。
+- 管理员页面 `/admin/inventory-adjustment.php` 模拟供应商盘点后的库存校准流程。
+- UPDATE 语句故意将 SKU 拼接进 `WHERE`，并将盘点数量拼接进 `SET`。
+- Smoke Test 覆盖正常更新单条记录、数值字段 SQL 表达式注入，以及 SKU 条件注入将更新范围扩大到全部六条库存记录。
+- 测试结束后恢复所有库存种子数量，并验证六条记录均恢复，避免测试污染后续回归。
+- 库存种子依赖商品记录，因此由 `database/seed-inventory.sql` 在商品种子写入后执行；entrypoint 与 reset 流程保持相同顺序，健康检查也验证库存记录数。
+
 ### 后续 SQL 场景
 
 | 页面 / 业务功能 | 后续 SQL 知识点 | 状态 |
 |---|---|---|
-| 库存调整 | UPDATE 上下文、字段边界与业务完整性 | 候选 |
-| 管理员批量操作 | Stacked Queries；只有确认实际驱动支持并可稳定复现后才加入 | 暂不实现 |
 | 报表错误回显 | Error-based SQLi；先确认真实错误处理与页面行为 | 待研究 |
 | 其他盲注上下文 | 不同查询结构下的 Boolean / Time-based Blind | 待研究 |
+| 管理员批量操作 | Stacked Queries；只有确认实际驱动支持并可稳定复现后才加入 | 暂不实现 |
 
 SQL 研究必须继续固定 MariaDB 版本、PDO/MySQLi 调用方式、错误模式、数据库用户权限和 SQL mode。ORM Injection 没有真实 ORM 就不虚构；OOB SQLi 没有真实支持机制就不列入；不要为了增加数量把所有场景堆进同一个查询。
 
@@ -467,4 +477,4 @@ SQL 研究必须继续固定 MariaDB 版本、PDO/MySQLi 调用方式、错误�
 
 ---
 
-本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Blind SQLi 和支持工单 Second-order SQLi 均已实现并通过专属 Docker CI。2026-12-24 当前代码头为 `df315da`；Docker CI push run `51522144256` 与 PR run `51522151368` 均通过，Workflow Lint run `51522151367` 通过。Build and publish lab images run `51522151452` 已完成：镜像 Build 与容器启动/健康检查通过；PR 事件下 Registry 登录、Publish built image 与 release metadata 步骤被跳过，因此不代表已推送公开镜像。PR #403 仍为 draft/open，尚未合并。下一步研究库存 UPDATE 上下文与是否存在真实可复现的 Error-based SQLi 场景。
+本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Blind SQLi、支持工单 Second-order SQLi 和库存 UPDATE 场景均已实现并通过专属 Docker CI。2026-12-24 当前代码头为 `121d484`；Docker CI push run `51523326631` 与 PR run `51523336133` 均通过，Workflow Lint run `51523336194` 通过。Build and publish lab images run `51523336207` 已完成：镜像 Build 与容器启动/健康检查通过；PR 事件下 Registry 登录、Publish built image 与 release metadata 步骤被跳过，因此不代表已推送公开镜像。PR #403 仍为 draft/open，尚未合并。下一步研究是否存在真实、可观察且适合当前 MariaDB/PDO 组合的 Error-based SQLi 场景。
