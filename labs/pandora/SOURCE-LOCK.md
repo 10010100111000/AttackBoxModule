@@ -110,6 +110,7 @@ CI：[Pandora foundation #172](https://github.com/10010100111000/AttackBoxModule
 | 验收项 | 状态 | 证据 / 限制 |
 |---|---|---|
 | 固定上游源码树、版本标记、PHP/DB 兼容性 | PASS | component_versions.sh；固定 Console commit、PHP 7.2.34、MySQL 5.7.42 |
+| 官方 7.0NG.742 Console / Server 发行包哈希 | PASS | Provenance workflow #1：三个官方 tarball SHA-256 全部匹配；artifact 17737903403 |
 | Console 登录、Agent、Event、Report 业务流程 | PASS | browser_acceptance.py |
 | Admin / File Manager 实际上传与 PHP 执行 | PASS | CI #175：Matt 会话访问原版页面、解析实际表单隐藏字段、上传 PHP 探针、验证 images 路径与 matt:matt 属主，并通过 HTTP 执行 |
 | SNMP process MIB 暴露真实 host_check 参数 | PASS | foundation_smoke.sh |
@@ -129,8 +130,8 @@ CI：[Pandora foundation #172](https://github.com/10010100111000/AttackBoxModule
 - CI #173 没有进入攻击链阶段：基础 Smoke Test 把初始 53 条 Session 快照错误地当成应用启动后的持久行数。上游 `load_session.php` 会主动删除 `data IS NULL` 的空会话；当前测试已改为检查持久的 Matt / Daniel 基准记录，不再要求空会话保留。CI #174 已通过修正后的 Session 验收。
 - File Manager 是原版可用的替代 Web RCE 路径；CI #175 已独立验证原版表单上传、文件属主 matt:matt 与 PHP HTTP 执行。它是替代路径，不替代 Events 主链。
 - File Repository 是另一个独立功能；当前不属于 TryToPwn 主链验收范围。
-- 官方 SourceForge tarball 的公开 SHA-256 已记录；本地下载尝试因容器外网 DNS 不可用而失败，尚未重新计算包体哈希。当前镜像仍从固定上游 Git commit 构建。不得宣称包级逐字节复刻。
-- 因此：CI #175 证明基础镜像、主攻击链、File Manager 替代路径、浏览器业务与 Docker 重启持久性验收通过；官方发行包本地哈希复验和 HTB 定制二进制的字节级一致性仍是剩余工作。
+- 官方 SourceForge Console、普通 Server 与 FIX_PERL2020 Server 三个 tarball 已由独立 GitHub Actions provenance workflow #1 实际下载并重新计算 SHA-256，三份均匹配 SourceForge 公布值。校验清单与包内文件列表已上传为 artifact 17737903403。当前镜像仍从固定上游 Git commit 构建，因此官方包完整性已验证，但 Git 源码树与 tarball 的逐文件一致性仍需比较。
+- 因此：CI #175 证明基础镜像、主攻击链、File Manager 替代路径、浏览器业务与 Docker 重启持久性验收通过；官方 tarball 与固定 Git commit 的逐文件差异、HTB 定制二进制的字节级一致性仍是剩余工作。
 ## 官方发行包差异与当前选择
 
 - 已确认 HTB 使用的版本后缀 `FIX_PERL2020` 对应 SourceForge 独立官方发行目录，不是普通 `742` 目录的同一组文件。
