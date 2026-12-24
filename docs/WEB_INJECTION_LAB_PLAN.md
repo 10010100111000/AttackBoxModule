@@ -371,7 +371,7 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 - 操作状态为 `prepared → committed` 或 `prepared → rolled_back`。商品行 INSERT / UPDATE 与日志状态切换到 `committed` 在同一个 MariaDB InnoDB 事务内提交；因此恢复程序能够判断文件变更是否随商品数据一起提交。
 - 上传、转换或数据库提交失败时，恢复程序按日志清单恢复旧 source / preview / legacy preview / thumbnail，并删除原本不存在的新文件。已提交的操作只清除备份，不回滚新文件。
 - 新增 `scripts/recover-catalog-files.php`，entrypoint 在启动 Apache 前运行恢复：未提交的 `prepared` 操作执行回滚并标记 `rolled_back`；`committed` / `rolled_back` 操作清理备份后删除日志；同时清理创建备份目录后、写入数据库日志前发生中断所留下的孤立目录。无法安全恢复时启动失败，不让应用带着不一致文件状态继续服务。
-- Smoke Test 覆盖：保存商品 1 不会覆盖另一管理员刚修改的商品 2；同一商品的陈旧版本被拒绝；重复 SKU 导致数据库更新失败时原 source / preview / thumbnail 哈希保持不变；新商品 INSERT 失败时不会留下孤立文件或数据库行；已提交日志只清理备份；模拟进程在文件替换后中断，重启整个容器后验证旧文件恢复、新文件删除、日志清空。
+- Smoke Test 覆盖：保存商品 1 不会覆盖另一管理员刚修改的商品 2；同一商品的陈旧版本被拒绝；重复 SKU 导致数据库更新失败时原 source / preview / thumbnail 哈希保持不变；新商品 INSERT 失败时不会留下孤立文件或数据库行；模拟数据库提交后进程中断，重启容器后保留已提交的新文件并清理备份；模拟数据库提交前进程中断，重启后恢复旧文件并删除新文件；同时清理无数据库日志的孤立备份目录，最后断言操作日志表为空。
 - **一致性边界：** 这是可跨 PHP 进程 / 容器重启恢复的补偿日志，不是 MariaDB 与文件系统之间的分布式 ACID 事务。它依赖数据库日志和备份文件仍然可用；磁盘损坏、备份目录丢失或整容器数据层被删除不在本机制的恢复范围内。操作日志中的目标路径限定在 source / previews / thumbs 目录，并在恢复时重新校验。
 
 **并发创建 ID：**
@@ -560,4 +560,4 @@ SQL 研究必须继续固定 MariaDB 版本、PDO/MySQLi 调用方式、错误�
 
 ---
 
-本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE、商品详情数字型 Blind SQLi、十个 MariaDB 最小权限 profile、工单状态列级 UPDATE、商品单行事务、独立自增 ID 序列和可恢复文件操作日志均已实现并通过专属 Docker CI。2026-12-24 当前代码头为 `75ea976`；Docker CI push run `51544568510` 与 PR run `51544576147` 均通过，Workflow Lint run `51544576168` 通过。Build and publish lab images run `51544576129` 已完成：镜像 Build 与容器启动/健康检查通过；PR 事件下 Registry 登录、Publish built image 与 release metadata 步骤被跳过，因此不代表已推送公开镜像。Smoke Test 实际重启容器，验证 prepared 文件日志被恢复、未提交新文件被删除且日志清空。PR #403 仍为 draft/open，尚未合并。不新增不存在的 DELETE / 软删除业务；下一步可审查恢复任务的运维观测和序列/日志保留策略。
+本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE、商品详情数字型 Blind SQLi、十个 MariaDB 最小权限 profile、工单状态列级 UPDATE、商品单行事务、独立自增 ID 序列和可恢复文件操作日志均已实现并通过专属 Docker CI。2026-12-24 当前代码头为 `be4192e`；Docker CI push run `51545553601` 与 PR run `51545563526` 均通过，Workflow Lint run `51545563431` 通过。Build and publish lab images run `51545563442` 已完成：镜像 Build 与容器启动/健康检查通过；PR 事件下 Registry 登录、Publish built image 与 release metadata 步骤被跳过，因此不代表已推送公开镜像。Smoke Test 实际重启容器，分别验证 committed / prepared 日志恢复及无日志孤立目录清理。PR #403 仍为 draft/open，尚未合并。不新增不存在的 DELETE / 软删除业务；下一步可审查恢复任务的运维观测和序列/日志保留策略。
