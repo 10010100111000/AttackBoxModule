@@ -12,6 +12,8 @@ destination = Path(sys.argv[2]).resolve()
 if not (source / "index.html").is_file():
     raise SystemExit("Pinned CCTV website source is missing index.html")
 
+if destination.exists():
+    shutil.rmtree(destination)
 destination.mkdir(parents=True, exist_ok=True)
 for name in ("css", "js", "images", "fonts", "images_02"):
     origin = source / name
@@ -47,7 +49,7 @@ if logo_count != 1:
     raise SystemExit(f"Expected one upstream header logo, found {logo_count}")
 
 page = re.sub(
-    r'<img src="images/logo\.webp" class="w-150px" alt="">?',
+    r'<img src="images/logo\.webp" class="w-150px" alt=""\s*/?>',
     '<h4 class="text-white mb-0">SecureVision</h4>',
     page,
 )
