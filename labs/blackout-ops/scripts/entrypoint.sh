@@ -14,7 +14,7 @@ runuser -u blackout-web -- env \
   UPLOAD_DIR=/var/lib/blackout-ops/uploads \
   FLAG_PATH=/opt/blackout/flags/web.txt \
   PUPPETEER_CACHE_DIR=/opt/puppeteer-cache \
-  BOT_APP_ORIGIN=http://127.0.0.1:3000 \
+  BOT_APP_ORIGIN=http://127.0.0.1:1337 \
   node /opt/blackout/app.js &
 app_pid=$!
 
