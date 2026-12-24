@@ -365,8 +365,8 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 - 商品事务测试曾错误使用公开 `catalog_read` 读取管理员专用 original_image / legacy_preview / row_version；已将该测试连接改为 `catalog_write`。商品种子使用 `INSERT IGNORE`，不要求应用账户更新商品主键。
 - 最新 SQLi 权限边界提交 `765a0e3` 的 Docker Smoke 与 Workflow Lint 均通过：商品 UNION 的 original_image、订单/报表/二次工单中的 password_md5、库存 reorder_point UPDATE 与 products.price 子查询均被数据库拒绝；原有 SQLi 成功利用测试仍通过。
 - 客户凭据隔离正在推进：提交 `694baaf` 将登录查询改为调用 `northstar.verify_customer_password()`；`f443137` 在 schema 中创建 SQL SECURITY DEFINER 函数，并将 customer_auth 的权限改为公开列 SELECT + 函数 EXECUTE；`6b55536` 补充有效/无效密码验证、直接读取 password_md5 拒绝，以及其他 profile 不得执行该函数的测试。该设计仅隐藏哈希读取，不消除 SQLi 可调用函数进行在线密码猜测的 oracle；当前仍使用遗留 MD5。
-- 最新代码头 `6b55536` 的 Workflow Lint run `51606533361` 已通过；Docker Smoke run `51606533308` 与镜像构建 run `51606533347` 正在执行，待结果确认。
-- 当前实际状态：应用层投影已收敛；数据库层最小列权限尚未生效。下一步需要由有权限的仓库写入路径允许修改授权 SQL，再同时提交 schema、allocator、healthcheck/权限测试和文档，并以完整 Docker Smoke 验证每条业务查询及越权字段拒绝。
+- 最新客户凭据隔离代码提交 `6b55536` 的 Workflow Lint run `51606533361` 已通过，Docker Smoke run `51606533308` 已通过（MariaDB 初始化、正常客户登录、SQLi 认证绕过、密码验证函数正反向测试、直接读取 `password_md5` 拒绝、非认证 profile 执行函数拒绝均通过）。文档提交 `29878ca` 后触发的 Docker Smoke run `51606728163` 也已通过；镜像 Build / Health run `51606728099` 仍在执行，PR 事件下 Registry 登录、公开推送和 release metadata 跳过。
+- 当前实际状态：列级数据库授权已生效；商品/订单/报表/工单/库存 SQLi 的未授权字段边界已通过真实 HTTP Smoke。客户认证密码验证值改由 DEFINER 函数读取，应用账户只有 EXECUTE；直接 SELECT 被拒绝，原有 SQLi 登录绕过仍可复现。
 
 
 ### 商品目录事务与文件补偿（2026-12-24）
@@ -424,7 +424,7 @@ PHP 第一轮与 Apache 主要场景完成后，开始把 MariaDB 加入同一�
 
 **已实现并通过专属 Docker CI：**
 
-- 客户账户登录页 `/account/login.php`：旧式 MD5 密码校验查询将邮箱和密码拼接进 SQL；Smoke Test 覆盖正常登录和认证绕过。
+- 客户账户登录页 `/account/login.php`：邮箱和密码仍拼接进 SQL，保留认证绕过教学场景；密码验证移入 `SQL SECURITY DEFINER` 函数 `verify_customer_password()`，应用 profile 只获 EXECUTE，不再直接读取 `password_md5`。函数只返回布尔结果，但仍形成在线密码猜测 oracle；MD5 保留为旧式教学实现。Smoke Test 覆盖正常登录、认证绕过和数据库列权限拒绝。
 - 客户账户页 `/account/index.php`：根据会话中的客户 ID 查询订单，使用 PDO 原生预处理语句作为安全对照。
 - 访客订单查询页 `/track-order.php`：订单号和邮箱均进入字符串 SQL 上下文；Smoke Test 覆盖正常查询、订单号条件注入与邮箱条件注入导致的订单访问控制绕过。
 - 增加 `customer_accounts` 与 `orders` 表及固定演示数据。MD5 是该旧式登录流程的遗留实现，不把弱密码哈希与 SQL Injection 根因混为一谈；本场景不冒称第三方产品 CVE。
@@ -575,4 +575,4 @@ SQL 研究必须继续固定 MariaDB 版本、PDO/MySQLi 调用方式、错误�
 
 ---
 
-本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE、商品详情数字型 Blind SQLi、十个 MariaDB 业务 profile、列级数据库权限、SQLi 实际列权限边界回归、商品单行事务、商品级互斥锁、单行 ID allocator、按商品运行时恢复、SHA-256 备份校验、多文件恢复预检、事务目录异常项检测、符号链接 / 硬链接防护和数据库越权拒绝测试均已实现。客户密码验证值现由 SQL SECURITY DEFINER 函数读取，应用 profile 只有 EXECUTE，尚待最新 Docker Smoke 验收；该函数仍提供布尔密码验证 oracle，且底层 MD5 仅作为教学遗留实现。PR #403 保持 draft/open，未合并 main。
+本文件同时记录漏洞规划与实现验收状态。当前 PHP 第一轮、Apache CVE-2024-38475 / CVE-2024-38474 / CVE-2024-38476 / CVE-2023-25690、Alias + `<Directory>` / `<Location>` 授权范围冲突，以及 SQL 商品目录、客户登录、订单查询、报表 Boolean/Time/Error-based SQLi、支持工单 Second-order SQLi、库存 UPDATE、商品详情数字型 Blind SQLi、十个 MariaDB 业务 profile、列级数据库权限、SQLi 实际列权限边界回归、客户密码验证 DEFINER 封装、商品单行事务、商品级互斥锁、单行 ID allocator、按商品运行时恢复、SHA-256 备份校验、多文件恢复预检、事务目录异常项检测、符号链接 / 硬链接防护和数据库越权拒绝测试均已实现。客户密码验证值由 SQL SECURITY DEFINER 函数读取，应用 profile 只有 EXECUTE；Docker Smoke 与 Workflow Lint 均通过。函数仍提供布尔密码验证 oracle，底层 MD5 仅作为教学遗留实现。镜像 Build / Health run `51606728099` 仍在执行；PR #403 保持 draft/open，未合并 main。
