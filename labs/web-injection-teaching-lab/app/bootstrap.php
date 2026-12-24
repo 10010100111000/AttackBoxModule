@@ -191,9 +191,32 @@ function lab_catalog_operation_directory(string $operationId): string
     return LAB_UPLOAD_DIR . '/.transactions/' . $operationId;
 }
 
+function lab_catalog_path_has_symlink_component(string $path): bool
+{
+    if ($path === '' || $path[0] !== '/') {
+        return true;
+    }
+
+    $current = '';
+    foreach (explode('/', trim($path, '/')) as $component) {
+        if ($component === '' || $component === '.') {
+            continue;
+        }
+        $current .= '/' . $component;
+        if (is_link($current)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 function lab_catalog_file_path_allowed(string $path): bool
 {
     if ($path === '' || strpos($path, "\0") !== false || preg_match('#(^|/)\.\.?(/|$)#', $path)) {
+        return false;
+    }
+    if (lab_catalog_path_has_symlink_component(dirname($path))) {
         return false;
     }
 
