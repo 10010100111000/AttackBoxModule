@@ -78,6 +78,22 @@ def main() -> None:
         assert 'pandora-core' in page.locator('body').inner_text(), 'Agent detail page does not identify pandora-core'
         print('PASS: Agent detail')
         visit_page('/index.php?sec=view&sec2=operation/agentes/status_monitor&ag_freestring=pandora-core', 'Module monitoring inventory', ['CPU Usage', 'Available Memory'])
+        cpu_row = page.locator('tr').filter(has_text='CPU Usage').first
+        module_detail_link = cpu_row.locator('a[href*="show_module_detail_dialog"]').first
+        assert module_detail_link.count() == 1, 'CPU Usage module history detail link is missing'
+        module_detail_link.click()
+        page.wait_for_function(
+            """() => {
+                const dialog = document.querySelector('#monitor_details_window');
+                return !!dialog && dialog.innerText.includes('Data') && dialog.innerText.includes('18.4');
+            }""",
+            timeout=15000,
+        )
+        module_detail_text = page.locator('#monitor_details_window').inner_text()
+        assert 'Data' in module_detail_text, 'module history dialog has no data column'
+        assert 'Timestamp' in module_detail_text or 'Time' in module_detail_text, 'module history dialog has no time column'
+        assert '18.4' in module_detail_text, 'seeded CPU history sample is missing from module history dialog'
+        print('PASS: Module history detail')
         visit_page('/index.php?sec=estado&sec2=operation/snmpconsole/snmp_view', 'SNMP Console', ['SNMP Console'])
         print('CHECK: user and profile management pages')
         visit_page('/index.php?sec=gusuarios&sec2=godmode/users/user_list&tab=user', 'User management', ['User management', 'admin', 'matt', 'daniel'])
@@ -98,6 +114,17 @@ def main() -> None:
         assert directory_inputs.count() >= 1, 'File Manager relative directory field missing'
         assert real_directory_inputs.first.input_value() == '/var/www/pandora/pandora_console/images', 'File Manager is not browsing the original images directory'
         assert directory_inputs.first.input_value() == 'images', 'File Manager is not using the original images directory as its relative path'
+        mimetypes_link = page.locator('a[href*="directory=images/mimetypes"]').filter(has_text='mimetypes').first
+        assert mimetypes_link.count() == 1, 'File Manager images/mimetypes directory link is missing'
+        mimetypes_link.click()
+        page.wait_for_load_state('domcontentloaded')
+        assert 'Index of images/mimetypes' in page.locator('body').inner_text(), 'File Manager did not browse into images/mimetypes'
+        parent_directory_link = page.locator('a[href*="directory=images&hash2="]').filter(has_text='Parent directory').first
+        assert parent_directory_link.count() == 1, 'File Manager parent directory link is missing'
+        parent_directory_link.click()
+        page.wait_for_load_state('domcontentloaded')
+        assert 'Index of images' in page.locator('body').inner_text(), 'File Manager did not return to the images directory'
+        print('PASS: File Manager directory browsing')
 
         page.goto(BASE + '/index.php?sec=gsetup&sec2=godmode/setup/file_manager', wait_until='domcontentloaded')
         file_manager_html = page.content()
@@ -192,11 +219,25 @@ def main() -> None:
         print('EVENT TABLE ROWS:', event_table[:6000])
         assert WEB_FLAG in event_table, 'Web Flag event is not visible in the rendered Events table'
         assert page.locator('select[name="response_id"] option[value="1"]').count() == 1, 'original Ping to host event response is missing'
+        flag_event_link = page.locator('#events tbody a').filter(has_text=WEB_FLAG).first
+        assert flag_event_link.count() == 1, 'Web Flag event detail link is missing'
+        flag_event_link.click()
+        page.wait_for_function(
+            """() => {
+                const dialog = document.querySelector('#event_details_window');
+                return !!dialog && dialog.innerText.includes('General') && dialog.innerText.includes('Details');
+            }""",
+            timeout=15000,
+        )
+        event_detail_text = page.locator('#event_details_window').inner_text()
+        assert 'General' in event_detail_text and 'Details' in event_detail_text, 'original Event detail tabs are missing'
+        assert page.locator('.ui-dialog-title').filter(has_text=WEB_FLAG).count() >= 1, 'Event detail dialog title does not identify the Web Flag event'
+        print('PASS: Event detail modal')
 
         page.goto(BASE + '/index.php?sec=reporting&sec2=operation/reporting/reporting_viewer&id=1', wait_until='domcontentloaded')
         assert 'Daily Infrastructure Summary' in page.locator('body').inner_text(), 'normal report inventory did not render'
         page.screenshot(path='/artifacts/pandora-console-acceptance.png', full_page=True)
-        print('PASS: Pandora login, tactical view, agent detail, module monitoring, SNMP console, user/profile management, File Manager, event review and report inventory browser workflows')
+        print('PASS: Pandora login, tactical view, agent detail, module inventory/history, SNMP console, user/profile management, File Manager browsing/upload, event list/detail and report inventory browser workflows')
         browser.close()
 
 if __name__ == '__main__':
