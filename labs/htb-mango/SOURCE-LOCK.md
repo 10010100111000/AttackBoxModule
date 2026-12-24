@@ -39,8 +39,8 @@
 | Mango home | A fresh home has standard shell files and .bash_history -> /dev/null; .dbshell and .mongorc.js can appear after the player uses the Mongo shell | Do not pre-seed interaction-generated files such as .dbshell or .mongorc.js |
 | Admin home | admin UID 4000000000, GID 1001, shell /bin/sh; .bash_history -> /dev/null. Interactive jjs use can generate .jjs.history owned root:admin | Preserve UID/GID, /bin/sh, bash-history symlink and default skeleton; allow jjs to create its own history at runtime |
 | User flag | Original user.txt is in /home/admin and mode 0400 in independent shell listing | Put TTP User Flag at /home/admin/user.txt, owner admin, mode 0400 |
-| jjs | /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs is 10352 bytes, root:admin, mode 6754; mtime 2019-07-18 | Use genuine OpenJDK 11 jjs; preserve the original size as reference evidence and assert the reconstructed binary size, owner, group and mode |
-| OpenJDK | Original jjs timestamp and size point to Ubuntu Bionic OpenJDK 11.0.4; Ubuntu published `11.0.4+11-1ubuntu2~18.04.3` for Bionic | Pin the original Bionic JRE package version and assert the original 10,352-byte jjs binary |
+| jjs | Original `/usr/lib/jvm/java-11-openjdk-amd64/bin/jjs` is 10,352 bytes, root:admin, mode 6754; mtime 2019-07-18 | Preserve genuine OpenJDK 11 jjs with root:admin ownership and mode 6754. Current reconstruction uses the available Bionic 11.0.19 binary (10,320 bytes); this size difference remains explicit |
+| OpenJDK | Original jjs timestamp and size point to Ubuntu Bionic OpenJDK 11.0.4; Ubuntu published `11.0.4+11-1ubuntu2~18.04.3` for Bionic | The exact 11.0.4 JRE .deb is absent from the current archive index. The reconstruction pins available Bionic `11.0.19+7~us1-0ubuntu1~18.04.1` and documents the 10,320-byte jjs variance |
 | Root path | admin uses jjs to read root files or write root's authorized_keys | Preserve real SUID jjs behavior and root-owned SSH directory; no simulated privilege endpoint |
 
 ## Component versions and confidence
@@ -50,15 +50,15 @@
 | Ubuntu | 18.04 Bionic | Confirmed release family; exact rootfs package snapshot unavailable |
 | Apache | Ubuntu 2.4.29 package family | Confirmed banner; exact package revision not established |
 | OpenSSH | Ubuntu 7.6p1 package family | Confirmed banner; exact package revision 4ubuntu0.3 appears in Nmap |
-| OpenJDK | `11.0.4+11-1ubuntu2~18.04.3` | Original jjs size, mtime and Bionic package publication evidence align; the build now pins this package |
+| OpenJDK | `11.0.19+7~us1-0ubuntu1~18.04.1` | Available Bionic package; genuine jjs binary is 10,320 bytes versus the original 10,352-byte evidence |
 | PHP | PHP 7.2 on Bionic | PHP patch version not established by inspected public evidence; record actual installed package version |
-| MongoDB server and shell | Official MongoDB Bionic 4.0 repository, version 4.0.12 | Original shell and server both report 4.0.12; install the matching official server and shell packages |
+| MongoDB server and shell | Official MongoDB Bionic 4.0 HTTPS package artifacts, version 4.0.12 | Original shell/server both report 4.0.12; Dockerfile downloads the two exact .deb files and verifies SHA256 before installation |
 | PHP MongoDB extension | Prebuilt `mongodb.so`, PECL mongodb 1.6.0, PHP 7.2.24, PHP API 20170718, Ubuntu 18.04 amd64; checked into `build/php/ubuntu18.04-amd64/php7.2-api-20170718/` | Binary is SHA256-pinned and loaded at image build; no PECL compiler/toolchain runs in the image build |
 | Composer library | mongodb/mongodb 1.5.1 and psr/log 1.1.0 reconstruction pins | Period-correct packages available before the machine release; exact original installed.json package versions are not confirmed |
 
-The MongoDB 4.0 repository is configured over HTTPS with exact 4.0.12 package version pins and `trusted=yes` for historical repository-signature compatibility. APT still checks package hashes against the downloaded Packages index, but the index signature is not authenticated by APT; before GHCR publication, add separately recorded SHA256 pins for the exact server and shell .deb artifacts.
+MongoDB 4.0.12 server and shell are downloaded directly from the official HTTPS Bionic repository. The Dockerfile pins their SHA256 values: server `fc027075f993a4be55c18827c556ff790f82833a45c0a596990ee9101efd9587`, shell `305ab2a694e49e828bb9c5e1f547fbe67236ae8f41e1db5847c1209c73c1ca46`. The Ubuntu CA bundle is installed before either download; no unsigned MongoDB APT repository is configured.
 
-Do not describe reconstructed package revisions as original host facts when the original package inventory is unavailable. MongoDB 4.0.12 is directly observed in the original shell/server transcript. Ubuntu published the Bionic OpenJDK package `11.0.4+11-1ubuntu2~18.04.3`, matching the original jjs evidence; the build pins that package and still requires runtime checks for binary size, ownership, mode and SUID/SGID behavior.
+Do not describe reconstructed package revisions as original host facts when the original package inventory is unavailable. MongoDB 4.0.12 is directly observed in the original shell/server transcript. Ubuntu published Bionic OpenJDK `11.0.4+11-1ubuntu2~18.04.3`, matching the original jjs evidence, but that .deb is absent from the current archive index. The current build therefore uses the available Bionic OpenJDK 11.0.19 package and explicitly records the 10,320-byte jjs variance; ownership, mode and SUID/SGID behavior remain mandatory runtime checks.
 
 ## Service and Host behavior
 
@@ -105,7 +105,7 @@ Do not describe reconstructed package revisions as original host facts when the 
 | mango SSH, admin denied SSH, admin available through local su | config/sshd_config; Dockerfile account creation | sshd config check; later independent SSH/su player path | Config build check pending; exploit path blocked |
 | admin UID/GID and shell | Dockerfile | Docker workflow checks UID 4000000000, GID 1001 and /bin/sh | Pending build |
 | User and Root file permissions | Dockerfile; flags/user.txt; flags/root.txt | Docker workflow checks mode 0400; later player-path Flag checks | Pending build; Flag path blocked |
-| jjs is genuine OpenJDK 11.0.4 binary, root:admin, mode 6754 | Dockerfile; OpenJDK 11.0.4+11-1ubuntu2~18.04.3 | Docker workflow checks 10,352-byte executable, package version, owner/group/mode; actual privileged file read and root SSH path remain acceptance checks | Pending runtime; exploit blocked |
+| jjs is genuine OpenJDK 11 binary, root:admin, mode 6754 | Dockerfile; OpenJDK 11.0.19+7~us1-0ubuntu1~18.04.1 | Docker workflow checks the 10,320-byte executable, package version, owner/group/mode; actual privileged file read and external player path remain acceptance checks | Pending runtime; exploit blocked |
 
 - SUID/SGID acceptance is not inferred from the file mode alone. `tests/jjs-identity.js` launches `/usr/bin/id` from the actual Nashorn process and reports effective/real UID and GID; The Docker build and runtime workflow run the probe as `admin` and as a temporary `jjsprobe` account (UID/GID 2000, supplementary group admin). The admin probe requires `euid=0`, `ruid=4000000000`, `egid=1001`, `rgid=1001`; the isolated probe requires `euid=0`, `ruid=2000`, `egid=1001`, `rgid=2000`, directly distinguishing SUID from SGID. The temporary account is removed before the image is finalized. These are component identity checks, not the complete player-path E2E. The player pivot from `mango` to `admin` is separately tested through a pseudo-terminal using `script`, because `su` reads its password from a controlling terminal rather than ordinary piped stdin.
 
@@ -115,13 +115,13 @@ Do not describe reconstructed package revisions as original host facts when the 
 - The Analytics page is a visual local reconstruction of the documented Flexmonster-style dead end. It does not load the original commercial Flexmonster library or reproduce its remote Connect/Open integration.
 - The Web Flag is a TryToPwn-only service_reference field on the existing admin document, displayed on the authenticated home page. It is explicitly not an original HTB field.
 - Composer 2.2.24 generates a newer installed.json wrapper than Composer 1. The public package disclosure is preserved, but the exact legacy metadata shape is a documented reconstruction difference.
-- MongoDB 4.0.12 and the Bionic OpenJDK 11.0.4 package are now pinned to the original versions. Exact original PHP patch, PHP extension version, Composer package set and original private application source remain unestablished.
+- MongoDB 4.0.12 server/shell packages are pinned by SHA256. The available Bionic OpenJDK 11.0.19 package is used because the original 11.0.4 .deb is no longer in the current archive index; the 10,320-byte jjs binary variance is documented. Exact original PHP patch, PHP extension version, Composer package set and private application source remain unestablished.
 - No exploit-chain E2E has been run. G3.5 remains BLOCKED until build, health, normal-business smoke and page review are complete and every important difference is resolved or accepted.
 
 
 ## G0 status
 
-Reference identity, ports, virtual-host behavior, visible pages, MongoDB 4.0.12 query mechanism, recovered credentials, account pivot and jjs privilege boundary are source-verified. Exact original PHP patch, PHP extension version, Composer package set and private application source remain unavailable; these are documented reconstruction variances, not invented facts.
+Reference identity, ports, virtual-host behavior, visible pages, MongoDB 4.0.12 query mechanism, recovered credentials and account pivot are source-verified. The original jjs metadata is source-verified; the reconstructed 11.0.19 binary has an explicit size variance. Exact original PHP patch, PHP extension version, Composer package set and private application source remain unavailable.
 
 ## Sources
 
