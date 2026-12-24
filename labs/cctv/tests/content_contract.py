@@ -202,6 +202,7 @@ def main() -> None:
     for fragment in ("shutil.copytree", '"css", "js", "images", "fonts", "images_02"', "Protection You Can Trust", "Staff Login", 'href="/zm/"', "#FFD337"):
         require(fragment in adapter, f"upstream CCTV website adapter contract: {fragment}")
     require("eyefortress" in adapter.lower() and "cctv.ttp" in adapter and "ravikant7257" in adapter, "adapter replaces upstream brand and contact identity")
+    require('"images/icon.webp", "images/logo.webp"' in adapter and "unused_path.unlink()" in adapter, "unused upstream brand images are removed from the runtime image")
     require('COPY site/ /var/www/securevision/' in read("labs/cctv/Dockerfile"), "SecureVision document root remains a single static site")
     require("cctv-motioneye-runner" in read("labs/cctv/Dockerfile"), "MotionEye RTSP readiness runner is installed in the image")
     catalog = json.loads(read("catalog/lab-images.json"))
