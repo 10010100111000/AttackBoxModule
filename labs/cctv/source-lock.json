@@ -365,7 +365,11 @@
         "source_stylesheet": "css/style.css",
         "source_theme": "css/colors/scheme-01.css",
         "import_method": "Pinned shallow Git fetch during Docker image build; full css/, js/, images/, fonts/ and images_02/ directories are retained.",
-        "adapter": "labs/cctv/scripts/adapt-securevision-template.py"
+        "adapter": "labs/cctv/scripts/adapt-securevision-template.py",
+        "excluded_assets": [
+          "images/icon.webp: replaced by images/svg-color/cctv.svg",
+          "images/logo.webp: replaced by SecureVision text wordmark"
+        ]
       },
       "identity": {
         "name": "SecureVision CCTV & Security Solutions",
