@@ -54,7 +54,7 @@ assert "chmod 0700 /opt/reset/seed" in setup
 assert "chmod 0400 /opt/reset/seed/*.txt" in setup
 assert "chown root:adm /var/log/apache2/access.log /var/log/apache2/error.log" in setup
 assert "chown syslog:adm /var/log/syslog /var/log/auth.log" in setup
-assert "chown syslog:adm /var/log/syslog /var/log/auth.log" in entrypoint
+assert 'chown syslog:adm "$log"' in entrypoint
 assert "tmux new-session -d -s sadm_session" in entrypoint
 assert "sudo -S nano /etc/firewall.sh" in entrypoint
 assert "sudo -S -l" not in entrypoint
