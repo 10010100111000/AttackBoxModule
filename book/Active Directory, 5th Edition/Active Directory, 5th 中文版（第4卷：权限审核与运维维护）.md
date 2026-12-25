@@ -143,11 +143,11 @@ AD 通过属性集（Property Set）、验证写入（Validated Write）与扩�
 
 #### 权限锁定( Permission Lockdown )
 
-从表 16-2可以看出，在默认活动目录( Active Directory )安装中，经过身份验证的用户( Authenticated Users )组成员可以访问相当多的信息。如果将经过身份验证的用户添加到 Windows 2000 之前版本兼容访问( Pre-Windows 2000 Compatible Access )组，则还可获得更多信息，因为这样他们就能查看组、用户以及 `inetOrgPerson` 对象的所有属性。开放访问这些信息对许多公司来说都是一个痛点，它们不希望员工能获得这么多信息；也许它们想限制对员工电话号码、地址或其他个人信息的访问。
+从表 16-2可以看出，在默认活动目录( Active Directory )安装中，经过身份验证的用户( Authenticated Users )组成员可以访问相当多的信息。如果将经过身份验证的用户添加到 Windows 2000 之前版本兼容访问（Pre-Windows 2000 Compatible Access）组，则还可获得更多信息，因为该组在相关默认 ACL 中可以获得对组、用户以及 `inetOrgPerson` 对象属性的读取权限。**实际效果取决于该组当前的成员身份和对象 ACL**：不同建域选项及后续管理操作可能使该组包含 `Authenticated Users` 或其他主体；不要仅凭组名推断匿名用户或所有员工是否具有访问权限。Windows Server 2003 起，`Everyone` 默认不再包含 `ANONYMOUS LOGON`，这也会影响旧环境的兼容性行为。开放访问这些信息对许多公司来说都是一个痛点，它们不希望员工能获得这么多信息；也许它们想限制对员工电话号码、地址或其他个人信息的访问。
 
 要移除查看这些信息的能力可能很难做到，尤其是对于那些通过显式属性集访问控制项( Access Control Entry ,ACE)授予的项。此外，所做的任何修改都需要经过全面测试，以确保不会破坏任何业务线应用程序。Microsoft Exchange 对权限锁定尤其敏感；如果取消经过身份验证的用户组对某些属性的访问权限，则可能需要将权限重新授予 Exchange 服务器。ADSI 是另一种常用工具，对默认权限的更改非常敏感。如果已移除假定的权限，你可能会发现 ADSI 调用会失败并出现难以解释的错误。
 
-> **警告**：你无法永久地将目录锁定到让域管理员( Domain Admins )无法访问的程度。该组中的任何人在任何时候都可以取得任何对象的所有权(如果他们尚未拥有该所有权)，并重写安全描述符( Security Descriptor )，以向域管理员或任何其他安全主体( Security Principal )授予访问权限。你的林( Forest )中应只有极少数的域管理员。我们通常建议总数控制在五个或更少，*即使对于规模最大的组织也是如此*。
+> **警告**：在默认管理模型下，不能把 DACL 锁定视为能够永久阻止域管理员（Domain Admins）管理目录对象的安全边界。具备相应权限的域管理员可以取得对象所有权、修改 DACL，或通过其他受信任的管理路径恢复访问。林中应只保留少量经过严格管理的域管理员账户；“五个或更少”是本书作者给出的运维经验值，不是 Microsoft 的硬性限制。实际设计应结合分层管理、紧急访问账户和特权访问工作站等控制措施。
 
 一旦决定继续执行锁定，下一步就是确定如何实现。具体“如何”实施以及由此产生的工作量和影响，完全取决于所涉及的属性以及访问权限的授予方式。
 
@@ -178,7 +178,9 @@ AD 通过属性集（Property Set）、验证写入（Validated Write）与扩�
 
 #### 防止对象被意外删除
 
-Active Directory 管理员经常面临的一个问题是，某个对象或整个组织单位(Organizational Unit, OU)树被意外删除。这通常是因为在使用 Active Directory 用户和计算机(Active Directory Users and Computers, ADUC)工具时犯下的疏忽所致。随后的恢复过程通常涉及权威还原和业务停机。较新版本的 ADUC 在微软管理控制台(Microsoft Management Console, MMC)中包含一个名为“防止对象被意外删除”的复选框。实际上，该复选框只是添加一个访问控制项(Access Control Entry, ACE)到应用该复选框的对象的访问控制列表(Access Control List, ACL)，并阻止删除。因此，由于无法删除其父对象，这也会阻止删除整个树。要删除该对象或树，管理员必须先取消选中该复选框，或手动删除该 ACE。
+Active Directory 管理员经常面临的一个问题是，某个对象或整个组织单位(Organizational Unit, OU)树被意外删除。这通常是因为在使用 Active Directory 用户和计算机(Active Directory Users and Computers, ADUC)工具时犯下的疏忽所致。随后的恢复过程通常涉及权威还原和业务停机。较新版本的 ADUC 在微软管理控制台（Microsoft Management Console，MMC）中包含一个名为“防止对象被意外删除”的复选框。该选项不是只在目标对象上添加一条 ACE；它通常会创建三条拒绝 ACE：在目标对象的 DACL 上拒绝 `DELETE` 和 `DELETE TREE`，并在其父对象的 DACL 上拒绝针对该对象类的 `DELETE CHILD`。前两条用于阻止删除目标对象或对其执行树删除，父对象上的 `DELETE CHILD` 则阻止目标对象被从当前父容器中删除或移动出去。
+
+> **注意**：保护一个 OU 不等于递归保护其中的每个子对象。它主要保护被勾选的对象本身及其在父容器中的位置；OU 内的用户、计算机或组对象仍可能被单独删除，除非这些对象也配置了相应保护。要删除或移动受保护对象，管理员必须先取消该复选框，或移除对应的拒绝 ACE。参见 [Microsoft：恢复已删除对象及防止意外删除](https://learn.microsoft.com/en-us/troubleshoot/windows-server/identity/retore-deleted-accounts-and-groups-in-ad)。
 
 要看到“防止对象被意外删除”复选框，必须先在 ADUC 中选择“查看” → “高级功能”。完成此操作后，可以右键单击目录中的对象，选择“属性”，然后访问“对象”选项卡。图 16-2 显示了在 ADUC 中保护 People OU 的情况，图 16-3 显示了使用 Active Directory 管理中心(Active Directory Administrative Center, ADAC)保护 People OU 的情况。
 
