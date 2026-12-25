@@ -101,7 +101,7 @@ RUN set -eu; \
  mv /var /source/var; ln -s /source/var /var; \
  mv /tmp /source/tmp; ln -s /source/tmp /tmp; \
  chmod 0755 /source /source/home /source/opt /source/etc; \
- chmod 1777 /source/tmp; mkdir -p /source/tmp/root /source/tmp/root_output; chmod 0755 /source/tmp/root; chown marcus:marcus /source/tmp/root_output; chmod 0755 /source/tmp/root_output
+ chmod 1777 /source/tmp
 EXPOSE 22 80
 HEALTHCHECK --interval=25s --timeout=12s --start-period=180s --retries=4 CMD ["/usr/local/sbin/monitorsthree-healthcheck"]
 ENTRYPOINT ["/usr/bin/tini","-g","--","/usr/local/sbin/monitorsthree-entrypoint"]
