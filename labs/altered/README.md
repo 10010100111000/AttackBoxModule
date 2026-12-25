@@ -65,4 +65,4 @@ The smoke test checks login rendering, username enumeration, session-bound PIN s
 
 ## Verification status
 
-Shell syntax and source wiring are checked. Docker image build, first startup, database initialization, normal browser flow, MySQL file operations and the complete Web attack path still require runtime verification.
+**Verified:** GitHub Actions run [#51754715404](https://github.com/10010100111000/AttackBoxModule/actions/runs/51754715404) built the linux/amd64 image, initialized MySQL, ran Laravel migrations and seed, started Nginx/PHP-FPM/MySQL under Supervisor, passed Healthcheck and completed the declared Web attack path. The external-player E2E verified login enumeration, X-Forwarded-For PIN rate-limit bypass, password reset, PHP loose-comparison type juggling, three-column UNION reflection, MySQL `LOAD_FILE` retrieval of the Web Flag and `INTO OUTFILE` PHP execution. The original UHC application source and exact Laravel version remain unconfirmed; Laravel 8.83.1 is a reconstruction pin.

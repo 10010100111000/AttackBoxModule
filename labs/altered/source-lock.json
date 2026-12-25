@@ -83,7 +83,7 @@
   ],
   "runtime_constraints": {
     "docker_web": "The Docker edition is an ordinary Ubuntu 20.04 container running Nginx, PHP-FPM and MySQL under Supervisor. It exposes only TCP 80 and stops after the Web Flag. It shares the Docker host kernel.",
-    "status": "Docker Web-only source committed; build and runtime validation pending.",
+    "status": "Docker Web-only image build, MySQL initialization, Nginx/PHP-FPM startup, Healthcheck and the complete declared Web attack path passed GitHub Actions run 51754715404.",
     "validation_requirements": [
       "Build the Docker Web image and verify Nginx, PHP-FPM and MySQL start under Supervisor.",
       "Verify login, username enumeration, session-bound PIN reset and X-Forwarded-For rate-limit behavior.",
@@ -100,7 +100,7 @@
     "runtime_and_database_facts": "cross_checked_from_three_writeups",
     "exact_php_laravel_versions_and_full_seed_data": "not_confirmed",
     "implementation": "Docker Web-only edition; no User or Root stage",
-    "e2e": "not_run",
+    "e2e": "passed_for_declared_docker_web_scope; GitHub Actions run 51754715404",
     "github_code_search": "exact distinctive-string matches resolve only to writeups; no original Laravel source",
     "screenshot_assets": "public screenshot collection located in DanielCesar7/DanielCesar7",
     "player_profile_content": "eight named UHC bios are documented in public writeups; admin was added for HTB version",
@@ -111,17 +111,17 @@
     "source_selection": "official Laravel 8 skeleton selected; unrelated tournament CMS candidates evaluated and rejected",
     "framework_version": "exact Altered framework version unconfirmed; Laravel 8.83.1 is a same-period sibling-machine reference only",
     "application_reconstruction": "initial_laravel_8.83.1_source_committed",
-    "docker_build": "not_verified; Docker runtime is not available in the current execution environment",
-    "ci": "not_triggered",
+    "docker_build": "passed_on_linux_amd64_github_actions",
+    "ci": "passed; GitHub Actions run 51754715404",
     "challenge_content": "one Web Flag only; no User or Root stage",
     "reset_pin": "per-session random four-digit PIN implemented; public observation 7409 treated as one observed value",
-    "package_source": "The Docker Web image uses live Ubuntu Focal repositories for Nginx/PHP/Supervisor and the Aliyun Trisquel mirror for the exact MySQL 8.0.28-0ubuntu0.20.04.3 amd64 packages. Download/install remains unverified.",
-    "mysql_package_source": "The Aliyun Trisquel mirror index lists the exact Focal MySQL 8.0.28-0ubuntu0.20.04.3 packages for all five pinned package names; Docker download/install/version assertion not verified.",
+    "package_source": "The Docker Web image uses live Ubuntu Focal repositories for Nginx/PHP/Supervisor and the Aliyun Trisquel mirror for the exact MySQL 8.0.28-0ubuntu0.20.04.3 amd64 packages. Download, install and package-version assertions passed in CI.",
+    "mysql_package_source": "The exact Focal MySQL 8.0.28-0ubuntu0.20.04.3 packages were downloaded and installed from the Aliyun Trisquel mirror; all pinned package-version assertions passed in CI.",
     "user_stage": "not implemented; original user.txt is readable by www-data and is not a meaningful privilege boundary",
     "root_stage": "out of scope for this Altered build",
-    "web_smoke": "shell syntax checked; requires a running Docker image for execution",
-    "mysql_file_io": "test script added for LOAD_FILE and INTO OUTFILE through PHP-FPM; not run because Docker is unavailable",
-    "web_tests": "Docker Web smoke and MySQL file-I/O test scripts committed; execution pending image build."
+    "web_smoke": "passed: login, username enumeration, session-bound PIN flow and per-IP rate-limit behavior",
+    "mysql_file_io": "passed through the external player-path SQLi: LOAD_FILE retrieved the Web Flag and INTO OUTFILE created a PHP file executed by PHP-FPM",
+    "web_tests": "Docker build, service startup, Healthcheck, smoke tests and complete declared Web attack path passed in GitHub Actions run 51754715404"
   },
   "application_evidence": {
     "confidence": "Cross-checked across 0xdf (2022), 7Rocky (2022) and Ilias1988 (2026). No original application source was found.",
@@ -628,7 +628,7 @@
       "services": "Nginx, PHP-FPM and MySQL in one ordinary Docker container, supervised by Supervisor.",
       "kernel_boundary": "The container shares the Docker host kernel. No vulnerable kernel is installed or selected.",
       "mysql_file_output": "MySQL receives FILE privilege and secure_file_priv is empty. The mysql account is a member of www-data; /srv/altered/public is setgid root:www-data and mysqld uses umask 0002. The Web Flag is root:www-data mode 0440.",
-      "status": "Web-only Dockerfile and startup scripts committed; build, first startup and HTTP/SQLi runtime checks pending.",
+      "status": "Docker build, initial MySQL initialization, Laravel migrations/seed, service startup, Healthcheck and declared Web attack-path E2E passed in GitHub Actions run 51754715404.",
       "build_tools": [
         "util-linux",
         "Supervisor"
@@ -652,7 +652,7 @@
       "labs/altered/tests/db-file-io.sh"
     ],
     "docker_web": {
-      "status": "web_only_source_committed_build_pending",
+      "status": "web_only_ci_passed",
       "platform": "linux/amd64",
       "base": "Ubuntu 20.04",
       "services": {
@@ -689,7 +689,7 @@
       "mysql_file_output": "MySQL receives FILE privilege and secure_file_priv is empty. The mysql account is a member of www-data; /srv/altered/public is setgid root:www-data and the long-running mysqld process uses umask 0002 so INTO OUTFILE files are group-readable by PHP-FPM. The Web Flag is root:www-data mode 0440 so both www-data and mysql can read it.",
       "build_command": "docker build -t altered-web:dev labs/altered",
       "run_command": "docker run --rm --memory 1g -p 8080:80 altered-web:dev",
-      "build_status": "Dockerfile changed to ordinary Docker Web-only runtime; build not yet verified.",
+      "build_status": "verified; Docker image build, service startup, Healthcheck, smoke tests and full declared Web E2E passed in run 51754715404.",
       "build_tools": [
         "util-linux (runuser permission assertions)",
         "Supervisor (Nginx/PHP-FPM/MySQL process supervision)"

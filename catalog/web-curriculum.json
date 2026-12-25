@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-25",
-  "main_snapshot_commit": "3937a3ab3eb721909594d9a20a5deb11cffb3f4f",
+  "main_snapshot_commit": "c67d1b3d876027a603cd43f523092b40e55ffb6a",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -474,7 +474,12 @@
       "secondary_categories": [
         "auth_session"
       ],
-      "validated_skills": [],
+      "validated_skills": [
+        "auth_session.username-enumeration",
+        "auth_session.password-reset",
+        "sqli.union",
+        "sqli.file-operations"
+      ],
       "implemented_skills": [
         "auth_session.username-enumeration",
         "auth_session.password-reset",
@@ -486,24 +491,27 @@
       ],
       "lab_ci_status": "partial",
       "evidence": "",
-      "note": "Docker edition is Web-only: UHC login/reset, X-Forwarded-For PIN rate-limit bypass, PHP loose-comparison type juggling, three-column MySQL UNION SQLi, LOAD_FILE/INTO OUTFILE and one www-data Web Flag. User is omitted because the original user.txt is directly readable by www-data. No Root stage is part of this build. Docker image build, service startup and Web-path E2E remain unverified.",
+      "note": "Docker edition is Web-only. The declared Web attack path passed: UHC login/username enumeration, session-bound PIN reset with X-Forwarded-For rate-limit bypass, PHP loose-comparison type juggling, three-column UNION reflection, and player-path MySQL LOAD_FILE/INTO OUTFILE. User is omitted because the original user.txt is directly readable by www-data; no Root stage is part of this Docker build. UNION column-count/type probing and database schema enumeration remain implemented but are not yet separately mapped as validated skills.",
       "variant_profile": {
         "technology": "Ubuntu 20.04 Docker container, Nginx 1.18.0, PHP 7.4.3, Laravel 8.83.1 reconstruction, MySQL 8.0.28, Supervisor",
         "initial_discovery": "UHC March Finals staff/player dashboard and account recovery portal",
         "key_constraint_or_mechanism": "Session-bound four-digit PIN reset with X-Forwarded-For-trusted rate limiting; PHP loose-comparison type juggling on JSON GET body; three-column profile SQL injection; MySQL FILE reads and INTO OUTFILE",
         "attack_path": "UHC login/reset -> X-Forwarded-For PIN rate-limit bypass -> JSON GET type juggling -> profile SQLi -> MySQL LOAD_FILE / INTO OUTFILE -> www-data -> Web Flag",
         "incremental_learning_value": "Combines Laravel session handling, reverse-proxy client identity, PHP type juggling and SQLi file operations. The Docker lab intentionally ends at the Web foothold without inventing User or Root stages.",
-        "confidence": "Public Web behavior, eight player hashes, DB schema and service versions cross-checked. Application source is reconstructed. Docker build and Web-path E2E remain pending."
+        "confidence": "Public Web behavior, eight player hashes, DB schema and service versions cross-checked. Application source is reconstructed. Docker build, service startup, Healthcheck and the declared Web attack path passed dedicated GitHub Actions E2E."
       },
-      "skill_mapping_stage": "implemented_in_source; Docker build and Web E2E pending",
-      "e2e_ci_status": "pending",
-      "e2e_ci_type": "dedicated_lab_web_e2e",
+      "skill_mapping_stage": "validated_by_dedicated_web_e2e",
+      "e2e_ci_status": "passed",
+      "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
         "altered"
       ],
       "challenge_paths": [
         "challenges/altered/Altered.md"
-      ]
+      ],
+      "e2e_ci_workflow": ".github/workflows/altered-web.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51754715404",
+      "e2e_ci_commit": "d993707507ed6e6deb75fef77147228dcab63aef"
     },
     {
       "id": "armaxis",

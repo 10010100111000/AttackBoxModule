@@ -10,10 +10,10 @@
 ## Overall coverage
 
 - **98** Labs in the current catalog: **94 Web Labs** and **4 non-Web/service Labs**.
-- **90 / 94** Web Labs declare `validated_skills`; **4** Web Labs have no granular validated-skill mapping recorded.
+- **91 / 94** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **104 / 223** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **304** passing Lab-to-skill mappings across those 104 skills.
+- **308** passing Lab-to-skill mappings across those 104 skills.
 - **28 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
@@ -22,8 +22,8 @@
 
 | Topic | Verified skills | Labs containing verified skills |
 |---|---:|---|
-| SQL injection (`sqli`) | 12 / 15 | `cat`、`cronos`、`gavel`、`goodgames`、`health`、`intense`、`magic`、`metatwo`、`pc`、`pebbles`、`shared`、`soccer`、`socket-agile`、`trick`、`union`、`usage`、`validation`、`yummy`、`zipping` |
-| Authentication vulnerabilities (`auth_session`) | 6 / 11 | `armaxis`、`base`、`devvortex`、`environment`、`facts`、`horizontall`、`htb-cozyhosting`、`intense`、`nocturnal`、`previous`、`previse`、`race`、`shoppy`、`socket-agile`、`soulmate`、`timing` |
+| SQL injection (`sqli`) | 12 / 15 | `altered`、`cat`、`cronos`、`gavel`、`goodgames`、`health`、`intense`、`magic`、`metatwo`、`pc`、`pebbles`、`shared`、`soccer`、`socket-agile`、`trick`、`union`、`usage`、`validation`、`yummy`、`zipping` |
+| Authentication vulnerabilities (`auth_session`) | 6 / 11 | `altered`、`armaxis`、`base`、`devvortex`、`environment`、`facts`、`horizontall`、`htb-cozyhosting`、`intense`、`nocturnal`、`previous`、`previse`、`race`、`shoppy`、`socket-agile`、`soulmate`、`timing` |
 | Path traversal (`file_read`) | 8 / 9 | `alert`、`armaxis`、`broscience`、`caption`、`code`、`forge`、`friendzone`、`guardian`、`heal`、`imagery`、`inject`、`intense`、`overgraph`、`pilgrimage`、`pollution`、`previous`、`socket-agile`、`timing`、`titanic`、`trick`、`updown`、`variatype`、`yummy`、`zipping` |
 | OS command injection (`command_injection`) | 5 / 7 | `broscience`、`caption`、`cronos`、`crossfit`、`down`、`environment`、`horizontall`、`htb-cozyhosting`、`htb-headless`、`imagery`、`inject`、`magic`、`mailroom`、`networked`、`nocturnal`、`oouch`、`openadmin`、`photobomb`、`postman`、`precious`、`previse`、`sau`、`shocker`、`union`、`variatype` |
 | Business logic vulnerabilities (`business_logic`) | 2 / 6 | `delivery`、`timing` |
@@ -61,7 +61,7 @@
 | Lab | Category | Learning focus | Validated skill IDs | Implemented, not individually mapped | E2E |
 |---|---|---|---|---|---|
 | **alert** | xss, file_read, auth_session | Stored XSS and loopback-only administrator browser capability with real filesystem traversal; distinct from reflected WonderCMS | `xss.stored`<br>`xss.cross-user-action`<br>`file_read.path-traversal` | — | E2E 通过 |
-| **altered** | sqli, auth_session | Combines Laravel session handling, reverse-proxy client identity, PHP type juggling and SQLi file operations. The Docker lab intentionally ends at the Web foothold without inventing User or Root stages. | — | `auth_session.username-enumeration`<br>`auth_session.password-reset`<br>`sqli.union`<br>`sqli.union-column-count`<br>`sqli.union-type`<br>`sqli.db-enumeration`<br>`sqli.file-operations` | 待验收 |
+| **altered** | sqli, auth_session | Combines Laravel session handling, reverse-proxy client identity, PHP type juggling and SQLi file operations. The Docker lab intentionally ends at the Web foothold without inventing User or Root stages. | `auth_session.username-enumeration`<br>`auth_session.password-reset`<br>`sqli.union`<br>`sqli.file-operations` | `sqli.union-column-count`<br>`sqli.union-type`<br>`sqli.db-enumeration` | E2E 通过 |
 | **armaxis** | idor, auth_session, file_read, command_injection | A compact Web chain connecting password-reset IDOR with server-side Markdown local-file access in a realistic multi-service application. | `auth_session.password-reset`<br>`idor.direct-object-access`<br>`file_read.lfi` | `command_injection.basic-rce` | E2E 通过 |
 | **artificial** | deserialization, information_disclosure, jwt, service_pivot | 真实 HDF5 反序列化与备份管理平台的 JWT、快照恢复和命令执行边界 | `deserialization.unsafe-parse`<br>`information_disclosure.backup-files`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **base** | auth_session, file_upload | A separate Web-only target stops at the www-data Web Flag. The integrated Challenge repeats the full path and accumulates Web, john User and sudo-find Root Flags. Unix permissions are real: www-data can enumerate /home/john but cannot read user.txt; john cannot read root.txt. | `auth_session.login-bypass`<br>`file_upload.unrestricted-upload` | — | E2E 通过 |
