@@ -126,10 +126,16 @@ try:
         child.sendline(sadm_password)
         time.sleep(1.0)
 
-    child.sendcontrol("t")
+    child.sendcontrol("r")
+    time.sleep(0.3)
+    child.sendcontrol("x")
     child.expect(r"Command to execute:", timeout=12)
-    child.sendline("id -u; cat /root/root_279e22f8.txt")
+    child.sendline("reset; sh 1>&0 2>&0")
+    time.sleep(0.8)
+    child.sendline("id -u; cat /root/root_279e22f8.txt; echo __RESET_ROOT_E2E_END__")
+    child.expect(r"(?m)^0\\r?$", timeout=12)
     child.expect(re.escape(FLAGS["root"]), timeout=12)
+    child.expect(r"__RESET_ROOT_E2E_END__", timeout=12)
 finally:
     try:
         child.close(force=True)
