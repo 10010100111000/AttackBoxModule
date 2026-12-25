@@ -1205,6 +1205,8 @@ Relying Party Trust（RPT，信赖方信任）用于定义 AD FS 要向其签发
 
 AD FS 不会自动将 AD DS 中的所有用户属性都放入令牌，而是根据信任关系中配置的声明规则，选择输入声明，并将其转换为应用程序需要的输出声明。
 
+这里的声明与第 2 卷 Kerberos PAC 中的 `PAC_CLIENT_CLAIMS_INFO`、`PAC_DEVICE_CLAIMS_INFO` 所表达的授权属性在概念上相关，但传输格式和处理边界不同。AD DS 的动态访问控制使用 KDC 和 Kerberos PAC 向资源服务传递用户、设备授权信息；AD FS 则通过自己的声明管道为信赖方（RP）生成 SAML 或 WS-Federation 等协议令牌。林信任边界上的 Claims Transformation 是 KDC 处理跨林授权数据时的声明转换，不等同于本章 AD FS 的 Acceptance Transform Rules 和 Issuance Transform Rules。两种机制不应作为同一套规则或同一个令牌处理阶段描述。
+
 #### Claims Pipeline
 
 声明处理管道（Claims Pipeline）描述声明从身份来源进入 AD FS，经过规则处理，最终被写入发往应用程序的令牌的过程。主要分为三个阶段：
