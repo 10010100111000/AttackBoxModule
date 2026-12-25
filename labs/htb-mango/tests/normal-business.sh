@@ -15,7 +15,7 @@ login_and_check() {
     local status
     status="$(curl -sS -D "$tmp/$username.headers" -o "$tmp/$username.login" -w '%{http_code}' \
         -c "$jar" -b "$jar" \
-        -H 'Host: staging-order.mango.ttp' \
+        -H 'Host: order.ttp' \
         --data-urlencode "username=$username" \
         --data-urlencode "password=$password" \
         --data-urlencode 'login=login' \
@@ -24,7 +24,7 @@ login_and_check() {
     test "$status" = "302"
     grep -qi '^Location: home.php' "$tmp/$username.headers"
 
-    curl -fsS -b "$jar" -H 'Host: staging-order.mango.ttp' \
+    curl -fsS -b "$jar" -H 'Host: order.ttp' \
         "$target/home.php" > "$tmp/$username.home"
 
     grep -q 'Under Plantation' "$tmp/$username.home"
