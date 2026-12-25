@@ -10,7 +10,7 @@ RUN set -eux; \
     printf 'deb [snapshot=%s] http://security.ubuntu.com/ubuntu jammy-security main restricted universe multiverse\n' "$UBUNTU_SNAPSHOT" >> /etc/apt/sources.list; \
     dpkg --compare-versions "$(dpkg-query -W -f='${Version}' apt)" ge 2.4.11; \
     apt-get update -o Acquire::https::Verify-Peer=false; \
-    apt-get install -y --no-install-recommends ca-certificates=20261130ubuntu0.22.04.1; \
+    apt-get install -o Acquire::https::Verify-Peer=false -y --no-install-recommends ca-certificates=20261130ubuntu0.22.04.1; \
     apt-get update; \
     xargs -r apt-get install -y --no-install-recommends < /tmp/attacker-packages.lock; \
     while IFS='=' read -r package expected; do \

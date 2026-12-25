@@ -12,7 +12,7 @@ RUN set -eux; \
     printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d; \
     chmod 0755 /usr/sbin/policy-rc.d; \
     apt-get update -o Acquire::https::Verify-Peer=false; \
-    apt-get install -y --no-install-recommends ca-certificates=20261130ubuntu0.22.04.1; \
+    apt-get install -o Acquire::https::Verify-Peer=false -y --no-install-recommends ca-certificates=20261130ubuntu0.22.04.1; \
     apt-get update; \
     xargs -r apt-get install -y --no-install-recommends < /tmp/apt-packages.lock; \
     while IFS='=' read -r package expected; do \
