@@ -117,7 +117,7 @@ try {
 
     $found = false;
     foreach ($backups as $entry) {
-        if (($entry['Backup']['Name'] ?? '') === 'Cacti Backup') {
+        if (($entry['Backup']['Name'] ?? '') === 'Cacti 1.2.26 Backup') {
             $found = true;
             break;
         }
