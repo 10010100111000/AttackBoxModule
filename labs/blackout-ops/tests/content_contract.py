@@ -90,7 +90,7 @@ def main():
             "multipart HTML upload and admin browser execution smoke")
 
     admin_smoke = read("labs/blackout-ops/tests/admin_bot_smoke.py")
-    require("EXPECTED_FLAG" in admin_smoke and "querySelector('h4')" in admin_smoke and "FULL WEB FLAG E2E PASS" in admin_smoke,
+    require("EXPECTED_FLAG" in admin_smoke and "querySelector('h4')" in admin_smoke and "setTimeout" in admin_smoke and "FULL WEB FLAG E2E PASS" in admin_smoke,
             "end-to-end admin browser stored-XSS smoke")
 
     attacker = read("labs/blackout-ops/tests/Dockerfile.attacker")
