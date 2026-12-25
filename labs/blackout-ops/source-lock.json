@@ -204,6 +204,9 @@
     "published_image_commit_tag": "ghcr.io/10010100111000/attackbox-labs:blackout-ops-sha-06ef0b70e30c",
     "published_image_digest": "sha256:4daf4f9d69d17ee4788463ff05ac598eb2b88e6d520a90c34f68ce6a618443d1",
     "published_image_commit": "06ef0b70e30cc07a48604c0e89aa60f490e66a52",
-    "published_image_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51755458546"
+    "published_image_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51755458546",
+    "published_image_pull": "passed in workflow run #51756421737; GHCR image pulled as linux/amd64 and registry digest matched catalog",
+    "published_image_runtime": "passed in workflow run #51756421737; published image reached healthy state and the complete independent player acceptance suite passed against the pulled GHCR image",
+    "published_image_acceptance_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51756421737"
   }
 }
