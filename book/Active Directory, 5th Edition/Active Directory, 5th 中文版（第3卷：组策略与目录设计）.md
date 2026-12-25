@@ -1825,7 +1825,7 @@ AD 的 DNS 命名可以使用组织已拥有的根命名空间，也可以使用
 | Forest Trust | 两个林的林根域 | 两个参与林中的适用域，不自动延伸到第三个林 |
 | Realm Trust | AD 域与非 Windows Kerberos Realm | 取决于配置的方向及传递性 |
 
-这些类型与 trustedDomain 对象的 trustType 整数属性不是一一对应的分类。父子域信任、快捷信任和林信任均可以是 AD 类型的信任，具体范围还需读取 trustAttributes 等字段。关于目录字段及 Kerberos 处理，参见《Windows Security Internals》第 3 卷的受信任域对象和跨域身份验证章节。
+这些类型与 trustedDomain 对象的 trustType 整数属性不是一一对应的分类。父子域信任、快捷信任和林信任均可以是 AD 类型的信任，具体范围还需读取 trustAttributes 等字段。关于信任信息在 LSA 中的表示，参见《Windows Security Internals》第 3 卷第 10 章“本地域配置”下的“受信任域对象”；Kerberos 跨域票据处理则参见该卷第 14 章“跨域身份验证”。
 
 跨域和跨林信任不仅影响票据转介路径，也决定 PAC 中哪些 SID 可以跨越信任边界、是否执行声明转换，以及目标服务是否需要满足选择性身份验证。相关 Kerberos 票据、PAC、SID Filtering 与 Selective Authentication 流程，参见《Active Directory》第2卷第10章。
 
