@@ -57,10 +57,14 @@ jobs:
           set -euo pipefail
           curl --fail --silent --show-error \
             -H 'Host: 2million.trytopwn.test' \
-            http://127.0.0.1:18080/ | grep -q 'Hack The Box'
+            --output /tmp/twomillion-landing.html \
+            http://127.0.0.1:18080/
+          grep -q 'Hack The Box' /tmp/twomillion-landing.html
           curl --fail --silent --show-error \
             -H 'Host: 2million.trytopwn.test' \
-            http://127.0.0.1:18080/api/v1 | grep -q 'admin'
+            --output /tmp/twomillion-api-v1.json \
+            http://127.0.0.1:18080/api/v1
+          grep -q 'admin' /tmp/twomillion-api-v1.json
           nc -z 127.0.0.1 10022
           echo "Landing page, API route map and SSH listener are reachable."
 
