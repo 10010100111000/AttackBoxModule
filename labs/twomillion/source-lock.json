@@ -51,7 +51,7 @@
         "Makefile",
         "README.md"
       ],
-      "use": "Container-local CVE-2023-4911 Root adaptation."
+      "use": "The upstream exp.c runner is retained. gen_libc.py is a local standalone rewrite that assembles equivalent setuid/setgid/execve shellcode with GNU as and objcopy, avoiding a pwntools package dependency."
     },
     {
       "id": "bootstrap-3.3.6",
@@ -100,6 +100,11 @@
     "libc6": "2.35-0ubuntu3.3",
     "cve": "CVE-2023-4911",
     "reason": "Ubuntu USN-6409-1 identifies 2.35-0ubuntu3.4 as fixed; the pinned 2.35-0ubuntu3.3 package is the pre-fix build.",
-    "base_image_note": "Official Ubuntu Jammy image dated 2023-06-24; package state predates the 2023-09-29 APT snapshot so snapshot packages upgrade consistently instead of downgrading newer packages already baked into the rolling 22.04 tag."
+    "base_image_note": "Official Ubuntu Jammy image dated 2023-06-24; package state predates the 2023-09-29 APT snapshot so snapshot packages upgrade consistently instead of downgrading newer packages already baked into the rolling 22.04 tag.",
+    "build_dependencies": [
+      "gcc",
+      "binutils",
+      "python3"
+    ]
   }
 }
