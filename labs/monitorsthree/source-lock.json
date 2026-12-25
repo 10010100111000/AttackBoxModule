@@ -96,13 +96,13 @@
     "duplicati_export": {
       "url": "https://github.com/Gianlush/Workspace_Ethical_Hacking/blob/9465e4c55a290db44bdc34a66d6fefe08847a59a/hack_the_box/htb_machines/monitors_three/export/monitorsthree.htb%3A6666.zip",
       "git_blob_sha": "13f8a24d2ec29d96b2a21b46a5943519521b5d14",
-      "status": "Docker build downloads the pinned public export, verifies Git blob SHA, extracts the original Duplicati-server.sqlite and CTADPNHLTC.sqlite, repacks the original dlist/dindex directory contents, and extracts the exact original dblock.zip volumes embedded in the dindex volume folders."
+      "status": "Docker build recipe configured to download the immutable export, verify its Git blob SHA, extract the original SQLite databases, repack the dlist/dindex directory contents, and extract exact dblock.zip volumes. The build has not yet been run."
     },
     "original_duplicati_database_found": true,
-    "original_duplicati_database_reused_in_build": true,
-    "original_local_backup_database_reused_in_build": true,
-    "original_backup_volumes_repacked_in_build": true,
-    "duplicati_auth_material": "The imported Duplicati-server.sqlite is authoritative: server-passphrase=Wb6e855L3sN9LTaCuwPXuautswTIQbekmMAr7BrK2Ho= and server-passphrase-salt=xTfykWV1dATpFZvPhClEJLJzYA5A4L74hX7FK8XmY0I=. A separate passDupl.js writeup contains a different salt; it is not used because it does not match the imported server database."
+    "duplicati_auth_material": "The imported Duplicati-server.sqlite is authoritative: server-passphrase=Wb6e855L3sN9LTaCuwPXuautswTIQbekmMAr7BrK2Ho= and server-passphrase-salt=xTfykWV1dATpFZvPhClEJLJzYA5A4L74hX7FK8XmY0I=. A separate passDupl.js writeup contains a different salt; it is not used because it does not match the imported server database.",
+    "original_duplicati_database_import_configured": true,
+    "original_local_backup_database_import_configured": true,
+    "original_backup_volume_repack_configured": true
   },
   "runtime": {
     "base": "Ubuntu 22.04",
@@ -145,7 +145,7 @@
         "target_url": "file:///source/opt/backups/cacti/",
         "destination": "/source/opt/backups/cacti",
         "db_path": "/config/CTADPNHLTC.sqlite",
-        "created_via": "Original Duplicati-server.sqlite and CTADPNHLTC.sqlite extracted from the public MonitorsThree export. Original dblock.zip files are extracted byte-for-byte; dlist and dindex directory contents are repacked into volume archives.",
+        "created_via": "Configured Docker build-stage import of original Duplicati-server.sqlite and CTADPNHLTC.sqlite from the public MonitorsThree export; original dblock.zip files are extracted byte-for-byte and dlist/dindex directory contents are repacked.",
         "original_volume_sets": [
           "3 dlist",
           "3 dblock",
