@@ -53,6 +53,8 @@ cacti_probe_body=$(curl -fsSL -H 'Host: cacti.monitorsthree.ttp' http://127.0.0.
 test "$cacti_probe_body" = 'MONITORSTHREE_CACTI_RESOURCE_OK' || fail 'Cacti resource PHP did not execute'
 rm -f "$cacti_probe"
 pass 'Cacti resource PHP execution over HTTP'
+php /opt/monitorsthree/tests/cacti-package-import-smoke.php || fail 'Cacti signed package import'
+pass 'Cacti signed Package Import writes a selected resource file'
 
 # The original Duplicati configuration is intentionally readable to Marcus,
 # while SQL seed material and immutable flag sources remain root-only.
