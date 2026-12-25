@@ -1,5 +1,15 @@
 {
+  "lab": "altered",
   "version": "0.1.0",
   "format": "TTP{16-lowercase-base32}",
-  "flag": "TTP{f6k2m8v4q9x3d7pn}"
+  "flags": {
+    "web": "TTP{f6k2m8v4q9x3d7pn}"
+  },
+  "locations": {
+    "web": "/var/lib/altered/web.txt"
+  },
+  "permissions": {
+    "web": "root:www-data 0440"
+  },
+  "notes": "Docker Web-only release. The Web Flag is retrieved through the UHC profile SQL injection and MySQL FILE operations. No User or Root objective is included."
 }

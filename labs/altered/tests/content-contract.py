@@ -17,7 +17,11 @@ assert flag_files == expected_files, f"Unexpected flag files: {sorted(flag_files
 
 web_flag = (FLAGS / "web.txt").read_text(encoding="utf-8").strip()
 manifest = json.loads((FLAGS / "releases" / "0.1.0.json").read_text(encoding="utf-8"))
-assert manifest.get("flag") == web_flag, "Release manifest and Web Flag differ"
+assert manifest.get("lab") == "altered", "Release manifest Lab slug differs"
+assert manifest.get("version") == "0.1.0", "Release manifest version differs"
+assert manifest.get("flags") == {"web": web_flag}, "Release manifest and Web Flag differ"
+assert manifest.get("locations", {}).get("web") == "/var/lib/altered/web.txt"
+assert manifest.get("permissions", {}).get("web") == "root:www-data 0440"
 
 challenge = (ROOT / "challenges" / "altered" / "Altered.md").read_text(encoding="utf-8")
 answer = re.search(r'(?m)^answer:\s*"([^"]+)"\s*$', challenge)
