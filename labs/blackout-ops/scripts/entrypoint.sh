@@ -8,6 +8,8 @@ node /opt/blackout/seed.js
 chown -R blackout-web:blackout-web /var/lib/blackout-ops
 
 runuser -u blackout-web -- env \
+  HOME=/home/blackout-web \
+  PATH=/usr/local/bin:/usr/bin:/bin \
   NODE_ENV=production \
   PORT=3000 \
   DB_PATH=/var/lib/blackout-ops/app.sqlite \
