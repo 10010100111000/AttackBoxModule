@@ -1692,7 +1692,7 @@ C:\> ldifde -i -f schema-extension.ldf -c "cn=schema,cn=configuration,dc=x" "#sc
 | `mAPIID` | 如果设置，必须符合 MAPI 属性标识的分配要求，不能与已有定义冲突。 |
 | `schemaIDGUID` | 必须唯一，用于标识该架构属性。 |
 | `attributeSyntax` 与 `oMSyntax` | 两者必须是协议定义中允许的有效组合；不能任意搭配。某些语法还要求设置 `oMObjectClass`。 |
-| `rangeLower`、`rangeUpper` | 若同时设置，范围下限必须小于上限；范围值还必须与属性语法兼容。 |
+| `rangeLower`、`rangeUpper` | 若同时设置，范围下限不得大于上限；上下限相等时表示仅允许该单一边界值（或长度），并非无效定义。范围值及其解释还必须符合属性语法。 |
 | `linkID` | 用于定义链接属性。链接 ID 必须遵循偶数/奇数配对规则，反向链接必须对应有效的正向链接，且链接 ID 不能与已有链接冲突。 |
 | `searchFlags` | 是多个位标志的组合，控制索引、ANR、机密属性等行为。设置某一标志前必须确认该属性语法和架构类别满足相应要求。 |
 
