@@ -44,6 +44,6 @@ INSERT INTO tasks VALUES
 (2,'Wireless coverage review','Mark Watson','Scheduled','Medium','2024-06-20')
 ON DUPLICATE KEY UPDATE title=VALUES(title);
 INSERT INTO changelog VALUES
-(1,'2.4.0','2024-05-26','Updated monitoring node inventory and refreshed service credentials.','TTP{monitorsweb4h2qx}'),
+(1,'2.4.0','2024-05-26','Updated monitoring node inventory and refreshed service credentials.','__WEB_FLAG__'),
 (2,'2.3.2','2024-04-12','Improved invoice reconciliation and reporting.','')
 ON DUPLICATE KEY UPDATE summary=VALUES(summary),internal_reference=VALUES(internal_reference);
