@@ -196,15 +196,15 @@
   },
   "validation": {
     "static_checks": {
-      "shell_syntax": "pending after removing the Duplicati hostname CLI override",
+      "shell_syntax": "passed: latest entrypoint, bootstrap, healthcheck, Duplicati wrapper, smoke script, and Dockerfile shell fragments checked with sh -n",
       "php_syntax": "passed: recovered forgot_password.php, admin/db.php, login.php, and Duplicati auth smoke PHP linted",
       "md5_admin_password": "verified against portal admin hash",
       "cacti_admin_password": "bcrypt verification passed",
       "cacti_marcus_password": "bcrypt verification passed",
-      "smoke_script_syntax": "pending after asserting the imported allowed-hostnames setting",
+      "smoke_script_syntax": "passed: latest portal login, Boolean SQLi, Cacti login/package-import access, Duplicati database permission boundary and original allowed-hostnames setting, Flag modes, restore paths, and SSH key assertions checked with sh -n",
       "duplicati_auth_smoke_php": "passed: php -l",
-      "docker_context": "passed: every local Dockerfile COPY source exists in labs/monitorsthree; tests/ is no longer excluded by .dockerignore",
-      "dockerfile_shell": "passed: upstream import RUN block and final filesystem/permission RUN block checked with sh -n"
+      "docker_context": "passed: all local Dockerfile COPY sources exist; tests/ is included in build context",
+      "dockerfile_shell": "passed: upstream import and final filesystem/permission RUN blocks checked with sh -n"
     },
     "build": "not-run",
     "healthcheck": "not-run",
