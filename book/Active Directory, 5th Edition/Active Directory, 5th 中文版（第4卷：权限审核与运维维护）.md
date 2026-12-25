@@ -1180,7 +1180,7 @@ ADAC 的 Dynamic Access Control 节点集中管理声明类型、资源属性、
 
 此时，文件服务器在检查访问请求时，会同时考虑文件/文件夹原有的 NTFS DACL 和已应用的中央访问策略。CAP 不会简单替换 NTFS DACL：两者共同参与访问判断。用户必须通过 NTFS DACL 的访问检查，也必须满足适用的中央访问策略要求，才能获得相应访问权限。CAP 不能用来绕过原有 DACL 授予访问。对于 SMB 文件访问，还需满足共享权限等独立的访问限制；这里的联合检查描述的是文件系统对象授权，而不是整个网络访问路径的全部检查。
 
-当一个 CAP 包含多条中央访问规则时，应先根据各规则的目标资源条件确定适用规则，再检查这些规则的现行权限。请求的访问权必须同时满足所有适用规则的约束，而不是从多条规则中任选一条允许规则即可获得访问权。目标资源条件不匹配的规则不参与该资源的权限限制。中央访问规则的适用性条件与规则 DACL 内的条件 ACE 应分别理解：前者决定是否评估该规则，后者决定具体访问权是否获准。若规则定义了例外表达式（Exception Expression），且该表达式求值为真，则该规则不约束本次请求；其他适用规则与资源本地 DACL 仍然有效。例外的作用范围限于对应规则，最终访问权仍由资源 DACL 与其余适用规则共同确定。
+当一个 CAP 包含多条中央访问规则时，应先根据各规则的目标资源条件确定适用规则，再检查这些规则的现行权限。请求的访问权必须同时满足所有适用规则的约束，而不是从多条规则中任选一条允许规则即可获得访问权。目标资源条件不匹配的规则不参与该资源的权限限制。中央访问规则的适用性条件与规则 DACL 内的条件 ACE 应分别理解：前者决定是否评估该规则，后者决定具体访问权是否获准。微软的中央授权规则概念模型包含例外表达式（Exception Expression）。在 Windows Server 的实际部署中，可以通过规则现行权限 DACL 中的额外允许 ACE 表达业务例外，例如授予例外组读取权限。该 ACE 仅授予指定的访问权，仍须遵循该 DACL 的访问检查规则；资源本地 DACL 和其他适用的中央访问规则仍然有效。参见 [Central Authorization Policy Rule](https://learn.microsoft.com/en-us/windows/win32/secauthz/central-authorization-policy-rule) 和 [Deploy a Central Access Policy](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/deploy-a-central-access-policy--demonstration-steps-)。
 
 **补充原理：中央访问规则的安全描述符。** 规则的现行权限和拟议权限分别由包含 DACL 的安全描述符表示。目标资源条件负责选择规则，规则 DACL 负责计算访问权。微软 Win32 文档还区分了规则的管理工具约束与访问检查行为：Windows 8 的规则编辑器不支持创建拒绝 ACE，LSA 在获取策略时也会检查此限制；访问检查算法本身则会处理规则中存在的拒绝 ACE。这是该版本的策略制作和部署约束，不应概括为所有条件 ACE 均不支持拒绝权限。参见 [Central Authorization Policy Rule](https://learn.microsoft.com/en-us/windows/win32/secauthz/central-authorization-policy-rule)。相关访问检查算法及三值逻辑参见《Windows Security Internals》第 2 卷第 7 章。
 
