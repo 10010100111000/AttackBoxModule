@@ -64,7 +64,7 @@ RUN set -eux; \
     node --check /opt/blackout/graphql/schema.js; \
     node --check /opt/blackout/graphql/resolvers.js; \
     node --check /opt/blackout/routes/pages.js; \
-    runuser -u blackout-web -- env PUPPETEER_CACHE_DIR=/opt/puppeteer-cache sh -c 'cd /opt/blackout && node -e "const fs=require(\"fs\"); const p=require(\"puppeteer\"); if(!fs.existsSync(p.executablePath())) throw new Error(\"Puppeteer browser binary missing\"); (async()=>{const browser=await p.launch({headless:true,args:[\"--no-sandbox\",\"--disable-dev-shm-usage\"]}); await browser.close();})().catch(error=>{console.error(error);process.exit(1);});"'; \
+    runuser -u blackout-web -- env HOME=/home/blackout-web PATH=/usr/local/bin:/usr/bin:/bin PUPPETEER_CACHE_DIR=/opt/puppeteer-cache sh -c 'cd /opt/blackout && /usr/local/bin/node -e "const fs=require(\"fs\"); const p=require(\"puppeteer\"); if(!fs.existsSync(p.executablePath())) throw new Error(\"Puppeteer browser binary missing\"); (async()=>{const browser=await p.launch({headless:true,args:[\"--no-sandbox\",\"--disable-dev-shm-usage\"]}); await browser.close();})().catch(error=>{console.error(error);process.exit(1);});"'; \
     openresty -t
 
 WORKDIR /opt/blackout
