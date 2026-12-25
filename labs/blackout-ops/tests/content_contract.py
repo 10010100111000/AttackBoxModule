@@ -125,7 +125,7 @@ def main():
             "multipart HTML upload and admin browser execution smoke")
 
     egress_smoke = read("labs/blackout-ops/tests/egress_policy_smoke.py")
-    require("http://attacker:" in egress_smoke and "received.wait(18)" in egress_smoke and
+    require("http://attacker.test:" in egress_smoke and "received.wait(18)" in egress_smoke and
             "ADMIN BROWSER EGRESS BLOCK PASS" in egress_smoke,
             "non-loopback admin browser egress smoke")
 
@@ -140,7 +140,7 @@ def main():
 
     runner = read("labs/blackout-ops/tests/run_local_acceptance.sh")
     require("content_contract.py" in runner and "docker build" in runner and
-            "trap cleanup EXIT" in runner and "--network-alias attacker" in runner and
+            "trap cleanup EXIT" in runner and "--network-alias attacker.test" in runner and
             "ttp-blackout-ops-attacker:local" in runner,
             "one-command local Docker acceptance runner")
 
