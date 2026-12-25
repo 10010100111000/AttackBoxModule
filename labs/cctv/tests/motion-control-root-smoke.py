@@ -59,9 +59,10 @@ def main() -> None:
         set_config("picture_filename", f"$(touch {MARKER})")
         set_config("emulate_motion", "on")
 
+        # touch creates a zero-byte proof: test existence and root ownership, not size.
         wait_command = (
             f"for attempt in $(seq 1 60); do "
-            f"if [ -s {MARKER} ] && [ \"$(stat -c %u {MARKER})\" = 0 ]; then "
+            f"if [ -e {MARKER} ] && [ \"$(stat -c %u {MARKER})\" = 0 ]; then "
             f"stat -c %u {MARKER}; exit 0; fi; sleep 1; done; exit 1"
         )
         marker_owner = mark_ssh(wait_command, timeout=70)
