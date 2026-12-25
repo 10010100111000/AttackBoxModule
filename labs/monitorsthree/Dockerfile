@@ -100,6 +100,7 @@ RUN set -eu; \
  mv /root /source/root; ln -s /source/root /root; \
  mv /home/marcus /source/home/marcus; ln -s /source/home/marcus /home/marcus; \
  mv /opt /source/opt; ln -s /source/opt /opt; ln -s /opt/duplicati/config /config; \
+ test -s /config/Duplicati-server.sqlite; test -s /config/CTADPNHLTC.sqlite; \
  mv /etc/cron.d /source/etc/cron.d; ln -s /source/etc/cron.d /etc/cron.d; \
  mv /var /source/var; ln -s /source/var /var; \
  mv /tmp /source/tmp; ln -s /source/tmp /tmp; \
