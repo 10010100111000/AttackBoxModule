@@ -17,6 +17,10 @@ if [ "${1:-}" = "--initialize" ]; then
     wait "$child" 2>/dev/null || true
   fi
   test -s "$DB"
+  sqlite3 "$DB" "UPDATE Option SET Value='Wb6e855L3sN9LTaCuwPXuautswTIQbekmMAr7BrK2Ho=' WHERE BackupID=-2 AND Name='server-passphrase';"
+  sqlite3 "$DB" "UPDATE Option SET Value='xTfykWV1dATpFZvPhClEJLJzYA5A4L74hX7FK8XmY0I=' WHERE BackupID=-2 AND Name='server-passphrase-salt';"
+  sqlite3 "$DB" "UPDATE Option SET Value='*' WHERE BackupID=-2 AND Name='allowed-hostnames';"
+  chmod 0644 "$DB"
   exit 0
 fi
 exec mono "$SERVER" --server-datafolder=/opt/duplicati/config --webservice-port=8200 --webservice-interface=loopback
