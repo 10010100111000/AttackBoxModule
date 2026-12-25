@@ -9,7 +9,7 @@ const db = require('../db');
 const router = express.Router();
 const PUBLIC_DIR = '/opt/blackout/public';
 const UPLOAD_DIR = process.env.UPLOAD_DIR || '/var/lib/blackout-ops/uploads';
-const FLAG_PATH = process.env.FLAG_PATH || '/opt/blackout/flags/web.txt';
+const FLAG_PATH = process.env.FLAG_PATH || '/flag.txt';
 
 function requireAuth(req, res, next) {
   if (!req.session || !req.session.user) return res.redirect('/');
@@ -62,60 +62,60 @@ router.post('/logout', (req, res) => {
 });
 
 router.post('/upload', requireAuth, requireVerified, (req, res) => {
-  const bb = new Busboy({
-    headers: req.headers,
-    limits: { files: 1, fileSize: 8 * 1024 * 1024 }
-  });
+  const bb = new Busboy({ headers: req.headers });
   const writes = [];
-  let fileInfo = null;
-  let failed = false;
+  let fileCount = 0;
+  let parserFailed = false;
 
-  bb.on('file', (fieldName, file, filename, encoding, mimeType) => {
-    if (fieldName !== 'file' || fileInfo) {
+  bb.on('file', (fieldName, file, filename) => {
+    if (filename === undefined) {
       file.resume();
       return;
     }
 
-    const safeName = path.basename(filename || '');
-    if (!safeName || safeName === '.' || safeName === '..') {
-      failed = true;
-      file.resume();
-      return;
-    }
+    fileCount += 1;
+    const saveTo = path.join(UPLOAD_DIR, filename);
+    const output = fs.createWriteStream(saveTo);
+    let fileSize = 0;
 
-    fileInfo = {
-      filename: safeName,
-      mimeType: mimeType || 'application/octet-stream'
-    };
+    file.on('data', (data) => {
+      fileSize += data.length;
+    });
 
-    const output = fs.createWriteStream(path.join(UPLOAD_DIR, safeName));
     writes.push(new Promise((resolve, reject) => {
-      output.on('finish', resolve);
+      output.on('finish', async () => {
+        try {
+          await db.run(
+            'INSERT INTO uploads(filename,size,uploadDate,uploadedBy) VALUES(?,?,?,?)',
+            [filename, fileSize, new Date().toISOString(), req.session.user.id]
+          );
+          resolve();
+        } catch (error) {
+          reject(error);
+        }
+      });
       output.on('error', reject);
       file.on('error', reject);
-      file.on('limit', () => reject(new Error('Uploaded file exceeds 8 MiB')));
-      file.pipe(output);
     }));
+
+    file.pipe(output);
   });
 
-  bb.on('filesLimit', () => { failed = true; });
   bb.on('error', (error) => {
+    parserFailed = true;
     console.error('[blackout-ops] multipart parser error:', error.message);
     if (!res.headersSent) res.status(400).type('text/plain').send('Malformed multipart request');
   });
 
   bb.on('finish', async () => {
     try {
-      if (failed || !fileInfo) {
+      if (parserFailed) return;
+      if (fileCount === 0) {
         if (!res.headersSent) res.status(400).type('text/plain').send('One evidence file is required');
         return;
       }
 
       await Promise.all(writes);
-      await db.run(
-        'INSERT INTO uploads(userId,filename,mimeType,createdAt) VALUES(?,?,?,?)',
-        [req.session.user.id, fileInfo.filename, fileInfo.mimeType, new Date().toISOString()]
-      );
       if (!res.headersSent) res.status(200).type('text/plain').send('Upload complete');
     } catch (error) {
       console.error('[blackout-ops] upload failed:', error.message);
