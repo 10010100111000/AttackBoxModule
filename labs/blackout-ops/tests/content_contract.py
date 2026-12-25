@@ -55,6 +55,21 @@ def main():
     require("FLAG_PATH=/flag.txt" in entrypoint and "/opt/blackout/flags/web.txt" not in entrypoint,
             "runtime Flag path must match Dockerfile")
 
+    proxy = read("labs/blackout-ops/config/openresty.conf")
+    require("listen 1337" in proxy and "proxy_pass http://127.0.0.1:3000" in proxy,
+            "OpenResty and Node proxy ports must match")
+
+    app = read("labs/blackout-ops/app.js")
+    require("app.listen(PORT, '127.0.0.1'" in app, "Node must bind to loopback")
+
+    bot = read("labs/blackout-ops/bot.js")
+    require("127.0.0.1:1337" in bot and "waitForNavigation" in bot,
+            "admin bot origin and navigation contract")
+
+    healthcheck = read("labs/blackout-ops/healthcheck.js")
+    require("check(3000)" in healthcheck and "check(1337)" in healthcheck,
+            "health check must cover both Node and OpenResty")
+
     seed = read("labs/blackout-ops/seed.js")
     require("crypto.randomBytes(32)" in seed and "adminEmail" in seed,
             "random administrator password generation")
