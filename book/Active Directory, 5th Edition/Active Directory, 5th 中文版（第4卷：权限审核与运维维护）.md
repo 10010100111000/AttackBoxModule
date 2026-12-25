@@ -1510,7 +1510,7 @@ PAS 与 FAS 解决不同的复制问题：PAS 决定其他域的 GC 部分副本
 - **LDIF 文件**：以文本形式描述要添加或修改的目录对象，便于审查、版本管理、归档和在不同环境中重复实施。
 - **ADSI / LDAP 程序接口**：由脚本或应用程序通过 LDAP 操作直接创建和修改架构对象，适合自动化部署，但必须清楚记录实际执行的变更。
 
-生产环境的架构修改应当能够被审查和追踪。LDIF 的优势在于它是可读的文本文件，管理员可以在导入前检查每个类和属性的定义、OID、语法和必需字段，也可以把变更文件纳入代码仓库和审批流程。不要让供应商安装程序在没有清单和审批的情况下静默修改林架构。
+生产环境的架构修改应当能够被审查和追踪。LDIF 的优势在于它是可读的文本文件，管理员可以在导入前检查每个类和属性的定义、OID、语法和必需字段，也可以把变更文件纳入代码仓库和审批流程。供应商安装程序涉及林架构修改时，应先取得变更清单并完成审批。
 
 一种常见的工作方式是：先在开发林或 AD LDS 测试实例中设计类和属性，再使用 LDIFDE 或 AD Schema Analyzer 导出架构变更，最后由生产环境的架构管理员审查并导入。这样可以把“设计和试验”与“修改生产林”分开，降低直接在生产架构中试错的风险。
 
@@ -1549,9 +1549,9 @@ HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters
 
 #### 架构缓存（Schema Cache）
 
-每台域控制器都会在内存中维护架构缓存。目录服务在创建或修改对象时，需要根据架构检查对象类、属性、语法、必需属性和允许属性等规则。如果每次目录操作都重新读取并解析 Schema Naming Context 中的全部定义，成本会很高，因此 DC 会把架构定义加载到内存中供目录服务快速使用。
+每台域控制器都会在内存中维护架构缓存。目录服务在创建或修改对象时，需要根据架构检查对象类、属性、语法、必需属性和允许属性等规则。DC 将架构定义加载到内存中，以减少目录操作过程中反复读取和解析架构命名上下文（Schema NC）的开销。
 
-架构缓存来源于该 DC 本地数据库中的 Schema Naming Context。缓存包含目录服务解释类和属性定义所需的信息，并提供按 OID、LDAP Display Name 等标识查找架构对象的能力。Schema NC 中的架构对象参与林范围复制，各 DC 根据本地副本构建内存缓存。
+架构缓存来源于该 DC 本地数据库中的 Schema Naming Context。缓存包含目录服务解释类和属性定义所需的信息，并提供按 OID、LDAP 显示名称 等标识查找架构对象的能力。Schema NC 中的架构对象参与林范围复制，各 DC 根据本地副本构建内存缓存。
 
 **架构复制与缓存刷新**
 
@@ -1576,7 +1576,7 @@ schemaUpdateNow: 1
 
 操作成功返回后，该 DC 的内存架构缓存已重新加载。验证时应将架构对象查询和实际使用新定义的目录操作指向同一台 DC，避免客户端自动选择其他尚未完成复制或缓存刷新的 DC。操作失败时，应根据返回的错误检查权限及目录服务状态。
 
-在 LDIF 中创建类或修改类的 `mayContain`、`mustContain` 等属性时，如果引用的是新属性的 LDAP Display Name，目标 DC 必须能够在架构缓存中解析该名称。如果使用属性的 OID 作为引用，系统可以直接识别其标识，但这不意味着新架构定义已经在该 DC 的缓存中生效。对实际创建对象或写入属性的操作，仍应确认目标 DC 已完成 Schema NC 复制和缓存刷新。
+在 LDIF 中创建类或修改类的 `mayContain`、`mustContain` 等属性时，如果引用的是新属性的 LDAP 显示名称，目标 DC 必须能够在架构缓存中解析该名称。如果使用属性的 OID 作为引用，系统可以直接识别其标识，但这不意味着新架构定义已经在该 DC 的缓存中生效。对实际创建对象或写入属性的操作，仍应确认目标 DC 已完成 Schema NC 复制和缓存刷新。
 
 参考：[Microsoft Learn：Updating the Schema Cache](https://learn.microsoft.com/en-us/windows/win32/ad/updating-the-schema-cache)、[MS-ADTS：schemaUpdateNow](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/1c672104-f8c2-45f5-889f-f7738dcb8356)。
 
@@ -1610,13 +1610,13 @@ Move-ADDirectoryServerOperationMasterRole -Identity "DC02" -OperationMasterRole 
 
 如果原 Schema Master 永久损坏或无法恢复，才需要在另一台 DC 上夺取（Seize）角色。夺取意味着管理操作将角色所有权强制转移到新 DC；如果旧 DC 随后重新上线，不能让它继续以旧角色持有者身份参与运行，必须按 FSMO 夺取后的恢复要求处理，通常需要清理或重新安装旧服务器的目录服务角色。
 
-Schema Master 不需要持续在线才能处理普通 LDAP 读写和已经存在的目录对象。它必须在执行架构更新时可用。若没有架构变更计划，角色持有者短暂离线通常不会阻止日常域身份验证和普通目录操作。
+普通 LDAP 读写由处理请求的域控制器执行，无须依赖 Schema Master 持续在线；架构更新则要求 Schema Master 可用。若没有架构变更计划，角色持有者短暂离线通常不会阻止日常域身份验证和普通目录操作。
 
 参考：[Microsoft Learn：Active Directory FSMO Roles](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/fsmo-roles)、[Microsoft Learn：View and Transfer FSMO Roles](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/view-transfer-fsmo-roles)、[Microsoft Learn：Schema Master FSMO Role](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f15ace51-4dc7-478c-8a7a-86ecc3c00914)。
 
 #### 使用 LDIF 扩展架构
 
-扩展 Active Directory 架构最常用的方法之一是使用 LDAP 数据交换格式（LDAP Data Interchange Format，LDIF）。LDIF 在 RFC 2849 中定义，使用人类可读的文本文件表示目录数据。管理员既可以使用 LDIF 导出 Active Directory 中的数据，也可以通过 LDIF 添加、修改或删除目录数据。
+扩展 Active Directory 架构最常用的方法之一是使用 LDAP 数据交换格式（LDAP Data Interchange Format，LDIF）。LDIF 在 RFC 2849 中定义，以可读的文本格式表示目录数据及变更操作。管理员既可以使用 LDIF 导出 Active Directory 中的数据，也可以通过 LDIF 添加、修改或删除目录数据。
 
 Windows Server 自带的 `ldifde` 程序可以导入和导出 LDIF 文件。要导入 LDIF 文件，可以运行：
 
@@ -1645,8 +1645,6 @@ member: CN=Guest,CN=Users,DC=mycorp,DC=com
 第一行指定新对象的 DN；`changetype: add` 表示创建对象。DN 中已经包含相对可分辨名称（RDN）`CN=MyGroup`，但在 LDIF 条目中仍应提供 `cn` 属性值。创建组时还必须提供 `sAMAccountName` 和 `groupType` 等必需属性；仅写入 `objectClass: group` 并不足以创建完整的 AD 组对象。
 
 LDIF 的常见 `changetype` 包括 `add`、`modify`、`modrdn` 和 `delete`。其中 `modify` 条目还需要明确使用 `add`、`replace` 或 `delete` 哪一种属性修改操作，并以单独一行的连字符（`-`）结束每个修改段。
-
-
 
 使用 LDIF 可以把架构扩展写成可审查的文本。通过添加或修改 `attributeSchema` 与 `classSchema` 对象，管理员能够使用 Windows 自带的 `ldifde` 或其他 LDAP/LDIF 客户端提交定义；提交过程仍由 Schema Master 的目录服务执行权限和架构一致性校验。
 
@@ -1701,7 +1699,7 @@ C:\> ldifde -i -s <SchemaMasterFQDN> -f schema-extension.ldf -c "cn=schema,cn=co
 
 此外，在通过 `lDAPDisplayName` 引用新属性之前，还需要刷新架构缓存。否则，系统可能无法根据名称查找到新属性。为此，需要对 RootDSE（空 DN）执行修改操作，并写入 `schemaUpdateNow` 属性。
 
-在 `mayContain` 中引用属性 OID `1.2.3.4.111.1`，可以避免依赖新属性的 LDAP Display Name 进行名称解析，但不能把这一点解释为新架构已立即在所有 DC 上生效。后续使用该属性创建或修改目录对象之前，仍须确认处理请求的 DC 已收到 Schema NC 更新并完成架构缓存刷新。
+在 `mayContain` 中引用属性 OID `1.2.3.4.111.1`，可以避免依赖新属性的 LDAP 显示名称 进行名称解析，但不能把这一点解释为新架构已立即在所有 DC 上生效。后续使用该属性创建或修改目录对象之前，仍须确认处理请求的 DC 已收到 Schema NC 更新并完成架构缓存刷新。
 
 **辅助类的定义与应用是两步。** 示例仅创建 `myCorp-ITUser` 辅助类，并把新属性列为该类的可选属性；它尚未把辅助类赋给 `user` 对象。若要让用户对象实际保存该字段，有两种不同的关联方式：
 
@@ -1710,7 +1708,7 @@ C:\> ldifde -i -s <SchemaMasterFQDN> -f schema-extension.ldf -c "cn=schema,cn=co
 
 辅助类不能单独实例化为普通目录对象。对象允许使用的属性由其结构类、继承关系及关联的辅助类共同决定，包括系统定义和非系统定义的必需属性与可选属性。属性出现在 Schema NC 中，只表示目录中存在该属性定义；实际写入还必须满足对象的有效类约束、属性语法及访问权限。静态关联和动态关联在作用范围、`objectClass` 返回值及必需属性约束上不同，不能视为同一种操作。参见 [MS-ADTS：Auxiliary Classes](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/b24cec6c-170a-4c58-832a-a031cd9a58ea)、[Microsoft Learn：Adding an Auxiliary Class to an Object Instance](https://learn.microsoft.com/en-us/windows/win32/ad/adding-an-auxiliary-class-to-an-object-instance)。
 
-使用 LDIF 实施架构扩展有两个主要优势。首先，LDIF 是人类可读且语法明确的格式，管理员可以审查实际将要执行的操作。如果使用管理员无法查看源代码的程序进行修改，就很难了解其具体变更。其次，LDIF 文件本身也可以作为架构扩展的文档。由于它只是文本文件，架构管理员可以将其归档，以便以后准确查看某个应用程序曾经实施过哪些修改。
+完成导入后，应将 LDIF 文件、导入日志及验证结果一并归档，作为架构变更记录。LDIF 记录计划执行的操作，导入日志和目录查询结果则用于确认实际完成的变更。
 
 #### 修改架构时系统执行的检查
 
@@ -1722,7 +1720,7 @@ C:\> ldifde -i -s <SchemaMasterFQDN> -f schema-extension.ldf -c "cn=schema,cn=co
 
 | 属性 | 检查内容 |
 | --- | --- |
-| `lDAPDisplayName` | 必须在架构中唯一，并符合 LDAP Display Name 的命名规则。 |
+| `lDAPDisplayName` | 必须在架构中唯一，并符合 LDAP 显示名称 的命名规则。 |
 | `attributeID` | 对应的属性 OID 必须唯一，不能与已有属性或类的 OID 冲突。 |
 | `mAPIID` | 如果设置，必须符合 MAPI 属性标识的分配要求，不能与已有定义冲突。 |
 | `schemaIDGUID` | 必须唯一，用于标识该架构属性。 |
@@ -1800,7 +1798,7 @@ Active Directory 不提供普通意义上的架构对象删除操作。类和属
 
 **架构标识的后续处理**
 
-失效对象仍保留在 Schema NC 中，且不会自动被删除或重命名。对于 Windows Server 2003 及更高林功能级别，协议的架构唯一性检查允许在满足相关约束时，将失效定义原有的 OID、`lDAPDisplayName` 或 `schemaIDGUID` 用于替代定义；这不表示标识会被自动释放，也不表示可以复用仍在使用中的标识。MS-ADTS §3.1.1.2.3 对此类唯一性检查规定了例外：在 Windows Server 2003 及更高林功能级别下，除活动架构对象外，设置 FLAG_ATTR_IS_RDN 的属性以及被任一架构类 rDNAttID 引用的属性仍属于检查集合。msDS-IntId 和非零 linkID 则具有独立的全 Schema NC 唯一性约束，不随林功能级别改变。OID、LDAP Display Name 和 schemaIDGUID 分别承担不同的标识职责。`attributeID` 和 `governsID` 分别保存属性与类的 OID；`schemaIDGUID` 用于架构定义的 GUID 标识，也可参与对象特定 ACE 的授权匹配；`msDS-IntId` 是目录服务使用的内部属性标识符；`linkID` 则标识链接属性及其正向、反向关系。这些标识符的用途与唯一性检查范围不同。某一标识满足复用条件，不代表其他标识也必然满足唯一性检查。尤其是 schemaIDGUID 还可能被对象特定 ACE 引用，替换定义时应评估既有安全描述符的授权语义。新建独立类和属性仍应优先分配新的组织 OID 和名称；若为修复错误定义而重用失效标识，必须检查旧对象依赖、唯一性规则和重新启用旧定义时可能产生的冲突。
+失效对象仍保留在 Schema NC 中，且不会自动被删除或重命名。对于 Windows Server 2003 及更高林功能级别，协议的架构唯一性检查允许在满足相关约束时，将失效定义原有的 OID、`lDAPDisplayName` 或 `schemaIDGUID` 用于替代定义；这不表示标识会被自动释放，也不表示可以复用仍在使用中的标识。MS-ADTS §3.1.1.2.3 对此类唯一性检查规定了例外：在 Windows Server 2003 及更高林功能级别下，除活动架构对象外，设置 FLAG_ATTR_IS_RDN 的属性以及被任一架构类 rDNAttID 引用的属性仍属于检查集合。msDS-IntId 和非零 linkID 则具有独立的全 Schema NC 唯一性约束，不随林功能级别改变。OID、LDAP 显示名称 和 schemaIDGUID 分别承担不同的标识职责。`attributeID` 和 `governsID` 分别保存属性与类的 OID；`schemaIDGUID` 用于架构定义的 GUID 标识，也可参与对象特定 ACE 的授权匹配；`msDS-IntId` 是目录服务使用的内部属性标识符；`linkID` 则标识链接属性及其正向、反向关系。这些标识符的用途与唯一性检查范围不同。某一标识满足复用条件，不代表其他标识也必然满足唯一性检查。尤其是 schemaIDGUID 还可能被对象特定 ACE 引用，替换定义时应评估既有安全描述符的授权语义。新建独立类和属性仍应优先分配新的组织 OID 和名称；若为修复错误定义而重用失效标识，必须检查旧对象依赖、唯一性规则和重新启用旧定义时可能产生的冲突。
 
 在 AD Schema MMC 中，可以通过“视图”→“失效对象”显示已失效的类和属性，查看历史架构扩展及其迁移情况。
 
@@ -1808,7 +1806,7 @@ Active Directory 不提供普通意义上的架构对象删除操作。类和属
 
 #### 缓解架构冲突
 
-架构冲突通常发生在不同供应商或内部团队为类、属性分配了重复的标识符，或创建了重复的 LDAP Display Name。最严重的情况之一，是第三方扩展错误地使用了不属于自己的 OID 命名空间。导入时，目录服务会检查当前架构中的唯一性；但某些冲突只有在以后安装 Microsoft 架构更新或运行 `adprep` 时才会暴露。
+架构冲突通常发生在不同供应商或内部团队为类、属性分配了重复的标识符，或创建了重复的 LDAP 显示名称。最严重的情况之一，是第三方扩展错误地使用了不属于自己的 OID 命名空间。导入时，目录服务会检查当前架构中的唯一性；但某些冲突只有在以后安装 Microsoft 架构更新或运行 `adprep` 时才会暴露。
 
 **OID 冲突对架构升级的影响**
 
@@ -1824,16 +1822,16 @@ Active Directory 不提供普通意义上的架构对象删除操作。类和属
 
 **发现冲突后的处理顺序**
 
-如果架构升级因自定义对象与 Microsoft 定义冲突而失败，应先根据 `adprep` 输出和架构对象信息确认冲突的 OID、LDAP Display Name 及对象类型，再制定迁移方案。处理顺序如下：
+如果架构升级因自定义对象与 Microsoft 定义冲突而失败，应先根据 `adprep` 输出和架构对象信息确认冲突的 OID、LDAP 显示名称 及对象类型，再制定迁移方案。处理顺序如下：
 
-1. **备份并记录现状**：备份系统状态，导出冲突架构对象及其引用关系，记录相关对象实例和属性值。 系统状态备份是目录恢复计划的一部分，并不提供单个架构扩展的事务回滚能力。已复制的架构变更需要通过受支持的迁移、失效或林恢复流程处理。
+1. **备份并记录现状**：备份系统状态，导出冲突架构对象及其引用关系，记录相关对象实例和属性值。系统状态备份是目录恢复计划的一部分，并不提供单个架构扩展的事务回滚能力。已复制的架构变更需要通过受支持的迁移、失效或林恢复流程处理。
 2. **确认依赖关系**：检查冲突属性是否被活动类引用、是否被加入 PAS、是否被应用程序或同步系统使用；检查冲突类是否仍有实例或被其他类继承、引用。
-3. **迁移数据和应用依赖**：为替代定义分配组织自己的新 OID 和唯一 LDAP Display Name，创建新属性或类，并更新应用程序、脚本、同步规则和管理工具。
+3. **迁移数据和应用依赖**：为替代定义分配组织自己的新 OID 和唯一 LDAP 显示名称，创建新属性或类，并更新应用程序、脚本、同步规则和管理工具。
 4. **迁移现有对象数据**：把旧属性值迁移到新属性；若冲突涉及类，则按新类定义创建或迁移对象实例，并验证查询和应用功能。
 5. **解除旧定义引用并标记失效**：移除活动类对旧定义的引用，清理旧属性值或旧类实例，确认满足失效条件后再将旧架构对象标记为 Defunct。
-6. **重新执行架构准备**：确认新旧定义及依赖关系符合架构约束后，再按 Microsoft 支持的流程运行对应版本的 `adprep`。 重新运行前应检查架构主机的复制健康状态，并结合 adprep 日志确认先前已成功执行的操作；不能假定失败的准备过程未留下任何架构变更。
+6. **重新执行架构准备**：确认新旧定义及依赖关系符合架构约束后，再按 Microsoft 支持的流程运行对应版本的 `adprep`。重新运行前应检查架构主机的复制健康状态，并结合 adprep 日志确认先前已成功执行的操作；不能假定失败的准备过程未留下任何架构变更。
 
-不能把“标记失效”当作自动修复冲突的快捷操作。失效对象仍保留在架构中。替代定义能否使用旧 OID 或名称，取决于林功能级别及对应标识符的唯一性检查；旧架构对象的 DN 仍然存在，不能直接在相同 DN 创建新对象。具体如何处理冲突，必须依据冲突类型和 Microsoft 的架构升级错误信息制定方案。涉及 Microsoft 保留 OID 或系统架构对象时，应使用 Microsoft 支持的修复指导，不要自行重命名或重新分配系统定义。
+标记失效仅改变架构定义的可用状态，失效对象仍保留在架构中。替代定义能否使用旧 OID 或名称，取决于林功能级别及对应标识符的唯一性检查；旧架构对象的 DN 仍然存在，不能直接在相同 DN 创建新对象。具体如何处理冲突，必须依据冲突类型和 Microsoft 的架构升级错误信息制定方案。涉及 Microsoft 保留 OID 或系统架构对象时，应使用 Microsoft 支持的修复指导，不要自行重命名或重新分配系统定义。
 
 参考：[Microsoft Learn：Prepare a Forest for a Windows Server Domain Controller](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/upgrade-domain-controllers)、[Microsoft Learn：Adprep](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/adprep)、[RFC 2849：LDAP Data Interchange Format](https://www.rfc-editor.org/rfc/rfc2849)。
 
