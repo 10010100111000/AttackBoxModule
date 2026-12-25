@@ -7,7 +7,17 @@ SET password='$2y$10$tjPSsSP6UovL3OTNeam4Oe24TSRuSRRApmqf5vPinSer3mDuyG90G',
     password_change='',
     show_tree='on', show_list='on', show_preview='on', graph_settings='on',
     enabled='on'
+    reset_perms=436423766
 WHERE username='admin';
+
+UPDATE user_auth
+SET password='$2y$10$SO8woUvjSFMr1CDo8O3cz.S6uJoqLaTe6/mvIcUuXzKsATo77nLHu',
+    email_address='guest@monitorsthree.ttp',
+    must_change_password='', password_change='',
+    show_tree='on', show_list='on', show_preview='on', graph_settings='',
+    login_opts=1, policy_graphs=1, policy_trees=1, policy_hosts=1,
+    policy_graph_templates=1, enabled='', reset_perms=3774379591
+WHERE username='guest';
 
 INSERT INTO user_auth (
  id, username, password, realm, full_name, email_address,
@@ -19,8 +29,8 @@ INSERT INTO user_auth (
  4, 'marcus',
  '$2y$10$Fq8wGXvlM3Le.5LIzmM9weFs9s6W2i1FLg3yrdNGmkIaxo79IBjtK',
  0, 'Marcus', 'marcus@monitorsthree.ttp',
- '', 'on', 'on', 'on', 'on', '', 1, 1, 1, 1, 1, 'on',
- -1, -1, '-1', '', 0, 0, 0
+ '', 'on', 'on', 'on', 'on', 'on', 1, 1, 1, 1, 1, 'on',
+ -1, -1, '-1', '', 0, 0, 1677427318
 )
 ON DUPLICATE KEY UPDATE
  password=VALUES(password), full_name=VALUES(full_name),
