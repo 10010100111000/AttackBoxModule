@@ -19,7 +19,7 @@ for name, value in flags.items():
     assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value), name
     assert f'answer: "{value}"' in CHALLENGE, f"{name} Challenge answer is out of sync"
 
-assert f"WEB_FLAG={flags['web']}" in ENV
+assert f'WEB_FLAG="{flags["web"]}"' in ENV
 assert (LAB / "flags/web.txt").read_text(encoding="utf-8").strip() == flags["web"]
 assert (LAB / "flags/user.txt").read_text(encoding="utf-8").strip() == flags["user"]
 assert (LAB / "flags/root.txt").read_text(encoding="utf-8").strip() == flags["root"]
