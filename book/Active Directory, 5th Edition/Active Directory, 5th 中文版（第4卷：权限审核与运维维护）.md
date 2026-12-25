@@ -51,7 +51,7 @@ ACE 中的受托主体（Trustee）使用 SID 表示，可以是用户、组或�
 
 - **访问掩码（Access Mask）**
 
-访问掩码（Access Mask）由一组权限位组成，指定允许或拒绝的操作，例如读取属性、写入属性、列出子对象、创建或删除子对象，以及控制访问。对象特定 ACE 的 GUID 必须结合相应的权限位解释，不能仅根据 GUID 名称判断它授予的权限。
+访问掩码（Access Mask）由一组权限位组成，指定允许或拒绝的操作，例如读取属性、写入属性、列出子对象、创建或删除子对象，以及控制访问。 `GENERIC_READ`、`GENERIC_WRITE`、`GENERIC_EXECUTE` 和 `GENERIC_ALL` 是通用访问权，必须按照 AD DS 的对象类型映射解释为标准访问权与目录服务特定访问权的组合，不能直接沿用文件系统的映射。对象特定 ACE 的 GUID 必须结合相应的权限位解释，不能仅根据 GUID 名称判断它授予的权限。
 
 - **标志（Flags）**
 
@@ -107,7 +107,7 @@ AD 通过属性集（Property Set）、验证写入（Validated Write）与扩�
 
 验证写入允许主体在满足 AD DS 定义的额外语义检查后执行特定更新。它与普通的 Write Property 不同：普通写入主要检查调用者是否具有写属性权限以及值是否符合架构约束；验证写入还会执行与该操作相关的额外规则。例如，允许计算机账户更新自己的 DNS 主机名或 SPN，并不意味着它可以任意把这些属性改成指向其他计算机或不符合该计算机身份的值。
 
-验证写入在 ACE 中使用 `SELF`（`RIGHT_DS_WRITE_PROPERTY_EXTENDED`，`0x08`）访问权，并可在 `ObjectType` 中放置具体验证写入的 GUID。AD DS 根据预定义的验证规则检查请求值。常见的验证写入包括：
+验证写入在 ACE 中使用 `SELF`（`RIGHT_DS_WRITE_PROPERTY_EXTENDED`，`0x08`）访问权，并可在 `ObjectType` 中放置具体验证写入的 GUID。 此处的 `SELF` 是访问掩码中的权限位，与 ACE 受托主体中的 Principal Self SID（`S-1-5-10`）不同。后者是安全主体占位标识，在适用的目录对象访问检查中代表该对象所对应的安全主体；它本身不指定验证写入权限。AD DS 根据预定义的验证规则检查请求值。常见的验证写入包括：
 
 - **Validated-DNS-Host-Name**：允许计算机对象在满足计算机名称与域名一致性规则时更新 DNS 主机名。
 - **Validated-SPN**：允许计算机对象在满足其 DNS 主机名等一致性规则时更新 SPN。
