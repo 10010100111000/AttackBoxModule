@@ -218,7 +218,7 @@
   "validation": {
     "static_checks": {
       "shell_syntax": "passed: entrypoint and smoke.sh checked with sh -n before the Duplicati rotation addition; both new rotation shell fragments also checked with sh -n",
-      "php_syntax": "passed: latest duplicati-auth-smoke.php checked with php -l; portal PHP files were previously linted and are unchanged",
+      "php_syntax": "passed: cacti-package-import-smoke.php checked with php -l in the local validation runtime; live container execution pending",
       "md5_admin_password": "verified against portal admin hash",
       "cacti_admin_password": "bcrypt verification passed",
       "cacti_marcus_password": "bcrypt verification passed",
@@ -230,17 +230,18 @@
     "build": "not-run",
     "healthcheck": "not-run",
     "browser_review": "not-run",
-    "player_path": "Automated harness covers Duplicati nonce authentication, a benign backup/restore round trip, and the player-controlled public-key restore to root authorized_keys followed by root SSH and exact Root Flag comparison. Cacti signed-package import execution remains unautomated; runtime pending.",
-    "note": "The first runtime health run exposed the known Ubuntu Jammy XSP 4.2 / Mono.Security API incompatibility. Dockerfile now builds upstream XSP 4.8 at a pinned commit and overlays its xsp4 runtime assemblies. Rebuild and health validation pending. Duplicati root SSH restore test is implemented but has not yet run in CI. Cacti signed-package import remains unautomated.",
+    "player_path": "Automated harness covers Duplicati nonce authentication, ordinary backup/restore, the player-controlled public-key restore to root authorized_keys followed by root SSH and exact Root Flag comparison, plus a benign signed Cacti Package Import that writes a selected resource file. A separate HTTP smoke confirms PHP execution from Cacti resource/. Runtime pending.",
+    "note": "The first runtime health run exposed the known Ubuntu Jammy XSP 4.2 / Mono.Security API incompatibility. Dockerfile now builds upstream XSP 4.8 at a pinned commit and disables optional documentation generation. Rebuild and health validation pending. Duplicati root SSH restore and signed Cacti Package Import tests are implemented but have not yet run in CI.",
     "duplicati_auth_smoke": "Existing authentication smoke validates the per-instance nonce exchange and original backup profile. A separate live backup/restore smoke now exercises the API end-to-end using a benign file.",
-    "cacti_admin_smoke": "smoke.sh authenticates with recovered Cacti admin credentials, verifies Package Import access, confirms the vulnerable resource/ write branch and fopen write primitive exist in the pinned 1.2.26 source, and checks www-data can write the resource directory; runtime-not-run.",
-    "cacti_rce": "static vulnerable code path and write preconditions checked; actual signed package upload and PHP execution not runtime-verified",
+    "cacti_admin_smoke": "smoke.sh authenticates with recovered Cacti admin credentials, confirms Package Import access, then runs cacti-package-import-smoke.php to upload a benign RSA-signed package, select its resource file, and verify the exact file contents were written. It also confirms the pinned 1.2.26 resource/ write branch and PHP execution through the Cacti virtual host. Runtime pending.",
+    "cacti_rce": "The smoke now validates both prerequisites independently: a real signed package import writes a benign resource file, and a separately created PHP probe executes through the Cacti resource URL. It does not upload executable PHP in the signed package test. Full player exploit path remains runtime-pending.",
     "root_flag_restore": "Root Flag remains root:root 0644 beneath /root mode 0700. Smoke verifies Marcus cannot read it directly; the Duplicati player-key restore test then SSHes as root and compares the returned Root Flag with the instance manifest. Runtime pending.",
     "root_ssh_restore": "Implemented in tests/duplicati-backup-restore-smoke.php: generate an attacker Ed25519 keypair, upload its public key to /source/tmp/authorized_keys as Marcus, create and run a Duplicati backup, restore to /source/root/.ssh/authorized_keys with permission restoration disabled, then verify root SSH and the exact Root Flag. Runtime pending.",
     "duplicati_access_boundary": "configured: root:marcus 0750 directory and root:marcus 0640 SQLite/WAL/SHM; smoke asserts Marcus can read and www-data cannot",
     "duplicati_auth_smoke_php": "The existing authentication PHP script remains unchanged; the new backup/restore PHP smoke needs php -l and live runtime validation.",
     "duplicati_passphrase_rotation": "passed isolated test: generate random passphrase and salt, reproduce the Duplicati SHA-256(password_bytes || salt_bytes) Base64 format with PHP, and update/verify the two Option rows in SQLite. Full image startup remains untested.",
     "duplicati_backup_restore": "tests/duplicati-backup-restore-smoke.php performs an authenticated API backup and restore round trip, then repeats with a Marcus-owned attacker public key, restores it to root authorized_keys, and verifies root SSH plus the exact Root Flag. Runtime pending.",
-    "mono_xsp4": "Ubuntu Jammy mono-xsp4 4.2-2.3 failed with TypeLoadException for Mono.Security.Protocol.Tls.PrivateKeySelectionCallback. The runtime now builds XSP 4.8 from mono/xsp commit 3330ff0790eaa48b0b54174edc0736b9b6006841; build and port 8084 validation pending."
+    "mono_xsp4": "Ubuntu Jammy mono-xsp4 4.2-2.3 failed with TypeLoadException for Mono.Security.Protocol.Tls.PrivateKeySelectionCallback. The runtime now builds XSP 4.8 from mono/xsp commit 3330ff0790eaa48b0b54174edc0736b9b6006841; build and port 8084 validation pending.",
+    "cacti_package_import": "tests/cacti-package-import-smoke.php logs in as the Cacti administrator, creates a temporary RSA keypair, signs a benign resource file and package manifest, uploads the gzip package, selects the resource checkbox in the preview, imports it, and verifies the file contents. The test uses no executable payload. php -l passed; runtime pending."
   }
 }
