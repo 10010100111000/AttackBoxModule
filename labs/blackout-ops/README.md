@@ -1,42 +1,52 @@
 # Blackout Ops — source-backed reconstruction
 
-Blackout Ops is an HTB Business CTF 2025 Web challenge. Independent writeups confirm that the original challenge page offered a downloadable source archive, but no complete public GitHub mirror of that archive was found during repository and code searches. This Lab is therefore a source-backed reconstruction, not a claim that the original application source has been recovered.
+Blackout Ops is the Easy Web challenge from HTB Business CTF 2025. The original challenge source archive is described by independent writeups, but no complete public GitHub mirror of the archive was found. This Lab is a source-backed reconstruction, not a claim that the original application source has been recovered.
 
-## Source evidence
+## Evidence hierarchy
 
-- The official HTB challenge writeup documents the intended GraphQL invite-code disclosure, OpenResty/Busboy multipart differential, SVG XSS and administrator browser path.
-- The LAC security team published source excerpts showing the original Express upload route, legacy Busboy constructor, OpenResty Lua allow-list and GraphQL resolvers.
-- Ilias1988 documented the downloadable HTB source archive layout, Nunjucks autoescape, admin innerHTML rendering, public /files/ serving and a separate stored-XSS-to-admin-upload path.
-- DanielCesar7 published Burp screenshots of the registration response, OpenResty version header, duplicate filename upload and administrator HTML response.
+1. **HTB author writeup** — confirms the intended GraphQL user lookup, multipart filename* differential, SVG payload and admin-bot report flow: https://github.com/hackthebox/business-ctf-2025/blob/master/web/Blackout%20Ops/README.md
+2. **LAC security team** — publishes Express/Busboy upload code, the OpenResty Lua validator, verifyAccount, me, and a second malformed Content-Disposition bypass: https://devblog.lac.co.jp/entry/20250606
+3. **Ilias1988** — documents the source archive layout, random admin password, bot navigation to port 1337, Nunjucks autoescape, report innerHTML, and the local admin-browser-to-public-upload route: https://ilias1988.me/writeups/hackthebox/challenges/web/blackout-ops/
+4. **Community reproductions** — include duplicate filename handling and additional browser automation variants: https://github.com/KOREONE42/HackTheBox-Stuff/blob/main/Challenges/Web/Blackout%20Ops/exploit.py and https://github.com/DanielCesar7/DanielCesar7/tree/main/Writeups/Certificaciones/HTBAcademy/CWES/CWES_Preparation_CTF/Challengue/Blackout%20Ops
+
+The source snippets disagree on the exact multipart bypass variant because they exercise different parser edge cases. The reconstruction keeps the upstream Lua validator and legacy Busboy parser, and the harmless player smoke covers the author-documented filename* form, LAC's quoted-parameter form, and duplicate filename form independently.
 
 ## Reconstructed stack
 
-- Node.js 22.20.0 and Express 4.21.2.
-- Apollo Server 4.12.2 with GraphQL 16.9.0.
+- Node.js 22.20.0, Express 4.21.2, Apollo Server 4.12.2 and GraphQL.js 16.9.0.
 - Nunjucks 3.2.4 with server-side autoescape enabled.
-- Busboy 0.3.1, using the legacy constructor and callback API visible in the LAC source excerpt.
-- OpenResty 1.27.1.2 on port 1337 and the upstream lua-resty-multipart-parser; Node listens on loopback port 3000.
+- Busboy 0.3.1. Its constructor and file callback match the LAC source excerpt; this version is a source-compatible reconstruction choice, not a verified original lockfile value.
+- OpenResty 1.27.1.2 on container port 1337, proxying Node on loopback port 3000.
+- The upstream lua-resty-multipart-parser, vendored at the pinned source revision.
 - SQLite and a target-local Puppeteer administrator browser.
+- The administrator password is generated randomly during first database initialization; it is not a fixed challenge credential.
 
-The exact original package lock was not found in a public source repository. Busboy 0.3.1 is selected because its API matches the independent source excerpt; the exact original version remains to be confirmed against the HTB source archive.
+## Reconstructed behavior
 
-## Reconstructed paths
+1. Registration creates a user and returns that user's inviteCode. Login creates the session; verifyAccount accepts the returned code. The user(email) query also exposes the user's inviteCode.
+2. OpenResty reads multipart request bodies and checks the ordinary filename extension against its allow-list. Busboy 0.3.1 interprets extended, repeated and malformed quoted parameters differently. The Node route stores the filename and bytes without content inspection.
+3. Uploaded files are served publicly under /files/. The database records filename, byte size, upload time and uploader.
+4. A verified user submits an incident report. The resolver stores it, obtains the randomly generated admin credentials and asks the Puppeteer bot to visit the supplied HTTP(S) evidence URL.
+5. The admin route reads the Web Flag from /flag.txt. The Nunjucks template renders the page, then the browser fetches reports and concatenates attacker-controlled report fields into innerHTML.
+6. Two independent browser paths are retained:
+   - The HTB author's intended route uploads an SVG through the multipart parser differential and asks the bot to open that file.
+   - The independent stored-XSS route places markup in report details and asks the bot to open /admin; the handler can use the admin session to upload a local proof file, which is then retrievable through public /files/.
 
-1. GraphQL register returns inviteCode; login creates the session; verifyAccount marks the account verified.
-2. OpenResty Lua checks the ordinary multipart filename extension. The Node Busboy parser uses a different parameter interpretation. The primary official writeup uses filename*; independent reproductions also show duplicate filename and a malformed quoted-parameter variant.
-3. The Express upload route stores arbitrary bytes by the filename supplied by Busboy. /files/ serves the upload directory publicly.
-4. A verified user submits an incident report. The resolver retrieves administrator credentials and asks the Puppeteer bot to visit evidenceUrl.
-5. The Nunjucks admin template renders the Flag into an h4. The report list is subsequently built with client-side innerHTML, allowing a second stored-XSS route.
-6. The stored-XSS route can make the admin browser upload the Flag as a .jpg file, which can then be retrieved from /files/.
+## Tests
+
+- tests/content_contract.py: static source/manifest contract.
+- tests/parser_diff_smoke.py: verifies normal SVG rejection, ordinary image upload, filename*, duplicate filename, LAC's malformed quoted parameter and public retrieval of harmless marker bytes.
+- tests/admin_bot_smoke.py: starts from registration, login and verification; submits a report; verifies the admin browser rendered the stored report and uploaded a harmless canary through the normal upload route; retrieves that canary anonymously.
+- tests/Dockerfile.attacker: runs both player-side smoke tests against the target.
 
 ## Reconstruction boundaries
 
-- The original source archive is not bundled in this repository. If it becomes available, compare its package lock, route code, GraphQL schema, bot timing and Nginx configuration before calling this reconstruction source-identical.
-- @blackout.ttp replaces the original @blackouts.htb registration domain for the TryToPwn environment.
+- The original source ZIP and package lock are not publicly mirrored in the repositories searched. Exact transitive package versions and original admin seed details therefore remain reconstruction choices.
+- @blackout.ttp replaces the original @blackouts.htb registration suffix for TryToPwn.
 - The challenge Flag is a TTP release Flag, not the original HTB Flag.
 - No host mount, Docker socket, privileged container or container escape is used.
 - No CI workflow has been added or triggered while implementation is still in progress.
 
 ## Current status
 
-The source-backed application scaffold and a harmless multipart differential smoke test are present. The smoke test checks ordinary SVG rejection, duplicate filename precedence, filename* handling and public retrieval of uploaded marker bytes. Docker build, clean startup, normal browser regression, admin-browser XSS and exact Flag retrieval remain unverified.
+The application, original parser differential behavior, random admin initialization and two player-side smoke tests are in the branch. Static checks and actual Docker build/startup/browser execution are still pending; no runtime pass is claimed.
