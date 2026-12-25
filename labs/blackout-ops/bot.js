@@ -36,7 +36,9 @@ async function visitReport(url, adminEmail, adminPassword) {
 
     console.log('[blackout-ops-bot] reviewing evidence:', target.href);
     await page.goto(target.href, { waitUntil: 'domcontentloaded', timeout: 15000 });
-    await new Promise((resolve) => setTimeout(resolve, 12000));
+    // The evidence payload navigates the admin page to /dashboard after its action.
+    // Waiting for that second navigation is part of the original bot contract.
+    await page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 20000 });
     return true;
   } finally {
     await browser.close().catch(() => {});
