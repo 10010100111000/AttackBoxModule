@@ -4561,7 +4561,7 @@ NT AUTHORITY\SYSTEM 11         31             False        False
 
 服务线程模拟客户端时，进程主令牌与线程模拟令牌同时存在。线程访问检查优先使用线程令牌；没有线程令牌时才使用进程主令牌。模拟只改变当前线程的有效身份，不会把客户端令牌替换为整个服务进程的主令牌，也不会自动创建一个新的登录会话。
 
-典型请求处理顺序是：服务通过认证或 IPC/RPC 路径取得客户端令牌；调用 `ImpersonateNamedPipeClient`、`RpcImpersonateClient` 或 `ImpersonateSecurityContext` 将其附加到当前线程；在线程模拟期间执行请求所需的本机访问；最后调用 `RevertToSelf` 或 `RevertSecurityContext` 恢复线程身份；再关闭应用自己持有的 Token 句柄。在线程池中，恢复身份必须发生在工作线程返回池之前，否则下一项任务可能继承前一请求的安全上下文。若恢复失败，线程不得继续处理其他请求。
+典型请求处理顺序是：服务通过认证或 IPC/RPC 路径取得客户端身份；命名管道服务调用 `ImpersonateNamedPipeClient`，RPC 服务调用 `RpcImpersonateClient`，SSPI 服务则先通过 `QuerySecurityContextToken` 取得 Token 句柄，再调用 `ImpersonateSecurityContext` 将客户端身份附加到当前线程。线程模拟期间执行请求所需的本机访问。命名管道或 RPC 模拟结束时调用 `RevertToSelf`；通过 `ImpersonateSecurityContext` 开始的模拟则调用 `RevertSecurityContext`。恢复线程身份后，再关闭应用自己持有的 Token 句柄。在线程池中，恢复身份必须发生在工作线程返回池之前，否则下一项任务可能继承前一请求的安全上下文。若恢复失败，线程不得继续处理其他请求。
 
 `CloseHandle` 只释放调用者持有的句柄引用，不会代替 `RevertToSelf` 清除线程令牌。若应用调用 `DuplicateTokenEx` 创建副本，或把令牌用于子进程的主令牌，这些对象各自持有独立引用；关闭最初的句柄不会撤销副本、线程模拟或子进程令牌。它们的 `AuthenticationId` 仍然指向原登录会话 LUID。
 
@@ -5960,7 +5960,7 @@ NTLM 认证完成后，客户端和服务器各自保留一份本地 SSPI 安全
 
 如果 `AcceptSecurityContext` 在令牌交换中返回终止错误，或者应用决定放弃尚未完成的交换，服务器应删除已经创建的部分 `CtxtHandle`；只有当所有使用该凭据句柄的上下文都已结束，才释放对应 `CredHandle`。此时没有向应用交付可用的客户端 Access Token。域账户的 NTLM 凭据验证可能在凭据权威计算机留下 4776；目标计算机是否记录 4625，则取决于失败是否进入本机登录审计路径及相应审核策略。
 
-另一种情况是 NTLM 认证已经成功，但应用随后拒绝请求。例如，本书服务器示例在认证完成后还会比较 `ClientTargetName` 与应用配置的预期 SPN。若目标名称不匹配，或应用自己的授权规则拒绝请求，协议认证已经完成，服务器可能已经建立 Network 登录会话并取得客户端 Token。此时应先撤销线程模拟（`RevertSecurityContext` 或 `RevertToSelf`），再关闭应用持有的 Token 句柄，随后删除 `CtxtHandle`；当不再有上下文引用时释放 `CredHandle`。不能把这种业务层拒绝描述成 NTLM 认证失败。
+另一种情况是 NTLM 认证已经成功，但应用随后拒绝请求。例如，本书服务器示例在认证完成后还会比较 `ClientTargetName` 与应用配置的预期 SPN。若目标名称不匹配，或应用自己的授权规则拒绝请求，协议认证已经完成，服务器可能已经建立 Network 登录会话并取得客户端 Token。此时应先恢复线程身份：通过 `ImpersonateSecurityContext` 开始的模拟调用 `RevertSecurityContext`；通过命名管道或 RPC 模拟 API 设置的线程身份调用 `RevertToSelf`。随后关闭应用持有的 Token 句柄，删除 `CtxtHandle`；当不再有上下文引用时释放 `CredHandle`。不能把这种业务层拒绝描述成 NTLM 认证失败。
 
 若线程模拟令牌、复制令牌或子进程主令牌仍引用该登录会话，关闭一个 Token 句柄并不会结束对应 LUID。登录会话仍按第 12 章介绍的引用生命周期保留，直到所有令牌引用释放。
 
