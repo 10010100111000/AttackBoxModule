@@ -2854,6 +2854,54 @@ Windows Server 2012 为 Active Directory 提供了大量新功能，并针对长
 
 与以前版本的 Windows 不同，Windows Server 2012 功能级别几乎没有任何益处。在 Windows Server 2012 中，Microsoft 致力于(且相当成功地)使所有新的 Active Directory 功能无需提升域或林功能级别即可使用。提升域功能级别( Domain Functional Level ,DFL)只会启用两个通过组策略( Group Policy )配置的 Kerberos 功能(“始终提供声明”(Always provide claims)[位于“KDC 支持声明、复合身份验证和 Kerberos 强化”(KDC support for claims, compound authentication and Kerberos armoring)内]以及“当 Kerberos 强化不可用时使身份验证请求失败”(Fail authentication requests when Kerberos armoring is not available))。提升林功能级别不会增加任何附加功能。
 
+> **版本范围说明**：上一段描述的是 Windows Server 2012 发布时的功能级别设计，不能据此推断后续版本的功能级别也不再提供新能力。Windows Server 2016 引入了新的域与林功能级别；Windows Server 2019 和 2022 沿用 Windows Server 2016 功能级别；Windows Server 2025 又引入了新的域与林功能级别。
+
+#### 补充原理：Windows Server 2016 与 2025 功能级别
+
+功能级别需要同时从两个维度理解：**域功能级别（Domain Functional Level，DFL）**决定单个域可使用的域级功能，并约束该域中域控制器的最低兼容版本；**林功能级别（Forest Functional Level，FFL）**决定林范围的功能，并约束林中域控制器的兼容版本。域功能级别可以高于林功能级别，但不能低于林功能级别。功能级别不会限制已加入域的工作站或成员服务器可以运行的 Windows 版本；它主要约束域控制器之间的互操作性。
+
+截至 Windows Server 2025，微软当前文档列出的主要受支持功能级别及域控制器兼容性如下：
+
+| 域/林功能级别 | 可作为域控制器运行的 Windows Server 版本 |
+| --- | --- |
+| Windows Server 2025 | Windows Server 2025 |
+| Windows Server 2016 | Windows Server 2016、2019、2022、2025 |
+| Windows Server 2012 R2 | Windows Server 2012 R2、2016、2019、2022 |
+
+Windows Server 2019 和 Windows Server 2022 没有各自独立的功能级别，二者使用 Windows Server 2016 功能级别。Windows Server 2025 域控制器不能加入仍处于 Windows Server 2012 R2 或更低功能级别的现有域；现有环境至少需要先达到 Windows Server 2016 域功能级别。Windows Server 2025 新建林的最低域和林功能级别同样是 Windows Server 2016。
+
+**Windows Server 2016 功能级别的新增能力**包括：
+
+- 林功能级别：支持通过 Microsoft Identity Manager（MIM）实现特权访问管理（Privileged Access Management，PAM）。
+- 域功能级别：支持为配置为要求 PKI 身份验证的用户账户自动轮换 NTLM 等基于密码的机密；支持对限定登录设备的用户使用网络 NTLM；并支持 Kerberos PKInit Freshness Extension 返回新的公钥身份 SID。
+
+**Windows Server 2025 功能级别**在早期功能基础上增加了 Active Directory 数据库 32K 页面这一可选功能。它并不意味着所有 Windows Server 2025 域控制器在提升功能级别后会立即切换到 32K 页面格式。Windows Server 2025 的新安装会创建具备 32K 页面能力的数据库，但默认仍以 8K 页面兼容模式运行；通过就地功能更新升级的旧数据库则继续保持 8K 格式。启用 32K 页面功能需要林内所有域控制器都运行 Windows Server 2025 或更高版本、数据库均具备 32K 页面能力，并且域与林功能级别均已提升到 Windows Server 2025。该操作是林范围的数据库格式变更，必须先完成兼容性评估、备份和复制健康检查。参见 [Microsoft：AD DS 功能级别](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-functional-levels)、[Windows Server 2025 的 32K 数据库页面](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/32k-pages-optional-feature)。
+
+**查看和提升功能级别**
+
+可以使用 Active Directory 域和信任关系 MMC 管理单元查看功能级别，也可以通过 Active Directory PowerShell 模块查询：
+
+```powershell
+Get-ADForest | Select-Object ForestMode
+Get-ADForest | Select-Object -ExpandProperty Domains |
+    ForEach-Object { Get-ADDomain $_ } |
+    Select-Object DNSRoot, DomainMode
+```
+
+提升前应确认目录复制健康、所有域控制器版本满足目标功能级别，并完成可验证的系统状态备份。提升域功能级别需要域管理员或等效权限；提升林功能级别需要企业管理员或等效权限。对于 Windows Server 2025，只有当目标域内所有域控制器都运行 Windows Server 2025 时，才能提升该域的功能级别；提升林功能级别还要求林内所有域控制器均满足版本要求，并且各域的功能级别已达到目标值。若林中所有域控制器均运行 Windows Server 2025，将林功能级别提升到 Windows Server 2025 时，系统会自动将各域功能级别一并提升。
+
+PowerShell 示例：
+
+```powershell
+# 先提升域功能级别
+Set-ADDomainMode -Identity "contoso.com" -DomainMode Windows2025Domain
+
+# 再提升林功能级别
+Set-ADForestMode -Identity "contoso.com" -ForestMode Windows2025Forest
+```
+
+实际执行时应将示例域名替换为目标域或林的标识，并按变更流程逐步确认。若只准备提升到 Windows Server 2016，应分别使用 `Windows2016Domain` 和 `Windows2016Forest`。参见 [Microsoft：提升域和林功能级别](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/raise-domain-forest-functional-levels)、[Set-ADDomainMode](https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-addomainmode) 和 [Set-ADForestMode](https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-adforestmode)。
+
 #### 提升功能级别
 
 您可以使用几种不同的工具来提升域和林功能级别。无论您运行的是哪个版本的 Windows，Active Directory 域和信任关系( Active Directory Domains and Trusts ) MMC 管理单元都是一种选择。如果您运行的是 Windows Server 2012，还可以使用 Active Directory 管理中心( Active Directory Administrative Center ,ADAC )。
@@ -2903,12 +2951,15 @@ Windows Server 2012 为 Active Directory 提供了大量新功能，并针对长
 
 | msDS-Behavior-Version 值 | 功能级别                    |
 | --------------------------- | --------------------------- |
-| `0`                         | Windows 2000                |
-| `1`                         | Windows Server 2003 Interim |
-| `2`                         | Windows Server 2003         |
-| `3`                         | Windows Server 2008         |
-| `4`                         | Windows Server 2008 R2      |
-| `5`                         | Windows Server 2012         |
+| `0`  | Windows 2000（历史兼容模式值；Windows 2000 本身没有后续版本采用的功能级别模型） |
+| `1`  | Windows Server 2003 Interim |
+| `2`  | Windows Server 2003 |
+| `3`  | Windows Server 2008 |
+| `4`  | Windows Server 2008 R2 |
+| `5`  | Windows Server 2012 |
+| `6`  | Windows Server 2012 R2 |
+| `7`  | Windows Server 2016 |
+| `10` | Windows Server 2025 |
 
 > **注意**：Windows 2000 没有功能级别( Functional Level )这一概念。取而代之的是,你可以选择 Windows 2000 混合模式(支持 Windows NT 4 域控制器( Domain Controller ,DC))或 Windows 2000 本机模式(仅支持 Windows 2000 域控制器)。这两种模式不会记录在 `msDS-Behavior-Version` 属性中。
 
@@ -2926,13 +2977,18 @@ Windows Server 2012 为 Active Directory 提供了大量新功能，并针对长
 
 对于实施变更控制流程的组织来说，提升功能级别面临的一个问题是：过去，这项操作通常无法直接回退，除非完整恢复整个域或林。由于变更申请中难以提供切实可行的回退计划，相关操作也就很难获得批准。
 
-从 Windows Server 2008 R2 功能级别开始，在满足一定条件时，可以回退到较低的功能级别。按照本书所讨论的版本范围，只能回退至 Windows Server 2008 或更高的功能级别，并且不能已经启用 Active Directory 回收站。
+在较新的 Windows Server 版本中，提升功能级别并非在所有情况下都永久不可逆；但降低功能级别必须满足明确的兼容性前提，不能把它当作常规回退方案。当前微软支持的回退边界取决于林或域中运行的域控制器版本：如果包含 Windows Server 2022 或更早版本的域控制器，最低可回退到 Windows Server 2008；如果包含 Windows Server 2025 域控制器，最低只能回退到 Windows Server 2016。
 
-要回滚域或林功能级别,可以使用 *Set-ADDomainMode* 和 *Set-ADForestMode* PowerShell cmdlet。例如,如果要将 *cohovines.com* 域回滚到 Windows Server 2008 域功能级别,请运行以下命令:
+降低林功能级别前，必须确认没有使用仅在当前林功能级别提供的功能；一旦启用了依赖当前林功能级别的功能，就不能再降到不支持该功能的级别。降低域功能级别前，也必须确认没有使用当前域功能级别独有的功能，并且目标域功能级别不得低于当前林功能级别。Active Directory 回收站从 Windows Server 2008 R2 功能级别起即可使用，因此它不是所有降级操作的一律阻断项；只有当目标级别不支持已启用的功能时，才会阻止相应降级。回收站启用本身不可撤销。
 
-```
-Set-ADDomainMode cohovines.com -DomainMode Windows2008Domain
-```
+例如，在满足所有先决条件时，可以使用以下命令降低功能级别：
+
+~~~powershell
+Set-ADDomainMode -Identity "contoso.com" -DomainMode Windows2016Domain
+Set-ADForestMode -Identity "contoso.com" -ForestMode Windows2016Forest
+~~~
+
+降低林功能级别前，应先检查域级别、林级别、域控制器版本及当前启用的功能，并按微软文档规定的权限与顺序执行。参见 [Microsoft：降低域和林功能级别](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/lower-domain-forest-functional-levels)。
 
 ### 19.3. 开始升级
 
@@ -2943,6 +2999,8 @@ Set-ADDomainMode cohovines.com -DomainMode Windows2008Domain
 从 Windows Server 2012 开始，部署第一台运行该版本的域控制器时，安装流程会自动完成上述准备工作。
 
 > **注意**：如果你希望手动执行 Windows Server 2012 准备步骤，或者在引入第一台 Windows Server 2012 域控制器( Domain Controller ,DC)之前提前执行这些步骤，*adprep* 仍然可用。
+
+> **当前版本补充**：这一自动化方式延续至 Windows Server 2025。向现有林添加新版本域控制器时，Server Manager 和 AD DS PowerShell 部署流程会按需要集成运行 `adprep /forestprep`、`adprep /domainprep` 等准备操作；如果安装账户权限不足，向导会要求提供相应凭据。若要对现有域控制器执行就地操作系统升级，则应按微软当前升级指南手动运行所需的 `adprep` 命令。每个新版本都应按其升级指南核对所需的林级和域级准备步骤，不能将“提升新 DC 时自动执行”理解为“所有升级路径都无需手动准备”。Windows Server 2025 域控制器加入现有域还要求现有域至少达到 Windows Server 2016 域功能级别。参见 [Microsoft：升级域控制器](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/upgrade-domain-controllers)、[Adprep 命令参考](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/adprep)。
 
 `adprep` 以及 Windows Server 2012 新增的准备流程有一个重要特点：操作进度会记录在 Active Directory 中。因此，如果准备工作在执行过程中失败，就可以根据已保存的进度恢复操作。这些记录也便于快速确认所有必需的操作是否已经完成，以及 `adprep` 是否执行成功。如果遇到问题并需要联系 Microsoft 产品支持服务（Microsoft Product Support Services，PSS），管理员还可以查看相应的容器，列出已经成功完成的操作，帮助支持人员定位发生故障的步骤。
 
