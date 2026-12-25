@@ -21,7 +21,7 @@ RUN printf '%s\n' \
  && test "$(git -C /tmp/xsp rev-parse HEAD)" = "$XSP_COMMIT" \
  && cd /tmp/xsp \
  && NOCONFIGURE=1 ./autogen.sh \
- && ./configure --prefix=/usr --disable-maintainer-mode \
+ && ./configure --prefix=/usr --disable-maintainer-mode --disable-docs \
  && make -j2 \
  && make install DESTDIR=/tmp/xsp-install \
  && test -x /tmp/xsp-install/usr/bin/xsp4 \
