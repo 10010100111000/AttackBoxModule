@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+DB=/opt/duplicati/config/Duplicati-server.sqlite
+SERVER=/opt/duplicati/Duplicati.Server.exe
+mkdir -p /opt/duplicati/config
+test -f "$SERVER"
+if [ "${1:-}" = "--initialize" ]; then
+  if [ ! -s "$DB" ]; then
+    mono "$SERVER" --server-datafolder=/opt/duplicati/config --webservice-port=8200 --webservice-interface=loopback &
+    child=$!
+    i=0
+    while [ "$i" -lt 90 ]; do
+      if [ -s "$DB" ] && sqlite3 "$DB" "SELECT 1 FROM sqlite_master WHERE type='table' AND name='Option'" 2>/dev/null | grep -q 1; then break; fi
+      i=$((i+1)); sleep 1
+    done
+    kill "$child" 2>/dev/null || true
+    wait "$child" 2>/dev/null || true
+  fi
+  test -s "$DB"
+  exit 0
+fi
+exec mono "$SERVER" --server-datafolder=/opt/duplicati/config --webservice-port=8200 --webservice-interface=loopback
