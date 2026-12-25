@@ -2351,11 +2351,11 @@ C:\> net start ntds
 
 ### 18.8. DIT 维护
 
-Active Directory 数据库文件通常称为目录信息树（Directory Information Tree，DIT），主要文件为 `ntds.dit`。它由可扩展存储引擎（Extensible Storage Engine，ESE）管理。理解数据库维护时，需要区分数据库内部的可用空间、文件系统中的可用空间，以及数据库结构和目录语义是否一致。
+目录信息树（Directory Information Tree，DIT）描述目录对象的逻辑层次结构；`ntds.dit` 则是 AD DS 的主要数据库文件，由可扩展存储引擎（Extensible Storage Engine，ESE）管理。ESE 使用事务日志记录数据库更新，并通过检查点跟踪日志中已反映到数据库文件的更新进度。异常停止后，数据库引擎可以利用所需事务日志执行恢复，使数据库回到一致状态。事务日志恢复属于本地数据库一致性机制，与 DC 之间的目录复制不同。理解数据库维护时，需要区分数据库内部的可用空间、文件系统中的可用空间，以及数据库结构和目录语义是否一致。
 
 #### 在线碎片整理与脱机碎片整理
 
-AD DS 会定期执行在线碎片整理，整理数据库内部空间，使已释放的页面能够被后续目录操作重新使用。在线整理不会缩小磁盘上的 `ntds.dit` 文件；即使数据库内部出现大量可用空间，文件系统看到的文件大小也可能保持不变。
+AD DS 的垃圾回收负责清理达到保留期限的删除状态对象；在线碎片整理负责整理数据库内部空间，使已释放的页面能够被后续目录操作重新使用。前者处理目录对象生命周期，后者处理数据库存储空间，两者不能混为一谈。在线整理不会缩小磁盘上的 `ntds.dit` 文件；即使数据库内部出现大量可用空间，文件系统看到的文件大小也可能保持不变。
 
 脱机碎片整理（Offline Defragmentation）则会创建一份新的、空间布局更紧凑的数据库文件，并重建索引。它可能缩小 `ntds.dit` 在磁盘上占用的空间，但需要停止 AD DS 或进入 DSRM，并准备足够的临时磁盘空间。
 
@@ -2375,13 +2375,13 @@ AD DS 会定期执行在线碎片整理，整理数据库内部空间，使已�
 
 两者不能互相替代。ESE 结构检查通过，不代表目录对象和引用关系一定符合 Active Directory 的语义要求；反过来，语义分析也不能替代底层数据库完整性检查。
 
-这些检查通常用于诊断数据库错误或配合 Microsoft 支持流程，不应为了“例行优化”而随意执行。如果数据库出现严重损坏，应先收集事件日志和错误信息，再依据错误类型决定是执行受支持的检查、从备份恢复，还是重建 DC。不要将可能丢弃数据的强制修复当成常规解决方案。
+这些检查通常用于诊断数据库错误或配合 Microsoft 支持流程，不应为了“例行优化”而随意执行。如果数据库出现严重损坏，应先收集事件日志和错误信息，再依据错误类型决定是执行受支持的检查、从备份恢复，还是重建 DC。对于存在健康复制伙伴的故障 DC，重新部署通常比尝试修复严重损坏的数据库更合适。可能丢弃数据的强制修复会改变本地数据库状态，不能保证目录语义或复制一致性，应仅在适用的 Microsoft 支持流程中评估。
 
 参考：[Microsoft：Offline defragmentation of Active Directory database](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/ad-database-offline-defragmentation)、[Microsoft：Semantic database analysis](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/complete-semantic-database-analysis-ad-db)。
 
 #### 更改目录服务还原模式管理员密码
 
-DSRM 管理员账户是域控制器进入目录服务还原模式时使用的本地维护账户。它不等同于域管理员账户，也不会因为域用户密码发生变化而自动同步。应将 DSRM 密码纳入特权凭据管理，限制知悉人员，并按组织的凭据轮换策略定期更改。
+DSRM 管理员账户是域控制器进入目录服务还原模式时使用的本地维护账户。它不等同于域管理员账户，其凭据保存在该 DC 的本地 SAM 中，各 DC 的 DSRM 密码不通过 AD DS 复制，也不会因为域用户密码发生变化而自动同步。支持相应功能的现代环境还可以评估使用 Windows LAPS 管理 DSRM 密码，并确保灾难恢复时能够取得所需凭据。应将 DSRM 密码纳入特权凭据管理，限制知悉人员，并按组织的凭据轮换策略定期更改。
 
 可以在域控制器正常运行时使用 `ntdsutil` 更改指定 DC 的 DSRM 密码：
 
