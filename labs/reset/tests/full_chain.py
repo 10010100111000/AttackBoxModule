@@ -81,7 +81,13 @@ child = pexpect.spawn(
 try:
     prompt = r"sadm@reset:[^\r\n]*[$#] "
     result = child.expect([prompt, r"Password:", r"Permission denied", pexpect.EOF, pexpect.TIMEOUT])
-    require(result == 0, "trusted rlogin did not provide a passwordless sadm shell")
+    if result != 0:
+        before = child.before[-1200:] if isinstance(child.before, str) else repr(child.before)
+        after = str(child.after)
+        raise AssertionError(
+            f"trusted rlogin did not provide a passwordless sadm shell "
+            f"(expect_index={result}, before={before!r}, after={after!r})"
+        )
 
     child.sendline("tmux capture-pane -p -S -1000 -t sadm_session")
     child.expect(prompt)
