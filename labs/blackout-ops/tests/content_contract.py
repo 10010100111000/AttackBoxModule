@@ -98,6 +98,11 @@ def main():
             "html_bot_smoke.py" in attacker and "admin_bot_smoke.py" in attacker,
             "attacker image must compile and run all player smoke tests")
 
+    runner = read("labs/blackout-ops/tests/run_local_acceptance.sh")
+    require("content_contract.py" in runner and "docker build" in runner and
+            "trap cleanup EXIT" in runner and "ttp-blackout-ops-attacker:local" in runner,
+            "one-command local Docker acceptance runner")
+
     print("Blackout Ops static content contract: PASS")
 
 if __name__ == "__main__":
