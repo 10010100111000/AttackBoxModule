@@ -40,7 +40,10 @@ test -n "$cacti_csrf" || fail 'Cacti login CSRF token'
 cacti_login=$(curl -fsSL -c "$cacti_cookie" -b "$cacti_cookie" -H 'Host: cacti.monitorsthree.ttp' --data-urlencode "__csrf_magic=$cacti_csrf" --data-urlencode 'action=login' --data-urlencode 'login_username=admin' --data-urlencode 'login_password=greencacti2001' --data-urlencode 'remember_me=on' http://127.0.0.1/cacti/index.php)
 cacti_import=$(curl -fsSL -c "$cacti_cookie" -b "$cacti_cookie" -H 'Host: cacti.monitorsthree.ttp' http://127.0.0.1/cacti/package_import.php)
 printf '%s' "$cacti_import" | grep -q 'Package Import' || fail 'Cacti package import page'
-pass 'Cacti admin login and package import route'
+grep -Fq "if (strpos(\$name, 'scripts/') !== false || strpos(\$name, 'resource/') !== false)" /var/www/html/cacti/lib/import.php || fail 'Cacti vulnerable resource import branch'
+grep -Fq "\$file = fopen(\$filename, 'wb');" /var/www/html/cacti/lib/import.php || fail 'Cacti resource file write primitive'
+su -s /bin/sh www-data -c 'test -w /var/www/html/cacti/resource' || fail 'Cacti resource directory is not writable by www-data'
+pass 'Cacti admin import permission and 1.2.26 resource-write preconditions'
 
 # The original Duplicati configuration is intentionally readable to Marcus,
 # while SQL seed material and immutable flag sources remain root-only.
