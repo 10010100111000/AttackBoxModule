@@ -79,7 +79,7 @@ The original Dockerfile uses a floating `node:alpine` tag, installs npm dependen
 
 - The exact 23-file upstream application tree is archived and its Git blob identities match the source repository.
 - The TryToPwn Dockerfile, local Bootstrap bundle, Web Flag manifests, content contract and ordinary account/mailbox smoke test are committed.
-- First image build succeeded. Both HTTP apps, MailHog, SQLite and normal mailbox/account flow passed on https://github.com/10010100111000/AttackBoxModule/actions/runs/51625697113. The reset-IDOR-to-Flag player chain remains unverified. No image has been published.
+- First image build, both HTTP apps, MailHog, SQLite, normal mailbox/account flow, two-instance isolation, per-instance MailHog credentials, protected Flag mode and restart persistence passed. The full external-player reset-IDOR-to-Flag chain then passed on https://github.com/10010100111000/AttackBoxModule/actions/runs/51733596626. No image has been published.
 
 ## Per-instance MailHog credentials
 
@@ -87,4 +87,4 @@ The original upstream image generated MailHog credentials at image build time. T
 
 ## Two-instance smoke and restart
 
-[CI evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/51627208132) records a successful image build and a pair of isolated containers: main/inbox/MailHog/SQLite healthy, registration and own-account reset, separate user DB and mailbox credentials, Flag mode 0400, and account persistence after restart. The original exploitation path is not yet validated by end-to-end player automation and remains pending. No GHCR image has been published.
+[CI evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/51627208132) records a successful image build and a pair of isolated containers: main/inbox/MailHog/SQLite healthy, registration and own-account reset, separate user DB and mailbox credentials, Flag mode 0400, and account persistence after restart. The original external-player exploitation path passed on https://github.com/10010100111000/AttackBoxModule/actions/runs/51733596626: normal account -> MailHog reset token -> cross-account reset IDOR -> administrator login -> Markdown `file://` read -> Web Flag recovered from dispatch history. No GHCR image has been published.
