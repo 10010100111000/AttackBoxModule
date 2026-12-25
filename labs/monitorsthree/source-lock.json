@@ -215,16 +215,16 @@
     "build": "not-run",
     "healthcheck": "not-run",
     "browser_review": "not-run",
-    "player_path": "Partial runtime harness now covers Duplicati nonce authentication and a real benign backup/restore. Cacti signed-package PHP execution and the final attacker-key restore to root SSH are not yet automated.",
-    "note": "Static checks are updated. The Docker build, live Duplicati authentication, temporary backup/restore API flow, Cacti package-import execution, and final player-controlled root SSH restore remain runtime gates.",
+    "player_path": "Automated harness covers Duplicati nonce authentication, a benign backup/restore round trip, and the player-controlled public-key restore to root authorized_keys followed by root SSH and exact Root Flag comparison. Cacti signed-package import execution remains unautomated; runtime pending.",
+    "note": "Docker build passes. Extended startup/health validation and the complete Duplicati backup/restore/root SSH smoke are pending in CI. Cacti package import currently has source-level and permission precondition checks, but no live signed-package import test.",
     "duplicati_auth_smoke": "Existing authentication smoke validates the per-instance nonce exchange and original backup profile. A separate live backup/restore smoke now exercises the API end-to-end using a benign file.",
     "cacti_admin_smoke": "smoke.sh authenticates with recovered Cacti admin credentials, verifies Package Import access, confirms the vulnerable resource/ write branch and fopen write primitive exist in the pinned 1.2.26 source, and checks www-data can write the resource directory; runtime-not-run.",
     "cacti_rce": "static vulnerable code path and write preconditions checked; actual signed package upload and PHP execution not runtime-verified",
-    "root_flag_restore": "Root Flag remains root:root 0644 beneath /root mode 0700. Direct access as Marcus is denied. Root restore via the player's Duplicati-created backup and SSH authorization-key injection remains to be verified in a full player-path test.",
-    "root_ssh_restore": "Image no longer contains a pre-generated root keypair. Smoke verifies empty root authorized_keys at boot, the Marcus SSH key, and direct-read boundaries. A full Duplicati restore of a player-generated public key to root authorized_keys and root SSH login is still pending.",
+    "root_flag_restore": "Root Flag remains root:root 0644 beneath /root mode 0700. Smoke verifies Marcus cannot read it directly; the Duplicati player-key restore test then SSHes as root and compares the returned Root Flag with the instance manifest. Runtime pending.",
+    "root_ssh_restore": "Implemented in tests/duplicati-backup-restore-smoke.php: generate an attacker Ed25519 keypair, upload its public key to /source/tmp/authorized_keys as Marcus, create and run a Duplicati backup, restore to /source/root/.ssh/authorized_keys with permission restoration disabled, then verify root SSH and the exact Root Flag. Runtime pending.",
     "duplicati_access_boundary": "configured: root:marcus 0750 directory and root:marcus 0640 SQLite/WAL/SHM; smoke asserts Marcus can read and www-data cannot",
     "duplicati_auth_smoke_php": "The existing authentication PHP script remains unchanged; the new backup/restore PHP smoke needs php -l and live runtime validation.",
     "duplicati_passphrase_rotation": "passed isolated test: generate random passphrase and salt, reproduce the Duplicati SHA-256(password_bytes || salt_bytes) Base64 format with PHP, and update/verify the two Option rows in SQLite. Full image startup remains untested.",
-    "duplicati_backup_restore": "Added duplicati-backup-restore-smoke.php: authenticates with the per-instance nonce protocol, creates a temporary backup via the API, runs it, restores a benign file to a separate directory, and checks content equality. Runtime pending."
+    "duplicati_backup_restore": "tests/duplicati-backup-restore-smoke.php performs an authenticated API backup and restore round trip, then repeats with a Marcus-owned attacker public key, restores it to root authorized_keys, and verifies root SSH plus the exact Root Flag. Runtime pending."
   }
 }
