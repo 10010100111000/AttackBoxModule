@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="900" viewBox="0 0 1800 900" role="img" aria-labelledby="title desc">
+  <title id="title">NTLM SSPI context, credential handle and token lifetimes</title>
+  <desc id="desc">Client and server maintain separate local SSPI contexts and credential handles. The network carries authentication tokens only. After communication, each side deletes its local context and then releases credentials. The server can query a separate client access token handle, close it independently, and release any duplicated or impersonation token references. The LSA logon session ends only when token references reach zero.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#49627D"/></marker>
+    <style>
+      .bg{fill:#F5F8FC}.title{font:700 34px 'Microsoft YaHei',sans-serif;fill:#172B45}.label{font:700 19px 'Microsoft YaHei',sans-serif;fill:#536A83}
+      .head{font:700 21px 'Microsoft YaHei',sans-serif;fill:#17324D}.body{font:500 17px 'Microsoft YaHei',sans-serif;fill:#30465E}.small{font:500 14px 'Microsoft YaHei',sans-serif;fill:#52677E}
+      .box{fill:#FFFFFF;stroke:#9FB2C7;stroke-width:2}.blue{fill:#EAF3FF;stroke:#6E9ACB;stroke-width:2}.teal{fill:#E8F6F3;stroke:#6BA99C;stroke-width:2}.amber{fill:#FFF4DF;stroke:#D2A34E;stroke-width:2}.green{fill:#EAF6EA;stroke:#78A978;stroke-width:2}
+      .arrow{fill:none;stroke:#49627D;stroke-width:3;marker-end:url(#arrow)}.dash{fill:none;stroke:#8396AA;stroke-width:2;stroke-dasharray:8 7}
+    </style>
+  </defs>
+  <rect class="bg" width="1800" height="900"/>
+  <text class="title" x="55" y="58">NTLM：SSPI 上下文、凭据句柄与访问令牌各自释放</text>
+
+  <rect class="blue" x="50" y="125" width="330" height="170" rx="10"/>
+  <text class="head" x="75" y="170">客户端本地</text>
+  <text class="body" x="75" y="210">CredHandle</text>
+  <text class="body" x="75" y="245">CtxtHandle（Initialize）</text>
+  <text class="small" x="75" y="275">本地上下文状态与密钥</text>
+
+  <rect class="teal" x="715" y="125" width="370" height="170" rx="10"/>
+  <text class="head" x="740" y="170">网络传输</text>
+  <text class="body" x="740" y="210">NEGOTIATE · CHALLENGE</text>
+  <text class="body" x="740" y="245">AUTHENTICATE（可含 MIC）</text>
+  <text class="small" x="740" y="275">只交换协议令牌，不传递本地句柄</text>
+
+  <rect class="blue" x="1420" y="125" width="330" height="170" rx="10"/>
+  <text class="head" x="1445" y="170">服务器本地</text>
+  <text class="body" x="1445" y="210">CredHandle</text>
+  <text class="body" x="1445" y="245">CtxtHandle（Accept）</text>
+  <text class="small" x="1445" y="275">本地上下文状态与密钥</text>
+
+  <path class="arrow" d="M380 205 H715"/>
+  <path class="arrow" d="M1085 205 H1420"/>
+
+  <text class="label" x="55" y="360">通信结束：两端分别清理自己的对象</text>
+  <rect class="amber" x="50" y="395" width="330" height="125" rx="10"/>
+  <text class="head" x="75" y="440">DeleteSecurityContext</text>
+  <text class="body" x="75" y="480">释放本地 CtxtHandle</text>
+
+  <rect class="amber" x="420" y="395" width="330" height="125" rx="10"/>
+  <text class="head" x="445" y="440">FreeCredentialsHandle</text>
+  <text class="body" x="445" y="480">所有关联上下文释放后</text>
+
+  <rect class="amber" x="1050" y="395" width="330" height="125" rx="10"/>
+  <text class="head" x="1075" y="440">DeleteSecurityContext</text>
+  <text class="body" x="1075" y="480">释放本地 CtxtHandle</text>
+
+  <rect class="amber" x="1420" y="395" width="330" height="125" rx="10"/>
+  <text class="head" x="1445" y="440">FreeCredentialsHandle</text>
+  <text class="body" x="1445" y="480">所有关联上下文释放后</text>
+
+  <path class="arrow" d="M215 295 V395"/>
+  <path class="arrow" d="M380 458 H420"/>
+  <path class="arrow" d="M1585 295 V395"/>
+  <path class="arrow" d="M1380 458 H1420"/>
+
+  <text class="label" x="55" y="590">服务器可额外取得客户端 Token：它有独立的对象生命周期</text>
+  <rect class="green" x="50" y="625" width="330" height="145" rx="10"/>
+  <text class="head" x="75" y="670">QuerySecurityContextToken</text>
+  <text class="body" x="75" y="710">返回独立 Token 句柄</text>
+  <text class="small" x="75" y="742">不等于 CtxtHandle</text>
+
+  <rect class="box" x="450" y="625" width="330" height="145" rx="10"/>
+  <text class="head" x="475" y="670">CloseHandle</text>
+  <text class="body" x="475" y="710">关闭当前 Token 句柄</text>
+  <text class="small" x="475" y="742">不撤销其他副本或线程模拟</text>
+
+  <rect class="teal" x="850" y="625" width="370" height="145" rx="10"/>
+  <text class="head" x="875" y="670">Token 引用仍存在</text>
+  <text class="body" x="875" y="710">线程模拟 · DuplicateToken</text>
+  <text class="small" x="875" y="742">子进程主令牌 · 其他句柄</text>
+
+  <rect class="green" x="1300" y="625" width="450" height="145" rx="10"/>
+  <text class="head" x="1325" y="670">LSA 登录会话（LUID）</text>
+  <text class="body" x="1325" y="710">Token AuthenticationId</text>
+  <text class="small" x="1325" y="742">所有令牌引用归零后才删除会话</text>
+
+  <path class="arrow" d="M1585 295 V565 H215 V625"/>
+  <path class="arrow" d="M380 697 H450"/>
+  <path class="arrow" d="M780 697 H850"/>
+  <path class="arrow" d="M1220 697 H1300"/>
+  <path class="dash" d="M1050 520 V565 H1035 V625"/>
+
+  <text class="small" x="55" y="835">TCP 断开 ≠ 删除 SSPI 上下文；删除 SSPI 上下文 ≠ 关闭 Token；关闭一个 Token 句柄 ≠ 释放所有令牌副本。</text>
+</svg>

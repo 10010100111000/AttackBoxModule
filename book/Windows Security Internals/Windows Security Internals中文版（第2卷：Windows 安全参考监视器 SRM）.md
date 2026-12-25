@@ -332,7 +332,7 @@ NT AUTHORITY\INTERACTIVE                 Mandatory, EnabledByDefault, Enabled
 
 `Enabled` 是组属性中的重要标志，表示该组处于启用状态，可以参与访问检查。未启用的普通组不会参与权限判定；对于带有 `UseForDenyOnly` 等特殊属性的组，系统另有处理规则。带有 `EnabledByDefault` 标志的组在创建令牌时默认处于启用状态。
 
-对于允许调整的普通组属性，调用者需要具备 TOKEN_ADJUST_GROUPS 访问权限，可通过 NtAdjustGroupsToken 等相应接口调整组状态。PowerShell 的 Set-NtTokenGroup 封装了这一操作。带 SE_GROUP_MANDATORY 属性的组不能通过普通组调整接口禁用；带 SE_GROUP_USE_FOR_DENY_ONLY 属性的 SID 也不能重新启用为普通允许组。组属性的实际组合应以具体令牌为准。值得注意的是，如果通过 RPC 传递模拟令牌，且在安全服务质量结构（SQoS）中设置了仅有效令牌模式标志（`EffectiveOnly`），那么若某个组处于禁用状态，服务端生成的模拟令牌将会直接剔除该组。
+对于允许调整的普通组属性，调用者需要具备 TOKEN_ADJUST_GROUPS 访问权限，可通过 NtAdjustGroupsToken 等相应接口调整组状态。PowerShell 的 Set-NtTokenGroup 封装了这一操作。带 SE_GROUP_MANDATORY 属性的组不能通过普通组调整接口禁用；带 SE_GROUP_USE_FOR_DENY_ONLY 属性的 SID 也不能重新启用为普通允许组。组属性由令牌中的各个标志共同决定。当 RPC 通过安全服务质量结构（SQoS）的 `EffectiveOnly` 标志传递模拟令牌时，服务端生成的模拟令牌只保留源令牌中已启用的组；源令牌中处于禁用状态的组会从模拟令牌中剔除。
 
 #### LogonId 标志
 
@@ -439,20 +439,6 @@ NT AUTHORITY\Claims Value            Mandatory, EnabledByDefault, Enabled
 
 ### 特权
 
-在阅读具体特权之前，需要先区分 Windows 中三种容易混淆的权限概念：
-
-| 类型 | 含义 | 例子 | 主要检查位置 |
-| --- | --- | --- | --- |
-| **登录权利（Logon Rights）** | 规定账户能否通过某种方式登录系统 | `SeServiceLogonRight`（作为服务登录）、拒绝本地登录 | LSA 在建立相应登录会话时检查 |
-| **令牌特权（Token Privileges）** | 允许令牌执行特定系统操作的资格 | `SeDebugPrivilege`、`SeBackupPrivilege` | 操作执行时检查令牌是否持有且启用了特权 |
-| **对象访问权限（Object Access Rights）** | 对某类对象执行具体操作的权限位 | `FILE_READ_DATA`、`SERVICE_START` | 访问检查依据对象安全描述符及 DACL 决定 |
-
-本地安全策略中的 **User Rights Assignment（用户权利分配）** 是配置入口，其中既包含令牌特权的分配，也包含登录权利。它们虽然出现在同一个策略区域，却不是同一种机制。例如，`SeServiceLogonRight` 决定账户是否可以作为服务登录；它不是一个供程序在运行时启用的 Token Privilege。`SeDebugPrivilege` 则会作为特权信息进入符合条件的访问令牌，并在需要该特权的操作中接受检查。
-
-![用户权利、令牌特权与对象访问权限的关系](./image/diagrams/privilege-assignment-and-check.svg)
-
-*补充示意图：登录权利在登录阶段参与检查；分配给账户或组的特权会反映在登录后建立的令牌中；对象访问权限则通过对象安全描述符进行检查。*
-
 组成员身份通常用于决定用户能否依据资源的访问控制规则获得权限。特权（Privilege）则表示令牌持有者执行特定系统操作的资格。例如，有些特权可以在规定条件下影响访问检查，有些则用于执行调整系统时钟等系统级操作。特权并不是可以无条件绕过所有资源访问控制的通用权限。代码清单 4-13 使用 `Get-NtTokenPrivilege` 显示令牌中的特权。
 
 ```
@@ -468,9 +454,9 @@ SeTimeZonePrivilege            00000000-00000022    False
 
 *代码清单 4-13：列出令牌特权*
 
-输出分为三列：特权名称、局部唯一标识符（Locally Unique Identifier，LUID）及启用状态。与用户或组 SID 不同，令牌中的特权使用 LUID 标识，而不是直接使用便于阅读的名称。程序通常使用稳定的特权名称常量（例如 `SE_DEBUG_NAME`），再通过 `LookupPrivilegeValue` 查询当前系统对应的 LUID。LUID 只保证在本机当前启动周期内具有局部唯一性，不应把某次输出中的数值硬编码为跨计算机、跨启动周期通用的特权编号。令牌中的特权还可以处于启用或禁用状态。
+输出分为三列：特权名称、局部唯一标识符（LUID）及启用状态。与用户或组 SID 不同，SRM 使用 LUID 标识特权，而不是直接使用便于阅读的名称。令牌中的特权可以处于启用或禁用状态。
 
-在需要某项特权的操作中，必须区分三个条件：该特权是否分配给账户或组、它是否实际存在于当前令牌，以及它在当前令牌中是否处于启用状态。UAC 和受限令牌等机制可能改变最终令牌包含的特权。只有在令牌持有且启用了相应特权时，依赖该特权的操作才可能通过特权检查。`Enabled` 是特权属性标志之一。代码清单 4-14 通过列表格式显示特权的详细属性。
+在需要某项已启用特权的检查中，应区分特权已经由策略分配给账户、该特权实际存在于当前令牌，以及该特权处于启用状态这三个条件。UAC、受限令牌等机制可能进一步影响最终令牌包含的特权及其可用性。`Enabled` 是特权属性标志之一。代码清单 4-14 通过列表格式显示特权的详细属性。
 
 ```
 PS> Get-NtTokenPrivilege $token -Privileges SeChangeNotifyPrivilege | Format-List
@@ -485,7 +471,7 @@ DisplayName : Bypass traverse checking
 
 在输出中，我们现在可以看到属性，包括 `Enabled` 和 `EnabledByDefault`。`EnabledByDefault` 属性指定特权的默认状态是否为启用。我们还看到了一个额外的 `DisplayName` 属性，用于向用户提供附加信息。
 
-调整令牌中的特权状态要求令牌句柄具有 `TOKEN_ADJUST_PRIVILEGES` 等适用访问权限。相关接口可以启用、禁用或移除令牌已经包含的特权，却不能为现有令牌增加原本不存在的特权。若账户需要获得新的特权，应修改相应的用户权利分配，并在新的登录上下文中取得包含该特权的令牌；这与调整当前令牌的启用状态是不同操作。`Enable-NtTokenPrivilege` 和 `Disable-NtTokenPrivilege` PowerShell 命令封装了此系统调用，如 代码清单 4-15 所示。
+调整令牌中的特权状态要求令牌句柄具有 TOKEN_ADJUST_PRIVILEGES 等适用访问权限。相关接口可以启用、禁用或移除令牌已经包含的特权，却不能为现有令牌增加原本不存在的特权。账户层面的特权分配与现有令牌的状态调整属于不同操作。`Enable-NtTokenPrivilege` 和 `Disable-NtTokenPrivilege` PowerShell 命令封装了此系统调用，如 代码清单 4-15 所示。
 
 ```
 PS> Enable-NtTokenPrivilege SeTimeZonePrivilege -Token $token -PassThru
@@ -542,25 +528,21 @@ EnabledPrivileges           AllPrivilegesHeld
 
 SeChangeNotifyPrivilege  此特权的名称具有误导性。它允许用户接收文件系统或注册表更改的通知，但也用于绕过遍历检查。我们将在第 8 章中讨论遍历检查。
 
-SeAssignPrimaryTokenPrivilege 和 SeImpersonatePrivilege  前者用于允许调用者为进程分配主令牌，后者用于允许调用者在适用条件下模拟客户端身份。它们是针对特定安全操作的特权，不是可以任意替换其他用户身份的通用开关。相关操作还受到令牌类型、模拟级别及其他访问检查的约束。
+SeAssignPrimaryTokenPrivilege 和 SeImpersonatePrivilege  这些特权分别允许用户绕过分配主令牌和模拟检查。与本列表中的大多数特权不同，这些特权必须在当前进程的主令牌上启用，而不是在模拟令牌上启用。
 
-SeBackupPrivilege 和 SeRestorePrivilege  这两项特权为备份与还原操作提供特殊访问能力。启用 `SeBackupPrivilege` 后，适用的备份操作可以读取 DACL 未授予读取权限的文件内容；启用 `SeRestorePrivilege` 后，适用的还原操作可以写入通常受 DACL 限制的文件内容，并在相应操作中恢复所有者和安全信息。它们不是对所有对象、所有 API 和所有安全检查的无条件绕过：调用路径必须使用支持备份/还原语义的操作，特权也必须实际存在并启用。`SeRestorePrivilege` 还用于某些注册表配置单元的还原和加载操作。
+SeBackupPrivilege 和 SeRestorePrivilege  这些特权允许用户在打开特定资源（如文件或注册表键）时绕过访问检查。这使得用户无需被显式授予访问权限即可备份和恢复资源。这些特权也被重新用于其他用途：例如，恢复特权允许用户加载任意的注册表配置单元。
 
 SeSecurityPrivilege 和 SeAuditPrivilege  这两个特权中的第一个允许用户获得对资源的 AccessSystemSecurity 访问权限。这允许用户修改资源的审计配置。SeAuditPrivilege 特权允许用户从用户应用程序生成任意的对象审计消息。我们将在第5章、第6章和第9章中讨论审计。
 
 SeCreateTokenPrivilege  此特权应仅授予非常有限的用户群体，因为它授予使用 NtCreateToken 系统调用制作任意令牌的能力。
 
-SeDebugPrivilege  此特权的名称暗示它是调试进程所必需的，但调试自己拥有适当访问权限的进程并不一定需要它。启用该特权后，调用者可以在打开其他进程或线程时忽略相应对象 DACL 的通常限制，从而取得原本无法获得的访问权限。不过，它并不能绕过所有保护机制；受保护进程（Protected Process）和受保护进程轻型保护（Protected Process Light，PPL）等边界仍可能限制访问。
+SeDebugPrivilege  此特权的名称暗示它是调试进程所必需的。然而，事实并非如此，因为没有它也可以调试进程。该特权确实允许用户在打开进程或线程对象时绕过任何访问检查。
 
-SeTcbPrivilege  此特权的名称来源于*可信计算基（Trusted Computing Base，TCB）*。持有该特权的主体被视为系统可信计算基的一部分，因此它只应授予极少数受信任的系统组件。它并不是“拥有后就能访问所有资源”的通用管理员权限，而是被若干高敏感度的系统操作单独检查。例如，修改令牌的 Session ID，以及将令牌的完整性级别提升到更高等级，都可能要求该特权。具体是否需要它取决于调用的 API 和目标令牌状态；因此，不能仅凭令牌中存在 SeTcbPrivilege 就推断某个操作一定会成功。
+SeTcbPrivilege  此特权的名称来源于*可信计算基（TCB）*，这是一个用于指代 Windows 操作系统特权核心（包括内核）的术语。这是一个包罗万象的特权，用于涵盖没有更具体特权覆盖的特权操作。例如，它允许用户绕过提升令牌完整性级别（最高至系统级别）的检查，但也允许为进程指定回退异常处理器，这两个操作几乎没有共同之处。
 
 SeLoadDriverPrivilege  我们可以通过 NtLoadDriver 系统调用加载新的内核驱动程序，尽管更常见的是使用 SCM。此特权是成功执行该系统调用所必需的。请注意，拥有此特权并不能让你绕过内核驱动程序检查，如代码签名。
 
-SeTakeOwnershipPrivilege 和 SeRelabelPrivilege  这两个特权作用不同，不能混为一谈。`SeTakeOwnershipPrivilege` 允许调用者在未被对象 DACL 授予 `WRITE_OWNER` 的情况下取得可保护对象的所有权；但调用者能够设置的所有者 SID 仍受系统规则约束。取得所有权后，所有者通常可以修改对象的 DACL，从而为自己或其他主体授予访问权限。`SeRelabelPrivilege` 则用于修改对象的强制完整性标签（Mandatory Integrity Label），它不等于取得对象所有权，也不等于获得 `WRITE_OWNER`。我们将在第 6 章介绍安全描述符时进一步讨论对象所有者与完整性标签。
-
-
-
-扩展阅读：[Privileges](https://learn.microsoft.com/en-us/windows/win32/secauthz/privileges)、[Privilege Constants](https://learn.microsoft.com/en-us/windows/win32/secauthz/privilege-constants)、[User Rights Assignment](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/user-rights-assignment)、[Managing Privileges in a File System](https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/privileges)。 另见：[LookupPrivilegeValue](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-lookupprivilegevaluew)。
+SeTakeOwnershipPrivilege 和 SeRelabelPrivilege  这两项特权分别支持对象所有权变更和强制完整性标签调整。`SeTakeOwnershipPrivilege` 在访问检查的特权处理阶段满足 `WRITE_OWNER` 请求，使调用者能够取得对象所有权。通过该特权取得所有权时，调用者可以将对象所有者设置为自己的用户 SID，或设置为其令牌中带有 `SE_GROUP_OWNER` 属性的组 SID；`SeRestorePrivilege` 则允许将对象所有者设置为任意有效的用户或组 SID。`SeRelabelPrivilege` 用于修改对象的强制完整性标签。执行标签修改时，Mandatory Integrity Check（MIC）会将 `WRITE_OWNER` 纳入该特权对应的允许访问掩码，使请求通过强制完整性检查；随后，安全描述符设置操作完成 Mandatory Label 的更新。两项特权的授权目标和处理阶段不同，我们将在第 6 章进一步看到强制标签的设置过程。
 
 我们将在后续章节讨论安全描述符(Security Descriptor)和访问检查时，查看这些特权使用的具体示例。现在，让我们转向通过沙箱限制访问的方法。
 
@@ -568,25 +550,13 @@ SeTakeOwnershipPrivilege 和 SeRelabelPrivilege  这两个特权作用不同
 
 在我们互联互通的世界中，必须处理大量不可信的数据。攻击者可能出于恶意目的构造数据，例如利用网页浏览器或文档阅读器中的安全漏洞。为了应对这一威胁，Windows 提供了一种方法，通过将处理不可信数据的进程放入沙盒中，来限制用户可访问的资源。如果进程被攻破，攻击者将只能看到系统的有限视图，无法访问用户的敏感信息。Windows 通过三种特殊的令牌类型实现沙盒：受限令牌、写受限令牌和lowbox令牌。
 
-这三种令牌并不是简单的“低、中、高”三个隔离等级，而是使用不同的访问限制机制：
-
-| 令牌类型 | 主要限制机制 | 访问控制上的特点 |
-| --- | --- | --- |
-| **受限令牌（Restricted Token）** | 增加 Restricting SID，并可禁用普通组或移除特权 | 对适用的访问请求执行普通 SID 检查和限制 SID 检查，两者都必须通过 |
-| **写受限令牌（Write-restricted Token）** | 增加写限制 SID | 对写访问请求额外执行限制 SID 检查，读取能力通常保留得更多 |
-| **AppContainer / LowBox 令牌** | 使用 Package SID、Capability SID，并结合低完整性级别及其他隔离策略 | 通过包身份和能力 SID 对资源及特定功能进行细粒度授权 |
-
-选择哪种机制取决于要限制的能力：受限令牌可以广泛缩小主体可访问的资源范围；写受限令牌主要控制写入；AppContainer 则为现代应用提供基于包身份和能力的隔离模型。
-
 #### 受限令牌
 
 受限令牌（Restricted Token）是 Windows 早期提供的一种权限限制机制，自 Windows 2000 起即可使用。它后来成为 Chrome 等应用程序构建沙盒的重要基础，其他浏览器和文档阅读器也采用过类似的设计。
 
 可以使用 `NtFilterToken` 系统调用或 Win32 API `CreateRestrictedToken` 创建受限令牌。其中一种限制方式是为令牌添加限制 SID（Restricting SID），这些 SID 不必预先存在于原令牌的普通组列表中。原书举出的 Chrome 沙盒示例使用 NULL SID（S-1-0-0）作为限制 SID，以展示如何构造访问能力极为有限的令牌。
 
-对于具有适用限制 SID 列表的令牌，普通自主访问检查之外还需要执行限制 SID 检查；两次检查均满足要求才能获得对应权限。过滤令牌时，还可以将普通组设置为仅拒绝（`UseForDenyOnly`），或删除特权。删除特权、禁用组和添加限制 SID 是不同的权限限制手段，可以组合使用。
-
-例如，假设某个文件的 DACL 允许 `BUILTIN\Users` 组读取。普通令牌中的用户属于 Users 组，因此第一轮检查可以通过；但如果受限令牌的 Restricting SID 列表中只有 `NT AUTHORITY\RESTRICTED`，而文件 DACL 没有向该限制 SID 授予读取权限，第二轮检查就会失败，最终仍然拒绝读取。也就是说，原令牌原本拥有的组访问权限，并不会自动绕过限制 SID 检查。
+对于具有适用限制 SID 列表的令牌，普通自主访问检查之外还需要执行限制 SID 检查；两次检查均满足要求才能获得对应权限。创建受限令牌时，可以把现有 SID 标记为仅拒绝、删除特权，或加入限制 SID。这三项分别改变现有身份参与检查的方式、令牌持有的特权，以及用于额外检查的身份列表，可以组合使用。 仅删除特权或将普通 SID 标记为仅拒绝，并不因此产生一份 Restricting SID 列表；额外的限制 SID 检查取决于令牌是否具有适用于本次请求的限制 SID，而不是仅凭令牌曾经过过滤来判断。第 7 章会进一步区分未启用的普通组和仅拒绝 SID。
 
 如果将令牌限制得过于严格，进程启动过程中所需的资源也可能无法访问。因此，沙盒设计需要在隔离能力与应用程序正常运行所需的权限之间取得平衡。代码清单 4-18 演示了受限令牌的创建及相关属性。
 
@@ -616,11 +586,11 @@ True
 
 首先使用 `Get-NtToken` 创建受限令牌。示例将 `RC`（对应 `NT AUTHORITY\RESTRICTED` SID）加入限制 SID 列表，再将 Everyone 组（`WD`）标记为仅拒绝，最后通过相应标志尽可能减少可用特权。
 
-接下来查看令牌中的普通组属性。输出显示 Everyone 组具有 `UseForDenyOnly` 标志。该标志表示这个 SID 不再用于满足允许 ACE，但仍可以匹配拒绝 ACE。这样，过滤后的令牌不会因为仍保留 Everyone 或 Administrators 等组 SID 而获得原本要移除的允许权限，同时这些 SID 仍可参与拒绝判断。随后查看限制 SID 列表，可以看到 `NT AUTHORITY\RESTRICTED`。
+接下来查看令牌中的普通组属性。输出显示 Everyone 组具有 `UseForDenyOnly` 标志。随后查看限制 SID 列表，可以看到 `NT AUTHORITY\RESTRICTED`。
 
 随后查看令牌特权。即使指定了禁用大部分特权的标志，`SeChangeNotifyPrivilege` 仍然保留，这是相关过滤行为的特殊规则。该特权与遍历目录时的检查有关；如确有必要，可以在过滤时显式删除该特权。
 
-最后，我们查询令牌属性，以指示它是否包含限制 SID 列表。需要注意，这不等于判断令牌是否曾经经过任何形式的过滤：一个令牌即使只禁用了组或删除了特权，也可能没有 Restricting SID 列表。Win32 的 `IsTokenRestricted` 主要检查是否存在限制 SID 列表，不能单独用来判断令牌是否完全未受限制。
+最后，我们查询令牌属性，以指示它是否为受限令牌。
 
 INTERNET EXPLORER 保护模式
 
@@ -755,8 +725,6 @@ PS> $token.Close()
 
 lowbox令牌始终设置为低完整性级别 ❹。实际上，如果特权用户将完整性级别更改为中或更高，所有lowbox属性（如包SID和能力SID）都会被移除，令牌将恢复为非沙盒令牌。
 
-扩展阅读：[Restricted Tokens](https://learn.microsoft.com/en-us/windows/win32/secauthz/restricted-tokens)、[CreateRestrictedToken](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-createrestrictedtoken)、[Launch an AppContainer](https://learn.microsoft.com/en-us/windows/win32/secauthz/implementing-an-appcontainer)、[AppContainer Isolation](https://learn.microsoft.com/en-us/windows/win32/secauthz/appcontainer-isolation)。
-
 我们已经介绍了如何通过将用户的令牌转换为沙盒令牌来降低其权限。现在我们将转向另一方面，探讨是什么让用户拥有足够权限来管理Windows系统。
 
 ### 什么是管理员用户？
@@ -765,28 +733,13 @@ lowbox令牌始终设置为低完整性级别 ❹。实际上，如果特权用�
 
 基本答案是，Windows被配置为赋予某些组和特权特殊访问权限。管理员访问本质上是自主决定的，这意味着可能是管理员但仍被锁定在资源之外；没有真正的root账户等价物（尽管*SYSTEM*用户很接近）。
 
-判断一个主体是否具有管理能力时，需要把几个维度分开看：
-
-| 维度 | 检查什么 | 不能据此推断什么 |
-| --- | --- | --- |
-| 账户身份 | Token 中的用户 SID 对应哪个账户 | 不能单独判断它是否属于管理员组 |
-| 管理员组成员身份 | `BUILTIN\Administrators` 等组 SID 是否在令牌中启用 | 不能保证该令牌当前已提升；UAC 过滤令牌可能将该组标记为仅拒绝 |
-| 令牌特权 | 是否持有特定特权，以及特权是否启用 | 不能把某一项特权当作对所有资源的访问许可 |
-| 完整性级别 | 令牌的 Mandatory Integrity Level | 高完整性不等于管理员身份，也不替代 DACL 检查 |
-| UAC 提升状态 | TokenElevation 与 TokenElevationType | 已提升不代表可以访问所有对象 |
-| 具体资源访问 | 请求的访问掩码、Token 与目标对象安全描述符 | 不能仅凭“管理员”标签跳过实际访问检查 |
-
-`NT AUTHORITY\SYSTEM`（SID `S-1-5-18`）是另一个独立的安全主体，并不是 Administrators 组的别名。许多系统服务以 SYSTEM 身份运行，但 SYSTEM、Administrators 成员以及 UAC 提升令牌仍是不同的安全上下文。
-
 管理员通常具有三个特征。首先，当你将用户配置为管理员时，通常会将他们添加到*BUILTIN\Administrators*组，然后配置Windows在执行访问检查时允许该组访问。例如，系统文件夹（如*C:\Windows*）被配置为允许该组创建新文件和目录。
 
-其次，管理员账户通常会被分配一些高风险特权。这些特权会改变特定系统操作的安全检查方式，但不是对所有安全控制的通用绕过。例如，启用 `SeDebugPrivilege` 后，调用者在打开大多数进程或线程时可以忽略相应对象 DACL 的通常限制，从而取得较高的访问权限。拥有适用的进程访问权限后，调用者可能进一步读取或修改目标进程，甚至尝试在其上下文中执行代码；但受保护进程（Protected Process）、受保护进程轻型保护（PPL）及其他安全边界仍可能阻止这些操作。
+其次，管理员获得额外的特权，这实际上绕过了系统的安全控制。例如，SeDebugPrivilege允许用户完全访问系统上的任何其他进程或线程，无论其被分配了什么安全设置。通过完全访问进程，可以向其中注入代码以获取不同用户的特权。
 
-第三，经过 UAC 提升的管理员进程通常以高完整性级别运行，而许多系统服务以系统完整性级别运行。强制完整性控制（Mandatory Integrity Control，MIC）会限制较低完整性级别的主体向较高完整性级别的对象执行写入等操作。因此，即使某个对象的 DACL 配置不够严格，将其标记为 High 完整性也可以阻止普通 Medium 完整性进程写入。不过，完整性级别只是访问控制的一层，不能替代 DACL、特权和其他安全检查。
+第三，管理员通常以高完整性级别运行，而系统服务以系统级别运行。通过提高管理员的完整性级别，我们更难意外地将管理员资源（尤其是进程和线程）暴露给非管理员。对资源的弱访问控制是常见的错误配置；然而，如果资源也被标记为高于中等的完整性级别，那么非管理员用户将无法写入该资源。
 
-可以通过 Token 对象的 `Elevated` 属性查看系统是否将该令牌标记为已提升。这个状态与“账户是否属于 Administrators 组”并不是同一个问题，也不能直接说明该令牌能否访问某个具体资源。该属性反映的是 Windows 对令牌提升状态的判断；实际授权仍取决于令牌中的用户和组 SID、特权、完整性级别，以及目标对象的安全描述符。
-
-对于原生接口，`GetTokenInformation` 的 `TokenElevation` 信息类返回 `TOKEN_ELEVATION`，用于指示令牌是否具有提升状态；`TokenElevationType` 则区分 `Default`、`Full` 和 `Limited`。代码清单 4-22 显示一个未提升的令牌。
+快速验证令牌是否为管理员的方法是检查Token对象上的Elevated属性。此属性指示令牌是否具有内核中固定列表中发现的某些组和可用特权。代码清单 4-22显示了一个非管理员的示例。
 
 
 ```
@@ -813,25 +766,21 @@ False
 
 特权不必启用，只需在令牌中可用即可。
 
-对于提升的组，内核没有固定的SID列表；相反，它只检查SID的最后一个RID。如果RID设置为以下值之一，则该SID被视为提升：114、498、512、516、517、518、519、520、521、544、547、548、549、550、551、553、554、556或569。例如，*BUILTIN\Administrators* 组的 SID 是 `S-1-5-32-544`。由于最后一个 RID `544` 在此列表中，该 SID 会被视为提升。注意，这里的判断只用于令牌提升状态分类，并不改变 SID 的身份含义：即使另一个无关 SID 恰好也以 `544` 结尾，它也不会因此在 DACL 访问检查中匹配 `BUILTIN\Administrators`。访问检查比较完整 SID，而不是只比较最后一个 RID。
+对于提升的组，内核没有固定的SID列表；相反，它只检查SID的最后一个RID。如果RID设置为以下值之一，则该SID被视为提升：114、498、512、516、517、518、519、520、521、544、547、548、549、550、551、553、554、556或569。例如，*BUILTIN\Administrators*组的SID是S-1-4-32-544。由于544在此列表中，该SID被视为提升。（注意，SID S-1-1-2-3-4-544也会被视为提升，即使它没有什么特别之处。）
 
 高完整性级别不等于管理员
 
 一个常见的误解是，如果令牌具有高完整性级别，它就是管理员令牌。然而，Elevated属性不检查令牌的完整性级别，只检查其特权和组。BUILTIN\Administrators组在较低的完整性级别下仍能正常工作，允许访问诸如Windows文件系统目录等资源。唯一的限制是，某些高级特权（如SeDebugPrivilege）在完整性级别低于高时无法启用。
 
-完整性级别不能用来代替管理员组成员身份或特权检查。UIAccess 也不是一个把普通用户直接变成管理员的机制：由标准用户启动的 UIAccess 应用通常运行在 Medium+ 完整性级别，仍不能访问 High 完整性级别的提升界面；由管理员用户启动的 UIAccess 应用则可以运行在 High 完整性级别。一个令牌是否具有管理员身份，仍应检查其完整 SID、组属性和特权，而不能只看完整性级别。
-
-扩展阅读：[TOKEN_ELEVATION](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-token_elevation)、[TOKEN_ELEVATION_TYPE](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ne-winnt-token_elevation_type)。
+非管理员也可以以高完整性级别运行，例如UI访问进程，有时以该完整性级别运行，但未获得任何特殊特权或组来使其成为管理员。
 
 ### 用户账户控制
 
-在许多面向个人用户的 Windows 客户端安装场景中，初始创建的账户通常会加入本地 Administrators 组；但在域加入、企业部署或受组织策略管理的设备上，账户权限由相应的部署和管理策略决定，不能把“第一个用户一定是管理员”当作所有 Windows 安装的固定规则。
+我之前提到过，当你全新安装Windows时，创建的第一个用户总是管理员。这样配置用户至关重要；否则，将无法修改系统或安装新软件。
 
-在 Windows Vista 之前，许多个人计算机用户会长期使用完整管理员令牌运行日常程序，例如浏览网页。这样一来，如果攻击者利用浏览器漏洞，恶意代码就可能继承管理员进程的完整权限。UAC 的目标之一，就是减少日常程序持续持有完整管理员权限的情况。
+然而，在Windows Vista之前，这种默认行为是一个巨大的安全漏洞，因为普通消费者会安装默认账户，并且很可能永远不会更改它。这意味着大多数人使用完全管理员账户进行日常活动，如浏览网页。如果恶意攻击者能够利用用户浏览器中的安全漏洞，攻击者将获得对Windows机器的完全控制。在沙箱技术普及之前，这种威胁被证明是严重的。
 
-在启用了管理员批准模式（Admin Approval Mode）的典型配置中，属于 Administrators 组的用户会使用拆分令牌：普通程序通常使用经过过滤的令牌；当用户执行需要提升的操作时，系统根据 UAC 策略请求同意或凭据，并使用关联的完整管理员令牌启动提升进程。标准用户账户本身不会因此获得管理员令牌；如果标准用户需要执行管理任务，系统可能要求输入另一个管理员账户的凭据。
-
-因此，UAC 不是针对每一次文件或注册表访问单独弹出的授权机制，也不会把当前进程的令牌原地改成管理员令牌。它主要决定某个新进程以哪个安全令牌启动：原有进程通常继续使用过滤后的令牌，提升操作则启动具有完整令牌的新进程。新进程启动后，访问文件、注册表、进程对象或服务对象时，仍然要按照相应的访问掩码、令牌和对象安全描述符执行正常的授权检查。
+在Vista中，微软通过引入*用户账户控制（UAC）*和拆分管理员令牌改变了这种默认行为。在这种模型中，默认用户仍然是管理员；然而，默认情况下，所有程序都使用一个移除了管理员组和特权的令牌运行。当用户需要执行管理任务时，系统会将进程提升为完全管理员，并显示一个提示，如图4-3所示，请求用户确认后再继续。
 
 ![img](./image/02.PART%20II%20THE%20WINDOWS%20SECURITY%20REFERENCE%20MONITOR/Figure4-3.webp)
 
@@ -969,11 +918,11 @@ Auth ID       : 00000000-0009369B
 
 我们首先获取当前令牌的句柄，并使用与代码清单 4-24 中相同的格式对其进行格式化 ❶。在组列表中，我们可以看到 *BUILTIN\Administrators* 已被转换为 UseForDenyOnly 组 ❷。任何其他符合提升 RID 检查的组也会以相同方式转换。
 
-特权列表仅显示五项 ❸。这是受限令牌可以拥有的仅有的五项特权。令牌的完整性级别设置为中，从完整令牌中的高降低而来 ❹。在令牌信息中，我们可以看到该令牌未被提升 ❺，并且提升类型表明这是受限令牌 ❻。
+这台机器上的筛选令牌保留了示例列出的五项特权❸。这是本例的输出，不是所有受限令牌的固定特权清单。令牌的完整性级别从完整令牌的 High 降为 Medium❹；它未被提升❺，提升类型为 `TokenElevationTypeLimited`❻，表示这是 UAC 关联令牌中的筛选一侧。
 
-最后，请注意标志包含值 IsFiltered ❼。此标志表示该令牌已通过 `NtFilterToken` 系统调用进行了过滤。这是因为，要创建受限令牌，LSASS 首先会创建一个新的完整令牌，以便其认证 ID 具有唯一值。（如果比较代码清单 4-24 和 4-25 中的 Auth ID 值，您会注意到它们确实不同。）这允许 SRM 将这两个令牌视为处于不同的登录会话中。然后，LSASS 将令牌传递给 `NtFilterToken`，并带有 LuaToken 参数标志，以将任何提升的组转换为 UseForDenyOnly，并删除除允许的五项之外的所有特权。不过，`NtFilterToken` 不会将完整性级别从高降低到中；这必须单独完成。最后，LSASS 调用 `NtSetInformationToken`，使用 TokenLinkedToken 信息类将两个令牌链接在一起。
+`IsFiltered`❼表示此令牌经过筛选。对照两份输出还可以看到，两枚令牌的 Authentication ID 不同，说明它们关联到不同的登录会话；是否为一对，则应看令牌之间的链接，而不能凭 Authentication ID 的差异推断。筛选组与特权、降低完整性级别、链接两枚令牌是不同步骤。关于普通应用为何默认使用筛选令牌，参见 [Microsoft 的 UAC 机制说明](https://learn.microsoft.com/windows/security/identity-protection/user-account-control/how-user-account-control-works)。
 
-还有第三种提升类型，*默认*，用于任何与拆分令牌管理员无关的令牌：
+第三种提升类型是 `TokenElevationTypeDefault`，表示当前令牌没有关联令牌。这个值本身不说明令牌是否拥有管理员权限：仍须查看组、特权和相关的访问策略。
 
 ```
 PS> Use-NtObject($token = Get-NtToken -Anonymous) {$token.ElevationType}
@@ -986,9 +935,9 @@ Default
 
 Windows Vista 中引入的另一项安全功能是 *用户界面特权隔离 (UIPI)*，它防止较低特权进程以编程方式与较高特权进程的用户界面进行交互。这是通过完整性级别强制实施的，这也是 UAC 管理员以高完整性级别运行的另一个原因。
 
-但 UIPI 会影响需要跨完整性级别与其他程序界面交互的辅助技术，例如屏幕阅读器和屏幕键盘。Windows 为这类场景提供了 UIAccess 机制。应用程序可以在清单的 `requestedExecutionLevel` 元素中声明 `uiAccess="true"`，请求系统授予 UIAccess。它允许应用在规定范围内与更高完整性级别的用户界面交互，绕过 UIPI 的部分限制；它不是管理员权限，也不会自动授予访问文件、注册表或其他受保护资源的权限。
+但 UIPI 给设计用于与用户界面交互的应用程序（如屏幕阅读器和触摸键盘）带来了问题。为了绕过此限制而不授予进程过多特权，令牌可以设置 UI 访问标志。进程是否获得 UI 访问权限取决于可执行文件清单文件中的 UiAccess 设置。
 
-UIAccess 标志由系统在启动进程时根据应用程序清单及信任要求进行设置，而不是让普通应用程序自行声明即可生效。请求 UIAccess 的桌面应用必须通过 Authenticode 签名验证，并安装在受保护的位置，例如 `%ProgramFiles%` 或 `%WinDir%` 下的受保护目录。该机制主要用于辅助技术应用程序，不应被普通应用程序用作绕过 UIPI 的通用手段。在代码清单 4-26 中，我们查询系统屏幕键盘（OSK）进程的令牌标志。
+此 UI 访问标志向桌面环境发出信号，表明应禁用 UIPI 检查。在代码清单 4-26 中，我们在合适的进程（屏幕键盘 (OSK)）中查询此标志。
 
 ```
 PS> $process = Start-Process "osk.exe" -PassThru
@@ -999,11 +948,7 @@ True
 
 *代码清单 4-26：查询屏幕键盘主令牌中的 UI 访问标志*
 
-我们启动 OSK 并打开其 Token 对象以查询 UIAccess 标志。OSK 是 Windows 自带的辅助功能程序，具有受信任的签名、受保护的安装位置和相应的应用程序清单，因此系统会在启动时为其设置 UIAccess。代码清单中的 `Start-Process` 只是启动 OSK，并不意味着每个使用该命令启动的程序都会获得 UIAccess。
-
-UIAccess 的实际完整性级别还取决于启动者：标准用户启动的 UIAccess 应用通常运行在 Medium+ 完整性级别，不能与 High 完整性级别的提升界面交互；管理员启动的 UIAccess 应用则可以运行在 High 完整性级别。它仍不能访问 System 完整性级别的安全桌面。应用程序不应尝试自行修改令牌中的 UIAccess 标志；直接修改相关令牌信息属于高度特权操作，不能代替清单签名和安全位置等启动验证。
-
-扩展阅读：[Security Considerations for Assistive Technologies](https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-securityoverview)、[Application Manifests](https://learn.microsoft.com/en-us/windows/win32/sbscs/application-manifests)。
+我们启动 OSK 并打开其 Token 对象以查询 UI 访问标志。要设置此标志，调用者需要拥有 `SeTcbPrivilege` 特权。普通用户创建 UI 访问进程的唯一方法是使用 UAC 服务。因此，任何 UI 访问进程都需要通过 `ShellExecute` 启动，这就是我们在代码清单 4-26 中使用 `Start-Process` 的原因。当您创建 UI 访问应用程序时，这一切都在后台发生。
 
 #### 虚拟化
 
@@ -1027,21 +972,9 @@ C:\Users\user\AppData\Local\VirtualStore\Windows\hello.txt
 
 在此清单中，我们首先尝试创建一个可写文件*C:\Windows\hello.txt*❶。此操作因拒绝访问异常而失败。接着，我们获取当前主令牌并将VirtualizationEnabled属性设置为True❷。当我们重复文件创建操作时，现在成功了❸。如果我们查询文件的位置，会发现它位于用户目录下的虚拟存储中❹。只有普通的、无特权的令牌才能启用虚拟化；系统服务和管理员令牌的虚拟化是禁用的。你可以通过查询Token对象上的VirtualizationAllowed属性来了解是否允许虚拟化。
 
-需要注意，UAC 虚拟化主要用于兼容旧版应用程序，并不是给普通用户真正授予系统目录或 HKLM 注册表项的写入权限。它通常只适用于未声明 `requestedExecutionLevel` 的 32 位交互式旧版应用，并且要求进程未提升；64 位应用、服务以及已经请求执行级别的应用不会按这种方式获得虚拟化。写入操作会被重定向到当前用户的 `VirtualStore` 或对应的每用户注册表虚拟位置，因此其他用户和真正访问系统位置的进程不会把这些重定向数据当作系统范围配置。开发新应用时应正确声明执行级别并使用适当的每用户数据目录，不应依赖虚拟化作为安全边界。
-
-扩展阅读：[UAC Architecture](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/architecture)、[UAC Settings and Configuration](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/settings-and-configuration)。
-
-扩展阅读：[How User Account Control Works](https://learn.microsoft.com/en-us/windows/security/identity-protection/user-account-control/how-user-account-control-works)、[UAC Architecture](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/architecture)、[TOKEN_ELEVATION_TYPE](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ne-winnt-token_elevation_type)。
-
 ### 安全属性
 
-令牌安全属性（Token Security Attribute）以名称和值集合的形式保存可用于安全决策的附加信息。Windows 可以在令牌中表示本地安全属性、用户声明（User Claim）和设备声明（Device Claim）。每个属性具有明确的值类型，可以包含一个或多个相同类型的值。表 4-5 列出了本书所讨论的类型。
-
-这些属性与 SID、组成员身份和令牌特权不同。SID 用于标识安全主体，特权表示令牌是否具备执行特定系统操作的资格；安全属性则提供附加的名称和值，供基于声明的访问控制（Claims-Based Access Control，CBAC）使用。条件 ACE 可以引用令牌中的用户声明或设备声明，并与资源属性进行比较。例如，文件的条件 ACE 可以要求 `@User.Department` 与 `@Resource.Department` 相同，只有满足条件时才授予指定访问权限。普通 ACE 仍然可以只根据 SID 匹配进行授权；只有明确使用条件表达式的 ACE 才会依赖相应声明。
-
-![基于声明的访问控制](./image/diagrams/claims-based-access-check.svg)
-
-*补充示意图：条件 ACE 将令牌中的用户/设备声明与资源属性进行比较。声明是对身份和资源的补充描述，并不替代 SID 或对象访问掩码。*
+令牌安全属性（Token Security Attribute）以名称和值集合的形式保存可用于安全决策的附加信息。Windows 可以在令牌中表示本地安全属性、用户声明（User Claim）和设备声明（Device Claim）。每个属性具有明确的值类型，可以包含一个或多个相同类型的值。 本地令牌安全属性、用户声明和设备声明具有不同的求值命名空间；名称相同并不意味着可以互相替代。资源属性则属于被访问对象的安全描述符，可由资源属性 ACE 表示，而不是请求主体令牌中的声明。AD DS 声明类型对象定义声明的来源与适用范围，并非令牌属性本身；目录配置及 Kerberos 传递过程参见《Active Directory》第 4 卷第 16 章。表 4-5 列出了本书所讨论的类型。
 
 | 类型名称      | 描述                                                         |
 | :------------ | :----------------------------------------------------------- |
@@ -1083,13 +1016,11 @@ TSA://ProcUnique NonInheritable, Unique UInt64    {133, 1592482}
 
 修改令牌的本地安全属性需要满足内核规定的权限和特权检查。例如，通过 `NtSetInformationToken` 执行相关操作时会涉及 `SeTcbPrivilege`。用户及设备声明通常来自令牌创建和身份验证过程，下一节将进一步讨论令牌的构造机制。
 
-扩展阅读：[Claim-Based Access Control Model](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-azod/e600249e-247b-469c-8979-e0c578adfbe6)、[Conditional ACEs](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/10dc22eb-788d-4343-b556-0b6969fe58ca)、[Security Descriptor Definition Language for Conditional ACEs](https://learn.microsoft.com/en-us/windows/win32/secauthz/security-descriptor-definition-language-for-conditional-aces)。
-
 ### 创建令牌
 
 通常，当用户向计算机进行身份验证时，LSASS 会创建令牌。然而，它也可以为不存在的用户创建令牌，例如用于服务的虚拟账户。这些令牌可能是交互式的，用于控制台会话，也可能是网络令牌，用于本地网络。本地认证的用户可以通过调用 Win32 API（如 `LogonUser`）来创建另一个用户的令牌，该 API 会调用 LSASS 来执行令牌创建。
 
-我们不会在第10章之前详细讨论 LSASS。然而，了解 LSASS 如何创建令牌是值得的。为此，LSASS 调用 `NtCreateToken` 系统调用。如前所述，此系统调用需要 `SeCreateTokenPrivilege` 特权，该特权仅授予极少数受信任的系统组件。它是极其敏感的特权，因为持有者可以构造包含任意用户 SID、组 SID 和特权组合的令牌，从而伪造安全主体的身份上下文。若该令牌随后被用于进程或线程，访问检查就会依据令牌中的身份和权限进行判断，因此可能使调用者获得原本不应拥有的资源访问能力。不过，这并不意味着令牌创建者可以无条件访问本机所有资源；具体访问仍受目标对象安全描述符及其他保护机制约束。
+我们不会在第10章之前详细讨论 LSASS。然而，了解 LSASS 如何创建令牌是值得的。为此，LSASS 调用 `NtCreateToken` 系统调用。如前所述，此系统调用需要 `SeCreateTokenPrivilege` 特权，该特权仅授予有限数量的进程。此特权几乎是最高的，因为您可以使用它创建带有任何组或用户 SID 的任意令牌，并访问本地机器上的任何资源。
 
 虽然您通常不需要从 PowerShell 调用 `NtCreateToken`，但如果您启用了 `SeCreateTokenPrivilege`，可以通过 `New-NtToken` 命令来实现。`NtCreateToken` 系统调用接受以下参数：
 
@@ -1152,12 +1083,6 @@ Mandatory Label\System Mandatory Level Integrity, IntegrityEnabled
 
 
 *代码清单 4-29：创建新令牌*
-
-扩展阅读：[Configure Added LSA Protection](https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/configuring-additional-lsa-protection)、[How Credential Guard Works](https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/credential-guard-how-it-works)。
-
-普通管理员默认没有 `SeCreateTokenPrivilege` 特权。因此，原书示例尝试从另一个拥有该特权的进程中取得令牌。在部分测试环境中，LSASS 是一个可能包含该特权的进程，但这并不意味着现代 Windows 上的管理员都能打开它。
-
-**安全边界说明：**现代 Windows 可以启用 LSA 保护，使 `lsass.exe` 以受保护进程（Protected Process Light，PPL）方式运行；Credential Guard 还会将部分凭据秘密隔离到虚拟化安全环境中。启用这些保护后，`SeDebugPrivilege` 也不能像对普通进程那样取得 LSASS 的任意访问权限。因此，下面的示例依赖于允许访问 LSASS 的特定测试配置或旧版环境，不应被理解为现代 Windows 上普遍可用的操作，也不应为了运行示例而在生产设备上关闭 LSA 保护。
 
 普通管理员默认没有 `SeCreateTokenPrivilege` 特权。因此，我们需要从另一个拥有该特权的进程中借用令牌。在大多数情况下，最容易借用的进程是 LSASS。我们打开 LSASS 进程及其令牌，将其复制为模拟令牌 ❶。接下来，我们确保在令牌上启用 `SeCreateTokenPrivilege` ❷。然后，我们可以模拟该令牌并调用 `New-NtToken`，为其传递用户 SID 和单个组 ❸。最后，我们可以打印新令牌的详细信息，包括其用户 SID 集 ❹ 和组集 ❺。`New-NtToken` 命令还会添加一个默认的系统完整性级别 SID，您可以在组列表中看到。
 
@@ -1449,9 +1374,7 @@ Windows 使用二进制结构表示安全描述符（Security Descriptor，SD）
 | RmControlValid | 0x4000 | 资源管理器控制标志有效。 |
 | SelfRelative | 0x8000 | 安全描述符采用自相对格式。 |
 
-所有者 SID（Owner SID）标识资源的所有者，通常对应某个用户，也可以对应一个符合条件的组，例如 Administrators。默认情况下，对象所有者隐含拥有两个标准访问权限：读取安全描述符中的安全信息（`READ_CONTROL`），以及修改 DACL（`WRITE_DAC`）。因此，即使 DACL 没有为所有者显式授予这两项权限，所有者通常仍可以读取或重新配置 DACL。注意，所有者并不会因此自动获得对象的全部访问权限，也不会自动获得 `WRITE_OWNER`。
-
-Windows 还定义了 **OWNER RIGHTS SID**（`S-1-3-4`，SDDL 别名 `OW`），用于精确控制所有者本身的权限。当对象的 DACL 中存在适用于该对象的 OWNER RIGHTS SID ACE 时，系统会忽略所有者默认隐含的 `READ_CONTROL` 和 `WRITE_DAC`；此后，所有者能否执行这两项操作，要根据 OWNER RIGHTS ACE 实际授予或拒绝的权限决定。仅用于继承、当前对象不生效的 ACE，不应误认为已经改变了当前对象所有者的隐含权限。OWNER RIGHTS 是一个代表“当前对象所有者”的特殊 SID，不是要求把它加入用户访问令牌的普通组。
+所有者 SID（Owner SID）标识资源的所有者，通常对应某个用户，也可以对应一个符合条件的组，例如 Administrators。所有者通常隐含拥有读取安全描述符中访问控制信息和修改 DACL 的权限，因此即使当前 DACL 没有授予这些权限，也往往可以重新配置 DACL。不过，这并不意味着所有者自动拥有资源的全部访问权限；在支持 OWNER RIGHTS SID 的系统中，这些隐含权限也可能受到显式 ACE 的限制。
 
 主要组 SID（Primary Group SID）与所有者 SID 一样是安全描述符中的身份字段，但现代 Windows 的常规访问控制很少使用它。该字段主要源于对 POSIX 安全模型的兼容需求。
 
@@ -1465,22 +1388,9 @@ Windows 还定义了 **OWNER RIGHTS SID**（`S-1-3-4`，SDDL 别名 `OW`），�
 
 系统访问控制列表（SACL）同样由 ACE 组成，但其用途不同于 DACL。传统 SACL 审计 ACE 用于描述哪些访问行为应被审计，实际是否产生审计事件还取决于系统的审计策略。Windows Vista 及后续版本也利用 SACL 保存强制标签等非审计 ACE，其中部分 ACE 会影响访问检查。
 
-`DaclPresent` 和 `SaclPresent` 控制标志分别表示安全描述符是否包含 DACL 和 SACL。判断 DACL 状态时，需要同时看控制标志和 DACL 指针：
+`DaclPresent` 和 `SaclPresent` 控制标志分别表示安全描述符中的 DACL 和 SACL 是否被指定。当存在标志已设置，而对应的 ACL 指针为空时，称为 NULL ACL。NULL DACL 不施加自主访问控制限制，而 NULL SACL 不包含相应的审计或其他系统访问控制项。这两种情况应分别理解。
 
-- **未指定 DACL**：`DaclPresent` 未设置，表示安全描述符中没有 DACL。
-- **NULL DACL**：`DaclPresent` 已设置，但 DACL 指针为 `NULL`。
-- **空 DACL（Empty DACL）**：`DaclPresent` 已设置，DACL 指针指向一个有效 ACL，但其中 `AceCount` 为零。
-- **包含 ACE 的 DACL**：DACL 指向有效 ACL，其中包含一个或多个 ACE，访问检查会按顺序处理这些条目。
-
-未指定 DACL 与显式 NULL DACL 是不同的二进制状态，但在对象访问检查中，两者都不通过 DACL 限制访问；换言之，仅从 DACL 这一层看，请求者不会因为缺少允许 ACE 而被拒绝。NULL DACL 尤其危险，因为它不会执行正常的 DACL 访问检查。相反，空 DACL 没有任何 ACE 可以授予权限，因此普通主体不会通过 DACL 获得请求的访问权限。不过，所有者默认仍可能隐含拥有 `READ_CONTROL` 和 `WRITE_DAC`；如果 DACL 中存在适用的 OWNER RIGHTS ACE，这两项隐含权限则会被取消，并按该 ACE 的规则处理。特权检查、强制完整性控制及对象类型特定机制也可能影响最终结果。
-
-![未指定 DACL、NULL DACL、空 DACL 与普通 DACL 的区别](./image/diagrams/dacl-states.svg)
-
-*补充示意图：图中比较的是 DACL 自主访问控制层面的效果。未指定 DACL 与 NULL DACL 的结构不同，但都不会施加 DACL 限制；空 DACL 则不授予任何访问权限。*
-
-还要区分“创建对象时没有提供 DACL”和“显式创建 NULL DACL”。对象创建 API、对象类型及父对象的安全设置，可能使系统使用创建者令牌中的默认 DACL，或根据继承规则构造安全描述符。显式将 DACL 设置为 NULL 则意味着不设置自主访问控制限制。不能因为调用代码没有传入 DACL 参数，就直接断定最终对象具有 NULL DACL。
-
-SACL 的存在标志与指针也需要分别判断。NULL SACL 或未指定 SACL 表示该安全描述符没有可供此对象使用的 SACL 条目；这不等于 DACL 的授权语义，也不能把 SACL 当成授予或拒绝访问的列表。
+NULL ACL 不同于空 ACL（Empty ACL）。空 ACL 具有有效的 ACL 头部，但 ACE 数量为零。空 DACL 不通过 ACE 授予权利，而 NULL DACL 不施加自主访问控制限制；其他适用检查仍可能影响结果。未指定 DACL 与显式指定 NULL DACL 在对象创建、继承和默认安全设置处理中也可能具有不同含义，不能将它们视为完全相同的结构。
 
 ### SID 的结构
 
@@ -1675,7 +1585,7 @@ ACL 头部之后是 ACE 序列。ACE 的长度可变，但每个 ACE 都以公�
 | 进程信任标签（ProcessTrustLabel） | 0x14 | 默认 | SACL | 指定进程信任标签以限制资源访问                               |
 | 访问过滤器（AccessFilter） | 0x15 | 默认       | SACL | 指定资源的访问过滤器                                         |
 
-表中列出了 Windows 定义的 ACE 类型，但并非每种类型都属于常规授权配置。警报（Alarm）ACE 及其相关结构在 Windows SDK 中标记为保留用途，不应将它们视为现代 Windows 中常用的审计机制。应用程序在构造 ACL 时仍需遵守目标 API、对象类型和 ACL 修订版本所支持的 ACE 类型；不受支持或格式无效的 ACE 可能导致相关 API 拒绝该 ACL。
+虽然Windows官方支持所有这些ACE类型，但内核不使用警报类型。用户应用程序可以指定自己的ACE类型，但用户模式和内核模式中的各种API会检查有效类型，如果ACE类型未知，将生成错误。
 
 ACE 头部之后的数据布局主要包括普通 ACE、复合 ACE 和对象 ACE 三种形式。普通 ACE（例如基本允许 ACE 和拒绝 ACE）在头部之后包含以下字段，括号中注明字段大小：
 
@@ -1734,11 +1644,9 @@ ACE 头部中的标志主要用于描述该 ACE 的继承方式，以及部分 A
 | Critical           | 0x20  | ACE是关键的，不能被移除。仅适用于允许类型的ACE。             |
 | SuccessfulAccess   | 0x40  | 应对成功访问生成审计事件。                                   |
 | FailedAccess       | 0x80  | 应对失败访问生成审计事件。                                   |
-| TrustProtectedFilter | 0x40 | 仅用于 AccessFilter ACE，表示受信任级别保护的访问过滤规则；它不是通用的 ACE 防篡改标志。 |
+| TrustProtected     | 0x40  | 当与AccessFilter ACE一起使用时，此标志防止修改。             |
 
 继承标志仅占用低5位，将高3位留给ACE特定标志。
-
-注意，`0x40` 在不同 ACE 类型中可以具有不同含义：对于审计 ACE，它是 `SuccessfulAccess`；对于 AccessFilter ACE，它是 `TrustProtectedFilter`。ACE 标志必须结合 ACE 类型解释，不能只看到相同的位值就认为语义相同。
 
 ### 构建与操作安全描述符
 
@@ -1813,18 +1721,15 @@ MandatoryLabel Mandatory Label\Low Mandatory Level None         00000001
 
 #### ACE 的规范顺序
 
-DACL 中 ACE 的排列顺序会影响访问检查结果。系统按 ACL 中实际保存的顺序处理 ACE，不会在每次访问检查前自动替应用程序重新排序。因此，即使一个 DACL 能被系统接受，如果 ACE 顺序不合理，也可能产生与管理员预期不同的结果。
+DACL 中 ACE 的排列顺序会影响访问检查结果，因此 Windows 定义了推荐的规范顺序（Canonical Order）。通常应首先排列显式 ACE，再排列继承 ACE；在同一相关层级的显式 ACE 中，拒绝 ACE 位于允许 ACE 之前。SRM 在执行访问检查时按实际 ACE 顺序处理，而不会自动将任意 DACL 重新排序。下面是本书对相关 ACE 类别排序规则的说明：
 
-Windows 文档定义了常用的规范顺序（Canonical Order）。对于一般的 Windows 可保护对象，理解以下规则即可：
+  1.  在显式 ACE 中，拒绝类型排在允许类型之前。
 
-1. **显式 ACE 排在继承 ACE 之前。** 显式 ACE 是直接设置在当前对象上的条目；继承 ACE 来自父对象。
-2. **显式拒绝 ACE 排在显式允许 ACE 之前。** 这样可以避免主体先通过组成员身份匹配到允许 ACE，导致后面的拒绝 ACE 没有机会生效。
-3. **继承 ACE 保留继承来源的层级顺序。** 通常先处理直接父对象继承的 ACE，再处理更高层祖先继承的 ACE。
-4. **在同一继承层级内，拒绝 ACE 排在允许 ACE 之前。** 不能把所有继承拒绝 ACE 一律移到所有显式 ACE 之前。
+  2.  在本例的规范化规则中，普通允许 ACE 排在对象允许 ACE 之前。
 
-Active Directory Domain Services 对目录对象的规范 ACL 还定义了更具体的排序规则。在林功能级别达到 Windows Server 2003 行为级别或更高时，目录服务会依次考虑：显式 ACE 在继承 ACE 之前、拒绝 ACE 在允许 ACE 之前、非对象 ACE（Regular ACE）在对象 ACE 之前，以及同一类别内按 ACE 的字节序排序。这里的“非对象 ACE 在对象 ACE 之前”是 AD DS 规范 ACL 的附加规则，不应直接推广为所有文件和内核对象 DACL 的通用规则。对象 ACE 中的 GUID 会限定访问权或继承适用的对象类型，因此分析 AD DACL 时，不能只套用文件系统 ACL 的简化排序口诀。
+  3.  在本例的规范化规则中，普通拒绝 ACE 排在对象拒绝 ACE 之前。
 
-扩展阅读：[Order of ACEs in a DACL](https://learn.microsoft.com/en-us/windows/win32/secauthz/order-of-aces-in-a-dacl)、[MS-ADTS ACE Ordering Rules](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/dbfdc00c-1e4b-4165-939b-974e8ea23733)。
+  4.  显式 ACE 排在继承 ACE 之前。继承 ACE 还需要考虑继承来源及层级，而不是将所有拒绝 ACE 一律移到列表最前面。
 
 在代码清单 5-7 中，我们先向 DACL 添加允许 ACE，再添加拒绝 ACE，形成了非规范顺序。可以使用带 `CanonicalizeDacl` 参数的 `Edit-NtSecurity` 命令重新排列 DACL，并通过 `Test-NtSecurityDescriptor` 的 `DaclCanonical` 参数检查其是否符合规范顺序。代码清单 5-8 展示了这两项操作。
 
@@ -2098,21 +2003,9 @@ PS> New-NtSecurityDescriptor -Byte $ba
 
 普通 ACE 字符串的六个核心字段依次为类型、ACE 标志、访问权、ObjectType GUID、InheritedObjectType GUID、受托主体 SID。即使字段为空，仍要保留其位置。条件 ACE 等扩展形式还可以携带附加内容。SDDL 中 DACL 的 P、AR、AI 是安全描述符级控制信息；ACE 内部的 CI、OI、NP、IO、ID 是条目级标志，不应混为一谈。
 
-**SDDL 缩写的含义取决于它所在的字段位置。** 同一个两字符缩写可能在不同字段表示完全不同的内容。例如：
-
-| SDDL 片段 | 所在字段 | 含义 |
-| --- | --- | --- |
-| `(A;;WD;;;WD)` 中第一个 `WD` | Access / 权限字段 | `WRITE_DAC`，允许修改 DACL |
-| `(A;;WD;;;WD)` 最后的 `WD` | SID / 受托主体字段 | `Everyone`，即 `S-1-1-0` |
-| `(AU;FA;SD;;;WD)` 中的 `AU` | ACE 类型字段 | 系统审核 ACE |
-| `(AU;FA;SD;;;WD)` 中的 `FA` | ACE 标志字段 | 审核失败访问 |
-| `(AU;FA;SD;;;WD)` 中的 `SD` | Access / 权限字段 | `DELETE` |
-
-因此，阅读 SDDL 时不要脱离字段位置单独解释缩写。尤其是 `WD`、`FA` 和 `CR`：它们在 SID、ACE 标志和访问权限字段中可能分别代表不同概念。
-
 底层结构中未指定 DACL、NULL DACL 和空 DACL 是不同状态。SDDL 中单独的 D: 表示空 DACL；省略 D: 不表示目标对象实际保存的 DACL 为空，也可能只是此次读取或转换未包含 DACL。不同版本和转换接口对 NULL ACL 的文本支持有所不同，分析时应结合底层存在标志与 ACL 状态。
 
-参考：[Security Descriptor String Format](https://learn.microsoft.com/en-us/windows/win32/secauthz/security-descriptor-string-format)、[ACE Strings](https://learn.microsoft.com/en-us/windows/win32/secauthz/ace-strings)、[Null DACLs and Empty DACLs](https://learn.microsoft.com/en-us/windows/win32/secauthz/null-dacls-and-empty-dacls)。 另见：[Security Identifiers](https://learn.microsoft.com/en-us/windows/security/identity-protection/access-control/security-identifiers)（OWNER RIGHTS SID）。
+参考：[Security Descriptor String Format](https://learn.microsoft.com/en-us/windows/win32/secauthz/security-descriptor-string-format)、[ACE Strings](https://learn.microsoft.com/en-us/windows/win32/secauthz/ace-strings)、[Null DACLs and Empty DACLs](https://learn.microsoft.com/en-us/windows/win32/secauthz/null-dacls-and-empty-dacls)。
 
 您可以通过指定`ToSddl`参数给`Format-NtSecurityDescriptor`来将安全描述符转换为SDDL格式。这在代码清单 5-14中得到了演示，我们传递了上一节中构建的安全描述符。您也可以使用`New-NtSecurityDescriptor`并指定`ToSddl`参数从SDDL字符串创建安全描述符。
 
@@ -2184,7 +2077,6 @@ Everyone S-1-1-0
 | IU      | NT AUTHORITY\INTERACTIVE         | S-1-5-4      |
 | SY      | NT AUTHORITY\SYSTEM              | S-1-5-18     |
 | WD      | Everyone                         | S-1-1-0      |
-| OW      | OWNER RIGHTS                     | S-1-3-4      |
 
 如果SID没有别名，`Format-NtSecurityDescriptor`将以SDDL格式输出SID，如代码清单 5-15所示。即使没有别名的SID也可以由LSASS定义名称。例如，代码清单 5-15中的SID属于当前用户，如代码清单 5-17所示。
 
@@ -2253,7 +2145,7 @@ Type是一个短字符串，映射到一种ACE类型。表5-8显示了这些映�
 | CR            | 关键              |
 | SA            | 成功访问          |
 | FA            | 失败访问          |
-| TP            | 受信任保护过滤（仅用于 AccessFilter ACE） |
+| TP            | 受信任保护        |
 
 接下来是Access，它表示ACE中的访问掩码。这可以是十六进制（0x1234）、八进制（011064）或十进制（4660）格式的数字，也可以是短访问字符串的列表。如果未指定字符串，则使用空的访问掩码。表5-10显示了访问字符串。
 
@@ -2272,7 +2164,7 @@ Type是一个短字符串，映射到一种ACE类型。表5-8显示了这些映�
 | DT         | 删除树         | 0x00000040 |
 | WP         | 写入属性       | 0x00000020 |
 | RP         | 读取属性       | 0x00000010 |
-| SW         | 验证写入（SELF_WRITE） | 0x00000008 |
+| SW         | 自写           | 0x00000008 |
 | LC         | 列出子项       | 0x00000004 |
 | DC         | 删除子项       | 0x00000002 |
 | CC         | 创建子项       | 0x00000001 |
@@ -3474,19 +3366,6 @@ NT AUTHORITY\INTERACTIVE: (Allowed)(None)(Full Access)
 
 为了支持共享目录等功能，继承实现支持四个特殊的创建者SID。当安全描述符继承包含这些SID之一的ACE时，继承实现将用创建者令牌中的特定SID替换创建者SID：
 
-这里的 `CREATOR OWNER` 不应与第 5 章介绍的 `OWNER RIGHTS` 混淆。两者名称相似，但用途完全不同：
-
-| SID | 数值 | 作用时机 | 解决的问题 |
-| --- | --- | --- | --- |
-| `CREATOR OWNER` | `S-1-3-0` | 创建对象、生成继承安全描述符时 | 将继承 ACE 中的占位 SID 替换为创建者令牌的 Owner SID |
-| `OWNER RIGHTS` | `S-1-3-4` | 对象访问检查时 | 代表当前对象所有者，控制其默认隐含的 `READ_CONTROL` 和 `WRITE_DAC` |
-
-![CREATOR OWNER 与 OWNER RIGHTS 的区别](./image/diagrams/creator-owner-vs-owner-rights.svg)
-
-*补充示意图：CREATOR OWNER 参与安全描述符继承；OWNER RIGHTS 参与对象所有者的访问权限判断。*
-
-
-
 ***CREATOR OWNER\*** (S-1-3-0)  替换为令牌的所有者
 
 ***CREATOR GROUP\*** (S-1-3-1)  替换为令牌的主组
@@ -3528,8 +3407,6 @@ CREATOR GROUP: (Allowed)(ContainerInherit, InheritOnly)(GenericRead)
 我们首先在父安全描述符中添加两个带有*CREATOR OWNER*和*CREATOR GROUP* SID的ACE，赋予这些ACE不同的访问级别以便区分❶。然后，我们基于父安全描述符创建一个新的安全描述符，指定将其用于容器❷。在格式化输出中，我们看到用户的SID已替换了*CREATOR OWNER* SID。此SID基于令牌中的所有者SID❸。我们还可以看到*CREATOR GROUP* SID已被替换为令牌中的组SID❹。
 
 由于我们为容器创建了安全描述符，我们还看到有两个InheritOnly ACE，其创建者SID未被更改。此行为允许创建者SID传播到任何未来的子对象。
-
-因此，父目录中的 `CREATOR OWNER` ACE 并不表示父目录当前的所有者就是未来每个子对象的所有者。它是一个继承占位符：当创建文件或子目录时，继承处理会根据创建者令牌中的 Owner SID 为新对象生成适用的 ACE；如果该对象本身还是容器，并且 ACE 需要继续向下传播，继承副本可以保留 `CREATOR OWNER` 并带有 `InheritOnly` 标志。这样，下一层子对象创建时仍能根据新的创建者身份进行替换。
 
 ##### 分配强制标签
 
@@ -3779,11 +3656,9 @@ PS> Set-NtSecurityDescriptor -Path "\BaseNamedObjects\ABC"
 
 ### Win32 安全 API
 
-扩展阅读：[SetSecurityInfo](https://learn.microsoft.com/en-us/windows/win32/api/aclapi/nf-aclapi-setsecurityinfo)、[SetNamedSecurityInfo](https://learn.microsoft.com/en-us/windows/win32/api/aclapi/nf-aclapi-setnamedsecurityinfow)、[Automatic Propagation of Inheritable ACEs](https://learn.microsoft.com/en-us/windows/win32/secauthz/automatic-propagation-of-inheritable-aces)、[SetKernelObjectSecurity](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-setkernelobjectsecurity)。
-
 大多数应用程序不会直接调用内核系统调用来读取或设置安全描述符。相反，它们使用一系列 Win32 API。虽然我们不会在此讨论每一个可用的 API，但我们将涵盖 API 在底层系统调用之上添加的一些额外功能。
 
-Win32 提供了 `GetKernelObjectSecurity` 和 `SetKernelObjectSecurity`，用于通过内核对象句柄读取或设置安全描述符。它们与 `NtQuerySecurityObject`、`NtSetSecurityObject` 属于句柄级操作路径。另有 `GetSecurityInfo` 和 `SetSecurityInfo`，同样通过句柄标识对象，但属于更高层的 ACL API；其中 `SetSecurityInfo` 在设置 DACL 或 SACL 时会按照继承规则，将可继承 ACE 自动传播到现有子对象。`CreatePrivateObjectSecurityEx` 和 `SetPrivateObjectSecurityEx` 则用于应用程序或资源管理器生成、更新私有对象安全描述符，分别对应 `RtlNewSecurityObjectEx` 和 `RtlSetSecurityObjectEx` 一类的安全描述符构建机制。不能仅凭它们都接受句柄或安全描述符，就认为这些 API 的继承行为完全相同。
+Win32 实现了 `GetKernelObjectSecurity` 和 `SetKernelObjectSecurity` API，它们分别封装了 `NtQuerySecurityObject` 和 `NtSetSecurityObject`。同样，Win32 API `CreatePrivateObjectSecurityEx` 和 `SetPrivateObjectSecurityEx` 分别封装了 `RtlNewSecurityObjectEx` 和 `RtlSetSecurityObjectEx`。本章讨论的原生 API 的每个属性同样适用于这些 Win32 API。
 
 然而，Win32 还提供了一些更高级的 API：最著名的是 `GetNamedSecurityInfo` 和 `SetNamedSecurityInfo`。这些 API 允许应用程序通过提供路径以及该路径引用的资源类型（而不是句柄）来查询或设置安全描述符。使用路径和类型使这些函数更具通用性；例如，这些 API 不仅支持获取和设置文件和注册表项的安全性，还支持服务、打印机以及 Active Directory 域服务（DS）条目。
 
@@ -3820,22 +3695,9 @@ BUILTIN\Users: (Allowed)(ContainerInherit)(QueryValue|...)
 >
 > *要查找每种受支持对象类型的路径格式，请参阅 `SE_OBJECT_TYPE` 枚举的 API 文档，该枚举用于在 `GetNamedSecurityInfo` 和 `SetNamedSecurityInfo` API 中指定资源类型。*
 
-Win32 安全 API 中有两组容易混淆的设置接口：
+`SetNamedSecurityInfo` API 更为复杂，因为它实现了跨层次结构（例如，跨文件目录树）的自动继承。正如我们之前讨论的，如果使用 `NtSetSecurityObject` 系统调用设置文件的安全描述符，任何新的可继承 ACE 都不会传播到现有的子对象。如果使用 `SetNamedSecurityInfo` 在文件目录上设置安全描述符，API 将枚举所有子文件和目录，并尝试更新每个子对象的安全描述符。
 
-| API | 对象定位方式 | 设置 ACL 时的继承行为 |
-| --- | --- | --- |
-| `NtSetSecurityObject` | 内核对象句柄 | 设置指定对象的安全描述符部分；不会自动遍历层次结构更新现有子对象 |
-| `SetKernelObjectSecurity` | 内核对象句柄 | 面向内核对象的较低层 Win32 封装；不提供文件/注册表树的自动继承传播 |
-| `SetSecurityInfo` | 对象句柄 + `SE_OBJECT_TYPE` | 设置 DACL 或 SACL 时，系统会按继承规则向现有子对象传播可继承 ACE |
-| `SetNamedSecurityInfo` | 对象名称 + `SE_OBJECT_TYPE` | 与 `SetSecurityInfo` 类似，也支持向现有子对象传播可继承 ACE |
-
-因此，不能简单地把“句柄 API”与“路径 API”作为是否自动继承的分界线。真正重要的是调用了哪一个安全 API：`SetSecurityInfo` 即使通过句柄定位对象，也会触发文档所述的自动继承；而 `SetKernelObjectSecurity` / `NtSetSecurityObject` 不会替应用程序递归处理现有子对象。
-
-![Windows 安全描述符设置 API 的继承行为对比](./image/diagrams/security-descriptor-update-apis.svg)
-
-*补充示意图：SetSecurityInfo 虽然通过句柄定位对象，但与 SetNamedSecurityInfo 一样具有自动继承传播行为。*
-
-对于支持层次结构继承的资源（例如 NTFS 目录和注册表键），`SetSecurityInfo` 与 `SetNamedSecurityInfo` 会根据 ACE 继承标志和子对象当前安全描述符，传播适用的继承变化。它们不会简单地把父对象 DACL 整体复制到每个子对象：子对象的显式 ACE 通常保留，继承 ACE 会根据新的父级状态添加、更新或移除；受保护的 DACL/SACL 会阻止相应继承传播。具体结果还受对象类型、资源提供程序、子对象是否可访问等因素影响。
+`SetNamedSecurityInfo` API 通过查询子对象的安全描述符并调用 `RtlNewSecurityObjectEx` 将其用作创建者安全描述符，同时从父目录获取父安全描述符，从而生成新的安全描述符。`DaclAutoInherit` 和 `SaclAutoInherit` 标志始终被设置，以将创建者安全描述符中的任何显式 ACE 合并到新的安全描述符中。
 
 PowerShell 通过 `Set-Win32SecurityDescriptor` 命令公开 `SetNamedSecurityInfo` API，如 代码清单 6-37 所示。
 
@@ -3872,9 +3734,9 @@ Everyone: (Allowed)(Inherited)(Full Access)
 
 然后，我们从目录获取安全描述符，并为匿名用户添加一个新的可继承 ACE。我们使用此安全描述符通过 `Set-Win32SecurityDescriptor` 设置父目录的 DACL ❸。再次打印文本文件的安全描述符，我们现在看到它有两个 ACE，因为匿名用户的 ACE 已被添加 ❹。如果我们使用 `Set-NtSecurityDescriptor` 设置父目录的安全描述符，则不会发生这种继承。
 
-对于支持自动继承的命名资源，`SetNamedSecurityInfo` 会根据请求的 `SecurityInformation` 标志及对象层次结构处理继承。`DaclProtected` 或 `SaclProtected` 控制标志可阻止相应 ACL 接收父级继承；它们不会删除当前对象上的显式 ACE，也不代表对象不再具有 DACL 或 SACL。
+由于 `SetNamedSecurityInfo` 始终使用自动继承，应用受保护的安全描述符控制标志（如 `DaclProtected` 或 `SaclProtected`）成为阻止 ACE 自动传播的重要方式。
 
-调用 `SetNamedSecurityInfo` 时，是否保护 DACL/SACL 通过 `SecurityInformation` 参数中的专用标志表达，而不是简单地把安全描述符控制位作为普通 ACL 数据传入。要设置保护状态，可以使用 `PROTECTED_DACL_SECURITY_INFORMATION` 或 `PROTECTED_SACL_SECURITY_INFORMATION`；要允许继承，则使用 `UNPROTECTED_DACL_SECURITY_INFORMATION` 或 `UNPROTECTED_SACL_SECURITY_INFORMATION`。这些标志控制相应 ACL 的继承保护状态，具体命名取决于所使用的 Win32 API 绑定。代码清单 6-38 提供了设置和取消设置 DACL 受保护控制标志的示例。
+奇怪的是，该 API 不允许您直接在安全描述符中指定 `DaclProtected` 和 `SaclProtected` 控制标志。相反，它引入了一些额外的 `SecurityInformation` 标志来处理控制标志的设置和取消设置。要设置受保护的安全描述符控制标志，您可以使用 `ProtectedDacl` 和 `ProtectedSacl` 标志作为 `SecurityInformation`。要取消设置标志，请使用 `UnprotectedDacl` 和 `UnprotectedSacl`。代码清单 6-38 提供了设置和取消设置 DACL 受保护控制标志的示例。
 
 
 
@@ -3927,9 +3789,7 @@ Win32 安全 API 的自动继承功能对应用程序来说很方便，它们只
 
 风险在于，如果特权应用程序在恶意用户控制父安全描述符的情况下，被诱骗重置继承的安全设置。例如，CVE-2018-0983 是特权存储服务中的一个安全漏洞：它调用 `SetNamedSecurityInfo` 来重置用户指定路径文件的安全设置。通过利用一些文件系统技巧，攻击者可以将被重置的文件链接到仅管理员可写的系统文件。然而，`SetNamedSecurityInfo` API 误以为该文件位于用户控制的目录中，因此基于该目录的安全描述符重置了安全描述符，从而授予恶意用户对系统文件的完全访问权限。
 
-微软已修复该漏洞所利用的具体文件系统行为，但其根本教训仍然重要：**特权服务不能仅凭用户提供的路径字符串，就假定路径最终指向的对象仍处于用户控制的目录中。** 路径解析可能受到重解析点、挂载点、硬链接、网络路径以及检查与使用之间竞态条件的影响。
-
-如果特权程序需要代表用户修改安全描述符，应先明确授权边界，并尽可能在调用者的安全上下文中解析和打开目标对象，再基于经过验证的句柄执行后续操作。仅在调用 API 前短暂模拟调用者，并不能自动消除路径替换或 TOCTOU 风险；还需要验证最终打开的对象、控制重解析行为，并确保修改的对象与授权决策所针对的是同一个对象。对于需要传播继承 ACE 的目录操作，还应评估 API 会影响哪些现有子对象，避免用户可控的父子目录结构扩大修改范围。
+微软已修复此问题，Windows 不再支持利用该漏洞所需的文件系统技巧。然而，仍存在其他可能诱骗特权服务的方式。因此，如果你编写代码来设置或重置资源的安全描述符，请特别注意路径的来源。如果路径来自非特权用户，请确保在调用任何 Win32 安全 API 之前模拟调用者。
 
 最后一个要介绍的 API 是 `GetInheritanceSource`，它允许你识别资源继承 ACE 的来源。ACE 被标记为 `Inherited` 标志的原因之一是为了便于分析继承的 ACE。如果没有该标志，API 将无法区分继承和非继承的 ACE。
 
@@ -4033,19 +3893,17 @@ PS> Format-NtSecurityDescriptor $sd -Summary -SecurityInformation Owner,Group,Da
 
 **默认**    安全描述符设置了`DaclDefaulted`或`SaclDefaulted`控制标志。
 
-此外，有四种可能的最终 ACL：
+此外，有四种可能的最终ACL：
 
-**默认**：对于 DACL，通常来自创建者有效令牌中的 DefaultDacl；对于 SACL，则通常为空。这里的“默认”不是“允许所有人访问”，而是采用登录令牌中携带的默认 ACL（如果适用）。
+**默认**    来自令牌的默认DACL，或对于SACL则为空
 
-**创建者**：来自创建者安全描述符的 ACE。它们是创建请求显式提供的安全规则，不应与父对象继承而来的 ACE 混淆。
+**创建者**    来自创建者ACL的所有ACE
 
-**父级**：从父安全描述符中筛选出来、满足继承条件的 ACE。只有设置了适用继承标志的 ACE 才会传播。
+**父级**    来自父ACL的可继承ACE
 
-**父级和创建者**：同时包含父级传入的可继承 ACE 与创建者安全描述符中的显式 ACE。具体结果仍受自动继承标志、ACL 保护标志、NULL/空 ACL 状态和对象类型继承规则影响。
+**父级和创建者**    来自父级的可继承ACE和来自创建者的显式ACE
 
 在本表讨论的自动继承流程中，生成的安全描述符可能带有相应的 DaclAutoInherited 或 SaclAutoInherited 控制标志，继承得到的 ACE 使用 Inherited 标志表示其来源。应区分安全描述符级控制标志与单个 ACE 的标志。此表没有涵盖对象特定 ACE、强制标签、服务器安全性及 CREATOR OWNER 等情况，实际结果需要结合对象类型及具体继承算法判断。
-
-**阅读这张表时，最重要的是不要把“父级 DACL”和“创建者 DACL”理解为二选一的简单覆盖关系。** 父级 DACL 提供可继承的规则；创建者安全描述符提供显式规则；自动继承标志决定创建过程是否按自动继承语义处理；DACL 保护标志则可以阻止父级规则继续进入新对象。最终应检查新对象实际生成的安全描述符，而不是仅凭父目录的权限页面推断子对象一定拥有哪些 ACE。
 
 #### 补充原理：ACE 的生效范围与传播范围
 
@@ -4235,7 +4093,7 @@ PS> $new_dir.Close()
 
 ### 总结
 
-本章首先介绍如何读取现有对象的安全描述符，以及查询不同安全描述符组件所需的访问权限和特权。随后讨论了在对象创建期间生成安全描述符、修改现有对象安全设置，以及父对象和创建者安全描述符如何参与 ACL 继承。
+本章首先概述了如何使用 `Get-NtObjectSecurity` 命令读取现有内核资源的安全描述符。我们介绍了定义该命令应读取安全描述符哪些部分的安全信息标志，并概述了访问存储在 SACL 中的审计信息所遵循的特殊规则。
 
 随后，我们讨论了如何在资源创建过程中或通过修改现有资源来分配安全描述符。在此过程中，您了解了 ACL 继承和自动继承。我们还讨论了 Win32 API（特别是 `SetNamedSecurityInfo`）的行为，以及该 API 如何实现自动继承，尽管内核并未显式实现这一功能。最后，我们概述了文档记录较少的服务器安全描述符和复合 ACE。在下一章中，我们将（终于）讨论 Windows 如何结合令牌和安全描述符来检查用户是否有权访问资源。
 
@@ -4244,8 +4102,6 @@ PS> $new_dir.Close()
 前面两章分别介绍了访问令牌和安全描述符。本章讨论安全参考监视器（SRM）如何使用这些数据进行访问检查（Access Check）。访问令牌描述请求主体及相关安全属性，安全描述符描述资源的保护规则，请求访问掩码则表示本次操作需要的权利。系统结合这些输入及对象类型、访问模式和其他适用条件，决定是否授予访问及相应的访问掩码。
 
 我们会先介绍执行访问检查时可以使用的 API，再深入分析 Windows 内核中的访问检查实现，说明系统如何结合安全描述符和令牌对象中的不同信息，计算出最终授予的访问权限。在此过程中，我们还会使用 PowerShell 编写一个基本的访问检查实现，以便观察整个过程。
-
-本章的重点不是让读者记住某个命令的输出，而是理解访问检查的判断顺序：哪些机制只能拒绝访问，哪些机制可以满足部分请求权限，以及 DACL 如何根据 ACE 的顺序处理尚未满足的访问请求。
 
 ### 补充原理：从访问请求到授予访问掩码
 
@@ -4289,10 +4145,6 @@ PS> $new_dir.Close()
 
 这也是为什么不能将“拒绝永远比允许优先”当成任意 DACL 排列都成立的规则。系统依照实际 ACE 顺序处理；规范排序的 DACL 会使适用的显式拒绝 ACE 优先于相应显式允许 ACE，而继承 ACE 也有自身的排序规则。
 
-![RemainingAccess 的 ACE 逐项判断示例](./image/diagrams/remaining-access-worked-example.svg)
-
-*补充示意图：Alice 同时属于 Interns 和 Readers。只读请求不与第一条拒绝写入 ACE 冲突，随后由允许读取 ACE 满足；读写组合请求则在第一条 ACE 处被拒绝。*
-
 **句柄授权与后续操作**
 
 对象打开时，适用的访问检查决定获授的访问掩码。随后使用该句柄执行操作时，系统通常检查句柄是否具备所需的已授权权利，并执行操作本身要求的其他检查。修改账户组或对象 DACL 不意味着所有既有句柄会自动按照新配置重新授权。实际对象实现可能施加额外检查，因此不能将这一概念性模型理解为所有资源都只有一次检查。
@@ -4300,10 +4152,6 @@ PS> $new_dir.Close()
 参考：[How AccessCheck Works](https://learn.microsoft.com/en-us/windows/win32/secauthz/how-dacls-control-access-to-an-object)、[SID Attributes in an Access Token](https://learn.microsoft.com/en-us/windows/win32/secauthz/sid-attributes-in-an-access-token)、[Access Mask](https://learn.microsoft.com/en-us/windows/win32/secauthz/access-mask)、[Mandatory Integrity Control](https://learn.microsoft.com/en-us/windows/win32/secauthz/mandatory-integrity-control)、[Impersonation Tokens](https://learn.microsoft.com/en-us/windows/win32/secauthz/impersonation-tokens)。
 
 ### 执行访问检查
-
-![Windows 访问检查的主要阶段](./image/diagrams/access-check-stages.svg)
-
-*补充示意图：将请求的访问掩码视为 RemainingAccess，观察强制检查、令牌检查和 DACL 检查如何逐步处理它。*
 
 当调用者尝试打开某项资源时，内核会根据调用者的身份执行访问检查。具体使用哪个 API，取决于访问检查是在内核模式还是用户模式下发起的。下面先介绍内核模式使用的 API。
 
@@ -4331,7 +4179,7 @@ PS> $new_dir.Close()
 
 **成功标志**：一个布尔值，表示访问检查是否成功。
 
-对于普通的显式权限请求，只有请求掩码中的所有权限位都得到满足，访问检查才会成功；否则，`GrantedAccess` 为 0，访问状态为 `STATUS_ACCESS_DENIED`。`MAXIMUM_ALLOWED` 是特殊请求位：设置它时，访问检查会计算主体能够获得的最大访问权限，并将结果写入 `GrantedAccess`。如果请求同时包含 `MAXIMUM_ALLOWED` 和其他明确指定的权限位，明确指定的权限仍必须满足，不能把 `MAXIMUM_ALLOWED` 理解为忽略其余请求位。
+如果访问检查成功，API 会将授予的访问掩码设置为调用者请求的访问掩码，将成功标志设为 `TRUE`，并将访问状态代码设为 `STATUS_SUCCESS`。如果请求的访问掩码中有任何一位未被授予，则授予的访问掩码会被设为 0，成功标志设为 `FALSE`，访问状态代码设为 `STATUS_ACCESS_DENIED`。
 
 你可能会疑惑：既然只有请求的所有访问权限都获得授予，访问检查才算成功，那么 API 为什么还要返回授予的访问掩码？这是因为该 API 还支持 `MaximumAllowed` 访问掩码位。调用者可以在期望访问参数中设置该位。如果设置了该位，并且访问检查至少授予了一项权限，API 就会返回 `STATUS_SUCCESS`，同时将授予的访问掩码设置为当前主体能够获得的最大访问权限。
 
@@ -4407,7 +4255,7 @@ PS> $new_dir.Close()
 
 用户模式下使用的模拟令牌还可以处于较低的标识（Identification）级别。这是因为该系统调用也用于检查其他调用者的访问权限，而调用者可能只授予了标识级别的令牌访问权限。系统调用必须能够处理这种情况。
 
-`NtAccessCheck` 需要区分两个状态：系统调用自身的返回值（`NTSTATUS`）表示参数处理及系统调用是否成功；输出参数 `AccessStatus` 则表示这次访问检查是否授予请求权限。即使系统调用本身返回 `STATUS_SUCCESS`，`AccessStatus` 仍可能是 `STATUS_ACCESS_DENIED`。例如，安全描述符格式无效可能使系统调用本身失败并返回 `STATUS_INVALID_SECURITY_DESCR`；而安全描述符有效、只是 DACL 不允许请求时，系统调用可以成功执行，同时通过 `AccessStatus` 报告拒绝。
+与内核 API 返回布尔成功标志不同，用户模式系统调用还会返回一个额外的 NT 状态码，用于表示传入参数是否存在问题。例如，如果安全描述符没有同时设置所有者 SID 和组 SID，系统调用就会返回 `STATUS_INVALID_SECURITY_DESCR`。
 
 #### Get-NtGrantedAccess PowerShell 命令
 
@@ -4451,6 +4299,21 @@ PS> Get-NtGrantedAccess $sd -AsString
 
 要理解为什么在 DACL 为空的情况下仍然获得这两项权限，就需要深入分析访问检查过程的内部机制。下一节将对此进行解释。
 
+##### 补充原理：访问检查各阶段如何衔接
+
+访问检查并不是只遍历 DACL。为了理解后续代码，先把本章所讨论的主要阶段放在同一张图中：
+
+![Windows 资源访问检查的主要阶段](./image/diagrams/access-check-stage-order.svg)
+
+*补充示意图：展示本章教学模型中的主要处理阶段与输入关系。具体系统调用、资源管理器和 MAXIMUM_ALLOWED 请求可能存在额外分支或实现差异。*
+
+1. **强制访问检查**：先评估进程信任标签、访问过滤器和完整性级别等限制。这些检查只会缩小可授予的访问范围，不会因为 DACL 允许而放宽限制。
+2. **令牌访问检查**：检查请求是否需要 SeSecurityPrivilege 或 SeTakeOwnershipPrivilege，并判断令牌是否满足所有者身份条件。若 DACL 中存在 OWNER RIGHTS ACE，则默认所有者隐含权限由该 ACE 的规则取代。
+3. **自主访问检查**：遍历 DACL，根据 ACE 顺序、SID 匹配、拒绝/允许条件及对象类型信息，判断剩余请求权限是否得到满足。
+4. **中央访问策略检查**：当资源安全描述符关联了中央访问策略时，再评估适用的 CAP 规则。每条适用规则都进一步限制资源本地 DACL 已授予的权限；暂存规则只用于审计比较。
+
+这里的“阶段顺序”用于帮助理解本章的 Get-PSGrantedAccess 教学实现，不应误读为所有 Windows 资源管理器都调用同一段代码或采用完全相同的内部函数边界。Microsoft 的 MS-DTYP 访问检查伪代码同样区分特权、所有者、DACL、MIC 与 CAP 等判定，但具体系统组件还可能执行额外检查。
+
 
 #### 定义访问检查函数
 
@@ -4470,6 +4333,7 @@ function Get-PSGrantedAccess {
         Token = $Token
         SecurityDescriptor = $SecurityDescriptor
         GenericMapping = $GenericMapping
+        DesiredAccess = Get-NtAccessMask $DesiredAccess
         RemainingAccess = Get-NtAccessMask $DesiredAccess
         Privileges = @()
     }
@@ -4479,9 +4343,10 @@ function Get-PSGrantedAccess {
         return Get-AccessResult STATUS_ACCESS_DENIED
     }
 
-    ## Get-TokenAccess defined below.
+    ## Resolve-TokenAccess is defined below.
     Resolve-TokenAccess $context
-  ❸ if (Test-NtAccessMask $context.RemainingAccess -Empty) {
+  ❸ if ((Test-NtAccessMask $context.RemainingAccess -Empty) -and
+        !$context.Token.AppContainer) {
        ❹ return Get-AccessResult STATUS_SUCCESS $context.Privileges
 $DesiredAccess
     }
@@ -4509,6 +4374,10 @@ $DesiredAccess
 
 函数的其余部分遵循 图 7-3 中的流程图。首先执行强制访问检查 ❷。我们将在下一节描述此检查的作用。如果检查失败，则函数以 `STATUS_ACCESS_DENIED` 结束。为简化代码，完整脚本定义了一个辅助函数 `Get-AccessResult` 来构建访问检查的结果。代码清单 7-3 展示了此函数的定义。
 
+![访问检查过程的总体流程](./image/02.PART%20II%20THE%20WINDOWS%20SECURITY%20REFERENCE%20MONITOR/Figure7-3.webp)
+
+图 7-3：访问检查过程的主要阶段。
+
 
 
 
@@ -4532,15 +4401,15 @@ function Get-AccessResult {
 
 *代码清单 7-3：实现 Get-AccessResult 辅助函数*
 
-接下来，令牌访问检查更新上下文中的 `RemainingAccess` 属性 ❸。如果 `RemainingAccess` 变为空，则我们可以断定已获得所有访问权限，并返回 `STATUS_SUCCESS` ❹。如果非空，则进行第二次检查：如果调用者请求了 `AccessSystemSecurity` 但令牌未授予该权限，则此检查失败 ❺。
+接下来，令牌访问检查更新上下文中的 `RemainingAccess` 属性 ❸。如果 `RemainingAccess` 变为空，普通令牌可以直接返回 `STATUS_SUCCESS` ❹。**但如果令牌属于 AppContainer，不能在这里提前返回**：即使特权或所有者检查已经满足了普通身份一侧的请求，仍必须进入 DACL 阶段，验证包 SID 或能力 SID 是否也获得了相应授权。若此处提前返回，就会绕过 LowBox 的第二主体检查。如果剩余掩码非空，则继续检查：如果调用者请求了 `AccessSystemSecurity` 但令牌未授予该权限，则此检查失败 ❺。
 
 最后，执行自主访问检查。与令牌访问检查一样，我们检查 `RemainingAccess` 属性：如果为空，则调用者已获得其请求的所有访问权限 ❻；否则，拒绝访问 ❼。有了上述概述，让我们逐一深入探讨每项检查的细节。
 
 #### 执行强制访问检查
 
-Windows Vista 引入了一项名为 *强制完整性控制 (MIC)* 的功能，它利用令牌的完整性级别和强制标签 ACE，基于通用策略来控制资源访问。MIC 是一种强制访问检查 (MAC)。MAC 的关键行为是它不能授予对资源的访问权限；它只能拒绝访问。如果调用者请求的访问权限超出策略允许的范围，访问检查将立即拒绝访问，并且如果 MAC 拒绝访问，则永远不会检查 DACL。由于非特权用户无法绕过此检查，因此它被视为强制性的。
+Windows Vista 引入了强制完整性控制（Mandatory Integrity Control，MIC），通过比较访问令牌的完整性级别与对象安全描述符中的 Mandatory Label ACE，实施基于完整性级别的访问限制。MIC 属于强制访问控制（Mandatory Access Control，MAC）：它依据系统策略限制访问请求，不负责授予 DACL 权限。若请求违反适用的强制策略，访问检查会以 `STATUS_ACCESS_DENIED` 结束，不再进入后续 DACL 授权阶段。
 
-在最新版本的Windows中，访问检查过程除了MIC外还会执行两项额外的强制检查。这些检查实现了类似的行为，因此我们将它们归为一组。代码清单 7-4定义了我们在代码清单 7-2中调用的Test-MandatoryAccess函数。
+现代 Windows 的强制访问检查还包括进程信任级别检查和访问过滤器检查。它们与 MIC 一样，都会在自主访问检查之前限制请求的最大访问范围。代码清单 7-4 将这三项检查封装在 `Test-MandatoryAccess` 函数中，供代码清单 7-2 调用。
 
 
 
@@ -4571,15 +4440,15 @@ function Test-MandatoryAccess {
 
 *代码清单 7-4：实现Test-MandatoryAccess函数*
 
-此函数执行三项检查：Test-ProcessTrustLevel、Test-AccessFilter和Test-MandatoryIntegrityLevel。如果其中任何一项检查失败，则整个访问检查过程失败，返回STATUS_ACCESS_DENIED。让我们逐一详细说明每项检查。
+该函数依次执行 `Test-ProcessTrustLevel`、`Test-AccessFilter` 和 `Test-MandatoryIntegrityLevel`。任一检查未满足请求的访问掩码，函数便返回失败，整个访问检查以 `STATUS_ACCESS_DENIED` 结束。下面分别说明三项检查的判定依据。
 
 ##### 进程信任级别检查
 
-Windows Vista引入了*受保护进程*，这些进程即使是管理员也无法操纵和破坏。受保护进程的原始目的是保护媒体内容。然而，微软此后将其扩展以覆盖一系列用途，例如保护防病毒服务和虚拟机。
+Windows Vista 引入了受保护进程（Protected Process），用于限制对受保护进程及其资源的访问。该机制最初用于保护受数字版权管理的媒体内容，后来扩展为保护反恶意软件服务等安全关键组件。Windows 还引入不同的进程保护级别，以区分受保护进程及受保护反恶意软件进程等主体。
 
-令牌可以被分配一个*进程信任级别SID*。该SID取决于受保护进程的保护级别，并在创建此类进程时分配。为了限制对资源的访问，访问检查过程会确定令牌的SID是否比安全描述符中的信任级别SID具有同等或更高的信任级别。
+受保护进程的访问令牌包含进程信任级别 SID（Process Trust Level SID），该 SID 由进程的保护级别决定。访问检查将令牌中的信任级别 SID 与安全描述符 SACL 中的 Process Trust Label ACE 进行比较，以确定调用进程是否达到对象要求的信任级别。
 
-当一个SID被认为比另一个SID具有同等或更高的信任级别时，称其*支配*另一个SID。要检查一个进程信任级别SID是否支配另一个，可以调用RtlSidDominatesForTrust API或使用带Dominates参数的Compare-NtSid命令。代码清单 7-5将检查进程信任级别的算法（存储在进程信任标签ACE中）转换为PowerShell。
+当一个信任级别 SID 的保护级别不低于另一个 SID 时，前者支配（Dominate）后者。Windows 提供 `RtlSidDominatesForTrust` 执行比较；NtObjectManager 的 `Compare-NtSid -Dominates` 参数也可完成相同判断。代码清单 7-5 将进程信任标签 ACE 的检查过程转换为 PowerShell。
 
 
 
@@ -4588,7 +4457,7 @@ Windows Vista引入了*受保护进程*，这些进程即使是管理员也无�
 function Test-ProcessTrustLevel {
     param($Context)
 
-  ❶ $trust_level = Get-NtTokenSid -Token $Context.Token -TrustLevel
+  ❶ $trust_level = Get-NtTokenSid $Context.Token -TrustLevel
     if ($null -eq $trust_level) {
         $trust_level = Get-NtSid -TrustType None -TrustLevel None
     }
@@ -4616,9 +4485,9 @@ function Test-ProcessTrustLevel {
 
 要检查进程信任级别，我们需要查询当前令牌的SID❶。如果令牌没有信任级别SID，则我们定义最低可能的SID。接下来，我们将访问掩码初始化为所有位均设置❷。
 
-然后我们枚举SACL中的值，检查除InheritOnly之外的任何进程信任标签ACE❸。当我们找到相关的ACE时，我们将其SID与为令牌查询的SID进行比较❹。如果令牌的信任级别 SID 不支配 ACE 中的信任标签 SID，说明令牌的保护级别低于该标签要求，访问掩码就会被限制为 ACE 中指定的掩码。换言之，只有令牌信任级别达到或高于标签要求时，才不会受到该 ACE 的限制。
+随后遍历 SACL，查找适用于当前对象的 Process Trust Label ACE，并跳过带有 `InheritOnly` 标志的 ACE❸。找到该 ACE 后，将令牌的信任级别 SID 与 ACE 中的信任级别 SID 比较❹。如果令牌 SID 不支配 ACE SID，表示调用进程的保护级别低于对象要求，函数便将允许访问掩码限制为 ACE 指定的掩码。
 
-最后，我们将访问掩码与调用者请求的剩余访问权限进行比较❺。如果访问掩码中的所有位都存在于剩余访问权限中，则函数返回True，表示进程信任级别检查成功。请注意，无论ACE中的掩码如何，该检查总是添加AccessSystemSecurity。
+最后，将限制后的访问掩码与 `RemainingAccess` 比较❺。只有请求中的所有访问位都包含在允许掩码中，进程信任级别检查才会通过。该实现还会将 `AccessSystemSecurity` 加入允许掩码，以保留该访问权在此检查阶段的特殊处理。
 
 让我们测试进程信任标签ACE的行为。我们不创建新的受保护进程，而是使用匿名用户令牌的进程信任级别SID进行访问检查。为了简化测试，我们将定义一个可重用的辅助函数。这个在代码清单 7-6中的函数将创建一个默认安全描述符，授予当前用户和匿名用户访问权限。每当我们需要测试的安全描述符时，我们可以调用此函数并使用返回的值。
 
@@ -4665,19 +4534,19 @@ PS> Get-NtGrantedAccess $sd -Token $token -AsString
 
 *代码清单 7-7：测试进程信任标签ACE*
 
-首先，我们创建基础安全描述符并添加一个进程信任标签，仅授予其进程信任级别不支配进程信任标签的令牌ModifyState访问权限❶。当我们运行访问检查时，我们看到有效令牌（没有任何进程信任级别）仅获得ModifyState访问权限❷，表明进程信任标签正在被强制执行。
+首先创建基础安全描述符，并添加 Process Trust Label ACE，将其访问掩码设置为 `ModifyState`❶。该标签限制未达到指定信任级别的令牌。使用当前有效令牌执行访问检查时，结果仅包含 `ModifyState`❷，说明进程信任标签已将最大授予权限限制为 ACE 指定的掩码。
 
-接下来，我们使用 `Get-NtToken` 获取匿名用户的令牌句柄，查询其进程信任级别 SID，并将其与我们添加到安全描述符中的 SID 进行比较 ❸。调用 `Compare-NtSid` 返回 `True` ❹，表明令牌的进程信任级别 SID 支配了安全描述符中的 SID。为了确认这一点，我们执行访问检查，发现匿名用户的令牌获得完全访问权限 ❺，这意味着进程信任标签并未限制其访问。
+接下来，获取匿名用户令牌并查询其进程信任级别 SID，再与安全描述符中的标签 SID 比较❸。`Compare-NtSid -Dominates` 返回 `True`❹，表示匿名令牌的信任级别 SID 支配该标签 SID。再次执行访问检查，匿名令牌获得完全访问权限❺，说明该令牌满足进程信任标签的信任级别要求。
 
-您可能会想，是否可以通过模拟匿名令牌来绕过进程信任标签。请记住，在用户模式下我们调用的是 `NtAccessCheck`，它仅接受一个令牌句柄，而内核中的 `SeAccessCheck` 同时接受主令牌和模拟令牌。在内核验证进程信任标签之前，它会检查两个令牌并选择信任级别较低的那个。因此，如果模拟令牌是受信任的，但您的主令牌不受信任，则有效信任级别将是不受信任的。
+进程信任标签检查还会考虑线程模拟令牌与进程主令牌之间的信任级别关系。用户模式的 `NtAccessCheck` 接收一个令牌句柄；内核中的 `SeAccessCheck` 则能够同时获得主令牌和模拟令牌，并在检查进程信任标签时采用两者中较低的信任级别。因此，线程模拟一个信任级别较高的令牌，并不会提升原进程的有效信任级别。
 
-当为资源分配进程信任标签 ACE 时，Windows 会执行二次安全检查。虽然您只需要 `WriteDac` 访问权限即可设置进程信任标签，但如果您的有效信任级别不支配该标签的信任级别，则无法更改或移除该 ACE。这可以防止您设置新的、任意的进程信任标签 ACE。Microsoft 利用此能力检查与 Windows 应用程序相关的某些文件是否被修改，并验证这些文件是由受保护进程创建的。
+设置或修改 Process Trust Label ACE 时，Windows 还会执行额外的信任级别检查。调用者需要具备修改 DACL 所需的 `WriteDac` 权限，并且其有效进程信任级别必须满足该标签的信任要求。该机制限制低信任级别主体任意更改或移除进程信任标签。Windows 可利用这一保护验证特定文件是否由符合要求的受保护进程创建或修改。
 
 ##### 访问过滤器 ACE
 
-第二个强制访问检查是访问过滤器 ACE。它的工作方式与进程信任标签 ACE 类似，不同之处在于它不是使用进程信任级别来决定是否应用限制性访问掩码，而是使用一个条件表达式，该表达式计算结果为 `True` 或 `False`。如果条件计算结果为 `False`，则该 ACE 的访问掩码会限制访问检查的最大授予访问权限；如果计算结果为 `True`，则忽略访问过滤器。
+第二项强制检查由 Access Filter ACE 实现。它使用条件表达式决定是否应用 ACE 中的限制性访问掩码：表达式求值为 `False` 时，将 ACE 的访问掩码与当前允许掩码进行按位 AND，进一步限制最大授予权限；表达式求值为 `True` 时，该 ACE 不对访问掩码施加限制。
 
-您可以在 SACL 中拥有多个访问过滤器 ACE。每个计算结果为 `False` 的条件表达式都会进一步收紧可授予的访问掩码。因此，如果您匹配了一个 ACE，但未匹配另一个限制为 `GenericRead` 的 ACE，则您获得的最大访问权限将是 `GenericRead`。我们可以用 PowerShell 函数表达此逻辑，如 代码清单 7-8 所示。
+SACL 可以包含多条 Access Filter ACE。每条条件表达式求值为 `False` 时，都会进一步收窄允许访问掩码；多条限制通过按位 AND 叠加。例如，一条过滤器不施加限制，另一条过滤器将允许掩码限制为 `GenericRead`，最终最大访问权限便受 `GenericRead` 约束。代码清单 7-8 展示了这一计算过程。
 
 ```
 function Test-AccessFilter {
@@ -4701,7 +4570,7 @@ function Test-AccessFilter {
 
 *代码清单 7-8：访问过滤器检查算法*
 
-此算法类似于我们为检查进程信任级别而实现的算法。唯一的区别是我们检查的是条件表达式，而不是 SID ❶。该函数支持多个访问过滤器 ACE；对于每个条件计算结果为 `False` 的 AccessFilter ACE，算法将当前最大访问掩码与该 ACE 的掩码执行按位 AND 运算 ❷。初始掩码的各位均设置为 1，因此每个不满足的过滤条件只能移除访问位，不能增加权限。由于掩码进行 AND 运算，每个 ACE 只能移除访问权限，而不能添加访问权限。检查完所有 ACE 后，我们检查剩余的访问权限以确定检查是成功还是失败 ❸。
+此算法类似于我们为检查进程信任级别而实现的算法。唯一的区别是我们检查的是条件表达式，而不是 SID ❶。该函数支持多个访问过滤器 ACE；对于每个匹配的 ACE，访问掩码与最终访问掩码进行按位 AND 运算，最终访问掩码初始时所有位均设置为 1 ❷。由于掩码进行 AND 运算，每个 ACE 只能移除访问权限，而不能添加访问权限。检查完所有 ACE 后，我们检查剩余的访问权限以确定检查是成功还是失败 ❸。
 
 在 代码清单 7-9 中，我们测试访问过滤器算法的行为，以确保其按预期工作。
 
@@ -4735,29 +4604,17 @@ PS> Use-NtObject($token = Get-NtToken -Anonymous) {
 
 我们可以使用 `Show-NtTokenEffective` 检查当前有效令牌的安全属性 ❷。获取有效令牌的最大访问权限结果为完全访问权限 ❸，这意味着访问过滤器检查通过且未限制访问。然而，当我们使用匿名用户的令牌重复此操作时，访问过滤器检查失败，访问权限被限制为仅 `ModifyState` ❹。
 
-要设置访问过滤器，您只需要 `WriteDac` 访问权限。那么，如何防止用户移除过滤器呢？显然，访问过滤器本身不应授予 `WriteDac` 访问权限，但如果它确实授予了，您可以将任何更改限制在受保护的进程信任级别内。为此，将 ACE 的 SID 设置为进程信任级别 SID，并设置 `TrustProtectedFilter` 标志（AccessFilter ACE 专用标志）。这样，具有较低进程信任级别的调用者将无法移除或修改访问过滤器 ACE。
+要设置访问过滤器，您只需要 `WriteDac` 访问权限。那么，如何防止用户移除过滤器呢？显然，访问过滤器本身不应授予 `WriteDac` 访问权限，但如果它确实授予了，您可以将任何更改限制在受保护的进程信任级别内。为此，将 ACE 的 SID 设置为进程信任级别 SID，并设置 `TrustProtected` ACE 标志。这样，具有较低进程信任级别的调用者将无法移除或修改访问过滤器 ACE。
 
 ##### 强制完整性控制检查
 
-接下来讨论强制完整性控制（Mandatory Integrity Control，MIC）的检查过程。SACL 中的强制标签 ACE（Mandatory Label ACE）通过 SID 表示对象的完整性级别，其访问掩码记录 NoReadUp、NoWriteUp 和 NoExecuteUp 等强制策略。检查过程结合对象类型的通用权限映射，确定这些策略所限制的访问权限。
+强制完整性控制（Mandatory Integrity Control，MIC）通过安全描述符 SACL 中的强制标签 ACE（Mandatory Label ACE）实施。ACE 的 SID 表示对象的完整性级别，访问掩码则记录 `NoReadUp`、`NoWriteUp` 和 `NoExecuteUp` 等策略。访问检查根据对象类型的 Generic Mapping，将这些策略转换为具体访问权，从而判断当前请求是否违反完整性策略。
 
-检查过程比较访问令牌和对象安全描述符中的完整性级别。如果令牌的完整性级别不低于对象级别，这一比较本身不会产生向上访问限制，但并不意味着调用者自动获得所有访问权限，其他访问控制检查仍然适用。如果令牌级别低于对象级别，则应根据适用的强制策略限制相应的访问请求。违反策略的请求可能以 `STATUS_ACCESS_DENIED` 失败。
+MIC 将令牌的完整性级别与对象的完整性级别进行比较。当令牌级别等于或高于对象级别时，完整性级别比较不会施加向上访问限制，访问请求继续由其他授权阶段判定。当令牌级别低于对象级别时，系统根据 Mandatory Label ACE 中的策略限制相应访问权。例如，`NoWriteUp` 阻止低完整性主体向高完整性对象写入；`NoReadUp` 和 `NoExecuteUp` 分别限制向上读取和执行。请求包含被策略禁止的访问权时，检查返回 `STATUS_ACCESS_DENIED`。
 
-强制标签 ACE 中的策略位分别表示不同方向的限制：
+完整性级别 SID 的比较依据其最后一个 RID。系统分别取得令牌 SID 和对象标签 SID 的完整性 RID，并比较数值大小。令牌的 RID 大于或等于对象的 RID 时，令牌完整性级别支配对象；低于对象时，则需要继续执行强制策略检查。
 
-| 策略 | 含义 | 典型例子 |
-| --- | --- | --- |
-| `NO_WRITE_UP` | 较低完整性级别的主体不能向较高完整性级别的对象写入 | Medium 进程不能修改 High 完整性对象 |
-| `NO_READ_UP` | 较低完整性级别的主体不能读取较高完整性级别的对象 | Low 完整性进程不能读取 Medium 完整性对象 |
-| `NO_EXECUTE_UP` | 较低完整性级别的主体不能执行较高完整性级别的对象 | 较低完整性进程不能执行带有更高完整性标签的映像或对象（适用时） |
-
-默认常见策略是 `NO_WRITE_UP`，所以初学者经常只接触到“低完整性不能写高完整性”的规则。但 MIC 并不只包含写入限制；对象的 Mandatory Label ACE 可以组合这些策略位。具体哪些访问掩码位属于读、写或执行，需要结合对象类型的 Generic Mapping 解释，不能把文件、注册表键和进程对象的低位访问掩码混为一谈。
-
-还要区分两个位置的策略：**对象安全描述符 SACL 中 Mandatory Label ACE 的策略**，描述目标对象如何限制较低完整性级别的主体；**访问令牌中的 Mandatory Policy**，则决定系统对该令牌应用哪些强制完整性策略。代码清单 7-10 首先检查令牌的 `NoWriteUp` 策略，再根据对象的强制标签计算访问掩码。
-
-完整性级别 SID 的比较比进程信任级别 SID 的比较简单：分别取得两个 SID 最后一个 RID，再比较其数值大小。如果前者的 RID 大于或等于后者，就称前者支配后者。
-
-根据通用权限映射计算强制策略涉及的访问掩码则更复杂，因为不同类别的通用权限可能包含重叠的具体权限。本例沿用 `Get-NtAccessMask` 提供的选项完成这一计算。
+强制策略需要转换为对象类型对应的访问掩码。由于不同对象类型的 Generic Mapping 不同，同一个通用权限可能映射为不同的具体访问位。本例使用 `Get-NtAccessMask`，并传入对象类型的 `GenericMapping`，将 Mandatory Label ACE 中的策略转换为可与请求掩码比较的访问权。
 
 在代码清单 7-10中，我们实现了强制完整性级别检查。
 
@@ -4803,13 +4660,13 @@ function Test-MandatoryIntegrityLevel {
 
 *代码清单 7-10：强制完整性级别检查算法*
 
-我们首先检查令牌的强制策略❶。在这种情况下，我们检查是否设置了NoWriteUp标志。如果该标志未设置，则我们为此令牌禁用完整性级别检查并返回True。在通常配置下，令牌会启用 `NoWriteUp` 策略，因此完整性级别检查会继续执行。修改令牌的强制策略还受到相应的高权限要求约束。
+首先读取令牌的 Mandatory Policy❶，并检查其中是否启用了 `NoWriteUp`。如果令牌策略未启用该标志，本示例便不执行后续的完整性级别限制并返回 `True`。修改令牌的 Mandatory Policy 需要 `SeTcbPrivilege`，因此正常系统令牌通常保留 `NoWriteUp`。
 
-接下来，我们需要从强制标签ACE中捕获安全描述符的完整性级别和强制策略。如果ACE存在，我们提取这些值，并使用`Get-NtAccessMask`将策略映射到最大访问掩码❷。如果ACE不存在，算法默认使用Medium完整性级别和NoWriteUp策略❸。
+随后读取对象的 Mandatory Label ACE。如果 ACE 存在，就取得其完整性级别 SID，并通过 `Get-NtAccessMask` 将 ACE 的策略掩码转换为对象类型对应的访问掩码❷。如果安全描述符没有 Mandatory Label ACE，Windows 按默认的 Medium 完整性级别和 `NoWriteUp` 策略处理❸。
 
-如果令牌具有`SeRelabelPrivilege`特权，我们将WriteOwner访问权限添加回最大访问权限，即使策略将其移除❹。这允许具有 `SeRelabelPrivilege` 的调用者执行适用的强制完整性标签修改操作；它不意味着调用者可以任意修改对象的 Owner SID。
+如果令牌启用了 `SeRelabelPrivilege`，示例就会将 `WriteOwner` 加入 MIC 检查的允许访问掩码❹。这项处理专门支持对象强制完整性标签的修改：调用者据此通过完整性级别检查，随后由安全描述符设置操作验证并完成 Mandatory Label 的更新。
 
-然后，我们查询令牌的完整性级别SID，并将其与安全描述符的SID进行比较❺。如果令牌的SID支配安全描述符的SID，则检查通过并允许所有访问。否则，计算出的策略访问掩码必须授予所请求的剩余访问掩码的全部。请注意，我们在此处不像在进程信任级别和访问过滤器检查中那样特殊处理`AccessSystemSecurity`。如果策略包含NoWriteUp（所有资源类型的默认设置），我们会将其移除。
+接着查询令牌的完整性级别 SID，并与对象标签 SID 比较❺。如果令牌 SID 支配对象 SID，MIC 阶段通过，剩余请求交由后续访问检查阶段处理。如果令牌完整性级别较低，则必须确认转换后的策略访问掩码包含 `RemainingAccess` 中的全部请求位，MIC 检查才会通过。与进程信任级别和访问过滤器检查不同，本例不会在此处单独向允许掩码加入 `AccessSystemSecurity`；`NoWriteUp` 对应的访问限制由对象类型的 Generic Mapping 决定。
 
 让我们在真实访问检查过程中验证强制完整性级别检查的行为（代码清单 7-11）。
 
@@ -4841,20 +4698,20 @@ PS> Use-NtObject($token = Get-NtToken -Anonymous) {
 
 *代码清单 7-11：测试强制标签ACE*
 
-我们首先创建一个安全描述符并检查其强制完整性标签。我们可以看到它设置为Untrusted完整性级别，这是最低级别，并且其策略为NoWriteUp❶。然后，我们获取匿名用户令牌的最大访问权限，可以看到其完整性级别为Untrusted❷。由于此完整性级别与安全描述符的完整性级别匹配，令牌被允许完全访问。
+首先创建安全描述符，并查看其 Mandatory Label❶。标签为 `Untrusted`，策略为 `NoWriteUp`。随后获取匿名令牌并检查其完整性级别❷；该令牌同样为 `Untrusted`。由于令牌与对象处于相同完整性级别，MIC 不会因 `NoWriteUp` 限制该请求，最终访问权限由 DACL 等其他检查决定，因此本例获得完全访问。
 
-为了测试访问掩码限制，我们从安全描述符中移除强制标签ACE，以便访问检查默认使用Medium完整性级别❸。再次运行检查，我们现在得到`ModifyState|ReadControl|Synchronize`❹，这是Mutant对象的完全访问权限，但不包括GenericWrite访问掩码。
+接下来移除安全描述符中的 Mandatory Label ACE❸。此时对象采用默认的 `Medium` 完整性级别，而匿名令牌仍为 `Untrusted`。重新执行访问检查后，结果为 `ModifyState|ReadControl|Synchronize`❹。对于 Mutant 对象，这些权限构成受 `NoWriteUp` 限制后保留的访问权；写入相关权限被 MIC 从最大允许掩码中排除。
 
-这结束了强制访问检查的实现。我们已经看到，该算法实际上由三个独立的检查组成：进程信任级别、访问过滤器和完整性级别。每个检查只能拒绝访问；它永远不会授予额外的访问权限。
+至此，强制访问检查的三个组成部分已经介绍完毕：进程信任级别检查、访问过滤器检查和强制完整性级别检查。三者分别依据进程保护级别、条件表达式和完整性策略收窄请求的最大访问范围；最终是否授予访问，仍由后续授权检查共同决定。
 
 #### 执行令牌访问检查
 
-令牌访问检查（Token Access Check）是第二个主要检查阶段。它会利用调用者令牌中的属性，判断是否可以授予某些访问权限。具体而言，该阶段会检查令牌是否启用了特定特权，以及安全描述符中的所有者 SID 是否与令牌匹配。
+令牌访问检查（Token Access Check）是访问检查的第二个主要阶段。该阶段根据访问令牌中的特权和身份信息，处理可由令牌直接满足的访问请求。主要包括两项检查：令牌是否启用了能够满足特定访问权的特权，以及令牌中的启用 SID 是否与安全描述符的所有者 SID 匹配。
 
-与强制访问检查不同，令牌访问检查能够直接从剩余访问掩码中移除相应位，从而授予访问权限。代码清单 7-12 展示了顶层函数 `Result-TokenAccess` 的实现。
+强制访问检查只会限制请求的最大访问范围；令牌访问检查则可以直接从 `RemainingAccess` 中移除已由特权或所有者规则满足的访问位。代码清单 7-12 展示了这一阶段的入口函数 `Resolve-TokenAccess`。
 
 ~~~
-Function Result-TokenAccess {
+function Resolve-TokenAccess {
     param($Context)
 
     Resolve-TokenPrivilegeAccess $Context
@@ -4867,11 +4724,11 @@ Function Result-TokenAccess {
 
 *代码清单 7-12：令牌访问检查算法*
 
-该检查分为两个步骤。首先，调用接下来要定义的 `Resolve-TokenPrivilegeAccess`，检查令牌中的特权，并根据检查结果更新当前上下文。如果某项特权已启用，该函数就会从剩余访问掩码中移除对应的访问位。如果剩余访问掩码已经为空，就表示没有其他访问权限需要处理，可以立即返回。否则，继续调用 `Resolve-TokenOwnerAccess`，检查令牌是否拥有该资源。该函数同样可能修改 `RemainingAccess`。下面分别介绍这两个检查。
+该阶段按顺序执行特权检查和所有者检查。首先调用 `Resolve-TokenPrivilegeAccess`，判断令牌是否启用了与请求访问权对应的特权，并从 `RemainingAccess` 中移除已满足的访问位。如果掩码已为空，表示请求中的所有访问权均已在此阶段得到满足，可以结束令牌访问检查。若仍有访问位待处理，则调用 `Resolve-TokenOwnerAccess`，根据令牌中的启用 SID 与安全描述符的所有者 SID 判断是否适用所有者隐含权限。
 
 ##### 特权检查
 
-特权检查用于确定 Token 对象是否启用了三种特定特权。对于每种特权，如果它已启用，系统就会授予相应的访问权限，并从剩余访问掩码中移除对应的位。代码清单 7-13 展示了具体实现。
+特权检查根据请求的访问掩码，判断令牌是否启用了能够满足该请求的特权。特权适用时，访问检查将对应访问位从 `RemainingAccess` 中移除，并记录本次使用的特权。代码清单 7-13 展示了本书用于说明这一过程的教学实现。按照 Windows 访问检查模型，`SeSecurityPrivilege` 用于满足 `ACCESS_SYSTEM_SECURITY` 请求，`SeTakeOwnershipPrivilege` 用于满足 `WRITE_OWNER` 请求；`SeRelabelPrivilege` 则在 MIC 阶段影响强制完整性检查的允许访问掩码。
 
 ~~~
 function Resolve-TokenPrivilegeAccess {
@@ -4892,23 +4749,19 @@ function Resolve-TokenPrivilegeAccess {
         $Context.Privileges += "SeTakeOwnershipPrivilege"
     }
 
-  ❸ if ((Test-NtAccessMask $access WriteOwner) -and
-        (Test-NtTokenPrivilege -Token $token SeRelabelPrivilege)) {
-        $access = Revoke-NtAccessMask $access WriteOwner
-        $Context.Privileges += "SeRelabelPrivilege"
-    }
-
-  ❹ $Context.RemainingAccess = $access
+  ❸ $Context.RemainingAccess = $access
 }
 ~~~
 
 *代码清单 7-13：令牌特权访问检查算法*
 
-首先，检查调用者是否请求了 `AccessSystemSecurity`。如果请求了该权限，并且令牌启用了 `SeSecurityPrivilege`，就从剩余访问掩码中移除 `AccessSystemSecurity`❶。同时，将使用过的特权记录到上下文中，以便最终返回给调用者。
+首先检查请求是否包含 `ACCESS_SYSTEM_SECURITY`。当令牌启用了 `SeSecurityPrivilege` 时，该特权满足此访问请求，算法便从 `RemainingAccess` 中移除 `ACCESS_SYSTEM_SECURITY`❶，并将使用的特权记录在上下文中，供最终访问检查结果返回。
 
-接下来，分别检查 `SeTakeOwnershipPrivilege`❷ 和 `SeRelabelPrivilege`❸。如果相应特权已启用，就从剩余访问掩码中移除 `WriteOwner`。最后，将更新后的访问掩码写回 `RemainingAccess`❹。
+接下来检查请求是否包含 `WRITE_OWNER`，以及令牌是否启用了 `SeTakeOwnershipPrivilege`❷。两项条件同时满足时，该特权便满足 `WRITE_OWNER` 请求，算法从 `RemainingAccess` 中移除该访问位。最后，将更新后的掩码写回上下文❸。
 
-这里需要区分访问掩码与最终执行的操作：`SeTakeOwnershipPrivilege` 可以在适用条件下满足取得对象所有权所需的 `WRITE_OWNER`；`SeRelabelPrivilege` 则用于修改对象的强制完整性标签。示例算法在访问检查内部都以 `WriteOwner` 位表示相关授权路径，但这不意味着两项特权可以互换，也不意味着启用 `SeRelabelPrivilege` 就能任意改变 Owner SID。真正执行设置操作的 API 仍会根据请求的安全信息类别及相应规则进行检查。
+这两项特权在访问检查中的处理阶段不同。`SeTakeOwnershipPrivilege` 在令牌特权检查阶段满足 `WRITE_OWNER` 请求，并从 `RemainingAccess` 中移除该位。`SeRelabelPrivilege` 在强制完整性检查（MIC）阶段发挥作用：MIC 将 `WRITE_OWNER` 加入允许访问掩码，使对象强制完整性标签的修改请求通过完整性级别检查。
+
+因此，`Get-NtGrantedAccess -Access WriteOwner` 展示的是普通 `WRITE_OWNER` 请求的访问检查结果；修改 Mandatory Label 则通过相应的安全描述符设置操作完成，该操作会按标签修改路径执行授权检查。
 
 下面通过真实访问检查验证这一函数。请以管理员身份运行代码清单 7-14。
 
@@ -4931,17 +4784,17 @@ Status               Granted Access Privileges
 
 *代码清单 7-14：测试令牌特权检查*
 
-首先，创建一个安全描述符，并确保它不会通过 DACL 向当前用户授予任何访问权限❶。然后启用 `SeTakeOwnershipPrivilege`❷，再请求检查 `WriteOwner` 权限，并使用 `PassResult` 参数显示完整的访问检查结果❸。结果表明访问检查成功，授予了 `WriteOwner`，同时记录了使用的特权为 `SeTakeOwnershipPrivilege`❹。
+首先创建一个所有者为 Null SID、DACL 为空的 Mutant 安全描述符❶。该 DACL 不会授予当前令牌访问权限。随后启用 `SeTakeOwnershipPrivilege`❷，并请求 `WriteOwner`，通过 `PassResult` 显示完整检查结果❸。结果为 `STATUS_SUCCESS`，授予访问掩码包含 `WriteOwner`，`Privileges` 列记录了本次使用的 `SeTakeOwnershipPrivilege`❹。
 
 为了确认这项权限确实来自特权检查，而不是其他访问控制规则，我们禁用 `SeTakeOwnershipPrivilege`❺，再次执行检查。这一次，访问检查返回 `STATUS_ACCESS_DENIED`，没有授予任何访问权限❻。
 
 ##### 所有者检查
 
-所有者检查的目的是确保资源所有者始终能够读取和修改该资源的安全描述符。即使 DACL 没有授予所有者其他访问权限，系统也会为所有者提供 `ReadControl` 和 `WriteDac` 权限。
+所有者检查为对象所有者提供两项默认访问权：`READ_CONTROL` 和 `WRITE_DAC`。前者允许读取对象的安全描述符中受其控制的安全信息，后者允许修改 DACL。即使 DACL 没有显式授予这两项权限，符合所有者检查条件的令牌仍可通过所有者规则获得它们。
 
-这样可以避免用户因为错误修改 DACL，而将自己永久锁在资源之外。如果用户意外删除了自己原本拥有的访问权限，仍然可以使用 `WriteDac` 修改 DACL，将访问权限恢复。
+这项机制使对象所有者能够管理对象的自主访问控制列表。即使所有者误删了 DACL 中原有的允许 ACE，仍可凭借 `WRITE_DAC` 修改 DACL，恢复所需的访问权限。
 
-该检查会将安全描述符中的所有者 SID 与令牌中所有已启用的组进行比较，而不只是检查令牌的用户 SID。如果找到匹配项，就会授予相应访问权限。第 7 章开头的代码清单 7-1 已经演示过这一行为。代码清单 7-15 展示了 `Resolve-TokenOwnerAccess` 的实现。
+所有者检查将安全描述符中的 Owner SID 与令牌中可用于允许匹配的启用 SID 进行比较。匹配范围包括用户 SID 和启用的组 SID，因此对象所有者既可以是用户，也可以是令牌中的某个启用组。代码清单 7-1 已经演示了这一行为；代码清单 7-15 给出 `Resolve-TokenOwnerAccess` 的实现。
 
 ~~~
 function Resolve-TokenOwnerAccess {
@@ -4955,7 +4808,7 @@ function Resolve-TokenOwnerAccess {
     }
 
   ❷ $sids = Select-NtSecurityDescriptorAce $sd
--KnownSid OwnerRights -First -AclType Dacl | Where-Object {!$_.IsInheritOnly}
+-KnownSid OwnerRights -First -AclType Dacl
     if ($sids.Count -gt 0) {
         return
     }
@@ -4970,7 +4823,11 @@ WriteDac
 
 首先，使用 `Test-NtTokenGroup` 检查安全描述符的所有者 SID 是否属于令牌中的已启用组❶。如果没有匹配项，就直接返回。如果找到匹配项，还需要检查 DACL 中是否存在包含 *OWNER RIGHTS* SID（S-1-3-4）的 ACE❷。
 
-如果当前对象的 DACL 中存在适用于当前对象的 *OWNER RIGHTS* ACE，系统就不会再自动授予默认的所有者权限，而是依赖 DACL 中实际适用的 ACE 来决定所有者可以执行哪些操作。仅用于继承、带有 `INHERIT_ONLY_ACE` 标志的 OWNER RIGHTS ACE，不会单独取消当前对象所有者的隐含权限。只有在所有者 SID 匹配、且 DACL 中不存在 *OWNER RIGHTS* ACE 时，函数才会从剩余访问掩码中移除 `ReadControl` 和 `WriteDac`❸。
+如果 DACL 中存在包含 *OWNER RIGHTS* SID（S-1-3-4）的 ACE，系统便以这些 ACE 中明确授予或拒绝的权限决定所有者的访问结果，不再自动添加默认的 `READ_CONTROL` 和 `WRITE_DAC`。只有所有者 SID 与令牌匹配，且 DACL 中不存在 *OWNER RIGHTS* ACE 时，函数才会从 `RemainingAccess` 中移除这两项访问位❸。
+
+这里描述的是 Windows 通用安全描述符访问检查中的所有者隐含权限：Owner SID 与令牌中的用户或启用组 SID 匹配时，默认隐含授予 `READ_CONTROL` 和 `WRITE_DAC`；DACL 中出现适用的 `OWNER RIGHTS`（S-1-3-4）ACE 后，这两项隐含权限改由该 ACE 的显式授权规则决定。`OWNER RIGHTS` 不会自动授予 `WRITE_OWNER`，也不会授予对象数据访问权。
+
+Active Directory 域服务在目录访问检查上还有协议定义的专用规则，不能把本章的通用 SRM 教学模型直接当成所有 LDAP 操作的完整授权模型。MS-ADTS 对目录对象的简单访问检查、目录安全描述符修改以及 Owner SID 合法性分别规定了额外行为。例如，AD DS 的 `BlockOwnerImplicitRights` 启发式可在特定计算机对象和请求者条件下阻止隐式 `WRITE_DAC`；修改 `nTSecurityDescriptor` 时，DACL、Owner/Group 与 SACL 字段分别具有独立授权要求。第3卷第11章将介绍这些目录服务专用规则。AD DS 的协议级简单访问检查还定义了目录对象 Owner SID 与请求者令牌匹配时的访问位处理；该目录服务算法与本章用于讲解通用 SRM 的简化所有者检查并非同一段实现。更重要的是，目录服务对 `nTSecurityDescriptor` 的 Owner、Group、DACL 和 SACL 字段另有操作级检查。因此，判断一次 LDAP 安全描述符修改是否成功，必须同时检查访问检查结果、LDAP Security Descriptor Flags、字段专属要求以及适用的目录保护条件，不能只根据通用 `SeAccessCheck` 的授予掩码下结论。
 
 代码清单 7-16 使用真实访问检查验证这一行为。
 
@@ -4992,15 +4849,18 @@ PS> Get-NtGrantedAccess $sd
 
 接下来，向 DACL 添加一条包含 *OWNER RIGHTS* SID 的 ACE❸。这会禁用系统默认授予所有者的权限，改为由 DACL 中的 ACE 决定所有者可以执行的操作。本例中 ACE 只授予 `ModifyState`，因此再次执行访问检查后，结果只包含 `ModifyState`，不再包含 `ReadControl` 或 `WriteDac`❹。
 
-至此，令牌访问检查结束。可以看到，在检查安全描述符的 DACL 之前，系统就可能根据令牌中的特权和资源所有者身份授予部分访问权限。这些机制主要用于确保用户能够管理自己创建的资源，以及允许管理员接管其他用户的文件。下面继续介绍最后一个检查阶段。
+至此，令牌访问检查阶段结束。特权检查和所有者检查都可能在遍历 DACL 之前满足部分访问请求：特权用于执行特定的安全管理操作，所有者规则则确保对象所有者能够管理对象的 DACL。剩余访问位随后交由自主访问检查阶段处理。
 
 #### 执行自主访问检查
 
-前面的示例已经介绍过 DACL 的基本作用。本节进一步说明系统如何依次处理 ACE，以及如何根据尚未授予的访问掩码决定何时继续或结束检查。代码清单 7-17 给出了本书用于说明原理的实现。
+前面已经介绍了 DACL 如何控制对象访问。本节进一步说明访问检查如何按 DACL 中的 ACE 顺序处理允许和拒绝条目，并通过 `RemainingAccess` 记录尚未满足的请求权限。代码清单 7-17 给出用于讲解这一过程的教学实现。
 
 ~~~
 function Get-DiscretionaryAccess {
-    param($Context)
+    param(
+        $Context,
+        [switch]$Restricted
+    )
 
     $token = $Context.Token
     $sd = $Context.SecurityDescriptor
@@ -5012,7 +4872,12 @@ function Get-DiscretionaryAccess {
 
   ❶ if (!(Test-NtSecurityDescriptor $sd -DaclPresent)
 -or (Test-NtSecurityDescriptor $sd -DaclNull)) {
-        $Context.RemainingAccess = Get-NtAccessMask 0
+        if ($token.AppContainer) {
+            # NULL DACL 不包含 ACE，无法明确授权包 SID 或能力 SID。
+            $Context.RemainingAccess = $Context.DesiredAccess
+        } else {
+            $Context.RemainingAccess = Get-NtAccessMask 0
+        }
         return
     }
 
@@ -5022,33 +4887,43 @@ function Get-DiscretionaryAccess {
       ❸ if ($ace.IsInheritOnly) {
             continue
         }
-      ❹ $sid = Get-AceSid $ace -Owner $owner
+      ❹ $sid = Get-AceSid $ace -Owner $owner -Principal $Context.Principal
         $continue_check = $true
         switch($ace.Type) {
             "Allowed" {
-              ❺ if (Test-NtTokenGroup -Token $token $sid) {
+              ❺ if (Test-NtTokenGroup -Token $token -Sid $sid -Restricted:$Restricted) {
                     $access = Revoke-NtAccessMask $access $ace.Mask
+                    if ($null -ne $Context.ObjectTypes) {
+                        Revoke-ObjectTypeTreeAccess $Context.ObjectTypes $ace.Mask
+                    }
                 }
             }
             "Denied" {
-              ❻ if (Test-NtTokenGroup -Token $token $sid -DenyOnly) {
+              ❻ if (Test-NtTokenGroup -Token $token -Sid $sid
+-DenyOnly -Restricted:$Restricted) {
                     if (Test-NtAccessMask $access $ace.Mask) {
                         $continue_check = $false
                     }
                 }
             }
             "AllowedCompound" {
-                $server_sid = Get-AceSid $ace -Owner $owner
-              ❼ if ((Test-NtTokenGroup -Token $token $sid)
--and (Test-NtTokenGroup -Sid $server_sid)) {
+                $server_sid = Get-AceSid $ace -Owner $owner -Principal $Context.Principal -Server
+              ❼ if ((Test-NtTokenGroup -Token $token -Sid $sid -Restricted:$Restricted)
+-and (Test-NtTokenGroup -Token $token -Sid $server_sid -Restricted:$Restricted)) {
                     $access = Revoke-NtAccessMask $access $ace.Mask
+                    if ($null -ne $Context.ObjectTypes) {
+                        Revoke-ObjectTypeTreeAccess $Context.ObjectTypes $ace.Mask
+                    }
                 }
             }
             "AllowedCallback" {
-              ❽ if ((Test-NtTokenGroup -Token $token $sid)
+              ❽ if ((Test-NtTokenGroup -Token $token -Sid $sid -Restricted:$Restricted)
 -and (Test-NtAceCondition $ace -Token $token
 -ResourceAttributes $resource_attrs)) {
                     $access = Revoke-NtAccessMask $access $ace.Mask
+                    if ($null -ne $Context.ObjectTypes) {
+                        Revoke-ObjectTypeTreeAccess $Context.ObjectTypes $ace.Mask
+                    }
                 }
             }
         }
@@ -5064,20 +4939,25 @@ function Get-DiscretionaryAccess {
 
 *代码清单 7-17：自主访问检查算法*
 
-首先，检查安全描述符中是否存在 DACL，以及该 DACL 是否为 NULL ACL❶。如果安全描述符没有 DACL，或者 DACL 是 NULL ACL，就没有需要执行的自主访问控制策略。此时，函数会将剩余访问掩码清零并返回，表示 DACL 不再限制访问；此前的强制访问检查仍然有效。
+首先检查安全描述符是否包含 DACL，以及该 DACL 是否为 NULL DACL❶。两者的访问语义相同：对象没有自主访问控制列表限制，DACL 阶段不会拒绝请求。对于普通令牌，函数将 `RemainingAccess` 清零，表示本阶段已满足全部剩余请求；此前的强制访问检查和令牌访问检查仍然有效。AppContainer 还需要通过独立的包身份或能力身份检查，因此本例会保留原始请求掩码，要求应用容器身份另行获得授权。
 
-确认存在需要检查的 DACL 后，开始依次遍历其中的 ACE❷。如果某个 ACE 设置了 `InheritOnly`，它只用于向子对象传播，不参与当前对象的访问检查，因此直接跳过❸。
+对于存在且非 NULL 的 DACL，系统按照 ACE 在列表中的实际顺序逐项检查❷。带有 `INHERIT_ONLY_ACE` 标志的 ACE 只用于继承到子对象，不参与当前对象的访问判定，因此跳过该条目❸。
 
-接下来，调用辅助函数 `Get-AceSid`，将 ACE 中的 SID 转换为实际需要比较的 SID❹。该函数会处理特殊的 *OWNER RIGHTS* SID：如果 ACE 中使用了该 SID，就将它映射为当前安全描述符的所有者 SID。代码清单 7-18 展示了这一辅助函数。
+随后取得 ACE 中用于身份匹配的 SID❹。`Get-AceSid` 会处理两类需要替换的特殊 SID：将 *OWNER RIGHTS*（S-1-3-4）映射为安全描述符的 Owner SID；当访问检查接口提供 `Principal` 时，将 *SELF*（S-1-5-10）替换为该主体 SID。这样，普通 ACE、对象 ACE 以及复合 ACE 都能使用相同的主体解析规则。代码清单 7-18 展示基础替换逻辑，代码清单 7-25 再扩展对 Principal 的支持。
 
 ~~~
 function Get-AceSid {
     param(
         $Ace,
-        $Owner
+        $Owner,
+        [switch]$Server
     )
 
     $sid = $Ace.Sid
+    if ($Server) {
+        $sid = $Ace.ServerSid
+    }
+
     if (Compare-NtSid $sid -KnownSid OwnerRights) {
         $sid = $Owner.Sid
     }
@@ -5090,29 +4970,35 @@ function Get-AceSid {
 
 取得 SID 后，算法根据 ACE 类型执行不同的处理。
 
-需要先说明：下面的 `Get-DiscretionaryAccess` 是为了帮助理解访问掩码如何按 ACE 顺序变化而编写的简化模型，不是 Windows 全部访问检查规则的逐行复刻。它没有覆盖所有对象 ACE、对象回调 ACE、拒绝回调 ACE、资源管理器特定规则以及每一种令牌限制组合。分析真实对象时，仍应结合对象类型、ACE 类型、令牌属性和相应 API 的实际行为。
+对于允许 ACE，算法检查 ACE SID 是否与令牌中可用于允许匹配的身份相符。匹配成功后，从 `RemainingAccess` 中移除该 ACE 掩码所覆盖的请求位❺。DACL 按顺序处理，因此后续 ACE 只处理尚未满足的访问位；已经由前面的允许 ACE 满足的请求位，不再参与后续拒绝匹配。
 
-对于允许 ACE，算法检查其 SID 是否与令牌中能够用于允许检查的安全身份匹配。如果匹配，就从 `RemainingAccess` 中清除已由该 ACE 满足的权限位❺。这表示该 ACE 满足了相应的请求权限，而不是修改对象本身的 DACL。
+对于拒绝 ACE，算法检查令牌中可参与拒绝匹配的 SID，包括启用 SID 和标记为 `Deny Only` 的 SID❻。进入限制 SID 检查轮次时，`Restricted` 参数将匹配范围切换为 Restricting SID 列表，并继续按拒绝匹配规则处理其中的 SID。若拒绝 ACE 的掩码与 `RemainingAccess` 中尚未满足的请求位相交，该请求即被拒绝。已由前序允许 ACE 满足的访问位已从剩余掩码移除，不会再被后续拒绝 ACE 拒绝。
 
-对于拒绝 ACE，除了普通启用身份，还要考虑标记为仅拒绝（Deny Only）的 SID，因此示例使用 `DenyOnly` 参数❻。若匹配的拒绝 ACE 覆盖仍未满足的请求权限，检查可以立即失败。已经由先前处理的允许 ACE 满足的权限位，不再出现在当前剩余掩码中。
+接下来是允许复合（AllowedCompound）ACE。此类 ACE 分别保存客户端 SID（`Sid`）和服务器 SID（`ServerSid`）。算法通过 `Get-AceSid` 分别处理这两个 SID：若 SID 为 *OWNER RIGHTS*，则替换为安全描述符的所有者 SID；随后使用当前检查轮次对应的身份集合检查客户端和服务器两个 SID❼。只有两个 SID 都匹配，ACE 才能授予相应访问权限。授予结果还要同步更新对象类型树，使后续对象拒绝 ACE 使用一致的节点状态。
 
-接下来是允许复合（AllowedCompound）ACE。它还包含一个服务器 SID。算法会同时检查普通 SID 和服务器 SID 是否满足条件❼。两个 SID 都必须与相应的安全主体匹配，ACE 才能授予访问权限。如果使用了 *OWNER RIGHTS* SID，服务器 SID 也会映射到所有者 SID。
+最后，算法处理允许回调（AllowedCallback）ACE。除检查 SID 是否匹配外，还调用 `Test-NtAceCondition` 对 ACE 中的条件表达式求值❽。只有 SID 匹配且条件表达式成立时，才从剩余访问掩码中移除该 ACE 的访问掩码。求值时还要传入安全描述符中的资源属性，以供表达式引用；后面的中央访问策略部分会进一步介绍资源属性。
 
-最后，算法处理允许回调（AllowedCallback）ACE。除了检查 SID 是否匹配，还会调用 `Test-NtAceCondition`，判断 ACE 中的条件表达式是否满足❽。若条件表达式返回 `True`，就从剩余访问掩码中移除该 ACE 的访问掩码。这里还需要从安全描述符中传入资源属性；本章稍后的“中央访问策略”一节会进一步介绍这些属性。
+本示例实现了普通允许/拒绝 ACE、允许复合 ACE 和允许回调 ACE，未实现拒绝回调 ACE及对象类型 ACE。需要区分 ACE 的数据格式与访问检查接口的处理能力：Windows 定义了允许和拒绝两类条件 ACE；用户模式的 `AuthzAccessCheck` 可在授权上下文中处理条件 ACE，并根据调用方提供的回调信息评估条件。本节代码只展示部分 ACE 类型的处理逻辑，不等同于内核访问检查或 Authz 的完整实现。
 
-需要注意，这段教学代码只实现了普通允许/拒绝 ACE、复合允许 ACE 和允许回调 ACE 的部分处理逻辑，没有实现拒绝回调 ACE（`ACCESS_DENIED_CALLBACK_ACE`）、对象回调 ACE 等所有 ACE 类型。因此，不能根据这段 PowerShell 函数推断 Windows 内核不支持拒绝回调 ACE。
+条件表达式的求值结果也不只有真和假：
 
-条件 ACE 的表达式求值结果决定 ACE 是否适用于本次访问检查：结果为 `TRUE` 时，允许回调 ACE 可以授予其掩码中的权限，拒绝回调 ACE 则拒绝相应权限；结果为 `FALSE` 时，该条件 ACE 不适用于本次检查。结果为 `UNKNOWN` 时，允许与拒绝条件 ACE 的处理规则并不相同，拒绝条件 ACE 会按协议定义的保守规则处理。用户模式 `AuthzAccessCheck` 还支持应用程序注册回调函数，对 callback ACE 进行应用程序定义的判断；这与 Windows 内核对条件 ACE 的处理不是同一层接口。
+| 求值结果 | 允许回调 ACE（Allowed Callback） | 拒绝回调 ACE（Denied Callback） |
+| --- | --- | --- |
+| `TRUE` | ACE 适用，授予其掩码中的权限 | ACE 适用，拒绝其掩码中的权限 |
+| `FALSE` | ACE 不适用，不授予权限 | ACE 不适用，不拒绝权限 |
+| `UNKNOWN` | 不通过该 ACE 授予权限 | 按条件 ACE 规则拒绝其掩码中的权限 |
 
-每次处理 ACE 后，检查是否仍存在未满足的请求权限❾。对于本例这种显式请求访问权的检查，如果剩余掩码已经清零，即可结束遍历。这正是 ACE 顺序会影响检查结果的原因。规范顺序需要同时考虑显式 ACE 与继承 ACE 等因素，而不是无条件将所有拒绝 ACE 移到最前面。
+因此，条件 ACE 的 `UNKNOWN` 不能简单当成 `FALSE`：对允许 ACE 来说，两者都不会产生授权；对拒绝 ACE 来说，`UNKNOWN` 则会按保守规则拒绝相应权限。实际实现还必须正确处理令牌声明、资源属性、表达式求值上下文及 ACE 类型。
 
-最后，将未满足的访问权限写回上下文中的 `RemainingAccess`❿。若仍存在必须由 DACL 授予的权限位，DACL 阶段就不能满足请求；顶层访问检查会据此拒绝普通的显式权限请求。空 DACL 本身不会通过 ACE 授予任何权限，但此前由所有者规则或适用特权满足的权限仍应根据相应检查结果处理。因此，不能将空 DACL 简化为对所有主体、所有访问请求一律拒绝。反过来，NULL DACL 或未指定 DACL 不会在 DACL 阶段限制访问，但此前的强制检查仍然有效。
+参考：[Conditional ACEs](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/10dc22eb-788d-4343-b556-0b6969fe58ca)、[Conditional ACE Applicability](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/a7a7c600-5a5f-4391-b6fe-d073ce8e8a77)。
+
+每处理完一条 ACE，算法都会检查是否还存在未满足的请求权限❾。对于显式请求访问权的检查，当 `RemainingAccess` 清零时，所有请求位均已得到处理，可以结束遍历；若仍有访问位，则继续检查后续 ACE。由于允许 ACE 会减少剩余掩码，拒绝 ACE 只针对尚未满足的请求位生效，因此 ACE 顺序会直接影响访问检查结果。DACL 的规范排序还需考虑显式与继承 ACE 的顺序规则，不能简单地将所有拒绝 ACE 一律移到最前面。
+
+遍历结束后，将尚未满足的访问位写回上下文中的 `RemainingAccess`❿。若该掩码仍包含请求权限，表示 DACL 未能满足完整请求，访问检查返回拒绝。空 DACL 与 NULL DACL 不同：空 DACL 不包含任何 ACE，因此不会通过 DACL 授予访问；但在进入 DACL 阶段前，已由适用特权或所有者规则满足的访问位仍然有效。
 
 ![DACL 检查中的 Remaining Access](./image/diagrams/dacl-access-check.svg)
 
 *补充示意图：普通显式权限请求的简化示意；前置强制检查、所有者与特权处理、对象 ACE、MAXIMUM_ALLOWED 等情况需结合正文。*
-
-扩展阅读：[Conditional ACE Applicability](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/a7a7c600-5a5f-4391-b6fe-d073ce8e8a77)、[Conditional ACEs](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/10dc22eb-788d-4343-b556-0b6969fe58ca)、[ACCESS_DENIED_CALLBACK_ACE](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-access_denied_callback_ace)、[Checking Access with Authz API](https://learn.microsoft.com/en-us/windows/win32/secauthz/checking-access-with-authz-api)。
 
 至此，访问检查过程中的三个主要阶段都已介绍完毕。不过，访问检查还有其他应用场景。下一节将讨论它如何支持 Windows 沙箱机制。
 
@@ -5121,9 +5007,24 @@ function Get-AceSid {
 
 第 4 章介绍了受限令牌和 LowBox 令牌。这两类令牌通过额外的身份及权限检查限制进程的资源访问能力。下面先讨论受限令牌，再介绍 LowBox 令牌。
 
+理解受限令牌时，先区分删除特权、改变现有 SID 的属性，以及添加限制 SID。这里尤其容易混淆两个“禁用”：普通组的启用标志被清除、且没有设为仅拒绝时，访问检查忽略该 SID；[CreateRestrictedToken 的 `SidsToDisable`](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-createrestrictedtoken) 则会把指定 SID 标为仅拒绝，使它仍能匹配拒绝 ACE，但不能匹配允许 ACE。两种状态的区别见 [访问令牌中的 SID 属性](https://learn.microsoft.com/en-us/windows/win32/secauthz/sid-attributes-in-an-access-token)。限制 SID 属于另一份列表，系统会用它执行额外检查。
+
+| 令牌处理方式 | 对令牌的影响 | 访问检查中的作用 |
+| --- | --- | --- |
+| 删除特权 | 移除指定特权 | 不能再依赖该特权满足特殊访问要求 |
+| 普通组 SID 未启用，且不是仅拒绝 | 保留 SID，但不设 `SE_GROUP_ENABLED` 或 `SE_GROUP_USE_FOR_DENY_ONLY` | 访问检查忽略此 SID |
+| 仅拒绝 SID（Deny-only SID） | 保留 SID，并设 `SE_GROUP_USE_FOR_DENY_ONLY` | 可匹配拒绝 ACE，不能匹配允许 ACE |
+| Restricting SID | 加入独立限制 SID 列表 | 在普通检查之外再检查一次；两次都必须满足 |
+
+限制 SID 检查不是把两轮结果相加，也不是“只要其中一轮允许即可”。普通身份检查回答“这个用户及其组是否有权访问”，限制 SID 检查回答“这个受限执行上下文是否也被资源明确允许”。只有两道门都通过，访问才会成功。
+
+![受限令牌的双重访问检查](./image/diagrams/restricted-token.svg)
+
+*补充示意图：普通 SID 检查与 Restricting SID 检查是并列且必须同时通过的授权条件。*
+
 #### 受限令牌
 
-受限令牌在普通身份检查之外引入限制 SID 列表，并在适用情况下增加一轮自主访问检查。所有者隐含权限的处理也需要考虑令牌受到的限制。代码清单 7-19 对 `Resolve-TokenOwnerAccess` 中的所有者 SID 检查进行了相应调整。
+受限令牌除了使用普通用户和组 SID 执行访问检查，还会根据 Restricting SID 列表进行额外检查。只有普通身份检查和限制 SID 检查都满足请求，访问才会成功。所有者隐含权限也不能绕过这一限制，必须同时符合受限令牌的身份约束。代码清单 7-19 对 `Resolve-TokenOwnerAccess` 中的所有者 SID 检查进行了相应调整。
 
 
 
@@ -5140,18 +5041,18 @@ if ($token.Restricted -and
 ```
 
 
-*代码清单 7-19：针对受限令牌修改的Get-TokenOwner访问检查*
+*代码清单 7-19：针对受限令牌调整的 Resolve-TokenOwnerAccess 检查*
 
-示例首先执行原有的所有者身份检查❶。如果令牌不满足所有者匹配条件，就不会根据所有者身份授予 `ReadControl` 或 `WriteDac`。随后对受限令牌执行额外检查❷：在本例的实现中，所有者 SID 还必须满足限制 SID 列表的匹配条件，才能获得相应的隐含权限。
+首先，检查令牌的普通身份是否与安全描述符中的 Owner SID 匹配❶。若不匹配，便不能通过所有者规则获得 `ReadControl` 或 `WriteDac`。对于受限令牌，还要检查该 Owner SID 是否同时满足 Restricting SID 列表的条件❷。只有两项检查都通过，所有者身份才能带来相应的隐含访问权。
 
-自主访问检查也采用两阶段的处理方式。为了复用原有算法，本例为 `Get-DiscretionaryAccess` 增加布尔型 `Restricted` 开关，并将该参数传递给 `Test-NtTokenGroup`，使同一套 ACE 处理逻辑能够针对普通身份或限制 SID 列表执行检查。代码清单 7-20 演示了允许 ACE 的处理。
+自主访问检查也采用两阶段的处理方式。为了复用原有算法，本例为 `Get-DiscretionaryAccess` 增加布尔型 `Restricted` 开关，并将该参数传递给 `Test-NtTokenGroup`。普通身份检查使用令牌的常规启用 SID；限制 SID 检查则通过 `-Restricted` 将匹配范围切换到 Restricting SID 列表。允许 ACE 和拒绝 ACE 都必须使用同一轮对应的身份集合。代码清单 7-20 展示允许 ACE 的处理方式。
 
 
 
 
 ```
 "Allowed" {
-    if (Test-NtTokenGroup -Token $token $sid -Restricted:$Restricted) {
+    if (Test-NtTokenGroup -Token $token -Sid $sid -Restricted:$Restricted) {
         $access = Revoke-NtAccessMask $access $ace.Mask
     }
 }
@@ -5160,7 +5061,7 @@ if ($token.Restricted -and
 
 *代码清单 7-20：针对受限令牌修改的允许ACE类型*
 
-代码清单 7-20 将 `Restricted` 参数传入 SID 匹配函数。接下来修改代码清单 7-2 中的 `Get-PSGrantedAccess`，使其在普通自主访问检查通过且满足限制条件时执行第二轮检查（见代码清单 7-21）。
+代码清单 7-20 展示了限制 SID 如何参与允许 ACE 的匹配。完成普通身份检查后，如果令牌包含限制 SID，还必须针对这组 SID 再执行一轮检查。代码清单 7-21 将这一过程接入前面的教学访问检查流程。
 
 
 
@@ -5186,73 +5087,120 @@ return Get-AccessResult STATUS_ACCESS_DENIED
 ```
 
 
-*代码清单 7-21：修改后的Get-PSGrantedAccess函数以考虑受限令牌*
+*代码清单 7-21：在访问检查中加入受限令牌的第二轮检查*
 
 首先保存 `RemainingAccess` 的初始值❶，因为第一次自主访问检查会修改该掩码。随后执行普通身份的检查，并记录结果❷。如果第一次检查成功且令牌包含适用的限制 SID，则需要考虑第二次检查❸。对于写受限令牌，还应根据通用权限映射确定待检查的权限是否属于写访问❹。本例特别指出，所有者隐含权限的处理与此处对剩余掩码的判断是不同的阶段。
 
-在需要执行第二轮检查时，将剩余掩码恢复到保存的初始状态，并使用 `Restricted` 参数针对限制 SID 列表检查❺。只有适用的两轮检查均成功，才按照该示例返回访问成功❻。
+在需要执行第二轮检查时，将 `RemainingAccess` 恢复到普通身份检查开始前保存的请求掩码，并使用 `Restricted` 参数针对 Restricting SID 列表检查❺。只有两轮检查均满足请求，示例才返回访问成功❻。对于同时使用 LowBox 的令牌，代码清单 7-22 还分别维护普通身份访问掩码 `$access` 与应用容器身份访问掩码 `$ac_access`。普通身份轮和限制 SID 轮必须使用各自初始化的状态：第二轮开始时，`$access` 恢复为本轮待检查的请求掩码，`$ac_access` 置零，且对象类型树（若使用）也必须从本轮请求重新初始化。这样可避免第一轮已处理的节点状态影响第二轮 Restricting SID 的授权结果。
 
-限制 SID 检查同样需要处理允许 ACE 和拒绝 ACE。即使某个 SID 不在普通组列表中，只要它在限制 SID 列表中并与适用的拒绝 ACE 匹配，也可能导致第二轮检查失败。
+第二轮检查并不只是寻找能够授予权限的允许 ACE，也要处理适用的拒绝 ACE。某个 SID 即使不属于令牌的普通用户或组身份，只要它出现在 Restricting SID 列表中，并匹配到拒绝 ACE，仍可能使这轮检查失败。
 
-![受限令牌的双重访问检查](./image/diagrams/restricted-token.svg)
 
-*补充示意图：适用于存在限制 SID 且需要进行第二轮检查的情形；Write-restricted Token 仅在适用写访问时执行额外限制。*
+##### Write-restricted Token：将限制 SID 检查应用于写访问
+
+`WRITE_RESTRICTED` 是创建受限令牌时可指定的标志。普通受限令牌对访问请求执行两轮检查：第一轮使用令牌中的普通启用 SID，第二轮使用 Restricting SID 列表。Write-restricted Token 保留第一轮普通身份检查；只有请求包含对象类型映射后的写访问权时，才启动第二轮 Restricting SID 检查。这样，读取请求仍由普通身份检查决定，而包含写访问权的请求还必须满足限制 SID 的授权条件。
+
+| 请求类型 | 普通身份检查 | Restricting SID 检查（Write-restricted） |
+| --- | --- | --- |
+| 纯读取 | 必须通过 | 不因该标志额外要求限制 SID 授权 |
+| 纯写入 | 必须通过 | 必须通过 |
+| 读写混合 | 必须通过 | 请求包含写访问权，因此会启动限制 SID 检查；是否授予整个请求，仍取决于该访问检查的完整判定结果 |
+
+判断请求是否包含写访问权，必须先按对象类型的 Generic Mapping 将通用权限转换为具体访问位，再检查映射后的掩码。以文件对象为例，`FILE_WRITE_DATA`、`FILE_APPEND_DATA` 和 `FILE_WRITE_ATTRIBUTES` 都属于写入相关权限；`SYNCHRONIZE` 表示等待对象的权限，本身不属于写访问权。`GENERIC_READ` 与 `GENERIC_WRITE` 的映射都可能包含 `SYNCHRONIZE`，因此不能仅凭该位判断请求属于写访问。读写混合请求只要包含写入相关访问位，就会启动 Restricting SID 检查。 `Test-NtAccessMask -WriteRestricted` 并不是简单检查请求中是否出现 `GENERIC_WRITE` 位；它结合标准访问映射和对象类型的 Generic Mapping，排除同时属于读取或执行映射的访问位，再判断剩余掩码是否包含写专用访问权。代码清单 7-21 使用的是进入自主访问检查前保存的 `$RemainingAccess`，因此已经由特权或所有者规则满足的访问位不会再次参与触发判断。触发后，该示例将保存的整个待检查掩码交给 Restricting SID 轮次，而不是把读写混合请求拆成两个独立掩码。
+
+![Write-restricted Token 的访问范围](./image/diagrams/write-restricted-token.svg)
+
+*补充示意图：Write-restricted 的限制 SID 检查聚焦写访问；普通身份检查始终保留。*
 
 #### LowBox 令牌
 
-LowBox 令牌的访问检查与受限令牌存在相似之处，但使用的是应用容器身份及能力 SID。对于受 DACL 保护的资源，通常既要满足普通用户及组 SID 的授权条件，也要满足应用容器相关身份的授权条件，最终允许的权限受到两者的共同限制。原书还指出 LowBox 检查具有以下特点：
+理解 LowBox 的授权过程，首先要区分 Package SID 和 Capability SID。**Package SID 标识具体的应用包**，使资源可以只向某个应用容器开放；**Capability SID 表示应用容器获准使用的能力**，使资源可以按能力类别授权，而不必向所有应用包开放。它们与传统用户和组 SID 一起参与访问检查，但代表的是不同维度的身份信息。
+
+| 身份 | 回答的问题 | DACL 中的授权含义 |
+| --- | --- | --- |
+| 用户 / 组 SID | 谁在运行应用？ | 决定用户上下文原本能获得哪些权限 |
+| Package SID | 哪个应用包在运行？ | 可只向特定应用包开放资源 |
+| Capability SID | 应用获准使用哪类能力？ | 可按能力授予访问，不必向整个应用包开放 |
+| ALL APPLICATION PACKAGES | 是否允许一般应用包主体？ | 向符合条件的应用容器主体提供较广范围的包身份授权 |
+
+对于受 DACL 保护的资源，AppContainer 必须同时通过两组身份检查。系统分别计算传统用户/组 SID 和应用容器身份能够获得的访问权限，再取两者的交集。例如，用户身份获得完全访问，但 Package SID 只获得读取权限，最终结果仍然只有读取权限；反过来，即使 Package SID 获得完全访问，只要用户/组身份只获准读取，最终也只能读取。
+
+![LowBox 的用户身份与应用容器身份交集](./image/diagrams/lowbox-dual-identity.svg)
+
+*补充示意图：应用容器访问权限是传统用户/组授权与 AppContainer 身份授权的交集，而不是两组 ACE 的权限求和。*
+
+Package SID 与 Capability SID 的授权范围也不同。向某个 Package SID 授权，是将资源开放给指定应用包；向 Capability SID 授权，则是将资源开放给具备相应能力的应用容器。
+
+LowBox 令牌除了包含传统用户和组 SID，还包含 Package SID，并可能包含一个或多个 Capability SID。因此，访问受 DACL 保护的资源时，系统不仅要判断用户身份是否获准，还要判断应用容器身份是否获准。两组检查都通过的访问位，才会保留在 DACL 阶段的结果中。主要规则如下：
 
 - 除了能力 SID，还考虑应用容器的包 SID。
-- 能力 SID 需要具有相应的启用属性，才能作为有效能力参与检查。
-- 本节所示的额外能力授权检查针对允许 ACE；普通身份检查仍需处理适用的拒绝 ACE。
-- NULL DACL 不应被理解为必然绕过应用容器的其他限制。
+- 只有处于启用状态的 Capability SID 才能作为有效能力参与授权检查。
+- 应用容器身份通过适用的允许 ACE 获得权限；普通用户/组身份检查仍须按照 DACL 顺序处理允许和拒绝 ACE。
+- 普通令牌遇到 NULL DACL 时，不受 DACL 限制。AppContainer 则还必须通过应用容器身份检查；NULL DACL 没有 ACE 可供 Package SID 或 Capability SID 匹配，因此不能据此获得应用容器身份授权。
 
 包 SID 检查还涉及以下两个特殊的应用程序包组 SID：
 
 - *ALL APPLICATION PACKAGES*（所有应用程序包，S-1-15-2-1）
 - *ALL RESTRICTED APPLICATION PACKAGES*（所有受限应用程序包，S-1-15-2-2）
 
-`WIN://NOALLAPPPKG` 安全属性可用于进一步限制应用容器的访问。如果该属性的值为 1，应用容器不能仅依赖 ALL APPLICATION PACKAGES 的通用授权访问资源。Microsoft 将这种隔离级别更高的应用容器称为较低特权应用容器（Less Privileged AppContainer，LPAC）。对于具体资源，仍需检查其 DACL、包 SID、能力 SID 和适用的其他访问控制条件。
+`WIN://NOALLAPPPKG` 安全属性控制 LowBox 令牌对两个特殊应用程序包 SID 的匹配方式。属性不存在或值为 0 时，令牌的包身份可以匹配 `ALL APPLICATION PACKAGES`（S-1-15-2-1）和 `ALL RESTRICTED APPLICATION PACKAGES`（S-1-15-2-2）。属性值为 1 时，令牌不再匹配 `ALL APPLICATION PACKAGES`，而使用 `ALL RESTRICTED APPLICATION PACKAGES` 进行相应匹配。该属性因此构成普通 AppContainer 与 LPAC 默认包身份授权范围的重要区别。具体资源能否访问，仍由目标 DACL 中适用的包 SID、能力 SID 及其他访问控制条件共同决定。
 
-直接设置令牌安全属性涉及相应的特权要求。Windows 的进程创建机制提供了用于配置 LPAC 的选项。代码清单 7-22 展示了本书访问检查模型中允许 ACE 的 LowBox 处理方式，并标明了应将该处理逻辑加入代码清单 7-17 的位置。
+设置该令牌安全属性需要 `SeTcbPrivilege`。Windows 提供的进程创建接口可以在创建进程时将 `WIN://NOALLAPPPKG` 属性加入令牌，因此该属性由具备相应权限的创建方控制，而不是由应用程序单独修改清单即可决定。代码清单 7-22 展示了本书访问检查模型中允许 ACE 的 LowBox 处理方式，并标明了应将该处理逻辑加入代码清单 7-17 的位置。为使这些补丁片段能够与前面的函数衔接，需要在代码清单 7-2 的上下文中保存原始 `DesiredAccess`，并将 `Get-DiscretionaryAccess` 的参数扩展为 `$Context` 与可选的 `[switch]$Restricted`。后者用于区分普通身份检查和 Restricting SID 检查；前者用于初始化独立的 AppContainer 剩余访问掩码。
 
 
 
 
 ```
-## Add to start of Get-DiscretionaryAccess.
-$ac_access = $context.DesiredAccess
-if (!$token.AppContainer) {
+## 在 Get-DiscretionaryAccess 中初始化 $access 后加入以下代码。
+$ac_access = $Context.DesiredAccess
+if (!$token.AppContainer -or $Restricted) {
     $ac_access = Get-NtAccessMask 0
 }
+$effective_access = $access -bor $ac_access
 
-## Replace the Allowed case in the ACE switch statement.
+## 将 ACE switch 语句中的 Allowed 分支替换为以下代码。
 "Allowed" {
-    if (Test-NtTokenGroup -Token $token $sid -Restricted:$Restricted) {
+    if (Test-NtTokenGroup -Token $token -Sid $sid -Restricted:$Restricted) {
       ❶ $access = Revoke-NtAccessMask $access $ace.Mask
     } else {
       ❷ if ($Restricted) {
             break
         }
 
-      ❸ if (Test-NtTokenGroup -Token $token $sid -Capability) {
+      ❸ if (Test-NtTokenGroup -Token $token -Sid $sid -Capability) {
           ❹ $ac_access = Revoke-NtAccessMask $ac_access $ace.Mask
         }
     }
 }
 
-## Add at end of ACE loop.
-❺ $effective_access = $access -bor $ac_access
+## 在 ACE 循环末尾加入以下代码。
+$effective_access = $access -bor $ac_access
+
+## 将代码清单 7-17 中 ACE 循环的结束条件替换为以下代码。
+if (!$continue_check -or (Test-NtAccessMask $effective_access -Empty)) {
+    break
+}
+
+## 将 ACE 循环结束后的最终赋值语句替换为以下代码。
+$Context.RemainingAccess = $effective_access
 ```
 
 
-*代码清单 7-22：针对允许ACE的lowbox访问检查实现*
+*代码清单 7-22：在自主访问检查中加入 LowBox 身份授权*
 
-第一个测试验证SID是否在令牌的组列表中。如果在组列表中找到该SID，则从剩余的访问检查中移除该掩码❶。如果组测试失败，我们检查它是否为包或能力SID。我们必须确保不会在受限SID模式下进行检查❷，因为该模式不定义lowbox检查。
+首先，使用 `Test-NtTokenGroup` 按当前轮次的身份集合检查 ACE SID。若普通身份或 Restricting SID 匹配，就从 `$access` 中移除该 ACE 已满足的访问位❶；如果普通身份未匹配，则在第一轮检查中继续判断 ACE SID 是否属于应用容器的包身份或能力身份❷。第二轮只针对 Restricting SID 列表执行检查，不再执行 LowBox 身份匹配，因此 `$Restricted` 为真时会跳过能力身份分支。
 
-我们对能力SID的检查包括包SID和*ALL APPLICATION PACKAGES* SID❸。如果找到匹配项，我们从剩余的访问中移除该掩码❹。然而，我们需要为普通SID和AppContainer SID维护单独的剩余访问值。因此，我们创建两个变量：`$access`和`$ac_access`。我们将`$ac_access`变量初始化为原始DesiredAccess的值，而不是当前剩余的访问值，因为除非SID同时匹配允许的包或能力SID ACE，否则我们不会授予所有者权限（如WriteDac）。我们还修改了循环的退出条件，以同时考虑两个剩余访问值❺；两者都必须为空才能退出。
+接下来，算法通过 `Test-NtTokenGroup -Capability` 检查包 SID、适用的通用应用程序包 SID以及令牌中的 Capability SID❸。匹配成功后，从应用容器身份的剩余访问掩码 `$ac_access` 中移除相应权限位❹。普通用户/组身份与应用容器身份必须分别维护剩余访问掩码：`$access` 记录普通身份（或第二轮中的 Restricting SID）尚未满足的请求，`$ac_access` 记录应用容器身份尚未满足的请求。`$ac_access` 以原始 `DesiredAccess` 初始化，只在 AppContainer 的第一轮普通身份检查中参与计算；第二轮 Restricting SID 检查以及普通令牌检查均将其置零。这样，普通身份一侧通过所有者隐含权限获得的权限，也必须同时得到应用容器身份一侧的 DACL 授权，才能进入最终结果。
 
-接下来，我们将添加一些额外的检查，以更好地将AppContainer进程与现有的低完整性级别沙箱（如Internet Explorer的保护模式）隔离。我们实施的第一个更改影响强制访问检查。如果对lowbox令牌的检查失败，我们再次检查安全描述符的完整性级别。如果完整性级别低于或等于Medium，我们假定检查成功。尽管lowbox令牌具有Low完整性级别（如第4章所示），这通常会阻止对资源的写入访问，但此行为允许更特权的应用程序授予lowbox令牌对资源的访问权限，同时阻止低完整性级别沙箱。
+本清单没有实现 LowBox 双身份检查与 `ObjectTypeList` 的联合计算，因此不能让普通身份和应用容器身份共用同一棵对象类型树。若要支持对象类型检查，必须分别维护两侧每个节点的剩余访问掩码，并在节点级合并两侧结果后再处理对象 ACE。本清单明确限定为未传入 `$Context.ObjectTypes` 的 LowBox 请求；后面的对象类型树示例不代表这一组合场景。
+
+需要注意，这段代码演示的是 DACL 中包身份和能力身份的授权计算。网络、设备等能力还受相应系统隔离组件和资源访问接口控制；具体能力能否使用，应结合对应的系统策略和资源访问路径判断。
+
+每次处理 ACE 后，都应计算 `$effective_access = $access -bor $ac_access`，并以此作为本轮的剩余访问掩码。进入 ACE 循环前也要先计算一次初始值，确保空 DACL 时结果仍然有效。循环的提前结束条件必须检查 `$effective_access` 是否为空❺；函数结束时，再将该掩码写回 `$Context.RemainingAccess`。这里使用按位 OR，是因为只要普通身份或应用容器身份中的任意一侧仍有请求位未满足，该访问位就尚未通过完整授权。
+
+**NULL DACL 与空 DACL 的处理需要区分普通令牌和 AppContainer。** 对普通令牌，NULL DACL 表示 DACL 不限制访问；空 DACL 则不包含任何允许 ACE，无法通过 DACL 授予访问。AppContainer 还必须通过包 SID 或能力 SID 的独立授权检查。NULL DACL 没有 ACE 可供应用容器身份匹配，空 DACL 同样没有允许 ACE，因此两种情况下都无法满足 AppContainer 的身份授权要求。教学实现会保留原始请求掩码，使该阶段返回拒绝。
+
+除了包身份和能力身份检查外，LowBox 还具有专门的完整性级别处理规则。这些规则使 AppContainer 与传统的低完整性级别沙箱（例如早期 Internet Explorer 的保护模式）有所区别。普通 Low IL 令牌通常会受到 MIC 的 `NoWriteUp` 限制；而对 LowBox 令牌，系统还会结合目标对象的完整性级别及应用容器身份授权判断访问结果。因此，不能仅凭 LowBox 令牌具有 Low 完整性级别，就断定它对所有 Medium 完整性对象都只能读取。
 
 代码清单 7-23演示了此行为。
 
@@ -5282,9 +5230,13 @@ PS> Use-NtObject($token = Get-NtToken -LowBox -PackageSid $sid) {
 
 *代码清单 7-23：针对lowbox令牌的强制访问检查行为*
 
-我们首先构建一个安全描述符，为*Everyone*和*ALL APPLICATION PACKAGES*组授予GenericAll访问权限❶。我们还设置了显式的Medium完整性级别❷，尽管这不是必需的，因为Medium是未包含强制标签ACE的安全描述符的默认值。然后，我们使用Low完整性级别令牌执行访问检查，仅获得对安全描述符的读取访问权限❸。接下来，我们使用lowbox令牌再次尝试访问检查；尽管令牌的完整性级别仍为Low，但令牌获得完全访问权限❹。
+首先，创建一个安全描述符，分别向 *Everyone* 和 *ALL APPLICATION PACKAGES* 授予 `GenericAll`❶。随后显式设置对象的完整性级别为 Medium❷。对于没有强制标签 ACE 的安全描述符，Medium 本来就是默认完整性级别，因此这一步主要是为了让实验条件更加明确。
 
-我们实施的第二个更改是，如果DACL包含包SID，则无论安全描述符的完整性级别或DACL如何，我们都拒绝Low完整性级别令牌的访问。此机制阻止对分配了默认DACL的资源的访问，因为在创建lowbox令牌时，包SID会被添加到默认DACL中。代码清单 7-24测试了此行为。
+接着，使用普通 Low IL 令牌执行访问检查。尽管 DACL 通过 *Everyone* 允许该令牌访问，MIC 仍会限制其向上写入，因此结果只保留不违反完整性策略的访问权❸。最后，改用带有 Package SID 的 LowBox 令牌进行检查。该令牌通过 *ALL APPLICATION PACKAGES* ACE 获得应用容器身份授权，LowBox 专用的完整性检查也会参与判定，因此本例得到完全访问结果❹。
+
+这组结果要结合两道不同的检查理解。普通 Low IL 令牌只有传统用户/组身份：`Everyone` 的 DACL 允许并不能取消 MIC 的 `NoWriteUp` 限制，因此它只能获得不违反强制策略的权限。LowBox 令牌则还带有 Package SID；本例中的 `ALL APPLICATION PACKAGES` ACE 为应用容器身份提供了明确授权。Windows 对 LowBox 访问还有专门的完整性级别处理：当目标对象的完整性级别为 Medium 或更低时，不能简单地把普通低完整性令牌的 `NoWriteUp` 结果直接套用到 AppContainer。此处的 Full Access 是 DACL 双主体授权与 LowBox 专用检查共同作用的结果，并不表示 AppContainer 可以任意写入更高完整性级别的对象。
+
+我们实施的第二个更改涉及包 SID 对象的隔离：当资源的 DACL 中包含 AppContainer 的包 SID 时，普通 Low IL 令牌不能仅凭自己的用户/组 SID 访问该资源。此限制独立于普通 MIC 的 `NoWriteUp` 判断；它防止不属于该应用容器的低完整性进程，借助 DACL 中同时存在的用户 SID 或其他普通组 SID，访问本来为该 AppContainer 创建的对象。默认 LowBox 安全描述符通常会包含相应包 SID，因此代码清单 7-24 用默认安全描述符展示这一行为。注意，这里讨论的是 LowBox 专用访问检查，不应泛化为“任何 DACL 只要出现任意 Package SID，就会拒绝所有低完整性令牌”。
 
 
 
@@ -5314,25 +5266,73 @@ PS> Get-NtGrantedAccess $sd -Token $low_token -AsString
 
 *代码清单 7-24：验证包SID对Low完整性级别令牌的行为*
 
-我们首先创建一个低权限令牌❶。该令牌不包含任何附加的能力SID，仅包含包SID。接下来，我们基于低权限令牌构建一个默认安全描述符❷。检查安全描述符中的条目时，我们看到当前用户SID❸和包SID❹已获得完全访问权限。由于低权限令牌具有低完整性级别，安全描述符继承规则要求将完整性级别添加到安全描述符中❺。
+首先创建一个带有 Package SID 的 LowBox 令牌❶。本例没有为令牌添加其他 Capability SID。随后，使用该令牌创建默认安全描述符❷。检查其 DACL，可以看到当前用户 SID❸和对应的 Package SID❹都获得了完全访问权限。安全描述符还包含 Low 完整性级别的 Mandatory Label ACE❺，与该令牌的完整性级别相对应。
 
-随后，我们基于低权限令牌请求安全描述符的授予访问权限，并收到完全访问权限❻。接下来，我们创建当前令牌的副本，但将其完整性级别设置为低。现在，我们获得的授予访问权限为无❼，尽管我们预期根据安全描述符中的完整性级别ACE会收到完全访问权限。在这种情况下，安全描述符中包SID的存在阻止了访问。
+使用原来的 LowBox 令牌执行访问检查时，用户身份和 Package SID 两侧都能匹配 DACL 中的允许 ACE，因此获得完全访问权限❻。随后，创建一个只有普通用户身份、但同样处于 Low 完整性级别的令牌，再对同一安全描述符执行检查。该令牌虽然能够匹配用户 SID 的 ACE，却不具备对应的 Package SID，因而无法通过 LowBox 专用的包身份隔离检查，最终没有获得访问权限❼。
 
-最后需要注意的一点是：由于沙箱访问检查是正交的，可以从受限令牌创建低权限令牌，导致低权限检查和受限SID检查同时发生。最终访问权限是所有检查中最严格的，从而形成更强大的沙箱原语。
+受限令牌与 LowBox 可以组合使用，因为两者限制的是不同的身份维度。一个令牌可以同时包含普通用户/组 SID、Restricting SID 和 Package SID，也可以带有 Capability SID。访问检查先评估普通用户/组身份，并执行 LowBox 应用容器身份检查；如果令牌还包含 Restricting SID，则必须再通过限制 SID 检查。第二轮使用 Restricting SID 列表，不会再次把 Package SID 或 Capability SID 当作普通授权主体。与此同时，MIC 仍根据令牌和对象的完整性级别执行强制限制。最终能够授予的权限，必须同时满足这些适用的检查条件。
+
+代码清单 7-23 和 7-24 展示的是两个不同的现象。**代码清单 7-23** 对比普通 Low IL 令牌与 LowBox 令牌，说明应用容器身份授权及 LowBox 专用完整性检查会如何影响访问结果。**代码清单 7-24** 则说明资源安全描述符中的 Package SID 如何将资源与特定应用容器关联，防止不具备该包身份的普通低完整性令牌仅凭用户/组 SID 获得访问。两组结果不能简单归结为 `NoWriteUp` 的允许或拒绝。
+
+#### AppContainer 的授权逻辑
+
+AppContainer 将传统用户身份、应用包身份、能力身份、强制完整性级别和运行环境隔离组合起来，形成分层的安全模型。访问检查中的 DACL 授权只是其中一部分，完整模型可以分为以下几个层次：
+
+1. **传统身份层**：检查进程所代表的用户及其组 SID 在资源 DACL 中能获得哪些权限。
+2. **应用容器身份层**：检查 Package SID 或适用的 Capability SID 是否在 DACL 中获得相应权限。
+3. **取交集**：用户/组层与 AppContainer 身份层均允许的权限，才可能成为最终授予权限。
+4. **强制完整性层**：AppContainer 通常以 Low 完整性级别运行。MIC 根据令牌完整性级别、对象 Mandatory Label 和强制策略限制写入等访问。LowBox 具有专门的完整性检查处理，因此判断其访问结果时，还要结合目标对象的完整性标签以及包身份授权规则。
+5. **运行环境隔离层**：窗口、进程、对象命名空间、设备、凭据及网络等还受到 AppContainer 运行环境和相关系统组件约束。DACL 访问检查只是整个隔离模型的一部分。
+
+普通 AppContainer 与 Less-Privileged AppContainer（LPAC）的主要区别之一，是令牌参与包身份匹配的范围。普通 AppContainer 可以匹配 `ALL APPLICATION PACKAGES` 和 `ALL RESTRICTED APPLICATION PACKAGES`；LPAC 通过 `WIN://NOALLAPPPKG` 安全属性关闭对 `ALL APPLICATION PACKAGES` 的匹配，并保留对 `ALL RESTRICTED APPLICATION PACKAGES` 的匹配。资源仍可通过明确授予的 Package SID 或 Capability SID 向相应应用容器开放。
+
+| 比较项 | 普通 AppContainer | LPAC |
+| --- | --- | --- |
+| 应用包身份 | 有 Package SID | 有 Package SID |
+| 能力身份 | 可包含 Capability SID | 可包含 Capability SID，且更依赖显式能力授权 |
+| 通用包 SID 匹配 | 可匹配 `ALL APPLICATION PACKAGES` | 不再匹配 `ALL APPLICATION PACKAGES`，改为匹配 `ALL RESTRICTED APPLICATION PACKAGES` |
+| 默认可访问资源 | 包含部分系统预先开放的资源 | 默认访问进一步收紧 |
+| 资源授权 | 用户/组与包/能力身份共同约束 | 同样需要身份授权，并对默认资源访问施加更严格限制 |
+
+分析 AppContainer 的访问结果时，应依次检查用户/组 SID 的授权、Package SID 与 Capability SID 的授权、目标 DACL、Mandatory Label，以及资源所属的访问类别和应用容器运行环境策略。
+
+![AppContainer 的分层授权模型](./image/diagrams/appcontainer-authorization.svg)
+
+*补充示意图：DACL 授权交集、MIC 与运行环境隔离分别承担不同职责。*
+
+把本节几种机制放在一起，可以看到它们限制的对象并不相同：
+
+| 机制 | 主要限制对象 | 关键判断依据 | 作用层面 |
+| --- | --- | --- | --- |
+| Restricted Token | 令牌能够代表哪些身份获得访问 | 普通 SID 与 Restricting SID 两轮检查 | 传统 DACL 授权 |
+| Write-restricted Token | 受限令牌的写访问能力 | 写访问请求是否同时满足限制 SID 检查 | 传统 DACL 授权，重点限制写入 |
+| LowBox / AppContainer | 应用容器可访问哪些资源和能力 | 用户/组 SID 与包/能力 SID 的交集，以及 MIC 等限制 | 应用身份与运行环境隔离 |
+| MIC | 低完整性主体对较高完整性对象的访问 | 令牌完整性级别、对象 Mandatory Label 与策略 | 强制访问控制 |
+
+Low Integrity、Restricting SID 和 Package SID 分别描述完整性级别、受限身份集合和应用包身份。它们作用于不同的访问控制环节，并可同时出现在同一个进程的安全上下文中。
 
 ### 企业访问检查
 
-Windows 的企业部署通常会执行一些额外的访问检查。在独立安装的 Windows 上，您通常不需要这些检查，但如果存在这些检查，您仍应了解它们如何修改访问检查过程。
+在企业环境中，资源访问还可能受到对象类型授权和中央访问策略等机制的约束。这些机制在普通桌面场景中不一定经常出现，但在 Active Directory 和集中管理的文件服务器环境中十分重要。它们不会取代基本访问检查，而是在既有授权模型上增加更细致的控制。
 
 #### 对象类型访问检查
 
-前面用于说明自主访问检查的算法暂未处理对象 ACE。Windows 提供支持对象类型访问检查的接口，例如内核模式的 `SeAccessCheckByType` 和系统调用 `NtAccessCheckByType`。除了常规访问检查所需信息外，这些接口还涉及主体替换 SID 及对象类型列表：
+前面介绍的自主访问检查主要说明普通 ACE 和条件 ACE 如何参与授权。Active Directory 还需要进一步区分对象本身、属性集和具体属性的访问权限。为此，Windows 提供了对象类型访问检查接口，例如内核模式的 `SeAccessCheckByType` 和用户模式系统调用 `NtAccessCheckByType`。与普通访问检查相比，这类检查还需要提供两个信息：主体替换 SID 和对象类型列表。
 
-Principal：用于在访问检查中替换 ACE 内的 PRINCIPAL SELF SID。
+**Principal**：指定用于替换 ACE 中 `PRINCIPAL SELF`（S-1-5-10）的 SID。访问检查遇到该特殊 SID 时，使用 Principal 提供的 SID 进行匹配。
 
-ObjectTypes：描述此次访问检查所涉及的对象类型 GUID 及其层次关系。
+**ObjectTypes**：列出本次访问检查涉及的对象类型 GUID，并描述它们之间的层次关系。系统据此判断对象 ACE 适用于对象本身、属性集还是具体属性。
 
-处理 DACL 时，如果 ACE 使用 SELF SID（S-1-5-10），可以按照接口提供的 Principal SID 执行相应的身份替换。这一机制在 Active Directory 的访问控制中尤其重要，因为 SELF ACE 可以表示被保护对象自身所对应的安全主体。第 11 章将进一步介绍其用途。代码清单 7-25 对 `Get-AceSid` 进行调整，并通过 `$Context` 传递 Principal 参数。
+需要特别区分 ACE 中两个容易混淆的 GUID 字段：
+
+| 字段 | 作用 | 在哪里发挥作用 |
+| --- | --- | --- |
+| ObjectType | 标识当前 ACE 所控制的对象类型、属性集、属性或扩展权限 | 参与当前访问检查，与 ObjectTypeList 中的 GUID 匹配 |
+| InheritedObjectType | 限定该 ACE 可以继承到哪一类子对象 | 在 ACE 继承到子对象时决定是否适用，不是当前访问检查的属性 GUID |
+
+`ObjectType` 的含义取决于 ACE 所控制的访问权。在 Active Directory 中，它可以标识对象类、属性集、具体属性或扩展权限；对于创建子对象等权限，它还可以标识允许创建的子对象类。判断 GUID 的含义时，应结合 ACE 的访问掩码一起分析。对象 ACE 未设置 `ObjectType` 时，其授权范围按该 ACE 对应的普通对象访问规则处理。
+
+处理 DACL 时，如果 ACE 使用 SELF SID（S-1-5-10），访问检查接口可以按照调用者提供的 `Principal` SID 执行替换。在 Active Directory 中，目录服务器会在访问检查前将被访问安全主体对象的 `SELF` SID 替换为该对象的 `objectSid`；这不是将请求者当前用户 SID 自动填入 ACE。第3卷第11章将说明这一目录服务语义。代码清单 7-25 扩展 `Get-AceSid`，使其同时处理 `OWNER RIGHTS`、`SELF` 和复合 ACE 的服务器 SID；调用者通过 `Principal` 参数显式提供替换值。
 
 
 
@@ -5342,14 +5342,18 @@ function Get-AceSid {
     Param (
         $Ace,
         $Owner,
-        $Principal
+        $Principal,
+        [switch]$Server
     )
 
     $sid = $Ace.Sid
-    if (Compare-NtSid $sid -KnownSid OwnerRights) {
-        $sid = $Owner
+    if ($Server) {
+        $sid = $Ace.ServerSid
     }
-    if ((Compare-NtSid $sid -KnownSid Self) -and ($null -NE $Principal)) {
+    if (Compare-NtSid $sid -KnownSid OwnerRights) {
+        $sid = $Owner.Sid
+    }
+    if ((Compare-NtSid $sid -KnownSid Self) -and ($null -ne $Principal)) {
         $sid = $Principal
     }
     return $sid
@@ -5380,13 +5384,19 @@ Full Access
 
 *代码清单 7-26：测试 Principal SID 替换*
 
-我们首先创建一个安全描述符，将所有者和组设置为 *SYSTEM* 用户 SID，并添加一个允许 ACE，授予 *SELF* SID GenericAll 访问权限 ❶。根据访问检查规则，这不应授予用户对该资源的任何访问权限。我们可以通过调用 `Get-NtGrantedAccess` ❷ 来确认这一点。
+首先创建一个安全描述符，将所有者和组设置为 *SYSTEM* 的 SID，再添加一条允许 ACE，向 *SELF* SID 授予 `GenericAll` 访问权❶。此时尚未提供 Principal SID，因此访问检查不会把 *SELF* 解析为当前用户，用户也就不会因这条 ACE 获得访问权限。调用 `Get-NtGrantedAccess` 可以验证这一结果❷。
 
-接下来，我们获取有效令牌的用户 SID，并将其作为 Principal 参数传递给 `Get-NtGrantedAccess` ❸。然后，DACL 检查会将 *SELF* SID 替换为 Principal SID，该 SID 与当前用户匹配，因此授予完全访问权限。此检查仅替换 DACL 和 SACL 中的 SID；将 *SELF* 设置为所有者 SID 不会授予任何访问权限。
+接下来，获取有效令牌中的用户 SID，并将其作为 `Principal` 参数传给 `Get-NtGrantedAccess`❸。访问检查将 DACL 中的 *SELF* SID 替换为这个 Principal SID。由于本例是通用访问检查接口的独立演示，替换值由脚本显式选择为当前用户 SID，因此该允许 ACE 授予完全访问权限。这个示例不代表 AD DS 对目录对象的默认处理；在 AD DS 中，替换值应是被访问安全主体对象的 `objectSid`。Principal 替换只改变 ACE 的受托主体，不会改变安全描述符的 Owner 字段；所有者检查仍按独立规则执行。
 
-另一个参数 ObjectTypes 的实现要复杂得多。它提供了对访问检查过程有效的 GUID 列表。每个 GUID 表示要访问的对象类型；例如，您可能有一个与计算机对象关联的 GUID，以及另一个与用户对象关联的 GUID。
+另一个参数 `ObjectTypes` 用于描述本次检查涉及的对象类型。列表中的每个条目包含一个 GUID 和层级信息，用来表示对象本身、对象的属性集以及属性等授权节点。例如，访问 Active Directory 对象时，根节点可以表示用户或计算机对象，子节点则可以表示属性集及其包含的属性。
 
-每个 GUID 还有一个关联的级别，将列表转换为层次树。每个节点维护自己的剩余访问权限，初始化为主要的 RemainingAccess 值。Active Directory 使用此层次结构来实现属性和属性集的概念，如图 7-4 所示。
+每个条目都带有层级值，由此构成一棵对象类型树：级别 0 表示被访问的对象，级别 1 表示属性集等直接子节点，级别 2 表示属性集中的具体属性。Active Directory 的属性访问通常使用这三个层级。Win32 的 `OBJECT_TYPE_LIST` 最多支持五个层级（0 至 4）；这是 API 允许的最大深度，并不意味着 Active Directory 必须使用全部层级。
+
+`OBJECT_TYPE_LIST` 的第一个元素必须是唯一的 0 级根节点，其余元素按照层级关系排列。调用者只需列出本次请求涉及的对象类型，无须枚举对象的全部属性。Active Directory 借助这一层次结构，对对象、属性集和具体属性实施细粒度的访问控制，如图 7-4 所示。
+
+![对象类型树与 Object ACE 的作用范围](./image/diagrams/object-type-access-tree.svg)
+
+*补充示意图：允许 ACE 可从指定节点向下授予；拒绝 ACE 对指定节点及其后代生效，并会影响祖先节点对整个对象的整体授权结果。*
 
 
 
@@ -5394,28 +5404,36 @@ Full Access
 
 图 7-4：Active Directory 风格的属性
 
-图 7-4 中的每个节点显示了我们为其指定的名称、ObjectType GUID 的一部分以及当前的 RemainingAccess 值（在本例中为 GenericAll）。级别 0 对应于顶级对象，列表中只能有一个。级别 1 是属性集，此处编号为 1 和 2。在每个属性集下方，级别 2 是各个属性。
+图 7-4 中的每个节点都标出了名称、部分 ObjectType GUID，以及当前的 `RemainingAccess` 值。本例中，各节点最初都包含 `GenericAll`。级别 0 表示被访问的目录对象，且整棵树只能有一个根节点；级别 1 表示属性集（图中的属性集 1 和属性集 2）；级别 2 则表示各属性集包含的具体属性。
 
-在层次结构中设置对象类型使我们能够配置安全描述符，通过设置属性集的访问权限，使用单个 ACE 授予对多个属性的访问权限。如果我们授予属性集某些访问权限，也会将该访问权限授予该集中的所有属性。相反，如果我们拒绝单个属性的访问权限，拒绝状态将沿树向上传播，并拒绝整个属性集和对象的访问权限。
+对象类型树使 ACE 能够针对特定节点及其层级范围授予或拒绝访问。允许对象 ACE 指定某个属性集时，相应权限会作用于该属性集及其后代属性。拒绝对象 ACE 命中某个属性时，拒绝结果则可能沿层级向祖先节点传播，进而影响针对属性集或整个对象的访问请求。
 
-让我们考虑对象类型访问的基本实现。代码清单 7-27 中的代码依赖于添加到访问上下文中的 ObjectTypes 属性。我们可以使用 `New-ObjectTypeTree` 和 `Add-ObjectTypeTree` 命令生成此参数的值，我们将在本章稍后的“对象类型层次树”部分介绍其用法。
+下面通过代码清单 7-27 说明 `AllowedObject` ACE 如何更新对象类型树。访问上下文中的 `ObjectTypes` 保存本次检查使用的层次结构；代码清单 7-29 将使用 `New-ObjectTypeTree` 和 `Add-ObjectTypeTree` 构造该参数。
 
-代码清单 7-27 展示了 AllowedObject ACE 类型的访问检查实现。将其添加到 代码清单 7-17 中的 ACE 枚举代码中。
+代码清单 7-27 展示 `AllowedObject` ACE 的处理分支。将该分支加入代码清单 7-17 的 `switch($ace.Type)` 中，与普通 `Allowed`、`Denied` 和回调 ACE 分支处于同一层级。
 
 
 
 
 ```
 "AllowedObject" {
-  ❶ if (!(Test-NtTokenGroup -Token $token $sid)) {
+  ❶ if (!(Test-NtTokenGroup -Token $token -Sid $sid -Restricted:$Restricted)) {
         break
     }
 
-  ❷ if ($null -eq $Context.ObjectTypes -or $null -eq $ace.ObjectType) {
+  ❷ if ($null -eq $ace.ObjectType) {
+        $access = Revoke-NtAccessMask $access $ace.Mask
+        if ($null -ne $Context.ObjectTypes) {
+            Revoke-ObjectTypeTreeAccess $Context.ObjectTypes $ace.Mask
+        }
         break
     }
 
-  ❸ $object_type = Select-ObjectTypeTree $Context.ObjectTypes
+    if ($null -eq $Context.ObjectTypes) {
+        break
+    }
+
+  ❸ $object_type = Select-ObjectTypeTree $Context.ObjectTypes $ace.ObjectType
     if ($null -eq $object_type) {
        break
     }
@@ -5428,9 +5446,9 @@ Full Access
 
 *代码清单 7-27：AllowedObject ACE 访问检查算法的实现*
 
-我们首先进行 SID 检查 ❶。如果 SID 不匹配，则不处理该 ACE。接下来，我们检查上下文中是否存在 ObjectTypes 属性，以及 ACE 是否定义了 ObjectType ❷（ACE 上的 ObjectType 是可选的）。同样，如果这些检查失败，我们将忽略该 ACE。最后，我们检查 ObjectTypes 参数中是否存在对应 ObjectType GUID 的条目 ❸。
+首先检查 ACE 中的 SID 是否与当前检查轮次的令牌身份匹配❶。若不匹配，这条 ACE 不会授予访问。随后检查 ACE 是否包含 ObjectType GUID❷。如果没有指定 ObjectType，该 ACE 的授权范围不局限于某个属性节点，而是应用于本次对象类型列表所描述的请求。若指定了 ObjectType，则必须提供 ObjectTypes 列表，并在其中查找相应 GUID；如果列表中没有该 GUID，这条 ACE 就不适用于本次对象类型检查，因而跳过❸。
 
-如果所有检查均通过，我们将该 ACE 纳入访问检查的考量范围。首先，我们从对象树中的条目撤销访问权限 ❹。这不仅会移除我们找到的 ObjectType 条目的访问权限，还会移除该条目所有子节点的访问权限。同时，我们也会撤销为此函数维护的访问权限。
+找到匹配节点后，算法便将这条 ACE 应用于该节点及其后代。`Revoke-ObjectTypeTreeAccess` 会从这些节点的 `RemainingAccess` 中移除已由 ACE 满足的访问位❹；同时，算法也更新用于跟踪整体请求的 `$access`。对象类型树还会根据子节点的授权状态更新父节点：只有父节点所代表的请求范围内，相关子节点都满足某项访问权时，该权限才会反映到父节点。因此，授予属性集会同时覆盖其下属属性，但某个属性集获得授权，并不意味着根对象的所有其他属性也自动获得相同权限。
 
 让我们将此行为应用于 图 7-4 中所示的树。如果 AllowedObject ACE 授予属性集 1 GenericAll 访问权限，新的树将如 图 7-5 所示。
 
@@ -5438,7 +5456,20 @@ Full Access
 
 图 7-5：向属性集 1 授予访问权限后的对象类型树
 
-由于属性集 1 的 RemainingAccess 中已移除 GenericAll 访问权限，因此属性 X 和 Y 的 RemainingAccess 也被移除。这些节点现在具有空的 RemainingAccess。请注意，对于 Allowed ACE，只有主要的 RemainingAccess 才重要，因为树的目的是正确处理 Denied ACE。这意味着并非每个对象类型都必须具有 RemainingAccess 为 0，访问检查才能成功。
+图 7-5 显示，属性集 1 的 `RemainingAccess` 已经清空，其子节点属性 X 和属性 Y 也得到相同的授权结果。需要区分两个层面的状态：`$access` 跟踪本次整体请求尚未满足的访问位；对象类型树则分别记录各节点的授权进度，供后续拒绝对象 ACE 判断拒绝范围及其传播。因此，某个属性节点仍有未满足的访问位，并不意味着整个根对象请求必然失败；是否失败，还要看本次请求涉及的节点及其层级关系。
+
+接入对象类型树后，普通 `Allowed` ACE（没有 `ObjectType` GUID）也必须同步更新树状态。它对本次对象类型列表中的所有节点授予相应权限，因此代码清单 7-17 的普通 `Allowed` 分支除更新 `$access` 外，还应执行以下处理：
+
+~~~
+if (Test-NtTokenGroup -Token $token $sid) {
+    $access = Revoke-NtAccessMask $access $ace.Mask
+    if ($null -ne $Context.ObjectTypes) {
+        Revoke-ObjectTypeTreeAccess $Context.ObjectTypes $ace.Mask
+    }
+}
+~~~
+
+同样，条件表达式求值为真的 `AllowedCallback` ACE 也需要更新对象类型树。只更新整体 `$access` 而不更新节点状态，会使后续的拒绝对象 ACE 错误地认为某些访问位仍未获得授权。对于受限令牌的两轮检查，普通身份检查和 Restricting SID 检查还必须分别使用各自初始化的对象类型树，不能沿用上一轮已经修改过的节点状态。
 
 现在让我们处理 DeniedObject ACE。将 代码清单 7-28 中的代码添加到 代码清单 7-17 中现有的 ACE 枚举代码中。
 
@@ -5447,28 +5478,29 @@ Full Access
 
 ```
 "DeniedObject" {
-  ❶ if (!(Test-NtTokenGroup -Token $token $sid -DenyOnly)) {
+  ❶ if (!(Test-NtTokenGroup -Token $token -Sid $sid -DenyOnly -Restricted:$Restricted)) {
         break
     }
 
-  ❷ if ($null -ne $Context.ObjectTypes) {
-        if ($null -eq $ace.ObjectType) {
-            break;
-        }
-
-        $object_type = Select-ObjectTypeTree $Context.ObjectTypes
-$ace.ObjectType
-        if ($null -eq $object_type) {
-            break
-        }
-
-      ❸ if (Test-NtAccessMask $object_type.RemainingAccess $ace.Mask) {
+  ❷ if ($null -eq $ace.ObjectType) {
+        if (Test-NtAccessMask $access $ace.Mask) {
             $continue_check = $false
-            break
         }
+        break
     }
-  ❹ if (Test-NtAccessMask $access $ace.Mask) {
+
+    if ($null -eq $Context.ObjectTypes) {
+        break
+    }
+
+    $object_type = Select-ObjectTypeTree $Context.ObjectTypes $ace.ObjectType
+    if ($null -eq $object_type) {
+        break
+    }
+
+  ❸ if (Test-NtAccessMask $object_type.RemainingAccess $ace.Mask) {
         $continue_check = $false
+        break
     }
 }
 ```
@@ -5476,17 +5508,25 @@ $ace.ObjectType
 
 *代码清单 7-28：DeniedObject ACE 访问检查算法的实现*
 
-像往常一样，我们首先检查所有类型为 DeniedObject 的 ACE ❶。如果检查通过，我们接下来检查 ObjectTypes 上下文属性 ❷。在处理 AllowedObject ACE 时，如果缺少 ObjectType 属性，我们会停止检查。但是，我们处理 DeniedObject ACE 的方式不同。如果没有 ObjectTypes 属性，检查将继续进行，就像处理普通的 Denied ACE 一样，通过考虑主要的 RemainingAccess ❹。
+代码清单 7-28 是针对单个显式 `DesiredAccess` 请求的教学简化。它在拒绝 ACE 命中尚未满足的请求位时，将整体请求标记为失败；没有完整实现 Windows 对象类型访问检查中逐节点维护授权与拒绝状态的算法，也不负责生成逐节点结果列表。需要查看每个对象类型节点的状态时，应使用 `AccessCheckByTypeResultList` 或 `Get-NtGrantedAccess -ResultList`。示例中的 `break` 表示退出当前教学算法的 ACE 处理循环，不代表原生 Windows 对所有对象类型检查都采用相同的终止方式。
 
-如果 ACE 的访问掩码包含 RemainingAccess 中的位，则我们拒绝访问 ❸。如果此检查通过，我们将该值针对主要的 RemainingAccess 进行检查。这展示了维护树的目的：如果 Denied ACE 匹配了 图 7-5 中的属性 X，则拒绝掩码将不会产生任何效果。但是，如果 Denied ACE 匹配了属性 Z，那么该对象类型，以及与之关联的属性集 2 和根对象类型，也将失败。图 7-6 演示了这一点：您可以看到这些节点现在都被拒绝，即使属性集 1 分支仍然被允许。
+与允许对象 ACE 一样，拒绝对象 ACE 首先需要匹配相应的 SID❶。若 ACE 没有指定 ObjectType GUID，则按普通拒绝 ACE 的方式检查整体请求：只要拒绝掩码与尚未满足的请求权限相交，本次请求就会被拒绝❷。
+
+如果 ACE 指定了 ObjectType GUID，则必须在 ObjectTypes 列表中找到对应节点。没有提供对象类型列表，或列表中不存在该 GUID 时，本示例无法确定 ACE 对应的授权节点，因此不会将其当作普通拒绝 ACE 处理。找到节点后，再检查该节点是否仍有与拒绝掩码相交的待授权访问位❸。
+
+在 Active Directory 的对象特定访问检查中，拒绝对象 ACE 会影响匹配节点及其后代，并可能将拒绝结果传播到祖先节点。因此，针对某个属性的拒绝，可能使包含该属性的属性集或整个对象请求失败；但这并不意味着同一层级中其他无关属性也必然被拒绝。
+
+图 7-6 展示了这种差异。如果拒绝对象 ACE 指向属性 X，而该属性所请求的权限此前已经由允许 ACE 满足，那么该拒绝不会撤销已经完成的授权。相反，如果拒绝 ACE 指向属性 Z，且该节点仍有相应访问位未获授权，拒绝结果就会影响属性 Z 及其祖先节点，即属性集 2 和根对象。属性集 1 及其子属性 X、Y 仍可保留各自的成功结果。
 
 ![img](./image/02.PART%20II%20THE%20WINDOWS%20SECURITY%20REFERENCE%20MONITOR/Figure7-6.webp)
 
 图 7-6：拒绝属性 Z 的访问权限后的对象类型树
 
-NtAccessCheckByType 系统调用为整个对象类型列表返回单个状态和授予的访问权限，反映了对象类型树根节点处指定的访问权限。因此，在 图 7-6 的情况下，整个访问检查将失败。
+`NtAccessCheckByType` 返回对象类型列表根节点对应的整体访问检查状态和授予掩码。根节点表示本次请求所描述的对象类型范围；当属性 Z 的拒绝状态传播到根节点时，图 7-6 所示的整体请求便返回访问失败。
 
-要确定哪些特定对象类型未通过访问检查，您可以使用 NtAccessCheckByTypeResultList 系统调用，它为对象类型列表中的每个条目返回状态和授予的访问权限。代码清单 7-29 展示了如何通过向 Get-NtGrantedAccess 指定 ResultList 参数来使用此系统调用。
+如果需要知道具体哪些对象类型未通过检查，可以使用 `NtAccessCheckByTypeResultList`。该接口会针对 ObjectTypeList 中的每个条目分别返回状态和授予的访问掩码。结果列表的第一个条目对应级别 0 的根节点，后续条目对应属性集和具体属性节点。
+
+需要注意，**根节点的结果只代表本次 ObjectTypeList 所描述的访问范围，并不自动代表该对象的全部属性和全部权限**。对象整体结果与单个属性节点的结果也不能混为一谈：某个属性访问被拒绝，不代表同一对象的所有其他属性都不可访问；但如果本次请求涵盖整个对象或多个属性，某个子节点的拒绝就可能使根节点所代表的整体请求失败。`Get-NtGrantedAccess -PassResult` 返回整体访问检查结果；添加 `-ResultList` 后，则会调用结果列表形式的访问检查，分别返回 ObjectTypeList 中各节点的结果。代码清单 7-29 将展示如何使用该参数。下面使用 `New-Guid` 创建的 GUID 和自定义节点名称构造一个**抽象对象类型树**，用于观察层次授权算法；这些 GUID 不是 Active Directory 架构中真实的类、属性集或属性 GUID。示例还使用 Mutant 对象类型的通用映射来演示通用访问掩码转换，因此它不是一个可直接照搬到域控制器上验证 AD 属性权限的实验。
 
 
 
@@ -5532,44 +5572,63 @@ STATUS_ACCESS_DENIED               ReadControl  Property Z
 
 *代码清单 7-29：展示普通结果与列表结果之间差异的示例*
 
-我们首先构建对象类型树，以匹配图7-4中的树结构❶。除了属性Z的GUID值（在DeniedObject ACE中需要用到）外，我们不关心其他具体的GUID值，因此我们生成随机的GUID。接下来，我们构建安全描述符，创建一个拒绝属性Z的ReadControl访问权限的ACE❷。我们还包括一个非对象ACE，用于授予ReadControl和WriteOwner访问权限。
+首先，使用 `New-ObjectTypeTree` 和 `Add-ObjectTypeTree` 构造与图 7-4 对应的对象类型树❶。由于本例的 `DeniedObject` ACE 只引用属性 Z 的 GUID，其他节点使用随机 GUID 即可。随后创建 Mutant 安全描述符，添加一条针对属性 Z、拒绝 `WriteOwner` 的 `DeniedObject` ACE❷，再添加普通允许 ACE，向 *Everyone* 授予 `ReadControl` 和 `WriteOwner`。
 
-我们首先在带有对象类型树但不带ResultList参数的情况下运行访问检查，请求ReadControl和WriteOwner访问权限❸。我们使用Denied ACE，因为它匹配对象类型树中的ObjectType GUID。正如我们所预期的那样，这导致访问检查过程返回STATUS_ACCESS_DENIED，授予的访问权限为None❹。
+接下来，使用该对象类型树执行访问检查，请求 `ReadControl` 和 `WriteOwner`，但不指定 `ResultList`❸。DACL 中的 `DeniedObject` ACE 指向属性 Z 对应的 GUID，因此该属性节点及其祖先节点受到拒绝。由于根节点代表本次对象类型列表所描述的整体请求，最终结果为 `STATUS_ACCESS_DENIED`，整体授予访问掩码为 `None`❹。
 
-当我们再次执行访问检查，这次带有ResultList参数时，我们会收到一个访问检查结果列表❺。顶层对象条目仍然表明拒绝访问，但属性集1及其子项获得了访问权限❻。这个结果对应于图7-6中显示的树。还要注意，被拒绝访问的条目并未显示空的授予访问权限；相反，它们表明如果请求成功，ReadControl访问权限本应获得。这是访问检查在底层实现方式的一个产物，几乎肯定不应被使用。
+随后，添加 `-ResultList` 再次执行检查❺。系统分别返回根对象、属性集和各属性节点的状态及授予掩码。结果显示，属性集 1 及其子属性 X、Y 成功获得请求的访问权；属性集 2 和属性 Z 则因拒绝对象 ACE 而失败❻，与图 7-6 所示的授权关系一致。
+
+阅读结果列表时，应同时查看 `Status` 和 `SpecificGrantedAccess`。某个节点即使返回了部分授予的访问掩码，只要其状态为 `STATUS_ACCESS_DENIED`，就表示该节点对应的完整访问请求没有通过；部分授予掩码并不等于整个请求成功。
+
+理解 CAP 最重要的是记住：**资源本地 DACL 与每一条适用的中央访问规则必须同时满足**。中央访问策略不是覆盖本地 DACL 的“更高优先级允许列表”，而是在本地授权之外增加企业级授权约束。每条适用规则的有效访问结果都进一步限制最终授予的权限。
+
+例如，文件 DACL 允许用户读取和写入，中央规则只允许读取，那么最终只剩读取；如果中央规则允许完全访问，但文件 DACL 只允许读取，最终仍然只有读取。
+
+![Central Access Policy 与资源 DACL 的联合授权](./image/diagrams/central-access-policy.svg)
+
+*补充示意图：本地 DACL 与所有适用 CAP 规则的结果取交集；中央策略不能单独扩大本地 DACL 的授权。*
+
+
+
+参考：[AccessCheckByType](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-accesscheckbytype)、[AccessCheckByTypeResultList](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-accesscheckbytyperesultlist)、[MS-ADTS：Checking Object-Specific Access](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/3da5080d-de25-4ac8-9f2b-982709253dfb)、[ACCESS_ALLOWED_OBJECT_ACE](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-access_allowed_object_ace)、[ACCESS_DENIED_OBJECT_ACE](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-access_denied_object_ace)、[MS-DTYP：Access Check Algorithm Pseudocode](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/4f1bbcbb-814a-4c70-a11e-2a5b8779a6f9)、[MandatoryIntegrityCheck Algorithm](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/ae69a089-473d-4c23-bf3d-7a12a9d11123)、[Central Authorization Policy Rule](https://learn.microsoft.com/en-us/windows/win32/secauthz/central-authorization-policy-rule)、[GetCentralizedAccessPolicy](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/42b7ff23-b8be-44d2-80ed-ff1a1ef5f316)。
 
 #### 中央访问策略
 
-中央访问策略（Central Access Policy，CAP）是 Windows Server 2012 与 Windows 8 时代引入的动态访问控制（Dynamic Access Control，DAC）机制之一，用于集中管理企业资源的授权条件。它可以利用用户声明、设备声明和资源属性等信息。
+中央访问策略（Central Access Policy，CAP）是动态访问控制（Dynamic Access Control，DAC）的一部分，自 Windows Server 2012 和 Windows 8 起提供。它将企业级授权规则集中部署到资源服务器，并结合用户声明、设备声明和资源属性，对资源本地 DACL 已授予的访问权限施加进一步限制。
 
-用户声明（User Claim）描述与用户身份相关的属性，例如所属国家或部门。AD 可以将目录属性映射为声明，并在支持声明的身份验证过程中提供相应信息。目录属性发生变化后，已有安全上下文中的声明不会立即自动改变，通常需要通过新的身份验证或安全上下文更新获得新的值。
+**用户声明（User Claim）**描述用户账户的属性，例如所属国家、部门或安全级别。Active Directory 可以将目录属性映射为声明，并在支持声明的身份验证过程中将其传递给资源服务器。声明会随身份验证结果进入安全上下文。目录属性发生变化后，已经建立的安全上下文不会因此自动更新；要取得新声明，通常需要重新进行身份验证或执行相应的凭据更新。
 
-设备声明（Device Claim）描述用于访问资源的设备属性，例如设备所属类别或管理状态。声明的可信程度取决于其来源、配置及认证过程。图 7-7 以文件服务器为例，说明如何利用中央访问策略限制企业资源访问。
+**设备声明（Device Claim）**描述发起访问的设备属性，例如设备类别、管理状态或合规状态。资源服务器根据域配置以及身份验证过程中提供的设备信息评估这些声明。图 7-7 展示了文件服务器如何结合用户声明、设备声明和资源属性执行中央访问策略。
 
 ![img](./image/02.PART%20II%20THE%20WINDOWS%20SECURITY%20REFERENCE%20MONITOR/Figure7-7.webp)
 
 图7-7：文件服务器上的中央访问策略
 
-中央访问策略由一条或多条中央访问规则构成。对应用了策略的资源执行访问检查时，系统除了考虑资源自身的安全描述符，还会考虑适用的中央规则。中央规则可以利用条件 ACE，根据用户声明、设备声明及资源属性判断访问是否满足要求。中央策略是额外的限制条件，不能仅凭其允许规则授予本地 DACL 原本未授权的访问。通过网络使用声明时，还需要相应的 Kerberos 和域配置支持。
+中央访问策略由一条或多条中央访问规则（Central Access Policy Rule，CAPR）组成。资源安全描述符通过 SACL 中的 `SYSTEM_SCOPED_POLICY_ID_ACE` 关联 CAP。执行访问检查时，系统先依据资源本地安全描述符计算访问结果，再评估适用的 CAPR。每条规则包含用于授权的安全描述符及适用性条件；规则中的条件 ACE 可以引用用户声明、设备声明和资源属性。最终访问结果必须同时满足本地 DACL 和所有适用的中央访问规则。通过网络访问文件服务器时，用户声明和设备声明还依赖相应的 Kerberos、域控制器及资源服务器配置。
 
-与在每个文件的安全描述符中分别配置条件 ACE 相比，中央访问策略的重要优势是可以集中定义和管理规则，再通过组策略将相应策略部署到文件服务器。实际资源仍需要关联并应用相应的策略。
+与逐个修改文件安全描述符中的条件 ACE 相比，CAP 将授权规则集中管理，并通过组策略部署到资源服务器。完成策略部署后，还必须在目标资源的安全描述符中配置相应的作用域策略 ID，才能将该资源关联到 CAP。
 
-中央访问策略还使企业能够在资源本地权限之外实施统一的授权约束。例如，即使用户能够修改文件 DACL，只要中央规则仍适用于该资源，用户也不能仅通过放宽 DACL 消除这些附加限制。
+CAP 为资源本地 DACL 增加统一的企业级授权约束。例如，用户通过本地权限可以修改文件 DACL，但只要资源仍关联适用的 CAP，放宽本地 DACL 就不会消除中央规则施加的限制。
 
-本节不展开中央访问策略的部署步骤，而是讨论访问检查过程如何使用相关策略。组策略更新后，系统可以在注册表的 *HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa\CentralizedAccessPolicies* 位置保存本书所讨论的中央策略信息。
+##### CAP 在访问检查中的实际判定
 
-可以配置多个策略，每个策略包含以下信息：
+CAP 的评估可以分为三个环节：
 
-- 策略的名称和描述
-- 唯一标识策略的SID
-- 一个或多个策略规则
+- **判断规则是否适用（Applicability Expression）**：根据资源属性判断当前 CAPR 是否适用于目标资源。不满足适用性条件的规则不参与本次授权。
+- **检查规则授权（CAPR Security Descriptor）**：对适用规则的安全描述符执行访问检查。规则 DACL 中的条件 ACE 可以引用用户声明、设备声明和资源属性。
+- **合并规则结果**：资源本地 DACL 和每一条适用 CAPR 都必须满足访问请求。任何一条适用规则未授予的访问位，都会从最终结果中排除。
 
-相应地，每个策略规则包含以下信息：
+中央访问规则还可以定义例外表达式（Exception Expression）。当例外表达式对当前请求主体求值为真时，该主体不受这条 CAPR 的约束，这条规则也就不参与本次授权计算。例外只对定义它的 CAPR 生效；其他适用的 CAPR 和资源本地 DACL 仍然需要执行检查。代码清单 7-31 没有实现例外表达式，因此不能完整模拟包含此类表达式的原生访问检查。
 
-- 规则的名称和描述
-- 确定何时执行规则的条件表达式
-- 用于执行中央访问规则的当前权限安全描述符。
-- 用于评估候选规则效果的可选暂存安全描述符；暂存权限用于审计和评估，不直接替代当前强制执行的权限。
+CAPR 的管理工具和目录验证对拒绝 ACE 有兼容性限制：Windows 8 的 CAPR 创建界面不提供拒绝 ACE，LSA 从 Active Directory 读取 CAP 时也会验证规则 DACL 不包含拒绝 ACE。访问检查算法仍按安全描述符中的 ACE 规则处理实际读入的条目；因此，CAPR 的配置应遵循产品支持的规则格式，不能将管理工具的创建限制理解为访问检查阶段会忽略拒绝 ACE。
+
+##### Effective Policy 与 Staging Policy
+
+**有效策略（Effective Policy）**包含当前实际参与授权的 CAPR 安全描述符。**暂存策略（Staging Policy）**则用于在正式启用规则前评估候选策略。启用本机的 **Central Access Policy Staging** 高级审核子类别后，系统会额外检查暂存 DACL，并将检查结果与有效策略的结果进行比较；如果两者存在差异，系统便生成相应的审计事件。暂存策略只用于评估和审计，不会取代有效策略，也不会改变当前访问请求实际获得的权限。代码清单 7-31 没有实现暂存策略检查及差异审计。
+
+本节不讨论中央访问策略的部署过程，而是聚焦于访问检查如何使用这些策略。组策略更新后，系统会将相关中央策略信息保存在注册表的 *HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa\CentralizedAccessPolicies* 项下。
+
+一个中央访问策略包含名称、描述、唯一的策略 SID（CAP ID），以及一条或多条中央访问策略规则。每条规则又包含名称、描述、适用性表达式、有效安全描述符和可选的暂存安全描述符。有效安全描述符参与实际授权；暂存安全描述符则用于评估候选规则，并将其结果与当前有效策略进行比较，以生成相应的审计信息。
 
 您可以使用 `Get-CentralAccessPolicy` PowerShell 命令来显示策略和规则的列表。对于大多数 Windows 系统，该命令不会返回任何信息。要查看如 代码清单 7-30 所示的结果，您需要加入一个配置了中央访问策略的域。
 
@@ -5602,14 +5661,19 @@ PS> Format-NtSecurityDescriptor $sd -Type File -SecurityInformation Dacl
 
 *代码清单 7-30：显示中央访问策略*
 
-在这里，当我们运行 `Get-CentralAccessPolicy` 时，会看到两个策略：Secure Room Policy 和 Main Policy。每个策略都有一个 CapId SID 和一个 Rules 属性，我们可以展开该属性以查看各个规则。输出表包含以下字段：Name、Description 和 AppliesTo，其中 AppliesTo 是用于选择是否应执行该规则的条件表达式。如果 AppliesTo 字段为空，则该规则将始终执行。Secure Rule 的 AppliesTo 字段选择了一个资源属性，我们将在 代码清单 7-32 中回到这一点。
+输出显示两个 CAP：Secure Room Policy 和 Main Policy。每个策略都有一个 `CapId` 和 `Rules` 属性。展开 `Rules` 后，可以查看规则名称、描述及 `AppliesTo` 条件。`AppliesTo` 用于判断规则是否适用于当前资源；字段为空表示该规则不附加适用性条件。示例中的 Secure Rule 要求资源属性 `EnableSecure` 的值为 1，代码清单 7-32 将创建这一属性。
 
-让我们显示此规则的安全描述符。DACL 包含一个 AllowedCallback ACE，如果条件匹配，则授予 *Everyone* 组完全访问权限。在这种情况下，用户声明 clearance 必须设置为 TS/ST3，设备声明 location 必须设置为 Secure。
+相关资料：[Central Authorization Policy Rule](https://learn.microsoft.com/en-us/windows/win32/secauthz/central-authorization-policy-rule)、[AppContainer 概述与授权模型](https://learn.microsoft.com/en-us/windows/win32/secauthz/implementing-an-appcontainer)、[CreateRestrictedToken](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-createrestrictedtoken)、[NtObjectManager 中 Set-NtSecurityDescriptorDacl 的参数定义](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/main/NtObjectManager/NtSecurityFunctions.ps1)。
 
-我们将逐步实现中央访问策略访问检查的基本实现，以更好地理解该策略的用途。将 代码清单 7-31 中的代码添加到 代码清单 7-2 中 Get-PSGrantedAccess 函数的末尾。
+
+接下来查看 Secure Rule 的有效安全描述符。其 DACL 包含一条 `AllowedCallback` ACE。只有条件表达式成立时，这条 ACE 才会向 *Everyone* 授予完全访问权限。表达式要求用户声明 `clearance` 的值为 `TS/ST3`，同时要求设备声明 `location` 的值为 `Secure`。
+
+下面通过代码清单 7-31 展示 CAP 规则如何参与访问检查。将这段代码放在代码清单 7-2 的本地 DACL 检查成功分支中，并置于最终成功返回之前。示例用于说明 CAP ID 查询、规则适用性判断，以及多个适用规则的授权结果如何共同限制最终访问。
+
+这是一个教学实现，尚未覆盖 Exception Expression、Recovery CAP、Staging Policy 审计、`MAXIMUM_ALLOWED` 和对象类型结果列表。原生 MS-DTYP 算法会针对每条适用 CAPR，使用替换了 DACL 的安全描述符重新执行 `EvaluateTokenAgainstDescriptor`，其中包含特权处理、所有者隐含权限和 DACL 检查。代码清单 7-31 仅调用 `Get-DiscretionaryAccess`，所以它只演示 CAPR DACL 的授权交集。
 
 ```
-❶ if (!$success) {
+❶ if (!(Test-NtAccessMask $Context.RemainingAccess -Empty)) {
     return Get-AccessResult STATUS_ACCESS_DENIED
 }
 
@@ -5619,16 +5683,21 @@ if ($null -eq $capid) {
 }
 
 ❸ $policy = Get-CentralAccessPolicy -CapId $capid.Sid
-if ($null -eq $policy){
-    return Get-AccessResult STATUS_SUCCESS $Context.Privileges $DesiredAccess
+if ($null -eq $policy) {
+    # 原生 Windows 会区分“未配置 CAP”和“CAP ID 未匹配”两种情况。
+    # 已配置 CAP 但找不到该 ID 时，会使用 Recovery CAP。
+    # 本示例无法区分这两种情况，因此采用失败关闭策略。
+    return Get-AccessResult STATUS_ACCESS_DENIED
 }
 
 ❹ $effective_access = $DesiredAccess
 foreach($rule in $policy.Rules) {
+    # 本示例未实现 Exception Expression。
+    # 原生模型中，匹配的例外只豁免当前 CAPR，不豁免其他 CAPR 或资源 DACL。
     if ($rule.AppliesTo -ne "") {
         $resource_attrs = $null
-        if ($sd.ResourceAttributes.Count -gt 0) {
-            $resource_attrs = $sd.ResourceAttributes.ResourceAttribute
+        if ($SecurityDescriptor.ResourceAttributes.Count -gt 0) {
+            $resource_attrs = $SecurityDescriptor.ResourceAttributes.ResourceAttribute
         }
       ❺ if (!(Test-NtAceCondition -Token $Token -Condition $rule.AppliesTo
 -ResourceAttribute $resource_attrs)) {
@@ -5636,7 +5705,7 @@ foreach($rule in $policy.Rules) {
         }
     }
     $new_sd = Copy-NtSecurityDescriptor $SecurityDescriptor
-  ❻ Set-NtSecurityDescriptorDacl $rule.Sd.Dacl
+  ❻ Set-NtSecurityDescriptorDacl $new_sd $rule.Sd.Dacl
 
     $Context.SecurityDescriptor = $new_sd
     $Context.RemainingAccess = $DesiredAccess
@@ -5648,20 +5717,22 @@ foreach($rule in $policy.Rules) {
 ❾ if (Test-NtAccessMask $effective_access -Empty) {
     return Get-AccessResult STATUS_ACCESS_DENIED
 }
-❹ return Get-AccessResult STATUS_SUCCESS $Context.Privileges $effective_access
+❿ return Get-AccessResult STATUS_SUCCESS $Context.Privileges $effective_access
 ```
 
 *代码清单 7-31：中央访问策略检查*
 
-代码清单 7-31 在自由访问检查之后立即开始。如果此检查失败，$success 变量将为 False，我们应该返回 STATUS_ACCESS_DENIED ❶。要开始执行中央访问策略，我们需要从 SACL 中查询 ScopedPolicyId ACE ❷。如果没有 ScopedPolicyId ACE，我们可以返回成功。如果不存在 CapId 与 ACE 的 SID 匹配的中央访问策略，我们也返回成功 ❸。
+首先确认资源本地 DACL 已满足全部请求权限。如果 `RemainingAccess` 仍包含未获授予的访问位，本次访问就已经失败，函数直接返回 `STATUS_ACCESS_DENIED`❶。随后，从安全描述符的 SACL 中读取 `ScopedPolicyId` ACE❷。该 ACE 保存资源关联的 CAP ID。如果安全描述符中没有这条 ACE，说明该资源没有通过作用域策略 ID 关联 CAP，本阶段便保留本地访问检查的结果。
 
-在中央访问策略检查中，我们首先将有效访问设置为原始的 DesiredAccess ❹。我们将使用有效访问来确定在处理所有策略规则后可以授予多少 DesiredAccess。接下来，我们检查每个规则的 AppliesTo 条件表达式。如果没有值，则该规则适用于所有资源和令牌。如果有条件表达式，我们必须使用 Test-NtAceCondition 检查它，并传递安全描述符中的任何资源属性 ❺。如果测试未通过，检查应跳到下一个规则。
+接下来，使用 CAP ID 查询本机已部署的中央访问策略❸。原生访问检查会区分两种情况：系统没有配置 CAP 时，不执行中央策略检查；系统已配置 CAP，但资源指定的 CAP ID 无法匹配时，则使用 Recovery Central Access Policy 进行检查。本例的 `Get-CentralAccessPolicy -CapId` 只返回匹配的策略，无法区分“未配置 CAP”和“CAP ID 未匹配”，也未实现 Recovery CAP。因此，示例在查询不到策略时采用失败关闭处理并返回拒绝。这是教学实现的保守处理方式。
 
-我们使用原始安全描述符中的所有者、组和 SACL 构建新的安全描述符，但使用规则安全描述符中的 DACL ❻。如果规则适用，我们再次对 DesiredAccess 进行自由访问检查 ❼。在此检查之后，我们从 effective_access 变量中移除未授予的任何位 ❽。
+将 `$effective_access` 初始化为原始请求掩码 `DesiredAccess`❹，然后逐条检查策略中的规则。`AppliesTo` 为空时，表示规则没有附加资源适用性条件；如果存在表达式，函数便调用 `Test-NtAceCondition`，并传入资源安全描述符中的 Resource Attribute 信息进行求值❺。表达式不成立，说明当前规则不适用于该资源，循环便继续检查下一条规则。
 
-一旦我们检查了所有适用的规则，我们测试有效访问是否为空。如果为空，则中央访问策略未授予令牌任何访问权限，因此我们返回 STATUS_ACCESS_DENIED ❾。否则，我们返回成功，但仅返回剩余的有效访问，该访问授予的权限少于第一次访问检查的结果 ❿。
+对于每条适用的规则，先复制资源安全描述符，再将该规则安全描述符中的 DACL 替换到副本中❻。这样既保留了资源的所有者、组和 SACL 等信息，又能使用 CAPR 的 DACL 执行授权检查。`Set-NtSecurityDescriptorDacl` 的第一个参数是要修改的安全描述符，第二个参数是要写入的 DACL。随后，函数依据该规则执行访问检查❼，并从 `$effective_access` 中移除本轮未能获得的访问位❽。每条适用规则都会进一步限制最终访问掩码；某项权限一旦未通过适用规则的检查，后续规则就不能重新授予它。
 
-虽然大多数中央访问策略设计用于检查文件，但我们可以修改任何资源类型以执行策略。要为其他资源启用它，我们需要做两件事：设置一个带有要启用策略的 SID 的作用域策略 ID ACE，并添加任何资源属性 ACE 以匹配 AppliesTo 条件（如果有）。我们在 代码清单 7-32 中执行这些任务。
+处理完所有规则后，检查 `$effective_access` 是否为空❾。若为空，表示本地 DACL 虽然满足请求，但所有适用 CAPR 的交集没有留下任何可授予的访问位，因此返回 `STATUS_ACCESS_DENIED`。若掩码仍包含访问位，则返回 `STATUS_SUCCESS`，并将交集结果作为最终授予的访问权限❿。
+
+中央访问策略通常用于文件服务器上的资源。下面的示例展示如何在安全描述符中构造资源属性 ACE 和作用域策略 ID ACE，以演示 CAP 所需的 SACL 信息。实际能否在其他对象类型上强制执行 CAP，取决于对应资源管理器是否支持动态访问控制及相关策略处理；不能仅凭安全描述符中存在这两类 ACE，就推断任意对象类型都会执行 CAP。代码清单 7-32 使用注册表键展示安全描述符的构造和设置过程。
 
 ```
 PS> $sd = New-NtSecurityDescriptor
@@ -5698,25 +5769,25 @@ Control: SaclPresent
 
 *代码清单 7-32：为注册表项启用 Secure Room Policy*
 
-首先，我们需要添加一个资源属性ACE，以满足安全规则的AppliesTo条件。我们创建一个名为EnableSecure的安全属性对象，其值为单个Int64类型的1 ❶。我们将此安全属性添加到安全描述符SACL中类型为ResourceAttribute的ACE中 ❷。然后，我们需要设置中央访问策略的SID，这可以从Get-CentralAccessPolicy命令的输出中获取，并将其放入ScopedPolicyId ACE中 ❸。我们可以格式化安全描述符以检查ACE是否正确。
+首先，创建名为 `EnableSecure` 的资源安全属性，并将其值设为 Int64 类型的 `1`❶。随后将该属性写入安全描述符 SACL 中的 `SYSTEM_RESOURCE_ATTRIBUTE_ACE`❷，使规则的 `AppliesTo` 表达式能够读取该资源属性。接着，从 `Get-CentralAccessPolicy` 的输出中取得 CAP ID，并将其写入 `SYSTEM_SCOPED_POLICY_ID_ACE`❸。最后格式化安全描述符，检查资源属性和作用域策略 ID 是否正确。
 
-接下来，我们将这两个ACE设置到资源上。在本例中，我们选择的资源是一个注册表键 ❺。请注意，您必须事先创建此注册表键，操作才能成功。SecurityInformation参数必须设置为Scope和Attribute。正如我们在第5章中观察到的，要设置ScopedPolicyId ACE，我们需要AccessSystemSecurity访问权限，这意味着我们需要先启用SeSecurityPrivilege特权 ❹。
+接下来，将资源属性和作用域策略 ID 写入目标资源❺。本例使用注册表键，因此必须先创建 `MACHINE\SOFTWARE\PROTECTED`。`SecurityInformation` 参数指定 `Scope` 和 `Attribute`，分别对应作用域策略 ID 与资源属性信息。设置 SACL 中这些信息需要 `ACCESS_SYSTEM_SECURITY` 访问权，因此先启用 `SeSecurityPrivilege`❹。
 
-如果您访问该注册表键，应该会发现策略已被强制执行。请注意，由于中央访问策略是为文件系统配置的，安全描述符中的访问掩码可能无法与其他资源（如注册表键）正确配合使用。如果您确实希望支持此行为，可以手动在Active Directory中配置属性。
+此示例重点展示如何构造并设置资源属性及作用域策略 ID。CAP 的典型强制执行场景是受支持的文件服务器资源；注册表键示例不能单独证明注册表资源管理器会像文件系统一样执行 CAP。若要验证某类资源上的实际强制执行行为，必须结合对应资源管理器的动态访问控制支持和真实 Windows 环境进行测试。
 
-最后要提到的一点是，中央访问策略规则支持指定暂存安全描述符以及正常的安全描述符。我们可以使用此暂存安全描述符在广泛部署之前测试即将进行的安全更改。暂存安全描述符的检查方式与正常安全描述符相同，但检查结果仅用于与实际授予的访问权限进行比较，如果两个访问掩码不同，则会生成审计日志。
+最后，CAPR 可以同时配置有效安全描述符和暂存安全描述符。暂存描述符用于在正式实施规则前评估候选授权变更。启用 Central Access Policy Staging 高级审核后，系统会额外执行暂存 DACL 的访问检查，并将结果与有效策略的结果比较；两者存在差异时记录审计事件。该过程用于评估策略影响，不改变当前访问请求的实际授权结果。
 
 ### 实际示例
 
-最后，我们通过一些实际示例来运用本章学到的命令。
+本节通过两个示例，说明如何观察 Windows 的访问检查结果。第一个示例使用前文介绍的教学实现，展示不同令牌和访问请求如何影响检查结果；第二个示例使用 NtObjectManager，查询当前令牌对系统对象能够获得的访问权限。
 
 #### 使用 Get-PSGrantedAccess 命令
 
-在本章中，我们构建了自己的访问检查过程实现：`Get-PSGrantedAccess` 命令。在本节中，我们将探讨该命令的使用。你可以从本书随附的在线附加材料中的 *chapter_7_access_check_impl.psm1* 文件中获取包含该命令的模块。
+前文使用 `Get-PSGrantedAccess` 逐步展示了访问检查的主要阶段，并将教学实现封装在本书配套材料 *chapter_7_access_check_impl.psm1* 中。下面通过几个访问请求，观察安全描述符、访问令牌和已启用特权如何影响最终检查结果。
 
-由于 `Get-PSGrantedAccess` 是访问检查的简单实现，它缺少某些功能，例如支持计算最大访问权限。然而，它仍然可以帮助你理解访问检查过程。例如，你可以在 PowerShell 集成脚本环境（ISE）或 Visual Studio Code 中使用 PowerShell 调试器逐步执行访问检查，并根据不同输入观察其运行方式。
+`Get-PSGrantedAccess` 是用于说明访问检查流程的教学实现，并不等同于 Windows 原生访问检查，也没有覆盖所有请求类型和对象类型检查结果。它的主要用途是帮助读者把前文介绍的概念联系起来：通过观察各阶段对 `RemainingAccess` 的处理，可以理解特权、所有者身份和 DACL 如何共同影响访问结果。
 
-以非管理员拆分令牌用户身份运行 代码清单 7-33 中的命令。
+以下示例需要使用具有 UAC 拆分令牌的管理员账户。首先使用该账户的筛选令牌执行普通访问检查，再取得与之关联的链接令牌，并在链接令牌上启用 `SeTakeOwnershipPrivilege`。比较两次检查结果，可以看到该特权如何满足 `WRITE_OWNER` 请求。
 
 
 
@@ -5753,19 +5824,27 @@ Status               Privileges                 GrantedAccess
 
 *代码清单 7-33：使用 Get-PSGrantedAccess 命令*
 
-首先，我们导入包含 `Get-PSGrantedAccess` 命令的模块 ❶。导入操作假定模块文件保存在当前目录中；如果不是，请相应修改路径。然后，我们构建一个限制性安全描述符，仅授予 *Everyone* 组读取权限，不授予其他任何人 ❷。
+首先导入包含 `Get-PSGrantedAccess` 的模块❶。示例假定模块文件位于当前目录；如果文件位于其他位置，需要相应调整路径。随后创建一个文件对象的安全描述符，将所有者和主组设置为 `SYSTEM`，并在 DACL 中向 *Everyone* 授予 `GenericRead`❷。
 
-接下来，我们调用 `Get-PSGrantedAccess`，请求 `GenericRead` 访问权限以及文件对象类型的通用映射 ❸。我们未指定 `Token` 参数，这意味着检查将使用调用者的有效令牌。命令返回 `STATUS_SUCCESS`，且授予的访问权限与我们最初传递的所需访问权限一致。
+接下来，使用文件对象对应的 `GenericMapping`，将 `GenericRead` 请求映射为文件对象的具体访问位，并执行访问检查❸。由于没有指定 `-Token`，函数使用当前有效令牌。该令牌属于 *Everyone*，因此能够匹配 DACL 中的读取允许 ACE，检查结果为 `STATUS_SUCCESS`。
 
-然后，我们将所需访问权限更改为仅 `WriteOwner` 访问权限 ❹。根据限制性安全描述符，只有安全描述符的所有者（设置为 *SYSTEM* 用户）应获得此访问权限。当我们重新运行访问检查时，得到 `STATUS_ACCESS_DENIED` 且未授予任何访问权限 ❺。
+随后将请求改为 `WriteOwner`❹。安全描述符的所有者是 `SYSTEM`，当前筛选令牌既不匹配该 Owner SID，DACL 中也没有授予 `WRITE_OWNER` 的 ACE。因此，令牌无法通过所有者规则或 DACL 获得该权限，检查返回 `STATUS_ACCESS_DENIED`，授予掩码为 0❺。
 
-为了展示如何绕过这些限制，我们查询调用者的链接令牌 ❻。如 第 4 章 所述，UAC 使用链接令牌来暴露完整的管理员令牌。除非你以拆分令牌管理员身份运行脚本，否则此命令将无法工作。然而，我们可以在链接令牌上启用 `SeTakeOwnershipPrivilege` 特权 ❼，这应能绕过 `WriteOwner` 的所有者检查。访问检查现在应返回 `STATUS_SUCCESS` 并授予所需访问权限 ❽。`Privileges` 列显示 `SeTakeOwnershipPrivilege` 被用于授予访问权限。
+为了观察特权的作用，示例取得当前筛选令牌关联的链接令牌❻。UAC 拆分令牌机制会为管理员账户提供关联的完整令牌；普通标准用户通常没有可用的链接令牌。随后，在链接令牌上启用 `SeTakeOwnershipPrivilege`❼，再次请求 `WriteOwner`。访问检查的特权处理阶段识别到该特权已启用，便可用它满足 `WRITE_OWNER` 请求。因此，这次检查返回 `STATUS_SUCCESS`，授予掩码包含 `WriteOwner`❽。`Privileges` 列记录了本次检查实际使用的特权。
 
-如前所述，建议在调试器中运行此脚本并单步进入 `Get-PSGrantedAccess`，以跟随访问检查过程，从而更好地理解它。我还建议尝试在安全描述符中使用不同的值组合。
+获得 `WRITE_OWNER` 表示调用者通过访问检查，具备请求修改对象所有者的权限。但这并不意味着可以不受限制地指定任意所有者 SID。实际修改可以通过 `SetSecurityInfo` 或 `SetNamedSecurityInfo` 完成，并在 `SECURITY_INFORMATION` 中指定 `OWNER_SECURITY_INFORMATION`。所有者 SID 的选择还受到令牌权限约束：未启用 `SeRestorePrivilege` 时，调用者通常只能指定自己的用户 SID，或令牌中具有 `SE_GROUP_OWNER` 属性的组 SID；启用 `SeRestorePrivilege` 后，才可以指定其他有效的用户或组 SID。
+
+还要区分不同的安全描述符修改权限：`WRITE_OWNER` 用于请求修改 Owner 字段；修改 DACL 需要 `WRITE_DAC`；写入文件数据则需要相应的文件数据访问权。
+
+如果希望进一步观察这些概念之间的关系，可以在调试器中逐步执行 `Get-PSGrantedAccess`，查看特权检查、所有者检查和 DACL 检查如何影响剩余访问掩码。也可以改变安全描述符中的 Owner SID、DACL ACE 或请求访问掩码，比较不同条件下的结果。
+
+
+
+参考：[SeAccessCheck](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-seaccesscheck)、[SeTakeOwnershipPrivilege](https://learn.microsoft.com/en-us/windows/win32/secauthz/privilege-constants)、[SetNamedSecurityInfo](https://learn.microsoft.com/en-us/windows/win32/api/aclapi/nf-aclapi-setnamedsecurityinfow)。
 
 #### 计算资源的授予访问权限
 
-如果你确实需要知道资源的授予访问权限，最好使用 `Get-NtGrantedAccess` 命令，而不是我们开发的 PowerShell 实现。让我们看看如何使用此命令获取资源列表的授予访问权限。在 代码清单 7-34 中，我们将采用 第 6 章 中使用的脚本来查找对象的所有者，并计算完整的授予访问权限。
+分析实际系统对象时，可以使用 NtObjectManager 提供的 `Get-NtGrantedAccess`。该命令会根据对象类型采用相应的 `GenericMapping`，将通用访问权转换为该对象类型对应的具体访问掩码。默认情况下，如果没有指定 `-Access`，命令会请求 `MAXIMUM_ALLOWED`，由 Windows 根据令牌和安全描述符计算该主体能够获得的最大访问权限。代码清单 7-34 在第 6 章对象枚举示例的基础上，读取对象安全描述符并计算当前令牌的访问结果。
 
 
 
@@ -5813,41 +5892,45 @@ SyncRootManagerRegistryUpdateEvent Event       QueryState, ModifyState, ...
 
 *代码清单 7-34：枚举对象并获取其授予访问权限*
 
-在此修改版的脚本中（基于 代码清单 6-37 创建），我们不再仅仅检查所有者 SID，而是调用带有安全描述符的 `Get-NtGrantedAccess` ❶。这应能检索调用者的授予访问权限。另一种策略是检查任何模拟令牌在标识级别（Identification level）的授予访问权限，并在句柄上具有 `Query` 访问权限，然后将其作为 `Token` 参数传递。在下一章中，我们将探讨一种更简单的方法来进行大规模访问检查，而无需编写自己的脚本。
+参考：[Get-NtGrantedAccess 实现（NtObjectManager）](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/main/NtObjectManager/Cmdlets/Object/GetGrantedAccessCmdletBase.cs)、[Get-NtGrantedAccess 参数实现](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/main/NtObjectManager/Cmdlets/Object/GetNtGrantedAccessCmdlet.cs)。
+
+该脚本由代码清单 6-37 修改而来。与原脚本只检查对象的 Owner SID 不同，这里将对象安全描述符传递给 `Get-NtGrantedAccess`，让系统根据访问令牌和 DACL 执行访问检查❶。未指定 `-Token` 时，命令使用当前有效令牌，并以 Identification 级别的模拟令牌执行检查。未指定 `-Access` 时，命令请求 `MAXIMUM_ALLOWED`，因此输出表示该令牌依据对象安全描述符能够获得的最大访问掩码。
+
+这里得到的是根据指定令牌和安全描述符计算出的访问检查结果，而不是某个已打开句柄实际获得的访问权限。若要检查其他主体，可以通过 `-Token` 传入相应的访问令牌。命令需要查询并复制该令牌，因此传入的令牌句柄必须具有相应的访问权限。
 
 ### 总结
 
-在本章中，我们详细阐述了Windows中访问检查过程的实现，包括操作系统的强制访问检查、令牌所有者和特权检查，以及自主访问检查。我们还构建了自己的访问检查过程实现，以便您更好地理解它。
+本章围绕 Windows 如何决定主体能否访问对象展开。访问检查会综合考虑访问令牌中的用户与组身份、特权和完整性级别，以及安全描述符中的所有者信息、DACL 和其他适用的安全策略，最终确定请求能够获得哪些访问权限。
 
-接下来，我们探讨了两种类型的沙盒令牌（受限令牌和lowbox令牌）如何影响访问检查过程，以限制资源访问。最后，我们讨论了对象类型检查和中央访问策略，这些是Windows企业安全的重要特性。
+本章还介绍了受限令牌、Write-restricted Token 和 LowBox 令牌如何改变访问检查过程，解释普通 SID、Restricting SID、Package SID 与 Capability SID 在授权中的不同作用。最后，通过对象类型访问检查和中央访问策略，进一步说明 Windows 如何将授权控制细化到对象、属性以及企业资源层面。
 
 ## 8. 其他访问检查使用场景
 
-访问检查决定了调用者在打开内核资源时应具有何种访问权限。然而，我们有时会出于其他原因执行这些检查，因为它们可以作为额外的安全机制。本章将详细介绍一些将访问检查用作辅助安全机制的示例。
+访问检查通常用于确定调用者能否打开某个对象，以及打开后能够执行哪些操作。但 Windows 也会在其他安全场景中使用访问检查，将它作为判断调用者身份和权限状态的辅助机制。本章将介绍几种这样的用途。
 
-我们首先探讨遍历检查，它用于确定调用者是否有权访问资源层次结构。接下来，我们将讨论在句柄复制时如何使用访问检查。我们还会考虑访问检查如何限制沙盒应用程序对内核信息（如进程列表）的访问。最后，我将介绍一些额外的PowerShell命令，用于自动化资源的访问检查。
+首先介绍遍历检查，了解系统如何判断调用者能否沿目录或对象命名空间到达目标资源；随后讨论句柄复制时何时需要重新执行访问检查。接着，说明内核如何利用访问检查识别沙箱调用者，并限制其查询敏感内核信息或执行危险操作的能力。最后介绍用于批量检查资源访问权限的 PowerShell 命令。
 
 ### 遍历检查
 
-在访问层级资源集（如对象目录树）时，用户必须遍历层级结构直至到达目标资源。对于层级中的每个目录或容器，系统都会执行一次访问检查，以确定调用者是否可以继续进入下一个容器。此检查称为*遍历检查*，每当代码在I/O管理器或对象管理器中查找路径时都会执行。例如，图8-1展示了使用路径*ABC\QRS\XYZ\OBJ*访问OMNS对象所需的遍历检查。
+访问对象目录或文件系统目录等层级资源时，系统必须沿路径逐级查找，才能到达最终对象。路径中的目录或容器构成了访问路径上的中间节点，系统可以对这些节点执行遍历检查，以判断调用者是否有权继续向下查找。此类检查发生在 I/O 管理器或对象管理器解析路径的过程中。图 8-1 展示了通过路径 *ABC\\QRS\\XYZ\\OBJ* 打开 OMNS 对象时涉及的遍历检查。
 
 ![img](./image/02.PART%20II%20THE%20WINDOWS%20SECURITY%20REFERENCE%20MONITOR/Figure8-1.webp)
 
 图8-1：访问OBJ所需的遍历检查
 
-如您所见，在访问*OBJ*之前必须执行三次访问检查。每次访问检查都会从容器中提取安全描述符，然后检查特定类型的访问权限以确定是否允许遍历。OMNS和文件目录都可以授予或拒绝遍历访问。例如，如果*QRS*拒绝调用者的遍历访问，遍历检查将失败，如图8-2所示。
+如图所示，在到达 *OBJ* 之前，需要经过 *ABC*、*QRS* 和 *XYZ* 等中间目录。路径解析过程中，系统会检查相应目录的安全描述符，判断调用者是否具有继续遍历所需的访问权。对象管理器命名空间（OMNS）中的目录和文件系统目录都可以通过访问控制规则允许或拒绝遍历。例如，若 *QRS* 拒绝调用者的遍历访问，路径解析就会在该处失败，如图 8-2 所示。
 
 ![img](./image/02.PART%20II%20THE%20WINDOWS%20SECURITY%20REFERENCE%20MONITOR/Figure8-2.webp)
 
 图8-2：遍历检查在QRS处被阻止
 
-即使调用者能通过*XYZ*和*OBJ*的访问检查，由于*QRS*现在通过遍历检查拒绝访问，他们也无法再通过*ABC\QRS\XYZ\OBJ*路径访问*OBJ*。
+如果本次访问需要执行遍历检查，那么即使调用者有权访问 *XYZ* 和 *OBJ*，只要不能通过中间容器 *QRS*，就无法沿完整路径 *ABC\\QRS\\XYZ\\OBJ* 打开目标。这里的前提是系统确实检查了该中间容器的遍历权限。
 
-如果任何父容器拒绝遍历访问，遍历检查将阻止用户访问其资源。这是出乎意料的行为——为什么用户不能访问自己的资源？这也带来了性能问题。如果用户必须访问每个父容器才能访问其文件，那么内核必须花费时间和精力对每个容器执行访问检查，而安全方面真正重要的只是用户是否有权访问他们想要打开的资源。
+在文件系统里，沿已知路径通过一个目录、列出该目录的内容、打开最终文件，是三项不同的操作。允许遍历不意味着允许列目录，能否打开最终文件也仍取决于对文件本身的访问检查。逐级检查中间目录会增加路径解析开销；接下来介绍 Windows 如何在适用时跳过这一步。
 
 #### SeChangeNotifyPrivilege特权
 
-为了使遍历检查行为更接近您的预期，并减少性能影响，SRM定义了SeChangeNotifyPrivilege特权，几乎所有令牌对象默认都启用了此特权。当此特权启用时，系统会完全跳过遍历检查，允许用户访问原本会被不可访问的父容器阻止的资源。在代码清单 8-1中，我们使用OMNS目录对象验证该特权的行为。
+[`SeChangeNotifyPrivilege`（绕过遍历检查）](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/bypass-traverse-checking)通常默认启用。它只让调用者在解析路径时跳过中间目录的遍历权限检查，不授予列目录或访问最终对象的权限。代码清单 8-1 使用对象管理器命名空间（OMNS）里的目录对象演示这一行为。
 
 
 
@@ -5875,15 +5958,15 @@ True
 
 *代码清单 8-1：测试SeChangeNotifyPrivilege以绕过遍历检查*
 
-我们首先创建一个Mutant对象及其所有父目录，通过使用CreateDirectories属性自动创建目录❶。我们确保特权已启用❷，然后使用Test-NtObject命令检查Mutant对象是否可以被打开。在输出中，我们可以看到我们能够打开Mutant对象。
+首先创建一个 Mutant 对象，并通过 `-CreateDirectories` 自动创建路径中缺少的父目录❶。随后启用 `SeChangeNotifyPrivilege`❷，再使用 `Test-NtObject` 检查能否打开该 Mutant。此时检查成功，说明对象可以通过给定路径访问。
 
-然后，我们在*QRS*目录上设置一个具有空DACL的安全描述符❸。这应该阻止对该目录对象的所有访问，包括遍历访问。但当我们再次检查访问权限时，我们看到我们仍然可以访问Mutant对象，因为我们启用了SeChangeNotifyPrivilege特权❹。
+接着，为 *QRS* 目录设置一个空 DACL❸。空 DACL 不包含任何允许 ACE，因此普通访问检查不会授予对该目录的访问权，包括遍历所需的访问权。然而，再次执行路径打开时仍然成功❹。这是因为令牌启用了 `SeChangeNotifyPrivilege`，系统绕过了中间目录的遍历检查。
 
-现在我们禁用该特权并再次尝试打开Mutant对象❺。这次，目录遍历失败。没有SeChangeNotifyPrivilege特权或对*QRS*目录的访问权限，我们无法再打开Mutant对象。然而，我们的最终检查表明，如果我们对*QRS*之后的父目录（如*XYZ*）具有访问权限，我们可以通过使用该目录作为Root参数进行相对打开来访问Mutant对象❻。
+随后禁用该特权，再次尝试打开 Mutant❺。由于 *QRS* 的空 DACL 阻止遍历检查，路径解析失败。最后，示例将 *XYZ* 目录句柄作为 `-Root` 参数，使用相对路径打开 Mutant❻。此时查找从 *XYZ* 开始，不再经过 *QRS*，因此只要后续路径和目标对象的访问检查通过，仍然可以成功打开。
 
 #### 有限检查
 
-内核包含对遍历检查的额外性能改进。如果SeChangeNotifyPrivilege特权被禁用，内核将调用SeFastTraverseCheck函数，该函数执行更有限的检查而不是完整的访问检查。为完整起见，我在PowerShell中重新实现了SeFastTraverseCheck函数，以便更详细地探索其行为。代码清单 8-2显示了实现。
+当 `SeChangeNotifyPrivilege` 未启用时，内核会先对适用的目录对象执行 `SeFastTraverseCheck`。该快速检查依据令牌标志和 DACL 中的特定 ACE 判断能否直接放行遍历请求。返回 `TRUE` 时，调用方跳过完整访问检查；返回 `FALSE` 时，调用方继续执行 `SeAccessCheck`，由完整的主体上下文和 DACL 决定最终访问结果。代码清单 8-2 用 PowerShell 展示快速检查的简化逻辑。
 
 
 
@@ -5904,7 +5987,7 @@ function Get-FastTraverseCheck {
     }
     $sid = Get-Ntsid -KnownSid World
     foreach($ace in $SecurityDescriptor.Dacl) {
-      ❹ if ($ace.IsInheritedOnly -or !$ace.IsAccessGranted($AccessMask)) {
+      ❹ if ($ace.IsInheritOnly -or !$ace.IsAccessGranted($AccessMask)) {
             continue
         }
       ❺ if ($ace.IsDeniedAce) {
@@ -5921,9 +6004,9 @@ function Get-FastTraverseCheck {
 
 *代码清单 8-2：SeFastTraverseCheck的PowerShell实现*
 
-首先，我们定义函数所需的三个参数：令牌的标志、目录对象的安全描述符，以及要检查的遍历访问权限❶。我们指定访问权限是因为对象管理器和I/O管理器对目录和文件对象使用此函数，而遍历访问权限的值在这两种对象类型之间有所不同；将访问权限作为参数指定，使得检查函数能够处理这两种情况。
+函数接收三个参数：令牌标志、安全描述符，以及本次检查所需的遍历访问掩码❶。之所以将访问掩码作为参数，是因为对象管理器目录和文件系统目录使用的遍历权限并不相同；调用者必须提供与目标对象类型对应的访问位。
 
-接下来，我们检查安全描述符的DACL是否为NULL，如果是，则授予访问权限❷。随后，我们检查两个令牌标志❸。如果标志指示令牌已被过滤或受限，则快速检查失败。内核从调用者的令牌对象中复制这些标志。我们可以通过用户模式使用令牌对象上的`Flags`属性获取这些标志，如代码清单 8-3所示。
+首先检查安全描述符是否具有 NULL DACL。NULL DACL 表示 DACL 不限制访问，因此快速检查直接返回允许❷。随后检查令牌是否带有 `IsFiltered` 或 `IsRestricted` 标志❸。任一标志存在时，快速检查返回 `FALSE`，调用方转入完整访问检查。内核从调用者的令牌对象读取这些标志；用户模式程序也可以通过令牌对象的 `Flags` 属性查询，如代码清单 8-3 所示。
 
 ```
 PS> $token = Get-NtToken -Pseudo -Primary
@@ -5936,19 +6019,27 @@ Limited
 
 *代码清单 8-3：查询令牌标志*
 
-请注意，标志包括`IsFiltered`。如果你不是在受限令牌沙箱中运行，为什么这个标志会被设置？查询令牌提升类型显示其为`Limited`，这意味着它是UAC管理员默认令牌。要将完整管理员令牌转换为默认令牌，LSASS使用`NtFilterToken`系统，这将设置`IsFiltered`标志但不会设置`IsRestricted`，因为它只是移除组，而不是添加受限SID。这意味着，虽然UAC管理员以默认用户身份运行代码时永远无法通过快速遍历检查，但普通用户可以。这种行为没有安全影响，但确实意味着如果`SeChangeNotifyPrivilege`被禁用，资源查找性能将受到影响。
+注意，输出中包含 `IsFiltered` 标志。即使当前进程并非运行在通常所说的受限令牌沙箱中，该标志也可能出现。进一步查看 `ElevationType`，结果为 `Limited`，说明当前令牌是 UAC 管理员账户日常使用的筛选令牌。
 
-代码清单 8-3中的最终检查包括枚举DACL的ACE。如果ACE是仅继承的或不包含所需的遍历访问掩码，则跳过它❹。如果是拒绝ACE，则快速遍历检查失败❺，并且完全不检查ACE的SID。最后，如果是允许ACE且SID等于*Everyone*组的SID，则快速检查成功❻。如果没有更多ACE，则检查失败❼。
+对于 UAC 管理员账户，LSASS 通过 `NtFilterToken` 创建日常使用的筛选令牌，并移除或禁用部分管理员组身份。该令牌带有 `IsFiltered` 标志，但没有 Restricting SID，因此不带 `IsRestricted` 标志。`SeFastTraverseCheck` 检测到 `IsFiltered` 后返回 `FALSE`，随后由完整访问检查根据筛选令牌中的 SID 和目标目录的 ACE 判定遍历权限。`IsFiltered` 决定快速检查路径，不直接决定最终访问结果。
 
-请注意，此快速检查不考虑调用者的令牌是否启用了*Everyone*组。这是因为通常移除*Everyone*组的唯一方式是过滤令牌。最大的例外是匿名令牌，它没有任何组，但也没有以任何方式被过滤。
+接下来，函数按顺序检查 DACL 中的 ACE。如果 ACE 仅用于继承，或其访问掩码不包含本次要求的遍历权限，就跳过该 ACE❹。遇到适用的拒绝 ACE 时，快速检查立即返回 `FALSE`❺；该快速路径不再判断拒绝 ACE 中的 SID。遇到允许 ACE 时，只有其 SID 为 *Everyone*（S-1-1-0），快速检查才返回 `TRUE`❻。遍历完所有 ACE 仍未找到直接放行条件时，函数返回 `FALSE`❼，调用方随后执行完整访问检查。
+
+这项快速检查不会逐一确认调用者的令牌是否启用了 *Everyone* 组，而是利用令牌标志作出简化判断：正常情况下，过滤令牌会被前面的 `IsFiltered` 检查排除。匿名令牌是一个特殊情况，它不包含通常的 *Everyone* 组身份，但并不因此自动带有这里检查的过滤标志。
 
 现在，让我们转向访问检查的另一个用途：在分配重复句柄时考虑授予的访问权限。
 
 ### 句柄复制访问检查
 
-系统在创建或打开返回句柄的内核资源时，始终会执行访问检查。但当该句柄被复制时情况又如何呢？在最简单的情况下，如果新句柄与原始句柄具有相同的授予访问掩码，系统将不会执行任何检查。同样，如果降低授予访问掩码的部分权限，也不会触发额外的访问检查。然而，如果你想为复制的句柄增加额外的访问权限，内核将从对象中查询安全描述符，并执行新的访问检查以决定是否允许该访问。
+创建或打开内核对象并返回句柄时，系统通常会执行访问检查，以确定句柄能够获得哪些权限。那么，复制一个已经存在的句柄时，是否也会重新检查？这取决于新句柄请求的访问权限。
 
-当你复制句柄时，必须同时指定源进程和目标进程的句柄，并且访问检查是在目标进程的上下文中进行的。这意味着访问检查考虑的是目标进程的主令牌，而非源进程的令牌。如果特权进程尝试将句柄复制到权限较低的进程并附带额外访问权限，这可能会成为问题。此类操作将因拒绝访问而失败。
+如果新句柄保留原句柄已有的访问掩码，或者只请求其中一部分权限，系统不需要重新授予额外权限，因此通常不会再次执行访问检查。相反，如果新句柄请求了原句柄不具备的访问位，内核就需要根据对象的安全描述符重新执行访问检查，判断这些新增权限是否可以授予。
+
+句柄复制涉及源进程和目标进程。请求新增访问权限时，内核依据目标进程的安全上下文执行访问检查，而不是沿用源进程取得原句柄时的授权结果。若执行复制的线程处于模拟状态，线程模拟令牌也会参与主体上下文的确定；这一情况将在后面的“线程的进程上下文”一节说明。
+
+![句柄复制时的访问检查分支](./image/diagrams/handle-duplication-access-check.svg)
+
+*补充示意图：请求权限不超过源句柄时可直接复制；请求新增权限时，需要通过句柄标志检查及相应的完整访问检查。*
 
 代码清单 8-4 演示了这种句柄复制访问检查行为。
 
@@ -5979,11 +6070,13 @@ A process has requested access to an object, ...
 
 *代码清单 8-4：测试句柄复制访问检查行为*
 
-我们首先创建一个具有空DACL的新Mutant对象，并仅请求句柄上的`ModifyState`和`ReadControl`访问权限❶。这将阻止所有用户访问该对象，但所有者除外，由于上一章所述的所有者检查，所有者可以获得`ReadControl`和`WriteDac`访问权限。我们通过请求相同的访问权限来测试复制，新句柄返回了该权限❷。
+首先创建一个具有空 DACL 的 Mutant 对象，并在创建时请求 `ModifyState` 和 `ReadControl`❶。`New-NtMutant` 返回的初始句柄具有这两项请求权限；空 DACL 不包含授予这些权限的 ACE。对象所有者还可以依据所有者规则获得 `ReadControl` 和 `WriteDac`。随后复制句柄，不指定新的访问掩码，复制得到的句柄保留原句柄已有的授予权限❷。
 
-接下来，我们仅请求`ModifyState`访问权限❸。由于Mutant的DACL为空，在访问检查期间不会授予此访问权限，而我们在新句柄上获得了`ModifyState`，因此我们知道没有执行访问检查。最后，我们尝试通过请求`GenericAll`访问权限来增加我们的访问权限❹。由于我们请求的访问权限高于句柄当前拥有的权限，现在必须执行访问检查。此检查导致拒绝访问错误。
+接下来，复制时只请求 `ModifyState`❸。新句柄仍然获得该权限，说明系统只是从原句柄已授予的访问掩码中取出所请求的子集，无须针对对象重新执行 DACL 访问检查。最后，尝试将新句柄的访问权限提升为 `GenericAll`❹。由于请求包含原句柄不具备的访问位，内核必须重新执行访问检查；空 DACL 无法为这些新增权限提供允许 ACE，因此操作返回拒绝访问。
 
-如果在创建Mutant时未设置安全描述符，则对象将没有关联的安全属性，最后一次检查将成功，授予完全访问权限。如第2章所述，在将未命名句柄复制到权限较低的进程时，如果降低访问权限，需要格外小心；目标进程可能能够将句柄重新复制为具有更多访问权限的句柄。在代码清单 8-5中，我们测试`NtDuplicateObject`的`NoRightsUpgrade`标志，以了解它如何影响句柄复制访问检查。
+如果创建 Mutant 时没有指定安全描述符，对象就不会使用本例中的空 DACL 限制访问。此时，后续请求更高访问权限的句柄复制可能成功，因为对象的安全属性允许该访问。
+
+不过，在向低权限进程传递未命名对象的句柄时，仅仅降低第一次复制时的访问掩码并不足以确保目标进程永远无法提升权限。若对象没有可限制访问的安全描述符，目标进程可能再次复制该句柄，并请求更多访问权限。代码清单 8-5 展示 `Copy-NtObject -NoRightsUpgrade` 如何为新句柄设置禁止权限升级属性。
 
 
 
@@ -6003,31 +6096,35 @@ A process has requested access to an object, ...
 ```
 
 
-*代码清单 8-5：测试NtDuplicateObject的NoRightsUpgrade标志*
+*代码清单 8-5：测试 OBJ_NO_RIGHTS_UPGRADE 句柄属性*
 
-我们首先创建一个未命名的Mutant对象，该对象将没有关联的安全描述符。我们仅请求具有`ModifyState`访问权限的初始句柄。然而，我们尝试复制具有`GenericAll`访问权限的新句柄却成功了，授予我们完全访问权限。
+首先创建一个未命名的 Mutant 对象，并只为初始句柄请求 `ModifyState`。由于对象没有关联的安全描述符，随后复制句柄并请求 `GenericAll` 仍然成功，新句柄因此获得了 Mutant 对象支持的全部访问权限。
 
-现在我们测试`NoRightsUpgrade`标志。由于我们未指定任何访问掩码，句柄将以`ModifyState`访问权限被复制。使用新句柄，我们再次执行复制，这次请求`GenericAll`访问权限。我们可以观察到句柄复制失败。这不是由于访问检查，而是因为内核中句柄条目上设置的标志，指示任何请求更多访问权限的操作应立即失败。这防止了句柄被用于获取额外的访问权限。
+接下来，使用 `Copy-NtObject -NoRightsUpgrade` 复制原句柄。这里的 `NoRightsUpgrade` 对应对象管理器句柄属性 `OBJ_NO_RIGHTS_UPGRADE`，它不是 `NtDuplicateObject` 的 `Options` 参数中的 `DUPLICATE_*` 选项，而是附着在新句柄表项上的属性。由于没有指定新的访问掩码，新句柄仍只具有 `ModifyState`。然后尝试从这个新句柄再次复制，并请求 `GenericAll`。这次操作直接失败。
 
-复制句柄的错误处理可能导致漏洞；例如，CVE-2019-0943，这是我在Windows上一个负责缓存字体文件详细信息的特权服务中发现的问题。该服务将Section对象句柄以只读访问权限复制到沙箱进程。然而，沙箱进程可以将句柄转换回可写节句柄，并且该节可以被映射到内存中作为可写。这允许沙箱进程修改特权服务的状态并逃逸沙箱。Windows通过使用`NoRightsUpgrade`标志复制句柄来修复此漏洞。
+这里的拒绝并非来自对象安全描述符的 DACL 检查，而是因为内核在句柄表项上记录了禁止权限升级的标志。此后，任何试图通过该句柄请求更多访问权限的复制操作都会被拒绝，从而避免接收方利用再次复制来扩大句柄权限。
 
-线程进程上下文
+句柄复制时对访问权限处理不当，可能形成安全漏洞。一个例子是 CVE-2019-0943：某个负责缓存字体文件信息的特权服务，将 Section 对象句柄以只读权限复制给沙箱进程，但没有阻止接收方通过再次复制句柄请求更高权限。沙箱进程因此能够取得可写的 Section 句柄，并将其映射为可写内存，进而修改特权服务使用的状态，突破原有隔离边界。微软通过在句柄复制过程中使用 `NoRightsUpgrade` 标志，阻止接收方提升句柄权限，修复了这一问题。
 
-每个线程都与一个进程相关联。通常，当发生访问检查时，内核从调用线程的对象结构中提取进程对象，并使用它来查找用于访问检查的主令牌。但线程还有第二个与之关联的进程对象：当前进程上下文，它指示线程当前正在其中执行代码的进程。
+#### 线程的进程上下文
 
-通常情况下，这些对象是相同的；然而，内核有时会将当前进程上下文切换到另一个进程，以在某些任务（如句柄或虚拟内存访问）中节省时间。当发生进程切换时，线程上的任何访问检查都会查找切换后进程的主令牌，而不是与线程关联的进程所属的令牌。句柄复制操作利用了这种进程上下文切换：内核首先查询源进程的句柄表，然后将调用线程的进程上下文切换到目标进程，以在该进程的句柄表中创建新句柄。
+每个线程都隶属于一个进程。通常，内核执行访问检查时，会根据线程所属的进程找到该进程的主令牌，并将其作为访问检查的主体上下文之一。不过，线程还可能处于另一个进程的地址空间上下文中。这个当前进程上下文表示线程此刻正在使用哪个进程的地址空间和相关资源，与线程原本隶属的进程并不是同一个概念。
 
-进程可能滥用此行为，将具有更多访问权限的句柄复制给权限较低的进程。如果在模拟自己的令牌（该令牌具有对对象的访问权限）时调用 `NtDuplicateObject` 系统调用，当访问检查运行时，它会捕获线程的 `SECURITY_SUBJECT_CONTEXT`，将主令牌设置为目标进程的令牌。但关键在于，它还会将模拟令牌设置为正在模拟的身份。结果是，访问检查将针对调用者的模拟令牌运行，而不是目标进程的主令牌。这允许复制句柄时授予额外的访问权限，即使目标进程的主令牌无法通过这些权限的访问检查。不过，在实践中，你不应依赖此行为；这是一个实现细节，可能会发生变化。
+大多数情况下，线程所属的进程与当前进程上下文相同。但内核在处理某些操作时，可能临时切换线程的当前进程上下文，以便访问另一个进程的地址空间或句柄表。句柄复制就是一个例子：内核先从源进程的句柄表中取得对象句柄，再切换到目标进程的上下文，在目标进程的句柄表中创建新句柄。因此，分析此类操作时，必须区分线程的归属关系与操作执行时的当前进程上下文。
 
-在遍历检查和句柄复制期间发生的访问检查通常对用户不可见，但两者都与单个资源的安全性相关。接下来，我们将讨论访问检查如何限制我们能够提取的信息以及针对一组资源可以执行的操作。这些限制基于调用者的令牌，而不管这些资源的单独访问集如何。
+这种上下文切换与线程模拟令牌结合时，会产生需要特别注意的结果。调用线程若正在模拟一个对对象具有更高权限的身份，并在此状态下调用 `NtDuplicateObject`，访问检查所使用的安全主体上下文可能同时包含目标进程的主令牌和线程当前的模拟令牌。模拟令牌可能成为实际参与访问检查的主体，从而使新增权限检查依据模拟身份通过，而不是依据目标进程的主令牌通过。
+
+因此，不能仅凭“句柄将被复制到哪个进程”就推断访问检查一定只使用目标进程的主令牌。线程模拟状态也可能影响检查结果。不过，这属于具体内核实现路径的行为，不应被应用程序当作稳定的权限委派机制；安全设计应明确控制句柄的授予掩码，并避免依赖这一实现细节。
+
+遍历检查和句柄复制中的访问检查通常不会直接呈现在用户界面中，但它们都会影响单个对象能否被访问，以及句柄能够携带哪些权限。接下来讨论的沙箱令牌检查则更进一步：它并非只判断某个对象能否被打开，而是识别调用者是否处于受限的安全环境，并据此限制一类信息查询和系统操作。
 
 ### 沙箱令牌检查
 
-自Windows 8起，微软一直致力于通过规避沙箱令牌限制来增强系统安全性。这对于处理来自互联网不可信内容的软件（如网页浏览器和文档阅读器）尤为重要。
+从 Windows 8 开始，Windows 增加了针对受限调用者的检查，以便内核组件识别运行在沙箱或其他受限安全上下文中的代码。这对于网页浏览器、文档阅读器等需要处理互联网不可信内容的应用尤其重要：即使应用已经运行在沙箱中，内核仍需防止它通过信息查询接口或特殊对象操作获取额外的系统信息和权限。
 
-内核实现了两个API，通过访问检查来确定调用者是否处于沙箱中：`ExIsRestrictedCaller`（Windows 8引入）和`RtlIsSandboxToken`（Windows 10引入）。这两个API产生的结果相同；区别在于`ExIsRestrictedCaller`检查调用者的令牌，而`RtlIsSandboxToken`检查指定的令牌对象，该对象不一定是调用者的。
+内核提供 `ExIsRestrictedCaller`，用于检查当前调用者是否属于受限调用者；用户模式则可以通过 NTDLL 中的 `RtlCheckSandboxedToken`，针对指定令牌查询沙箱状态。两者都基于访问检查判断安全上下文是否满足系统定义的非沙箱条件，但检查对象不同：`ExIsRestrictedCaller` 检查当前调用者的主体上下文；`RtlCheckSandboxedToken` 接收令牌句柄，因此可以检查不属于当前线程的令牌。
 
-在内部，这些API对令牌执行访问检查，仅当令牌不在沙箱中时才授予访问权限。代码清单 8-6展示了在PowerShell中重新实现此访问检查的过程。
+`ExIsRestrictedCaller` 和 `RtlCheckSandboxedToken` 用于判断安全主体是否满足系统定义的非沙箱条件。早期 Windows 版本通过构造带有 Medium 完整性标签的安全描述符，并执行访问检查完成判定；较新版本提供 `TokenIsSandboxed` 令牌信息类，供用户模式接口查询。本节的 PowerShell 示例展示早期基于访问检查的判定模型。模拟令牌的模拟级别会影响访问检查能否取得有效的主体上下文，接口错误状态应与沙箱判定结果分别处理。代码清单 8-6 展示该教学模型。
 
 
 
@@ -6055,17 +6152,19 @@ STATUS_ACCESS_DENIED None           NONE
 
 *代码清单 8-6：沙箱令牌的访问检查*
 
-首先，我们需要使用`New-NtType`命令定义一个虚拟的内核对象类型。这允许我们为访问检查指定通用映射。我们仅指定`GenericRead`和`GenericAll`值，因为在此上下文中写入和执行访问并不重要。请注意，新类型仅存在于PowerShell本地；内核对此一无所知。
+首先，使用 `New-NtType` 定义一个仅用于本次访问检查的虚拟对象类型，并为它指定通用访问权限映射。示例只定义 `GenericRead` 和 `GenericAll`，因为这里关注的是读取访问，其他通用权限并不参与判断。这个类型只存在于 PowerShell 的 NtObjectManager 环境中，并不是向内核注册了新的对象类型。
 
-然后，我们定义一个具有NULL DACL的安全描述符，并将所有者组SID设置为*SYSTEM*用户。如前章所述，使用NULL DACL将拒绝lowbox令牌的访问，但不会拒绝其他类型的沙箱令牌，如受限令牌。
+随后创建一个具有 NULL DACL 的安全描述符，并将 Owner 和 Group 设置为 *SYSTEM*。在本例的访问检查模型中，NULL DACL 会允许普通令牌通过 DACL 阶段，但 AppContainer 还需要满足额外的包身份授权条件，因此不能仅凭 NULL DACL 获得访问。受限令牌则不一定会因这一条件而被拒绝。
 
-为了处理其他令牌类型，我们添加了一个带有`NoReadUp`策略的中等强制标签ACE。因此，任何完整性级别低于中等的令牌将失败访问通用映射的`GenericRead`字段中指定的掩码。lowbox令牌忽略中等强制标签，但我们已经通过NULL DACL覆盖了这些令牌。请注意，此安全描述符不将具有中等完整性级别的受限令牌视为沙箱令牌。这是否为有意遗漏或实现中的错误尚不清楚。
+为了识别其他类型的低权限令牌，示例又为安全描述符设置 Medium 完整性级别，并采用 `NoReadUp` 策略。这样，完整性级别低于 Medium 的令牌在请求映射到 `GenericRead` 的访问位时，会受到 MIC 的限制。LowBox 的完整性检查行为与普通低完整性令牌不同，因此示例还依赖 AppContainer 的额外身份授权条件来区分这类令牌。
 
-现在，我们可以使用`Get-NtGrantedAccess`命令，使用当前非沙箱令牌执行访问检查。访问检查成功，授予我们`GenericRead`访问权限。如果我们使用具有低完整性级别的令牌重复检查，系统将拒绝访问，表明该令牌处于沙箱中。
+需要注意，这个教学构造并不能覆盖 Windows 对所有沙箱令牌的完整分类。例如，具有 Medium 完整性级别的受限令牌可能通过这里的访问检查。该结果说明本例只是对内核判断思路的近似演示，不能将它视为 `ExIsRestrictedCaller` 或 `RtlCheckSandboxedToken` 的完整替代实现。
 
-在幕后，内核API调用`SeAccessCheck` API，如果调用者具有标识级模拟令牌，该API将返回错误。因此，即使代码清单 8-6中的实现可能表明相反，内核也会将某些模拟令牌视为沙箱令牌。
+接下来，使用 `Get-NtGrantedAccess` 以当前令牌执行检查。该令牌通过访问检查并获得 `GenericRead`。再换成 Low 完整性级别的令牌执行相同检查，MIC 的 `NoReadUp` 限制使请求失败。这个结果说明该低完整性令牌符合本例构造的受限条件。
 
-当任一API指示调用者处于沙箱中时，内核会改变其行为，执行以下操作：
+实际内核检查还会考虑调用线程的模拟状态。对于某些模拟级别（例如 Identification 级别）的模拟令牌，`SeAccessCheck` 无法按普通主体访问检查方式使用它，相关接口会据此返回错误或将调用者视为受限调用者。因此，不能仅凭代码清单 8-6 的简化模型判断所有模拟令牌的沙箱状态；内核接口还会应用额外的主体上下文规则。
+
+当这些接口判断调用者属于受限调用者时，内核中的相关组件会限制某些敏感操作，例如：
 
 - 仅列出可直接访问的进程和线程。
 - 阻止访问已加载的内核模块。
@@ -6089,7 +6188,7 @@ A process has requested access to an object, ...
 
 *代码清单 8-7：模拟低完整性级别令牌时查询句柄信息*
 
-虽然只有内核模式代码可以访问`ExIsRestrictedCaller`，但您可以在用户模式下访问`RtlIsSandboxToken`，因为它也在*NTDLL*中导出。这允许您使用令牌句柄查询内核，以了解内核是否认为它是沙箱令牌。`RtlIsSandboxToken` API将其结果暴露在令牌对象的`IsSandbox`属性中，如代码清单 8-8所示。
+应用程序通过 NTDLL 导出的 `RtlCheckSandboxedToken`，传入令牌句柄查询沙箱状态。NtObjectManager 将该查询封装为令牌对象的 `IsSandbox` 属性。该属性先查询 `TokenIsSandboxed` 令牌信息类；系统不支持该信息类时，再根据令牌类型复制为模拟令牌或调用 `RtlCheckSandboxedToken` 完成查询。`IsSandbox` 是 NtObjectManager 提供的统一接口，底层查询路径由系统版本和令牌类型决定。实现参见 [NtToken.cs](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/main/NtCoreLib/NtToken.cs)。代码清单 8-8 展示该属性的用法。
 
 
 
@@ -6129,15 +6228,15 @@ PS> Use-NtObject($ps = Get-NtProcess -FilterScript {$_.IsSandboxToken}) {
 
 *代码清单 8-9：枚举当前用户的所有沙箱进程*
 
-这些沙箱检查是限制信息泄露和限制危险功能（如符号链接）的重要特性，这些功能会提高攻击者逃逸沙箱并获取额外特权的机会。例如，阻止对句柄表的访问可防止泄露内核对象地址，这些地址可能被用来利用内核内存损坏漏洞。
+这些检查的目的不仅是阻止直接访问受保护对象，还包括减少沙箱进程能够收集的系统内部信息，并限制可能被用于扩大权限的操作。例如，限制对系统句柄信息的查询，可以减少内核对象地址泄露的机会；这些地址一旦被攻击者掌握，可能被用于辅助利用内核内存破坏漏洞。限制创建任意符号链接和提升句柄权限，也有助于缩小沙箱逃逸的攻击面。
 
-我们现在已经涵盖了访问检查在非资源打开目的上的三种用途。本章最后将描述一些简化对一系列单个资源进行访问检查的命令。
+以上介绍了访问检查在资源打开之外的几种用途。本章最后介绍一组批量检查命令，说明如何对大量系统资源执行访问检查，并快速了解当前令牌能够访问哪些对象。
 
 ### 自动化访问检查
 
-上一章提供了一个示例，使用 `Get-NtGrantedAccess` 来确定一组内核对象的授予访问权限。如果您需要检查其他类型的资源（如文件），则需要修改该脚本以使用文件命令。
+上一章介绍了如何使用 `Get-NtGrantedAccess` 检查一组内核对象的授予访问权限。如果要检查文件等其他资源类型，就需要针对相应资源编写不同的枚举和打开逻辑。为了避免重复编写这些流程，NtObjectManager 还提供了专门的批量访问检查命令。
 
-由于跨资源范围检查授予访问权限是一项非常实用的操作，PowerShell 模块提供了几个命令来自动化此过程。这些命令旨在让您快速评估 Windows 系统上可用资源的安全攻击面。它们都以 `Get-Accessible` 开头，您可以使用 `Get-Command` 列出它们，如 代码清单 8-10 所示。
+对一组资源批量执行访问检查，是评估系统安全配置和攻击面的常见需求。NtObjectManager 提供了多个命令来自动完成资源枚举、打开和访问检查。这些命令均以 `Get-Accessible` 开头，可以使用 `Get-Command` 一次列出，如代码清单 8-10 所示。
 
 
 
@@ -6155,9 +6254,9 @@ Get-AccessibleWindowStation                  Get-AccessibleWnf
 
 *代码清单 8-10：列出 Get-Accessible\* 命令*
 
-我们将在后续章节中回到其中一些命令。在这里，我们将重点介绍 `Get-AccessibleObject` 命令，它可用于在整个 OMNS 上自动化访问检查。该命令允许您指定要检查的 OMNS 路径，然后枚举 OMNS 并报告最大授予访问权限或是否可以授予特定访问掩码。
+后续章节还会介绍其中一些命令。本节重点介绍 `Get-AccessibleObject`：它可以从指定的对象管理器命名空间（OMNS）路径开始枚举对象，并对每个对象执行访问检查。根据参数设置，命令可以报告令牌能够获得的最大访问权限，也可以筛选出能够授予指定访问掩码的对象。
 
-您还可以指定用于访问检查的令牌。该命令可以从以下列表中获取令牌：
+访问检查不必局限于当前 PowerShell 进程的令牌。还可以指定其他主体所使用的令牌，命令支持以下几种令牌来源：
 
 - 令牌对象
 - 进程对象
@@ -6165,7 +6264,7 @@ Get-AccessibleWindowStation                  Get-AccessibleWnf
 - 进程 ID
 - 进程命令行
 
-如果运行命令时未指定任何选项，它将使用当前的主令牌。然后，它将基于 OMNS 路径枚举所有对象，并对每个指定的令牌执行访问检查。如果访问检查成功，该命令将生成一个包含结果详细信息的结构化对象。代码清单 8-11 显示了一个示例。
+如果没有指定其他令牌来源，命令默认使用当前进程的主令牌。随后，它从给定的 OMNS 路径开始枚举对象，并针对指定令牌逐个执行访问检查。检查成功的对象会以结构化对象的形式输出，其中包含令牌标识、授予的访问权限和对象名称等信息。代码清单 8-11 展示了一个简单示例。
 
 
 
@@ -6179,17 +6278,13 @@ C5856B9 GenericExecute|GenericRead    \
 
 *代码清单 8-11：从 OMNS 根获取可访问对象*
 
-在这里，我们对 OMNS 的根运行命令，并在输出中收到三列：
+本例从 OMNS 根目录开始执行检查，输出包含三个主要字段：
 
-TokenId  用于访问检查的令牌的唯一标识符
+- **TokenId**：参与访问检查的令牌标识符，可用于区分不同令牌产生的结果。
+- **Access**：该令牌获得的访问权限，以通用访问权限名称表示。
+- **Name**：本次检查的对象名称。
 
-Access  授予的访问权限，映射到通用访问权限
-
-Name  被检查资源的名称
-
-我们可以使用 TokenId 来区分命令指定的不同令牌的结果。
-
-此输出只是 `Get-AccessibleObject` 命令生成结果的一个子集。您可以使用 `Format-List` 等命令提取其余信息。您还可以使用 `Format-NtSecurityDescriptor` PowerShell 命令显示用于执行访问检查的安全描述符副本，如 代码清单 8-12 所示。
+表格输出只展示了 `Get-AccessibleObject` 结果对象中的部分字段。若要查看完整属性，可以使用 `Format-List` 等格式化命令。还可以通过 `Format-NtSecurityDescriptor` 查看访问检查所依据的安全描述符副本，如代码清单 8-12 所示。
 
 
 
@@ -6221,34 +6316,32 @@ WARNING: Couldn't access \ObjectTypes - Status: STATUS_ACCESS_DENIED
 
 *代码清单 8-13：递归枚举对象时的警告*
 
-您可以通过将 `WarningAction` 参数设置为 `Ignore` 来关闭警告，但请记住，这些警告是在尝试告诉您某些信息。为了使命令正常工作，它需要打开每个对象并查询其安全描述符。从用户模式来看，这需要在打开期间通过访问检查；如果您没有权限以 `ReadControl` 访问权限打开对象，则命令无法执行访问检查。为了获得更好的结果，您可以以管理员身份运行命令，而为了获得最佳结果，请使用 `Start-Win32ChildProcess` 命令以 *SYSTEM* 用户身份启动 PowerShell shell。
+可以通过将 `-WarningAction` 设置为 `Ignore` 隐藏这些警告，但不建议在分析时直接忽略它们。常规路径是先读取对象的安全描述符，再使用指定令牌计算该对象能够授予的访问权限；读取安全描述符通常需要 `READ_CONTROL`。如果当前句柄不具备该权限，命令会尝试复制或重新打开对象；在仍无法取得安全描述符时，还可能在目标令牌的模拟上下文中请求 `MAXIMUM_ALLOWED`，直接依据新句柄返回的授予掩码判断是否满足筛选条件。只有这些路径都无法完成时，该对象才无法被检查。因此，递归枚举时出现警告，表示命令无法按当前路径完成该对象的检查，不应直接理解为该对象对目标令牌一定不可访问。当前实现会同时使用进程主令牌和对应的模拟令牌：能够读取安全描述符时，以主令牌计算访问结果；需要在目标主体上下文中重新打开对象时，则使用模拟令牌。相关处理可参阅 [GetAccessibleObjectCmdlet.cs](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/main/NtObjectManager/Cmdlets/Accessible/GetAccessibleObjectCmdlet.cs)。
 
-默认情况下，该命令将使用调用者的令牌执行访问检查。但如果您以管理员身份运行命令，您可能不希望出现这种行为，因为几乎所有资源都允许管理员完全访问。相反，请考虑指定任意令牌来检查资源。例如，当以 UAC 管理员身份运行时，以下命令使用管理员令牌递归打开资源，但使用来自 Explorer 进程的非管理员令牌执行访问检查：
+因此，提升执行命令的权限可以扩大可检查对象的范围。可以使用管理员令牌运行命令；若要尽可能完整地枚举系统对象，还可以通过 `Start-Win32ChildProcess` 以 *SYSTEM* 身份启动 PowerShell。
+
+需要区分用于枚举和打开对象的进程，与用于评估访问权限的令牌。默认情况下，命令使用调用者的令牌执行访问检查。如果当前 PowerShell 以管理员身份运行，结果可能反映管理员权限，而不是普通用户日常使用时的访问范围。此时可以指定另一个进程的令牌进行检查。例如，下面的命令仍由当前管理员进程递归枚举和打开对象，但使用 Explorer 进程的令牌计算访问权限：
 
 
 ```
 PS> Get-AccessibleObject -Path \ -ProcessName explorer.exe -Recurse
 ```
 
-通常，我们希望筛选要检查的对象列表。你可以对所有对象运行访问检查，然后再筛选列表，但这会浪费大量工作。为了节省时间，`Get-AccessibleObject` 命令支持多个筛选参数：
+实际分析时，通常只关心某些类型或名称的对象。若先对整个命名空间执行访问检查，再筛选结果，会产生大量不必要的工作。`Get-AccessibleObject` 因此提供了多个筛选参数，可以在枚举和检查过程中缩小目标范围：
 
-TypeFilter  要检查的NT类型名称列表
+- **TypeFilter**：指定要检查的 NT 对象类型名称。
+- **Filter**：限制尝试打开的对象名称，可使用通配符。
+- **Include**：筛选最终输出中要包含的对象名称。
+- **Exclude**：指定从最终输出中排除的对象名称。
+- **Access**：只输出获得指定访问掩码的对象。
 
-Filter  用于限制打开哪些对象的名称筛选器；可包含通配符
-
-Include  用于决定输出中包含哪些结果的名称筛选器
-
-Exclude  用于决定输出中排除哪些结果的名称筛选器
-
-Access  用于将输出限制为仅包含具有特定授予访问权限的对象的访问掩码
-
-例如，以下命令将查找所有可以以`GenericAll`访问权限打开的`Mutant`对象：
+例如，下面的命令递归检查 OMNS 根路径下的 Mutant 对象，并筛选出能够获得 `GenericAll` 访问权限的对象：
 
 ```
 PS> Get-AccessibleObject -Path \ -TypeFilter Mutant -Access GenericAll -Recurse
 ```
 
-默认情况下，`Access`参数要求所有访问权限都获得后才输出结果。你可以通过指定`AllowPartialAccess`来修改此行为，这将输出与指定访问权限部分匹配的任何结果。如果你希望查看所有结果，无论授予的访问权限如何，请指定`AllowEmptyAccess`。
+默认情况下，只有指定的访问掩码全部获得授予时，对象才会出现在结果中。指定 `-AllowPartialAccess` 后，只要对象获得了请求掩码中的部分访问位，也会输出该对象；若要查看所有被检查对象，包括没有获得任何请求访问权的对象，则可以使用 `-AllowEmptyAccess`。
 
 ### 实际示例
 
@@ -6256,9 +6349,9 @@ PS> Get-AccessibleObject -Path \ -TypeFilter Mutant -Access GenericAll -Recurse
 
 #### 简化对象的访问检查
 
-在上一章中，我们使用了 `Get-NtGrantedAccess` 命令来自动化对内核对象的访问检查，并确定其最大授予访问权限。为此，我们首先需要查询对象的安全描述符。然后，我们将该值连同要检查的内核对象类型一起传递给命令。
+上一章使用 `Get-NtGrantedAccess` 对内核对象执行访问检查时，需要先取得对象的安全描述符，再将安全描述符和对象类型对应的通用权限映射传给命令。
 
-如果你拥有对象的句柄，可以通过指定 `Object` 参数来简化对 `Get-NtGrantedAccess` 命令的调用，如 代码清单 8-14 所示。
+如果已经持有对象句柄，则可以直接使用 `-Object` 参数调用 `Get-NtGrantedAccess`，不必手动提取安全描述符。代码清单 8-14 展示了这一用法。
 
 
 
@@ -6272,13 +6365,13 @@ QueryValue, EnumerateSubKeys, Notify, ReadControl
 
 *代码清单 8-14：对对象执行访问检查*
 
-使用 `Object` 参数无需手动提取对象的安全描述符，并且会自动为内核对象类型选择正确的通用映射结构。这降低了在执行对象访问检查时出错的风险。
+使用 `-Object` 参数时，命令会从句柄取得对象的安全描述符，并根据对象类型选择相应的通用权限映射。这样可以减少手动准备安全描述符和映射结构时出现的错误。
 
 #### 查找可写的 Section 对象
 
-系统使用 Section 对象在进程之间共享内存。如果特权进程设置了较弱的安全描述符，那么较低权限的进程可能能够打开并修改 Section 的内容。如果该 Section 包含受信任的参数，可能会欺骗特权进程执行特权操作，从而导致安全问题。
+Windows 使用 Section 对象表示可由一个或多个进程映射的内存区域。若特权进程为 Section 配置了过于宽松的安全描述符，低权限进程就可能获得打开该对象并映射其内容的权限。如果共享区域中保存着特权进程信任的数据或控制信息，低权限进程便可能修改这些内容，影响特权进程的行为，进而形成安全问题。
 
-我在 Internet Explorer 的沙箱配置中发现了此类漏洞，即 CVE-2014-6349。该配置错误地保护了共享的 Section 对象，允许沙箱化的 Internet Explorer 进程打开它并完全禁用沙箱。我通过在所有命名 Section 对象上执行 `MapWrite` 访问的访问检查发现了此问题。一旦我确定了具有此访问权限的所有 Section，我手动判断了其中是否有任何可以从沙箱中利用的。在 代码清单 8-15 中，我们使用 `Get-AccessibleObject` 命令自动化发现可写的 Section。
+CVE-2014-6349 展示了这类问题的风险：Internet Explorer 的沙箱配置未能正确保护某个共享 Section 对象，使沙箱进程能够以可写方式访问该区域，从而破坏沙箱边界。发现此类问题的一种方法，是检查低权限令牌能否对命名 Section 对象获得 `MapWrite` 权限，再进一步分析这些对象是否包含可影响特权组件的数据。代码清单 8-15 使用 `Get-AccessibleObject` 自动查找此类可写 Section。
 
 
 
@@ -6313,47 +6406,59 @@ Out-Host
 
 *代码清单 8-15：枚举低完整性级别令牌的可写 Section 对象*
 
-我们首先计算 `MapWrite` 访问的访问掩码，并将其转换为通用访问枚举 ❶。`Get-AccessibleObject` 命令只接受通用访问，因为它事先不知道你可能想要检查哪些对象。然后，我们复制当前用户的令牌并将其完整性级别设置为低，从而生成一个简单的沙箱 ❷。
+首先，取得 Section 对象的 `MapWrite` 访问掩码，并将其转换为通用访问权限表示❶。`Get-AccessibleObject` 需要使用通用访问掩码进行筛选，因为它会枚举不同类型的对象，而每种对象类型的具体访问位并不相同。随后，复制当前用户的令牌，并将其完整性级别设置为 Low，构造一个用于本次检查的低完整性令牌❷。
 
-我们将令牌和访问掩码传递给 `Get-AccessibleObject`，通过向 `Win32Path` 参数指定单个路径分隔符，在用户的 *BaseNamedObjects* 目录中执行递归检查 ❸。命令返回的结果应仅包含可以打开以进行 `MapWrite` 访问的 Section。
+接着，将低完整性令牌和目标访问掩码传给 `Get-AccessibleObject`，并使用 `-Win32Path "\" -Recurse` 从 Win32 对象命名空间根路径开始递归枚举❸。通过 `-TypeFilter Section` 和 `-Access $access`，结果会限制为该令牌能够获得 `MapWrite` 权限的 Section 对象。
 
-最后，我们枚举发现的 Section 列表，显示它们的名称以及任何发现的可写 Section 对象的初始内容 ❹。我们打开每个命名 Section，将最多前 4,096 字节映射到内存中，然后将内容输出为十六进制转储。我们将 Section 映射为可写，因为可能 Section 对象的安全描述符授予了 `MapWrite` 访问权限，但该 Section 是以只读方式创建的。在这种情况下，映射 `ReadWrite` 将失败并返回错误。
+最后，遍历筛选出的 Section 对象，输出对象名称，并尝试以读写方式映射其内容❹。示例最多映射前 4,096 字节，再将这些内容以十六进制形式显示。需要区分两件事：访问检查表明令牌是否获得了 Section 的 `MapWrite` 权限；实际映射还取决于 Section 创建时的属性及映射请求是否满足系统要求。因此，某个对象即使通过了访问检查，也不意味着后续的读写映射一定成功。
 
-你可以直接使用此脚本来查找值得注意的可写 Section。你不必使用沙箱令牌；查看普通用户可用的、由特权进程拥有的 Section 可能会很有趣。你也可以将其作为模板，对任何其他内核对象类型执行相同的检查。
+这个示例可作为查找可写 Section 的起点。除了低完整性令牌，也可以使用普通用户令牌进行检查，以发现普通用户能够访问、但由更高权限组件创建或使用的共享内存对象。类似方法也可以用于其他命名内核对象：选择对象类型、确定需要检查的访问掩码，再结合适当的令牌批量执行访问检查。
 
 ### 总结
 
-在本章中，我们探讨了在打开资源之外使用访问检查的一些示例。我们首先考虑了遍历检查，它用于确定用户是否可以遍历容器层次结构，例如对象目录。然后，我们讨论了在进程之间复制句柄时如何使用访问检查，包括如果对象没有名称或安全描述符配置，这如何可能导致安全问题。
+本章介绍了访问检查在常规对象打开之外的几种用途。遍历检查决定调用者能否沿目录层级到达目标对象；句柄复制时的访问检查则用于判断新句柄能否获得超出原句柄范围的权限。通过这些机制，Windows 不仅控制对象本身的访问，也控制对象访问路径和句柄权限的传递。
 
-接下来，我们探讨了如何使用访问检查来确定调用者的令牌是否被沙箱化。内核这样做是为了限制对信息或某些操作的访问，从而使利用特定类别的安全漏洞变得更加困难。最后，我们看到了如何使用 `Get-Accessible` 命令自动化对各种资源类型的访问检查。我们研究了所有命令共有的基本参数，以及如何使用它们来枚举可访问的命名内核对象。
+随后，本章介绍了内核如何识别受限或沙箱化的调用者，并据此限制敏感信息查询及可能扩大权限的操作。最后，借助 `Get-Accessible` 系列命令，可以批量枚举资源并评估不同令牌能够获得的访问权限。这些机制共同说明，Windows 的访问控制不仅发生在打开对象的瞬间，也贯穿资源查找、句柄传递和系统信息访问等过程。
 
-这就是我们对访问检查过程的全部探讨。在下一章中，我们将介绍 SRM 的最后一项职责：安全审计。
+至此，我们完成了对 Windows 访问检查机制及其扩展用途的讨论。下一章将介绍 SRM 的另一项重要职责——安全审计，说明系统如何记录资源访问行为，并利用这些记录进行安全监控与调查。
 
 ## 9. 安全审计
 
-与访问检查过程紧密相连的是审计过程。管理员可以配置系统的审计机制，以生成对访问资源的日志记录。每条日志事件将包含关于打开资源的用户和应用程序的详细信息，以及访问是成功还是失败。这些信息有助于我们识别不正确的安全设置，或检测对敏感资源的恶意访问。
+访问检查决定某次操作是否能够获得所请求的权限；安全审计则负责记录符合审计条件的访问活动及安全配置变更。管理员可以配置系统审计策略，并在资源的 SACL 中指定需要监控的主体、访问类型以及成功或失败条件。系统据此生成安全事件，记录相关主体、进程、对象和访问信息。这些记录有助于调查异常访问、发现不恰当的安全配置，并追踪对敏感资源的操作。
 
-在本章简短的内容中，我们首先将讨论内核生成资源访问日志后，这些日志存储在哪里。接着，我们将描述系统管理员如何配置审计机制。最后，我们将详细说明如何通过SACL配置单个资源，以生成审计日志事件。
+访问检查有结果，不等于系统一定会写入审计事件。以文件和注册表的对象访问为例，需要相应的审计子类别已启用，而且本次操作匹配有效 SACL 中的审计 ACE。登录等其他类别由其各自的审计策略控制，不以目标文件存在 SACL 为前提。
+
+本章首先介绍安全事件日志中与对象访问相关的事件，然后说明如何配置系统级和每用户审计策略，以及如何控制对审计策略本身的访问。最后，我们将通过 SACL 中的审计 ACE，观察系统如何记录对象访问和句柄操作。
+
+![Windows 对象访问审计的生成条件](./image/diagrams/audit-generation-flow.svg)
+
+*补充示意图：DACL 决定访问是否获准；系统审计策略、SACL 审计 ACE 和访问结果共同决定是否生成审计事件。*
 
 ### 安全事件日志
 
-每当访问检查成功或失败时，Windows 都会生成日志事件。内核将这些日志事件写入*安全事件日志*，该日志仅管理员可访问。
+Windows 不会无条件记录每一次访问检查。只有审计策略和对象 SACL 的配置同时满足要求时，相关访问活动才会生成审计事件。事件通常写入 Windows 的*安全日志*；读取该日志需要相应权限，通常由管理员或被明确授权的主体执行。
 
-在对内核资源执行访问检查时，Windows 将生成以下类型的审计事件。安全事件日志通过括号中的事件 ID 来表示这些事件：
+与对象访问和句柄操作相关的常见安全事件包括：
 
-- 对象句柄已打开 (4656)
-- 对象句柄已关闭 (4658)
-- 对象已删除 (4660)
-- 对象句柄已复制 (4690)
-- SACL 已更改 (4717)
+- **4656**：请求对象句柄。事件记录请求的访问权限及访问检查结果；它本身并不证明后续操作已经执行。
+- **4658**：关闭对象句柄。
+- **4659**：请求对象句柄，并带有删除意图。
+- **4660**：删除对象。
+- **4661**：请求对 SAM 对象或其他受支持对象的句柄。
+- **4663（成功）**：记录对象上的具体访问权已被使用；该事件只记录成功访问，不产生失败事件。
+- **4690**：尝试复制对象句柄。
+- **4715**：对象的审计策略（SACL）已更改。
+- **4907**：对象的审计设置已更改。
 
-当我们通过内核系统调用（如 `NtCreateMutant`）访问资源时，审计机制会自动生成这些事件。但对于与对象相关的审计事件，我们必须首先配置系统的两个方面：设置系统策略以生成审计事件，并在资源的 SACL 中启用审计 ACE。让我们依次讨论这些配置要求。
+Windows 根据对象类型、已启用的审计子类别、有效 SACL 中的审计 ACE 和实际操作生成相应事件。事件 4656 记录句柄请求；事件 4663 记录访问权的实际使用；事件 4715 和 4907 记录 SACL 或对象审核设置变更。分析对象访问时，应按事件语义和 Handle ID、进程标识及时间顺序关联记录。
+
+对象访问审计由系统审计策略和有效 SACL 共同控制。系统必须启用对应的高级审计策略子类别；有效 SACL 必须包含与主体、访问掩码及成功或失败结果匹配的审计 ACE。有效 SACL 可以来自对象自身，也可以来自适用的全局 SACL。内核对象访问还需要启用 **Audit Kernel Object** 子类别。独立设置 **Audit: Audit the access of global system objects**（`AuditBaseObjects`）决定新建命名内核对象时是否自动应用默认 SACL。本章实验直接为 Mutant 设置 SACL，因此不依赖该默认设置。
 
 #### 配置系统审计策略
 
-大多数 Windows 用户不需要捕获内核资源的审计信息，因此审计策略默认是禁用的。企业环境通常通过*域安全策略*来配置审计策略，该策略由企业网络分发到各个设备。
+并非所有审计子类别在默认配置下都处于关闭状态；不同 Windows 版本和系统角色可能具有不同的默认设置。不过，内核对象访问审计通常不会在没有明确配置的情况下全面启用。企业环境一般通过组策略集中配置高级审计策略，再将设置应用到域成员计算机。
 
-不在企业网络中的用户可以手动启用审计策略。一种方法是编辑*本地安全策略*，其界面与域安全策略相同，但仅适用于当前系统。审计策略有两种类型：Windows 7 之前使用的旧版策略和高级审计策略。建议使用高级审计策略，因为它提供更细粒度的配置；我们不再讨论旧版策略。
+独立计算机也可以通过*本地安全策略*配置审计。审计策略分为传统审计策略和高级审计策略；高级审计策略将审计配置细分为类别及子类别，可以分别控制成功和失败事件，提供比传统策略更精细的控制。本章重点介绍高级审计策略。
 
 如果在 PowerShell 中运行 `secpol.msc` 命令打开本地安全策略编辑器，可以查看高级审计策略的当前配置，如 图 9-1 所示。
 
@@ -6363,9 +6468,11 @@ Out-Host
 
 图 9-1：显示高级审计策略的安全策略编辑器
 
-如您所见，审计策略中的类别当前未配置。为了探索审计事件是如何生成的，我们将使用 PowerShell 临时启用所需的审计策略并运行一些示例代码。您使用 PowerShell 所做的任何更改都不会反映在本地安全策略中，该策略将在下次同步时恢复（例如，在重启或企业网络上更新组策略时）。您可以通过在 PowerShell 或命令提示符中以管理员身份运行 `gpupdate.exe /force` 命令来强制同步设置。
+图中显示的类别当前没有配置本地审计设置。为了观察审计事件的生成过程，本章将使用 PowerShell 临时修改所需的审计策略，再执行相应的对象访问操作。
 
-高级审计策略有两个层级：顶层类别和多个子类别。您可以使用 `Get-NtAuditPolicy` 查询顶层类别，如 代码清单 9-1 所示。
+域组策略管理的计算机在刷新策略时会重新应用域中配置的审计设置，本地修改会被有效组策略覆盖。运行 `gpupdate.exe /force` 可以立即刷新策略。实验结束后，应按记录的原始配置恢复审计策略。
+
+高级审计策略采用类别和子类别两级结构。类别用于组织相关审计功能，真正控制审计行为的是各个子类别。可以使用 `Get-NtAuditPolicy` 查看系统支持的顶层类别，如代码清单 9-1 所示。
 
 
 
@@ -6388,7 +6495,7 @@ Account Logon      4
 
 *代码清单 9-1：顶层审计策略类别*
 
-在输出中，您可以看到每个类别的名称及其子类别的数量。每个类别还关联一个 GUID，但该值默认是隐藏的。要查看它，请从命令输出中选择 `Id` 属性，如 代码清单 9-2 所示。
+输出列出了类别名称及其包含的子类别数量。每个类别还具有唯一的 GUID，可用于在脚本或管理工具中准确引用类别。默认表格没有显示该字段，可以通过选择 `Id` 属性查看，如代码清单 9-2 所示。
 
 
 
@@ -6406,7 +6513,7 @@ Object Access      6997984a-797a-11d9-bed3-505054503030
 
 *代码清单 9-2：显示类别 GUID*
 
-您可以使用 `ExpandCategory` 参数显示子类别。在 代码清单 9-3 中，我们按名称指定 System 类别，然后展开输出以显示其子类别。
+使用 `-ExpandCategory` 可以展开指定类别，查看其子类别及当前策略状态。代码清单 9-3 选择 System 类别，并列出其包含的子类别。
 
 
 
@@ -6425,17 +6532,16 @@ Other System Events       Unchanged
 
 *代码清单 9-3：显示审计策略的子类别*
 
-您还可以使用 `CategoryGuid` 参数通过指定 GUID 来选择类别。审计策略基于这些子类别。每个子类别策略可以具有以下一个或多个值：
+也可以通过 `-CategoryGuid` 使用类别 GUID 选择类别。审计策略实际应用于子类别，每个子类别可以设置以下状态：
 
-未更改  策略未配置，不应更改。
+- **Unchanged（未更改）**：作为设置参数时，表示保留该子类别现有的策略；作为查询结果时，表示该子类别当前没有启用成功或失败审计。
+- **Success（成功）**：记录符合条件的成功审计事件。
+- **Failure（失败）**：记录符合条件的失败审计事件。
+- **None（无）**：不为该子类别启用成功或失败审计。
 
-成功  当可审计资源成功打开时，策略应生成审计事件。
+这里的“成功”和“失败”表示子类别所覆盖操作的审计结果。文件打开失败只有在有效 SACL 中存在匹配主体、访问类型和失败结果的审计 ACE 时，才会生成失败审计事件。
 
-失败  当可审计资源无法打开时，策略应生成审计事件。
-
-无  策略不应生成任何审计事件。
-
-在 代码清单 9-3 中，所有子类别都显示为“未更改”，这意味着尚未配置任何策略。我们可以通过以管理员身份运行 代码清单 9-4 中所示的命令来启用内核对象审计。
+代码清单 9-3 的查询成功时，`Unchanged` 表示该子类别当前未启用成功或失败审计。作为设置参数时，`Unchanged` 表示保留现有策略。NtObjectManager 在查询失败且调用方选择不抛出错误时，会以默认枚举值 `Unchanged` 返回；因此，使用查询结果判断策略状态时，应同时检查查询是否成功。代码清单 9-4 启用 Object Access 类别下各子类别的成功和失败审计。修改系统审计策略需要相应权限，本例通过启用 `SeSecurityPrivilege` 执行操作。
 
 
 
@@ -6462,13 +6568,13 @@ Removable Storage              Success, Failure
 Central Policy Staging         Success, Failure
 ```
 
-*代码清单 9-4：设置策略并查看生成的 ObjectAccess 审核策略列表*
+*代码清单 9-4：设置策略并查看生成的 ObjectAccess 审计策略列表*
 
-在这里，我们为 ObjectAccess 下的所有子类别启用了成功和失败审核策略。要进行此修改，我们需要 SeSecurityPrivilege 特权。我们可以通过使用 `SubCategoryName` 参数或使用 `SubCategoryGuid` 指定 GUID，按名称设置单个子类别，而不是整个类别。
+本例将 Object Access 类别下的所有子类别设置为同时审计成功和失败事件。执行此类策略修改需要启用 `SeSecurityPrivilege`。如果只想调整某一项审计功能，可以使用 `-SubCategoryName` 指定子类别名称，或使用 `-SubCategoryGuid` 指定其 GUID，而不必修改整个类别。
 
-我们通过指定 `PassThru` 参数来确认审核策略已正确配置，该参数列出了修改后的 `SubCategory` 对象。输出显示了一些重要的审核策略，包括文件系统、注册表和内核对象，这些分别对文件、注册表键和其他内核对象启用审核。
+通过 `-PassThru` 可以查看修改后的子类别对象及其策略状态。输出中的 File System、Registry 和 Kernel Object 分别控制相应对象类型的系统级审计；实际记录哪些访问，仍由对象的有效 SACL 决定。
 
-您可以以管理员身份运行以下命令，以禁用我们在 代码清单 9-4 中所做的更改：
+实验结束后，可以使用以下命令关闭 Object Access 类别的审计设置：
 
 
 ```
@@ -6476,25 +6582,22 @@ PS> Set-NtAuditPolicy -Category ObjectAccess -Policy None
 ```
 
 
-除非您出于某种原因需要启用审核策略，否则最好在完成实验后将其禁用。
+`Set-NtAuditPolicy -Category ObjectAccess -Policy None` 会关闭 Object Access 类别下的全部子类别。实验前应保存原始策略；清理时按原始状态逐项恢复，避免覆盖实验前已经启用的审计配置。
 
-#### 配置每用户审核策略
+#### 配置每用户审计策略
 
-除了配置系统范围的策略外，还可以按用户配置审核策略。您可以使用此功能在系统未定义整体审核策略的情况下，为特定用户帐户添加审核。您也可以使用它来将特定用户帐户排除在审核之外。为促进此行为，每用户策略的设置略有不同：
+除系统范围的审计策略外，Windows 还支持针对单个用户设置审计策略。它可以为特定用户额外启用成功或失败审计，也可以在适用条件下排除该用户的某类审计事件。每用户策略的状态包括：
 
-未更改  策略未配置。设置后，策略不应更改。
+- **Unchanged（未更改）**：不设置该用户的覆盖项，沿用系统范围的审计策略。
+- **SuccessInclude（包含成功）**：即使系统策略未启用成功审计，也为该用户启用成功审计。
+- **SuccessExclude（排除成功）**：对该用户抑制成功审计，即使系统策略启用了成功审计。
+- **FailureInclude（包含失败）**：即使系统策略未启用失败审计，也为该用户启用失败审计。
+- **FailureExclude（排除失败）**：对该用户抑制失败审计，即使系统策略启用了失败审计。
+- **None（无）**：对该用户显式关闭该子类别的审计；它不同于 `Unchanged`，不会恢复为系统范围策略。
 
-成功包含  策略应在成功时生成审核事件，无论系统策略如何。
+每用户审计策略通过包含和排除标志调整指定用户的系统审计结果。包含标志优先于对应的排除标志。对本地 Administrators 组成员，排除标志不构成可靠的审计屏蔽；设计审计策略时，应将管理员账户的审计要求配置在系统策略层面。
 
-成功排除  策略绝不应在成功时生成审核事件，无论系统策略如何。
-
-失败包含  策略应在失败时生成审核事件，无论系统策略如何。
-
-失败排除  策略绝不应在失败时生成审核事件，无论系统策略如何。
-
-无  策略绝不应生成审核事件。
-
-要配置每用户策略，您可以在使用 `Set-NtAuditPolicy` 命令时，将 SID 指定给 `User` 参数。此 SID 必须代表用户帐户；它不能代表组（如 *Administrators*）或服务帐户（如 *SYSTEM*），否则在设置策略时会收到错误。
+配置每用户策略时，将用户 SID 传递给 `Set-NtAuditPolicy -User`。该参数要求具体用户帐户的 SID，不能使用 *Administrators* 这样的组 SID，也不能使用 *SYSTEM* 等服务主体 SID。
 
 代码清单 9-5 为当前用户配置了每用户策略。您必须以管理员身份运行这些命令。
 
@@ -6517,15 +6620,17 @@ SAM           GRAPHITE\admin SuccessExclude
 ```
 
 
-*代码清单 9-5：配置每用户审核策略*
+*代码清单 9-5：配置每用户审计策略*
 
-在这里，我们将用户的 SID 指定给 `User` 参数，然后指定 `SuccessExclude` 用户策略。这将仅为此用户排除成功审核事件。如果您想移除用户的每用户策略，可以指定 `None` 用户策略：
+本例取得当前用户的 SID，并为 Object Access 类别下的子类别设置 `SuccessExclude`，只抑制该用户的成功审计，失败审计仍按有效策略处理。要移除该用户的全部每用户审计策略，使用 `auditpol /remove /user:<SID>`。`None` 只关闭指定子类别的该用户审计设置，不会删除该用户的每用户策略对象：
 
 
 ```
-PS> Set-NtAuditPolicy -Category ObjectAccess -User $sid -UserPolicy None
+PS> auditpol /remove "/user:{$sid}"
 ```
 
+
+相关 API 定义与命令参考：[AUDIT_POLICY_INFORMATION](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/ns-ntsecapi-audit_policy_information)、[AuditSetPerUserPolicy](https://learn.microsoft.com/en-us/windows/win32/api/ntsecapi/nf-ntsecapi-auditsetperuserpolicy)、[auditpol remove](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/auditpol-remove)。
 
 您还可以使用 `Get-NtAuditPolicy` 的 `AllUser` 参数枚举所有已配置策略的用户，如 代码清单 9-6 所示。
 
@@ -6545,11 +6650,13 @@ Object Access GRAPHITE\admin 14
 
 *代码清单 9-6：查询所有用户的每用户策略*
 
-您现在知道如何查询和设置系统及特定用户的策略。接下来，我们将探讨如何授予用户查询和设置这些策略所需的访问权限。
+至此，我们已经分别设置了系统范围和每用户的审计策略。接下来需要了解：哪些主体有权读取或修改这些策略？Windows 通过审计策略专用的安全描述符和 `SeSecurityPrivilege` 共同控制这些操作。
 
 ### 审计策略安全性
 
-要查询或设置策略，调用者必须在其令牌上启用 `SeSecurityPrivilege` 特权。如果未启用该特权，LSASS 将基于系统配置中的安全描述符执行访问检查。我们可以在安全描述符中配置以下访问权限，以授予用户查询或设置系统或单个用户策略的能力：
+查询或修改审计策略时，调用者可以使用已启用的 `SeSecurityPrivilege`；如果没有使用该特权，LSASS 则会依据审计策略安全描述符执行访问检查。因此，审计策略的管理权限并不只由“是否为管理员”决定，还取决于调用者是否启用了该特权，或是否通过安全描述符获得了相应访问权。
+
+审计策略安全描述符定义了以下访问权限：
 
 `SetSystemPolicy`  允许设置系统审计策略
 
@@ -6565,7 +6672,7 @@ Object Access GRAPHITE\admin 14
 
 `QueryMiscPolicy`  允许查询杂项审计策略
 
-似乎没有标准的审计 API 使用 `SetMiscPolicy` 和 `QueryMiscPolicy` 访问权限，但由于它们在 Windows SDK 中已定义，我在此处将其包含以保持完整性。
+`SetMiscPolicy` 和 `QueryMiscPolicy` 也在 Windows SDK 中定义，但常见的审计策略管理流程通常不会直接使用它们。这里列出这两个权限，是为了完整呈现审计策略安全描述符所支持的访问类型。
 
 作为管理员，您可以通过启用 `SeSecurityPrivilege` 并使用 `Get-NtAuditSecurity` 命令查询当前配置的安全描述符，如 代码清单 9-7 所示。
 
@@ -6583,11 +6690,13 @@ NT AUTHORITY\SYSTEM: (Allowed)(None)(GenericRead)
 
 *代码清单 9-7：查询并显示审计安全描述符*
 
-我们将查询到的安全描述符传递给 `Format-NtSecurityDescriptor` 以显示 DACL。请注意，只有 *Administrators* 和 *SYSTEM* 可以访问该策略 ❶。此外，它们仅限于 `GenericRead` 访问权限，这允许用户查询策略但不能修改它。因此，即使是管理员也需要启用 `SeSecurityPrivilege` 来修改审计策略，因为该特权会绕过任何访问检查。
+将查询到的安全描述符传给 `Format-NtSecurityDescriptor`，可以看到其 DACL 当前只向 *Administrators* 和 *SYSTEM* 授予访问权❶，而且授予范围仅为 `GenericRead`。这意味着它们可以读取策略信息，却不能仅凭该 DACL 修改策略。
+
+启用 `SeSecurityPrivilege` 后，调用者可以使用该特权执行相应的审计策略管理操作，而不再依赖 DACL 授予的普通访问权。若未启用该特权，则必须通过审计策略安全描述符获得相应的查询或设置权限。
 
 > 注意
 >
-> *未获得策略读取权限的用户仍然可以查询高级审计类别和子类别，这些类别会忽略安全描述符。但是，他们不会获得查询已配置设置的权限。`Get-NtAuditPolicy` 将返回 `Unchanged` 值，用于用户无法查询的审计设置。*
+> *即使用户没有读取已配置审计策略的权限，仍可能查询到系统支持的高级审计类别和子类别名称；但这不代表其有权读取实际配置值。对于无法读取的设置，`Get-NtAuditPolicy` 可能返回 `Unchanged`，因此不能将该值直接解释为系统没有启用审计。*
 
 如果您希望允许非管理员更改高级审计策略，可以使用 `Set-NtAuditSecurity` 命令更改安全描述符。以管理员身份运行 代码清单 9-8 中的命令。
 
@@ -6603,13 +6712,13 @@ PS> Set-NtAuditSecurity $sd
 
 *代码清单 9-8：修改审计安全描述符*
 
-我们首先查询现有的审计策略安全描述符，并授予本地管理员所有访问权限。然后使用 `Set-NtAuditSecurity` 命令设置修改后的安全描述符。现在，本地管理员无需启用 `SeSecurityPrivilege` 即可查询和修改审计策略。
+首先读取现有的审计策略安全描述符，并向本地 *Administrators* 组添加允许 ACE，授予 `GenericAll`。随后使用 `Set-NtAuditSecurity` 写回修改后的安全描述符。完成后，本地管理员可以依据该 DACL 查询和修改审计策略，而不必为这些操作启用 `SeSecurityPrivilege`。
 
-您通常不应重新配置审计策略的安全性，当然也不应授予所有用户写入权限。请注意，安全描述符不影响谁可以查询或设置安全描述符本身；只有启用了 `SeSecurityPrivilege` 的调用者才能执行此操作，无论安全描述符中的值如何。
+通常不应随意修改审计策略安全描述符，更不应向普通用户广泛授予写入权限。还要区分两类操作：安全描述符决定谁能查询或修改审计策略；而读取或修改审计策略安全描述符本身，则受到单独的特权要求保护。修改审计策略安全描述符需要启用 `SeSecurityPrivilege`，不能仅凭该描述符自身的 DACL 授权完成。
 
 #### 配置资源 SACL
 
-仅启用审计策略不足以开始生成审计事件。我们还需要配置对象的 SACL 以指定要使用的审计规则。要在对象上设置 SACL，我们再次需要启用 `SeSecurityPrivilege`，这只能由管理员完成。代码清单 9-9 演示了创建带有 SACL 的 Mutant 对象的过程。
+启用系统审计策略只是第一步。要决定具体记录哪些对象访问，还必须在对象的 SACL 中配置审计 ACE。审计 ACE 指定需要监控的主体、访问掩码，以及记录成功访问、失败访问或两者的条件。设置对象 SACL 通常需要启用 `SeSecurityPrivilege`。代码清单 9-9 通过创建带有审计 SACL 的 Mutant 对象，演示这一配置过程。
 
 
 
@@ -6628,13 +6737,13 @@ PS> Use-NtObject($m = New-NtMutant "ABC" -Win32Path -SecurityDescriptor $sd) {
 
 *代码清单 9-9：创建带有 SACL 的 Mutant 对象*
 
-我们首先创建一个空的安全描述符，然后向 SACL 添加一个 Audit ACE。我们可以添加的其他 ACE 类型包括 `AuditObject` 和 `AuditCallback`。
+首先创建 Mutant 对象的安全描述符，并向 SACL 添加一条 Audit ACE。除普通审计 ACE 外，SACL 还支持对象审计 ACE 和回调审计 ACE，例如 `AuditObject` 与 `AuditCallback`。这些类型分别支持对象类型范围或条件表达式等更细粒度的审计控制。
 
-Audit ACE 的处理过程看起来很像 第 7 章 中描述的自由访问检查。SID 必须与调用令牌中的组匹配（包括任何 `DenyOnly` SID），并且访问掩码必须与授予访问权限的一个或多个位匹配。*Everyone* 组的 SID 是一个特例；无论 SID 是否在令牌中可用，它都将始终匹配。
+审计 ACE 的匹配过程与 DACL 允许或拒绝 ACE 有相似之处，但目的不同：它不决定是否授予访问，而是决定某次访问尝试是否需要记录。系统会检查 ACE 中的 SID 是否与访问令牌中的用户或组身份匹配；用于拒绝访问的 `DenyOnly` SID 也可以参与审计 ACE 的主体匹配。随后，系统根据 ACE 的访问掩码与本次请求或实际授予的访问位，判断该 ACE 是否适用。*Everyone*（S-1-1-0）是特殊的通用主体 SID，可匹配通常属于该主体范围的访问令牌。
 
-除了任何常见的继承 ACE 标志（如 `InheritOnly`）之外，Audit ACE 必须指定 `SuccessfulAccess` 和 `FailedAccess` 标志中的一个或两个，这些标志为审计代码提供了生成审计条目的条件。
+除 `InheritOnly` 等继承标志外，Audit ACE 还需要设置 `SuccessfulAccess`、`FailedAccess` 中的一个或两个标志。前者要求在符合条件的访问成功时记录事件，后者则要求在符合条件的访问失败时记录事件。若未设置这两个标志中的任何一个，该 ACE 就没有指定需要审计的结果类型。
 
-我们将创建一个带有包含SACL的安全描述符的Mutant对象。在创建对象之前，我们需要启用SeSecurityPrivilege特权。如果不这样做，创建将失败。为了更容易看到生成的审计事件，我们还会清空安全事件日志。接下来，我们创建对象，传入我们构建的SACL，然后重新打开它以触发审计日志的生成。
+随后创建带有该 SACL 的 Mutant 对象。由于设置对象 SACL 需要相应权限，示例在创建对象前启用 `SeSecurityPrivilege`。为了让实验输出更容易辨认，原示例清空了 Security 日志；**这一操作会删除现有安全审计记录，并可能影响事件调查，绝不能在生产系统或真实调查环境中执行**。实际操作应保留现有日志，改用事件时间范围、记录时间或其他筛选条件定位本次实验产生的事件。对象创建后，示例再次打开 Mutant，以触发与该访问尝试相匹配的审计记录。
 
 现在，我们可以使用Get-WinEvent查询安全事件日志，传入事件ID 4656以查找生成的审计事件（代码清单 9-10）。
 
@@ -6680,13 +6789,17 @@ Access Request Information:
 
 *代码清单 9-10：查看Mutant对象的打开审计事件*
 
-我们首先为安全事件日志和事件ID 4656设置过滤器，该事件ID对应于句柄的打开。然后，我们使用Get-WinEvent配合过滤器，并选择事件的文本消息。
+首先创建一个事件筛选条件，将日志限定为 Security，并将事件 ID 设为 4656。该事件表示系统收到对象句柄请求，并记录请求的访问权限及审计结果。随后使用 `Get-WinEvent` 查询匹配事件，并展开其消息内容。
 
-输出以事件的文本描述开始，这确认了它是在句柄被打开时生成的。之后是主题（Subject），包括用户信息，如SID和用户名。为了查找用户名，内核会将审计事件发送到LSASS进程。
+事件消息首先给出事件类型，随后是 Subject（主体）信息，包括用户 SID、账户名、域名和登录会话 ID。审计记录中的账户名称是与该安全主体关联的账户信息，不应理解为内核在每次事件生成时都直接查询并拼接用户名；事件由安全审计基础设施收集和写入，相关账户信息由系统安全组件解析。
 
-接下来是所打开对象的详细信息。这些包括对象服务器（Security，代表SRM）、对象类型（Mutant）、对象的本地路径，以及句柄ID（对象的句柄编号）。如果您查询从NtCreateMutant系统调用返回的句柄值，它应该与此值匹配。然后我们获得一些基本的进程信息，最后是关于授予句柄的访问权限的信息。
+接下来是 Object（对象）部分，包含对象服务器、对象类型、对象名称和句柄 ID。示例中的对象类型为 Mutant，对象名称是其在对象管理器命名空间中的路径。句柄 ID 可用于将相关事件关联起来；在同一进程和相应句柄生命周期内，它通常可以与创建或打开操作返回的句柄值对应。随后，Process Information 给出发起请求的进程 ID 和映像路径。最后的 Access Request Information 列出请求的访问位、访问掩码、访问检查使用的特权以及受限 SID 数量等信息。
 
-我们如何区分成功和失败事件？最好的方法是提取KeywordsDisplayNames属性，其中包含“Audit Success”（如果句柄被打开）或“Audit Failure”（如果句柄无法打开）。代码清单 9-11显示了一个示例。
+要特别注意，4656 记录的是句柄访问请求及其访问检查结果，不等同于证明对象上的后续操作已经执行。事件 4663（成功）则表示相应访问权已经实际使用，而且没有失败事件版本。调查时应结合两类事件及其 Handle ID、进程标识和时间顺序分析。
+
+参考：[事件 4656：请求对象句柄](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4656)、[事件 4663：对象访问权已使用](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4663)、[Audit Generation](https://learn.microsoft.com/en-us/windows/win32/secauthz/audit-generation)。
+
+如何区分审计成功和审计失败？可以查看事件的 `KeywordsDisplayNames` 属性。该字段会显示 `Audit Success` 或 `Audit Failure`，表示本次审计所记录的访问请求通过或未通过相应检查。它描述的是事件对应的审计结果，不应仅凭该字段推断后续所有对象操作都已成功执行。代码清单 9-11 展示了如何提取该属性。
 
 
 
@@ -6703,7 +6816,7 @@ KeywordsDisplayNames
 
 *代码清单 9-11：提取KeywordsDisplayNames以查看成功或失败状态*
 
-当您关闭对象的句柄时，您会收到另一个审计事件，事件ID为4658，如代码清单 9-12所示。
+如果本次对象打开审计要求在句柄关闭时生成通知，那么关闭句柄时还会产生事件 4658，如代码清单 9-12 所示。并非每一次句柄关闭都会生成该事件。
 
 
 
@@ -6730,13 +6843,13 @@ Process Information:
 
 *代码清单 9-12：查看Mutant对象句柄关闭时生成的审计事件*
 
-您可能会注意到，关于关闭对象句柄的信息比打开句柄时生成的信息略少。您可以使用句柄ID手动关联打开和关闭句柄的事件，这些ID应该匹配。
+与 4656 相比，4658 提供的对象信息较少，通常主要包含主体、进程和句柄 ID。分析时可以利用句柄 ID，并结合进程标识和时间顺序，将句柄关闭事件与先前的句柄请求事件关联起来。由于句柄值可能在进程中重复使用，关联时不应只依赖句柄 ID 一个字段。
 
-可以从用户模式使用一些额外的系统调用手动生成对象审计事件。但是，这样做需要SeAuditPrivilege特权，该特权通常仅授予*SYSTEM*账户，而不是普通管理员。
+用户模式程序还可以通过专门的系统调用主动请求生成对象审计记录，而不只是依赖普通对象访问过程中自动触发的审计。这类操作需要启用 `SeAuditPrivilege`；该特权通常授予 *SYSTEM*，普通管理员账户一般并不默认拥有。
 
-您可以使用NtAccessCheckAndAuditAlarm系统调用在访问检查的同时生成审计事件，该系统调用具有与正常访问检查相同的所有对象ACE变体。您可以使用带有Audit参数的Get-NtGrantedAccess PowerShell命令访问它。
+`NtAccessCheckAndAuditAlarm` 可以在执行访问检查的同时，根据安全描述符中的审计规则生成相应记录。NtObjectManager 通过 `Get-NtGrantedAccess -Audit` 提供了对这一机制的访问，使示例能够在计算授予访问权限时同时演示审计参数。
 
-您还可以使用NtOpenObjectAuditAlarm和NtCloseObjectAuditAlarm系统调用手动生成事件，PowerShell通过Write-NtAudit命令公开这些调用。以*SYSTEM*用户身份运行代码清单 9-13中的命令，以手动生成审计日志事件。
+另外，`NtOpenObjectAuditAlarm` 和 `NtCloseObjectAuditAlarm` 可以分别用于报告对象打开和关闭相关的审计信息。NtObjectManager 通过 `Write-NtAudit` 封装了这些调用。代码清单 9-13 以 *SYSTEM* 身份执行，展示如何手动提交一组对象审计信息。
 
 
 
@@ -6760,25 +6873,27 @@ PS> Add-NtSecurityDescriptorAce $sd -KnownSid World -Access GenericAll
 
 *代码清单 9-13：手动生成审计日志事件*
 
-我们首先启用SeAuditPrivilege ❶，否则脚本的其余部分将失败。此特权必须在主令牌上启用；您不能模拟具有该特权的令牌，这就是为什么您必须以*SYSTEM*用户身份运行PowerShell实例。
+首先在当前主令牌上启用 `SeAuditPrivilege`❶。该示例要求调用进程自身具备并启用此特权；不能仅通过模拟另一个具有该特权的令牌来满足要求。因此，实验通常需要在以 *SYSTEM* 身份运行的 PowerShell 会话中执行。
 
-启用所需特权后，我们构建一个带有SACL的安全描述符，以审计成功和失败的访问尝试 ❷。我们生成一个假的句柄ID ❸；在正常审计事件中，此值将是内核句柄，但当我们从用户模式生成事件时，它可以是我们喜欢的任何值。然后，我们可以运行访问检查，指定Audit参数，该参数启用其他审计参数。我们需要指定SubsystemName、ObjectTypeName和ObjectName参数，这些参数可以是完全任意的。我们还指定句柄ID ❹。
+启用特权后，先创建包含审计 ACE 的安全描述符，使其记录成功和失败的访问尝试❷。接着指定一个示例句柄 ID❸。这里的句柄 ID 只是手动审计流程使用的标识值，并不是实际打开的内核句柄。随后调用带有 `-Audit` 参数的 `Get-NtGrantedAccess`，并提供子系统名称、对象类型名称、对象名称和句柄 ID❹。由于这是用户模式主动提交的审计信息，这些名称由调用者提供，用于描述审计事件中的对象和子系统。
 
-在输出中，我们收到一个访问检查结果，其中包含一个额外的属性：`GenerateOnClose`，它指示我们是否需要写入一个关闭句柄事件。调用 `Write-NtAudit` 命令并指定 `Close` 参数，将调用 `NtCloseObjectAuditAlarm` 系统调用来生成该事件。我们这样做，并指定结果中的 `GenerateOnClose` 值 ❺。如果 `GenerateOnClose` 为 `False`，我们仍然需要写入关闭事件以完成审计，但实际的关闭事件不会写入审计日志。
+访问检查结果还包含 `GenerateOnClose` 属性，用于指示这次打开审计是否要求后续提交关闭通知。接着调用 `Write-NtAudit -Close`，由其封装的 `NtCloseObjectAuditAlarm` 提交关闭信息，并将 `GenerateOnClose` 的值传入❺。如果该值为 `False`，关闭通知仍可用于完成审计流程，但不会因此在安全日志中产生对应的关闭审计事件。
 
 如果在运行 代码清单 9-13 中的命令时没有收到任何审计事件，请确保您已启用对象审计，如我们在 代码清单 9-4 中所做的那样。
 
-神秘的警报 ACE
+#### Alarm ACE：保留的访问控制项
 
-在 表 5-3 的 ACE 类型列表中，您可能注意到与审计相关的 Alarm 类型。我在表中提到内核不使用此类型，如果您阅读 Microsoft 关于 Alarm ACE 类型的技术文档，您会看到“SYSTEM_ALARM_ACE 结构保留供将来使用”的表述。如果它一直被保留，那它的用途是什么？
+第 5 章的 ACE 类型列表中还包括一种名为 Alarm 的类型。它与 Audit ACE 一样属于 SACL 相关 ACE，但现代 Windows 文档将 `SYSTEM_ALARM_ACE` 标记为保留供将来使用。那么，为什么 Windows 仍然保留这一结构和相关类型定义？
 
-很难说。从 Windows NT 3.1 开始，内核代码检查 Alarm ACE 类型，直到 Microsoft 在 Windows XP 中移除了该检查。Windows 开发者甚至定义了 `AlarmCallback`、`AlarmObject` 和 `AlarmObjectCallback` 变体，尽管在 Windows 2000 内核（引入对象 ACE 的地方）中似乎没有代码检查这些变体。从旧内核中可以清楚地看出 Alarm ACE 类型是被处理的；不太清楚的是 Alarm ACE 是否能生成要监控的事件。即使在处理 Alarm ACE 类型的 Windows 版本文档中，它也被标记为不支持。
+关于 Alarm ACE 的历史用途，公开资料并没有给出完整解释。早期 Windows NT 内核曾包含对 Alarm ACE 类型的处理逻辑；后来 Windows XP 移除了相关检查。开发接口中还出现过 `AlarmCallback`、`AlarmObject` 和 `AlarmObjectCallback` 等变体，但这并不能证明这些变体曾在正式系统中提供可用的审计功能。现行文档将相关结构标记为保留或不支持，因此在现代 Windows 安全配置中，不应依赖 Alarm ACE 实现审计或告警。
 
-至于 Alarm ACE 可能做了什么，它很可能是 Windows NT 源自 VMS 的遗留物。VMS 有类似 Windows NT 的安全模型，包括使用 ACL 和 ACE。在 VMS 中，审计 ACE 被写入审计日志文件，就像在 Windows 上一样，而警报 ACE 会在用户使用 `REPLY/ENABLE=SECURITY` 命令启用警报后，在系统控制台或操作员终端上生成实时临时安全事件。很可能 Microsoft 在 Windows 内核中添加了对这种 ACE 类型的支持，但从未实现发送这些实时事件的能力。随着现代日志记录替代方案（如 Windows 事件跟踪（ETW））的出现，它提供了更全面的实时安全信息，Microsoft 未来重新引入 Alarm ACE（或实现其变体）的可能性很小。
+一种可能的历史解释是，Alarm ACE 与 VMS 的安全模型有关。VMS 同样使用 ACL 和 ACE：审计 ACE 将事件写入审计日志，而警报 ACE 可以在启用相应安全通知后，将实时安全消息发送到系统控制台或操作员终端。Windows NT 的设计可能借鉴了这一概念，但现有证据不足以确认 Windows 曾完整实现相同的告警机制。如今，Windows 已有事件日志和 ETW 等成熟的事件记录与实时跟踪机制，因此 Alarm ACE 更适合作为安全描述符历史设计中的保留类型来理解，而不是现代 Windows 审计方案的一部分。
 
 #### 配置全局 SACL
 
-为每个资源正确配置 SACL 可能既困难又耗时。因此，高级审计策略允许您为文件或注册表项配置全局 SACL。如果资源没有 SACL，系统将使用此全局 SACL；对于已有 SACL 的资源，系统将合并全局 SACL 和资源 SACL。由于这些广泛的审计配置可能会淹没您的日志输出并妨碍您监控事件的能力，我建议您谨慎使用全局 SACL。
+Windows 可以为文件系统或注册表定义[全局对象访问审计](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/advanced-audit-policy-configuration)。有效 SACL 由对象自身的 SACL 与对应类型的全局 SACL 共同形成。只要已启用相应的审计子类别，操作匹配两者中的任意一项，就可能生成审计事件；不要求对象也配置一份相同的审计 ACE。
+
+全局 SACL 的适用范围较广，可能产生大量审计事件。如果没有明确的监控目标和日志分析能力，过度配置全局审计会增加日志负担，并使真正重要的事件难以识别，因此应谨慎使用。
 
 您可以通过指定 `File` 或 `Key` 值到 `Get-NtAuditSecurity` PowerShell 命令的 `GlobalSacl` 参数来查询全局 SACL。您也可以使用 `Set-NtAuditSecurity` 命令修改全局 SACL，指定相同的 `GlobalSacl` 参数。要测试此行为，请以管理员身份运行 代码清单 9-14 中的命令。
 
@@ -6800,9 +6915,9 @@ Everyone: (Audit)(SuccessfulAccess)(WriteData)
 
 *代码清单 9-14：设置和查询全局文件 SACL*
 
-我们首先构建一个包含单个 Audit ACE 的 SACL 的安全描述符。然后调用 `Set-NtAuditSecurity` 为 File 类型设置全局 SACL。最后，我们查询全局 SACL 以确保其设置正确。
+首先创建一个安全描述符，并在其 SACL 中添加一条 Audit ACE，指定对文件数据写入操作进行成功审计。随后使用 `Set-NtAuditSecurity -GlobalSacl File` 设置文件系统全局 SACL，再通过 `Get-NtAuditSecurity` 查询该配置，确认规则已保存。
 
-您可以通过向 `Set-NtAuditSecurity` 传递一个具有 NULL SACL 的安全描述符来移除全局 SACL。要创建此安全描述符，请使用以下命令：
+如果要移除文件系统全局 SACL，可以向 `Set-NtAuditSecurity` 传入带有 NULL SACL 的安全描述符。需要区分 NULL SACL 与空 SACL：NULL SACL 表示安全描述符中没有定义 SACL；空 SACL 则表示 SACL 存在，但其中没有 ACE。两者都不会通过对象自身的 SACL 产生对象访问审计记录。**不要把 NULL SACL 类比为 NULL DACL**：NULL DACL 会取消 DACL 对访问的限制，而 NULL SACL 不会因此自动审计所有访问。下面创建用于移除全局 SACL 的安全描述符：
 
 
 ```
@@ -6815,9 +6930,9 @@ PS> $sd = New-NtSecurityDescriptor -NullSacl
 
 #### 验证审计访问安全性
 
-当你检查恶意代码是否已入侵不受信任的Windows系统时，最好验证安全设置未被修改。你可能想要执行的一项检查是确定非管理员用户是否拥有更改系统审计策略所需的访问权限。如果非管理员用户可以更改策略，他们就可以禁用审计并隐藏其对敏感资源的访问。
+调查 Windows 系统是否遭到入侵时，除了检查可疑进程和对象访问记录，也应检查审计配置是否被未经授权地修改。攻击者若能关闭关键审计子类别，或改变审计策略安全描述符，就可能降低后续活动被记录的机会。因此，一个有价值的检查是确认普通用户是否意外获得了读取或修改审计策略的权限。
 
-我们可以手动检查审计策略的安全描述符，或者使用`Get-NtGrantedAccess` PowerShell命令来完成。以管理员身份运行代码清单 9-15中的命令。
+可以直接检查审计策略安全描述符，也可以使用 `Get-NtGrantedAccess` 根据指定令牌计算其能够获得的访问权限。代码清单 9-15 先读取审计策略安全描述符，再分别使用当前管理员令牌和移除了 Administrators 组的筛选令牌执行访问检查。
 
 
 
@@ -6843,15 +6958,15 @@ STATUS_ACCESS_DENIED 0              NONE
 
 *代码清单 9-15：对审计策略安全描述符执行访问检查*
 
-我们首先查询审计策略的安全描述符，并设置`Owner`和`Group`字段。这些字段是访问检查过程所必需的，但`Get-NtAuditSecurity`命令返回的安全描述符中不包含它们。
+首先查询审计策略安全描述符，并补充 `Owner` 和 `Group` 字段。该命令返回的安全描述符未包含这两个字段；而访问检查需要完整的所有者和组信息，因此示例将它们设置为 *SYSTEM*。
 
-然后，我们可以将安全描述符传递给`Get-NtGrantedAccess`命令，以针对当前管理员令牌进行检查。结果表明调用者具有对审计策略的`GenericRead`访问权限，这允许他们查询策略，但在未启用`SeSecurityPrivilege`特权的情况下无法设置策略。
+随后将安全描述符传给 `Get-NtGrantedAccess`，以当前管理员令牌执行访问检查。结果显示，该令牌通过 DACL 获得 `GenericRead`，因此可以读取审计策略信息；但仅凭这一权限并不能修改策略。若要执行设置操作，还需要相应的写入权限，或启用 `SeSecurityPrivilege`。
 
-最后，我们可以通过使用`LuaToken`标志创建过滤令牌，从令牌中移除*Administrators*组。使用过滤令牌运行访问检查表明其对审计策略没有任何授予的访问权限（甚至没有读取权限）。如果第二次检查返回的状态不是`STATUS_ACCESS_DENIED`，则可以断定默认审计策略安全描述符已被更改，值得检查这是有意还是恶意行为。
+最后，使用 `LuaToken` 创建筛选令牌，从中移除 *Administrators* 组，再次执行访问检查。示例结果为 `STATUS_ACCESS_DENIED`，表示该令牌无法通过当前 DACL 获得审计策略访问权。如果实际系统中的结果不同，应进一步检查审计策略安全描述符及其继承或显式 ACE，确认是否存在额外授权。需要注意，单凭一次访问检查结果不能断定配置变更一定是恶意行为；还应结合系统基线、组策略和变更记录判断。
 
 #### 查找具有审计ACE的资源
 
-大多数资源未配置SACL，因此你可能希望枚举系统上具有SACL的资源。这有助于你了解哪些资源可能生成审计日志事件。代码清单 9-16提供了一个简单示例，用于查找这些资源。以管理员身份运行命令。
+并非所有系统资源都配置了审计 ACE。枚举具有审计 ACE 的对象，可以帮助管理员了解哪些资源可能针对特定访问活动生成审计记录。代码清单 9-16 以进程对象为例，筛选出配置了审计 ACE 的进程。执行此类查询需要相应权限。
 
 
 
@@ -6882,20 +6997,20 @@ PS> $ps.Close()
 
 *代码清单 9-16：查找配置了SACL的进程*
 
-我们这里专注于`Process`对象，但你可以将相同方法应用于其他资源类型。
+本例检查的是 `Process` 对象，同样的思路也可以用于其他支持 SACL 的对象类型。
 
-我们首先打开所有进程以获取`QueryLimitedInformation`和`AccessSystemSecurity`访问权限❶。我们对进程应用过滤器，查询`Process`对象的SACL，然后返回`HasAuditAce`属性的值❷。该属性指示安全描述符是否至少有一个审计ACE。
+首先枚举进程，并请求 `QueryLimitedInformation` 与 `AccessSystemSecurity` 权限❶。随后在筛选过程中读取每个进程对象的 SACL，并检查 `HasAuditAce` 属性❷。该属性用于判断安全描述符中是否至少存在一条审计 ACE。读取 SACL 需要相应的系统访问权限，通常还需要启用 `SeSecurityPrivilege`。
 
-然后，我们将`Get-NtProcess`命令返回的结果通过管道传递给`Format-NtSecurityDescriptor`以显示SACL❸。在这种情况下，只有一个条目，即`LSASS`进程。我们可以看到，每当`LSASS`进程被以`VmRead`访问权限打开时，审计ACE就会记录一个事件❹。
+接着，将筛选出的进程对象传递给 `Format-NtSecurityDescriptor`，显示其 SACL❸。示例输出中，LSASS 进程的 SACL 包含一条针对 *Everyone* 的审计 ACE，其访问掩码对应 `VmRead`❹。该规则用于审计符合条件的进程虚拟内存读取访问尝试。
 
-这是Windows上的默认审计配置，用于检测对`LSASS`进程的访问。`VmRead`访问权限允许调用者读取进程的虚拟内存，此ACE旨在检测对`LSASS`内存内容的提取，其中可能包含密码和其他身份验证凭据。如果进程以任何其他访问权限打开，则不会生成审计日志条目。
+`VmRead` 允许调用者读取目标进程的虚拟内存。针对 LSASS 配置此类审计规则，有助于发现可能读取其进程内存的行为；LSASS 内存中可能包含凭据材料及其他身份验证相关信息。该 ACE 只匹配其访问掩码覆盖的访问类型，因此仅请求其他访问权限时，不会因为这条 ACE 而生成相同的审计记录。实际系统中的默认 SACL 会受到 Windows 版本、安全基线和系统配置影响，不能将示例输出视为所有 Windows 安装都完全相同的固定状态。
 
 
 
 ### 总结
 
-在本章中，我们涵盖了安全审计的基础知识。我们首先描述了安全事件日志以及审计资源访问时可能发现的日志条目类型。接下来，我们探讨了如何配置审计策略以及使用`Set-NtAuditPolicy`命令设置高级审计策略。我们还讨论了Windows如何控制对审计策略的访问，以及`SeSecurityPrivilege`特权的重要性，该特权几乎用于所有与审计相关的配置。
+本章区分了日志、审计策略和 SACL。事件日志保存已经发生的审计记录；系统级和每用户审计策略决定哪些类别记录成功或失败；对于基于 SACL 的对象访问审计，有效 SACL 再限定哪些主体、访问类型和操作结果需要记录。SACL 不决定操作能否成功，授权仍由访问检查决定。
 
-要启用对象上的审计，我们必须修改SACL以定义生成策略所启用事件的规则。我们通过示例演示了如何自动生成审计事件（使用SACL）以及手动生成审计事件（在用户模式访问检查期间）。
+随后，本章说明了审计策略自身如何受到安全描述符和 `SeSecurityPrivilege` 的保护，并通过示例展示了对象访问审计、句柄关闭审计、手动审计通知和全局 SACL 的使用方式。理解这些机制后，就可以从事件记录反向分析访问主体、目标对象、请求权限及其结果，也能够检查审计配置是否存在被削弱的风险。
 
-现在我们已经涵盖了SRM的所有方面：安全访问令牌、安全描述符、访问检查和审计。在本书的其余部分，我们将探讨用于向Windows系统进行身份验证的各种机制。
+至此，SRM 的主要职责已经介绍完毕：安全主体与访问令牌提供身份和权限上下文，安全描述符保存对象的访问控制规则，访问检查据此决定授予的权限，而安全审计则记录符合策略要求的安全活动。本书接下来的内容将转向 Windows 身份验证机制，说明用户和服务如何建立安全主体上下文。

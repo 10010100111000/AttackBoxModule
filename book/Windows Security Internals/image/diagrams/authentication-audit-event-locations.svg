@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="940" viewBox="0 0 1600 940" role="img" aria-labelledby="title desc">
+  <title id="title">Windows authentication audit events by machine and protocol stage</title>
+  <desc id="desc">The client requests a TGT and service ticket from the domain controller, which records events 4768 and 4769. The target server records 4624 when a logon session is created or 4625 when a logon attempt fails. For NTLM, the authoritative credential computer records 4776; it contains the source workstation but not the final target server. For TLS client certificate mapping, the application server sends an S4U request to the KDC, which records strong certificate mapping events 39, 40 and 41. The computer where a process explicitly supplies credentials records 4648. These events describe separate stages and must be correlated.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0L12 6L0 12Z" fill="#52677E"/></marker>
+    <style>
+      .bg{fill:#F7F9FC}.title{font:700 32px 'Microsoft YaHei',sans-serif;fill:#172B45}.sub{font:500 16px 'Microsoft YaHei',sans-serif;fill:#52677E}
+      .head{font:700 19px 'Microsoft YaHei',sans-serif;fill:#17324D}.body{font:500 15px 'Microsoft YaHei',sans-serif;fill:#30465E}.small{font:500 13px 'Microsoft YaHei',sans-serif;fill:#52677E}
+      .blue{fill:#EAF3FF;stroke:#6E9ACB;stroke-width:2}.teal{fill:#E8F6F3;stroke:#6BA99C;stroke-width:2}.amber{fill:#FFF4DF;stroke:#D2A34E;stroke-width:2}.purple{fill:#F1EDFF;stroke:#9788C7;stroke-width:2}.green{fill:#EAF6EA;stroke:#78A978;stroke-width:2}.red{fill:#FFF0EE;stroke:#D58C82;stroke-width:2}.line{fill:none;stroke:#52677E;stroke-width:2.7;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect class="bg" width="1600" height="940"/>
+  <text class="title" x="48" y="55">Windows 身份验证审计：事件出现在哪台机器</text>
+  <text class="sub" x="48" y="88">一次访问会经过多个组件；每条事件只记录其中一个阶段。</text>
+
+  <rect class="blue" x="55" y="155" width="320" height="130" rx="10"/>
+  <text class="head" x="82" y="198">客户端</text>
+  <text class="body" x="82" y="236">请求 TGT / 服务票据</text>
+  <text class="small" x="82" y="264">也可能由进程显式提供凭据</text>
+
+  <rect class="purple" x="640" y="135" width="360" height="205" rx="10"/>
+  <text class="head" x="670" y="180">域控制器 · KDC</text>
+  <text class="body" x="670" y="220">4768：AS / TGT 请求</text>
+  <text class="body" x="670" y="250">4769：TGS / 服务票据请求</text>
+  <text class="small" x="670" y="280">4771 / 4772 / 4773：相关失败</text>
+  <text class="small" x="670" y="310">39 / 40 / 41：TLS 证书强映射结果</text>
+  <path class="line" d="M375 220H640"/>
+
+  <rect class="green" x="1180" y="155" width="360" height="130" rx="10"/>
+  <text class="head" x="1210" y="198">资源服务器</text>
+  <text class="body" x="1210" y="236">接受 AP-REQ 并创建登录会话</text>
+  <text class="small" x="1210" y="264">4624：成功；4625：失败</text>
+  <path class="line" d="M1000 220H1180"/>
+  <path class="line" d="M1360 285V360H820V340"/>
+  <text class="small" x="1090" y="353" text-anchor="middle">TLS S4U：应用服务器 → KDC</text>
+  <text class="small" x="1065" y="205">服务票据</text>
+
+  <rect class="amber" x="55" y="390" width="470" height="150" rx="10"/>
+  <text class="head" x="82" y="435">NTLM 凭据权威计算机</text>
+  <text class="body" x="82" y="475">4776：NTLM 凭据验证</text>
+  <text class="small" x="82" y="510">域账户通常由 DC 验证；本地账户由账户所在计算机验证</text>
+
+  <rect class="teal" x="640" y="390" width="360" height="150" rx="10"/>
+  <text class="head" x="670" y="435">显式凭据调用方</text>
+  <text class="body" x="670" y="475">4648：进程尝试使用另一组凭据</text>
+  <text class="small" x="670" y="510">事件记录尝试，不证明远端登录成功</text>
+
+  <path class="line" d="M215 285V390"/>
+  <path class="line" d="M215 285V350H820V390"/>
+  <path class="line" d="M820 305V390"/>
+
+  <rect class="red" x="55" y="625" width="1485" height="165" rx="10"/>
+  <text class="head" x="82" y="670">读取事件时不要混淆的三个边界</text>
+  <text class="body" x="82" y="710">4769 成功 ≠ 目标服务接受 AP-REQ；4624 成功 ≠ 具体资源授权成功；4776 只显示来源工作站，不提供最终目标服务器。</text>
+  <text class="body" x="82" y="750">Logon ID 是本机 LUID，只在同一台计算机内关联；Logon GUID 在存在且非全零时，才可辅助跨主机关联。</text>
+  <text class="small" x="82" y="775">排查时结合时间、账户、源地址、服务名、Logon Type、Status / SubStatus 与进程信息。</text>
+  <text class="small" x="55" y="835">协议专用日志另见正文：NTLM 4021–4023；PAC Validation 21–23 / Netlogon 5842–5843；Schannel 368xx；RDP 1149。</text>
+  <text class="small" x="55" y="862">4622 是安全包加载，5168 是 SMB SPN 检查失败；4624 记录登录会话，不是每次 SSPI 握手。</text>
+  <text class="small" x="55" y="890">TLS 客户端证书映射由应用服务器向 KDC 发起 S4U；强证书绑定失败查看 DC 的 Kdcsvc 39 / 40 / 41。</text>
+</svg>

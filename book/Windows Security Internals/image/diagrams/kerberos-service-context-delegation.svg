@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1040" viewBox="0 0 1800 1040" role="img" aria-labelledby="title desc">
+  <title id="title">Kerberos service process identity, client token and delegation credentials</title>
+  <desc id="desc">The service process keeps its SCM Service logon primary token. A normal Kerberos AP-REQ creates a separate client Network logon security context and token, which can be impersonated on a worker thread. Normal AP-REQ does not deliver the user's TGT. Unconstrained delegation forwards a user TGT in KRB-CRED; constrained delegation and resource-based constrained delegation use the service's own TGT plus a forwardable evidence ticket in S4U2Proxy to obtain a backend ticket representing the user. The backend ticket carries the user's cname, crealm and PAC authorization data, but its client-service session key is owned by the front-end service. The KDC validates PAC signatures in the evidence ticket when present. Current Windows DC enforcement rejects nonforwardable S4U2Proxy evidence tickets; client-side compatibility rules do not override that policy. S4U2Self obtains a ticket to the service, not a Windows access token.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#49627D"/></marker>
+    <style>
+      .bg{fill:#F5F8FC}.title{font:700 34px 'Microsoft YaHei',sans-serif;fill:#172B45}.label{font:700 19px 'Microsoft YaHei',sans-serif;fill:#536A83}
+      .head{font:700 20px 'Microsoft YaHei',sans-serif;fill:#17324D}.body{font:500 16px 'Microsoft YaHei',sans-serif;fill:#30465E}.small{font:500 14px 'Microsoft YaHei',sans-serif;fill:#52677E}
+      .box{fill:#FFFFFF;stroke:#9FB2C7;stroke-width:2}.blue{fill:#EAF3FF;stroke:#6E9ACB;stroke-width:2}.teal{fill:#E8F6F3;stroke:#6BA99C;stroke-width:2}.amber{fill:#FFF4DF;stroke:#D2A34E;stroke-width:2}.green{fill:#EAF6EA;stroke:#78A978;stroke-width:2}.purple{fill:#F1EDFF;stroke:#9788C7;stroke-width:2}.red{fill:#FFF0EE;stroke:#D58C82;stroke-width:2}
+      .arrow{fill:none;stroke:#49627D;stroke-width:3;marker-end:url(#arrow)}.dash{fill:none;stroke:#8396AA;stroke-width:2;stroke-dasharray:8 7}
+    </style>
+  </defs>
+  <rect class="bg" width="1800" height="1040"/>
+  <text class="title" x="55" y="58">Kerberos：服务主令牌、客户端令牌与委派凭据</text>
+  <text class="small" x="55" y="92">身份验证建立客户端安全上下文；模拟改变线程的有效身份；委派决定服务能否代表用户取得后续票据。</text>
+
+  <text class="label" x="55" y="145">1. 服务进程与普通 AP-REQ：两个身份并存</text>
+  <rect class="blue" x="45" y="175" width="310" height="145" rx="10"/>
+  <text class="head" x="70" y="215">SCM Service 登录</text>
+  <text class="body" x="70" y="255">服务账户身份</text>
+  <text class="small" x="70" y="290">进程主令牌 A</text>
+  <rect class="blue" x="405" y="175" width="330" height="145" rx="10"/>
+  <text class="head" x="430" y="215">服务进程</text>
+  <text class="body" x="430" y="255">Primary token = A</text>
+  <text class="small" x="430" y="290">主令牌不被客户端替换</text>
+  <rect class="teal" x="790" y="175" width="300" height="145" rx="10"/>
+  <text class="head" x="815" y="215">Kerberos AP-REQ</text>
+  <text class="body" x="815" y="255">服务票据 + 认证器</text>
+  <text class="small" x="815" y="290">普通票据不含用户 TGT</text>
+  <rect class="amber" x="1145" y="175" width="300" height="145" rx="10"/>
+  <text class="head" x="1170" y="215">LSA / Kerberos SSP</text>
+  <text class="body" x="1170" y="255">解密票据并验证认证器</text>
+  <text class="small" x="1170" y="290">处理 PAC 与本地策略</text>
+  <rect class="green" x="1500" y="175" width="255" height="145" rx="10"/>
+  <text class="head" x="1525" y="215">客户端令牌 B</text>
+  <text class="body" x="1525" y="255">Network logon</text>
+  <text class="small" x="1525" y="290">AuthenticationId = LUID B</text>
+  <path class="arrow" d="M355 247 H405"/>
+  <path class="arrow" d="M735 247 H790"/>
+  <path class="arrow" d="M1090 247 H1145"/>
+  <path class="arrow" d="M1445 247 H1500"/>
+
+  <rect class="purple" x="405" y="370" width="330" height="130" rx="10"/>
+  <text class="head" x="430" y="412">工作线程</text>
+  <text class="body" x="430" y="452">Thread token = B</text>
+  <text class="small" x="430" y="482">ImpersonateSecurityContext</text>
+  <path class="arrow" d="M1627 320 V435 H735"/>
+  <text class="small" x="1160" y="420">QuerySecurityContextToken 取得句柄；模拟 API 才把身份用于线程</text>
+  <rect class="red" x="790" y="370" width="655" height="130" rx="10"/>
+  <text class="head" x="815" y="412">普通 AP-REQ 的边界</text>
+  <text class="body" x="815" y="452">服务获得客户端身份与服务会话上下文</text>
+  <text class="small" x="815" y="482">没有用户 TGT；不能仅凭第一跳成功就以用户身份完成第二跳</text>
+
+  <text class="label" x="55" y="575">2. 后续访问：不同委派路径提供不同凭据</text>
+  <rect class="box" x="45" y="610" width="530" height="270" rx="10"/>
+  <text class="head" x="70" y="650">无约束委派</text>
+  <rect class="amber" x="70" y="675" width="220" height="80" rx="8"/>
+  <text class="body" x="90" y="708">KRB-CRED</text>
+  <text class="small" x="90" y="735">用户 TGT + 会话密钥</text>
+  <rect class="green" x="330" y="675" width="220" height="80" rx="8"/>
+  <text class="body" x="350" y="708">服务登录会话</text>
+  <text class="small" x="350" y="735">缓存转发凭据</text>
+  <path class="arrow" d="M290 715 H330"/>
+  <text class="small" x="70" y="800">服务可代表用户向 KDC 请求其他服务票据</text>
+  <text class="small" x="70" y="830">受用户、票据标志及服务信任策略限制</text>
+
+  <rect class="box" x="635" y="610" width="530" height="270" rx="10"/>
+  <text class="head" x="660" y="650">传统 KCD / RBCD</text>
+  <rect class="blue" x="660" y="675" width="220" height="80" rx="8"/>
+  <text class="body" x="680" y="708">服务自己的 TGT</text>
+  <text class="small" x="680" y="735">前端服务身份</text>
+  <rect class="teal" x="920" y="675" width="220" height="80" rx="8"/>
+  <text class="body" x="940" y="708">S4U2Proxy</text>
+  <text class="small" x="940" y="735">证据票据 + 委派策略</text>
+  <path class="arrow" d="M880 715 H920"/>
+  <text class="small" x="660" y="800">KDC 返回面向后端、客户端身份为用户的服务票据</text>
+  <text class="small" x="660" y="830">不交用户 TGT；后端票据会话密钥由前端 Service 1 持有</text>
+  <text class="small" x="660" y="855">KDC 校验 PAC 与票据标志；强制模式拒绝非转发证据票据</text>
+
+  <rect class="box" x="1225" y="610" width="530" height="270" rx="10"/>
+  <text class="head" x="1250" y="650">S4U2Self</text>
+  <rect class="purple" x="1250" y="675" width="220" height="80" rx="8"/>
+  <text class="body" x="1270" y="708">服务 TGT</text>
+  <text class="small" x="1270" y="735">请求面向自身的票据</text>
+  <rect class="amber" x="1510" y="675" width="220" height="80" rx="8"/>
+  <text class="body" x="1530" y="708">用户服务票据</text>
+  <text class="small" x="1530" y="735">身份 / PAC 属于用户</text>
+  <path class="arrow" d="M1470 715 H1510"/>
+  <text class="small" x="1250" y="800">票据本身不是 Windows Access Token</text>
+  <text class="small" x="1250" y="830">需要 Token 时另走 LsaLogonUser / KERB_S4U_LOGON</text>
+  <text class="small" x="1250" y="855">S4U2Self 的 FORWARDABLE 标志按 KDC 规则判断</text>
+
+  <rect class="green" x="45" y="900" width="1710" height="105" rx="8"/>
+  <text class="body" x="70" y="935">区分控制层：SeImpersonatePrivilege = 本机线程模拟；DELEGATE = SSPI 委派请求；KCD/RBCD = KDC 委派策略；SeTcbPrivilege = 本机 S4U 登录令牌条件。</text>
+  <text class="small" x="70" y="972">NonForwardableDelegation 强制检查会拒绝非转发证据票据；RBCD 资源端 ACL 不会覆盖该检查。</text>
+</svg>

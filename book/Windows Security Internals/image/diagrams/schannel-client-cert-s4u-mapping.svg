@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="920" viewBox="0 0 1600 920" role="img" aria-labelledby="title desc">
+  <title id="title">Schannel client certificate mapping through S4U2Self</title>
+  <desc id="desc">A client presents an X.509 certificate during TLS. The server application validates certificate chain, validity, revocation and usage. Schannel then maps the certificate to a Windows account using configured mapping methods. The S4U2Self path sends PA-S4U-X509-USER from the application server to the KDC; the KDC applies strong certificate binding rules and returns a service ticket to the server containing the user's authorization data. Other local mapping paths can use UPN or explicit certificate mappings. A successfully mapped account can be exposed as a Windows access token through QuerySecurityContextToken. The application can impersonate the user for local access checks. The S4U2Self ticket is not the user's TGT and does not itself provide S4U2Proxy delegation.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0L12 6L0 12Z" fill="#52677E"/></marker>
+    <style>
+      .bg{fill:#F7F9FC}.title{font:700 32px 'Microsoft YaHei',sans-serif;fill:#172B45}.sub{font:500 16px 'Microsoft YaHei',sans-serif;fill:#52677E}
+      .head{font:700 19px 'Microsoft YaHei',sans-serif;fill:#17324D}.body{font:500 15px 'Microsoft YaHei',sans-serif;fill:#30465E}.small{font:500 13px 'Microsoft YaHei',sans-serif;fill:#52677E}
+      .blue{fill:#EAF3FF;stroke:#6E9ACB;stroke-width:2}.teal{fill:#E8F6F3;stroke:#6BA99C;stroke-width:2}.amber{fill:#FFF4DF;stroke:#D2A34E;stroke-width:2}.purple{fill:#F1EDFF;stroke:#9788C7;stroke-width:2}.green{fill:#EAF6EA;stroke:#78A978;stroke-width:2}.red{fill:#FFF0EE;stroke:#D58C82;stroke-width:2}.line{fill:none;stroke:#52677E;stroke-width:2.7;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect class="bg" width="1600" height="920"/>
+  <text class="title" x="48" y="55">Schannel：客户端证书如何映射为 Windows 用户身份</text>
+  <text class="sub" x="48" y="88">证书验证、账户映射、Kerberos 授权数据与 Access Token 是连续步骤，不是同一个动作。</text>
+
+  <rect class="blue" x="50" y="145" width="300" height="130" rx="10"/>
+  <text class="head" x="76" y="188">TLS 客户端</text>
+  <text class="body" x="76" y="226">发送 X.509 证书</text>
+  <text class="small" x="76" y="254">服务器请求客户端认证</text>
+
+  <rect class="teal" x="440" y="145" width="370" height="130" rx="10"/>
+  <text class="head" x="466" y="188">服务器应用验证证书</text>
+  <text class="body" x="466" y="226">链、有效期、吊销、用途</text>
+  <text class="small" x="466" y="254">Schannel 不替应用完成客户端信任验证</text>
+  <path class="line" d="M350 210H440"/>
+
+  <rect class="purple" x="900" y="145" width="330" height="130" rx="10"/>
+  <text class="head" x="926" y="188">Schannel 证书映射</text>
+  <text class="body" x="926" y="226">CertificateMappingMethods</text>
+  <text class="small" x="926" y="254">选择证书到 Windows 账户的映射方式</text>
+  <path class="line" d="M810 210H900"/>
+
+  <rect class="amber" x="1320" y="115" width="230" height="100" rx="10"/>
+  <text class="head" x="1342" y="153">S4U2Self → KDC</text>
+  <text class="small" x="1342" y="183">PA-S4U-X509-USER</text>
+  <path class="line" d="M1230 180H1320"/>
+
+  <rect class="blue" x="1320" y="245" width="230" height="100" rx="10"/>
+  <text class="head" x="1342" y="283">其他映射</text>
+  <text class="small" x="1342" y="313">UPN / Subject / Issuer</text>
+  <path class="line" d="M1230 245H1280V295H1320"/>
+
+  <rect class="amber" x="900" y="370" width="650" height="125" rx="10"/>
+  <text class="head" x="930" y="414">映射账户身份</text>
+  <text class="body" x="930" y="452">S4U2Self：KDC 返回面向服务自身、携带用户授权数据的服务票据</text>
+  <text class="small" x="930" y="478">不是用户 TGT；不会自动授予 S4U2Proxy 后端委派</text>
+  <path class="line" d="M1435 215V370"/>
+  <path class="line" d="M1435 345V370"/>
+
+  <rect class="green" x="440" y="555" width="370" height="125" rx="10"/>
+  <text class="head" x="466" y="599">QuerySecurityContextToken</text>
+  <text class="body" x="466" y="637">取得映射账户的 Access Token 句柄</text>
+  <text class="small" x="466" y="663">Token 句柄需独立 CloseHandle</text>
+  <path class="line" d="M900 435H625V555"/>
+
+  <rect class="green" x="900" y="555" width="650" height="125" rx="10"/>
+  <text class="head" x="930" y="599">线程模拟与本机访问检查</text>
+  <text class="body" x="930" y="637">ImpersonateSecurityContext → 资源访问检查 → RevertSecurityContext</text>
+  <text class="small" x="930" y="663">账户映射成功不等于 ACL 授权成功</text>
+  <path class="line" d="M810 617H900"/>
+
+  <rect class="red" x="50" y="755" width="1500" height="100" rx="10"/>
+  <text class="head" x="78" y="795">四种对象分别承担不同职责</text>
+  <text class="body" x="78" y="829">X.509 证书 = 客户端凭据；S4U2Self 票据 = 用户授权数据；Access Token = Windows 访问检查主体；线程模拟 = 当前线程的有效身份。</text>
+  <text class="small" x="78" y="850">S4U 请求由应用服务器发往 KDC；KDC 执行强证书绑定检查，相关 Kdcsvc 事件为 39 / 40 / 41。</text>
+</svg>

@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="900" viewBox="0 0 1800 900" role="img" aria-labelledby="title desc">
+  <title id="title">SCM service startup sequence</title>
+  <desc id="desc">The service control manager checks access and dependencies, reads service configuration, reuses an existing shared host or performs an LSA service logon and creates a process token, then dispatches ServiceMain until SERVICE_RUNNING.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#49627D"/></marker>
+    <style>
+      .bg{fill:#F5F8FC}.title{font:700 34px 'Microsoft YaHei',sans-serif;fill:#172B45}.sub{font:500 18px 'Microsoft YaHei',sans-serif;fill:#50647C}
+      .head{font:700 22px 'Microsoft YaHei',sans-serif;fill:#17324D}.body{font:500 17px 'Microsoft YaHei',sans-serif;fill:#30465E}.small{font:500 15px 'Microsoft YaHei',sans-serif;fill:#52677E}
+      .box{fill:#FFFFFF;stroke:#9FB2C7;stroke-width:2}.blue{fill:#EAF3FF;stroke:#6E9ACB;stroke-width:2}.teal{fill:#E8F6F3;stroke:#6BA99C;stroke-width:2}.amber{fill:#FFF4DF;stroke:#D2A34E;stroke-width:2}.green{fill:#EAF6EA;stroke:#78A978;stroke-width:2}
+      .arrow{fill:none;stroke:#49627D;stroke-width:3;marker-end:url(#arrow)}.dash{fill:none;stroke:#8396AA;stroke-width:2;stroke-dasharray:7 7}
+      .lane{fill:#EDF2F8;stroke:#D6E0EA;stroke-width:1.5}
+    </style>
+  </defs>
+  <rect class="bg" width="1800" height="900"/>
+  <text class="title" x="60" y="62">SCM 服务启动：登录、令牌、进程与初始化</text>
+  <text class="sub" x="60" y="96">新进程才需要新的 Service 登录；复用共享宿主时，服务继续使用宿主已经建立的主令牌。</text>
+
+  <rect class="box" x="50" y="145" width="250" height="150" rx="12"/>
+  <text class="head" x="75" y="185">StartService</text>
+  <text class="body" x="75" y="220">控制程序发起启动请求</text>
+  <text class="small" x="75" y="254">调用者须有 SERVICE_START</text>
+
+  <rect class="blue" x="345" y="145" width="280" height="150" rx="12"/>
+  <text class="head" x="370" y="185">SCM 协调</text>
+  <text class="body" x="370" y="220">服务对象访问检查</text>
+  <text class="body" x="370" y="250">依赖解析 · 启动锁</text>
+
+  <rect class="blue" x="670" y="145" width="315" height="150" rx="12"/>
+  <text class="head" x="695" y="185">读取服务配置</text>
+  <text class="body" x="695" y="220">Type · ImagePath · ObjectName</text>
+  <text class="body" x="695" y="250">Service SID · RequiredPrivileges</text>
+
+  <polygon points="1125,145 1285,220 1125,295 965,220" fill="#FFF4DF" stroke="#D2A34E" stroke-width="2"/>
+  <text class="head" x="1125" y="212" text-anchor="middle">共享宿主</text>
+  <text class="head" x="1125" y="240" text-anchor="middle">已存在？</text>
+
+  <rect class="teal" x="1370" y="135" width="370" height="170" rx="12"/>
+  <text class="head" x="1395" y="178">是：复用现有宿主</text>
+  <text class="body" x="1395" y="216">不创建新进程</text>
+  <text class="body" x="1395" y="246">沿用宿主已有的主令牌</text>
+  <text class="small" x="1395" y="276">随后只分派该服务的启动入口</text>
+
+  <rect class="amber" x="965" y="365" width="330" height="165" rx="12"/>
+  <text class="head" x="990" y="407">否：LSA Service 登录</text>
+  <text class="body" x="990" y="446">账户验证 · 登录权利检查</text>
+  <text class="body" x="990" y="476">gMSA：缓存或 LDAP 取密</text>
+  <text class="small" x="990" y="506">LocalSystem 使用特殊系统路径</text>
+
+  <rect class="blue" x="1335" y="365" width="405" height="165" rx="12"/>
+  <text class="head" x="1360" y="407">构造进程主令牌</text>
+  <text class="body" x="1360" y="446">账户 SID · 组 · 特权</text>
+  <text class="body" x="1360" y="476">服务 SID · 登录 SID</text>
+  <text class="small" x="1360" y="506">RequiredPrivileges 筛选</text>
+
+  <rect class="blue" x="1335" y="610" width="405" height="145" rx="12"/>
+  <text class="head" x="1360" y="653">创建新宿主进程</text>
+  <text class="body" x="1360" y="692">指定主令牌后放行执行</text>
+  <text class="small" x="1360" y="724">Own-process 或新的 shared host</text>
+
+  <rect class="box" x="895" y="610" width="365" height="145" rx="12"/>
+  <text class="head" x="920" y="653">StartServiceCtrlDispatcher</text>
+  <text class="body" x="920" y="692">连接 SCM 并分派服务入口</text>
+  <text class="small" x="920" y="724">一个宿主可承载多个 ServiceMain</text>
+
+  <rect class="box" x="475" y="610" width="365" height="145" rx="12"/>
+  <text class="head" x="500" y="653">ServiceMain 线程</text>
+  <text class="body" x="500" y="692">注册控制处理函数</text>
+  <text class="small" x="500" y="724">START_PENDING → 初始化</text>
+
+  <rect class="green" x="55" y="610" width="365" height="145" rx="12"/>
+  <text class="head" x="80" y="653">SERVICE_RUNNING</text>
+  <text class="body" x="80" y="692">初始化完成并报告运行</text>
+  <text class="small" x="80" y="724">SCM 收到状态后释放启动锁</text>
+
+  <path class="arrow" d="M300 220 H345"/>
+  <path class="arrow" d="M625 220 H670"/>
+  <path class="arrow" d="M985 220 H965"/>
+  <path class="arrow" d="M1285 220 H1370"/>
+  <text class="small" x="1310" y="204">是</text>
+  <path class="arrow" d="M1125 295 V330 H1130 V365"/>
+  <text class="small" x="1140" y="337">否</text>
+  <path class="arrow" d="M1295 448 H1335"/>
+  <path class="arrow" d="M1537 530 V610"/>
+  <path class="arrow" d="M1370 305 V570 H1075 V610"/>
+  <path class="arrow" d="M1335 682 H1260"/>
+  <path class="arrow" d="M895 682 H840"/>
+  <path class="arrow" d="M475 682 H420"/>
+
+  <rect class="lane" x="55" y="790" width="1685" height="70" rx="8"/>
+  <text class="body" x="80" y="820">关键时序：</text>
+  <text class="small" x="205" y="820">StartService 可以在 ServiceMain 线程创建后返回；这时服务仍可能处于 START_PENDING。</text>
+  <text class="small" x="205" y="844">服务状态应继续查询，不能把“进程已启动”当作“服务已就绪”。</text>
+</svg>

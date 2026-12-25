@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1060" viewBox="0 0 1800 1060" role="img" aria-labelledby="title desc">
+  <title id="title">gMSA password lifecycle and Kerberos authentication</title>
+  <desc id="desc">KDS and MS-GKDI derive the managed password, AD DS exposes the constructed password blob to authorized hosts over encrypted LDAP, and the gMSA service logon uses the password for its account token and Kerberos AS/TGS exchanges in both inbound and outbound directions.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#49627D"/></marker>
+    <style>
+      .bg{fill:#F5F8FC}.title{font:700 34px 'Microsoft YaHei',sans-serif;fill:#172B45}.label{font:700 19px 'Microsoft YaHei',sans-serif;fill:#536A83}
+      .head{font:700 20px 'Microsoft YaHei',sans-serif;fill:#17324D}.body{font:500 16px 'Microsoft YaHei',sans-serif;fill:#30465E}.small{font:500 14px 'Microsoft YaHei',sans-serif;fill:#52677E}
+      .box{fill:#FFFFFF;stroke:#9FB2C7;stroke-width:2}.blue{fill:#EAF3FF;stroke:#6E9ACB;stroke-width:2}.teal{fill:#E8F6F3;stroke:#6BA99C;stroke-width:2}.amber{fill:#FFF4DF;stroke:#D2A34E;stroke-width:2}.green{fill:#EAF6EA;stroke:#78A978;stroke-width:2}
+      .arrow{fill:none;stroke:#49627D;stroke-width:3;marker-end:url(#arrow)}.note{fill:#EDF2F8;stroke:#D6E0EA;stroke-width:1.5}
+    </style>
+  </defs>
+  <rect class="bg" width="1800" height="1060"/>
+  <text class="title" x="55" y="58">gMSA：托管密码如何进入服务登录与 Kerberos</text>
+  <text class="label" x="55" y="112">1. 密码派生与交付（KDS ≠ KDC）</text>
+
+  <rect class="blue" x="40" y="145" width="250" height="175" rx="10"/>
+  <text class="head" x="62" y="185">KDS 根密钥</text>
+  <text class="body" x="62" y="225">保存在域控制器</text>
+  <text class="small" x="62" y="260">复制到其他 DC</text>
+  <text class="small" x="62" y="287">不是 krbtgt 密钥</text>
+
+  <rect class="blue" x="325" y="145" width="265" height="175" rx="10"/>
+  <text class="head" x="347" y="185">MS-GKDI</text>
+  <text class="body" x="347" y="225">派生时间对应的组密钥</text>
+  <text class="small" x="347" y="260">L0 / L1 / L2</text>
+  <text class="small" x="347" y="287">受目标安全描述符约束</text>
+
+  <rect class="teal" x="625" y="145" width="300" height="175" rx="10"/>
+  <text class="head" x="647" y="185">AD DS 构造属性</text>
+  <text class="body" x="647" y="225">msDS-ManagedPassword</text>
+  <text class="small" x="647" y="260">当前 / 先前明文密码</text>
+  <text class="small" x="647" y="287">查询间隔 / 不变间隔</text>
+
+  <rect class="amber" x="960" y="145" width="280" height="175" rx="10"/>
+  <text class="head" x="982" y="185">LDAP 读取门槛</text>
+  <text class="body" x="982" y="225">连接必须加密</text>
+  <text class="small" x="982" y="260">msDS-GroupMSAMembership</text>
+  <text class="small" x="982" y="287">RIGHT_DS_READ_PROPERTY</text>
+
+  <rect class="teal" x="1275" y="145" width="230" height="175" rx="10"/>
+  <text class="head" x="1297" y="185">授权主机</text>
+  <text class="body" x="1297" y="225">本地缓存优先</text>
+  <text class="small" x="1297" y="260">到期时联系 DC</text>
+  <text class="small" x="1297" y="287">不把根密钥交给主机</text>
+
+  <rect class="green" x="1540" y="145" width="220" height="175" rx="10"/>
+  <text class="head" x="1562" y="185">SCM / LSA</text>
+  <text class="body" x="1562" y="225">Service 登录</text>
+  <text class="small" x="1562" y="260">建立 gMSA 登录会话</text>
+  <text class="small" x="1562" y="287">生成进程主令牌</text>
+
+  <path class="arrow" d="M290 232 H325"/>
+  <path class="arrow" d="M590 232 H625"/>
+  <path class="arrow" d="M925 232 H960"/>
+  <path class="arrow" d="M1240 232 H1275"/>
+  <path class="arrow" d="M1505 232 H1540"/>
+
+  <text class="label" x="55" y="390">2. 出站认证：gMSA 作为 Kerberos 客户端访问其他服务</text>
+
+  <rect class="box" x="40" y="425" width="245" height="165" rx="10"/>
+  <text class="head" x="62" y="465">gMSA 登录会话</text>
+  <text class="body" x="62" y="505">服务作为客户端</text>
+  <text class="small" x="62" y="542">使用账户密钥材料</text>
+
+  <rect class="blue" x="315" y="425" width="245" height="165" rx="10"/>
+  <text class="head" x="337" y="465">AS-REQ</text>
+  <text class="body" x="337" y="505">预认证证明账户密钥</text>
+  <text class="small" x="337" y="542">向 KDC 请求 TGT</text>
+
+  <rect class="teal" x="590" y="425" width="245" height="165" rx="10"/>
+  <text class="head" x="612" y="465">TGT</text>
+  <text class="body" x="612" y="505">代表 gMSA 客户端身份</text>
+  <text class="small" x="612" y="542">票据部分由 krbtgt 密钥保护</text>
+
+  <rect class="blue" x="865" y="425" width="245" height="165" rx="10"/>
+  <text class="head" x="887" y="465">TGS-REQ</text>
+  <text class="body" x="887" y="505">携带 TGT 与目标 SPN</text>
+  <text class="small" x="887" y="542">请求目标服务票据</text>
+
+  <rect class="amber" x="1140" y="425" width="285" height="165" rx="10"/>
+  <text class="head" x="1162" y="465">目标服务票据</text>
+  <text class="body" x="1162" y="505">由目标服务账户密钥保护</text>
+  <text class="small" x="1162" y="542">不是由发起方 gMSA 密钥保护</text>
+
+  <rect class="green" x="1455" y="425" width="305" height="165" rx="10"/>
+  <text class="head" x="1477" y="465">目标服务</text>
+  <text class="body" x="1477" y="505">接收 AP-REQ</text>
+  <text class="small" x="1477" y="542">用自己的服务密钥验证</text>
+
+  <path class="arrow" d="M285 507 H315"/>
+  <path class="arrow" d="M560 507 H590"/>
+  <path class="arrow" d="M835 507 H865"/>
+  <path class="arrow" d="M1110 507 H1140"/>
+  <path class="arrow" d="M1425 507 H1455"/>
+
+  <text class="label" x="55" y="660">3. 入站认证：客户端访问由 gMSA 承载的服务</text>
+
+  <rect class="box" x="40" y="695" width="245" height="165" rx="10"/>
+  <text class="head" x="62" y="735">客户端</text>
+  <text class="body" x="62" y="775">使用自己的 TGT</text>
+  <text class="small" x="62" y="812">请求服务 SPN</text>
+
+  <rect class="blue" x="315" y="695" width="275" height="165" rx="10"/>
+  <text class="head" x="337" y="735">TGS-REQ</text>
+  <text class="body" x="337" y="775">指定 gMSA 上的 SPN</text>
+  <text class="small" x="337" y="812">请求入站服务票据</text>
+
+  <rect class="teal" x="620" y="695" width="245" height="165" rx="10"/>
+  <text class="head" x="642" y="735">KDC 查找 SPN</text>
+  <text class="body" x="642" y="775">SPN → gMSA 对象</text>
+  <text class="small" x="642" y="812">定位服务长期密钥</text>
+
+  <rect class="amber" x="895" y="695" width="300" height="165" rx="10"/>
+  <text class="head" x="917" y="735">服务票据</text>
+  <text class="body" x="917" y="775">由 gMSA 密钥保护</text>
+  <text class="small" x="917" y="812">客户端将其放入 AP-REQ</text>
+
+  <rect class="green" x="1225" y="695" width="535" height="165" rx="10"/>
+  <text class="head" x="1247" y="735">gMSA 服务主机</text>
+  <text class="body" x="1247" y="775">使用托管密码派生的服务密钥验证 AP-REQ</text>
+  <text class="small" x="1247" y="812">同一 gMSA 的获授权主机可承载同一服务身份</text>
+
+  <path class="arrow" d="M285 777 H315"/>
+  <path class="arrow" d="M590 777 H620"/>
+  <path class="arrow" d="M865 777 H895"/>
+  <path class="arrow" d="M1195 777 H1225"/>
+
+  <rect class="note" x="40" y="900" width="1720" height="140" rx="8"/>
+  <text class="body" x="65" y="936">不要混淆：</text>
+  <text class="small" x="190" y="930">KDS 派生托管密码；KDC 签发 TGT/TGS；SPN 只负责把服务名称映射到 AD 账户。</text>
+  <text class="small" x="190" y="962">TGT 使用 krbtgt 密钥保护；服务票据使用目标服务账户密钥保护。gMSA 的入站与出站认证是两个不同方向。</text>
+  <text class="small" x="190" y="994">托管密码与 Kerberos 密钥属于凭据材料，不是 Token 字段；进程主令牌的 TokenUser 为 gMSA SID，服务 SID 按 SERVICE_SID_TYPE 配置加入。</text>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="540" viewBox="0 0 1280 540" role="img" aria-labelledby="title desc">
+  <title id="title">CredSSP：TLS、SPNEGO 与凭据委派的协议顺序</title>
+  <desc id="desc">客户端与服务器先建立 TLS 通道，再通过 TSRequest.negoTokens 交换 SPNEGO 令牌并协商 Kerberos 或 NTLM。客户端可在携带最后一个 negoTokens 的同一 TSRequest 中附带首次 pubKeyAuth。随后双方使用 pubKeyAuth 将服务器 TLS 公钥绑定到 GSS 安全上下文，客户端验证服务器后通过 authInfo 发送受保护的 TSCredentials。所有 CredSSP 消息都在 TLS 通道内传输。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#536579"/></marker>
+    <style>
+      text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#203247}
+      .title{font-size:22px;font-weight:700}
+      .participant{font-size:18px;font-weight:650}
+      .stage{font-size:15px;font-weight:650;fill:#30465b}
+      .message{font-size:14px;fill:#30465b}
+      .note{font-size:13px;fill:#536579}
+      .wire{fill:none;stroke:#536579;stroke-width:1.8;stroke-linejoin:round;marker-end:url(#arrow)}
+      .wireback{fill:none;stroke:#536579;stroke-width:1.8;stroke-linejoin:round;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1278" height="538" fill="#fff" stroke="#dce3ea"/>
+  <text x="32" y="38" class="title">CredSSP：从 TLS 通道到凭据委派</text>
+  <rect x="92" y="62" width="300" height="48" fill="#eaf1f8" stroke="#aebfd0"/>
+  <rect x="888" y="62" width="300" height="48" fill="#eaf1f8" stroke="#aebfd0"/>
+  <text x="242" y="92" text-anchor="middle" class="participant">CredSSP 客户端</text>
+  <text x="1038" y="92" text-anchor="middle" class="participant">CredSSP 服务器</text>
+  <path d="M242 110V510M1038 110V510" stroke="#aeb8c2" stroke-width="1.5" stroke-dasharray="6 6" fill="none"/>
+  <rect x="24" y="122" width="1232" height="74" fill="#f4f8fc" stroke="#d6e1eb"/>
+  <text x="42" y="144" class="stage">1. TLS 握手</text>
+  <path d="M252 161H1028" class="wire"/>
+  <text x="640" y="154" text-anchor="middle" class="message">ClientHello / TLS 参数协商</text>
+  <path d="M1028 181H252" class="wireback"/>
+  <text x="640" y="176" text-anchor="middle" class="message">服务器证书与握手消息</text>
+  <rect x="24" y="207" width="1232" height="292" fill="#f8fafc" stroke="#8ba9c4" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <rect x="40" y="197" width="400" height="22" fill="#fff"/>
+  <text x="48" y="213" class="stage">TLS 加密通道：后续 TSRequest 均在其中传输</text>
+  <rect x="42" y="233" width="1196" height="78" fill="#eef4fa" stroke="#d6e1eb"/>
+  <text x="58" y="255" class="stage">2. SPNEGO 身份验证</text>
+  <path d="M252 276H1028" class="wire"/>
+  <text x="640" y="269" text-anchor="middle" class="message">TSRequest.negoTokens：SPNEGO 令牌（Kerberos 优先；仅当一方或双方不支持 Kerberos 时使用 NTLM）</text>
+  <path d="M1028 297H252" class="wireback"/>
+  <text x="640" y="291" text-anchor="middle" class="message">继续交换令牌，完成相互认证并建立 GSS 安全密钥</text>
+  <text x="640" y="306" text-anchor="middle" class="note">客户端最后一个 negoTokens 可与首次 pubKeyAuth 同包</text>
+  <rect x="42" y="322" width="1196" height="91" fill="#f3f7f2" stroke="#d4e3d6"/>
+  <text x="58" y="344" class="stage">3. TLS 会话绑定</text>
+  <path d="M252 366H1028" class="wire"/>
+  <text x="640" y="359" text-anchor="middle" class="message">TSRequest.pubKeyAuth：v5–6 用 clientNonce + Client-To-Server Binding Hash；v2–4 加密 SubjectPublicKey</text>
+  <path d="M1028 397H252" class="wireback"/>
+  <text x="640" y="390" text-anchor="middle" class="message">服务器回传 Server-To-Client Binding Hash（v5–6）；v2–4 返回首字节加 1 的公钥</text>
+  <rect x="42" y="424" width="1196" height="57" fill="#fff4df" stroke="#d8bd85"/>
+  <text x="58" y="446" class="stage">4. 凭据委派</text>
+  <path d="M252 464H1028" class="wire"/>
+  <text x="640" y="457" text-anchor="middle" class="message">TSRequest.authInfo：TSCredentials（由 GSS 机密性服务保护）</text>
+  <text x="640" y="521" text-anchor="middle" class="note">authInfo 同时受 GSS 保护与 TLS 外层加密；目标服务器是凭据的预期接收方。</text>
+</svg>

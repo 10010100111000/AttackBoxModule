@@ -4,11 +4,11 @@ summary: 《Windows Security Internals》第1卷介绍 Windows 操作系统的�
 
 ## 全书结构
 
-本书逐章介绍现代 Windows 中的核心安全机制。PowerShell 示例主要用于观察系统行为、读取安全信息和验证正文中的概念；命令输出不是本书的最终学习目标，理解 Windows 的身份、权限、访问控制和身份验证机制才是重点。全书分为三个部分。
+本书逐章介绍现代 Windows 中的核心安全机制，并通过 PowerShell 示例展示相关系统调用和命令的实际用法。全书分为三个部分。
 
 ### 第一部分：Windows 操作系统架构
 
-第一部分介绍理解 Windows 安全机制所需的系统基础，包括安全参考监视器、对象与句柄、用户模式接口及相关安全边界。本部分不会全面讲解操作系统的实现，而是围绕后续的访问控制和身份验证内容建立必要背景。
+第一部分从开发和系统交互的角度介绍 Windows 操作系统架构，为理解后续章节中的安全机制打下基础。
 
 - **第 1 章：搭建 PowerShell 测试环境**  
   配置运行后续示例所需的 PowerShell 环境，包括安装用于访问 Windows 内部对象和安全机制的 NtObjectManager 模块，并介绍后续示例会用到的 PowerShell 基础语法。
@@ -24,7 +24,7 @@ summary: 《Windows Security Internals》第1卷介绍 Windows 操作系统的�
 第二部分围绕 Windows 的核心安全组件——安全参考监视器（Security Reference Monitor，SRM）展开，介绍安全主体身份的表示方式，以及系统如何控制对文件和其他资源的访问。
 
 - **第 4 章：安全访问令牌**  
-  Windows 为每个进程分配访问令牌（Access Token），用来表示进程所使用的安全身份。本章介绍令牌中与访问检查有关的属性，包括 SID、特权（Privilege）、完整性级别和沙箱令牌。
+  进程的主令牌（Primary Token）表示进程默认使用的安全身份；线程在模拟客户端时，还可以使用自己的模拟令牌（Impersonation Token）。本章介绍两类令牌中与访问检查有关的属性，包括 SID、特权（Privilege）、完整性级别和沙箱令牌。
 
 - **第 5 章：安全描述符**  
   受保护资源需要通过安全描述符声明哪些主体可以访问资源，以及允许执行哪些操作。本章分析安全描述符的二进制结构、控制标志、DACL、SACL 和 ACE。
@@ -73,7 +73,7 @@ summary: 《Windows Security Internals》第1卷介绍 Windows 操作系统的�
 
 ## 本书中的 PowerShell 约定
 
-本书使用 PowerShell 示例辅助观察 Windows 内部安全机制。PowerShell 已内置于现代 Windows 版本中；由于它基于 .NET 运行时，原书还使用作者编写的 .NET 扩展库与 Windows 底层 API 交互，以简化部分复杂操作。读者不需要把这些封装命令本身当作学习目标：遇到与身份、权限或访问检查有关的示例时，应结合正文理解命令背后的 Windows 对象、数据结构和安全判断。对于关键机制，本书的补充说明会优先解释其安全含义，并提供相应的 Microsoft API 或技术文档作为延伸阅读。所有原书示例脚本均可从官方代码仓库获取：[windows-security-internals](https://github.com/tyranid/windows-security-internals)。
+本书使用 PowerShell 示例来探索 Windows 内部机制。PowerShell 已内置于现代 Windows 版本中；由于它基于 .NET 运行时，本书还会使用作者编写的 .NET 扩展库与 Windows 底层 API 交互，以简化复杂操作。所有示例脚本均可从本书的官方代码仓库获取：[windows-security-internals](https://github.com/tyranid/windows-security-internals)。
 
 各章中的 PowerShell 示例采用统一的排版方式，分为**交互式代码清单**和**非交互式代码清单**两类。
 
@@ -131,23 +131,23 @@ Windows 会持续更新。本书中的示例均在成书时可用的较新 Windo
 
 ### 选择 PowerShell 版本
 
-要有效使用本书，最重要的工具是 PowerShell，自 Windows 7 起，它已默认安装在 Windows 操作系统中。然而，该工具有许多不同版本。当前受支持的 Windows 版本默认安装的版本是 5.1，尽管 Microsoft 不再完全支持它，但它仍适合我们的用途。较新版本的 PowerShell 是跨平台且开源的，但必须在 Windows 上单独安装。
+本书的示例在 Windows 上运行。较新的 Windows 客户端和 Windows Server 版本内置 Windows PowerShell 5.1；跨平台、开源的 PowerShell 7 可以[与 5.1 并行安装](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows)，不会替换系统原有的 5.1。两者的命令行程序分别是 `powershell.exe` 和 `pwsh.exe`。
 
-本书中提供的所有代码都将在 PowerShell 5.1 和最新的开源版本中运行，因此选择哪个版本并不重要。如果你想使用开源 PowerShell，请访问该项目的 GitHub 页面 *https://github.com/PowerShell/PowerShell*，查找适用于你 Windows 版本的安装说明。
+阅读示例时，可先用与书中实验环境相近的 Windows PowerShell 5.1。若选择 PowerShell 7，请先核对所用模块及版本的[兼容性](https://learn.microsoft.com/powershell/scripting/install/migrating-from-windows-powershell-51-to-powershell-7)，不要假定所有旧版模块或脚本都能直接运行。该项目的源代码和发布说明见 *https://github.com/PowerShell/PowerShell*。
 
 ### 配置 PowerShell
 
-在 PowerShell 中，我们需要做的第一件事是设置 *脚本执行策略*，该策略决定了 PowerShell 可以执行哪些类型的脚本。对于运行 PowerShell 5.1 的 Windows 客户端，默认策略是 Restricted，这会阻止所有脚本运行，除非它们使用受信任的证书签名。由于本书中的脚本未签名，我们将执行策略更改为 RemoteSigned。此执行策略允许我们运行本地创建的未签名 PowerShell 脚本，但不允许执行通过网页浏览器下载或附加在电子邮件中的未签名脚本。运行以下命令来设置执行策略：
+[脚本执行策略](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies)约束 PowerShell 如何加载脚本和配置文件。`Restricted` 允许交互式命令，但不运行脚本，包括已签名的脚本；`RemoteSigned` 可以运行在本机编写的未签名脚本，而被标记为来自 Internet 的脚本通常要求由可信发布者签名。执行策略不是沙箱，也不保证脚本安全。以下是本书实验虚拟机为当前使用者采用的设置，仅在确认来源可信并允许修改实验环境时使用。
 
 ```
 PS> Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
 ```
 
-该命令仅更改当前用户的执行策略，而非整个系统。如果你想为所有用户更改它，则需要以管理员身份启动 PowerShell，然后重新运行该命令，并移除 Scope 参数。
+本例只写入 `CurrentUser`（当前用户）作用域，不会修改整台计算机的设置。组策略等优先级更高的设置仍可能决定实际生效的执行策略；在受管理的工作机器上，不应为了运行示例改变组织策略。
 
-如果你使用的是开源版 PowerShell 或 Windows Server 上的 5.1 版本，那么默认脚本执行策略是 RemoteSigned，你无需更改任何内容。
+不要只根据 PowerShell 版本或 Windows 的客户端／服务器类型推断实际策略。若实验虚拟机已经允许加载所需的可信脚本，就无需修改设置。
 
-现在我们可以运行未签名脚本了，接下来可以安装本书将使用的 PowerShell 模块。PowerShell *模块* 是脚本和 .NET 二进制文件的包，用于导出 PowerShell 命令。每个 PowerShell 安装都预装了几个模块，用于从配置应用程序到设置 Windows Update 等任务。你可以通过复制文件手动安装模块，但最简单的方法是使用 PowerShell Gallery（*[https://www.powershellgallery.com](https://www.powershellgallery.com/)*），这是一个在线模块仓库。
+确认实验环境就绪后，再安装本书所需的 PowerShell 模块。模块可以把脚本和 .NET 二进制文件等内容打包，并向会话导出命令。系统自带的模块可以用于配置应用程序等管理工作，其他模块也可通过在线仓库 [PowerShell Gallery](https://www.powershellgallery.com/) 安装。安装前确认要用的包名、来源与版本。
 
 要从 PowerShell Gallery 安装模块，我们使用 PowerShell 的 Install-Module 命令。对于本书，我们需要安装 NtObjectManager 模块，可以使用以下命令完成：
 
@@ -167,7 +167,7 @@ PS> Update-Module NtObjectManager
 PS> Import-Module NtObjectManager
 ```
 
-如果在导入模块后看到任何错误，请仔细检查你是否正确设置了执行策略；这是模块无法正常加载的最常见原因。作为最终测试，让我们运行一个随模块提供的命令来检查它是否正常工作。执行 代码清单 1-1 中的命令，并验证输出是否与 PowerShell 控制台中显示的内容匹配。我们将在后续章节中探讨此命令的用途。
+如果导入模块失败，先看具体错误，并分别检查所用 PowerShell 版本、模块是否安装到当前主机可见的路径，以及是否是执行策略阻止加载。下面运行代码清单 1-1 的命令，确认模块已经成功导出命令。后续章节会介绍该命令的用途。
 
 ```
 PS> New-NtSecurityDescriptor
@@ -716,7 +716,7 @@ PS> Get-Process | Select-Object * | Out-GridView
 
 #### 筛选、排序和分组对象
 
-传统 Shell 通常在命令之间传递文本；PowerShell 则主要通过管道传递对象。传递对象使您能够访问对象的各个属性，并轻松筛选管道。您甚至可以轻松地对对象进行排序和分组。
+传统 shell 在命令之间传递原始文本；PowerShell 传递对象。传递对象使您能够访问对象的各个属性，并轻松筛选管道。您甚至可以轻松地对对象进行排序和分组。
 
 你可以使用 `Where-Object` 命令来过滤对象，它有两个别名：`Where` 和 `?`。最简单的过滤方式是检查某个参数的值，如 代码清单 1-18 所示，我们过滤内置的 `Get-Process` 命令的输出，以查找 explorer 进程。
 
@@ -884,13 +884,15 @@ PS> $ps[0]
 
 ## 2. Windows 内核
 
-Windows 是一款支持多用户的操作系统，也包含许多复杂的内部机制。本章不打算全面介绍 Windows 内核的实现，而是从安全角度理解后续章节需要用到的基础概念：哪些内核对象受到安全描述符保护、访问令牌如何参与访问检查，以及系统如何限制对受保护资源的操作。
+Windows 是一个安全的多用户操作系统。然而，它也是现代操作系统中细节最难以理解的操作系统之一。在深入探讨其安全机制之前，在本部分中，我将为您概述操作系统的结构。我们还将借此机会了解如何使用将成为本书核心的 PowerShell 模块。
 
-本章会重点介绍安全参考监视器（SRM）、对象管理器、对象句柄、访问掩码和代码完整性。输入/输出、进程与线程、内存等内容只在解释安全对象、访问权限或隔离边界时作为必要背景，不需要把它们当作独立的操作系统实现主题来学习。下一章再从用户模式应用程序的角度，观察 Windows API 与安全边界之间的关系。
+我们将考虑运行中操作系统的两个部分：内核和用户模式应用程序。内核做出安全决策，决定用户可以在系统上执行哪些操作。然而，您在 Windows 机器上使用的大多数应用程序都在用户模式下运行。本章将重点介绍内核；下一章将重点介绍用户模式应用程序。
+
+在以下各节中，我们将研究构成 Windows 内核的各种子系统。对于每个子系统，我将解释其用途以及如何使用它。我们将从对象管理器开始，在那里我们还将探讨系统调用，它允许用户模式应用程序访问内核对象。然后，我们将讨论输入/输出管理器、应用程序如何通过进程和线程管理器创建，以及内存如何通过内存管理器表示。在整个过程中，我将概述如何使用 PowerShell 检查这些子系统的行为。
 
 ### Windows 内核执行体
 
-Windows NT 内核执行体（NTOS Executive，以下简称内核执行体）是操作系统核心部分，负责提供各类特权操作，并为用户应用程序与硬件交互提供系统接口。内核执行体由多个职责不同的子系统组成。图 2-1 展示了本书重点讨论的组件。
+*Windows NTOS 内核执行体*，或简称*内核*，是 Windows 的核心。它提供操作系统所有特权功能，以及用户应用程序与硬件通信的接口。内核被划分为多个子系统，每个子系统都有专门的用途。图 2-1 显示了本书中最受关注的组件图。
 
 ![img](./image/01.%20PART%20I%20AN%20OVERVIEW%20OF%20THE%20WINDOWS%20OPERATING%20SYSTEM/Figure2-1.webp)
 
@@ -913,25 +915,19 @@ Windows NT 内核执行体（NTOS Executive，以下简称内核执行体）是�
 
 ### SRM
 
-在本书讨论的组件中，安全参考监视器（Security Reference Monitor，SRM）占有重要位置。它参与 Windows 的访问控制与安全审计机制，用于判断安全主体能否访问文件及其他受保护资源。图 2-2 展示了 SRM 及其相关系统组件。
+就本书而言，*SRM* 是内核中最重要的子系统。它实现了限制哪些用户可以访问不同资源的安全机制。没有SRM，你将无法阻止其他用户访问你的文件。图2-2 展示了SRM及其相关的系统组件。
 
 ![img](./image/01.%20PART%20I%20AN%20OVERVIEW%20OF%20THE%20WINDOWS%20OPERATING%20SYSTEM/Figure2-2.webp)
 
-图 2-2：SRM 的相关组件
+图2-2：SRM的组件
 
-Windows 的对象访问控制可以先从三个输入理解：**请求主体的有效访问令牌、请求的访问权限，以及目标对象的安全描述符**。进程通常具有主令牌（Primary Token）；如果线程正在模拟其他安全主体，访问检查则会使用该线程适用的模拟令牌（Impersonation Token），而不是简单地始终使用进程主令牌。令牌中包含用户 SID、组 SID 及其他安全属性；访问请求通过访问掩码（Access Mask）表达希望执行的操作；对象的安全描述符（Security Descriptor）则保存所有者、自由访问控制列表（DACL）和系统访问控制列表（SACL）等信息。
+系统上运行的每个进程在创建时都会分配一个*访问令牌*。这个访问令牌由SRM管理，并定义了与该进程关联的用户身份。随后，SRM可以执行一项称为*访问检查*的操作。此操作查询资源的*安全描述符(Security Descriptor)*，将其与进程的访问令牌进行比较，并计算授予的访问级别或指示调用者被拒绝访问。
 
-![Windows 对象访问检查的三个核心输入](./image/diagrams/access-check-overview.svg)
+SRM还负责在用户访问资源时生成*审计*事件。由于审计可能产生大量事件，默认情况下它是禁用的，因此管理员必须首先启用它。这些审计事件可用于识别系统上的恶意行为以及诊断安全配置错误。
 
-*补充示意图：访问检查将请求线程的有效安全上下文、请求的访问掩码和对象安全描述符结合起来。图中省略了部分细节；实际判断还可能涉及通用权限映射、特权、受限 SID、强制完整性策略及对象类型特定规则。*
+SRM期望用户和组以称为*安全标识符(Security Identifier, SID)* 的二进制结构来表示。然而，对于用户来说，传递原始二进制SID并不方便，他们通常通过有意义的名称来引用用户和组（例如，用户*bob*或*Users*组）。这些名称需要在SRM使用之前转换为SID。名称与SID的转换任务由*本地安全机构(Local Security Authority, LSA)子系统（LSASS）* 处理，它运行在一个独立于任何已登录用户的特权进程中。
 
-访问检查的结果不是简单地回答“这个用户是不是管理员”，而是判断当前安全上下文是否满足这一次具体操作所要求的权限。即使两个用户属于同一个组，他们对不同对象、不同操作的访问结果也可能不同。访问检查成功后，系统会返回带有已授予访问权限（Granted Access）的句柄；后续通过该句柄执行操作时，还必须满足句柄上已经授予的访问权限。
-
-SRM 还参与资源访问的安全审计。DACL 用于决定是否授予访问，SACL 则定义哪些访问尝试需要记录审核事件；SACL 本身不授予访问权限。只有在系统审核策略启用、且访问请求匹配相应审核规则时，系统才会生成相应的安全事件。管理员可以利用这些事件检查访问行为并排查权限配置问题。
-
-Windows 在访问控制中使用*安全标识符*（Security Identifier，SID）表示用户、组和其他安全主体。SID 在系统中以二进制结构保存，访问检查比较的是 SID，而不是账户名称。用户和管理员通常使用 `CONTOSO\\Alice` 或 `BUILTIN\\Users` 这样的名称；当应用程序需要将名称转换为 SID，或反向查询 SID 对应的名称时，会使用 Windows 账户查找接口及 LSA、SAM 或域目录等相关服务。LSASS 承载本地安全机构（Local Security Authority，LSA）的相关功能，但不能简单理解为 SRM 每次访问资源时都会根据名称重新查找账户。
-
-SID 也可以使用标准字符串形式表示，例如 `S-1-5-32-545`。这是一种便于显示和阅读的 SID 字符串表示法。安全描述符定义语言（Security Descriptor Definition Language，SDDL）则是更完整的安全描述符文本格式；它会在所有者、主组和 ACE 的主体字段中使用 SID 字符串。因此，代码清单 2-1 输出的 `S-1-5-32-545` 是 SID 的字符串表示，不应称为“SDDL 格式的 SID”。在代码清单 2-1 中，我们使用 PowerShell 的 `Get-NtSid` 命令查询 `Users` 组对应的 SID。
+将每个可能的SID表示为名称是不可行的，因此微软定义了*安全描述符定义语言（SDDL）* 格式，将SID表示为字符串。SDDL可以表示资源的整个安全描述符，但目前我们仅用它来表示SID。在代码清单 2-1中，我们使用PowerShell通过Get-NtSid命令查找*Users*组名称；这应该会检索到该SID的SDDL字符串。
 
 
 
@@ -948,13 +944,10 @@ BUILTIN\Users S-1-5-32-545
 
 我们将*Users*组的名称传递给Get-NtSid，它返回完全限定的名称，并附加了本地域*BUILTIN*。*BUILTIN\Users*的SID在不同Windows系统之间始终相同。输出还包含SDDL格式的SID，可以分解为以下用破折号分隔的部分：
 
-- `S` 是 SID 字符串的固定前缀。
-- `1` 是 SID 结构的修订版本。
-- `5` 是标识符颁发机构（Identifier Authority），表示 `SECURITY_NT_AUTHORITY`（NT Authority）。
-- `32` 是第一个子授权值 `SECURITY_BUILTIN_DOMAIN_RID`，表示内置账户域（BUILTIN）。
-- `545` 是该内置域中的相对标识符（RID），对应 `BUILTIN\\Users` 组。
-
-SID 的结构包含修订版本、标识符颁发机构和一个或多个子授权值。最后一个子授权值常用于标识颁发机构范围内的具体账户或组，但不能把 SID 中的每个子授权值都笼统称为 RID。
+- S字符前缀。这表示后面是一个SDDL SID。
+- SID结构的十进制版本。其固定值为1。
+- 安全机构。机构5表示内置的NT机构。
+- 两个十进制相对标识符（RID）。这里的RID（32和545）表示NT机构组。
 
 我们还可以使用Get-NtSid执行反向操作，将SDDL SID转换回名称，如代码清单 2-2所示。
 
@@ -969,9 +962,7 @@ BUILTIN\Users S-1-5-32-545
 
 *代码清单 2-2：使用Get-NtSid查找与SID关联的名称*
 
-第 4 章至第 9 章将进一步讨论访问令牌、安全描述符、访问检查和安全审计；第 5 章会再次分析 SID 的二进制结构及其在安全描述符中的使用。此处先建立一个基本认识：SID 是 Windows 安全模型中标识安全主体的基础，账户名称只是便于人阅读和管理的名称，不能替代 SID 参与访问检查。接下来介绍对象管理器，以及对象句柄如何承载已经授予的访问权限。
-
-扩展阅读：[SID Components](https://learn.microsoft.com/en-us/windows/win32/secauthz/sid-components)、[SID Strings](https://learn.microsoft.com/en-us/windows/win32/secauthz/sid-strings)、[How AccessCheck Works](https://learn.microsoft.com/en-us/windows/win32/secauthz/how-dacls-control-access-to-an-object)。
+我将在第4章至第9章中更深入地描述SRM及其功能，并在第5章讨论安全描述符时重新审视SID结构。现在，请记住SID代表用户和组，我们可以用SDDL形式的字符串来表示它们。接下来，我们将转向Windows内核执行体的另一个核心子系统——对象管理器。
 
 ### 对象管理器
 
@@ -979,7 +970,7 @@ BUILTIN\Users S-1-5-32-545
 
 从安全角度看，这一点很重要：内核对象可以关联安全描述符，用来限制哪些用户能够访问对象，以及允许执行哪些操作，例如读取或写入。
 
-对象管理器（Object Manager）是 Windows 内核中的组件，负责管理内核对象，包括对象的创建与生命周期、对象类型，以及对象命名空间。本节先介绍对象类型，再说明如何通过对象路径和系统调用打开内核对象，最后介绍如何使用返回的句柄访问对象。
+对象管理器（Object Manager）是 Windows 内核中的一个组件，负责管理这些对象，包括对象的内存分配、对象生命周期，以及对象命名空间。在本节中，我们先介绍对象管理器支持的对象类型，再了解如何通过命名路径和系统调用打开内核对象，最后讨论如何使用系统调用返回的句柄访问对象。
 
 #### 对象类型
 
@@ -1009,7 +1000,7 @@ Thread
 
 #### 对象管理器命名空间
 
-用户在文件资源管理器中看到的通常是文件系统驱动器。除此之外，Windows 内核还维护着一个用于组织和命名内核对象的空间，称为*对象管理器命名空间*（Object Manager Namespace，OMNS）。它与文件系统命名空间相互独立，主要用于内核对象的组织和查找。
+在 Windows 资源管理器中，用户通常看到的是文件系统驱动器。但在用户界面之下，Windows 还有一个专门用于组织和命名内核对象的命名空间，称为*对象管理器命名空间（Object Manager Namespace，OMNS）*。它并不像普通文件系统那样面向一般应用程序公开，因此相关信息也较少为开发人员所熟知。
 
 OMNS 由目录对象（Directory Object）构成。目录对象的行为类似于文件系统目录：每个目录都可以包含其他对象，可以将这些对象理解为目录中的条目。不过，OMNS 中的目录并不等同于文件系统目录。每个目录对象都有自己的安全描述符，用于控制哪些用户可以列出其中的内容，以及哪些用户可以在其中创建子目录或其他对象。
 
@@ -1138,7 +1129,7 @@ struct UNICODE_STRING {
 
 *代码清单 2-8：UNICODE_STRING 结构*
 
-`UNICODE_STRING` 通过 `Buffer` 字段指向字符串数据。缓冲区由 16 位代码单元组成。Windows 文档和早期资料有时会将其描述为 UCS-2 字符串；阅读时应注意，这里的长度字段按字节计量，而不是按字符数量计量。
+`UNICODE_STRING` 通过 `Buffer` 字段引用实际字符串数据。该字段指向一个由 16 位 Unicode 字符组成的数组。原文将其描述为 UCS-2 编码；Windows 的字符串接口在 Unicode 标准演进过程中也经历过相应变化。
 
 该结构还包含两个长度字段：`Length` 和 `MaximumLength`。`Length` 表示 `Buffer` 当前包含的有效字符串长度，单位是字节，而不是 Unicode 字符数量。对于具有 C 语言编程背景的读者，还需要注意：这个长度不包含 NUL 终止符。事实上，对象名称本身允许包含 NUL 字符。
 
@@ -1261,7 +1252,7 @@ Severity       : STATUS_SEVERITY_ERROR
 
 *代码清单 2-10：尝试打开不存在的目录时生成的 NTSTATUS 异常*
 
-在代码清单 2-10 中，我们使用 `Get-NtDirectory` 尝试打开不存在的路径 `\THISDOESNOTEXIST`，因此得到 NTSTATUS `0xC0000034`，输出中同时显示了解码后的错误信息❶。若要查看该状态码的其他字段，可以将其传递给 `Get-NtStatus`，并使用 `Format-List` 展开结果，其中包括 Facility 和 Severity。NTSTATUS 按 32 位值解释；某些输出还会将相同位模式显示为有符号整数，因此数值看起来可能不同❷。
+在代码清单 2-10中，我们使用`Get-NtDirectory`打开不存在的路径*THISDOESNOTEXIST*。这会生成NTSTATUS 0xC0000034异常，此处显示了解码后的消息❶。如果您想获取更多关于该状态码的信息，可以将其传递给`Get-NtStatus`，并将输出格式化为列表以查看其所有属性，包括Facility和Severity。NT状态码是一个无符号整数值；然而，通常也会看到它被（错误地）打印为有符号值❷。
 
 #### 对象句柄
 
@@ -1273,17 +1264,15 @@ Severity       : STATUS_SEVERITY_ERROR
 
 内核在根据句柄访问对象之前，需要通过 `ObReferenceObjectByHandle` 等内核 API，从句柄表中查找对应的对象指针。采用这种间接引用机制，内核可以向用户模式应用程序返回句柄值，而无需直接暴露内核对象的地址。图 2-4 展示了句柄的查找过程。
 
-句柄不仅用于定位对象，也承载打开对象时已经授予的访问权限。应用程序请求打开对象时，系统根据请求线程的有效安全上下文和对象安全描述符执行访问检查；检查成功后，返回的句柄会记录实际授予的访问掩码。之后通过该句柄执行操作时，系统会检查句柄是否具有该操作所需的权限。一般而言，修改对象的 DACL 不会自动收回此前已经通过句柄授予的权限，因此不能把“修改 DACL”理解为立即撤销所有现有句柄的访问能力。具体对象操作仍可能包含额外的安全检查。
-
 ![img](./image/01.%20PART%20I%20AN%20OVERVIEW%20OF%20THE%20WINDOWS%20OPERATING%20SYSTEM/Figure2-4.webp)
 
 图 2-4：句柄表查找过程
 
-图 2-4 展示了用户进程尝试对 Mutant 对象执行操作的过程。进程首先将句柄值作为参数传递给系统调用❶；随后，系统调用的内核实现通过相应的内核 API 查询该进程的句柄表，取得句柄所引用的内核对象指针❷。
+图 2-4 中，用户进程尝试对 Mutant 对象执行操作。进程首先将句柄值作为参数传递给系统调用❶。随后，系统调用的内核实现通过相应的内核 API，依据进程句柄表中的条目找到该句柄所引用的内核对象指针❷。
 
-内核 API 会检查句柄已获授的访问权限是否足以执行本次操作，并确认句柄引用的对象类型是否符合系统调用的要求。若权限不足，操作会以 `STATUS_ACCESS_DENIED` 失败；若对象类型不匹配❸，则返回 `STATUS_OBJECT_TYPE_MISMATCH`。
+API 会检查句柄已获授的访问权限是否包含本次操作所需的权限，并确认句柄所引用的对象类型是否符合要求。如果访问权限不足，则返回 `STATUS_ACCESS_DENIED`，无法取得对象指针。如果对象类型不匹配❸，则返回 `STATUS_OBJECT_TYPE_MISMATCH`。
 
-这两项检查都与系统安全有关。访问权限检查可防止调用者利用权限不足的句柄执行操作，例如通过只具有读取权限的文件句柄写入数据。对象类型检查则确保系统调用收到的是预期类型的对象，避免将不匹配的对象按错误类型处理。检查通过后，系统调用才能继续使用取得的对象指针处理请求。
+这两项检查都与系统安全密切相关。权限检查确保调用者不能通过句柄执行未经授权的操作，例如通过只具备读取权限的文件句柄写入数据。类型检查则确保句柄引用的是系统调用所要求的对象类型，防止内核发生类型混淆及由此引起的内存损坏等问题。检查成功后，系统调用便可以通过取得的内核对象指针处理请求。
 
 ##### 访问掩码
 
@@ -1321,9 +1310,9 @@ Severity       : STATUS_SEVERITY_ERROR
 
 我们将在第9章中介绍AccessSystemSecurity访问，在第7章中介绍MaximumAllowed访问。
 
-访问掩码的四个高位表示*通用访问权限*（Generic Access Rights）：`GENERIC_READ`、`GENERIC_WRITE`、`GENERIC_EXECUTE` 和 `GENERIC_ALL`。它们并不只出现在系统调用的 `DesiredAccess` 参数中，也可以出现在 ACE 的权限掩码中。通用权限提供了一组与具体对象类型无关的请求类别，但“读取”或“写入”在文件、进程、令牌等不同对象上对应的具体操作并不相同。
+最后，访问掩码的四个高位（*通用访问*组件）仅在使用系统调用的DesiredAccess参数请求内核对象访问时使用。共有四大类访问：GenericRead、GenericWrite、GenericExecute和GenericAll。
 
-因此，每种可保护对象类型都定义自己的*通用映射表*（Generic Mapping），将四类通用权限映射为该对象类型支持的具体访问位。系统在执行访问检查时，会结合目标对象类型处理请求中的通用权限及 ACE 中的通用权限。成功打开对象后，句柄记录的是适用于该对象类型的实际授予权限，而不是让调用者以后继续使用一个含义模糊的 `GENERIC_READ`。代码清单 2-11 使用原书工具展示不同对象类型的通用映射表。
+当您请求这些通用访问权限之一时，SRM会首先将访问转换为相应的类型特定访问。这意味着您永远不会收到带有GenericRead的句柄；相反，您将获得代表该类型读操作的具体访问掩码。为便于转换，每种类型都包含一个*通用映射表*，将四个通用类别映射到类型特定访问。我们可以使用Get-NtType显示映射表，如代码清单 2-11所示。
 
 
 ```
@@ -1490,9 +1479,7 @@ True
 
 您可以使用 `NtDuplicateObject` 系统调用复制句柄。您可能想要这样做的主要原因是允许进程对内核对象进行额外引用。内核对象在所有句柄关闭之前不会被销毁，因此创建新句柄可以维持内核对象的存在。
 
-句柄复制还可以用于在进程之间传递对象访问能力。复制时可以保留源句柄的访问权限，也可以为新句柄指定较窄的访问掩码。例如，将文件句柄复制给另一个进程时，可以只授予读取权限，使接收方无法通过这个新句柄写入文件。
-
-但需要区分两种情况：如果接收进程的自身安全令牌也满足对象 DACL 的要求，它可能直接重新打开对象并请求更高权限；此时，限制复制句柄的权限并不能阻止它通过独立的访问检查获得权限。相反，如果接收进程本身无权重新打开对象，那么传递一个权限受限的句柄就可能成为它访问该对象的唯一途径。句柄传递因此也是一种权限委派，不能只把它看作普通的数据传递。
+如果源进程和目标进程的句柄具有 `DupHandle` 访问权限，则句柄复制还可以用于在进程之间传输句柄。您还可以使用句柄复制来减少句柄上的访问权限。例如，当您将文件句柄传递给新进程时，您可以仅授予复制句柄读取访问权限，防止新进程写入该对象。但是，您不应依赖此方法来减少句柄的授予访问权限；如果拥有句柄的进程可以访问该资源，它只需重新打开即可获得访问权限。
 
 代码清单 2-17 展示了使用 `Copy-NtObject` 命令（封装了 `NtDuplicateObject`）在同一进程内进行复制的一些示例。我们将在 第 8 章 中再次讨论句柄复制和安全检查。
 
@@ -1689,7 +1676,7 @@ KeyWriteTimeInformation     0
 
 输入/输出（I/O）管理器通过*设备驱动程序*提供对I/O设备的访问。这些驱动程序的主要目的是实现文件系统。例如，当您在计算机上打开文档时，文件通过文件系统驱动程序变得可用。I/O管理器还支持其他类型的驱动程序，例如键盘和显卡等设备，但这些驱动程序实际上只是文件系统驱动程序的变体。
 
-驱动程序可以通过 `NtLoadDriver` 系统调用加载，也可以由即插即用（Plug and Play，PnP）管理器根据设备状态和驱动程序配置进行加载。I/O 管理器会维护已加载驱动程序对应的驱动程序对象；相关对象可在对象管理器的 `\Driver` 目录中查看，但普通用户通常不需要直接访问该目录。与设备驱动程序交互时，应用程序通常通过设备对象及相应的 I/O 请求完成操作。
+您可以通过`NtLoadDriver`系统调用手动加载新驱动程序，或使用即插即用（PnP）管理器自动加载。对于每个驱动程序，I/O管理器都会在*Driver*目录中创建一个条目。只有管理员才能列出此目录的内容。幸运的是，作为普通用户，您无需访问*Driver*目录中的任何内容。相反，您可以通过通常在*Device*目录中创建的设备对象与驱动程序交互。
 
 驱动程序负责使用`IoCreateDevice` API创建新的设备对象。一个驱动程序可以关联多个设备对象；如果不需要用户交互，它也可以关联零个设备对象。如代码清单 2-25所示，我们可以通过OMNS以普通用户身份列出*Device*目录的内容。
 
@@ -1764,7 +1751,7 @@ ksecdd.sys   FFFFF8053B45E000 172032
 
 ### 进程与线程管理器
 
-用户模式代码通常在*进程*（Process）的地址空间和执行环境中运行。每个进程包含一个或多个*线程*（Thread），由线程实际执行指令。进程和线程都是受访问控制保护的内核对象。这一点很重要，因为进程与线程的访问权限关系到代码执行及其安全上下文。与许多具有对象名称的内核对象不同，通常需要使用数值形式的*进程 ID（PID）*或*线程 ID（TID）*来标识和打开进程或线程。
+用户模式代码在*进程（Process）*的上下文中运行，每个进程包含一个或多个负责执行代码的*线程（Thread）*。进程和线程都是受访问控制保护的内核对象。这一点很重要，因为进程与线程的访问权限关系到代码执行及其安全上下文。与许多具有对象名称的内核对象不同，通常需要使用数值形式的*进程 ID（PID）*或*线程 ID（TID）*来标识和打开进程或线程。
 
 要获取正在运行的进程和线程列表，你可以通过调用打开系统调用并尝试每个可能的ID来暴力枚举ID空间，但这会花费较长时间。幸运的是，`NtQuerySystemInformation`系统调用提供了`SystemProcessInformation`信息类，使我们无需访问进程对象即可枚举进程和线程。
 
@@ -1999,9 +1986,7 @@ B8 00 00 00 00 00 00 00 40 00 00 00 00 00 00 00  - ........@.......
 
 微软认为Windows上运行代码的完整性至关重要，以至于有整个子系统专门处理此问题。这个*代码完整性*子系统通过检查代码的完整性，验证并限制哪些文件可以在内核中执行，以及可选地在用户模式下执行。当内存管理器加载映像文件时，如果需要检查可执行文件是否正确签名，它可以与代码完整性子系统协商。
 
-Windows 使用数字签名验证软件发布者身份，并检查文件在签名后是否被修改。Authenticode 是常见的代码签名机制，签名可以嵌入文件，也可以由目录文件提供。需要注意，并不是所有用户模式可执行文件在默认 Windows 配置下都必须签名；是否强制检查用户模式代码，取决于系统启用的安全策略。
-
-还要区分**签名有效**与**允许执行**：有效签名说明签名验证通过、发布者证书链受到信任且文件内容与签名匹配，但这本身不等于文件安全，也不保证系统一定允许它运行。代码完整性（Code Integrity，CI）会结合适用的系统策略作出信任判断。对于内核模式驱动程序，Windows 有更严格的签名与加载策略；具体要求会随 Windows 版本、启动配置和启用的安全策略而变化。
+在默认的Windows安装中，几乎每个可执行文件都使用称为*Authenticode*的机制进行签名。此机制允许将加密签名嵌入可执行文件中，或收集在目录文件中。代码完整性子系统可以读取此签名，验证其有效性，并基于此做出信任决策。
 
 我们可以使用Get-AuthenticodeSignature命令查询可执行文件的签名状态，如代码清单 2-34所示。
 
@@ -2020,15 +2005,13 @@ IsOSBinary        : True
 ```
 
 
-*代码清单 2-34：检查系统可执行文件的 Authenticode 签名状态*
+*代码清单 2-34：显示内核驱动程序的Authenticode签名*
 
-这里查询的是用户模式程序 *notepad.exe*，而不是内核驱动程序。输出首先显示签名者的 X.509 证书信息；示例中的主题名称表明签名者为 Microsoft。`Status` 为 `Valid`，表示该文件的 Authenticode 签名验证通过；`SignatureType` 为 `Catalog`，表示签名信息来自目录文件，而不是直接嵌入该可执行文件。`IsOSBinary` 是该工具给出的操作系统二进制文件标记，不应把它与签名有效性混为一谈。
+在这里，我们查询*notepad.exe*可执行文件的签名状态，并将命令的输出格式化为列表。输出以签名者的X.509证书信息开始。这里我只显示了主题名称，它清楚地表明该文件是Microsoft Windows的一部分。
 
-代码完整性机制在内核模式代码加载方面尤其重要。对于内核驱动程序，Windows 会根据适用的内核模式代码签名策略验证驱动程序签名和信任链；在当前受支持的 Windows 版本中，公开发布的驱动程序通常需要通过 Microsoft 的硬件开发者中心签名流程。测试签名、开发配置、旧版本兼容策略以及特定启动选项可能改变实际执行的规则，因此不能简单概括为“所有驱动程序都必须由某一张 Microsoft 证书直接签名”。
+输出还显示了签名状态，即*有效*，以及签名类型，即*目录*。签名类型属性表明此签名基于目录文件，而不是嵌入在文件中。我们还可以看到此文件是操作系统二进制文件，这是由签名中嵌入的信息决定的。
 
-签名验证也不是恶意代码检测。一个文件即使具有有效签名，仍可能包含漏洞或恶意功能；反过来，一个未签名的用户模式程序也不一定会被默认策略阻止。签名提供的是来源与完整性证据，是否允许运行还要看系统应用的代码完整性策略。
-
-扩展阅读：[Authenticode](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/authenticode)、[Kernel-mode code signing and integrity](https://learn.microsoft.com/en-us/windows/security/operating-system-security/driver-security/kernel-mode-code-signing-and-integrity)、[Introduction to Release-Signing](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/introduction-to-release-signing)。
+代码完整性子系统最常做的信任决策是检查内核驱动程序是否可以加载。每个驱动程序文件必须具有源自Microsoft颁发密钥的签名。如果签名无效或不源自Microsoft颁发的密钥，则内核可以阻止加载该驱动程序以保持系统完整性。
 
 
 
@@ -2248,9 +2231,9 @@ PS> $proc.Close()
 
 ### 总结
 
-本章带领您浏览了Windows内核及其内部机制。内核由许多独立的子系统组成，如SRM、对象管理器、配置管理器（或注册表）、I/O管理器以及进程和线程管理器。
+本章介绍了 Windows 内核及其内部组件。与后续安全模型关系最直接的是安全参考监视器（SRM）和对象管理器；此外，本章也介绍了配置管理器（注册表）、I/O 管理器及进程和线程管理器。
 
-您了解了对象管理器如何管理内核资源和类型，如何通过系统调用访问内核资源，以及句柄如何以特定的访问权限进行分配。您还通过*NtObject*驱动器提供程序以及单独的命令访问了对象管理器资源。
+对象管理器管理内核对象、对象类型和命名空间。应用通过系统调用取得句柄时，句柄会记录系统实际授予的访问权限；知道对象名称和持有能够操作该对象的句柄，是两回事。本章借助 *NtObject* 驱动器提供程序及相关命令展示了这些对象。
 
 随后，我讨论了进程和线程创建的基础知识，并演示了如何使用如`Get-NtProcess`等命令查询系统上的进程信息。我解释了如何检查进程的虚拟内存，以及一些单独的内存类型。
 
@@ -2258,9 +2241,9 @@ PS> $proc.Close()
 
 ## 3. 用户模式应用程序
 
-上一章介绍了 Windows 内核中的安全相关机制。用户通常通过用户模式应用程序使用操作系统，这些程序再通过 Win32 API 等接口请求系统服务。本章从安全视角观察用户模式与内核之间的边界，以及应用程序如何受到系统安全机制的约束。
+上一章介绍了 Windows 内核，但用户通常通过文字处理器、文件管理器等应用程序使用操作系统，而不是直接与内核交互。本章讨论这些用户模式应用程序的组成方式，以及它们如何借助内核提供的接口实现功能。
 
-本章会介绍 Win32 API 与系统调用之间的关系，并结合 DLL 加载、文件路径、注册表、进程启动和系统服务等主题，说明哪些配置和接口可能影响程序加载、权限边界及安全上下文。窗口站、桌面和控制台会话只讨论与隔离、UIPI 和 Shatter 攻击有关的内容，不展开一般 GUI 编程。
+本章首先介绍 Win32 应用程序编程接口（API），以及它与底层内核系统调用接口之间的关系。随后讨论 Win32 文件路径如何转换为内核能够识别的路径、应用程序如何访问注册表，以及 Win32 如何处理进程和线程的创建。最后，还将介绍若干重要的系统进程。
 
 ### Win32 与用户模式 Windows API
 
@@ -2458,14 +2441,15 @@ GUI API 还会与客户端服务器运行时子系统（Client/Server Runtime Su
 
 #### GUI 内核资源
 
-从本章讨论的角度来看，GUI 涉及几类彼此关联的系统对象和资源：
+从本章所讨论的角度来看，GUI 主要涉及四类内核资源：
 
-- **窗口站（Window Station）**：与进程关联的可保护对象，包含剪贴板、全局原子表以及一个或多个桌面。交互式窗口站 `WinSta0` 与用户的显示和输入设备相关联。
-- **桌面（Desktop）**：窗口站中的可保护对象，包含窗口、菜单、钩子等用户界面对象，并提供一个逻辑显示表面。
-- **窗口（Window）**：由 Win32 窗口系统管理的界面对象，用于接收输入、显示内容并与用户交互。窗口由 HWND 标识，不应与对象管理器句柄混为一谈。
-- **图形资源（Graphics Resources）**：位图、字体、画刷等用于绘制界面的资源，由图形子系统管理。
+- **窗口站（Window Station）**：包含桌面并关联剪贴板等资源的对象。交互式窗口站与用户的显示和输入设备相关联。
+- **窗口（Window）**：用于接收输入、展示内容并与用户交互的界面元素。
 
-窗口站和桌面具有安全描述符及相应的访问权限，因此它们不仅用于组织 GUI 对象，也构成了交互环境的安全边界。窗口、菜单和图形资源则由 Win32 用户界面及图形子系统管理。窗口站与桌面可以通过相应的系统对象接口访问，如代码清单 3-4 所示。
+- **桌面（Desktop）**：窗口站中的逻辑对象，用于容纳窗口等 GUI 对象，并为它们提供独立的交互环境。
+- **绘图资源（Graphics Resource）**：位图、字体及其他用于绘制界面的资源。
+
+窗口及其相关资源由 Win32 的内核模式和用户模式组件管理。窗口站与桌面还具有对应的内核对象类型，可以通过对象管理器访问，如代码清单 3-4 所示。
 
 ```
 PS> Get-NtType WindowStation,Desktop
@@ -2477,7 +2461,7 @@ Desktop
 
 *代码清单 3-4：窗口站和桌面对象类型*
 
-进程与窗口站建立关联；可以通过 Win32 API `GetProcessWindowStation` 查询当前进程的窗口站，并通过 `SetProcessWindowStation` 在满足条件时更改关联。线程则关联一个桌面，可以通过 `GetThreadDesktop` 查询，并通过 `SetThreadDesktop` 设置。通常，线程在创建窗口或安装钩子之前就应确定桌面；已经连接到桌面并创建 GUI 对象的线程，不能随意切换到另一个桌面。代码清单 3-5 展示了原书工具如何查询窗口站和桌面的名称。
+进程关联一个窗口站，通常在进程初始化时确定，也可以通过 *NtUserSetProcessWindowStation* 设置。桌面的关联粒度则是线程，可以通过 *NtUserSetThreadDesktop* 设置。代码清单 3-5 展示了如何查询窗口站和桌面的名称。
 
 ![Session、Window Station 与 Desktop 的关系](./image/diagrams/session-window-station-desktop.svg)
 
@@ -2505,9 +2489,9 @@ Default
 
 接下来使用 `Current` 参数查询当前进程所关联的窗口站❷，结果为 `WinSta0`。
 
-随后枚举该窗口站中的桌面❸。本例可见 `Default` 和 `Winlogon` 两个桌面。`Default` 通常承载用户日常使用的窗口；`Winlogon` 用于安全登录界面，并在用户按下 Ctrl+Alt+Delete 或显示安全桌面 UAC 提示等场景中使用。桌面对象隶属于窗口站，打开桌面时必须先定位其所属窗口站，并满足桌面对象安全描述符所要求的访问权限。
+随后枚举该窗口站中的桌面❸。本例可见 `Default` 和 `WinLogon` 两个桌面。`WinLogon` 用于受保护的登录交互，其访问受到安全描述符的限制；能否枚举或打开它取决于调用者的权限。桌面对象隶属于窗口站，打开时需要在相应的窗口站命名空间中定位它，因此完整名称中包含窗口站名称。
 
-最后查询当前线程所关联的桌面❹。本例为 `Default`，这是普通交互式应用程序通常使用的桌面。一个窗口站可以包含多个桌面，但同一交互式窗口站在同一时刻只有一个输入桌面处于活动状态；活动桌面负责显示界面并接收用户输入。应用程序可以在权限允许的情况下打开其他桌面，但能否切换到该桌面还取决于相应权限及系统状态。代码清单 3-6 使用 `Get-NtDesktop` 和 `Get-NtWindow` 枚举桌面中的窗口。
+最后查询当前线程所关联的桌面❹。本例为 `Default`，这是普通交互式应用程序通常使用的桌面。应用程序也可以在权限允许的情况下使用其他桌面。代码清单 3-6 使用 `Get-NtDesktop` 和 `Get-NtWindow` 枚举桌面中的窗口。
 
 
 
@@ -2527,15 +2511,15 @@ Handle ProcessId ThreadId ClassName
 
 *代码清单 3-6：枚举当前桌面的窗口*
 
-输出显示了各窗口的属性。首先是窗口句柄（HWND），由窗口系统分配，用于标识窗口。HWND 是 Win32 用户界面对象的句柄，不等同于上一章介绍的进程句柄、文件句柄等对象管理器句柄；二者的管理方式、可用 API 和访问检查路径都不同。
+输出显示了各窗口的属性。首先是窗口句柄（HWND），由 Win32 子系统分配，用于标识窗口。它不同于上一章讨论的对象管理器内核对象句柄。
 
 窗口通过处理消息（Message）响应系统和用户的操作。例如，在窗口上单击鼠标时，系统会传递包含相应输入信息的消息，窗口根据消息更新自身状态。应用程序也可以通过 `SendMessage` 和 `PostMessage` 向窗口传递消息。
 
 每条窗口消息包含一个数值标识符和两个附加参数。例如 `0x10` 对应 `WM_CLOSE`，表示关闭窗口的请求，其两个附加参数均不使用。其他消息则可能将参数解释为整数、指针或其他值，具体含义由消息类型决定。
 
-消息传递主要有两种方式：发送（Send）与投递（Post）。`SendMessage` 将消息交给目标窗口过程处理，并等待窗口过程返回结果；如果目标线程没有及时处理消息，发送方也可能一直等待。`PostMessage` 则把消息放入创建该窗口的线程消息队列后立即返回，目标线程稍后在消息循环中取出并处理。投递成功只表示消息进入队列，不代表窗口过程已经执行或操作已经完成。
+消息传递可分为发送（Send）与投递（Post）。发送消息通常会等待目标窗口处理消息并返回结果；投递消息则将其放入目标线程的消息队列，然后返回，而不等待处理完成。
 
-代码清单 3-6 中的 `ProcessId` 和 `ThreadId` 表示创建窗口的进程和线程。窗口与创建它的线程关联，窗口过程通常由该线程执行。窗口消息只能在位于同一桌面的进程之间传递；即使位于同一桌面，跨进程消息仍可能受到 UIPI 等安全机制限制。创建窗口的线程通常通过 `GetMessage` 取得消息，再由 `DispatchMessage` 将消息分派给相应的窗口过程。如果线程长时间不处理消息，窗口可能出现无响应的情况。
+代码清单 3-6 中的 `ProcessId` 和 `ThreadId` 表示创建窗口的进程和线程。窗口与其创建线程存在关联，窗口过程通常由该线程执行。其他线程也可以在系统安全规则允许的情况下向窗口传递消息。创建窗口的线程通常运行消息循环，通过 `GetMessage` 取得消息，再由 `DispatchMessage` 将消息分派给相应的窗口过程。如果线程长时间未处理消息，窗口可能出现无法响应的现象。
 
 最后一列 `ClassName` 是窗口类（Window Class）的名称。窗口类定义创建窗口时使用的公共属性及窗口过程等信息。调用 `CreateWindowEx` 时需要指定窗口类，应用程序可以注册自己的窗口类，也可以使用系统提供的按钮等标准控件类。
 
@@ -2568,17 +2552,9 @@ PID: 10064 - Battery Meter
 
 首先，我们使用 `Get-NtWindow` 命令枚举当前桌面上的所有窗口❶。接下来，我们分配一个内存缓冲区来存储 2,048 个字符❷。请记住，我们将使用此缓冲区存储 16 位 Unicode 字符，因此字符数必须乘以 2 才能确定缓冲区的大小（以字节为单位）。
 
-在循环❸中，我们向每个窗口发送 `WM_GETTEXT` 消息（消息编号为 `0x000D`），以查询窗口标题。该消息使用 `LParam` 传递接收文本的缓冲区地址，使用 `WParam` 指定缓冲区可容纳的字符数量。消息参数的含义由具体消息定义，不能把这两个参数一概理解为指针和长度。
-
-这里使用的是系统定义的 `WM_GETTEXT` 消息。对于这类系统消息，Windows 会处理跨进程发送时所需的参数封送；但对于应用程序自定义的 `WM_USER` 及以上消息，系统不会自动理解任意指针所指向的数据结构，不能简单地把发送进程中的地址交给另一个进程使用。另一个需要注意的地方是，`SendMessage` 会等待目标窗口过程返回，因此枚举大量窗口时可能被无响应的窗口拖住；实际工具通常还需要考虑超时、消息过滤和 UIPI 等限制。
+在循环❸中，我们向每个窗口发送`WM_GETTEXT`消息（消息编号为0xD），以查询窗口的标题。我们需要指定两个参数：`LParam`，指向我们分配的缓冲区；`WParam`，缓冲区中Unicode字符的最大数量。这两个参数传递的值会因消息类型的不同而有所差异。我们等待消息发送的结果，该结果指示复制到缓冲区中的字符数。然后，我们可以读取标题字符串并输出到控制台，忽略任何标题为空的窗口。
 
 窗口系统中还有更多值得探索的内容，但这些细节超出了本书的范围。如果你想了解更多关于Win32应用程序开发的知识，我推荐Charles Petzold的经典著作《Programming Windows》第5版（Microsoft Press，1998）。接下来，我们将探讨多个用户如何通过控制台会话在同一系统上使用各自的用户界面。
-
-
-
-扩展阅读：[About Window Stations and Desktops](https://learn.microsoft.com/en-us/windows/win32/winstation/about-window-stations-and-desktops)、[Desktops](https://learn.microsoft.com/en-us/windows/win32/winstation/desktops)、[Thread Connection to a Desktop](https://learn.microsoft.com/en-us/windows/desktop/winstation/thread-connection-to-a-desktop)、[Messages and Message Queues](https://learn.microsoft.com/en-us/windows/win32/winmsg/messages-and-message-queues)、[About Messages and Message Queues](https://learn.microsoft.com/en-us/windows/win32/winmsg/about-messages-and-message-queues)。
-
-会话与服务隔离的扩展阅读：[Service Changes for Windows Vista](https://learn.microsoft.com/en-us/windows/win32/services/service-changes-for-windows-vista)、[Interactive Services](https://learn.microsoft.com/en-us/windows/win32/services/interactive-services)、[ChangeWindowMessageFilterEx](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-changewindowmessagefilterex)。
 
 #### 控制台会话
 
@@ -2586,27 +2562,11 @@ PID: 10064 - Battery Meter
 
 远程桌面服务（RDS）允许用户通过网络连接到 Windows 图形界面并与系统交互，可用于远程管理和多用户会话托管，具体并发能力取决于系统版本和许可。Windows 的快速用户切换功能也利用了相关会话隔离机制，使用户能够在不注销现有会话的情况下切换账户。
 
-Windows 使用会话（Session）隔离不同的交互式环境。每个会话拥有自己的会话相关资源，并可包含窗口站（Window Station）和桌面（Desktop）等 GUI 对象。会话由整数形式的 Session ID 标识；它用于区分会话，不是用户身份凭据，也不能单独作为授权依据。对象管理器命名空间中的 `\Sessions` 等目录反映了部分会话相关对象的组织方式，但不应把目录结构本身等同于会话的全部内部实现。
+Windows 为交互式登录准备独立的会话（Session），其中包含窗口站（Window Station）和桌面（Desktop）等对象，从而将不同会话的图形交互环境分离。内核通过会话对象跟踪相关资源，并在对象管理器命名空间的 *KernelObjects* 目录中保存命名引用。对用户模式应用程序而言，会话通常由整数形式的 Session ID 标识；该标识符用于区分会话，而不是随机安全凭据。
 
-这里还需要区分三个容易混淆的标识符：
-
-- **Session ID**：标识 Terminal Services / 交互式会话，用于区分不同的桌面会话环境。
-- **Authentication ID（Logon ID）**：一个 LUID，用于标识登录会话（Logon Session），代表一次身份验证所建立的安全上下文。
-- **Token ID**：一个 LUID，用于标识某一个具体的访问令牌对象。
-
-它们回答的是不同问题：Session ID 表示进程属于哪个会话环境；Authentication ID 表示令牌属于哪个登录安全上下文；Token ID 则标识令牌对象本身。同一个登录会话可以对应多个访问令牌，因此多个 Token ID 可以具有相同的 Authentication ID；一个交互式 Session 中也可能同时存在多个登录会话，例如交互式登录、服务登录或通过其他凭据建立的登录上下文。
-
-![Logon ID、Token ID 与 Session ID 的区别](./image/diagrams/logon-id-session-id.svg)
-
-*补充示意图：一个 Windows Session 可以包含多个登录会话；同一登录会话也可以对应多个 Token 对象。图中的编号仅用于说明标识符之间的关系。*
-
-访问令牌中的 `TokenSessionId` 与 `TOKEN_STATISTICS.AuthenticationId` 是不同字段。前者表示会话 ID，后者表示登录会话的 Authentication ID。需要查看令牌统计信息时，可以通过 `GetTokenInformation(TokenStatistics)` 获取 `TOKEN_STATISTICS` 结构。
-
-创建交互式会话时，系统会启动该会话所需的系统进程和基础设施，其中包括会话专用的 CSRSS，以及负责交互式登录协调的 Winlogon。Winlogon 会在适当阶段启动 LogonUI 显示凭据界面。具体启动顺序和参与组件会随 Windows 版本及登录场景有所变化；第 12 章将进一步讨论身份验证过程。
+在用户登录之前，会话管理器会为新的交互式会话启动必要的系统进程，包括该会话专用的 CSRSS 和 Winlogon。Winlogon 负责协调交互式登录过程，并借助 LogonUI 显示凭据输入界面。第 12 章将进一步讨论身份验证。
 
 访问令牌中包含会话标识符（Session ID），这一字段将在第 4 章介绍。代码清单 3-8 使用 PowerShell 按会话标识符对系统进程进行分组。
-
-扩展阅读：[TOKEN_STATISTICS](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-token_statistics)、[TOKEN_INFORMATION_CLASS](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ne-winnt-token_information_class)。
 
 
 
@@ -2627,13 +2587,13 @@ Windows 可以通过物理控制台上的键盘、鼠标和显示设备提供交
 
 快速用户切换功能允许不同用户轮流使用物理控制台，而不必注销此前已登录的用户。切换后，先前用户的进程仍可在后台运行，但当前控制台不再显示其桌面。
 
-Windows 为各会话维护独立的会话相关资源，以实现会话之间的隔离。在现代 Windows 中，会话 0 专门用于服务及其他非交互式系统进程；交互式用户登录通常位于其他会话中。服务即使创建 GUI 窗口，也不会因此获得向用户当前桌面显示界面的能力。需要与用户交互的服务通常应在用户会话中启动独立的界面进程，再通过受访问控制保护的 IPC（例如命名管道）与服务通信，而不是让高权限服务直接创建交互式窗口。
+Windows 为各会话维护独立的会话相关资源。在现代 Windows 中，会话 0 主要用于系统服务等非交互式进程，与普通用户的交互式桌面分离。此处的会话 ID 是 [Terminal Services 会话标识符](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ne-winnt-token_information_class)（`TokenSessionId`），用于表示令牌关联的 Windows 会话；它不是第 4、12 章所说的 Authentication ID，后者标识登录会话。桌面归入哪个会话，和令牌代表哪次登录，是两件事。
 
 ##### Shatter 攻击
 
-在 Windows Vista 之前，交互式用户程序与许多服务都运行在会话 0 中。窗口消息机制允许同一桌面上的进程相互发送消息；当高权限服务创建了可被低权限进程访问的窗口，而服务又不安全地处理来自其他进程的消息时，就可能形成被称为“Shatter 攻击”的攻击面。Shatter 攻击发生在普通用户能够向同一会话中权限更高的应用程序发送窗口消息以提升权限时。例如，`WM_TIMER`消息可以接受一个任意的函数指针，权限更高的应用程序在收到该消息时会调用这个指针。普通用户可以发送带有精心选择的函数指针的消息，从而在特权应用程序的上下文中执行任意代码。
+在Windows Vista之前，服务和物理控制台都运行在会话0中。由于任何进程都能向同一会话中的其他进程发送窗口消息，这引入了一种被称为“Shatter 攻击”的安全缺陷。Shatter 攻击发生在普通用户能够向同一会话中权限更高的应用程序发送窗口消息以提升权限时。例如，`WM_TIMER`消息可以接受一个任意的函数指针，权限更高的应用程序在收到该消息时会调用这个指针。普通用户可以发送带有精心选择的函数指针的消息，从而在特权应用程序的上下文中执行任意代码。
 
-Windows Vista 引入了两项重要缓解措施。第一项是会话 0 隔离，将交互式用户会话与服务所在的会话 0 分离，降低用户进程直接向会话 0 中服务窗口发送消息的机会。第二项是用户界面特权隔离（User Interface Privilege Isolation，UIPI），依据进程的完整性级别限制低完整性进程向较高完整性进程的窗口发送部分消息。UIPI 并不意味着所有跨进程窗口消息都会被无条件拒绝；具体消息是否允许，取决于消息类型、过滤规则和进程安全上下文。应用程序可以通过 `ChangeWindowMessageFilterEx` 为特定窗口调整消息过滤规则，但这会改变窗口的安全边界，不能把它当作通用的兼容性开关。
+Windows Vista 引入了两项用来缓解跨进程窗口消息风险的机制。会话 0 隔离把普通交互式桌面与运行服务的会话分开；用户界面特权隔离（UIPI）限制从较低完整性进程向较高完整性窗口发送的部分消息。前者隔离会话中的界面资源，后者根据完整性级别过滤消息；都不应理解为禁止任意两个进程之间的一切通信。
 
 与控制台会话相关的另一个重要功能是命名对象的分离。在上一章中，我们讨论了`*BaseNamedObjects*`目录，它是命名对象的全局位置，为多个用户提供共享资源的手段。然而，如果多个用户可以同时登录系统，很容易出现名称冲突。Windows通过在每个控制台会话的`*\Sessions\<N>\BaseNamedObjects*`目录下创建BNO目录来解决这个问题，其中`*<N>*`是控制台会话ID。`*\Sessions*`目录还包含一个用于窗口站的目录，位于`*\Sessions\<N>\Windows*`下，这确保了窗口资源也被分离。你可以使用`*NtObjectSession*`驱动器列出当前控制台会话的BNO目录，如代码清单 3-9所示。
 
@@ -3214,22 +3174,7 @@ Winlogon 负责协调交互式会话的登录过程，并主要通过 LogonUI �
 
 *服务控制管理器（SCM）* 负责启动Windows上大多数特权系统进程。它管理这些被称为*服务*的进程，并可根据需要启动和停止它们。例如，SCM可以根据特定条件（如网络变为可用）启动服务。
 
-每个服务都有对应的服务对象（Service Object），并具有自己的安全描述符。调用者通过 `OpenService` 打开服务时，系统会根据该服务对象的 DACL 检查所请求的访问权限。服务对象的权限决定调用者能否查询、启动、停止或修改服务配置；这与服务进程自身使用什么账户运行，是两个不同的安全问题。
-
-**服务对象的 DACL 控制“谁能管理服务”，服务进程的访问令牌则决定“服务以什么身份访问系统资源”。** 例如，某个服务可能以 `LocalSystem` 身份运行，但这并不意味着所有本地用户都可以启动、停止或修改它；反过来，用户拥有 `SERVICE_START` 权限，也不代表该用户因此获得服务进程的身份。
-
-| 服务访问权限 | 作用 | 安全意义 |
-| --- | --- | --- |
-| `SERVICE_QUERY_CONFIG` | 查询服务配置 | 可以读取服务的配置参数 |
-| `SERVICE_QUERY_STATUS` | 查询服务状态 | 可以查看服务是否运行 |
-| `SERVICE_START` | 启动服务 | 可以触发服务以其配置的身份运行 |
-| `SERVICE_STOP` | 停止服务 | 可能影响服务可用性 |
-| `SERVICE_CHANGE_CONFIG` | 修改服务配置 | 风险较高，可能允许更改服务所运行的可执行文件或其他关键配置 |
-| `WRITE_DAC` / `WRITE_OWNER` | 修改服务对象的 DACL 或所有者 | 可能改变后续谁能够管理该服务 |
-
-因此，审查服务权限时不能只看服务的运行状态或运行账户，还要检查服务对象的 DACL、服务二进制文件及其目录的写入权限，以及服务配置是否允许低权限用户影响高权限服务的执行。尤其是 `SERVICE_CHANGE_CONFIG`，如果低权限主体能够修改一个以高权限账户运行的服务配置，就可能影响该服务后续启动时执行的代码。
-
-服务控制管理器（SCM）本身也有独立的访问控制；连接 SCM、枚举服务和打开某个具体服务对象，是不同的访问操作。以下是 Windows 中一些常见的重要服务：
+服务控制管理器（SCM）与单个服务对象各有自己的[访问权限](https://learn.microsoft.com/en-us/windows/win32/services/service-security-and-access-rights)。能够连接 SCM 或查询服务状态，并不等于能启动、停止或重新配置该服务。对单个服务的操作，系统会按所请求的权限和该服务的安全描述符执行访问检查。以下是 Windows 中的几个常见服务：
 
 **RPC子系统（RPCSS）**    RPCSS服务管理RPC端点的注册，将注册信息暴露给本地客户端以及通过网络暴露。此服务对运行中的系统至关重要；实际上，如果此进程崩溃，将强制Windows重新启动。
 
@@ -3241,11 +3186,7 @@ Winlogon 负责协调交互式会话的登录过程，并主要通过 LogonUI �
 
 **Windows更新**    保持操作系统完全更新对Windows系统的安全至关重要。当Microsoft发布新的安全修复程序时，应尽快安装。为避免要求用户检查更新，此服务在后台运行，定期唤醒以检查互联网上的新补丁。
 
-**应用程序信息（Application Information，Appinfo）**    此服务参与 UAC 的进程提升流程，帮助启动需要更高权限或用户权利的应用程序。当程序请求的执行级别高于当前令牌所允许的级别时，普通的进程创建可能返回 `ERROR_ELEVATION_REQUIRED`；Shell 的提升流程随后会请求 Appinfo 协助创建提升后的进程，并根据 UAC 策略要求用户同意或输入管理员凭据。新进程使用相应的提升令牌运行。
-
-Appinfo 并不是在当前桌面上把用户“切换成管理员”，也不等于注销后改用另一个账户登录。对于启用了 Admin Approval Mode 的管理员账户，UAC 通常会为同一用户提供受限令牌和完整管理员令牌；对于标准用户，则可能需要提供另一个管理员账户的凭据。第 4 章将进一步解释令牌与 UAC 的关系。
-
-扩展阅读：[How User Account Control works](https://learn.microsoft.com/en-us/windows/security/identity-protection/user-account-control/how-user-account-control-works)、[UAC Architecture](https://learn.microsoft.com/en-us/windows-server/security/user-account-control/how-user-account-control-works)。
+**应用程序信息**    此服务提供在同一桌面上在管理员和非管理员用户之间切换的机制。此功能通常称为*用户账户控制（UAC）*。您可以使用shell API中的runas动词启动管理员进程。我们将在下一章中介绍UAC在底层的工作原理。
 
 我们可以使用各种工具查询由SCM控制的所有服务的状态。PowerShell内置了`Get-Service`命令；然而，本书使用的PowerShell模块提供了一个更全面的命令`Get-Win32Service`，该命令能够检查服务的配置安全性以及默认命令未公开的其他属性。代码清单 3-24展示了如何查询所有当前服务。
 
@@ -3265,8 +3206,6 @@ Appinfo            Running  8460
 *代码清单 3-24：使用Get-Win32Service显示所有服务*
 
 输出显示服务的名称、其状态（要么是“已停止”，要么是“正在运行”），以及如果服务正在运行，则显示服务进程的进程ID。如果您使用`Format-List`列出服务的属性，您还将能够看到其他信息，例如服务的完整描述。
-
-扩展阅读：[Service Security and Access Rights](https://learn.microsoft.com/en-us/windows/win32/services/service-security-and-access-rights)、[Access Rights for a Service](https://learn.microsoft.com/en-us/windows/win32/services/service-security-and-access-rights#access-rights-for-a-service)。
 
 ### 实际示例
 
@@ -3374,4 +3313,4 @@ PS> $key.Close()
 
 随后，我回到Win32 API的主题，详细说明了Win32 API（此处为CreateMutexEx）与底层系统调用（NtCreateMutant）之间的差异与相似之处。这一讨论应能让您更好地理解Win32 API如何与操作系统其余部分交互。我还介绍了DOS设备路径与系统调用所理解的原生路径之间的差异，这一主题对于理解用户模式应用程序如何与文件系统交互至关重要。
 
-最后，我讨论了与Win32进程和线程相关的几个主题，涵盖了直接创建进程或通过shell创建进程所用的API，并概述了知名的系统进程。在后续章节中，我们将更深入地重新探讨这些主题。在接下来的三章中，我们将聚焦于Windows如何通过SRM实现安全性。
+最后，本章区分了直接创建进程与通过 Shell 启动应用所使用的接口，也介绍了几个关键系统进程。下一卷转向 Windows 安全参考监视器：先看令牌如何表示调用者，再看安全描述符如何表示资源的访问规则，以及两者如何共同决定访问结果。

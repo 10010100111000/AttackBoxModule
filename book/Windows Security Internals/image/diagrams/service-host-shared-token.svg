@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="760" viewBox="0 0 1480 760" role="img" aria-labelledby="title desc">
+  <title id="title">共享 svchost 进程中的服务 SID 与 RequiredPrivileges</title>
+  <desc id="desc">服务 A 和服务 B 使用同一个账户并由同一个 svchost 进程托管。SCM 为共享进程构造一个进程令牌，包含该宿主组需要的服务 SID，并把各服务 RequiredPrivileges 的集合合并为并集；未配置列表的服务会按默认分配的全部特权参与并集。进程中的服务代码共享该进程令牌，因此服务 SID 不构成进程内部隔离。分离到不同进程后，才能分别使用不同进程令牌和权限集合。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#425466"/></marker>
+    <style>
+      text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#1f2937}
+      .title{font-size:24px;font-weight:700}
+      .head{font-size:19px;font-weight:700}
+      .name{font-size:17px;font-weight:650}
+      .body{font-size:15px;fill:#334155}
+      .small{font-size:13px;fill:#526174}
+      .line{fill:none;stroke:#425466;stroke-width:2;marker-end:url(#arrow)}
+      .dash{fill:none;stroke:#64748b;stroke-width:1.5;stroke-dasharray:7 6}
+      .panel{stroke:#64748b;stroke-width:1.4}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1478" height="758" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="34" y="42" class="title">共享服务宿主：一个进程令牌承载多个服务的安全上下文</text>
+  <path d="M34 60H1446" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <rect x="36" y="90" width="300" height="154" fill="#f1f5f9" class="panel"/>
+  <text x="58" y="123" class="head">服务 A 配置</text>
+  <text x="58" y="157" class="body">账户：LocalService</text>
+  <text x="58" y="184" class="body">服务 SID：S-1-5-80-A</text>
+  <text x="58" y="211" class="body">RequiredPrivileges：A、B</text>
+
+  <rect x="36" y="286" width="300" height="154" fill="#f1f5f9" class="panel"/>
+  <text x="58" y="319" class="head">服务 B 配置</text>
+  <text x="58" y="353" class="body">账户：LocalService</text>
+  <text x="58" y="380" class="body">服务 SID：S-1-5-80-B</text>
+  <text x="58" y="407" class="body">RequiredPrivileges：B、C</text>
+
+  <path d="M336 167H420V265H492" class="line"/>
+  <path d="M336 363H420V265" class="line"/>
+  <rect x="492" y="106" width="476" height="318" fill="#f8fafc" class="panel"/>
+  <text x="520" y="141" class="head">SCM 创建共享宿主进程</text>
+  <rect x="520" y="163" width="420" height="54" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text x="730" y="197" text-anchor="middle" class="name">svchost.exe（同一进程）</text>
+  <rect x="520" y="236" width="198" height="62" fill="#eaf2f8" stroke="#94a3b8"/>
+  <rect x="742" y="236" width="198" height="62" fill="#eaf2f8" stroke="#94a3b8"/>
+  <text x="619" y="262" text-anchor="middle" class="name">服务 A 代码</text>
+  <text x="619" y="284" text-anchor="middle" class="small">ServiceMain / 线程</text>
+  <text x="841" y="262" text-anchor="middle" class="name">服务 B 代码</text>
+  <text x="841" y="284" text-anchor="middle" class="small">ServiceMain / 线程</text>
+  <path d="M619 298V327H841V298" class="dash"/>
+  <text x="730" y="351" text-anchor="middle" class="body">共享同一个进程主令牌</text>
+  <text x="730" y="380" text-anchor="middle" class="small">除非线程显式模拟，否则不会自动获得各自独立的进程令牌</text>
+
+  <path d="M968 265H1024" class="line"/>
+  <rect x="1024" y="90" width="420" height="334" fill="#f0fdf4" class="panel"/>
+  <text x="1050" y="124" class="head">共享进程令牌</text>
+  <rect x="1050" y="148" width="368" height="52" fill="#ffffff" stroke="#86a98e"/>
+  <text x="1072" y="180" class="name">User SID：LocalService</text>
+  <rect x="1050" y="210" width="368" height="72" fill="#ffffff" stroke="#86a98e"/>
+  <text x="1072" y="238" class="name">Group SID</text>
+  <text x="1072" y="263" class="body">SERVICE (S-1-5-6) + Service A SID + Service B SID</text>
+  <rect x="1050" y="292" width="368" height="92" fill="#ffffff" stroke="#86a98e"/>
+  <text x="1072" y="320" class="name">Privileges（合并并集）</text>
+  <text x="1072" y="347" class="body">A + B + C</text>
+  <text x="1072" y="369" class="small">SeChangeNotifyPrivilege 不会被移除</text>
+
+  <rect x="36" y="478" width="1408" height="112" fill="#fff7ed" stroke="#d6a56d" stroke-width="1.4"/>
+  <text x="60" y="514" class="head">共享进程的安全后果</text>
+  <text x="60" y="545" class="body">• 服务 A 与 B 的代码都运行在同一个进程令牌下；该令牌中的两个服务 SID 都对宿主进程可见。</text>
+  <text x="60" y="572" class="body">• RequiredPrivileges 取并集；未配置列表的成员会把默认分配的全部特权也带入并集。</text>
+
+  <rect x="36" y="618" width="1408" height="104" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="60" y="653" class="head">需要真正的服务间进程隔离时</text>
+  <rect x="60" y="670" width="360" height="36" fill="#eaf2f8" stroke="#94a3b8"/>
+  <rect x="458" y="670" width="360" height="36" fill="#eaf2f8" stroke="#94a3b8"/>
+  <text x="240" y="694" text-anchor="middle" class="name">进程 A：令牌 A / SID A / 权限 A</text>
+  <text x="638" y="694" text-anchor="middle" class="name">进程 B：令牌 B / SID B / 权限 B</text>
+  <text x="862" y="694" class="small">分离宿主进程后，SCM 才能分别构造进程令牌与权限集合。</text>
+</svg>

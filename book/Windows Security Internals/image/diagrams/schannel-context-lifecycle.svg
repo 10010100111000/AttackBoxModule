@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="560" viewBox="0 0 1600 560" role="img" aria-labelledby="title desc">
+<title id="title">Schannel TLS 安全上下文的创建、失败清理与正常关闭</title>
+<desc id="desc">Schannel 使用 CredHandle 和 CtxtHandle 建立 TLS。SEC_I_CONTINUE_NEEDED 表示继续握手。致命错误或应用拒绝证书时，删除已创建的 CtxtHandle，并在所有上下文结束后释放 CredHandle。正常关闭先 ApplyControlToken(SCHANNEL_SHUTDOWN)，再调用 InitializeSecurityContext 或 AcceptSecurityContext 生成关闭输出，发送 close_notify，最后删除上下文。TLS 本身不创建 Windows Token；证书映射是独立的 LSA/S4U 路径。</desc>
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#536579"/></marker><style>
+text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#203247}.t{font-size:26px;font-weight:700}.s{font-size:14px;fill:#536579}.h{font-size:17px;font-weight:700}.b{font-size:14px;fill:#34495e}.n{font-size:12px;fill:#64748b}.w{fill:none;stroke:#536579;stroke-width:2;marker-end:url(#a)}.box{stroke:#aebfd0;stroke-width:1.3}.blue{fill:#eef5fb}.teal{fill:#edf7f4}.red{fill:#fff0ee;stroke:#d58c82}.green{fill:#eff7ed}.amber{fill:#fff6e8;stroke:#d2a34e}
+</style></defs>
+<rect width="1600" height="560" fill="#fff"/>
+<text class="t" x="42" y="48">Schannel：TLS 连接、SSPI 句柄与 Windows Token 分属不同生命周期</text>
+<text class="s" x="42" y="76">握手继续状态不触发清理；TCP 断开不等于 TLS 正常关闭。</text>
+<rect class="box blue" x="42" y="112" width="270" height="96" rx="8"/><text class="h" x="64" y="148">TLS Client</text><text class="b" x="64" y="178">CredHandle / CtxtHandle</text>
+<path class="w" d="M312 160H352"/>
+<rect class="box teal" x="352" y="112" width="310" height="96" rx="8"/><text class="h" x="374" y="148">Schannel Server</text><text class="b" x="374" y="178">AcceptSecurityContext</text>
+<path class="w" d="M662 160H702"/>
+<rect class="box blue" x="702" y="112" width="310" height="96" rx="8"/><text class="h" x="724" y="148">TLS 安全通道</text><text class="b" x="724" y="178">握手完成 / 加密记录</text>
+<path class="w" d="M1012 160H1052"/>
+<rect class="box teal" x="1052" y="112" width="506" height="96" rx="8"/><text class="h" x="1074" y="148">应用层身份路径（可选）</text><text class="b" x="1074" y="178">客户端证书验证 → 账户映射 → LSA / S4U Token</text>
+<path d="M42 252H1558" stroke="#d7e0e8" stroke-width="1.5"/>
+<rect class="box red" x="42" y="282" width="720" height="170" rx="8"/>
+<text class="h" x="64" y="318">失败清理</text>
+<rect x="64" y="344" width="190" height="62" rx="6" fill="#fff" stroke="#d58c82"/><text class="b" x="159" y="369" text-anchor="middle">致命 Alert /</text><text class="n" x="159" y="390" text-anchor="middle">应用拒绝证书</text>
+<path class="w" d="M254 375H296"/>
+<rect x="296" y="344" width="190" height="62" rx="6" fill="#fff" stroke="#d58c82"/><text class="b" x="391" y="369" text-anchor="middle">DeleteSecurityContext</text><text class="n" x="391" y="390" text-anchor="middle">释放该连接上下文</text>
+<path class="w" d="M486 375H528"/>
+<rect x="528" y="344" width="210" height="62" rx="6" fill="#fff" stroke="#d58c82"/><text class="b" x="633" y="369" text-anchor="middle">FreeCredentialsHandle</text><text class="n" x="633" y="390" text-anchor="middle">相关上下文全部结束后</text>
+<rect class="box green" x="802" y="282" width="756" height="170" rx="8"/>
+<text class="h" x="824" y="318">正常 TLS 关闭</text>
+<rect x="824" y="344" width="160" height="62" rx="6" fill="#fff" stroke="#9bb89a"/><text class="b" x="904" y="369" text-anchor="middle">ApplyControlToken</text><text class="n" x="904" y="390" text-anchor="middle">SCHANNEL_SHUTDOWN</text>
+<path class="w" d="M984 375H1010"/>
+<rect x="1010" y="344" width="160" height="62" rx="6" fill="#fff" stroke="#9bb89a"/><text class="b" x="1090" y="369" text-anchor="middle">ISC / ASC</text><text class="n" x="1090" y="390" text-anchor="middle">生成关闭输出</text>
+<path class="w" d="M1170 375H1196"/>
+<rect x="1196" y="344" width="145" height="62" rx="6" fill="#fff" stroke="#9bb89a"/><text class="b" x="1268" y="369" text-anchor="middle">发送</text><text class="n" x="1268" y="390" text-anchor="middle">close_notify</text>
+<path class="w" d="M1341 375H1367"/>
+<rect x="1367" y="344" width="165" height="62" rx="6" fill="#fff" stroke="#9bb89a"/><text class="b" x="1449" y="369" text-anchor="middle">Delete Context</text><text class="n" x="1449" y="390" text-anchor="middle">再释放 Cred</text>
+<text class="s" x="42" y="510">TLS 握手本身不创建 Windows 登录会话。若证书映射取得 Token，先 RevertSecurityContext，再 CloseHandle；删除 TLS CtxtHandle 不会代替这两步。</text>
+</svg>

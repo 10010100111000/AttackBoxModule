@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="570" viewBox="0 0 1440 570" role="img" aria-labelledby="title desc">
+  <title id="title">LogonUserW 与 LsaLogonUser 的选择边界</title>
+  <desc id="desc">左侧展示原生 LsaLogonUser：调用者提供身份验证包标识符和该包专用认证数据，LSA 将请求分派给指定身份验证包。右侧展示 Win32 LogonUserW：调用者提供登录提供程序，提供程序决定使用 Negotiate 或 NTLM 等路径，再由系统完成认证。两条路径最终都可建立登录会话并返回令牌，但 AuthenticationPackage 和 LogonProvider 不是同一个参数。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#536579"/></marker>
+    <style>
+      text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#203247}
+      .title{font-size:22px;font-weight:700}
+      .head{font-size:18px;font-weight:700}
+      .name{font-size:16px;font-weight:650}
+      .detail{font-size:14px;fill:#536579}
+      .small{font-size:13px;fill:#536579}
+      .wire{fill:none;stroke:#536579;stroke-width:1.8;stroke-linejoin:round;marker-end:url(#arrow)}
+      .box{stroke-width:1.5}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1438" height="568" fill="#fff" stroke="#dce3ea"/>
+  <text x="30" y="38" class="title">两种登录入口：指定身份验证包，还是指定登录提供程序？</text>
+  <path d="M30 54H1410" stroke="#dce5ed" stroke-width="1.5"/>
+  <rect x="28" y="76" width="674" height="370" rx="10" fill="#f7f9fc" stroke="#9aafc2"/>
+  <rect x="738" y="76" width="674" height="370" rx="10" fill="#f7f9fc" stroke="#9aafc2"/>
+  <text x="52" y="110" class="head">原生 LsaLogonUser</text>
+  <text x="762" y="110" class="head">Win32 LogonUserW</text>
+  <rect x="54" y="138" width="250" height="100" rx="8" fill="#eaf1f8" stroke="#8ba9c4" class="box"/>
+  <text x="179" y="169" text-anchor="middle" class="name">调用者</text>
+  <text x="179" y="194" text-anchor="middle" class="detail">LsaHandle / LogonType</text>
+  <text x="179" y="216" text-anchor="middle" class="detail">AuthenticationPackage ID</text>
+  <path d="M304 188H382" class="wire"/>
+  <rect x="382" y="138" width="260" height="100" rx="8" fill="#eef4fa" stroke="#8ba9c4" class="box"/>
+  <text x="512" y="169" text-anchor="middle" class="name">LSA 分派</text>
+  <text x="512" y="194" text-anchor="middle" class="detail">LsaLogonUser</text>
+  <text x="512" y="216" text-anchor="middle" class="small">不替调用者选择身份验证包</text>
+  <path d="M512 238V279" class="wire"/>
+  <rect x="382" y="279" width="260" height="92" rx="8" fill="#f3f7f2" stroke="#9ab9a4" class="box"/>
+  <text x="512" y="311" text-anchor="middle" class="name">指定的身份验证包</text>
+  <text x="512" y="338" text-anchor="middle" class="detail">MSV1_0 / Kerberos / 其他包</text>
+  <text x="179" y="300" text-anchor="middle" class="detail">输入结构由该包定义</text>
+  <text x="179" y="324" text-anchor="middle" class="small">例如 MSV1_0_INTERACTIVE_LOGON</text>
+  <path d="M304 317H382" class="wire"/>
+  <text x="52" y="410" class="small">AuthenticationPackage：明确指定包标识符</text>
+  <text x="762" y="410" class="small">dwLogonProvider：指定系统登录提供程序</text>
+  <rect x="764" y="138" width="250" height="100" rx="8" fill="#eaf1f8" stroke="#8ba9c4" class="box"/>
+  <text x="889" y="169" text-anchor="middle" class="name">调用者</text>
+  <text x="889" y="194" text-anchor="middle" class="detail">用户名 / 域 / 密码</text>
+  <text x="889" y="216" text-anchor="middle" class="detail">LogonType / LogonProvider</text>
+  <path d="M1014 188H1092" class="wire"/>
+  <rect x="1092" y="138" width="286" height="100" rx="8" fill="#fff4df" stroke="#d8bd85" class="box"/>
+  <text x="1235" y="169" text-anchor="middle" class="name">登录提供程序</text>
+  <text x="1235" y="194" text-anchor="middle" class="detail">DEFAULT / WINNT50 / WINNT40</text>
+  <text x="1235" y="216" text-anchor="middle" class="small">Negotiate / NTLM 路径</text>
+  <path d="M1235 238V279" class="wire"/>
+  <rect x="1092" y="279" width="286" height="92" rx="8" fill="#eef4fa" stroke="#8ba9c4" class="box"/>
+  <text x="1235" y="311" text-anchor="middle" class="name">系统认证路径</text>
+  <text x="1235" y="338" text-anchor="middle" class="detail">由提供程序与账户类型决定</text>
+  <text x="889" y="300" text-anchor="middle" class="detail">输入由 Win32 API 封装</text>
+  <text x="889" y="324" text-anchor="middle" class="small">返回本地计算机上的用户令牌</text>
+  <path d="M1014 317H1092" class="wire"/>
+  <rect x="28" y="466" width="1384" height="76" rx="8" fill="#f3f7f2" stroke="#9ab9a4"/>
+  <text x="52" y="494" class="name">共同结果</text>
+  <text x="52" y="520" class="detail">身份验证成功后，系统建立或关联登录会话，并向调用者返回用户令牌。AuthenticationPackage 是 LsaLogonUser 的包标识符；LogonProvider 是 LogonUserW 的提供程序选择，二者不可互换。</text>
+</svg>

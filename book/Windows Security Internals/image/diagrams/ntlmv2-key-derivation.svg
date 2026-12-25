@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1040" viewBox="0 0 1800 1040" role="img" aria-labelledby="title desc">
+  <title id="title">NTLMv2 key derivation and message protection</title>
+  <desc id="desc">Password and account name derive ResponseKeyNT. The server challenge and NTLMv2 blob derive NTProofStr. ResponseKeyNT and NTProofStr derive SessionBaseKey, which is also KeyExchangeKey for NTLMv2. When Key Exchange and signing or sealing are negotiated, a random ExportedSessionKey is encrypted with RC4 under KeyExchangeKey; otherwise ExportedSessionKey equals KeyExchangeKey. The exported key derives handshake MIC and directional signing and sealing keys.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#49627D"/></marker>
+    <style>
+      .bg{fill:#F5F8FC}.title{font:700 34px 'Microsoft YaHei',sans-serif;fill:#172B45}.sub{font:500 17px 'Microsoft YaHei',sans-serif;fill:#50647C}
+      .head{font:700 20px 'Microsoft YaHei',sans-serif;fill:#17324D}.body{font:500 16px 'Microsoft YaHei',sans-serif;fill:#30465E}.small{font:500 14px 'Microsoft YaHei',sans-serif;fill:#52677E}
+      .box{fill:#FFFFFF;stroke:#9FB2C7;stroke-width:2}.blue{fill:#EAF3FF;stroke:#6E9ACB;stroke-width:2}.teal{fill:#E8F6F3;stroke:#6BA99C;stroke-width:2}.amber{fill:#FFF4DF;stroke:#D2A34E;stroke-width:2}.green{fill:#EAF6EA;stroke:#78A978;stroke-width:2}.purple{fill:#F1EDFF;stroke:#9788C7;stroke-width:2}
+      .arrow{fill:none;stroke:#49627D;stroke-width:3;marker-end:url(#arrow)}.dash{fill:none;stroke:#8396AA;stroke-width:2;stroke-dasharray:8 7}
+    </style>
+  </defs>
+  <rect class="bg" width="1800" height="1040"/>
+  <text class="title" x="55" y="58">NTLMv2：从密码派生到消息保护密钥</text>
+  <text class="sub" x="55" y="92">ResponseKeyNT、SessionBaseKey、KeyExchangeKey 与 ExportedSessionKey 处在不同阶段，不能互换。</text>
+
+  <text class="head" x="55" y="145">1. 账户凭据派生响应密钥</text>
+  <rect class="blue" x="50" y="175" width="300" height="130" rx="10"/>
+  <text class="head" x="75" y="215">Password</text>
+  <text class="body" x="75" y="255">UNICODE(password)</text>
+  <text class="small" x="75" y="285">本身不进入网络消息</text>
+  <rect class="teal" x="410" y="175" width="300" height="130" rx="10"/>
+  <text class="head" x="435" y="215">NT hash</text>
+  <text class="body" x="435" y="255">MD4(UNICODE(password))</text>
+  <text class="small" x="435" y="285">NT OWF</text>
+  <rect class="box" x="770" y="175" width="300" height="130" rx="10"/>
+  <text class="head" x="795" y="215">账户标识</text>
+  <text class="body" x="795" y="255">UPPER(User) + Domain</text>
+  <text class="small" x="795" y="285">Unicode 编码</text>
+  <rect class="green" x="1130" y="175" width="400" height="130" rx="10"/>
+  <text class="head" x="1155" y="215">ResponseKeyNT = NTOWFv2</text>
+  <text class="body" x="1155" y="255">HMAC-MD5(NT hash, User + Domain)</text>
+  <text class="small" x="1155" y="285">响应计算的密钥材料</text>
+  <path class="arrow" d="M350 240 H410"/>
+  <path class="arrow" d="M710 240 H770"/>
+  <path class="arrow" d="M1070 240 H1130"/>
+
+  <text class="head" x="55" y="375">2. 质询响应与 SessionBaseKey</text>
+  <rect class="amber" x="50" y="405" width="360" height="135" rx="10"/>
+  <text class="head" x="75" y="445">ServerChallenge</text>
+  <text class="body" x="75" y="485">8 字节随机质询</text>
+  <text class="small" x="75" y="515">CHALLENGE_MESSAGE</text>
+  <rect class="blue" x="460" y="405" width="430" height="135" rx="10"/>
+  <text class="head" x="485" y="445">NTLMv2_Blob</text>
+  <text class="body" x="485" y="485">版本 · 时间戳 · ClientChallenge</text>
+  <text class="small" x="485" y="515">以及服务器提供的 TargetInfo</text>
+  <rect class="teal" x="950" y="405" width="350" height="135" rx="10"/>
+  <text class="head" x="975" y="445">NTProofStr</text>
+  <text class="body" x="975" y="485">HMAC-MD5(ResponseKeyNT,</text>
+  <text class="body" x="975" y="512">ServerChallenge || Blob)</text>
+  <rect class="purple" x="1370" y="405" width="380" height="135" rx="10"/>
+  <text class="head" x="1395" y="445">SessionBaseKey</text>
+  <text class="body" x="1395" y="485">HMAC-MD5(ResponseKeyNT,</text>
+  <text class="body" x="1395" y="512">NTProofStr)</text>
+  <path class="arrow" d="M410 470 H460"/>
+  <path class="arrow" d="M890 470 H950"/>
+  <path class="arrow" d="M1300 470 H1370"/>
+  <path class="dash" d="M1330 305 V360 H1125 V405"/>
+  <text class="small" x="1155" y="350">ResponseKeyNT</text>
+  <path class="dash" d="M1330 305 V570 H1560 V540"/>
+  <text class="small" x="1400" y="565">ResponseKeyNT 参与派生</text>
+
+  <text class="head" x="55" y="625">3. KeyExchangeKey 与 ExportedSessionKey</text>
+  <rect class="blue" x="50" y="655" width="350" height="130" rx="10"/>
+  <text class="head" x="75" y="695">KeyExchangeKey</text>
+  <text class="body" x="75" y="735">NTLMv2 = SessionBaseKey</text>
+  <text class="small" x="75" y="765">NTLMv1 的 KXKEY 规则不同</text>
+  <polygon points="650,645 800,720 650,795 500,720" fill="#FFF4DF" stroke="#D2A34E" stroke-width="2"/>
+  <text class="head" x="650" y="712" text-anchor="middle">KEY_EXCH</text>
+  <text class="small" x="650" y="740" text-anchor="middle">且 SIGN / SEAL?</text>
+  <rect class="amber" x="900" y="635" width="330" height="105" rx="10"/>
+  <text class="head" x="925" y="675">随机 ExportedSessionKey</text>
+  <text class="small" x="925" y="710">16 字节 NONCE</text>
+  <rect class="purple" x="900" y="775" width="330" height="105" rx="10"/>
+  <text class="head" x="925" y="815">EncryptedRandomSessionKey</text>
+  <text class="small" x="925" y="850">RC4(KXKEY, ExportedSessionKey)</text>
+  <rect class="green" x="1370" y="675" width="380" height="150" rx="10"/>
+  <text class="head" x="1395" y="715">ExportedSessionKey</text>
+  <text class="body" x="1395" y="755">最终会话密钥</text>
+  <text class="small" x="1395" y="790">无 KEY_EXCH 时 = KXKEY</text>
+  <path class="arrow" d="M1560 540 V610 H225 V655"/>
+  <path class="arrow" d="M400 720 H500"/>
+  <path class="arrow" d="M800 720 H900"/>
+  <text class="small" x="820" y="703">是</text>
+  <path class="arrow" d="M650 795 V850 H1370 V825"/>
+  <text class="small" x="680" y="838">否：直接使用 KXKEY</text>
+  <path class="arrow" d="M1065 740 V775"/>
+  <path class="arrow" d="M1230 827 H1370"/>
+  <text class="small" x="1240" y="808">服务器解密</text>
+
+  <text class="head" x="55" y="935">4. 从 ExportedSessionKey 派生不同用途的密钥</text>
+  <rect class="purple" x="50" y="960" width="350" height="65" rx="8"/>
+  <text class="head" x="75" y="1002">MIC：认证握手（若适用）</text>
+  <rect class="blue" x="460" y="960" width="400" height="65" rx="8"/>
+  <text class="head" x="485" y="1002">Client / Server SigningKey</text>
+  <rect class="teal" x="920" y="960" width="400" height="65" rx="8"/>
+  <text class="head" x="945" y="1002">Client / Server SealingKey</text>
+  <rect class="green" x="1380" y="960" width="370" height="65" rx="8"/>
+  <text class="head" x="1405" y="1002">每条消息：签名 / 密封</text>
+  <path class="arrow" d="M1560 825 V910 H225 V960"/>
+  <path class="arrow" d="M1560 825 V910 H660 V960"/>
+  <path class="arrow" d="M1560 825 V910 H1120 V960"/>
+  <path class="arrow" d="M860 992 H1380"/>
+  <path class="arrow" d="M1320 992 H1380"/>
+</svg>

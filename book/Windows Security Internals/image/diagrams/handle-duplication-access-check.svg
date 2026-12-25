@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="500" viewBox="0 0 1480 500" role="img" aria-labelledby="title desc">
+<title id="title">句柄复制时的访问检查</title>
+<desc id="desc">请求访问掩码是源句柄已授予掩码的子集时直接复制；请求新增权限时，若句柄设置禁止权限升级标志则拒绝，否则按对象安全描述符执行完整访问检查。</desc>
+<defs>
+  <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#52667a"/></marker>
+</defs>
+<rect width="1480" height="500" rx="18" fill="#ffffff"/>
+<g font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',Arial,sans-serif" fill="#182b3d">
+  <text x="34" y="42" font-size="25" font-weight="700">句柄复制：是否需要重新执行访问检查？</text>
+  <path d="M34 58H1446" stroke="#dce5ed" stroke-width="1.5"/>
+  <rect x="34" y="196" width="230" height="86" rx="12" fill="#e8f0f8" stroke="#557ca5" stroke-width="2"/>
+  <text x="149" y="229" text-anchor="middle" font-size="19" font-weight="700">源句柄</text>
+  <text x="149" y="256" text-anchor="middle" font-size="16">已授予访问掩码 A</text>
+  <path d="M264 239H312" stroke="#52667a" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <rect x="322" y="196" width="245" height="86" rx="12" fill="#e8f0f8" stroke="#557ca5" stroke-width="2"/>
+  <text x="444" y="229" text-anchor="middle" font-size="19" font-weight="700">请求新句柄</text>
+  <text x="444" y="256" text-anchor="middle" font-size="16">期望访问掩码 B</text>
+  <path d="M567 239H612" stroke="#52667a" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <path d="M690 160L770 239L690 318L610 239Z" fill="#fff3dc" stroke="#a97730" stroke-width="2"/>
+  <text x="690" y="229" text-anchor="middle" font-size="18" font-weight="700">B 是否为</text>
+  <text x="690" y="254" text-anchor="middle" font-size="18" font-weight="700">A 的子集？</text>
+  <path d="M690 160V112H840" fill="none" stroke="#52667a" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <text x="725" y="100" font-size="16" font-weight="700" fill="#52667a">是 · 相同或缩减权限</text>
+  <rect x="850" y="72" width="300" height="80" rx="12" fill="#e5f2ec" stroke="#398267" stroke-width="2"/>
+  <text x="1000" y="105" text-anchor="middle" font-size="19" font-weight="700">直接复制句柄</text>
+  <text x="1000" y="130" text-anchor="middle" font-size="16">无需重新执行 DACL 检查</text>
+  <path d="M770 239H805V358H840" fill="none" stroke="#52667a" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <text x="790" y="333" font-size="16" font-weight="700" fill="#52667a">否 · 请求新增权限</text>
+  <path d="M1000 358H1035" stroke="#52667a" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <path d="M1115 305L1190 358L1115 411L1040 358Z" fill="#fff3dc" stroke="#a97730" stroke-width="2"/>
+  <text x="1115" y="352" text-anchor="middle" font-size="17" font-weight="700">是否设置</text>
+  <text x="1115" y="374" text-anchor="middle" font-size="15">OBJ_NO_RIGHTS_UPGRADE？</text>
+  <path d="M1115 305V235H1230" fill="none" stroke="#52667a" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="1140" y="222" font-size="15" font-weight="700" fill="#52667a">是</text>
+  <rect x="1240" y="195" width="190" height="78" rx="12" fill="#fbe9e8" stroke="#b85c55" stroke-width="2"/>
+  <text x="1335" y="228" text-anchor="middle" font-size="19" font-weight="700">拒绝升级</text>
+  <text x="1335" y="252" text-anchor="middle" font-size="15">不进入 DACL 检查</text>
+  <path d="M1190 358H1220V405H1240" fill="none" stroke="#52667a" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="1200" y="390" font-size="15" font-weight="700" fill="#52667a">否</text>
+  <rect x="1240" y="365" width="190" height="78" rx="12" fill="#e8f0f8" stroke="#557ca5" stroke-width="2"/>
+  <text x="1335" y="397" text-anchor="middle" font-size="18" font-weight="700">完整访问检查</text>
+  <text x="1335" y="421" text-anchor="middle" font-size="14">对象 SD + 主体上下文</text>
+  <text x="34" y="474" font-size="15" fill="#52667a">主体上下文通常关联目标进程；线程模拟状态也可能参与具体检查。完整检查通过后才可创建带新增权限的句柄。</text>
+</g>
+</svg>
