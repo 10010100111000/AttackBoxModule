@@ -100,7 +100,7 @@ try:
     child.expect(prompt, timeout=12)
     pane_command = child.before
     require(
-        re.search(r"\\b(bash|sh)\\b", pane_command) is not None,
+        re.search(r"\b(bash|sh)\b", pane_command) is not None,
         f"nano did not suspend to the shell; pane command output={pane_command[-500:]!r}"
     )
     child.sendline(
