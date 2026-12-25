@@ -18,7 +18,7 @@
 | `packages.txt` | 平台适配、Chromium、HTB 外观与已确认的教学工具，APT 安装其依赖 |
 | `remove-packages.txt` | 明确卸载的软件；APT 模拟结果出现清单之外的级联删除时停止构建 |
 
-`install-packages.sh` 安装软件、更新系统并执行移除策略。软件卸载使用 APT，移除范围由清单控制；实际版本与安装大小记录在 `packages.tsv`，三份策略清单一同保存在金盘的 `/usr/share/attackbox/`。
+`install-packages.sh` 安装软件、切换到 `parrot.sources` 后刷新索引并执行 `full-upgrade`，再按移除策略卸载软件。软件卸载使用 APT，移除范围由清单控制；实际版本与安装大小记录在 `packages.tsv`，三份策略清单一同保存在金盘的 `/usr/share/attackbox/`。
 
 远程桌面采用无音频 VNC 配置，移除音频服务、音量控制器、英文语音识别模型、电池管理、离线桌面用户手册和额外 MATE 壁纸集。HTB／Parrot 外观、常用桌面操作、命令行手册和已确认的教学工具保留。
 
@@ -28,7 +28,7 @@
 
 默认应用由 `desktop_defaults.py` 统一配置：网页使用 Chromium，目录使用 Caja，文本使用 Geany，图片使用 EOM，压缩包使用 Engrampa。截图、文件搜索、计算器、通知和 SMB／SFTP 浏览由完整桌面提供；中文字体、主题引擎和浏览器相关配置由平台适配清单提供。
 
-教学工具按管理员确认的清单安装：Burp、Wireshark、Geany、FreeRDP；ffuf、Gobuster、dirsearch、wfuzz、dirb、sqlmap、WPScan、Nikto；Nmap、Masscan、协议客户端与抓包工具；Metasploit、Impacket、NetExec、evil-winrm、SMB 枚举、Windows/PowerShell 载荷；Chisel、Proxychains、Redis/MySQL/PostgreSQL 客户端；密码分析工具与完整字典库。Python、C/C++、Java、Node/npm 和 Go 编译环境保留。
+教学工具按管理员确认的清单安装：Burp、Wireshark、Geany、FreeRDP；ffuf、Gobuster、dirsearch、wfuzz、dirb、sqlmap、WPScan、Nikto；Nmap、Masscan、协议客户端与抓包工具；Metasploit、Impacket、NetExec、evil-winrm、SMB 枚举（同时保留旧版 `enum4linux` 与 `enum4linux-ng`）、Windows/PowerShell 载荷；Chisel、Proxychains、Redis/MySQL/PostgreSQL 客户端；密码分析工具与完整字典库。`impacket_wrappers.py` 为 `/usr/bin/impacket-*` 在 `/usr/local/bin` 生成 `.py` 包装脚本及不与系统命令冲突的裸名包装脚本（避免 `ping`、`smbclient` 等被覆盖）。Python、C/C++、Java、Node/npm 和 Go 编译环境保留。
 
 MATE 保留窗口管理、面板、终端和文件管理器，关闭合成、动画及会话自动恢复。本地图片显示缩略图，终端保留 10,000 行滚动记录，`Ctrl+Alt+T` 打开终端。运行设置由 `mate-defaults.ini` 维护，并对照已安装的 GSettings schema 校验路径、键名及值。TigerVNC 服务端和剪贴板工具用于平台 GUI；`vncconfig` 菜单入口隐藏，后台同步功能保留。
 
@@ -36,17 +36,17 @@ MATE 保留窗口管理、面板、终端和文件管理器，关闭合成、动
 
 构建时生成并验证 `en_US.UTF-8`、`zh_CN.UTF-8`，默认使用英文界面。用户模板继承发行版的 `/etc/skel`，`desktop_defaults.py` 配置默认应用、桌面入口和标准目录，目录语言标记固定为 `en_US`。桌面主题来自系统 dconf，个人设置保存在各自的用户目录。
 
-`chromium-policy.json` 管理浏览器后台行为和扩展安装，默认安装 FoxyProxy、Wappalyzer、Cookie-Editor。浏览器以 `box` 用户运行，保持自身安全沙箱。可以通过 `chrome://policy` 检查策略，首次启动需要联网获取扩展。
+`chromium-policy.json` 管理浏览器后台行为、扩展安装和工具栏固定（默认固定 FoxyProxy），默认安装 FoxyProxy、Wappalyzer、Cookie-Editor。构建阶段由 `browser_seed.py` 将 Burp CA 写入托管策略的 `CACertificates`（支持所有 Profile 与无痕窗口即开即信），并在 `chrome.storage.local` 预置可自由切换/编辑的 FoxyProxy `Burp`（`127.0.0.1:8080`，默认关闭以免影响正常联网，开启时通过 `<-loopback>` 拦截本地地址）。浏览器以 `box` 用户运行，保持自身安全沙箱。可以通过 `chrome://policy` 检查策略，首次启动需要联网获取扩展。
 
 Worker 桌面通过切换用户启动，没有 PAM 登录来解锁系统密钥环。`chromium-flags.sh` 通过 Debian 浏览器的 `/etc/chromium.d/attackbox` 入口统一选择 `basic` 本地凭据存储，浏览器状态随学员的沙箱快照保存与释放；该存储不使用系统密钥环加密。保存密码功能由托管策略关闭。
 
-`bin/burpsuite` 和对应桌面入口启动已安装的 Burp，并关闭其自动更新提醒。Burp 在学员打开时启动。使用外部浏览器抓包时，代理地址为 `127.0.0.1:8080`；构建阶段以 `box` 身份启动 Burp，按仓库所有者授权接受 Community 条款，由 Burp 生成 CA，并保存其真实 CA 配置和条款状态。每个金盘版本的实例共用该版本 CA，浏览器 NSS 信任库预先导入对应证书；该 CA 用于金盘内的实验浏览器。构建机器标识和窗口状态不进入用户模板。
+`bin/burpsuite` 和对应桌面入口启动已安装的 Burp（显式传入 `-Duser.home` 与 `-Djava.util.prefs.userRoot` 以确保与构建初始化使用同一份配置），并关闭其自动更新提醒。Burp 在学员打开时启动。使用浏览器抓包时，代理地址为 `127.0.0.1:8080`；构建阶段以 `box` 身份启动 Burp，按仓库所有者授权接受 Community 条款，由 Burp 生成 CA，并保存其真实 CA 配置和条款状态。每个金盘版本的实例共用该版本 CA，同时写入 Chromium `CACertificates` 托管策略、双份 NSS 信任库（`~/.local/share/pki/nssdb` 与 `~/.pki/nssdb`）及系统 CA 信任库（`update-ca-certificates`）；该 CA 用于金盘内的实验浏览器与 CLI 工具。构建机器标识和窗口状态不进入用户模板。
 
 `burp-user-config.json` 将启动时拦截设为关闭，并关闭匿名反馈；学员可在 Burp 中开启拦截。CA 初始化和验证代码在 `burp_ca.py`，不会安装为学员的常驻服务。
 
 `install-packages.sh` 负责软件安装与移除，`configure.sh` 负责账号、sudo、语言和桌面默认配置；`build.sh` 负责基础系统引导、隔离挂载、清理和锁定子卷。账号由系统工具维护，`box` 固定为 `1001:1013`。金盘内的 machine-id 为空；平台接入时需要在每个实例初始化阶段生成独立标识。
 
-`cleanup.py` 在根文件系统卸载后清理构建临时文件、APT 下载与索引、日志、用户缓存、回收站、历史记录和旧会话，并移除其他桌面及未安装 Neovim 的残留配置。Burp CA、NSS 证书库、字体／图标缓存、GSettings schema 和 dpkg 数据库保留。`cleanup-report.json` 记录实际移除包的原安装大小及清掉的文件内容大小；压缩产物体积以 Release 分卷为准。
+`cleanup.py` 在根文件系统卸载后清理构建临时文件、APT 下载与索引、日志、用户缓存、回收站、历史记录和旧会话，并移除其他桌面及未安装 Neovim 的残留配置。Burp CA、双份 NSS 证书库、FoxyProxy 本地预置存储、字体／图标缓存、GSettings schema 和 dpkg 数据库保留。`cleanup-report.json` 记录实际移除包的原安装大小及清掉的文件内容大小；压缩产物体积以 Release 分卷为准。
 
 ## GitHub Actions
 

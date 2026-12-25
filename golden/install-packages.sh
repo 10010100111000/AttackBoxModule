@@ -19,6 +19,7 @@ apt-get install -y --no-install-recommends -o Acquire::Retries=3 "${packages[@]}
 apt-get install -y --install-recommends -o Acquire::Retries=3 "${desktop_packages[@]}"
 test -s /etc/apt/sources.list.d/parrot.sources
 rm /etc/apt/sources.list
+apt-get update -o Acquire::Retries=3 -o APT::Update::Error-Mode=any
 apt-get full-upgrade -y --no-install-recommends -o Acquire::Retries=3
 : > "$PAYLOAD/removed-packages.tsv"
 for package in "${removed_packages[@]}"; do

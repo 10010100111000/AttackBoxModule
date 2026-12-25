@@ -98,6 +98,7 @@ netexec
 evil-winrm
 smbclient
 smbmap
+enum4linux
 enum4linux-ng
 mimikatz
 windows-binaries

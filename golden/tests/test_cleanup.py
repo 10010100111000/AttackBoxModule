@@ -30,6 +30,8 @@ class CleanupTests(unittest.TestCase):
                      'etc/skel/.local/share/nvim/plugin/data', 'root/.bash_history']
         retained = ['home/box/.java/.userPrefs/burp/prefs.xml',
                     'home/box/.local/share/pki/nssdb/cert9.db',
+                    'home/box/.pki/nssdb/cert9.db',
+                    'home/box/.config/chromium/Default/Local Extension Settings/gcknhkkoolaabfmlnjonogaaifnjlfnp/000003.log',
                     'home/box/.config/autostart/mate-power-manager.desktop',
                     'home/box/.config/gtk-3.0/settings.ini', 'etc/dconf/db/local',
                     'var/cache/fontconfig/fonts.cache', 'usr/share/man/man1/nmap.1',

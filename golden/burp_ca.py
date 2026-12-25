@@ -1,4 +1,5 @@
 """Initialize a shared lab CA using Burp itself and verify browser trust."""
+import base64
 from contextlib import contextmanager
 import hashlib
 import http.client
@@ -10,18 +11,22 @@ import signal
 import shutil
 import socket
 import ssl
+import struct
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
 JAR = Path('/usr/share/burpsuite/burpsuite_community.jar')
 USER_CONFIG = Path('/usr/share/attackbox/burp-user-config.json')
 PUBLIC_CA = Path('/usr/share/attackbox/burp-ca.der')
+POLICY_PATH = Path('/etc/chromium/policies/managed/attackbox.json')
 HOME_CA = Path('.local/share/attackbox/burp-ca.der')
+FOXYPROXY_EXTENSION_ID = 'gcknhkkoolaabfmlnjonogaaifnjlfnp'
 PAGE_TITLE = 'AttackBox Chromium OK'
 
 
@@ -163,8 +168,138 @@ def trusted_ca_context(certificate):
     return context
 
 
+def _ws_send_frame(connection, opcode, payload):
+    mask = os.urandom(4)
+    header = bytearray([0x80 | opcode])
+    length = len(payload)
+    if length < 126:
+        header.append(0x80 | length)
+    elif length < 65536:
+        header.append(0x80 | 126)
+        header.extend(struct.pack('>H', length))
+    else:
+        header.append(0x80 | 127)
+        header.extend(struct.pack('>Q', length))
+    masked = bytes(byte ^ mask[index % 4] for index, byte in enumerate(payload))
+    connection.sendall(bytes(header) + mask + masked)
+
+
+def cdp_evaluate(ws_url, expression, timeout=15):
+    """Run a JS expression (awaiting promises) on a CDP target via stdlib RFC6455 WebSocket."""
+    parsed = urllib.parse.urlparse(ws_url)
+    if parsed.scheme != 'ws':
+        raise ValueError(f'Unsupported CDP WebSocket scheme: {parsed.scheme}')
+    host = parsed.hostname
+    port = parsed.port or 80
+    path = parsed.path + (f'?{parsed.query}' if parsed.query else '')
+    key = base64.b64encode(os.urandom(16)).decode('ascii')
+    expected_accept = base64.b64encode(
+        hashlib.sha1((key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').encode('ascii')).digest()
+    ).decode('ascii')
+
+    with socket.create_connection((host, port), timeout=timeout) as connection:
+        connection.settimeout(timeout)
+        handshake = (
+            f'GET {path} HTTP/1.1\r\n'
+            f'Host: {host}:{port}\r\n'
+            'Upgrade: websocket\r\n'
+            'Connection: Upgrade\r\n'
+            f'Sec-WebSocket-Key: {key}\r\n'
+            'Sec-WebSocket-Version: 13\r\n\r\n'
+        ).encode('ascii')
+        connection.sendall(handshake)
+
+        buffer = bytearray()
+        while b'\r\n\r\n' not in buffer:
+            chunk = connection.recv(4096)
+            if not chunk:
+                raise RuntimeError('CDP WebSocket handshake closed unexpectedly')
+            buffer.extend(chunk)
+        header_end = buffer.index(b'\r\n\r\n') + 4
+        raw_headers = bytes(buffer[:header_end]).decode('latin-1')
+        del buffer[:header_end]
+
+        lines = raw_headers.split('\r\n')
+        if ' 101 ' not in lines[0]:
+            raise RuntimeError(f'CDP WebSocket upgrade failed: {lines[0]}')
+        headers = {}
+        for line in lines[1:]:
+            if ':' in line:
+                name, value = line.split(':', 1)
+                headers[name.strip().lower()] = value.strip()
+        if headers.get('sec-websocket-accept') != expected_accept:
+            raise RuntimeError('CDP WebSocket accept header mismatch')
+
+        def read_exact(count):
+            while len(buffer) < count:
+                chunk = connection.recv(max(4096, count - len(buffer)))
+                if not chunk:
+                    raise RuntimeError('CDP WebSocket closed before frame completed')
+                buffer.extend(chunk)
+            data = bytes(buffer[:count])
+            del buffer[:count]
+            return data
+
+        request_id = 1
+        message = json.dumps({
+            'id': request_id,
+            'method': 'Runtime.evaluate',
+            'params': {
+                'expression': expression,
+                'awaitPromise': True,
+                'returnByValue': True,
+            },
+        }).encode('utf-8')
+        _ws_send_frame(connection, 0x01, message)
+
+        fragments = bytearray()
+        while True:
+            b0, b1 = read_exact(2)
+            fin = bool(b0 & 0x80)
+            opcode = b0 & 0x0F
+            masked = bool(b1 & 0x80)
+            length = b1 & 0x7F
+            if length == 126:
+                (length,) = struct.unpack('>H', read_exact(2))
+            elif length == 127:
+                (length,) = struct.unpack('>Q', read_exact(8))
+            mask_key = read_exact(4) if masked else None
+            payload = read_exact(length)
+            if mask_key:
+                payload = bytes(byte ^ mask_key[index % 4] for index, byte in enumerate(payload))
+
+            if opcode == 0x09:  # ping
+                _ws_send_frame(connection, 0x0A, payload)
+                continue
+            if opcode == 0x08:  # close
+                raise RuntimeError('CDP WebSocket closed before evaluation returned')
+            if opcode == 0x0A:  # pong
+                continue
+            if opcode in (0x01, 0x00):
+                fragments.extend(payload)
+                if not fin:
+                    continue
+                response = json.loads(fragments.decode('utf-8'))
+                fragments.clear()
+                if response.get('id') != request_id:
+                    continue
+                if 'error' in response:
+                    raise RuntimeError(f"CDP error: {response['error']}")
+                result = response.get('result', {})
+                if 'exceptionDetails' in result:
+                    raise RuntimeError(f"CDP JS exception: {result['exceptionDetails']}")
+                return result.get('result', {}).get('value')
+
+
 def verify_browser(home):
     expected = PUBLIC_CA.read_bytes()
+    policy = json.loads(POLICY_PATH.read_text(encoding='utf-8'))
+    if policy.get('CACertificates') != [base64.b64encode(expected).decode('ascii')]:
+        raise RuntimeError('Chromium CACertificates policy does not match golden Burp CA')
+    foxy_settings = policy.get('ExtensionSettings', {}).get(FOXYPROXY_EXTENSION_ID, {})
+    if foxy_settings.get('toolbar_pin') != 'default_pinned':
+        raise RuntimeError('FoxyProxy is not pinned to the Chromium toolbar by policy')
+
     with proxy(home) as certificate, https_fixture() as port:
         if certificate != expected:
             raise RuntimeError('Restarted Burp is not using the golden shared CA')
@@ -179,45 +314,144 @@ def verify_browser(home):
                 raise RuntimeError('HTTPS response through Burp did not match the fixture')
         finally:
             connection.close()
+        # Verify OS trust store via curl without -k.
+        curl_result = subprocess.run(
+            ['curl', '--fail', '--silent', '--show-error', '--proxy', 'http://127.0.0.1:8080',
+             f'https://localhost:{port}/'],
+            check=True, capture_output=True, text=True, timeout=15,
+        )
+        if PAGE_TITLE not in curl_result.stdout:
+            raise RuntimeError('curl HTTPS response through Burp did not match the fixture')
+
         with open('/var/log/attackbox-check/chromium.log', 'wb') as log:
             browser = subprocess.Popen([
                 'chromium', '--no-first-run', '--no-default-browser-check',
                 '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0',
-                '--user-data-dir=/tmp/chromium-check', '--proxy-server=http://127.0.0.1:8080',
-                '--proxy-bypass-list=<-loopback>', f'https://localhost:{port}/'],
+                'about:blank'],
                 stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
             try:
-                wait_browser(browser)
+                wait_browser(browser, home, port)
             finally:
                 stop(browser)
-    print('Burp restart, TLS interception, Chromium CA trust and extensions passed')
+    print('Burp restart, system CA, Chromium CA trust, extensions and FoxyProxy toggle passed')
 
 
-def wait_browser(browser):
-    policy = json.loads(Path('/etc/chromium/policies/managed/attackbox.json').read_text())
+def _cdp_open(client, debug_port, url):
+    request = urllib.request.Request(f'http://127.0.0.1:{debug_port}/json/new?{url}', method='PUT')
+    with client.open(request, timeout=5) as response:
+        return json.load(response)
+
+
+def wait_browser(browser, home, port):
+    policy = json.loads(POLICY_PATH.read_text(encoding='utf-8'))
     extensions = [item.split(';')[0] for item in policy['ExtensionInstallForcelist']]
-    profile = Path('/tmp/chromium-check')
+    profile = home / '.config/chromium'
     client = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     deadline = time.monotonic() + 120
     last_error = ''
-    observed_pages = []
+    debug_port = None
     while time.monotonic() < deadline:
         if browser.poll() is not None:
             raise RuntimeError('Chromium exited before acceptance completed')
         try:
-            port = int((profile / 'DevToolsActivePort').read_text().splitlines()[0])
-            with client.open(f'http://127.0.0.1:{port}/json/list', timeout=2) as response:
-                pages = json.load(response)
-            observed_pages = [{key: page.get(key) for key in ('type', 'title', 'url')} for page in pages]
-            if not any(page.get('title') == PAGE_TITLE for page in pages):
-                raise RuntimeError('Chromium did not load the intercepted HTTPS page')
+            debug_port = int((profile / 'DevToolsActivePort').read_text().splitlines()[0])
+            with client.open(f'http://127.0.0.1:{debug_port}/json/list', timeout=2) as response:
+                json.load(response)
             if not all(any((profile / 'Default/Extensions' / item).glob('*/manifest.json'))
                        for item in extensions):
                 raise RuntimeError('Required Chromium extensions are not installed')
-            return
+            break
         except (OSError, ValueError, RuntimeError) as error:
             last_error = str(error)
             time.sleep(0.25)
+    else:
+        raise RuntimeError(f'Chromium extensions timed out: {last_error}')
+
+    popup_url = f'chrome-extension://{FOXYPROXY_EXTENSION_ID}/content/popup.html'
+    popup_target = _cdp_open(client, debug_port, popup_url)
+    popup_ws = popup_target['webSocketDebuggerUrl']
+
+    while time.monotonic() < deadline:
+        if browser.poll() is not None:
+            raise RuntimeError('Chromium exited while checking FoxyProxy')
+        try:
+            ready = cdp_evaluate(
+                popup_ws,
+                '''(async () => {
+                  const radio = document.querySelector('input[name="server"][value="127.0.0.1:8080"]');
+                  if (!radio || typeof chrome === 'undefined' || !chrome.storage || !chrome.storage.local) return null;
+                  const stored = await chrome.storage.local.get(null);
+                  return {
+                    mode: stored.mode,
+                    managed: !!stored.managed,
+                    bodyManaged: document.body.classList.contains('managed'),
+                    data: stored.data || [],
+                  };
+                })()''',
+            )
+            if ready is None:
+                time.sleep(0.25)
+                continue
+            burp_entries = [
+                item for item in ready['data']
+                if item.get('active') and item.get('type') == 'http'
+                and item.get('title') == 'Burp'
+                and item.get('hostname') == '127.0.0.1'
+                and str(item.get('port')) == '8080'
+            ]
+            if ready['mode'] != 'disable':
+                raise RuntimeError(f"Expected FoxyProxy initial mode 'disable', got {ready['mode']!r}")
+            if ready['managed'] or ready['bodyManaged']:
+                raise RuntimeError('FoxyProxy must remain user-editable, not locked by storage.managed')
+            if not burp_entries:
+                raise RuntimeError(f"Missing preconfigured Burp entry in FoxyProxy: {ready['data']!r}")
+            break
+        except (OSError, ValueError, RuntimeError) as error:
+            if 'Expected FoxyProxy' in str(error) or 'must remain user-editable' in str(error) or 'Missing preconfigured' in str(error):
+                raise
+            last_error = str(error)
+            time.sleep(0.25)
+    else:
+        raise RuntimeError(f'FoxyProxy popup check timed out: {last_error}')
+
+    # Toggle Burp ON through the real popup UI and confirm Chrome proxy settings switch.
+    cdp_evaluate(
+        popup_ws,
+        '''(() => {
+          const radio = document.querySelector('input[name="server"][value="127.0.0.1:8080"]');
+          if (!radio) throw new Error('Burp radio button missing');
+          radio.click();
+          return true;
+        })()''',
+    )
+    proxy_state = None
+    while time.monotonic() < deadline:
+        proxy_state = cdp_evaluate(
+            popup_ws,
+            '''(async () => (await chrome.proxy.settings.get({})).value)()''',
+        )
+        single = (proxy_state or {}).get('rules', {}).get('singleProxy', {})
+        if (proxy_state or {}).get('mode') == 'fixed_servers' and single.get('host') == '127.0.0.1' and single.get('port') == 8080:
+            break
+        time.sleep(0.25)
+    else:
+        raise RuntimeError(f'FoxyProxy did not activate Burp proxy settings: {proxy_state!r}')
+
+    _cdp_open(client, debug_port, f'https://localhost:{port}/')
+    observed_pages = []
+    while time.monotonic() < deadline:
+        if browser.poll() is not None:
+            raise RuntimeError('Chromium exited before loading proxied HTTPS page')
+        try:
+            with client.open(f'http://127.0.0.1:{debug_port}/json/list', timeout=2) as response:
+                pages = json.load(response)
+            observed_pages = [{key: page.get(key) for key in ('type', 'title', 'url')} for page in pages]
+            if any(page.get('title') == PAGE_TITLE for page in pages):
+                return
+            last_error = 'Chromium did not load the intercepted HTTPS page'
+        except (OSError, ValueError, RuntimeError) as error:
+            last_error = str(error)
+        time.sleep(0.25)
     raise RuntimeError(f'Chromium acceptance timed out: {last_error}; pages={json.dumps(observed_pages)}')
 
 

@@ -19,7 +19,6 @@ bloodhound
 caido
 remmina
 dirbuster
-enum4linux
 kerberoast
 
 # 离线桌面用户手册；命令行 man 手册和教学工具保留。

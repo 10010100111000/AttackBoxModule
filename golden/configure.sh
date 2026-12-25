@@ -64,10 +64,10 @@ printf 'LANG=en_US.UTF-8\n' > /etc/environment
 
 install -D -m 0755 "$PAYLOAD/bin/burpsuite" /usr/local/bin/burpsuite
 install -D -m 0644 "$PAYLOAD/applications/burpsuite.desktop" /usr/share/applications/burpsuite.desktop
+python3 "$PAYLOAD/impacket_wrappers.py"
 
 python3 "$PAYLOAD/desktop_defaults.py" /etc/skel /usr/share/applications
 python3 "$PAYLOAD/desktop_defaults.py" /home/box /usr/share/applications
-install -D -m 0644 "$PAYLOAD/chromium-policy.json" /etc/chromium/policies/managed/attackbox.json
 install -D -m 0644 "$PAYLOAD/chromium-flags.sh" /etc/chromium.d/attackbox
 chown -R 1001:1013 /home/box
 
@@ -81,11 +81,27 @@ python3 "$PAYLOAD/desktop_check.py" static /
 runuser -u box -- /usr/bin/env HOME=/home/box LANG=en_US.UTF-8 \
   python3 "$PAYLOAD/burp_ca.py" initialize
 install -m 0644 /home/box/.local/share/attackbox/burp-ca.der /usr/share/attackbox/burp-ca.der
-# Current Chromium uses the XDG data directory for its NSS certificate database.
-install -d -m 0700 -o 1001 -g 1013 /home/box/.local/share/pki /home/box/.local/share/pki/nssdb
-runuser -u box -- certutil -N -d sql:/home/box/.local/share/pki/nssdb --empty-password
-runuser -u box -- certutil -A -d sql:/home/box/.local/share/pki/nssdb \
-  -n AttackBox-Burp -t 'C,,' -i /usr/share/attackbox/burp-ca.der
+# Embed Burp CA in managed policy so every Chromium profile trusts it immediately.
+python3 "$PAYLOAD/browser_seed.py" policy \
+  "$PAYLOAD/chromium-policy.json" \
+  /usr/share/attackbox/burp-ca.der \
+  /etc/chromium/policies/managed/attackbox.json
+# Seed both the XDG NSS database and the legacy ~/.pki/nssdb path in case
+# another tool creates ~/.pki/nssdb later and Chromium switches back to it.
+for nssdir in /home/box/.local/share/pki/nssdb /home/box/.pki/nssdb; do
+  install -d -m 0700 -o 1001 -g 1013 "$(dirname "$nssdir")" "$nssdir"
+  runuser -u box -- certutil -N -d "sql:$nssdir" --empty-password
+  runuser -u box -- certutil -A -d "sql:$nssdir" \
+    -n AttackBox-Burp -t 'C,,' -i /usr/share/attackbox/burp-ca.der
+done
+# Install Burp CA into the system trust store for curl, Python, and CLI tools.
+openssl x509 -inform DER -in /usr/share/attackbox/burp-ca.der \
+  -out /usr/local/share/ca-certificates/attackbox-burp.crt
+chmod 0644 /usr/local/share/ca-certificates/attackbox-burp.crt
+update-ca-certificates
+# Seed user-editable FoxyProxy local storage with Burp (127.0.0.1:8080).
+runuser -u box -- /usr/bin/env HOME=/home/box \
+  python3 "$PAYLOAD/browser_seed.py" foxyproxy /home/box
 install -m 0644 "$PAYLOAD/packages.txt" "$PAYLOAD/desktop-packages.txt" "$PAYLOAD/remove-packages.txt" /usr/share/attackbox/
 LC_ALL=C getcap -r /usr | LC_ALL=C sort > /usr/share/attackbox/file-capabilities.txt
 dpkg-query -W -f='${binary:Package}\t${Version}\t${Installed-Size}\n' > /usr/share/attackbox/packages.tsv
