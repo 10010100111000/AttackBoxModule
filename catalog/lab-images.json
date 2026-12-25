@@ -1738,12 +1738,14 @@
       "slug": "reset",
       "path": "labs/reset",
       "dockerfile": "labs/reset/Dockerfile",
-      "status": "unpublished",
-      "published_image": null,
-      "published_image_immutable_tag": null,
-      "published_image_digest": null,
-      "published_image_version": null,
-      "published_image_history": []
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:reset-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:reset-sha-5d79326898da",
+      "published_image_digest": "sha256:1fcc8f72b1619102dfdf698b2e127c547bf233a3be1c3157f45416681775ed8d",
+      "published_image_version": "1.0.0",
+      "published_image_history": [],
+      "published_commit": "5d79326898da91037f3907c2dc21200f81495fc9",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51800394519"
     },
     {
       "slug": "saturn",
