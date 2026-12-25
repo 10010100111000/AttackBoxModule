@@ -89,9 +89,13 @@ try:
             f"(expect_index={result}, before={before!r}, after={after!r})"
         )
 
-    child.sendline("tmux capture-pane -p -S -1000 -t sadm_session")
-    child.expect(prompt)
+    child.sendline(
+        "tmux capture-pane -p -S -1000 -t sadm_session; "
+        "printf '\\n__RESET_TMUX_CAPTURE_END__\\n'"
+    )
+    child.expect(r"__RESET_TMUX_CAPTURE_END__", timeout=12)
     pane = child.before
+    child.expect(prompt)
     pane_text = re.sub(r"\s+", " ", pane.replace("\\x00", " "))
     match = re.search(
         r"echo\s+['\"]?([A-Za-z0-9]+)['\"]?\s+\|\s+sudo\s+-S\s+nano\s+/etc/firewall\.sh",
