@@ -60,7 +60,7 @@ verified = gql(
 )["verifyAccount"]
 assert verified["verified"] is True
 
-probe_url = "http://attacker:" + str(CALLBACK_PORT) + "/egress-" + uuid.uuid4().hex
+probe_url = "http://attacker.test:" + str(CALLBACK_PORT) + "/egress-" + uuid.uuid4().hex
 report = gql(
     "mutation($title:String!,$details:String!,$url:String){submitIncidentReport(title:$title,details:$details,evidenceUrl:$url){id status}}",
     {
