@@ -60,6 +60,7 @@ test "$(find /source/opt/backups/cacti -maxdepth 1 -name 'duplicati-*.dindex.zip
 su -s /bin/sh marcus -c 'test -r /opt/duplicati/config/Duplicati-server.sqlite' || fail 'Marcus cannot read Duplicati database'
 test "$(sqlite3 /opt/duplicati/config/Duplicati-server.sqlite "SELECT Value FROM Option WHERE BackupID=-2 AND Name='server-passphrase'")" = 'Wb6e855L3sN9LTaCuwPXuautswTIQbekmMAr7BrK2Ho=' || fail 'Duplicati server passphrase'
 test "$(sqlite3 /opt/duplicati/config/Duplicati-server.sqlite "SELECT Value FROM Option WHERE BackupID=-2 AND Name='server-passphrase-salt'")" = 'xTfykWV1dATpFZvPhClEJLJzYA5A4L74hX7FK8XmY0I=' || fail 'Duplicati server passphrase salt'
+test "$(sqlite3 /opt/duplicati/config/Duplicati-server.sqlite "SELECT Value FROM Option WHERE BackupID=-2 AND Name='allowed-hostnames'")" = '*' || fail 'original Duplicati allowed-hostnames setting'
 DUPLICATI_SERVER_PASSPHRASE=$(sqlite3 /opt/duplicati/config/Duplicati-server.sqlite "SELECT Value FROM Option WHERE BackupID=-2 AND Name='server-passphrase'")
 export DUPLICATI_SERVER_PASSPHRASE
 php /opt/monitorsthree/tests/duplicati-auth-smoke.php || fail 'Duplicati passphrase authentication'
