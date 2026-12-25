@@ -121,7 +121,7 @@
       "evidence": "Public MonitorsThree shell listing shows root.txt as -rw-r--r--; the original root directory remains private, so Marcus cannot read it in place.",
       "source": "https://github.com/pointedsec/pointedsec.github.io/blob/7e30fefff6fad1b4b2da5a337b5ed4b353a38372/content/writeups/MonitorsThree%20-%20HackTheBox/index.md"
     },
-    "root_restore_workflow": "Create backup destination /source/tmp/root from source /source/root, then restore to /source/tmp/root_output. The restored root.txt retains root:root 0644 and is readable by Marcus."
+    "root_restore_workflow": "Create backup destination /source/tmp/root from source /source/root, then restore to /source/tmp/root_output with Restore read/write permissions unchecked. The restored root.txt and .ssh/id_rsa are readable by Marcus; chmod 0600 the retrieved private key before using it to SSH as root."
   },
   "runtime": {
     "base": "Ubuntu 22.04",
@@ -152,7 +152,7 @@
       "server_passphrase_salt": "xTfykWV1dATpFZvPhClEJLJzYA5A4L74hX7FK8XmY0I=",
       "backup_destination": "/source/opt/backups/cacti",
       "root_backup_source": "/source/root",
-      "root_ssh_restore_target": "/source/root/.ssh/authorized_keys",
+      "root_ssh_restore_target": "/source/root/.ssh/id_rsa (restore to /source/tmp/root_output/.ssh/id_rsa so Marcus can retrieve it)",
       "cron_restore_target": "/source/etc/cron.d",
       "compose_volumes": [
         "/opt/duplicati/config:/config",
@@ -186,7 +186,8 @@
         "databases": "root:marcus 0640",
         "purpose": "The single-container adaptation keeps the Duplicati database readable by Marcus after the Linux user pivot while preventing the Cacti www-data account from skipping that stage.",
         "wal_shm": "The Duplicati wrapper reapplies root:marcus 0640 to SQLite database, WAL and SHM files while the server runs."
-      }
+      },
+      "root_ssh_authorized_keys": "/source/root/.ssh/authorized_keys (contains the matching root SSH public key)"
     },
     "flags": {
       "web": "monitorsthree_db.changelog.internal_reference",
@@ -210,12 +211,12 @@
     "healthcheck": "not-run",
     "browser_review": "not-run",
     "player_path": "not-run",
-    "note": "Static shell and PHP syntax checks passed. Docker/Podman is unavailable in this execution environment, so the image build, Cacti authenticated package-import execution, Duplicati nonce authentication, root backup creation/restore, and root SSH key restoration remain unverified.",
+    "note": "Static shell and PHP syntax checks passed before the latest root SSH key changes. Docker/Podman is unavailable in this execution environment, so image build, Cacti authenticated package import, Duplicati nonce authentication, root backup creation/restore, and root SSH login remain unverified.",
     "duplicati_auth_smoke": "implemented using original stored-hash nonce formula and Netscape cookie-jar persistence; runtime-not-run",
     "cacti_admin_smoke": "implemented in smoke.sh: authenticate with recovered Cacti admin credentials and verify authenticated package-import page access; runtime-not-run",
     "cacti_rce": "not runtime-verified",
     "root_flag_restore": "original 0644 mode and /source/tmp/root_output restore path configured; restore not runtime-verified",
-    "root_ssh_restore": "Marcus keypair and root authorized_keys target configured; restore/login not runtime-verified",
+    "root_ssh_restore": "root/.ssh/id_rsa is generated with a matching authorized_keys entry, protected by root-owned 0700/0600 permissions, and included in the /source/root backup source; restore not runtime-verified.",
     "duplicati_access_boundary": "configured: root:marcus 0750 directory and root:marcus 0640 SQLite/WAL/SHM; smoke asserts Marcus can read and www-data cannot"
   }
 }
