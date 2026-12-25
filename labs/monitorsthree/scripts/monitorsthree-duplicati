@@ -8,7 +8,7 @@ test -s "$DB"
 test -s "$LOCALDB"
 test -f "$SERVER"
 
-mono "$SERVER" --server-datafolder=/config --webservice-port=8200 --webservice-interface=loopback &
+mono "$SERVER" --server-datafolder=/config --webservice-port=8200 --webservice-interface=loopback --webservice-allowed-hostnames='*' &
 child=$!
 (
   while :; do
