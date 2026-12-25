@@ -24,9 +24,11 @@ assert (LAB / "flags/web.txt").read_text(encoding="utf-8").strip() == flags["web
 assert (LAB / "flags/user.txt").read_text(encoding="utf-8").strip() == flags["user"]
 assert (LAB / "flags/root.txt").read_text(encoding="utf-8").strip() == flags["root"]
 
-for page in (LAB / "site/views").glob("*.html"):
+for page in [*(LAB / "site/views").glob("*.html"), *(LAB / "site/css").glob("*.css")]:
     source = page.read_text(encoding="utf-8")
-    for asset in re.findall(r'(?:href|src)=["\'](/(?:css|js|images)/[^"\']+)["\']', source):
+    references = re.findall(r'(?:href|src)=["\'](/(?:css|js|images)/[^"\']+)["\']', source)
+    references += re.findall(r"url\(\s*['\"]?(/(?:css|js|images)/[^)'\"]+)", source)
+    for asset in set(references):
         assert (LAB / "site" / asset.lstrip("/")).is_file(), f"{page.name}: missing {asset}"
 
 dockerfile = (LAB / "Dockerfile").read_text(encoding="utf-8")
