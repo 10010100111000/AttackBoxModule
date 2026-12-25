@@ -56,6 +56,8 @@ The key distinction is not an SVG MIME-type trick. The Lua validator and Node up
 Run these commands from the repository root. They build the target and the independent player image without adding or invoking a GitHub Actions workflow.
 
 ```sh
+python3 labs/blackout-ops/tests/content_contract.py
+
 docker network create blackout-ops-test
 
 docker build -t ttp-blackout-ops:local \
