@@ -9,53 +9,73 @@ if (!is_string($passphrase) || $passphrase === '') {
 
 $base = 'http://127.0.0.1:8200';
 $cookieFile = tempnam('/tmp', 'monitorsthree-auth-smoke-');
-$ch = curl_init();
-if ($cookieFile === false || $ch === false) {
-    fwrite(STDERR, "Unable to initialize Duplicati auth smoke test\n");
+if ($cookieFile === false) {
+    fwrite(STDERR, "Unable to create Duplicati cookie jar\n");
     exit(1);
 }
 
-curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_COOKIEJAR => $cookieFile,
-    CURLOPT_COOKIEFILE => $cookieFile,
-    CURLOPT_FOLLOWLOCATION => true,
-    CURLOPT_CONNECTTIMEOUT => 5,
-    CURLOPT_TIMEOUT => 20,
-    CURLOPT_USERAGENT => 'MonitorsThree Duplicati auth smoke test'
-]);
-
 function httpRequest(string $method, string $path, ?string $body = null, array $headers = []): string
 {
-    global $base, $ch;
+    global $base, $cookieFile;
 
-    curl_setopt($ch, CURLOPT_URL, $base . $path);
-    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, $method);
-    curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
-
-    $response = curl_exec($ch);
-    if ($response === false) {
-        throw new RuntimeException('HTTP request failed: ' . curl_error($ch));
+    $ch = curl_init();
+    if ($ch === false) {
+        throw new RuntimeException('Unable to initialize cURL');
     }
 
-    $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-    if ($status < 200 || $status >= 400) {
-        throw new RuntimeException('HTTP ' . $status . ' for ' . $path . ': ' . substr((string)$response, 0, 300));
-    }
+    curl_setopt_array($ch, [
+        CURLOPT_URL => $base . $path,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_COOKIEJAR => $cookieFile,
+        CURLOPT_COOKIEFILE => $cookieFile,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT => 20,
+        CURLOPT_USERAGENT => 'MonitorsThree Duplicati auth smoke test',
+        CURLOPT_CUSTOMREQUEST => $method,
+        CURLOPT_HTTPHEADER => $headers,
+        CURLOPT_POSTFIELDS => $body
+    ]);
 
-    return (string)$response;
+    try {
+        $response = curl_exec($ch);
+        if ($response === false) {
+            throw new RuntimeException('HTTP request failed: ' . curl_error($ch));
+        }
+
+        $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        if ($status < 200 || $status >= 400) {
+            throw new RuntimeException('HTTP ' . $status . ' for ' . $path . ': ' . substr((string)$response, 0, 300));
+        }
+
+        return (string)$response;
+    } finally {
+        // Closing the handle flushes the Netscape cookie jar before the next request.
+        curl_close($ch);
+    }
 }
 
 function cookieValue(string $name): string
 {
-    global $ch;
-    foreach (curl_getinfo($ch, CURLINFO_COOKIELIST) ?: [] as $line) {
+    global $cookieFile;
+
+    $lines = is_file($cookieFile)
+        ? file($cookieFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES)
+        : false;
+
+    foreach ($lines ?: [] as $line) {
+        if (str_starts_with($line, '#HttpOnly_')) {
+            $line = substr($line, strlen('#HttpOnly_'));
+        } elseif (str_starts_with($line, '#')) {
+            continue;
+        }
+
         $parts = explode("\t", $line);
         if (count($parts) >= 7 && $parts[5] === $name) {
             return urldecode($parts[6]);
         }
     }
+
     return '';
 }
 
@@ -131,7 +151,6 @@ try {
     fwrite(STDERR, 'FAIL: ' . $error->getMessage() . "\n");
     exit(1);
 } finally {
-    curl_close($ch);
     if (is_file($cookieFile)) {
         unlink($cookieFile);
     }
