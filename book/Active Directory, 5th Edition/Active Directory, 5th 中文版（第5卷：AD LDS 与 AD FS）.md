@@ -370,9 +370,9 @@ PS C:\> Get-WindowsFeature -Name ADLDS
 
 AD LDS 回收站以配置集为单位启用。启用前，应确认配置集功能级别和各副本的 Windows Server 版本满足要求，并检查应用程序对已删除对象及目录同步的处理方式。该功能启用后无法关闭，因此应先在测试配置集中验证，再决定是否在生产环境启用。
 
-Windows Server 2025 对新建 AD LDS 配置集提出了新的最低功能级别要求：新配置集至少使用 Windows Server 2016 功能级别；向现有配置集添加副本时，该配置集也必须满足相应要求。旧配置集在升级前，应先检查现有副本版本和配置集功能级别。
+Windows Server 2025 对新建 AD LDS 配置集提出了新的最低功能级别要求：新配置集至少使用 Windows Server 2016 功能级别；向现有配置集添加 Windows Server 2025 副本时，现有配置集也必须至少达到 Windows Server 2016 功能级别。AD LDS 使用配置集功能级别，而不是 AD DS 的域功能级别与林功能级别组合；上述最低要求针对 Windows Server 2025 部署，不应推广到历史版本。旧配置集在升级前，应先检查现有副本版本和配置集功能级别。
 
-参考：[Microsoft Learn：AD LDS overview and deployment](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-lds-overview)、[Windows Server 2025 中的新增功能](https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-insiders-preview/)。
+参考：[Microsoft Learn：AD LDS overview and deployment](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-lds-overview)、[Windows Server 2025 中的新增功能](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/whats-new-active-directory-domain-services-insider-preview)。
 
 ### 20.5 工具
 
