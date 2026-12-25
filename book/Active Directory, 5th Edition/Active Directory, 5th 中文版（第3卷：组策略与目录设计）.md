@@ -408,7 +408,7 @@ PS C:\> Measure-Command {
 
 #### 安全筛选与组策略对象
 
-组策略对象（Group Policy Object，GPO）在 AD 中的 Group Policy Container 具有安全描述符。安全筛选（Security Filtering）利用其访问控制规则决定哪些用户或计算机可以应用该 GPO。通常，目标主体必须具有 Read 和 Apply Group Policy 两项有效权限；只拥有读取权限并不意味着会应用策略。可以通过安全组集中管理这些权限，也可以根据需要针对特定用户或计算机进行配置。图 11-7 展示了仅以计算机 *XPCLNT01* 为应用目标的示例。
+组策略对象（Group Policy Object，GPO）在 AD 中的 Group Policy Container 具有安全描述符。安全筛选（Security Filtering）利用有效权限决定用户或计算机是否属于该 GPO 的应用范围。需要区分两项权限：Read 允许相应安全主体读取 GPO 内容，Apply Group Policy 决定该主体是否可以应用策略。对于计算机配置，计算机账户通常需要这两项权限；对于用户配置，尤其是 MS16-072 之后，读取 GPO 的计算机账户与决定是否应用策略的用户账户可以是不同主体。只拥有 Read 并不意味着该主体会应用策略。可以通过安全组集中管理这些权限，也可以根据需要针对特定用户或计算机进行配置。图 11-7 展示了仅以计算机 *XPCLNT01* 为应用目标的示例。
 
 
 
