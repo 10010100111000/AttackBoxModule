@@ -12,6 +12,12 @@ seed = (root / "database/seed.js").read_text()
 assert flags["web"] in seed
 assert flags["user"] not in seed and flags["root"] not in seed
 
+# Preserve the two original records. The Web Flag is the only TTP-only field.
+assert 'ObjectId("5d8e25334f3bf1432628927b")' in seed
+assert 'ObjectId("5d8e25364f3bf1432628927c")' in seed
+assert 'email:' not in seed
+assert 'createIndex' not in seed
+
 for flag in flags.values():
     assert flag.startswith("TTP{") and flag.endswith("}") and len(flag[4:-1]) == 16
 
@@ -29,4 +35,4 @@ assert chart_1978["Arizona"] == 265.6
 assert chart_1978["Oregon-Washington"] == 320
 assert chart_1978["Washington"] == 284.8
 
-print("Mango Flag manifest and screenshot-backed Analytics consistency passed")
+print("Mango original user records, Flag manifest and screenshot-backed Analytics consistency passed")
