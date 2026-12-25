@@ -1594,21 +1594,13 @@ metadata cleanup: remove selected server
 
 从备份还原域控制器后，系统会通过复制获取最新更改，使目录数据重新同步。如果备份文件已经可用，而且恢复时间比较紧迫，这种方式可能更快，因为只需要复制自备份以来发生的更改，而不必重新复制整个目录树。
 
-恢复步骤如下：
+恢复步骤应以受支持的 Active Directory 感知型备份和还原方式为准：
 
-1. **重建操作系统。** 重新安装操作系统，以及该域控制器上需要运行的其他应用程序。此时先将服务器保留为独立服务器或成员服务器。
-2. **从备份还原。** 使用备份软件至少还原系统状态（System State）。下一节将分别介绍如何使用 NT Backup 和 Windows Server Backup 完成此操作。
-3. **重新启动并等待复制完成。** 服务器重新启动后，允许其与复制伙伴同步。如果故障服务器原本持有 FSMO 角色，或者承担全局编录功能，可以在恢复后重新配置相应角色和功能。
+1. **确认恢复对象。** 系统状态还原应针对创建该备份的同一域控制器实例，并使用同一 Windows 操作系统安装及同一物理或虚拟计算机。不要把一台域控制器的系统状态备份直接还原到另一台新服务器上。
+2. **进入 DSRM 并还原系统状态。** 使用包含系统状态数据的 AD 感知型备份，通过 Windows Server Backup、`wbadmin` 或受支持的第三方备份软件执行还原。若采用裸机恢复（Bare Metal Recovery，BMR），应按备份产品的完整服务器恢复流程恢复原域控制器，而不是在全新安装的操作系统上单独覆盖系统状态。
+3. **重新启动并验证复制。** 退出 DSRM 后，让恢复的域控制器与健康的复制伙伴完成入站复制；检查目录复制、SYSVOL、DNS、事件日志和 FSMO 角色状态。
 
-也可以将一台计算机的备份还原到硬件配置不同的计算机上，但需要留意以下问题：
-
-- 驱动器数量和驱动器号应保持一致。
-- 磁盘控制器及其配置应保持一致。
-- 附加硬件，例如网卡、视频适配器和处理器，应尽可能相同。还原后可以再安装新硬件，并由即插即用机制识别。
-- 故障计算机的 `boot.ini` 也会被还原，但它可能不适用于新硬件，因此可能需要手动修改。
-- 如果两台计算机的硬件抽象层（Hardware Abstraction Layer，HAL）不同，可能出现兼容性问题。例如，将单处理器计算机的备份还原到多处理器计算机时，可能需要从旧计算机复制未包含在系统状态备份中的 `Hal.dll`。但这样做会使新计算机继续表现为单处理器系统。
-
-由于跨硬件恢复涉及许多潜在问题，强烈建议先在测试环境中完整演练并记录流程。相关信息可参阅 Microsoft 知识库文章 [263532](http://support.microsoft.com/kb/263532)。恢复关键域控制器时，最不希望遇到的就是还要临时排查硬件兼容性问题。
+如果原服务器或其操作系统安装无法按受支持的方式恢复，应优先在新服务器上安装 Windows Server 并将其提升为新的域控制器；必要时先对永久失效的旧域控制器执行元数据清理。不要通过把旧 DC 的系统状态复制到替代服务器来“克隆”原 DC。微软当前支持的系统状态还原要求备份来自同一操作系统安装和同一物理或虚拟计算机。参见 [Microsoft：检测并恢复 USN 回滚](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/detect-and-recover-from-usn-rollback) 和 [域控制器 FSMO 角色管理](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/manage-fsmo-roles)。
 
 #### 从媒体安装（Install from Media，IFM）
 
@@ -1758,7 +1750,15 @@ Active Directory 还原有几种不同类型，下面分别介绍。
 
 图 18-15. 选择用于 Windows Server Backup 还原的备份
 
-**如果需要对 SYSVOL 执行权威还原，应选中“执行 Active Directory 文件的权威还原（Perform an authoritative restore of Active Directory files）”选项。需要注意，尽管界面文字如此描述，该选项实际上只会对 SYSVOL 执行权威还原。**图 18-16 展示了系统状态恢复位置的设置。
+“执行 Active Directory 文件的权威还原（Perform an authoritative restore of Active Directory files）”选项并不只是对 SYSVOL 执行权威还原。它用于将恢复的 Active Directory 数据作为权威数据发布；只有在确实需要对恢复的 AD DS 数据执行权威还原时才应选择。若目标是让 AD DS 以非权威方式恢复、同时仅对 SYSVOL 执行权威恢复，应使用相应的 SYSVOL 恢复流程，例如在系统状态恢复命令中指定 `-authsysvol`。图 18-16 展示了系统状态恢复位置的设置。
+
+在当前 Windows Server 的命令行恢复流程中，`wbadmin start systemstaterecovery` 默认用于执行 AD DS 非权威还原。若还需要让本次恢复的 SYSVOL 成为权威副本，可附加 `-authsysvol`：
+
+~~~cmd
+wbadmin start systemstaterecovery -version:01/01/2023-13:00 -authsysvol
+~~~
+
+这里的 `-authsysvol` 只控制 SYSVOL 的权威恢复，不会把整个 AD DS 数据库中的用户、组或 OU 标记为权威。若要恢复特定 AD 对象并使其通过复制重新发布，应在系统状态还原后、重新启动进入正常模式前，使用 `ntdsutil authoritative restore` 标记所需对象或子树。SYSVOL 若使用 DFSR 复制，还必须遵循 DFSR 的权威同步流程；不要把 SYSVOL 权威同步与 AD DS 对象的权威还原混为一谈。参见 [Microsoft：非权威还原 AD DS](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-perform-nonauthoritative-restore)、[DFSR SYSVOL 权威同步](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-authoritative-recovery-sysvol) 和 [恢复已删除的用户账户与组](https://learn.microsoft.com/en-us/troubleshoot/windows-server/identity/retore-deleted-accounts-and-groups-in-ad)。
 
 ![System State Recovery location](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663548.webp)
 
@@ -1887,6 +1887,8 @@ Windows Server 2008 引入了 Active Directory 数据库快照（Snapshot）功�
 
 该功能使用卷影复制服务（Volume Shadow Copy Service，VSS）创建快照。创建完成后，可以使用 `dsamain` 命令行工具挂载快照，再通过 `ldp`、Active Directory 用户和计算机（ADUC）或其他支持 LDAP 的工具访问其中的数据，就像浏览实时 Active Directory 一样。
 
+> **重要：快照不是域控制器备份。** `ntdsutil snapshot` 与 `dsamain` 适合读取和比较历史目录状态，不能代替 Active Directory 感知型系统状态备份，也不应把虚拟机快照回滚当作生产域控制器的常规恢复方法。即使虚拟化平台支持 VM-Generation ID，微软仍建议使用 Windows Server Backup 或其他基于 VSS Writer 的 AD 感知型备份方案。参见 [Microsoft：安全虚拟化 AD DS](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/introduction-to-active-directory-domain-services-ad-ds-virtualization-level-100)。
+
 快照可以用于多种场景，例如：
 
 - 在修改权限或其他设置之前保存一个时间点副本，以便需要时进行比较或回滚；
@@ -1991,6 +1993,8 @@ Active Directory 管理员最常遇到的灾难之一，是意外删除目录对
 
 可以通过使用 *ldp* 或 *admod* 之类的工具，在给定域控制器上将 `doGarbageCollection` 操作属性( Operational Attribute )设置为 `1`，从而按需触发垃圾回收运行。例如，可使用以下 *admod* 命令在服务器 *DC01* 上运行垃圾回收：
 
+> **当前行为补充**：正常运行的域控制器会按计划自动执行垃圾回收，通常无需管理员手动触发。手动设置 `doGarbageCollection=1` 只会请求该 DC 立即运行一次垃圾回收，不会绕过 `msDS-deletedObjectLifetime` 或 `tombstoneLifetime` 规定的最短保留期限；执行该操作还需要对该 DC 的 DSA 对象具有相应的 Do-Garbage-Collection 控制访问权。
+
 
 
 
@@ -2017,7 +2021,7 @@ admod -h dc01 -sc gc
 
 #### 启用回收站
 
-Active Directory 回收站要求林功能级别（Forest Functional Level，FFL）至少达到 Windows Server 2008 R2（级别 4）。满足这一条件后，就可以启用回收站这一可选功能（Optional Feature）。使用 PowerShell 是启用该功能最简单的方式。
+Active Directory 回收站要求域功能级别（Domain Functional Level，DFL）和林功能级别（Forest Functional Level，FFL）均至少达到 Windows Server 2008 R2（级别 4）。满足这两个条件后，才可以启用回收站这一可选功能（Optional Feature）。使用 PowerShell 是启用该功能最简单的方式。
 
 
 
@@ -2190,7 +2194,7 @@ netdom query fsmo /domain:domainname
 ```
 
 
-当某个 FSMO 角色所有者宕机且无法恢复联机时，你便无法再转移该角色，而必须“强行夺取”。Windows Server 2008 及更高版本的域控制器( Domain Controller ,DC )在执行元数据清理( Metadata Cleanup )时，会自动夺取由某台域控制器持有的所有 FSMO 角色。不过，如果你希望明确指定角色的夺取目标，仍须手动执行此操作。遗憾的是，你无法像转移角色那样使用 Active Directory 管理单元( Snap-in )来夺取 FSMO 角色。要夺取 FSMO 角色，你需要使用 *ntdsutil* 实用工具。下面我们将逐步讲解用于夺取 FSMO 角色的 *ntdsutil* 命令。请注意，由于输出宽度所限，部分文本会换行显示到下一行。
+当某个 FSMO 角色所有者永久失效且无法恢复联机时，便无法再执行正常转移，而必须将角色强行夺取（Seize）到健康的域控制器。Windows Server 2008 及更高版本的元数据清理流程会尝试转移或夺取失效域控制器持有的 FSMO 角色；在图形界面中，管理员需要确认将角色移动到系统显示的目标域控制器。该流程并不意味着所有角色在任何情况下都会自动成功转移，因此操作后仍须逐一检查角色持有者。若要将角色明确夺取到指定的域控制器，可以使用 `ntdsutil`，也可以使用 Active Directory PowerShell 模块的 `Move-ADDirectoryServerOperationMasterRole -Force`。一旦角色已被夺取，旧角色持有者不得再以原来的 DC 身份直接重新加入生产网络；如果计划重新使用该计算机，微软建议格式化并重建系统，再将其提升为新的域控制器，以免旧角色状态与新持有者冲突。下面继续介绍用于夺取角色的 *ntdsutil* 命令。请注意，由于输出宽度所限，部分文本会换行显示到下一行。
 
 首先进入 *ntdsutil* 交互模式，并查看 *roles* 命令的选项：
 
@@ -2348,7 +2352,7 @@ bcdedit /default *`{49fa7976-5065-11dd-ae21-000c291a8e6c}`*
 
 可以通过多种检查评估 DIT 文件的健康状况。首先是数据库完整性检查（Integrity Check），它检查 ESE 数据库的底层结构，包括数据库头部、表结构及其一致性，以发现文件损坏。由于检查过程需要读取整个数据库文件，所需时间取决于 DIT 文件的大小、磁盘性能及服务器硬件配置。《Active Directory Cookbook》记录的早期 Windows 2000 环境估计值为每小时约 2 GB；这一数字仅具有历史参考意义，不能作为现代服务器上的固定性能指标。
 
-完整性检查和语义数据库分析（Semantic Database Analysis）是两个不同层次的检查。前者关注 ESE 数据库结构是否一致，后者按照 Active Directory 的目录语义检查数据库内容，例如对象记录、引用关系及复制元数据等。底层数据库结构完好，并不代表目录中的逻辑关系一定正确，因此两项检查不能互相替代。执行数据库维护时，需要使 AD DS 数据库处于脱机状态；在支持可重启目录服务的 Windows Server 版本中，可以停止 AD DS 服务，而不必仅为了执行检查而重新启动整个服务器。
+完整性检查和语义数据库分析（Semantic Database Analysis）是两个不同层次的检查。前者关注 ESE 数据库文件结构和索引的一致性；后者按照 Active Directory 的目录语义检查数据库记录，并可生成包含记录数量（包括已删除记录和 phantom records）的报告。底层数据库结构完好，并不代表目录内容在语义层面一定正确，因此两项检查不能互相替代。执行检查前，应使 AD DS 数据库处于脱机状态；在支持可重启目录服务的 Windows Server 版本中，可以停止 AD DS 服务，而不必仅为了检查而重新启动整个服务器。参见 [Microsoft：语义数据库分析](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/complete-semantic-database-analysis-ad-db)。
 
 #### 回收空间
 
@@ -2356,7 +2360,7 @@ bcdedit /default *`{49fa7976-5065-11dd-ae21-000c291a8e6c}`*
 
 > **注意**：如果将 Windows 2000 域控制器就地升级到 Windows Server 2003，*ntds.dit* 中可能会产生大量可用空间。这是因为 Windows Server 2003 的一项改进：在整个数据库中只存储一次唯一的安全描述符，而不是每次使用时都存储。部分 Active Directory 管理员在此升级后，发现其 Active Directory 数据库文件的大小缩减了多达 40%。如果希望回收磁盘上的这部分空间，需要对 *ntds.dit* 文件执行脱机碎片整理。
 
-脱机碎片整理必须在域控制器处于目录服务还原模式时进行。随后可以使用 *ntdsutil* 命令压缩（即碎片整理）*ntds.dit* 文件。此过程实际上会在备用位置创建一份 *ntds.dit* 文件的副本。然后可以用新的压缩版本覆盖现有的 DIT 文件。
+脱机碎片整理要求 AD DS 数据库处于脱机状态，但不一定必须重启到目录服务还原模式。在支持可重启目录服务的 Windows Server 版本中，可以先停止 AD DS 服务；也可以按维护流程启动到 DSRM。随后使用 *ntdsutil* 的 `files` 和 `compact to` 命令压缩 *ntds.dit*。该操作会在指定目录创建新的数据库文件；确认压缩成功后，按照工具输出的步骤删除旧日志文件，并将新数据库文件复制到原数据库路径。保留足够的临时磁盘空间，并在操作前后分别进行可验证的系统状态备份。参见 [Microsoft：脱机碎片整理 Active Directory 数据库](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/ad-database-offline-defragmentation)。
 
 配置可用数据库空间的日志记录
 
