@@ -28,7 +28,10 @@ RUN printf '%s\n' \
  nginx mariadb-server mariadb-client openssh-server \
  php8.1-cli php8.1-fpm php8.1-mysql php8.1-gd php8.1-xml php8.1-mbstring \
  php8.1-curl php8.1-zip php8.1-intl php8.1-snmp php8.1-ldap php8.1-bcmath php8.1-gmp \
- rrdtool snmp mono-runtime libmono-system-data4.0-cil libmono-system-web4.0-cil mono-xsp4 monodoc-http \
+ rrdtool snmp mono-runtime libmono-system-data4.0-cil libmono-system-web4.0-cil \
+ libmono-system-drawing4.0-cil libmono-system-net-http4.0-cil libmono-system-io-compression4.0-cil \
+ libmono-system-runtime-serialization4.0-cil libmono-system-xml-linq4.0-cil libmono-system-transactions4.0-cil \
+ libmono-system-serviceprocess4.0-cil libmono-system-web-services4.0-cil mono-xsp4 monodoc-http \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=upstream /tmp/cacti /var/www/html/cacti
 COPY --from=upstream /opt/duplicati /opt/duplicati
