@@ -1469,7 +1469,7 @@
       "dockerfile": "labs/pandora/Dockerfile",
       "status": "versioned",
       "published_image_history": [],
-      "note": "Foundation CI #51801136201 passed on c4b318f3edee1a71a770872b321a041242107475: official Pandora Console/Server and MySQL 5.7.42 packages vendored with SHA-256 and version checks, 278-package runtime lock, isolated Docker internal Bridge, no CapAdd, no privileged mode, independent peer-network attack tests, both original Web RCE -> Matt SSH -> User -> Root paths, browser business suite and restart persistence. Image 1054709040 bytes; 301.9 MiB steady-state RAM; 50 PIDs. Still unpublished; GHCR publication requires main and no merge has been made.",
+      "note": "Foundation CI #51801136201 passed on c4b318f3edee1a71a770872b321a041242107475: official Pandora Console/Server and MySQL 5.7.42 packages vendored with SHA-256 and version checks, 278-package runtime lock, isolated Docker internal Bridge, no CapAdd, no privileged mode, independent peer-network attack tests, both original Web RCE -> Matt SSH -> User -> Root paths, browser business suite and restart persistence. Image 1054709040 bytes; 301.9 MiB steady-state RAM; 50 PIDs. Published ghcr.io/10010100111000/attackbox-labs:pandora-v1.0.0, immutable tag ghcr.io/10010100111000/attackbox-labs:pandora-sha-4f3eaf0bf7df, digest sha256:2c61d422a335a3a9926a5b4e95d3ad4a5f03577c71463fccc68a0a6327fe2067. Main release: https://github.com/10010100111000/AttackBoxModule/actions/runs/51808288502.",
       "published_image": "ghcr.io/10010100111000/attackbox-labs:pandora-v1.0.0",
       "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:pandora-sha-4f3eaf0bf7df",
       "published_commit": "4f3eaf0bf7dfa734d818e63966b71deb28c267fb",

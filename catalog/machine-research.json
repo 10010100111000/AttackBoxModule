@@ -74,9 +74,9 @@
       },
       "by_status": {
         "candidate_recorded": 64,
-        "merged_main_ghcr_published": 83,
+        "merged_main_ghcr_published": 84,
         "existing_lab": 1,
-        "e2e_passed_pending_merge": 1,
+        "e2e_passed_pending_merge": 0,
         "docker_web_stage_verified": 0
       }
     },
@@ -110,7 +110,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": null,
-    "note": "TwoMillion Docker Web stage is published as GHCR v1.0.0. Its SSH/User and CVE-2023-0386 Root stages remain deferred to a VM. No next Lab is preselected. Pandora full-chain default-capability E2E passed on its isolated branch, integration is staged and publication is pending."
+    "note": "TwoMillion Docker Web stage is published as GHCR v1.0.0. Its SSH/User and CVE-2023-0386 Root stages remain deferred to a VM. No next Lab is preselected. Pandora has merged into main and GHCR v1.0.0 is published; no further Pandora implementation remains scheduled."
   },
   "inventories": {
     "htb_linux": [
@@ -3287,7 +3287,7 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "08 Jan 2022",
-        "status": "e2e_passed_pending_merge",
+        "status": "merged_main_ghcr_published",
         "tags": [
           "feroxbuster",
           "vhosts",
@@ -3318,8 +3318,8 @@
         ],
         "writeup_url": "https://0xdf.gitlab.io/2022/05/21/htb-pandora.html",
         "branch": "lab/htb-pandora",
-        "note": "Branch lab/htb-pandora. Release candidate on c4b318f3edee1a71a770872b321a041242107475; official Pandora FMS 7.0NG.742 Console and FIX_PERL2020 Server with MySQL 5.7.42 fully vendored. https://github.com/10010100111000/AttackBoxModule/actions/runs/51801136201 passed Docker-default-capability (no added capabilities, no privileged mode) isolated-bridge peer-network E2E for both original Events/File Manager RCE -> Matt SSH -> User -> Root chains, browser business, version/package/hash checks, and restart persistence. Image 1054709040 bytes, steady state 301.9 MiB / 50 PIDs. No main merge or GHCR publication.",
-        "existing_lab_id": null
+        "note": "Merged main (4f3eaf0), published as ghcr.io/10010100111000/attackbox-labs:pandora-v1.0.0; sha tag ghcr.io/10010100111000/attackbox-labs:pandora-sha-4f3eaf0bf7df, digest sha256:2c61d422a335a3a9926a5b4e95d3ad4a5f03577c71463fccc68a0a6327fe2067. Main build, internal-bridge default-capability health check and release recording: https://github.com/10010100111000/AttackBoxModule/actions/runs/51808288502. Dual-route complete E2E: https://github.com/10010100111000/AttackBoxModule/actions/runs/51801136201.",
+        "existing_lab_id": "pandora"
       },
       {
         "id": "brainfuck",
