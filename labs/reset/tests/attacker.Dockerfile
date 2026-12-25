@@ -4,17 +4,17 @@ ARG UBUNTU_SNAPSHOT=20261225T093200Z
 COPY tests/attacker-packages.lock /tmp/attacker-packages.lock
 RUN set -eux; \
     rm -f /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list; \
-    printf 'deb [snapshot=%s] http://archive.ubuntu.com/ubuntu jammy main restricted universe multiverse\\n' "$UBUNTU_SNAPSHOT" > /etc/apt/sources.list; \
-    printf 'deb [snapshot=%s] http://archive.ubuntu.com/ubuntu jammy-updates main restricted universe multiverse\\n' "$UBUNTU_SNAPSHOT" >> /etc/apt/sources.list; \
-    printf 'deb [snapshot=%s] http://archive.ubuntu.com/ubuntu jammy-backports main restricted universe multiverse\\n' "$UBUNTU_SNAPSHOT" >> /etc/apt/sources.list; \
-    printf 'deb [snapshot=%s] http://security.ubuntu.com/ubuntu jammy-security main restricted universe multiverse\\n' "$UBUNTU_SNAPSHOT" >> /etc/apt/sources.list; \
+    printf 'deb [snapshot=%s] http://archive.ubuntu.com/ubuntu jammy main restricted universe multiverse\n' "$UBUNTU_SNAPSHOT" > /etc/apt/sources.list; \
+    printf 'deb [snapshot=%s] http://archive.ubuntu.com/ubuntu jammy-updates main restricted universe multiverse\n' "$UBUNTU_SNAPSHOT" >> /etc/apt/sources.list; \
+    printf 'deb [snapshot=%s] http://archive.ubuntu.com/ubuntu jammy-backports main restricted universe multiverse\n' "$UBUNTU_SNAPSHOT" >> /etc/apt/sources.list; \
+    printf 'deb [snapshot=%s] http://security.ubuntu.com/ubuntu jammy-security main restricted universe multiverse\n' "$UBUNTU_SNAPSHOT" >> /etc/apt/sources.list; \
     dpkg --compare-versions "$(dpkg-query -W -f='${Version}' apt)" ge 2.4.11; \
     apt-get update; \
     xargs -r apt-get install -y --no-install-recommends < /tmp/attacker-packages.lock; \
     while IFS='=' read -r package expected; do \
       actual="$(dpkg-query -W -f='${Version}' "$package")"; \
       if [ "$actual" != "$expected" ]; then \
-        printf 'Package version mismatch: %s expected %s got %s\\n' "$package" "$expected" "$actual" >&2; \
+        printf 'Package version mismatch: %s expected %s got %s\n' "$package" "$expected" "$actual" >&2; \
         exit 1; \
       fi; \
     done < /tmp/attacker-packages.lock; \

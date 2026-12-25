@@ -91,6 +91,8 @@ assert base_ref in dockerfile and base_ref in attacker_dockerfile
 assert f"ARG UBUNTU_SNAPSHOT={snapshot}" in dockerfile
 assert f"ARG UBUNTU_SNAPSHOT={snapshot}" in attacker_dockerfile
 assert "[snapshot=%s]" in dockerfile and "[snapshot=%s]" in attacker_dockerfile
+assert "multiverse\\n" in dockerfile and "multiverse\\n" in attacker_dockerfile
+assert dockerfile.index("policy-rc.d") < dockerfile.index("apt-get install")
 assert "dpkg --compare-versions" in dockerfile and "ge 2.4.11" in dockerfile
 assert "xargs -r apt-get install -y --no-install-recommends" in dockerfile
 assert "xargs -r apt-get install -y --no-install-recommends" in attacker_dockerfile

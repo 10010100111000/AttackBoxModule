@@ -4,23 +4,23 @@ ARG UBUNTU_SNAPSHOT=20261225T093200Z
 COPY apt-packages.lock /tmp/apt-packages.lock
 RUN set -eux; \
     rm -f /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list; \
-    printf 'deb [snapshot=%s] http://archive.ubuntu.com/ubuntu jammy main restricted universe multiverse\\n' "$UBUNTU_SNAPSHOT" > /etc/apt/sources.list; \
-    printf 'deb [snapshot=%s] http://archive.ubuntu.com/ubuntu jammy-updates main restricted universe multiverse\\n' "$UBUNTU_SNAPSHOT" >> /etc/apt/sources.list; \
-    printf 'deb [snapshot=%s] http://archive.ubuntu.com/ubuntu jammy-backports main restricted universe multiverse\\n' "$UBUNTU_SNAPSHOT" >> /etc/apt/sources.list; \
-    printf 'deb [snapshot=%s] http://security.ubuntu.com/ubuntu jammy-security main restricted universe multiverse\\n' "$UBUNTU_SNAPSHOT" >> /etc/apt/sources.list; \
+    printf 'deb [snapshot=%s] http://archive.ubuntu.com/ubuntu jammy main restricted universe multiverse\n' "$UBUNTU_SNAPSHOT" > /etc/apt/sources.list; \
+    printf 'deb [snapshot=%s] http://archive.ubuntu.com/ubuntu jammy-updates main restricted universe multiverse\n' "$UBUNTU_SNAPSHOT" >> /etc/apt/sources.list; \
+    printf 'deb [snapshot=%s] http://archive.ubuntu.com/ubuntu jammy-backports main restricted universe multiverse\n' "$UBUNTU_SNAPSHOT" >> /etc/apt/sources.list; \
+    printf 'deb [snapshot=%s] http://security.ubuntu.com/ubuntu jammy-security main restricted universe multiverse\n' "$UBUNTU_SNAPSHOT" >> /etc/apt/sources.list; \
     dpkg --compare-versions "$(dpkg-query -W -f='${Version}' apt)" ge 2.4.11; \
+    printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d; \
+    chmod 0755 /usr/sbin/policy-rc.d; \
     apt-get update; \
     xargs -r apt-get install -y --no-install-recommends < /tmp/apt-packages.lock; \
     while IFS='=' read -r package expected; do \
       actual="$(dpkg-query -W -f='${Version}' "$package")"; \
       if [ "$actual" != "$expected" ]; then \
-        printf 'Package version mismatch: %s expected %s got %s\\n' "$package" "$expected" "$actual" >&2; \
+        printf 'Package version mismatch: %s expected %s got %s\n' "$package" "$expected" "$actual" >&2; \
         exit 1; \
       fi; \
     done < /tmp/apt-packages.lock; \
     rm -f /tmp/apt-packages.lock; \
-    printf '#!/bin/sh\\nexit 101\\n' > /usr/sbin/policy-rc.d; \
-    chmod 0755 /usr/sbin/policy-rc.d; \
     rm -f /usr/sbin/policy-rc.d; \
     rm -f /etc/ssh/ssh_host_*; \
     apt-get clean; \
