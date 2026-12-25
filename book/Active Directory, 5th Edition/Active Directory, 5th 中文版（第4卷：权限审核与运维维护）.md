@@ -1245,7 +1245,7 @@ DAC 的用户声明和设备声明通过 Kerberos 身份验证链路到达文件
 
 Kerberos FAST（Flexible Authentication Secure Tunneling）为 Kerberos 预身份验证及相关协议交换提供受保护的通道。复合身份验证则使服务端能够在用户身份之外获得设备身份相关的授权信息。二者可以在同一认证流程中协作，但 Armoring 本身不会授予文件访问权限，也不能单凭请求使用 FAST 就认定服务票据包含设备声明。设备身份的 SID、设备组成员关系和设备声明也属于不同的授权数据。
 
-在协议层面，MS-KILE §3.2.5.7 和 §3.3.5.7.4 将复合身份请求描述为使用计算机 TGT 显式 Armoring 的 TGS-REQ。目标服务账户支持复合身份时，KDC 按协议将设备组信息与设备声明分别放入 PAC_DEVICE_INFO 和 PAC_DEVICE_CLAIMS_INFO，并在用户验证信息的 ExtraSids 中加入 COMPOUNDED_AUTHENTICATION SID。该 SID 表示复合身份验证状态，而不是设备账户自身的 SID，也不代表资源访问已经获得授权。参见 [MS-KILE：Compound Identity](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/ee7826f5-d985-4a6b-a167-0df0525daea0) 及 [TGS Exchange](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/2c42487d-2572-4090-999d-0a2d73d8c946)。
+在协议层面，MS-KILE §3.2.5.7 和 §3.3.5.7.4 将复合身份请求描述为使用计算机 TGT 显式 Armoring 的 TGS-REQ。目标服务账户支持复合身份时，KDC 按协议将设备组信息与设备声明分别放入 PAC_DEVICE_INFO 和 PAC_DEVICE_CLAIMS_INFO，并在用户验证信息的 ExtraSids 中加入 COMPOUNDED_AUTHENTICATION SID。该 SID 表示复合身份验证状态，而不是设备账户自身的 SID，也不代表资源访问已经获得授权。 服务端处理有效 PAC 时，还需要区分用户声明、设备组和设备声明的接收条件：用户声明对应用户验证信息中的 CLAIMS_VALID SID；设备组对应 COMPOUNDED_AUTHENTICATION SID；设备声明还要求设备信息中的 CLAIMS_VALID SID。各类数据分别进入安全上下文，而不是合并为普通用户组 SID。参见 [MS-KILE §3.4.5.3](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/4ad7ed1f-0bfa-4b5f-bda3-fedbc549a6c0)。参见 [MS-KILE：Compound Identity](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/ee7826f5-d985-4a6b-a167-0df0525daea0) 及 [TGS Exchange](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/2c42487d-2572-4090-999d-0a2d73d8c946)。
 
 参考：[RFC 6113：A Generalized Framework for Kerberos Pre-Authentication](https://www.rfc-editor.org/rfc/rfc6113)。
 
@@ -1267,7 +1267,7 @@ Kerberos FAST（Flexible Authentication Secure Tunneling）为 Kerberos 预身�
 - 资源服务器策略：决定服务端计算机账户是否支持复合身份验证。
 - KDC 策略：决定域控制器是否支持相关协议，以及是否主动请求复合身份验证。
 
-不要把“客户端发送复合身份请求”“资源服务器声明支持”和“KDC 请求复合身份”当成同一个开关。三端配置必须匹配，服务票据中才会包含资源服务器可用于识别用户与设备的复合身份信息。
+不要把“客户端发送复合身份请求”“资源服务器声明支持”和“KDC 请求复合身份”当成同一个开关。KDC 请求复合身份并不是每次复合身份验证的必要前提；关键是客户端实际发送复合身份 TGS-REQ，且目标服务账户声明支持复合身份。
 
 **部署顺序与检查重点**
 
