@@ -345,7 +345,7 @@ async function render(): Promise<void> {
   if (path === "/register") return renderRegister();
   if (path === "/forgot-password") return renderForgot();
   if (path === "/reset-password") return renderReset();
-  if (path === "/two-factor") return renderOtp();
+  if (path === "/2fa" || path === "/two-factor") return renderOtp();
   if (path === "/billing") return renderBilling();
   if (path === "/usage") return renderUsage();
   if (path === "/profile" || path === "/") {
@@ -473,7 +473,7 @@ document.addEventListener("submit", async (event) => {
         const token = required.split("2FA_REQUIRED:")[1]?.split(/[\s,}]/)[0];
         if (token) {
           setPendingOtp({ token, email: String(values.email) });
-          navigate("/two-factor");
+          navigate("/2fa");
           return;
         }
       }

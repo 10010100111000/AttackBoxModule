@@ -129,3 +129,94 @@ test('health endpoint verifies the live database', async (t) => {
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { status: 'ok', database: 'ok' });
 });
+
+test('registration welcome, normal password recovery and own-account 2FA work through the test mailbox', async (t) => {
+  const { baseUrl } = await startTestApp(t);
+  const email = 'test@email.htb';
+  const oldPassword = 'CustomerPass123!';
+  const newPassword = 'RecoveredPass123!';
+
+  const registration = await graph(
+    baseUrl,
+    'mutation($email:String!,$password:String!){register(email:$email,password:$password){token user{id email}}}',
+    { email, password: oldPassword }
+  );
+  assert.equal(registration.register.user.email, email);
+
+  async function mailbox() {
+    const response = await fetch(baseUrl + '/emails/api/messages');
+    assert.equal(response.status, 200);
+    return (await response.json()).messages;
+  }
+
+  assert.match((await mailbox())[0].subject, /Welcome to SpeedNet/i);
+  await graph(
+    baseUrl,
+    'mutation($email:String!){forgotPassword(email:$email)}',
+    { email }
+  );
+  const resetMessage = (await mailbox()).find((message) => /password reset/i.test(message.subject));
+  assert.ok(resetMessage, 'normal password recovery should actually deliver a reset message');
+  const tokenMatch = resetMessage.body.match(/\/reset-password\?token=([a-f0-9-]{36})/i);
+  assert.ok(tokenMatch, 'reset email should contain the actual recovery URL');
+  const result = await graph(
+    baseUrl,
+    'mutation($token:String!,$password:String!){resetPassword(token:$token,newPassword:$password)}',
+    { token: tokenMatch[1], password: newPassword }
+  );
+  assert.equal(result.resetPassword, 'Password has been reset successfully');
+
+  const login = await graph(
+    baseUrl,
+    'mutation($email:String!,$password:String!){login(email:$email,password:$password){token user{id}}}',
+    { email, password: newPassword }
+  );
+  const enabled = await graph(
+    baseUrl,
+    'mutation($input:ProfileInput!){updateProfile(input:$input){twoFactorAuthEnabled}}',
+    { input: { twoFactorAuthEnabled: true } },
+    login.login.token
+  );
+  assert.equal(enabled.updateProfile.twoFactorAuthEnabled, true);
+
+  const response = await fetch(baseUrl + '/graphql', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      query: 'mutation($email:String!,$password:String!){login(email:$email,password:$password){token}}',
+      variables: { email, password: newPassword }
+    })
+  });
+  assert.equal(response.status, 200);
+  const pending = await response.json();
+  assert.equal(pending.data.login, null);
+  assert.equal(pending.errors[0].extensions.code, 'UNAUTHENTICATED');
+  const challengeToken = pending.errors[0].message.match(/^2FA_REQUIRED:([a-f0-9-]{36})$/i)?.[1];
+  assert.ok(challengeToken, 'correct password should produce an account-bound 2FA challenge');
+
+  const otpMessage = (await mailbox()).find((message) => /authentication code/i.test(message.subject));
+  assert.ok(otpMessage);
+  assert.equal(otpMessage.from, 'noreply@speednet.htb');
+  const otp = otpMessage.body.match(/code is: ([0-9]{4})/)?.[1];
+  assert.ok(otp);
+  const verified = await graph(
+    baseUrl,
+    'mutation($token:String!,$otp:String!){verifyTwoFactor(token:$token,otp:$otp){token user{id email}}}',
+    { token: challengeToken, otp }
+  );
+  assert.ok(verified.verifyTwoFactor.token);
+  assert.equal(verified.verifyTwoFactor.user.email, email);
+});
+
+test('unknown account password reset returns the observed User not found error', async (t) => {
+  const { baseUrl } = await startTestApp(t);
+  const response = await fetch(baseUrl + '/graphql', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: 'mutation{forgotPassword(email:"missing@example.test")}' })
+  });
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  assert.equal(result.data, null);
+  assert.match(result.errors[0].message, /User not found/);
+});

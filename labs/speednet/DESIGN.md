@@ -104,11 +104,11 @@ The exact nested return fields for invoice and usage objects are not fully captu
 
 ## Email behavior
 
-- Registration and 2FA flows create actual email message records.
+- Registration, normal password reset and 2FA flows create actual email message records.
 - /emails/ displays the fixed test mailbox test@email.htb.
 - Registration and 2FA emails sent to test@email.htb appear in that inbox.
 - Admin messages are not exposed through the test inbox.
-- Password-reset emails use the normal generic confirmation response.
+- Password-reset emails use the normal generic confirmation response when the recipient exists; the original API returns User not found for unknown accounts.
 - The developer reset mutation is the intentionally vulnerable alternate route.
 - The exact mail-capture implementation is a reconstruction choice, not a recovered original dependency.
 

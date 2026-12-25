@@ -52,7 +52,7 @@ const typeDefs = parse([
 
 function requireUser(context) {
   if (!context.user) {
-    throw new GraphQLError('Authentication required', { extensions: { code: 'UNAUTHENTICATED' } });
+    throw new GraphQLError('Not authenticated', { extensions: { code: 'UNAUTHENTICATED' } });
   }
   return context.user;
 }
@@ -201,6 +201,11 @@ const resolvers = {
       }
       const user = context.db.prepare('SELECT * FROM users WHERE id = ?').get(Number(result.lastInsertRowid));
       seedCustomerBusinessData(context.db, user.id);
+      addMail(context.db, {
+        to: user.email,
+        subject: 'Welcome to SpeedNet ISP',
+        body: 'Welcome to SpeedNet ISP. Your account is ready to use.'
+      });
       return authPayload(user, context.secret);
     },
 
@@ -249,7 +254,8 @@ const resolvers = {
     forgotPassword: (_parent, args, context) => {
       const email = String(args.email || '').trim().toLowerCase();
       const user = context.db.prepare('SELECT * FROM users WHERE email = ? COLLATE NOCASE').get(email);
-      if (user) createResetToken(context.db, user, context);
+      if (!user) throw new GraphQLError('User not found');
+      createResetToken(context.db, user, context);
       return 'Password reset instructions have been sent to your email';
     },
 
@@ -292,7 +298,7 @@ const resolvers = {
       const expected = Buffer.from(pending.otp_hash, 'hex');
       const supplied = Buffer.from(otpHash(otp), 'hex');
       if (expected.length !== supplied.length || !timingSafeEqual(expected, supplied)) {
-        throw new GraphQLError('Invalid authentication code');
+        throw new GraphQLError('Verification failed: Invalid or expired OTP.');
       }
       context.db.prepare('UPDATE two_factor_sessions SET used_at = ? WHERE token = ?').run(Date.now(), token);
       const user = context.db.prepare('SELECT * FROM users WHERE id = ?').get(Number(pending.user_id));

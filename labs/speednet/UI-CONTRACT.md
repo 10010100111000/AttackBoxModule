@@ -9,11 +9,11 @@
 - /login — centered Wi-Fi mark, sign-in form, remember-me and forgot-password link.
 - /register — customer registration.
 - /forgot-password and /reset-password?token=... — real password reset flow.
-- /two-factor — four-digit verification after a 2FA-required login.
+- /2fa — original four-digit verification URL after a 2FA-required login (/two-factor is an internal compatibility alias).
 - /profile — editable customer fields and 2FA switch.
 - /billing — current invoice and invoice history; each download icon retrieves a real CSV for an invoice owned by the authenticated user.
 - /usage — usage statistics from SQLite.
-- /emails/ — fixed test mailbox; messages are read from stored mail records through GET /emails/api/messages.
+- /emails/ — fixed test mailbox; welcomes and password-reset/OTP messages are real database records read through GET /emails/api/messages.
 
 ## Visual fidelity
 
@@ -33,6 +33,8 @@
 - updateProfile accepts ProfileInput with firstName, lastName, address, phoneNumber and twoFactorAuthEnabled.
 - Login can return data.login=null with a 2FA_REQUIRED:<token> GraphQL error and extensions.code UNAUTHENTICATED; verifyTwoFactor accepts token and four-digit OTP.
 - OTP expires in five minutes; incorrect attempts do not invalidate the pending token in the observed behavior.
+- Registering test@email.htb produces a welcome email in the fixed mailbox. An unknown address on normal forgotPassword returns User not found.
+- Original 2FA UI path is /2fa, not /two-factor.
 - The raw JWT is sent in the Authorization header without a Bearer prefix.
 - The public Billing screenshot places the Flag value in the invoice-number column.
 - /emails/ is a separate helper surface for test@email.htb.

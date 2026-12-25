@@ -45,6 +45,7 @@ Primary reconstruction references:
 - GraphQL endpoint at /graphql.
 - Test mail viewer at /emails/, with the advertised mailbox test@email.htb.
 - Password reset page at /reset-password?token=....
+- The 2FA verification page uses /2fa (confirmed in the November 2026 independent solve).
 
 ### Queries
 - userProfile(userId: Int!)
@@ -65,15 +66,15 @@ Primary reconstruction references:
 Exact return types and every field on invoice/usage objects are not fully captured. Define a coherent, page-driven schema and document reconstructed field names as implementation choices. Keep operation names and known argument signatures stable.
 
 ### Confirmed behavioral details
-- Registration creates a normal user and returns an authenticated session.
+- Registration creates a normal user, returns an authenticated session and delivers a welcome email (observed in the fixed test inbox).
 - The frontend sends the JWT as the raw Authorization header value, without a Bearer prefix.
 - userProfile accepts an arbitrary numeric user ID; an authenticated normal user can read the admin profile (BOLA/IDOR).
 - Admin profile observed in public evidence: ID 1, admin@speednet.htb, Arnold Robin; 2FA enabled.
 - devForgotPassword returns the password-reset token in its response for a supplied email and is callable without an Authorization header.
-- forgotPassword follows the normal email flow and does not return the reset token directly.
+- forgotPassword follows the normal email flow and does not return the reset token directly. Original requests for an unknown recipient return User not found.
 - resetPassword consumes the reset token and a new password.
-- Admin login with a password returns a 2FA_REQUIRED:<token> error when 2FA is enabled.
-- The OTP is four decimal digits and expires after five minutes.
+- Admin login with a password returns data.login=null plus a 2FA_REQUIRED:<token> error with extensions.code=UNAUTHENTICATED when 2FA is enabled.
+- The OTP is four decimal digits and expires after five minutes. A public original screenshot shows the mail sender as noreply@speednet.htb.
 - A wrong OTP does not consume the pending login token in the observed test.
 - JSON-array HTTP batching is explicitly demonstrated by public solver evidence; 200 independent operations per request is reported in the latest detailed solve.
 - GraphQL alias batching is also demonstrated by independent public writeups. Array batching and alias batching are different protocol mechanisms and must have separate tests.
