@@ -9,8 +9,8 @@
 
 ## Overall coverage
 
-- **97** Labs in the current catalog: **93 Web Labs** and **4 non-Web/service Labs**.
-- **90 / 93** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
+- **98** Labs in the current catalog: **94 Web Labs** and **4 non-Web/service Labs**.
+- **90 / 94** Web Labs declare `validated_skills`; **4** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **104 / 223** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
 - **304** passing Lab-to-skill mappings across those 104 skills.
@@ -61,6 +61,7 @@
 | Lab | Category | Learning focus | Validated skill IDs | Implemented, not individually mapped | E2E |
 |---|---|---|---|---|---|
 | **alert** | xss, file_read, auth_session | Stored XSS and loopback-only administrator browser capability with real filesystem traversal; distinct from reflected WonderCMS | `xss.stored`<br>`xss.cross-user-action`<br>`file_read.path-traversal` | — | E2E 通过 |
+| **altered** | sqli, auth_session | Combines Laravel session handling, reverse-proxy client identity, PHP type juggling and SQLi file operations. The Docker lab intentionally ends at the Web foothold without inventing User or Root stages. | — | `auth_session.username-enumeration`<br>`auth_session.password-reset`<br>`sqli.union`<br>`sqli.union-column-count`<br>`sqli.union-type`<br>`sqli.db-enumeration`<br>`sqli.file-operations` | 待验收 |
 | **armaxis** | idor, auth_session, file_read, command_injection | A compact Web chain connecting password-reset IDOR with server-side Markdown local-file access in a realistic multi-service application. | `auth_session.password-reset`<br>`idor.direct-object-access`<br>`file_read.lfi` | `command_injection.basic-rce` | E2E 通过 |
 | **artificial** | deserialization, information_disclosure, jwt, service_pivot | 真实 HDF5 反序列化与备份管理平台的 JWT、快照恢复和命令执行边界 | `deserialization.unsafe-parse`<br>`information_disclosure.backup-files`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **base** | auth_session, file_upload | A separate Web-only target stops at the www-data Web Flag. The integrated Challenge repeats the full path and accumulates Web, john User and sudo-find Root Flags. Unix permissions are real: www-data can enumerate /home/john but cannot read user.txt; john cannot read root.txt. | `auth_session.login-bypass`<br>`file_upload.unrestricted-upload` | — | E2E 通过 |
