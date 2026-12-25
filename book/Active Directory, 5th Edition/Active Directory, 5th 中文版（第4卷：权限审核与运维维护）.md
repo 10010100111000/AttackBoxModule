@@ -24,7 +24,7 @@ DACL（Discretionary Access Control List）描述对目录对象及其相关操�
 
 Windows 自主访问检查对 NULL DACL 和空 DACL（Empty DACL）采用不同的处理方式。缺失或为 NULL 的 DACL 不限制自主访问；空 DACL 存在但没有 ACE，因此通过 DACL 授予的访问权为空。所有者隐含权利、特权及其他独立授权规则仍按各自的机制处理。AD DS 对安全描述符的修改和目录操作另有相应的授权约束。
 
-在域 Kerberos 登录中，经验证的 PAC 提供用户和组等授权数据，但 PAC 本身不是访问令牌。Windows 会根据 PAC、账户信息和本机安全策略建立可用于访问检查的安全上下文；目录对象的访问检查再结合该安全上下文、请求的访问掩码，以及对象 DACL 中适用的 ACE 进行判断。PAC 的结构、签名与跨域处理参见《Active Directory》第 2 卷第 10 章。
+在域 Kerberos 登录中，经验证的 PAC 提供用户和组等授权数据，但 PAC 本身不是访问令牌。Windows 会根据 PAC、账户信息和本机安全策略建立可用于访问检查的安全上下文；目录对象的访问检查再结合该安全上下文、请求的访问掩码，以及对象 DACL 中适用的 ACE 进行判断。PAC 的结构、签名与跨域处理参见《Active Directory》第 2 卷第 10 章。 跨林访问还涉及信任边界上的 SID Filtering 和 Claims Transformation；这些机制决定哪些外部授权数据可以进入资源域的安全上下文，而目录对象 DACL 仍负责判断请求的访问权。AD FS 信赖方令牌的声明处理属于独立机制，参见第 5 卷第 21 章。
 
 本章以 AD DS 的目录对象访问控制为重点，介绍属性读取与写入、子对象创建、对象特定 GUID、验证写入和扩展权限。访问令牌的构造、SID 属性及 SRM 的通用访问检查机制参见《Windows Security Internals》第 2 卷第 4—7 章和第 3 卷第 12、14 章。
 
