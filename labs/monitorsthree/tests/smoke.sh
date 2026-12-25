@@ -30,10 +30,15 @@ pass 'portal and Cacti seed data'
 
 # The Duplicati configuration is intentionally readable to Marcus, while its
 # seed script and immutable flag source remain root-only.
-test -r /opt/duplicati/config/Duplicati-server.sqlite || fail 'Duplicati database missing'
-test "$(sqlite3 /opt/duplicati/config/Duplicati-server.sqlite "SELECT Name FROM Backup WHERE Name='Cacti Backup'")" = 'Cacti Backup' || fail 'Cacti Backup profile'
+test -r /opt/duplicati/config/Duplicati-server.sqlite || fail 'Duplicati server database missing'
+test -r /opt/duplicati/config/CTADPNHLTC.sqlite || fail 'Duplicati backup database missing'
+su -s /bin/sh marcus -c 'test -r /opt/duplicati/config/CTADPNHLTC.sqlite' || fail 'Marcus cannot read Duplicati backup database'
+test "$(sqlite3 /opt/duplicati/config/Duplicati-server.sqlite "SELECT DBPath FROM Backup WHERE ID=4")" = '/config/CTADPNHLTC.sqlite' || fail 'original Duplicati DBPath'
+test "$(sqlite3 /opt/duplicati/config/Duplicati-server.sqlite "SELECT Name FROM Backup WHERE Name='Cacti 1.2.26 Backup'")" = 'Cacti 1.2.26 Backup' || fail 'Cacti 1.2.26 Backup profile'
 test -f /source/var/www/html/cacti/include/config.php || fail 'Cacti backup source path'
-find /source/opt/backups/cacti -maxdepth 1 -name 'duplicati-*.dlist.zip' -print -quit | grep -q . || fail 'Cacti Duplicati archive'
+test "$(find /source/opt/backups/cacti -maxdepth 1 -name 'duplicati-*.dlist.zip' | wc -l | tr -d ' ')" = 3 || fail 'original Duplicati dlist archives'
+test "$(find /source/opt/backups/cacti -maxdepth 1 -name 'duplicati-*.dblock.zip' | wc -l | tr -d ' ')" = 3 || fail 'original Duplicati dblock archives'
+test "$(find /source/opt/backups/cacti -maxdepth 1 -name 'duplicati-*.dindex.zip' | wc -l | tr -d ' ')" = 3 || fail 'original Duplicati dindex archives'
 su -s /bin/sh marcus -c 'test -r /opt/duplicati/config/Duplicati-server.sqlite' || fail 'Marcus cannot read Duplicati database'
 test "$(sqlite3 /opt/duplicati/config/Duplicati-server.sqlite "SELECT Value FROM Option WHERE BackupID=-2 AND Name='server-passphrase'")" = 'Wb6e855L3sN9LTaCuwPXuautswTIQbekmMAr7BrK2Ho=' || fail 'Duplicati server passphrase'
 test "$(sqlite3 /opt/duplicati/config/Duplicati-server.sqlite "SELECT Value FROM Option WHERE BackupID=-2 AND Name='server-passphrase-salt'")" = 'xTfykWV1dATpFZvPhClEJLJzYA5A4L74hX7FK8XmY0I=' || fail 'Duplicati server passphrase salt'
