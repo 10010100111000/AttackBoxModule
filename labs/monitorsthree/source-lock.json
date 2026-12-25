@@ -197,7 +197,7 @@
   },
   "validation": {
     "static_checks": {
-      "shell_syntax": "passed: latest monitorsthree-entrypoint.sh and smoke.sh checked with sh -n; existing bootstrap, healthcheck, and Duplicati wrapper shell checks remain valid",
+      "shell_syntax": "passed: entrypoint and smoke.sh checked with sh -n before the Duplicati rotation addition; both new rotation shell fragments also checked with sh -n",
       "php_syntax": "passed: latest duplicati-auth-smoke.php checked with php -l; portal PHP files were previously linted and are unchanged",
       "md5_admin_password": "verified against portal admin hash",
       "cacti_admin_password": "bcrypt verification passed",
@@ -211,13 +211,14 @@
     "healthcheck": "not-run",
     "browser_review": "not-run",
     "player_path": "not-run",
-    "note": "The original public Duplicati export is retained for its authentic databases and backup volumes, but the server passphrase and salt are rotated at container start so the public export's original authentication material cannot be reused against a running instance. Static shell/PHP checks pass; image build and full attack-chain runtime acceptance remain pending.",
+    "note": "The public upstream export is retained for authentic Duplicati databases and backup volumes, but entrypoint rotates the server-passphrase hash and salt per instance before the service starts. Static shell/PHP checks and an isolated PHP/SQLite rotation test pass; Docker build, live Duplicati auth, backup/restore, Cacti import execution, and post-restore root SSH remain runtime gates.",
     "duplicati_auth_smoke": "implemented using the per-instance stored salted hash, original nonce response formula, persistent cookie jar, raw URL decoding that preserves Base64 plus signs, and latest matching cookie selection; runtime-not-run",
     "cacti_admin_smoke": "smoke.sh authenticates with recovered Cacti admin credentials, verifies Package Import access, confirms the vulnerable resource/ write branch and fopen write primitive exist in the pinned 1.2.26 source, and checks www-data can write the resource directory; runtime-not-run.",
     "cacti_rce": "static vulnerable code path and write preconditions checked; actual signed package upload and PHP execution not runtime-verified",
     "root_flag_restore": "original 0644 mode and /source/tmp/root_output restore path configured; restore not runtime-verified",
     "root_ssh_restore": "entrypoint creates a random root password (not usable over SSH), generates a root SSH keypair with matching authorized_keys, and sshd allows only public-key root login; smoke attempts Marcus and root key logins; Duplicati restore path not runtime-verified.",
     "duplicati_access_boundary": "configured: root:marcus 0750 directory and root:marcus 0640 SQLite/WAL/SHM; smoke asserts Marcus can read and www-data cannot",
-    "duplicati_auth_smoke_php": "passed: php -l after rawurldecode and latest-cookie selection changes"
+    "duplicati_auth_smoke_php": "passed: php -l after rawurldecode and latest-cookie selection changes",
+    "duplicati_passphrase_rotation": "passed isolated test: generate random passphrase and salt, reproduce the Duplicati SHA-256(password_bytes || salt_bytes) Base64 format with PHP, and update/verify the two Option rows in SQLite. Full image startup remains untested."
   }
 }
