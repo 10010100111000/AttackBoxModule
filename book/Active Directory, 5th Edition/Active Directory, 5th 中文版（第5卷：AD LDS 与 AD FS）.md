@@ -87,7 +87,7 @@ AD LDS 还允许管理员实际配置 LDAP 服务的监听端口。传统 Active
 
 #### 没有 SRV 记录
 
-AD LDS 不属于 AD DS 的域控制器集合，因此不能像域控制器一样通过 DC Locator 完成发现。即使为 AD LDS 手动注册类似的 DNS SRV 记录，也不能使它成为可供 DC Locator 选择的域控制器。原书的网络跟踪指出，域控制器定位涉及针对标准 LDAP 端口的探测及用于判断 DC 属性的 LDAP Ping，而 AD LDS 并不提供完整的域控制器定位功能。应用程序需要配置 AD LDS 实例的服务器地址和端口，或使用适合该服务的发现机制。
+AD LDS 不属于 AD DS 的域控制器集合，因此不能像域控制器一样通过 DC Locator 完成发现。即使为 AD LDS 手动注册类似的 DNS SRV 记录，也不能使它成为可供 DC Locator 选择的域控制器。DC Locator 的 DNS 模式先查询 `_ldap._tcp` 等 SRV 记录，得到候选域控制器后，再向候选服务器的 UDP 389 端口发送 LDAP Ping。这里使用的是无连接 LDAP（CLDAP），不是面向目录查询的 TCP LDAP 会话；客户端通常以针对 RootDSE 的匿名 SearchRequest 探测，域控制器则通过 Netlogon 响应返回域控制器标志、域和站点等信息。UDP LDAP 的用途主要就是这类 LDAP Ping，不能用它执行普通的认证目录查询。AD LDS 不提供 Netlogon 域控制器广告和完整的 DC Locator 响应，因此即使它监听 TCP 389，也不会因此成为 DC Locator 可选择的域控制器。应用程序需要配置 AD LDS 实例的服务器地址和端口，或使用适合该服务的发现机制。参见 [Microsoft：定位 Active Directory 域控制器](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/dc-locator)、[Microsoft：域加入日志分析中的 LDAP Ping](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/domain-join-log-analysis) 和 [MS-NRPC：DsrGetDcNameEx2](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrpc/fb8e1146-a045-4c31-98d1-c68507ad5620)。
 
 AD LDS 可以在 AD DS 中发布服务连接点（Service Connection Point，SCP）对象，用于提供实例发现信息。SCP 通常位于承载相应服务的计算机对象下，实际位置与发布行为取决于配置。`keywords` 和 `serviceBindingInformation` 等属性可以保存用于识别及连接实例的信息。示例 20-1 展示了相关属性。
 
