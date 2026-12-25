@@ -202,6 +202,7 @@ with sync_playwright() as playwright:
     ok(alert.locator("a").get_attribute("href") == "https://bigous.me", "Profile bio preserves its original external blog link")
     ok(page.url == dashboard_url, "AJAX profile interaction does not navigate away from the dashboard")
     ok(rows.count() == 8, "Player table remains available after opening a profile")
+    page.evaluate("window.scrollTo(0, 65)")
     shot(page, "altered-profile-big0us.png")
 
     with page.expect_response(lambda item: "/api/getprofile" in item.url and "id=2" in item.url) as second_response:
