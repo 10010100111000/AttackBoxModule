@@ -53,21 +53,25 @@ function xsrfCookie(): string
     foreach ($cookies ?: [] as $cookieLine) {
         $parts = explode("\t", $cookieLine);
         if (count($parts) >= 7 && $parts[5] === 'xsrf-token') {
-            return $parts[6];
+            return urldecode($parts[6]);
         }
     }
     throw new RuntimeException('Duplicati did not issue an XSRF cookie');
 }
 
 try {
-    request('GET', '/login.html');
+    request('GET', '/');
     $xsrf = xsrfCookie();
+    if ($xsrf === '') {
+        request('GET', '/login.html');
+        $xsrf = xsrfCookie();
+    }
 
     $nonceResponse = request(
         'POST',
         '/login.cgi',
         http_build_query(['get-nonce' => '1']),
-        ['Content-Type: application/x-www-form-urlencoded', 'X-XSRF-Token: ' . $xsrf]
+        ['Content-Type: application/x-www-form-urlencoded', 'X-XSRF-Token: ' . $xsrf, 'X-Requested-With: XMLHttpRequest']
     );
     $nonceData = json_decode($nonceResponse, true, 512, JSON_THROW_ON_ERROR);
     if (empty($nonceData['Nonce']) || empty($nonceData['Salt'])) {
@@ -81,7 +85,7 @@ try {
         'POST',
         '/login.cgi',
         http_build_query(['password' => $noncePassword]),
-        ['Content-Type: application/x-www-form-urlencoded', 'X-XSRF-Token: ' . xsrfCookie()]
+        ['Content-Type: application/x-www-form-urlencoded', 'X-XSRF-Token: ' . xsrfCookie(), 'X-Requested-With: XMLHttpRequest']
     );
 
     $xsrf = xsrfCookie();
