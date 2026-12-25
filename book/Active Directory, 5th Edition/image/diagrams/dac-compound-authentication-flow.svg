@@ -29,18 +29,18 @@
   <text x="1515" y="171" text-anchor="middle" class="small">承载 SMB / 文件访问服务</text>
 
   <path d="M335 135H700" class="line"/>
-  <text x="518" y="119" text-anchor="middle" class="small">1. AS/TGS 身份验证</text>
+  <text x="518" y="119" text-anchor="middle" class="small">1. AS-REQ（用户身份验证）</text>
   <path d="M700 205H335" class="line"/>
-  <text x="518" y="194" text-anchor="middle" class="small">2. 用户 TGT / 声明数据</text>
+  <text x="518" y="194" text-anchor="middle" class="small">2. AS-REP / 用户 TGT</text>
 
   <path d="M335 260H700" class="line"/>
   <text x="518" y="245" text-anchor="middle" class="small">3. 请求文件服务器服务票据</text>
-  <text x="518" y="280" text-anchor="middle" class="small">客户端提供复合身份材料</text>
-  <path d="M700 330H1365" class="line"/>
-  <text x="1032" y="315" text-anchor="middle" class="small">4. KDC 检查资源账户支持情况并签发服务票据</text>
-  <text x="1032" y="350" text-anchor="middle" class="small">PAC 可携带用户声明及用户/设备复合身份信息</text>
+  <text x="518" y="280" text-anchor="middle" class="small">TGS-REQ：计算机 TGT 显式 Armoring</text>
+  <path d="M700 330H335" class="line"/>
+  <text x="518" y="315" text-anchor="middle" class="small">4. TGS-REP：向客户端返回服务票据</text>
+  <text x="518" y="350" text-anchor="middle" class="small">PAC 可携带用户声明及设备身份信息</text>
 
-  <path d="M1365 385H335" class="line"/>
+  <path d="M335 385H1365" class="line"/>
   <text x="850" y="374" text-anchor="middle" class="small">5. 客户端向文件服务器发送 AP-REQ</text>
 
   <rect x="90" y="420" width="460" height="105" rx="10" fill="#f1edf8" class="node"/>
@@ -58,8 +58,9 @@
   <text x="1380" y="483" text-anchor="middle" class="body">NTFS DACL + Central Access Policy</text>
   <text x="1380" y="507" text-anchor="middle" class="small">共同决定请求是否获准</text>
 
-  <path d="M550 472H620" class="line"/>
+  <path d="M320 525V542H1380V525" class="line"/>
   <path d="M1080 472H1150" class="line"/>
+  <path d="M1515 385V400H320V420" class="line"/>
 
   <rect x="90" y="560" width="1520" height="55" rx="9" fill="#f7f9fb" stroke="#dce4ec"/>
   <text x="850" y="584" text-anchor="middle" class="body">客户端、KDC、资源服务器必须分别支持并配置对应功能；用户声明与设备复合身份是不同数据。</text>
