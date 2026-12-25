@@ -18,7 +18,7 @@
 <text x="483" y="197" text-anchor="middle" font-size="20" font-weight="700">Tombstone（墓碑）</text><text x="483" y="226" text-anchor="middle" font-size="16">大部分原始属性已被移除</text>
 <path d="M648 207H707" stroke="#52667a" stroke-width="2" marker-end="url(#arr)"/>
 <rect x="709" y="164" width="390" height="86" rx="10" fill="#f8e8e8" stroke="#a65b5b" stroke-width="2"/>
-<text x="904" y="197" text-anchor="middle" font-size="20" font-weight="700">Garbage Collection（垃圾回收）</text><text x="904" y="226" text-anchor="middle" font-size="16">Tombstone Lifetime 到期后物理清理</text>
+<text x="904" y="197" text-anchor="middle" font-size="20" font-weight="700">Garbage Collection（垃圾回收）</text><text x="904" y="226" text-anchor="middle" font-size="16">保留期到期后由垃圾回收清理</text>
 <!-- lane 2 -->
 <rect x="30" y="306" width="1100" height="260" rx="14" fill="#f7fafc" stroke="#8b9eaf" stroke-width="1.5"/>
 <text x="52" y="339" font-size="20" font-weight="700">B. 已启用 Recycle Bin</text>
@@ -32,7 +32,7 @@
 <text x="657" y="389" text-anchor="middle" font-size="20" font-weight="700">Recycled Object</text><text x="657" y="416" text-anchor="middle" font-size="16">大部分原始属性已清理</text><text x="657" y="436" text-anchor="middle" font-size="14" fill="#52667a">isRecycled = TRUE</text>
 <path d="M775 401H812" stroke="#52667a" stroke-width="2" marker-end="url(#arr)"/>
 <rect x="814" y="358" width="285" height="86" rx="10" fill="#f8e8e8" stroke="#a65b5b" stroke-width="2"/>
-<text x="956" y="389" text-anchor="middle" font-size="20" font-weight="700">Garbage Collection</text><text x="956" y="416" text-anchor="middle" font-size="16">Tombstone Lifetime 到期后清理</text>
+<text x="956" y="389" text-anchor="middle" font-size="20" font-weight="700">Garbage Collection</text><text x="956" y="416" text-anchor="middle" font-size="16">保留期到期后由垃圾回收清理</text>
 <!-- restore branch -->
 <path d="M383 444V486" stroke="#398267" stroke-width="2" marker-end="url(#arr)"/>
 <rect x="266" y="488" width="235" height="58" rx="10" fill="#e5f2ec" stroke="#398267" stroke-width="2"/>
