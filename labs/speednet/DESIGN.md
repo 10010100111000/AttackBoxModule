@@ -6,8 +6,7 @@
 
 ## Product shape
 
-Build a compact but complete ISP customer portal with real daily workflows:
-- Public ISP landing page and service plans.
+Build a compact ISP customer portal matching the public evidence, with real daily workflows:
 - Registration and login.
 - Profile page with editable contact details and 2FA setting.
 - Billing page with current invoice and invoice history.
@@ -114,7 +113,6 @@ The exact nested return fields for invoice and usage objects are not fully captu
 ## Acceptance plan
 
 ### Normal business
-- Landing page and plan browsing.
 - Register, login and logout.
 - Profile read/update.
 - Current invoice and invoice history.
