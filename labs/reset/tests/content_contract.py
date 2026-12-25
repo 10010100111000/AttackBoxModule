@@ -50,9 +50,10 @@ for command in (
 assert "rm -f /var/www/html/index.html" in setup
 assert "useradd --uid 1000" in setup and "useradd --uid 1001" in setup
 assert "usermod -a -G adm www-data" in setup
-assert "getent services exec tcp" in setup
-assert "getent services login tcp" in setup
-assert "getent services shell tcp" in setup
+assert 'getent services "$name"' in setup
+assert "getent services exec" in setup
+assert "getent services login" in setup
+assert "getent services shell" in setup
 assert "chmod 0757 /var/www/html/private_34eee5d2" in setup
 assert "chmod 0700 /opt/reset/seed" in setup
 assert "chmod 0400 /opt/reset/seed/*.txt" in setup
