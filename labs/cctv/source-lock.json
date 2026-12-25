@@ -508,7 +508,9 @@
       "https://github.com/prabhatverma47/motionEye-RCE-through-config-parameter",
       "https://github.com/motioneye-project/motioneye/blob/0.43.1b4/motioneye/config.py",
       "https://github.com/motioneye-project/motioneye/blob/0.43.1b4/motioneye/meyectl.py",
-      "https://github.com/motioneye-project/motioneye/blob/0.43.1b4/motioneye/scripts/relayevent.sh"
+      "https://github.com/motioneye-project/motioneye/blob/0.43.1b4/motioneye/scripts/relayevent.sh",
+      "https://github.com/BridgerAlderson/CVE-2024-51482",
+      "https://github.com/c0gnit00/hackthebox-writeups/blob/88fc5b0639487c057630c85977b9ade8647c3d41/_posts/2026-07-11-cctv.md"
     ],
     "verified_mappings": [
       {
@@ -529,8 +531,8 @@
         "area": "ZoneMinder SQL injection",
         "original_evidence": "CVE-2024-51482 affects event.php removetag tid in ZoneMinder versions through 1.37.64; original machine runs 1.37.63.",
         "implementation": "ZoneMinder source commit a24fbe4574b42804167fc9686d7d96d8091c67f0; labs/cctv/tests/zoneminder-sqli-smoke.py",
-        "verification": "Upstream ZoneMinder 1.37.63 source confirms web/ajax/event.php interpolates removetag tid into the Events_Tags query; web/skins/classic/views/events.php builds the normal Events list from an INNER JOIN with Events; web/api/app/Controller/EventsController.php lists Event models; and web/api/app/Controller/AppController.php rejects API requests when APIEnabled != 1. The Events_Tags table has four columns. In the removetag branch, a true UNION result skips the deletion branch and calls ajaxResponse() with the default result; a false UNION result enters the bound DELETE FROM Tags path and calls ajaxResponse(array('response'=>0)). Both branches can return HTTP 200, so the player oracle now preserves and parses the JSON body instead of expecting HTTP 200/500. Runtime SQLi and extraction remain pending G3.5.",
-        "result": "UPSTREAM_PATH_STATICALLY_CONFIRMED; JSON-body boolean oracle corrected in the player test and guarded by Content Contract; live UI/API visibility and extraction remain runtime-pending."
+        "verification": "Upstream ZoneMinder 1.37.63 source confirms removetag interpolates tid into the Events_Tags query, while the query result is consumed by dbNumRows() and only a row count affects the response. Public CCTV reproductions confirm this is a time-based blind SQLi: response/UNION inference is unreliable and both boolean branches can surface as HTTP 500. The player now uses conditional SLEEP with IF(condition, SLEEP(1.5)+1, 1), keeping the SELECT truthy for both outcomes so the row-count path does not delete the seeded Tag; the parameterized DELETE uses EventId=999999 to avoid altering seeded Event_Tags rows. Runtime extraction is pending the next full run.",
+        "result": "UPSTREAM_PATH_AND_PUBLIC_TIME-BASED_REPRODUCTION_CONFIRMED; player oracle rewritten to use conditional SLEEP and avoid the destructive false-row branch; runtime extraction pending."
       },
       {
         "area": "mark password cracking",
@@ -577,7 +579,7 @@
       "Original proc hidepid=invisible is not reproduced because the target runtime does not grant CAP_SYS_ADMIN; process-environment access remains separately permission-checked."
     ],
     "blockers": [],
-    "gate_note": "G3.5 static reproduction-fidelity review remains PASS. Build & Health #177 passed. The first full player-chain run #178 rebuilt and started the image successfully, then failed at the first ZoneMinder boolean UNION probe with HTTP 500 and an empty response body. Upstream Events_Tags schema shows four columns and column 3 is AssignedDate TIMESTAMP; the prior UNION used integer 3 in that column. The player payload is corrected to use NOW() for the timestamp column, and failure diagnostics now collect Apache, ZoneMinder and MySQL logs. The next branch push reruns the staged chain; no Flag has yet been runtime-verified.",
+    "gate_note": "G3.5 static reproduction-fidelity review remains PASS. Build & Health #177 passed. Full player runs #178 and #179 both built and started the image, then failed at the ZoneMinder response/UNION oracle with HTTP 500. Public CCTV writeups and CVE-2024-51482 PoCs confirm that response/UNION inference is unreliable because dbNumRows() consumes the result; the supported reproduction is conditional time-based extraction. The prior timing sanity probe also returned a false row-count result and could enter the Tag deletion branch. The player is now rewritten to use IF(condition, SLEEP(1.5)+1, 1), which remains truthy in both branches and preserves the seeded Tag; the prepared DELETE uses a non-existent EventId sentinel. The next branch run rebuilds and tests this corrected, non-destructive time oracle. No Web/User/Root Flag has yet been runtime-verified.",
     "build_validation": {
       "workflow": "CCTV build and normal-service smoke",
       "run_number": 171,
@@ -597,19 +599,19 @@
       "player_attack_chain_e2e": "NOT_RUN: user approved G3.5 and the staged runtime plan. Begin with build and normal-service validation only; player-chain E2E is deferred until the image passes.",
       "latest_player_chain_attempt": {
         "workflow": "CCTV build and normal-service smoke",
-        "run_number": 178,
-        "run_id": 51744838058,
-        "commit": "c7b46d451136fbd19f110189057a5b33635fce0e",
+        "run_number": 179,
+        "run_id": 51745495215,
+        "commit": "b2c89e22af30c77059e618fc0cb34ff1770c9371",
         "result": "FAIL",
         "checks": {
           "docker_build": "PASS",
           "image_size_budget": "PASS",
           "container_start": "PASS",
           "healthcheck": "PASS",
-          "normal_service_and_player_step": "FAIL at first ZoneMinder boolean UNION probe",
+          "normal_service_and_player_step": "FAIL at response-based ZoneMinder UNION oracle",
           "error": "ZoneMinder boolean oracle returned HTTP 500 with an empty response body."
         },
-        "first_failure": "The Events_Tags four-column UNION used integer 3 in column 3, which is AssignedDate TIMESTAMP in the upstream schema. The probe now uses NOW() for that column; the exact database exception was not captured in #178, so this is a schema-grounded correction to be verified on rerun."
+        "first_failure": "The timestamp-compatible UNION still returned HTTP 500. Public source review shows response/UNION inference is not reliable for this endpoint because dbNumRows() consumes the result; a time-based oracle is required. The earlier SLEEP sanity probe also returned a false row-count result and could delete the seeded Tag. The player is now rewritten to use IF(condition, SLEEP(1.5)+1, 1), preserving a row in both branches."
       }
     },
     "player_side_checks": {
@@ -628,11 +630,11 @@
       },
       "sql_injection_web_flag_extraction": {
         "test": "labs/cctv/tests/zoneminder-sqli-smoke.py",
-        "oracle": "Authenticated boolean SQLi oracle using the ZoneMinder JSON response shape. Events_Tags column 3 is AssignedDate TIMESTAMP; UNION probes must use NOW() in that position. Both branches return HTTP 200, true omits response and false includes response: 0.",
-        "method": "Binary-search LENGTH(expression), then binary-search ASCII(SUBSTRING(expression, position, 1)) for each character.",
+        "oracle": "Authenticated time-based blind SQLi. Each condition is wrapped in IF(condition, SLEEP(1.5)+1, 1), so both outcomes remain truthy and dbNumRows() does not enter the Tag deletion branch. The prepared DELETE is given EventId=999999 so it does not remove seeded Event_Tags associations.",
+        "method": "Calibrate a median baseline, test true/false timing conditions, then binary-search LENGTH(expression) and ASCII(SUBSTRING(expression, position, 1)) using conditional SLEEP.",
         "expected": "The reconstructed value exactly matches the Web Flag in labs/cctv/flags/releases/1.0.0.json and is printed as WEB_FLAG=...",
-        "implementation_status": "CODED: the first full runtime attempt #178 reached the boolean probe but returned HTTP 500 with an empty body. The Events_Tags schema confirms the third UNION column is TIMESTAMP; the probe now uses NOW() rather than numeric 3, and the static contract enforces the type-correct shape. Runtime extraction remains pending.",
-        "runtime_status": "FAILED at the first boolean UNION probe in run #178: HTTP 500, empty body. Corrected the timestamp column expression to NOW(); rerun pending."
+        "implementation_status": "CODED: response/UNION inference failed in #178/#179 with HTTP 500. Public reproduction review confirms time-based extraction is the reliable path. The test now uses a non-destructive conditional-SLEEP oracle and the static contract enforces it; runtime extraction remains pending.",
+        "runtime_status": "NOT_VERIFIED: #178 and #179 failed before extraction at the response/UNION oracle. Corrected to conditional time-based extraction; next full run pending."
       },
       "live_credential_chain": {
         "test": "labs/cctv/tests/smoke.sh",
@@ -650,7 +652,7 @@
       }
     },
     "pending_runtime_validation": [
-      "Verify the type-correct ZoneMinder JSON boolean oracle: true returns {result: Ok}; false returns {result: Ok, response: 0}. Then extract and compare the exact Web Flag and recover mark's bcrypt hash.",
+      "Run the non-destructive conditional-SLEEP oracle against the clean image; verify true/false timing separation, exact Web Flag extraction and mark bcrypt hash extraction.",
       "Run pinned RockYou-10 John cracking and verify the recovered mark password authenticates over SSH.",
       "Verify live TCP/5000 packet capture recovers the sa_mark password and that it retrieves the exact User Flag.",
       "Run the SSH-forwarded motionEye interval-snapshot exploit and compare the exact Root Flag with the Flag Manifest.",
