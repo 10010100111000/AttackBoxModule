@@ -6,13 +6,11 @@ on:
     paths:
       - 'labs/pandora/tests/browser_acceptance.py'
       - 'labs/pandora/scripts/healthcheck.sh'
-      - '.github/workflows/pandora-browser.yml'
   pull_request:
     branches: [main]
     paths:
       - 'labs/pandora/tests/browser_acceptance.py'
       - 'labs/pandora/scripts/healthcheck.sh'
-      - '.github/workflows/pandora-browser.yml'
   workflow_dispatch:
 
 permissions:
@@ -29,11 +27,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          trap 'docker logs pandora-browser || true; docker rm -f pandora-browser >/dev/null 2>&1 || true' EXIT
+          network=pandora-browser-net
+          docker network create --driver bridge --internal "$network" >/dev/null
+          trap 'docker logs pandora-browser || true; docker rm -f pandora-browser >/dev/null 2>&1 || true; docker network rm "$network" >/dev/null 2>&1 || true' EXIT
           docker build --pull -t pandora-lab:browser labs/pandora
-          docker run -d --name pandora-browser \
-            --cap-add=SETUID --cap-add=SETGID --cap-add=DAC_READ_SEARCH --cap-add=SYS_NICE \
-            pandora-lab:browser
+          docker run -d --name pandora-browser --network "$network" pandora-lab:browser
+          test "$(docker network inspect --format '{{.Internal}}' "$network")" = true
+          test "$(docker inspect --format '{{.HostConfig.Privileged}}' pandora-browser)" = false
+          cap_add="$(docker inspect --format '{{json .HostConfig.CapAdd}}' pandora-browser)"
+          case "$cap_add" in null|'[]') ;; *) echo "Unexpected extra capabilities: $cap_add" >&2; exit 1 ;; esac
+          echo 'PASS: Pandora browser target uses Docker-default capabilities on an internal bridge'
           for attempt in $(seq 1 180); do
             state="$(docker inspect --format '{{.State.Status}}' pandora-browser)"
             health="$(docker inspect --format '{{.State.Health.Status}}' pandora-browser)"

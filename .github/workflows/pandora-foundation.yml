@@ -5,6 +5,8 @@ on:
     branches: [lab/htb-pandora]
     paths:
       - 'labs/pandora/**'
+      - '.github/workflows/pandora-foundation.yml'
+      - '.github/workflows/pandora-browser.yml'
       - '!labs/pandora/*.md'
       - '!labs/pandora/**/*.md'
       - '!labs/pandora/public/**'
@@ -15,6 +17,8 @@ on:
     branches: [main]
     paths:
       - 'labs/pandora/**'
+      - '.github/workflows/pandora-foundation.yml'
+      - '.github/workflows/pandora-browser.yml'
       - '!labs/pandora/*.md'
       - '!labs/pandora/**/*.md'
       - '!labs/pandora/public/**'
@@ -54,9 +58,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          trap 'docker logs pandora-ci || true; docker rm -f pandora-ci >/dev/null 2>&1 || true' EXIT
+          network=pandora-ci-net
+          docker network create --driver bridge --internal "$network" >/dev/null
+          trap 'docker logs pandora-ci || true; docker rm -f pandora-ci >/dev/null 2>&1 || true; docker network rm "$network" >/dev/null 2>&1 || true' EXIT
           docker build --pull -t pandora-lab:foundation labs/pandora
-          docker run -d --name pandora-ci --cap-add=SETUID --cap-add=SETGID --cap-add=DAC_READ_SEARCH --cap-add=SYS_NICE -p 127.0.0.1:18080:80 -p 127.0.0.1:12222:22 -p 127.0.0.1:1161:161/udp pandora-lab:foundation
+          docker run -d --name pandora-ci --network "$network" -p 127.0.0.1:18080:80 -p 127.0.0.1:12222:22 -p 127.0.0.1:1161:161/udp pandora-lab:foundation
+          test "$(docker network inspect --format '{{.Driver}}' "$network")" = bridge
+          test "$(docker network inspect --format '{{.Internal}}' "$network")" = true
+          test "$(docker inspect --format '{{.HostConfig.Privileged}}' pandora-ci)" = false
+          test "$(docker inspect --format '{{.HostConfig.NetworkMode}}' pandora-ci)" = "$network"
+          cap_add="$(docker inspect --format '{{json .HostConfig.CapAdd}}' pandora-ci)"
+          case "$cap_add" in null|'[]') ;; *) echo "Unexpected extra capabilities: $cap_add" >&2; exit 1 ;; esac
+          echo 'PASS: Pandora runs on an internal bridge with Docker-default capabilities only'
           for attempt in $(seq 1 180); do
             state="$(docker inspect --format '{{.State.Status}}' pandora-ci)"
             health="$(docker inspect --format '{{.State.Health.Status}}' pandora-ci)"

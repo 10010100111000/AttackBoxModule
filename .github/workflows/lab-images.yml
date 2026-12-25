@@ -494,6 +494,12 @@ jobs:
           }
           trap cleanup EXIT
           case "$LAB_SLUG" in
+            pandora)
+              # Match AttackBox target runtime: isolated internal bridge, no extra capabilities.
+              smoke_network=pandora-smoke-net
+              docker network create --driver bridge --internal "$smoke_network" >/dev/null
+              args=(--network "$smoke_network")
+              ;;
             caption)
               # Caption's real administrator browser resolves its in-container
               # target hostname to loopback. Give Chromium an isolated network
@@ -548,6 +554,12 @@ jobs:
             docker image inspect --format="Environment runtime image size: {{.Size}} bytes" "$IMAGE"
           fi
           test_container=$(docker run -d "${args[@]}" "$IMAGE")
+          if [ "$LAB_SLUG" = "pandora" ]; then
+            test "$(docker network inspect --format '{{.Internal}}' "$smoke_network")" = true
+            test "$(docker inspect --format '{{.HostConfig.Privileged}}' "$test_container")" = false
+            cap_add="$(docker inspect --format '{{json .HostConfig.CapAdd}}' "$test_container")"
+            case "$cap_add" in null|'[]') ;; *) echo "Unexpected Pandora extra capabilities: $cap_add" >&2; exit 1 ;; esac
+          fi
           if [ "$LAB_SLUG" = "race" ]; then
             docker exec "$test_container" mkdir -p /tmp/race-ci-tests
             docker cp labs/race/tests/. "$test_container:/tmp/race-ci-tests/"
@@ -756,6 +768,12 @@ jobs:
           trap cleanup EXIT
           args=(--network none)
           case "$LAB_SLUG" in
+            pandora)
+              # Match the AttackBox target runtime: internal bridge and Docker-default capabilities.
+              network=pandora-release-smoke
+              docker network create --driver bridge --internal "$network" >/dev/null
+              args=(--network "$network")
+              ;;
             caption)
               network=caption-release-smoke
               docker network create --internal "$network"
@@ -804,6 +822,12 @@ jobs:
               ;;
           esac
           container="$(docker run -d "${args[@]}" "$IMAGE")"
+          if [ "$LAB_SLUG" = "pandora" ]; then
+            test "$(docker network inspect --format '{{.Internal}}' "$network")" = true
+            test "$(docker inspect --format '{{.HostConfig.Privileged}}' "$container")" = false
+            cap_add="$(docker inspect --format '{{json .HostConfig.CapAdd}}' "$container")"
+            case "$cap_add" in null|'[]') ;; *) echo "Unexpected Pandora extra capabilities: $cap_add" >&2; exit 1 ;; esac
+          fi
           export RELEASE_SMOKE_CONTAINER="$container"
           python3 <<'PY'
           import json, os, subprocess, time
