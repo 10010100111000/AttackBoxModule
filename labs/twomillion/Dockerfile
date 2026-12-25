@@ -28,7 +28,7 @@ RUN groupadd --gid 1000 admin \
 
 FROM base AS exploit-builder
 RUN apt-get -o Acquire::Check-Valid-Until=false update \
-  && apt-get install -y --no-install-recommends gcc binutils python3 \
+  && apt-get install -y --no-install-recommends gcc binutils python3 libc6-dev \
   && rm -rf /var/lib/apt/lists/*
 WORKDIR /src/looney
 COPY root/looney/ ./
