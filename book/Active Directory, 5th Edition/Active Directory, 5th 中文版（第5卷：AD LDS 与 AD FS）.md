@@ -423,9 +423,7 @@ AD LDS 支持两种可用于 LDAP Bind 的目录对象：
 
 完成实例安装和架构准备后，就可以创建应用程序分区，并在其中建立应用程序需要的目录对象。本节通过一组 LDIF 示例演示这些基本操作，包括创建分区、容器、用户、用户代理和组。
 
-以下示例假设 AD LDS 实例已经导入 `MS-User.LDF` 和 `MS-UserProxy.LDF`，并使用 `ldifde.exe` 执行目录修改。LDIF 文件便于保存和重复执行目录变更；熟悉脚本或其他 LDAP 客户端的读者，也可以使用相应工具完成相同操作。
-
-
+以下示例假设 AD LDS 实例已经导入 `MS-User.LDF` 和 `MS-UserProxy.LDF`，并使用 `ldifde.exe` 执行目录修改。LDIF 文件便于记录和审查目录变更；重复导入前应检查对象是否已经存在；熟悉脚本或其他 LDAP 客户端的读者，也可以使用相应工具完成相同操作。
 
 > **注意**：如果您更喜欢使用命令行工具而不是基于 GUI 的工具，请将您的 Web 浏览器指向 [http://www.joeware.net](http://www.joeware.net/) 并下载 *admod* 和 *adfind* 免费实用程序。这些命令行工具专门针对 Active Directory 和 AD LDS 进行了优化，并具有若干内置功能，可利用通过活动目录服务接口( Active Directory Service Interfaces ,ADSI) 无法获得的特殊功能。
 
@@ -433,91 +431,79 @@ AD LDS 支持两种可用于 LDAP Bind 的目录对象：
 
 应用程序分区用于存放应用程序的数据。若实例安装时已经创建了所需分区，就可以直接使用；否则，需要先创建分区，再向其中添加对象。
 
-创建 AD LDS 应用程序分区时，需要指定分区根对象的可分辨名称（Distinguished Name，DN）、`objectClass` 和 `instanceType`。其中 `instanceType` 的值为 `5`；DN 决定分区根对象在目录树中的位置，`objectClass` 则指定根对象所属的类。例如，使用 `organizationalUnit` 类时，DN 通常以 `OU=` 开头；使用 `container` 类时，则以 `CN=` 开头。
+创建 AD LDS 应用程序分区时，需要指定分区根对象的可分辨名称（Distinguished Name，DN）、`objectClass` 和 `instanceType`。其中 `instanceType` 的值为 `5`（命名上下文根标志 `0x1` 与可写标志 `0x4` 的组合）；DN 决定分区根对象在目录树中的位置，`objectClass` 则指定根对象所属的类。例如，使用 `organizationalUnit` 类时，DN 通常以 `OU=` 开头；使用 `container` 类时，则以 `CN=` 开头。
 
 AD LDS 允许使用符合要求的容器类作为应用程序分区根对象。下面的 LDIF 示例展示了几种不同类型的分区根对象。每个条目都会创建一个分区；如果只需要其中一种类型，只需保留对应的条目。
 
 创建一个名为 *create_app_parts.ldf* 的 LDIF 文件，内容如下：
 
-
-
-
 ```
 # Container-type application partition
+
 dn: cn=AddressBook
 changetype: add
 objectClass: container
 instanceType: 5
 
 # Organizational Unit-type application partition
+
 dn: ou=products
 changetype: add
 objectClass: organizationalUnit
 instanceType: 5
 
 # Domain DNS-type application partition
+
 dn: dc=mycorp,dc=com
 changetype: add
 objectClass: domainDNS
 instanceType: 5
 
 # Organization (X.500)-type application partition
+
 dn: o=mycorp,c=us
 changetype: add
 objectClass: organization
 instanceType: 5
 ```
 
-
 `ldifde` 的 `-s` 参数只指定服务器名，端口必须通过 `-t` 指定。普通 LDAP 通常使用 389，LDAPS 通常使用 636；命令中应分别写为 `-s <server> -t <ldap_port>` 和 `-s <server> -t <ldaps_port>`，不能把端口拼接到 `-s` 的服务器名中。
 
 创建 LDIF 文件后，运行以下命令：
-
-
-
 
 ```
 > ldifde -i -f create_app_parts.ldf -s <server> -t <ldap_port>
 ```
 
-
-
-
 > **注意**：您也可以使用 *ntdsutil.exe* 创建应用程序分区。
-
-
 
 #### 创建容器
 
-在 AD LDS 中创建容器与在 Active Directory 中创建容器完全相同。以下示例将在 *AddressBook* 应用程序分区根下创建多个容器。
+在 AD LDS 中，可以通过 LDAP Add 操作创建容器，操作方式与 AD DS 类似。以下示例将在 *AddressBook* 应用程序分区根下创建多个容器。
 
 创建一个名为 *create_containers.ldf* 的 LDIF 文件，内容如下：
 
-
-
-
 ```
 # Users container
+
 dn: cn=users,cn=AddressBook
 changetype: add
 objectClass: container
 
 # User Proxies container
+
 dn: cn=userproxies,cn=AddressBook
 changetype: add
 objectClass: container
 
 # Groups container
+
 dn: cn=groups,cn=AddressBook
 changetype: add
 objectClass: container
 ```
 
-
 创建 LDIF 文件后，运行以下命令：
-
-
-
 
 ```
 > ldifde -i -f create_containers.ldf -s <server> -t <ldap_port>
@@ -525,16 +511,14 @@ objectClass: container
 
 #### 创建用户
 
-在活动目录轻型目录服务(Active Directory Lightweight Directory Services,AD LDS)中创建用户与在 Active Directory 中创建用户类似。一个较为明显的差异是 AD LDS 用户没有 `sAMAccountName` 属性。尽管可以定义该属性并将其链接到 `user` 类，但它不会具有与 Active Directory 中相同的特殊属性，例如强制唯一性。
+在 AD LDS 中创建用户与在 AD DS 中创建用户类似。一个较为明显的差异是 AD LDS 用户没有 `sAMAccountName` 属性。尽管可以定义该属性并将其链接到 `user` 类，但它不会具有与 Active Directory 中相同的特殊属性，例如强制唯一性。
 
 以下示例将在之前创建的 Users 容器下创建若干用户。
 
 创建一个名为 *create_users.ldf* 的 LDIF 文件，内容如下：
 
-
-
-
 ```
+
 dn: cn=g.washington,cn=users,cn=AddressBook
 changetype: add
 objectClass: user
@@ -572,24 +556,17 @@ telephoneNumber: 202.555.3454
 userPassword: SecureInitialPassword1!
 ```
 
+示例密码仅用于演示。实际部署应为各账户设置独立密码，并保护包含明文密码的 LDIF 文件。设置密码后，还应检查账户启用状态及密码策略是否满足应用要求。
 
 创建 LDIF 文件后，运行以下命令：
-
-
-
 
 ```
 > ldifde -i -f create_users.ldf -s <server> -t <ldaps_port>
 ```
 
-
-
-
 > **警告**：默认情况下，使用 *ldifde.exe* 在 Active Directory 中创建已启用的用户需要 128 位 SSL 连接，并且需要对引号内 Unicode 版本的密码进行 Base64 编码。有关详细信息，请参阅 http://support.microsoft.com/kb/263991。
 
 对于 AD LDS，Microsoft 启用了 `userPassword` 属性，使其可作为 `unicodePwd` 的写入别名，并移除了 `unicodePwd` 所需的特殊格式要求。这样一来，您的 LDIF 文件便可以指定明文密码；不过，除非您已通过 *dsmgmt* 放宽了密码操作对安全连接的要求，否则仍然存在 SSL 要求。
-
-
 
 > **注意**：Windows Server 2003 及更高版本的域控制器( Domain Controller ,DC)也能够使用 `userPassword` 属性代替 `unicodePwd`；但您必须通过 `dsheuristics` [属性](http://bit.ly/13ydHe0)启用该功能。
 
@@ -598,6 +575,7 @@ AD LDS 与 AD DS 对 `userPassword` 的处理规则不同。在 AD LDS 中，`us
 用户更改密码的 LDIF 示例：
 
 ~~~ldif
+
 dn: cn=g.washington,cn=users,cn=AddressBook
 changetype: modify
 delete: userPassword
@@ -611,6 +589,7 @@ userPassword: NewPassword1!
 管理员重置密码的 LDIF 示例：
 
 ~~~ldif
+
 dn: cn=g.washington,cn=users,cn=AddressBook
 changetype: modify
 replace: userPassword
@@ -638,10 +617,8 @@ userPassword: NewPassword1!
 
 创建一个名为 *create_userproxies.ldf* 的 LDIF 文件,内容如下:
 
-
-
-
 ```
+
 dn: cn=joeproxy,cn=userproxies,cn=AddressBook
 changetype: add
 objectClass: userProxy
@@ -649,16 +626,11 @@ objectSID: S-1-5-21-2571958876-650952397-806722693-1108
 userPrincipalName: joeproxy
 ```
 
-
 创建 LDIF 文件后,运行以下命令:
-
-
-
 
 ```
 > ldifde -i -f create_userproxies.ldf -s <server> -t <ldap_port>
 ```
-
 
 本例将域用户的 SID 写入 `joeproxy` 对象的 `objectSID` 属性。客户端使用 `joeproxy` 绑定 AD LDS 时，AD LDS 会根据该 SID 找到对应的 Windows 用户，并通过 `LogonUser` 验证客户端提供的凭据。
 
@@ -674,10 +646,8 @@ userPrincipalName: joeproxy
 
 创建一个名为 *rename_users.ldf* 的 LDIF 文件，内容如下：
 
-
-
-
 ```
+
 dn: cn=g.washington,cn=users,cn=AddressBook
 changetype: modify
 replace: userPrincipalName
@@ -689,10 +659,12 @@ mail: george.washington@cohovines.com
 replace: displayName
 displayName: George Washington
 -
+
 dn: cn=g.washington,cn=users,cn=AddressBook
 changetype: modrdn
-newrdn: george.washington
+newrdn: cn=george.washington
 deleteoldrdn: 1
+
 dn: cn=j.adams,cn=users,cn=AddressBook
 changetype: modify
 replace: userPrincipalName
@@ -704,26 +676,20 @@ mail: john.adams@cohovines.com
 replace: displayName
 displayName: John Adams
 -
+
 dn: cn=j.adams,cn=users,cn=AddressBook
 changetype: modrdn
-newrdn: john.adams
+newrdn: cn=john.adams
 deleteoldrdn: 1
 ```
 
-
 创建 LDIF 文件后，运行以下命令：
-
-
-
 
 ```
 > ldifde -i -f rename_users.ldf -s <server> -t <ldap_port>
 ```
 
-
 每个用户的重命名分为两个 LDAP 操作。第一个操作更新 `userPrincipalName`、`mail` 和 `displayName` 等属性；第二个操作使用 `modrdn` 修改对象的 RDN。RDN 改变后，`cn`、`name` 和 `distinguishedName` 等与对象名称相关的属性也会随之更新。
-
-
 
 #### 创建组
 
@@ -732,32 +698,29 @@ deleteoldrdn: 1
 下面的示例在前面创建的 Groups 容器中建立四个组。将内容保存为 `create_groups.ldf`：
 
 ```ldif
+
 dn: cn=group1,cn=groups,cn=AddressBook
 changetype: add
 objectClass: group
+
 dn: cn=group2,cn=groups,cn=AddressBook
 changetype: add
 objectClass: group
+
 dn: cn=group3,cn=groups,cn=AddressBook
 changetype: add
 objectClass: group
+
 dn: cn=group4,cn=groups,cn=AddressBook
 changetype: add
 objectClass: group
 ```
 
-
 创建 LDIF 文件后，运行以下命令：
-
-
-
 
 ```
 > ldifde -i -f create_groups.ldf -s <server> -t <ldap_port>
 ```
-
-
-
 
 #### 将成员添加到组
 
@@ -767,28 +730,29 @@ objectClass: group
 
 下面的示例向前面创建的组添加 AD LDS 用户、其他组，以及内置 Administrators 组。将内容保存为 `add_users.ldf`：
 
-
-
-
 ```
+
 dn: cn=group1,cn=groups,cn=AddressBook
 changetype: modify
 add: member
 member: cn=george.washington,cn=users,cn=AddressBook
 -
+
 dn: cn=group2,cn=groups,cn=AddressBook
 changetype: modify
 add: member
 member: cn=george.washington,cn=users,cn=AddressBook
 member: cn=john.adams,cn=users,cn=AddressBook
 -
+
 dn: cn=group3,cn=groups,cn=AddressBook
 changetype: modify
 add: member
 member: cn=group2,cn=groups,cn=AddressBook
 member: cn=john.adams,cn=users,cn=AddressBook
-member: cn=james.madison,cn=users,cn=AddressBook
+member: cn=j.madison,cn=users,cn=AddressBook
 -
+
 dn: cn=group4,cn=groups,cn=AddressBook
 changetype: modify
 add: member
@@ -796,11 +760,7 @@ member: CN=Administrators,CN=Roles,CN=AddressBook
 -
 ```
 
-
 创建 LDIF 文件后，运行以下命令：
-
-
-
 
 ```
 > ldifde -i -f add_users.ldf -s <server> -t <ldap_port>
@@ -810,28 +770,29 @@ member: CN=Administrators,CN=Roles,CN=AddressBook
 
 从 AD LDS 组中删除成员时，在目标组的 `member` 属性上执行 `delete` 修改，并提供要移除的成员 DN。下面的示例从前面创建的组中删除相应用户和组。将内容保存为 `remove_users.ldf`：
 
-
-
-
 ```
+
 dn: cn=group1,cn=groups,cn=AddressBook
 changetype: modify
 delete: member
 member: cn=george.washington,cn=users,cn=AddressBook
 -
+
 dn: cn=group2,cn=groups,cn=AddressBook
 changetype: modify
 delete: member
 member: cn=george.washington,cn=users,cn=AddressBook
 member: cn=john.adams,cn=users,cn=AddressBook
 -
+
 dn: cn=group3,cn=groups,cn=AddressBook
 changetype: modify
 delete: member
 member: cn=group2,cn=groups,cn=AddressBook
 member: cn=john.adams,cn=users,cn=AddressBook
-member: cn=james.madison,cn=users,cn=AddressBook
+member: cn=j.madison,cn=users,cn=AddressBook
 -
+
 dn: cn=group4,cn=groups,cn=AddressBook
 changetype: modify
 delete: member
@@ -839,18 +800,11 @@ member: CN=Administrators,CN=Roles,CN=AddressBook
 -
 ```
 
-
 创建 LDIF 文件后,运行以下命令:
-
-
-
 
 ```
 > ldifde -i -f remove_users.ldf -s <server> -t <ldap_port>
 ```
-
-
-
 
 #### 删除对象
 
@@ -858,34 +812,29 @@ member: CN=Administrators,CN=Roles,CN=AddressBook
 
 下面的示例删除前面创建的四个组，最后删除 Groups 容器。将内容保存为 `remove_objs.ldf`：
 
-
-
-
 ```
+
 dn: cn=group1,cn=groups,cn=AddressBook
 changetype: delete
+
 dn: cn=group2,cn=groups,cn=AddressBook
 changetype: delete
+
 dn: cn=group3,cn=groups,cn=AddressBook
 changetype: delete
+
 dn: cn=group4,cn=groups,cn=AddressBook
 changetype: delete
+
 dn: cn=groups,cn=AddressBook
 changetype: delete
 ```
 
-
 创建 LDIF 文件后,运行以下命令:
-
-
-
 
 ```
 > ldifde -i -f remove_objs.ldf -s <server> -t <ldap_port>
 ```
-
-
-
 
 #### 删除应用程序分区
 
@@ -893,33 +842,24 @@ changetype: delete
 
 先查询 `nCName`，找到与待删除分区对应的 cross-reference 对象，再将该对象自身的 DN 写入 LDIF 删除条目。下面的示例删除前面创建的 `CN=AddressBook` 应用程序分区。将内容保存为 `remove_app_part.ldf`：
 
-
-
-
 ```
 # nCName: CN=AddressBook
-dn: CN=45d599d5-9bd4-41be-9604-b8209db3f866,CN=Partitions, CN=Configuration,CN={92B82A0E-CEC4-4720-9035-D0CA9632C20E}
+
+dn: CN=45d599d5-9bd4-41be-9604-b8209db3f866,CN=Partitions,CN=Configuration,CN={92B82A0E-CEC4-4720-9035-D0CA9632C20E}
 changetype: delete
 ```
 
-
 创建 LDIF 文件后,运行以下命令:
-
-
-
 
 ```
 > ldifde -i -f remove_app_part.ldf -s <server> -t <ldap_port>
 ```
 
-
-
-
 > **注意**：您也可以使用 *ntdsutil.exe* 删除应用程序分区。
 
 #### 控制对对象和属性的访问
 
-第 16 章介绍的 DACL、ACE、访问掩码和权限继承等概念同样适用于 AD LDS。不过，AD LDS 与 AD DS 的默认权限设置不同：AD LDS 不会像 AD DS 那样为目录提供广泛的默认读取权限。需要读取目录的用户和组，必须通过实例的 Readers 组获得相应权限，或由管理员在具体对象和属性上单独委派权限。
+第 16 章介绍的 DACL、ACE、访问掩码和权限继承等概念同样适用于 AD LDS。不过，AD LDS 与 AD DS 的默认权限设置不同：AD LDS 不会像 AD DS 那样为目录提供广泛的默认读取权限。需要读取目录的用户和组，可以通过相应命名上下文的 Readers 角色组获得其授权范围内的读取权限，或由管理员在具体对象和属性上单独委派权限。
 
 管理界面也有所不同。ADUC 中的安全选项卡和“委派控制”向导不能直接用于管理 AD LDS 对象的 ACL。管理员需要使用 LDP 连接到对应实例，并通过其安全描述符编辑功能查看和修改 DACL、SACL。
 
@@ -940,11 +880,7 @@ changetype: delete
 
 图 20-2 展示了另一个委派示例：将 People OU 中用户对象的多项管理权限授予“People Full Control”组。权限的具体范围由 ACE 的访问掩码、对象类型和继承设置共同决定。
 
-
-
-
 ![Granting access to users in an OU](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663581.webp)
-
 
 图 20-2. 向 OU 中的用户授予访问权限
 
