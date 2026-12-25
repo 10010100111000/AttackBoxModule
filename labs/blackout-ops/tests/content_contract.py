@@ -51,6 +51,10 @@ def main():
     require("SELECT id,filename,size,uploadDate,uploadedBy FROM uploads" in resolvers,
             "upload metadata query")
 
+    entrypoint = read("labs/blackout-ops/scripts/entrypoint.sh")
+    require("FLAG_PATH=/flag.txt" in entrypoint and "/opt/blackout/flags/web.txt" not in entrypoint,
+            "runtime Flag path must match Dockerfile")
+
     seed = read("labs/blackout-ops/seed.js")
     require("crypto.randomBytes(32)" in seed and "adminEmail" in seed,
             "random administrator password generation")
