@@ -1531,7 +1531,7 @@ Kerberos 服务主体名称（Service Principal Name，SPN）的配置必须与�
 - **普通域用户服务账户**：微软的手动配置指南使用 `HOST/<Federation Service name>`，并将该 SPN 注册到 AD FS 服务账户。
 - **gMSA**：微软当前的创建示例使用 `New-ADServiceAccount -ServicePrincipalNames http/<FederationServiceName>`，即为 gMSA 注册 `HTTP/<Federation Service name>`。随后在 AD FS 配置向导中选择该 gMSA。
 
-部署前应先使用 `setspn -Q` 检查 SPN 是否已存在，再按所选账户模型使用 `setspn -S` 或 `New-ADServiceAccount` 配置，避免重复 SPN。不要不加判断地同时将 `HOST` 和 `HTTP` SPN 注册到多个账户。独立联合服务器与服务器场的服务身份要求也不同，不能机械套用服务器场配置。参见 [Microsoft：手动配置服务器场服务账户](https://learn.microsoft.com/windows-server/identity/ad-fs/deployment/manually-configure-a-service-account-for-a-federation-server-farm)、[AD FS gMSA 配置示例](https://learn.microsoft.com/en-us/exchange/clients/outlook-on-the-web/ad-fs-claims-based-auth) 和 [AD FS 2016 服务账户要求](https://learn.microsoft.com/windows-server/identity/ad-fs/overview/ad-fs-requirements)。
+部署前应先使用 `setspn -Q` 检查 SPN 是否已存在，再按所选账户模型使用 `setspn -S` 或 `New-ADServiceAccount` 配置，避免重复 SPN。不要不加判断地同时将 `HOST` 和 `HTTP` SPN 注册到多个账户。独立联合服务器与服务器场的服务身份要求也不同，不能机械套用服务器场配置。参见 [Microsoft：手动配置服务器场服务账户](https://learn.microsoft.com/windows-server/identity/ad-fs/deployment/manually-configure-a-service-account-for-a-federation-server-farm)、[Microsoft：AD FS 实验环境中的 gMSA 配置示例](https://learn.microsoft.com/windows-server/identity/ad-fs/deployment/set-up-the-lab-environment-for-ad-fs) 和 [AD FS 2016 服务账户要求](https://learn.microsoft.com/windows-server/identity/ad-fs/overview/ad-fs-requirements)。
 
 配置向导将提示您选择一个 SSL 证书,用于分配给 ADFS 所使用的 Internet 信息服务( Internet Information Services ,IIS )网站。请确保所选证书与您的联合身份验证服务名称匹配,如图 21-11 所示。如果需要更改,之后可以方便地在 IIS 管理控制台中进行操作。
 
