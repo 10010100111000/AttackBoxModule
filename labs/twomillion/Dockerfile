@@ -68,14 +68,23 @@ RUN chown -R root:root /var/www/html \
   && chmod 0755 /opt/looney/exp /opt/looney/libc.so.6 \
   && chmod 0644 /opt/looney/source/* \
   && chmod 0755 /usr/local/bin/twomillion-entrypoint /usr/local/bin/twomillion-healthcheck \
+  && echo '[check] nginx configuration' \
   && nginx -t \
-  && find /var/www/html -type f -name '*.php' -print0 | xargs -0 -n1 php -l >/dev/null \
+  && echo '[check] PHP syntax' \
+  && find /var/www/html -type f -name '*.php' -print0 | xargs -0 -n1 php -l \
+  && echo '[check] shell syntax' \
   && bash -n /usr/local/bin/twomillion-entrypoint /usr/local/bin/twomillion-healthcheck /var/www/html/VPN/gen.sh \
+  && echo '[check] release flag consistency' \
   && php -r '$m=json_decode(file_get_contents("/opt/twomillion/flags-release.json"), true); $e=parse_ini_file("/var/www/html/.env", false, INI_SCANNER_RAW); $f=$m["flags"] ?? []; if (count($f) !== 3 || count(array_unique(array_values($f))) !== 3 || ($e["WEB_FLAG"] ?? null) !== ($f["web"] ?? null) || trim(file_get_contents("/opt/twomillion/web.txt")) !== ($f["web"] ?? null) || trim(file_get_contents("/home/admin/user.txt")) !== ($f["user"] ?? null) || trim(file_get_contents("/root/root.txt")) !== ($f["root"] ?? null)) exit(1); foreach ($f as $flag) { if (!preg_match("/^TTP\\{[a-z2-7]{16}\\}$/", $flag)) exit(1); }' \
+  && echo '[check] SSH daemon configuration' \
   && /usr/sbin/sshd -t \
+  && echo '[check] pinned runtime versions' \
   && test "$(dpkg --print-architecture)" = "amd64" \
   && test "$(ldd --version | head -n1 | awk '{print $NF}')" = "2.35" \
   && test "$(dpkg-query -W -f='${Version}' libc6)" = "2.35-0ubuntu3.3" \
+  && echo '[check] SUID su prerequisite' \
+  && chown root:root /usr/bin/su \
+  && chmod 4755 /usr/bin/su \
   && test -u /usr/bin/su
 
 EXPOSE 22 80
