@@ -31,7 +31,17 @@ for page in (LAB / "site/views").glob("*.html"):
 
 dockerfile = (LAB / "Dockerfile").read_text(encoding="utf-8")
 assert "2.35-0ubuntu3.3" in dockerfile
-assert "test -u /usr/bin/su" in dockerfile
+assert "chmod 4755 /usr/bin/su" in dockerfile
+assert "stat -c '%a' /usr/bin/su" in dockerfile
 assert "find /var/www/html -type f -name '*.php'" in dockerfile
 
-print("TwoMillion release manifest, Challenge answers, static assets and Docker pins: PASS")
+vpn_source = (LAB / "site/controllers/VPNController.php").read_text(encoding="utf-8")
+assert "$user = $this->remove_special_chars((string)$user)" in vpn_source
+assert 'shell_exec("/usr/bin/cat /var/www/html/VPN/user/$username.ovpn")' in vpn_source
+
+admin_source = (LAB / "site/controllers/AdminController.php").read_text(encoding="utf-8")
+assert "$is_admin = $this->is_admin($router);" in admin_source
+assert "return $this->json(['message' => false]);" in admin_source
+assert "['i' => [$json->is_admin], 's' => [$json->email]]" in admin_source
+
+print("TwoMillion release flags, Challenge answers, static assets, vulnerability shape and Docker pins: PASS")

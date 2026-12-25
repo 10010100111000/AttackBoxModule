@@ -19,6 +19,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Validate release manifest and source-level vulnerability shape
+        run: python3 labs/twomillion/tests/validate_release.py
+
       - name: Build the TwoMillion target image
         run: docker build --progress=plain --file labs/twomillion/Dockerfile --tag ttp-twomillion:ci labs/twomillion
 
