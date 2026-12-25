@@ -10,6 +10,15 @@ curl -fsSL -H 'Host: cacti.monitorsthree.ttp' http://127.0.0.1/cacti/ | grep -qi
 curl -fsSL http://127.0.0.1:8200/ | grep -qi 'Duplicati' || fail 'Duplicati web UI'
 pass 'main site, Cacti and Duplicati respond'
 
+false_cookie=$(mktemp)
+true_cookie=$(mktemp)
+trap 'rm -f "$false_cookie" "$true_cookie"' EXIT
+false_body=$(curl -fsSL -c "$false_cookie" -b "$false_cookie" -H 'Host: monitorsthree.ttp' --data-urlencode "username=admin' AND '1'='2' -- " http://127.0.0.1/forgot_password.php)
+true_body=$(curl -fsSL -c "$true_cookie" -b "$true_cookie" -H 'Host: monitorsthree.ttp' --data-urlencode "username=admin' AND '1'='1' -- " http://127.0.0.1/forgot_password.php)
+printf '%s' "$false_body" | grep -q 'Unable to process request, try again!' || fail 'false Boolean SQLi response'
+printf '%s' "$true_body" | grep -q 'Successfully sent password reset request!' || fail 'true Boolean SQLi response'
+pass 'forgot-password Boolean SQL injection behavior'
+
 # Database contents and credentials used by the intended path.
 test "$(mariadb -uroot -Nse "SELECT COUNT(*) FROM monitorsthree_db.users")" = 4 || fail 'portal user count'
 test "$(mariadb -uroot -Nse "SELECT password FROM monitorsthree_db.users WHERE username='admin'")" = '31a181c8372e3afc59dab863430610e8' || fail 'portal admin MD5'
