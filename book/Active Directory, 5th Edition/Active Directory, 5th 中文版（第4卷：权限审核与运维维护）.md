@@ -139,7 +139,7 @@ AD 通过属性集（Property Set）、验证写入（Validated Write）与扩�
 在 AD 中为 OU 配置权限时，管理员经常会遇到一个问题：为什么在父 OU 上授予的权限，有些会出现在子 OU、用户或计算机对象上，有些却没有？关键在于区分**显式 ACE**与**继承 ACE**，并理解 ACE 的继承标志。
 
 - **显式 ACE（Explicit ACE）**：直接配置在当前对象安全描述符中的 ACE。它可能来自管理员手动设置，也可能来自对象创建时应用的类默认安全描述符。
-- **继承 ACE（Inherited ACE）**：从父容器传播到当前对象的 ACE。它会出现在子对象自己的 DACL 中，并带有继承来源信息；它不是访问检查时临时回到父 OU 查询的一条规则。
+- **继承 ACE（Inherited ACE）**：从父容器传播到当前对象的 ACE。它会出现在子对象自己的 DACL 中，并带有 INHERITED_ACE 标志（该标志不记录来源容器的 DN）；它不是访问检查时临时回到父 OU 查询的一条规则。
 
 因此，查看某个用户对象的权限时，不能只看它所在 OU 的权限列表。真正参与该对象访问检查的是该对象当前的安全描述符，以及其中适用的显式和继承 ACE。
 
@@ -1567,7 +1567,7 @@ HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters
 
 Microsoft 文档说明，架构缓存会在最后一次架构更改后的五分钟自动刷新；如果五分钟窗口内又发生新的架构修改，计时会重新开始。因此，刚刚创建的属性或类可能已经存在于 Schema NC，但目录服务在缓存刷新前还不能按新定义使用它。
 
-如果应用程序必须立即使用刚创建的架构定义，可以对目标 DC 的 RootDSE（空 DN）执行 `schemaUpdateNow` 操作。该操作会立即重新加载该 DC 的架构缓存；它不会代替 Schema NC 复制，也不会让其他 DC 的缓存同时刷新。需要在其他 DC 上立即使用新定义时，应先确认 Schema NC 已复制到该 DC，再对该 DC 执行缓存刷新。
+如果应用程序必须立即使用刚创建的架构定义，可以对目标 DC 的 RootDSE（空 DN）执行 `schemaUpdateNow` 操作。调用者必须在该 DC 的 nTDSDSA 对象或 Schema NC 根对象上具有 Update-Schema-Cache 控制访问权。操作成功完成后，该 DC 的架构缓存反映本地 Schema NC 的当前状态；它不会代替 Schema NC 复制，也不会让其他 DC 的缓存同时刷新。需要在其他 DC 上立即使用新定义时，应先确认 Schema NC 已复制到该 DC，再对该 DC 执行缓存刷新。
 
 LDIF 操作示例：
 
@@ -1587,7 +1587,7 @@ schemaUpdateNow: 1
 
 #### Schema Master FSMO
 
-Schema Master 是林范围的 FSMO 角色。一个林中只有一个 Schema Master，负责处理 Schema Naming Context 的架构更新。其他 DC 不能各自独立提交架构更改；当架构更新请求到达非角色持有者时，客户端需要处理目录服务返回的 LDAP Referral（引荐），并向当前 Schema Master 提交请求。引荐不是原 DC 代替客户端完成写入，也不是通过目录复制转发写入请求。
+Schema Master 是林范围的 FSMO 角色。一个林中只有一个 Schema Master，负责处理 Schema Naming Context 的架构更新。其他 DC 不能各自独立提交架构更改；当架构更新请求到达非角色持有者时，客户端应定位当前 Schema Master 并向其提交请求；若收到 LDAP Referral（引荐），则按引荐处理。不能将所有非角色持有者上的写入失败都视为引荐。引荐不是原 DC 代替客户端完成写入，也不是通过目录复制转发写入请求。
 
 部署新林时，第一台域控制器最初持有 Schema Master 角色。之后可以将角色正常转移到林中的另一台适用 DC。转移角色不会移动或复制架构数据本身；架构对象仍然通过 Schema NC 的目录复制传播。FSMO 角色只决定哪台 DC 有权处理新的架构更新。
 
