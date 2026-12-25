@@ -2443,7 +2443,7 @@ Windows Server 2019 和 Windows Server 2022 使用 Windows Server 2016 功能级
 
 Active Directory 架构（Schema）定义目录中可以存储哪些对象类和属性，以及这些定义之间的关系。例如，用户对象可以具有哪些属性、计算机对象属于哪些对象类，均由架构定义。
 
-引入较新版本的域控制器时，可能需要更新林架构。架构更新是林范围的变更，会通过架构命名上下文复制到林中的其他 DC。它通常由 AD DS 部署流程中的准备步骤完成，也可以在变更管理要求下使用目标 Windows Server 安装介质中的 ADPREP 工具单独执行。
+引入较新版本的域控制器时，可能需要更新林架构。架构更新是林范围的变更，会通过架构命名上下文复制到林中的其他 DC。它通常由 AD DS 部署流程中的准备步骤完成，也可以在变更管理要求下使用目标 Windows Server 安装介质中的 ADPREP 工具单独执行。Windows Server 2025 的架构更新包含 `sch89.ldf`、`sch90.ldf` 和 `sch91.ldf`；这些架构更新与数据库页格式转换属于不同操作。
 
 **架构更新不会自动提升域或林功能级别。** 架构版本与功能级别是两个独立的状态，不能通过其中一个值推断另一个值。
 
@@ -2455,7 +2455,7 @@ Active Directory 架构（Schema）定义目录中可以存储哪些对象类和
 
 功能级别只影响域控制器如何协同工作，不会限制加入域的工作站或成员服务器可以运行哪个 Windows 版本。提升功能级别也不会自动启用所有可选功能；某些功能仍需管理员单独启用，例如 Active Directory Recycle Bin 或 Windows Server 2025 的 32 KB 数据库页功能。
 
-32 KB 数据库页功能还涉及 ESE 数据库格式。Windows Server 2025 新安装的 DC 具备 32 KB 页能力，但默认使用 8 KB 页模拟模式；原地升级的 DC 则保留原有 8 KB 数据库格式。启用该功能前，整个林必须达到 2025 功能级别，且所有 DC 的 DSA 对象均通过 `msDS-JetDBPageSize` 声明 32 KB 页能力（32768）。该功能在林范围内启用，启用后不能禁用，也不能通过降低功能级别恢复原模拟模式。启用后，旧 8 KB 数据库备份不能用于常规 DC 还原；若必须使用此类备份，需要执行完整的权威林恢复。参见 [MS-ADTS §3.1.1.9.3](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f153eaeb-add8-457c-8a67-21402867fa09) 和 [Database 32k pages for Active Directory](https://learn.microsoft.com/windows-server/identity/ad-ds/32k-pages-optional-feature)。
+32 KB 数据库页功能还涉及 ESE 数据库格式。Windows Server 2025 新安装的 DC 具备 32 KB 页能力，但默认使用 8 KB 页模拟模式；原地升级的 DC 则保留原有 8 KB 数据库格式。启用该功能前，整个林必须达到 2025 功能级别，且所有 DC 的 DSA 对象均通过 `msDS-JetDBPageSize` 声明 32 KB 页能力（32768）。`msDS-JetDBPageSize` 表示数据库页能力，而非当前是否已退出模拟模式；8192 表示 8 KB 格式，32768 表示具备 32 KB 能力。启用前还应验证备份软件支持新格式并完成恢复演练。该功能在林范围内启用，启用后不能禁用，也不能通过降低功能级别恢复原模拟模式。启用后，旧 8 KB 数据库备份不能用于常规 DC 还原；若必须使用此类备份，需要执行完整的权威林恢复。参见 [MS-ADTS §3.1.1.9.3](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f153eaeb-add8-457c-8a67-21402867fa09) 和 [Database 32k pages for Active Directory](https://learn.microsoft.com/windows-server/identity/ad-ds/32k-pages-optional-feature) 及 [启用 32 KB 页功能](https://learn.microsoft.com/windows-server/identity/ad-ds/enable-32k-pages-optional-feature)。
 
 #### 当前 Windows Server 功能级别
 
@@ -2468,7 +2468,7 @@ Active Directory 架构（Schema）定义目录中可以存储哪些对象类和
 | Windows Server 2022 | Windows Server 2016 | 没有单独的 Windows Server 2022 功能级别 |
 | Windows Server 2025 | Windows Server 2025 | 可加入 Windows Server 2016 或 Windows Server 2025 功能级别环境；要使用 2025 功能级别，林和域中的 DC 都必须满足相应版本要求 |
 
-新建林的最低域和林功能级别为 Windows Server 2016。向现有林添加 Windows Server 2025 DC 时，现有域和林的功能级别都必须至少达到 Windows Server 2016。若要将域和林功能级别提升到 Windows Server 2025，则相关域和林中的所有 DC 都必须运行 Windows Server 2025。
+使用 Windows Server 2025 新建林时，最低域和林功能级别为 Windows Server 2016。向现有林添加 Windows Server 2025 DC 时，现有域和林的功能级别都必须至少达到 Windows Server 2016。若要将域和林功能级别提升到 Windows Server 2025，则相关域和林中的所有 DC 都必须运行 Windows Server 2025。
 
 Windows Server 2003、2008、2008 R2、2012 和 2012 R2 的功能级别仍可能出现在旧环境中。实际升级时，只需要确认当前环境是否仍有这些旧级别，以及它们是否阻碍目标 DC 加入；不需要记忆每个旧版本曾经增加的全部功能。某些历史功能仍可能构成兼容性边界，例如 Active Directory Recycle Bin 的最低功能级别要求。
 
