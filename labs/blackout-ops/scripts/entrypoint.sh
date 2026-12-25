@@ -12,7 +12,7 @@ runuser -u blackout-web -- env \
   PORT=3000 \
   DB_PATH=/var/lib/blackout-ops/app.sqlite \
   UPLOAD_DIR=/var/lib/blackout-ops/uploads \
-  FLAG_PATH=/opt/blackout/flags/web.txt \
+  FLAG_PATH=/flag.txt \
   PUPPETEER_CACHE_DIR=/opt/puppeteer-cache \
   BOT_APP_ORIGIN=http://127.0.0.1:1337 \
   node /opt/blackout/app.js &
