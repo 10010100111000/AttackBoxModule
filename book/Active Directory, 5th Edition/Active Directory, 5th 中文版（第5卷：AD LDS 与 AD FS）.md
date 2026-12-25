@@ -862,7 +862,7 @@ userPassword: SecureInitialPassword1!
 
 > **注意**：Windows Server 2003 及更高版本的域控制器( Domain Controller ,DC)也能够使用 `userPassword` 属性代替 `unicodePwd`；但您必须通过 `dsheuristics` [属性](http://bit.ly/13ydHe0)启用该功能。
 
-在 AD LDS 中，`userPassword` 不仅可用于创建用户时设置初始密码，也可以通过 LDAP Modify 执行后续密码更改或管理员重置；写入 `userPassword` 会更新对象的密码值（`unicodePwd`）。两种属性的编码方式不同：`userPassword` 使用 UTF-8 字符串，不需要在密码两侧添加引号；`unicodePwd` 使用带引号的 UTF-16 字符串，并按协议要求进行 BER 编码。使用 `userPassword` 更改密码时，LDAP Modify 采用先 Delete 旧值、再 Add 新值的操作；重置密码时使用单个 Replace 操作。两者都受相应的密码修改权限和安全连接要求约束。参见 [MS-ADTS：userPassword](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f3adda9f-89e1-4340-a3f2-1f0a6249f1f8) 和 [MS-ADTS：密码修改操作](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/3983110d-4d24-4a59-baeb-db5b863a92c6)。
+在 AD LDS 中，`userPassword` 不仅可用于创建用户时设置初始密码，也可以通过 LDAP Modify 执行后续密码更改或管理员重置；它具有专门的密码修改语义，而不是普通的目录属性写入。两种属性的编码方式不同：`userPassword` 使用 UTF-8 字符串，不需要在密码两侧添加引号；`unicodePwd` 使用带引号的 UTF-16 字符串，并按协议要求进行 BER 编码。使用 `userPassword` 更改密码时，LDAP Modify 采用先 Delete 旧值、再 Add 新值的操作；重置密码时使用单个 Replace 操作。两者都受相应的密码修改权限和安全连接要求约束。参见 [MS-ADTS：userPassword](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f3adda9f-89e1-4340-a3f2-1f0a6249f1f8) 和 [MS-ADTS：密码修改操作](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/3983110d-4d24-4a59-baeb-db5b863a92c6)。
 
 使用 ADSI 脚本、*ldp.exe* 或命令行工具(例如前面提到的免费工具 *admod.exe*)处理密码要方便得多。
 
