@@ -70,6 +70,25 @@ jobs:
           ALTERED_TEST_PIN: "0042"
         run: python3 labs/altered/tests/web-e2e.py
 
+      - name: Desktop Chromium G3.5 review
+        run: |
+          mkdir -p artifacts/altered-browser
+          docker run --rm --network host --ipc=host \
+            -e TARGET_URL=http://127.0.0.1:8080 \
+            -e ALTERED_BROWSER_PIN=0042 \
+            -v "$PWD/labs/altered/tests:/tests:ro" \
+            -v "$PWD/artifacts/altered-browser:/artifacts" \
+            mcr.microsoft.com/playwright/python:v1.52.0-noble \
+            python /tests/browser_acceptance.py
+
+      - name: Upload browser review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: altered-desktop-browser-review
+          path: artifacts/altered-browser/
+          if-no-files-found: ignore
+
       - name: Container logs and cleanup
         if: always()
         run: |
