@@ -37,15 +37,6 @@ RUN set -eux; \
     useradd --system --create-home --home-dir /home/blackout-web --shell /usr/sbin/nologin --gid blackout-web blackout-web; \
     mkdir -p /opt/blackout /var/lib/blackout-ops/uploads /run/blackout
 
-# Match the original challenge's outbound-network restriction. Loopback remains
-# reachable so the admin browser can visit the local app and upload its proof.
-ENV http_proxy=http://127.0.0.1:9999 \
-    https_proxy=http://127.0.0.1:9999 \
-    HTTP_PROXY=http://127.0.0.1:9999 \
-    HTTPS_PROXY=http://127.0.0.1:9999 \
-    no_proxy=127.0.0.1,localhost \
-    NO_PROXY=127.0.0.1,localhost
-
 COPY --from=deps /opt/blackout/node_modules /opt/blackout/node_modules
 COPY --from=deps /opt/puppeteer-cache /opt/puppeteer-cache
 COPY package.json app.js db.js seed.js bot.js healthcheck.js /opt/blackout/
@@ -73,7 +64,7 @@ RUN set -eux; \
     node --check /opt/blackout/graphql/schema.js; \
     node --check /opt/blackout/graphql/resolvers.js; \
     node --check /opt/blackout/routes/pages.js; \
-    runuser -u blackout-web -- env HOME=/home/blackout-web PATH=/usr/local/bin:/usr/bin:/bin PUPPETEER_CACHE_DIR=/opt/puppeteer-cache http_proxy=http://127.0.0.1:9999 https_proxy=http://127.0.0.1:9999 HTTP_PROXY=http://127.0.0.1:9999 HTTPS_PROXY=http://127.0.0.1:9999 no_proxy=127.0.0.1,localhost NO_PROXY=127.0.0.1,localhost sh -c 'cd /opt/blackout && /usr/local/bin/node -e "const fs=require(\"fs\"); const p=require(\"puppeteer\"); if(!fs.existsSync(p.executablePath())) throw new Error(\"Puppeteer browser binary missing\"); (async()=>{const browser=await p.launch({headless:true,args:[\"--no-sandbox\",\"--disable-dev-shm-usage\",\"--disable-background-networking\",\"--no-first-run\",\"--no-default-browser-check\",\"--proxy-server=http://127.0.0.1:9999\",\"--proxy-bypass-list=127.0.0.1;localhost\"]}); await browser.close();})().catch(error=>{console.error(error);process.exit(1);});"'; \
+    runuser -u blackout-web -- env HOME=/home/blackout-web PATH=/usr/local/bin:/usr/bin:/bin PUPPETEER_CACHE_DIR=/opt/puppeteer-cache sh -c 'cd /opt/blackout && /usr/local/bin/node -e "const fs=require(\"fs\"); const p=require(\"puppeteer\"); if(!fs.existsSync(p.executablePath())) throw new Error(\"Puppeteer browser binary missing\"); (async()=>{const browser=await p.launch({headless:true,args:[\"--no-sandbox\",\"--disable-dev-shm-usage\",\"--disable-background-networking\",\"--no-first-run\",\"--no-default-browser-check\",]}); await browser.close();})().catch(error=>{console.error(error);process.exit(1);});"'; \
     openresty -t
 
 WORKDIR /opt/blackout

@@ -30,14 +30,13 @@ def main():
 
     require("Puppeteer browser binary missing" in docker and "p.executablePath()" in docker and
             "runuser -u blackout-web" in docker and "HOME=/home/blackout-web" in docker and
-            "PATH=/usr/local/bin:/usr/bin:/bin" in docker and "http_proxy=http://127.0.0.1:9999" in docker and
-            "https_proxy=http://127.0.0.1:9999" in docker and
-            "HTTP_PROXY=http://127.0.0.1:9999" in docker and
-            "HTTPS_PROXY=http://127.0.0.1:9999" in docker and
-            "no_proxy=127.0.0.1,localhost" in docker and
-            "NO_PROXY=127.0.0.1,localhost" in docker and "--proxy-server=http://127.0.0.1:9999" in docker and
-            "--proxy-bypass-list=127.0.0.1;localhost" in docker and "p.launch(" in docker and "browser.close()" in docker,
-            "Docker build must verify downloaded browser binary")
+            "PATH=/usr/local/bin:/usr/bin:/bin" in docker and
+            "PUPPETEER_CACHE_DIR=/opt/puppeteer-cache" in docker and
+            "p.launch(" in docker and "browser.close()" in docker and
+            "127.0.0.1:9999" not in docker and "--proxy-server" not in docker,
+            "Docker build must verify Puppeteer as non-root without imposing an unsupported outbound proxy")
+
+    
 
     parser = read("labs/blackout-ops/vendor/lua-resty-multipart-parser/lib/resty/multipart/parser.lua")
     require("filename" in parser and "parse_part" in parser, "upstream Lua parser filename matcher")
@@ -74,12 +73,12 @@ def main():
     entrypoint = read("labs/blackout-ops/scripts/entrypoint.sh")
     require("FLAG_PATH=/flag.txt" in entrypoint and "/opt/blackout/flags/web.txt" not in entrypoint and
             "HOME=/home/blackout-web" in entrypoint and "PATH=/usr/local/bin:/usr/bin:/bin" in entrypoint and
-            "http_proxy=http://127.0.0.1:9999" in entrypoint and
-            "https_proxy=http://127.0.0.1:9999" in entrypoint and
-            "HTTP_PROXY=http://127.0.0.1:9999" in entrypoint and
-            "HTTPS_PROXY=http://127.0.0.1:9999" in entrypoint and
-            "no_proxy=127.0.0.1,localhost" in entrypoint and "NO_PROXY=127.0.0.1,localhost" in entrypoint,
-            "runtime Flag path and non-root process environment must match Dockerfile")
+            "PUPPETEER_CACHE_DIR=/opt/puppeteer-cache" in entrypoint and
+            "BOT_APP_ORIGIN=http://127.0.0.1:1337" in entrypoint and
+            "127.0.0.1:9999" not in entrypoint and "http_proxy" not in entrypoint and "HTTP_PROXY" not in entrypoint,
+            "runtime Flag path and non-root process environment must preserve normal outbound access")
+
+    
 
     proxy = read("labs/blackout-ops/config/openresty.conf")
     require("listen 1337" in proxy and "proxy_pass http://127.0.0.1:3000" in proxy and
@@ -89,9 +88,10 @@ def main():
     bot = read("labs/blackout-ops/bot.js")
     require("127.0.0.1:1337" in bot and "waitForNavigation" in bot and
             "puppeteer.launch" in bot and "page.goto(target.href" in bot and
-            "--proxy-server=http://127.0.0.1:9999" in bot and
-            "--proxy-bypass-list=127.0.0.1;localhost" in bot,
-            "admin bot origin, browser launch and navigation contract")
+            "--proxy-server" not in bot and "127.0.0.1:9999" not in bot,
+            "admin bot origin, browser launch and normal HTTP(S) target navigation")
+
+    
 
     healthcheck = read("labs/blackout-ops/healthcheck.js")
     require("check(3000)" in healthcheck and "check(1337)" in healthcheck,
@@ -125,10 +125,7 @@ def main():
             "OFFICIAL SVG -> ADMIN BOT -> EXACT WEB FLAG E2E PASS" in html_smoke and "location.href = '/dashboard'" in html_smoke,
             "multipart HTML upload and admin browser execution smoke")
 
-    egress_smoke = read("labs/blackout-ops/tests/egress_policy_smoke.py")
-    require("http://attacker.test:" in egress_smoke and "socket.gethostbyname" in egress_smoke and "is_loopback" in egress_smoke and "socket.create_connection" in egress_smoke and "received.wait(18)" in egress_smoke and
-            "ADMIN BROWSER EGRESS BLOCK PASS" in egress_smoke,
-            "non-loopback admin browser egress smoke")
+
 
     admin_smoke = read("labs/blackout-ops/tests/admin_bot_smoke.py")
     require("EXPECTED_FLAG" in admin_smoke and "querySelector('h4')" in admin_smoke and "setTimeout" in admin_smoke and "FULL WEB FLAG E2E PASS" in admin_smoke,
@@ -136,12 +133,12 @@ def main():
 
     attacker = read("labs/blackout-ops/tests/Dockerfile.attacker")
     require("py_compile" in attacker and "parser_diff_smoke.py" in attacker and
-            "html_bot_smoke.py" in attacker and "egress_policy_smoke.py" in attacker and "admin_bot_smoke.py" in attacker,
+            "html_bot_smoke.py" in attacker and "admin_bot_smoke.py" in attacker,
             "attacker image must compile and run all player smoke tests")
 
     runner = read("labs/blackout-ops/tests/run_local_acceptance.sh")
     require("content_contract.py" in runner and "docker build" in runner and
-            "trap cleanup EXIT" in runner and "--network-alias attacker.test" in runner and
+            "trap cleanup EXIT" in runner and "--network-alias blackout-ops-target" in runner and
             "ttp-blackout-ops-attacker:local" in runner,
             "one-command local Docker acceptance runner")
 

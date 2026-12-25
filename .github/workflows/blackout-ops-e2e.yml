@@ -8,8 +8,6 @@ on:
       - '.github/workflows/blackout-ops-e2e.yml'
       - 'labs/blackout-ops/Dockerfile'
       - 'labs/blackout-ops/package.json'
-      - 'labs/blackout-ops/README.md'
-      - 'labs/blackout-ops/source-lock.json'
       - 'labs/blackout-ops/*.js'
       - 'labs/blackout-ops/**/*.js'
       - 'labs/blackout-ops/config/**'

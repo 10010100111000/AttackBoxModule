@@ -32,7 +32,6 @@ The key distinction is not an SVG MIME-type trick. The Lua validator and Node up
 - The upstream lua-resty-multipart-parser, vendored at the pinned source revision.
 - SQLite and a target-local Puppeteer administrator browser.
 - The administrator password is generated randomly during first database initialization; it is not a fixed challenge credential.
-- Outbound HTTP(S) from the target/Bot is directed to the intentionally unavailable `127.0.0.1:9999` proxy; `127.0.0.1` and `localhost` remain in `NO_PROXY` for the local admin flow.
 
 ## Reconstructed behavior
 
@@ -51,14 +50,13 @@ The key distinction is not an SVG MIME-type trick. The Lua validator and Node up
 - tests/content_contract.py: static source/manifest contract.
 - tests/parser_diff_smoke.py: verifies GraphQL introspection, registration response, user(email) and me inviteCode exposure, pre-verification upload denial, ordinary-user denial on `/admin` and `incidentReports`, normal SVG and empty-filename rejection, filename*, duplicate filename, LAC's malformed quoted parameter, public retrieval, the exact LAC jpg/png/gif allow-list (.jpeg is rejected), upload metadata/uploader fields, and guarded `/upload/` plus `/UPLOAD` aliases.
 - tests/html_bot_smoke.py: starts from registration, login and verification; tests the exact LAC malformed-header HTML upload and the HTB filename* SVG upload; verifies both execute in the admin browser, then uses the official SVG path to read the protected /admin Flag, upload its exact value through the same-origin upload endpoint and compare the public file with the release manifest.
-- tests/egress_policy_smoke.py: starts from registration, login and verification; resolves a dotted Docker peer to a non-loopback address, asks the admin browser to visit it, and fails if that peer receives a request. The preceding HTML test proves loopback access still works.
 - tests/admin_bot_smoke.py: starts from registration, login and verification; submits a report; verifies the admin browser reads the protected h4 Flag, uploads it through the normal same-origin upload route, and makes it retrievable anonymously. The expected value comes from the release manifest.
-- tests/Dockerfile.attacker: runs parser, HTML-bot, egress-policy and exact-Flag player smoke tests against the target.
+- tests/Dockerfile.attacker: runs parser, HTML-bot and exact-Flag player smoke tests against the target.
 - tests/run_local_acceptance.sh: one-command local Docker build, health wait, player acceptance and cleanup; it does not invoke GitHub Actions.
 
 ## Local Docker acceptance
 
-Run one command from the repository root. It executes the static contract, builds the target and independent attacker images, waits for target health, runs all four player smoke tests, and removes its temporary container and network on exit. It does not invoke GitHub Actions.
+Run one command from the repository root. It executes the static contract, builds the target and independent attacker images, waits for target health, runs all three player smoke suites, and removes its temporary container and network on exit. It does not invoke GitHub Actions.
 
 ```sh
 sh labs/blackout-ops/tests/run_local_acceptance.sh
@@ -71,7 +69,7 @@ HOST_PORT=1338 sh labs/blackout-ops/tests/run_local_acceptance.sh
 ```
 
 The target still listens on container port 1337; Node remains bound to loopback port 3000.
-The target reproduces the original Bot egress policy: external HTTP(S) is directed to the unavailable local proxy at `127.0.0.1:9999`, while `127.0.0.1` and `localhost` bypass the proxy for the local admin workflow.
+The admin browser retains normal HTTP(S) navigation to evidence URLs, including non-loopback destinations. The deterministic E2E proof uses the same-origin upload route rather than depending on a third-party webhook.
 
 ## Reconstruction boundaries
 
@@ -79,11 +77,11 @@ The target reproduces the original Bot egress policy: external HTTP(S) is direct
 - @blackout.ttp replaces the original @blackouts.htb registration suffix for TryToPwn.
 - The challenge Flag is a TTP release Flag, not the original HTB Flag.
 - No host mount, Docker socket, privileged container or container escape is used.
-- No CI workflow has been added or triggered while implementation is still in progress.
+- A branch-scoped Docker acceptance workflow runs for Blackout Ops code, tests, vendored parser and challenge metadata; documentation-only changes do not start another full Docker run.
 
 ## Current status
 
-**Runtime acceptance passed on 2026-12-25.** GitHub Actions run [#51753377040](https://github.com/10010100111000/AttackBoxModule/actions/runs/51753377040) completed successfully at commit `3900ca75600e3c7dc366251d69eb0c0669a3efbe`.
+**Baseline runtime acceptance passed on 2026-12-25** in [run #51753377040](https://github.com/10010100111000/AttackBoxModule/actions/runs/51753377040). A later source review found that the proxy restriction had been copied from the separate QuickBlog section of the LAC article, not Blackout Ops. This revision removes that unsupported restriction; the corrected full runtime run is pending.
 
 The run executed the static content contract, built both the target and independent attacker images, started a clean target container, waited for both Node and OpenResty health checks, and ran the complete player acceptance suite.
 
@@ -93,8 +91,8 @@ Verified against the real Docker runtime:
 - Account flow and authorization: registration, login, invite-code disclosure, verification, pre-verification upload denial, and non-admin denial for protected admin routes and report queries.
 - Administrator browser: LAC HTML upload and HTB-author filename* SVG upload both execute in the browser.
 - Official SVG path: the administrator browser reads the protected page and publishes the exact Web Flag through the normal upload route; the player test compares it with the release manifest.
-- Egress policy: the admin browser can reach the local application but cannot reach a separately verified, TCP-reachable non-loopback Docker peer.
+- The admin browser is not forced through a dead local proxy; its HTTP(S) evidence navigation remains available as in the original challenge.
 - Independent stored-XSS path: the admin browser publishes the exact Web Flag and the player retrieves it anonymously.
 - Docker build: the non-root Puppeteer browser launch/close check and OpenResty configuration test both pass.
 
-The local runner completed with `PASS: Blackout Ops parser, admin-browser and exact Web Flag acceptance`. This is a real Docker/browser runtime pass, not a syntax-only or source-simulation claim. SQLite fresh-schema and legacy upload-table migration simulations remain separately documented in `source-lock.json`.
+The previous local runner completed with `PASS: Blackout Ops parser, admin-browser and exact Web Flag acceptance`. The corrected branch is being revalidated against the real Docker/browser runtime. SQLite fresh-schema and legacy upload-table migration simulations remain separately documented in `source-lock.json`.

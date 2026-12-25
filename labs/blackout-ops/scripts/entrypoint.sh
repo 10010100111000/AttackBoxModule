@@ -16,12 +16,6 @@ runuser -u blackout-web -- env \
   UPLOAD_DIR=/var/lib/blackout-ops/uploads \
   FLAG_PATH=/flag.txt \
   PUPPETEER_CACHE_DIR=/opt/puppeteer-cache \
-  http_proxy=http://127.0.0.1:9999 \
-  https_proxy=http://127.0.0.1:9999 \
-  HTTP_PROXY=http://127.0.0.1:9999 \
-  HTTPS_PROXY=http://127.0.0.1:9999 \
-  no_proxy=127.0.0.1,localhost \
-  NO_PROXY=127.0.0.1,localhost \
   BOT_APP_ORIGIN=http://127.0.0.1:1337 \
   node /opt/blackout/app.js &
 app_pid=$!
