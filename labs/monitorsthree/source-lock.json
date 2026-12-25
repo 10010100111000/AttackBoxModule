@@ -134,7 +134,7 @@
           "3 dindex"
         ]
       },
-      "note": "The original Duplicati 2.0.8.1 server database is used directly. The container's /config symlink points to /opt/duplicati/config to preserve the original compose bind-mount path.",
+      "note": "The original Duplicati 2.0.8.1 server database is used directly. The container's /config symlink points to /opt/duplicati/config to preserve the original compose bind-mount path. The server binds to loopback and the runtime allowed-hostnames override is '*' for local/SSH-forwarded UI access.",
       "original_volume_sets": {
         "dlist": "3 original directory contents repacked as .dlist.zip",
         "dblock": "3 original .dblock.zip files extracted byte-for-byte from original dindex/vol folders",
