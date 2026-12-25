@@ -85,7 +85,9 @@ RUN chown -R root:root /var/www/html \
   && echo '[check] SUID su prerequisite' \
   && chown root:root /usr/bin/su \
   && chmod 4755 /usr/bin/su \
-  && test -u /usr/bin/su
+  && su_mode="$(stat -c '%a' /usr/bin/su)" \
+  && echo "[check] /usr/bin/su mode=$su_mode" \
+  && test "${su_mode#4}" != "$su_mode"
 
 EXPOSE 22 80
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=5 CMD ["/usr/local/bin/twomillion-healthcheck"]
