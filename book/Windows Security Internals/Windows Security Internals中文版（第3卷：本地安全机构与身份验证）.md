@@ -8727,6 +8727,21 @@ CVE-2020-1509 的修复之后，代理目标检查仍存在 SPN 解析缺陷。S
 对所有 SSPI 安全包，`SEC_I_CONTINUE_NEEDED` 等继续状态都意味着按协议继续处理，不应提前删除上下文。只有终止错误或应用明确放弃交换时，才进入失败清理。正常结束时也应区分 `DeleteSecurityContext`、`FreeCredentialsHandle`、`CloseHandle`、线程模拟恢复和登录会话最终删除；它们针对不同对象，不能互相替代。
 
 审计事件同样有边界：4624 / 4625 记录本机登录结果；4634 记录登录会话结束；4768 / 4769 记录 KDC 的 AS / TGS 阶段；4776 记录 NTLM 凭据权威验证；Schannel 368xx 记录 TLS / 证书层状态；Kdcsvc 39 / 40 / 41 记录适用的强证书映射问题；RDP 1149 记录 RDP 身份验证阶段。任何单个事件都不能代表从网络认证到资源授权的完整链路。
+#### 流程图核对：消息方向、密钥持有者与 Token 创建者
+
+下表把第 12 至 15 章的主要流程图放在同一套核对维度中。这里的密钥持有者指能够使用相应密钥执行协议操作的主体；票据加密密钥的持有者与票据内会话密钥的持有者并不相同。
+
+| 流程 | 消息发送方 → 接收方 | 密钥持有者 / 验证方 | Windows Token 创建者 |
+| --- | --- | --- | --- |
+| SCM Service 登录 | SCM → LSA / 身份验证包；随后服务进程连接 SCM 控制分派器 | LSA 按服务账户及系统服务登录路径处理账户凭据；共享宿主复用现有进程主令牌 | LSA 构造服务进程主令牌；服务 SID 与 RequiredPrivileges 按宿主配置进入令牌 |
+| 服务线程模拟 | 客户端认证路径把身份上下文交给服务；服务线程调用模拟 API | 不会因 `SeImpersonatePrivilege` 生成新密钥或新凭据；它只参与本机模拟授权检查 | 客户端 Token 由目标计算机 LSA 登录路径创建；`Impersonate*` 只是把已有 Token 附加到线程 |
+| NTLM | Client ↔ Server：NEGOTIATE、CHALLENGE、AUTHENTICATE；Server → SAM / Netlogon / DC 验证 | 客户端与服务器各自持有本地 SSPI 上下文及派生的会话密钥；凭据权威计算机验证响应 | 目标计算机 LSA 在 Network 登录成功后创建客户端 Token |
+| Kerberos | Client → KDC：AS / TGS；Client → Service：AP-REQ；需要时 Service → Client：AP-REP | KDC 持有 `krbtgt` 与服务账户长期密钥；客户端和目标服务持有对应票据会话密钥 | 目标计算机 LSA 在 AP-REQ、认证器及适用 PAC 验证通过后创建 Network Token |
+| 跨 Realm / S4U | Service 1 → 各 Realm KDC：TGS-REQ / Referral；Service 1 → Service 2：AP-REQ | 相邻 Realm KDC 使用适用的域间信任密钥；最终 Service 2 账户密钥保护最终票据；Service 1 与 Service 2 持有票据会话密钥 | 最终目标 Service 2 所在计算机的 LSA 在 AP-REQ 验证成功后创建用户 Token |
+| Schannel | TLS Client ↔ TLS Server：握手、证书与受保护记录 | 客户端与服务器各自持有协商出的 TLS 流量密钥；证书私钥由证书持有方保护 | TLS 本身不创建 Windows 用户 Token；客户端证书映射成功后，由服务器端 LSA / S4U 登录路径创建映射账户 Token |
+| CredSSP | Client ↔ Server：TLS；TLS 内交换 SPNEGO、`pubKeyAuth`、`authInfo` | 客户端与服务器持有 TLS 与 GSS 安全上下文密钥；普通凭据委派模式下，目标服务器是 `TSCredentials` 的预期接收方 | 目标服务器的 LSA 登录路径在凭据验证成功后创建 RDP 登录 Token |
+
+因此，流程图中应把三种不同对象分开标注：**票据由谁签发、由哪把长期密钥保护、由谁接收；票据内会话密钥由哪两方持有；Windows Access Token 由哪台计算机的 LSA 创建。**服务线程模拟不会改变服务进程主令牌；SSPI 句柄也不会通过网络传递。
 
 
 
