@@ -6,7 +6,7 @@ summary: Active Directory（第5版·第1卷），系统阐述Active Directory�
 
 ## 第 1 章 简要介绍
 
-### 1.1. Microsoft NOS 的演进
+### 1.1 Microsoft NOS 的演进
 
 *网络操作系统*（Network Operating System，NOS）是指一种网络化的运行环境：用户、组和计算机账户等资源集中存储在由管理员管理、供终端用户访问的中央存储库中。典型的 NOS 环境由一台或多台服务器组成，负责提供身份验证、授权和账户管理等服务；终端用户通过这些服务访问网络资源。
 
@@ -28,7 +28,7 @@ Microsoft 清楚地认识到这些局限，也意识到必须重新设计 NOS �
 
 > **当前规范说明**：上面列出的 RFC 2251 和 RFC 3377 用于说明 LDAPv3 的历史发展。RFC 2251 已由 RFC 4511 取代，RFC 3377 也已由 RFC 4510 系列取代。阅读当前 LDAPv3 协议时，应以 [RFC 4511：LDAPv3](https://www.rfc-editor.org/rfc/rfc4511.html) 及 [RFC 4510：LDAP 技术规范路线图](https://www.rfc-editor.org/rfc/rfc4510.html) 为准。
 
-### 1.2. 总结
+### 1.2 总结
 
 至此，我们已经回顾了 Active Directory 的发展背景。接下来的章节将进一步介绍其目录结构、核心组件、管理方式和设计原则，帮助读者掌握支持和规划 Active Directory 环境所需的基础知识。
 
@@ -36,7 +36,7 @@ Microsoft 清楚地认识到这些局限，也意识到必须重新设计 NOS �
 
 ## 第 2 章 Active Directory 基础
 
-### 2.1. 对象的存储与标识
+### 2.1 对象的存储与标识
 
 Active Directory 将目录数据组织成层次化的目录信息树（Directory Information Tree，DIT）。每个目录条目对应一个对象，具有自身的名称、属性与架构类。为了便于理解树结构，可以将有子对象的节点视为容器，将没有子对象的节点视为叶节点。但某类对象是否允许包含其他对象，需要由架构中的父子关系约束决定，不能只凭其名称或管理界面中的图标判断。
 
@@ -161,7 +161,7 @@ cn=My Group,ou=Pre-Sales,ou=Sales,dc=mycorp,dc=com
 cn=PC1,ou=Pre-Sales,ou=Sales,dc=mycorp,dc=com
 ```
 
-### 2.2. Active Directory 的基本组成
+### 2.2 Active Directory 的基本组成
 
 了解对象的组织方式和引用方法后，下面进一步介绍 Active Directory 的核心结构与组成。
 
@@ -687,7 +687,7 @@ member 是常见的组正向成员链接，memberOf 表达对应的直接反向�
 
 以前，如果你不知道某个组是否被用于 Windows 安全用途，你只能删除它，并期望不会出问题。如果真出了问题，你就得设法恢复该组，或者想办法使用一个新组。现在，你只需将该组转换为通讯组；如果出了问题，只需再将组改回安全组，就能恢复原有的功能。
 
-### 2.3. 本章小结
+### 2.3 本章小结
 
 本章介绍了 Active Directory 的主要结构和部分内部机制，包括域（Domain）、域树（Domain Tree）、林（Forest）、组织单位（Organizational Unit，OU）、全局编录（Global Catalog，GC）、FSMO 角色，以及域和林功能级别。随后，本章进一步说明了组的类型、作用域、成员资格和嵌套规则，以及不同域模式和功能级别下可用的功能。
 
@@ -705,7 +705,7 @@ Windows 已内置大量用于管理 Active Directory 的工具。不过，如果
 >
 > **版本说明：** 本章的界面截图、菜单名称和操作路径主要来自 Windows Server 2012/2012 R2 时代。ADAC、ADUC、ADSI Edit 和 LDP 等管理工具在后续 Windows Server 版本中仍可通过相应 RSAT/AD DS 管理工具组件使用，但界面细节、安装方式和可用功能会随客户端及服务器版本变化。涉及具体版本的功能、命令和限制均以文中标注的版本为准；不要将旧版截图或旧版 BPA 检查项当作当前版本的完整说明。
 
-### 3.1. 管理工具
+### 3.1 管理工具
 
 Windows 2000 首次提供了多种 Microsoft 管理控制台（Microsoft Management Console，MMC）管理单元，可通过图形界面管理 Active Directory 的大部分内容。此后，这些管理单元不断改进，但传统的 Active Directory 管理界面整体变化不大。Windows Server 2008 R2 引入了新一代管理工具——Active Directory 管理中心（Active Directory Administrative Center，ADAC）。Windows Server 2012 又对 ADAC 进行了改进，增加了功能并提升了性能。
 
@@ -1069,7 +1069,7 @@ LDP 还提供许多其他实用功能，例如删除对象或对象树（Browse�
 
 LDP 是一款功能强大的工具，几乎可以用于执行 LDAP 目录中的所有常见操作。要充分发挥它的作用，有时需要对 LDAP 协议有较深入的理解。不过，当你需要查看原始目录数据，或希望绕过图形管理工具提供的抽象层直接操作目录时，LDP 是非常实用的选择。
 
-### 3.2. 自定义活动目录管理单元
+### 3.2 自定义活动目录管理单元
 
 ADAC 不支持以这种方式自定义控制台中显示的数据，而 ADUC 等传统管理单元则具有较强的可扩展性。常见的扩展方式之一，是在界面中显示其他属性，包括管理员自行添加的属性。例如，假设你在 Active Directory 架构（Active Directory Schema）中新增了一个名为 `myCorp-LanguagesSpoken` 的属性，希望在 ADUC 中显示它，以便管理员查看用户掌握的语言。传统管理单元（例如 ADUC 和 Active Directory 站点和服务）可以通过修改 Active Directory 中的相关属性进行自定义。此外，还可以使用 Windows 脚本宿主（Windows Script Host，WSH）、Visual Basic（VB）或其他支持 COM 的语言扩展管理单元功能。
 
@@ -1225,7 +1225,7 @@ extensionAttribute1,My First Extended Attribute
 
 如果要通过主扩展替换默认向导，需要修改相应 `displaySpecifier` 对象的 `creationWizard` 属性，并将自定义 COM 对象的 GUID 写入其中。如果只想添加创建向导扩展，则应在多值属性 `createWizardExt` 中指定每个页面的显示顺序及其 UUID，格式与前面介绍的属性页配置相同。
 
-### 3.3. Active Directory PowerShell 模块
+### 3.3 Active Directory PowerShell 模块
 
 Active Directory PowerShell 模块最初随 Windows Server 2008 R2 提供，并在 Windows Server 2012 中增加了多项功能，包括用于管理 AD DS 复制拓扑的 cmdlet。该模块此后持续维护，仍是管理 AD DS 域、AD LDS 配置集以及 AD DS 数据库挂载工具实例的重要接口。ADAC 本身建立在该模块之上，因此，通常可以通过相应的 Active Directory cmdlet 完成 ADAC 中提供的管理操作；不过，模块并未覆盖所有目录管理场景，仍需结合 LDAP 工具和其他管理组件使用。模块安装后，可以在 PowerShell 会话中运行 `Import-Module ActiveDirectory` 显式加载它。当前命令列表和适用性见 Microsoft 的 [ActiveDirectory 模块参考](https://learn.microsoft.com/en-us/powershell/module/activedirectory/?view=windowsserver2025-ps)。
 
@@ -1235,7 +1235,7 @@ Active Directory PowerShell 模块最初随 Windows Server 2008 R2 提供，并�
 
 如果你希望进一步学习 PowerShell，可以参考 Lee Holmes 所著的 [*Windows PowerShell Cookbook, Second Edition*](http://oreil.ly/Win_PowerShell_CB2)（O’Reilly）。
 
-### 3.4. 最佳实践分析器( Best Practices Analyzer ,BPA)
+### 3.4 最佳实践分析器( Best Practices Analyzer ,BPA)
 
 Active Directory 的运行状况是管理员持续关注的问题。不过，对于怎样才算健康的域控制器（Domain Controller，DC）或林（Forest），不同资料可能有不同的判断标准。Microsoft 长期在 Windows 中提供 `dcdiag` 工具，其中包含多项测试，可帮助管理员主动检查域控制器、域和林的运行状况，并在发现问题时辅助排障。
 
@@ -1283,7 +1283,7 @@ Get-BpaResult -ModelId 'Microsoft/Windows/DirectoryServices'
 Get-BpaModel | ft Id,Name
 ```
 
-### 3.5. 基于活动目录的计算机激活
+### 3.5 基于活动目录的计算机激活
 
 Windows Vista 和 Windows Server 2008 发布时，Microsoft 改变了企业环境中 Windows 批量许可的激活方式。此前，企业通常使用专门的批量许可安装介质和密钥，无需逐台计算机进行在线激活。引入密钥管理服务（Key Management Service，KMS）后，企业需要部署 KMS 主机，并使用相应的批量许可密钥激活该主机；网络中的客户端随后连接 KMS 完成激活。
 
@@ -1295,7 +1295,7 @@ Windows 8 和 Windows Server 2012 开始支持基于 Active Directory 的激活�
 
 在当前受支持的 Windows Server 上，推荐通过“批量激活服务”（Volume Activation Services）角色提供的“批量激活工具”（Volume Activation Tools）向导配置 ADBA：选择 Active Directory-Based Activation，提交组织的 KMS 主机密钥（CSVLK），完成密钥激活并创建林级激活对象。较早版本的 Windows Server 曾使用 VAMT 完成此类配置；VAMT 仍可用于批量管理激活，但不应再把旧版 VAMT 3.0 和历史下载链接当作当前部署步骤。参见 Microsoft 的 [ADBA 配置说明](https://learn.microsoft.com/en-us/windows/deployment/volume-activation/activate-using-active-directory-based-activation-client)和 [VAMT 安装说明](https://learn.microsoft.com/en-us/windows/deployment/volume-activation/install-vamt)。
 
-### 3.6. 总结
+### 3.6 总结
 
 本章介绍了 Active Directory 管理员可以使用的主要工具，以及这些工具各自的优势和局限。ADUC 与 ADAC 并未形成简单的替代关系：两者在对象管理、搜索和扩展能力方面各有侧重，管理员应根据具体任务选择工具。LDP 和 ADSI Edit 更接近底层 LDAP 数据，适合诊断和执行特定的目录操作，但也要求操作者准确理解目标对象、属性和权限边界。
 
@@ -1378,7 +1378,7 @@ GC 可以帮助客户端定位林中的目录对象，但对其他域对象通�
 
 参考：[RootDSE](https://learn.microsoft.com/en-us/windows/win32/adschema/rootdse)、[Global Catalog](https://learn.microsoft.com/en-us/windows/win32/ad/global-catalog)、[Including Attributes in the Global Catalog](https://learn.microsoft.com/en-us/windows/win32/ad/attributes-included-in-the-global-catalog)。
 
-### 4.1. 域命名上下文
+### 4.1 域命名上下文
 
 每个 AD DS 域都有独立的域命名上下文（Domain Naming Context），用于保存该域的目录数据。分区根对象称为 NC Head，可通过域的 DN 标识。例如，`mycorp.com` 的 Domain NC 根 DN 为 `DC=mycorp,DC=com`。本域的可写 DC 保存该分区的可写副本；只读域控制器（RODC）保存受密码复制策略等规则约束的只读副本；其他域的 GC 则可以保存该域对象的部分属性副本。需要区分分区根 DN、副本所在的服务器，以及副本本身是否可写。
 
@@ -1402,7 +1402,7 @@ GC 可以帮助客户端定位林中的目录对象，但对其他域对象通�
 | `cn=TPM Devices` | 用于存放受信任平台模块（TPM）密钥恢复信息的容器。 |
 | `cn=Users` | 用户和组对象的默认容器。您可以使用 *redirusr.exe* 实用工具更改默认容器。 |
 
-### 4.2. 配置命名上下文( Configuration Naming Context ,NC)
+### 4.2 配置命名上下文( Configuration Naming Context ,NC)
 
 配置命名上下文保存林范围的主要配置信息，并复制到林中的所有域控制器。每台可写 DC 都保存一份可写的配置 NC 副本。配置命名上下文的根对象是 `Configuration` 容器；从 DN 的层次结构看，它位于林根域之下。例如，`mycorp.com` 林的配置命名上下文 DN 为 `cn=configuration,dc=mycorp,dc=com`。
 
@@ -1423,7 +1423,7 @@ GC 可以帮助客户端定位林中的目录对象，但对其他域对象通�
 | `cn=Sites`                         | 包含所有站点拓扑( site topology )和复制对象。这包括 `site`、`subnet`、`siteLink`、`server` 和 `nTDSConnection` 对象等。 |
 | `cn=WellKnown Security Principals` | 包含表示常用外部安全主体( foreign security principal )的对象，例如 Everyone、Interactive 和 Authenticated Users。 |
 
-### 4.3. 架构命名上下文
+### 4.3 架构命名上下文
 
 架构命名上下文（Schema Naming Context，Schema NC）保存定义 Active Directory 对象类和属性的架构对象。架构作用于整个林，因此 Schema NC 会复制到林中的每台域控制器（Domain Controller，DC）。不过，架构修改由持有架构主机 FSMO 角色的 DC 协调处理。Schema NC 的根对象是 `Schema` 容器，它在 DN 层次结构上是配置命名上下文（Configuration NC）的子项。例如，`mycorp.com` 林的 Schema NC DN 为 `cn=schema,cn=configuration,dc=mycorp,dc=com`。虽然从 DN 字符串看，Schema 容器位于 Configuration 容器之下，但它本身是一个独立的命名上下文。图 4-3 展示了在 ADSI Edit 中这两个命名上下文的分离情况。
 
@@ -1441,7 +1441,7 @@ GC 可以帮助客户端定位林中的目录对象，但对其他域对象通�
 
 > **注意**：第 5 章和第 17 章将更深入地讨论架构。
 
-### 4.4. 应用程序分区( Application Partitions )
+### 4.4 应用程序分区( Application Partitions )
 
 应用程序分区允许管理员在 Active Directory 中创建自定义目录分区，并指定由哪些域控制器保存其副本（Replica），而不必将数据复制到域或林中的每台 DC。副本的承载范围不受域或站点成员身份的直接限制：林中运行 Windows Server 2003 或更高版本的域控制器，都可以配置为承载相应的应用程序分区副本。现有站点拓扑（Site Topology）会用于自动创建必要的连接对象（Connection Object），以便在这些服务器之间复制数据。域控制器还会注册相应的服务定位（Service Location，SRV）记录（第 8 章将详细介绍），使客户端能够通过 DC Locator 过程，为应用程序分区定位合适的域控制器。
 
@@ -1520,7 +1520,7 @@ Active Directory Lightweight Directory Services（AD LDS）为管理员提供了
 
 > **警告**：动态对象到期后，不会像普通对象那样转换为墓碑，而是从目录中删除。由于 TTL 机制会使该对象在相关副本上按其生存时间到期，因此不需要通过普通对象删除流程保留墓碑。有关墓碑及其属性保留机制的更多信息，请参阅第 5 章“在墓碑中保留属性”一节。
 
-### 4.5. 小结
+### 4.5 小结
 
 本章介绍了 Active Directory 如何通过命名上下文（Naming Context，NC）和应用程序分区组织目录数据，并将它们作为复制边界（Replication Boundary）。域 NC 保存特定域的数据，例如用户、组和计算机对象；配置 NC 保存林范围的配置信息，例如站点拓扑对象，以及用于描述命名上下文和应用程序分区的对象；架构 NC 则保存定义 Active Directory 数据结构的架构对象（Schema Object）。
 
@@ -1669,7 +1669,7 @@ OID 的编号方式与类的继承关系无关。为一组对象分配编号，�
 图 5-3. organizationalPerson 架构类属性
 
 
-### 5.2. 属性（attributeSchema 对象）
+### 5.2 属性（attributeSchema 对象）
 
 Active Directory 使用 `classSchema` 类的实例表示对象类，使用 `attributeSchema` 类的实例表示属性定义。与其他目录对象一样，每个 `attributeSchema` 实例本身也包含一组属性，用于描述该属性的名称、语法和其他特性。`attributeSchema` 类继承自 `top` 类，但 `top` 中的大多数属性与这里的讨论无关。`attributeSchema` 类的完整属性列表可参阅[相关文档](http://bit.ly/Y1LQie)。
 
@@ -1735,7 +1735,7 @@ systemFlags 是按位组合的标志。原表中的十进制 18 等于十六进�
 
 图 5-4. UserPrincipalName 属性设置
 
-### 5.3. 属性特性
+### 5.3 属性特性
 
 属性的若干特性会直接影响其存储方式、查询行为和安全处理。本节将介绍设计或修改架构（Schema）时需要理解的几个重要属性。
 
@@ -2057,7 +2057,7 @@ AD 会在 `61,440` 至 `65,520` 的范围内分配下一个可用的 MAPI ID。
 
 > **注意**：如果尝试创建新属性并显式指定保留范围 `61,440` 到 `65,520` 内的 MAPI ID，则 AD 将返回“Will not perform”错误。
 
-### 5.4. 类( classSchema 对象)
+### 5.4 类( classSchema 对象)
 
 架构中的每个对象类都由一个 `classSchema` 对象表示。`classSchema` 类的完整属性列表可参阅[相关文档](http://bit.ly/11l2Y1u)。
 
@@ -2215,7 +2215,7 @@ Microsoft 的 `user` 类并不只是 X.500 标准中相关类的简单组合。�
 
 > **警告**：动态链接到对象的辅助类会出现在该对象的 `objectClass` 属性中；静态关联的辅助类则不会以相同方式出现在该属性值列表中。因此，某些应用程序如果只检查对象类的架构定义或对象的 `objectClass` 属性，可能无法正确判断对象当前实际可用的属性。
 
-### 5.5. 小结
+### 5.5 小结
 
 本章介绍了 Active Directory 的内部数据模型——架构（Schema），以及它与 X.500 目录服务模型之间的关系。我们说明了 OID 编号体系的用途和使用方式，也介绍了架构扩展时必须保持唯一的标识符，例如属性前缀和链接 ID。
 
@@ -2235,7 +2235,7 @@ Microsoft 的 `user` 类并不只是 X.500 标准中相关类的简单组合。�
 
 本章先介绍站点与复制的基本概念。第 14 章将进一步讨论网络的物理布局、知识一致性检查器（Knowledge Consistency Checker，KCC）如何建立和维护复制连接，以及站点、站点链接和复制拓扑的设计与调整。
 
-### 6.1. 站点拓扑
+### 6.1 站点拓扑
 
 AD 站点拓扑（Site Topology）是对网络连接关系的逻辑描述，用于规划目录复制，并帮助客户端定位林中的分布式资源。其主要组件包括站点（Site）、子网（Subnet）、站点链接（Site Link）、站点链接桥（Site Link Bridge）和连接对象（Connection Object）。这些组件都是存储在配置命名上下文中的目录对象，其定义会复制到林中的域控制器，使各 DC 能够据此建立复制连接并定位资源。
 
@@ -2579,7 +2579,7 @@ New-ADReplicationSiteLink -Name "Chicago-Paris" -Description "Paris-Chicago" `
 
 第 14 章将进一步介绍站点内外拓扑的计算过程、ISTG、桥头服务器和站点链接设计。
 
-### 6.2. 复制的工作原理
+### 6.2 复制的工作原理
 
 Microsoft 使用一组专门的术语描述 AD 复制。初学者不仅需要理解目录更新如何在 DC 之间传播，还需要掌握这些术语所对应的数据结构和处理过程，因为官方文档及管理工具都会使用它们。阅读本章后续内容时，可以随时回顾这里的定义。复制机制涉及多个相互关联的概念，往往需要结合具体示例反复理解。
 
@@ -3104,7 +3104,7 @@ Microsoft 提供 `ntdsutil` 用于检查和清理重复 SID。清理操作可能
 
 > **注意**：另一种情况是，如果该服务器很久之后才重新上线，并尝试将这些更改复制回 Active Directory，那么发生冲突解决的可能性就会大得多（如果该服务器上所做的许多更改，后来在其他服务器上以更近的时间点已对 Active Directory 做了相同更改，则该服务器会在冲突中失败）。这不是什么问题，但属于您需要了解的情况。
 
-### 6.3. 常见复制问题
+### 6.3 常见复制问题
 
 在实际的 Active Directory 环境中，复制故障可能导致不同域控制器保存不一致的目录数据。本节介绍两类需要重点理解的问题：残留对象（Lingering Object）和 USN 回滚（USN Rollback）。掌握它们的成因与表现，有助于判断复制异常，并选择合适的恢复方式。
 
@@ -3235,7 +3235,7 @@ VM-Generation ID、DSA GUID 与 Invocation ID 是三种不同标识：前者来�
 
 参考：[Virtualized domain controller architecture](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-architecture)、[Detect and recover from USN rollback](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/detect-and-recover-from-usn-rollback)。
 
-### 6.4. 小结
+### 6.4 小结
 
 本章介绍了站点拓扑（Site Topology）及其与底层网络之间的关系，包括站点、子网、站点链接、站点链接桥、连接对象、KCC 和 ISTG。随后，本章说明了 Active Directory 复制所使用的元数据与进度机制，解释 USN、DSA GUID、Invocation ID、高水位向量（HWM）和最新性向量（UTDV）如何共同跟踪更新，并介绍属性元数据、链接值复制、冲突解决、残留对象和 USN 回滚等问题。
 
@@ -3263,7 +3263,7 @@ LDAP Bind 用于建立认证状态，Search 用于读取目录条目。使用 Ke
 
 *补充示意图：Base DN 和 Scope 确定候选范围，Filter 筛选对象，Attributes 指定返回字段，Controls 改变搜索或响应行为；目录 ACL 仍决定实际可读取的数据。*
 
-### 7.1. 目录信息树
+### 7.1 目录信息树
 
 每台域控制器都在本地的 `ntds.dit` 数据库文件中保存其承载的 Active Directory 目录分区副本。DIT 是目录信息树（Directory Information Tree）的缩写，描述的是目录对象的逻辑层次结构，而不是数据库文件本身。`ntds.dit` 使用可扩展存储引擎（Extensible Storage Engine，ESE）管理底层数据，其内部组织方式与典型的关系数据库表结构有所不同。
 
@@ -3341,7 +3341,7 @@ LDAP Bind 用于建立认证状态，Search 用于读取目录条目。使用 Ke
 
 安全描述符表（Security Descriptor Table）用于实现安全描述符的单实例存储（Single Instance Store）。该机制从 Windows Server 2003 开始提供，目的是减少多个对象重复保存相同安全描述符所造成的数据库开销。目录服务将安全描述符内容及其校验信息存储在该表中，数据表中的对象记录则保存相应引用。这样，多个对象可以共享同一份安全描述符数据，而不必在每个对象记录中重复存储完整内容。
 
-### 7.2. 搜索数据库
+### 7.2 搜索数据库
 
 客户端通常通过 LDAP 搜索操作查询 AD。LDAP 筛选器（LDAP Filter）用于描述目标对象必须满足的条件。域控制器上的查询处理器会结合搜索基点、搜索范围、筛选器和请求属性，确定需要检查哪些目录对象以及返回哪些数据。本节将介绍常见筛选器运算符及其组合方式。
 
@@ -3362,7 +3362,7 @@ Active Directory 虽然支持 LDAP 的 `~=`（Approximate Match）语法，但�
 | `<=` | 小于或等于 |
 | `>=` | 大于或等于 |
 | `&` | 逻辑 AND，要求所有子筛选器均匹配 |
-| `|` | 逻辑 OR，要求至少一个子筛选器匹配 |
+| `\|` | 逻辑 OR，要求至少一个子筛选器匹配 |
 | `!` | 逻辑 NOT，对一个子筛选器取反 |
 
 大于或等于运算符可用于比较支持排序匹配的属性值。例如，`(pwdLastSet>=1)` 可以匹配 `pwdLastSet` 大于或等于 1 的对象；它本身并不表示账户是否锁定。否定筛选器使用 `!` 包裹一个子筛选器，例如 `(!(department=Accounting))` 表示匹配 `department` 不等于 `Accounting` 的对象。
@@ -3386,7 +3386,7 @@ LDAP 筛选器值中的特殊字符必须按照 RFC 4515 进行转义。`*`、`(
 | 运算符 | 说明 |
 | -------- | ----------- |
 | `&`      | 布尔 AND |
-| `|`      | 布尔 OR  |
+| `\|`      | 布尔 OR  |
 
 上一节的 `(department=Accounting)` 没有限定对象类，因此也可能返回联系人、组等具有该属性值的对象。若要进一步限定对象类，可以使用 `(&(objectClass=user)(department=Accounting))`。不过，`objectClass` 会反映对象的类继承关系；例如，`computer` 类继承自 `user`，因此该条件也可能匹配计算机对象，并不等同于只查找人员用户。
 
@@ -3585,7 +3585,7 @@ ASQ 的协议约束和响应状态见 [MS-ADTS：LDAP_SERVER_ASQ_OID](https://le
 
 图 7-5. LDP"控件"对话框
 
-### 7.3. 属性数据类型
+### 7.3 属性数据类型
 
 有些属性的数据类型比普通字符串更复杂。例如，`pwdLastSet` 使用 64 位整数表示 Windows FILETIME，`userAccountControl` 则通过位掩码在一个整数中保存多个账户标志。查询这些属性时，必须理解其底层语法和编码方式，不能直接套用字符串比较的思路。
 
@@ -3719,7 +3719,7 @@ AdFind 中的 `INCHAIN` 是该匹配规则的快捷写法；对应的 LDAP 匹�
 
 > **主要组（Primary Group）的限制：** Active Directory 使用 `primaryGroupID` 保存用户的主要组 RID，而不是通过 `member`/`memberOf` 链接属性表示。因此，基于组的 `member` 属性执行 ASQ 查询，或使用链内匹配规则遍历 `member`/`memberOf`，都不会自动包含仅通过 `primaryGroupID` 建立的主要组关系。若需要完整计算用户的组成员关系，必须另外读取 `primaryGroupID`，并与目标组 SID 的 RID 部分进行比较。
 
-### 7.4. 优化搜索
+### 7.4 优化搜索
 
 前面介绍了 LDAP 查询的多种构造方法，接下来需要考虑查询性能。即使查询返回了正确结果，如果它让域控制器承受过重负载，也不是理想的实现。实际环境中，低效的应用程序查询可能消耗大量 CPU 资源，严重时甚至会影响其他目录服务请求。
 
@@ -3822,6 +3822,6 @@ Filter Breakdown:
 
 因此，过去常见的建议是，在筛选器中同时使用 `objectClass` 和 `objectCategory`，以兼顾对象类别的精确性与索引效率。对于包含 Windows 2000、Windows Server 2003 等旧版 DC 的混合环境，这一做法仍有助于保持查询性能的一致性。如果林中的 DC 均运行 Windows Server 2008 或更高版本，且已确认 `objectClass` 在这些 DC 上采用相应的索引行为，则可以根据查询目的单独使用 `objectClass`。不过，`objectCategory` 仍是一个有用的单值分类属性；选择哪种写法，应同时考虑对象继承语义、筛选精度和目标环境中的 DC 版本。
 
-### 7.5. 小结
+### 7.5 小结
 
 本章介绍了如何使用 LDAP 从 Active Directory 检索目录数据。我们首先了解了 `ntds.dit` 的内部数据组织方式，以便理解目录服务如何定位对象和属性；随后介绍了 LDAP 筛选器、搜索基点、搜索范围及常见 LDAP 控件，并说明了 FILETIME、Generalized Time、位掩码和链内匹配规则等特殊数据类型与查询方式。最后，本章讨论了索引、查询统计信息和对象类别筛选等性能问题。无论是生成目录报告，还是开发与 AD 集成的应用程序，这些知识都能帮助管理员构造更准确、更高效的 LDAP 查询。
