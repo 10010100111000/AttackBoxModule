@@ -828,4 +828,4 @@ HTB 官方课程目录仍可作为来源参考；官方目录中存在某章节�
 - CI #275 资源快照约 152.2 MiB / 512 MiB、0.06% CPU、45 PIDs；仅代表该次运行观测值。
 - CI #274 资源快照约 151.9 MiB / 512 MiB、0.08% CPU、44 PIDs；CI #275 资源快照约 152.2 MiB / 512 MiB、0.06% CPU、45 PIDs。均为单次运行观测值，不作为资源保证。
 
-**实现与协议验收已完成。** 14 个独立 Challenge 文件、19 个唯一 Flag 与活动 Manifest 一致；13 个服务组完整 E2E 通过。Footprinting 镜像仍为 `unpublished`；CI 通过不代表镜像已经发布。分支保持 `feat/enterprise-footprinting`，不合并、不发布。
+**实现与协议验收已完成；正式镜像发布仍在进行。** 14 个独立 Challenge 文件、19 个唯一 Flag 与活动 Manifest 一致；13 个服务组完整 E2E 通过。正式发布 CI #4014 的镜像构建成功，但启动健康检查发现 `tftpd-hpa` 在内部网络中因字面绑定地址 `0.0.0.0:69` 解析失败并退出 66，未执行 GHCR 推送，Catalog 保持 `unpublished`。现改为 `--ipv4 --address :69`，由 tftpd-hpa 使用 IPv4 通配地址绑定 UDP/69；等待新的 main 发布流水线完成健康检查与推送。
