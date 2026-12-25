@@ -1,6 +1,11 @@
 UPDATE version SET cacti='1.2.26';
 UPDATE settings SET value='1' WHERE name='auth_method';
-UPDATE user_auth SET password='$2y$10$PppGg8LZGS/.cJkj0UnO5.Dde..zw1yW4gLQT5PLasBktLFY6NN4i', enabled='on' WHERE username='admin';
+UPDATE user_auth
+SET password='$2y$10$tjPSsSP6UovL3OTNeam4Oe24TSRuSRRApmqf5vPinSer3mDuyG90G',
+    email_address='marcus@monitorsthree.htb',
+    enabled='on'
+WHERE username='admin';
+
 INSERT INTO user_auth (
  id, username, password, realm, full_name, email_address,
  must_change_password, password_change, show_tree, show_list, show_preview,
@@ -10,10 +15,12 @@ INSERT INTO user_auth (
 ) VALUES (
  4, 'marcus',
  '$2y$10$Fq8wGXvlM3Le.5LIzmM9weFs9s6W2i1FLg3yrdNGmkIaxo79IBjtK',
- 0, 'Marcus Higgins', 'admin@monitorsthree.ttp',
+ 0, 'Marcus', 'marcus@monitorsthree.htb',
  'on', 'on', 'on', 'on', 'on', 'on', 1, 1, 1, 1, 1, 'on',
  -1, -1, '-1', '', 0, 0, 0
 )
-ON DUPLICATE KEY UPDATE password=VALUES(password), full_name=VALUES(full_name), enabled='on';
+ON DUPLICATE KEY UPDATE
+ password=VALUES(password), full_name=VALUES(full_name),
+ email_address=VALUES(email_address), enabled='on';
 
 FLUSH PRIVILEGES;
