@@ -295,7 +295,14 @@
       "slug": "cctv",
       "path": "labs/cctv",
       "dockerfile": "labs/cctv/Dockerfile",
-      "status": "unpublished"
+      "status": "versioned",
+      "published_image_history": [],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:cctv-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:cctv-sha-f9c7e91135e7",
+      "published_commit": "f9c7e91135e7cd4f7fb8bfb548f92d3357be9acc",
+      "published_image_digest": "sha256:f431a3ebadbc3fd1c3441d4058b8a4f8afa02148ad6c4a8da8c3f182f113f06e",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51808395313"
     },
     {
       "slug": "chemistry",
