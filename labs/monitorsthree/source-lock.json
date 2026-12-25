@@ -83,7 +83,7 @@
       "Mono XSP4",
       "Duplicati 2.0.8.1"
     ],
-    "source_layout": "/source/root, /source/home/marcus, /source/opt, /source/etc/cron.d, /source/var, and /source/tmp are real directories. The target's conventional /root, /home/marcus, /opt, /etc/cron.d, /var, and /tmp paths point into that tree so Duplicati can browse and restore the same filesystem paths as the original host bind mount.",
+    "source_layout": "/source/root, /source/home/marcus, /source/opt, /source/etc/cron.d, /source/var, and /source/tmp are real directories. The target's conventional /root, /home/marcus, /opt, /etc/cron.d, /var, and /tmp paths point into that tree so Duplicati can browse and restore the same filesystem paths as the original host bind mount. A /backups symlink exposes /source/opt using the original Duplicati container path.",
     "duplicati": {
       "config_database": "/opt/duplicati/config/Duplicati-server.sqlite",
       "server_passphrase": "Wb6e855L3sN9LTaCuwPXuautswTIQbekmMAr7BrK2Ho=",
@@ -96,9 +96,10 @@
       "backup_profile": {
         "name": "Cacti Backup",
         "source": "/source/var/www/html/cacti",
-        "destination": "/source/opt/backups/cacti",
+        "destination": "/backups (mapped to /source/opt, matching the original /opt bind mount)",
         "created_via": "Duplicati 2.0.8.1 REST API during first-boot initialization",
-        "initial_run": "Creates the original-style dlist/dblock/dindex archive set when the backup completes."
+        "initial_run": "Creates the original-style dlist/dblock/dindex archive set when the backup completes.",
+        "target_url": "file:///backups"
       }
     },
     "flags": {
