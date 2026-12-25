@@ -3861,6 +3861,43 @@
       "web_challenge_flag_version": "1.1.0"
     },
     {
+      "id": "saturn",
+      "path": "labs/saturn",
+      "track": "web",
+      "provisional_difficulty": "easy",
+      "primary_category": "ssrf",
+      "secondary_categories": [
+        "race_conditions"
+      ],
+      "validated_skills": [
+        "ssrf.basic",
+        "ssrf.redirect-bypass",
+        "race_conditions.check-use-race"
+      ],
+      "implemented_skills": [
+        "ssrf.basic",
+        "ssrf.redirect-bypass",
+        "race_conditions.check-use-race"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "e2e_ci_status": "passed",
+      "skill_mapping_stage": "single_target_safeurl_pycurl_requests_user_agent_redirect_loopback_web_flag_e2e_passed",
+      "evidence": "https://github.com/Laysros/saturn-proxy/tree/7e94d990339d89f4e15d75c5138b9b4811a245e6 ; https://github.com/Lawlez/myOSWE/tree/master/htb/challenges/web/Saturn/web_saturn ; https://7rocky.github.io/en/ctf/htb-challenges/web/saturn/ ; https://github.com/10010100111000/AttackBoxModule/actions/runs/51744659333 ; https://github.com/10010100111000/AttackBoxModule/actions/runs/51745019795 ; https://github.com/10010100111000/AttackBoxModule/actions/runs/51745519420",
+      "note": "Web-only 单 Flag 靶机。G3.5 正常业务与桌面 Chromium 通过；独立外部玩家端完整验证 SafeURL/PycURL 首请求 200、Requests 第二请求 302、loopback-only /secret 和精确 Web Flag。保留原版 Flask/SafeURL/Requests 业务，不增加 SSH、Linux User 或 Root 阶段。",
+      "variant_profile": {
+        "technology": "Python 3.11、Flask 3.0.0、SafeURL-Python 1.3、PycURL、Requests 2.31.0",
+        "initial_discovery": "访问 TCP/1337 上的 Saturn Proxy 页面并提交 URL。",
+        "key_constraint_or_mechanism": "SafeURL 使用 PycURL 对 URL 执行一次带目标校验的请求；应用随后使用 Requests 对原始 URL 再发起一次请求。第二次响应的重定向不再经过 SafeURL 校验。",
+        "attack_path": "提供一个按 User-Agent 返回不同响应的 HTTP 端点：对 PycURL 返回 200，对 python-requests 返回指向 http://127.0.0.1:1337/secret 的 302；第二次请求跟随重定向并从目标本机访问内部页面。",
+        "incremental_learning_value": "理解 URL 校验与实际取数之间的 check/use 缺口，以及不同 HTTP 客户端对重定向处理策略不一致带来的确定性 SSRF。",
+        "confidence": "single_target_flask_safeurl_pycurl_requests_differential_redirect_loopback_web_flag_g35_and_full_player_e2e_passed"
+      },
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "e2e_ci_workflow": ".github/workflows/saturn-validation.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51745519420",
+      "e2e_ci_commit": "e102af2f63e491a60db289a027e66bb70093b8b7"
+    },
+    {
       "id": "sau",
       "path": "labs/sau",
       "track": "web",

@@ -1,0 +1,7 @@
+FROM mcr.microsoft.com/playwright/python:v1.52.0-noble
+RUN pip install --no-cache-dir playwright==1.52.0 \
+ && mkdir -p /artifacts
+WORKDIR /opt/saturn
+COPY browser_acceptance.py /opt/saturn/browser_acceptance.py
+USER root
+CMD ["python", "/opt/saturn/browser_acceptance.py"]
