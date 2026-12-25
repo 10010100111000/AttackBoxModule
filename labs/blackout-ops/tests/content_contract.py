@@ -47,6 +47,11 @@ def main():
     require("introspection: true" in app, "GraphQL introspection must remain enabled")
     require("app.listen(PORT, '127.0.0.1'" in app, "Node must bind to loopback")
 
+    schema = read("labs/blackout-ops/graphql/schema.js")
+    require("type Upload { id: ID! filename: String! size: Int! uploadDate: String! uploadedBy: ID! }" in schema and
+            "uploads: [Upload!]!" in schema,
+            "GraphQL upload metadata schema")
+
     resolvers = read("labs/blackout-ops/graphql/resolvers.js")
     require("inviteCode" in resolvers and "user:" in resolvers and "submitIncidentReport" in resolvers and "visitReport" in resolvers,
             "GraphQL invite-code disclosure and admin reviewer")
