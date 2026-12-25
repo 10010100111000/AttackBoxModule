@@ -81,6 +81,11 @@ def main():
     require("crypto.randomBytes(32)" in seed and "adminEmail" in seed,
             "random administrator password generation")
 
+    evidence = read("labs/blackout-ops/public/evidence.html")
+    require('accept=".jpg,.png,.gif,image/jpeg,image/png,image/gif"' in evidence and
+            "Accepted formats are JPG, PNG and GIF." in evidence,
+            "evidence UI must match the upstream Lua allow-list")
+
     admin = read("labs/blackout-ops/views/admin.html")
     require("{{ flag }}" in admin and "reports-container" in admin and "container.innerHTML" in admin,
             "Nunjucks admin template and client-side report rendering")
