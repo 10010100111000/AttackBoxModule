@@ -99,7 +99,7 @@
       "status": "Docker build recipe configured to download the immutable export, verify its Git blob SHA, extract the original SQLite databases, repack the dlist/dindex directory contents, and extract exact dblock.zip volumes. The build has not yet been run."
     },
     "original_duplicati_database_found": true,
-    "duplicati_auth_material": "The imported Duplicati-server.sqlite is authoritative: server-passphrase=Wb6e855L3sN9LTaCuwPXuautswTIQbekmMAr7BrK2Ho= and server-passphrase-salt=xTfykWV1dATpFZvPhClEJLJzYA5A4L74hX7FK8XmY0I=. A separate passDupl.js writeup contains a different salt; it is not used because it does not match the imported server database.",
+    "duplicati_auth_material": "The imported Duplicati-server.sqlite is authoritative: server-passphrase=Wb6e855L3sN9LTaCuwPXuautswTIQbekmMAr7BrK2Ho= and server-passphrase-salt=xTfykWV1dATpFZvPhClEJLJzYA5A4L74hX7FK8XmY0I=. A separate passDupl.js writeup contains a different salt; it is not used because it does not match the imported server database. The login smoke test now follows the original nonce protocol: base64-decode server-passphrase, then submit base64(SHA256(nonce_bytes || decoded_server_passphrase)). It does not re-hash a guessed plaintext password with the returned Salt.",
     "original_duplicati_database_import_configured": true,
     "original_local_backup_database_import_configured": true,
     "original_backup_volume_repack_configured": true
