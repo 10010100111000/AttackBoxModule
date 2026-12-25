@@ -1,0 +1,17 @@
+@import url('/css/bootstrap.min.css');
+@import url('/css/font-awesome.min.css');
+:root{--accent:#9fef00;--panel:#1b242c;--panel2:#222e38;--muted:#a7b1bb;--ink:#e9eef2}
+html,body{min-height:100%;background:#111820;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+body.blank{background:#111820;color:var(--ink)}
+a{color:var(--accent)}a:hover,a:focus{color:#c6ff67;text-decoration:none}
+h1,h2,h3,h4,h5{color:#f4f7f9}
+.form-control{background:#101820;border:1px solid #3b4853;color:#eef3f6;border-radius:2px}
+.form-control:focus{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.btn-accent,.btn-primary{background:var(--accent);border-color:var(--accent);color:#111820;font-weight:700}
+.btn-accent:hover,.btn-primary:hover{background:#c6ff67;border-color:#c6ff67;color:#111820}
+.panel,.modal-content{background:var(--panel);border:1px solid #33404a;color:var(--ink)}
+.panel-heading{background:var(--panel2)!important;color:var(--ink)!important;border-color:#33404a!important}
+label,.control-label{color:#d9e0e6}
+.navbar{background:#151e26;border-color:#26333d}
+.help-block{color:var(--muted)}
+.logo{max-width:240px}

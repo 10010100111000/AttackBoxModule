@@ -1,0 +1,14 @@
+@import url('/css/htb-frontend.css');
+body.backend{background:#111820;color:#e9eef2}
+#navbar,.navbar-default{background:#151e26;border:0}
+#navbar a,.navbar-default a{color:#dce4ea}
+.container{max-width:1180px}
+.panel{box-shadow:none}
+.panel-body{background:#1b242c}
+.table{color:#dce4ea}
+.table>thead>tr>th,.table>tbody>tr>td{border-color:#34414b}
+.text-success{color:#9fef00}
+.text-info{color:#67c5e8}
+.btn-default{background:#26333d;border-color:#43515d;color:#e9eef2}
+.btn-warning{background:#b9852d;border-color:#b9852d;color:#111820}
+.avatar_bg{background:#293640;border-radius:50%}
