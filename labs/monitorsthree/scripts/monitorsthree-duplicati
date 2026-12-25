@@ -12,7 +12,8 @@ mono "$SERVER" --server-datafolder=/config --webservice-port=8200 --webservice-i
 child=$!
 (
   while :; do
-    chmod 0644 "$DB" "$DB-wal" "$DB-shm" "$LOCALDB" "$LOCALDB-wal" "$LOCALDB-shm" 2>/dev/null || true
+    chown root:marcus "$DB" "$DB-wal" "$DB-shm" "$LOCALDB" "$LOCALDB-wal" "$LOCALDB-shm" 2>/dev/null || true
+    chmod 0640 "$DB" "$DB-wal" "$DB-shm" "$LOCALDB" "$LOCALDB-wal" "$LOCALDB-shm" 2>/dev/null || true
     sleep 2
   done
 ) &
