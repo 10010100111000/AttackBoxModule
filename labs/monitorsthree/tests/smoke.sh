@@ -48,7 +48,7 @@ grep -Fq "\$file = fopen(\$filename, 'wb');" /var/www/html/cacti/lib/import.php 
 su -s /bin/sh www-data -c 'test -w /var/www/html/cacti/resource' || fail 'Cacti resource directory is not writable by www-data'
 pass 'Cacti admin import permission and 1.2.26 resource-write preconditions'
 
-su -s /bin/sh www-data -c "printf '%s\\n' '<?php echo \"MONITORSTHREE_CACTI_RESOURCE_OK\"; ?>' > '$cacti_probe'" || fail 'www-data could not create a PHP resource probe'
+printf '%s\n' '<?php echo "MONITORSTHREE_CACTI_RESOURCE_OK"; ?>' | su -s /bin/sh www-data -c 'cat > /var/www/html/cacti/resource/monitorsthree-resource-smoke.php' || fail 'www-data could not create a PHP resource probe'
 cacti_probe_body=$(curl -fsSL -H 'Host: cacti.monitorsthree.ttp' http://127.0.0.1/cacti/resource/monitorsthree-resource-smoke.php) || fail 'Cacti resource PHP request'
 test "$cacti_probe_body" = 'MONITORSTHREE_CACTI_RESOURCE_OK' || fail 'Cacti resource PHP did not execute'
 rm -f "$cacti_probe"
