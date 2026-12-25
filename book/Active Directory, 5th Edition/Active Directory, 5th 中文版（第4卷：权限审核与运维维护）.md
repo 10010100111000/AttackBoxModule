@@ -22,6 +22,8 @@ Windows Server 2012 引入了动态访问控制（Dynamic Access Control，DAC�
 
 DACL（Discretionary Access Control List）描述对目录对象及其相关操作的允许和拒绝规则。SACL（System Access Control List）可包含用于记录成功或失败访问的审核 ACE；实际是否产生审核事件还取决于审核策略。两类 ACL 都由 ACE（Access Control Entry，访问控制项）组成，但各自支持的 ACE 类型及用途并不相同。
 
+访问权限（Access Right）与特权（Privilege）属于不同的授权机制。访问权限通过访问掩码表达，并依据对象安全描述符和调用者的安全上下文进行检查；特权则由 Windows 安全策略分配，并在访问令牌中体现其存在及启用状态。例如，读取对象 DACL 所需的 READ_CONTROL 是访问权限，而访问 SACL 所涉及的 SeSecurityPrivilege 是特权。特权是否参与某项操作取决于该操作的授权规则。参见 [Microsoft Learn：Privileges](https://learn.microsoft.com/en-us/windows/win32/secauthz/privileges) 和 [Access Rights and Access Masks](https://learn.microsoft.com/en-us/windows/win32/secauthz/access-rights-and-access-masks)。
+
 Windows 自主访问检查对 NULL DACL 和空 DACL（Empty DACL）采用不同的处理方式。缺失或为 NULL 的 DACL 不限制自主访问；空 DACL 存在但没有 ACE，因此通过 DACL 授予的访问权为空。所有者隐含权利、特权及其他独立授权规则仍按各自的机制处理。AD DS 对安全描述符的修改和目录操作另有相应的授权约束。
 
 在域 Kerberos 登录中，经验证的 PAC 提供用户和组等授权数据，但 PAC 本身不是访问令牌。Windows 会根据 PAC、账户信息和本机安全策略建立可用于访问检查的安全上下文；目录对象的访问检查再结合该安全上下文、请求的访问掩码，以及对象 DACL 中适用的 ACE 进行判断。PAC 的结构、签名与跨域处理参见《Active Directory》第 2 卷第 10 章。跨林访问还涉及信任边界上的 SID Filtering 和 Claims Transformation；这些机制决定哪些外部授权数据可以进入资源域的安全上下文，而目录对象 DACL 仍负责判断请求的访问权。AD FS 信赖方令牌的声明处理属于独立机制，参见第 5 卷第 21 章。
