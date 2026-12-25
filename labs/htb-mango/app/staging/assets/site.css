@@ -1,118 +1,170 @@
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
-html, body { margin: 0; min-height: 100%; }
+html,
+body {
+    min-height: 100%;
+    margin: 0;
+}
 
 body {
-    color: #333;
-    font-family: Arial, Helvetica, sans-serif;
+    color: #222;
+    font-family: Rubik, Arial, Helvetica, sans-serif;
 }
 
-.login-page {
-    min-height: 100vh;
-    background: #fff;
-}
-
-.login-shell {
+.container {
     display: flex;
-    min-height: 100vh;
     width: 100%;
+    min-height: 100vh;
+    height: 100vh;
 }
 
-.login-panel {
-    width: 36.8%;
-    min-width: 340px;
+.left-section {
+    flex: 0 0 440px;
+    width: 440px;
+    min-width: 0;
+    overflow: hidden;
     display: flex;
-    align-items: center;
+    flex-direction: column;
     justify-content: center;
+    padding: 20px 40px;
     background: #fff;
-    padding: 34px;
+    animation-name: left-section;
+    animation-duration: 1s;
+    animation-fill-mode: both;
+    animation-delay: 1s;
 }
 
-.login-content {
-    width: min(100%, 340px);
-    margin-top: -8px;
+.right-section {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 100vh;
+    background-color: #e7a33d;
+    background-image: url('/assets/mango.svg');
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
 }
 
-.login-content h1 {
-    margin: 0 0 8px;
-    color: #ff1744;
-    font-size: 29px;
+.header h1 {
+    margin: 0;
+    color: #f50629;
+    font-size: 30px;
     font-weight: 600;
-    letter-spacing: -.6px;
+    letter-spacing: -.4px;
 }
 
-.login-content p {
-    margin: 0 0 34px;
-    color: #a4a4a4;
-    font-size: 14px;
+.header h4 {
+    margin: 10px 0 18px;
+    color: rgba(0, 0, 0, .4);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.45;
 }
 
-.login-content input {
-    display: block;
+.form {
     width: 100%;
-    height: 43px;
-    margin: 0 0 13px;
-    padding: 0 13px;
-    border: 1px solid #d8d8d8;
-    border-radius: 3px;
-    background: #fafafa;
-    box-shadow: 0 1px 2px rgba(0,0,0,.08);
-    color: #333;
-    font-size: 13px;
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
 }
 
-.login-content input:focus {
-    outline: 1px solid #ff6a2b;
-    border-color: #ff6a2b;
+.form-field {
+    width: 100%;
+    height: 46px;
+    margin-top: 20px;
+    padding: 0 16px;
+    border: 2px solid #ddd;
+    border-radius: 4px;
     background: #fff;
+    color: #222;
+    font: inherit;
+    font-size: 14px;
+    outline: 0;
+    transition: border-color .2s ease;
 }
 
-.forgot-row {
+.form-field:focus {
+    border-color: #0f7ef1;
+}
+
+.form > p {
+    margin: 18px 0 8px;
     text-align: right;
-    margin: 15px 0 27px;
-    font-size: 13px;
 }
 
-.forgot-row a { color: #222; text-decoration: underline; }
+.form > p > a {
+    color: #000;
+    font-size: 14px;
+    text-decoration: none;
+}
 
-.login-content button {
+.form > p > a:hover {
+    text-decoration: underline;
+}
+
+.form > button {
     width: 100%;
-    height: 37px;
+    min-height: 42px;
+    margin-top: 10px;
+    padding: 12px 10px;
     border: 0;
     border-radius: 3px;
+    background: linear-gradient(to right, #f50629 0%, #fd9d08 100%);
     color: #fff;
-    background: linear-gradient(100deg, #ff1744 0%, #ff9d00 100%);
-    font-size: 12px;
-    letter-spacing: 1.2px;
+    font: inherit;
+    font-size: 13px;
+    letter-spacing: 1px;
     cursor: pointer;
 }
 
-.login-content button:hover { filter: brightness(.97); }
-
-.fruit-panel {
-    flex: 1;
-    min-height: 100vh;
-    overflow: hidden;
-    background: #e7a33d;
+.form > button:hover {
+    filter: brightness(.97);
 }
 
-.fruit-panel img {
-    display: block;
-    width: 100%;
-    height: 100vh;
-    object-fit: cover;
+.animation {
+    animation-name: move;
+    animation-duration: .4s;
+    animation-fill-mode: both;
+    animation-delay: 2s;
 }
 
-.sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0,0,0,0);
-    white-space: nowrap;
-    border: 0;
+.a1 { animation-delay: 2s; }
+.a2 { animation-delay: 2.1s; }
+.a3 { animation-delay: 2.2s; }
+.a4 { animation-delay: 2.3s; }
+.a5 { animation-delay: 2.4s; }
+.a6 { animation-delay: 2.5s; }
+
+@keyframes move {
+    0% {
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-40px);
+    }
+    100% {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+}
+
+@keyframes left-section {
+    0% {
+        opacity: 0;
+        flex-basis: 0;
+        width: 0;
+        padding-left: 0;
+        padding-right: 0;
+    }
+    100% {
+        opacity: 1;
+        flex-basis: 440px;
+        width: 440px;
+        padding-left: 40px;
+        padding-right: 40px;
+    }
 }
 
 .plantation-page {
@@ -164,56 +216,29 @@ body {
 }
 
 @media (max-width: 760px) {
-    .login-shell { display: block; }
-    .login-panel { width: 100%; min-width: 0; min-height: 100vh; }
-    .fruit-panel { display: none; }
+    .container {
+        display: block;
+        height: auto;
+    }
+    .left-section {
+        width: 100%;
+        min-height: 100vh;
+        padding: 28px;
+        animation: none;
+        opacity: 1;
+        flex-basis: auto;
+    }
+    .right-section {
+        display: none;
+    }
+    .form {
+        max-width: 100%;
+    }
 }
 
-/* Recovered animated-login template timing and motion. */
-.left-section {
-    animation-name: left-section;
-    animation-duration: 1s;
-    animation-fill-mode: both;
-    animation-delay: 1s;
-}
-.animation {
-    animation-name: move;
-    animation-duration: .4s;
-    animation-fill-mode: both;
-    animation-delay: 2s;
-}
-.a1 { animation-delay: 2s; }
-.a2 { animation-delay: 2.1s; }
-.a3 { animation-delay: 2.2s; }
-.a4 { animation-delay: 2.3s; }
-.a5 { animation-delay: 2.4s; }
-.a6 { animation-delay: 2.5s; }
-
-@keyframes move {
-    0% {
-        opacity: 0;
-        visibility: hidden;
-        transform: translateY(-40px);
-    }
-    100% {
-        opacity: 1;
-        visibility: visible;
-        transform: translateY(0);
-    }
-}
-@keyframes left-section {
-    0% {
-        opacity: 0;
-        width: 0;
-    }
-    100% {
-        opacity: 1;
-        width: 440px;
-        padding: 20px 40px;
-    }
-}
 @media (prefers-reduced-motion: reduce) {
-    .left-section, .animation {
+    .left-section,
+    .animation {
         animation: none;
         opacity: 1;
         visibility: visible;
