@@ -125,17 +125,9 @@ module.exports = {
 
     submitIncidentReport: async (_parent, { title, details, evidenceUrl }, context) => {
       const user = await requireUser(context, true);
-      let target = null;
-
-      if (evidenceUrl) {
-        try {
-          target = new URL(String(evidenceUrl));
-        } catch (_error) {
-          throw new Error('Evidence URL must be an absolute HTTP or HTTPS URL');
-        }
-        if (target.protocol !== 'http:' && target.protocol !== 'https:') {
-          throw new Error('Evidence URL must use HTTP or HTTPS');
-        }
+      const target = evidenceUrl ? String(evidenceUrl) : null;
+      if (target && !target.startsWith('http://') && !target.startsWith('https://')) {
+        throw new Error('Evidence URL must begin with HTTP or HTTPS');
       }
 
       const submittedAt = new Date().toISOString();
