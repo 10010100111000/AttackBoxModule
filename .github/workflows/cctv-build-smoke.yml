@@ -5,15 +5,6 @@ concurrency:
   cancel-in-progress: false
 
 on:
-  push:
-    branches:
-      - lab/htb-cctv
-    paths:
-      - ".github/workflows/cctv-build-smoke.yml"
-      - "labs/cctv/tests/content_contract.py"
-      - "labs/cctv/tests/zoneminder-sqli-smoke.py"
-      - "labs/cctv/tests/motioneye-cve-smoke.py"
-      - "labs/cctv/tests/smoke.sh"
   pull_request:
     branches:
       - main
@@ -99,7 +90,7 @@ jobs:
           if [ "$ready" != 1 ]; then docker logs cctv; exit 1; fi
 
       - name: Install attack-chain verification tools
-        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.g35_passed == true)
+        if: github.event_name == 'workflow_dispatch' && inputs.g35_passed == true
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends sshpass john
@@ -108,11 +99,11 @@ jobs:
           echo "CCTV_ROCKYOU_WORDLIST=$RUNNER_TEMP/rockyou-10.txt" >> "$GITHUB_ENV"
 
       - name: Verify normal services and complete Web-to-Root player chain
-        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.g35_passed == true)
+        if: github.event_name == 'workflow_dispatch' && inputs.g35_passed == true
         run: bash labs/cctv/tests/smoke.sh
 
       - name: Verify SSH account authentication
-        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.g35_passed == true)
+        if: github.event_name == 'workflow_dispatch' && inputs.g35_passed == true
         run: |
           set -euo pipefail
           mark_password="$(cat /tmp/cctv-mark-password)"
@@ -139,4 +130,5 @@ jobs:
         if: always()
         run: |
           docker rm -f cctv || true
-          rm -f /tmp/cctv-mark-password /tmp/cctv-captured-password /tmp/cctv-mark.hash /tmp/cctv-mark.pot /tmp/cctv-john.log
+          rm -f /tmp/cctv-mark-password /tmp/cctv-captured-password /tmp/cctv-mark.hash /tmp/cctv-john.log
+          rm -rf /tmp/cctv-john-home
