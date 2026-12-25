@@ -1,0 +1,50 @@
+#!/bin/sh
+set -eu
+
+fail() { echo "FAIL: $*" >&2; exit 1; }
+pass() { echo "PASS: $*"; }
+
+# Public virtual hosts and real upstream applications.
+curl -fsSL -H 'Host: monitorsthree.ttp' http://127.0.0.1/ | grep -qi 'MonitorsThree' || fail 'main website'
+curl -fsSL -H 'Host: cacti.monitorsthree.ttp' http://127.0.0.1/cacti/ | grep -qi 'Cacti' || fail 'Cacti web UI'
+curl -fsSL http://127.0.0.1:8200/ | grep -qi 'Duplicati' || fail 'Duplicati web UI'
+pass 'main site, Cacti and Duplicati respond'
+
+# Database contents and credentials used by the intended path.
+test "$(mariadb -uroot -Nse "SELECT COUNT(*) FROM monitorsthree_db.users")" = 4 || fail 'portal user count'
+test "$(mariadb -uroot -Nse "SELECT password FROM monitorsthree_db.users WHERE username='admin'")" = '31a181c8372e3afc59dab863430610e8' || fail 'portal admin MD5'
+test "$(mariadb -uroot -Nse "SELECT cacti FROM cacti.version")" = '1.2.26' || fail 'Cacti version'
+test "$(mariadb -uroot -Nse "SELECT password FROM cacti.user_auth WHERE username='admin'")" = '$2y$10$tjPSsSP6UovL3OTNeam4Oe24TSRuSRRApmqf5vPinSer3mDuyG90G' || fail 'Cacti admin bcrypt'
+test "$(mariadb -uroot -Nse "SELECT password FROM cacti.user_auth WHERE username='marcus'")" = '$2y$10$Fq8wGXvlM3Le.5LIzmM9weFs9s6W2i1FLg3yrdNGmkIaxo79IBjtK' || fail 'Cacti Marcus bcrypt'
+test "$(mariadb -uroot -Nse "SELECT internal_reference FROM monitorsthree_db.changelog WHERE id=1")" = 'TTP{monitorsweb4h2qx}' || fail 'Web Flag database mapping'
+pass 'portal and Cacti seed data'
+
+# The Duplicati configuration is intentionally readable to Marcus, while its
+# seed script and immutable flag source remain root-only.
+test -r /opt/duplicati/config/Duplicati-server.sqlite || fail 'Duplicati database missing'
+su -s /bin/sh marcus -c 'test -r /opt/duplicati/config/Duplicati-server.sqlite' || fail 'Marcus cannot read Duplicati database'
+test "$(sqlite3 /opt/duplicati/config/Duplicati-server.sqlite "SELECT Value FROM Option WHERE BackupID=-2 AND Name='server-passphrase'")" = 'Wb6e855L3sN9LTaCuwPXuautswTIQbekmMAr7BrK2Ho=' || fail 'Duplicati server passphrase'
+test "$(sqlite3 /opt/duplicati/config/Duplicati-server.sqlite "SELECT Value FROM Option WHERE BackupID=-2 AND Name='server-passphrase-salt'")" = 'xTfykWV1dATpFZvPhClEJLJzYA5A4L74hX7FK8XmY0I=' || fail 'Duplicati server passphrase salt'
+su -s /bin/sh www-data -c 'test ! -r /opt/monitorsthree/sql/cacti-seed.sql' || fail 'Cacti seed SQL is readable by www-data'
+su -s /bin/sh www-data -c 'test ! -r /usr/local/sbin/monitorsthree-duplicati' || fail 'Duplicati seed wrapper is readable by www-data'
+pass 'Duplicati database permissions and root-only seed files'
+
+# Flags and the filesystem view used by the Duplicati restore path.
+test "$(stat -c %a /home/marcus/user.txt)" = 440 || fail 'User Flag mode'
+test "$(stat -c %a /root/root.txt)" = 400 || fail 'Root Flag mode'
+test "$(stat -c %a /run/monitorsthree-flags/web.txt)" = 400 || fail 'Web Flag source mode'
+test -d /source/root && test ! -L /source/root || fail '/source/root must be a real directory'
+test -d /source/home/marcus && test ! -L /source/home/marcus || fail '/source/home/marcus must be a real directory'
+test -d /source/opt && test ! -L /source/opt || fail '/source/opt must be a real directory'
+test -d /source/etc/cron.d && test ! -L /source/etc/cron.d || fail '/source/etc/cron.d must be a real directory'
+test -d /source/opt/backups/cacti || fail 'Duplicati backup destination'
+test -f /source/root/.ssh/authorized_keys || fail 'root authorized_keys restore target'
+pass 'Flag permissions and Duplicati source/restore paths'
+
+# Internal services stay on loopback; only SSH and HTTP are exposed.
+ss -lnt | grep -q '127.0.0.1:3306' || fail 'MariaDB loopback listener'
+ss -lnt | grep -q '127.0.0.1:8200' || fail 'Duplicati loopback listener'
+ss -lnt | grep -q '127.0.0.1:8084' || fail 'MonoDoc loopback listener'
+pass 'internal service network boundaries'
+
+echo 'PASS: MonitorsThree smoke contract complete'
