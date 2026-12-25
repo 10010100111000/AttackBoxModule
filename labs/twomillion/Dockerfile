@@ -41,7 +41,7 @@ RUN chown -R root:root /var/www/html \
   && echo '[check] Web Flag format' \
   && php -r '$e=parse_ini_file("/var/www/html/.env", false, INI_SCANNER_RAW); if (!is_array($e) || !preg_match("/^TTP\\{[a-z2-7]{16}\\}$/", $e["WEB_FLAG"] ?? "")) exit(1);' \
   && echo '[check] pinned Jammy package baseline' \
-  && test "$(dpkg-query -W -f='%{Version}' libc6)" = "2.35-0ubuntu3.3"
+  && test "$(dpkg-query -W -f='${Version}' libc6)" = "2.35-0ubuntu3.3"
 EXPOSE 80
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=5 CMD ["/usr/local/bin/twomillion-healthcheck"]
 ENTRYPOINT ["/usr/local/bin/twomillion-entrypoint"]
