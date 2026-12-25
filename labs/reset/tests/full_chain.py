@@ -127,7 +127,7 @@ try:
         time.sleep(1.0)
 
     child.sendcontrol("r")
-    child.expect(r"File to insert:", timeout=12)
+    child.expect(r"File to insert", timeout=12)
     child.sendcontrol("x")
     child.expect(r"Command to execute:", timeout=12)
     child.sendline("reset; sh 1>&0 2>&0")
