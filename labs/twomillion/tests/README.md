@@ -9,4 +9,4 @@ TWOMILLION_TARGET=http://twomillion-target python3 labs/twomillion/tests/app_acc
 
 This check covers the captured public pages, invite generation and verification, registration, email login, dashboard and Access routes, the AdminController JSON-string authorization behavior, stale-session behavior, and normal VPN connection-pack generation.
 
-It does not claim the complete player path has passed. The VPN command-injection output channel, SSH/User stage and Root stage still require a separate end-to-end run against a built image.
+This check does not exercise command injection or the Root stage. The separate host_acceptance.py check verifies SSH credential reuse and exact User Flag retrieval. The full player path remains pending until command injection and Root exploitation have both been runtime verified from a fresh target.

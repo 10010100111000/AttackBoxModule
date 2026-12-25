@@ -36,7 +36,10 @@ assert "stat -c '%a' /usr/bin/su" in dockerfile
 assert "find /var/www/html -type f -name '*.php'" in dockerfile
 
 vpn_source = (LAB / "site/controllers/VPNController.php").read_text(encoding="utf-8")
-assert "$user = $this->remove_special_chars((string)$user)" in vpn_source
+assert "$user = (string)$user;" in vpn_source
+assert "$user = $this->remove_special_chars((string)$user)" not in vpn_source
+assert "$username = $this->remove_special_chars((string)$_SESSION['username']);" in vpn_source
+assert 'exec("/bin/bash /var/www/html/VPN/gen.sh $user", $output, $returnCode);' in vpn_source
 assert "$username = (string)$json->username;" in vpn_source
 assert "$this->regenerate_user_vpn($router, $username);" in vpn_source
 assert 'shell_exec("/usr/bin/cat /var/www/html/VPN/user/$username.ovpn")' in vpn_source
