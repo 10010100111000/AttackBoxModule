@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+rm -f /var/www/html/index.html
 for daemon in /usr/sbin/in.rexecd /usr/sbin/in.rlogind /usr/sbin/in.rshd; do test -x "$daemon"; done
 useradd --uid 1000 --create-home --user-group --shell /bin/bash local
 useradd --uid 1001 --create-home --user-group --shell /bin/bash sadm

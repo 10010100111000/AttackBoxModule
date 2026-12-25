@@ -47,6 +47,7 @@ for command in (
 ):
     assert command in sudoers
 
+assert "rm -f /var/www/html/index.html" in setup
 assert "useradd --uid 1000" in setup and "useradd --uid 1001" in setup
 assert "usermod -a -G adm www-data" in setup
 assert "chmod 0757 /var/www/html/private_34eee5d2" in setup
@@ -64,4 +65,4 @@ assert "main universe" in dockerfile
 assert "reset.trytopwn.test" in (LAB / "config/000-default.conf").read_text(encoding="utf-8")
 assert "rsh-redone-client" in (LAB / "tests/attacker.Dockerfile").read_text(encoding="utf-8")
 
-print("PASS: Reset source contract, exact reset endpoint listing, R-services, trust files, tmux and sudo path.")
+print("PASS: Reset source contract, exact reset endpoint listing, web entry, R-services, trust files, tmux and sudo path.")

@@ -26,15 +26,20 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - name: Check Flag and Challenge consistency
+      - name: Check Flag, Challenge and E2E source consistency
         run: |
           set -euo pipefail
           python3 labs/reset/tests/manifest_check.py
           python3 labs/reset/tests/content_contract.py
+          python3 -m py_compile labs/reset/tests/full_chain.py
       - uses: docker/setup-buildx-action@v3
       - name: Build Reset target
         run: |
           docker buildx build --load -f labs/reset/Dockerfile -t ttp-reset:smoke labs/reset
+      - name: Build isolated attacker client
+        run: |
+          docker build -f labs/reset/tests/attacker.Dockerfile -t ttp-reset-attacker:smoke labs/reset
+          docker run --rm --entrypoint /bin/sh ttp-reset-attacker:smoke -c 'command -v rlogin && command -v python3 && python3 -c "import pexpect"'
       - name: Start target
         run: |
           docker run -d --name reset-smoke --hostname reset \
@@ -48,6 +53,7 @@ jobs:
             if [ "$state" = "unhealthy" ]; then
               docker inspect --format '{{json .State.Health.Log}}' reset-smoke
               docker exec reset-smoke /opt/reset/scripts/healthcheck.sh || true
+              docker exec reset-smoke cat /var/log/apache2/error.log || true
               docker logs reset-smoke
               exit 1
             fi
@@ -55,6 +61,7 @@ jobs:
           done
           docker inspect --format '{{json .State.Health.Log}}' reset-smoke
           docker exec reset-smoke /opt/reset/scripts/healthcheck.sh || true
+          docker exec reset-smoke cat /var/log/apache2/error.log || true
           docker logs reset-smoke
           exit 1
       - name: Verify normal web entry and runtime configuration
