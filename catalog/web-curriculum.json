@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-12-24",
+  "updated_on": "2026-12-25",
   "main_snapshot_commit": "1ab9910d41d1a2a9c014a48fa513539bb7a8b491",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
@@ -3172,14 +3172,14 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://0xdf.gitlab.io/2022/05/21/htb-pandora.html",
-      "note": "HTB Pandora; official Pandora FMS Console PC191218, FIX_PERL2020 Server Build 200103, and MySQL Community 5.7.42 packages are vendored with SHA-256 manifests and license notices. Foundation CI #51611710552 passed Docker build, Foundation smoke, and both independent Web RCE -> Matt SSH -> User -> Root routes; its overall job stopped only at a stale SNMP empty-state text assertion. Seeded module server-type mapping is corrected and statically checked: six Agent modules use tmodule ID 1 and the ICMP Network module uses ID 2. Browser CI #51613884499 passed Tactical View, Agent inventory/detail, Module monitoring inventory/history, SNMP Console, user/profile management, File Manager browsing/upload, Event list/detail and Report inventory. `labs/pandora/apt-packages.lock` now pins the final 278-package Debian Buster runtime closure; Docker compares the installed package manifest during build and fails on drift. Build-only development packages are purged after extension compilation. The first-run wizard uses the upstream explicit offline state `pandora_uid=OFFLINE` (the same value written by the original Cancel registration action); `autoupdate=0` disables background update checks without pretending the instance is registered. Dedicated Dashboard is an Enterprise hook, not part of this pinned Community source. GHCR remains unpublished.",
+      "note": "HTB Pandora; official Pandora FMS Console PC191218, FIX_PERL2020 Server Build 200103, and MySQL Community 5.7.42 packages are vendored with SHA-256 manifests and license notices. Foundation CI #51750298269 passed on 5f0767ed7d7a036d30fdaca784a2798556635df6: 278-package Debian runtime lock, source/runtime version checks, Docker build, health, both independent Web RCE -> Matt SSH -> User -> Root paths, browser workflows and restart persistence. Dedicated Browser CI #51750208878 also passed; the latest Foundation run reran the same browser acceptance. Seeded module server-type mapping remains statically checked: six Agent modules use tmodule ID 1 and the ICMP Network module uses ID 2. The first-run wizard uses the upstream explicit offline state pandora_uid=OFFLINE and autoupdate=0 without pretending the instance is registered. Dedicated Dashboard is an Enterprise hook, not part of this pinned Community source. Latest image: 1,054,653,235 bytes; steady-state memory 301.3 MiB; 51 PIDs. GHCR remains unpublished.",
       "variant_profile": {
         "technology": "Verified runtime target: Debian 10 Buster, PHP 7.2.34, Apache 2.4.38 with mpm-itk, MySQL 5.7.42, Pandora FMS 7.0NG.742 Console PC191218, Pandora Server 7.0NG.742_FIX_PERL2020 Build 200103, OpenSSH 7.9p1 and Net-SNMP 5.7.3. Pandora and MySQL application packages are vendored in the repository.",
         "initial_discovery": "Map panda.ttp to the target. The public site and SNMP/SSH are discoverable from the initial host; the Pandora FMS console at pandora.panda.ttp is loopback-only and must be discovered after the SSH foothold.",
         "key_constraint_or_mechanism": "CVE-2021-32099 session SQLi with two original follow-on routes: CVE-2020-13851 Events command execution from the existing non-admin Matt session (profile 2 / Operator Write: EW granted, PM denied), or forged administrator session followed by CVE-2020-7935 File Manager PHP upload. Both execute as Matt under loopback-only Apache mpm-itk; the ordinary SSH session is required for SUID PATH hijack.",
         "attack_path": "SNMP process table -> Daniel SSH -> loopback Console -> CVE-2021-32099 SQLi -> [existing Matt session -> CVE-2020-13851 Events RCE OR forged admin session -> CVE-2020-7935 File Manager upload] -> Matt Web execution -> normal Matt SSH -> SUID pandora_backup PATH hijack -> Root.",
         "incremental_learning_value": "A monitoring-platform scenario with two independent routes from session SQLi to the same Matt Web execution identity: role-limited Events command execution and administrator-only File Manager upload. Both expose the distinction between Apache mpm-itk execution and a normal SSH session before the SUID PATH escalation.",
-        "confidence": "Both original Web RCE routes independently passed Matt SSH -> User -> Root in CI #51603817930. The same run passed browser workflows, restart persistence, and repository-local Pandora and MySQL package hash/version validation."
+        "confidence": "Both original Web RCE routes independently passed Matt SSH -> User -> Root in Foundation CI #51750298269 on 5f0767ed7d7a036d30fdaca784a2798556635df6. The same run passed the browser business suite, restart persistence, 278-package runtime lock, and repository-local Pandora/MySQL package hash and version validation."
       },
       "skill_mapping_stage": "verified_snmp_sqli_auth_bypass_events_rce_file_upload_ssh_pivot_path_hijack_full_chain_ci_passed",
       "e2e_ci_status": "passed",
@@ -3196,8 +3196,8 @@
       "full_chain_e2e": {
         "status": "passed",
         "test_type": "independent_nonroot_network_client",
-        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51603817930",
-        "commit": "8f089f4eb7239e264b1b13b489c70f1546a579c8",
+        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51750298269",
+        "commit": "5f0767ed7d7a036d30fdaca784a2798556635df6",
         "verified_flags": [
           "web",
           "user",
@@ -3232,13 +3232,13 @@
           "docker_installs_mysql_from_repository_local_debs",
           "docker_build_does_not_contact_mysql_apt_or_keyserver"
         ],
-        "image_bytes": 1054653562,
-        "steady_state_memory": "298.2 MiB",
-        "pids": 50
+        "image_bytes": 1054653235,
+        "steady_state_memory": "301.3 MiB",
+        "pids": 51
       },
       "e2e_ci_workflow": ".github/workflows/pandora-foundation.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51603817930",
-      "e2e_ci_commit": "8f089f4eb7239e264b1b13b489c70f1546a579c8",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51750298269",
+      "e2e_ci_commit": "5f0767ed7d7a036d30fdaca784a2798556635df6",
       "e2e_ci_type": "dedicated_lab_full_chain"
     },
     {
