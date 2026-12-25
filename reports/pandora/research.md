@@ -216,7 +216,7 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 
 ## 10. Latest branch verification (2026-12-25)
 
-- Current branch head: `lab/htb-pandora`, commit `5f0767ed7d7a036d30fdaca784a2798556635df6`. The commit documents the upstream offline first-run wizard smoke contract; it does not change the target application or attack-chain implementation.
+- Runtime acceptance baseline: `lab/htb-pandora` commit `5f0767ed7d7a036d30fdaca784a2798556635df6`. The follow-up documentation-only sync commit is `f0d9d2af65c4d05d8cdb39204e528ad5e97b46f6`; it updates only the Pandora catalog records and this research log, so no new build or E2E run was triggered.
 - Latest Foundation run: [CI #51750298269](https://github.com/10010100111000/AttackBoxModule/actions/runs/51750298269), conclusion `success`. The validation step passed release-manifest generation/check, Web/User/Root Flag consistency, both Challenge contracts, shell syntax checks, and the Docker image catalog check.
 - Docker build passed the pinned Console 7.0NG.742 PC191218 and Server 7.0NG.742_FIX_PERL2020 Build 200103 checks, MySQL Community 5.7.42 local package SHA-256/version checks, and the 278-package Debian Buster runtime closure comparison.
 - Both independent player routes passed from the network-side E2E client: (1) existing non-admin Matt Session -> Events RCE -> normal Matt SSH -> User Flag -> route-specific PATH helper -> SUID Root Flag; (2) forged administrator Session -> original File Manager upload -> PHP as Matt -> route-specific SSH -> User Flag -> independent PATH helper -> SUID Root Flag.
