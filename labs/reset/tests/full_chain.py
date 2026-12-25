@@ -130,10 +130,14 @@ try:
     time.sleep(0.5)
     child.sendcontrol("x")
     child.expect(r"Command to execute:", timeout=12)
-    child.sendline("reset; sh 1>&0 2>&0")
+    child.sendline("reset; sh -i </dev/tty >/dev/tty 2>&1")
     time.sleep(1.0)
     child.sendline("id -u")
-    child.expect(r"(^|\r?\n)0(\r?\n|$)", timeout=12)
+    try:
+        child.expect(r"(^|\r?\n)0(\r?\n|$)", timeout=12)
+    except pexpect.TIMEOUT as exc:
+        output = child.before[-1200:] if isinstance(child.before, str) else repr(child.before)
+        raise AssertionError(f"nano command execution did not hand off to a root shell: {output!r}") from exc
     child.sendline("cat /root/root_279e22f8.txt")
     child.expect(re.escape(FLAGS["root"]), timeout=12)
 finally:
