@@ -92,7 +92,7 @@ try {
     );
 
     $xsrf = xsrfCookie();
-    $headers = ['Content-Type: application/json', 'X-XSRF-Token: ' . $xsrf];
+    $headers = ['Content-Type: application/json', 'X-XSRF-Token: ' . $xsrf, 'X-Requested-With: XMLHttpRequest'];
     $backups = json_decode(request('GET', '/api/v1/backups', null, $headers), true, 512, JSON_THROW_ON_ERROR);
 
     $backupId = null;
