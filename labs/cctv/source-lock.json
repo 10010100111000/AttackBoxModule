@@ -542,8 +542,8 @@
         "area": "motionEye intended route",
         "original_evidence": "The original exposes motionEye 0.43.1b4 on 127.0.0.1:8765 and uses SSH local forwarding; admin password reuse is based on sa_mark's captured password.",
         "implementation": "labs/cctv/config/motioneye.conf, labs/cctv/scripts/seed-motioneye.py, labs/cctv/tests/motioneye-cve-smoke.py",
-        "verification": "Upstream motionEye 0.43.1b4 source review confirms BaseHandler.auth validates the admin _username/_signature pair with utils.compute_signature; ConfigHandler accepts /config/0/set/ as a multi-camera update envelope and dispatches numeric camera keys to set_camera_config; config.motion_camera_ui_to_dict maps image_file_name to picture_filename and snapshot_filename; and ActionHandler routes snapshot to motionctl.take_snapshot. The external runner opens the SSH local forward to 127.0.0.1:8765, derives the signing key from the captured sa_mark password, creates a camera, sends the filename through the signed config API, triggers the snapshot action, then reads the root-owned proof file over mark SSH and compares the exact contents with the Root Flag Manifest. Runtime execution remains pending G3.5.",
-        "result": "UPSTREAM_API_PATH_STATICALLY_CONFIRMED; exact Root Flag retrieval and Manifest comparison are implemented; live API mutation and root exploit remain runtime-pending."
+        "verification": "Upstream motionEye 0.43.1b4 source review confirms BaseHandler.auth validates the admin _username/_signature pair with utils.compute_signature; ConfigHandler accepts /config/0/set/ as a multi-camera update envelope, writes the camera config and restarts Motion; motionctl.start launches Motion with the updated configuration; and config.motion_camera_ui_to_dict maps image_file_name to picture_filename and snapshot_filename. The current player test uses capture_mode=manual and then calls the Snapshot API. The public CVE PoC instead uses interval-snapshots with a 10-second interval, relying on the config-triggered Motion restart and subsequent scheduled snapshot. Authentication and config mapping are statically confirmed, but the current trigger does not yet match the public reproduction. Runtime execution remains pending G3.5.",
+        "result": "PARTIAL: upstream API/auth/config path is statically confirmed; align the player test with the public interval-snapshot trigger before E2E."
       },
       {
         "area": "intended Root exploitation",
@@ -569,11 +569,12 @@
       "Original proc hidepid=invisible is not reproduced because the target runtime does not grant CAP_SYS_ADMIN; process-environment access remains separately permission-checked."
     ],
     "blockers": [
+      "Align motioneye-cve-smoke.py with the public CVE reproduction: use interval-snapshots with a 10-second interval and a timestamp suffix, wait for the scheduled snapshot, and remove the extra manual Snapshot API trigger.",
       "Run the SQLi hash extraction and pinned RockYou-10 John cracking only after G3.5 PASS; verify the recovered password is used for SSH.",
       "Run the external motionEye test in the authorized player-chain validation and verify the exact /root/root.txt value against the Root Flag Manifest.",
       "Execute the pre-SQLi Events UI/API visibility checks and the character-by-character boolean SQLi Web Flag extraction; confirm the recovered value exactly matches the Web Flag Manifest."
     ],
-    "gate_note": "Static review only. Content Contract #67 passed, and upstream ZoneMinder 1.37.63 source was checked for the removetag injection, normal Events query and APIEnabled gate. Upstream motionEye 0.43.1b4 source was checked for signed-request authentication, multi-camera config updates, filename mapping and snapshot dispatch. Build & Health #171 passed target health and a decoded MJPEG frame. No Docker build, vendor workflow, or player-chain E2E was run in this review. The player chain remains gated by G3.5.",
+    "gate_note": "Static review only. Content Contract #68 passed. Upstream ZoneMinder 1.37.63 source was checked for the removetag injection, normal Events query, APIEnabled gate and the Events_Tags four-column UNION shape. Upstream motionEye 0.43.1b4 source was checked for signed-request authentication, multi-camera config updates, filename mapping and Motion restart behavior. The public CVE reproduction uses interval snapshots; the current player test still uses manual mode plus an explicit Snapshot API call, so trigger fidelity remains an open static-review finding. Build & Health #171 passed target health and a decoded MJPEG frame. No Docker build, vendor workflow, or player-chain E2E was run in this review. The player chain remains gated by G3.5.",
     "build_validation": {
       "workflow": "CCTV build and normal-service smoke",
       "run_number": 171,
@@ -603,7 +604,7 @@
       "motioneye_root_flag_retrieval": {
         "test": "labs/cctv/tests/motioneye-cve-smoke.py",
         "proof": "The external motionEye API exploit writes /root/root.txt to a proof file via the vulnerable image_file_name path, explicitly chmods the file to 0644, and the runner verifies UID 0 and mode 0644 before reading it over mark SSH and comparing the exact value with the Root Flag Manifest.",
-        "implementation_status": "CODED: explicit root-owned 0644 proof file and exact Manifest comparison; static content contract passed in run #67 (commit 7b262ed).",
+        "implementation_status": "CODED: exact Root Flag proof and Manifest comparison are implemented; Content Contract #68 passed. Static review found the trigger still differs from the public CVE PoC (manual mode plus Snapshot API instead of 10-second interval snapshots). Runtime verification remains pending G3.5.",
         "runtime_status": "NOT_RUN: G3.5-gated player-chain E2E."
       },
       "sql_injection_web_flag_extraction": {
