@@ -1180,15 +1180,15 @@ ADAC 的 Dynamic Access Control 节点集中管理声明类型、资源属性、
 
 此时，文件服务器在检查访问请求时，会同时考虑文件/文件夹原有的 NTFS DACL 和已应用的中央访问策略。CAP 不会简单替换 NTFS DACL：两者共同参与访问判断。用户必须通过 NTFS DACL 的访问检查，也必须满足适用的中央访问策略要求，才能获得相应访问权限。CAP 不能用来绕过原有 DACL 授予访问。对于 SMB 文件访问，还需满足共享权限等独立的访问限制；这里的联合检查描述的是文件系统对象授权，而不是整个网络访问路径的全部检查。
 
-当一个 CAP 包含多条中央访问规则时，应先根据各规则的目标资源条件确定适用规则，再检查这些规则的当前权限。请求的访问权必须同时满足所有适用规则的约束，而不是从多条规则中任选一条允许规则即可获得访问权。目标资源条件不匹配的规则不参与该资源的权限限制。中央访问规则的适用性条件与规则 DACL 内的条件 ACE 应分别理解：前者决定是否评估该规则，后者决定具体访问权是否获准。若规则定义了例外表达式（Exception Expression），且该表达式求值为真，则该规则不约束本次请求；其他适用规则与资源本地 DACL 仍然有效。例外的作用范围限于对应规则，最终访问权仍由资源 DACL 与其余适用规则共同确定。
+当一个 CAP 包含多条中央访问规则时，应先根据各规则的目标资源条件确定适用规则，再检查这些规则的现行权限。请求的访问权必须同时满足所有适用规则的约束，而不是从多条规则中任选一条允许规则即可获得访问权。目标资源条件不匹配的规则不参与该资源的权限限制。中央访问规则的适用性条件与规则 DACL 内的条件 ACE 应分别理解：前者决定是否评估该规则，后者决定具体访问权是否获准。若规则定义了例外表达式（Exception Expression），且该表达式求值为真，则该规则不约束本次请求；其他适用规则与资源本地 DACL 仍然有效。例外的作用范围限于对应规则，最终访问权仍由资源 DACL 与其余适用规则共同确定。
 
 **补充原理：中央访问规则的安全描述符。** 规则的现行权限和拟议权限分别由包含 DACL 的安全描述符表示。目标资源条件负责选择规则，规则 DACL 负责计算访问权。微软 Win32 文档还区分了规则的管理工具约束与访问检查行为：Windows 8 的规则编辑器不支持创建拒绝 ACE，LSA 在获取策略时也会检查此限制；访问检查算法本身则会处理规则中存在的拒绝 ACE。这是该版本的策略制作和部署约束，不应概括为所有条件 ACE 均不支持拒绝权限。参见 [Central Authorization Policy Rule](https://learn.microsoft.com/en-us/windows/win32/secauthz/central-authorization-policy-rule)。相关访问检查算法及三值逻辑参见《Windows Security Internals》第 2 卷第 7 章。
 
 **拟议权限与现行权限**
 
-创建中央访问规则时，可以选择以建议（Staging）方式评估规则，或将规则作为实际访问控制要求执行。
+创建中央访问规则时，可以选择以暂存模式（Staging）评估规则，或将规则作为实际访问控制要求执行。
 
-- **暂存模式（Staging）**：在中央访问规则中配置 Proposed Permissions（拟议权限），并与当前生效的 Current Permissions（现行权限）比较。系统仍按当前权限执行访问检查，拟议权限仅用于评估如果未来启用新规则，哪些访问结果会改变；相应差异可通过暂存审核事件分析。
+- **暂存模式（Staging）**：在中央访问规则中配置 Proposed Permissions（拟议权限），并与当前生效的 Current Permissions（现行权限）比较。系统仍按现行权限执行访问检查，拟议权限仅用于评估如果未来启用新规则，哪些访问结果会改变；相应差异可通过暂存审核事件分析。
 - **强制模式（Enforced）**：把确认后的规则配置为 Current Permissions，使其正式参与访问检查。请求必须同时满足适用的 NTFS DACL 和 CAP 条件；若 CAP 限制某项访问，即使 NTFS DACL 允许，该项访问仍不会获得。
 
 部署新 CAP 时，应先使用暂存模式收集实际访问数据，确认资源分类、声明值和规则条件正确，再切换到强制模式。暂存审核结果必须结合事件中的主体、资源和策略信息分析，不能仅凭出现事件就认定用户已经被拒绝访问。
@@ -1357,7 +1357,7 @@ DAC 不仅能为文件访问配置条件授权，也可以为审核设置条件�
 2. 在文件服务器上启用与目标相符的高级审核子类别：文件访问的条件 SACL 对应 **Audit File System**；要额外评估中央访问策略拟议权限与现行权限的差异，则独立启用 **Audit Central Access Policy Staging**。
 3. 确保文件服务器安全日志有足够容量，并将事件转发到集中日志系统，便于关联主体、资源路径、访问类型和策略条件。
 
-对于**普通文件访问审核**，SACL 决定审核的主体、操作和条件，高级审核策略决定相应事件类别是否启用；只配置一端不能获得预期的文件访问审核事件。对于**中央访问策略暂存审核**，则由系统比较拟议与当前 CAP 的授权结果，在启用对应审核子类别并发生差异时记录 4818；不能误把普通文件 SACL 当作所有暂存差异事件的必要条件。暂存规则只用于部署前验证，并不实际拒绝请求。
+对于**普通文件访问审核**，SACL 决定审核的主体、操作和条件，高级审核策略决定相应事件类别是否启用；只配置一端不能获得预期的文件访问审核事件。对于**中央访问策略暂存审核**，则由系统比较拟议权限与现行权限的授权结果，在启用对应审核子类别并发生差异时记录 4818；不能误把普通文件 SACL 当作所有暂存差异事件的必要条件。暂存规则只用于部署前验证，并不实际拒绝请求。
 
 参考：[Microsoft Learn：Dynamic Access Control Overview](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/dynamic-access-control-overview)、[Microsoft Learn：Audit File System](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-file-system)、[Audit Central Access Policy Staging](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-central-access-policy-staging)、[Event 4818](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4818)。
 
@@ -2285,7 +2285,7 @@ PS C:\> repadmin /replsummary
 
 参考：[Microsoft Learn：Understand FSMO roles](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-fsmo-roles)、[Transfer FSMO roles](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/manage-fsmo-roles)、[Move-ADDirectoryServerOperationMasterRole](https://learn.microsoft.com/en-us/powershell/module/activedirectory/move-addirectoryserveroperationmasterrole)。
 
-### 18.7. 可重启的目录服务
+### 18.7 可重启的目录服务
 
 Windows Server 支持在操作系统正常运行期间单独停止和启动 Active Directory 域服务（Active Directory Domain Services，AD DS），从而在无需重启服务器的情况下执行部分目录维护任务。这种能力称为可重启的目录服务（Restartable AD DS），自 Windows Server 2008 起提供。AD DS 由服务控制管理器（SCM）管理，服务名称为 `NTDS`，其目录服务组件运行在 LSASS 进程中。停止 NTDS 服务后，LSASS 进程及 Windows 本地安全子系统仍然运行。
 
@@ -2312,7 +2312,7 @@ C:\> net start ntds
 
 可重启的目录服务允许在数据库离线时执行受支持的维护操作，例如脱机碎片整理。对于要求进入 DSRM 的系统状态还原流程，仍应按照对应恢复指南启动到 DSRM。停止服务仅改变目录服务的运行状态；备份、还原和数据库维护是独立的操作。
 
-### 18.8. DIT 维护
+### 18.8 DIT 维护
 
 目录信息树（Directory Information Tree，DIT）描述目录对象的逻辑层次结构；`ntds.dit` 则是 AD DS 的主要数据库文件，由可扩展存储引擎（Extensible Storage Engine，ESE）管理。ESE 使用事务日志记录数据库更新，并通过检查点记录数据库恢复所需的日志起始位置。异常停止后，数据库引擎可以利用所需事务日志执行恢复，重放所需的日志记录，使数据库恢复到事务一致状态。事务日志恢复属于本地数据库一致性机制，与 DC 之间的目录复制不同。数据库维护涉及三个不同方面：数据库内部空间的利用、数据库文件的磁盘占用，以及数据库结构与目录语义的完整性。
 
