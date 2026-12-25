@@ -131,6 +131,8 @@ RUN set -eux; \
     php -l /var/www/staging/home.php; \
     php -l /var/www/live/index.php; \
     php -l /var/www/live/analytics.php; \
+    test -s /var/www/live/assets/analytics.js; \
+    ! grep -Eq 'cdn\\.flexmonster\\.com|codepen\\.key|codepen\\.io' /var/www/live/analytics.php /var/www/live/assets/analytics.js; \
     test -s /var/www/live/data/startup-density.json; \
     php -r '$d=json_decode(file_get_contents("/var/www/live/data/startup-density.json"), true); if (!is_array($d) || count($d["records"] ?? []) !== 50) exit(1); $v=[]; foreach ($d["records"] as $r) { if ($r["YEAR"] === "1978") $v[$r["STATES"]] = $r["Startup Density"]; } if (count($v) !== 10 || ($v["Arizona"] ?? null) !== 265.6 || ($v["Washington"] ?? null) !== 284.8) exit(1);'; \
     php -m | grep -qi mongodb; \
