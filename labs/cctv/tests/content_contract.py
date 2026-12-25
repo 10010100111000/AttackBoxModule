@@ -204,7 +204,19 @@ def main() -> None:
         bool(signature_calls),
         "motionEye signed requests call the module-level signature helper",
     )
-    require("compute_signature" in motioneye_test and "image_file_name" in motioneye_test and "/config/0/set/" in motioneye_test and "/snapshot/" in motioneye_test and "cctv-cve-2025-60787" in motioneye_test, "live CVE-2025-60787 root command-injection test")
+    require(
+        "compute_signature" in motioneye_test
+        and "image_file_name" in motioneye_test
+        and "/config/0/set/" in motioneye_test
+        and '"capture_mode": "interval-snapshots"' in motioneye_test
+        and '"snapshot_interval": 10' in motioneye_test
+        and '"manual_snapshots": False' in motioneye_test
+        and ".%Y-%m-%d-%H-%M-%S" in motioneye_test
+        and "/action/{camera_id}/snapshot/" not in motioneye_test
+        and "seq 1 70" in motioneye_test
+        and "cctv-cve-2025-60787" in motioneye_test,
+        "CVE-2025-60787 follows the public 10-second interval-snapshot trigger path",
+    )
     require('ADMIN_PASSWORD = os.environ.get("CCTV_CAPTURED_PASSWORD", "")' in motioneye_test and "hashlib.sha1(ADMIN_PASSWORD.encode" in motioneye_test and "MOTION_CONFIG" not in motioneye_test, "motionEye test derives admin signing key from captured sa_mark password")
     require('CCTV_MOTIONEYE_BASE_URL' in motioneye_test and 'parsed_base.port != 18765' in motioneye_test, "motionEye exploit is sent through the runner SSH-forwarded endpoint")
     require('["sshpass", "-p", MARK_PASSWORD, "ssh"' in motioneye_test and "camera-" in motioneye_test and "stat -c %u" in motioneye_test, "motionEye test uses mark SSH to verify persisted config and root execution")
