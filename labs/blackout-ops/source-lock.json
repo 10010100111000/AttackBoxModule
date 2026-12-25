@@ -28,10 +28,6 @@
       "use": "Upstream OpenResty multipart parser source, BSD licensed."
     },
     {
-      "url": "https://github.com/mscdex/busboy/tree/9aadb7afbcb8c70c81c93b1018313c1b1835afb0",
-      "use": "Busboy v1.6.0 source; filename* takes precedence over filename."
-    },
-    {
       "url": "https://openresty.org/en/ann-1027001002.html",
       "use": "Official OpenResty 1.27.1.2 release; Debian Bookworm package is pinned to 1.27.1.2-1~bookworm1."
     },
@@ -46,6 +42,14 @@
     {
       "url": "https://github.com/mscdex/busboy/tree/da0e67d503cc39727dfa3a85c142d19de6f2c8c7",
       "use": "Busboy v0.3.1 upstream source; legacy constructor and file event API match the LAC source excerpt."
+    },
+    {
+      "url": "https://github.com/hackthebox/business-ctf-2025/blob/master/web/Blackout%20Ops/README.md",
+      "use": "Official challenge-author walkthrough confirming the user(email) inviteCode query, filename* multipart differential, SVG payload and admin-bot evidence URL flow."
+    },
+    {
+      "url": "https://github.com/KOREONE42/HackTheBox-Stuff/blob/main/Challenges/Web/Blackout%20Ops/exploit.py",
+      "use": "Independent duplicate-filename parser variant and GraphQL registration, verification, upload, report and admin browser automation."
     }
   ],
   "components": [
@@ -91,7 +95,7 @@
       "version": "0.3.1",
       "source": "https://github.com/mscdex/busboy/tree/da0e67d503cc39727dfa3a85c142d19de6f2c8c7",
       "license": "MIT",
-      "use": "Legacy multipart parser; selected to match the constructor and file-event API in the LAC source excerpt. Exact original package version remains unconfirmed."
+      "use": "Legacy multipart parser; constructor and file callback match the LAC source excerpt. The author filename* path and LAC malformed quoted-parameter path are tested against this parser. Version 0.3.1 is a source-compatible reconstruction choice; original lockfile remains unavailable."
     },
     {
       "name": "Apollo Server",
@@ -123,15 +127,19 @@
     }
   ],
   "reconstruction_boundaries": [
-    "The original HTB application ZIP was not found in public GitHub repositories. The app is reconstructed from the official writeup, official screenshots and independent public writeups; it is not claimed to be original HTB source.",
-    "The official chain is GraphQL inviteCode disclosure, account verification, OpenResty/Busboy multipart parser differential, SVG XSS, administrator browser and protected /admin page.",
-    "The official writeup names OpenResty and Busboy but does not publish their exact package versions. Pinned versions are reproducible reconstruction choices.",
-    "An independent writeup reports a second Stored XSS route through report title/details. This is an alternate path, not the only intended chain.",
-    "A separate exploit script uses duplicate filename parameters. Busboy 1.6.0 retains the first duplicate ordinary parameter while preferring filename*. The duplicate-parameter variant is not the primary bypass.",
-    "Additional community claims such as upload path traversal are excluded until independently demonstrated.",
-    "The LAC source excerpt uses the legacy Busboy constructor new Busboy({ headers }) and file callback (fieldname, file, filename, encoding, mimetype). Busboy 0.3.1 matches this API; the exact original version is inferred, not confirmed by a recovered package lock.",
-    "The official writeup documents the filename* differential. Independent writeups also document duplicate filename parameters and a malformed quoted-parameter variant. The player E2E is intended to cover filename* and duplicate filename; the malformed quoted-parameter variant remains an additional compatibility check.",
-    "An independent writeup verifies stored XSS in report fields and an admin-browser upload of the Flag as a public .jpg. This is an alternate route in addition to the official SVG upload path.",
-    "The OpenResty reverse proxy listens on container port 1337 and forwards to the Node application on loopback port 3000, matching the internal URL convention shown in independent writeups."
+    "The original HTB application ZIP is described by independent writeups but was not found as a complete public GitHub repository. The app is reconstructed from the official author writeup, LAC source excerpts, official screenshots and independent source reviews; it is not claimed to be original HTB source.",
+    "The official author walkthrough documents GraphQL user(email) inviteCode disclosure, account verification, filename* parser differential, SVG XSS and the administrator bot visiting the supplied evidence URL.",
+    "The LAC source excerpt independently documents the Express upload route, the Lua allow-list and a malformed quoted Content-Disposition parameter that the Lua regex ignores while legacy Busboy still resolves as a filename.",
+    "Independent reproductions also show duplicate filename handling. The implementation keeps the same real parser components and tests each observed header form separately instead of treating any one community variant as the only original route.",
+    "Ilias1988's source review documents random admin password generation, Nunjucks autoescape, report fields inserted through client-side innerHTML, bot navigation to 127.0.0.1:1337, and a stored-XSS path that writes a harmless or Flag-bearing file through the admin's normal upload feature.",
+    "Busboy 0.3.1 is selected because its legacy constructor and file callback match the LAC excerpt. The exact original package-lock version is not publicly confirmed.",
+    "The OpenResty reverse proxy listens on container port 1337 and forwards to Node on loopback port 3000. The admin browser uses the same loopback origin.",
+    "The original admin password is generated randomly during first database initialization. No static admin credential is included in the image.",
+    "The TTP build replaces the original @blackouts.htb email suffix with @blackout.ttp and uses a TTP release Flag at /flag.txt."
+  ],
+  "test_coverage": [
+    "content_contract.py checks source and release manifest consistency.",
+    "parser_diff_smoke.py covers ordinary SVG rejection, ordinary image upload, filename*, duplicate filename, LAC malformed quoted parameter and public retrieval of harmless marker bytes.",
+    "admin_bot_smoke.py registers, logs in, verifies, submits a report containing harmless stored markup, waits for the admin bot to upload a canary through the ordinary upload endpoint, and retrieves it anonymously."
   ]
 }
