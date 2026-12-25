@@ -68,6 +68,16 @@ def upload(parameters,body):
 blocked=upload('filename="blocked.svg"',b"blocked")
 assert blocked.status_code==400,(blocked.status_code,blocked.text)
 
+# Express routes are case-insensitive and non-strict by default. Verify that
+# the OpenResty guard also covers those equivalent upload paths.
+for alias in ("/upload/", "/UPLOAD"):
+    response=session.post(
+        BASE+alias,
+        files={"file":("blocked.svg",b"blocked","image/svg+xml")},
+        timeout=15
+    )
+    assert response.status_code==400,(alias,response.status_code,response.text)
+
 marker=b"BLACKOUT_MULTIPART_PARSER_PROOF"
 duplicate_name="duplicate-"+uuid.uuid4().hex[:8]+".svg"
 duplicate=upload(f'filename="image.png"; filename="{duplicate_name}"',marker)
