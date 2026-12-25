@@ -398,13 +398,13 @@ ADAMSync 是早期提供的目录同步工具，用于将 AD DS 中的对象单�
 
 ### 20.6 AD LDS 架构
 
-AD LDS 的初始架构只包含 AD DS 完整架构中的一部分类和属性。管理员可以像扩展 AD DS 架构一样，为 AD LDS 添加所需的类和属性定义。
+AD LDS 的基础架构包含与 AD DS 共用的一部分类和属性，以及 AD LDS 特有的架构定义。管理员可以像扩展 AD DS 架构一样，为 AD LDS 添加所需的类和属性定义。
 
-AD LDS 也适合用于测试架构扩展。可以在测试实例中反复创建、修改和验证架构定义；如果需要比较不同版本的架构，还可以在同一台服务器上运行多个使用不同架构的独立实例。有关架构对象和扩展方法的基础知识，请参阅第 5 章和第 17 章。
+AD LDS 也适合用于测试架构扩展。可以在测试实例中反复创建、修改和验证架构定义；如果需要比较不同版本的架构，还可以在同一台服务器上运行多个属于不同配置集、使用不同架构的实例。同一配置集中的实例共享架构命名上下文，架构变更通过目录复制传播。有关架构对象和扩展方法的基础知识，请参阅第 5 章和第 17 章。
 
 #### 默认安全描述符
 
-AD DS 的许多对象类会在 `defaultSecurityDescriptor` 属性中定义默认 ACE。AD LDS 基础架构中的 `classSchema` 对象则没有预先设置这类默认 ACE。因此，创建对象时，如果没有另外提供安全描述符，对象通常不会从类定义中获得显式 ACE，其初始访问权限主要来自父容器继承的 ACE。
+AD DS 的许多对象类会在 `defaultSecurityDescriptor` 属性中定义默认 ACE。AD LDS 基础架构通常不为对象类预设这类默认 ACE；导入的架构扩展或自定义类则可能定义 `defaultSecurityDescriptor`。因此，创建对象时，如果没有另外提供安全描述符，对象通常不会从类定义中获得显式 ACE，其初始 DACL 主要由父容器中适用于该对象的可继承 ACE 构成。对象的所有者、DACL 和 SACL 仍应按照安全描述符的构造规则分别确定。
 
 为自定义类设计架构时，也可以采用这种方式，让对象权限通过继承统一管理。只有在应用确实需要对象级默认权限时，才应在类的默认安全描述符中定义相应 ACE。
 
@@ -413,7 +413,7 @@ AD DS 的许多对象类会在 `defaultSecurityDescriptor` 属性中定义默认
 AD LDS 支持两种可用于 LDAP Bind 的目录对象：
 
 - **可绑定对象（Bindable Object）**：由 AD LDS 直接验证身份，凭据保存在 AD LDS 数据库中。导入相应架构后创建的 `user` 对象就是一种示例。
-- **可绑定代理对象（Bindable Proxy Object）**：由 Windows 验证关联的 Windows 安全主体，AD LDS 中的 `userProxy` 对象用于表示该主体。
+- **可绑定代理对象（Bindable Proxy Object）**：AD LDS 通过代理对象的 `objectSid` 关联 Windows 安全主体，并在代理绑定时由 Windows 验证该主体的凭据。AD LDS 中的 `userProxy` 对象用于表示该主体，而不是保存其 Windows 密码。
 
 要让某个对象类支持其中一种绑定方式，必须在定义该类时，将 `msDS-BindableObject` 或 `msDS-BindProxy` 静态辅助类加入该类的定义。如果两种辅助类同时关联到同一个对象类，`msDS-BindableObject` 优先。
 
