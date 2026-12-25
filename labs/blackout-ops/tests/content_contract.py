@@ -115,7 +115,7 @@ def main():
             "Challenge metadata and Flag")
 
     smoke = read("labs/blackout-ops/tests/parser_diff_smoke.py")
-    require("user(email" in smoke and "query{me" in smoke and "allow_redirects=False" in smoke and "incidentReports{id title}" in smoke and "filename*=" in smoke and
+    require("user(email" in smoke and "query{me" in smoke and "before-verification.jpg" in smoke and "allow_redirects=False" in smoke and "incidentReports{id title}" in smoke and "filename*=" in smoke and
             "duplicate-" in smoke and "filename=" in smoke and 'filename=""' in smoke and '("/upload/", "/UPLOAD")' in smoke and "query{uploads" in smoke and
             "uploadDate" in smoke and '("jpg", "png", "gif")' in smoke and '".jpeg"' in smoke,
             "GraphQL, multipart differential, upload metadata and exact LAC allow-list smoke")
