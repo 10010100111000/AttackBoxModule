@@ -357,40 +357,42 @@ Windows Server 2025 对新建 AD LDS 配置集提出了新的最低功能级别�
 | ADSI Edit | 浏览和修改目录对象及属性 | 检查 DN、属性值、对象安全描述符和分区内容 |
 | LDP | 执行 LDAP Bind、Search、Modify 及控制操作 | 验证 LDAP 行为、检查 RootDSE、调试筛选器和安全描述符 |
 | LDIFDE | 以 LDIF 格式导入和导出目录对象 | 批量创建、修改、删除对象，导入架构扩展 |
-| Active Directory PowerShell 模块 | 通过 LDAP 端点查询和管理目录对象 | 自动化查询、对象属性检查和日常管理 |
+| Active Directory PowerShell 模块 | 通过 AD Web Services 查询和管理目录对象 | 自动化查询、对象属性检查和日常管理 |
 | AD Schema Analyzer | 比较两个 LDAP 目录的架构 | 识别架构差异并生成可审查的 LDIF 变更 |
 | dsdbutil / dsmgmt | 执行 AD LDS 数据库和实例维护任务 | 数据库维护、实例配置及命名上下文管理 |
 | repadmin | 检查目录复制拓扑、复制伙伴和复制状态 | 判断副本是否同步、定位复制错误 |
 
 #### 使用 Active Directory PowerShell 模块连接 AD LDS
 
-Active Directory PowerShell 模块不仅可以连接 AD DS，也可以通过指定服务器名称和端口连接 AD LDS 实例。下面的示例读取实例的 RootDSE：
+Active Directory PowerShell 模块支持 AD DS 和 AD LDS。对于 AD LDS，应通过 `-Server` 指定服务器名称及实例的 LDAP 端口。相关 cmdlet 依赖 Active Directory Web Services（ADWS），而不是直接向指定端口发送 LDAP 请求；服务器上的 ADWS 必须能够为目标实例提供服务。下面的示例读取实例的 RootDSE：
 
 ~~~powershell
 PS C:\> Get-ADRootDSE -Server "adlds01.corp.example:50000"
 ~~~
 
-RootDSE 可以显示该实例承载的命名上下文、支持的 LDAP 控制和其他目录服务能力。查询对象时，仍需指定正确的 LDAP 端口和搜索基点：
+RootDSE 可以显示该实例承载的命名上下文、支持的 LDAP 控制和其他目录服务能力。查询对象时，可以从 RootDSE 获取实际配置命名上下文的 DN，作为搜索基点：
 
 ~~~powershell
-PS C:\> Get-ADObject -Server "adlds01.corp.example:50000" -SearchBase "CN=Configuration,CN={CONFIGURATION-SET-GUID}" -SearchScope OneLevel -Filter *
+PS C:\> $server = 'adlds01.corp.example:50000'
+PS C:\> $root = Get-ADRootDSE -Server $server
+PS C:\> Get-ADObject -Server $server -SearchBase $root.configurationNamingContext -SearchScope OneLevel -Filter *
 ~~~
 
 连接 AD LDS 时，不能把 AD DS 域名、默认 LDAP 端口或默认命名上下文当成通用值。应先查询 RootDSE，再根据实际实例配置选择搜索基点。
 
 #### LDIFDE 与架构变更
 
-LDIFDE 可以导入或导出目录对象，也可以导入架构扩展。架构变更应先在开发或测试配置集中验证，再导出 LDIF 文件供审查和部署。不要直接在生产环境中导入未经检查的架构文件；尤其需要确认属性语法、对象类继承关系、必需属性和默认安全描述符。
+LDIFDE 可以导入或导出目录对象，也可以导入架构扩展。架构变更应以经过审查的 LDIF 文件为部署输入，先在开发或测试配置集中验证导入结果，再将同一版本的变更文件用于生产部署。不要直接在生产环境中导入未经检查的架构文件；尤其需要确认属性语法、对象类继承关系、必需属性和默认安全描述符。
 
 #### 复制与数据库工具
 
-排查 AD LDS 副本复制问题时，先确认复制拓扑、命名上下文的副本范围和复制伙伴状态。使用 `repadmin` 检查复制时，还要指定正确的 AD LDS 实例及端口。
+排查 AD LDS 副本复制问题时，先确认复制拓扑、命名上下文的副本范围和复制伙伴状态。使用 `repadmin` 检查复制时，应以服务器名称和实例 LDAP 端口标识目标实例，而不是仅指定宿主服务器名称。
 
-dsdbutil 和 dsmgmt 提供底层维护能力。它们不应作为日常 LDAP 对象管理工具使用；执行数据库维护前，必须确认实例状态、备份和维护窗口。AD LDS 的数据库维护与 AD DS 的数据库维护原理相近，但操作目标应明确指向对应 AD LDS 实例。
+`dsdbutil` 和 `dsmgmt` 分别提供数据库维护和目录服务管理功能，执行实例相关操作前应选定目标实例。它们不应作为日常 LDAP 对象管理工具使用；执行数据库维护前，必须确认实例状态、备份和维护窗口。AD LDS 的数据库维护与 AD DS 的数据库维护原理相近，但操作目标应明确指向对应 AD LDS 实例。
 
 #### 关于 ADAMSync 等旧工具
 
-ADAMSync 是早期提供的目录同步工具，用于将 AD DS 中的对象单向同步到 AD LDS。现有环境中仍可能使用它。规划同步时，需要先确定同步方向、属性映射、密码处理方式、删除操作如何传播，以及对象冲突如何处理，再选择合适的同步工具。
+ADAMSync 是早期提供的目录同步工具，用于将 AD DS 中的对象单向同步到 AD LDS。现有环境中仍可能使用它。ADAMSync 同步目录对象及选定属性，不复制 AD DS 用户的密码或密码哈希。应用若需要利用 AD DS 凭据进行身份验证，应单独设计身份验证机制。规划同步时，还应确定属性映射、删除传播和对象冲突处理方式。
 
 `ADAMInstall` 和 `ADAMUninstall` 是早期 ADAM 使用的安装工具名称。当前 Windows Server 环境应通过 AD LDS 服务器角色和实例配置向导完成安装。
 
