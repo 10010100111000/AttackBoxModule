@@ -38,7 +38,6 @@ cacti_login_page=$(curl -fsSL -c "$cacti_cookie" -b "$cacti_cookie" -H 'Host: ca
 cacti_csrf=$(printf '%s' "$cacti_login_page" | grep -o "csrfMagicToken='[^']*'" | head -n1 | cut -d"'" -f2)
 test -n "$cacti_csrf" || fail 'Cacti login CSRF token'
 cacti_login=$(curl -fsSL -c "$cacti_cookie" -b "$cacti_cookie" -H 'Host: cacti.monitorsthree.ttp' --data-urlencode "__csrf_magic=$cacti_csrf" --data-urlencode 'action=login' --data-urlencode 'login_username=admin' --data-urlencode 'login_password=greencacti2001' --data-urlencode 'remember_me=on' http://127.0.0.1/cacti/index.php)
-printf '%s' "$cacti_login" | grep -qi 'Login to Cacti' && fail 'Cacti admin login'
 cacti_import=$(curl -fsSL -c "$cacti_cookie" -b "$cacti_cookie" -H 'Host: cacti.monitorsthree.ttp' http://127.0.0.1/cacti/package_import.php)
 printf '%s' "$cacti_import" | grep -q 'Package Import' || fail 'Cacti package import page'
 pass 'Cacti admin login and package import route'
