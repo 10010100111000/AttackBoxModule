@@ -187,7 +187,8 @@
         "purpose": "The single-container adaptation keeps the Duplicati database readable by Marcus after the Linux user pivot while preventing the Cacti www-data account from skipping that stage.",
         "wal_shm": "The Duplicati wrapper reapplies root:marcus 0640 to SQLite database, WAL and SHM files while the server runs."
       },
-      "root_ssh_authorized_keys": "/source/root/.ssh/authorized_keys (contains the matching root SSH public key)"
+      "root_ssh_authorized_keys": "/source/root/.ssh/authorized_keys (generated from the matching root SSH public key)",
+      "root_ssh_permissions": "root-owned .ssh directory 0700; id_rsa and authorized_keys 0600; id_rsa.pub 0644. sshd permits root public-key authentication and denies root password authentication."
     },
     "flags": {
       "web": "monitorsthree_db.changelog.internal_reference",
@@ -197,12 +198,12 @@
   },
   "validation": {
     "static_checks": {
-      "shell_syntax": "passed: latest entrypoint, bootstrap, healthcheck, Duplicati wrapper, smoke script, and Dockerfile shell fragments checked with sh -n",
-      "php_syntax": "passed: recovered forgot_password.php, admin/db.php, login.php, and Duplicati auth smoke PHP linted",
+      "shell_syntax": "pending after root SSH key generation changes",
+      "php_syntax": "pending after rawurldecode cookie handling change",
       "md5_admin_password": "verified against portal admin hash",
       "cacti_admin_password": "bcrypt verification passed",
       "cacti_marcus_password": "bcrypt verification passed",
-      "smoke_script_syntax": "passed: latest portal login, Boolean SQLi, Cacti login/package-import access, Duplicati database permission boundary and original allowed-hostnames setting, Flag modes, restore paths, and SSH key assertions checked with sh -n",
+      "smoke_script_syntax": "pending after root SSH key assertions and Cacti package-import source checks",
       "duplicati_auth_smoke_php": "passed: php -l",
       "docker_context": "passed: all local Dockerfile COPY sources exist; tests/ is included in build context",
       "dockerfile_shell": "passed: upstream import and final filesystem/permission RUN blocks checked with sh -n"
@@ -211,12 +212,12 @@
     "healthcheck": "not-run",
     "browser_review": "not-run",
     "player_path": "not-run",
-    "note": "Static shell and PHP syntax checks passed before the latest root SSH key changes. Docker/Podman is unavailable in this execution environment, so image build, Cacti authenticated package import, Duplicati nonce authentication, root backup creation/restore, and root SSH login remain unverified.",
-    "duplicati_auth_smoke": "implemented using original stored-hash nonce formula and Netscape cookie-jar persistence; runtime-not-run",
-    "cacti_admin_smoke": "implemented in smoke.sh: authenticate with recovered Cacti admin credentials and verify authenticated package-import page access; runtime-not-run",
-    "cacti_rce": "not runtime-verified",
+    "note": "The latest changes add a root SSH keypair for the documented Duplicati restore-to-root-shell path, preserve Base64 cookie characters in the Duplicati auth test, and verify Cacti 1.2.26 package-import write preconditions. Runtime build and full attack-chain acceptance remain unverified because Docker/Podman is unavailable in this execution environment.",
+    "duplicati_auth_smoke": "implemented using original stored-hash nonce formula, cookie-jar persistence, and raw URL decoding of cookie values so Base64 plus signs are preserved; runtime-not-run",
+    "cacti_admin_smoke": "smoke.sh authenticates with recovered Cacti admin credentials, verifies Package Import access, confirms the vulnerable resource/ write branch and fopen write primitive exist in the pinned 1.2.26 source, and checks www-data can write the resource directory; runtime-not-run.",
+    "cacti_rce": "static vulnerable code path and write preconditions checked; actual signed package upload and PHP execution not runtime-verified",
     "root_flag_restore": "original 0644 mode and /source/tmp/root_output restore path configured; restore not runtime-verified",
-    "root_ssh_restore": "root/.ssh/id_rsa is generated with a matching authorized_keys entry, protected by root-owned 0700/0600 permissions, and included in the /source/root backup source; restore not runtime-verified.",
+    "root_ssh_restore": "entrypoint generates a root SSH keypair with matching authorized_keys; smoke checks keypair consistency, root-only source permissions, and presence in the Duplicati backup source; restore/login not runtime-verified.",
     "duplicati_access_boundary": "configured: root:marcus 0750 directory and root:marcus 0640 SQLite/WAL/SHM; smoke asserts Marcus can read and www-data cannot"
   }
 }
