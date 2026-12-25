@@ -2937,6 +2937,12 @@ RBCD 的资源端授权不依赖前端账户的 `TRUSTED_TO_AUTH_FOR_DELEGATION`
 
 Windows Server 2012 及以后版本的 KDC 在安装相应安全更新后支持 `NonForwardableDelegation` 强制检查。启用后，KDC 拒绝将不带 `FORWARDABLE` 标志的 Kerberos 服务票据继续用于委派；对非可转发证据票据，KDC 按 MS-SFU 返回 `KRB-ERR-BADOPTION`，并带有 `STATUS_ACCOUNT_RESTRICTION`。该检查关闭旧式 RBCD 非可转发证据票据例外，保护 Protected Users 等禁止委派账户。
 
+Protected Users 是 Windows Server 2012 R2 引入的域全局安全组（RID 525）。客户端保护从 Windows 8.1 和 Windows Server 2012 R2 开始支持，主要限制可重用凭据的缓存；域控制器侧的 NTLM 拒绝、Kerberos 预身份验证禁用 DES/RC4、禁止委派及 TGT 四小时不可续订限制，则要求账户所在域达到 Windows Server 2012 R2 域功能级别。服务账户和计算机账户不应加入此组。
+
+认证策略（Authentication Policy）及认证策略孤岛（Authentication Policy Silo）同样引入于 Windows Server 2012 R2，可对用户、计算机及托管服务账户施加可配置的认证约束。策略在 Kerberos AS 或 TGS 交换中实施，孤岛用于组织账户并关联策略；审核模式记录潜在违规而不实施对应拒绝，强制模式才实施限制。内置域 Administrator（RID 500）不受认证策略限制，这一例外不能推广到所有 Domain Admins 成员。认证策略并不替代目标资源的 DACL 访问检查。
+
+参考：[Protected Users](https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/protected-users-security-group)、[Authentication Policies and Authentication Policy Silos](https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/authentication-policies-and-authentication-policy-silos)、[How to Configure Protected Accounts](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/how-to-configure-protected-accounts)。
+
 Microsoft 的部署要求如下：
 
 1. 在所有承载 AD DS 域控制器角色的服务器上安装 2020 年 12 月 8 日或之后的更新，包括 RODC。
