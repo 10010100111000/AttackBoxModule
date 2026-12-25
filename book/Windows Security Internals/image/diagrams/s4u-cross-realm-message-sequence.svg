@@ -77,11 +77,11 @@
   <path class="line" d="M275 785H355"/>
   <text class="msg" x="315" y="773" text-anchor="middle">1. TGS-REQ</text>
   <text class="note" x="315" y="804" text-anchor="middle">Service 1 TGT</text>
-  <text class="note" x="315" y="821" text-anchor="middle">additional-tickets = 用户面向 Service 1 的证据票据</text>
+  <text class="note" x="315" y="821" text-anchor="middle">additional-tickets = 用户面向 Service 1 的证据票据；设置 CNAME-IN-ADDL-TKT</text>
 
   <path class="line" d="M355 855H275"/>
-  <text class="msg" x="315" y="844" text-anchor="middle">2. TGS-REP：Referral</text>
-  <text class="note" x="315" y="875" text-anchor="middle">不是面向 Service 2 的最终服务票据</text>
+  <text class="msg" x="315" y="844" text-anchor="middle">2. TGS-REP：返回下一跳 Referral TGT</text>
+  <text class="note" x="315" y="875" text-anchor="middle">Service 1 的 Referral TGT；尚未取得 Service 2 的最终票据</text>
 
   <path class="line" d="M275 925H665"/>
   <text class="msg" x="470" y="914" text-anchor="middle">3. 下一跳 S4U2Proxy TGS-REQ</text>
@@ -90,7 +90,7 @@
   <text class="note" x="470" y="977" text-anchor="middle">CNAME-IN-ADDL-TKT；目标 sname / realm</text>
 
   <path class="line" d="M665 1010H275"/>
-  <text class="msg" x="470" y="999" text-anchor="middle">4. 中间 TGS 返回下一跳 Referral；未到目标 Realm 时重复</text>
+  <text class="msg" x="470" y="999" text-anchor="middle">4. 中间 TGS 返回下一跳 Referral；沿链逐跳请求至目标 Realm</text>
 
   <path class="line" d="M275 1055H975"/>
   <text class="msg" x="625" y="1044" text-anchor="middle">5. 向目标 Realm TGS 发送 S4U2Proxy TGS-REQ</text>
