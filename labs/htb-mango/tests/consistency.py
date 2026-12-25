@@ -1,14 +1,32 @@
 #!/usr/bin/env python3
 import json
 from pathlib import Path
-root=Path(__file__).resolve().parents[1]
-manifest=json.loads((root/"flags/releases/1.0.0.json").read_text())
-flags=manifest["flags"]
-assert (root/"flags/user.txt").read_text().strip()==flags["user"]
-assert (root/"flags/root.txt").read_text().strip()==flags["root"]
-seed=(root/"database/seed.js").read_text()
+
+root = Path(__file__).resolve().parents[1]
+manifest = json.loads((root / "flags/releases/1.0.0.json").read_text())
+flags = manifest["flags"]
+assert (root / "flags/user.txt").read_text().strip() == flags["user"]
+assert (root / "flags/root.txt").read_text().strip() == flags["root"]
+
+seed = (root / "database/seed.js").read_text()
 assert flags["web"] in seed
 assert flags["user"] not in seed and flags["root"] not in seed
+
 for flag in flags.values():
-    assert flag.startswith("TTP{") and flag.endswith("}") and len(flag[4:-1])==16
-print("Mango Flag manifest consistency passed")
+    assert flag.startswith("TTP{") and flag.endswith("}") and len(flag[4:-1]) == 16
+
+analytics = json.loads((root / "app/searchbase/data/startup-density.json").read_text())
+records = analytics["records"]
+assert len(records) == 50
+assert set(record["YEAR"] for record in records) == {"1977", "1978", "1979", "1980", "1981", "1982"}
+chart_1978 = {
+    record["STATES"]: record["Startup Density"]
+    for record in records
+    if record["YEAR"] == "1978"
+}
+assert len(chart_1978) == 10
+assert chart_1978["Arizona"] == 265.6
+assert chart_1978["Oregon-Washington"] == 320
+assert chart_1978["Washington"] == 284.8
+
+print("Mango Flag manifest and screenshot-backed Analytics consistency passed")
