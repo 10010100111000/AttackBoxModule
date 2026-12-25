@@ -1,0 +1,336 @@
+{
+  "dataset": "2015 Kauffman Index of Startup Activity — Metro Trends",
+  "measure": "Startup Density",
+  "unit": "Startups per 100,000 resident population",
+  "sources": {
+    "report": "https://www.kauffman.org/wp-content/uploads/2019/09/kauffman_index_startup_activity_metro_trends_2015.pdf",
+    "screenshot": "https://0xdfimages.gitlab.io/img/1572119554875.png"
+  },
+  "coverage": {
+    "years": [
+      "1977",
+      "1978",
+      "1979",
+      "1980",
+      "1981",
+      "1982"
+    ],
+    "exactTableRows": [
+      "Arizona",
+      "Colorado",
+      "Florida",
+      "Georgia",
+      "Missouri-Illinois",
+      "Nevada",
+      "New York-New Jersey-Pennsylvania",
+      "North Carolina-South Carolina"
+    ],
+    "chartOnly1978": {
+      "Oregon-Washington": 320,
+      "Washington": 284.8
+    },
+    "limitations": "The screenshot's 1983 column is clipped at the right edge. The Oregon-Washington row is obscured by the horizontal scrollbar; only its 1978 chart value is legible. Washington's 1978 value is visible in the chart but its table row is below the visible viewport. Other values for these two rows are intentionally omitted rather than inferred."
+  },
+  "records": [
+    {
+      "STATES": "Arizona",
+      "CITY": "Phoenix",
+      "YEAR": "1977",
+      "Startup Density": 339.7
+    },
+    {
+      "STATES": "Arizona",
+      "CITY": "Phoenix",
+      "YEAR": "1978",
+      "Startup Density": 265.6
+    },
+    {
+      "STATES": "Arizona",
+      "CITY": "Phoenix",
+      "YEAR": "1979",
+      "Startup Density": 313.5
+    },
+    {
+      "STATES": "Arizona",
+      "CITY": "Phoenix",
+      "YEAR": "1980",
+      "Startup Density": 292.7
+    },
+    {
+      "STATES": "Arizona",
+      "CITY": "Phoenix",
+      "YEAR": "1981",
+      "Startup Density": 268.2
+    },
+    {
+      "STATES": "Arizona",
+      "CITY": "Phoenix",
+      "YEAR": "1982",
+      "Startup Density": 278.2
+    },
+    {
+      "STATES": "Colorado",
+      "CITY": "Denver",
+      "YEAR": "1977",
+      "Startup Density": 374
+    },
+    {
+      "STATES": "Colorado",
+      "CITY": "Denver",
+      "YEAR": "1978",
+      "Startup Density": 293.5
+    },
+    {
+      "STATES": "Colorado",
+      "CITY": "Denver",
+      "YEAR": "1979",
+      "Startup Density": 332.5
+    },
+    {
+      "STATES": "Colorado",
+      "CITY": "Denver",
+      "YEAR": "1980",
+      "Startup Density": 315.2
+    },
+    {
+      "STATES": "Colorado",
+      "CITY": "Denver",
+      "YEAR": "1981",
+      "Startup Density": 288.9
+    },
+    {
+      "STATES": "Colorado",
+      "CITY": "Denver",
+      "YEAR": "1982",
+      "Startup Density": 300.6
+    },
+    {
+      "STATES": "Florida",
+      "CITY": "Miami",
+      "YEAR": "1977",
+      "Startup Density": 279.75
+    },
+    {
+      "STATES": "Florida",
+      "CITY": "Miami",
+      "YEAR": "1978",
+      "Startup Density": 254.5
+    },
+    {
+      "STATES": "Florida",
+      "CITY": "Miami",
+      "YEAR": "1979",
+      "Startup Density": 239
+    },
+    {
+      "STATES": "Florida",
+      "CITY": "Miami",
+      "YEAR": "1980",
+      "Startup Density": 239.075
+    },
+    {
+      "STATES": "Florida",
+      "CITY": "Miami",
+      "YEAR": "1981",
+      "Startup Density": 226.5
+    },
+    {
+      "STATES": "Florida",
+      "CITY": "Miami",
+      "YEAR": "1982",
+      "Startup Density": 232.025
+    },
+    {
+      "STATES": "Georgia",
+      "CITY": "Atlanta",
+      "YEAR": "1977",
+      "Startup Density": 294
+    },
+    {
+      "STATES": "Georgia",
+      "CITY": "Atlanta",
+      "YEAR": "1978",
+      "Startup Density": 262.7
+    },
+    {
+      "STATES": "Georgia",
+      "CITY": "Atlanta",
+      "YEAR": "1979",
+      "Startup Density": 241.8
+    },
+    {
+      "STATES": "Georgia",
+      "CITY": "Atlanta",
+      "YEAR": "1980",
+      "Startup Density": 230.2
+    },
+    {
+      "STATES": "Georgia",
+      "CITY": "Atlanta",
+      "YEAR": "1981",
+      "Startup Density": 219.1
+    },
+    {
+      "STATES": "Georgia",
+      "CITY": "Atlanta",
+      "YEAR": "1982",
+      "Startup Density": 226
+    },
+    {
+      "STATES": "Missouri-Illinois",
+      "CITY": "St. Louis",
+      "YEAR": "1977",
+      "Startup Density": 344.6
+    },
+    {
+      "STATES": "Missouri-Illinois",
+      "CITY": "St. Louis",
+      "YEAR": "1978",
+      "Startup Density": 327.8
+    },
+    {
+      "STATES": "Missouri-Illinois",
+      "CITY": "St. Louis",
+      "YEAR": "1979",
+      "Startup Density": 305
+    },
+    {
+      "STATES": "Missouri-Illinois",
+      "CITY": "St. Louis",
+      "YEAR": "1980",
+      "Startup Density": 276.7
+    },
+    {
+      "STATES": "Missouri-Illinois",
+      "CITY": "St. Louis",
+      "YEAR": "1981",
+      "Startup Density": 248
+    },
+    {
+      "STATES": "Missouri-Illinois",
+      "CITY": "St. Louis",
+      "YEAR": "1982",
+      "Startup Density": 249.3
+    },
+    {
+      "STATES": "Nevada",
+      "CITY": "Las Vegas",
+      "YEAR": "1977",
+      "Startup Density": 341.8
+    },
+    {
+      "STATES": "Nevada",
+      "CITY": "Las Vegas",
+      "YEAR": "1978",
+      "Startup Density": 268.3
+    },
+    {
+      "STATES": "Nevada",
+      "CITY": "Las Vegas",
+      "YEAR": "1979",
+      "Startup Density": 335.1
+    },
+    {
+      "STATES": "Nevada",
+      "CITY": "Las Vegas",
+      "YEAR": "1980",
+      "Startup Density": 303.7
+    },
+    {
+      "STATES": "Nevada",
+      "CITY": "Las Vegas",
+      "YEAR": "1981",
+      "Startup Density": 263.2
+    },
+    {
+      "STATES": "Nevada",
+      "CITY": "Las Vegas",
+      "YEAR": "1982",
+      "Startup Density": 255.6
+    },
+    {
+      "STATES": "New York-New Jersey-Pennsylvania",
+      "CITY": "New York",
+      "YEAR": "1977",
+      "Startup Density": 254.1
+    },
+    {
+      "STATES": "New York-New Jersey-Pennsylvania",
+      "CITY": "New York",
+      "YEAR": "1978",
+      "Startup Density": 219.5
+    },
+    {
+      "STATES": "New York-New Jersey-Pennsylvania",
+      "CITY": "New York",
+      "YEAR": "1979",
+      "Startup Density": 217
+    },
+    {
+      "STATES": "New York-New Jersey-Pennsylvania",
+      "CITY": "New York",
+      "YEAR": "1980",
+      "Startup Density": 210.3
+    },
+    {
+      "STATES": "New York-New Jersey-Pennsylvania",
+      "CITY": "New York",
+      "YEAR": "1981",
+      "Startup Density": 201
+    },
+    {
+      "STATES": "New York-New Jersey-Pennsylvania",
+      "CITY": "New York",
+      "YEAR": "1982",
+      "Startup Density": 211.2
+    },
+    {
+      "STATES": "North Carolina-South Carolina",
+      "CITY": "Charlotte",
+      "YEAR": "1977",
+      "Startup Density": 263.2
+    },
+    {
+      "STATES": "North Carolina-South Carolina",
+      "CITY": "Charlotte",
+      "YEAR": "1978",
+      "Startup Density": 246.3
+    },
+    {
+      "STATES": "North Carolina-South Carolina",
+      "CITY": "Charlotte",
+      "YEAR": "1979",
+      "Startup Density": 230.8
+    },
+    {
+      "STATES": "North Carolina-South Carolina",
+      "CITY": "Charlotte",
+      "YEAR": "1980",
+      "Startup Density": 204.5
+    },
+    {
+      "STATES": "North Carolina-South Carolina",
+      "CITY": "Charlotte",
+      "YEAR": "1981",
+      "Startup Density": 189.1
+    },
+    {
+      "STATES": "North Carolina-South Carolina",
+      "CITY": "Charlotte",
+      "YEAR": "1982",
+      "Startup Density": 194.3
+    },
+    {
+      "STATES": "Oregon-Washington",
+      "CITY": "Portland",
+      "YEAR": "1978",
+      "Startup Density": 320
+    },
+    {
+      "STATES": "Washington",
+      "CITY": "Seattle",
+      "YEAR": "1978",
+      "Startup Density": 284.8
+    }
+  ]
+}
