@@ -44,7 +44,7 @@ RUN printf '%s\n' \
  > /etc/apt/sources.list.d/monitorsthree-universe.list \
  && apt-get update && apt-get install -y --no-install-recommends \
  ca-certificates curl tini supervisor cron sqlite3 jq iproute2 procps net-tools tzdata \
- nginx mariadb-server mariadb-client openssh-server \
+ nginx mariadb-server mariadb-client openssh-server openssh-client \
  php8.1-cli php8.1-fpm php8.1-mysql php8.1-gd php8.1-xml php8.1-mbstring \
  php8.1-curl php8.1-zip php8.1-intl php8.1-snmp php8.1-ldap php8.1-bcmath php8.1-gmp \
  rrdtool snmp mono-runtime libmono-system-data4.0-cil libmono-system-web4.0-cil \
