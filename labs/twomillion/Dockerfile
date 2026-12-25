@@ -7,9 +7,8 @@ RUN printf '%s\n' \
   "deb [check-valid-until=no] http://snapshot.ubuntu.com/ubuntu/$UBUNTU_SNAPSHOT/ jammy-updates main restricted universe multiverse" \
   "deb [check-valid-until=no] http://snapshot.ubuntu.com/ubuntu/$UBUNTU_SNAPSHOT/ jammy-security main restricted universe multiverse" \
   > /etc/apt/sources.list \
-  && apt-get -o Acquire::Check-Valid-Until=false update \
   && apt-get -o Acquire::Check-Valid-Until=false -o Acquire::https::Verify-Peer=false update \
-  && apt-get -o Acquire::Check-Valid-Until=false install -y --no-install-recommends ca-certificates \
+  && apt-get -o Acquire::Check-Valid-Until=false -o Acquire::https::Verify-Peer=false install -y --no-install-recommends ca-certificates \
   && apt-get -o Acquire::Check-Valid-Until=false update \
   && apt-get -o Acquire::Check-Valid-Until=false --allow-downgrades install -y --no-install-recommends \
      libc6=2.35-0ubuntu3.3 libc-bin=2.35-0ubuntu3.3 \
