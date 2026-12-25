@@ -20,7 +20,7 @@ curl -kfsS -H 'Host: mango.ttp' "$https_target/analytics.php" | grep -q '265.6'
 curl -kfsS -H 'Host: mango.ttp' "$https_target/analytics.php" | grep -q '284.8'
 
 # The original Flexmonster CodePen key validates on a codepen.io hostname.
-curl -kfsS -H 'Host: mango.ttp.codepen.io' "$https_target/analytics.php" | grep -q 'grid_charts'
+curl -kfsS -H 'Host: m.ttp.codepen.io' "$https_target/analytics.php" | grep -q 'grid_charts'
 
 curl -kfsS -H 'Host: staging-order.mango.ttp' "$https_target/" | grep -q 'Search Results: 0 results found'
 
