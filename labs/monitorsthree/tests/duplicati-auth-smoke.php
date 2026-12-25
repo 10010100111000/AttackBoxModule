@@ -63,6 +63,7 @@ function cookieValue(string $name): string
         ? file($cookieFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES)
         : false;
 
+    $value = '';
     foreach ($lines ?: [] as $line) {
         if (str_starts_with($line, '#HttpOnly_')) {
             $line = substr($line, strlen('#HttpOnly_'));
@@ -72,11 +73,11 @@ function cookieValue(string $name): string
 
         $parts = explode("\t", $line);
         if (count($parts) >= 7 && $parts[5] === $name) {
-            return rawurldecode($parts[6]);
+            $value = rawurldecode($parts[6]);
         }
     }
 
-    return '';
+    return $value;
 }
 
 try {
