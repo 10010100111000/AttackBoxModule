@@ -120,9 +120,13 @@ AD 通过属性集（Property Set）、验证写入（Validated Write）与扩�
 
 #### 默认安全描述符
 
-架构中定义的每个对象都具有`defaultSecurityDescriptor`属性。此属性以*安全描述符定义语言*（SDDL）格式定义了对象的默认安全描述符（SD）。当创建对象时未指定SD，系统将应用此默认值。在Active Directory中，这些默认权限相当广泛，且完全由显式访问控制条目（ACEs）组成，因此它们会覆盖任何继承的拒绝权限（这使得拒绝对特定属性的访问比预期更具挑战性）。用户对象的默认安全描述符定义的DACL列于表16-2。
+`defaultSecurityDescriptor` 是 `classSchema` 类定义上的属性，用于以*安全描述符定义语言*（SDDL）描述该类新建实例的默认安全描述符（SD）。它不是每个已创建目录对象都具有的架构属性。创建对象时，如果调用方没有显式提供安全描述符，目录服务会根据对象类定义及其继承关系生成默认安全描述符。
 
-表16-2. 用户对象类默认安全描述符的DACL
+在基础架构的许多类定义中，默认 DACL 包含显式 ACE。显式 ACE 在规范 DACL 中位于继承 ACE 之前，因此某些显式允许 ACE 可能先满足请求的权限位，使后续继承的拒绝 ACE 无法产生预期效果。这并不意味着“允许总是覆盖拒绝”；实际结果仍取决于 DACL 顺序、ACE 适用范围和请求的访问掩码。用户对象类默认安全描述符的 DACL 示例列于表 16-2。
+
+表16-2. 用户对象类默认安全描述符的 DACL
+
+> **版本说明**：该表用于说明基础架构中用户类的默认权限模型，不应视为所有现代林的固定有效 ACL。Windows Server 版本、架构扩展、Exchange 等应用安装以及管理员自定义都可能改变类默认安全描述符或对象实例的实际 DACL。排查时应分别读取 `classSchema.defaultSecurityDescriptor` 与目标对象的 `nTSecurityDescriptor`，并检查继承后的最终结果。
 
 | 受托人                                      | 权限                                                         |
 | ------------------------------------------ | ------------------------------------------------------------ |
@@ -487,7 +491,7 @@ Active Directory 管理员经常面临的一个问题是，某个对象或整个
 
 > **警告**：必须谨记，每一个被审核的 Active Directory 事件都会导致系统产生额外的处理开销。如果始终在根级别为任何人的每次修改启用审核，那么当这些域控制器( Domain Controller ,DC)上发生大量 Active Directory 访问时，这将是使所有 DC 变得非常缓慢的绝佳方式。
 
-这一点值得反复强调。审核域命名上下文( Domain Naming Context ,NC)中任何对象的更改将在整个域范围内传播，并导致服务于该域 NC 的每个 DC 都将事件记录到安全事件日志中。审核配置 NC 或架构 NC 的更改将导致林中的所有 DC 开始将事件审核记录到其安全事件日志中。如果您希望查看发生的每一个安全事件，您必须拥有从多个 DC 检索日志的工具。毕竟，如果您有 100 个 DC 并且正在记录配置 NC 的更改，由于更改可能发生在任何 DC 上，您将需要收集并合并 100 个安全事件日志以获取完整的情况。
+这一点值得反复强调。目录更改由接受写入请求的域控制器处理；不要把多主机复制理解为同一项原始更改必然会在每台副本 DC 上生成一条相同的 5136–5141 事件。若要获得完整审计视图，应收集所有可能接受管理写入的 DC 的安全日志，因为管理员或应用程序可能连接到不同 DC。若还要审计目录分区复制活动，应另行启用“审核目录服务复制”（Audit Directory Service Replication），该子类别记录复制同步开始和结束事件（例如 4932、4933），与对象更改事件不是同一类记录。参见 [Microsoft：高级审核策略配置](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/advanced-audit-policy-configuration)。
 
 以下是一些设计审核方案可能派上用场的示例：
 
@@ -542,34 +546,34 @@ Windows Server 2008 引入了全新的活动目录( Active Directory ,AD)审核�
 
 | 事件 ID | 更改类型 | 说明                                                  |
 | -------- | ----------- | ------------------------------------------------------------ |
-| 5136     | 修改      | 当在 SACL 中设置了相关“写入属性”审核时，只要已审核对象的属性发生更改，就会记录该事件 |
-| 5137     | 创建      | 当在 SACL 中设置了“创建子对象”审核时，只要在父对象下创建了对象，就会记录该事件 |
-| 5138     | 取消删除    | 当在 SACL 中设置了“创建子对象”审核时，只要在父对象下恢复了对象，就会记录该事件 |
-| 5139     | 移动        | 当在 SACL 中设置了“创建子对象”审核时，只要将对象移动到父对象下，就会记录该事件 |
-| 5141     | 删除      | 当在 SACL 中设置了“删除自身”审核时，只要对象被删除，就会记录该事件；或者当在 SACL 中设置了“删除子对象”审核时，只要在父对象下删除对象，就会记录该事件 |
+| 5136     | 修改      | 被修改对象的 SACL 对相应属性设置“写入属性（Write）”审核时生成。一次属性替换通常会产生两条事件：先记录旧值删除（Value Deleted），再记录新值添加（Value Added）。 |
+| 5137     | 创建      | 父容器的 SACL 对相应对象类设置“创建（Create）”审核时生成。 |
+| 5138     | 取消删除    | 对象从 Deleted Objects 恢复到目标容器时，如果目标容器的 SACL 对相应对象类设置“创建（Create）”审核，则生成事件。 |
+| 5139     | 移动        | 对象移动到目标容器时，如果目标容器的 SACL 对相应对象类设置“创建（Create）”审核，则生成事件。 |
+| 5141     | 删除      | 被删除对象的 SACL 对该对象设置“删除（Delete）”审核时生成；事件还包含对象是否涉及树删除的信息。 |
 
 > **注意**：Windows Server 2003 和 Windows 2000 中记录的目录服务访问( Directory Service Access )事件 566 仍然存在;但事件 ID 已更改为 4662。
 
-启用新的审核功能需要经过三到四个步骤:
+启用现代目录更改审核需要以下步骤：
 
-1. 启用“审核目录服务访问”组策略( Group Policy )设置。
-2. 配置“高级审核策略”组策略设置。
-3. 在域中要审核的对象上配置 SACL。
-4. 通过修改架构中的属性定义,将属性从林范围的审核中排除。
+1. 在应用于域控制器（Domain Controller，DC）的 GPO 中启用“高级审核策略配置\系统审核策略\DS 访问\审核目录服务更改（Audit Directory Service Changes）”的**成功**审核。
+2. 在目标对象或父容器上配置与所需操作匹配的 SACL。属性修改通常在对象上审核“写入属性”；创建、恢复和移动对象通常需要在目标父容器上审核相应对象类的“创建”。
+3. 如果还需要记录读取或访问尝试（例如 4662），另行启用“审核目录服务访问（Audit Directory Service Access）”，并配置相应 SACL。它与生成 5136–5141 的“审核目录服务更改”子类别用途不同。
+4. 对确实不应在审计事件中记录属性值的敏感属性，可考虑使用 `searchFlags` 的 `fNEVERVALUEAUDIT` 位；这不会关闭对象更改事件本身。
 
-要启用“审核目录服务访问”设置,请在应用于域控制器( Domain Controller ,DC)的组策略中,浏览到*计算机配置\策略\Windows 设置\安全设置\本地策略\审核策略*,并审核*成功*尝试。
+“审核目录服务更改”只在域控制器上记录事件，且仅当对象或父容器存在匹配的 SACL 时生成。该子类别提供成功事件，不提供失败事件。若要启用旧式“审核目录服务访问”设置，可在应用于 DC 的 GPO 中浏览到*计算机配置\策略\Windows 设置\安全设置\本地策略\审核策略*，按需要启用成功或失败审核；但不要将该旧式类别与现代的“审核目录服务更改”子类别混为一谈。
 
-接下来,需要在组策略中配置“高级审核策略”。这些设置位于*计算机配置\策略\Windows 设置\安全设置\高级审核策略配置\审核策略\DS 访问*下。
+“审核目录服务更改”的高级审核策略设置位于*计算机配置\策略\Windows 设置\安全设置\高级审核策略配置\系统审核策略\DS 访问*下。
 
 为了记录更改审核,需要像本章前面所述那样,在要审核的对象上配置 SACL。确保启用正确的审核条目,如图 16-15所示。
 
-通过修改 Active Directory 架构中 `attributeSchema` 对象上的 `searchFlags` 属性,可以在全局范围内禁用属性的更改审核。`searchFlags` 属性是一个位掩码,审核由第九位管理。要使用 *adfind* 和 *admod* 禁用 `info` 属性的审核,可以运行以下命令:
+通过修改 Active Directory 架构中 `attributeSchema` 对象上的 `searchFlags` 属性，可以阻止指定属性的值被写入目录更改审核事件。相关标志是 `fNEVERVALUEAUDIT`，数值为 `0x100`（十进制 `256`，按从 1 开始计数时为第九位）。**它不会关闭 5136 事件，也不会取消对该对象的更改审核；它只要求目录服务不记录该属性的值。**要使用 *adfind* 和 *admod* 为 `info` 属性设置此标志，可以运行以下命令：
 
 
 
 
 ```
-adfind -sc s:info systemFlags -adcsv | admod systemFlags::{{.:SET:256}} -upto 1
+adfind -sc s:info searchFlags -adcsv | admod searchFlags::{{.:SET:256}} -upto 1
 ```
 
 
@@ -579,7 +583,7 @@ adfind -sc s:info systemFlags -adcsv | admod systemFlags::{{.:SET:256}} -upto 1
 
 
 ```
-adfind -sc s:info systemFlags -adcsv | admod systemFlags::{{.:CLR:256}} -upto 1
+adfind -sc s:info searchFlags -adcsv | admod searchFlags::{{.:CLR:256}} -upto 1
 ```
 
 
@@ -587,11 +591,11 @@ adfind -sc s:info systemFlags -adcsv | admod systemFlags::{{.:CLR:256}} -upto 1
 
 #### 跟踪上次交互式登录信息
 
-Active Directory 支持一系列属性,在启用这些属性后,可将用户上次成功和失败的 Ctrl-Alt-Delete 登录的日期与时间,以及发生这些登录的计算机主机名存入目录中。这些属性是目录中 `user` 类的一部分。您可能想知道,它和 `lastLogonTimeStamp` 属性有什么区别。`lastLogonTimeStamp` 属性采用特殊机制,把更新频率限制在较低的区间(大致每 10 到 14 天一次),而且它不存储与登录尝试相关联的主机名。而这些新属性则会立即更新。
+Active Directory 支持一组用于记录上次交互式登录信息的属性。启用后，目录可以保存用户最近一次成功和失败的交互式登录时间，以及相关客户端计算机信息。这些属性属于 `user` 类。它们与 `lastLogonTimeStamp` 不同：后者是复制属性，默认更新阈值会在约 9 至 14 天的范围内变化，而且不记录登录所用的客户端主机名；交互式登录统计属性则会在相应登录事件发生后更新，并参与正常目录复制。
 
-在评估此功能是否适合您的环境时,需要牢记它存在若干限制。首先,该功能仅跟踪交互式登录。换言之,只有用户在 Windows Vista 或更高版本的计算机上按下 Ctrl-Alt-Delete 时发生的登录才会被跟踪。若要启用跟踪,用户所在的域必须运行在 Windows Server 2008 功能级别( Functional Level )或更高版本,并且必须在客户端和域控制器( Domain Controller ,DC)上启用某个注册表设置。
+该功能跟踪的是 Windows 交互式登录，而不是所有 Kerberos、网络、服务或批处理身份验证。Ctrl+Alt+Delete 是常见的交互式登录入口，但不应把它理解为协议层必须出现的按键序列。启用该功能要求用户所在域达到 Windows Server 2008 或更高域功能级别，并且客户端负责报告、域控制器负责接收和保存相关统计信息。
 
-该注册表设置是名为 `DisplayLastLogonInfo` 的 `REG_DWORD`,位于 `HKLM\Sotware\Microsoft\Windows\CurrentVersion\Policies\System`。如果在域控制器上将 `DisplayLastLogonInfo` 设置为 `1`,它便会开始将登录统计信息存储到 Active Directory 中。如果在客户端上将这个值设置为 `1`,那么当用户登录时,客户端将开始报告上次登录统计信息,类似于 Figure 16-17 所示的内容。
+该注册表设置是名为 `DisplayLastLogonInfo` 的 `REG_DWORD`，位于 `HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\System`。如果在域控制器上将 `DisplayLastLogonInfo` 设置为 `1`,它便会开始将登录统计信息存储到 Active Directory 中。如果在客户端上将这个值设置为 `1`,那么当用户登录时,客户端将开始报告上次登录统计信息,类似于 Figure 16-17 所示的内容。
 
 
 
@@ -623,7 +627,7 @@ Active Directory 支持一系列属性,在启用这些属性后,可将用户上�
 
   这是自启用该功能以来，用户发生的登录失败次数。
 
-- **`msDS-FailedInteractiveLogonCount AtLastSuccessfulLogon`**
+- **`msDS-FailedInteractiveLogonCountAtLastSuccessfulLogon`**
 
   这是自用户上次成功进行 Ctrl-Alt-Delete 登录以来，失败的 Ctrl-Alt-Delete 登录次数。
 
@@ -682,28 +686,32 @@ Active Directory 支持一系列属性,在启用这些属性后,可将用户上�
 
 AdminSDHolder 是 AD 域 System 容器中的一个特殊对象，用于保存受保护账户和组的权限模板。负责周期性维护这些对象权限的是安全描述符传播过程（SDProp）。理解这一机制时，应将作为权限模板的 AdminSDHolder 对象与实际执行检查的 SDProp 过程区分开来。
 
-受保护范围包括特定内置账户、组以及相关组的直接或传递成员。具体范围还取决于 Windows Server 版本和域配置。原书所列的受保护组包括：
+受保护范围包括特定内置账户、组以及相关组的直接或传递成员；嵌套关系也会被纳入判断，分发组成员关系同样可能影响保护范围。具体范围会随 Windows Server 版本而变化。当前适用于 Windows Server 2016、2019、2022 和 2025 的 Microsoft 受保护对象清单包括：
 
 - 账户操作员（Account Operators）
-- 管理员（Administrators）
+- 管理员组（Administrators）
 - 备份操作员（Backup Operators）
 - 域管理员（Domain Admins）
 - 域控制器（Domain Controllers）
 - 企业管理员（Enterprise Admins）
+- 企业密钥管理员（Enterprise Key Admins）
+- 密钥管理员（Key Admins）
 - 打印操作员（Print Operators）
 - 只读域控制器（Read-Only Domain Controllers）
 - 复制器（Replicator）
 - 服务器操作员（Server Operators）
 - 架构管理员（Schema Admins）
 
-此外，以下两个对象无论属于哪个组，都会被显式保护：
+此外，以下账户本身也属于受保护对象：
 
 - `Administrator`
 - `krbtgt`
 
+> **范围例外**：`Domain Controllers` 和 `Read-only Domain Controllers` 组对象本身受到保护，但其计算机账户成员不会仅因属于这两个组就自动获得 AdminSDHolder 成员保护。不要把“组对象受保护”推断为“组中每个计算机对象都受保护”。参见 [Microsoft：受保护账户和组](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory)。
+
 这一保护机制旨在避免普通 OU 管理委派意外影响高权限账户和组。例如，帮助台管理员可能被授予普通用户账户的密码重置权限，但这类委派不应自动扩展到域级管理账户。对受保护对象采用单独的权限模板，可以降低一般管理任务与高权限身份管理之间的冲突。
 
-SDProp 默认每隔 60 分钟在持有 PDC Emulator FSMO 角色的域控制器上执行。它检查受保护对象的权限，并根据 `CN=AdminSDHolder,CN=System` 对象的 `nTSecurityDescriptor` 中的权限模板维护这些对象的 ACL，同时禁用其常规权限继承。受保护对象通常会设置 `adminCount=1`。该属性可以作为历史保护状态的线索，但不是判定当前保护范围的唯一依据。
+SDProp 默认每隔 60 分钟在持有 PDC Emulator FSMO 角色的域控制器上执行。它检查受保护对象的权限，并根据 `CN=AdminSDHolder,CN=System` 对象的 `nTSecurityDescriptor` 中的权限模板维护这些对象的 ACL，同时禁用受保护对象的常规权限继承。`AdminSDHolder` 模板对象自身也禁用继承，以免其父容器的权限变化影响模板。受保护对象通常会设置 `adminCount=1`。该属性可以作为历史保护状态的线索，但不是判定当前保护范围的唯一依据。参见 [Microsoft：受保护账户和组](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory)。
 
 ![AdminSDHolder 与 SDProp 的关系](./image/diagrams/adminsdholder-sdprop.svg)
 
@@ -731,16 +739,27 @@ SDProp 默认每隔 60 分钟在持有 PDC Emulator FSMO 角色的域控制器�
 1. 启动 ADSI Edit（“开始”→“运行”→`adsiedit.msc`），然后连接到配置命名上下文（Configuration Naming Context，NC）。
 2. 浏览到 `CN=Windows NT,CN=Services`。
 3. 打开 `CN=Directory Service` 对象的属性。
-4. 如果尚未设置 `dsHeuristics` 属性，则将其设置为 `000000000100000f`；如果该属性已经有值，则保留现有值并继续下一步。
+4. 如果尚未设置 `dsHeuristics` 属性，先使用 Microsoft 文档规定的前 15 个字符作为基础值：`000000000100000`。第 16 个字符是 AdminSDHolder 排除掩码，使用十六进制数字表示；如果属性已经存在，则必须保留前 15 个字符及其他已有设置，只修改第 16 个字符。
 
-   > **警告**：如果 `dsHeuristics` 已经设置了值，切勿直接用上面的默认值覆盖。该属性还会控制其他多项行为。
+   > **警告**：不要直接将现有 `dsHeuristics` 覆盖为示例字符串。该属性还控制其他林范围行为；修改前应读取并记录完整原值，并确认没有覆盖其他功能设置。
 
-5. `dsHeuristics` 属性的前四个字符分别用于控制是否排除前面列出的四个组。将对应位置设置为 `1` 即可：
+5. 第 16 个字符 `dwAdminSDExMask` 是一个十六进制位掩码，按位控制要排除的组：
 
-   1. 排除账户操作员（Account Operators）：将第一个字符设为 `1`，例如 `100000000100000f`。
-   2. 排除服务器操作员（Server Operators）：将第二个字符设为 `1`，例如 `010000000100000f`。
-   3. 排除打印操作员（Print Operators）：将第三个字符设为 `1`，例如 `001000000100000f`。
-   4. 排除备份操作员（Backup Operators）：将第四个字符设为 `1`，例如 `000100000100000f`。
+   | 掩码位 | 值 | 被排除的组 |
+   | --- | --- | --- |
+   | bit 0 | `1` | 账户操作员（Account Operators） |
+   | bit 1 | `2` | 服务器操作员（Server Operators） |
+   | bit 2 | `4` | 打印操作员（Print Operators） |
+   | bit 3 | `8` | 备份操作员（Backup Operators） |
+
+   如果当前没有其他 `dsHeuristics` 设置，以下是分别排除单个组时的示例值：
+
+   1. 排除账户操作员：`0000000001000001`。
+   2. 排除服务器操作员：`0000000001000002`。
+   3. 排除打印操作员：`0000000001000004`。
+   4. 排除备份操作员：`0000000001000008`。
+
+   多个组可以通过按位 OR 合并掩码；例如 `f`（`0x1 | 0x2 | 0x4 | 0x8`）表示排除上述四组。此设置位于配置命名上下文，对整个林生效。参见 [MS-ADTS：可配置状态](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/50097362-ede5-40fa-973e-8d65e782e384) 和 [Microsoft 支持：委派权限不可用且继承自动禁用](https://support.microsoft.com/en-us/servicing/os/windows-server/2020/12/delegated-permissions-are-not-available-and-inheritance-is-automatically-disabled)。
 
 修改完成后，可能需要手动触发 *AdminSDHolder* 进程，才能立即验证设置是否生效。可以使用 LDP，通过一个*操作属性（Operational Attribute）*触发该后台任务：
 
@@ -864,11 +883,15 @@ DAC 旨在通过为文件系统引入基于表达式的 ACL 结构来解决上�
 
 ##### Kerberos 策略
 
-如果你所在林的功能级别不是 Windows Server 2012 林功能级别( Forest Functional Level )，则可能需要调整一个或多个应用于域控制器( Domain Controller ,DC)和/或文件服务器的策略，以确保动态访问控制( Dynamic Access Control ,DAC)在 Windows Server 2012 文件服务器上可用。需要配置的第一个策略是在域控制器上启用声明( Claims )和复合身份( Compound Identity )的颁发。编辑默认域控制器策略( Default Domain Controllers Policy )（或另一个应用于 DC 的组策略对象( Group Policy Object ,GPO)），然后浏览到 *Computer Configuration\Policies\Administrative Templates\System\KDC*。将“KDC 支持声明、复合身份验证和 Kerberos 强化”( KDC support for claims, compound authentication, and Kerberos armoring )策略设置为“支持”。
+动态访问控制（Dynamic Access Control，DAC）的 Kerberos 前提条件应从**域功能级别（DFL）**判断，而不是简单地看林功能级别（FFL）是否为 Windows Server 2012。`Always provide claims` 和 `Fail unarmored authentication requests` 这两个 KDC 策略选项要求域功能级别至少为 Windows Server 2012；在 Windows Server 2008 R2 或更低 DFL 中，即使选择这些选项，域控制器也会按 `Supported` 模式处理。Windows Server 2016、2025 等更高 DFL 满足这一功能级别要求。
 
-如果在文件服务器上的访问控制列表( Access Control List ,ACL)中使用声明，但尚未向该文件服务器部署一个或多个中央访问策略( Central Access Policy )，则需要确保当用户的令牌( Token )不包含声明信息时，文件服务器从 Windows Server 2012 DC 代表用户请求服务票证( Service Ticket )。
+在所有域控制器都运行支持声明、复合身份验证和 Kerberos 强化的 Windows Server 版本时，可以在应用于 DC 的 GPO 中浏览到 *Computer Configuration\Policies\Administrative Templates\System\KDC*，启用“KDC 支持声明、复合身份验证和 Kerberos 强化”（KDC support for claims, compound authentication, and Kerberos armoring），并按部署选择 `Always provide claims`。若 DC 版本混合，则只能使用 `Supported`，并确保有足够的受支持 DC 能够处理所有需要 DAC 的客户端请求；不能假定任意站点总有支持声明的 DC。
 
-如果有 Windows 8 客户端并且希望利用设备声明( Device Claims )，则需要在应用于所有客户端的 GPO 中启用复合身份。为此，请在组策略管理编辑器( Group Policy Management Editor ,GPME)中浏览到 *Computer Configuration\Policies\Administrative Templates\System\Kerberos*，并将“Kerberos 客户端支持声明、复合身份验证和 Kerberos 强化”( Kerberos client support for claims, compound authentication and Kerberos armoring )策略设置为“已启用”。还必须启用“支持复合身份验证”( Support compound authentication )策略，并使用“始终”选项配置该策略。
+`Fail unarmored authentication requests` 会拒绝不支持 Kerberos armoring（FAST）的客户端请求。Windows 7 及更早版本，以及未启用相应 Kerberos 客户端策略的系统，可能因此无法完成身份验证。除非已验证所有客户端和服务端兼容，否则不要启用该选项。
+
+如果文件服务器的 DACL 使用声明，但用户取得的服务票证中不包含声明，文件服务器还必须配置为按需向支持声明的 KDC 请求包含用户声明的服务票证。跨林访问时，用户域、资源域及林根域的功能级别和信任关系也必须满足 DAC 的跨林要求。参见 [Microsoft：动态访问控制概述](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/dynamic-access-control-overview) 和 [KDC 策略说明](https://learn.microsoft.com/en-gb/windows/client-management/mdm/policy-csp-admx-kdc)。
+
+如果使用 Windows 8 或更高版本的客户端并希望利用设备声明（Device Claims），还必须在客户端 GPO 中启用 Kerberos 客户端对声明、复合身份验证和 Kerberos 强化的支持，并启用复合身份验证。设备声明需要客户端、KDC 和资源服务器共同支持；仅在 ADAC 中创建声明类型并不会自动让设备声明出现在访问令牌中。
 
 #### 在文件服务器上使用动态访问控制
 
@@ -986,13 +1009,13 @@ OID 管理员与 Active Directory 管理员不一定由不同人员担任；在�
 
 默认架构中没有名为 `UCAS-Number` 的属性，因此当时有两种选择：寻找一个名称和用途合适、但尚未使用的现有属性，或者修改架构创建新属性。
 
-由于最初只需要在默认用户信息之外保存这一项数据，因此这并不是一项大规模变更。经过检查，发现用户对象中有一个原本没有使用的 `employeeID` 属性，而且它的语义与 UCAS 编号比较接近。因此，最终决定直接使用该属性，而不是修改基础架构。
+原案例曾考虑将 `employeeID` 用于保存 UCAS 编号，但这只能作为历史案例看待，不应直接当作当前设计建议。UCAS 编号标识学生，而 `employeeID` 的语义是员工编号；两者并不相同。若组织没有正式定义一个跨员工、学生等主体通用的标识语义，就不应为了避免架构扩展而复用 `employeeID`。更稳妥的方案是选择语义完全匹配且已获授权的现有属性；如果不存在这样的属性，就创建专用自定义属性。
 
-这个例子说明：如果现有属性能够满足需求，就没有必要仅仅为了获得一个更贴切的属性名称而修改架构。当然，也可能找不到合适的现有属性，此时才需要考虑创建自定义属性。
+这个例子真正要说明的是：修改架构之前应先检查现有属性，但“属性当前没有值”并不等于“属性可以被任意改作他用”。
 
-> **警告**：上面的示例中，`employeeID` 被用于保存的数据与该属性名称所表达的原始含义高度吻合。绝对不要将基础架构中的属性改作与其原始用途完全无关的用途。Windows 后续版本可能会开始使用该属性原本预留的功能，第三方应用程序也可能基于其原始语义作出假设。如果你已经改变了某个属性的用途，日后就可能需要迁移其中的数据，并更新所有依赖该属性的应用程序。
+> **警告**：不要将基础架构属性改作与其原始用途无关的数据字段。Windows 后续版本、Exchange 或第三方应用程序可能会基于该属性的原始语义作出假设。如果已经错误复用某个属性，后续可能需要迁移数据、创建正确的自定义属性，并更新所有依赖该属性的应用程序。
 
-如果林中已经安装 Microsoft Exchange，还可能有一组可供自定义使用的属性。这些属性通常称为扩展属性（Extension Attributes）或自定义属性（Custom Attributes），名称包括 `extensionAttribute1`、`extensionAttribute2` 等。操作系统通常不会使用这些属性，它们被保留供组织自行使用。Exchange Server 2013 默认会创建 50 个此类属性，因此 Active Directory 中会有一组现成的备用属性。例如，如果只需要保存用户掌握的语言数量，就可以将该值存储在 `extensionAttribute1` 中。
+如果林中已经安装 Microsoft Exchange，架构中通常会有一组可供收件人管理使用的扩展属性。Exchange 提供 15 个单值自定义属性（`CustomAttribute1` 至 `CustomAttribute15`，对应 AD 中的 `ms-Exch-Extension-Attribute1` 至 `ms-Exch-Extension-Attribute15`），以及 5 个多值扩展自定义属性（`ExtensionCustomAttribute1` 至 `ExtensionCustomAttribute5`）。Exchange 2010 SP2 及之后版本还在架构中加入 `ms-Exch-Extension-Attribute-16` 至 `-45`，但这些属性保留供 Exchange 将来功能使用，不应使用非 Exchange 工具自行写入。只有在 Exchange 架构已安装、属性尚未被组织中的其他流程占用，并且邮件/目录服务负责人同意的情况下，才应将前 15 个自定义属性用于组织数据。参见 [Microsoft：Exchange 自定义属性](https://learn.microsoft.com/en-us/Exchange/recipients/mailbox-custom-attributes)。
 
 在少数情况下，使用扩展属性或未使用的现有属性确实很方便。但如果需要保存 20 或 30 个复杂属性，而且每个属性都有特定语法；或者需要创建 20 种对象类型，每种对象又包含 30 个属性，那么继续使用这些备用属性就会变得困难。这时就需要从整体上重新设计数据模型。
 
@@ -1169,16 +1192,19 @@ member: cn=guest,cn=users,dc=mycorp,dc=com
 
 使用 LDIF 创建可移植的架构扩展也很方便。只需在 LDIF 文件中添加或修改所需的 `classSchema` 和 `attributeSchema` 对象，管理员就可以使用 Windows 自带的 `ldifde` 或其他 LDIF 客户端将其导入 Active Directory。
 
-下面的 LDIF 示例会创建一个属性，以及一个包含该属性的辅助类：
+下面的 LDIF 示例会创建一个 Unicode 字符串属性，以及一个包含该属性的辅助类。示例中的 OID 是占位符，导入前必须替换为组织已分配的企业 OID 命名空间下的唯一 OID；不要直接在生产林中使用 `1.2.3.4` 之类的示例编号。对于 Unicode 字符串，`attributeSyntax` 与 `oMSyntax` 应使用匹配的组合 `2.5.5.12` 和 `64`。如果选择 `oMSyntax: 127`，还必须按语法要求提供 `oMObjectClass`。
 
 ~~~
 dn: cn=myCorp-ITUserBuilding,cn=schema,cn=configuration,dc=X
 changetype: add
-attributeID: 1.2.3.4.111.1
-attributeSyntax: 2.5.5.1
-oMSyntax: 127
+attributeID: 1.3.6.1.4.1.<EnterpriseNumber>.<AttributeArc>
+attributeSyntax: 2.5.5.12
+oMSyntax: 64
 isSingleValued: TRUE
 lDAPDisplayName: myCorp-ITUserBuilding
+adminDisplayName: MyCorp IT User Building
+searchFlags: 0
+isMemberOfPartialAttributeSet: FALSE
 objectClass: attributeSchema
 
 dn:
@@ -1192,7 +1218,7 @@ changetype: add
 objectclass: classSchema
 description: Class for MyCorp Employees
 lDAPDisplayName: myCorp-ITUser
-governsID: 1.2.3.4.111.2
+governsID: 1.3.6.1.4.1.<EnterpriseNumber>.<ClassArc>
 objectClassCategory: 3
 subClassOf: top
 mayContain: myCorp-ITUserBuilding
@@ -1204,6 +1230,8 @@ schemaUpdateNow: 1
 -
 ~~~
 
+> **注意**：`schemaIDGUID` 在新增 `attributeSchema` 或 `classSchema` 对象时可由目录服务自动生成；如果同一架构扩展需要部署到多个独立林，并且要在这些林中使用相同的对象类型 ACE，应预先分配并在各林保持一致的 `schemaIDGUID`。`isMemberOfPartialAttributeSet: FALSE` 表示该属性默认不复制到全局编录；只有在确有跨域查询需求时才应将其加入部分属性集。参见 [Microsoft：定义新属性](https://learn.microsoft.com/en-us/windows/win32/ad/defining-a-new-attribute) 和 [Microsoft：属性语法](https://learn.microsoft.com/en-us/windows/win32/ad/syntaxes-for-attributes-in-active-directory-domain-services)。
+
 导入这个示例前，需要将占位符 DN 替换为实际的架构命名上下文（Schema Naming Context，Schema NC）的 DN。可以使用 `ldifde` 的 `-c` 开关和宏扩展功能完成替换：
 
 ~~~
@@ -1214,7 +1242,7 @@ C:\> ldifde -i -f schema-extension.ldf -c "cn=schema,cn=configuration,dc=x" "#sc
 
 此外，在通过 `lDAPDisplayName` 引用新属性之前，还需要刷新架构缓存。否则，系统可能无法根据名称查找到新属性。为此，需要对 RootDSE（空 DN）执行修改操作，并写入 `schemaUpdateNow` 属性。
 
-> **注意**：如果在 `myCorp-ITUser` 类的 `mayContain` 属性中直接使用属性 OID `1.2.3.4.111.1`，而不是使用 `lDAPDisplayName` 值 `myCorp-ITUserBuilding`，就可以跳过创建属性后的架构缓存刷新。因为使用 OID 时，系统不需要通过名称查找属性。
+> **注意**：如果在 `myCorp-ITUser` 类的 `mayContain` 属性中直接使用前面分配给该属性的 OID，而不是使用 `lDAPDisplayName` 值 `myCorp-ITUserBuilding`，就可以跳过创建属性后的架构缓存刷新。因为使用 OID 时，系统不需要通过名称查找属性。
 
 使用 LDIF 实施架构扩展有两个主要优势。首先，LDIF 是人类可读且语法明确的格式，管理员可以审查实际将要执行的操作。如果使用管理员无法查看源代码的程序进行修改，就很难了解其具体变更。其次，LDIF 文件本身也可以作为架构扩展的文档。由于它只是文本文件，架构管理员可以将其归档，以便以后准确查看某个应用程序曾经实施过哪些修改。
 
