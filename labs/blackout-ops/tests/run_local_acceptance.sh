@@ -1,7 +1,8 @@
 #!/bin/sh
 set -eu
 
-ROOT="$(git rev-parse --show-toplevel)"
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+ROOT="$(CDPATH= cd -- "$SCRIPT_DIR/../../.." && pwd)"
 cd "$ROOT"
 
 NETWORK_NAME="blackout-ops-acceptance-$$"
