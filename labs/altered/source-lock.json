@@ -83,7 +83,7 @@
   ],
   "runtime_constraints": {
     "docker_web": "The Docker edition is an ordinary Ubuntu 20.04 container running Nginx, PHP-FPM and MySQL under Supervisor. It exposes only TCP 80 and stops after the Web Flag. It shares the Docker host kernel.",
-    "status": "Docker Web-only image build, MySQL initialization, Nginx/PHP-FPM startup, Healthcheck and the complete declared Web attack path passed GitHub Actions run 51754715404.",
+    "status": "Docker Web-only image build, MySQL initialization, Nginx/PHP-FPM startup, Healthcheck, Web attack path and desktop Chromium G3.5 review passed GitHub Actions run 51760931217.",
     "validation_requirements": [
       "Build the Docker Web image and verify Nginx, PHP-FPM and MySQL start under Supervisor.",
       "Verify login, username enumeration, session-bound PIN reset and X-Forwarded-For rate-limit behavior.",
@@ -100,7 +100,7 @@
     "runtime_and_database_facts": "cross_checked_from_three_writeups",
     "exact_php_laravel_versions_and_full_seed_data": "not_confirmed",
     "implementation": "Docker Web-only edition; no User or Root stage",
-    "e2e": "passed_for_declared_docker_web_scope; GitHub Actions run 51754715404",
+    "e2e": "passed_for_declared_docker_web_scope; GitHub Actions run 51760931217",
     "github_code_search": "exact distinctive-string matches resolve only to writeups; no original Laravel source",
     "screenshot_assets": "public screenshot collection located in DanielCesar7/DanielCesar7",
     "player_profile_content": "eight named UHC bios are documented in public writeups; admin was added for HTB version",
@@ -112,7 +112,7 @@
     "framework_version": "exact Altered framework version unconfirmed; Laravel 8.83.1 is a same-period sibling-machine reference only",
     "application_reconstruction": "initial_laravel_8.83.1_source_committed",
     "docker_build": "passed_on_linux_amd64_github_actions",
-    "ci": "passed; GitHub Actions run 51754715404",
+    "ci": "passed; GitHub Actions run 51760931217",
     "challenge_content": "one Web Flag only; no User or Root stage",
     "reset_pin": "per-session random four-digit PIN implemented; public observation 7409 treated as one observed value",
     "package_source": "The Docker Web image uses live Ubuntu Focal repositories for Nginx/PHP/Supervisor and the Aliyun Trisquel mirror for the exact MySQL 8.0.28-0ubuntu0.20.04.3 amd64 packages. Download, install and package-version assertions passed in CI.",
@@ -120,10 +120,10 @@
     "user_stage": "not implemented; original user.txt is readable by www-data and is not a meaningful privilege boundary",
     "root_stage": "out of scope for this Altered build",
     "web_smoke": "passed: login, username enumeration, session-bound PIN flow and per-IP rate-limit behavior",
-    "mysql_file_io": "passed through the external player-path SQLi: LOAD_FILE retrieved the Web Flag and INTO OUTFILE created a PHP file executed by PHP-FPM",
-    "web_tests": "Docker build, service startup, Healthcheck, smoke tests and complete declared Web attack path passed in GitHub Actions run 51754715404",
-    "ui_fidelity": "Auth pages and dashboard styling were aligned to public HTB Altered screenshots/writeups. The original reset flow uses a single new-password field; the reconstruction no longer adds a confirmation field. Desktop Chromium G3.5 review is pending.",
-    "browser_e2e": "Desktop Chromium G3.5 test added to .github/workflows/altered-web.yml and pending execution."
+    "mysql_file_io": "passed through the external-player path: LOAD_FILE retrieved the Web Flag and INTO OUTFILE created a PHP file executed by PHP-FPM",
+    "web_tests": "Docker build, MySQL initialization, service startup, Healthcheck, shell smoke, external-player Web attack-path E2E and desktop Chromium G3.5 all passed in GitHub Actions run 51760931217.",
+    "ui_fidelity": "passed: desktop Chromium matched the public login/reset/dashboard references; auth screenshots used 580x486 and dashboard screenshots used 704x584. Profile screenshot uses the original scrolled capture position. 55 browser checks passed with zero page errors and zero same-origin HTTP errors.",
+    "browser_e2e": "passed: 55 desktop Chromium checks; login, username enumeration, reset, one-field password update, dashboard rows, AJAX profile updates, logout, no JS errors and no same-origin HTTP errors. Screenshot artifact: altered-desktop-browser-review."
   },
   "application_evidence": {
     "confidence": "Cross-checked across 0xdf (2022), 7Rocky (2022) and Ilias1988 (2026). No original application source was found.",
@@ -656,7 +656,7 @@
       "labs/altered/tests/ui-contract.py"
     ],
     "docker_web": {
-      "status": "web_only_ci_passed",
+      "status": "web_only_ci_and_desktop_browser_review_passed",
       "platform": "linux/amd64",
       "base": "Ubuntu 20.04",
       "services": {
@@ -693,16 +693,16 @@
       "mysql_file_output": "MySQL receives FILE privilege and secure_file_priv is empty. The mysql account is a member of www-data; /srv/altered/public is setgid root:www-data and the long-running mysqld process uses umask 0002 so INTO OUTFILE files are group-readable by PHP-FPM. The Web Flag is root:www-data mode 0440 so both www-data and mysql can read it.",
       "build_command": "docker build -t altered-web:dev labs/altered",
       "run_command": "docker run --rm --memory 1g -p 8080:80 altered-web:dev",
-      "build_status": "verified; Docker image build, service startup, Healthcheck, smoke tests and full declared Web E2E passed in run 51754715404.",
+      "build_status": "verified; Docker image build, startup, Healthcheck, smoke tests and external-player Web E2E passed.",
       "build_tools": [
         "util-linux (runuser permission assertions)",
         "Supervisor (Nginx/PHP-FPM/MySQL process supervision)"
       ],
-      "ui": "Desktop reference alignment implemented: auth heading centering, compact placeholder-only forms, original labels, one-field password change, eight-player table and AJAX profile panel. Chromium review pending.",
-      "browser_test": "labs/altered/tests/browser_acceptance.py and labs/altered/tests/ui-contract.py; added to dedicated workflow, pending run."
+      "ui": "Public screenshot alignment verified in desktop Chromium: centered auth heading, original-size rounded panels, one-field password reset, eight-player dashboard and purple AJAX profile panel.",
+      "browser_test": "passed: 55 checks in GitHub Actions run 51760931217; screenshot artifact altered-desktop-browser-review."
     },
     "ui_fidelity": {
-      "status": "desktop_reference_alignment_implemented_browser_review_pending",
+      "status": "desktop_reference_alignment_and_chromium_review_passed",
       "references": [
         "https://0xdf.gitlab.io/2022/03/30/htb-altered.html",
         "https://7rocky.github.io/en/htb/altered/"
@@ -715,7 +715,8 @@
         "Eight public UHC player rows and purple AJAX profile panel."
       ],
       "browser_review": "labs/altered/tests/browser_acceptance.py",
-      "viewport": "1440x1000 desktop Chromium only; no mobile layout."
+      "viewport": "580x486 auth and 704x584 dashboard, matching public desktop screenshot dimensions; no mobile layout.",
+      "browser_review_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51760931217"
     }
   }
 }
