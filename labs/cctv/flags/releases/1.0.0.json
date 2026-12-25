@@ -1,0 +1,21 @@
+{
+  "lab": "cctv",
+  "version": "1.0.0",
+  "flags": [
+    {
+      "id": "web",
+      "value": "TTP{cctv_web_monitor_notes_8e4d6f2a}",
+      "location": "zm.Event_Data.Data where EventId=999999 (orphan row; no matching Events record)"
+    },
+    {
+      "id": "user",
+      "value": "TTP{cctv_sa_mark_user_39a7b5c1}",
+      "location": "/home/sa_mark/user.txt"
+    },
+    {
+      "id": "root",
+      "value": "TTP{cctv_motion_root_6d2f9a41}",
+      "location": "/root/root.txt"
+    }
+  ]
+}

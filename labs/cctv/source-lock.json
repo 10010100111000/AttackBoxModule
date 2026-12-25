@@ -1,0 +1,680 @@
+{
+  "schema_version": 1,
+  "lab": "cctv",
+  "source_machine": {
+    "platform": "Hack The Box",
+    "name": "CCTV",
+    "creator": "holdthefort",
+    "status": "retired",
+    "release_date": "2026-03-07",
+    "retirement_date": "2026-07-11",
+    "official_url": "https://www.hackthebox.com/machines/CCTV",
+    "primary_research": "https://0xdf.gitlab.io/2026/07/11/htb-cctv.html",
+    "operating_system": "Ubuntu 24.04.4 LTS",
+    "public_entrypoints": [
+      "tcp/22 OpenSSH 9.6p1",
+      "tcp/80 Apache httpd 2.4.58"
+    ],
+    "hostname": "cctv.htb",
+    "local_services": [
+      "127.0.0.1:3306 MySQL",
+      "127.0.0.1:33060 MySQL X Protocol",
+      "127.0.0.1:5000 custom plaintext maintenance protocol",
+      "127.0.0.1:7999 Motion HTTP control interface (unauthenticated)",
+      "127.0.0.1:8554 RTSP camera feed",
+      "127.0.0.1:8765 motionEye web interface",
+      "127.0.0.1:8888 HTTP 404 responder",
+      "127.0.0.1:9081 Motion MJPEG stream",
+      "127.0.0.1:1935 RTMP camera stream"
+    ]
+  },
+  "components": {
+    "apache": {
+      "observed_version": "2.4.58",
+      "source": "Ubuntu 24.04 archive",
+      "exact_package_revision": "not established by public evidence"
+    },
+    "zoneminder": {
+      "version": "1.37.63",
+      "repository": "https://github.com/ZoneMinder/zoneminder",
+      "ref": "1.37.63",
+      "commit": "a24fbe4574b42804167fc9686d7d96d8091c67f0",
+      "license": "GPL-2.0-only",
+      "vulnerable_component": "web/ajax/event.php",
+      "vulnerability": "CVE-2024-51482",
+      "affected_range": ">=1.37.0, <1.37.65",
+      "database": "MySQL 8.x; database zm",
+      "evidence": [
+        "https://github.com/ZoneMinder/zoneminder/security/advisories/GHSA-qm8h-3xvf-m7j3",
+        "https://github.com/ZoneMinder/zoneminder/commit/9e7d31841ed9678a7dd06869037686fc9925e59f"
+      ],
+      "fixed_version": "1.37.65",
+      "vendor_source": "labs/cctv/vendor/sources/zoneminder-1.37.63.tar.gz",
+      "vendor_compiled_rootfs": "labs/cctv/vendor/packages/zoneminder-1.37.63-ubuntu2404-rootfs.tar.gz"
+    },
+    "motioneye": {
+      "version": "0.43.1b4",
+      "repository": "https://github.com/motioneye-project/motioneye",
+      "ref": "0.43.1b4",
+      "commit": "616a5b198f77f97a08f2f2b954dcb1c0428431fb",
+      "license": "GPL-3.0-only",
+      "vulnerability": "CVE-2025-60787",
+      "affected_range": "<0.43.1b5",
+      "fixed_version": "0.43.1b5",
+      "config": {
+        "listen": "127.0.0.1:8765",
+        "motion_control": "127.0.0.1:7999",
+        "admin_config_file": "/etc/motioneye/motion.conf",
+        "admin_config_mode": "0644",
+        "capture_mode": "manual",
+        "still_images": true,
+        "manual_snapshots": true,
+        "image_file_name": "%Y-%m-%d-%H-%M-%S",
+        "stream_port": 9081,
+        "video_streaming": false,
+        "motion_control_port": 7999,
+        "motion_control_localhost": true,
+        "webcontrol_parms": 2,
+        "on_picture_save": "motionEye relayevent.sh hook",
+        "admin_password_storage": "SHA1(password)",
+        "camera_config_mode": "0644"
+      },
+      "evidence": [
+        "https://github.com/advisories/GHSA-j945-qm58-4gjx",
+        "https://github.com/motioneye-project/motioneye/security/advisories/GHSA-g5mq-prx7-c588",
+        "https://github.com/motioneye-project/motioneye/tree/0.43.1b4"
+      ],
+      "additional_security_history": {
+        "GHSA-g5mq-prx7-c588": {
+          "affected_versions": [
+            "0.43.1b1",
+            "0.43.1b2",
+            "0.43.1b3"
+          ],
+          "fixed_version": "0.43.1b4",
+          "note": "A separate add_camera/v4l2 device-path command injection fixed in 0.43.1b4; this does not fix CVE-2025-60787."
+        },
+        "CVE-2026-32315": {
+          "advisory": "GHSA-rhgp-6wq6-9j67",
+          "affected_versions": [
+            "<=0.43.1b4"
+          ],
+          "fixed_version": "0.44.0b1",
+          "note": "motion.conf and camera-*.conf are world-readable (0644), exposing the SHA1 admin password hash and camera settings. This is a post-release disclosure, preserved in this vulnerable-version lab."
+        },
+        "CVE-2026-46488": {
+          "advisory": "GHSA-r3cw-c95m-wfh9",
+          "affected_versions": [
+            "<0.44.0"
+          ],
+          "fixed_version": "0.44.0",
+          "note": "Client-controlled meye_username and meye_password_hash cookies can impersonate a user when the corresponding hash is known. This is a post-release alternate path, not the intended sa_mark password-reuse route."
+        }
+      },
+      "vendor_source": "labs/cctv/vendor/sources/motioneye-0.43.1b4.tar.gz",
+      "vendor_wheelhouse": "labs/cctv/vendor/python-wheels/",
+      "vendor_requirements_lock": "labs/cctv/vendor/python-requirements.lock"
+    },
+    "motion": {
+      "version": "4.7.1",
+      "repository": "https://github.com/Motion-Project/motion",
+      "ref": "release-4.7.1",
+      "commit": "04e4a05d71a534b88158fb2ae29481c83d526c5c",
+      "license": "GPL-2.0-only",
+      "official_ubuntu_artifact": "https://github.com/Motion-Project/motion/releases/download/release-4.7.1/noble_motion_4.7.1-1_amd64.deb",
+      "official_ubuntu_artifact_sha256": "c99cdf5ff06361092187e3ad7868ef0240d80a8e0638a89f9e3a0581566034cd",
+      "control_interface": "127.0.0.1:7999",
+      "control_interface_authentication": "none",
+      "vendor_source": "labs/cctv/vendor/sources/motion-release-4.7.1.tar.gz",
+      "vendor_package": "labs/cctv/vendor/packages/motion_4.7.1-1_amd64.deb"
+    },
+    "openssh": {
+      "observed_version": "9.6p1 Ubuntu 3ubuntu13.14",
+      "exact_package_revision": "not established by public evidence"
+    },
+    "mysql": {
+      "observed_version": "MySQL 8.x",
+      "exact_package_revision": "not established by public evidence"
+    },
+    "mediamtx": {
+      "version": "1.12.3",
+      "repository": "https://github.com/bluenviron/mediamtx",
+      "ref": "v1.12.3",
+      "license": "MIT",
+      "role": "TTP-only deterministic local RTSP/RTMP camera-stream source; not claimed as an original CCTV component",
+      "official_artifact": "https://github.com/bluenviron/mediamtx/releases/download/v1.12.3/mediamtx_v1.12.3_linux_amd64.tar.gz",
+      "integrity": "Verified against the matching official .sha256sum release asset during image build",
+      "vendor_source": "labs/cctv/vendor/sources/mediamtx-v1.12.3.tar.gz",
+      "vendor_package": "labs/cctv/vendor/packages/mediamtx_v1.12.3_linux_amd64.tar.gz",
+      "vendor_checksum": "labs/cctv/vendor/packages/mediamtx_v1.12.3_linux_amd64.tar.gz.sha256sum"
+    }
+  },
+  "original_attack_path": [
+    "SecureVision public website and Staff Login link to /zm/",
+    "ZoneMinder default admin login admin:admin",
+    "Authenticated boolean-based SQL injection in event removetag tid parameter (CVE-2024-51482)",
+    "Dump zm.Users and recover mark's bcrypt password hash; crack it to opensesame",
+    "SSH as mark",
+    "Read /opt/video/backups/server.log to discover the periodic sa_mark maintenance activity",
+    "Use tcpdump with cap_net_raw to capture the cleartext custom management protocol on TCP/5000",
+    "Recover sa_mark's password X1l9fx1ZjS7RZb from the authentication exchange and obtain the sa_mark account",
+    "Read the SecureVision Staff Announcement PDF in /home/sa_mark",
+    "SSH local forwarding to motionEye on 127.0.0.1:8765",
+    "Authenticate to motionEye as admin using sa_mark's password (password reuse)",
+    "Bypass browser-only configuration validation and inject through image_file_name (CVE-2025-60787)",
+    "MotionEye and the Motion daemon both run as root, so the injected command executes as root"
+  ],
+  "preserved_unintended_paths": [
+    "The unauthenticated Motion web-control interface on 127.0.0.1:7999 exposes advanced configuration parameters (webcontrol_parms=2). The mark account can set picture_output=on, a command-substitution picture_filename and emulate_motion=on; the on_picture_save hook expands the filename through a shell while Motion runs as root.",
+    "The intended motionEye route is password reuse: mark captures sa_mark's plaintext maintenance password, then uses it with the default admin username. The SHA1 of that password is the admin API signing key.",
+    "Post-release alternate motionEye paths are also present in the pinned vulnerable version: CVE-2026-32315 exposes the SHA1 admin password hash through mode-0644 motion.conf/camera-*.conf files, and CVE-2026-46488 permits client-controlled password-hash cookies to impersonate admin. These must be documented separately from the intended password-reuse route."
+  ],
+  "original_network_topology": {
+    "host_is_vm": true,
+    "docker_bridge": "172.25.0.0/16",
+    "internal_protocol_peer": "172.25.0.10",
+    "host_protocol_listener": "tcp/5000",
+    "captured_interface_family": [
+      "docker bridge",
+      "veth",
+      "eth0",
+      "lo"
+    ],
+    "protocol": "custom plaintext authentication plus status and disk-info commands",
+    "evidence": "0xdf CCTV writeup, sections Shell as sa_mark / Capture"
+  },
+  "ttp_reconstruction": {
+    "target_runtime": "single Linux target container per Lab",
+    "public_ports": [
+      22,
+      80
+    ],
+    "single_container_adaptation": "User-approved: keep one target container. Separate video-owned client and server processes exchange live TCP over loopback; mark captures that traffic with tcpdump. Do not add a second container, sidecar, bridge peer or pre-generated PCAP.",
+    "known_topology_difference": "User-approved TTP adaptation: the original Docker Bridge peer and 172.25.0.10 address are not reproduced. The client and server remain separate processes in one network namespace and exchange real TCP over loopback. This retains packet capture and plaintext credential discovery without requiring a second container.",
+    "no_container_escape": true,
+    "flags": "Use new TTP-owned values. The Web Flag is stored in an orphaned ZoneMinder Event_Data row with no matching Events row; it is not visible in the normal event list and is intended to be extracted through the vulnerable removetag SQL injection. User and Root Flags are installed at /home/sa_mark/user.txt and /root/root.txt.",
+    "internal_protocol": {
+      "status": "behavioral_reconstruction",
+      "endpoint": "127.0.0.1:5000/tcp",
+      "authentication": "plaintext AUTH line carrying sa_mark credentials, followed by a maintenance command",
+      "client_identity": "video system account; process environment is not readable by mark",
+      "log_path": "/opt/video/backups/server.log",
+      "capture_interface": "lo",
+      "fidelity_note": "Preserves the observable plaintext credential disclosure and tcpdump learning objective. The line framing and maintenance service implementation are a TTP reconstruction, not a claim of byte-identical original internal service source."
+    },
+    "motioneye_execution": {
+      "motioneye_server": "root",
+      "motion_user_uid": 0,
+      "motion_group_gid": 0,
+      "reason": "The original vulnerable MotionEye/Motion worker executes with root privileges inside the target environment; retain that boundary within the isolated TTP container."
+    },
+    "flag_locations": {
+      "web": "ZoneMinder zm.Event_Data.Data where EventId=999999, MonitorId=1, FrameId=1; orphan row with no matching Events record.",
+      "user": "/home/sa_mark/user.txt",
+      "root": "/root/root.txt"
+    },
+    "flag_permissions": {
+      "user": {
+        "path": "/home/sa_mark/user.txt",
+        "owner": "sa_mark:sa_mark",
+        "mode": "0600"
+      },
+      "root": {
+        "path": "/root/root.txt",
+        "owner": "root:root",
+        "mode": "0400"
+      }
+    },
+    "seeded_monitoring_data": {
+      "visible_events": [
+        "Front Entrance Motion Review",
+        "Reception Activity"
+      ],
+      "tag": "Migration Review",
+      "event_tag_rows": 2,
+      "purpose": "Two visible tagged events keep the original removetag UI path functional. A separate archived maintenance event provides realistic context. The Web Flag is held in an orphan Event_Data row without a matching Events record so it is not exposed through normal event pages or the EventData API.",
+      "web_flag_event_id": 999999,
+      "web_flag_orphan_event_id": 999999
+    },
+    "seeded_accounts": {
+      "admin": {
+        "username": "admin",
+        "password": "admin",
+        "bcrypt": "$2y$10$t5z8uIT.n9uCdHCNidcLf.39T1Ui9nrlCkdXrzJMnJgkTiAvRUM6m",
+        "source": "public HTB CCTV database dump"
+      },
+      "mark": {
+        "username": "mark",
+        "password": "password1",
+        "bcrypt": "$2y$10$p2Jdv7dSPbPertKqT.yLN.UR3TiRvvVj4I6moa9AFUyFenRr3/0cG",
+        "source": "TTP teaching adaptation: password1 is selected from the pinned SecLists RockYou-10 list; the original HTB CCTV password was opensesame.",
+        "original_password": "opensesame"
+      },
+      "superadmin": {
+        "username": "superadmin",
+        "password": null,
+        "bcrypt": "$2y$10$cmytVWFRnt1XfqsItsJRVe/ApxWxcIFQcURnm5N.rhlULwM0jrtbm",
+        "source": "public HTB CCTV database dump",
+        "password_status": "Not required or recovered for the intended attack path."
+      }
+    },
+    "host_mapping": {
+      "original": "cctv.htb",
+      "ttp": "cctv.ttp",
+      "required": true,
+      "challenge_instruction": "Map the target IP to cctv.ttp in the player's hosts file."
+    },
+    "reproducibility_gaps": [
+      "Ubuntu APT package revisions are not frozen to a repository snapshot. The Ubuntu base image digest and all CCTV application source/artifact versions are pinned."
+    ],
+    "flag_contract": {
+      "web": {
+        "database": "zm",
+        "table": "Event_Data",
+        "column": "Data",
+        "selector": "EventId=999999, MonitorId=1, FrameId=1 (orphan row; no matching Events record)",
+        "visibility": "No event detail page references this row; all seeded users have APIEnabled=0 to prevent the EventData API from exposing it."
+      },
+      "user": {
+        "path": "/home/sa_mark/user.txt",
+        "owner": "sa_mark:sa_mark",
+        "mode": "0600"
+      },
+      "root": {
+        "path": "/root/root.txt",
+        "owner": "root:root",
+        "mode": "0400"
+      }
+    },
+    "account_ids": {
+      "mark": {
+        "uid": 2000,
+        "gid": 2000
+      },
+      "sa_mark": {
+        "uid": 2001,
+        "gid": 2001
+      },
+      "video": {
+        "uid": 2005,
+        "gid": 2005
+      }
+    },
+    "account_ids_note": "TTP runtime-specific IDs. The ZoneMinder/Motion dependency image already occupies GID 1000, so the recreated users use fixed, non-conflicting IDs; names and file permission boundaries are preserved.",
+    "zone_minder_api_access": {
+      "global": "ZM_OPT_USE_API remains at its upstream default",
+      "per_user": {
+        "admin": 0,
+        "mark": 0,
+        "superadmin": 0
+      },
+      "reason": "The EventData API lists rows independently of the classic event page; per-user API access is disabled so the hidden orphan record remains a SQLi-only discovery."
+    },
+    "database_connection": {
+      "transport": "Unix socket",
+      "host": "localhost",
+      "socket": "/var/run/mysqld/mysqld.sock",
+      "database": "zm",
+      "user": "zmuser",
+      "reason": "Keep ZoneMinder's original localhost socket behavior. www-data is added to the mysql group so the daemon can access the MySQL socket without switching the Perl DBI client to TCP/caching_sha2 authentication.",
+      "socket_permissions": {
+        "directory": "mysql:mysql 0770",
+        "socket": "mysql:mysql 0660",
+        "consumer": "www-data via supplementary mysql group"
+      }
+    },
+    "motioneye_auth_paths": {
+      "intended": {
+        "route": "mark captures sa_mark's plaintext maintenance password from live loopback traffic, then reuses it with the default motionEye admin username to exercise CVE-2025-60787.",
+        "admin_password_storage": "SHA1(password)",
+        "sha1_of_sa_mark_password": "989c5a8ee87a0e9521ec81a79187d162109282f0",
+        "test": "CI extracts mark's bcrypt hash through the authenticated ZoneMinder boolean SQLi oracle, cracks it with the pinned SecLists RockYou-10 wordlist using John, and uses the recovered password for the real SSH mark session. It then captures the live loopback AUTH exchange with tcpdump as mark, recovers the sa_mark password from the packet payload, authenticates as sa_mark and reads the User Flag, and checks that SSH local forwarding reaches the loopback-only motionEye UI. The captured password is passed to the motionEye CVE test, which derives the SHA1 API signing key from it. Root command execution is verified by a root-owned marker."
+      },
+      "post_release_alternates": {
+        "world_readable_config": {
+          "vulnerability": "CVE-2026-32315",
+          "advisory": "GHSA-rhgp-6wq6-9j67",
+          "behavior": "mark can read /etc/motioneye/motion.conf and camera-*.conf because they are mode 0644, exposing the admin SHA1 password hash",
+          "fixed_version": "0.44.0b1"
+        },
+        "password_hash_cookie_authentication": {
+          "vulnerability": "CVE-2026-46488",
+          "advisory": "GHSA-r3cw-c95m-wfh9",
+          "behavior": "motionEye trusts client-controlled meye_username and meye_password_hash cookies; a locally recovered admin hash can be used to impersonate admin without recovering plaintext",
+          "fixed_version": "0.44.0",
+          "note": "Disclosed after the original HTB CCTV release; document as an alternate path, not as the intended password-reuse step."
+        }
+      }
+    },
+    "seeded_accounts_note": "The original public HTB CCTV Users dump has mark's password opensesame. TTP keeps the original admin and superadmin hashes but deliberately changes mark's training password to password1, a RockYou-10 entry at position 27, so the password-cracking step remains quick and reproducible in the single-container Lab. The TTP mark bcrypt hash is generated for password1 and must be recovered through the ZoneMinder SQLi oracle before offline cracking.",
+    "motion_camera_runtime": {
+      "camera_framerate": 5,
+      "rtsp_publisher_framerate": 5,
+      "stream_port": 9081,
+      "reason": "The RTSP publisher is active and MotionEye can decode a frame after the publisher registers the path. The earlier 404 was a startup race. The HTTP stream is multipart/x-mixed-replace, so validation must use FFmpeg's mpjpeg demuxer rather than raw mjpeg.",
+      "readiness_gate": {
+        "supervisor_command": "/usr/local/sbin/cctv-motioneye-runner",
+        "behavior": "Wait up to 45 seconds for ffprobe to see a video track on rtsp://127.0.0.1:8554/cctv, then allow up to 15 seconds for FFmpeg to decode one real frame. Docker health uses FFmpeg's mpjpeg demuxer to decode one frame from the Motion HTTP multipart/x-mixed-replace stream at http://127.0.0.1:9081/ within 8 seconds.",
+        "evidence_from_failed_ci": "The first MotionEye start raced MediaMTX: DESCRIBE returned 404 before the publisher registered path cctv. Supervisor restarted MotionEye; the next attempt decoded a frame and MotionEye started. Motion HTTP returned 200 with Content-Type multipart/x-mixed-replace; boundary=BoundaryString and transferred 575366 bytes in five seconds. The old health check forced FFmpeg's raw mjpeg demuxer, which does not parse the HTTP multipart wrapper. A separate ffprobe command against the live stream took approximately 5.7 seconds in the diagnostic log, so the path-discovery probe now has a 10-second cap rather than 3 seconds. The MotionEye process did start on the second supervisor attempt, but the container health probe then failed because it forced raw mjpeg on an HTTP multipart/x-mixed-replace stream. The health and smoke checks now use mpjpeg.",
+        "rationale": "Wait up to 45 seconds for the publisher path, allowing 10 seconds for ffprobe to identify the video track, then perform a separate 15-second real-frame decode. Use FFmpeg's mpjpeg demuxer for the HTTP multipart stream.",
+        "expected_first_frame_seconds": 60
+      },
+      "rtsp_publisher": {
+        "transport": "tcp",
+        "frame_rate": 5,
+        "gop_frames": 10,
+        "keyframe_interval_seconds": 2,
+        "encoder": "libx264",
+        "rationale": "The previous 5 fps publisher used libx264's default 250-frame maximum GOP. At 5 fps that can leave up to 50 seconds between IDR frames. A late-joining RTSP client could read H.264 stream metadata but receive no decodable video frame within the 15-second smoke timeout. The publisher now emits an IDR every 10 frames (2 seconds) and uses TCP."
+      },
+      "http_stream_validation": {
+        "endpoint": "http://127.0.0.1:9081/",
+        "response_content_type": "multipart/x-mixed-replace; boundary=BoundaryString",
+        "ffmpeg_demuxer": "mpjpeg",
+        "healthcheck_timeout_seconds": 8,
+        "smoke_timeout_seconds": 15,
+        "rationale": "Motion returns a multipart MJPEG HTTP stream, not a raw concatenated MJPEG byte stream. FFmpeg's mpjpeg demuxer is required to parse the multipart boundary and decode a frame.",
+        "ci_observation": "The failed health run returned HTTP 200 and transferred 575366 bytes in five seconds; the prior health check forced the raw mjpeg demuxer."
+      }
+    },
+    "securevision_site": {
+      "template_source": {
+        "repository": "10010100111000/AttackBoxModule",
+        "source_commit": "9c799459e968d62b9d3b35331e0000fee6b4e60d",
+        "source_page": "labs/cctv/site/index.html",
+        "source_stylesheet": "labs/cctv/site/styles.css",
+        "import_method": "First-party HTML and CSS are committed in the same repository and copied directly into the image.",
+        "external_assets": [],
+        "license": "First-party project content"
+      },
+      "identity": {
+        "name": "SecureVision CCTV & Security Solutions",
+        "hostname": "cctv.ttp",
+        "email": "info@cctv.ttp",
+        "phone": "+1 (555) 555-4567",
+        "address": "603 Honey Pot Lane, Suite 125, Metropolis"
+      },
+      "navigation": {
+        "home": "/",
+        "services": "#services",
+        "about": "#about",
+        "contact": "#contact",
+        "staff_login": "/zm/"
+      },
+      "theme": {
+        "implementation": "First-party desktop-oriented CSS with an inline SVG camera illustration; no mobile breakpoint rules.",
+        "external_javascript": false,
+        "external_fonts": false,
+        "external_images": false,
+        "accent_color": "#D5A64A",
+        "responsive_layout": false,
+        "target": "Desktop browser"
+      },
+      "verification": {
+        "static_source_contract": "labs/cctv/tests/content_contract.py",
+        "runtime_asset_checks": "labs/cctv/tests/smoke.sh",
+        "browser_visual_review": "pending",
+        "player_attack_chain_e2e": "Partial CI coverage: Web SQLi Flag extraction, mark SSH access, live maintenance PCAP capture, sa_mark SSH access and User Flag read, SSH forwarding to motionEye, and root command execution are verified. Bcrypt cracking from SQLi and Root Flag extraction through the exploit are not yet covered."
+      },
+      "acceptance_scope": "Functional challenge entry only: serve the local landing page, load its local stylesheet, and route Staff Login to /zm/. The page is desktop-oriented; mobile-responsive layout and product-style visual review are not part of lab acceptance."
+    },
+    "player_attack_chain_validation": {
+      "status": "partial",
+      "covered": [
+        "SecureVision public website and ZoneMinder entry point",
+        "CVE-2024-51482 time-based and boolean SQL injection",
+        "Extraction of the orphan Event_Data Web Flag",
+        "SSH password authentication as mark and account permission boundaries",
+        "Read the periodic maintenance log as mark",
+        "Capture the live loopback TCP/5000 AUTH exchange with tcpdump as mark",
+        "Recover the sa_mark password from captured packets",
+        "SSH password authentication as sa_mark and read the User Flag",
+        "SSH local forwarding to the loopback-only motionEye UI",
+        "CVE-2025-60787 command execution as root via captured-password reuse",
+        "Unauthenticated Motion 4.7.1 alternate root execution path"
+      ],
+      "not_yet_covered": [
+        "Run the current candidate CI to verify the SQLi-extracted mark bcrypt hash is cracked by the pinned RockYou-10 wordlist and the recovered password is used for SSH.",
+        "Read and compare the actual Root Flag through the exploit path; current CVE tests prove root execution with a root-owned marker"
+      ],
+      "note": "The current smoke run proves individual vulnerable mechanisms and the SSH/PCAP/user-flag path. It is not yet the complete end-to-end Web-to-Root player attack chain."
+    },
+    "password_cracking": {
+      "target_account": "mark",
+      "target_password": "password1",
+      "original_reference_password": "opensesame",
+      "algorithm": "bcrypt cost 10",
+      "method": "Authenticated CVE-2024-51482 boolean SQLi extracts the complete Users.Password value; John the Ripper cracks it offline.",
+      "wordlist": {
+        "repository": "danielmiessler/SecLists",
+        "commit": "d3d6b5508b08e469e2e59560e6251b9f0fbf10f3",
+        "path": "Passwords/Leaked-Databases/rockyou-10.txt",
+        "github_blob_sha": "79a8807610e466ed881525da09e403e0fead5194",
+        "sha256": "2d001167e20f3a8c27c8eada9dc606b50c15eb3a5dfc3822d41da2234c058956",
+        "entries": 92,
+        "target_password_position": 27,
+        "file": "labs/cctv/vendor/test-data/rockyou-10.txt",
+        "license": "MIT (SecLists)",
+        "license_file": "labs/cctv/vendor/licenses/seclists-LICENSE"
+      },
+      "image_inclusion": "Committed in the repository for CI use; not included in the target image."
+    },
+    "network_topology_adaptation": {
+      "status": "accepted_by_user",
+      "target_runtime": "one Linux target container and one network namespace",
+      "original_topology": "The reference machine used a Docker Bridge peer at 172.25.0.10 and a separate host-side account.",
+      "ttp_topology": "The learner account, maintenance client and maintenance server run inside the same target container. The client and server are separate restricted processes and exchange real plaintext TCP over loopback.",
+      "capture_interface": "loopback",
+      "preserved_learning_objectives": [
+        "service enumeration",
+        "TCP packet filtering",
+        "live tcpdump capture",
+        "plaintext protocol analysis",
+        "credential reuse across Linux accounts"
+      ],
+      "not_reproduced": [
+        "separate Docker Bridge peer address",
+        "veth and bridge interface discovery"
+      ],
+      "fidelity_statement": "This is an explicit single-container platform adaptation. It preserves real process separation, real TCP packets and the packet-capture learning objective; it is not represented as a byte-for-byte reproduction of the original bridge topology."
+    }
+  },
+  "unresolved_before_g35": [],
+  "g35_review": {
+    "status": "PASS",
+    "reviewed_at": "2026-12-25",
+    "e2e_authorized": true,
+    "reference_sources": [
+      "https://www.hackthebox.com/machines/CCTV",
+      "https://0xdf.gitlab.io/2026/07/11/htb-cctv.html",
+      "https://github.com/ZoneMinder/zoneminder/security/advisories/GHSA-qm8h-3xvf-m7j3",
+      "https://github.com/advisories/GHSA-j945-qm58-4gjx",
+      "https://github.com/motioneye-project/motioneye/tree/0.43.1b4",
+      "https://github.com/bluenviron/mediamtx/tree/v1.12.3",
+      "https://github.com/ZoneMinder/zoneminder/blob/1.37.63/web/ajax/event.php",
+      "https://github.com/ZoneMinder/zoneminder/blob/1.37.63/web/includes/functions.php",
+      "https://github.com/ZoneMinder/zoneminder/blob/1.37.63/web/includes/database.php",
+      "https://github.com/ZoneMinder/zoneminder/blob/1.37.63/db/zm_create.sql.in",
+      "https://github.com/prabhatverma47/motionEye-RCE-through-config-parameter",
+      "https://github.com/motioneye-project/motioneye/blob/0.43.1b4/motioneye/config.py",
+      "https://github.com/motioneye-project/motioneye/blob/0.43.1b4/motioneye/meyectl.py",
+      "https://github.com/motioneye-project/motioneye/blob/0.43.1b4/motioneye/scripts/relayevent.sh",
+      "https://github.com/BridgerAlderson/CVE-2024-51482",
+      "https://github.com/c0gnit00/hackthebox-writeups/blob/88fc5b0639487c057630c85977b9ade8647c3d41/_posts/2026-07-11-cctv.md"
+    ],
+    "verified_mappings": [
+      {
+        "area": "identity and initial services",
+        "original_evidence": "The original is HTB CCTV by holdthefort, Ubuntu 24.04.4, with SSH 22 and HTTP 80; Nmap reports OpenSSH 9.6p1 Ubuntu 3ubuntu13.14 and Apache 2.4.58.",
+        "implementation": "labs/cctv/Dockerfile, labs/cctv/config/securevision.conf, labs/cctv/config/sshd_config, labs/cctv/source-lock.json",
+        "verification": "Current build image version and listener checks; previous successful normal-service smoke.",
+        "result": "PARTIAL: OS and service versions are represented; exact Ubuntu package revisions are not pinned."
+      },
+      {
+        "area": "website and ZoneMinder entry",
+        "original_evidence": "The original website is a minimal CCTV business page with Staff Login linking to /zm/; ZoneMinder 1.37.63 accepts admin:admin.",
+        "implementation": "labs/cctv/site/index.html, labs/cctv/site/styles.css, labs/cctv/config/securevision.conf and the ZoneMinder 1.37.63 vendor rootfs",
+        "verification": "The normal-service smoke verifies the first-party landing page is served, its local stylesheet loads, and Staff Login reaches the real /zm/ ZoneMinder route.",
+        "result": "FUNCTIONAL_ENTRY_VERIFIED: only the challenge entry path and required service behavior are in scope; product-style visual and mobile-layout review are not acceptance criteria."
+      },
+      {
+        "area": "ZoneMinder SQL injection",
+        "original_evidence": "CVE-2024-51482 affects event.php removetag tid in ZoneMinder versions through 1.37.64; original machine runs 1.37.63.",
+        "implementation": "ZoneMinder source commit a24fbe4574b42804167fc9686d7d96d8091c67f0; labs/cctv/tests/zoneminder-sqli-smoke.py",
+        "verification": "Upstream ZoneMinder 1.37.63 source confirms removetag interpolates tid into the Events_Tags query, while the query result is consumed by dbNumRows() and only a row count affects the response. Public CCTV reproductions confirm this is a time-based blind SQLi: response/UNION inference is unreliable and both boolean branches can surface as HTTP 500. The player now uses conditional SLEEP with IF(condition, SLEEP(1.5)+1, 1), keeping the SELECT truthy for both outcomes so the row-count path does not delete the seeded Tag; the parameterized DELETE uses EventId=999999 to avoid altering seeded Event_Tags rows. Runtime extraction and exact Web Flag/hash comparisons passed in #181.",
+        "result": "RUNTIME_PASS: source-faithful conditional-SLEEP blind SQLi recovered the exact Web Flag and mark bcrypt hash from the clean image in #181."
+      },
+      {
+        "area": "mark password cracking",
+        "original_evidence": "The original hash is bcrypt and the original password is opensesame, recovered using the full RockYou wordlist.",
+        "implementation": "TTP changes mark's password to password1, uses the matching bcrypt hash in labs/cctv/scripts/seed-zone-minder.sql, and pins SecLists rockyou-10.txt in source-lock.json.",
+        "verification": "SQLi extracts the stored hash; CI runs John against the pinned list and uses the recovered value for SSH.",
+        "result": "RUNTIME_PASS: John with the pinned RockYou-10 wordlist recovered mark's SSH password from the extracted bcrypt hash; mark SSH login passed in #181."
+      },
+      {
+        "area": "maintenance protocol and packet capture",
+        "original_evidence": "The original mark shell can capture cleartext TCP/5000 traffic between the host and Docker peer 172.25.0.10; tcpdump has cap_net_raw.",
+        "implementation": "labs/cctv/scripts/protocol_client.py, labs/cctv/scripts/protocol_server.py, labs/cctv/config/supervisord.conf; client and server are separate video-owned processes on loopback.",
+        "verification": "The player logs in as mark using the SQLi-recovered and RockYou-cracked password, reads the maintenance log, captures the live loopback TCP/5000 exchange with mark's tcpdump capability, extracts the sa_mark password, uses it to read the User Flag, and securely passes that recovered credential to the following SSH permission check. The workflow no longer uses a hard-coded sa_mark password for this check. Real capture, user authentication and Flag comparison passed in #181.",
+        "result": "RUNTIME_PASS: mark captured the live loopback TCP/5000 AUTH exchange and used the recovered sa_mark credential to obtain the exact User Flag; later SSH permissions check passed in #181."
+      },
+      {
+        "area": "motionEye intended route",
+        "original_evidence": "The original exposes motionEye 0.43.1b4 on 127.0.0.1:8765 and uses SSH local forwarding; admin password reuse is based on sa_mark's captured password.",
+        "implementation": "labs/cctv/config/motioneye.conf, labs/cctv/scripts/seed-motioneye.py, labs/cctv/tests/motioneye-cve-smoke.py",
+        "verification": "Upstream motionEye 0.43.1b4 source review confirms BaseHandler.auth validates the admin _username/_signature pair with utils.compute_signature; ConfigHandler accepts /config/0/set/ as a multi-camera update envelope, writes the camera config and restarts Motion; motionctl.start launches Motion with the updated configuration; and config.motion_camera_ui_to_dict maps image_file_name to picture_filename and snapshot_filename. The same converter constructs on_picture_save as the relayevent.sh picture_save hook with Motion's %f filename substitution. The public CVE reproduction uses interval-snapshots with a 10-second interval. The player test now uses that mode, appends the Motion timestamp format, waits for the scheduled snapshot, and no longer calls the manual Snapshot API. The scheduled snapshot/SSH-forwarded player path passed in #181.",
+        "result": "RUNTIME_PASS: SSH-forwarded motionEye signed config update, 10-second interval snapshot and Root Flag proof completed successfully in #181."
+      },
+      {
+        "area": "intended Root exploitation",
+        "original_evidence": "CVE-2025-60787 abuses image_file_name after bypassing browser-side validation; MotionEye and Motion run as root, allowing a root shell and root.txt read.",
+        "implementation": "MotionEye 0.43.1b4, Motion 4.7.1, labs/cctv/tests/motioneye-cve-smoke.py",
+        "verification": "CVE-2025-60787 abuses image_file_name after bypassing browser-side validation. The player submits the vulnerable filename through the signed config API, uses the public 10-second interval-snapshot trigger, and verifies a root-owned proof file with mode 0644 before reading it over mark SSH and comparing the exact value with the Root Flag Manifest. Exact Root Flag and UID 0 proof checks passed in #181.",
+        "result": "RUNTIME_PASS: motionEye CVE-2025-60787 returned the exact Root Flag matching the Manifest in #181."
+      },
+      {
+        "area": "unintended Motion control route",
+        "original_evidence": "0xdf documents unauthenticated Motion 4.7.1 control-interface command injection as a Beyond Root path, separate from the intended CVE-2025-60787 chain.",
+        "implementation": "Motion 4.7.1 on 127.0.0.1:7999; labs/cctv/tests/motion-control-root-smoke.py",
+        "verification": "The external player-side test uses mark SSH to access the loopback Motion 4.7.1 control API, triggers a root-owned proof marker via picture_filename and emulate_motion, checks UID 0, then restores Motion settings. CI #51805059252 completed the separate alternate Root step successfully.",
+        "result": "RUNTIME_PASS: separate Motion 4.7.1 alternate Root player-side test passed in CI #51805059252."
+      }
+    ],
+    "accepted_differences": [
+      "One target container is retained. The original Docker Bridge peer 172.25.0.10 and veth discovery are not reproduced; the separate maintenance client/server processes use live loopback TCP. User explicitly accepted this adaptation.",
+      "The original mark password opensesame is replaced with password1 from the pinned RockYou-10 list to make offline cracking short and deterministic; original value remains recorded separately.",
+      "New TTP-owned Web, User and Root Flags are used; the orphan Event_Data Web Flag is a TTP teaching extension, not an original HTB flag.",
+      "The original CCTV landing page is recreated as first-party SecureVision HTML/CSS in the repository; no unlicensed third-party website template is redistributed.",
+      "MediaMTX and a deterministic synthetic camera feed are TTP-only components used to provide reproducible RTSP/RTMP/MJPEG video without physical camera hardware.",
+      "Original proc hidepid=invisible is not reproduced because the target runtime does not grant CAP_SYS_ADMIN; process-environment access remains separately permission-checked."
+    ],
+    "blockers": [],
+    "gate_note": "G3.5 PASS. End-to-end acceptance #181 (commit c9ebbce43f4d, 2026-12-25) completed the clean-image build, startup/health, Web SQLi extraction, John/SSH mark, live tcpdump/SSH sa_mark/User Flag, SSH-forwarded motionEye/Root Flag, account permission boundaries and CI cleanup. The exact Web, User and Root Flag values matched their manifests. Image registry publication remains pending; the separate optional Motion-control alternate path also passed in #51805059252; repeated-run stability is not claimed.",
+    "build_validation": {
+      "workflow": "CCTV build and normal-service smoke",
+      "run_number": 181,
+      "run_id": 51762430269,
+      "commit": "c9ebbce43f4d93fb960c5040cbe93d6cadfadf75",
+      "result": "PASS",
+      "checks": {
+        "source_and_flag_contracts": "PASS",
+        "repository_lab_catalog": "PASS",
+        "docker_build": "PASS",
+        "image_size_bytes": 1408038592,
+        "image_size_budget_bytes": 1700000000,
+        "isolated_container_start": "PASS",
+        "container_healthcheck": "PASS",
+        "complete_player_chain": "PASS",
+        "ssh_permissions": "PASS",
+        "cleanup": "PASS"
+      },
+      "player_attack_chain_e2e": "PASS",
+      "latest_workflow_run_id": 51805059252,
+      "latest_workflow_commit": "891466bda2ee67791f776bb1567ab3b0234e7b7b",
+      "latest_workflow_result": "PASS",
+      "alternate_motion_control_root": "PASS (#51805059252)"
+    },
+    "player_side_checks": {
+      "orphan_web_flag_visibility": {
+        "test": "labs/cctv/tests/zoneminder-sqli-smoke.py",
+        "normal_events_page": "GET /zm/index.php?view=events",
+        "events_api": "GET /zm/api/events.json?sort=Id&direction=desc&limit=100",
+        "expected": "The orphan Event_Data Web Flag and EventId 999999 are absent from both responses. The Events API must be a valid endpoint: HTTP 200 with data that excludes the orphan row, or HTTP 401/403 because API access is disabled or unauthorized. HTTP 404 is a test failure, not proof of invisibility.",
+        "runtime_status": "PASS (#181)"
+      },
+      "motioneye_root_flag_retrieval": {
+        "test": "labs/cctv/tests/motioneye-cve-smoke.py",
+        "proof": "The external motionEye API exploit writes /root/root.txt to a proof file via the vulnerable image_file_name path, explicitly chmods the file to 0644, and the runner verifies UID 0 and mode 0644 before reading it over mark SSH and comparing the exact value with the Root Flag Manifest.",
+        "implementation_status": "RUNTIME PASS (#181): exact Root Flag comparison via authenticated, SSH-forwarded motionEye interval snapshot; proof is created by UID 0 and verified by the player.",
+        "runtime_status": "PASS (#181)"
+      },
+      "sql_injection_web_flag_extraction": {
+        "test": "labs/cctv/tests/zoneminder-sqli-smoke.py",
+        "oracle": "Authenticated time-based blind SQLi. Each condition is wrapped in IF(condition, SLEEP(1.5)+1, 1), so both outcomes remain truthy and dbNumRows() does not enter the Tag deletion branch. The prepared DELETE is given EventId=999999 so it does not remove seeded Event_Tags associations.",
+        "method": "Calibrate a median baseline, test true/false timing conditions, then binary-search LENGTH(expression) and ASCII(SUBSTRING(expression, position, 1)) using conditional SLEEP.",
+        "expected": "The reconstructed value exactly matches the Web Flag in labs/cctv/flags/releases/1.0.0.json and is printed as WEB_FLAG=...",
+        "implementation_status": "RUNTIME PASS (#181): non-destructive conditional-SLEEP SQLi extracted Web Flag and mark bcrypt exactly; normal Events UI and API did not disclose the orphan Flag.",
+        "runtime_status": "PASS (#181)"
+      },
+      "live_credential_chain": {
+        "test": "labs/cctv/tests/smoke.sh",
+        "sequence": [
+          "SQLi recovers mark's bcrypt hash",
+          "John cracks it with the committed RockYou-10 wordlist",
+          "SSH authenticates as mark using the recovered password",
+          "mark reads the maintenance log and captures the live TCP/5000 AUTH exchange",
+          "captured sa_mark password retrieves the User Flag",
+          "the workflow's follow-up SSH check reuses the captured password; no hard-coded CI credential is accepted"
+        ],
+        "credential_handoff": "/tmp/cctv-captured-password, mode 0600, removed by the workflow's always-run cleanup.",
+        "runtime_status": "PASS (#181)",
+        "implementation_status": "RUNTIME PASS (#181): offline John hash recovery, mark SSH, tcpdump capture of the real TCP/5000 exchange, sa_mark SSH and exact User Flag were all verified."
+      }
+    },
+    "pending_runtime_validation": []
+  },
+  "vendor_bundle": {
+    "manifest": "labs/cctv/vendor/manifest.json",
+    "checksums": "labs/cctv/vendor/SHA256SUMS",
+    "build_base": "ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+    "committed_artifacts": true,
+    "docker_build_access": "BuildKit read-only bind mount; vendor files are not copied into image layers.",
+    "contents": {
+      "zoneminder_source": "labs/cctv/vendor/sources/zoneminder-1.37.63.tar.gz",
+      "zoneminder_compiled_rootfs": "labs/cctv/vendor/packages/zoneminder-1.37.63-ubuntu2404-rootfs.tar.gz",
+      "motioneye_source": "labs/cctv/vendor/sources/motioneye-0.43.1b4.tar.gz",
+      "motioneye_wheelhouse": "labs/cctv/vendor/python-wheels/",
+      "motioneye_requirements": "labs/cctv/vendor/python-requirements.lock",
+      "motion_source": "labs/cctv/vendor/sources/motion-release-4.7.1.tar.gz",
+      "motion_package": "labs/cctv/vendor/packages/motion_4.7.1-1_amd64.deb",
+      "mediamtx_source": "labs/cctv/vendor/sources/mediamtx-v1.12.3.tar.gz",
+      "mediamtx_package": "labs/cctv/vendor/packages/mediamtx_v1.12.3_linux_amd64.tar.gz",
+      "rockyou_10": "labs/cctv/vendor/test-data/rockyou-10.txt",
+      "seclists_license": "labs/cctv/vendor/licenses/seclists-LICENSE"
+    }
+  },
+  "candidate_build_validation": {
+    "workflow": "CCTV build and normal-service smoke",
+    "run_number": 181,
+    "run_id": 51762430269,
+    "commit": "c9ebbce43f4d93fb960c5040cbe93d6cadfadf75",
+    "result": "PASS",
+    "checks": {
+      "source_and_flag_contracts": "PASS",
+      "repository_lab_catalog": "PASS",
+      "docker_build": "PASS",
+      "image_size_bytes": 1408038592,
+      "image_size_budget_bytes": 1700000000,
+      "isolated_container_start": "PASS",
+      "container_healthcheck": "PASS",
+      "complete_player_chain": "PASS",
+      "ssh_permissions": "PASS",
+      "cleanup": "PASS"
+    },
+    "player_attack_chain_e2e": "PASS"
+  },
+  "remaining_nonblocking_fidelity_notes": [
+    "Original CCTV Ubuntu 24.04 package-level revisions for Apache and OpenSSH were not fully recovered from public writeups; the reproduced service/version families and normal service behavior are validated.",
+    "The separate original Motion control alternate Root path passed player-side CI #51805059252; this is an optional Beyond Root path, not part of the intended flag chain."
+  ]
+}

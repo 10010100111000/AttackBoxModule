@@ -1,0 +1,11 @@
+.git
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+*.swp
+.venv/
+venv/
+tests/
+source-lock.json
+*.md

@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "lab": "cctv",
+  "build_base": "ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+  "components": {
+    "zoneminder": {
+      "version": "1.37.63",
+      "repository": "https://github.com/ZoneMinder/zoneminder",
+      "commit": "a24fbe4574b42804167fc9686d7d96d8091c67f0",
+      "source": "sources/zoneminder-1.37.63.tar.gz",
+      "compiled_install_tree": "packages/zoneminder-1.37.63-ubuntu2404-rootfs.tar.gz",
+      "license": "GPL-2.0-only",
+      "submodules_included": true
+    },
+    "motioneye": {
+      "version": "0.43.1b4",
+      "repository": "https://github.com/motioneye-project/motioneye",
+      "commit": "616a5b198f77f97a08f2f2b954dcb1c0428431fb",
+      "source": "sources/motioneye-0.43.1b4.tar.gz",
+      "offline_wheels": "python-wheels/",
+      "requirements": "python-requirements.lock",
+      "license": "GPL-3.0-only"
+    },
+    "motion": {
+      "version": "4.7.1",
+      "repository": "https://github.com/Motion-Project/motion",
+      "commit": "04e4a05d71a534b88158fb2ae29481c83d526c5c",
+      "source": "sources/motion-release-4.7.1.tar.gz",
+      "package": "packages/motion_4.7.1-1_amd64.deb",
+      "package_sha256": "c99cdf5ff06361092187e3ad7868ef0240d80a8e0638a89f9e3a0581566034cd",
+      "license": "GPL-2.0-only"
+    },
+    "mediamtx": {
+      "version": "1.12.3",
+      "repository": "https://github.com/bluenviron/mediamtx",
+      "commit": "bcebc4d2ef6835ebdf5beb8510552857a6a2e49a",
+      "source": "sources/mediamtx-v1.12.3.tar.gz",
+      "package": "packages/mediamtx_v1.12.3_linux_amd64.tar.gz",
+      "checksum": "packages/mediamtx_v1.12.3_linux_amd64.tar.gz.sha256sum",
+      "license": "MIT"
+    }
+  },
+  "test_data": {
+    "rockyou_10": {
+      "repository": "https://github.com/danielmiessler/SecLists",
+      "commit": "d3d6b5508b08e469e2e59560e6251b9f0fbf10f3",
+      "path": "Passwords/Leaked-Databases/rockyou-10.txt",
+      "file": "test-data/rockyou-10.txt",
+      "sha256": "2d001167e20f3a8c27c8eada9dc606b50c15eb3a5dfc3822d41da2234c058956",
+      "license": "MIT",
+      "license_file": "licenses/seclists-LICENSE"
+    }
+  },
+  "excluded": {
+    "securevision_website": {
+      "repository": "https://github.com/evolvedgamerr/EYEFORTRESS-CCTV-WEBSITE",
+      "commit": "ca37e557719d93bc1fee4561259d29d6bd150a7b",
+      "reason": "No LICENSE file was present in the reviewed upstream repository. The third-party template is excluded; the Lab uses first-party HTML/CSS under labs/cctv/site/."
+    }
+  }
+}

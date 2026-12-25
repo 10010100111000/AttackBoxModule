@@ -292,6 +292,12 @@
       "published_commit": "f998c71f31841a4dc8461effdafb04ff27b356c1"
     },
     {
+      "slug": "cctv",
+      "path": "labs/cctv",
+      "dockerfile": "labs/cctv/Dockerfile",
+      "status": "unpublished"
+    },
+    {
       "slug": "chemistry",
       "path": "labs/chemistry",
       "dockerfile": "labs/chemistry/Dockerfile",
