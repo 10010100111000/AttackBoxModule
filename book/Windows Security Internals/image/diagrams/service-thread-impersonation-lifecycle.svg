@@ -19,8 +19,8 @@ text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:
 <path class="w" d="M312 170H352"/>
 <rect class="box teal" x="352" y="112" width="270" height="116" rx="8"/>
 <text class="h" x="372" y="145">客户端身份上下文</text>
-<text class="b" x="372" y="176">SSPI: QuerySecurityContextToken</text>
-<text class="n" x="372" y="202">SSPI 先取句柄再模拟；IPC/RPC 使用各自模拟 API</text>
+<text class="b" x="372" y="176">SSPI: ImpersonateSecurityContext</text>
+<text class="n" x="372" y="202">需独立句柄时另调 QuerySecurityContextToken；IPC/RPC 用各自 API</text>
 <path class="w" d="M622 170H662"/>
 <rect class="box teal" x="662" y="112" width="270" height="116" rx="8"/>
 <text class="h" x="682" y="145">请求工作线程</text>
