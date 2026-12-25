@@ -24,6 +24,8 @@ AD LDS 的灵活性使其能够支持许多传统 Active Directory 林不适合�
 
 一种常见用途是为管理员和软件开发人员提供测试、开发用的 LDAP 服务器。AD LDS 可以安装在 Windows 7 上，其使用方式与安装在 Windows Server 上基本相同。管理员可以在隔离、可随时丢弃的环境中使用 AD LDS，开发和测试 Active Directory 架构扩展，而不必修改生产目录。适用于 Windows 7 的 AD LDS 可以从 [Microsoft 网站](http://bit.ly/10ePC4z) 下载。下载安装包后，可以通过“控制面板”中的“程序和功能”打开“启用或关闭 Windows 功能”，安装 AD LDS，并启用本章将要介绍的管理工具。
 
+> **版本说明**：上述 Windows 7 安装包和控制面板路径属于原书出版时期的客户端部署方式，链接及安装步骤不应作为当前部署指南。当前服务器部署应在受支持的 Windows Server 版本上通过服务器管理器安装 AD LDS 角色；Windows 客户端是否提供独立 AD LDS 组件，应以该客户端版本的 Microsoft 支持文档为准。
+
 另一个用途是构建统一的虚拟目录，将多个受信任域或林中的用户对象整合为一个视图，供希望从单一目录位置查询用户的应用程序使用。借助本章后面介绍的用户代理（User Proxy），可以在 AD LDS 中为组织内的每个用户创建对应对象，同时继续使用现有 Active Directory 域存储用户密码。由于一台服务器可以安装多个 AD LDS 实例（每个实例监听不同的端口），因此可以为具有自定义 LDAP 目录需求的不同应用分别部署实例，而不必为每个应用准备独立服务器，也无需购买昂贵的第三方虚拟目录产品。
 
 此外，一些应用程序还会使用 AD LDS 作为轻量级、支持多主机复制的配置存储或目录服务。采用这种方式的产品既包括第三方应用，也包括 Exchange Server 和 Forefront Threat Management Gateway 等 Microsoft 产品。
@@ -67,7 +69,7 @@ AD LDS 的灵活性使其能够支持许多传统 Active Directory 林不适合�
 
 - **可绑定代理对象（Bindable Proxy Object）**
 
-  可绑定代理对象的对象类包含 `msDS-BindProxy` 静态辅助类，例如 `userProxy`。此类对象关联一个 Windows 安全主体，并由 Windows 验证相应凭据。AD LDS 仍通过目录中的代理对象和权限配置管理应用目录内的访问。
+  可绑定代理对象（Bind Proxy）是其对象类包含 `msDS-BindProxy` 静态辅助类的目录对象，例如 `userProxy`。它本身不是 AD LDS 安全主体，而是将目录中的对象与底层 Windows 安全主体关联起来的代理入口。其 `objectSid` 属性保存所关联 Windows 账户的 SID；收到针对该对象的 LDAP Bind 请求时，AD LDS 会将凭据交给宿主 Windows 操作系统验证。验证成功后，AD LDS 根据 Windows 返回的安全上下文以及目录中的组成员关系执行访问检查。
 
 ### 20.3. AD 与 AD LDS 的区别
 
@@ -228,7 +230,7 @@ AD LDS 组或用户的作用域仅限于其所在的分区;例如,在分区 1 �
 
 考虑到 AD 与 AD LDS 之间的功能差异,少了这几个 FSMO 角色通常并不令人意外。不过,RID 主机角色的缺失可能会让部分管理员感到困惑,因为 AD LDS 仍然使用安全标识符( Security Identifier ,SID ),而 SID 必须唯一才有价值。Active Directory 域中的 RID 主机可确保所创建的每个安全主体( Security Principal )都具有唯一的 SID 值,以便在域内唯一标识该主体。Active Directory 中对此采用众所周知的方式处理:沿用 NT4 所用的基本机制,即 RID 在分发时按顺序递增。AD LDS 改变了这一流程,因此不再需要 RID 主机。
 
-AD LDS 不再使用 RID,而是采用一种基于全局唯一标识符( Globally Unique Identifier ,GUID )生成算法的算法来生成唯一的 SID。SID 中不再只是 RID 唯一,而是为每个用户生成 SID 中的最后四个子授权机构( Subauthority )。尽管其中某个或某几个子授权机构可能与其他组或用户相同,但四个值全部发生冲突的可能性应当不存在,因为 AD LDS 会尽力确保其唯一性。这意味着不再需要 RID 主机。“Windows SID 与 AD LDS SID 之比较”边栏介绍了 AD LDS 安全标识符的差异。有关 Windows SID 的详细信息,请参阅第 2 章中的边栏“安全标识符( SID )中包含什么?”(第 17 页)。
+AD LDS 不使用 AD DS 的 RID 主机分配机制，而是在创建应用程序分区根对象和目录安全主体时生成分区范围的 SID 前缀及对象 SID。应用程序分区根对象的 SID 包含一个随机生成的 IdentifierAuthority 和一个随机生成的 SubAuthority。该分区中的 AD LDS 安全主体沿用根对象 SID 的 IdentifierAuthority 与第一个 SubAuthority，并将一个随机 GUID 拆分为四个 DWORD，作为其余四个 SubAuthority。这样，每个对象 SID 都具有五个 SubAuthority 值；随机 GUID 与对象自身的 `objectGUID` 是两个独立生成的值。由于 SID 的分配不依赖集中递增的 RID 池，因此 AD LDS 不需要 RID 主机。
 
 
 
@@ -261,9 +263,9 @@ S-v-id1-id2-r1-r2-r3-r4
 
 第一个固定字段( `v` )仍然描述 SID 结构的版本。虽然各字段的用法略有修改,但 SID 结构的二进制格式完全相同;Microsoft 没有更改版本,它仍然始终为 1。
 
-第二个和第三个固定字段( `id1–id2` )是标识符颁发机构,特定于目录分区( Directory Partition )。AD LDS 实例中的每个分区都将具有这两个值的唯一组合。
+在此格式中，`id1` 是 6 字节的 IdentifierAuthority；`id2` 是该应用程序分区根对象 SID 中唯一的 SubAuthority 值。两者共同构成该分区内安全主体 SID 所继承的前缀。注意：`id2` 不是第二个 IdentifierAuthority，而是 SubAuthority。
 
-接下来的四个字段( `r1–r4` )并非每个 SID 都需要。内置组仅填充 `r1` ,并且填充的是众所周知的 RID 值。内置组包括 Readers( `514` )、Users( `513` )和 Administrators( `512` )。任何其他需要 SID 的已创建对象将使用随机生成值的唯一组合填充 `r1–r4` 。
+`r1–r4` 是四个额外的 SubAuthority 值。对于普通 AD LDS 安全主体，它们来自一个随机生成的 GUID；该 GUID 与对象的 `objectGUID` 无关。内置角色组使用分区 SID 前缀加上相应的已知角色 RID，例如 Readers（`514`）、Users（`513`）和 Administrators（`512`），不需要填充全部四个随机字段。
 
 在 AD LDS 中有可能遇到 Windows SID。它们很容易识别,因为它们遵循 Windows SID 格式而非 AD LDS 格式。这些 Windows SID 用于标识 Windows trustee( Trustee )或向 Windows trustee 授予 AD LDS 内部的权限。例如,你可以将某个 Windows 用户的 SID 添加到任意分区的 Administrators 组中,以授予该 Windows 用户对该分区的管理员权限。
 
@@ -318,6 +320,8 @@ AD LDS 自身的可绑定对象可使用 LDAP 简单绑定以及原书所述版�
 ### 20.4. AD LDS 安装
 
 AD LDS 安装分为两个主要部分：安装基础组件和安装新实例。基础组件安装每台服务器只需执行一次，而每当您要安装新实例或现有实例的副本时，都需要执行新实例安装。
+
+> **当前版本补充**：Windows Server 2025 对新建 AD LDS 配置集和副本安装提出了功能级别前提。新建的 AD LDS 配置集必须使用 Windows Server 2016 或更高功能级别；将 AD LDS 副本加入现有配置集时，现有配置集也必须已经达到 Windows Server 2016 或更高功能级别。Windows Server 2025 的 AD LDS 部署不能只检查操作系统版本和端口，还必须先检查配置集的 `msDS-Behavior-Version` 与复制兼容性。不要通过手动修改该属性绕过前提条件；在旧更新级别上手动把 LDS 功能级别改为 2016 还曾导致实例无法启动，部署前应安装当前累积更新并使用受支持的管理流程。参见 [Microsoft：Windows Server 2025 新功能](https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2025) 和 [Microsoft：LDS 服务启动失败](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/lds-service-startup-fails)。
 
 
 
@@ -858,19 +862,22 @@ userPassword: SecureInitialPassword1!
 
 > **注意**：Windows Server 2003 及更高版本的域控制器( Domain Controller ,DC)也能够使用 `userPassword` 属性代替 `unicodePwd`；但您必须通过 `dsheuristics` [属性](http://bit.ly/13ydHe0)启用该功能。
 
-在 AD LDS 和 AD 中，`userPassword` 属性只能用于设置操作；如果您需要更改密码，则必须使用 `unicodePwd`，如 http://support.microsoft.com/kb/263991 所述。
+在 AD LDS 中，`userPassword` 不仅可用于创建用户时设置初始密码，也可以通过 LDAP Modify 执行后续密码更改或管理员重置；写入 `userPassword` 会更新对象的密码值（`unicodePwd`）。两种属性的编码方式不同：`userPassword` 使用 UTF-8 字符串，不需要在密码两侧添加引号；`unicodePwd` 使用带引号的 UTF-16 字符串，并按协议要求进行 BER 编码。使用 `userPassword` 更改密码时，LDAP Modify 采用先 Delete 旧值、再 Add 新值的操作；重置密码时使用单个 Replace 操作。两者都受相应的密码修改权限和安全连接要求约束。参见 [MS-ADTS：userPassword](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f3adda9f-89e1-4340-a3f2-1f0a6249f1f8) 和 [MS-ADTS：密码修改操作](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/3983110d-4d24-4a59-baeb-db5b863a92c6)。
 
 使用 ADSI 脚本、*ldp.exe* 或命令行工具(例如前面提到的免费工具 *admod.exe*)处理密码要方便得多。
 
 #### 创建用户代理
 
-`userProxy objectClass` 是 AD LDS 新增的对象类。这类对象与用户类似,都表示可进行身份验证的受托方( trustee );不同之处在于,它们只是对 Windows 用户的引用,而不是这些用户的直接表示。`userProxy` 对象通过自身的 `objectSID` 属性指向某个 Windows 用户;该属性只能在创建对象时设置。
+`userProxy` 是 AD LDS 提供的示例 Bind Proxy 对象类。它通过 `objectSID` 属性引用一个 Windows 用户或组安全主体；该属性必须在创建对象时提供，之后不能随意更改。Bind Proxy 不是 AD LDS 自身的账户对象，也不保存该 Windows 账户的密码。
 
-默认情况下,当某人使用 `userProxy` 进行身份验证时,必须使用该 `userproxy` 对象的可分辨名称( Distinguished Name ,DN)或用户主体名称( User Principal Name ,UPN),通过 SSL 对 AD LDS 执行简单绑定( simple bind )。首先,AD LDS 接受 `userProxy` 的 DN/UPN 和密码,然后从该对象中检索 SID 并将其解析为 Windows 用户(必要时还包括域);最后,使用该用户的安全账户管理器( Security Accounts Manager ,SAM )名称(必要时还包括 NetBIOS 域名)和密码执行安全的 `LogonUser` API 调用,以对该用户进行身份验证。如果用户身份验证成功,系统将生成其安全令牌( security token ),并且他将获得授予下列任一安全主体( security principal )的目录访问权限:
+客户端以 `userProxy` 对象的 DN 或 UPN 作为 LDAP Bind 名称，并通过简单绑定提交 Windows 账户凭据。默认情况下，AD LDS 的 `RequireSecureProxyBind` 设置要求该绑定使用 TLS/SSL 或满足强度要求的 SASL 保护。AD LDS 从代理对象读取 SID，并将凭据交由宿主 Windows 操作系统验证。MS-ADTS 将具体的底层验证方式定义为实现相关行为，因此不应把某一个 Windows API 调用名称视为协议强制要求。验证成功后，AD LDS 使用 Windows 返回的安全上下文，并补充适用的 AD LDS 内置 SID 和目录组成员关系，形成该 LDAP 连接的授权上下文。
 
-- `userProxy` 对象
-- 该 Windows 用户所属的任何组
-- 该 `userProxy` 所属的任何组
+- 被引用 Windows 账户自身的 SID；
+- 该 Windows 账户在本机、域或受信任域中的 Windows 组成员 SID；
+- AD LDS 中以该 SID 为成员的目录组；
+- AD LDS 为该连接加入的适用内置 SID，例如 Authenticated Users、Everyone 及相关分区的 Users 组。
+
+参见 [MS-ADTS：受支持的安全主体类型与 Bind Proxy](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/89ea294a-5b65-47bc-8ed5-51cc925858a7) 和 [MS-ADTS：AD LDS 安全上下文构造](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/5fc59d2e-0b88-48a4-9ddc-444ae33de1b5)。
 
 下面的示例将在前面创建的 userProxies 容器下创建一个 UserProxy 对象。
 
@@ -957,7 +964,7 @@ deleteoldrdn: 1
 
 
 ```
-> ldifde -i -f rename_users.ldf -s <server>:<ldap_port>
+> ldifde -i -f create_groups.ldf -s <server>:<ldap_port>
 ```
 
 
@@ -1015,7 +1022,7 @@ objectClass: group
 
 以下示例将把用户和组作为成员添加到之前创建的组中。
 
-创建一个名为 *add_ users.ldf* 的 LDIF 文件，内容如下：
+创建一个名为 *add_users.ldf* 的 LDIF 文件，内容如下：
 
 
 
@@ -1062,7 +1069,7 @@ member: CN=Administrators,CN=Roles,CN=AddressBook
 
 以下示例将从之前创建的组中删除成员。
 
-创建一个名为 *remove_ users.ldf* 的 LDIF 文件,内容如下:
+创建一个名为 *remove_users.ldf* 的 LDIF 文件,内容如下:
 
 
 
