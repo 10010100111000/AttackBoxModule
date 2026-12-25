@@ -22,11 +22,11 @@ Active Directory 权限管理并不一定复杂。只要遵循有关继承和复
 
 DACL（Discretionary Access Control List）描述对目录对象及其相关操作的允许和拒绝规则。SACL（System Access Control List）可包含用于记录成功或失败访问的审核 ACE；实际是否产生审核事件还取决于审核策略。两类 ACL 都由 ACE（Access Control Entry，访问控制项）组成，但各自支持的 ACE 类型及用途并不相同。
 
-需要区分 NULL DACL 与空 DACL（Empty DACL）：在 Windows 自主访问检查中，缺失或为 NULL 的 DACL 不通过 DACL 限制访问；存在但不包含任何 ACE 的 DACL 则不通过 ACE 授予任何访问权。后者并不排除所有者隐含权利、特权或其他独立授权规则。这是安全描述符的访问检查语义，不意味着 AD DS 允许任意调用者将目录对象的 DACL 设置为 NULL，也不意味着其他目录操作约束会失效。
+Windows 自主访问检查对 NULL DACL 和空 DACL（Empty DACL）采用不同的处理方式。缺失或为 NULL 的 DACL 不限制自主访问；空 DACL 存在但没有 ACE，因此通过 DACL 授予的访问权为空。所有者隐含权利、特权及其他独立授权规则仍按各自的机制处理。AD DS 对安全描述符的修改和目录操作另有相应的授权约束。
 
 在域 Kerberos 登录中，经验证的 PAC 提供用户和组等授权数据，但 PAC 本身不是访问令牌。Windows 会根据 PAC、账户信息和本机安全策略建立可用于访问检查的安全上下文；目录对象的访问检查再结合该安全上下文、请求的访问掩码，以及对象 DACL 中适用的 ACE 进行判断。PAC 的结构、签名与跨域处理参见《Active Directory》第 2 卷第 10 章。
 
-这里需要区分两层知识：本章关注的是 **AD DS 如何解释目录对象上的权限**，例如 `Read Property`、`Write Property`、`Create Child`、对象特定 GUID、验证写入和扩展权限；Windows 如何构造主令牌或模拟令牌、如何处理令牌中的 SID 属性，以及 SRM 如何执行通用访问检查，则属于 Windows 内部安全机制。后者参见《Windows Security Internals》第 2 卷第 4—7 章和第 3 卷第 12、14 章。本章只在解释 AD 权限生效所必需的地方引用这些概念，不重复展开底层实现。
+本章以 AD DS 的目录对象访问控制为重点，介绍属性读取与写入、子对象创建、对象特定 GUID、验证写入和扩展权限。访问令牌的构造、SID 属性及 SRM 的通用访问检查机制参见《Windows Security Internals》第 2 卷第 4—7 章和第 3 卷第 12、14 章。
 
 AD 支持对象特定 ACE（Object-specific ACE），因此可以将权限或审核条件限定到特定属性、属性集、子对象类型或者特定目录操作。本节先介绍 DACL 中常见的权限 ACE，后文再讨论审核机制。
 
@@ -53,7 +53,7 @@ ACE 中的受托主体（Trustee）使用 SID 表示，可以是用户、组或�
 
 - **访问掩码（Access Mask）**
 
-访问掩码（Access Mask）由一组权限位组成，指定允许或拒绝的操作，例如读取属性、写入属性、列出子对象、创建或删除子对象，以及控制访问。 `GENERIC_READ`、`GENERIC_WRITE`、`GENERIC_EXECUTE` 和 `GENERIC_ALL` 是通用访问权，必须按照 AD DS 的对象类型映射解释为标准访问权与目录服务特定访问权的组合，不能直接沿用文件系统的映射。
+访问掩码（Access Mask）由一组权限位组成，指定允许或拒绝的操作，例如读取属性、写入属性、列出子对象、创建或删除子对象，以及控制访问。`GENERIC_READ`、`GENERIC_WRITE`、`GENERIC_EXECUTE` 和 `GENERIC_ALL` 是通用访问权，必须按照 AD DS 的对象类型映射解释为标准访问权与目录服务特定访问权的组合，不能直接沿用文件系统的映射。
 
 | 通用访问权 | AD DS 映射 |
 | --- | --- |
@@ -62,7 +62,7 @@ ACE 中的受托主体（Trustee）使用 SID 表示，可以是用户、组或�
 | Generic Execute | READ_CONTROL、List Children |
 | Generic All | DELETE、READ_CONTROL、WRITE_DAC、WRITE_OWNER，以及全部九项目录服务特定访问权 |
 
-AD DS 在保存安全描述符时将通用权限位转换为对应的具体权限位，数据库中的安全描述符不保留原始 GENERIC 位。Generic All 不包含 ACCESS_SYSTEM_SECURITY；访问 SACL 仍受独立的权限和特权规则约束。参见 [MS-ADTS：Access Rights](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/990fb975-ab31-4bc1-8b75-5da132cd4584)。对象特定 ACE 的 GUID 必须结合相应的权限位解释，不能仅根据 GUID 名称判断它授予的权限。
+AD DS 在保存安全描述符时将通用权限位转换为对应的具体权限位，数据库中的安全描述符不保留原始 GENERIC 位。Generic All 不包含 ACCESS_SYSTEM_SECURITY；访问 SACL 仍受独立的权限和特权规则约束。参见 [MS-ADTS：Access Rights](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/990fb975-ab31-4bc1-8b75-5da132cd4584)。对象特定 ACE 所控制的操作由 GUID 与相应权限位共同确定。
 
 - **标志（Flags）**
 
@@ -78,11 +78,11 @@ ACE 头部中的 `AceFlags` 用于描述继承、仅继承、已继承等行为�
 | --- | --- |
 | `Trustee` | 受托主体，以 SID 标识获得或被拒绝访问权限的用户、组或其他安全主体。 |
 | `AccessMask` | 指定本条 ACE 控制的访问权位，例如读取属性（RP）、写入属性（WP）或验证写入（VW）。 |
-| `AceType` | 指定 ACE 的类型，例如允许或拒绝；对象 ACE 还会携带对象特定字段。不能把所有 ACE 都概括为允许 ACE。 |
+| `AceType` | 指定 ACE 的类型，例如允许或拒绝；对象 ACE 还会携带对象特定字段。 |
 | `AceFlags` | ACE 头部标志，描述继承行为，例如是否可继承、是否仅用于继承、是否已从父对象继承。 |
 | `Flags` | 对象 ACE 内部的字段标志，说明 `ObjectType` 和 `InheritedObjectType` GUID 字段是否存在。它不是继承标志。 |
 | `ObjectType` | 可选 GUID。它的解释取决于 `AccessMask`：例如 RP/WP 对应属性或属性集，VW 对应验证写入，CR 对应扩展权限，Create Child/Delete Child 对应子对象类。 |
-| `InheritedObjectType` | 可选 GUID，用于限定该 ACE 可以传播给哪一类子对象，例如 `user` 类。它不决定当前 ACE 正在授予哪个属性的权限。 |
+| `InheritedObjectType` | 可选 GUID，用于限定该 ACE 可以传播给哪一类子对象，例如 `user` 类。当前 ACE 控制的属性范围由 `ObjectType` 与访问掩码确定。 |
 
 例如，要让某个管理组只修改用户对象的 `telephoneNumber`，ACE 可以使用 WP（Write Property）访问权，并在 `ObjectType` 中指定该属性的 `schemaIDGUID`；如果该 ACE 放在 OU 上并要向下继承，还需要配置合适的继承标志，并可用 `InheritedObjectType` 将继承范围限制为 `user` 类。四项条件分别回答“谁可以做”“可以做什么”“针对哪项属性”以及“哪些子对象会继承”。缺少其中任一项，都可能使权限范围与管理员预期不同。
 
