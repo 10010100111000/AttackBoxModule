@@ -11,7 +11,8 @@ if [ "${1:-}" = "--initialize" ]; then
       --server-datafolder=/opt/duplicati/config \
       --webservice-port=8200 \
       --webservice-interface=loopback \
-      --webservice-password=bootstrap-only &
+      --webservice-password=bootstrap-only \\
+      --webservice-allowed-hostnames='*' &
     child=$!
     i=0
     while [ "$i" -lt 90 ]; do
