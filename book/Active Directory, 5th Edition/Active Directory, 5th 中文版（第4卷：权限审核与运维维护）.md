@@ -2606,14 +2606,14 @@ AD DS 升级涉及目录复制、基础服务、身份验证和应用程序兼�
 
 | 检查项目 | 兼容性边界 |
 | --- | --- |
-| LDAP 签名（LDAP Signing） | Windows Server 2025 新部署默认要求签名；升级时保留已有策略，未配置策略的环境也需检查新的默认行为。强制签名时，DC 拒绝未使用 TLS 的简单绑定及未提供完整性保护的非 TLS SASL 绑定 |
+| LDAP 签名（LDAP Signing） | Windows Server 2025 新部署默认要求签名；升级时保留已有策略，若不存在原有 LDAP 服务端签名策略，则默认要求签名。强制签名时，DC 拒绝未使用 TLS 的简单绑定及未提供完整性保护的非 TLS SASL 绑定 |
 | LDAP 通道绑定（LDAP Channel Binding） | Windows Server 2025 新部署默认采用支持时启用（When supported）；该机制将 SASL 身份验证与 TLS 通道关联；支持 CBT 的客户端必须提供有效令牌，不支持 CBT 的客户端仍可连接。Always 模式则要求所有适用客户端提供有效令牌。该机制不适用于简单绑定 |
 | Kerberos | Windows Server 2025 KDC 不再使用 RC4 加密 TGT；服务票据的加密类型及 RC4 依赖需要单独检查 |
 | NTLM | 应审计仍依赖 NTLM 的应用，区分 NTLM 的弃用状态与具体版本、策略下的实际可用性 |
 
-Windows Server 2025 新增的 `Domain controller: LDAP server signing requirements enforcement` 策略在启用时优先于原有的 `Domain controller: LDAP server signing requirements` 策略。升级验收应检查两项策略的有效配置，而非仅检查旧策略。LDAP 签名提供完整性保护，SASL sealing 或 TLS 还提供机密性保护。
+Windows Server 2025 新增的 `Domain controller: LDAP server signing requirements enforcement` 策略优先于原有的 `Domain controller: LDAP server signing requirements` 策略。新部署中，未配置该强制策略与启用的效果相同；显式禁用该强制策略时，由原有签名策略决定要求。升级验收应检查两项策略的有效配置，而非仅检查旧策略。LDAP 签名提供完整性保护，SASL sealing 或 TLS 还提供机密性保护。
 
-检查 LDAP 签名相关事件 2887、2888、2889（2888 汇总被拒绝的绑定，2889 需要将 LDAP Interface Events 诊断级别设为 2），以及通道绑定相关事件 3039–3041、3074–3075；具体事件可用性取决于系统更新及审计配置。Kerberos 兼容性检查应结合安全日志中的 4768、4769 事件、账户实际密钥及加密类型策略，不能仅依据 `msDS-SupportedEncryptionTypes` 的值判断 AES 密钥是否存在。对旧服务账户应在受控变更中验证密钥更新及应用兼容性。
+检查 LDAP 签名相关事件 2887、2888、2889（2888 汇总被拒绝的绑定，2889 需要将 NTDS Diagnostics 下的 16 LDAP Interface Events 诊断级别设为 2，调查结束后恢复原有诊断配置），以及通道绑定相关事件 3039–3041、3074–3075；具体事件可用性取决于系统更新及审计配置。Kerberos 兼容性检查应结合安全日志中的 4768、4769 事件、账户实际密钥及加密类型策略，不能仅依据 `msDS-SupportedEncryptionTypes` 的值判断 AES 密钥是否存在。审计时应分别检查账户可用密钥（Available Keys）、客户端声明的加密类型、票据加密类型及会话密钥加密类型；日志中的支持类型字段经过系统处理，可能与目录属性原始值不同。对旧服务账户应在受控变更中验证密钥更新及应用兼容性。
 
 参考：[LDAP 签名组策略配置](https://learn.microsoft.com/en-us/windows-server/identity/manage-ldap-signing-group-policy)、[LDAP Signing](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-signing)、[LDAP Channel Binding](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-channel-binding)、[Windows Server 2025 新功能](https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2025/)、[Kerberos RC4 审计与修复](https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos)。
 
