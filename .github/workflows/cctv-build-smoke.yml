@@ -10,6 +10,10 @@ on:
       - lab/htb-cctv
     paths:
       - ".github/workflows/cctv-build-smoke.yml"
+      - "labs/cctv/tests/content_contract.py"
+      - "labs/cctv/tests/zoneminder-sqli-smoke.py"
+      - "labs/cctv/tests/motioneye-cve-smoke.py"
+      - "labs/cctv/tests/smoke.sh"
   pull_request:
     branches:
       - main
