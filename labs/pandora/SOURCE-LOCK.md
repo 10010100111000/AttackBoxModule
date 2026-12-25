@@ -6,7 +6,7 @@
 - 上游应用包：Pandora Console、FIX_PERL2020 Server、MySQL 5.7.42 三个 `.deb` 均已入库并在构建时校验 SHA-256；Docker 不再从 SourceForge 或 MySQL APT 下载这些应用包。
 - 公网入口：PLAY by Panda.TTP 页面已清理通用模板残留，静态资源、站内锚点、邮件链接与离线字体检查由 [public-site CI #51607384337](https://github.com/10010100111000/AttackBoxModule/actions/runs/51607384337) 通过。
 - 正常业务验收：[浏览器专项 CI #51613884499](https://github.com/10010100111000/AttackBoxModule/actions/runs/51613884499) 已通过登录、Tactical View、Agent 列表/详情、Module 监控列表及历史详情、SNMP Console、User/Profile 管理、File Manager 页面及目录浏览、Event 列表/详情和 Report inventory。模块列表空白问题已修复（`tagente_modulo.id_modulo` 正确关联 `tmodule.id_module`）。专用 Dashboard 菜单由上游 Enterprise `dashboard_menu` hook 注入，不属于固定 Community 源码快照；本题验收默认 `Pandora FMS Overview`。
-- 首次运行 / Update Manager：`initial_wizard=1`、`welcome_state=-1` 完成原版配置与欢迎向导；`autoupdate=0` 关闭在线自动检查；`pandora_uid=OFFLINE` 使用原版“Cancel registration”写入的明确离线状态。它不会伪造注册成功，并阻止空 `pandora_uid` 在管理员首次登录时自动弹出注册向导。
+- 首次运行 / Update Manager：`initial_wizard=1`、`welcome_state=-1` 完成原版配置与欢迎向导；`autoupdate=0` 关闭在线自动检查；`pandora_uid=OFFLINE` 使用原版“Cancel registration”写入的明确离线状态；管理员 `middlename=-1` 使用原版“Cancel newsletter”选择。两项均是产品原生的明确退出状态，不伪造注册成功，并阻止首次登录时自动弹出 Update Manager 注册和 Newsletter 向导。
 - 构建可复现性：PHP 基础镜像使用 digest，Pandora/MySQL 应用包已固定。`apt-packages.lock` 固定了目标镜像最终保留的 278 个 Debian Buster 包及其版本；Docker 构建在清理编译依赖后用 `dpkg-query` 生成实际清单并 `diff -u`，任何包名、架构或版本漂移都会使构建失败。编译用开发包会在生成 PHP 扩展后清理，不属于最终运行时清单。
 - 原题差异：`host_check` / `pandora_backup` 是行为级重建；Debian 10 与原题 Ubuntu 20.04 系列存在系统差异；Matt profile 2 是行为级权限适配。
 - 发布：GHCR 尚未发布，`catalog/lab-images.json` 继续保持 `unpublished`；没有合并 main。

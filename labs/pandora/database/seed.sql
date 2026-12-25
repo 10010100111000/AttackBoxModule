@@ -7,6 +7,10 @@ INSERT INTO tconfig (token, value) VALUES
 ('autoupdate', '0'),
 ('pandora_uid', 'OFFLINE')
 ON DUPLICATE KEY UPDATE value=VALUES(value);
+
+-- The admin explicitly opted out of the Update Manager newsletter in the original wizard.
+UPDATE tusuario SET middlename=-1 WHERE id_user='admin';
+
 INSERT IGNORE INTO tconfig_os (id_os, name, description, icon_name) VALUES (1, 'Linux', 'Linux operating system', 'linux.png'), (2, 'Windows', 'Windows operating system', 'windows.png');
 
 INSERT INTO tagente (nombre, direccion, comentarios, id_grupo, ultimo_contacto, modo, intervalo, id_os, os_version, agent_version, ultimo_contacto_remoto, disabled, remote, alias, alias_as_name, normal_count, warning_count, critical_count, total_count)

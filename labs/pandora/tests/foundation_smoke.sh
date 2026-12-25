@@ -61,6 +61,7 @@ mysql_root -Nse "SELECT value FROM pandora.tconfig WHERE token='initial_wizard'"
 mysql_root -Nse "SELECT value FROM pandora.tconfig WHERE token='welcome_state'" | grep -Fx -- '-1'
 mysql_root -Nse "SELECT value FROM pandora.tconfig WHERE token='autoupdate'" | grep -Fx '0'
 mysql_root -Nse "SELECT value FROM pandora.tconfig WHERE token='pandora_uid'" | grep -Fx 'OFFLINE'
+mysql_root -Nse "SELECT middlename FROM pandora.tusuario WHERE id_user='admin'" | grep -Fx -- '-1'
 mysql_root -Nse "SELECT COUNT(*) FROM pandora.tusuario WHERE id_user='matt' AND is_admin=0 AND disabled=0 AND not_login=0" | grep -Fx 1
 mysql_root -Nse "SELECT COUNT(*) FROM pandora.tusuario_perfil WHERE id_usuario='matt' AND id_perfil=2 AND id_grupo=0" | grep -Fx 1
 mysql_root -Nse "SELECT COUNT(*) FROM pandora.tperfil WHERE id_perfil=2 AND agent_edit=0 AND event_edit=1 AND pandora_management=0" | grep -Fx 1
