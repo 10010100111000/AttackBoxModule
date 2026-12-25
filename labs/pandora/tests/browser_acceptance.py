@@ -11,6 +11,8 @@ def main() -> None:
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True, args=['--host-resolver-rules=MAP pandora.panda.ttp 127.0.0.1'])
         page = browser.new_page(viewport={'width': 1440, 'height': 1000})
+        observed_requests = []
+        page.on('request', lambda request: observed_requests.append(request.url))
         response = page.goto(BASE + '/', wait_until='domcontentloaded')
         print('LOGIN HTTP STATUS:', response.status if response else None)
         print('LOGIN FINAL URL:', page.url)
@@ -236,6 +238,25 @@ def main() -> None:
 
         page.goto(BASE + '/index.php?sec=reporting&sec2=operation/reporting/reporting_viewer&id=1', wait_until='domcontentloaded')
         assert 'Daily Infrastructure Summary' in page.locator('body').inner_text(), 'normal report inventory did not render'
+        print('REPORT FINAL URL:', page.url)
+        print('REPORT REGISTRATION WIZARD COUNT:', page.locator('#registration_wizard').count())
+        print('REPORT REGISTRATION TEXT COUNT:', page.get_by_text('Keep this Pandora FMS console up to date', exact=False).count())
+        print('REPORT UI DIALOGS:', page.locator('.ui-dialog').all_inner_texts())
+        print('REPORT IFRAMES:', page.locator('iframe').evaluate_all("(nodes) => nodes.map(n => ({src:n.src,title:n.title,visible:!!(n.offsetWidth || n.offsetHeight || n.getClientRects().length}))"))
+        frame_evidence = []
+        for frame in page.frames:
+            try:
+                frame_evidence.append({
+                    'url': frame.url,
+                    'registration_wizard_count': frame.locator('#registration_wizard').count(),
+                    'registration_text_count': frame.get_by_text('Keep this Pandora FMS console up to date', exact=False).count(),
+                })
+            except Exception as error:
+                frame_evidence.append({'url': frame.url, 'error': str(error)})
+        print('REPORT FRAME EVIDENCE:', frame_evidence)
+        print('REPORT UPDATE MANAGER REQUESTS:', [url for url in observed_requests if any(term in url.lower() for term in ('update_manager', 'um_client', 'register', 'registration'))][-40:])
+        if page.locator('#registration_wizard').count():
+            print('REPORT REGISTRATION HTML:', page.locator('#registration_wizard').evaluate('(el) => el.outerHTML.slice(0, 5000)'))
         page.screenshot(path='/artifacts/pandora-console-acceptance.png', full_page=True)
         print('PASS: Pandora login, tactical view, agent detail, module inventory/history, SNMP console, user/profile management, File Manager browsing/upload, event list/detail and report inventory browser workflows')
         browser.close()
