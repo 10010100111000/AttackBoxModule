@@ -2602,6 +2602,24 @@ PS C:\> Set-ADForestMode -Identity "corp.example" -ForestMode Windows2016Forest
 
 命令执行时会要求确认操作。提升后，应重新查询 `DomainMode` 和 `ForestMode`，在多域林中逐域确认结果，并检查目录复制状态。功能级别降低属于有条件的操作；根据微软当前的功能级别降低指南，仅包含 Windows Server 2022 或更早版本 DC 的环境，最低可降至 Windows Server 2008 功能级别；存在 Windows Server 2025 DC 时，最低可降至 Windows Server 2016 功能级别。降低操作还必须满足目标级别的兼容性要求，且不得存在依赖较高功能级别的已启用功能。目标 DFL 不得低于当前 FFL。因此，如果需要将域和林同时降低至较早级别，应先降低 FFL，再逐域降低 DFL。降低 FFL 需要能够访问架构主机，并具备 Enterprise Admins 或等效权限；降低 DFL 需要能够连接目标域的 PDC Emulator，并具备 Domain Admins 或等效权限。完成后应分别验证林和各域的功能级别及复制状态。参见 [Microsoft Learn：Lower domain and forest functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/lower-domain-forest-functional-levels)。
 
+也可以使用 Active Directory 管理中心（ADAC）或 Active Directory 域和信任关系管理单元提升功能级别。图 19-1 至图 19-4 为原书时代的操作界面，实际可选级别取决于当前环境。
+
+![在 ADAC 中提升域功能级别](./image/19.%20Upgrading%20Active%20Directory/httpatomoreillycomsourceoreillyimages1663558.webp)
+
+图 19-1. 在 ADAC 中提升域功能级别
+
+![域功能级别提升确认](./image/19.%20Upgrading%20Active%20Directory/httpatomoreillycomsourceoreillyimages1663559.webp)
+
+图 19-2. 域功能级别提升确认
+
+![使用 Active Directory 域和信任关系提升域功能级别](./image/19.%20Upgrading%20Active%20Directory/httpatomoreillycomsourceoreillyimages1663560.webp)
+
+图 19-3. 使用 Active Directory 域和信任关系提升域功能级别
+
+![域功能级别提升结果](./image/19.%20Upgrading%20Active%20Directory/httpatomoreillycomsourceoreillyimages1663561.webp)
+
+图 19-4. 域功能级别提升结果
+
 > **重要**：DC 操作系统升级与功能级别提升是独立操作。在目标操作系统支持现有功能级别的前提下，可以逐步替换 DC，再根据兼容性和功能需求提升 DFL 与 FFL。
 
 参考：[Microsoft Learn：Raise domain and forest functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/raise-domain-forest-functional-levels)、[Set-ADDomainMode](https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-addomainmode)、[Set-ADForestMode](https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-adforestmode)。
@@ -2662,6 +2680,16 @@ dfsrmig /getglobalstate
 | `adprep /domainprep` | 每个需要升级的域 | 目标域 Domain Admins | Infrastructure Master |
 
 林级准备完成后，应确认架构和配置命名上下文的相关变更已复制到执行域级准备所需的 DC，再执行域级准备。现代 DC 提升流程按需调用 ADPREP 库；就地升级则需要事先手动完成必要的准备操作。现代 ADPREP 支持远程执行，角色持有者必须可达，但不要求操作人员在该角色持有者本机启动工具。检查复制健康状况，并保留备份和变更记录。参见 [ADPREP](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/adprep) 和 [AD DS 简化管理](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/ad-ds-simplified-administration)。不要编辑 Microsoft 提供的架构 LDIF 文件来绕过冲突。
+
+ADPREP 的更新记录可通过 ADSI Edit 查看。林级更新记录位于配置命名上下文的 ForestUpdates 容器下，域级更新记录位于目标域 System 容器下的 DomainUpdates 容器中。图 19-5 和图 19-6 展示原书时代的目录结构；这些记录不能替代复制健康检查。
+
+![林更新操作容器](./image/19.%20Upgrading%20Active%20Directory/httpatomoreillycomsourceoreillyimages1663562.webp)
+
+图 19-5. 林更新操作容器
+
+![域更新操作容器](./image/19.%20Upgrading%20Active%20Directory/httpatomoreillycomsourceoreillyimages1663563.webp)
+
+图 19-6. 域更新操作容器
 
 准备完成后，在新服务器上安装 AD DS 角色，将其提升为额外域控制器。根据设计配置 DNS、GC、站点和复制源。提升完成后，等待初始复制结束，再检查新 DC 是否能够正常提供 LDAP、Kerberos、DNS 和 SYSVOL 服务。确认 NETLOGON 与 SYSVOL 共享、DC Locator 通告及复制伙伴状态；如果新 DC 承担 GC 职责，还应确认 GC 已完成初始化。
 
