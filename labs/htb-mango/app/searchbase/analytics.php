@@ -12,8 +12,8 @@ $records = $dataset['records'] ?? [];
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mango Analytics</title>
     <link rel="stylesheet" href="/assets/searchbase.css">
-    <link rel="stylesheet" href="https://cdn.flexmonster.com/2.7.9/flexmonster.min.css">
-    <script src="https://cdn.flexmonster.com/2.7.9/flexmonster.js"></script>
+    <link rel="stylesheet" href="https://cdn.flexmonster.com/2.7.17/flexmonster.min.css">
+    <script src="https://cdn.flexmonster.com/2.7.17/flexmonster.js"></script>
 </head>
 <body class="analytics-page">
     <main id="pivot-container" aria-label="Mango startup density analytics">
@@ -26,7 +26,7 @@ $records = $dataset['records'] ?? [];
 
         new Flexmonster({
             container: "pivot-container",
-            componentFolder: "https://cdn.flexmonster.com/2.7.9/",
+            componentFolder: "https://cdn.flexmonster.com/2.7.17/",
             licenseFilePath: "https://cdn.flexmonster.com/codepen.key",
             width: "100%",
             height: "100%",
