@@ -62,7 +62,9 @@ assert 'chown syslog:adm "$log"' in entrypoint
 assert "tmux new-session -d -s sadm_session" in entrypoint
 assert "sudo -S nano /etc/firewall.sh" in entrypoint
 assert "ssh-keygen -A" not in setup and "ssh-keygen -A" not in entrypoint
-assert "ssh_host_rsa_key" in entrypoint and "ssh_host_ed25519_key" in entrypoint
+assert "for key_type in rsa ed25519" in entrypoint
+assert "ssh-keygen -q -t rsa -b 3072" in entrypoint
+assert "ssh-keygen -q -t ed25519" in entrypoint
 assert "sshd -t -f /etc/ssh/sshd_config" in entrypoint
 assert "rm -f /etc/ssh/ssh_host_*" in dockerfile
 assert "sudo -S -l" not in entrypoint
