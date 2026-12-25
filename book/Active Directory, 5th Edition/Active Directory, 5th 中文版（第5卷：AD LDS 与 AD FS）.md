@@ -947,6 +947,18 @@ AD FS 仍用于部分本地部署、遗留应用和混合身份环境。对于�
 
 AD FS 的协议能力需要按版本和协议配置文件（Profile）分别判断。Windows Server 2012 R2 中的 AD FS 已引入初始 OAuth 2.0 支持；Windows Server 2016 的 AD FS 引入 OpenID Connect 登录支持。Windows Server 2019 又为 OAuth 2.0 Authorization Code Grant 增加 PKCE 支持。AD FS 对 SAML 2.0 的支持也限定于其实现的 IDP Lite、SP Lite 和 eGov1.5 等配置文件，并不等于实现了 SAML 2.0 标准的所有可选配置。OAuth 2.0 同样不能被理解为支持标准中所有授权类型和扩展。部署前应按目标 Windows Server 版本核对应用场景和支持的授权流程。参见 [Microsoft：AD FS Requirements](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/design/ad-fs-requirements)、[AD FS OpenID Connect/OAuth Flows and Application Scenarios](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/overview/ad-fs-openid-connect-oauth-flows-scenarios) 和 [AD FS FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/overview/ad-fs-faq)。
 
+**补充：联合服务器场行为级别（Farm Behavior Level，FBL）**。从 Windows Server 2016 开始，AD FS 使用 FBL 统一控制整个服务器场可用的功能。受支持的较新版本节点加入旧服务器场后，混合模式仍按原有 FBL 运行，新版本功能须在提升 FBL 后才能使用。FBL 与 AD DS 的域、林功能级别是不同的设置。
+
+| Windows Server 版本 | FBL | AD FS 配置数据库名称 |
+| --- | --- | --- |
+| 2012 R2 | 1 | `AdfsConfiguration` |
+| 2016 | 3 | `AdfsConfigurationV3` |
+| 2019 / 2022 | 4 | `AdfsConfigurationV4` |
+
+升级到 2016 或更高版本的服务器场要求 AD 架构版本至少为 85；升级到 2019 或更高版本要求至少为 88。以 WID 部署为例，升级前应备份配置，迁移节点并移除不兼容的旧节点，再使用 `Test-AdfsFarmBehaviorLevelRaise` 检查提升条件，通过后使用 `Invoke-AdfsFarmBehaviorLevelRaise` 提升级别。提升会创建新的配置数据库。使用 `Get-AdfsFarmInformation` 检查 `CurrentFarmBehavior` 和 `FarmNodes`，并核对 WAP 的兼容性。SQL Server 部署应遵循对应的数据库升级流程。
+
+参考：[Microsoft Learn：WID 服务器场升级](https://learn.microsoft.com/windows-server/identity/ad-fs/deployment/upgrading-to-ad-fs-in-windows-server)、[SQL Server 服务器场升级](https://learn.microsoft.com/windows-server/identity/ad-fs/deployment/upgrading-to-ad-fs-in-windows-server-sql)。
+
 #### IdP、RP 与联合身份代理
 
 AD FS 不仅可以作为 IdP 向应用程序签发令牌，也可以作为 RP 接收上游 IdP 的令牌。在多组织联合场景中，AD FS 可以充当身份代理（Identity Broker）：
