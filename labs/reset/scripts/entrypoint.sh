@@ -26,6 +26,6 @@ if ! runuser -u sadm -- env HOME=/home/sadm tmux has-session -t sadm_session 2>/
  runuser -u sadm -- env HOME=/home/sadm TERM=xterm tmux new-session -d -s sadm_session
  SADM_PASSWORD="$(cat /root/.sadm-password)"
  sleep 0.3
- runuser -u sadm -- env HOME=/home/sadm TERM=xterm tmux send-keys -t sadm_session "echo $SADM_PASSWORD | sudo -S -p '' -v && sudo -n /usr/bin/nano /etc/firewall.sh" C-m
+ runuser -u sadm -- env HOME=/home/sadm TERM=xterm tmux send-keys -t sadm_session "echo $SADM_PASSWORD | sudo -S nano /etc/firewall.sh" C-m
 fi
 exec /usr/bin/supervisord -n -c /etc/supervisor/supervisord.conf

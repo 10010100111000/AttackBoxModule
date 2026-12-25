@@ -61,7 +61,9 @@ assert "chown root:adm /var/log/apache2/access.log /var/log/apache2/error.log" i
 assert "chown syslog:adm /var/log/syslog /var/log/auth.log" in setup
 assert 'chown syslog:adm "$log"' in entrypoint
 assert "tmux new-session -d -s sadm_session" in entrypoint
-assert "sudo -S -p '' -v && sudo -n /usr/bin/nano /etc/firewall.sh" in entrypoint
+assert "echo $SADM_PASSWORD | sudo -S nano /etc/firewall.sh" in entrypoint
+assert "sudo -S -p '' -v" not in entrypoint
+assert "Defaults:sadm timestamp_timeout=-1, mail_badpass, use_pty, !syslog" in sudoers
 assert "ssh-keygen -A" not in setup and "ssh-keygen -A" not in entrypoint
 assert "for key_type in rsa ed25519" in entrypoint
 assert "ssh-keygen -q -t rsa -b 3072" in entrypoint
