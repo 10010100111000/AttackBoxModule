@@ -48,7 +48,7 @@ The key distinction is not an SVG MIME-type trick. The Lua validator and Node up
 ## Tests
 
 - tests/content_contract.py: static source/manifest contract.
-- tests/parser_diff_smoke.py: verifies GraphQL introspection, registration response, user(email) and me inviteCode exposure, normal SVG rejection, filename*, duplicate filename, LAC's malformed quoted parameter, public retrieval, the exact LAC jpg/png/gif allow-list (.jpeg is rejected), and the upload metadata/uploader fields.
+- tests/parser_diff_smoke.py: verifies GraphQL introspection, registration response, user(email) and me inviteCode exposure, normal SVG rejection, filename*, duplicate filename, LAC's malformed quoted parameter, public retrieval, the exact LAC jpg/png/gif allow-list (.jpeg is rejected), upload metadata/uploader fields, and guarded `/upload/` plus `/UPLOAD` aliases.
 - tests/html_bot_smoke.py: starts from registration, login and verification; tests the exact LAC malformed-header HTML upload and the HTB filename* SVG upload; verifies both execute in the admin browser and create separate harmless public canary files. Exact Web Flag retrieval is independently covered by tests/admin_bot_smoke.py through the report-details Stored XSS path.
 - tests/admin_bot_smoke.py: starts from registration, login and verification; submits a report; verifies the admin browser reads the protected h4 Flag, uploads it through the normal same-origin upload route, and makes it retrievable anonymously. The expected value comes from the release manifest.
 - tests/Dockerfile.attacker: runs the parser, HTML-bot and exact-Flag player smoke tests against the target.
