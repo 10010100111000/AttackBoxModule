@@ -227,7 +227,24 @@ AD DS 创建目录对象时，需要为对象建立安全描述符。对象类�
 - **Account Operators、Domain Admins 和 SYSTEM** 的权限来源可能同时涉及类默认权限、容器继承和受保护对象机制，不能只看显示名称就推断某条 ACE 的来源。
 - **RAS and IAS Servers、Cert Publishers、Windows Authorization Access Group、Terminal Server License Servers** 等主体只在相应功能或默认权限设计中有特定用途；组织可能调整这些 ACE，也可能因系统版本和应用安装而出现差异。
 
-原书表 16-2 的完整表格目前缺失，尚待取得原文后补齐；以上说明仅概括常见受托主体与权限类别，不作为原表的复原。在真实环境中，应检查目标对象的实际安全描述符，并结合 ACE 的继承来源、访问掩码、ObjectType 和 InheritedObjectType 判断权限。
+下表恢复自仓库旧版中文版，属于历史环境示例，尚未与英文原书逐项核对。
+
+表 16-2. 用户对象类默认安全描述符的 DACL
+
+| 受托人                                      | 权限                                                         |
+| ------------------------------------------ | ------------------------------------------------------------ |
+| Domain\Domain Admins                       | 完全控制                                                     |
+| Builtin\Account Operators                  | 完全控制                                                     |
+| System                                     | 完全控制                                                     |
+| Self                                       | 读取权限列出内容读取属性列表对象读取/写入个人信息读取/写入电话和邮件选项读取/写入Web信息更改密码发送为接收为 |
+| Authenticated Users                        | 读取权限读取一般信息读取公共信息读取个人信息读取Web信息       |
+| Domain\RAS and IAS Servers                 | 读取账户限制读取登录信息读取组成员身份读取远程访问信息       |
+| Domain\Cert Publishers                     | 读取/写入userCertificate                                     |
+| Builtin\Windows Authorization Access Group | 读取tokenGroupsGlobalAndUniversal                            |
+| Builtin\Terminal Server License Servers    | 读取/写入terminalServer                                      |
+| Everyone                                   | 更改密码                                                     |
+
+在真实环境中，应检查目标对象的实际安全描述符，并结合 ACE 的继承来源、访问掩码、ObjectType 和 InheritedObjectType 判断权限。
 
 > **排查提示**：如果需要确认某个新建用户对象为什么具有某项权限，先查看该对象 DACL 中对应 ACE 的 `Inherited` 标志和继承来源；若 ACE 是显式条目，再检查用户类的 `defaultSecurityDescriptor`、创建流程是否提供了安全描述符，以及后续是否有管理工具或应用程序修改过 ACL。不要仅根据 ADUC 的“读取”“写入”这类汇总权限名称作结论。
 
