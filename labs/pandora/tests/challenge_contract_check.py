@@ -49,6 +49,7 @@ def main() -> None:
     assert "'initial_wizard', '1'" in seed, 'Pandora initial configuration wizard must be marked complete'
     assert "'welcome_state', '-1'" in seed, 'Pandora WelcomeWindow wizard must be marked finished'
     assert "'autoupdate', '0'" in seed, 'offline Pandora lab must not auto-register or check Update Manager'
+    assert "'pandora_uid', 'OFFLINE'" in seed, 'offline Pandora lab must use the upstream explicit unregistered state'
     web_meta = frontmatter(web)
     full_meta = frontmatter(full)
     check_frontmatter(web_meta, 'Web Security', {'SQLi'})

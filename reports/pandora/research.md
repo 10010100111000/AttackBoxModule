@@ -42,6 +42,7 @@
 
 - 公网入口：PLAY by Panda.TTP 静态业务页已完成模板清理，保留品牌关系、监控服务介绍、联系方式和营业时间；导航、站内锚点、邮件链接均有实际去向。没有后端提交接口，因此不展示伪造的联系表单；无效价格、客户评价、合作商 Logo 和空链接已移除。静态资源与离线字体检查由 public-site CI #51607384337 通过。
 - Pandora FMS：使用真实上游 Console、原版数据库 schema 和默认 seed，不以自制登录页或静态截图替代。产品默认 admin/pandora 凭据必须在 HTB 风格实例中失效，管理员身份由真实 SQLi 会话伪造取得。
+- 首次登录注册向导：7.0NG.742 的 `general/register.php` 将空 `pandora_uid` 视为待注册，并在管理员首次登录时自动打开注册窗口；原版 Cancel registration AJAX 动作将该 token 写为 `OFFLINE`。Lab seed 采用相同的显式离线状态，并将 `autoupdate` 设为 0。这样既关闭不适用的在线注册提示，也保留“未注册”的真实状态，不伪造 Pandora FMS 注册成功。
 - 已有浏览器验收：登录、默认凭据拒绝、随机管理员登录、Agent inventory、Event 列表与 Web Flag、Report inventory、管理员 File Manager 原版上传和 PHP 以 Matt 身份执行；两条 RCE 路线的 SSH / User / Root 由独立 E2E 验证。
 - DB seed：至少包含多台 Agent、不同状态 Module、历史数据、Event、Report、用户与权限关系；所有导航项必须有真实页面或明确权限状态，不能出现意外 404/500/空白页。
 - 专用 Dashboard 菜单由固定上游 Community 源码中的 `enterprise_hook('dashboard_menu')` 注入，Dashboard 属于 Enterprise 扩展；Community 目标验收默认 `Pandora FMS Overview`，不把缺失的 Enterprise 页面记为靶机故障。

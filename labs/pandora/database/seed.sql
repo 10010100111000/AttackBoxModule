@@ -4,7 +4,8 @@ INSERT INTO tconfig (token, value) VALUES
 ('auditdir', '/var/www/pandora/pandora_console'),
 ('initial_wizard', '1'),
 ('welcome_state', '-1'),
-('autoupdate', '0')
+('autoupdate', '0'),
+('pandora_uid', 'OFFLINE')
 ON DUPLICATE KEY UPDATE value=VALUES(value);
 INSERT IGNORE INTO tconfig_os (id_os, name, description, icon_name) VALUES (1, 'Linux', 'Linux operating system', 'linux.png'), (2, 'Windows', 'Windows operating system', 'windows.png');
 
