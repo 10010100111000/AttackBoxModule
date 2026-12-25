@@ -93,6 +93,11 @@ def main():
     require("EXPECTED_FLAG" in admin_smoke and "querySelector('h4')" in admin_smoke and "FULL WEB FLAG E2E PASS" in admin_smoke,
             "end-to-end admin browser stored-XSS smoke")
 
+    attacker = read("labs/blackout-ops/tests/Dockerfile.attacker")
+    require("py_compile" in attacker and "parser_diff_smoke.py" in attacker and
+            "html_bot_smoke.py" in attacker and "admin_bot_smoke.py" in attacker,
+            "attacker image must compile and run all player smoke tests")
+
     print("Blackout Ops static content contract: PASS")
 
 if __name__ == "__main__":
