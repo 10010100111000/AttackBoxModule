@@ -34,7 +34,7 @@ The latest detailed independent write-up explicitly says no downloadable source 
 | Express integration | @as-integrations/express5@2.0.0 | Apollo-maintained Express 5 integration for Apollo Server 6. |
 | GraphQL implementation | graphql@17.1.0 | Required GraphQL.js line for Apollo Server 6. |
 | Frontend build | vite@8.4.6 | Vite is the only frontend build tool directly evidenced by the original bundle. |
-| Frontend language | typescript@7.0.2 | Reconstruction choice for a small typed SPA; no framework is assumed. |
+| Frontend language | typescript@7.1.2 | Reconstruction choice for a small typed SPA; no framework is assumed. |
 | Persistence | better-sqlite3@13.2.0 | Small embedded persistent SQL database for one isolated target; database engine is not claimed to match the original. |
 
 ### Important Apollo configuration
