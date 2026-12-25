@@ -2236,7 +2236,7 @@ KDC Signature 的校验算法选择取决于 KDC 支持的算法：支持 RC4-HM
 
 当前 MS-PAC 的 `PAC_SIGNATURE_DATA.SignatureType` 表只定义上述三种校验类型；即使 KILE 支持 AES-SHA2 票据加密类型，也不能据此推断 PAC 签名自动采用 AES-SHA2 校验类型。票据加密 Etype 与 PAC 签名算法必须分别核对。
 
-**Ticket Signature** 不覆盖 PAC 本身。KDC 先构造最终票据，将 PAC 授权数据替换为一个零字节，再对编码后的 `EncTicketPart` 计算 keyed hash。它用于检测票据中除 PAC 外的内容是否被非 KDC 主体修改。由于该签名使用 `krbtgt` 密钥，普通应用服务不能仅凭自己的服务密钥验证它。按照 MS-PAC 规范，Ticket Signature 应包含在未使用 `krbtgt` 账户密钥或信任账户密钥加密的票据中；这也是它主要出现在服务票据中的原因。
+**Ticket Signature** 不覆盖 PAC 本身。KDC 先构造最终票据，将 PAC 授权数据替换为一个零字节，再对采用 ASN.1 DER 编码的 `EncTicketPart` 计算 keyed hash。它用于检测票据中除 PAC 外的内容是否被非 KDC 主体修改。由于该签名使用 `krbtgt` 密钥，普通应用服务不能仅凭自己的服务密钥验证它。按照 MS-PAC 规范，Ticket Signature 应包含在未使用 `krbtgt` 账户密钥或信任账户密钥加密的票据中；这也是它主要出现在服务票据中的原因。
 
 **Extended KDC Signature** 是完整 PAC 的 keyed hash，由 KDC 使用 `krbtgt` 密钥生成。它用于检测 PAC 是否被非 KDC 主体修改。Microsoft 将其作为 Extended KDC Checksum 定义在 `PAC_INFO_BUFFER.ulType = 0x00000013` 中。它与 Ticket Signature 不同：前者覆盖 PAC，后者覆盖排除 PAC 后的票据部分。按照 MS-PAC 规范，Extended KDC Signature 也应包含在未使用 `krbtgt` 账户密钥或信任账户密钥加密的票据中。
 
@@ -2252,6 +2252,8 @@ Microsoft 的 MS-PAC 规范明确规定了处理顺序。不能只记住四个�
 2. **Extended KDC Signature**：准备完整 PAC，并将 Extended KDC、Server 和 KDC 签名字段按规范置为零；使用 `krbtgt` 密钥对整个 PAC 计算签名。
 3. **Server Signature**：Extended KDC Signature 已经生成后，使用服务账户长期密钥对 PAC 计算 Server Signature；计算时按规范将 Server Signature 与 KDC Signature 字段置零。
 4. **KDC Signature**：最后使用 `krbtgt` 密钥，对 Server Signature 字段计算反签名。
+
+当票据因续订等操作发生修改时，MS-PAC §2.8.2 和 §2.8.3 规定 KDC 应（SHOULD）检查已有签名的完整性，再重新计算适用的四种签名，而不是直接沿用旧签名。参见 [Ticket Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/76c10ef5-de76-44bf-b208-0d8750fc2edd) 和 [Extended KDC Signature](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/9cf6f6ad-6b76-44b3-aefa-901aa1ff5a08)。
 
 可以把这个过程理解为：Ticket Signature 保护票据主体（不含 PAC），Extended KDC Signature 保护 PAC 整体，Server Signature 让目标服务验证 PAC，KDC Signature 再由 KDC 对服务签名进行背书。
 
