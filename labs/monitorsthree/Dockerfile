@@ -26,7 +26,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
  && for volume in /tmp/monitorsthree-export/monitorsthree.htb:6666/opt/duplicati-*.dlist /tmp/monitorsthree-export/monitorsthree.htb:6666/opt/duplicati-*.dblock /tmp/monitorsthree-export/monitorsthree.htb:6666/opt/duplicati-*.dindex; do \
       [ -d "$volume" ] || continue; \
       name=$(basename "$volume"); \
-      (cd "$volume" && zip -qr "/tmp/monitorsthree-backups/$name.zip" *); \
+      (cd "$volume" && find . -mindepth 1 -print0 | xargs -0 zip -q "/tmp/monitorsthree-backups/$name.zip"); \
     done \
  && test "$(find /tmp/monitorsthree-backups -maxdepth 1 -type f -name '*.dlist.zip' | wc -l | tr -d ' ')" = 3 \
  && test "$(find /tmp/monitorsthree-backups -maxdepth 1 -type f -name '*.dblock.zip' | wc -l | tr -d ' ')" = 3 \
