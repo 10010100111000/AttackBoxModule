@@ -925,6 +925,10 @@ Microsoft 管理文档中的 SDProp 在此指 AdminSDHolder 的周期性保护�
 - SDProp：识别受保护对象，并定期将模板权限应用到这些对象。
 - 受保护对象：保存应用后的安全描述符，并关闭来自父 OU 的 DACL 继承。
 
+![AdminSDHolder 与 SDProp 的关系](./image/diagrams/adminsdholder-sdprop.svg)
+
+*补充示意图：AdminSDHolder 保存权限模板，SDProp 周期性维护受保护对象；adminCount=1 仅为辅助线索。*
+
 这也解释了为什么管理员直接在某个受保护账户上添加的 ACE，之后可能被 SDProp 按模板移除。若需要调整受保护对象的通用权限，应评估并修改该域的 AdminSDHolder 模板，而不是只修改某个成员对象。
 
 **受保护账户和组的范围**
