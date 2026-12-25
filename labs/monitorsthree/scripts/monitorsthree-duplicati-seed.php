@@ -86,7 +86,7 @@ try {
 
     $xsrf = xsrfCookie();
     $headers = ['Content-Type: application/json', 'X-XSRF-Token: ' . $xsrf];
-    $backups = json_decode(request('GET', '/api/v1/backups'), true, 512, JSON_THROW_ON_ERROR);
+    $backups = json_decode(request('GET', '/api/v1/backups', null, $headers), true, 512, JSON_THROW_ON_ERROR);
 
     $backupId = null;
     foreach ($backups as $entry) {
@@ -126,7 +126,7 @@ try {
         );
         $backupId = isset($created['ID']) ? (string)$created['ID'] : null;
         if ($backupId === null) {
-            $backups = json_decode(request('GET', '/api/v1/backups'), true, 512, JSON_THROW_ON_ERROR);
+            $backups = json_decode(request('GET', '/api/v1/backups', null, $headers), true, 512, JSON_THROW_ON_ERROR);
             foreach ($backups as $entry) {
                 if (($entry['Backup']['Name'] ?? '') === 'Cacti Backup') {
                     $backupId = (string)$entry['Backup']['ID'];
