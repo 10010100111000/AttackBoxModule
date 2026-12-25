@@ -85,12 +85,65 @@ report = gql(
 assert report["status"] == "PENDING"
 
 deadline = time.time() + 60
+html_passed = False
 while time.time() < deadline:
     response = requests.get(BASE + "/files/" + proof_name, timeout=10)
     if response.status_code == 200:
         assert response.text == "BLACKOUT_HTML_BOT_CANARY", response.text
-        print("BLACKOUT OPS MULTIPART HTML -> ADMIN BOT -> PUBLIC FILE SMOKE PASS")
-        raise SystemExit(0)
+        html_passed = True
+        break
     time.sleep(1)
+if not html_passed:
+    raise SystemExit("Admin bot did not execute the uploaded HTML evidence")
+print("BLACKOUT OPS LAC HTML -> ADMIN BOT SMOKE PASS")
 
-raise SystemExit("Admin bot did not execute the uploaded HTML evidence")
+svg_name = "evidence-" + uuid.uuid4().hex[:10] + ".svg"
+svg_proof_name = "svg-bot-" + uuid.uuid4().hex[:10] + ".jpg"
+svg = f"""<svg xmlns="http://www.w3.org/2000/svg"><script><![CDATA[
+const form = new FormData();
+form.append('file', new Blob(['BLACKOUT_SVG_BOT_CANARY'], {{type:'image/jpeg'}}), '{svg_proof_name}');
+fetch('/upload', {{method:'POST', body:form}}).then(() => {{
+  setTimeout(() => {{ location.href = '/dashboard'; }}, 250);
+}});
+]]></script></svg>""".encode()
+
+svg_boundary = "----BlackoutSvg" + uuid.uuid4().hex
+svg_multipart = (
+    f"--{svg_boundary}\\r\\n"
+    f'Content-Disposition: form-data; name="file"; filename="evidence.png"; filename*=UTF-8\\'\\'{svg_name}\\r\\n'
+    "Content-Type: image/svg+xml\\r\\n\\r\\n"
+).encode() + svg + f"\\r\\n--{svg_boundary}--\\r\\n".encode()
+svg_uploaded = session.post(
+    BASE + "/upload",
+    data=svg_multipart,
+    headers={"Content-Type": f"multipart/form-data; boundary={svg_boundary}"},
+    timeout=15
+)
+assert svg_uploaded.status_code == 200, (svg_uploaded.status_code, svg_uploaded.text)
+svg_response = session.get(BASE + "/files/" + svg_name, timeout=10)
+assert svg_response.status_code == 200
+assert svg_response.headers.get("Content-Type", "").startswith("image/svg+xml")
+
+svg_report = gql(
+    "mutation($title:String!,$details:String!,$url:String){submitIncidentReport(title:$title,details:$details,evidenceUrl:$url){id status}}",
+    {
+        "title": "SVG evidence browser smoke",
+        "details": "Please inspect the uploaded SVG evidence.",
+        "url": "http://127.0.0.1:1337/files/" + svg_name
+    }
+)["submitIncidentReport"]
+assert svg_report["status"] == "PENDING"
+
+deadline = time.time() + 60
+svg_passed = False
+while time.time() < deadline:
+    response = requests.get(BASE + "/files/" + svg_proof_name, timeout=10)
+    if response.status_code == 200:
+        assert response.text == "BLACKOUT_SVG_BOT_CANARY", response.text
+        svg_passed = True
+        break
+    time.sleep(1)
+if not svg_passed:
+    raise SystemExit("Admin bot did not execute the uploaded SVG evidence")
+
+print("BLACKOUT OPS FILENAME-STAR SVG -> ADMIN BOT SMOKE PASS")
