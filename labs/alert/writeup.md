@@ -50,19 +50,19 @@ curl -i "$TARGET/messages.php"
 
 ### 接收浏览器测试结果
 
-管理员 Chromium 在靶机容器内运行。要接收浏览器读取到的内容，需要准备一个从靶机网络可达的 HTTP 接收端。优先使用攻击沙箱在 Lab VPN/内网中的地址，不要使用无法从靶机访问的本地回环地址。
+先查看攻击机的 VPN 接口地址：
 
 ~~~bash
 $ ip -4 addr show tun0
 ~~~
 
-如果环境使用其他 VPN 接口，使用该接口地址；也可以通过到目标的路由查看攻击端出接口：
+也可以通过路由查询确认访问靶机时使用的源地址：
 
 ~~~bash
 $ ip route get <TARGET_IP>
 ~~~
 
-先在运行监听程序的终端中设置攻击沙箱在 Lab VPN/内网中可达的地址。不要使用公网地址，也不要绑定到 0.0.0.0；下面的监听程序只绑定到这个内网 IP，并仅接受 /browser-proof 路径：
+将该地址设为 `CALLBACK_IP`，启动 HTTP 接收程序：
 
 ~~~bash
 $ export CALLBACK_IP="<ATTACKBOX_VPN_IP>"
@@ -98,7 +98,7 @@ $ python3 listener.py
 $ export CALLBACK_IP="<ATTACKBOX_VPN_IP>"
 ~~~
 
-确保靶机能够通过 Lab VPN/内网路由访问该 IP 的 9090/TCP，并由 ACL/主机防火墙限制来源；不要在公网接口开放此监听端口。
+接收程序监听 `CALLBACK_IP:9090`。
 
 ### 上传测试文档
 
