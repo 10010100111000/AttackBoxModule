@@ -13,6 +13,7 @@ sudoers = (LAB / "config/sudoers-reset-sadm").read_text(encoding="utf-8")
 setup = (LAB / "scripts/build-setup.sh").read_text(encoding="utf-8")
 entrypoint = (LAB / "scripts/entrypoint.sh").read_text(encoding="utf-8")
 dockerfile = (LAB / "Dockerfile").read_text(encoding="utf-8")
+chain = (LAB / "tests/full_chain.py").read_text(encoding="utf-8")
 
 assert len(reset.encode("utf-8")) == 1154, "published reset_password.php source length changed"
 assert "new SQLite3('private_34eee5d2/db.sqlite')" in reset
@@ -76,5 +77,22 @@ assert "Components: main restricted universe multiverse" in dockerfile
 assert "main universe" in dockerfile
 assert "reset.trytopwn.test" in (LAB / "config/000-default.conf").read_text(encoding="utf-8")
 assert "rsh-redone-client" in (LAB / "tests/attacker.Dockerfile").read_text(encoding="utf-8")
+
+# Keep the E2E privilege-escalation test aligned with the documented Nano path.
+assert "shell_ready" not in chain, "do not infer shell success from tmux pane process names"
+assert 'tmux send-keys -t sadm_session C-t' not in chain
+assert 'tmux send-keys -t sadm_session C-r' in chain
+assert 'tmux send-keys -t sadm_session C-x' in chain
+assert 'tmux_send("reset; bash 1>&0 2>&0")' in chain
+assert chain.count("root_probe = (") == 1
+assert chain.count("tmux_send(root_probe)") == 1
+nano_pos = chain.index('tmux_send("sudo /usr/bin/nano /etc/firewall.sh")')
+read_pos = chain.index('tmux send-keys -t sadm_session C-r')
+execute_pos = chain.index('tmux send-keys -t sadm_session C-x')
+shell_pos = chain.index('tmux_send("reset; bash 1>&0 2>&0")')
+probe_pos = chain.index("root_probe = (")
+send_probe_pos = chain.index("tmux_send(root_probe)")
+assert nano_pos < read_pos < execute_pos < shell_pos < probe_pos < send_probe_pos
+assert "__RESET_ROOT_UID__0" in chain and 'FLAGS["root"] in pane' in chain
 
 print("PASS: Reset source contract, exact reset endpoint listing, web entry, R-services, trust files, tmux and sudo path.")

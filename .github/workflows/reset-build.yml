@@ -4,12 +4,30 @@ on:
   push:
     branches: [main, lab/htb-reset]
     paths:
-      - "labs/reset/**"
+      - "labs/reset/Dockerfile"
+      - "labs/reset/app/**"
+      - "labs/reset/config/**"
+      - "labs/reset/scripts/**"
+      - "labs/reset/secrets/**"
+      - "labs/reset/flags/**"
+      - "labs/reset/tests/**"
+      - "labs/reset/writeup-challenges.json"
+      - "challenges/reset/**"
+      - "challenges/reset-web/**"
       - ".github/workflows/reset-build.yml"
   pull_request:
     branches: [main]
     paths:
-      - "labs/reset/**"
+      - "labs/reset/Dockerfile"
+      - "labs/reset/app/**"
+      - "labs/reset/config/**"
+      - "labs/reset/scripts/**"
+      - "labs/reset/secrets/**"
+      - "labs/reset/flags/**"
+      - "labs/reset/tests/**"
+      - "labs/reset/writeup-challenges.json"
+      - "challenges/reset/**"
+      - "challenges/reset-web/**"
       - ".github/workflows/reset-build.yml"
   workflow_dispatch:
 
