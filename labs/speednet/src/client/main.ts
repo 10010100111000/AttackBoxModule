@@ -58,13 +58,14 @@ function setPendingOtp(value: PendingOtp): void {
 }
 
 function escapeHtml(value: unknown): string {
-  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+  const entities: Record<string, string> = {
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#39;",
-  })[char] ?? char);
+  };
+  return String(value ?? "").replace(/[&<>"']/g, (char) => entities[char] ?? char);
 }
 
 function icon(name: "wifi" | "mail" | "lock" | "user" | "shield" | "receipt" | "chart" | "download" | "logout" | "arrow" | "check", size = 24): string {
