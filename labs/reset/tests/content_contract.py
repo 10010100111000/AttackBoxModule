@@ -79,8 +79,8 @@ assert "sshd -t -f /etc/ssh/sshd_config" in entrypoint
 assert "rm -f /etc/ssh/ssh_host_*" in dockerfile
 assert "sudo -S -l" not in entrypoint
 assert "EXPOSE 22 80 512 513 514" in dockerfile
-assert "Components: main restricted universe multiverse" in dockerfile
-assert "main universe" in dockerfile
+assert "jammy main restricted universe multiverse" in dockerfile
+assert "jammy-updates main restricted universe multiverse" in dockerfile
 assert "reset.trytopwn.test" in (LAB / "config/000-default.conf").read_text(encoding="utf-8")
 assert "rsh-redone-client" in (LAB / "tests/attacker.Dockerfile").read_text(encoding="utf-8")
 
