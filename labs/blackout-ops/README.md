@@ -53,41 +53,19 @@ The key distinction is not an SVG MIME-type trick. The Lua validator and Node up
 
 ## Local Docker acceptance
 
-Run these commands from the repository root. They build the target and the independent player image without adding or invoking a GitHub Actions workflow.
+Run one command from the repository root. It executes the static contract, builds the target and independent attacker images, waits for target health, runs all three player smoke tests, and removes its temporary container and network on exit. It does not invoke GitHub Actions.
 
 ```sh
-python3 labs/blackout-ops/tests/content_contract.py
-
-docker network create blackout-ops-test
-
-docker build -t ttp-blackout-ops:local \
-  -f labs/blackout-ops/Dockerfile labs/blackout-ops
-
-docker run -d --name blackout-ops-target \
-  --network blackout-ops-test \
-  --network-alias blackout-ops-target \
-  -p 1337:1337 \
-  ttp-blackout-ops:local
-
-for attempt in $(seq 1 90); do
-  status="$(docker inspect -f '{{.State.Health.Status}}' blackout-ops-target)"
-  [ "$status" = healthy ] && break
-  [ "$status" != unhealthy ] || { docker logs blackout-ops-target; exit 1; }
-  sleep 2
-done
-test "$(docker inspect -f '{{.State.Health.Status}}' blackout-ops-target)" = healthy
-
-docker build -t ttp-blackout-ops-attacker:local \
-  -f labs/blackout-ops/tests/Dockerfile.attacker labs/blackout-ops
-
-docker run --rm --network blackout-ops-test \
-  ttp-blackout-ops-attacker:local
-
-docker rm -f blackout-ops-target
-docker network rm blackout-ops-test
+sh labs/blackout-ops/tests/run_local_acceptance.sh
 ```
 
-The attacker image runs the parser differential smoke, LAC malformed-header HTML-to-admin-browser smoke, and exact Web Flag stored-XSS acceptance in sequence. The target exposes port 1337; Node remains bound to loopback port 3000.
+If host port 1337 is already occupied, choose another published port:
+
+```sh
+HOST_PORT=1338 sh labs/blackout-ops/tests/run_local_acceptance.sh
+```
+
+The target still listens on container port 1337; Node remains bound to loopback port 3000.
 
 ## Reconstruction boundaries
 
