@@ -15,6 +15,8 @@ tags:
 
 订单入口使用虚拟主机 `staging-order.mango.ttp`，请先将该主机名映射到靶机地址；HTTPS 证书也会提供这一线索。
 
+Analytics 页面使用短主机名 `m.ttp`，访问前也需要将它映射到靶机地址。
+
 ~~~quiz
 title: 订单站点使用的数据库
 kind: question
