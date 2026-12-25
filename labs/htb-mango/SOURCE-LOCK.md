@@ -31,7 +31,7 @@
 | OS | Ubuntu 18.04.2 LTS; kernel 4.15.0-64-generic appears in SSH transcripts | Use Ubuntu 18.04 root filesystem; do not replace with Debian or Alpine |
 | SSH | OpenSSH 7.6p1 Ubuntu 4ubuntu0.3 on TCP/22; `AllowUsers mango root` | Preserve password SSH for mango, deny SSH login to admin, and permit root public-key login with `PermitRootLogin prohibit-password` |
 | HTTP | Apache 2.4.29 on TCP/80; default vhost uses `/var/www/html` and returns 403; `staging-order.mango.htb` maps to `/var/www/staging` | Preserve the default 403 and the order-host route without exposing a new service |
-| HTTP virtual host | staging-order.mango.htb on TCP/80 serves the PHP login page | Use staging-order.mango.ttp; preserve Host-based route |
+| HTTP virtual host | staging-order.mango.htb on TCP/80 serves the PHP login page | Use order.ttp; preserve Host-based route |
 | HTTPS | Apache 2.4.29 on TCP/443; default SSL vhost uses `/var/www/live` and the Apache certificate/key paths | Search Base is served over HTTPS for both the default host and staging-order host |
 | TLS certificate | CN staging-order.mango.htb; organization Mango Prv Ltd.; email admin@mango.htb | Generate local certificate using corresponding .ttp names; certificate remains a discovery clue |
 | Search Base | Sparse Google-like page; search returns zero results; most links are dead; Analytics is the only useful link | Preserve page and zero-result behavior; do not invent a search backend |
@@ -70,8 +70,8 @@ Do not describe reconstructed package revisions as original host facts when the 
 ## Service and Host behavior
 
 - TCP/22: OpenSSH.
-- TCP/80: default host returns 403; staging-order.mango.ttp serves the login application.
-- TCP/443: Search Base is served for `mango.ttp`, `staging-order.mango.ttp`, and the short Analytics alias `m.ttp`; all resolve to the same target and use the default SSL vhost.
+- TCP/80: default host returns 403; order.ttp serves the login application.
+- TCP/443: Search Base is served for `mango.ttp`, `order.ttp`, and the short Analytics alias `m.ttp`; all resolve to the same target and use the default SSL vhost.
 - MongoDB startup: `/etc/mongod.conf`, bind IP `127.0.0.1`, port `27017`, journal enabled, log `/var/log/mongodb/mongod.log`.
 - The TLS certificate's staging-order hostname is a real discovery clue.
 - MongoDB listens only on 127.0.0.1:27017 and is not exposed as a target port.
@@ -168,7 +168,7 @@ Reference identity, ports, virtual-host behavior, visible pages, MongoDB 4.0.12 
 - Do not substitute the 2017 Kauffman Index data as a drop-in: its Startup Density denominator is based on the existing employer-business population, whereas the 2015 screenshot/report metric is per 100,000 resident population.
 - The local page now builds the pivot-style HTML table from the screenshot-backed records and draws the selected-year pie chart with Canvas. The year selector updates the chart and legend. All assets are served locally; no Flexmonster or CodePen request is made.
 - The original full CSV and original report JSON remain unavailable. The checked-in JSON is a 50-record screenshot-backed slice and must not be described as the full Kauffman data export.
-- The short `m.ttp` hostname is served by the HTTPS default vhost and included in the generated certificate SAN alongside `staging-order.mango.ttp` and `mango.ttp`. The Docker build verifies the SAN, and the container healthcheck requests `/analytics.php` through `m.ttp`. The historical CodePen host is not required in the player's hosts file.
+- The short `m.ttp` hostname is served by the HTTPS default vhost and included in the generated certificate SAN alongside `order.ttp` and `mango.ttp`. The Docker build verifies the SAN, and the container healthcheck requests `/analytics.php` through `m.ttp`. The historical CodePen host is not required in the player's hosts file.
 - The external player-path test now forces an SSH PTY for the `su - admin` password prompt directly. It no longer nests a `script` PTY inside SSH; the same test continues to verify the User Flag, jjs key write, root SSH login, and direct-admin SSH denial.
 - The Docker build removes the temporary `jjsprobe` account after the SGID identity probe; Ubuntu's `userdel` also removes its now-unused private primary group, leaving no test-only account/group in the final image.
 - The container healthcheck now validates the live `mango.users` collection after startup: exactly two documents, both original ObjectIds, the original field sets (plus only the TTP `service_reference` on admin), and only MongoDB's automatic `_id_` index.
