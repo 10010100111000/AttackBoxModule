@@ -30,7 +30,7 @@ class DifferentialRedirectHandler(BaseHTTPRequestHandler):
     def log_message(self, _format, *_args):
         return
 
-fixture = ThreadingHTTPServer(("0.0.0.0", 8080), DifferentialRedirectHandler)
+fixture = ThreadingHTTPServer(("0.0.0.0", 80), DifferentialRedirectHandler)
 threading.Thread(target=fixture.serve_forever, daemon=True).start()
 try:
     session = requests.Session()
@@ -39,7 +39,7 @@ try:
     assert session.get(TARGET_URL + "/secret", timeout=10).status_code == 403
     direct = session.post(TARGET_URL + "/", data={"url":"http://127.0.0.1:1337/secret"}, timeout=15)
     assert "Malicious input detected." in direct.text
-    result = session.post(TARGET_URL + "/", data={"url":"http://saturn-attacker:8080/"}, timeout=20)
+    result = session.post(TARGET_URL + "/", data={"url":"http://saturn-attacker/"}, timeout=20)
     assert result.status_code == 200 and EXPECTED_FLAG in result.text
     agents = DifferentialRedirectHandler.seen_user_agents
     assert len(agents) == 2, f"Expected two requests, got {len(agents)}"

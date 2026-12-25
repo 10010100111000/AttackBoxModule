@@ -117,5 +117,9 @@
     "The Saturn image is copied unchanged from the locked reconstruction repository.",
     "The upstream HTB flag is replaced with a versioned TTP Web Flag stored at /app/flag.txt.",
     "The single Web objective is retained; no SSH, Linux User, or Root stage is added."
-  ]
+  ],
+  "test_harness": {
+    "fixture_port": 80,
+    "reason": "SafeURL 1.3 parses an explicit URL port as an integer while its default port whitelist stores strings. The original target is unchanged; the isolated test fixture uses default HTTP port 80 so the normal business path passes the original validation logic."
+  }
 }

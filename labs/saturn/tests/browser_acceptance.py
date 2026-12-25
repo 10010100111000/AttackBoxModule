@@ -6,7 +6,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 TARGET_URL = "http://saturn-target:1337"
-ARTIFACTS = Path("/home/pwuser/saturn/artifacts")
+ARTIFACTS = Path("/artifacts")
 ARTIFACTS.mkdir(parents=True, exist_ok=True)
 HITS = Counter()
 USER_AGENTS = []
@@ -28,7 +28,7 @@ class NormalFixtureHandler(BaseHTTPRequestHandler):
     def log_message(self, _format, *_args):
         return
 
-fixture = ThreadingHTTPServer(("0.0.0.0", 8080), NormalFixtureHandler)
+fixture = ThreadingHTTPServer(("0.0.0.0", 80), NormalFixtureHandler)
 threading.Thread(target=fixture.serve_forever, daemon=True).start()
 try:
     with sync_playwright() as playwright:
@@ -46,9 +46,12 @@ try:
         assert page.request.get(TARGET_URL + "/secret").status == 403
         page.screenshot(path=str(ARTIFACTS / "saturn-home.png"), full_page=True)
 
-        page.locator("input[name='url']").fill("http://saturn-attacker:8080/normal")
+        page.locator("input[name='url']").fill("http://saturn-attacker/normal")
         with page.expect_navigation(wait_until="domcontentloaded"):
             page.get_by_role("button", name="Search").click()
+        if page.locator("#result iframe").count() != 1:
+            alert = page.locator(".alert").inner_text() if page.locator(".alert").count() else "(no alert rendered)"
+            raise AssertionError(f"Normal proxy request was rejected: {alert}; fixture hits={dict(HITS)}; User-Agents={USER_AGENTS}")
         body = page.frame_locator("#result iframe").locator("body")
         body.wait_for()
         assert "SATURN_NORMAL_RESPONSE" in body.inner_text()

@@ -72,7 +72,8 @@ jobs:
         if: always()
         run: |
           mkdir -p artifacts/saturn-g35
-          docker cp saturn-browser:/home/pwuser/saturn/artifacts/. artifacts/saturn-g35/ 2>/dev/null || true
+          docker cp saturn-browser:/artifacts/. artifacts/saturn-g35/ 2>/dev/null || true
+          docker logs saturn-browser > artifacts/saturn-g35/browser.log 2>&1 || true
           docker logs saturn-target > artifacts/saturn-g35/target.log 2>&1 || true
           docker inspect saturn-target > artifacts/saturn-g35/target-inspect.json 2>/dev/null || true
       - name: Upload G3.5 browser evidence

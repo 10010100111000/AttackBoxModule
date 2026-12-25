@@ -156,7 +156,7 @@
 
 ## 下一步
 
-**当前 catalog 共 93 台 Lab，92 台已有对应范围的 E2E 通过证据，1 台待完成（Quackerjack）。Socket Agile 已通过完整 Web → User → Root E2E，包括原版 Debugger → 数据库凭据恢复与全局 bashrc / Root 登录触发机制；Quackerjack 正在补齐原版 CVE-2020-10879 外部玩家路径。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
+**当前分支 catalog 共 96 台 Lab，94 台已有对应范围的 E2E 通过证据，2 台待完成（Quackerjack、Saturn）。Saturn 的公开源码、原始页面素材和依赖已锁定；容器构建与 Healthcheck 已通过，正常业务 Chromium 验收正在修正默认 HTTP 端口测试夹具，完整 SSRF E2E 仍受 G3.5 门禁约束。
 
 ## Race 发布门槛
 
