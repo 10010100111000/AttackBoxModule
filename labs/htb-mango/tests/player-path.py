@@ -117,6 +117,7 @@ def extract_password(username, oracle, max_length):
 def ssh_password_command(args, username):
     return [
         "sshpass", "-e", "ssh",
+        "-tt",
         "-p", str(args.ssh_port),
         "-o", "StrictHostKeyChecking=no",
         "-o", "UserKnownHostsFile=/dev/null",
@@ -149,9 +150,8 @@ def ssh_root_command(args):
 
 def verify_ssh_and_privilege_path(args, credentials, user_flag, root_flag):
     remote = (
-        "script -q -c 'su - admin -c "
-        "\"id -u; cat /home/admin/user.txt; "
-        "jjs -scripting /tmp/mango-jjs-authorize-root.js\"' /dev/null"
+        'su - admin -c "id -u; cat /home/admin/user.txt; '
+        'jjs -scripting /tmp/mango-jjs-authorize-root.js"'
     )
     env = os.environ.copy()
     env["SSHPASS"] = credentials["mango"]
