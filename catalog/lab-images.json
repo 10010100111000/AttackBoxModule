@@ -2124,7 +2124,14 @@
       "slug": "twomillion",
       "path": "labs/twomillion",
       "dockerfile": "labs/twomillion/Dockerfile",
-      "status": "unpublished"
+      "status": "versioned",
+      "published_image_history": [],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:twomillion-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:twomillion-sha-4cc6497edc68",
+      "published_commit": "4cc6497edc689cfa910e6366d12338eae4abfc43",
+      "published_image_digest": "sha256:3c9276843f39ef59eeb0e14a80ed2366f49f221dc897b54be4da73e9b7cbbb42",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51751394056"
     },
     {
       "slug": "underpass",
