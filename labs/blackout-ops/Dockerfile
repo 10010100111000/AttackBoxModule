@@ -14,7 +14,7 @@ ENV NODE_ENV=production \
     PORT=3000 \
     DB_PATH=/var/lib/blackout-ops/app.sqlite \
     UPLOAD_DIR=/var/lib/blackout-ops/uploads \
-    FLAG_PATH=/opt/blackout/flags/web.txt \
+    FLAG_PATH=/flag.txt \
     PUPPETEER_CACHE_DIR=/opt/puppeteer-cache \
     BOT_APP_ORIGIN=http://127.0.0.1:1337
 
@@ -46,17 +46,14 @@ COPY public/ /opt/blackout/public/
 COPY views/ /opt/blackout/views/
 COPY config/upload-guard.lua /opt/blackout/config/upload-guard.lua
 COPY vendor/lua-resty-multipart-parser/ /opt/blackout/vendor/lua-resty-multipart-parser/
-COPY seeds/admin.json /opt/blackout/seeds/admin.json
-COPY flags/web.txt /opt/blackout/flags/web.txt
+COPY flags/web.txt /flag.txt
 COPY scripts/entrypoint.sh /usr/local/bin/blackout-entrypoint
 COPY config/openresty.conf /usr/local/openresty/nginx/conf/nginx.conf
 
 RUN set -eux; \
     chmod 0755 /usr/local/bin/blackout-entrypoint; \
-    chown root:blackout-web /opt/blackout/flags/web.txt; \
-    chmod 0440 /opt/blackout/flags/web.txt; \
-    chown root:root /opt/blackout/seeds/admin.json; \
-    chmod 0400 /opt/blackout/seeds/admin.json; \
+    chown root:blackout-web /flag.txt; \
+    chmod 0440 /flag.txt; \
     chown -R root:blackout-web /opt/puppeteer-cache; \
     chmod -R g+rX /opt/puppeteer-cache; \
     node --check /opt/blackout/app.js; \
