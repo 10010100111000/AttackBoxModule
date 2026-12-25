@@ -22,7 +22,8 @@ fi
 mariadb -uroot cacti < /opt/monitorsthree/sql/cacti-seed.sql
 mariadb -uroot -e "FLUSH PRIVILEGES"
 
-/usr/local/sbin/monitorsthree-duplicati --initialize
+test -s /config/Duplicati-server.sqlite
+test -s /config/CTADPNHLTC.sqlite
 
 supervisorctl -c /etc/supervisor/supervisord.conf start php-fpm nginx sshd cron duplicati xsp4
 echo 'MonitorsThree services initialized'
