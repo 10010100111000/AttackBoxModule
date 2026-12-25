@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+for i in $(seq 1 60); do
+  if mariadb-admin --protocol=socket -uroot ping --silent >/dev/null 2>&1; then break; fi
+  sleep 1
+done
+mariadb-admin --protocol=socket -uroot ping --silent >/dev/null
+
+WEB_FLAG=$(jq -r '.flags.web' /etc/monitorsthree/flags.json)
+sed "s/__WEB_FLAG__/$WEB_FLAG/g" /opt/monitorsthree/sql/monitorsthree.sql | mariadb -uroot
+
+mariadb -uroot -e "CREATE DATABASE IF NOT EXISTS cacti CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+mariadb -uroot -e "CREATE USER IF NOT EXISTS 'cactiuser'@'localhost' IDENTIFIED BY 'cactiuser'"
+mariadb -uroot -e "GRANT ALL PRIVILEGES ON cacti.* TO 'cactiuser'@'localhost'"
+mariadb -uroot -e "GRANT SELECT ON mysql.time_zone_name TO 'cactiuser'@'localhost'"
+if ! mariadb -uroot -Nse "SELECT 1 FROM information_schema.tables WHERE table_schema='cacti' AND table_name='user_auth'" | grep -q 1; then
+  mariadb -uroot cacti < /var/www/html/cacti/cacti.sql
+fi
+mariadb -uroot cacti < /opt/monitorsthree/sql/cacti-seed.sql
+mariadb -uroot -e "FLUSH PRIVILEGES"
+
+/usr/local/sbin/monitorsthree-duplicati --initialize
+
+supervisorctl -c /etc/supervisor/supervisord.conf start php-fpm nginx sshd cron duplicati xsp4
+echo 'MonitorsThree services initialized'
