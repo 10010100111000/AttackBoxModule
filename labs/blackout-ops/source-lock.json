@@ -179,7 +179,7 @@
     "run_local_acceptance.sh runs the static contract, builds target and attacker images, waits for health, executes parser, browser, egress and exact-Flag player suites, and cleans up its temporary container and network.",
     "content_contract.py checks all lowercase/uppercase HTTP(S)_PROXY and NO_PROXY variables, explicit Chromium proxy/bypass flags, and the attacker network alias used by the non-loopback egress probe.",
     "content_contract.py checks that all lowercase/uppercase HTTP(S)_PROXY and NO_PROXY variables are set in both the image and non-root Node/Bot process.",
-    "egress_policy_smoke.py resolves attacker.test and asserts it is non-loopback, submits a report to that peer, and fails if the admin browser reaches it; the preceding HTML smoke separately proves loopback access remains functional."
+    "egress_policy_smoke.py resolves attacker.test, verifies it is non-loopback and TCP-reachable, submits a report to that peer, and fails if the admin browser reaches it; the preceding HTML smoke separately proves loopback access remains functional."
   ],
   "runtime_verification": {
     "static_contract": "source-level assertions are defined in content_contract.py; 26 current cross-file source assertions were manually checked against the GitHub branch. The contract script was syntax-checked but not executed against a full checked-out repository.",
