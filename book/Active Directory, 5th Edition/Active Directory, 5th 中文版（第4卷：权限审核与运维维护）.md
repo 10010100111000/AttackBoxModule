@@ -1289,7 +1289,7 @@ C:\> ldifde -i -f schema-extension.ldf -c "cn=schema,cn=configuration,dc=x" "#sc
 
 #### 使类和属性失效
 
-Active Directory 不允许从架构中删除对象。不过，如果林运行在 Windows Server 2003 或更高版本的功能级别上，就可以重新定义或禁用类和属性。这使管理员能够纠正设计错误，或者停用已经不再使用的类和属性。
+Active Directory 不允许从架构中物理删除架构对象。`isDefunct` 属性从 Windows 2000 起就可用于将类或属性标记为失效；设置为 `TRUE` 后，该架构对象不能再用于创建新对象或修改现有对象。需要区分的是：Windows Server 2003 林功能级别引入了更宽松的架构标识符唯一性规则，只有在该级别或更高版本中，某些失效类或属性的 LDAP 显示名称、OID 等标识符才可以在满足约束的情况下重新使用。该功能使管理员能够停用不再使用的架构对象，并在设计错误或 OID 冲突时规划替代对象。
 
 如果某个类或属性已经不再需要，可以将其禁用，这通常称为将架构对象标记为*失效（Defunct）*。可以将架构对象的 `isDefunct` 属性设置为 `TRUE`，也可以在 Active Directory Schema MMC 管理单元中取消选中“属性处于活动状态”或“类处于活动状态”选项。
 
@@ -1301,11 +1301,11 @@ Active Directory 不允许从架构中删除对象。不过，如果林运行在
 
 将架构对象标记为失效，不会删除 Active Directory 中已经保存的相关数据。因此，在使类失效之前，应先从目录中删除该类的所有实例；在使属性失效之前，也应清除所有对象上该属性的值。
 
-架构对象失效后，系统会将其视为不可用于创建新实例。尝试创建该类的对象，或向现有对象写入该失效属性，都会失败。不过，作为失效类实例的对象仍然可以删除；搜索失效类的实例也仍然有效。搜索包含失效属性的未失效类同样可以成功，而且所有属性（无论是否失效）仍然可以读取。
+架构对象失效后，系统会将其视为不可用于创建新实例或写入新值。尝试创建该类的对象，或向现有对象写入该失效属性，都会失败。不过，作为失效类实例的对象仍然可以删除。
 
-保留这些行为，是为了让管理员和应用程序能够找到并清理失效对象实例，以及删除失效属性中遗留的值。
+当林功能级别低于 Windows Server 2003 时，搜索过滤器中提到失效类或属性的行为与它们仍处于活动状态时相同。林功能级别达到 Windows Server 2003 或更高版本后，失效属性的实例值不能再读取；失效类的实例仍可通过 `(objectClass=*)` 搜索找到。读取架构对象中引用失效类或属性的 OID 型属性时，目录服务返回相应 OID，而不是失效对象的 `lDAPDisplayName`。因此，在失效属性之前必须先清除现有对象中的属性值，并在失效类之前确认现有实例已迁移或清理。参见 [MS-ADTS：失效属性和类的影响](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/fe577946-f34c-4a34-a38d-5a67f8943229)。
 
-> **注意**：架构对象失效后，其 `distinguishedName`、OID 和 `lDAPDisplayName` 仍然存在。不能创建另一个使用这些相同值的架构对象，不过在大多数情况下，可以修改失效对象的这些值。一个例外是：如果某个 OID 曾用于 `objectClass` 的 RDN 属性，则不能重新使用该 OID。
+> **注意**：架构对象失效后，其 `distinguishedName`、OID 和 `lDAPDisplayName` 仍然保留在 Schema NC 中。林功能级别低于 Windows Server 2003 时，失效对象仍参与标识符唯一性检查，不能直接复用这些值；达到 Windows Server 2003 或更高林功能级别后，通常可以在满足约束的情况下复用失效对象的 `lDAPDisplayName`、OID 或 GUID。例外是：若属性被用作某个类的 RDN 属性（`rDNAttID`），或其 `systemFlags` 包含 `FLAG_ATTR_IS_RDN`，相应标识符仍受唯一性约束。不要仅凭对象已失效就假定其所有标识符都可安全复用。参见 [MS-ADTS：架构属性唯一性规则](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/cf133d47-b358-4add-81d3-15ea1cff9cd9)。
 
 #### 缓解架构冲突
 
