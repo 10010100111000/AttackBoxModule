@@ -9,22 +9,22 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **96 台 Lab**
+- **97 台 Lab**
 - **30 台统一 E2E 通过**
-- **59 台专用完整攻击链 CI 通过**
+- **60 台专用完整攻击链 CI 通过**
 - **6 台专用分段利用 E2E 通过**
 - **1 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：95 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：96 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、223 个细分技能**，以 Lab 为单位统计。
-- **89 / 92 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **90 / 93 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **4 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **103 / 223 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **301 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
+- **104 / 223 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
+- **304 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 28 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -135,6 +135,7 @@
 
 | Socket Agile | [完整外部玩家 Web → User → Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51441110202) | QReader WebSocket UNION SQLi → QA 密码恢复 → Superpass 下载路径遍历 → Werkzeug 2.2.2 PIN/Console RCE → MariaDB 实时查询 corum SSH 凭据（并与 IDOR / 静态 Session 旁路交叉核对）→ corum SSH → Chrome DevTools 隧道 → edwards SSH → sudoedit CVE-2023-22809 → 可写 virtualenv activate → 全局 `/etc/bash.bashrc` → Root 交互式登录 Shell → Root Flag。正常业务、WebSocket Version/Update、Docker Healthcheck、三枚 Manifest Flag 与完整攻击链均通过。原版两套应用组合为一台 TTP 教学靶场，组合攻击链属于明确披露的教学改造。 |
 | Armaxis | [原版漏洞链完整 Web E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51733596626) | HTB University CTF 2024 原版源码 23/23 Blob 一致；普通账户注册与 MailHog Token → 跨账户密码重置 IDOR → 管理员派发 Markdown → `file://` 读取 `/flag.txt` 并恢复 Web Flag。双实例数据库/会话隔离、邮箱凭据隔离、Flag 0400 和重启持久性同轮通过。已合并 main（`33651a7d4bdc9671ba0d7bf4d0cbb04d991e6b17`），GHCR v1.0.0 已发布；镜像 Digest：`sha256:2e63f390ac5027cfd1a243e23afd9e7c4535ded72b44f44e7e18ea994848d3ba`。 |
+| Saturn | [G3.5 + 完整外部玩家 Web E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51745519420) | Flask 3.0.0 / SafeURL-Python 1.3；独立玩家验证 PycURL 首请求 200、Requests 第二请求 302 重定向至 loopback-only /secret，并精确取得 Web Flag。正常代理业务、桌面 Chromium、直接回环拒绝、Healthcheck 和 Flag/Manifest/Challenge 一致性均通过。Web-only 单 Flag，不包含 SSH/User/Root。 |
 
 ## 其余 main Lab
 
@@ -152,7 +153,7 @@
 
 ## 下一步
 
-**当前 catalog 共 96 台 Lab，95 台已有对应范围的 E2E 通过证据，1 台待完成（Quackerjack）。Armaxis 已合并 main，GHCR v1.0.0 发布成功。Socket Agile 已通过完整 Web → User → Root E2E，包括原版 Debugger → 数据库凭据恢复与全局 bashrc / Root 登录触发机制；Quackerjack 正在补齐原版 CVE-2020-10879 外部玩家路径。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
+**当前 catalog 共 97 台 Lab，96 台已有对应范围的 E2E 通过证据，1 台待完成（Quackerjack）。Armaxis 已合并 main，GHCR v1.0.0 发布成功。Socket Agile 已通过完整 Web → User → Root E2E，包括原版 Debugger → 数据库凭据恢复与全局 bashrc / Root 登录触发机制；Quackerjack 正在补齐原版 CVE-2020-10879 外部玩家路径。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。Saturn 已通过 G3.5 和独立外部玩家 Web SSRF 完整链验收，合并后由 main 镜像工作流构建并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
 
 ## Race 发布门槛
 

@@ -9,12 +9,12 @@
 
 ## Overall coverage
 
-- **96** Labs in the current catalog: **92 Web Labs** and **4 non-Web/service Labs**.
-- **89 / 92** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
+- **97** Labs in the current catalog: **93 Web Labs** and **4 non-Web/service Labs**.
+- **90 / 93** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
-- **103 / 223** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **301** passing Lab-to-skill mappings across those 103 skills.
-- **27 / 31** Academy topics currently have at least one verified skill mapping.
+- **104 / 223** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
+- **304** passing Lab-to-skill mappings across those 104 skills.
+- **28 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
 
@@ -30,8 +30,8 @@
 | Information disclosure (`information_disclosure`) | 5 / 7 | `artificial`、`boardlight`、`broscience`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`crossfit`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`forgot`、`friendzone`、`greenhorn`、`guardian`、`hacknet`、`heal`、`health`、`horizontall`、`htb-cozyhosting`、`htb-time`、`linkvortex`、`magic`、`mailroom`、`metatwo`、`networked`、`nocturnal`、`oouch`、`outbound`、`pc`、`perfection`、`pilgrimage`、`postman`、`previse`、`principal`、`race`、`shared`、`shoppy`、`socket-agile`、`soulmate`、`stocker`、`timing`、`titanic`、`variatype` |
 | Access control (`idor`) | 4 / 7 | `armaxis`、`cap`、`era`、`facts`、`guardian`、`ledger`、`nocturnal`、`socket-agile` |
 | File upload vulnerabilities (`file_upload`) | 6 / 8 | `base`、`environment`、`greenhorn`、`magic`、`networked`、`nibbles`、`soccer`、`soulmate`、`updown`、`usage`、`variatype`、`zipping` |
-| Race conditions (`race_conditions`) | 0 / 6 | — |
-| Server-side request forgery (SSRF) (`ssrf`) | 5 / 9 | `caption`、`down`、`editorial`、`forge`、`health`、`jarmis`、`overgraph`、`sau` |
+| Race conditions (`race_conditions`) | 1 / 6 | `saturn` |
+| Server-side request forgery (SSRF) (`ssrf`) | 5 / 9 | `caption`、`down`、`editorial`、`forge`、`health`、`jarmis`、`overgraph`、`saturn`、`sau` |
 | XML external entity injection (XXE) (`xxe`) | 4 / 7 | `bountyhunter`、`metatwo`、`nodeblog`、`pollution` |
 | NoSQL injection (`nosql`) | 3 / 6 | `mailroom`、`nodeblog`、`overgraph`、`shoppy`、`stocker` |
 | API testing (`api_testing`) | 2 / 7 | `facts`、`horizontall`、`pc` |
@@ -135,6 +135,7 @@
 | **principal** | auth_session, information_disclosure, service_pivot | A connected Web-to-Linux trust chain: nested JWE signature-validation failure, API configuration disclosure, cross-service credential reuse, Linux group/file permissions, and SSH user-certificate authority abuse | `jwt.claim-validation`<br>`jwt.nested-signature-validation`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **quackerjack** | sqli, information_disclosure, command_injection | A real legacy network-configuration management application with its original PHP pages and business features. Combines identifier-position SQLi, credential chaining, authenticated shell command injection and Unix SUID escalation. Anonymous FTP login is a deliberate dead end; the original nodes table remains empty. | `sqli.union`<br>`information_disclosure.chain-credential`<br>`command_injection.basic-rce` | `sqli.db-enumeration` | 待验收 |
 | **race** | ssti, auth_session, information_disclosure, file_read | Web Challenge: phpSysInfo process-list credential disclosure, low-privilege Grav backup exposing a fresh account-reset token, and CVE-2024-28116 Twig sandbox escape to www-data. The separate Linux Challenge continues through SSH and a filesystem FIFO/TOCTOU root path; that Linux race is not counted as a Web race-condition skill. | `information_disclosure.backup-files`<br>`information_disclosure.chain-credential`<br>`auth_session.password-reset`<br>`ssti.code-execution`<br>`ssti.sandbox-escape` | — | E2E 通过 |
+| **saturn** | ssrf, race_conditions | 理解 URL 校验与实际取数之间的 check/use 缺口，以及不同 HTTP 客户端对重定向处理策略不一致带来的确定性 SSRF。 | `ssrf.basic`<br>`ssrf.redirect-bypass`<br>`race_conditions.check-use-race` | — | E2E 通过 |
 | **sau** | ssrf, command_injection | A focused Web-to-Linux user foothold that demonstrates server-side loopback access followed by a genuine application-level command injection, without adding an artificial Root stage | `ssrf.basic`<br>`command_injection.basic-rce` | — | E2E 通过 |
 | **shared** | sqli, information_disclosure, service_pivot | Combines a real Cookie-based UNION SQLi with offline credential recovery, a scheduled cross-user IPython startup boundary, and a Debian-specific Redis Lua sandbox escape. It is not a boolean-blind SQLi scenario. | `sqli.union`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential`<br>`service_pivot.ssh-tunneling`<br>`service_pivot.db-service`<br>`sandbox_escape.redis-lua-cve` | — | E2E 通过 |
 | **shocker** | command_injection, exposed_interface | 与 CGI 之外的命令参数注入不同 | `command_injection.shellshock` | — | E2E 通过 |
