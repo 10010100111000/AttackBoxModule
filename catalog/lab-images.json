@@ -1735,6 +1735,17 @@
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
     },
     {
+      "slug": "reset",
+      "path": "labs/reset",
+      "dockerfile": "labs/reset/Dockerfile",
+      "status": "unpublished",
+      "published_image": null,
+      "published_image_immutable_tag": null,
+      "published_image_digest": null,
+      "published_image_version": null,
+      "published_image_history": []
+    },
+    {
       "slug": "saturn",
       "path": "labs/saturn",
       "dockerfile": "labs/saturn/Dockerfile",
