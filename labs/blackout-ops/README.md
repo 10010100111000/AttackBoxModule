@@ -39,9 +39,10 @@ The key distinction is not an SVG MIME-type trick. The Lua validator and Node up
 3. Uploaded files are served publicly under /files/. The database records filename, byte size, upload time and uploader.
 4. A verified user submits an incident report. The resolver stores it, obtains the randomly generated admin credentials and asks the Puppeteer bot to visit the supplied HTTP(S) evidence URL. The bot waits for the report payload's follow-up navigation to /dashboard, matching the observed bot contract.
 5. The admin route reads the Web Flag from /flag.txt. The Nunjucks template renders the page, then the browser fetches reports and concatenates attacker-controlled report fields into innerHTML.
-6. Two independent browser paths are retained:
-   - The HTB author's intended route uploads an SVG through the multipart parser differential and asks the bot to open that file.
-   - The independent stored-XSS route places markup in report details and asks the bot to open /admin; the handler can use the admin session to upload a local proof file, which is then retrievable through public /files/.
+6. Three source-backed browser paths are retained:
+   - The HTB author's intended route uploads an SVG through the filename* multipart differential and asks the bot to open that file.
+   - The LAC source variant uses the malformed quoted-filename parameter to upload an HTML file, then asks the bot to open it.
+   - The independent stored-XSS route places markup in report details and asks the bot to open /admin; the handler can use the admin session to upload the Flag through the ordinary upload feature, after which it is retrievable through public /files/.
 
 ## Tests
 
