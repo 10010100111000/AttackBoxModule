@@ -141,3 +141,11 @@ Reference identity, ports, virtual-host behavior, visible pages, MongoDB 4.0.12 
 - Static review found the NoSQL smoke test referenced `$regex` through an unset shell variable under `set -u`; the request key now escapes `$` directly. `bash -n` passed after the correction. Build #124 (`51600937661`) is still reported in progress at `Build Mango image`; its last GitHub job update is stale, and no runtime steps have started.
 - Web curriculum consistency #3791 (`51600937641`) passed for corrected NoSQL smoke-test commit `ea3ca3f5f8b5f3f8b343fd1ae8515c039e2d63a6`.
 - Workflow commit `b526d66f50c3c165ec8296c5e25686136f468f55` queues build #125 (`51611644885`) with Buildx Docker export using gzip level 1, a 45-minute build timeout, a 60-minute job timeout, and runner storage diagnostics. It is queued behind #124; no image or runtime pass is claimed.
+
+## Source recovery update — 2026-12-25
+
+- The public target-host transcript exposes the original staging login sequence: `require 'vendor/autoload.php'`, `new MongoDB\\Client("mongodb://localhost:27017")`, `$client->mango->users`, the raw `find()` filter, cursor iteration, `$obj['username']` session assignment, and redirect to `home.php`. The local login file now follows those observed operations. The exact request guard and remainder of the source remain unrecovered.
+- The original Composer metadata contains the adapter source reference `93b81ebef1b3a4d3ceb72f13a35057fe08a5048f`; Git tag `1.1.9` resolves to that commit. The project dependency declaration now includes `alcaeus/mongo-php-adapter: 1.1.9`, alongside existing pins for `mongodb/mongodb: 1.5.1` and `psr/log: 1.1.0`.
+- Docker build-time checks now verify the installed package versions and source references, and confirm the adapter's legacy `Mongo/Mongo.php` file is present.
+- The login form restores the observed `form-field animation a3/a4` classes and staggered `a1`–`a6` animation timing from the upstream animated login template.
+- Analytics remains a separate recovery task. The available screenshot and Kauffman methodology are useful evidence, but the complete original report data and Flexmonster configuration have not yet been recovered. Existing hand-entered values must not be represented as verified source data.
