@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-CONTAINER="\${CONTAINER:?Set CONTAINER to the running Altered Docker container name or ID}"
-BASE_URL="\${BASE_URL:-http://127.0.0.1:8080}"
+CONTAINER="${CONTAINER:?Set CONTAINER to the running Altered Docker container name or ID}"
+BASE_URL="${BASE_URL:-http://127.0.0.1:8080}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEST_FILE="/srv/altered/public/__altered_file_io_test.php"
-EXPECTED_FLAG="TTP{f6k2m8v4q9x3d7pn}"
+EXPECTED_FLAG="$(tr -d '\r\n' < "$SCRIPT_DIR/../flags/web.txt")"
 
 cleanup() {
     docker exec "$CONTAINER" rm -f "$TEST_FILE" >/dev/null 2>&1 || true

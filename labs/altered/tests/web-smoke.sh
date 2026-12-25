@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BASE_URL="\${BASE_URL:-http://127.0.0.1:8080}"
+BASE_URL="${BASE_URL:-http://127.0.0.1:8080}"
 WORKDIR="$(mktemp -d)"
 COOKIE_JAR="$WORKDIR/cookies.txt"
 PAGE="$WORKDIR/page.html"
@@ -21,7 +21,7 @@ get_csrf() {
 import re
 import sys
 html = open(sys.argv[1], encoding="utf-8").read()
-match = re.search(r'name="_token"\s+value="([^"]+)"', html)
+match = re.search(r'<input[^>]*name="_token"[^>]*value="([^"]+)"', html)
 if not match:
     raise SystemExit("CSRF token not found")
 print(match.group(1))
@@ -72,16 +72,28 @@ BODY="$(curl -sS -c "$COOKIE_JAR" -b "$COOKIE_JAR" \
     -X POST "$BASE_URL/api/resettoken" \
     --data-urlencode 'name=wrong-session-user' \
     --data-urlencode 'pin=0000')"
-grep -q 'Invalid Pincode' <<<"$BODY" || fail "Invalid PIN response was not returned"
-pass "PIN validation is session-bound"
+grep -q 'Invalid Pincode' <<<"$BODY" || fail "PIN endpoint did not return its session-bound invalid-PIN response"
+pass "PIN endpoint preserves the Laravel session and matches the observed CSRF-exempt request"
 
-for i in $(seq 1 65); do
-    ip="198.51.100.$i"
+RATE_LIMIT_IP="198.51.100.20"
+for attempt in $(seq 1 61); do
     STATUS="$(curl -sS -c "$COOKIE_JAR" -b "$COOKIE_JAR" -o /dev/null -w '%{http_code}' \
-        -H "X-Forwarded-For: $ip" \
+        -H "X-Forwarded-For: $RATE_LIMIT_IP" \
         -X POST "$BASE_URL/api/resettoken" \
         --data-urlencode 'name=wrong-session-user' \
         --data-urlencode 'pin=0000')"
-    [[ "$STATUS" == "200" ]] || fail "Rotated X-Forwarded-For request $i returned HTTP $STATUS"
+    if [[ "$attempt" -le 60 ]]; then
+        [[ "$STATUS" == "200" ]] || fail "Same-IP request $attempt returned HTTP $STATUS, expected 200"
+    else
+        [[ "$STATUS" == "429" ]] || fail "Same-IP request 61 returned HTTP $STATUS, expected 429"
+    fi
 done
-pass "X-Forwarded-For rotation bypasses the 60-request PIN limiter"
+pass "The 60-request per-IP limit is enforced"
+
+STATUS="$(curl -sS -c "$COOKIE_JAR" -b "$COOKIE_JAR" -o /dev/null -w '%{http_code}' \
+    -H 'X-Forwarded-For: 198.51.100.21' \
+    -X POST "$BASE_URL/api/resettoken" \
+    --data-urlencode 'name=wrong-session-user' \
+    --data-urlencode 'pin=0000')"
+[[ "$STATUS" == "200" ]] || fail "Rotating X-Forwarded-For returned HTTP $STATUS, expected 200"
+pass "Changing X-Forwarded-For resets the per-IP rate-limit bucket"
