@@ -112,7 +112,7 @@ try {
                 'Name' => 'Cacti Backup',
                 'Description' => 'Cacti web application backup',
                 'Tags' => [],
-                'TargetURL' => 'file:///source/opt/backups/cacti',
+                'TargetURL' => 'file:///backups',
                 'Sources' => ['/source/var/www/html/cacti'],
                 'Settings' => [
                     ['Filter' => '', 'Name' => 'encryption-module', 'Value' => ''],
@@ -147,7 +147,7 @@ try {
         throw new RuntimeException('Cacti Backup profile was not created');
     }
 
-    $archives = glob('/source/opt/backups/cacti/duplicati-*.dlist.zip') ?: [];
+    $archives = glob('/source/opt/duplicati-*.dlist.zip') ?: [];
     if (count($archives) === 0) {
         request('POST', '/api/v1/backup/' . rawurlencode($backupId) . '/run', '', $headers);
         for ($attempt = 0; $attempt < 120; $attempt++) {
