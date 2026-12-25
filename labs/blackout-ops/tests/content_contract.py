@@ -35,7 +35,8 @@ def main():
             "HTTP_PROXY=http://127.0.0.1:9999" in docker and
             "HTTPS_PROXY=http://127.0.0.1:9999" in docker and
             "no_proxy=127.0.0.1,localhost" in docker and
-            "NO_PROXY=127.0.0.1,localhost" in docker and "p.launch(" in docker and "browser.close()" in docker,
+            "NO_PROXY=127.0.0.1,localhost" in docker and "--proxy-server=http://127.0.0.1:9999" in docker and
+            "--proxy-bypass-list=127.0.0.1;localhost" in docker and "p.launch(" in docker and "browser.close()" in docker,
             "Docker build must verify downloaded browser binary")
 
     parser = read("labs/blackout-ops/vendor/lua-resty-multipart-parser/lib/resty/multipart/parser.lua")
@@ -121,13 +122,18 @@ def main():
     require('a="hoge.png"' in html_smoke and '"filename=' in html_smoke and "BLACKOUT_HTML_BOT_CANARY" in html_smoke and "filename*=" in html_smoke and "BLACKOUT_SVG_BOT_CANARY" in html_smoke and "location.href = '/dashboard'" in html_smoke,
             "multipart HTML upload and admin browser execution smoke")
 
+    egress_smoke = read("labs/blackout-ops/tests/egress_policy_smoke.py")
+    require("http://attacker:" in egress_smoke and "received.wait(18)" in egress_smoke and
+            "ADMIN BROWSER EGRESS BLOCK PASS" in egress_smoke,
+            "non-loopback admin browser egress smoke")
+
     admin_smoke = read("labs/blackout-ops/tests/admin_bot_smoke.py")
     require("EXPECTED_FLAG" in admin_smoke and "querySelector('h4')" in admin_smoke and "setTimeout" in admin_smoke and "FULL WEB FLAG E2E PASS" in admin_smoke,
             "end-to-end admin browser stored-XSS smoke")
 
     attacker = read("labs/blackout-ops/tests/Dockerfile.attacker")
     require("py_compile" in attacker and "parser_diff_smoke.py" in attacker and
-            "html_bot_smoke.py" in attacker and "admin_bot_smoke.py" in attacker,
+            "html_bot_smoke.py" in attacker and "egress_policy_smoke.py" in attacker and "admin_bot_smoke.py" in attacker,
             "attacker image must compile and run all player smoke tests")
 
     runner = read("labs/blackout-ops/tests/run_local_acceptance.sh")
