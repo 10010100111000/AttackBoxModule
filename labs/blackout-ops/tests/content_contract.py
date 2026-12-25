@@ -71,6 +71,10 @@ def main():
     require("user(email" in smoke and "filename*=" in smoke and "duplicate-" in smoke and '"filename"' in smoke,
             "official, duplicate and malformed multipart differential smoke")
 
+    html_smoke = read("labs/blackout-ops/tests/html_bot_smoke.py")
+    require("filename*=" in html_smoke and "BLACKOUT_HTML_BOT_CANARY" in html_smoke and "location.href = '/dashboard'" in html_smoke,
+            "multipart HTML upload and admin browser execution smoke")
+
     admin_smoke = read("labs/blackout-ops/tests/admin_bot_smoke.py")
     require("EXPECTED_FLAG" in admin_smoke and "querySelector('h4')" in admin_smoke and "FULL WEB FLAG E2E PASS" in admin_smoke,
             "end-to-end admin browser stored-XSS smoke")
