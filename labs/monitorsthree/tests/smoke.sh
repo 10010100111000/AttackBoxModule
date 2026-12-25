@@ -61,13 +61,16 @@ test "$(find /source/opt/backups/cacti -maxdepth 1 -name 'duplicati-*.dlist.zip'
 test "$(find /source/opt/backups/cacti -maxdepth 1 -name 'duplicati-*.dblock.zip' | wc -l | tr -d ' ')" -ge 3 || fail 'original Duplicati dblock archives'
 test "$(find /source/opt/backups/cacti -maxdepth 1 -name 'duplicati-*.dindex.zip' | wc -l | tr -d ' ')" -ge 3 || fail 'original Duplicati dindex archives'
 su -s /bin/sh marcus -c 'test -r /opt/duplicati/config/Duplicati-server.sqlite' || fail 'Marcus cannot read Duplicati database'
-test "$(sqlite3 /opt/duplicati/config/Duplicati-server.sqlite "SELECT Value FROM Option WHERE BackupID=-2 AND Name='server-passphrase'")" = 'Wb6e855L3sN9LTaCuwPXuautswTIQbekmMAr7BrK2Ho=' || fail 'Duplicati server passphrase'
-test "$(sqlite3 /opt/duplicati/config/Duplicati-server.sqlite "SELECT Value FROM Option WHERE BackupID=-2 AND Name='server-passphrase-salt'")" = 'xTfykWV1dATpFZvPhClEJLJzYA5A4L74hX7FK8XmY0I=' || fail 'Duplicati server passphrase salt'
-test "$(sqlite3 /opt/duplicati/config/Duplicati-server.sqlite "SELECT Value FROM Option WHERE BackupID=-2 AND Name='allowed-hostnames'")" = '*' || fail 'original Duplicati allowed-hostnames setting'
 DUPLICATI_SERVER_PASSPHRASE=$(sqlite3 /opt/duplicati/config/Duplicati-server.sqlite "SELECT Value FROM Option WHERE BackupID=-2 AND Name='server-passphrase'")
+DUPLICATI_SERVER_PASSPHRASE_SALT=$(sqlite3 /opt/duplicati/config/Duplicati-server.sqlite "SELECT Value FROM Option WHERE BackupID=-2 AND Name='server-passphrase-salt'")
+test "$(printf '%s' "$DUPLICATI_SERVER_PASSPHRASE" | base64 -d | wc -c | tr -d ' ')" = 32 || fail 'Duplicati server passphrase must be a Base64 SHA-256 hash'
+test "$(printf '%s' "$DUPLICATI_SERVER_PASSPHRASE_SALT" | base64 -d | wc -c | tr -d ' ')" = 32 || fail 'Duplicati server salt must be 32 random bytes'
+test "$(printf '%s' "$DUPLICATI_SERVER_PASSPHRASE" | sha256sum | cut -d' ' -f1)" != '4b11e77cce251488d46865add1b3de3d05c33cb43e6f301dfc9c29f5078c06e3' || fail 'Duplicati server passphrase was not rotated'
+test "$(printf '%s' "$DUPLICATI_SERVER_PASSPHRASE_SALT" | sha256sum | cut -d' ' -f1)" != '75ee75f9697186dc4d286a36540f6ec75b333ef52bb25d8eaa18cb31f6ffad2d' || fail 'Duplicati server salt was not rotated'
+test "$(sqlite3 /opt/duplicati/config/Duplicati-server.sqlite "SELECT Value FROM Option WHERE BackupID=-2 AND Name='allowed-hostnames'")" = '*' || fail 'original Duplicati allowed-hostnames setting'
 export DUPLICATI_SERVER_PASSPHRASE
 php /opt/monitorsthree/tests/duplicati-auth-smoke.php || fail 'Duplicati passphrase authentication'
-unset DUPLICATI_SERVER_PASSPHRASE
+unset DUPLICATI_SERVER_PASSPHRASE DUPLICATI_SERVER_PASSPHRASE_SALT
 su -s /bin/sh www-data -c 'test ! -r /opt/monitorsthree/sql/cacti-seed.sql' || fail 'Cacti seed SQL is readable by www-data'
 su -s /bin/sh www-data -c 'test ! -r /usr/local/sbin/monitorsthree-duplicati' || fail 'Duplicati seed wrapper is readable by www-data'
 pass 'Duplicati database permissions and root-only seed files'
