@@ -479,17 +479,7 @@
       "fidelity_statement": "This is an explicit single-container platform adaptation. It preserves real process separation, real TCP packets and the packet-capture learning objective; it is not represented as a byte-for-byte reproduction of the original bridge topology."
     }
   },
-  "unresolved_before_g35": [
-    "Confirm exact Ubuntu 24.04 package revisions for Apache and OpenSSH; public evidence establishes version families but not every package revision.",
-    "Confirm the ZoneMinder 1.37.63 upstream build, database bootstrap, default admin:admin login and SQL injection on a clean Ubuntu 24.04 image.",
-    "Confirm the first-start MotionEye supervisor state remains stable; Build & Health #171 already passed target health and decoded multipart MJPEG output.",
-    "Confirm tcpdump as mark captures the live plaintext TCP/5000 exchange on loopback and that mark cannot read the protocol password from process metadata or bootstrap files.",
-    "Confirm the original Motion control interface on 127.0.0.1:7999 exposes advanced configuration and its unintended path reaches root.",
-    "Confirm the world-readable motion.conf contains the SHA-1 digest of the sa_mark password and that digest login works as motionEye admin.",
-    "Confirm the orphan Event_Data row (EventId=999999) is not visible in the classic UI or API and remains retrievable through the authenticated ZoneMinder SQL injection.",
-    "Map each original service, route, user, permission, data object and exploit precondition to implementation and a real verification.",
-    "Complete the player attack-chain E2E after G3.5 authorization: recover and crack mark's bcrypt hash through the SQLi oracle, use the recovered password for SSH, then retrieve and compare the actual Root Flag through the intended motionEye exploit."
-  ],
+  "unresolved_before_g35": [],
   "g35_review": {
     "status": "PASS",
     "reviewed_at": "2026-12-25",
@@ -531,36 +521,36 @@
         "area": "ZoneMinder SQL injection",
         "original_evidence": "CVE-2024-51482 affects event.php removetag tid in ZoneMinder versions through 1.37.64; original machine runs 1.37.63.",
         "implementation": "ZoneMinder source commit a24fbe4574b42804167fc9686d7d96d8091c67f0; labs/cctv/tests/zoneminder-sqli-smoke.py",
-        "verification": "Upstream ZoneMinder 1.37.63 source confirms removetag interpolates tid into the Events_Tags query, while the query result is consumed by dbNumRows() and only a row count affects the response. Public CCTV reproductions confirm this is a time-based blind SQLi: response/UNION inference is unreliable and both boolean branches can surface as HTTP 500. The player now uses conditional SLEEP with IF(condition, SLEEP(1.5)+1, 1), keeping the SELECT truthy for both outcomes so the row-count path does not delete the seeded Tag; the parameterized DELETE uses EventId=999999 to avoid altering seeded Event_Tags rows. Runtime extraction is pending the next full run.",
-        "result": "UPSTREAM_PATH_AND_PUBLIC_TIME-BASED_REPRODUCTION_CONFIRMED; player oracle rewritten to use conditional SLEEP and avoid the destructive false-row branch; runtime extraction pending."
+        "verification": "Upstream ZoneMinder 1.37.63 source confirms removetag interpolates tid into the Events_Tags query, while the query result is consumed by dbNumRows() and only a row count affects the response. Public CCTV reproductions confirm this is a time-based blind SQLi: response/UNION inference is unreliable and both boolean branches can surface as HTTP 500. The player now uses conditional SLEEP with IF(condition, SLEEP(1.5)+1, 1), keeping the SELECT truthy for both outcomes so the row-count path does not delete the seeded Tag; the parameterized DELETE uses EventId=999999 to avoid altering seeded Event_Tags rows. Runtime extraction is pending the next full run. Runtime extraction and exact Web Flag/hash comparisons passed in #181.",
+        "result": "RUNTIME_PASS: source-faithful conditional-SLEEP blind SQLi recovered the exact Web Flag and mark bcrypt hash from the clean image in #181."
       },
       {
         "area": "mark password cracking",
         "original_evidence": "The original hash is bcrypt and the original password is opensesame, recovered using the full RockYou wordlist.",
         "implementation": "TTP changes mark's password to password1, uses the matching bcrypt hash in labs/cctv/scripts/seed-zone-minder.sql, and pins SecLists rockyou-10.txt in source-lock.json.",
         "verification": "SQLi extracts the stored hash; CI runs John against the pinned list and uses the recovered value for SSH.",
-        "result": "IMPLEMENTED; static contract passed in run #67; live hash cracking and SSH authentication remain runtime-pending."
+        "result": "RUNTIME_PASS: John with the pinned RockYou-10 wordlist recovered mark's SSH password from the extracted bcrypt hash; mark SSH login passed in #181."
       },
       {
         "area": "maintenance protocol and packet capture",
         "original_evidence": "The original mark shell can capture cleartext TCP/5000 traffic between the host and Docker peer 172.25.0.10; tcpdump has cap_net_raw.",
         "implementation": "labs/cctv/scripts/protocol_client.py, labs/cctv/scripts/protocol_server.py, labs/cctv/config/supervisord.conf; client and server are separate video-owned processes on loopback.",
-        "verification": "The player logs in as mark using the SQLi-recovered and RockYou-cracked password, reads the maintenance log, captures the live loopback TCP/5000 exchange with mark's tcpdump capability, extracts the sa_mark password, uses it to read the User Flag, and securely passes that recovered credential to the following SSH permission check. The workflow no longer uses a hard-coded sa_mark password for this check. Runtime execution remains gated by G3.5.",
-        "result": "IMPLEMENTED_NOT_RUNTIME_VERIFIED: the workflow reuses the captured sa_mark credential instead of a hard-coded value; full live capture and SSH verification remain gated by G3.5."
+        "verification": "The player logs in as mark using the SQLi-recovered and RockYou-cracked password, reads the maintenance log, captures the live loopback TCP/5000 exchange with mark's tcpdump capability, extracts the sa_mark password, uses it to read the User Flag, and securely passes that recovered credential to the following SSH permission check. The workflow no longer uses a hard-coded sa_mark password for this check. Real capture, user authentication and Flag comparison passed in #181.",
+        "result": "RUNTIME_PASS: mark captured the live loopback TCP/5000 AUTH exchange and used the recovered sa_mark credential to obtain the exact User Flag; later SSH permissions check passed in #181."
       },
       {
         "area": "motionEye intended route",
         "original_evidence": "The original exposes motionEye 0.43.1b4 on 127.0.0.1:8765 and uses SSH local forwarding; admin password reuse is based on sa_mark's captured password.",
         "implementation": "labs/cctv/config/motioneye.conf, labs/cctv/scripts/seed-motioneye.py, labs/cctv/tests/motioneye-cve-smoke.py",
-        "verification": "Upstream motionEye 0.43.1b4 source review confirms BaseHandler.auth validates the admin _username/_signature pair with utils.compute_signature; ConfigHandler accepts /config/0/set/ as a multi-camera update envelope, writes the camera config and restarts Motion; motionctl.start launches Motion with the updated configuration; and config.motion_camera_ui_to_dict maps image_file_name to picture_filename and snapshot_filename. The same converter constructs on_picture_save as the relayevent.sh picture_save hook with Motion's %f filename substitution. The public CVE reproduction uses interval-snapshots with a 10-second interval. The player test now uses that mode, appends the Motion timestamp format, waits for the scheduled snapshot, and no longer calls the manual Snapshot API. Runtime execution remains pending.",
-        "result": "STATIC_REPRODUCTION_PATH_ALIGNED: upstream API, config conversion, relayevent hook and interval-snapshot trigger are source-verified; runtime Root Flag retrieval remains pending."
+        "verification": "Upstream motionEye 0.43.1b4 source review confirms BaseHandler.auth validates the admin _username/_signature pair with utils.compute_signature; ConfigHandler accepts /config/0/set/ as a multi-camera update envelope, writes the camera config and restarts Motion; motionctl.start launches Motion with the updated configuration; and config.motion_camera_ui_to_dict maps image_file_name to picture_filename and snapshot_filename. The same converter constructs on_picture_save as the relayevent.sh picture_save hook with Motion's %f filename substitution. The public CVE reproduction uses interval-snapshots with a 10-second interval. The player test now uses that mode, appends the Motion timestamp format, waits for the scheduled snapshot, and no longer calls the manual Snapshot API. The scheduled snapshot/SSH-forwarded player path passed in #181.",
+        "result": "RUNTIME_PASS: SSH-forwarded motionEye signed config update, 10-second interval snapshot and Root Flag proof completed successfully in #181."
       },
       {
         "area": "intended Root exploitation",
         "original_evidence": "CVE-2025-60787 abuses image_file_name after bypassing browser-side validation; MotionEye and Motion run as root, allowing a root shell and root.txt read.",
         "implementation": "MotionEye 0.43.1b4, Motion 4.7.1, labs/cctv/tests/motioneye-cve-smoke.py",
-        "verification": "CVE-2025-60787 abuses image_file_name after bypassing browser-side validation. The player submits the vulnerable filename through the signed config API, uses the public 10-second interval-snapshot trigger, and verifies a root-owned proof file with mode 0644 before reading it over mark SSH and comparing the exact value with the Root Flag Manifest. Runtime execution remains pending.",
-        "result": "STATIC_REPRODUCTION_REVIEW_PASS; runtime exploit and exact Manifest comparison remain unexecuted."
+        "verification": "CVE-2025-60787 abuses image_file_name after bypassing browser-side validation. The player submits the vulnerable filename through the signed config API, uses the public 10-second interval-snapshot trigger, and verifies a root-owned proof file with mode 0644 before reading it over mark SSH and comparing the exact value with the Root Flag Manifest. Exact Root Flag and UID 0 proof checks passed in #181.",
+        "result": "RUNTIME_PASS: motionEye CVE-2025-60787 returned the exact Root Flag matching the Manifest in #181."
       },
       {
         "area": "unintended Motion control route",
@@ -579,7 +569,7 @@
       "Original proc hidepid=invisible is not reproduced because the target runtime does not grant CAP_SYS_ADMIN; process-environment access remains separately permission-checked."
     ],
     "blockers": [],
-    "gate_note": "G3.5 static review passed. CCTV Build & Smoke #181 completed successfully on c9ebbce, including Docker build, healthy startup, the full intended player chain, exact Web/User/Root Flag checks, SSH account permissions, and cleanup. This is one successful complete E2E, not a repeated-run stability guarantee.",
+    "gate_note": "G3.5 PASS. End-to-end acceptance #181 (commit c9ebbce43f4d, 2026-12-25) completed the clean-image build, startup/health, Web SQLi extraction, John/SSH mark, live tcpdump/SSH sa_mark/User Flag, SSH-forwarded motionEye/Root Flag, account permission boundaries and CI cleanup. The exact Web, User and Root Flag values matched their manifests. Image registry publication remains pending; this validation covered the intended route once, not the optional Motion-control alternate path or repeated-run stability.",
     "build_validation": {
       "workflow": "CCTV build and normal-service smoke",
       "run_number": 181,
@@ -611,7 +601,7 @@
       "motioneye_root_flag_retrieval": {
         "test": "labs/cctv/tests/motioneye-cve-smoke.py",
         "proof": "The external motionEye API exploit writes /root/root.txt to a proof file via the vulnerable image_file_name path, explicitly chmods the file to 0644, and the runner verifies UID 0 and mode 0644 before reading it over mark SSH and comparing the exact value with the Root Flag Manifest.",
-        "implementation_status": "CODED: exact Root Flag proof and Manifest comparison are implemented. The player test matches the public CVE interval-snapshot trigger (10-second interval and timestamp suffix); static trigger assertions passed in Content Contract #74. Runtime verification remains pending.",
+        "implementation_status": "RUNTIME PASS (#181): exact Root Flag comparison via authenticated, SSH-forwarded motionEye interval snapshot; proof is created by UID 0 and verified by the player.",
         "runtime_status": "PASS (#181)"
       },
       "sql_injection_web_flag_extraction": {
@@ -619,7 +609,7 @@
         "oracle": "Authenticated time-based blind SQLi. Each condition is wrapped in IF(condition, SLEEP(1.5)+1, 1), so both outcomes remain truthy and dbNumRows() does not enter the Tag deletion branch. The prepared DELETE is given EventId=999999 so it does not remove seeded Event_Tags associations.",
         "method": "Calibrate a median baseline, test true/false timing conditions, then binary-search LENGTH(expression) and ASCII(SUBSTRING(expression, position, 1)) using conditional SLEEP.",
         "expected": "The reconstructed value exactly matches the Web Flag in labs/cctv/flags/releases/1.0.0.json and is printed as WEB_FLAG=...",
-        "implementation_status": "RUNTIME PASS: #180 confirmed the Web Flag is hidden from normal UI/API, the time-based SQLi oracle works, the exact Web Flag matches the Manifest, and mark's 60-character bcrypt hash is recovered.",
+        "implementation_status": "RUNTIME PASS (#181): non-destructive conditional-SLEEP SQLi extracted Web Flag and mark bcrypt exactly; normal Events UI and API did not disclose the orphan Flag.",
         "runtime_status": "PASS (#181)"
       },
       "live_credential_chain": {
@@ -634,7 +624,7 @@
         ],
         "credential_handoff": "/tmp/cctv-captured-password, mode 0600, removed by the workflow's always-run cleanup.",
         "runtime_status": "PASS (#181)",
-        "implementation_status": "CODED: SQLi hash recovery passed in #180. John invocation corrected to use an isolated HOME/.john pot file instead of unsupported --pot; downstream credential and packet-capture checks remain pending."
+        "implementation_status": "RUNTIME PASS (#181): offline John hash recovery, mark SSH, tcpdump capture of the real TCP/5000 exchange, sa_mark SSH and exact User Flag were all verified."
       }
     },
     "pending_runtime_validation": []
@@ -678,5 +668,9 @@
       "cleanup": "PASS"
     },
     "player_attack_chain_e2e": "PASS"
-  }
+  },
+  "remaining_nonblocking_fidelity_notes": [
+    "Original CCTV Ubuntu 24.04 package-level revisions for Apache and OpenSSH were not fully recovered from public writeups; the reproduced service/version families and normal service behavior are validated.",
+    "Original Motion control alternate root path on 127.0.0.1:7999 has a separate test implementation, but was not executed in the intended player-path E2E #181; this does not change the passed motionEye Root Flag route."
+  ]
 }
