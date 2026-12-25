@@ -4806,21 +4806,22 @@
       "lab_ci_status": "partial",
       "e2e_ci_status": "pending",
       "evidence": "",
-      "note": "Blackout Ops is reconstructed from the HTB official Business CTF 2025 writeup, official screenshots and independent CWES/community source excerpts. The original application archive is described as downloadable from the HTB challenge page, but no complete public GitHub mirror was found. The official path is GraphQL inviteCode disclosure -> account verification -> OpenResty/Busboy multipart parser differential -> SVG XSS -> administrator browser -> protected admin page. A separate report-field Stored XSS path is documented by independent source analysis. OpenResty 1.27.1.2 is corroborated by the live response header. The LAC source excerpt uses the legacy Busboy API; 0.3.1 is the matching reconstruction version, not a verified original package-lock value. Docker build, parser differential smoke, browser exploit and player-path Flag E2E remain pending.",
+      "note": "Blackout Ops is reconstructed from the HTB author README, LAC source excerpts, official screenshots and independent source reviews. The complete original source archive is not publicly mirrored. The author-documented path is GraphQL user(email) inviteCode disclosure -> account verification -> OpenResty/legacy Busboy filename* differential -> SVG XSS -> admin bot. LAC documents an additional malformed quoted Content-Disposition bypass. Independent source review also confirms report-details Stored XSS -> admin bot opens /admin -> admin uploads a proof file through the normal upload route -> public /files retrieval. The original admin password is randomly generated at first seed. Docker build and runtime smoke suites remain pending.",
       "variant_profile": {
         "technology": "Node.js 22.20.0, Express 4.21.2, Apollo Server 4.12.2, GraphQL.js 16.9.0, Nunjucks 3.2.4, SQLite, OpenResty 1.27.1.2, lua-resty-multipart-parser, Busboy 0.3.1, Puppeteer 24.17.0",
-        "initial_discovery": "Blackout Ops login and command-center pages; registration accepts @blackout.ttp accounts",
-        "key_constraint_or_mechanism": "OpenResty Lua checks the ordinary filename while legacy Busboy resolves extended or repeated filename parameters; SVG executes in the target-local administrator browser. Nunjucks server-side autoescape does not protect the report list built with client-side innerHTML.",
-        "attack_path": "GraphQL inviteCode disclosure -> account verification -> multipart filename parser differential -> SVG XSS -> admin browser -> protected /admin Flag",
+        "initial_discovery": "Blackout Ops login and command-center pages; registration accepts @blackout.ttp accounts; the original challenge used @blackouts.htb",
+        "key_constraint_or_mechanism": "OpenResty Lua inspects the ordinary multipart filename while legacy Busboy resolves filename* and malformed quoted parameters differently. Independently, the admin report view inserts report fields into innerHTML, and the admin browser can upload through the same-origin normal upload route. Nunjucks autoescape does not protect that client-side sink.",
+        "attack_path": "GraphQL user(email) inviteCode disclosure -> login and verify -> OpenResty/Busboy multipart differential -> SVG XSS -> admin bot -> protected /admin. Alternate: report-details Stored XSS -> admin bot opens /admin -> admin-session upload -> public /files retrieval.",
         "incremental_learning_value": "Combines GraphQL schema/field exposure, multipart parser differential and blind administrator-browser XSS in a realistic evidence-review workflow.",
-        "confidence": "Official writeup and multiple independent source excerpts agree on the parser differential and admin browser chain. The exact original source archive and package lock remain unavailable."
+        "confidence": "HTB author README confirms filename* and SVG/admin-bot path; LAC publishes the original upload and Lua source snippets plus a malformed-parameter variant; Ilias1988 documents the stored-XSS/admin-upload alternative. Exact original package-lock remains unavailable."
       },
       "source_status": "official_writeup_and_independent_writeups_verified",
       "research_sources": [
-        "https://github.com/hackthebox/business-ctf-2025/tree/master/web/Blackout%20Ops",
-        "https://github.com/DanielCesar7/DanielCesar7/tree/main/Writeups/Certificaciones/HTBAcademy/CWES/CWES_Preparation_CTF/Challengue/Blackout%20Ops",
-        "https://github.com/Bin-Chicken-Cartel/HTB-Global-Cyber-Skills-Benchmark-CTF-2025-Operation-Blackout/blob/main/Web/Blackout-Ops.md",
-        "https://github.com/KOREONE42/HackTheBox-Stuff/blob/main/Challenges/Web/Blackout%20Ops/exploit.py"
+        "https://github.com/hackthebox/business-ctf-2025/blob/master/web/Blackout%20Ops/README.md",
+        "https://devblog.lac.co.jp/entry/20250606",
+        "https://ilias1988.me/writeups/hackthebox/challenges/web/blackout-ops/",
+        "https://github.com/KOREONE42/HackTheBox-Stuff/blob/main/Challenges/Web/Blackout%20Ops/exploit.py",
+        "https://github.com/DanielCesar7/DanielCesar7/tree/main/Writeups/Certificaciones/HTBAcademy/CWES/CWES_Preparation_CTF/Challengue/Blackout%20Ops"
       ]
     }
   ],
