@@ -51,7 +51,8 @@ def burp_command(home):
         if launcher.is_file() and os.access(launcher, os.X_OK):
             return [str(launcher)], {
                 'INSTALL4J_ADD_VM_PARAMS': (
-                    f'-Duser.home={home} -Djava.util.prefs.userRoot={home}'
+                    f'-Djava.awt.headless=true -Duser.home={home} '
+                    f'-Djava.util.prefs.userRoot={home}'
                 ),
             }
     jar = find_burp_jar()
