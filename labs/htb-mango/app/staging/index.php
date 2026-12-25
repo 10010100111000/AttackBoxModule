@@ -1,33 +1,24 @@
 <?php
+require_once __DIR__ . '/vendor/autoload.php';
 session_start();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
-        require_once __DIR__ . '/vendor/autoload.php';
+        $client = new MongoDB\\Client("mongodb://localhost:27017");
+        $collection = $client->mango->users;
 
-        $client = new MongoDB\Client('mongodb://127.0.0.1:27017');
-        $filter = [
-            'username' => $_POST['username'] ?? '',
-            'password' => $_POST['password'] ?? ''
-        ];
+        // Recovered from the original host's public index.php excerpt.
+        $user = $collection->find(array(
+            "username" => $_POST['username'],
+            "password" => $_POST['password']
+        ));
 
-        // The original application passes request values directly to MongoDB.
-        // Do not coerce arrays or remove query operators: this is the intended flaw.
-        // The public writeup documents the original use of find() with raw POST
-        // values. The private PHP source is unavailable, so this reconstruction
-        // iterates the cursor and retains the last matching username.
-        $matchedUsername = null;
-        foreach ($client->mango->users->find($filter) as $account) {
-            $matchedUsername = $account->username;
-        }
-
-        if ($matchedUsername !== null) {
-            $_SESSION['username'] = $matchedUsername;
-            header('Location: home.php', true, 302);
-            exit;
+        foreach ($user as $obj) {
+            $_SESSION['username'] = $obj['username'];
+            header('location: home.php');
         }
     } catch (Throwable $e) {
-        // The original login page does not disclose database exceptions.
+        // Keep database exceptions out of the public login response.
     }
 }
 ?>
@@ -39,25 +30,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Mango | Sweet &amp; Juicy</title>
     <link rel="stylesheet" href="/assets/site.css">
 </head>
-<body class="login-page">
-    <main class="login-shell">
-        <section class="login-panel">
-            <div class="login-content">
-                <h1>Welcome Back!</h1>
-                <p>Log in for ordering Sweet &amp; Juicy Mango.</p>
-                <form method="post" action="/">
-                    <label class="sr-only" for="username">Username</label>
-                    <input id="username" name="username" type="text" placeholder="Username" autocomplete="username">
-                    <label class="sr-only" for="password">Password</label>
-                    <input id="password" name="password" type="password" placeholder="Password" autocomplete="current-password">
-                    <div class="forgot-row"><a href="#">Forgot Password</a></div>
-                    <button type="submit" name="login" value="login">LOGIN</button>
-                </form>
+<body>
+    <div class="container">
+        <div class="left-section">
+            <div class="header">
+                <h1 class="animation a1">Welcome Back!</h1>
+                <h4 class="animation a2">Log in for ordering Sweet &amp; Juicy Mango.</h4>
             </div>
-        </section>
-        <aside class="fruit-panel" aria-label="Mango fruit illustration">
-            <img src="/assets/mango.svg" alt="A basket of ripe mangoes">
-        </aside>
-    </main>
+            <form class="form" method="post" action="/">
+                <input type="username" name="username" class="form-field animation a3" placeholder="Username" autocomplete="username">
+                <input type="password" name="password" class="form-field animation a4" placeholder="Password" autocomplete="current-password">
+                <p class="animation a5"><a href="#">Forgot Password</a></p>
+                <button class="animation a6" type="submit" name="login" value="login">LOGIN</button>
+            </form>
+        </div>
+        <div class="right-section" role="img" aria-label="Mangoes"></div>
+    </div>
 </body>
 </html>
