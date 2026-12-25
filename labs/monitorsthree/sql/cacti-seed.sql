@@ -6,7 +6,7 @@ SET password='$2y$10$tjPSsSP6UovL3OTNeam4Oe24TSRuSRRApmqf5vPinSer3mDuyG90G',
     must_change_password='',
     password_change='',
     show_tree='on', show_list='on', show_preview='on', graph_settings='on',
-    enabled='on'
+    enabled='on',
     reset_perms=436423766
 WHERE username='admin';
 
@@ -34,6 +34,8 @@ INSERT INTO user_auth (
 )
 ON DUPLICATE KEY UPDATE
  password=VALUES(password), full_name=VALUES(full_name),
- email_address=VALUES(email_address), enabled='on';
+ email_address=VALUES(email_address), must_change_password='',
+ password_change='on', show_tree='on', show_list='on', show_preview='on',
+ graph_settings='on', enabled='on', reset_perms=1677427318;
 
 FLUSH PRIVILEGES;
