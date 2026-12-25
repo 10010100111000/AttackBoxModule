@@ -67,6 +67,14 @@ docker run -d --name blackout-ops-target \
   -p 1337:1337 \
   ttp-blackout-ops:local
 
+for attempt in $(seq 1 90); do
+  status="$(docker inspect -f '{{.State.Health.Status}}' blackout-ops-target)"
+  [ "$status" = healthy ] && break
+  [ "$status" != unhealthy ] || { docker logs blackout-ops-target; exit 1; }
+  sleep 2
+done
+test "$(docker inspect -f '{{.State.Health.Status}}' blackout-ops-target)" = healthy
+
 docker build -t ttp-blackout-ops-attacker:local \
   -f labs/blackout-ops/tests/Dockerfile.attacker labs/blackout-ops
 
