@@ -129,7 +129,7 @@ try:
     # after sudo consumes the piped stdin. Re-open the allowed file as sadm.
     child.sendline("sudo -S /usr/bin/nano /etc/firewall.sh")
     result = child.expect([
-        r"\\[sudo\\] password for sadm:",
+        r"\[sudo\] password for sadm:",
         r"GNU nano",
         pexpect.EOF,
         pexpect.TIMEOUT
