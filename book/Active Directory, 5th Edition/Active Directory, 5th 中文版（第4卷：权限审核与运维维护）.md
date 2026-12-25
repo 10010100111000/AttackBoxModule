@@ -163,7 +163,7 @@ AD 通过属性集（Property Set）、验证写入（Validated Write）与扩�
 
 #### 机密性位( Confidentiality Bit )
 
-在客户与前面概述的目录锁定难题周旋了五年之后，Microsoft 添加了一项称为“机密属性( Confidential Attributes )”的功能。作为该功能的一部分，新增了一个名为*机密性位*的 `searchFlags` 位。它是位 `7`，值为 `128`。启用该位后，该属性会被视为机密属性。只有对对象上的该属性同时拥有读取属性( Read Property )权限*和*控制访问( Control Access )权限的用户才能查看该属性。这意味着，任何拥有完全控制( Full Control )、所有扩展权限( All Extended Rights )（对象的控制访问），或针对该特定属性的控制访问的用户都可以查看。假设采用默认权限，这意味着访问权限将授予：
+在客户与前面概述的目录锁定难题周旋了五年之后，Microsoft 添加了一项称为“机密属性( Confidential Attributes )”的功能。作为该功能的一部分，新增了一个名为*机密性位*的 `searchFlags` 位。它是位 `7`，值为 `128`。启用该位后，该属性会被视为机密属性。只有对对象上的该属性同时拥有读取属性（Read Property）权限和控制访问（Control Access）权限的用户才能读取该属性。完全控制通常同时包含这两类权限；“所有扩展权限”（All Extended Rights）或针对该属性的控制访问 ACE 只满足 Control Access 检查，调用方仍必须另有 Read Property 权限。假设采用默认权限，这意味着访问权限将授予：
 
 - Builtin\Administrators（继承的完全控制）
 - Builtin\Account Operators（显式完全控制）
@@ -682,9 +682,9 @@ Active Directory 支持一组用于记录上次交互式登录信息的属性。
 
 #### 使用机密位限制除 HR 以外的所有人查看国家/地区 ID 号
 
-经过多次讨论,决定将国家/地区 ID 号从专有数据库迁移并插入到 Active Directory 中。由于默认情况下只有人力资源部门和域管理员( Domain Admins )才能看到该属性,因此对其可见性存在诸多顾虑。
+经过多次讨论，决定将国家/地区 ID 号从专有数据库迁移并插入到 Active Directory 中。业务部门希望普通用户不能读取该属性，因此需要为它设置比普通用户属性更严格的访问控制。需要注意，机密位不会自动把访问范围缩小为“只有 HR 和 Domain Admins”：默认用户对象 DACL 中的 Builtin Administrators、Account Operators、Enterprise Admins、SYSTEM、对象创建者/所有者等主体，可能已经具有足以通过 Control Access 检查的权限。
 
-您使用新的国家/地区 ID 号属性扩展架构（Schema），并将 `searchFlags` 属性设置为 `128`（`0x80`，即 `fCONFIDENTIAL`），以启用机密属性访问检查。然后创建一个名为 *HR-Confidential* 的新组，并在每个域的根处配置可继承的访问控制项（Access Control Entry，ACE），向该组授予针对用户对象上此属性的控制访问权限（Control Access）。机密属性的读取检查同时要求调用方具有该属性的 `Read Property` 权限和相应的 `Control Access` 权限；普通用户即使通过其他 ACL 获得了读取其他用户属性的权限，也不会因此自动获得该机密属性的读取权限。
+您使用新的国家/地区 ID 号属性扩展架构（Schema），并将 `searchFlags` 属性设置为 `128`（`0x80`，即 `fCONFIDENTIAL`），以启用机密属性访问检查。然后创建一个名为 *HR-Confidential* 的新组，并在每个域的根处配置可继承的访问控制项（Access Control Entry，ACE），向该组授予针对用户对象上此属性的 `Read Property` 和 `Control Access` 权限。机密属性的读取检查同时要求调用方具有这两类权限；普通用户即使通过其他 ACL 获得了读取其他用户属性的权限，也不会因此自动获得该机密属性的读取权限。若要求访问者严格限定为 HR 组，还必须审查并处理默认 DACL 中其他具有 Control Access 或 Full Control 的主体；否则这些主体仍可能读取该属性。参见 [Microsoft：机密属性](https://learn.microsoft.com/en-us/windows/win32/ad/confidential-attributes)。
 
 以后,如果有人决定还要保护该属性免受域管理员的访问,则需要逐一为每个对象应用针对该组的显式拒绝访问控制项。然而,试图拒绝对域管理员访问目录中数据的做法实际上并不具备可执行性。无论何时,只要域管理员想要再次访问该属性,她自己就可以直接修改 ACL。如果您绝对不能允许域管理员访问这些数据,则需要寻找其他方式来保护数据,例如使用第三方加密,或将数据放置在不属于该域、因而不受域管理员控制的计算机上。
 
