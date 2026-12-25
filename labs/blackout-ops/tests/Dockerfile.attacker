@@ -2,4 +2,5 @@ FROM python:3.12-alpine
 WORKDIR /opt/test
 RUN pip install --no-cache-dir requests==2.32.3
 COPY tests/parser_diff_smoke.py /opt/test/parser_diff_smoke.py
-CMD ["python", "/opt/test/parser_diff_smoke.py"]
+COPY tests/admin_bot_smoke.py /opt/test/admin_bot_smoke.py
+CMD ["sh", "-c", "python /opt/test/parser_diff_smoke.py && python /opt/test/admin_bot_smoke.py"]
