@@ -1036,7 +1036,9 @@ AD DS 允许通过配置命名上下文中的 `CN=Directory Service,CN=Windows N
 
 对于用户声明，文件服务器在处理 Kerberos 身份时，会使用票据及其 PAC 中的授权数据建立本机安全上下文。设备声明则依赖复合身份验证（Compound Authentication）：用户身份与客户端设备身份共同参与服务票据和资源访问检查。服务票据、PAC、声明和 Windows Access Token 属于不同层次，不能将它们视为同一个对象。
 
-如果用户由较旧版本 DC 验证，而文件服务器需要用户声明，文件服务器可以按照相应策略向支持声明的 KDC 请求用户信息。相关机制涉及 S4U2Self 和 PAC 声明数据；这不是 DC 把已经构造好的 Windows Access Token 直接发送给文件服务器。参见 [Microsoft：Microsoft network server - Attempt S4U2Self to obtain claim information](https://learn.microsoft.com/en-us/windows-server/security/threat-protection/security-policy-settings/microsoft-network-server-attempt-s4u2self-to-obtain-claim-information) 和 [MS-SFU：S4U2Self](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/02636893-7a1f-4357-af9a-b672e3e3de13)。
+当客户端不支持传递用户声明，或文件服务器建立的网络访问令牌缺少所需声明时，文件服务器可在账户域存在支持声明的 DC 且安全策略允许的条件下，使用 Kerberos S4U2Self 从该 DC 获取包含用户声明的授权材料，并在本机建立相应的声明感知访问令牌。这不表示 DC 会把 Windows Access Token 作为网络协议对象直接发送给文件服务器。
+
+Windows 文件服务器通过“Microsoft network server: Attempt S4U2Self to obtain claim information”安全选项控制这一回退路径：默认/自动模式根据是否需要声明决定是否请求；禁用时不发起该请求。如果仅在文件夹的本地条件 DACL 中使用用户声明，而没有依赖包含声明的中央访问策略，应将该选项明确设置为 Enabled，避免自动判断未识别出这些本地规则。参见 [Microsoft：Attempt S4U2Self to obtain claim information](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/microsoft-network-server-attempt-s4u2self-to-obtain-claim-information)、[MS-SFU：S4U2Self](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/02636893-7a1f-4357-af9a-b672e3e3de13)。
 
 设备声明还可以通过复合身份验证参与资源访问判断。例如，组织可以要求访问敏感文件的用户必须从受管理的公司计算机发起连接。此时，授权条件不只检查用户是谁，还会检查请求来自哪台设备。
 
@@ -1176,8 +1178,8 @@ ADAC 的 Dynamic Access Control 节点集中管理声明类型、资源属性、
 
 创建中央访问规则时，可以选择以建议（Staging）方式评估规则，或将规则作为实际访问控制要求执行。
 
-- **建议模式（Staging）**：用于评估规则影响。文件服务器记录哪些访问请求会受到规则影响，但不会因为该建议规则而拒绝原本由 DACL 允许的访问。管理员可通过审核事件检查策略是否会误伤业务。
-- **强制模式（Enforced）**：中央访问策略正式参与访问检查。请求必须同时满足适用的 NTFS DACL 和 CAP 条件；若 CAP 拒绝访问，即使 NTFS DACL 允许，也会被拒绝。
+- **建议模式（Staging）**：在中央访问规则中配置 Proposed Permissions（建议权限），并与当前生效的 Current Permissions（当前权限）比较。系统仍按当前权限执行访问检查，建议权限仅用于评估如果未来启用新规则，哪些访问结果会改变；相应差异可通过暂存审核事件分析。
+- **强制模式（Enforced）**：把确认后的规则配置为 Current Permissions，使其正式参与访问检查。请求必须同时满足适用的 NTFS DACL 和 CAP 条件；若 CAP 限制某项访问，即使 NTFS DACL 允许，该项访问仍不会获得。
 
 部署新 CAP 时，应先使用建议模式收集实际访问数据，确认资源分类、声明值和规则条件正确，再切换到强制模式。建议模式的审核结果必须结合事件中的主体、资源和策略信息分析，不能仅凭出现事件就认定用户已经被拒绝访问。
 
@@ -1204,10 +1206,13 @@ DAC 的用户声明和设备声明通过 Kerberos 身份验证链路到达文件
 | 选项 | KDC 行为 | 使用条件 |
 | --- | --- | --- |
 | Not supported | 不提供声明、复合身份验证和 Kerberos armoring 支持 | 旧环境或明确不使用这些功能 |
-| Supported | 声明并支持这些功能；由客户端请求相应能力 | 逐步部署或域中仍有不支持新功能的 DC |
-| Always provide claims | 对适用账户始终提供声明 | 域功能级别至少为 Windows Server 2012，且域内所有 DC 均运行支持该功能的 Windows Server 版本 |
+| Supported | DC 声明支持 Claims、复合身份验证和 Kerberos Armoring；适用的客户端通过协议扩展协商这些能力 | 逐步部署；必须保证支持该协议的 DC 足以承担所需请求 |
+| Always provide claims | DC 对适用账户始终提供用户声明，包括支持旧客户端访问声明感知资源的场景 | 域功能级别至少为 Windows Server 2012，且所有 DC 均使用支持这些功能的版本 |
+| Fail unarmored authentication requests | 拒绝未进行 Kerberos Armoring 的适用身份验证请求 | 域功能级别至少为 Windows Server 2012；要求客户端支持并启用 Armoring，不适合仍有不兼容客户端的域 |
 
-同一域中的 DC 应使用一致的策略设置。部署声明和复合身份验证时，还必须保证有足够的受支持 DC 处理客户端请求；否则，客户端联系到不支持该功能的 DC 时，相关身份验证或声明获取会失败。Microsoft 的 DAC 部署指南明确要求域内具备足够的受支持 DC，并说明默认情况下客户端会优先使用站点内 DC。
+同一域中的 DC 应使用一致的策略设置。`Always provide claims` 与 `Fail unarmored authentication requests` 在域功能级别低于 Windows Server 2012 时，按 `Supported` 行为处理，不能仅凭策略界面中的选项推断实际能力。前者提供声明，后者还会影响是否接受未使用 Armoring 的客户端身份验证，两者不应混淆。
+
+部署声明和复合身份验证时，必须保证有足够的受支持 DC 处理客户端请求；当访问控制依赖这些数据而可用 DC 不支持时，身份验证或资源访问可能失败。KDC 策略不能代替客户端的 Kerberos 支持设置，也不能代替资源服务器的复合身份配置。
 
 **客户端：请求用户声明和复合身份材料**
 
@@ -1215,7 +1220,7 @@ DAC 的用户声明和设备声明通过 Kerberos 身份验证链路到达文件
 
 `计算机配置 → 策略 → 管理模板 → 系统 → Kerberos`
 
-启用 **Kerberos client support for claims, compound authentication and Kerberos armoring**。启用后，客户端会在域支持这些功能时请求声明，并提供建立复合身份验证所需的信息；未启用时，客户端不会主动请求这些信息。
+启用 **Kerberos client support for claims, compound authentication and Kerberos armoring**。启用后，支持这些扩展的客户端会与 KDC 协商声明、设备身份材料和 Armoring。未启用时，客户端不会主动使用这些 Kerberos 扩展；但 KDC 在 `Always provide claims` 模式下仍可为适用账户提供用户声明，不能因此推断资源服务器一定拿不到用户声明。设备声明则需要复合身份验证及相应的服务端支持。
 
 **资源服务器：声明是否接受复合身份**
 
@@ -1225,7 +1230,7 @@ DAC 的用户声明和设备声明通过 Kerberos 身份验证链路到达文件
 - **Automatic**：当一个或多个应用程序配置为使用 DAC 时提供复合身份验证。
 - **Always**：始终提供复合身份验证。
 
-该设置属于资源服务器，不是客户端策略。若服务使用组托管服务账户（gMSA），应根据该服务账户和所用 Windows Server 版本的支持方式单独核对其复合身份验证配置，不要把计算机账户的策略选项直接等同于 gMSA 的配置属性。
+该设置属于资源服务器，不是客户端策略。它配置的是该计算机的 AD 账户，不会自动为使用独立托管服务账户身份运行的每个服务启用复合身份验证。若服务使用托管服务账户或组托管服务账户（gMSA），需要核对该服务账户的复合身份支持状态，并通过受支持的 `Set-ADServiceAccount -CompoundIdentitySupported` 等管理方式配置；不能把计算机账户上的 GPO 选项当成 gMSA 的配置属性。
 
 **KDC 是否主动请求复合身份**
 
@@ -1619,7 +1624,7 @@ LDIF 的常见 `changetype` 包括 `add`、`modify`、`modrdn` 和 `delete`。�
 
 
 
-使用 LDIF 创建可移植的架构扩展也很方便。只需在 LDIF 文件中添加或修改所需的 `classSchema` 和 `attributeSchema` 对象，管理员就可以使用 Windows 自带的 `ldifde` 或其他 LDIF 客户端将其导入 Active Directory。
+使用 LDIF 可以把架构扩展写成可审查的文本。通过添加或修改 `attributeSchema` 与 `classSchema` 对象，管理员能够使用 Windows 自带的 `ldifde` 或其他 LDAP/LDIF 客户端提交定义；提交过程仍由 Schema Master 的目录服务执行权限和架构一致性校验。
 
 下面的 LDIF 示例先创建用于保存楼宇名称的单值 Unicode 字符串属性，再创建允许使用该属性的辅助类。字符串语法采用 `attributeSyntax: 2.5.5.12` 与 `oMSyntax: 64`；原本用于目录对象 DN 的 `2.5.5.1` / `127` 组合不适合保存普通楼宇名称。示例 OID `1.2.3.4.111.*` 仅用于教学，实际部署必须替换为组织合法分配且尚未占用的 OID：
 
@@ -1666,7 +1671,9 @@ C:\> ldifde -i -f schema-extension.ldf -c "cn=schema,cn=configuration,dc=x" "#sc
 
 此外，在通过 `lDAPDisplayName` 引用新属性之前，还需要刷新架构缓存。否则，系统可能无法根据名称查找到新属性。为此，需要对 RootDSE（空 DN）执行修改操作，并写入 `schemaUpdateNow` 属性。
 
-> **注意**：如果在 `myCorp-ITUser` 类的 `mayContain` 属性中直接使用属性 OID `1.2.3.4.111.1`，而不是使用 `lDAPDisplayName` 值 `myCorp-ITUserBuilding`，就可以跳过创建属性后的架构缓存刷新。因为使用 OID 时，系统不需要通过名称查找属性。
+在 `mayContain` 中引用属性 OID `1.2.3.4.111.1`，可以避免依赖新属性的 LDAP Display Name 进行名称解析，但不能把这一点解释为新架构已立即在所有 DC 上生效。后续使用该属性创建或修改目录对象之前，仍须确认处理请求的 DC 已收到 Schema NC 更新并完成架构缓存刷新。
+
+**辅助类的定义与应用是两步。** 示例仅创建 `myCorp-ITUser` 辅助类，并把新属性列为该类的可选属性；它尚未把辅助类赋给 `user` 对象。若要让用户对象实际保存该字段，需要在相应结构类的架构定义中关联该辅助类，或者在支持动态辅助类的林功能级别下，按目录服务规则将辅助类加入目标对象的 `objectClass`。辅助类自身不能单独实例化为普通目录对象。参见 [Microsoft Learn：Structural, Abstract, and Auxiliary Classes](https://learn.microsoft.com/en-us/windows/win32/ad/structural-abstract-and-auxiliary-classes) 和 [Updating the Schema Cache](https://learn.microsoft.com/en-us/windows/win32/ad/updating-the-schema-cache)。
 
 使用 LDIF 实施架构扩展有两个主要优势。首先，LDIF 是人类可读且语法明确的格式，管理员可以审查实际将要执行的操作。如果使用管理员无法查看源代码的程序进行修改，就很难了解其具体变更。其次，LDIF 文件本身也可以作为架构扩展的文档。由于它只是文本文件，架构管理员可以将其归档，以便以后准确查看某个应用程序曾经实施过哪些修改。
 
