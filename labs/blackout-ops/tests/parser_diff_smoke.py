@@ -40,6 +40,14 @@ login=gql(
 )["login"]
 assert login["verified"] is False
 
+unverified_upload=session.post(
+    BASE+"/upload",
+    files={"file":("before-verification.jpg",b"blocked","image/jpeg")},
+    allow_redirects=False,
+    timeout=10
+)
+assert unverified_upload.status_code==302 and unverified_upload.headers.get("Location")=="/verify"
+
 me=gql(
     "query{me{id email inviteCode verified}}"
 )["me"]
