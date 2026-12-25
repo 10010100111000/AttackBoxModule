@@ -94,8 +94,14 @@ assert "[snapshot=%s]" in dockerfile and "[snapshot=%s]" in attacker_dockerfile
 assert "multiverse\\n" in dockerfile and "multiverse\\n" in attacker_dockerfile
 assert dockerfile.index("policy-rc.d") < dockerfile.index("apt-get install")
 assert "dpkg --compare-versions" in dockerfile and "ge 2.4.11" in dockerfile
+assert "apt-get update -o Acquire::https::Verify-Peer=false" in dockerfile
+assert "apt-get install -y --no-install-recommends ca-certificates=20261130ubuntu0.22.04.1" in dockerfile
+assert "apt-get update -o Acquire::https::Verify-Peer=false" in attacker_dockerfile
+assert "apt-get install -y --no-install-recommends ca-certificates=20261130ubuntu0.22.04.1" in attacker_dockerfile
 assert "xargs -r apt-get install -y --no-install-recommends" in dockerfile
 assert "xargs -r apt-get install -y --no-install-recommends" in attacker_dockerfile
+assert dockerfile.index("apt-get install -y --no-install-recommends ca-certificates=") < dockerfile.index("xargs -r apt-get install")
+assert attacker_dockerfile.index("apt-get install -y --no-install-recommends ca-certificates=") < attacker_dockerfile.index("xargs -r apt-get install")
 assert all("=" in line for line in apt_lock.splitlines())
 assert all("=" in line for line in attacker_apt_lock.splitlines())
 for package in (
