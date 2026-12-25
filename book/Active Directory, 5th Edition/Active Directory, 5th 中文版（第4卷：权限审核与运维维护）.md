@@ -122,7 +122,7 @@ AD 通过属性集（Property Set）、验证写入（Validated Write）与扩�
 - **Validated-SPN**：允许计算机对象在满足其 DNS 主机名等一致性规则时更新 SPN。
 - **Self-Membership**：允许主体将自身添加到某个组，或从该组中移除自身；它不允许主体替其他账户修改组成员关系。
 
-AD DS 实现内置验证写入的规则，`controlAccessRight` 对象负责描述相应权限。自定义目录应用所需的额外值验证由应用服务实现，并由该服务执行相应的授权检查与数据验证。
+AD DS 实现内置验证写入的规则，`controlAccessRight` 对象负责描述相应权限。应用开发者不能通过新增该对象扩展 AD DS 内置验证写入列表。自定义目录应用所需的额外值验证由应用服务实现，并由该服务执行相应的授权检查与数据验证。
 
 **扩展权限（Extended Right）**
 
@@ -170,6 +170,10 @@ Windows ACE 头部的 `AceFlags` 包含多个继承控制位。理解 AD 委派�
 
 例如，在父 OU 上配置仅针对后代 `user` 类的属性写入 ACE 时，中间 OU 可以承担继承传播的作用，而该 ACE 不必在中间 OU 上产生有效的属性写入授权。判断时应区分 ACE 是否存在于对象的 ACL 中、是否仅用于继承，以及是否实际参与当前对象的访问检查。不能仅凭中间容器的对象类与 `InheritedObjectType` 不匹配，就推断整个下级分支都无法获得该继承权限。
 
+**补充原理：目录服务计算继承 ACE**
+
+DC 在创建对象或修改安全描述符时，根据目录继承规则计算继承 ACE，而不是直接采用客户端提交的继承 ACE。移动对象时，DC 在移动操作提交时使该对象的安全描述符与新父容器的继承规则一致；移动子树时，后代对象的安全描述符更新在移动事务之外执行。运维检查应以目标 DC 上对象的实际 DACL 为准。参见 [MS-ADTS §6.1.3.3](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/e42f988c-72a0-4f8d-a705-7235eac175d9)。
+
 **DACL 继承保护**
 
 对象可以设置继承保护（在 Windows 安全描述符控制标志中体现为 DACL 继承受保护状态）。启用后，该对象不再接收来自父容器的新继承 ACE。管理工具通常会询问如何处理已经继承到对象上的 ACE：可以将现有继承 ACE 转换为显式 ACE 并保留，也可以移除这些继承 ACE。两种选择会产生不同结果，不能把“阻止继承”简单理解为“清空所有权限”。
@@ -204,7 +208,7 @@ ACE 的排列顺序会影响访问检查结果。Windows 管理工具通常维�
 
 AD DS 创建目录对象时，需要为对象建立安全描述符。对象类的默认安全描述符保存在架构分区中对应 `classSchema` 对象的 `defaultSecurityDescriptor` 属性内，内容采用 SDDL（Security Descriptor Definition Language，安全描述符定义语言）表示。它是**对象类的创建默认值**，不是每个用户对象实例都单独保存的一份架构属性。
 
-创建对象时，AD DS 会依据对象类默认安全描述符建立对象的初始安全描述符，并结合父容器上适用的继承 ACE 形成对象最终的安全描述符。实际结果还可能受到创建请求提供的安全描述符、父对象的继承状态以及目录服务处理规则影响。因此，不能仅凭 `defaultSecurityDescriptor` 的内容，就断言新建对象最终 DACL 中的所有 ACE。
+创建对象时，如果请求未提供安全描述符，AD DS 使用对象类默认安全描述符，并结合父容器上适用的继承 ACE 建立对象的安全描述符。创建请求提供安全描述符时，则按目录服务的安全描述符构造规则处理。默认 DACL 中的 ACE 按创建时的显式 ACE 处理。参见 [Microsoft Learn：Default Security Descriptor](https://learn.microsoft.com/en-us/windows/win32/ad/default-security-descriptor)。因此，不能仅凭 `defaultSecurityDescriptor` 的内容，就断言新建对象最终 DACL 中的所有 ACE。
 
 理解默认权限时，至少要区分三个来源：
 
@@ -223,7 +227,7 @@ AD DS 创建目录对象时，需要为对象建立安全描述符。对象类�
 - **Account Operators、Domain Admins 和 SYSTEM** 的权限来源可能同时涉及类默认权限、容器继承和受保护对象机制，不能只看显示名称就推断某条 ACE 的来源。
 - **RAS and IAS Servers、Cert Publishers、Windows Authorization Access Group、Terminal Server License Servers** 等主体只在相应功能或默认权限设计中有特定用途；组织可能调整这些 ACE，也可能因系统版本和应用安装而出现差异。
 
-因此，表 16-2 的价值在于帮助读者认识常见受托主体和权限类别，而不是让管理员照抄一份“标准 DACL”。在真实环境中，应检查目标对象的实际安全描述符，并结合 ACE 的继承来源、访问掩码、ObjectType 和 InheritedObjectType 判断权限。
+原书表 16-2 的完整表格目前缺失，尚待取得原文后补齐；以上说明仅概括常见受托主体与权限类别，不作为原表的复原。在真实环境中，应检查目标对象的实际安全描述符，并结合 ACE 的继承来源、访问掩码、ObjectType 和 InheritedObjectType 判断权限。
 
 > **排查提示**：如果需要确认某个新建用户对象为什么具有某项权限，先查看该对象 DACL 中对应 ACE 的 `Inherited` 标志和继承来源；若 ACE 是显式条目，再检查用户类的 `defaultSecurityDescriptor`、创建流程是否提供了安全描述符，以及后续是否有管理工具或应用程序修改过 ACL。不要仅根据 ADUC 的“读取”“写入”这类汇总权限名称作结论。
 
@@ -264,6 +268,8 @@ Exchange 等目录集成应用可能依赖特定属性集和目录对象权限�
 
 当某个目录属性包含员工编号、个人身份信息或应用程序敏感数据时，仅依赖普通的 `Read Property` 权限可能不够。AD DS 提供了机密属性机制（Confidential Attribute），允许管理员在属性架构定义中设置 `searchFlags` 的机密性标志，使读取该属性时增加一项额外的访问检查。
 
+**历史背景**：机密属性机制由 Windows Server 2003 SP1 引入，其支持条件取决于 DC 的系统版本，而非域或林功能级别。现代受支持的 Windows Server 已具备该机制。参见 [Microsoft KB 922836](https://learn.microsoft.com/troubleshoot/windows-server/windows-security/mark-attribute-as-confidential)。
+
 **机密性标志位于属性的架构定义中**
 
 机密性标志适用于属性的架构定义。管理员通过 Schema 分区中相应 `attributeSchema` 对象的 `searchFlags` 属性进行配置：
@@ -281,7 +287,7 @@ Exchange 等目录集成应用可能依赖特定属性集和目录对象权限�
 1. 对该属性或包含该属性的属性集拥有 `Read Property` 权限。
 2. 对该机密属性或其属性集拥有 `Control Access` 权限。
 
-两项检查均通过后，目录服务才会返回属性值。Full Control 包含这两类访问权，因此具有相应完全控制权限的主体仍可通过这两项检查。
+目录服务在判断对象是否匹配 LDAP 搜索筛选器以及返回属性值时均执行相应的读取检查。两项权限检查均通过后，主体才具备读取该机密属性的权限。Full Control 包含这两类访问权，因此具有相应完全控制权限的主体仍可通过这两项检查。
 
 **Control Access 应尽量限定到具体属性**
 
