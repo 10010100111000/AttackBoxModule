@@ -19,8 +19,13 @@ import threading
 import time
 import urllib.parse
 import urllib.request
+import zipfile
 import xml.etree.ElementTree as ET
 
+BURP_LAUNCHERS = (
+    Path('/usr/share/burpsuite/BurpSuite'),
+    Path('/usr/share/burpsuite/BurpSuiteCommunity'),
+)
 JAR_CANDIDATES = (
     Path('/usr/share/burpsuite/burpsuite.jar'),
     Path('/usr/share/burpsuite/burpsuite_community.jar'),
@@ -38,6 +43,23 @@ def find_burp_jar(candidates=JAR_CANDIDATES):
         if candidate.is_file():
             return candidate
     raise FileNotFoundError(f'Burp JAR not found in {[str(path) for path in candidates]}')
+
+
+def burp_command(home):
+    """Use the same native launcher as the desktop, falling back to a valid JAR."""
+    for launcher in BURP_LAUNCHERS:
+        if launcher.is_file() and os.access(launcher, os.X_OK):
+            return [str(launcher)], {
+                'INSTALL4J_ADD_VM_PARAMS': (
+                    f'-Duser.home={home} -Djava.util.prefs.userRoot={home}'
+                ),
+            }
+    jar = find_burp_jar()
+    if not zipfile.is_zipfile(jar):
+        raise RuntimeError(f'Burp JAR is not a readable ZIP archive: {jar}')
+    return ['/usr/bin/java', '-Djava.awt.headless=true',
+            f'-Duser.home={home}', f'-Djava.util.prefs.userRoot={home}',
+            '-jar', str(jar)], {}
 
 
 def stop(process):
@@ -62,15 +84,15 @@ def proxy(home, initialize=False):
     with socket.socket() as probe:
         probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         probe.bind(('127.0.0.1', 8080))
-    jar = find_burp_jar()
-    print(f'Initializing Burp from {jar} ({jar.stat().st_size} bytes)', flush=True)
-    arguments = ['/usr/bin/java', '-Djava.awt.headless=true', f'-Duser.home={home}',
-                 f'-Djava.util.prefs.userRoot={home}', '-jar', str(jar),
-                 '--disable-auto-update', f'--user-config-file={USER_CONFIG}']
+    command, extra_environment = burp_command(home)
+    arguments = command + ['--disable-auto-update',
+                           f'--user-config-file={USER_CONFIG}']
+    print(f'Initializing Burp via {command[0]}', flush=True)
     if initialize:
         arguments.append('--use-defaults')
     home.mkdir(parents=True, exist_ok=True)
     environment = dict(os.environ, HOME=str(home), XDG_CACHE_HOME=str(home / '.cache'))
+    environment.update(extra_environment)
     with tempfile.TemporaryFile() as log:
         process = subprocess.Popen(arguments, stdin=subprocess.PIPE, stdout=log,
                                    stderr=subprocess.STDOUT, start_new_session=True, env=environment)
