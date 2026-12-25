@@ -1741,7 +1741,7 @@ C:\> ldifde -i -s <SchemaMasterFQDN> -f schema-extension.ldf -c "cn=schema,cn=co
 - **静态关联**：将辅助类加入 `user` 类的 `classSchema!auxiliaryClass`，使该类的现有和新建实例均获得辅助类的可选属性。这是对整个结构类的架构修改，不会把辅助类名称自动写入已有对象的 `objectClass`；对已存在的类新增静态辅助类时，也不能借此引入新的必需属性。
 - **动态关联**：当林功能级别至少为 Windows Server 2003 时，可通过 LDAP Modify 将辅助类加入指定用户对象的 `objectClass`，只影响这个对象。如果辅助类引入了对象尚未具备的必需属性，应在同一 LDAP Modify 请求中补齐所需属性值，使修改后的对象满足有效类集合的必需属性约束；已经存在且符合约束的属性值无需重复添加。解除动态关联时，应根据对象剩余的结构类、静态辅助类和动态辅助类重新判断属性是否合法。MS-ADTS §3.1.1.3.1.1.5 规定，客户端先清理该辅助类的属性值，再从 objectClass 中移除该类。若属性同时属于其他有效类，尤其是其必需属性，不应直接套用批量清理操作；共享属性的具体修改行为需要在测试环境验证。如果动态辅助类继承另一辅助类，添加子类时父类也会加入对象的有效类集合；移除子类不会自动移除父类，只有依赖该父类的子辅助类均已解除关联后，才可移除父类。应在测试环境验证解除关联及属性清理的修改顺序。
 
-辅助类不能单独实例化为普通目录对象。静态关联和动态关联在作用范围、`objectClass` 返回值及必需属性约束上不同，不能视为同一种操作。参见 [MS-ADTS：Auxiliary Classes](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/b24cec6c-170a-4c58-832a-a031cd9a58ea)、[Microsoft Learn：Adding an Auxiliary Class to an Object Instance](https://learn.microsoft.com/en-us/windows/win32/ad/adding-an-auxiliary-class-to-an-object-instance)。
+辅助类不能单独实例化为普通目录对象。对象允许使用的属性由其结构类、继承关系及关联的辅助类共同决定，包括系统定义和非系统定义的必需属性与可选属性。属性出现在 Schema NC 中，只表示目录中存在该属性定义；实际写入还必须满足对象的有效类约束、属性语法及访问权限。静态关联和动态关联在作用范围、`objectClass` 返回值及必需属性约束上不同，不能视为同一种操作。参见 [MS-ADTS：Auxiliary Classes](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/b24cec6c-170a-4c58-832a-a031cd9a58ea)、[Microsoft Learn：Adding an Auxiliary Class to an Object Instance](https://learn.microsoft.com/en-us/windows/win32/ad/adding-an-auxiliary-class-to-an-object-instance)。
 
 使用 LDIF 实施架构扩展有两个主要优势。首先，LDIF 是人类可读且语法明确的格式，管理员可以审查实际将要执行的操作。如果使用管理员无法查看源代码的程序进行修改，就很难了解其具体变更。其次，LDIF 文件本身也可以作为架构扩展的文档。由于它只是文本文件，架构管理员可以将其归档，以便以后准确查看某个应用程序曾经实施过哪些修改。
 
@@ -1762,7 +1762,7 @@ C:\> ldifde -i -s <SchemaMasterFQDN> -f schema-extension.ldf -c "cn=schema,cn=co
 | `attributeSyntax` 与 `oMSyntax` | 两者必须是协议定义中允许的有效组合；不能任意搭配。某些语法还要求设置 `oMObjectClass`。 |
 | `rangeLower`、`rangeUpper` | 若同时设置，范围下限不得大于上限；上下限相等时表示仅允许该单一边界值（或长度），并非无效定义。范围值及其解释还必须符合属性语法。 |
 | `linkID` | 用于定义链接属性。链接 ID 必须遵循偶数/奇数配对规则，反向链接必须对应有效的正向链接，且链接 ID 不能与已有链接冲突。 |
-| `searchFlags` | 是多个位标志的组合，控制索引、ANR、机密属性等行为。设置某一标志前必须确认该属性语法和架构类别满足相应要求。 |
+| `searchFlags` | 是多个位标志的组合，控制索引、ANR、机密属性等行为。设置某一标志前必须确认该属性语法和架构类别满足相应要求。索引标志不授予读取权限；机密属性标志涉及额外的访问检查，与 PAS 成员资格是不同的配置。 |
 
 表 17-2. 创建新类时需要关注的主要检查
 
@@ -1782,7 +1782,7 @@ C:\> ldifde -i -s <SchemaMasterFQDN> -f schema-extension.ldf -c "cn=schema,cn=co
 | `possSuperiors` | 引用允许作为该类对象父容器的结构类或 88 类；被引用类的 `objectClassCategory` 必须为 `1`（Structural）或 `0`（88-class）。 |
 | `systemPossSuperiors` | 由系统维护的允许父类列表；被引用类必须符合结构类或 88 类的要求。 |
 
-`mayContain` 和 `mustContain` 引用属性定义，分别描述对象实例的可选属性和必需属性。`auxiliaryClass` 和 `possSuperiors` 引用类定义，分别描述辅助类关联和允许的父容器类型。
+`mayContain` 和 `mustContain` 引用属性定义，分别描述类直接声明的可选属性和必需属性。判断具体对象的有效属性集合时，还须考虑继承的类、关联的辅助类及 `systemMayContain`、`systemMustContain` 等系统定义列表。`auxiliaryClass` 和 `possSuperiors` 引用类定义，分别描述辅助类关联和允许的父容器类型。
 
 参考：[Microsoft Learn：Attribute-Schema Class](https://learn.microsoft.com/en-us/windows/win32/adschema/c-attributeschema)、[Microsoft Learn：Class-Schema Class](https://learn.microsoft.com/en-us/windows/win32/adschema/c-classschema)、[MS-ADTS：Schema Objects](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/)。
 
