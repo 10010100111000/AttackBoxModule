@@ -34,7 +34,7 @@ RUN printf '%s\n' \
  libmono-system-serviceprocess4.0-cil libmono-system-web-services4.0-cil mono-xsp4 monodoc-http \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=upstream /tmp/cacti /var/www/html/cacti
-COPY --from=upstream /opt/duplicati /opt/duplicati
+COPY --from=upstream /opt/duplicati /usr/lib/duplicati
 COPY artifacts/docker-compose.yml /opt/docker-compose.yml
 COPY artifacts/containerd-info.txt /opt/containerd/README.txt
 COPY artifacts/cacti-backup-note.txt /opt/backups/cacti/README.txt
@@ -72,7 +72,6 @@ RUN set -eu; \
  mv /root /source/root; ln -s /source/root /root; \
  mv /home/marcus /source/home/marcus; ln -s /source/home/marcus /home/marcus; \
  mv /opt /source/opt; ln -s /source/opt /opt; \
- ln -s /source/opt /backups; \
  mv /etc/cron.d /source/etc/cron.d; ln -s /source/etc/cron.d /etc/cron.d; \
  mv /var /source/var; ln -s /source/var /var; \
  mv /tmp /source/tmp; ln -s /source/tmp /tmp; \
