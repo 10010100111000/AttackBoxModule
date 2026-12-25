@@ -96,6 +96,8 @@ def main() -> None:
         "/api/v1/admin/settings/update",
         json={"email": email, "is_admin": 1},
     )
+    if promoted.status_code != 200 or promoted.json().get("status") != "success":
+        print("Admin settings response:", promoted.status_code, promoted.text, flush=True)
     check(promoted.status_code == 200 and promoted.json().get("status") == "success",
           "JSON settings update reproduces the original authorization type bug")
 

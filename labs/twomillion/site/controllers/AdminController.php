@@ -55,7 +55,7 @@ class AdminController extends BaseController
 
         Database::getDatabase()->query(
             'UPDATE users SET is_admin = ? WHERE email = ?',
-            ['is' => [$json->is_admin, $json->email]],
+            ['i' => [$json->is_admin], 's' => [$json->email]],
             false
         );
 
