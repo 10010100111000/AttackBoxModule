@@ -4760,7 +4760,7 @@ CUSTOMDOMAIN\ALL USERS                 Mandatory, EnabledByDefault, Enabled ❽
 
 示例用 `Get-NtToken` 调用 `LsaLogonUser` 来观察返回的令牌。能否使用该令牌模拟用户，由系统的模拟规则决定；显式凭据创建的令牌是[文档列明的一种情形](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-impersonateloggedonuser)，不能只比较 Origin ID 和 Authentication ID 来判断。章中也通过 `New-Win32Process` 说明了 `CreateProcessWithLogonW` 如何使用指定账户启动进程。登录、模拟和启动进程是不同的操作，各自有相应的检查。
 
-最后，本章讨论了服务登录、内置服务账户和 IIS 匿名身份，也区分了本机的服务身份与远端看到的网络身份。SCM 启动服务时，先解析服务配置并确定宿主；只有需要新建宿主时才执行新的 Service 登录、构造进程主令牌并创建进程。服务程序随后连接控制分派器、执行 ServiceMain 初始化，报告运行状态后才完成相应的启动阶段。服务状态、宿主进程和 LSA 登录会话具有各自的生命周期；失败恢复动作也只在相应的失败条件满足时执行。共享宿主中的服务共用一个进程主令牌，服务 SID、Restricted SID 和 RequiredPrivileges 都必须结合宿主范围理解。服务线程模拟客户端时，线程令牌只改变当前线程的有效身份；恢复线程身份、关闭 Token 句柄、停止单个服务、退出共享宿主和删除 LSA 登录会话是不同事件。gMSA 则把 KDS 密码派生、AD DS 密码检索授权、Service 登录和 Kerberos 身份验证连接起来：KDS 产生托管密码，KDC 签发 TGT/TGS，SPN 把服务名称映射到账户。下一章转向网络身份验证：当用户访问另一台 Windows 计算机时，由哪些组件验证身份、目标系统据此如何建立访问所需的安全上下文。
+最后，本章讨论了服务登录、内置服务账户和 IIS 匿名身份，也区分了本机的服务身份与远端看到的网络身份。SCM 启动服务时，先解析服务配置并确定宿主；只有需要新建宿主时才执行新的 Service 登录、构造进程主令牌并创建进程。服务程序随后连接控制分派器、执行 ServiceMain 初始化，报告运行状态后才完成相应的启动阶段。服务状态、宿主进程和 LSA 登录会话具有各自的生命周期；失败恢复动作也只在相应的失败条件满足时执行。共享宿主中的服务共用一个进程主令牌，服务 SID、Restricted SID 和 RequiredPrivileges 都必须结合宿主范围理解。gMSA 则把 KDS 密码派生、AD DS 密码检索授权、Service 登录和 Kerberos 身份验证连接起来：KDS 产生托管密码，KDC 签发 TGT/TGS，SPN 把服务名称映射到账户。下一章转向网络身份验证：当用户访问另一台 Windows 计算机时，由哪些组件验证身份、目标系统据此如何建立访问所需的安全上下文。
 
 ## 13. 网络身份验证
 
@@ -6047,7 +6047,7 @@ VERBOSE:           00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F  - 0123456789
 
 本章还区分了三种响应算法：NTLMv1 使用固定长度 DES 响应；NTLM2 Session 是 NTLMv1 与 ESS 的组合；NTLMv2 使用 NTProofStr 和结构化 Blob。响应算法由双方预先配置，ESS 是能力协商，不是版本选择。三者的 SessionBaseKey 与 KXKEY 派生路径也不同。NTLMv2 的密钥派生链从 NTOWFv2 和 NTProofStr 开始，经 SessionBaseKey、KeyExchangeKey 得到 ExportedSessionKey；MIC 保护认证握手，方向性 SigningKey 和 SealingKey 则保护后续消息。
 
-本章还把 NTLM 网络登录与服务登录分开：SCM 为服务账户建立的 Service 登录会话提供服务进程主令牌；每次 NTLM 客户端认证则在服务器上建立独立的 Network 登录会话，服务可以在满足模拟检查时把客户端令牌附加到工作线程。SeImpersonatePrivilege 参与本机模拟授权，不执行 NTLM 认证，也不提供 Kerberos 委派能力。通信结束时，客户端和服务器分别删除本地 SSPI 安全上下文并释放凭据句柄；服务若单独取得客户端访问令牌，还要独立关闭该 Token 句柄。SSPI 上下文释放、Token 句柄关闭和 LSA 登录会话删除遵循不同的生命周期。认证未完成时，应用清理部分上下文；认证成功后若应用拒绝请求，则先撤销线程模拟，再关闭 Token 句柄，不能把授权拒绝描述成 NTLM 认证失败。本章还区分了 NTLM 的服务绑定（目标 SPN）与通道绑定（TLS CBT）：它们是 EPA 的两种独立机制，只有服务器配置并执行相应验证时才构成中继防护。本章讨论了 NTLM 中继风险，以及 Windows 如何通过活动服务器质询检查和扩展保护身份验证缓解风险。身份验证、消息完整性和消息保密是不同的目标：后两者分别由签名和加密提供，是否实际使用取决于协议和应用的配置。
+本章还把 NTLM 网络登录与服务登录分开：SCM 为服务账户建立的 Service 登录会话提供服务进程主令牌；每次 NTLM 客户端认证则在服务器上建立独立的 Network 登录会话，服务可以在满足模拟检查时把客户端令牌附加到工作线程。SeImpersonatePrivilege 参与本机模拟授权，不执行 NTLM 认证，也不提供 Kerberos 委派能力。通信结束时，客户端和服务器分别删除本地 SSPI 安全上下文并释放凭据句柄；服务若单独取得客户端访问令牌，还要独立关闭该 Token 句柄。SSPI 上下文释放、Token 句柄关闭和 LSA 登录会话删除遵循不同的生命周期。本章还区分了 NTLM 的服务绑定（目标 SPN）与通道绑定（TLS CBT）：它们是 EPA 的两种独立机制，只有服务器配置并执行相应验证时才构成中继防护。本章讨论了 NTLM 中继风险，以及 Windows 如何通过活动服务器质询检查和扩展保护身份验证缓解风险。身份验证、消息完整性和消息保密是不同的目标：后两者分别由签名和加密提供，是否实际使用取决于协议和应用的配置。
 
 下一章转向 Kerberos：先认识由谁签发票据、由谁验证票据，再看票据如何建立服务端的安全上下文。
 
@@ -7694,7 +7694,7 @@ RC4-HMAC（etype 23）的 Windows 密钥与账户密码的 NT 哈希相关；AES
 
 本章以 Windows 域为背景梳理了 Kerberos 的三个角色：客户端、目标服务和双方信任的[密钥分发中心（KDC）](https://learn.microsoft.com/en-us/windows/desktop/secauthn/key-distribution-center)。域控制器上的 KDC 使用本域 AD DS 作为账户数据库。客户端先从 KDC 取得票据授予票据（TGT），再用它申请目标服务的票据；服务验证来访者身份后，仍由资源一侧决定访问权限。
 
-本章也介绍了约束委派和非约束委派，以及用于某些委派场景的服务用户（S4U）机制。普通 AP-REQ 建立的客户端网络登录上下文不会自动替换服务进程的 Service 主令牌，也不会自动交付用户 TGT；只有无约束委派或 S4U2Proxy 等适用机制，才会按策略提供后续访问所需的 Kerberos 凭据。`SeImpersonatePrivilege`、SSPI 的 `DELEGATE` 属性、AD 委派配置和 `SeTcbPrivilege` 分属本机模拟、SSPI 上下文、KDC 委派与本机 S4U 登录等不同控制层。跨 Realm S4U2Self 与 S4U2Proxy 还要分别追踪 Service 1 的 Referral TGT、用户 Referral TGT 和最终服务票据；TGS-REP 返回给服务后，才由服务向目标端发送 AP-REQ。PAC 也有不同用途的 Ticket Signature、Extended KDC Signature、Server Signature 与 KDC Signature；是否执行域端 PAC Validation 取决于应用、服务令牌权限和 Windows 验证路径。Kerberos 失败时还要区分客户端 AS/TGS 失败、目标端 AP-REQ/PAC 验证失败和认证成功后的资源授权拒绝：它们是否创建 Network 登录会话、是否产生 Token 以及应清理哪些句柄都不相同。Silver Ticket 利用的是服务账户密钥，Kerberoasting 针对服务票据加密部分的离线密码猜测；AES 提高猜测成本，但弱密码仍然存在风险。用户在前端通过身份验证，并不自动授权后续访问。最后介绍了用户到用户（User-to-User，U2U）认证：KDC 使用验证方 TGT 中的会话密钥保护服务票据，服务端仍使用自己的 TGT 会话密钥验证票据。U2U 改变的是票据加密密钥，不会替换票据中的客户端身份，也不等于 S4U 委派。
+本章也介绍了约束委派和非约束委派，以及用于某些委派场景的服务用户（S4U）机制。普通 AP-REQ 建立的客户端网络登录上下文不会自动替换服务进程的 Service 主令牌，也不会自动交付用户 TGT；只有无约束委派或 S4U2Proxy 等适用机制，才会按策略提供后续访问所需的 Kerberos 凭据。`SeImpersonatePrivilege`、SSPI 的 `DELEGATE` 属性、AD 委派配置和 `SeTcbPrivilege` 分属本机模拟、SSPI 上下文、KDC 委派与本机 S4U 登录等不同控制层。PAC 也有不同用途的 Ticket Signature、Extended KDC Signature、Server Signature 与 KDC Signature；是否执行域端 PAC Validation 取决于应用、服务令牌权限和 Windows 验证路径。Silver Ticket 利用的是服务账户密钥，Kerberoasting 针对服务票据加密部分的离线密码猜测；AES 提高猜测成本，但弱密码仍然存在风险。用户在前端通过身份验证，并不自动授权后续访问。最后介绍了用户到用户（User-to-User，U2U）认证：KDC 使用验证方 TGT 中的会话密钥保护服务票据，服务端仍使用自己的 TGT 会话密钥验证票据。U2U 改变的是票据加密密钥，不会替换票据中的客户端身份，也不等于 S4U 委派。
 
 下一章（也是最后一章）将介绍一些额外的网络认证协议，并更深入地探讨SSPI API的使用方式。
 
@@ -8709,40 +8709,7 @@ CVE-2020-1509 的修复之后，代理目标检查仍存在 SPN 解析缺陷。S
 
 *补充示意图：KDC、资源服务器、凭据权威计算机和显式凭据调用方分别记录不同阶段的事件。*
 
-#### 跨协议失败路径与对象清理对照
 
-以下对照把协议认证、Windows 登录会话、SSPI 上下文和应用授权放在同一层次上。表中的失败结果描述的是相应阶段，不表示所有系统版本和审核策略都会产生完全相同的事件。
-
-| 协议 / 阶段 | 失败时是否已有目标端 Token | 必须清理的对象 | 不应误判的状态 |
-| --- | --- | --- | --- |
-| NTLM：质询响应验证或 SSPI 交换失败 | 通常没有向应用交付可用客户端 Token | 部分 `CtxtHandle`；上下文结束后释放 `CredHandle`；关闭传输资源 | 4776 是凭据权威计算机上的验证记录；目标端 4625 取决于失败是否进入本机登录审计路径 |
-| NTLM：认证成功后应用拒绝请求 | 可能已有 Network 登录会话和客户端 Token | 先 `RevertSecurityContext` / `RevertToSelf`，再 `CloseHandle`；删除 `CtxtHandle`，随后释放不再使用的 `CredHandle` | 这是授权或业务拒绝，不是 NTLM 密码验证失败 |
-| Kerberos：AS / TGS 阶段失败 | 目标服务尚未收到可用 AP-REQ，不会因该请求创建目标端 Network Token | 删除客户端失败的 `CtxtHandle`；释放不再使用的 `CredHandle` | 原有 TGT 与票据缓存属于客户端原 LUID，不会随单次上下文删除而自动清空 |
-| Kerberos：目标端 AP-REQ / PAC Validation 失败 | 不应向应用交付可用客户端 Token | 删除目标端部分 `CtxtHandle`；关闭已取得的临时 Token 句柄；释放不再使用的 `CredHandle` | 4769 成功不等于 AP-REQ 被接受；PAC Validation 也不等于资源 ACL 授权 |
-| Schannel：TLS 握手或证书验证失败 | 仅 TLS 握手不会创建 Windows 用户 Token | 删除 TLS `CtxtHandle`；不再有上下文使用时释放 `CredHandle`；关闭传输资源 | TLS Alert / 368xx 是 TLS 层诊断，不是 Windows 登录会话事件 |
-| Schannel：客户端证书映射成功后应用拒绝 | 可能已经取得映射账户 Token | 先 `RevertSecurityContext`，再 `CloseHandle`；独立删除 TLS `CtxtHandle` | 证书链验证、账户映射、Token 创建和资源授权是连续但不同的步骤 |
-| CredSSP：`authInfo` 之前失败 | 本次凭据尚未委派；不会由该次委派创建用户登录 Token | 分别删除 TLS 与 SPNEGO `CtxtHandle`；释放各自 `CredHandle` | TLS 已建立或 SPNEGO 已开始，不代表 `TSCredentials` 已发送 |
-| CredSSP：`authInfo` 已发送后登录失败 | 凭据材料已到达目标端；LSA 登录失败时不应交付可用 Token | 清理临时凭据缓冲区、TLS / SPNEGO 上下文及任何临时 Token / 会话引用 | 不能把凭据描述为尚未委派；RDP 会话尚未建立也不代表凭据未送达 |
-
-对所有 SSPI 安全包，`SEC_I_CONTINUE_NEEDED` 等继续状态都意味着按协议继续处理，不应提前删除上下文。只有终止错误或应用明确放弃交换时，才进入失败清理。正常结束时也应区分 `DeleteSecurityContext`、`FreeCredentialsHandle`、`CloseHandle`、线程模拟恢复和登录会话最终删除；它们针对不同对象，不能互相替代。
-
-审计事件同样有边界：4624 / 4625 记录本机登录结果；4634 记录登录会话结束；4768 / 4769 记录 KDC 的 AS / TGS 阶段；4776 记录 NTLM 凭据权威验证；Schannel 368xx 记录 TLS / 证书层状态；Kdcsvc 39 / 40 / 41 记录适用的强证书映射问题；RDP 1149 记录 RDP 身份验证阶段。任何单个事件都不能代表从网络认证到资源授权的完整链路。
-
-#### 流程图核对：消息方向、密钥持有者与 Token 创建者
-
-下表把第 12 至 15 章的主要流程图放在同一套核对维度中。这里的密钥持有者指能够使用相应密钥执行协议操作的主体；票据加密密钥的持有者与票据内会话密钥的持有者并不相同。
-
-| 流程 | 消息发送方 → 接收方 | 密钥持有者 / 验证方 | Windows Token 创建者 |
-| --- | --- | --- | --- |
-| SCM Service 登录 | SCM → LSA / 身份验证包；随后服务进程连接 SCM 控制分派器 | LSA 按服务账户及系统服务登录路径处理账户凭据；共享宿主复用现有进程主令牌 | LSA 构造服务进程主令牌；服务 SID 与 RequiredPrivileges 按宿主配置进入令牌 |
-| 服务线程模拟 | IPC / RPC / SSPI 认证路径向服务提供客户端身份上下文；服务线程调用模拟 API | 不会因 `SeImpersonatePrivilege` 生成新密钥或新凭据；它只参与本机模拟授权检查 | 客户端 Token 由目标计算机 LSA 登录路径创建；`Impersonate*` 只是把已有 Token 附加到线程 |
-| NTLM | Client ↔ Server：NEGOTIATE、CHALLENGE、AUTHENTICATE；Server → SAM / Netlogon / DC 验证 | 客户端与服务器各自持有本地 SSPI 上下文及派生的会话密钥；凭据权威计算机验证响应 | 目标计算机 LSA 在 Network 登录成功后创建客户端 Token |
-| Kerberos | Client → KDC：AS / TGS；Client → Service：AP-REQ；需要时 Service → Client：AP-REP | KDC 持有 `krbtgt` 与服务账户密钥材料，目标服务持有自己的服务长期密钥；客户端和目标服务持有对应票据会话密钥 | 目标计算机 LSA 在 AP-REQ、认证器及适用 PAC 验证通过后创建 Network Token |
-| 跨 Realm / S4U | Service 1 → 各 Realm KDC：TGS-REQ / Referral；Service 1 → Service 2：AP-REQ | 相邻 Realm KDC 使用适用的域间信任密钥；最终 Service 2 账户密钥保护最终票据；Service 1 与 Service 2 持有票据会话密钥 | 最终目标 Service 2 所在计算机的 LSA 在 AP-REQ 验证成功后创建用户 Token |
-| Schannel | TLS Client ↔ TLS Server：握手、证书与受保护记录；启用客户端证书映射时 Server → KDC：S4U2Self | 客户端与服务器各自持有协商出的 TLS 流量密钥；证书私钥由证书持有方保护 | TLS 本身不创建 Windows 用户 Token；客户端证书映射成功后，由服务器端 LSA / S4U 登录路径创建映射账户 Token |
-| CredSSP | Client ↔ Server：TLS；TLS 内交换 SPNEGO、`pubKeyAuth`、`authInfo` | 客户端与服务器持有 TLS 与 GSS 安全上下文密钥；普通凭据委派模式下，目标服务器是 `TSCredentials` 的预期接收方 | 目标服务器的 LSA 登录路径在凭据验证成功后创建 RDP 登录 Token |
-
-因此，流程图中应把三种不同对象分开标注：**票据由谁签发、由哪把长期密钥保护、由谁接收；票据内会话密钥由哪两方持有；Windows Access Token 由哪台计算机的 LSA 创建。**服务线程模拟不会改变服务进程主令牌；SSPI 句柄也不会通过网络传递。
 
 
 
@@ -9179,7 +9146,7 @@ Mode               LastWriteTime           Length Name
 
 本章首先介绍 SSPI 如何通过安全缓冲区在应用与安全包之间传递数据，以及这些缓冲区在身份验证、签名和加密中的用法。`CredHandle`、`CtxtHandle` 和从上下文取得的 Access Token 句柄是不同对象，分别通过 `FreeCredentialsHandle`、`DeleteSecurityContext` 和 `CloseHandle` 释放。随后介绍 Negotiate：应用可以让双方在可用机制和策略允许的范围内协商，而不是预先写死一种认证协议；Kerberos 通常优先，但客户端必须提供 SPN、UPN 或 NetBIOS 账户名称等目标信息。协商本身也不等于建立了安全上下文；应用仍要检查最终返回状态。
 
-本章还介绍了用于 TLS 的 [Schannel](https://learn.microsoft.com/en-us/windows/win32/secauthn/secure-channel) 和面向凭据委派场景的 CredSSP。Schannel 默认验证服务器证书；客户端证书由服务器主动请求，服务器应用仍需验证证书信任，再按 `CertificateMappingMethods` 执行 UPN、显式映射或 S4U2Self 映射。域环境中的 KDC 还会独立执行强证书绑定验证，弱映射不能绕过该要求。TLS 正常关闭需要通过 `SCHANNEL_SHUTDOWN` 与 Schannel 关闭流程通知对端，再删除 `CtxtHandle`；TCP 断开不能代替 TLS 关闭或 SSPI 清理。S4U2Self 票据携带用户授权数据，但不是用户 TGT，也不等于 S4U2Proxy 委派。CredSSP 在 TLS 通道中使用 SPNEGO 协商 Kerberos 或 NTLM；Windows CredSSP 的 SPNEGO 客户端优先选择 Kerberos，只有一方或双方不支持 Kerberos 时才协商 NTLM。凭据只有在 `pubKeyAuth` 绑定验证后随 `authInfo` 发送；失败发生在发送前还是发送后，决定目标服务器是否已经接收可重用凭据。Remote Credential Guard 则强制要求 Kerberos，并禁止 NTLM 回退。普通 CredSSP 会把可重用凭据委派给目标服务器，Remote Credential Guard 与 Restricted Admin 则采用不同的后续网络身份机制。AppContainer 的 `enterpriseAuthentication` 与普通网络能力分别控制域凭据使用和网络可达范围；审计事件则分别记录 KDC 票据交换、资源端登录会话、NTLM 凭据验证和显式凭据调用，不能把它们视为同一个认证结果。匿名上下文和只允许识别的上下文，也说明了服务知道来访者是谁，与服务能代表对方做什么，是两个问题。
+本章还介绍了用于 TLS 的 [Schannel](https://learn.microsoft.com/en-us/windows/win32/secauthn/secure-channel) 和面向凭据委派场景的 CredSSP。Schannel 默认验证服务器证书；客户端证书由服务器主动请求，服务器应用仍需验证证书信任，再按 `CertificateMappingMethods` 执行 UPN、显式映射或 S4U2Self 映射。域环境中的 KDC 还会独立执行强证书绑定验证，弱映射不能绕过该要求。S4U2Self 票据携带用户授权数据，但不是用户 TGT，也不等于 S4U2Proxy 委派。CredSSP 在 TLS 通道中使用 SPNEGO 协商 Kerberos 或 NTLM；Windows CredSSP 的 SPNEGO 客户端优先选择 Kerberos，只有一方或双方不支持 Kerberos 时才协商 NTLM。Remote Credential Guard 则强制要求 Kerberos，并禁止 NTLM 回退。普通 CredSSP 会把可重用凭据委派给目标服务器，Remote Credential Guard 与 Restricted Admin 则采用不同的后续网络身份机制。AppContainer 的 `enterpriseAuthentication` 与普通网络能力分别控制域凭据使用和网络可达范围；审计事件则分别记录 KDC 票据交换、资源端登录会话、NTLM 凭据验证和显式凭据调用，不能把它们视为同一个认证结果。匿名上下文和只允许识别的上下文，也说明了服务知道来访者是谁，与服务能代表对方做什么，是两个问题。
 
 最后，本章介绍了用于追踪身份验证的安全审计事件。读日志时，先看事件记录在哪台计算机，以及它记录的是哪一步。例如，[4768](https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4768) 只在域控制器上记录 Kerberos TGT 请求；[4624](https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4624) 则在建立登录会话的目标计算机上记录成功登录。看到票据事件，不等于目标服务上已经建立会话，更不等于访问了某项具体资源。
 
