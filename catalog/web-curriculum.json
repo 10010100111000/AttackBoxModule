@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-12-24",
+  "updated_on": "2026-12-25",
   "main_snapshot_commit": "c67d1b3d876027a603cd43f523092b40e55ffb6a",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
@@ -464,6 +464,50 @@
       "e2e_ci_workflow": ".github/workflows/alert.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48990090648",
       "e2e_ci_commit": "1d2c5b25a83284173505e806fcc12af680eca5a2"
+    },
+    {
+      "id": "armaxis",
+      "path": "labs/armaxis",
+      "track": "web",
+      "provisional_difficulty": "easy",
+      "primary_category": "idor",
+      "secondary_categories": [
+        "auth_session",
+        "file_read",
+        "command_injection"
+      ],
+      "validated_skills": [
+        "auth_session.password-reset",
+        "idor.direct-object-access",
+        "file_read.lfi"
+      ],
+      "implemented_skills": [
+        "auth_session.password-reset",
+        "idor.direct-object-access",
+        "file_read.lfi",
+        "command_injection.basic-rce"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/hackthebox/university-ctf-2024/tree/master/web/%5BVery%20Easy%5D%20Armaxis",
+      "note": "Full external-player Web path passed in https://github.com/10010100111000/AttackBoxModule/actions/runs/51733596626: normal account registration -> MailHog reset token -> cross-account password-reset IDOR -> administrator login -> original Markdown file:// read of /flag.txt -> Web Flag recovered from the player's dispatched weapon record. The same run builds the original-source image and verifies both HTTP services, MailHog, SQLite, normal business, independent second-instance DB/session and mailbox credentials, protected Flag mode 0400, and restart persistence. Original 23-file upstream source remains byte-for-byte archived. GHCR image remains unpublished and this branch is not merged to main.",
+      "variant_profile": {
+        "technology": "Node.js 22.20.0 (TryToPwn runtime pin), Express, Nunjucks, SQLite, MailHog v1.0.1; upstream application source preserved.",
+        "initial_discovery": "Two HTTP applications are exposed: the Armaxis main site on TCP 1337 and the dedicated mailbox on TCP 8080. MailHog SMTP and API remain internal.",
+        "key_constraint_or_mechanism": "The password-reset handler validates token existence and expiry but does not bind the reset record's user_id to the target email. The Markdown image parser invokes curl for image URLs and embeds the returned bytes as Base64.",
+        "attack_path": "Register a normal account -> request a password-reset email -> use its token against the administrator account -> sign in as administrator -> dispatch a Markdown note -> recover the Web Flag from the rendered record.",
+        "incremental_learning_value": "A compact Web chain connecting password-reset IDOR with server-side Markdown local-file access in a realistic multi-service application.",
+        "confidence": "Full Web exploit-to-Flag external-player E2E passed on https://github.com/10010100111000/AttackBoxModule/actions/runs/51733596626. All 23 original source Git Blob identities match upstream. Two-instance isolation, per-instance MailHog credentials, protected Flag mode and restart persistence also passed. The shell-command-injection side path is present in the original parser but is not separately claimed as a validated skill."
+      },
+      "skill_mapping_stage": "upstream_source_locked_full_web_chain_e2e_passed_two_instance_isolation_restart_passed",
+      "e2e_ci_status": "passed",
+      "challenge_slugs": [
+        "armaxis"
+      ],
+      "smoke_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51733596626",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "e2e_ci_workflow": ".github/workflows/armaxis-onepass.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51733596626",
+      "e2e_ci_commit": "376e16e0bcd7a5bb9db072eb4e63ce1ff7f5a9a2"
     },
     {
       "id": "artificial",
