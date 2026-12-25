@@ -46,6 +46,8 @@ RUN set -eux; \
 
 RUN cd /var/www/staging \
  && COMPOSER_PROCESS_TIMEOUT=120 timeout 180s composer install --no-dev --prefer-dist --no-interaction --no-progress \
+ && php -r '$data=json_decode(file_get_contents("vendor/composer/installed.json"), true); $packages=$data["packages"] ?? $data; $expected=["alcaeus/mongo-php-adapter"=>["1.1.9","93b81ebef1b3a4d3ceb72f13a35057fe08a5048f"],"mongodb/mongodb"=>["1.5.1","32cfb9bbd0bc60a5a13ca9eab7e4803226a5d4a7"],"psr/log"=>["1.1.0","6c001f1daafa3a3ac1d8ff69ee4db8e799a654dd"]]; foreach($expected as $name=>$pin){$found=null;foreach($packages as $package){if(($package["name"] ?? "")===$name){$found=$package;break;}}if($found===null || ($found["version"] ?? "")!==$pin[0] || ($found["source"]["reference"] ?? "")!==$pin[1]){fwrite(STDERR,"Unexpected Composer package pin: ".$name);exit(1);}}' \
+ && test -f /var/www/staging/vendor/alcaeus/mongo-php-adapter/lib/Mongo/Mongo.php \
  && apt-get purge -y php7.2-zip unzip \
  && apt-get autoremove -y --purge \
  && rm -f /usr/local/bin/composer \
