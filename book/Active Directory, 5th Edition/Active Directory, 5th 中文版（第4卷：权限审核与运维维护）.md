@@ -22,6 +22,8 @@ Active Directory 权限管理并不一定复杂。只要遵循有关继承和复
 
 DACL（Discretionary Access Control List）描述对目录对象及其相关操作的允许和拒绝规则。SACL（System Access Control List）可包含用于记录成功或失败访问的审核 ACE；实际是否产生审核事件还取决于审核策略。两类 ACL 都由 ACE（Access Control Entry，访问控制项）组成，但各自支持的 ACE 类型及用途并不相同。
 
+需要区分 NULL DACL 与空 DACL（Empty DACL）：在 Windows 自主访问检查中，缺失或为 NULL 的 DACL 不通过 DACL 限制访问；存在但不包含任何 ACE 的 DACL 则不通过 ACE 授予任何访问权。后者并不排除所有者隐含权利、特权或其他独立授权规则。这是安全描述符的访问检查语义，不意味着 AD DS 允许任意调用者将目录对象的 DACL 设置为 NULL，也不意味着其他目录操作约束会失效。
+
 在域 Kerberos 登录中，经验证的 PAC 提供用户和组等授权数据，但 PAC 本身不是访问令牌。Windows 会根据 PAC、账户信息和本机安全策略建立可用于访问检查的安全上下文；目录对象的访问检查再结合该安全上下文、请求的访问掩码，以及对象 DACL 中适用的 ACE 进行判断。PAC 的结构、签名与跨域处理参见《Active Directory》第 2 卷第 10 章。
 
 这里需要区分两层知识：本章关注的是 **AD DS 如何解释目录对象上的权限**，例如 `Read Property`、`Write Property`、`Create Child`、对象特定 GUID、验证写入和扩展权限；Windows 如何构造主令牌或模拟令牌、如何处理令牌中的 SID 属性，以及 SRM 如何执行通用访问检查，则属于 Windows 内部安全机制。后者参见《Windows Security Internals》第 2 卷第 4—7 章和第 3 卷第 12、14 章。本章只在解释 AD 权限生效所必需的地方引用这些概念，不重复展开底层实现。
@@ -51,7 +53,16 @@ ACE 中的受托主体（Trustee）使用 SID 表示，可以是用户、组或�
 
 - **访问掩码（Access Mask）**
 
-访问掩码（Access Mask）由一组权限位组成，指定允许或拒绝的操作，例如读取属性、写入属性、列出子对象、创建或删除子对象，以及控制访问。 `GENERIC_READ`、`GENERIC_WRITE`、`GENERIC_EXECUTE` 和 `GENERIC_ALL` 是通用访问权，必须按照 AD DS 的对象类型映射解释为标准访问权与目录服务特定访问权的组合，不能直接沿用文件系统的映射。对象特定 ACE 的 GUID 必须结合相应的权限位解释，不能仅根据 GUID 名称判断它授予的权限。
+访问掩码（Access Mask）由一组权限位组成，指定允许或拒绝的操作，例如读取属性、写入属性、列出子对象、创建或删除子对象，以及控制访问。 `GENERIC_READ`、`GENERIC_WRITE`、`GENERIC_EXECUTE` 和 `GENERIC_ALL` 是通用访问权，必须按照 AD DS 的对象类型映射解释为标准访问权与目录服务特定访问权的组合，不能直接沿用文件系统的映射。
+
+| 通用访问权 | AD DS 映射 |
+| --- | --- |
+| Generic Read | READ_CONTROL、List Children、Read Property、List Object |
+| Generic Write | READ_CONTROL、Write Property、Validated Write |
+| Generic Execute | READ_CONTROL、List Children |
+| Generic All | DELETE、READ_CONTROL、WRITE_DAC、WRITE_OWNER，以及全部九项目录服务特定访问权 |
+
+Generic All 不包含 ACCESS_SYSTEM_SECURITY；访问 SACL 仍受独立的权限和特权规则约束。参见 [MS-ADTS：Access Rights](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/990fb975-ab31-4bc1-8b75-5da132cd4584)。对象特定 ACE 的 GUID 必须结合相应的权限位解释，不能仅根据 GUID 名称判断它授予的权限。
 
 - **标志（Flags）**
 
