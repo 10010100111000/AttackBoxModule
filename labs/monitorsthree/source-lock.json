@@ -96,7 +96,7 @@
     "duplicati_export": {
       "url": "https://github.com/Gianlush/Workspace_Ethical_Hacking/blob/9465e4c55a290db44bdc34a66d6fefe08847a59a/hack_the_box/htb_machines/monitors_three/export/monitorsthree.htb%3A6666.zip",
       "git_blob_sha": "13f8a24d2ec29d96b2a21b46a5943519521b5d14",
-      "status": "Docker build recipe configured to download the immutable export, verify its Git blob SHA, extract the original SQLite databases, repack the dlist/dindex directory contents, and extract exact dblock.zip volumes. The build has not yet been run."
+      "status": "Docker build recipe configured to download the immutable export, verify its Git blob SHA, extract the original SQLite databases, and repackage the exported dlist, dblock, and dindex directory contents as their original .zip volume names. The build has not yet been run."
     },
     "original_duplicati_database_found": true,
     "duplicati_auth_material": "The imported Duplicati-server.sqlite is authoritative: server-passphrase=Wb6e855L3sN9LTaCuwPXuautswTIQbekmMAr7BrK2Ho= and server-passphrase-salt=xTfykWV1dATpFZvPhClEJLJzYA5A4L74hX7FK8XmY0I=. A separate passDupl.js writeup contains a different salt; it is not used because it does not match the imported server database. The login smoke test now follows the original nonce protocol: base64-decode server-passphrase, then submit base64(SHA256(nonce_bytes || decoded_server_passphrase)). It does not re-hash a guessed plaintext password with the returned Salt.",
@@ -145,7 +145,7 @@
         "target_url": "file:///source/opt/backups/cacti/",
         "destination": "/source/opt/backups/cacti",
         "db_path": "/config/CTADPNHLTC.sqlite",
-        "created_via": "Configured Docker build-stage import of original Duplicati-server.sqlite and CTADPNHLTC.sqlite from the public MonitorsThree export; original dblock.zip files are extracted byte-for-byte and dlist/dindex directory contents are repacked.",
+        "created_via": "Configured Docker build-stage import of original Duplicati-server.sqlite and CTADPNHLTC.sqlite from the public MonitorsThree export; dlist, dblock, and dindex directory contents are repacked into their original .zip volume names.",
         "original_volume_sets": [
           "3 dlist",
           "3 dblock",
@@ -156,9 +156,9 @@
       "note": "The original Duplicati 2.0.8.1 server database is used directly. The container's /config symlink points to /opt/duplicati/config to preserve the original compose bind-mount path. The server binds to loopback and the runtime allowed-hostnames override is '*' for local/SSH-forwarded UI access.",
       "original_volume_sets": {
         "dlist": "3 original directory contents repacked as .dlist.zip",
-        "dblock": "3 original .dblock.zip files extracted byte-for-byte from original dindex/vol folders",
-        "dindex": "3 original directory contents repacked as .dindex.zip",
-        "note": "Three original volume sets are imported at build time. Smoke checks require at least three because the original scheduled backup may append new sets at runtime."
+        "dblock": "3 original directory contents, including the hash-named block files and manifest, repacked as .dblock.zip",
+        "dindex": "3 original directory contents, including their list/manifest and nested vol entries, repacked as .dindex.zip",
+        "note": "All nine archives are checked with unzip -t during the Docker build. The original scheduled backup may append additional volume sets at runtime."
       }
     },
     "flags": {
@@ -169,7 +169,7 @@
   },
   "validation": {
     "static_checks": {
-      "shell_syntax": "passed: bootstrap, entrypoint, Duplicati wrapper, healthcheck, smoke.sh, upstream import shell, and final Docker RUN block checked with sh -n",
+      "shell_syntax": "pending after correcting dblock volume packaging",
       "php_syntax": "previous php -l passed; recheck pending after switching the smoke test to the original stored-hash nonce formula",
       "md5_admin_password": "verified against portal admin hash",
       "cacti_admin_password": "bcrypt verification passed",
@@ -181,7 +181,7 @@
     "healthcheck": "not-run",
     "browser_review": "not-run",
     "player_path": "not-run",
-    "note": "Latest shell and PHP syntax checks passed. Docker/Podman is unavailable in the current execution environment, so the image build, public-export download/verification, SQLite import, Duplicati startup, nonce authentication, restore behavior, and complete player path remain unverified.",
+    "note": "The Docker build recipe now reconstructs all three original volume classes from the exported directories. The build and Duplicati restore remain unverified because this execution environment has no Docker/Podman.",
     "duplicati_auth_smoke": "implemented against the imported original server-passphrase using the original stored-hash nonce formula; runtime-not-run"
   }
 }
