@@ -1525,6 +1525,8 @@ AD FS 服务器场需要专用的 AD DS 服务账户。原书示例使用普通�
 
 配置向导将提示您选择一个 SSL 证书,用于分配给 ADFS 所使用的 Internet 信息服务( Internet Information Services ,IIS )网站。请确保所选证书与您的联合身份验证服务名称匹配,如图 21-11 所示。如果需要更改,之后可以方便地在 IIS 管理控制台中进行操作。
 
+> **版本边界**：上述 IIS 绑定说明适用于 AD FS 2.0 / Windows Server 2012 的旧架构。从 Windows Server 2012 R2 开始，AD FS 已改为自承载服务，直接运行在 HTTP.sys 之上，不再使用 IIS；不能照搬 IIS Manager 的绑定步骤。当前版本应通过 `Get-AdfsSslCertificate` 查看 TLS 绑定，并通过 `Set-AdfsSslCertificate -Thumbprint <Thumbprint>` 更新 HTTPS 证书。若该证书同时用作服务通信证书，还必须在 AD FS 管理控制台的 Service > Certificates 中核对，必要时使用 `Set-AdfsCertificate -CertificateType Service-Communications -Thumbprint <Thumbprint>` 单独指定。Windows Server 2012 R2 需要在服务器场每个节点执行 SSL 证书更新；Windows Server 2016 及更高版本可在主节点执行多节点更新。参见 [Microsoft：AD FS 2012 R2 架构变化](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-R2-and-2012/dn486819(v=ws.11))、[Get-AdfsSslCertificate](https://learn.microsoft.com/en-us/powershell/module/adfs/get-adfssslcertificate)、[Set-AdfsSslCertificate](https://learn.microsoft.com/en-us/powershell/module/adfs/set-adfssslcertificate) 和 [Set-AdfsCertificate](https://learn.microsoft.com/en-us/powershell/module/adfs/set-adfscertificate)。
+
 
 
 
