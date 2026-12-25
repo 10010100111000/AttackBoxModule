@@ -128,7 +128,7 @@ Windows Server 2008 引入了称为*全局名称区域（GlobalNames Zone，GNZ�
 
 区域创建完毕后，需填充记录以进行名称解析。推荐做法是在 *GlobalNames* 区域中放置 CNAME 记录，并将其别名设置为相关正向查找区域中特定服务器/名称的记录。
 
-### 8.2. DNSSEC
+### 8.2 DNSSEC
 
 传统 DNS 协议本身没有提供验证 DNS 数据来源与完整性的加密机制。客户端往往需要依赖一个或多个递归解析器获得查询结果。例如，家庭计算机访问 *www.whitehouse.gov* 时，通常会向配置的递归 DNS 服务器提交请求，由它负责获取并返回结果。
 
@@ -272,7 +272,7 @@ Resolve-DnsName www.whitehouse.gov -DnssecOk
 
 参考：[RFC 4033](https://www.rfc-editor.org/rfc/rfc4033.html)、[RFC 4034](https://www.rfc-editor.org/rfc/rfc4034.html)、[RFC 5155](https://www.rfc-editor.org/rfc/rfc5155.html)、[Microsoft：DNSSEC in Windows](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn593679%28v%3Dws.11%29)、[DNSSEC Requirements](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn593657%28v%3Dws.11%29)、[DNS Servers](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn593674%28v%3Dws.11%29)。
 
-### 8.3. 域控制器定位器
+### 8.3 域控制器定位器
 
 客户端必须找到能够为其提供身份验证等服务的域控制器（DC）。Active Directory 使用域控制器定位器（DC Locator），结合 DNS 服务记录、站点信息和 LDAP Ping，发现并选择符合请求条件的 DC。DC Locator 的主要 API 是 `DsGetDcName`，由客户端本机的 Netlogon 服务实现。
 
@@ -333,7 +333,7 @@ LDAP Ping 请求筛选器可以包含域 DNS 名称、客户端 NetBIOS 名称�
 
 参考：[Microsoft：DC Locator](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/dc-locator)、[MS-ADTS：LDAP Ping](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/895a7744-aff3-4f64-bcfa-f8c05915d2e9)、[MS-ADTS：NETLOGON_SAM_LOGON_RESPONSE_EX](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/8401a33f-34a8-40ca-bf03-c3484b66265f)、[MS-ADTS：DS_FLAG Options Bits](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f55d3f53-351d-4407-940e-f53eb6154af0)、[Domain Controller Response to an LDAP Ping](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/3d71aefb-787e-4d14-9a8a-a70def9e1f6c)。
 
-### 8.4. Active Directory 使用的资源记录
+### 8.4 Active Directory 使用的资源记录
 
 域控制器提升完成后，系统会在 *%SystemRoot%\System32\Config\netlogon.dns* 中生成一个文件，列出该 DC 为支持 Active Directory 服务所需注册的 DNS 资源记录。
 
@@ -500,7 +500,7 @@ _ldap._tcp.Default-First-Site-Name._sites.dc._msdcs.mycorp.com. 600 IN SRV 0 100
 
 无论选择注册表还是组策略，二者都通过同一个助记符列表指定 Netlogon 不应注册的记录；未列出的记录仍按默认注册规则处理。修改前应保存原始配置，并在变更后核对 `netlogon.dns`、DNS 区域中的实际记录及 DC Locator 查询结果。
 
-### 8.5. 委派选项
+### 8.5 委派选项
 
 既然我们已经介绍了 Active Directory 使用 DNS 的用途，现在来回顾一些用于设置谁对 Active Directory 相关区域具有权威性的选项。最终，决定归结为是希望现有 DNS 服务器还是其他服务器（如域控制器( Domain Controller ,DC)）对这些区域具有权威性。有许多因素会影响此决定，包括：
 
@@ -569,7 +569,7 @@ AD DNS 区域的日常支持与维护工作量极小,尤其是在使用 AD 集�
 
 图 8-11. 委派 AD DNS 区域时的客户端请求流
 
-### 8.6. Active Directory 集成 DNS
+### 8.6 Active Directory 集成 DNS
 
 如果您决定将 AD DNS 区域托管在域控制器( Domain Controller ,DC)上,就应该使用 AD 集成区域。本节将介绍使用 AD 集成 DNS 相较于标准主要区域的一些优势。
 
@@ -617,7 +617,7 @@ Windows Server 2008 引入了 AD 集成区域的后台加载。在此前的实�
 
 > **注意**：此后台加载行为仅适用于存储在 Active Directory 中的区域。存储在文件系统上的区域仍会在服务可用于处理请求之前按顺序加载。
 
-### 8.7. 使用应用程序分区实现 DNS
+### 8.7 使用应用程序分区实现 DNS
 
 第 4 章介绍过应用程序目录分区（Application Directory Partition）。与域命名上下文不同，应用程序分区可以配置自己的副本集合，并允许同一个林中不同域的 DC 承载其副本。利用这一机制，AD 集成 DNS 可以将区域数据复制给实际需要托管区域的 DC，而不必将所有 DNS 数据都复制到域中的每一台 DC。
 
@@ -644,7 +644,7 @@ Windows Server 2008 引入了 AD 集成区域的后台加载。在此前的实�
 
 图 8-14. 修改 DNS 区域的复制作用域
 
-### 8.8. DNS 老化与清理
+### 8.8 DNS 老化与清理
 
 允许客户端动态注册 DNS 记录的环境，需要管理这些记录的生命周期。计算机退出网络、重新命名或更改地址后，旧记录可能没有及时删除。少量记录尚可由管理员手动维护，但在包含大量终端的环境中，这种方式很难保证区域数据长期准确。
 
@@ -694,7 +694,7 @@ Windows DNS 通过老化（Aging）与清理（Scavenging）两个机制管理�
 
 图 8-16. DNS 服务器高级属性
 
-### 8.9. 使用 Windows PowerShell 管理 DNS
+### 8.9 使用 Windows PowerShell 管理 DNS
 
 过去，若要通过脚本管理 Windows 域名系统（Domain Name System，DNS），通常需要组合使用 WMI、VBScript 和 `dnscmd` 等工具；部分任务还需要解析命令行输出，自动化过程较为繁琐。
 
@@ -721,7 +721,7 @@ Start-DnsServerScavenging -Verbose
 
 执行清理前，应核对区域老化、服务器清理开关、DHCP 租约和静态记录保护状态。`Start-DnsServerScavenging` 用于手动启动清理周期，不会重置下一轮自动清理的计划时间。清理结果和执行周期可通过 DNS Server 事件日志核实。参见 [Microsoft Learn：DNS aging and scavenging](https://learn.microsoft.com/en-us/windows-server/networking/dns/aging-scavenging)、[DNS scavenging setup](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/dns-scavenging-setup)、[DnsServer Module](https://learn.microsoft.com/en-us/powershell/module/dnsserver/) 和 [DnsClient Module](https://learn.microsoft.com/en-us/powershell/module/dnsclient/)。
 
-### 8.10. 小结
+### 8.10 小结
 
 Active Directory 高度依赖 DNS。AD DS 使用 DNS 进行域控制器定位和服务发现，尤其依赖 SRV 记录来查找 LDAP、Kerberos、GC 及 PDC 仿真器等服务。DNS 是现代 Windows 网络的首选名称解析基础设施；WINS 和 NetBIOS 则属于仍可能存在于旧环境中的遗留机制，不能将其描述为在所有 Windows 网络中都已完全消失。管理 AD DNS 区域时，需要根据组织的 DNS 架构、委派关系和运维职责选择合适方案。将区域委派给域控制器并使用 AD 集成区域，可以利用目录复制和安全动态更新减少手工维护工作；同时也可以根据需要，在传统 DNS 管理员与 AD 管理员之间划分区域管理权限。
 
@@ -735,7 +735,7 @@ Active Directory 高度依赖 DNS。AD DS 使用 DNS 进行域控制器定位和
 
 Windows Server 2012 引入了针对虚拟化域控制器的保护机制，并在满足相关条件时支持域控制器克隆。这些能力使虚拟化环境中的扩容与部分恢复场景更加灵活，但不能替代受支持的 AD 备份与灾难恢复方案。
 
-### 9.1. 部署域控制器
+### 9.1 部署域控制器
 
 部署 AD 时，需要根据所需的域控制器类型和网络条件选择相应的安装方式。可以部署可写域控制器或 RODC，也可以采用从介质安装（Install from Media，IFM），利用已有目录数据减少初始复制的网络流量。安装 AD DS 角色与将服务器配置为域控制器是两个阶段，后一过程称为提升（Promotion）。
 
@@ -889,7 +889,7 @@ Uninstall-ADDSDomainController -Credential (Get-Credential)
 
 Windows Server 2012 之前的 DC 部署自动化使用无人参与应答文件或 `dcpromo` 命令行参数。应答文件集中保存提升参数，适合重复部署；`dcpromo` 命令行参数则适用于直接调用安装程序。相关字段语法见 [Microsoft Learn：DCPromo answer file syntax](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/dcpromo)。Windows Server 2012 起，`dcpromo.exe` 已由 ADDSDeployment PowerShell 模块和服务器管理器取代。
 
-### 9.2. 虚拟化
+### 9.2 虚拟化
 
 Active Directory 复制使用更新序列号（Update Sequence Number，USN）跟踪数据库更改，并使用 Invocation ID 标识产生这些更新的数据库世代。恢复虚拟机快照会使 DC 的数据库回到较早状态，而复制伙伴仍保留恢复前的复制进度。如果恢复后的 DC 沿用原 Invocation ID 并重新使用旧 USN，复制伙伴就会把这些更新识别为已经接收过的更新，造成 USN 回滚（USN Rollback）。
 
@@ -1796,7 +1796,7 @@ Windows Server 2012 之前的系统使用 Active Directory 用户和计算机（
 
 在 Windows Server 2008 / 2008 R2 的旧版部署流程中，可以使用 `dcpromo /UseExistingAccount:Attach` 附加预暂存账户。Windows Server 2012 及之后版本应使用前面的 `Install-ADDSDomainController -UseExistingAccount` 示例或服务器管理器向导；`dcpromo` 不再是现代 Windows Server 的部署方式。
 
-### 9.4. 小结
+### 9.4 小结
 
 本章介绍可写域控制器和 RODC 的部署、虚拟化安全还原、虚拟 DC 克隆及分支机构运行模型。部署 DC 时，必须完成 AD DS 角色安装、目录提升、DNS 与站点配置，并验证数据库、事务日志和 SYSVOL 的存储布局。
 
@@ -3058,7 +3058,7 @@ S4U 委派对客户端透明。客户端不会把 TGT 交给前端，也不会�
 
 参考：[Kerberos constrained delegation overview](https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-constrained-delegation-overview)、[MS-SFU](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/8ee85a47-7526-4184-a7c5-25a5e4155d7d)。
 
-### 10.2. 身份验证机制保证
+### 10.2 身份验证机制保证
 
 身份验证机制保证（Authentication Mechanism Assurance，AMA）将证书身份验证所采用的颁发策略映射为 Active Directory 授权数据。该功能从 Windows Server 2008 R2 域功能级别开始受支持。管理员将证书颁发策略（Certificate Issuance Policy）的对象标识符（Object Identifier，OID）映射到 Active Directory 通用安全组。用户通过包含该策略 OID 的证书完成受支持的 Kerberos 证书登录后，KDC 将关联组 SID 加入本次登录的 PAC。
 
@@ -3108,7 +3108,7 @@ Microsoft 提供 `get-IssuancePolicy.ps1` 和 `set-IssuancePolicyToGroupLink.ps1
 
 参考：[Microsoft Learn：Additional mitigations — How a certificate issuance policy can be used for access control](https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/additional-mitigations)、[Authentication Mechanism Assurance for AD DS in Windows Server 2008 R2 Step-by-Step Guide](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd378897%28v%3Dws.10%29)、[msDS-OIDToGroupLink schema](https://learn.microsoft.com/en-us/windows/win32/adschema/a-msds-oidtogrouplink)、[msPKI-Enterprise-Oid schema](https://learn.microsoft.com/en-us/windows/win32/adschema/c-mspki-enterprise-oid)。
 
-### 10.3. 托管服务账户
+### 10.3 托管服务账户
 
 服务账户用于运行 Windows 服务、IIS 应用程序池、计划任务和其他后台组件。将多个应用绑定到同一服务账户、重复使用密码或设置永不过期密码，会扩大凭据泄露后的影响范围。服务账户密码还经常被人工保存和分发，离职人员掌握的凭据也会成为持续访问风险。
 
@@ -3395,7 +3395,7 @@ Windows 11 客户端上的 Machine Identity Isolation（MII）强制执行采用
 
 参考：[Delegated Managed Service Accounts overview](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-overview)、[Setting up delegated Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-set-up-dmsa)、[Delegated Managed Service Accounts FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/delegated-managed-service-accounts-faq)、[Credential Guard protected machine accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegated-managed-service-accounts/credential-guard-protected-machine-accounts)、[Microsoft：Schema updates in Windows Server](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/schema-updates)。
 
-### 10.4. 小结
+### 10.4 小结
 
 本章介绍了 Kerberos 在 Active Directory 环境中的身份验证与授权机制。首先，沿着 AS、TGS 和 AP 三组交换，理解客户端如何取得 TGT、申请服务票据并向目标服务证明身份；同时说明 SPN、长期密钥、会话密钥、票据生命周期、加密类型，以及跨域访问时 Referral TGT 的作用。
 
