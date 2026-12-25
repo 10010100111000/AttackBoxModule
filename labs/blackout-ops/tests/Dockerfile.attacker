@@ -3,5 +3,6 @@ WORKDIR /opt/test
 RUN pip install --no-cache-dir requests==2.32.3
 COPY tests/parser_diff_smoke.py /opt/test/parser_diff_smoke.py
 COPY tests/admin_bot_smoke.py /opt/test/admin_bot_smoke.py
+COPY tests/html_bot_smoke.py /opt/test/html_bot_smoke.py
 COPY flags/releases/0.1.0.json /opt/test/manifest.json
-CMD ["sh", "-c", "python /opt/test/parser_diff_smoke.py && python /opt/test/admin_bot_smoke.py"]
+CMD ["sh", "-c", "python /opt/test/parser_diff_smoke.py && python /opt/test/html_bot_smoke.py && python /opt/test/admin_bot_smoke.py"]
