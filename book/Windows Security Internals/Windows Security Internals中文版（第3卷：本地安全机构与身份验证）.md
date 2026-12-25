@@ -6923,6 +6923,7 @@ Kerberos 的跨 Realm 服务定位不等同于普通 DNS 解析，也不同于 L
 快捷信任可能减少引用次数。林信任的路径还受对方林名称后缀及域信息的约束。成功发现对端 DC、存在可用的 TDO 与成功完成跨 Realm 的票据交换是不同条件。判断失败原因时，应区别服务名称定位、信任路径、密钥及票据验证、安全边界策略和资源 ACL，不应把所有跨域失败都归因于 DNS。
 
 参考：[RFC 4120，第 1.2 节和第 3.3.3.2 节](https://www.rfc-editor.org/rfc/rfc4120.html)、[RFC 6806，第 8、9 节](https://www.rfc-editor.org/rfc/rfc6806.html)、[MS-KILE：Cross-Domain Trust and Referrals](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/bac4dc69-352d-416c-a9f4-730b81ababb3)。
+
 #### 补充原理：S4U2Self 与 S4U2Proxy 的跨 Realm 消息顺序
 
 跨 Realm S4U2Self 的前提是 Service 1 已经向自己的 KDC 完成身份验证并持有 TGT，而且已经识别用户账户所属 Realm。Service 1 首先向自己的 TGS 请求一张面向用户 Realm TGS 的跨 Realm TGT；这个请求只证明 Service 1 的身份，不携带 S4U2Self 数据。取得该 TGT 后，Service 1 才向用户 Realm TGS 发送 S4U2Self TGS-REQ，并在 `PA-FOR-USER` 或 `PA-S4U-X509-USER` 中声明被代表的用户。用户 Realm TGS 构造包含用户授权信息的 PAC，并返回 Referral TGT；由于该 TGS 不掌握 Service 1 的账户信息，它不能直接签发最终面向 Service 1 的服务票据。Service 1 随后沿 Referral 回到自己的 Realm，再次携带 S4U2Self 信息，请求最终面向自身的用户服务票据。若中间还有其他 Realm，则按相同方式继续追踪 Referral。
@@ -8152,6 +8153,7 @@ Schannel 的 `CertificateMappingMethods` 与域控制器的强证书绑定验证
 ![Schannel 客户端证书映射与 S4U2Self](./image/diagrams/schannel-client-cert-s4u-mapping.svg)
 
 *补充示意图：证书先由应用验证，再映射到账户；S4U2Self 票据提供用户授权数据，Access Token 用于 Windows 本机访问检查。*
+
 #### Schannel TLS 安全上下文的关闭与失败清理
 
 Schannel 的 `CredHandle`、`CtxtHandle` 与 TLS 传输连接是三个不同层次。TCP 连接关闭只结束字节传输；它不会自动通知 TLS 对端，也不会替应用删除 SSPI 上下文。正常关闭时，应用先调用 `ApplyControlToken` 并提交 `SCHANNEL_SHUTDOWN`，然后调用客户端的 `InitializeSecurityContext` 或服务器的 `AcceptSecurityContext`，使用空缓冲区让 Schannel 生成关闭输出。应用应发送最终输出；当 `DecryptMessage` 收到对端的 `close_notify` 并返回 `SEC_I_CONTEXT_EXPIRED` 时，也应按 Schannel 的关闭流程处理。完成 TLS 关闭后，应用调用 `DeleteSecurityContext` 释放该连接上下文；当不再有其他上下文使用凭据句柄时，再调用 `FreeCredentialsHandle`。
@@ -8216,7 +8218,7 @@ CredSSP 虽然最初是为远程桌面连接设计的，但也可用于其他需
 
 CredSSP 的凭据委派默认关闭。管理员必须通过组策略明确指定允许接收凭据的服务器，相关设置位于“计算机配置 → 管理模板 → 系统 → 凭据委派”，并通过目标服务器的 SPN 限定委派范围。策略可以分别控制默认凭据、提示输入的新凭据和凭据管理器中保存的凭据。即使启用了这些策略，CredSSP 仍然是完整凭据委派，而不是 Kerberos 约束委派；只有在目标服务器可信且经过管理时，才应允许它接收用户凭据。若任务只需要远程管理而不需要将可重用凭据交给目标主机，应优先评估 Remote Credential Guard 或 Restricted Admin 等模式；它们的能力和兼容性并不相同，不能视为 CredSSP 的简单别名。
 
-相关资料：[MS-CSSP：Introduction](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/e59164fc-93c5-4c01-b43f-47fcaa7de4c7)、[MS-CSSP：Relationship to Other Protocols](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/78e0d50f-5a99-45e8-9f8b-d8a2bd67d4eb)、[MS-CSSP：Processing Events and Sequencing Rules](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/385a7489-d46b-464c-b224-f7340e308a5c)、[MS-CSSP：TSRequest](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/6aac4dea-08ef-47a6-8747-22ea7f6d8685)、[MS-CSSP：Security Considerations for Implementors](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/57c0f867-a053-4c11-b47f-dff91c647405)、[MS-CSSP：Appendix A Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/0b458a93-de59-44af-82f1-ebedb585f5c6)、[MS-AUTHSOD：Remote Desktop and Web Services](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-authsod/32f5a0b9-21d9-4b9c-b7d1-e80d72db47a7)、[Microsoft：CredSSP Group Policy Settings](https://learn.microsoft.com/en-us/windows/win32/secauthn/credssp-group-policy-settings)、[Microsoft：Credential Security Support Provider](https://learn.microsoft.com/en-us/windows/win32/secauthn/credential-security-support-provider)、[Microsoft：4622 安全包加载事件](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4622)。接下来，我们讨论其他尚未涉及的身份验证机制。
+相关资料：[MS-CSSP：Introduction](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/e59164fc-93c5-4c01-b43f-47fcaa7de4c7)、[MS-CSSP：Relationship to Other Protocols](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/78e0d50f-5a99-45e8-9f8b-d8a2bd67d4eb)、[MS-CSSP：Processing Events and Sequencing Rules](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/385a7489-d46b-464c-b224-f7340e308a5c)、[MS-CSSP：TSRequest](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/6aac4dea-08ef-47a6-8747-22ea7f6d8685)、[MS-CSSP：Security Considerations for Implementors](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/57c0f867-a053-4c11-b47f-dff91c647405)、[MS-CSSP：Appendix A Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/0b458a93-de59-44af-82f1-ebedb585f5c6)、[MS-AUTHSOD：Remote Desktop and Web Services](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-authsod/32f5a0b9-21d9-4b9c-b7d1-e80d72db47a7)、[Microsoft：CredSSP Group Policy Settings](https://learn.microsoft.com/en-us/windows/win32/secauthn/credssp-group-policy-settings)、[Microsoft：Credential Security Support Provider](https://learn.microsoft.com/en-us/windows/win32/secauthn/credential-security-support-provider)、[Microsoft：4622 安全包加载事件](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4622)。本节随后转向远程凭据保护与受限管理模式。
 
 #### CredSSP 凭据委派与登录会话的失败清理
 
@@ -8706,6 +8708,7 @@ CVE-2020-1509 的修复之后，代理目标检查仍存在 SPN 解析缺陷。S
 ![Windows 身份验证审计事件的机器位置与协议阶段](./image/diagrams/authentication-audit-event-locations.svg)
 
 *补充示意图：KDC、资源服务器、凭据权威计算机和显式凭据调用方分别记录不同阶段的事件。*
+
 #### 跨协议失败路径与对象清理对照
 
 以下对照把协议认证、Windows 登录会话、SSPI 上下文和应用授权放在同一层次上。表中的失败结果描述的是相应阶段，不表示所有系统版本和审核策略都会产生完全相同的事件。
