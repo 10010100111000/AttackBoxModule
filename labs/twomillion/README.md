@@ -4,7 +4,7 @@ TwoMillion reconstructs the retired HTB Linux/Easy machine as one target contain
 
 ## Target stack
 
-- Ubuntu 22.04 userspace with the September 2023 package snapshot.
+- Ubuntu 22.04 userspace from the official `jammy-20230624` base image, upgraded against the September 29, 2023 package snapshot.
 - Nginx, PHP 8.1 FPM, MariaDB and OpenSSH.
 - One target container exposes HTTP/80 and SSH/22.
 - The application database is htb_prod. The database account and local admin account reuse the original public credential.
