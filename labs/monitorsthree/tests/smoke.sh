@@ -82,6 +82,8 @@ test "$(ssh-keygen -y -f /home/marcus/.ssh/id_rsa)" = "$(cat /home/marcus/.ssh/a
 test ! -s /source/root/.ssh/authorized_keys || fail 'root authorized_keys must be ready for Duplicati overwrite'
 su -s /bin/sh marcus -c 'test ! -r /root/root.txt' || fail 'Marcus can read Root Flag directly'
 test -d /source/root && test ! -L /source/root || fail '/source/root must be a real directory'
+test -s /source/root/root.txt || fail 'Root Flag backup source'
+su -s /bin/sh marcus -c 'test ! -r /source/root/root.txt' || fail 'Marcus can read the Root Flag backup source directly'
 test -d /source/home/marcus && test ! -L /source/home/marcus || fail '/source/home/marcus must be a real directory'
 test -d /source/opt && test ! -L /source/opt || fail '/source/opt must be a real directory'
 test -d /source/etc/cron.d && test ! -L /source/etc/cron.d || fail '/source/etc/cron.d must be a real directory'
