@@ -66,6 +66,11 @@
       "root_ssh_restore_target": "/source/root/.ssh/authorized_keys",
       "cron_restore_target": "/source/etc/cron.d",
       "note": "Duplicati runs as root inside the isolated target container. Marcus can read the server database, but cannot read the root-only seed script."
+    },
+    "flags": {
+      "web": "monitorsthree_db.changelog.internal_reference",
+      "user": "/home/marcus/user.txt (root:marcus, 0640)",
+      "root": "/root/root.txt (root:root, 0400)"
     }
   },
   "validation": {
