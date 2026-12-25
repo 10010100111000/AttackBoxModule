@@ -72,7 +72,7 @@ def main():
             "Challenge metadata and Flag")
 
     smoke = read("labs/blackout-ops/tests/parser_diff_smoke.py")
-    require("user(email" in smoke and "filename*=" in smoke and "duplicate-" in smoke and '"filename"' in smoke,
+    require("user(email" in smoke and "query{me" in smoke and "filename*=" in smoke and "duplicate-" in smoke and '"filename"' in smoke,
             "official, duplicate and malformed multipart differential smoke")
 
     html_smoke = read("labs/blackout-ops/tests/html_bot_smoke.py")
