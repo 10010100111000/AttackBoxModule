@@ -859,7 +859,7 @@ Active Directory 的交互式登录统计信息功能通过用户对象上的四
 
 与 `lastLogonTimestamp` 属性不同，这四项交互式登录统计属性没有 `msDS-LogonTimeSyncInterval` 规定的延迟更新机制。如果启用此功能，请记住，这些属性的更新会按照目录复制机制传播，实际到达其他域控制器的时间取决于复制拓扑、调度及复制健康状况。在繁忙的域中，这些属性每天可能会有数千次更新。此外，在域中有多台域控制器的环境中，无法保证向用户显示的值（如图 16-17所示）实际上就是最准确的值，因为这些属性会像目录中的任何其他更改一样进行复制。
 
-> **警告**：如果已部署只读域控制器( Read-Only Domain Controller ,RODC),它们将在本地更新这些属性,但更改不会复制到域中的其他部分。
+> **RODC 环境的限制**：RODC 不作为普通目录更改的出站复制源，但这不意味着由 RODC 处理的身份验证只能产生本地统计更新。早期 Windows Server 的实测资料显示，成功登录相关统计可仅在 RODC 本地更新，而失败登录相关统计也可能在可写 DC 上更新。应结合目标系统版本、实际认证路径及各 DC 的属性值和复制元数据验证，不能将四项属性一概视为仅在 RODC 本地更新。交互式登录统计也不能替代集中收集各 DC 的安全审核日志。另需区分 `lastLogonTimestamp`：其 RODC 转发更新机制由 [MS-SAMS §3.2.4.6](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/61916f3d-7843-40cb-a2a5-bb5cdd5367b2) 定义，并非上述四项属性的更新规则。早期实现观察参见 [Interactive logon information (2010)](https://jimmytheswede.blogspot.com/2010/12/interactive-logon-information.html)。
 
 本节讨论的上次交互式登录统计信息功能的实现,主要是为了符合通用标准( Common Criteria )([http://www.commoncriteriaportal.org](http://www.commoncriteriaportal.org/))。除非您有业务需求,或者您是在小型(例如单站点)域中启用此功能,否则我们不建议启用它。
 
