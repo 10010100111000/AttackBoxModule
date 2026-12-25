@@ -79,6 +79,22 @@ The admin browser retains normal HTTP(S) navigation to evidence URLs, including 
 - No host mount, Docker socket, privileged container or container escape is used.
 - A branch-scoped Docker acceptance workflow runs for Blackout Ops code, tests, vendored parser and challenge metadata; documentation-only changes do not start another full Docker run.
 
+## Published image
+
+The first immutable GHCR release is `v1.0.0`.
+
+```sh
+docker pull ghcr.io/10010100111000/attackbox-labs:blackout-ops-v1.0.0
+```
+
+- Immutable image: `ghcr.io/10010100111000/attackbox-labs:blackout-ops-v1.0.0`
+- Commit tag: `ghcr.io/10010100111000/attackbox-labs:blackout-ops-sha-06ef0b70e30c`
+- Manifest digest: `sha256:4daf4f9d69d17ee4788463ff05ac598eb2b88e6d520a90c34f68ce6a618443d1`
+- Release evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/51755458546
+- Catalog state: `versioned` in `catalog/lab-images.json`.
+
+Deploy by the immutable version tag or digest; do not use a floating tag.
+
 ## Current status
 
 **Corrected runtime acceptance passed on 2026-12-25.** GitHub Actions run [#51754443233](https://github.com/10010100111000/AttackBoxModule/actions/runs/51754443233) completed successfully at commit `7e99e79aa035a6788ff98d2e0516de00d9007938`. The separate workflow lint run [#51754443225](https://github.com/10010100111000/AttackBoxModule/actions/runs/51754443225) also passed.
