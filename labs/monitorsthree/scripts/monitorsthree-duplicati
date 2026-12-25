@@ -36,9 +36,18 @@ fi
 
 mono "$SERVER" --server-datafolder=/opt/duplicati/config --webservice-port=8200 --webservice-interface=loopback &
 child=$!
-trap 'kill -TERM "$child" 2>/dev/null || true; wait "$child" 2>/dev/null || true' TERM INT
-while kill -0 "$child" 2>/dev/null; do
-  chmod 0644 "$DB" "$DB-wal" "$DB-shm" 2>/dev/null || true
-  sleep 2
-done
+(
+  while :; do
+    chmod 0644 "$DB" "$DB-wal" "$DB-shm" 2>/dev/null || true
+    sleep 2
+  done
+) &
+watcher=$!
+trap 'kill -TERM "$child" "$watcher" 2>/dev/null || true; wait "$child" 2>/dev/null || true; wait "$watcher" 2>/dev/null || true; exit 0' TERM INT
+set +e
 wait "$child"
+status=$?
+set -e
+kill "$watcher" 2>/dev/null || true
+wait "$watcher" 2>/dev/null || true
+exit "$status"
