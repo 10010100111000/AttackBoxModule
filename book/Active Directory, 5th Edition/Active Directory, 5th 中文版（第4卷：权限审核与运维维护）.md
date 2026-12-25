@@ -2564,8 +2564,10 @@ Get-ADForest | Select-Object Name,ForestMode,Domains
 
 Get-ADDomain | Select-Object DNSRoot,DomainMode,PDCEmulator,RIDMaster,InfrastructureMaster
 
-Get-ADDomainController -Filter * |
-    Select-Object HostName,OperatingSystem,Site,IsGlobalCatalog,IsReadOnly
+(Get-ADForest).Domains | ForEach-Object {
+    Get-ADDomainController -Filter * -Server $_ |
+        Select-Object HostName,OperatingSystem,Site,IsGlobalCatalog,IsReadOnly
+}
 ```
 
 这一步要回答三个问题：现有林和域使用什么功能级别；哪些 DC 承担 DNS、GC 和 FSMO 角色；是否仍有旧版 DC 或依赖旧目录行为的应用。盘点结果将决定目标 Windows Server 版本、架构准备要求和替换顺序。
@@ -2586,7 +2588,7 @@ dfsrmig /getglobalstate
 - `dcdiag /e /c` 对企业环境中的域控制器执行较全面的诊断。
 - `dfsrmig /getglobalstate` 查看 SYSVOL 从 FRS 迁移到 DFSR 的全局状态。
 
-若计划提升到 Windows Server 2016 或 Windows Server 2025 功能级别，SYSVOL 必须已经使用 DFSR，迁移状态应达到 `Eliminated`（状态值 3）。如果仍处于迁移过程，或复制、DNS、SYSVOL 存在未解决的问题，应先完成修复，再开始替换 DC。
+若计划引入 Windows Server 2019 或更新版本的 DC，SYSVOL 必须已经使用 DFSR，迁移状态应达到 `Eliminated`（状态值 3）。在每个相关域中使用 `dfsrmig /getmigrationstate` 确认所有 DC 已完成迁移，而不仅检查全局目标状态。如果仍处于迁移过程，或复制、DNS、SYSVOL 存在未解决的问题，应先完成修复，再开始替换 DC。
 
 同时创建系统状态备份，并确认备份文件可读取、备份版本可识别。备份应存放在受控的独立存储中，不能只保存在准备升级的 DC 本机。
 
@@ -2594,9 +2596,16 @@ dfsrmig /getglobalstate
 
 添加新版本 DC 前，先确认目标 Windows Server 版本要求的架构更新已经完成。AD DS 部署向导可以在执行账户具备所需权限、Schema Master 可用且环境满足要求时自动完成准备；组织也可以根据变更管理流程，使用目标 Windows Server 安装介质中的 `adprep` 单独执行架构准备。
 
-架构准备属于林范围的变更。执行前应确认 Schema Master 角色持有者和 Schema Admins 授权，检查复制健康状况，并保留备份和变更记录。不要编辑 Microsoft 提供的架构 LDIF 文件来绕过冲突。
+ADPREP 包含林级和域级准备操作：
 
-准备完成后，在新服务器上安装 AD DS 角色，将其提升为额外域控制器。根据设计配置 DNS、GC、站点和复制源。提升完成后，等待初始复制结束，再检查新 DC 是否能够正常提供 LDAP、Kerberos、DNS 和 SYSVOL 服务。
+| 操作 | 范围 | 所需管理组 | 依赖角色 |
+| --- | --- | --- | --- |
+| `adprep /forestprep` | 每个目标版本在林中准备一次 | Schema Admins、Enterprise Admins、Schema Master 所在域的 Domain Admins | Schema Master |
+| `adprep /domainprep` | 每个需要升级的域 | 目标域 Domain Admins | Infrastructure Master |
+
+林级准备完成并复制后，再执行域级准备。现代 DC 提升流程按需调用 ADPREP 库；就地升级则需要事先手动完成必要的准备操作。现代 ADPREP 支持远程执行，角色持有者必须可达，但不要求操作人员在该角色持有者本机启动工具。检查复制健康状况，并保留备份和变更记录。参见 [ADPREP](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/adprep) 和 [AD DS 简化管理](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/ad-ds-simplified-administration)。不要编辑 Microsoft 提供的架构 LDIF 文件来绕过冲突。
+
+准备完成后，在新服务器上安装 AD DS 角色，将其提升为额外域控制器。根据设计配置 DNS、GC、站点和复制源。提升完成后，等待初始复制结束，再检查新 DC 是否能够正常提供 LDAP、Kerberos、DNS 和 SYSVOL 服务。确认 NETLOGON 与 SYSVOL 共享、DC Locator 通告及复制伙伴状态；如果新 DC 承担 GC 职责，还应确认 GC 已完成初始化。
 
 #### 第四步：迁移角色并移除旧 DC
 
@@ -2610,7 +2619,7 @@ dfsrmig /getglobalstate
 
 当所有域控制器都已替换为符合目标功能级别要求的 Windows Server 版本，且复制、DNS 和 SYSVOL 均正常后，再考虑提升 DFL 和 FFL。
 
-多域林中，应先确认每个域都满足目标要求，再逐个提升域功能级别；所有域完成后，才提升林功能级别。提升前还应检查依赖旧功能级别的应用和服务。功能级别提升是启用相应 AD DS 功能的步骤，不是替换 DC 操作系统的步骤。
+多域林中，应先确认每个域都满足目标要求，再逐个提升域功能级别；所有域完成后，再提升林功能级别；Windows Server 2025 支持的直接提升 FFL 并同步提升 DFL 的情形见 19.2。提升前还应检查依赖旧功能级别的应用和服务。功能级别提升是启用相应 AD DS 功能的步骤，不是替换 DC 操作系统的步骤。
 
 ### 19.4 升级中的常见风险
 
