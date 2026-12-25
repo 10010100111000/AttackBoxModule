@@ -1559,7 +1559,7 @@ AD FS 服务器场需要专用的 AD DS 服务账户。原书示例使用普通�
 
 这里讨论的令牌加密，是指在某个信赖方（Relying Party，RP）信任上配置 RP 提供的加密证书：AD FS 使用该证书的公钥加密发给该 RP 的声明令牌，RP 再使用对应私钥解密。它与 AD FS 自身的 Token-Decrypting Certificate（用于解密其他声明提供方发给 AD FS 的入站令牌）不是同一个证书角色。
 
-不能因为浏览器与 AD FS、RP 之间使用 TLS，就认为令牌加密没有价值。TLS 保护各段网络连接，但令牌在浏览器中转、被客户端处理或经过其他中间组件时，并不会因此始终对这些端点保持不可见。令牌加密可以降低中间环节读取令牌声明内容的风险。Microsoft 当前的 AD FS 安全部署建议明确建议使用令牌加密，尤其是在支持 SAML Artifact Resolution 的场景中；是否启用应结合声明敏感程度、RP 是否支持解密、加密证书的私钥保护与轮换流程决定，而不是一律禁用。启用后，必须确保 RP 持有相应私钥，并在证书更换时同步更新信任配置。参见 [Microsoft：AD FS 安全规划与部署最佳实践](https://learn.microsoft.com/en-ca/windows-server/identity/ad-fs/design/best-practices-for-secure-planning-and-deployment-of-ad-fs)、[Add-AdfsRelyingPartyTrust：EncryptionCertificate / EncryptClaims](https://learn.microsoft.com/en-us/powershell/module/adfs/add-adfsrelyingpartytrust)。
+不能因为浏览器与 AD FS、RP 之间使用 TLS，就认为令牌加密没有价值。TLS 保护各段网络连接，但令牌在浏览器中转、被客户端处理或经过其他中间组件时，并不会因此始终对这些端点保持不可见。令牌加密可以降低中间环节读取令牌声明内容的风险，但它不是 TLS 的替代品，也不会在 RP 解密后继续保护令牌。是否启用应结合声明敏感程度、RP 是否支持解密、加密证书的私钥保护与轮换流程决定，而不是一律启用或一律禁用。启用后，必须确保 RP 持有相应私钥，并在证书更换时同步更新信任配置。可以通过信赖方信任的 `EncryptClaims` 属性检查或配置该行为。参见 [Microsoft：AD FS 要求与证书建议](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/design/ad-fs-requirements)、[Add-AdfsRelyingPartyTrust：EncryptionCertificate / EncryptClaims](https://learn.microsoft.com/en-us/powershell/module/adfs/add-adfsrelyingpartytrust)。
 
 #### 联合服务器代理（ Federation Server Proxy ）
 
