@@ -13,7 +13,8 @@ pass 'main site, Cacti and Duplicati respond'
 portal_cookie=$(mktemp)
 false_cookie=$(mktemp)
 true_cookie=$(mktemp)
-trap 'rm -f "$false_cookie" "$true_cookie" "$portal_cookie"' EXIT
+cacti_cookie=$(mktemp)
+trap 'rm -f "$false_cookie" "$true_cookie" "$portal_cookie" "$cacti_cookie"' EXIT
 portal_body=$(curl -fsSL -c "$portal_cookie" -b "$portal_cookie" -H 'Host: monitorsthree.ttp' --data-urlencode 'username=admin@monitorsthree.ttp' --data-urlencode 'password=greencacti2001' http://127.0.0.1/login.php)
 printf '%s' "$portal_body" | grep -q 'Operations Console' || fail 'recovered portal admin credentials'
 pass 'portal login with recovered admin credentials'
@@ -32,6 +33,15 @@ test "$(mariadb -uroot -Nse "SELECT password FROM cacti.user_auth WHERE username
 test "$(mariadb -uroot -Nse "SELECT password FROM cacti.user_auth WHERE username='marcus'")" = '$2y$10$Fq8wGXvlM3Le.5LIzmM9weFs9s6W2i1FLg3yrdNGmkIaxo79IBjtK' || fail 'Cacti Marcus bcrypt'
 test "$(mariadb -uroot -Nse "SELECT internal_reference FROM monitorsthree_db.changelog WHERE id=1")" = 'TTP{monitorsweb4h2qx}' || fail 'Web Flag database mapping'
 pass 'portal and Cacti seed data'
+
+cacti_login_page=$(curl -fsSL -c "$cacti_cookie" -b "$cacti_cookie" -H 'Host: cacti.monitorsthree.ttp' http://127.0.0.1/cacti/index.php)
+cacti_csrf=$(printf '%s' "$cacti_login_page" | grep -o "csrfMagicToken='[^']*'" | head -n1 | cut -d"'" -f2)
+test -n "$cacti_csrf" || fail 'Cacti login CSRF token'
+cacti_login=$(curl -fsSL -c "$cacti_cookie" -b "$cacti_cookie" -H 'Host: cacti.monitorsthree.ttp' --data-urlencode "__csrf_magic=$cacti_csrf" --data-urlencode 'action=login' --data-urlencode 'login_username=admin' --data-urlencode 'login_password=greencacti2001' --data-urlencode 'remember_me=on' http://127.0.0.1/cacti/index.php)
+printf '%s' "$cacti_login" | grep -qi 'Login to Cacti' && fail 'Cacti admin login'
+cacti_import=$(curl -fsSL -c "$cacti_cookie" -b "$cacti_cookie" -H 'Host: cacti.monitorsthree.ttp' http://127.0.0.1/cacti/package_import.php)
+printf '%s' "$cacti_import" | grep -q 'Package Import' || fail 'Cacti package import page'
+pass 'Cacti admin login and package import route'
 
 # The original Duplicati configuration is intentionally readable to Marcus,
 # while SQL seed material and immutable flag sources remain root-only.
