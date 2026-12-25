@@ -156,12 +156,13 @@
     "Busboy 0.3.1 is selected because its legacy constructor and file callback match the LAC excerpt. The exact original package-lock version is not publicly confirmed.",
     "The OpenResty reverse proxy listens on container port 1337 and forwards to Node on loopback port 3000. The admin browser uses the same loopback origin.",
     "The original admin password is generated randomly during first database initialization. No static admin credential is included in the image.",
-    "The TTP build replaces the original @blackouts.htb email suffix with @blackout.ttp and uses a TTP release Flag at /flag.txt."
+    "The TTP build replaces the original @blackouts.htb email suffix with @blackout.ttp and uses a TTP release Flag at /flag.txt.",
+    "Ilias1988's source review states that the admin bot waits for a subsequent navigation after opening the report URL. The stored-XSS payload deliberately navigates the admin page to /dashboard after uploading its proof; bot.js preserves this synchronization instead of using an arbitrary sleep."
   ],
   "test_coverage": [
     "content_contract.py checks source and release manifest consistency.",
     "parser_diff_smoke.py covers GraphQL introspection and inviteCode exposure, ordinary SVG rejection, ordinary image upload, filename*, duplicate filename, LAC malformed quoted parameter and public retrieval of harmless marker bytes.",
-    "admin_bot_smoke.py registers, logs in, verifies, submits a report with stored markup, causes the admin browser to read the protected page Flag and upload that exact value through the normal same-origin upload route, then retrieves and compares it anonymously with the release manifest."
+    "admin_bot_smoke.py registers, logs in, verifies, submits a report with stored markup, causes the admin browser to read the protected page Flag and upload that exact value through the normal same-origin upload route, then retrieves and compares it anonymously with the release manifest. The payload navigates to /dashboard after upload to satisfy the bot's waitForNavigation contract."
   ],
   "runtime_verification": {
     "static_contract": "pending execution against a checked-out worktree",
