@@ -719,7 +719,7 @@ ADUC 的“安全”选项卡提供常用权限摘要，适合管理较宽泛的
 - 追踪目录层次结构的变更。
 - 调查异常目录访问及其他安全事件。
 
-尽管上述原因都是启用审核的充分理由，但它们也说明了为什么组织可以考虑减少直接修改目录的入口，并通过受控的身份预配系统（Provisioning System）推送变更。例如，可以评估 Microsoft Forefront Identity Manager（FIM，其产品线后来发展为 Microsoft Identity Manager，MIM）、Quest Active Roles Directory Management，或组织自行开发的 Web 管理工具。FIM 是历史产品名称，不应直接作为新部署的产品建议；选择具体平台前，应核对其当前支持生命周期、版本和与目标 AD DS 环境的兼容性。借助受控预配系统，可以集中实现以下功能：
+除配置目录审核外，组织还可以通过受控的身份预配系统（Provisioning System）集中处理目录变更，减少直接修改目录的入口。例如，可以评估 Microsoft Forefront Identity Manager（FIM，其产品线后来发展为 Microsoft Identity Manager，MIM）、Quest Active Roles Directory Management，或组织自行开发的 Web 管理工具。FIM 是历史产品名称，不应直接作为新部署的产品建议；选择具体平台前，应核对其当前支持生命周期、版本和与目标 AD DS 环境的兼容性。借助受控预配系统，可以集中实现以下功能：
 
 - **集中式日志记录**
 
@@ -735,13 +735,13 @@ ADUC 的“安全”选项卡提供常用权限摘要，适合管理较宽泛的
 
 - **自定义授权级别**
 
-  允许您设置限制；例如，指定数据管理员每天最多只能创建五个用户。
+  按业务职责设置操作限制，例如限定数据管理员每天最多创建五个用户。
 
 - **主动预防**
 
-    目录审核用于发现和调查已经发生的异常操作；预配系统通过业务规则与授权约束预防异常操作，从而减少长期的调查和修复工作。
+  目录审核用于发现和调查已经发生的异常操作；预配系统通过业务规则与授权约束预防异常操作，从而减少长期的调查和修复工作。
 
-目录审核通过容器或叶对象上的 SACL 配置。关键安全事件应纳入持续审核基线；针对特定故障的临时审核项可预先定义并通过脚本部署。审核配置在处理请求的 DC 上生效后，才会记录后续符合条件的操作。预配系统的业务日志用于关联申请、审批和执行身份，DC 安全日志则记录目录服务实际处理的操作。
+目录审核通过容器或叶对象上的 SACL 配置。关键安全事件应纳入持续审核基线；针对特定故障的临时审核项可预先定义并通过脚本部署。审核策略在处理请求的 DC 上生效，且相关对象具备匹配的审核 ACE 后，系统才会记录后续符合条件的操作。预配系统的业务日志用于关联申请、审批和执行身份，DC 安全日志则记录目录服务实际处理的操作。
 
 针对预期的调查场景，预先制定审核项规范（Auditing Entry Specification），记录审核主体、目标对象、操作及结果类型。发生异常时，管理员可以依据这些规范迅速部署相应审核规则。
 
@@ -756,7 +756,7 @@ Windows Server 2008 引入了更细粒度的 Active Directory 目录服务更改
 | Audit Directory Service Access（审核目录服务访问） | 记录对目录对象执行的访问尝试，是否生成事件取决于匹配的 SACL 和访问结果。适合关注对象/属性读取及访问失败等场景。 | 4662 |
 | Audit Directory Service Changes（审核目录服务更改） | 记录目录对象的创建、修改、移动、取消删除和删除等更改操作。主要在域控制器上记录成功更改事件。 | 5136、5137、5138、5139、5141 |
 
-不要把这两个子类别混为一谈。若要知道“谁尝试读取某个对象或属性”，应考虑 Directory Service Access 和对应的 SACL；若要知道“谁修改了对象、改了哪个属性”，通常应使用 Directory Service Changes，并为目标对象配置相应的更改审核 ACE。Directory Service Changes 子类别本身不提供失败审核事件；若要调查访问被拒绝的尝试，应检查 Directory Service Access 的配置和事件。
+两个子类别分别对应目录访问与目录更改。若要知道“谁尝试读取某个对象或属性”，应考虑 Directory Service Access 和对应的 SACL；若要知道“谁修改了对象、改了哪个属性”，通常应使用 Directory Service Changes，并为目标对象配置相应的更改审核 ACE。Directory Service Changes 子类别本身不提供失败审核事件；若要调查访问被拒绝的尝试，应检查 Directory Service Access 的配置和事件。
 
 **常见目录服务更改事件**
 
@@ -776,7 +776,7 @@ Windows Server 2003 及更早版本常见的目录服务访问事件 ID 566，�
 
 1. **启用相应的高级审核策略。** 在应用于域控制器的 GPO 中，进入“计算机配置\策略\Windows 设置\安全设置\高级审核策略配置\系统审核策略\DS 访问”，根据目标分别启用“审核目录服务访问”或“审核目录服务更改”。目录服务更改审核通常启用“成功”；不要为了它配置不存在的失败事件。
 2. **配置目标对象的 SACL。** 在需要监控的对象或父容器上添加审核 ACE，选择要审核的主体、操作类型、成功/失败，以及适当的继承范围。监控属性修改时，应把审核范围限制到目标属性或属性集；监控对象创建、删除时，则应在正确的父对象/对象类范围配置相应审核项。
-3. **确认事件是否符合预期。** 在执行测试变更的域控制器上检查 Security 日志，核对事件 ID、对象 DN、对象类、属性 LDAP Display Name、操作类型和相关性 ID。多属性修改可能产生多条事件，应通过对象 GUID 和相关性 ID 还原同一操作。
+3. **确认事件是否符合预期。** 在执行测试变更的域控制器上检查 Security 日志，核对事件 ID、对象 DN、对象类、属性的 LDAP 显示名称、操作类型和相关性 ID。多属性修改可能产生多条事件，应通过对象 GUID 和相关性 ID 还原同一操作。
 4. **规划日志收集与保留。** 目录更改发生在哪台 DC，原始事件通常就记录在哪台 DC。若要形成全域视图，需要集中收集各 DC 的安全日志，并考虑日志容量、保留期和事件转发延迟。
 
 **限制特定属性的更改审核**
@@ -807,19 +807,16 @@ Active Directory 的交互式登录统计信息功能通过用户对象上的四
 
 此功能针对受支持 Windows 客户端的交互式登录，不是对网络登录、服务登录或所有 Kerberos 票据请求的通用计数。对于域账户，域功能级别必须达到 Windows Server 2008 或更高；用于存储和显示登录统计信息的配置还需分别在域控制器和客户端生效。这里的功能级别是域功能级别（DFL），不是林功能级别（FFL）或客户端操作系统版本。
 
-该注册表设置是名为 `DisplayLastLogonInfo` 的 `REG_DWORD`,位于 `HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\System`。如果在域控制器上将 `DisplayLastLogonInfo` 设置为 `1`,它便会开始将登录统计信息存储到 Active Directory 中。如果在客户端上将这个值设置为 `1`,那么当用户登录时,客户端将开始报告上次登录统计信息,类似于 Figure 16-17 所示的内容。
-
-
-
+该功能对应的注册表值为 `DisplayLastLogonInfo`，类型为 `REG_DWORD`，位于 `HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\System`。在域控制器上将该值设置为 `1`，用于启用登录统计信息的存储；在客户端上将该值设置为 `1`，用于在交互式登录期间显示统计信息，如图 16-17 所示。
 
 ![Displaying last interactive logon statistics](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663519.png.webp)
 
 
 图 16-17. 显示上次交互式登录统计信息
 
-与其设置注册表项,我们建议您改用此功能对应的组策略( Group Policy )设置。该组策略设置位于 *Computer Configuration\Policies\Administrative Templates\Windows Components\Windows Logon Options* 下。您要启用的具体设置是"Display information about previous logons during user logon"(在用户登录期间显示有关以前登录的信息)。若要分别启用登录统计信息的存储与显示,必须在同时应用于域控制器和客户端的策略中启用此设置。
+在域环境中，宜通过组策略统一配置该功能。策略路径为“计算机配置\策略\管理模板\Windows 组件\Windows 登录选项”（Computer Configuration\Policies\Administrative Templates\Windows Components\Windows Logon Options）。启用“在用户登录期间显示有关以前登录的信息”（Display information about previous logons during user logon），并分别确保该策略在域控制器和客户端上生效。
 
-如果在客户端( Client )上启用此设置，而这些客户端上的用户所登录的域( Domain )未运行在 Windows Server 2008 或更高功能级别( Functional Level )，则客户端将收到类似于图 16-18中所示的错误，并且无法登录。如果此设置已在客户端上启用，但未在域控制器( Domain Controller ,DC )上启用，则同样会收到图 16-18中的错误。
+如果客户端已启用此策略，但用户所在域的功能级别低于 Windows Server 2008，或处理认证的域控制器未启用相应功能，客户端可能因无法取得所需统计信息而拒绝登录，如图 16-18 所示。因此应先验证域控制器端配置，再向客户端部署策略。
 
 ![Last interactive logon statistics failure](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663520.png.webp)
 
@@ -829,21 +826,21 @@ Active Directory 的交互式登录统计信息功能通过用户对象上的四
 
 - **`msDS-LastSuccessfulInteractiveLogonTime`**
 
-  这是用户上次成功进行 Ctrl-Alt-Delete 登录的时间。
+  记录用户上次成功交互式登录的时间。
 
 - **`msDS-LastFailedInteractiveLogonTime`**
 
-  这是用户上次失败的 Ctrl-Alt-Delete 登录的时间。
+  记录用户上次失败交互式登录的时间。
 
 - **`msDS-FailedInteractiveLogonCount`**
 
-  这是自启用该功能以来，用户发生的登录失败次数。
+  记录该功能启用后累计的交互式登录失败次数。
 
 - **`msDS-FailedInteractiveLogonCountAtLastSuccessfulLogon`**
 
   这是截至上次成功交互式登录时记录的失败登录累计次数。它与当前累计失败次数的差值可反映该统计状态下自上次成功登录以来的失败次数。两个计数均为系统维护的单值属性（systemOnly），跨 DC 比较时应考虑复制状态。参见 [MS-ADA2 §2.323](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada2/08610403-9716-4b81-b4fc-7d9841843db2) 和 [§2.324](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada2/afc5fd06-9212-43ac-861e-a73179a20730)。
 
-与 `lastLogonTimestamp` 属性不同，这四项交互式登录统计属性没有 `msDS-LogonTimeSyncInterval` 规定的延迟更新机制。如果启用此功能，请记住，这些属性的更新会按照目录复制机制传播，实际到达其他域控制器的时间取决于复制拓扑、调度及复制健康状况。在繁忙的域中，这些属性每天可能会有数千次更新。此外，在域中有多台域控制器的环境中，无法保证向用户显示的值（如图 16-17所示）实际上就是最准确的值，因为这些属性会像目录中的任何其他更改一样进行复制。
+与 `lastLogonTimestamp` 属性不同，这四项交互式登录统计属性没有 `msDS-LogonTimeSyncInterval` 规定的延迟更新机制。这些属性的更新按照目录复制机制传播，传播延迟取决于复制拓扑、调度及复制健康状况。在繁忙的域中，相关属性每天可能产生数千次更新。由于各 DC 的副本状态可能暂时不同，客户端显示的统计信息不一定反映全域最新状态。
 
 > **RODC 环境的限制**：RODC 不作为普通目录更改的出站复制源，但这不意味着由 RODC 处理的身份验证只能产生本地统计更新。早期 Windows Server 的实测资料显示，成功登录相关统计可仅在 RODC 本地更新，而失败登录相关统计也可能在可写 DC 上更新。应结合目标系统版本、实际认证路径及各 DC 的属性值和复制元数据验证，不能将四项属性一概视为仅在 RODC 本地更新。交互式登录统计也不能替代集中收集各 DC 的安全审核日志。另需区分 `lastLogonTimestamp`：其 RODC 转发更新机制由 [MS-SAMS §3.2.4.6](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/61916f3d-7843-40cb-a2a5-bb5cdd5367b2) 定义，并非上述四项属性的更新规则。早期实现观察参见 [Interactive logon information (2010)](https://jimmytheswede.blogspot.com/2010/12/interactive-logon-information.html)。
 
