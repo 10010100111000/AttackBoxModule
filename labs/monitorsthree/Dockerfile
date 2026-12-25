@@ -5,17 +5,35 @@ ARG CACTI_REF=release/1.2.26
 ARG CACTI_COMMIT=73d9a60e24d6d826e6343b94d833b48c28b68643
 ARG DUPLICATI_VERSION=2.0.8.1_beta_2024-05-07
 ARG DUPLICATI_SHA256=516d83a78123f876a85e012d8adfccb31e77cdaf9bf85d527ce30b5541094675
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git unzip \
+ARG MONITORSTHREE_EXPORT_COMMIT=9465e4c55a290db44bdc34a66d6fefe08847a59a
+ARG MONITORSTHREE_EXPORT_BLOB=13f8a24d2ec29d96b2a21b46a5943519521b5d14
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git unzip zip \
  && git clone --depth 1 --branch "$CACTI_REF" https://github.com/Cacti/cacti.git /tmp/cacti \
  && test "$(git -C /tmp/cacti rev-parse HEAD)" = "$CACTI_COMMIT" \
  && rm -rf /tmp/cacti/.git \
- && mkdir -p /opt/duplicati \
+ && mkdir -p /opt/duplicati /tmp/monitorsthree-export /tmp/monitorsthree-backups \
  && curl -fsSL "https://updates.duplicati.com/beta/duplicati-$DUPLICATI_VERSION.zip" -o /tmp/duplicati.zip \
  && echo "$DUPLICATI_SHA256  /tmp/duplicati.zip" | sha256sum -c - \
  && unzip -q /tmp/duplicati.zip -d /opt/duplicati \
  && test -f /opt/duplicati/Duplicati.Server.exe \
- && rm /tmp/duplicati.zip && rm -rf /var/lib/apt/lists/*
-
+ && curl -fsSL "https://raw.githubusercontent.com/Gianlush/Workspace_Ethical_Hacking/$MONITORSTHREE_EXPORT_COMMIT/hack_the_box/htb_machines/monitors_three/export/monitorsthree.htb%3A6666.zip" -o /tmp/monitorsthree-export.zip \
+ && test "$(git hash-object /tmp/monitorsthree-export.zip)" = "$MONITORSTHREE_EXPORT_BLOB" \
+ && unzip -q /tmp/monitorsthree-export.zip -d /tmp/monitorsthree-export \
+ && cp "/tmp/monitorsthree-export/monitorsthree.htb:6666/Duplicati-server.sqlite" /tmp/Duplicati-server.sqlite \
+ && cp "/tmp/monitorsthree-export/monitorsthree.htb:6666/CTADPNHLTC.sqlite" /tmp/CTADPNHLTC.sqlite \
+ && test "$(stat -c %s /tmp/Duplicati-server.sqlite)" = 90112 \
+ && test "$(stat -c %s /tmp/CTADPNHLTC.sqlite)" = 2461696 \
+ && for volume in /tmp/monitorsthree-export/monitorsthree.htb:6666/opt/duplicati-*.dlist /tmp/monitorsthree-export/monitorsthree.htb:6666/opt/duplicati-*.dblock /tmp/monitorsthree-export/monitorsthree.htb:6666/opt/duplicati-*.dindex; do \
+      [ -d "$volume" ] || continue; \
+      name=$(basename "$volume"); \
+      (cd "$volume" && zip -qr "/tmp/monitorsthree-backups/$name.zip" .); \
+    done \
+ && test "$(find /tmp/monitorsthree-backups -maxdepth 1 -type f -name '*.dlist.zip' | wc -l | tr -d ' ')" = 3 \
+ && test "$(find /tmp/monitorsthree-backups -maxdepth 1 -type f -name '*.dblock.zip' | wc -l | tr -d ' ')" = 3 \
+ && test "$(find /tmp/monitorsthree-backups -maxdepth 1 -type f -name '*.dindex.zip' | wc -l | tr -d ' ')" = 3 \
+ && rm -f /tmp/duplicati.zip /tmp/monitorsthree-export.zip \
+ && rm -rf /tmp/monitorsthree-export \
+ && rm -rf /var/lib/apt/lists/*
 FROM ubuntu:22.04
 ENV DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC
 RUN printf '%s\n' \
@@ -35,9 +53,11 @@ RUN printf '%s\n' \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=upstream /tmp/cacti /var/www/html/cacti
 COPY --from=upstream /opt/duplicati /usr/lib/duplicati
+COPY --from=upstream /tmp/Duplicati-server.sqlite /opt/duplicati/config/Duplicati-server.sqlite
+COPY --from=upstream /tmp/CTADPNHLTC.sqlite /opt/duplicati/config/CTADPNHLTC.sqlite
+COPY --from=upstream /tmp/monitorsthree-backups/ /opt/backups/cacti/
 COPY artifacts/docker-compose.yml /opt/docker-compose.yml
 COPY artifacts/containerd-info.txt /opt/containerd/README.txt
-COPY artifacts/cacti-backup-note.txt /opt/backups/cacti/README.txt
 COPY app/ /var/www/html/app/
 COPY config/nginx.conf /etc/nginx/sites-available/monitorsthree
 COPY config/supervisord.conf /etc/supervisor/supervisord.conf
@@ -65,14 +85,15 @@ RUN set -eu; \
  ln -s /etc/nginx/sites-available/monitorsthree /etc/nginx/sites-enabled/monitorsthree; \
  chmod 0700 /etc/monitorsthree; chmod 0600 /etc/monitorsthree/flags.json; \
  chmod 0755 /usr/local/sbin/monitorsthree-*; \
- chmod 0700 /usr/local/sbin/monitorsthree-duplicati /usr/local/sbin/monitorsthree-duplicati-seed.php; \
+ chmod 0700 /usr/local/sbin/monitorsthree-duplicati; \
  chmod 0600 /opt/monitorsthree/sql/*.sql /opt/monitorsthree/tests/*; \
  mkdir -p /opt/duplicati/config /opt/backups/cacti; \
  chmod 0755 /opt/duplicati/config /opt/backups /opt/backups/cacti; \
+ chmod 0644 /opt/duplicati/config/*.sqlite /opt/backups/cacti/*.zip; \
  mkdir -p /source /source/home /source/etc; \
  mv /root /source/root; ln -s /source/root /root; \
  mv /home/marcus /source/home/marcus; ln -s /source/home/marcus /home/marcus; \
- mv /opt /source/opt; ln -s /source/opt /opt; \
+ mv /opt /source/opt; ln -s /source/opt /opt; ln -s /opt/duplicati/config /config; \
  mv /etc/cron.d /source/etc/cron.d; ln -s /source/etc/cron.d /etc/cron.d; \
  mv /var /source/var; ln -s /source/var /var; \
  mv /tmp /source/tmp; ln -s /source/tmp /tmp; \
