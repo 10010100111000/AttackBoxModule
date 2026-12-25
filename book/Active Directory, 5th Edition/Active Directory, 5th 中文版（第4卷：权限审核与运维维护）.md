@@ -2510,7 +2510,7 @@ PS C:\> Set-ADDomainMode -Identity "corp.example" -DomainMode Windows2016Domain
 PS C:\> Set-ADForestMode -Identity "corp.example" -ForestMode Windows2016Forest
 ~~~
 
-命令执行时会要求确认操作。提升后，应重新查询 `DomainMode` 和 `ForestMode`，在多域林中逐域确认结果，并检查目录复制状态。功能级别降低属于有条件的操作；存在 Windows Server 2025 DC 时最低可降至 2016，且不得存在依赖较高功能级别的已启用功能。降低 DFL 不得低于当前 FFL。参见 [Microsoft Learn：Lower domain and forest functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/lower-domain-forest-functional-levels)。
+命令执行时会要求确认操作。提升后，应重新查询 `DomainMode` 和 `ForestMode`，在多域林中逐域确认结果，并检查目录复制状态。功能级别降低属于有条件的操作；存在 Windows Server 2025 DC 时最低可降至 2016，且不得存在依赖较高功能级别的已启用功能。目标 DFL 不得低于当前 FFL。因此，如果需要将域和林同时降低至较早级别，应先降低 FFL，再逐域降低 DFL。降低 FFL 需要能够访问架构主机，并具备 Enterprise Admins 或等效权限；降低 DFL 需要能够连接目标域的 PDC Emulator，并具备 Domain Admins 或等效权限。完成后应分别验证林和各域的功能级别及复制状态。参见 [Microsoft Learn：Lower domain and forest functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/lower-domain-forest-functional-levels)。
 
 > **重要**：DC 操作系统升级与功能级别提升是独立操作。在目标操作系统支持现有功能级别的前提下，可以逐步替换 DC，再根据兼容性和功能需求提升 DFL 与 FFL。
 
