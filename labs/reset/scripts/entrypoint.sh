@@ -11,7 +11,17 @@ done
 for log in /var/log/syslog /var/log/auth.log; do
  touch "$log"; chown syslog:adm "$log"; chmod 0640 "$log"
 done
-ssh-keygen -A
+for key_type in rsa ed25519; do
+ key_file="/etc/ssh/ssh_host_${key_type}_key"
+ if [ ! -s "$key_file" ]; then
+  if [ "$key_type" = "rsa" ]; then
+   ssh-keygen -q -t rsa -b 3072 -N "" -f "$key_file"
+  else
+   ssh-keygen -q -t ed25519 -N "" -f "$key_file"
+  fi
+ fi
+done
+sshd -t -f /etc/ssh/sshd_config
 if ! runuser -u sadm -- env HOME=/home/sadm tmux has-session -t sadm_session 2>/dev/null; then
  runuser -u sadm -- env HOME=/home/sadm TERM=xterm tmux new-session -d -s sadm_session
  SADM_PASSWORD="$(cat /root/.sadm-password)"

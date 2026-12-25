@@ -15,6 +15,7 @@ RUN set -eux; \
       rsh-server openbsd-inetd sqlite3 curl ca-certificates \
       netcat-openbsd procps iproute2; \
     rm -f /usr/sbin/policy-rc.d; \
+    rm -f /etc/ssh/ssh_host_*; \
     rm -rf /var/lib/apt/lists/*
 COPY app/ /var/www/html/
 COPY config/ /opt/reset/config/

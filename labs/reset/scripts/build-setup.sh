@@ -32,7 +32,6 @@ install -m 0644 /opt/reset/config/supervisord.conf /etc/supervisor/supervisord.c
 visudo -cf /etc/sudoers.d/reset-sadm
 a2enmod php8.1 >/dev/null
 a2ensite 000-default >/dev/null
-ssh-keygen -A
 usermod -a -G adm www-data
 for service in "exec 512" "login 513" "shell 514"; do
   name="${service%% *}"
