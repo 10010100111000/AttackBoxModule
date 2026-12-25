@@ -31,8 +31,14 @@
       "slug": "armaxis",
       "path": "labs/armaxis",
       "dockerfile": "labs/armaxis/Dockerfile",
-      "status": "unpublished",
-      "published_image_history": []
+      "status": "versioned",
+      "published_image_history": [],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:armaxis-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:armaxis-sha-33651a7d4bdc",
+      "published_commit": "33651a7d4bdc9671ba0d7bf4d0cbb04d991e6b17",
+      "published_image_digest": "sha256:2e63f390ac5027cfd1a243e23afd9e7c4535ded72b44f44e7e18ea994848d3ba",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51737682982"
     },
     {
       "slug": "artificial",
