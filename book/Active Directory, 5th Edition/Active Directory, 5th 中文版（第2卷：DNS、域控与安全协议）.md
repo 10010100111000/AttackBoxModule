@@ -2391,6 +2391,8 @@ Event 43/44 由 KDC 在处理票据并执行 Full PAC Signature 验证时记录�
 
 2024 年 4 月的安全更新进一步改变了 Windows 对入站 Kerberos 身份验证的 PAC 验证流程。Windows 服务器在适用场景下执行 PAC Validation 时，会通过 Netlogon 发起 Network Ticket Logon 请求，由域控制器验证服务票据的 PAC 签名，并将用户与设备身份信息返回给执行验证的服务器。
 
+传统 PAC 验证通过 Netlogon 传递 PAC 签名相关数据，而 Network Ticket Logon 使用 NETLOGON_TICKET_LOGON_INFO 请求及 NETLOGON_VALIDATION_TICKET_LOGON 响应，将票据验证与授权数据提取纳入 DC 的处理流程。应区分 RPC 调用成功与票据验证成功：MS-APDS §3.2.5.3 允许调用正常返回但验证结果标记登录失败，因此调用方仍须检查返回的验证状态。参见 [MS-APDS §3.2.5.3](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/c496d33c-2828-4702-8267-5b40f9b26047) 和 [MS-NRPC §3.2.4.2](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrpc/6e6a6d1b-465a-458a-9f37-ccf2b2cdddb7)。
+
 服务账户与接收身份验证的计算机账户位于不同域时，Network Ticket Logon 请求沿信任路径转发到服务账户所在域。路径中的每个域控制器都会按本域信任边界筛选授权数据，因此这项更新同时影响 PAC 签名验证和跨域授权数据过滤。
 
 相关事件不再只出现在域控制器的 KDC 日志中：
