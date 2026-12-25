@@ -4561,7 +4561,7 @@ NT AUTHORITY\SYSTEM 11         31             False        False
 
 服务线程模拟客户端时，进程主令牌与线程模拟令牌同时存在。线程访问检查优先使用线程令牌；没有线程令牌时才使用进程主令牌。模拟只改变当前线程的有效身份，不会把客户端令牌替换为整个服务进程的主令牌，也不会自动创建一个新的登录会话。
 
-典型请求处理顺序是：服务通过认证或 IPC/RPC 路径取得客户端身份；命名管道服务调用 `ImpersonateNamedPipeClient`，RPC 服务调用 `RpcImpersonateClient`，SSPI 服务则先通过 `QuerySecurityContextToken` 取得 Token 句柄，再调用 `ImpersonateSecurityContext` 将客户端身份附加到当前线程。线程模拟期间执行请求所需的本机访问。命名管道或 RPC 模拟结束时调用 `RevertToSelf`；通过 `ImpersonateSecurityContext` 开始的模拟则调用 `RevertSecurityContext`。恢复线程身份后，再关闭应用自己持有的 Token 句柄。在线程池中，恢复身份必须发生在工作线程返回池之前，否则下一项任务可能继承前一请求的安全上下文。若恢复失败，线程不得继续处理其他请求。
+典型请求处理顺序是：服务通过认证或 IPC/RPC 路径取得客户端身份；命名管道服务调用 `ImpersonateNamedPipeClient`，RPC 服务调用 `RpcImpersonateClient`，使用 SSPI 安全上下文的服务则直接调用 `ImpersonateSecurityContext` 将客户端身份附加到当前线程。若应用还需要单独持有令牌句柄以检查、复制或创建进程，再调用 `QuerySecurityContextToken` 取得该句柄。线程模拟期间执行请求所需的本机访问。命名管道或 RPC 模拟结束时调用 `RevertToSelf`；通过 `ImpersonateSecurityContext` 开始的模拟则调用 `RevertSecurityContext`。恢复线程身份后，再关闭应用自己持有的 Token 句柄。在线程池中，恢复身份必须发生在工作线程返回池之前，否则下一项任务可能继承前一请求的安全上下文。若恢复失败，线程不得继续处理其他请求。
 
 `CloseHandle` 只释放调用者持有的句柄引用，不会代替 `RevertToSelf` 清除线程令牌。若应用调用 `DuplicateTokenEx` 创建副本，或把令牌用于子进程的主令牌，这些对象各自持有独立引用；关闭最初的句柄不会撤销副本、线程模拟或子进程令牌。它们的 `AuthenticationId` 仍然指向原登录会话 LUID。
 
