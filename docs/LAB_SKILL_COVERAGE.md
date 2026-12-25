@@ -2,15 +2,15 @@
 
 <!-- GENERATED FILE: edit the source JSON, then run scripts/generate_lab_skill_coverage.py -->
 
-**Snapshot:** 2026-12-24  
+**Snapshot:** 2026-12-25  
 **Source of truth:** `catalog/web-curriculum.json` and `catalog/web-competencies.json`
 
 本文以 **Lab 为统计单位**：打开一台 Lab，即可查看它明确考察的细分技能、仅实现但未专项映射的技能，以及对应的 E2E 状态。不要把“技术在攻击链中出现”自动等同于独立考察点。
 
 ## Overall coverage
 
-- **95** Labs in the current catalog: **91 Web Labs** and **4 non-Web/service Labs**.
-- **88 / 91** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
+- **96** Labs in the current catalog: **92 Web Labs** and **4 non-Web/service Labs**.
+- **88 / 92** Web Labs declare `validated_skills`; **4** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **103 / 223** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
 - **298** passing Lab-to-skill mappings across those 103 skills.
@@ -134,6 +134,7 @@
 | **principal** | auth_session, information_disclosure, service_pivot | A connected Web-to-Linux trust chain: nested JWE signature-validation failure, API configuration disclosure, cross-service credential reuse, Linux group/file permissions, and SSH user-certificate authority abuse | `jwt.claim-validation`<br>`jwt.nested-signature-validation`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **quackerjack** | sqli, information_disclosure, command_injection | A real legacy network-configuration management application with its original PHP pages and business features. Combines identifier-position SQLi, credential chaining, authenticated shell command injection and Unix SUID escalation. Anonymous FTP login is a deliberate dead end; the original nodes table remains empty. | `sqli.union`<br>`information_disclosure.chain-credential`<br>`command_injection.basic-rce` | `sqli.db-enumeration` | 待验收 |
 | **race** | ssti, auth_session, information_disclosure, file_read | Web Challenge: phpSysInfo process-list credential disclosure, low-privilege Grav backup exposing a fresh account-reset token, and CVE-2024-28116 Twig sandbox escape to www-data. The separate Linux Challenge continues through SSH and a filesystem FIFO/TOCTOU root path; that Linux race is not counted as a Web race-condition skill. | `information_disclosure.backup-files`<br>`information_disclosure.chain-credential`<br>`auth_session.password-reset`<br>`ssti.code-execution`<br>`ssti.sandbox-escape` | — | E2E 通过 |
+| **saturn** | ssrf, race_conditions | 理解 URL 校验与实际取数之间的 check/use 缺口，以及不同 HTTP 客户端对重定向处理策略不一致带来的确定性 SSRF。 | — | `ssrf.basic`<br>`ssrf.redirect-bypass`<br>`race_conditions.check-use-race` | 待验收 |
 | **sau** | ssrf, command_injection | A focused Web-to-Linux user foothold that demonstrates server-side loopback access followed by a genuine application-level command injection, without adding an artificial Root stage | `ssrf.basic`<br>`command_injection.basic-rce` | — | E2E 通过 |
 | **shared** | sqli, information_disclosure, service_pivot | Combines a real Cookie-based UNION SQLi with offline credential recovery, a scheduled cross-user IPython startup boundary, and a Debian-specific Redis Lua sandbox escape. It is not a boolean-blind SQLi scenario. | `sqli.union`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential`<br>`service_pivot.ssh-tunneling`<br>`service_pivot.db-service`<br>`sandbox_escape.redis-lua-cve` | — | E2E 通过 |
 | **shocker** | command_injection, exposed_interface | 与 CGI 之外的命令参数注入不同 | `command_injection.shellshock` | — | E2E 通过 |

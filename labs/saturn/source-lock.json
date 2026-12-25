@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "lab": "saturn",
+  "source_basis": {
+    "reconstruction_repository": {
+      "url": "https://github.com/Laysros/saturn-proxy",
+      "commit": "7e94d990339d89f4e15d75c5138b9b4811a245e6",
+      "license": "No LICENSE file found in the locked repository tree.",
+      "paths": [
+        "Dockerfile",
+        "requirements.txt",
+        "challenge/app.py",
+        "challenge/templates/index.html",
+        "challenge/templates/secret.html",
+        "challenge/templates/forbidden.html",
+        "challenge/static/main.css",
+        "challenge/static/saturn.png",
+        "config/supervisord.conf"
+      ],
+      "role": "完整公开重建参考，包含 Flask 应用、模板、CSS、Saturn 图片、Dockerfile、requirements 与 supervisord 配置。"
+    },
+    "challenge_layout_reference": {
+      "url": "https://github.com/Lawlez/myOSWE",
+      "commit": "a2c7350459c137f7242a2513b0a226732d83c00f",
+      "path": "htb/challenges/web/Saturn/web_saturn",
+      "role": "独立公开仓库中的原始挑战目录结构与 Docker/Flask 文件交叉参考。"
+    },
+    "writeups": [
+      "https://7rocky.github.io/en/ctf/htb-challenges/web/saturn/",
+      "https://ilias1988.me/writeups/hackthebox/challenges/web/saturn/"
+    ],
+    "safeurl_source": {
+      "url": "https://github.com/IncludeSecurity/safeurl-python",
+      "commit": "1656c92e7580423e961ce13a348cc2a640ab62ac",
+      "package": "SafeURL-Python==1.3",
+      "license": "MIT",
+      "dependency_file": "requirements.txt",
+      "dependencies": [
+        "netaddr",
+        "pycurl"
+      ]
+    },
+    "frontend_assets": {
+      "bootstrap": {
+        "repository": "https://github.com/twbs/bootstrap",
+        "tag": "v5.1.3",
+        "css_blob": "1472dec059b31e556f29fba41de840dc4add9c4f",
+        "js_blob": "cc0a25561dfb616832227c9e2b2c1b1bbe69bc05",
+        "license": "MIT"
+      },
+      "saturn_image": {
+        "repository": "https://github.com/Laysros/saturn-proxy",
+        "commit": "7e94d990339d89f4e15d75c5138b9b4811a245e6",
+        "path": "challenge/static/saturn.png",
+        "blob": "397935b38a2e4bfc71f49b59deed050a9c2aeec8",
+        "action": "Copied unchanged."
+      }
+    }
+  },
+  "upstream_runtime": {
+    "base_image": "python:3-alpine",
+    "port": 1337,
+    "server": "Flask built-in server, host 0.0.0.0, threaded=True, supervised by supervisord",
+    "requirements": [
+      "Flask==3.0.0",
+      "gunicorn==21.2.0",
+      "requests==2.31.0",
+      "SafeURL-Python==1.3",
+      "Werkzeug==3.0.1"
+    ],
+    "note": "gunicorn is present in the upstream requirements but the recovered supervisord command starts app.py directly."
+  },
+  "reconstruction_runtime": {
+    "base_image": "python:3.11-alpine3.22",
+    "build": "Multi-stage Alpine build; curl-dev/gcc/musl-dev are build-only; libcurl, curl, ca-certificates and supervisor are in runtime.",
+    "direct_dependencies": [
+      "Flask==3.0.0",
+      "gunicorn==21.2.0",
+      "requests==2.31.0",
+      "SafeURL-Python==1.3",
+      "Werkzeug==3.0.1"
+    ],
+    "constrained_transitive_dependencies": [
+      "blinker==1.7.0",
+      "certifi==2023.11.17",
+      "charset-normalizer==3.3.2",
+      "click==8.1.7",
+      "idna==3.6",
+      "itsdangerous==2.1.2",
+      "Jinja2==3.1.3",
+      "MarkupSafe==2.1.3",
+      "netaddr==1.3.0",
+      "packaging==23.2",
+      "pycurl==7.45.3",
+      "urllib3==2.1.0"
+    ]
+  },
+  "security_mechanism": {
+    "validation": "SafeURL executes a PycURL request and validates the destination, including redirect destinations. setFollowLocationLimit(0) means unlimited redirects, not disabled redirects.",
+    "second_fetch": "After SafeURL.execute(url) returns, the application calls requests.get(url) against the original URL again. Requests follows GET redirects by default; this second request is not validated by SafeURL.",
+    "internal_route": "GET /secret returns the flag only when request.remote_addr equals 127.0.0.1.",
+    "deterministic_response": "A response server can return HTTP 200 to the PycURL User-Agent and HTTP 302 to the python-requests User-Agent. This is deterministic and does not depend on a timing race."
+  },
+  "pypi_artifacts": {
+    "SafeURL-Python==1.3": {
+      "sdist": "SafeURL-Python-1.3.tar.gz",
+      "sdist_sha256": "9f6d8e7c76585143fabf0b46a50c862f2efa4c444a32f534e3cdb9b4e452a8d6",
+      "wheel": "SafeURL_Python-1.3-py3-none-any.whl",
+      "wheel_sha256": "0133093f405a404f6d5a18c2d04b3a29e02d7824e1749fe8d73a1ab4b67b30d3"
+    }
+  },
+  "local_adaptations": [
+    "Original mutable python:3-alpine tag is replaced with python:3.11-alpine3.22.",
+    "SafeURL dependencies netaddr and pycurl are constrained to fixed versions.",
+    "Bootstrap 5.1.3 is vendored from the official upstream tag; no Bootstrap CDN runtime dependency remains.",
+    "Google Fonts import is removed; the original page CSS uses a system sans-serif fallback.",
+    "The Saturn image is copied unchanged from the locked reconstruction repository.",
+    "The upstream HTB flag is replaced with a versioned TTP Web Flag stored at /app/flag.txt.",
+    "The single Web objective is retained; no SSH, Linux User, or Root stage is added."
+  ]
+}

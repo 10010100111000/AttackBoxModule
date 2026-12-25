@@ -1,0 +1,7 @@
+FROM python:3.11-alpine3.22
+RUN addgroup -S saturn && adduser -S -D -H -u 10001 -G saturn saturn \
+ && pip install --no-cache-dir requests==2.31.0
+WORKDIR /opt/saturn
+COPY --chown=saturn:saturn e2e.py /opt/saturn/e2e.py
+USER saturn
+ENTRYPOINT ["python3", "/opt/saturn/e2e.py"]

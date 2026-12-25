@@ -1,0 +1,90 @@
+name: Saturn G3.5 build and browser acceptance
+
+on:
+  push:
+    branches:
+      - feat/lab-saturn-20261224
+    paths:
+      - "labs/saturn/**"
+      - "challenges/saturn/**"
+      - "catalog/lab-images.json"
+      - "catalog/web-curriculum.json"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+      - "docs/LAB_SKILL_COVERAGE.md"
+      - ".github/workflows/saturn-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  g35-build-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Lab image and Web curriculum contracts
+        run: |
+          python3 scripts/validate_lab_image_catalog.py
+          python3 scripts/validate_web_curriculum.py
+          python3 scripts/validate_web_workflow_refs.py
+          python3 scripts/generate_lab_skill_coverage.py --check
+      - name: Build the original Saturn target and desktop browser harness
+        run: |
+          docker build --pull --progress=plain -t ttp-saturn:g35 -f labs/saturn/Dockerfile labs/saturn
+          docker build --pull --progress=plain -t ttp-saturn-browser:g35 -f labs/saturn/tests/Dockerfile.browser labs/saturn/tests
+      - name: Create an internal-only validation network
+        run: |
+          # 192.0.0.10 is outside SafeURL 1.3's built-in blocked CIDRs.
+          # This Docker network has no external route.
+          docker network create --internal --subnet 192.0.0.8/29 saturn-g35
+      - name: Start the target without publishing a host port
+        run: |
+          docker run -d --name saturn-target \
+            --network saturn-g35 --ip 192.0.0.11 --network-alias saturn-target \
+            --memory 256m --cpus 1 --pids-limit 192 \
+            --cap-drop ALL --security-opt no-new-privileges \
+            ttp-saturn:g35
+      - name: Wait for target health
+        run: |
+          set -euo pipefail
+          ready=0
+          for attempt in $(seq 1 60); do
+            state=$(docker inspect -f '{{.State.Status}}' saturn-target 2>/dev/null || echo missing)
+            health=$(docker inspect -f '{{.State.Health.Status}}' saturn-target 2>/dev/null || echo missing)
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker logs saturn-target
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then ready=1; break; fi
+            sleep 2
+          done
+          if [ "$ready" != 1 ]; then
+            docker logs saturn-target
+            exit 1
+          fi
+      - name: Run normal business and desktop Chromium acceptance only
+        run: |
+          docker run --name saturn-browser \
+            --network saturn-g35 --ip 192.0.0.10 --network-alias saturn-attacker \
+            ttp-saturn-browser:g35
+      - name: Collect logs, screenshots and runtime metadata
+        if: always()
+        run: |
+          mkdir -p artifacts/saturn-g35
+          docker cp saturn-browser:/home/pwuser/saturn/artifacts/. artifacts/saturn-g35/ 2>/dev/null || true
+          docker logs saturn-target > artifacts/saturn-g35/target.log 2>&1 || true
+          docker inspect saturn-target > artifacts/saturn-g35/target-inspect.json 2>/dev/null || true
+      - name: Upload G3.5 browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: saturn-g35-browser-evidence
+          path: artifacts/saturn-g35/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rm -f saturn-browser saturn-target 2>/dev/null || true
+          docker network rm saturn-g35 2>/dev/null || true
