@@ -858,7 +858,7 @@ userPassword: SecureInitialPassword1!
 
 > **警告**：默认情况下，使用 *ldifde.exe* 在 Active Directory 中创建已启用的用户需要 128 位 SSL 连接，并且需要对引号内 Unicode 版本的密码进行 Base64 编码。有关详细信息，请参阅 http://support.microsoft.com/kb/263991。
 
-对于 AD LDS，`userPassword` 是具有专门密码修改语义的属性，并不是 `unicodePwd` 的字面写入别名；不过，MS-ADTS 规定，在 AD LDS 中写入 `userPassword` 会更新同一对象的 `unicodePwd` 密码值。它使用 UTF-8 密码字符串，不需要 `unicodePwd` 所要求的引号和 BER 编码，因此 LDIF 文件可以直接写入该属性值；但密码操作仍受安全连接要求约束，除非已通过 *dsmgmt* 按受控场景放宽该要求，否则应使用 SSL/TLS 或满足强度要求的 SASL 保护连接。
+对于 AD LDS，`userPassword` 是具有专门密码修改语义的属性，并不是 `unicodePwd` 的字面写入别名。它使用 UTF-8 密码字符串，不需要 `unicodePwd` 所要求的引号和 BER 编码，因此 LDIF 文件可以直接写入该属性值；但密码操作仍受安全连接要求约束，除非已通过 *dsmgmt* 按受控场景放宽该要求，否则应使用 SSL/TLS 或满足强度要求的 SASL 保护连接。
 
 
 
