@@ -1008,9 +1008,9 @@ WAP 本身不签发 AD FS 身份令牌。用户身份验证、声明处理和令
 开始安装前，需要准备以下项目：
 
 - **Federation Service Name**：例如 fs.corp.example。该名称应在 DNS 中正确解析，并与 TLS 证书中的名称匹配。
-- **TLS/SSL 证书**：由客户端信任的 CA 签发，证书应包含 Federation Service Name。
+- **TLS/SSL 证书**：由客户端信任的 CA 签发，证书应包含 Federation Service Name，具备服务器身份验证 EKU，并在各节点安装对应私钥。
 - **AD DS 环境**：所有 Federation Server 都必须加入同一个 AD DS 域。AD FS 需要可访问可写域控制器；RODC 可以参与用户身份验证，但 LDAP 声明处理仍需要连接可写 DC。若用户分布在多个域或林中，还必须规划相应的信任关系。
-- **服务账户**：现代部署可以使用组托管服务账户（gMSA），也可以根据设计使用受控的域服务账户。服务账户必须在包含待认证用户的域中具有适当信任和读取权限；若使用 Kerberos Windows 集成身份验证，还要确保 Federation Service 名称对应的 SPN 已注册。
+- **服务账户**：现代部署可以使用组托管服务账户（gMSA），也可以根据设计使用受控的域服务账户。服务账户必须在包含待认证用户的域中具有适当信任和读取权限；若使用 Kerberos Windows 集成身份验证，还要确保 服务账户上已注册 `HOST/fs.corp.example` SPN，且不存在重复注册。
 - **配置数据库**：根据场规模、可用性要求和协议功能选择 WID 或 SQL Server；WID 的节点数量、RP Trust 数量及功能限制见上一节。
 - **网络与 DNS**：确保内部 Federation Server、WAP、域控制器和客户端之间的必要端口可达。
 - **时间同步**：联合身份验证依赖令牌的签发时间和有效期，严重时间偏差会导致令牌验证失败。
@@ -1043,7 +1043,7 @@ PS C:\> Install-AdfsFarm @farmParams
 PS C:\> Invoke-WebRequest "https://fs.corp.example/FederationMetadata/2007-06/FederationMetadata.xml"
 ~~~
 
-元数据包含 Federation Service 的标识、端点和公开证书信息，可供支持元数据导入的 RP 或其他 IdP 建立信任。
+元数据包含 Federation Service 的标识、端点和公开证书信息，可供支持元数据导入的 RP 或其他 IdP 建立信任。成功读取元数据只能验证该 HTTPS 端点及其发布功能；还应通过实际 RP 登录验证身份认证、声明规则和令牌验证。
 
 #### 配置 Web Application Proxy
 
@@ -1061,14 +1061,14 @@ PS C:\> $wapParams = @{
 PS C:\> Install-WebApplicationProxy @wapParams
 ~~~
 
-WAP 使用 Federation Service Name 和证书与内部 AD FS 建立信任。通常建议在 AD FS 场节点和 WAP 节点上部署同一张 SSL 证书；当 WAP 代理 Windows Integrated Authentication 端点，或 AD FS 默认启用 Extended Protection 时，WAP 与 Federation Server 必须使用相同的证书密钥。部署后，应检查 WAP 到 AD FS 的连通性、证书、名称解析和代理信任状态。
+WAP 通过 Federation Service Name 定位内部 AD FS，并使用配置时提供的授权凭据注册代理信任。代理信任使用独立的客户端证书，不等同于对外提供 HTTPS 服务的 TLS 证书。内部客户端和 WAP 应将服务名称解析到内部场入口，外部客户端则解析到 WAP 入口。客户端到 WAP、WAP 到 AD FS 均需允许 TCP 443；中间设备不得终止 WAP 与 AD FS 之间用于代理认证的 TLS 会话。通常建议在 AD FS 场节点和 WAP 节点上部署同一张 SSL 证书；当 WAP 代理 Windows Integrated Authentication 端点，或 AD FS 默认启用 Extended Protection 时，WAP 与 Federation Server 必须使用相同的证书密钥。部署后，应检查 WAP 到 AD FS 的连通性、证书、名称解析和代理信任状态。
 
 #### AD FS 中的证书角色
 
 AD FS 使用多个证书角色，分别承担 HTTPS 通信、Federation Server 之间的 WCF 消息安全、令牌签名和令牌解密；RP 还可以提供自己的公钥证书，让 AD FS 加密发给 RP 的令牌。证书角色可能复用同一张证书，但它们的职责和更新方式不能混为一谈。
 
-- **SSL/TLS Certificate**：保护客户端、WAP 与 Federation Service 之间的 HTTPS 通信。生产环境应使用客户端可公开信任的 X.509 证书，证书的 SAN（或适用情况下的 Subject）必须匹配 Federation Service Name。建议在所有 Federation Server 节点和 WAP 节点上使用同一张 SSL 证书；在 WAP 代理 Windows Integrated Authentication 端点或启用 Extended Protection 时，必须使用相同的证书密钥。
-- **Service Communications Certificate**：用于 Federation Server 之间的 WCF 消息安全。默认情况下，AD FS 使用 SSL 证书承担这一角色，但管理员也可以单独配置另一张证书。若 SSL 证书同时用作 Service Communications 证书，续订 SSL 证书后还必须更新 Service Communications 证书绑定；该绑定不会自动随 SSL 证书续订而更新。
+- **SSL/TLS Certificate**：保护客户端、WAP 与 Federation Service 之间的 HTTPS 通信。生产环境应使用客户端可公开信任的 X.509 证书，证书的 SAN（或适用情况下的 Subject）必须匹配 Federation Service Name。在 Windows Server 2016 及后续版本中，若通过 443 端口提供用户证书认证，还需规划 `certauth.fs.corp.example` SAN；启用设备注册时，应为使用的 UPN 后缀规划 `enterpriseregistration` 名称。建议在所有 Federation Server 节点和 WAP 节点上使用同一张 SSL 证书；在 WAP 代理 Windows Integrated Authentication 端点或启用 Extended Protection 时，必须使用相同的证书密钥。
+- **Service Communications Certificate**：用于 Federation Server 之间的 WCF 消息安全。默认情况下，AD FS 使用 SSL 证书承担这一角色，但管理员也可以单独配置另一张证书。若 SSL 证书同时用作 Service Communications 证书，续订 SSL 证书后还必须更新 Service Communications 证书绑定；该绑定不会自动随 SSL 证书续订而更新。现代 AD FS 的 HTTPS 绑定与管理控制台中的 Service Communications 证书配置是两个不同的配置项；更新后者不能代替更新 HTTPS 绑定。
 - **Token-Signing Certificate**：AD FS 使用私钥对签发的令牌进行签名，RP 使用对应公钥验证签名和令牌完整性。默认使用 AD FS 自动生成的自签名证书，并自动轮换；如果改用外部 CA 颁发的证书，则不会自动续订或轮换，需要管理员安排证书替换并确保合作方取得新公钥。
 - **Token-Decrypting Certificate**：AD FS 使用私钥解密发给 AD FS 的入站加密令牌，例如上游 Claims Provider 签发并加密给 AD FS 的令牌。默认使用 AD FS 自动生成的自签名证书并自动轮换；使用外部 CA 证书时，需要管理员手动维护和轮换。
 - **Relying Party Token-Encryption Certificate**：这不是 AD FS 自己持有的入站解密证书，而是 RP 提供给 AD FS 的公钥证书。若 RP 要求加密发给它的令牌，AD FS 使用该公钥加密，只有 RP 持有对应私钥才能解密。
@@ -1077,9 +1077,11 @@ AD FS 使用多个证书角色，分别承担 HTTPS 通信、Federation Server �
 
 *补充示意图：SSL/TLS 证书保护 HTTPS 通道；Token-Signing 证书签名令牌；Token-Decrypting 证书用于解密发给 AD FS 的入站令牌。Service Communications 是独立证书角色，但默认复用 SSL 证书；RP 的令牌加密证书由 RP 提供。*
 
-默认情况下，AD FS 自动生成并轮换 Token-Signing 和 Token-Decrypting 自签名证书。所有合作方都必须在旧证书停用前获得新签名证书的公钥；Federation Metadata 可以发布当前和次要证书，但合作方仍需按照各自的元数据刷新机制及时更新信任。若管理员改用外部 CA 证书，则续订和轮换由管理员负责。生产环境的 SSL 证书则应由客户端可公开信任的 CA 签发，并与 Federation Service Name 匹配。
+默认情况下，AD FS 自动生成并轮换 Token-Signing 和 Token-Decrypting 自签名证书。所有合作方都必须在旧证书停用前获得新签名证书的公钥；Federation Metadata 可以同时发布主、次签名证书；AD FS 使用主签名证书签发令牌，合作方仍需按照各自的元数据刷新机制及时更新信任。若管理员改用外部 CA 证书，则续订和轮换由管理员负责。生产环境的 SSL 证书则应由客户端可公开信任的 CA 签发，并与 Federation Service Name 匹配。
 
 签名不等于加密。签名用于完整性和来源验证；如果 RP 要求令牌内容保密，应配置 RP 的 Token-Encryption Certificate。TLS 保护网络传输，令牌加密则保护令牌内容，两者解决的问题不同。证书私钥是 Federation Service 的关键材料，应纳入受控备份和恢复计划。
+
+补充参考：[现代 AD FS 部署要求](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/overview/ad-fs-requirements)、[TLS 证书管理](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/manage-ssl-certificates-ad-fs-wap)、[外部网络登录故障排查](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/troubleshooting/ad-fs-tshoot-extranet)。
 
 参考：[Microsoft Learn：Install-AdfsFarm](https://learn.microsoft.com/en-us/powershell/module/adfs/install-adfsfarm)、[Install-WebApplicationProxy](https://learn.microsoft.com/en-us/powershell/module/webapplicationproxy/install-webapplicationproxy)、[AD FS Requirements](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/design/ad-fs-requirements)、[Obtain and Configure Token-Signing and Token-Decrypting Certificates](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/configure-ts-td-certs-ad-fs)。
 
