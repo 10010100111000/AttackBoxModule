@@ -21,8 +21,8 @@ def ok(condition, label):
     print("[PASS] " + label, flush=True)
 
 
-def shot(page, name):
-    page.screenshot(path=str(OUT / name), full_page=True)
+def shot(page, name, full_page=False):
+    page.screenshot(path=str(OUT / name), full_page=full_page)
 
 
 def desktop_layout(page, label):
@@ -41,7 +41,7 @@ def desktop_layout(page, label):
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(headless=True)
     context = browser.new_context(
-        viewport={"width": 1440, "height": 1000},
+        viewport={"width": 580, "height": 486},
         device_scale_factor=1,
     )
     page = context.new_page()
@@ -151,12 +151,23 @@ with sync_playwright() as playwright:
     ok(page.get_by_role("status").inner_text().startswith("Password changed"), "Password update returns to the normal login page")
     print("[3/5] Normal login and authenticated dashboard", flush=True)
 
+    page.set_viewport_size({"width": 704, "height": 584})
     page.locator("input[name='name']").fill("admin")
     page.locator("input[name='password']").fill(new_password)
     page.get_by_role("button", name="Login").click()
     page.wait_for_url("**/dashboard")
     ok(page.locator(".page-title").evaluate("(node) => getComputedStyle(node).textAlign") == "left", "Dashboard heading returns to the original left alignment")
     ok(page.locator(".dashboard-panel h1").inner_text() == "UHC Player List", "Authenticated page displays the UHC Player List")
+    dashboard_geometry = page.evaluate("""() => {
+        const heading = document.querySelector(".dashboard-panel h1").getBoundingClientRect();
+        const table = document.querySelector(".player-table").getBoundingClientRect();
+        const row = document.querySelector(".player-table tbody tr").getBoundingClientRect();
+        return {headingTop: heading.top, tableTop: table.top, rowHeight: row.height};
+    }""")
+    print("[INFO] Dashboard geometry: " + str(dashboard_geometry), flush=True)
+    ok(74 <= dashboard_geometry["headingTop"] <= 78, "Dashboard heading matches the original vertical position")
+    ok(178 <= dashboard_geometry["tableTop"] <= 190, "Player table begins at the original vertical position")
+    ok(39 <= dashboard_geometry["rowHeight"] <= 43, "Player row height matches the original desktop table")
     expected_rows = [
         ("big0us", "Brazil"),
         ("celesian", "Brazil"),
@@ -211,7 +222,7 @@ with sync_playwright() as playwright:
     ok(not HTTP_ERRORS, "No same-origin browser request returned an HTTP error")
     report = [
         "Altered desktop Chromium G3.5 review",
-        "Viewport: 1440x1000 (desktop only; no mobile layout)",
+        "Viewports: 580x486 auth and 704x584 dashboard (original desktop screenshot dimensions; no mobile layout)",
         "Reference: public HTB Altered UHC login, reset and dashboard screenshots/writeups",
         "Scope: authentication UI, reset flow, dashboard rows, AJAX profile interaction, logout",
         "",
