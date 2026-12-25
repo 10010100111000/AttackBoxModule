@@ -52,6 +52,8 @@ def main():
             "GraphQL invite-code disclosure and admin reviewer")
     require("SELECT id,filename,size,uploadDate,uploadedBy FROM uploads" in resolvers,
             "upload metadata query")
+    require("target.startsWith('http://')" in resolvers and "target.startsWith('https://')" in resolvers,
+            "source-compatible evidence URL prefix check")
 
     entrypoint = read("labs/blackout-ops/scripts/entrypoint.sh")
     require("FLAG_PATH=/flag.txt" in entrypoint and "/opt/blackout/flags/web.txt" not in entrypoint,
