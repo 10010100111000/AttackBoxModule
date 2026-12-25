@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="780" viewBox="0 0 1600 780" role="img" aria-labelledby="title desc">
+  <title id="title">服务线程模拟令牌与 LSA 登录会话的生命周期</title>
+  <desc id="desc">服务进程保留自己的主令牌 A。请求线程可以临时附着客户端令牌 B，线程访问检查使用 B，而进程主令牌不变。RevertToSelf 或 RevertSecurityContext 清除线程模拟；CloseHandle 只关闭调用者持有的句柄，不会清除线程令牌。复制令牌和子进程主令牌继续引用原登录会话。共享宿主中的一个服务停止不代表宿主进程退出；登录会话在所有令牌引用归零后才删除。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#52677e"/></marker>
+    <style>
+      text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#1f2937}
+      .title{font-size:28px;font-weight:700}.sub{font-size:15px;fill:#526174}
+      .head{font-size:19px;font-weight:700}.body{font-size:15px;fill:#334155}.small{font-size:13px;fill:#526174}
+      .panel{stroke:#64748b;stroke-width:1.5}.blue{fill:#eaf3ff;stroke:#6e9acb;stroke-width:1.7}
+      .teal{fill:#e8f6f3;stroke:#6ba99c;stroke-width:1.7}.amber{fill:#fff4df;stroke:#d2a34e;stroke-width:1.7}
+      .red{fill:#fff0ee;stroke:#d58c82;stroke-width:1.7}.green{fill:#eaf6ea;stroke:#78a978;stroke-width:1.7}
+      .line{fill:none;stroke:#52677e;stroke-width:2.2;marker-end:url(#arrow)}
+      .dash{fill:none;stroke:#8396aa;stroke-width:1.7;stroke-dasharray:7 6}
+    </style>
+  </defs>
+  <rect width="1600" height="780" fill="#f7f9fc"/>
+  <text class="title" x="48" y="54">服务线程模拟：进程主令牌与线程令牌是两个层次</text>
+  <text class="sub" x="48" y="86">线程模拟改变当前线程的有效身份，不会把客户端令牌替换成整个服务进程的主令牌。</text>
+
+  <rect class="blue panel" x="48" y="122" width="430" height="238"/>
+  <text class="head" x="76" y="160">共享服务宿主进程</text>
+  <rect x="76" y="182" width="374" height="82" fill="#fff" stroke="#9bb6d2"/>
+  <text class="head" x="94" y="214">Primary Token A</text>
+  <text class="body" x="94" y="240">服务账户 · Service SID · AuthenticationId LUID-A</text>
+  <text class="small" x="76" y="294">同一宿主中的服务代码共享这一个进程令牌。</text>
+  <text class="small" x="76" y="320">服务 A 停止，不会自动替换或销毁宿主令牌。</text>
+
+  <rect class="teal panel" x="585" y="122" width="430" height="238"/>
+  <text class="head" x="613" y="160">请求工作线程</text>
+  <rect x="613" y="182" width="374" height="58" fill="#fff" stroke="#8db9ad"/>
+  <text class="body" x="632" y="217">未模拟：访问检查使用 Primary Token A</text>
+  <rect x="613" y="254" width="374" height="72" fill="#fff" stroke="#8db9ad"/>
+  <text class="body" x="632" y="284">已模拟：线程附着 Token B</text>
+  <text class="small" x="632" y="308">访问检查优先使用线程令牌 B</text>
+  <path class="line" d="M478 218H585"/>
+  <text class="small" x="485" y="203">默认身份</text>
+
+  <rect class="amber panel" x="1122" y="122" width="430" height="238"/>
+  <text class="head" x="1150" y="160">客户端 Token B</text>
+  <rect x="1150" y="182" width="374" height="82" fill="#fff" stroke="#d2a34e"/>
+  <text class="head" x="1168" y="214">TokenImpersonation</text>
+  <text class="body" x="1168" y="240">AuthenticationId LUID-B</text>
+  <text class="small" x="1150" y="294">令牌来自认证 / IPC / RPC 路径。</text>
+  <text class="small" x="1150" y="320">附着线程不会创建新的 Logon ID。</text>
+  <path class="line" d="M1122 290H1015"/>
+  <text class="small" x="1026" y="275">Impersonate / SetThreadToken</text>
+
+  <rect class="green panel" x="48" y="408" width="470" height="250"/>
+  <text class="head" x="76" y="448">恢复线程身份</text>
+  <text class="body" x="76" y="488">RevertToSelf / RevertSecurityContext</text>
+  <text class="body" x="76" y="520">清除线程上的模拟令牌，恢复到进程令牌 A。</text>
+  <text class="small" x="76" y="560">线程池复用前必须完成恢复。</text>
+  <text class="small" x="76" y="588">恢复失败时，不得继续处理下一位客户端。</text>
+  <text class="small" x="76" y="616">先 Revert，再关闭自己持有的 Token 句柄。</text>
+
+  <rect class="amber panel" x="565" y="408" width="470" height="250"/>
+  <text class="head" x="593" y="448">句柄与令牌副本</text>
+  <text class="body" x="593" y="488">CloseHandle(H-B) 只释放调用者的句柄引用。</text>
+  <text class="body" x="593" y="520">它不会清除仍附着在线程上的 Token B。</text>
+  <text class="small" x="593" y="560">DuplicateTokenEx 创建独立令牌对象 / 句柄，</text>
+  <text class="small" x="593" y="588">但 AuthenticationId 仍指向原 LUID-B。</text>
+  <text class="small" x="593" y="616">子进程主令牌也会继续引用相应登录会话。</text>
+
+  <rect class="red panel" x="1082" y="408" width="470" height="250"/>
+  <text class="head" x="1110" y="448">服务停止与登录会话结束</text>
+  <text class="body" x="1110" y="488">SERVICE_STOPPED 不等于共享宿主进程退出。</text>
+  <text class="body" x="1110" y="520">其他服务仍在运行时，宿主主令牌 A 继续存在。</text>
+  <text class="small" x="1110" y="560">线程退出会释放线程持有的令牌引用；</text>
+  <text class="small" x="1110" y="588">显式句柄、副本和其他进程仍需分别释放。</text>
+  <text class="small" x="1110" y="616">4634 在登录会话的令牌引用最终归零后出现。</text>
+
+  <path class="dash" d="M48 690H1552"/>
+  <text class="small" x="48" y="724">关键顺序：附着客户端令牌 → 处理请求 → Revert → CloseHandle；服务停止、进程退出与 LSA 登录会话删除是不同事件。</text>
+</svg>
