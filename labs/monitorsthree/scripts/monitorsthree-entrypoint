@@ -9,6 +9,17 @@ ssh-keygen -A
 root_password=$(head -c 48 /dev/urandom | base64 | tr -d '\n')
 printf 'root:%s\n' "$root_password" | chpasswd
 unset root_password
+
+# The upstream export is public, so rotate Duplicati's server hash and salt per instance.
+DUPLICATI_DB=/opt/duplicati/config/Duplicati-server.sqlite
+test -s "$DUPLICATI_DB"
+duplicati_password=$(head -c 32 /dev/urandom | base64 | tr -d '\n')
+duplicati_salt=$(head -c 32 /dev/urandom | base64 | tr -d '\n')
+duplicati_hash=$(printf '%s' "$duplicati_password" | php -r '$salt = base64_decode($argv[1], true); $password = stream_get_contents(STDIN); if ($salt === false || strlen($salt) !== 32) { exit(2); } echo base64_encode(hash("sha256", $password . $salt, true));' "$duplicati_salt")
+sqlite3 "$DUPLICATI_DB" "BEGIN; UPDATE Option SET Value='$duplicati_hash' WHERE BackupID=-2 AND Name='server-passphrase'; UPDATE Option SET Value='$duplicati_salt' WHERE BackupID=-2 AND Name='server-passphrase-salt'; COMMIT;"
+test "$(sqlite3 "$DUPLICATI_DB" "SELECT COUNT(*) FROM Option WHERE BackupID=-2 AND Name IN ('server-passphrase','server-passphrase-salt')")" = 2
+unset duplicati_password duplicati_salt duplicati_hash DUPLICATI_DB
+
 if [ ! -s /root/.ssh/id_rsa ]; then
   ssh-keygen -q -t rsa -b 3072 -N '' -f /root/.ssh/id_rsa -C root@monitorsthree.ttp
 fi
