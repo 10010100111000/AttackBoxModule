@@ -24,7 +24,7 @@ RUN printf '%s\n' \
  'deb http://security.ubuntu.com/ubuntu jammy-security universe' \
  > /etc/apt/sources.list.d/monitorsthree-universe.list \
  && apt-get update && apt-get install -y --no-install-recommends \
- ca-certificates curl tini supervisor cron sqlite3 jq iproute2 procps net-tools \
+ ca-certificates curl tini supervisor cron sqlite3 jq iproute2 procps net-tools tzdata \
  nginx mariadb-server mariadb-client openssh-server \
  php8.1-cli php8.1-fpm php8.1-mysql php8.1-gd php8.1-xml php8.1-mbstring \
  php8.1-curl php8.1-zip php8.1-intl php8.1-snmp php8.1-ldap php8.1-bcmath php8.1-gmp \
