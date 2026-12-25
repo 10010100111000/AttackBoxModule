@@ -23,11 +23,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
  && cp "/tmp/monitorsthree-export/monitorsthree.htb:6666/CTADPNHLTC.sqlite" /tmp/CTADPNHLTC.sqlite \
  && test "$(stat -c %s /tmp/Duplicati-server.sqlite)" = 90112 \
  && test "$(stat -c %s /tmp/CTADPNHLTC.sqlite)" = 2461696 \
- && for volume in /tmp/monitorsthree-export/monitorsthree.htb:6666/opt/duplicati-*.dlist /tmp/monitorsthree-export/monitorsthree.htb:6666/opt/duplicati-*.dblock /tmp/monitorsthree-export/monitorsthree.htb:6666/opt/duplicati-*.dindex; do \
+ && for volume in /tmp/monitorsthree-export/monitorsthree.htb:6666/opt/duplicati-*.dlist /tmp/monitorsthree-export/monitorsthree.htb:6666/opt/duplicati-*.dindex; do \
       [ -d "$volume" ] || continue; \
       name=$(basename "$volume"); \
-      (cd "$volume" && zip -qr "/tmp/monitorsthree-backups/$name.zip" .); \
+      (cd "$volume" && zip -qr "/tmp/monitorsthree-backups/$name.zip" *); \
     done \
+ && unzip -p /tmp/monitorsthree-export.zip 'monitorsthree.htb:6666/opt/duplicati-i05767fcebb054427ac572012094b37ca.dindex/vol/duplicati-b2efdc557357c4735b2782cc6741234f1.dblock.zip' > /tmp/monitorsthree-backups/duplicati-b2efdc557357c4735b2782cc6741234f1.dblock.zip \
+ && unzip -p /tmp/monitorsthree-export.zip 'monitorsthree.htb:6666/opt/duplicati-i7329b8d56a284479bade001406b5dec4.dindex/vol/duplicati-bc2d8d70b8eb74c4ea21235385840e608.dblock.zip' > /tmp/monitorsthree-backups/duplicati-bc2d8d70b8eb74c4ea21235385840e608.dblock.zip \
+ && unzip -p /tmp/monitorsthree-export.zip 'monitorsthree.htb:6666/opt/duplicati-ie7ca520ceb6b4ae081f78324e10b7b85.dindex/vol/duplicati-bb19cdec32e5341b7a9b5d706407e60eb.dblock.zip' > /tmp/monitorsthree-backups/duplicati-bb19cdec32e5341b7a9b5d706407e60eb.dblock.zip \
+ && test "$(stat -c %s /tmp/monitorsthree-backups/duplicati-b2efdc557357c4735b2782cc6741234f1.dblock.zip)" = 911 \
+ && test "$(stat -c %s /tmp/monitorsthree-backups/duplicati-bc2d8d70b8eb74c4ea21235385840e608.dblock.zip)" = 2729 \
+ && test "$(stat -c %s /tmp/monitorsthree-backups/duplicati-bb19cdec32e5341b7a9b5d706407e60eb.dblock.zip)" = 276051 \
  && test "$(find /tmp/monitorsthree-backups -maxdepth 1 -type f -name '*.dlist.zip' | wc -l | tr -d ' ')" = 3 \
  && test "$(find /tmp/monitorsthree-backups -maxdepth 1 -type f -name '*.dblock.zip' | wc -l | tr -d ' ')" = 3 \
  && test "$(find /tmp/monitorsthree-backups -maxdepth 1 -type f -name '*.dindex.zip' | wc -l | tr -d ' ')" = 3 \
