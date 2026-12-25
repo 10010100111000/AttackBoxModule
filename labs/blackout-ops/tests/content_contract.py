@@ -42,6 +42,9 @@ def main():
             "original upload storage and metadata shape")
     require("express.static(UPLOAD_DIR" in routes, "public uploaded-file serving")
 
+    app = read("labs/blackout-ops/app.js")
+    require("introspection: true" in app, "GraphQL introspection must remain enabled")
+
     resolvers = read("labs/blackout-ops/graphql/resolvers.js")
     require("inviteCode" in resolvers and "user:" in resolvers and "submitIncidentReport" in resolvers and "visitReport" in resolvers,
             "GraphQL invite-code disclosure and admin reviewer")
