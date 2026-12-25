@@ -121,7 +121,8 @@ def main():
             "GraphQL, multipart differential, upload metadata and exact LAC allow-list smoke")
 
     html_smoke = read("labs/blackout-ops/tests/html_bot_smoke.py")
-    require('a="hoge.png"' in html_smoke and '"filename=' in html_smoke and "BLACKOUT_HTML_BOT_CANARY" in html_smoke and "filename*=" in html_smoke and "BLACKOUT_SVG_BOT_CANARY" in html_smoke and "location.href = '/dashboard'" in html_smoke,
+    require('a="hoge.png"' in html_smoke and '"filename=' in html_smoke and "BLACKOUT_HTML_BOT_CANARY" in html_smoke and "filename*=" in html_smoke and "BLACKOUT_SVG_BOT_CANARY" in html_smoke and "EXPECTED_FLAG" in html_smoke and
+            "OFFICIAL SVG -> ADMIN BOT -> EXACT WEB FLAG E2E PASS" in html_smoke and "location.href = '/dashboard'" in html_smoke,
             "multipart HTML upload and admin browser execution smoke")
 
     egress_smoke = read("labs/blackout-ops/tests/egress_policy_smoke.py")
