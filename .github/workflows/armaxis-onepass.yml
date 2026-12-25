@@ -6,6 +6,8 @@ on:
       - feat/lab-armaxis-source-rebuild-20261224
     paths:
       - .github/workflows/armaxis-onepass.yml
+      - labs/armaxis/**
+      - challenges/armaxis/**
   workflow_dispatch:
 
 permissions:
