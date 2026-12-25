@@ -162,7 +162,8 @@
   "test_coverage": [
     "content_contract.py checks source and release manifest consistency.",
     "parser_diff_smoke.py covers GraphQL introspection and inviteCode exposure, ordinary SVG rejection, ordinary image upload, filename*, duplicate filename, LAC malformed quoted parameter and public retrieval of harmless marker bytes.",
-    "admin_bot_smoke.py registers, logs in, verifies, submits a report with stored markup, causes the admin browser to read the protected page Flag and upload that exact value through the normal same-origin upload route, then retrieves and compares it anonymously with the release manifest. The payload navigates to /dashboard after upload to satisfy the bot's waitForNavigation contract."
+    "admin_bot_smoke.py registers, logs in, verifies, submits a report with stored markup, causes the admin browser to read the protected page Flag and upload that exact value through the normal same-origin upload route, then retrieves and compares it anonymously with the release manifest. The payload navigates to /dashboard after upload to satisfy the bot's waitForNavigation contract.",
+    "html_bot_smoke.py uploads harmless HTML through the official filename* multipart differential, submits the file as evidence, waits for the admin browser to execute it and verifies a harmless public canary file."
   ],
   "runtime_verification": {
     "static_contract": "pending execution against a checked-out worktree",
@@ -171,6 +172,7 @@
     "admin_browser_smoke": "implemented; runtime pending",
     "docker_build": "pending",
     "clean_startup": "pending",
-    "python_syntax": "passed in local container for parser_diff_smoke.py and admin_bot_smoke.py"
+    "python_syntax": "passed in local container for parser_diff_smoke.py and admin_bot_smoke.py",
+    "html_bot_smoke": "implemented; runtime pending"
   }
 }
