@@ -208,7 +208,7 @@ AD LDS 可以在 AD DS 中发布服务连接点（Service Connection Point，SCP
 
 Active Directory 提供全局编录，使你可以轻松查询整个林( Forest )层次结构中的对象。你向特殊端口发送标准 LDAP 查询，即可访问林中所有对象的属性子集。单个查询就允许你搜索配置容器( Configuration container )、架构( Schema )以及林中的每个默认域分区( default domain partition )。活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)有多个分区，但没有匹配的全局编录功能。幸运的是，Windows LDAP 服务器接受一种特殊的 LDAP 控件设置，允许你使用单个查询扫描 AD LDS 实例的所有分区（或分区子集，如 `DC=com`）。遗憾的是，此功能仅适用于基于 LDAP API 的应用程序，不适用于 Active Directory 服务接口( Active Directory Service Interfaces ,ADSI )脚本和程序。
 
-> **注意**：我们刚刚描述了 `LDAP_SERVER_SEARCH_OPTIONS_OID` LDAP 服务器控件。此控件与 `SERVER_SEARCH_FLAG_PHANTOM_ROOT` 标志结合，可启用特殊的全实例搜索功能。该控件也适用于 Active Directory，但由于全局编录功能，通常并不需要。有关详细信息，请参阅[此链接](http://bit.ly/16YMTm3)。
+> **注意**：这里使用的是 `LDAP_SERVER_SEARCH_OPTIONS_OID` LDAP 服务器控件，并通过 `SERVER_SEARCH_FLAG_PHANTOM_ROOT` 标志改变搜索范围。它可以让一次 LDAP Search 覆盖该服务器所承载、且位于搜索基点之下的多个命名上下文，即使搜索基点本身并未在当前 DC 上实例化。它并不等同于全局编录：不会创建 GC 部分属性集，也不会提供 GC 端口，更不能查询当前实例没有承载的分区。该控件也适用于 AD DS，但在需要全林目录视图时通常应使用 GC。有关详细信息，请参阅 [MS-ADTS：LDAP 扩展控件](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/3c5e87db-4728-4f29-b164-01dd7d7391ea)。
 
 有一种选项可能适用于 ADSI 以及任何未实现适当 LDAP 控件的第三方应用程序。它涉及自行实现 GC 功能：设置另一个顶级应用程序分区( application partition )，并从其他应用程序分区同步特定对象和属性。然后，向需要查询整个实例的应用程序和用户授予只读访问权限，并向同步应用程序授予完全控制权限。如果你只是想基于几个公共属性（如 `sAMAccountName`）快速查找对象的 DN，此选项可能适合你。
 
