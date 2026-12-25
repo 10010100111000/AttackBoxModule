@@ -2406,6 +2406,8 @@ Active Directory 架构（Schema）定义目录中可以存储哪些对象类和
 
 功能级别只影响域控制器如何协同工作，不会限制加入域的工作站或成员服务器可以运行哪个 Windows 版本。提升功能级别也不会自动启用所有可选功能；某些功能仍需管理员单独启用，例如 Active Directory Recycle Bin 或 Windows Server 2025 的 32 KB 数据库页功能。
 
+32 KB 数据库页功能还涉及 ESE 数据库格式。Windows Server 2025 新安装的 DC 具备 32 KB 页能力，但默认使用 8 KB 页模拟模式；原地升级的 DC 则保留原有 8 KB 数据库格式。启用该功能前，整个林必须达到 2025 功能级别，且所有 DC 的 DSA 对象均通过 `msDS-JetDBPageSize` 声明 32 KB 页能力（32768）。该功能在林范围内启用，启用后不能禁用，也不能通过降低功能级别恢复原模拟模式。启用后，旧 8 KB 数据库备份不能用于常规 DC 还原；若必须使用此类备份，需要执行完整的权威林恢复。参见 [MS-ADTS §3.1.1.9.3](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f153eaeb-add8-457c-8a67-21402867fa09) 和 [Database 32k pages for Active Directory](https://learn.microsoft.com/windows-server/identity/ad-ds/32k-pages-optional-feature)。
+
 #### 当前 Windows Server 功能级别
 
 现代部署主要需要关注 Windows Server 2016 和 Windows Server 2025 两个功能级别：
