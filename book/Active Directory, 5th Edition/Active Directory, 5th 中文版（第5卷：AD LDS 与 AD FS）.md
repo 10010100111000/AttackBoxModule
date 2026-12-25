@@ -966,7 +966,7 @@ AD FS 环境由联合服务、配置数据库、证书和信任关系等部分�
 | 组件 | 主要职责 | 说明 |
 | --- | --- | --- |
 | Federation Service | 接收身份验证请求、处理声明规则并签发令牌 | AD FS 的核心服务 |
-| Federation Server Farm | 由多个联合服务器组成的场 | 各节点共享场配置，并使用一致的服务名称和证书 |
+| Federation Server Farm | 由多个联合服务器组成的场 | 各节点使用同一联合服务名称及场级令牌证书，配置通过 WID 复制或共享 SQL Server 数据库获得 |
 | Configuration Database | 保存 AD FS 场配置、信任关系和声明规则 | 可以使用 Windows Internal Database（WID）或 SQL Server |
 | Web Application Proxy（WAP） | 在外围网络发布 AD FS 和受保护的 Web 应用 | 接收外部请求并转发到内部服务 |
 | Claims Provider Trust | 描述 AD FS 信任的上游 IdP | 定义上游身份来源及其声明处理方式 |
@@ -976,14 +976,14 @@ AD FS 环境由联合服务、配置数据库、证书和信任关系等部分�
 
 Windows Internal Database（WID）适用于许多常见的 AD FS 部署，也支持多节点场之间的配置复制。按当前 Microsoft 部署要求，WID 场最多支持 30 台 Federation Server，且 Relying Party Trust 数量不超过 100；超过该规模时应使用 SQL Server。WID 不支持 SAML 2.0 Artifact Resolution，也不支持 Token Replay Detection；需要这些功能时必须使用 SQL Server。
 
-选择数据库时，应结合场规模、可用性要求和所需协议功能进行判断。WID 通过 AD FS 节点之间的拉取复制实现配置冗余；SQL Server 则可以使用数据库层的高可用方案。无论选择哪种配置数据库，AD FS 服务层都可以通过多节点场和负载均衡实现服务冗余。参见 [Microsoft：Plan Your AD FS Deployment Topology](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/design/plan-your-ad-fs-deployment-topology)。
+选择数据库时，应结合场规模、可用性要求和所需协议功能进行判断。WID 场由主联合服务器维护可写配置数据库，辅助联合服务器定期从主服务器拉取配置并保存本地副本。主服务器不可用时，辅助服务器仍可依据已有配置处理认证请求，但配置变更需要恢复主服务器或将辅助服务器提升为主服务器。SQL Server 场的节点访问共享配置数据库，数据库可用性由独立的数据库高可用方案保障。无论选择哪种配置数据库，AD FS 服务层都可以通过多节点场和负载均衡实现服务冗余。参见 [Microsoft：Plan Your AD FS Deployment Topology](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/design/plan-your-ad-fs-deployment-topology)。
 
 #### Web Application Proxy
 
 需要从外部网络访问 AD FS 或发布内部 Web 应用时，通常会部署 Web Application Proxy（WAP）。WAP 是位于外围网络的反向代理，也是 AD FS 的外部访问代理。它有两类相关但不同的工作方式：
 
-- **代理 AD FS 请求**：WAP 接收外部客户端发往 Federation Service 的认证请求，并将请求安全转发到内部 AD FS。这样可以隔离 Federation Service 端点和令牌签名等密钥，避免将 Federation Server 直接暴露到 Internet。
-- **发布内部 Web 应用**：WAP 可以为应用配置 AD FS 预身份验证（Preauthentication），也可以配置直通（Pass-through）发布。预身份验证模式下，WAP 与 AD FS 协作验证用户；直通模式下，WAP 将请求代理到应用，由应用自身完成身份验证。
+- **代理 AD FS 请求**：WAP 接收外部客户端发往 Federation Service 的认证请求，并通过 HTTPS 转发到内部 AD FS。注册 WAP 时建立代理信任，AD FS 通过代理信任证书识别代理；该信任不同于应用的 Relying Party Trust。这样可以隔离 Federation Service 端点和令牌签名等密钥，避免将 Federation Server 直接暴露到 Internet。
+- **发布内部 Web 应用**：WAP 可以为应用配置 AD FS 预身份验证（Preauthentication），也可以配置直通（Pass-through）发布。预身份验证模式下，WAP 与 AD FS 协作完成访问入口的身份验证和策略检查；后端应用仍须按其认证集成方式及授权策略处理请求。直通模式下，WAP 不执行 AD FS 预身份验证，而是将请求代理到应用，由应用自身处理身份验证。
 
 WAP 本身不签发 AD FS 身份令牌。用户身份验证、声明处理和令牌签发由 Federation Service 完成；应用发布时，WAP 则把通过代理策略的请求转发给目标应用。没有外部访问需求的内部部署不一定需要 WAP。
 
@@ -994,6 +994,8 @@ WAP 本身不签发 AD FS 身份令牌。用户身份验证、声明处理和令
 - **内部网络**：部署 AD FS Federation Server、配置数据库、AD DS、DNS 和受保护的应用程序。
 - **外围网络**：部署一个或多个 WAP 服务器。
 - **外部客户端**：通过 HTTPS 访问公开的 Federation Service 名称或 WAP 发布的应用入口。
+
+在典型的内外网分离部署中，内部客户端将联合服务名称解析到内部 AD FS 服务或其负载均衡地址，外部客户端则将同一名称解析到 WAP 或其负载均衡地址。WAP 自身需要能够将联合服务名称解析到内部 AD FS，并验证其 HTTPS 服务证书。联合服务名称应与服务证书及客户端访问的名称一致。
 
 参见 [Microsoft：Web Application Proxy in Windows Server](https://learn.microsoft.com/en-us/windows-server/remote/remote-access/web-application-proxy/web-app-proxy-windows-server)。
 
