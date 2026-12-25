@@ -63,10 +63,9 @@ module.exports = {
     },
 
     uploads: async (_parent, _args, context) => {
-      const user = await requireUser(context, true);
+      await requireUser(context, true);
       return db.all(
-        'SELECT filename,mimeType,createdAt FROM uploads WHERE userId=? ORDER BY id DESC',
-        [user.id]
+        'SELECT id,filename,size,uploadDate,uploadedBy FROM uploads ORDER BY id DESC'
       );
     }
   },
