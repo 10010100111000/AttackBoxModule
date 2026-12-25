@@ -31,8 +31,14 @@
       "slug": "altered",
       "path": "labs/altered",
       "dockerfile": "labs/altered/Dockerfile",
-      "status": "unpublished",
-      "published_image_history": []
+      "status": "versioned",
+      "published_image_history": [],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:altered-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:altered-sha-ad3c091594c2",
+      "published_commit": "ad3c091594c24e1cac07d55dbcc2f39f88a6f9ec",
+      "published_image_digest": "sha256:52c9dbc47744088e940b06b53d197a622ddb0353653c925a18565fb23714bf8a",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51762061513"
     },
     {
       "slug": "armaxis",
