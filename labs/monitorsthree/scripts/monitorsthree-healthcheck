@@ -8,6 +8,8 @@ curl -fsS -H 'Host: monitorsthree.ttp' http://127.0.0.1/ | grep -q 'MonitorsThre
 curl -fsSL -H 'Host: cacti.monitorsthree.ttp' http://127.0.0.1/cacti/ | grep -qi 'Cacti'
 curl -fsS http://127.0.0.1:8200/login.html | grep -qi 'Duplicati'
 test -r /opt/duplicati/config/Duplicati-server.sqlite
+test -r /opt/duplicati/config/CTADPNHLTC.sqlite
+test -d /opt/backups/cacti
 ss -lnt | grep -q '127.0.0.1:3306'
 ss -lnt | grep -q '127.0.0.1:8200'
 ss -lnt | grep -q '127.0.0.1:8084'
