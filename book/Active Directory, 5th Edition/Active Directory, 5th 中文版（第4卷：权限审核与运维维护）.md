@@ -1626,6 +1626,8 @@ Get-ADForest | Select-Object SchemaMaster
 
 ![Transferring the schema master FSMO](./image/17.%20Designing%20and%20Implementing%20Schema%20Extensions/httpatomoreillycomsourceoreillyimages1663532.webp)
 
+图 17-1. 转移架构主机 FSMO 角色
+
 计划维护或替换角色持有者时，应使用正常转移（Transfer），而不是 Seize。可以使用 Active Directory Schema MMC 管理单元，也可以使用 PowerShell：
 
 ```powershell
@@ -1910,13 +1912,23 @@ Active Directory Domain Services（AD DS）是由多个域控制器（Domain Con
 
 ![NT Backup or Restore Wizard](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663533.webp)
 
+图 18-1. NT 备份或还原向导
+
 ![Advanced mode NT backup](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663534.webp)
+
+图 18-2. 高级模式 NT 备份
 
 ![Scheduling NT Backup](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663535.webp)
 
+图 18-3. 计划 NT 备份
+
 ![Windows Server Backup](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663536.webp)
 
+图 18-4. Windows Server 备份
+
 ![Windows Server Backup error](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663537.webp)
+
+图 18-5. Windows Server 备份错误
 
 Windows Server Backup 可以通过图形界面执行系统状态备份；在自动化环境中，也可以使用 `wbadmin`。下面的示例将系统状态备份保存到独立的 E: 卷：
 
@@ -1994,6 +2006,8 @@ C:\> repadmin /replsummary
 
 ![Windows Server 2008 removing a failed domain controller](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663538.webp)
 
+图 18-6. Windows Server 2008 移除故障域控制器
+
 如果故障 DC 已经无法修复，而其他 DC 仍保存正确的目录数据，常见做法是清理故障 DC 的目录元数据，然后重建服务器并重新提升为 DC。
 
 需要区分两种情况：
@@ -2023,11 +2037,19 @@ PS C:\> Install-ADDSDomainController -DomainName "corp.example" -InstallDns -Sit
 
 ![Restoring to an alternate location](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663539.webp)
 
+图 18-7. 还原到备用位置
+
 ![Contents of IFM media](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663540.webp)
+
+图 18-8. IFM 媒体的内容
 
 ![Starting dcpromo in advanced mode](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663541.webp)
 
+图 18-9. 以高级模式启动 dcpromo
+
 ![Using Install from Media](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663542.webp)
+
+图 18-10. 使用从媒体安装
 
 从媒体安装（Install from Media，IFM）使用预先生成的目录数据媒体部署新 DC，以减少初始目录复制流量。它适用于目录数据库较大、站点之间带宽有限，或需要通过受控介质向远程站点传送初始目录数据的场景。
 
@@ -2065,7 +2087,7 @@ Active Directory 的还原操作涉及两个层次：
 
 ![按故障场景区分 AD 对象恢复、DC 恢复与新 DC 部署](./image/diagrams/ad-restore-decision.svg)
 
-*图 18-1. 三种不同场景的处理方式。IFM 是新 DC 部署的加速方法，不是 AD 数据恢复模式。*
+*补充示意图：三种不同场景的处理方式。IFM 是新 DC 部署的加速方法，不是 AD 数据恢复模式。*
 
 #### 非权威还原与入站复制
 
@@ -2081,15 +2103,27 @@ Active Directory 的还原操作涉及两个层次：
 
 ![Directory Services Restore Mode](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663543.webp)
 
+图 18-11. 目录服务还原模式
+
 ![Backup or restore options](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663544.webp)
+
+图 18-12. 备份或还原选项
 
 ![Restore selection](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663545.webp)
 
+图 18-13. 还原选择
+
 ![Restore junction points](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663546.webp)
+
+图 18-14. 还原交接点
 
 ![Selecting a backup to restore from with Windows Server Backup](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663547.webp)
 
+图 18-15. 选择用于 Windows Server Backup 还原的备份
+
 ![System State Recovery location](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663548.webp)
+
+图 18-16. 系统状态恢复位置
 
 在恢复 AD DS 数据库之前，需要将域控制器启动到目录服务还原模式（Directory Services Restore Mode，DSRM）。DSRM 启动 Windows 时不启动 AD DS，使目录数据库处于离线状态，以便还原系统状态。登录时使用 DSRM 管理员账户及其密码，而不是依赖正在恢复的域身份验证服务。
 
@@ -2182,7 +2216,11 @@ C:\> ntdsutil "authoritative restore" "restore subtree OU=Sales,DC=corp,DC=examp
 
 ![Connecting to a mounted snapshot](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663549.webp)
 
+图 18-17. 连接到已挂载的快照
+
 ![Connecting to a mounted snapshot with ADUC](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663550.webp)
+
+图 18-18. 使用 ADUC 连接到已挂载的快照
 
 Active Directory 数据库快照（Snapshot）利用卷影复制服务（VSS）保存某个时间点的目录数据库视图。该功能自 Windows Server 2008 引入，快照的数据仍依赖底层卷影复制存储，而非独立的完整数据库副本。管理员可以挂载快照，并通过 LDAP 客户端读取其中的历史数据，与当前目录进行比较。
 
@@ -2252,11 +2290,11 @@ Microsoft 协议规范对这些状态和期限有明确区分，可参阅 [MS-AD
 
 ![Deleted object lifecycle (without Active Directory Recycle Bin)](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663551.webp)
 
-图 18-2. 未启用 Active Directory 回收站时已删除对象的生命周期
+图 18-19. 未启用 Active Directory 回收站时已删除对象的生命周期
 
 ![Deleted object lifecycle with Active Directory Recycle Bin enabled](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663552.webp)
 
-图 18-3. 启用 Active Directory 回收站后的已删除对象生命周期
+图 18-20. 启用 Active Directory 回收站后的已删除对象生命周期
 
 > **注意**：垃圾回收会定期检查达到保留期限的对象并将其清理。它不是对象删除时立即执行的操作。
 
@@ -2277,6 +2315,8 @@ PS C:\> Enable-ADOptionalFeature -Identity 'Recycle Bin Feature' -Scope ForestOr
 原有对象恢复层次示意图。
 
 ![Hierarchy for object recovery](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663553.webp)
+
+图 18-21. 对象恢复的层次结构
 
 使用 `Get-ADObject` 时，需要指定 `-IncludeDeletedObjects`，才能查询已删除对象。LDAP 客户端通常使用 Show Deleted 控制（OID `1.2.840.113556.1.4.417`）访问删除状态对象；查询 Recycled Object 则涉及 Show Recycled 控制（OID `1.2.840.113556.1.4.2064`）。这些控制改变搜索可见范围，不会绕过目录访问控制。下面先查找被删除的用户，再检查其对象标识和原父容器：
 
@@ -2369,6 +2409,8 @@ PS C:\> repadmin /replsummary
 
 ![Stopping dependent services](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663554.webp)
 
+图 18-22. 停止依赖服务
+
 Windows Server 支持在操作系统正常运行期间单独停止和启动 Active Directory 域服务（Active Directory Domain Services，AD DS），从而在无需重启服务器的情况下执行部分目录维护任务。这种能力称为可重启的目录服务（Restartable AD DS），自 Windows Server 2008 起提供。AD DS 由服务控制管理器（SCM）管理，服务名称为 `NTDS`，其目录服务组件运行在 LSASS 进程中。停止 NTDS 服务后，LSASS 进程及 Windows 本地安全子系统仍然运行。
 
 当 AD DS 服务停止时，这台服务器暂时不能作为正常的域控制器处理目录请求。Kerberos 密钥分发中心（KDC）、Netlogon 等依赖目录服务的组件也会受到影响；AD 集成 DNS 区域的可用性同样依赖目录服务状态。因此，在生产环境停止 AD DS 前，应确认其他 DC 能够提供所需的身份验证、目录查询及 DNS 服务，并评估本机承担的 FSMO 角色等职责。
@@ -2404,6 +2446,8 @@ C:\> net start ntds
 
 ![Available space in the database](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663555.webp)
 
+图 18-23. 数据库中的可用空间
+
 AD DS 的垃圾回收负责清理达到保留期限的删除状态对象；在线碎片整理负责整理数据库内部空间，使已释放的页面能够被后续目录操作重新使用。前者处理目录对象的生命周期，后者管理数据库内部存储空间。在线碎片整理不会缩小磁盘上的 `ntds.dit` 文件；即使数据库内部出现大量可用空间，文件系统看到的文件大小也可能保持不变。
 
 脱机碎片整理（Offline Defragmentation）则会创建一份新的、空间布局更紧凑的数据库文件，并重建索引。它可能缩小 `ntds.dit` 在磁盘上占用的空间，但需要停止 AD DS 或进入 DSRM，并准备足够的临时磁盘空间。
@@ -2434,7 +2478,11 @@ ESE 完整性检查与 AD DS 语义数据库分析分别验证存储结构和目
 
 ![Creating the scheduled task](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663556.webp)
 
+图 18-24. 创建计划任务
+
 ![DSRM Password Sync scheduled task](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663557.webp)
+
+图 18-25. DSRM 密码同步计划任务
 
 DSRM 管理员账户是域控制器进入目录服务还原模式时使用的本地维护账户。该账户独立于域管理员账户，凭据保存在本机 SAM 中。各 DC 分别维护自己的 DSRM 密码，AD DS 不复制这些密码；域用户密码的常规更改也不会自动更新 DSRM 密码。支持相应功能的现代环境还可以评估使用 Windows LAPS 管理 DSRM 密码，并确保灾难恢复时能够取得所需凭据。应将 DSRM 密码纳入特权凭据管理，限制知悉人员，并按组织的凭据轮换策略定期更改。
 
@@ -2486,7 +2534,7 @@ ntdsutil: quit
 
 ![域控制器操作系统、架构版本、域功能级别和林功能级别之间的关系](./image/diagrams/ad-upgrade-version-model.svg)
 
-*图 19-1. 四个概念具有不同的作用范围。升级 DC 操作系统、更新架构和提升功能级别是相关但不同的操作。*
+*补充示意图：四个概念具有不同的作用范围。升级 DC 操作系统、更新架构和提升功能级别是相关但不同的操作。*
 
 #### 域控制器操作系统版本
 
