@@ -28,7 +28,7 @@ Windows 自主访问检查对 NULL DACL 和空 DACL（Empty DACL）采用不同�
 
 在域 Kerberos 登录中，经验证的 PAC 提供用户和组等授权数据，但 PAC 本身不是访问令牌。Windows 会根据 PAC、账户信息和本机安全策略建立可用于访问检查的安全上下文；目录对象的访问检查再结合该安全上下文、请求的访问掩码，以及对象 DACL 中适用的 ACE 进行判断。PAC 的结构、签名与跨域处理参见《Active Directory》第 2 卷第 10 章。跨林访问还涉及信任边界上的 SID Filtering 和 Claims Transformation；这些机制决定哪些外部授权数据可以进入资源域的安全上下文，而目录对象 DACL 仍负责判断请求的访问权。AD FS 信赖方令牌的声明处理属于独立机制，参见第 5 卷第 21 章。
 
-本章以 AD DS 的目录对象访问控制为重点，介绍属性读取与写入、子对象创建、对象特定 GUID、验证写入和扩展权限。访问令牌的构造、SID 属性及 SRM 的通用访问检查机制参见《Windows Security Internals》第 2 卷第 4—7 章和第 3 卷第 12、14 章。
+本章以 AD DS 的目录对象访问控制为重点，介绍属性读取与写入、子对象创建、对象特定 GUID、验证写入和扩展权限。访问令牌的类型、组 SID 与安全属性、安全描述符及 SRM 访问检查，参见《Windows Security Internals》第 2 卷第 4—7 章；交互式登录创建令牌的路径与 Kerberos PAC 进入 Windows 安全上下文的过程，分别参见该书第 3 卷第 12 章和第 14 章“从 Kerberos 凭据到 Windows 安全上下文”。
 
 AD 支持对象特定 ACE（Object-specific ACE），因此可以将权限或审核条件限定到特定属性、属性集、子对象类型或者特定目录操作。本节先介绍 DACL 中常见的权限 ACE，后文再讨论审核机制。
 
