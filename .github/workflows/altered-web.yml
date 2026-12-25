@@ -37,7 +37,7 @@ jobs:
           docker run -d \
             --name altered-web \
             --memory 1g \
-            -e ALTERED_RESET_PIN=7409 \
+            -e ALTERED_RESET_PIN=0042 \
             -p 8080:80 \
             altered-web:ci
 
@@ -64,7 +64,7 @@ jobs:
 
       - name: Full Web attack-path verification
         env:
-          ALTERED_TEST_PIN: "7409"
+          ALTERED_TEST_PIN: "0042"
         run: python3 labs/altered/tests/web-e2e.py
 
       - name: Container logs and cleanup

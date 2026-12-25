@@ -41,9 +41,9 @@ RUN set -eux; \
     apt-get install -y --no-install-recommends ./*.deb; \
     apt-mark hold libmysqlclient21 mysql-client-core-8.0 mysql-client-8.0 \
       mysql-server-core-8.0 mysql-server-8.0; \
-    test "$(dpkg-query -W -f='%{Version}' mysql-server-8.0)" = "$MYSQL_VERSION"; \
-    test "$(dpkg-query -W -f='%{Version}' mysql-server-core-8.0)" = "$MYSQL_VERSION"; \
-    test "$(dpkg-query -W -f='%{Version}' mysql-client-8.0)" = "$MYSQL_VERSION"; \
+    test "$(dpkg-query -W -f='${Version}' mysql-server-8.0)" = "$MYSQL_VERSION"; \
+    test "$(dpkg-query -W -f='${Version}' mysql-server-core-8.0)" = "$MYSQL_VERSION"; \
+    test "$(dpkg-query -W -f='${Version}' mysql-client-8.0)" = "$MYSQL_VERSION"; \
     mysql --version | grep -q '8.0.28'; \
     mysqld --version | grep -q '8.0.28'; \
     rm -f /usr/sbin/policy-rc.d; \
