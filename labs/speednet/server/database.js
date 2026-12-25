@@ -16,6 +16,11 @@ const SCHEMA = [
   "  last_name TEXT NOT NULL DEFAULT '',",
   "  address TEXT NOT NULL DEFAULT '',",
   "  phone_number TEXT NOT NULL DEFAULT '',",
+  "  username TEXT NOT NULL DEFAULT '',",
+  "  plan TEXT NOT NULL DEFAULT 'BASIC',",
+  "  plan_status TEXT NOT NULL DEFAULT 'ACTIVE',",
+  "  next_billing_date TEXT NOT NULL DEFAULT '',",
+  "  trial_end_date TEXT NOT NULL DEFAULT '',",
   "  two_factor_auth_enabled INTEGER NOT NULL DEFAULT 0 CHECK (two_factor_auth_enabled IN (0, 1)),",
   "  role TEXT NOT NULL DEFAULT 'customer' CHECK (role IN ('customer', 'admin')),",
   "  created_at TEXT NOT NULL",
@@ -76,6 +81,13 @@ function readFlag(options) {
   return flag;
 }
 
+function ensureUserColumn(db, name, definition) {
+  const columns = db.prepare('PRAGMA table_info(users)').all();
+  if (!columns.some((column) => column.name === name)) {
+    db.exec('ALTER TABLE users ADD COLUMN ' + name + ' ' + definition);
+  }
+}
+
 function seedAdmin(db) {
   const existing = db.prepare('SELECT id FROM users WHERE id = 1').get();
   if (existing) return;
@@ -83,8 +95,8 @@ function seedAdmin(db) {
   const randomPassword = randomBytes(32).toString('hex');
   const passwordHash = bcrypt.hashSync(randomPassword, 12);
   db.prepare(
-    'INSERT INTO users (id, email, password_hash, first_name, last_name, address, phone_number, two_factor_auth_enabled, role, created_at) ' +
-    'VALUES (1, ?, ?, ?, ?, ?, ?, 1, ?, ?)'
+    'INSERT INTO users (id, email, password_hash, first_name, last_name, address, phone_number, username, plan, plan_status, next_billing_date, trial_end_date, two_factor_auth_enabled, role, created_at) ' +
+    'VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)'
   ).run(
     'admin@speednet.htb',
     passwordHash,
@@ -92,6 +104,11 @@ function seedAdmin(db) {
     'Robin',
     'West Land 123',
     '08718881012211',
+    'admin',
+    'BUSINESS',
+    'ACTIVE',
+    '2025-02-28',
+    '',
     'admin',
     new Date().toISOString()
   );
@@ -143,7 +160,7 @@ export function addMail(db, message) {
     'INSERT INTO mail_messages (to_email, from_email, subject, body, created_at) VALUES (?, ?, ?, ?, ?)'
   ).run(
     String(message.to).toLowerCase(),
-    message.from || 'no-reply@speednet.htb',
+    message.from || 'noreply@speednet.htb',
     message.subject,
     message.body,
     new Date().toISOString()
@@ -159,6 +176,11 @@ export function getPublicUser(row) {
     lastName: row.last_name || '',
     address: row.address || '',
     phoneNumber: row.phone_number || '',
+    username: row.username || '',
+    plan: row.plan || 'BASIC',
+    planStatus: row.plan_status || 'ACTIVE',
+    nextBillingDate: row.next_billing_date || '',
+    trialEndDate: row.trial_end_date || '',
     twoFactorAuthEnabled: Boolean(row.two_factor_auth_enabled)
   };
 }
@@ -173,6 +195,11 @@ export function openDatabase(options = {}) {
   db.pragma('synchronous = NORMAL');
   db.pragma('busy_timeout = 5000');
   db.exec(SCHEMA);
+  ensureUserColumn(db, 'username', "TEXT NOT NULL DEFAULT ''");
+  ensureUserColumn(db, 'plan', "TEXT NOT NULL DEFAULT 'BASIC'");
+  ensureUserColumn(db, 'plan_status', "TEXT NOT NULL DEFAULT 'ACTIVE'");
+  ensureUserColumn(db, 'next_billing_date', "TEXT NOT NULL DEFAULT ''");
+  ensureUserColumn(db, 'trial_end_date', "TEXT NOT NULL DEFAULT ''");
 
   const flag = readFlag(options);
   seedAdmin(db);

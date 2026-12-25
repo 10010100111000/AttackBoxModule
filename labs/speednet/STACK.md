@@ -8,6 +8,7 @@
 
 Public evidence confirms:
 - The browser frontend is a Vite-built JavaScript bundle.
+- The original HTTP response exposes `Server: nginx/1.28.0` and `X-Powered-By: Express`.
 - The application exposes a GraphQL endpoint at /graphql.
 - GraphQL introspection is enabled.
 - The server accepts JSON-array HTTP batching.
@@ -17,7 +18,7 @@ Public evidence confirms:
 
 Public evidence does not identify:
 - The original frontend framework (React, Vue, Svelte, or vanilla).
-- The original backend language/runtime.
+- The original Node.js runtime version and Express package version.
 - The original GraphQL server implementation.
 - The original SQL/NoSQL database.
 - Exact original package versions.
@@ -26,10 +27,13 @@ The latest detailed independent write-up explicitly says no downloadable source 
 
 ## 2. Pinned reconstruction base
 
+The original response headers confirm Nginx 1.28.0 and Express. Nginx 1.28.0 is therefore reproduced exactly. Express 5.3.0, Node 26.15.1 and the GraphQL/database packages below are reconstruction pins; the original exact versions are not publicly identified.
+
 | Layer | Pin | Why this is selected |
 |---|---|---|
 | Container/runtime | node:26.15.1-bookworm-slim | Current Node 26 LTS line; Debian slim matches the project's small Debian-based target preference. |
-| HTTP server | express@5.3.0 | One process can serve /graphql, the Vite static build, /emails/, and health checks. |
+| Public HTTP reverse proxy | nginx:1.28.0-bookworm | Original response identifies Nginx 1.28.0; use the matching official image as the runtime base rather than assuming an archived APT version is available. |
+| Application HTTP server | express@5.3.0 | Express family is confirmed by the original X-Powered-By header; the exact package version is a reconstruction pin. |
 | GraphQL server | @apollo/server@6.0.1 | Maintained Apollo Server line; schema-first SDL and resolvers match the recovered GraphQL contract. |
 | Express integration | @as-integrations/express5@2.0.0 | Apollo-maintained Express 5 integration for Apollo Server 6. |
 | GraphQL implementation | graphql@17.1.0 | Required GraphQL.js line for Apollo Server 6. |
@@ -51,11 +55,11 @@ Use Vite with vanilla TypeScript and browser-native DOM/history APIs for the ini
 
 ### Process and container shape
 
-- One Debian slim Node container.
-- One Express process.
-- Express serves the built Vite assets, GraphQL endpoint, /emails/ mailbox UI and health endpoint.
-- SQLite database stored under the container's writable data directory.
-- No Nginx process: the public evidence does not require it, and Express can serve all observed HTTP surfaces.
+- One Nginx 1.28.0 Bookworm container with the Node 26 executable copied from the build stage.
+- Nginx listens on port 80 and proxies to Express on loopback port 8080.
+- Express is run as the unprivileged speednet user; Nginx workers use the image's standard non-root nginx account.
+- Express serves Vite assets, /graphql, /emails/ mailbox UI and health checks; the original X-Powered-By header is retained.
+- SQLite database is stored under /data. No separate application container is needed.
 - Mail is generated and stored as actual message records; /emails/ displays only the fixed test mailbox. Do not claim the original used MailHog/Mailpit unless new evidence identifies it.
 - A request-level limiter allows 8 HTTP requests per 7-second window. This reproduces the observed HTTP-counting behavior; the exact original threshold is not conclusively established. GraphQL operations inside one HTTP body are not counted individually.
 
@@ -76,6 +80,8 @@ Apollo Server 6 preserves the required behavior with explicit batching configura
 
 ## 5. Evidence references
 
+- HTTP response and introspection screenshots: https://github.com/varandaa/WriteUps-By-varanda/tree/main/HTB/Challs/Web/Speednet
+- Official Nginx 1.28.0 Bookworm image: https://hub.docker.com/_/nginx
 - 2026 detailed SpeedNet analysis: https://ilias1988.me/writeups/hackthebox/challenges/web/speednet/
 - 2025 Hack The System SpeedNet write-up: https://dudenation.github.io/posts/hack-the-system-bug-bounty-ctf/
 - Apollo Server 6 migration and GraphQL.js v17 requirement: https://www.apollographql.com/docs/apollo-server/migration

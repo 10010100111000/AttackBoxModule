@@ -62,11 +62,15 @@ test('customer registration, profile, billing and usage use persistent business 
 
   const profile = await graph(
     baseUrl,
-    'query Profile($userId: Int!) { userProfile(userId: $userId) { id email firstName lastName address phoneNumber twoFactorAuthEnabled } }',
+    'query Profile($userId: Int!) { userProfile(userId: $userId) { id email firstName lastName address phoneNumber username dataUsage nextBillingDate plan planStatus trialEndDate twoFactorAuthEnabled } }',
     { userId: 2 },
     session.token
   );
   assert.equal(profile.userProfile.firstName, 'Casey');
+  assert.equal(profile.userProfile.username, 'customer');
+  assert.equal(profile.userProfile.plan, 'BASIC');
+  assert.equal(profile.userProfile.planStatus, 'TRIAL');
+  assert.equal(profile.userProfile.dataUsage, 42.8);
 
   const updated = await graph(
     baseUrl,

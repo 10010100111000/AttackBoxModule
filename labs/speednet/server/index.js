@@ -2,7 +2,7 @@ import { createApp } from './app.js';
 
 const port = Number(process.env.SPEEDNET_PORT || 8080);
 const runtime = await createApp();
-const server = runtime.app.listen(port, '0.0.0.0', () => {
+const server = runtime.app.listen(port, '127.0.0.1', () => {
   process.stdout.write('SpeedNet listening on port ' + port + '\n');
 });
 

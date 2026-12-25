@@ -1,7 +1,7 @@
 # SpeedNet source lock
 
 **Source:** HTB SpeedNet (Web)
-**Reconstruction status:** public behavior researched; stack pinned; implementation pending
+**Reconstruction status:** reconstructed frontend/backend present; observed HTTP and GraphQL contract corrections staged; runtime acceptance pending
 **Branch:** lab/htb-speednet
 
 ## Source availability
@@ -27,6 +27,8 @@ Primary reconstruction references:
   - Full GraphQL operation inventory, argument signatures, reset flow, email format, and JSON-array batching behavior.
 - https://github.com/Ciyah/CTFChall-Writeups/tree/main/HTB%20Challenges/SpeedNet
   - challInfo.md and solve.py; confirms the user-to-admin profile lookup, developer reset mutation, four-digit OTP and invoice-history flag location.
+- https://github.com/varandaa/WriteUps-By-varanda/tree/main/HTB/Challs/Web/Speednet
+  - Original Nginx 1.28.0 and Express response headers, login's nullable response and UNAUTHENTICATED code, InQL User field inventory and Plan/PlanStatus enum values.
 - https://github.com/TeTo-O/teto-o.github.io/blob/main/src/content/blog/SpeedNet-writeup.mdx
   - ProfileInput shape and an alternate account recovery narrative. Its claimed 2FA-disable path is not corroborated by the latest detailed solve.
 - https://github.com/Mgh-Zakariae/Mgh-Zakariae.github.io/blob/main/posts/SpeedNet.md
@@ -88,7 +90,7 @@ Exact return types and every field on invoice/usage objects are not fully captur
 
 ### Not confirmed
 - No public evidence identifies React, Vue, Svelte or another frontend framework.
-- No public evidence identifies Node.js, Python, Java or another backend runtime.
+- Express is confirmed by the response header; the original Node.js runtime and Express package versions are unknown.
 - No public evidence identifies Apollo Server, GraphQL Yoga, Graphene or another GraphQL implementation.
 - No public evidence identifies the original database engine or its version.
 - No exact original Vite or package versions were recovered.
@@ -108,10 +110,10 @@ Do not write "the original uses Node/Apollo/Express/React/SQLite". The exact pin
 
 The first reconstruction implementation is now present on `lab/htb-speednet`:
 - `server/database.js`: SQLite schema, admin ID 1 seed, invoice/usage seed, reset-token/2FA/mail tables.
-- `server/schema.js`: GraphQL operations, profile BOLA, developer reset mutation, password reset, four-digit OTP and invoice/usage resolvers.
+- `server/schema.js`: GraphQL operations, original User fields and Plan/PlanStatus enums, nullable login with UNAUTHENTICATED code, profile BOLA, developer reset mutation, password reset, four-digit OTP and invoice/usage resolvers.
 - `server/app.js`: Express 5, Apollo Server 6, introspection, JSON-array batching, raw JWT Authorization context, request-level limiter, test mailbox and authenticated invoice CSV route.
 - `src/client/`: Vite + vanilla TypeScript portal and GraphQL client.
-- `Dockerfile`: one unprivileged Node container and one application process with SQLite persistence.
+- `Dockerfile`: one Nginx 1.28.0 container plus an unprivileged Express application process; SQLite persistence.
 - `flags/releases/0.1.0.json`: versioned Web Flag seeded into the administrator invoice-number field.
 
 ## Preliminary G3.5 evidence map
@@ -119,19 +121,19 @@ The first reconstruction implementation is now present on `lab/htb-speednet`:
 | Area | Original evidence | Current implementation | Preliminary result |
 |---|---|---|---|
 | Identity | HTB SpeedNet, Web, Easy, retired; creator handle lordrukie; public trace metadata gives 2025-07-18 release | New independent lab slug speednet | Identity consistent; no original source repository |
-| Entry/services | Browser portal, POST /graphql, helper /emails/ with test@email.htb | Express serves SPA, /graphql and /emails/ mailbox data | Core surfaces represented; original mail-catcher product unknown |
+| Entry/services | Nginx 1.28.0 header, Express header, browser portal, POST /graphql, helper /emails/ with test@email.htb | Nginx 1.28.0 proxies to Express; /graphql and /emails/ mailbox data | HTTP front/back servers match observed headers; original mail-catcher product unknown |
 | Frontend | Vite-built bundle; public login/profile/Billing screenshots; Profile/Billing/Usage workflows | Vite + vanilla TypeScript reproduces those pages | Vite consistent; original UI framework/CSS package unknown |
 | Normal business | register/login/forgotPassword, profile update, invoices/Billing and Usage in independent writeups | Real registration, login, profile, billing, usage and reset records in SQLite | Business paths implemented; full original field-level schema not recovered |
-| Identity/data | Admin ID 1, admin@speednet.htb, Arnold Robin, West Land 123, 08718881012211, 2FA enabled; normal account observed as ID 2 | Seeded admin ID 1; first customer ID 2; separate customer/admin invoices | Public records represented; original DB and role model unknown |
+| Identity/data | Admin ID 1, admin@speednet.htb, Arnold Robin, West Land 123, 08718881012211, 2FA enabled; normal account observed as ID 2; User fields include username, dataUsage, nextBillingDate, plan, planStatus, trialEndDate | Seeded admin ID 1; first customer ID 2; profile enum fields and dataUsage resolver represented | Observed field names and enum values represented; scalar types and sample values remain reconstruction choices |
 | Vulnerabilities | userProfile BOLA; unauthenticated devForgotPassword token disclosure; resetPassword; four-digit OTP, five-minute expiry, wrong OTP does not consume token; GraphQL batching | Corresponding resolvers and session state implemented; 8 HTTP requests / 7 seconds limiter | Mechanisms represented; exact original rate-limit threshold not established |
 | Flag | Public Billing screenshot shows Flag in invoice-number column | Versioned Flag seeded as admin invoice_number | Placement matches public evidence |
-| Original backend | No public source, package manifest, response fingerprint or database evidence found | Node 26 / Express 5 / Apollo 6 / GraphQL 17 / SQLite | Reconstruction choice, not original technology |
+| Original backend | Response headers confirm Nginx 1.28.0 and Express; no source, package manifest or database fingerprint found | Nginx 1.28.0 / Node 26 / Express 5 / Apollo 6 / GraphQL 17 / SQLite | Nginx exact and Express family match evidence; Node/Express versions, GraphQL library and database remain reconstruction choices |
 
 ## G3.5 blockers and explicit differences
 
 G3.5 is **not PASS**. The following original facts remain unconfirmed:
-1. Original backend language/runtime, GraphQL implementation and exact dependency versions.
-2. Original database engine and schema.
+1. Original Node.js runtime version, Express package version, GraphQL implementation and exact dependency versions.
+2. Original database engine and complete schema (the public InQL screenshot now supplies part of User and the two enum definitions).
 3. Full original register argument list, exact Invoice and UsageStats field types, and resendOTP argument signature.
 4. Exact implementation and service boundary of the separate /emails/ mail-catcher.
 5. Exact original HTTP rate-limit threshold and maximum accepted batch size.

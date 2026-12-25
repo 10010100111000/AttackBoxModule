@@ -85,7 +85,16 @@ export async function createApp(options = {}) {
   });
   const secret = loadJwtSecret(options);
   const app = express();
-  app.disable('x-powered-by');
+  app.set('trust proxy', 'loopback');
+  app.use((req, res, next) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    if (req.method === 'OPTIONS') {
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      return res.status(204).end();
+    }
+    next();
+  });
   app.use(express.json({ limit: '2mb' }));
 
   const apollo = new ApolloServer({

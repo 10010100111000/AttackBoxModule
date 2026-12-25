@@ -34,13 +34,21 @@ for path in (LAB / "src/client").rglob("*"):
 
 dockerfile = (LAB / "Dockerfile").read_text(encoding="utf-8")
 assert "node:26.15.1-bookworm-slim" in dockerfile
+assert "FROM nginx:1.28.0-bookworm AS runtime" in dockerfile
 assert "flags/web.txt" in dockerfile
 app_source = (LAB / "server/app.js").read_text(encoding="utf-8")
 schema_source = (LAB / "server/schema.js").read_text(encoding="utf-8")
 database_source = (LAB / "server/database.js").read_text(encoding="utf-8")
 assert "allowBatchedHttpRequests: true" in app_source
 assert "userProfile(userId: Int!)" in schema_source
+assert "dataUsage: Float!" in schema_source
+assert "enum Plan { BASIC PREMIUM BUSINESS }" in schema_source
 assert "devForgotPassword(email: String!)" in schema_source
+assert "login(email: String!, password: String!): AuthPayload'" in schema_source
+assert "verifyTwoFactor(token: String!, otp: String!): AuthPayload'" in schema_source
+assert "UNAUTHENTICATED" in schema_source
+assert "X-Powered-By" not in app_source
+assert "app.disable('x-powered-by')" not in app_source
 assert "two_factor_sessions" in database_source
 assert "invoice_number" in database_source
 print("SpeedNet release manifest, seed and dependency pins are consistent.")

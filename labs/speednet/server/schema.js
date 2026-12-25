@@ -5,6 +5,8 @@ import { createHash, randomInt, randomUUID, timingSafeEqual } from 'node:crypto'
 import { addMail, getPublicUser, seedCustomerBusinessData } from './database.js';
 
 const typeDefs = parse([
+  'enum Plan { BASIC PREMIUM BUSINESS }',
+  'enum PlanStatus { TRIAL ACTIVE INACTIVE }',
   'type User {',
   '  id: Int!',
   '  email: String!',
@@ -12,6 +14,12 @@ const typeDefs = parse([
   '  lastName: String!',
   '  address: String!',
   '  phoneNumber: String!',
+  '  username: String!',
+  '  dataUsage: Float!',
+  '  nextBillingDate: String',
+  '  plan: Plan!',
+  '  planStatus: PlanStatus!',
+  '  trialEndDate: String',
   '  twoFactorAuthEnabled: Boolean!',
   '}',
   'type AuthPayload { token: String!, user: User! }',
@@ -32,18 +40,20 @@ const typeDefs = parse([
   '}',
   'type Mutation {',
   '  register(email: String!, password: String!, firstName: String, lastName: String): AuthPayload!',
-  '  login(email: String!, password: String!): AuthPayload!',
+  '  login(email: String!, password: String!): AuthPayload',
   '  updateProfile(input: ProfileInput!): User!',
   '  forgotPassword(email: String!): String!',
   '  devForgotPassword(email: String!): String!',
   '  resetPassword(token: String!, newPassword: String!): String!',
-  '  verifyTwoFactor(token: String!, otp: String!): AuthPayload!',
+  '  verifyTwoFactor(token: String!, otp: String!): AuthPayload',
   '  resendOTP: String!',
   '}'
 ].join('\n'));
 
 function requireUser(context) {
-  if (!context.user) throw new GraphQLError('Authentication required');
+  if (!context.user) {
+    throw new GraphQLError('Authentication required', { extensions: { code: 'UNAUTHENTICATED' } });
+  }
   return context.user;
 }
 
@@ -70,7 +80,7 @@ function createOtpSession(db, user) {
   addMail(db, {
     to: user.email,
     subject: 'Your SpeedNet ISP authentication code',
-    body: 'Your SpeedNet ISP authentication code is: ' + otp + '\nThis code will expire in 5 minutes.'
+    body: 'Your SpeedNet ISP authentication code is: ' + otp + '\nThis code will expire in 5 minutes. If you did not request this code, please change your password immediately.'
   });
   return { token, otp };
 }
@@ -115,6 +125,14 @@ function findInvoices(db, userId) {
 }
 
 const resolvers = {
+  User: {
+    dataUsage: (user, _args, context) => {
+      const row = context.db.prepare(
+        'SELECT data_used FROM usage_records WHERE user_id = ?'
+      ).get(Number(user.id));
+      return row ? Number(row.data_used) : 0;
+    }
+  },
   Query: {
     userProfile: (_parent, args, context) => {
       requireUser(context);
@@ -160,9 +178,23 @@ const resolvers = {
       let result;
       try {
         result = context.db.prepare(
-          'INSERT INTO users (email, password_hash, first_name, last_name, address, phone_number, two_factor_auth_enabled, role, created_at) ' +
-          'VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?)'
-        ).run(email, passwordHash, firstName, lastName, '', '', 'customer', new Date().toISOString());
+          'INSERT INTO users (email, password_hash, first_name, last_name, address, phone_number, username, plan, plan_status, next_billing_date, trial_end_date, two_factor_auth_enabled, role, created_at) ' +
+          'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)'
+        ).run(
+          email,
+          passwordHash,
+          firstName,
+          lastName,
+          '',
+          '',
+          email.split('@')[0],
+          'BASIC',
+          'TRIAL',
+          '2025-02-28',
+          '2025-02-28',
+          'customer',
+          new Date().toISOString()
+        );
       } catch (error) {
         if (String(error.message).includes('UNIQUE')) throw new GraphQLError('An account with this email already exists');
         throw error;
@@ -177,11 +209,11 @@ const resolvers = {
       const password = String(args.password || '');
       const user = context.db.prepare('SELECT * FROM users WHERE email = ? COLLATE NOCASE').get(email);
       if (!user || !(await bcrypt.compare(password, user.password_hash))) {
-        throw new GraphQLError('Invalid credentials');
+        throw new GraphQLError('Invalid credentials', { extensions: { code: 'UNAUTHENTICATED' } });
       }
       if (user.two_factor_auth_enabled) {
         const pending = createOtpSession(context.db, user);
-        throw new GraphQLError('2FA_REQUIRED:' + pending.token);
+        throw new GraphQLError('2FA_REQUIRED:' + pending.token, { extensions: { code: 'UNAUTHENTICATED' } });
       }
       return authPayload(user, context.secret);
     },

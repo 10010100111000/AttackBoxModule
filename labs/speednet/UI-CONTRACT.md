@@ -26,11 +26,12 @@
 ## Confirmed by public evidence
 
 - /graphql endpoint and enabled introspection.
+- Original response headers: `Server: nginx/1.28.0`, `X-Powered-By: Express`, `Access-Control-Allow-Origin: *`.
 - Queries: userProfile, currentInvoice, invoiceHistory, dataUsageStats.
 - Mutations: register, login, updateProfile, forgotPassword, devForgotPassword, resetPassword, verifyTwoFactor, resendOTP.
-- userProfile(userId: Int!) exposes id, email, firstName, lastName, address, phoneNumber and twoFactorAuthEnabled to an authenticated caller without object-level authorization.
+- userProfile(userId: Int!) exposes id, address, dataUsage, email, firstName, lastName, nextBillingDate, phoneNumber, plan, planStatus, trialEndDate, twoFactorAuthEnabled and username to an authenticated caller without object-level authorization. Public introspection shows Plan values BASIC/PREMIUM/BUSINESS and PlanStatus values TRIAL/ACTIVE/INACTIVE.
 - updateProfile accepts ProfileInput with firstName, lastName, address, phoneNumber and twoFactorAuthEnabled.
-- Login can return a 2FA_REQUIRED:<token> error; verifyTwoFactor accepts token and four-digit OTP.
+- Login can return data.login=null with a 2FA_REQUIRED:<token> GraphQL error and extensions.code UNAUTHENTICATED; verifyTwoFactor accepts token and four-digit OTP.
 - OTP expires in five minutes; incorrect attempts do not invalidate the pending token in the observed behavior.
 - The raw JWT is sent in the Authorization header without a Bearer prefix.
 - The public Billing screenshot places the Flag value in the invoice-number column.
@@ -42,7 +43,7 @@
 - Invoice returns id, invoiceNumber, date, amount and status. The id is used by our real CSV download route.
 - UsageStats returns period, dataUsed, dataLimit and percentage.
 - /emails/api/messages is a local mailbox data route; it only returns messages addressed to test@email.htb.
-- SQLite, Apollo Server 6, Express 5, bcryptjs, jsonwebtoken and the selected exact package versions are reconstruction choices because the original backend source and package manifest were not found.
+- Node 26.15.1, Express 5.3.0, Apollo Server 6, GraphQL 17, SQLite, bcryptjs, jsonwebtoken and the selected exact package versions are reconstruction choices. Nginx 1.28.0 and the Express family are supported by original response headers.
 - The HTTP limiter uses 8 requests per 7 seconds as a reconstruction of the observed request-based limit; public sources do not establish that exact threshold as the original configured value.
 
 ## Files

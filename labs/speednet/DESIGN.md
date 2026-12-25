@@ -34,11 +34,13 @@ Apollo Server must be configured with introspection enabled and allowBatchedHttp
 
 ## Runtime architecture
 
-One Debian-based Docker target and one Node.js process:
-- Express serves the built Vite SPA and mounts Apollo Server at /graphql.
+One Debian-based Docker target with Nginx 1.28.0 and one Node.js application process:
+- Nginx 1.28.0 listens on port 80 and reverse-proxies to Express on loopback port 8080.
+- Express serves the built Vite SPA and mounts Apollo Server at /graphql; its X-Powered-By header is retained.
 - Express exposes /emails/ mailbox data at /emails/api/messages and a /healthz endpoint.
 - SQLite persists users, invoices, usage, password-reset tokens, pending 2FA sessions and captured email messages.
 - The GraphQL HTTP limiter counts HTTP requests (8 per 7-second window); it does not count individual operations inside GraphQL aliases or JSON-array batches.
+- Nginx forwards Host, client IP and scheme headers; Express trusts only the loopback proxy.
 - The administrator is seeded as user ID 1 with the public profile details and 2FA enabled. The first registered customer becomes user ID 2.
 
 Do not add Nginx, a second application process, MailHog or Mailpit without new evidence or a concrete requirement. The original public evidence only requires one HTTP application surface and a separate /emails/ page; it does not identify the web server or mail-capture product.
