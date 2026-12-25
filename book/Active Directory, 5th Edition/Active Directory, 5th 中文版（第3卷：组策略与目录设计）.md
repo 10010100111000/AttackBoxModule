@@ -158,7 +158,7 @@ SYSVOL 从 FRS 迁移到 DFSR 是一个有明确状态的域级迁移过程。Mi
 
 #### 组策略对象与 Active Directory
 
-GPO 最初是在 Active Directory 中创建的独立对象。创建后，可以将它链接到三种位置：站点、域或组织单位（Organizational Unit，OU）。链接到域或 OU 的 GPO 存储在相关域中；默认情况下，链接到站点的 GPO 则存储在林根域中，管理员也可以根据需要更改这一位置。
+GPO 是存储在某个域中的独立对象，由 Active Directory 中的 Group Policy Container（GPC）和该域 SYSVOL 中的 Group Policy Template（GPT）共同组成。GPO 创建后，可以链接到站点、域或组织单位（Organizational Unit，OU）。链接本身记录在相应站点、域或 OU 的目录对象上；它不会把 GPO 内容复制到该容器中。GPO 的存储域与链接位置是两个不同概念：通常在某域中创建的 GPO 存储于该域，但也可以将它链接到林中其他受信任域的站点、域或 OU。站点对象并不要求 GPO 必须存储在林根域；创建或链接时应确认 GPO 的实际所属域，以及客户端能否访问该域的域控制器和 SYSVOL。参见 [Microsoft：Group Policy Management Console](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-management-console) 和 [New-GPLink](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/new-gplink)。
 
 > **警告**：不能将 GPO 直接链接到普通容器（Container）。不过，存储在容器中的用户和计算机，仍会应用链接到其所属域或站点的策略。
 
