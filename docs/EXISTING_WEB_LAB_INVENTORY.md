@@ -156,7 +156,7 @@
 
 ## 下一步
 
-**当前分支 catalog 共 96 台 Lab，94 台已有对应范围的 E2E 通过证据，2 台待完成（Quackerjack、Saturn）。Saturn 的公开源码、原始页面素材和依赖已锁定；容器构建与 Healthcheck 已通过，正常业务 Chromium 验收正在修正默认 HTTP 端口测试夹具，完整 SSRF E2E 仍受 G3.5 门禁约束。
+**当前分支 catalog 共 96 台 Lab，95 台已有对应范围的 E2E 通过证据，1 台待完成（Quackerjack）。Saturn 已通过 G3.5 和独立外部玩家 Web SSRF 完整链验收，保留单一 Web Flag，不扩展 Linux User/Root；GHCR 镜像尚未发布。Quackerjack 继续按其独立构建与服务 smoke 计划推进。**
 
 ## Race 发布门槛
 
