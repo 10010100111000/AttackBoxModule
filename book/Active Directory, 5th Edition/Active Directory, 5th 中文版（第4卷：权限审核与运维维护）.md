@@ -2182,7 +2182,7 @@ Active Directory Recycle Bin（Active Directory 回收站）用于恢复意外�
 
 #### 已删除对象的生命周期
 
-删除 Active Directory 对象，并不意味着目录服务会立即从数据库中物理移除它。删除状态需要先复制到其他域控制器；如果某台 DC 长时间离线，保留删除记录也能避免它重新上线后把已经删除的对象当成有效对象。因此，AD 会在一段时间内保留已删除对象，再由垃圾回收（Garbage Collection）最终清理。
+删除 Active Directory 对象，并不意味着目录服务会立即从数据库中物理移除它。删除状态需要先复制到其他域控制器；保留删除记录使暂时离线的 DC 能在重新连接后通过复制获知删除操作。如果 DC 离线超过删除记录的有效保留期限，则可能出现滞留对象（Lingering Object）；此时不能依赖普通复制自动消除所有不一致。因此，AD 会在一段时间内保留已删除对象，再由垃圾回收（Garbage Collection）最终清理。
 
 这里最容易混淆的是：**Tombstone、Deleted Object 和 Recycled Object 不是同一个状态。** 对象进入哪条删除生命周期路径，取决于林是否启用了 Active Directory Recycle Bin。对于普通可删除对象，删除操作通常会将其移动到所属命名上下文的 Deleted Objects 容器，并修改其 RDN，使其包含删除标记和对象 GUID。`lastKnownParent` 记录原父容器，供恢复时使用。
 
@@ -2209,7 +2209,7 @@ Active Directory Recycle Bin（Active Directory 回收站）用于恢复意外�
 - `msDS-DeletedObjectLifetime`：控制 Deleted Object 阶段持续多久。如果该属性没有显式设置，其默认值使用计算后的 `tombstoneLifetime`。
 - `tombstoneLifetime`：未启用回收站时，控制 Tombstone 的保留时间；启用回收站时，控制 Recycled Object 的保留时间。
 
-因此，启用回收站后，删除对象的完整保留过程通常包含两个阶段：先经过 Deleted Object Lifetime，再经过 Tombstone Lifetime。不要把这两个阶段合并成一个期限，也不要把 Recycled Object 误称为 Tombstone。
+因此，启用回收站后，删除对象的完整保留过程通常包含两个阶段：先经过 Deleted Object Lifetime，再经过 Tombstone Lifetime。在 LDAP 属性层面，Tombstone 和 Deleted Object 均具有 `isDeleted=TRUE`，而 Recycled Object 同时具有 `isDeleted=TRUE` 和 `isRecycled=TRUE`。因此，仅检查 `isDeleted` 不能确定对象是否仍可通过回收站恢复。
 
 Microsoft 协议规范对这些状态和期限有明确区分，可参阅 [MS-ADTS：Tombstone Lifetime and Deleted-Object Lifetime](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/1887de08-2a9e-4694-95e2-898cde411180)、[MS-ADTS：Delete Operation](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/6c21dd2f-40cd-4963-90a2-a7f657f319a4) 和 [MS-ADTS：Deleted Objects Container](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/cf613581-7be9-4195-b8fd-f78f65bad6bc)。
 
@@ -2255,7 +2255,7 @@ PS C:\> Restore-ADObject -Identity $deleted.ObjectGUID
 
 恢复 OU 及其子对象时，需要先恢复父 OU，再恢复其中的用户、组、计算机和其他子对象。原因是子对象的 DN 依赖父容器；父对象尚未恢复时，子对象无法回到原来的目录路径。
 
-回收站的主要价值，是在 Deleted Object 阶段保留对象属性及链接关系。恢复的是原目录对象，而不是创建同名的新对象；其 objectGUID 以及安全主体的 objectSid 得以保留。恢复后仍应检查对象的组成员关系、关键属性、委派权限和应用程序引用，确认恢复结果符合预期。恢复目录对象不会自动恢复外部应用程序中已删除的数据，也不会撤销删除之后发生的其他目录变更。
+回收站的主要价值，是在 Deleted Object 阶段保留对象属性及链接关系。恢复的是原目录对象，而不是创建同名的新对象；其 objectGUID 以及安全主体的 objectSid 得以保留。恢复后仍应检查对象的组成员关系、关键属性、委派权限和应用程序引用，确认恢复结果符合预期。组成员关系的检查应以组对象的正向链接 `member` 为依据，并结合系统维护的反向链接 `memberOf` 及账户的 `primaryGroupID`；`memberOf` 本身不包含主组关系。跨域成员关系还应在相关域的 DC 上确认复制结果。恢复目录对象不会自动恢复外部应用程序中已删除的数据，也不会撤销删除之后发生的其他目录变更。
 
 参考：[Microsoft Learn：Enable and use Active Directory Recycle Bin](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/adac/active-directory-recycle-bin?tabs=powershell)。
 
