@@ -2184,7 +2184,7 @@ Active Directory Recycle Bin（Active Directory 回收站）用于恢复意外�
 
 删除 Active Directory 对象，并不意味着目录服务会立即从数据库中物理移除它。删除状态需要先复制到其他域控制器；如果某台 DC 长时间离线，保留删除记录也能避免它重新上线后把已经删除的对象当成有效对象。因此，AD 会在一段时间内保留已删除对象，再由垃圾回收（Garbage Collection）最终清理。
 
-这里最容易混淆的是：**Tombstone、Deleted Object 和 Recycled Object 不是同一个状态。** 它们取决于林是否启用了 Active Directory Recycle Bin。
+这里最容易混淆的是：**Tombstone、Deleted Object 和 Recycled Object 不是同一个状态。** 对象进入哪条删除生命周期路径，取决于林是否启用了 Active Directory Recycle Bin。对于普通可删除对象，删除操作通常会将其移动到所属命名上下文的 Deleted Objects 容器，并修改其 RDN，使其包含删除标记和对象 GUID。`lastKnownParent` 记录原父容器，供恢复时使用。
 
 | 状态 | 什么时候出现 | 对象还保留什么 | 能否通过回收站恢复 |
 | --- | --- | --- | --- |
@@ -2225,7 +2225,7 @@ Microsoft 协议规范对这些状态和期限有明确区分，可参阅 [MS-AD
 
 #### 启用回收站
 
-启用 Active Directory Recycle Bin 前，需要确认林和域功能级别至少达到 Windows Server 2008 R2，并使用持有 Domain Naming Master FSMO 角色的域控制器执行操作。Windows Server 2008 R2 是该功能的最低兼容性要求；现代环境可以直接通过 Active Directory PowerShell 模块管理该功能。
+启用 Active Directory Recycle Bin 前，需要确认林功能级别至少达到 Windows Server 2008 R2（各域功能级别也必须满足林功能级别的约束），并确保 Domain Naming Master FSMO 角色持有者可用。启用操作需要相应的林级管理权限。Windows Server 2008 R2 是该功能的最低兼容性要求；现代环境可以直接通过 Active Directory PowerShell 模块管理该功能。
 
 下面的示例为 `corp.example` 林启用回收站：
 
@@ -2237,7 +2237,7 @@ PS C:\> Enable-ADOptionalFeature -Identity 'Recycle Bin Feature' -Scope ForestOr
 
 #### 查找并恢复已删除对象
 
-使用 `Get-ADObject` 时，需要指定 `-IncludeDeletedObjects`，才能查询已删除对象。下面先查找被删除的用户，再检查其对象标识和原父容器：
+使用 `Get-ADObject` 时，需要指定 `-IncludeDeletedObjects`，才能查询已删除对象。LDAP 客户端通常使用 Show Deleted 控制（OID `1.2.840.113556.1.4.417`）访问删除状态对象；查询 Recycled Object 则涉及 Show Recycled 控制（OID `1.2.840.113556.1.4.2064`）。这些控制改变搜索可见范围，不会绕过目录访问控制。下面先查找被删除的用户，再检查其对象标识和原父容器：
 
 ~~~powershell
 PS C:\> $deleted = Get-ADObject -LDAPFilter '(&(isDeleted=TRUE)(objectClass=user)(sAMAccountName=jsmith)(!(isRecycled=TRUE)))' -IncludeDeletedObjects -Properties lastKnownParent,isDeleted,isRecycled
@@ -2245,7 +2245,7 @@ PS C:\> $deleted = Get-ADObject -LDAPFilter '(&(isDeleted=TRUE)(objectClass=user
 PS C:\> $deleted | Select-Object Name,ObjectGUID,LastKnownParent,isDeleted,isRecycled
 ~~~
 
-确认结果确实对应需要恢复的对象后，使用对象 GUID 执行恢复：
+同一个账户名称可能对应多次创建和删除的不同对象。确认查询只返回一个预期对象，并核对其 GUID、原父容器及删除状态后，使用对象 GUID 执行恢复：
 
 ~~~powershell
 PS C:\> Restore-ADObject -Identity $deleted.ObjectGUID
@@ -2255,7 +2255,7 @@ PS C:\> Restore-ADObject -Identity $deleted.ObjectGUID
 
 恢复 OU 及其子对象时，需要先恢复父 OU，再恢复其中的用户、组、计算机和其他子对象。原因是子对象的 DN 依赖父容器；父对象尚未恢复时，子对象无法回到原来的目录路径。
 
-回收站的主要价值，是在 Deleted Object 阶段保留对象属性及链接关系。恢复后仍应检查对象的组成员关系、关键属性、委派权限和应用程序引用，确认恢复结果符合预期。
+回收站的主要价值，是在 Deleted Object 阶段保留对象属性及链接关系。恢复的是原目录对象，而不是创建同名的新对象；其 objectGUID 以及安全主体的 objectSid 得以保留。恢复后仍应检查对象的组成员关系、关键属性、委派权限和应用程序引用，确认恢复结果符合预期。恢复目录对象不会自动恢复外部应用程序中已删除的数据，也不会撤销删除之后发生的其他目录变更。
 
 参考：[Microsoft Learn：Enable and use Active Directory Recycle Bin](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/adac/active-directory-recycle-bin?tabs=powershell)。
 
