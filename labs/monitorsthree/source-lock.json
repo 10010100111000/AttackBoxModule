@@ -74,6 +74,14 @@
     {
       "name": "Original reverse shell helper",
       "url": "https://github.com/Gianlush/Workspace_Ethical_Hacking/blob/9465e4c55a290db44bdc34a66d6fefe08847a59a/hack_the_box/htb_machines/monitors_three/reverse_shell.py"
+    },
+    {
+      "name": "Original MonitorsThree password-reset PHP page",
+      "url": "https://github.com/Gianlush/Workspace_Ethical_Hacking/blob/9465e4c55a290db44bdc34a66d6fefe08847a59a/hack_the_box/htb_machines/monitors_three/export/forgot_password.php",
+      "commit": "9465e4c55a290db44bdc34a66d6fefe08847a59a",
+      "git_blob_sha": "5d98a14781708896f40e336a3d9aa47336cc322a",
+      "bytes": 6685,
+      "note": "Original handler, SQL query, success/error messages, redirects and page text reused. Asset references were switched to the Lab's local stylesheet."
     }
   ],
   "research_status": {
@@ -91,7 +99,10 @@
         "false result: Unable to process request, try again!",
         "redirect back to forgot_password.php",
         "original page title and password recovery form"
-      ]
+      ],
+      "source_git_blob_sha": "5d98a14781708896f40e336a3d9aa47336cc322a",
+      "source_bytes": 6685,
+      "asset_adaptation": "External admin/assets references replaced by local /assets/site.css; page behavior and user-facing text retained."
     },
     "original_duplicati_export_found": true,
     "duplicati_export": {
