@@ -53,7 +53,7 @@ function xsrfCookie(): string
     foreach ($cookies ?: [] as $cookieLine) {
         $parts = explode("\t", $cookieLine);
         if (count($parts) >= 7 && $parts[5] === 'xsrf-token') {
-            return urldecode($parts[6]);
+            return $parts[6];
         }
     }
     throw new RuntimeException('Duplicati did not issue an XSRF cookie');
