@@ -5,7 +5,7 @@ for svc in mariadb php-fpm nginx sshd cron duplicati xsp4; do
 done
 mariadb-admin --protocol=socket -uroot ping --silent >/dev/null
 curl -fsS -H 'Host: monitorsthree.ttp' http://127.0.0.1/ | grep -q 'MonitorsThree'
-curl -fsS -H 'Host: cacti.monitorsthree.ttp' http://127.0.0.1/cacti/ | grep -qi 'Cacti'
+curl -fsSL -H 'Host: cacti.monitorsthree.ttp' http://127.0.0.1/cacti/ | grep -qi 'Cacti'
 curl -fsS http://127.0.0.1:8200/login.html | grep -qi 'Duplicati'
 test -r /opt/duplicati/config/Duplicati-server.sqlite
 ss -lnt | grep -q '127.0.0.1:3306'
