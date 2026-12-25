@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="500" viewBox="0 0 1480 500" role="img" aria-labelledby="title desc">
+<title id="title">DNSSEC 信任链验证</title>
+<desc id="desc">递归解析器从根信任锚开始，逐级验证父区中的 DS 与子区 DNSKEY，再验证目标资源记录集的 RRSIG，最终返回已验证数据。</desc>
+<defs>
+  <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#52667a"/></marker>
+</defs>
+<rect width="1480" height="500" rx="18" fill="#ffffff"/>
+<g font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',Arial,sans-serif" fill="#182b3d">
+  <text x="34" y="42" font-size="25" font-weight="700">DNSSEC：从根信任锚逐级验证到目标记录</text>
+  <path d="M34 58H1446" stroke="#dce5ed" stroke-width="1.5"/>
+  <rect x="28" y="128" width="230" height="170" rx="13" fill="#e8f0f8" stroke="#557ca5" stroke-width="2"/>
+  <text x="143" y="162" text-anchor="middle" font-size="20" font-weight="700">根区（.）</text>
+  <path d="M52 178H234" stroke="#dce5ed" stroke-width="1.3"/>
+  <text x="143" y="207" text-anchor="middle" font-size="17">预配置根信任锚</text>
+  <text x="143" y="237" text-anchor="middle" font-size="16">验证根 DNSKEY RRset</text>
+  <text x="143" y="267" text-anchor="middle" font-size="15">根 DNSKEY 验证根 RRSIG</text>
+  <path d="M258 213H294" stroke="#52667a" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <rect x="304" y="128" width="250" height="170" rx="13" fill="#edf3f8" stroke="#557ca5" stroke-width="2"/>
+  <text x="429" y="162" text-anchor="middle" font-size="20" font-weight="700">父区 DS（.gov）</text>
+  <path d="M328 178H530" stroke="#dce5ed" stroke-width="1.3"/>
+  <text x="429" y="207" text-anchor="middle" font-size="17">根区签名 DS RRset</text>
+  <text x="429" y="237" text-anchor="middle" font-size="16">DS 是子区 KSK 的摘要</text>
+  <text x="429" y="267" text-anchor="middle" font-size="15">与 .gov DNSKEY 计算摘要比对</text>
+  <path d="M554 213H590" stroke="#52667a" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <rect x="600" y="128" width="250" height="170" rx="13" fill="#fff3dc" stroke="#a97730" stroke-width="2"/>
+  <text x="725" y="162" text-anchor="middle" font-size="20" font-weight="700">子区 DNSKEY（.gov）</text>
+  <path d="M624 178H826" stroke="#e9dfcc" stroke-width="1.3"/>
+  <text x="725" y="207" text-anchor="middle" font-size="17">DS 匹配子区 KSK</text>
+  <text x="725" y="237" text-anchor="middle" font-size="16">KSK 验证 DNSKEY RRset</text>
+  <text x="725" y="267" text-anchor="middle" font-size="15">再验证其下一级 DS</text>
+  <path d="M850 213H886" stroke="#52667a" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <rect x="896" y="128" width="250" height="170" rx="13" fill="#fff3dc" stroke="#a97730" stroke-width="2"/>
+  <text x="1021" y="162" text-anchor="middle" font-size="20" font-weight="700">目标区 DNSKEY</text>
+  <path d="M920 178H1122" stroke="#e9dfcc" stroke-width="1.3"/>
+  <text x="1021" y="207" text-anchor="middle" font-size="17">父区 DS 匹配目标 KSK</text>
+  <text x="1021" y="237" text-anchor="middle" font-size="16">验证目标 DNSKEY RRset</text>
+  <text x="1021" y="267" text-anchor="middle" font-size="15">DNSKEY 验证目标记录 RRSIG</text>
+  <path d="M1146 213H1182" stroke="#52667a" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <rect x="1192" y="128" width="260" height="170" rx="13" fill="#e5f2ec" stroke="#398267" stroke-width="2"/>
+  <text x="1322" y="162" text-anchor="middle" font-size="20" font-weight="700">已验证的记录集</text>
+  <path d="M1216 178H1428" stroke="#d6e9df" stroke-width="1.3"/>
+  <text x="1322" y="207" text-anchor="middle" font-size="17">A / AAAA / CNAME 等</text>
+  <text x="1322" y="237" text-anchor="middle" font-size="16">签名与信任链验证成功</text>
+  <text x="1322" y="267" text-anchor="middle" font-size="15">返回带验证状态的结果</text>
+  <rect x="28" y="350" width="1424" height="78" rx="12" fill="#f7f8fa" stroke="#cbd5df" stroke-width="1.5"/>
+  <text x="740" y="380" text-anchor="middle" font-size="18" font-weight="700">验证边界</text>
+  <text x="740" y="406" text-anchor="middle" font-size="16">父区 DS 负责把信任延伸到子区；DNSKEY 验证子区签名。没有 DS 的委派是 Insecure，签名或摘要不匹配则是 Bogus。</text>
+  <text x="740" y="467" text-anchor="middle" font-size="15" fill="#52667a">DNSSEC 提供数据来源认证与完整性验证，不提供查询内容加密，也不保证 DNS 服务可用。</text>
+</g>
+</svg>

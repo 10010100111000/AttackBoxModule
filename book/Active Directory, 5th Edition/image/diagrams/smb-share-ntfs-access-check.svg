@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="520" viewBox="0 0 1600 520" role="img" aria-labelledby="title desc">
+  <title id="title">SMB 文件访问中的共享权限与 NTFS 权限</title>
+  <desc id="desc">用户通过 Kerberos 与 SMB 服务建立身份验证上下文，服务使用有效访问令牌检查共享权限，随后在服务器本地访问文件时检查 NTFS DACL。两层权限都必须允许本次请求的操作，最终访问范围受两者共同限制。Kerberos 身份验证成功不代表共享权限或 NTFS 权限自动允许访问。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#53697d"/></marker>
+    <style>
+      text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#203247}
+      .title{font-size:25px;font-weight:700}.head{font-size:17px;font-weight:700}.body{font-size:14px}.small{font-size:12px;fill:#536579}
+      .node{stroke:#aebfce;stroke-width:1.5}.line{fill:none;stroke:#53697d;stroke-width:2.2;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1598" height="518" rx="14" fill="#fff" stroke="#dce4ec"/>
+  <text x="800" y="42" text-anchor="middle" class="title">SMB 文件访问：共享权限与 NTFS 权限是两次独立检查</text>
+
+  <rect x="35" y="180" width="210" height="112" rx="10" fill="#eaf2fb" class="node"/>
+  <text x="140" y="214" text-anchor="middle" class="head">客户端 Alice</text>
+  <text x="140" y="243" text-anchor="middle" class="body">请求读取 report.docx</text>
+  <text x="140" y="269" text-anchor="middle" class="small">持有 Kerberos 服务票据</text>
+
+  <path d="M245 236H310" class="line"/>
+  <rect x="310" y="180" width="250" height="112" rx="10" fill="#edf6ed" class="node"/>
+  <text x="435" y="214" text-anchor="middle" class="head">SMB 身份验证</text>
+  <text x="435" y="243" text-anchor="middle" class="body">验证 AP-REQ，建立会话</text>
+  <text x="435" y="269" text-anchor="middle" class="small">形成代表 Alice 的安全上下文</text>
+
+  <path d="M560 236H625" class="line"/>
+  <rect x="625" y="180" width="260" height="112" rx="10" fill="#fff3df" class="node"/>
+  <text x="755" y="214" text-anchor="middle" class="head">共享权限检查</text>
+  <text x="755" y="243" text-anchor="middle" class="body">Share ACL / 共享权限</text>
+  <text x="755" y="269" text-anchor="middle" class="small">判断能否通过该共享执行读取</text>
+
+  <path d="M885 236H950" class="line"/>
+  <rect x="950" y="180" width="260" height="112" rx="10" fill="#f1edf8" class="node"/>
+  <text x="1080" y="214" text-anchor="middle" class="head">NTFS 权限检查</text>
+  <text x="1080" y="243" text-anchor="middle" class="body">文件对象的 DACL</text>
+  <text x="1080" y="269" text-anchor="middle" class="small">判断能否读取这个具体文件</text>
+
+  <path d="M1210 236H1275" class="line"/>
+  <rect x="1275" y="180" width="290" height="112" rx="10" fill="#eaf2fb" class="node"/>
+  <text x="1420" y="214" text-anchor="middle" class="head">最终访问结果</text>
+  <text x="1420" y="243" text-anchor="middle" class="body">两层均允许 → 可以读取</text>
+  <text x="1420" y="269" text-anchor="middle" class="small">任一层拒绝 → 访问被拒绝</text>
+
+  <rect x="65" y="350" width="700" height="92" rx="10" fill="#f7f9fb" stroke="#cbd6e0" stroke-width="1.4"/>
+  <text x="415" y="382" text-anchor="middle" class="head">共享权限</text>
+  <text x="415" y="411" text-anchor="middle" class="body">控制用户通过网络共享入口可以执行的操作</text>
+  <text x="415" y="432" text-anchor="middle" class="small">例如：Read、Change、Full Control</text>
+
+  <rect x="835" y="350" width="700" height="92" rx="10" fill="#f7f9fb" stroke="#cbd6e0" stroke-width="1.4"/>
+  <text x="1185" y="382" text-anchor="middle" class="head">NTFS DACL</text>
+  <text x="1185" y="411" text-anchor="middle" class="body">控制文件系统对象本身允许哪些访问</text>
+  <text x="1185" y="432" text-anchor="middle" class="small">例如：读取、写入、修改、删除</text>
+
+  <text x="800" y="485" text-anchor="middle" class="small">最终有效权限受两层检查共同约束；Kerberos 只解决身份验证，不会自动授予文件访问权限。</text>
+</svg>

@@ -4,29 +4,29 @@ summary: 《Active Directory》第3卷介绍组策略的工作原理与管理方
 
 ## 第 11 章 组策略入门
 
-组策略是一个范围很广的主题，足以单独写成一本书。本书关注组策略在 Active Directory 设计和管理中的作用，不讨论工作站上每一项具体策略设置的操作细节。
+组策略涵盖用户和计算机配置、软件部署、安全设置及客户端管理等多个领域。本书聚焦组策略在 Active Directory 设计和管理中的作用，介绍策略存储、链接、筛选、处理和管理机制，不逐项讲解工作站上的具体策略设置。
 
-基于策略的管理希望达到这样的效果：管理员集中定义用户和计算机的运行环境，再由系统自动应用并强制执行。本章介绍组策略及其管理方式；第 15 章将进一步讨论如何规划组策略，以及如何设计支持策略应用的 OU 结构。
+基于策略的管理由管理员集中定义用户和计算机的运行环境，再由客户端按策略范围和处理规则自动应用。本章介绍组策略的结构与管理机制；第 15 章进一步讨论组策略规划，以及如何设计支持策略应用的 OU 结构。
 
 Active Directory 组策略具有以下特点：
 
-- 可以应用于单台计算机或单个用户，也可以链接到站点（Site）、域（Domain）和组织单位（Organizational Unit，OU）。
-- 可以针对用户或计算机，也可以根据用户组或计算机组进行筛选。
-- 可以设置配置值，并在指定条件下自动撤销这些设置。
-- 可以在用户登录和注销、计算机启动和关机时运行脚本。
-- 功能远不止限制桌面外观或锁定桌面。
+- GPO 链接到站点（Site）、域（Domain）或组织单位（Organizational Unit，OU）；用户和计算机对象根据所在位置及筛选条件应用相应策略。
+- GPO 分为计算机配置和用户配置，并可通过安全筛选限定适用的用户、计算机或安全组。
+- 注册表策略、安全设置和首选项等扩展可以配置系统行为；部分首选项支持在不再适用时移除由其创建的设置。
+- 脚本扩展可以在用户登录和注销、计算机启动和关机时执行脚本。
+- 组策略不仅控制桌面外观，还可管理安全配置、系统服务、网络设置和应用程序行为。
 
-借助组策略，管理员既可以控制工作站和服务器的行为，也可以统一管理整个组织的最终用户体验。组策略提供了数以万计的设置，涵盖屏幕保护程序超时、桌面背景、工作站电源管理等几乎所有常见配置。本章将介绍这些设置如何被应用，以及组策略在底层如何工作，但不会逐项讨论具体设置的用途。
+组策略使管理员能够统一管理工作站、服务器和用户环境。其设置涵盖屏幕保护程序超时、桌面背景、电源管理、安全选项、服务和应用程序配置。本章重点说明策略如何存储、筛选、处理和应用，不逐项罗列每个设置的用途。
 
 ### 11.1 组策略对象的功能
 
 管理组策略对象（Group Policy Object，GPO）的主要工具是组策略管理控制台（Group Policy Management Console，GPMC）。要编辑 GPO 中的具体设置，则使用组策略管理编辑器（Group Policy Management Editor，GPME）MMC 管理单元。
 
-GPMC 提供统一的管理界面，可用于管理 GPO、启动 GPME、查看策略结果集（Resultant Set of Policies，RSoP），以及将 GPO 链接到域、站点和 OU。现代 Windows Server 已包含组策略管理功能；Windows 客户端通常通过远程服务器管理工具（Remote Server Administration Tools，RSAT）的“组策略管理工具”功能安装 GPMC。Windows 10/11 可通过“可选功能”安装 RSAT，Windows Server 则可通过服务器管理器或 `Install-WindowsFeature` 添加相应功能。Windows XP、Windows Server 2003、Windows 7 和 Windows Server 2008 R2 的独立安装包及修补程序属于历史兼容资料，不应作为当前管理工作站的安装步骤。参见 [Microsoft：Group Policy Management Console](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-management-console) 和 [Install Remote Server Administration Tools](https://learn.microsoft.com/en-us/windows-server/administration/install-remote-server-administration-tools)。
+GPMC 提供统一的管理界面，用于创建和管理 GPO、启动 GPME、查看策略结果集（Resultant Set of Policies，RSoP），以及将 GPO 链接到域、站点和 OU。Windows Server 可通过服务器管理器或 `Install-WindowsFeature` 安装组策略管理功能；Windows 10/11 管理工作站通过远程服务器管理工具（Remote Server Administration Tools，RSAT）的“组策略管理工具”功能安装 GPMC，并可在“可选功能”中添加 RSAT。Windows XP、Windows Server 2003、Windows 7 和 Windows Server 2008 R2 的独立安装包及修补程序属于历史兼容资料，不用于当前管理工作站部署。参见 [Microsoft：Group Policy Management Console](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-management-console) 和 [Install Remote Server Administration Tools](https://learn.microsoft.com/en-us/windows-server/administration/install-remote-server-administration-tools)。
 
 组策略可以管理多种配置，例如注册表策略、安全设置、组策略首选项（Group Policy Preferences）、脚本、文件夹重定向及软件安装。这些类别由不同的组策略扩展支持，并非协议规定的四种固定类型。大多数注册表策略设置具有三种状态：已启用、已禁用和未配置。默认情况下，GPO 中的设置均为“未配置”；应用策略时，系统会忽略未配置的设置。因此，只有实际配置过的设置才会对目标产生影响。有些设置只需选择启用或禁用即可，另一些则需要填写多个参数，具体取决于设置本身的功能。
 
-> **警告**：启用或禁用大多数设置都很直观。但有些 GPO 设置的名称本身包含“禁用”一词，例如“禁用对某选项的访问”。这类设置容易造成理解上的混淆：启用该策略可能意味着禁用某项功能，禁用该策略反而可能允许访问。部署之前，应先确认设置实际控制的行为，不要只根据名称判断。
+策略状态表示该设置是否由 GPO 配置，不直接描述最终功能状态。设置名称包含“禁用”时，启用该策略会执行其定义的禁用行为；将策略设为“已禁用”则不应用这项禁用规则。解释或部署设置时，应根据该设置的实际定义判断最终行为，而不是只根据名称中的“启用”或“禁用”字样推断。
 
 GPO 可以对 Active Directory 中的计算机和用户应用大量更改。这些设置在 GPME 中分为“策略”和“首选项”两大类，并分别归入“计算机配置”和“用户配置”。两类配置下的项目并不完全相同，因为适用于用户的设置与适用于计算机的设置有所区别。
 
@@ -43,21 +43,19 @@ GPO 可以对 Active Directory 中的计算机和用户应用大量更改。这�
 
 现代 Windows 10/11 不再附带 ADM 管理模板，现代 GPO 也不会像早期版本那样在每个 GPO 中重复保存一份 ADM 文件。ADMX/ADML 文件通常来自管理工作站本地的 `C:\Windows\PolicyDefinitions`，或来自域级中央存储（Central Store）。中央存储存在时，组策略管理工具会优先使用 SYSVOL 中的中央存储模板。
 
-ADMX Migrator 是早期用于辅助转换自定义 ADM 文件和创建 ADMX 文件的工具，适合作为历史资料了解；它不是现代组策略管理的必需组件。新建或维护模板时，应优先使用当前 Windows 版本提供的 ADMX/ADML 文件，并按 Microsoft 的模板格式维护自定义文件。不要依赖旧版短链接获取管理工具。
+ADMX Migrator 是早期用于辅助转换自定义 ADM 文件和创建 ADMX 文件的工具，适合作为历史资料了解；它不是现代组策略管理的必需组件。新建或维护模板时，应优先使用当前 Windows 版本提供的 ADMX/ADML 文件，并按 Microsoft 的模板格式维护自定义文件。
 
 **中央存储（Central Store）**
 
 中央存储用于在域内集中保存管理模板，避免每台管理工作站使用不同版本的模板，也避免将模板重复存入每个 GPO。中央存储本身不是 GPO，也不存放某个 GPO 的实际策略值；它只是供 GPMC/GPME 读取的 ADMX/ADML 文件仓库。中央存储中的文件通过 SYSVOL 复制到域控制器。
 
-创建中央存储时，应在域 SYSVOL 的 Policies 目录下创建 `PolicyDefinitions` 文件夹。例如，域名为 `mycorp.com` 时，路径为 `\\mycorp.com\SYSVOL\mycorp.com\Policies\PolicyDefinitions`。
+中央存储创建完成后，GPMC/GPME 会从域 SYSVOL 中的 `Policies\PolicyDefinitions` 目录读取 ADMX/ADML 模板。创建流程如下：
 
-1. 在 SYSVOL 的 policies 子文件夹中创建一个名为 *PolicyDefinitions* 的文件夹。例如，如果你的域名为 *mycorp.com*，则应在 *\\mycorp.com\sysvol\mycorp.com\policies\* 下创建 *PolicyDefinitions*。
+1. 在域 SYSVOL 的 `Policies` 目录下创建 `PolicyDefinitions` 文件夹。例如，域名为 `mycorp.com` 时，路径为 `\\mycorp.com\SYSVOL\mycorp.com\Policies\PolicyDefinitions`。
 
-2. 将 *%SystemRoot%\PolicyDefinitions* 文件夹的内容复制到你在步骤 1 中创建的 *PolicyDefinitions* 文件夹中。你应从具有最新版 Windows 和最新附带 Service Pack 的计算机上获取 *PolicyDefinitions* 文件夹的内容。
+2. 将管理工作站 `C:\Windows\PolicyDefinitions` 中的 ADMX 文件及其对应语言目录中的 ADML 文件复制到中央存储。ADMX 与 ADML 必须来自配套模板版本；不要混用不同版本的定义文件和语言资源文件。部署前应在暂存目录中检查模板集合，并确认 GPMC 能正常读取。
 
-   > **注意**：只应使用与 Windows 和 Windows Server 版本对应的组策略工具。例如，如果你使用的是 Windows Server 2012 组策略工具，请不要尝试使用 Windows Server 2008 组策略工具编辑策略。不同版本之间的 ADMX 文件格式存在不兼容性。
-
-3. 重新启动已经打开的 GPMC/GPME。工具会在重新启动后读取中央存储中的 ADMX/ADML 文件。
+3. 重新启动 GPMC/GPME，使管理工具重新读取中央存储中的 ADMX/ADML 文件。
 
 Windows Vista / Windows Server 2008 及更高版本支持 ADMX/ADML；Windows XP 和 Windows Server 2003 时代的旧版管理工具不支持中央存储。Windows 10 及更新版本适合用于现代组策略管理，但必须保证管理工作站使用的模板版本与目标策略和应用程序相匹配。
 
@@ -69,21 +67,21 @@ Windows Vista / Windows Server 2008 及更高版本支持 ADMX/ADML；Windows XP
 
 参考：[Microsoft：Create and Manage Central Store](https://learn.microsoft.com/en-us/troubleshoot/windows-client/group-policy/create-and-manage-central-store)、[Group Policy settings show as Extra Registry Settings](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/group-policy-settings-show-as-extra-registry-settings)。
 
-##### 组策略对象( Group Policy Object ,GPO )如何存储在 Active Directory 中
+##### GPO 在 Active Directory 中的存储结构
 
 域组策略对象（Group Policy Object，GPO）由两个相互关联的部分组成：组策略容器（Group Policy Container，GPC）是 Active Directory 中的目录对象；组策略模板（Group Policy Template，GPT）是 SYSVOL 中的文件及目录结构。目录对象用于表达管理信息、版本、访问控制和策略文件位置，具体策略数据则由适用的扩展存放在文件系统或其规定的其他位置。这样能够利用目录服务的对象模型组织策略，而无需把全部脚本和策略文件存入 DIT。
 
 正常创建的域 GPO 具有对应的 GPC 和 GPT。GPC 中的 gPCFileSysPath 指向 SYSVOL 下的配套目录；GPT 包含 GPT.INI 及适用的 Machine、User 策略数据。Registry.pol、脚本文件、安全配置和各扩展的数据具有各自的格式。软件安装包可以位于扩展指定的其他文件共享，不必把安装程序本体复制进 SYSVOL。某个扩展尚未配置时，其数据文件可以不存在；整个 GPT 缺失则需要检查 GPO 创建或复制状态，而不能视为完整 GPO 的正常形式。
 
-> **注意**：第三方开发者可以通过整合不在常规的组策略模板( Group Policy Template ,GPT)位置中的选项来扩展组策略对象( Group Policy Object ,GPO)。
+第三方组策略扩展（Client-Side Extension，CSE）可以将自身的配置数据保存在 GPT 之外的存储位置。GPC 中的扩展注册信息用于标识需要处理相应策略的扩展；具体数据格式、存储位置和客户端处理方式由扩展实现定义。
 
-GPO 对象本身作为 `groupPolicyContainer` 类的实例，保存在 Active Directory 中位于以下位置的单个容器内：`CN=Policies,CN=System,dc=mycorp,dc=com`。
+GPO 对象是 `groupPolicyContainer` 类的实例，保存在 Active Directory 的 `CN=Policies,CN=System,DC=mycorp,DC=com` 容器中。
 
-通过称为链接( Linking )的过程，GPO 与树中要应用组策略( Group Policy )的位置相关联。换句话说，一个对象可以链接到树中的多个位置，这解释了一个 GPO 如何能够根据需要应用到任意数量的组织单位( Organizational Unit ,OU)、站点( Site )或域( Domain )。
+GPO 通过链接（Linking）关联到站点、域或 OU。一个 GPO 可以同时链接到多个位置；同一个位置也可以链接多个 GPO。链接只建立策略与目录范围之间的关联，不会把 GPO 对象移动到该站点、域或 OU 的目录层次中。
 
-让我们考虑 `groupPolicyContainer` 类对象本身。请查看图 11-1；我们使用 ADSI Edit 来显示策略容器( Policies Container )及其子项的视图。在这里您可以看到许多 `groupPolicyContainer` 对象，其 `cn` 字段显示为 GUID。这些对象的 `displayName` 属性包含 Active Directory 管理员在使用常规工具查看这些对象时会看到的名称。每个 GPC 还包含 gPCFileSysPath 属性，通常为指向对应 GPT 目录的 UNC 路径。此处 cn 中的 GPO GUID 是两部分使用的关联标识，不应直接与该目录对象的 objectGUID 混同。
+图 11-1 使用 ADSI Edit 展示 `CN=Policies,CN=System` 容器及其子项。每个 `groupPolicyContainer` 对象的 `cn` 属性保存 GPO GUID，`displayName` 保存管理界面显示的名称，`gPCFileSysPath` 保存对应 GPT 目录的 UNC 路径。`cn` 中的 GPO GUID 用于关联 GPC 与 GPT，不等同于该目录对象自身的 `objectGUID`。
 
-如果您在默认安装中查看策略容器，您只会找到两个子项。这些子项对应于默认域策略( Default Domain Policy )和默认域控制器策略( Default Domain Controllers Policy )，这是系统在安装时自动创建的唯一 GPO。这些 GPO 在所有域中都有固定名称：
+新建域的 `CN=Policies,CN=System` 容器默认包含两个 GPO：默认域策略（Default Domain Policy）和默认域控制器策略（Default Domain Controllers Policy）。二者使用固定的 GPO GUID：
 
 - *{31B2F340-016D-11D2-945F-00C04FB984F9}* 始终是默认域策略。
 - *{6AC1786C-016F-11D2-945F-00C04fB984F9}* 始终是默认域控制器策略。
@@ -120,17 +118,17 @@ GPO 与 OU 之间的链接、GPC 目录对象以及 GPT 文件目录不是同一
 
 GPC 的 versionNumber 与 GPT.INI 中的 Version 各自使用一个 32 位组合版本值：高 16 位为用户配置版本，低 16 位为计算机配置版本。假设用户版本为 3、计算机版本为 7，则组合值为 3 × 65536 + 7，即 196615（0x00030007）。修改用户配置后，按协议更新相应的用户版本部分，例如变为 4，而计算机版本仍为 7，组合值为 262151（0x00040007）。
 
-这两个数据位置的组合值与客户端在本地维护的历史版本状态不是同一个字段。管理工具更新策略时，需要协调目录侧和文件侧的修改及版本变化。由于 AD 复制与 SYSVOL 文件复制独立进行，短时间内不同 DC 可能呈现不同版本，甚至在同一 DC 上观察到目录侧与文件侧不一致。版本一致有助于判断复制与刷新状态，但不能单凭版本相同证明所有文件内容及访问权限均正确。
+GPC 的 `versionNumber` 与 GPT 的 `GPT.INI` 版本值分别保存在目录和 SYSVOL 中；客户端本地缓存的历史版本状态是另一项数据。管理工具更新 GPO 时，必须协调两侧的版本变化。AD 目录复制与 SYSVOL 文件复制彼此独立，复制收敛前不同 DC 可能报告不同版本，同一 DC 上也可能暂时出现 GPC 与 GPT 版本不一致。两侧版本一致是检查复制状态的依据之一，但不能单凭版本相同证明文件内容和访问权限均正确。
 
 排查 GPO 时，除了确认 GPC 是否存在，还应确认对应 GPT 可访问、两侧版本、实际使用的 DC 及 SYSVOL 副本是否健康。单独修复一侧或反复请求客户端刷新，不一定能够解决另一侧的复制问题。
 
 参考：[MS-GPOL：Version Number Update](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/70fd86b1-926a-4dcf-9ce7-6f9d2149c20d)、[GPO Search Reply Message](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/0f601875-751d-4105-9fd3-7a6dd5fae7cb)、[MS-GPOD：Completing the GPO Configuration](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpod/d360d288-d7d5-49a9-83be-603805da1379)、[SYSVOL DFSR migration](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/sysvol-dfsr-migration-fails-after-in-place-upgrade)。
 
-##### 组策略( Group Policy )复制
+##### SYSVOL 中的组策略文件复制
 
-长期以来，SYSVOL 容器一直使用 NT 文件复制服务( NT File Replication Service ,NTFRS)进行复制，而该服务可以执行文件共享的多主复制。然而，NTFRS 向来不以灵活性见长，在某些情况下甚至也不以可靠性见长。因此，Windows Server 2008 引入了使用一种新的文件和文件夹复制技术（称为分布式文件系统复制( Distributed File System Replication ,DFS-R)）来复制 Sysvol 文件夹层次结构的功能。DFS-R 的功能得到了大幅增强，可靠性也高得多。对于仍使用 FRS 的历史域，应按照受支持的迁移流程改用 DFSR。Windows Server 2019 及后续版本的常规域控制器提升要求域已经迁移 SYSVOL 到 DFSR；FRS 不是现代 AD DS 新部署的可选复制方案。关于 SYSVOL 从 FRS 迁移到 DFSR 的前提、状态和步骤，请参阅 [Microsoft：Migrate SYSVOL replication from FRS to DFS Replication](https://learn.microsoft.com/en-us/windows-server/storage/dfs-replication/migrate-sysvol-to-dfsr)。
+早期 Active Directory 域使用文件复制服务（File Replication Service，FRS）复制 SYSVOL。Windows Server 2008 引入了基于分布式文件系统复制（Distributed File System Replication，DFSR）的 SYSVOL 复制机制。DFSR 是现代域控制器的 SYSVOL 复制方式；仍使用 FRS 的旧域必须按 Microsoft 的迁移流程转换到 DFSR。Windows Server 2019 及后续版本的域控制器提升要求域已完成 SYSVOL 的 DFSR 迁移，不能在仍使用 FRS 的域中直接部署这些版本的 DC。迁移前提、状态和步骤见 [Microsoft：Migrate SYSVOL replication from FRS to DFS Replication](https://learn.microsoft.com/en-us/windows-server/storage/dfs-replication/migrate-sysvol-to-dfsr)。
 
-从 Windows Server 2008 域功能级别( Domain Functional Level )开始构建的域会自动使用 DFS-R 来复制 Sysvol 容器，但在更低功能级别升级或构建的域将继续使用 NTFRS。为了将 Sysvol 迁移到 DFS-R 复制，相关域必须处于 Windows Server 2008 或更高域功能级别。要迁移到 DFS-R，可使用 *dfsrmig* 实用工具。
+在 Windows Server 2008 域功能级别及更高版本中创建的新域使用 DFSR 复制 SYSVOL。由较低域功能级别升级而来的旧域可以继续使用 FRS，直到管理员执行 SYSVOL 迁移。迁移要求域功能级别达到 Windows Server 2008 或更高版本，并使用 `dfsrmig` 管理迁移状态。
 
 SYSVOL 从 FRS 迁移到 DFSR 是一个有明确状态的域级迁移过程。Microsoft 的迁移指南详细说明了前提条件、全局迁移状态、各阶段的检查方式以及回退边界。这里概述迁移阶段，具体执行前应先阅读 [Microsoft：SYSVOL replication migration guide](https://learn.microsoft.com/en-us/windows-server/storage/dfs-replication/migrate-sysvol-to-dfsr) 和 [dfsrmig 命令参考](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dfsrmig)。概括而言，迁移过程分为四个阶段：
 
@@ -145,7 +143,7 @@ SYSVOL 从 FRS 迁移到 DFSR 是一个有明确状态的域级迁移过程。Mi
 
 进入已消除状态后，用于复制 Sysvol 的 NTFRS 设置会被移除，旧的 *Sysvol* 文件夹也会从文件系统中删除。至此，将 Sysvol 迁移到 DFS-R 复制的工作即告完成。
 
-> **注意**：在第 4 步之前的任何时刻，你都可以回滚一步或一直回滚到第 1 步。然而，一旦进入已消除状态，就无法回滚到 NTFRS。
+在进入“已消除（Eliminated）”状态之前，迁移可以按阶段回退到较早状态；进入该状态后，FRS 已被移除，`dfsrmig` 不再支持回退到 FRS。迁移前应确认所有 DC 已完成 DFSR 复制并达到目标状态，再推进到最终阶段。
 
 ### 11.2 组策略的工作原理
 
@@ -158,15 +156,15 @@ SYSVOL 从 FRS 迁移到 DFSR 是一个有明确状态的域级迁移过程。Mi
 
 #### 组策略对象与 Active Directory
 
-GPO 最初是在 Active Directory 中创建的独立对象。创建后，可以将它链接到三种位置：站点、域或组织单位（Organizational Unit，OU）。链接到域或 OU 的 GPO 存储在相关域中；默认情况下，链接到站点的 GPO 则存储在林根域中，管理员也可以根据需要更改这一位置。
+GPO 是按域存储的独立目录对象，可以链接到站点、域或组织单位（Organizational Unit，OU）。GPO 保存在创建它的域中；站点对象位于 Configuration 命名上下文，站点链接不会改变 GPO 的存储域。站点链接可以指向林中任意域保存的 GPO。
 
-> **警告**：不能将 GPO 直接链接到普通容器（Container）。不过，存储在容器中的用户和计算机，仍会应用链接到其所属域或站点的策略。
+GPO 只能链接到站点、域和 OU，不能直接链接到普通容器。存储在普通容器中的用户和计算机仍会根据其所属域及计算机所在站点，接收适用的 GPO。
 
-通常，管理员会在组策略管理控制台（Group Policy Management Console，GPMC）中选择一个站点、域或 OU，然后创建 GPO 并将其链接到该位置。从界面上看，似乎是在所选位置创建了 GPO，但实际并非如此：系统会先在 Policies 容器中创建一个独立的 GPO 对象，然后再将它链接到所选站点、域或 OU。
+管理员先在目标域的 `Group Policy Objects` 容器中创建 GPO，再将其链接到站点、域或 OU。GPMC 可以在域或 OU 上执行“创建并链接 GPO”；站点节点只提供“链接现有 GPO”，因此站点策略必须先在某个域中创建，再链接到站点。GPO 对象始终保存在创建它的域的 `CN=Policies,CN=System` 容器中；链接只建立作用域关联，不会移动 GPO 对象。参见 [Microsoft：Working with Group Policy Objects using GPMC](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn789193(v=ws.11))。
 
-要使某个域 GPO 成为用户或计算机的候选策略，需要将其链接到适用的站点、域或 OU。普通处理模式下，用户配置和计算机配置分别根据目标用户与计算机的目录位置确定适用范围，并结合客户端所在站点。链接建立的是作用域关联，最终应用还取决于链接状态、继承、配置部分是否启用、安全筛选、WMI 筛选及客户端扩展。
+GPO 的适用范围由链接位置确定。计算机配置根据计算机对象所在的站点、域和 OU 层次结构筛选；用户配置根据用户对象所在的域和 OU 层次结构筛选，站点级用户策略则使用用户登录计算机所在的站点。计算机通过 IP 子网映射到 Active Directory 站点，因此同一用户在不同站点的计算机上登录时，可能取得不同的站点级用户策略。最终应用还取决于链接状态、继承、配置部分是否启用、安全筛选、WMI 筛选及客户端扩展。参见 [Microsoft：Group Policy processing](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing)。
 
-域级 GPO 通常进入该域用户及计算机的候选范围；OU 上的 GPO 通常进入该 OU 及后代对象的候选范围。阻止继承、强制链接和筛选条件等可以改变最终列表。父域的 GPO 不会因为 DNS 域名或目录命名结构存在父子关系而自动继承到子域。
+链接到域的 GPO 进入该域用户和计算机的候选范围；链接到 OU 的 GPO 进入该 OU 及其子 OU 中对象的候选范围。子域是独立的域策略范围，不会因为 DNS 域名或目录命名结构存在父子关系而自动继承父域的 GPO。阻止继承、强制链接和筛选条件会进一步改变最终候选列表。
 
 可以在 GPMC 中打开 GPO 的属性，并查看“作用域（Scope）”选项卡，以确认该 GPO 链接到了哪些位置。图 11-2 展示了一个名为 Desktop Policy 的 GPO。在该示例中，它只链接到 Desktops OU。
 
@@ -192,11 +190,11 @@ GPO 按照一个固定顺序应用，通常称为 *LSDOU*：首先应用本地�
 
 图 11-3. 策略应用顺序
 
-如果某个站点、域或 OU 链接了多个 GPO，管理员还可以调整这些 GPO 在该层级中的处理顺序。某个用户首先处理其所在站点链接的 GPO，站点中的 GPO 按链接优先级从低到高应用。随后处理域 GPO，再处理 OU GPO。其他站点的 GPO 不会影响该用户；域树中父域链接的 GPO 也不会自动应用到子域中的对象。GPO 的应用不会沿域树结构向下继承。
+如果同一站点、域或 OU 链接了多个 GPO，管理员可以通过链接顺序控制它们的优先级。链接顺序编号为 `1` 的 GPO 优先级最高，最后处理；编号越大，优先级越低，越早处理。因此，某一层级内的 GPO 先处理低优先级链接，再处理高优先级链接。GPO 按本地、站点、域、父 OU 到子 OU 的 LSDOU 顺序处理；不同站点的 GPO 不会影响当前计算机。父域链接的 GPO 也不会自动应用到子域对象。参见 [Microsoft：GPMC 中的 GPO 链接顺序](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-management-console) 和 [MS-GPOL：GPO Processing Order](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/41d4bdd2-352b-46bc-a8a8-5eba011bab52)。
 
 与域层级不同，OU 层次结构会直接影响 GPO 的应用。GPO 链接会沿 OU 树向下继承：子 OU 除了处理自己直接链接的 GPO，还会继承父级 OU 的 GPO 链接。因此，站点和域 GPO 处理完毕后，系统会按照 OU 从上到下的层级顺序应用相应策略。
 
-> **注意**：这里存在一些例外情况。管理员可以阻止继承、设置强制链接，或者通过 ACL 控制 GPO 的应用。本节后面将介绍这些机制。
+默认 LSDOU 顺序会受到阻止继承（Block Inheritance）、强制链接（Enforced）和安全筛选等机制影响。阻止继承改变上级 GPO 是否进入下级容器的候选列表；强制链接提高该链接的优先级，并使其不受下级阻止继承影响；安全描述符则决定用户或计算机是否具有读取和应用 GPO 的权限。
 
 例如，用户 Paul Burke 的 DN 如下（参见图 11-4）：
 
@@ -210,13 +208,9 @@ Paul 登录计算机时，首先处理其所在站点的 GPO，然后处理 *myc
 
 图 11-4. PaulBurke 用户位置的图形表示
 
-需要注意，GPO 同时包含计算机配置和用户配置。计算机启动时，系统会按优先级顺序处理适用于计算机的站点 GPO、域 GPO，以及沿 OU 层次结构向下继承的 GPO，直到处理完计算机所在 OU 的策略。此时，GPO 中的用户配置部分会被忽略。
+每个 GPO 同时包含计算机配置和用户配置两个部分，但客户端在不同处理阶段只应用相应部分。计算机启动时，系统根据计算机对象的站点、域和 OU 位置处理适用的计算机配置；用户登录时，系统根据用户对象的位置处理适用的用户配置。[2]
 
-之后，用户登录时，系统会以相同的顺序处理适用于用户的 GPO；这一阶段会应用用户配置，而忽略计算机配置。[2]
-
-> **警告**：有几类策略只能通过链接到域的 GPO 设置。这些策略会影响域用户账户本身，例如 Kerberos 策略、账户锁定策略、密码有效期和密码复杂性策略。无论如何调整 OU 层次结构，都不能通过 OU 级别的 GPO 为不同 OU 中的域用户设置不同的域密码和锁定策略。在 OU 级别配置这些设置，只会影响应用该策略的计算机上的本地用户账户。
-
-如果需要将不同的密码或账户锁定策略应用于不同用户群组，请参阅第 12 章，其中将介绍细粒度密码策略。
+域用户的默认密码策略、账户锁定策略和 Kerberos 策略由域级账户策略控制，必须定义在链接到域根的 GPO 中，并由该域的域控制器执行。将这些账户策略设置在 OU 级 GPO 中，不会为该 OU 内的域用户创建独立的域账户策略；密码和账户锁定设置只会影响接收该 GPO 的成员计算机本地 SAM 账户，Kerberos 策略不适用于本地 SAM 账户。不同域用户或组需要不同的密码和账户锁定策略时，应使用细粒度密码策略（Fine-Grained Password Policy，FGPP），通过密码设置对象（Password Settings Object，PSO）将策略分配给用户或全局安全组，而不是直接链接到 OU。PSO 不包含 Kerberos 策略。第 12 章将详细介绍这一机制。参见 [Microsoft Learn：Account Policies](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/account-policies) 和 [Group Policy Settings Used in Windows Authentication](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/group-policy-settings-used-in-windows-authentication)。
 
 #### 组织单位中的标准 GPO 继承规则
 
@@ -232,7 +226,7 @@ GPO 中未配置的设置会被忽略，只有实际配置的设置才会参与�
 
 在未使用强制链接且两个 GPO 均适用的常见情形中，对于采用覆盖语义的同一设置，子 OU 的较高优先级设置通常生效。但不同扩展可以采用累积、合并或各自的冲突处理规则，不能将所有策略都理解为简单的“最后写入者获胜”。
 
-> **注意**：这里讨论的父级不一定是 OU，也可能是站点、域或本地策略。
+父级 GPO 可以链接到站点、域或父 OU；本地 GPO 则作为客户端本机策略参与最先处理的层级。
 
 
 #### 在组织单位 GPO 中阻止继承和覆盖阻止
@@ -241,13 +235,16 @@ GPO 中未配置的设置会被忽略，只有实际配置的设置才会参与�
 
 阻止继承（Block Inheritance）是域或 OU 的设置，阻止普通上级站点、域和 OU 链接向下进入相应分支的策略列表。强制（Enforced）链接是例外；在该容器上直接建立的适用链接也不会因为容器开启阻止继承而被禁用。
 
-> **警告**：即便勾选了“阻止继承”，本地策略仍会被处理。
+阻止继承只影响从 Active Directory 上级站点、域和 OU 继承的非强制 GPO 链接，不会禁用客户端本地 GPO。请回顾图 11-4。假设用户 *PaulBurke* 位于 Gurus OU 下的 Databases OU：
 
-请回顾图 11-4。若我们决定在 Databases 组织单位( Organizational Unit ,OU)层面阻止继承，用户 *PaulBurke* 将仅接收直接定义于 Databases 组织单位上的组策略对象( Group Policy Object ,GPO)。若在 Gurus 组织单位层面阻止继承，*PaulBurke* 将接收 Databases 组织单位上的 GPO 以及从 Gurus 组织单位继承而来的 GPO。阻止继承的组织单位会阻断任何更高级别的 GPO 应用于以该被阻止的组织单位为起点的分支。事实上，我们可以对 *mycorp.com* 域内任何组织单位阻止继承。例如，若想阻止域及站点级别的 GPO 应用，对 Financial Sector 组织单位阻止继承是合理的。
+- 如果在 Databases OU 上阻止继承，来自 Gurus OU 及更高层级的普通 GPO 链接将不再适用。PaulBurke 仍会接收直接链接到 Databases OU 的 GPO，以及任何适用的上级强制（Enforced）链接。
+- 如果在 Gurus OU 上阻止继承，来自 Gurus 上级的普通 GPO 链接将被阻断；但直接链接到 Gurus OU 和其下级 Databases OU 的 GPO 仍会应用，适用的上级强制链接也仍然有效。
 
-若不谨慎管理，此举可能引发问题。例如，假设您已将某组织单位分支的控制权委派给一组管理员，并允许他们操作该分支上的 GPO。您可能正将 GPO 应用于层级中更上层的组织单位，并希望此委派分支接收这些策略。然而，分支管理员有能力阻止继承您这些父组织单位的策略。他们亦能够配置与您在父 GPO 中设置的某项设置相冲突的设置；在冲突时，分支管理员的子级设置将优先。
+阻止继承会影响从该 OU 开始的整个下级分支。实际上，可以在 *mycorp.com* 域内的任何 OU 上启用这一设置。例如，如果希望阻止普通域级和站点级 GPO 进入 Financial Sector OU 分支，可以在该 OU 上阻止继承；但必须同时检查是否存在仍会生效的强制链接。
 
-您可以在组策略管理控制台( Group Policy Management Console ,GPMC)中右键单击域或组织单位，然后选择“阻止继承”来阻止继承，如图 11-5所示。
+当 OU 分支的管理权限被委派给其他管理员时，阻止继承和子级 GPO 的优先级会影响上级策略的控制范围。上级管理员将 GPO 链接到父 OU 后，分支管理员仍可在下级 OU 启用阻止继承，阻断该分支继承的普通上级链接；他们也可以在下级 GPO 中配置与父级冲突的设置。对于采用覆盖语义的设置，下级 GPO 的较高优先级值会生效。因此，委派 OU 管理权限时，必须同时规划 GPO 编辑权限、链接管理权限和继承设置权限。
+
+在 GPMC 中，右键单击域或 OU 并选择“阻止继承”，即可设置该容器的继承选项，如图 11-5 所示。
 
 
 
@@ -257,22 +254,22 @@ GPO 中未配置的设置会被忽略，只有实际配置的设置才会参与�
 
 图 11-5. 使用 GPMC 阻止继承
 
-为防止此情况，您可以在单个 GPO 链接上勾选“已强制”选项。这允许管理员强制 GPO 被组织单位的所有子级继承。然而，它还有进一步的效果：阻止子组织单位中的 GPO 设置覆盖父 OU 中的冲突设置。通过右键单击 GPMC 中的组策略链接并选择“已强制”，即可使用“已强制”选项，如图 11-6所示。
+强制（Enforced）是应用于单个 GPO 链接的选项。启用后，该链接会越过下级容器的“阻止继承”，并使该链接中的设置保持高于下级普通链接的优先级。强制不会修改 GPO 本身的 ACL，也不会自动授予任何管理员编辑 GPO 或管理链接的权限。在 GPMC 中右键单击 GPO 链接并选择“已强制”，即可启用该选项，如图 11-6 所示。
 
 ![Group policy link context menu](./image/11.%20Group%20Policy%20Primer/httpatomoreillycomsourceoreillyimages1663451.webp)
 
 
 图 11-6. 组策略链接上下文菜单
 
-> **注意**：“强制”设置是基于每个组策略链接配置的。你无法将给定的组策略对象( Group Policy Object ,GPO )设置为在域范围内全局强制。
+“强制”是链接级别的设置。同一个 GPO 链接到多个站点、域或 OU 时，各链接分别配置强制状态；不存在对 GPO 对象本身设置一次、使它在整个域或林范围内全局强制的选项。
 
-假设我们通过财务部门组织单位( Organizational Unit ,OU )上的一个组策略对象更改了注册表设置。不幸的是，另一位管理员随后在专家部门组织单位上将相同的注册表设置（以及许多其他设置）设置为冲突值，并且在数据库部门组织单位上阻止了继承。默认情况下，注册表设置只会正确地应用于财务部门组织单位，因为专家部门组织单位接收到不同的设置（由于继承规则，子级在冲突时覆盖父级），而数据库部门组织单位不会继承这两个策略。要解决这两个问题，我们可以将原始的财务部门组织单位组策略对象链接设置为“强制”。这将阻止专家部门组织单位上的组策略对象中的特定设置修改它，而不会影响任何其他组策略设置。我们的组策略对象也将被强制向下传递，越过在数据库部门组织单位上设置的“阻止继承”。
+假设 Finance OU 是父级，Experts OU 和 Databases OU 是它的两个子 OU。Finance OU 上链接的 GPO 将某个注册表值设为 `1`；Experts OU 上的另一个 GPO 将同一设置改为 `0`；Databases OU 则启用了“阻止继承”。在默认继承下，Experts OU 的子级设置会覆盖 Finance OU 的冲突值，Databases OU 则不会继承 Finance OU 的普通 GPO 链接。将 Finance OU 上的 GPO 链接设为“强制”后，该链接会越过 Databases OU 的阻止继承，并在冲突设置上保持高于 Experts OU 普通链接的优先级。Experts 和 Databases 上的其他非冲突设置仍可应用。强制只改变该 GPO 链接的继承与优先级，不修改 GPO ACL，也不授予任何管理员新的编辑权限。
 
-> **补充说明**：如果不同层级的管理员对策略控制范围存在冲突，应分别审查 GPO 的编辑权限、站点或 OU 的链接管理权限以及继承设置的管理权限。强制链接影响策略选择与优先级，并不改变 GPO 本身的 ACL，也不代替合理的委派设计。参见 [Microsoft：Group Policy scope](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-scope)。
+**管理委派与继承边界**：不同层级的管理员对策略控制范围存在冲突时，应分别审查 GPO 编辑权限、站点或 OU 的链接管理权限，以及继承设置的管理权限。强制链接影响策略选择与优先级，不会修改 GPO 本身的 ACL，也不能替代合理的委派设计。参见 [Microsoft：Group Policy scope](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-scope)。
 
 #### 组策略的刷新与客户端处理
 
-> **注意**：如果需要在正常计划之外触发组策略刷新( Group Policy Refresh ),可以使用 Windows 附带的 *gpupdate* 工具。如果修改了任何只能在计算机启动或用户登录时应用的策略,*gpupdate* 会询问你是否要重启或注销。Windows 还包含一个名为 *gpresult* 的工具,用于显示已应用策略的详细信息。
+需要立即触发策略刷新时，可以使用 Windows 自带的 `gpupdate`。如果待应用设置要求计算机启动或用户登录阶段处理，`gpupdate` 会提示是否重启计算机或注销用户。`gpresult` 用于查看当前用户和计算机实际应用的策略结果；命令成功结束并不代表所有需要前台处理的设置已经生效。
 
 Windows Server 2012 和 Windows 8 时代的组策略管理工具增加了 Invoke-GPUpdate cmdlet，用于安排本地或远程组策略刷新。它与客户端直接运行 gpupdate 的目标相似，但远程触发需要相应管理权限及网络条件，成功安排刷新并不证明目标已成功应用所有设置。
 
@@ -280,9 +277,9 @@ Windows Server 2012 和 Windows 8 时代的组策略管理工具增加了 Invoke
 
 ##### 组策略刷新频率
 
-默认情况下,Windows 工作站和成员服务器每 90 分钟刷新一次策略,域控制器( Domain Controller ,DC)则每 5 分钟刷新一次。为避免所有计算机同时从域控制器获取策略,每台计算机都会在刷新周期上叠加一个随机偏移间隔。默认情况下,工作站和成员服务器的该偏移间隔为最大 30 分钟的随机值,域控制器则为 0 分钟。刷新间隔与偏移间隔均可配置。要修改这些设置,既可以修改计算机的注册表,也可以编辑应用于该计算机的组策略对象( Group Policy Object ,GPO)。相关 GPO 设置位于“管理模板”下“系统”部分中的“组策略”节点。
+默认情况下，Windows 工作站和成员服务器每 90 分钟刷新一次策略，域控制器（Domain Controller，DC）每 5 分钟刷新一次。为避免所有计算机同时向 DC 请求策略，工作站和成员服务器会在刷新周期上增加一个最长 30 分钟的随机偏移；域控制器的默认偏移为 0 分钟。刷新间隔和偏移间隔均可通过组策略配置。
 
-计算机策略的注册表项位于 `HKLM\Software\Policies\Microsoft\Windows\System` 键下。具体值列于表 11-1。
+计算机策略的注册表值位于 `HKLM\Software\Policies\Microsoft\Windows\System`，对应的策略设置位于“计算机配置”→“管理模板”→“系统”→“组策略”。这些值由 GPO 管理，不应通过逐台手动修改注册表来维护。具体值列于表 11-1。
 
 
 
@@ -306,98 +303,130 @@ Windows Server 2012 和 Windows 8 时代的组策略管理工具增加了 Invoke
 | `GroupPolicyRefreshTime`       | *说明:* 用户的刷新间隔*数据类型:* `REG_DWORD`*有效范围:* 0 – 64,800 分钟 |
 | `GroupPolicyRefreshTimeOffset` | *说明:* 用户的偏移间隔*数据类型:* `REG_DWORD`*有效范围:* 0 – 1,440 分钟。 |
 
-> **警告**：尽管我们在此提供了组策略( Group Policy )将使用的注册表值,但我们不建议手动编辑这些注册表值。请始终使用组策略对象( Group Policy Object ,GPO)来配置这些设置。
+将计算机或用户策略的刷新间隔设为 `0` 不会关闭后台刷新。MS-GPOL 规定，Windows 会忽略该值，并将相应刷新基准设为约 7 秒，显著增加网络请求和客户端处理负担。禁用周期性后台刷新应使用“关闭组策略后台刷新”（Turn off background refresh of Group Policy）策略，而不是把刷新间隔设为 `0`。参见 [MS-GPOL：Appendix A—Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/464c123c-a6f3-4c90-8194-9a58c96d6b41)。
 
 #### 应对组策略导致的性能下降
 
-将组策略( Group Policy )引入环境会在一定程度上影响计算机启动和用户登录时间。具体影响程度因环境而异，你需要在自己环境中进行测试，以得出具有代表性的数值。我们不建议为了加快启动和登录速度而放弃组策略，但确实建议在规划将应用于特定用户或计算机的策略数量时保持精简。在规划组策略部署时，可以从速度角度考虑以下几个事项。
+组策略处理会增加计算机启动和用户登录阶段的工作量。实际耗时取决于适用 GPO 的数量、客户端扩展（CSE）执行内容、目录和 SYSVOL 的访问延迟，以及筛选器的计算开销。性能优化应减少不必要的 GPO 链接和昂贵的扩展操作，同时保留必要的安全与配置策略。规划时应在代表性客户端上测量前台处理时间，并据此调整策略结构。
 
 ##### 限制适用的组策略对象( Group Policy Object ,GPO )数量
 
-Microsoft 对于为 GPO 设计 Active Directory 基础结构有自己的看法。建议组织单位( Organizational Unit ,OU )结构的深度不要超过 10 层，以免在登录期间应用策略耗费过多时间。请注意，问题不在于 OU 的数量，而在于链接到 OU 的策略数量。因此，如果有 5 个策略被链接，那么无论这些策略是链接在 3 层 OU 还是 10 层 OU 上，你看到的性能影响都相同。
+Microsoft 的组策略设计指南建议将 OU 层次结构控制在 10 层以内。这是便于管理和排查的设计建议，不是 Windows 的硬性深度限制。策略处理成本主要取决于客户端实际取得并处理的 GPO 数量及各 CSE 的工作量；在 GPO 数量和扩展行为相同的情况下，链接分布在 3 层还是 10 层 OU，通常不会像额外增加多个 GPO 那样显著增加处理时间。
 
 ##### 限制跨域链接
 
-一个域的管理员可以创建 GPO，并将其应用到另一个域中的站点( Site )、域或组织单位。例如，如果 *child.mycorp.com* 的管理员有权访问 *mycorp.com* 中的集中设置 GPO，该管理员就可以将 *mycorp.com* 的 GPO 链接到 *child.mycorp.com* 域中的域或组织单位。
+GPO 可以链接到同一林中另一个域的站点、域或 OU。例如，管理员可以将 `mycorp.com` 域中保存的 GPO 链接到 `child.mycorp.com` 域中的 OU。该操作要求具备目标目录位置的 GPO 链接权限，并且客户端能够访问 GPO 所在域的目录服务和 SYSVOL。GPMC 不支持将一个林中的 GPO 链接到另一个林的目录位置。
 
-虽然这种设置可行，但通常不建议这样做。为了让 *child.mycorp.com* 域中的客户端应用来自 *mycorp.com* 的策略，它们必须联系 *mycorp.com* 中的域控制器( Domain Controller ,DC )，以便访问 *mycorp.com* 中的 Sysvol 共享。这会减慢登录和启动时间，尤其是在连接速度较慢时。与其在域之间链接策略，我们通常建议在每个域中物理复制这些策略。通过导入/导出来复制策略的方法将在本章后面讨论。
+跨域链接会引入对源域 DC、DNS、信任和 SYSVOL 网络路径的依赖。`child.mycorp.com` 的客户端应用来自 `mycorp.com` 的 GPO 时，必须能够读取源域中的 GPC 和 GPT；跨 WAN 访问会增加策略获取延迟，并扩大故障排查范围。需要在多个域使用相同策略时，应在各域分别创建 GPO，并通过 GPMC 备份/导入或其他受支持的配置复制流程分发设置，而不是让远程客户端长期依赖源域的 SYSVOL。
 
-有关 GPO 和广域网( Wide Area Network ,WAN )链接的详细信息，请参阅即将出现的侧栏 GPO 如何在慢速链接上工作。
+有关 GPO 和广域网（Wide Area Network，WAN）链接的详细信息，见下文“GPO 如何在慢速链接上工作”。
 
 ##### 限制站点策略( Site Policies )的使用
 
-在多域环境中运行时，应用站点策略与跨域链接( Cross-Domain Linking )具有相同的限制。默认情况下，基于站点的策略( Site-Based Policies )存储在林根域( Forest Root Domain )的域控制器( Domain Controller ,DC)上。客户端要应用这些策略，必须联系根域中的域控制器以检索策略。
+在多域环境中使用站点链接 GPO 时，需要特别关注 GPO 的存储域和目标客户端所在域。GPO 是按域存储的目录对象：GPC 位于创建该 GPO 的域中，配套 GPT 位于该域的 SYSVOL 中；将 GPO 链接到站点，并不会把 GPO 本身存储到站点对象中。站点链接 GPO 的存储位置取决于创建它时所选择的域，而不是固定在林根域。GPMC 不提供直接在站点上“创建并链接”GPO 的操作；管理员需要先在某个域中创建 GPO，再使用“链接现有 GPO”将其关联到站点。
 
-我们通常建议组织寻求基于站点的策略的替代方案。基于站点的策略往往会让管理员在管理和故障排除时感到困惑，因为管理员除了检查域和组织单位( Organizational Unit ,OU)之外，还必须记得检查站点以查找策略。此外，基于站点的策略通常需要遍历一条或多条广域网( Wide Area Network ,WAN)链路才能检索策略。
+站点链接 GPO 可以应用于该站点内不同域的用户和计算机，但实际应用仍受安全筛选、WMI 筛选和 GPO 权限限制。如果 GPO 存储在与目标客户端不同的域中，客户端就需要访问该源域的域控制器和 SYSVOL，并满足 DNS、信任和权限要求。将站点 GPO 集中存放在林根域是一种可选的管理设计，并非系统默认行为；如果目标客户端需要跨 WAN 访问源域，可能增加策略获取时间和故障排查复杂度。参见 [Microsoft：Group Policy Management Console](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-management-console) 和 [Working with Group Policy Objects using GPMC](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn789193(v=ws.11))。
 
-组策略对象( Group Policy Object ,GPO)如何跨慢速链路( Slow Link )工作
+站点级 GPO 适用于按网络站点划分的用户和计算机。使用站点级策略会增加一个管理范围，故障排查时必须同时检查站点链接、域链接和 OU 链接。站点 GPO 的 GPC/GPT 若存储在远离客户端的域中，客户端还必须跨 WAN 访问源域的目录服务和 SYSVOL。部署前应确认站点划分、GPO 存储域、网络路径和故障恢复方案。
 
-GPO 甚至用户配置文件( User Profile )仍然可以跨慢速链路工作，而且许多配置都交由管理员掌控。管理员可以指定慢速链路定义中使用的速度。对于计算机和用户，需要关注以下策略区域：
+##### GPO 在慢速链路上的处理
 
-- 策略→计算机配置→管理模板→系统→组策略→组策略慢速链接检测
-- 策略→用户配置→管理模板→系统→组策略→组策略慢速链接检测
+慢速链路检测用于判断客户端与为其提供策略的域控制器（Domain Controller，DC）之间的连接速度。默认阈值为 500 Kbps（千比特每秒），而不是 500 KB/s（千字节每秒）。计算机配置和用户配置分别具有慢速链路检测设置；管理员可以分别调整两者的阈值。将阈值设为 0 时，系统会把所有连接都视为快速连接。
 
-在原书讨论的默认配置中，慢速链接阈值为 500 Kbps（千比特每秒），而不是 500 KB/s（千字节每秒）。管理员可在支持的范围内配置阈值。具体判定算法及扩展在慢速链接上的处理行为，应结合客户端 Windows 版本与实际策略设置理解。
+慢速链路并不意味着整个 GPO 一律应用或一律跳过。组策略由多个客户端扩展（Client-Side Extension，CSE）负责处理；扩展可以定义自己在慢速链路上的行为，管理员也可以通过相应策略控制是否允许扩展跨慢速连接处理。因此，应区分链路判定、扩展是否允许跨慢速链路处理，以及扩展是否需要前台同步处理这三个问题。
 
-以下是 Windows Vista/Windows Server 2008 之前的伪代码算法：
+##### Windows 2000、Windows XP 和 Windows Server 2003 的历史检测算法
+
+在 Windows 2000、Windows XP 和 Windows Server 2003 中，Group Policy 使用 ICMP Echo 请求检测 DC 的可达性并估算链路速度。以下伪代码展示了该时期使用的检测思路：
 
 ```
-Ping server with 0KB of data :
+Ping server with 0 bytes of data :
    Receive response#1 as a time in milliseconds (ms)
 If response#1 < 10ms Then
    Exit as this is a fast link
 Else
-   Ping server with 2KB of data :
+   Ping server with 2KB of uncompressible data :
       Receive response#2 as a time in milliseconds
    Calculate Total-speed as response#2-response#1
 End If
-Ping server with 0KB of data :
+
+Ping server with 0 bytes of data :
    Receive response#1 as a time in milliseconds
 If response#1 < 10ms Then
    Exit as this is a fast link
 Else
-   Ping server with 2KB of data :
+   Ping server with 2KB of uncompressible data :
       Receive response#2 as a time in milliseconds
    Calculate Total-speed as Total-speed + (response#2-response#1)
 End If
-Ping server with 0KB of data :
+
+Ping server with 0 bytes of data :
    Receive response#1 as a time in milliseconds
 If response#1 < 10ms Then
    Exit as this is a fast link
 Else
-   Ping server with 2KB of data :
+   Ping server with 2KB of uncompressible data :
       Receive response#2 as a time in milliseconds
    Calculate Total-speed as Total-speed + (response#2-response#1)
 End If
- 'Average the total speed of (response#2-response#1)
-Difference-in-milliseconds = Total-Speed/3
-'If we know 2KB (16,384 bits) was moved in a certain number
-'of milliseconds, then we need to calculate the number
-'of bits moved per second (not per ms)
-Bits-per-second-value = (16384 * 1000/Difference-in-milliseconds)
-'Eight bits is a byte, so calculate bytes/second
-bps-value = (Bits-per-second-value * 8)
-'Calculate kilobytes/second to compare against GPO value
-Kbps-value = bps-value / 1024
+
+'Average the total time difference across the three measurements
+Difference-in-milliseconds = Total-speed / 3
+
+'The historical algorithm accounts for 2 KB transferred in each direction:
+'2 * 2 KB * 1000 ms/sec = 4000 KB/sec (decimal units)
+'Convert bytes to bits: 4000 * 8 = 32000 Kbps
+Kbps-value = 32000 / Difference-in-milliseconds
 ```
 
-Windows Vista/Windows Server 2008 及更高版本的客户端依赖网络位置感知( Network Location Awareness ,NLA)服务来确定链路是否缓慢。
+旧版算法重复测量三次，取每次 2 KB Echo 请求与基准探测之间的时间差平均值。Echo Reply 会返回相同大小的数据，因此每轮往返按两个方向各传输 2 KB 计算，总计 4 KB。按十进制单位换算，4 KB × 1,000 ms/s × 8 bit/byte = 32,000 Kbit·ms/s，因此估算链路速度为 `32,000 / 平均时间差（ms）` Kbps。平均时间差为 64 ms 时，估算值为 500 Kbps。该算法只用于理解 Windows 2000、Windows XP 和 Windows Server 2003 的历史实现，不适用于现代客户端。参见 [Microsoft：Windows Server 2003 Deployment Kit—Designing a Managed Environment](https://www.microsoft.com/en-us/download/details.aspx?id=13750) 和 [MS-GPOL：Appendix A—Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/464c123c-a6f3-4c90-8194-9a58c96d6b41)。
 
-以下 GPO 会跨慢速链路应用：
+从 Windows Vista 和 Windows Server 2008 开始，Group Policy 改用网络位置感知（Network Location Awareness，NLA）服务，根据客户端与 DC 之间的正常网络流量估算链路速度，不再依赖旧版 ICMP 探测算法。微软的 [MS-GPOL 产品行为说明](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/464c123c-a6f3-4c90-8194-9a58c96d6b41)明确区分了旧版系统使用 ICMP，以及较新系统通过 NLA 估算链路速度的行为。
 
-- 当用户在登录屏幕上使用“使用拨号连接登录”复选框登录时，会应用用户策略。
-- 当计算机是与远程访问服务器( Remote Access Server ,RAS)属于同一域的成员，或者位于与 RAS 服务器所在域有信任关系( Trust Relationship )的域中时，这两组策略都会应用。
+##### 慢速链路上的客户端扩展处理
 
-GPO 不会应用于：
+以下是 Windows Server 2003 时代的慢速链路处理默认值。该表用于说明历史版本中各扩展的默认行为，不应直接视为所有现代 Windows 版本的统一配置：
 
-- 使用缓存凭据( Cached Credentials )完成登录时
-- 对于属于不同域的计算机
+| 客户端扩展或策略区域 | 历史默认行为 |
+| --- | --- |
+| 安全设置（Security Settings） | 启用，不能关闭 |
+| IP 安全策略（IP Security） | 启用 |
+| EFS 恢复策略（EFS Recovery） | 启用 |
+| 软件限制策略（Software Restriction Policies） | 启用 |
+| 无线网络策略（Wireless） | 启用 |
+| 管理模板（Administrative Templates） | 启用，不能关闭 |
+| 软件安装（Software Installation） | 禁用 |
+| 脚本（Scripts） | 禁用 |
+| 文件夹重定向（Folder Redirection） | 禁用 |
+| Internet Explorer Maintenance | 启用 |
 
-在所有这些情况下，默认只应用安全设置( Security Settings )（即 IP 安全( IP Security )、加密文件系统( Encrypting File System ,EFS)恢复等）和管理模板( Administrative Template )设置；而文件夹重定向( Folder Redirection )、磁盘配额( Disk Quota )、脚本( Script )及软件安装策略( Software Installation Policy )不会应用。无法关闭必须应用的注册表设置( Registry Settings )。不过，可以使用这些组策略对象( Group Policy Object ,GPO)中的相关节，更改其他任何设置的默认状态，包括安全设置。
+这些默认值来自 Microsoft《Windows Server 2003 Deployment Kit》的慢速链路处理说明。管理员可以针对支持相关设置的客户端扩展，配置是否允许其跨慢速网络连接处理策略。参见 [Microsoft Download Center：Windows Server 2003 Deployment Kit—Designing a Managed Environment](https://www.microsoft.com/en-us/download/details.aspx?id=13750) 中的 “Group Policy and Slow Links” 一节。
+
+在现代 Windows 中，不能简单地认为慢速链路只处理安全设置和管理模板。每个 CSE 的实际行为取决于操作系统版本、扩展实现和相应策略。当前的“配置组策略慢速链路检测”（Configure Group Policy slow link detection）策略仍以 Kbps 为单位，默认阈值为 500 Kbps；当设置为 0 时，所有连接都视为快速连接。参见 [Microsoft：ADMX_GroupPolicy Policy CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-grouppolicy)。
+
+慢速链路处理与前台/后台处理是两个不同维度。软件安装和文件夹重定向等扩展要求在计算机启动或用户登录阶段进行前台处理。启用“检测到慢速网络连接时将组策略处理改为异步”（SlowlinkDefaultToAsync）后，客户端可以将适用的处理转为后台异步执行；需要前台同步处理的扩展不会在该次后台刷新中完成，而是在下一次满足条件的前台处理阶段运行。参见 [Microsoft：Group Policy processing](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing) 和 [ADMX_GroupPolicy Policy CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-grouppolicy)。
+
+##### 远程访问连接与组策略
+
+慢速链路和远程访问（Remote Access）相关，但两者不是同一概念。对于拨号或远程访问场景，应区分以下情况：
+
+- 用户在登录屏幕选择“使用拨号连接登录”（Logon using dial-up connection）时，若计算机属于 RAS 服务器所在域或受其信任的域，登录流程可以在建立远程连接后获取用户和计算机策略。计算机级软件安装和启动脚本属于前台启动处理，不能在登录屏幕的拨号阶段补做；该场景下，计算机策略通过登录期间的后台刷新处理。
+- 如果用户先使用缓存凭据（Cached Credentials）完成登录，然后才建立远程访问连接，组策略不会因为连接刚刚建立就立即重新处理；后续仍会按照正常的后台刷新机制处理。
+- 工作组计算机不会接收域 GPO。计算机没有加入域，因此不会应用域级计算机策略。
+
+以上是远程访问场景的处理规则，不能据此推断“使用缓存凭据登录”或“计算机属于另一个域”就会永久阻止组策略应用。跨域环境中的 GPO 是否适用，还需要检查域信任、链接位置、权限及客户端是否能够访问 GPO 所在域的目录服务和 SYSVOL。
+
+##### 组策略慢速链路与漫游用户配置文件的区别
+
+组策略慢速链路检测与漫游用户配置文件（Roaming User Profile）的慢速连接检测是两个不同的机制。后者由用户配置文件服务（User Profile Service）负责，用来决定登录时是否从服务器下载漫游配置文件。它也会使用 NLA 采集的网络统计信息，但还具有独立的 `PingBufferSize`、响应延迟和用户配置文件策略设置。
+
+用户配置文件服务的慢速连接检测算法与组策略的慢速链路检测相互独立。Windows Server 2016 及更早版本使用较早的文件传输测量方式；Windows Server 2019 和 Windows 10 1809 及更高版本采用新的读写测量模式，先写入 `PingBufferSize + 8 KB` 数据，再执行四次读取，以估算延迟和吞吐量。该机制使用 500 Kbps 和 120 ms 等阈值判断是否从服务器下载漫游配置文件，不决定组策略 CSE 是否跨慢速链路处理。
+
+有关用户配置文件服务的独立检测机制、注册表配置及版本差异，请参阅 [Microsoft：Managing User Profile Service slow link detection](https://learn.microsoft.com/en-us/troubleshoot/windows-server/user-profiles-and-logon/manage-profile-service-slow-link-detection)。
 
 ##### 在 WMI 筛选器中使用简单查询
 
-如果某个 GPO 关联了 Windows Management Instrumentation（WMI）筛选器，客户端会在策略处理过程中于目标计算机上执行该筛选器中的 WQL 查询，并根据查询结果决定该 GPO 是否适用。每个 GPO 只能关联一个 WMI 筛选器，但同一个筛选器可以被多个 GPO 复用。复杂或低效的查询会增加策略处理时间；因此，应优先使用安全筛选限定用户和计算机范围，只在确实需要根据操作系统、硬件或其他 WMI 数据判断时才使用 WMI 筛选器。对于组策略首选项中的单个项目，可以考虑使用项目级目标筛选（Item-level Targeting），避免为了一个设置而对整个 GPO 执行复杂 WMI 查询。
+WMI 筛选器在目标计算机上执行 Windows Management Instrumentation（WMI）查询，并根据查询结果决定 GPO 是否适用。每个 GPO 只能关联一个 WMI 筛选器，同一个筛选器可以被多个 GPO 复用。WMI 筛选由 Windows XP、Windows Server 2003 及更新版本的组策略客户端支持；Windows 2000 客户端不会评估 WMI 筛选器，带有此类筛选器的 GPO 不会按预期完成筛选。复杂或低效的查询会增加策略处理时间，因此应优先使用安全筛选限定用户和计算机范围，只在需要根据操作系统、硬件或其他 WMI 数据判断时才使用 WMI 筛选器。组策略首选项中的单个项目可以使用项目级目标筛选（Item-level Targeting），避免为了一个设置而对整个 GPO 执行复杂 WMI 查询。
 
 可以先在目标操作系统上单独测试 WQL 查询，再观察 Group Policy Operational 日志中的处理耗时。下面示例仅用于测量本机 WMI 查询本身的耗时，并不等同于完整的 GPO 处理时间：
 
@@ -428,7 +457,7 @@ PS C:\> Measure-Command {
 3. 从该 GPO 的安全筛选器中移除 Authenticated Users,并添加 Finance Users 组。
 4. 将该 GPO 链接到 People OU。
 
-完成这些操作后，在普通用户组策略处理过程中，People OU 中属于 Finance Users 且满足其他筛选条件的用户可以应用该策略。需要特别注意的是，2016 年 MS16-072 安全更新后，Windows 使用计算机的安全上下文获取用户 GPO。移除 Authenticated Users 的默认筛选权限时，应确保相关计算机账户仍具备读取该 GPO 的权限，例如在 Delegation 选项卡中为 Domain Computers 授予 Read，而不必同时授予 Apply Group Policy。否则，即使用户通过了安全筛选，仍可能无法取得策略内容。参见 [Microsoft 关于用户 GPO 读取权限的说明](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/cannot-apply-user-gpo-when-computer-objects-dont-have-read-permissions)。
+完成这些操作后，People OU 中属于 Finance Users 且满足其他筛选条件的用户可以应用该策略。MS16-072（2016 年）改变了用户 GPO 的获取安全上下文：客户端使用计算机账户的安全上下文读取用户 GPO。移除 `Authenticated Users` 的默认筛选权限后，必须确保相关计算机账户仍有读取该 GPO 的权限。例如，可以在 Delegation 选项卡中为 `Domain Computers` 授予 `Read`，但不授予 `Apply Group Policy`。用户组仍需具备 `Read` 和 `Apply Group Policy`，才能通过安全筛选应用用户配置。参见 [Microsoft：用户 GPO 读取权限要求](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/cannot-apply-user-gpo-when-computer-objects-dont-have-read-permissions)。
 
 #### 环回合并模式与环回替换模式
 
@@ -452,9 +481,7 @@ PS C:\> Measure-Command {
 
 *补充示意图：示意用户 GPO 列表的构建方式，实际处理仍需满足 GPO 链接、筛选和其他配置条件。*
 
-环回模式是应用到目标计算机的计算机级设置，不是仅影响启用它的单个 GPO。一旦目标计算机的有效配置启用了环回处理，用户登录该计算机时就会按照选定模式构建用户 GPO 列表，而不仅是执行设置环回模式的那个 GPO 中的用户配置。
-
-> **警告**：认为环回模式( Loopback Mode )是基于每个组策略对象( Group Policy Object ,GPO)启用的，这是 Active Directory 管理员中常见的一种误解。在启用环回模式之前，请务必了解此行为！
+环回处理是计算机配置中的策略设置，不是单个 GPO 的属性。只要某台计算机的有效计算机策略启用了环回处理，该计算机上的用户登录时就会按 Merge 或 Replace 模式构建用户 GPO 列表；它影响登录到该计算机的用户策略处理，而不只影响包含环回设置的那个 GPO。
 
 #### 补充原理：从策略链接到客户端扩展
 
@@ -474,7 +501,13 @@ PS C:\> Measure-Command {
 
 **安全筛选、WMI 筛选与读取权限**
 
-安全筛选判断目标主体的有效权限，通常涉及 Read 与 Apply Group Policy。用户策略的读取身份与适用对象应分开：MS16-072 之后，计算机上下文负责获取适用的用户 GPO，因此计算机本身需要相应读取权限；用户仍需要满足用户策略的适用权限。WMI 筛选器在目标计算机上求值，用于添加环境条件，并不取代 ACL。
+安全筛选判断用于构建 GPO 列表的策略主体是否具有相应权限，但环回处理会改变用于构建列表的主体。需要把 **GPO 列表来源** 与 **最终接收用户配置的登录用户** 区分开来：
+
+- **普通模式**：用户 GPO 列表根据用户账户计算。用户需要对目标 GPO 具有 Read 和 Apply Group Policy 权限。MS16-072 之后，客户端使用计算机账户的安全上下文读取用户 GPO，因此计算机账户还必须具有 Read 权限；这并不意味着计算机也必须具有 Apply Group Policy 权限。
+- **环回合并模式（Merge）**：客户端分别计算用户账户和计算机账户的 GPO 列表，再将计算机列表追加到用户列表。用户来源的列表仍按用户账户的安全筛选结果确定，计算机账户需要 Read 权限以读取用户 GPO；计算机来源的列表则按计算机账户筛选，计算机账户必须具有 Read 和 Apply Group Policy 权限。计算机来源列表中的 User Configuration 设置会应用于当前登录用户。
+- **环回替换模式（Replace）**：客户端只根据计算机账户计算 GPO 列表，再将其中的 User Configuration 设置应用于当前登录用户。因此，计算机账户必须对这些 GPO 具有 Read 和 Apply Group Policy 权限；不能再套用普通用户 GPO 的安全筛选规则，要求登录用户必须属于同一个筛选组。
+
+如果 GPO 同时包含 Computer Configuration 和 User Configuration，还应确保计算机账户具有应用计算机设置所需的权限。WMI 筛选器在目标计算机上求值，用于补充环境条件，并不取代 GPO 的安全描述符。不能脱离 DACL 中 ACE 的实际顺序，笼统断言“显式拒绝始终优先于允许”。Windows 访问检查按 DACL 中的 ACE 顺序处理请求权限位；规范化 DACL 通常将适用的拒绝 ACE 排在允许 ACE 之前，但这是 ACL 的规范排序要求，不是可以忽略实际顺序的全局覆盖规则。如果一个较早的允许 ACE 已满足请求的全部权限位，后续拒绝 ACE 不会撤销已经满足的权限位。因此，判断 GPO 的 `Read` 与 `Apply Group Policy` 时，应检查有效 DACL、ACE 顺序、匹配的 SID、访问掩码及继承情况。有关组策略环回和用户 GPO 读取权限，参见 [Microsoft：Loopback processing of Group Policy](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/loopback-processing-of-group-policy)、[MS-GPOL：Policy Source Mode](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/b5141776-8bf0-4cba-b3b9-0355b5983ab8)、[MS16-072 后的用户 GPO 读取权限](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/cannot-apply-user-gpo-when-computer-objects-dont-have-read-permissions) 和 [Microsoft：将 GPO 应用于 RDS 服务器](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/apply-group-policy-objects-rds)；关于 DACL ACE 顺序和访问检查，参见 [MS-DTYP：Access Check Algorithm Pseudocode](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/4f1bbcbb-814a-4c70-a11e-2a5b8779a6f9) 和 [Microsoft：How AccessCheck Works](https://learn.microsoft.com/en-us/windows/win32/secauthz/how-dacls-control-access-to-an-object)。
 
 环回处理改变用户策略列表的构建方式。Merge 在通常的用户范围之后纳入计算机位置对应的用户配置列表，Replace 则采用计算机位置的用户配置列表。环回并不表示把 Computer Configuration 当作 User Configuration，也不是让用户继承计算机账户的访问令牌。
 
@@ -538,13 +571,13 @@ PS C:\> Measure-Command {
 
 当只设置应用于计算机的 GPO 的用户部分时，使用环回替换模式。对于在主站点登录到 Marketing 计算机的 Finance 用户，应用于该用户的唯一策略是 ABCD，即应用于该 Marketing 计算机的 GPO 的用户部分。
 
-> **警告**：管理员必须意识到，环回模式可能影响登录时间，特别是在使用环回模式的合并模式时。
+合并模式会先处理用户位置的 GPO 列表，再追加计算机位置的用户配置列表，因此可能增加登录阶段需要处理的策略数量。共享桌面和 RDS 环境部署环回时，应测量用户登录时间，并控制计算机 OU 上链接的 GPO 数量及各 CSE 的处理开销。
 
 #### WMI 筛选
 
 WMI 筛选允许将 Windows Management Instrumentation（WMI）查询关联到 GPO。客户端在处理组策略时，在目标计算机上评估相关查询。可根据硬件、操作系统版本、网络配置等可由 WMI 查询的条件决定是否应用 GPO。一个 GPO 可以关联一个 WMI 筛选器，而同一筛选器可以供多个 GPO 使用。
 
-> **警告**：WMI 筛选器仅在 Windows XP 及更高版本的操作系统上运行。如果带有 WMI 筛选器的策略应用于 Windows 2000 计算机，则 WMI 筛选器将被忽略。
+WMI 筛选由 Windows XP、Windows Server 2003 及更新版本的组策略客户端支持。Windows 2000 客户端不会评估 WMI 筛选器；将关联了 WMI 筛选器的 GPO 链接到包含 Windows 2000 计算机的范围时，不能依赖该筛选器排除这些计算机。
 
 例如，管理员可以根据 VPN 客户端的实际实现，使用 WMI 查询检测特定服务、进程或网络地址条件，从而筛选适合 VPN 场景的 GPO。查询条件必须结合客户端的实际状态设计；WMI 筛选器求值为真只是 GPO 继续处理的条件之一，并不绕过安全筛选或链接范围。
 
@@ -554,37 +587,37 @@ WMI 筛选允许将 Windows Management Instrumentation（WMI）查询关联到 G
 
 - 域 GPO 具有两个组成部分：Group Policy Container（GPC）是 AD 中的目录对象，保存版本、扩展及其他管理信息；Group Policy Template（GPT）位于 SYSVOL，保存策略文件等内容。两部分通过不同的复制机制同步。
 - 单个 GPO 可以根据需要链接到 Active Directory 中的多个站点、域和组织单位。
-- GPO 的计算机配置与用户配置可以分别启用或禁用。通常，计算机配置在启动时处理，用户配置在登录时处理，两者还可按规则进行后台刷新。最终应用范围取决于链接位置、继承、筛选及客户端扩展的处理要求。
-- 链接到 Active Directory 中特定容器的多个 GPO 将按照一系列优先级严格排序应用。默认的优先顺序与 GPO 链接到容器的确切顺序一致。管理员可以根据需要调整优先级。
+- GPO 的计算机配置与用户配置可以分别启用或禁用。计算机配置主要在启动时处理，用户配置主要在登录时处理；两者也会按各自规则进行后台刷新。最终应用范围取决于链接位置、继承、筛选及客户端扩展的处理要求。
+- 链接到同一站点、域或 OU 的多个 GPO 按链接顺序处理。链接顺序编号为 `1` 的 GPO 优先级最高，并在该层级最后处理；管理员可以在 GPMC 中调整链接顺序。
 - 虽然 GPO 由于依赖 Active Directory 而仅存在于域环境中，但单个域计算机或工作组计算机可以为其定义本地策略。
 - 默认情况下，域和上级 OU 的 GPO 可以沿 OU 层次继承。域或 OU 上的阻止继承（Block Inheritance）可以阻止普通上级链接的继承；强制（Enforced）是 GPO 链接的属性，能够使该链接不受阻止继承影响，并在相应冲突处理中保持优先级。强制链接并不会取消安全筛选或 WMI 筛选。
-- 环回模式允许管理员指定可以按计算机覆盖用户设置。实际上，这意味着通常仅适用于计算机的策略的用户部分也会应用于用户（合并模式），或者替代现有用户策略（替换模式）。
-- WMI 筛选允许您配置 WMI 查询，该查询可用作确定是否应应用 GPO 的附加条件。如果筛选器评估为 true，则 GPO 将继续处理；如果评估为 false，则不会处理该 GPO。这是一个强大的功能，因为您有大量 WMI 数据可用于确定是否应应用 GPO。
-- 许多因素可能会减慢客户端上的处理速度，包括尝试一个接一个地处理许多策略。使用环回模式（尤其是在合并模式下）可能会显著影响性能。尝试跨域应用 GPO 也可能导致速度下降，具体取决于域之间的网络速度。最后，WMI 筛选器中的复杂查询可能会对 GPO 处理产生负面影响。
+- 环回处理按计算机对象的位置构建用户 GPO 列表。Merge 将计算机位置的用户配置列表追加到用户位置列表之后；Replace 丢弃普通用户位置列表，只使用计算机位置的用户配置列表。
+- WMI 筛选器在目标计算机上执行 WQL 查询，作为 GPO 适用范围的附加条件。查询结果为真时，GPO 继续处理；结果为假时，该 GPO 不进入后续处理。WMI 筛选不能替代 GPO 的安全筛选和链接范围。
+- 客户端处理时间受适用 GPO 数量、CSE 工作量、环回模式、跨域访问路径和 WMI 查询复杂度影响。合并模式会增加需要处理的用户 GPO 列表；跨域链接会增加对远程 DC 和 SYSVOL 的依赖；复杂 WMI 查询会增加筛选阶段的计算开销。
 - 策略按照称为 LSDOU 的严格顺序应用。此表示法表明先应用本地策略，然后依次是站点 GPO、域 GPO，最后是沿树层次向下应用任何组织单位 GPO。在每一位置，如果存在多个策略，则按优先顺序应用这些策略。
 - 当要将策略应用到客户端时，系统会在实际按顺序应用策略之前先识别要应用的完整策略列表。这是为了确定是否已设置任何可能改变策略顺序或应用的阻止、覆盖或环回设置。
 - ACL 可用于限制 GPO 仅应用于某些单个用户或计算机，或者用户组或计算机组。具体而言，在 GPO 上设置 ACL 以拒绝或允许访问，意味着您可以调整策略的影响范围，而不必采用将 GPO 应用于容器中所有用户或计算机的常规方法。
-- 最后，用户配置文件和策略都可以跨慢速链接应用，但系统用于确定链接是否缓慢的速度可由管理员在单个 GPO 中配置。此外，虽然安全设置和管理模板通常默认应用，但检测到慢速链接时将应用的确切设置可由管理员配置。唯一的例外是管理模板将始终应用；管理员无法控制这一点。
+- 慢速链路检测阈值可以通过组策略配置。慢速链路上的实际处理范围由客户端版本、各 CSE 的默认行为及对应策略决定；Windows Server 2003 时代的扩展默认值不能直接套用于现代 Windows。需要异步处理时，应评估 `SlowlinkDefaultToAsync` 对软件安装、文件夹重定向等前台同步扩展的影响。
 
-### 11.3. 管理组策略
+### 11.3 管理组策略
 
-如前所述，使用组策略时，主要工具是组策略管理控制台( Group Policy Management Console ,GPMC)。GPMC 提供了一个界面，用于查看和编辑策略、了解策略在组织中的应用位置以及排查问题。您可以使用 GPMC 中的组策略建模( Group Policy Modeling )和组策略结果( Group Policy Results )功能来了解策略将如何应用于用户和计算机，并查看最终用户计算机上的实际结果。
+组策略管理控制台（Group Policy Management Console，GPMC）是管理域 GPO 的主要工具。它用于查看 GPO 的链接范围、创建和编辑 GPO、管理筛选与权限、备份和还原策略，并运行组策略建模（Group Policy Modeling）和组策略结果（Group Policy Results）向导。建模功能模拟指定用户和计算机的策略结果；结果功能则报告目标计算机实际应用的策略。
 
 #### 使用组策略管理控制台( Group Policy Management Console ,GPMC)
 
-GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求的一站式平台。您可以浏览林( Forest )并查看 GPO 的应用位置，可以创建和链接 GPO，还可以导入和导出、备份和还原、委派控制以及查看 RSoP 报告，所有这些操作都可以在 GPMC 中完成。
+GPMC 提供 GPO 的集中管理界面。管理员可以浏览林和域，查看 GPO 的链接位置，创建、编辑、链接、导入、备份和还原 GPO，管理委派权限，并查看策略结果集（Resultant Set of Policy，RSoP）报告。
 
 打开 GPMC 时，默认会显示您的用户帐户所在的域( Domain )。如果需要编辑另一个林中的 GPO，请右键单击树中的“组策略管理”节点，然后单击“添加林”。如果需要编辑林中另一个域中的 GPO，请右键单击“域”节点，然后单击“显示域”。
 
-编辑 GPO 时，组策略工具默认会连接并使用主域控制器( Primary Domain Controller ,PDC )仿真器 FSMO 角色所有者。这可以确保不同计算机上的组策略管理编辑器( Group Policy Management Editor ,GPME )的多个副本都集中于同一个域控制器( Domain Controller ,DC )。如果 PDC 不可用，则可能覆盖此行为。如果发生这种情况，GPMC 将显示一个错误对话框，管理员可以选择另一个要使用的 DC。管理员还可以在 GPMC 中手动指定不同的域控制器。
+编辑 GPO 时，GPMC 默认连接持有 PDC Emulator FSMO 角色的域控制器（Domain Controller，DC）。这使不同管理工作站上的 GPMC/GPME 默认将修改提交到同一 DC。无法连接 PDC Emulator 时，GPMC 会提示管理员选择其他 DC；管理员也可以在 GPMC 中手动指定用于编辑的 DC。
 
-如果在多个 DC 上编辑 GPO，可能会导致不一致，因为最后写入 GPO 的人获胜。因此，应避免在多个 DC 上编辑 GPO。
+不要在多个 DC 上并发编辑同一个 GPO。GPC 的目录属性通过 AD 复制传播，GPT 文件通过 SYSVOL 复制传播；不同 DC 上的并发修改可能造成两部分版本不一致或文件冲突。应固定管理 DC，完成编辑后等待 AD 与 SYSVOL 复制收敛，再从其他管理工作站继续修改。
 
 请回顾图 11-7，了解查看 GPO 时 GPMC 的外观。如左窗格所示，您可以浏览林中的各个域，直至特定的组织单位( Organizational Unit )。如果右键单击某个组织单位，您将看到许多与图 11-6所示的相同选项。
 
-在图 11-7 中,Desktops 组织单位( Organizational Unit ,OU)已展开,表明 Desktop Policy GPO 已链接到该 OU(即带有快捷方式/箭头符号的图标)。一个虚拟的组策略对象( Group Policy Object ,GPO)容器已展开,其中列出了域中已创建的所有 GPO。此外还有一个虚拟的 WMI 筛选器( WMI Filter )容器,用于存放已创建的所有 WMI 筛选器对象。请注意,GPO、WMI 筛选器和入门 GPO( Starter GPO )容器都是虚拟的。所谓虚拟,是指组策略管理控制台( Group Policy Management Console ,GPMC)仅仅是将这些对象显示在专用容器中,以便 GPMC 更易用。实际上,这些对象并未存储在 Active Directory 的专用容器中。
+图 11-7 中，Desktops OU 已展开，Desktop Policy GPO 的链接图标显示该 GPO 已链接到此 OU。GPMC 还提供“组策略对象”“WMI 筛选器”和“入门 GPO”三个管理节点；这些节点是按对象类型组织的管理视图，底层对象并不存储在同一个位置：GPO 的 GPC 位于域的 `CN=Policies,CN=System` 容器；WMI 筛选器对象位于域的 `CN=SOM,CN=WMIPolicy,CN=System` 容器；Starter GPO 模板文件保存在 SYSVOL 的 `StarterGPOs` 目录。GPMC 将这些不同存储位置的对象汇总显示，便于管理员管理。参见 [MS-GPOD：WMI Filter Search](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/bda06cd1-8fc4-46e4-98a1-f10c6c60467c) 和 [Microsoft：Group Policy Management Console](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-management-console)。
 
-> **注意**：你还可以右键单击“站点”( Site )容器并选择“显示站点”，以浏览已链接到站点的组策略对象( Group Policy Object ,GPO)。你可以选择要显示哪些站点。
+在 GPMC 的“站点”节点上单击右键并选择“显示站点”，可以选择要显示的站点，并查看链接到这些站点的 GPO。
 
 如果我们再次查看图 11-7，可以看到左窗格中选择了 Desktop Policy，右窗格中显示了若干选项和设置。以下列表汇总了每个选项卡上可用的内容：
 
@@ -630,9 +663,9 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
 如果你需要查找某个特定设置、确认其适用的 Windows 版本或了解策略的默认值，可以使用 Microsoft 发布的 Group Policy Settings Reference Spreadsheet。该表格按 Windows 版本列出管理模板设置，适合与中央存储中的 ADMX/ADML 文件配合使用。参见 [Microsoft：Create and Manage Central Store](https://learn.microsoft.com/en-us/troubleshoot/windows-client/group-policy/create-and-manage-central-store)，其中提供了当前 Windows 版本的管理模板及对应设置参考表。
 
-组策略管理编辑器( Group Policy Management Editor ,GPME )中一个相对较新的功能,是能够为管理模板设置附加注释,如图 11-12 所示。以往,你必须在单独的工具中记录自己的组策略选择(或者像许多公司那样,干脆不做任何记录)。有了注释功能,你的组策略就能实现自我说明。你可以为自己留下提醒,说明某项设置为何要如此配置,从而避免让未来的管理员只能靠猜测。
+GPME 支持为单个管理模板策略设置添加注释，如图 11-12 所示。注释可以记录该设置的配置原因、适用范围和相关变更单，使后续管理员能够理解策略设计意图。
 
-> **注意**：还可以为单个组策略对象( Group Policy Object ,GPO)添加注释:在 GPME 中右键单击树顶部的组策略,单击“属性”,然后选择“注释”选项卡。
+单个 GPO 也有独立的说明字段：在 GPME 中右键单击树顶部的 GPO 节点，选择“属性”，再打开“注释”选项卡。GPO 级注释与单项策略设置的注释分别保存，适合记录不同层次的管理信息。
 
 
 
@@ -646,7 +679,7 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
 #### 组策略首选项
 
-2006 年,Microsoft 收购了 DesktopStandard 公司,并由此获得了一款名为 *PolicyMaker* 的产品。PolicyMaker 后来演变为组策略首选项( Group Policy Preferences ,GPP),并自 Windows Server 2008 起随 Windows 一同发布。借助组策略首选项,你可以通过图形化方式配置许多以往需要复杂的启动和登录脚本才能实现的桌面体验组件。组策略首选项的部分主要功能包括:
+Microsoft 于 2006 年收购 DesktopStandard，并将其 PolicyMaker 技术整合为组策略首选项（Group Policy Preferences，GPP）。GPP 自 Windows Server 2008 起随 Windows 提供，使管理员能够通过图形界面部署许多过去需要启动或登录脚本才能完成的配置。常见的首选项扩展包括：
 
 - 驱动器映射
 - 快捷方式
@@ -656,15 +689,19 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
 
 
-> **历史安全说明（补充）**：原版 GPP 的部分设置支持在 SYSVOL 的首选项数据中保存密码，此机制不提供可靠的凭据保密性。Microsoft 在 2014 年通过 MS14-025 移除了相关密码保存功能；升级管理工具并不会自动清除既有首选项中的历史凭据。维护旧环境时，应清理受影响的配置并按安全运维流程轮换相关凭据。现代部署不应使用组策略文件分发共享账户密码。参见 [MS14-025](https://support.microsoft.com/en-us/servicing/os/windows/2014/05/ms14-025-vulnerability-in-group-policy-preferences-could-allow-elevation-of-privilege-may-13-2014)。
+**MS14-025：GPP 中已存储凭据的风险与清理**
+
+早期 GPP 允许在驱动器映射、本地用户和组、计划任务、服务及数据源等首选项项目中保存用户名和密码。凭据以可逆形式写入 SYSVOL 中的 XML 文件，通常保存在 `cpassword` 属性中；解密所需的 AES 密钥是公开的，因此能够读取 SYSVOL 的域用户可以恢复这些密码。Microsoft 于 2014 年通过 MS14-025 移除了相关首选项扩展中的密码配置功能，但更新不会自动删除此前已经写入的凭据。
+
+审计旧环境时，应检查 GPO、SYSVOL XML 文件和 GPO 备份中的 `cpassword`，识别受影响的首选项项目及其业务依赖。若还需要清理客户端上已部署的项目，应使用相应扩展支持的 Delete 动作或清理选项，并确认客户端已完成清理后再从 GPO 中移除配置。待 GPO 和 SYSVOL 复制收敛后，再轮换所有曾经暴露的账户密码。仅删除 GPO 中的密码字段不能使已经泄露的密码失效；新部署也不应使用 GPP 分发共享账户密码。参见 [MS14-025](https://learn.microsoft.com/en-us/security-updates/securitybulletins/2014/ms14-025) 和 [Microsoft Defender for Identity：Group policy security assessments](https://learn.microsoft.com/en-us/defender-for-identity/security-posture-assessments/group-policy)。
 
 可以在 GPME 的“首选项”节点下查看并探索组策略首选项支持配置的各种选项。有关组策略首选项的当前功能、客户端扩展、常见配置及项目级目标筛选，请参阅 [Microsoft：Group Policy Preferences](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-preferences)。
 
-> **注意**：尽管组策略首选项( Group Policy Preferences ,GPP)最初随 Windows Server 2008 提供，但它并不依赖于您所使用的 Active Directory 版本。只要使用 Windows Server 2008 或更高版本中的组策略( Group Policy )工具，就可以利用组策略首选项。
+GPP 不要求将域功能级别提升到 Windows Server 2008，也不需要扩展 Active Directory 架构；首选项设置保存在 GPO 的 GPT 文件中，由客户端扩展（Client-Side Extension，CSE）处理。部署时应分别确认管理端和目标客户端的支持条件：管理端需要使用支持 GPP 的 GPMC/RSAT；目标客户端必须安装相应的 GPP CSE。Windows Server 2008、Windows 7 及更高版本已包含相应 CSE；Windows XP、Windows Server 2003 和 Windows Vista 等旧版客户端需要安装 KB943729。
 
-组策略首选项（GPP）与普通策略的区别并不是是否参与后台刷新。GPP 由对应的客户端扩展处理，可以在适用的组策略刷新周期中重新应用。首选项通常不阻止用户修改相关设置；但后续刷新可能按照配置的动作重新设置该值。是否再次应用还受到 Apply once and do not reapply、项级目标设置、扩展处理规则及实际权限等条件影响。
+GPP 与策略设置的区别在于强制语义。策略设置由客户端强制执行，用户通常不能直接修改；首选项则部署一个配置值或对象，不阻止用户在本地更改。默认情况下，首选项项目会在后续组策略刷新中重新应用；启用 `Apply once and do not reapply` 后，该项目只在首次满足条件时应用，之后不再自动重写。
 
-从 GPO 中移除设置或使目标脱离作用域后，客户端状态是否自动恢复，取决于扩展及项目语义。很多受管理的注册表策略可以清理失效设置，但并非所有策略都会自动还原之前状态。GPP 项目通常可能保留已经写入的配置；适用项目可以通过 Delete 动作或 Remove this item when it is no longer applied 选项实现相应清理。后者依赖本机记录的处理历史，也有漫游配置文件等限制。图 11-13 展示了首选项动作选项。
+从 GPO 中移除首选项项目，不代表客户端此前创建或修改的对象一定会自动删除。GPP 的清理行为取决于项目类型和 Common 选项：`Delete` 动作明确删除匹配项目；`Remove this item when it is no longer applied` 则在 GPO 或项级目标不再适用时删除该首选项创建的项目，并自动将动作设为 `Replace`。没有启用相应清理行为时，驱动器映射、注册表值、计划任务或本地账户等首选项结果可能继续保留。图 11-13 展示首选项动作选项。
 
 
 
@@ -692,17 +729,27 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
   这将从客户端计算机上删除匹配的设置。
 
-> **注意**：通常,如果要确保客户端计算机上的设置与首选项项目( Preference Item )中配置的内容完全一致,我们建议使用替换( Replace )选项。
+动作选择应与目标结果一致：`Create` 只在项目不存在时创建；`Update` 更新现有项目，不存在时创建；`Replace` 先删除匹配项目再重新创建；`Delete` 删除匹配项目。对于映射驱动器，`Replace` 会先断开再重新映射；对于其他项目，也可能造成服务、任务或本地对象短暂中断。只需创建缺失项目或更新现有值时，使用 `Create` 或 `Update`；只有确实需要重新创建项目，或需要配合“未再应用时删除”行为时，才选择 `Replace`。
 
 ##### 部署组策略首选项
 
-在开始使用组策略首选项( Group Policy Preferences ,GPP )之前,可能需要向客户端工作站部署一个或多个更新。组策略首选项使用一个名为客户端扩展( Client-Side Extension ,CSE )的特殊组件来处理这些设置。某些版本的 Windows 已包含该客户端扩展,而另一些版本则没有。表 11-4列出了哪些版本的 Windows 需要安装客户端扩展。
+GPP 由目标计算机上的客户端扩展（Client-Side Extension，CSE）负责处理。现代 Windows 客户端和 Windows Server 已内置相应组件；只有旧版操作系统需要额外安装历史更新。下表列出早期版本的兼容性要求。它用于解释旧环境，不代表这些已停止支持的操作系统仍适合部署。
 
-> **警告**：如果你当前正在使用 DesktopStandard ProfileMaker 产品，安装组策略首选项( Group Policy Preferences ,GPP)将卸载 ProfileMaker
+表 11-4. GPP 客户端扩展兼容性
+
+| 客户端操作系统 | GPP 客户端扩展要求 | 说明 |
+| --- | --- | --- |
+| Windows XP SP2 及更高版本 | 需要安装 GPP CSE 更新（KB943729） | 仅适用于旧版兼容环境；相关下载已从 Microsoft 下载中心归档。 |
+| Windows Server 2003 SP1 及更高版本 | 需要安装对应版本的 GPP CSE 更新（KB943729） | 需要匹配 x86/x64 等系统架构，并满足 XmlLite 等先决条件。 |
+| Windows Vista | 需要安装对应的 GPP CSE 更新（KB943729 系列） | 该更新用于让 Vista 客户端处理 Windows Server 2008 引入的首选项扩展。 |
+| Windows Server 2008 及更高版本 | 已包含 GPP CSE | 无需为 GPP 单独安装 KB943729。 |
+| Windows 7 及更高版本 | 已包含 GPP CSE | 可处理相应版本支持的首选项扩展。 |
+
+旧环境若仍使用 DesktopStandard ProfileMaker，应先迁移其配置，再安装 GPP CSE；安装 GPP CSE 会替换旧版 PolicyMaker 客户端扩展。Windows XP、Windows Server 2003 和 Windows Vista 已停止支持，不应作为新部署的客户端平台。参见 [Microsoft：Information about new Group Policy preferences in Windows Server 2008](https://support.microsoft.com/en-us/topic/information-about-new-group-policy-preferences-in-windows-server-2008-4d8ed1e5-0b5d-3eca-259d-9585b2d1fa8b)。
 
 ##### 项级目标
 
-组策略首选项( Group Policy Preferences )的一个非常强大的功能称为*项级目标*( Item-Level Targeting ,ILT )。ILT 允许您基于细粒度表达式，根据策略所应用于的用户和计算机的数十种属性，按项控制设置的应用。通常，要筛选哪些设置应用于不同的用户或计算机集，您需要创建单独的 GPO，然后应用安全筛选( Security Filtering )或 WMI 筛选器( WMI Filter )。使用 ILT，您可以筛选 GPO 内的单个首选项。
+项级目标（Item-Level Targeting，ILT）允许为单个 GPP 项目定义细粒度的适用条件。目标条件可以检查用户或计算机的组成员身份、操作系统、站点、IP 地址、注册表、文件、LDAP 查询和 WMI 查询等属性，并可组合多个条件。安全筛选和 WMI 筛选作用于整个 GPO；ILT 则只影响 GPO 内指定的首选项项目，因此同一个 GPO 可以包含面向不同用户或计算机的多个配置项。
 
 要为某个首选项配置 ILT，请打开“属性”，然后选择“公共”选项卡。在“公共”选项卡上，勾选“项级目标”，如图 11-14所示，然后单击“目标”。
 
@@ -726,17 +773,17 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
 #### 使用组策略运行脚本
 
-自 Windows NT 以来，登录脚本( Logon Script )一直是 Windows 域中的一项功能。你仍可以在 Active Directory 中的用户账户属性上定义单个登录脚本，Windows 客户端将在登录时运行该脚本；不过，组策略( Group Policy )为登录脚本提供了更为丰富的体验。你可以在登录时运行多个脚本，此外还可以定义在注销、计算机启动和计算机关闭期间运行的脚本。虽然此功能通常统称为“脚本”，但你可以运行批处理文件、Visual Basic (VB) 脚本、可执行文件或 Windows PowerShell 脚本。
+Windows 域长期支持通过用户账户属性指定登录脚本。组策略扩展了这一能力，允许为用户登录、注销以及计算机启动、关机分别配置多个脚本。脚本类型包括批处理文件、Visual Basic（VB）脚本、可执行文件和 Windows PowerShell 脚本。
 
 
 
-> **注意**：若要在用户登录/注销或计算机启动/关闭时运行 PowerShell 脚本，客户端计算机必须运行 Windows 7/Windows Server 2008 R2 或更高版本。
+Windows PowerShell 脚本节点由 Windows 7 和 Windows Server 2008 R2 引入；客户端必须运行这些版本或更新版本，才能按该组策略扩展处理 PowerShell 登录、注销、启动和关机脚本。
 
 你可以使用组策略管理编辑器( Group Policy Management Editor ,GPME )在组策略中指定一个或多个登录或注销脚本。登录和注销脚本设置位于 *用户配置\策略\Windows 设置\脚本(登录/注销)* 下。双击“登录”节点即可配置登录脚本。在“脚本”节点上，你可以指定除 Windows PowerShell 脚本之外的任何类型的脚本或可执行文件。PowerShell 脚本则在“PowerShell 脚本”节点上指定。配置 PowerShell 脚本与标准脚本的唯一区别在于，组策略允许你定义 PowerShell 脚本是在“脚本”选项卡上指定的脚本/项目之前还是之后运行。
 
-> **注意**：你可以在组策略管理编辑器（ Group Policy Management Editor ，GPME ）中，通过浏览到“计算机配置\策略\Windows 设置\脚本（启动/关机）”来找到启动和关机脚本。
+计算机启动和关机脚本位于 GPME 的“计算机配置”→“策略”→“Windows 设置”→“脚本（启动/关机）”；用户登录和注销脚本位于“用户配置”→“策略”→“Windows 设置”→“脚本（登录/注销）”。
 
-图 11-16 展示了一个配置为在登录时运行的单一 VB 脚本。当你配置任何类型的脚本（登录/注销或启动/关机）时，你需要将文件（及其任何依赖项）存储在所有将要执行该脚本的用户或计算机都能访问的位置。一般来说，存储这些文件最简单的位置是 Sysvol 中的组策略模板（ Group Policy template ，GPT ）文件夹内。通过将文件放在 Sysvol 中，你可以确保域中的所有域控制器（ Domain Controller ，DC ）都能够将这些文件与其关联的组策略对象（ Group Policy Object ，GPO ）一起复制。
+图 11-16 展示了一个在用户登录时运行的 VB 脚本。脚本及其依赖文件必须存储在所有目标用户或计算机均可读取的位置。将文件放入对应 GPO 的 GPT 脚本目录，可以让 SYSVOL 复制机制将其分发到域内各 DC，并由客户端通过 GPO 路径读取。
 
 
 
@@ -746,11 +793,9 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
 图 11-16. 登录脚本配置
 
-如果你点击 图 11-16 中的“显示文件”按钮，Windows 资源管理器将打开到你正在编辑的 GPO 和脚本类型所对应的脚本文件夹。你可以使用这个便捷的快捷方式将文件拖放到 Sysvol 中的 GPT 位置。
+在 GPME 中单击图 11-16 的“显示文件”，Windows 资源管理器会打开当前 GPO 对应的脚本目录。将脚本文件放入该目录后，SYSVOL 会按域复制拓扑分发文件。
 
-在采用了组策略的组织中，登录（和启动）脚本极为常见。这些脚本通常用于配置常见的用户体验设置，例如驱动器映射或打印机，或者用于更新域中计算机的配置。在登录或计算机启动时运行脚本的缺点在于，它们可能会导致明显的性能问题。
-
-即使编写得最好的脚本也可能遇到脚本编写者未曾想到的场景，而当这种情况发生时，计算机性能可能会受到不利影响。出于这个原因，我们将脚本与组策略这一节放在了组策略首选项（ Group Policy Preferences ）这一节之后。根据我们的经验，管理员使用登录或启动脚本执行的绝大多数任务都可以通过组策略首选项来完成。鉴于此，我们建议尽可能使用组策略首选项，而非登录脚本和启动脚本。
+登录和启动脚本常用于映射驱动器、连接打印机或执行计算机配置任务。脚本在前台处理阶段运行，执行时间会直接影响用户登录或计算机启动；脚本错误、网络超时和缺少错误处理还可能延长处理时间。驱动器映射、打印机和常见注册表配置已有对应的 GPP 扩展时，应优先使用首选项项目；只有在没有合适的内置扩展，或需要执行应用程序特定逻辑时，才编写登录或启动脚本。
 
 #### 组策略建模( Group Policy Modeling )
 
@@ -786,37 +831,43 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
 #### 委派与更改控制
 
-在规划组策略部署时，你必须确定一旦开始部署组策略对象( Group Policy Object ,GPO)，将如何对其实施严格控制。具体而言，你需要考虑由谁来管理 GPO，以及如何控制他们所能进行的大范围更改。
+GPO 可以影响域内用户和计算机的安全配置、登录行为及应用程序运行环境，因此必须在部署前定义所有权、审批流程和回退方案。管理设计应明确谁可以创建 GPO、谁可以编辑设置、谁可以删除 GPO，以及谁可以将 GPO 链接到站点、域或 OU。
 
 ##### 更改控制流程的重要性
 
-在组织中跟踪 GPO 的最佳方式是通过一系列更改控制流程。无论 GPO 管理员是否为域管理员，这些流程都很有效。用于组策略的更改控制系统的复杂性因组织而异。有些组织选择在配置管理数据库( Configuration Management Database ,CMDB)中管理其所有组策略；其他组织则实施更简单的系统，如 Word 文档或 Excel 电子表格。由于应用有问题的策略更改可能会导致服务中断，因此在将任何组策略更改应用到生产环境之前，务必先在实验室中测试这些更改。Microsoft 提供了一款名为高级组策略管理( Advanced Group Policy Management ,AGPM)的工具，它是 Microsoft 桌面优化包( Microsoft Desktop Optimization Pack ,MDOP)的组成部分，可帮助实施组策略管理权限和更改控制流程。
+组织应通过正式的变更控制流程跟踪 GPO 修改。流程可以使用配置管理数据库（Configuration Management Database，CMDB）、审批工单或受控文档，但至少应记录变更原因、影响范围、审批人、测试结果、实施时间和回退方案。链接到域根的 GPO 尤其需要严格控制：错误的注册表设置、代理配置或安全策略可能同时影响整个域，甚至阻止管理员登录域控制器。所有高影响 GPO 修改都应先在隔离测试环境验证，再按审批流程部署到生产环境。
+
+  Microsoft 曾提供高级组策略管理（Advanced Group Policy Management，AGPM），作为 Microsoft Desktop Optimization Pack（MDOP）的一部分，用于为 GPO 提供签入/签出、版本历史和审批工作流。不过，AGPM 4.0 SP3 的扩展支持已于 2026 年 4 月 14 日（美国太平洋时间）结束。它仍可作为既有环境的历史管理工具来理解，但不应再作为新部署中受支持的 Microsoft 变更控制方案。若组织仍在使用 AGPM，应评估迁移计划，并以当前受支持的 GPMC 备份/还原能力和组织自身的变更管理流程维持控制。参见 [Microsoft Lifecycle：Advanced Group Policy Management 4.0](https://learn.microsoft.com/en-us/lifecycle/products/microsoft-advanced-group-policy-management-40) 和 [Microsoft：Advanced Group Policy Management](https://learn.microsoft.com/en-us/microsoft-desktop-optimization-pack/agpm/)。
 
 ##### 设计 GPO 管理的委派
 
-此处可以考虑三种类型的权限：
+GPO 管理至少涉及三类彼此独立的权限：
 
 - 允许一组用户将策略链接到域或组织单位( Organizational Unit ,OU)分支(并管理阻止继承设置)的权限
 - 允许一组用户创建 GPO 的权限
 - 允许一组用户更改 GPO 本身的权限
 
-链接委派可以轻松地通过控制委派向导( Delegation of Control Wizard )完成，你可以在 Active Directory MMC 中右键单击组织单位、域或站点，然后选择“委派控制”来访问该向导。你将需要使用“管理组策略链接”任务。在此，你实际上是在委派对对象的 `gPLink` 和 `gPOptions` 属性的读写访问权限。如果你有兴趣了解这些属性的工作原理，请在 Active Directory 环境中设置几个 GPO，并使用 ADSI Edit 检查你向其链接 GPO 的 OU 的属性。
+对于域和 OU，可以使用 Active Directory 用户和计算机（Active Directory Users and Computers，ADUC）中的控制委派向导（Delegation of Control Wizard）：右键单击目标域或 OU，选择“委派控制”，然后在任务列表中选择“管理组策略链接”（Manage Group Policy Links）。这一委派主要涉及对目标对象 `gPLink` 属性的管理权限；对于支持阻止继承的域或 OU，还涉及 `gPOptions` 属性。
 
-> **注意**：我们将在第 16 章中详细讨论委派控制向导( Delegation Control Wizard )。
+站点对象的 GPO 链接委派应在组策略管理控制台（Group Policy Management Console，GPMC）中完成：选择目标站点，在“委派”（Delegation）选项卡中授予指定用户或组“链接 GPO”（Link GPOs）权限。默认情况下，只有企业管理员（Enterprise Admins）和林根域的域管理员（Domain Admins）拥有站点级 GPO 链接权限。该权限只允许管理站点上的 GPO 链接，不会自动授予编辑 GPO 内容的权限；编辑 GPO 仍需在 GPO 自身的 ACL 中授予相应权限。站点对象不使用 OU/域的阻止继承机制，因此不能将站点委派与域、OU 的 `gPOptions` 权限混为一谈。
 
-默认情况下，创建 GPO 的权限仅限于后续侧边栏默认 GPO 权限中所指明的那些账户。不过，你可以将用户添加到组策略创建者所有者( Group Policy Creator Owners )安全组，该组的成员可以创建新的 GPO。
+`gPLink` 和 `gPOptions` 是存储在站点、域或 OU 对象上的目录属性，可以使用 ADSI Edit 查看其值。日常委派应优先通过 GPMC 或 ADUC 管理，而不是直接编辑这些属性。控制委派向导的操作步骤见第 16 章。参见 [Microsoft：Delegation of control in Active Directory Domain Services](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegation-control-wizard) 和 [Delegate Permissions for Group Policy](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn789195(v=ws.11))。
 
-
-
-> **注意**：有关修改默认 GPO 权限的信息，请参阅 Microsoft 知识库文章 321476，网址为 http://support.microsoft.com/kb/321476。
-
-如果组策略创建者所有者( Group Policy Creator Owners )的成员创建了 GPO，该用户将被设置为该 GPO 的创建者所有者( Creator Owner )[3]，并可继续管理该 GPO。即使该用户被从所有授予 GPO 管理权限的组中移除，GPO 的创建者所有者仍可管理该 GPO。
+创建 GPO 的权限按域单独管理。默认情况下，域管理员（Domain Admins）、企业管理员（Enterprise Admins）、组策略创建者所有者（Group Policy Creator Owners）成员以及 SYSTEM 可以在该域创建 GPO。也可以在 GPMC 中选择域下的“组策略对象（Group Policy Objects）”节点，并在其“委派（Delegation）”选项卡中授予“在此域中创建 GPO”（Create GPOs）权限。创建 GPO 的权限与链接 GPO 的权限彼此独立：用户即使能够创建未链接的 GPO，也必须另行获得目标站点、域或 OU 上的 `Link GPOs` 权限，才能建立链接。参见 [Microsoft：Working with Group Policy Objects using GPMC](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-R2-and-2012/dn789193(v=ws.11)) 和 [New-GPO](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/new-gpo)。
 
 
 
-> **注意**：Active Directory 中的 GPC 数据（即实际的 Active Directory 对象本身）被配置为不继承其父容器的安全权限。
+**GPO 默认 ACL 的架构级设置**
 
-你可以通过将用户放入组策略创建者所有者( Group Policy Creator Owners )组，来委派新 GPO 创建者的编辑访问权限。如果你还想将编辑访问权限委派给更多用户，或委派给用户并非创建者所有者的 GPO，请使用 GPMC：
+Microsoft KB321476 介绍了通过修改架构中 `groupPolicyContainer` 类的 `defaultSecurityDescriptor` 属性，调整新建 GPO 的默认安全描述符。该属性只影响之后创建的 GPO，不会自动更新现有 GPO 的 ACL；现有对象仍需通过 GPMC 或受控脚本单独调整。修改架构默认安全描述符属于林级架构变更，应先在测试环境验证，并确认 Schema 分区已复制到相关域控制器。参见 [Microsoft KB321476：How to change the default permissions on GPOs](https://support.microsoft.com/help/321476)。
+
+
+
+
+
+GPC 对象的安全描述符会阻止从父容器继承权限。GPO 的访问控制因此由 GPC 自身的 ACL 管理，不能假定 `CN=Policies` 父容器上的权限变更会自动传递到所有现有 GPO。
+
+将用户加入组策略创建者所有者（Group Policy Creator Owners）组，可以授予其创建 GPO 的权限。该组成员创建 GPO 后，创建者个人账户成为该对象的所有者。[3] 若要将某个现有 GPO 的编辑权限授予其他用户或组，应在 GPMC 中打开该 GPO 的“委派”选项卡：
 
 1. 导航到包含目标 GPO 的域下的*组策略对象*文件夹。
 
@@ -843,24 +894,30 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
 6. 最后，单击“确定”，委派即被应用。
 
-> **警告**：在结束之前，有一点需要警告：如果应用得当，组策略对象( Group Policy Object ,GPO)对于 Active Directory 环境和整个网络的正常运行至关重要。错误地将策略应用到域根可能会锁定管理员账户或禁止在域控制器( Domain Controller ,DC)上登录。这显然是最坏的情况，但确实发生过。更常见的错误包括：输入错误的注册表值，迫使用户使用无效的代理服务器，从而导致 Internet Explorer 无法工作；或者忘记添加安全筛选，在本应只应用于少数计算机时，却意外地将策略应用到了所有计算机(默认设置)。
+GPO 的影响范围由链接位置和筛选条件决定。错误地将安全策略链接到域根，可能限制管理员登录或影响域控制器；错误的注册表或代理设置可能导致大量客户端无法正常工作；遗漏安全筛选则可能使原本只针对少数计算机的设置应用到整个域。高影响策略必须经过测试、审批和回退准备。
 
-这些更改可能会影响整个树中的所有用户或计算机，因此我们提醒您，应将 GPO 管理员限制在极少数选定人员内。如果允许非管理员创建、更改和删除 GPO，他们必须能够对自己的操作负责并承担责任。已经等同于管理员的用户将自动能够管理 GPO，并且应该已经承担相应责任。
+GPO 变更可能影响整个域树中的用户和计算机，因此应将创建、编辑、删除及链接权限授予明确指定的管理角色。委派给非管理员的权限应与其职责匹配，并纳入审批、审计和责任追踪；已经拥有域级或林级管理权限的主体，则应按相应的高权限账户管理流程控制。
 
 
 
-默认 GPO 权限
+##### 默认 GPO 权限
 
-任何用户、计算机或组都需要同时具有读取( Read )和应用组策略( Apply Group Policy )权限，才能应用策略。Active Directory 已为 GPO 预置了某些权限。这些权限包括：
+要让某个用户或计算机应用 GPO，相关安全主体必须具有读取（Read）和应用组策略（Apply Group Policy）权限。新建 GPO 通常具有以下默认安全权限：
 
-- 经过身份验证的用户( Authenticated Users )组具有读取和应用组策略权限。
-- 创建者所有者( Creator Owner )具有完全控制( Full Control )权限，但没有显式的应用组策略权限。
-- 本地系统( Local System )组具有完全控制权限，但没有显式的应用组策略权限。
-- 域管理员( Domain Admins )组具有完全控制权限，但没有显式的应用组策略权限。
-- 企业管理员( Enterprise Admins )组具有完全控制权限，但没有显式的应用组策略权限。
-- 组策略创建者所有者( Group Policy Creator Owners )组具有完全控制权限，但没有显式的应用组策略权限。
+| 安全主体 | 默认权限 |
+| --- | --- |
+| Authenticated Users（经过身份验证的用户） | Read（读取）和 Apply Group Policy（应用组策略）；GPMC 通常显示为“Read (from Security Filtering)” |
+| ENTERPRISE DOMAIN CONTROLLERS | Read（读取） |
+| Domain Admins（域管理员） | Edit settings, delete, modify security（编辑设置、删除、修改安全性） |
+| Enterprise Admins（企业管理员） | Edit settings, delete, modify security（编辑设置、删除、修改安全性） |
+| Creator Owner（创建者所有者） | Edit settings, delete, modify security（编辑设置、删除、修改安全性） |
+| SYSTEM（本地系统） | Edit settings, delete, modify security（编辑设置、删除、修改安全性） |
 
-后三个组中的管理员也属于经过身份验证的用户，因此他们从该组继承读取权限。如果不希望管理员的用户部分在登录时应用 GPO，请为域管理员、企业管理员，可能还有创建者所有者，将应用组策略权限设置为拒绝( Deny )。
+这里的 **Creator Owner** 是 ACL 中的特殊安全主体，用于把对象所有者权限授予实际创建该 GPO 的用户；它不是 **Group Policy Creator Owners** 组。后者是一个按域管理的安全组，成员获得创建 GPO 的权限。非管理员成员创建 GPO 时，Creator Owner ACE 会解析为创建者本人的 SID；即使该用户之后离开 Group Policy Creator Owners 组，仍保留自己创建的 GPO 的编辑权限。该权限不会扩展到其他 GPO。Group Policy Creator Owners 组也不会因为成员身份而自动获得站点、域或 OU 上的 `Link GPOs` 权限。
+
+还要注意，默认 ACL 中 Authenticated Users 的 Read 与 Apply 权限意味着管理员账户也会通过该组获得应用权限。若组织希望排除专用管理账户的用户策略，可以针对明确的管理账户安全组调整 Apply Group Policy 权限；不要把 Creator Owner 特殊主体与 Group Policy Creator Owners 组混为一谈，也不要随意对通用管理员组设置拒绝权限，因为显式 Deny 会覆盖其他允许 ACE。
+
+**现代 Windows 的额外要求：**自 2016 年 MS16-072 安全更新起，客户端检索用户 GPO 时使用计算机账户的安全上下文，而不是用户账户的安全上下文。因此，用户被安全筛选为 GPO 的适用对象时，用户仍需具备 Read 和 Apply Group Policy；与此同时，登录计算机的计算机账户也必须至少具有该 GPO 的 Read 权限。如果为了限制用户范围而从 GPO 中移除 Authenticated Users，必须另行给适用的计算机账户或 Domain Computers 组授予 Read（不要授予 Apply Group Policy），否则用户策略可能无法读取或应用。使用环回合并模式时，还要根据目标用户和计算机的实际筛选范围检查双方权限。参见 [Microsoft：Can't apply user Group Policy settings if computer objects don't have GPO Read permissions](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/cannot-apply-user-gpo-when-computer-objects-dont-have-read-permissions) 和 [MS16-072](https://support.microsoft.com/en-gb/servicing/os/windows-server/2016/06/ms16-072-security-update-for-group-policy-june-14-2016)。
 
 #### 使用入门 GPO( Starter GPO )
 
@@ -870,11 +927,11 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
 
 
-> **注意**：在自定义入门 GPO 中可定义的设置,仅限 GPO 的"管理模板"部分中的设置。
+Starter GPO 只能包含“管理模板（Administrative Templates）”中的策略设置，不能保存脚本、软件安装、注册表首选项或其他客户端扩展的配置。
 
 创建入门 GPO 与创建普通 GPO 几乎完全相同。只需在 GPMC 中右键单击"入门 GPO"虚拟容器,然后单击"新建"即可。
 
-您可能已经注意到,"新建 GPO"对话框中多了一个用于选择入门 GPO 的选项,如图 11-21 所示。如果此时选择一个入门 GPO,该入门 GPO 中的设置将被导入到新建的 GPO 中,为您提供一个可用作起点的基线。
+创建普通 GPO 时，可以在“新建 GPO”对话框中选择一个 Starter GPO，如图 11-21 所示。GPMC 会将 Starter GPO 中的管理模板设置复制到新 GPO，作为后续配置的起点。
 
 
 
@@ -886,7 +943,7 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
 #### 组策略备份与还原
 
-从域控制器( Domain Controller ,DC)的系统状态备份中还原 Sysvol 容器是一个复杂且颇为棘手的过程。幸运的是,随着组策略管理控制台( Group Policy Management Console ,GPMC)的推出,现在有了简便的图形界面和基于脚本的机制,可用于备份和还原部分或全部组策略。若要使用 GPMC 备份域中的所有组策略,请右键单击组策略对象( Group Policy Object ,GPO)虚拟容器,然后选择"全部备份"选项。系统将显示一个类似于图 11-22的对话框。您必须为 GPMC 提供一个空文件夹的路径,用于存放所有 GPO 的备份,并可选择添加一条备份注释。向导完成后,您可以将目标文件夹压缩打包,从而获得一个便携且易于使用的备份。
+GPO 备份与还原可以通过组策略管理控制台（Group Policy Management Console，GPMC）或 GroupPolicy PowerShell 模块完成。要备份域中的所有 GPO，在 GPMC 的“组策略对象”节点上单击右键并选择“全部备份”。向导要求指定用于存放备份的文件夹，并允许添加备份注释；备份完成后，可以将该目录压缩归档，作为 GPO 级备份保存。
 
 
 
@@ -896,17 +953,27 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 
 图 11-22. 组策略备份
 
-如果您想备份单个策略,只需在组策略对象容器下右键单击该策略,然后选择"备份"即可。GPMC 仅支持基于单个策略的还原操作。若要还原某个策略,请在组策略对象容器下右键单击该策略,然后选择"从备份还原"。向导将提示您输入备份的路径。您必须将向导指向备份的*父*文件夹。因此,如果您要从图 11-22中创建的备份进行还原,则应将还原向导指向 *C:\GPOBackup*。
+如果只需备份一个 GPO，可以在“组策略对象”容器中右键单击该 GPO，然后选择“备份”。若要将备份还原到原域中的现有 GPO，可以右键单击该 GPO 并选择“从备份还原”；若要恢复已经删除的 GPO，则应打开“管理备份”（Manage Backups），选择对应备份并执行还原。还原向导要求选择备份所在的父目录，而不是某个 GPO 的内部文件夹。
 
-如果您需要一次性还原备份中的所有 GPO,可以使用 *RestoreAllGPOs.wsf* 脚本,该脚本包含在本章编写组策略脚本一节所讨论的 GPMC 示例脚本中。同样,您可以使用 *BackupAllGPOs.wsf* 脚本备份域中的所有 GPO。此外,还有分别用于单个组策略备份和还原的脚本,名为 *BackupGPO.wsf* 和 *RestoreGPO.wsf*。除了这些脚本之外,您还可以利用 Windows Server 2008 R2 及更高版本中附带的 *Backup-GPO* 和 *Restore-GPO* cmdlet。
+  GPO 备份与域控制器系统状态备份不是同一种备份。GPO 的策略数据分布在 Active Directory 和 SYSVOL 中；GPO 链接则保存在站点、域或 OU 对象上。单独备份和还原 GPO 不会备份或恢复这些容器上的链接关系。生产环境的恢复方案还应保护目录服务、SYSVOL/DFSR 以及链接配置，并定期演练完整恢复过程。
 
-还可以使用组策略管理控制台( Group Policy Management Console ,GPMC)的备份与还原功能，在域之间复制组策略( Group Policy )，或者也可以在测试环境与生产环境之间复制。GPMC 包含一个迁移表编辑器( Migration Table Editor )工具，当您需要修改对源域中安全主体( security principal )的引用，使策略在目标域中仍能正常工作时，将会调用该工具。有关备份、还原、导入、复制 GPO 以及使用迁移表将源域中的安全主体和 UNC 路径映射到目标域的详细信息，请参阅 [Microsoft：Back Up and Restore Group Policy](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-backup-restore)。
+除了 GPMC 图形界面外，也可以使用 GroupPolicy PowerShell 模块进行批量备份和还原。备份目录必须预先创建；例如，`Backup-GPO -All -Domain contoso.com -Path C:\GPOBackup` 可以备份 contoso.com 域中的全部 GPO。若要批量还原原域中仍存在、且备份目录中有对应备份的 GPO，可运行 `Restore-GPO -All -Domain contoso.com -Path C:\GPOBackup`；它会使用每个 GPO 最近一次的备份。若 GPO 已被删除，应通过 GPMC 的“管理备份”（Manage Backups）恢复已删除对象，而不要假设 `Restore-GPO -All` 会自动重建所有已删除的 GPO。也可以通过 `-Name` 或 `-Guid` 选择单个 GPO，并通过 `-BackupId` 指定某一次备份。注意，`Restore-GPO` 要求目标域就是创建备份的原始域；若要把策略迁移到其他域，应使用 Copy 或 Import，而不是 Restore。旧版 GPMC 示例脚本（例如 `BackupAllGPOs.wsf` 和 `RestoreAllGPOs.wsf`）属于历史自动化方式；在当前 Windows Server 环境中，优先使用受支持的 GroupPolicy cmdlet。参见 [Backup-GPO](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/backup-gpo) 和 [Restore-GPO](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/restore-gpo)。
+
+跨域迁移时，需要区分“复制 GPO”和“导入设置”：
+
+  - **复制（Copy）**：从源域的现有 GPO 创建一个新的目标 GPO。目标域必须允许创建 GPO；复制时可以选择使用目标域默认 ACL，或保留源 GPO 的 DACL。
+  - **导入设置（Import Settings）**：把备份 GPO 中的策略设置写入目标域中已经存在的 GPO。导入只迁移策略设置，不会替换目标 GPO 的安全筛选、委派 ACL 或链接关系；即使源域与目标域之间没有信任关系，也可以通过可访问的备份文件完成导入。
+  - **还原（Restore）**：将 GPO 备份恢复到创建该备份的原始域，不能把 Restore 操作用作跨域迁移工具。
+
+  如果源 GPO 包含域特定的安全主体或 UNC 路径，可以使用迁移表编辑器（Migration Table Editor，MTE）将源值映射为目标域中的值。还要检查登录脚本、启动脚本等外部文件：只有存放在源 GPO 自身 GPT 目录中的脚本文件，才会随 GPO 复制或导入；引用外部共享路径的脚本不会因为迁移 GPO 而自动复制。GPO 的备份目录应通过 GPMC 或受支持的 cmdlet 管理，不要直接编辑或手工重组其中的归档文件。详细说明参见 [Microsoft：Back Up and Restore Group Policy](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-backup-restore)。
 
 #### 组策略脚本编写
 
 一直以来，在 Active Directory 中高效管理组策略对象( Group Policy Object ,GPO)的障碍之一就是缺乏脚本支持。组策略管理控制台( Group Policy Management Console ,GPMC)通过基于 COM 的对象提供了大量脚本编写功能，这些对象可以从 VB 脚本、PowerShell 等中访问。Windows Server 2008 R2 引入了许多可用于组策略的 PowerShell cmdlet，而 Windows Server 2012 则进一步扩展了这一选择。
 
-早期 GPMC 版本曾提供一组示例脚本，主要用于演示如何调用 GPMC 的脚本接口；这些脚本适合作为历史参考。现代自动化可优先使用 RSAT 附带的 GroupPolicy PowerShell 模块，例如 `Get-GPO`、`Get-GPOReport`、`Get-GPPermission`、`Backup-GPO`、`Restore-GPO` 和 `Copy-GPO`。需要注意，GPMC 的脚本接口和 PowerShell cmdlet 可以管理 GPO 对象、链接、权限、备份及报告，但不能通过这些接口直接编辑每一项管理模板策略值。参见 [Microsoft：GroupPolicy Module](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/)。
+早期 GPMC 版本曾提供一组示例脚本，主要用于演示如何调用 GPMC 的脚本接口；这些脚本适合作为历史参考。现代自动化可优先使用 RSAT 附带的 GroupPolicy PowerShell 模块，例如 `Get-GPO`、`Get-GPOReport`、`Get-GPPermission`、`Backup-GPO`、`Restore-GPO` 和 `Copy-GPO`。
+
+需要区分 GPMC 的 COM 脚本接口与 GroupPolicy PowerShell 模块：前者主要用于自动化 GPO 的创建、链接、权限、备份和报告等管理操作，并不提供逐项编辑策略设置的通用接口；后者除管理 GPO 对象外，还提供 `Get-GPRegistryValue`、`Set-GPRegistryValue` 等 cmdlet，用于读取和配置基于注册表的策略设置，并提供 `Get/Set/Remove-GPPrefRegistryValue` 管理注册表首选项。它们不能替代所有客户端扩展（Client-Side Extension，CSE）的专用配置接口，例如 Windows Defender Firewall 和 Restricted Groups 的完整配置。参见 [Microsoft Learn：GroupPolicy Module](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/?view=windowsserver2025-ps) 和 [Group Policy Management Console](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-management-console)。
 
 以下是可以通过 GPMC 对象使用脚本执行的部分任务列表：
 
@@ -922,7 +989,7 @@ GPMC 是满足您所有组策略对象( Group Policy Object ,GPO )管理需求�
 - 还原 GPO。
 - 为 GPO 生成 RSoP 报告。
 
-Windows Server 2008 R2 和 Windows Server 2012 附带的 PowerShell cmdlet 使您能够通过脚本创建和管理 GPO，以及报告和编写通过管理模板设置的设置。您无法编写通过客户端扩展设置的设置，例如 Windows 防火墙或受限组。表 11-5 列出了用于组策略的 PowerShell cmdlet 及其用途。
+当前 Windows Server 和安装了远程服务器管理工具（Remote Server Administration Tools，RSAT）的 Windows 客户端均可使用 GroupPolicy 模块。该模块支持创建和管理 GPO、链接、权限、备份与报告，也能读取和修改基于注册表的策略设置及注册表首选项。对于 Windows Defender Firewall、Restricted Groups 等其他客户端扩展，不能假设这些 cmdlet 提供了完整的设置编辑能力。表 11-5 汇总了该模块的主要 cmdlet。
 
 
 
@@ -930,39 +997,36 @@ Windows Server 2008 R2 和 Windows Server 2012 附带的 PowerShell cmdlet 使�
 
 | PowerShell cmdlet | 用途 |
 | ---------------------------- | ------------------------------------------------------------ |
-| *Backup-GPO* | 将组策略对象( Group Policy Object ,GPO)或域( Domain )中的所有 GPO 导出到本地文件系统。 |
-| *Block-GPInheritance* | 将组织单位( Organizational Unit ,OU)配置为不继承组策略( Group Policy )设置。 |
-| *Copy-GPO* | 使用新名称复制 GPO。此 cmdlet 还可用于跨域复制 GPO。 |
-| *Get-GPInheritance* | 显示 OU 的组策略继承设置。 |
-| *Get-GPO* | 显示有关组策略对象的信息。 |
-| *Get-GPOReport* | 生成 HTML 或 XML 格式的报告，详细说明 GPO 的内容。 |
-| *Get-GPPermission* | 列出 GPO 上访问控制列表( Access Control List ,ACL)中的权限条目。 |
-| *Get-GPPermissions* | 列出 GPO 上指定的权限（例如，用于安全筛选或编辑委派）。 |
-| *Get-GPPrefRegistryValue* | 显示 GPO 中指定的组策略首选项( Group Policy Preferences ,GPP)注册表设置。 |
-| *Get-GPRegistryValue* | 显示基于注册表的组策略设置。实际上，这等同于 GPO 中管理模板( Administrative Templates )部分的所有设置。 |
-| *Get-GPResultantSetOfPolicy* | 运行策略结果集( Resultant Set of Policy ,RSoP)，并显示用户和/或计算机的结果。 |
-| *Get-GPStarterGPO* | 显示有关起始 GPO( Starter GPO )的信息。 |
-| *Import-GPO* | 将一个或多个已导出的 GPO 从文件系统导入到现有 GPO 中。这些已导出的 GPO 可通过 *Backup-GPO* cmdlet 或组策略管理控制台( Group Policy Management Console ,GPMC)中相应的“备份”选项创建。 |
-| *Invoke-GPUpdate* | 在本地计算机上或远程目标计算机上刷新组策略。 |
-| *New-GPLink* | 将组策略链接到 OU、域或站点( Site )。 |
-| *New-GPO* | 创建新 GPO。 |
-| *New-GPStarterGPO* | 创建新的起始 GPO。 |
-| *Remove-GPLink* | 从 OU、域或站点中删除组策略链接。 |
-| *Remove-GPO* | 从 Active Directory 中删除 GPO。 |
-| Remove-GPPrefRegistryValue | 从 GPO 中删除一个或多个组策略首选项注册表设置。 |
-| *Remove-GPRegistryValue* | 从组策略中删除一个或多个注册表设置。实际上，这等同于 GPO 中管理模板部分中的任何设置。 |
-| *Rename-GPO* | 在 Active Directory 中重命名 GPO。 |
-| *Restore-GPO* | 还原使用 *Backup-GPO* 备份的一个或多个 GPO。 |
-| *Set-GPInheritance* | 切换 OU 的组策略继承设置。 |
-| *Set-GPLink* | 修改 OU、域或站点上组策略链接的链接顺序（优先级）、“强制”标志或链接状态（启用/禁用）。 |
-| *Set-GPPermission* | 修改 GPO 上的权限（例如，用于安全筛选或编辑委派）。 |
-| *Set-GPPermissions* | 修改 GPO 上指定的权限（例如，用于安全筛选或编辑委派）。 |
-| *Set-GPPrefRegistryValue* | 修改 GPO 中的一个或多个组策略首选项注册表设置。 |
-| *Set-GPRegistryValue* | 修改组策略中的一个或多个注册表设置。实际上，这等同于 GPO 中管理模板部分中的任何设置。 |
+| `Backup-GPO` | 将一个 GPO 或指定域中的所有 GPO 备份到文件系统。 |
+| `Copy-GPO` | 复制 GPO；可将源域中的 GPO 复制到目标域。 |
+| `Get-GPInheritance` | 获取指定域或 OU 的组策略继承信息。 |
+| `Get-GPO` | 获取指定 GPO，或获取域中的 GPO。 |
+| `Get-GPOReport` | 生成指定 GPO 或域中 GPO 的 HTML 或 XML 报告。 |
+| `Get-GPPermission` | 查询一个或多个安全主体在指定 GPO 上的权限级别。 |
+| `Get-GPPrefRegistryValue` | 获取 GPO 中计算机配置或用户配置下的注册表首选项。 |
+| `Get-GPRegistryValue` | 获取 GPO 中计算机配置或用户配置下的基于注册表的策略设置。 |
+| `Get-GPResultantSetOfPolicy` | 获取指定用户、计算机或两者的策略结果集（Resultant Set of Policy，RSoP）信息，并将结果写入文件。 |
+| `Get-GPStarterGPO` | 获取指定的起始 GPO，或获取域中的起始 GPO。 |
+| `Import-GPO` | 将备份 GPO 中的策略设置导入指定的 GPO。 |
+| `Invoke-GPUpdate` | 为指定计算机安排组策略刷新，可用于远程触发刷新。 |
+| `New-GPLink` | 将 GPO 链接到站点、域或 OU。 |
+| `New-GPO` | 创建 GPO。 |
+| `New-GPStarterGPO` | 创建起始 GPO。 |
+| `Remove-GPLink` | 删除站点、域或 OU 上的 GPO 链接，但不删除 GPO 本身。 |
+| `Remove-GPO` | 删除指定的 GPO。 |
+| `Remove-GPPrefRegistryValue` | 从 GPO 中删除一个或多个注册表首选项。 |
+| `Remove-GPRegistryValue` | 从 GPO 中删除一个或多个基于注册表的策略设置。 |
+| `Rename-GPO` | 修改 GPO 的显示名称。 |
+| `Restore-GPO` | 从一个或多个备份文件还原 GPO。 |
+| `Set-GPInheritance` | 阻止或取消阻止指定域或 OU 的组策略继承。 |
+| `Set-GPLink` | 设置 GPO 链接的属性，包括链接顺序、强制标志和启用状态。 |
+| `Set-GPPermission` | 为指定 GPO 上的用户、组或计算机授予权限级别。 |
+| `Set-GPPrefRegistryValue` | 配置 GPO 中计算机配置或用户配置下的注册表首选项。 |
+| `Set-GPRegistryValue` | 配置 GPO 中计算机配置或用户配置下的基于注册表的策略设置。 |
 
-除 Windows 附带的 cmdlet 外，还有大量第三方组策略（ Group Policy ）管理扩展，能带来极大的价值。SDM Software 就是提供多种基于 PowerShell 的解决方案的公司之一，其网址为 [http://www.sdmsoftware.com](http://www.sdmsoftware.com/)。
+除 Windows 内置工具外，还有第三方工具可以补充 GPO 报告、健康检查、变更管理和故障排查。例如，SDM Software 提供 WMI Filter Validation、Group Policy Health Reporter、Registry.pol Viewer，以及扩展 GPMC 功能的 PowerShell cmdlet。此类工具属于可选的第三方辅助产品，并非 Windows GroupPolicy 模块的依赖；部署前应检查系统要求、版本兼容性和具体功能范围。参见 [SDM Software：Free Tools for Group Policy and Intune](https://sdmsoftware.com/free-tools/)。
 
-### 11.4. 组策略故障排除
+### 11.4 组策略故障排除
 
 如果任何时候需要调试组策略,有多种可选方案。这里我们将介绍其中几种,包括策略结果集( Resultant Set of Policy ,RSoP )工具。此外,我们还将了解如何强制更新组策略,并探究各种可用的日志记录选项——具体取决于客户端计算机所运行的 Windows 版本。
 
@@ -1022,11 +1086,11 @@ Windows Server 2012 增强了 RSoP 报告功能,新增了若干数据点,包括�
 
 图 11-26. 组策略结果报告
 
-> **注意**：如果你需要查看策略的结果集视图，而非图 11-26中展示的 HTML 报告样式，请右击报告并点击“高级视图”。
+在 GPMC 中右键单击结果报告并选择“高级视图”，可以查看策略结果集视图，而不是 HTML 报告布局。
 
 组策略结果工具的一个实用特性是报告会被保存，以便日后参考。你也可以在左侧树中右击报告，重新运行查询或导出报告。
 
-你还可以从命令行运行 RSoP 会话；请参阅侧边栏使用 GPResult 工具。
+RSoP 结果也可以通过命令行工具 `gpresult` 查询，常用参数见下文。
 
 
 
@@ -1089,11 +1153,13 @@ Windows Server 2012 增强了 RSoP 报告功能,新增了若干数据点,包括�
 
 #### 强制更新组策略( Group Policy )
 
-有时在排查问题时，您可能不想等待策略在正常时间段内刷新。幸运的是，有一个名为 *gpupdate* 的命令行工具可用于强制更新。只需运行 `gpupdate` 即可更新组策略设置；不过，如果运行 `gpupdate /?`，还会看到其他可用选项的文档。Windows 8 和 Windows Server 2012 客户端还包含 *Invoke-GPUpdate* PowerShell cmdlet，其功能与 *gpupdate* 相同。
+排查策略问题时，可以在目标计算机上运行 `gpupdate`，主动请求刷新组策略。`gpupdate /target:user` 和 `gpupdate /target:computer` 分别刷新用户或计算机策略；`/force` 强制重新应用所有策略设置；`/logoff` 和 `/boot` 则在待处理设置要求注销或重启时安排相应操作。具体参数以目标 Windows 版本的 `gpupdate /?` 为准。
 
-Windows Server 2012 附带的组策略管理控制台( Group Policy Management Console ,GPMC)（以及随附的 PowerShell cmdlet）引入了在一台或多台计算机上远程刷新组策略的功能。此功能的工作原理是：在目标计算机上远程创建计划任务，由该任务在本地刷新组策略。此功能可用于运行 Windows Vista 或更高版本的客户端，以及运行 Windows Server 2008 或更高版本的服务器。为了安排该任务，运行 GPMC 的计算机必须能够通过网络（例如穿过防火墙）访问目标计算机，以便向其发出远程过程调用( Remote Procedure Call ,RPC)。如果使用 Windows 防火墙，则需要提前部署“组策略远程更新防火墙端口 Starter GPO”，或者在各客户端上打开该 Starter GPO 中列出的端口和服务。
+Windows Server 2012 和 Windows 8 引入了 GroupPolicy PowerShell 模块中的 `Invoke-GPUpdate`，用于远程安排目标计算机执行 `gpupdate`。该 cmdlet 通过远程计划任务触发客户端本地的策略刷新，支持指定用户或计算机策略、强制重新应用及随机延迟；它不提供本地 `gpupdate` 的全部参数，例如 `/logoff` 和 `/boot`。因此，刷新请求已安排并不表示需要注销或重启的设置已经完成。
 
-若要远程刷新特定组织单位( Organizational Unit ,OU)中所有计算机的组策略，可以在 GPMC 中右键单击该 OU，然后单击“组策略更新”。您将收到一个与 图 11-27 类似的确认提示，其中会告知有多少台计算机会受到此请求的影响。请求开始后，GPMC 将提供实时状态报告，如 图 11-28 所示。该状态报告确认组策略刷新已在远程计算机上计划，但并不确认刷新是否已成功。您可以单击“保存”按钮，将结果导出到 CSV 文件，以便使用脚本或 Microsoft Excel 进行处理。
+GPMC 的“组策略更新”功能使用相同的远程计划任务机制，可对 OU 中的一台或多台计算机安排刷新。目标计算机必须运行 Windows Vista 或 Windows Server 2008 及更高版本，并开放远程计划任务管理和 Windows Management Instrumentation（WMI）所需的防火墙规则。Windows 防火墙环境可以部署“组策略远程更新防火墙端口”Starter GPO，或按该模板开放相应规则。参见 [Microsoft：Invoke-GPUpdate](https://learn.microsoft.com/en-us/powershell/module/grouppolicy/invoke-gpupdate) 和 [Force a Remote Group Policy Refresh](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/jj134201(v=ws.11))。
+
+要远程刷新某个 OU 中的计算机，在 GPMC 中右键单击该 OU 并选择“组策略更新”。确认窗口会列出受影响的计算机数量，如图 11-27 所示。请求提交后，GPMC 会显示远程任务的状态报告，如图 11-28 所示。该报告表示刷新任务已在目标计算机上安排，不代表客户端已成功完成策略处理；应结合目标计算机的 Group Policy Operational 日志和 `gpresult` 结果验证。状态报告可以保存为 CSV，以供脚本或电子表格分析。
 
 
 
@@ -1113,7 +1179,7 @@ Windows Server 2012 附带的组策略管理控制台( Group Policy Management C
 
 #### 启用额外日志记录
 
-当组策略( Group Policy )正常工作时，它便成为管理员手中极为宝贵的工具。然而，与任何技术一样，有时为了排查组策略问题，您可能需要深入了解其背后的运行机制。幸运的是，组策略提供了大量的诊断日志记录功能，可在您需要解决问题时启用。日志记录的格式及启用方式会根据 Windows 版本的不同而有所差异。
+组策略诊断信息分布在不同事件日志和跟踪通道中。日志位置、事件来源和启用方式随 Windows 版本及客户端扩展而变化；排查时应先确定目标系统版本和出现问题的处理阶段，再启用对应日志。
 
 ##### Windows 2000、Windows XP 和 Windows Server 2003 中的组策略日志记录
 
@@ -1121,21 +1187,15 @@ Windows Server 2012 附带的组策略管理控制台( Group Policy Management C
 
 将值设为`1`会将日志记录设置为详细模式；设为`0`等同于该注册表项不存在，即所谓的正常日志记录。换言之，仅当该值被设为`1`时，注册表项才会产生影响。事实上，操作就是这么简单。
 
-> **注意**：实际上，此注册表项是当前在此位置支持的四个项之一。您还可以创建以下项：
->
-> - `RunDiagnosticLoggingIntellimirror`
-> - `RunDiagnosticLoggingAppDeploy`
-> - `RunDiagnosticLoggingGlobal`
+同一注册表位置还支持三个历史诊断开关：`RunDiagnosticLoggingIntellimirror`、`RunDiagnosticLoggingAppDeploy` 和 `RunDiagnosticLoggingGlobal`。这些值分别扩展 Intellimirror、应用程序部署和全局诊断日志记录；它们只适用于相应旧版 Windows 客户端。如果事件日志中的详细日志记录无法提供足够的信息，另一个选择是启用策略和配置文件处理的调试日志记录。为此，在 `HKLM\Software\Microsoft\Windows NT\CurrentVersion\Winlogon` 项下创建一个名为 `UserEnvDebugLevel` 的 `REG_DWORD` 类型值，并将其设为十六进制值 `0x00010002`。在下一次用户登录或发生用户环境处理时，系统会开始向 *%SystemRoot%\Debug\UserMode\Userenv.log* 写入详细日志，无需为了使该设置生效而重启整台计算机。该注册表值属于 Windows 2000、Windows XP 和 Windows Server 2003 时代的诊断方式；在较新版本中，应优先使用 Group Policy Operational 日志及 ETW 诊断。有关历史设置的说明，请参阅 [Microsoft KB 221833](https://support.microsoft.com/help/221833)。
 
-如果事件日志中的详细日志记录无法提供足够的信息，另一个选择是启用策略和配置文件处理的调试日志记录。为此，在`HKLM\Software\Microsoft\WindowsNT\CurrentVersion\Winlogon`项下创建一个名为`UserEnvDebugLevel`的`REG_DWORD`类型值，并赋予十六进制格式的值10002。重启计算机后，从此将在计算机上以*%SystemRoot%\Debug\UserMode\Userenv.log*文件记录大量日志信息。有关更多信息，请参阅微软知识库文章221833，网址为http://support.microsoft.com/kb/221833。
+`UserEnv.log` 会记录大量用户环境处理细节。检索 `error` 可以帮助定位异常，但必须结合上下文判断；某些错误级事件来自预期的回退或兼容性检查。排查完成后，应将 `UserEnvDebugLevel` 恢复为默认状态，避免持续生成大量调试日志。
 
-*UserEnv*调试日志文件内容极为密集，因此，如果您不习惯阅读此类日志，很可能需要搜索“error”等关键词。请注意，有些错误即使被标记为错误，也可能是正常的。完成排查后，请务必禁用`UserEnvDebugLevel`设置。
-
-> **注意**：此处介绍的注册表开关和 ADM 文件清单属于 Windows 2000、Windows XP 与 Windows Server 2003 时代的历史诊断方法。现代 Windows 应优先使用 `Microsoft-Windows-GroupPolicy/Operational` 事件日志，并按处理活动 ID 关联预处理、扩展处理和后处理事件。参见 [Microsoft：Applying Group Policy troubleshooting guidance](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/applying-group-policy-troubleshooting-guidance)。
+上述注册表开关和 ADM 文件清单属于 Windows 2000、Windows XP 与 Windows Server 2003 时代的历史诊断方法。现代 Windows 应优先使用 `Microsoft-Windows-GroupPolicy/Operational` 事件日志，并按处理活动 ID 关联预处理、客户端扩展处理和后处理事件。参见 [Microsoft：Applying Group Policy troubleshooting guidance](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/applying-group-policy-troubleshooting-guidance)。
 
 ##### Windows Vista/Windows Server 2008及更新版本中的组策略日志记录
 
-较新版本的Windows通过Windows事件跟踪( Event Tracing for Windows ,ETW )直接将组策略诊断信息发布到事件日志中。若要查看Windows Vista/Windows Server 2008或更新版本中的组策略跟踪信息，请启动事件查看器，浏览至*应用程序和服务日志\Microsoft\Windows\GroupPolicy*，并打开操作日志。你将发现大量与组策略实际处理过程及性能相关的信息。
+Windows Vista、Windows Server 2008 及更新版本通过 Windows 事件跟踪（Event Tracing for Windows，ETW）将组策略诊断信息写入事件日志。打开事件查看器，进入“应用程序和服务日志”→“Microsoft”→“Windows”→“GroupPolicy”→“Operational”，即可查看策略发现、筛选、客户端扩展处理和性能事件。
 
 若要排查组策略首选项（GPP），可以先检查 Group Policy Operational 日志，再按需要启用相应首选项客户端扩展的日志记录。Microsoft 提供了首选项事件来源、事件 ID 和启用日志记录位置的说明，参见 [Information about Group Policy Preferences events](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/information-group-policy-preferences-events) 以及 [Applying Group Policy troubleshooting guidance](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/applying-group-policy-troubleshooting-guidance)。
 
@@ -1145,86 +1205,92 @@ Windows Server 2012 附带的组策略管理控制台( Group Policy Management C
 
 #### 第三方故障排除工具
 
-独立软件供应商SDM Software开发了一套组策略故障排除工具集，可以直观地报告客户端上的组策略处理健康状况，并直观地分析本章前面讨论的许多日志记录选项。有关更多信息，请访问http://www.sdmsoftware.com/products/freeware/。
+独立软件供应商SDM Software 持续提供面向组策略管理员的免费工具，包括 Group Policy Health Reporter、WMI Filter Validation 和 Registry.pol Viewer，可分别用于检查客户端策略处理状态、验证 WMI 筛选器，以及查看 SYSVOL 中的注册表策略文件。工具的适用系统和功能范围可能不同，使用前应查看各工具的要求与说明。参见 [SDM Software：Free Tools for Group Policy and Intune](https://sdmsoftware.com/free-tools/)。
 
-[The GPO Guy](http://www.gpoguy.com/)社区网站也是获取组策略信息的绝佳资源。该网站提供免费工具，并托管了一个关于组策略主题的电子邮件讨论列表。
+Darren Mar-Elia（常用称呼为 GPOGuy）及 SDM Software 团队也持续发布组策略相关技术文章和工具。可从 [SDM Software 官方网站](https://sdmsoftware.com/)及其博客获取最新资料。
 
-### 11.5. 小结
+### 11.5 小结
 
-Active Directory 一直以来的重要卖点之一就是组策略( Group Policy )。本章详细介绍了组策略在 Active Directory 中的存储方式、客户端处理组策略对象( Group Policy Object ,GPO)的流程、GPO 的优先级顺序、继承机制的影响,以及访问控制列表( Access Control List ,ACL)在其中所起的作用。
+组策略通过组策略对象（Group Policy Object，GPO）将配置应用于 Active Directory 环境中的用户和计算机。每个 GPO 由 Active Directory 域服务（AD DS）中的组策略容器（Group Policy Container，GPC）和 SYSVOL 中的组策略模板（Group Policy Template，GPT）组成：GPC 保存目录侧的对象元数据和安全描述符，GPT 保存策略文件与设置。客户端处理 GPO 时需要读取两部分数据；AD DS 复制和 SYSVOL 复制分别分发各自的数据，版本号用于判断两部分内容是否同步。
 
-可用于管理组策略的工具多种多样。其中最重要的或许当数组策略管理控制台( Group Policy Management Console ,GPMC),它可谓满足全部 GPO 管理需求的一站式工具。借助 GPMC,几乎所有必要的操作都能在单一界面中完成。GPMC 的另一大优势是它会安装若干 COM 对象,让你能够通过脚本实现许多 GPO 管理功能。
+客户端根据计算机对象和用户对象在站点、域及组织单位（OU）中的位置，按照 LSDOU 顺序构建适用的 GPO 列表。链接顺序、继承、阻止继承、强制链接，以及安全筛选和 WMI 筛选共同决定 GPO 是否进入处理范围。用户组策略环回处理则根据计算机对象的位置构建用户策略列表，适用于共享计算机、教学机房和远程桌面等场景。
 
-本章还介绍了一系列故障排查与诊断工具,用于在出现问题时查明究竟发生了什么。
+GPO 进入适用范围并不代表其中的设置已经生效。客户端还必须能够读取 GPC 和 GPT，再由相应的客户端扩展（Client-Side Extension，CSE）处理策略设置。策略读取失败、客户端扩展处理失败，或目标设置受到其他策略及本地配置影响，都会使最终结果偏离预期。
+
+管理方面，组策略管理控制台（Group Policy Management Console，GPMC）和组策略管理编辑器（Group Policy Management Editor，GPME）用于创建、编辑和链接 GPO，并管理委派权限、备份、还原及策略报告。Starter GPO 可作为新建策略的配置模板；GroupPolicy PowerShell 模块则支持批量管理、自动化操作以及注册表策略和首选项设置。创建 GPO、链接 GPO 和修改 GPO 内容属于不同权限，应分别委派。
+
+故障排除应结合组策略建模、策略结果集（Resultant Set of Policy，RSoP）、`gpresult`、远程刷新和 Group Policy Operational 事件日志，按处理阶段定位问题：先确认 GPO 是否适用，再检查客户端是否读取策略数据、相应 CSE 是否完成处理，最后确认目标设置是否实际生效。
 
 ------
 
-[2] 这是默认情况。有一项设置可用于强制采用不同的操作模式。我们会在后面介绍回环模式( Loopback Mode )时对此加以说明。
+[2] 默认情况下，计算机配置根据计算机对象的位置确定适用的 GPO，用户配置根据用户对象的位置确定适用的 GPO。启用用户组策略环回处理后，用户配置的 GPO 列表改为根据计算机对象的位置构建；合并模式将计算机范围的用户 GPO 追加到用户范围的列表，替换模式则只使用计算机范围的用户 GPO。
 
-[3] 当管理员创建 GPO 时,域管理员组( Domain Admins )会成为创建者所有者( Creator Owner )。
+[3] `Creator Owner`（S-1-3-0）与对象所有者是不同概念。它是用于可继承访问控制项（ACE）的占位 SID；ACE 继承到子对象时，系统将其替换为创建者的 SID。`Group Policy Creator Owners` 是授予域内 GPO 创建权限的全局安全组；该组成员创建 GPO 时，创建者个人账户成为对象所有者。由 `Domain Admins` 或 `Administrators` 等管理组成员创建对象时，相应管理组成为对象所有者。参见 [Microsoft：Security identifiers](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-identifiers)。
 
 ---
 
 ## 第 12 章 细粒度密码策略
 
-Windows Server 2008 的 AD DS 引入了细粒度密码策略（Fine-Grained Password Policies，FGPP）。此前，域账户的密码和锁定策略通常只能按域统一配置；如果需要针对不同用户群体实施差异化要求，管理员往往需要借助自定义密码筛选器或额外的域。FGPP 允许一个域内的不同用户或全局安全组采用不同的密码与账户锁定策略。协议层面的最低域功能级别为 Windows Server 2008；现代受支持 Windows Server 环境还应满足相应部署和管理工具的要求。
+Windows Server 2008 的 Active Directory 域服务（AD DS）引入了细粒度密码策略（Fine-Grained Password Policies，FGPP）。在此之前，一个域中的域账户通常共用同一套密码和账户锁定策略；如果需要对不同用户群体实施差异化要求，管理员往往只能借助自定义密码筛选器或拆分为多个域。FGPP 允许管理员在同一个域内，为不同用户或全局安全组指定不同的密码和账户锁定策略。
 
-### 12.1. 了解密码设置对象
+### 12.1 了解密码设置对象
 
-在 AD 中，细粒度密码策略由密码设置对象（Password Settings Object，PSO）表示。这类对象位于域命名上下文的 `CN=Password Settings Container,CN=System` 容器中，其架构类为 `msDS-PasswordSettings`。
+在 AD DS 中，细粒度密码策略由密码设置对象（Password Settings Object，PSO）表示。PSO 存储在域命名上下文的 `CN=Password Settings Container,CN=System` 容器中，对应的架构对象类为 `msDS-PasswordSettings`。
 
-FGPP 由支持相应功能的域控制器计算并实施。该功能随 Windows Server 2008 引入，底层协议要求域功能级别至少为 Windows Server 2008；Windows Server 2012 则首次在 ADAC 中提供专用的图形管理界面。需要区分协议功能的最低要求与当前管理工具的支持要求：Microsoft 当前的 ADAC 操作指南列出了 Windows Server 2012 或更高版本的部署前提，而 MS-ADTS 的 `msDS-ResultantPSO` 构造规则仍以 `DS_BEHAVIOR_WIN2008` 作为功能级别门槛。规划旧域升级或管理工作站时，应分别核对域功能级别、域控制器版本和管理工具版本。仅扩展架构或创建 PSO 并不代表策略已经生效。
+FGPP 由域控制器根据目录中的 PSO、对象关联关系和组成员关系计算并实施。该功能随 Windows Server 2008 引入。MS-ADTS 对 `msDS-ResultantPSO` 的构造规则规定，域功能级别低于 Windows Server 2008 时不会返回该属性。另一方面，Microsoft 当前的 FGPP 配置指南将 Windows Server 2012 或更高版本的域功能级别列为创建策略的前提。两者描述的层面不同：前者是协议属性的构造门槛，后者是当前受支持管理指南中的部署要求。规划旧域升级或管理工具时，应以目标 Windows Server 版本对应的 Microsoft 文档为准，分别核对域功能级别、域控制器版本和管理工具版本。仅扩展架构或创建 PSO，并不意味着策略已经适用于某个用户。
 
-可以通过 Active Directory 管理中心（ADAC）、ActiveDirectory PowerShell 模块或其他目录管理工具创建和维护 PSO。本章以 ADAC 和 Microsoft 提供的 PowerShell cmdlet 为主要操作方式。
+可以通过 Active Directory 管理中心（ADAC）、Active Directory PowerShell 模块或其他目录管理工具创建和维护 PSO。本章以 ADAC 和 Microsoft 提供的 PowerShell cmdlet 为主要操作方式。
 
-> **注意**：如果您不熟悉 ADAC,请参阅第 3 章。
+> **注意**：如果您不熟悉 ADAC，请参阅《Active Directory》第 1 卷第 3 章。
 
-### 12.2. 细粒度密码策略的应用场景
+### 12.2 细粒度密码策略的应用场景
 
-在没有 FGPP 的环境中，域密码和账户锁定策略由域级配置统一确定。PSO 可以为符合条件的域用户覆盖域默认密码与锁定策略。PSO 不包含 Kerberos 策略；票据有效期等域级 Kerberos 策略需要独立管理，不能通过为某个用户分配 PSO 改变。
+在未部署 FGPP 的情况下，域用户的密码和账户锁定策略由域级账户策略统一控制。PSO 可以为符合适用条件的域用户覆盖域默认密码和账户锁定策略。PSO 不包含 Kerberos 策略；例如，Kerberos 票据的有效期等设置仍由域级 Kerberos 策略控制，不能通过为单个用户分配 PSO 来修改。
 
 > **注意**：如果您的域中使用了一个或多个自定义密码筛选器，您可以在细粒度密码策略之外继续使用这些筛选器。
 
 PSO 的各项设置对应 `msDS-PasswordSettings` 架构类的属性，该类随 Windows Server 2008 的架构更新引入。表 12-1 列出了创建密码设置对象所涉及的属性。
 
-表 12-1. 必需的密码设置对象属性
+表 12-1. 创建密码设置对象所需的属性
 
-| 属性                                       | 描述                                                         |
-| ------------------------------------------ | ------------------------------------------------------------ |
-| `cn`                                       | 密码设置对象( Password Settings Object ,PSO)的名称           |
-| `msDS-PasswordSettingsPrecedence`          | 当多个 PSO 应用于同一用户时，PSO 的优先级顺序                |
-| `msDS-PasswordReversibleEncryptionEnabled` | 切换是否使用可逆加密存储密码                                 |
-| `msDS-PasswordHistoryLength`               | 活动目录( Active Directory )中存储的历史密码数量            |
-| `msDS-PasswordComplexityEnabled`           | 切换密码复杂性检查                                           |
-| `msDS-MinimumPasswordLength`               | 密码的最小长度                                               |
-| `msDS-MinimumPasswordAge`                  | 普通密码变更前必须满足的最短使用期限 |
-| `msDS-MaximumPasswordAge`                  | 密码允许使用的最长有效期；适用账户例外另行判断 |
-| `msDS-LockoutThreshold`                    | 触发锁定所需的失败登录尝试次数                               |
-| `msDS-LockoutDuration`                     | 锁定持续时间（管理工具常以分钟显示） |
-| `msDS-LockoutObservationWindow`            | 失败计数的观察及重置间隔 |
+| 属性 | 描述 |
+| --- | --- |
+| `cn` | 密码设置对象（PSO）的名称 |
+| `msDS-PasswordSettingsPrecedence` | PSO 的优先级；数值越小，优先级越高 |
+| `msDS-PasswordReversibleEncryptionEnabled` | 是否启用可逆密码加密 |
+| `msDS-PasswordHistoryLength` | 密码历史记录中保留的旧密码数量 |
+| `msDS-PasswordComplexityEnabled` | 是否启用密码复杂性要求 |
+| `msDS-MinimumPasswordLength` | 密码的最小长度 |
+| `msDS-MinimumPasswordAge` | 用户再次更改密码前，当前密码必须至少使用的时间 |
+| `msDS-MaximumPasswordAge` | 密码允许使用的最长时间 |
+| `msDS-LockoutThreshold` | 触发账户锁定所需的错误密码次数 |
+| `msDS-LockoutDuration` | 账户被锁定后保持锁定的时间 |
+| `msDS-LockoutObservationWindow` | 统计失败登录次数的观察窗口；超过该窗口后，失败计数会重置 |
 
 #### 补充原理：域默认策略、PSO 与本地账户策略
 
-域账户与成员计算机的本地账户分别由 AD DS 和本地 SAM 管理。二者虽然可以使用同一组策略管理界面配置安全设置，却不是同一个密码策略作用域。
+域账户与成员计算机的本地账户由不同的安全主体数据库管理：域账户存储在 AD DS 中，本地账户存储在计算机的安全账户管理器（Security Accounts Manager，SAM）数据库中。两者可以使用相似的策略设置，但作用范围不同。
 
-| 策略或数据 | 主要职责 |
+| 策略或数据 | 作用 |
 | --- | --- |
-| 链接于域根的有效账户策略 GPO | 配置域范围的默认密码、锁定及 Kerberos 策略 |
-| 域 NC 根对象的 minPwdLength、maxPwdAge、lockoutThreshold 等属性 | 表达域默认密码和锁定策略的实际目录状态 |
-| msDS-PasswordSettings（PSO） | 为符合条件的域用户提供一套完整的密码及锁定策略 |
-| 成员机的本地账户策略 | 约束本机 SAM 账户，包括由适用计算机 GPO 配置的本地设置 |
+| 域根 GPO 中最终生效的账户策略 | 为域账户配置默认密码、账户锁定和 Kerberos 策略 |
+| 域命名上下文根对象上的 `minPwdLength`、`maxPwdAge`、`lockoutThreshold` 等属性 | 保存域默认密码和账户锁定策略的有效值 |
+| `msDS-PasswordSettings`（PSO） | 为符合条件的域用户指定一套独立的密码和账户锁定策略 |
+| 成员计算机的本地账户策略 | 约束该计算机的本地 SAM 账户，可由适用的计算机 GPO 配置 |
 
-Default Domain Policy 是常用的域默认账户策略管理位置，但有效的域级策略不等于这个固定名称的 GPO 文件。其他链接至域根且具有适当优先级的账户策略也可能参与配置。对域控制器而言，真正执行密码更新约束的是目录服务及其适用的有效策略。下级 OU 中的账户策略可以影响其成员计算机的本地账户，但不会因此为该 OU 中的域用户创建独立的域密码策略。
+`Default Domain Policy` 是常见的域默认账户策略配置位置，但它并不是具有特殊优先级的唯一 GPO。真正生效的是链接到域根并按 GPO 优先级和继承规则处理后的账户策略设置；若域根链接了多个 GPO，应确认最终生效的设置，而不能仅凭 GPO 名称判断。域默认密码和锁定策略会反映在域命名上下文根对象的相应属性中，并由 AD DS 在域控制器上执行。
 
-例如，Alice 的域账户属于 HR OU，而 PC01 位于 Workstations OU。PC01 上的本地账户 Alice 与域账户 Alice 即使同名，也具有不同的安全主体身份。Workstations OU 中配置的本地密码要求不能代替域 DC 对域 Alice 执行的密码策略。需要为域 Alice 定义例外时，应使用适用的 PSO，而不是把账户密码策略 GPO 链接到用户 OU。
+链接到 OU 的 GPO 不会为该 OU 中的域用户创建独立的域密码策略。它可以配置 OU 中成员计算机的本地账户策略，但该设置约束的是这些计算机的本地 SAM 账户，而不是域用户账户。
 
-原书的 PSO 示例值仅用于演示配置方式，不代表现代生产环境的推荐密码长度、过期周期或锁定策略。选择安全策略时应结合实际身份验证方式、组织安全要求和恢复流程，不应直接照搬历史教学参数。
+例如，Alice 的域账户位于 HR OU，而 PC01 位于 Workstations OU。PC01 上的本地账户 Alice 与域账户 Alice 即使同名，也属于不同的安全主体。Workstations OU 中配置的本地密码要求不能代替域控制器对域账户 Alice 执行的密码策略。若要为域账户 Alice 设置例外，应使用适用的 PSO，而不是把账户策略 GPO 链接到用户 OU。
+
+原书中的 PSO 参数仅用于演示配置方式，不代表现代生产环境的推荐密码长度、过期周期或锁定策略。制定策略时，应结合组织的身份验证方式、安全要求和账户恢复流程，不应直接照搬历史示例值。
 
 参考：[Microsoft：Account Policies](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/account-policies)、[MS-SAMR：Password Settings Attributes for Originating Update Constraints](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-samr/6da47028-e678-475e-b015-a5a15ee98212)。
 
 #### 定义密码设置对象
 
-规划 FGPP 时，应先确定组织需要多少种不同的密码和账户锁定策略，再为每种策略定义独立 PSO。对于某个用户，最终生效的 PSO 只有一个，各 PSO 中的设置不会逐项合并。因此，不同策略共有的设置也需要在各自 PSO 中完整定义。
+规划 FGPP 时，应先确定组织实际需要多少种不同的密码和账户锁定策略，再为每种策略定义独立的 PSO。对于一个用户，最终最多只有一个 PSO 生效；多个 PSO 不会逐项合并。因此，每个 PSO 都必须完整定义自身的密码和账户锁定设置，不能依赖其他 PSO 补齐缺少的设置。
 
 应尽量减少不必要的 PSO 数量，以降低管理及故障排查成本。除了维护策略的域管理团队，负责用户支持的人员也需要了解不同账户适用的密码规则。根据组织职责划分，也可以将相关管理权限委派给信息安全团队。
 
@@ -1234,7 +1300,7 @@ Default Domain Policy 是常用的域默认账户策略管理位置，但有效�
 
 PSO 可以直接应用于用户对象，也可以通过全局安全组间接应用于用户。`msDS-PSOAppliesTo` 是 PSO 上的多值正向链接属性，用于记录策略的目标用户或组。目标对象的 `msDS-PSOApplied` 反向链接属性则反映指向自身的 PSO。用户可能同时与多个 PSO 关联，因此域控制器需要计算最终生效的策略。
 
-每个 PSO 必须设置整数属性 msDS-PasswordSettingsPrecedence。在同一候选集合内，该值越小，优先级越高。通常为不同 PSO 分配不同的正整数，以使管理意图明确。直接关联与组关联并不是放进同一个集合后统一排序；应先确定候选集合，再比较优先级和对象 GUID。
+每个 PSO 都必须设置整数属性 `msDS-PasswordSettingsPrecedence`。数值越小，优先级越高。协议在同一候选集合中先按该值排序；若值相同，再按 `objectGUID` 排序，较小者优先。实际管理时应为各 PSO 分配唯一的优先级值。Active Directory PowerShell 的 `New-ADFineGrainedPasswordPolicy` 和 `Set-ADFineGrainedPasswordPolicy` cmdlet 会拒绝已被其他 PSO 使用的优先级值；协议层仍定义了同值时的 GUID 比较规则，以处理通过其他方式写入的对象。直接关联与组关联不会放在同一个集合中统一排序，必须先确定候选集合，再比较优先级和对象 GUID。
 
 对于符合适用条件的用户，域控制器可以通过构造属性 `msDS-ResultantPSO` 返回最终生效的 PSO 的 DN。管理员也可以使用 `Get-ADUserResultantPasswordPolicy` 查询该结果。如果没有适用的 PSO，该构造属性可以不存在。
 
@@ -1244,7 +1310,7 @@ PSO 可以直接应用于用户对象，也可以通过全局安全组间接应�
 
 1. 首先检查直接链接到用户对象的 PSO。如果存在，忽略通过组关联的 PSO，并在直接关联的候选集合中选择优先级数值最小的策略；如果数值相同，则根据对象 GUID 的比较结果选取较小者。
 
-2. 如果没有适用的直接关联 PSO，再根据协议规定的账户组成员关系计算取得适用的全局安全组，收集这些组关联的 PSO，并在候选集合中选择优先级数值最小的策略。不能只读取用户的直接 memberOf 值来代替完整计算。
+2. 如果没有适用的直接关联 PSO，再按照协议规定的账户组成员关系算法，确定该用户所属的适用全局安全组，并收集这些组关联的 PSO；随后在该候选集合中选择优先级数值最小的策略。不能仅凭用户的直接 `memberOf` 值代替这一计算：该属性只列出直接成员关系，不包含主组，也不会列出完整的嵌套组关系。
 
    > **注意**：当候选集合中有多个 PSO 的优先级值相同时，域控制器使用 `objectGUID` 的比较结果进行最终排序，较小者优先。这一规则也适用于步骤 1。
 
@@ -1266,13 +1332,13 @@ PSO 可以直接应用于用户对象，也可以通过全局安全组间接应�
 
 如果三项关联均有效，域控制器先检查直接关联集合，选择 Alice-Exception。尽管数值 100 大于组关联的 10，二者不在同一个比较集合内。若不存在直接关联，则 HR-Policy 优先于 Staff-Policy；若也不存在适用的组关联，则退回域默认密码与锁定策略。结果始终是一套策略，不会从一个 PSO 取最小长度、另一个 PSO 取锁定期限。
 
-msDS-ResultantPSO 是 DC 根据该对象和本地目录副本构造的单值 DN，而非用户对象上持久保存并随每次登录更新的普通属性。协议还规定了账户类型与功能级别等适用条件。例如普通用户账户与计算机信任账户不同，现代实现对 krbtgt 及 RODC 的对应账户存在专门排除规则。没有返回此构造属性时，不能未经检查便把该对象视为普通用户并套用所有 FGPP 规则。
+`msDS-ResultantPSO` 是 DC 根据目录对象和本地目录副本构造的单值 DN，并不是持久存储在用户对象上、每次登录时才更新的普通属性。MS-ADTS 规定，只有满足相应条件的对象才会返回该属性：对象必须属于 `user` 类，且 `userAccountControl` 中设置了普通用户账户标志；计算机信任账户不满足这一条件。协议还排除了 `krbtgt` 账户，以及具有 `msDS-SecondaryKrbTgtNumber` 属性值的 RODC 相关账户。若未返回该构造属性，不能未经检查便将其解释为“已选中域默认 PSO”，还应先确认对象类型、账户标志和域功能级别是否满足计算条件。
 
 变更 PSO、其关联或组成员关系后，适用计算取决于 DC 所掌握的目录状态。复制期间不同 DC 的结果可能暂时不同。PSO 不需要像用户 GPO 那样下载 GPT，也不是等客户端执行 gpupdate 后才获得新的目录策略。
 
 参考：[MS-ADTS：msDS-ResultantPSO 的构造算法](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/ad735d45-ba6a-42fc-a41c-e91ced8e72d9)、[Microsoft：Get-ADUserResultantPasswordPolicy](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-aduserresultantpasswordpolicy)。
 
-### 12.3. 创建密码设置对象
+### 12.3 创建密码设置对象
 
 创建 PSO 前，应先明确它所针对的用户范围、密码规则和账户锁定规则。PSO 位于域根目录下 System 容器中的 Password Settings Container。查看该容器时，若使用 Active Directory 用户和计算机（ADUC），需要启用“查看 → 高级功能”。
 
@@ -1315,13 +1381,13 @@ PS C:\> $policyParams = @{
 PS C:\> New-ADFineGrainedPasswordPolicy @policyParams
 ~~~
 
-创建 PSO 时，`Name` 和 `Precedence` 是必需参数。PowerShell cmdlet 会检查优先级值是否已被其他 PSO 使用；如果已经占用，会返回终止错误。目录协议本身可以确定性处理同优先级 PSO，但在日常管理中仍建议为每个 PSO 分配唯一的优先级值，避免不必要的并列情况。
+创建 PSO 时，`Name` 和 `Precedence` 是必需参数。`New-ADFineGrainedPasswordPolicy` 与 `Set-ADFineGrainedPasswordPolicy` 都会检查优先级值是否已被其他 PSO 使用；如果已占用，cmdlet 会返回终止错误。这与协议定义的同值排序规则并不矛盾：PowerShell cmdlet 主动避免重复值，而协议仍为通过其他工具或 LDAP 操作写入的同优先级对象提供基于 `objectGUID` 的确定性排序。日常管理中应尽量为每个 PSO 分配唯一的优先级值。参见 [New-ADFineGrainedPasswordPolicy](https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-adfinegrainedpasswordpolicy) 和 [Set-ADFineGrainedPasswordPolicy](https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-adfinegrainedpasswordpolicy)。
 
 创建 PSO 只完成对象定义，还没有指定它适用于哪些用户或组。下一节会介绍如何通过 ADAC 或 PowerShell 管理关联关系。
 
-### 12.4. 管理密码设置对象
+### 12.4 管理密码设置对象
 
-ADAC 提供管理 PSO 的图形界面，可以配置密码与锁定设置、关联用户和全局安全组，以及查看指定用户最终生效的策略。对于批量或自动化管理场景，ActiveDirectory PowerShell 模块提供了对应的 cmdlet。
+ADAC 提供管理 PSO 的图形界面，可用于配置密码和账户锁定设置、关联用户与全局安全组，以及查看指定用户最终生效的策略。对于批量管理和自动化场景，可以使用 Active Directory PowerShell 模块提供的相应 cmdlet。
 
 #### 规划 PSO 的应用范围
 
@@ -1331,7 +1397,7 @@ ADAC 提供管理 PSO 的图形界面，可以配置密码与锁定设置、关�
 
 在规模较大的组织中，按组应用 PSO 通常更容易维护。可以为每个 PSO 创建一个专用的全局安全组，并把需要采用该策略的用户加入组中。虽然也可以复用已有的全局安全组，但将密码策略组与资源授权组分开，有助于避免调整资源权限时意外改变用户的密码策略。
 
-通过组应用 FGPP 时，应使用全局安全组（Global Security Group），而不是域本地组或通用组。即使目录工具允许写入其他类型组的链接，也不意味着这些组会被纳入最终 PSO 的有效计算。
+通过组应用 FGPP 时，应使用**该域中的全局安全组**（Global Security Group），而不是域本地组或通用组。PSO 是域级对象，最终只为其所属域中的用户计算有效策略；全局组只能包含本域用户，因此用于关联该域用户的 PSO。即使目录工具允许写入其他类型组的链接，也不意味着这些组会被纳入最终 PSO 的有效计算。
 
 如果一个用户通过多个全局安全组关联到不同 PSO，且不存在直接应用于该用户的 PSO，则在组关联的候选集合中选择优先级数值最小的策略。同优先级时按对象 GUID 进行确定性比较。
 
@@ -1345,7 +1411,7 @@ ADAC 提供管理 PSO 的图形界面，可以配置密码与锁定设置、关�
 
 #### 管理 PSO 的关联关系
 
-可以通过 ADAC 或 PowerShell 管理 PSO 与用户或组的关联。这些工具最终都会维护 PSO 的 `msDS-PSOAppliesTo` 正向链接属性。对象的 `msDS-PSOApplied` 是对应的反向链接属性。
+可以通过 ADAC 或 PowerShell 管理 PSO 与用户或组之间的关联。这些工具最终都会维护 PSO 对象上的 `msDS-PSOAppliesTo` 正向链接属性；目标用户或组上的 `msDS-PSOApplied` 是由目录服务维护的反向链接属性，属于系统属性，不应直接编辑。关联关系应通过 PSO 上的正向链接进行增删。参见 [Microsoft：msDS-PSOAppliesTo](https://learn.microsoft.com/en-us/windows/win32/adschema/a-msds-psoappliesto) 和 [Microsoft：msDS-PSOApplied](https://learn.microsoft.com/en-us/windows/win32/adschema/a-msds-psoapplied)。
 
 ##### 使用 ADAC 应用 PSO
 
@@ -1419,83 +1485,110 @@ PS C:\> Get-ADFineGrainedPasswordPolicySubject -Identity "Presidential Policy"
 PS C:\> Get-ADFineGrainedPasswordPolicy -Identity "Presidential Policy" | Format-List *
 ~~~
 
-`Get-ADUserResultantPasswordPolicy` 返回的是域控制器根据用户直接关联、组关联、Precedence 和对象 GUID 计算出的有效策略。它比仅检查某个组的 `msDS-PSOApplied` 更可靠，因为用户可能通过多个组关联 PSO，也可能存在直接应用于用户的例外策略。
+`Get-ADUserResultantPasswordPolicy` 返回的是域控制器根据用户的直接关联、组关联、优先级和对象 GUID 计算出的有效策略。它比只检查某个组的 `msDS-PSOApplied` 更可靠，因为用户可能通过多个组关联 PSO，也可能存在直接应用于用户的例外策略。
 
 参考：[Microsoft：Configure Fine-Grained Password Policies](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/adac/fine-grained-password-policies)、[New-ADFineGrainedPasswordPolicy](https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-adfinegrainedpasswordpolicy)、[Get-ADUserResultantPasswordPolicy](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-aduserresultantpasswordpolicy)。
 
-### 12.5. 委派 PSO 的管理权限
-
-在规划细粒度密码策略实施时，您很可能需要做出的一项决定是：由谁管理密码设置对象（ Password Settings Object ，PSO）。根据组织情况的不同，这项职责很可能落到几个不同的团队或工具手中。一种可能是由 Active Directory 团队管理 PSO，那样的话本节内容就有些不相关了。另一种可能是 PSO 由信息安全团队控制。第三种可能是 PSO 由身份管理/配置系统间接管理。
-
-如果由 Active Directory 团队端到端地拥有 PSO，那么您很可能无需执行任何安全权限委派即可完成 PSO 的管理。如果由信息安全组之类的独立团队控制 PSO，那么您需要委派必要的权限。在这种情况下，处理委派的方式通常有以下三种：
-
-- **仅委派应用程序组的访问权限**
-
-  在此场景中，您将严格采用基于安全组应用密码策略的设计，无任何例外。信息安全组将被委派这些组的访问权限，并负责管理组的成员身份。当认为有必要创建新的 PSO 时，该组需要联系 Active Directory 团队来创建。这种模式构建了一套制衡机制，确保 PSO 数量的增长得到有效管理。同时，这种模式也要求联系 Active Directory 团队来修改 PSO 上的设置。
-
-- **委派修改 PSO 和应用程序组的访问权限**
-
-  在这种情况下，您将委派修改现有 PSO 以及管理应用程序组成员身份的访问权限。信息安全组将能够修改 PSO 上的特定设置，并控制 PSO 的应用范围。如果您认为经常需要实现将 PSO 直接链接到用户的例外情况，这种模式将使其能够独立于 Active Directory 团队来完成。虽然 PSO 设置的变更很可能相当罕见，但这种模式也免去了为这些变更联系 Active Directory 团队的需要。创建新 PSO 的制衡机制在此仍然存在。
-
-- **委派创建和修改 PSO 及应用程序组的访问权限**
-
-这里我们将前一个模型再推进一步，把修改和新建密码设置对象( Password Settings Object ,PSO )的权限委派给信息安全团队。如果你需要频繁创建 PSO，这或许是最理想的途径。但请记住，这种做法去掉了其他方案中的相互制衡机制，因此 PSO 的数量可能会无限制地增长。
-
-如果你打算使用身份管理系统( Identity Management System )或预配工具( Provisioning Tool )来管理 PSO，就需要向该工具运行所用的账户授予管理 PSO 应用程序所需的权限。这种委派可能涉及允许该工具直接编辑 `msDS-PSOAppliesTo` 属性，和/或允许该工具管理各 PSO 对应的应用程序组成员身份。
-
-> **注意**：有关实施 Active Directory 权限和委派的详细信息,请参阅第 16 章。
 
 #### 补充原理：密码期限、账户锁定及认证状态
 
-策略描述系统在特定条件下应采取什么行为，账户属性则记录相应状态。二者不是同一个数据集合。理解账户能否进行新的认证时，需要综合有效密码策略、账户属性、身份验证协议和当前 DC 的状态。
+密码策略描述 AD DS 在特定条件下应如何处理密码和账户锁定；账户属性则记录相关的配置和运行状态。判断一次新的域身份验证能否成功，不能只看用户输入的密码，还要结合该用户最终适用的密码策略、账户属性、身份验证协议，以及实际处理请求的域控制器（DC）。
 
-| 属性 | 所表示的内容 |
+| 属性 | 含义 |
 | --- | --- |
-| pwdLastSet | 最近设置密码的时间；0 具有要求在适用的下次登录时更改密码的特殊语义 |
-| msDS-UserPasswordExpiryTimeComputed | DC 根据密码设置时间、有效最大期限及账户例外计算的过期时间 |
-| userAccountControl | 账户类型、禁用、密码不过期等配置位 |
-| msDS-User-Account-Control-Computed | DC 计算得到的锁定、密码过期等状态位 |
-| badPwdCount | DC 本地维护的失败密码计数 |
-| badPasswordTime | DC 本地维护的最近错误密码时间 |
-| lockoutTime | 账户锁定时间；实际锁定状态还需结合有效持续时间计算 |
-| accountExpires | 账户本身的到期时间，与密码过期不同 |
+| `pwdLastSet` | 最近一次设置密码的时间；对于未设置密码永不过期等排除标志的普通用户账户，值为 `0` 表示用户必须在下次登录时更改密码 |
+| `msDS-UserPasswordExpiryTimeComputed` | DC 构造的密码过期时间；值为 `0` 表示必须更改密码，`0x7FFFFFFFFFFFFFFF` 表示在适用规则下不会过期 |
+| `userAccountControl` | 持久保存的账户配置标志，例如账户禁用、账户类型和密码永不过期 |
+| `msDS-User-Account-Control-Computed` | DC 构造的状态标志，例如 `UF_LOCKOUT` 和 `UF_PASSWORD_EXPIRED`；这些计算位不会作为普通配置位持久保存 |
+| `badPwdCount` | 当前 DC 记录的错误密码尝试计数；不复制到其他 DC |
+| `badPasswordTime` | 当前 DC 记录的最近一次错误密码时间；不复制到其他 DC |
+| `lockoutTime` | 账户锁定时记录的时间；属性更新会触发紧急复制，但当前是否仍处于锁定状态还要结合有效锁定持续时间判断 |
+| `accountExpires` | 账户到期时间；与密码到期时间是不同的条件 |
 
-原始 LDAP 时间值可能使用 64 位 FILETIME 或相对时间间隔表示，管理工具通常转换为日期或易读的 TimeSpan。不能将所有字段中的 0 当成相同状态，也不能把相对时间间隔当成 Unix 时间戳。
+这些属性中的时间戳通常以 64 位 FILETIME 表示；PSO 中的密码期限、锁定持续时间和观察窗口则以相对时间间隔表示。管理工具通常会将它们转换为日期或易读的 TimeSpan。不能将所有字段中的 `0` 视为相同含义，也不能把相对时间间隔当成 Unix 时间戳。
 
-账户锁定策略包含阈值、失败计数观察窗口与锁定持续时间。这三项解决不同问题：失败计数是否达到触发条件、何时重置计数、账户进入锁定后如何解除。常规配置中，阈值为 0 表示不按该机制触发锁定；持续时间为 0 则表示已锁定账户需要管理员解除。对于启用锁定的适用普通用户，还应满足对应参数之间的约束。
+`msDS-UserPasswordExpiryTimeComputed` 是由 DC 构造的属性。协议按规定顺序检查账户状态：
 
-badPwdCount 和 badPasswordTime 是各 DC 独立维护的非复制属性。不同 DC 上的值可以不同，不能把一个 DC 的本地计数视为全域实时计数。lockoutTime 属于可复制的账户状态，PDC Emulator 在错误密码验证与账户锁定处理中承担特定职责。因为锁定持续时间可能已经结束，lockoutTime 非零也不一定表示当前仍处于锁定；应检查有效锁定状态、有关 DC 的认证记录及复制状态。
+1. 如果 `userAccountControl` 包含以下任一标志：`ADS_UF_SMARTCARD_REQUIRED`、`ADS_UF_DONT_EXPIRE_PASSWD`、`ADS_UF_WORKSTATION_TRUST_ACCOUNT`、`ADS_UF_SERVER_TRUST_ACCOUNT` 或 `ADS_UF_INTERDOMAIN_TRUST_ACCOUNT`，属性返回 `0x7FFFFFFFFFFFFFFF`，表示密码在该计算规则下不会过期。
+2. 如果前一条件不成立，而 `pwdLastSet` 未设置或为 `0`，属性返回 `0`，表示密码必须在下次登录时设置或更改。
+3. 如果前两项均不适用，而有效最大密码期限表示永不过期，属性返回 `0x7FFFFFFFFFFFFFFF`。
+4. 其他情况下，DC 将 `pwdLastSet` 与有效最大密码期限相加，得到密码过期时间。
 
-密码过期、账户到期、账户被禁用与账户被锁定是不同条件。即使用户提供正确密码，也可能因某项状态或其他登录限制无法完成新的认证。相反，已经建立的 Windows 登录会话、服务安全上下文和 Kerberos 票据拥有各自的生命周期，密码修改或账户状态变化不会立即重写所有现有令牌，也不保证立刻终止每一个已经建立的应用连接。
+这些判断具有先后顺序。例如，若账户同时设置了密码永不过期标志和 `pwdLastSet=0`，第一项规则优先，返回的是 `0x7FFFFFFFFFFFFFFF`，而不是 `0`。因此，不能只根据密码上次设置时间推断密码何时过期，还要考虑最终适用的 PSO 或域默认策略、账户标志以及协议规定的判断顺序。参见 [MS-ADTS：msDS-UserPasswordExpiryTimeComputed](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f9e9b7e2-c7ac-4db6-ba38-71d9696981e9)。
 
-参考：[Microsoft：User Security Attributes](https://learn.microsoft.com/en-us/windows/win32/ad/security-properties)、[MS-ADTS：msDS-User-Account-Control-Computed](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/b80798ae-1f8c-4d30-9d80-a1f3281e96e2)、[msDS-UserPasswordExpiryTimeComputed](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f9e9b7e2-c7ac-4db6-ba38-71d9696981e9)、[Account lockout duration](https://learn.microsoft.com/windows/security/threat-protection/security-policy-settings/account-lockout-duration)。
+`msDS-User-Account-Control-Computed` 同样是构造属性。其中的 `UF_LOCKOUT` 和 `UF_PASSWORD_EXPIRED` 等状态位由 DC 根据账户属性、有效策略和当前时间计算得出。例如，`UF_LOCKOUT` 并不是简单地检查 `lockoutTime` 是否非零，而是还要考虑有效锁定持续时间是否已经结束；`UF_PASSWORD_EXPIRED` 则需要结合 `pwdLastSet`、有效最大密码期限和相关账户标志判断。
 
-### 12.6. 小结
+账户锁定策略由三个相互关联的参数组成：`msDS-LockoutThreshold` 决定达到多少次失败登录后触发锁定；`msDS-LockoutObservationWindow` 决定失败计数的观察窗口；`msDS-LockoutDuration` 决定账户被锁定后保持锁定的时间。阈值为 `0` 时，不会按该策略触发账户锁定；锁定持续时间为 `0` 时，账户一旦锁定，就不会按计时自动解除，通常需要管理员手动解锁。当锁定阈值大于零时，锁定持续时间必须大于或等于失败计数观察窗口。观察窗口和锁定持续时间解决的是不同问题，不能混为一谈。
 
-细粒度密码策略( Fine-Grained Password Policy ,FGPP)是一项重要且期盼已久的功能。FGPP 允许管理员定义密码设置对象( Password Settings Object ,PSO),并将不同的密码策略与账户锁定策略应用于域中的不同用户集合。PSO 既可应用于用户所属的全局安全组( Global Security Group ),也可直接应用于用户。
+`badPwdCount` 和 `badPasswordTime` 是非复制属性，由各 DC 分别维护。`badPwdCount` 为 `0` 时表示该 DC 上的计数值未知，不能简单理解为“没有发生过错误密码尝试”；`badPasswordTime` 为 `0` 时也表示最近一次错误密码时间未知。若要统计域内记录的错误密码尝试次数，应查询域中每台 DC 并汇总各自的 `badPwdCount`；若要确定最近一次错误密码时间，则应逐台查询并取最大的 `badPasswordTime`。这些属性不会在 DC 之间复制，因此逐台查询得到的是一个随时间变化的观测结果，而不是同一时刻生成的全域原子快照；当某台 DC 返回 `0` 时，统计结果还可能不完整。
 
-管理 PSO 可通过 Active Directory 管理中心（ADAC）或 ActiveDirectory PowerShell 模块实现。对于现代 Windows Server 环境，优先使用受支持的原生管理工具，以便将策略创建、关联、查询和变更审计纳入统一的管理流程。
+用户成功登录某台 DC 后，该 DC 维护的 `badPwdCount` 会重置。若非 PDC 的 DC 因成功登录而将本地计数从非零重置为零，它必须尽力向 PDC Emulator 发送 `ResetBadPwdCount` 请求；如果无法联系 PDC 或请求失败，该错误会被忽略。这是尽力而为的状态通知，并不意味着各 DC 的本地计数会实时同步。排查账户锁定时，应结合各 DC 的本地计数、最近失败时间、PDC Emulator 状态及安全事件进行分析，不能只依赖某一台 DC 的返回值。`lockoutTime` 是可复制的账户状态属性，其更新属于 AD DS 的紧急复制范围。
 
-由于 PSO 在 Active Directory 中的实现方式,你需要结合本组织的实际情况,考虑这些 PSO 的管理与委派模型。将 PSO 应用于组,可为委派此项职责提供更大的灵活性。
+PDC Emulator 负责域内的账户锁定处理，并参与跨 DC 的密码验证协调。其他 DC 上发生的密码更改会优先复制到 PDC Emulator。当某台 DC 因输入密码不匹配而收到认证失败时，会将认证请求转发给 PDC Emulator，以便使用最新密码再次验证；如果 PDC Emulator 仍判定密码无效，该 DC 才会向客户端返回错误密码结果。这样可以避免用户刚修改密码后，因其他 DC 尚未收到密码更新而持续遭遇认证失败。
+
+需要区分紧急复制的范围：`lockoutTime` 更新会在 PDC Emulator 所在站点内触发紧急复制，使同站点的相关 DC 不必等待常规站点内变更通知延迟。它并不意味着整个林中的所有 DC 都会立即收到更新；跨站点传播仍取决于站点间拓扑、站点链接计划与复制间隔，以及网络和复制状态。远程站点的 DC 因而可能在一段时间内仍保留较旧的账户状态。与此同时，`badPwdCount` 和 `badPasswordTime` 仍由各 DC 分别维护，不会随目录复制传播。
+
+由于锁定持续时间可能已经结束，`lockoutTime` 非零也不一定表示账户此刻仍处于锁定状态；应结合有效锁定状态、相关 DC 的认证记录和复制状态进行判断。
+
+密码过期、账户到期、账户被禁用和账户被锁定是彼此独立的状态。即使用户提供了正确密码，也可能因为其中某项限制或其他身份验证条件而无法完成新的认证。还应区分“新认证失败”和“现有会话被终止”：Windows 登录会话、访问令牌、服务安全上下文、Kerberos 票据和应用连接都有各自的生命周期。密码修改、账户禁用或账户锁定不会自动重写所有已签发的令牌和票据，也不保证立即断开每一个已经建立的连接。需要立即撤销访问时，应针对实际资源和协议执行相应的会话终止、票据失效或凭据轮换措施，而不能只依赖账户状态变化。
+
+参考：[Microsoft：User Security Attributes](https://learn.microsoft.com/en-us/windows/win32/ad/security-properties)、[MS-ADTS：msDS-User-Account-Control-Computed](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/b80798ae-1f8c-4d30-9d80-a1f3281e96e2)、[MS-ADTS：msDS-UserPasswordExpiryTimeComputed](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f9e9b7e2-c7ac-4db6-ba38-71d9696981e9)、[MS-ADTS：Urgent Replication](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/2613d001-9c92-4190-8493-70748d33c2c0)、[Microsoft：PDC Emulator FSMO Role](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-fsmo-roles)、[Microsoft：Account lockout duration](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/account-lockout-duration)。
+### 12.5 委派 PSO 的管理权限
+
+规划 FGPP 时，需要明确由哪个团队或系统负责创建、配置和关联 PSO。常见的责任主体包括 Active Directory 管理团队、信息安全团队，以及负责账户预配的身份管理系统。
+
+如果由 Active Directory 团队全权管理 PSO，通常无需额外委派相关权限。如果由其他团队或自动化系统承担部分管理职责，应先区分需要操作的目录对象和属性。PSO 的创建、策略参数修改、适用对象关联，以及应用组的成员维护，是四项不同的权限任务：
+
+| 操作 | 授权对象 | 应委派的权限范围 |
+| --- | --- | --- |
+| 创建 PSO | `CN=Password Settings Container,CN=System` | 对 `msDS-PasswordSettings` 子对象授予 `Create Child` 权限 |
+| 修改现有 PSO 的策略 | 目标 PSO 对象 | 仅对需要维护的密码与锁定策略属性授予 `Write Property` |
+| 将 PSO 关联到用户或组 | 目标 PSO 对象 | 对 `msDS-PSOAppliesTo` 授予 `Write Property` |
+| 通过组成员关系分配策略 | 指定的全局安全组 | 对该组的 `member` 属性授予必要的成员维护权限 |
+
+`msDS-PSOApplied` 是系统维护的反向链接，不是委派人员应直接写入的属性。直接将 PSO 关联到用户时，写入点仍是 PSO 的 `msDS-PSOAppliesTo`，不需要因此授予对用户对象的通用写入权限。常见的委派方式包括：
+
+- **仅委派 PSO 应用组的成员管理权限**
+
+  在这种模式下，所有 PSO 都通过全局安全组关联用户，不为个别用户设置直接关联。信息安全团队只负责管理这些 PSO 应用组的成员身份；如果需要创建新的 PSO 或修改现有 PSO 的设置，则必须联系 Active Directory 团队。这种方式形成职责分离和相互制衡，有助于控制 PSO 数量及策略内容的变更。
+
+- **委派修改现有 PSO 和管理 PSO 应用组成员身份的权限**
+
+  在这种模式下，信息安全团队可以修改现有 PSO 的设置，并管理 PSO 应用组的成员身份，从而控制策略内容及其适用范围。如果需要将 PSO 直接关联到个别用户，委派权限时还应明确包含在相应 PSO 对象上维护 `msDS-PSOAppliesTo` 属性的权限。该操作不要求授予对用户对象的通用管理权限。创建新 PSO 的权限仍由 Active Directory 团队保留，因此可以继续控制 PSO 数量的增长。
+
+- **委派创建和修改 PSO，以及管理 PSO 应用组成员身份的权限**
+
+  这种模式进一步将创建和修改 PSO 的权限交给信息安全团队。如果组织需要频繁调整策略或创建新的 PSO，这种方式可以减少跨团队协调成本。但它也削弱了对 PSO 数量和策略内容的集中制衡，因此必须建立明确的命名、优先级、适用范围和变更审查规则，避免 PSO 无序增长。
+
+如果使用身份管理系统（Identity Management System）或预配工具（Provisioning Tool）管理 PSO，应向该工具运行所用的服务账户授予维护关联关系所需的权限。具体而言，可以按实际流程授予其修改 PSO 的 `msDS-PSOAppliesTo` 属性，和/或管理相应全局安全组成员身份的权限。应遵循最小权限原则，只委派自动化流程实际需要的对象和属性权限，不要因此授予不必要的域管理权限。
+
+> **注意**：有关 Active Directory 权限和委派的详细信息，请参阅《Active Directory》第 4 卷第 16 章。
+### 12.6 小结
+
+细粒度密码策略（Fine-Grained Password Policies，FGPP）允许管理员通过密码设置对象（Password Settings Object，PSO），在同一个域内为不同用户群体设置不同的密码和账户锁定策略。PSO 可以直接关联到用户，也可以关联到全局安全组。当多个 PSO 可能适用于同一用户时，域控制器会先根据直接关联或组关联确定候选集合，再按优先级和 `objectGUID` 选择唯一的有效 PSO；不同 PSO 的设置不会逐项合并。如果没有适用的 PSO，则使用域默认密码和账户锁定策略。
+
+可以通过 Active Directory 管理中心（ADAC）或 Active Directory PowerShell 模块创建和管理 PSO，并使用 `Get-ADUserResultantPasswordPolicy` 查询用户最终适用的策略。规划 FGPP 时，还应明确 PSO 的管理责任、关联关系和权限委派边界，避免不必要地增加 PSO 数量或授予过宽的目录权限。
 
 ---
 
 ## 第 13 章 设计 Active Directory 的逻辑结构
 
-本章讨论 AD 部署中的逻辑结构规划，包括林、域树、域以及组织单位（Organizational Unit，OU）的层次结构。Windows 2000 初期的 AD 部署往往包含大量域，但随着目录服务与网络基础设施的发展，许多原本需要通过多个域实现的需求已经可以通过 OU 和管理委派满足。本章将介绍如何规划域命名空间，并在各域内组织 OU、用户、计算机与组。
+本章讨论 Active Directory 域服务（AD DS）的逻辑结构规划，包括林（Forest）、域树（Tree）、域（Domain）和组织单位（Organizational Unit，OU）。林是 AD DS 的最高层逻辑容器，也是目录服务的安全边界；同一林中的域共享架构、配置和林内信任基础设施。域承载独立的域命名上下文，是目录分区、复制、账户策略和管理的重要边界。域树由 DNS 名称空间连续的一个或多个域组成；OU 则用于在单个域内组织对象、应用组策略和委派管理权限。OU 不是独立的复制分区，也不能替代林级安全隔离。
+
+Windows 2000 初期的 AD 部署往往包含大量域，但随着目录服务和网络基础设施的发展，许多原本需要通过多个域实现的需求，已经可以通过 OU、组策略和管理委派来满足。本章将介绍如何规划域命名空间，并在各域内组织 OU、用户、计算机和组。
 
 对于同一个组织，通常存在多种可行的林设计。不同工程师可能依据不同的业务要求提出各有优势的方案。应记录这些设计及其取舍，再结合长期运营需求选择适合的结构。一般而言，在没有额外技术或隔离需求时，应优先考虑简单的设计，例如单林、单树、单域。本章给出的设计示例仅展示可行方案之一，并不意味着其他方案无法满足相同需求。
 
 在开始 AD 设计时，你必须了解若干限制。我们会在后续内容中结合上下文逐一介绍这些限制，但下面是一些重要限制：
 
-- AD 的主要安全边界是林，而不是域。一个域中的高权限主体，尤其是能够控制该域可写 DC 的主体，可能危及同一林内其他域的安全。因此，不能仅依靠划分域来隔离彼此不信任的目录服务管理员。
+- AD DS 的主要安全边界是林，而不是域或 OU。域管理员对其域拥有很高的管理权限，但同一林中的域共享架构、配置和可传递信任基础设施；如果攻击者控制了某个域的可写 DC，或取得了能够影响林级对象和服务的权限，就可能进一步危及林内其他域。因此，不能把子域视为彼此独立、互不信任的安全隔离区。若不同团队必须分别控制目录服务基础设施，应评估独立林，而不是仅增加域。
 - 林根域是林的基础，不能在保留该林其他域的情况下将其作为普通域删除。
-- 一台 DC 只承载一个域的完整域命名上下文。假设美国的林根域下有三个分别对应业务部门的子域，而东欧或拉丁美洲某办事处的 15 名员工分别属于这三个域。如果 WAN 链路无法满足这些用户的目录服务需求，并且需要在当地为三个域分别提供本地域控制器，就必须部署并维护三个独立的 DC 实例。虚拟化可以降低硬件成本，但不能消除这些实例的更新、管理和监控工作。
+- 一台 DC 只承载其所属域的完整域命名上下文，不会同时承载其他域的完整域分区。全局编录（Global Catalog，GC）可以保存林中其他域对象的部分属性，但这不是其他域的完整可写副本。假设美国的林根域下有三个分别对应业务部门的子域，而东欧或拉丁美洲某办事处的员工分别属于这三个域。如果需要在当地为三个域分别提供 DC，就必须部署三个 DC 实例；这些实例可以是运行在同一物理主机上的虚拟机，并不一定需要三台独立物理服务器，但每个 DC 实例仍需分别更新、管理和监控。
 - GPO 的数量、配置内容及处理方式都会影响启动与登录性能。GPO 可链接到站点、域和 OU。若十层 OU 的每一层都链接了适用的 GPO，处理工作可能多于仅有五层的结构；但若两个结构都只有两层链接了 GPO，则不能仅凭 OU 深度推断实际处理开销。
 
-### 13.1. 设计的复杂性
+### 13.1 设计的复杂性
 
-活动目录( Active Directory )是一项复杂的服务，为其进行设计并非易事。请查看图 13-1中描绘的名为 PetroCorp 的虚构全球公司。
+Active Directory（AD）是一项复杂的目录服务，其逻辑结构设计需要同时考虑组织管理、网络拓扑、复制和安全边界。先看图 13-1：它展示了一家名为 PetroCorp 的虚构跨国公司的网络环境。
 
 
 
@@ -1505,7 +1598,7 @@ badPwdCount 和 badPasswordTime 是各 DC 独立维护的非复制属性。不�
 
 图 13-1. 名为 PetroCorp 的假设公司的站点和服务器
 
-在这里，您可以看到一个庞大的站点网络，通过广域网( Wide Area Network ,WAN )中的各种网络连接相互链接。似乎存在多种域，如 *othercorp.com* 和 *petrocorp.com*，而每个方框代表单个域控制器( Domain Controller ,DC )，因此您可以看到某些服务器需要在那些 WAN 链接上复制数据。例如，*petrocorp.com* 似乎需要复制到所有主要站点，因为它在每个站点都有域控制器。
+图中展示了多个通过广域网（Wide Area Network，WAN）连接的站点，以及 *othercorp.com*、*petrocorp.com* 等域。每个方框代表一台域控制器（Domain Controller，DC）。同一域中的 DC 需要在它们之间复制该域的目录分区，因此，某些 WAN 链路会承载跨站点的目录复制流量。例如，*petrocorp.com* 在多个主要站点部署了 DC，该域的目录数据也需要在这些 DC 之间复制。
 
 现在来看图 13-2，它展示了一个更为复杂的层次结构。
 
@@ -1517,20 +1610,20 @@ badPwdCount 和 badPasswordTime 是各 DC 独立维护的非复制属性。不�
 
 图 13-2. 展示 GPO 的复杂域树
 
-在此视图中，可以看到所有组织单位中的用户和计算机，且其结构似乎是为了让组策略对象( Group Policy Object ,GPO )（由梯形表示）能够应用于树的不同部分。以下讨论的原则和流程将帮助您创建类似这样的复杂设计，以映照您自己组织中的复杂性。
+图 13-2 展示了域内 OU 的层次结构，以及链接到不同 OU 的组策略对象（Group Policy Object，GPO，图中以梯形表示）。用户和计算机对象放置在不同的 OU 中，使不同的 GPO 可以作用于相应范围。接下来的设计原则和流程，将帮助你根据组织自身的管理需求规划类似的结构。
 
-### 13.2. 从何处着手
+### 13.2 从何处着手
 
-在开始设计之前，你需要获取一些重要的信息。至少，你需要：
+开始设计前，应先收集组织、网络和现有目录环境的信息。至少需要准备：
 
-- 一份组织结构图的副本，因为这份文档实际上说明了贵组织的业务部门如何在层级结构中协同配合。
-- 一份公司地理布局的副本。这既包括大洲和国家层面的宏观图景，也包括你设有业务部门的具体州、县或地区。
-- 一份网络拓扑图的副本，标明各站点之间的连接速度。
-- 一份需要与 Active Directory 对接的任何系统的图表和信息副本，例如现有的 X.500 和 LDAP 目录以及主要应用程序，以便将其纳入考量。
+- **组织结构图**：了解业务部门、汇报关系和主要管理职责。
+- **地理分布图**：标明组织覆盖的大洲、国家、州、县或其他业务区域，以及实际设有办公地点的位置。
+- **网络拓扑图**：标明各站点之间的连接方式、带宽、延迟和链路冗余情况。
+- **现有目录及应用清单**：列出需要与 AD DS 集成的系统，包括现有 X.500 或 LDAP 目录、身份管理平台和关键业务应用，并记录它们对目录查询、身份验证和命名空间的要求。
 
 收集完这些信息后，你就可以着手规划设计了。
 
-### 13.3. 设计过程概述
+### 13.3 设计过程概述
 
 命名空间设计过程分两个阶段进行：
 
@@ -1538,9 +1631,9 @@ badPwdCount 和 badPasswordTime 是各 DC 独立维护的非复制属性。不�
 
   第一阶段处理命名空间设计本身。这意味着要计算所需的域数量，设计林( Forest )和树结构( Tree Structure )，并定义工作站、服务器以及整个网络的命名方案。
 
-- **设计内部域结构**
+- **设计域的内部结构**
 
-  第二阶段需要关注此前记录的每个域的内部结构。你需要将业务模型作为内部结构的模板，然后进而考虑如何委派管理权限和其他权限。内部结构还可以根据你打算如何使用组策略对象( Group Policy Object ,GPO )进行修改；这将在第 15 章中介绍。
+  第二阶段针对前面确定的每个域，设计其 OU 层次、用户和组的组织方式，以及计算机对象的放置方式。业务模型可以作为理解对象归属和管理职责的输入，但 OU 结构不应机械地复制组织架构图。应先确定管理委派范围，再根据 GPO 的应用范围和对象生命周期完善 OU 设计。相关的组策略设计将在第 15 章介绍。
 
 > **注意**：设计完成后，你可以在实验室环境中搭建一个测试林( Test Forest )来实施设计。这将使你能够更好地感受设计的实际运行效果，以及是否有任何遗漏之处。测试环境的重要性无论如何强调都不为过。
 
@@ -1565,21 +1658,21 @@ badPwdCount 和 badPasswordTime 是各 DC 独立维护的非复制属性。不�
 
   在此模型中，整个 IT 基础架构由一个团队集中管理。
 
-- **分散管理( Decentralized Administration )**
+- **分散管理（Decentralized Administration）**
 
-  IT 基础设施由各地点、部门或业务单位分别管理。在这种模式中，如果缺少统一的管理标准和服务管理职责划分，就难以维护共享林中的 DC 和林级配置，因此部署统一的 AD 林可能面临额外的协调成本。
+  IT 基础设施由各地点、部门或业务单位分别管理。如果这些团队需要共享同一个林，就必须明确林级服务管理、域管理和 OU 数据管理之间的职责边界，并建立统一的变更与安全标准。若各团队要求独立控制目录服务基础设施，或无法接受共同的林级管理机制，则应评估独立林，而不是仅通过增加域来解决。
 
-- **混合集中/分散管理( Hybrid Centralized/Decentralized Administration )**
+- **混合集中与分散管理（Hybrid Centralized/Decentralized Administration）**
 
-  大型组织常采用混合模式：DC 和林级配置等目录服务基础设施由中央团队统一管理，OU 中的账户及资源对象则可以委派给各业务部门的 IT 人员管理。
+  大型组织常采用混合模式：中央团队负责 DC、架构、配置命名上下文和林级安全管理；各业务部门的 IT 人员则在授权范围内管理 OU 中的用户、计算机和组等对象。
 
-- **外包管理( Outsourced Administration )**
+- **外包管理（Outsourced Administration）**
 
-  在此模型中，第三方会在一定程度上代为管理你的 IT 组织。外包范围因组织而异，但架构和工程决策通常仍由本组织保留，不会交给外包商处理。
+  在此模型中，组织将部分 IT 运维或目录管理工作交由第三方承担。外包范围应通过合同、权限模型和服务等级协议明确界定。即使外包商参与架构设计或日常管理，组织仍需保留对目录服务风险、权限授予和变更审批的治理责任。
 
-Windows 2000 引入 AD 时，不少企业为了迁移原有的 Windows NT 4.0 域结构而部署多个域。空根域（Empty Root Domain）和区域域（Regional Domain）等早期设计模式在特定场景下仍然可行，但对于新部署，通常应尽量减少不必要的域。对于现有的多域环境，也不应盲目合并域，而应比较重构成本与预期的管理及运营收益。
+Windows 2000 引入 AD 时，不少企业为了迁移原有的 Windows NT 4.0 域结构而部署多个域。空根域（Empty Root Domain）和区域域（Regional Domain）等早期设计模式在特定场景下仍然可行，但它们不是所有新部署都必须采用的结构。专用林根域可以在林服务管理员与区域域服务管理员之间形成一定的运营隔离，并提供中立的命名空间；代价是额外增加一个域及其域控制器、监控和维护工作。对于新部署，应比较这一收益与额外运营成本；对于现有多域环境，也不应盲目合并域，而应比较重构成本与预期收益。
 
-仅为了将不同部门的日常管理职责分开，通常没有必要增加域。因为域不能提供与独立林等价的服务管理员隔离，而 OU 配合委派权限已经能够满足许多数据管理需求。若需求涉及真正独立的目录服务控制权，则应考虑林级隔离，而不是仅创建新的域。
+仅为了分开不同部门的日常对象管理职责，通常没有必要增加域。域不能提供与独立林等价的服务管理员隔离；OU 配合精确的委派权限，已经能够满足许多账户和资源对象的管理需求。如果需求涉及独立控制目录服务基础设施、林级配置或服务管理员权限，则应评估林级隔离，而不是仅创建新的域。
 
 大型组织可能频繁调整部门及业务结构。规划目录结构时应考虑其长期稳定性，避免每次组织重组都需要进行代价高昂的域级迁移。基于地理位置、稳定的服务职责或管理支持模式进行设计，往往更容易适应业务变化。
 
@@ -1592,7 +1685,7 @@ Windows 2000 引入 AD 时，不少企业为了迁移原有的 Windows NT 4.0 �
 - 需要隔离复制( replication )
 - 需要采用不同的 Kerberos 域策略( Kerberos Domain Policies )
 
-如果你能满足上述任一标准，请为该区域写下新域。
+如果某个区域确实存在上述需求，应将新增域列为候选方案，并进一步评估其收益、运营成本以及是否有其他设计能够满足需求。不要仅凭某一项表面条件就自动增加域；应以实际复制量、链路容量、策略差异和管理要求为依据。
 
 > **警告**：向设计中添加域( Domain )有充分理由，但不添加域也有充分理由。你应当将这些理由与前面列出的要求进行权衡，以确定哪些最为重要。
 
@@ -1602,31 +1695,33 @@ Windows 2000 引入 AD 时，不少企业为了迁移原有的 Windows NT 4.0 �
 
   每个域都需要更多域控制器( Domain Controller ,DC)、更多策略管理以及额外成本。
 
-- **应用程序复杂性**
+- **应用程序兼容性**
 
-  应用程序可能只能搜索单个域来获取信息。许多基于 Unix 和 Java 的 LDAP 应用程序通常编写为采用单个简单层次结构，并且如果不进行大量工作，可能无法配置为与多域林配合工作。
+  部分应用程序会将 LDAP 搜索基准 DN 固定为单个域，或假设目录中只有一套简单的命名层次结构。多域环境可能需要额外配置 LDAP 搜索范围、跨域引用、全局编录查询和身份映射。不能笼统地认为 Unix 或 Java 应用程序都不支持多域；应针对实际使用的应用程序和版本进行测试。
 
 
 
 ##### 隔离复制
 
-复制需求可能影响域结构的选择，下一章将详细介绍其规划过程。部分跨国组织按照主要 WAN 网络区域部署 Americas、AsiaPacific、Europe 或 EMEA 等区域域。EMEA 表示欧洲、中东和非洲（Europe, Middle East, and Africa）。将对象放在不同的域命名上下文中，可以限制需要向远程 DC 复制的完整域数据范围。
+复制需求可能影响域结构的选择，下一章将详细介绍相关规划。部分跨国组织会根据主要 WAN 网络区域部署 Americas、AsiaPacific、Europe 或 EMEA 等区域域。EMEA 是 Europe, Middle East, and Africa 的缩写，意为欧洲、中东和非洲。将对象放在不同的域命名上下文中，可以限制需要复制到远程 DC 的完整域数据范围。
 
-自 Windows 2000 以来，AD 复制机制和企业 WAN 网络均已发展。评估区域域设计时，应以实际对象变更量、链路容量和可接受的同步延迟为依据。即使采用多个域，架构和配置命名上下文仍需要在林内复制，全局编录也需要接收其他域的部分属性数据，因此划分域并不能消除跨区域复制。
+不过，划分域并不会消除林范围的复制。架构和配置命名上下文仍需在林内复制；GC 也会保存其他域对象的部分属性。GC 并不保存其他域的完整对象属性或完整可写域分区，因此不能把“需要部署 GC”理解为“仍需复制其他域的全部数据”。是否值得采用区域域，应结合域分区的实际数据量、GC 的部分属性集、WAN 带宽、复制延迟和运维成本进行评估。
+
+自 Windows 2000 以来，AD 复制机制和企业 WAN 网络均已发展。评估区域域设计时，应以实际对象变更量、链路容量和可接受的同步延迟为依据。
 
 ##### 域级策略要求
 
 第 11 章和第 15 章将分别介绍组策略的机制与设计方法。GPO 用于定义适用于用户和计算机的配置，并可链接到站点、域或 OU。例如，可以为 Finance OU 链接包含特定桌面配置或应用程序设置的 GPO。实际应用范围还需要考虑用户与计算机配置、继承、安全筛选等条件。
 
-某些策略与域的身份验证或安全配置有关，不应仅根据普通 OU 策略的应用方式来理解。原书列举了以下需要在域设计中考虑的策略类别：
+设计域时，需要区分真正的域级账户策略与可以通过 GPO 定向到特定计算机或用户范围的安全策略。原书列举了以下需要评估的策略类别，但它们并非都必须在整个域范围内统一应用：
 
-- Kerberos策略
-- 加密文件系统（EFS）恢复策略
-- 公钥加密策略
+- **Kerberos 策略（Kerberos Policy）**：属于域级账户策略，由域控制器对域账户统一执行。不能像普通 GPO 设置那样，仅通过链接到某个 OU 为其中的域账户配置另一套 Kerberos 票据策略。如果业务确实要求不同域采用不同的域级 Kerberos 策略，就需要将这一要求纳入域设计评估。
+- **加密文件系统（Encrypting File System，EFS）恢复策略**：通过 EFS 组策略扩展配置，属于计算机策略。可以将相应 GPO 链接到站点、域或 OU，并根据计算机范围进行筛选，不应将它误认为只能在域根统一配置的域级账户策略。
+- **公钥与证书策略（Public Key Policies）**：证书存储、受信任根、证书路径验证和自动注册等配置可以通过 GPO 分发到相应的站点、域或 OU。设计时应同时考虑证书颁发机构（CA）、证书模板、信任链、密钥保护及更新流程。
 
-如果某个部门或地理区域具有不同的认证、安全或加密要求，应先确认现有域内的组策略、细粒度密码策略和其他安全配置是否能够满足需求，再判断是否确实需要独立的域。
+因此，如果某个部门或地理区域需要不同的 EFS 恢复代理或证书配置，应先评估 GPO 的链接范围、安全筛选和 PKI 设计。只有当需求涉及无法通过 GPO、细粒度密码策略或其他身份验证控制满足的域级策略差异时，才应考虑增加域。参见 [Microsoft Learn：Account Policies](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/account-policies)、[MS-GPEF：EFS Group Policy Extension Overview](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpef/07431794-db1c-42f5-b198-77a9e603d86c) 和 [Distribute certificates to Windows devices by using Group Policy](https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/distribute-certificates-group-policy)。
 
-> **注意**：Windows Server 2008 域功能级别引入了细粒度密码策略，使同一域中不同用户或全局安全组可以应用不同的密码及账户锁定策略。详情参见第 12 章。
+> **注意**：Windows Server 2008 域功能级别引入了细粒度密码策略（Fine-Grained Password Policy，FGPP），使同一域中不同用户或全局安全组可以应用不同的密码及账户锁定策略。FGPP 不会为用户提供独立的 Kerberos 域策略。详情参见第 12 章。
 
 ##### 最后说明
 
@@ -1646,13 +1741,13 @@ Windows 2000 引入 AD 时，不少企业为了迁移原有的 Windows NT 4.0 �
 
 ##### 选择林根域
 
-林根域有两种常见的部署方式。第一种是专用林根域（通常称为空根域，Empty Root Domain），仅保留必要的目录服务基础设施和管理账户，而将普通业务账户放在其他域。许多较早部署 AD 的大型组织使用过这一设计。
+林根域有两种常见的部署方式。第一种是专用林根域（通常称为空根域，Empty Root Domain），仅保留必要的目录服务基础设施和林服务管理员账户，而将普通业务账户放在其他域。许多较早部署 AD 的大型组织使用过这一设计。
 
-> **注意**：专用林根域并不构成独立的安全边界。即使 Enterprise Admins、Schema Admins 等林级管理组位于专用根域，也不能因此认为同一林内其他域的服务管理员与根域完全隔离。
+> **注意**：专用林根域并不构成独立的安全边界。它的价值在于运营层面的职责划分：林级服务管理员账户集中放在根域，区域域管理员不能仅通过常规管理工具将自己加入林级服务管理员组；同时，根域不代表某个地区，可以减少区域组织调整对林根域命名的影响。但专用根域仍然属于同一林，林级服务管理员仍能管理整个林。部署专用根域还会增加域控制器、监控和维护成本。参见 [Microsoft Learn：Selecting the Forest Root Domain](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/selecting-the-forest-root-domain)。
 
-第二种方式是将长期承担业务职责的域直接作为林根域。林根域在林的整个生命周期中都承担基础作用，不能在保留其他域的情况下单独删除。对于单域林，这一选择十分直接；对于多域林，则需要同时考虑命名空间及未来的业务调整。
+第二种方式是将一个长期稳定的业务域直接作为林根域。林根域是创建林时部署的第一个域，在林的整个生命周期中都承担基础作用；不能在保留同一林其他域的情况下，将其像普通子域一样单独删除。对于单域林，唯一的域自然就是林根域；对于多域林，则需要同时考虑命名空间、组织变化和长期管理职责。
 
-如果采用单域林模型，就可以直接将唯一的域作为林根域，无需额外部署专用根域。
+对于多数没有特殊隔离需求的新部署，单域林通常不需要额外创建专用空根域。只有在确实需要林级管理职责分离或中立命名空间时，才值得承担专用根域带来的额外运营成本。
 
 ##### 设计命名空间命名方案
 
@@ -1663,27 +1758,29 @@ Windows 2000 引入 AD 时，不少企业为了迁移原有的 Windows NT 4.0 �
 - 0–9
 - \- (短横线字符)
 
-Microsoft 的 DNS 服务器实现支持更广泛的字符，例如 Unicode 字符集，但如果你需要与其他 DNS 实现兼容，允许这些字符时要非常谨慎。
+DNS 标签除字符集合外，还必须遵守标签格式限制：单个标签长度不能超过 63 个八位组，且不能以连字符开头或结尾。Windows DNS 管理工具可以显示国际化域名，但跨平台使用时应优先采用符合 IDNA 规则的 ASCII A-label（通常以 Punycode 表示），并确认客户端、DNS 服务器及相关应用对名称编码的处理一致。相关规范参见 [RFC 1035](https://www.rfc-editor.org/rfc/rfc1035)、[RFC 1123](https://www.rfc-editor.org/rfc/rfc1123) 和 [RFC 5890](https://www.rfc-editor.org/rfc/rfc5890)。
 
 AD 的 DNS 命名可以使用组织已拥有的根命名空间，也可以使用该命名空间下的专用子域。例如，Coho Vines 可以将 AD 根域命名为 *cohovines.com*，也可以采用 *ad.cohovines.com*，将后者作为独立的 AD DNS 区域。
+
+> **现代部署补充**：Microsoft 建议在 AD 命名空间中使用已注册的 DNS 名称，并避免单标签域名及未注册后缀（例如 `.local`）。`.local` 已被 RFC 6762 指定用于多播 DNS（Multicast DNS，mDNS）；在混合 Windows、macOS、移动设备和 Bonjour 环境中使用该后缀，可能造成名称解析冲突。新建域时，优先选择组织已注册域名下的专用子域，例如 `ad.example.com`。参见 [Microsoft：Selecting the Forest Root Domain](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/selecting-the-forest-root-domain) 和 [RFC 6762：Multicast DNS](https://www.rfc-editor.org/rfc/rfc6762)。
 
 如果你选择根区域方法，并希望在根位置使用非 Windows DNS 服务器，则需要启用动态更新( dynamic updates )，或在 DNS 服务器中手动注册若干条记录，如第 8 章所述。如果你选择根区域方法，并希望在根位置使用 Windows DNS 服务器，则需要将现有条目（如果有）迁移到新的 DNS 服务器。两种方法都可以，但都需要在根位置进行配置或迁移。
 
 侵入性更低的方案是，为 Active Directory 网络选择一个新的子区域，并基于该子区域运行网络。采用此设置时，你仍有两种选择，但它们对任何现有结构的干扰更小，也不会影响主根区域。可以说，最简单的解决方案是让网络中的两台服务器运行 Windows DNS Server，并管理此 DNS 区域。这样，你可以拥有一个不允许动态更新的根区域，以及一个允许动态更新的子域。在这种情况下，你现有的主根区域 DNS 服务器会包含针对该子区域的 DNS 委派( DNS delegation )。该子区域将委派给 Active Directory DNS 服务器。另一种方案则允许由非 Windows DNS 服务器管理该区域。
 
-根区域方法的另一种常见扩展做法是，为 Active Directory 网络选择一个并行命名空间( parallel namespace )，例如 *cohovines.net,*。这样，你可以拥有根级命名空间，并且如果 *cohovines.com* 也是你的外部命名空间( external namespace )，则无需迁移现有 DNS 条目或管理拆分 DNS 模型( split-DNS model )。
+根区域方法的另一种常见扩展做法是，为 Active Directory 网络选择一个并行命名空间（parallel namespace），例如 *cohovines.net*。这样，你可以拥有独立的根级命名空间；如果 *cohovines.com* 同时也是组织的外部命名空间（external namespace），就可以减少迁移现有 DNS 条目或维护拆分 DNS（split-DNS）模型的需求。
 
 确定林根域的 DNS 名称时应慎重考虑命名权、已有 DNS 基础设施以及应用程序兼容性。从 Windows Server 2003 开始，AD 在满足条件时支持域重命名，但这一过程可能涉及大量基础设施及应用配置调整，并非所有部署均支持。因此，应尽量在初始规划阶段确定稳定的名称；林根域不能简单通过删除并重建来更换名称。
 
 ##### 创建其他树
 
-创建林根域后，如果其他业务部门需要不同的 DNS 命名空间，可以考虑在同一个林内建立额外的域树。但是，多域树会增加目录管理和应用程序集成的复杂性。不同的电子邮件地址、UPN 后缀或日常资源管理职责，并不必然要求创建独立域树；而真正的安全隔离也不能仅通过创建域树获得。
+创建林根域后，如果其他业务部门需要保留不同的 DNS 命名空间，可以考虑在同一个林内建立额外的域树。域树中的域共享连续的 DNS 命名空间；不同树根域则使用彼此不连续的 DNS 命名空间。多个域树仍属于同一个林，共享架构、配置、全局编录和林级安全边界，因此创建新树不会提供独立林所具有的安全隔离。
 
-如果确实需要多个域树，应分别为各树根域分配有效的 DNS 名称，并在拓扑图中将它们表示为独立的根节点。一个林可以包含多个树根域，但只有最初创建林的域称为林根域（Forest Root Domain）。
+如果确实需要多个域树，应为每个树根域分配有效的 DNS 名称，并在拓扑图中将它们表示为独立的根节点。一个林可以包含多个域树，但只有最初创建林的域称为林根域（Forest Root Domain）。
 
-此场景的一个真实示例是 Microsoft 品牌名称和 MSN 品牌名称（Microsoft 拥有 MSN）。 *msn.com* 和 *microsoft.com* 都可以作为同一林中的独立树。如果不为它们建立层次链接（即 *msn.microsoft.com*），它们就无法位于同一棵树中。然而，在林中拥有 *msn.com* 和 *microsoft.com*，而不是 *msn.microsoft.com*，唯一真正的好处就是它们在 PowerPoint 演示文稿中的呈现效果。
+例如，`msn.com` 和 `microsoft.com` 可以作为同一林中的两个独立树根域，因为它们使用不同且不连续的 DNS 命名空间。与其将其中一个域强行命名为另一个域的子域（例如 `msn.microsoft.com`），这种设计可以保留各自已有的命名空间和品牌名称。不过，两个树仍共享同一林的架构、配置和信任边界；它们之间的差异主要是 DNS 命名空间，而不是安全隔离。
 
-> **注意**：如果我们认为 Coho Vines 的财务部门需要一个单独的域( Domain )，我们会创建一个子域( Subdomain )，并将其命名为 *finance.cohovines.com*。在 Active Directory 中，我们完全可以让 *finance.cohovines.com* 本身成为一棵单独的树( Tree )，但由于整个林( Forest )中都存在分层且可传递的信任( Trust )关系，这样做根本不会带来任何好处。唯一的区别在于，是将 Finance 设为新域（我们就是这样做的），还是将其设为一个新林。把它设为一棵新树同样毫无益处。
+> **注意**：如果 Coho Vines 的财务部门需要一个单独的域，并将其命名为 `finance.cohovines.com`，那么它就是 `cohovines.com` 域树中的子域，而不是另一棵树。若要在同一林内创建独立树根域，必须使用不连续的 DNS 命名空间，例如一个组织已拥有并可管理的其他 DNS 域名。子域与另一棵树的区别在于 DNS 命名空间是否连续；二者都仍属于同一个林，均不能提供独立的林级安全边界。若真正需要独立的目录服务安全边界，应创建另一个林。
 
 ##### 创建其他林
 
@@ -1691,17 +1788,19 @@ AD 的 DNS 命名可以使用组织已拥有的根命名空间，也可以使用
 
 若不同业务部门需要分别控制目录服务基础设施，并防止另一部门的服务管理员影响本部门，就应考虑使用独立的林。仅在一个林内划分不同域，并不足以建立这种隔离。法规和法律要求也可能成为采用多林设计的原因。
 
-这种设计的第一个、也是最常见的原因可能是政治因素:某些业务部门可能决定要尽可能自治。可能出于政治原因,财务部门必须完全独立,因此最终会创建第二个林,并将 *finance.cohovines.com* 作为第二个林的林根域( Forest Root Domain )。实际上,你是将该业务部门视为目录树中一个独立、自治且非连续的部分。
+采用独立林的原因之一，是某个业务部门需要较高程度的组织和管理自治。例如，财务部门可能因治理要求而必须独立管理自己的目录服务，此时可以创建第二个林，并将 *finance.cohovines.com* 作为该林的林根域。这个域名虽然位于现有林 DNS 名称的子域空间中，但它属于另一个林，不会因此成为原林中的子域。
 
-你可能需要两个林的另一个原因涉及:出于法规或其他法律原因,必须分别维护两项业务。同样,如果你有一项业务未来可能被剥离或出售,那么该业务存在于自己的林中会使分离容易得多。
+法规或法律要求也可能要求组织分别维护两套目录服务。如果某项业务未来可能被剥离或出售，将其放在独立林中，通常更容易明确账户、权限、目录对象和服务管理的分离范围。
 
-某些目录数据具有林级作用范围，例如架构与配置命名上下文。如果需要使用相互独立的架构或林级配置，就必须使用不同的林。
+此外，架构和配置命名上下文具有林级作用范围。如果两个业务环境需要使用彼此独立的架构或林级配置，就必须使用不同的林。
 
-第四个原因正变得越来越常见,即需要为 Microsoft Exchange 使用单独的林。Exchange 与 Active Directory 紧密集成,并且并不总是允许通过委派( Delegation )实现清晰的职责分离。此外,在单个林中进行多域部署( Multidomain Deployment )时,Exchange 可能面临管理挑战。这两个考虑因素通常会导致为 Exchange 实施单域资源林( Single-Domain Resource Forest ),并将信任( Trust )配置到主林( Primary Forest )中的相应域或主林本身。
+另一个可能采用独立林的场景是需要将 Exchange 管理与用户账户管理分开。Exchange 与 Active Directory 紧密集成。历史上，某些组织会使用单域资源林（Single-Domain Resource Forest），将 Exchange 服务和关联的禁用邮箱账户放在资源林中，而将启用的用户账户保留在一个或多个账户林（Account Forest）中，再通过林信任建立跨林身份验证。这种方式可以分离邮件服务与账户管理职责，但会增加信任、全局地址列表同步、目录同步和跨林运维的复杂度。
+
+资源林是特定 Exchange 部署场景下使用的一种多林拓扑，并不是部署 Exchange 的必备条件，也不应仅因组织使用 Exchange 就默认增加一个林。是否采用资源林，应根据当前 Exchange Server 或 Exchange Online 混合部署的版本要求，结合管理员职责隔离、账户来源、邮箱迁移路径、信任关系及目录同步要求评估。参见 [Microsoft：Understanding multiple-forest permissions](https://learn.microsoft.com/en-us/exchange/understanding-multiple-forest-permissions-exchange-2013-help)、[Hybrid deployments with multiple forests](https://learn.microsoft.com/en-us/exchange/hybrid-deployment/hybrid-with-multiple-forests) 和 [Linked mailboxes](https://learn.microsoft.com/en-us/exchange/recipients/linked-mailboxes)。
 
 另一个场景是在外围网络（Perimeter Network）中部署独立的资源林，将外围应用服务器加入该资源林，而内部账户保留在主林中。如果资源林信任主林，主林中的账户可以在获得适当权限后访问资源林中的应用；反方向的访问不会仅凭这一单向信任自动获得授权。外部合作伙伴或客户账户也可以根据隔离需求放在专用林中。
 
-如果这些原因中的任何一个适用，则需要创建第二个林根域( Forest Root Domain )，并为其指定唯一的 DNS 名称，就像为第一个林根域所做的那样。实际上，需要将设计分开，并分别设计每个林。现在最好确定需要多少个林，以及列表中的哪些域将成为林根域。确定之后，为这些根域命名，然后另用一张纸绘制每个林。为每个林维护单独的域列表。现在你正在创建 *x* 个设计，其中 *x* 是你拥有的林数量。
+如果现有林无法满足这些独立管理或安全隔离要求，就应评估是否需要创建另一个林，并为新林选择独立的林根域及 DNS 名称。不要仅因为某一项条件出现就自动增加林；还应评估跨林身份验证、资源访问、DNS、管理责任和长期维护成本。确定林的数量后，应分别绘制每个林的结构，并为每个林单独维护域列表。若最终需要 *x* 个林，就需要分别完成 *x* 套林级设计。
 
 同一林中的父子域及新域树的根域之间会按照 AD DS 的规则自动建立双向、可传递的信任，从而形成林内的认证路径；不同林之间则可以根据需求显式建立信任。若资源域 A 信任账户域 B，则 A 在适用规则下接受 B 的身份认证及授权声明，B 中的用户可以请求 A 中的资源。单向信任不会同时建立反方向的认证路径。双向信任允许两个方向的跨域认证，但实际资源访问仍需要经过目标侧的授权检查。
 
@@ -1726,7 +1825,9 @@ AD 的 DNS 命名可以使用组织已拥有的根命名空间，也可以使用
 | Forest Trust | 两个林的林根域 | 两个参与林中的适用域，不自动延伸到第三个林 |
 | Realm Trust | AD 域与非 Windows Kerberos Realm | 取决于配置的方向及传递性 |
 
-这些类型与 trustedDomain 对象的 trustType 整数属性不是一一对应的分类。父子域信任、快捷信任和林信任均可以是 AD 类型的信任，具体范围还需读取 trustAttributes 等字段。关于目录字段及 Kerberos 处理，参见《Windows Security Internals》第 3 卷的受信任域对象和跨域身份验证章节。
+这些类型与 trustedDomain 对象的 trustType 整数属性不是一一对应的分类。父子域信任、快捷信任和林信任均可以是 AD 类型的信任，具体范围还需读取 trustAttributes 等字段。关于信任信息在 LSA 中的表示，参见《Windows Security Internals》第 3 卷第 10 章“本地域配置”下的“受信任域对象”；Kerberos 跨域票据处理则参见该卷第 14 章“跨域身份验证”。
+
+跨域和跨林信任不仅影响票据转介路径，也决定 PAC 中哪些 SID 可以跨越信任边界、是否执行声明转换，以及目标服务是否需要满足选择性身份验证。相关 Kerberos 票据、PAC、SID Filtering 与 Selective Authentication 流程，参见《Active Directory》第2卷第10章。
 
 假设林 A 信任林 B，林 B 又信任林 C。这并不表示 A 自动信任 C。林信任的传递范围是相应的两个林，而不是任意数量的林通过一条路径无限延伸。林内父子域的信任关系也不是 DNS 域名层级本身产生的；使用相似的 DNS 后缀不能建立信任。
 
@@ -1744,15 +1845,15 @@ AD DS 通常以林作为目录服务的安全边界，以域作为账户管理�
 
 例如，如果我们以 *cohovines.com* 作为域树根，且北美、欧洲和亚太地区都需要单独的域，可以分别将其命名为 *northamerica.cohovines.com*、*europe.cohovines.com* 和 *asiapacific.cohovines.com*。如果亚太地区需要为日本单独设置一个域，我们会将此域排列在 *AsiaPacific* 之下，即 *japan.asiapacific.cohovines.com*。
 
-### 13.5. 内部域结构的设计
+### 13.5 内部域结构的设计
 
 完成林与域的逻辑结构规划后，就可以分别设计各域的内部结构。可先从林根域开始，再按域树逐一处理子域和其他树根域。
 
-域内部结构的规划主要包括 OU 层次、用户和组的组织方式，以及工作站、服务器等计算机账户的放置方式。
+域内部结构的规划主要包括 OU 层次、用户和组的组织方式，以及工作站、服务器等计算机账户的放置方式。OU 只能存在于某个域内，不能跨域组织对象；如果需要在多个域中使用相似的管理结构，应分别在各域中建立并维护相应的 OU。
 
 
 
-> **注意**：今后，当我们提到层次结构、树或目录树时，指的是域内的组织单位层次结构。我们并非指林中的域树层次结构。
+> **注意**：本节提到的“层次结构”“树”或“目录树”，均指域内 OU 组成的组织结构，不是林中由多个域构成的域树。
 
 #### 步骤 3:设计组织单位( Organizational Unit ,OU)的层次结构
 
@@ -1760,11 +1861,11 @@ AD DS 通常以林作为目录服务的安全边界，以域作为账户管理�
 
 OU 是一种可以组织目录对象的容器。管理员可以在权限及目录规则允许的情况下重命名 OU，或将其移动到同一域中的其他位置。需要注意，OU 的移动可能改变对象的 DN、继承权限与适用的 GPO，因此应评估相关影响，而不能理解为对其内容完全没有影响。
 
-以有效的层次结构组织数据主要有四个原因:
+以有效的层次结构组织数据，主要是为了满足管理委派、组策略应用、对象可见性和日常管理等需求。设计 OU 时，可以参考组织的业务模型，但不应简单地将组织架构图逐级复制成 OU 树。部门和汇报关系可能频繁变化，而管理权限和策略范围通常需要保持相对稳定。
 
 - **反映业务模型以简化管理**
 
-  将数据划分到一个你一眼就能识别的 OU 结构中,会使管理比将所有用户和计算机都放在一个 OU 中轻松得多。
+  将对象划分到用途清晰、便于识别的 OU 中，通常比把所有用户和计算机都放在同一个 OU 中更容易管理。业务部门可以作为设计输入，但最终的 OU 层次仍应服务于具体的管理职责和策略范围。
 
 - **委派管理**
 
@@ -1774,21 +1875,23 @@ AD 支持在 OU 层次上委派管理任务。例如，可以允许分支机构�
 
 将 GPO 链接到不同 OU，可以使用户和计算机应用符合其角色的配置。例如，针对大厅的交互式展示终端，可将计算机账户放入专用 OU，并链接相应的限制性 GPO。实际生效结果取决于策略配置、继承、安全筛选及其他处理规则。
 
-创建组织单位时,需要问:
+设计 OU 时，应先回答以下问题：
 
-- 组织单位将如何使用?
-- 管理员是谁,他们应拥有哪些管理员权限集?
-- 将应用哪些组策略?
+- 该 OU 用于组织哪些对象？是否有明确的管理或策略需求？
+- 谁负责管理其中的对象？需要授予哪些具体权限？
+- 哪些 GPO 需要链接到该 OU，或从父级继承到该 OU？
 
-OU 层次应以稳定的管理职责、组策略应用需求以及权限委派范围为主要依据，同时便于管理员理解和维护。
+OU 层次应以稳定的管理职责、组策略应用需求以及权限委派范围为主要依据，同时便于管理员理解和维护。Microsoft 的 OU 设计指南也建议先设计管理委派结构，再根据 GPO 应用范围和对象可见性需求补充 OU，而不是机械地映射部门层级。参见 [Microsoft Learn：Creating an Organizational Unit Design](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/Creating-an-Organizational-Unit-Design) 和 [Group Policy overview](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview)。
 
 > **警告**：应避免没有必要的深层 OU 嵌套。组策略性能与实际适用的 GPO、客户端扩展及网络条件等因素有关，并非单纯由 OU 层数决定。设计时应关注计算机启动和用户登录时实际需要处理的策略。
 
 过度嵌套 OU 结构还往往会因模型复杂性的增加而导致管理开销显著上升。
 
-##### 重建业务模型
+##### 将业务模型作为设计输入
 
-开始设计的最简单方法是考虑创建这些设计时所依据的业务和管理模型。现在，您需要使用 OU 作为构建块，在 Active Directory 中重建该结构。创建一个完整的 OU 结构，精确反映该域所代表的业务模型。换言之，如果您设计的域是财务域，请在该域内实现财务组织结构。您不需要在每个组织单元中创建整个组织的业务模型；只需创建实际适用于该 OU 的那部分模型。将此结构画在纸上。图 13-3 展示了一个直接匹配业务组织结构的示例。为简洁起见，此处仅展开了财务 OU。
+开始设计时，可以先分析业务和管理模型，再决定哪些部分需要在 AD 中体现。OU 可以作为组织对象的构建块，但不必完整复制业务部门、汇报关系或地理组织结构。应优先识别需要独立管理的对象集合、管理责任边界和不同的 GPO 应用范围，再据此确定 OU 层次。
+
+例如，如果某个域包含财务部门，可以建立 Finance OU 来组织需要由财务 IT 团队管理的账户和计算机；但如果用户账户由中央身份管理系统统一管理，就没有必要仅因为员工属于财务部门而将所有用户都放进 Finance OU。图 13-3 展示了一个直接匹配业务组织结构的示例。为简洁起见，此处仅展开了财务 OU。
 
 ![The Mycorp domain’s internal organizational unit structure](./image/13.%20Designing%20the%20Active%20Directory%20Structure/httpatomoreillycomsourceoreillyimages1663481.webp)
 
@@ -1796,14 +1899,14 @@ OU 层次应以稳定的管理职责、组策略应用需求以及权限委派�
 
 一旦您绘制出作为域内 Active Directory 层次结构模板的 OU 结构，就可以开始根据具体需求对其进行调整。调整初始 OU 设计的最简单方法是考虑您希望为管理委派创建的层次结构。
 
-##### 委派完全管理权限
+##### 委派 OU 范围内的全面管理权限
 
-首先确定哪些 OU 需要将其范围内的日常管理工作交由独立的管理员或管理组负责。可以根据可用性要求指定多名负责人，由其在所授予的范围内管理子 OU、用户、组等对象。委派应以明确的 ACL 为依据，而不是默认赋予这些管理员整个域的控制权。
+首先确定哪些 OU 需要将其范围内的日常管理工作交由独立的管理员或管理组负责。可以根据可用性和职责分工指定多名负责人，由其在明确授权的范围内管理子 OU、用户、组等对象。这里的“全面管理”仅指委派范围内的目录对象管理权限，不代表获得域管理员或林级服务管理员权限。委派应通过明确的 ACL 实现，而不是默认赋予管理员整个域的控制权。
 
-对于您确定的每个组织单位，需要记录以下两项信息：
+对于每个需要委派管理的 OU，应记录以下信息：
 
 - 谁将担任管理员？
-- 他们将管理树的哪个分支？
+- 他们可以管理该 OU 下的哪些对象和子 OU？
 
 > **警告**：必须确保委派管理员( Delegated Administrator )对其操作负责，并且能够被追责。这一点再怎么强调也不为过。低层级组织单位( Organizational Unit ,OU)的管理员完全有可能做出影响他人的更改。
 
@@ -1835,11 +1938,11 @@ AD 的对象权限可以细化到特定对象类型、属性及扩展权限。�
 
 这是分离命名空间( Disjoint Namespace )的一个示例，并且是 Microsoft 支持的配置。这种类型的配置有时出现在具有复杂分布式 DNS 配置的大型企业级组织中。例如，您可能会发现一台名为 *srv01.detroit.michigan.us.cohovines.com* 的服务器，它是 AD 域 *northamerica.cohovines.com* 的成员。
 
-部署 Active Directory 不会强制您更改现有的任何主机名。但是，如果您计划合并多个单独的域，则需要确保所有主机名在它们所在的域内是唯一的；或者，如果 WINS 与完全网状复制( Full Mesh Replication )一起使用，则需确保它们在整个公司内是唯一的。
+部署 Active Directory 不会强制您更改现有的主机名。但是，如果计划合并多个独立域，应检查计算机名是否存在冲突。即使不同域中的计算机具有不同的 FQDN，也建议在整个组织范围内使用唯一且可识别的计算机名，以减少 DNS、NetBIOS、资产管理和故障排查中的混淆。若环境仍使用 WINS，还应考虑其名称注册和复制范围。
 
-如果您尚未要求为客户端和服务器采用一致的命名方案，那么现在正是创建这种方案的时候。完全限定的域名( Fully Qualified Domain Name ,FQDN)必须在整个林内唯一；这是通过将域组件附加到计算机名上来实现的。这样您只需关注前缀，也就是说计算机名只需在域范围内唯一。
+如果组织尚未为客户端和服务器制定一致的命名方案，现在正是建立该方案的合适时机。完整限定域名（Fully Qualified Domain Name，FQDN）由主机名和 DNS 域名组成，应在林及组织的 DNS 命名空间中保持唯一。对于常规连续命名空间，域名会附加在主机名后面；如果使用分离命名空间（Disjoint Namespace），计算机的主要 DNS 后缀也可能与其 AD 域名不同。分离命名空间是受支持的配置，但会增加 DNS、Kerberos 名称后缀路由和应用兼容性方面的管理复杂度，部署前应进行完整测试。参见 [Microsoft：Disjoint Namespace](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/disjoint-namespace)。
 
-为了保持向后兼容性，名称不能超过 15 个字符。这是因为 Active Directory 仍然对 NetBIOS 名称提供一些旧式支持，并且您选择的主机名将作为客户端上的 NetBIOS 名称并入。NetBIOS 名称限制为 15 个字符。
+Windows 计算机名（主机名）不能超过 15 个字符。这一限制与 Windows 对 NetBIOS 计算机名的兼容要求有关；NetBIOS 名称最多为 15 个字符，且 Windows 不允许计算机名超过该长度。这里限制的是计算机名本身，而不是完整限定域名（FQDN）。FQDN 由主机名和 DNS 域名组成，其长度规则不同。参见 [Microsoft：Naming conventions in Active Directory for computers, domains, sites, and OUs](https://learn.microsoft.com/en-us/troubleshoot/windows-server/identity/naming-conventions-for-computer-domain-site-ou)。
 
 您需要制定一个林范围的命名约定( Forest-Wide Naming Convention )，确定在 15 个字符限制内如何命名客户端和服务器。该约定由您决定，但我们在本章后面查看示例设计时会提供一些示例。
 
@@ -1847,52 +1950,56 @@ AD 的对象权限可以细化到特定对象类型、属性及扩展权限。�
 
 在开始本节之前，我们必须明确组( Group )与组织单位( Organizational Unit ,OU)之间的区别。OU 是对象的容器，允许对象在域( Domain )内以层次结构表示。将对象放在此类层次结构中，可以有选择地将管理委派( Delegation of Administration )给这些组织单位，并应用组策略( Group Policy ,GPO )。这些内容我们前面已经介绍过。
 
-另一方面，组仅将用户或计算机(或其他组)作为成员，可用于向成员统一分配权限或权利。假设名为 Finance 的组织单位中有 50 个用户，并且这些用户同时是名为 Finance Users 的组成员。当我们想要授予这 50 个用户对某个共享( Share )的读取权限，或对域层次结构中某些部分的受限访问权限时，我们会将权限分配给 Finance Users 组。当你希望为 OU 内包含的对象分配权限时，用户位于 Finance OU 中这一事实并不会产生影响。但是，如果我们希望委派某人拥有管理这 50 个帐户的权限，我们会将管理委派放在该 OU 上。这里，我们将讨论如何有效地规划用户帐户以及这些用户所属的组。
+组和 OU 的用途不同。组将用户、计算机或其他组组织为成员集合，常用于资源访问控制和安全筛选；OU 则是目录对象的容器，可用于组织对象、应用 GPO 和委派目录管理权限。
+
+假设名为 Finance 的 OU 中有 50 个用户，并且这些用户同时属于名为 Finance Users 的安全组。如果要授予这 50 个用户对某个共享的读取权限，应将相应的文件系统或共享权限分配给 Finance Users 组，而不是因为用户位于 Finance OU 就认为他们自动获得了共享访问权。如果要委派管理员重置这 50 个用户的密码或管理其账户属性，则可以在 Finance OU 上设置适当的 ACL 和委派权限。需要注意，OU 上的 ACL 可以通过继承影响其中的目录对象；因此，OU 位置对目录管理权限并非毫无影响。GPO 本身链接到站点、域或 OU，而组可以用于 GPO 安全筛选；把组对象放在某个 OU 中，不会因此自动让该组成为 GPO 的应用对象。这里讨论的是如何规划用户账户以及这些用户所属的组。
 
 ##### 用户的命名与放置
 
-在规划用户帐户时，唯一真正需要关注的是客户端登录时使用的用户名或用户标识符。每个用户名(用户对象的 `sAMAccountName` 属性)都必须在每个域中唯一。如果你已决定在组织内委派管理，并允许委派管理员创建用户帐户，则需要创建每个管理员都将遵守的命名约定( Naming Convention )，以便为整个林( Forest )中的所有用户生成唯一的用户名。
+在规划用户帐户时，唯一真正需要关注的是客户端登录时使用的用户名或用户标识符。`sAMAccountName` 是传统 Windows 登录名，必须在所属域的所有安全主体对象中唯一。为兼容旧版 Windows 和依赖 SAM 登录名的应用程序，通常应将其控制在 20 个字符以内。如果你已决定在组织内委派管理，并允许委派管理员创建用户帐户，则需要创建每个管理员都将遵守的命名约定( Naming Convention )，以便为整个林( Forest )中的所有用户生成唯一的用户名。
 
 > **警告**：若您选择允许委派管理员创建用户账户，请务必仔细考虑其安全影响。当用户账户以分散方式创建时，通常缺乏审计跟踪、明确的归属链路或针对该账户的账号生命周期管理。我们强烈建议您通过请求流程或自动化工具集来集中管理用户创建，以建立并维护此类安全控制措施。
 
-您为所有 Active Directory 用户指定的另一个名称是用户主体名称（即用户对象的`userPrincipalName`属性）。这一属性形式上类似于 RFC 2822 电子邮件地址，例如 *username@cohovines.com*。实际上，该属性并非电子邮件地址，而是用户在整个林中的唯一标识符。其值必须唯一，因为它唯一标识了林内的用户。因此，尽管在 *cohovines.com* 和 *executives.cohovines.com* 中拥有` sAMAccountName `值为 *George.Washington* 的用户是完全可行的，但每个用户账户的用户主体名称（UPN）必须是唯一的。
+除了 `sAMAccountName`，用户对象还可以设置用户主体名称（User Principal Name，UPN），其属性为 `userPrincipalName`。UPN 的格式为“用户名部分@后缀”，例如 *username@cohovines.com*。它是一种用于登录的 Internet 风格标识符，外观类似电子邮件地址，但本身并不是邮箱地址，也不要求与用户的邮件地址相同。
 
-通常，用户主体名称（UPN）的创建方式是在用户名后直接附加@符号及域名。这样做确保了唯一性，因为用户名在域内已属唯一，而附加域名则强制形成了林范围内唯一的UPN。于是，前例中的两个用户账户的UPN分别为 *George.Washington@cohovines.com* 和 George.Washington@executives.cohovines.com。
+UPN 必须在整个林的安全主体对象中保持唯一。因此，*cohovines.com* 和 *executives.cohovines.com* 两个域中可以同时存在 `sAMAccountName` 为 *George.Washington* 的用户，但这两个用户不能使用相同的 UPN。
 
-然而，尽管按此方式构建UPN是惯例，实际上您可以将用户的UPN设置为任意值，只要遵循RFC 2822规定的格式即可。例如，我们可以为所有用户附加 *@cohovines.com*，完全不必依赖域。但若采取这种做法，则需确保所有用户名（`sAMAccountName`）在林范围内独一无二。在此前示例中，就不能有两个用户使用相同的用户名 *George.Washington*。为了使此类方案可行，需要建立一个中心数据库或分配机构，以唯一生成并分配名称。如果该数据库或机构能通过可靠算法生成唯一用户名，那么您就可以采用更为简洁的UPN。
+通常，UPN 会在用户名后附加 @ 符号和域名。例如，前述两个用户可以分别使用 *George.Washington@cohovines.com* 和 *George.Washington@executives.cohovines.com*。这种方式便于根据域名区分用户，但并不是唯一的命名方案。
 
-> **注意**：我们选择 *@cohovines.com* 作为后缀，并不意味着我们受限于林( Forest )或域( Domain )名称。我们同样可以轻松选择 *@contoso.com*，它与域或林没有任何关系。用户主体名称( User Principal Name ,UPN)只需在林中的每个用户之间保持唯一即可。
+UPN 后缀不必与用户账户所在域的 DNS 名称相同，但不能随意填写任意后缀。后缀必须是林中某个域的 DNS 名称，或已在林的配置命名上下文中注册的备用 UPN 后缀（由 Partitions 容器的 `upnSuffixes` 属性维护）。例如，组织可以注册并使用 *@cohovines.com* 作为多个域中用户的统一 UPN 后缀；如果采用这种方式，就必须确保整个林中的 UPN 不重复。不能仅凭 `sAMAccountName` 在各域内唯一，就推断统一后缀下的 UPN 也一定唯一。
 
-正如后缀不必与林或域名匹配一样，用户名部分也不必与 `sAMAccountName` 匹配。事实上，你可以在不指定 `sAMAccountName` 的情况下创建用户。这将自动生成一个类似于 `$KJK000-H4GJL6AQOV1I,` 的 `sAMAccountName`，这实际上并不是一个友好的登录名。但是，你可以随后将 UPN 设置为 *George.Washington@cohovines.com*，并将其用于登录。
+UPN 的唯一性不仅是命名约定。Windows Server 2012 R2 引入了林范围的 UPN 唯一性检查：当写入请求由运行 Windows Server 2012 R2 或更高版本的 DC 处理时，DC 会检查拟写入的 UPN 是否已在林中使用。这里的关键条件是处理写入的 DC 版本，而不是管理工具运行在哪个版本的计算机上，也不能简单地用域功能级别代替这一判断。在混合版本环境中，如果写入由较旧版本的 DC 处理，仍可能产生重复 UPN。若处理写入的 DC 不是 GC，它会尝试联系 GC 完成林范围检查；无法定位 GC 时，检查可能退化为本地范围的尽力而为检查。因此，升级环境后仍应检查历史重复值，并定期审查相关目录服务事件。参见 [Microsoft：User Naming Attributes](https://learn.microsoft.com/en-us/windows/win32/ad/naming-properties) 和 [SPN and UPN uniqueness](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/component-updates/spn-and-upn-uniqueness)。
 
-UPN 非常重要。设想用户坐在林内任意位置的客户端前，面对登录对话框。此时，用户可以输入其用户名(`sAMAccountName`)、密码和域，然后通过林进行身份验证。然而，使用 UPN 进行身份验证也是完全可行的。如果用户面对同一个登录对话框，在用户名字段中改为键入 UPN，则不再需要指定域。
+UPN 的用户名部分也不必与 `sAMAccountName` 相同。如果通过 LDAP 等目录接口创建用户时没有提供 `sAMAccountName`，AD DS 可以自动生成随机值，例如 `$KJK000-H4GJL6AQOV1I`。这类值通常不适合作为用户日常使用的登录名。管理工具对该属性的要求并不完全相同：Active Directory PowerShell 的 `New-ADUser` cmdlet 要求显式提供 `-SamAccountName`，而底层目录服务允许在创建请求中省略该属性并自动生成值。实际部署时应由身份预配流程明确生成并管理登录名，再根据需要设置独立的 UPN。参见 [Microsoft：Creating a User](https://learn.microsoft.com/en-us/windows/win32/ad/creating-a-user) 和 [New-ADUser](https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-aduser)。
 
-换句话说，向 Active Directory 进行身份验证只需要 UPN 和密码。这是合理的，因为 UPN 在整个林内是唯一的；除了密码之外，不应需要其他任何内容。你现在应该能够看到，即使林中的域集合非常庞大且复杂，你也可以使用不包含域组件( Domain Component )的简化 UPN 形式，然后只需指示用户使用 UPN 和密码登录。这意味着用户永远无需关心自己位于哪个域中。
+用户可以在交互式登录界面中直接输入 UPN 和密码，而不必另外指定账户所属域。域控制器根据 UPN 定位用户对象及其所属域，再通过相应的域控制器完成身份验证。多域林中的 UPN 查找依赖全局编录（Global Catalog，GC）、DNS 和 DC Locator 等目录定位机制。UPN 简化了登录标识符的输入方式，但不会绕过域控制器定位或凭据验证流程。
 
-许多组织选择使用用户的电子邮件地址作为 UPN。这种策略的好处有两个方面。第一个好处是可以指示用户使用其电子邮件地址登录，因此他们需要记住的信息少了一项。第二个好处是电子邮件地址是唯一标识符，因此 UPN 也将是唯一的。
+许多组织选择使用用户的电子邮件地址作为 UPN。这样，用户只需记住一个标识符即可登录和收发邮件。不过，只有在组织能够保证邮件地址在林范围内唯一，并且邮件地址变更时同步更新 UPN 的情况下，这种做法才能保持一致。邮件地址与 UPN 是两个独立属性，不能假设其中一个发生变化时另一个会自动更新。
 
-你选择将用户帐户放置在每个域层次结构中的哪个位置，实际上只受谁将管理这些帐户以及帐户所在组织单位( Organizational Unit ,OU)上将应用哪些组策略对象( Group Policy Object ,GPO)的影响。除此之外，几乎没有区别。
+用户账户在域内的 OU 位置，会影响谁可以管理这些账户、哪些 ACL 可以通过继承作用于账户，以及哪些 GPO 会应用于这些用户。OU 位置本身不会自动改变用户的组成员身份，也不会直接授予用户访问文件共享或应用程序的权限；这些资源访问权限通常由安全组及相应资源 ACL 控制。
 
 ##### 命名组和放置组
 
-组( Group )也需要唯一名称，因此，还应在设计中规划组的命名方案。将组放在何处不那么重要。实际上，组几乎可以放在层次结构中的任何位置。例如，决定用户( User )放置位置的组策略对象( Group Policy Object ,GPO)并不适用于组。
+组对象本身也需要唯一的名称，因此应在设计中规划组的命名方案。组对象不会因为放在某个 OU 中就成为 GPO 的应用对象；GPO 链接到站点、域或 OU，安全筛选则可以使用组成员身份。不过，组对象所在的 OU 仍会影响其管理委派、ACL 继承、目录可见性和生命周期管理。因此，组可以按管理责任放入专用的 Groups OU，也可以放在便于相应团队维护的位置，但应保持规则一致。
 
-与用户非常相似，组也有一个 `sAMAccountName` 字段，该字段在域( Domain )内必须唯一。如果你委派管理，使被委派的管理员能够创建组，我们建议你设计一种命名约定，在名称中体现拥有该组的部门或组织。例如，你可以为所有组名添加一个两字母或三字母代码作为前缀，用以指明组的所有者。
+组对象同样具有 `sAMAccountName` 属性，该值必须在所属域内唯一。若允许委派管理员创建组，应制定统一的命名约定，在组名中体现其用途或所有者。例如，可以为组名添加两到三个字符的部门代码作为前缀。需要注意，组的 `sAMAccountName` 与对象的通用名称（CN）是不同属性；实际管理时应同时考虑域内登录名唯一性、容器内名称冲突和命名长度限制。
 
-如果可能，并且如果你打算委派创建和管理组的能力，我们强烈建议你考虑使用外部工具来管理组对象( Group Object )。这样，你就可以为组确立用途、所有权、审核跟踪和生命周期。这有助于限制目录( Directory )中用途或所有者未知的组无序蔓延。Microsoft Forefront Identity Manager (FIM) 就是有助于满足此建议的一种工具示例。
+如果计划委派组的创建和管理，建议使用身份治理或身份预配工具集中管理组对象，并为每个组记录用途、所有者、审批流程、审核记录和生命周期。这有助于减少目录中用途或所有者不明的组无序增长。Microsoft Forefront Identity Manager（FIM）是历史上的产品示例；实际部署时，应根据当前产品支持状态和组织需求选择仍受支持的身份治理或预配平台。
 
-### 13.6. 其他设计注意事项
+### 13.6 其他设计注意事项
 
 在许多情况下，你可能需要多次修订设计。当然，组策略对象( Group Policy Object ,GPO)会影响你组织用户和计算机对象的方式，因此我们不认为走一遍设计流程就足够了。
 
-一旦有了基本设计，你完全可以将其暂时搁置一旁，转而着手为 Active Directory 网络确定一个“完美”设计——一个你希望在组织中实施、且忽略所有由 Active Directory 施加的设计约束的设计。然后，你可以评估从前述步骤得出的实用设计迁移到该完美设计会有多困难。你可以考察从一种设计迁移到另一种设计的可行性，随后进行合理化调整，将已列出的因素纳入最终设计。之后，你可以将其作为迭代工具，使最终设计更接近理想目标。
+在形成基本设计后，可以另外绘制一个理想状态模型，描述组织希望长期实现的目录结构，而不必立即受当前技术限制和历史遗留问题约束。随后，将理想模型与前面得到的可实施方案进行比较，评估从当前结构迁移到目标结构所需的工作量、风险和业务影响，再根据实际约束调整最终方案。这个过程可以反复进行，帮助设计逐步接近目标状态，但不能忽略安全、可用性和运营要求。
 
-除了 GPO 之外（我们已在第 11 章和第 15 章中介绍），Active Directory 设计中还有其他方面，我们尚未、也不会在本书中介绍。例如，你很可能希望将打印机发布到 Active Directory 中，以便通过简单搜索 Active Directory 就能轻松访问。你可能还想使用分布式文件系统( Distributed File System ,DFS)，它允许你将分散且分布式的共享组织成单一连续的层次结构。当你引用 DFS 持有的共享时，DFS 会使用 Active Directory 站点拓扑( Site Topology )自动将你的请求重定向到最近的共享副本。此外，还涉及设计你希望包含的自定义对象和属性。如果你正在考虑这一点，应关注以下两点：
+除了 GPO（第 11 章和第 15 章）之外，AD DS 设计还涉及其他方面。例如，可以将打印机发布到目录中，以便用户通过搜索 AD DS 查找可用打印机；也可以使用分布式文件系统命名空间（DFS Namespaces），将分散在不同服务器上的共享组织成统一的逻辑路径。DFS 命名空间可以结合 AD DS 站点信息，为客户端提供适合其网络位置的命名空间目标引用。需要注意，DFS 命名空间引用和实际文件复制是不同的功能；是否能访问最近的副本，取决于命名空间目标配置、站点成本及 DFS 复制部署情况。
 
-- 通常而言,Active Directory 应仅保存静态数据或相对静态的数据。最起码,数据的生存期必须长于其复制到组织中所有域控制器( Domain Controller ,DC)所需的时间。在考虑要添加哪些对象时,应排除生存期极短的对象。动态数据——即生存期相对较短的数据——更适合存储在应用程序分区( application partition )或 AD LDS 实例中,或者也可通过使用动态对象功能( dynamic objects feature )来实现。
-- 你添加的任何对象,其属性都会保存在全局编录( Global Catalog ,GC)中。对于计划存储在 Active Directory 中的每一种对象类型,都应查看该对象的架构定义( schema definition ),以了解哪些属性会存储在全局编录中。
+设计还可能涉及自定义对象类和属性。若考虑将应用数据存储在 AD DS 中，应关注以下两点：
 
-### 13.7. 设计示例
+- AD DS 通常适合保存相对稳定、需要作为目录信息长期查询的数据。数据变更频率如果高于复制延迟所能接受的范围，频繁写入可能造成复制开销，并使不同副本在一段时间内呈现不同状态。对于变化频繁、生命周期较短的数据，应评估应用程序分区（Application Directory Partition）、AD LDS 或动态对象等方案。应用程序分区允许管理员控制副本放置范围；动态对象则通过 TTL 控制对象的有效期。两者解决的问题不同，不能把动态对象本身理解为复制范围控制机制。
+- GC 并不会保存林中每个对象的全部属性。它包含林中各域的对象条目，但通常只复制架构中标记为属于部分属性集（Partial Attribute Set，PAS）的属性。扩展架构或将自定义属性加入 GC 前，应评估其搜索价值、复制成本和数据敏感性。对于计划存储在 AD DS 中的每种对象类型，应查看架构定义，确认哪些属性会复制到 GC。参见 [Microsoft：Including Attributes in the Global Catalog](https://learn.microsoft.com/en-us/windows/win32/ad/attributes-included-in-the-global-catalog) 和 [About Application Directory Partitions](https://learn.microsoft.com/en-us/windows/win32/ad/about-application-directory-partitions)。
+
+### 13.7 设计示例
 
 在探讨了命名空间和OU结构的设计之后，接下来应当展示一些实际的设计示例。我们虚构了几家组织，它们将作为演示设计流程的良好范例。虽然这里没有详尽介绍这些组织的所有细节，但所提供的信息足以让你尝试进行合理的设计。在后续章节中，我们将根据设计的不同部分需求，逐步展开每家公司的相关信息。
 
@@ -1991,7 +2098,7 @@ Tailspin 的命名约定记录在 图 13-7 中。该命名约定记录了在 Act
 
   这是一个数字字段，从 01 开始，用于区分给定位置中的多台计算机。
 
-基于命名约定与 OU 结构的对应关系，开发了一个脚本，用于自动将默认 Computers 容器中的任何计算机移动到相应 OU。该脚本计划每五分钟运行一次。这样，IT 无需再手动在目录中移动计算机。
+基于命名约定与 OU 结构的对应关系，Tailspin 开发了一个脚本，用于将默认 Computers 容器中的计算机移动到相应 OU。该脚本计划每五分钟运行一次，以减少 IT 人员手动移动计算机对象的工作。需要明确，这属于组织自建的自动化流程，并不是 AD DS 根据计算机名自动移动对象的内置功能。生产环境中应在设备入域或预配阶段验证名称前缀与目标 OU 的映射关系；若使用周期性脚本，则应限制服务账户权限、记录对象移动，并处理名称冲突、错误前缀和目标 OU 不存在等情况。
 
 图 13-8 中展示的服务器命名约定简单直观,与桌面计算机命名约定相似。
 
@@ -2043,9 +2150,9 @@ Tailspin 的命名约定记录在 图 13-7 中。该命名约定记录了在 Act
 
 ##### 步骤 5：规划用户和组
 
-鉴于 Tailspin Toys 规模相对较小，因此设计了一种简单的用户名命名约定，即用户名字的首字母加上用户的姓氏。例如，George Washington 的用户名将是 *gwashington*。如果发生冲突，则在用户名末尾追加一个两位数的序号，以保证其唯一性。
+鉴于 Tailspin Toys 规模相对较小，因此采用了简单的用户名命名约定：使用用户名字的首字母加上姓氏。例如，George Washington 的用户名为 *gwashington*。如果发生重名，则在末尾追加两位数字以确保唯一。生成流程还应检查登录名是否超过 `sAMAccountName` 的 20 个字符限制，并在必要时按统一规则缩短用户名，而不能只依赖追加序号解决冲突。
 
-由于所有组都将由 IT 部门集中管理，因此组名是根据最符合组用途的原则临时分配的。现行策略要求在每个组的 `notes` 属性中列出组的用途以及两名职能负责人。组的职能负责人负责批准将用户添加到组中，并报告组的用途。
+由于所有组都由 IT 部门集中管理，组名由 IT 根据组的用途统一分配。现行策略要求在每个组的说明（`info`）属性中记录组的用途和两名职能负责人。职能负责人负责审批用户加入该组的请求，并在组的用途发生变化时通知 IT 部门。
 
 #### Contoso College
 
@@ -2103,7 +2210,9 @@ Contoso 在规划 OU 结构时，需要满足若干有时相互冲突的需求�
 
 - **Users**
 
-  与学生和员工对应的用户帐户置于 图 13-9 所示的顶层 People OU 中。委派管理员可以为需要临时
+  与学生和员工对应的用户帐户置于图 13-9 所示的顶层 People OU 中。
+
+  > **原文缺失说明**：当前仓库中的原始稿件在下一句“委派管理员可以为需要临时……”处截断，未包含该段剩余内容。尚未找到可核对的原始英文文本，因此不根据上下文推测来宾账户、服务账户或其委派组的具体 OU 结构。
 
 - **Servers**
 
@@ -2111,7 +2220,7 @@ Contoso 在规划 OU 结构时，需要满足若干有时相互冲突的需求�
 
 ##### 步骤 4：设计工作站( Workstation )和服务器( Server )命名约定
 
-由于 Contoso College 具有分布式特性，整个组织中没有采用明确定义的工作站或服务器命名约定。各部门在收到委派的组织单位( Organizational Unit ,OU )时，必须向中央 IT 组织注册一个由 2 到 5 个字符组成的前缀。所有工作站和服务器名称都必须以此代码为前缀。计算机帐户( Computer Account )将根据计算机对象名称中的前缀，自动移到正确的 OU。
+由于 Contoso College 具有分布式特性，整个组织中没有采用明确定义的工作站或服务器命名约定。各部门在收到委派的组织单位( Organizational Unit ,OU )时，必须向中央 IT 组织注册一个由 2 到 5 个字符组成的前缀。所有工作站和服务器名称都必须以此代码为前缀。计算机账户会由自定义预配流程根据计算机对象名称中的前缀移动到正确的 OU。需要明确，这不是 AD DS 的内置自动移动功能；组织必须自行实现并维护相应的脚本或身份预配逻辑，并对前缀冲突、目标 OU、权限和变更记录进行校验。
 
 ##### 步骤 5：规划用户和组
 
@@ -2121,7 +2230,7 @@ Contoso 在规划 OU 结构时，需要满足若干有时相互冲突的需求�
 
 服务帐户( Service Account )必须以 *sa-* 为前缀，并且描述字段必须说明该帐户的用途。
 
-组可由创建者随意命名；但名称必须以申请 OU 时向 IT 注册的 2 到 5 个字符代码为前缀。这可以确保组名不会冲突。
+组的显示名称可以由创建者根据用途命名，但组对象的 `sAMAccountName` 必须在域内唯一。名称应以申请 OU 时向 IT 注册的 2 到 5 个字符代码为前缀，并由中央组管理流程检查重复值和长度限制，避免仅依赖人工约定来保证唯一性。
 
 #### Fabrikam
 
@@ -2139,25 +2248,27 @@ Fabrikam 的管理结构按地区划分，每个地理单元作为全球组织�
 
 图 13-11. Fabrikam 网络拓扑( network topology )
 
-##### 步骤 1:确定域的数量
+##### 步骤 1：确定域的数量
 
-传统上,如果 Fabrikam 是在 Windows 2000 时代规划其 Active Directory 部署,它很可能会选择部署一个空根域,并在其下按地区组织一系列子域(例如,分别面向北美、欧洲、南美和亚太地区的域)。考虑到目录的规模,以及 Fabrikam 在南美和亚洲面临的网络连接挑战,在某些地区通过部署子域来隔离复制,不失为一种恰当且必要的解决方案。
+如果 Fabrikam 在 Windows 2000 时代规划 AD 部署，可能会选择一个专用空根域，并在其下按地区建立一系列子域，例如北美、欧洲、南美和亚太地区。考虑到目录规模以及南美和亚洲面临的网络连接挑战，区域域可以限制完整域分区的复制范围，因此在当时的技术和网络条件下可能是合理的选择。
 
-考虑到部署多域林( multidomain forest )的相对成本和复杂性,以及目前缺乏完整的性能数据和对网络影响的全面分析,Fabrikam 决定采用单域林。在评估复制的影响时,Fabrikam 意识到,在设有域控制器( Domain Controller ,DC)的分支机构中,多域林带来的优势相当有限,因为这些机构仍然需要在本地部署全局编录( Global Catalog ,GC)。倘若日后发现南美或亚洲的性能因采用单一全局域而受到不利影响,Fabrikam 将在该地区部署一个子域,并将用户、计算机和其他资源迁移到该子域中。
+在本案例中，Fabrikam 尚未获得足够的性能数据来证明多域设计的必要性。考虑到多域林的部署成本和管理复杂度，Fabrikam 决定先采用单域林，并在生产部署前通过测试验证 WAN 链路和复制性能。需要注意，GC 保存的是其他域对象的部分属性，而不是完整域分区；部署 GC 不等于将其他域的所有数据完整复制到该 DC。因此，是否采用多域林应结合实际复制流量、GC 查询需求、通用组成员身份解析方式和链路容量判断，而不能仅凭“分支机构需要 GC”就认为多域设计没有价值。
 
-Trey Research 是 Fabrikam 旗下的一家独立子公司,Fabrikam 打算将其作为独立公司保留。Trey Research 与 Fabrikam 的竞争对手签有合同,管理层认为 Trey Research 未来有可能被剥离。因此,Trey Research 将继续维护一个独立的林,并通过双向信任( two-way trust )与 Fabrikam 林建立信任关系。
+如果日后发现南美或亚洲的性能因单域设计受到不利影响，Fabrikam 可以重新评估是否增加区域子域。但增加域并不是简单切换配置：用户、计算机、组和其他资源需要迁移到新域，并评估 SID、权限、配置文件、应用程序、服务账户、DNS 和信任关系等影响。
 
-##### 步骤 2:设计并命名树结构
+Trey Research 是 Fabrikam 旗下的一家独立子公司，Fabrikam 希望保留其品牌，并认为它未来可能被剥离。Trey Research 与 Fabrikam 的竞争对手签有合同，因此管理层希望将其目录服务管理与 Fabrikam 主林分开。基于这些要求，Trey Research 继续维护独立林。案例采用双向林信任，但这只是一个设计选择，并非“独立林”必然要求双向信任。如果只需要一个方向的资源访问，应评估单向林信任；无论信任方向如何，都应考虑选择性身份验证、SID 过滤和最小化跨林授权范围。
 
-Fabrikam 已有现成的 DNS 基础结构,而要针对 *fabrikam.com* 区域改用拆分式 DNS( split-brain DNS )模型,其成本高得令人望而却步。目前,Fabrikam 拥有 *fabrikam.net* 域名,但该命名空间尚未用于任何用途。因此,Fabrikam 决定将其林根域( forest root domain )部署为 *fabrikam.net* ,NetBIOS 名称为 *FABRIKAM* 。
+##### 步骤 2：设计并命名树结构
 
-林投入运行后,将与 *treyresearch.com* 域建立双向林信任( forest trust )。
+Fabrikam 已有现成的 DNS 基础设施，而将 *fabrikam.com* 区域改为拆分 DNS（Split DNS）模型的成本过高。Fabrikam 已注册 *fabrikam.net*，且该命名空间尚未用于其他用途，因此决定将林根域命名为 *fabrikam.net*，NetBIOS 名称为 *FABRIKAM*。
+
+林投入运行后，将根据实际跨林资源访问需求，与 *treyresearch.com* 建立相应方向的林信任。
 
 ##### 第 3 步：设计组织单位( Organizational Unit ,OU)的层次结构
 
-鉴于 Fabrikam 采用半分散式的 IT 管理模式，需要将大量权限委派给在分支机构本地管理 IT 资源的技术人员。全公司的所有 IT 人员最终都要对芝加哥总部的 IT 人员负责，因此不会以让本地人员对其各自所在地拥有*全权*访问权限的方式委派控制权。
+鉴于 Fabrikam 采用半分散式 IT 管理模式，需要将部分管理权限委派给在分支机构本地管理 IT 资源的技术人员。全公司的 IT 人员最终都要向芝加哥总部的 IT 团队负责，因此本地人员不会获得对其所在地所有目录对象和资源的无限制控制权。
 
-相反，将为每个位置建立标准化结构。本地人员将有权执行与其工作相关的任务，而总部办公室的 IT 人员将有权访问公司中的所有位置。
+相反，Fabrikam 将为每个位置建立标准化的 OU 结构，并根据工作职责授予本地管理员所需的权限。总部 IT 人员则保留跨位置管理所需的权限。这里的“站点”是组织管理和地理位置概念；后续在第 14 章讨论的 AD DS Site 对象则用于物理网络位置、DC 定位和复制拓扑，两者不能混为一谈。
 
 图 13-12 显示了 Fabrikam 域( Domain )的顶层结构。
 
@@ -2171,9 +2282,9 @@ Fabrikam 已有现成的 DNS 基础结构,而要针对 *fabrikam.com* 区域改�
 
   此 OU 包含与整个林( Forest )和网络支持相关的对象。这些资源主要包括管理账户和服务账户( Service Account )。
 
-- **站点( Sites )**
+- **站点（Sites）**
 
-  此 OU 是表示每个 Fabrikam 办公室的 OU 的父级。我们稍后将介绍此 OU 的结构。
+  此 OU 是各个 Fabrikam 办公室对应 OU 的父级，后续将介绍其内部结构。请注意，这里名为 Sites 的对象只是一个普通 OU，用于组织目录对象和委派管理权限；它不是 AD DS 站点对象。真正的 AD DS Site 对象位于配置命名上下文中，通过子网映射、DC 定位和站点链接参与复制拓扑。一个 OU 可以按地理位置命名，但不会因此自动创建或配置相应的 AD DS Site。参见 [Microsoft：Active Directory Replication Concepts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/replication/active-directory-replication-concepts)。
 
 - **组( Groups )**
 
@@ -2195,7 +2306,7 @@ Fabrikam 已有现成的 DNS 基础结构,而要针对 *fabrikam.com* 区域改�
 
 Fabrikam 正在使用桌面管理解决方案跟踪其所有台式机和笔记本电脑。计算机在公司内也相当频繁地移动，而且员工往往不会长期受雇于该组织。因此，Fabrikam 不希望在名称中编入计算机位置或使用该计算机的员工信息。同时，Fabrikam 需要确保计算机名称在网络上唯一，并有办法将给定计算机与其在桌面管理数据库中的记录关联起来。
 
-为实现这一点，Fabrikam 决定根据计算机制造商的序列号为每台计算机命名。由于 Fabrikam 的台式机和笔记本电脑有多个供应商，它决定在计算机序列号前加上表示制造商的两个字符代码，如表 13-2所示。这种命名约定便于技术人员实施，无需更改计算机名称，并可确保计算机名称与资产管理数据库关联。
+为实现这一点，Fabrikam 决定根据计算机制造商的序列号为每台计算机命名。由于台式机和笔记本电脑来自多个供应商，Fabrikam 决定在序列号前加上表示制造商的两个字符代码，如表 13-2 所示。这种命名约定便于技术人员实施，也有助于将计算机名称与资产管理数据库中的记录关联起来。不过，实施前必须确认制造商序列号经过规范化后符合 Windows 计算机名的字符和长度限制，并且在组织范围内不会发生重复。若序列号超过可用长度或包含不允许的字符，应使用受控的唯一编号，而不是简单截断序列号。
 
 表 13-2. 计算机命名前缀
 
@@ -2211,11 +2322,11 @@ Fabrikam 正在使用桌面管理解决方案跟踪其所有台式机和笔记�
 
 ##### 步骤 5：规划用户和组
 
-用户帐户( User Account )将从芝加哥总部维护的中央人力资源( Human Resources ,HR)数据库中自动预配。由于员工数量庞大且可能存在重复，预配系统会为每个用户构造唯一的用户名，该用户名由用户的名字、中间名首字母和姓氏中的部分字符构成。
+用户账户（User Account）将从芝加哥总部维护的中央人力资源（Human Resources，HR）数据库中自动预配。由于员工数量庞大，而且可能存在姓名重复，预配系统会为每个用户生成唯一的登录名，通常由名字、中间名首字母和姓氏中的部分字符组合而成。生成规则还应检查 `sAMAccountName` 的域内唯一性和 20 个字符长度限制；如果出现冲突，应通过受控规则调整名称，而不是依赖人工临时处理。
 
-组( Group )由通过中央组管理系统创建该组的用户任意命名。
+组由中央组管理系统创建。创建流程应根据用途生成组的显示名称和 `sAMAccountName`，并检查域内唯一性及命名长度。
 
-### 13.8. 识别理想设计的潜在问题
+### 13.8 识别理想设计的潜在问题
 
 可以说，设计活动目录( Active Directory )的“最佳”方法有很多种，具体取决于你咨询的对象是谁。我们建议采用迭代式方法，而由于众多相互竞争的因素交织在一起，这种迭代过程往往也是不可避免的。在本章第一遍阅读时，你将获得命名空间( Namespace )的草案设计。在第14章中，你将获得站点和复制设计的草案。随后你会遇到一个问题：基于新的站点和复制设计草案，你的命名空间设计可能需要调整，尤其是在我们刚刚讨论过的域复制和服务器放置方面。修改完命名空间设计之后，你可以坐下来从宏观层面审视组策略对象( Group Policy Object ,GPO )设计（参见第11章和第15章），因为这会影响你之前在命名空间设计中起草的组织单位( Organizational Unit ,OU )结构。
 
@@ -2225,137 +2336,150 @@ Fabrikam 正在使用桌面管理解决方案跟踪其所有台式机和笔记�
 
 请不要认为本节中看到的设计就是在指示你应该如何设计自己的目录。我们认为它们是极好的起点，但你需要根据自己的需求，制定最适合你组织的设计方案。
 
-### 13.9. 总结
+### 13.9 总结
 
-本章介绍了实现有效命名空间设计的五个步骤:
+本章介绍了 Active Directory 逻辑结构设计的五个主要步骤：
 
-- 确定域的数量。
-- 设计并命名树结构。
-- 设计组织单位( Organizational Unit ,OU)的层次结构。
-- 设计工作站和服务器的命名约定。
-- 为用户和组制定规划。
+1. 确定域的数量。
+2. 设计并命名域树结构。
+3. 设计组织单位（Organizational Unit，OU）层次结构。
+4. 制定工作站和服务器的命名约定。
+5. 规划用户和组的组织方式。
 
-遵循这些步骤,你便能实现本章的两大主要目标:
+这套流程的目标，是让 AD 命名空间能够反映组织的业务和管理需求，同时尽可能利用 OU 和管理委派满足日常管理要求，避免引入不必要的域。域、树和林的数量应由安全边界、复制需求、目录服务管理职责及应用程序兼容性共同决定，而不应简单地照搬组织架构图。
 
-- 提出一套 Active Directory 命名空间设计方案,以反映你的业务结构。
-- 通过更充分地利用灵活性更高的组织单位,将域的数量降至最低。
-
-尽管我们已经向你展示了如何着手设计 Active Directory 安装,但后续仍有很长的路要走。按照此处给出的指导原则,设计域、树、林的命名空间以及内部 OU 结构,意味着你应该已经获得了一个基线结构模板,它能在前述约束条件下体现你的业务模型和需求。希望此设计对你的组织而言是合理的,并且易于管理。
-
-不过,设计的其余部分仍需完成。你需要审视站点( Site )之间的底层网络链路,以及它们会如何影响你的复制决策。接下来,你需要处理如何根据组策略对象( Group Policy Object ,GPO)、安全委派和审核、架构更改等,修订初始命名空间设计这一课题。随后,我们将转向设计 DC 之间相互通信时所使用的物理站点拓扑。
+完成初步命名空间设计后，还需要结合网络拓扑、站点与复制需求进一步验证。GPO 的链接范围、权限委派和审核要求，也可能促使你调整最初的 OU 设计。因此，AD 逻辑结构设计是一个迭代过程：先建立可行的基线，再根据站点拓扑、组策略和安全管理要求持续修订。下一章将转向 DC 之间的站点拓扑与复制连接设计。
 
 ---
 
 ## 第 14 章 创建站点拓扑
 
-第 6 章已经介绍过，AD 复制需要从两个方面理解：
+AD 复制需要从两个相互关联、但职责不同的过程来理解：
 
-- 域控制器如何沿现有复制连接传输目录数据。
-- 知识一致性检查器（KCC）如何生成和维护站点内及站点间的复制连接。
+- **拓扑生成**：知识一致性检查器（Knowledge Consistency Checker，KCC）根据目录副本的位置和管理员配置的网络逻辑模型，生成并维护域控制器之间的复制连接。
+- **目录数据传输**：目录复制服务（Directory Replication Service，DRS）沿这些连接传输目录更新。连接对象描述复制伙伴和方向，本身并不承载目录数据。
 
-本章侧重第二个方面，并介绍如何将企业实际网络状况映射为 AD 站点拓扑，以支持资源定位和高效复制。
+本章重点讨论第一个过程，介绍如何将企业网络映射为 AD 站点拓扑，并通过站点链接控制跨站点复制路径、优先级和时间窗口。
 
-### 14.1. 站点内与站点间拓扑
+### 14.1 站点内与站点间拓扑
 
-AD 将复制拓扑分为站点内（Intrasite）和站点间（Intersite）两个部分。KCC 根据站点内的 DC 及其目录副本计算连接关系；站点间连接则需要管理员提供站点链接等网络拓扑信息。管理员可以调整影响拓扑生成的相关配置，但通常应让 KCC 自动维护具体连接对象。
+AD DS 使用站点内（Intrasite）和站点间（Intersite）两种模型构造复制拓扑。KCC 是运行在每台域控制器上的内置进程：在站点内，它根据同一站点中各 DC 所持有的目录分区副本生成连接；在站点间，它根据管理员配置的站点链接、开销、计划和传输方式计算复制路径。每个站点的站点间拓扑生成器（ISTG）负责协调该站点的站点间拓扑计算。
 
-KCC 与实际目录复制是不同的机制：前者默认定期运行并计算复制拓扑，后者负责沿连接传输目录更新。站点内复制通常采用变更通知，使复制伙伴在收到通知后拉取更新，并通过定期检查弥补遗漏。站点间复制默认依据计划和间隔执行，通常还会压缩复制数据，以减少 WAN 流量；也可以按照配置启用站点间变更通知。
+KCC 自动生成的连接对象通常足以满足正常运行需求。管理员可以在特殊场景下手动创建连接，但手动创建或由管理员修改过的连接对象不会再由 KCC 自动调整。修改自动生成的连接对象会使其转为管理员修改的对象，因此除非有明确的设计理由，通常应保留自动拓扑生成。
+
+KCC 负责计算和维护拓扑，不负责传输目录数据。站点内复制通常使用变更通知机制：源 DC 在写入目录更新后通知复制伙伴，目标 DC 随后向源 DC 拉取更新。默认情况下，源 DC 在通知第一个伙伴前等待 15 秒，通知后续伙伴时默认间隔为 3 秒。站点间复制通常依据站点链接的计划和复制间隔执行，并默认压缩跨站点复制数据以减少 WAN 流量；也可以通过站点链接选项启用站点间变更通知。
+
+需要区分三个不同的时间参数：KCC 默认每 15 分钟重新计算一次拓扑；站点内变更通知默认使用 15 秒和 3 秒的延迟；站点间复制默认每 180 分钟执行一次。它们分别控制拓扑重算、站点内通知和站点间复制频率，不能互相替代。
 
 #### 知识一致性检查器与 ISTG
 
-KCC 自动生成的复制连接在目录中以 nTDSConnection 对象表示。站点间拓扑由站点间拓扑生成器（Intersite Topology Generator，ISTG）协调，每个站点由选定的 DC 承担这一职责。ISTG 是 KCC 在站点间拓扑计算中的角色，不是一个负责中转所有复制数据的独立服务器，也不是五种 FSMO 角色之一。
+KCC 自动生成的复制连接在目录中以 nTDSConnection 对象表示。连接对象是目标 DC 的 NTDS Settings 对象的子对象，描述从源 DC 到目标 DC 的单向入站复制关系，并记录源服务器、复制计划和传输方式。例如，若 B 向 A 复制，则代表该方向的连接对象位于 A 的 NTDS Settings 对象下。若要形成双向复制，通常需要分别建立两个方向的入站连接对象。
 
-ISTG 根据管理员配置的站点链接（Site Link）及其开销、计划和传输方式来计算跨站点连接。它无法仅根据 IP 网络自动推断企业希望采用的站点拓扑，因此需要管理员提供准确的站点链接信息。
+对于包含可写 DC 的站点，KCC 会在可写 DC 中自动选出一台担任站点间拓扑生成器（Intersite Topology Generator，ISTG）。ISTG 不是独立服务，也不是五种 FSMO 角色之一；它是由该 DC 上运行的 KCC 承担的站点间拓扑协调职责。站点内每台 DC 的 KCC 都负责本机的站点内连接，而被选中的可写 DC 还负责协调本地站点与其他站点之间的复制拓扑。
 
-KCC 默认在每台 DC 上每 15 分钟运行一次，也可以根据需要手动触发。连接对象描述目标 DC 的入站复制关系。例如，两台 DC 分别为 Server A 与 Server B 时，A 上的 KCC 可以建立从 B 到 A 的入站连接，B 上的 KCC 则可以建立反向连接。实际目录数据由目标 DC 向源 DC 发起复制请求。
+RODC 上的 KCC 始终为该 RODC 自身执行 ISTG 处理。若站点只有 RODC，这不属于可写 DC 的 ISTG 候选选举；若站点同时存在可写 DC 和 RODC，RODC 的自有处理也不会使它成为可写 DC 的 ISTG 候选。RODC 仍然只接收目录更新，不会像可写 DC 一样向其他 DC 发起出站复制。
 
+ISTG 根据管理员配置的站点链接（Site Link）、开销、计划、传输方式及目录分区副本位置计算跨站点连接。它不会中转所有复制数据，也无法仅凭 IP 网络自动推断企业希望采用的复制拓扑，因此必须提供准确的站点链接和网络连通性信息。
 
+ISTG 由 KCC 自动选择和维护，不应简单认为它永远是该站点最早部署的 DC。当前协议定义的选择机制会在当前 ISTG 不可用时切换候选服务器；若站点设置中的 `interSiteTopologyFailover` 未设置或为 0，默认故障切换间隔为 2 小时。可写 DC 的 ISTG 选举与 RODC 为自身执行的 ISTG 处理遵循不同规则。参见 [Microsoft Open Specifications：ISTG Selection](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/9681607e-617f-4059-85e1-f7486a069c8d)。
 
-触发 KCC 和 ISTG
-
-KCC 和 ISTG 都可以使用 *repadmin* 命令行工具按需强制运行。
-
-要强制 KCC 在本地域控制器上运行，请运行以下命令：
+KCC 也可以根据需要手动触发拓扑重算。连接对象只描述目标 DC 的入站复制关系；实际目录数据由目标 DC 向源 DC 发起复制请求。
 
 
 
+触发 KCC 并查询 ISTG
+
+KCC 可以使用 *repadmin* 命令行工具按需触发。每个站点选出的 ISTG 是承担站点间拓扑生成职责的 DC；它运行的仍然是该 DC 上的 KCC，而不是一个可以单独启动的服务。因此，如果需要立即重新计算某个站点的站点间拓扑，应先确定该站点当前的 ISTG，再在该 DC 上触发 KCC。
+
+要强制 KCC 在本地域控制器上重新计算入站复制拓扑，请运行：
 
 ```
 repadmin /kcc
 ```
 
-
-要强制 KCC 在远程域控制器 *coho-chi-adc01.cohovines.com* 上运行，请运行以下命令：
-
-
-
+要强制 KCC 在远程域控制器 *coho-chi-adc01.cohovines.com* 上运行，请运行：
 
 ```
 repadmin /kcc coho-chi-adc01.cohovines.com
 ```
 
+如果远程 DC 是其所在站点的 ISTG，那么在该 DC 上执行 `repadmin /kcc` 也会触发它重新计算负责的站点间拓扑。若它不是 ISTG，则该命令只会触发该 DC 自身的 KCC 计算，不会替代该站点 ISTG 的工作。
 
-要强制 ISTG 在本地域控制器上运行，请运行以下命令：
-
-
-
+`repadmin /istg` 用于查询站点间拓扑生成器，并不会强制运行 ISTG。要列出林中各站点的 ISTG，可以运行：
 
 ```
 repadmin /istg
 ```
 
-
-要强制 ISTG 在远程域控制器 *coho-chi-adc01.cohovines.com* 上运行，请运行以下命令：
-
-
-
+要查询指定域控制器所在站点的 ISTG，可以运行：
 
 ```
 repadmin /istg coho-chi-adc01.cohovines.com
 ```
 
-知识一致性检查器( Knowledge Consistency Checker ,KCC)不会为所有命名上下文( Naming Context ,NC)创建一个拓扑,也不会为每个 NC 分别创建一个拓扑。配置命名上下文( Configuration Naming Context )和架构命名上下文( Schema Naming Context )共享一个复制拓扑,因此 KCC 会为这两者一起创建一个拓扑。KCC 还会按每个域/命名上下文分别创建另一个拓扑。由于架构和配置 NC 的作用域为全林,KCC 需要跨站点链接( Site Link )复制对这些项的更改。KCC 需要为这两个 NC 一起维护一个跨越所有域的全林拓扑。但是,除非某个域设置为跨越多个站点,否则特定域的拓扑将仅由站点内连接( intrasite connection )组成。如果该域确实跨越多个站点,KCC 就需要跨这些站点创建复制拓扑。
+该命令返回的是指定 DC 所在站点当前选出的 ISTG，而不是在指定 DC 上启动 ISTG。命令语法与 KCC 的触发行为参见 [Microsoft：Repadmin /kcc](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc742173(v=ws.11)) 和 [Repadmin command reference](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc770963(v=ws.11))。
+
+KCC 不会为整个林中的所有命名上下文（Naming Context，NC）建立一套完全相同的复制拓扑。它会根据每个 NC 的副本分布和可达性计算适用的连接关系：
+
+- **架构 NC 和配置 NC**：这两个 NC 都是林范围的分区，所有 DC 都持有相应副本，因此它们的复制伙伴集合相同，通常可以使用相同的连接拓扑。两者仍是独立的 NC，目录更新和复制状态分别处理。
+- **域 NC**：每个域都有自己的域 NC。该 NC 的拓扑取决于哪些 DC 持有该域的完整副本或 GC 部分副本。不同域的副本位置可能不同，因此各域 NC 的拓扑也可能不同。
+- **应用程序 NC**：副本范围由该分区的配置决定，KCC 根据实际承载副本的 DC 生成相应拓扑。
+
+一个连接对象可以承载源、目标 DC 共同持有的多个 NC 的复制，但这不表示这些 NC 合并成同一个分区。每个 NC 仍独立复制。因而，当一个站点中包含多个域时，各域 NC 会依据各自的副本位置生成拓扑；与此同时，站点中的 DC 还会复制林范围的架构和配置 NC。
 
 #### KCC 自动生成站点内拓扑
 
-在站点内，KCC 为适用目录副本生成复制拓扑。典型可写 DC 拓扑采用双向环，并增加快捷连接以控制大型站点中的传播跳数和延迟。原书以同一 NC 的可写副本为例，介绍通过快捷连接将正常拓扑的传播路径控制在较少跳数的设计：当环中达到八台 DC 时，仅依赖双向环便可能需要四跳，因此需要考虑额外连接。三跳及约一分钟的收敛时间应理解为正常条件下的设计目标和示例，而不是任何负载、网络故障、只读副本或复杂拓扑下的服务保证。修改变更通知延迟也不会单独保证整个站点的收敛时间。参见侧边栏“修改复制收敛间隔”。下面介绍这一典型拓扑的形成过程。
+在站点内，KCC 会为同一目录分区的可写 DC 生成双向环形拓扑，并在大型站点中增加快捷连接，以减少更新传播所需的跳数和延迟。这里的“双向”是指两个方向分别存在入站连接对象，而不是一个连接对象同时代表双向复制。
+
+RODC 的复制方向不同：RODC 从可写 DC 接收目录更新，不向可写 DC 复制本地目录更改，因此不能简单地把 RODC 当作可写 DC 环形拓扑中的普通节点。
+
+原书以同一 NC 的可写副本为例，说明通过快捷连接减少传播跳数的思路。对于八台 DC 组成的简单双向环，若没有额外连接，环上相对位置较远的 DC 之间可能需要经过四跳；KCC 可以增加快捷连接来缩短传播路径。原书所说的“三跳规则”应理解为历史设计示例中的拓扑目标，而不是所有环境下固定的连接数量或收敛保证。实际拓扑还取决于 DC 数量、NC 副本位置、RODC、网络可达性和故障状态。变更通知延迟也不能单独保证整个站点的端到端收敛时间。参见侧边栏“调整站点内复制变更通知延迟”。
 
 
 
-修改复制收敛间隔
+调整站点内复制变更通知延迟
 
-如果您想更改站点内的默认复制间隔，可以通过修改特定域控制器上的注册表来实现，也可以在 Active Directory 中设置相应的值，使承载给定命名上下文的所有域控制器都受到影响。
+站点内复制默认使用变更通知机制。源 DC 在写入目录更改后，默认等待 15 秒再通知第一个复制伙伴；通知后续伙伴时，默认间隔为 3 秒。这些值控制的是**通知延迟**，不是 KCC 的拓扑更新周期，也不是站点链接的站点间复制间隔。它们不会直接决定实际数据传输所需时间，也不能单独保证端到端收敛时间。
+
+通常应保留默认值。只有在测量确认通知延迟确实构成瓶颈，并充分评估额外复制负载后，才考虑调整。可按以下两种范围配置：
+
+- **仅影响指定 DC**：在该 DC 的注册表中设置以下值。注册表值仅影响本机，并作用于该 DC 承载的所有 NC。
+- **影响指定 NC 的所有副本 DC**：在配置命名上下文中该 NC 对应的 crossRef 对象上设置相应属性。属性会影响承载该 NC 副本的 DC。
 
 如果您想在特定域控制器上设置这些值，请在 `HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters` 项下创建或修改以下注册表值（`REG_DWORD` 类型）：
 
 - 要更改在通知发起写入的第一个变更通知伙伴之前的等待时间，请设置 `Replicator notify pause after modify (secs)`。默认值为 15 秒。
 - 要更改在通知发起写入的每个后续变更通知伙伴之后的等待时间，请设置 `Replicator notify pause between DSAs (secs)`。默认值为 3 秒。
 
-如果您想针对某个给定命名上下文进行全局性的时间调整，请在特定 NC 的交叉引用对象上设置以下属性：
+如果您想针对某个给定命名上下文进行统一调整，请在该 NC 对应的 crossRef 对象上设置以下属性：
 
 - `msDS-Replication-Notify-First-DSA-Delay`
 - `msDS-Replication-Notify-Subsequent-DSA-Delay`
 
-这会影响所有复制该 NC 的域控制器，因此不像注册表设置那样具有针对性。
+这会影响所有承载该 NC 副本的域控制器。也可以使用 `repadmin /notifyopt` 查看或调整指定 NC 的通知延迟，例如：
+
+```
+repadmin /notifyopt <DomainControllerName> dc=contoso,dc=com
+repadmin /notifyopt <DomainControllerName> dc=contoso,dc=com /first:15 /sub:3
+```
+
+参见 [Microsoft：Modify the default intra-site DC replication interval](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/modify-default-intra-site-dc-replication-interval)。
 
 ##### 两台服务器
 
-对于两台域控制器( Domain Controller ,DC)的情况,我们一开始只有一台 DC,即服务器 A。当服务器 B 被提升为域的第二台 DC 时,*dcpromo* 过程会使用服务器 A 作为 Active Directory 信息的来源,以获取服务器 B 上的域、架构和配置命名上下文( naming context ,NC)。在提升过程中,配置容器( Configuration container )从服务器 A 复制到服务器 B,服务器 B 上的知识一致性检查器( Knowledge Consistency Checker ,KCC)会创建表示服务器 A 的相关入站连接对象( incoming connection object )。随后,服务器 B 通知服务器 A 其存在,服务器 A 相应地创建表示服务器 B 的入站连接对象。现在,使用这些连接对象对所有 NC 进行复制。虽然每个 NC 的复制是单独进行的,但此时所有三个 NC 都使用相同的连接对象。
+假设站点中最初只有一台可写 DC，即服务器 A。当服务器 B 被提升为同一域的第二台 DC 时，提升过程会从现有 DC 获取所需的目录分区副本。完成初始复制后，KCC 会为两个 DC 分别创建入站连接对象：服务器 B 可以从 A 拉取更新，服务器 A 也可以从 B 拉取更新。
+
+这两个连接对象分别位于各自目标 DC 的 NTDS Settings 对象下，代表两个独立的复制方向。多个共同承载的 NC 可以使用这些连接对象，但每个 NC 的更新仍独立复制。这里描述的是拓扑形成后的逻辑关系，并非所有 Windows Server 版本中固定不变的提升步骤顺序。
 
 ##### 三台服务器
 
-之后,在服务器 C 上启动 *dcpromo* 过程。服务器 C 使用 DNS 查找并选择一台现有 DC 作为提升伙伴。目前,我们假设它选择了服务器 B。在提升过程中,配置容器从服务器 B 复制到服务器 C,服务器 C 创建表示服务器 B 的相关入站连接对象。随后,服务器 C 通知服务器 B 其存在,服务器 B 相应地创建表示服务器 C 的入站连接对象。现在,使用这些连接对象对所有 NC 进行复制。
+接着将服务器 C 提升为第三台 DC。假设初始复制伙伴选择了服务器 B。完成初始复制后，B 与 C 之间会形成相应的入站复制连接。随着配置 NC 中的服务器和 NTDS Settings 对象信息传播到其他 DC，服务器 A 和 C 都会获知新 DC 的存在。
 
-目前,服务器 A 和服务器 B 之间以及服务器 B 和服务器 C 之间存在双向链接。服务器 A 和服务器 C 之间没有链接,但 KCC 必须为复制创建环形拓扑。因此,一旦服务器 B 对服务器 C 执行完全复制,服务器 C 就会从配置 NC 中获知服务器 A。然后,服务器 C 的 KCC 会为服务器 A 创建一个入站连接对象。服务器 A 现在通过以下两种方式之一发现服务器 C:
-
-- 服务器 A 从服务器 B 请求更新,并识别出一个新的 DC。
-- 服务器 C 从服务器 A 请求更改,从而使服务器 A 能够识别出新的 DC。
-
-服务器 A 现在为服务器 C 创建一个入站连接对象。这完成了服务器 A 到服务器 B、服务器 B 到服务器 C、服务器 C 到服务器 A 的循环。
+KCC 随后根据当前可用的可写 DC 和目录分区副本位置重新计算拓扑，并为需要的方向创建连接对象，使三台 DC 形成环形复制关系。图中展示的是一个典型结果，而不是固定的创建顺序：连接对象的实际生成时间和具体伙伴选择取决于 KCC 计算时各 DC 已掌握的目录信息。
 
 ##### 四台服务器
 
-服务器 D 加入，提升过程随即开始。它选择服务器 C 作为连接对象。服务器 D 最终为服务器 C 创建了传入连接对象。同时，服务器 C 也为服务器 D 创建了传入连接对象。此时，你不仅拥有上一节提到的循环，还新增了服务器 C 到服务器 D 的双向连接。关于此拓扑结构，请参见图 14-1。
+服务器 D 加入后，假设它选择服务器 C 作为初始复制伙伴。完成初始复制后，D 与 C 之间会形成相应的入站连接对象。此时，原有的三台 DC 环形拓扑仍然存在，KCC 会在后续计算中根据新 DC 的加入调整连接关系。图 14-1 展示了新 DC 加入时的一种典型中间状态。
 
 
 
@@ -2365,9 +2489,9 @@ repadmin /istg coho-chi-adc01.cohovines.com
 
 图 14-1. 向站点添加第四台域控制器
 
-服务器 D 的知识一致性检查器( Knowledge Consistency Checker ,KCC )现在利用从服务器 C 复制来的新数据来遍历现有拓扑。它明白必须延续环形拓扑，并且由于已与服务器 C 相连，服务器 D 需要为服务器 C 的一个伙伴创建传入连接对象。在这个场景中，它选择了服务器 B。因此，服务器 D 的 KCC 为服务器 B 创建了一个传入连接对象。接着，服务器 D 向服务器 B 请求变更。后续过程可能有多种走向，我们仅演示其中一种情景。
+当服务器 D 从 C 获取到最新的拓扑信息后，D 上的 KCC 会根据现有环形结构计算新的入站伙伴。在这一示例中，D 可能选择 B 作为另一个伙伴，以保持环形拓扑并减少传播跳数。随后，B 和 C 上的 KCC 也会根据新拓扑重新评估各自的连接对象；如果原有连接不再需要，KCC 可以删除或替换自动生成的连接。
 
-服务器 B 现在知道了服务器 D 的存在。服务器 B 的 KCC 运行后，意识到不再需要连接到服务器 C，于是删除了该连接，并直接创建了一个新的连接到服务器 D。最后，随着复制沿现有链接在环中传播，服务器 C 注意到它从服务器 B 收到的传入链接已失效，并将其移除。至此，你就拥有了一个简单的环形结构，如图 14-2所示。
+图 14-2 展示了最终形成的一种四台 DC 环形拓扑。需要强调，连接对象的具体增删顺序并不是固定流程；KCC 会根据目录信息传播情况和当前拓扑持续调整自动生成的连接。
 
 
 
@@ -2379,7 +2503,9 @@ repadmin /istg coho-chi-adc01.cohovines.com
 
 ##### 八台服务器
 
-一旦连接在一起的服务器达到八台，如果要维持三跳规则( three-hop rule )，就需要在环上增加更多链接。查看图 14-3，即可看到这一点。如果不存在跨环链接( cross-ring link )，某些服务器之间就会相隔四跳。知识一致性检查器( Knowledge Consistency Checker ,KCC)通过让最后加入环的服务器做出初始选择，来确定希望链接哪些服务器。因此，如果服务器 H 是环中最新的服务器，它就知道服务器 D 相隔四跳，并与服务器 D 建立连接。当服务器 D 的 KCC 收到服务器 H 已链接到它的新数据时，它会做出对等响应，并创建到服务器 H 的链接。
+当可写 DC 增加到八台时，单纯的双向环可能使相对位置最远的两个 DC 之间需要经过四跳。为减少更新传播跳数，KCC 可以在环上增加快捷连接。图 14-3 以服务器 H 和 D 为例，说明 KCC 可能增加跨环连接；随后还可能为服务器 B 和 F 等相距较远的节点增加连接。
+
+这里的“三跳规则”是用于理解旧式环形拓扑设计的经验目标，不是 AD DS 对每个站点、每种目录分区都保证的固定规则。实际连接由 KCC 根据目录分区副本位置、可写 DC、网络可达性和当前故障状态计算。
 
 
 
@@ -2389,28 +2515,27 @@ repadmin /istg coho-chi-adc01.cohovines.com
 
 图 14-3. 八个域控制器( Domain Controller ,DC)组成的环
 
-然而，这并未完全解决问题。考虑服务器 B 和服务器 F：它们彼此仍然相隔四跳。现在，KCC 会在这些服务器对之间创建链接，以维持三跳规则。
+仅增加 H 与 D 之间的快捷连接，仍可能无法缩短所有节点之间的传播路径。例如，服务器 B 和服务器 F 之间仍可能相隔四跳，KCC 因而可以继续增加连接。图中展示的是快捷连接减少传播跳数的原理，不应将其理解为 KCC 在所有八台 DC 环境中必然创建完全相同的连接集合。
 
 
 
 ##### 接下来会怎样？
 
-现在，我们已经了解了 KCC 用于在 DC 之间进行站点内链接生成( intrasite link generation )的机制。然而，情况并非全部如此。请记住，Active Directory 可以在每个站点( site )中拥有多个域( domain )，因此，如果我们将 *contoso.com*（同一林( forest )中的新域）添加到同一站点，甚至添加 *europe.cohovines.com*（新子域( child domain )），会发生什么？两者的答案相同，并且都基于命名上下文( Naming Context ,NC )：
+现在再考虑同一站点中存在多个域的情况。例如，除了 *cohovines.com*，还加入同一林中的 *contoso.com* 或子域 *europe.cohovines.com*。此时，KCC 仍然按照目录分区的副本范围计算拓扑：
 
-- 架构( Schema ) NC 和配置( Configuration ) NC 在整个企业范围内复制，并且共享同一个复制拓扑( replication topology )。尽管它们分别复制，但复制是沿着相同的链接进行的。
-- 每个域仅在域范围内复制，因此两个域的域拓扑仍保持它们之前相同的环状结构。
+- 架构 NC 和配置 NC 是林范围分区，所有 DC 都持有它们的副本，因此它们的复制伙伴集合相同。
+- 每个域 NC 只在持有该域完整副本或 GC 部分副本的 DC 之间复制，因此不同域的 DC 集合和拓扑可能不同。
+- 应用程序 NC 根据其配置的副本范围建立自己的拓扑。
 
-两个域集成后，KCC 为 *cohovines.com* 和另一个域生成的拓扑保持不变。然而，分别存在于两个域上的、由 KCC 生成的配置/架构复制拓扑，将按照标准 KCC 规则形成自己的环，并涵盖这两个域。
-
-总之，当站点中有多个域时，每个域都有自己的、由 KCC 生成的拓扑来连接其 DC，但站点中的所有 DC——无论来自哪个域——都会在一个表示架构/配置复制的独立拓扑中建立连接。
+同一连接对象可以用于复制两个端点共同持有的多个 NC，但每个 NC 的更新和复制状态仍然独立。因此，不能把“同一站点中有多个域”理解为所有 DC 都会互相复制所有域的完整数据。
 
 #### 站点链接：站点间拓扑的基本构建块
 
-拥有站点固然好，但若要复制任何数据，您必须能够将它们连接起来。这种类型的站点间连接被称为*站点链接*。站点链接由管理员手动创建，用于指示两个或多个站点之间可以进行复制。如果底层物理网络已经将多个站点连接在一起，站点链接可以连接两个以上的站点；然而，如果将每个站点链接限制为两个站点，通常更容易可视化和控制复制连接。
+站点链接（Site Link）是管理员在 AD DS 中创建的逻辑对象，用于描述哪些站点可以通过指定的站点间传输方式进行复制。一个站点链接可以包含两个或多个站点；同一链接中的站点被视为通过相同类型的网络、以相同的相对开销相互连接。若链接包含多个站点，AD DS 会将它们视为逻辑上的网状连接，而不是要求数据包经过某一台指定服务器。
 
-站点链接不要求对应一条专用物理线路，但实际执行 RPC 复制的源、目标 DC 必须具备所需的端到端网络可达性。底层数据包可以经过多个路由器或 WAN 网段。站点链接只是告诉 KCC 哪些站点具有适用的逻辑连接及复制开销；它不会建立 IP 路由，也不能替代 DNS、网络和防火墙配置。
+站点链接不要求对应一条专用物理线路，也不必逐一映射网络中的路由器或每一段 WAN 链路。实际执行 RPC 复制的源、目标 DC 必须具备端到端网络可达性；底层数据包可以经过多个路由器或 WAN 网段。站点链接只是向 KCC 描述逻辑连通性和复制策略，不会建立 IP 路由，也不能替代 DNS、网络路由或防火墙配置。
 
-站点链接不仅具有开销（Cost），还包含复制计划（Schedule）、复制间隔（Replication Interval）及传输方式等配置。原书在下文列出四项基本属性，复制间隔也需要单独理解：它决定允许复制的时间窗口内定期发起站点间复制的频率，与允许复制的时间窗口本身不是同一个设置。
+站点链接的配置包括名称、成员站点、开销（Cost）、复制计划（Schedule）、复制间隔（Replication Interval）和传输方式。传输方式由站点链接所在的 Inter-Site Transports 容器决定。复制间隔与计划不是同一个设置：计划定义允许复制的时间窗口，间隔定义在允许窗口内多频繁地发起站点间复制。
 
 - **名称**
 
@@ -2422,54 +2547,78 @@ repadmin /istg coho-chi-adc01.cohovines.com
 
 - **计划**
 
-  可用于开始复制的时间。复制不会在计划指定的时间窗口之外开始。
+  定义站点链接允许承载站点间复制流量的时间窗口。若一条复制路径经过多个站点链接，路径的可用时间取决于这些链接计划的重叠部分。
 
-- **传输**
+- **复制间隔**
 
-  沿此链接进行复制所使用的协议。
+  定义计划允许复制期间，站点间复制发起的频率。默认值为 180 分钟，最小值为 15 分钟。间隔越短，目录更新延迟通常越低，但 WAN 复制流量也会增加。
+
+- **传输方式**
+
+  由站点链接所在的 Inter-Site Transports 容器决定。现代部署应使用 IP（RPC over IP）；SMTP 仅用于理解历史环境，不建议用于新建站点链接。
 
 ##### 成本
 
-站点链接开销是管理员配置的相对权重。对于允许传递的链接路径，可以将相关开销相加，作为拓扑计算的依据。KCC 会综合目录分区的副本位置、可用路径、传输方式与计划等条件建立连接；它不是为每个网络数据包计算最短路由的 IP 路由协议。只有一条适用路径时，调整其开销可能不会改变当前选择，但仍可能影响未来拓扑变化后的计算结果。
+站点链接开销是管理员配置的相对权重，用于比较可用的目录复制路径。对于允许传递的路径，KCC 会将路径中各站点链接的开销相加，并结合目录分区的副本位置、传输方式和计划等条件选择适用路径。开销越低，路径通常越优先；但它不是实际网络延迟、带宽或费用的直接测量值，也不会改变 IP 路由器的转发决策。
+
+KCC 按目录分区计算复制拓扑，因此不同 NC 可能使用不同的 DC 和复制路径。若两个站点之间只有一条适用路径，单独调整该路径的开销通常不会改变当前选择，但可能影响未来增加站点、站点链接或副本时的拓扑计算。参见 [Microsoft Learn：Determining the Cost](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/determining-the-cost)。
 
 ##### 计划( Schedule )
 
-链路( Link )上的计划表示允许通过该链路发起复制( Replication )的时间段。域控制器( Domain Controller ,DC)还会维护其允许执行复制的时间。显然，如果两个 DC 与某条链路的时间不重叠，就绝不可能进行复制。
+站点链接计划定义该链接允许承载复制流量的时间窗口。若 KCC 计算出的站点间路径经过多个站点链接，路径可用时间取决于这些链接计划的交集；如果相关链接没有重叠的可用窗口，就无法按该路径发起复制。
 
-在站点链路( Site Link )上，复制的计划开始时间和停止时间之间，服务器可以打开所谓的*窗口*( window )，以便进行复制。只要通过该链路复制的任一服务器可用于复制，该站点链路与该服务器之间就会打开一个复制窗口。只要需要彼此复制的两台服务器的窗口重叠，就可以进行复制。一旦某台服务器不再可用于复制，该服务器的窗口就会被移除。一旦站点链路不再可用，所有窗口都会关闭。
+计划控制的是复制何时可以发起，并不等同于复制间隔。复制间隔定义在可用窗口内多久发起一次复制。例如，计划每天只允许在 02:00 至 04:00 复制，而间隔为 30 分钟，则该窗口内最多可按 30 分钟的频率发起复制。计划结束时，已经开始的复制操作不一定会立即中断；但不能据此假设复制一定能在窗口结束前完成，实际结果仍取决于数据量、链路状态和复制错误。
 
-> **警告**：计划仅定义复制何时可以开始。复制一旦开始，便不会停止，直至完成，无论站点链接( Site Link )上定义的计划如何。
+域控制器内部以 UTC 保存时间，而站点链接计划按配置时使用的站点本地时间显示。跨时区管理时，应核对计划在各站点显示的实际时间。参见 [Microsoft Learn：Determining the Schedule](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/determining-the-schedule) 和 [Determining the Interval](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/determining-the-interval)。
 
 ##### 传输
 
-站点链接当前可以使用两种传输机制进行复制:
+站点链接对象可以指定两种传输类型：
 
-- 目录服务远程过程调用( Directory Service Remote Procedure Call ,DS-RPC)
-- 站点间消息传递简单邮件传输协议( Inter-Site Messaging Simple Mail Transport Protocol ,ISM-SMTP)
+- **IP（RPC over IP）**：通过 IP 网络使用远程过程调用（Remote Procedure Call，RPC）进行目录复制。早期资料有时将其称为 DS-RPC。
+- **SMTP（ISM-SMTP）**：站点间消息传递（Inter-Site Messaging）使用简单邮件传输协议（Simple Mail Transfer Protocol，SMTP）承载目录复制消息。
 
-使用 DS-RPC 的站点链接意味着，希望通过该站点链接进行复制的服务器可以使用 RPC 跨链接建立直接的同步连接。由于传输协议是同步的，连接上的复制由两个伙伴实时进行并协商。这是实时链接的常规连接类型。原书所述的历史部署还考虑了连接不稳定或延迟较高时的 SMTP 传输方案。现代 AD DS 规划应以 RPC 复制为基础；Microsoft 已不建议新建 SMTP 站点链接，并提示未来版本将不再支持这种传输。下文保留历史机制以便理解旧环境，不作为新部署的推荐方案。
+使用 IP 站点链接时，域控制器通过 RPC over IP 进行站点间复制。这是现代 AD DS 环境中标准且推荐的传输方式。复制连接的源、目标 DC 必须能够通过底层 IP 网络互相访问，并满足 RPC、DNS、Kerberos 和防火墙要求。
 
-SMTP 连接器( SMTP Connector )是使用 ISM-SMTP 传输的站点链接的称呼，它允许伙伴域控制器( Domain Controller ,DC)将各自更新加密后以电子邮件形式互相发送。在此场景中，Active Directory 假定这两个站点之间已具备底层的基于 SMTP 的连接机制。如果没有，则必须自行搭建一个，该功能才能正常工作。如果连接已就绪，SMTP 连接器会假定现有的底层邮件路由结构将负责处理邮件的传输方式。为此，使用 SMTP 连接器的站点链接会忽略计划选项卡，因为它会通过底层系统自动发送和接收更新，只要电子邮件系统自身发送和接收邮件即可。
+历史上的 AD DS 还支持 SMTP 站点链接，但其功能范围有限，并且需要企业证书颁发机构（CA）。Microsoft 已明确表示，SMTP 复制将在未来版本的 AD DS 中停止支持，因此不建议新建 SMTP 站点链接。下文保留相关机制，是为了帮助理解旧环境和协议限制，不应将其作为现代部署方案。
 
-SMTP 连接器消息使用证书进行加密，因此要加密消息，需要在将参与 SMTP 复制的域控制器上安装专用证书。如果你的组织中在 Windows 上运行有企业证书颁发机构( Enterprise Certification Authority ,CA)，则可以自动请求并安装这些证书。否则，请参阅 Microsoft 知识库文章 [321051](http://bit.ly/Y8htDl)，了解如何从第三方 CA 请求并安装证书。
+SMTP 站点链接（原书也称 SMTP Connector）使用 ISM-SMTP 传输，允许伙伴域控制器（Domain Controller，DC）将目录复制消息封装后，通过电子邮件形式相互发送。在此场景中，Active Directory 假定两个站点之间已经具备底层 SMTP 邮件传输机制；如果没有，就必须先建立该机制。邮件路由由现有的邮件基础设施负责。由于 SMTP 传输依赖底层邮件系统进行异步投递，站点链接上的复制计划并不直接控制邮件何时送达；实际传输时间还取决于邮件系统自身的队列和投递策略。
 
-> **注意**：SMTP 复制协议不能用于域命名上下文( Domain Naming Context ,NC )复制。但它可用于复制全局编录( Global Catalog ,GC )、架构和配置信息。这意味着,使用慢速链路的多站点域必须使用 RPC 进行域复制。
+SMTP 复制消息使用证书进行签名和加密。每台参与复制的域控制器都必须在本地拥有唯一的 X.509 证书及其私钥，并且证书必须由参与复制的 DC 共同信任的根 CA 签发。证书类型必须是 **Domain Controller Replication** 或 **Directory Email Replication**。如果组织部署了企业证书颁发机构，并已发布相应证书模板及配置自动注册，则可以通过证书自动注册获取证书。否则，应按照证书要求从受信任的 CA 申请并安装。参见 [Microsoft Open Specifications：[MS-SRPL] Certificate Formats](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-srpl/b35a98df-3a5e-43e0-9cdb-d35eb927e80c)。
+
+> **注意**：SMTP 不是通用的目录复制传输机制。[MS-SRPL] 将其限定为承载 DRS Remote Protocol 中的 `IDL_DRSGetNcChanges` 请求和响应消息，不能承载任意 DRS RPC 调用。Microsoft 当前的站点链接设计指南列出，SMTP 可用于复制配置 NC、架构 NC 和应用程序目录分区，但不支持两个持有完整可写副本的 DC 之间复制域 NC。协议规范进一步说明：对于域 NC，SMTP 只支持可写主副本 DC 与该域 GC 部分副本之间，或两个 GC 部分副本之间的有限复制；不能用于同一站点内的 DC 复制，也不能用于两个都持有该域完整可写副本的 DC 之间。SMTP 因此不能替代常规域分区的 RPC over IP 复制。具体限制参见 [Microsoft Open Specifications：[MS-SRPL] Applicability Statement](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-srpl/9b72f83c-5674-4552-99a0-01381ce69fe9) 和 [Microsoft Learn：Creating a Site Link Design](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/creating-a-site-link-design)。
 
 ##### ISTG 何时介入
 
-站点间拓扑生成器（ISTG）将站点链接开销、复制计划、目录副本位置等作为拓扑计算输入。新增更低开销的适用路径后，KCC 可以在后续计算中调整自动生成的连接。站点间拓扑可以从按目录分区构造的生成树及其开销优化角度理解，但实际结果受到副本类型、连通性及其他约束影响。手动建立或由管理员修改的连接对象也不一定由 KCC 自动改写。
+站点间拓扑由 ISTG 协调，KCC 会针对每个目录分区构造跨站点的生成树。与站点内环形拓扑不同，站点间拓扑通常以生成树为基础，每个目录分区在两个站点之间通常只需要一条适用的站点间复制连接，通常不会像站点内拓扑那样增加大量快捷连接。
 
-#### 站点链接桥:站点间拓扑的第二大构建块
+KCC 会在后续计算中响应站点链接开销、计划、DC 可用性和目录副本位置的变化，并调整自动生成的连接。管理员手动创建或修改过的连接对象不会由 KCC 自动改写，因此手动干预可能削弱故障切换和自动重算能力。
 
-站点链接桥( Site Link Bridge )仅在已禁用 Active Directory 中“桥接所有站点链接”选项的场景下才需要。我们已在第 6 章中讨论了可能需要站点链接桥的示例。概括而言,当您希望告知 KCC 可以在两个域控制器( Domain Controller ,DC )之间创建直接复制连接时(根据 Active Directory 中的拓扑信息,这两个域控制器并非直接相连),站点链接桥即成为必要。
+#### 站点链接桥：站点间拓扑的第二个构建块
 
-考虑图 14-4中的示例拓扑,并就本次讨论而言,假设示例拓扑中已禁用“桥接所有站点链接”,且底层网络允许 Chicago 与 New York 之间通信。基于此信息,Chicago 与 New York 无法直接相互复制。相反,Chicago 必须与 Denver 复制,New York 也必须与 Denver 复制。如果 Denver 域控制器( *DC02* )发生故障,则 Chicago 与 New York 之间将不存在复制。但是,如果您定义一个包含 Chicago-Denver 与 New York-Denver 站点链接的站点链接桥,那么当 Denver 域控制器不可用时,Active Directory 将能够在 Chicago 与 New York 之间直接创建复制连接。
+默认情况下，同一传输方式下的所有站点链接都允许传递连接，“桥接所有站点链接”（Bridge All Site Links）选项处于启用状态。此时，系统会自动将这些站点链接视为一个可传递的逻辑范围，不需要为默认桥接单独创建站点链接桥对象。
+
+如果底层网络不是完全可路由的，自动桥接可能使 KCC 推导出物理网络无法支持的跨站点连接。此时，应根据实际网络可达性禁用自动桥接，并创建明确的站点链接桥，限定哪些站点链接可以组合成传递路径。对于完全可路由的网络，Microsoft 通常建议保留默认桥接；如果确实需要限制复制流量，也可以基于明确的设计理由规划桥接范围。
+
+站点链接桥不会建立物理网络连接，不会创建 IP 路由，也不会让中间站点的 DC 自动成为复制中继。它只向 KCC 描述哪些站点链接可以传递组合，KCC 仍会根据目录分区副本位置、链路开销和可达性选择实际的源、目标 DC。
+
+考虑图 14-4 中的示例拓扑。假设已禁用“桥接所有站点链接”，并且底层网络允许 Chicago 与 New York 的 DC 直接进行 IP 通信。Chicago-Denver 和 New York-Denver 两条站点链接本身并不意味着目录更新必须由 Denver 的 DC 转发。
+
+如果 Denver 站点没有承载待复制 NC 的 DC，站点链接桥可以让 KCC 将这两条链接组合为一条逻辑传递路径，并在满足开销、计划和网络可达性条件时，为 Chicago 与 New York 的 DC 生成直接复制连接。反之，如果 Denver 站点中有承载该 NC 的 DC，KCC 通常会优先考虑通过该副本进行复制；此时站点链接桥不一定会被用于建立 Chicago 与 New York 的直接连接。
 
 ![Site link bridging scenario](./image/14.%20Creating%20a%20Site%20Topology/httpatomoreillycomsourceoreillyimages1663495.webp)
 
 图 14-4. 站点链接桥场景
 
 现在您已经了解了站点链接与站点链接桥的工作方式,接下来我们来看如何设计站点及其复制链接。
+
+##### 桥头服务器的自动选择
+
+桥头服务器（Bridgehead Server）是某个 AD 站点中负责与其他站点的 DC 进行目录分区复制的 DC。它不是 IP 路由器，也不是站点链接本身。实际复制连接的源、目标 DC 由 KCC 生成；桥头服务器只是其中承担站点间复制端点角色的 DC。
+
+桥头服务器按目录分区和传输方式选择。某个站点中，只有持有相应 NC 副本的 DC 才是该分区的候选服务器；同一个站点可以针对不同 NC 使用不同的桥头服务器，也可能有多个 DC 承担站点间复制。不要把“一个站点”理解为“全林只有一台桥头服务器”。
+
+通常应让 KCC 自动选择桥头服务器。Microsoft 强烈建议不要随意指定首选桥头服务器（Preferred Bridgehead Server），因为管理员可能选中不承载所需 NC 的 DC，或指定的服务器离线后导致复制无法正常切换。KCC 已具备桥头服务器故障后的重新选择能力。只有存在明确的网络或安全约束，并且已经验证备用路径时，才应考虑人工指定。参见 [Microsoft：Troubleshoot Event ID 1311 messages](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/troubleshoot-event-id-1311-messages)。
 
 ##### 补充原理：Site Link 与实际复制连接
 
@@ -2493,13 +2642,13 @@ AD 站点拓扑涉及三个层次：管理员配置的网络逻辑模型、KCC �
 
 连接对象位于目标 DC 的 NTDS Settings 对象下，fromServer 引用源 DC 的 NTDS Settings 对象。连接表示从源到目标的数据传播方向，实际增量请求通常由目标发起。双向复制关系通常需要两个方向的入站连接，不能因为看到一个连接对象就认定反向关系也已建立。
 
-Bridge all site links 默认允许同一传输范围内的站点链接传递。对于并非完全可路由的网络，需要根据真实连通性配置传递范围，避免 KCC 计算出底层网络无法支持的连接。Site Link Bridge 不会创建路由，也不负责传输数据。
+Bridge all site links 默认允许同一传输范围内的站点链接传递。对于并非完全可路由的网络，需要根据真实连通性配置传递范围，避免 KCC 计算出底层网络无法支持的连接。Site Link Bridge 不会创建路由，也不负责传输数据。若中间站点不承载待复制 NC 的副本，桥接路径可能使两端 DC 建立直接复制连接；若中间站点承载该 NC 的副本，KCC 通常会优先使用该副本作为复制伙伴。
 
 KCC 的拓扑计算周期、站点内变更通知延迟、站点间复制间隔，以及实际更新传输耗时是不同的时间概念。临时触发拓扑计算也不等于立刻完成所有 NC 的数据同步。
 
 参考：[Active Directory Replication Concepts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/replication/active-directory-replication-concepts)、[Setting Site Link Properties](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/setting-site-link-properties)。
 
-### 14.2. 为复制设计站点和链接
+### 14.2 为复制设计站点和链接
 
 设计复制拓扑时，应同时考虑 WAN 带宽、复制数据量和允许的目录同步延迟。站点的用途也不限于目录复制：客户端可借助站点定位合适的域控制器、DFS 资源及其他支持站点感知的应用服务。原书举出的例子还包括 System Center Configuration Manager 分发点和 Exchange 邮件路由。本节介绍站点及站点链接的规划过程。
 
@@ -2517,7 +2666,7 @@ KCC 的拓扑计算周期、站点内变更通知延迟、站点间复制间隔�
 
 ##### 将域控制器放在何处
 
-域成员通过 IP 地址与 AD 子网配置确定所属站点。客户端定位 DC 时，通常优先选择满足条件的本地站点域控制器。如果本地没有可用的 DC，DC Locator 会根据可用的站点及 DNS 信息发现其他合适的服务器。有关具体定位机制，请参阅第 8 章。
+域成员通过 IP 地址与 AD 子网配置确定所属站点。客户端定位 DC 时，通常优先选择满足条件的本地站点域控制器。如果本地没有可用的 DC，DC Locator 会根据可用的站点及 DNS 信息发现其他合适的服务器。有关具体定位机制，请参阅《Active Directory》第 2 卷第 8 章。
 
 是否需要在某个站点为某一域部署本地 DC，可以根据以下条件判断：
 
@@ -2534,7 +2683,7 @@ KCC 的拓扑计算周期、站点内变更通知延迟、站点间复制间隔�
 
 有些情况很难准确评估，例如基于 LDAP 的应用程序使用 DC 所带来的影响。通常，你并不了解某个给定应用程序使用目录的具体方式，因此最终只能在需要多少台 DC 的问题上采取“观望”态度，并希望使用率不会高到让用户察觉到任何性能问题。
 
-> **注意**：Exchange 是一个应用程序示例，其随附的最佳实践指南说明了需要多少台全局编录服务器( Global Catalog Server ,GC )。Exchange 以 Exchange CPU 核心与 GC CPU 核心的比率来定义这些最佳实践。
+> **注意**：Exchange 是需要评估本地 GC 部署的应用程序示例。Exchange 2013 的历史容量规划指南曾使用活动邮箱服务器核心数与 GC 核心数的比例估算容量；这是特定版本的 sizing guidance，不能作为所有 Exchange 版本的通用公式。当前 Exchange Server 部署应按对应版本的支持要求和架构指南规划：例如 Exchange Server 2019/Subscription Edition 要求安装站点至少包含一台可写 DC，且该 DC 同时是 GC；应用程序对 GC 的响应延迟和可用性要求也应纳入站点规划。参见 [Microsoft：Exchange 2013 Sizing and Configuration Recommendations](https://learn.microsoft.com/en-us/exchange/exchange-2013-sizing-and-configuration-recommendations-exchange-2013-help)、[Exchange Server system requirements](https://learn.microsoft.com/en-us/exchange/plan-and-deploy/system-requirements) 和 [Planning Global Catalog Server Placement](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/planning-global-catalog-server-placement)。
 
 要明确决定一个站点( Site )中需要多少台域控制器( Domain Controller ,DC )，通常唯一的方法就是先尝试最佳实践和推荐指南，然后随着模式逐渐清晰，再根据实际情况调整实际数量。这样，你应当能够自行判断可能需要多少台 DC 用于身份验证和其他用途。
 
@@ -2542,43 +2691,45 @@ KCC 的拓扑计算周期、站点内变更通知延迟、站点间复制间隔�
 
 ##### 将域控制器放置在多个站点中
 
-你提升的每台域控制器都只能属于一个站点。但在某些情况下，你可能希望将一台域控制器配置为覆盖多个站点。例如，你可能希望确保来自多个站点的工作站都使用一台 DC 进行身份验证。域控制器默认会执行一种称为*自动站点覆盖( automatic site coverage )*的行为，该行为会注册必要的 DNS 记录，以便一台域控制器为多个站点提供服务。
+每台 DC 在 AD DS 中只能属于一个站点，但它可以为其他站点的客户端提供 DC Locator 服务。DC Locator 优先选择客户端所在站点中、承担相应服务角色的 DC 或 GC。如果客户端所在站点没有同域 DC 或 GC，其他站点中距离该客户端网络位置较近、且提供相同角色的服务器可以注册该站点专用的 DNS SRV 记录。这种机制称为自动站点覆盖（Automatic Site Coverage）。
 
-当站点中没有域控制器时，自动站点覆盖很重要，因为这些站点中的客户端仍然需要进行身份验证并访问 Active Directory。在分支机构场景中，通常最好修改此行为，使分支机构的域控制器不覆盖其他站点。你可以在 Windows 2003 分支机构 [部署指南](http://bit.ly/WWNO2n) 的 第 4 章 中找到有关配置此行为的详细信息。对于 Windows Server 2008 R2 及更高版本的域控制器，不再需要配置此行为。
+自动站点覆盖影响的是 DC Locator 使用的 DNS 注册记录，不会把 DC 对象移动到另一个站点，也不会改变其实际复制站点。可写 DC 可以根据网络拓扑为没有相同服务角色 DC 或 GC 的站点注册站点专用记录；RODC 默认只为自身所在站点注册站点专用记录，不会自动覆盖其他站点。若组织需要控制覆盖范围，可通过 Netlogon 的 `AutoSiteCoverage`、`SiteCoverage`、`GcSiteCoverage` 等设置调整。需要注意，域控制器记录、GC 记录和应用程序目录分区记录有各自的覆盖设置，不能把它们当成同一个开关。
 
-> **注意**：你可以通过修改注册表值，手动将域控制器( Domain Controller ,DC)配置为服务多个站点( Site )。为此，请在将覆盖多个站点的服务器上编辑注册表，并在 `HKLM\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters` 项下添加一个名为 `SiteCoverage` 的 `REG_MULTI_SZ` 值。将要让该服务器覆盖的站点名称添加到此值中。
+> **注意**：可以在需要覆盖其他站点的可写 DC 上设置 `HKLM\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters` 下的 `SiteCoverage`（`REG_MULTI_SZ`）值，列出该 DC 应为其注册站点专用 DC Locator 记录的站点名称。若要配置 GC 覆盖范围，应使用相应的 `GcSiteCoverage` 设置。手动配置前，应确认目标站点与该 DC 之间的网络连通性、优先级和故障切换行为。
 
-一般来说，应计划依赖自动站点覆盖；不过，此手动功能用于需要例外处理的情况。
+通常应优先使用自动站点覆盖，并仅在存在明确的资源定位或故障切换要求时才手动配置覆盖范围。参见 [Microsoft：Optimize domain controller location](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/optimize-dc-location-global) 和 [MS-ADTS：DNSRegistrationSettings](https://learn.microsoft.com/en-us/openspecs/windows_protocols/MS-ADTS/76bc11f0-8bc2-4d6c-a643-328f479aae1b)。
 
 
 
 #### 步骤 3:设计站点
 
-可以从现有网络图出发，为各个物理位置绘制初步站点结构并命名。例如，50 个 WAN 位置可以先表示为 50 个候选站点，再根据网络连接质量、客户端分布及服务需求决定是否合并。即使某些地点目前没有 DC，也可以通过站点和子网配置为其中的客户端提供资源定位信息。
+可以从现有网络图出发，为各个物理位置绘制初步站点结构并命名。例如，50 个 WAN 位置可以先列为候选站点，再根据网络连接质量、客户端分布、DC 部署计划和站点感知应用的需求决定是否合并。并非每个办公地点都必须建立独立站点：如果某个地点不需要本地 DC，也没有应用依赖独立站点对象，可以将其子网关联到网络连接质量和带宽最合适的现有站点。
 
 
 
 > **注意**：绘制 Active Directory 拓扑时，站点通常用椭圆形表示。
 
-站点代表一组网络连接良好的 IP 子网，并不要求其中一定存在 DC。原书以约 10 Mbps 的局域网连接为例说明连接质量；实际规划应结合当前网络的带宽、延迟、丢包率及服务要求，而不应把这一历史数值作为固定边界。多个连接良好的建筑物或园区子网可以归入同一个站点。
+AD DS 站点由一个或多个 TCP/IP 子网组成，这些子网之间应具有快速、可靠的网络连接。一个站点可以包含多个子网，也可以承载来自多个域的 DC；同一个域也可以分布在多个站点中。每台 DC 在林中只属于一个站点，客户端则根据其 IP 地址与 AD 子网对象的关联关系确定站点归属。
 
-通过较慢或不稳定链路连接的地点，通常更适合划分为独立站点。如果将这些地点归入同一个站点，站点内复制的通知和拓扑机制可能产生不符合 WAN 设计目标的流量。划分为不同站点后，可以使用站点链接的开销、计划及桥头服务器选择等机制控制跨站点复制。实际桥头服务器和连接数量由各目录分区的拓扑需求决定，并不固定为两台服务器。
+原书以约 10 Mbps 的局域网连接作为历史示例；当前 Microsoft 站点设计指南则以子网之间的往返网络延迟作为参考：往返延迟约 10 毫秒或更低时，可以考虑将这些子网放在同一站点；延迟更高时，通常应考虑划分不同站点。这个数值是设计参考，不是协议硬性阈值；即使网络延迟较低，组织也可以为了控制站点感知应用的流量而选择分开建站点。实际规划还应结合带宽、丢包率、可靠性和业务需求。参见 [Microsoft Learn：Creating a Site Design](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/creating-a-site-design)。
 
-可以将物理位置作为初始规划依据，再根据是否需要隔离复制和资源定位决定哪些位置应形成独立站点。
+通过较慢或不稳定链路连接的地点，通常更适合划分为独立站点。如果将这些地点归入同一个站点，站点内复制的变更通知和拓扑机制可能产生不符合 WAN 设计目标的流量。划分为不同站点后，可以使用站点链接的开销、计划及桥头服务器选择等机制控制跨站点复制。实际桥头服务器和连接数量由各目录分区的拓扑需求决定，并不固定为两台服务器。
 
+可以将物理位置作为初始规划依据，再根据是否需要隔离复制、资源定位和站点感知应用的流量决定哪些位置应形成独立站点。
 
-
-> **注意**：此一般建议的一个反例是数据中心( Data Center )之间的高速链路。有些组织部署了多个物理上独立的数据中心，这些数据中心在网络上是同一个逻辑位置。在这种情况下，将这些数据中心表示为单个站点可能是有意义的。
+> **注意**：数据中心之间的高速链路是一个常见例外。有些组织部署了多个物理上独立的数据中心，但这些数据中心在网络上属于同一个逻辑位置。在这种情况下，将它们表示为同一个 AD DS 站点可能更合适。
 
 #### 步骤 4：创建站点链接
 
-完成站点规划后，需要确定站点之间的逻辑连接关系。站点链接应体现实际网络可达性及复制需求，并根据链路容量、允许的同步延迟和业务时间窗口配置复制开销、间隔与计划。
+完成站点规划后，需要确定站点之间的逻辑连接关系。每个需要参与站点间复制的站点都必须包含在适用的站点链接中，而且站点链接图必须连通，不能留下孤立站点。站点链接应体现实际网络可达性及复制需求，并根据链路容量、允许的同步延迟和业务时间窗口配置复制开销、间隔与计划。创建自定义站点链接后，还应检查该站点是否仍然属于默认的 Default-First-Site-Link；如果不再需要默认链接，应将其移除，避免 KCC 同时依据默认链接和新链接计算出非预期路径。参见 [Microsoft Learn：Creating a Site Link Design](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/creating-a-site-link-design)。
 
-首要考虑的是如何命名站点链接。建议每个站点链接仅限连接两个站点，并采用便于识别参与站点的命名约定。一个行之有效的策略是，在名称和描述属性中都包含这两个站点的名称，但顺序相反。例如，站点链接的名称可设为 *SiteA-SiteB* ，描述则为 *SiteB-SiteA* 。这样，在活动目录站点和服务中按任一字段排序时，都能轻松看出某个站点涉及哪些站点链接。
+一个站点链接可以包含两个或多个站点；只有当这些站点确实具有相同的传输方式、相对开销、复制计划和复制间隔时，才适合放在同一个链接中。若各站点的链路质量或复制策略不同，应拆分为不同站点链接。将每个链接限制为两个站点通常更容易阅读和维护，但这是一种管理选择，不是 AD DS 的技术限制。
+
+站点链接应采用便于识别参与站点的命名约定。例如，两个站点之间的链接可以命名为 *SiteA-SiteB*，并在描述属性中使用反向顺序 *SiteB-SiteA*。这样，在 Active Directory Sites and Services 中按名称或描述排序时，都能较容易识别站点之间的连接关系。
 
 站点链接开销应使用统一的相对尺度。例如，可以根据中心站点与分支站点的网络等级设定开销，也可以根据底层链路质量制定一致的成本模型。开销用于比较可选的拓扑路径，并不会直接改变 IP 路由。如果两个站点之间只有唯一可用的复制路径，调整其开销通常不会产生新的可选路径。
 
-> **注意**：关于利用广域网速度来填充站点链接开销值的讨论，请参阅[此网站](http://bit.ly/ZZX99C)。该博客文章还包含一个电子表格，提供了许多常见广域网链路速度的开销。
+> **注意**：站点链接开销是相对权重，不是对实际网络延迟的直接测量。Microsoft 建议综合考虑链路带宽、可用性、延迟和费用来设置开销，并提供了基于 WAN 带宽的参考值。原书随后介绍的 Method C 是一种估算方法，不是 AD DS 协议规定的唯一算法。参见 [Microsoft Learn：Determining the Cost](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/determining-the-cost)。
 
 复制间隔以分钟为单位定义，常见配置范围为 15 分钟至一周。选择间隔时，应结合允许的目录更新延迟与 WAN 负载。如果实际更新量很小，延长间隔未必能够显著降低流量，却可能增加目录副本之间的不一致时间。
 
@@ -2586,11 +2737,13 @@ KCC 的拓扑计算周期、站点内变更通知延迟、站点间复制间隔�
 
 
 
-#### 步骤5：创建站点链接桥
+#### 步骤 5：创建站点链接桥
 
-如果您选择禁用“桥接所有站点链接”选项，则需要检查您的拓扑是否需要站点链接桥来帮助站点间拓扑生成器( Inter-Site Topology Generator ,ISTG )生成站点间拓扑。在许多中心辐射型拓扑中，此步骤最终可能是不必要的，但您需要检查自己的拓扑以确认。
+默认情况下，同一传输方式下的站点链接是可传递的，通常无需额外创建站点链接桥。对于完全可路由的网络，建议保留“桥接所有站点链接”选项。
 
-### 14.3. 设计示例
+如果底层网络并非完全可路由，或组织需要控制跨防火墙、隔离网络区域的复制流量，则应先禁用自动桥接，再根据真实网络可达性和预期复制边界创建明确的站点链接桥。这样可以避免 KCC 根据逻辑传递关系计算出物理网络无法支持的 DC 复制连接。创建桥接时，桥中的站点链接必须通过共同站点形成可传递路径；若链接之间没有共同站点，就无法组成有效的桥接路径。创建桥接前，还应核对桥接范围内站点之间是否存在端到端网络路由，以及相应目录分区的副本是否位于预期的 DC 上。
+
+### 14.3 设计示例
 
 在考虑了这五个步骤之后，让我们再次审视上一章中的三个示例，看看它们的站点拓扑将需要哪些要素。
 
@@ -2622,6 +2775,8 @@ Tailspin Toys 网络相对现代化,与美国和加拿大所有办事处之间�
 
 鉴于制造运营的关键性、公司策略以及 WAN 可靠性,每个制造站点都放置一台只读域控制器( Read-Only Domain Controller ,RODC)。该 RODC 配置为缓存该站点中所有用户、服务帐户和计算机的密码。
 
+> **安全设计补充**：这里的“缓存该站点中所有用户、服务账户和计算机密码”是案例中的特定设计假设，不应当作为所有 RODC 部署的默认建议。新建 RODC 默认不会缓存用户凭据；应通过密码复制策略（Password Replication Policy，PRP）仅允许确实需要在 WAN 中断时本地登录或运行服务的账户缓存密码。服务账户只有在业务明确要求其在断网时继续完成身份验证时才应纳入允许列表；高权限账户应保留在 Denied RODC Password Replication Group 中，该拒绝列表优先于允许列表。若需要离线登录，用户账户和计算机账户的密码都必须已缓存，并且账户通常需要在可联系可写 DC 时至少成功登录一次，或由管理员预先填充凭据。可使用 `repadmin /prp view <RODCName> allow` 检查允许缓存的对象，使用 `repadmin /prp view <RODCName> deny` 检查拒绝缓存的对象，并使用 `repadmin /prp view <RODCName> reveal` 检查实际已缓存凭据的账户。若 RODC 遗失或被盗，应根据事件响应流程重置该 RODC 已缓存的用户和计算机账户密码；删除被盗 RODC 的计算机对象时，管理工具可以列出并重置这些账户。参见 [Microsoft：Active Directory Security Groups—Allowed RODC Password Replication](https://learn.microsoft.com/en-us/windows/security/identity-protection/access-control/active-directory-security-groups)、[Review the removal of the default members from the Denied RODC Password Replication Group](https://learn.microsoft.com/en-us/services-hub/microsoft-engage-center/health/remediation-steps-ad/review-the-removal-of-default-members-from-the-denied-rodc-password-replication-group) 和 [Microsoft：Repadmin /prp](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc835090(v=ws.11))。
+
 
 
 ##### 第 3 步:设计站点
@@ -2644,14 +2799,14 @@ Tailspin Toys 当前未使用任何既具有站点感知( site-aware )能力、�
 
 表 14-1. Tailspin Toys 站点链路
 
-| 包含的站点                  | 名称                         | 描述                          | 开销 | 频率                                    | 计划     |
-| -------------------------- | ---------------------------- | ---------------------------- | ---- | --------------------------------------- | -------- |
-| San FranciscoAtlanta       | San Francisco-Atlanta        | Atlanta-San Francisco        | 100  | 15 分钟（已启用更改通知）                | 始终     |
-| San FranciscoMexico City   | San Francisco-Mexico City    | Mexico City-San Francisco    | 200  | 180 分钟                                | 始终     |
-| San FranciscoCiudad Juárez | San Francisco- Ciudad Juárez | Ciudad Juárez -San Francisco | 200  | 180 分钟                                | 始终     |
-| San FranciscoChihuahua     | San Francisco-Chihuahua      | Chihuahua-San Francisco      | 200  | 180 分钟                                | 始终     |
+| 包含的站点 | 名称 | 描述 | 开销 | 复制间隔 | 计划 |
+| --- | --- | --- | ---: | --- | --- |
+| San Francisco — Atlanta | San Francisco-Atlanta | Atlanta-San Francisco | 100 | 15 分钟（已启用更改通知） | 始终 |
+| San Francisco — Mexico City | San Francisco-Mexico City | Mexico City-San Francisco | 200 | 180 分钟 | 始终 |
+| San Francisco — Ciudad Juárez | San Francisco-Ciudad Juárez | Ciudad Juárez-San Francisco | 200 | 180 分钟 | 始终 |
+| San Francisco — Chihuahua | San Francisco-Chihuahua | Chihuahua-San Francisco | 200 | 180 分钟 | 始终 |
 
-如表 14-1所示，San Francisco 与 Atlanta 数据中心之间的高速链路也启用了更改通知。这可确保两个数据中心中的域控制器( Domain Controller ,DC )始终保持几乎同步。由于制造站点的只读域控制器( Read-Only Domain Controller ,RODC )对数据实时性的需求不高，因此这些站点链路的复制配置为每三小时（180 分钟）执行一次。
+如表 14-1 所示，San Francisco 与 Atlanta 数据中心之间的高速链路启用了站点间变更通知，以减少等待下一个计划复制周期的时间。变更通知可以缩短复制启动延迟，但不能保证两个数据中心中的 DC 始终保持实时或近乎同步；实际传播仍受网络可用性、负载和复制错误影响。制造站点的 RODC 对目录更新的实时性要求相对较低，因此案例将这些站点链接的复制间隔设置为每三小时（180 分钟）一次。
 
 ####  Contoso College
 
@@ -2697,23 +2852,25 @@ Fabrikam 经常开设和关闭办公地点，并且由于拥有 100 多个办公
 
 ##### 第 2 步：规划域控制器( Domain Controller ,DC )位置
 
-Fabrikam 计划在每个区域数据中心以及总部数据中心部署可写域控制器。由于芝加哥是网络上最居中的数据中心，PDC 模拟器( PDC Emulator )灵活单主机操作( Flexible Single Master Operations ,FSMO )角色持有者将放置在芝加哥。
+Fabrikam 计划在每个区域数据中心以及总部数据中心部署可写域控制器。案例将 PDC 模拟器（PDC Emulator）这一域级 FSMO 角色放在芝加哥，因为该数据中心在网络上较为居中。PDC 模拟器并不是站点角色；其位置应结合密码变更验证、时间服务、旧式应用依赖和跨站点网络可用性综合考虑，不能仅凭地理中心位置决定。
 
-如果分支机构满足以下任一条件，将向其部署只读域控制器( Read-Only Domain Controller ,RODC )：
+如果分支机构满足以下任一条件，案例会考虑部署只读域控制器（Read-Only Domain Controller，RODC）：
 
 - 站点中至少有 100 台计算机。
 - 站点本地托管了与 LDAP 集成的应用程序，并且 WAN 链路不够可靠，或速度不足以满足应用程序的需求。
 - 站点中开展制造运营等业务关键活动。
 
+其中“至少 100 台计算机”是 Fabrikam 案例采用的内部部署门槛，不是 Microsoft 对所有组织的通用要求。实际是否部署 RODC，应根据本地身份验证需求、物理安全、WAN 可靠性、密码复制策略（PRP）和运维能力评估。
+
 ##### 步骤 3:设计站点
 
-Fabrikam 在整个企业中部署了大量可感知 Active Directory 的应用程序,并采用自动化流程管理子网( Subnet )对象。网络中的每个物理位置都将部署一个对应的站点( Site )对象,即使该位置本地未承载域控制器( Domain Controller ,DC)也是如此。
+Fabrikam 在整个企业中部署了大量可感知 Active Directory 的应用程序，并采用自动化流程管理子网（Subnet）对象。由于这些应用程序需要根据站点信息定位资源，Fabrikam 决定为每个物理位置创建对应的站点对象，即使该位置本地没有 DC。这里是 Fabrikam 根据应用需求作出的设计选择，并不意味着所有组织都必须为每个办公地点创建独立站点。
 
 ##### 步骤 4:创建站点链路
 
-站点链路( Site Link )拓扑将与 图 14-7 所示的广域网( Wide Area Network ,WAN)拓扑保持一致。数据中心之间的站点链路将启用更改通知( Change Notification )。其余所有 WAN 链路将根据可靠性和需求,以不同的频率进行复制。
+站点链接拓扑将依据图 14-7 所示的 WAN 逻辑连通性进行设计，但不需要逐一复制底层网络中的每条物理线路或路由器跳数。站点链接描述的是 KCC 可以使用的逻辑路径和复制策略，实际数据包仍由 IP 网络路由。数据中心之间的站点链接将启用变更通知（Change Notification），以降低等待下一复制周期的时间；其余 WAN 链路则根据可靠性、容量和业务同步要求设置不同的复制间隔与计划。
 
-开销属性( Cost Attribute )将与站点链路速度直接关联,以便反映部分位置之间的多条路径。[方法 C](http://bit.ly/ZZX99C) 将用于计算站点链路开销。具体而言,图 14-8 所示公式中将使用 38 400 000 000 位/秒( bit per second ,bps)的参考带宽。
+开销属性（Cost Attribute）将与站点链路速度关联，以反映部分位置之间存在的多条路径。原书采用 Method C 计算站点链接开销；图 14-8 中的公式使用 38 400 000 000 bit per second（bps，约 38.4 Gbps）作为参考带宽。这个数值是该估算方法的参考参数，并不是 AD DS 协议规定的固定带宽或默认开销。实际部署时，应使用真实链路的带宽、可用性、延迟和费用检查计算结果，确保开销排序符合预期。Microsoft 当前的参考方法见 [Determining the Cost](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/determining-the-cost)。
 
 
 
@@ -2723,19 +2880,21 @@ Fabrikam 在整个企业中部署了大量可感知 Active Directory 的应用�
 
 图 14-8. 站点链路开销的平方根反比公式
 
-### 14.4. 其他资源
+### 14.4 其他资源
 
-微软为需要部署分支机构环境的客户编写了一份出色的指南。分支机构部署是指拥有大量 WAN 站点、且各站点均需托管活动目录( Active Directory )本地副本的部署场景。例如,大型零售连锁企业设有一个总部和数百家零售门店,所有门店都连接到同一个林。如果你必须部署此类基础架构,那么绝对有必要查阅《Windows Server 2003 Active Directory 分支机构指南》,可在微软[网站](http://bit.ly/WWNO2n)上找到。尽管该指南是针对 Windows Server 2003 编写的,但仍然值得一读。
+Microsoft 曾发布《Windows Server 2003 Active Directory Branch Office Guide》，用于指导拥有大量 WAN 站点、且需要在各站点部署 Active Directory 本地副本的组织规划分支机构环境。例如，大型零售连锁企业可能设有一个总部和数百家门店，所有门店都连接到同一个林。该指南包含当时针对 DC、复制拓扑和分支机构运维的设计经验，可作为理解历史架构的参考；但其中的操作步骤、工具和 Windows Server 2003 特定建议不能直接套用到现代 AD DS 环境。该指南属于历史资料，原 Microsoft Download Center 下载入口可能已归档。现代部署应优先参考 Microsoft 当前的 [Creating a Site Link Design](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/creating-a-site-link-design) 和 [Determining the Cost](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/determining-the-cost)。
 
-### 14.5. 总结
+### 14.5 总结
 
-基于本章内容，你应已充分理解如何为活动目录( Active Directory ,AD)部署设计站点拓扑( Site Topology )，以及如何判断在任意给定站点中是否需要域控制器( Domain Controller ,DC)。AD 会利用站点拓扑进行复制，各种其他应用程序（例如 DFS 和 Exchange Server）也会利用站点拓扑。客户端也依赖站点拓扑来定位域控制器以进行身份验证。
+本章介绍了如何根据企业网络结构设计 Active Directory 站点拓扑，以及如何判断哪些站点需要部署域控制器（Domain Controller，DC）。AD 站点信息不仅影响复制拓扑，也用于 DC Locator 和客户端资源定位；DFS 等支持站点感知的服务同样可以利用站点信息选择合适的服务端点。
 
-知识一致性检查器( Knowledge Consistency Checker ,KCC)是在每个域控制器上自动运行的进程，用于生成底层复制连接。站点间复制连接会在站点内一台被指定为该站点站点间拓扑生成器( Intersite Topology Generator ,ISTG)的域控制器上生成。
+KCC 根据目录分区的副本位置自动生成和维护复制拓扑：站点内的可写 DC 通常采用双向环形结构，并通过快捷连接减少传播跳数；站点间则由 ISTG 协调，以生成树方式构造跨站点连接。连接对象描述从源 DC 到目标 DC 的单向入站复制关系，真正的目录更新由 DRS 沿连接传输。KCC 的拓扑计算、连接对象和目录数据传输是三个不同层次，不能混为一谈。
 
-规划站点拓扑需要充分理解底层网络，因为你需要考虑对站点( Site )、站点链路( Site Link )和站点链路桥( Site Link Bridge )的要求。站点表示你希望隔离复制和身份验证流量的不同网络位置。站点链路表示站点之间的连接，而站点链路桥为 KCC 提供有关站点链路之间传递性的提示，以便生成复制发生所需的连接。
+设计站点拓扑时，应掌握底层网络的可达性、带宽、延迟和链路计划，并据此规划站点、子网、站点链接（Site Link）及站点链接桥（Site Link Bridge）。站点链接开销是相对权重，计划定义允许复制的时间窗口，复制间隔定义窗口内发起复制的频率。站点链接桥用于描述站点链接之间的传递关系，不会建立物理连接或 IP 路由。
 
-下一章将讨论如何更新你的设计，以反映组织中组策略对象( Group Policy Object ,GPO)的要求。
+桥头服务器通常由 KCC 根据目录分区和传输方式自动选择。除非存在明确且经过验证的网络或安全约束，不应随意指定首选桥头服务器。无论站点、站点链接或桥接如何配置，都不能替代实际 IP 路由、DNS 和防火墙配置。
+
+下一章将继续讨论如何根据组织结构、管理职责和合规要求规划组策略对象（Group Policy Object，GPO）的部署。
 
 ---
 
@@ -2743,29 +2902,33 @@ Fabrikam 在整个企业中部署了大量可感知 Active Directory 的应用�
 
 本章深入探讨组策略对象( Group Policy Object ,GPO)，重点介绍如何有效地使用组织单位( Organizational Unit ,OU)和组来构建 Active Directory 部署，以便充分利用组织中所需的 GPO。
 
-### 15.1. 使用 GPO 辅助设计组织单位结构
+### 15.1 使用 GPO 辅助设计组织单位结构
 
-在第13章中，我们描述了活动目录( Active Directory )组织单位( Organizational Unit ,OU )层次结构的设计。我们还解释了其他因素对该设计的影响。影响 OU 结构的两个关键设计问题是权限委派和 GPO 放置。如果您决定将活动目录基础设施集中管理而非分布式管理，并且只使用少量主要在域范围内实施的 GPO（而非在许多 OU 上使用大量 GPO），那么您的 OU 结构几乎可以按任意方式排列。无论是根下有 400 个分支，还是一个容器包含所有内容，都不会有太大差别。然而，如果确实需要将特定对象的权限委派给特定的管理员集合，那么以有利于此类管理的方式构建域 OU 会更加合理。这并非必须如此，但这样做会使 OU 的使用变得容易得多。
+第 13 章介绍了如何设计 Active Directory（AD）组织单位（Organizational Unit，OU）层次结构。本章进一步讨论组策略对象（Group Policy Object，GPO）如何影响 OU 设计。影响 OU 结构的两个关键因素是管理权限委派和 GPO 的链接范围。
 
-例如，如果我们有 1,000 个用户和 10 个委派管理员，每人管理 100 个用户，我们可以将 1,000 个用户放在一个 OU 中，并授予 10 个管理员每人仅修改其所属 100 个用户的权限。但显然，这不是一个高效的系统。相反，更好的做法是创建 10 个 OU，每个 OU 中放置 100 个用户，授予每个管理员对其特定 OU 的权限。这样做更加合理，因为委派管理员可以非常容易地更改，访问权限的报告也更加简便，等等。常识和减少管理开销是这里最重要的因素。两种方案都可行，只是其中一种实现和维护起来要容易得多。
+如果 AD 基础设施由中央团队集中管理，且组织只需要少量适用于整个站点或域的通用 GPO，那么 OU 结构可以相对简单，不必为了每一项策略都建立独立 OU。但这并不意味着 OU 可以完全任意排列：仍需考虑对象组织、管理职责、策略继承、用户与计算机的分离，以及未来的委派需求。若需要将特定对象的管理权限委派给不同管理员，或为不同对象集合应用不同 GPO，就应围绕这些稳定的管理边界规划 OU。
+
+例如，组织有 1,000 个用户和 10 名委派管理员，每名管理员负责其中 100 个用户。可以将所有用户放在一个 OU 中，再通过对象级 ACL 分别授予管理员对各自用户对象的管理权限；也可以创建 10 个 OU，将每名管理员负责的 100 个用户分别放入对应 OU，并将管理权限委派到 OU。后一种方案通常更容易审计和维护，也便于管理员变更时调整权限范围。选择时应考虑管理对象是否稳定、权限边界是否清晰，以及后续变更和审计成本。
 
 
 
 > **注意**：权限委派在第16章中有更详细的介绍。
 
-同样的基本原理也适用于 GPO。如果您需要将多个策略应用于多组用户，那么设置多个 OU 将使管理更加容易。然而，这并不总是可行的——例如，如果您理想中的 OU 结构与权限委派所需的结构相冲突，而后者又与您希望用于组策略的结构相冲突。
+同样的原则也适用于 GPO。如果需要将不同策略应用于不同用户或计算机集合，可以通过 OU 划分策略范围，使 GPO 继承关系更容易理解。不过，OU 结构同时承担对象组织和管理委派职责，不应只为某一个 GPO 而随意调整。若理想的 GPO 范围与权限委派所需的 OU 结构冲突，可以先保留稳定的 OU 管理边界，再使用安全组筛选 GPO 的适用对象。
+
+需要牢记：GPO 只能链接到站点、域或 OU，不能直接链接到用户或安全组。安全组用于筛选已经链接到 AD 容器的 GPO，而不是替代 GPO 链接位置。
 
 #### 确定策略领域
 
-我们假设在您的组织内部，您将编写一份文档，描述您希望在活动目录( Active Directory )环境中使用的安全功能计划以及这些功能的具体实施方式。该文档的一部分将涉及 AD 的其他安全功能，例如 Kerberos、防火墙、权限等，但此处我们关注的是组策略对象( Group Policy Object ,GPO)。
+在设计 GPO 之前，应先形成一份安全与配置策略计划，明确组织希望通过 Active Directory 实施的安全控制及其具体方式。计划还可能涉及 Kerberos、防火墙和访问权限等其他安全机制；本章只讨论其中由组策略对象（Group Policy Object，GPO）承载的配置要求。
 
-首先，您需要确定希望通过 GPO 实现的总体策略目标。此时无需深入每个 GPO 设置及其具体值的细节。相反，您关注的是诸如“部署财务应用程序”和“限制桌面设置”之类的项目。当您确定每个总体策略领域时，需要注明它是应用于站点中的所有计算机或用户、单个域中的所有计算机或用户，还是用户和计算机账户的子集。如果对某些项目不确定，请将其归入多个类别。最终您会得到诸如“向法国的会计师部署财务应用程序”和“在欧洲限制桌面设置”之类的项目。
+首先确定 GPO 要实现的总体策略目标，不必立即决定每个设置的具体值。目标应以业务结果表达，例如“部署财务应用程序”或“限制桌面设置”。对每个策略目标，还应标明其适用范围：站点中的全部用户或计算机、某个域中的全部用户或计算机，或特定用户与计算机集合。范围暂时无法确定时，可以先记录多个候选范围，再结合网络拓扑、管理职责和业务要求缩小范围。最终形成的策略领域可以是“向法国的会计师部署财务应用程序”或“在欧洲限制桌面设置”。
 
-一旦构建了总体策略领域，您需要构建一个便于实施此策略设计的组织单位( Organizational Unit ,OU)结构。此时，您开始将计算机和用户放入各个 OU 中，并决定每个容器中的所有对象是都接收该策略，还是通过访问控制列表( Access Control List ,ACL)限制策略的应用范围。在此阶段，您可以问自己许多问题。为帮助您完成此过程，下一节的示例之后附有一组宽松的指导原则。
+确定总体策略领域后，应构建能够承载这些策略的 OU 结构，并将用户和计算机对象放入相应 OU。随后确定每个 OU 中的对象是否都应接收链接到该位置的 GPO，或是否需要通过安全筛选（Security Filtering）进一步限制适用范围。安全筛选依赖 GPO 的读取（Read）和应用组策略（Apply Group Policy）权限；它与 OU 上用于管理目录对象的 ACL 属于不同的授权用途。设计时应同时检查 GPO 链接位置、继承关系和筛选权限，确保最终处理范围符合预期。
 
-最终，文档需要明确指定要应用哪些 GPO 设置、为权限限制设置哪些组，以及 OU 结构将是什么样子。解释您所做任何决策的理由会有所帮助。
+设计文档应明确列出需要应用的 GPO 设置、用于控制适用范围的安全组、OU 结构，以及各项设计决策的理由。
 
-为使指导原则更具实际意义，我们将基于第 13 章中介绍的示例，展示如何以几种方式构建 GPO。
+下面以第 13 章中的组织案例为基础，说明不同业务与管理模式下的 GPO 设计。
 
 #### 设计组策略对象( Group Policy Object ,GPO )的指导原则
 
@@ -2782,51 +2945,63 @@ Fabrikam 在整个企业中部署了大量可感知 Active Directory 的应用�
 
 - **尽可能限制适用的策略数量。**
 
-  在理想情况下，这点并不重要。但在现实世界中，您拥有的策略越多，客户端除了正常的登录/启动之外，需要进行的处理就越多，完成过程所需的时间也就越长。如果有多项策略从树中的同一位置应用于一个对象，考虑将它们合并为单个对象的可能性。如果登录/启动期间应用的策略数量超过了客户端能在合理时间内处理的数量，您需要考虑减少或合并这些策略。如果您需要应用大量包含许多设置的策略，导致登录时间延长至五分钟，但您认为为了达到这种策略水平是可以接受的，那也无妨。归根结底，只有您自己知道可以接受什么，您需要在这个领域进行自己的测试以满足您的限制条件。如果必须让客户端在四秒内登录，您就必须在这个限制内工作。微软喜欢建议组织单位嵌套深度不超过10层，以确保您不会使用过多的GPO。众所周知，这并没有太大帮助。如果在一个站点应用一个GPO，在一个域应用一个，以及在五个组织单位各应用一个，那总共只有七个GPO。如果每个层级应用10个，那就是70个。因此，重要的不仅是您的组织单位结构嵌套有多深，还有您在每个层级应用了多少策略。
+  在理想情况下，策略数量本身并不是问题；但在现实环境中，客户端需要处理的适用 GPO 越多，通常就需要执行越多的策略读取和客户端扩展（Client-Side Extension，CSE）工作。如果多项策略具有相同的适用范围、管理责任和生命周期，可以评估是否合并为一个 GPO。需要注意，GPO 数量只是性能因素之一：实际处理时间还取决于配置项数量及类型、CSE 的执行成本、WMI 筛选器、启动和登录脚本、SYSVOL 与 LDAP 的可用性，以及客户端到域控制器的网络延迟。合并 GPO 可以减少链接和管理对象的数量，但不一定按相同比例缩短处理时间；如果把不同职责或不同委派范围的设置放进同一个大型 GPO，还可能增加管理和权限控制的复杂度。
 
-- **使用安全组来定制访问权限。**
+  如果应用大量策略导致登录时间达到五分钟，而业务仍能接受这种结果，那么这可能是合理的设计；反之，如果必须让客户端在四秒内完成登录，就必须围绕这一目标进行测量和优化。应在具有代表性的客户端上测试，并结合 `gpresult` 报告和 Group Policy Operational 事件日志定位耗时阶段，而不是只根据 GPO 数量判断性能。
 
-虽然你可以设置访问控制列表( Access Control List ,ACL )来允许或拒绝将策略应用到单个用户或计算机，但只要能够使用组，使用组来实现这一点会更合理。使用组可以将所有策略访问权限保留在一个对象中，并使复杂系统更易于管理。为简化故障排除，请尽量避免使用拒绝功能，而应坚持显式允许组。
+  有些设计建议会给 OU 嵌套深度设置固定上限，例如十层，但单独限制层数并不能准确反映策略处理成本。假设一个站点链接一个 GPO、域链接一个 GPO、五个 OU 各链接一个 GPO，目标对象可能需要处理七个适用链接；如果每个层级都链接十个 GPO，处理规模就会显著增加。因此，评估时既要看 OU 层次，也要看目标对象实际继承和处理了多少 GPO，以及其中的设置和扩展需要执行哪些工作。
 
-- **限制使用阻止继承/强制策略。**
+- **使用安全组筛选 GPO 的适用范围。**
 
-  除非你非常确定这是解决问题的正确方法，否则应非常谨慎地在树中的位置阻止继承。简单阻止继承所造成的影响会迅速扩大，因为你会遇到需要覆盖该阻止的策略区域。如果你经常阻止并覆盖，原本精心设计的系统可能变得很难维护。这并不是说永远不应使用这些选项；只是在使用时要谨慎。
+  虽然可以通过访问控制列表（Access Control List，ACL）允许或拒绝单个用户或计算机应用策略，但只要条件允许，优先使用安全组来控制 GPO 的读取和应用权限。使用组可以将授权关系集中管理，也更容易审计和处理人员变更。需要注意，安全组只负责筛选已链接到站点、域或 OU 的 GPO，不能将 GPO 直接链接到组。为简化故障排除，应尽量采用明确的允许规则，谨慎使用拒绝权限；如果确实需要拒绝，必须评估它与继承权限及其他 GPO 权限的组合效果。
 
-- **缩减组织单位( Organizational Unit ,OU )设计。**
+- **谨慎使用阻止继承（Block Inheritance）和强制（Enforced）。**
 
-  如果愿意，你可以缩减 OU 设计，并更多地使用组来控制对特定策略的访问。两者都是完全有效的解决方案，你应使用自己更习惯的那一种。请记住这条公理：在保持或增加组策略对象( Group Policy Object ,GPO )数量的同时，对 OU 结构缩减得越多，通过组进行控制的需求就越大。
+  阻止继承是 OU 或域容器上的设置，会阻止通常从更高层级继承的站点、域或父 OU GPO 继续应用到该容器；但它不会阻止链接被标记为强制（Enforced）的 GPO。强制是 GPO 链接上的属性，可使较高层级的策略不被较低层级的 GPO 覆盖，也不会被较低层级的阻止继承设置挡住。
 
-- **避免使用跨域 GPO 链接。**
+  两者都应谨慎使用。频繁阻止继承或强制 GPO 会使策略处理结果更难预测，也会增加故障排查成本。强制不会绕过安全筛选或 WMI 筛选：如果目标用户或计算机没有相应的读取和应用权限，标记为强制的 GPO 仍不会因此自动应用。参见 [Microsoft Learn：Group Policy processing](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing)。
 
-  如果跨域链接 GPO，客户端必须联系 GPO 所在域中的域控制器( Domain Controller ,DC )，以下载有关该 GPO 的信息。除非客户端与外部域之间的链接速度非常快且可用带宽充足，否则应在目标域中复制该 GPO 的功能，而不要依赖跨域链接。
+- **在简化 OU 结构时，明确组的作用边界。**
+
+  如果愿意，可以减少 OU 层次，并更多地使用安全组筛选特定 GPO 的适用对象。但组不能替代 OU 的目录对象容器、GPO 链接位置和管理权限委派功能。OU 越少，越需要通过安全组精细控制策略适用范围；同时也要确保组成员关系、组所有者和变更流程得到妥善管理。不要为了减少 OU 数量而把管理边界和策略范围混在一起。
+
+- **谨慎使用跨域 GPO 链接。**
+
+  GPO 存储在其所属域的 Active Directory 和 SYSVOL 中，但可以链接到另一个受信任域中的站点、域或 OU。使用跨域链接时，客户端除了访问目标域的目录服务外，还必须能够访问存储该 GPO 的源域及其 SYSVOL 路径，并满足 DNS、信任和读取权限要求。源域的 DC 或 SYSVOL 不可用时，也可能影响目标域客户端处理该 GPO。Microsoft 将跨域链接视为需要谨慎使用的设计；除非两个域之间的网络连接稳定、带宽充足且源域服务具备足够的可用性，否则更稳妥的做法是在目标域中复制并维护等效 GPO。参见 [Microsoft：Linking GPOs to Active Directory Containers](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/policy/linking-gpos-to-active-directory-containers)。
 
 - **确定 GPO 的优先级。**
 
-请记住，可以在站点、域或组织单位( Organizational Unit ,OU)级别为多个组策略对象( Group Policy Object ,GPO)的应用设置优先级。这种策略应用顺序可以为管理员的工具包增添有用的选项。例如，如果需要对一组用户撤销默认作为更大设置集一部分应用的特定设置，可以创建一个带有该组访问控制列表( Access Control List ,ACL)的新 GPO，并让其在优先级列表中应用，以取消之前的所有设置。此解决方案允许你覆盖部分先前设置，而无需创建两个 GPO：一个包含适用于所有人的设置，另一个仅供该组使用。前一种解决方案允许你稍后向主 GPO 添加设置，并仍将这些设置应用于所有人，而无需再将其添加到第二个 GPO。为 GPO 设置优先级可能非常有用。
+  设计时，应先按策略对象的用途划分 GPO，再使用安全筛选将其限定到需要的用户或计算机。不要为了少量例外而复制整套通用策略，否则后续维护时容易出现设置漂移。若多个 GPO 链接到同一站点、域或 OU，应按第 11 章介绍的 Link Order 和 LSDOU 规则检查冲突；Link Order 只在同一链接位置内比较，强制链接另有优先级规则。
 
-- **请谨慎使用环回模式( Loopback Mode )。**
+- **请谨慎使用环回模式（Loopback Mode）。**
 
   环回模式是一种非常有用的工具，但这也是另一项需要谨慎对待的技术。由于它可能导致将一组完全不同的策略（替换模式( Replace Mode )）或非常大量的策略（合并模式( Merge Mode )）应用到用户，因此需要格外小心，确保用户收到的策略符合预期。
 
 - **全面测试 Windows 管理规范( Windows Management Instrumentation ,WMI) 筛选器。**
 
-  如果使用 WMI 筛选器，请务必在将其发布到生产环境之前全面测试查询。如果使用低效查询或资源消耗非常大的查询，可能会导致 GPO 处理期间出现显著延迟。请考虑使用可从[此网站](http://bit.ly/11HCSG1)获取的免费 WMI 筛选器验证实用工具，以衡量 WMI 筛选器的影响。
+  如果使用 WMI 筛选器，请务必在将其发布到生产环境之前全面测试查询。如果使用低效查询或资源消耗非常大的查询，可能会导致 GPO 处理期间出现显著延迟。可以使用 [SDM Software 的 WMI Filter Validation Utility](https://sdmsoftware.com/free-tools/wmi-filter-validation-utility/) 在目标计算机上执行筛选器查询，检查其结果是否符合预期。
 
-- **使用测试环境验证 G
+- **使用测试环境验证 GPO 变更。**
 
-虽然我们建议将类似设置——或与特定项目相关的所有设置——保留在同一个组策略对象( Group Policy Object ,GPO)中，但这并不妨碍你只使用少数几个庞大的 GPO，而不使用许多较小的 GPO。如果采用单体式方法，处理的 GPO 会更少，这显然更快；但是，由于策略中包含大量设置，委派就不那么容易了。分段式 GPO 更便于委派，但策略数量增多可能会影响性能。请根据你的网络情况，将两者混合搭配到你觉得合适的程度。
+  建议建立包含具有代表性的测试客户端的环境，在将 GPO 部署到生产环境之前评估其影响。任何 GPO 都不应在未经充分测试的情况下应用到生产用户或计算机。
 
-### 15.2. 设计示例
+- **选择单体式或分段式 GPO。**
 
-我们来看一看第 13 章中介绍的三个示例组织。在本节中,我们将根据它们各自的需求,为每个组织探讨一种可能的组策略( Group Policy )设计方案。
+  虽然建议将相似设置，或与同一管理事项相关的设置，放在同一个 GPO 中，但也可以只使用少量包含大量设置的大型 GPO，而不是拆分为许多较小的 GPO。单体式设计需要处理的 GPO 数量较少，通常更有利于缩短处理时间；但由于单个 GPO 包含大量设置，权限委派会更加困难。分段式 GPO 更便于按职责委派管理，但策略数量增加也可能影响性能。实际设计应结合网络环境和管理需求，在两种方式之间取得平衡。
+
+### 15.2 设计示例
+
+本节回顾第 13 章介绍的三个组织案例，并根据各自的业务特点和管理需求，讨论相应的组策略（Group Policy）设计方案。
 
 #### Tailspin Toys
 
-Tailspin Toys 是一家在北美拥有约 3,000 名员工的组织。在 Tailspin Toys 的各个位置，分布着约 4,000 台客户端计算机和数百台服务器。办公人员分布在美国和加拿大的多个城市以及家庭办公室中。制造业务在墨西哥进行。位于旧金山总部办公室的 IT 部门管理整个组织的 IT 资产。
+Tailspin Toys 是一家总部位于旧金山的北美企业，拥有约 3,000 名员工、4,000 台客户端计算机和数百台服务器。员工分布在美国和加拿大的多个城市及家庭办公地点，制造业务则设在墨西哥。总部 IT 部门负责管理整个组织的 IT 资产。
 
-Tailspin Toys 集中管理 Active Directory 中的几乎全部对象。由于对复杂权限委派的需求有限，Tailspin Toys 在设计其组织单位( Organizational Unit ,OU )结构时重点关注组策略( Group Policy )。在评估组织需求后，他们开发了基于位置和对象的 OU 结构。这样便可将策略定向到物理位置以及特定类型的对象(例如台式计算机与笔记本电脑)。
+Tailspin Toys 集中管理 Active Directory 中几乎所有对象，对复杂权限委派的需求有限。因此，在设计组织单位（Organizational Unit，OU）结构时，他们主要考虑组策略的定向需求。经过评估，企业采用了同时体现地理位置和对象类型的 OU 层次结构，以便将策略分别应用于不同物理地点，以及特定类型的对象，例如台式机和笔记本电脑。
 
-Tailspin 管理最终用户办公工作站的桌面体验的需求相对有限。整个组织强制实施少量全局设置，并且偶尔会出现需要在特定位置映射驱动器或安装打印机的情况。图 15-1 显示了该组织最终用户计算环境的组策略对象( Group Policy Object ,GPO )设计。该设计的基本前提在很大程度上依赖继承，即将 GPO 链接到 OU 结构中尽可能最高的点。用户设置和计算机设置被分离到不同的 GPO 中，以便于理解。除全局策略外，还可以根据需要应用特定国家/地区策略，以及在用户、计算机或计算机类型(例如台式机、笔记本电脑或自助服务终端)级别可选应用特定位置策略。每个策略的名称均以该策略所影响的一个或多个位置的标识符作为前缀。
+Tailspin Toys 对最终用户办公工作站的桌面体验只有较为有限的管理需求。整个组织只需强制实施少量全局设置，偶尔还需要在特定地点映射网络驱动器或部署打印机。图 15-1 展示了该组织面向最终用户计算环境的组策略对象（Group Policy Object，GPO）设计。
+
+该设计主要依靠 OU 继承：尽可能将 GPO 链接到 OU 层次结构中较高的位置，使通用设置能够向下应用。用户配置与计算机配置分别放在不同的 GPO 中，以便管理和维护。除全局策略外，还可以按国家或地区应用特定策略；也可以根据用户、计算机或计算机类型（例如台式机、笔记本电脑和自助服务终端），选择性地应用位置策略。每个策略名称都以前缀标明其影响的一个或多个地点。
 
 
 
@@ -2836,12 +3011,15 @@ Tailspin 管理最终用户办公工作站的桌面体验的需求相对有限�
 
 图 15-1. Tailspin Toys 最终用户计算 GPO 设计
 
-在制造组织中，必须严格控制桌面体验，以确保用户不会对制造流程产生负面影响。此外，不同站点的需求各不相同；即使在同一个站点内，需求也会因制造车间中计算机的角色以及是否存在多条生产线而有所差异。无论哪个用户登录桌面，都必须保持严格的用户体验。策略结构还必须支持同一组织单位( Organizational Unit ,OU )内不同计算机组的多个策略配置文件。
+制造业务需要严格控制桌面环境，避免用户操作影响生产流程。不同站点的需求并不相同；即使位于同一站点，制造车间中的计算机也可能因承担的角色不同，或服务于不同生产线，而需要不同的配置。无论哪位用户登录制造计算机，都必须获得符合该计算机用途的用户环境。因此，策略结构必须支持在同一个组织单位（Organizational Unit，OU）内，为不同计算机组应用不同的策略配置文件。
 
-图 15-2 展示了 Tailspin Toys 针对此问题的做法。在此设计中，一个全局计算机策略( Global Computer Policy )链接到 Manufacturing OU。该策略以替换模式( Replace Mode )启用环回处理( Loopback Processing )。利用环回处理可确保能够将用户特定的设置应用于制造计算机，而无论用户在 OU 结构中的位置如何，也无需考虑应用于该特定用户的策略。在仅有一个策略需求的站点中，一个以该站点代码命名的单一策略会链接到该站点的 OU。在如图 15-2 所示的 SFO01 站点等站点中，每个单独策略都通过安全筛选( Security Filtering )进行限制，以控制该策略应用于哪些计算机。在所有情况下，策略名称都以 *Manufacturing* 为前缀，后接该策略所影响位置的站点代码，以便轻松区分制造专用策略与应用于最终用户工作站( End User Workstations )的策略。
+图 15-2 展示了 Tailspin Toys 针对制造环境采用的方案。设计中有一个全局计算机策略（Global Computer Policy），链接到 Manufacturing OU，并通过替换模式（Replace Mode）启用环回处理（Loopback Processing）。在替换模式下，用户配置依据计算机所在位置的 GPO 进行处理，而不再使用用户账户所在 OU 的用户策略。这样，无论员工来自哪个部门，只要登录制造计算机，就会获得适用于该计算机的用户设置。
 
+对于只需要一套策略的站点，只需将一个以站点代码命名的 GPO 链接到相应站点的 OU。对于 SFO01 这类需要多套策略的站点，可以使用安全筛选（Security Filtering）将计算机来源的 GPO 列表限定到相应的计算机组。由于制造环境启用了 Loopback Replace，客户端只根据计算机账户构建用户 GPO 列表：只要计算机账户属于相应安全筛选组，并对 GPO 具有 Read 和 Apply Group Policy 权限，该 GPO 中的 User Configuration 就会应用于登录这台计算机的用户。用户不必同时属于计算机安全筛选组。若要按计算机类型区分策略，也可以使用在目标计算机上求值的 WMI 筛选器。
 
+在所有情况下，制造策略都以 *Manufacturing* 为前缀，后接受影响站点的代码，以便与面向最终用户工作站（End User Workstations）的策略区分开来。
 
+> **权限核对**：本案例采用 Loopback Replace，因此由计算机账户决定用户 GPO 列表。应确保计算机账户对目标 GPO 具有 Read 和 Apply Group Policy 权限；登录用户不必属于计算机安全筛选组。若同一 GPO 还包含计算机配置，也应检查计算机账户的相应处理权限。普通模式、Merge 和 Replace 的完整权限矩阵见第 11 章“安全筛选、WMI 筛选与读取权限”。
 
 ![Tailspin Toys manufacturing GPO design](./image/15.%20Planning%20for%20Group%20Policy/httpatomoreillycomsourceoreillyimages1663501.webp)
 
@@ -2850,24 +3028,30 @@ Tailspin 管理最终用户办公工作站的桌面体验的需求相对有限�
 
 #### Contoso College
 
-Contoso College 是一所高等教育机构，拥有约 3,500 名员工、30,000 名学生和 5,000 台计算机。所有用户和计算机都位于单一校区。IT 资源的管理是分散式的，各部门对其区域内的计算机和资源拥有很大程度的自治权。为了提供集中式、可持续且分布式的目录服务( directory service )，中心 IT 正在部署一个 Active Directory 林( forest )，该林支持自动管理的用户账户和组，并让委派管理员( delegated administrators )能够接收组织单位( Organizational Unit ,OU )，从而可按自己的方式管理其中的资源。
+Contoso College 是一所高等教育机构，拥有约 3,500 名员工、30,000 名学生和 5,000 台计算机。所有用户和计算机都集中在同一个校区，但 IT 管理采用分散式模式，各部门对本部门范围内的计算机和资源拥有较大的自主权。为此，中心 IT 正在部署一个 Active Directory 林，以统一规划目录服务，同时支持可扩展的分布式管理。用户账户和组由自动化流程集中维护，各部门的委派管理员则会获得相应的组织单位（Organizational Unit，OU），并负责管理该 OU 中的资源。
 
-在规划其 OU 结构时，Contoso 需要满足若干有时相互冲突的需求。主要需求是：域( domain )既要可由中心 IT 资源管理，又要足够灵活，以满足学院各部门委派管理员的需求。鉴于分散式结构，Contoso College 决定对组策略( Group Policy )采取相对放手的做法。在该做法中，只有为满足全组织范围要求以及安全审核与合规性要求而必须全局强制实施的设置才予以启用。为确保委派管理员不会覆盖全组织强制实施的策略设置，中心 IT 在全局策略上设置强制标志( Enforced flag )。
+规划 OU 结构时，Contoso 必须兼顾几项有时相互冲突的需求。首先，域仍需由中心 IT 统一管理，同时又要为学院各部门的委派管理员保留足够的自主空间。基于这种分散式管理模式，Contoso College 选择了相对宽松的组策略管理方式：只有为满足全校统一要求、安全审计和合规性要求而必须统一执行的设置，才会作为全局策略下发。为防止部门 OU 的普通 GPO 覆盖这些高层级设置，中心 IT 会在相应 GPO 链接上启用强制（Enforced）标志。
 
-各部门管理员被放入组策略创建者所有者( Group Policy Creator Owners )组，并有权自行创建和管理组策略对象( Group Policy Object ,GPO )。OU 结构中的安全委派( security delegations )将委派管理员限制为只能在各自 OU 结构中链接策略。由于所有用户都位于中心 People OU，各部门管理员使用环回处理( loopback processing )，根据用户登录位置应用用户特定设置。
+> **设计说明**：Enforced 可以阻止较低层级的 GPO 覆盖该链接中的冲突设置，也可以使该链接不受较低层级 Block Inheritance 的影响；但它不会绕过 GPO 的安全筛选或 WMI 筛选，也不会自动赋予用户或计算机读取 SYSVOL 的能力。中心 IT 仍需确保目标用户和计算机具有正确的读取与应用权限。
+
+各部门管理员被加入组策略创建者所有者（Group Policy Creator Owners）组，因此可以在域中创建 GPO，并管理自己创建的 GPO。该组成员资格本身并不会授予他们将 GPO 链接到任意站点、域或 OU 的权限；OU 结构中的安全委派还会单独授予他们在各自负责的 OU 范围内创建或管理 GPO 链接的权限。这样既允许部门管理员维护自己的策略，也避免他们将策略链接到其他部门或全局范围。
+
+由于所有用户账户都集中放在中心 People OU，各部门管理员通过环回处理（Loopback Processing），根据用户实际登录的计算机位置应用相应的用户设置。
+
+> **设计说明**：原案例只说明使用了 Loopback Processing，并未指定采用 Merge（合并）还是 Replace（替换）模式，因此不应把两者视为同一种配置。若部门计算机上的用户策略需要在中心 People OU 用户策略基础上追加并覆盖冲突项，应选择 Merge；若希望完全忽略用户账户所在 OU 的用户 GPO，只使用计算机所在位置的用户 GPO，则应选择 Replace。实际部署前必须根据全局用户策略是否需要保留来确定模式。
 
 #### Fabrikam
 
-Fabrikam 是一家全球性的大型企业，拥有超过 250,000 名员工和计算机，分布在全球 100 多个站点( Site )。公司全球总部位于芝加哥。另有四个主要站点，与总部相连，较小的分支机构再连接到这些主要站点：亚太区、北美区、南美区和欧洲区。小型站点通过 64 kbps 到 T1 速度的链路连接到枢纽站点；枢纽站点本身则通过各种更高速链路连接到总部。部分枢纽站点之间也互相连接。
+Fabrikam 是一家全球性大型企业，员工和计算机规模超过 250,000，分布在全球 100 多个站点（Site）。公司的全球总部位于芝加哥，另有四个主要枢纽站点，分别负责亚太、北美、南美和欧洲地区，并与总部相连。较小的分支机构再接入这些区域枢纽。分支机构与枢纽站点之间的链路速度从 64 Kbps 到 T1 不等；枢纽站点则通过更高速的链路连接总部，部分枢纽站点之间也设有直连链路。
 
-Fabrikam 的管理结构按区域划分，每个地理单元作为全球组织的一部分独立运营业务。管理结构的顶层位于总部，总部居于四个枢纽站点之上。尽管芝加哥可被视作位于北美区域内，但该组织的结构并非如此。实际上，芝加哥的 IT 人员负责监督各枢纽站点，包括选择管理员以及确定网络结构方式。公司 IT 策略规定，人员超过 500 的分支机构需拥有自己的本地管理员、备份支持和帮助台人员。人员少于 500 的分支机构由其连接的枢纽站点的管理员管理。
+Fabrikam 按地区划分管理职责，各地理区域作为全球组织的一部分独立开展业务。管理层级以芝加哥总部为顶层，下辖四个区域枢纽。虽然芝加哥在地理上属于北美，但在该组织的管理结构中，它并不隶属于北美区域；芝加哥 IT 团队负责监督四个枢纽站点，包括任命管理员和确定网络拓扑。根据公司的 IT 政策，员工人数超过 500 人的分支机构必须配备本地管理员、备份支持人员和帮助台人员；人数少于 500 人的分支机构，则由其所属枢纽站点的管理员负责管理。
 
-Fabrikam 的组策略( Group Policy )需求由两项需求驱动：
+Fabrikam 的组策略需求主要来自两个方面：
 
-- 安全审计与合规要求
-- 站点级用户体验配置请求
+- 安全审计与合规要求；
+- 站点级的用户体验配置需求。
 
-除安全审计与合规要求外，Fabrikam 不需要也不希望管理开箱即用设置之外的用户体验。为此，该组织选择在全球和国家/地区级别创建组策略对象( Group Policy Object ,GPO )，以强制执行合规设置。各站点的委派管理员可以为其站点申请 GPO，同时提交策略用途简要说明、业务理由以及要向其委派策略编辑权限的安全组( Security Group )。策略获批后，Active Directory 管理员将创建并链接该策略，然后将管理权限委派给所请求的组。图 15-3 显示了 Fabrikam 的 GPO 设计。
+除安全审计和合规性要求外，Fabrikam 不希望对用户体验进行超出 Windows 默认配置范围的集中管理。因此，该组织只在全球和国家/地区层面创建 GPO，用于强制执行合规性设置。各站点的委派管理员如需为本站点增加策略，可以提交 GPO 申请，并说明策略用途、业务理由，以及希望获得策略编辑权限的安全组。申请获批后，由 Active Directory 管理员创建 GPO、将其链接到相应位置，再把编辑权限委派给申请中指定的安全组。图 15-3 展示了 Fabrikam 的 GPO 设计。
 
 
 
@@ -2877,6 +3061,8 @@ Fabrikam 的组策略( Group Policy )需求由两项需求驱动：
 
 图 15-3. Fabrikam 组策略设计
 
-### 15.3. 本章小结
+### 15.3 本章小结
 
-组策略( Group Policy ,GPO )一直是 Active Directory 的一大卖点。在本章中,我们在第 11 章内容的基础上进行了扩展,涵盖了设计组策略部署的相关策略。
+组策略（Group Policy）是 Active Directory 管理与配置控制的重要机制。本章在第 11 章介绍的 GPO 处理流程、作用域、筛选和继承机制基础上，进一步说明如何根据 OU 结构、权限委派、用户与计算机的管理边界规划 GPO。设计时需要同时考虑策略适用范围、处理性能、可维护性和安全管理要求，并在单体式与分段式 GPO 设计之间作出权衡。
+
+本章通过 Tailspin Toys、Contoso College 和 Fabrikam 三个案例，展示了集中管理、分散委派及全球多站点环境下的不同设计方式。它们并非可直接套用的模板，而是用于说明如何将业务需求、OU 结构、环回处理、安全筛选和策略委派组合成可管理的 GPO 体系。

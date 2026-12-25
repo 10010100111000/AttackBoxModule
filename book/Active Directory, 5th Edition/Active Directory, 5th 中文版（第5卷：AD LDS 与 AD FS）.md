@@ -4,38 +4,33 @@ summary: 《Active Directory》第5卷介绍 Active Directory 轻型目录服务
 
 ## 第 20 章 Active Directory 轻型目录服务
 
-在 Windows 2000 引入 Active Directory 后不久，开发人员和管理员就开始寻找一种独立的 Microsoft LDAP 目录服务。它需要提供与 Active Directory 类似的目录能力，但不必依赖 DNS、FRS、组策略、Kerberos 和旧版 SAM 互操作等域服务组件。换句话说，他们需要的是一种轻量级服务：部署简单，可以按需使用，并且在不再需要时能够轻松移除。
+Active Directory Lightweight Directory Services（AD LDS）是一种以独立实例运行的 LDAP 目录服务。它提供目录对象、架构、LDAP 查询和复制能力，但不承载 AD DS 的域命名上下文，也不会让所在服务器成为域控制器。
 
-虽然也可以使用完整的 Active Directory 实现类似用途，但这通常会带来额外的配置和清理工作。更重要的是，与 LDAP 目录功能无关的域组件可能产生干扰，甚至影响整个系统的正常运行。
+应用程序可以把自己的用户资料、设备信息、配置和授权对象保存在 AD LDS 中，与企业 AD DS 的用户和计算机目录分开管理。一台服务器可以运行多个独立实例；多个实例加入同一配置集后，共享配置和架构命名上下文，并按配置复制指定的应用程序分区。
 
-2003 年 11 月，也就是 Windows Server 2003 Active Directory 发布后不久，Microsoft 在网上发布了 Active Directory Application Mode（ADAM）V1.0。这正是开发人员和管理员所需要的产品：一个轻量级的 Active Directory。ADAM 允许在 Windows XP、Windows Server 2003 及更高版本的系统上使用 Active Directory 目录服务，而不必将本地主机提升为完整的域控制器（Domain Controller，DC）。它只要求 DNS 能够解析主机名，不需要 FRS、Kerberos、组策略或其他域组件。
-
-实际上，ADAM 可以像普通 Windows 应用程序一样运行。它既可以使用现有的 Windows 域身份验证或本地计算机身份验证，也可以提供完全独立于应用程序的身份验证机制。无论部署在域环境中还是独立计算机上，ADAM 都可以正常工作。
-
-ADAM 发布后，Microsoft 继续投入资源改进该产品。从 Windows Server 2003 R2 开始，ADAM 随 Windows 一同提供。到了 Windows Server 2008，ADAM 更名为 Active Directory Lightweight Directory Services（AD LDS），并成为可以通过服务器管理器安装的服务器角色。这一变化让管理员更容易发现和采用 AD LDS。
-
-随着 AD LDS 的普及，越来越多的组织（包括 Microsoft 自身）开始构建和部署基于 AD LDS 的应用程序。AD LDS 在编程接口上与 Active Directory 兼容，但不需要承担传统域环境中的许多历史包袱。因此，它的默认安全配置更加严格：Active Directory 的许多功能默认处于启用或开放状态，而 AD LDS 则倾向于默认关闭或禁用。从安全角度看，这是一项优势。由于两者的目录模型和接口相似，熟悉 Active Directory 的管理员和开发人员也能够较快掌握 AD LDS，从而开展日常管理、监控和应用程序开发工作。
-
-AD LDS 的适用场景非常广泛。本章不会逐一讨论所有可能的应用，而是重点介绍 AD LDS 的工具集及其基本用法。下文通常使用 AD LDS 这一名称；在介绍早期版本或历史功能时，也可能会使用它以前的名称 ADAM。
+AD LDS 的使用场景、目录结构和管理方式与 AD DS 有相似之处，但它以独立实例的形式运行，应用程序可以根据自身需求定义目录架构和数据分区。本章将介绍 AD LDS 的主要用途、基本术语、实例部署、架构管理工具，以及如何创建和管理目录对象。
 
 ### 20.1 AD LDS 的常见用途
 
-AD LDS 的灵活性使其能够支持许多传统 Active Directory 林不适合承担的场景。下面介绍几种常见的部署方式。
+AD LDS 面向需要 LDAP 目录功能、但不需要部署完整 AD DS 域服务的应用程序。
 
-一种常见用途是为管理员和软件开发人员提供测试、开发用的 LDAP 服务器。AD LDS 可以安装在 Windows 7 上，其使用方式与安装在 Windows Server 上基本相同。管理员可以在隔离、可随时丢弃的环境中使用 AD LDS，开发和测试 Active Directory 架构扩展，而不必修改生产目录。适用于 Windows 7 的 AD LDS 可以从 [Microsoft 网站](http://bit.ly/10ePC4z) 下载。下载安装包后，可以通过“控制面板”中的“程序和功能”打开“启用或关闭 Windows 功能”，安装 AD LDS，并启用本章将要介绍的管理工具。
+常见用途包括：
 
-另一个用途是构建统一的虚拟目录，将多个受信任域或林中的用户对象整合为一个视图，供希望从单一目录位置查询用户的应用程序使用。借助本章后面介绍的用户代理（User Proxy），可以在 AD LDS 中为组织内的每个用户创建对应对象，同时继续使用现有 Active Directory 域存储用户密码。由于一台服务器可以安装多个 AD LDS 实例（每个实例监听不同的端口），因此可以为具有自定义 LDAP 目录需求的不同应用分别部署实例，而不必为每个应用准备独立服务器，也无需购买昂贵的第三方虚拟目录产品。
+- **应用程序专用目录**：为某个应用保存用户资料、设备对象、配置数据、角色和授权信息，避免将应用专有对象直接加入企业 AD DS。
+- **遗留 LDAP 应用的兼容层**：为仍然依赖 LDAP 查询和目录对象模型的应用提供独立目录端点。应用可以使用专门的架构和目录树，不必依赖某个 AD DS 域的组织结构。
+- **应用身份与 Windows 身份集成**：通过用户代理对象（User Proxy）关联现有 Windows 安全主体。应用可以在 AD LDS 中维护应用专用属性和授权信息；使用代理对象绑定时，Windows 负责验证对应账户的凭据。
+- **开发与架构测试**：在独立实例中测试自定义对象类、属性和访问控制，不必直接修改生产 AD DS 架构。
+- **应用目录复制**：在同一配置集的实例之间复制配置和架构命名上下文，并在指定副本之间复制应用程序分区，为 LDAP 应用提供数据冗余。
 
-此外，一些应用程序还会使用 AD LDS 作为轻量级、支持多主机复制的配置存储或目录服务。采用这种方式的产品既包括第三方应用，也包括 Exchange Server 和 Forefront Threat Management Gateway 等 Microsoft 产品。
+AD LDS 与 AD DS 承担不同职责。AD LDS 提供应用目录服务，不承担域登录、域控制器定位、组策略或全局编录服务。如果应用需要使用企业 Windows 身份，可以通过 Windows 安全主体绑定或用户代理对象与 AD DS 集成。身份验证成功后，目录访问仍由 AD LDS 的访问控制机制决定。
 
-
-### 20.2. AD LDS 术语
+### 20.2 AD LDS 术语
 
 本章会反复使用以下术语。先了解它们的含义，有助于理解 AD LDS 的架构及其与 AD DS 的区别。
 
 - **实例（Instance）**
 
-  实例是 AD LDS 在服务器上一次独立部署所形成的目录服务。一台服务器可以运行多个 AD LDS 实例，每个实例独立管理，并使用各自的 LDAP 和 LDAPS 监听端口。
+  实例是 AD LDS 的独立运行单元，具有自己的服务配置和目录数据库。一台服务器可以运行多个 AD LDS 实例，每个实例独立管理，并使用各自的 LDAP 和 LDAPS 监听端口。
 
 - **配置集（Configuration Set）**
 
@@ -43,11 +38,11 @@ AD LDS 的灵活性使其能够支持许多传统 Active Directory 林不适合�
 
 - **副本（Replica）**
 
-  副本是配置集内承载相应目录分区并参与复制的实例。配置集中的实例可以分别承载不同的应用程序分区；共享的配置与架构命名上下文仍在配置集内复制。
+  副本（Replica）可以指承载目录数据的 AD LDS 实例，也可以指某个命名上下文在该实例上的一份复制数据。配置集成员均承载配置和架构命名上下文的副本；应用程序命名上下文的副本则按分区分别配置。
 
 - **分区或命名上下文（Partition / Naming Context）**
 
-  命名上下文是具有独立根对象 DN 的目录树及复制单位。每个 AD LDS 实例均承载配置命名上下文和架构命名上下文，并可承载零个或多个应用程序命名上下文。
+  命名上下文是从一个根对象 DN 开始的目录树，也是目录复制的基本单位。每个 AD LDS 实例都承载配置命名上下文和架构命名上下文，还可以承载一个或多个应用程序命名上下文。
 
 - **应用程序分区（Application Partition）**
 
@@ -55,11 +50,11 @@ AD LDS 的灵活性使其能够支持许多传统 Active Directory 林不适合�
 
 - **配置分区（Configuration Partition）**
 
-  用于保存实例或配置集的配置数据。
+  用于保存配置集共享的目录服务配置，例如实例对应的服务器对象、目录服务代理对象及复制拓扑。实例的本地服务配置与共享配置分区中的数据应分别理解。
 
 - **架构分区（Schema Partition）**
 
-  用于保存目录对象的类定义和属性定义。
+  用于保存目录对象的类定义和属性定义。同一配置集中的实例共享架构，因此应用程序分区使用该配置集的架构定义。
 
 - **可绑定对象（Bindable Object）**
 
@@ -67,29 +62,31 @@ AD LDS 的灵活性使其能够支持许多传统 Active Directory 林不适合�
 
 - **可绑定代理对象（Bindable Proxy Object）**
 
-  可绑定代理对象的对象类包含 `msDS-BindProxy` 静态辅助类，例如 `userProxy`。此类对象关联一个 Windows 安全主体，并由 Windows 验证相应凭据。AD LDS 仍通过目录中的代理对象和权限配置管理应用目录内的访问。
+  可绑定代理对象的对象类包含 `msDS-BindProxy` 静态辅助类，例如 `userProxy`。此类对象通过 `objectSid` 关联 Windows 安全主体。客户端使用代理对象的 DN 和对应 Windows 账户的密码进行 LDAP 简单绑定时，由 Windows 验证凭据；AD LDS 根据绑定后的身份及目录访问控制配置决定访问权限。代理对象不需要维护一份独立的 Windows 账户密码。
 
-### 20.3. AD 与 AD LDS 的区别
+![AD LDS 实例、配置集和应用程序分区的关系](./image/diagrams/ad-lds-configuration-set-topology.svg)
 
-AD LDS 与 Active Directory 在许多方面采用了相似的目录服务机制，但二者的用途和实现方式也存在差异。本节不试图穷尽所有差异，而是重点介绍重要的架构区别，以及使用 AD LDS 时容易遇到的问题。
+*补充示意图：同一配置集中的实例共享配置和架构命名上下文；应用程序分区可以只复制到选定副本。独立实例不会自动共享目录数据。*
 
-#### 独立应用程序服务
+### 20.3 AD DS 与 AD LDS 的区别
 
-AD LDS 的目录服务在独立的 `dsamain.exe` 进程中运行，而不是作为域控制器上的 AD DS 服务在 `lsass.exe` 中运行。因此，可以分别启动和停止各 AD LDS 实例，通常不需要为了重启某个实例而重新启动整台计算机。具体更新是否要求重启仍取决于更新内容。
+AD LDS 沿用了 AD DS 的许多目录服务机制，例如 LDAP、目录对象、架构和复制，但它不承担域控制器的职责。两者在实例运行方式、目录发现、分区查询、对象作用域和身份管理等方面存在差异。
 
-一台计算机可以运行多个 AD LDS 实例，各实例具有自己的服务、数据文件及 LDAP/LDAPS 端口。独立配置集之间可以使用不同的架构；同一配置集的实例则共享架构。相比之下，一台 AD DS 域控制器只承载一个域的完整域命名上下文，并在标准 LDAP 服务端口上提供相应服务。
+#### 独立运行的实例
+
+AD LDS 由独立的 `dsamain.exe` 进程承载，而 AD DS 域控制器中的目录服务由 LSASS 承载。因此，AD LDS 的每个实例都可以作为独立服务启动和停止；维护某个实例通常不需要重启整台服务器。
+
+同一台服务器可以运行多个 AD LDS 实例。每个实例具有独立的 Windows 服务、目录数据库和 LDAP/LDAPS 监听端口。不同配置集可以使用不同架构；加入同一配置集的实例则共享配置和架构命名上下文。AD DS 域控制器则承载其所在域的域命名上下文，并按 AD DS 的标准服务端口提供目录服务。
 
 #### 可配置的 LDAP 端口
 
-AD LDS 还允许管理员实际配置 LDAP 服务的监听端口。传统 Active Directory 中虽然存在看似可用于指定端口的注册表项，但相应的端口在程序中是固定的，修改这些注册表项并不能改变实际监听的端口。
+AD LDS 实例的 LDAP 和 LDAPS 监听端口可以在创建实例时指定。同一台服务器运行多个实例时，需要为各实例分配不同的可用端口。AD DS 域控制器使用标准 LDAP 服务端口；不能通过修改看似与端口有关的注册表项来改变其固定监听端口。
 
-#### 没有 SRV 记录
+#### 服务发现方式不同
 
-AD LDS 不属于 AD DS 的域控制器集合，因此不能像域控制器一样通过 DC Locator 完成发现。即使为 AD LDS 手动注册类似的 DNS SRV 记录，也不能使它成为可供 DC Locator 选择的域控制器。原书的网络跟踪指出，域控制器定位涉及针对标准 LDAP 端口的探测及用于判断 DC 属性的 LDAP Ping，而 AD LDS 并不提供完整的域控制器定位功能。应用程序需要配置 AD LDS 实例的服务器地址和端口，或使用适合该服务的发现机制。
+AD LDS 实例不是域控制器，DC Locator 不会把它当作域控制器进行定位。应用程序通常需要配置实例所在服务器的名称和 LDAP/LDAPS 端口，或使用 AD LDS 发布的服务连接点（Service Connection Point，SCP）查找实例。
 
-AD LDS 可以在 AD DS 中发布服务连接点（Service Connection Point，SCP）对象，用于提供实例发现信息。SCP 通常位于承载相应服务的计算机对象下，实际位置与发布行为取决于配置。`keywords` 和 `serviceBindingInformation` 等属性可以保存用于识别及连接实例的信息。示例 20-1 展示了相关属性。
-
-
+在具备 AD DS 服务发布条件和相应权限时，SCP 通常发布在承载实例的计算机对象下。其 `keywords` 属性可记录实例名称、站点、命名上下文及其他标识信息；`serviceBindingInformation` 则可保存实例的连接地址和端口。示例 20-1 展示了一个 AD LDS SCP 中的相关属性。
 
 示例 20-1. AD LDS SCP 示例
 
@@ -125,10 +122,7 @@ AD LDS 可以在 AD DS 中发布服务连接点（Service Connection Point，SCP
 ```
 
 
-正如你在示例中所见，`serviceBindingInformation` 属性显示了实际使用的主机名和端口：
-
-
-
+`serviceBindingInformation` 保存客户端连接实例时使用的协议、主机名和端口，例如：
 
 ```
 >serviceBindingInformation: ldaps://adamserver.mycorp.com:636
@@ -136,10 +130,7 @@ AD LDS 可以在 AD DS 中发布服务连接点（Service Connection Point，SCP
 ```
 
 
-在 `keywords` 属性中，还有更多有用的信息。以下是一些关于可用分区的更有用信息：
-
-
-
+`keywords` 还记录了该实例承载的命名上下文，例如：
 
 ```
 >keywords: partition:DC=joeware,DC=net
@@ -154,10 +145,7 @@ AD LDS 可以在 AD DS 中发布服务连接点（Service Connection Point，SCP
 ```
 
 
-以下是此实例持有的灵活单主机操作(Flexible Single Master Operations, FSMO)：
-
-
-
+下面两项表示该实例持有的 FSMO 角色：
 
 ```
 >keywords: fsmo:naming
@@ -165,30 +153,21 @@ AD LDS 可以在 AD DS 中发布服务连接点（Service Connection Point，SCP
 ```
 
 
-实例所在的站点：
-
-
-
+实例所属的站点：
 
 ```
 >keywords: site:Default-First-Site-Name
 ```
 
 
-映射到主机上实际服务名称的实例名称：
-
-
-
+实例名称：
 
 ```
 >keywords: instance:ADAM1
 ```
 
 
-以及一些描述实例功能的对象标识符(Object Identifier, OID)：
-
-
-
+此外，SCP 还可以包含用于描述实例功能的对象标识符（Object Identifier，OID）：
 
 ```
 >keywords: 1.2.840.113556.1.4.1791
@@ -196,610 +175,350 @@ AD LDS 可以在 AD DS 中发布服务连接点（Service Connection Point，SCP
 ```
 
 
-如果你愿意，可以添加其他关键字，以帮助你的应用程序选择正确的实例或命名上下文。有关为 AD LDS 使用 `serviceConnectionPoint` 对象的更多信息，请参阅以下内容：
+应用程序也可以根据需要添加其他关键字，以便筛选实例或命名上下文。有关 AD LDS 中 `serviceConnectionPoint` 对象的更多信息，请参阅：
 
 - [管理 AD LDS 服务发布](http://bit.ly/YJtzTa)
-- [服务连接点(SCP)与 ADAM/AD LDS](http://bit.ly/10ePLF5)
+- [服务连接点（SCP）与 ADAM/AD LDS](http://bit.ly/10ePLF5)
 - [复制、基于主机和数据库服务的服务连接点](http://bit.ly/10afIXR)
 
-#### 无全局编录( Global Catalog ,GC)
+#### 没有全局编录（Global Catalog，GC）
 
-Active Directory 提供全局编录，使你可以轻松查询整个林( Forest )层次结构中的对象。你向特殊端口发送标准 LDAP 查询，即可访问林中所有对象的属性子集。单个查询就允许你搜索配置容器( Configuration container )、架构( Schema )以及林中的每个默认域分区( default domain partition )。活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)有多个分区，但没有匹配的全局编录功能。幸运的是，Windows LDAP 服务器接受一种特殊的 LDAP 控件设置，允许你使用单个查询扫描 AD LDS 实例的所有分区（或分区子集，如 `DC=com`）。遗憾的是，此功能仅适用于基于 LDAP API 的应用程序，不适用于 Active Directory 服务接口( Active Directory Service Interfaces ,ADSI )脚本和程序。
+AD DS 的全局编录允许客户端通过专用端口查询林中的多个命名上下文，对于其他域的域命名上下文，GC 保存部分属性副本；对于本地域的域命名上下文，则保存完整副本。AD LDS 没有与之对应的 GC 服务，但 LDAP 服务器支持一种特殊控件，可以让客户端在一次搜索中跨越同一实例的多个命名上下文。
 
-> **注意**：我们刚刚描述了 `LDAP_SERVER_SEARCH_OPTIONS_OID` LDAP 服务器控件。此控件与 `SERVER_SEARCH_FLAG_PHANTOM_ROOT` 标志结合，可启用特殊的全实例搜索功能。该控件也适用于 Active Directory，但由于全局编录功能，通常并不需要。有关详细信息，请参阅[此链接](http://bit.ly/16YMTm3)。
+该功能使用 `LDAP_SERVER_SEARCH_OPTIONS_OID` 控件，并设置 `SERVER_SEARCH_FLAG_PHANTOM_ROOT` 标志。客户端可以据此搜索 AD LDS 实例中的所有分区，或搜索符合指定范围的分区。不过，这种搜索方式要求应用程序使用 LDAP API 构造并发送相应控件；仅使用 ADSI 的脚本或程序不能直接使用这一机制。
 
-有一种选项可能适用于 ADSI 以及任何未实现适当 LDAP 控件的第三方应用程序。它涉及自行实现 GC 功能：设置另一个顶级应用程序分区( application partition )，并从其他应用程序分区同步特定对象和属性。然后，向需要查询整个实例的应用程序和用户授予只读访问权限，并向同步应用程序授予完全控制权限。如果你只是想基于几个公共属性（如 `sAMAccountName`）快速查找对象的 DN，此选项可能适合你。
+> **注意**：`LDAP_SERVER_SEARCH_OPTIONS_OID` 与 `SERVER_SEARCH_FLAG_PHANTOM_ROOT` 组合使用，可启用跨命名上下文搜索。AD DS 也支持该控件，但通常使用全局编录完成林范围查询。有关详细信息，请参阅[相关说明](http://bit.ly/16YMTm3)。
 
-全局编录的缺失还会影响 Outlook 和 Exchange 使用的一种特殊协议，主要用于通讯簿( Address Book )功能。名称服务提供程序接口( Name Service Provider Interface ,NSPI )及后端通讯簿支持功能仅在全局编录代码中提供。移除 GC 功能也会移除 NSPI 和通讯簿功能。
+如果应用程序无法发送上述 LDAP 控件，也可以通过应用程序分区建立一个集中查询目录：创建一个额外的应用程序分区，将其他分区中需要跨分区查询的对象和属性同步到该分区，再让查询方读取其中的数据。若查询需求只是根据 `sAMAccountName` 等少量公共属性查找对象 DN，这种方式可以提供统一的查询入口；但需要额外维护同步任务和数据一致性。
 
-#### 顶级应用程序分区对象类
+缺少全局编录也意味着 AD LDS 不提供 Outlook 和 Exchange 通讯簿所依赖的 NSPI（Name Service Provider Interface）服务。NSPI 及其后端通讯簿支持功能由 AD DS 的全局编录组件提供，AD LDS 不包含这部分功能。
 
-在 Active Directory 中,所有应用程序分区( Application Partition )都必须是 `domainDNS` 类的对象。而活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)则允许应用程序分区为任意类,只要该对象属于容器类型即可。这意味着应用程序分区可以有多种不同类型,包括 `organizationalUnit`、`container`、`o`、`c`、`l`,甚至 `user`。
+#### 应用程序分区的顶级对象类
 
+AD DS 的应用程序分区以 `domainDNS` 类对象作为分区根对象。AD LDS 对分区根对象的要求更灵活：只要所选对象类满足容器对象的要求，就可以用作应用程序分区的顶级对象。因此，分区根对象可以采用 `organizationalUnit`、`container`、`o`、`c` 或 `l` 等类。原书还列出了 `user`，但具体能否作为分区根对象，应以该类是否满足目录服务对分区根对象的容器要求为准。
 
+#### 组和用户的作用范围
 
-#### 组和用户的作用域
-
-AD LDS 组或用户的作用域仅限于其所在的分区;例如,在分区 1 中创建的组或用户,既不能用于为分区 2 中的对象分配权限,也不能添加到分区 2 中的组。不过,你可以将配置分区( Configuration Partition )中的 Windows 安全主体( Security Principal )和 AD LDS 安全主体添加到其他分区的组中。
+AD LDS 安全主体的作用范围与其所在的命名上下文有关。例如，在应用程序分区 1 中创建的用户或组，不能直接用于为分区 2 中的对象分配权限，也不能直接加入分区 2 中的组。配置分区中的 Windows 安全主体和 AD LDS 安全主体则可以按 AD LDS 的规则加入其他分区中的组。
 
 #### FSMO 角色
 
-在 Active Directory 林中,整个林有两个灵活单主机操作( Flexible Single Master Operations ,FSMO )角色,即架构主机( Schema Master )和域命名主机( Domain Naming Master );而每个域各有三个 FSMO 角色,即 PDC 仿真器( PDC Emulator )、RID 主机( RID Master )和基础结构主机( Infrastructure Master )。单域林的 FSMO 角色总数为五个,双域林为八个,依此类推。而活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS )则不同,无论分区( Partition )数量多少、副本( Replica )数量多少,它都只有两个 FSMO 角色。这两个角色是命名主机( Naming Master )和架构主机,其作用分别对应 Active Directory 的域命名主机和架构主机。与 Active Directory 一样,若要添加新分区,必须联系命名主机;若要更新架构,必须联系架构主机。
+AD DS 林有两个林级 FSMO 角色：架构主机（Schema Master）和域命名主机（Domain Naming Master）；每个域另有三个域级角色：PDC 仿真器、RID 主机和基础结构主机。AD LDS 的 FSMO 角色较少：每个配置集只有命名主机（Naming Master）和架构主机两个角色，与应用程序分区和副本数量无关。
 
-考虑到 AD 与 AD LDS 之间的功能差异,少了这几个 FSMO 角色通常并不令人意外。不过,RID 主机角色的缺失可能会让部分管理员感到困惑,因为 AD LDS 仍然使用安全标识符( Security Identifier ,SID ),而 SID 必须唯一才有价值。Active Directory 域中的 RID 主机可确保所创建的每个安全主体( Security Principal )都具有唯一的 SID 值,以便在域内唯一标识该主体。Active Directory 中对此采用众所周知的方式处理:沿用 NT4 所用的基本机制,即 RID 在分发时按顺序递增。AD LDS 改变了这一流程,因此不再需要 RID 主机。
+命名主机负责处理配置集中的命名上下文创建等操作；架构主机负责处理架构更新。添加新的应用程序分区时，需要联系命名主机；修改架构时，需要联系架构主机。
 
-AD LDS 不再使用 RID,而是采用一种基于全局唯一标识符( Globally Unique Identifier ,GUID )生成算法的算法来生成唯一的 SID。SID 中不再只是 RID 唯一,而是为每个用户生成 SID 中的最后四个子授权机构( Subauthority )。尽管其中某个或某几个子授权机构可能与其他组或用户相同,但四个值全部发生冲突的可能性应当不存在,因为 AD LDS 会尽力确保其唯一性。这意味着不再需要 RID 主机。“Windows SID 与 AD LDS SID 之比较”边栏介绍了 AD LDS 安全标识符的差异。有关 Windows SID 的详细信息,请参阅第 2 章中的边栏“安全标识符( SID )中包含什么?”(第 17 页)。
+AD LDS 不需要 RID 主机，但仍然需要为目录安全主体分配唯一 SID。AD DS 使用域 SID 加 RID 的方式标识域主体，RID 由 RID 主机分配；AD LDS 则采用不同的 SID 生成方式，不依赖 RID 池。AD LDS SID 的结构与 Windows SID 的结构相似，但其标识符颁发机构和子颁发机构字段的用途有所不同。
 
+**Windows SID 与 AD LDS SID 的区别**
 
-
-Windows SID 与 AD LDS SID 之比较
-
-正如你在第 2 章中所回想到的,Windows SID 通常由 2 个固定字段和最多 15 个附加字段组成,各字段之间均以短横线分隔,如下所示:
-
-
-
+Windows SID 由标识符颁发机构（Identifier Authority）和子颁发机构（Subauthority）等字段组成，文本形式通常如下：
 
 ```
 S-v-id-s1-s2-s3-s4-s5-s6-s7-s8-s9-s10-s11-s12-s13-s14-s15
 ```
 
-第一个固定字段( `v` )描述 SID 结构的版本。Microsoft 从未更改过此版本,因此它始终为 1。
+其中，`v` 是 SID 结构版本，当前为 1；`id` 是标识符颁发机构，用于标识 SID 的颁发机构，例如 NULL（0）、World（1）、Local（2）和 NT Authority（5）。后面的 `s1–s15` 是子颁发机构字段，最多可有 15 个。域或本地账户的 SID 通常以最后一个子颁发机构作为相对标识符（RID），由域或计算机按照分配机制保证唯一性。
 
-第二个固定字段( `id` )称为标识符颁发机构( Identifier Authority )。在 Windows 域和 Windows 计算机中,它唯一标识所涉及的颁发机构,例如 NULL (0)、World (1)、Local (2)、NT Authority (5) 等。
+AD LDS 自身目录安全主体使用的 SID 以其所在命名上下文（NC）根对象的 SID 为基础。NC 根对象本身会获得一个 SID，其中包含一个 `SubAuthority` 值；该值与 `IdentifierAuthority` 一起构成该 NC 的 SID 前缀。同一配置集中的不同 NC 根对象具有不同的前缀。
 
-接下来的 15 个字段( `s1–s15` )并非每个 SID 都需要,事实上,大多数 SID 只填充了其中少数几个字段。这些附加字段称为子颁发机构( Subauthority ),有助于唯一标识所引用的对象。大多数 SID 上的最后一个子颁发机构通常称为 RID。域或计算机正是通过递增此值来创建唯一 SID。
+对于普通 AD LDS 安全主体对象，目录服务沿用其 NC 根对象 SID 的 `IdentifierAuthority` 和第一个 `SubAuthority`，再追加四个 `SubAuthority` 值。这四个值来自一个独立生成的随机 GUID，分别作为四个 DWORD 写入 SID；它们与该对象的 `objectGUID` 无关。因此，普通 AD LDS 安全主体的 SID 共包含五个 `SubAuthority` 值：
 
-AD LDS 对 AD LDS  trustee( Trustee )和安全主体( Security Principal )的 SID 字段用法做了些许改动。新格式如下所示:
-
-
-
-
-```
-S-v-id1-id2-r1-r2-r3-r4
+```text
+S-1-<NC IdentifierAuthority>-<NC SubAuthority>-<GUID DWORD 1>-<GUID DWORD 2>-<GUID DWORD 3>-<GUID DWORD 4>
 ```
 
+AD LDS 内置角色组使用另一种专门规则。每个命名上下文的 `Roles` 容器中，内置组的 SID 由 NC 根对象 SID 再追加一个固定 RID 构成，因此只包含两个 `SubAuthority` 值。例如，Administrators 使用 RID 512，Users 使用 RID 513，Readers 使用 RID 514。这些固定 RID 不能与普通 AD LDS 安全主体使用的随机 GUID 子颁发机构值混为一谈。
 
-第一个固定字段( `v` )仍然描述 SID 结构的版本。虽然各字段的用法略有修改,但 SID 结构的二进制格式完全相同;Microsoft 没有更改版本,它仍然始终为 1。
+可绑定代理对象（`userProxy`）代表底层 Windows 安全主体，其 `objectSid` 是对应 Windows 用户的 SID，不使用 AD LDS 为自身安全主体生成 SID 的算法。AD LDS 的 SID 生成规则见 [MS-ADTS：Processing Specifics](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/4abb8593-61c9-4da2-83c4-72d19760508d)；内置角色组的 SID 规则见 [MS-ADTS：Roles Container](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/48e67134-40e2-42e9-b3cf-8966f421f692)，代理对象的身份规则见 [MS-ADTS：Bind Proxies](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/2ed97617-00a9-4f8c-8005-23a5f926111f)。
 
-第二个和第三个固定字段( `id1–id2` )是标识符颁发机构,特定于目录分区( Directory Partition )。AD LDS 实例中的每个分区都将具有这两个值的唯一组合。
+#### 架构（Schema）
 
-接下来的四个字段( `r1–r4` )并非每个 SID 都需要。内置组仅填充 `r1` ,并且填充的是众所周知的 RID 值。内置组包括 Readers( `514` )、Users( `513` )和 Administrators( `512` )。任何其他需要 SID 的已创建对象将使用随机生成值的唯一组合填充 `r1–r4` 。
-
-在 AD LDS 中有可能遇到 Windows SID。它们很容易识别,因为它们遵循 Windows SID 格式而非 AD LDS 格式。这些 Windows SID 用于标识 Windows trustee( Trustee )或向 Windows trustee 授予 AD LDS 内部的权限。例如,你可以将某个 Windows 用户的 SID 添加到任意分区的 Administrators 组中,以授予该 Windows 用户对该分区的管理员权限。
-
-#### 架构( Schema )
-
-与 Active Directory 的默认架构相比，AD LDS 的初始架构非常精简，在本书所述版本中仅包含 44 个类和 268 个属性。Microsoft 随 AD LDS 提供了若干 LDIF 文件，用于扩展架构，使其能够创建 `inetOrgPerson`、`user` 等标准对象。AD LDS 也支持进一步自定义架构，扩展过程与 Active Directory 类似。
+与 Active Directory 的默认架构相比，AD LDS 的初始架构非常精简，在本书所述历史版本中仅包含 44 个类和 268 个属性；实际数量取决于版本及已导入的架构扩展。Microsoft 随 AD LDS 提供了若干 LDIF 文件，用于扩展架构，使其能够创建 `inetOrgPerson`、`user` 等标准对象。AD LDS 也支持进一步自定义架构，扩展过程与 Active Directory 类似。
 
 不同配置集的 AD LDS 实例可以使用各自的架构，即使它们运行在同一台物理计算机上。属于同一配置集的实例则共享并复制架构分区，因此不能将其架构视为完全独立。
 
-#### 服务帐户( Service Account )
+#### 服务账户（Service Account）
 
-AD DS 在域控制器上的 LSASS 进程中运行，使用 Local System 安全上下文。AD LDS 实例则以独立 Windows 服务运行，通常可以使用 Network Service 或安装时指定的 Windows 服务账户。服务账户必须满足实例运行、复制及资源访问所需的权限条件。
+AD DS 的目录服务由域控制器上的 LSASS 承载，并使用 Local System 安全上下文。AD LDS 则以独立的 Windows 服务运行，默认可以使用 Network Service，也可以在安装实例时指定其他 Windows 服务账户。所选账户需要具备运行实例及访问相关文件和资源所需的权限。
 
-#### 配置/架构分区名称( Configuration/Schema Partition Names )
+#### 配置分区和架构分区的名称
 
-AD LDS 与 AD 一样，同时具有配置分区( Configuration Partition )和架构分区( Schema Partition )。但不同于 AD 的是，它没有根域或根分区，因此这些关键分区的名称基于随机生成的 GUID，并且与实例中存在的应用程序分区( Application Partition )无关。例如：
+AD LDS 与 AD DS 一样，都有配置命名上下文和架构命名上下文。不同之处在于，AD LDS 没有根域，因此这两个命名上下文的 DN 不以域 DN 为基础，而是使用创建配置集时生成的 GUID；同一配置集的副本共享这些命名上下文的 DN。例如：
 
 ```
 CN=Configuration,CN={E28AE3C2-1228-4F6B-917C-56B9757DB796}
 ```
 
-#### 默认目录安全设置( Default Directory Security )
+#### 默认目录权限
 
-AD DS 为正常的域服务和应用兼容性提供了较广泛的默认目录读取权限，但机密属性及受保护对象仍具有相应的权限限制。AD LDS 的应用程序分区通常采用更明确的默认授权模型：Readers 组获得读取权限，Administrators 组获得管理权限，Instances 组具有实例复制所需权限。实际访问范围仍由对象安全描述符、所属角色及具体架构的默认权限决定。
+AD DS 的默认目录权限需要兼顾域服务及常见应用程序的使用需求。AD LDS 的默认权限则围绕应用程序分区中的目录管理划分：Readers 组具有读取权限，Administrators 组负责管理目录对象，Instances 组用于支持实例间的复制。对象最终具有的权限仍由其安全描述符及相应架构定义决定。
 
-#### 用户主体名称( User Principal Name ,UPN )
+#### 用户主体名称（User Principal Name，UPN）
 
-AD DS 中的用户主体名称（UPN）通常采用 `user@suffix` 的形式；AD LDS 的 UPN 可以采用更灵活的名称，例如 `joe`。原书指出 AD LDS 已经具有 UPN 唯一性检查。需要区分版本：Windows Server 2012 R2 及后续受支持的 AD DS 实现也引入了林范围的 UPN/SPN 唯一性约束，具体行为还受版本、复制及目录配置影响。参见 [Microsoft 的 UPN 和 SPN 唯一性说明](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/component-updates/spn-and-upn-uniqueness)。
+AD DS 中常见的 UPN 格式为 `user@suffix`。AD LDS 的 UPN 格式更灵活，也可以使用 `joe` 这样的简单名称。AD LDS 会检查 UPN 是否重复，避免多个对象使用相同的 UPN。Windows Server 2012 R2 及后续版本的 AD DS 也加入了林范围的 UPN/SPN 唯一性检查。具体行为可参阅 [Microsoft 关于 UPN 和 SPN 唯一性的说明](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/component-updates/spn-and-upn-uniqueness)。
 
 #### 身份验证
 
-AD LDS 支持自身的目录安全主体及 Windows 安全主体。对于 AD LDS 自身的可绑定对象，只要架构类具有相应的可绑定辅助类，并满足有效密码与账户状态等条件，就可以通过受支持的 LDAP Bind 机制验证其身份。
+AD LDS 可以验证两类安全主体：AD LDS 目录自身的安全主体，以及 Windows 安全主体。前者通过 AD LDS 中的可绑定对象进行身份验证；后者使用 Windows 账户进行身份验证，账户所属的安全组可参与后续授权，但组本身不是提供登录凭据的账户。
 
-AD LDS 自身的可绑定对象可使用 LDAP 简单绑定以及原书所述版本支持的摘要身份验证机制。简单绑定携带的密码需要由 TLS 等保密机制保护，不能因为连接的是目录服务就认为凭据天然受到加密。Windows 本地或域账户则可以通过受支持的 SASL 机制进行认证。AD LDS 的 `RequireSecureSimpleBind` 设置用于限制自身安全主体的非保密简单绑定；根据 MS-ADTS，未显式设置时默认为 0，生产环境应要求保密连接。此设置与代理绑定的安全要求相互独立。
+AD LDS 自身的可绑定对象，其对象类必须包含相应的可绑定辅助类；对象还需要设置有效密码，并处于允许登录的状态。客户端可以使用 LDAP 简单绑定，以及相应版本支持的摘要身份验证机制。LDAP 简单绑定机制本身不提供密码加密，因此应使用 TLS 保护传输。Windows 本地账户或域账户则可以使用 AD LDS 支持的 SASL 机制进行身份验证。
 
-绑定重定向（Bind Redirection）允许可绑定代理对象关联 Windows 用户的安全身份。客户端使用 AD LDS 中代理对象的名称及相应 Windows 凭据进行简单绑定，AD LDS 将凭据验证交给 Windows；验证成功后，再按照代理对象的目录身份及配置决定访问权限。原书同时介绍了代理密码更改的相关能力。
+`RequireSecureSimpleBind` 用于控制 AD LDS 自身安全主体是否必须通过受保护的连接执行简单绑定。根据 MS-ADTS，该设置未显式配置时的默认值为 0。管理员应结合客户端支持情况配置连接保护要求。此设置只控制 AD LDS 自身安全主体的简单绑定，不控制代理绑定。
 
-代理绑定与 AD LDS 自身账户的简单绑定采用独立的保密要求。根据 MS-ADTS，`RequireSecureProxyBind` 未显式设置时默认为 1，即代理简单绑定必须使用满足要求的保密连接。实际部署应保持这一安全要求，不应为解决证书或客户端兼容性问题而直接关闭保护。参见 [MS-ADTS：LDAP 可配置设置](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/41cbdb2c-eab1-45b0-8236-ae777b1c5406)。
+**绑定重定向（Bind Redirection）**
+
+可绑定代理对象（Bindable Proxy Object）将 AD LDS 中的目录对象与 Windows 安全主体关联起来。客户端使用代理对象的 DN 和对应 Windows 账户的密码进行简单绑定时，AD LDS 会将凭据验证交由 Windows 完成。身份验证成功后，AD LDS 再根据代理对象及目录中的权限设置处理后续访问。原书还介绍了通过代理对象处理密码更改的功能。
+
+代理绑定使用独立的连接保护设置。`RequireSecureProxyBind` 未显式配置时默认为 1，即代理对象的简单绑定必须通过受保护的连接完成。有关这两个设置的定义和默认值，参见 [MS-ADTS：LDAP 可配置设置](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/41cbdb2c-eab1-45b0-8236-ae777b1c5406)。
 
 ![AD LDS：三种身份来源](./image/diagrams/ad-lds-bind-identities.svg)
 
 *补充示意图：区分自身目录账户、Windows 安全主体和 Bind Proxy。凭据验证与目录对象授权属于不同阶段；实际绑定机制依配置而定。*
 
-#### 配置分区中的用户
+#### 在配置分区中创建用户
 
-活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)允许您在配置分区( Configuration Partition )中创建`user`和`userProxy`对象。随后，可以将这些用户添加到任何分区中的任何组。因此，您可以将用户添加到配置分区的 Administrators 组，该组嵌套在所有应用程序分区( Application Partition )的 Administrators 组中。这一更改使得 AD LDS 用户能够管理 AD LDS 实例，而无需再要求使用 Windows 用户。要启用此新功能，请在前面描述的 CN=`Directory Service`对象的`msDS-Other-Settings`属性中设置`ADAMAllowADAMSecurityPrincipalsInConfigPartition=1`。
+AD LDS 允许在配置分区中创建 `user` 和 `userProxy` 对象。创建后，这些安全主体可以按配置加入其他命名上下文中的组。例如，可以将配置分区中的用户加入配置分区的 Administrators 组，再利用该组与各应用程序分区 Administrators 组之间的嵌套关系，使该用户能够管理相应的 AD LDS 实例，而不必使用 Windows 用户账户。
+
+要启用此功能，需要在配置分区的 `CN=Directory Service` 对象的 `msDS-Other-Settings` 属性中设置：
+
+`ADAMAllowADAMSecurityPrincipalsInConfigPartition=1`。
 
 #### 新增和更新的工具
 
-早期版本的 AD LDS 面临的最大初始抱怨（也是部署障碍）之一是缺少工具。Microsoft 通过创建*ADSchemaAnalyzer*和*ADAMSync*等新工具，以及更新 AD Sites and Services 和 LDP 等现有 AD 工具以便与 AD LDS 协同工作，帮助解决了这一问题。我们稍后将介绍一些可用的工具。
+AD LDS 早期版本的管理工具相对有限。后来，Microsoft 增加了 ADSchemaAnalyzer、ADAMSync 等工具，并更新了 Active Directory 站点和服务、LDP 等管理工具，使其能够与 AD LDS 配合使用。后文将介绍这些工具的用途。
 
-### 20.4. AD LDS 安装
+### 20.4 AD LDS 安装
 
-AD LDS 安装分为两个主要部分：安装基础组件和安装新实例。基础组件安装每台服务器只需执行一次，而每当您要安装新实例或现有实例的副本时，都需要执行新实例安装。
+部署 AD LDS 分为两个阶段：先安装 AD LDS 服务器角色，再创建目录实例。安装服务器角色会添加所需的系统组件；管理工具可随角色一并安装。安装角色与创建目录实例是两个独立操作。创建实例时，才需要指定数据库位置、监听端口、服务账户、初始管理员和应用程序分区。
 
+#### 安装 AD LDS 服务器角色
 
+在现代 Windows Server 中，可以使用服务器管理器安装 AD LDS 角色，也可以在提升权限的 PowerShell 会话中执行：
 
-#### 安装服务器角色
+~~~powershell
+PS C:\> Install-WindowsFeature -Name ADLDS -IncludeManagementTools
+~~~
 
-基础安装非常简单，只需启动服务器管理器( Server Manager )并添加活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS )角色即可。安装完成后，您可以使用 AD LDS 安装向导在服务器上配置一个或多个实例。
+安装完成后，可以检查角色状态：
 
-#### 安装新的 AD LDS 实例
+~~~powershell
+PS C:\> Get-WindowsFeature -Name ADLDS
+~~~
 
-完成服务器角色安装后,您可能需要安装新的活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)实例。此过程也相当简单,尽管不如服务器角色安装那么简单。安装新实例时,您需要准备好表 20-1中列出的问题的答案。
+#### 创建独立实例
 
+从服务器管理器的工具菜单启动 AD LDS Setup Wizard，创建一个新实例。创建实例前，先确定以下配置：
 
+| 配置项 | 需要理解的内容 |
+| --- | --- |
+| 实例名称 | 用于区分同一服务器上的多个 AD LDS 实例，也会用于对应的 Windows 服务名称 |
+| LDAP / LDAPS 端口 | 每个实例都需要可用的监听端口。LDAP 和 LDAPS 的标准端口分别为 389 和 636；实例实际使用的端口由安装配置决定，应避免与现有服务冲突 |
+| 数据库和日志路径 | 数据库文件与事务日志可以放在不同卷上。生产环境应根据磁盘性能、容量和恢复要求规划位置 |
+| 服务账户 | 默认使用 Network Service。根据复制身份验证、远程资源访问和服务身份隔离要求选择适当的 Windows 服务账户 |
+| 初始管理员 | 指定哪些 Windows 用户或组可以管理该 AD LDS 实例。服务器本地 Administrators 组并不会自动获得实例内部的目录管理权限 |
+| 架构 LDIF | 仅导入应用实际需要的对象类和属性定义，例如 user、userProxy 或 inetOrgPerson；不要为了方便而无条件导入所有扩展 |
+| 应用程序分区 | 可以在实例创建时建立初始应用程序分区，也可以在之后根据应用的数据模型添加 |
 
-表 20-1. 新实例安装问题
+实例的 LDAP 端口和 LDAPS 端口是客户端连接的入口。配置 LDAPS 端口后，还需为实例配置符合要求的服务器证书，并验证客户端对证书链及服务器名称的校验。应用程序必须使用正确的服务器名称和端口；不能假设 AD LDS 会像 AD DS 一样通过域控制器定位自动选择服务器。
 
-| 问题                                                         | 说明                                                         | 示例                                                  |
-| ------------------------------------------------------------ | ------------------------------------------------------------ | ----------------------------------------------------- |
-| 唯一实例还是副本?(图 20-2) | 是要使用现有实例复制配置和架构,还是要创建一个全新的实例? | 唯一实例                                              |
-| 实例名称?(图 20-3) | 该值会追加到字符串"ADAM_"之后,用于指定运行此实例的活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)服务名称,此名称会列在"添加/删除程序"对话框中。 | AddressBook                                           |
-| LDAP 端口号?(图 20-4) | 用于侦听标准 LDAP 请求的 TCP 端口。                          | 389                                                   |
-| SSL 端口号?(图 20-4) | 用于侦听基于 SSL 的安全 LDAP(LDAPS)请求的 TCP 端口。         | 636                                                   |
-| 是否创建应用程序目录分区?(图 20-5) | 选择是否希望由实例创建过程创建应用程序分区。首次设置 AD LDS 时建议采用此做法。 | 是                                                    |
-| 分区名称?(图 20-5) | 初始应用程序分区要使用的名称,仅当您决定在实例安装期间由 AD LDS 创建初始分区时才需要指定。 | `CN=addressbook`                                      |
-| 数据文件位置?(图 20-6) | 您希望将 AD LDS 数据文件放在什么位置?                        | *E:\AD LDS\AddressBook\data*                          |
-| 数据恢复文件?(图 20-6) | 您希望将 AD LDS 日志文件放在什么位置?                        | *E:\AD LDS\AddressBook\data*                          |
-| 服务帐户?(图 20-7) | 用于运行此 AD LDS 实例的服务帐户。除非服务器是 NT4 域的成员,或者处于工作组中且您需要副本,否则建议使用网络服务( Network Service )。 | 网络服务                                              |
-| 初始管理员?(图 20-8) | 最初应将此实例的管理权限分配给哪个组或用户?                  | 当前登录的用户                                        |
-| 是否导入 LDIF 文件?(图 20-9) | 指定是否要导入 `user`、`userProxy`、`inetOrgPerson` 以及授权管理器( Authorization Manager )的部分基本 Microsoft 架构定义。 | 导入                                                  |
-| 要导入的文件?(图 20-9) | 从显示的 LDIF 文件中选择要导入的文件。                       | *MS-InetOrgPerson.LDF**MS-User.LDF**MS-UserProxy.LDF* |
+#### 创建副本并加入配置集
 
-当你已就绪、能够回答表 20-1中的所有问题后,即可从控制面板或开始菜单的"管理工具"部分选择"活动目录轻型目录服务设置向导"( Active Directory Lightweight Directory Services Setup Wizard ,AD LDS Setup Wizard),启动实例安装(图 20-1)。
+如果要在多台服务器上部署同一目录的副本，创建新实例时可以选择加入现有配置集。向导会要求提供：
 
+- 配置集中一个可连接实例的服务器名称和 LDAP 端口；
+- 有权管理该配置集的凭据；
+- 当前副本需要承载的应用程序分区列表。
 
+新副本加入配置集后，会复制配置命名上下文和架构命名上下文。应用程序分区则按照创建副本时的选择和后续复制配置进行复制。因此，同一配置集中的实例可以承载不同的应用程序分区。
 
+部署副本后，应检查复制伙伴、分区副本范围、初始同步结果和后续复制状态，并通过 LDAP 查询验证应用所需的数据。
 
-![Launching the AD LDS Setup Wizard](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663564.webp)
+#### 规划数据库和服务身份
 
+每个 AD LDS 实例都有自己的数据库和事务日志。规划存储时，应考虑应用程序分区的数据规模、查询负载和写入频率，并将数据库与日志文件纳入备份计划。
 
-图 20-1. 启动 AD LDS 设置向导
+Network Service 在访问网络资源时通常使用宿主计算机的身份（域环境中为计算机账户）。若使用专用服务账户，应分别规划“作为服务登录”（Log on as a service，SeServiceLogonRight）登录权利、数据库及日志文件访问权限、远程资源访问权限和配置集复制所需的身份验证条件，遵循最小权限原则。
 
-> **注意**：你也可以运行 *%windir%\ADAM\ADAMinstall.exe* 来启动此向导。
+#### AD LDS 回收站与功能级别
 
-这将启动一个标准的 Windows 安装向导。第一个重要对话框（参见图 20-2）会询问你是要安装活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS )的唯一实例，还是要创建现有实例的副本。副本将在安装 AD LDS 副本一节中介绍；目前，请选择“唯一实例”（默认选项）。当你安装唯一实例时，你创建的实例不与任何其他 AD LDS 实例关联，并且具有全新的 AD LDS 架构和所有默认配置设置。你将无法将此实例配置为与当前存在的任何其他实例进行复制，不过你可以创建另一个新实例并将其安装为此实例的副本。
+AD LDS 回收站以配置集为单位启用，要求配置集功能级别至少为 Windows Server 2008 R2。启用前，应确认配置集功能级别和各副本的 Windows Server 版本满足要求，并检查应用程序对已删除对象及目录同步的处理方式。该功能启用后无法关闭，因此应先在测试配置集中验证，再决定是否在生产环境启用。
 
+Windows Server 2025 对新建 AD LDS 配置集提出了新的最低功能级别要求：新配置集至少使用 Windows Server 2016 功能级别；向现有配置集添加 Windows Server 2025 副本时，现有配置集也必须至少达到 Windows Server 2016 功能级别。AD LDS 使用配置集功能级别，而不是 AD DS 的域功能级别与林功能级别组合；上述最低要求针对 Windows Server 2025 部署，不应推广到历史版本。旧配置集在升级前，应先检查现有副本版本和配置集功能级别。
 
+参考：[Microsoft Learn：AD LDS overview and deployment](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-lds-overview)、[Windows Server 2025 中的新增功能](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/whats-new-active-directory-domain-services-insider-preview)。
 
+### 20.5 工具
 
-![Setup Options dialog](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663565.webp)
+管理 AD LDS 时，需要根据任务选择工具。服务器管理工具用于安装角色和创建实例；LDAP 工具用于查询、修改目录对象；架构工具用于比较或导入架构定义；复制和数据库工具则用于检查实例间的数据同步及数据库状态。
 
+| 工具 | 主要用途 | 适合处理的问题 |
+| --- | --- | --- |
+| AD LDS Setup Wizard | 创建独立实例或加入现有配置集 | 实例名称、端口、数据库路径、服务账户和初始管理员 |
+| ADSI Edit | 浏览和修改目录对象及属性 | 检查 DN、属性值、对象安全描述符和分区内容 |
+| LDP | 执行 LDAP Bind、Search、Modify 及控制操作 | 验证 LDAP 行为、检查 RootDSE、调试筛选器和安全描述符 |
+| LDIFDE | 以 LDIF 格式导入和导出目录对象 | 批量创建、修改、删除对象，导入架构扩展 |
+| Active Directory PowerShell 模块 | 通过 AD Web Services 查询和管理目录对象 | 自动化查询、对象属性检查和日常管理 |
+| AD Schema Analyzer | 比较两个 LDAP 目录的架构 | 识别架构差异并生成可审查的 LDIF 变更 |
+| dsdbutil / dsmgmt | 执行 AD LDS 数据库和实例维护任务 | 数据库维护、实例配置及命名上下文管理 |
+| repadmin | 检查目录复制拓扑、复制伙伴和复制状态 | 判断副本是否同步、定位复制错误 |
 
-图 20-2. 安装选项对话框
+#### 使用 Active Directory PowerShell 模块连接 AD LDS
 
-下一个对话框（参见图 20-3）允许你指定实例的名称。此名称会追加到字符串 `ADAM_` 之后，并用作运行该实例的服务的名称。该名称还会用于“添加/删除程序”对话框，以便你以后在需要时卸载此实例。服务器上安装的第一个实例的默认实例名称为 *Instance1*。如果你使用名称 *Instance1*，则下次默认实例名称将为 *Instance2*，依此类推。
+Active Directory PowerShell 模块支持 AD DS 和 AD LDS。对于 AD LDS，应通过 `-Server` 指定服务器名称及实例的 LDAP 端口。相关 cmdlet 依赖 Active Directory Web Services（ADWS），而不是直接向指定端口发送 LDAP 请求；服务器上的 ADWS 必须能够为目标实例提供服务。下面的示例读取实例的 RootDSE：
 
+~~~powershell
+PS C:\> Get-ADRootDSE -Server "adlds01.corp.example:50000"
+~~~
 
+RootDSE 可以显示该实例承载的命名上下文、支持的 LDAP 控制和其他目录服务能力。查询对象时，可以从 RootDSE 获取实际配置命名上下文的 DN，作为搜索基点：
 
+~~~powershell
+PS C:\> $server = 'adlds01.corp.example:50000'
+PS C:\> $root = Get-ADRootDSE -Server $server
+PS C:\> Get-ADObject -Server $server -SearchBase $root.configurationNamingContext -SearchScope OneLevel -Filter *
+~~~
 
-![Instance Name dialog](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663566.webp)
+连接 AD LDS 时，不能把 AD DS 域名、默认 LDAP 端口或默认命名上下文当成通用值。应先查询 RootDSE，再根据实际实例配置选择搜索基点。
 
+#### LDIFDE 与架构变更
 
-图 20-3. 实例名称对话框
+LDIFDE 可以导入或导出目录对象，也可以导入架构扩展。架构变更应以经过审查的 LDIF 文件为部署输入，先在开发或测试配置集中验证导入结果，再将同一版本的变更文件用于生产部署。不要直接在生产环境中导入未经检查的架构文件；尤其需要确认属性语法、对象类继承关系、必需属性和默认安全描述符。
 
-选择实例名称后，将显示一个对话框（参见图 20-4），允许你指定用于标准 LDAP 和 LDAPS 的端口。默认端口为 389 和 636；除非你确认应用程序足够灵活，允许指定其他端口，否则应继续使用这些端口。
+#### 复制与数据库工具
 
+排查 AD LDS 副本复制问题时，先确认复制拓扑、命名上下文的副本范围和复制伙伴状态。使用 `repadmin` 检查复制时，应以服务器名称和实例 LDAP 端口标识目标实例，而不是仅指定宿主服务器名称。
 
+`dsdbutil` 和 `dsmgmt` 分别提供数据库维护和目录服务管理功能，执行实例相关操作前应选定目标实例。它们不应作为日常 LDAP 对象管理工具使用；执行数据库维护前，必须确认实例状态、备份和维护窗口。AD LDS 的数据库维护与 AD DS 的数据库维护原理相近，但操作目标应明确指向对应 AD LDS 实例。
 
+#### 关于 ADAMSync 等旧工具
 
-![LDAP/LDAPS port selection](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663567.webp)
+ADAMSync 是早期提供的目录同步工具，用于将 AD DS 中的对象单向同步到 AD LDS。现有环境中仍可能使用它。ADAMSync 同步目录对象及选定属性，不复制 AD DS 用户的密码或密码哈希。应用若需要利用 AD DS 凭据进行身份验证，应单独设计身份验证机制。规划同步时，还应确定属性映射、删除传播和对象冲突处理方式。
 
+`ADAMInstall` 和 `ADAMUninstall` 是早期 ADAM 使用的安装工具名称。当前 Windows Server 环境应通过 AD LDS 服务器角色和实例配置向导完成安装。
 
-图 20-4. LDAP/LDAPS 端口选择
+### 20.6 AD LDS 架构
 
-默认情况下，活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)中创建的唯一分区是配置分区( Configuration Partition )和架构分区( Schema Partition )。实例安装允许你在“应用程序目录分区( Application Directory Partition )”对话框中创建一个初始应用程序目录分区（请参阅图 20-5）。此对话框的默认选项是“否，不创建应用程序目录分区。”如果你更改默认值，请在“分区名称”（Partition name）字段中输入要创建的分区的可分辨名称( Distinguished Name ,DN)。
+AD LDS 的基础架构包含与 AD DS 共用的一部分类和属性，以及 AD LDS 特有的架构定义。管理员可以像扩展 AD DS 架构一样，为 AD LDS 添加所需的类和属性定义。
 
-
-
-
-![Application Directory Partition dialog](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663568.webp)
-
-
-图 20-5. 应用程序目录分区对话框
-
-AD LDS 允许你选择数据库和日志文件的存放位置（请参阅图 20-6）。数据库文件位置在“数据文件”（Data files）字段中指定，其中包括 DIT 文件以及临时数据库 EDB 和 CHK 文件。事务日志文件位置在“数据恢复文件”（Data recovery files）字段中指定，其中包括保存数据库事务信息的日志文件。在高性能配置中，根据服务器的磁盘配置，通常建议将这两组文件分散到不同的物理驱动器上。至少，你可能需要将它们从默认位置移走，默认位置位于系统驱动器上的 *Program Files\Microsoft ADAM\<instancename>* 文件夹中。
-
-
-
-
-![File Locations dialog](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663569.webp)
-
-
-图 20-6. 文件位置对话框
-
-Microsoft 已将 AD LDS 设计为默认以 *Network Service* 帐户运行。这一点很好，通常应坚持使用此默认设置。但是，如果你不想以 *Network Service* 运行，可以选择将安全上下文更改为你选择的任何 Windows 用户（请参阅图 20-7）。只有在以下情况下才需要进行此更改：你运行在 Windows NT4 域中，运行在工作组模式下并希望拥有副本，或者需要为具有共享名称的一组负载均衡的 AD LDS 服务器提供访问权限。在这些情况下，AD LDS 将需要使用专用的 Windows 帐户。
-
-
-
-
-![Service Account Selection dialog](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663570.webp)
-
-
-图 20-7. 服务帐户选择对话框
-
-接下来遇到的对话框至关重要；你需要在此指定活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)实例的初始管理员（见图 20-8）。默认值为安装该实例的用户，但可考虑改用本地 Administrators 组，或者更好的做法是，创建一个专门用于管理此 AD LDS 实例的域组。
-
-![AD LDS Administrators dialog](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663571.webp)
-
-图 20-8. AD LDS 管理员对话框
-
-与大多数其他 Windows 应用程序截然不同，服务器上的 Administrators 组无法控制 AD LDS 的内部数据或配置，除非将该组专门添加到配置容器( Configuration container )的 Administrators 组（或者，如果你愿意，称为角色）。从安全角度看，这很好；但万一你因某种原因无法访问该组中的用户，一旦如此，你就失去了对该实例的控制。
-
-需要做出决定的最后一个对话框（见图 20-9）涉及 AD LDS 应导入哪些 LDIF 文件。默认不导入任何文件，这样只会提供 AD LDS 基础架构。但是，如果你希望通过这些 LDIF 文件添加功能，则应允许安装程序导入它们。如果稍后决定要合并其中任何架构更新，只需使用 *ldifde.exe* 导入即可。这些 LDIF 文件位于文件夹 *%windir%\ADAM* 中。
-
-表 20-2 说明了这些 LDIF 文件。
-
-表 20-2. AD LDS 实例安装 LDIF 文件
-
-| 文件名 | 包含内容 |
-| -------------------------------- | ------------------------------------------------------------ |
-| *MS-AdamSyncMetadata.LDF* | 使用活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)同步所需的元数据架构扩展。 |
-| *MS-ADLDS-DisplaySpecifiers.LDF* | 将 GUI 工具用于 AD LDS 所需的显示说明符( Display Specifier )架构和数据。 |
-| *MS-AZMan.LDF* | Microsoft 授权管理器( Microsoft Authorization Manager ,AZMan)所需的对象和属性。AZMan 是一种基于角色的访问控制框架。 |
-| *MS-InetOrgPerson.LDF* | `inetOrgPerson` 对象定义。 |
-| *MS-User.LDF* | Active Directory `user` 定义。可绑定对象类,受信者存在于 AD LDS 中。 |
-| *MS-UserProxy.LDF* | AD LDS `userProxy` 定义。可绑定对象类,受信者存在于 Windows 中(本地或域中)。 |
-| *MS-UserProxyFull.LDF* | 带 `user` 类附加属性的 AD LDS `userProxy` 定义。可绑定对象类,受信者存在于 Windows 中(本地或域中)。 |
-
-![AD LDS LDIF import dialog](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663572.webp)
-
-图 20-9. AD LDS LDIF 导入对话框
-
-完成 LDIF 文件对话框后,将显示一个“准备安装”对话框,其中列出您所做的选择。如果接受这些选择,请单击“下一步”;将创建 AD LDS 实例,并会看到一个对话框,提示您已成功完成 AD LDS 安装向导。单击“完成”以完成安装过程。
-
-#### 安装 AD LDS 副本
-
-安装活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS )副本( replica ),也称加入配置集( configuration set ),与创建全新的独立 AD LDS 实例非常相似。除了创建独立实例时需要回答的那些问题外,你还必须回答以下几个问题:要加入哪个配置集,以及要复制哪些内容。
-
-加入配置集意味着你选择与另一个 AD LDS 实例(或副本)共享配置分区( configuration partition )和架构分区( schema partition ),就像同一林( forest )中的域控制器( Domain Controller ,DC )一样。此外,你还可以选择将全部、部分、一个或零个应用程序分区( application partition )复制到配置集中全部、部分、一个或零个其他副本上。图 20-10展示了在服务器 *SERVER1*、*SERVER2* 和 *SERVER3* 之间共享的一个复杂配置集。
-
-
-
-
-![Complex configuration set](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663573.webp)
-
-
-图 20-10. 复杂配置集
-
-这看起来可能非常复杂,但实际配置起来却相当简单。你需要先规划好哪些分区应当放在哪里,然后逐个安装每个副本,并为复制配置好相应的应用程序分区。
-
-将副本安装到配置集时,需要额外回答的问题列于表 20-3中。
-
-
-
-表 20-3. 副本安装问题
-
-| 问题 | 说明 | 示例 |
-| ------------------------------------------------------------ | ------------------------------------------------------------ | -------------------- |
-| 源服务器?(图 20-12) | 配置集( Configuration Set )中任意服务器的完全限定域名( Fully Qualified Domain Name ,FQDN),用于从该服务器复制初始配置。 | *k8devlds01* |
-| 源服务器 LDAP 端口?(图 20-12) | 要加入的实例的 LDAP 端口。 | 389 |
-| 配置集管理凭据?(图 20-13) | 在配置集中具有管理权限的用户的凭据。 | MYCORP\administrator |
-| 要复制的应用程序分区?(图 20-14) | 要将哪些应用程序分区( Application Partition )(如果有的话)复制到此特定副本。 | `cn=addressbook` |
-
-准备好表 20-1和表 20-3中各问题的答案后,即可像创建新实例时那样启动实例创建过程。进入设置选项对话框时,选择“现有实例的副本”(参见图 20-11)。
-
-
-
-
-![Setup Options dialog](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663574.webp)
-
-
-图 20-11. 设置选项( Setup Options )对话框
-
-向导将继续沿用安装唯一实例时的流程,依次显示图 20-3 和图 20-4 中的对话框。此后,向导将开始显示一些新的对话框。第一个新对话框用于指定要加入的配置集中某个 AD LDS 实例的连接信息(见图 20-12)。你需要同时指定该服务器的完全限定域名( Fully Qualified Domain Name ,FQDN)以及该实例侦听 LDAP 连接所使用的端口。
-
-
-
-
-![Configuration set instance information](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663575.webp)
-
-
-图 20-12. 配置集实例信息
-
-指定配置集实例的连接信息之后,还需要为该配置集指定管理凭据(见图 20-13)。这显然是为了确保你确实有权将新的 AD LDS 实例添加到该配置集中。如果任何人都能随意添加新实例,安全性就无从谈起了。
-
-
-
-
-![Credentials for the configuration set join](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663576.webp)
-
-
-图 20-13. 用于加入配置集的凭据
-
-最后显示的新对话框如图 20-14 所示,你可以在其中选择希望由该特定副本( Replica )来保留哪些应用程序分区( Application Partition )的副本(如果有的话)。回顾图 20-11 可以看到,你可以选择配置集中存在的任意数量的应用程序分区。在非常简单的配置集中,可能只有一个应用程序分区,且该分区由所有副本共享。而在非常复杂的配置集中,副本数量可以任意多,每个副本既可以复制、也可以不复制任意数量的分区。同样地,复杂配置集的配置过程相当简单;但监控和管理则另当别论了。
-
-
-
-
-![Application partitions to add to the replica](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663577.webp)
-
-
-图 20-14. 要添加到副本的应用程序分区
-
-此对话框之后,您将返回常规的唯一实例安装过程,下一个对话框是"文件位置"对话框,如图 20-6 所示。逐步完成向导其余的对话框,在向导末尾单击"完成"后,您就拥有了一个新的副本。
-
-AD LDS 还有一些我们尚未提及的额外安装选项。您可以执行无人值守安装,也可以从介质安装应用程序。使用 *ADAMinstall.exe* 从命令行启动安装过程时,可以指定这些选项。键入 **`ADAMinstall /?`** 或参阅 AD LDS 帮助文件以了解更多信息。
-
-> **注意**：配置完副本后，你常会注意到：该副本会立即与你在此前"加入配置集"( Joining a Configuration Set )对话框中指定的实例建立复制连接（图 20-12），但其他副本均未与新副本建立复制连接。这完全正常；新副本的信息传遍整个配置集、并构建出已纳入该新副本的相应复制拓扑，都需要一些时间。
-
-若要加快这一过程，可以使用 *repadmin.exe* 命令行工具来生成这些连接。具体而言，要使用 */AddRepsTo* 开关。键入 *repadmin /experthelp* 即可获得该开关的帮助信息。*repadmin* 是判断复制状况是否健康、并修复所遇问题的最实用工具之一。这一点对活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS )和活动目录( Active Directory ,AD )同样适用。
-
-#### 启用回收站
-
-第 18 章介绍过的活动目录回收站( Active Directory Recycle Bin )，可在运行于 Windows Server 2008 R2 或更高版本 AD LDS 服务器上的 AD LDS 配置集中使用。启用回收站需要执行若干手动步骤。
-
-如果你的 AD LDS 配置集最初是在 Windows Server 2008 R2 之前创建的，则必须先升级配置集架构并提升配置集的功能级别。首先，使用以下命令升级架构：
-
-
-
-
-```
-C:\Windows\ADAM> ldifde.exe -i -f MS-ADAM-Upgrade-2.ldf -s server:port -$ ad
-amschema.cat
-```
-
-
-接下来，使用 Windows PowerShell 提升配置集的功能级别：
-
-
-
-
-```
-Set-ADObject -Identity `
-'CN=Partitions,CN=Configuration,CN=<configuration set guid>' `
--Replace @{'msds-Behavior-Version'=4} -Server server:port
-```
-
-
-
-
-> **注意**：只有当所有 AD LDS 服务器都运行 Windows Server 2008 R2 或更高版本后，才能提升配置集的功能级别。
-
-最后，即可为配置集启用活动目录回收站：
-
-
-
-
-```
-Enable-ADOptionalFeature 'Recycle Bin Feature' -Scope ForestOrConfigurationSet 
--Server server:port -Target 'CN=Configuration,CN=<configuration set guid>'
-```
-
-
-
-
-> **警告**：回收站一经启用便无法禁用。启用回收站还会导致无法回退配置集的功能级别。请务必先测试那些利用 DirSync 控制和/或搜索已删除对象的应用程序。
-
-### 20.5. 工具
-
-AD LDS 引入了一些新工具和其他更新工具，大多数 Active Directory 管理员应该对这些工具都很熟悉。仅为了获得这些工具，就值得部署 AD LDS。表 20-4 列出了 AD LDS 附带的所有工具。前四个工具位于 *%windir%\ADAM* 目录中。
-
-表 20-4. AD LDS 工具
-
-| 文件名 | 描述 |
-| ------ | ---- |
-| *ADAMinstall.exe* | AD LDS 实例安装程序。 |
-| *ADAMsync.exe* | 将数据从 Active Directory 同步到 AD LDS。 |
-| *ADAMuninstall.exe* | AD LDS 实例移除程序。 |
-| *ADSchemaAnalyzer.exe* | 架构比较工具，用于协助进行架构差异分析和同步。可与 AD 和 AD LDS 配合使用。 |
-| *dsdbutil.exe* | AD LDS 实例数据库管理工具。 |
-| *dsmgmt.exe* | AD LDS 实例配置管理工具。 |
-
-#### ADAM Install
-
-ADAM Install 是通过选择“Active Directory 轻型目录服务安装向导”菜单启动的图形界面工具。您可以选择直接启动该应用程序以启用高级安装对话框，从而允许您从文件安装应用程序分区。如果您希望自动化 AD LDS 实例安装，还可以指定无人参与安装应答文件。
-
-#### ADAM Sync
-
-这是一个命令行工具，提供基本的同步功能，用于从 AD 填充 AD LDS 信息。它面向的是仅需要单向数据馈送、且不需要 Identity Integration Feature Pack（IIFP）或 Microsoft Forefront Identity Manager（FIM）额外开销的管理员，后两者均支持双向同步。
-
-#### ADAM Uninstall
-
-此工具允许您在命令行中从服务器移除 AD LDS 实例。
-
-#### AD 架构分析器
-
-这是一款极为实用的图形界面工具，能够分析两个 LDAP 目录架构(无论来自实时环境还是 LDIF 文件)，并以图形化方式展示它们之间的差异，即所谓的“增量”。该工具还能生成一个包含两个架构间所有差异的 LDIF 文件，便于您导入此 LDIF 文件以同步两者。当遇到供应商未提供显示更改的 LDIF 文件以便于审查的应用程序时，AD 架构分析器尤为有用。此外，您还可以利用 AD 架构分析器将开发环境中的架构更改导出至 LDIF 文件，为在生产环境中实施这些更改做好准备。
-
-#### AD 架构 MMC 管理单元
-
-您可以利用 Active Directory 架构 MMC 管理单元，以与管理 AD 架构相同的方式管理 AD LDS 配置集的架构。要连接到 AD LDS 配置集，请按照以下步骤操作：
-
-1. 启动 AD 架构 MMC 管理单元。
-
-   > **注意**：AD 架构 MMC 管理单元默认已安装但未注册。首次在服务器上使用前，需从提升权限的命令提示符中运行 `regsvr32 schmmgmt.dll`。注册 DLL 后，可通过开始→运行→输入 `mmc`，然后选择文件→添加/删除管理单元，并添加 Active Directory 架构来创建包含该管理单元的 MMC 控制台。
-
-2. 在左侧根节点 Active Directory 架构上右键单击，选择“更改 Active Directory 域控制器”。
-
-3. 选择“此域控制器或 AD LDS 实例”。
-
-4. 双击“<在此处输入目录服务器名称[:端口]>”，并输入您的 AD LDS 服务器的 FQDN 及端口号。
-
-#### ADSI Edit
-
-可以使用 ADSI Edit 连接到 AD LDS 实例，与连接 AD 域非常类似。要连接到 AD LDS 实例，请右键单击左侧的 ADSI Edit 节点，然后单击“连接到”。指定要连接的分区的 DN 以及承载该分区的服务器（和端口），如图 20-15 所示。您还可以选择使用“高级”按钮指定用于连接的显式凭据。
-
-
-
-
-![Connecting ADSI Edit to an AD LDS instance](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663578.webp)
-
-
-图 20-15. 将 ADSI Edit 连接到 AD LDS 实例
-
-ADSI Edit 包含一个特殊的组成员身份编辑器，在处理 AD LDS 时非常有用，因为它可以解析 SID 以将域用户添加到组中，还允许您在 AD LDS 组中嵌套 AD LDS 安全主体。图 20-16 显示了 ADSI Edit 组成员身份编辑器。
-
-
-
-
-![ADSI Edit group membership editor](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663579.webp)
-
-
-图 20-16. ADSI Edit 组成员身份编辑器
-
-
-
-#### dsdbutil
-
-*dsdbutil* 命令行工具具有 Active Directory *NTDSUTIL* 工具的一部分功能，仅用于管理 AD LDS。AD LDS 服务器可以使用 *ntdsutil* 进行管理，但 *dsdbutil* 是专门为 AD LDS 配置的，不能用于 Active Directory。您可以使用此工具执行所有底层数据库管理任务，例如权威还原、压缩文件、完整性检查等。
-
-
-
-#### dsmgmt
-
-与 *dsdbutil* 一样，*dsmgmt* 命令行工具具有 Active Directory *NTDSUTIL* 工具的一部分功能，并且专门配置用于 AD LDS 服务器。您可以使用此工具控制各种 AD LDS 配置设置、对已退役的 AD LDS 实例进行元数据清理，以及创建和删除命名上下文。
-
-
-
-#### ldifde
-
-*ldifde* 是一个命令行工具，用于以 LDIF 格式导入或导出 Active Directory 对象。与 *csvde* 不同，*ldifde* 可用于更新以及创建和删除 AD LDS 或 Active Directory 中的对象。LDIF 是用于所有基于 LDAP 的目录的标准格式，通常也是您从需要架构修改的应用程序接收架构更新信息时所采用的格式。对于 AD 和 AD LDS 管理员及开发人员来说，熟悉 LDIF 格式总体以及 *ldifde* 工具本身非常重要。
-
-#### LDP
-
-LDP 是一款图形用户界面( Graphical User Interface ,GUI)工具,用于浏览、搜索或更新活动目录( Active Directory ,AD)或活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)。你可以按树形层次结构查看目录,也可以构造标准轻量目录访问协议( Lightweight Directory Access Protocol ,LDAP)查询。LDP 几乎支持登录任意 LDAP 客户端或服务器控制项,还可用于查找已删除对象或其他需要特殊查询的项。如果你打算在 AD LDS 中管理安全描述符(访问控制列表, Access Control List ,ACL),那就需要熟悉 LDP。
-
-
-
-#### repadmin
-
-*repadmin* 命令行工具的基本功能是显示和管理一组目录服务器的复制拓扑。但 *repadmin* 用得越多,你会发现它能做的事也越多:从显示对象元数据到更新服务主体名称( Service Principal Name ,SPN),再到显示信任关系、转换时间戳等等。当你通过运行 *repadmin /?* 所显示的开关弄清了它的全部功能后,就可以进一步研究运行 *repadmin /experthelp* 时显示的额外开关了。
-
-### 20.6. AD LDS 架构
-
-前面已经介绍过，AD LDS 的初始架构只包含完整 Active Directory 架构中的一小部分内容。不过，AD LDS 支持与 Active Directory 类似的架构扩展机制，因此可以根据需要扩充类和属性的定义，使其接近所需的 AD 架构。这也使 AD LDS 成为测试 Active Directory 架构变更的理想环境。由于架构扩展的工作方式相似，而且可以快速删除并重新创建 AD LDS 实例，管理员便能反复测试新的定义，直到它们满足实际需求。还可以在一台计算机上同时运行多个实例，让它们使用不同版本的架构，以便直接比较测试结果。有关 AD 和 AD LDS 架构的更多内容，请参阅第 5 章和第 17 章。
+AD LDS 也适合用于测试架构扩展。可以在测试实例中反复创建、修改和验证架构定义；如果需要比较不同版本的架构，还可以在同一台服务器上运行多个属于不同配置集、使用不同架构的实例。同一配置集中的实例共享架构命名上下文，架构变更通过目录复制传播。有关架构对象和扩展方法的基础知识，请参阅第 5 章和第 17 章。
 
 #### 默认安全描述符
 
-与 Active Directory 的默认架构不同，AD LDS 基础架构中的 `classSchema` 对象不会在 `defaultSecurityDescriptor` 属性中预先定义访问控制项（Access Control Entry，ACE）。因此，除非创建目录对象时显式提供了包含 ACE 的安全描述符，否则新对象不会具有来自类默认安全描述符的显式 ACE。这样，默认访问控制主要依赖继承的 ACE。如第 16 章介绍 Active Directory 安全机制时所述，采用这种方式可以简化权限委派的设计与管理。虽然 AD LDS 不要求新增类必须遵循这一模型，但作者强烈建议沿用这种方式，除非存在充分理由需要采用其他设计。
+AD DS 的许多对象类会在 `defaultSecurityDescriptor` 属性中定义默认 ACE。AD LDS 基础架构通常不为对象类预设这类默认 ACE；导入的架构扩展或自定义类则可能定义 `defaultSecurityDescriptor`。因此，创建对象时，如果没有另外提供安全描述符，对象通常不会从类定义中获得显式 ACE，其初始 DACL 主要由父容器中适用于该对象的可继承 ACE 构成。对象的所有者、DACL 和 SACL 仍应按照安全描述符的构造规则分别确定。
+
+为自定义类设计架构时，也可以采用这种方式，让对象权限通过继承统一管理。只有在应用确实需要对象级默认权限时，才应在类的默认安全描述符中定义相应 ACE。
 
 #### 可绑定对象与可绑定代理对象
 
-如前所述，可以为导入 AD LDS 的对象类定义相应的绑定功能。支持绑定的对象分为两类：可绑定对象和可绑定代理对象。*可绑定对象（Bindable Object）*由 AD LDS 直接进行身份验证，其凭据数据存储在 AD LDS 数据库中，例如 `user` 对象。*可绑定代理对象（Bindable Proxy Object）*则由 Windows 实际验证身份，AD LDS 仅负责代理身份验证请求，`userProxy` 对象就是一个例子。
+AD LDS 支持两种可用于 LDAP Bind 的目录对象：
 
-若要实例化给定 `objectClass` 的可绑定对象或可绑定代理对象,必须将 `msDS-BindableObject` 或 `msDS-BindProxy` 类静态关联为给定 `objectClass` 的辅助类。如果同时将这两个类关联到给定 `objectClass`,则 `msDS-BindableObject` 优先。
+- **可绑定对象（Bindable Object）**：由 AD LDS 直接验证身份，凭据保存在 AD LDS 数据库中。导入相应架构后创建的 `user` 对象就是一种示例。
+- **可绑定代理对象（Bindable Proxy Object）**：AD LDS 通过代理对象的 `objectSid` 关联 Windows 安全主体，并在代理绑定时由 Windows 验证该主体的凭据。AD LDS 中的 `userProxy` 对象用于表示该主体，而不是保存其 Windows 密码。
 
+要让某个对象类支持其中一种绑定方式，必须在定义该类时，将 `msDS-BindableObject` 或 `msDS-BindProxy` 静态辅助类加入该类的定义。如果两种辅助类同时关联到同一个对象类，`msDS-BindableObject` 优先。
 
+> **注意**：这两种辅助类必须在创建 `classSchema` 对象时指定，不能在类定义创建后再追加。原因是这些辅助类要求类定义包含创建时就必须确定的属性。
 
-> **注意**：不能在已有的 `classSchema` 对象上事后添加上述辅助类；必须在最初定义对象类时指定。这一限制是因为不能向已有的类定义添加此处所需的必需属性。
+### 20.7 使用 AD LDS
 
-### 20.7. 使用 AD LDS
+完成实例安装和架构准备后，就可以创建应用程序分区，并在其中建立应用程序需要的目录对象。本节通过一组 LDIF 示例演示这些基本操作，包括创建分区、容器、用户、用户代理和组。
 
-现在您已经了解了什么是活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)以及如何安装它，您可能正面对一个空的 AD LDS，琢磨着：“接下来做什么？”本节将引导您完成一些常见且简单的任务，包括创建应用程序分区( Application Partition )并向其中填充一些数据。这些示例假设您已使用 *MS-User.LDF* 和 *MS-UserProxy.LDF* 文件安装了 AD LDS 实例。所有示例都将使用 LDAP 数据交换格式( LDAP Data Interchange Format ,LDIF) 文件和 *ldifde.exe* 进行更新，因为此工具适用于每个服务器，且无需脚本知识。如果您熟悉脚本编写或其他 LDAP 应用程序，也可以使用它们。
-
-
+以下示例假设 AD LDS 实例已经导入 `MS-User.LDF` 和 `MS-UserProxy.LDF`，并使用 `ldifde.exe` 执行目录修改。LDIF 文件便于记录和审查目录变更；重复导入前应检查对象是否已经存在；熟悉脚本或其他 LDAP 客户端的读者，也可以使用相应工具完成相同操作。
 
 > **注意**：如果您更喜欢使用命令行工具而不是基于 GUI 的工具，请将您的 Web 浏览器指向 [http://www.joeware.net](http://www.joeware.net/) 并下载 *admod* 和 *adfind* 免费实用程序。这些命令行工具专门针对 Active Directory 和 AD LDS 进行了优化，并具有若干内置功能，可利用通过活动目录服务接口( Active Directory Service Interfaces ,ADSI) 无法获得的特殊功能。
 
 #### 创建应用程序分区
 
-通常，使用 AD LDS 并向其中添加数据的首要步骤是创建一个应用程序分区来存储这些数据。如果在实例安装期间已经创建了应用程序分区，那么除非您希望在同一实例中创建额外的应用程序分区，否则无需担心此步骤。
+应用程序分区用于存放应用程序的数据。若实例安装时已经创建了所需分区，就可以直接使用；否则，需要先创建分区，再向其中添加对象。
 
-AD LDS 允许您使用任何容器类作为应用程序分区的根。如果您希望应用程序分区的根为 `container`、`domainDNS`、`organizationalUnit`、`c`、`o`，甚至 `user`，都可以轻松设置。创建应用程序分区只需指定三项数据：可分辨名称( Distinguished Name ,DN)、`objectClass` 和 `instanceType`。`instanceType` 属性的值必须始终为 `5`，因此您只需确定两个属性：DN 和 `objectClass`。
+创建 AD LDS 应用程序分区时，需要指定分区根对象的可分辨名称（Distinguished Name，DN）、`objectClass` 和 `instanceType`。其中 `instanceType` 的值为 `5`（命名上下文根标志 `0x1` 与可写标志 `0x4` 的组合）；DN 决定分区根对象在目录树中的位置，`objectClass` 则指定根对象所属的类。例如，使用 `organizationalUnit` 类时，DN 通常以 `OU=` 开头；使用 `container` 类时，则以 `CN=` 开头。
 
-可分辨名称是分区根的完全限定名称。这是您访问应用程序分区时将使用的值。`objectClass` 是您希望根对象所属的类型，该选择将影响根的 DN。例如，如果您选择 `organizationalUnit`，则 DN 将以 `OU=` 开头。
-
-以下示例将创建多个具有不同对象类的应用程序分区。如果您只想创建一个分区，请仅复制您希望使用的应用程序分区类型。
+AD LDS 允许使用符合要求的容器类作为应用程序分区根对象。下面的 LDIF 示例展示了几种不同类型的分区根对象。每个条目都会创建一个分区；如果只需要其中一种类型，只需保留对应的条目。
 
 创建一个名为 *create_app_parts.ldf* 的 LDIF 文件，内容如下：
 
-
-
-
 ```
 # Container-type application partition
+
 dn: cn=AddressBook
 changetype: add
 objectClass: container
 instanceType: 5
 
 # Organizational Unit-type application partition
+
 dn: ou=products
 changetype: add
 objectClass: organizationalUnit
 instanceType: 5
 
 # Domain DNS-type application partition
+
 dn: dc=mycorp,dc=com
 changetype: add
 objectClass: domainDNS
 instanceType: 5
 
 # Organization (X.500)-type application partition
+
 dn: o=mycorp,c=us
 changetype: add
 objectClass: organization
 instanceType: 5
 ```
 
+`ldifde` 的 `-s` 参数只指定服务器名，端口必须通过 `-t` 指定。普通 LDAP 通常使用 389，LDAPS 通常使用 636；命令中应分别写为 `-s <server> -t <ldap_port>` 和 `-s <server> -t <ldaps_port>`，不能把端口拼接到 `-s` 的服务器名中。
 
 创建 LDIF 文件后，运行以下命令：
 
-
-
-
 ```
-> ldifde -i -f create_app_parts.ldf -s <server>:<ldap_port>
+> ldifde -i -f create_app_parts.ldf -s <server> -t <ldap_port>
 ```
-
-
-
 
 > **注意**：您也可以使用 *ntdsutil.exe* 创建应用程序分区。
 
-
-
 #### 创建容器
 
-在 AD LDS 中创建容器与在 Active Directory 中创建容器完全相同。以下示例将在 *AddressBook* 应用程序分区根下创建多个容器。
+在 AD LDS 中，可以通过 LDAP Add 操作创建容器，操作方式与 AD DS 类似。以下示例将在 *AddressBook* 应用程序分区根下创建多个容器。
 
 创建一个名为 *create_containers.ldf* 的 LDIF 文件，内容如下：
 
-
-
-
 ```
 # Users container
+
 dn: cn=users,cn=AddressBook
 changetype: add
 objectClass: container
 
 # User Proxies container
+
 dn: cn=userproxies,cn=AddressBook
 changetype: add
 objectClass: container
 
 # Groups container
+
 dn: cn=groups,cn=AddressBook
 changetype: add
 objectClass: container
 ```
 
-
 创建 LDIF 文件后，运行以下命令：
 
-
-
-
 ```
-> ldifde -i -f create_containers.ldf -s <server>:<ldap_port>
+> ldifde -i -f create_containers.ldf -s <server> -t <ldap_port>
 ```
 
 #### 创建用户
 
-在活动目录轻型目录服务(Active Directory Lightweight Directory Services,AD LDS)中创建用户与在 Active Directory 中创建用户类似。一个较为明显的差异是 AD LDS 用户没有 `sAMAccountName` 属性。尽管可以定义该属性并将其链接到 `user` 类，但它不会具有与 Active Directory 中相同的特殊属性，例如强制唯一性。
+在 AD LDS 中创建用户与在 AD DS 中创建用户类似。一个较为明显的差异是 AD LDS 用户没有 `sAMAccountName` 属性。尽管可以定义该属性并将其链接到 `user` 类，但它不会具有与 Active Directory 中相同的特殊属性，例如强制唯一性。
 
 以下示例将在之前创建的 Users 容器下创建若干用户。
 
 创建一个名为 *create_users.ldf* 的 LDIF 文件，内容如下：
 
-
-
-
 ```
+
 dn: cn=g.washington,cn=users,cn=AddressBook
 changetype: add
 objectClass: user
@@ -837,49 +556,69 @@ telephoneNumber: 202.555.3454
 userPassword: SecureInitialPassword1!
 ```
 
+示例密码仅用于演示。实际部署应为各账户设置独立密码，并保护包含明文密码的 LDIF 文件。设置密码后，还应检查账户启用状态及密码策略是否满足应用要求。
 
 创建 LDIF 文件后，运行以下命令：
 
-
-
-
 ```
-> ldifde -i -f create_users.ldf -s <server>:<ldaps_port>
+> ldifde -i -f create_users.ldf -s <server> -t <ldaps_port>
 ```
-
-
-
 
 > **警告**：默认情况下，使用 *ldifde.exe* 在 Active Directory 中创建已启用的用户需要 128 位 SSL 连接，并且需要对引号内 Unicode 版本的密码进行 Base64 编码。有关详细信息，请参阅 http://support.microsoft.com/kb/263991。
 
 对于 AD LDS，Microsoft 启用了 `userPassword` 属性，使其可作为 `unicodePwd` 的写入别名，并移除了 `unicodePwd` 所需的特殊格式要求。这样一来，您的 LDIF 文件便可以指定明文密码；不过，除非您已通过 *dsmgmt* 放宽了密码操作对安全连接的要求，否则仍然存在 SSL 要求。
 
-
-
 > **注意**：Windows Server 2003 及更高版本的域控制器( Domain Controller ,DC)也能够使用 `userPassword` 属性代替 `unicodePwd`；但您必须通过 `dsheuristics` [属性](http://bit.ly/13ydHe0)启用该功能。
 
-在 AD LDS 和 AD 中，`userPassword` 属性只能用于设置操作；如果您需要更改密码，则必须使用 `unicodePwd`，如 http://support.microsoft.com/kb/263991 所述。
+AD LDS 与 AD DS 对 `userPassword` 的处理规则不同。在 AD LDS 中，`userPassword` 可以用于初次设置密码、管理员重置密码和用户更改密码；目录服务会将其写入底层密码数据。更改密码时，LDAP Modify 请求先删除旧值，再添加新值；管理员重置密码时，使用单个 `replace` 操作。`userPassword` 的值使用 UTF-8 字符串，不需要 `unicodePwd` 所要求的引号和 BER 编码，但仍须通过符合要求的 SSL/TLS 或 SASL 加密连接。
 
-使用 ADSI 脚本、*ldp.exe* 或命令行工具(例如前面提到的免费工具 *admod.exe*)处理密码要方便得多。
+用户更改密码的 LDIF 示例：
+
+~~~ldif
+
+dn: cn=g.washington,cn=users,cn=AddressBook
+changetype: modify
+delete: userPassword
+userPassword: OldPassword1!
+-
+add: userPassword
+userPassword: NewPassword1!
+-
+~~~
+
+管理员重置密码的 LDIF 示例：
+
+~~~ldif
+
+dn: cn=g.washington,cn=users,cn=AddressBook
+changetype: modify
+replace: userPassword
+userPassword: NewPassword1!
+-
+~~~
+
+在 AD DS 中，`userPassword` 只有在域功能级别和 `dSHeuristics` 的 `fUserPwdSupport` 条件满足时才具有密码修改语义；否则它只是普通属性。AD DS 的常规 LDAP 密码修改仍使用 `unicodePwd`。参见 [MS-ADTS：userPassword](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f3adda9f-89e1-4340-a3f2-1f0a6249f1f8) 和 [Microsoft：Change Windows Active Directory and LDS user password through LDAP](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/change-windows-active-directory-user-password)。
+
+使用 ADSI 脚本、*ldp.exe* 或命令行工具（例如前面提到的 *admod.exe*）也可以执行这些密码操作。
 
 #### 创建用户代理
 
-`userProxy objectClass` 是 AD LDS 新增的对象类。这类对象与用户类似,都表示可进行身份验证的受托方( trustee );不同之处在于,它们只是对 Windows 用户的引用,而不是这些用户的直接表示。`userProxy` 对象通过自身的 `objectSID` 属性指向某个 Windows 用户;该属性只能在创建对象时设置。
+`userProxy` 是 AD LDS 提供的一种对象类，用于在目录中表示现有的 Windows 用户。它本身不保存该 Windows 用户的密码，而是通过 `objectSID` 属性关联对应的 Windows 安全主体。`objectSID` 必须在创建对象时指定，创建后不能再修改。
 
-默认情况下,当某人使用 `userProxy` 进行身份验证时,必须使用该 `userproxy` 对象的可分辨名称( Distinguished Name ,DN)或用户主体名称( User Principal Name ,UPN),通过 SSL 对 AD LDS 执行简单绑定( simple bind )。首先,AD LDS 接受 `userProxy` 的 DN/UPN 和密码,然后从该对象中检索 SID 并将其解析为 Windows 用户(必要时还包括域);最后,使用该用户的安全账户管理器( Security Accounts Manager ,SAM )名称(必要时还包括 NetBIOS 域名)和密码执行安全的 `LogonUser` API 调用,以对该用户进行身份验证。如果用户身份验证成功,系统将生成其安全令牌( security token ),并且他将获得授予下列任一安全主体( security principal )的目录访问权限:
+默认情况下，客户端使用 `userProxy` 对象的可分辨名称（Distinguished Name，DN）或用户主体名称（User Principal Name，UPN），通过 SSL 保护的 LDAP 简单绑定连接 AD LDS。AD LDS 根据 `userProxy` 对象中的 SID 找到对应的 Windows 用户，然后使用该用户的 SAM 账户名称（必要时还包括 NetBIOS 域名）和客户端提供的密码调用 `LogonUser` 完成身份验证。
 
-- `userProxy` 对象
-- 该 Windows 用户所属的任何组
-- 该 `userProxy` 所属的任何组
+身份验证成功后，Windows 会为该用户建立安全令牌。该用户在 AD LDS 中能够获得的访问权限，来自以下安全主体所拥有的权限：
+
+- `userProxy` 对象本身；
+- 对应的 Windows 用户所属的组；
+- 该 `userProxy` 对象所属的组。
 
 下面的示例将在前面创建的 userProxies 容器下创建一个 UserProxy 对象。
 
 创建一个名为 *create_userproxies.ldf* 的 LDIF 文件,内容如下:
 
-
-
-
 ```
+
 dn: cn=joeproxy,cn=userproxies,cn=AddressBook
 changetype: add
 objectClass: userProxy
@@ -887,37 +626,28 @@ objectSID: S-1-5-21-2571958876-650952397-806722693-1108
 userPrincipalName: joeproxy
 ```
 
-
 创建 LDIF 文件后,运行以下命令:
 
-
-
-
 ```
-> ldifde -i -f create_userproxies.ldf -s <server>:<ldap_port>
+> ldifde -i -f create_userproxies.ldf -s <server> -t <ldap_port>
 ```
 
-
-在本示例中,域用户的 `objectSID` 在 *joeproxy* 的 `objectSID` 属性中指定。每当使用 *joeproxy* 用户绑定到 AD LDS 时,它都会通过 `LogonUser` 将该身份验证代理到 Windows,并依据示例中具有该 `objectSID` 的用户来验证所提供的凭据。
+本例将域用户的 SID 写入 `joeproxy` 对象的 `objectSID` 属性。客户端使用 `joeproxy` 绑定 AD LDS 时，AD LDS 会根据该 SID 找到对应的 Windows 用户，并通过 `LogonUser` 验证客户端提供的凭据。
 
 ##### 特殊注意事项
 
-`userProxy` 对象可以使用任何能够通过该活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)实例所在服务器的信任通道进行身份验证的 Windows 用户。这包括本地计算机用户、域用户和受信任域用户。如果选择使用本地用户，需要牢记：只有该用户所在的计算机才能对该用户进行身份验证。对于复制的 AD LDS 实例而言，这有明显影响；配置集中只有一个实例能够对该用户进行身份验证。如果只希望允许访问单个副本，这可能正是你想要实现的目标，但总体而言，如果让不熟悉此特殊配置的人参与进来，这会令人困惑且难以排查故障。
+`userProxy` 可以关联能够通过 AD LDS 实例所在服务器的信任通道完成身份验证的 Windows 用户，包括本地账户、域账户和受信任域中的账户。使用本地账户时，身份验证只能由该账户所属的计算机完成。因此，在包含多个副本的配置集中，只有能够验证该本地账户的服务器可以完成相应绑定；其他副本无法使用该账户完成身份验证。
 
-`userProxy` 对象的另一个特殊注意事项与对象创建有关。如果某个 Windows 用户的 SID 已作为 `foreignSecurityPrincipal` 添加到 AD LDS 实例，则不允许创建具有相同 SID 的 `userProxy` 对象。目录修改会被拒绝，并返回“unwilling to perform”错误。
+创建 `userProxy` 时还需要注意 SID 是否已经被占用。如果某个 Windows 用户的 SID 已经作为 `foreignSecurityPrincipal` 对象添加到 AD LDS 实例，就不能再创建具有相同 `objectSID` 的 `userProxy` 对象。目录服务会拒绝该修改，并返回 `unwilling to perform` 错误。
 
 #### 重命名用户
 
-在任何包含用户信息的通讯簿或其他应用程序中，重命名操作都是一项常见任务。人们可能会结婚、离婚，或因其他原因更改姓名，并且通常希望这些更改能在包含其姓名的目录中得到反映。
-
-以下示例将重命名之前创建的几位用户。
+用户姓名发生变化时，目录中的显示名称、邮件地址和登录名称通常也需要同步更新。下面的示例通过 LDIF 修改前面创建的用户，并同时更改对象的相对可分辨名称（RDN）。
 
 创建一个名为 *rename_users.ldf* 的 LDIF 文件，内容如下：
 
-
-
-
 ```
+
 dn: cn=g.washington,cn=users,cn=AddressBook
 changetype: modify
 replace: userPrincipalName
@@ -929,10 +659,12 @@ mail: george.washington@cohovines.com
 replace: displayName
 displayName: George Washington
 -
+
 dn: cn=g.washington,cn=users,cn=AddressBook
 changetype: modrdn
-newrdn: george.washington
+newrdn: cn=george.washington
 deleteoldrdn: 1
+
 dn: cn=j.adams,cn=users,cn=AddressBook
 changetype: modify
 replace: userPrincipalName
@@ -944,101 +676,83 @@ mail: john.adams@cohovines.com
 replace: displayName
 displayName: John Adams
 -
+
 dn: cn=j.adams,cn=users,cn=AddressBook
 changetype: modrdn
-newrdn: john.adams
+newrdn: cn=john.adams
 deleteoldrdn: 1
 ```
 
-
 创建 LDIF 文件后，运行以下命令：
 
-
-
-
 ```
-> ldifde -i -f rename_users.ldf -s <server>:<ldap_port>
+> ldifde -i -f rename_users.ldf -s <server> -t <ldap_port>
 ```
 
-
-每次重命名包含两个 LDAP 操作。第一个操作是替换几个存放旧名称的属性：具体而言，即 `userPrincipalName`、`mail` 和 `displayName`。第二个操作是重命名对象的相对可分辨名称( Relative Distinguished Name ,RDN )。此更新将强制更改 `user` 对象的 `cn`、`name` 和 `distinguishedName` 属性。
-
-
+每个用户的重命名分为两个 LDAP 操作。第一个操作更新 `userPrincipalName`、`mail` 和 `displayName` 等属性；第二个操作使用 `modrdn` 修改对象的 RDN。RDN 改变后，`cn`、`name` 和 `distinguishedName` 等与对象名称相关的属性也会随之更新。
 
 #### 创建组
 
-在 AD LDS 中创建组与在 Active Directory 中创建组类似。与创建用户一样，您无需关注 `sAMAccountName` 属性，因此可以忽略该属性。
+在 AD LDS 中创建组的方式与创建其他目录对象类似。AD LDS 组不要求使用 AD DS 中常见的 `sAMAccountName` 属性，因此创建时只需指定对象的 DN 和 `objectClass`。如果创建请求没有指定 `groupType`，AD LDS 会自动将其设置为 `GROUP_TYPE_ACCOUNT_GROUP | GROUP_TYPE_SECURITY_ENABLED`（`0x80000002`，即 `-2147483646`），因此下面的示例省略该属性时，创建的仍是安全组。需要其他组类型时，应显式指定 `groupType`。参见 [MS-ADTS：Processing Specifics](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/4abb8593-61c9-4da2-83c4-72d19760508d)。
 
-以下示例将在之前创建的 Groups 容器中创建多个组。
+下面的示例在前面创建的 Groups 容器中建立四个组。将内容保存为 `create_groups.ldf`：
 
-创建一个名为 *create_groups.ldf* 的 LDIF 文件，内容如下：
+```ldif
 
-
-
-
-```
 dn: cn=group1,cn=groups,cn=AddressBook
 changetype: add
 objectClass: group
+
 dn: cn=group2,cn=groups,cn=AddressBook
 changetype: add
 objectClass: group
+
 dn: cn=group3,cn=groups,cn=AddressBook
 changetype: add
 objectClass: group
+
 dn: cn=group4,cn=groups,cn=AddressBook
 changetype: add
 objectClass: group
 ```
 
-
 创建 LDIF 文件后，运行以下命令：
 
-
-
-
 ```
-> ldifde -i -f rename_users.ldf -s <server>:<ldap_port>
+> ldifde -i -f create_groups.ldf -s <server> -t <ldap_port>
 ```
-
-
-
 
 #### 将成员添加到组
 
-在 AD LDS 中使用 *ldifde.exe* 将成员添加到组，与 Active Directory 中的过程类似。您有两种选择：
+向 AD LDS 组添加成员时，可以在组的 `member` 属性中指定成员对象的 DN。成员可以是同一 AD LDS 实例中的用户、组或其他适用对象。
 
-- 在组的 `member` 属性的更新中指定用户、组或其他对象的 DN。
-- 以 Base64 编码字符串的形式指定用户、组或其他对象的 SID，格式为 `SID=S-1-`*`xxx-yyyy....`*
+如果要添加的是 Windows 安全主体，则需要使用其 SID。若该 Windows 用户已经在 AD LDS 中表示为 `userProxy` 或 `foreignSecurityPrincipal` 对象，也可以直接使用对应对象的 DN。这样，组成员属性引用的是 AD LDS 中的目录对象，而不是直接引用 Windows 账户名称。
 
-遗憾的是，目前 Windows 用户必须以 SID 格式指定，除非该用户已作为 `userProxy` 或 `foreignSecurityPrincipal` 添加到 AD LDS 应用程序分区。一旦作为其中一种对象添加，Windows 用户便可通过该对象的 DN 进行引用。
-
-以下示例将把用户和组作为成员添加到之前创建的组中。
-
-创建一个名为 *add_ users.ldf* 的 LDIF 文件，内容如下：
-
-
-
+下面的示例向前面创建的组添加 AD LDS 用户、其他组，以及内置 Administrators 组。将内容保存为 `add_users.ldf`：
 
 ```
+
 dn: cn=group1,cn=groups,cn=AddressBook
 changetype: modify
 add: member
 member: cn=george.washington,cn=users,cn=AddressBook
 -
+
 dn: cn=group2,cn=groups,cn=AddressBook
 changetype: modify
 add: member
 member: cn=george.washington,cn=users,cn=AddressBook
 member: cn=john.adams,cn=users,cn=AddressBook
 -
+
 dn: cn=group3,cn=groups,cn=AddressBook
 changetype: modify
 add: member
 member: cn=group2,cn=groups,cn=AddressBook
 member: cn=john.adams,cn=users,cn=AddressBook
-member: cn=james.madison,cn=users,cn=AddressBook
+member: cn=j.madison,cn=users,cn=AddressBook
 -
+
 dn: cn=group4,cn=groups,cn=AddressBook
 changetype: modify
 add: member
@@ -1046,906 +760,564 @@ member: CN=Administrators,CN=Roles,CN=AddressBook
 -
 ```
 
-
 创建 LDIF 文件后，运行以下命令：
 
-
-
-
 ```
-> ldifde -i -f add_users.ldf -s <server>:<ldap_port>
+> ldifde -i -f add_users.ldf -s <server> -t <ldap_port>
 ```
 
 #### 从组中删除成员
 
-在 AD LDS 中使用 *ldifde.exe* 从组中删除成员的过程与 Active Directory 类似。只需指定当前作为成员、且希望删除的用户、组或其他对象的 DN 即可。
-
-以下示例将从之前创建的组中删除成员。
-
-创建一个名为 *remove_ users.ldf* 的 LDIF 文件,内容如下:
-
-
-
+从 AD LDS 组中删除成员时，在目标组的 `member` 属性上执行 `delete` 修改，并提供要移除的成员 DN。下面的示例从前面创建的组中删除相应用户和组。将内容保存为 `remove_users.ldf`：
 
 ```
+
 dn: cn=group1,cn=groups,cn=AddressBook
 changetype: modify
 delete: member
 member: cn=george.washington,cn=users,cn=AddressBook
 -
+
 dn: cn=group2,cn=groups,cn=AddressBook
 changetype: modify
 delete: member
 member: cn=george.washington,cn=users,cn=AddressBook
 member: cn=john.adams,cn=users,cn=AddressBook
 -
+
 dn: cn=group3,cn=groups,cn=AddressBook
 changetype: modify
 delete: member
 member: cn=group2,cn=groups,cn=AddressBook
 member: cn=john.adams,cn=users,cn=AddressBook
-member: cn=james.madison,cn=users,cn=AddressBook
+member: cn=j.madison,cn=users,cn=AddressBook
 -
- dn: cn=group4,cn=groups,cn=AddressBook
+
+dn: cn=group4,cn=groups,cn=AddressBook
 changetype: modify
 delete: member
 member: CN=Administrators,CN=Roles,CN=AddressBook
 -
 ```
 
-
 创建 LDIF 文件后,运行以下命令:
 
-
-
-
 ```
-> ldifde -i -f remove_users.ldf -s <server>:<ldap_port>
+> ldifde -i -f remove_users.ldf -s <server> -t <ldap_port>
 ```
-
-
-
 
 #### 删除对象
 
-使用 *ldifde.exe* 删除对象通常非常简单。只要您拥有删除目标对象的权限,且该对象没有子对象,删除操作应该不会遇到问题。
+使用 `ldifde.exe` 删除目录对象时，在对应条目中指定对象 DN，并将 `changetype` 设置为 `delete`。删除对象需要具备相应权限；如果目标对象仍包含子对象，应先处理这些子对象，再删除父容器。
 
-以下示例将删除之前创建的组和容器对象。
-
-创建一个名为 *remove_ objs.ldf* 的 LDIF 文件,内容如下:
-
-
-
+下面的示例删除前面创建的四个组，最后删除 Groups 容器。将内容保存为 `remove_objs.ldf`：
 
 ```
+
 dn: cn=group1,cn=groups,cn=AddressBook
 changetype: delete
+
 dn: cn=group2,cn=groups,cn=AddressBook
 changetype: delete
+
 dn: cn=group3,cn=groups,cn=AddressBook
 changetype: delete
+
 dn: cn=group4,cn=groups,cn=AddressBook
 changetype: delete
+
 dn: cn=groups,cn=AddressBook
 changetype: delete
 ```
 
-
 创建 LDIF 文件后,运行以下命令:
 
-
-
-
 ```
-> ldifde -i -f remove_objs.ldf -s <server>:<ldap_port>
+> ldifde -i -f remove_objs.ldf -s <server> -t <ldap_port>
 ```
-
-
-
 
 #### 删除应用程序分区
 
-以编程方式删除 AD LDS 中的应用程序分区并没那么直观。创建分区时,您只需指定 DN、`objectClass` 和 `instanceType` 即可,别无其他要求。而删除应用程序分区时,则需要查看 `cn=partitions,cn=configuration,cn=`*`<instance GUID>`* 容器中的对象。找到 `nCName` 与要删除的应用程序分区相匹配的对象,并将该对象的 DN 复制到包含删除操作的 LDIF 文件中。
+删除 AD LDS 应用程序分区时，需要先找到配置分区中用于登记该分区的 cross-reference 对象。该对象位于 `CN=Partitions,CN=Configuration,CN={<instance GUID>}` 下，其 `nCName` 属性保存应用程序分区的 DN。
 
-以下示例将删除之前创建的 `cn=AddressBook` 应用程序分区。
-
-创建一个名为 *remove_app_part.ldf* 的 LDIF 文件,内容如下:
-
-
-
+先查询 `nCName`，找到与待删除分区对应的 cross-reference 对象，再将该对象自身的 DN 写入 LDIF 删除条目。下面的示例删除前面创建的 `CN=AddressBook` 应用程序分区。将内容保存为 `remove_app_part.ldf`：
 
 ```
-#>nCName: CN=AddressBook
-dn:
-  CN=45d599d5-9bd4-41be-9604-b8209db3f866,CN=Partitions,
-  CN=Configuration,CN={92B82A0E-CEC4-4720-9035-D0CA9632C20E}
+# nCName: CN=AddressBook
+
+dn: CN=45d599d5-9bd4-41be-9604-b8209db3f866,CN=Partitions,CN=Configuration,CN={92B82A0E-CEC4-4720-9035-D0CA9632C20E}
 changetype: delete
 ```
 
-
 创建 LDIF 文件后,运行以下命令:
 
-
-
-
 ```
-> ldifde -i -f remove_app_part.ldf -s <server>:<ldap_port>
+> ldifde -i -f remove_app_part.ldf -s <server> -t <ldap_port>
 ```
-
-
-
 
 > **注意**：您也可以使用 *ntdsutil.exe* 删除应用程序分区。
 
 #### 控制对对象和属性的访问
 
-我们在第 16 章讨论了 Active Directory 的访问委派，其中讨论的所有概念也适用于活动目录轻型目录服务( Active Directory Lightweight Directory Services ,AD LDS)。但是，有两个关键区别。第一个，如本章前面简要提到的，与 AD 不同，AD LDS 开箱即用并不授予对目录的任何读取访问权限。这意味着作为管理员，你需要通过将用户和组嵌套到实例的 Readers 组中来授予完全读取访问权限，或者更精细地委派权限。第二个区别是你习惯使用的访问控制列表( Access Control List ,ACL )编辑器和控制委派向导( Delegation of Control Wizard )不能用于 AD LDS。你必须改用 LDP 实用程序中的 ACL 编辑器，不幸的是，它远没有那么用户友好。
+第 16 章介绍的 DACL、ACE、访问掩码和权限继承等概念同样适用于 AD LDS。不过，AD LDS 与 AD DS 的默认权限设置不同：AD LDS 不会像 AD DS 那样为目录提供广泛的默认读取权限。需要读取目录的用户和组，可以通过相应命名上下文的 Readers 角色组获得其授权范围内的读取权限，或由管理员在具体对象和属性上单独委派权限。
 
-可以通过以下步骤访问 LDP 的 ACL 编辑器：
+管理界面也有所不同。ADUC 中的安全选项卡和“委派控制”向导不能直接用于管理 AD LDS 对象的 ACL。管理员需要使用 LDP 连接到对应实例，并通过其安全描述符编辑功能查看和修改 DACL、SACL。
 
-1. 依次单击“开始”→“运行”，然后输入 **`ldp.exe`**，以启动 LDP。
+可以使用 LDP 的安全描述符编辑器查看和修改对象 ACL：
 
-2. 从“连接”→“连接”连接到服务器。输入承载要管理安全性的应用程序分区的 AD LDS 服务器的完全限定域名( Fully Qualified Domain Name ,FQDN )和端口。
+1. 启动 `ldp.exe`。
+2. 选择“连接”→“连接”，输入 AD LDS 服务器的完全限定域名（FQDN）和实例 LDAP 端口。
+3. 选择“连接”→“绑定”（Ctrl+B），使用当前登录凭据或指定的其他凭据绑定到实例。
+4. 选择“视图”→“树”（Ctrl+T），输入或选择要浏览的应用程序分区 DN，加载目录树。
+5. 右键单击要管理的对象，选择“高级”→“安全描述符”，打开安全描述符编辑器。
+6. 若要查看或修改 DACL，使用 DACL 列表框；若要管理审核规则，还需要在打开安全描述符时选择 SACL。选中相应列表后，可以使用“添加 ACE”“删除 ACE”和“编辑 ACE”按钮修改条目。
 
-3. 从“连接”→“绑定”(Ctrl-B)绑定到实例。可以选择“以当前登录用户身份绑定”以使用域凭据，或者指定备用凭据。
-
-4. 通过选择“视图”→“树”(Ctrl-T)并选择应用程序分区，加载应用程序分区层次结构。
-
-5. 右键单击要编辑 ACL 的对象，然后单击“高级”→“安全描述符”。单击“确定”。
-   
-   > **注意**：
-   > 如果需要编辑审核设置，需要在上述对话框中勾选 SACL 复选框。
-
-6. 在 DACL 列表框中单击，以启用对话框底部的“添加 ACE”、“删除 ACE”和“编辑 ACE”按钮。
-
-图 20-17 展示了一个示例：我们向名为“Property Set Read – MyCorp Personal Information”的组（受托人/Trustee）授予针对所有用户（继承的对象类型/Inherited Object Type）的“MyCorp Personal Information”属性集（对象类型/Object Type）的读取属性权限（访问掩码/Access Mask）。此设置将应用于 People 组织单位（OU），并由该 OU 结构中的所有用户继承。
+图 20-1 展示了一个属性集委派示例：将“MyCorp Personal Information”属性集的 Read Property 权限授予“Property Set Read – MyCorp Personal Information”组，并将继承对象类型限定为用户类。该 ACE 配置在 People OU 上，供该 OU 下符合对象类型和继承范围的用户对象继承。
 
 ![Granting Read Property access to a group](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663580.png.webp)
 
-图 20-17. 向组授予读取属性权限
+图 20-1. 向组授予读取属性权限
 
-在图 20-18中，我们向名为 People Full Control 的组（受托人( Trustee )）授予对名为 People 的组织单位( Organizational Unit ,OU)中所有用户（对象类型( Object Type )）的大部分权限（访问掩码( Access Mask )）。
-
-
-
+图 20-2 展示了另一个委派示例：将 People OU 中用户对象的多项管理权限授予“People Full Control”组。权限的具体范围由 ACE 的访问掩码、对象类型和继承设置共同决定。
 
 ![Granting access to users in an OU](./image/20.%20Active%20Directory%20Lightweight%20Directory%20Services/httpatomoreillycomsourceoreillyimages1663581.webp)
 
+图 20-2. 向 OU 中的用户授予访问权限
 
-图 20-18. 向 OU 中的用户授予访问权限
+### 20.8 本章小结
 
-### 20.8. 总结
+AD LDS 为应用程序提供独立的 LDAP 目录环境。每个实例维护本地目录数据库。属于同一配置集的实例复制配置和架构命名上下文；应用程序分区则在承载该分区副本的实例之间复制。
 
-AD LDS 是一款极为出色的产品，无疑将在企业环境中为微软及其他应用程序所广泛采用。其提供的灵活性使 Active Directory 管理员能够更频繁地说“我们可以做到”，以支持业务线应用程序及其他功能，而这些在以往是他们绝不允许接近基于域的 Active Directory 网络的。随着越来越多的应用程序开始利用 AD LDS，对 AD LDS 的认识和理解对于所有 Active Directory 管理员而言将变得越来越重要。
+本章介绍了 AD LDS 的用途、实例与配置集、命名上下文、架构和管理工具，并通过示例说明如何创建应用程序分区、用户、用户代理和组，以及如何通过 LDAP 操作查询、修改、重命名和删除目录对象。
 
-本章讨论并探索了 AD LDS 的基本概念以及一些更高级的概念。我们通过截图和表格展示了决策点，详细介绍了 AD LDS 服务器角色的安装过程，以及标准唯一实例和副本实例的安装步骤。此外，还介绍了随 AD LDS 一起提供的新工具和更新工具。最后，提供了许多 *ldifde.exe* 示例，展示创建和删除对象及分区的大多数方面，并进行了讨论，以帮助新的 AD LDS 管理员快速启动并运行新的 AD LDS 实例。
+AD LDS 与 AD DS 使用相似的目录对象和 LDAP 操作方式，但 AD LDS 实例不承担 AD DS 域控制器的职责，不提供域登录、域组策略或全局编录服务。需要独立 LDAP 数据存储和应用程序专用架构时，可以选择 AD LDS；需要域成员身份、集中身份验证和域组策略时，应使用 AD DS。
 
 ---
 
 ## 第 21 章 Active Directory 联合身份验证服务
 
-随着应用程序由企业内部数据中心扩展到合作伙伴及外部托管平台，传统域登录不再适用于所有访问场景。Active Directory Federation Services（AD FS）是 Microsoft 提供的联合身份验证服务，可以在预先配置的信任关系下向其他应用或组织提供身份声明。AD FS 是独立的服务器角色，不等同于 AD DS。本章讨论的是原书出版时的产品版本与部署方式。
+Active Directory Federation Services（AD FS）是 Microsoft 的联合身份验证服务。它可以作为身份提供方（Identity Provider，IdP）向受信任的内部或外部应用程序签发安全令牌，使用户能够使用已有身份访问受信任的应用，而不必向每个应用单独提交密码。
 
-实际上，ADFS 本身就是一个独立的专业技能领域，因此我们将在本章中借此机会介绍该服务，并讨论部署和配置的基本知识。如果你曾经做过任何 Web 开发，你可能会发现 ADFS 及身份联合的许多概念对你来说远比那些纯粹基础设施背景的人更为熟悉。
+AD FS 不会把用户密码转交给信赖方应用（Relying Party，RP）。IdP 先验证用户身份，再根据声明规则生成并签发安全令牌；RP 验证令牌的签发方、签名、受众和有效期，并依据收到的声明决定是否允许访问。
 
-毫无疑问，无论哪种情况，你都会发现身份联合的许多基本概念与 Active Directory 早期（甚至更早的 NT 域时期）就已存在的概念惊人地相似。如果你探索联合身份领域，你会发现这个领域非常拥挤，众多供应商都有解决此问题的方案。从根本上说，其中许多方案在功能上非常相似。我们将在本章中仅讨论 ADFS，但所讨论的许多概念广泛适用于整个市场。
+AD FS 仍用于部分本地部署、遗留应用和混合身份环境。对于新的云应用身份验证需求，Microsoft 建议优先评估 Microsoft Entra ID。现有 AD FS 环境是否迁移，需要结合应用使用的协议、信任关系、声明规则和属性存储进行规划；不同应用的配置并不能简单地直接转换。
 
-### 21.1 联合身份简介
+### 21.1 联合身份验证的基本原理
 
-身份联合（Identity Federation）的核心思想是：一方（*身份提供方*，Identity Provider，IdP）能够向另一方（*信赖方*，Relying Party，RP）证明用户的身份，而双方只需要建立一种相对简单的信任关系。
+在普通身份验证中，应用程序通常直接验证用户凭据，或将验证请求交给本组织的身份系统。联合身份验证（Federation）则把身份验证责任与应用程序访问控制分开：
 
-信任是身份联合的基础。信赖方需要建立对身份提供方的信任配置，并在接收令牌时验证签名、签发者、预期接收方、有效期以及协议要求的其他约束。签名正确只说明令牌在相关密钥下可以得到验证，并不单独保证该令牌适用于当前应用或当前请求。
+- **身份提供方（Identity Provider，IdP）**：负责验证用户身份，并签发身份令牌。
+- **信赖方（Relying Party，RP）**：信任指定 IdP 签发的令牌，并根据令牌中的声明决定是否授权用户访问应用。
+- **声明（Claim）**：关于用户或请求上下文的一条信息，例如 UPN、电子邮件地址、组身份、认证方法或部门。
+- **安全令牌（Security Token）**：承载一组声明的数据结构，通常由签发方进行数字签名。
+- **信任关系（Trust Relationship）**：用于确定可信签发方、目标应用标识、令牌格式、协议端点、签名验证密钥和验证规则的配置。联合信任与 AD DS 域或林信任是不同的机制。
 
-为了让这个概念更具体，可以考虑以下场景：某组织 Coho Vineyard 将员工薪资处理外包给第三方 Fabrikam Payroll。员工需要通过 Web 网站查看自己的薪资和税务信息，而该网站由 Fabrikam 托管。
+以 SAML 或 WS-Federation 的浏览器联合登录为例，典型流程如下：
 
-图 21-1 展示了这一场景。用户账户保存在 Coho Vineyard 的 Active Directory 中。Coho Vineyard 部署了 ADFS 环境，并在本例中充当身份提供方。Coho Vineyard 与 Fabrikam Payroll 建立了*联合信任（Federation Trust）*；Fabrikam Payroll 网站则是信赖方。
+1. 用户访问 RP 应用程序。
+2. RP 发现用户尚未建立有效会话，将浏览器重定向到配置好的 IdP。
+3. IdP 根据认证策略验证用户身份，或复用满足当前策略要求的已有认证会话。认证方式包括 Windows 集成身份验证、证书和表单登录等。
+4. IdP 根据用户身份和策略生成声明，并签发经过数字签名的令牌。
+5. 浏览器将令牌返回给 RP，常见方式包括 HTTP POST 或重定向。
+6. RP 根据预先配置的信任关系验证令牌签名、签发方、受众和有效期，并按协议检查接收端点、请求关联及重放防护等条件。验证通过后，RP 依据声明和本地授权策略决定是否建立应用会话及授予访问权限。
 
-![Federation overview](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663582.webp)
+![用户通过 IdP 获取令牌并访问 RP 的联合身份验证流程](./image/diagrams/adfs-federation-token-flow.svg)
 
-图 21-1. 联合身份验证概述
+*补充示意图：用户凭据由 IdP 验证；RP 接收并验证令牌，不需要直接取得用户密码。*
 
-#### 工作原理
+**签名、加密和传输保护不是同一件事：**
 
-在联合身份验证场景中，合作伙伴之间需要通过协议交换身份信息。最常见的两种协议是安全断言标记语言（Security Assertion Markup Language，SAML，读作“sam-il”）和 WS-Federation（通常简称 WS-Fed）。
+- **数字签名**用于验证令牌来自可信签发方，并且内容在签发后没有被篡改。签名本身不隐藏令牌内容。
+- **TLS/HTTPS**保护客户端与服务端之间的网络传输，但不等于令牌在所有后续处理环节都被加密。
+- **令牌加密**用于在协议和应用支持的情况下保护令牌内容，使只有指定接收方能够解密。是否需要加密，应根据令牌内容、传输路径和 RP 的能力决定。
 
-SAML 和 WS-Federation 都可用于基于令牌的联合身份验证，但协议职责、消息封装及交互方式并不完全相同。SAML 定义断言及相应协议和绑定；WS-Federation 定义联合交互机制，并可使用 SAML 等形式的安全令牌。因此不能简单将两者区分为两种互不相关的令牌数据格式。原书以下以 XML 安全令牌为例解释声明的处理过程。
+#### 联合身份验证协议
 
-声明（Claim）是关于安全主体或认证上下文的一项陈述，例如账户标识、电子邮件地址、员工编号或认证方式。声明与签发者、有效期、接收方限制等信息一起构成安全令牌中的内容。应用程序在接受令牌后，可以依据其中可信的声明及本地授权规则决定用户能够使用哪些功能。
+不同应用可能使用不同协议。理解协议解决的问题，比记住某个产品向导中的设置名称更重要。
 
-令牌签名用于保护令牌内容的完整性，并使信赖方验证签发者是否掌握受信任的签名密钥。IdP 使用令牌签名证书对应的私钥签署令牌，RP 使用受信任的公钥进行验证。实际令牌验证还包括签发者、接收方、时效等约束检查。数字签名不等于加密令牌内容，也不等于 TLS 传输保护。
+| 协议 | 主要用途 | 需要理解的重点 |
+| --- | --- | --- |
+| SAML 2.0 | 企业 Web 应用的身份联合和单点登录 | Assertion、Issuer、Audience、Recipient、签名、ACS Endpoint |
+| WS-Federation | 基于 Web 的联合身份验证和令牌交换 | Realm、Reply URL、Issuer、Passive Requestor |
+| WS-Trust | 安全令牌服务之间的令牌请求和交换 | Request Security Token（RST）、Request Security Token Response（RSTR） |
+| OAuth 2.0 | 授权框架，允许客户端在限定范围内访问资源 | Authorization Grant、Access Token、Scope、Resource Server |
+| OpenID Connect（OIDC） | 在 OAuth 2.0 之上提供身份认证层 | ID Token、Issuer、Audience、Nonce、UserInfo |
 
-下面通过一个完整流程说明用户如何访问 Fabrikam Payroll 网站，流程如图 21-2 所示。
+需要特别区分 OAuth 2.0 与 OpenID Connect：OAuth 2.0 主要解决授权问题，Access Token 用于访问受保护资源；OIDC 增加了身份认证语义，使用 ID Token 表示用户认证结果。Access Token 的接收方是资源服务器，ID Token 的接收方是发起认证的客户端。采用授权码流程时，浏览器返回客户端的是授权码，客户端再向令牌端点交换令牌，因此不能直接套用前面的 SAML 浏览器令牌传递流程。
 
-![Federated application access workflow](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663583.webp)
+AD FS 的协议能力需要按版本和协议配置文件（Profile）分别判断。Windows Server 2012 R2 中的 AD FS 已引入初始 OAuth 2.0 支持；Windows Server 2016 的 AD FS 引入 OpenID Connect 登录支持。Windows Server 2019 又为 OAuth 2.0 Authorization Code Grant 增加 PKCE 支持。AD FS 对 SAML 2.0 的支持也限定于其实现的 IDP Lite、SP Lite 和 eGov1.5 等配置文件，并不等于实现了 SAML 2.0 标准的所有可选配置。OAuth 2.0 同样不能被理解为支持标准中所有授权类型和扩展。部署前应按目标 Windows Server 版本核对应用场景和支持的授权流程。参见 [Microsoft：AD FS Requirements](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/design/ad-fs-requirements)、[AD FS OpenID Connect/OAuth Flows and Application Scenarios](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/overview/ad-fs-openid-connect-oauth-flows-scenarios) 和 [AD FS FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/overview/ad-fs-faq)。
 
-图 21-2. 联合应用程序访问工作流
+**补充：联合服务器场行为级别（Farm Behavior Level，FBL）**。从 Windows Server 2016 开始，AD FS 使用 FBL 统一控制整个服务器场可用的功能。受支持的较新版本节点加入旧服务器场后，混合模式仍按原有 FBL 运行，新版本功能须在提升 FBL 后才能使用。FBL 与 AD DS 的域、林功能级别是不同的设置。
 
-在这个场景中，用户需要经过以下步骤才能访问 Fabrikam Payroll：
+| Windows Server 版本 | FBL | AD FS 配置数据库名称 |
+| --- | --- | --- |
+| 2012 R2 | 1 | `AdfsConfiguration` |
+| 2016 | 3 | `AdfsConfigurationV3` |
+| 2019 / 2022 | 4 | `AdfsConfigurationV4` |
 
-1. 用户通过 Web 浏览器访问 Fabrikam Payroll 网站，并尝试登录。应用程序发现该用户需要通过联合身份验证登录。
-2. 网站向浏览器返回 HTTP 重定向，要求浏览器访问 Fabrikam Federation 服务的 URL，以启动身份验证。
-3. 浏览器访问 Fabrikam Federation 服务。
-   
-   > **注意**：Fabrikam Federation 服务可以是 ADFS，也可以是市场上其他联合身份验证产品。
+升级到 2016 或更高版本的服务器场要求 AD 架构版本至少为 85；升级到 2019 或更高版本要求至少为 88。以 WID 部署为例，升级前应备份配置，迁移节点并移除不兼容的旧节点，再使用 `Test-AdfsFarmBehaviorLevelRaise` 检查提升条件，通过后使用 `Invoke-AdfsFarmBehaviorLevelRaise` 提升级别。提升会创建新的配置数据库。使用 `Get-AdfsFarmInformation` 检查 `CurrentFarmBehavior` 和 `FarmNodes`，并核对 WAP 的兼容性。SQL Server 部署应遵循对应的数据库升级流程。
 
-4. Fabrikam Federation 服务查找 Coho Vineyard 身份提供方的 URL，并再次向浏览器返回 HTTP 重定向。
-5. 浏览器访问 Coho Vineyard 的 ADFS 服务器。
-6. 用户向 Coho Vineyard 的 ADFS 服务器完成身份验证。ADFS 服务器生成一个由自身令牌签名证书签名的令牌，然后向浏览器返回 HTTP 重定向，将其引导回 Fabrikam Federation 服务。
-7. 浏览器将 Coho Vineyard ADFS 签发的令牌提交给 Fabrikam Federation 服务。
-8. Fabrikam Federation 服务验证该令牌，并为用户签发一个新的令牌。新令牌使用 Fabrikam 自己的令牌签名证书签名。随后，Fabrikam Federation 服务再次向浏览器返回 HTTP 重定向，将其引导回 Fabrikam Payroll 网站。
-9. 浏览器访问 Fabrikam Payroll，并提交由 Fabrikam Federation 服务签发的新令牌。网站验证令牌、完成授权，然后允许用户访问应用程序。
+参考：[Microsoft Learn：WID 服务器场升级](https://learn.microsoft.com/windows-server/identity/ad-fs/deployment/upgrading-to-ad-fs-in-windows-server)、[SQL Server 服务器场升级](https://learn.microsoft.com/windows-server/identity/ad-fs/deployment/upgrading-to-ad-fs-in-windows-server-sql)。
 
-看到这里，你可能会疑惑：为什么流程中需要这么多次重定向和往返？这种设计是否会影响效率？实际上，这一流程运行得相当顺畅，也不会像表面看起来那样低效。关键在于理解其中的信任关系。
+#### IdP、RP 与联合身份代理
 
-首先，为什么在步骤 2 中，Fabrikam Payroll 网站不直接将用户重定向到 Coho Vineyard 的 ADFS，而是先重定向到 Fabrikam Federation 服务？
+AD FS 不仅可以作为 IdP 向应用程序签发令牌，也可以作为 RP 接收上游 IdP 的令牌。在多组织联合场景中，AD FS 可以充当身份代理（Identity Broker）：
 
-原因在于联合身份验证的信任模型。一个网站或普通应用程序通常只与一个联合身份验证服务建立信任；而联合身份验证服务本身则可以信任多个身份提供方。由于 Fabrikam Payroll 服务于许多客户，它只需要信任 Fabrikam 自己的 Federation 服务。Fabrikam Federation 服务再分别与每个客户的身份提供方建立信任，例如 Coho Vineyard 的 ADFS。
+- 上游 IdP 验证用户身份，并向 AD FS 提供令牌。
+- AD FS 根据上游信任关系验证并处理收到的声明。
+- AD FS 按声明转换和签发策略处理上游声明，并在满足访问策略时，以自身作为签发方向下游 RP 签发新的令牌。下游 RP 验证的是 AD FS 签发的令牌，而不是直接继承对上游 IdP 的信任。
 
-> **注意**：在某些场景中，网站或应用程序本身也可以充当联合身份验证服务。此时，客户的 AD FS 与 RP 网站之间会直接建立信任关系。这样可以减少重定向次数，流程也会更简单，但基本工作原理相同。
+因此，同一 AD FS 场可以同时配置多个 Claims Provider Trust 和多个 Relying Party Trust。它们分别描述上游身份来源和下游应用目标。
 
-理解这一点后，就能解释为什么用户需要与 Fabrikam Federation 服务进行两次交互。在步骤 6 中，用户收到的是由 Coho Vineyard AD FS 签名的令牌。由于 Coho Vineyard 与 Fabrikam Payroll 之间的信任关系建立在两个联合身份验证服务之间，用户必须在步骤 7 中将该令牌提交给 Fabrikam Federation 服务。Fabrikam Federation 服务验证令牌后，在步骤 8 中签发一个由 Fabrikam 自己的证书签名的新令牌。
+参考：[Microsoft Learn：AD FS Overview](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/ad-fs-overview)、[AD FS Requirements](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/design/ad-fs-requirements)。
 
-Fabrikam Payroll 应用程序只信任 Fabrikam Federation 服务。如果用户直接提交由 Coho Vineyard AD FS 签名的令牌，网站就无法根据它所建立的信任关系验证该令牌。
+### 21.2 AD FS 组件与部署架构
 
-在继续之前，可以将身份联合与 Kerberos（第 10 章）进行对比。对于 Active Directory 管理员来说，这种类比可能更容易理解。从功能上看，可以将 IdP 理解为域控制器（Domain Controller，DC），将 RP 理解为应用程序或服务器，例如文件服务器。用户访问文件服务器时，需要向服务器出示服务票据（Service Ticket）；在联合身份验证中，与之对应的就是联合令牌。服务票据使用服务密钥加密，而联合令牌则由 IdP 的令牌签名证书签名。两者都用于让服务验证用户身份及相关信息。
+AD FS 环境由联合服务、配置数据库、证书和信任关系等部分组成。如果需要从外部网络访问联合服务，还会部署 Web Application Proxy（WAP）。
 
-#### SAML
+| 组件 | 主要职责 | 说明 |
+| --- | --- | --- |
+| Federation Service | 接收身份验证请求、处理声明规则并签发令牌 | AD FS 的核心服务 |
+| Federation Server Farm | 由多个联合服务器组成的场 | 各节点使用同一联合服务名称及场级令牌证书，配置通过 WID 复制或共享 SQL Server 数据库获得 |
+| Configuration Database | 保存 AD FS 场配置、信任关系和声明规则 | 可以使用 Windows Internal Database（WID）或 SQL Server |
+| Web Application Proxy（WAP） | 在外围网络发布 AD FS 和受保护的 Web 应用 | 接收外部请求并转发到内部服务 |
+| Claims Provider Trust | 描述 AD FS 信任的上游 IdP | 定义上游身份来源及其声明处理方式 |
+| Relying Party Trust | 描述 AD FS 要向其签发令牌的应用 | 保存应用标识、端点和声明发布配置 |
 
-安全断言标记语言（Security Assertion Markup Language，SAML）2.0 是用于在不同环境之间传递联合令牌的两大主要标准之一。
+#### 配置数据库：WID 与 SQL Server
 
-在美国，SAML 在教育和政府部门中较为常见；许多第三方应用程序和云服务也支持 SAML。对于面向外部客户的云服务来说，支持 SAML 有助于兼容不同客户的身份提供方。
+Windows Internal Database（WID）适用于许多常见的 AD FS 部署，也支持多节点场之间的配置复制。按当前 Microsoft 部署要求，WID 场最多支持 30 台 Federation Server，且 Relying Party Trust 数量不超过 100；超过该规模时应使用 SQL Server。WID 不支持 SAML 2.0 Artifact Resolution，也不支持 Token Replay Detection；需要这些功能时必须使用 SQL Server。
 
-可以通过 [Wikipedia](http://bit.ly/10BZpD0) 了解 SAML 的基本概念。白皮书 [How to Study and Learn SAML](http://bit.ly/10BZt5M) 也提供了有帮助的介绍。SAML 规范可以[在线查阅](http://bit.ly/YY7zra)。
+选择数据库时，应结合场规模、可用性要求和所需协议功能进行判断。WID 场由主联合服务器维护可写配置数据库，辅助联合服务器定期从主服务器拉取配置并保存本地副本。主服务器不可用时，辅助服务器仍可依据已有配置处理认证请求，但配置变更需要恢复主服务器或将辅助服务器提升为主服务器。SQL Server 场的节点访问共享配置数据库，数据库可用性由独立的数据库高可用方案保障。无论选择哪种配置数据库，AD FS 服务层都可以通过多节点场和负载均衡实现服务冗余。参见 [Microsoft：Plan Your AD FS Deployment Topology](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/design/plan-your-ad-fs-deployment-topology)。
 
-阅读 SAML 文档时，你会经常遇到*断言（Assertion）*这个术语。在 SAML 中，断言在功能上对应本章使用的“令牌”概念。
+#### Web Application Proxy
 
-#### WS-Federation
+需要从外部网络访问 AD FS 或发布内部 Web 应用时，通常会部署 Web Application Proxy（WAP）。WAP 是位于外围网络的反向代理，也是 AD FS 的外部访问代理。它有两类相关但不同的工作方式：
 
-WS-Federation 是 Microsoft 在其应用程序和软件开发工具包（Software Development Kit，SDK）中采用的协议。第一版 ADFS 只支持 WS-Federation。这在一定程度上限制了 ADFS 的普及，因为如果没有能够在 SAML 和 WS-Fed 之间转换的服务，就无法覆盖许多采用 SAML 的应用程序和服务。
+- **代理 AD FS 请求**：WAP 接收外部客户端发往 Federation Service 的认证请求，并通过 HTTPS 转发到内部 AD FS。注册 WAP 时建立代理信任，AD FS 通过代理信任证书识别代理；该信任不同于应用的 Relying Party Trust。这样可以隔离 Federation Service 端点和令牌签名等密钥，避免将 Federation Server 直接暴露到 Internet。
+- **发布内部 Web 应用**：WAP 可以为应用配置 AD FS 预身份验证（Preauthentication），也可以配置直通（Pass-through）发布。预身份验证模式下，WAP 与 AD FS 协作完成访问入口的身份验证和策略检查；后端应用仍须按其认证集成方式及授权策略处理请求。直通模式下，WAP 不执行 AD FS 预身份验证，而是将请求代理到应用，由应用自身处理身份验证。
 
-如果你与使用 Windows Identity Foundation（WIF）或 .NET Framework 4.5 中相关类库的开发人员合作，会发现他们构建的 .NET 应用程序通常会使用 WS-Fed 与身份提供方交互。
+WAP 本身不签发 AD FS 身份令牌。用户身份验证、声明处理和令牌签发由 Federation Service 完成；应用发布时，WAP 则把通过代理策略的请求转发给目标应用。没有外部访问需求的内部部署不一定需要 WAP。
 
+早期 AD FS 版本使用 Federation Server Proxy。Windows Server 2012 R2 起，WAP 作为 Remote Access 角色服务取代了旧式 Federation Server Proxy，因此阅读旧版资料时需要区分这两个名称。
 
-### 21.2. 了解活动目录联合身份验证服务( Active Directory Federation Services ,ADFS)组件
+典型部署包含三个区域：
 
-既然我们已经花了一些时间在概念层面探讨身份联合( Identity Federation )的语义，本章余下内容将深入介绍 ADFS 的部署和配置。在本节中，我们首先讨论构成 ADFS 拓扑的服务器角色。之后，我们将介绍一些适用于不同规模环境的常见部署拓扑。
+- **内部网络**：部署 AD FS Federation Server、配置数据库、AD DS、DNS 和受保护的应用程序。
+- **外围网络**：部署一个或多个 WAP 服务器。
+- **外部客户端**：通过 HTTPS 访问公开的 Federation Service 名称或 WAP 发布的应用入口。
 
-#### 配置数据库
+在典型的内外网分离部署中，内部客户端将联合服务名称解析到内部 AD FS 服务或其负载均衡地址，外部客户端则将同一名称解析到 WAP 或其负载均衡地址。WAP 自身需要能够将联合服务名称解析到内部 AD FS，并验证其 HTTPS 服务证书。联合服务名称应与服务证书及客户端访问的名称一致。
 
-AD FS 联合服务需要配置数据库保存信任关系、规则和服务配置。可以选择 Windows Internal Database（WID），在联合服务器之间复制配置；也可以选择由各联合服务器共享的 SQL Server 数据库。两种方式在写入模型、容量、可用性设计及协议功能支持方面存在差异。
+参见 [Microsoft：Web Application Proxy in Windows Server](https://learn.microsoft.com/en-us/windows-server/remote/remote-access/web-application-proxy/web-app-proxy-windows-server)。
 
-WID 随 Windows 提供，部署时通常不需要单独购买 SQL Server 许可。在 WID 服务器场中，各联合服务器拥有本地配置数据库副本，其中主联合服务器负责配置写入，其余服务器定期拉取配置更新。这样可以使辅助服务器在主服务器暂时不可用时继续根据现有配置提供相应服务，但配置写入和整体服务可用性仍需要单独规划，不能认为 WID 自动消除了所有单点故障。
+### 21.3 部署 AD FS 与证书规划
 
-WID 适用于满足其规模和功能限制的部署。根据 Microsoft 的 AD FS 配置数据库说明，SAML Artifact Resolution（工件解析）以及相关 SAML/WS-Federation 令牌重放检测功能需要 SQL Server 配置数据库。具体服务器场容量上限及支持矩阵应以所使用的 Windows Server 版本为准。
+部署 AD FS 前，应先明确应用的身份验证需求，以及现有身份平台是否能够满足这些需求。对于新的云应用，可以先评估 Microsoft Entra ID；如果应用依赖本地 AD FS、特定联合协议或现有本地集成，再规划 AD FS 场的部署或迁移。
 
-SAML 工件（Artifact）是用于引用相应协议消息的短标识，而不是将完整断言直接放入经浏览器传输的数据中。在使用工件绑定时，接收方获得工件后，需要通过后端工件解析请求取得对应的 SAML 消息。由于工件可能由服务器场中的一台联合服务器生成，却由另一台服务器处理解析请求，相关状态需要能够在服务器之间共享。AD FS 使用 SQL Server 支持这一功能。令牌重放检测也需要保存已处理令牌的相关状态，以便识别重复提交。这解释了为什么这些功能需要共享数据库，而不仅是复制静态配置。参见 [Microsoft：AD FS 配置数据库的作用](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/the-role-of-the-ad-fs-configuration-database)。
+#### 部署前提
 
-#### 联合服务器( Federation Server )
+开始安装前，需要准备以下项目：
 
-联合服务器（Federation Server）负责处理信任关系、身份验证、声明规则和安全令牌。根据部署中的信任模型，它可以作为应用程序的身份提供方，也可以接受其他可信声明提供方的令牌，再向下游信赖方签发新的令牌。SAML 和 WS-Federation 的相应协议交互由联合服务处理。
+- **Federation Service Name**：例如 fs.corp.example。该名称应在 DNS 中正确解析，并与 TLS 证书中的名称匹配。
+- **TLS/SSL 证书**：由客户端信任的 CA 签发，证书应包含 Federation Service Name，具备服务器身份验证 EKU，并在各节点安装对应私钥。
+- **AD DS 环境**：所有 Federation Server 都必须加入同一个 AD DS 域。AD FS 需要可访问可写域控制器；RODC 可以参与用户身份验证，但 LDAP 声明处理仍需要连接可写 DC。若用户分布在多个域或林中，还必须规划相应的信任关系。
+- **服务账户**：现代部署可以使用组托管服务账户（gMSA），也可以根据设计使用受控的域服务账户。服务账户必须在包含待认证用户的域中具有适当信任和读取权限；若使用 Kerberos Windows 集成身份验证，还要确保 服务账户上已注册 `HOST/fs.corp.example` SPN，且不存在重复注册。
+- **配置数据库**：根据场规模、可用性要求和协议功能选择 WID 或 SQL Server；WID 的节点数量、RP Trust 数量及功能限制见上一节。
+- **网络与 DNS**：确保内部 Federation Server、WAP、域控制器和客户端之间的必要端口可达。
+- **时间同步**：联合身份验证依赖令牌的签发时间和有效期，严重时间偏差会导致令牌验证失败。
 
-联合服务器属于企业身份基础设施中的敏感组件。必须保护其管理权限、服务账户、配置数据库及令牌签名私钥。若签名密钥失去控制，依赖该密钥建立信任的应用程序可能接受非预期签发的令牌，因此应根据受影响的信任关系执行密钥更换、信任更新和事件响应。仅能够访问联合服务的普通网络端点，并不意味着具有使用签名私钥的权限。
+#### 使用 PowerShell 创建 AD FS 场
 
+在 Windows Server 上安装 AD FS 角色：
 
+~~~powershell
+PS C:\> Install-WindowsFeature ADFS-Federation -IncludeManagementTools
+~~~
 
-#### 联合服务器代理( Federation Server Proxy )
+下面的示例使用 gMSA 创建一个基于 WID 的 AD FS 场。证书指纹和账户名称均为占位值，实际部署时应替换为环境中的真实配置：
 
-在本书所讨论的版本中，联合服务器代理（Federation Server Proxy）用于在外部网络与内部联合服务之间提供发布和隔离层。较新的 Windows Server 版本使用 Web Application Proxy 等组件承担相应的外部发布职责。部署外部访问时，应根据实际 AD FS 版本选择受支持的代理拓扑。
+~~~powershell
+PS C:\> $farmParams = @{
+    CertificateThumbprint = "<TLS_CERT_THUMBPRINT>"
+    FederationServiceName = "fs.corp.example"
+    FederationServiceDisplayName = "Corp Federation"
+    GroupServiceAccountIdentifier = "CORP\gmsa-adfs$"
+}
+PS C:\> Install-AdfsFarm @farmParams
+~~~
 
-联合服务器代理开箱即用即可支持的主要场景,是能够为内部用户和外部用户采用不同的身份验证机制。在内部,当用户在企业网络上连接到联合服务器以获取令牌时,可以依靠 Windows 集成身份验证( Windows Integrated Authentication )(Kerberos 和 NTLM),让用户无需任何额外提示即可通过 ADFS 的身份验证。而在外部,用户可能正在使用家用电脑,或在咖啡店之类的地方连接。此时,你很可能希望显示一个友好的 HTML 表单来进行身份验证。
+在此命令中，`CertificateThumbprint` 指定 Federation Service 使用的 SSL 证书；默认情况下，同一证书也会用作 Service Communications 证书。AD FS 会自动生成独立的自签名 Token-Signing 和 Token-Decrypting 证书，并默认启用自动轮换。如果使用普通域服务账户，则通过 `ServiceAccountCredential` 参数提供凭据。创建场之前，应确认 gMSA 已正确配置、目标服务器有权检索其密码，并且 SSL 证书已安装在本地计算机证书存储中。
 
-联合服务器代理还能让外部客户端与联合服务器上相对敏感的数据(用于签署令牌的私钥)相隔离。这提供了许多组织所看重的安全级别。
+创建完成后，可以通过 Federation Metadata 验证服务是否正常发布元数据：
 
-有些组织选择使用反向代理( reverse proxy )而非联合服务器代理来发布其 ADFS 服务器,还有些组织选择将联合服务器直接发布到 Internet 上。Microsoft 在其全部文档中均建议使用联合服务器代理,我们将在本章后面介绍如何部署它们。
+~~~powershell
+PS C:\> Invoke-WebRequest "https://fs.corp.example/FederationMetadata/2007-06/FederationMetadata.xml"
+~~~
 
-#### ADFS 拓扑结构
+元数据包含 Federation Service 的标识、端点和公开证书信息，可供支持元数据导入的 RP 或其他 IdP 建立信任。成功读取元数据只能验证该 HTTPS 端点及其发布功能；还应通过实际 RP 登录验证身份认证、声明规则和令牌验证。
 
-部署 ADFS 有多种不同的拓扑结构，从小型简单到大型、复杂且高度冗余，不一而足。我们将介绍几种常见选项，以便你熟悉它们，然后继续逐步演示一个相对简单的部署，并在后续讨论中一直使用该部署。
+#### 配置 Web Application Proxy
 
-在审阅本节介绍的设计方案时，请考虑你的环境对可扩展性的需求，更重要的是对高可用性的需求。当你开始与第三方托管的服务建立联合身份验证时，你的环境（此处指 ADFS）对于维持对这些应用程序和服务的访问仍然至关重要。如果你的 ADFS 环境宕机，你的用户将无法访问云解决方案。
+如果需要从外部网络访问 AD FS，可以在外围网络服务器上安装 WAP：
 
-这是许多组织容易陷入的陷阱，他们一度庆幸自己无需为外包服务提供高服务水平。虽然你不再需要负责维护外包服务，但你转而需要负责确保 ADFS 环境的高可用性，而该环境控制着对托管服务的访问。
+~~~powershell
+PS C:\> Install-WindowsFeature Web-Application-Proxy -IncludeManagementTools
 
-##### 单台联合服务器
+PS C:\> $fsCredential = Get-Credential
+PS C:\> $wapParams = @{
+    FederationServiceName = "fs.corp.example"
+    FederationServiceTrustCredential = $fsCredential
+    CertificateThumbprint = "<TLS_CERT_THUMBPRINT>"
+}
+PS C:\> Install-WebApplicationProxy @wapParams
+~~~
 
-最简单的拓扑结构适用于测试和开发，涉及部署单台联合服务器。在此场景中，你只需在服务器上安装 ADFS 服务器角色，然后使用配置向导（如本章后文所述）通过 Windows 内部数据库( Windows Internal Database )部署联合服务器。除测试和开发之外，此拓扑结构的实用性可能相当有限。
+WAP 通过 Federation Service Name 定位内部 AD FS，并使用配置时提供的授权凭据注册代理信任。代理信任使用独立的客户端证书，不等同于对外提供 HTTPS 服务的 TLS 证书。内部客户端和 WAP 应将服务名称解析到内部场入口，外部客户端则解析到 WAP 入口。客户端到 WAP、WAP 到 AD FS 均需允许 TCP 443；中间设备不得终止 WAP 与 AD FS 之间用于代理认证的 TLS 会话。通常建议在 AD FS 场节点和 WAP 节点上部署同一张 SSL 证书；当 WAP 代理 Windows Integrated Authentication 端点，或 AD FS 默认启用 Extended Protection 时，WAP 与 Federation Server 必须使用相同的证书密钥。部署后，应检查 WAP 到 AD FS 的连通性、证书、名称解析和代理信任状态。
 
-##### 单台联合服务器和联合服务器代理
+#### AD FS 中的证书角色
 
-在此场景中，需要两台服务器，如图 21-3所示。一台服务器充当联合服务器和配置数据库的宿主，另一台服务器充当联合服务器代理，并将 ADFS 发布到 Internet。
+AD FS 使用多个证书角色，分别承担 HTTPS 通信、Federation Server 之间的 WCF 消息安全、令牌签名和令牌解密；RP 还可以提供自己的公钥证书，让 AD FS 加密发给 RP 的令牌。证书角色可能复用同一张证书，但它们的职责和更新方式不能混为一谈。
 
+- **SSL/TLS Certificate**：保护客户端、WAP 与 Federation Service 之间的 HTTPS 通信。生产环境应使用客户端可公开信任的 X.509 证书，证书的 SAN（或适用情况下的 Subject）必须匹配 Federation Service Name。在 Windows Server 2016 及后续版本中，若通过 443 端口提供用户证书认证，还需规划 `certauth.fs.corp.example` SAN；启用设备注册时，应为使用的 UPN 后缀规划 `enterpriseregistration` 名称。建议在所有 Federation Server 节点和 WAP 节点上使用同一张 SSL 证书；在 WAP 代理 Windows Integrated Authentication 端点或启用 Extended Protection 时，必须使用相同的证书密钥。
+- **Service Communications Certificate**：用于 Federation Server 之间的 WCF 消息安全。默认情况下，AD FS 使用 SSL 证书承担这一角色，但管理员也可以单独配置另一张证书。若 SSL 证书同时用作 Service Communications 证书，续订 SSL 证书后还必须更新 Service Communications 证书绑定；该绑定不会自动随 SSL 证书续订而更新。现代 AD FS 的 HTTPS 绑定与管理控制台中的 Service Communications 证书配置是两个不同的配置项；更新后者不能代替更新 HTTPS 绑定。
+- **Token-Signing Certificate**：AD FS 使用私钥对签发的令牌进行签名，RP 使用对应公钥验证签名和令牌完整性。默认使用 AD FS 自动生成的自签名证书，并自动轮换；如果改用外部 CA 颁发的证书，则不会自动续订或轮换，需要管理员安排证书替换并确保合作方取得新公钥。
+- **Token-Decrypting Certificate**：AD FS 使用私钥解密发给 AD FS 的入站加密令牌，例如上游 Claims Provider 签发并加密给 AD FS 的令牌。默认使用 AD FS 自动生成的自签名证书并自动轮换；使用外部 CA 证书时，需要管理员手动维护和轮换。
+- **Relying Party Token-Encryption Certificate**：这不是 AD FS 自己持有的入站解密证书，而是 RP 提供给 AD FS 的公钥证书。若 RP 要求加密发给它的令牌，AD FS 使用该公钥加密，只有 RP 持有对应私钥才能解密。
 
+![AD FS 证书的主要用途](./image/diagrams/adfs-certificate-roles.svg)
 
+*补充示意图：SSL/TLS 证书保护 HTTPS 通道；Token-Signing 证书签名令牌；Token-Decrypting 证书用于解密发给 AD FS 的入站令牌。Service Communications 是独立证书角色，但默认复用 SSL 证书；RP 的令牌加密证书由 RP 提供。*
 
-![No high-availability deployment scenario](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663584.webp)
+默认情况下，AD FS 自动生成并轮换 Token-Signing 和 Token-Decrypting 自签名证书。所有合作方都必须在旧证书停用前获得新签名证书的公钥；Federation Metadata 可以同时发布主、次签名证书；AD FS 使用主签名证书签发令牌，合作方仍需按照各自的元数据刷新机制及时更新信任。若管理员改用外部 CA 证书，则续订和轮换由管理员负责。生产环境的 SSL 证书则应由客户端可公开信任的 CA 签发，并与 Federation Service Name 匹配。
 
+签名不等于加密。签名用于完整性和来源验证；如果 RP 要求令牌内容保密，应配置 RP 的 Token-Encryption Certificate。TLS 保护网络传输，令牌加密则保护令牌内容，两者解决的问题不同。证书私钥是 Federation Service 的关键材料，应纳入受控备份和恢复计划。
 
-图 21-3. 无高可用性部署场景
+补充参考：[现代 AD FS 部署要求](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/overview/ad-fs-requirements)、[TLS 证书管理](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/manage-ssl-certificates-ad-fs-wap)、[外部网络登录故障排查](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/troubleshooting/ad-fs-tshoot-extranet)。
 
-此拓扑结构完全适用于需要与一个或多个合作伙伴和应用程序建立联合身份验证、但不需要服务器级别冗余的组织。ADFS 的体系结构使得日后扩展此拓扑结构以支持多台联合服务器和联合服务器代理变得相对容易。
+参考：[Microsoft Learn：Install-AdfsFarm](https://learn.microsoft.com/en-us/powershell/module/adfs/install-adfsfarm)、[Install-WebApplicationProxy](https://learn.microsoft.com/en-us/powershell/module/webapplicationproxy/install-webapplicationproxy)、[AD FS Requirements](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/design/ad-fs-requirements)、[Obtain and Configure Token-Signing and Token-Decrypting Certificates](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/configure-ts-td-certs-ad-fs)。
 
-> **注意**：你也可以选择将配置数据库部署在独立的 SQL 服务器上,但除非确有 SAML 工件解析( SAML Artifact Resolution )或令牌重放检测( Token Replay Detection )方面的需求,否则通常没有必要这样做。
+### 21.4 信任关系
 
-##### 负载均衡的 ADFS 服务器
+AD FS 通过信任关系连接身份提供方和应用程序。配置时，需要明确两端的身份标识、通信端点、令牌格式以及证书信息。AD FS 中主要有两种信任关系：Claims Provider Trust 和 Relying Party Trust。前者定义本地联合服务接受谁签发的声明，后者定义本地联合服务向谁签发令牌。信任对象保存在 AD FS 配置数据库中，与 AD DS 的域或林信任属于不同机制；建立联合身份信任不会建立 Kerberos 跨域信任。
 
-只要想为 ADFS 实现任何形式的冗余,就必须引入负载均衡。这往往需要你与网络团队的同事紧密协作,才能完成部署。就负载均衡配置而言,ADFS 的配置相当简单:只需为 TCP 端口 80 和 443 配置第 4 层负载均衡即可。除非在基本需求之外还有特殊要求,否则无需服务器关联性( Server Affinity )或 SSL 卸载。不过,你需要在负载均衡器上配置适当的服务器运行状况监视。
+#### Claims Provider Trust
 
-> **注意**：尽管可以使用 Windows 自带的 Windows 网络负载均衡( Network Load Balancing ,NLB )服务来替代硬件负载均衡器,但我们强烈建议你改用硬件负载均衡器。
+Claims Provider Trust（CPT，声明提供方信任）用于定义 AD FS 信任的上游身份提供方。用户通过该 IdP 完成身份验证后，IdP 会向 AD FS 提供令牌及其中的声明。AD FS 接收令牌后，验证签名、签发者、目标受众及有效期等协议条件，根据 Acceptance Transform Rules（接受转换规则）处理这些声明，再将处理结果交给后续声明管道。
 
-图 21-4 展示了引入负载均衡器后的标准拓扑。在此示例中,我们有一对经过负载均衡的联合服务器代理( Federation Server Proxy ),这些代理连接到一组各自独立进行负载均衡的联合服务器( Federation Server )。这里我们选择继续使用 Windows 内部数据库( Windows Internal Database ,WID )存储配置。不过,如果你的部署规模较大,或者需要 SAML 工件解析、令牌重放检测这类功能,也可以按需将数据库部署在 SQL Server 集群上。随着需求增长,你可以轻松地在负载均衡器后面添加更多联合服务器和联合服务器代理。
+配置 CPT 时，需要提供上游 IdP 的 Entity ID（或 Issuer）、上游身份提供方的登录或令牌服务端点、协议绑定方式，以及用于验证令牌的签名证书。若通过 Federation Metadata 导入信任，还需要了解元数据的更新方式和证书轮换安排。
 
+默认的 Active Directory 声明提供方信任代表本地 AD DS 身份来源，不要求另建一个外部 SAML 身份提供方。外部联合场景中，上游服务签发的令牌以本地 AD FS 为目标，本地 AD FS 处理声明后再为下游信赖方签发新的令牌。
 
+#### Relying Party Trust
 
+Relying Party Trust（RPT，信赖方信任）用于定义 AD FS 要向其签发令牌的应用程序。AD FS 根据 RPT 中配置的应用标识、端点和协议生成令牌；应用程序收到令牌后，再验证令牌并处理用户访问。
 
-![Load-balanced topology with WID](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663585.webp)
+配置 RPT 时，需要设置以下信息：
 
+- **Identifier / Audience**：Identifier 是信赖方的配置标识，Audience 表示令牌的预期接收者。应用必须按协议验证受众；AD FS 查找信赖方时还支持 URI 前缀匹配。标识符不等同于实际接收令牌的 URL。
+- **Reply URL / Assertion Consumer Service（ACS）**：应用接收令牌的地址。
+- **协议**：本节讨论 SAML 2.0 和 WS-Federation 的声明感知信赖方；较新版本的 OAuth 2.0 / OpenID Connect 应用还涉及独立的应用注册及应用组配置。
+- **签名证书**：AD FS 使用自身令牌签名私钥签发令牌，应用使用对应公钥验证签名。RPT 中配置的信赖方请求签名证书则用于验证该信赖方发出的已签名请求，两者方向不同。
+- **令牌加密证书**：应用要求加密令牌时，AD FS 使用 RP 提供的 Token-Encryption Certificate 加密令牌。
+- **声明规则与访问控制**：签发授权规则（或适用版本的访问控制策略）决定是否允许签发令牌，签发转换规则决定输出哪些声明。应用仍负责自身资源的访问授权。
 
-图 21-4. 使用 WID 的负载均衡拓扑
+**补充：** TLS 证书保护传输连接，令牌签名保护令牌完整性和来源，令牌加密保护令牌内容。签名有效并不意味着所有声明都应被接受；接受转换规则应限制外部身份来源可以提供的声明类型和值。
 
-> **注意**：尽管图中显示的是独立的负载均衡器( Load Balancer ),但根据你的网络拓扑结构,你可能只需在一个负载均衡器上配置两个虚拟 IP( Virtual IP ,VIP)即可。请与你的网络团队协作,确定最佳架构。
+#### 使用 Federation Metadata
 
-##### 地理冗余的 ADFS 服务器
+如果对端提供 Federation Metadata XML，可以通过导入元数据建立信任。元数据通常包含 Entity ID、协议端点、绑定方式和签名证书等信息，能够减少手动配置时的输入错误。
 
-最后一种、也是最复杂的解决方案,是将 ADFS 服务器部署在多个数据中心( Datacenter )中,以确保最高级别的可用性。在这种情况下,你需要部署多种复杂技术,以确保一个 DNS 名称(即你的 ADFS 服务名称)能够解析到全球多个数据中心中的服务器,并且用户会被引导至距离其最近的数据中心。
+元数据中的端点和证书也会随服务配置发生变化，因此信任建立后仍需按对端的更新机制维护。导入前应通过可信渠道确认元数据来源、实体标识和证书。在线元数据监视与自动更新取决于信任配置；从静态 XML 文件导入并不意味着后续自动同步。特别是 Token-Signing Certificate 轮换时，RP 必须获得新的签名公钥，才能继续验证 AD FS 签发的令牌。
 
-若要实现 图 21-5 所示的配置,除了要在每个数据中心内部署负载均衡外,你还需要一个地理负载均衡服务( Geographic Load Balancing Service )。市面上有多种服务和产品可提供此能力,它们通常通过充当全局负载均衡器后方服务的 DNS 服务器来实现。我们熟悉的一种解决方案是 F5 全局流量管理器( Global Traffic Manager ,GTM)。GTM 只是竞争激烈的市场中的一种解决方案,因此你同样应计划与网络团队紧密协作,以确定最佳方案。
+**补充：官方参考**
 
+- [Understanding Key AD FS Concepts](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/understanding-key-ad-fs-concepts)
+- [How URIs Are Used in AD FS](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/how-uris-are-used-in-ad-fs)
+- [The Role of Claim Rules](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/the-role-of-claim-rules)
 
 
+### 21.5 Claims Rules 与声明处理管道
 
-![Geographically load-balanced server farms](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663586.webp)
+声明（Claim）是描述用户或请求的一项信息。例如，用户的 UPN、电子邮件地址、组身份、身份验证方法或业务角色，都可以表示为声明。
 
+AD FS 不会自动将 AD DS 中的所有用户属性都放入令牌，而是根据信任关系中配置的声明规则，选择输入声明，并将其转换为应用程序需要的输出声明。
 
-图 21-5. 地理负载均衡的服务器场
+这里的声明与第 2 卷 Kerberos PAC 中的 `PAC_CLIENT_CLAIMS_INFO`、`PAC_DEVICE_CLAIMS_INFO` 所表达的授权属性在概念上相关，但传输格式和处理边界不同。AD DS 的动态访问控制使用 KDC 和 Kerberos PAC 向资源服务传递用户、设备授权信息；AD FS 则通过自己的声明管道为信赖方（RP）生成 SAML 或 WS-Federation 等协议令牌。林信任边界上的 Claims Transformation 是 KDC 处理跨林授权数据时的声明转换，不等同于本章 AD FS 的 Acceptance Transform Rules 和 Issuance Transform Rules。两种机制不应作为同一套规则或同一个令牌处理阶段描述。
 
-除了全局负载均衡解决方案外,你还需要利用 SQL Server 的镜像功能,将配置数据库( Configuration Database )复制到每个承载 ADFS 环境的数据中心中。
+跨林信任中的 SID Filtering 与 Claims Transformation 也应分别理解：前者依据 SID 类别及信任边界验证传入 PAC 中的 SID，后者依据声明转换策略处理传入声明。声明类型定义具有林范围，外部声明与本林声明名称相同并不意味着两者具有相同的可信语义。两种处理均属于授权数据的信任边界控制，不能代替资源服务器最终的访问检查。参见 [MS-PAC §4.1.2.2](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/55fc19f2-55ba-4251-8a6a-103dd7c66280) 和 [MS-AZOD §2.1.4.3.2](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-azod/4b999a6f-1bbd-4ba2-9d13-588d21ca2f3c)。
 
-### 21.3. 部署 ADFS
+#### Claims Pipeline
 
-在了解了活动目录联合身份验证服务( Active Directory Federation Services ,ADFS )的服务器角色和一些常见拓扑之后，接下来我们将逐步完成 ADFS 环境的部署和初始配置。我们将配置的环境如图 21-3所示。具体来说，我们将安装一台独立的联合服务器( Federation Server )以及一台独立的联合服务器代理( Federation Server Proxy )。配置存储将使用 Windows 内部数据库。
+声明处理管道（Claims Pipeline）描述声明从身份来源进入 AD FS，经过规则处理，最终被写入发往应用程序的令牌的过程。主要分为三个阶段：
 
-在深入之前，我们需要做出一个配置决策——环境的完全限定域名( Fully Qualified Domain Name ,FQDN )应该是什么？这个名称需要能够在内部和外部均可解析。这是用户进行身份验证时将被重定向到的 URL，也是信赖方( Relying Party )进行联合身份验证时所使用的 URL。从技术上讲，只要该 URL 能够在内部解析到联合服务器、在外部解析到联合服务器代理，选择什么 URL 并无影响，但请记住，这个 URL 日后将无法更改。
+1. **Acceptance Transform Rules（接受转换规则）**：配置在 Claims Provider Trust 上，用于处理上游 IdP 传入的声明，包括接受、筛选和转换声明。
+2. **Issuance Authorization Rules（签发授权规则）**：配置在 Relying Party Trust 上，用于判断当前用户是否可以获得该应用的令牌。规则处理结果包括 Permit 和 Deny。至少存在一个 Permit 且不存在 Deny 时才通过该规则集的授权判断；没有 Permit 或存在 Deny 时拒绝。Windows Server 2016 及后续版本还支持通过访问控制策略配置签发授权。
+3. **Issuance Transform Rules（签发转换规则）**：同样配置在 Relying Party Trust 上，用于确定发给应用的令牌包含哪些声明，以及这些声明的类型和值。
 
-我们见过的几个常见示例包括：
+![AD FS 声明处理管道](./image/diagrams/adfs-claims-pipeline.svg)
 
-- *sts.cohovines.com*
+*补充示意图：接受上游声明、判断是否允许签发令牌、转换最终输出声明，是三个不同阶段。接受转换阶段的输出会分别作为签发授权规则和签发转换规则的输入；授权阶段负责决定是否允许签发，并不是把声明集重新转换后再传给下一阶段。*
 
-  > **注意**：STS 代表安全令牌服务( Security Token Service )。STS 是身份提供程序( Identity Provider ,IdP )的另一种称呼，联合身份验证领域中的某些产品会使用该术语。
+本地 AD DS 身份验证产生的初始声明由默认 Active Directory 声明提供方信任处理；外部身份验证产生的初始声明则来自上游 IdP 的令牌，由对应的外部声明提供方信任处理。两种身份来源均有接受转换规则。参见 [AD FS 复合身份验证与 AD DS 声明](https://learn.microsoft.com/windows-server/identity/ad-fs/operations/ad-fs-compound-authentication-and-ad-ds-claims)。两种情况下，签发授权规则和签发转换规则仍按 RP Trust 的配置执行。
 
-- *fs.cohovines.com*
+#### Claim Rule 的组成
 
-- *auth.cohovines.com*
+Claim Rule Language 是 AD FS 中定义声明处理逻辑的语言。一条规则通常包含条件（Condition）和签发语句（Issuance Statement），二者由箭头运算符连接。
 
-- *login.cohovines.com*
+例如，下面的规则将传入的 UPN 声明原样传递到输出声明集中：
 
-在本章的剩余部分中，我们将使用 *sts.cohovines.com* 作为联合身份验证服务的名称。
+~~~text
+c:[Type == "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/upn"]
+ => issue(claim = c);
+~~~
 
+其中：
 
+- 条件部分检查输入声明的 Type 是否与指定的 UPN Claim URI 匹配。
+- 条件满足时，`issue` 语句会把该声明加入当前规则集的输入声明集和输出声明集。
+- 该输出声明既可以参与后续规则处理，也会保留在当前规则集的输出结果中，供声明管道后续阶段使用。
 
-#### 联合服务器
+Claim Rule Language 还提供 `add` 语句。`add` 只把新声明加入当前规则集的输入声明集，供同一规则集中的后续规则使用；它不会把该声明放入输出声明集，因此不会仅凭 `add` 将辅助声明发布到最终令牌。相反，`issue` 同时写入输入和输出声明集。需要构造中间角色、标记或临时条件时，通常使用 `add`；需要向后续阶段或 RP 发布声明时，使用 `issue`。同一规则集内的规则按顺序执行，后续规则可以读取此前通过 `add` 或 `issue` 加入输入集的声明。参见 [Microsoft：The Role of the Claims Engine](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/the-role-of-the-claims-engine) 和 [The Role of the Claim Rule Language](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/the-role-of-the-claim-rule-language)。
 
-ADFS 部署的第一步是部署联合服务器。如果运行的是 Windows Server 2008 R2，则需要先[下载并安装 ADFS](http://bit.ly/10j6tEp)。
+AD FS 提供多种规则模板，例如传递或筛选输入声明、发送 LDAP 属性、发送组成员身份、转换输入声明，以及基于输入声明允许或拒绝用户访问。规则集中的规则按管理界面显示的顺序从上到下执行，每条规则在该轮处理过程中执行一次，但其签发语句可以针对多组匹配声明分别执行；后续规则可以使用前面规则添加到输入声明集中的结果。因此，规则顺序会影响最终结果。每个规则集开始时，输出声明集为空；输入声明不会自动成为输出声明。转换产生新声明也不会删除原输入声明，已经加入输出集的声明不会因后续规则不匹配而撤回。应优先使用规则模板表达常见业务逻辑；只有模板无法满足要求时，才编写自定义 Claim Rule Language。
 
-> **警告**：Windows Server 2008 R2 附带的 Active Directory 联合身份验证服务( Active Directory Federation Services ,ADFS) 版本为 ADFS 1.0。ADFS 1.0 与 ADFS 2.0 显著不同，因此请务必确保部署的是最新版本。
+#### 授权规则与声明转换的区别
 
-如果运行的是 Windows Server 2012，则 ADFS 2.1 作为可选服务器角色开箱即用。ADFS 2.0 与 ADFS 2.1 的唯一区别在于，后者支持将嵌入 Kerberos 票据中的动态访问控制( Dynamic Access Control ,DAC) 声明作为 ADFS 声明发送。无论运行哪个 ADFS 版本，本章中的说明均适用。
+授权规则决定用户是否可以获得某个 RP 的令牌；签发转换规则决定令牌中包含哪些声明。这两个问题不能混为一谈。
 
-适用于 Windows Server 2008 R2 的可下载安装程序以及 Windows Server 2012 开箱即用的角色安装程序都足够智能，能够自动安装 ADFS 的先决条件。两个安装向导都会询问您是要安装联合服务器( Federation Server ) 还是联合服务器代理( Federation Server Proxy )。在此步骤中，应保留默认选项“联合服务器”。
+例如，允许某个用户获得应用令牌，并不意味着可以将该用户的所有 AD DS 属性都放入令牌。反过来，即使规则能够生成某个 Role Claim，也不代表该用户一定通过了 RP 的访问授权判断。
 
-##### 证书
+生产环境不应默认使用“Permit All Users”作为所有应用的授权策略。应根据业务要求限制可获得令牌的用户或组，并仅发布应用需要的最少声明。
 
-Active Directory 联合身份验证服务( Active Directory Federation Services ,ADFS )需要多个安全套接字层( Secure Sockets Layer ,SSL )证书才能正常运行。至少，需要为联合身份验证服务( Federation Service )的完全限定域名( Fully Qualified Domain Name ,FQDN )提供一个证书（在我们的示例中是 [*sts.cohovines.com*](http://sts.cohovines.com/)）。请确保访问该服务的客户端信任此证书。
+#### 外部属性存储
 
-为了获取 SSL 证书，需要生成*证书签名请求* ( Certificate Signing Request ,CSR )，然后将该请求提交给*证书颁发机构* ( Certification Authority ,CA )。生成 CSR 的方法有很多。我们通常使用 DigiCert 提供的免费实用工具，DigiCert 是一家信誉良好的商业 CA，客户服务出色。可以从 https://www.digicert.com/util/ 下载该实用工具，并直接在联合身份验证服务器( Federation Server )上运行。该工具创建的 CSR 可以提交给任何内部或商业 CA。
+AD FS 可以从配置的属性存储中读取额外数据，并将其映射为声明。常见来源包括 AD DS、LDAP、SQL Server 和自定义属性存储。
 
-要创建 CSR，请在联合身份验证服务器上启动该实用工具，然后单击“Create CSR”。根据你的环境填写表单。Common Name 字段应为联合身份验证服务的 FQDN，如图 21-6所示。收到 CSR 后，即可将其提交给 CA。
+外部属性存储扩大了声明处理的能力，也增加了安全和可用性依赖。配置前应明确：
 
-![DigiCert CSR creation wizard](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663587.webp)
+- AD FS 服务账户具有什么读取权限；
+- 哪些属性可以进入最终令牌；
+- 外部存储不可用或查询无结果时的处理方式：区分查询失败与属性缺失，检查规则执行错误及必要声明是否存在，不能将查询异常视为授权成功；
+- 查询是否可能泄露密码、密钥或其他敏感数据；
+- 外部存储的响应时间是否会影响登录流程。
 
-图 21-6. DigiCert 创建 CSR 向导
+参考：[Microsoft Learn：Configure Claim Rules](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/configure_claim_rules)、[The Role of the Claims Pipeline](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/the-role-of-the-claims-pipeline)、[The Role of Claim Rules](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/the-role-of-claim-rules)。
 
-当 CA 返回证书后，使用该实用工具底部的“Import”按钮导入结果。完成此操作后，应会看到证书带有绿色对勾，类似于图 21-7。如果要部署联合身份验证服务器场( Federation Server Farm )或联合身份验证服务器代理( Federation Server Proxy )，可以使用屏幕底部的“Export”按钮将证书导出为个人信息交换( Personal Information Exchange ,PFX )文件，然后在其他服务器上导入。
+### 21.6 自定义登录页面与属性存储
 
-![DigiCert certificate](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663588.webp)
+#### 登录页面定制
 
-图 21-7. DigiCert 证书
+AD FS 允许管理员自定义登录页面的主题，包括组织标识、说明文字和页面布局，使登录界面与组织的视觉风格保持一致。
 
-除用于 HTTPS 传输保护的 TLS 证书外，联合服务还使用令牌签名证书（Token-Signing Certificate）和令牌解密证书（Token-Decrypting Certificate，也称 Token-Encryption Certificate）。前者的私钥用于签署本服务发出的令牌；后者用于解密其他可信声明提供方加密后发给本服务的令牌。AD FS 默认可以自动生成相应的自签名证书并在适用配置下进行轮换。三类证书的信任对象及密钥用途不同，后续服务配置章节会进一步介绍。参见 [Microsoft：令牌签名和解密证书](https://learn.microsoft.com/windows-server/identity/ad-fs/operations/configure-ts-td-certs-ad-fs)。
+**历史背景：** AD FS 2.0 的被动联合登录页面由 IIS 承载，可以通过 ASP.NET 页面进行定制。Windows Server 2012 R2 中的 AD FS 不再依赖 IIS 承载联合服务，页面定制改用 AD FS 提供的 Web Theme 机制。不同版本支持的定制选项有所区别。
 
-![AD FS 的三类证书](./image/diagrams/adfs-certificate-roles.svg)
+在支持 Web Theme 的版本中，应使用 AD FS 提供的 PowerShell 命令管理主题，例如 `New-AdfsWebTheme`、`Set-AdfsWebTheme` 和 `Set-AdfsWebConfig`，分别用于创建主题、修改主题及设置全局 Web 配置。主题属于联合服务配置，而不是单台服务器上的独立网页。不应直接修改产品安装目录中的文件；这类修改可能在更新或修复时被覆盖。
 
-*补充示意图：区分 HTTPS 通道、令牌签名与入站令牌解密；证书信任和用途必须分别配置。*
-
-##### 配置活动目录联合身份验证服务( Active Directory Federation Services ,ADFS )
-
-安装完成后，可以启动 ADFS MMC 管理单元。在控制台中，单击链接以启动 AD FS 联合服务器配置向导以开始。在继续操作之前，请花点时间查看侧栏“ADFS 配置向导权限”，以确保向导在最后不会失败。
-
-ADFS 配置向导权限
-
-如果未以域管理员身份运行，配置向导将失败。这是因为向导必须将一个密钥共享容器发布到 Active Directory 中的 Program Data 容器。
-
-此容器用于联合服务器安全地共享私钥，具体来说是令牌签名和令牌加密证书。如果无法以 Domain Admins 组成员的身份运行配置向导，则有几个选项。
-
-第一种选择是让域管理员提前运行 *Set-ADFSCertSharingContainer* PowerShell cmdlet。这将在 Active Directory 中创建容器，并设置 ADFS 服务帐户管理该容器的权限。
-
-第二种选择是在 Program Data 下预先创建一个名为 Microsoft 的容器，然后在 Microsoft 容器内创建第二个名为 ADFS 的容器。向运行 ADFS 配置向导的用户委派 Active Directory 中 ADFS 容器的完全控制权限。
-
-图 21-8 显示了成功安装 ADFS 后，Active Directory 中发布的密钥共享容器。如果域中有多个 ADFS 场，则会发现多个 ADFS 容器。
-
-![Key sharing container](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663589.webp)
-
-图 21-8. 密钥共享容器
-
-> **注意**：如果要使用 SQL Server 数据库而非 WID 作为配置数据库,则需要使用命令行工具来配置 ADFS。该工具名为 *fsconfig.exe*,位于 *%windir%\ADFS* 中。
-
-首先会询问你是要部署新的联合身份验证服务,还是加入现有服务器场,如图 21-9所示。请选择"Create a new Federation Service"选项。
-
-
-
-
-![Create or join a federation service](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663590.webp)
-
-
-图 21-9. 创建或加入联合身份验证服务
-
-接下来,你将可以选择创建新的联合服务器场或安装独立服务器,如图 21-10所示。即使你不打算添加其他联合身份验证服务器,我们也建议选择创建单服务器场。
-
-> **警告**：独立服务器( Standalone Server )无法在后续阶段过渡为联合服务器场( Federation Server Farm )。
-
-
-![Create a standalone server or server farm](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663591.webp)
-
-
-图 21-10. 创建独立服务器或服务器场
-
-ADFS 要在服务器场环境中运行,还需要一个服务账户( Service Account )。该服务账户应为普通的 Active Directory 用户账户,唯一区别在于需要在其上列出联合身份验证服务( Federation Service )的服务主体名称( Service Principal Name ,SPN )。这些服务主体名称通常类似于 `http/sts` 和 `http/sts.cohovines.com`。
-
-配置向导将提示您选择一个 SSL 证书,用于分配给 ADFS 所使用的 Internet 信息服务( Internet Information Services ,IIS )网站。请确保所选证书与您的联合身份验证服务名称匹配,如图 21-11 所示。如果需要更改,之后可以方便地在 IIS 管理控制台中进行操作。
-
-
-
-
-![Federation service name configuration](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663592.webp)
-
-
-图 21-11. 联合身份验证服务名称配置
-
-最后,配置向导将显示待执行任务的摘要,供您继续操作前查看。向导完成后,将显示已执行步骤及其结果的摘要,如图 21-12 所示。
-
-
-
-
-![Wizard results summary](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663593.webp)
-
-
-图 21-12. 向导结果摘要
-
-##### 服务配置
-
-向导完成后,您可以返回 ADFS 管理控制台。首先,右键单击 *Service* 文件夹,然后单击"编辑联合身份验证服务器属性"。在此您可以配置 ADFS 环境的关键详细信息,这些信息将发布给您与之建立联合关系的各方。
-
-在"常规"选项卡上,可以为服务配置显示名称。在"组织"选项卡上,可以发布 ADFS 支持团队的联系信息,这些信息将列在 ADFS 服务器的联合身份验证元数据中。联合身份验证元数据( Federation Metadata )用于自动配置各方之间大部分信任关系。最后,在"事件"选项卡上,可以调整服务的日志记录和审核设置。
-
-> **警告**：初始配置期间，必须设置“常规”选项卡上的“联合身份验证服务名称”和“联合身份验证服务标识符”值。部署 ADFS 后再更改这些值，可能会破坏你与其他各方之间的信任关系！
-
-开始配置联合身份验证之前，应处理好的第二个配置项是令牌签名与令牌加密证书的问题。正如本章前面所述，ADFS 颁发的每个令牌都使用 ADFS 令牌签名证书进行签名。你信任的组织会在本地保留一份 ADFS 服务器公钥的副本，以便验证从你的 ADFS 环境接收的每个令牌。
-
-这里会产生两个问题。第一，令牌签名证书和令牌加密证书是自签名证书。自签名证书在服务器本地生成，并非由受信任的证书颁发机构( Certificate Authority ,CA)颁发。某些联合身份验证平台不认为由不受信任（例如自签名）证书签名的令牌有效，即使该签名在密码学上是有效的。在这些情况下，你必须说服另一方信任你的令牌签名证书，或者使用来自商业 CA 的令牌签名证书。
-
-第二个问题是证书过期。与你建立信任关系的各方必须在本地保留一份令牌签名证书公钥的副本，因此当该证书过期时，他们还需要一种机制来更新该公钥。目前有一种协议，允许依赖方( Relying Party )在令牌签名证书公钥可用时自动获取新公钥，但许多联合身份验证平台（及应用程序）并未实现该协议。因此，当证书过期时，信任关系将失效，对联合应用程序的访问将受到影响。
-
-由于用于令牌签名的证书非常重要，而且日后很难更改，因此我们建议你获取一张商业颁发的令牌签名证书( Token Signing Certificate )，其到期时间尽可能晚。考虑到一两年后轮换证书的成本，预先购买具有三年(或更久)有效期的证书所增加的支出是非常值得的。令牌签名证书上的使用者名称完全不重要。我们通常会在服务证书( Service Certificate )所用的完全限定域名( Fully Qualified Domain Name ,FQDN)后附加“-signing”(例如 *sts-signing.cohovines.com*)。此外，你购买证书的证书颁发机构( Certification Authority ,CA)必须在证书的授权信息访问( Authority Information Access ,AIA)字段中包含证书颁发机构颁发者 OID (有关示例，请参见图 21-13)。这是一项鲜为人知的要求，购买证书前你需要向你的 CA 了解清楚。在本书出版时，我们知道 DigiCert (前文提到过) 和 Entrust 会在其证书中包含这些字段。
-
-![Certificate details](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663594.webp)
-
-图 21-13. 证书详细信息
-
-我们已经提到过令牌加密证书( Token Encryption Certificate )，但到目前为止尚未讨论它。不讨论它的原因很简单——我们不建议你在任何信任关系( Trust Relationship )中启用令牌加密。ADFS 与最终用户或联合方( Federated Party )之间的任何事务(包括令牌)内容，在浏览器中已通过 SSL 受到保护。启用令牌加密后，令牌本身会使用令牌加密证书进行加密。如果你需要对 ADFS 与另一方之间的交互进行故障排除，那么令牌加密会让你几乎无法做到这一点。
-
-#### 联合服务器代理（ Federation Server Proxy ）
-
-部署联合服务器代理非常简单。除了部署向导之外，它没有需要配置的实际设置。涉及的唯一步骤是安装 Active Directory 联合身份验证服务（ Active Directory Federation Services ，ADFS）服务器角色，并在第一步中选择“联合身份验证服务代理（ Federation Service Proxy ）”（图 21-14），然后运行向导。
-
-![Add Roles and Features Wizard](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663595.webp)
-
-图 21-14. 添加角色和功能向导
-
-对于联合服务器（ Federation Server ）角色，你需要导入一个证书，以供 ADFS 使用的 IIS 网站使用。你可以使用前面讨论的 DigiCert 工具完成此操作。实际上，你可以直接导入联合服务器上正在使用的证书副本：只需使用 DigiCert 工具将该证书导出为 PFX 文件，然后将其导入到联合服务器代理上。
-
-导入证书后，启动 Internet Information Services 管理器 MMC 管理单元。在左侧的“连接”窗格中，浏览到 *Sites\Default Web Site*。接下来，在右侧的“操作”窗格中，单击“绑定”，如 图 21-15 所示。单击“添加”，将“类型”改为“https”，然后从“SSL 证书”下拉列表中选择你的证书，如 图 21-16 所示。
-
-![IIS Manager](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663596.webp)
-
-图 21-15. IIS 管理器
-
-![Add Site Binding dialog](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663597.webp)
-
-图 21-16. 添加站点绑定对话框
-
-接下来，必须在联合服务器代理上配置 hosts 文件，以将联合身份验证服务（ Federation Service ）的名称解析为联合服务器或联合服务器前面的负载均衡器 VIP。为此，可以从提升权限的命令提示符中使用记事本打开 *%windir%\system32\drivers\etc* 中的 hosts 文件。
-
-在该文件的底部，输入联合服务器或负载均衡器 VIP 的 IP 地址，按 Tab 键，然后在新行输入联合身份验证服务名称（例如 *sts.cohovines.com*），如 图 21-17 所示。
-
-> **警告**：将 IP 地址与主机名分开时，必须使用制表符，这一点非常重要！
-
-
-
-
-![Editing the hosts file](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663598.webp)
-
-
-图 21-17. 编辑 hosts 文件
-
-完成 *hosts* 文件的编辑后，启动 AD FS 联合服务器代理配置向导。该向导将根据 IIS 中导入的 SSL 证书自动填充联合服务名称。单击 图 21-18 中所示的"测试连接"按钮，以确保在继续操作之前不存在连接问题（如防火墙或名称解析问题）。
-
-
-
-
-![The AD FS Federation Server Proxy Configuration Wizard](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663599.webp)
-
-
-图 21-18. AD FS 联合服务器代理配置向导
-
-单击"下一步"后，系统将提示您输入联合服务器场的管理员凭据。这些凭据仅用于建立代理与联合服务器之间的关系。您输入的凭据必须具有联合服务器的本地管理员访问权限。如果凭据有效，系统将显示将要执行的步骤摘要。
-
-图 21-19 显示了联合代理服务器配置成功的结果。完成初始配置无需进一步操作。
-
-
-
-
-![Federation proxy configuration results](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663600.webp)
-
-
-图 21-19. 联合代理配置结果
-
-### 21.4. 信赖方信任
-
-作为典型的企业用户，您在活动目录联合身份验证服务（Active Directory Federation Services，ADFS）中执行的大部分配置工作很可能都属于信赖方的范畴。术语*信赖方*（Relying Party，RP）是 ADFS 对通常所认为的、依赖您的 ADFS 基础结构进行身份验证的应用程序的称呼。例如，它可以是内部开发的、支持声明（Claims）的应用程序，也可以是 [*salesforce.com*](http://salesforce.com/) 之类的云托管服务，或者外包的人力资源和薪资应用程序。
-
-准备设置 RP 时，会遇到几种情形。最理想的情况是，RP 提供*联合身份验证元数据文档*（Federation Metadata Document）。这是 RP 在其服务器上发布的 XML 文档（有时也直接以文件形式提供给您），其中包含配置信任关系所需的全部详细信息。如果您想查看 ADFS 环境的联合身份验证元数据，请浏览[此链接](http://bit.ly/12p5Leh)，并将完全限定域名（Fully Qualified Domain Name，FQDN）替换为您环境中的相应值。
-
-如果您的 RP 不提供联合身份验证元数据，则需要在“添加信赖方信任向导”中手动输入多个值。为完整起见，我们将通过一个不发布联合身份验证元数据的应用程序来演练此场景。
-
-首先，打开 ADFS 管理控制台，浏览到 *AD FS\信任关系\信赖方信任*。右键单击，然后单击“添加信赖方信任”。启动向导并选择“手动输入有关信赖方的数据”，如图 21-20 所示。
-
-
-
-
-![Adding relying party trust manually](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663601.webp)
-
-
-图 21-20. 手动添加信赖方信任
-
-接下来，为应用程序提供名称和描述。在此示例中，我们将该应用程序称为“Federation Demo”。我们建议您使用描述字段来跟踪该应用程序的相关信息，例如组织中与该应用程序关系的负责人以及建立信任的日期。
-
-在“选择配置文件”屏幕上，使用默认的 ADFS 配置文件。在“配置证书”屏幕上，可以指定要使用的令牌加密证书（Token Encryption Certificate）。您需要导入信赖方的令牌加密证书的公钥，以便在此处手动配置。如本章前面所述，为便于故障排除，我们不建议使用令牌加密证书。
-
-Figure 21-21 展示了"配置 URL"屏幕。在此处,你需要指定 ADFS 在颁发令牌后应将用户重定向到的 URL。同时,你还必须在此屏幕上指明应用程序支持的是 WS-Federation 还是 SAML 2.0。在本例中,我们的应用程序支持 WS-Federation,用户应被重定向到[此链接](http://bit.ly/Z70CAM)。在开始信任设置流程之前,你需要先向信赖方( Relying Party ,RP )的支持团队获取该 URL。
-
-
-
-
-![Configuring the relying party trust URL](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663602.webp)
-
-
-图 21-21. 配置信赖方信任 URL
-
-接下来,你需要指定 RP 提供的标识符。ADFS 正是通过它来识别来自某个特定应用程序的请求。默认情况下,你在 Figure 21-21 中提供的 URL 会预先填入此处,如 Figure 21-22 所示。该值本质上可以是任意的,它会被包含在应用程序发出的身份验证请求中。与 URL 一样,你需要提前从 RP 的支持团队处收集此数据。
-
-
-
-
-![Configuring the relying party trust identifier](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663603.webp)
-
-
-图 21-22. 配置信赖方信任标识符
-
-单击"下一步",并在"选择颁发授权规则"屏幕上选择"允许所有用户访问此信赖方"。我们将在下一节讨论声明规则时简要介绍颁发授权规则。随后出现的确认屏幕将以选项卡形式汇总你在向导中所做的全部选择。所有这些选择日后均可更改,但你应当花点时间复查一遍,确保没有明显的错误。
-
-默认情况下,当你完成向导后,其最后一个屏幕会允许你为新建立的 RP 信任启动声明规则编辑器。我们将在下一节更详细地探讨声明规则;简而言之,它们让你定义应向 RP 发送哪些声明,以及这些声明在传递给 RP 之前是否需要先行转换。
-
-### 21.5. 声明规则( Claims Rules )和声明管道( Claims Pipeline )
-
-上一节中，我们使用示例应用程序创建了一个信赖方( Relying Party ,RP )信任。在该过程结束时，我们建立了一个信任，但未配置 ADFS 向应用程序发送任何声明( Claims )。如果不发送任何声明，RP 信任的价值就相当有限。
-
-声明管道（Claims Pipeline）是 AD FS 对传入声明进行接受、授权判断及输出转换的处理模型。声明规则（Claim Rule）在各阶段执行指定的筛选、转换、补充或授权逻辑。需要区分用于决定是否可以签发令牌的规则与用于确定令牌中包含哪些声明的规则。
-
-#### 管道
-
-声明在到达依赖方的途中会经过若干环节。为便于讨论,我们假定你使用 Active Directory 作为唯一的声明提供程序。图 21-23 展示了声明管道的示意图。
-
-
-
-
-![The claims pipeline](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663604.webp)
-
-
-图 21-23. 声明管道
-
-声明提供程序是声明进入管道的入口。声明提供程序向 ADFS 提供声明。你可以使用接受转换规则( Acceptance Transform Rules )来确定声明提供程序中的哪些声明可供依赖方信任( Relying Party Trust )使用。查看 Active Directory 声明提供程序信任的默认接受转换规则(图 21-24),你会发现这份列表相当空。
-
-
-
-
-![Acceptance transform rules for Active Directory claims provider trust](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663605.webp)
-
-
-图 21-24. Active Directory 声明提供程序信任的接受转换规则
-
-AD 声明提供方并不默认把用户对象的全部 LDAP 属性交给应用程序。它可以提供与认证及账户身份相关的声明，例如 SID、组成员身份和认证信息。对于需要从目录获取的其他属性，可以通过相应声明规则访问配置好的属性存储，并仅向需要这些信息的信赖方签发相关声明。
-
-经过接受转换规则的声明可供目标信赖方的授权阶段使用。在原书讨论的 AD FS 规则模型中，颁发授权规则（Issuance Authorization Rules）用于判断请求者是否可以获得发给该信赖方的令牌，规则可以根据受信任的声明及属性产生 Permit 或 Deny 授权声明。不能只检查是否存在 Permit 而忽略 Deny 等约束。图 21-25 展示了示例信赖方的 Permit Access to All Users 规则；实际环境应根据应用的访问策略配置。较新版本还支持访问控制策略等管理方式。
-
-
-
-
-![Issuance authorization rules](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663606.webp)
-
-
-图 21-25. 颁发授权规则
-
-颁发转换规则（Issuance Transform Rules）决定向指定信赖方签发哪些业务声明以及如何转换其值。接受转换阶段的结果可分别作为授权规则和颁发转换规则的输入，不应把授权阶段产生的 Permit/Deny 声明直接理解为最终业务声明。系统只有在授权条件满足时才会将最终声明封装进令牌并签发。没有配置相应的输出规则时，信赖方可能无法获得应用需要的身份属性。
-
-#### 通过管道创建和发送声明
-
-生成要发送给信赖方( Relying Party ,RP )的声明主要有两种方式:一是通过声明提供方信任,二是通过信赖方信任的颁发转换规则。在声明提供方信任上定义声明集的好处在于,你可以拥有一组可供所有信赖方信任使用的集中式声明。这有助于减轻管理负担,并在进行故障排除或全局更改时,减少需要检查的位置数量。
-
-要编辑活动目录( Active Directory )声明提供方信任的声明规则,请导航至 *AD FS\信任关系\声明提供方信任*。选择“活动目录”,然后在右侧任务窗格中单击“编辑声明规则”。若要以用户属性的形式向管道添加更多声明,请单击“添加规则”。
-
-你可以从五种声明规则模板中进行选择。以下是对每种模板的简要说明:
-
-- **以声明形式发送 LDAP 属性**
-
-  此规则会将用户的一个或多个属性注入声明管道。除了注入活动目录属性之外,你还可以使用其他基于 LDAP 的属性存储,例如 AD LDS 服务器。
-
-- **以声明形式发送组成员身份**
-
-  如果需要根据用户是否属于某个组来向管道中插入声明,请使用此规则。例如,如果你想要有一个名为 IsSupervisor 的声明,并且组织中的所有主管都属于一个名为 Supervisors 的组,那么你就可以使用此规则。
-
-- **转换传入声明**
-
-  此规则使你能够对管道中已有的声明执行非常基本的转换操作。你可以更改声明的类型、执行基本的字符串替换,或转换电子邮件后缀。在考虑此规则模板时,请注意 图 21-24 中每条声明规则都有编号。规则是按顺序处理的。换句话说,在有序列表中,每条规则都可以访问在其之前(以及整个管道中更早)已添加到管道中的所有声明。
-
-- **传递或筛选传入声明**
-
-此规则本质上与之前的模板类似。你主要会在依赖方信任上使用此模板。你使用传递函数来指示活动目录联合身份验证服务( Active Directory Federation Services ,ADFS)在管道中向依赖方( Relying Party ,RP)发出声明。筛选功能适用于仅当声明与特定值匹配或以特定值开头时才发出声明。如果声明不匹配筛选规则，则不会被传递。
-
-- **使用自定义规则发送声明**
-
-  ADFS 有一种完整的自定义语言，称为 *声明规则语言*。此语言用于表达复杂的自定义表达式，这些表达式决定是否发出声明，使你能够对声明值执行复杂的转换，并能够访问自定义属性存储和结构化查询语言( Structured Query Language ,SQL)属性存储。解释声明规则语言是一个庞大的主题，本章没有足够的篇幅来讨论。Microsoft 已经[在线](http://bit.ly/WWQ1ee)记录了许多常见示例，如果你想采用自定义声明规则，我们鼓励你从那里开始。
-
-现在我们已经讨论了可用的规则模板类型，让我们利用它们向管道中添加一些声明。在向导中，选择“以声明形式发送轻型目录访问协议( Lightweight Directory Access Protocol ,LDAP)属性”规则模板。创建一个规则来发送用户的名称和位置属性，如图 21-26 所示。
-
-在图 21-26 中，我们将用户的名和姓、显示名称以及城市和国家属性作为声明发送。你现在可能已经注意到，下拉列表中的默认选项缺少大多数属性。如果看不到想要的属性，你可以直接键入 Active Directory 属性名称。如果需要添加额外的传出声明类型，则需要为这些属性创建声明说明。有关如何操作的更多信息，请参阅侧边栏“创建声明说明”。
-
-![Send LDAP attributes as claims](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663607.webp)
-
-图 21-26. 以声明形式发送 LDAP 属性
-
-创建声明说明
-
-声明描述( Claim Description )以统一资源标识符( Uniform Resource Identifier ,URI)的形式为声明提供唯一标识符,同时还包含一些标志,用于控制该声明是否会在 AD FS 环境的联合元数据( Federation Metadata )中发布。在联合元数据中发布声明完全可选;它为你提供了一种途径,可用于告知联合伙伴你接受哪些声明(就声明提供方信任( Claims Provider Trust )而言)以及你发布哪些声明(就信赖方信任( Relying Party Trust ,RP trust)而言)。
-
-要创建新的声明描述,请在 ADFS 管理控制台中浏览到 *AD FS\Service\Claim Descriptions*,然后在右侧的任务窗格中单击"添加声明描述"。
-
-根据声明的需要填写图 21-26 中所示的对话框。声明标识符应是格式正确的 URI,但它并不需要真正指向任何目标。该 URI 只是声明的唯一标识符。如果你希望为该声明发布元数据,可以选择选中底部的两个复选框。
-
-
-
-
-![Add claim description dialog](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663608.webp)
-
-
-图 21-27. 添加声明描述对话框
-
-完成向导后,再次单击"添加规则"。这一次,我们将使用"将组成员身份作为声明发送"模板来为全职员工创建一个声明。图 21-28 展示了如何指定一个组,并在用户是该组成员时设置声明的值。
-
-
-
-
-![Send a claim based on group membership](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663609.webp)
-
-
-图 21-28. 基于组成员身份发送声明
-
-至此,我们已经添加了一些可供所有 RP 信任使用的声明,接下来配置我们之前创建的那个 RP 信任,使其发出这些声明。在 ADFS 管理控制台中找到 Federation Demo RP 信任,然后单击"编辑声明规则"。在"颁发转换规则"选项卡上,单击"添加规则"。
-
-首先请注意,之前编辑声明提供方信任声明规则时可用的那些模板在这里同样可用。如果你愿意,也可以改为在 RP 信任上执行我们刚刚执行的相同配置步骤。这样做的效果是仅将这些声明提供给此 RP。由于流程中已经有了所需的声明,我们只需将它们传递过去即可。
-
-使用“通过或筛选传入声明( Pass Through or Filter an Incoming Claim )”模板，并将其配置为传递“名”( Given Name )声明，如图 21-29所示。对我们已配置的其他每种声明类型重复此操作：
-
-- 姓氏( Surname )
-- 显示名称( Display Name )
-- 城市( City )
-- 国家/地区( Country )
-- 全职员工( FullTimeEmployee )
-
-> **注意**：除非你已自定义过 Active Directory 联合身份验证服务( Active Directory Federation Services ,ADFS )的实现，否则需要完成侧栏创建声明描述( Creating Claim Descriptions )中的步骤，将 Display Name、City、Country 和 FullTimeEmployee 声明添加到 ADFS。
-
-
-
-
-![Passing through the Given Name claim](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663610.webp)
-
-
-图 21-29. 传递 Given Name 声明
-
-完成后，你的颁发转换规则( Issuance Transform Rules )应与图 21-30类似。
-
-
-
-
-![Issuance transform rules for RP trust](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663611.webp)
-
-
-图 21-30. RP 信任的颁发转换规则
-
-图 21-31展示了我们刚创建的声明规则的结果。截图展示了可从[此链接](http://bit.ly/YEJGrj)获取的示例应用程序的输出。该应用程序仅输出联合身份验证服务器( Federation Server )发送的所有声明。配置完成后，它是测试 ADFS 声明规则的实用工具。
-
-
-
-
-![Claims sent to demo application](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663612.webp)
-
-
-图 21-31. 发送到演示应用程序的声明
-
-总结来说，在本节中我们配置了声明提供方信任( Claims Provider Trust )( Active Directory )，将多个声明添加到管道中，供系统中的所有依赖方( Relying Party ,RP )使用。为此，我们首先为每个自定义声明添加了声明描述，然后使用"将 LDAP 属性作为声明发送"( Send LDAP Attributes as Claims )模板将用户属性添加到管道，并使用"将组成员身份作为声明发送"( Send Group Membership as a Claim )模板在用户属于特定组时添加声明。最后，我们向 RP 信任的颁发转换规则添加了直通规则，以将声明发送给 RP。
-
-### 21.6. 自定义 ADFS
-
-只需少量配置，ADFS 即可开箱即用。不过，您很可能希望对使用体验进行一些自定义。根据自定义目标的不同，这项工作涉及的范围可能会有很大差异。组织最常进行的两种主要自定义是：对基于表单的登录（ Forms-Based Logon ）页面和主领域发现（ Home Realm Discovery ）页面进行外观/体验（或功能）调整，以及添加自定义属性存储（ Attribute Store ）。
-
-#### 基于表单的登录页面
-
-当用户通过 ADFS 代理从企业网络外部访问 ADFS 时，默认情况下将使用基于表单的登录页面进行登录。这些页面的默认外观平淡而灰暗。您可能需要与 Web 或市场部门协作，对这些页面进行自定义，使其符合企业品牌形象，并更具视觉吸引力。
-
-Microsoft 提供了一份自定义这些页面的指南，可从 [microsoft.com](http://bit.ly/XHCfti) 获取。您希望进行的修改的复杂程度（例如更改颜色或添加徽标）将决定这项任务是否最好交给 ASP.NET 开发人员来完成。所有可自定义的文件都位于 ADFS 服务器上的 *c:\inetpub\adfs\ls* 目录中。在开始之前，请务必对原始页面进行备份，以备需要回滚时使用。
-
-如果您只是想添加一个徽标，请编辑 *c:\inetpub\adfs\ls* 中的 *web.config* 文件，将 `logo` 设置更改为徽标文件的名称（或者直接将文件保存为 *logo.png*）。Microsoft 建议文件尺寸为宽 600 像素、高 100 像素，以获得最佳效果。
+登录页面主题用于呈现身份验证界面，不负责决定身份验证方法、信任关系或令牌签发策略。自定义脚本仍会在用户浏览器中执行，因此应将主题资源纳入代码审查，避免向未经授权的外部站点传输登录信息。
 
 #### 属性存储
 
-属性存储（ Attribute Store ）用于从外部系统提供声明（ Claim ）。在开箱即用的状态下，ADFS 支持从 Active Directory、AD LDS 等 LDAP 服务器以及 SQL 服务器中获取属性。如果您需要从其他系统（例如人力资源系统或 Oracle 数据库）提供声明，则必须开发自定义属性存储来实现。
+属性存储为声明规则提供查询数据的接口。AD DS 是内置属性来源之一，AD FS 还支持 LDAP、SQL Server 和自定义属性存储。例如，AD FS 可以根据已验证的用户标识查询业务数据库中的部门或业务角色，再将查询结果转换为声明。
 
-开发自定义属性存储需要 .NET 开发技能，这超出了本书的讨论范围。入门文档可从 [microsoft.com](http://bit.ly/XHCfti) 获取。请务必对您的实现进行全面测试，尤其是在错误处理和性能方面。
+**补充：** 属性存储查询发生在声明规则处理过程中。规则指定属性存储、查询及参数，并将返回值映射为指定类型的声明。属性存储不独立签发令牌，也不负责验证用户身份。查询得到的属性是否进入最终令牌，取决于相应规则集的输出及后续签发策略。
 
-### 21.7. ADFS 故障排除
+自定义属性存储需要实现 AD FS 支持的 .NET 属性存储接口，并将组件部署到需要执行规则的联合服务器上。代码在联合服务进程的安全上下文中运行；访问外部数据源时使用的身份则取决于连接配置和实现，例如 Windows 集成身份验证或独立的数据库凭据。实现时需要处理连接配置、参数化查询、超时和异常等事项。
 
-对 Web 开发者来说，ADFS 的故障排除可能是自然而然的事情，因为所用的一些关键工具都是传统的 Web 调试工具。对于 IT 专业人员来说，学习曲线会高得多，因为从传统事件日志中可以获取的数据量相对有限。
+属性存储是联合服务的信任边界之一。用于授权的角色或组属性应来自受控的数据源，并通过稳定且唯一的用户标识建立映射。服务账户或连接账户只应获得所需的读取权限。查询失败与查询无结果应分别处理，不能将外部数据源故障视为授权成功。
 
-在我们深入研究几个工具之前，您工具箱中的第一个技巧是 Internet Explorer(IE) 的 InPrivate 浏览模式。InPrivate 可阻止访问或保存 Cookie，并掩盖您的浏览历史记录，从而提高安全性。您可以通过按 Ctrl-Shift-P 在 IE 中开启 InPrivate 模式。或者，您可以右键单击任务栏中的 Internet Explorer 图标，然后单击“开始 InPrivate 浏览”。当您处于 InPrivate 模式时，您会在地址栏左侧看到一个 InPrivate 标识符，以及启动页面上的帮助菜单，如图 21-32 所示。
+**补充：官方参考**
 
-![Internet Explorer InPrivate Mode](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663613.webp)
+- [AD FS 用户登录页面定制](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/ad-fs-user-sign-in-customization)
+- [The Role of Attribute Stores](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/the-role-of-attribute-stores)
 
-图 21-32. Internet Explorer InPrivate 模式
 
-#### 事件日志
+### 21.7 AD FS 故障排除
 
-AD FS 内置了多种事件日志以及一个称为关联标识符( *correlation identifier* )的实用数据点，可协助您排查问题。每当用户在 AD FS Web 应用程序中遇到问题，都会弹出一个类似于图 21-33的错误界面。作为管理员，您需要特别关注其中的引用编号字段。
+排查 AD FS 故障时，先根据用户遇到的现象确定问题发生在哪个环节：浏览器能否访问 Federation Service，用户能否完成身份验证，上游信任是否正常处理令牌，AD FS 是否向 RP 签发令牌，以及 RP 能否验证收到的令牌。沿着这条流程逐步检查，比同时修改多个组件更容易定位问题。
 
+#### 检查 Federation Service 和证书
 
+首先确认故障发生在内部访问、外部代理访问还是两者共有的联合服务路径。检查 DNS 解析、负载均衡、TCP 443 连通性及服务状态，再查看 AD FS 服务配置及当前使用的证书。以下命令在具有相应权限的联合服务器上执行；SSL 绑定查询适用于 Windows Server 2012 R2 及后续版本。以下 PowerShell 命令可以分别显示服务属性、SSL 证书、令牌签名证书和令牌解密证书：
 
+~~~powershell
+PS C:\> Get-AdfsProperties
 
-![Error page with reference number](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663614.webp)
+PS C:\> Get-AdfsSslCertificate
 
+PS C:\> Get-AdfsCertificate -CertificateType Token-Signing
 
-图 21-33. 带引用编号的错误页面
+PS C:\> Get-AdfsCertificate -CertificateType Token-Decrypting
+~~~
 
-要查看 AD FS 日志并将其与图 21-33中显示的引用编号进行关联，请在联合身份验证服务器上启动事件查看器( Event Viewer )，然后浏览至 *Applications and Services Logs\AD FS\Admin*。接下来，依次点击“查看”→“添加/删除列”。添加“Correlation Id”列并重新排列显示的列，如图 21-34所示。
+检查证书时应分别核对 HTTPS 绑定、令牌签名及解密证书的用途、有效期和私钥可用性。签名证书轮换后，还应核对 RP 是否已取得新公钥；上游令牌加密失败则需核对上游使用的 AD FS 加密公钥。证书轮换与 TLS 绑定更新是不同操作。
 
+检查 Relying Party Trust 时，可以列出应用标识和协议配置：
 
+~~~powershell
+PS C:\> Get-AdfsRelyingPartyTrust |
+    Select-Object Name,Identifier,ProtocolProfile
+~~~
 
+检查 Web Application Proxy 时，在 WAP 服务器上查看代理配置：
 
-![Add/remove columns from Event Viewer](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663615.webp)
+~~~powershell
+PS C:\> Get-WebApplicationProxyConfiguration
+~~~
 
+#### 检查事件日志与 Correlation ID
 
-图 21-34. 在事件查看器中添加/删除列
+AD FS 的运行事件记录在事件查看器的“应用程序和服务日志 → AD FS → Admin”中。可以使用以下 PowerShell 命令查看最近的事件：
 
-请注意，图 21-33中显示的引用编号与两个事件的“Correlation Id”列中的值相匹配。具体来说，图 21-35中的事件告诉我们，没有配置与应用程序发送的标识符相匹配的信赖方信任( Relying Party Trust )。
+~~~powershell
+PS C:\> Get-WinEvent -LogName "AD FS/Admin" -MaxEvents 30
+~~~
 
+浏览器显示 AD FS 登录错误时，错误页面可能提供 Activity ID（活动 ID）、时间和其他诊断信息。应记录这些信息，在对应联合服务器的 Admin 日志中查找相同活动 ID 的事件；负载均衡环境中需要检查实际处理请求的节点。应用程序自身的 Correlation ID 不一定与 AD FS Activity ID 相同。事件 364 常见于被动联合请求处理失败，应结合事件中的异常信息定位原因，而不是仅凭事件编号判断。
 
+需要更详细信息时，可以在受控排查窗口中临时启用相关诊断日志。诊断日志可能包含用户标识、请求上下文和声明信息，收集后应限制访问并及时清理。
 
+#### 检查浏览器与网络请求
 
-![Error event with Correlation Id](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663616.webp)
+浏览器开发者工具中的 Network 面板可以查看登录过程中的 HTTP 请求和响应。排查时可以重点观察：
 
+- 登录过程中发生了哪些 HTTP 302 重定向；
+- 请求是否到达正确的 Federation Service；
+- SAML Response 或其他令牌是否成功返回；
+- 令牌返回后 RP 是否显示错误；具体拒绝原因需要结合 RP 日志及令牌验证配置判断，浏览器网络记录本身通常不能证明签名或受众验证失败；
+- 是否出现 TLS 证书验证、DNS 或网络连接错误。
 
-图 21-35. 带关联标识符的错误事件
+SAML Response 和其他安全令牌可能包含个人信息，也可能是可重放的 Bearer Token。不要把完整令牌直接贴到公开论坛、工单或普通日志中。若必须在授权测试环境中检查令牌，应先脱敏，并在完成分析后安全处理原始数据。
 
-如果 Admin 事件日志中的数据不够充分，您需要为 AD FS 启用跟踪日志( Trace Log )。为此，请依次点击“查看”→“显示分析和调试日志”。浏览至 *Applications and Services Logs\AD FS Tracing\Debug*，然后右键单击 Debug 日志并点击“启用日志”。重现您的错误并刷新视图。图 21-36显示了一个有用的事件，确认了图 21-35中的诊断结论。完成后，请务必右键单击 Debug 日志并点击“禁用日志”。
+#### 常见故障分类
 
-> **注意**：您需要重复相同的步骤，以将 Correlation Id 列添加到此日志的显示中。
+| 故障类别 | 重点检查 |
+| --- | --- |
+| TLS 连接失败 | 证书有效期、SAN、证书链、客户端信任和 HTTPS 绑定 |
+| Federation Service 无法访问 | DNS、服务名称、网络端口、负载均衡和服务状态 |
+| WAP 无法连接 AD FS | 代理信任证书、联合服务 TLS 证书信任、内部 DNS 和 HTTPS 连通性；SPN 仅在涉及相应 Kerberos 身份验证时检查 |
+| 上游令牌不被接受 | Claims Provider Trust、Issuer、签名证书、协议端点和 Acceptance Transform Rules |
+| 用户无法获得 RP 令牌 | Relying Party Identifier、授权规则、用户组声明和请求上下文 |
+| RP 拒绝令牌 | Issuer、Audience、Recipient（适用时）、签名公钥、令牌有效期、时钟同步、协议绑定和声明格式 |
+| 用户属性或角色缺失 | LDAP 属性映射、外部属性存储、Claim Rule 顺序和 Issuance Transform Rules |
 
+完成上述检查后，根据失败阶段回到相应组件核对配置。例如，TLS 错误应检查证书和 HTTPS 绑定；上游令牌验证失败应检查 Claims Provider Trust；RP 拒绝令牌则应核对应用标识、端点和令牌验证配置。
 
+**补充：** 排查声明缺失时，应分别检查接受转换规则的输出、签发授权结果和签发转换规则的输出。成功签发令牌不代表应用已经完成授权。修改配置前记录当前状态，每次只改变一个相关条件，并使用相同测试账户和应用复测。
 
+参考：[AD FS troubleshooting](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/troubleshooting/ad-fs-tshoot)、[AD FS logging and auditing](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/troubleshooting/ad-fs-tshoot-logging)。
 
-![Tracing events in the Debug log](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663617.webp)
 
+### 21.8 本章小结
 
-图 21-36. 跟踪调试日志中的事件
+AD FS 通过联合身份验证，让用户使用已有身份访问其他组织或应用程序。IdP 负责身份验证并签发令牌；在联合代理场景中，AD FS 也可以接受上游 IdP 的令牌，验证并转换声明，再向下游 RP 签发自己的令牌。RP 验证令牌的签发者、签名、受众及有效期等条件，并依据应用自身的授权策略处理资源访问。Claims Provider Trust 和 Relying Party Trust 分别描述上游身份来源和下游应用目标。
 
+本章介绍了联合身份验证的基本流程、SAML 和 WS-Federation 等协议、AD FS 的部署组件、WID 与 SQL Server 配置数据库、Web Application Proxy、信任关系，以及声明处理管道和规则语言。
 
+AD FS 的信任关系定义令牌交换边界，接受转换规则控制输入声明，签发授权决定是否允许签发，签发转换规则确定输出声明。TLS、令牌签名和令牌加密分别承担传输保护、来源与完整性验证以及内容保密的职责。
 
-#### Fiddler
+AD LDS 提供独立于 AD DS 域的 LDAP 目录服务；AD FS 提供联合身份服务。AD DS 的域信任、Kerberos PAC 和资源访问检查与 AD FS 的联合信任、协议令牌和应用授权属于不同机制。理解这些边界，有助于在部署和故障排查时准确识别负责处理请求的组件。对于新的云应用，Microsoft 建议评估 Microsoft Entra ID；现有 AD FS 环境则应根据应用协议、信任关系和声明规则规划后续维护或迁移。
 
-排查 Active Directory 联合身份验证服务( Active Directory Federation Services ,ADFS )时最重要的工具是一款名为 Fiddler 的免费工具。Fiddler 是一个 HTTP 代理，可让您通过友好的图形用户界面( Graphical User Interface ,GUI )查看 HTTP 流量。如果您以前使用过 Wireshark 或 Netmon 进行网络跟踪，可以将 Fiddler 视为这些工具的应用层版本。获取一份 [Fiddler](http://bit.ly/16Innkb) 并将其安装到您的工作站上。接下来，转到[此链接](http://bit.ly/Xinq3k)，安装 Fiddler 的加载项，以便轻松处理 HTML、XML 等。
+参考：[Microsoft Learn：AD FS Overview](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/ad-fs-overview)、[AD FS application migration to Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/migrate-ad-fs-application-howto)。
 
-最后，从[此站点](http://bit.ly/17hGfrl)下载 Fiddler 联合身份验证检查器。此加载项将使 Fiddler 能够解码 WS-Federation 和 SAML 标记。解压 *.zip* 文件，然后浏览到 *bin\Debug* 文件夹。将 *Thinktecture.FederationInspector.dll* 复制到 *C:\Program Files (x86)\Fiddler2\Inspectors.*，或复制到您计算机上安装 Fiddler 的位置。
-
-若要查看加密的 ADFS 流量，需要将 Fiddler 配置为拦截 HTTPS 流量。为此，请启动 Fiddler，然后转到 Tools→Fiddler Options。在“HTTPS”选项卡上，选中“Capture HTTPS CONNECTs”和“Decrypt HTTPs traffic”。接下来，系统会提示您生成一个证书，以便 Fiddler 拦截 SSL 流量，并配置 Windows 信任该证书，如图 21-37所示。您会收到另一个确认提示，要求导入该证书；最后，在出现用户账户控制( User Account Control ,UAC )提示后，还会收到最后一个确认提示。对所有这些提示都选择“是”。
-
-
-
-
-![Configuring certificate trust in Fiddler](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663618.webp)
-
-
-图 21-37. 在 Fiddler 中配置证书信任
-
-> **注意**：如果要在 Active Directory 联合身份验证服务( Active Directory Federation Services ,ADFS )服务器上使用 Windows 集成身份验证( Windows Integrated Authentication )，则必须先禁用扩展保护( Extended Protection )，然后才能使用 Fiddler。有关如何操作，请参阅侧栏配置扩展保护。
-
-完成这些步骤后，请浏览到联合应用程序( Federated Application )并登录。你将看到 Fiddler 中发生的每个步骤，如图 21-38 所示。
-
-![Fiddler trace of access to a federated application](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663619.webp)
-
-图 21-38. 访问联合应用程序的 Fiddler 跟踪
-
-具体而言，在图 21-38 中，将发生以下步骤（如“#”列所示）：
-
-1. 用户浏览到 https://fedapp.briandesmond.net/FederationDemo/。
-
-2. 应用程序将用户重定向到该应用程序中配置的 ADFS 服务器。
-
-   > **注意**：状态代码 301 和 302（Result 列）是 HTTP 重定向。
-
-3. ADFS 服务器再执行一次重定向，指向该应用程序正确的身份验证 URL。
-
-4. 系统会提示用户使用 Windows 集成身份验证向 ADFS 服务器进行身份验证。图 21-39 显示了 Fiddler 中正在使用的 Auth 检查器，可用于排查身份验证问题。
-
-   > **注意**：状态代码 401 通知浏览器用户必须向应用程序进行身份验证。
-
-5. 用户成功通过 ADFS 服务器的身份验证。图 21-40 显示了 Federation 检查器对发送到应用程序的 WS-Federation 令牌的解码结果。
-
-   > **注意**：状态代码 200 表示 HTTP 请求已成功完成。
-
-6. ADFS 服务器根据图 21-21 中在信赖方信任( Relying Party Trust )中配置的 URL，将用户重定向回应用程序。
-
-7. 用户成功访问该应用程序。
-
-![Fiddler Federation inspector](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663620.webp)
-
-图 21-39. Fiddler Federation 检查器
-
-配置扩展保护
-
-扩展保护( Extended Protection )是 Windows 安全更新中引入的一项安全功能,如 http://support.microsoft.com/kb/968389 中所述。通常情况下,建议启用它;但是,它会直接影响您使用 Fiddler 进行故障排除。如果启用了扩展保护,ADFS 将不断提示您进行身份验证,并且您将始终无法继续访问应用程序。
-
-如需出于故障排除目的禁用扩展保护,请在联合服务器( federation server )上执行以下步骤:
-
-1. 启动 Internet 信息服务( Internet Information Services ,IIS )管理器。您可以通过转到“开始”→“运行”并输入 **`inetmgr`** 来执行此操作。
-2. 在左侧的“连接”窗格中,浏览到 *Sites\Default Web Site\adfs\ls* 节点。
-3. 在中间窗格中双击“身份验证”图标。
-4. 选择“Windows 身份验证”,然后在右侧的“任务”窗格中单击“高级设置”。
-5. 将“扩展保护”更改为“关闭”,如图 21-41 所示。
-
-
-
-
-![Fiddler Auth inspector](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663621.webp)
-
-
-图 21-40. Fiddler Auth 检查器
-
-
-
-
-![Extended Protection settings](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663622.webp)
-
-
-图 21-41. 扩展保护设置
-
-### 21.8. 本章小结
-
-在本章中，我们探讨了活动目录联合身份验证服务( Active Directory Federation Services ,ADFS)。ADFS 是微软针对一个竞争激烈的市场领域给出的解决方案，该领域充满了各类供应商和服务，它们提供身份联合选项，用于将您的本地目录与业务合作伙伴以及云中的应用程序连接起来。
-
-由于该产品名称中包含“Active Directory”，人们自然会认为 AD 域管理员能够将 ADFS 作为其职责的延伸来承担。实际上，管理和故障排除 ADFS 所需的技能集与 Web 开发人员的角色更为接近，而非域管理员。本章旨在弥合这一差距，帮助您——域管理员——在组织中顺利使用 ADFS 实现身份联合。
+---
