@@ -56,6 +56,13 @@ pass 'Cacti resource PHP execution over HTTP'
 php /opt/monitorsthree/tests/cacti-package-import-smoke.php || fail 'Cacti signed package import'
 pass 'Cacti signed Package Import writes a selected resource file'
 
+# Confirm the Marcus credential pivot is accessible from the actual web service
+# account, rather than only from the root-owned CI harness.
+su -s /bin/sh www-data -c 'test -r /var/www/html/cacti/include/config.php' || fail 'www-data cannot inspect Cacti DB configuration'
+web_marcus_hash=$(su -s /bin/sh www-data -c "mariadb -h localhost -u cactiuser -pcactiuser -Nse 'SELECT password FROM cacti.user_auth WHERE username=\"marcus\"'") || fail 'www-data cannot query Cacti user hashes'
+test "$web_marcus_hash" = "$marcus_hash" || fail 'www-data query did not recover the Marcus account hash'
+pass 'www-data can discover Cacti DB configuration and query the Marcus credential hash'
+
 # The original Duplicati configuration is intentionally readable to Marcus,
 # while SQL seed material and immutable flag sources remain root-only.
 test -r /opt/duplicati/config/Duplicati-server.sqlite || fail 'Duplicati server database missing'

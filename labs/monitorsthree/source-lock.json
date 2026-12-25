@@ -121,7 +121,7 @@
     "duplicati_export": {
       "url": "https://github.com/Gianlush/Workspace_Ethical_Hacking/blob/9465e4c55a290db44bdc34a66d6fefe08847a59a/hack_the_box/htb_machines/monitors_three/export/monitorsthree.htb%3A6666.zip",
       "git_blob_sha": "13f8a24d2ec29d96b2a21b46a5943519521b5d14",
-      "status": "Docker build recipe configured to download the immutable export, verify its Git blob SHA, extract the original SQLite databases, and repackage the exported dlist, dblock, and dindex directory contents as their original .zip volume names. The build has not yet been run."
+      "status": "Validated by Docker build and the original export volume checks in GitHub Actions #4066 (2026-12-25)."
     },
     "original_duplicati_database_found": true,
     "duplicati_auth_material": "The imported Duplicati-server.sqlite is authoritative for the source machine. The public upstream export contains static authentication material, but entrypoint rotates the server-passphrase hash and salt per container instance before Duplicati starts. The runtime smoke test reads the rotated hash from the database and follows the original nonce protocol: base64-decode the stored hash, then submit base64(SHA256(nonce_bytes || decoded_stored_hash)).",
@@ -212,7 +212,7 @@
       "upstream_commit": "3330ff0790eaa48b0b54174edc0736b9b6006841",
       "reason": "Replace Ubuntu Jammy mono-xsp4 4.2-2.3, which crashes at startup with Mono.Security.Protocol.Tls.PrivateKeySelectionCallback TypeLoadException.",
       "build": "Pinned XSP source checkout; run autogen/configure, compile only Mono.WebServer2.dll and xsp4.exe, install both into a staged Mono 4.5 GAC, and generate the xsp4 wrapper directly. Do not build unrelated XSP docs, tests, FastCGI, or Apache modules.",
-      "validation": "Pending Docker build and MonoDoc 127.0.0.1:8084 health check after narrowing the build to the two required assemblies."
+      "validation": "Validated: pinned XSP4 4.8 compiles; supervisord starts it and loopback port 8084 is listening in GitHub Actions #4066."
     }
   },
   "validation": {
@@ -227,21 +227,21 @@
       "docker_context": "passed: all local Dockerfile COPY sources exist; tests/ is included in build context",
       "dockerfile_shell": "passed: upstream import and final filesystem/permission RUN blocks checked with sh -n"
     },
-    "build": "not-run",
-    "healthcheck": "not-run",
-    "browser_review": "not-run",
-    "player_path": "Automated harness covers Duplicati nonce authentication, ordinary backup/restore, the player-controlled public-key restore to root authorized_keys followed by root SSH and exact Root Flag comparison, plus a benign signed Cacti Package Import that writes a selected resource file. A separate HTTP smoke confirms PHP execution from Cacti resource/. Runtime pending.",
-    "note": "The previous full make -j2 and make install XSP build was unnecessarily broad and stalled in CI. Dockerfile now builds only the Mono.WebServer2 and XSP4 targets and stages their GAC entries. Rebuild and runtime health validation pending. Duplicati player-key restore and Cacti signed-package import tests are implemented but not yet run in CI.",
+    "build": "passed: GitHub Actions #4066 (2026-12-25, e35068f)",
+    "healthcheck": "passed: Docker start, health and MonitorsThree smoke contract in GitHub Actions #4066",
+    "browser_review": "not-run: browser-driven player review still outstanding",
+    "player_path": "Partially verified: CI #4066 validates SQLi behavior, Cacti signed-package write plus separate PHP execution, Duplicati nonce login and backup/restore including root SSH and Root Flag. An attacker-perspective chained E2E from public entry through www-data and su marcus is not yet verified.",
+    "note": "CI #4066 passes the automated smoke contract; this does not establish a fully chained public-entry player E2E, browser fidelity or publication readiness. A www-data Cacti database-access assertion is being added after #4066.",
     "duplicati_auth_smoke": "Existing authentication smoke validates the per-instance nonce exchange and original backup profile. A separate live backup/restore smoke now exercises the API end-to-end using a benign file.",
-    "cacti_admin_smoke": "smoke.sh authenticates with recovered Cacti admin credentials, confirms Package Import access, then runs cacti-package-import-smoke.php to upload a benign RSA-signed package, select its resource file, and verify the exact file contents were written. It also confirms the pinned 1.2.26 resource/ write branch and PHP execution through the Cacti virtual host. Runtime pending.",
-    "cacti_rce": "The smoke now validates both prerequisites independently: a real signed package import writes a benign resource file, and a separately created PHP probe executes through the Cacti resource URL. It does not upload executable PHP in the signed package test. Full player exploit path remains runtime-pending.",
-    "root_flag_restore": "Root Flag remains root:root 0644 beneath /root mode 0700. Smoke verifies Marcus cannot read it directly; the Duplicati player-key restore test then SSHes as root and compares the returned Root Flag with the instance manifest. Runtime pending.",
-    "root_ssh_restore": "Implemented in tests/duplicati-backup-restore-smoke.php: generate an attacker Ed25519 keypair, upload its public key to /source/tmp/authorized_keys as Marcus, create and run a Duplicati backup, restore to /source/root/.ssh/authorized_keys with permission restoration disabled, then verify root SSH and the exact Root Flag. Runtime pending.",
+    "cacti_admin_smoke": "passed: CI #4066 verified admin login, Package Import, benign signed resource import and separate PHP execution.",
+    "cacti_rce": "CI #4066 passed a benign signed-package resource write and an independent HTTP PHP execution probe; the same imported signed PHP payload has not been exercised end-to-end.",
+    "root_flag_restore": "passed: CI #4066 restored a generated public key into root authorized_keys and obtained root SSH plus the manifest Root Flag; end-to-end attacker-perspective prerequisites are still outstanding.",
+    "root_ssh_restore": "passed: CI #4066 generated a player keypair and exercised Duplicati REST backup/restore, root authorized_keys and SSH.",
     "duplicati_access_boundary": "configured: root:marcus 0750 directory and root:marcus 0640 SQLite/WAL/SHM; smoke asserts Marcus can read and www-data cannot",
-    "duplicati_auth_smoke_php": "The existing authentication PHP script remains unchanged; the new backup/restore PHP smoke needs php -l and live runtime validation.",
-    "duplicati_passphrase_rotation": "passed isolated test: generate random passphrase and salt, reproduce the Duplicati SHA-256(password_bytes || salt_bytes) Base64 format with PHP, and update/verify the two Option rows in SQLite. Full image startup remains untested.",
-    "duplicati_backup_restore": "tests/duplicati-backup-restore-smoke.php performs an authenticated API backup and restore round trip, then repeats with a Marcus-owned attacker public key, restores it to root authorized_keys, and verifies root SSH plus the exact Root Flag. Runtime pending.",
-    "mono_xsp4": "Pinned upstream XSP 4.8 contains the Mono.Security TLS API removal. Build is narrowed to Mono.WebServer2.dll and xsp4.exe, with staged GAC links and a generated xsp4 wrapper; Docker build and port 8084 validation pending.",
-    "cacti_package_import": "tests/cacti-package-import-smoke.php logs in as the Cacti administrator, creates a temporary RSA keypair, signs a benign resource file and package manifest, uploads the gzip package, selects the resource checkbox in the preview, imports it, and verifies the file contents. The test uses no executable payload. php -l passed; runtime pending."
+    "duplicati_auth_smoke_php": "passed: CI #4066 authenticated using the instance-rotated server-passphrase hash and retrieved the original backup profile.",
+    "duplicati_passphrase_rotation": "passed: runtime CI #4066 checks rotated credentials against the original hash/salt and authenticates with the live instance.",
+    "duplicati_backup_restore": "passed: CI #4066 authenticated using the nonce protocol and completed a real backup/restore API round trip plus root key restore.",
+    "mono_xsp4": "passed: CI #4066 compiled XSP4, started MonoDoc through supervisor and validated 127.0.0.1:8084.",
+    "cacti_package_import": "passed: CI #4066 signed, uploaded and imported a benign Cacti 1.2.26 package which wrote a selected resource file."
   }
 }
