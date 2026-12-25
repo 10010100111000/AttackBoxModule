@@ -73,7 +73,7 @@ require(local_user.returncode == 0, "attacker image is missing its local sadm ac
 env = os.environ.copy()
 env.update({"TERM": "xterm", "HOME": "/home/sadm", "USER": "sadm", "LOGNAME": "sadm"})
 child = pexpect.spawn(
-    "su -s /bin/bash -c 'rlogin -l sadm reset' sadm",
+    "su -s /bin/bash -c 'rlogin -p 513 -l sadm reset' sadm",
     encoding="utf-8",
     timeout=30,
     env=env
