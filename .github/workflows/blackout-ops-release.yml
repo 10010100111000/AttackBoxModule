@@ -5,7 +5,6 @@ on:
     branches:
       - lab/htb-blackout-ops
     paths:
-      - '.github/workflows/blackout-ops-release.yml'
       - 'labs/blackout-ops/Dockerfile'
       - 'labs/blackout-ops/package.json'
       - 'labs/blackout-ops/*.js'
@@ -201,14 +200,9 @@ jobs:
           test "$version_digest" = "$sha_digest"
           echo "digest=$version_digest" >> "$GITHUB_OUTPUT"
           {
-            echo "### Blackout Ops image published"
-            echo
-            echo "- Image: `$IMAGE`"
-            echo "- Commit tag: `$SHA_IMAGE`"
-            echo "- Version: `v${{ steps.release.outputs.version }}`"
-            echo "- Manifest digest: `$version_digest`"
-            echo
-            echo "Deploy using the immutable version tag or digest, not a floating tag."
+            printf '%s\n' '### Blackout Ops image published' ''
+            printf '%s\n' "- Image: $IMAGE" "- Commit tag: $SHA_IMAGE" "- Version: v${{ steps.release.outputs.version }}" "- Manifest digest: $version_digest" ''
+            printf '%s\n' 'Deploy using the immutable version tag or digest, not a floating tag.'
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Record published image in this branch's catalog
