@@ -25,6 +25,7 @@ assert 'name="password_confirmation"' not in reset
 assert "'password' => 'required|string|min:8'" in auth
 assert "confirmed" not in auth
 assert "width: min(536px, calc(100% - 32px));" in css
+assert ".reset-panel h1" in css and "font-size: 40px;" in css
 assert "border-radius: 14px;" in css
 assert "border-radius: 6px;" in css
 assert ".auth-page .page-title" in css and ".dashboard-page .page-title" in css

@@ -60,7 +60,7 @@ body {
 }
 
 .login-panel h1 {
-    margin-bottom: 53px;
+    margin-bottom: 49px;
 }
 
 .subtitle {
@@ -71,7 +71,7 @@ body {
 }
 
 .login-panel .subtitle {
-    margin-bottom: 16px;
+    margin-bottom: 10px;
 }
 
 .auth-page input {
@@ -153,6 +153,7 @@ a {
 
 .reset-panel h1 {
     margin-bottom: 56px;
+    font-size: 40px;
 }
 
 .reset-panel .subtitle {
