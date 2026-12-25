@@ -373,11 +373,6 @@ ADUC 和 ADAC 提供了“防止对象被意外删除”（Protect object from a
 
 例如，界面中的“读取”并不一定对应一条单独的 ACE。它可能由多项底层权限组合而成，例如读取属性（Read Property）和列出内容（List Contents，对应 List Children 访问权）。同样，“写入”或“完全控制”也可能对应多种访问权位。要判断某个主体究竟能对对象执行什么操作，不能只看常规权限名称，还需要查看高级安全设置中的具体 ACE。
 
-
-
-
-
-
 ![Security properties of an object](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663508.webp)
 
 
@@ -387,15 +382,12 @@ ADUC 和 ADAC 提供了“防止对象被意外删除”（Protect object from a
 
 需要特别关注“继承自”和“应用于”两列。某条 ACE 即使显示在用户对象上，也不一定是直接配置在该用户对象上的；它可能来自父 OU 或更高层容器。反过来，父 OU 上存在某条 ACE，也不代表它一定会传播到所有后代对象。应结合继承标志、对象类范围和继承保护状态判断其实际效果。
 
-
-
-
 ![Advanced security Settings for an object](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663509.webp)
 
 
 图 16-7. 对象的高级安全设置
 
-> **注意**：权限对话框包含大量信息，且通常尺寸过小，难以舒适地查看其中的内容。这使得查看权限变得颇为费力，因为你不得不频繁调整各列宽度或在对话框中来回滚动。遗憾的是，我们无法修改这些对话框以更好地展示其包含的信息。
+> **注意**：权限对话框的显示空间有限。检查复杂 ACL 时，可调整列宽并滚动列表，逐项核对 ACE 的主体、权限及继承范围。
 
 若要查看或修改某个主体的具体权限，可以在高级安全设置窗口中选择现有主体并单击“编辑”，也可以单击“添加”后指定新的用户或组。随后会打开“权限项”（Permission Entry）窗口，如图 16-8 所示。在这里可以设置允许或拒绝的具体访问权，并选择这些权限应用于当前对象还是适用的后代对象。
 
@@ -403,14 +395,11 @@ ADUC 和 ADAC 提供了“防止对象被意外删除”（Protect object from a
 
 图 16-8. 对象的权限项
 
-> **注意**：在你完全清楚自己在权限方面要做什么之前，我们建议你先用一个测试林来试验权限设置。最不希望发生的事情，就是因为对某个内置组或用户犯了一个简单的错误，结果把自己挡在目录树之外。如果你创建两个测试用户和三个测试组，让每个用户分别属于一个独立的组，再把这两个用户都加入第三个组，就搭建起了一个测试系统的基础。
+> **注意**：在测试林中验证权限配置，可以避免因误改内置组或用户的权限而失去目录管理能力。创建两个测试用户和三个测试组，使两个用户分别加入不同的组，再共同加入第三个组，即可建立用于比较直接授权与组授权的基本测试环境。
 
 权限项窗口标题会显示正在配置的对象，窗口顶部则显示当前受托主体。下方的权限列表会根据“应用于”选项而变化：如果选择“仅此对象”，界面显示适用于当前对象的权限；如果选择某类后代对象，则会显示与该对象类相关的访问权；具体属性权限在权限列表中选择。图 16-9 展示了“应用于”列表中可选范围较多的情况。
 
 配置时，应先确认受托主体、允许或拒绝类型、具体访问权以及“应用于”的范围，再保存更改。尤其要避免只选择了正确的权限，却把作用范围设得过宽。例如，原本只想允许修改用户对象的某个属性，却误将权限应用到 OU 本身及所有子对象，可能造成不必要的管理权限扩张。
-
-
-
 
 ![Permission Entry window showing the large number of targets to which permissions can be applied](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663511.webp)
 
@@ -427,9 +416,9 @@ ADUC 和 ADAC 提供了“防止对象被意外删除”（Protect object from a
 
 ![Viewing the effective permissions for Authenticated Users on the People OU object](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663512.webp)
 
-图 16-10. 查看经过身份验证的用户( Authenticated Users )对 People OU 对象的有效权限
+图 16-10. 查看 Authenticated Users 对 People OU 的有效权限
 
-有效访问工具提供权限估算，其计算范围不包含某些与登录上下文相关的众所周知安全主体，例如 Anonymous Logon 和 Network。运行工具的账户还需要读取目标主体的组成员身份；默认情况下，Authenticated Users 具有相应读取权限。
+有效访问工具根据可取得的授权信息估算访问权。某些依赖实际登录上下文的 SID（例如 Anonymous Logon 和 Network）可能不在其计算范围内，因此结果仍需结合实际访问场景验证。运行工具的账户还需要读取目标主体的组成员身份；默认情况下，Authenticated Users 具有相应读取权限。
 
 #### 使用控制委派向导（Delegation of Control Wizard）
 
@@ -438,9 +427,6 @@ ADUC 提供控制委派向导（Delegation of Control Wizard），用于将指�
 向导适用于在容器范围内为一个或多个对象类型配置允许权限，并可一次向多个用户或组委派任务。委派的结果体现为目录对象 DACL 中的 ACE；对后代对象的授权依靠适用的继承规则。受 AdminSDHolder 保护的对象需另行评估，参见 16.7。拒绝权限、撤销既有委派、单个对象的权限调整及复杂的分支授权，应通过高级安全设置或 ADSI 脚本完成。
 
 向导首先显示欢迎页面，随后通过对象选取器（Object Picker）选择受托用户或组，再选择需要委派的管理任务。图 16-11 展示了任务选择页面。
-
-
-
 
 ![Delegation of Control wizard—task selection](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663513.webp)
 
@@ -463,18 +449,12 @@ ADUC 提供控制委派向导（Delegation of Control Wizard），用于将指�
 
 选择“创建自定义任务委派”并单击“下一步”，即可指定委派范围内的对象类型。图 16-12 展示了这一页面。
 
-
-
-
 ![Delegation of Control wizard—choosing objects to delegate](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663514.webp)
 
 
-图 16-12. 控制委派向导( Delegation of Control Wizard )——选择要委派的对象
+图 16-12. 控制委派向导——选择要委派的对象
 
-在此页面可以将委派范围限定为容器内的计算机或用户等对象类。下一页用于选择授予受托用户或组的访问权。图 16-13 展示了该屏幕。
-
-
-
+在此页面可以将委派范围限定为容器内的计算机或用户等对象类。下一页用于选择授予受托用户或组的访问权。图 16-13 展示了访问权限选择页面。
 
 ![Delegation of Control wizard—access rights selection](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663515.webp)
 
