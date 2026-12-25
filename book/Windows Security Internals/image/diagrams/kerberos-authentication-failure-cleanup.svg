@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="940" viewBox="0 0 1600 940" role="img" aria-labelledby="title desc">
+  <title id="title">Kerberos 认证失败与 SSPI 上下文、票据缓存和访问令牌的生命周期</title>
+  <desc id="desc">Kerberos 认证失败可发生在客户端 AS/TGS 交换，也可发生在目标服务处理 AP-REQ 或 PAC Validation 阶段。AS/TGS 失败不会创建目标服务端的 Network 登录令牌；已有 TGT 缓存属于客户端原有 LSA 登录会话，不因本次 CtxtHandle 删除而自动清除。目标端 AP-REQ 验证失败或 PAC Validation 拒绝时，不应向应用交付可用的客户端 Token。若认证成功后应用拒绝资源访问，先撤销线程模拟，再关闭独立 Token 句柄，删除 SSPI 上下文，并在所有上下文结束后释放 CredHandle。服务端 Network 登录会话只有在所有令牌引用归零后才结束。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#52677e"/></marker>
+    <style>
+      text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#1f2937}
+      .title{font-size:27px;font-weight:700}.sub{font-size:14px;fill:#526174}
+      .head{font-size:18px;font-weight:700}.body{font-size:14px;fill:#334155}.small{font-size:12px;fill:#526174}
+      .panel{stroke:#64748b;stroke-width:1.5}.blue{fill:#eaf3ff;stroke:#6e9acb;stroke-width:1.6}
+      .teal{fill:#e8f6f3;stroke:#6ba99c;stroke-width:1.6}.amber{fill:#fff4df;stroke:#d2a34e;stroke-width:1.6}
+      .red{fill:#fff0ee;stroke:#d58c82;stroke-width:1.6}.green{fill:#eaf6ea;stroke:#78a978;stroke-width:1.6}
+      .line{fill:none;stroke:#52677e;stroke-width:2;marker-end:url(#arrow)}
+      .dash{fill:none;stroke:#8396aa;stroke-width:1.5;stroke-dasharray:7 6}
+    </style>
+  </defs>
+  <rect width="1600" height="940" fill="#f7f9fc"/>
+  <text class="title" x="45" y="52">Kerberos：KDC 票据失败、AP-REQ 失败与 Token 清理</text>
+  <text class="sub" x="45" y="82">票据缓存、SSPI 上下文、服务器 Network 登录会话和应用授权状态必须分别处理。</text>
+
+  <rect class="blue panel" x="55" y="125" width="330" height="112"/>
+  <text class="head" x="80" y="165">客户端 LSA / SSPI</text>
+  <text class="body" x="80" y="195">InitializeSecurityContext</text>
+  <text class="small" x="80" y="217">已有 TGT / 按需请求服务票据</text>
+  <rect class="teal panel" x="635" y="125" width="330" height="112"/>
+  <text class="head" x="660" y="165">KDC · AS / TGS</text>
+  <text class="body" x="660" y="195">AS-REQ / TGS-REQ</text>
+  <text class="small" x="660" y="217">签发 TGT / 服务票据或返回错误</text>
+  <rect class="blue panel" x="1215" y="125" width="330" height="112"/>
+  <text class="head" x="1240" y="165">目标服务 LSA / SSPI</text>
+  <text class="body" x="1240" y="195">AcceptSecurityContext</text>
+  <text class="small" x="1240" y="217">接收并处理 AP-REQ</text>
+  <path class="line" d="M385 180H635"/>
+  <path class="line" d="M965 180H1215"/>
+  <path class="dash" d="M220 237V275M800 237V275M1380 237V275"/>
+
+  <rect class="red panel" x="55" y="290" width="700" height="235"/>
+  <text class="head" x="82" y="330">路径 A：AS / TGS 阶段失败</text>
+  <text class="body" x="82" y="372">KDC 拒绝预身份验证、账户限制、SPN 定位或票据请求。</text>
+  <text class="body" x="82" y="410">本次没有可供目标服务接受的 AP-REQ；目标服务不会因此</text>
+  <text class="body" x="82" y="438">创建该用户的 Network 登录会话或访问令牌。</text>
+  <rect x="82" y="462" width="280" height="44" fill="#fff" stroke="#d58c82"/>
+  <text class="head" x="222" y="491" text-anchor="middle">DeleteSecurityContext</text>
+  <path class="line" d="M362 484H430"/>
+  <rect x="430" y="462" width="285" height="44" fill="#fff" stroke="#d58c82"/>
+  <text class="head" x="572" y="491" text-anchor="middle">FreeCredentialsHandle</text>
+  <text class="small" x="82" y="515">已有 TGT / 其他票据仍属于客户端原 LUID；不因上下文失败而自动清空。</text>
+
+  <rect class="red panel" x="805" y="290" width="740" height="235"/>
+  <text class="head" x="832" y="330">路径 B：目标服务拒绝 AP-REQ / PAC Validation</text>
+  <text class="body" x="832" y="372">票据解密、认证器、重放检查或适用 PAC 验证失败。</text>
+  <text class="body" x="832" y="410">目标端不应向应用交付可用的客户端 Token；按失败路径</text>
+  <text class="body" x="832" y="438">删除部分 CtxtHandle，并释放可能取得的临时句柄。</text>
+  <rect x="832" y="462" width="205" height="44" fill="#fff" stroke="#d58c82"/>
+  <text class="head" x="934" y="491" text-anchor="middle">Delete Context</text>
+  <path class="line" d="M1037 484H1080"/>
+  <rect x="1080" y="462" width="205" height="44" fill="#fff" stroke="#d58c82"/>
+  <text class="head" x="1182" y="491" text-anchor="middle">CloseHandle</text>
+  <path class="line" d="M1285 484H1328"/>
+  <rect x="1328" y="462" width="190" height="44" fill="#fff" stroke="#d58c82"/>
+  <text class="head" x="1423" y="491" text-anchor="middle">Free Cred</text>
+  <text class="small" x="832" y="515">按实际失败阶段与 API 返回状态清理；不把 PAC 失败等同于资源 ACL 拒绝。</text>
+
+  <rect class="green panel" x="55" y="575" width="1490" height="255"/>
+  <text class="head" x="82" y="615">路径 C：认证成功，应用随后拒绝资源访问</text>
+  <rect x="82" y="650" width="285" height="100" fill="#fff" stroke="#78a978"/>
+  <text class="head" x="105" y="686">Network Logon</text>
+  <text class="body" x="105" y="716">服务器 LSA 建立 Token</text>
+  <text class="small" x="105" y="738">AuthenticationId = LUID-B</text>
+  <path class="line" d="M367 700H425"/>
+  <rect x="425" y="650" width="285" height="100" fill="#fff" stroke="#78a978"/>
+  <text class="head" x="448" y="686">QuerySecurityContextToken</text>
+  <text class="body" x="448" y="716">取得独立 Token 句柄</text>
+  <text class="small" x="448" y="738">不自动开始线程模拟</text>
+  <path class="line" d="M710 700H768"/>
+  <rect x="768" y="650" width="285" height="100" fill="#fff" stroke="#78a978"/>
+  <text class="head" x="791" y="686">RevertSecurityContext</text>
+  <text class="body" x="791" y="716">恢复服务线程身份</text>
+  <text class="small" x="791" y="738">先撤销模拟</text>
+  <path class="line" d="M1053 700H1111"/>
+  <rect x="1111" y="650" width="405" height="100" fill="#fff" stroke="#78a978"/>
+  <text class="head" x="1134" y="686">CloseHandle + Delete Context</text>
+  <text class="body" x="1134" y="716">不再需要时释放 CredHandle</text>
+  <text class="small" x="1134" y="738">其他 Token 副本归零后，LUID 才结束</text>
+  <text class="small" x="82" y="795">应用拒绝资源 ≠ Kerberos 认证失败。客户端票据缓存、服务端 Token、SSPI CtxtHandle 和线程模拟分别管理。</text>
+
+  <text class="small" x="55" y="880">常见审计：DC 的 4768 / 4769 记录 AS / TGS；目标端 4624 / 4625 记录登录会话结果；PAC Validation 另见 Security-Kerberos / Netlogon 专用事件。</text>
+</svg>
