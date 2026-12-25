@@ -2391,8 +2391,8 @@
         "selection_note": "The first delivery is intentionally a Web-only Docker stage. The original SSH credential-reuse/User step is a single password-reuse-and-file-read transition and is omitted as a standalone Docker objective; the original CVE-2023-0386 Root stage is deferred to an isolated VM with its own Guest Kernel.",
         "implementation_scope": "Docker Web stage: Nginx/PHP 8.1/MariaDB; invite/register/login and normal dashboard pages; AdminController authorization type confusion; VPN command injection; one Web Flag. No SSH/local admin/User/Root stage in this image. VM follow-up restores the original SSH credential reuse and CVE-2023-0386 Root path.",
         "verification": {
-          "docker_build": "passed; Run 51750185804",
-          "runtime_health": "passed; Run 51750185804",
+          "docker_build": "passed; Run 51750470688",
+          "runtime_health": "passed; Run 51750470688",
           "landing_and_api": "passed; Run 51750185804",
           "invite_registration_login": "passed; Run 51750185804",
           "unauthenticated_api_denial": "passed; Run 51750185804",
@@ -2405,13 +2405,13 @@
           "admin_vpn_profile_generation": "passed; Run 51750185804",
           "vpn_command_injection_runtime": "passed; executes as www-data",
           "web_flag_retrieval": "passed; exact manifest value returned through admin VPN endpoint",
-          "full_web_chain": "passed; Run 51750185804",
+          "full_web_chain": "passed; Run 51750470688 (G3.5 review recorded before this run)",
           "ssh_credential_reuse": "deferred_to_vm",
           "user_flag": "not_in_docker_web_stage",
           "root_cve_2023_0386": "deferred_to_vm",
           "root_cve_2023_4911": "removed_from_docker_stage",
           "ghcr_publication": "not_published",
-          "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51750185804"
+          "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51750470688"
         },
         "reconstruction_review": {
           "gate": "G3.5",
