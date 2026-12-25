@@ -3,6 +3,7 @@ import http.cookiejar
 import json
 import os
 import re
+import shlex
 import subprocess
 import time
 import urllib.parse
@@ -137,42 +138,77 @@ try:
     require("nano /etc/firewall.sh" in sudo_output, "recovered sadm password did not authorize nano /etc/firewall.sh")
     require("use_pty" in sudo_output, "sudo policy does not match the original use_pty configuration")
 
-    # Re-open Nano from the interactive rlogin terminal. Unlike the original
-    # tmux pipeline, this gives Nano a live terminal after sudo authentication.
-    child.sendline("sudo /usr/bin/nano /etc/firewall.sh")
-    result = child.expect([
-        r"\[sudo\] password for sadm:",
-        r"GNU nano",
-        pexpect.EOF,
-        pexpect.TIMEOUT
-    ], timeout=12)
-    if result == 0:
-        child.sendline(sadm_password)
-        child.expect(r"GNU nano", timeout=12)
-    elif result != 1:
-        raise AssertionError(
-            f"interactive sudo nano did not open (expect_index={result}, output={child.before[-1000:]!r})"
+    def tmux_send(text):
+        child.sendline(
+            "tmux send-keys -t sadm_session -l "
+            + shlex.quote(text)
+            + " C-m"
         )
+        child.expect(prompt, timeout=12)
+
+    def tmux_capture():
+        child.sendline("tmux capture-pane -p -S -1000 -t sadm_session")
+        child.expect(prompt, timeout=12)
+        return child.before
+
+    # 0xdf attaches to sadm_session before running sudo nano. Keep Nano in
+    # that same tmux PTY so its Execute Command shell inherits the real TTY.
+    tmux_send("sudo /usr/bin/nano /etc/firewall.sh")
+    nano_open = False
+    for _ in range(30):
+        pane = tmux_capture()
+        if "GNU nano" in pane and "/etc/firewall.sh" in pane:
+            nano_open = True
+            break
+        if re.search(r"password for sadm:", pane, re.IGNORECASE):
+            tmux_send(sadm_password)
+        time.sleep(0.2)
+    require(nano_open, f"sudo nano did not open inside sadm_session: {pane[-1200:]!r}")
 
     # Nano's main-screen Execute shortcut is Ctrl+T.
-    child.sendcontrol("t")
-    child.expect(r"Command to execute:", timeout=12)
-    child.sendline("reset; bash 1>&0 2>&0")
-    time.sleep(1.0)
+    child.sendline("tmux send-keys -t sadm_session C-t")
+    child.expect(prompt, timeout=12)
+    command_prompt = False
+    for _ in range(20):
+        pane = tmux_capture()
+        if "Command to execute:" in pane:
+            command_prompt = True
+            break
+        time.sleep(0.2)
+    require(command_prompt, "Nano Ctrl+T did not open the Execute Command prompt in tmux")
 
-    child.sendline(
+    tmux_send("reset; bash 1>&0 2>&0")
+    shell_ready = False
+    for _ in range(30):
+        child.sendline("tmux display-message -p -t sadm_session '#{pane_current_command}'")
+        child.expect(prompt, timeout=12)
+        command = [line.strip() for line in child.before.splitlines() if line.strip()]
+        if command and command[-1] in ("bash", "sh"):
+            shell_ready = True
+            break
+        time.sleep(0.2)
+    require(shell_ready, f"Nano command execution did not leave a shell in sadm_session: {command[-5:]!r}")
+
+    root_probe = (
         "printf '__RESET_ROOT_UID__'; id -u; "
         "printf '__RESET_ROOT_FLAG__'; cat /root/root_279e22f8.txt; "
         "printf '__RESET_ROOT_E2E_END__'"
     )
-    try:
-        child.expect(r"__RESET_ROOT_UID__0", timeout=12)
-        child.expect(re.escape(FLAGS["root"]), timeout=12)
-        child.expect(r"__RESET_ROOT_E2E_END__", timeout=12)
-    except pexpect.TIMEOUT as exc:
-        raise AssertionError(
-            f"root shell started but did not return UID 0 and Root Flag: {child.before[-1600:]!r}"
-        ) from exc
+    tmux_send(root_probe)
+    root_verified = False
+    for _ in range(30):
+        pane = tmux_capture()
+        if "__RESET_ROOT_E2E_END__" in pane:
+            root_verified = (
+                "__RESET_ROOT_UID__0" in pane
+                and FLAGS["root"] in pane
+            )
+            break
+        time.sleep(0.2)
+    require(
+        root_verified,
+        f"interactive tmux shell did not return UID 0 and the exact Root Flag: {pane[-1600:]!r}"
+    )
 
 finally:
     try:
