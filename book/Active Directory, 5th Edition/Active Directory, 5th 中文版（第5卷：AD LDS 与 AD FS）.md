@@ -1087,13 +1087,15 @@ AD FS 使用多个证书角色，分别承担 HTTPS 通信、Federation Server �
 
 ### 21.4 信任关系
 
-AD FS 通过信任关系连接身份提供方和应用程序。配置时，需要明确两端的身份标识、通信端点、令牌格式以及证书信息。AD FS 中主要有两种信任关系：Claims Provider Trust 和 Relying Party Trust。
+AD FS 通过信任关系连接身份提供方和应用程序。配置时，需要明确两端的身份标识、通信端点、令牌格式以及证书信息。AD FS 中主要有两种信任关系：Claims Provider Trust 和 Relying Party Trust。前者定义本地联合服务接受谁签发的声明，后者定义本地联合服务向谁签发令牌。信任对象保存在 AD FS 配置数据库中，与 AD DS 的域或林信任属于不同机制；建立联合身份信任不会建立 Kerberos 跨域信任。
 
 #### Claims Provider Trust
 
-Claims Provider Trust（CPT，声明提供方信任）用于定义 AD FS 信任的上游身份提供方。用户通过该 IdP 完成身份验证后，IdP 会向 AD FS 提供令牌及其中的声明。AD FS 接收令牌后，根据 Acceptance Transform Rules（接受转换规则）处理这些声明，再将处理结果交给后续声明管道。
+Claims Provider Trust（CPT，声明提供方信任）用于定义 AD FS 信任的上游身份提供方。用户通过该 IdP 完成身份验证后，IdP 会向 AD FS 提供令牌及其中的声明。AD FS 接收令牌后，验证签名、签发者、目标受众及有效期等协议条件，根据 Acceptance Transform Rules（接受转换规则）处理这些声明，再将处理结果交给后续声明管道。
 
-配置 CPT 时，需要提供上游 IdP 的 Entity ID（或 Issuer）、令牌接收端点、协议绑定方式，以及用于验证令牌的签名证书。若通过 Federation Metadata 导入信任，还需要了解元数据的更新方式和证书轮换安排。
+配置 CPT 时，需要提供上游 IdP 的 Entity ID（或 Issuer）、上游身份提供方的登录或令牌服务端点、协议绑定方式，以及用于验证令牌的签名证书。若通过 Federation Metadata 导入信任，还需要了解元数据的更新方式和证书轮换安排。
+
+默认的 Active Directory 声明提供方信任代表本地 AD DS 身份来源，不要求另建一个外部 SAML 身份提供方。外部联合场景中，上游服务签发的令牌以本地 AD FS 为目标，本地 AD FS 处理声明后再为下游信赖方签发新的令牌。
 
 #### Relying Party Trust
 
@@ -1101,18 +1103,27 @@ Relying Party Trust（RPT，信赖方信任）用于定义 AD FS 要向其签发
 
 配置 RPT 时，需要设置以下信息：
 
-- **Identifier / Audience**：标识令牌的目标应用，必须与应用端配置一致。
+- **Identifier / Audience**：Identifier 是信赖方的配置标识，Audience 表示令牌的预期接收者。应用必须按协议验证受众；AD FS 查找信赖方时还支持 URI 前缀匹配。标识符不等同于实际接收令牌的 URL。
 - **Reply URL / Assertion Consumer Service（ACS）**：应用接收令牌的地址。
-- **协议**：应用使用 SAML、WS-Federation 或其他受支持的协议。
-- **签名证书**：应用使用 AD FS 的 Token-Signing Certificate 对应公钥验证令牌签名。
+- **协议**：本节讨论 SAML 2.0 和 WS-Federation 的声明感知信赖方；较新版本的 OAuth 2.0 / OpenID Connect 应用还涉及独立的应用注册及应用组配置。
+- **签名证书**：AD FS 使用自身令牌签名私钥签发令牌，应用使用对应公钥验证签名。RPT 中配置的信赖方请求签名证书则用于验证该信赖方发出的已签名请求，两者方向不同。
 - **令牌加密证书**：应用要求加密令牌时，AD FS 使用 RP 提供的 Token-Encryption Certificate 加密令牌。
-- **声明规则**：定义哪些用户可以获得该应用的令牌，以及令牌中包含哪些声明。
+- **声明规则与访问控制**：签发授权规则（或适用版本的访问控制策略）决定是否允许签发令牌，签发转换规则决定输出哪些声明。应用仍负责自身资源的访问授权。
+
+**补充：** TLS 证书保护传输连接，令牌签名保护令牌完整性和来源，令牌加密保护令牌内容。签名有效并不意味着所有声明都应被接受；接受转换规则应限制外部身份来源可以提供的声明类型和值。
 
 #### 使用 Federation Metadata
 
 如果对端提供 Federation Metadata XML，可以通过导入元数据建立信任。元数据通常包含 Entity ID、协议端点、绑定方式和签名证书等信息，能够减少手动配置时的输入错误。
 
-元数据中的端点和证书也会随服务配置发生变化，因此信任建立后仍需按对端的更新机制维护。特别是 Token-Signing Certificate 轮换时，RP 必须获得新的签名公钥，才能继续验证 AD FS 签发的令牌。
+元数据中的端点和证书也会随服务配置发生变化，因此信任建立后仍需按对端的更新机制维护。导入前应通过可信渠道确认元数据来源、实体标识和证书。在线元数据监视与自动更新取决于信任配置；从静态 XML 文件导入并不意味着后续自动同步。特别是 Token-Signing Certificate 轮换时，RP 必须获得新的签名公钥，才能继续验证 AD FS 签发的令牌。
+
+**补充：官方参考**
+
+- [Understanding Key AD FS Concepts](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/understanding-key-ad-fs-concepts)
+- [How URIs Are Used in AD FS](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/how-uris-are-used-in-ad-fs)
+- [The Role of Claim Rules](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/the-role-of-claim-rules)
+
 
 ### 21.5 Claims Rules 与声明处理管道
 
