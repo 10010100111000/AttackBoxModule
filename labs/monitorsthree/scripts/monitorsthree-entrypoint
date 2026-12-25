@@ -20,7 +20,8 @@ chmod 0700 /run/monitorsthree-flags
 jq -r '.flags.web' /etc/monitorsthree/flags.json > /run/monitorsthree-flags/web.txt
 jq -r '.flags.user' /etc/monitorsthree/flags.json > /home/marcus/user.txt
 jq -r '.flags.root' /etc/monitorsthree/flags.json > /root/root.txt
-chmod 0400 /run/monitorsthree-flags/web.txt /root/root.txt
+chmod 0400 /run/monitorsthree-flags/web.txt
+chmod 0644 /root/root.txt
 chown root:marcus /home/marcus/user.txt
 chmod 0640 /home/marcus/user.txt
 exec /usr/bin/supervisord -n -c /etc/supervisor/supervisord.conf
