@@ -371,14 +371,11 @@ Else
 End If
  'Average the total speed of (response#2-response#1)
 Difference-in-milliseconds = Total-Speed/3
-'If we know 2KB (16,384 bits) was moved in a certain number
-'of milliseconds, then we need to calculate the number
-'of bits moved per second (not per ms)
-Bits-per-second-value = (16384 * 1000/Difference-in-milliseconds)
-'Eight bits is a byte, so calculate bytes/second
-bps-value = (Bits-per-second-value * 8)
-'Calculate kilobytes/second to compare against GPO value
-Kbps-value = bps-value / 1024
+'If 2KB (16,384 bits) were transferred in this interval,
+'calculate the transfer rate in bits per second.
+Bits-per-second-value = (16384 * 1000 / Difference-in-milliseconds)
+'Convert bits per second to decimal kilobits per second (Kbps).
+Kbps-value = Bits-per-second-value / 1000
 ```
 
 Windows Vista/Windows Server 2008 及更高版本的客户端依赖网络位置感知( Network Location Awareness ,NLA)服务来确定链路是否缓慢。
@@ -388,12 +385,12 @@ Windows Vista/Windows Server 2008 及更高版本的客户端依赖网络位置�
 - 当用户在登录屏幕上使用“使用拨号连接登录”复选框登录时，会应用用户策略。
 - 当计算机是与远程访问服务器( Remote Access Server ,RAS)属于同一域的成员，或者位于与 RAS 服务器所在域有信任关系( Trust Relationship )的域中时，这两组策略都会应用。
 
-GPO 不会应用于：
+以下情况不会在当次处理过程中从域控制器取得一份新的完整 GPO：
 
-- 使用缓存凭据( Cached Credentials )完成登录时
-- 对于属于不同域的计算机
+- **使用缓存凭据完成离线登录时**：缓存凭据只用于本机验证用户身份，不代表客户端已从域控制器下载了最新策略。若域控制器不可达，客户端无法在该次登录中获取新的域 GPO；但 Windows 可以在网络恢复后根据本地缓存异步处理组策略。缓存中的策略版本可能过期，且需要前台同步处理的客户端扩展可能延后到下一次启动或登录。
+- **目标计算机与 GPO 所在域不同，且不存在可用的信任或访问路径时**：跨域链接本身并非禁止情形；若信任、权限以及到相应域控制器和 SYSVOL 的网络访问均满足要求，客户端仍可处理跨域链接的 GPO。不能把“属于不同域”本身当作一律不应用策略的充分条件。
 
-在所有这些情况下，默认只应用安全设置( Security Settings )（即 IP 安全( IP Security )、加密文件系统( Encrypting File System ,EFS)恢复等）和管理模板( Administrative Template )设置；而文件夹重定向( Folder Redirection )、磁盘配额( Disk Quota )、脚本( Script )及软件安装策略( Software Installation Policy )不会应用。无法关闭必须应用的注册表设置( Registry Settings )。不过，可以使用这些组策略对象( Group Policy Object ,GPO)中的相关节，更改其他任何设置的默认状态，包括安全设置。
+慢速链接上的处理也不能概括为“只应用安全设置和管理模板”。组策略基础结构会把慢速链接状态传递给各客户端扩展（Client-Side Extension，CSE），每个扩展根据自己的默认行为和相关策略决定是否继续处理。安全设置与基于注册表的管理模板设置默认会处理；软件安装、文件夹重定向等需要前台同步处理的扩展，可能在慢速链接或后台刷新期间被跳过并延后到下一次前台处理。脚本、组策略首选项及其他扩展则应分别检查其慢速链接和刷新行为。管理员可以通过各扩展对应的策略控制慢速链接处理，但不应假设所有扩展具有相同规则。参见 [Microsoft：Group Policy processing](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing)、[ADMX_GroupPolicy Policy CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-grouppolicy) 和 [Understand the effect of Fast Logon Optimization](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-R2-and-2012/jj573586(v=ws.11))。
 
 ##### 在 WMI 筛选器中使用简单查询
 
