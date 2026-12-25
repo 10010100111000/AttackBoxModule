@@ -466,6 +466,54 @@
       "e2e_ci_commit": "1d2c5b25a83284173505e806fcc12af680eca5a2"
     },
     {
+      "id": "altered",
+      "path": "labs/altered",
+      "track": "web",
+      "provisional_difficulty": "hard",
+      "primary_category": "sqli",
+      "secondary_categories": [
+        "auth_session"
+      ],
+      "validated_skills": [
+        "auth_session.username-enumeration",
+        "auth_session.password-reset",
+        "sqli.union",
+        "sqli.file-operations"
+      ],
+      "implemented_skills": [
+        "auth_session.username-enumeration",
+        "auth_session.password-reset",
+        "sqli.union",
+        "sqli.union-column-count",
+        "sqli.union-type",
+        "sqli.db-enumeration",
+        "sqli.file-operations"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "",
+      "note": "Docker edition is Web-only. Dedicated E2E and desktop Chromium G3.5 review passed: UHC login/username enumeration, session-bound PIN reset with X-Forwarded-For rate-limit bypass, PHP loose-comparison type juggling, three-column UNION reflection, player-path MySQL LOAD_FILE/INTO OUTFILE, original reset UI, eight-player dashboard, AJAX profile updates and logout. User is omitted because the original user.txt is directly readable by www-data; no Root stage is part of this Docker build.",
+      "variant_profile": {
+        "technology": "Ubuntu 20.04 Docker container, Nginx 1.18.0, PHP 7.4.3, Laravel 8.83.1 reconstruction, MySQL 8.0.28, Supervisor",
+        "initial_discovery": "UHC March Finals staff/player dashboard and account recovery portal",
+        "key_constraint_or_mechanism": "Session-bound four-digit PIN reset with X-Forwarded-For-trusted rate limiting; PHP loose-comparison type juggling on JSON GET body; three-column profile SQL injection; MySQL FILE reads and INTO OUTFILE",
+        "attack_path": "UHC login/reset -> X-Forwarded-For PIN rate-limit bypass -> JSON GET type juggling -> profile SQLi -> MySQL LOAD_FILE / INTO OUTFILE -> www-data -> Web Flag",
+        "incremental_learning_value": "Combines Laravel session handling, reverse-proxy client identity, PHP type juggling and SQLi file operations. The Docker lab intentionally ends at the Web foothold without inventing User or Root stages.",
+        "confidence": "Public Web behavior, eight player hashes, DB schema and service versions cross-checked. Application source is reconstructed. Docker build, service startup, Healthcheck, Web attack path and desktop Chromium G3.5 reference review passed in GitHub Actions run 51760931217."
+      },
+      "skill_mapping_stage": "validated_by_dedicated_web_e2e_and_desktop_chromium_review",
+      "e2e_ci_status": "passed",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "altered"
+      ],
+      "challenge_paths": [
+        "challenges/altered/Altered.md"
+      ],
+      "e2e_ci_workflow": ".github/workflows/altered-web.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51760931217",
+      "e2e_ci_commit": "55ec12579ff672cc6d07b516f3cf7589473d79a4"
+    },
+    {
       "id": "armaxis",
       "path": "labs/armaxis",
       "track": "web",

@@ -1,0 +1,244 @@
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    min-height: 100%;
+    background: #050505;
+    color: #f5f5f5;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+}
+
+.page-title {
+    width: 100%;
+    padding: 2px 0 8px;
+    border-bottom: 1px solid #444;
+    color: #f4f4f4;
+    font-size: 40px;
+    font-weight: 400;
+    line-height: 1.25;
+}
+
+.page-content {
+    width: 100%;
+    padding: 0 1px 18px;
+}
+
+.panel {
+    background: #262626;
+    border: 1px solid #333;
+}
+
+.panel h1 {
+    margin: 0;
+    color: #f5f5f5;
+    font-size: 44px;
+    font-weight: 400;
+    line-height: 1.15;
+    text-align: center;
+}
+
+.auth-page .page-title {
+    text-align: center;
+}
+
+.login-panel,
+.reset-panel {
+    width: min(536px, calc(100% - 32px));
+    margin: 0 auto 18px;
+    padding: 48px;
+    border-radius: 14px;
+}
+
+.login-panel {
+    min-height: 424px;
+    margin-top: 1px;
+    padding: 51px 48px 40px;
+}
+
+.login-panel h1 {
+    margin-bottom: 49px;
+}
+
+.subtitle {
+    margin: 0 0 20px;
+    color: #d0d0d0;
+    text-align: center;
+    line-height: 1.45;
+}
+
+.login-panel .subtitle {
+    margin-bottom: 10px;
+}
+
+.auth-page input {
+    display: block;
+    width: 100%;
+    min-height: 49px;
+    padding: 10px 15px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fff;
+    color: #111;
+    font-size: 18px;
+}
+
+.auth-page input::placeholder {
+    color: #555;
+    opacity: 1;
+}
+
+.auth-page form input + input {
+    margin-top: 24px;
+}
+
+.auth-page button {
+    display: block;
+    min-height: 38px;
+    margin: 24px auto 0;
+    padding: 8px 17px;
+    border: 1px solid #79cf00;
+    border-radius: 4px;
+    background: #262626;
+    color: #79cf00;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.auth-page button:hover {
+    background: #333;
+}
+
+.forgot-link {
+    margin: 18px 0 0;
+    text-align: center;
+}
+
+a {
+    color: #16a5e8;
+}
+
+.forgot-link a,
+.player-table a {
+    color: #16a5e8;
+    text-decoration: underline;
+}
+
+.form-error,
+.notice {
+    margin: 12px 0 18px;
+    padding: 10px 12px;
+    border-radius: 3px;
+    color: #fff;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.form-error {
+    background: #4b1e1e;
+}
+
+.notice {
+    background: #244b2b;
+}
+
+.reset-panel {
+    min-height: 312px;
+    margin-top: 2px;
+    padding: 48px 48px 44px;
+}
+
+.reset-panel h1 {
+    margin-bottom: 56px;
+    font-size: 40px;
+}
+
+.reset-panel .subtitle {
+    margin-bottom: 20px;
+}
+
+.reset-panel .notice,
+.reset-panel .form-error {
+    margin-top: -12px;
+}
+
+#pin-error {
+    margin-bottom: 0;
+}
+
+.dashboard-page .page-title {
+    padding-bottom: 4px;
+    text-align: left;
+}
+
+.dashboard-panel {
+    width: 100%;
+    margin: 0;
+    padding: 18px 0;
+    border: 0;
+    background: #262626;
+}
+
+.dashboard-panel h1 {
+    margin: 0 18px 70px;
+    font-size: 28px;
+    text-align: left;
+}
+
+.profile-alert {
+    min-height: 36px;
+    margin: -52px 0 18px;
+    padding: 14px 16px;
+    border-radius: 4px;
+    background: #9c27b0;
+    color: #fff;
+    line-height: 1.45;
+    visibility: hidden;
+}
+
+.player-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: #f4f4f4;
+}
+
+.player-table th {
+    padding: 12px 8px;
+    border-bottom: 2px solid #ddd;
+    background: #262626;
+    color: #fff;
+    text-align: left;
+    font-weight: 700;
+}
+
+.player-table th:nth-child(1) { width: 12%; }
+.player-table th:nth-child(2) { width: 40%; }
+.player-table th:nth-child(3) { width: 34%; }
+.player-table th:nth-child(4) { width: 14%; }
+
+.player-table td {
+    padding: 11px 8px;
+    border-bottom: 1px solid #242424;
+    background: #303030;
+}
+
+.player-table tr:nth-child(even) td {
+    background: #333;
+}
+
+.logout-form {
+    margin: 36px 18px 0;
+}
+
+.logout-form button {
+    padding: 8px 17px;
+    border: 1px solid #79cf00;
+    border-radius: 4px;
+    background: #262626;
+    color: #79cf00;
+    font-size: 16px;
+    cursor: pointer;
+}

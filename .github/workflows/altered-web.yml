@@ -1,0 +1,96 @@
+name: Altered Docker Web validation
+
+on:
+  push:
+    branches:
+      - feat/lab-altered-20261224
+    paths:
+      - 'labs/altered/**'
+      - 'challenges/altered/**'
+      - 'catalog/lab-images.json'
+      - 'catalog/web-curriculum.json'
+      - '.github/workflows/altered-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docker-web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Static scope and vulnerability contract
+        run: python3 labs/altered/tests/content-contract.py
+
+      - name: Shell syntax
+        run: bash -n labs/altered/scripts/*.sh labs/altered/tests/*.sh
+
+      - name: Desktop reference UI contract
+        run: python3 labs/altered/tests/ui-contract.py
+
+      - name: Build Docker image
+        run: docker build --platform linux/amd64 -t altered-web:ci labs/altered
+
+      - name: Start isolated Web-only container
+        run: |
+          docker run -d \
+            --name altered-web \
+            --memory 1g \
+            -e ALTERED_RESET_PIN=0042 \
+            -p 8080:80 \
+            altered-web:ci
+
+      - name: Wait for healthy services
+        shell: bash
+        run: |
+          for attempt in $(seq 1 180); do
+            state="$(docker inspect --format '{{.State.Status}}' altered-web 2>/dev/null || true)"
+            health="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' altered-web 2>/dev/null || true)"
+            if [[ "$health" == "healthy" ]]; then
+              exit 0
+            fi
+            if [[ "$state" == "exited" || "$health" == "unhealthy" ]]; then
+              docker logs altered-web || true
+              exit 1
+            fi
+            sleep 2
+          done
+          docker logs altered-web || true
+          exit 1
+
+      - name: Web application smoke tests
+        run: bash labs/altered/tests/web-smoke.sh
+
+      - name: Full Web attack-path verification
+        env:
+          ALTERED_TEST_PIN: "0042"
+        run: python3 labs/altered/tests/web-e2e.py
+
+      - name: Desktop Chromium G3.5 review
+        run: |
+          mkdir -p artifacts/altered-browser
+          docker run --rm --network host --ipc=host \
+            -e TARGET_URL=http://127.0.0.1:8080 \
+            -e ALTERED_BROWSER_PIN=0042 \
+            -v "$PWD/labs/altered/tests:/tests:ro" \
+            -v "$PWD/artifacts/altered-browser:/artifacts" \
+            mcr.microsoft.com/playwright/python:v1.52.0-noble \
+            bash -lc "python -m pip install --no-cache-dir playwright==1.52.0 && python /tests/browser_acceptance.py"
+
+      - name: Upload browser review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: altered-desktop-browser-review
+          path: artifacts/altered-browser/
+          if-no-files-found: ignore
+
+      - name: Container logs and cleanup
+        if: always()
+        run: |
+          docker logs altered-web || true
+          docker rm -f altered-web || true

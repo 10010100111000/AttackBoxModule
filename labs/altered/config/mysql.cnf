@@ -1,0 +1,5 @@
+[mysqld]
+bind-address=127.0.0.1
+socket=/run/mysqld/mysqld.sock
+secure_file_priv=
+local_infile=1
