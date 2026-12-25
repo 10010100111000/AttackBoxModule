@@ -28,19 +28,20 @@
   <text x="1515" y="148" text-anchor="middle" class="body">目标服务账户支持复合身份</text>
   <text x="1515" y="171" text-anchor="middle" class="small">承载 SMB / 文件访问服务</text>
 
+  <path d="M185 185V385M850 185V350M1515 185V400" class="lane" fill="none"/>
   <path d="M335 135H700" class="line"/>
   <text x="518" y="119" text-anchor="middle" class="small">1. AS-REQ（用户身份验证）</text>
-  <path d="M700 205H335" class="line"/>
+  <path d="M850 205H185" class="line"/>
   <text x="518" y="194" text-anchor="middle" class="small">2. AS-REP / 用户 TGT</text>
 
-  <path d="M335 260H700" class="line"/>
+  <path d="M185 260H850" class="line"/>
   <text x="518" y="245" text-anchor="middle" class="small">3. 请求文件服务器服务票据</text>
   <text x="518" y="280" text-anchor="middle" class="small">TGS-REQ：计算机 TGT 显式 Armoring</text>
-  <path d="M700 330H335" class="line"/>
+  <path d="M850 330H185" class="line"/>
   <text x="518" y="315" text-anchor="middle" class="small">4. TGS-REP：向客户端返回服务票据</text>
   <text x="518" y="350" text-anchor="middle" class="small">PAC 可携带用户声明及设备身份信息</text>
 
-  <path d="M335 385H1365" class="line"/>
+  <path d="M185 385H1515" class="line"/>
   <text x="850" y="374" text-anchor="middle" class="small">5. 客户端向文件服务器发送 AP-REQ</text>
 
   <rect x="90" y="420" width="460" height="105" rx="10" fill="#f1edf8" class="node"/>
@@ -63,6 +64,6 @@
   <path d="M1515 385V400H320V420" class="line"/>
 
   <rect x="90" y="560" width="1520" height="55" rx="9" fill="#f7f9fb" stroke="#dce4ec"/>
-  <text x="850" y="584" text-anchor="middle" class="body">客户端、KDC、资源服务器必须分别支持并配置对应功能；用户声明与设备复合身份是不同数据。</text>
+  <text x="850" y="584" text-anchor="middle" class="body">图示为复合身份验证成功的场景；用户声明与设备复合身份是不同数据。</text>
   <text x="850" y="604" text-anchor="middle" class="small">Kerberos 票据/PAC 提供身份与授权数据；文件服务器建立本机安全上下文后，才执行资源授权检查。</text>
 </svg>
