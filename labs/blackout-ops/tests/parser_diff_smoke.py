@@ -51,6 +51,16 @@ verified=gql(
 )["verifyAccount"]
 assert verified["verified"] is True
 
+admin_page=session.get(BASE+"/admin",allow_redirects=False,timeout=10)
+assert admin_page.status_code==302 and admin_page.headers.get("Location")=="/dashboard"
+
+reports_denied=session.post(
+    BASE+"/graphql",
+    json={"query":"query{incidentReports{id title}}"},
+    timeout=10
+)
+assert reports_denied.status_code==200 and reports_denied.json().get("errors"), reports_denied.text
+
 def upload(parameters,body):
     boundary="----BlackoutParser"+uuid.uuid4().hex
     payload=(
