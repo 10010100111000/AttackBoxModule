@@ -274,7 +274,7 @@ Exchange 等目录集成应用可能依赖特定属性集和目录对象权限�
 - 位值：`0x00000080`（十进制 128）
 - 作用：将该属性标记为机密属性，使读取时执行额外的 Control Access 检查。
 
-`searchFlags` 是位字段，可能同时包含索引、删除保留、复制提示等其他标志。设置机密位时，必须先读取当前值，再按位 OR 加上 `0x80`；不要直接把整个 `searchFlags` 覆盖为 128，否则可能意外清除该属性已有的其他标志。该标志对基础架构架构属性（`systemFlags` 包含 `FLAG_SCHEMA_BASE_OBJECT`，即 `0x10`）不生效，因此并非所有内置属性都能标记为机密。参见 [Microsoft Learn：Search-Flags attribute](https://learn.microsoft.com/en-us/windows/win32/adschema/a-searchflags) 和 [MS-ADTS：Search Flags](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/7c1cdf82-1ecc-4834-827e-d26ff95fb207)。
+`searchFlags` 是位字段，可能同时包含索引、删除保留、复制提示等其他标志。设置机密位时，必须先读取当前值，再按位 OR 加上 `0x80`；不要直接把整个 `searchFlags` 覆盖为 128，否则可能意外清除该属性已有的其他标志。该标志对基础架构属性（`systemFlags` 包含 `FLAG_SCHEMA_BASE_OBJECT`，即 `0x10`）不生效，因此并非所有内置属性都能标记为机密。参见 [Microsoft Learn：Search-Flags attribute](https://learn.microsoft.com/en-us/windows/win32/adschema/a-searchflags) 和 [MS-ADTS：Search Flags](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/7c1cdf82-1ecc-4834-827e-d26ff95fb207)。
 
 **读取机密属性需要同时满足两项权限**
 
@@ -367,7 +367,7 @@ ADUC 和 ADAC 提供了“防止对象被意外删除”（Protect object from a
 
 图 16-6 展示了对象的基本安全属性页。上方列表列出当前对象 DACL 中涉及的用户和组；选中某个主体后，下方区域显示该主体对应的常规权限，以及每项权限是允许还是拒绝。这里展示的是便于管理员快速配置的权限摘要，而不是完整的 ACE 列表。
 
-例如，界面中的“读取”并不一定对应一条单独的 ACE。它可能由多项底层权限组合而成，例如读取属性（Read Property）和列出对象（List Contents）。同样，“写入”或“完全控制”也可能对应多种访问权位。要判断某个主体究竟能对对象执行什么操作，不能只看常规权限名称，还需要查看高级安全设置中的具体 ACE。
+例如，界面中的“读取”并不一定对应一条单独的 ACE。它可能由多项底层权限组合而成，例如读取属性（Read Property）和列出内容（List Contents，对应 List Children 访问权）。同样，“写入”或“完全控制”也可能对应多种访问权位。要判断某个主体究竟能对对象执行什么操作，不能只看常规权限名称，还需要查看高级安全设置中的具体 ACE。
 
 
 
@@ -419,7 +419,7 @@ ADUC 和 ADAC 提供了“防止对象被意外删除”（Protect object from a
 
 #### 查看用户或组的有效权限
 
-有效访问( Effective Access )选项卡(在某些 Windows 版本中也称为有效权限( Effective Permissions ))可从对象的高级安全设置( Advanced Security Settings )界面访问(在 Active Directory 用户和计算机( Active Directory Users and Computers ,ADUC)中查看对象属性、选择“安全”选项卡并单击“高级”按钮即可打开)。通过此界面，你可以选择一个用户或组，并在考虑组成员身份和权限继承的情况下，确定其对对象的有效(或实际)访问权限。图 16-10显示了经过身份验证的用户( Authenticated Users )对 People 组织单位( Organizational Unit ,OU)对象的有效权限。如你所见，经过身份验证的用户拥有“列出内容”、“读取所有属性”和“读取权限”权限。除非已阻止继承，否则林中的所有对象都将继承这些权限。正如你可能想到的，这是一项重要功能，可大大简化权限问题的故障排除。不过，需要注意一些限制。
+有效访问( Effective Access )选项卡(在某些 Windows 版本中也称为有效权限( Effective Permissions ))可从对象的高级安全设置( Advanced Security Settings )界面访问(在 Active Directory 用户和计算机( Active Directory Users and Computers ,ADUC)中查看对象属性、选择“安全”选项卡并单击“高级”按钮即可打开)。通过此界面，你可以选择一个用户或组，并在考虑组成员身份和权限继承的情况下，确定其对对象的有效(或实际)访问权限。图 16-10显示了经过身份验证的用户( Authenticated Users )对 People 组织单位( Organizational Unit ,OU)对象的有效权限。如你所见，经过身份验证的用户拥有“列出内容”、“读取所有属性”和“读取权限”权限。该结果仅描述所选 People OU 对象的有效访问权。后代对象是否获得相应权限，还取决于实际 ACE 的继承标志、对象类限定、继承保护以及目标对象上的其他 ACE；不能据此推断整个林的权限。正如你可能想到的，这是一项重要功能，可大大简化权限问题的故障排除。不过，需要注意一些限制。
 
 ![Viewing the effective permissions for Authenticated Users on the People OU object](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663512.webp)
 
@@ -457,7 +457,7 @@ ADUC 和 ADAC 提供了“防止对象被意外删除”（Protect object from a
 - 重置 inetOrgPerson 密码,并强制用户在下次登录时更改密码
 - 读取所有 inetOrgPerson 信息
 
-如果选中"自定义"单选按钮并单击"下一步",将打开一个额外的页面,让你可以指定单个对象。图 16-12 展示了这一页面。
+如果选中"自定义"单选按钮并单击"下一步",将打开一个额外的页面,让你可以指定委派范围内的对象类型。图 16-12 展示了这一页面。
 
 
 
