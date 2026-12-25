@@ -242,7 +242,7 @@ def main() -> None:
         print('REPORT REGISTRATION WIZARD COUNT:', page.locator('#registration_wizard').count())
         print('REPORT REGISTRATION TEXT COUNT:', page.get_by_text('Keep this Pandora FMS console up to date', exact=False).count())
         print('REPORT UI DIALOGS:', page.locator('.ui-dialog').all_inner_texts())
-        print('REPORT IFRAMES:', page.locator('iframe').evaluate_all("(nodes) => nodes.map(n => ({src:n.src,title:n.title,visible:!!(n.offsetWidth || n.offsetHeight || n.getClientRects().length}))"))
+        print('REPORT IFRAMES:', page.locator('iframe').evaluate_all("(nodes) => nodes.map(n => n.src)"))
         frame_evidence = []
         for frame in page.frames:
             try:
