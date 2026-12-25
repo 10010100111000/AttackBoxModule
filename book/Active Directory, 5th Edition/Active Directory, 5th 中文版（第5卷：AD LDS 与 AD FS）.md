@@ -1323,7 +1323,7 @@ AD FS 联合服务需要配置数据库保存信任关系、规则和服务配�
 
 WID 随 Windows 提供，部署时通常不需要单独购买 SQL Server 许可。在 WID 服务器场中，各联合服务器拥有本地配置数据库副本，其中主联合服务器负责配置写入，其余服务器定期拉取配置更新。这样可以使辅助服务器在主服务器暂时不可用时继续根据现有配置提供相应服务，但配置写入和整体服务可用性仍需要单独规划，不能认为 WID 自动消除了所有单点故障。
 
-WID 适用于满足其规模和功能限制的部署。根据 Microsoft 的 AD FS 配置数据库说明，SAML Artifact Resolution（工件解析）以及相关 SAML/WS-Federation 令牌重放检测功能需要 SQL Server 配置数据库。具体服务器场容量上限及支持矩阵应以所使用的 Windows Server 版本为准。
+WID 适用于满足其规模和功能限制的部署。根据 Microsoft 当前的 AD FS 配置数据库说明，WID 服务器场在不超过 100 个信赖方信任时最多支持 30 台联合服务器；超过 100 个信赖方信任或超过 30 台联合服务器时需要使用 SQL Server。SAML Artifact Resolution（工件解析）以及 SAML/WS-Federation 令牌重放检测均不受 WID 支持，需要 SQL Server 配置数据库。一个联合服务的配置数据库必须统一使用 WID 或 SQL Server，不能让同一服务器场中的部分节点使用 WID、其他节点使用 SQL。具体容量及支持矩阵应以目标 Windows Server 版本的 Microsoft 文档为准。参见 [Microsoft：AD FS 配置数据库要求](https://learn.microsoft.com/windows-server/identity/ad-fs/design/ad-fs-requirements)。
 
 SAML 工件（Artifact）是用于引用相应协议消息的短标识，而不是将完整断言直接放入经浏览器传输的数据中。在使用工件绑定时，接收方获得工件后，需要通过后端工件解析请求取得对应的 SAML 消息。由于工件可能由服务器场中的一台联合服务器生成，却由另一台服务器处理解析请求，相关状态需要能够在服务器之间共享。AD FS 使用 SQL Server 支持这一功能。令牌重放检测也需要保存已处理令牌的相关状态，以便识别重复提交。这解释了为什么这些功能需要共享数据库，而不仅是复制静态配置。参见 [Microsoft：AD FS 配置数据库的作用](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/the-role-of-the-ad-fs-configuration-database)。
 
@@ -1505,7 +1505,9 @@ ADFS 配置向导权限
 
 图 21-10. 创建独立服务器或服务器场
 
-ADFS 要在服务器场环境中运行,还需要一个服务账户( Service Account )。该服务账户应为普通的 Active Directory 用户账户,唯一区别在于需要在其上列出联合身份验证服务( Federation Service )的服务主体名称( Service Principal Name ,SPN )。这些服务主体名称通常类似于 `http/sts` 和 `http/sts.cohovines.com`。
+AD FS 服务器场需要专用的 AD DS 服务账户。原书示例使用普通域用户账户，这是当时支持的配置方式；从 AD FS 3.0（Windows Server 2012 R2）开始，AD FS 已支持组托管服务账户（Group Managed Service Account，gMSA），微软当前推荐优先使用 gMSA，以便由域控制器自动管理密码。gMSA 必须位于 AD FS 服务器所属的域中，并授权服务器场中的每台联合服务器读取其托管密码。
+
+还需要为联合身份验证服务名称配置 Kerberos 服务主体名称。原书列出的 `http/sts` 和 `http/sts.cohovines.com` 是历史示例，不应直接当作当前默认 SPN。当前 AD FS 部署文档要求将 `HOST/<Federation Service name>` 注册到 AD FS 服务账户；新建服务器场时向导通常会自动配置，若出现重复 SPN 或权限不足则需手动核查。独立联合服务器的服务身份与服务器场不同，不能将服务器场服务账户配置机械套用到独立服务器。参见 [Microsoft：手动配置服务器场服务账户](https://learn.microsoft.com/windows-server/identity/ad-fs/deployment/manually-configure-a-service-account-for-a-federation-server-farm) 和 [AD FS 2016 服务账户要求](https://learn.microsoft.com/windows-server/identity/ad-fs/overview/ad-fs-requirements)。
 
 配置向导将提示您选择一个 SSL 证书,用于分配给 ADFS 所使用的 Internet 信息服务( Internet Information Services ,IIS )网站。请确保所选证书与您的联合身份验证服务名称匹配,如图 21-11 所示。如果需要更改,之后可以方便地在 IIS 管理控制台中进行操作。
 
