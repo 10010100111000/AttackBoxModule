@@ -170,7 +170,7 @@ Reference identity, ports, virtual-host behavior, visible pages, MongoDB 4.0.12 
 - The original full CSV and original report JSON remain unavailable. The checked-in JSON is a 50-record screenshot-backed slice and must not be described as the full Kauffman data export.
 - The short `m.ttp` hostname is served by the HTTPS default vhost and included in the generated certificate SAN alongside `staging-order.mango.ttp` and `mango.ttp`. The Docker build verifies the SAN, and the container healthcheck requests `/analytics.php` through `m.ttp`. The historical CodePen host is not required in the player's hosts file.
 - The external player-path test now forces an SSH PTY for the `su - admin` password prompt directly. It no longer nests a `script` PTY inside SSH; the same test continues to verify the User Flag, jjs key write, root SSH login, and direct-admin SSH denial.
-- The Docker build's temporary `jjsprobe` account and group are both removed after the SGID identity probe so no test-only account/group remains in the final image.
+- The Docker build removes the temporary `jjsprobe` account after the SGID identity probe; Ubuntu's `userdel` also removes its now-unused private primary group, leaving no test-only account/group in the final image.
 - The container healthcheck now validates the live `mango.users` collection after startup: exactly two documents, both original ObjectIds, the original field sets (plus only the TTP `service_reference` on admin), and only MongoDB's automatic `_id_` index.
 
 ## Local Analytics implementation — 2026-12-25
