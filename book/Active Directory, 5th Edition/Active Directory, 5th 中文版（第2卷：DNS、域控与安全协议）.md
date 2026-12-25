@@ -3231,13 +3231,13 @@ Register-ScheduledTask -TaskName "Scheduled Batch" `
     -Principal $taskIdentity
 ~~~
 
-此处的 `-LogonType Password` 是 Task Scheduler 主体的登录类型配置。在 gMSA 场景中，不应为账户设置或保存人工管理的静态密码；应由系统使用托管服务账户机制处理凭据。任务还需要目标主机授予“作为批处理作业登录”（Log on as a batch job）用户权限。如果该权限由组策略管理，应在相应 GPO 中配置，而不是只修改某台服务器的本地策略。
+此处的 `-LogonType Password` 是 Task Scheduler 主体的登录类型配置。在 gMSA 场景中，不应为账户设置或保存人工管理的静态密码；应由系统使用托管服务账户机制处理凭据。任务还需要目标主机授予“作为批处理作业登录”（Log on as a batch job，SeBatchLogonRight）登录权利。如果该登录权利由组策略管理，应在相应 GPO 中配置，而不是只修改某台服务器的本地策略。
 
 Task Scheduler 支持使用 gMSA 运行计划任务。注册任务时，主体的 `LogonType` 必须与目标 Windows Server 版本的 Task Scheduler 实现兼容；本例使用 `Password` 登录类型，并且不为 gMSA 保存人工设置的静态密码。注册后应实际运行任务验证身份。若任务注册或运行失败，先确认 `Test-ADServiceAccount` 返回 `True`，并确认主机已获得“作为批处理作业登录”（Log on as a batch job）权限，再检查 Task Scheduler 的 Operational 日志。参见 [Microsoft：Manage Group Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/security/group-managed-service-accounts/getting-started-with-group-managed-service-accounts)。
 
 相关 cmdlet 参考：[New-ScheduledTaskAction](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskaction?view=windowsserver2025-ps)、[New-ScheduledTaskTrigger](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtasktrigger?view=windowsserver2025-ps)、[New-ScheduledTaskPrincipal](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskprincipal?view=windowsserver2025-ps) 和 [Register-ScheduledTask](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask?view=windowsserver2025-ps)。
 
-如果需要在本地服务器上授予“作为批处理作业登录”权限，可以打开本地安全策略编辑器（`secpol.msc`），依次进入“本地策略”→“用户权限分配”，如图 10-14 所示。若该用户权限由域 GPO 定义，则应在 GPO 中维护，避免本地设置被策略刷新覆盖。
+如果需要在本地服务器上授予“作为批处理作业登录”权利，可以打开本地安全策略编辑器（`secpol.msc`），依次进入“本地策略”→“用户权限分配”，如图 10-14 所示。若该登录权利由域 GPO 定义，则应在 GPO 中维护，避免本地设置被策略刷新覆盖。
 
 ![本地安全策略编辑器](./image/10.%20Authentication%20and%20Security%20Protocols/httpatomoreillycomsourceoreillyimages1663445.png.webp)
 
