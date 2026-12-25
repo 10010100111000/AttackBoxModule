@@ -51,6 +51,11 @@
       "name": "Original Duplicati server database mirror",
       "url": "https://github.com/Martinez03/HTB/blob/28505880055ab53cdba5841a2205234880405ed9/MonitorsThree/Duplicati-server.sqlite",
       "blob_sha": "08f01e5ba56608bed32f71bf4cf8a7c619147533"
+    },
+    {
+      "name": "Alternate Duplicati nonce script reference",
+      "url": "https://github.com/Martinez03/HTB/blob/28505880055ab53cdba5841a2205234880405ed9/MonitorsThree/passDupl.js",
+      "note": "Contains a different salt value; it is not used. The imported Duplicati-server.sqlite is the authoritative source for the actual server-passphrase-salt."
     }
   ],
   "research_status": {
