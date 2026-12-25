@@ -11,8 +11,12 @@ def main() -> None:
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True, args=['--host-resolver-rules=MAP pandora.panda.ttp 127.0.0.1'])
         page = browser.new_page(viewport={'width': 1440, 'height': 1000})
-        observed_requests = []
-        page.on('request', lambda request: observed_requests.append({'url': request.url, 'method': request.method, 'post_data': request.post_data or ''}))
+        def assert_no_first_run_prompts(label):
+            assert page.locator('#registration_wizard').count() == 0, f'{label} unexpectedly shows the Update Manager registration wizard'
+            dialogs = page.locator('.ui-dialog').all_inner_texts()
+            dialog_text = ' '.join(dialogs).lower()
+            assert 'register to update manager' not in dialog_text, f'{label} unexpectedly shows the Update Manager registration dialog: {dialogs}'
+            assert 'newsletter' not in dialog_text, f'{label} unexpectedly shows the newsletter wizard: {dialogs}'
         response = page.goto(BASE + '/', wait_until='domcontentloaded')
         print('LOGIN HTTP STATUS:', response.status if response else None)
         print('LOGIN FINAL URL:', page.url)
@@ -54,8 +58,7 @@ def main() -> None:
         body = page.locator('body').inner_text()
         assert 'Pandora FMS Overview' in body, 'randomized administrator login did not reach the Pandora console'
         assert 'logout' in page.content().lower(), 'authenticated navigation/logout control missing'
-        print('POST LOGIN REGISTRATION WIZARD COUNT:', page.locator('#registration_wizard').count())
-        print('POST LOGIN UI DIALOGS:', page.locator('.ui-dialog').all_inner_texts())
+        assert_no_first_run_prompts('post-login console')
 
         def visit_page(path, label, expected):
             response = page.goto(BASE + path, wait_until='domcontentloaded')
@@ -68,7 +71,6 @@ def main() -> None:
                     print(f'{label} TITLE:', page.title())
                     print(f'{label} BODY:', body[:6000])
                     raise AssertionError(f'{label} is missing expected content: {value}')
-            print(f'{label} REGISTRATION WIZARD COUNT:', page.locator('#registration_wizard').count())
             print(f'PASS: {label}')
 
         print('CHECK: tactical view, agent details and module monitoring pages')
@@ -241,32 +243,7 @@ def main() -> None:
 
         page.goto(BASE + '/index.php?sec=reporting&sec2=operation/reporting/reporting_viewer&id=1', wait_until='domcontentloaded')
         assert 'Daily Infrastructure Summary' in page.locator('body').inner_text(), 'normal report inventory did not render'
-        print('REPORT FINAL URL:', page.url)
-        print('REPORT REGISTRATION WIZARD COUNT:', page.locator('#registration_wizard').count())
-        print('REPORT REGISTRATION TEXT COUNT:', page.get_by_text('Keep this Pandora FMS console up to date', exact=False).count())
-        print('REPORT UI DIALOGS:', page.locator('.ui-dialog').all_inner_texts())
-        print('REPORT IFRAMES:', page.locator('iframe').evaluate_all("(nodes) => nodes.map(n => n.src)"))
-        frame_evidence = []
-        for frame in page.frames:
-            try:
-                frame_evidence.append({
-                    'url': frame.url,
-                    'registration_wizard_count': frame.locator('#registration_wizard').count(),
-                    'registration_text_count': frame.get_by_text('Keep this Pandora FMS console up to date', exact=False).count(),
-                })
-            except Exception as error:
-                frame_evidence.append({'url': frame.url, 'error': str(error)})
-        print('REPORT FRAME EVIDENCE:', frame_evidence)
-        print('REPORT UPDATE MANAGER REQUESTS:', [request for request in observed_requests if any(term in (request['url'] + ' ' + request['post_data']).lower() for term in ('update_manager', 'um_client', 'register', 'registration'))][-80:])
-        print('REPORT AJAX POST REQUESTS:', [request for request in observed_requests if request['method'] == 'POST' and 'ajax.php' in request['url']][-80:])
-        print('REPORT INLINE REGISTRATION SCRIPTS:', page.locator('script:not([src])').evaluate_all("(nodes) => nodes.map(n => n.textContent).filter(text => /registration_wizard|register_update_manager|update_manager/i.test(text)).map(text => text.slice(0, 2500))"))
-        print('REPORT REGISTRATION PARENT:', page.locator('#registration_wizard').evaluate("(el) => el.parentElement ? el.parentElement.outerHTML.slice(0, 6000) : ''"))
-        print('REPORT UM ASSETS:', {
-            'scripts': page.locator('script[src]').evaluate_all("(nodes) => nodes.map(n => n.src).filter(src => /umc|update.manager|register/i.test(src))"),
-            'styles': page.locator('link[rel="stylesheet"]').evaluate_all("(nodes) => nodes.map(n => n.href).filter(href => /um|update.manager|register/i.test(href))"),
-        })
-        if page.locator('#registration_wizard').count():
-            print('REPORT REGISTRATION HTML:', page.locator('#registration_wizard').evaluate('(el) => el.outerHTML.slice(0, 5000)'))
+        assert_no_first_run_prompts('report viewer')
         page.screenshot(path='/artifacts/pandora-console-acceptance.png', full_page=True)
         print('PASS: Pandora login, tactical view, agent detail, module inventory/history, SNMP console, user/profile management, File Manager browsing/upload, event list/detail and report inventory browser workflows')
         browser.close()
