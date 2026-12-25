@@ -1,12 +1,15 @@
 var mangoDb = db.getSiblingDB("mango");
 
+// The two ObjectIds and the username/password fields are transcribed from
+// public dumps of the original mango.users collection.
+// service_reference is the only TryToPwn teaching addition.
 mangoDb.users.updateOne(
     { username: "admin" },
     {
         $setOnInsert: {
+            _id: ObjectId("5d8e25334f3bf1432628927b"),
             username: "admin",
             password: "t9KcS3>!0B#2",
-            email: "admin@mango.ttp",
             service_reference: "TTP{mango2c4d6f7k3p5}"
         }
     },
@@ -17,12 +20,10 @@ mangoDb.users.updateOne(
     { username: "mango" },
     {
         $setOnInsert: {
+            _id: ObjectId("5d8e25364f3bf1432628927c"),
             username: "mango",
-            password: "h3mXK8RhU~f{]f5H",
-            email: "mango@mango.ttp"
+            password: "h3mXK8RhU~f{]f5H"
         }
     },
     { upsert: true }
 );
-
-mangoDb.users.createIndex({ username: 1 });
