@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import json
 from pathlib import Path
 
 LAB = Path(__file__).resolve().parents[1]
@@ -20,6 +21,23 @@ chain = (LAB / "tests/full_chain.py").read_text(encoding="utf-8")
 REPO = LAB.parents[1]
 machine_challenge = (REPO / "challenges/reset/Reset.md").read_text(encoding="utf-8")
 web_challenge = (REPO / "challenges/reset-web/Admin Login.md").read_text(encoding="utf-8")
+
+# The shared publisher must recognize exactly one Reset target. It must not be
+# marked published until GHCR supplies a real image digest and release tag.
+catalog = json.loads((REPO / "catalog/lab-images.json").read_text(encoding="utf-8"))
+reset_entries = [item for item in catalog["images"] if item.get("slug") == "reset"]
+assert len(reset_entries) == 1
+reset_entry = reset_entries[0]
+assert reset_entry["path"] == "labs/reset"
+assert reset_entry["dockerfile"] == "labs/reset/Dockerfile"
+assert reset_entry["status"] in ("unpublished", "versioned")
+if reset_entry["status"] == "unpublished":
+    assert reset_entry["published_image"] is None
+    assert reset_entry["published_image_digest"] is None
+    assert reset_entry["published_image_version"] is None
+else:
+    assert reset_entry["published_image_version"]
+    assert reset_entry["published_image_digest"]
 
 assert len(reset.encode("utf-8")) == 1154, "published reset_password.php source length changed"
 assert "new SQLite3('private_34eee5d2/db.sqlite')" in reset

@@ -110,6 +110,40 @@ jobs:
           docker exec reset-smoke test -r /home/sadm/user.txt
           docker exec reset-smoke test -r /root/root_279e22f8.txt
           docker exec --user www-data reset-smoke test -r /var/log/apache2/access.log
+      - name: Verify shared publisher's no-capability runtime mode
+        run: |
+          set -euo pipefail
+          # The shared lab-images.yml publisher uses --network none for
+          # generic Lab smoke checks. Reset must boot in that exact mode,
+          # without privileged containers or additional capabilities.
+          isolated="$(docker run -d --network none ttp-reset:smoke)"
+          cleanup_isolated() {
+            docker rm -f "$isolated" >/dev/null 2>&1 || true
+          }
+          trap cleanup_isolated EXIT
+          ready=false
+          for attempt in $(seq 1 90); do
+            state="$(docker inspect -f '{{.State.Status}}' "$isolated")"
+            health="$(docker inspect -f '{{.State.Health.Status}}' "$isolated")"
+            if [ "$state" = running ] && [ "$health" = healthy ]; then
+              ready=true
+              break
+            fi
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              docker logs "$isolated"
+              docker inspect --format '{{json .State.Health.Log}}' "$isolated"
+              exit 1
+            fi
+            sleep 1
+          done
+          if [ "$ready" != true ]; then
+            docker logs "$isolated"
+            exit 1
+          fi
+          test "$(docker inspect -f '{{.HostConfig.Privileged}}' "$isolated")" = false
+          test "$(docker inspect -f '{{json .HostConfig.CapAdd}}' "$isolated")" = null
+          docker exec "$isolated" /opt/reset/scripts/healthcheck.sh
+          docker image inspect -f 'Reset image size (bytes): {{.Size}}' ttp-reset:smoke
       - name: Run complete attack-chain E2E
         run: |
           set -euo pipefail
