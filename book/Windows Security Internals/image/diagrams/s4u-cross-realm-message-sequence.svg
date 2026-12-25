@@ -86,7 +86,7 @@
   <path class="line" d="M275 925H665"/>
   <text class="msg" x="470" y="914" text-anchor="middle">3. 下一跳 S4U2Proxy TGS-REQ</text>
   <text class="note" x="470" y="943" text-anchor="middle">TGT = Service 1 的 Referral TGT</text>
-  <text class="note" x="470" y="960" text-anchor="middle">additional-tickets = 用户的 Referral TGT</text>
+  <text class="note" x="470" y="960" text-anchor="middle">additional-tickets = 用户的 Referral TGT（与 Service 1 的 Referral TGT 不同）</text>
   <text class="note" x="470" y="977" text-anchor="middle">CNAME-IN-ADDL-TKT；目标 sname / realm</text>
 
   <path class="line" d="M665 1010H275"/>
