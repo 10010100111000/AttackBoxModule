@@ -88,7 +88,9 @@ RUN set -eux; \
     openssl req -x509 -nodes -newkey rsa:2048 -days 3650 \
       -keyout /etc/ssl/private/apache.key \
       -out /etc/ssl/certs/apache.crt \
-      -subj '/C=IN/O=Mango Prv Ltd./CN=staging-order.mango.ttp/emailAddress=admin@mango.ttp'; \
+      -subj '/C=IN/O=Mango Prv Ltd./CN=staging-order.mango.ttp/emailAddress=admin@mango.ttp' \
+      -addext 'subjectAltName=DNS:staging-order.mango.ttp,DNS:mango.ttp,DNS:mango.ttp.codepen.io'; \
+    openssl x509 -in /etc/ssl/certs/apache.crt -noout -ext subjectAltName | grep -q 'DNS:mango.ttp.codepen.io'; \
     chmod 0600 /etc/ssl/private/apache.key; \
     ssh-keygen -A; \
     sshd -t -f /etc/ssh/sshd_config; \
