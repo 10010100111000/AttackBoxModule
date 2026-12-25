@@ -491,7 +491,7 @@
     "Complete the player attack-chain E2E after G3.5 authorization: recover and crack mark's bcrypt hash through the SQLi oracle, use the recovered password for SSH, then retrieve and compare the actual Root Flag through the intended motionEye exploit."
   ],
   "g35_review": {
-    "status": "PASS",
+    "status": "BLOCKED",
     "reviewed_at": "2026-12-25",
     "e2e_authorized": false,
     "reference_sources": [
@@ -577,11 +577,9 @@
       "Original proc hidepid=invisible is not reproduced because the target runtime does not grant CAP_SYS_ADMIN; process-environment access remains separately permission-checked."
     ],
     "blockers": [
-      "Run the SQLi hash extraction and pinned RockYou-10 John cracking only after G3.5 PASS; verify the recovered password is used for SSH.",
-      "Run the external motionEye test in the authorized player-chain validation and verify the exact /root/root.txt value against the Root Flag Manifest.",
-      "Execute the pre-SQLi Events UI/API visibility checks and the character-by-character boolean SQLi Web Flag extraction; confirm the recovered value exactly matches the Web Flag Manifest."
+      "G3.5 review completion is awaiting explicit user approval. Keep the player-chain workflow blocked until this review is explicitly approved."
     ],
-    "gate_note": "Static reproduction-fidelity review: PASS. Content Contract #72 passed on the prior candidate; the latest player code now aligns the motionEye trigger with the public 0.43.1b4 reproduction (signed config update, 10-second interval snapshots, Motion timestamp suffix and scheduled trigger). Upstream source confirms the ZoneMinder JSON oracle behavior, motionEye config conversion and relayevent hook. No Docker build or player-chain E2E was run in this review. Runtime checks remain NOT_RUN and are held for explicit user authorization.",
+    "gate_note": "Static reproduction-fidelity evidence has been updated: the ZoneMinder oracle parses JSON response bodies, and the motionEye player test now follows the public 0.43.1b4 interval-snapshot reproduction (10-second interval, timestamp suffix and scheduled trigger). Content Contract #73 validated the updated code paths but failed at the intentional final guard because G3.5 must remain BLOCKED until explicit review completion. No Docker build or player-chain E2E was run. G3.5 and E2E remain blocked pending explicit user approval.",
     "build_validation": {
       "workflow": "CCTV build and normal-service smoke",
       "run_number": 171,
@@ -598,7 +596,7 @@
         "isolated_container_start": "PASS",
         "container_healthcheck": "PASS"
       },
-      "player_attack_chain_e2e": "NOT_RUN: G3.5 static reproduction-fidelity review passed; full player-chain E2E is held pending explicit user authorization."
+      "player_attack_chain_e2e": "NOT_RUN: G3.5 remains BLOCKED pending explicit review completion; no full player-chain E2E was authorized or dispatched."
     },
     "player_side_checks": {
       "orphan_web_flag_visibility": {
@@ -611,7 +609,7 @@
       "motioneye_root_flag_retrieval": {
         "test": "labs/cctv/tests/motioneye-cve-smoke.py",
         "proof": "The external motionEye API exploit writes /root/root.txt to a proof file via the vulnerable image_file_name path, explicitly chmods the file to 0644, and the runner verifies UID 0 and mode 0644 before reading it over mark SSH and comparing the exact value with the Root Flag Manifest.",
-        "implementation_status": "CODED: exact Root Flag proof and Manifest comparison are implemented. The player test now matches the public CVE interval-snapshot trigger (10-second interval and timestamp suffix); the next contract run will validate this change. Runtime verification remains NOT_RUN.",
+        "implementation_status": "CODED: exact Root Flag proof and Manifest comparison are implemented. The player test now matches the public CVE interval-snapshot trigger (10-second interval and timestamp suffix). Static trigger assertions passed before the intentional G3.5 gate guard; runtime verification remains NOT_RUN.",
         "runtime_status": "NOT_RUN: G3.5-gated player-chain E2E."
       },
       "sql_injection_web_flag_extraction": {
@@ -619,7 +617,7 @@
         "oracle": "Authenticated boolean SQLi oracle using ZoneMinder's JSON response shape; both branches return HTTP 200, true omits response and false includes response: 0.",
         "method": "Binary-search LENGTH(expression), then binary-search ASCII(SUBSTRING(expression, position, 1)) for each character.",
         "expected": "The reconstructed value exactly matches the Web Flag in labs/cctv/flags/releases/1.0.0.json and is printed as WEB_FLAG=...",
-        "implementation_status": "CODED: character-by-character extraction and JSON-body true/false classification are implemented. Content Contract #72 passed for the preceding candidate; the next contract run will include the motionEye interval-snapshot update. Runtime SQLi and exact Flag/hash extraction remain unexecuted.",
+        "implementation_status": "CODED: character-by-character extraction and JSON-body true/false classification are implemented. The new static oracle assertions passed; Content Contract #73 stopped at the intentional G3.5 gate guard. Runtime SQLi and exact Flag/hash extraction remain unexecuted.",
         "runtime_status": "NOT_RUN: G3.5-gated player-chain E2E."
       },
       "live_credential_chain": {
@@ -637,7 +635,7 @@
         "implementation_status": "CODED: SQLi hash extraction, John/RockYou, live tcpdump credential capture, secure handoff and reuse in SSH verification are enforced by static contract. Runtime chain remains unexecuted."
       }
     },
-    "post_gate_runtime_checks": [
+    "pending_runtime_validation": [
       "Run the corrected ZoneMinder JSON boolean oracle against a clean image; verify true/false response shapes, Web Flag extraction and mark bcrypt hash extraction.",
       "Run the pinned RockYou-10 John cracking and verify the recovered mark password authenticates over SSH.",
       "Verify live TCP/5000 packet capture recovers the sa_mark password and that it retrieves the exact User Flag.",
