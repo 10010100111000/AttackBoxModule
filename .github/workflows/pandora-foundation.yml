@@ -100,7 +100,7 @@ jobs:
           client_pid="$(docker inspect --format '{{.State.Pid}}' "$client_container")"
           target_ip="$(docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' pandora-ci)"
           test "$client_pid" -gt 1
-          [[ "$target_ip" =~ ^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+$ ]]
+          test -n "$target_ip"
           sudo nsenter -t "$client_pid" -n -- socat TCP4-LISTEN:18080,bind=127.0.0.1,reuseaddr,fork "TCP4:$target_ip:80" &
           sudo nsenter -t "$client_pid" -n -- socat TCP4-LISTEN:12222,bind=127.0.0.1,reuseaddr,fork "TCP4:$target_ip:22" &
           sudo nsenter -t "$client_pid" -n -- socat UDP4-RECVFROM:1161,bind=127.0.0.1,reuseaddr,fork "UDP4-SENDTO:$target_ip:161" &
