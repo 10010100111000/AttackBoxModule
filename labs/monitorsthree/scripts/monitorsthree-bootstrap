@@ -5,6 +5,9 @@ for i in $(seq 1 60); do
   sleep 1
 done
 mariadb-admin --protocol=socket -uroot ping --silent >/dev/null
+if [ "$(mariadb -uroot -Nse 'SELECT COUNT(*) FROM mysql.time_zone_name')" = "0" ]; then
+  mysql_tzinfo_to_sql /usr/share/zoneinfo | mariadb -uroot mysql
+fi
 
 WEB_FLAG=$(jq -r '.flags.web' /etc/monitorsthree/flags.json)
 sed "s/__WEB_FLAG__/$WEB_FLAG/g" /opt/monitorsthree/sql/monitorsthree.sql | mariadb -uroot
