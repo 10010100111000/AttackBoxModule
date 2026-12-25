@@ -4813,7 +4813,7 @@
         "key_constraint_or_mechanism": "OpenResty Lua inspects the ordinary multipart filename while legacy Busboy resolves filename* and malformed quoted parameters differently. Independently, the admin report view inserts report fields into innerHTML, and the admin browser can upload through the same-origin normal upload route. Nunjucks autoescape does not protect that client-side sink.",
         "attack_path": "GraphQL inviteCode disclosure -> login and verify -> HTB filename* multipart differential -> SVG XSS -> admin bot -> protected /admin. LAC variant: malformed quoted-filename multipart header -> HTML upload -> admin bot opens the file. Alternate: report-details Stored XSS -> admin bot opens /admin -> admin-session upload -> public /files retrieval.",
         "incremental_learning_value": "Combines GraphQL schema/field exposure, multipart parser differential and blind administrator-browser XSS in a realistic evidence-review workflow.",
-        "confidence": "HTB author README confirms filename* and SVG/admin-bot path; LAC publishes original upload and Lua source snippets plus malformed-parameter variant; Ilias1988 and Bin-Chicken-Cartel independently document stored-XSS/admin-browser behavior. Exact original package-lock remains unavailable."
+        "confidence": "HTB author README and two independent mirrors confirm the filename* SVG/admin-bot path; LAC publishes the original Lua allow-list and malformed quoted-parameter bypass; Ilias1988 documents the stored-XSS/admin-upload Flag retrieval with Bot navigation details. Exact original package-lock remains unavailable."
       },
       "source_status": "official_writeup_and_independent_writeups_verified",
       "research_sources": [
@@ -4822,7 +4822,9 @@
         "https://ilias1988.me/writeups/hackthebox/challenges/web/blackout-ops/",
         "https://github.com/Bin-Chicken-Cartel/HTB-Global-Cyber-Skills-Benchmark-CTF-2025-Operation-Blackout/blob/main/Web/Blackout-Ops.md",
         "https://github.com/KOREONE42/HackTheBox-Stuff/blob/main/Challenges/Web/Blackout%20Ops/exploit.py",
-        "https://github.com/DanielCesar7/DanielCesar7/tree/main/Writeups/Certificaciones/HTBAcademy/CWES/CWES_Preparation_CTF/Challengue/Blackout%20Ops"
+        "https://github.com/DanielCesar7/DanielCesar7/tree/main/Writeups/Certificaciones/HTBAcademy/CWES/CWES_Preparation_CTF/Challengue/Blackout%20Ops",
+        "https://github.com/Hope0351/CTF-collection/tree/main/20-events/archives/hackthebox/business-ctf-2025/web/Blackout%20Ops",
+        "https://github.com/Damfadh/Database-Write-Up-CTF-3/tree/master/web/Blackout%20Ops"
       ]
     }
   ],
