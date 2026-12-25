@@ -33,6 +33,24 @@
       "name": "Public Duplicati 2.0.8.1 nonce-login exploit fragment",
       "url": "https://github.com/Er2oneousbit/obsidian/blob/main/CTF%20Notes/HTB/Boxes/MonitorsThree/exploits/duplicati_login.py",
       "note": "Confirms the root redirect sets xsrf-token, the client URL-decodes it for X-XSRF-Token, and login.cgi uses the server-passphrase hash with a nonce."
+    },
+    {
+      "name": "Original MonitorsThree Duplicati export",
+      "url": "https://github.com/Gianlush/Workspace_Ethical_Hacking/blob/9465e4c55a290db44bdc34a66d6fefe08847a59a/hack_the_box/htb_machines/monitors_three/export/monitorsthree.htb%3A6666.zip",
+      "commit": "9465e4c55a290db44bdc34a66d6fefe08847a59a",
+      "git_blob_sha": "13f8a24d2ec29d96b2a21b46a5943519521b5d14",
+      "contents": [
+        "Duplicati-server.sqlite (90,112 bytes)",
+        "CTADPNHLTC.sqlite (2,461,696 bytes)",
+        "3 original dlist volume directories",
+        "3 original dblock volume directories",
+        "3 original dindex volume directories"
+      ]
+    },
+    {
+      "name": "Original Duplicati server database mirror",
+      "url": "https://github.com/Martinez03/HTB/blob/28505880055ab53cdba5841a2205234880405ed9/MonitorsThree/Duplicati-server.sqlite",
+      "blob_sha": "08f01e5ba56608bed32f71bf4cf8a7c619147533"
     }
   ],
   "research_status": {
@@ -54,14 +72,13 @@
     "original_duplicati_export_found": true,
     "duplicati_export": {
       "url": "https://github.com/Gianlush/Workspace_Ethical_Hacking/blob/9465e4c55a290db44bdc34a66d6fefe08847a59a/hack_the_box/htb_machines/monitors_three/export/monitorsthree.htb%3A6666.zip",
-      "observed_contents": [
-        "/opt/duplicati/config/Duplicati-server.sqlite",
-        "Duplicati .dlist.zip archives",
-        "Duplicati .dblock.zip archives",
-        "Duplicati .dindex.zip archives"
-      ],
-      "status": "identified in public ZIP central directory; not yet imported into the target image. Current implementation creates the Cacti backup profile through the original Duplicati REST API during first boot."
-    }
+      "git_blob_sha": "13f8a24d2ec29d96b2a21b46a5943519521b5d14",
+      "status": "Docker build stage downloads the immutable export, verifies its Git blob SHA, extracts both original SQLite databases, and repackages the original dlist/dblock/dindex directories into the original /opt/backups/cacti path."
+    },
+    "original_duplicati_database_found": true,
+    "original_duplicati_database_reused_in_build": true,
+    "original_local_backup_database_reused_in_build": true,
+    "original_backup_volumes_repacked_in_build": true
   },
   "runtime": {
     "base": "Ubuntu 22.04",
@@ -85,28 +102,33 @@
     ],
     "source_layout": "/source/root, /source/home/marcus, /source/opt, /source/etc/cron.d, /source/var, and /source/tmp are real directories. The target's conventional /root, /home/marcus, /opt, /etc/cron.d, /var, and /tmp paths point into that tree so Duplicati can browse and restore the same filesystem paths as the original host bind mount.",
     "duplicati": {
-      "config_database": "/opt/duplicati/config/Duplicati-server.sqlite",
+      "program": "/usr/lib/duplicati/Duplicati.Server.exe",
+      "config_database": "/config/Duplicati-server.sqlite (host path /opt/duplicati/config/Duplicati-server.sqlite)",
+      "backup_database": "/config/CTADPNHLTC.sqlite (host path /opt/duplicati/config/CTADPNHLTC.sqlite)",
       "server_passphrase": "Wb6e855L3sN9LTaCuwPXuautswTIQbekmMAr7BrK2Ho=",
       "server_passphrase_salt": "xTfykWV1dATpFZvPhClEJLJzYA5A4L74hX7FK8XmY0I=",
       "backup_destination": "/source/opt/backups/cacti",
       "root_backup_source": "/source/root",
       "root_ssh_restore_target": "/source/root/.ssh/authorized_keys",
       "cron_restore_target": "/source/etc/cron.d",
-      "note": "Duplicati runs as root inside the isolated target container. Marcus can read the server database, but cannot read the root-only seed script.",
-      "backup_profile": {
-        "name": "Cacti Backup",
-        "source": "/source/var/www/html/cacti",
-        "destination": "/source/opt/backups/cacti",
-        "created_via": "Duplicati 2.0.8.1 REST API during first-boot initialization",
-        "initial_run": "Creates the original-style dlist/dblock/dindex archive set when the backup completes.",
-        "target_url": "file:///source/opt/backups/cacti",
-        "note": "Matches the original host /opt/backups/cacti directory through the compose mount /:/source. Duplicati itself is installed under /usr/lib/duplicati; only its server data directory is stored under /opt/duplicati/config."
-      },
-      "program": "/usr/lib/duplicati/Duplicati.Server.exe",
       "compose_volumes": [
         "/opt/duplicati/config:/config",
         "/:/source"
-      ]
+      ],
+      "backup_profile": {
+        "name": "Cacti 1.2.26 Backup",
+        "source": "/source/var/www/html/cacti/",
+        "target_url": "file:///source/opt/backups/cacti/",
+        "destination": "/source/opt/backups/cacti",
+        "db_path": "/config/CTADPNHLTC.sqlite",
+        "created_via": "Original Duplicati-server.sqlite and CTADPNHLTC.sqlite extracted from the public MonitorsThree export; original volume directories repacked as .zip files.",
+        "original_volume_sets": [
+          "3 dlist",
+          "3 dblock",
+          "3 dindex"
+        ]
+      },
+      "note": "The original Duplicati 2.0.8.1 server database is used directly. The container's /config symlink points to /opt/duplicati/config to preserve the original compose bind-mount path."
     },
     "flags": {
       "web": "monitorsthree_db.changelog.internal_reference",
@@ -116,19 +138,19 @@
   },
   "validation": {
     "static_checks": {
-      "shell_syntax": "passed: bootstrap, entrypoint, Duplicati wrapper, and smoke.sh checked with sh -n",
-      "php_syntax": "pending after adding Duplicati auth smoke test",
+      "shell_syntax": "pending after replacing Duplicati bootstrap with original DB import",
+      "php_syntax": "pending after changing original backup profile assertion",
       "md5_admin_password": "verified against portal admin hash",
       "cacti_admin_password": "bcrypt verification passed",
       "cacti_marcus_password": "bcrypt verification passed",
-      "smoke_script_syntax": "passed: sh -n",
+      "smoke_script_syntax": "pending after original database import",
       "duplicati_auth_smoke_php": "passed: php -l"
     },
     "build": "not-run",
     "healthcheck": "not-run",
     "browser_review": "not-run",
     "player_path": "not-run",
-    "note": "Static shell and PHP syntax checks passed for the latest scripts. Docker/Podman is unavailable in the current execution environment, so image build, service startup, HTTP behavior, Duplicati nonce authentication, and the full player path remain unverified.",
-    "duplicati_auth_smoke": "implemented; runtime-not-run"
+    "note": "The Docker build now imports the original Duplicati server database, local backup database, and original dlist/dblock/dindex volume sets from the pinned public export. Docker/Podman is unavailable in the current execution environment, so the build and runtime behavior remain unverified.",
+    "duplicati_auth_smoke": "implemented against original server-passphrase; runtime-not-run"
   }
 }
