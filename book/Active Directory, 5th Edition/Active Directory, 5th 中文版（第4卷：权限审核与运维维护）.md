@@ -2137,9 +2137,9 @@ C:\> dsamain -dbpath "<MountedSnapshotPath>\Windows\NTDS\ntds.dit" -ldapport 513
 
 参考：[Microsoft Learn：VSS Backup and Restore of the Active Directory](https://learn.microsoft.com/en-us/windows/win32/vss/vss-backup-and-restore-of-the-active-directory)。
 
-### 18.5. Active Directory 回收站
+### 18.5 Active Directory 回收站
 
-Active Directory Recycle Bin（Active Directory 回收站）用于恢复意外删除的目录对象。它与文件系统回收站的作用类似，但其工作方式属于 AD DS 的目录对象生命周期管理：删除对象后，目录会在一段时间内保留对象的属性和状态，使管理员能够在不从系统状态备份恢复整台 DC 的情况下找回对象。
+Active Directory Recycle Bin（Active Directory 回收站）用于恢复意外删除的目录对象。该功能通过 AD DS 的目录对象生命周期管理机制实现：删除对象后，目录会在一段时间内保留对象的属性和状态，使管理员能够在不从系统状态备份恢复整台 DC 的情况下恢复原目录对象。
 
 回收站不是默认启用的功能。启用前应确认林功能级别满足要求，并评估目录同步工具、审计系统和依赖删除事件的应用程序是否能够正确处理回收站状态。该功能启用后不能再禁用，因此应在变更前完成测试和审批。
 
@@ -2147,9 +2147,9 @@ Active Directory Recycle Bin（Active Directory 回收站）用于恢复意外�
 
 删除 Active Directory 对象，并不意味着目录服务会立即从数据库中物理移除它。删除状态需要先复制到其他域控制器；保留删除记录使暂时离线的 DC 能在重新连接后通过复制获知删除操作。如果 DC 离线超过删除记录的有效保留期限，则可能出现滞留对象（Lingering Object）；此时不能依赖普通复制自动消除所有不一致。因此，AD 会在一段时间内保留已删除对象，再由垃圾回收（Garbage Collection）最终清理。
 
-这里最容易混淆的是：**Tombstone、Deleted Object 和 Recycled Object 不是同一个状态。** 对象进入哪条删除生命周期路径，取决于林是否启用了 Active Directory Recycle Bin。对于普通可删除对象，删除操作通常会将其移动到所属命名上下文的 Deleted Objects 容器，并修改其 RDN，使其包含删除标记和对象 GUID。`lastKnownParent` 记录原父容器，供恢复时使用。
+目录服务区分三种删除状态：**墓碑（Tombstone）、已删除对象（Deleted Object）和已回收对象（Recycled Object）。** 对象删除后的状态转换路径，取决于林是否启用了 Active Directory Recycle Bin。对于普通可删除对象，删除操作通常会将其移动到所属命名上下文的 Deleted Objects 容器，并修改其 RDN，使其包含删除标记和对象 GUID。`lastKnownParent` 记录原父容器，供恢复时使用。
 
-| 状态 | 什么时候出现 | 对象还保留什么 | 能否通过回收站恢复 |
+| 状态 | 进入条件 | 保留的信息 | 能否通过回收站恢复 |
 | --- | --- | --- | --- |
 | Tombstone（墓碑） | 未启用 Recycle Bin 时，对象被删除后 | 大部分原始属性已被移除，只保留传播删除状态所需的信息 | 不能使用普通的 Recycle Bin 恢复流程 |
 | Deleted Object（已删除对象） | 启用 Recycle Bin 时，对象刚被删除 | 几乎保留删除前的全部状态；少数属性例外 | 可以，在 Deleted Object Lifetime 到期前使用 `Restore-ADObject` |
@@ -2165,11 +2165,11 @@ Active Directory Recycle Bin（Active Directory 回收站）用于恢复意外�
 
 **启用回收站时：**
 
-对象删除后首先成为 Deleted Object。此时对象仍保留几乎全部原始属性，因此管理员可以在保留期限内使用 `Restore-ADObject` 将其恢复。等到 Deleted Object Lifetime 到期后，对象会转换为 Recycled Object；此时大部分原始属性已被清理，不能再通过普通的回收站恢复流程还原为原对象。Recycled Object 继续保留一段时间，随后才会被垃圾回收。
+对象删除后首先成为 Deleted Object。此时对象仍保留几乎全部原始属性，因此管理员可以在保留期限内使用 `Restore-ADObject` 将其恢复。等到 Deleted Object Lifetime 到期后，对象会转换为 Recycled Object；此时大部分原始属性已被清理，不能再通过普通的回收站恢复流程还原为原对象。Recycled Object 在墓碑生存期内继续保留，达到期限后由垃圾回收机制清理。
 
 这两个保留期限由不同的目录属性控制：
 
-- `msDS-DeletedObjectLifetime`：控制 Deleted Object 阶段持续多久。如果该属性没有显式设置，其默认值使用计算后的 `tombstoneLifetime`。
+- `msDS-DeletedObjectLifetime`：控制 Deleted Object 阶段持续多久。如果该属性没有显式设置，其有效值采用计算后的 `tombstoneLifetime`。
 - `tombstoneLifetime`：未启用回收站时，控制 Tombstone 的保留时间；启用回收站时，控制 Recycled Object 的保留时间。
 
 因此，启用回收站后，删除对象的完整保留过程通常包含两个阶段：先经过 Deleted Object Lifetime，再经过 Tombstone Lifetime。在 LDAP 属性层面，Tombstone 和 Deleted Object 均具有 `isDeleted=TRUE`，而 Recycled Object 同时具有 `isDeleted=TRUE` 和 `isRecycled=TRUE`。因此，仅检查 `isDeleted` 不能确定对象是否仍可通过回收站恢复。
@@ -2196,7 +2196,7 @@ Microsoft 协议规范对这些状态和期限有明确区分，可参阅 [MS-AD
 PS C:\> Enable-ADOptionalFeature -Identity 'Recycle Bin Feature' -Scope ForestOrConfigurationSet -Target 'corp.example'
 ~~~
 
-启用操作是林范围的变更，且不可逆。执行前应确认功能级别、复制健康状况和应用程序兼容性；执行后应等待相关配置复制到林中的域控制器。还要注意：启用回收站之前已经存在的 Tombstone 会转换为 Recycled Object，不能再通过回收站恢复；如果确实需要找回这些旧对象，只能评估使用启用回收站之前创建的 AD DS 备份执行权威还原。
+启用操作是林范围的变更，且不可逆。执行前应确认功能级别、复制健康状况和应用程序兼容性；执行后应等待相关配置复制到林中的域控制器。启用回收站之前已经存在的 Tombstone 会转换为 Recycled Object，不能再通过回收站恢复；如果确实需要找回这些旧对象，只能评估使用启用回收站之前创建的 AD DS 备份执行权威还原。
 
 #### 查找并恢复已删除对象
 
@@ -2218,7 +2218,7 @@ PS C:\> Restore-ADObject -Identity $deleted.ObjectGUID
 
 恢复 OU 及其子对象时，需要先恢复父 OU，再恢复其中的用户、组、计算机和其他子对象。原因是子对象的 DN 依赖父容器；父对象尚未恢复时，子对象无法回到原来的目录路径。
 
-回收站的主要价值，是在 Deleted Object 阶段保留对象属性及链接关系。恢复的是原目录对象，而不是创建同名的新对象；其 objectGUID 以及安全主体的 objectSid 得以保留。恢复后仍应检查对象的组成员关系、关键属性、委派权限和应用程序引用，确认恢复结果符合预期。组成员关系的检查应以组对象的正向链接 `member` 为依据，并结合系统维护的反向链接 `memberOf` 及账户的 `primaryGroupID`；`memberOf` 本身不包含主组关系。跨域成员关系还应在相关域的 DC 上确认复制结果。恢复目录对象不会自动恢复外部应用程序中已删除的数据，也不会撤销删除之后发生的其他目录变更。
+回收站的主要价值，是在 Deleted Object 阶段保留对象属性及链接关系。恢复的是原目录对象，而不是创建同名的新对象；其 `objectGUID` 以及安全主体的 `objectSid` 得以保留。恢复后仍应检查对象的组成员关系、关键属性、委派权限和应用程序引用，确认恢复结果符合预期。组成员关系的检查应以组对象的正向链接 `member` 为依据，并结合系统维护的反向链接 `memberOf` 及账户的 `primaryGroupID`；`memberOf` 本身不包含主组关系。跨域成员关系还应在相关域的 DC 上确认复制结果。恢复目录对象不会自动恢复外部应用程序中已删除的数据，也不会撤销删除之后发生的其他目录变更。
 
 参考：[Microsoft Learn：Enable and use Active Directory Recycle Bin](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/adac/active-directory-recycle-bin?tabs=powershell)。
 
