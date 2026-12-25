@@ -53,6 +53,7 @@ The key distinction is not an SVG MIME-type trick. The Lua validator and Node up
 - tests/admin_bot_smoke.py: starts from registration, login and verification; submits a report; verifies the admin browser reads the protected h4 Flag, uploads it through the normal same-origin upload route, and makes it retrievable anonymously. The expected value comes from the release manifest.
 - tests/Dockerfile.attacker: runs parser, HTML-bot and exact-Flag player smoke tests against the target.
 - tests/run_local_acceptance.sh: one-command local Docker build, health wait, player acceptance and cleanup; it does not invoke GitHub Actions.
+- `.github/workflows/blackout-ops-published-image.yml`: pulls the immutable GHCR release, verifies its manifest digest against the Catalog, starts that exact published image and runs the independent player suite against it.
 
 ## Local Docker acceptance
 
@@ -92,8 +93,12 @@ docker pull ghcr.io/10010100111000/attackbox-labs:blackout-ops-v1.0.0
 - Manifest digest: `sha256:4daf4f9d69d17ee4788463ff05ac598eb2b88e6d520a90c34f68ce6a618443d1`
 - Release evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/51755458546
 - Catalog state: `versioned` in `catalog/lab-images.json`.
+- Published-image acceptance: https://github.com/10010100111000/AttackBoxModule/actions/runs/51756421737 (pull, digest check, healthy startup and full player suite all passed).
 
 Deploy by the immutable version tag or digest; do not use a floating tag.
+
+
+The published artifact was subsequently pulled from GHCR and tested directly in run [#51756421737](https://github.com/10010100111000/AttackBoxModule/actions/runs/51756421737). The pulled linux/amd64 image digest matched the Catalog, the container reached healthy status, and the full independent player suite passed against the registry image.
 
 ## Current status
 
