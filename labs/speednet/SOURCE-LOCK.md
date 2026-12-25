@@ -104,6 +104,48 @@ Do not write "the original uses Node/Apollo/Express/React/SQLite". The exact pin
 5. **Email viewer:** the test mailbox is a dedicated supplied service. The actual mail-capture product is not identified. Do not claim MailHog or Mailpit.
 6. **Backend/framework:** no source, package manifest, framework banner, or reliable response-header fingerprint was found to identify the backend implementation.
 
+## Current implementation checkpoint
+
+The first reconstruction implementation is now present on `lab/htb-speednet`:
+- `server/database.js`: SQLite schema, admin ID 1 seed, invoice/usage seed, reset-token/2FA/mail tables.
+- `server/schema.js`: GraphQL operations, profile BOLA, developer reset mutation, password reset, four-digit OTP and invoice/usage resolvers.
+- `server/app.js`: Express 5, Apollo Server 6, introspection, JSON-array batching, raw JWT Authorization context, request-level limiter, test mailbox and authenticated invoice CSV route.
+- `src/client/`: Vite + vanilla TypeScript portal and GraphQL client.
+- `Dockerfile`: one unprivileged Node container and one application process with SQLite persistence.
+- `flags/releases/0.1.0.json`: versioned Web Flag seeded into the administrator invoice-number field.
+
+## Preliminary G3.5 evidence map
+
+| Area | Original evidence | Current implementation | Preliminary result |
+|---|---|---|---|
+| Identity | HTB SpeedNet, Web, Easy, retired; creator handle lordrukie; public trace metadata gives 2025-07-18 release | New independent lab slug speednet | Identity consistent; no original source repository |
+| Entry/services | Browser portal, POST /graphql, helper /emails/ with test@email.htb | Express serves SPA, /graphql and /emails/ mailbox data | Core surfaces represented; original mail-catcher product unknown |
+| Frontend | Vite-built bundle; public login/profile/Billing screenshots; Profile/Billing/Usage workflows | Vite + vanilla TypeScript reproduces those pages | Vite consistent; original UI framework/CSS package unknown |
+| Normal business | register/login/forgotPassword, profile update, invoices/Billing and Usage in independent writeups | Real registration, login, profile, billing, usage and reset records in SQLite | Business paths implemented; full original field-level schema not recovered |
+| Identity/data | Admin ID 1, admin@speednet.htb, Arnold Robin, West Land 123, 08718881012211, 2FA enabled; normal account observed as ID 2 | Seeded admin ID 1; first customer ID 2; separate customer/admin invoices | Public records represented; original DB and role model unknown |
+| Vulnerabilities | userProfile BOLA; unauthenticated devForgotPassword token disclosure; resetPassword; four-digit OTP, five-minute expiry, wrong OTP does not consume token; GraphQL batching | Corresponding resolvers and session state implemented; 8 HTTP requests / 7 seconds limiter | Mechanisms represented; exact original rate-limit threshold not established |
+| Flag | Public Billing screenshot shows Flag in invoice-number column | Versioned Flag seeded as admin invoice_number | Placement matches public evidence |
+| Original backend | No public source, package manifest, response fingerprint or database evidence found | Node 26 / Express 5 / Apollo 6 / GraphQL 17 / SQLite | Reconstruction choice, not original technology |
+
+## G3.5 blockers and explicit differences
+
+G3.5 is **not PASS**. The following original facts remain unconfirmed:
+1. Original backend language/runtime, GraphQL implementation and exact dependency versions.
+2. Original database engine and schema.
+3. Full original register argument list, exact Invoice and UsageStats field types, and resendOTP argument signature.
+4. Exact implementation and service boundary of the separate /emails/ mail-catcher.
+5. Exact original HTTP rate-limit threshold and maximum accepted batch size.
+
+The current implementation deliberately records these as reconstruction choices. In particular, the local SQLite mailbox, the 8-requests/7-seconds limiter, CSV invoice download route, sample invoices and UsageStats field names are not claimed to be original internals.
+
+### Gate
+
+- No formal attack-chain E2E has been run.
+- No E2E CI has been triggered.
+- The release manifest validator and normal-business API tests are present but have not been executed.
+- Build, startup, healthcheck, seed and browser checks are still pending because this environment could not install dependencies or run the Docker build.
+- Before G3.5 can pass, reopen independent public writeups/screenshots and verify every current page/API/seed behavior against them; keep unresolved original backend facts explicitly unconfirmed. Do not claim exact original-stack fidelity or publish the image until the required checks are complete.
+
 ## Reconstruction policy
 
 - Rebuild the customer-facing ISP portal and its normal workflows, not a bare GraphQL vulnerability endpoint.

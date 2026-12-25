@@ -66,9 +66,10 @@ const SCHEMA = [
 ].join('\n');
 
 function readFlag(options) {
-  if (options.flagValue) return String(options.flagValue).trim();
   const flagFile = options.flagFile || process.env.SPEEDNET_FLAG_FILE || DEFAULT_FLAG_FILE;
-  const flag = fs.readFileSync(flagFile, 'utf8').trim();
+  const flag = options.flagValue
+    ? String(options.flagValue).trim()
+    : fs.readFileSync(flagFile, 'utf8').trim();
   if (!/^TTP\{[a-z2-7]{16}\}$/.test(flag)) {
     throw new Error('SpeedNet Web Flag is missing or malformed');
   }
@@ -174,7 +175,7 @@ export function openDatabase(options = {}) {
   db.exec(SCHEMA);
 
   const flag = readFlag(options);
-  seedAdmin(db, flag);
+  seedAdmin(db);
   seedAdminInvoices(db, flag);
   return db;
 }
