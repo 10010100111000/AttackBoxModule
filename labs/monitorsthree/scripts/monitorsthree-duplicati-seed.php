@@ -56,7 +56,7 @@ function xsrfCookie(): string
             return urldecode($parts[6]);
         }
     }
-    throw new RuntimeException('Duplicati did not issue an XSRF cookie');
+    return '';
 }
 
 try {
