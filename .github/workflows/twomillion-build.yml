@@ -6,16 +6,75 @@ on:
       - feat/htb-twomillion
     paths:
       - "labs/twomillion/**"
+      - "challenges/twomillion/TwoMillion.md"
       - ".github/workflows/twomillion-build.yml"
 
 permissions:
   contents: read
 
 jobs:
-  build:
+  build-and-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+
       - name: Build the TwoMillion target image
         run: docker build --progress=plain --file labs/twomillion/Dockerfile --tag ttp-twomillion:ci labs/twomillion
+
+      - name: Start isolated target
+        run: |
+          set -euo pipefail
+          docker network create twomillion-ci
+          docker run -d \
+            --name twomillion-ci \
+            --network twomillion-ci \
+            --network-alias twomillion-target \
+            -p 127.0.0.1:18080:80 \
+            -p 127.0.0.1:10022:22 \
+            ttp-twomillion:ci
+          for attempt in $(seq 1 90); do
+            status="$(docker inspect --format '{{.State.Health.Status}}' twomillion-ci)"
+            if [ "$status" = "healthy" ]; then
+              echo "TwoMillion target is healthy."
+              exit 0
+            fi
+            if [ "$status" = "unhealthy" ]; then
+              docker logs twomillion-ci
+              exit 1
+            fi
+            sleep 2
+          done
+          docker logs twomillion-ci
+          echo "Target did not become healthy in time." >&2
+          exit 1
+
+      - name: Validate public landing page and API routes
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error \
+            -H 'Host: 2million.trytopwn.test' \
+            http://127.0.0.1:18080/ | grep -q 'Hack The Box'
+          curl --fail --silent --show-error \
+            -H 'Host: 2million.trytopwn.test' \
+            http://127.0.0.1:18080/api/v1 | grep -q 'admin'
+          nc -z 127.0.0.1 10022
+          echo "Landing page, API route map and SSH listener are reachable."
+
+      - name: Install application test dependency
+        run: python3 -m pip install --disable-pip-version-check requests==2.32.3
+
+      - name: Validate invite, registration, login and application roles
+        env:
+          TWOMILLION_TARGET: http://127.0.0.1:18080
+        run: python3 labs/twomillion/tests/app_acceptance.py
+
+      - name: Show target logs on failure
+        if: failure()
+        run: docker logs twomillion-ci || true
+
+      - name: Cleanup isolated target
+        if: always()
+        run: |
+          docker rm -f twomillion-ci || true
+          docker network rm twomillion-ci || true
