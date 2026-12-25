@@ -3464,19 +3464,7 @@ SeEnableDelegationPrivilege = *S-1-5-32-544
 
 
 
-##### 线程模拟与服务停止：令牌引用的完整生命周期
 
-服务线程模拟客户端时，进程主令牌与线程模拟令牌同时存在。线程访问检查优先使用线程令牌；没有线程令牌时才使用进程主令牌。模拟只改变当前线程的有效身份，不会把客户端令牌替换为整个服务进程的主令牌，也不会自动创建一个新的登录会话。
-
-典型请求处理顺序是：服务通过认证或 IPC/RPC 路径取得客户端令牌；调用 `ImpersonateNamedPipeClient`、`RpcImpersonateClient` 或 `ImpersonateSecurityContext` 将其附加到当前线程；在线程模拟期间执行请求所需的本机访问；最后调用 `RevertToSelf` 或 `RevertSecurityContext` 恢复线程身份；再关闭应用自己持有的 Token 句柄。在线程池中，恢复身份必须发生在工作线程返回池之前，否则下一项任务可能继承前一请求的安全上下文。若恢复失败，线程不得继续处理其他请求。
-
-`CloseHandle` 只释放调用者持有的句柄引用，不会代替 `RevertToSelf` 清除线程令牌。若应用调用 `DuplicateTokenEx` 创建副本，或把令牌用于子进程的主令牌，这些对象各自持有独立引用；关闭最初的句柄不会撤销副本、线程模拟或子进程令牌。它们的 `AuthenticationId` 仍然指向原登录会话 LUID。
-
-服务生命周期也必须分层理解。共享宿主中的某个服务报告 `SERVICE_STOPPED`，并不意味着承载它的 `svchost.exe` 已退出；只要同一宿主还有其他服务，进程主令牌和服务登录会话就继续存在。即使宿主进程退出，只要其他进程、线程或令牌句柄仍引用某个登录会话，该会话也会继续存在。只有当引用该 LUID 的令牌对象全部释放后，LSA 才能结束登录会话并记录相应注销事件。
-
-![服务线程模拟令牌与 LSA 登录会话的生命周期](./image/diagrams/service-thread-impersonation-lifecycle.svg)
-
-*补充示意图：线程模拟、句柄关闭、服务停止、宿主退出和登录会话删除是不同事件，必须按各自对象的引用关系判断。*
 
 ### 工作示例
 
@@ -4568,6 +4556,22 @@ NT AUTHORITY\SYSTEM 11         31             False        False
 *代码清单 12-9：获取* SYSTEM *用户令牌*
 
 即使以管理员身份运行，当前进程令牌也不一定包含 `SeTcbPrivilege`。`-WithTcb` 是 NtObjectManager 提供的辅助选项，不是 Windows 自动授予特权的机制。在该模块的公开实现中，它先尝试在当前有效令牌上启用 `SeTcbPrivilege`；如果失败，则尝试通过 `SeDebugPrivilege` 和进程/令牌访问权限，查找一个未筛选、完整性级别为 System、且令牌中包含 `SeTcbPrivilege` 的 `LocalSystem` 进程令牌，再复制并模拟该令牌。若无法打开这样的现有令牌，辅助流程就会失败。因此，`-WithTcb` 依赖调用者已经具备取得合适 SYSTEM 令牌的权限，不能从普通管理员令牌中凭空制造 `SeTcbPrivilege`。实现细节见 NtObjectManager 的 [`GetNtTokenCmdlet`](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/852b1586b8c4527f8be3f486801e4830220c76d0/NtObjectManager/Cmdlets/Object/GetNtTokenCmdlet.cs) 和 [`PSUtils.ImpersonateSystem`](https://github.com/googleprojectzero/sandbox-attacksurface-analysis-tools/blob/852b1586b8c4527f8be3f486801e4830220c76d0/NtObjectManager/Utils/PSUtils.cs)。您还可以通过使用 `Service` 参数并指定要创建的服务用户名称来简化服务账户的创建。
+
+##### 线程模拟与服务停止：令牌引用的完整生命周期
+
+服务线程模拟客户端时，进程主令牌与线程模拟令牌同时存在。线程访问检查优先使用线程令牌；没有线程令牌时才使用进程主令牌。模拟只改变当前线程的有效身份，不会把客户端令牌替换为整个服务进程的主令牌，也不会自动创建一个新的登录会话。
+
+典型请求处理顺序是：服务通过认证或 IPC/RPC 路径取得客户端令牌；调用 `ImpersonateNamedPipeClient`、`RpcImpersonateClient` 或 `ImpersonateSecurityContext` 将其附加到当前线程；在线程模拟期间执行请求所需的本机访问；最后调用 `RevertToSelf` 或 `RevertSecurityContext` 恢复线程身份；再关闭应用自己持有的 Token 句柄。在线程池中，恢复身份必须发生在工作线程返回池之前，否则下一项任务可能继承前一请求的安全上下文。若恢复失败，线程不得继续处理其他请求。
+
+`CloseHandle` 只释放调用者持有的句柄引用，不会代替 `RevertToSelf` 清除线程令牌。若应用调用 `DuplicateTokenEx` 创建副本，或把令牌用于子进程的主令牌，这些对象各自持有独立引用；关闭最初的句柄不会撤销副本、线程模拟或子进程令牌。它们的 `AuthenticationId` 仍然指向原登录会话 LUID。
+
+服务生命周期也必须分层理解。共享宿主中的某个服务报告 `SERVICE_STOPPED`，并不意味着承载它的 `svchost.exe` 已退出；只要同一宿主还有其他服务，进程主令牌和服务登录会话就继续存在。即使宿主进程退出，只要其他进程、线程或令牌句柄仍引用某个登录会话，该会话也会继续存在。只有当引用该 LUID 的令牌对象全部释放后，LSA 才能结束登录会话并记录相应注销事件。
+
+![服务线程模拟令牌与 LSA 登录会话的生命周期](./image/diagrams/service-thread-impersonation-lifecycle.svg)
+
+*补充示意图：线程模拟、句柄关闭、服务停止、宿主退出和登录会话删除是不同事件，必须按各自对象的引用关系判断。*
+
+
 
 ### 工作示例
 
