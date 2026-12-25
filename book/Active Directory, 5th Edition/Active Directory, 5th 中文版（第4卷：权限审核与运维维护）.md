@@ -897,7 +897,7 @@ Read Property 权限控制属性值的读取。目录对象能否被枚举则由
 
 ### 16.7 AdminSDHolder 与受保护对象
 
-Active Directory 需要防止普通 OU 管理委派意外影响域内高权限账户和组。假设 Helpdesk 被授权重置某个 OU 中普通用户的密码，如果域管理员账户也像普通用户一样继承该 OU 的权限，Helpdesk 的委派范围就可能意外扩展到域级管理账户。AdminSDHolder 机制就是为了解决这类权限边界问题。
+Active Directory 需要防止普通 OU 管理委派意外影响域内高权限账户和组。假设 Helpdesk 被授权重置某个 OU 中普通用户的密码，如果域管理员账户也像普通用户一样继承该 OU 的权限，Helpdesk 的委派范围就可能意外扩展到域级管理账户。AdminSDHolder 机制通过维护受保护对象的权限模板，将这些对象与普通 OU 的继承式管理委派隔离。
 
 **AdminSDHolder 是权限模板对象**
 
@@ -911,7 +911,7 @@ Active Directory 需要防止普通 OU 管理委派意外影响域内高权限�
 
 SDProp（Security Descriptor Propagator）默认每隔 60 分钟在该域 PDC Emulator 所在的域控制器上运行。它枚举当前域中属于受保护范围的安全主体，将其安全描述符与 AdminSDHolder 模板进行比较；如果需要修正，就把模板中的安全描述符应用到受保护对象，并禁用该对象的 DACL 继承。
 
-Microsoft 管理文档中的 SDProp 在此指 AdminSDHolder 的周期性保护任务，负责维护受保护主体的模板权限。普通安全描述符传播机制则在父对象安全描述符发生变化时重新计算子对象的继承权限。 两者的触发条件和作用范围不同：前者依据受保护主体范围维护模板权限，后者依据目录树及 ACE 继承规则传播安全描述符。普通继承传播不会因为对象的 `adminCount` 为 1 而自动停止；DACL 的继承保护由安全描述符控制位决定。
+Microsoft 管理文档中的 SDProp 在此指 AdminSDHolder 的周期性保护任务，负责维护受保护主体的模板权限。普通安全描述符传播机制则在父对象安全描述符发生变化时重新计算子对象的继承权限。两者的触发条件和作用范围不同：前者依据受保护主体范围维护模板权限，后者依据目录树及 ACE 继承规则传播安全描述符。普通继承传播不会因为对象的 `adminCount` 为 1 而自动停止；DACL 的继承保护由安全描述符控制位决定。
 
 因此，AdminSDHolder 和 SDProp 的分工是：
 
@@ -919,7 +919,7 @@ Microsoft 管理文档中的 SDProp 在此指 AdminSDHolder 的周期性保护�
 - SDProp：识别受保护对象，并定期将模板权限应用到这些对象。
 - 受保护对象：保存应用后的安全描述符，并关闭来自父 OU 的 DACL 继承。
 
-这也解释了为什么管理员直接在某个受保护账户上添加的 ACL，之后可能被 SDProp 按模板重置。若需要调整受保护对象的通用权限，应评估并修改该域的 AdminSDHolder 模板，而不是只修改某个成员对象。
+这也解释了为什么管理员直接在某个受保护账户上添加的 ACE，之后可能被 SDProp 按模板移除。若需要调整受保护对象的通用权限，应评估并修改该域的 AdminSDHolder 模板，而不是只修改某个成员对象。
 
 **受保护账户和组的范围**
 
@@ -947,17 +947,17 @@ Microsoft 当前列出的受保护账户和组包括：
 
 周期性保护任务根据受保护主体及其成员关系确定保护范围，而不是根据 `adminCount` 选择对象。受保护对象通常会将 `adminCount` 设置为 `1`，但这个属性只是保护状态的辅助线索。成员关系检查应考虑直接成员、嵌套组以及主组关系；不能仅凭用户对象的 `memberOf` 属性判断，因为该属性不包含主组，也不直接列出全部传递组成员关系。
 
-尤其要注意：用户从受保护组移除后，AD DS 不会自动把 `adminCount` 清零，也不会自动恢复 DACL 继承。此时对象可能已经不再被 SDProp 维护，但仍保留继承保护标志和旧的安全描述符。因此：
+用户退出受保护范围后，AD DS 不会自动清除 `adminCount` 的遗留值，也不会自动恢复 DACL 继承。此时对象可能已经不再被 SDProp 维护，但仍保留继承保护标志和旧的安全描述符。因此：
 
 - `adminCount=1` 不足以证明对象当前仍属于受保护组。
 - `adminCount` 缺失或为 0，也不能代替对实际组成员关系和 ACL 的检查。
 - 清理遗留对象时，先确认其不再直接或传递属于任何受保护组，也不属于独立受保护的内置账户。随后比较当前 DACL 与目标 OU 的授权基线，处理遗留的显式 ACE，恢复继承，并按组织基线处理 `adminCount`。恢复继承本身不会删除旧模板留下的显式 ACE。
 
-不要只把 `adminCount` 改为 0 就认为保护已经解除。对象是否继续接受模板维护取决于当前保护范围及周期性保护任务；真正影响对象是否重新接收 OU 权限的是其 DACL 继承状态。
+因此，保护范围决定对象是否继续接受模板维护，DACL 继承状态决定对象是否接收父容器的可继承 ACE。修改 `adminCount` 本身不会改变这两项机制。
 
 **受保护账户的权限变更排查**
 
-假设管理员在某个域管理员账户上手动添加了一条允许 Helpdesk 重置密码的 ACE。稍后 SDProp 执行时，会把该账户的安全描述符重新设置为 AdminSDHolder 模板中的权限。如果该 ACE 导致受保护对象的 DACL 与模板不一致，周期性保护任务会按模板修正 DACL。
+假设管理员在某个域管理员账户上手动添加了一条允许 Helpdesk 重置密码的 ACE。如果该 ACE 使账户的 DACL 与 AdminSDHolder 模板不一致，下一次周期性保护任务将按模板修正 DACL。
 
 正确的处理顺序是：
 
@@ -977,7 +977,7 @@ SDProp 默认每 60 分钟运行一次。可以在持有该域 PDC Emulator 角�
 - 范围：60 至 7200 秒
 - 默认：未设置该值时为 3600 秒（60 分钟）
 
-生产环境采用默认间隔；调整频率属于 PDC Emulator 的本地配置，角色转移后应检查新角色持有者的设置。缩短间隔会增加域控制器 LSASS 的处理负载，适合在受控测试环境中验证模板维护行为。
+生产环境通常保留默认间隔；调整频率属于 PDC Emulator 的本地配置，角色转移后应检查新角色持有者的设置。缩短间隔会增加域控制器 LSASS 的处理负载，适合在受控测试环境中验证模板维护行为。
 
 **手动触发 SDProp**
 
@@ -1011,7 +1011,7 @@ AD DS 允许通过配置命名上下文中的 `CN=Directory Service,CN=Windows N
 
 `dsHeuristics` 是林范围的配置属性，且同一字符串中的其他字符控制其他目录服务行为。修改前必须读取并保存完整现有值，只修改第 16 个字符，保留其他字符。不要把示例字符串直接覆盖到已有属性上。若属性原先不存在，必须按照 Microsoft 文档规定的字符串长度和字符位置建立值；不熟悉该属性其他位置含义时，不应为了排除某个组而直接修改它。
 
-这项排除会降低相应操作员组成员受到 AdminSDHolder 保护的程度，应先确认业务需求和风险，并记录变更审批。通常不建议修改默认保护范围。
+排除设置会改变相应操作员组及其成员的保护范围。生产环境通常保留默认保护范围；确需调整时，应评估权限继承与委派的影响，并履行变更审批流程。
 
 参考：[Microsoft Learn：Appendix C - Protected Accounts and Groups in Active Directory](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory)、[MS-ADTS：AdminSDHolder](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/dd3d29f3-8e1e-4e8c-a210-9eaef3abd628)、[MS-ADTS：Configurable State / dwAdminSDExMask](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/50097362-ede5-40fa-973e-8d65e782e384)、[MS-ADTS：runProtectAdminGroupsTask](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f9dbd527-5594-4d27-be4b-ec16d23136e6)。
 
