@@ -2,7 +2,7 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：2026-12-25；Armaxis 已在制作分支导入原版源码，尚未构建验收或发布；main 已包含 Quackerjack v1.0.0、Socket Agile v1.0.0 与 Pilgrimage v1.0.1。Socket Agile 的完整 Web → User → Root 攻击链（含原版全局 bashrc / Root 登录触发机制）已通过合并前 PR HEAD 的独立 E2E；GHCR 镜像已发布，使用不可变版本标签与 Digest 部署。机器状态、CI 工作流、运行证据与镜像版本以 `catalog/web-curriculum.json` 和 `catalog/lab-images.json` 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成。
+> 当前快照：2026-12-25；Armaxis 已在制作分支通过原版完整 Web 利用链与双实例运行验收，尚未合并 main 或发布 GHCR；main 已包含 Quackerjack v1.0.0、Socket Agile v1.0.0 与 Pilgrimage v1.0.1。Socket Agile 的完整 Web → User → Root 攻击链（含原版全局 bashrc / Root 登录触发机制）已通过合并前 PR HEAD 的独立 E2E；GHCR 镜像已发布，使用不可变版本标签与 Digest 部署。机器状态、CI 工作流、运行证据与镜像版本以 `catalog/web-curriculum.json` 和 `catalog/lab-images.json` 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成。
 
 ## 当前总览
 
@@ -11,20 +11,20 @@
 
 - **96 台 Lab**
 - **30 台统一 E2E 通过**
-- **58 台专用完整攻击链 CI 通过**
+- **59 台专用完整攻击链 CI 通过**
 - **6 台专用分段利用 E2E 通过**
-- **2 台待完成**
+- **1 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：94 台 `full_chain_ci`、2 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：95 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、223 个细分技能**，以 Lab 为单位统计。
-- **88 / 92 台 Web Lab** 已声明细分技能；4 台 Web Lab 仍需映射审计。
+- **89 / 92 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **4 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **103 / 223 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **298 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
+- **301 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 27 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -134,13 +134,13 @@
 
 
 | Socket Agile | [完整外部玩家 Web → User → Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51441110202) | QReader WebSocket UNION SQLi → QA 密码恢复 → Superpass 下载路径遍历 → Werkzeug 2.2.2 PIN/Console RCE → MariaDB 实时查询 corum SSH 凭据（并与 IDOR / 静态 Session 旁路交叉核对）→ corum SSH → Chrome DevTools 隧道 → edwards SSH → sudoedit CVE-2023-22809 → 可写 virtualenv activate → 全局 `/etc/bash.bashrc` → Root 交互式登录 Shell → Root Flag。正常业务、WebSocket Version/Update、Docker Healthcheck、三枚 Manifest Flag 与完整攻击链均通过。原版两套应用组合为一台 TTP 教学靶场，组合攻击链属于明确披露的教学改造。 |
+| Armaxis | [原版漏洞链完整 Web E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51733596626) | HTB University CTF 2024 原版源码 23/23 Blob 一致；普通账户注册与 MailHog Token → 跨账户密码重置 IDOR → 管理员派发 Markdown → `file://` 读取 `/flag.txt` 并恢复 Web Flag。双实例数据库/会话隔离、邮箱凭据隔离、Flag 0400 和重启持久性同轮通过。仍在制作分支，未合并 main、未发布 GHCR。 |
 
 ## 其余 main Lab
 
 | Lab | 轨道 | 位置 | 当前 E2E 状态 | 说明 |
 |---|---|---|---|---|
 | Quackerjack | Web | `labs/quackerjack` | pending | 原版 rConfig 3.9.4 主路线为 CVE-2020-10220 -> 管理员认证 -> CVE-2020-10879 -> SUID find。CI #27–#29 验证替代模板 RCE；#36–#38 验证源码与普通搜索路由；#41 验证 PoC 所需的 Routers 目录缺失条件；#42 验证 PHP exec() 可用且未被禁用。nodeId 命令执行及外部玩家完整链仍待直接验收。 |
-| Armaxis | Web | `labs/armaxis`（制作分支） | pending | 原版源码 23/23 Blob 一致；[最新双实例 Docker/主站/邮箱/SQLite/MailHog/账号隔离/Flag 权限/重启持久性 Smoke 通过](https://github.com/10010100111000/AttackBoxModule/actions/runs/51627208132)。跨账户重置到 Markdown Web Flag 的完整外部玩家 E2E 尚未验收，未发布 GHCR。 |
 
 ## 状态定义
 
@@ -152,7 +152,7 @@
 
 ## 下一步
 
-**当前 catalog 共 96 台 Lab，94 台已有对应范围的 E2E 通过证据，2 台待完成（Quackerjack、Armaxis）。Socket Agile 已通过完整 Web → User → Root E2E，包括原版 Debugger → 数据库凭据恢复与全局 bashrc / Root 登录触发机制；Quackerjack 正在补齐原版 CVE-2020-10879 外部玩家路径。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
+**当前 catalog 共 96 台 Lab，95 台已有对应范围的 E2E 通过证据，1 台待完成（Quackerjack）。Socket Agile 已通过完整 Web → User → Root E2E，包括原版 Debugger → 数据库凭据恢复与全局 bashrc / Root 登录触发机制；Quackerjack 正在补齐原版 CVE-2020-10879 外部玩家路径。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
 
 ## Race 发布门槛
 

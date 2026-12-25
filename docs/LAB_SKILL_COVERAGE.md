@@ -10,10 +10,10 @@
 ## Overall coverage
 
 - **96** Labs in the current catalog: **92 Web Labs** and **4 non-Web/service Labs**.
-- **88 / 92** Web Labs declare `validated_skills`; **4** Web Labs have no granular validated-skill mapping recorded.
+- **89 / 92** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **103 / 223** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **298** passing Lab-to-skill mappings across those 103 skills.
+- **301** passing Lab-to-skill mappings across those 103 skills.
 - **27 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
@@ -23,12 +23,12 @@
 | Topic | Verified skills | Labs containing verified skills |
 |---|---:|---|
 | SQL injection (`sqli`) | 12 / 15 | `cat`、`cronos`、`gavel`、`goodgames`、`health`、`intense`、`magic`、`metatwo`、`pc`、`pebbles`、`shared`、`soccer`、`socket-agile`、`trick`、`union`、`usage`、`validation`、`yummy`、`zipping` |
-| Authentication vulnerabilities (`auth_session`) | 6 / 11 | `base`、`devvortex`、`environment`、`facts`、`horizontall`、`htb-cozyhosting`、`intense`、`nocturnal`、`previous`、`previse`、`race`、`shoppy`、`socket-agile`、`soulmate`、`timing` |
-| Path traversal (`file_read`) | 8 / 9 | `alert`、`broscience`、`caption`、`code`、`forge`、`friendzone`、`guardian`、`heal`、`imagery`、`inject`、`intense`、`overgraph`、`pilgrimage`、`pollution`、`previous`、`socket-agile`、`timing`、`titanic`、`trick`、`updown`、`variatype`、`yummy`、`zipping` |
+| Authentication vulnerabilities (`auth_session`) | 6 / 11 | `armaxis`、`base`、`devvortex`、`environment`、`facts`、`horizontall`、`htb-cozyhosting`、`intense`、`nocturnal`、`previous`、`previse`、`race`、`shoppy`、`socket-agile`、`soulmate`、`timing` |
+| Path traversal (`file_read`) | 8 / 9 | `alert`、`armaxis`、`broscience`、`caption`、`code`、`forge`、`friendzone`、`guardian`、`heal`、`imagery`、`inject`、`intense`、`overgraph`、`pilgrimage`、`pollution`、`previous`、`socket-agile`、`timing`、`titanic`、`trick`、`updown`、`variatype`、`yummy`、`zipping` |
 | OS command injection (`command_injection`) | 5 / 7 | `broscience`、`caption`、`cronos`、`crossfit`、`down`、`environment`、`horizontall`、`htb-cozyhosting`、`htb-headless`、`imagery`、`inject`、`magic`、`mailroom`、`networked`、`nocturnal`、`oouch`、`openadmin`、`photobomb`、`postman`、`precious`、`previse`、`sau`、`shocker`、`union`、`variatype` |
 | Business logic vulnerabilities (`business_logic`) | 2 / 6 | `delivery`、`timing` |
 | Information disclosure (`information_disclosure`) | 5 / 7 | `artificial`、`boardlight`、`broscience`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`crossfit`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`facts`、`forgot`、`friendzone`、`greenhorn`、`guardian`、`hacknet`、`heal`、`health`、`horizontall`、`htb-cozyhosting`、`htb-time`、`linkvortex`、`magic`、`mailroom`、`metatwo`、`networked`、`nocturnal`、`oouch`、`outbound`、`pc`、`perfection`、`pilgrimage`、`postman`、`previse`、`principal`、`race`、`shared`、`shoppy`、`socket-agile`、`soulmate`、`stocker`、`timing`、`titanic`、`variatype` |
-| Access control (`idor`) | 4 / 7 | `cap`、`era`、`facts`、`guardian`、`ledger`、`nocturnal`、`socket-agile` |
+| Access control (`idor`) | 4 / 7 | `armaxis`、`cap`、`era`、`facts`、`guardian`、`ledger`、`nocturnal`、`socket-agile` |
 | File upload vulnerabilities (`file_upload`) | 6 / 8 | `base`、`environment`、`greenhorn`、`magic`、`networked`、`nibbles`、`soccer`、`soulmate`、`updown`、`usage`、`variatype`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
 | Server-side request forgery (SSRF) (`ssrf`) | 5 / 9 | `caption`、`down`、`editorial`、`forge`、`health`、`jarmis`、`overgraph`、`sau` |
@@ -61,7 +61,7 @@
 | Lab | Category | Learning focus | Validated skill IDs | Implemented, not individually mapped | E2E |
 |---|---|---|---|---|---|
 | **alert** | xss, file_read, auth_session | Stored XSS and loopback-only administrator browser capability with real filesystem traversal; distinct from reflected WonderCMS | `xss.stored`<br>`xss.cross-user-action`<br>`file_read.path-traversal` | — | E2E 通过 |
-| **armaxis** | idor, auth_session, file_read, command_injection | A compact Web chain connecting password-reset IDOR with server-side Markdown local-file access in a realistic multi-service application. | — | `auth_session.password-reset`<br>`idor.direct-object-access`<br>`file_read.lfi`<br>`command_injection.basic-rce` | 待验收 |
+| **armaxis** | idor, auth_session, file_read, command_injection | A compact Web chain connecting password-reset IDOR with server-side Markdown local-file access in a realistic multi-service application. | `auth_session.password-reset`<br>`idor.direct-object-access`<br>`file_read.lfi` | `command_injection.basic-rce` | E2E 通过 |
 | **artificial** | deserialization, information_disclosure, jwt, service_pivot | 真实 HDF5 反序列化与备份管理平台的 JWT、快照恢复和命令执行边界 | `deserialization.unsafe-parse`<br>`information_disclosure.backup-files`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **base** | auth_session, file_upload | A separate Web-only target stops at the www-data Web Flag. The integrated Challenge repeats the full path and accumulates Web, john User and sudo-find Root Flags. Unix permissions are real: www-data can enumerate /home/john but cannot read user.txt; john cannot read root.txt. | `auth_session.login-bypass`<br>`file_upload.unrestricted-upload` | — | E2E 通过 |
 | **bashed** | exposed_interface | 主要训练 Web 暴露入口，而非普通命令注入表单 | `exposed_interface.webshell-discovery` | — | E2E 通过 |
