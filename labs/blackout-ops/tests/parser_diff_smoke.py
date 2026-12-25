@@ -84,7 +84,7 @@ assert extended_get.status_code==200 and extended_get.content==marker
 # LAC source excerpt: the quoted parameter name is ignored by the Lua regex,
 # while the legacy Busboy parameter parser still emits the file under this name.
 malformed_name="malformed-"+uuid.uuid4().hex[:8]+".svg"
-malformed=upload(f'a="hoge.png"; "filename"=/{malformed_name}',marker)
+malformed=upload(f'a="hoge.png"; "filename="/{malformed_name}',marker)
 assert malformed.status_code==200,(malformed.status_code,malformed.text)
 malformed_get=session.get(BASE+"/files/"+malformed_name,timeout=10)
 assert malformed_get.status_code==200 and malformed_get.content==marker
