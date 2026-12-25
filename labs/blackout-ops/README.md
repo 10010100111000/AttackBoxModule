@@ -59,4 +59,4 @@ The key distinction is not an SVG MIME-type trick. The Lua validator and Node up
 
 ## Current status
 
-The application, original parser differential behavior, random admin initialization and two player-side smoke tests are in the branch. Static checks and actual Docker build/startup/browser execution are still pending; no runtime pass is claimed.
+The application, original parser differential behavior, random admin initialization and player-side tests are in the branch. Python syntax checks pass, and a local source-level simulation of Busboy 0.3.1 against the Lua filename regex confirms the filename*, duplicate and LAC malformed-header interpretations. The actual Docker image, target startup, network parser smoke and browser Flag E2E still require runtime execution; no container runtime pass is claimed.
