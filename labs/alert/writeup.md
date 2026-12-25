@@ -155,22 +155,11 @@ messages.php 的访问控制只检查 HTTP 请求的 REMOTE_ADDR 是否为 127.0
 
 本题的 Web Flag 位于受保护的文件中。这里读取的是该指定文件，而不是其他用户的资料。
 
-## 4. 实际测试结果
+## 4. 获取 Web Flag
 
-在接收端收到浏览器回传的数据后，检查其中的 Web Flag。验收记录确认回传值与实例 Flag 一致：
+回到监听程序所在的终端，等待浏览器回传 Web Flag。提交本次实例回传的完整值。
 
-```text
-[1/7] Public site and loopback-only message reader
-[2/7] Upload Markdown containing active HTML
-[3/7] Verify the stored Markdown share page
-[4/7] Submit the share URL through the real Contact workflow
-[5/7] Wait for target-local Chromium to execute XSS and read the real Flag
-[6/7] Confirm the callback contained the exact instance Flag
-PASS: stored XSS -> admin Chromium -> loopback traversal -> exact Web Flag
-[7/7] Stop callback server
-```
-
-复现时提交本次实例实际回传的 Web Flag，不使用固定答案。该链路的安全影响是在未认证外部访客的控制下，通过后台浏览器间接读取指定的受保护文件。至此取得 Web Flag。
+这条链路的关键在于，普通访客虽然无法直接读取消息，但可以通过分享文档中的脚本，让本机审阅浏览器读取原本无法访问的文件。
 
 ## 5. 漏洞分析及修复建议
 
@@ -180,5 +169,5 @@ PASS: stored XSS -> admin Chromium -> loopback traversal -> exact Web Flag
 | 仅依赖回环来源的访问控制 | 网络位置被错误地视为请求者的身份 | 对内部接口执行主体与对象级授权，隔离文档审阅和敏感服务 |
 | 目录遍历（CWE-22） | 读取文件时没有限制最终路径 | 使用消息 ID 映射文件并执行目录边界及权限检查 |
 
-三个问题共同造成已验证的机密性影响。修复后应分别验证正常 Markdown 预览和分享功能不受影响、活动 HTML 不能执行、未授权请求不能访问消息、异常文件名不能越出允许目录，并重新执行完整隔离验收。
+三个问题共同造成已验证的机密性影响。修复后应分别验证正常 Markdown 预览和分享功能不受影响、活动 HTML 不能执行、未授权请求不能访问消息、异常文件名不能越出允许目录，并确认审阅流程不能再读取受保护文件。
 
