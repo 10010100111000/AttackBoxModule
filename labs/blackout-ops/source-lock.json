@@ -177,7 +177,7 @@
     "run_local_acceptance.sh runs the static contract, builds target and attacker images, waits for health, executes the three player smoke tests, and cleans up its temporary container and network."
   ],
   "runtime_verification": {
-    "static_contract": "pending execution against a checked-out worktree",
+    "static_contract": "passed 20 cross-file source assertions against the current branch contents; standalone content_contract.py execution still requires a checked-out worktree",
     "parser_behavior": "passed source-level simulation of Busboy 0.3.1 parseParams against the upstream Lua filename regex for filename*, duplicate filename and the exact LAC malformed quoted parameter; real HTTP smoke remains pending",
     "player_parser_smoke": "implemented; runtime pending",
     "admin_browser_smoke": "implemented; runtime pending",
@@ -187,6 +187,6 @@
     "schema_migration": "passed local SQLite simulation for both a fresh database and migration from the earlier scaffold upload table, including index recreation",
     "runtime_topology": "passed static cross-file consistency checks for /flag.txt, Node loopback:3000, OpenResty:1337, admin bot origin, healthcheck and challenge entry port",
     "local_runner": "implemented; shell syntax checked; Docker execution pending",
-    "syntax_checks": "passed in the local container for parser_diff_smoke.py, html_bot_smoke.py, admin_bot_smoke.py, content_contract.py and bot.js; entrypoint.sh passed sh -n"
+    "syntax_checks": "Python, JavaScript and shell syntax checks passed in the earlier local validation pass; latest allow-list and source-prefix edits have static source checks but have not been rerun through py_compile"
   }
 }
