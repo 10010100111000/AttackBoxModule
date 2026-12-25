@@ -2958,7 +2958,7 @@ Set-ADForestMode -Identity "contoso.com" -ForestMode Windows2025Forest
 
 | msDS-Behavior-Version 值 | 功能级别                    |
 | --------------------------- | --------------------------- |
-| `0`  | Windows 2000（历史兼容模式值；Windows 2000 本身没有后续版本采用的功能级别模型） |
+| `0`  | Windows 2000（历史值；混合模式/本机模式由域的其他状态单独区分） |
 | `1`  | Windows Server 2003 Interim |
 | `2`  | Windows Server 2003 |
 | `3`  | Windows Server 2008 |
