@@ -1750,13 +1750,16 @@ Active Directory 还原有几种不同类型，下面分别介绍。
 
 图 18-15. 选择用于 Windows Server Backup 还原的备份
 
-“执行 Active Directory 文件的权威还原（Perform an authoritative restore of Active Directory files）”选项并不只是对 SYSVOL 执行权威还原。它用于将恢复的 Active Directory 数据作为权威数据发布；只有在确实需要对恢复的 AD DS 数据执行权威还原时才应选择。若目标是让 AD DS 以非权威方式恢复、同时仅对 SYSVOL 执行权威恢复，应使用相应的 SYSVOL 恢复流程，例如在系统状态恢复命令中指定 `-authsysvol`。图 18-16 展示了系统状态恢复位置的设置。
+“执行 Active Directory 文件的权威还原（Perform an authoritative restore of Active Directory files）”选项并不只是对 SYSVOL 执行权威还原。它用于将恢复的 Active Directory 数据作为权威数据发布；只有在确实需要对恢复的 AD DS 数据执行权威还原时才应选择。若目标是让 AD DS 以非权威方式恢复、同时仅对 SYSVOL 执行权威恢复，应使用相应的 SYSVOL 恢复流程，例如在系统状态恢复命令中指定 `-authsysvol`。Microsoft 的系统状态恢复指南明确区分了“全部 AD 数据的权威还原”与“AD DS 非权威还原、SYSVOL 权威还原”这两种场景。图 18-16 展示了系统状态恢复位置的设置。参见 [Microsoft：将系统状态还原到 Windows Server](https://learn.microsoft.com/en-us/azure/backup/backup-azure-restore-system-state)。
 
 在当前 Windows Server 的命令行恢复流程中，`wbadmin start systemstaterecovery` 默认用于执行 AD DS 非权威还原。若还需要让本次恢复的 SYSVOL 成为权威副本，可附加 `-authsysvol`：
 
 ~~~cmd
-wbadmin start systemstaterecovery -version:01/01/2023-13:00 -authsysvol
+wbadmin get versions -backuptarget:<BackupTarget>
+wbadmin start systemstaterecovery -version:<VersionIdentifier> -backuptarget:<BackupTarget> -authsysvol
 ~~~
+
+将 `<BackupTarget>` 和 `<VersionIdentifier>` 替换为实际备份位置及 `wbadmin get versions` 返回的版本标识。
 
 这里的 `-authsysvol` 只控制 SYSVOL 的权威恢复，不会把整个 AD DS 数据库中的用户、组或 OU 标记为权威。若要恢复特定 AD 对象并使其通过复制重新发布，应在系统状态还原后、重新启动进入正常模式前，使用 `ntdsutil authoritative restore` 标记所需对象或子树。SYSVOL 若使用 DFSR 复制，还必须遵循 DFSR 的权威同步流程；不要把 SYSVOL 权威同步与 AD DS 对象的权威还原混为一谈。参见 [Microsoft：非权威还原 AD DS](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-perform-nonauthoritative-restore)、[DFSR SYSVOL 权威同步](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-authoritative-recovery-sysvol) 和 [恢复已删除的用户账户与组](https://learn.microsoft.com/en-us/troubleshoot/windows-server/identity/retore-deleted-accounts-and-groups-in-ad)。
 
