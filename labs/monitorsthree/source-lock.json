@@ -198,12 +198,12 @@
   },
   "validation": {
     "static_checks": {
-      "shell_syntax": "pending after random root password initialization and root SSH key generation changes",
-      "php_syntax": "pending after rawurldecode and latest-cookie selection changes",
+      "shell_syntax": "passed: latest monitorsthree-entrypoint.sh and smoke.sh checked with sh -n; existing bootstrap, healthcheck, and Duplicati wrapper shell checks remain valid",
+      "php_syntax": "passed: latest duplicati-auth-smoke.php checked with php -l; portal PHP files were previously linted and are unchanged",
       "md5_admin_password": "verified against portal admin hash",
       "cacti_admin_password": "bcrypt verification passed",
       "cacti_marcus_password": "bcrypt verification passed",
-      "smoke_script_syntax": "pending after Marcus/root SSH key login tests and SSH policy assertions",
+      "smoke_script_syntax": "passed: latest Cacti package-import source checks, Duplicati boundary assertions, root SSH keypair checks, sshd -t, and Marcus/root SSH login test commands checked with sh -n",
       "duplicati_auth_smoke_php": "passed: php -l",
       "docker_context": "passed: all local Dockerfile COPY sources exist; tests/ is included in build context",
       "dockerfile_shell": "passed: upstream import and final filesystem/permission RUN blocks checked with sh -n"
@@ -212,13 +212,13 @@
     "healthcheck": "not-run",
     "browser_review": "not-run",
     "player_path": "not-run",
-    "note": "The root account receives an unlogged random password so PAM does not reject public-key login for a locked account; sshd still disables password authentication. The latest smoke test now attempts both Marcus and root key logins. Runtime build and full attack-chain acceptance remain unverified because Docker/Podman is unavailable in this execution environment.",
+    "note": "Latest shell and PHP syntax checks pass. The image build, Cacti authenticated package-import execution, Duplicati nonce authentication, backup creation/restore, and root SSH after restore remain runtime gates; Docker/Podman is unavailable in this execution environment.",
     "duplicati_auth_smoke": "implemented using original stored-hash nonce formula, persistent cookie jar, raw URL decoding that preserves Base64 plus signs, and latest matching cookie selection; runtime-not-run",
     "cacti_admin_smoke": "smoke.sh authenticates with recovered Cacti admin credentials, verifies Package Import access, confirms the vulnerable resource/ write branch and fopen write primitive exist in the pinned 1.2.26 source, and checks www-data can write the resource directory; runtime-not-run.",
     "cacti_rce": "static vulnerable code path and write preconditions checked; actual signed package upload and PHP execution not runtime-verified",
     "root_flag_restore": "original 0644 mode and /source/tmp/root_output restore path configured; restore not runtime-verified",
     "root_ssh_restore": "entrypoint creates a random root password (not usable over SSH), generates a root SSH keypair with matching authorized_keys, and sshd allows only public-key root login; smoke attempts Marcus and root key logins; Duplicati restore path not runtime-verified.",
     "duplicati_access_boundary": "configured: root:marcus 0750 directory and root:marcus 0640 SQLite/WAL/SHM; smoke asserts Marcus can read and www-data cannot",
-    "duplicati_auth_smoke_php": "pending php -l after rawurldecode and latest-cookie selection changes"
+    "duplicati_auth_smoke_php": "passed: php -l after rawurldecode and latest-cookie selection changes"
   }
 }
