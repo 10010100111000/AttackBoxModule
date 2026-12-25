@@ -1065,7 +1065,7 @@ DAC 的部署横跨 AD、Kerberos、组策略和文件服务器。本节重点�
 
 #### 为动态访问控制配置 Active Directory
 
-DAC 可以从较简单的组条件开始使用，不必一开始就配置用户声明或资源分类。例如，Windows Server 2012 文件服务器支持在访问控制表达式中组合组成员关系，用 AND、OR 等逻辑判断用户是否属于指定的多个组。
+DAC 可以从较简单的组条件开始使用，不必一开始就配置用户声明或资源分类。例如，自 Windows Server 2012 起，支持 DAC 的 Windows 文件服务器可以在访问控制表达式中组合组成员关系，用 AND、OR 等逻辑判断用户是否属于指定的多个组。
 
 当授权条件需要引用用户或设备属性时，就需要在 AD 中配置声明类型，并通过组策略启用 KDC 对声明和复合身份验证的支持。若还要依据文件自身属性授权，可配置资源属性并在本地条件 DACL 中引用；需要集中施加企业级授权约束时，再配置中央访问规则和中央访问策略，并将策略发布到文件服务器。条件 ACE 并不以 CAP 为前提。条件表达式与本地访问检查机制参见《Windows Security Internals》第 2 卷第 7 章。
 
@@ -1798,7 +1798,7 @@ Active Directory 不提供普通意义上的架构对象删除操作。类和属
 
 **架构标识的后续处理**
 
-失效对象仍保留在 Schema NC 中，且不会自动被删除或重命名。对于 Windows Server 2003 及更高林功能级别，协议的架构唯一性检查允许在满足相关约束时，将失效定义原有的 OID、`lDAPDisplayName` 或 `schemaIDGUID` 用于替代定义；这不表示标识会被自动释放，也不表示可以复用仍在使用中的标识。MS-ADTS §3.1.1.2.3 对此类唯一性检查规定了例外：在 Windows Server 2003 及更高林功能级别下，除活动架构对象外，设置 FLAG_ATTR_IS_RDN 的属性以及被任一架构类 rDNAttID 引用的属性仍属于检查集合。msDS-IntId 和非零 linkID 则具有独立的全 Schema NC 唯一性约束，不随林功能级别改变。OID、LDAP 显示名称 和 schemaIDGUID 分别承担不同的标识职责。`attributeID` 和 `governsID` 分别保存属性与类的 OID；`schemaIDGUID` 用于架构定义的 GUID 标识，也可参与对象特定 ACE 的授权匹配；`msDS-IntId` 是目录服务使用的内部属性标识符；`linkID` 则标识链接属性及其正向、反向关系。这些标识符的用途与唯一性检查范围不同。某一标识满足复用条件，不代表其他标识也必然满足唯一性检查。尤其是 schemaIDGUID 还可能被对象特定 ACE 引用，替换定义时应评估既有安全描述符的授权语义。新建独立类和属性仍应优先分配新的组织 OID 和名称；若为修复错误定义而重用失效标识，必须检查旧对象依赖、唯一性规则和重新启用旧定义时可能产生的冲突。
+失效对象仍保留在 Schema NC 中，且不会自动被删除或重命名。对于 Windows Server 2003 及更高林功能级别，协议的架构唯一性检查允许在满足相关约束时，将失效定义原有的 OID、`lDAPDisplayName` 或 `schemaIDGUID` 用于替代定义；这不表示标识会被自动释放，也不表示可以复用仍在使用中的标识。MS-ADTS §3.1.1.2.3 对此类唯一性检查规定了例外：在 Windows Server 2003 及更高林功能级别下，除活动架构对象外，设置 FLAG_ATTR_IS_RDN 的属性以及被任一架构类 rDNAttID 引用的属性仍属于检查集合。msDS-IntId 和非零 linkID 则具有独立的全 Schema NC 唯一性约束，不随林功能级别改变。OID、LDAP 显示名称和 schemaIDGUID 分别承担不同的标识职责。`attributeID` 和 `governsID` 分别保存属性与类的 OID；`schemaIDGUID` 用于架构定义的 GUID 标识，也可参与对象特定 ACE 的授权匹配；`msDS-IntId` 是目录服务使用的内部属性标识符；`linkID` 则标识链接属性及其正向、反向关系。这些标识符的用途与唯一性检查范围不同。某一标识满足复用条件，不代表其他标识也必然满足唯一性检查。尤其是 schemaIDGUID 还可能被对象特定 ACE 引用，替换定义时应评估既有安全描述符的授权语义。新建独立类和属性仍应优先分配新的组织 OID 和名称；若为修复错误定义而重用失效标识，必须检查旧对象依赖、唯一性规则和重新启用旧定义时可能产生的冲突。
 
 在 AD Schema MMC 中，可以通过“视图”→“失效对象”显示已失效的类和属性，查看历史架构扩展及其迁移情况。
 
@@ -2188,7 +2188,7 @@ Microsoft 协议规范对这些状态和期限有明确区分，可参阅 [MS-AD
 
 #### 启用回收站
 
-启用 Active Directory Recycle Bin 前，需要确认林功能级别至少达到 Windows Server 2008 R2（各域功能级别也必须满足林功能级别的约束），并确保 Domain Naming Master FSMO 角色持有者可用。启用操作需要相应的林级管理权限。Windows Server 2008 R2 是该功能的最低兼容性要求；现代环境可以直接通过 Active Directory PowerShell 模块管理该功能。
+启用 Active Directory Recycle Bin 前，需要确认林功能级别至少达到 Windows Server 2008 R2（各域功能级别也必须满足林功能级别的约束），并确保 Domain Naming Master FSMO 角色持有者可用。启用操作需要相应的林级管理权限。Windows Server 2008 R2 是该功能要求的最低林功能级别，并非现代部署推荐的操作系统版本。现代环境可以通过 Active Directory PowerShell 模块管理该功能。
 
 下面的示例为 `corp.example` 林启用回收站：
 
@@ -2400,7 +2400,7 @@ ntdsutil: quit
 
 域控制器运行的 Windows Server 版本，决定了它具备哪些操作系统层面的能力，也决定它能否加入当前域和林。一个域可以同时包含多个受支持版本的 DC，但所有 DC 必须满足当前域和林功能级别的兼容要求。
 
-Windows Server 2019 和 Windows Server 2022 支持的最高功能级别均为 Windows Server 2016。Windows Server 2025 引入了新的 Windows Server 2025 域和林功能级别。
+Windows Server 2019 和 Windows Server 2022 支持的最高功能级别均为 Windows Server 2016；最高功能级别不等于加入现有域所要求的最低功能级别。Windows Server 2025 引入了新的 Windows Server 2025 域和林功能级别。
 
 #### 架构版本
 
