@@ -1755,7 +1755,9 @@ Active Directory 不提供普通意义上的架构对象删除操作。类和属
 
 **失效后的状态**
 
-失效的 `attributeSchema` 和 `classSchema` 对象仍保留在 Schema NC 中，目录服务拒绝使用失效类创建新实例，也拒绝写入失效属性。在 Windows Server 2003 及更高林功能级别下，失效属性的既有实例值不能通过常规 LDAP 读取；失效类的既有对象则仍可由适用的通用对象筛选方式查询。管理员仍能检查架构定义，但应在停用属性前完成旧值导出或迁移。
+失效的 `attributeSchema` 和 `classSchema` 对象仍保留在 Schema NC 中，目录服务拒绝使用失效类创建新实例，也拒绝写入失效属性。在 Windows Server 2003 及更高林功能级别下，失效属性的既有实例值不能通过常规 LDAP 读取；失效类的既有对象仍可通过 `(objectClass=*)` 等通用筛选条件查询。管理员仍能检查架构定义，但应在停用属性前完成旧值导出或迁移。
+
+**失效类或属性的 OID 返回行为。** 当 `objectClass`、`mustContain`、`mayContain`、`subClassOf` 或 `auxiliaryClass` 等采用架构标识符的属性引用失效定义时，AD DS 在读取结果中返回相应的 `governsID` 或 `attributeID`（OID），而不再将其转换成原来的 `lDAPDisplayName`。因此，排查历史对象时，不能仅以 LDAP 类名或属性名字符串匹配结果；迁移和审计工具还应能够识别这些 OID。此规则适用于达到 Windows Server 2003 及更高林功能级别的环境，旧林功能级别的 Defunct 查询行为不同。
 
 例如，将自定义属性 `contosoEmployeeCode` 标记为失效后，已有用户对象中的属性值不会自动消失，但在现代林功能级别下已不能像活动属性那样正常读取。因此，应先导出并迁移属性值，再执行失效操作。对于失效类，原有对象实例仍留在目录中，应结合应用迁移计划处理。
 
