@@ -1,0 +1,1 @@
+{"lab":"reset","version":"1.0.0","flags":{"web":"TTP{reset_admin_dashboard_8b4f2d9a}","user":"TTP{reset_sadm_user_6c91e3a7}","root":"TTP{reset_root_nano_4f8a2d6c}"},"paths":{"web":"authenticated dashboard maintenance reference (teaching extension)","user":"/home/sadm/user.txt","root":"/root/root_279e22f8.txt"}}
