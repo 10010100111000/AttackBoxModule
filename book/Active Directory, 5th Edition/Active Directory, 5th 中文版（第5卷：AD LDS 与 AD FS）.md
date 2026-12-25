@@ -1524,9 +1524,14 @@ ADFS 配置向导权限
 
 图 21-10. 创建独立服务器或服务器场
 
-AD FS 服务器场需要专用的 AD DS 服务账户。原书示例使用普通域用户账户，这是当时支持的配置方式；从 AD FS 3.0（Windows Server 2012 R2）开始，AD FS 已支持组托管服务账户（Group Managed Service Account，gMSA），微软当前推荐优先使用 gMSA，以便由域控制器自动管理密码。gMSA 必须位于 AD FS 服务器所属的域中，并授权服务器场中的每台联合服务器读取其托管密码。
+AD FS 服务器场需要专用的 AD DS 服务账户。原书示例使用普通域用户账户，这是早期版本支持的配置方式；从 AD FS 3.0（Windows Server 2012 R2）开始，AD FS 支持组托管服务账户（Group Managed Service Account，gMSA），微软当前推荐优先使用 gMSA，以便由域控制器自动管理密码。gMSA 必须位于 AD FS 服务器所属的域中，并授权服务器场中的每台联合服务器读取其托管密码。
 
-还需要为联合身份验证服务名称配置 Kerberos 服务主体名称。原书列出的 `http/sts` 和 `http/sts.cohovines.com` 是历史示例，不应直接当作当前默认 SPN。当前 AD FS 部署文档要求将 `HOST/<Federation Service name>` 注册到 AD FS 服务账户；新建服务器场时向导通常会自动配置，若出现重复 SPN 或权限不足则需手动核查。独立联合服务器的服务身份与服务器场不同，不能将服务器场服务账户配置机械套用到独立服务器。参见 [Microsoft：手动配置服务器场服务账户](https://learn.microsoft.com/windows-server/identity/ad-fs/deployment/manually-configure-a-service-account-for-a-federation-server-farm) 和 [AD FS 2016 服务账户要求](https://learn.microsoft.com/windows-server/identity/ad-fs/overview/ad-fs-requirements)。
+Kerberos 服务主体名称（Service Principal Name，SPN）的配置必须与服务账户类型相匹配，不能把旧版普通域账户示例直接套用到 gMSA：
+
+- **普通域用户服务账户**：微软的手动配置指南使用 `HOST/<Federation Service name>`，并将该 SPN 注册到 AD FS 服务账户。
+- **gMSA**：微软当前的创建示例使用 `New-ADServiceAccount -ServicePrincipalNames http/<FederationServiceName>`，即为 gMSA 注册 `HTTP/<Federation Service name>`。随后在 AD FS 配置向导中选择该 gMSA。
+
+部署前应先使用 `setspn -Q` 检查 SPN 是否已存在，再按所选账户模型使用 `setspn -S` 或 `New-ADServiceAccount` 配置，避免重复 SPN。不要不加判断地同时将 `HOST` 和 `HTTP` SPN 注册到多个账户。独立联合服务器与服务器场的服务身份要求也不同，不能机械套用服务器场配置。参见 [Microsoft：手动配置服务器场服务账户](https://learn.microsoft.com/windows-server/identity/ad-fs/deployment/manually-configure-a-service-account-for-a-federation-server-farm)、[AD FS gMSA 配置示例](https://learn.microsoft.com/en-us/exchange/clients/outlook-on-the-web/ad-fs-claims-based-auth) 和 [AD FS 2016 服务账户要求](https://learn.microsoft.com/windows-server/identity/ad-fs/overview/ad-fs-requirements)。
 
 配置向导将提示您选择一个 SSL 证书,用于分配给 ADFS 所使用的 Internet 信息服务( Internet Information Services ,IIS )网站。请确保所选证书与您的联合身份验证服务名称匹配,如图 21-11 所示。如果需要更改,之后可以方便地在 IIS 管理控制台中进行操作。
 
