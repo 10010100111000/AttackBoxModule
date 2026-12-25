@@ -1,17 +1,64 @@
 #!/usr/bin/env python3
 from pathlib import Path
-L=Path(__file__).resolve().parents[1]; A=L/"app"
-r=(A/"reset_password.php").read_text(); d=(A/"dashboard.php").read_text(); i=(A/"index.php").read_text()
-js=(A/"assets/app.js").read_text(); inetd=(L/"config/inetd.conf").read_text()
-trust=(L/"config/hosts.equiv").read_text(); sudo=(L/"config/sudoers-reset-sadm").read_text()
-assert "bin2hex(random_bytes(4))" in r and "sha1($newPassword)" in r and "'new_password'" in r
-assert "ALLOWED_BASE_DIR" in d and "realpath($filePath)" in d and "include($file)" in d
-assert "ob_start()" in d and 'explode("\\n", ob_get_clean())' in d
-assert "sha1($password)" in i and "resetPasswordForm" in i and "reset_password.php" in js
-assert "data.timestamp" in js and "data.new_password" not in js
-for s in ("in.rexecd","in.rlogind","in.rshd"): assert s in inetd
+
+LAB = Path(__file__).resolve().parents[1]
+APP = LAB / "app"
+reset = (APP / "reset_password.php").read_text(encoding="utf-8")
+dashboard = (APP / "dashboard.php").read_text(encoding="utf-8")
+index = (APP / "index.php").read_text(encoding="utf-8")
+frontend = (APP / "assets/app.js").read_text(encoding="utf-8")
+inetd = (LAB / "config/inetd.conf").read_text(encoding="utf-8")
+trust = (LAB / "config/hosts.equiv").read_text(encoding="utf-8")
+sudoers = (LAB / "config/sudoers-reset-sadm").read_text(encoding="utf-8")
+setup = (LAB / "scripts/build-setup.sh").read_text(encoding="utf-8")
+entrypoint = (LAB / "scripts/entrypoint.sh").read_text(encoding="utf-8")
+dockerfile = (LAB / "Dockerfile").read_text(encoding="utf-8")
+
+assert len(reset.encode("utf-8")) == 1154, "published reset_password.php source length changed"
+assert "new SQLite3('private_34eee5d2/db.sqlite')" in reset
+assert "bin2hex(random_bytes(4))" in reset
+assert "sha1($newPassword)" in reset
+assert "'new_password' => $newPassword" in reset
+assert "'timestamp' => date('Y-m-d H:i:s')" in reset
+
+assert "define('ALLOWED_BASE_DIR', '/var/log')" in dashboard
+assert "realpath($filePath)" in dashboard
+assert "strpos($realPath, ALLOWED_BASE_DIR) === 0" in dashboard
+assert "is_readable($file)" in dashboard
+assert "ob_start();" in dashboard and "include($file);" in dashboard
+assert 'explode("\\n", ob_get_clean())' in dashboard
+
+assert "sha1($password)" in index
+assert "$_SESSION['admin']" in index
+assert "resetPasswordForm" in index and "reset_password.php" in frontend
+assert "data.timestamp" in frontend
+assert "data.new_password" not in frontend
+
+for service in ("in.rexecd", "in.rlogind", "in.rshd"):
+    assert service in inetd
 assert "- root" in trust and "- local" in trust and "+ sadm" in trust
-for s in ("/usr/bin/nano /etc/firewall.sh","/usr/bin/tail /var/log/syslog","/usr/bin/tail /var/log/auth.log"): assert s in sudo
-assert "tmux new-session -d -s sadm_session" in (L/"scripts/entrypoint.sh").read_text()
-assert "EXPOSE 22 80 512 513 514" in (L/"Dockerfile").read_text()
-print("PASS: Reset source/configuration contract.")
+assert "printf '+ sadm\\n' > /home/sadm/.rhosts" in setup
+assert "pam_rhosts.so" in (LAB / "config/pam-rlogin").read_text(encoding="utf-8")
+
+for command in (
+    "/usr/bin/nano /etc/firewall.sh",
+    "/usr/bin/tail /var/log/syslog",
+    "/usr/bin/tail /var/log/auth.log"
+):
+    assert command in sudoers
+
+assert "useradd --uid 1000" in setup and "useradd --uid 1001" in setup
+assert "usermod -a -G adm www-data" in setup
+assert "chmod 0757 /var/www/html/private_34eee5d2" in setup
+assert "chmod 0700 /opt/reset/seed" in setup
+assert "chmod 0400 /opt/reset/seed/*.txt" in setup
+assert "tmux new-session -d -s sadm_session" in entrypoint
+assert "sudo -S nano /etc/firewall.sh" in entrypoint
+assert "sudo -S -l" not in entrypoint
+assert "EXPOSE 22 80 512 513 514" in dockerfile
+assert "Components: main restricted universe multiverse" in dockerfile
+assert "main universe" in dockerfile
+assert "reset.trytopwn.test" in (LAB / "config/000-default.conf").read_text(encoding="utf-8")
+assert "rsh-redone-client" in (LAB / "tests/attacker.Dockerfile").read_text(encoding="utf-8")
+
+print("PASS: Reset source contract, exact reset endpoint listing, R-services, trust files, tmux and sudo path.")

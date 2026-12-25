@@ -1,3 +1,10 @@
 FROM ubuntu:22.04
 ENV DEBIAN_FRONTEND=noninteractive
-RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-pexpect rsh-client ca-certificates && rm -rf /var/lib/apt/lists/* && useradd -m -s /bin/bash sadm && echo 'sadm:local-pass' | chpasswd
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends python3 python3-pexpect rsh-redone-client curl ca-certificates && \
+    rm -rf /var/lib/apt/lists/* && \
+    useradd -m -s /bin/bash sadm && \
+    echo 'sadm:local-pass' | chpasswd
+COPY tests/full_chain.py /opt/reset/full_chain.py
+COPY flags/releases/1.0.0.json /opt/reset/flags.json
+CMD ["python3", "/opt/reset/full_chain.py"]
