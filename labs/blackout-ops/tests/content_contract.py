@@ -69,7 +69,7 @@ def main():
             "official, duplicate and malformed multipart differential smoke")
 
     admin_smoke = read("labs/blackout-ops/tests/admin_bot_smoke.py")
-    require("ADMIN_BROWSER_CANARY" in admin_smoke and "/admin" in admin_smoke and "/files/" in admin_smoke,
+    require("EXPECTED_FLAG" in admin_smoke and "querySelector('h4')" in admin_smoke and "FULL WEB FLAG E2E PASS" in admin_smoke,
             "end-to-end admin browser stored-XSS smoke")
 
     print("Blackout Ops static content contract: PASS")
