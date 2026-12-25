@@ -37,7 +37,7 @@
   <path d="M800 250V286" class="line"/>
 
   <rect x="260" y="286" width="1080" height="100" rx="12" fill="#f7f9fb" stroke="#9fb1c2" stroke-width="1.5"/>
-  <text x="800" y="323" text-anchor="middle" class="head">最终效果：仅允许指定管理组修改用户对象的 telephoneNumber</text>
+  <text x="800" y="323" text-anchor="middle" class="head">此 ACE 的授权范围：指定管理组写入用户对象的 telephoneNumber</text>
   <text x="800" y="354" text-anchor="middle" class="body">放置在 OU 上时，还必须配置允许向子对象传播的 ACE 继承标志</text>
   <text x="800" y="374" text-anchor="middle" class="small">实际是否生效，还取决于 DACL 顺序、继承保护、请求掩码及其他适用权限</text>
 
