@@ -35,6 +35,8 @@ The latest detailed independent write-up explicitly says no downloadable source 
 | GraphQL implementation | graphql@17.1.0 | Required GraphQL.js line for Apollo Server 6. |
 | Frontend build | vite@8.4.6 | Vite is the only frontend build tool directly evidenced by the original bundle. |
 | Frontend language | typescript@7.1.2 | Reconstruction choice for a small typed SPA; no framework is assumed. |
+| Password hashing | bcryptjs@3.0.3 | Password hashing for customer registration and reset flows; reconstruction choice. |
+| JWT | jsonwebtoken@9.0.3 | Signs and verifies the raw Authorization token observed in the original client. |
 | Persistence | better-sqlite3@13.2.0 | Small embedded persistent SQL database for one isolated target; database engine is not claimed to match the original. |
 
 ### Important Apollo configuration
@@ -54,7 +56,8 @@ Use Vite with vanilla TypeScript and browser-native DOM/history APIs for the ini
 - Express serves the built Vite assets, GraphQL endpoint, /emails/ mailbox UI and health endpoint.
 - SQLite database stored under the container's writable data directory.
 - No Nginx process: the public evidence does not require it, and Express can serve all observed HTTP surfaces.
-- Mail is generated and stored as actual message records; /emails/ displays the fixed test mailbox. Do not claim the original used MailHog/Mailpit unless new evidence identifies it.
+- Mail is generated and stored as actual message records; /emails/ displays only the fixed test mailbox. Do not claim the original used MailHog/Mailpit unless new evidence identifies it.
+- A request-level limiter allows 8 HTTP requests per 7-second window. This reproduces the observed HTTP-counting behavior; the exact original threshold is not conclusively established. GraphQL operations inside one HTTP body are not counted individually.
 
 ## 3. Why not use Apollo Server 3
 
@@ -65,7 +68,7 @@ Apollo Server 6 preserves the required behavior with explicit batching configura
 ## 4. Reproducibility rules
 
 - Direct dependency versions are exact, not caret ranges.
-- Generate and commit package-lock.json with npm after the initial package manifest is created.
+- A package-lock.json is still pending. Generate and commit it with npm before image publication; the current Docker build uses exact direct dependency pins but npm may resolve transitive ranges differently over time.
 - Build and runtime use the same pinned Node major/minor/patch base.
 - Pin the base image digest after the first successful build.
 - Do not silently upgrade dependencies during challenge implementation.
@@ -83,3 +86,5 @@ Apollo Server 6 preserves the required behavior with explicit batching configura
 - Vite package: https://www.npmjs.com/package/vite
 - TypeScript package: https://www.npmjs.com/package/typescript
 - better-sqlite3 package: https://www.npmjs.com/package/better-sqlite3
+- bcryptjs package: https://www.npmjs.com/package/bcryptjs
+- jsonwebtoken package: https://www.npmjs.com/package/jsonwebtoken

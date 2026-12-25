@@ -1,7 +1,7 @@
 # SpeedNet implementation design
 
 **Branch:** lab/htb-speednet
-**Status:** stack pinned; application implementation pending
+**Status:** first backend, SQLite seed, GraphQL API, frontend wiring and Docker target committed; build/runtime checks and G3.5 remain pending
 **Source boundary:** the original application repository was not found. This is an independent behavioral reconstruction from public evidence, not recovered original code. See SOURCE-LOCK.md and STACK.md.
 
 ## Product shape
@@ -25,7 +25,8 @@ The original framework and package versions are unknown. Use the exact direct de
 - Apollo Server 6.0.1.
 - @as-integrations/express5 2.0.0.
 - GraphQL.js 17.1.0.
-- Vite 8.4.6 + vanilla TypeScript 7.0.2.
+- Vite 8.4.6 + vanilla TypeScript 7.1.2.
+- bcryptjs 3.0.3 + jsonwebtoken 9.0.3.
 - better-sqlite3 13.2.0.
 
 This is a modern reconstruction base, not a claim that HTB used these packages.
@@ -35,11 +36,11 @@ Apollo Server must be configured with introspection enabled and allowBatchedHttp
 ## Runtime architecture
 
 One Debian-based Docker target and one Node.js process:
-- Express serves the built Vite SPA.
-- Express mounts Apollo Server at /graphql.
-- Express serves the mailbox UI at /emails/.
-- Express exposes a health endpoint.
-- SQLite persists users, plans, invoices, usage, password-reset tokens, pending 2FA sessions and captured email messages.
+- Express serves the built Vite SPA and mounts Apollo Server at /graphql.
+- Express exposes /emails/ mailbox data at /emails/api/messages and a /healthz endpoint.
+- SQLite persists users, invoices, usage, password-reset tokens, pending 2FA sessions and captured email messages.
+- The GraphQL HTTP limiter counts HTTP requests (8 per 7-second window); it does not count individual operations inside GraphQL aliases or JSON-array batches.
+- The administrator is seeded as user ID 1 with the public profile details and 2FA enabled. The first registered customer becomes user ID 2.
 
 Do not add Nginx, a second application process, MailHog or Mailpit without new evidence or a concrete requirement. The original public evidence only requires one HTTP application surface and a separate /emails/ page; it does not identify the web server or mail-capture product.
 
@@ -57,15 +58,12 @@ Do not add Nginx, a second application process, MailHog or Mailpit without new e
 - two_factor_auth_enabled
 - created_at
 
-### Plan
-- id, name, speed, monthly_price, description, active
-
 ### Invoice
-- id, user_id, invoice_number, billing_period, issue_date, due_date, amount, status, description
-- One administrator invoice contains the versioned Web Flag in an invoice-visible field. The Flag must not be exposed to non-admin users.
+- id, user_id, invoice_number, invoice_date, amount, status
+- The administrator invoice history contains a row whose invoice_number is the versioned Web Flag, matching the public Billing screenshot. It is returned only for the administrator's authenticated account.
 
 ### UsageRecord
-- id, user_id, period, data_used_gb, plan_limit_gb, updated_at
+- user_id, period, data_used, data_limit, updated_at
 
 ### PasswordReset
 - token, user_id, expires_at, used_at
@@ -74,7 +72,7 @@ Do not add Nginx, a second application process, MailHog or Mailpit without new e
 - token, user_id, otp, expires_at, verified_at
 
 ### MailMessage
-- id, recipient, sender, subject, text_body, html_body, created_at
+- id, to_email, from_email, subject, body, created_at
 - The test inbox only displays messages addressed to test@email.htb. Do not make the test inbox a general view of arbitrary users' messages.
 
 ## GraphQL contract
