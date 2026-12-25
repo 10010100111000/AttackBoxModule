@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1040" viewBox="0 0 1800 1040" role="img" aria-labelledby="title desc">
   <title id="title">Kerberos service process identity, client token and delegation credentials</title>
-  <desc id="desc">The service process keeps its SCM Service logon primary token. A normal Kerberos AP-REQ creates a separate client Network logon security context and token, which can be impersonated on a worker thread. Normal AP-REQ does not deliver the user's TGT. Unconstrained delegation forwards a user TGT in KRB-CRED; constrained delegation and resource-based constrained delegation use the service's own TGT plus a forwardable evidence ticket in S4U2Proxy to obtain a backend ticket representing the user. The backend ticket carries the user's cname, crealm and PAC authorization data, but its client-service session key is owned by the front-end service. The KDC validates PAC signatures in the evidence ticket when present. S4U2Self obtains a ticket to the service, not a Windows access token.</desc>
+  <desc id="desc">The service process keeps its SCM Service logon primary token. A normal Kerberos AP-REQ creates a separate client Network logon security context and token, which can be impersonated on a worker thread. Normal AP-REQ does not deliver the user's TGT. Unconstrained delegation forwards a user TGT in KRB-CRED; constrained delegation and resource-based constrained delegation use the service's own TGT plus a forwardable evidence ticket in S4U2Proxy to obtain a backend ticket representing the user. The backend ticket carries the user's cname, crealm and PAC authorization data, but its client-service session key is owned by the front-end service. The KDC validates PAC signatures in the evidence ticket when present. Current Windows DC enforcement rejects nonforwardable S4U2Proxy evidence tickets; client-side compatibility rules do not override that policy. S4U2Self obtains a ticket to the service, not a Windows access token.</desc>
   <defs>
     <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#49627D"/></marker>
     <style>
@@ -75,7 +75,7 @@
   <path class="arrow" d="M880 715 H920"/>
   <text class="small" x="660" y="800">KDC 返回面向后端、客户端身份为用户的服务票据</text>
   <text class="small" x="660" y="830">不交用户 TGT；后端票据会话密钥由前端 Service 1 持有</text>
-  <text class="small" x="660" y="855">KDC 校验证据票据 PAC；当前 S4U2Proxy 要求 FORWARDABLE</text>
+  <text class="small" x="660" y="855">KDC 校验 PAC 与票据标志；强制模式拒绝非转发证据票据</text>
 
   <rect class="box" x="1225" y="610" width="530" height="270" rx="10"/>
   <text class="head" x="1250" y="650">S4U2Self</text>
@@ -92,5 +92,5 @@
 
   <rect class="green" x="45" y="900" width="1710" height="105" rx="8"/>
   <text class="body" x="70" y="935">区分控制层：SeImpersonatePrivilege = 本机线程模拟；DELEGATE = SSPI 委派请求；KCD/RBCD = KDC 委派策略；SeTcbPrivilege = 本机 S4U 登录令牌条件。</text>
-  <text class="small" x="70" y="972">当前 KDC 的 S4U2Proxy 要求可转发的证据票据；RBCD 资源端 ACL 不会把非可转发票据自动变成可转发票据。</text>
+  <text class="small" x="70" y="972">NonForwardableDelegation 强制检查会拒绝非转发证据票据；RBCD 资源端 ACL 不会覆盖该检查。</text>
 </svg>
