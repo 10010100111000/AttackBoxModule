@@ -65,8 +65,9 @@ def main():
             "runtime Flag path must match Dockerfile")
 
     proxy = read("labs/blackout-ops/config/openresty.conf")
-    require("listen 1337" in proxy and "proxy_pass http://127.0.0.1:3000" in proxy,
-            "OpenResty and Node proxy ports must match")
+    require("listen 1337" in proxy and "proxy_pass http://127.0.0.1:3000" in proxy and
+            "location ~* ^/upload/?$" in proxy,
+            "OpenResty and Node ports plus normalized upload-route aliases must match")
 
     bot = read("labs/blackout-ops/bot.js")
     require("127.0.0.1:1337" in bot and "waitForNavigation" in bot and
@@ -96,7 +97,7 @@ def main():
 
     smoke = read("labs/blackout-ops/tests/parser_diff_smoke.py")
     require("user(email" in smoke and "query{me" in smoke and "filename*=" in smoke and
-            "duplicate-" in smoke and "filename=" in smoke and "query{uploads" in smoke and
+            "duplicate-" in smoke and "filename=" in smoke and '("/upload/", "/UPLOAD")' in smoke and "query{uploads" in smoke and
             "uploadDate" in smoke and '("jpg", "png", "gif")' in smoke and '".jpeg"' in smoke,
             "GraphQL, multipart differential, upload metadata and exact LAC allow-list smoke")
 
