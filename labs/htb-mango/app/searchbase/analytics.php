@@ -12,7 +12,7 @@ $records = $dataset['records'] ?? [];
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mango Analytics</title>
     <link rel="stylesheet" href="/assets/searchbase.css">
-    <link rel="stylesheet" href="https://cdn.flexmonster.com/2.7.17/flexmonster.min.css">
+    <link rel="stylesheet" href="https://cdn.flexmonster.com/2.7.17/theme/default/flexmonster.min.css">
     <script src="https://cdn.flexmonster.com/2.7.17/flexmonster.js"></script>
 </head>
 <body class="analytics-page">
