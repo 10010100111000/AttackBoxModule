@@ -747,7 +747,14 @@
       "slug": "footprinting",
       "path": "labs/footprinting",
       "dockerfile": "labs/footprinting/Dockerfile",
-      "status": "unpublished"
+      "status": "versioned",
+      "published_image_history": [],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:footprinting-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:footprinting-sha-d263c80949cc",
+      "published_commit": "d263c80949cc14810f12b142b2d11e53c1d4a101",
+      "published_image_digest": "sha256:cc3afddfc60b9a212510d44878009d87cb2bf395c38fe4c04d11e900f383d81c",
+      "published_image_version": "1.0.0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51739765198"
     },
     {
       "slug": "forge",
