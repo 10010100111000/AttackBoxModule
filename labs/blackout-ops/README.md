@@ -36,7 +36,7 @@ The source snippets disagree on the exact multipart bypass variant because they 
 
 - tests/content_contract.py: static source/manifest contract.
 - tests/parser_diff_smoke.py: verifies normal SVG rejection, ordinary image upload, filename*, duplicate filename, LAC's malformed quoted parameter and public retrieval of harmless marker bytes.
-- tests/admin_bot_smoke.py: starts from registration, login and verification; submits a report; verifies the admin browser rendered the stored report and uploaded a harmless canary through the normal upload route; retrieves that canary anonymously.
+- tests/admin_bot_smoke.py: starts from registration, login and verification; submits a report; verifies the admin browser reads the protected h4 Flag, uploads it through the normal same-origin upload route, and makes it retrievable anonymously. The expected value comes from the release manifest.
 - tests/Dockerfile.attacker: runs both player-side smoke tests against the target.
 
 ## Reconstruction boundaries
