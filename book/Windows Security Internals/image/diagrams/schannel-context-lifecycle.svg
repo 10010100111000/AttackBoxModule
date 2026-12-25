@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="700" viewBox="0 0 1600 700" role="img" aria-labelledby="title desc">
+  <title id="title">Schannel TLS 安全上下文的创建、失败清理与正常关闭</title>
+  <desc id="desc">Schannel 使用 SSPI CredHandle 和 CtxtHandle。握手继续状态不是失败；致命错误或应用拒绝证书后，删除已创建的 CtxtHandle，并在所有上下文结束后释放 CredHandle。正常 TLS 关闭先 ApplyControlToken(SCHANNEL_SHUTDOWN)，再调用 InitializeSecurityContext 或 AcceptSecurityContext 产生关闭输出，发送 close_notify，最后 DeleteSecurityContext。关闭 TCP 连接不等于完成 TLS 关闭。TLS 握手本身不创建 Windows 登录会话；只有证书映射等后续 LSA 路径才可能产生 Token。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#52677e"/></marker>
+    <style>
+      text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#1f2937}
+      .title{font-size:27px;font-weight:700}.sub{font-size:14px;fill:#526174}
+      .head{font-size:17px;font-weight:700}.body{font-size:14px;fill:#334155}.small{font-size:12px;fill:#526174}
+      .panel{stroke:#64748b;stroke-width:1.5}.blue{fill:#eaf3ff;stroke:#6e9acb;stroke-width:1.6}
+      .teal{fill:#e8f6f3;stroke:#6ba99c;stroke-width:1.6}.amber{fill:#fff4df;stroke:#d2a34e;stroke-width:1.6}
+      .red{fill:#fff0ee;stroke:#d58c82;stroke-width:1.6}.green{fill:#eaf6ea;stroke:#78a978;stroke-width:1.6}
+      .line{fill:none;stroke:#52677e;stroke-width:2;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1600" height="700" fill="#f7f9fc"/>
+  <text class="title" x="45" y="52">Schannel：TLS 关闭、SSPI 句柄释放与 Windows Token 分属不同层次</text>
+  <text class="sub" x="45" y="82">SEC_I_CONTINUE_NEEDED 等握手状态要求继续处理；只有终止错误或应用主动中止才进入失败清理。</text>
+
+  <rect class="blue panel" x="45" y="130" width="285" height="112"/>
+  <text class="head" x="68" y="168">AcquireCredentialsHandle</text>
+  <text class="body" x="68" y="198">取得 Schannel CredHandle</text>
+  <text class="small" x="68" y="220">本地凭据引用，不是 TLS 连接</text>
+  <rect class="teal panel" x="395" y="130" width="285" height="112"/>
+  <text class="head" x="418" y="168">Initialize / Accept</text>
+  <text class="body" x="418" y="198">Schannel 握手状态机</text>
+  <text class="small" x="418" y="220">交换 TLS records / tokens</text>
+  <rect class="amber panel" x="745" y="130" width="285" height="112"/>
+  <text class="head" x="768" y="168">CtxtHandle</text>
+  <text class="body" x="768" y="198">本连接 TLS 安全上下文</text>
+  <text class="small" x="768" y="220">每个连接独立管理</text>
+  <rect class="blue panel" x="1095" y="130" width="450" height="112"/>
+  <text class="head" x="1118" y="168">TLS 已建立</text>
+  <text class="body" x="1118" y="198">应用可使用 EncryptMessage / DecryptMessage</text>
+  <text class="small" x="1118" y="220">握手成功不等于创建 Windows 登录会话</text>
+  <path class="line" d="M330 186H395"/>
+  <path class="line" d="M680 186H745"/>
+  <path class="line" d="M1030 186H1095"/>
+
+  <rect class="red panel" x="45" y="315" width="700" height="210"/>
+  <text class="head" x="70" y="352">失败 / 应用中止路径</text>
+  <text class="body" x="70" y="390">致命 TLS Alert、不可恢复的握手错误，或应用拒绝手动验证的证书</text>
+  <path class="line" d="M395 405V435"/>
+  <rect x="70" y="435" width="280" height="58" fill="#fff" stroke="#d58c82"/>
+  <text class="head" x="210" y="470" text-anchor="middle">DeleteSecurityContext</text>
+  <path class="line" d="M350 464H430"/>
+  <rect x="430" y="435" width="280" height="58" fill="#fff" stroke="#d58c82"/>
+  <text class="head" x="570" y="470" text-anchor="middle">FreeCredentialsHandle</text>
+  <text class="small" x="70" y="510">关闭 TCP socket 是另一项传输清理；它不会替代上述 SSPI 句柄释放。</text>
+
+  <rect class="green panel" x="805" y="315" width="750" height="210"/>
+  <text class="head" x="830" y="352">正常 TLS 关闭路径</text>
+  <text class="body" x="830" y="390">ApplyControlToken(SCHANNEL_SHUTDOWN)</text>
+  <path class="line" d="M1120 400V425"/>
+  <text class="body" x="830" y="452">InitializeSecurityContext / AcceptSecurityContext（空缓冲区）</text>
+  <path class="line" d="M1120 460V485"/>
+  <text class="body" x="830" y="512">发送最终输出 / close_notify → DeleteSecurityContext → FreeCredentialsHandle</text>
+
+  <rect class="amber panel" x="45" y="565" width="1510" height="95"/>
+  <text class="head" x="70" y="602">证书映射与 Token 是后续路径</text>
+  <text class="body" x="70" y="632">TLS 客户端证书映射成功后，应用可通过 S4U / LSA 路径取得用户 Token；若线程已模拟，先 RevertSecurityContext，再 CloseHandle。TLS CtxtHandle 的删除不会自动关闭独立 Token 句柄或结束其 LUID。</text>
+</svg>
