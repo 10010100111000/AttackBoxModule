@@ -1964,10 +1964,10 @@ PS C:\> Get-ADObject -Identity $directoryServiceDN -Properties tombstoneLifetime
 
 排查时重点确认以下信息：
 
-- **健康 DC 的数量**：如果只剩一台 DC，故障可能影响整个域的身份验证和目录查询。
+- **健康 DC 的数量**：如果只剩一台健康 DC，域已经失去域控制器冗余；该 DC 再发生故障时，域身份验证和目录查询可能无法正常进行。
 - **FSMO 角色持有者**：角色持有者永久丢失时，需要评估是否转移或夺取角色。不要在原服务器仍可能恢复并重新上线时贸然夺取角色。
 - **GC 与 DNS 的可用性**：它们会影响登录、域控制器定位、目录查询和应用程序发现服务。
-- **目录复制状态**：确认其他 DC 的目录数据是否一致，不能把存在复制问题的伙伴直接视为可信恢复源。
+- **目录复制状态**：确认其他 DC 的目录数据是否可信，并检查各命名上下文的复制状态。复制成功只表示复制操作正常完成，并不能证明目录中不存在已复制的误删除或错误配置。
 - **SYSVOL 复制状态**：SYSVOL 保存组策略文件和登录脚本，其复制状态与 AD DS 数据库复制不是同一个检查项。
 
 可以先使用以下命令了解域控制器和 FSMO 角色：
@@ -2031,7 +2031,7 @@ ntdsutil: quit
 PS C:\> Install-ADDSDomainController -DomainName "corp.example" -InstallationMediaPath "C:\IFM" -InstallDns -SiteName "Branch-Site"
 ~~~
 
-IFM 只提供初始数据库内容。新 DC 完成安装后，仍然需要与复制源交换媒体创建之后发生的目录更新，才能达到当前状态。
+IFM 为新 DC 提供初始目录数据，而不是恢复原 DC 的复制身份。它不能替代域控制器备份，也不能用于在没有可用域控制器的情况下独立重建整个域。使用包含 SYSVOL 的 IFM 媒体时，还应验证 SYSVOL 的初始化和后续复制状态。新 DC 完成安装后，仍然需要与复制源交换媒体创建之后发生的目录更新，才能达到当前状态。
 
 参考：[Microsoft Learn：Clean up AD DS server metadata](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-metadata-cleanup)、[Install-ADDSDomainController](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/install-addsdomaincontroller)、[Active Directory Forest Recovery：Redeploy remaining DCs](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-restore-additional-dcs)。
 
