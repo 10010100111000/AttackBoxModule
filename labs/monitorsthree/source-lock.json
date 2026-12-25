@@ -172,7 +172,7 @@
         ],
         "schedule": "Original Duplicati daily schedule retained; it may create additional volume sets after service startup."
       },
-      "note": "The original Duplicati 2.0.8.1 server database is used directly. The container's /config symlink points to /opt/duplicati/config to preserve the original compose bind-mount path. The server binds to loopback and the runtime allowed-hostnames override is '*' for local/SSH-forwarded UI access. The root backup can use /source/root/root.txt and file:///source/tmp/root/, then restore to /source/tmp so Marcus can read the restored 0644 copy.",
+      "note": "The original Duplicati 2.0.8.1 server database is used directly. The container's /config symlink points to /opt/duplicati/config to preserve the original compose bind-mount path. The server binds to loopback; the imported original Option row already sets allowed-hostnames to '*'.",
       "original_volume_sets": {
         "dlist": "3 original directory contents repacked as .dlist.zip",
         "dblock": "3 original directory contents, including the hash-named block files and manifest, repacked as .dblock.zip",
@@ -196,12 +196,12 @@
   },
   "validation": {
     "static_checks": {
-      "shell_syntax": "passed: latest entrypoint, bootstrap, healthcheck, Duplicati wrapper, smoke script, and Dockerfile shell fragments checked with sh -n",
+      "shell_syntax": "pending after removing the Duplicati hostname CLI override",
       "php_syntax": "passed: recovered forgot_password.php, admin/db.php, login.php, and Duplicati auth smoke PHP linted",
       "md5_admin_password": "verified against portal admin hash",
       "cacti_admin_password": "bcrypt verification passed",
       "cacti_marcus_password": "bcrypt verification passed",
-      "smoke_script_syntax": "passed: latest portal login, Boolean SQLi, Cacti login/package-import access, Duplicati database permission boundary, Flag modes, restore paths, and SSH key assertions checked with sh -n",
+      "smoke_script_syntax": "pending after asserting the imported allowed-hostnames setting",
       "duplicati_auth_smoke_php": "passed: php -l",
       "docker_context": "passed: every local Dockerfile COPY source exists in labs/monitorsthree; tests/ is no longer excluded by .dockerignore",
       "dockerfile_shell": "passed: upstream import RUN block and final filesystem/permission RUN block checked with sh -n"
