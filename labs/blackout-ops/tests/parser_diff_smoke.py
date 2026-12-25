@@ -63,4 +63,19 @@ assert extended.status_code==200,(extended.status_code,extended.text)
 extended_get=session.get(BASE+"/files/"+extended_name,timeout=10)
 assert extended_get.status_code==200 and extended_get.content==marker
 
+# LAC source excerpt: the quoted parameter name is ignored by the Lua regex,
+# while the legacy Busboy parameter parser still emits the file under this name.
+malformed_name="malformed-"+uuid.uuid4().hex[:8]+".svg"
+malformed=upload(f'a="hoge.png"; "filename"="/{malformed_name}',marker)
+assert malformed.status_code==200,(malformed.status_code,malformed.text)
+malformed_get=session.get(BASE+"/files/"+malformed_name,timeout=10)
+assert malformed_get.status_code==200 and malformed_get.content==marker
+
+# A normal image-extension upload also works; the proxy checks only the name.
+plain_name="plain-"+uuid.uuid4().hex[:8]+".jpg"
+plain=upload(f'filename="{plain_name}"',marker)
+assert plain.status_code==200,(plain.status_code,plain.text)
+plain_get=session.get(BASE+"/files/"+plain_name,timeout=10)
+assert plain_get.status_code==200 and plain_get.content==marker
+
 print("BLACKOUT OPS MULTIPART DIFFERENTIAL SMOKE PASS")
