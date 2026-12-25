@@ -70,6 +70,7 @@ HOST_PORT=1338 sh labs/blackout-ops/tests/run_local_acceptance.sh
 ```
 
 The target still listens on container port 1337; Node remains bound to loopback port 3000.
+The target reproduces the original Bot egress policy: external HTTP(S) is directed to the unavailable local proxy at `127.0.0.1:9999`, while `127.0.0.1` and `localhost` bypass the proxy for the local admin workflow.
 
 ## Reconstruction boundaries
 
