@@ -69,9 +69,18 @@
     }
   },
   "validation": {
+    "static_checks": {
+      "shell_syntax": "passed",
+      "php_syntax": "passed",
+      "md5_admin_password": "verified against portal admin hash",
+      "cacti_admin_password": "bcrypt verification passed",
+      "cacti_marcus_password": "bcrypt verification passed",
+      "smoke_script_syntax": "passed"
+    },
     "build": "not-run",
     "healthcheck": "not-run",
     "browser_review": "not-run",
-    "player_path": "not-run"
+    "player_path": "not-run",
+    "note": "Docker/Podman is not available in the current execution environment. Static checks do not substitute for image build or runtime acceptance."
   }
 }
