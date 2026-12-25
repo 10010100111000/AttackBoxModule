@@ -21,6 +21,13 @@ assert 'createIndex' not in seed
 for flag in flags.values():
     assert flag.startswith("TTP{") and flag.endswith("}") and len(flag[4:-1]) == 16
 
+analytics_php = (root / "app/searchbase/analytics.php").read_text()
+analytics_js = (root / "app/searchbase/assets/analytics.js").read_text()
+assert "cdn.flexmonster.com" not in analytics_php + analytics_js
+assert "codepen.key" not in analytics_php + analytics_js
+assert "codepen.io" not in analytics_php + analytics_js
+assert "/assets/analytics.js" in analytics_php
+assert "getContext(\"2d\")" in analytics_js
 analytics = json.loads((root / "app/searchbase/data/startup-density.json").read_text())
 records = analytics["records"]
 assert len(records) == 50
