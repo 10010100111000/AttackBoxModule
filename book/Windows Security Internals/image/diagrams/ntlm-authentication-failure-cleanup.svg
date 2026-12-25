@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="920" viewBox="0 0 1600 920" role="img" aria-labelledby="title desc">
+  <title id="title">NTLM 身份验证失败与访问令牌清理</title>
+  <desc id="desc">NTLM 失败可能发生在质询响应验证或 SSPI 上下文完成之前，此时不会向应用交付有效客户端访问令牌，应用应删除部分 CtxtHandle，并在不再有上下文引用时释放 CredHandle。成功认证后，服务器可以取得独立的客户端 Token 句柄并模拟线程。若应用随后拒绝业务请求，协议认证仍然成功，必须先 RevertSecurityContext 或 RevertToSelf，再关闭自己的 Token 句柄，删除上下文并释放凭据句柄。其他线程、复制令牌或子进程仍引用登录会话时，LUID 继续存在。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#52677e"/></marker>
+    <style>
+      text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#1f2937}
+      .title{font-size:27px;font-weight:700}.sub{font-size:14px;fill:#526174}
+      .head{font-size:18px;font-weight:700}.body{font-size:14px;fill:#334155}.small{font-size:12px;fill:#526174}
+      .panel{stroke:#64748b;stroke-width:1.5}.blue{fill:#eaf3ff;stroke:#6e9acb;stroke-width:1.6}
+      .teal{fill:#e8f6f3;stroke:#6ba99c;stroke-width:1.6}.amber{fill:#fff4df;stroke:#d2a34e;stroke-width:1.6}
+      .red{fill:#fff0ee;stroke:#d58c82;stroke-width:1.6}.green{fill:#eaf6ea;stroke:#78a978;stroke-width:1.6}
+      .line{fill:none;stroke:#52677e;stroke-width:2;marker-end:url(#arrow)}
+      .dash{fill:none;stroke:#8396aa;stroke-width:1.5;stroke-dasharray:7 6}
+    </style>
+  </defs>
+  <rect width="1600" height="920" fill="#f7f9fc"/>
+  <text class="title" x="45" y="52">NTLM：认证失败、应用拒绝与 Token 清理不是同一个结果</text>
+  <text class="sub" x="45" y="82">先判断失败发生在身份验证之前还是之后，再决定是否存在 Network 登录会话与客户端 Token。</text>
+
+  <rect class="blue panel" x="55" y="125" width="330" height="112"/>
+  <text class="head" x="80" y="165">客户端 SSPI</text>
+  <text class="body" x="80" y="195">CredHandle · CtxtHandle</text>
+  <text class="small" x="80" y="217">InitializeSecurityContext</text>
+  <rect class="teal panel" x="635" y="125" width="330" height="112"/>
+  <text class="head" x="660" y="165">目标服务器 SSPI / LSA</text>
+  <text class="body" x="660" y="195">AcceptSecurityContext</text>
+  <text class="small" x="660" y="217">NEGOTIATE · CHALLENGE · AUTHENTICATE</text>
+  <rect class="amber panel" x="1215" y="125" width="330" height="112"/>
+  <text class="head" x="1240" y="165">凭据权威计算机</text>
+  <text class="body" x="1240" y="195">本地 SAM 或域控制器</text>
+  <text class="small" x="1240" y="217">域账户通常由 DC 验证</text>
+  <path class="line" d="M385 180H635"/>
+  <path class="line" d="M965 180H1215"/>
+  <path class="dash" d="M800 237V275M1380 237V275"/>
+
+  <rect class="red panel" x="55" y="290" width="700" height="250"/>
+  <text class="head" x="82" y="330">路径 A：认证未完成或验证失败</text>
+  <text class="body" x="82" y="372">AUTHENTICATE 验证失败 / SSPI 返回终止错误 / 应用放弃继续交换</text>
+  <text class="body" x="82" y="410">没有向应用交付可用的客户端 Access Token。</text>
+  <rect x="82" y="440" width="280" height="58" fill="#fff" stroke="#d58c82"/>
+  <text class="head" x="222" y="475" text-anchor="middle">DeleteSecurityContext</text>
+  <path class="line" d="M362 469H430"/>
+  <rect x="430" y="440" width="285" height="58" fill="#fff" stroke="#d58c82"/>
+  <text class="head" x="572" y="475" text-anchor="middle">FreeCredentialsHandle</text>
+  <text class="small" x="82" y="520">释放部分上下文；所有关联上下文结束后才释放凭据句柄。</text>
+
+  <rect class="amber panel" x="805" y="290" width="740" height="250"/>
+  <text class="head" x="832" y="330">路径 B：认证成功，但应用随后拒绝请求</text>
+  <text class="body" x="832" y="372">服务器已建立 Network 登录会话；QuerySecurityContextToken 可取得 Token 句柄。</text>
+  <text class="body" x="832" y="410">业务授权失败 ≠ NTLM 认证失败；不要把两者混成同一个状态。</text>
+  <rect x="832" y="440" width="205" height="58" fill="#fff" stroke="#d2a34e"/>
+  <text class="head" x="934" y="475" text-anchor="middle">Revert</text>
+  <path class="line" d="M1037 469H1080"/>
+  <rect x="1080" y="440" width="205" height="58" fill="#fff" stroke="#d2a34e"/>
+  <text class="head" x="1182" y="475" text-anchor="middle">CloseHandle</text>
+  <path class="line" d="M1285 469H1328"/>
+  <rect x="1328" y="440" width="190" height="58" fill="#fff" stroke="#d2a34e"/>
+  <text class="head" x="1423" y="475" text-anchor="middle">Delete Context</text>
+  <text class="small" x="832" y="520">之后释放不再使用的 CredHandle；其他 Token 副本仍独立存续。</text>
+
+  <rect class="green panel" x="55" y="590" width="1490" height="245"/>
+  <text class="head" x="82" y="630">成功认证后的对象关系</text>
+  <rect x="82" y="660" width="320" height="100" fill="#fff" stroke="#78a978"/>
+  <text class="head" x="105" y="696">Network Logon Session</text>
+  <text class="body" x="105" y="726">AuthenticationId = LUID-B</text>
+  <text class="small" x="105" y="746">由服务器侧 LSA 登录路径建立</text>
+  <path class="line" d="M402 710H470"/>
+  <rect x="470" y="660" width="300" height="100" fill="#fff" stroke="#78a978"/>
+  <text class="head" x="493" y="696">Token 句柄</text>
+  <text class="body" x="493" y="726">QuerySecurityContextToken</text>
+  <text class="small" x="493" y="746">独立 CloseHandle</text>
+  <path class="line" d="M770 710H838"/>
+  <rect x="838" y="660" width="300" height="100" fill="#fff" stroke="#78a978"/>
+  <text class="head" x="861" y="696">线程 / 进程副本</text>
+  <text class="body" x="861" y="726">Impersonation · DuplicateToken</text>
+  <text class="small" x="861" y="746">各自持有令牌引用</text>
+  <path class="line" d="M1138 710H1206"/>
+  <rect x="1206" y="660" width="310" height="100" fill="#fff" stroke="#78a978"/>
+  <text class="head" x="1229" y="696">LSA 会话最终删除</text>
+  <text class="body" x="1229" y="726">所有令牌引用归零</text>
+  <text class="small" x="1229" y="746">才结束该 LUID 的生命周期</text>
+  <text class="small" x="82" y="805">审计位置：域账户的 4776 在凭据权威计算机；目标计算机的 4625 / 4624 取决于登录是否失败或成功创建。审计策略决定事件是否出现。</text>
+  <text class="small" x="55" y="880">TCP 断开 ≠ DeleteSecurityContext；CloseHandle ≠ Revert；单个 Token 句柄关闭 ≠ 所有令牌副本释放。</text>
+</svg>
