@@ -13,6 +13,13 @@ def gql(query,variables=None):
     assert "errors" not in data,data.get("errors")
     return data["data"]
 
+schema=gql(
+    "query{userType:__type(name:\"User\"){fields{name}} queryType:__type(name:\"Query\"){fields{name}}}"
+)
+user_fields={field["name"] for field in schema["userType"]["fields"]}
+query_fields={field["name"] for field in schema["queryType"]["fields"]}
+assert "inviteCode" in user_fields and "user" in query_fields
+
 email="parser-"+uuid.uuid4().hex[:8]+"@blackout.ttp"
 password="Blackout-Ops-2026"
 user=gql(
