@@ -7313,11 +7313,11 @@ RBCD 的资源端授权不要求前端账户必须设置 `TRUSTED_TO_AUTH_FOR_DE
 
 ###### 证据票据的 FORWARDABLE 条件
 
-S4U2Proxy 请求在 `additional-tickets` 中附带代表用户、面向前端服务自身的证据票据。票据可转发性需要区分客户端发送规则与 KDC 的委派策略检查。MS-SFU §3.1.5.2.1 的客户端规则允许服务继续发送两类证据票据：带有 `FORWARDABLE` 标志的用户服务票据，或由 S4U2Self 生成、且用户 PAC 中未设置 `USER_NOT_DELEGATED` 的非转发票据；使用后一种票据时，客户端 SHOULD 选择支持相应行为的 Windows Server 2012 或更高版本 DC。该客户端规则只决定客户端是否继续发起请求，不保证 KDC 会签发后端服务票据。
+S4U2Proxy 请求在 `additional-tickets` 中附带代表用户、面向前端服务自身的证据票据。票据可转发性需要区分客户端发送规则与 KDC 的委派策略检查。MS-SFU §3.1.5.2.1 规定，客户端在发送请求前检查证据票据：如果该票据既没有 `FORWARDABLE` 标志，也不是为未设置 `USER_NOT_DELEGATED` 的非敏感用户生成的非转发 S4U2Self 票据，客户端 SHOULD 终止请求。对于后一类票据，客户端 SHOULD 选择支持 `DS_BEHAVIOR_WIN2012` 行为的 DC。该客户端规则只决定客户端是否继续发起请求，不保证 KDC 会签发后端服务票据。
 
 在 KDC 端，传统 KCD 与 RBCD 分别按各自分支检查证据票据。传统 KCD 分支在请求未设置 `PA-PAC-OPTIONS` 的 RBCD 位时，若 `additional-tickets` 中的服务票据没有 `FORWARDABLE` 标志，KDC 必须返回 `KRB-ERR-BADOPTION` 和 `STATUS_NO_MATCH`。如果传统 KCD 策略未满足并进入 RBCD 的 `ServicesAllowedToReceiveForwardedTicketsFrom` 分支，非转发证据票据会被 KDC 以 `KRB-ERR-BADOPTION` 和 `STATUS_ACCOUNT_RESTRICTION` 拒绝。两种错误状态对应不同的 KDC 检查分支，不能合并为一个通用返回值。
 
-- **第一跳使用 Kerberos**：客户端向前端服务提交的 Kerberos 服务票据通常需要可转发；用户账户的禁止委派设置仍会影响 KDC 是否签发可转发票据。
+- **第一跳使用 Kerberos**：客户端提交的普通 Kerberos 服务票据必须带有 `FORWARDABLE` 标志；用户账户的禁止委派设置仍会影响 KDC 是否签发可转发票据。非转发 S4U2Self 票据的例外不适用于普通客户端服务票据。
 - **第一跳使用 NTLM 等其他协议**：前端通过 S4U2Self 向 KDC 获取用户证据票据。MS-SFU §3.2.5.1.2 规定，`TrustedToAuthenticationForDelegation=TRUE` 时 KDC 必须设置 `FORWARDABLE`；若该值为 FALSE 且传统 KCD 的 `ServicesAllowedToSendForwardedTicketsTo`（`msDS-AllowedToDelegateTo`）列表非空，KDC 不得设置该标志。RBCD-only 配置的传统 KCD 列表可能为空，因此不能仅凭 RBCD ACL 或 UAC 位推断最终票据标志；应检查实际 S4U2Self 返回的票据。
 
 Windows 的 `NonForwardableDelegation` 强制检查还会影响上述协议分支。CVE-2020-16996 的强制阶段将 RBCD 的非转发票据保护与传统约束委派逻辑统一；在启用强制检查的域控制器上，非转发服务票据不能用于协议委派。MS-SFU 的客户端兼容规则不覆盖 KDC 的强制策略。Windows Server 2012 及更高版本的域控制器在 2021 年 3 月 9 日强制阶段更新后默认启用该检查，除非 `HKLM\System\CurrentControlSet\Services\Kdc\NonForwardableDelegation` 显式设为 `1`。该值设为 `0` 时启用强制检查。所有参与委派的域控制器必须保持更新和配置一致。参见 [Microsoft KB4577252：CVE-2020-16996 的 RBCD / Protected Users 保护部署](https://support.microsoft.com/en-us/servicing/os/windows-server/2020/12/kb4577252-managing-deployment-of-rbcd-protected-user-changes-for-cve-2020-16996)。
