@@ -28,6 +28,9 @@ def main():
                    "FLAG_PATH=/flag.txt", "EXPOSE 1337"):
         require(needle in docker, "Dockerfile missing " + needle)
 
+    require("Puppeteer browser binary missing" in docker and "p.executablePath()" in docker,
+            "Docker build must verify downloaded browser binary")
+
     parser = read("labs/blackout-ops/vendor/lua-resty-multipart-parser/lib/resty/multipart/parser.lua")
     require("filename" in parser and "parse_part" in parser, "upstream Lua parser filename matcher")
 
