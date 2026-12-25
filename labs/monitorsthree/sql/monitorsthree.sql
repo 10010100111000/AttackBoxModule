@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS changelog (
  summary VARCHAR(255), internal_reference VARCHAR(255) NOT NULL DEFAULT ''
 );
 INSERT INTO users VALUES
-(2,'1978-04-25','marcus@monitorsthree.ttp','Marcus Higgins',320800.00,'31a181c8372e3afc59dab863430610e8','admin','Super User','2021-01-12'),
+(2,'1978-04-25','admin@monitorsthree.ttp','Marcus Higgins',320800.00,'31a181c8372e3afc59dab863430610e8','admin','Super User','2021-01-12'),
 (5,'1985-02-15','mwatson@monitorsthree.ttp','Michael Watson',75000.00,'c585d01f2eb3e6e1073e92023088a3dd','mwatson','Website Administrator','2021-05-10'),
 (6,'1990-07-30','janderson@monitorsthree.ttp','Jennifer Anderson',68000.00,'1e68b6eb86b45f6d92f8f292428f77ac','janderson','Network Engineer','2021-06-20'),
 (7,'1982-11-23','dthompson@monitorsthree.ttp','David Thompson',83000.00,'633b683cc128fe244b00f176c8a950f5','dthompson','Database Manager','2022-09-15')
