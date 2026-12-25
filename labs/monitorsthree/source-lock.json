@@ -148,8 +148,6 @@
       "program": "/usr/lib/duplicati/Duplicati.Server.exe",
       "config_database": "/config/Duplicati-server.sqlite (host path /opt/duplicati/config/Duplicati-server.sqlite)",
       "backup_database": "/config/CTADPNHLTC.sqlite (host path /opt/duplicati/config/CTADPNHLTC.sqlite)",
-      "server_passphrase": "Wb6e855L3sN9LTaCuwPXuautswTIQbekmMAr7BrK2Ho=",
-      "server_passphrase_salt": "xTfykWV1dATpFZvPhClEJLJzYA5A4L74hX7FK8XmY0I=",
       "backup_destination": "/source/opt/backups/cacti",
       "root_backup_source": "/source/root",
       "root_ssh_restore_target": "/source/root/.ssh/id_rsa (restore to /source/tmp/root_output/.ssh/id_rsa so Marcus can retrieve it)",
@@ -188,7 +186,8 @@
         "wal_shm": "The Duplicati wrapper reapplies root:marcus 0640 to SQLite database, WAL and SHM files while the server runs."
       },
       "root_ssh_authorized_keys": "/source/root/.ssh/authorized_keys (generated from the matching root SSH public key)",
-      "root_ssh_permissions": "root-owned .ssh directory 0700; id_rsa and authorized_keys 0600; id_rsa.pub 0644. A fresh random root password keeps the account eligible for PAM public-key login, while sshd disables password authentication and permits only public-key root login."
+      "root_ssh_permissions": "root-owned .ssh directory 0700; id_rsa and authorized_keys 0600; id_rsa.pub 0644. A fresh random root password keeps the account eligible for PAM public-key login, while sshd disables password authentication and permits only public-key root login.",
+      "server_passphrase_rotation": "At container start, entrypoint generates a random 256-bit passphrase and 256-bit salt, stores Base64(SHA256(UTF8(passphrase) || salt_bytes)) and the salt in the original Option rows, then discards the plaintext. This prevents the public upstream export's original server hash from authenticating to a running instance while preserving the intended Marcus-readable database nonce bypass."
     },
     "flags": {
       "web": "monitorsthree_db.changelog.internal_reference",
@@ -212,8 +211,8 @@
     "healthcheck": "not-run",
     "browser_review": "not-run",
     "player_path": "not-run",
-    "note": "Latest shell and PHP syntax checks pass. The image build, Cacti authenticated package-import execution, Duplicati nonce authentication, backup creation/restore, and root SSH after restore remain runtime gates; Docker/Podman is unavailable in this execution environment.",
-    "duplicati_auth_smoke": "implemented using original stored-hash nonce formula, persistent cookie jar, raw URL decoding that preserves Base64 plus signs, and latest matching cookie selection; runtime-not-run",
+    "note": "The original public Duplicati export is retained for its authentic databases and backup volumes, but the server passphrase and salt are rotated at container start so the public export's original authentication material cannot be reused against a running instance. Static shell/PHP checks pass; image build and full attack-chain runtime acceptance remain pending.",
+    "duplicati_auth_smoke": "implemented using the per-instance stored salted hash, original nonce response formula, persistent cookie jar, raw URL decoding that preserves Base64 plus signs, and latest matching cookie selection; runtime-not-run",
     "cacti_admin_smoke": "smoke.sh authenticates with recovered Cacti admin credentials, verifies Package Import access, confirms the vulnerable resource/ write branch and fopen write primitive exist in the pinned 1.2.26 source, and checks www-data can write the resource directory; runtime-not-run.",
     "cacti_rce": "static vulnerable code path and write preconditions checked; actual signed package upload and PHP execution not runtime-verified",
     "root_flag_restore": "original 0644 mode and /source/tmp/root_output restore path configured; restore not runtime-verified",
