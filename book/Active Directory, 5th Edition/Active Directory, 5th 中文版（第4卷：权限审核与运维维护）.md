@@ -2984,8 +2984,9 @@ Set-ADForestMode -Identity "contoso.com" -ForestMode Windows2025Forest
 例如，在满足所有先决条件时，可以使用以下命令降低功能级别：
 
 ~~~powershell
-Set-ADDomainMode -Identity "contoso.com" -DomainMode Windows2016Domain
+# 先降低林功能级别，再降低域功能级别
 Set-ADForestMode -Identity "contoso.com" -ForestMode Windows2016Forest
+Set-ADDomainMode -Identity "contoso.com" -DomainMode Windows2016Domain
 ~~~
 
 降低林功能级别前，应先检查域级别、林级别、域控制器版本及当前启用的功能，并按微软文档规定的权限与顺序执行。参见 [Microsoft：降低域和林功能级别](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/lower-domain-forest-functional-levels)。
