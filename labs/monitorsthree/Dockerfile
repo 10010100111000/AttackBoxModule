@@ -1,6 +1,7 @@
 # MonitorsThree: authentic Cacti 1.2.26 and Mono-based Duplicati 2.0.8.1.
 # Build only on an isolated runner. Do not publish before player-path acceptance.
 FROM ubuntu:22.04 AS upstream
+ENV DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC
 ARG CACTI_REF=release/1.2.26
 ARG CACTI_COMMIT=73d9a60e24d6d826e6343b94d833b48c28b68643
 ARG DUPLICATI_VERSION=2.0.8.1_beta_2024-05-07
