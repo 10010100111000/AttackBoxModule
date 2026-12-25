@@ -1921,7 +1921,7 @@ PS C:\> Get-ADObject -Identity $directoryServiceDN -Properties tombstoneLifetime
 
 ### 18.2 还原域控制器
 
-域控制器发生故障时，应根据域内健康 DC 的数量、目录数据完整性及业务依赖确定恢复方式。评估范围包括故障 DC 持有的 FSMO 角色、全局编录（Global Catalog，GC）功能、DNS 服务及依赖该 DC 的业务系统。
+域控制器发生故障时，应根据可用域控制器的数量、目录数据的完整性及业务依赖关系选择恢复方式。评估范围包括故障 DC 持有的 FSMO 角色、全局编录（Global Catalog，GC）功能、DNS 服务及依赖该 DC 的业务系统。
 
 如果域中还有健康的 DC，通常可以通过重新部署一台服务器并将其提升为域控制器来恢复冗余。只有当需要保留故障 DC 的本地状态、无法通过重新部署满足恢复目标，或正在执行专门的灾难恢复计划时，才考虑从系统状态备份恢复。
 
@@ -1930,8 +1930,8 @@ PS C:\> Get-ADObject -Identity $directoryServiceDN -Properties tombstoneLifetime
 排查时重点确认以下信息：
 
 - **健康 DC 的数量**：如果只剩一台健康 DC，域已经失去域控制器冗余；该 DC 再发生故障时，域身份验证和目录查询可能无法正常进行。
-- **FSMO 角色持有者**：角色持有者永久丢失时，需要评估是否转移或夺取角色。不要在原服务器仍可能恢复并重新上线时贸然夺取角色。
-- **GC 与 DNS 的可用性**：它们会影响登录、域控制器定位、目录查询和应用程序发现服务。
+- **FSMO 角色持有者**：角色持有者仍可正常通信时，可以转移角色；确认其永久不可用且业务需要该角色时，可以夺取角色。
+- **GC 与 DNS 的可用性**：GC 提供林范围的目录查询，并参与特定登录场景中的通用组成员身份解析；DNS 支持域控制器及相关服务的定位。
 - **目录复制状态**：确认其他 DC 的目录数据是否可信，并检查各命名上下文的复制状态。复制成功只表示复制操作正常完成，并不能证明目录中不存在已复制的误删除或错误配置。
 - **SYSVOL 复制状态**：SYSVOL 保存组策略文件和登录脚本，其复制状态与 AD DS 数据库复制不是同一个检查项。
 
@@ -1957,11 +1957,11 @@ C:\> repadmin /replsummary
 - **可以正常降级的 DC**：优先执行正常降级流程，让 AD DS 正常移除该 DC 的角色和相关目录信息。
 - **永久离线、无法正常降级的 DC**：需要执行元数据清理（Metadata Cleanup），从目录复制拓扑中移除已经不存在的 DC。
 
-在当前 Windows Server 管理工具中，可以使用 Active Directory 用户和计算机（ADUC）或 Active Directory 管理中心（ADAC）执行元数据清理。删除域控制器对象时，应明确确认该 DC 已永久脱机、不能再正常降级。受支持的 RSAT 管理工具会自动清理相关元数据。Active Directory 站点和服务中对应的 NTDS Settings 对象及服务器对象也需要检查。
+在当前 Windows Server 管理工具中，可以使用 Active Directory 用户和计算机（ADUC）或 Active Directory 管理中心（ADAC）执行元数据清理。删除域控制器对象时，应明确确认该 DC 已永久脱机、不能再正常降级。使用支持自动元数据清理的 RSAT 管理工具删除永久脱机的域控制器时，工具会同时清理相关目录元数据。Active Directory 站点和服务中对应的 NTDS Settings 对象及服务器对象也需要检查。
 
 `ntdsutil metadata cleanup` 提供命令行元数据清理方式，适用于图形管理工具不可用或需要脚本化操作的环境。
 
-元数据清理完成后，确认旧 DC 不再出现在域控制器列表和站点拓扑中，并检查相关 DNS 记录。若故障 DC 持有 FSMO 角色，还必须按实际情况转移或夺取这些角色。随后重新安装服务器、配置 DNS 客户端指向健康的域 DNS，并将其提升为域控制器。
+元数据清理完成后，确认旧 DC 不再出现在域控制器列表和站点拓扑中，并检查相关 DNS 记录。若故障 DC 原先持有 FSMO 角色，应核实元数据清理后的角色归属，并处理尚未恢复的角色。随后重新安装服务器、配置 DNS 客户端指向健康的域 DNS，并将其提升为域控制器。
 
 现代 Windows Server 可以使用 AD DS Deployment PowerShell 模块执行提升：
 
@@ -1977,7 +1977,7 @@ PS C:\> Install-ADDSDomainController -DomainName "corp.example" -InstallDns -Sit
 
 从媒体安装（Install from Media，IFM）使用预先生成的目录数据媒体部署新 DC，以减少初始目录复制流量。它适用于目录数据库较大、站点之间带宽有限，或需要通过受控介质向远程站点传送初始目录数据的场景。
 
-IFM 媒体应从可信且健康的可写 DC 创建。它包含敏感的目录数据，必须加密传输并限制访问。为 RODC 创建的媒体与完整可写 DC 使用的媒体不同；不能把 RODC 媒体用于提升完整可写 DC。
+IFM 媒体应从可信且健康的可写 DC 创建。它包含敏感的目录数据，必须加密传输并限制访问。RODC 安装媒体与可写 DC 安装媒体的内容不同，应根据目标域控制器的类型选择对应媒体。
 
 在源 DC 上可以使用 `ntdsutil` 创建完整 IFM 媒体：
 
@@ -1996,7 +1996,7 @@ ntdsutil: quit
 PS C:\> Install-ADDSDomainController -DomainName "corp.example" -InstallationMediaPath "C:\IFM" -InstallDns -SiteName "Branch-Site"
 ~~~
 
-IFM 为新 DC 提供初始目录数据，而不是恢复原 DC 的复制身份。它不能替代域控制器备份，也不能用于在没有可用域控制器的情况下独立重建整个域。使用包含 SYSVOL 的 IFM 媒体时，还应验证 SYSVOL 的初始化和后续复制状态。新 DC 完成安装后，仍然需要与复制源交换媒体创建之后发生的目录更新，才能达到当前状态。
+IFM 为新 DC 提供初始目录数据，而不是恢复原 DC 的复制身份。它不能替代域控制器备份，也不能用于在没有可用域控制器的情况下独立重建整个域。使用包含 SYSVOL 的 IFM 媒体时，还应验证 SYSVOL 的初始化和后续复制状态。新 DC 仍需连接可用的复制伙伴，通过目录复制获取安装媒体生成后发生的更新，并完成初始同步。
 
 参考：[Microsoft Learn：Clean up AD DS server metadata](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-metadata-cleanup)、[Install-ADDSDomainController](https://learn.microsoft.com/en-us/powershell/module/addsdeployment/install-addsdomaincontroller)、[Active Directory Forest Recovery：Redeploy remaining DCs](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-restore-additional-dcs)。
 
