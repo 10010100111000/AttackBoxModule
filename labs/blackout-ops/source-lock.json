@@ -124,6 +124,27 @@
       "source": "https://github.com/TryGhost/node-sqlite3",
       "license": "BSD-3-Clause",
       "use": "Persistent account, incident-report and upload metadata store."
+    },
+    {
+      "name": "body-parser",
+      "version": "1.20.3",
+      "source": "https://github.com/expressjs/body-parser",
+      "license": "MIT",
+      "use": "JSON request parsing for the GraphQL endpoint."
+    },
+    {
+      "name": "cors",
+      "version": "2.8.5",
+      "source": "https://github.com/expressjs/cors",
+      "license": "MIT",
+      "use": "GraphQL endpoint CORS middleware."
+    },
+    {
+      "name": "express-session",
+      "version": "1.18.1",
+      "source": "https://github.com/expressjs/session",
+      "license": "MIT",
+      "use": "Session cookies shared by the admin browser and application routes."
     }
   ],
   "reconstruction_boundaries": [
@@ -141,5 +162,13 @@
     "content_contract.py checks source and release manifest consistency.",
     "parser_diff_smoke.py covers ordinary SVG rejection, ordinary image upload, filename*, duplicate filename, LAC malformed quoted parameter and public retrieval of harmless marker bytes.",
     "admin_bot_smoke.py registers, logs in, verifies, submits a report containing harmless stored markup, waits for the admin bot to upload a canary through the ordinary upload endpoint, and retrieves it anonymously."
-  ]
+  ],
+  "runtime_verification": {
+    "static_contract": "pending execution against a checked-out worktree",
+    "parser_behavior": "source-level parser simulation confirms filename*, duplicate filename and malformed quoted parameter produce different Lua/Busboy interpretations",
+    "player_parser_smoke": "implemented; runtime pending",
+    "admin_browser_smoke": "implemented; runtime pending",
+    "docker_build": "pending",
+    "clean_startup": "pending"
+  }
 }
