@@ -89,8 +89,9 @@ RUN set -eu; \
  chmod 0700 /usr/local/sbin/monitorsthree-duplicati; \
  chmod 0600 /opt/monitorsthree/sql/*.sql /opt/monitorsthree/tests/*; \
  mkdir -p /opt/duplicati/config /opt/backups/cacti; \
- chmod 0755 /opt/duplicati/config /opt/backups /opt/backups/cacti; \
- chmod 0644 /opt/duplicati/config/*.sqlite /opt/backups/cacti/*.zip; \
+ chown root:marcus /opt/duplicati/config /opt/duplicati/config/*.sqlite; \
+ chmod 0750 /opt/duplicati/config; chmod 0640 /opt/duplicati/config/*.sqlite; \
+ chmod 0755 /opt/backups /opt/backups/cacti; chmod 0644 /opt/backups/cacti/*.zip; \
  mkdir -p /source /source/home /source/etc; \
  mv /root /source/root; ln -s /source/root /root; chmod 0700 /source/root; \
  mv /home/marcus /source/home/marcus; ln -s /source/home/marcus /home/marcus; \
