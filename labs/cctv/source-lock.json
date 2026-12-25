@@ -556,8 +556,8 @@
         "area": "unintended Motion control route",
         "original_evidence": "0xdf documents unauthenticated Motion 4.7.1 control-interface command injection as a Beyond Root path, separate from the intended CVE-2025-60787 chain.",
         "implementation": "Motion 4.7.1 on 127.0.0.1:7999; labs/cctv/tests/motion-control-root-smoke.py",
-        "verification": "The separate Beyond Root test uses mark SSH to call the loopback Motion control API; it is excluded from the intended player chain and no longer uses docker exec. The updated test has not been run in the gated E2E.",
-        "result": "SEPARATE_PLAYER_SIDE_TEST_IMPLEMENTED: runtime verification remains pending."
+        "verification": "The external player-side test uses mark SSH to access the loopback Motion 4.7.1 control API, triggers a root-owned proof marker via picture_filename and emulate_motion, checks UID 0, then restores Motion settings. CI #51805059252 completed the separate alternate Root step successfully.",
+        "result": "RUNTIME_PASS: separate Motion 4.7.1 alternate Root player-side test passed in CI #51805059252."
       }
     ],
     "accepted_differences": [
@@ -569,7 +569,7 @@
       "Original proc hidepid=invisible is not reproduced because the target runtime does not grant CAP_SYS_ADMIN; process-environment access remains separately permission-checked."
     ],
     "blockers": [],
-    "gate_note": "G3.5 PASS. End-to-end acceptance #181 (commit c9ebbce43f4d, 2026-12-25) completed the clean-image build, startup/health, Web SQLi extraction, John/SSH mark, live tcpdump/SSH sa_mark/User Flag, SSH-forwarded motionEye/Root Flag, account permission boundaries and CI cleanup. The exact Web, User and Root Flag values matched their manifests. Image registry publication remains pending; this validation covered the intended route once, not the optional Motion-control alternate path or repeated-run stability.",
+    "gate_note": "G3.5 PASS. End-to-end acceptance #181 (commit c9ebbce43f4d, 2026-12-25) completed the clean-image build, startup/health, Web SQLi extraction, John/SSH mark, live tcpdump/SSH sa_mark/User Flag, SSH-forwarded motionEye/Root Flag, account permission boundaries and CI cleanup. The exact Web, User and Root Flag values matched their manifests. Image registry publication remains pending; the separate optional Motion-control alternate path also passed in #51805059252; repeated-run stability is not claimed.",
     "build_validation": {
       "workflow": "CCTV build and normal-service smoke",
       "run_number": 181,
@@ -588,7 +588,11 @@
         "ssh_permissions": "PASS",
         "cleanup": "PASS"
       },
-      "player_attack_chain_e2e": "PASS"
+      "player_attack_chain_e2e": "PASS",
+      "latest_workflow_run_id": 51805059252,
+      "latest_workflow_commit": "891466bda2ee67791f776bb1567ab3b0234e7b7b",
+      "latest_workflow_result": "PASS",
+      "alternate_motion_control_root": "PASS (#51805059252)"
     },
     "player_side_checks": {
       "orphan_web_flag_visibility": {
@@ -671,6 +675,6 @@
   },
   "remaining_nonblocking_fidelity_notes": [
     "Original CCTV Ubuntu 24.04 package-level revisions for Apache and OpenSSH were not fully recovered from public writeups; the reproduced service/version families and normal service behavior are validated.",
-    "Original Motion control alternate root path on 127.0.0.1:7999 has a separate test implementation, but was not executed in the intended player-path E2E #181; this does not change the passed motionEye Root Flag route."
+    "The separate original Motion control alternate Root path passed player-side CI #51805059252; this is an optional Beyond Root path, not part of the intended flag chain."
   ]
 }
