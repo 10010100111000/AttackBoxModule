@@ -21,6 +21,7 @@ export interface AuthSession {
 }
 
 export interface Invoice {
+  id: string;
   invoiceNumber: string;
   date: string;
   amount: number;
@@ -167,7 +168,7 @@ export async function updateProfile(
 export async function getInvoices(token: string): Promise<Invoice[]> {
   const data = await graphql<{ invoiceHistory: Invoice[] }>(
     `query InvoiceHistory {
-      invoiceHistory { invoiceNumber date amount status }
+      invoiceHistory { id invoiceNumber date amount status }
     }`,
     {},
     token,
@@ -178,7 +179,7 @@ export async function getInvoices(token: string): Promise<Invoice[]> {
 export async function getCurrentInvoice(token: string): Promise<Invoice | null> {
   const data = await graphql<{ currentInvoice: Invoice | null }>(
     `query CurrentInvoice {
-      currentInvoice { invoiceNumber date amount status }
+      currentInvoice { id invoiceNumber date amount status }
     }`,
     {},
     token,
