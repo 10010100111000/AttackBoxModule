@@ -178,3 +178,10 @@ Reference identity, ports, virtual-host behavior, visible pages, MongoDB 4.0.12 
 - The original Mango page used Flexmonster with a CodePen-scoped key. That is retained as historical source evidence only; TTP must not load `cdn.flexmonster.com`, `codepen.key`, or any `codepen.io` host.
 - The TTP implementation uses `analytics.php` + `assets/analytics.js` + local CSS. The table is native HTML; the pie chart is drawn on a Canvas 2D context. The year selector updates the chart and legend from the checked-in screenshot slice.
 - The only player-facing Analytics alias is `m.ttp`. It is served by the default HTTPS vhost and included in the generated certificate SAN. Players do not need any CodePen hostname.
+
+## Build performance update — 2026-12-25
+
+- The Mango GitHub Actions build uses Buildx with the GitHub Actions cache backend (`scope=mango`). The Dockerfile is single-stage, so `mode=min` retains the final image's complete layer chain without exporting redundant intermediate-stage records.
+- The image is loaded with `--load`; forced gzip recompression and unconditional `--pull` are removed. This targets the previously observed BuildKit image-export bottleneck and allows cached base/application layers to be reused.
+- `composer.json` is copied only after the Ubuntu, MongoDB, PHP and OpenJDK system-dependency layer. A Composer-only change therefore invalidates Composer installation and later layers, not the expensive system package installation layer.
+- Mango workflow concurrency cancels an older in-progress build when a newer commit for the same branch arrives, preventing stale image builds from occupying the runner.

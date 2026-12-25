@@ -1,10 +1,10 @@
+# syntax=docker/dockerfile:1.7
+
 FROM ubuntu:18.04
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV COMPOSER_ALLOW_SUPERUSER=1
 ENV COMPOSER_HOME=/tmp/composer
-
-COPY app/staging/composer.json /var/www/staging/composer.json
 
 # Bootstrap trusted HTTPS before downloading the archived MongoDB packages.
 RUN apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
@@ -43,6 +43,8 @@ RUN set -eux; \
     phpenmod mongodb; \
     test "$(php7.2 -r 'echo phpversion("mongodb");')" = "1.6.0"; \
     test "$(sha256sum /usr/lib/php/20170718/mongodb.so | cut -d' ' -f1)" = "71800c469298631a705a4ca05dab54abc4cdbd30bbacd94d513ed1f6305c9a9b"
+
+COPY app/staging/composer.json /var/www/staging/composer.json
 
 RUN cd /var/www/staging \
  && COMPOSER_PROCESS_TIMEOUT=120 timeout 180s composer install --no-dev --prefer-dist --no-interaction --no-progress \

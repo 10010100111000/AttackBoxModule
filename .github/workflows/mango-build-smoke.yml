@@ -2,7 +2,7 @@ name: Mango build and normal-business smoke
 
 concurrency:
   group: mango-build-smoke-${{ github.ref }}-root-ssh-v3
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 on:
   push:
@@ -48,6 +48,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+        with:
+          driver: docker-container
+
       - name: Inspect runner storage and Buildx
         run: |
           docker info --format 'Storage driver={{.Driver}} root={{.DockerRootDir}}'
@@ -55,7 +60,16 @@ jobs:
           docker buildx version
 
       - name: Build Mango image
-        run: timeout 45m docker buildx build --progress=plain --pull --provenance=false --output=type=docker,compression=gzip,compression-level=1,force-compression=true -t mango:smoke -f labs/htb-mango/Dockerfile labs/htb-mango
+        run: |
+          timeout 45m docker buildx build \
+            --progress=plain \
+            --provenance=false \
+            --cache-from type=gha,scope=mango \
+            --cache-to type=gha,scope=mango,mode=min,ignore-error=true \
+            --load \
+            -t mango:smoke \
+            -f labs/htb-mango/Dockerfile \
+            labs/htb-mango
 
       - name: Record built image size
         run: |
