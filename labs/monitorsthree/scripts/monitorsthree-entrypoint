@@ -11,6 +11,7 @@ if [ ! -s /home/marcus/.ssh/id_rsa ]; then
   cp /home/marcus/.ssh/id_rsa.pub /home/marcus/.ssh/authorized_keys
 fi
 chown -R marcus:marcus /home/marcus/.ssh
+chmod 0750 /home/marcus
 chmod 0700 /home/marcus/.ssh
 chmod 0600 /home/marcus/.ssh/id_rsa /home/marcus/.ssh/authorized_keys
 chmod 0644 /home/marcus/.ssh/id_rsa.pub
@@ -21,5 +22,5 @@ jq -r '.flags.user' /etc/monitorsthree/flags.json > /home/marcus/user.txt
 jq -r '.flags.root' /etc/monitorsthree/flags.json > /root/root.txt
 chmod 0400 /run/monitorsthree-flags/web.txt /root/root.txt
 chown root:marcus /home/marcus/user.txt
-chmod 0440 /home/marcus/user.txt
+chmod 0640 /home/marcus/user.txt
 exec /usr/bin/supervisord -n -c /etc/supervisor/supervisord.conf
