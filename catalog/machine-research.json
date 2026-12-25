@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-12-24",
+  "updated_on": "2026-12-25",
   "purpose": "Curated source-machine candidates and main-Lab identity links. Do not duplicate current Lab verification or image publication state here.",
   "policy": {
     "source_priority": [
@@ -70,7 +70,7 @@
         "candidate_recorded": 66,
         "merged_main_ghcr_published": 81,
         "existing_lab": 1,
-        "implementation_in_progress": 1
+        "e2e_passed_pending_merge": 1
       }
     },
     "offsec_pg_linux": {
@@ -101,7 +101,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": null,
-    "note": "Pandora is the single active implementation (branch lab/htb-pandora); its status is recorded on the source-machine record. No separate active_lab copy is maintained."
+    "note": "Pandora passed the full AttackBox-default-runtime player-path E2E in branch lab/htb-pandora and is pending main integration; no other active implementation or GHCR publication is implied."
   },
   "inventories": {
     "htb_linux": [
@@ -3176,7 +3176,7 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "08 Jan 2022",
-        "status": "implementation_in_progress",
+        "status": "e2e_passed_pending_merge",
         "tags": [
           "feroxbuster",
           "vhosts",
@@ -3207,7 +3207,7 @@
         ],
         "writeup_url": "https://0xdf.gitlab.io/2022/05/21/htb-pandora.html",
         "branch": "lab/htb-pandora",
-        "note": "Implementation branch lab/htb-pandora. Pandora FMS 7.0NG.742. CI #200 passed both original Web RCE routes independently on the optimized Docker image: Events -> Matt SSH -> User -> Root and forged admin -> File Manager PHP -> Matt SSH -> User -> separate File Manager PATH helper -> Root. COPY --chown removed the duplicate recursive ownership layer, reducing image size from 1,269,912,209 to 1,061,697,350 bytes (16.4%). Browser, source SHA-256, Docker build, foundation smoke and profile 2 AW/EW/PM checks passed. Stable memory 298.9 MiB; 50 PIDs. GHCR remains unpublished; main unchanged.",
+        "note": "Branch lab/htb-pandora. Release candidate on c4b318f3edee1a71a770872b321a041242107475; official Pandora FMS 7.0NG.742 Console and FIX_PERL2020 Server with MySQL 5.7.42 fully vendored. https://github.com/10010100111000/AttackBoxModule/actions/runs/51801136201 passed Docker-default-capability (no added capabilities, no privileged mode) isolated-bridge peer-network E2E for both original Events/File Manager RCE -> Matt SSH -> User -> Root chains, browser business, version/package/hash checks, and restart persistence. Image 1054709040 bytes, steady state 301.9 MiB / 50 PIDs. No main merge or GHCR publication.",
         "existing_lab_id": null
       },
       {

@@ -1377,7 +1377,7 @@
       "dockerfile": "labs/pandora/Dockerfile",
       "status": "unpublished",
       "published_image_history": [],
-      "note": "Foundation CI #51750298269 passed on 5f0767ed7d7a036d30fdaca784a2798556635df6: repository-vendored Pandora Console/Server archives and MySQL 5.7.42 .deb packages, SHA-256/version checks, 278-package runtime lock, Docker build, health, both independent Web RCE -> Matt SSH -> User -> Root paths, browser workflows and restart persistence. Dedicated Browser CI #51750208878 also passed; the latest Foundation run reran the browser acceptance. Latest image: 1,054,653,235 bytes; steady-state memory 301.3 MiB; 51 PIDs. Image remains unpublished; publishing is main-only and this branch has not been merged."
+      "note": "Foundation CI #51801136201 passed on c4b318f3edee1a71a770872b321a041242107475: official Pandora Console/Server and MySQL 5.7.42 packages vendored with SHA-256 and version checks, 278-package runtime lock, isolated Docker internal Bridge, no CapAdd, no privileged mode, independent peer-network attack tests, both original Web RCE -> Matt SSH -> User -> Root paths, browser business suite and restart persistence. Image 1054709040 bytes; 301.9 MiB steady-state RAM; 50 PIDs. Still unpublished; GHCR publication requires main and no merge has been made."
     },
     {
       "slug": "pc",

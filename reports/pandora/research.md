@@ -225,3 +225,14 @@ Public evidence confirms that the 7.0NG.742 console exposes more than the Events
 - Latest image size: 1,054,653,235 bytes; steady-state memory: 301.3 MiB; PIDs: 51.
 - The current head has no `workflow_dispatch` run recorded for the separate `pandora-package-provenance.yml` source-comparison workflow. Runtime build verification already checks the vendored archive/package hashes and versions; the separate package-to-upstream-Git comparison artifact remains an additional provenance check, not a runtime acceptance blocker.
 - GHCR remains unpublished by design: image publication is main-only, and this branch has not been merged or published.
+
+
+## 11. AttackBox runtime compatibility acceptance (2026-12-25)
+
+- Full Foundation CI: [#51801136201](https://github.com/10010100111000/AttackBoxModule/actions/runs/51801136201), conclusion `success`, source commit `c4b318f3edee1a71a770872b321a041242107475`. No subsequent runtime source changes were made.
+- Compared against `10010100111000/attackbox` target runtime: Docker creates the target on a dedicated internal Bridge network with resource limits, without `CapAdd`, privileged mode or custom security options. The CI no longer publishes target ports to the host; a separate client network namespace uses private-bridge connections for HTTP, SSH and SNMP.
+- Apache `mpm-itk` non-capability mode is enabled. The bootstrap `setuid(0)`/`setgid(0)` calls are permitted before the permanent per-request Matt identity switch. The Web request executes with UID/GID 1000, `NoNewPrivs=1`, seccomp filtering, and cannot execute the SUID backup helper. Ordinary Matt SSH has `NoNewPrivs=0` and can use the expected SUID helper to obtain the Root Flag. This is a process-identity distinction, not a grant of additional container capabilities.
+- Both independent player routes passed unchanged: Events response RCE and forged administrator File Manager upload each yield Matt SSH, User Flag and Root Flag. The loopback Console remains unreachable via the public target IP without the intended SSH tunnel.
+- Browser acceptance ran inside the isolated target network with Python package dependencies preinstalled at test-image build time. Agent/module inventory and history, tactical view, SNMP Console, user/profile management, File Manager, event details and reports passed. Database, generated password material and Web Flag event survived container restart.
+- Pinned 278-package Debian runtime closure, official Pandora/MySQL archive hashes and component version checks passed. Image: 1054709040 bytes; steady-state memory 301.9 MiB; 50 PIDs. Browser evidence artifact: `17854627271`.
+- Status: `e2e_passed_pending_merge`. `main` and GHCR are unchanged; this is release-candidate evidence, not a claim that an image has been published.

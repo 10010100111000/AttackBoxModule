@@ -359,3 +359,10 @@
 - Artifact 17775459862 (`pandora-official-package-provenance`) records Pandora package comparison, SHA-256 manifests, MySQL package manifest and the MySQL APT signing key.
 - The provenance workflow is idempotent: once the archives, MySQL `.deb` files, key and license text exist, a later verification run checks local hashes and the key fingerprint without downloading the packages again.
 - The workflow no longer dispatches a duplicate Foundation run; committing vendored package files under `labs/pandora/` naturally triggers `pandora-foundation.yml` through its path filter.
+ 
+## 2026-12-25 AttackBox runtime compatibility acceptance
+
+- Foundation CI [#51801136201](https://github.com/10010100111000/AttackBoxModule/actions/runs/51801136201) passed on commit `c4b318f3edee1a71a770872b321a041242107475` under Docker-default capabilities, no `--cap-add` or `--privileged`, and an internal Docker Bridge with peer-namespace tests rather than published host ports.
+- mpm-itk is configured with `EnableCapabilities off`. Apache's root initialization needs UID/GID 0 syscall arguments; after the request-time switch to Matt, Web UID/GID is 1000 with `NoNewPrivs=1` and cannot use the SUID backup helper. Ordinary Matt SSH retains the intended SUID Root path.
+- Both independent attack routes, browser business checks, hash/version locks and restart persistence passed. Image: 1054709040 bytes; 301.9 MiB / 50 PIDs.
+- GHCR stays unpublished; merge/publish are separate follow-up actions and were not performed.
