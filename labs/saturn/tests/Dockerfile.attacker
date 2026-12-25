@@ -1,5 +1,0 @@
-FROM python:3.11-alpine3.22
-RUN pip install --no-cache-dir requests==2.31.0
-WORKDIR /opt/saturn
-COPY e2e.py /opt/saturn/e2e.py
-ENTRYPOINT ["python3", "/opt/saturn/e2e.py"]

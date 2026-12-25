@@ -1,0 +1,699 @@
+{
+  "schema_version": 1,
+  "lab": "altered",
+  "machine": {
+    "platform": "Hack The Box",
+    "name": "Altered",
+    "os": "Linux",
+    "difficulty": "Hard",
+    "release_date": "2022",
+    "references": [
+      "https://www.hackthebox.com/machines/altered",
+      "https://0xdf.gitlab.io/2022/03/30/htb-altered.html",
+      "https://7rocky.github.io/en/htb/altered/",
+      "https://ilias1988.me/writeups/hackthebox/machines/altered/"
+    ]
+  },
+  "original_application": {
+    "name": "UHC March Finals staff / player portal",
+    "framework": "Laravel",
+    "source_status": "not_found_after_targeted_search",
+    "notes": [
+      "Targeted GitHub repository searches for Altered, HTB Altered, UHC March Finals, UHC Laravel dashboard and Docker reconstruction did not identify a complete original application repository.",
+      "Targeted source-fragment searches for `function getBio(id,secret)`, `api/getprofile`, `Tampered user input detected`, `Invalid Pincode. Be sure to use the same browser you requested from`, and `UHC-March-Global-PW!` surfaced writeups and sibling-machine material, not an original Altered application repository.",
+      "The original backend controller, migrations, Blade templates and complete seed dataset remain unavailable. Reconstruct only from observed behavior and clearly mark inferred implementation details.",
+      "HTB Ransom is a sibling UHC Laravel machine whose writeup exposes its own AuthController and Laravel 8.83.1 environment. That code is not Altered's source and must not be copied as if it were."
+    ]
+  },
+  "public_reusable_sources": [
+    {
+      "name": "Laravel application skeleton",
+      "repository": "https://github.com/laravel/laravel",
+      "ref": "8.x",
+      "commit": "78ad150a947f6677d9cb4e3eb9a257d312fe14c3",
+      "use": "Candidate Laravel skeleton only; the exact Laravel framework version on Altered has not been established. Ransom's Laravel 8.83.1 is a sibling UHC machine and is not proof of Altered's exact version."
+    },
+    {
+      "name": "Altered PIN brute-force reference",
+      "repository": "https://github.com/7Rocky/HackTheBox-scripts",
+      "ref": "main",
+      "path": "Machines/Altered/bf_pin.rb",
+      "blob": "56a20d6726c4cf00add672085baea034ba2e168b",
+      "use": "Behavioral reference for Laravel session/CSRF cookie acquisition, /reset submission, /api/resettoken and per-request X-Forwarded-For rotation. Replace the original HTB address and credentials with local test values."
+    },
+    {
+      "name": "Altered screenshot and writeup bundle",
+      "repository": "https://github.com/DanielCesar7/DanielCesar7",
+      "commit": "b979d1355692354f5c4e9305f1ed365e77f7ffa6",
+      "writeup_path": "Writeups/Certificaciones/HTBAcademy/CWES/CWES_Preparation_CTF/Machine/Altered/Altered.md",
+      "screenshot_directory": "Writeups/Certificaciones/HTBAcademy/CWES/CWES_Preparation_CTF/Machine/Altered/images/",
+      "screenshot_assets": [
+        "Altered uhc player dash.png",
+        "Altered uhcplayer.png",
+        "Altered uhc.png",
+        "Altered admin.png",
+        "Altered pin.png",
+        "Altered pin123.png",
+        "Altered change pass.png",
+        "Altered password cahnged.png",
+        "Altered.png",
+        "Altered sda.png",
+        "Altered cosas.png",
+        "Altered php.png",
+        "Altered php-a.png",
+        "Altered 500.png",
+        "Altered sqli2.png",
+        "Altered rce.png",
+        "Altered whoami.png",
+        "Altered uname -a.png",
+        "Altered exploit2.png"
+      ],
+      "use": "Visual reference material for the login, reset, player dashboard, profile validation, SQLi, shell and privilege-escalation stages. This is a writeup/screenshot collection, not original application source."
+    },
+    {
+      "name": "Laravel 8.83.1 dependency lock seed",
+      "repository": "https://github.com/ElifBahar/LaravelFirstProject",
+      "commit": "402b25d9b4500b42bf410358e0b694376ec91f06",
+      "files": [
+        "composer.json",
+        "composer.lock"
+      ],
+      "use": "Used only as a package-version source to construct a pruned Composer lock for the Laravel 8.83.1 reconstruction. Application source and unrelated project dependencies were not copied."
+    }
+  ],
+  "runtime_constraints": {
+    "docker_web": "The Docker edition is an ordinary Ubuntu 20.04 container running Nginx, PHP-FPM and MySQL under Supervisor. It exposes only TCP 80 and stops after the Web Flag. It shares the Docker host kernel.",
+    "status": "Docker Web-only source committed; build and runtime validation pending.",
+    "validation_requirements": [
+      "Build the Docker Web image and verify Nginx, PHP-FPM and MySQL start under Supervisor.",
+      "Verify login, username enumeration, session-bound PIN reset and X-Forwarded-For rate-limit behavior.",
+      "Verify PHP JSON GET type juggling and the three-column profile UNION SQLi against real MySQL.",
+      "Verify MySQL LOAD_FILE and INTO OUTFILE using the application FILE privilege and the container filesystem permissions.",
+      "Verify both www-data and mysql can read the Web Flag; no User or Root Flag is present in the image."
+    ]
+  },
+  "research_status": {
+    "original_full_web_source": "not_found_after_targeted_github_repository_and_code_search",
+    "frontend_getBio_snippet": "recovered_from_two_independent_writeups",
+    "backend_controller_source": "not_found; query and comparison behavior inferred from observed responses",
+    "pin_bruteforce_script": "located_and_inspected",
+    "runtime_and_database_facts": "cross_checked_from_three_writeups",
+    "exact_php_laravel_versions_and_full_seed_data": "not_confirmed",
+    "implementation": "Docker Web-only edition; no User or Root stage",
+    "e2e": "not_run",
+    "github_code_search": "exact distinctive-string matches resolve only to writeups; no original Laravel source",
+    "screenshot_assets": "public screenshot collection located in DanielCesar7/DanielCesar7",
+    "player_profile_content": "eight named UHC bios are documented in public writeups; admin was added for HTB version",
+    "observed_database_schema": "users, tasks and standard Laravel support tables documented from SQL enumeration",
+    "dashboard_screenshot": "confirmed: eight visible UHC player rows with #, Name, Country and Profile columns",
+    "dashboard_admin_discrepancy": "open: eight visible rows in 0xdf screenshot versus nine profiles in Ilias 2026; admin is a separate valid reset account in later writeups",
+    "ui_reference": "login, reset and profile alert screenshots captured as direct public evidence",
+    "source_selection": "official Laravel 8 skeleton selected; unrelated tournament CMS candidates evaluated and rejected",
+    "framework_version": "exact Altered framework version unconfirmed; Laravel 8.83.1 is a same-period sibling-machine reference only",
+    "application_reconstruction": "initial_laravel_8.83.1_source_committed",
+    "docker_build": "not_verified; Docker runtime is not available in the current execution environment",
+    "ci": "not_triggered",
+    "challenge_content": "one Web Flag only; no User or Root stage",
+    "reset_pin": "per-session random four-digit PIN implemented; public observation 7409 treated as one observed value",
+    "package_source": "The Docker Web image uses live Ubuntu Focal repositories for Nginx/PHP/Supervisor and the Aliyun Trisquel mirror for the exact MySQL 8.0.28-0ubuntu0.20.04.3 amd64 packages. Download/install remains unverified.",
+    "mysql_package_source": "The Aliyun Trisquel mirror index lists the exact Focal MySQL 8.0.28-0ubuntu0.20.04.3 packages for all five pinned package names; Docker download/install/version assertion not verified.",
+    "user_stage": "not implemented; original user.txt is readable by www-data and is not a meaningful privilege boundary",
+    "root_stage": "out of scope for this Altered build",
+    "web_smoke": "shell syntax checked; requires a running Docker image for execution",
+    "mysql_file_io": "test script added for LOAD_FILE and INTO OUTFILE through PHP-FPM; not run because Docker is unavailable",
+    "web_tests": "Docker Web smoke and MySQL file-I/O test scripts committed; execution pending image build."
+  },
+  "application_evidence": {
+    "confidence": "Cross-checked across 0xdf (2022), 7Rocky (2022) and Ilias1988 (2026). No original application source was found.",
+    "entry_and_routes": {
+      "observed": [
+        "GET / redirects to /login",
+        "GET /login displays UHC Staff Dashboard authentication",
+        "GET/POST /reset starts a four-digit PIN password-reset flow",
+        "POST /api/resettoken validates name and PIN in the same Laravel session",
+        "GET /api/getprofile returns a player's bio",
+        "/changepw errors before a valid reset flow",
+        "/test contains static text"
+      ],
+      "authenticated_dashboard": {
+        "observed": "A winners/player table with names, country and View actions. Each View calls getBio(id, secret) and injects the returned profile biography into an alert section as HTML.",
+        "player_accounts": [
+          "big0us",
+          "celesian",
+          "luska",
+          "tinyb0y",
+          "o-tafe",
+          "watchdog",
+          "mydonut",
+          "bee"
+        ],
+        "htb_added_account": "admin",
+        "count_note": "Public writeups describe nine visible profiles. 0xdf's SQL dump lists eight UHC player accounts; the admin account is described by a later writeup as added for the HTB version.",
+        "source_evidence": [
+          "https://0xdf.gitlab.io/2022/03/30/htb-altered.html",
+          "https://github.com/DanielCesar7/DanielCesar7/blob/b979d1355692354f5c4e9305f1ed365e77f7ffa6/Writeups/Certificaciones/HTBAcademy/CWES/CWES_Preparation_CTF/Machine/Altered/Altered.md"
+        ],
+        "source_screenshot": "https://0xdfimages.gitlab.io/img/image-20220324134608575.png",
+        "observed_table": {
+          "title": "UHC Player List",
+          "columns": [
+            "#",
+            "Name",
+            "Country",
+            "Profile"
+          ],
+          "screenshot_visible_rows": [
+            {
+              "id": 1,
+              "name": "big0us",
+              "country": "Brazil"
+            },
+            {
+              "id": 2,
+              "name": "celesian",
+              "country": "Brazil"
+            },
+            {
+              "id": 3,
+              "name": "luska",
+              "country": "Brazil"
+            },
+            {
+              "id": 4,
+              "name": "tinyb0y",
+              "country": "India"
+            },
+            {
+              "id": 5,
+              "name": "o-tafe",
+              "country": "England"
+            },
+            {
+              "id": 6,
+              "name": "watchdog",
+              "country": "England"
+            },
+            {
+              "id": 7,
+              "name": "mydonut",
+              "country": "Canada"
+            },
+            {
+              "id": 8,
+              "name": "bee",
+              "country": "Brazil"
+            }
+          ],
+          "profile_interaction": "Each row has a View anchor. The inline getBio() function requests /api/getprofile and injects the returned HTML into a visible purple alert panel above the table.",
+          "profile_screenshot": "https://0xdfimages.gitlab.io/img/image-20220324135324640.png"
+        },
+        "account_discrepancy": {
+          "early_2022_screenshot": "The 0xdf dashboard screenshot visibly shows eight rows (the eight original UHC players).",
+          "later_writeup": "Ilias1988 (2026) says the dashboard contained nine profiles.",
+          "reset_account_discrepancy": "0xdf initially receives Invalid Username for admin and uses big0us for the reset flow. 7Rocky and Ilias1988 use admin as a valid reset account.",
+          "treatment": "Do not silently force a single interpretation. Preserve the eight screenshot-confirmed public player rows; model admin as a separate HTB-added account available to the login/reset flow but not necessarily a public player row. Revisit if a source image or runtime evidence proves otherwise."
+        }
+      },
+      "login_enumeration": {
+        "observed": "The login flow distinguishes an unknown username from a known username with an incorrect password; admin is confirmed as an existing account.",
+        "impact": "The response difference enables username enumeration before password reset.",
+        "source_evidence": "https://7rocky.github.io/en/htb/altered/"
+      },
+      "login": {
+        "routes": [
+          "GET /login",
+          "POST /login"
+        ],
+        "behavior": "The page differentiates unknown usernames (Invalid Username) from known usernames with incorrect passwords (Invalid Password). admin is confirmed as a valid account.",
+        "source_evidence": "https://0xdf.gitlab.io/2022/03/30/htb-altered.html"
+      },
+      "reset": {
+        "routes": [
+          "GET /reset",
+          "POST /reset",
+          "POST /api/resettoken",
+          "POST /changepw"
+        ],
+        "behavior": "A valid username starts a session-bound four-digit PIN flow. Invalid PIN responses mention using the same browser. After successful PIN validation, the reset form allows a new password. /changepw is not useful before a valid reset flow.",
+        "rate_limit": "60 requests per minute; the observed limiter trusts X-Forwarded-For.",
+        "source_evidence": "https://0xdf.gitlab.io/2022/03/30/htb-altered.html"
+      },
+      "auxiliary": {
+        "route": "GET /test",
+        "behavior": "Static text only; preserve as a small non-target route.",
+        "source_evidence": "https://ilias1988.me/writeups/hackthebox/machines/altered/"
+      }
+    },
+    "frontend_source_fragment": {
+      "function": "getBio(id,secret)",
+      "route": "api/getprofile",
+      "method": "GET",
+      "data": [
+        "id",
+        "secret"
+      ],
+      "behavior": "AJAX success handler reveals the #alert element and inserts the returned bio as HTML.",
+      "observed_link_shape": "<a href=\"#\" id=\"GetBio\" onclick=\"getBio('1','<32-character-secret>');\">View</a>",
+      "source_evidence": "https://0xdf.gitlab.io/2022/03/30/htb-altered.html"
+    },
+    "backend_behavior": {
+      "reset": {
+        "endpoint": "POST /api/resettoken",
+        "body_shape": "name=admin&pin=0000",
+        "invalid_response": "Invalid Pincode. Be sure to use the same browser you requested from.",
+        "rate_limit": "60 requests per minute",
+        "weakness": "The application/proxy derives the client identity from an untrusted X-Forwarded-For header; rotating a syntactically valid address resets the observed rate-limit counter.",
+        "sequence": [
+          "GET /reset establishes the browser's Laravel session and CSRF context.",
+          "POST /reset submits the selected username and initializes the session-bound PIN flow.",
+          "POST /api/resettoken submits name and a four-digit PIN in the same session.",
+          "After a valid PIN, the reset form permits the account password to be changed.",
+          "The 7Rocky helper obtains cookies and CSRF token from GET /reset, then POSTs the username to /reset before testing PINs."
+        ],
+        "session_behavior": "A wrong PIN response explicitly tells the user to use the same browser; preserve XSRF-TOKEN and laravel_session across reset requests.",
+        "source_evidence": [
+          "https://7rocky.github.io/en/htb/altered/",
+          "https://0xdf.gitlab.io/2022/03/30/htb-altered.html"
+        ]
+      },
+      "profile": {
+        "endpoint": "GET /api/getprofile",
+        "input_shape": "id plus a per-profile 32-character secret",
+        "invalid_response": "Tampered user input detected",
+        "bypass": "A JSON boolean true supplied in the GET request body passes the PHP loose comparison check.",
+        "sql_injection": "The id value is concatenated into a SQL query. A three-column UNION is required and the third column is reflected in the response.",
+        "inferred_query_shape": "SELECT id, name, bio FROM users WHERE id = [untrusted id]",
+        "query_shape_status": "Three-column shape inferred from the observed UNION column count and third-column reflection; the original controller source was not recovered.",
+        "database_query_details": {
+          "observed": "A three-column UNION SELECT succeeds and the third column is reflected in the returned profile HTML.",
+          "inferred_query": "SELECT id, name, bio FROM users WHERE id = [untrusted id]",
+          "query_shape_status": "Inferred from observed behavior; not recovered from the original controller source.",
+          "source_evidence": "https://0xdf.gitlab.io/2022/03/30/htb-altered.html"
+        }
+      }
+    },
+    "database_and_file_write": {
+      "database": "uhc",
+      "mysql_version": "8.0.28-0ubuntu0.20.04.3",
+      "mysql_user": "uhc@localhost",
+      "secure_file_priv": "empty string",
+      "observed_tables": [
+        "failed_jobs",
+        "migrations",
+        "password_resets",
+        "personal_access_tokens",
+        "tasks",
+        "users"
+      ],
+      "nginx_document_root": "/srv/altered/public",
+      "mysql_file_privilege": "LOAD_FILE and INTO OUTFILE are usable by the application database account in the observed target.",
+      "web_execution_identity": "www-data",
+      "source_evidence": [
+        "https://0xdf.gitlab.io/2022/03/30/htb-altered.html",
+        "https://ilias1988.me/writeups/hackthebox/machines/altered/"
+      ],
+      "observed_schema": {
+        "users": [
+          "id",
+          "name",
+          "email",
+          "country",
+          "bio",
+          "email_verified_at",
+          "password",
+          "remember_token",
+          "created_at",
+          "updated_at"
+        ],
+        "tasks": [
+          "id",
+          "title",
+          "description",
+          "progress",
+          "status",
+          "owner",
+          "created_at",
+          "updated_at"
+        ],
+        "password_resets": [
+          "email",
+          "token",
+          "created_at"
+        ],
+        "migrations": [
+          "id",
+          "migration",
+          "batch"
+        ],
+        "personal_access_tokens": [
+          "id",
+          "tokenable_type",
+          "tokenable_id",
+          "name",
+          "token",
+          "abilities",
+          "last_used_at",
+          "created_at",
+          "updated_at"
+        ],
+        "failed_jobs": [
+          "id",
+          "uuid",
+          "connection",
+          "queue",
+          "payload",
+          "exception",
+          "failed_at"
+        ]
+      },
+      "user_seed_evidence": "The 0xdf SQL enumeration returns eight named UHC player accounts and their bcrypt hashes. The dashboard exposes nine profiles; a later public writeup states the admin account was added for the HTB machine. Do not assume the exact ninth-row representation until verified.",
+      "tasks_table_status": "A 2026 public writeup reports no useful rows in tasks. Preserve the table shape but do not invent task records without further evidence."
+    },
+    "nginx_configuration": {
+      "document_root": "/srv/altered/public",
+      "php_fpm_socket": "/run/php/php-fpm.sock",
+      "real_ip_logic": [
+        "set $realip $remote_addr;",
+        "if ($http_x_forwarded_for ~ \"^(\\\\d+\\\\.\\\\d+\\\\.\\\\d+\\\\.\\\\d+)\") {",
+        "    set $realip $1;",
+        "}"
+      ],
+      "source_evidence": "https://7rocky.github.io/en/htb/altered/"
+    },
+    "login_visual": {
+      "screenshot": "https://0xdfimages.gitlab.io/img/image-20220324104543740.png",
+      "visible_title": "UHC Player Dashboard",
+      "panel_title": "LOGIN",
+      "tagline": "This portal is for UHC Qualified Players",
+      "fields": [
+        "name",
+        "password"
+      ],
+      "visual_characteristics": [
+        "Black page background",
+        "Dark charcoal login panel",
+        "Large centered white headings",
+        "Muted gray helper text",
+        "Simple white rectangular inputs",
+        "Green outlined Login button",
+        "No large dashboard-card or modern SaaS visual system"
+      ],
+      "source_evidence": "https://0xdf.gitlab.io/2022/03/30/htb-altered.html"
+    },
+    "password_reset_visual": {
+      "screenshot": "https://0xdfimages.gitlab.io/img/image-20220324121113762.png",
+      "title": "UHC Player Dashboard",
+      "panel_title": "FORGOT PASSWORD",
+      "fields": [
+        "username"
+      ],
+      "note": "After a username is submitted, the flow displays the PIN step; successful PIN validation reveals the password-change form.",
+      "source_evidence": "https://0xdf.gitlab.io/2022/03/30/htb-altered.html"
+    },
+    "profile_bios": {
+      "big0us": {
+        "source_screenshot": "https://0xdfimages.gitlab.io/img/image-20220324135324640.png",
+        "observed_text": "Big0us is a man of mystery, there is not much known about him and due to winning the first UHC Season 1 Tournament, there isn't much footage for others to study. The only thing players can gather about this guy is what is on his blog and that he can hack.",
+        "source_evidence": "https://0xdf.gitlab.io/2022/03/30/htb-altered.html"
+      },
+      "watchdog": {
+        "observed_text": "Watchdog is an enthusiast hacker and developer from England.",
+        "source_evidence": "https://7rocky.github.io/en/htb/altered/"
+      }
+    }
+  },
+  "original_runtime": {
+    "os": "Ubuntu 20.04.4",
+    "nginx": "1.18.0 (Ubuntu)",
+    "web_root": "/srv/altered/public",
+    "version_confidence": "OS and Web service facts are evidenced by public scans and post-foothold enumeration. Exact PHP, Laravel and package patch versions remain unconfirmed."
+  },
+  "source_search": {
+    "status": "No complete original Altered application repository found in the searches performed.",
+    "exact_signatures_searched": [
+      "\"api/resettoken\" Laravel Altered",
+      "\"api/getprofile\" \"Altered\" HTB PHP",
+      "\"X-Forwarded-For\" \"api/resettoken\"",
+      "\"Tampered user input detected\"",
+      "\"function getBio(id,secret)\"",
+      "\"UHC March Finals\" Laravel GitHub",
+      "\"Invalid Pincode. Be sure to use the same browser you requested from.\"",
+      "\"Watchdog is an enthusiast hacker and developer from England\""
+    ],
+    "result": "Search results consistently resolve to public writeups and exploit scripts. No repository containing the original Altered controllers, views, migrations or full seed data was identified.",
+    "next_search_signatures": [
+      "Laravel controller code comparing a generated per-user MD5-like value with Request::input('secret') using ==",
+      "raw SQL query selecting profile from users by untrusted id",
+      "password reset code generating a four-digit pincode and storing the reset state in the Laravel session",
+      "nginx realip configuration using $http_x_forwarded_for and root /srv/altered/public"
+    ],
+    "github_code_search": {
+      "exact_queries": [
+        {
+          "query": "\"Tampered user input detected\"",
+          "total_matches": 3,
+          "repositories": [
+            "7Rocky/7Rocky.github.io",
+            "DanielCesar7/DanielCesar7"
+          ],
+          "finding": "All identified matches are public writeup HTML/Markdown, not application controllers or views."
+        },
+        {
+          "query": "\"Watchdog is an enthusiast hacker and developer from England\"",
+          "total_matches": 2,
+          "repositories": [
+            "7Rocky/7Rocky.github.io"
+          ],
+          "finding": "Both matches are the English and Spanish copies of the same writeup."
+        },
+        {
+          "query": "\"Invalid Pincode. Be sure to use the same browser you requested from\"",
+          "total_matches": 0,
+          "finding": "No exact source-code match."
+        },
+        {
+          "query": "\"UHC March Finals\"",
+          "finding": "No relevant original app repository identified."
+        }
+      ],
+      "broad_query": {
+        "query": "api/getprofile",
+        "total_matches": 2580,
+        "finding": "The token is generic and produces many unrelated getProfile implementations. No matching UHC/Laravel application was identified in the returned results."
+      },
+      "repository_searches": [
+        "Altered HackTheBox",
+        "UHC March Finals",
+        "HackTheBox Altered reconstruction",
+        "Laravel UHC dashboard",
+        "HTB Altered source code",
+        "UHC Staff Dashboard",
+        "Ultimate Hacking Championship Laravel",
+        "hackingesports"
+      ],
+      "repository_search_finding": "No complete original Altered/UHC Laravel source repository was found. The only exact-string GitHub code-search matches inspected were writeups and screenshot collections."
+    }
+  },
+  "sibling_machine_reference": {
+    "machine": "HTB Ransom",
+    "reference": "https://0xdf.gitlab.io/2022/03/15/htb-ransom.html",
+    "confirmed_framework": "Laravel 8.83.1",
+    "composer_constraint": "laravel/framework ^8.75",
+    "shared_context": "Another UHC-themed Laravel machine released shortly before Altered, by the same HTB creator.",
+    "useful_material": [
+      "Laravel 8 application skeleton and route/controller structure",
+      "GET route behavior and JSON request body parsing",
+      "users/password_resets/migrations baseline tables",
+      "Laravel 8.83.1 version evidence for the Ransom machine"
+    ],
+    "strict_caveat": "Ransom is a different application and its 8.83.1 version, AuthController, views, route definitions and business features are not proof of Altered's exact source or version. Use it only as a same-era Laravel implementation reference."
+  },
+  "source_selection": {
+    "original_source": "No original UHC application repository located after repository and exact-string code searches.",
+    "selected_framework_baseline": {
+      "source": "https://github.com/laravel/laravel",
+      "ref": "8.x",
+      "commit": "78ad150a947f6677d9cb4e3eb9a257d312fe14c3",
+      "framework_constraint": "laravel/framework ^8.75",
+      "choice": "Use the official Laravel 8 application skeleton as the structural base. Pin the actual framework dependency separately; do not claim the skeleton is the original UHC source."
+    },
+    "sibling_version_evidence": {
+      "machine": "HTB Ransom",
+      "source": "https://0xdf.gitlab.io/2022/03/15/htb-ransom.html",
+      "framework_version": "Laravel Framework 8.83.1",
+      "composer_constraint": "^8.75",
+      "relationship": "A separate UHC machine from the same period and creator; useful as same-era framework behavior evidence, not proof of Altered's exact version."
+    },
+    "similar_open_source_candidates_evaluated": [
+      {
+        "repository": "https://github.com/g33kidd/bracket",
+        "commit": "develop",
+        "commit_file_sha": {
+          "composer.json": "9bf065b73d569d47ceafeb35a8866c3589423d97",
+          "LICENSE": "9dd494d0c888e47d4b1eb1e12d9eaa5f3cb7ee15",
+          "resources/views/site/players.blade.php": "53a06b6203e04ad21bdfe271dedc7afca29fdfef",
+          "resources/views/site/player-view.blade.php": "fa2d23d86572c8aa37b121d7d8cc141c18cff361"
+        },
+        "license": "MIT",
+        "framework": "Laravel 5.3",
+        "assessment": "Contains player-list and player-profile Blade views, but they are very small and the project is an esports tournament framework, not the UHC Staff Dashboard. Framework generation is too old to reuse as the Altered application base. Keep as a visual/structural reference only."
+      },
+      {
+        "repository": "https://github.com/Contentify/Contentify",
+        "ref": "3.2-dev",
+        "commit_file_sha": {
+          "composer.json": "88c6b942aa34a789300686eaa21423e600a3f1aa",
+          "LICENSE.md": "7e9048af66f9f2d60da1d472e0e35776f841ff04"
+        },
+        "license": "MIT",
+        "framework": "Laravel 6",
+        "assessment": "A full esports CMS with many unrelated modules and a larger application footprint. Not a fit for the small UHC Staff Dashboard; do not import its modules."
+      },
+      {
+        "repository": "https://github.com/shivamranabhat/Esports-Tournament-Booking-System---A-Laravel-Web-Application",
+        "branch": "main",
+        "composer_framework": "Laravel 9",
+        "assessment": "Modern tournament booking system with a large admin and booking surface. It does not match the target's eight-player dashboard and reset/profile behavior; rejected as the application base."
+      }
+    ],
+    "frontend_decision": "Use the official Laravel 8 skeleton for the application structure and create the small UHC-specific pages locally. Reuse no unrelated tournament CMS modules. Recreate the simple dark UHC visual style from target screenshots rather than importing a modern dashboard template."
+  },
+  "reconstruction": {
+    "application": {
+      "status": "initial_source_reconstruction_committed",
+      "framework": "Laravel Framework 8.83.1",
+      "target_framework_version": "unconfirmed; 8.83.1 is a same-era reconstruction pin informed by the sibling HTB Ransom environment, not a recovered Altered composer.lock.",
+      "skeleton": {
+        "repository": "https://github.com/laravel/laravel",
+        "commit": "78ad150a947f6677d9cb4e3eb9a257d312fe14c3",
+        "note": "Official Laravel 8 application skeleton; target-specific controllers, routes, views, migrations and seed data are reconstruction code."
+      },
+      "composer": {
+        "framework_constraint": "8.83.1",
+        "php_target": "7.4",
+        "composer_version": "2.2.24",
+        "lock_seed_repository": "https://github.com/ElifBahar/LaravelFirstProject",
+        "lock_seed_commit": "402b25d9b4500b42bf410358e0b694376ec91f06",
+        "lock_method": "Retain the required Laravel 8.83.1 package graph, remove unrelated application dependencies, and recalculate Composer content-hash.",
+        "validation": "Composer install has not yet been run in the guest build."
+      },
+      "routes": {
+        "GET /": "redirect to /login",
+        "GET /login": "UHC Player Dashboard login",
+        "POST /login": "username enumeration and password verification",
+        "GET /reset": "session-bound password reset flow",
+        "POST /reset": "start reset flow for an existing account",
+        "POST /api/resettoken": "session-bound four-digit PIN validation, 60 requests/minute",
+        "POST /changepw": "change password after a valid PIN",
+        "GET /dashboard": "authenticated player list",
+        "GET /api/getprofile": "authenticated profile endpoint; JSON GET body is parsed by Laravel",
+        "GET /test": "static test page"
+      },
+      "intentional_web_behaviors": [
+        "Unknown username and known username with an incorrect password return different messages.",
+        "The PIN endpoint uses a per-request four-digit PIN stored in the Laravel session and trusts X-Forwarded-For for rate-limit identity.",
+        "The profile integrity check intentionally uses PHP loose comparison between an MD5 string and the supplied secret.",
+        "The profile query intentionally interpolates id into a three-column SELECT: id, name, bio.",
+        "The profile endpoint returns the third column as HTML, matching the dashboard's innerHTML insertion behavior.",
+        "The database account is granted FILE and MySQL secure_file_priv is configured empty so SQL file operations can reach the web root.",
+        "The GET profile endpoint accepts a JSON request body as well as query parameters; a JSON boolean true passes the PHP loose-comparison check against the expected MD5 string."
+      ],
+      "reconstruction_boundaries": [
+        "The original Laravel controllers, migrations, Blade files and full seed dataset were not found; these are behavior-based reconstructions.",
+        "Player email addresses use synthetic uhc.test values because original email values are not established.",
+        "The profile MD5 salt is synthetic; the original salt has not been recovered.",
+        "The eight UHC player password hashes were recovered from the public SQL enumeration and are retained. The separate HTB admin account's password hash is generated randomly because its original hash was not recovered.",
+        "The PIN is generated per reset request and stored in the Laravel session. The publicly observed 7409 is evidence from one session, not a hardcoded target PIN; ALTERED_RESET_PIN is reserved for deterministic local tests."
+      ]
+    },
+    "flags": {
+      "release": "0.1.0",
+      "web": "TTP{f6k2m8v4q9x3d7pn}",
+      "web_location": "/var/lib/altered/web.txt",
+      "note": "The Docker Web edition contains one TTP-only Web checkpoint. No User or Root flag is part of this lab build."
+    },
+    "runtime": {
+      "platform": "linux/amd64",
+      "base": "Ubuntu 20.04",
+      "web_stack": {
+        "nginx": "1.18.0",
+        "php": "7.4.3",
+        "php_fpm": "7.4",
+        "laravel": "8.83.1 reconstruction",
+        "mysql": "8.0.28-0ubuntu0.20.04.3"
+      },
+      "exposed_tcp_ports": [
+        80
+      ],
+      "services": "Nginx, PHP-FPM and MySQL in one ordinary Docker container, supervised by Supervisor.",
+      "kernel_boundary": "The container shares the Docker host kernel. No vulnerable kernel is installed or selected.",
+      "mysql_file_output": "MySQL receives FILE privilege and secure_file_priv is empty. The mysql account is a member of www-data; /srv/altered/public is setgid root:www-data and mysqld uses umask 0002. The Web Flag is root:www-data mode 0440.",
+      "status": "Web-only Dockerfile and startup scripts committed; build, first startup and HTTP/SQLi runtime checks pending.",
+      "build_tools": [
+        "util-linux",
+        "Supervisor"
+      ]
+    },
+    "implementation_files": [
+      "labs/altered/Dockerfile",
+      "labs/altered/.dockerignore",
+      "labs/altered/config/nginx.conf",
+      "labs/altered/config/mysql.cnf",
+      "labs/altered/config/php-fpm-pool.conf",
+      "labs/altered/config/supervisord.conf",
+      "labs/altered/scripts/altered-setup.sh",
+      "labs/altered/scripts/entrypoint.sh",
+      "labs/altered/scripts/healthcheck.sh",
+      "labs/altered/app/",
+      "labs/altered/flags/web.txt",
+      "labs/altered/flags/releases/0.1.0.json",
+      "challenges/altered/Altered.md",
+      "labs/altered/tests/web-smoke.sh",
+      "labs/altered/tests/db-file-io.sh"
+    ],
+    "docker_web": {
+      "status": "web_only_source_committed_build_pending",
+      "platform": "linux/amd64",
+      "base": "Ubuntu 20.04",
+      "services": {
+        "nginx": "1.18.0",
+        "php": "7.4.3",
+        "php_fpm": "7.4",
+        "laravel": "8.83.1 reconstruction",
+        "mysql": "8.0.28-0ubuntu0.20.04.3",
+        "supervisor": "Ubuntu Focal package"
+      },
+      "exposed_tcp_ports": [
+        80
+      ],
+      "included": [
+        "UHC login and username enumeration",
+        "Session-bound four-digit password reset PIN",
+        "X-Forwarded-For-trusted rate limiter",
+        "Authenticated player dashboard and profile API",
+        "PHP loose-comparison type juggling",
+        "Three-column MySQL UNION SQL injection",
+        "MySQL LOAD_FILE and INTO OUTFILE",
+        "www-data Web Flag"
+      ],
+      "excluded": [
+        "User Flag and User escalation",
+        "Root Flag and Root escalation",
+        "SSH service",
+        "PAM-Wordle",
+        "Dirty Pipe and all kernel exploits",
+        "QEMU and guest kernel",
+        "VPS deployment"
+      ],
+      "runtime_model": "One ordinary Docker container runs MySQL, PHP-FPM and Nginx under Supervisor. It shares the Docker host kernel and exposes only HTTP port 80.",
+      "mysql_file_output": "MySQL receives FILE privilege and secure_file_priv is empty. The mysql account is a member of www-data; /srv/altered/public is setgid root:www-data and the long-running mysqld process uses umask 0002 so INTO OUTFILE files are group-readable by PHP-FPM. The Web Flag is root:www-data mode 0440 so both www-data and mysql can read it.",
+      "build_command": "docker build -t altered-web:dev labs/altered",
+      "run_command": "docker run --rm --memory 1g -p 8080:80 altered-web:dev",
+      "build_status": "Dockerfile changed to ordinary Docker Web-only runtime; build not yet verified.",
+      "build_tools": [
+        "util-linux (runuser permission assertions)",
+        "Supervisor (Nginx/PHP-FPM/MySQL process supervision)"
+      ]
+    }
+  }
+}

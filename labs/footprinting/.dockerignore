@@ -1,5 +1,0 @@
-flags/*
-!flags/releases/
-flags/releases/*
-!flags/releases/1.9.0.json
-.git/

@@ -28,19 +28,6 @@
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
-      "slug": "armaxis",
-      "path": "labs/armaxis",
-      "dockerfile": "labs/armaxis/Dockerfile",
-      "status": "versioned",
-      "published_image_history": [],
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:armaxis-v1.0.0",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:armaxis-sha-33651a7d4bdc",
-      "published_commit": "33651a7d4bdc9671ba0d7bf4d0cbb04d991e6b17",
-      "published_image_digest": "sha256:2e63f390ac5027cfd1a243e23afd9e7c4535ded72b44f44e7e18ea994848d3ba",
-      "published_image_version": "1.0.0",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51737682982"
-    },
-    {
       "slug": "artificial",
       "path": "labs/artificial",
       "dockerfile": "labs/artificial/Dockerfile",
@@ -742,19 +729,6 @@
       "published_image_digest": "sha256:2a6ae2779e663420da302ed87621f132ebc5e2bb7a1239ff2666a6e855a86d95",
       "published_image_version": "1.0.0",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51284116150"
-    },
-    {
-      "slug": "footprinting",
-      "path": "labs/footprinting",
-      "dockerfile": "labs/footprinting/Dockerfile",
-      "status": "versioned",
-      "published_image_history": [],
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:footprinting-v1.0.0",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:footprinting-sha-d263c80949cc",
-      "published_commit": "d263c80949cc14810f12b142b2d11e53c1d4a101",
-      "published_image_digest": "sha256:cc3afddfc60b9a212510d44878009d87cb2bf395c38fe4c04d11e900f383d81c",
-      "published_image_version": "1.0.0",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51739765198"
     },
     {
       "slug": "forge",
@@ -1722,19 +1696,6 @@
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
     },
     {
-      "slug": "saturn",
-      "path": "labs/saturn",
-      "dockerfile": "labs/saturn/Dockerfile",
-      "status": "versioned",
-      "published_image_history": [],
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:saturn-v1.0.0",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:saturn-sha-a0e96fc6fadc",
-      "published_commit": "a0e96fc6fadc078fb3bc8de56a4ee7be1b0e4ee6",
-      "published_image_digest": "sha256:4597c4430b264296e15de4b05a240a7b4949f52d0ec72fee61af9ee4e4591793",
-      "published_image_version": "1.0.0",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51748500253"
-    },
-    {
       "slug": "sau",
       "path": "labs/sau",
       "dockerfile": "labs/sau/Dockerfile",
@@ -2121,12 +2082,6 @@
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
     },
     {
-      "slug": "twomillion",
-      "path": "labs/twomillion",
-      "dockerfile": "labs/twomillion/Dockerfile",
-      "status": "unpublished"
-    },
-    {
       "slug": "underpass",
       "path": "labs/underpass",
       "dockerfile": "labs/underpass/Dockerfile",
@@ -2332,6 +2287,13 @@
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
       "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
+    },
+    {
+      "slug": "altered",
+      "path": "labs/altered",
+      "dockerfile": "labs/altered/Dockerfile",
+      "status": "unpublished",
+      "published_image_history": []
     }
   ]
 }
