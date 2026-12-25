@@ -1024,7 +1024,7 @@ AD DS 允许通过配置命名上下文中的 `CN=Directory Service,CN=Windows N
 - **资源属性（Resource Properties）**：描述文件或文件夹，例如数据类别、机密级别或是否包含个人身份信息。
 - **组成员关系**：继续使用用户或设备所属安全组作为授权条件。
 
-这些信息可以组合成布尔表达式。例如，允许访问某份财务文件的条件可以是：
+这些信息可以组合成条件表达式。例如，允许访问某份财务文件的条件可以是：
 
 `用户属于 Finance 组 AND 用户类型为 FullTime AND 设备属于受管理设备`
 
@@ -1039,6 +1039,8 @@ AD DS 允许通过配置命名上下文中的 `CN=Directory Service,CN=Windows N
 当客户端不支持传递用户声明，或文件服务器建立的网络访问令牌缺少所需声明时，文件服务器可在账户域存在支持声明的 DC 且安全策略允许的条件下，使用 Kerberos S4U2Self 从该 DC 获取包含用户声明的授权材料，并在本机建立相应的声明感知访问令牌。这不表示 DC 会把 Windows Access Token 作为网络协议对象直接发送给文件服务器。
 
 Windows 文件服务器通过“Microsoft network server: Attempt S4U2Self to obtain claim information”安全选项控制这一回退路径：默认/自动模式根据是否需要声明决定是否请求；禁用时不发起该请求。如果仅在文件夹的本地条件 DACL 中使用用户声明，而没有依赖包含声明的中央访问策略，应将该选项明确设置为 Enabled，避免自动判断未识别出这些本地规则。参见 [Microsoft：Attempt S4U2Self to obtain claim information](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/microsoft-network-server-attempt-s4u2self-to-obtain-claim-information)、[MS-SFU：S4U2Self](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/02636893-7a1f-4357-af9a-b672e3e3de13)。
+
+声明具有身份验证上下文的生命周期。目录属性发生修改后，已经签发的 Kerberos 票据及已经建立的访问令牌不会因此自动更新。验证新的授权结果时，需要确认服务使用了包含最新授权数据的身份验证上下文，而不能仅检查 AD 中的属性值。
 
 设备声明还可以通过复合身份验证参与资源访问判断。例如，组织可以要求访问敏感文件的用户必须从受管理的公司计算机发起连接。此时，授权条件不只检查用户是谁，还会检查请求来自哪台设备。
 
@@ -1302,6 +1304,10 @@ DAC 的条件表达式可以组合多个用户或设备组，而不必为每一�
 `Resource.PII = True AND Resource.Impact = High`
 
 这里的 `Resource.PII` 和 `Resource.Impact` 是文件或文件夹上的资源属性，不是用户声明。它们由文件分类或管理流程写入资源元数据，再由文件服务器在访问检查时读取。
+
+**条件表达式的三值逻辑。** Windows 条件 ACE 的求值结果包括 TRUE、FALSE 和 UNKNOWN。引用不存在的声明时，比较操作可能得到 UNKNOWN；对 UNKNOWN 取逻辑非也不会将其变成 TRUE。对于条件允许 ACE，只有条件为 TRUE 才能据此授予权限；对于条件拒绝 ACE，UNKNOWN 也按匹配处理。因而，不能将缺少声明解释为已经证明用户不是供应商。若业务要求仅允许已确认的员工类型，应明确检查所需声明及其允许值，并验证完整 DACL 的访问结果。
+
+参考：[MS-DTYP：Windows Data Types](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/) 中的 Conditional ACEs 定义。
 
 设计表达式时，应分别确认三类数据：
 
