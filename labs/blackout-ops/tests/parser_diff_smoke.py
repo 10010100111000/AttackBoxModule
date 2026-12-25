@@ -21,6 +21,12 @@ user=gql(
 )["register"]
 assert user["verified"] is False and len(user["inviteCode"])==8
 
+lookup=gql(
+    "query($email:String!){user(email:$email){id email inviteCode verified}}",
+    {"email":email}
+)["user"]
+assert lookup["inviteCode"] == user["inviteCode"]
+
 login=gql(
     "mutation($email:String!,$password:String!){login(email:$email,password:$password){id verified}}",
     {"email":email,"password":password}
