@@ -1,4 +1,4 @@
-name: Saturn G3.5 build and browser acceptance
+name: Saturn G3.5 and external player E2E
 
 on:
   push:
@@ -33,6 +33,7 @@ jobs:
         run: |
           docker build --pull --progress=plain -t ttp-saturn:g35 -f labs/saturn/Dockerfile labs/saturn
           docker build --pull --progress=plain -t ttp-saturn-browser:g35 -f labs/saturn/tests/Dockerfile.browser labs/saturn/tests
+          docker build --pull --progress=plain -t ttp-saturn-attacker:e2e -f labs/saturn/tests/Dockerfile.attacker labs/saturn/tests
       - name: Create an internal-only validation network
         run: |
           # 192.0.0.10 is outside SafeURL 1.3's built-in blocked CIDRs.
@@ -68,6 +69,17 @@ jobs:
           docker run --name saturn-browser \
             --network saturn-g35 --ip 192.0.0.10 --network-alias saturn-attacker \
             ttp-saturn-browser:g35
+      - name: Run external player-path SSRF E2E after G3.5 passes
+        run: |
+          set -euo pipefail
+          docker rm -f saturn-browser
+          expected_flag="$(cat labs/saturn/flags/web.txt)"
+          docker run --name saturn-player \
+            --network saturn-g35 --ip 192.0.0.10 --network-alias saturn-attacker \
+            -e TARGET_URL=http://saturn-target:1337 \
+            -e EXPECTED_FLAG="$expected_flag" \
+            ttp-saturn-attacker:e2e
+
       - name: Collect logs, screenshots and runtime metadata
         if: always()
         run: |
@@ -75,6 +87,7 @@ jobs:
           docker cp saturn-browser:/artifacts/. artifacts/saturn-g35/ 2>/dev/null || true
           docker logs saturn-browser > artifacts/saturn-g35/browser.log 2>&1 || true
           docker logs saturn-target > artifacts/saturn-g35/target.log 2>&1 || true
+          docker logs saturn-player > artifacts/saturn-g35/player.log 2>&1 || true
           docker inspect saturn-target > artifacts/saturn-g35/target-inspect.json 2>/dev/null || true
       - name: Upload G3.5 browser evidence
         if: always()
@@ -87,5 +100,5 @@ jobs:
       - name: Cleanup
         if: always()
         run: |
-          docker rm -f saturn-browser saturn-target 2>/dev/null || true
+          docker rm -f saturn-browser saturn-player saturn-target 2>/dev/null || true
           docker network rm saturn-g35 2>/dev/null || true
