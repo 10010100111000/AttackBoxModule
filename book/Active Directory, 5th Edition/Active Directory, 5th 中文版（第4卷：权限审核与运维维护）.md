@@ -559,7 +559,7 @@ Windows Server 2008 引入了全新的活动目录( Active Directory ,AD)审核�
 1. 在应用于域控制器（Domain Controller，DC）的 GPO 中启用“高级审核策略配置\系统审核策略\DS 访问\审核目录服务更改（Audit Directory Service Changes）”的**成功**审核。
 2. 在目标对象或父容器上配置与所需操作匹配的 SACL。属性修改通常在对象上审核“写入属性”；创建、恢复和移动对象通常需要在目标父容器上审核相应对象类的“创建”。
 3. 如果还需要记录读取或访问尝试（例如 4662），另行启用“审核目录服务访问（Audit Directory Service Access）”，并配置相应 SACL。它与生成 5136–5141 的“审核目录服务更改”子类别用途不同。
-4. 对确实不应在审计事件中记录属性值的敏感属性，可考虑使用 `searchFlags` 的 `fNEVERVALUEAUDIT` 位；这不会关闭对象更改事件本身。
+4. 对确实不应记录属性值的敏感属性，可考虑使用 `searchFlags` 的 `fNEVERVALUEAUDIT` 位。该标志只控制此属性的值审计，不是关闭目录更改审核的全局开关；具体事件是否仍显示属性名称、操作类型等元数据，应在目标 Windows Server 版本上用非敏感测试属性验证。
 
 “审核目录服务更改”只在域控制器上记录事件，且仅当对象或父容器存在匹配的 SACL 时生成。该子类别提供成功事件，不提供失败事件。若要启用旧式“审核目录服务访问”设置，可在应用于 DC 的 GPO 中浏览到*计算机配置\策略\Windows 设置\安全设置\本地策略\审核策略*，按需要启用成功或失败审核；但不要将该旧式类别与现代的“审核目录服务更改”子类别混为一谈。
 
@@ -567,7 +567,7 @@ Windows Server 2008 引入了全新的活动目录( Active Directory ,AD)审核�
 
 为了记录更改审核,需要像本章前面所述那样,在要审核的对象上配置 SACL。确保启用正确的审核条目,如图 16-15所示。
 
-通过修改 Active Directory 架构中 `attributeSchema` 对象上的 `searchFlags` 属性，可以阻止指定属性的值被写入目录更改审核事件。相关标志是 `fNEVERVALUEAUDIT`，数值为 `0x100`（十进制 `256`，按从 1 开始计数时为第九位）。**它不会关闭 5136 事件，也不会取消对该对象的更改审核；它只要求目录服务不记录该属性的值。**要使用 *adfind* 和 *admod* 为 `info` 属性设置此标志，可以运行以下命令：
+通过修改 Active Directory 架构中 `attributeSchema` 对象上的 `searchFlags` 属性，可以阻止指定属性的值被写入目录更改审核事件。相关标志是 `fNEVERVALUEAUDIT`，数值为 `0x100`（十进制 `256`，按从 1 开始计数时为第九位）。**它不是关闭目录更改审核的全局开关；它只要求目录服务不审计该属性的值。**要使用 *adfind* 和 *admod* 为 `info` 属性设置此标志，可以运行以下命令：
 
 
 
@@ -587,7 +587,7 @@ adfind -sc s:info searchFlags -adcsv | admod searchFlags::{{.:CLR:256}} -upto 1
 ```
 
 
-必须是 Schema Admins 的成员才能修改此属性。
+默认情况下，需要使用 Schema Admins 组成员账户修改该架构属性；如果组织通过 ACL 显式委派了等效的架构写入权限，也可以由具备相应权限的账户执行。修改前还必须确认能够联系当前 Schema Master，并在测试林验证 `searchFlags` 变更及其审核效果。
 
 #### 跟踪上次交互式登录信息
 
@@ -617,19 +617,21 @@ Active Directory 支持一组用于记录上次交互式登录信息的属性。
 
 - **`msDS-LastSuccessfulInteractiveLogonTime`**
 
-  这是用户上次成功进行 Ctrl-Alt-Delete 登录的时间。
+  用户上次成功进行交互式登录的时间。协议规范将这类登录称为 Ctrl-Alt-Del logon。
 
 - **`msDS-LastFailedInteractiveLogonTime`**
 
-  这是用户上次失败的 Ctrl-Alt-Delete 登录的时间。
+  用户上次失败的交互式登录时间。
 
 - **`msDS-FailedInteractiveLogonCount`**
 
-  这是自启用该功能以来，用户发生的登录失败次数。
+  自启用此功能以来，用户发生的交互式登录失败总次数。
 
 - **`msDS-FailedInteractiveLogonCountAtLastSuccessfulLogon`**
 
-  这是自用户上次成功进行 Ctrl-Alt-Delete 登录以来，失败的 Ctrl-Alt-Delete 登录次数。
+  截至用户上一次成功交互式登录为止，累计发生的交互式登录失败总次数。注意，它不是“自上次成功登录以来”的失败次数。
+
+这四个属性的定义分别见 [MS-ADA2：msDS-FailedInteractiveLogonCount](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada2/08610403-9716-4b81-b4fc-7d9841843db2) 和 [MS-ADA2：msDS-FailedInteractiveLogonCountAtLastSuccessfulLogon](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada2/afc5fd06-9212-43ac-861e-a73179a20730)。
 
 与 `lastLogonTimeStamp` 属性不同，这些属性没有更新频率保护机制。如果启用此功能，请记住，这些属性每次更新后，都会在下一个复制周期中进行复制。在繁忙的域中，这些属性每天可能会有数千次更新。此外，在域中有多台域控制器的环境中，无法保证向用户显示的值（如图 16-17所示）实际上就是最准确的值，因为这些属性会像目录中的任何其他更改一样进行复制。
 
@@ -1005,7 +1007,7 @@ OID 管理员与 Active Directory 管理员不一定由不同人员担任；在�
 
 假设需要在用户对象中保存员工识别编号（Staff Identification Number）。此时应先检查用户对象是否已有某个尚未使用、且适合保存该编号的属性。如果存在合适的属性，就可以避免修改架构。
 
-例如，莱斯特大学（Leicester University）曾需要为大量学生保存一个特殊编号。在英国，每位大学生都会获得一个由大学与学院招生服务系统（University and Colleges Administration Service，UCAS）分配的唯一字母数字编号，通常称为 UCAS 编号。学生在最初申请大学时就会获得该编号；它独立于学生最终就读的大学，并贯穿其本科阶段。学校可以使用它识别学生，并验证相关学生信息。
+例如，莱斯特大学（Leicester University）曾需要为大量学生保存一个用于识别申请人的编号。英国大学和学院招生服务机构（Universities and Colleges Admissions Service，UCAS）会在申请人开始申请时分配一个 10 位数字的 Personal ID（也称 UCAS ID）。它用于识别 UCAS 申请记录，并非由每所大学分配的内部学籍号，也不应被描述为贯穿学生整个本科阶段的永久学籍标识。若大学需要内部学生编号，应由大学自身的学生信息系统分配并维护。参见 [UCAS：术语说明](https://www.ucas.com/ucas-terms-explained)。
 
 默认架构中没有名为 `UCAS-Number` 的属性，因此当时有两种选择：寻找一个名称和用途合适、但尚未使用的现有属性，或者修改架构创建新属性。
 
