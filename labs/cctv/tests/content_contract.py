@@ -159,7 +159,14 @@ def main() -> None:
     zm_sqli_test = read("labs/cctv/tests/zoneminder-sqli-smoke.py")
     require("ZMSESSID" in zm_sqli_test and "removetag" in zm_sqli_test and "SLEEP(2)" in zm_sqli_test, "live CVE-2024-51482 SQL injection test")
     require('BASE = os.environ.get("CCTV_BASE_URL"' in zm_sqli_test and 'CCTV_BASE_URL="$BASE_URL" python3' in read("labs/cctv/tests/smoke.sh"), "SQLi verification uses the external HTTP player entry")
-    require("0 UNION SELECT 1,2,3,4" in zm_sqli_test and "Event_Data" in zm_sqli_test and FLAGS["web"] in zm_sqli_test, "live boolean SQLi extraction of the Web Flag")
+    require(
+        "0 UNION SELECT 1,2,NOW(),4" in zm_sqli_test
+        and "0 UNION SELECT 1,2,3,4" not in zm_sqli_test
+        and "AssignedDate (column 3) is TIMESTAMP" in zm_sqli_test
+        and "Event_Data" in zm_sqli_test
+        and FLAGS["web"] in zm_sqli_test,
+        "live boolean SQLi uses a type-correct four-column Events_Tags UNION",
+    )
     require(
         "def response_for_tid(tid: str) -> tuple[int, bytes]:" in zm_sqli_test
         and "status, body = response_for_tid(" in zm_sqli_test
