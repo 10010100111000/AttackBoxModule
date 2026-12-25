@@ -30,7 +30,7 @@ AD LDS 与 AD DS 承担不同职责。AD LDS 提供应用目录服务，不承�
 
 - **实例（Instance）**
 
-  实例是 AD LDS 在服务器上一次独立部署所形成的目录服务。一台服务器可以运行多个 AD LDS 实例，每个实例独立管理，并使用各自的 LDAP 和 LDAPS 监听端口。
+  实例是 AD LDS 的独立运行单元，具有自己的服务配置和目录数据库。一台服务器可以运行多个 AD LDS 实例，每个实例独立管理，并使用各自的 LDAP 和 LDAPS 监听端口。
 
 - **配置集（Configuration Set）**
 
@@ -38,7 +38,7 @@ AD LDS 与 AD DS 承担不同职责。AD LDS 提供应用目录服务，不承�
 
 - **副本（Replica）**
 
-  副本是配置集中的一个 AD LDS 实例。配置集成员之间会复制配置命名上下文和架构命名上下文；应用程序分区则按各实例配置的副本范围进行复制。因此，同一配置集中的实例不必承载完全相同的应用程序分区。
+  副本（Replica）可以指承载目录数据的 AD LDS 实例，也可以指某个命名上下文在该实例上的一份复制数据。配置集成员均承载配置和架构命名上下文的副本；应用程序命名上下文的副本则按分区分别配置。
 
 - **分区或命名上下文（Partition / Naming Context）**
 
@@ -50,11 +50,11 @@ AD LDS 与 AD DS 承担不同职责。AD LDS 提供应用目录服务，不承�
 
 - **配置分区（Configuration Partition）**
 
-  用于保存实例或配置集的配置数据。
+  用于保存配置集共享的目录服务配置，例如实例对应的服务器对象、目录服务代理对象及复制拓扑。实例的本地服务配置与共享配置分区中的数据应分别理解。
 
 - **架构分区（Schema Partition）**
 
-  用于保存目录对象的类定义和属性定义。
+  用于保存目录对象的类定义和属性定义。同一配置集中的实例共享架构，因此应用程序分区使用该配置集的架构定义。
 
 - **可绑定对象（Bindable Object）**
 
@@ -62,7 +62,7 @@ AD LDS 与 AD DS 承担不同职责。AD LDS 提供应用目录服务，不承�
 
 - **可绑定代理对象（Bindable Proxy Object）**
 
-  可绑定代理对象的对象类包含 `msDS-BindProxy` 静态辅助类，例如 `userProxy`。此类对象关联一个 Windows 安全主体，并由 Windows 验证相应凭据。AD LDS 仍通过目录中的代理对象和权限配置管理应用目录内的访问。
+  可绑定代理对象的对象类包含 `msDS-BindProxy` 静态辅助类，例如 `userProxy`。此类对象通过 `objectSid` 关联 Windows 安全主体。客户端使用代理对象的 DN 和对应 Windows 账户的密码进行 LDAP 简单绑定时，由 Windows 验证凭据；AD LDS 根据绑定后的身份及目录访问控制配置决定访问权限。代理对象不需要维护一份独立的 Windows 账户密码。
 
 ![AD LDS 实例、配置集和应用程序分区的关系](./image/diagrams/ad-lds-configuration-set-topology.svg)
 
