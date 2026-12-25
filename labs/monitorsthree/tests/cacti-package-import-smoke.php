@@ -30,7 +30,6 @@ function cactiRequest(string $method, string $path, $body = null, array $headers
         CURLOPT_MAXREDIRS => 5,
         CURLOPT_CONNECTTIMEOUT => 5,
         CURLOPT_TIMEOUT => 30,
-        CURLOPT_CUSTOMREQUEST => $method,
         CURLOPT_HTTPHEADER => array_merge(['Host: cacti.monitorsthree.ttp'], $headers),
     ];
     if ($body !== null) {
