@@ -1389,6 +1389,8 @@ SAML 工件（Artifact）是用于引用相应协议消息的短标识，而不�
 
 > **注意**：尽管可以使用 Windows 自带的 Windows 网络负载均衡( Network Load Balancing ,NLB )服务来替代硬件负载均衡器,但我们强烈建议你改用硬件负载均衡器。
 
+> **当前网络端口补充**：不要将旧拓扑中的 80/443 简单理解为都要向互联网客户端开放。当前 AD FS/WAP 常见流量包括：客户端到 WAP 的 HTTPS 使用 TCP 443；WAP 到联合服务器的身份验证流量使用 TCP 443；联合服务器之间以及联合服务器与 WAP 之间的配置同步会使用 TCP 80；负载均衡器健康探测可使用 HTTP 80 的 `/adfs/probe` 端点。若启用用户证书身份验证，WAP 还需接受 TCP 49443；Windows Server 2016 及更高版本也可通过 `certauth.<Federation Service name>` 的备用主机名绑定，将用户证书身份验证放到 TCP 443。端口应按实际部署拓扑限制来源，不应把内部配置同步端口无条件暴露给公网。参见 [Microsoft：保护 AD FS 与 WAP 的最佳实践](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/deployment/best-practices-securing-ad-fs)、[AD FS 证书身份验证备用主机名绑定](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/ad-fs-support-for-alternate-hostname-binding-for-certificate-authentication)。
+
 图 21-4 展示了引入负载均衡器后的标准拓扑。在此示例中,我们有一对经过负载均衡的联合服务器代理( Federation Server Proxy ),这些代理连接到一组各自独立进行负载均衡的联合服务器( Federation Server )。这里我们选择继续使用 Windows 内部数据库( Windows Internal Database ,WID )存储配置。不过,如果你的部署规模较大,或者需要 SAML 工件解析、令牌重放检测这类功能,也可以按需将数据库部署在 SQL Server 集群上。随着需求增长,你可以轻松地在负载均衡器后面添加更多联合服务器和联合服务器代理。
 
 
