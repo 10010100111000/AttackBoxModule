@@ -27,6 +27,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=upstream /tmp/cacti /var/www/html/cacti
 COPY --from=upstream /opt/duplicati /opt/duplicati
+COPY artifacts/docker-compose.yml /opt/docker-compose.yml
+COPY artifacts/containerd-info.txt /opt/containerd/README.txt
+COPY artifacts/cacti-backup-note.txt /opt/backups/cacti/README.txt
 COPY app/ /var/www/html/app/
 COPY config/nginx.conf /etc/nginx/sites-available/monitorsthree
 COPY config/supervisord.conf /etc/supervisor/supervisord.conf
