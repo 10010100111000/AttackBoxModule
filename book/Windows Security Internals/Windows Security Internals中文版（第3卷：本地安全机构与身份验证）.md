@@ -8266,7 +8266,8 @@ Remote Credential Guard 有严格的适用条件：
 
 - 客户端必须使用 Kerberos 连接目标主机；如果无法联系域控制器，RDP 可能尝试回退到 NTLM，但 Remote Credential Guard 不允许这种回退，因此连接会失败，而不是降级为 NTLM。
 - 目标主机必须允许 RDP 访问，并启用“Remote host allows delegation of nonexportable credentials”策略。
-- 该功能只适用于 RDP 直连，不支持通过 Remote Desktop Gateway 或 Remote Desktop Connection Broker 建立的连接；目标服务及其 SPN 必须能够正常使用 Kerberos。
+- Remote Credential Guard 只适用于 RDP 协议，并且只支持直接连接目标计算机；通过 Remote Desktop Gateway 或 Remote Desktop Connection Broker 的连接不受支持。目标主机必须加入 AD DS 域，不能连接到仅加入 Microsoft Entra ID 的远程设备；Microsoft Entra joined 客户端可以在 Kerberos 可用时连接 AD DS 域成员目标主机。
+- Remote Credential Guard 不支持复合身份验证（Compound Authentication）。如果后端资源要求设备声明或复合身份，远程会话中的该项访问会被拒绝。
 
 可以使用以下命令为单次远程桌面连接启用 Remote Credential Guard。若目标服务器承载 Remote Desktop Session Host（RDS Host）角色，Microsoft 还要求连接用户是该远程主机的管理员；普通远程桌面主机则按常规 RDP 用户权限控制：
 
