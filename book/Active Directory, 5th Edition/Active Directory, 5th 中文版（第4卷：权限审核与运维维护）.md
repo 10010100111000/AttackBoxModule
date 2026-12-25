@@ -2499,9 +2499,15 @@ PS C:\> (Get-ADForest).Domains | ForEach-Object {
 还可以检查林中 DC 的操作系统版本：
 
 ~~~powershell
-PS C:\> Get-ADDomainController -Filter * |
-    Select-Object HostName,OperatingSystem,OperatingSystemVersion,Site
+PS C:\> (Get-ADForest).Domains | ForEach-Object {
+    Get-ADDomainController -Filter * -Server $_ |
+        Select-Object HostName,OperatingSystem,OperatingSystemVersion,Site
+}
 ~~~
+
+#### 功能级别在目录中的表示
+
+`msDS-Behavior-Version` 在不同对象上具有不同作用：域命名上下文根对象记录 DFL，配置命名上下文的 `CN=Partitions` 对象记录 FFL，各 DC 的 `nTDSDSA`（NTDS Settings）对象记录该 DC 支持的功能级别。常见数值为 6（2012 R2）、7（2016）、10（2025）；2019 和 2022 DC 仍使用 7。参见 [MS-ADTS：DC Functional Level](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/8f0d9838-d9f2-44b8-b018-b41b62c0580c) 和 [Forest Functional Level](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/564dc969-6db3-49b3-891a-f2f8d0a68a7f)。
 
 #### 提升前的条件
 
@@ -2513,7 +2519,7 @@ PS C:\> Get-ADDomainController -Filter * |
 4. 已确认所有 FSMO 角色持有者，并完成可验证的系统状态备份。
 5. 依赖旧功能级别或旧 DC 行为的应用程序已经完成兼容性测试。
 
-Windows Server 2016 功能级别要求 SYSVOL 使用 DFS Replication（DFSR）。如果环境仍使用旧式 FRS 复制 SYSVOL，必须先完成 SYSVOL 从 FRS 到 DFSR 的迁移，不能直接跳过这一条件。
+对于计划部署 Windows Server 2019 或更新版本 DC 的环境，必须先完成 SYSVOL 从 FRS 到 DFSR 的迁移。应将新 DC 的部署兼容性要求与功能级别本身的提升条件分别检查。提升域功能级别通常使用 Domain Admins 或等效权限，提升林功能级别使用 Enterprise Admins 或等效权限。
 
 #### 提升域和林功能级别
 
@@ -2525,7 +2531,7 @@ Windows Server 2016 功能级别要求 SYSVOL 使用 DFS Replication（DFSR）�
 PS C:\> Set-ADDomainMode -Identity "corp.example" -DomainMode Windows2025Domain
 ~~~
 
-完成所有域的准备后，再提升林功能级别：
+完成所有域的准备后，再提升林功能级别。微软现行指南还明确说明：如果整个林的所有 DC 均运行 Windows Server 2025，直接提升 FFL 至 2025 可以自动提升各域 DFL，无须逐域手动提升：
 
 ~~~powershell
 PS C:\> Set-ADForestMode -Identity "corp.example" -ForestMode Windows2025Forest
@@ -2539,7 +2545,7 @@ PS C:\> Set-ADDomainMode -Identity "corp.example" -DomainMode Windows2016Domain
 PS C:\> Set-ADForestMode -Identity "corp.example" -ForestMode Windows2016Forest
 ~~~
 
-命令执行时会要求确认操作。提升后，应重新查询 DomainMode 和 ForestMode，并检查目录复制状态。
+命令执行时会要求确认操作。提升后，应重新查询 DomainMode 和 ForestMode，并检查目录复制状态。功能级别降低属于有条件的操作；存在 Windows Server 2025 DC 时最低可降至 2016，且不得存在依赖较高功能级别的已启用功能。降低 DFL 不得低于当前 FFL。参见 [Microsoft Learn：Lower domain and forest functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/lower-domain-forest-functional-levels)。
 
 > **重要**：不要把“安装了新版本 Windows Server”与“提升了功能级别”当成同一件事。可以先在较低功能级别的环境中逐步替换 DC；只有当所有 DC 都满足要求、且确认需要启用相应功能时，才提升 DFL 和 FFL。
 
