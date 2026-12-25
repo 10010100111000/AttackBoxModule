@@ -30,7 +30,7 @@ su -s /bin/sh www-data -c 'test ! -r /usr/local/sbin/monitorsthree-duplicati' ||
 pass 'Duplicati database permissions and root-only seed files'
 
 # Flags and the filesystem view used by the Duplicati restore path.
-test "$(stat -c %a /home/marcus/user.txt)" = 440 || fail 'User Flag mode'
+test "$(stat -c %a /home/marcus/user.txt)" = 640 || fail 'User Flag mode'
 test "$(stat -c %a /root/root.txt)" = 400 || fail 'Root Flag mode'
 test "$(stat -c %a /run/monitorsthree-flags/web.txt)" = 400 || fail 'Web Flag source mode'
 test -d /source/root && test ! -L /source/root || fail '/source/root must be a real directory'
