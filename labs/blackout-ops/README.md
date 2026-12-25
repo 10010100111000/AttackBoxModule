@@ -42,7 +42,7 @@ The key distinction is not an SVG MIME-type trick. The Lua validator and Node up
 4. A verified user submits an incident report. The resolver accepts an evidence URL based on its http:// or https:// prefix, stores the report, obtains the randomly generated admin credentials and asks the Puppeteer bot to visit it. The bot waits for the report payload's follow-up navigation to /dashboard, matching the observed bot contract.
 5. The admin route reads the Web Flag from /flag.txt. The Nunjucks template renders the page, then the browser fetches reports and concatenates attacker-controlled report fields into innerHTML.
 6. Three source-backed browser paths are retained:
-   - The HTB author's intended route uploads an SVG through the filename* multipart differential and asks the bot to open that file.
+   - The HTB author's intended route uploads an SVG through the filename* multipart differential and asks the bot to open that file; the player E2E verifies this route can retrieve the exact Web Flag.
    - The LAC source variant uses the malformed quoted-filename parameter to upload an HTML file, then asks the bot to open it.
    - The independent stored-XSS route places markup in report details and asks the bot to open /admin; the handler can use the admin session to upload the Flag through the ordinary upload feature, after which it is retrievable through public /files/.
 
@@ -50,7 +50,8 @@ The key distinction is not an SVG MIME-type trick. The Lua validator and Node up
 
 - tests/content_contract.py: static source/manifest contract.
 - tests/parser_diff_smoke.py: verifies GraphQL introspection, registration response, user(email) and me inviteCode exposure, pre-verification upload denial, ordinary-user denial on `/admin` and `incidentReports`, normal SVG and empty-filename rejection, filename*, duplicate filename, LAC's malformed quoted parameter, public retrieval, the exact LAC jpg/png/gif allow-list (.jpeg is rejected), upload metadata/uploader fields, and guarded `/upload/` plus `/UPLOAD` aliases.
-- tests/html_bot_smoke.py: starts from registration, login and verification; tests the exact LAC malformed-header HTML upload and the HTB filename* SVG upload; verifies both execute in the admin browser and create separate harmless public canary files. Exact Web Flag retrieval is independently covered by tests/admin_bot_smoke.py through the report-details Stored XSS path.
+- tests/html_bot_smoke.py: starts from registration, login and verification; tests the exact LAC malformed-header HTML upload and the HTB filename* SVG upload; verifies both execute in the admin browser, then uses the official SVG path to read the protected /admin Flag, upload its exact value through the same-origin upload endpoint and compare the public file with the release manifest.
+- tests/admin_bot_smoke.py: independently verifies the alternate report-details Stored XSS path retrieves the exact Web Flag through the admin session.
 - tests/egress_policy_smoke.py: starts from registration, login and verification; resolves a dotted Docker peer to a non-loopback address, asks the admin browser to visit it, and fails if that peer receives a request. The preceding HTML test proves loopback access still works.
 - tests/admin_bot_smoke.py: starts from registration, login and verification; submits a report; verifies the admin browser reads the protected h4 Flag, uploads it through the normal same-origin upload route, and makes it retrievable anonymously. The expected value comes from the release manifest.
 - tests/Dockerfile.attacker: runs parser, HTML-bot, egress-policy and exact-Flag player smoke tests against the target.
