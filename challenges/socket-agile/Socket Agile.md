@@ -1,7 +1,6 @@
 ---
 category: Linux Privilege Escalation
 tags:
-  - Web
   - SQLi
   - Path Traversal
   - IDOR

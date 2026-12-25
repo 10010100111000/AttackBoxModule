@@ -4,7 +4,6 @@ tags:
   - Next.js
   - Authentication Bypass
   - Path Traversal
-  - File Read
   - Credential Recovery
   - SSH
   - Sudo

@@ -7,7 +7,6 @@ tags:
   - MySQL FILE
   - Cron
   - Mercurial
-  - SSH
   - Credential Reuse
   - Sudo
 summary: Yummy 是一台以餐厅预订网站为入口的 Linux 主机。请完成从初始访问到系统提权的完整安全评估。
