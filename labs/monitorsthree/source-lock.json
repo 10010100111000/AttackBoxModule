@@ -56,6 +56,24 @@
       "name": "Alternate Duplicati nonce script reference",
       "url": "https://github.com/Martinez03/HTB/blob/28505880055ab53cdba5841a2205234880405ed9/MonitorsThree/passDupl.js",
       "note": "Contains a different salt value; it is not used. The imported Duplicati-server.sqlite is the authoritative source for the actual server-passphrase-salt."
+    },
+    {
+      "name": "Original Cacti exploit-generation helper",
+      "url": "https://github.com/Gianlush/Workspace_Ethical_Hacking/blob/9465e4c55a290db44bdc34a66d6fefe08847a59a/hack_the_box/htb_machines/monitors_three/generate_vuln_xml.php",
+      "note": "Public original helper retained as a research reference; not copied into the player image."
+    },
+    {
+      "name": "Original Cacti vulnerability XML",
+      "url": "https://github.com/Gianlush/Workspace_Ethical_Hacking/blob/9465e4c55a290db44bdc34a66d6fefe08847a59a/hack_the_box/htb_machines/monitors_three/vuln.xml.gz",
+      "note": "Public original exploit-related XML artifact retained as a research reference; not copied into the player image."
+    },
+    {
+      "name": "Original SQL injection helper",
+      "url": "https://github.com/Gianlush/Workspace_Ethical_Hacking/blob/9465e4c55a290db44bdc34a66d6fefe08847a59a/hack_the_box/htb_machines/monitors_three/sqli.py"
+    },
+    {
+      "name": "Original reverse shell helper",
+      "url": "https://github.com/Gianlush/Workspace_Ethical_Hacking/blob/9465e4c55a290db44bdc34a66d6fefe08847a59a/hack_the_box/htb_machines/monitors_three/reverse_shell.py"
     }
   ],
   "research_status": {
