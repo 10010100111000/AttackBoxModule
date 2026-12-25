@@ -90,17 +90,29 @@ malformed_get=session.get(BASE+"/files/"+malformed_name,timeout=10)
 assert malformed_get.status_code==200 and malformed_get.content==marker
 
 # The LAC source excerpt's exact allow-list is jpg, png and gif.
+allowed_files = []
 for extension in ("jpg", "png", "gif"):
     filename = "allowed-" + uuid.uuid4().hex[:8] + "." + extension
     response = upload(f'filename="{filename}"', marker)
     assert response.status_code == 200, (extension, response.status_code, response.text)
     saved = session.get(BASE + "/files/" + filename, timeout=10)
     assert saved.status_code == 200 and saved.content == marker
+    allowed_files.append(filename)
 
 # The independent writeup describes .jpeg as accepted, but the LAC source
 # excerpt's actual allow-list omits it. Keep the implementation source-backed.
 jpeg_name = "not-allowed-" + uuid.uuid4().hex[:8] + ".jpeg"
 jpeg = upload(f'filename="{jpeg_name}"', marker)
 assert jpeg.status_code == 400, (jpeg.status_code, jpeg.text)
+
+upload_rows = gql("query{uploads{filename size uploadDate uploadedBy}}")["uploads"]
+assert any(
+    row["filename"] == allowed_files[-1]
+    and row["size"] == len(marker)
+    and row["uploadDate"]
+    and row["uploadedBy"] == me["id"]
+    for row in upload_rows
+), upload_rows
+assert not any(row["filename"] == jpeg_name for row in upload_rows)
 
 print("BLACKOUT OPS MULTIPART DIFFERENTIAL SMOKE PASS")
