@@ -738,10 +738,10 @@ ADUC 的“安全”选项卡提供常用权限摘要，适合管理较宽泛的
 
 审核方案适用于以下调查场景：
 
-- 有人抱怨用户详细信息在不明原因下被修改。
-- 您注意到容器中意外创建或删除了对象。
-- Active Directory 层次结构已更改，但您并未收到通知。
-- 您怀疑存在安全问题。
+- 调查未经授权或来源不明的用户属性修改。
+- 调查容器中意外创建或删除的对象。
+- 追踪目录层次结构的变更。
+- 调查异常目录访问及其他安全事件。
 
 尽管上述原因都是启用审核的充分理由，但它们也说明了为什么组织可以考虑减少直接修改目录的入口，并通过受控的身份预配系统（Provisioning System）推送变更。例如，可以评估 Microsoft Forefront Identity Manager（FIM，其产品线后来发展为 Microsoft Identity Manager，MIM）、Quest Active Roles Directory Management，或组织自行开发的 Web 管理工具。FIM 是历史产品名称，不应直接作为新部署的产品建议；选择具体平台前，应核对其当前支持生命周期、版本和与目标 AD DS 环境的兼容性。借助受控预配系统，可以集中实现以下功能：
 
@@ -765,7 +765,7 @@ ADUC 的“安全”选项卡提供常用权限摘要，适合管理较宽泛的
 
     目录审核用于发现和调查已经发生的异常操作；预配系统通过业务规则与授权约束预防异常操作，从而减少长期的调查和修复工作。
 
-在所有这些场景中，你都需要在容器( container )或叶对象( leaf object )上设置审核选项( Auditing Options )。这些审核条目( Auditing Entry )不必一直存在，因此你可以将其记录下来，再编入脚本，在出现问题的第一时间运行。审核配置在处理请求的域控制器上生效后，才能记录后续符合条件的操作；临时启用审核不能追溯此前未记录的活动。只有你做好准备，才能做到这一点。
+目录审核通过容器或叶对象上的 SACL 配置。关键安全事件应纳入持续审核基线；针对特定故障的临时审核项可预先定义并通过脚本部署。审核配置在处理请求的 DC 上生效后，才会记录后续符合条件的操作。预配系统的业务日志用于关联申请、审批和执行身份，DC 安全日志则记录目录服务实际处理的操作。
 
 针对预期的调查场景，预先制定审核项规范（Auditing Entry Specification），记录审核主体、目标对象、操作及结果类型。发生异常时，管理员可以依据这些规范迅速部署相应审核规则。
 
@@ -865,13 +865,13 @@ Active Directory 的交互式登录统计信息功能通过用户对象上的四
 
 - **`msDS-FailedInteractiveLogonCountAtLastSuccessfulLogon`**
 
-  这是截至上次成功交互式登录时记录的失败登录累计次数；它保存当时的计数状态，而不是每次读取时重新计算的实时计数。
+  这是截至上次成功交互式登录时记录的失败登录累计次数。它与当前累计失败次数的差值可反映该统计状态下自上次成功登录以来的失败次数。两个计数均为系统维护的单值属性（systemOnly），跨 DC 比较时应考虑复制状态。参见 [MS-ADA2 §2.323](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada2/08610403-9716-4b81-b4fc-7d9841843db2) 和 [§2.324](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-ada2/afc5fd06-9212-43ac-861e-a73179a20730)。
 
 与 `lastLogonTimestamp` 属性不同，这四项交互式登录统计属性没有 `msDS-LogonTimeSyncInterval` 规定的延迟更新机制。如果启用此功能，请记住，这些属性的更新会按照目录复制机制传播，实际到达其他域控制器的时间取决于复制拓扑、调度及复制健康状况。在繁忙的域中，这些属性每天可能会有数千次更新。此外，在域中有多台域控制器的环境中，无法保证向用户显示的值（如图 16-17所示）实际上就是最准确的值，因为这些属性会像目录中的任何其他更改一样进行复制。
 
 > **RODC 环境的限制**：RODC 不作为普通目录更改的出站复制源，但这不意味着由 RODC 处理的身份验证只能产生本地统计更新。早期 Windows Server 的实测资料显示，成功登录相关统计可仅在 RODC 本地更新，而失败登录相关统计也可能在可写 DC 上更新。应结合目标系统版本、实际认证路径及各 DC 的属性值和复制元数据验证，不能将四项属性一概视为仅在 RODC 本地更新。交互式登录统计也不能替代集中收集各 DC 的安全审核日志。另需区分 `lastLogonTimestamp`：其 RODC 转发更新机制由 [MS-SAMS §3.2.4.6](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams/61916f3d-7843-40cb-a2a5-bb5cdd5367b2) 定义，并非上述四项属性的更新规则。早期实现观察参见 [Interactive logon information (2010)](https://jimmytheswede.blogspot.com/2010/12/interactive-logon-information.html)。
 
-本节讨论的上次交互式登录统计信息功能的实现,主要是为了符合通用标准( Common Criteria )([http://www.commoncriteriaportal.org](http://www.commoncriteriaportal.org/))。除非您有业务需求,或者您是在小型(例如单站点)域中启用此功能,否则我们不建议启用它。
+**历史背景与部署评估**：上次交互式登录统计功能与通用标准（Common Criteria）的安全要求有关。部署时应根据合规要求、登录提示需求、目录复制负载和客户端兼容性进行评估。多站点环境应先验证复制延迟及登录行为，再扩大策略应用范围。
 
 ### 16.6 Active Directory 实际委派示例
 
