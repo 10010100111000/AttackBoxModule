@@ -1207,6 +1207,8 @@ AD FS 不会自动将 AD DS 中的所有用户属性都放入令牌，而是根�
 
 这里的声明与第 2 卷 Kerberos PAC 中的 `PAC_CLIENT_CLAIMS_INFO`、`PAC_DEVICE_CLAIMS_INFO` 所表达的授权属性在概念上相关，但传输格式和处理边界不同。AD DS 的动态访问控制使用 KDC 和 Kerberos PAC 向资源服务传递用户、设备授权信息；AD FS 则通过自己的声明管道为信赖方（RP）生成 SAML 或 WS-Federation 等协议令牌。林信任边界上的 Claims Transformation 是 KDC 处理跨林授权数据时的声明转换，不等同于本章 AD FS 的 Acceptance Transform Rules 和 Issuance Transform Rules。两种机制不应作为同一套规则或同一个令牌处理阶段描述。
 
+跨林信任中的 SID Filtering 与 Claims Transformation 也应分别理解：前者依据 SID 类别及信任边界验证传入 PAC 中的 SID，后者依据声明转换策略处理传入声明。声明类型定义具有林范围，外部声明与本林声明名称相同并不意味着两者具有相同的可信语义。两种处理均属于授权数据的信任边界控制，不能代替资源服务器最终的访问检查。参见 [MS-PAC §4.1.2.2](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/55fc19f2-55ba-4251-8a6a-103dd7c66280) 和 [MS-AZOD §2.1.4.3.2](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-azod/4b999a6f-1bbd-4ba2-9d13-588d21ca2f3c)。
+
 #### Claims Pipeline
 
 声明处理管道（Claims Pipeline）描述声明从身份来源进入 AD FS，经过规则处理，最终被写入发往应用程序的令牌的过程。主要分为三个阶段：
