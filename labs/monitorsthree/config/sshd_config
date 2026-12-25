@@ -1,0 +1,16 @@
+Port 22
+AddressFamily any
+ListenAddress 0.0.0.0
+PermitRootLogin prohibit-password
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+UsePAM yes
+AllowUsers marcus root
+AllowTcpForwarding local
+PermitOpen 127.0.0.1:8200
+AllowAgentForwarding no
+X11Forwarding no
+PermitTunnel no
+GatewayPorts no
+Subsystem sftp /usr/lib/openssh/sftp-server
