@@ -111,7 +111,7 @@ def main():
             "Nunjucks admin template and client-side report rendering")
 
     challenge = read("challenges/blackout-ops/Blackout Ops.md")
-    require(FLAG in challenge and "File Upload" in challenge and "XSS" in challenge,
+    require(FLAG in challenge and "  - Web\n" in challenge and "File Upload" in challenge and "XSS" in challenge,
             "Challenge metadata and Flag")
 
     smoke = read("labs/blackout-ops/tests/parser_diff_smoke.py")

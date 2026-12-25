@@ -83,4 +83,18 @@ The target reproduces the original Bot egress policy: external HTTP(S) is direct
 
 ## Current status
 
-The Docker build now checks the Puppeteer cache as the non-root application user and launches/closes a headless browser before accepting the image. The application, source-backed parser differential behavior, random admin initialization and player-side tests are in the branch. The static contract covers the release Flag, exact LAC allow-list, upload metadata, GraphQL fields, evidence URL prefix, normalized upload aliases, Puppeteer launch and proxy environment. Cross-file source consistency has been manually rechecked; these checks do not replace a Docker or browser runtime pass. The current parser, HTML/SVG (including the official SVG Flag payload), egress, Stored-XSS and content-contract Python files have passed local `py_compile`; `bot.js` passed `node --check`, and the local runner passed `sh -n`. These are syntax checks only. The content contract was not executed against a full checked-out repository. A source-level Busboy/Lua simulation and SQLite fresh-init/migration simulation passed. Docker build, clean startup, real HTTP parser tests, egress enforcement and browser Flag E2E remain pending; no runtime pass is claimed.
+**Runtime acceptance passed on 2026-12-25.** GitHub Actions run [#51753377040](https://github.com/10010100111000/AttackBoxModule/actions/runs/51753377040) completed successfully at commit `3900ca75600e3c7dc366251d69eb0c0669a3efbe`.
+
+The run executed the static content contract, built both the target and independent attacker images, started a clean target container, waited for both Node and OpenResty health checks, and ran the complete player acceptance suite.
+
+Verified against the real Docker runtime:
+
+- Multipart differential HTTP cases: ordinary SVG rejection, extended `filename*`, duplicate filename and the LAC malformed quoted-parameter form; public file retrieval and upload metadata.
+- Account flow and authorization: registration, login, invite-code disclosure, verification, pre-verification upload denial, and non-admin denial for protected admin routes and report queries.
+- Administrator browser: LAC HTML upload and HTB-author filename* SVG upload both execute in the browser.
+- Official SVG path: the administrator browser reads the protected page and publishes the exact Web Flag through the normal upload route; the player test compares it with the release manifest.
+- Egress policy: the admin browser can reach the local application but cannot reach a separately verified, TCP-reachable non-loopback Docker peer.
+- Independent stored-XSS path: the admin browser publishes the exact Web Flag and the player retrieves it anonymously.
+- Docker build: the non-root Puppeteer browser launch/close check and OpenResty configuration test both pass.
+
+The local runner completed with `PASS: Blackout Ops parser, admin-browser and exact Web Flag acceptance`. This is a real Docker/browser runtime pass, not a syntax-only or source-simulation claim. SQLite fresh-schema and legacy upload-table migration simulations remain separately documented in `source-lock.json`.

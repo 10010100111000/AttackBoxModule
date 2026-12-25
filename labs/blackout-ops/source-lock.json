@@ -179,20 +179,27 @@
     "run_local_acceptance.sh runs the static contract, builds target and attacker images, waits for health, executes parser, browser, egress and exact-Flag player suites, and cleans up its temporary container and network.",
     "content_contract.py checks all lowercase/uppercase HTTP(S)_PROXY and NO_PROXY variables, explicit Chromium proxy/bypass flags, and the attacker network alias used by the non-loopback egress probe.",
     "content_contract.py checks that all lowercase/uppercase HTTP(S)_PROXY and NO_PROXY variables are set in both the image and non-root Node/Bot process.",
-    "egress_policy_smoke.py resolves attacker.test, verifies it is non-loopback and TCP-reachable, submits a report to that peer, and fails if the admin browser reaches it; the preceding HTML smoke separately proves loopback access remains functional."
+    "egress_policy_smoke.py resolves attacker.test, verifies it is non-loopback and TCP-reachable, submits a report to that peer, and fails if the admin browser reaches it; the preceding HTML smoke separately proves loopback access remains functional.",
+    "content_contract.py requires the explicit Web tag on the Web challenge metadata."
   ],
   "runtime_verification": {
-    "static_contract": "source-level assertions are defined in content_contract.py; 26 current cross-file source assertions were manually checked against the GitHub branch. The contract script was syntax-checked but not executed against a full checked-out repository.",
-    "parser_behavior": "passed source-level simulation of Busboy 0.3.1 parseParams against the upstream Lua filename regex for filename*, duplicate filename and the exact LAC malformed quoted parameter; real HTTP smoke remains pending",
-    "player_parser_smoke": "implemented; runtime pending",
-    "admin_browser_smoke": "implemented; runtime pending",
-    "docker_build": "pending; Dockerfile now checks Puppeteer executable and launches/closes Chromium as blackout-web during build, but the build has not been run",
-    "clean_startup": "pending",
-    "html_bot_smoke": "implemented; exact Web Flag E2E now covers the official filename* SVG path and LAC HTML canary; Docker runtime pending",
-    "schema_migration": "passed local SQLite simulation for both a fresh database and migration from the earlier scaffold upload table, including index recreation",
-    "runtime_topology": "passed static cross-file checks for /flag.txt, Node loopback:3000, OpenResty:1337, admin bot origin, healthcheck, challenge entry port and case-insensitive/trailing-slash upload guard",
-    "local_runner": "implemented; sh -n passed in local container; Docker build and runtime execution pending",
-    "syntax_checks": "passed in the local container for current copies of parser_diff_smoke.py, html_bot_smoke.py (including official SVG Flag payload), egress_policy_smoke.py, admin_bot_smoke.py and content_contract.py via py_compile; bot.js passed node --check; local acceptance runner passed sh -n. Docker build and runtime execution remain pending.",
-    "egress_policy": "explicit Chromium proxy and bypass flags added; network-level smoke implemented; runtime pending"
+    "static_contract": "passed in GitHub Actions Docker acceptance run #51753377040 at commit 3900ca75600e3c7dc366251d69eb0c0669a3efbe",
+    "parser_behavior": "passed real HTTP multipart differential smoke against OpenResty Lua and legacy Busboy 0.3.1; extended filename*, duplicate filename, LAC malformed quoted parameter, normal SVG rejection, allow-list and public retrieval all verified",
+    "player_parser_smoke": "passed in Docker acceptance run #51753377040",
+    "admin_browser_smoke": "passed in Docker acceptance run #51753377040; LAC HTML and HTB-author filename* SVG payloads executed in target-local Puppeteer",
+    "docker_build": "passed; target and independent attacker images built successfully; Puppeteer executable was launched and closed as the non-root application user; openresty -t passed",
+    "clean_startup": "passed; clean target container initialized SQLite, started Node and OpenResty, and reached healthy status",
+    "html_bot_smoke": "passed; LAC HTML canary, filename* SVG canary, and exact Web Flag retrieval through the official SVG path all passed",
+    "schema_migration": "passed local SQLite simulation for a fresh database and migration from the earlier scaffold upload table, including index recreation; fresh database seeding also passed in the real Docker startup",
+    "runtime_topology": "passed in Docker runtime; Node loopback:3000, OpenResty:1337, /flag.txt, admin browser origin and both health checks operated together",
+    "local_runner": "passed: sh labs/blackout-ops/tests/run_local_acceptance.sh completed all target build, attacker build, clean startup, player tests and cleanup",
+    "syntax_checks": "passed Python py_compile, Node --check, shell sh -n, Docker build-time Node checks and openresty -t; superseded by the successful full runtime acceptance",
+    "egress_policy": "passed network-level Docker smoke; loopback admin flow succeeded while a TCP-reachable non-loopback attacker.test peer received no browser request",
+    "last_runtime_acceptance": {
+      "run_id": 51753377040,
+      "commit_sha": "3900ca75600e3c7dc366251d69eb0c0669a3efbe",
+      "url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51753377040",
+      "result": "success"
+    }
   }
 }
