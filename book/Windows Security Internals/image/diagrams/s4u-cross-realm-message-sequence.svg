@@ -46,7 +46,7 @@
 
   <path class="line" d="M1225 445H375"/>
   <text class="msg" x="800" y="434" text-anchor="middle">4. TGS B 返回携带用户 PAC 的 Referral TGT</text>
-  <text class="note" x="800" y="462" text-anchor="middle">TGS B 不掌握 Service 1 的账户密钥，不能签发最终的 Service 1 服务票据</text>
+  <text class="note" x="800" y="462" text-anchor="middle">TGS B 不持有 Service 1 的服务长期密钥，不能签发最终的 Service 1 服务票据</text>
 
   <path class="line" d="M375 500H640"/>
   <text class="msg" x="507" y="489" text-anchor="middle">5. Service 1 沿 Referral 回到 Realm A，再用 PA-FOR-USER 请求 S4U2Self 票据</text>
