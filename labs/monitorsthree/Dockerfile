@@ -64,7 +64,7 @@ RUN set -eu; \
  ln -s /etc/nginx/sites-available/monitorsthree /etc/nginx/sites-enabled/monitorsthree; \
  chmod 0700 /etc/monitorsthree; chmod 0600 /etc/monitorsthree/flags.json; \
  chmod 0755 /usr/local/sbin/monitorsthree-*; \
- chmod 0700 /usr/local/sbin/monitorsthree-duplicati; \
+ chmod 0700 /usr/local/sbin/monitorsthree-duplicati /usr/local/sbin/monitorsthree-duplicati-seed.php; \
  chmod 0600 /opt/monitorsthree/sql/*.sql; \
  mkdir -p /opt/duplicati/config /opt/backups/cacti; \
  chmod 0755 /opt/duplicati/config /opt/backups /opt/backups/cacti; \
