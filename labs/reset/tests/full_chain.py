@@ -91,6 +91,7 @@ try:
         )
 
     child.sendline(
+        "tmux capture-pane -a -p -S -1000 -t sadm_session; "
         "tmux capture-pane -p -S -1000 -t sadm_session; "
         "printf '\\n__RESET_TMUX_CAPTURE_END__\\n'"
     )
