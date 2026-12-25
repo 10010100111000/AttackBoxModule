@@ -82,6 +82,11 @@
       "git_blob_sha": "5d98a14781708896f40e336a3d9aa47336cc322a",
       "bytes": 6685,
       "note": "Original handler, SQL query, success/error messages, redirects and page text reused. Asset references were switched to the Lab's local stylesheet."
+    },
+    {
+      "name": "Independent MonitorsThree technical walkthrough",
+      "url": "https://ilias1988.me/writeups/hackthebox/machines/monitorsthree/",
+      "note": "Cross-checks the Cacti-to-Marcus path and the Duplicati root SSH authorization-key restore technique."
     }
   ],
   "research_status": {
@@ -121,7 +126,7 @@
       "evidence": "Public MonitorsThree shell listing shows root.txt as -rw-r--r--; the original root directory remains private, so Marcus cannot read it in place.",
       "source": "https://github.com/pointedsec/pointedsec.github.io/blob/7e30fefff6fad1b4b2da5a337b5ed4b353a38372/content/writeups/MonitorsThree%20-%20HackTheBox/index.md"
     },
-    "root_restore_workflow": "Create backup destination /source/tmp/root from source /source/root, then restore to /source/tmp/root_output with Restore read/write permissions unchecked. The restored root.txt and .ssh/id_rsa are readable by Marcus; chmod 0600 the retrieved private key before using it to SSH as root."
+    "root_restore_workflow": "Create an attacker-controlled SSH keypair, upload its public key to /source/tmp/authorized_keys as Marcus, configure a Duplicati backup for that file and a local file:// destination, run the backup, then restore the file to /source/root/.ssh/authorized_keys with permission restoration disabled. Use the matching private key for root SSH. The container starts with an empty root authorized_keys file and no baked root private key."
   },
   "runtime": {
     "base": "Ubuntu 22.04",
@@ -149,8 +154,8 @@
       "config_database": "/config/Duplicati-server.sqlite (host path /opt/duplicati/config/Duplicati-server.sqlite)",
       "backup_database": "/config/CTADPNHLTC.sqlite (host path /opt/duplicati/config/CTADPNHLTC.sqlite)",
       "backup_destination": "/source/opt/backups/cacti",
-      "root_backup_source": "/source/root",
-      "root_ssh_restore_target": "/source/root/.ssh/id_rsa (restore to /source/tmp/root_output/.ssh/id_rsa so Marcus can retrieve it)",
+      "root_backup_source": "/source/tmp/authorized_keys (attacker-generated public key uploaded by Marcus)",
+      "root_ssh_restore_target": "/source/root/.ssh/authorized_keys",
       "cron_restore_target": "/source/etc/cron.d",
       "compose_volumes": [
         "/opt/duplicati/config:/config",
@@ -177,16 +182,16 @@
         "dindex": "3 original directory contents, including their list/manifest and nested vol entries, repacked as .dindex.zip",
         "note": "All nine archives are checked with unzip -t during the Docker build. The original scheduled backup may append additional volume sets at runtime."
       },
-      "root_flag_restore_target": "/source/tmp/root_output/root.txt (host-visible as /tmp/root_output/root.txt; restore directory is owned by Marcus)",
-      "root_backup_target_example": "file:///source/tmp/root/",
+      "root_flag_restore_target": "/source/root/root.txt (read after the root SSH session is obtained)",
+      "root_backup_target_example": "file:///source/tmp/root-key-backup/",
       "config_permissions": {
         "directory": "root:marcus 0750",
         "databases": "root:marcus 0640",
         "purpose": "The single-container adaptation keeps the Duplicati database readable by Marcus after the Linux user pivot while preventing the Cacti www-data account from skipping that stage.",
         "wal_shm": "The Duplicati wrapper reapplies root:marcus 0640 to SQLite database, WAL and SHM files while the server runs."
       },
-      "root_ssh_authorized_keys": "/source/root/.ssh/authorized_keys (generated from the matching root SSH public key)",
-      "root_ssh_permissions": "root-owned .ssh directory 0700; id_rsa and authorized_keys 0600; id_rsa.pub 0644. A fresh random root password keeps the account eligible for PAM public-key login, while sshd disables password authentication and permits only public-key root login.",
+      "root_ssh_authorized_keys": "Empty root-owned file at boot; the player supplies a public key through /source/tmp/authorized_keys and restores it here.",
+      "root_ssh_permissions": "root-owned .ssh directory 0700 and empty authorized_keys 0600 at boot. No root private key is baked into the image. Duplicati restores the player's public key; sshd permits root public-key login only.",
       "server_passphrase_rotation": "At container start, entrypoint generates a random 256-bit passphrase and 256-bit salt, stores Base64(SHA256(UTF8(passphrase) || salt_bytes)) and the salt in the original Option rows, then discards the plaintext. This prevents the public upstream export's original server hash from authenticating to a running instance while preserving the intended Marcus-readable database nonce bypass."
     },
     "flags": {
@@ -210,15 +215,16 @@
     "build": "not-run",
     "healthcheck": "not-run",
     "browser_review": "not-run",
-    "player_path": "not-run",
-    "note": "The public upstream export is retained for authentic Duplicati databases and backup volumes, but entrypoint rotates the server-passphrase hash and salt per instance before the service starts. Static shell/PHP checks and an isolated PHP/SQLite rotation test pass; Docker build, live Duplicati auth, backup/restore, Cacti import execution, and post-restore root SSH remain runtime gates.",
-    "duplicati_auth_smoke": "implemented using the per-instance stored salted hash, original nonce response formula, persistent cookie jar, raw URL decoding that preserves Base64 plus signs, latest matching cookie selection, and nonce-response salt comparison; runtime-not-run",
+    "player_path": "Partial runtime harness now covers Duplicati nonce authentication and a real benign backup/restore. Cacti signed-package PHP execution and the final attacker-key restore to root SSH are not yet automated.",
+    "note": "Static checks are updated. The Docker build, live Duplicati authentication, temporary backup/restore API flow, Cacti package-import execution, and final player-controlled root SSH restore remain runtime gates.",
+    "duplicati_auth_smoke": "Existing authentication smoke validates the per-instance nonce exchange and original backup profile. A separate live backup/restore smoke now exercises the API end-to-end using a benign file.",
     "cacti_admin_smoke": "smoke.sh authenticates with recovered Cacti admin credentials, verifies Package Import access, confirms the vulnerable resource/ write branch and fopen write primitive exist in the pinned 1.2.26 source, and checks www-data can write the resource directory; runtime-not-run.",
     "cacti_rce": "static vulnerable code path and write preconditions checked; actual signed package upload and PHP execution not runtime-verified",
-    "root_flag_restore": "original 0644 mode and /source/tmp/root_output restore path configured; restore not runtime-verified",
-    "root_ssh_restore": "entrypoint creates a random root password (not usable over SSH), generates a root SSH keypair with matching authorized_keys, and sshd allows only public-key root login; smoke attempts Marcus and root key logins; Duplicati restore path not runtime-verified.",
+    "root_flag_restore": "Root Flag remains root:root 0644 beneath /root mode 0700. Direct access as Marcus is denied. Root restore via the player's Duplicati-created backup and SSH authorization-key injection remains to be verified in a full player-path test.",
+    "root_ssh_restore": "Image no longer contains a pre-generated root keypair. Smoke verifies empty root authorized_keys at boot, the Marcus SSH key, and direct-read boundaries. A full Duplicati restore of a player-generated public key to root authorized_keys and root SSH login is still pending.",
     "duplicati_access_boundary": "configured: root:marcus 0750 directory and root:marcus 0640 SQLite/WAL/SHM; smoke asserts Marcus can read and www-data cannot",
-    "duplicati_auth_smoke_php": "passed: php -l after adding the rotated database salt comparison",
-    "duplicati_passphrase_rotation": "passed isolated test: generate random passphrase and salt, reproduce the Duplicati SHA-256(password_bytes || salt_bytes) Base64 format with PHP, and update/verify the two Option rows in SQLite. Full image startup remains untested."
+    "duplicati_auth_smoke_php": "The existing authentication PHP script remains unchanged; the new backup/restore PHP smoke needs php -l and live runtime validation.",
+    "duplicati_passphrase_rotation": "passed isolated test: generate random passphrase and salt, reproduce the Duplicati SHA-256(password_bytes || salt_bytes) Base64 format with PHP, and update/verify the two Option rows in SQLite. Full image startup remains untested.",
+    "duplicati_backup_restore": "Added duplicati-backup-restore-smoke.php: authenticates with the per-instance nonce protocol, creates a temporary backup via the API, runs it, restores a benign file to a separate directory, and checks content equality. Runtime pending."
   }
 }
