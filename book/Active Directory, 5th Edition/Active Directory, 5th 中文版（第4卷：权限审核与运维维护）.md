@@ -1552,9 +1552,9 @@ HKLM\SYSTEM\CurrentControlSet\Services\NTDS\Parameters
 
 每台域控制器都会在内存中维护架构缓存。目录服务在创建或修改对象时，需要根据架构检查对象类、属性、语法、必需属性和允许属性等规则。如果每次目录操作都重新读取并解析 Schema Naming Context 中的全部定义，成本会很高，因此 DC 会把架构定义加载到内存中供目录服务快速使用。
 
-架构缓存来源于该 DC 本地数据库中的 Schema Naming Context。缓存包含目录服务解释类和属性定义所需的信息，并提供按 OID、LDAP Display Name 等标识查找架构对象的能力。它不是一个供管理员独立编辑的目录分区，也不是另一个需要单独复制的架构副本；真正参与林范围复制的是 Schema NC 中的架构对象。
+架构缓存来源于该 DC 本地数据库中的 Schema Naming Context。缓存包含目录服务解释类和属性定义所需的信息，并提供按 OID、LDAP Display Name 等标识查找架构对象的能力。Schema NC 中的架构对象参与林范围复制，各 DC 根据本地副本构建内存缓存。
 
-**为什么架构修改后不会立即在每台 DC 上生效？**
+**架构复制与缓存刷新**
 
 架构更新首先由 Schema Master 处理，随后 Schema NC 的更改通过正常目录复制传播到其他 DC。每台 DC 收到更新后，还要更新自己的内存架构缓存。因此，需要区分两个时间点：
 
@@ -1575,7 +1575,7 @@ schemaUpdateNow: 1
 -
 ```
 
-操作成功返回后，该 DC 的内存架构缓存已重新加载；若操作返回错误，应先处理权限或目录服务错误，不能继续假定新定义已可用。
+操作成功返回后，该 DC 的内存架构缓存已重新加载。操作失败时，应根据返回的错误检查权限及目录服务状态。
 
 在 LDIF 中创建类或修改类的 `mayContain`、`mustContain` 等属性时，如果引用的是新属性的 LDAP Display Name，目标 DC 必须能够在架构缓存中解析该名称。如果使用属性的 OID 作为引用，系统可以直接识别其标识，但这不意味着新架构定义已经在该 DC 的缓存中生效。对实际创建对象或写入属性的操作，仍应确认目标 DC 已完成 Schema NC 复制和缓存刷新。
 
@@ -1585,9 +1585,9 @@ schemaUpdateNow: 1
 
 Schema Master 是林范围的 FSMO 角色。一个林中只有一个 Schema Master，负责处理 Schema Naming Context 的架构更新。其他 DC 不能各自独立提交架构更改；当架构更新请求到达非角色持有者时，客户端应定位当前 Schema Master 并向其提交请求；若收到 LDAP Referral（引荐），则按引荐处理。不能将所有非角色持有者上的写入失败都视为引荐。引荐不是原 DC 代替客户端完成写入，也不是通过目录复制转发写入请求。
 
-部署新林时，第一台域控制器最初持有 Schema Master 角色。之后可以将角色正常转移到林中的另一台适用 DC。转移角色不会移动或复制架构数据本身；架构对象仍然通过 Schema NC 的目录复制传播。FSMO 角色只决定哪台 DC 有权处理新的架构更新。
+部署新林时，第一台域控制器最初持有 Schema Master 角色。之后可以将角色正常转移到林中的另一台适用 DC。角色转移改变架构更新请求的处理者；架构对象仍通过 Schema NC 的正常目录复制传播。
 
-**如何查找当前 Schema Master**
+**定位当前 Schema Master**
 
 可以使用以下 PowerShell 命令查看当前林的 Schema Master：
 
@@ -1750,7 +1750,7 @@ C:\> ldifde -i -s <SchemaMasterFQDN> -f schema-extension.ldf -c "cn=schema,cn=co
 | `possSuperiors` | 引用允许作为该类对象父容器的结构类或 88 类；被引用类的 `objectClassCategory` 必须为 `1`（Structural）或 `0`（88-class）。 |
 | `systemPossSuperiors` | 由系统维护的允许父类列表；被引用类必须符合结构类或 88 类的要求。 |
 
-这里有一个特别容易混淆的地方：`mayContain`、`mustContain` 描述的是**属性**，而 `auxiliaryClass`、`possSuperiors` 描述的是**类**。前者决定对象实例可以或必须具有哪些属性；后者决定类之间如何组合，以及哪些类的对象可以作为当前对象的父容器。
+`mayContain` 和 `mustContain` 引用属性定义，分别描述对象实例的可选属性和必需属性。`auxiliaryClass` 和 `possSuperiors` 引用类定义，分别描述辅助类关联和允许的父容器类型。
 
 参考：[Microsoft Learn：Attribute-Schema Class](https://learn.microsoft.com/en-us/windows/win32/adschema/c-attributeschema)、[Microsoft Learn：Class-Schema Class](https://learn.microsoft.com/en-us/windows/win32/adschema/c-classschema)、[MS-ADTS：Schema Objects](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/)。
 
@@ -1795,13 +1795,13 @@ Active Directory 不提供普通意义上的架构对象删除操作。类和属
 
 **重新启用失效对象**
 
-满足架构验证规则时，可以将 `isDefunct` 改回 `FALSE`，重新启用该定义。重新启用时，目录服务会重新检查架构对象定义及其依赖关系。重新启用只恢复定义的可用状态，不会自动恢复已经迁移或删除的数据，也不会修复应用程序配置。
+满足架构验证规则时，可以将 `isDefunct` 改回 `FALSE`，重新启用该定义。重新启用时，目录服务会重新检查架构对象定义及其依赖关系。重新启用恢复架构定义的可用状态；已迁移或删除的数据及应用程序配置需要另行恢复。
 
 架构对象失效或重新启用后，变更需要通过 Schema NC 复制传播，各 DC 还要更新自己的架构缓存。若要在某台 DC 上立即使用变更，应先确认该 DC 已收到 Schema NC 更新，再按前文介绍的方法刷新该 DC 的架构缓存。
 
 **架构标识的后续处理**
 
-失效对象仍保留在 Schema NC 中，且不会自动被删除或重命名。对于 Windows Server 2003 及更高林功能级别，协议的架构唯一性检查允许在满足相关约束时，将失效定义原有的 OID、`lDAPDisplayName` 或 `schemaIDGUID` 用于替代定义；这不表示标识会被自动释放，也不表示可以复用仍在使用中的标识。 MS-ADTS §3.1.1.2.3 对此类唯一性检查规定了例外：在 Windows Server 2003 及更高林功能级别下，除活动架构对象外，设置 FLAG_ATTR_IS_RDN 的属性以及被任一架构类 rDNAttID 引用的属性仍属于检查集合。msDS-IntId 和非零 linkID 则具有独立的全 Schema NC 唯一性约束，不随林功能级别改变。OID、LDAP Display Name 和 schemaIDGUID 分别承担不同的标识职责；某一标识满足复用条件，不代表其他标识也必然满足唯一性检查。尤其是 schemaIDGUID 还可能被对象特定 ACE 引用，替换定义时应评估既有安全描述符的授权语义。新建独立类和属性仍应优先分配新的组织 OID 和名称；若为修复错误定义而重用失效标识，必须检查旧对象依赖、唯一性规则和重新启用旧定义时可能产生的冲突。
+失效对象仍保留在 Schema NC 中，且不会自动被删除或重命名。对于 Windows Server 2003 及更高林功能级别，协议的架构唯一性检查允许在满足相关约束时，将失效定义原有的 OID、`lDAPDisplayName` 或 `schemaIDGUID` 用于替代定义；这不表示标识会被自动释放，也不表示可以复用仍在使用中的标识。MS-ADTS §3.1.1.2.3 对此类唯一性检查规定了例外：在 Windows Server 2003 及更高林功能级别下，除活动架构对象外，设置 FLAG_ATTR_IS_RDN 的属性以及被任一架构类 rDNAttID 引用的属性仍属于检查集合。msDS-IntId 和非零 linkID 则具有独立的全 Schema NC 唯一性约束，不随林功能级别改变。OID、LDAP Display Name 和 schemaIDGUID 分别承担不同的标识职责；某一标识满足复用条件，不代表其他标识也必然满足唯一性检查。尤其是 schemaIDGUID 还可能被对象特定 ACE 引用，替换定义时应评估既有安全描述符的授权语义。新建独立类和属性仍应优先分配新的组织 OID 和名称；若为修复错误定义而重用失效标识，必须检查旧对象依赖、唯一性规则和重新启用旧定义时可能产生的冲突。
 
 在 AD Schema MMC 中，可以通过“视图”→“失效对象”显示已失效的类和属性，查看历史架构扩展及其迁移情况。
 
@@ -1811,7 +1811,7 @@ Active Directory 不提供普通意义上的架构对象删除操作。类和属
 
 架构冲突通常发生在不同供应商或内部团队为类、属性分配了重复的标识符，或创建了重复的 LDAP Display Name。最严重的情况之一，是第三方扩展错误地使用了不属于自己的 OID 命名空间。导入时，目录服务会检查当前架构中的唯一性；但某些冲突只有在以后安装 Microsoft 架构更新或运行 `adprep` 时才会暴露。
 
-**为什么 OID 冲突会影响后续升级？**
+**OID 冲突对架构升级的影响**
 
 架构对象使用 OID 作为稳定标识。Microsoft 发布新版本 Windows Server 时，`adprep` 会向现有林导入该版本需要的架构定义。如果林中已有第三方对象占用了 Microsoft 后续版本要使用的 OID，升级过程就无法把新的定义作为独立架构对象加入林中。结果可能是架构准备失败，域控制器升级或新版本域控制器部署也就无法按计划继续。
 
