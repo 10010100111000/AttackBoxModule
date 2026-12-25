@@ -1140,14 +1140,14 @@ AD FS 不会自动将 AD DS 中的所有用户属性都放入令牌，而是根�
 声明处理管道（Claims Pipeline）描述声明从身份来源进入 AD FS，经过规则处理，最终被写入发往应用程序的令牌的过程。主要分为三个阶段：
 
 1. **Acceptance Transform Rules（接受转换规则）**：配置在 Claims Provider Trust 上，用于处理上游 IdP 传入的声明，包括接受、筛选和转换声明。
-2. **Issuance Authorization Rules（签发授权规则）**：配置在 Relying Party Trust 上，用于判断当前用户是否可以获得该应用的令牌。规则处理结果包括 Permit 和 Deny。
+2. **Issuance Authorization Rules（签发授权规则）**：配置在 Relying Party Trust 上，用于判断当前用户是否可以获得该应用的令牌。规则处理结果包括 Permit 和 Deny。至少存在一个 Permit 且不存在 Deny 时才通过该规则集的授权判断；没有 Permit 或存在 Deny 时拒绝。Windows Server 2016 及后续版本还支持通过访问控制策略配置签发授权。
 3. **Issuance Transform Rules（签发转换规则）**：同样配置在 Relying Party Trust 上，用于确定发给应用的令牌包含哪些声明，以及这些声明的类型和值。
 
 ![AD FS 声明处理管道](./image/diagrams/adfs-claims-pipeline.svg)
 
 *补充示意图：接受上游声明、判断是否允许签发令牌、转换最终输出声明，是三个不同阶段。接受转换阶段的输出会分别作为签发授权规则和签发转换规则的输入；授权阶段负责决定是否允许签发，并不是把声明集重新转换后再传给下一阶段。*
 
-如果用户直接在 AD FS 所属组织中完成身份验证，初始声明由本地身份验证过程生成，通常没有外部 Claims Provider Trust 的接受转换阶段；如果用户通过上游 Claims Provider Trust 登录，AD FS 收到的初始声明则来自上游 IdP 签发的令牌，并先经过该信任关系的接受转换规则。两种情况下，签发授权规则和签发转换规则仍按 RP Trust 的配置执行。
+本地 AD DS 身份验证产生的初始声明由默认 Active Directory 声明提供方信任处理；外部身份验证产生的初始声明则来自上游 IdP 的令牌，由对应的外部声明提供方信任处理。两种身份来源均有接受转换规则。参见 [AD FS 复合身份验证与 AD DS 声明](https://learn.microsoft.com/windows-server/identity/ad-fs/operations/ad-fs-compound-authentication-and-ad-ds-claims)。两种情况下，签发授权规则和签发转换规则仍按 RP Trust 的配置执行。
 
 #### Claim Rule 的组成
 
@@ -1168,11 +1168,11 @@ c:[Type == "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/upn"]
 
 Claim Rule Language 还提供 `add` 语句。`add` 只把新声明加入当前规则集的输入声明集，供同一规则集中的后续规则使用；它不会把该声明放入输出声明集，因此不会仅凭 `add` 将辅助声明发布到最终令牌。相反，`issue` 同时写入输入和输出声明集。需要构造中间角色、标记或临时条件时，通常使用 `add`；需要向后续阶段或 RP 发布声明时，使用 `issue`。同一规则集内的规则按顺序执行，后续规则可以读取此前通过 `add` 或 `issue` 加入输入集的声明。参见 [Microsoft：The Role of the Claims Engine](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/the-role-of-the-claims-engine) 和 [The Role of the Claim Rule Language](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/the-role-of-the-claim-rule-language)。
 
-AD FS 提供多种规则模板，例如传递或筛选输入声明、发送 LDAP 属性、发送组成员身份、转换输入声明，以及基于输入声明允许或拒绝用户访问。规则集中的规则按管理界面显示的顺序从上到下执行，每条规则在该轮处理过程中执行一次；后续规则可以使用前面规则添加到输入声明集中的结果。因此，规则顺序会影响最终结果。应优先使用规则模板表达常见业务逻辑；只有模板无法满足要求时，才编写自定义 Claim Rule Language。
+AD FS 提供多种规则模板，例如传递或筛选输入声明、发送 LDAP 属性、发送组成员身份、转换输入声明，以及基于输入声明允许或拒绝用户访问。规则集中的规则按管理界面显示的顺序从上到下执行，每条规则在该轮处理过程中执行一次，但其签发语句可以针对多组匹配声明分别执行；后续规则可以使用前面规则添加到输入声明集中的结果。因此，规则顺序会影响最终结果。每个规则集开始时，输出声明集为空；输入声明不会自动成为输出声明。转换产生新声明也不会删除原输入声明，已经加入输出集的声明不会因后续规则不匹配而撤回。应优先使用规则模板表达常见业务逻辑；只有模板无法满足要求时，才编写自定义 Claim Rule Language。
 
 #### 授权规则与声明转换的区别
 
-授权规则决定用户是否可以获得某个 RP 的令牌；发行转换规则决定令牌中包含哪些声明。这两个问题不能混为一谈。
+授权规则决定用户是否可以获得某个 RP 的令牌；签发转换规则决定令牌中包含哪些声明。这两个问题不能混为一谈。
 
 例如，允许某个用户获得应用令牌，并不意味着可以将该用户的所有 AD DS 属性都放入令牌。反过来，即使规则能够生成某个 Role Claim，也不代表该用户一定通过了 RP 的访问授权判断。
 
@@ -1186,11 +1186,11 @@ AD FS 可以从配置的属性存储中读取额外数据，并将其映射为�
 
 - AD FS 服务账户具有什么读取权限；
 - 哪些属性可以进入最终令牌；
-- 外部存储不可用时是否允许签发令牌；
+- 外部存储不可用或查询无结果时的处理方式：区分查询失败与属性缺失，检查规则执行错误及必要声明是否存在，不能将查询异常视为授权成功；
 - 查询是否可能泄露密码、密钥或其他敏感数据；
 - 外部存储的响应时间是否会影响登录流程。
 
-参考：[Microsoft Learn：Configure Claim Rules](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/configure-claim-rules)、[The Role of the Claims Pipeline](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/the-role-of-the-claims-pipeline)、[The Role of Claim Rules](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/the-role-of-claim-rules)。
+参考：[Microsoft Learn：Configure Claim Rules](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/configure_claim_rules)、[The Role of the Claims Pipeline](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/the-role-of-the-claims-pipeline)、[The Role of Claim Rules](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/the-role-of-claim-rules)。
 
 ### 21.6 自定义登录页面与属性存储
 
