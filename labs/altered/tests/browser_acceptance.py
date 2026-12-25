@@ -70,12 +70,14 @@ with sync_playwright() as playwright:
         return {
             width: rect.width,
             top: rect.top,
+            height: rect.height,
             radius: style.borderTopLeftRadius,
             background: style.backgroundColor
         };
     }""")
     ok(534 <= geometry["width"] <= 538, "Login panel matches the 536px reference width")
-    ok(58 <= geometry["top"] <= 66, "Login panel begins immediately below the page heading")
+    ok(61 <= geometry["top"] <= 63, "Login panel begins immediately below the page heading")
+    ok(422 <= geometry["height"] <= 426, "Login panel height matches the original desktop screenshot")
     ok(geometry["radius"] == "14px", "Login panel uses the rounded original panel shape")
     ok(geometry["background"] == "rgb(38, 38, 38)", "Login panel uses the original dark surface")
     ok(page.locator("input[name='name']").get_attribute("placeholder") == "name", "Login username placeholder matches reference")
@@ -101,6 +103,13 @@ with sync_playwright() as playwright:
     page.get_by_role("link", name="Forgot Password?").click()
     page.wait_for_url("**/reset")
     ok(page.locator(".reset-panel h1").inner_text() == "FORGOT PASSWORD", "Reset page uses the original heading")
+    reset_geometry = page.locator(".reset-panel").evaluate("""node => {
+        const rect = node.getBoundingClientRect();
+        return {width: rect.width, top: rect.top, height: rect.height};
+    }""")
+    ok(534 <= reset_geometry["width"] <= 538, "Reset panel matches the 536px reference width")
+    ok(62 <= reset_geometry["top"] <= 64, "Reset panel begins at the original vertical position")
+    ok(310 <= reset_geometry["height"] <= 314, "Reset panel height matches the original screenshot")
     ok(page.locator("input[name='name']").get_attribute("placeholder") == "username", "Reset form uses the original username placeholder")
     ok(page.get_by_role("button", name="Submit").is_visible(), "Reset form exposes the original Submit action")
     desktop_layout(page, "Reset lookup page")

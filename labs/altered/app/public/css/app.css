@@ -55,10 +55,12 @@ body {
 
 .login-panel {
     min-height: 424px;
+    margin-top: 1px;
+    padding: 51px 48px 40px;
 }
 
 .login-panel h1 {
-    margin-bottom: 44px;
+    margin-bottom: 53px;
 }
 
 .subtitle {
@@ -69,7 +71,7 @@ body {
 }
 
 .login-panel .subtitle {
-    margin-bottom: 20px;
+    margin-bottom: 16px;
 }
 
 .auth-page input {
@@ -145,10 +147,12 @@ a {
 
 .reset-panel {
     min-height: 312px;
+    margin-top: 2px;
+    padding: 48px 48px 44px;
 }
 
 .reset-panel h1 {
-    margin-bottom: 36px;
+    margin-bottom: 56px;
 }
 
 .reset-panel .subtitle {

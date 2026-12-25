@@ -31,6 +31,6 @@ assert ".auth-page .page-title" in css and ".dashboard-page .page-title" in css
 assert ".profile-alert" in css and "background: #9c27b0;" in css
 assert "UHC Player List" in dashboard
 assert re.search(r"'visible_player_ids'\s*=>\s*\[1,\s*2,\s*3,\s*4,\s*5,\s*6,\s*7,\s*8\]", config)
-assert "there isn't much footage for others to study." in seeder
+assert "there isn" + chr(92) + "'t much footage for others to study." in seeder
 
 print("[PASS] Altered desktop reference UI contract: auth/reset, one-field password change, eight-row dashboard and AJAX profile styling")

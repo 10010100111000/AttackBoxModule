@@ -32,9 +32,6 @@ jobs:
       - name: Desktop reference UI contract
         run: python3 labs/altered/tests/ui-contract.py
 
-      - name: Desktop reference UI contract
-        run: python3 labs/altered/tests/ui-contract.py
-
       - name: Build Docker image
         run: docker build --platform linux/amd64 -t altered-web:ci labs/altered
 
