@@ -121,6 +121,7 @@ RUN set -eux; \
     grep -qx 'egid=1001' /tmp/mango-jjs-sgid.out; \
     grep -qx 'rgid=2000' /tmp/mango-jjs-sgid.out; \
     userdel jjsprobe; \
+    groupdel jjsprobe; \
     chown -R root:root /var/www/live /var/www/staging; \
     find /var/www -type d -exec chmod 0755 {} +; \
     find /var/www -type f -exec chmod 0644 {} +; \
