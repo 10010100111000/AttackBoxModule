@@ -166,7 +166,8 @@
     "The original admin password is generated randomly during first database initialization. No static admin credential is included in the image.",
     "The TTP build replaces the original @blackouts.htb email suffix with @blackout.ttp and uses a TTP release Flag at /flag.txt.",
     "Ilias1988's source review states that the admin bot waits for a subsequent navigation after opening the report URL. The stored-XSS payload deliberately navigates the admin page to /dashboard after uploading its proof; bot.js preserves this synchronization instead of using an arbitrary sleep.",
-    "The allow-list is described differently by community writeups: LAC's published Nginx source explicitly uses jpg, png and gif; Hope/Damfadh summarize jpg, jpeg and png. The reconstruction follows the verbatim LAC code and tests .jpeg as rejected."
+    "The allow-list is described differently by community writeups: LAC's published Nginx source explicitly uses jpg, png and gif; Hope/Damfadh summarize jpg, jpeg and png. The reconstruction follows the verbatim LAC code and tests .jpeg as rejected.",
+    "The report resolver follows the source-described evidenceUrl prefix check (http:// or https://) rather than imposing additional URL policy. The browser bot still parses the target as a URL before navigation."
   ],
   "test_coverage": [
     "content_contract.py checks source and release manifest consistency.",
