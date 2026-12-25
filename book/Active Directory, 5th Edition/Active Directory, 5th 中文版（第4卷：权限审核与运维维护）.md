@@ -2324,7 +2324,7 @@ PS C:\> repadmin /replsummary
 
 ### 18.7. 可重启的目录服务
 
-Windows Server 允许管理员单独停止和启动 Active Directory 域服务（Active Directory Domain Services，AD DS），而不必为了每项目录维护任务都重新启动整台服务器。这种能力称为可重启的目录服务（Restartable AD DS）。
+Windows Server 允许管理员单独停止和启动 Active Directory 域服务（Active Directory Domain Services，AD DS），而不必为了每项目录维护任务都重新启动整台服务器。这种能力称为可重启的目录服务（Restartable AD DS），自 Windows Server 2008 起提供。AD DS 由服务控制管理器（SCM）管理，服务名称为 `NTDS`，其目录服务组件运行在 LSASS 进程中。停止 NTDS 服务是停止目录服务功能，而不是终止 LSASS 进程或关闭 Windows 的整个本地安全子系统。
 
 当 AD DS 服务停止时，这台服务器暂时不能作为正常的域控制器处理目录请求。依赖 AD DS 的服务也可能受到影响，例如 Kerberos、Netlogon，以及使用 AD 集成区域的 DNS 服务。因此，在生产环境停止 AD DS 前，应确认其他 DC 能够承担身份验证和目录查询负载。
 
@@ -2336,7 +2336,7 @@ C:\> net stop ntds
 C:\> net start ntds
 ~~~
 
-停止服务时，系统可能提示同时停止依赖服务。执行前应检查这些依赖项，并在维护结束后确认它们已按预期恢复。
+停止服务时，系统可能提示同时停止依赖服务。执行前应检查这些依赖项，并在维护结束后确认它们已按预期恢复。可通过 `sc.exe enumdepend NTDS` 查看依赖 NTDS 的服务；启动 NTDS 后，应分别检查相关服务的运行状态以及 DC 的服务通告、目录复制和 DNS 注册情况。
 
 **停止 AD DS 与进入 DSRM 不是同一件事：**
 
@@ -2345,9 +2345,9 @@ C:\> net start ntds
 | Windows 是否正常运行 | 是 | 以目录服务还原模式启动 |
 | AD DS 是否运行 | 否 | 否 |
 | 主要用途 | 需要短时间停止目录服务的维护任务 | 系统状态还原、离线数据库维护和目录修复 |
-| 身份验证上下文 | 仍受正常 Windows 登录与其他 DC 可用性影响 | 使用本地 SAM 中的 DSRM 管理员账户 |
+| 身份验证上下文 | 可通过其他可用 DC 验证域账户；DSRM 账户的登录条件取决于相应配置 | 使用本地 SAM 中的 DSRM 管理员账户 |
 
-可重启的目录服务减少了部分维护任务所需的停机范围，但它不能替代 DSRM，也不能代替受支持的系统状态备份和恢复流程。
+可重启的目录服务允许在数据库离线时执行受支持的维护操作，例如脱机碎片整理。对于要求进入 DSRM 的系统状态还原流程，仍应按照对应恢复指南启动到 DSRM。停止服务不会创建备份，也不会自动恢复目录数据。
 
 ### 18.8. DIT 维护
 
