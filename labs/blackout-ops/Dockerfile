@@ -57,7 +57,11 @@ RUN set -eux; \
     chown -R root:blackout-web /opt/puppeteer-cache; \
     chmod -R g+rX /opt/puppeteer-cache; \
     node --check /opt/blackout/app.js; \
+    node --check /opt/blackout/db.js; \
+    node --check /opt/blackout/seed.js; \
     node --check /opt/blackout/bot.js; \
+    node --check /opt/blackout/healthcheck.js; \
+    node --check /opt/blackout/graphql/schema.js; \
     node --check /opt/blackout/graphql/resolvers.js; \
     node --check /opt/blackout/routes/pages.js; \
     openresty -t
