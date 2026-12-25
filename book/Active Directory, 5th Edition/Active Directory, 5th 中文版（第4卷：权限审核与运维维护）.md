@@ -1459,7 +1459,7 @@ OID 管理员与 AD 架构管理员可以由同一人或团队担任。关键不
 **数据放在哪里，会决定它的复制范围。**
 
 - 域命名上下文中的对象和属性值通常复制到该域的可写域控制器。RODC 的复制还受到只读域控制器筛选属性集（Filtered Attribute Set，FAS）及密码复制策略等限制，不能假定其保存所有属性值。
-- 如果某个属性被加入全局编录的部分属性集（Partial Attribute Set，PAS），该属性值还会复制到林中的全局编录服务器，供跨域搜索使用。
+- 对于可复制的属性，加入全局编录的部分属性集（Partial Attribute Set，PAS）后，其值通常还会复制到林中的全局编录服务器，供跨域搜索使用。PAS 成员资格由 isMemberOfPartialAttributeSet 或 systemFlags 中的 FLAG_ATTR_REQ_PARTIAL_SET_MEMBER 决定；若属性设置了 FLAG_ATTR_NOT_REPLICATED，即使属于 PAS，其值也不会复制到其他 GC。参见 [MS-ADTS §3.1.1.2.3](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/cf133d47-b358-4add-81d3-15ea1cff9cd9)。
 - 应用程序分区只复制到加入该分区复制范围的 DC。
 - AD LDS 实例和 SQL Server 等独立数据存储可以避免把与目录身份无关的数据放入 AD DS 林。
 
