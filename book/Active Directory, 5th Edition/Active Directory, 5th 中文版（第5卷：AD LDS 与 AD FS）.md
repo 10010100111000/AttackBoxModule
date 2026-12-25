@@ -305,6 +305,8 @@ AD LDS 自身的可绑定对象可使用 LDAP 简单绑定以及原书所述版�
 
 代理绑定与 AD LDS 自身账户的简单绑定采用独立的保密要求。根据 MS-ADTS，`RequireSecureProxyBind` 未显式设置时默认为 1，即代理简单绑定必须使用满足要求的保密连接。实际部署应保持这一安全要求，不应为解决证书或客户端兼容性问题而直接关闭保护。参见 [MS-ADTS：LDAP 可配置设置](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/41cbdb2c-eab1-45b0-8236-ae777b1c5406)。
 
+> **Windows Server 2025 安全补充**：Windows Server 2025 对 AD DS 和 AD LDS 中涉及机密属性（Confidential Attributes）的 LDAP 操作增加了连接保护要求。对这类属性执行 LDAP Add、Search 或 Modify 时，连接必须经过加密保护；因此，应用程序应使用 LDAPS，或使用具备完整性与机密性保护的 SASL 安全层。不能把普通的未加密 LDAP 连接当作访问机密属性的兼容性方案。参见 [Microsoft：Windows Server 2025 的 AD DS 与 AD LDS 改进](https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2025)。
+
 ![AD LDS：三种身份来源](./image/diagrams/ad-lds-bind-identities.svg)
 
 *补充示意图：区分自身目录账户、Windows 安全主体和 Bind Proxy。凭据验证与目录对象授权属于不同阶段；实际绑定机制依配置而定。*
