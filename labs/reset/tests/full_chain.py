@@ -151,8 +151,10 @@ try:
         child.expect(prompt, timeout=12)
         return child.before
 
-    # 0xdf attaches to sadm_session before running sudo nano. Keep Nano in
-    # that same tmux PTY so its Execute Command shell inherits the real TTY.
+    # The published flow inspects sadm_session, recovers the password, then
+    # runs sudo nano from the interactive rlogin shell. For stable automated
+    # terminal capture, this E2E controls the same sudo Nano operation through
+    # the persistent tmux pane. This is a test-harness adaptation only.
     tmux_send("sudo /usr/bin/nano /etc/firewall.sh")
     nano_open = False
     for _ in range(30):

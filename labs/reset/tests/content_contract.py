@@ -14,6 +14,9 @@ setup = (LAB / "scripts/build-setup.sh").read_text(encoding="utf-8")
 entrypoint = (LAB / "scripts/entrypoint.sh").read_text(encoding="utf-8")
 dockerfile = (LAB / "Dockerfile").read_text(encoding="utf-8")
 chain = (LAB / "tests/full_chain.py").read_text(encoding="utf-8")
+REPO = LAB.parents[1]
+machine_challenge = (REPO / "challenges/reset/Reset.md").read_text(encoding="utf-8")
+web_challenge = (REPO / "challenges/reset-web/Admin Login.md").read_text(encoding="utf-8")
 
 assert len(reset.encode("utf-8")) == 1154, "published reset_password.php source length changed"
 assert "new SQLite3('private_34eee5d2/db.sqlite')" in reset
@@ -77,6 +80,13 @@ assert "Components: main restricted universe multiverse" in dockerfile
 assert "main universe" in dockerfile
 assert "reset.trytopwn.test" in (LAB / "config/000-default.conf").read_text(encoding="utf-8")
 assert "rsh-redone-client" in (LAB / "tests/attacker.Dockerfile").read_text(encoding="utf-8")
+
+# Keep the challenge entries aligned with the single Reset lab.
+assert "lab: reset" in machine_challenge and "lab: reset" in web_challenge
+assert "Credential Disclosure" in web_challenge
+assert "Authentication Bypass" not in web_challenge
+assert "<靶机 IP> reset.trytopwn.test" in web_challenge
+assert "Log Poisoning" in machine_challenge and "R-Services" in machine_challenge
 
 # Keep the E2E privilege-escalation test aligned with the documented Nano path.
 assert "shell_ready" not in chain, "do not infer shell success from tmux pane process names"
