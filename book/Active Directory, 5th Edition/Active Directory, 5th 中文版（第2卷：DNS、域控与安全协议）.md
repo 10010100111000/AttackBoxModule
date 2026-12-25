@@ -2419,7 +2419,7 @@ Microsoft 对 CVE-2024-26248 和 CVE-2024-29056 的部署阶段已经结束：
 
 因此，在当前受支持的 Windows 环境中，不应再把 `PacSignatureValidationLevel` 或 `CrossDomainFilteringLevel` 当作可长期切换的兼容性开关，也不应照搬早期部署文章中回退到旧验证行为的做法。`AuditKerberosTicketLogonEvents` 是 Netlogon 事件详细程度的日志控制项，不是 PAC 验证强制模式开关：1 记录关键事件，2 记录所有 Netlogon 事件，0 关闭这些 Netlogon 事件记录。
 
-Windows 的 PAC Validation 覆盖范围由服务类型和安全上下文决定。具有 TCB 特权的服务（包括以 SYSTEM 上下文运行的 SMB 文件共享和 LDAP 服务）以及由 Task Scheduler 运行的服务，按 Microsoft 文档列出的路径跳过该验证；其他适用的入站 Kerberos 身份验证路径执行 PAC Validation。因此，Network Ticket Logon 事件缺失不能证明没有使用 Kerberos，也不能证明 PAC 已通过验证。
+Windows 的 PAC Validation 覆盖范围由服务类型和安全上下文决定。Microsoft 文档列出的跳过情形包括具有 `SeTcbPrivilege` 的服务以及由 Task Scheduler 启动的服务。判断时应结合实际服务进程令牌和启动路径，而不是仅依据账户名称或服务协议。其他适用的入站 Kerberos 身份验证路径执行 PAC Validation。服务端安全上下文与本地访问令牌的建立机制参见《Windows Security Internals》第 3 卷第 14 章。因此，Network Ticket Logon 事件缺失不能证明没有使用 Kerberos，也不能证明 PAC 已通过验证。
 
 ![Kerberos PAC 与 Ticket 安全更新、事件编号和记录位置](./image/diagrams/kerberos-pac-hardening-events.svg)
 
