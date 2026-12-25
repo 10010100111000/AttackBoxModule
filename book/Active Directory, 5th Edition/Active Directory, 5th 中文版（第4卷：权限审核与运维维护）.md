@@ -31,9 +31,9 @@ DACL（Discretionary Access Control List）描述对目录对象及其相关操�
 AD 支持对象特定 ACE（Object-specific ACE），因此可以将权限或审核条件限定到特定属性、属性集、子对象类型或者特定目录操作。本节先介绍 DACL 中常见的权限 ACE，后文再讨论审核机制。
 
 
-#### 权限访问控制项（ACE）
+#### 访问控制项（ACE）
 
-每个权限访问控制项（Access Control Entry，ACE）由以下几个部分组成：
+每个访问控制项（Access Control Entry，ACE）由以下几个部分组成：
 
 - **受托主体（Trustee）**
 
@@ -527,7 +527,7 @@ ADUC 和 ADAC 提供了“防止对象被意外删除”（Protect object from a
 
 1. 尽可能将对象权限分配给包含用户的安全组( Security Groups )，而非单个用户。
 2. 设计组权限时，应尽量减少重复。
-3. 尽可能全局管理权限。
+3. 根据授权粒度选择权限编辑方式。
 4. 允许继承：不要阻止树中某些部分继承权限。
 5. 记录您对树所做的每一次异常更改，尤其是当您阻止了某些部分继承权限或为特定用户应用了特殊权限时。
 
@@ -724,7 +724,7 @@ ADUC 的“安全”选项卡提供常用权限摘要，适合管理较宽泛的
 
 审核事件记录在处理相应访问或原始写入请求的域控制器上，而不是在目录分区的每个副本上重复生成。域命名上下文中的对象可以由承载该域可写副本的不同 DC 接收修改请求；事件因此可能分布在这些 DC 的 Security 日志中。配置命名上下文中的许多更改也可能由不同可写 DC 处理；架构命名上下文的架构修改则必须由 Schema Master 接受。目录更新随后会复制到其他 DC，但副本接收更新不会为同一项原始修改再次生成相同的目录服务更改事件。
 
-因此，审核范围越大，事件量和日志收集要求越高。若要获得完整的域或林级视图，应集中收集所有可能处理相关操作的 DC 的 Security 日志，而不能假设每台承载该 NC 副本的 DC 都会记录同一项更改。Microsoft 的 Audit Directory Service Changes 子类别仅在配置了匹配 SACL 的域控制器上生成事件；复制过程本身则由独立的 Directory Service Replication 审核子类别记录。参见 [Microsoft：Audit Directory Service Changes](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-directory-service-changes) 和 [Advanced Audit Policy Configuration](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/advanced-audit-policy-configuration)。
+因此，审核范围越大，事件量和日志收集要求越高。若要获得完整的域或林级视图，应集中收集所有可能处理相关操作的 DC 的 Security 日志，而不能假设每台承载该 NC 副本的 DC 都会记录同一项更改。Microsoft 的 Audit Directory Service Changes 子类别需要在处理操作的域控制器上启用相应审核策略，并在相关目录对象或父容器上配置匹配的 SACL，才能生成相应事件；复制过程本身则由独立的 Directory Service Replication 审核子类别记录。参见 [Microsoft：Audit Directory Service Changes](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-directory-service-changes) 和 [Advanced Audit Policy Configuration](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/advanced-audit-policy-configuration)。
 
 以下是一些设计审核方案可能派上用场的示例：
 
