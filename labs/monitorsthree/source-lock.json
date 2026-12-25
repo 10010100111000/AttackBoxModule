@@ -56,7 +56,7 @@
       "Mono XSP4",
       "Duplicati 2.0.8.1"
     ],
-    "source_layout": "/source/root, /source/home/marcus, /source/opt, and /source/etc/cron.d are real directories. The target's conventional /root, /home/marcus, /opt, and /etc/cron.d paths point into that tree so Duplicati can browse and restore the same filesystem paths as the original host bind mount.",
+    "source_layout": "/source/root, /source/home/marcus, /source/opt, /source/etc/cron.d, /source/var, and /source/tmp are real directories. The target's conventional /root, /home/marcus, /opt, /etc/cron.d, /var, and /tmp paths point into that tree so Duplicati can browse and restore the same filesystem paths as the original host bind mount.",
     "duplicati": {
       "config_database": "/opt/duplicati/config/Duplicati-server.sqlite",
       "server_passphrase": "Wb6e855L3sN9LTaCuwPXuautswTIQbekmMAr7BrK2Ho=",
@@ -65,7 +65,14 @@
       "root_backup_source": "/source/root",
       "root_ssh_restore_target": "/source/root/.ssh/authorized_keys",
       "cron_restore_target": "/source/etc/cron.d",
-      "note": "Duplicati runs as root inside the isolated target container. Marcus can read the server database, but cannot read the root-only seed script."
+      "note": "Duplicati runs as root inside the isolated target container. Marcus can read the server database, but cannot read the root-only seed script.",
+      "backup_profile": {
+        "name": "Cacti Backup",
+        "source": "/source/var/www/html/cacti",
+        "destination": "/source/opt/backups/cacti",
+        "created_via": "Duplicati 2.0.8.1 REST API during first-boot initialization",
+        "initial_run": "Creates the original-style dlist/dblock/dindex archive set when the backup completes."
+      }
     },
     "flags": {
       "web": "monitorsthree_db.changelog.internal_reference",
