@@ -1298,11 +1298,13 @@ SAML Response 和其他安全令牌可能包含个人信息，也可能是可重
 
 ### 21.8 本章小结
 
-AD FS 通过联合身份验证，让用户使用已有身份访问其他组织或应用程序。IdP 负责验证用户并签发令牌，RP 负责验证令牌并根据其中的声明处理访问请求。Claims Provider Trust 和 Relying Party Trust 分别描述上游身份来源和下游应用目标。
+AD FS 通过联合身份验证，让用户使用已有身份访问其他组织或应用程序。IdP 负责身份验证并签发令牌；在联合代理场景中，AD FS 也可以接受上游 IdP 的令牌，验证并转换声明，再向下游 RP 签发自己的令牌。RP 验证令牌的签发者、签名、受众及有效期等条件，并依据应用自身的授权策略处理资源访问。Claims Provider Trust 和 Relying Party Trust 分别描述上游身份来源和下游应用目标。
 
 本章介绍了联合身份验证的基本流程、SAML 和 WS-Federation 等协议、AD FS 的部署组件、WID 与 SQL Server 配置数据库、Web Application Proxy、信任关系，以及声明处理管道和规则语言。
 
-理解这些概念后，可以进一步认识 AD FS 如何连接不同身份系统，以及应用程序如何依赖令牌中的声明完成用户识别和访问控制。对于新的云应用，Microsoft 建议评估 Microsoft Entra ID；现有 AD FS 环境则应根据应用协议、信任关系和声明规则规划后续维护或迁移。
+AD FS 的信任关系定义令牌交换边界，接受转换规则控制输入声明，签发授权决定是否允许签发，签发转换规则确定输出声明。TLS、令牌签名和令牌加密分别承担传输保护、来源与完整性验证以及内容保密的职责。
+
+AD LDS 提供独立于 AD DS 域的 LDAP 目录服务；AD FS 提供联合身份服务。AD DS 的域信任、Kerberos PAC 和资源访问检查与 AD FS 的联合信任、协议令牌和应用授权属于不同机制。理解这些边界，有助于在部署和故障排查时准确识别负责处理请求的组件。对于新的云应用，Microsoft 建议评估 Microsoft Entra ID；现有 AD FS 环境则应根据应用协议、信任关系和声明规则规划后续维护或迁移。
 
 参考：[Microsoft Learn：AD FS Overview](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/ad-fs-overview)、[AD FS application migration to Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/migrate-ad-fs-application-howto)。
 
