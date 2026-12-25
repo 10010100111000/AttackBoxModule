@@ -23,4 +23,4 @@ curl -kfsS -H 'Host: mango.ttp' "$https_target/analytics.php" | grep -q '284.8'
 
 curl -kfsS -H 'Host: staging-order.mango.ttp' "$https_target/" | grep -q 'Search Results: 0 results found'
 
-echo "Mango HTTP/HTTPS, Composer disclosure, and Flexmonster analytics smoke passed"
+echo "Mango HTTP/HTTPS, Composer disclosure, and local analytics smoke passed"
