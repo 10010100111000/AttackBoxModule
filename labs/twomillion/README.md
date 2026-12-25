@@ -43,7 +43,16 @@ Keep the vulnerable services on an isolated lab network; do not expose them to t
 
 ## Verification status
 
-The implementation branch contains the target runtime, reconstructed application, captured public pages, source lock, release manifest and application acceptance harness. Docker build, full player-path E2E, SSH/User and Root acceptance have not yet been run; the Lab remains in progress.
+The isolated Docker build passed on 2026-12-25. The target also passed runtime health checks, landing-page and API-route checks, invite generation/verification, registration, email login, the AdminController authorization type-confusion path, stale-session behavior, normal VPN configuration generation, SSH credential reuse and exact User Flag retrieval.
+
+GitHub Actions run: https://github.com/10010100111000/AttackBoxModule/actions/runs/51735782788
+
+Still pending:
+- Runtime verification of the VPN command-injection output channel.
+- Runtime execution of the container-local CVE-2023-4911 PoC and retrieval of the exact Root Flag.
+- Final full-chain acceptance and GHCR publication.
+
+The Lab remains in progress. The successful build and partial runtime checks do not mark the machine complete.
 
 
 ## Target build validation
