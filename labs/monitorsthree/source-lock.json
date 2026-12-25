@@ -87,6 +87,14 @@
       "name": "Independent MonitorsThree technical walkthrough",
       "url": "https://ilias1988.me/writeups/hackthebox/machines/monitorsthree/",
       "note": "Cross-checks the Cacti-to-Marcus path and the Duplicati root SSH authorization-key restore technique."
+    },
+    {
+      "name": "Mono XSP upstream compatibility fix",
+      "url": "https://github.com/mono/xsp",
+      "ref": "main",
+      "commit": "3330ff0790eaa48b0b54174edc0736b9b6006841",
+      "version": "4.8",
+      "note": "Builds XSP from the upstream source containing the removal of obsolete Mono.Security TLS APIs. Ubuntu Jammy mono-xsp4 4.2-2.3 triggers TypeLoadException for Mono.Security.Protocol.Tls.PrivateKeySelectionCallback under the packaged Mono runtime."
     }
   ],
   "research_status": {
@@ -198,6 +206,13 @@
       "web": "monitorsthree_db.changelog.internal_reference",
       "user": "/home/marcus/user.txt (root:marcus, 0640)",
       "root": "/root/root.txt (root:root, 0644; /root remains 0700)"
+    },
+    "mono_xsp4": {
+      "version": "4.8",
+      "upstream_commit": "3330ff0790eaa48b0b54174edc0736b9b6006841",
+      "reason": "Replace Ubuntu Jammy mono-xsp4 4.2-2.3, which crashes at startup with Mono.Security.Protocol.Tls.PrivateKeySelectionCallback TypeLoadException.",
+      "build": "Built in the upstream Docker stage with mono-devel and autotools, installed into a staging root, then copied into the runtime image without build dependencies.",
+      "validation": "Pending Docker build and MonoDoc 127.0.0.1:8084 health check."
     }
   },
   "validation": {
@@ -216,7 +231,7 @@
     "healthcheck": "not-run",
     "browser_review": "not-run",
     "player_path": "Automated harness covers Duplicati nonce authentication, a benign backup/restore round trip, and the player-controlled public-key restore to root authorized_keys followed by root SSH and exact Root Flag comparison. Cacti signed-package import execution remains unautomated; runtime pending.",
-    "note": "Docker build passes. Extended startup/health validation and the complete Duplicati backup/restore/root SSH smoke are pending in CI. Cacti package import currently has source-level and permission precondition checks, but no live signed-package import test.",
+    "note": "The first runtime health run exposed the known Ubuntu Jammy XSP 4.2 / Mono.Security API incompatibility. Dockerfile now builds upstream XSP 4.8 at a pinned commit and overlays its xsp4 runtime assemblies. Rebuild and health validation pending. Duplicati root SSH restore test is implemented but has not yet run in CI. Cacti signed-package import remains unautomated.",
     "duplicati_auth_smoke": "Existing authentication smoke validates the per-instance nonce exchange and original backup profile. A separate live backup/restore smoke now exercises the API end-to-end using a benign file.",
     "cacti_admin_smoke": "smoke.sh authenticates with recovered Cacti admin credentials, verifies Package Import access, confirms the vulnerable resource/ write branch and fopen write primitive exist in the pinned 1.2.26 source, and checks www-data can write the resource directory; runtime-not-run.",
     "cacti_rce": "static vulnerable code path and write preconditions checked; actual signed package upload and PHP execution not runtime-verified",
@@ -225,6 +240,7 @@
     "duplicati_access_boundary": "configured: root:marcus 0750 directory and root:marcus 0640 SQLite/WAL/SHM; smoke asserts Marcus can read and www-data cannot",
     "duplicati_auth_smoke_php": "The existing authentication PHP script remains unchanged; the new backup/restore PHP smoke needs php -l and live runtime validation.",
     "duplicati_passphrase_rotation": "passed isolated test: generate random passphrase and salt, reproduce the Duplicati SHA-256(password_bytes || salt_bytes) Base64 format with PHP, and update/verify the two Option rows in SQLite. Full image startup remains untested.",
-    "duplicati_backup_restore": "tests/duplicati-backup-restore-smoke.php performs an authenticated API backup and restore round trip, then repeats with a Marcus-owned attacker public key, restores it to root authorized_keys, and verifies root SSH plus the exact Root Flag. Runtime pending."
+    "duplicati_backup_restore": "tests/duplicati-backup-restore-smoke.php performs an authenticated API backup and restore round trip, then repeats with a Marcus-owned attacker public key, restores it to root authorized_keys, and verifies root SSH plus the exact Root Flag. Runtime pending.",
+    "mono_xsp4": "Ubuntu Jammy mono-xsp4 4.2-2.3 failed with TypeLoadException for Mono.Security.Protocol.Tls.PrivateKeySelectionCallback. The runtime now builds XSP 4.8 from mono/xsp commit 3330ff0790eaa48b0b54174edc0736b9b6006841; build and port 8084 validation pending."
   }
 }
