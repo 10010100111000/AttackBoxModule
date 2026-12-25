@@ -353,7 +353,7 @@ try {
 
     $sshCommand = 'ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null' .
         ' -o PasswordAuthentication=no -o IdentitiesOnly=yes -i ' . escapeshellarg($rootPrivateKey) .
-        ' root@127.0.0.1 ' . escapeshellarg('id -un && cat /root/root.txt') . ' 2>&1';
+        ' root@127.0.0.1 ' . escapeshellarg('id -un && cat /root/root.txt') . ' 2>/dev/null';
     exec($sshCommand, $rootSshOutput, $rootSshStatus);
     $flags = json_decode((string) file_get_contents('/etc/monitorsthree/flags.json'), true);
     $expectedRootFlag = (string) ($flags['flags']['root'] ?? '');
