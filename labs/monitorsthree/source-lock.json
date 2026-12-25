@@ -28,6 +28,11 @@
       "url": "https://github.com/duplicati/duplicati",
       "ref": "v2.0.8.1-2.0.8.1_beta_2024-05-07",
       "archive_sha256": "516d83a78123f876a85e012d8adfccb31e77cdaf9bf85d527ce30b5541094675"
+    },
+    {
+      "name": "Public Duplicati 2.0.8.1 nonce-login exploit fragment",
+      "url": "https://github.com/Er2oneousbit/obsidian/blob/main/CTF%20Notes/HTB/Boxes/MonitorsThree/exploits/duplicati_login.py",
+      "note": "Confirms the root redirect sets xsrf-token, the client URL-decodes it for X-XSRF-Token, and login.cgi uses the server-passphrase hash with a nonce."
     }
   ],
   "research_status": {
