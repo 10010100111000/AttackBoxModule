@@ -92,8 +92,17 @@ try:
 
     # Nano uses the alternate screen. Suspend it so the primary shell's
     # tmux history, including the original sudo command, becomes capturable.
-    child.sendline("tmux send-keys -t sadm_session C-t C-z")
+    child.sendline(
+        "tmux send-keys -t sadm_session C-t; sleep 0.2; "
+        "tmux send-keys -t sadm_session C-z; sleep 0.2; "
+        "tmux display-message -p -t sadm_session '#{pane_current_command}'"
+    )
     child.expect(prompt, timeout=12)
+    pane_command = child.before
+    require(
+        re.search(r"\\b(bash|sh)\\b", pane_command) is not None,
+        f"nano did not suspend to the shell; pane command output={pane_command[-500:]!r}"
+    )
     child.sendline(
         "tmux capture-pane -p -S -1000 -t sadm_session; "
         "printf '\\n__RESET_TMUX_CAPTURE_END__\\n'"
