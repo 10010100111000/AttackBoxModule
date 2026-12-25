@@ -116,7 +116,7 @@ def main():
 
     smoke = read("labs/blackout-ops/tests/parser_diff_smoke.py")
     require("user(email" in smoke and "query{me" in smoke and "filename*=" in smoke and
-            "duplicate-" in smoke and "filename=" in smoke and '("/upload/", "/UPLOAD")' in smoke and "query{uploads" in smoke and
+            "duplicate-" in smoke and "filename=" in smoke and 'filename=""' in smoke and '("/upload/", "/UPLOAD")' in smoke and "query{uploads" in smoke and
             "uploadDate" in smoke and '("jpg", "png", "gif")' in smoke and '".jpeg"' in smoke,
             "GraphQL, multipart differential, upload metadata and exact LAC allow-list smoke")
 
