@@ -92,11 +92,21 @@ try:
     child.sendline("tmux capture-pane -p -S -1000 -t sadm_session")
     child.expect(prompt)
     pane = child.before
+    pane_text = re.sub(r"\s+", " ", pane.replace("\\x00", " "))
     match = re.search(
         r"echo\s+['\"]?([A-Za-z0-9]+)['\"]?\s+\|\s+sudo\s+-S\s+nano\s+/etc/firewall\.sh",
-        pane
+        pane_text
     )
-    require(match is not None, "tmux scrollback did not expose the sudo nano password")
+    if match is None:
+        diagnostic_lines = [
+            re.sub(r"(echo\\s+)[A-Za-z0-9]+", r"\\1[REDACTED]", line)
+            for line in pane.splitlines()
+            if any(marker in line for marker in ("echo", "sudo", "nano", "sadm_session"))
+        ]
+        raise AssertionError(
+            "tmux scrollback did not expose the sudo nano password; "
+            f"pane markers: {diagnostic_lines[-20:]!r}"
+        )
     sadm_password = match.group(1)
 
     child.sendline("sudo -S /usr/bin/nano /etc/firewall.sh")
