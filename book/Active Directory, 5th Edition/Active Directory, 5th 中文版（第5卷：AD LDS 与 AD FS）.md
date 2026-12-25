@@ -230,7 +230,7 @@ AD LDS 组或用户的作用域仅限于其所在的分区;例如,在分区 1 �
 
 考虑到 AD 与 AD LDS 之间的功能差异,少了这几个 FSMO 角色通常并不令人意外。不过,RID 主机角色的缺失可能会让部分管理员感到困惑,因为 AD LDS 仍然使用安全标识符( Security Identifier ,SID ),而 SID 必须唯一才有价值。Active Directory 域中的 RID 主机可确保所创建的每个安全主体( Security Principal )都具有唯一的 SID 值,以便在域内唯一标识该主体。Active Directory 中对此采用众所周知的方式处理:沿用 NT4 所用的基本机制,即 RID 在分发时按顺序递增。AD LDS 改变了这一流程,因此不再需要 RID 主机。
 
-AD LDS 不使用 AD DS 的 RID 主机分配机制，而是在创建应用程序分区根对象和目录安全主体时生成分区范围的 SID 前缀及对象 SID。应用程序分区根对象的 SID 包含一个随机生成的 IdentifierAuthority 和一个随机生成的 SubAuthority。该分区中的 AD LDS 安全主体沿用根对象 SID 的 IdentifierAuthority 与第一个 SubAuthority，并将一个随机 GUID 拆分为四个 DWORD，作为其余四个 SubAuthority。这样，每个对象 SID 都具有五个 SubAuthority 值；随机 GUID 与对象自身的 `objectGUID` 是两个独立生成的值。由于 SID 的分配不依赖集中递增的 RID 池，因此 AD LDS 不需要 RID 主机。
+AD LDS 不使用 AD DS 的 RID 主机分配机制，而是在创建非架构命名上下文（NC）根对象和目录安全主体时生成分区范围的 SID 前缀及对象 SID。AD LDS 的 NC 根对象（架构 NC 根除外）会获得一个包含随机生成 IdentifierAuthority 和随机 SubAuthority 的 SID。该 NC 中的 AD LDS 安全主体沿用 NC 根对象 SID 的 IdentifierAuthority 与第一个 SubAuthority，并将一个随机 GUID 拆分为四个 DWORD，作为其余四个 SubAuthority。这样，每个安全主体 SID 都具有五个 SubAuthority 值；随机 GUID 与对象自身的 `objectGUID` 是两个独立生成的值。由于 SID 的分配不依赖集中递增的 RID 池，因此 AD LDS 不需要 RID 主机。
 
 
 
