@@ -181,7 +181,7 @@
     "content_contract.py checks that all lowercase/uppercase HTTP(S)_PROXY and NO_PROXY variables are set in both the image and non-root Node/Bot process."
   ],
   "runtime_verification": {
-    "static_contract": "passed 22 cross-file source assertions against the current branch contents; standalone content_contract.py execution still requires a checked-out worktree",
+    "static_contract": "passed 22 core cross-file source assertions plus 7 additional egress/browser build-policy checks against the current branch contents; standalone content_contract.py execution still requires a checked-out worktree",
     "parser_behavior": "passed source-level simulation of Busboy 0.3.1 parseParams against the upstream Lua filename regex for filename*, duplicate filename and the exact LAC malformed quoted parameter; real HTTP smoke remains pending",
     "player_parser_smoke": "implemented; runtime pending",
     "admin_browser_smoke": "implemented; runtime pending",
