@@ -312,15 +312,16 @@ LDAP Ping 请求筛选器可以包含域 DNS 名称、客户端 NetBIOS 名称�
 | `Opcode` | 响应类型，例如正常定位响应、暂停响应或用户未知响应。 |
 | `Flags` | `DS_FLAG` 能力与角色位，例如 LDAP、KDC、GC、PDC 仿真器、可写 DC，以及 `DS_CLOSEST_FLAG` 所表示的“DC 与客户端位于同一站点”提示；如果请求的 NC 是应用程序 NC，还会设置 `DS_NDNC_FLAG`。具体站点名称由独立字段提供。 |
 
-**协议边界：**上表描述的是 CLDAP LDAP Ping 的 `NETLOGON_SAM_LOGON_RESPONSE_EX`。Mailslot Ping 也可能使用同名的扩展响应结构，但 `DomainGuid`、`DnsDomainName` 和 `NetbiosDomainName` 按域级语义填充；LDAP Ping 则按请求中的 NC 填充这些字段。分析抓包时，必须先确认响应来自哪一种 Ping，不能仅凭结构名称推断字段含义。参见 [MS-ADTS：NETLOGON_SAM_LOGON_RESPONSE_EX](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/8401a33f-34a8-40ca-bf03-c3484b66265f)。
 | `DomainGuid` | 请求所指定命名上下文（NC）的 GUID；普通域 DC 定位通常对应域 NC，不是 DC 计算机账户 GUID。 |
 | `DnsDomainName` / `DnsForestName` | 分别表示响应对应的 NC DNS 名称和林 DNS 名称；普通域定位时，`DnsDomainName` 通常就是域 DNS 名称。 |
 | `DnsHostName` | 候选 DC 公布的 DNS 主机名。 |
 | `NetbiosDomainName` / `NetbiosComputerName` | NC 的 NetBIOS 名称，以及 DC 的 NetBIOS 计算机名称。 |
 | `DcSiteName` | DC 所属站点。 |
 | `ClientSiteName` | DC 根据客户端来源 IP 地址和 AD 子网映射计算出的客户端站点。 |
-| `NextClosestSiteName` | 客户端请求 `NETLOGON_NT_VERSION_WITH_CLOSEST_SITE`，且 DC 功能级别达到 Windows Server 2008 或更高版本时，响应可以返回按站点链接成本计算的下一个最近站点。 |
+| `NextClosestSiteName` | 客户端设置 `NETLOGON_NT_VERSION_WITH_CLOSEST_SITE`，并且响应 DC 的 DC Functional Level 不低于 `DS_BEHAVIOR_WIN2008` 时，响应包含按站点链接成本计算的下一个最近站点名称。该条件针对响应 DC 的协议功能级别，不能直接用域功能级别（DFL）代替。 |
 | `DcSockAddrSize` / `DcSockAddr` | 仅当客户端在请求中设置 `NETLOGON_NT_VERSION_5EX_WITH_IP` 时出现；字段包含 DC 的 IPv4 地址及地址长度。 |
+
+**协议边界：**上表描述的是 CLDAP LDAP Ping 的 `NETLOGON_SAM_LOGON_RESPONSE_EX`。Mailslot Ping 也可能使用同名的扩展响应结构，但 `DomainGuid`、`DnsDomainName` 和 `NetbiosDomainName` 按域级语义填充；LDAP Ping 则按请求中的 NC 填充这些字段。分析抓包时，必须先确认响应来自哪一种 Ping，不能仅凭结构名称推断字段含义。参见 [MS-ADTS：NETLOGON_SAM_LOGON_RESPONSE_EX](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/8401a33f-34a8-40ca-bf03-c3484b66265f)。
 
 `Flags` 反映服务器公布的能力与角色；`DcSiteName` 和 `ClientSiteName` 则分别表示服务器站点与客户端站点，不能把站点信息误认为能力标志的一部分。服务器通常根据 LDAP Ping 的网络来源地址计算客户端站点；若无法从套接字地址判断，协议还允许在特定请求条件下使用客户端 FQDN 或 NetBIOS 名称辅助确定位置。
 
