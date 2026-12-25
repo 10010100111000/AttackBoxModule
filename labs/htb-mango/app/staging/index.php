@@ -4,7 +4,7 @@ session_start();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
-        $client = new MongoDB\\Client("mongodb://localhost:27017");
+        $client = new MongoDB\Client("mongodb://localhost:27017");
         $collection = $client->mango->users;
 
         // Recovered from the original host's public index.php excerpt.
