@@ -160,7 +160,7 @@
         ],
         "schedule": "Original Duplicati daily schedule retained; it may create additional volume sets after service startup."
       },
-      "note": "The original Duplicati 2.0.8.1 server database is used directly. The container's /config symlink points to /opt/duplicati/config to preserve the original compose bind-mount path. The server binds to loopback and the runtime allowed-hostnames override is '*' for local/SSH-forwarded UI access.",
+      "note": "The original Duplicati 2.0.8.1 server database is used directly. The container's /config symlink points to /opt/duplicati/config to preserve the original compose bind-mount path. The server binds to loopback and the runtime allowed-hostnames override is '*' for local/SSH-forwarded UI access. The root backup can use /source/root/root.txt and file:///source/tmp/root/, then restore to /source/tmp so Marcus can read the restored 0644 copy.",
       "original_volume_sets": {
         "dlist": "3 original directory contents repacked as .dlist.zip",
         "dblock": "3 original directory contents, including the hash-named block files and manifest, repacked as .dblock.zip",
@@ -177,19 +177,23 @@
   },
   "validation": {
     "static_checks": {
-      "shell_syntax": "pending after Root Flag permissions and restore-path tests",
-      "php_syntax": "passed: recovered forgot_password.php, db.php, login.php, and Duplicati auth smoke PHP linted",
+      "shell_syntax": "passed: latest entrypoint, healthcheck, Duplicati wrapper, bootstrap, smoke script, and Dockerfile final RUN block checked with sh -n",
+      "php_syntax": "passed: recovered forgot_password.php, admin/db.php, login.php, and Duplicati auth smoke PHP linted",
       "md5_admin_password": "verified against portal admin hash",
       "cacti_admin_password": "bcrypt verification passed",
       "cacti_marcus_password": "bcrypt verification passed",
-      "smoke_script_syntax": "pending after Root Flag restore-path tests",
+      "smoke_script_syntax": "passed: latest portal login, Boolean SQLi, Cacti login/package-import access, Duplicati database, Flag permissions, restore paths, and SSH key assertions checked with sh -n",
       "duplicati_auth_smoke_php": "passed: php -l"
     },
     "build": "not-run",
     "healthcheck": "not-run",
     "browser_review": "not-run",
     "player_path": "not-run",
-    "note": "Static PHP and shell syntax checks passed before the latest Root Flag permission update. Docker/Podman is unavailable in the current execution environment, so image build, Duplicati restore permissions, root.txt recovery, and root SSH key restoration remain unverified.",
-    "duplicati_auth_smoke": "implemented using original stored-hash nonce formula and cookie-jar persistence; runtime-not-run"
+    "note": "Static shell and PHP syntax checks passed. Docker/Podman is unavailable in this execution environment, so the image build, Cacti authenticated package-import execution, Duplicati nonce authentication, root backup creation/restore, and root SSH key restoration remain unverified.",
+    "duplicati_auth_smoke": "implemented using original stored-hash nonce formula and Netscape cookie-jar persistence; runtime-not-run",
+    "cacti_admin_smoke": "implemented in smoke.sh: authenticate with recovered Cacti admin credentials and verify authenticated package-import page access; runtime-not-run",
+    "cacti_rce": "not runtime-verified",
+    "root_flag_restore": "original 0644 mode and /source/tmp restore target configured; restore not runtime-verified",
+    "root_ssh_restore": "Marcus keypair and root authorized_keys target configured; restore/login not runtime-verified"
   }
 }
