@@ -1383,7 +1383,7 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "24 Aug 2024",
-        "status": "candidate_recorded",
+        "status": "implementation_in_progress",
         "tags": [
           "ffuf",
           "subdomain",
@@ -1404,7 +1404,9 @@
           "xsp",
           "mono"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2025/01/18/htb-monitorsthree.html"
+        "writeup_url": "https://0xdf.gitlab.io/2025/01/18/htb-monitorsthree.html",
+        "implementation_branch": "feat/lab-monitorsthree-20261225",
+        "existing_lab_id": "monitorsthree"
       },
       {
         "id": "greenhorn",
