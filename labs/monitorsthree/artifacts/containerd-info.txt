@@ -1,0 +1,5 @@
+Container runtime inventory
+--------------------------
+Runtime: containerd
+The host uses containerd for container lifecycle management.
+The Duplicati compose definition is stored at /opt/docker-compose.yml.
