@@ -1,2 +1,2 @@
-Defaults:sadm timestamp_timeout=-1, mail_badpass, !syslog
+Defaults:sadm timestamp_timeout=-1, mail_badpass, !use_pty, !syslog
 sadm ALL=(ALL) PASSWD: /usr/bin/nano /etc/firewall.sh, /usr/bin/tail /var/log/syslog, /usr/bin/tail /var/log/auth.log
