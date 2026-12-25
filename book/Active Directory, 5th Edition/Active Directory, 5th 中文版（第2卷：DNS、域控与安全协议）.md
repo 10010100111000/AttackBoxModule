@@ -2709,7 +2709,7 @@ SID Filtering 主要根据 SID 的来源、类别和信任边界决定哪些 SID
 
 Microsoft 的跨林声明转换规范进一步明确：如果信任关系没有关联声明转换策略，出站方向（账户林向外发送）会原样保留输入声明；入站方向（资源林接收外部声明）则会丢弃这些声明。配置了策略后，才按照策略规则执行允许、拒绝或转换。换言之，账户侧林默认允许适用的出站声明通过，而资源侧信任林默认不会采信未经过策略处理的入站声明。参见 [MS-ADTS：TransformClaimsOnTrustTraversal](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/ad56132d-3f53-494e-93c6-4899e828c7ef)。
 
-因此，SID Filtering 解决的是 SID 授权身份跨边界的问题；Claims Transformation 解决的是声明类型和值如何跨边界被认可的问题。二者都不能替代最终资源 ACL 检查。
+因此，SID Filtering 解决的是 SID 授权身份跨边界的问题；Claims Transformation 解决的是声明类型和值如何跨边界被认可的问题。二者都不能替代最终资源 ACL 检查。这里的 Claims Transformation 发生在 AD DS 林信任和 Kerberos PAC 的处理链路上，不是 AD FS 信赖方（RP）令牌签发时的声明规则。后者在本书第 5 卷第 21 章中讨论，处理的是 AD FS 输入声明与面向应用程序输出令牌之间的映射。
 
 **Selective Authentication（选择性身份验证）**
 
