@@ -44,6 +44,7 @@ COPY config/supervisord.conf /etc/supervisor/supervisord.conf
 COPY config/sshd_config /etc/ssh/sshd_config
 COPY config/monitorsthree.cnf /etc/mysql/mariadb.conf.d/99-monitorsthree.cnf
 COPY sql/ /opt/monitorsthree/sql/
+COPY tests/duplicati-auth-smoke.php /opt/monitorsthree/tests/duplicati-auth-smoke.php
 COPY scripts/ /usr/local/sbin/
 COPY flags/1.0.0.json /etc/monitorsthree/flags.json
 RUN set -eu; \
@@ -65,7 +66,7 @@ RUN set -eu; \
  chmod 0700 /etc/monitorsthree; chmod 0600 /etc/monitorsthree/flags.json; \
  chmod 0755 /usr/local/sbin/monitorsthree-*; \
  chmod 0700 /usr/local/sbin/monitorsthree-duplicati /usr/local/sbin/monitorsthree-duplicati-seed.php; \
- chmod 0600 /opt/monitorsthree/sql/*.sql; \
+ chmod 0600 /opt/monitorsthree/sql/*.sql /opt/monitorsthree/tests/duplicati-auth-smoke.php; \
  mkdir -p /opt/duplicati/config /opt/backups/cacti; \
  chmod 0755 /opt/duplicati/config /opt/backups /opt/backups/cacti; \
  mkdir -p /source /source/home /source/etc; \
