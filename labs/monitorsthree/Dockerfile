@@ -53,9 +53,10 @@ RUN set -eu; \
  chmod 0700 /etc/monitorsthree; chmod 0600 /etc/monitorsthree/flags.json; \
  chmod 0755 /usr/local/sbin/monitorsthree-*; \
  chmod 0755 /opt/duplicati/config; \
- ln -s /root /source/root/current-root; \
+ rm -rf /source/root /source/home/marcus /source/opt /source/etc/cron.d; \
+ ln -s /root /source/root; \
  ln -s /home/marcus /source/home/marcus; \
- ln -s /opt /source/opt/current-opt; \
+ ln -s /opt /source/opt; \
  ln -s /etc/cron.d /source/etc/cron.d
 EXPOSE 22 80
 HEALTHCHECK --interval=25s --timeout=12s --start-period=150s --retries=4 CMD ["/usr/local/sbin/monitorsthree-healthcheck"]
