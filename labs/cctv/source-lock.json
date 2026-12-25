@@ -500,7 +500,11 @@
       "https://github.com/ZoneMinder/zoneminder/security/advisories/GHSA-qm8h-3xvf-m7j3",
       "https://github.com/advisories/GHSA-j945-qm58-4gjx",
       "https://github.com/motioneye-project/motioneye/tree/0.43.1b4",
-      "https://github.com/bluenviron/mediamtx/tree/v1.12.3"
+      "https://github.com/bluenviron/mediamtx/tree/v1.12.3",
+      "https://github.com/ZoneMinder/zoneminder/blob/1.37.63/web/ajax/event.php",
+      "https://github.com/ZoneMinder/zoneminder/blob/1.37.63/web/includes/functions.php",
+      "https://github.com/ZoneMinder/zoneminder/blob/1.37.63/web/includes/database.php",
+      "https://github.com/ZoneMinder/zoneminder/blob/1.37.63/db/zm_create.sql.in"
     ],
     "verified_mappings": [
       {
@@ -575,7 +579,7 @@
       "Run the external motionEye test in the authorized player-chain validation and verify the exact /root/root.txt value against the Root Flag Manifest.",
       "Execute the pre-SQLi Events UI/API visibility checks and the character-by-character boolean SQLi Web Flag extraction; confirm the recovered value exactly matches the Web Flag Manifest."
     ],
-    "gate_note": "Static review only. Content Contract #69 passed on the previous candidate. The ZoneMinder boolean SQLi oracle has since been corrected to parse JSON bodies because upstream ajaxResponse returns HTTP 200 for both branches. Upstream source review also confirmed the Events_Tags four-column UNION shape and bound DELETE behavior. The motionEye player test still differs from the public CVE PoC trigger (manual mode plus explicit Snapshot API rather than 10-second interval snapshots). Build & Health #171 passed target health and a decoded MJPEG frame on an older commit. No Docker build, vendor workflow, or player-chain E2E was run. G3.5 remains BLOCKED.",
+    "gate_note": "Static review only. Content Contract #71 passed on commit 74e86cb. The ZoneMinder boolean SQLi oracle now parses JSON bodies because upstream ajaxResponse returns HTTP 200 for both branches; the Events_Tags four-column UNION shape and bound DELETE behavior were checked against 1.37.63 source. The motionEye player test still differs from the public CVE PoC trigger (manual mode plus explicit Snapshot API rather than 10-second interval snapshots). Build & Health #171 passed target health and a decoded MJPEG frame on an older commit. No Docker build, vendor workflow, or player-chain E2E was run. G3.5 remains BLOCKED.",
     "build_validation": {
       "workflow": "CCTV build and normal-service smoke",
       "run_number": 171,
@@ -605,7 +609,7 @@
       "motioneye_root_flag_retrieval": {
         "test": "labs/cctv/tests/motioneye-cve-smoke.py",
         "proof": "The external motionEye API exploit writes /root/root.txt to a proof file via the vulnerable image_file_name path, explicitly chmods the file to 0644, and the runner verifies UID 0 and mode 0644 before reading it over mark SSH and comparing the exact value with the Root Flag Manifest.",
-        "implementation_status": "CODED: exact Root Flag proof and Manifest comparison are implemented; Content Contract #68 passed. Static review found the trigger still differs from the public CVE PoC (manual mode plus Snapshot API instead of 10-second interval snapshots). Runtime verification remains pending G3.5.",
+        "implementation_status": "CODED: exact Root Flag proof and Manifest comparison are implemented. Static review found the trigger still differs from the public CVE PoC (manual mode plus explicit Snapshot API instead of 10-second interval snapshots); this remains a pre-E2E blocker.",
         "runtime_status": "NOT_RUN: G3.5-gated player-chain E2E."
       },
       "sql_injection_web_flag_extraction": {
@@ -613,7 +617,7 @@
         "oracle": "Authenticated boolean SQLi oracle using the HTTP response distinction for true and false predicates.",
         "method": "Binary-search LENGTH(expression), then binary-search ASCII(SUBSTRING(expression, position, 1)) for each character.",
         "expected": "The reconstructed value exactly matches the Web Flag in labs/cctv/flags/releases/1.0.0.json and is printed as WEB_FLAG=...",
-        "implementation_status": "CODED: character-by-character extraction remains implemented. Boolean true/false classification now parses the ZoneMinder JSON response body rather than assuming different HTTP status codes. Content Contract for this correction is pending; runtime SQLi remains unexecuted.",
+        "implementation_status": "CODED: character-by-character extraction is implemented. The boolean oracle now distinguishes the true and false branches using the JSON response body rather than HTTP status. Content Contract #71 passed (commit 74e86cb). Runtime SQLi and exact Flag/hash extraction remain unexecuted.",
         "runtime_status": "NOT_RUN: G3.5-gated player-chain E2E."
       },
       "live_credential_chain": {
