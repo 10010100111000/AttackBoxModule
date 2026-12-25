@@ -55,7 +55,7 @@ if [ "$ready" -ne 1 ]; then
 fi
 
 docker run --rm --network "$NETWORK_NAME" \
-  --network-alias attacker \
+  --network-alias attacker.test \
   ttp-blackout-ops-attacker:local
 
 echo "PASS: Blackout Ops parser, admin-browser and exact Web Flag acceptance"
