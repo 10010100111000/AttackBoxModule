@@ -116,17 +116,18 @@
   },
   "validation": {
     "static_checks": {
-      "shell_syntax": "passed",
-      "php_syntax": "passed",
+      "shell_syntax": "pending after latest filesystem path changes",
+      "php_syntax": "pending after adding Duplicati auth smoke test",
       "md5_admin_password": "verified against portal admin hash",
       "cacti_admin_password": "bcrypt verification passed",
       "cacti_marcus_password": "bcrypt verification passed",
-      "smoke_script_syntax": "passed"
+      "smoke_script_syntax": "pending after adding Duplicati auth smoke test"
     },
     "build": "not-run",
     "healthcheck": "not-run",
     "browser_review": "not-run",
     "player_path": "not-run",
-    "note": "Docker/Podman is not available in the current execution environment. Static checks do not substitute for image build or runtime acceptance."
+    "note": "Docker/Podman is unavailable in the current execution environment. The Duplicati nonce-auth smoke test is now included in the image and will verify the stored server-passphrase against the running 2.0.8.1 server when the image is built and smoke tests are executed.",
+    "duplicati_auth_smoke": "implemented; runtime-not-run"
   }
 }
