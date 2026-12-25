@@ -132,6 +132,10 @@ echo '[7/9] Pandora server and Apache mpm-itk use the no-extra-capability mode'
 docker exec "$container" pgrep -f '[p]andora_server' >/dev/null
 docker exec "$container" apache2ctl -M 2>/dev/null | grep -F mpm_itk
 docker exec "$container" grep -Fx 'EnableCapabilities off' /etc/apache2/conf-available/pandora-itk.conf
+docker exec "$container" grep -Fx 'LimitUIDRange 1 2147483647' /etc/apache2/conf-available/pandora-itk.conf
+docker exec "$container" grep -Fx 'LimitGIDRange 0 2147483647' /etc/apache2/conf-available/pandora-itk.conf
+echo 'Apache/entrypoint capability diagnostics:'
+docker exec "$container" sh -lc 'for pid in 1 $(pgrep -o -x apache2 2>/dev/null || true); do [ -r "/proc/$pid/status" ] || continue; echo "PID=$pid"; grep -E "^(Uid|Gid|CapInh|CapPrm|CapEff|CapBnd|NoNewPrivs|Seccomp):" "/proc/$pid/status"; done'
 
 echo '[8/9] mpm-itk web execution cannot use the SUID backup helper'
 docker exec "$container" rm -f /root/.backup/pandora-backup.tar.gz
