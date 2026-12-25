@@ -1499,6 +1499,8 @@ ADFS 配置向导权限
 
 > **注意**：如果要使用 SQL Server 数据库而非 WID 作为配置数据库,则需要使用命令行工具来配置 ADFS。该工具名为 *fsconfig.exe*,位于 *%windir%\ADFS* 中。
 
+> **当前版本补充**：上述 `fsconfig.exe` 是原书版本的配置路径。当前受支持的 AD FS 版本可以通过 AD FS PowerShell 模块创建 SQL 配置数据库服务器场，例如使用 `Install-AdfsFarm -SQLConnectionString <ConnectionString>`；后续节点可使用 `Add-AdfsFarmNode -SQLConnectionString <ConnectionString>` 加入服务器场。应根据是否使用 gMSA、自动证书轮换和共享数据库选择对应参数集。参见 [Microsoft：Install-AdfsFarm](https://learn.microsoft.com/en-us/powershell/module/adfs/install-adfsfarm?view=windowsserver2025-ps) 和 [Add-AdfsFarmNode](https://learn.microsoft.com/en-us/powershell/module/adfs/add-adfsfarmnode?view=windowsserver2025-ps)。
+
 首先会询问你是要部署新的联合身份验证服务,还是加入现有服务器场,如图 21-9所示。请选择"Create a new Federation Service"选项。
 
 
