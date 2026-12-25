@@ -122,6 +122,18 @@ def main() -> None:
     check(vpn.status_code == 200 and "BEGIN CERTIFICATE" in vpn.text and "BEGIN PRIVATE KEY" in vpn.text,
           "Authenticated VPN route returns a generated connection pack")
 
+    admin_vpn = call(
+        "POST",
+        "/api/v1/admin/vpn/generate",
+        json={"username": "ci_" + suffix},
+    )
+    check(
+        admin_vpn.status_code == 200
+        and "BEGIN CERTIFICATE" in admin_vpn.text
+        and "BEGIN PRIVATE KEY" in admin_vpn.text,
+        "Admin VPN route returns the generated profile for a named account",
+    )
+
     print("TwoMillion application acceptance: PASS", flush=True)
 
 
