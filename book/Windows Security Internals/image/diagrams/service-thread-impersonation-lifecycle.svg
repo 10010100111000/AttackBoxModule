@@ -20,7 +20,7 @@ text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:
 <rect class="box teal" x="352" y="112" width="270" height="116" rx="8"/>
 <text class="h" x="372" y="145">客户端身份上下文</text>
 <text class="b" x="372" y="176">SSPI: QuerySecurityContextToken</text>
-<text class="n" x="372" y="202">IPC/RPC 可直接将客户端身份附着到线程</text>
+<text class="n" x="372" y="202">SSPI 先取句柄再模拟；IPC/RPC 使用各自模拟 API</text>
 <path class="w" d="M622 170H662"/>
 <rect class="box teal" x="662" y="112" width="270" height="116" rx="8"/>
 <text class="h" x="682" y="145">请求工作线程</text>
@@ -29,12 +29,12 @@ text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:
 <path class="w" d="M932 170H972"/>
 <rect class="box amber" x="972" y="112" width="235" height="116" rx="8"/>
 <text class="h" x="992" y="145">Revert</text>
-<text class="b" x="992" y="176">RevertToSelf /</text>
-<text class="b" x="992" y="197">RevertSecurityContext</text>
+<text class="b" x="992" y="176">RevertToSelf（IPC/RPC）</text>
+<text class="b" x="992" y="197">RevertSecurityContext（SSPI）</text>
 <path class="w" d="M1207 170H1247"/>
 <rect class="box green" x="1247" y="112" width="310" height="116" rx="8"/>
 <text class="h" x="1267" y="145">CloseHandle(Token B)</text>
-<text class="b" x="1267" y="176">释放调用者持有的句柄</text>
+<text class="b" x="1267" y="176">若已取得句柄，释放自有引用</text>
 <text class="n" x="1267" y="202">副本、线程引用与子进程令牌独立存续</text>
 <path class="d" d="M42 260H1557"/>
 <text class="h" x="42" y="296">两条独立的结束路径</text>
