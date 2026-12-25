@@ -30,6 +30,8 @@ server = ThreadingHTTPServer(("0.0.0.0", CALLBACK_PORT), ProbeHandler)
 peer_ip = socket.gethostbyname("attacker.test")
 assert not ipaddress.ip_address(peer_ip).is_loopback, peer_ip
 threading.Thread(target=server.serve_forever, daemon=True).start()
+with socket.create_connection((peer_ip, CALLBACK_PORT), timeout=3):
+    pass
 session = requests.Session()
 
 def gql(query, variables=None):
