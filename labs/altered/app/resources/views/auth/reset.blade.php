@@ -41,7 +41,7 @@
             @csrf
             <input id="password" name="password" type="password"
                    placeholder="new password" autocomplete="new-password"
-                   aria-label="New password" required>
+                   aria-label="New Password" required>
             @error('password')
                 <div class="form-error" role="alert">{{ $message }}</div>
             @enderror
