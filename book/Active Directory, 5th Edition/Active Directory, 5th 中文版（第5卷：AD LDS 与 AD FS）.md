@@ -543,7 +543,7 @@ AD LDS 还有一些我们尚未提及的额外安装选项。您可以执行无�
 
 
 ```
-C:\Windows\ADAM> ldifde.exe -i -f MS-ADAM-Upgrade-2.ldf -s server -t port -$ adamschema.cat
+C:\Windows\ADAM> ldifde.exe -i -f MS-ADAM-Upgrade-2.ldf -s server:port -$ adamschema.cat
 ```
 
 
@@ -747,10 +747,12 @@ instanceType: 5
 
 
 ```
-> ldifde -i -f create_app_parts.ldf -s <server> -t <ldap_port>
+> ldifde -i -f create_app_parts.ldf -s <server>:<ldap_port>
 ```
 
-> **命令行参数说明**：`ldifde` 的 `-s` 参数只指定服务器名，端口必须通过 `-t` 单独指定。因此应写成 `-s <server> -t <port>`，不能将 `server:port` 作为 `-s` 的值。创建用户密码时使用配置好的 LDAPS 端口，例如 `-t <ldaps_port>`。参见 [Microsoft：Ldifde 命令语法](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc731033(v=ws.11))。
+> **注意**：AD LDS 可以在一台主机上运行多个实例，因此本章使用 `-s <server>:<port>` 指定服务器和目标实例的 LDAP/LDAPS 端口。此写法与仅连接 AD DS 默认端口的常见 `ldifde -s <server>` 示例不同。
+
+
 
 
 
@@ -792,7 +794,7 @@ objectClass: container
 
 
 ```
-> ldifde -i -f create_containers.ldf -s <server> -t <ldap_port>
+> ldifde -i -f create_containers.ldf -s <server>:<ldap_port>
 ```
 
 #### 创建用户
@@ -851,7 +853,7 @@ userPassword: SecureInitialPassword1!
 
 
 ```
-> ldifde -i -f create_users.ldf -s <server> -t <ldaps_port>
+> ldifde -i -f create_users.ldf -s <server>:<ldaps_port>
 ```
 
 
@@ -904,7 +906,7 @@ userPrincipalName: joeproxy
 
 
 ```
-> ldifde -i -f create_userproxies.ldf -s <server> -t <ldap_port>
+> ldifde -i -f create_userproxies.ldf -s <server>:<ldap_port>
 ```
 
 
@@ -967,7 +969,7 @@ deleteoldrdn: 1
 
 
 ```
-> ldifde -i -f rename_users.ldf -s <server> -t <ldap_port>
+> ldifde -i -f rename_users.ldf -s <server>:<ldap_port>
 ```
 
 
@@ -1008,7 +1010,7 @@ objectClass: group
 
 
 ```
-> ldifde -i -f create_groups.ldf -s <server> -t <ldap_port>
+> ldifde -i -f create_groups.ldf -s <server>:<ldap_port>
 ```
 
 
@@ -1063,7 +1065,7 @@ member: CN=Administrators,CN=Roles,CN=AddressBook
 
 
 ```
-> ldifde -i -f add_users.ldf -s <server> -t <ldap_port>
+> ldifde -i -f add_users.ldf -s <server>:<ldap_port>
 ```
 
 #### 从组中删除成员
@@ -1110,7 +1112,7 @@ member: CN=Administrators,CN=Roles,CN=AddressBook
 
 
 ```
-> ldifde -i -f remove_users.ldf -s <server> -t <ldap_port>
+> ldifde -i -f remove_users.ldf -s <server>:<ldap_port>
 ```
 
 
@@ -1147,7 +1149,7 @@ changetype: delete
 
 
 ```
-> ldifde -i -f remove_objs.ldf -s <server> -t <ldap_port>
+> ldifde -i -f remove_objs.ldf -s <server>:<ldap_port>
 ```
 
 
@@ -1179,7 +1181,7 @@ changetype: delete
 
 
 ```
-> ldifde -i -f remove_app_part.ldf -s <server> -t <ldap_port>
+> ldifde -i -f remove_app_part.ldf -s <server>:<ldap_port>
 ```
 
 
