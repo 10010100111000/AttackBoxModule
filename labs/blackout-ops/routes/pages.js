@@ -68,7 +68,7 @@ router.post('/upload', requireAuth, requireVerified, (req, res) => {
   let parserFailed = false;
 
   bb.on('file', (fieldName, file, filename) => {
-    if (filename === undefined) {
+    if (typeof filename !== 'string' || filename.length === 0) {
       file.resume();
       return;
     }
