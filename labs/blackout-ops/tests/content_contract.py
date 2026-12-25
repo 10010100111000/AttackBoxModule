@@ -126,7 +126,7 @@ def main():
             "multipart HTML upload and admin browser execution smoke")
 
     egress_smoke = read("labs/blackout-ops/tests/egress_policy_smoke.py")
-    require("http://attacker.test:" in egress_smoke and "socket.gethostbyname" in egress_smoke and "is_loopback" in egress_smoke and "received.wait(18)" in egress_smoke and
+    require("http://attacker.test:" in egress_smoke and "socket.gethostbyname" in egress_smoke and "is_loopback" in egress_smoke and "socket.create_connection" in egress_smoke and "received.wait(18)" in egress_smoke and
             "ADMIN BROWSER EGRESS BLOCK PASS" in egress_smoke,
             "non-loopback admin browser egress smoke")
 
