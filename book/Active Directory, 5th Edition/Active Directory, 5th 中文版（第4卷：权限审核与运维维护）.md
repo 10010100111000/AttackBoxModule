@@ -1634,10 +1634,13 @@ LDIF 的常见 `changetype` 包括 `add`、`modify`、`modrdn` 和 `delete`。�
 dn: cn=myCorp-ITUserBuilding,cn=schema,cn=configuration,dc=X
 changetype: add
 cn: myCorp-ITUserBuilding
+adminDisplayName: myCorp-ITUserBuilding
 attributeID: 1.2.3.4.111.1
 attributeSyntax: 2.5.5.12
 oMSyntax: 64
 isSingleValued: TRUE
+isMemberOfPartialAttributeSet: FALSE
+searchFlags: 0
 lDAPDisplayName: myCorp-ITUserBuilding
 objectClass: attributeSchema
 
@@ -1651,6 +1654,7 @@ dn: cn=myCorp-ITUser,cn=schema,cn=configuration,dc=X
 changetype: add
 objectClass: classSchema
 cn: myCorp-ITUser
+adminDisplayName: myCorp-ITUser
 description: Class for MyCorp Employees
 lDAPDisplayName: myCorp-ITUser
 governsID: 1.2.3.4.111.2
@@ -1671,7 +1675,7 @@ schemaUpdateNow: 1
 C:\> ldifde -i -f schema-extension.ldf -c "cn=schema,cn=configuration,dc=x" "#schemaNamingContext"
 ~~~
 
-创建 `attributeSchema` 和 `classSchema` 对象时，必须满足各自的必需字段及唯一性约束。示例显式给出了 `cn`，与 DN 中的 RDN 一致；省略的 `schemaIDGUID` 可由 DC 按规范生成。由于辅助类的 `mayContain` 引用了新属性，必须先创建属性，再创建辅助类。
+创建 `attributeSchema` 和 `classSchema` 对象时，必须满足各自的必需字段及唯一性约束。示例显式给出了与 DN 中 RDN 一致的 `cn`、管理显示名、索引标志和 GC 部分属性集标志。`schemaIDGUID` 可以由 DC 在创建架构对象时自动生成，但这会使同一扩展分别安装在不同林时生成不同 GUID；如果应用或对象特定 ACE 需要跨环境使用同一架构 GUID，应在正式发行的 LDIF 中为类和属性预先分配唯一 GUID，并按 LDIF 的二进制值规则编码。由于辅助类的 `mayContain` 引用了新属性，必须先创建属性，再创建辅助类。
 
 此外，在通过 `lDAPDisplayName` 引用新属性之前，还需要刷新架构缓存。否则，系统可能无法根据名称查找到新属性。为此，需要对 RootDSE（空 DN）执行修改操作，并写入 `schemaUpdateNow` 属性。
 
@@ -1709,7 +1713,7 @@ C:\> ldifde -i -f schema-extension.ldf -c "cn=schema,cn=configuration,dc=x" "#sc
 | `rDNAttID` | 必须引用已存在且语法适用于 RDN 的属性；RDN 属性必须是目录服务支持的 Unicode 字符串语法。 |
 | `mayContain` | 引用一个或多个已存在的 `attributeSchema` 属性，定义该类实例允许包含的可选属性。它不是类引用。 |
 | `systemMayContain` | 由系统维护的可选属性列表，引用的是属性定义，不是对象类。 |
-| `mustContain` | 引用一个或多个已存在的 `attributeSchema` 属性，定义该类实例必须包含的属性。 |
+| `mustContain` | 引用已存在的属性定义，规定实例必须具有的属性。创建类之后不能像调整 `mayContain` 那样随意修改该列表；类设计时应事先确定必需属性。 |
 | `systemMustContain` | 由系统维护的必需属性列表，引用的是属性定义。 |
 | `auxiliaryClass` | 引用已存在的辅助类（Auxiliary Class）定义；被引用类的 `objectClassCategory` 必须为 `3`。 |
 | `systemAuxiliaryClass` | 由系统维护的辅助类列表；被引用类必须是辅助类。 |
