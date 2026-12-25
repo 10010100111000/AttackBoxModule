@@ -492,7 +492,7 @@
   ],
   "g35_review": {
     "status": "BLOCKED",
-    "reviewed_at": "2026-12-24",
+    "reviewed_at": "2026-12-25",
     "e2e_authorized": false,
     "reference_sources": [
       "https://www.hackthebox.com/machines/CCTV",
@@ -529,7 +529,7 @@
         "original_evidence": "The original hash is bcrypt and the original password is opensesame, recovered using the full RockYou wordlist.",
         "implementation": "TTP changes mark's password to password1, uses the matching bcrypt hash in labs/cctv/scripts/seed-zone-minder.sql, and pins SecLists rockyou-10.txt in source-lock.json.",
         "verification": "SQLi extracts the stored hash; CI runs John against the pinned list and uses the recovered value for SSH.",
-        "result": "IMPLEMENTED; static contract passed in run #66; live hash cracking and SSH authentication remain runtime-pending."
+        "result": "IMPLEMENTED; static contract passed in run #67; live hash cracking and SSH authentication remain runtime-pending."
       },
       {
         "area": "maintenance protocol and packet capture",
@@ -542,15 +542,15 @@
         "area": "motionEye intended route",
         "original_evidence": "The original exposes motionEye 0.43.1b4 on 127.0.0.1:8765 and uses SSH local forwarding; admin password reuse is based on sa_mark's captured password.",
         "implementation": "labs/cctv/config/motioneye.conf, labs/cctv/scripts/seed-motioneye.py, labs/cctv/tests/motioneye-cve-smoke.py",
-        "verification": "The external runner opens the SSH local forward to 127.0.0.1:8765, authenticates using the captured sa_mark password, creates a camera through the motionEye API, triggers the vulnerable snapshot path, then reads the root-owned proof file over mark SSH. The test compares the exact file contents with the Root Flag Manifest. Runtime execution remains pending the G3.5 gate.",
-        "result": "PLAYER_SIDE_EXACT_FLAG_CHECK_IMPLEMENTED: exact Root Flag retrieval and Manifest comparison are statically validated; runtime verification remains pending."
+        "verification": "Upstream motionEye 0.43.1b4 source review confirms BaseHandler.auth validates the admin _username/_signature pair with utils.compute_signature; ConfigHandler accepts /config/0/set/ as a multi-camera update envelope and dispatches numeric camera keys to set_camera_config; config.motion_camera_ui_to_dict maps image_file_name to picture_filename and snapshot_filename; and ActionHandler routes snapshot to motionctl.take_snapshot. The external runner opens the SSH local forward to 127.0.0.1:8765, derives the signing key from the captured sa_mark password, creates a camera, sends the filename through the signed config API, triggers the snapshot action, then reads the root-owned proof file over mark SSH and compares the exact contents with the Root Flag Manifest. Runtime execution remains pending G3.5.",
+        "result": "UPSTREAM_API_PATH_STATICALLY_CONFIRMED; exact Root Flag retrieval and Manifest comparison are implemented; live API mutation and root exploit remain runtime-pending."
       },
       {
         "area": "intended Root exploitation",
         "original_evidence": "CVE-2025-60787 abuses image_file_name after bypassing browser-side validation; MotionEye and Motion run as root, allowing a root shell and root.txt read.",
         "implementation": "MotionEye 0.43.1b4, Motion 4.7.1, labs/cctv/tests/motioneye-cve-smoke.py",
         "verification": "The external motionEye API test injects a command that reads /root/root.txt into a proof file and explicitly sets mode 0644. The player-side SSH check requires root ownership and mode 0644 before reading the file, then compares its contents with the Root Flag Manifest. Runtime execution remains pending the G3.5 gate.",
-        "result": "CODED; static contract passed in run #66; runtime exploit and exact comparison remain pending."
+        "result": "CODED; static contract passed in run #67; runtime exploit and exact comparison remain pending."
       },
       {
         "area": "unintended Motion control route",
@@ -573,7 +573,7 @@
       "Run the external motionEye test in the authorized player-chain validation and verify the exact /root/root.txt value against the Root Flag Manifest.",
       "Execute the pre-SQLi Events UI/API visibility checks and the character-by-character boolean SQLi Web Flag extraction; confirm the recovered value exactly matches the Web Flag Manifest."
     ],
-    "gate_note": "Static review only. Content Contract #66 passed, and upstream ZoneMinder 1.37.63 source was checked for the removetag injection, normal Events query and APIEnabled gate. Build & Health #171 passed target health and a decoded MJPEG frame. No Docker build, vendor workflow, or player-chain E2E was run in this review. The player chain remains gated by G3.5.",
+    "gate_note": "Static review only. Content Contract #67 passed, and upstream ZoneMinder 1.37.63 source was checked for the removetag injection, normal Events query and APIEnabled gate. Upstream motionEye 0.43.1b4 source was checked for signed-request authentication, multi-camera config updates, filename mapping and snapshot dispatch. Build & Health #171 passed target health and a decoded MJPEG frame. No Docker build, vendor workflow, or player-chain E2E was run in this review. The player chain remains gated by G3.5.",
     "build_validation": {
       "workflow": "CCTV build and normal-service smoke",
       "run_number": 171,
@@ -603,7 +603,7 @@
       "motioneye_root_flag_retrieval": {
         "test": "labs/cctv/tests/motioneye-cve-smoke.py",
         "proof": "The external motionEye API exploit writes /root/root.txt to a proof file via the vulnerable image_file_name path, explicitly chmods the file to 0644, and the runner verifies UID 0 and mode 0644 before reading it over mark SSH and comparing the exact value with the Root Flag Manifest.",
-        "implementation_status": "CODED: explicit root-owned 0644 proof file and exact Manifest comparison; static content contract passed in run #66 (commit 7b262ed).",
+        "implementation_status": "CODED: explicit root-owned 0644 proof file and exact Manifest comparison; static content contract passed in run #67 (commit 7b262ed).",
         "runtime_status": "NOT_RUN: G3.5-gated player-chain E2E."
       },
       "sql_injection_web_flag_extraction": {
@@ -611,7 +611,7 @@
         "oracle": "Authenticated boolean SQLi oracle using the HTTP response distinction for true and false predicates.",
         "method": "Binary-search LENGTH(expression), then binary-search ASCII(SUBSTRING(expression, position, 1)) for each character.",
         "expected": "The reconstructed value exactly matches the Web Flag in labs/cctv/flags/releases/1.0.0.json and is printed as WEB_FLAG=...",
-        "implementation_status": "CODED: character-by-character extraction and Manifest comparison; static content contract passed in run #66. Runtime SQLi remains unexecuted.",
+        "implementation_status": "CODED: character-by-character extraction and Manifest comparison; static content contract passed in run #67. Runtime SQLi remains unexecuted.",
         "runtime_status": "NOT_RUN: G3.5-gated player-chain E2E."
       },
       "live_credential_chain": {

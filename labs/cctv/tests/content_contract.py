@@ -167,6 +167,34 @@ def main() -> None:
     require("hash_expression = " in zm_sqli_test and "ASCII(SUBSTRING" in zm_sqli_test and "MARK_BCRYPT_HASH=" in zm_sqli_test, "authenticated SQLi extracts mark bcrypt hash through the boolean oracle")
     require('"Host": "cctv.ttp"' in zm_sqli_test and "login_status" in zm_sqli_test and "body_excerpt" in zm_sqli_test, "ZoneMinder login host and failure diagnostics")
     motioneye_test = read("labs/cctv/tests/motioneye-cve-smoke.py")
+    motioneye_tree = ast.parse(
+        motioneye_test,
+        filename="labs/cctv/tests/motioneye-cve-smoke.py",
+    )
+    motioneye_functions = {
+        node.name: node
+        for node in motioneye_tree.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    }
+    require(
+        "compute_signature" in motioneye_functions,
+        "motionEye signature helper is defined at module scope",
+    )
+    require(
+        "signed_request" in motioneye_functions,
+        "motionEye signed-request helper is defined at module scope",
+    )
+    signature_calls = [
+        node
+        for node in ast.walk(motioneye_functions["signed_request"])
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "compute_signature"
+    ]
+    require(
+        bool(signature_calls),
+        "motionEye signed requests call the module-level signature helper",
+    )
     require("compute_signature" in motioneye_test and "image_file_name" in motioneye_test and "/config/0/set/" in motioneye_test and "/snapshot/" in motioneye_test and "cctv-cve-2025-60787" in motioneye_test, "live CVE-2025-60787 root command-injection test")
     require('ADMIN_PASSWORD = os.environ.get("CCTV_CAPTURED_PASSWORD", "")' in motioneye_test and "hashlib.sha1(ADMIN_PASSWORD.encode" in motioneye_test and "MOTION_CONFIG" not in motioneye_test, "motionEye test derives admin signing key from captured sa_mark password")
     require('CCTV_MOTIONEYE_BASE_URL' in motioneye_test and 'parsed_base.port != 18765' in motioneye_test, "motionEye exploit is sent through the runner SSH-forwarded endpoint")
