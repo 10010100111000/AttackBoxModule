@@ -4,6 +4,7 @@ $dataset = json_decode(
     true
 );
 $records = $dataset['records'] ?? [];
+$years = $dataset['coverage']['years'] ?? [];
 ?>
 <!doctype html>
 <html lang="en">
@@ -12,68 +13,65 @@ $records = $dataset['records'] ?? [];
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mango Analytics</title>
     <link rel="stylesheet" href="/assets/searchbase.css">
-    <link rel="stylesheet" href="https://cdn.flexmonster.com/2.7.17/theme/default/flexmonster.min.css">
-    <script src="https://cdn.flexmonster.com/2.7.17/flexmonster.js"></script>
 </head>
 <body class="analytics-page">
-    <main id="pivot-container" aria-label="Mango startup density analytics">
-        Loading analytics...
+    <header class="analytics-toolbar" aria-label="Analytics toolbar">
+        <div class="tool-group">
+            <span class="tool-item"><b aria-hidden="true">◉</b><small>Connect</small></span>
+            <span class="tool-item"><b aria-hidden="true">▱</b><small>Open</small></span>
+            <span class="tool-item"><b aria-hidden="true">▣</b><small>Save</small></span>
+            <span class="tool-item"><b aria-hidden="true">⇧</b><small>Export</small></span>
+        </div>
+        <div class="tool-group">
+            <span class="tool-item"><b aria-hidden="true">▦</b><small>Grid</small></span>
+            <span class="tool-item"><b aria-hidden="true">◔</b><small>Charts</small></span>
+        </div>
+        <div class="tool-group tool-right">
+            <span class="tool-item"><b aria-hidden="true">▧</b><small>Format</small></span>
+            <span class="tool-item"><b aria-hidden="true">⚙</b><small>Options</small></span>
+            <span class="tool-item"><b aria-hidden="true">☷</b><small>Fields</small></span>
+        </div>
+    </header>
+
+    <main class="analytics-workspace">
+        <section class="pivot-grid" aria-label="Startup density pivot table">
+            <table id="startup-table">
+                <thead>
+                    <tr>
+                        <th class="row-number"></th>
+                        <th>STATES</th>
+                        <th>CITY</th>
+                        <?php foreach ($years as $year): ?>
+                            <th><?php echo htmlspecialchars($year, ENT_QUOTES, 'UTF-8'); ?></th>
+                        <?php endforeach; ?>
+                    </tr>
+                </thead>
+                <tbody id="startup-table-body"></tbody>
+            </table>
+        </section>
+
+        <section class="chart-panel" aria-label="Startup density pie chart">
+            <div class="chart-heading">
+                <span>Average of Startup Density</span>
+                <label for="chart-year">YEAR</label>
+                <select id="chart-year">
+                    <?php foreach ($years as $year): ?>
+                        <option value="<?php echo htmlspecialchars($year, ENT_QUOTES, 'UTF-8'); ?>" <?php echo $year === '1978' ? 'selected' : ''; ?>>
+                            <?php echo htmlspecialchars($year, ENT_QUOTES, 'UTF-8'); ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="chart-content">
+                <canvas id="startup-pie" role="img" aria-label="Average startup density by region"></canvas>
+                <ul id="chart-legend" class="chart-legend"></ul>
+            </div>
+        </section>
     </main>
 
-    <script>
-    (function () {
-        var records = <?php echo json_encode($records, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT); ?>;
-
-        new Flexmonster({
-            container: "pivot-container",
-            componentFolder: "https://cdn.flexmonster.com/2.7.17/",
-            licenseFilePath: "https://cdn.flexmonster.com/codepen.key",
-            width: "100%",
-            height: "100%",
-            toolbar: true,
-            report: {
-                dataSource: {
-                    data: records,
-                    mapping: {
-                        "STATES": { "type": "string" },
-                        "CITY": { "type": "string" },
-                        "YEAR": { "type": "string" },
-                        "Startup Density": { "type": "number" }
-                    }
-                },
-                slice: {
-                    rows: [
-                        { "uniqueName": "STATES" },
-                        { "uniqueName": "CITY" }
-                    ],
-                    columns: [
-                        { "uniqueName": "YEAR" }
-                    ],
-                    measures: [
-                        {
-                            "uniqueName": "Startup Density",
-                            "aggregation": "average"
-                        }
-                    ]
-                },
-                options: {
-                    "viewType": "grid_charts",
-                    "grid": {
-                        "type": "classic"
-                    },
-                    "chart": {
-                        "type": "pie",
-                        "position": "bottom",
-                        "pieDataIndex": "1",
-                        "showDataLabels": true,
-                        "showAllLabels": true,
-                        "showLegend": true,
-                        "showOneMeasureSelection": true
-                    }
-                }
-            }
-        });
-    }());
-    </script>
+    <script id="startup-density-data" type="application/json"><?php
+        echo json_encode($records, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+    ?></script>
+    <script src="/assets/analytics.js" defer></script>
 </body>
 </html>
