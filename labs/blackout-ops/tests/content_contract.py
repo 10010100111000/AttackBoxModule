@@ -29,7 +29,8 @@ def main():
         require(needle in docker, "Dockerfile missing " + needle)
 
     require("Puppeteer browser binary missing" in docker and "p.executablePath()" in docker and
-            "runuser -u blackout-web" in docker and "p.launch(" in docker and "browser.close()" in docker,
+            "runuser -u blackout-web" in docker and "HOME=/home/blackout-web" in docker and
+            "PATH=/usr/local/bin:/usr/bin:/bin" in docker and "p.launch(" in docker and "browser.close()" in docker,
             "Docker build must verify downloaded browser binary")
 
     parser = read("labs/blackout-ops/vendor/lua-resty-multipart-parser/lib/resty/multipart/parser.lua")
@@ -65,8 +66,9 @@ def main():
             "source-compatible evidence URL prefix check")
 
     entrypoint = read("labs/blackout-ops/scripts/entrypoint.sh")
-    require("FLAG_PATH=/flag.txt" in entrypoint and "/opt/blackout/flags/web.txt" not in entrypoint,
-            "runtime Flag path must match Dockerfile")
+    require("FLAG_PATH=/flag.txt" in entrypoint and "/opt/blackout/flags/web.txt" not in entrypoint and
+            "HOME=/home/blackout-web" in entrypoint and "PATH=/usr/local/bin:/usr/bin:/bin" in entrypoint,
+            "runtime Flag path and non-root process environment must match Dockerfile")
 
     proxy = read("labs/blackout-ops/config/openresty.conf")
     require("listen 1337" in proxy and "proxy_pass http://127.0.0.1:3000" in proxy and
