@@ -78,7 +78,7 @@ test "$(stat -c %a /source/tmp)" = 1777 || fail 'Marcus-readable Duplicati resto
 su -s /bin/sh marcus -c 'test -w /tmp && test -w /source/tmp' || fail 'Marcus cannot read restored Root Flag destination'
 test -s /home/marcus/.ssh/id_rsa || fail 'Marcus SSH private key missing'
 test -s /home/marcus/.ssh/id_rsa.pub || fail 'Marcus SSH public key missing'
-test "$(ssh-keygen -y -f /home/marcus/.ssh/id_rsa)" = "$(cat /home/marcus/.ssh/authorized_keys)" || fail 'Marcus SSH keypair mismatch'
+test "$(ssh-keygen -y -f /home/marcus/.ssh/id_rsa | awk '{print $1 " " $2}')" = "$(awk '{print $1 " " $2}' /home/marcus/.ssh/authorized_keys)" || fail 'Marcus SSH keypair mismatch'
 test ! -s /source/root/.ssh/authorized_keys || fail 'root authorized_keys must be ready for Duplicati overwrite'
 su -s /bin/sh marcus -c 'test ! -r /root/root.txt' || fail 'Marcus can read Root Flag directly'
 test -d /source/root && test ! -L /source/root || fail '/source/root must be a real directory'
