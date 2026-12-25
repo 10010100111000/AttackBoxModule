@@ -88,6 +88,7 @@ test -d /source/home/marcus && test ! -L /source/home/marcus || fail '/source/ho
 test -d /source/opt && test ! -L /source/opt || fail '/source/opt must be a real directory'
 test -d /source/etc/cron.d && test ! -L /source/etc/cron.d || fail '/source/etc/cron.d must be a real directory'
 test -d /source/tmp || fail 'Duplicati Root Flag restore destination'
+test -d /source/tmp/root || fail 'Duplicati root-backup target directory'
 test -d /source/opt/backups/cacti || fail 'Duplicati backup destination'
 test -d /source/var/www/html/cacti || fail 'Duplicati Cacti source directory'
 test -f /source/root/.ssh/authorized_keys || fail 'root authorized_keys restore target'
