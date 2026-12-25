@@ -2229,7 +2229,7 @@ Microsoft 的 `user` 类并不只是 X.500 标准中相关类的简单组合。�
 
 ---
 
-## 第6章 站点拓扑与 Active Directory 复制
+## 第 6 章 站点拓扑与 Active Directory 复制
 
 本章介绍 Active Directory 的一项核心机制：多主复制（Multimaster Replication）。AD 是较早采用多主复制的 LDAP 目录服务之一。传统目录通常采用单主复制（Single-master Replication）：所有更新先提交给唯一的主服务器，再由主服务器复制到其他服务器，Windows NT 4.0 就采用了这种模式。单主模式容易形成更新路径上的单点故障；远端客户端访问主服务器时还会受到网络延迟影响，而且所有更新都从同一位置发起，也会限制复制效率。AD 通过多主复制缓解了这些问题，但同时需要合理规划站点拓扑（Site Topology），描述网络连接情况，为域控制器之间的复制提供依据。在大型环境中，这项规划可能相当复杂。
 
@@ -3243,7 +3243,7 @@ VM-Generation ID、DSA GUID 与 Invocation ID 是三种不同标识：前者来�
 
 ---
 
-## 第7章 搜索 Active Directory
+## 第 7 章 搜索 Active Directory
 
 Active Directory 中保存的目录数据，是生成报告和支持业务应用的重要信息来源。无论是一次性报表、周期性业务流程，还是与 AD 集成的应用，都可以通过 LDAP Search 获取所需数据。要正确完成这类工作，需要掌握 LDAP 筛选器（LDAP Filter）的语法，并理解搜索基点、搜索范围和 LDAP 控件等请求参数。
 
