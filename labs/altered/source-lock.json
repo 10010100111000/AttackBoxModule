@@ -121,7 +121,9 @@
     "root_stage": "out of scope for this Altered build",
     "web_smoke": "passed: login, username enumeration, session-bound PIN flow and per-IP rate-limit behavior",
     "mysql_file_io": "passed through the external player-path SQLi: LOAD_FILE retrieved the Web Flag and INTO OUTFILE created a PHP file executed by PHP-FPM",
-    "web_tests": "Docker build, service startup, Healthcheck, smoke tests and complete declared Web attack path passed in GitHub Actions run 51754715404"
+    "web_tests": "Docker build, service startup, Healthcheck, smoke tests and complete declared Web attack path passed in GitHub Actions run 51754715404",
+    "ui_fidelity": "Auth pages and dashboard styling were aligned to public HTB Altered screenshots/writeups. The original reset flow uses a single new-password field; the reconstruction no longer adds a confirmation field. Desktop Chromium G3.5 review is pending.",
+    "browser_e2e": "Desktop Chromium G3.5 test added to .github/workflows/altered-web.yml and pending execution."
   },
   "application_evidence": {
     "confidence": "Cross-checked across 0xdf (2022), 7Rocky (2022) and Ilias1988 (2026). No original application source was found.",
@@ -649,7 +651,9 @@
       "labs/altered/flags/releases/0.1.0.json",
       "challenges/altered/Altered.md",
       "labs/altered/tests/web-smoke.sh",
-      "labs/altered/tests/db-file-io.sh"
+      "labs/altered/tests/db-file-io.sh",
+      "labs/altered/tests/browser_acceptance.py",
+      "labs/altered/tests/ui-contract.py"
     ],
     "docker_web": {
       "status": "web_only_ci_passed",
@@ -693,7 +697,25 @@
       "build_tools": [
         "util-linux (runuser permission assertions)",
         "Supervisor (Nginx/PHP-FPM/MySQL process supervision)"
-      ]
+      ],
+      "ui": "Desktop reference alignment implemented: auth heading centering, compact placeholder-only forms, original labels, one-field password change, eight-player table and AJAX profile panel. Chromium review pending.",
+      "browser_test": "labs/altered/tests/browser_acceptance.py and labs/altered/tests/ui-contract.py; added to dedicated workflow, pending run."
+    },
+    "ui_fidelity": {
+      "status": "desktop_reference_alignment_implemented_browser_review_pending",
+      "references": [
+        "https://0xdf.gitlab.io/2022/03/30/htb-altered.html",
+        "https://7rocky.github.io/en/htb/altered/"
+      ],
+      "changes": [
+        "Authentication-page heading centered; dashboard heading left aligned.",
+        "Placeholder-only login and reset forms with original Submit/Login labels.",
+        "Single-field password reset; no invented password-confirmation field.",
+        "Rounded dark auth panels, rounded white inputs and green outline buttons.",
+        "Eight public UHC player rows and purple AJAX profile panel."
+      ],
+      "browser_review": "labs/altered/tests/browser_acceptance.py",
+      "viewport": "1440x1000 desktop Chromium only; no mobile layout."
     }
   }
 }

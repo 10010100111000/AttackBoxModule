@@ -1,30 +1,32 @@
 @extends('layout')
 
+@section('page_class', 'auth-page')
+
 @section('content')
 <section class="panel login-panel">
     <h1>LOGIN</h1>
-    <p class="subtitle">This portal is for UHC Qualified Players</p>
 
     @if (session('login_status'))
-        <div class="notice">{{ session('login_status') }}</div>
+        <div class="notice" role="status">{{ session('login_status') }}</div>
     @endif
 
     @if (session('login_error'))
-        <div class="form-error">{{ session('login_error') }}</div>
+        <div class="form-error" role="alert">{{ session('login_error') }}</div>
     @endif
 
     @if ($errors->any())
-        <div class="form-error">Please check the submitted information.</div>
+        <div class="form-error" role="alert">Please check the submitted information.</div>
     @endif
+
+    <p class="subtitle">This portal is for UHC Qualified Players</p>
 
     <form method="POST" action="{{ route('login.submit') }}">
         @csrf
-        <label for="name">Name</label>
-        <input id="name" name="name" type="text" value="{{ old('name') }}" autocomplete="username" required>
-
-        <label for="password">Password</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required>
-
+        <input id="name" name="name" type="text" placeholder="name"
+               value="{{ old('name') }}" autocomplete="username"
+               aria-label="Name" required>
+        <input id="password" name="password" type="password" placeholder="password"
+               autocomplete="current-password" aria-label="Password" required>
         <button type="submit">Login</button>
     </form>
 

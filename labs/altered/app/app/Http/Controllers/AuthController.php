@@ -101,7 +101,7 @@ class AuthController extends Controller
         }
 
         $validated = $request->validate([
-            'password' => 'required|string|min:8|confirmed',
+            'password' => 'required|string|min:8',
         ]);
 
         User::where('name', $request->session()->get('reset_name'))

@@ -2,7 +2,8 @@
     box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
     margin: 0;
     min-height: 100%;
     background: #050505;
@@ -13,7 +14,7 @@ html, body {
 
 .page-title {
     width: 100%;
-    padding: 2px 0 12px;
+    padding: 2px 0 8px;
     border-bottom: 1px solid #444;
     color: #f4f4f4;
     font-size: 40px;
@@ -27,101 +28,169 @@ html, body {
 }
 
 .panel {
-    margin: 12px 0;
-    padding: 18px;
     background: #262626;
     border: 1px solid #333;
 }
 
 .panel h1 {
-    margin: 0 0 16px;
+    margin: 0;
     color: #f5f5f5;
-    font-size: 28px;
+    font-size: 44px;
     font-weight: 400;
+    line-height: 1.15;
+    text-align: center;
+}
+
+.auth-page .page-title {
+    text-align: center;
+}
+
+.login-panel,
+.reset-panel {
+    width: min(536px, calc(100% - 32px));
+    margin: 0 auto 18px;
+    padding: 48px;
+    border-radius: 14px;
+}
+
+.login-panel {
+    min-height: 424px;
+}
+
+.login-panel h1 {
+    margin-bottom: 44px;
 }
 
 .subtitle {
     margin: 0 0 20px;
     color: #d0d0d0;
+    text-align: center;
+    line-height: 1.45;
 }
 
-.login-panel,
-.reset-panel {
-    width: min(560px, calc(100% - 24px));
-    margin: 18px auto;
+.login-panel .subtitle {
+    margin-bottom: 20px;
 }
 
-label {
-    display: block;
-    margin: 12px 0 6px;
-    color: #eee;
-}
-
-input {
+.auth-page input {
     display: block;
     width: 100%;
-    min-height: 42px;
-    padding: 9px 11px;
+    min-height: 49px;
+    padding: 10px 15px;
     border: 1px solid #ddd;
-    border-radius: 0;
+    border-radius: 6px;
     background: #fff;
     color: #111;
-    font-size: 16px;
+    font-size: 18px;
 }
 
-button {
-    margin-top: 14px;
-    padding: 9px 18px;
-    border: 1px solid #7ed957;
-    border-radius: 0;
-    background: #252525;
-    color: #f5f5f5;
+.auth-page input::placeholder {
+    color: #555;
+    opacity: 1;
+}
+
+.auth-page form input + input {
+    margin-top: 24px;
+}
+
+.auth-page button {
+    display: block;
+    min-height: 38px;
+    margin: 24px auto 0;
+    padding: 8px 17px;
+    border: 1px solid #79cf00;
+    border-radius: 4px;
+    background: #262626;
+    color: #79cf00;
     font-size: 16px;
     cursor: pointer;
 }
 
-button:hover {
+.auth-page button:hover {
     background: #333;
+}
+
+.forgot-link {
+    margin: 18px 0 0;
+    text-align: center;
 }
 
 a {
     color: #16a5e8;
 }
 
-.forgot-link {
-    margin: 18px 0 0;
+.forgot-link a,
+.player-table a {
+    color: #16a5e8;
+    text-decoration: underline;
+}
+
+.form-error,
+.notice {
+    margin: 12px 0 18px;
+    padding: 10px 12px;
+    border-radius: 3px;
+    color: #fff;
+    line-height: 1.4;
+    text-align: center;
 }
 
 .form-error {
-    margin: 12px 0;
-    padding: 10px;
     background: #4b1e1e;
-    color: #fff;
 }
 
 .notice {
-    margin: 12px 0;
-    padding: 10px;
     background: #244b2b;
-    color: #fff;
+}
+
+.reset-panel {
+    min-height: 312px;
+}
+
+.reset-panel h1 {
+    margin-bottom: 36px;
+}
+
+.reset-panel .subtitle {
+    margin-bottom: 20px;
+}
+
+.reset-panel .notice,
+.reset-panel .form-error {
+    margin-top: -12px;
+}
+
+#pin-error {
+    margin-bottom: 0;
+}
+
+.dashboard-page .page-title {
+    text-align: left;
 }
 
 .dashboard-panel {
     width: 100%;
-    margin-top: 0;
+    margin: 0;
+    padding: 18px 0;
+    border: 0;
+    background: #262626;
 }
 
 .dashboard-panel h1 {
-    margin-bottom: 70px;
+    margin: 0 18px 70px;
+    font-size: 28px;
+    text-align: left;
 }
 
 .profile-alert {
     min-height: 36px;
     margin: -52px 0 18px;
-    padding: 14px;
-    background: #6f42a5;
+    padding: 14px 16px;
+    border-radius: 4px;
+    background: #9c27b0;
     color: #fff;
     line-height: 1.45;
+    visibility: hidden;
 }
 
 .player-table {
@@ -139,6 +208,11 @@ a {
     font-weight: 700;
 }
 
+.player-table th:nth-child(1) { width: 12%; }
+.player-table th:nth-child(2) { width: 40%; }
+.player-table th:nth-child(3) { width: 34%; }
+.player-table th:nth-child(4) { width: 14%; }
+
 .player-table td {
     padding: 12px 8px;
     border-bottom: 1px solid #242424;
@@ -149,11 +223,16 @@ a {
     background: #333;
 }
 
-.player-table a {
-    color: #16a5e8;
-    text-decoration: underline;
+.logout-form {
+    margin: 18px 18px 0;
 }
 
-.logout-form {
-    margin-top: 18px;
+.logout-form button {
+    padding: 8px 17px;
+    border: 1px solid #79cf00;
+    border-radius: 4px;
+    background: #262626;
+    color: #79cf00;
+    font-size: 16px;
+    cursor: pointer;
 }

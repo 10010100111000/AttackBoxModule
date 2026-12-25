@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'big0us',
                 'email' => 'big0us@uhc.test',
                 'country' => 'Brazil',
-                'bio' => 'Big0us is a man of mystery, there is not much known about him and due to winning the first UHC Season 1 Tournament, there is not much footage for others to study. The only thing players can gather about this guy is what is on his <a href="https://bigous.me">blog</a> and that he can hack.',
+                'bio' => 'Big0us is a man of mystery, there is not much known about him and due to winning the first UHC Season 1 Tournament, there isn't much footage for others to study. The only thing players can gather about this guy is what is on his <a href="https://bigous.me">blog</a> and that he can hack.',
                 'password' => '$2y$10$Cuf2DxXbrTQSKYWL6n3Kbeqq6TaZ3KCgISO8FdGpsNZ5aEa6lSx6G',
             ],
             [
