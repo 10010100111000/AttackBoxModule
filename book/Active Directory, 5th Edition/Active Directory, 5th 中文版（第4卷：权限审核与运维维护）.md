@@ -590,7 +590,7 @@ ADUC 的“安全”选项卡提供常用权限摘要，适合管理较宽泛的
 
 因此，除非有明确的安全或管理理由，不应随意阻止继承。若确实需要保护某个对象或分支，应记录对象 DN、保护原因、被保留或删除的继承 ACE，以及负责维护该对象权限的团队。还应检查该对象是否依赖父容器提供的管理权限，避免在隔离继承时意外移除必要的运维访问。
 
-##### 规则 5：记录特殊权限变更
+##### 规则 5：保留权限变更记录
 
 目录权限问题往往不是某一条 ACE 单独造成的，而是对象默认安全描述符、父容器继承、组成员关系和后续手动修改共同作用的结果。没有变更记录时，管理员很难判断某项权限为何存在、由谁批准，以及它是否仍有业务必要。
 
@@ -2022,7 +2022,7 @@ IFM 只提供初始数据库内容。新 DC 完成安装后，仍然需要与复
 
 *图 18-1. 三种不同场景的处理方式。IFM 是新 DC 部署的加速方法，不是 AD 数据恢复模式。*
 
-#### 非权威还原：让故障 DC 重新跟上健康伙伴
+#### 非权威还原与入站复制
 
 当一台 DC 的本地数据库损坏或状态落后，而其他 DC 仍保存正确数据时，可以使用非权威还原。恢复后的 DC 会从健康复制伙伴接收更新，使本地目录重新与域内当前状态一致。
 
@@ -2030,7 +2030,7 @@ IFM 只提供初始数据库内容。新 DC 完成安装后，仍然需要与复
 
 #### 在 DSRM 中执行系统状态还原
 
-在恢复 AD DS 数据库之前，需要将域控制器启动到目录服务还原模式（Directory Services Restore Mode，DSRM）。DSRM 让 AD DS 离线运行，以便还原系统状态。登录时使用 DSRM 管理员账户及其密码，而不是依赖正在恢复的域身份验证服务。
+在恢复 AD DS 数据库之前，需要将域控制器启动到目录服务还原模式（Directory Services Restore Mode，DSRM）。DSRM 启动 Windows 时不启动 AD DS，使目录数据库处于离线状态，以便还原系统状态。登录时使用 DSRM 管理员账户及其密码，而不是依赖正在恢复的域身份验证服务。
 
 可以在提升权限的命令提示符中设置 DSRM 启动模式并重启：
 
@@ -2068,7 +2068,7 @@ C:\> shutdown /r /t 0
 
 > **注意：AD DS 与 SYSVOL 是两条不同的恢复边界。** `wbadmin` 的 `-authsysvol` 参数用于对 SYSVOL 执行权威同步，不等于将 AD DS 中的用户、组或 OU 对象标记为权威。SYSVOL 当前使用 DFS Replication（DFSR）时，应遵循对应的 DFSR 权威或非权威同步流程。
 
-#### 权威还原：让指定对象重新传播
+#### 权威还原与对象复制
 
 假设某个用户或 OU 被误删，而且删除操作已经复制到其他 DC。此时仅执行系统状态还原是不够的：恢复后的 DC 会从伙伴接收删除操作，刚刚恢复的对象又会被删除。
 
@@ -2096,13 +2096,13 @@ C:\> ntdsutil "authoritative restore" "restore subtree OU=Sales,DC=corp,DC=examp
 
 应尽可能选择最小的恢复范围。权威还原一个 OU 子树时，该子树中的其他对象和属性也会回到备份时的状态；备份创建后对这些对象所做的合法修改可能因此丢失。不要为了恢复一个用户，就不加区分地对整个域执行权威还原。
 
-执行权威还原时，`ntdsutil` 会提高目标对象的版本号，使其在后续复制中优先于其他 DC 上的对应对象。对于涉及链接属性（Linked Attributes）的对象，工具还可能生成用于恢复链接关系的 LDIF 文件。恢复用户、组或计算机对象时，应特别检查组成员关系等关联数据，不能只确认对象名称重新出现就认为恢复完整。
+执行权威还原时，`ntdsutil` 会提高目标对象相关属性的复制版本号，使还原的属性值在后续复制冲突处理中取得优先地位。对于涉及链接属性（Linked Attributes）的对象，工具还可能生成用于恢复链接关系的 LDIF 文件。恢复用户、组或计算机对象时，应特别检查组成员关系等关联数据，不能只确认对象名称重新出现就认为恢复完整。
 
 #### 完整权威还原与林恢复
 
 完整权威还原会影响非常大范围的目录对象，可能覆盖大量在备份之后产生的有效更改。它不是常规的单对象恢复方式，也不应被用作一般的“撤销操作”。
 
-如果整个林或多个域受到破坏，应按照 Active Directory 林恢复（Forest Recovery）流程进行规划：先确认可信备份、恢复关键域控制器、隔离不可信复制伙伴，再逐步恢复域间信任、DNS、GC、FSMO 角色及其他 DC。不能将单台 DC 的普通还原步骤直接套用到整个林。
+如果整个林受到破坏，应采用 Active Directory 林恢复（Forest Recovery）流程。先确定可信备份并隔离不可信的可写 DC，再从备份恢复各域至少一台可写 DC。初始恢复阶段对 AD DS 执行非权威还原，并为各域首台恢复的可写 DC 建立权威 SYSVOL 副本；随后按林恢复计划处理 DNS、GC、FSMO 角色、信任关系及其余 DC。参见 [Microsoft Learn：Determine how to recover the forest](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-determine-how-to-recover)。
 
 参考：[Microsoft Learn：Perform a nonauthoritative restore of AD DS](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-perform-nonauthoritative-restore)、[Microsoft：Restore user accounts and groups in AD](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/retore-deleted-accounts-and-groups-in-ad)、[wbadmin start systemstaterecovery](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wbadmin-start-systemstaterecovery)。
 
