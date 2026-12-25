@@ -82,11 +82,11 @@ def main():
             "Challenge metadata and Flag")
 
     smoke = read("labs/blackout-ops/tests/parser_diff_smoke.py")
-    require("user(email" in smoke and "query{me" in smoke and "filename*=" in smoke and "duplicate-" in smoke and '"filename= in smoke,
+    require("user(email" in smoke and "query{me" in smoke and "filename*=" in smoke and "duplicate-" in smoke and "filename=" in smoke,
             "official, duplicate and malformed multipart differential smoke")
 
     html_smoke = read("labs/blackout-ops/tests/html_bot_smoke.py")
-    require('a="hoge.png"' in html_smoke and '"filename= in html_smoke and "BLACKOUT_HTML_BOT_CANARY" in html_smoke and "location.href = '/dashboard'" in html_smoke,
+    require('a="hoge.png"' in html_smoke and '"filename=' in html_smoke and "BLACKOUT_HTML_BOT_CANARY" in html_smoke and "location.href = '/dashboard'" in html_smoke,
             "multipart HTML upload and admin browser execution smoke")
 
     admin_smoke = read("labs/blackout-ops/tests/admin_bot_smoke.py")
