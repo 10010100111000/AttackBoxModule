@@ -40,6 +40,11 @@ login=gql(
 )["login"]
 assert login["verified"] is False
 
+me=gql(
+    "query{me{id email inviteCode verified}}"
+)["me"]
+assert me["inviteCode"] == user["inviteCode"] and me["verified"] is False
+
 verified=gql(
     "mutation($code:String!){verifyAccount(inviteCode:$code){id verified}}",
     {"code":user["inviteCode"]}
