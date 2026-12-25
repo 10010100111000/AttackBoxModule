@@ -99,12 +99,12 @@ try:
     child.expect(prompt)
     pane_text = re.sub(r"\s+", " ", pane.replace("\\x00", " "))
     match = re.search(
-        r"echo\s+['\"]?([A-Za-z0-9]+)['\"]?\s+\|\s+sudo\s+-S\s+nano\s+/etc/firewall\.sh",
+        r"echo\s+['\"]?([A-Za-z0-9]+)['\"]?\s+\|\s+sudo\s+-S\s+-p\s+['\"]{2}\s+-v\s+&&\s+sudo\s+-n\s+/usr/bin/nano\s+/etc/firewall\.sh",
         pane_text
     )
     if match is None:
         diagnostic_lines = [
-            re.sub(r"(echo\\s+)[A-Za-z0-9]+", r"\\1[REDACTED]", line)
+            re.sub(r"(echo\s+)[A-Za-z0-9]+", r"\1[REDACTED]", line)
             for line in pane.splitlines()
             if any(marker in line for marker in ("echo", "sudo", "nano", "sadm_session"))
         ]
