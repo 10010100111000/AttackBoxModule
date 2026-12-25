@@ -140,7 +140,7 @@ try:
 
     def tmux_send(text):
         child.sendline(
-            "tmux send-keys -t sadm_session -l "
+            "tmux send-keys -t sadm_session "
             + shlex.quote(text)
             + " C-m"
         )
