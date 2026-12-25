@@ -1990,6 +1990,10 @@ C:\> repadmin /replsummary
 
 #### 其他 DC 健康时：重建并重新提升
 
+历史界面：Windows Server 2008 的故障 DC 删除确认对话框。
+
+![Windows Server 2008 removing a failed domain controller](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663538.webp)
+
 如果故障 DC 已经无法修复，而其他 DC 仍保存正确的目录数据，常见做法是清理故障 DC 的目录元数据，然后重建服务器并重新提升为 DC。
 
 需要区分两种情况：
@@ -2014,6 +2018,16 @@ PS C:\> Install-ADDSDomainController -DomainName "corp.example" -InstallDns -Sit
 执行提升前，必须确认服务器名称、静态 IP、DNS 客户端配置、站点与子网映射、时间同步和复制源都正确。提升过程中会要求设置 DSRM 密码；该密码用于目录服务还原模式下的本地维护登录，不是域用户密码。提升完成后，通过检查 AD DS、DNS、SYSVOL 和目录复制状态确认新 DC 已正常提供服务。
 
 #### 使用 IFM 减少新 DC 的初始复制流量
+
+历史资料：Windows Server 2003/2008 的 IFM 媒体准备与 dcpromo 向导。现代部署以本节 PowerShell 流程为准。
+
+![Restoring to an alternate location](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663539.webp)
+
+![Contents of IFM media](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663540.webp)
+
+![Starting dcpromo in advanced mode](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663541.webp)
+
+![Using Install from Media](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663542.webp)
 
 从媒体安装（Install from Media，IFM）使用预先生成的目录数据媒体部署新 DC，以减少初始目录复制流量。它适用于目录数据库较大、站点之间带宽有限，或需要通过受控介质向远程站点传送初始目录数据的场景。
 
@@ -2062,6 +2076,20 @@ Active Directory 的还原操作涉及两个层次：
 在支持 VM-Generation ID 的虚拟化平台上，Windows Server 2012 及后续版本的虚拟 DC 可以检测虚拟机世代标识的变化。检测到变化后，AD DS 会重置 Invocation ID 并废弃当前 RID 池，以降低复制更新被错误忽略及重复分配 SID 的风险。VM-Generation ID 是虚拟化平台提供的标识，与 AD DS 的 Invocation ID 不同。该保护机制不能恢复已经丢失的目录更新，也不能替代受支持的备份和林恢复流程。
 
 #### 在 DSRM 中执行系统状态还原
+
+历史界面：早期 DSRM 启动选项、NT Backup 与 Windows Server Backup 恢复向导。现代系统状态恢复以本节流程为准。
+
+![Directory Services Restore Mode](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663543.webp)
+
+![Backup or restore options](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663544.webp)
+
+![Restore selection](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663545.webp)
+
+![Restore junction points](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663546.webp)
+
+![Selecting a backup to restore from with Windows Server Backup](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663547.webp)
+
+![System State Recovery location](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663548.webp)
 
 在恢复 AD DS 数据库之前，需要将域控制器启动到目录服务还原模式（Directory Services Restore Mode，DSRM）。DSRM 启动 Windows 时不启动 AD DS，使目录数据库处于离线状态，以便还原系统状态。登录时使用 DSRM 管理员账户及其密码，而不是依赖正在恢复的域身份验证服务。
 
