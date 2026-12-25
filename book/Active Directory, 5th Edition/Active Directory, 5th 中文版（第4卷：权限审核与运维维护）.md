@@ -1622,6 +1622,10 @@ Get-ADForest | Select-Object SchemaMaster
 
 **正常转移 Schema Master**
 
+历史界面：Schema MMC 中的操作主机对话框，用于正常转移角色。
+
+![Transferring the schema master FSMO](./image/17.%20Designing%20and%20Implementing%20Schema%20Extensions/httpatomoreillycomsourceoreillyimages1663532.webp)
+
 计划维护或替换角色持有者时，应使用正常转移（Transfer），而不是 Seize。可以使用 Active Directory Schema MMC 管理单元，也可以使用 PowerShell：
 
 ```powershell
@@ -1901,6 +1905,18 @@ Active Directory Domain Services（AD DS）是由多个域控制器（Domain Con
 > **核心区别**：系统状态备份保存的是一组可用于恢复域控制器的系统组件，不等于只备份 `ntds.dit`。恢复域控制器时，也不能只把数据库文件复制回原目录。
 
 #### 使用 Windows Server Backup 或 wbadmin
+
+历史界面：前三图为早期 NT Backup 向导、进阶模式和计划任务；后两图为早期 Windows Server Backup 界面及错误示例。现代备份操作以本节命令和当前版本支持条件为准。
+
+![NT Backup or Restore Wizard](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663533.webp)
+
+![Advanced mode NT backup](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663534.webp)
+
+![Scheduling NT Backup](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663535.webp)
+
+![Windows Server Backup](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663536.webp)
+
+![Windows Server Backup error](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663537.webp)
 
 Windows Server Backup 可以通过图形界面执行系统状态备份；在自动化环境中，也可以使用 `wbadmin`。下面的示例将系统状态备份保存到独立的 E: 卷：
 
