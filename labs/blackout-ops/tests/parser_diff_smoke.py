@@ -89,11 +89,18 @@ assert malformed.status_code==200,(malformed.status_code,malformed.text)
 malformed_get=session.get(BASE+"/files/"+malformed_name,timeout=10)
 assert malformed_get.status_code==200 and malformed_get.content==marker
 
-# A normal image-extension upload also works; the proxy checks only the name.
-plain_name="plain-"+uuid.uuid4().hex[:8]+".jpg"
-plain=upload(f'filename="{plain_name}"',marker)
-assert plain.status_code==200,(plain.status_code,plain.text)
-plain_get=session.get(BASE+"/files/"+plain_name,timeout=10)
-assert plain_get.status_code==200 and plain_get.content==marker
+# The LAC source excerpt's exact allow-list is jpg, png and gif.
+for extension in ("jpg", "png", "gif"):
+    filename = "allowed-" + uuid.uuid4().hex[:8] + "." + extension
+    response = upload(f'filename="{filename}"', marker)
+    assert response.status_code == 200, (extension, response.status_code, response.text)
+    saved = session.get(BASE + "/files/" + filename, timeout=10)
+    assert saved.status_code == 200 and saved.content == marker
+
+# The independent writeup describes .jpeg as accepted, but the LAC source
+# excerpt's actual allow-list omits it. Keep the implementation source-backed.
+jpeg_name = "not-allowed-" + uuid.uuid4().hex[:8] + ".jpeg"
+jpeg = upload(f'filename="{jpeg_name}"', marker)
+assert jpeg.status_code == 400, (jpeg.status_code, jpeg.text)
 
 print("BLACKOUT OPS MULTIPART DIFFERENTIAL SMOKE PASS")
