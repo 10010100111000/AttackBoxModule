@@ -63,6 +63,7 @@ def proxy(home, initialize=False):
         probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         probe.bind(('127.0.0.1', 8080))
     jar = find_burp_jar()
+    print(f'Initializing Burp from {jar} ({jar.stat().st_size} bytes)', flush=True)
     arguments = ['/usr/bin/java', '-Djava.awt.headless=true', f'-Duser.home={home}',
                  f'-Djava.util.prefs.userRoot={home}', '-jar', str(jar),
                  '--disable-auto-update', f'--user-config-file={USER_CONFIG}']
@@ -83,7 +84,7 @@ def proxy(home, initialize=False):
             last_error = ''
             while time.monotonic() < deadline:
                 if process.poll() is not None:
-                    raise RuntimeError('Burp exited before its proxy became ready')
+                    raise RuntimeError(f'Burp exited before its proxy became ready (exit code {process.returncode})')
                 try:
                     with client.open('http://burp/cert', timeout=2) as response:
                         certificate = response.read(1024 * 1024)
@@ -109,13 +110,15 @@ def retain_seed_preferences(home):
     """Keep the actual CA and accepted terms; discard build-device identities."""
     directory = home / '.java/.userPrefs/burp'
     prefs = directory / 'prefs.xml'
+    if not prefs.is_file():
+        raise RuntimeError(f'Burp preferences missing at {prefs}; cannot verify CA persistence')
     root = ET.parse(prefs).getroot()
     entries = {entry.get('key'): entry for entry in root.findall('entry')}
     # --use-defaults can start Burp without writing the EULA preference.
     # Require its real CA, but never manufacture an accepted-license flag.
     required = {'caCert'}
     if not required <= entries.keys() or any(not entries[key].get('value') for key in required):
-        raise RuntimeError('Burp did not persist its CA certificate')
+        raise RuntimeError(f'Burp did not persist its CA certificate; preference keys: {sorted(entries)}')
     if not entries.get('eulacommunity') or not entries['eulacommunity'].get('value'):
         print('Burp did not persist EULA acceptance; interactive acceptance may be required', file=sys.stderr)
     for entry in list(root):
