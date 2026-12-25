@@ -1421,7 +1421,7 @@ SAML 工件（Artifact）是用于引用相应协议消息的短标识，而不�
 
 在了解了活动目录联合身份验证服务( Active Directory Federation Services ,ADFS )的服务器角色和一些常见拓扑之后，接下来我们将逐步完成 ADFS 环境的部署和初始配置。我们将配置的环境如图 21-3所示。具体来说，我们将安装一台独立的联合服务器( Federation Server )以及一台独立的联合服务器代理( Federation Server Proxy )。配置存储将使用 Windows 内部数据库。
 
-在深入之前，我们需要做出一个配置决策——环境的完全限定域名( Fully Qualified Domain Name ,FQDN )应该是什么？这个名称需要能够在内部和外部均可解析。这是用户进行身份验证时将被重定向到的 URL，也是信赖方( Relying Party )进行联合身份验证时所使用的 URL。从技术上讲，只要该 URL 能够在内部解析到联合服务器、在外部解析到联合服务器代理，选择什么 URL 并无影响，但请记住，这个 URL 日后将无法更改。
+在深入之前，我们需要做出一个配置决策——环境的完全限定域名( Fully Qualified Domain Name ,FQDN )应该是什么？这个名称需要能够在内部和外部均可解析。这是用户进行身份验证时将被重定向到的 URL，也是信赖方( Relying Party )进行联合身份验证时所使用的 URL。从技术上讲，只要该 URL 能够在内部解析到联合服务器、在外部解析到 Web Application Proxy，选择什么 URL 并无影响。联合服务名称并非在技术上绝对不可更改，但更改后必须同步处理 TLS 证书、HOST SPN、DNS、负载均衡、WAP 配置、联合元数据以及各信赖方和声明提供方的信任配置，因此应在部署前确定，并将后续变更视为高风险迁移。
 
 我们见过的几个常见示例包括：
 
@@ -1467,7 +1467,7 @@ Active Directory 联合身份验证服务( Active Directory Federation Services 
 
 图 21-7. DigiCert 证书
 
-除用于 HTTPS 传输保护的 TLS 证书外，AD FS 还配置服务通信证书（Service Communications Certificate），用于联合服务器之间的 WCF 消息安全。默认情况下，服务通信证书与 SSL/TLS 证书使用同一张证书；也可以按部署要求单独配置。它不负责签署联合令牌。
+除用于 HTTPS 传输保护的 TLS 证书外，AD FS 还配置服务通信证书（Service Communications Certificate），用于联合服务器之间的 WCF 消息安全。默认情况下，服务通信证书与 SSL/TLS 证书使用同一张证书；也可以按部署要求单独配置。若二者共用同一张证书，SSL/TLS 证书续期后必须手动将新证书重新指定为服务通信证书，这一步不会自动完成。它不负责签署联合令牌。
 
 联合服务还使用令牌签名证书（Token-Signing Certificate）和令牌解密证书（Token-Decrypting Certificate，也称 Token-Encryption Certificate）。令牌签名证书的私钥用于签署本服务发出的令牌；令牌解密证书用于解密其他可信声明提供方加密后发给本服务的令牌。当前受支持的 AD FS 版本默认会自动生成自签名令牌签名与令牌解密证书，并在启用自动证书轮换时由 AD FS 管理续期和提升；外部 CA 证书可以使用，但续订和轮换需要管理员自行安排。证书的信任对象及密钥用途不同，不能把 TLS、服务通信、令牌签名和令牌解密视为同一类用途。参见 [Microsoft：AD FS 证书要求](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/design/ad-fs-requirements)。参见 [Microsoft：令牌签名和解密证书](https://learn.microsoft.com/windows-server/identity/ad-fs/operations/configure-ts-td-certs-ad-fs)。
 
