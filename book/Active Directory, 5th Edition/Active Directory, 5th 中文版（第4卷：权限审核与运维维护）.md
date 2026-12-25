@@ -1833,7 +1833,7 @@ Active Directory 不提供普通意义上的架构对象删除操作。类和属
 
 **架构标识的后续处理**
 
-失效对象仍保留在 Schema NC 中，且不会自动被删除或重命名。对于 Windows Server 2003 及更高林功能级别，协议的架构唯一性检查允许在满足相关约束时，将失效定义原有的 OID、`lDAPDisplayName` 或 `schemaIDGUID` 用于替代定义；这不表示标识会被自动释放，也不表示可以复用仍在使用中的标识。MS-ADTS §3.1.1.2.3 对此类唯一性检查规定了例外：在 Windows Server 2003 及更高林功能级别下，除活动架构对象外，设置 FLAG_ATTR_IS_RDN 的属性以及被任一架构类 rDNAttID 引用的属性仍属于检查集合。msDS-IntId 和非零 linkID 则具有独立的全 Schema NC 唯一性约束，不随林功能级别改变。OID、LDAP Display Name 和 schemaIDGUID 分别承担不同的标识职责；某一标识满足复用条件，不代表其他标识也必然满足唯一性检查。尤其是 schemaIDGUID 还可能被对象特定 ACE 引用，替换定义时应评估既有安全描述符的授权语义。新建独立类和属性仍应优先分配新的组织 OID 和名称；若为修复错误定义而重用失效标识，必须检查旧对象依赖、唯一性规则和重新启用旧定义时可能产生的冲突。
+失效对象仍保留在 Schema NC 中，且不会自动被删除或重命名。对于 Windows Server 2003 及更高林功能级别，协议的架构唯一性检查允许在满足相关约束时，将失效定义原有的 OID、`lDAPDisplayName` 或 `schemaIDGUID` 用于替代定义；这不表示标识会被自动释放，也不表示可以复用仍在使用中的标识。MS-ADTS §3.1.1.2.3 对此类唯一性检查规定了例外：在 Windows Server 2003 及更高林功能级别下，除活动架构对象外，设置 FLAG_ATTR_IS_RDN 的属性以及被任一架构类 rDNAttID 引用的属性仍属于检查集合。msDS-IntId 和非零 linkID 则具有独立的全 Schema NC 唯一性约束，不随林功能级别改变。OID、LDAP Display Name 和 schemaIDGUID 分别承担不同的标识职责。`attributeID` 和 `governsID` 分别保存属性与类的 OID；`schemaIDGUID` 用于架构定义的 GUID 标识，也可参与对象特定 ACE 的授权匹配；`msDS-IntId` 是目录服务使用的内部属性标识符；`linkID` 则标识链接属性及其正向、反向关系。这些标识符的用途与唯一性检查范围不同。某一标识满足复用条件，不代表其他标识也必然满足唯一性检查。尤其是 schemaIDGUID 还可能被对象特定 ACE 引用，替换定义时应评估既有安全描述符的授权语义。新建独立类和属性仍应优先分配新的组织 OID 和名称；若为修复错误定义而重用失效标识，必须检查旧对象依赖、唯一性规则和重新启用旧定义时可能产生的冲突。
 
 在 AD Schema MMC 中，可以通过“视图”→“失效对象”显示已失效的类和属性，查看历史架构扩展及其迁移情况。
 
@@ -1866,7 +1866,7 @@ Active Directory 不提供普通意义上的架构对象删除操作。类和属
 5. **解除旧定义引用并标记失效**：移除活动类对旧定义的引用，清理旧属性值或旧类实例，确认满足失效条件后再将旧架构对象标记为 Defunct。
 6. **重新执行架构准备**：确认新旧定义及依赖关系符合架构约束后，再按 Microsoft 支持的流程运行对应版本的 `adprep`。
 
-不能把“标记失效”当作自动修复冲突的快捷操作。失效对象仍保留在架构中，其 OID 和名称也不会自动释放；具体如何处理冲突，必须依据冲突类型和 Microsoft 的架构升级错误信息制定方案。涉及 Microsoft 保留 OID 或系统架构对象时，应使用 Microsoft 支持的修复指导，不要自行重命名或重新分配系统定义。
+不能把“标记失效”当作自动修复冲突的快捷操作。失效对象仍保留在架构中。替代定义能否使用旧 OID 或名称，取决于林功能级别及对应标识符的唯一性检查；旧架构对象的 DN 仍然存在，不能直接在相同 DN 创建新对象。具体如何处理冲突，必须依据冲突类型和 Microsoft 的架构升级错误信息制定方案。涉及 Microsoft 保留 OID 或系统架构对象时，应使用 Microsoft 支持的修复指导，不要自行重命名或重新分配系统定义。
 
 参考：[Microsoft Learn：Prepare a Forest for a Windows Server Domain Controller](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/upgrade-domain-controllers)、[Microsoft Learn：Adprep](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/adprep)、[RFC 2849：LDAP Data Interchange Format](https://www.rfc-editor.org/rfc/rfc2849)。
 
