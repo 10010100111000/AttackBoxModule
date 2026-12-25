@@ -6,6 +6,12 @@ pgrep -x sshd >/dev/null
 pgrep -x apache2 >/dev/null
 
 mongo --quiet --eval 'db.adminCommand({ping:1}).ok' 2>/dev/null | grep -qx '1'
+mongo --quiet --eval 'db.getSiblingDB("mango").users.count()' 2>/dev/null | grep -qx '2'
+mongo --quiet --eval 'db.getSiblingDB("mango").users.findOne({username:"admin"})._id' 2>/dev/null | grep -Fq '5d8e25334f3bf1432628927b'
+mongo --quiet --eval 'db.getSiblingDB("mango").users.findOne({username:"mango"})._id' 2>/dev/null | grep -Fq '5d8e25364f3bf1432628927c'
+mongo --quiet --eval 'var d=db.getSiblingDB("mango").users.findOne({username:"admin"}); print(Object.keys(d).sort().join(","))' 2>/dev/null | grep -qx '_id,password,service_reference,username'
+mongo --quiet --eval 'var d=db.getSiblingDB("mango").users.findOne({username:"mango"}); print(Object.keys(d).sort().join(","))' 2>/dev/null | grep -qx '_id,password,username'
+mongo --quiet --eval 'db.getSiblingDB("mango").users.getIndexes().map(function(x){return x.name}).sort().join(",")' 2>/dev/null | grep -qx '_id_'
 
 http_response="$(wget --timeout=5 --tries=1 --server-response -O /dev/null http://127.0.0.1/ 2>&1 || true)"
 http_code="$(printf '%s\n' "$http_response" | awk '$1 ~ /^HTTP\// { code=$2 } END { print code }')"
