@@ -66,6 +66,9 @@ try {
         request('GET', '/login.html');
         $xsrf = xsrfCookie();
     }
+    if ($xsrf === '') {
+        throw new RuntimeException('Duplicati did not issue an XSRF cookie');
+    }
 
     $nonceResponse = request(
         'POST',
