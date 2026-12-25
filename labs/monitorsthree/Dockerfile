@@ -7,10 +7,22 @@ ARG DUPLICATI_VERSION=2.0.8.1_beta_2024-05-07
 ARG DUPLICATI_SHA256=516d83a78123f876a85e012d8adfccb31e77cdaf9bf85d527ce30b5541094675
 ARG MONITORSTHREE_EXPORT_COMMIT=9465e4c55a290db44bdc34a66d6fefe08847a59a
 ARG MONITORSTHREE_EXPORT_BLOB=13f8a24d2ec29d96b2a21b46a5943519521b5d14
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git unzip zip \
+ARG XSP_COMMIT=3330ff0790eaa48b0b54174edc0736b9b6006841
+RUN apt-get update && apt-get install -y --no-install-recommends \
+ ca-certificates curl git unzip zip autoconf automake build-essential libtool libtool-bin pkg-config mono-devel \
  && git clone --depth 1 --branch "$CACTI_REF" https://github.com/Cacti/cacti.git /tmp/cacti \
  && test "$(git -C /tmp/cacti rev-parse HEAD)" = "$CACTI_COMMIT" \
- && rm -rf /tmp/cacti/.git \
+ && git clone --depth 1 --branch main https://github.com/mono/xsp.git /tmp/xsp \
+ && test "$(git -C /tmp/xsp rev-parse HEAD)" = "$XSP_COMMIT" \
+ && cd /tmp/xsp \
+ && NOCONFIGURE=1 ./autogen.sh \
+ && ./configure --prefix=/usr --disable-maintainer-mode \
+ && make -j2 \
+ && make install DESTDIR=/tmp/xsp-install \
+ && test -x /tmp/xsp-install/usr/bin/xsp4 \
+ && find /tmp/xsp-install/usr/lib/mono -name xsp4.exe -print -quit | grep -q . \
+ && cd / \
+ && rm -rf /tmp/xsp/.git /tmp/cacti/.git \
  && mkdir -p /opt/duplicati /tmp/monitorsthree-export /tmp/monitorsthree-backups \
  && curl --retry 3 --retry-delay 2 -fsSL "https://updates.duplicati.com/beta/duplicati-$DUPLICATI_VERSION.zip" -o /tmp/duplicati.zip \
  && echo "$DUPLICATI_SHA256  /tmp/duplicati.zip" | sha256sum -c - \
@@ -53,6 +65,8 @@ RUN printf '%s\n' \
  libmono-system-serviceprocess4.0-cil libmono-system-web-services4.0-cil mono-xsp4 monodoc-http \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=upstream /tmp/cacti /var/www/html/cacti
+COPY --from=upstream /tmp/xsp-install/usr/bin/xsp4 /usr/bin/xsp4
+COPY --from=upstream /tmp/xsp-install/usr/lib/mono/ /usr/lib/mono/
 COPY --from=upstream /opt/duplicati /usr/lib/duplicati
 COPY --from=upstream /tmp/Duplicati-server.sqlite /opt/duplicati/config/Duplicati-server.sqlite
 COPY --from=upstream /tmp/CTADPNHLTC.sqlite /opt/duplicati/config/CTADPNHLTC.sqlite
