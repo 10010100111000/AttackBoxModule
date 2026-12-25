@@ -73,6 +73,7 @@ RUN set -eu; \
  mv /home/marcus /source/home/marcus; ln -s /source/home/marcus /home/marcus; \
  mv /opt /source/opt; ln -s /source/opt /opt; \
  mv /etc/cron.d /source/etc/cron.d; ln -s /source/etc/cron.d /etc/cron.d; \
+ mv /var /source/var; ln -s /source/var /var; \
  mv /tmp /source/tmp; ln -s /source/tmp /tmp; \
  chmod 0755 /source /source/home /source/opt /source/etc; \
  chmod 1777 /source/tmp
