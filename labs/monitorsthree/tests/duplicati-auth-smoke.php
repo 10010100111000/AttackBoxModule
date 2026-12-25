@@ -72,7 +72,7 @@ function cookieValue(string $name): string
 
         $parts = explode("\t", $line);
         if (count($parts) >= 7 && $parts[5] === $name) {
-            return urldecode($parts[6]);
+            return rawurldecode($parts[6]);
         }
     }
 
