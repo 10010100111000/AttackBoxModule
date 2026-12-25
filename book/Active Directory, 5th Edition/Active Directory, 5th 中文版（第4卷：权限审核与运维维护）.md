@@ -804,11 +804,11 @@ adfind -sc s:info searchFlags -adcsv | admod searchFlags::{{.:SET:256}} -upto 1
 
 #### 跟踪上次交互式登录信息
 
-Active Directory 支持一系列属性,在启用这些属性后,可将用户上次成功和失败的 Ctrl-Alt-Delete 登录的日期与时间,以及发生这些登录的计算机主机名存入目录中。这些属性是目录中 `user` 类的一部分。您可能想知道,它和 `lastLogonTimeStamp` 属性有什么区别。`lastLogonTimeStamp` 属性采用特殊机制,把更新频率限制在较低的区间(大致每 10 到 14 天一次),而且它不存储与登录尝试相关联的主机名。而这些新属性则会立即更新。
+Active Directory 的交互式登录统计信息功能通过用户对象上的四项目录属性，记录上次成功交互式登录时间、上次失败交互式登录时间及相关失败次数。这四项属性不记录客户端计算机名称。它们与用于近似判断账户近期登录活动的 `lastLogonTimestamp` 不同：后者通过更新间隔减少复制负载，不用于展示逐次的交互式登录统计信息；前者在适用的登录操作发生时更新，并通过目录复制传播。
 
-在评估此功能是否适合您的环境时,需要牢记它存在若干限制。首先,该功能仅跟踪交互式登录。换言之,只有用户在 Windows Vista 或更高版本的计算机上按下 Ctrl-Alt-Delete 时发生的登录才会被跟踪。若要启用跟踪,用户所在的域必须运行在 Windows Server 2008 功能级别( Functional Level )或更高版本,并且必须在客户端和域控制器( Domain Controller ,DC)上启用某个注册表设置。
+此功能针对受支持 Windows 客户端的交互式登录，不是对网络登录、服务登录或所有 Kerberos 票据请求的通用计数。对于域账户，域功能级别必须达到 Windows Server 2008 或更高；用于存储和显示登录统计信息的配置还需分别在域控制器和客户端生效。这里的功能级别是域功能级别（DFL），不是林功能级别（FFL）或客户端操作系统版本。
 
-该注册表设置是名为 `DisplayLastLogonInfo` 的 `REG_DWORD`,位于 `HKLM\Sotware\Microsoft\Windows\CurrentVersion\Policies\System`。如果在域控制器上将 `DisplayLastLogonInfo` 设置为 `1`,它便会开始将登录统计信息存储到 Active Directory 中。如果在客户端上将这个值设置为 `1`,那么当用户登录时,客户端将开始报告上次登录统计信息,类似于 Figure 16-17 所示的内容。
+该注册表设置是名为 `DisplayLastLogonInfo` 的 `REG_DWORD`,位于 `HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\System`。如果在域控制器上将 `DisplayLastLogonInfo` 设置为 `1`,它便会开始将登录统计信息存储到 Active Directory 中。如果在客户端上将这个值设置为 `1`,那么当用户登录时,客户端将开始报告上次登录统计信息,类似于 Figure 16-17 所示的内容。
 
 
 
@@ -840,9 +840,9 @@ Active Directory 支持一系列属性,在启用这些属性后,可将用户上�
 
   这是自启用该功能以来，用户发生的登录失败次数。
 
-- **`msDS-FailedInteractiveLogonCount AtLastSuccessfulLogon`**
+- **`msDS-FailedInteractiveLogonCountAtLastSuccessfulLogon`**
 
-  这是自用户上次成功进行 Ctrl-Alt-Delete 登录以来，失败的 Ctrl-Alt-Delete 登录次数。
+  这是截至上次成功交互式登录时记录的失败登录累计次数；它保存当时的计数状态，而不是每次读取时重新计算的实时计数。
 
 与 `lastLogonTimeStamp` 属性不同，这些属性没有更新频率保护机制。如果启用此功能，请记住，这些属性每次更新后，都会在下一个复制周期中进行复制。在繁忙的域中，这些属性每天可能会有数千次更新。此外，在域中有多台域控制器的环境中，无法保证向用户显示的值（如图 16-17所示）实际上就是最准确的值，因为这些属性会像目录中的任何其他更改一样进行复制。
 
@@ -1621,14 +1621,14 @@ LDIF 的常见 `changetype` 包括 `add`、`modify`、`modrdn` 和 `delete`。�
 
 使用 LDIF 创建可移植的架构扩展也很方便。只需在 LDIF 文件中添加或修改所需的 `classSchema` 和 `attributeSchema` 对象，管理员就可以使用 Windows 自带的 `ldifde` 或其他 LDIF 客户端将其导入 Active Directory。
 
-下面的 LDIF 示例会创建一个属性，以及一个包含该属性的辅助类：
+下面的 LDIF 示例先创建用于保存楼宇名称的单值 Unicode 字符串属性，再创建允许使用该属性的辅助类。字符串语法采用 `attributeSyntax: 2.5.5.12` 与 `oMSyntax: 64`；原本用于目录对象 DN 的 `2.5.5.1` / `127` 组合不适合保存普通楼宇名称。示例 OID `1.2.3.4.111.*` 仅用于教学，实际部署必须替换为组织合法分配且尚未占用的 OID：
 
 ~~~
 dn: cn=myCorp-ITUserBuilding,cn=schema,cn=configuration,dc=X
 changetype: add
 attributeID: 1.2.3.4.111.1
-attributeSyntax: 2.5.5.1
-oMSyntax: 127
+attributeSyntax: 2.5.5.12
+oMSyntax: 64
 isSingleValued: TRUE
 lDAPDisplayName: myCorp-ITUserBuilding
 objectClass: attributeSchema
@@ -1724,7 +1724,7 @@ Active Directory 不提供普通意义上的架构对象删除操作。类和属
 - 应用程序、同步规则或管理脚本是否仍读取或写入该属性；
 - 现有目录对象中是否仍保存该属性值。
 
-解除类定义中的引用后，还要迁移或清理现有对象上的属性值。完成这些工作，才能将属性标记为失效。
+解除活动类对该属性的引用是失效操作的架构前提。若现有对象仍保存该属性值，应先通过正常 LDAP 读取、迁移或清理数据，再将其标记为失效。在 Windows Server 2003 及更高林功能级别下，属性失效后不能再通过常规 LDAP 读取该属性的实例值，因此不能将数据迁移推迟到失效之后。
 
 **使类失效前**
 
@@ -1736,13 +1736,13 @@ Active Directory 不提供普通意义上的架构对象删除操作。类和属
 - 目录中是否仍存在该类的对象实例；
 - 应用程序是否仍依赖该类创建、查询或识别对象。
 
-解除活动类之间的引用后，还要迁移或删除该类的现有对象实例，再执行失效操作。
+解除活动类之间的引用后，还应评估现有对象实例及应用依赖，并按迁移计划处理。将类标记为失效不会自动删除该类已有的实例；实例是否需要先行迁移或删除取决于业务目标，不是失效操作一律要求的目录数据清空步骤。
 
 **失效后的状态**
 
-失效对象仍保留在 Schema NC 中，其 OID、LDAP Display Name 和架构对象 DN 也继续存在。目录服务不再允许使用失效类创建新实例，也不允许向对象写入失效属性；但管理员仍可以查询相关架构对象，并查找、迁移或删除遗留实例和属性值。
+失效的 `attributeSchema` 和 `classSchema` 对象仍保留在 Schema NC 中，目录服务拒绝使用失效类创建新实例，也拒绝写入失效属性。在 Windows Server 2003 及更高林功能级别下，失效属性的既有实例值不能通过常规 LDAP 读取；失效类的既有对象则仍可由适用的通用对象筛选方式查询。管理员仍能检查架构定义，但应在停用属性前完成旧值导出或迁移。
 
-例如，将自定义属性 `contosoEmployeeCode` 标记为失效后，已有用户对象中的该属性值不会自动消失。管理员需要先查询保存该属性的对象，迁移或清理这些值。对于失效类，原有对象实例也仍留在目录中，需要按应用迁移方案处理。
+例如，将自定义属性 `contosoEmployeeCode` 标记为失效后，已有用户对象中的属性值不会自动消失，但在现代林功能级别下已不能像活动属性那样正常读取。因此，应先导出并迁移属性值，再执行失效操作。对于失效类，原有对象实例仍留在目录中，应结合应用迁移计划处理。
 
 因此，停用某个应用时，应先迁移数据并更新依赖该类或属性的应用程序，再检查目录中是否还存在相关引用和对象实例，最后执行失效操作。
 
@@ -1754,11 +1754,11 @@ Active Directory 不提供普通意义上的架构对象删除操作。类和属
 
 **架构标识的后续处理**
 
-失效对象仍保留原来的 OID、LDAP Display Name 和对象 DN，这些标识不会因失效而自动空出来。后续新增类或属性时，应为新定义分配新的 OID 和名称，并在架构记录中保留旧定义的信息。
+失效对象仍保留在 Schema NC 中，且不会自动被删除或重命名。对于 Windows Server 2003 及更高林功能级别，协议的架构唯一性检查允许在满足相关约束时，将失效定义原有的 OID、`lDAPDisplayName` 或 `schemaIDGUID` 用于替代定义；这不表示标识会被自动释放，也不表示可以复用仍在使用中的标识。新建独立类和属性仍应优先分配新的组织 OID 和名称；若为修复错误定义而重用失效标识，必须检查旧对象依赖、唯一性规则和重新启用旧定义时可能产生的冲突。
 
 在 AD Schema MMC 中，可以通过“视图”→“失效对象”显示已失效的类和属性，查看历史架构扩展及其迁移情况。
 
-参考：[Microsoft Learn：Defunct Schema Objects](https://learn.microsoft.com/en-us/windows/win32/ad/defunct-schema-objects)、[MS-ADTS：Schema Object Constraints](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/)。
+参考：[Microsoft Learn：Disabling Existing Classes and Attributes](https://learn.microsoft.com/en-us/windows/win32/ad/disabling-existing-classes-and-attributes)、[MS-ADTS：Effects of Defunct Attributes and Classes](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/fe577946-f34c-4a34-a38d-5a67f8943229)、[MS-ADTS：Schema Attributes and Uniqueness](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/cf133d47-b358-4add-81d3-15ea1cff9cd9)。
 
 #### 缓解架构冲突
 
@@ -2175,7 +2175,7 @@ Active Directory 使用多主机复制，让多个 DC 能够同时处理大多�
 
 林中共有五个 FSMO 角色：
 
-- **林范围角色**：架构主控（Schema Master）和域命名主控（Domain Naming Master），每个林各有一个。
+- **林范围角色**：架构主机（Schema Master）和域命名主机（Domain Naming Master），每个林各有一个。
 - **域范围角色**：RID 主控（RID Master）、PDC 仿真器（PDC Emulator）和基础结构主控（Infrastructure Master），每个域各有一个。
 
 FSMO 角色持有者故障，并不意味着整个域会立即停止工作。许多目录操作仍可由其他 DC 处理；但依赖特定角色的管理操作可能无法完成。因此，管理员需要知道角色当前由谁持有，并在维护或故障时决定是否转移角色。
