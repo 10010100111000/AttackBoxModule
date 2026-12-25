@@ -100,8 +100,8 @@ assert "apt-get update -o Acquire::https::Verify-Peer=false" in attacker_dockerf
 assert "apt-get install -o Acquire::https::Verify-Peer=false -y --no-install-recommends ca-certificates=20261130ubuntu0.22.04.1" in attacker_dockerfile
 assert "xargs -r apt-get install -y --no-install-recommends" in dockerfile
 assert "xargs -r apt-get install -y --no-install-recommends" in attacker_dockerfile
-assert dockerfile.index("apt-get install -y --no-install-recommends ca-certificates=") < dockerfile.index("xargs -r apt-get install")
-assert attacker_dockerfile.index("apt-get install -y --no-install-recommends ca-certificates=") < attacker_dockerfile.index("xargs -r apt-get install")
+assert dockerfile.index("apt-get install -o Acquire::https::Verify-Peer=false -y --no-install-recommends ca-certificates=") < dockerfile.index("xargs -r apt-get install")
+assert attacker_dockerfile.index("apt-get install -o Acquire::https::Verify-Peer=false -y --no-install-recommends ca-certificates=") < attacker_dockerfile.index("xargs -r apt-get install")
 assert all("=" in line for line in apt_lock.splitlines())
 assert all("=" in line for line in attacker_apt_lock.splitlines())
 for package in (
