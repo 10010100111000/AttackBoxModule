@@ -11,6 +11,16 @@ Blackout Ops is the Easy Web challenge from HTB Business CTF 2025. The original 
 
 The source snippets disagree on the exact multipart bypass variant because they exercise different parser edge cases. The reconstruction keeps the upstream Lua validator and legacy Busboy parser, and the harmless player smoke covers the author-documented filename* form, LAC's quoted-parameter form, and duplicate filename form independently.
 
+### Parser differential cases
+
+| Source | Multipart disposition parameters | OpenResty interpretation | Busboy 0.3.1 interpretation |
+|---|---|---|---|
+| HTB author | filename="image.png"; filename*=UTF-8''attack.svg | image.png | attack.svg |
+| LAC source excerpt | a="hoge.png"; "filename"="/xss.svg" | no filename parameter | filename /xss.svg, reduced to xss.svg by Busboy's basename handling |
+| Community variant | filename="image.png"; filename="duplicate.svg" | first filename: image.png | last filename: duplicate.svg |
+
+The key distinction is not an SVG MIME-type trick. The Lua validator and Node upload route independently parse the same Content-Disposition header. The Lua code extracts only the ordinary filename parameter; the legacy Busboy parser has different parameter handling. The smoke test uses harmless marker bytes and checks the saved filename through the public static route.
+
 ## Reconstructed stack
 
 - Node.js 22.20.0, Express 4.21.2, Apollo Server 4.12.2 and GraphQL.js 16.9.0.
