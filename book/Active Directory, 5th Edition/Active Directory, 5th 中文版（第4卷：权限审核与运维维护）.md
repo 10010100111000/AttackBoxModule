@@ -1183,7 +1183,7 @@ ADAC 的 Dynamic Access Control 节点集中管理声明类型、资源属性、
 
 部署新 CAP 时，应先使用建议模式收集实际访问数据，确认资源分类、声明值和规则条件正确，再切换到强制模式。建议模式的审核结果必须结合事件中的主体、资源和策略信息分析，不能仅凭出现事件就认定用户已经被拒绝访问。
 
-若要记录建议模式和文件访问相关事件，应在文件服务器 GPO 中启用相应的高级审核子类别，包括“审核中央访问策略暂存”（Audit Central Access Policy Staging）和“审核文件系统”（Audit File System），并在文件/文件夹 SACL 中配置匹配的审核 ACE。审核策略、SACL 和 CAP 的 Staging 规则承担不同职责，必须分别配置。
+**暂存审核与普通文件访问审核应分别配置。** 要记录 Proposed Permissions 与 Current Permissions 的访问结果差异，在执行访问检查的文件服务器上启用高级审核子类别 **Audit Central Access Policy Staging**；发生差异时可生成安全事件 **4818**。这一类暂存差异审核不以额外配置文件 SACL 审核 ACE 为前提。若还需要记录普通文件访问事件（如 4663），则另外启用 **Audit File System**，并在相关文件或文件夹的 SACL 中设置匹配的审核 ACE。两类事件回答的问题不同：4818 用于比较拟议与现行中央策略，文件访问事件用于记录实际发生的受审核访问。
 
 参考：[Microsoft Learn：Dynamic Access Control Overview](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/dynamic-access-control-overview)、[Deploy a Central Access Policy](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/deploy-a-central-access-policy--demonstration-steps-)、[Central Access Policy Scenario](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/scenario--central-access-policy)、[Dynamic Access Control Objects in Active Directory](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/dacx/dynamic-access-control-containers-in-active-directory)。
 
@@ -1328,14 +1328,12 @@ DAC 不仅能为文件访问配置条件授权，也可以为审核设置条件�
 要使条件审核生成事件，需要完成三项配置：
 
 1. 在文件或文件夹 SACL 中添加审核 ACE，指定需要审核的操作、成功/失败以及 DAC 条件。
-2. 在文件服务器上启用匹配的高级审核策略，例如“审核文件系统”（Audit File System）；若要评估中央访问策略的建议模式，还要启用“审核中央访问策略暂存”（Audit Central Access Policy Staging）。
+2. 在文件服务器上启用与目标相符的高级审核子类别：文件访问的条件 SACL 对应 **Audit File System**；要额外评估中央访问策略建议权限与当前权限的差异，则独立启用 **Audit Central Access Policy Staging**。
 3. 确保文件服务器安全日志有足够容量，并将事件转发到集中日志系统，便于关联主体、资源路径、访问类型和策略条件。
 
-SACL 决定哪些访问需要审核，审核策略启用相应事件类别，DAC 条件则进一步筛选符合条件的用户、设备或资源。三者职责不同。若只配置条件审核 ACE 而没有启用相应审核策略，文件服务器不会按预期记录审核事件；若只启用审核策略而没有匹配的 SACL，也不会自动记录所有文件访问。
+对于**普通文件访问审核**，SACL 决定审核的主体、操作和条件，高级审核策略决定相应事件类别是否启用；只配置一端不能获得预期的文件访问审核事件。对于**中央访问策略暂存审核**，则由系统比较拟议与当前 CAP 的授权结果，在启用对应审核子类别并发生差异时记录 4818；不能误把普通文件 SACL 当作所有暂存差异事件的必要条件。暂存规则只用于部署前验证，并不实际拒绝请求。
 
-还要区分文件系统访问审核与中央访问策略建议模式审核：前者记录符合 SACL 的文件访问行为；后者用于评估中央访问策略如果强制执行，会对哪些访问产生影响。建议模式用于部署前验证策略，不等于实际拒绝访问。
-
-参考：[Microsoft Learn：Dynamic Access Control Overview](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/dynamic-access-control-overview)、[Microsoft Learn：Audit File System](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-file-system)。
+参考：[Microsoft Learn：Dynamic Access Control Overview](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/dynamic-access-control-overview)、[Microsoft Learn：Audit File System](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-file-system)、[Audit Central Access Policy Staging](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-central-access-policy-staging)、[Event 4818](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4818)。
 
 ### 16.9 本章小结
 
