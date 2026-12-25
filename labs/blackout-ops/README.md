@@ -81,18 +81,17 @@ The admin browser retains normal HTTP(S) navigation to evidence URLs, including 
 
 ## Current status
 
-**Baseline runtime acceptance passed on 2026-12-25** in [run #51753377040](https://github.com/10010100111000/AttackBoxModule/actions/runs/51753377040). A later source review found that the proxy restriction had been copied from the separate QuickBlog section of the LAC article, not Blackout Ops. This revision removes that unsupported restriction; the corrected full runtime run is pending.
+**Corrected runtime acceptance passed on 2026-12-25.** GitHub Actions run [#51754443233](https://github.com/10010100111000/AttackBoxModule/actions/runs/51754443233) completed successfully at commit `7e99e79aa035a6788ff98d2e0516de00d9007938`. The separate workflow lint run [#51754443225](https://github.com/10010100111000/AttackBoxModule/actions/runs/51754443225) also passed.
 
-The run executed the static content contract, built both the target and independent attacker images, started a clean target container, waited for both Node and OpenResty health checks, and ran the complete player acceptance suite.
+The run executed the static content contract, built both target and attacker images, started a clean target container, waited for Node and OpenResty health checks, and completed all player acceptance suites.
 
-Verified against the real Docker runtime:
+Verified against the corrected Docker runtime:
 
 - Multipart differential HTTP cases: ordinary SVG rejection, extended `filename*`, duplicate filename and the LAC malformed quoted-parameter form; public file retrieval and upload metadata.
 - Account flow and authorization: registration, login, invite-code disclosure, verification, pre-verification upload denial, and non-admin denial for protected admin routes and report queries.
 - Administrator browser: LAC HTML upload and HTB-author filename* SVG upload both execute in the browser.
-- Official SVG path: the administrator browser reads the protected page and publishes the exact Web Flag through the normal upload route; the player test compares it with the release manifest.
-- The admin browser is not forced through a dead local proxy; its HTTP(S) evidence navigation remains available as in the original challenge.
+- HTB-author SVG upload path: the admin browser reads the protected page and publishes the exact Web Flag through the same-origin upload route; the player test compares it with the release manifest. This local proof channel avoids a third-party webhook dependency while retaining the original HTTP(S) browser navigation behavior.
 - Independent stored-XSS path: the admin browser publishes the exact Web Flag and the player retrieves it anonymously.
 - Docker build: the non-root Puppeteer browser launch/close check and OpenResty configuration test both pass.
 
-The previous local runner completed with `PASS: Blackout Ops parser, admin-browser and exact Web Flag acceptance`. The corrected branch is being revalidated against the real Docker/browser runtime. SQLite fresh-schema and legacy upload-table migration simulations remain separately documented in `source-lock.json`.
+The local runner completed with `PASS: Blackout Ops parser, admin-browser and exact Web Flag acceptance`. The Docker image and runtime no longer set HTTP(S)_PROXY variables or Chromium proxy flags. Public-webhook delivery itself is not exercised in CI; the E2E proof uses the target's normal same-origin upload channel. SQLite fresh-schema and legacy upload-table migration simulations remain documented in `source-lock.json`.

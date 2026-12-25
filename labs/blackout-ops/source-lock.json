@@ -180,23 +180,23 @@
     "content_contract.py requires the explicit Web tag on the Web challenge metadata."
   ],
   "runtime_verification": {
-    "static_contract": "passed in GitHub Actions Docker acceptance run #51753377040 at commit 3900ca75600e3c7dc366251d69eb0c0669a3efbe",
+    "static_contract": "passed in GitHub Actions Docker acceptance run #51754443233 at commit 7e99e79aa035a6788ff98d2e0516de00d9007938",
     "parser_behavior": "passed real HTTP multipart differential smoke against OpenResty Lua and legacy Busboy 0.3.1; extended filename*, duplicate filename, LAC malformed quoted parameter, normal SVG rejection, allow-list and public retrieval all verified",
-    "player_parser_smoke": "passed in Docker acceptance run #51753377040",
-    "admin_browser_smoke": "passed in Docker acceptance run #51753377040; LAC HTML and HTB-author filename* SVG payloads executed in target-local Puppeteer",
+    "player_parser_smoke": "passed in Docker acceptance run #51754443233",
+    "admin_browser_smoke": "passed in Docker acceptance run #51754443233; LAC HTML and HTB-author filename* SVG payloads executed in target-local Puppeteer",
     "docker_build": "passed; target and independent attacker images built successfully; Puppeteer executable was launched and closed as the non-root application user; openresty -t passed",
     "clean_startup": "passed; clean target container initialized SQLite, started Node and OpenResty, and reached healthy status",
-    "html_bot_smoke": "passed; LAC HTML canary, filename* SVG canary, and exact Web Flag retrieval through the official SVG path all passed",
+    "html_bot_smoke": "passed; LAC HTML canary, filename* SVG canary, and exact Web Flag retrieval through the HTB-author filename* SVG upload path all passed",
     "schema_migration": "passed local SQLite simulation for a fresh database and migration from the earlier scaffold upload table, including index recreation; fresh database seeding also passed in the real Docker startup",
     "runtime_topology": "passed in Docker runtime; Node loopback:3000, OpenResty:1337, /flag.txt, admin browser origin and both health checks operated together",
-    "local_runner": "passed: sh labs/blackout-ops/tests/run_local_acceptance.sh completed all target build, attacker build, clean startup, player tests and cleanup",
+    "local_runner": "passed: sh labs/blackout-ops/tests/run_local_acceptance.sh completed target build, attacker build, clean startup, all player tests and cleanup in run #51754443233",
     "syntax_checks": "passed Python py_compile, Node --check, shell sh -n, Docker build-time Node checks and openresty -t; superseded by the successful full runtime acceptance",
     "last_runtime_acceptance": {
-      "run_id": 51753377040,
-      "commit_sha": "3900ca75600e3c7dc366251d69eb0c0669a3efbe",
-      "url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51753377040",
+      "run_id": 51754443233,
+      "commit_sha": "7e99e79aa035a6788ff98d2e0516de00d9007938",
+      "url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51754443233",
       "result": "success"
     },
-    "outbound_http": "no synthetic proxy restriction is configured; external webhook behavior is consistent with the official author writeup; runtime browser egress to public Internet is not separately tested"
+    "outbound_http": "no synthetic proxy restriction is configured; the official author writeup demonstrates webhook-based XSS exfiltration. The E2E suite uses same-origin upload for deterministic Flag proof; public Internet webhook delivery is not separately tested."
   }
 }

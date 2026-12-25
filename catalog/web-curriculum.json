@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-12-24",
+  "updated_on": "2026-12-25",
   "main_snapshot_commit": "c67d1b3d876027a603cd43f523092b40e55ffb6a",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
@@ -4803,14 +4803,14 @@
         "xss.blind",
         "xss.stored"
       ],
-      "lab_ci_status": "partial",
-      "e2e_ci_status": "pending",
-      "evidence": "",
-      "note": "Blackout Ops is reconstructed from the HTB author README, LAC source excerpts, official screenshots and independent source reviews. The complete original source archive is not publicly mirrored. The author-documented path is GraphQL user(email) inviteCode disclosure -> account verification -> OpenResty/legacy Busboy filename* differential -> SVG XSS -> admin bot. LAC documents an additional malformed quoted Content-Disposition bypass. Independent source review also confirms report-details Stored XSS -> admin bot opens /admin -> admin uploads a proof file through the normal upload route -> public /files retrieval. The original admin password is randomly generated at first seed. Docker build and runtime smoke suites remain pending. Source discrepancy recorded: the HTB author walkthrough describes jpg/jpeg/png; LAC's Nginx snippet allows jpg/png/gif. Implementation follows the verbatim LAC list and rejects .jpeg. The target also reproduces the original Bot egress restriction (HTTP(S)_PROXY to 127.0.0.1:9999, NO_PROXY for loopback).",
+      "lab_ci_status": "full_chain_ci",
+      "e2e_ci_status": "passed",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51754443233",
+      "note": "Blackout Ops is reconstructed from the HTB author README, LAC source excerpts, official screenshots and independent source reviews; the complete original source archive is not publicly mirrored. Corrected Docker runtime acceptance passed in run #51754443233: target and attacker image builds, clean startup, GraphQL/account authorization, real multipart differential HTTP cases, LAC HTML and HTB-author filename* SVG browser execution, exact Web Flag proof, and independent stored-XSS/admin-upload proof. The LAC HTTP(S)_PROXY restriction belongs to its separate QuickBlog section, not Blackout Ops; this reconstruction does not force the admin browser through a proxy. The E2E uses same-origin upload for deterministic proof; public webhook delivery is not separately tested. Source discrepancy remains documented: HTB author walkthrough describes jpg/jpeg/png; LAC's Nginx snippet allows jpg/png/gif. Implementation follows the verbatim LAC list and rejects .jpeg.",
       "variant_profile": {
         "technology": "Node.js 22.20.0, Express 4.21.2, Apollo Server 4.12.2, GraphQL.js 16.9.0, Nunjucks 3.2.4, SQLite, OpenResty 1.27.1.2, lua-resty-multipart-parser, Busboy 0.3.1, Puppeteer 24.17.0",
         "initial_discovery": "Blackout Ops login and command-center pages; registration accepts @blackout.ttp accounts; the original challenge used @blackouts.htb",
-        "key_constraint_or_mechanism": "OpenResty Lua inspects the ordinary multipart filename while legacy Busboy resolves filename* and malformed quoted parameters differently. Independently, the admin report view inserts report fields into innerHTML, and the admin browser can upload through the same-origin normal upload route. Nunjucks autoescape does not protect that client-side sink. The reconstructed Lua allow-list follows LAC's exact jpg/png/gif set; .jpeg is rejected. The admin browser's external HTTP(S) egress is proxied to a dead local endpoint; loopback remains exempt so the same-origin admin and upload path works.",
+        "key_constraint_or_mechanism": "OpenResty Lua inspects the ordinary multipart filename while legacy Busboy resolves filename* and malformed quoted parameters differently. Independently, the admin report view inserts report fields into innerHTML, and the admin browser can upload through the same-origin normal upload route. Nunjucks autoescape does not protect that client-side sink. The reconstructed Lua allow-list follows LAC's exact jpg/png/gif set; .jpeg is rejected. No HTTP(S)_PROXY variables or Chromium proxy flags are applied; the official author writeup demonstrates webhook-based XSS exfiltration.",
         "attack_path": "GraphQL inviteCode disclosure -> login and verify -> HTB filename* multipart differential -> SVG XSS -> admin bot -> protected /admin. LAC variant: malformed quoted-filename multipart header -> HTML upload -> admin bot opens the file. Alternate: report-details Stored XSS -> admin bot opens /admin -> admin-session upload -> public /files retrieval.",
         "incremental_learning_value": "Combines GraphQL schema/field exposure, multipart parser differential and blind administrator-browser XSS in a realistic evidence-review workflow.",
         "confidence": "HTB author README and two independent mirrors confirm the filename* SVG/admin-bot path; LAC publishes the original Lua allow-list and malformed quoted-parameter bypass; Ilias1988 documents the stored-XSS/admin-upload Flag retrieval with Bot navigation details. Exact original package-lock remains unavailable."
@@ -4825,7 +4825,10 @@
         "https://github.com/DanielCesar7/DanielCesar7/tree/main/Writeups/Certificaciones/HTBAcademy/CWES/CWES_Preparation_CTF/Challengue/Blackout%20Ops",
         "https://github.com/Hope0351/CTF-collection/tree/main/20-events/archives/hackthebox/business-ctf-2025/web/Blackout%20Ops",
         "https://github.com/Damfadh/Database-Write-Up-CTF-3/tree/master/web/Blackout%20Ops"
-      ]
+      ],
+      "e2e_ci_workflow": ".github/workflows/blackout-ops-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51754443233",
+      "e2e_ci_commit": "7e99e79aa035a6788ff98d2e0516de00d9007938"
     }
   ],
   "backlog": [
