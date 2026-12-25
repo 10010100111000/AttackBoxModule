@@ -54,6 +54,13 @@ jobs:
               docker inspect --format '{{json .State.Health.Log}}' reset-smoke
               docker exec reset-smoke /opt/reset/scripts/healthcheck.sh || true
               docker exec reset-smoke cat /var/log/apache2/error.log || true
+              docker exec reset-smoke getent services exec || true
+              docker exec reset-smoke getent services login || true
+              docker exec reset-smoke getent services shell || true
+              docker exec reset-smoke ss -lntp || true
+              docker exec reset-smoke ps -ef | grep "[i]netd" || true
+              docker exec reset-smoke cat /etc/inetd.conf || true
+              docker exec reset-smoke nc -zv -w 2 127.0.0.1 512 || true
               docker logs reset-smoke
               exit 1
             fi
