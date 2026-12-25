@@ -58,7 +58,6 @@ $records = $dataset['records'] ?? [];
                 },
                 options: {
                     "viewType": "grid_charts",
-                    "showAggregationLabels": true,
                     "grid": {
                         "type": "classic"
                     },
@@ -66,7 +65,10 @@ $records = $dataset['records'] ?? [];
                         "type": "pie",
                         "position": "bottom",
                         "pieDataIndex": "1",
-                        "showDataLabels": true
+                        "showDataLabels": true,
+                        "showAllLabels": true,
+                        "showLegend": true,
+                        "showOneMeasureSelection": true
                     }
                 }
             }
