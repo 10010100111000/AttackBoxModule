@@ -116,7 +116,7 @@ try:
 
     # Verify the recovered credential and the exact sudo allowance.
     child.sendline("sudo -l")
-    result = child.expect([r"\\[sudo\\] password for sadm:", prompt, pexpect.EOF, pexpect.TIMEOUT], timeout=12)
+    result = child.expect([r"\[sudo\] password for sadm:", prompt, pexpect.EOF, pexpect.TIMEOUT], timeout=12)
     if result == 0:
         child.sendline(sadm_password)
         child.expect(prompt, timeout=12)
@@ -129,7 +129,7 @@ try:
     child.sendline("tmux display-message -p -t sadm_session '#{pane_current_command}'")
     child.expect(prompt, timeout=12)
     pane_command = child.before
-    require(re.search(r"\\bnano\\b", pane_command) is not None, "sadm_session is not running nano")
+    require(re.search(r"\bnano\b", pane_command) is not None, "sadm_session is not running nano")
 
     # Use tmux's own key injection so the E2E harness does not depend on
     # rlogin's local terminal line-discipline forwarding.
@@ -156,7 +156,7 @@ try:
         child.sendline("tmux capture-pane -p -S -1000 -t sadm_session")
         child.expect(prompt, timeout=12)
         pane = child.before
-        if FLAGS["root"] in pane and re.search(r"(^|\\r?\\n)0(\\r?\\n|$)", pane):
+        if FLAGS["root"] in pane and re.search(r"(^|\r?\n)0(\r?\n|$)", pane):
             root_verified = True
             break
         time.sleep(0.2)
