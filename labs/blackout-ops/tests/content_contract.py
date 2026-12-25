@@ -32,8 +32,9 @@ def main():
     require("filename" in parser and "parse_part" in parser, "upstream Lua parser filename matcher")
 
     guard = read("labs/blackout-ops/config/upload-guard.lua")
-    require("if filename then" in guard and "ngx.req.set_body_data(body)" in guard,
-            "Lua validator must preserve the original nil-filename and body-forwarding behavior")
+    require("local allowed_extensions = { \"jpg\", \"png\", \"gif\" }" in guard and
+            "if filename then" in guard and "ngx.req.set_body_data(body)" in guard,
+            "Lua validator must preserve the exact LAC allow-list, nil-filename and body-forwarding behavior")
 
     routes = read("labs/blackout-ops/routes/pages.js")
     require("new Busboy(" in routes and "bb.on('file'" in routes,
@@ -82,8 +83,10 @@ def main():
             "Challenge metadata and Flag")
 
     smoke = read("labs/blackout-ops/tests/parser_diff_smoke.py")
-    require("user(email" in smoke and "query{me" in smoke and "filename*=" in smoke and "duplicate-" in smoke and "filename=" in smoke,
-            "official, duplicate and malformed multipart differential smoke")
+    require("user(email" in smoke and "query{me" in smoke and "filename*=" in smoke and
+            "duplicate-" in smoke and "filename=" in smoke and '("jpg", "png", "gif")' in smoke and
+            '".jpeg"' in smoke,
+            "GraphQL, multipart differential and exact LAC extension allow-list smoke")
 
     html_smoke = read("labs/blackout-ops/tests/html_bot_smoke.py")
     require('a="hoge.png"' in html_smoke and '"filename=' in html_smoke and "BLACKOUT_HTML_BOT_CANARY" in html_smoke and "filename*=" in html_smoke and "BLACKOUT_SVG_BOT_CANARY" in html_smoke and "location.href = '/dashboard'" in html_smoke,
