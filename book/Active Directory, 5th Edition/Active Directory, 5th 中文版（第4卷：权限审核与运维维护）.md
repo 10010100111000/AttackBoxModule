@@ -1195,7 +1195,7 @@ ADAC 的 Dynamic Access Control 节点集中管理声明类型、资源属性、
 
 打开“管理中央访问策略”，将需要发布的 CAP 添加到该 GPO。随后将 GPO 应用到承载目标文件共享的文件服务器计算机账户所在 OU 或其他适用范围。
 
-这一步只是把 CAP 定义发布到文件服务器，使服务器能够识别该策略；它还不会自动把 CAP 应用到文件服务器上的所有文件夹。
+这一步将 CAP 定义发布到文件服务器，使策略进入服务器可用的中央访问策略集合。资源与策略之间的关联由下一步建立。
 
 **第五步：在目标文件夹上应用中央访问策略**
 
@@ -1204,6 +1204,8 @@ ADAC 的 Dynamic Access Control 节点集中管理声明类型、资源属性、
 ![Central access policy application](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663528.webp)
 
 图 16-26. 中央访问策略应用
+
+**补充原理：策略标识符。** 文件系统对象的安全描述符通过 SACL 中的 `SYSTEM_SCOPED_POLICY_ID_ACE` 引用中央访问策略。该 ACE 的 SID 标识 CAP，访问检查所在计算机的中央访问策略集合中须存在与之匹配的 CAPID。策略定义的部署与资源上的策略引用因此是两个独立步骤。参见 [MS-DTYP §2.4.4.16](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/aa0c0f62-4b4c-44f0-9718-c266a6accd9f)。
 
 此时，文件服务器在检查访问请求时，会同时考虑文件/文件夹原有的 NTFS DACL 和已应用的中央访问策略。CAP 不会简单替换 NTFS DACL：两者共同参与访问判断。用户必须通过 NTFS DACL 的访问检查，也必须满足适用的中央访问策略要求，才能获得相应访问权限。CAP 不能用来绕过原有 DACL 授予访问。
 
@@ -1348,9 +1350,9 @@ DAC 的条件表达式可以组合多个用户或设备组，而不必为每一�
 
 这里的 `Resource.PII` 和 `Resource.Impact` 是文件或文件夹上的资源属性，不是用户声明。它们由文件分类或管理流程写入资源元数据，再由文件服务器在访问检查时读取。
 
-**条件表达式的三值逻辑。** Windows 条件 ACE 的求值结果包括 TRUE、FALSE 和 UNKNOWN。引用不存在的声明时，比较操作可能得到 UNKNOWN；对 UNKNOWN 取逻辑非也不会将其变成 TRUE。对于条件允许 ACE，只有条件为 TRUE 才能据此授予权限；对于条件拒绝 ACE，UNKNOWN 也按匹配处理。因而，不能将缺少声明解释为已经证明用户不是供应商。若业务要求仅允许已确认的员工类型，应明确检查所需声明及其允许值，并验证完整 DACL 的访问结果。
+**条件表达式的三值逻辑。** Windows 条件 ACE 的求值结果包括 TRUE、FALSE 和 UNKNOWN。关系运算引用不存在的声明时，求值结果为 UNKNOWN；对 UNKNOWN 取逻辑非仍得到 UNKNOWN。AND 运算中 FALSE 与 UNKNOWN 的组合为 FALSE，OR 运算中 TRUE 与 UNKNOWN 的组合为 TRUE。因此，单个属性缺失并不必然使整个表达式得到 UNKNOWN。对于条件允许 ACE，只有条件为 TRUE 才能据此授予权限；对于条件拒绝 ACE，UNKNOWN 也按匹配处理。因而，不能将缺少声明解释为已经证明用户不是供应商。若业务要求仅允许已确认的员工类型，应明确检查所需声明及其允许值，并验证完整 DACL 的访问结果。
 
-参考：[MS-DTYP：Windows Data Types](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/) 中的 Conditional ACEs 定义。
+参考：[MS-DTYP §2.4.4.17.3：Conditional ACE Applicability](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/a7a7c600-5a5f-4391-b6fe-d073ce8e8a77)、[条件 ACE 的 SDDL 表达式与三值逻辑](https://learn.microsoft.com/en-us/windows/win32/secauthz/security-descriptor-definition-language-for-conditional-aces)。
 
 设计表达式时，应分别确认三类数据：
 
