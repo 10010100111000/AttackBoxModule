@@ -160,7 +160,7 @@
   ],
   "test_coverage": [
     "content_contract.py checks source and release manifest consistency.",
-    "parser_diff_smoke.py covers ordinary SVG rejection, ordinary image upload, filename*, duplicate filename, LAC malformed quoted parameter and public retrieval of harmless marker bytes.",
+    "parser_diff_smoke.py covers GraphQL introspection and inviteCode exposure, ordinary SVG rejection, ordinary image upload, filename*, duplicate filename, LAC malformed quoted parameter and public retrieval of harmless marker bytes.",
     "admin_bot_smoke.py registers, logs in, verifies, submits a report with stored markup, causes the admin browser to read the protected page Flag and upload that exact value through the normal same-origin upload route, then retrieves and compares it anonymously with the release manifest."
   ],
   "runtime_verification": {
