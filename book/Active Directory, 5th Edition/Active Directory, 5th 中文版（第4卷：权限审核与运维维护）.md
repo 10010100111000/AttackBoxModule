@@ -1596,11 +1596,11 @@ metadata cleanup: remove selected server
 
 恢复步骤应以受支持的 Active Directory 感知型备份和还原方式为准：
 
-1. **确认恢复对象。** 系统状态还原应针对创建该备份的同一域控制器实例，并使用同一 Windows 操作系统安装及同一物理或虚拟计算机。不要把一台域控制器的系统状态备份直接还原到另一台新服务器上。
-2. **进入 DSRM 并还原系统状态。** 使用包含系统状态数据的 AD 感知型备份，通过 Windows Server Backup、`wbadmin` 或受支持的第三方备份软件执行还原。若采用裸机恢复（Bare Metal Recovery，BMR），应按备份产品的完整服务器恢复流程恢复原域控制器，而不是在全新安装的操作系统上单独覆盖系统状态。
-3. **重新启动并验证复制。** 退出 DSRM 后，让恢复的域控制器与健康的复制伙伴完成入站复制；检查目录复制、SYSVOL、DNS、事件日志和 FSMO 角色状态。
+1. **确认恢复目标和场景。** 对仍有其他健康域控制器的常规单 DC 恢复，通常在原域控制器上使用 AD 感知型备份执行非权威系统状态还原；若原服务器可以通过裸机恢复（Bare Metal Recovery，BMR）恢复，应按备份产品的完整服务器恢复流程还原原服务器。
+2. **进入 DSRM 并还原系统状态。** 使用包含系统状态数据的备份，通过 Windows Server Backup、`wbadmin` 或受支持的第三方备份软件执行还原。恢复后应按产品流程退出 DSRM，并允许该 DC 从健康复制伙伴重新获取更新。
+3. **验证目录状态。** 检查目录复制、SYSVOL、DNS、事件日志和 FSMO 角色状态；确认恢复过程没有造成 USN 回滚或复制拓扑异常。
 
-如果原服务器或其操作系统安装无法按受支持的方式恢复，应优先在新服务器上安装 Windows Server 并将其提升为新的域控制器；必要时先对永久失效的旧域控制器执行元数据清理。不要通过把旧 DC 的系统状态复制到替代服务器来“克隆”原 DC。微软当前支持的系统状态还原要求备份来自同一操作系统安装和同一物理或虚拟计算机。参见 [Microsoft：检测并恢复 USN 回滚](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/detect-and-recover-from-usn-rollback) 和 [域控制器 FSMO 角色管理](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/manage-fsmo-roles)。
+> **备用服务器还原的边界**：不能把系统状态备份当作通用的服务器迁移包，也不能通过手动复制 `ntds.dit` 将旧 DC 克隆到任意新硬件。但部分备份产品提供受支持的备用服务器恢复流程。例如，Azure Backup 可以先将系统状态文件恢复到备用服务器，再通过 Windows Server Backup 将其应用到目标服务器；该流程有专门的域控制器恢复步骤和操作系统版本约束，不能与普通的跨硬件恢复混为一谈。若原服务器永久失效、林中仍有健康 DC，通常应清理旧 DC 元数据并在新服务器上重新提升；若整个林已没有可用 DC，则应遵循微软的林恢复流程，评估是否使用产品支持的备用服务器系统状态恢复。参见 [Microsoft：将系统状态还原到 Windows Server](https://learn.microsoft.com/en-us/azure/backup/backup-azure-restore-system-state)、[检测并恢复 USN 回滚](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/detect-and-recover-from-usn-rollback) 和 [Active Directory 林恢复指南](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-guide)。
 
 #### 从媒体安装（Install from Media，IFM）
 
