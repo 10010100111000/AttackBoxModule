@@ -172,7 +172,9 @@
     "admin_browser_smoke": "implemented; runtime pending",
     "docker_build": "pending",
     "clean_startup": "pending",
-    "python_syntax": "passed in local container for parser_diff_smoke.py and admin_bot_smoke.py",
-    "html_bot_smoke": "implemented; runtime pending"
+    "python_syntax": "passed in the local container for parser_diff_smoke.py, html_bot_smoke.py, admin_bot_smoke.py, content_contract.py and bot.js; entrypoint.sh passed sh -n",
+    "html_bot_smoke": "implemented and Python syntax checked; target runtime pending",
+    "schema_migration": "passed local SQLite simulation for both a fresh database and migration from the earlier scaffold upload table, including index recreation",
+    "runtime_topology": "passed static cross-file consistency checks for /flag.txt, Node loopback:3000, OpenResty:1337, admin bot origin, healthcheck and challenge entry port"
   }
 }
