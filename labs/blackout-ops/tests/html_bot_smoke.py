@@ -51,7 +51,7 @@ html = f"""<!doctype html><html><body><script>
 const form = new FormData();
 form.append('file', new Blob(['BLACKOUT_HTML_BOT_CANARY'], {{type:'image/jpeg'}}), '{proof_name}');
 fetch('/upload', {{method:'POST', body:form}}).then(() => {{
-  setTimeout(() => { location.href = '/dashboard'; }, 250);
+  setTimeout(() => {{ location.href = '/dashboard'; }}, 250);
 }});
 </script></body></html>""".encode()
 
