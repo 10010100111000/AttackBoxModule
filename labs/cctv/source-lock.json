@@ -579,7 +579,7 @@
       "Original proc hidepid=invisible is not reproduced because the target runtime does not grant CAP_SYS_ADMIN; process-environment access remains separately permission-checked."
     ],
     "blockers": [],
-    "gate_note": "G3.5 static reproduction-fidelity review remains PASS. Build & Health #177 passed. Full player runs #178 and #179 both built and started the image, then failed at the ZoneMinder response/UNION oracle with HTTP 500. Public CCTV writeups and CVE-2024-51482 PoCs confirm that response/UNION inference is unreliable because dbNumRows() consumes the result; the supported reproduction is conditional time-based extraction. The prior timing sanity probe also returned a false row-count result and could enter the Tag deletion branch. The player is now rewritten to use IF(condition, SLEEP(1.5)+1, 1), which remains truthy in both branches and preserves the seeded Tag; the prepared DELETE uses a non-existent EventId sentinel. The next branch run rebuilds and tests this corrected, non-destructive time oracle. No Web/User/Root Flag has yet been runtime-verified.",
+    "gate_note": "G3.5 static reproduction-fidelity review remains PASS. Build and container health pass in #180. The non-destructive conditional-SLEEP SQLi now passed at runtime: the orphan Web Flag stayed hidden from normal UI/API, the Web Flag was extracted character-by-character and matched the Flag Manifest, and mark's bcrypt hash was extracted exactly. #180 then stopped before SSH because the Ubuntu-packaged John 1.9.0 rejected the Jumbo-only --pot= option. The player now isolates John state through a temporary HOME/.john directory and no longer passes --pot. The next branch run will rebuild and resume at SQLi/John, then continue to mark SSH, live TCP/5000 capture, User Flag, and motionEye Root Flag.",
     "build_validation": {
       "workflow": "CCTV build and normal-service smoke",
       "run_number": 171,
@@ -599,19 +599,25 @@
       "player_attack_chain_e2e": "NOT_RUN: user approved G3.5 and the staged runtime plan. Begin with build and normal-service validation only; player-chain E2E is deferred until the image passes.",
       "latest_player_chain_attempt": {
         "workflow": "CCTV build and normal-service smoke",
-        "run_number": 179,
-        "run_id": 51745495215,
-        "commit": "b2c89e22af30c77059e618fc0cb34ff1770c9371",
-        "result": "FAIL",
+        "run_number": 180,
+        "run_id": 51746605072,
+        "commit": "55a292320c6e5a3c37ebb66ffc39bead82b7df22",
+        "result": "FAIL_AFTER_SQLI_PASS",
         "checks": {
           "docker_build": "PASS",
           "image_size_budget": "PASS",
           "container_start": "PASS",
           "healthcheck": "PASS",
-          "normal_service_and_player_step": "FAIL at response-based ZoneMinder UNION oracle",
-          "error": "ZoneMinder boolean oracle returned HTTP 500 with an empty response body."
+          "orphan_web_flag_hidden": "PASS",
+          "conditional_sleep_oracle": "PASS",
+          "web_flag_extraction_and_manifest_comparison": "PASS",
+          "mark_bcrypt_hash_extraction": "PASS",
+          "john_rockyou_cracking": "NOT_RUN: John rejected unsupported --pot option before cracking.",
+          "mark_ssh": "NOT_RUN",
+          "tcpdump_and_user_flag": "NOT_RUN",
+          "motioneye_root_flag": "NOT_RUN"
         },
-        "first_failure": "The timestamp-compatible UNION still returned HTTP 500. Public source review shows response/UNION inference is not reliable for this endpoint because dbNumRows() consumes the result; a time-based oracle is required. The earlier SLEEP sanity probe also returned a false row-count result and could delete the seeded Tag. The player is now rewritten to use IF(condition, SLEEP(1.5)+1, 1), preserving a row in both branches."
+        "first_failure": "Ubuntu-packaged John 1.9.0 returned 'Unknown option: --pot=/tmp/cctv-mark.pot'. The smoke test now isolates John state by setting HOME to /tmp/cctv-john-home and using the default ~/.john/john.pot."
       }
     },
     "player_side_checks": {
@@ -626,15 +632,15 @@
         "test": "labs/cctv/tests/motioneye-cve-smoke.py",
         "proof": "The external motionEye API exploit writes /root/root.txt to a proof file via the vulnerable image_file_name path, explicitly chmods the file to 0644, and the runner verifies UID 0 and mode 0644 before reading it over mark SSH and comparing the exact value with the Root Flag Manifest.",
         "implementation_status": "CODED: exact Root Flag proof and Manifest comparison are implemented. The player test matches the public CVE interval-snapshot trigger (10-second interval and timestamp suffix); static trigger assertions passed in Content Contract #74. Runtime verification remains pending.",
-        "runtime_status": "NOT_RUN: G3.5-gated player-chain E2E."
+        "runtime_status": "NOT_RUN: #180 stopped before mark SSH; motionEye and Root Flag runtime verification remain pending."
       },
       "sql_injection_web_flag_extraction": {
         "test": "labs/cctv/tests/zoneminder-sqli-smoke.py",
         "oracle": "Authenticated time-based blind SQLi. Each condition is wrapped in IF(condition, SLEEP(1.5)+1, 1), so both outcomes remain truthy and dbNumRows() does not enter the Tag deletion branch. The prepared DELETE is given EventId=999999 so it does not remove seeded Event_Tags associations.",
         "method": "Calibrate a median baseline, test true/false timing conditions, then binary-search LENGTH(expression) and ASCII(SUBSTRING(expression, position, 1)) using conditional SLEEP.",
         "expected": "The reconstructed value exactly matches the Web Flag in labs/cctv/flags/releases/1.0.0.json and is printed as WEB_FLAG=...",
-        "implementation_status": "CODED: response/UNION inference failed in #178/#179 with HTTP 500. Public reproduction review confirms time-based extraction is the reliable path. The test now uses a non-destructive conditional-SLEEP oracle and the static contract enforces it; runtime extraction remains pending.",
-        "runtime_status": "NOT_VERIFIED: #178 and #179 failed before extraction at the response/UNION oracle. Corrected to conditional time-based extraction; next full run pending."
+        "implementation_status": "RUNTIME PASS: #180 confirmed the Web Flag is hidden from normal UI/API, the time-based SQLi oracle works, the exact Web Flag matches the Manifest, and mark's 60-character bcrypt hash is recovered.",
+        "runtime_status": "PASS in run #180: non-destructive conditional-SLEEP oracle calibrated, exact Web Flag extracted and compared with the Flag Manifest, and mark bcrypt hash extracted. The run then stopped at the subsequent John CLI option incompatibility."
       },
       "live_credential_chain": {
         "test": "labs/cctv/tests/smoke.sh",
@@ -647,13 +653,13 @@
           "the workflow's follow-up SSH check reuses the captured password; no hard-coded CI credential is accepted"
         ],
         "credential_handoff": "/tmp/cctv-captured-password, mode 0600, removed by the workflow's always-run cleanup.",
-        "runtime_status": "NOT_RUN: G3.5-gated player-chain E2E.",
-        "implementation_status": "CODED: SQLi hash extraction, John/RockYou, live tcpdump credential capture, secure handoff and reuse in SSH verification are enforced by static contract. Runtime chain remains unexecuted."
+        "runtime_status": "NOT_RUN: #180 stopped at John startup because Ubuntu John rejected --pot=. The player now uses a temporary HOME/.john directory; mark SSH, tcpdump, sa_mark SSH and User Flag remain pending.",
+        "implementation_status": "CODED: SQLi hash recovery passed in #180. John invocation corrected to use an isolated HOME/.john pot file instead of unsupported --pot; downstream credential and packet-capture checks remain pending."
       }
     },
     "pending_runtime_validation": [
-      "Run the non-destructive conditional-SLEEP oracle against the clean image; verify true/false timing separation, exact Web Flag extraction and mark bcrypt hash extraction.",
-      "Run pinned RockYou-10 John cracking and verify the recovered mark password authenticates over SSH.",
+      "Rerun conditional-SLEEP SQLi and confirm exact Web Flag and mark bcrypt hash extraction (already passed in #180).",
+      "Run pinned RockYou-10 John cracking using the supported isolated HOME/.john pot file and verify mark SSH authentication.",
       "Verify live TCP/5000 packet capture recovers the sa_mark password and that it retrieves the exact User Flag.",
       "Run the SSH-forwarded motionEye interval-snapshot exploit and compare the exact Root Flag with the Flag Manifest.",
       "Verify all temporary files, camera config and SSH tunnels are cleaned up."

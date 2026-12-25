@@ -248,7 +248,17 @@ def main() -> None:
     require('"GET", f"/config/{camera_id}/get/"' not in motioneye_test and "build_exploit_config" in motioneye_test, "CVE-2025-60787 test follows upstream set-config request flow")
 
     smoke = read("labs/cctv/tests/smoke.sh")
-    require("MARK_BCRYPT_HASH=" in smoke and "CCTV_ROCKYOU_WORDLIST" in smoke and "john --format=bcrypt" in smoke and "RockYou-10 offline bcrypt cracking: PASS" in smoke, "player path cracks the SQLi-recovered bcrypt hash with John and the pinned RockYou wordlist")
+    require(
+        "MARK_BCRYPT_HASH=" in smoke
+        and "CCTV_ROCKYOU_WORDLIST" in smoke
+        and 'john_home=/tmp/cctv-john-home' in smoke
+        and 'HOME="$john_home" john --format=bcrypt --wordlist="$wordlist"' in smoke
+        and 'HOME="$john_home" john --show --format=bcrypt' in smoke
+        and "--pot=" not in smoke
+        and 'rm -rf /tmp/cctv-john-home' in smoke
+        and "RockYou-10 offline bcrypt cracking: PASS" in smoke,
+        "player path cracks the SQLi-recovered bcrypt hash with isolated John home and pinned RockYou wordlist",
+    )
     require('mark_password="$(cat /tmp/cctv-mark-password)"' in smoke and 'mark_password="opensesame"' not in smoke, "SSH mark login uses the recovered dictionary password, not a hardcoded value")
     require('tcpdump -ni lo -A -l -s0 "tcp dst port 5000"' in smoke and "AUTH sa_mark" in smoke and "captured_password" in smoke, "live plaintext maintenance credential capture")
     require("zoneminder-sqli-smoke.py" in smoke and "motioneye-cve-smoke.py" in smoke and "motion-control-root-smoke.py" not in smoke, "intended player chain excludes the separate Motion Beyond Root path")

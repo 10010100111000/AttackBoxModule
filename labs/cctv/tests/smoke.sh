@@ -121,7 +121,8 @@ cleanup_cve_tests() {
   if [ -n "${mark_password:-}" ]; then
     sshpass -p "$mark_password" ssh "${SSH_ARGS[@]}" mark@127.0.0.1 'rm -rf /tmp/cctv-cve-2025-60787' >/dev/null 2>&1 || true
   fi
-  rm -f /tmp/cctv-mark.hash /tmp/cctv-mark.pot /tmp/cctv-john.log
+  rm -f /tmp/cctv-mark.hash /tmp/cctv-john.log
+  rm -rf /tmp/cctv-john-home
   if [ -n "$TUNNEL_PID" ]; then kill "$TUNNEL_PID" >/dev/null 2>&1 || true; wait "$TUNNEL_PID" 2>/dev/null || true; fi
 }
 trap cleanup_cve_tests EXIT
@@ -138,8 +139,10 @@ fi
 wordlist="${CCTV_ROCKYOU_WORDLIST:-}"
 test -n "$wordlist" && test -s "$wordlist"
 printf 'mark:%s\n' "$mark_hash" > /tmp/cctv-mark.hash
-john --format=bcrypt --wordlist="$wordlist" --pot=/tmp/cctv-mark.pot /tmp/cctv-mark.hash >/tmp/cctv-john.log
-mark_password="$(john --show --format=bcrypt --pot=/tmp/cctv-mark.pot /tmp/cctv-mark.hash | awk -F: 'NR == 1 { print $2 }')"
+john_home=/tmp/cctv-john-home
+mkdir -p "$john_home/.john"
+HOME="$john_home" john --format=bcrypt --wordlist="$wordlist" /tmp/cctv-mark.hash >/tmp/cctv-john.log
+mark_password="$(HOME="$john_home" john --show --format=bcrypt /tmp/cctv-mark.hash | awk -F: 'NR == 1 { print $2 }')"
 test "$mark_password" = "password1"
 printf '%s\n' "$mark_password" > /tmp/cctv-mark-password
 chmod 0600 /tmp/cctv-mark-password
