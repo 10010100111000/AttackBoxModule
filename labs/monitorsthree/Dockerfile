@@ -92,7 +92,7 @@ RUN set -eu; \
  chmod 0755 /opt/duplicati/config /opt/backups /opt/backups/cacti; \
  chmod 0644 /opt/duplicati/config/*.sqlite /opt/backups/cacti/*.zip; \
  mkdir -p /source /source/home /source/etc; \
- mv /root /source/root; ln -s /source/root /root; \
+ mv /root /source/root; ln -s /source/root /root; chmod 0700 /source/root; \
  mv /home/marcus /source/home/marcus; ln -s /source/home/marcus /home/marcus; \
  mv /opt /source/opt; ln -s /source/opt /opt; ln -s /opt/duplicati/config /config; \
  test -s /config/Duplicati-server.sqlite; test -s /config/CTADPNHLTC.sqlite; \
