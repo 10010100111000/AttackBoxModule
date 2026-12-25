@@ -132,13 +132,15 @@
           "3 dlist",
           "3 dblock",
           "3 dindex"
-        ]
+        ],
+        "schedule": "Original Duplicati daily schedule retained; it may create additional volume sets after service startup."
       },
       "note": "The original Duplicati 2.0.8.1 server database is used directly. The container's /config symlink points to /opt/duplicati/config to preserve the original compose bind-mount path. The server binds to loopback and the runtime allowed-hostnames override is '*' for local/SSH-forwarded UI access.",
       "original_volume_sets": {
         "dlist": "3 original directory contents repacked as .dlist.zip",
         "dblock": "3 original .dblock.zip files extracted byte-for-byte from original dindex/vol folders",
-        "dindex": "3 original directory contents repacked as .dindex.zip"
+        "dindex": "3 original directory contents repacked as .dindex.zip",
+        "note": "Three original volume sets are imported at build time. Smoke checks require at least three because the original scheduled backup may append new sets at runtime."
       }
     },
     "flags": {
