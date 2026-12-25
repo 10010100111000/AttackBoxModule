@@ -1,13 +1,15 @@
 'use strict';
 
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const sqlite3 = require('sqlite3').verbose();
 
 const dbPath = process.env.DB_PATH || '/var/lib/blackout-ops/app.sqlite';
+const adminEmail = process.env.ADMIN_EMAIL || 'admin@blackout.ttp';
+
 fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 
-const admin = JSON.parse(fs.readFileSync('/opt/blackout/seeds/admin.json', 'utf8'));
 const db = new sqlite3.Database(dbPath);
 
 function run(sql, params = []) {
@@ -15,6 +17,15 @@ function run(sql, params = []) {
     db.run(sql, params, function (error) {
       if (error) return reject(error);
       resolve({ lastID: this.lastID, changes: this.changes });
+    });
+  });
+}
+
+function get(sql, params = []) {
+  return new Promise((resolve, reject) => {
+    db.get(sql, params, (error, row) => {
+      if (error) return reject(error);
+      resolve(row || null);
     });
   });
 }
@@ -40,18 +51,26 @@ async function seed() {
 
   await run(
     'CREATE TABLE IF NOT EXISTS uploads (' +
-    'id INTEGER PRIMARY KEY AUTOINCREMENT, userId INTEGER NOT NULL, filename TEXT NOT NULL, ' +
-    'mimeType TEXT NOT NULL, createdAt TEXT NOT NULL, ' +
-    'FOREIGN KEY(userId) REFERENCES users(id))'
+    'id INTEGER PRIMARY KEY AUTOINCREMENT, filename TEXT NOT NULL, size INTEGER NOT NULL, ' +
+    'uploadDate TEXT NOT NULL, uploadedBy INTEGER NOT NULL, ' +
+    'FOREIGN KEY(uploadedBy) REFERENCES users(id))'
   );
 
   await run('CREATE INDEX IF NOT EXISTS idx_reports_submitted ON incident_reports(submittedAt)');
-  await run('CREATE INDEX IF NOT EXISTS idx_uploads_user ON uploads(userId)');
+  await run('CREATE INDEX IF NOT EXISTS idx_uploads_filename ON uploads(filename)');
+  await run('CREATE INDEX IF NOT EXISTS idx_uploads_user ON uploads(uploadedBy)');
 
-  await run(
-    'INSERT OR IGNORE INTO users(email,password,role,inviteCode,verified,createdAt) VALUES(?,?,?,?,?,?)',
-    [admin.email, admin.password, 'admin', 'OPS-INITIALIZED', 1, new Date().toISOString()]
+  const existingAdmin = await get(
+    "SELECT id FROM users WHERE role='admin' LIMIT 1"
   );
+
+  if (!existingAdmin) {
+    const adminPassword = crypto.randomBytes(32).toString('hex');
+    await run(
+      'INSERT INTO users(email,password,role,inviteCode,verified,createdAt) VALUES(?,?,?,?,?,?)',
+      [adminEmail, adminPassword, 'admin', 'OPS-INITIALIZED', 1, new Date().toISOString()]
+    );
+  }
 }
 
 seed()
