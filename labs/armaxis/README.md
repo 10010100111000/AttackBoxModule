@@ -19,7 +19,7 @@ At container startup the entrypoint generates per-instance MailHog credentials, 
 
 ## Build and smoke evidence
 
-[Armaxis one-pass build and smoke](https://github.com/10010100111000/AttackBoxModule/actions/runs/51625697113) passed the source SHA contract, Docker build, startup health and normal registration / reset / mailbox / login flow. The full external-player administrator reset-to-Markdown-Web-Flag chain subsequently passed in [Armaxis one-pass build and smoke]( https://github.com/10010100111000/AttackBoxModule/actions/runs/51733596626 ). This branch remains unpublished; no GHCR image has been created.
+[Armaxis one-pass build and smoke](https://github.com/10010100111000/AttackBoxModule/actions/runs/51625697113) passed the source SHA contract, Docker build, startup health and normal registration / reset / mailbox / login flow. The full external-player administrator reset-to-Markdown-Web-Flag chain subsequently passed in [Armaxis one-pass build and smoke]( https://github.com/10010100111000/AttackBoxModule/actions/runs/51733596626 ). Armaxis was merged into `main` in commit `33651a7d4bdc9671ba0d7bf4d0cbb04d991e6b17` and published as `ghcr.io/10010100111000/attackbox-labs:armaxis-v1.0.0`.
 
 ## Two-instance readiness evidence
 
@@ -28,3 +28,11 @@ At container startup the entrypoint generates per-instance MailHog credentials, 
 ## Full Web attack-chain evidence
 
 [Full external-player Web E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51733596626) passed: normal account registration, MailHog reset token, cross-account password-reset IDOR, administrator login, Markdown `file://` read of `/flag.txt`, and Web Flag recovery from the player's dispatch history. The same run passed the original-source SHA contract, Docker build, two-instance isolation, MailHog credential separation, Flag mode and restart persistence.
+
+## Main merge and image release
+
+- Main merge commit: `33651a7d4bdc9671ba0d7bf4d0cbb04d991e6b17`.
+- Published image: `ghcr.io/10010100111000/attackbox-labs:armaxis-v1.0.0`.
+- Immutable image tag: `ghcr.io/10010100111000/attackbox-labs:armaxis-sha-33651a7d4bdc`.
+- Image digest: `sha256:2e63f390ac5027cfd1a243e23afd9e7c4535ded72b44f44e7e18ea994848d3ba`.
+- Publish evidence: [Build and publish lab images](https://github.com/10010100111000/AttackBoxModule/actions/runs/51737682982).

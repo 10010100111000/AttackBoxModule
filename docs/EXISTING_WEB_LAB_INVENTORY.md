@@ -2,7 +2,7 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：2026-12-25；Armaxis 已在制作分支通过原版完整 Web 利用链与双实例运行验收，尚未合并 main 或发布 GHCR；main 已包含 Quackerjack v1.0.0、Socket Agile v1.0.0 与 Pilgrimage v1.0.1。Socket Agile 的完整 Web → User → Root 攻击链（含原版全局 bashrc / Root 登录触发机制）已通过合并前 PR HEAD 的独立 E2E；GHCR 镜像已发布，使用不可变版本标签与 Digest 部署。机器状态、CI 工作流、运行证据与镜像版本以 `catalog/web-curriculum.json` 和 `catalog/lab-images.json` 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成。
+> 当前快照：2026-12-25；Armaxis 已合并 main，并通过原版完整 Web 利用链、双实例隔离和重启验收；GHCR v1.0.0 已发布；main 已包含 Quackerjack v1.0.0、Socket Agile v1.0.0 与 Pilgrimage v1.0.1。Socket Agile 的完整 Web → User → Root 攻击链（含原版全局 bashrc / Root 登录触发机制）已通过合并前 PR HEAD 的独立 E2E；GHCR 镜像已发布，使用不可变版本标签与 Digest 部署。机器状态、CI 工作流、运行证据与镜像版本以 `catalog/web-curriculum.json` 和 `catalog/lab-images.json` 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成。
 
 ## 当前总览
 
@@ -134,7 +134,7 @@
 
 
 | Socket Agile | [完整外部玩家 Web → User → Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51441110202) | QReader WebSocket UNION SQLi → QA 密码恢复 → Superpass 下载路径遍历 → Werkzeug 2.2.2 PIN/Console RCE → MariaDB 实时查询 corum SSH 凭据（并与 IDOR / 静态 Session 旁路交叉核对）→ corum SSH → Chrome DevTools 隧道 → edwards SSH → sudoedit CVE-2023-22809 → 可写 virtualenv activate → 全局 `/etc/bash.bashrc` → Root 交互式登录 Shell → Root Flag。正常业务、WebSocket Version/Update、Docker Healthcheck、三枚 Manifest Flag 与完整攻击链均通过。原版两套应用组合为一台 TTP 教学靶场，组合攻击链属于明确披露的教学改造。 |
-| Armaxis | [原版漏洞链完整 Web E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51733596626) | HTB University CTF 2024 原版源码 23/23 Blob 一致；普通账户注册与 MailHog Token → 跨账户密码重置 IDOR → 管理员派发 Markdown → `file://` 读取 `/flag.txt` 并恢复 Web Flag。双实例数据库/会话隔离、邮箱凭据隔离、Flag 0400 和重启持久性同轮通过。仍在制作分支，未合并 main、未发布 GHCR。 |
+| Armaxis | [原版漏洞链完整 Web E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51733596626) | HTB University CTF 2024 原版源码 23/23 Blob 一致；普通账户注册与 MailHog Token → 跨账户密码重置 IDOR → 管理员派发 Markdown → `file://` 读取 `/flag.txt` 并恢复 Web Flag。双实例数据库/会话隔离、邮箱凭据隔离、Flag 0400 和重启持久性同轮通过。已合并 main（`33651a7d4bdc9671ba0d7bf4d0cbb04d991e6b17`），GHCR v1.0.0 已发布；镜像 Digest：`sha256:2e63f390ac5027cfd1a243e23afd9e7c4535ded72b44f44e7e18ea994848d3ba`。 |
 
 ## 其余 main Lab
 
@@ -152,7 +152,7 @@
 
 ## 下一步
 
-**当前 catalog 共 96 台 Lab，95 台已有对应范围的 E2E 通过证据，1 台待完成（Quackerjack）。Socket Agile 已通过完整 Web → User → Root E2E，包括原版 Debugger → 数据库凭据恢复与全局 bashrc / Root 登录触发机制；Quackerjack 正在补齐原版 CVE-2020-10879 外部玩家路径。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
+**当前 catalog 共 96 台 Lab，95 台已有对应范围的 E2E 通过证据，1 台待完成（Quackerjack）。Armaxis 已合并 main，GHCR v1.0.0 发布成功。Socket Agile 已通过完整 Web → User → Root E2E，包括原版 Debugger → 数据库凭据恢复与全局 bashrc / Root 登录触发机制；Quackerjack 正在补齐原版 CVE-2020-10879 外部玩家路径。GreenHorn Web-only 已合并 main、通过主分支完整 Web 攻击链 E2E，并发布 GHCR v1.0.0。分段利用 E2E 只代表其明确声明的独立阶段或停止点已通过，不扩大解释为其他未声明阶段。
 
 ## Race 发布门槛
 
