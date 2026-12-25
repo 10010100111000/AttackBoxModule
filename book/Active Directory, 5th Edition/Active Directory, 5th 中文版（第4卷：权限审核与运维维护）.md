@@ -879,13 +879,15 @@ Active Directory 的交互式登录统计信息功能通过用户对象上的四
 
 #### 限制指定组读取 OU 内用户的个人信息
 
-在本示例中，一个名为 Hardware Support Staff 的 OU 包含内部团队人员的用户帐户，这些人员负责修复组织内损坏的计算机。每当用户遇到故障时，他会拨打中央故障热线请求支持工程师。工程师被分配该任务，该任务会添加到她现有待处理故障列表的末尾。用户会被告知将由哪位工程师来电以及她大概何时到达。与所有此类任务一样，有些任务需要更长时间，用户已经发现如何找到分配给他们的工程师的手机或寻呼机号码，并开始直接致电工程师以获取到达时间更新，而不是拨打中央服务台。管理层已决定限制哪些人可以拨打寻呼机或手机，但他们不想停止提供工程师姓名，因为他们认为这是友好服务的一部分。因此，他们要求你找到一种方法，将 Active Directory ( AD ) 中的寻呼机和手机号码对所有不应具有访问权限的用户隐藏。
+Hardware Support Staff OU 包含负责计算机维修的内部支持人员。服务台向报修用户提供工程师姓名和预计到达时间，但部分用户通过目录查询工程师的手机或寻呼机号码，绕过服务台直接联系工程师。管理层要求保留姓名查询功能，同时限制联系方式的读取范围。
 
-我们将采用的解决方案是：移除每个用户默认查看工程师对象的 `pager` 和 `mobile` 属性的能力。首先需要弄清当前是如何向用户授予权限的。我们查看用户对象上的访问控制列表( Access Control List ,ACL )，没有看到这两个属性中的任何一个被专门列出。不过，我们看到整个对象有一项继承的读取属性( Read Property ,RP )访问权限，授予给了 Windows 2000 之前兼容访问( Pre-Windows 2000 Compatible Access )组。我们还看到，若干属性集显式授予了经过身份验证的用户( Authenticated Users ) RP 访问权限。
+本例首先检查工程师用户对象的 DACL，确定 `pager` 和 `mobile` 的读取权限来源。案例环境中，Pre-Windows 2000 Compatible Access 组通过继承 ACE 获得广泛的 Read Property（RP）权限，Authenticated Users 则通过显式属性集 ACE 获得读取权限。
 
-接下来，我们查看这两个属性的架构定义( Schema Definition )，发现两者的 `attributeSecurityGUID` 都设置为 `{77B5B886-944A-11D1-AEBD-0000F80367C1}`，这意味着这些属性位于某个属性集( Property Set )中。我们扫描 `cn=extended-rights` 容器，确定这些属性所属的属性集是个人信息属性集( Personal Information Property Set )。再次查看访问控制列表( Access Control List ,ACL )，可以看到个人信息属性集是已向经过身份验证的用户( Authenticated Users )授予 RP( Read Property )访问权限的属性集之一。我们知道该域已启用 Windows 2000 之前兼容访问( Pre-Windows 2000 Compatible Access )，因此用户通过两个不同的访问控制项( Access Control Entry ,ACE )获得对 `pager` 和 `mobile` 属性的访问权限，这两个 ACE 分别为显式 ACE 和继承 ACE。回顾前面的权限锁定( Permission Lockdown )一节可知，显式属性集 ACE 是两者中更难处理的一个。我们将首先关注它。
+两个属性在案例中的 `attributeSecurityGUID` 均为 `{77B5B886-944A-11D1-AEBD-0000F80367C1}`。通过配置命名上下文的 `CN=Extended-Rights` 容器查询对应的 `rightsGuid`，可确定其属于个人信息属性集（Personal Information Property Set）。实施时应以目标林的架构和实际 DACL 为准。
 
-我们要做的第一件事是，在 Hardware Support Staff 下创建一个名为 Engineers 的子组织单位( Organizational Unit ,OU )，并将所有工程师用户对象移动到该 OU 中。我们也可以尝试在父 OU 中逐个锁定工程师用户对象，但这会引入一层不必要的复杂性，应当避免。现在所有工程师都已隔离在自己的 OU 中，我们需要决定使用前面讨论过的哪种机制来锁定对 `pager` 和 `mobile` 属性的访问。这些选项同样包括：
+在 Hardware Support Staff 下创建 Engineers 子 OU，并将工程师用户对象移入其中，可集中管理这一范围内的对象。针对两个属性的读取限制，有以下四种方案：
+
+
 
 1. 从个人信息属性集中删除 `pager` 和 `mobile` 属性。
 2. 更改用户对象类（`user`）的 `defaultSecurityDescriptor`，影响以后创建的用户对象的默认权限。
@@ -906,15 +908,19 @@ Active Directory 的交互式登录统计信息功能通过用户对象上的四
 
 财务部门创建了名为 *Budget_Details* 的共享，并在目录中发布了表示该共享的卷对象（Volume Object）。共享文件的 SMB 共享权限与 NTFS DACL 已限制实际文件访问，但目录中的卷对象仍可被不属于 Finance 组的主体读取。财务部门希望同时限制该目录对象的可见性。
 
-先检查卷对象自身的 DACL、继承来源和可能通过其他组取得的读取权限。如果在该具体对象上，`Authenticated Users` 的通用读取 ACE 是造成非 Finance 成员可见的授权来源，可移除或收紧这条 ACE，再向 Finance 安全组授予所需的目录对象读取权限。权限应限定在该卷对象，不应为了隐藏一个发布项而修改整棵目录树的通用读取规则。还应区分对象能否被枚举与其属性能否被读取：限制 Read Property 不必然隐藏对象本身，对象可见性还取决于父容器的 List Children 权限以及适用的 List Object 检查。目录对象的 ACL 不会替代共享权限或 NTFS DACL；即使目录对象不可见，知道共享 UNC 路径的客户端仍需由文件服务器独立执行共享和文件访问检查。
+先检查卷对象自身的 DACL、继承来源和可能通过其他组取得的读取权限。如果在该具体对象上，`Authenticated Users` 的通用读取 ACE 是造成非 Finance 成员可见的授权来源，可移除或收紧这条 ACE，再向 Finance 安全组授予所需的目录对象读取权限。权限应限定在该卷对象，不应为了隐藏一个发布项而修改整棵目录树的通用读取规则。**补充原理：对象可见性与属性读取**
+
+限制 Read Property 只能控制属性读取。默认模式下，父容器的 List Contents（List Children）权限决定其子对象的可见性。若需隐藏整个发布项，可将其放入专用容器，并限制该容器的 List Contents 权限。启用 List Object 模式（dSHeuristics 第三个字符为 1）后，主体在缺少父容器 List Contents 权限时，仍可凭父容器和目标对象上的 List Object 权限发现该对象。该模式属于林级设置，会增加访问检查开销，不宜仅为单个发布项而启用。参见 [MS-ADTS §5.1.3.3.6](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/4a7705f7-c61e-4020-86a7-41a44fb233e5)。
+
+目录对象的 ACL 不会替代共享权限或 NTFS DACL；即使目录对象不可见，知道共享 UNC 路径的客户端仍需由文件服务器独立执行共享和文件访问检查。
 
 
 
 #### 使用机密属性限制身份编号的读取范围
 
-组织计划在 Active Directory 用户对象中保存一个新定义的国家或地区身份编号属性，要求 HR 指定人员能够读取，而普通已认证用户不能读取。由于这个字段原先不在默认架构中，必须先为它设计合适的属性定义和访问控制，再进行数据迁移。
+本例使用自定义身份编号属性说明机密属性授权。实际部署应先评估数据最小化要求，优先考虑由专用人事系统保存敏感编号；确有目录存储需求时，再限定 HR 指定人员的读取权限。由于这个字段原先不在默认架构中，必须先为它设计合适的属性定义和访问控制，再进行数据迁移。
 
-创建自定义 `attributeSchema` 属性后，应保留其 `searchFlags` 原有位，并按位 OR 加上 `fCONFIDENTIAL`（`0x80`），而不是把整个 `searchFlags` 数值直接覆盖为 128。AD DS 对机密属性执行普通 `Read Property` 和额外 `Control Access` 两项检查。应创建 *HR-Confidential* 安全组，在包含相关用户对象的适当 OU 或域根上配置可继承的对象特定 ACE，为该组授予目标属性的 `Read Property` 和 `Control Access`，并用 `InheritedObjectType` 将继承目标限定为需要的用户类。还应检查该属性是否通过属性集或对象上其他 ACE 向非 HR 主体提供了相同权限，避免授权范围超出预期。
+创建自定义 `attributeSchema` 属性后，应保留其 `searchFlags` 原有位，并按位 OR 加上 `fCONFIDENTIAL`（`0x80`），而不是把整个 `searchFlags` 数值直接覆盖为 128。AD DS 对机密属性执行普通 `Read Property` 和额外 `Control Access` 两项检查。应创建 *HR-Confidential* 安全组，在包含相关用户对象的适当 OU 或域根上配置可继承的对象特定 ACE，为该组授予目标属性的 `Read Property` 和 `Control Access`，并用 `InheritedObjectType` 将继承目标限定为需要的用户类。还应检查该属性是否通过属性集或对象上其他 ACE 向非 HR 主体提供了相同权限，避免授权范围超出预期。参见 [Microsoft KB 922836：机密属性访问检查](https://learn.microsoft.com/troubleshoot/windows-server/windows-security/mark-attribute-as-confidential)。该文档中的 Windows Server 2003 工具限制属于历史背景。
 
 这种配置控制的是普通目录读取权限，不能对拥有足够目录管理权限的主体建立最终保密边界。域管理员或其他能修改目标对象安全描述符、架构权限及相关授权配置的特权主体，可以改变自身可执行的读取操作。如果安全要求是不允许域级特权管理员接触明文编号，应将明文保存在不受该域管理员控制的专用系统，或采用密钥和解密权限与域管理职责隔离的加密方案，而不能仅在 AD DS DACL 中对域管理员添加拒绝 ACE。
 
