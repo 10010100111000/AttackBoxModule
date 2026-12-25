@@ -76,7 +76,7 @@ AD LDS 沿用了 AD DS 的许多目录服务机制，例如 LDAP、目录对象�
 
 AD LDS 由独立的 `dsamain.exe` 进程承载，而 AD DS 域控制器中的目录服务由 LSASS 承载。因此，AD LDS 的每个实例都可以作为独立服务启动和停止；维护某个实例通常不需要重启整台服务器。
 
-同一台服务器可以运行多个 AD LDS 实例。每个实例有自己的服务实例、数据库和 LDAP/LDAPS 监听端口。不同配置集可以使用不同架构；加入同一配置集的实例则共享配置和架构命名上下文。AD DS 域控制器则承载其所在域的域命名上下文，并按 AD DS 的标准服务端口提供目录服务。
+同一台服务器可以运行多个 AD LDS 实例。每个实例具有独立的 Windows 服务、目录数据库和 LDAP/LDAPS 监听端口。不同配置集可以使用不同架构；加入同一配置集的实例则共享配置和架构命名上下文。AD DS 域控制器则承载其所在域的域命名上下文，并按 AD DS 的标准服务端口提供目录服务。
 
 #### 可配置的 LDAP 端口
 
@@ -86,9 +86,7 @@ AD LDS 实例的 LDAP 和 LDAPS 监听端口可以在创建实例时指定。同
 
 AD LDS 实例不是域控制器，DC Locator 不会把它当作域控制器进行定位。应用程序通常需要配置实例所在服务器的名称和 LDAP/LDAPS 端口，或使用 AD LDS 发布的服务连接点（Service Connection Point，SCP）查找实例。
 
-SCP 通常发布在承载实例的计算机对象下。其 `keywords` 属性可记录实例名称、站点、命名上下文及其他标识信息；`serviceBindingInformation` 则可保存实例的连接地址和端口。示例 20-1 展示了一个 AD LDS SCP 中的相关属性。
-
-
+在具备 AD DS 服务发布条件和相应权限时，SCP 通常发布在承载实例的计算机对象下。其 `keywords` 属性可记录实例名称、站点、命名上下文及其他标识信息；`serviceBindingInformation` 则可保存实例的连接地址和端口。示例 20-1 展示了一个 AD LDS SCP 中的相关属性。
 
 示例 20-1. AD LDS SCP 示例
 
@@ -126,9 +124,6 @@ SCP 通常发布在承载实例的计算机对象下。其 `keywords` 属性可�
 
 `serviceBindingInformation` 保存客户端连接实例时使用的协议、主机名和端口，例如：
 
-
-
-
 ```
 >serviceBindingInformation: ldaps://adamserver.mycorp.com:636
 >serviceBindingInformation: ldap://adamserver.mycorp.com:389
@@ -136,9 +131,6 @@ SCP 通常发布在承载实例的计算机对象下。其 `keywords` 属性可�
 
 
 `keywords` 还记录了该实例承载的命名上下文，例如：
-
-
-
 
 ```
 >keywords: partition:DC=joeware,DC=net
@@ -155,9 +147,6 @@ SCP 通常发布在承载实例的计算机对象下。其 `keywords` 属性可�
 
 下面两项表示该实例持有的 FSMO 角色：
 
-
-
-
 ```
 >keywords: fsmo:naming
 >keywords: fsmo:schema
@@ -166,9 +155,6 @@ SCP 通常发布在承载实例的计算机对象下。其 `keywords` 属性可�
 
 实例所属的站点：
 
-
-
-
 ```
 >keywords: site:Default-First-Site-Name
 ```
@@ -176,18 +162,12 @@ SCP 通常发布在承载实例的计算机对象下。其 `keywords` 属性可�
 
 实例名称：
 
-
-
-
 ```
 >keywords: instance:ADAM1
 ```
 
 
 此外，SCP 还可以包含用于描述实例功能的对象标识符（Object Identifier，OID）：
-
-
-
 
 ```
 >keywords: 1.2.840.113556.1.4.1791
@@ -203,7 +183,7 @@ SCP 通常发布在承载实例的计算机对象下。其 `keywords` 属性可�
 
 #### 没有全局编录（Global Catalog，GC）
 
-AD DS 的全局编录允许客户端通过专用端口查询林中的多个命名上下文，并返回其中对象的部分属性集。AD LDS 没有与之对应的 GC 服务，但 LDAP 服务器支持一种特殊控件，可以让客户端在一次搜索中跨越同一实例的多个命名上下文。
+AD DS 的全局编录允许客户端通过专用端口查询林中的多个命名上下文，对于其他域的域命名上下文，GC 保存部分属性副本；对于本地域的域命名上下文，则保存完整副本。AD LDS 没有与之对应的 GC 服务，但 LDAP 服务器支持一种特殊控件，可以让客户端在一次搜索中跨越同一实例的多个命名上下文。
 
 该功能使用 `LDAP_SERVER_SEARCH_OPTIONS_OID` 控件，并设置 `SERVER_SEARCH_FLAG_PHANTOM_ROOT` 标志。客户端可以据此搜索 AD LDS 实例中的所有分区，或搜索符合指定范围的分区。不过，这种搜索方式要求应用程序使用 LDAP API 构造并发送相应控件；仅使用 ADSI 的脚本或程序不能直接使用这一机制。
 
@@ -217,8 +197,6 @@ AD DS 的全局编录允许客户端通过专用端口查询林中的多个命�
 
 AD DS 的应用程序分区以 `domainDNS` 类对象作为分区根对象。AD LDS 对分区根对象的要求更灵活：只要所选对象类满足容器对象的要求，就可以用作应用程序分区的顶级对象。因此，分区根对象可以采用 `organizationalUnit`、`container`、`o`、`c` 或 `l` 等类。原书还列出了 `user`，但具体能否作为分区根对象，应以该类是否满足目录服务对分区根对象的容器要求为准。
 
-
-
 #### 组和用户的作用范围
 
 AD LDS 安全主体的作用范围与其所在的命名上下文有关。例如，在应用程序分区 1 中创建的用户或组，不能直接用于为分区 2 中的对象分配权限，也不能直接加入分区 2 中的组。配置分区中的 Windows 安全主体和 AD LDS 安全主体则可以按 AD LDS 的规则加入其他分区中的组。
@@ -231,14 +209,9 @@ AD DS 林有两个林级 FSMO 角色：架构主机（Schema Master）和域命�
 
 AD LDS 不需要 RID 主机，但仍然需要为目录安全主体分配唯一 SID。AD DS 使用域 SID 加 RID 的方式标识域主体，RID 由 RID 主机分配；AD LDS 则采用不同的 SID 生成方式，不依赖 RID 池。AD LDS SID 的结构与 Windows SID 的结构相似，但其标识符颁发机构和子颁发机构字段的用途有所不同。
 
-
-
 **Windows SID 与 AD LDS SID 的区别**
 
 Windows SID 由标识符颁发机构（Identifier Authority）和子颁发机构（Subauthority）等字段组成，文本形式通常如下：
-
-
-
 
 ```
 S-v-id-s1-s2-s3-s4-s5-s6-s7-s8-s9-s10-s11-s12-s13-s14-s15
@@ -260,7 +233,7 @@ AD LDS 内置角色组使用另一种专门规则。每个命名上下文的 `Ro
 
 #### 架构（Schema）
 
-与 Active Directory 的默认架构相比，AD LDS 的初始架构非常精简，在本书所述版本中仅包含 44 个类和 268 个属性。Microsoft 随 AD LDS 提供了若干 LDIF 文件，用于扩展架构，使其能够创建 `inetOrgPerson`、`user` 等标准对象。AD LDS 也支持进一步自定义架构，扩展过程与 Active Directory 类似。
+与 Active Directory 的默认架构相比，AD LDS 的初始架构非常精简，在本书所述历史版本中仅包含 44 个类和 268 个属性；实际数量取决于版本及已导入的架构扩展。Microsoft 随 AD LDS 提供了若干 LDIF 文件，用于扩展架构，使其能够创建 `inetOrgPerson`、`user` 等标准对象。AD LDS 也支持进一步自定义架构，扩展过程与 Active Directory 类似。
 
 不同配置集的 AD LDS 实例可以使用各自的架构，即使它们运行在同一台物理计算机上。属于同一配置集的实例则共享并复制架构分区，因此不能将其架构视为完全独立。
 
@@ -270,7 +243,7 @@ AD DS 的目录服务由域控制器上的 LSASS 承载，并使用 Local System
 
 #### 配置分区和架构分区的名称
 
-AD LDS 与 AD DS 一样，都有配置命名上下文和架构命名上下文。不同之处在于，AD LDS 没有根域，因此这两个命名上下文的 DN 不以域 DN 为基础，而是使用实例配置时生成的 GUID。例如：
+AD LDS 与 AD DS 一样，都有配置命名上下文和架构命名上下文。不同之处在于，AD LDS 没有根域，因此这两个命名上下文的 DN 不以域 DN 为基础，而是使用创建配置集时生成的 GUID；同一配置集的副本共享这些命名上下文的 DN。例如：
 
 ```
 CN=Configuration,CN={E28AE3C2-1228-4F6B-917C-56B9757DB796}
@@ -286,15 +259,15 @@ AD DS 中常见的 UPN 格式为 `user@suffix`。AD LDS 的 UPN 格式更灵活�
 
 #### 身份验证
 
-AD LDS 可以验证两类安全主体：AD LDS 目录自身的安全主体，以及 Windows 安全主体。前者通过 AD LDS 中的可绑定对象进行身份验证；后者则使用 Windows 用户或组的身份。
+AD LDS 可以验证两类安全主体：AD LDS 目录自身的安全主体，以及 Windows 安全主体。前者通过 AD LDS 中的可绑定对象进行身份验证；后者使用 Windows 账户进行身份验证，账户所属的安全组可参与后续授权，但组本身不是提供登录凭据的账户。
 
-AD LDS 自身的可绑定对象，其对象类必须包含相应的可绑定辅助类；对象还需要设置有效密码，并处于允许登录的状态。客户端可以使用 LDAP 简单绑定，以及相应版本支持的摘要身份验证机制。简单绑定不会加密密码，因此应通过 TLS 等受保护的连接传输。Windows 本地账户或域账户则可以使用 AD LDS 支持的 SASL 机制进行身份验证。
+AD LDS 自身的可绑定对象，其对象类必须包含相应的可绑定辅助类；对象还需要设置有效密码，并处于允许登录的状态。客户端可以使用 LDAP 简单绑定，以及相应版本支持的摘要身份验证机制。LDAP 简单绑定机制本身不提供密码加密，因此应使用 TLS 保护传输。Windows 本地账户或域账户则可以使用 AD LDS 支持的 SASL 机制进行身份验证。
 
 `RequireSecureSimpleBind` 用于控制 AD LDS 自身安全主体是否必须通过受保护的连接执行简单绑定。根据 MS-ADTS，该设置未显式配置时的默认值为 0。管理员应结合客户端支持情况配置连接保护要求。此设置只控制 AD LDS 自身安全主体的简单绑定，不控制代理绑定。
 
 **绑定重定向（Bind Redirection）**
 
-可绑定代理对象（Bindable Proxy Object）将 AD LDS 中的目录对象与 Windows 安全主体关联起来。客户端使用代理对象的名称和对应的 Windows 凭据进行绑定时，AD LDS 会将凭据验证交由 Windows 完成。身份验证成功后，AD LDS 再根据代理对象及目录中的权限设置处理后续访问。原书还介绍了通过代理对象处理密码更改的功能。
+可绑定代理对象（Bindable Proxy Object）将 AD LDS 中的目录对象与 Windows 安全主体关联起来。客户端使用代理对象的 DN 和对应 Windows 账户的密码进行简单绑定时，AD LDS 会将凭据验证交由 Windows 完成。身份验证成功后，AD LDS 再根据代理对象及目录中的权限设置处理后续访问。原书还介绍了通过代理对象处理密码更改的功能。
 
 代理绑定使用独立的连接保护设置。`RequireSecureProxyBind` 未显式配置时默认为 1，即代理对象的简单绑定必须通过受保护的连接完成。有关这两个设置的定义和默认值，参见 [MS-ADTS：LDAP 可配置设置](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/41cbdb2c-eab1-45b0-8236-ae777b1c5406)。
 
