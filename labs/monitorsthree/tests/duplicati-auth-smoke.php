@@ -103,7 +103,11 @@ try {
         http_build_query(['get-nonce' => '1']),
         $headers
     );
-    $nonceData = json_decode($nonceResponse, true, 512, JSON_THROW_ON_ERROR);
+    try {
+        $nonceData = json_decode($nonceResponse, true, 512, JSON_THROW_ON_ERROR);
+    } catch (JsonException $error) {
+        throw new RuntimeException('Duplicati nonce endpoint did not return JSON; body prefix: ' . substr($nonceResponse, 0, 200), 0, $error);
+    }
     if (empty($nonceData['Nonce'])) {
         throw new RuntimeException('Duplicati did not return a nonce');
     }
@@ -136,12 +140,12 @@ try {
         'X-XSRF-Token: ' . cookieValue('xsrf-token'),
         'X-Requested-With: XMLHttpRequest'
     ];
-    $backups = json_decode(
-        httpRequest('GET', '/api/v1/backups', null, $apiHeaders),
-        true,
-        512,
-        JSON_THROW_ON_ERROR
-    );
+    $backupResponse = httpRequest('GET', '/api/v1/backups', null, $apiHeaders);
+    try {
+        $backups = json_decode($backupResponse, true, 512, JSON_THROW_ON_ERROR);
+    } catch (JsonException $error) {
+        throw new RuntimeException('Duplicati backup list did not return JSON; body prefix: ' . substr($backupResponse, 0, 200), 0, $error);
+    }
 
     $found = false;
     foreach ($backups as $entry) {
