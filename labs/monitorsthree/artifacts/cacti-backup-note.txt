@@ -1,5 +1,6 @@
 Cacti backup directory
 ----------------------
-This directory stores the scheduled Duplicati backups for Cacti.
-Backup target: /opt/backups/cacti
+This directory stores the Duplicati backup set for Cacti.
+Host path: /opt/backups/cacti
+Duplicati container path: /source/opt/backups/cacti
 The backup service configuration is managed separately.
