@@ -8,6 +8,14 @@ TARGET_IMAGE="${RESET_TARGET_IMAGE:-ttp-reset:local}"
 ATTACKER_IMAGE="${RESET_ATTACKER_IMAGE:-ttp-reset-attacker:e2e}"
 
 cleanup() {
+  status=$?
+  if [ "$status" -ne 0 ] && docker inspect "$TARGET" >/dev/null 2>&1; then
+    docker logs "$TARGET" >&2 || true
+    docker exec "$TARGET" getent hosts reset-e2e-attacker >&2 || true
+    docker exec "$TARGET" stat -c '%U:%G:%a' /home/sadm/.rhosts >&2 || true
+    docker exec "$TARGET" cat /home/sadm/.rhosts /etc/hosts.equiv /etc/pam.d/rlogin >&2 || true
+    docker exec "$TARGET" tail -n 80 /var/log/auth.log /var/log/syslog >&2 || true
+  fi
   docker rm -f "$TARGET" >/dev/null 2>&1 || true
   docker network rm "$NETWORK" >/dev/null 2>&1 || true
 }
