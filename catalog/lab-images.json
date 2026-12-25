@@ -2292,14 +2292,14 @@
       "slug": "blackout-ops",
       "path": "labs/blackout-ops",
       "dockerfile": "labs/blackout-ops/Dockerfile",
-      "status": "unpublished",
-      "published_image": null,
-      "published_image_immutable_tag": null,
-      "published_image_digest": null,
-      "published_image_version": null,
+      "status": "versioned",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:blackout-ops-v1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:blackout-ops-v1.0.0",
+      "published_image_digest": "sha256:4daf4f9d69d17ee4788463ff05ac598eb2b88e6d520a90c34f68ce6a618443d1",
+      "published_image_version": "1.0.0",
       "published_image_history": [],
-      "image_migration_status": "pending",
-      "published_commit": null
+      "published_commit": "06ef0b70e30cc07a48604c0e89aa60f490e66a52",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51755458546"
     }
   ]
 }
