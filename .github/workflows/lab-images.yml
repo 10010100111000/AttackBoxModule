@@ -663,6 +663,9 @@ jobs:
           else:
               raise SystemExit('靶机启动检查超时')
           PY
+          if [ "$LAB_SLUG" = "monitorsthree" ]; then
+            docker exec "$test_container" sh /opt/monitorsthree/tests/smoke.sh
+          fi
           if [ "$LAB_SLUG" = "race" ]; then
             docker exec "$test_container" sh /tmp/race-ci-tests/smoke.sh
             docker exec "$test_container" bash /tmp/race-ci-tests/web-flow.sh
