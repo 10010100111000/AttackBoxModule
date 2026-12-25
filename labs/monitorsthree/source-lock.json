@@ -202,7 +202,9 @@
       "cacti_admin_password": "bcrypt verification passed",
       "cacti_marcus_password": "bcrypt verification passed",
       "smoke_script_syntax": "passed: latest portal login, Boolean SQLi, Cacti login/package-import access, Duplicati database permission boundary, Flag modes, restore paths, and SSH key assertions checked with sh -n",
-      "duplicati_auth_smoke_php": "passed: php -l"
+      "duplicati_auth_smoke_php": "passed: php -l",
+      "docker_context": "passed: every local Dockerfile COPY source exists in labs/monitorsthree; tests/ is no longer excluded by .dockerignore",
+      "dockerfile_shell": "passed: upstream import RUN block and final filesystem/permission RUN block checked with sh -n"
     },
     "build": "not-run",
     "healthcheck": "not-run",
