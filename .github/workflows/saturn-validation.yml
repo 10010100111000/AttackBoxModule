@@ -8,9 +8,6 @@ on:
     paths:
       - "labs/saturn/**"
       - "challenges/saturn/**"
-      - "catalog/lab-images.json"
-      - "catalog/web-curriculum.json"
-      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
   workflow_dispatch:
 
 permissions:
