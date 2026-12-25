@@ -79,7 +79,7 @@ jobs:
             -v "$PWD/labs/altered/tests:/tests:ro" \
             -v "$PWD/artifacts/altered-browser:/artifacts" \
             mcr.microsoft.com/playwright/python:v1.52.0-noble \
-            python /tests/browser_acceptance.py
+            bash -lc "python -m pip install --no-cache-dir playwright==1.52.0 && python /tests/browser_acceptance.py"
 
       - name: Upload browser review screenshots
         if: always()
