@@ -30,6 +30,15 @@ function get(sql, params = []) {
   });
 }
 
+function all(sql, params = []) {
+  return new Promise((resolve, reject) => {
+    db.all(sql, params, (error, rows) => {
+      if (error) return reject(error);
+      resolve(rows || []);
+    });
+  });
+}
+
 async function seed() {
   await run('PRAGMA journal_mode=WAL');
   await run('PRAGMA foreign_keys=ON');
@@ -55,6 +64,30 @@ async function seed() {
     'uploadDate TEXT NOT NULL, uploadedBy INTEGER NOT NULL, ' +
     'FOREIGN KEY(uploadedBy) REFERENCES users(id))'
   );
+
+  const uploadColumns = await all('PRAGMA table_info(uploads)');
+  const uploadColumnNames = new Set(uploadColumns.map((column) => column.name));
+  if (!uploadColumnNames.has('uploadedBy') ||
+      !uploadColumnNames.has('uploadDate') ||
+      !uploadColumnNames.has('size')) {
+    await run('ALTER TABLE uploads RENAME TO uploads_legacy');
+    await run(
+      'CREATE TABLE uploads (' +
+      'id INTEGER PRIMARY KEY AUTOINCREMENT, filename TEXT NOT NULL, size INTEGER NOT NULL, ' +
+      'uploadDate TEXT NOT NULL, uploadedBy INTEGER NOT NULL, ' +
+      'FOREIGN KEY(uploadedBy) REFERENCES users(id))'
+    );
+
+    if (uploadColumnNames.has('filename') &&
+        uploadColumnNames.has('userId') &&
+        uploadColumnNames.has('createdAt')) {
+      await run(
+        'INSERT INTO uploads(filename,size,uploadDate,uploadedBy) ' +
+        'SELECT filename,0,createdAt,userId FROM uploads_legacy'
+      );
+    }
+    await run('DROP TABLE uploads_legacy');
+  }
 
   await run('CREATE INDEX IF NOT EXISTS idx_reports_submitted ON incident_reports(submittedAt)');
   await run('CREATE INDEX IF NOT EXISTS idx_uploads_filename ON uploads(filename)');
