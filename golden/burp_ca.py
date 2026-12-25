@@ -111,11 +111,15 @@ def retain_seed_preferences(home):
     prefs = directory / 'prefs.xml'
     root = ET.parse(prefs).getroot()
     entries = {entry.get('key'): entry for entry in root.findall('entry')}
-    required = {'caCert', 'eulacommunity'}
+    # --use-defaults can start Burp without writing the EULA preference.
+    # Require its real CA, but never manufacture an accepted-license flag.
+    required = {'caCert'}
     if not required <= entries.keys() or any(not entries[key].get('value') for key in required):
-        raise RuntimeError('Burp did not persist its CA and accepted license')
+        raise RuntimeError('Burp did not persist its CA certificate')
+    if not entries.get('eulacommunity') or not entries['eulacommunity'].get('value'):
+        print('Burp did not persist EULA acceptance; interactive acceptance may be required', file=sys.stderr)
     for entry in list(root):
-        if entry.get('key') not in required | {'free.suite.feedbackReportingEnabled'}:
+        if entry.get('key') not in required | {'eulacommunity', 'free.suite.feedbackReportingEnabled'}:
             root.remove(entry)
     prefs.write_text('<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n'
                      '<!DOCTYPE map SYSTEM "http://java.sun.com/dtd/preferences.dtd">\n'
