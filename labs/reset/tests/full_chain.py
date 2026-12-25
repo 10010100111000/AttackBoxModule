@@ -154,9 +154,7 @@ try:
             f"interactive sudo nano did not open (expect_index={result}, output={child.before[-1000:]!r})"
         )
 
-    # Nano's Read File prompt exposes its Execute shortcut as Ctrl+T.
-    child.sendcontrol("r")
-    child.expect(r"File to insert", timeout=12)
+    # Nano's main-screen Execute shortcut is Ctrl+T.
     child.sendcontrol("t")
     child.expect(r"Command to execute:", timeout=12)
     child.sendline("reset; bash 1>&0 2>&0")
