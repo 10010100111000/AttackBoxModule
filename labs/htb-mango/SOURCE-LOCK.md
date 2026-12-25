@@ -18,6 +18,7 @@
 - Original Flexmonster host-alias discovery (`mango.htb.codepen.io`) and Elasticsearch clue: https://github.com/0xPThree/0xpthree.github.io/blob/915bcf2c08f079694e2eff56e1b0fc9d4dbe75eb/posts/2019-11-14-htb-writeup-mango/2019-11-14-htb-writeup-mango.qmd
 - Original Mango Analytics screenshot: https://0xdfimages.gitlab.io/img/1572119554875.png
 - Kauffman Index 2015 Metro Trends report (BDS/BEA Startup Density): https://www.kauffman.org/wp-content/uploads/2019/09/kauffman_index_startup_activity_metro_trends_2015.pdf
+- Kauffman Index 2017 Metro Trends report (documents the later per-1,000-employer-business denominator): https://www.kauffman.org/wp-content/uploads/2019/09/2017_Kauffman_Index_Startup_Activity_Metro_Report_Final.pdf
 - Flexmonster 2.7 release notes: https://www.flexmonster.com/release-notes/version-2-7-17/
 - OpenJDK 11.0.4 package evidence: https://lists.ubuntu.com/archives/foundations-bugs/2019-December/403992.html
 - MongoDB PHP extension release history: https://pecl.php.net/package/mongodb
