@@ -1,6 +1,7 @@
 ---
 category: Web Security
 tags:
+  - Web
   - Authentication Bypass
   - LFI
 summary: Reset 的旧管理门户仍保留着账户恢复入口。请从登录页面开始，检查这套管理门户是否还值得信任。

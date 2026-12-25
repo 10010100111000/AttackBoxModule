@@ -1,6 +1,7 @@
 ---
 category: Linux Privilege Escalation
 tags:
+  - Web
   - LFI
   - Sudo
 summary: Reset 是一台遗留的 Linux 运维节点。旧门户、远程信任配置和维护会话仍在工作，请从初始状态完成整条主机访问链。
