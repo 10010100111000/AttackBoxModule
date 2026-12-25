@@ -33,10 +33,13 @@ function httpRequest(string $method, string $path, ?string $body = null, array $
         CURLOPT_CONNECTTIMEOUT => 5,
         CURLOPT_TIMEOUT => 20,
         CURLOPT_USERAGENT => 'MonitorsThree Duplicati auth smoke test',
-        CURLOPT_CUSTOMREQUEST => $method,
-        CURLOPT_HTTPHEADER => $headers,
-        CURLOPT_POSTFIELDS => $body
+        CURLOPT_HTTPHEADER => $headers
     ]);
+
+    if ($method === 'POST') {
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $body ?? '');
+    }
 
     try {
         $response = curl_exec($ch);
