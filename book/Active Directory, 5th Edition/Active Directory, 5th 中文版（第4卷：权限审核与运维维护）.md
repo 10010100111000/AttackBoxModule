@@ -768,6 +768,12 @@ Windows Server 2008 引入了更细粒度的 Active Directory 目录服务更改
 | 5139 | 移动 | 目录对象被移动到新的父容器。 |
 | 5141 | 删除 | 目录对象被删除。 |
 
+图 16-16 展示了属性更改审核事件的示例。
+
+![Attribute change audit](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663518.webp)
+
+图 16-16. 属性更改审核
+
 这些事件不是只要打开组策略就会自动覆盖整个目录。它们仍要求对象或父容器上存在与操作相匹配的 SACL；部分对象或属性还可能受架构审核设置影响。事件通常只记录在执行原始写入的域控制器上。目录更改随后会复制到其他 DC，但不能因此假定每台 DC 都会为同一项复制更改生成一份相同的 5136 事件。
 
 Windows Server 2003 及更早版本常见的目录服务访问事件 ID 566，在后续系统中由 4662 等事件模型承接。分析旧系统资料时，要留意事件编号和审核机制的版本差异。
@@ -1299,6 +1305,12 @@ DAC 的条件表达式可以组合多个用户或设备组，而不必为每一�
 
 这里的 AND 表示两个条件都必须成立。若使用 OR，则任意一个条件成立即可。条件表达式是附加在 ACE 上的访问条件，不是把用户自动加入一个新的 AD 组，也不会改变用户的实际组成员关系。
 
+图 16-27 展示了在权限编辑器中配置复合组条件的示例。
+
+![Compound group expression](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663529.webp)
+
+图 16-27. 复合组表达式
+
 设计条件时，应把逻辑写清楚：
 
 | 表达式 | 含义 | 访问范围 |
@@ -1320,6 +1332,12 @@ DAC 的条件表达式可以组合多个用户或设备组，而不必为每一�
 `User is member of Finance Users AND User is member of Managers AND User.Employee Type != Vendor`
 
 该表达式要求用户同时属于两个指定组，并且 Employee Type 声明值不能是 Vendor。若用户对象没有该属性值，或声明未能通过 Kerberos 身份验证链路提供给文件服务器，条件就无法按预期成立。因此，部署前必须确认属性值已填充、声明类型映射正确、KDC 已提供用户声明，并检查文件服务器实际收到的声明。
+
+图 16-28 展示了在权限编辑器中增加员工类型限制的示例。
+
+![Excluding vendors from access to data](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663530.webp)
+
+图 16-28. 将供应商排除在数据访问之外
 
 资源属性也可以加入条件。例如，只有被标记为 PII 且影响级别为 High 的文件才执行更严格的访问规则：
 
