@@ -579,7 +579,7 @@
     "blockers": [
       "G3.5 review completion is awaiting explicit user approval. Keep the player-chain workflow blocked until this review is explicitly approved."
     ],
-    "gate_note": "Static reproduction-fidelity evidence has been updated: the ZoneMinder oracle parses JSON response bodies, and the motionEye player test now follows the public 0.43.1b4 interval-snapshot reproduction (10-second interval, timestamp suffix and scheduled trigger). Content Contract #73 validated the updated code paths but failed at the intentional final guard because G3.5 must remain BLOCKED until explicit review completion. No Docker build or player-chain E2E was run. G3.5 and E2E remain blocked pending explicit user approval.",
+    "gate_note": "Static reproduction-fidelity evidence is updated. Content Contract #74 passed on commit a499323. The prior #73 failure was the intentional gate assertion after the candidate was temporarily marked PASS; the G3.5 status has been restored to BLOCKED per the contract. The ZoneMinder oracle parses JSON response bodies, and the motionEye player test follows the public 0.43.1b4 interval-snapshot reproduction (10-second interval, timestamp suffix and scheduled trigger). No Docker build or player-chain E2E was run. G3.5 and E2E remain blocked pending explicit user approval.",
     "build_validation": {
       "workflow": "CCTV build and normal-service smoke",
       "run_number": 171,
@@ -609,7 +609,7 @@
       "motioneye_root_flag_retrieval": {
         "test": "labs/cctv/tests/motioneye-cve-smoke.py",
         "proof": "The external motionEye API exploit writes /root/root.txt to a proof file via the vulnerable image_file_name path, explicitly chmods the file to 0644, and the runner verifies UID 0 and mode 0644 before reading it over mark SSH and comparing the exact value with the Root Flag Manifest.",
-        "implementation_status": "CODED: exact Root Flag proof and Manifest comparison are implemented. The player test now matches the public CVE interval-snapshot trigger (10-second interval and timestamp suffix). Static trigger assertions passed before the intentional G3.5 gate guard; runtime verification remains NOT_RUN.",
+        "implementation_status": "CODED: exact Root Flag proof and Manifest comparison are implemented. The player test matches the public CVE interval-snapshot trigger (10-second interval and timestamp suffix). Content Contract #74 passed on commit a499323. Runtime verification remains NOT_RUN.",
         "runtime_status": "NOT_RUN: G3.5-gated player-chain E2E."
       },
       "sql_injection_web_flag_extraction": {
@@ -617,7 +617,7 @@
         "oracle": "Authenticated boolean SQLi oracle using ZoneMinder's JSON response shape; both branches return HTTP 200, true omits response and false includes response: 0.",
         "method": "Binary-search LENGTH(expression), then binary-search ASCII(SUBSTRING(expression, position, 1)) for each character.",
         "expected": "The reconstructed value exactly matches the Web Flag in labs/cctv/flags/releases/1.0.0.json and is printed as WEB_FLAG=...",
-        "implementation_status": "CODED: character-by-character extraction and JSON-body true/false classification are implemented. The new static oracle assertions passed; Content Contract #73 stopped at the intentional G3.5 gate guard. Runtime SQLi and exact Flag/hash extraction remain unexecuted.",
+        "implementation_status": "CODED: character-by-character extraction and JSON-body true/false classification are implemented. Content Contract #74 passed on commit a499323. Runtime SQLi and exact Flag/hash extraction remain unexecuted.",
         "runtime_status": "NOT_RUN: G3.5-gated player-chain E2E."
       },
       "live_credential_chain": {
