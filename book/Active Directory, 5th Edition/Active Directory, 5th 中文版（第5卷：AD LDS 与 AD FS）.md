@@ -871,7 +871,7 @@ userPassword: SecureInitialPassword1!
 
 #### 创建用户代理
 
-`userProxy` 是 AD LDS 提供的示例 Bind Proxy 对象类。它通过 `objectSID` 属性引用底层 Windows 安全主体；在用作 LDAP Bind 身份时，通常引用一个活动的 Windows 用户账户。若其 SID 对应 Windows 组，该对象可以作为授权引用参与组成员关系或资源 ACL，但组本身没有可用于用户绑定的密码。`objectSID` 必须在创建对象时提供，之后不能随意更改。Bind Proxy 不是 AD LDS 自身的账户对象，也不保存底层 Windows 账户的密码。
+`userProxy` 是 AD LDS 提供的示例 Bind Proxy 对象类。它通过 `objectSID` 属性引用一个活动的 Windows 用户账户；该 SID 必须对应可由宿主 Windows 操作系统验证凭据的用户主体，不能把 Windows 组 SID 当作可绑定的用户身份。`objectSID` 必须在创建对象时提供，之后不能随意更改。Bind Proxy 不是 AD LDS 自身的账户对象，也不保存底层 Windows 账户的密码。若应用程序需要在 AD LDS 中引用 Windows 组，可使用 `foreignSecurityPrincipal` 或在支持的组成员属性/ACL 中引用该组 SID，而不是将组 SID 放入 `userProxy`。参见 [MS-ADLS：Bind Proxy 对象类](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adls/19400aec-63f7-457f-b0cb-d6c8ef7dd77e)。
 
 客户端以 `userProxy` 对象的 DN 或 UPN 作为 LDAP Bind 名称，并通过简单绑定提交 Windows 账户凭据。默认情况下，AD LDS 的 `RequireSecureProxyBind` 设置要求该绑定使用 TLS/SSL 或满足强度要求的 SASL 保护。AD LDS 从代理对象读取 SID，并将凭据交由宿主 Windows 操作系统验证。MS-ADTS 将具体的底层验证方式定义为实现相关行为，因此不应把某一个 Windows API 调用名称视为协议强制要求。验证成功后，AD LDS 使用 Windows 返回的安全上下文，并补充适用的 AD LDS 内置 SID 和目录组成员关系，形成该 LDAP 连接的授权上下文。
 
