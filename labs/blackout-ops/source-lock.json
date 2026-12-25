@@ -182,7 +182,7 @@
     "egress_policy_smoke.py resolves attacker.test and asserts it is non-loopback, submits a report to that peer, and fails if the admin browser reaches it; the preceding HTML smoke separately proves loopback access remains functional."
   ],
   "runtime_verification": {
-    "static_contract": "source-level assertions are defined in content_contract.py and cross-file consistency was manually rechecked against the current branch; standalone content_contract.py execution still requires a checked-out worktree",
+    "static_contract": "source-level assertions are defined in content_contract.py; 26 current cross-file source assertions were manually checked against the GitHub branch. The contract script was syntax-checked but not executed against a full checked-out repository.",
     "parser_behavior": "passed source-level simulation of Busboy 0.3.1 parseParams against the upstream Lua filename regex for filename*, duplicate filename and the exact LAC malformed quoted parameter; real HTTP smoke remains pending",
     "player_parser_smoke": "implemented; runtime pending",
     "admin_browser_smoke": "implemented; runtime pending",
@@ -192,7 +192,7 @@
     "schema_migration": "passed local SQLite simulation for both a fresh database and migration from the earlier scaffold upload table, including index recreation",
     "runtime_topology": "passed static cross-file checks for /flag.txt, Node loopback:3000, OpenResty:1337, admin bot origin, healthcheck, challenge entry port and case-insensitive/trailing-slash upload guard",
     "local_runner": "implemented; sh -n passed in local container; Docker build and runtime execution pending",
-    "syntax_checks": "Earlier Python/JavaScript/shell syntax checks passed. The local Docker acceptance runner was rechecked with sh -n after its latest edits. Latest parser metadata, extension, route-alias and content-contract assertions have passed source-level checks but have not been rerun through py_compile.",
+    "syntax_checks": "passed in the local container for current copies of parser_diff_smoke.py, html_bot_smoke.py (including official SVG Flag payload), egress_policy_smoke.py, admin_bot_smoke.py and content_contract.py via py_compile; bot.js passed node --check; local acceptance runner passed sh -n. Docker build and runtime execution remain pending.",
     "egress_policy": "explicit Chromium proxy and bypass flags added; network-level smoke implemented; runtime pending"
   }
 }
