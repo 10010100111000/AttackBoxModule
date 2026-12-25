@@ -12,7 +12,9 @@ cleanup() {
   docker rm -f "$TARGET_NAME" >/dev/null 2>&1 || true
   docker network rm "$NETWORK_NAME" >/dev/null 2>&1 || true
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 python3 labs/blackout-ops/tests/content_contract.py
 
