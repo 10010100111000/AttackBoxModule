@@ -7,11 +7,6 @@ on:
     paths:
       - "labs/saturn/**"
       - "challenges/saturn/**"
-      - "catalog/lab-images.json"
-      - "catalog/web-curriculum.json"
-      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
-      - "docs/LAB_SKILL_COVERAGE.md"
-      - ".github/workflows/saturn-validation.yml"
   workflow_dispatch:
 
 permissions:
@@ -72,6 +67,9 @@ jobs:
       - name: Run external player-path SSRF E2E after G3.5 passes
         run: |
           set -euo pipefail
+          mkdir -p artifacts/saturn-g35
+          docker cp saturn-browser:/artifacts/. artifacts/saturn-g35/ 2>/dev/null || true
+          docker logs saturn-browser > artifacts/saturn-g35/browser.log 2>&1 || true
           docker rm -f saturn-browser
           expected_flag="$(cat labs/saturn/flags/web.txt)"
           docker run --name saturn-player \
@@ -84,8 +82,6 @@ jobs:
         if: always()
         run: |
           mkdir -p artifacts/saturn-g35
-          docker cp saturn-browser:/artifacts/. artifacts/saturn-g35/ 2>/dev/null || true
-          docker logs saturn-browser > artifacts/saturn-g35/browser.log 2>&1 || true
           docker logs saturn-target > artifacts/saturn-g35/target.log 2>&1 || true
           docker logs saturn-player > artifacts/saturn-g35/player.log 2>&1 || true
           docker inspect saturn-target > artifacts/saturn-g35/target-inspect.json 2>/dev/null || true
