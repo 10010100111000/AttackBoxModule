@@ -37,11 +37,12 @@ COPY scripts/ /usr/local/sbin/
 COPY flags/1.0.0.json /etc/monitorsthree/flags.json
 RUN set -eu; \
  useradd -m -s /bin/bash marcus; echo 'marcus:12345678910' | chpasswd; \
- mkdir -p /run/sshd /run/php /run/mysqld /var/log/supervisor \
-          /opt/duplicati/config /source /source/etc /source/home /source/opt /source/root \
+ mkdir -p /run/sshd /run/php /run/mysqld /var/log/supervisor /var/lib/php/sessions \
           /var/www/html/cacti/log /var/www/html/cacti/rra /var/www/html/cacti/cache \
-          /var/www/html/cacti/resource /var/lib/php/sessions; \
+          /var/www/html/cacti/resource; \
  chmod 1733 /var/lib/php/sessions; \
+ if [ ! -d /var/lib/mysql/mysql ]; then mariadb-install-db --user=mysql --datadir=/var/lib/mysql; fi; \
+ chown -R mysql:mysql /var/lib/mysql; \
  cp /var/www/html/cacti/include/config.php.dist /var/www/html/cacti/include/config.php; \
  chown root:www-data /var/www/html/cacti/include/config.php; chmod 0640 /var/www/html/cacti/include/config.php; \
  chown -R www-data:www-data /var/www/html/cacti/log /var/www/html/cacti/rra /var/www/html/cacti/cache /var/www/html/cacti/resource; \
@@ -52,12 +53,16 @@ RUN set -eu; \
  ln -s /etc/nginx/sites-available/monitorsthree /etc/nginx/sites-enabled/monitorsthree; \
  chmod 0700 /etc/monitorsthree; chmod 0600 /etc/monitorsthree/flags.json; \
  chmod 0755 /usr/local/sbin/monitorsthree-*; \
- chmod 0755 /opt/duplicati/config; \
- rm -rf /source/root /source/home/marcus /source/opt /source/etc/cron.d; \
- ln -s /root /source/root; \
- ln -s /home/marcus /source/home/marcus; \
- ln -s /opt /source/opt; \
- ln -s /etc/cron.d /source/etc/cron.d
+ mkdir -p /opt/duplicati/config /opt/backups/cacti; \
+ chmod 0755 /opt/duplicati/config /opt/backups /opt/backups/cacti; \
+ mkdir -p /source /source/home /source/etc; \
+ mv /root /source/root; ln -s /source/root /root; \
+ mv /home/marcus /source/home/marcus; ln -s /source/home/marcus /home/marcus; \
+ mv /opt /source/opt; ln -s /source/opt /opt; \
+ mv /etc/cron.d /source/etc/cron.d; ln -s /source/etc/cron.d /etc/cron.d; \
+ mv /tmp /source/tmp; ln -s /source/tmp /tmp; \
+ chmod 0755 /source /source/home /source/opt /source/etc; \
+ chmod 1777 /source/tmp
 EXPOSE 22 80
-HEALTHCHECK --interval=25s --timeout=12s --start-period=150s --retries=4 CMD ["/usr/local/sbin/monitorsthree-healthcheck"]
+HEALTHCHECK --interval=25s --timeout=12s --start-period=180s --retries=4 CMD ["/usr/local/sbin/monitorsthree-healthcheck"]
 ENTRYPOINT ["/usr/bin/tini","-g","--","/usr/local/sbin/monitorsthree-entrypoint"]
