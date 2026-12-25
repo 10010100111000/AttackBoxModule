@@ -1,0 +1,15 @@
+version: "3"
+services:
+  duplicati:
+    image: lscr.io/linuxserver/duplicati:latest
+    container_name: duplicati
+    environment:
+      - PUID=0
+      - PGID=0
+      - TZ=Etc/UTC
+    volumes:
+      - /opt/duplicati/config:/config
+      - /:/source
+    ports:
+      - 127.0.0.1:8200:8200
+    restart: unless-stopped
