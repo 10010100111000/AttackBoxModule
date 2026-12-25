@@ -44,3 +44,8 @@ Keep the vulnerable services on an isolated lab network; do not expose them to t
 ## Verification status
 
 The implementation branch contains the target runtime, reconstructed application, captured public pages, source lock, release manifest and application acceptance harness. Docker build, full player-path E2E, SSH/User and Root acceptance have not yet been run; the Lab remains in progress.
+
+
+## Target build validation
+
+The feature branch has a single-purpose Docker build check. It builds this Lab image only; it does not publish to GHCR or run the broader repository workflow matrix.
