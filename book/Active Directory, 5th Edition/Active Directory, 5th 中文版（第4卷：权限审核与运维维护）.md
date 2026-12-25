@@ -45,7 +45,7 @@ ACE 中的受托主体（Trustee）使用 SID 表示，可以是用户、组或�
 
 - **对象类型（Object Type）**
 
-`ObjectType` 是对象特定 ACE 中的可选 GUID 字段。其含义由 Access Mask 中的权限位决定：对于 Read Property 或 Write Property，可以指向属性或属性集；对于 Create Child 或 Delete Child，可以指向子对象类；对于 SELF 或 Control Access，可以分别指向验证写入或扩展权限。属性与对象类通常通过 `schemaIDGUID` 标识，属性集、验证写入和扩展权限则使用相应的 `rightsGuid`。Delete Child 与直接删除对象自身的 Delete 权限不能混为一谈。
+`ObjectType` 是对象特定 ACE 中的可选 GUID 字段。其含义由 Access Mask 中的权限位决定：对于 Read Property 或 Write Property，可以指向属性或属性集；对于 Create Child 或 Delete Child，可以指向子对象类；对于 SELF 或 Control Access，可以分别指向验证写入或扩展权限。属性与对象类通常通过 `schemaIDGUID` 标识，属性集、验证写入和扩展权限则使用相应的 `rightsGuid`。Delete Child 与直接删除对象自身的 Delete 权限不能混为一谈。 对象特定 ACE 未设置 ObjectType 时，相应权限位不受该 GUID 限制。验证写入（SELF）允许调用者执行符合目录服务特定值约束的写入操作，与普通 Write Property 权限不同；SELF 权限位也不同于安全描述符中代表对象自身的 PRINCIPAL SELF SID。扩展权限（Control Access）则由具体目录操作定义其检查对象及语义。属性集、验证写入和扩展权限虽然均可通过 controlAccessRight 对象描述，但不能仅凭 rightsGuid 判断应使用哪个访问掩码；还应结合 validAccesses 和实际操作的访问检查规则。
 
 - **继承对象类型（Inherited Object Type）**
 
