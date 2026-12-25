@@ -896,7 +896,7 @@ AD LDS 与 AD DS 使用相似的目录对象和 LDAP 操作方式，但 AD LDS �
 
 ## 第 21 章 Active Directory 联合身份验证服务
 
-Active Directory Federation Services（AD FS）是 Microsoft 的联合身份验证服务。它允许组织中的身份提供方（Identity Provider，IdP）向外部组织或应用程序签发身份令牌，使用户能够使用已有身份访问受信任的应用，而不必向每个应用单独提交密码。
+Active Directory Federation Services（AD FS）是 Microsoft 的联合身份验证服务。它可以作为身份提供方（Identity Provider，IdP）向受信任的内部或外部应用程序签发安全令牌，使用户能够使用已有身份访问受信任的应用，而不必向每个应用单独提交密码。
 
 AD FS 不会把用户密码转交给信赖方应用（Relying Party，RP）。IdP 先验证用户身份，再根据声明规则生成并签发安全令牌；RP 验证令牌的签发方、签名、受众和有效期，并依据收到的声明决定是否允许访问。
 
@@ -910,16 +910,16 @@ AD FS 仍用于部分本地部署、遗留应用和混合身份环境。对于�
 - **信赖方（Relying Party，RP）**：信任指定 IdP 签发的令牌，并根据令牌中的声明决定是否授权用户访问应用。
 - **声明（Claim）**：关于用户或请求上下文的一条信息，例如 UPN、电子邮件地址、组身份、认证方法或部门。
 - **安全令牌（Security Token）**：承载一组声明的数据结构，通常由签发方进行数字签名。
-- **信任关系（Trust Relationship）**：双方预先约定的签发方标识、令牌格式、端点、签名证书和验证规则。
+- **信任关系（Trust Relationship）**：用于确定可信签发方、目标应用标识、令牌格式、协议端点、签名验证密钥和验证规则的配置。联合信任与 AD DS 域或林信任是不同的机制。
 
-典型的 Web 联合身份验证流程如下：
+以 SAML 或 WS-Federation 的浏览器联合登录为例，典型流程如下：
 
 1. 用户访问 RP 应用程序。
 2. RP 发现用户尚未建立有效会话，将浏览器重定向到配置好的 IdP。
-3. IdP 验证用户身份。验证方式可能是 AD DS 集成身份验证、证书、表单登录或其他已配置的认证方式。
+3. IdP 根据认证策略验证用户身份，或复用满足当前策略要求的已有认证会话。认证方式包括 Windows 集成身份验证、证书和表单登录等。
 4. IdP 根据用户身份和策略生成声明，并签发经过数字签名的令牌。
 5. 浏览器将令牌返回给 RP，常见方式包括 HTTP POST 或重定向。
-6. RP 验证令牌的签发方、受众、签名、有效期和其他协议要求，然后结合自己的访问控制策略决定是否允许访问。
+6. RP 根据预先配置的信任关系验证令牌签名、签发方、受众和有效期，并按协议检查接收端点、请求关联及重放防护等条件。验证通过后，RP 依据声明和本地授权策略决定是否建立应用会话及授予访问权限。
 
 ![用户通过 IdP 获取令牌并访问 RP 的联合身份验证流程](./image/diagrams/adfs-federation-token-flow.svg)
 
@@ -943,7 +943,7 @@ AD FS 仍用于部分本地部署、遗留应用和混合身份环境。对于�
 | OAuth 2.0 | 授权框架，允许客户端在限定范围内访问资源 | Authorization Grant、Access Token、Scope、Resource Server |
 | OpenID Connect（OIDC） | 在 OAuth 2.0 之上提供身份认证层 | ID Token、Issuer、Audience、Nonce、UserInfo |
 
-需要特别区分 OAuth 2.0 与 OpenID Connect：OAuth 2.0 主要解决授权问题，Access Token 用于访问受保护资源；OIDC 增加了身份认证语义，使用 ID Token 表示用户认证结果。不能把 Access Token 和 ID Token 当成同一种令牌。
+需要特别区分 OAuth 2.0 与 OpenID Connect：OAuth 2.0 主要解决授权问题，Access Token 用于访问受保护资源；OIDC 增加了身份认证语义，使用 ID Token 表示用户认证结果。Access Token 的接收方是资源服务器，ID Token 的接收方是发起认证的客户端。采用授权码流程时，浏览器返回客户端的是授权码，客户端再向令牌端点交换令牌，因此不能直接套用前面的 SAML 浏览器令牌传递流程。
 
 AD FS 的协议能力需要按版本和协议配置文件（Profile）分别判断。Windows Server 2012 R2 中的 AD FS 已引入初始 OAuth 2.0 支持；Windows Server 2016 的 AD FS 引入 OpenID Connect 登录支持。Windows Server 2019 又为 OAuth 2.0 Authorization Code Grant 增加 PKCE 支持。AD FS 对 SAML 2.0 的支持也限定于其实现的 IDP Lite、SP Lite 和 eGov1.5 等配置文件，并不等于实现了 SAML 2.0 标准的所有可选配置。OAuth 2.0 同样不能被理解为支持标准中所有授权类型和扩展。部署前应按目标 Windows Server 版本核对应用场景和支持的授权流程。参见 [Microsoft：AD FS Requirements](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/design/ad-fs-requirements)、[AD FS OpenID Connect/OAuth Flows and Application Scenarios](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/overview/ad-fs-openid-connect-oauth-flows-scenarios) 和 [AD FS FAQ](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/overview/ad-fs-faq)。
 
@@ -953,7 +953,7 @@ AD FS 不仅可以作为 IdP 向应用程序签发令牌，也可以作为 RP �
 
 - 上游 IdP 验证用户身份，并向 AD FS 提供令牌。
 - AD FS 根据上游信任关系验证并处理收到的声明。
-- AD FS 将声明映射到本组织定义的格式，再向下游 RP 签发新的令牌。
+- AD FS 按声明转换和签发策略处理上游声明，并在满足访问策略时，以自身作为签发方向下游 RP 签发新的令牌。下游 RP 验证的是 AD FS 签发的令牌，而不是直接继承对上游 IdP 的信任。
 
 因此，同一 AD FS 场可以同时配置多个 Claims Provider Trust 和多个 Relying Party Trust。它们分别描述上游身份来源和下游应用目标。
 
