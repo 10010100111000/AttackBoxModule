@@ -159,17 +159,29 @@ try:
     child.expect(r"File to insert", timeout=12)
     child.sendcontrol("x")
     child.expect(r"Command to execute:", timeout=12)
-    child.sendline("reset; bash -i </dev/tty >/dev/tty 2>&1")
-    time.sleep(1.0)
+    child.sendline(
+        "reset; bash -c 'printf \"__RESET_ROOT_SHELL_STARTED__\\n\"; exec bash -i' 1>&0 2>&0"
+    )
+    try:
+        child.expect(r"__RESET_ROOT_SHELL_STARTED__", timeout=12)
+    except pexpect.TIMEOUT as exc:
+        raise AssertionError(
+            f"Nano Execute Command did not start the root shell: {child.before[-1600:]!r}"
+        ) from exc
 
     child.sendline(
         "printf '__RESET_ROOT_UID__'; id -u; "
         "printf '__RESET_ROOT_FLAG__'; cat /root/root_279e22f8.txt; "
         "printf '__RESET_ROOT_E2E_END__'"
     )
-    child.expect(r"__RESET_ROOT_UID__0", timeout=12)
-    child.expect(re.escape(FLAGS["root"]), timeout=12)
-    child.expect(r"__RESET_ROOT_E2E_END__", timeout=12)
+    try:
+        child.expect(r"__RESET_ROOT_UID__0", timeout=12)
+        child.expect(re.escape(FLAGS["root"]), timeout=12)
+        child.expect(r"__RESET_ROOT_E2E_END__", timeout=12)
+    except pexpect.TIMEOUT as exc:
+        raise AssertionError(
+            f"root shell started but did not return UID 0 and Root Flag: {child.before[-1600:]!r}"
+        ) from exc
 
 finally:
     try:
