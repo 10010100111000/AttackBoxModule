@@ -38,7 +38,7 @@ for service in ("in.rexecd", "in.rlogind", "in.rshd"):
     assert service in inetd
 assert "- root" in trust and "- local" in trust and "+ sadm" in trust
 assert "printf '+ sadm\\n' > /home/sadm/.rhosts" in setup
-assert "pam_rhosts.so" in (LAB / "config/pam-rlogin").read_text(encoding="utf-8")
+assert "pam_rhosts.so promiscuous" in (LAB / "config/pam-rlogin").read_text(encoding="utf-8")
 
 for command in (
     "/usr/bin/nano /etc/firewall.sh",
