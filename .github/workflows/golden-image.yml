@@ -1,6 +1,10 @@
 name: Build golden image
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/golden-image.yml'
   workflow_dispatch:
     inputs:
       version:
@@ -28,7 +32,7 @@ jobs:
     permissions:
       contents: write
     env:
-      VERSION: ${{ inputs.version }}
+      VERSION: ${{ inputs.version || '1.0.10' }}
     steps:
       - uses: actions/checkout@v4
       - name: Check source and release version
