@@ -73,7 +73,7 @@
     "duplicati_export": {
       "url": "https://github.com/Gianlush/Workspace_Ethical_Hacking/blob/9465e4c55a290db44bdc34a66d6fefe08847a59a/hack_the_box/htb_machines/monitors_three/export/monitorsthree.htb%3A6666.zip",
       "git_blob_sha": "13f8a24d2ec29d96b2a21b46a5943519521b5d14",
-      "status": "Docker build stage downloads the immutable export, verifies its Git blob SHA, extracts both original SQLite databases, and repackages the original dlist/dblock/dindex directories into the original /opt/backups/cacti path."
+      "status": "Docker build downloads the pinned public export, verifies Git blob SHA, extracts the original Duplicati-server.sqlite and CTADPNHLTC.sqlite, repacks the original dlist/dindex directory contents, and extracts the exact original dblock.zip volumes embedded in the dindex volume folders."
     },
     "original_duplicati_database_found": true,
     "original_duplicati_database_reused_in_build": true,
@@ -121,14 +121,19 @@
         "target_url": "file:///source/opt/backups/cacti/",
         "destination": "/source/opt/backups/cacti",
         "db_path": "/config/CTADPNHLTC.sqlite",
-        "created_via": "Original Duplicati-server.sqlite and CTADPNHLTC.sqlite extracted from the public MonitorsThree export; original volume directories repacked as .zip files.",
+        "created_via": "Original Duplicati-server.sqlite and CTADPNHLTC.sqlite extracted from the public MonitorsThree export. Original dblock.zip files are extracted byte-for-byte; dlist and dindex directory contents are repacked into volume archives.",
         "original_volume_sets": [
           "3 dlist",
           "3 dblock",
           "3 dindex"
         ]
       },
-      "note": "The original Duplicati 2.0.8.1 server database is used directly. The container's /config symlink points to /opt/duplicati/config to preserve the original compose bind-mount path."
+      "note": "The original Duplicati 2.0.8.1 server database is used directly. The container's /config symlink points to /opt/duplicati/config to preserve the original compose bind-mount path.",
+      "original_volume_sets": {
+        "dlist": "3 original directory contents repacked as .dlist.zip",
+        "dblock": "3 original .dblock.zip files extracted byte-for-byte from original dindex/vol folders",
+        "dindex": "3 original directory contents repacked as .dindex.zip"
+      }
     },
     "flags": {
       "web": "monitorsthree_db.changelog.internal_reference",
@@ -138,19 +143,19 @@
   },
   "validation": {
     "static_checks": {
-      "shell_syntax": "pending after replacing Duplicati bootstrap with original DB import",
-      "php_syntax": "pending after changing original backup profile assertion",
+      "shell_syntax": "pending after original database import changes",
+      "php_syntax": "pending after original profile assertions",
       "md5_admin_password": "verified against portal admin hash",
       "cacti_admin_password": "bcrypt verification passed",
       "cacti_marcus_password": "bcrypt verification passed",
-      "smoke_script_syntax": "pending after original database import",
+      "smoke_script_syntax": "pending after original volume checks",
       "duplicati_auth_smoke_php": "passed: php -l"
     },
     "build": "not-run",
     "healthcheck": "not-run",
     "browser_review": "not-run",
     "player_path": "not-run",
-    "note": "The Docker build now imports the original Duplicati server database, local backup database, and original dlist/dblock/dindex volume sets from the pinned public export. Docker/Podman is unavailable in the current execution environment, so the build and runtime behavior remain unverified.",
-    "duplicati_auth_smoke": "implemented against original server-passphrase; runtime-not-run"
+    "note": "The image now imports the original Duplicati server and local backup databases and the original backup volume data from a pinned public export. Docker/Podman is unavailable in the current execution environment, so archive import, service startup, authentication, restore behavior, and the complete player path remain unverified.",
+    "duplicati_auth_smoke": "implemented against imported original server-passphrase; runtime-not-run"
   }
 }
