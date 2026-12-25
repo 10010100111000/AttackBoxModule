@@ -479,21 +479,21 @@ ADUC 提供控制委派向导（Delegation of Control Wizard），用于将指�
 
 访问权限列表随所选对象类型而变化。以用户对象为例，可先查看单个用户的安全属性，再在容器上启动向导，选择“创建自定义任务委派”（图 16-11），并将对象类型限定为用户（图 16-12）。图 16-13 中的权限列表与图 16-6 中用户对象的权限列表相对应，因为两者均依据用户对象类提供相应的访问权选项。
 
-### 16.3 使用图形界面检查审计
+### 16.3 使用 GUI 检查审核
 
 查看对象的审核设置与查看 DACL 的方式相似，但两者管理的是不同的 ACL：权限配置位于 DACL，审核配置位于 SACL。若要查看某个目录对象的审核规则，在 ADUC 中打开对象属性，进入“安全”→“高级”→“审核”选项卡。若未显示“安全”选项卡，先在“查看”菜单中启用“高级功能”。
 
 ![Advanced Security Settings window showing auditing entries](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663516.webp)
 
-图 16-14. 显示审计条目的高级安全设置窗口
+图 16-14. 显示审核项的高级安全设置窗口
 
 列表显示对象 SACL 中配置的审核 ACE。选择某条审核 ACE 并单击“编辑”，可以查看它针对哪个用户或组、审核哪些操作，以及记录成功、失败还是两者。图 16-15 展示了针对对象属性配置成功和失败审核的示例。
 
 ![Auditing entry for an object’s properties](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663517.webp)
 
-图 16-15. 对象属性的审计条目
+图 16-15. 对象属性的审核项
 
-**SACL 与高级审核策略如何共同产生事件**
+**SACL 与高级审核策略的配合**
 
 目录服务审核由两项配置共同控制：
 
@@ -502,7 +502,7 @@ ADUC 提供控制委派向导（Delegation of Control Wizard），用于将指�
 
 只有操作属于已启用的审核类别，并且目标对象 SACL 中存在匹配该主体、操作和结果的审核 ACE，域控制器才会写入对应的安全事件。例如，要记录某个管理组成功修改用户对象的 `telephoneNumber`，需要在域控制器 GPO 中启用“目录服务更改”的成功审核，并在目标用户对象或其父 OU 上配置针对该组及该属性的成功写入审核 ACE。完成修改后，执行写入的域控制器会在 Security 日志中生成相应的 5136 事件。
 
-反过来，如果只配置 SACL 而没有启用对应审核子类别，系统不会按该 SACL 生成所需的目录审核事件；如果只启用审核策略而没有配置匹配的 SACL，也不会自动记录目录中所有对象和属性的活动。
+审核策略决定记录的活动类别，SACL 决定具体记录范围。两项配置必须同时满足相应事件的生成条件。
 
 还要区分监控目标：
 
@@ -513,23 +513,19 @@ ADUC 提供控制委派向导（Delegation of Control Wizard），用于将指�
 
 参考：[Microsoft Learn：Audit Directory Service Access](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-directory-service-access)、[Microsoft Learn：Audit Directory Service Changes](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-directory-service-changes)、[Microsoft Learn：Configure the Audit Directory Service Access setting](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/configure-the-audit-directory-service-access-setting)。
 
-### 16.4. 设计权限方案( Permissions Schemes )
+### 16.4 设计权限方案（Permission Schemes）
 
-基于对多种域结构设计的经验，我们总结出了一系列规则或指南，帮助您有效构建权限设计流程。其理念在于：遵循这些规则设计权限方案，您将更有可能以最少的工作量创建出具有全局适用性的设计。
+以下权限设计原则源于不同域结构的实践经验，旨在建立适用于整个目录环境、易于实施和维护的授权方案。
 
 #### 权限设计的五条黄金法则
 
-这份规则清单并非详尽无遗；我们相信您能想到其他规则。但是，如果这些规则能激发您的创造力并帮助您更有效地进行设计，那么它们就达到了目的。
+以下五条原则为权限设计提供基本框架，具体方案还应结合组织的管理职责和业务需求。
 
-规则如下：
-
-1. 尽可能将对象权限分配给包含用户的安全组( Security Groups )，而非单个用户。
+1. 优先通过安全组（Security Groups）授予对象权限。
 2. 设计组权限时，应尽量减少重复。
 3. 根据授权粒度选择权限编辑方式。
-4. 允许继承：不要阻止树中某些部分继承权限。
-5. 记录您对树所做的每一次异常更改，尤其是当您阻止了某些部分继承权限或为特定用户应用了特殊权限时。
-
-让我们更详细地研究这些规则。
+4. 保留合理的权限继承。
+5. 记录权限变更，尤其是继承保护和针对特定用户的特殊授权。
 
 ##### 规则 1：将权限授予组，而不是直接授予个人账户
 
@@ -658,7 +654,7 @@ ADUC 的“安全”选项卡提供常用权限摘要，适合管理较宽泛的
 
 每项授权至少记录目标 DN、对象类、受托组、具体权限、属性 GUID 或扩展权限 GUID、继承范围、业务负责人和审批依据。实施后，将实际 ACL 与设计清单对照；人员职责或业务系统变化时，再重新评估权限是否仍然必要。
 
-**单组还是分层组？**
+**权限组与分层组模型的比较**
 
 | 直接使用权限组 | 使用角色组与权限组 |
 | --- | --- |
@@ -667,7 +663,7 @@ ADUC 的“安全”选项卡提供常用权限摘要，适合管理较宽泛的
 | 每个组对应明确、稳定的职责 | 多个业务团队共享相同技术权限 |
 | 不需要复杂的组嵌套 | 需要集中管理权限并单独维护人员角色 |
 
-无论采用哪种结构，最终都应能回答三个问题：某个用户为什么拥有这项权限？这项权限具体允许他做什么？如果用户离开当前岗位，应该从哪里撤销授权？
+两种组结构均应明确授权依据、具体操作范围及职责变更时的权限撤销路径。
 
 #### 从混乱中建立秩序
 
@@ -698,7 +694,7 @@ ADUC 的“安全”选项卡提供常用权限摘要，适合管理较宽泛的
 - 直接授予个人账户的管理权限；
 - 对用户或计算机对象的属性级写入权限；
 - 对组成员关系的修改权限；
-- Reset Password、Validated Write、Extended Right 等特殊权限；
+- 验证写入（Validated Write）及 Reset Password 等扩展权限；
 - 被阻止继承或拥有大量显式 ACE 的对象；
 - 与应用程序安装、Exchange 或其他目录集成服务有关的权限。
 
