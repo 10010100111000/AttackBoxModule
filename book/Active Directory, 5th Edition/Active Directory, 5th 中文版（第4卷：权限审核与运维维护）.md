@@ -1574,7 +1574,7 @@ schemaUpdateNow: 1
 
 #### Schema Master FSMO
 
-Schema Master 是林范围的 FSMO 角色。一个林中只有一个 Schema Master，负责处理 Schema Naming Context 的架构更新。其他 DC 不能各自独立提交架构更改；当架构更新请求到达非角色持有者时，目录服务会将请求引导到当前 Schema Master。
+Schema Master 是林范围的 FSMO 角色。一个林中只有一个 Schema Master，负责处理 Schema Naming Context 的架构更新。其他 DC 不能各自独立提交架构更改；当架构更新请求到达非角色持有者时，客户端需要处理目录服务返回的 LDAP Referral（引荐），并向当前 Schema Master 提交请求。引荐不是原 DC 代替客户端完成写入，也不是通过目录复制转发写入请求。
 
 部署新林时，第一台域控制器最初持有 Schema Master 角色。之后可以将角色正常转移到林中的另一台适用 DC。转移角色不会移动或复制架构数据本身；架构对象仍然通过 Schema NC 的目录复制传播。FSMO 角色只决定哪台 DC 有权处理新的架构更新。
 
@@ -1698,7 +1698,7 @@ C:\> ldifde -i -f schema-extension.ldf -c "cn=schema,cn=configuration,dc=x" "#sc
 **辅助类的定义与应用是两步。** 示例仅创建 `myCorp-ITUser` 辅助类，并把新属性列为该类的可选属性；它尚未把辅助类赋给 `user` 对象。若要让用户对象实际保存该字段，有两种不同的关联方式：
 
 - **静态关联**：将辅助类加入 `user` 类的 `classSchema!auxiliaryClass`，使该类的现有和新建实例均获得辅助类的可选属性。这是对整个结构类的架构修改，不会把辅助类名称自动写入已有对象的 `objectClass`；对已存在的类新增静态辅助类时，也不能借此引入新的必需属性。
-- **动态关联**：当林功能级别至少为 Windows Server 2003 时，可通过 LDAP Modify 将辅助类加入指定用户对象的 `objectClass`，只影响这个对象。如果辅助类定义了 `mustContain` 必需属性，必须在同一修改操作中提供这些值；解除动态关联前，也要先清除该辅助类的属性值。
+- **动态关联**：当林功能级别至少为 Windows Server 2003 时，可通过 LDAP Modify 将辅助类加入指定用户对象的 `objectClass`，只影响这个对象。如果辅助类定义了 `mustContain` 必需属性，必须在同一修改操作中提供这些值；解除动态关联时，应根据对象剩余的结构类、静态辅助类和动态辅助类重新判断属性是否合法。仍由其他有效类允许的共享属性不应仅因解除这一辅助类而被清除；不再被任何有效类允许的属性则需要按目录服务的修改约束处理。应在测试环境验证解除关联及属性清理的修改顺序。
 
 辅助类不能单独实例化为普通目录对象。静态关联和动态关联在作用范围、`objectClass` 返回值及必需属性约束上不同，不能视为同一种操作。参见 [MS-ADTS：Auxiliary Classes](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/b24cec6c-170a-4c58-832a-a031cd9a58ea)、[Microsoft Learn：Adding an Auxiliary Class to an Object Instance](https://learn.microsoft.com/en-us/windows/win32/ad/adding-an-auxiliary-class-to-an-object-instance)。
 
@@ -1790,7 +1790,7 @@ Active Directory 不提供普通意义上的架构对象删除操作。类和属
 
 **架构标识的后续处理**
 
-失效对象仍保留在 Schema NC 中，且不会自动被删除或重命名。对于 Windows Server 2003 及更高林功能级别，协议的架构唯一性检查允许在满足相关约束时，将失效定义原有的 OID、`lDAPDisplayName` 或 `schemaIDGUID` 用于替代定义；这不表示标识会被自动释放，也不表示可以复用仍在使用中的标识。新建独立类和属性仍应优先分配新的组织 OID 和名称；若为修复错误定义而重用失效标识，必须检查旧对象依赖、唯一性规则和重新启用旧定义时可能产生的冲突。
+失效对象仍保留在 Schema NC 中，且不会自动被删除或重命名。对于 Windows Server 2003 及更高林功能级别，协议的架构唯一性检查允许在满足相关约束时，将失效定义原有的 OID、`lDAPDisplayName` 或 `schemaIDGUID` 用于替代定义；这不表示标识会被自动释放，也不表示可以复用仍在使用中的标识。OID、LDAP Display Name 和 schemaIDGUID 分别承担不同的标识职责；某一标识满足复用条件，不代表其他标识也必然满足唯一性检查。尤其是 schemaIDGUID 还可能被对象特定 ACE 引用，替换定义时应评估既有安全描述符的授权语义。新建独立类和属性仍应优先分配新的组织 OID 和名称；若为修复错误定义而重用失效标识，必须检查旧对象依赖、唯一性规则和重新启用旧定义时可能产生的冲突。
 
 在 AD Schema MMC 中，可以通过“视图”→“失效对象”显示已失效的类和属性，查看历史架构扩展及其迁移情况。
 
