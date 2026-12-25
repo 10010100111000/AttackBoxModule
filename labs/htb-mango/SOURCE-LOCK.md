@@ -15,7 +15,7 @@
 - MongoDB 4.0.12 original `local.startup_log` dump: https://github.com/ivanitlearning/CTF-Repos/blob/b5364388a861fc7457409d494a9d075d73e7867e/HTB/Mango/mongodb-local-db.txt
 - Original Apache virtual-host configuration capture: https://github.com/ivanitlearning/CTF-Repos/blob/b5364388a861fc7457409d494a9d075d73e7867e/HTB/Mango/vhost-config.txt
 - MongoDB 4.0.12 transcript and original PHP query: https://ivanitlearning.wordpress.com/2020/11/03/hackthebox-mango/
-- Original Flexmonster host-alias discovery (`mango.htb.codepen.io`) and Elasticsearch clue: https://github.com/0xPThree/0xpthree.github.io/blob/915bcf2c08f079694e2eff56e1b0fc9d4dbe75eb/posts/2019-11-14-htb-writeup-mango/2019-11-14-Mango.qmd
+- Original Flexmonster host-alias discovery (`mango.htb.codepen.io`) and Elasticsearch clue: https://github.com/0xPThree/0xpthree.github.io/blob/915bcf2c08f079694e2eff56e1b0fc9d4dbe75eb/posts/2019-11-14-htb-writeup-mango/2019-11-14-htb-writeup-mango.qmd
 - Original Mango Analytics screenshot: https://0xdfimages.gitlab.io/img/1572119554875.png
 - Kauffman Index 2015 Metro Trends report (BDS/BEA Startup Density): https://www.kauffman.org/wp-content/uploads/2019/09/kauffman_index_startup_activity_metro_trends_2015.pdf
 - Flexmonster 2.7 release notes: https://www.flexmonster.com/release-notes/page/5/?v=2.7
