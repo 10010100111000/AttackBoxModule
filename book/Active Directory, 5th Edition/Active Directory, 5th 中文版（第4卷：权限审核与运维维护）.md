@@ -2375,13 +2375,13 @@ ntdsutil: quit
 
 ## 第 19 章 升级 Active Directory
 
-升级 Active Directory，不只是把域控制器上的 Windows Server 换成新版本。AD DS 还涉及目录架构、复制、域和林功能级别、DNS、SYSVOL，以及应用程序对目录服务的依赖。升级前必须先理解这些概念之间的关系，再决定升级顺序。
+升级 Active Directory 涉及域控制器操作系统及目录服务的兼容性变更。AD DS 还涉及目录架构、复制、域和林功能级别、DNS、SYSVOL，以及应用程序对目录服务的依赖。升级前必须先理解这些概念之间的关系，再决定升级顺序。
 
 现代环境通常采用**部署新服务器、提升为额外域控制器、验证复制、再逐步移除旧域控制器**的方式。与直接对现有 DC 执行就地升级相比，这种方式更容易控制风险，也便于在迁移过程中保留可用的目录服务。
 
 本章重点介绍四个概念：域控制器操作系统版本、Active Directory 架构版本、域功能级别和林功能级别；随后说明现代 DC 升级的准备步骤、功能级别调整及常见风险。早期 Windows Server 版本的历史功能只保留必要背景，不再逐项展开。
 
-### 19.1. Active Directory 版本与升级概念
+### 19.1 Active Directory 版本与升级概念
 
 讨论升级时，首先要区分四个容易混淆的概念。
 
@@ -2400,7 +2400,7 @@ ntdsutil: quit
 
 域控制器运行的 Windows Server 版本，决定了它具备哪些操作系统层面的能力，也决定它能否加入当前域和林。一个域可以同时包含多个受支持版本的 DC，但所有 DC 必须满足当前域和林功能级别的兼容要求。
 
-Windows Server 2019 和 Windows Server 2022 使用 Windows Server 2016 功能级别；它们并没有各自独立的新功能级别。Windows Server 2025 引入了新的 Windows Server 2025 域和林功能级别。
+Windows Server 2019 和 Windows Server 2022 支持的最高功能级别均为 Windows Server 2016。Windows Server 2025 引入了新的 Windows Server 2025 域和林功能级别。
 
 #### 架构版本
 
@@ -2414,11 +2414,11 @@ Active Directory 架构（Schema）定义目录中可以存储哪些对象类和
 
 域功能级别控制单个域可使用的域级 AD DS 功能，并限制该域中可以运行的 DC 操作系统版本。林功能级别控制整个林的林级功能，并对林中的所有域控制器施加兼容要求。
 
-两者之间有一个重要约束：**域功能级别不能低于林功能级别，但可以高于林功能级别。** 因此，在多域林中，不同域的 DFL 可以不同，而 FFL 必须满足整个林的最低兼容要求。
+两者之间有一个重要约束：**域功能级别不能低于林功能级别，但可以高于林功能级别。** 因此，在多域林中，不同域的 DFL 可以不同，而 FFL 不得高于林中任何域的 DFL。
 
 功能级别规定域或林可使用的 AD DS 功能及域控制器版本兼容范围，并不直接规定成员服务器或工作站的操作系统版本。成员计算机能否正常加入域和访问资源，还取决于身份验证协议、安全策略及客户端自身的兼容性。提升功能级别也不会自动启用所有可选功能；某些功能仍需管理员单独启用，例如 Active Directory Recycle Bin 或 Windows Server 2025 的 32 KB 数据库页功能。
 
-32 KB 数据库页功能还涉及 ESE 数据库格式。Windows Server 2025 新安装的 DC 具备 32 KB 页能力，但默认使用 8 KB 页模拟模式；原地升级的 DC 则保留原有 8 KB 数据库格式。启用该功能前，整个林必须达到 2025 功能级别，且所有 DC 的 DSA 对象均通过 `msDS-JetDBPageSize` 声明 32 KB 页能力（32768）。`msDS-JetDBPageSize` 表示数据库页能力，而非当前是否已退出模拟模式；8192 表示 8 KB 格式，32768 表示具备 32 KB 能力。启用前还应验证备份软件支持新格式并完成恢复演练。该功能在林范围内启用，启用后不能禁用，也不能通过降低功能级别恢复原模拟模式。启用后，旧 8 KB 数据库备份不能用于常规 DC 还原；若必须使用此类备份，需要执行完整的权威林恢复。参见 [MS-ADTS §3.1.1.9.3](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f153eaeb-add8-457c-8a67-21402867fa09) 和 [Database 32k pages for Active Directory](https://learn.microsoft.com/windows-server/identity/ad-ds/32k-pages-optional-feature) 及 [启用 32 KB 页功能](https://learn.microsoft.com/windows-server/identity/ad-ds/enable-32k-pages-optional-feature)。
+32 KB 数据库页功能还涉及 ESE 数据库格式。Windows Server 2025 新安装的 DC 具备 32 KB 页能力，但默认使用 8 KB 页模拟模式；就地升级的 DC 则保留原有 8 KB 数据库格式。启用该功能前，整个林必须达到 2025 功能级别，且所有 DC 的 DSA 对象均通过 `msDS-JetDBPageSize` 声明 32 KB 页能力（32768）。`msDS-JetDBPageSize` 表示数据库页能力，而非当前是否已退出模拟模式；8192 表示 8 KB 格式，32768 表示具备 32 KB 能力。启用前还应验证备份软件支持新格式并完成恢复演练。该功能在林范围内启用，启用后不能禁用，也不能通过降低功能级别恢复原模拟模式。启用后，旧 8 KB 数据库备份不能用于常规 DC 还原；若必须使用此类备份，需要执行完整的权威林恢复。参见 [MS-ADTS §3.1.1.9.3](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f153eaeb-add8-457c-8a67-21402867fa09) 和 [Database 32k pages for Active Directory](https://learn.microsoft.com/windows-server/identity/ad-ds/32k-pages-optional-feature) 及 [启用 32 KB 页功能](https://learn.microsoft.com/windows-server/identity/ad-ds/enable-32k-pages-optional-feature)。
 
 #### 当前 Windows Server 功能级别
 
@@ -2433,7 +2433,7 @@ Active Directory 架构（Schema）定义目录中可以存储哪些对象类和
 
 使用 Windows Server 2025 新建林时，最低域和林功能级别为 Windows Server 2016。向现有林添加 Windows Server 2025 DC 时，现有域和林的功能级别都必须至少达到 Windows Server 2016。若要将域和林功能级别提升到 Windows Server 2025，则相关域和林中的所有 DC 都必须运行 Windows Server 2025。
 
-Windows Server 2003、2008、2008 R2、2012 和 2012 R2 的功能级别仍可能出现在旧环境中。实际升级时，只需要确认当前环境是否仍有这些旧级别，以及它们是否阻碍目标 DC 加入；不需要记忆每个旧版本曾经增加的全部功能。某些历史功能仍可能构成兼容性边界，例如 Active Directory Recycle Bin 的最低功能级别要求。
+Windows Server 2003、2008、2008 R2、2012 和 2012 R2 的功能级别仍可能出现在旧环境中。制定升级计划时，应确认现有功能级别与目标 DC 操作系统的兼容性，并评估所需的中间升级步骤。某些历史功能仍可能构成兼容性边界，例如 Active Directory Recycle Bin 的最低功能级别要求。
 
 参考：[Microsoft Learn：Active Directory Domain Services functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-functional-levels)、[Windows Server 2025 中的新增功能](https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2025)。
 
