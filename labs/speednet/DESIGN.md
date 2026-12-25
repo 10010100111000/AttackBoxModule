@@ -1,8 +1,8 @@
 # SpeedNet implementation design
 
-**Branch:** `lab/htb-speednet`
-**Status:** design locked; application implementation pending
-**Source boundary:** the original application repository was not found. This is an independent behavioral reconstruction from public evidence, not recovered original code.
+**Branch:** lab/htb-speednet
+**Status:** stack pinned; application implementation pending
+**Source boundary:** the original application repository was not found. This is an independent behavioral reconstruction from public evidence, not recovered original code. See SOURCE-LOCK.md and STACK.md.
 
 ## Product shape
 
@@ -13,27 +13,35 @@ Build a compact but complete ISP customer portal with real daily workflows:
 - Billing page with current invoice and invoice history.
 - Usage page with monthly usage data.
 - Forgot/reset password screens.
-- A separate `/emails/` inbox view for the fixed test mailbox `test@email.htb`.
+- A separate /emails/ inbox view for the fixed test mailbox test@email.htb.
 
 Do not turn the application into a single GraphQL endpoint demo. Pages must use the same API and persistent records as the attack path.
 
+## Pinned implementation base
+
+The original framework and package versions are unknown. Use the exact direct dependency pins in package.json and the evidence/reconstruction distinction in STACK.md:
+- Node.js 26.15.1, Debian Bookworm slim.
+- Express 5.3.0.
+- Apollo Server 6.0.1.
+- @as-integrations/express5 2.0.0.
+- GraphQL.js 17.1.0.
+- Vite 8.4.6 + vanilla TypeScript 7.0.2.
+- better-sqlite3 13.2.0.
+
+This is a modern reconstruction base, not a claim that HTB used these packages.
+
+Apollo Server must be configured with introspection enabled and allowBatchedHttpRequests: true. Apollo Server 6 defaults JSON-array HTTP batching to disabled. GraphQL aliases remain supported by normal GraphQL execution.
+
 ## Runtime architecture
 
-One Debian-based Docker target, two processes:
-- Node.js API service on loopback, serving GraphQL and the static Vite build.
-- Nginx front door on TCP 80, proxying `/graphql`, serving the SPA, and routing `/emails/`.
+One Debian-based Docker target and one Node.js process:
+- Express serves the built Vite SPA.
+- Express mounts Apollo Server at /graphql.
+- Express serves the mailbox UI at /emails/.
+- Express exposes a health endpoint.
+- SQLite persists users, plans, invoices, usage, password-reset tokens, pending 2FA sessions and captured email messages.
 
-Use a real persistent SQLite database for users, plans, invoices, usage records, password-reset tokens and pending 2FA sessions. SQLite is sufficient for one target container and keeps the image small. Do not present SQLite as original HTB technology; it is a reconstruction choice.
-
-Use a real GraphQL implementation:
-- Apollo Server 3 + Express 4 + GraphQL 16.
-- Enable HTTP JSON-array batching deliberately, subject to a regression test.
-- Preserve GraphQL alias semantics naturally through GraphQL execution.
-- Keep introspection enabled as part of the challenge behavior.
-- Apply request-level throttling to the HTTP endpoint, but do not add per-resolver throttling that would erase the intended batching weakness.
-- Enforce authentication on protected fields except where the source behavior explicitly demonstrates a broken authorization boundary.
-
-Use a Vite + React frontend. This mirrors the publicly observed Vite bundle without claiming original source recovery.
+Do not add Nginx, a second application process, MailHog or Mailpit without new evidence or a concrete requirement. The original public evidence only requires one HTTP application surface and a separate /emails/ page; it does not identify the web server or mail-capture product.
 
 ## Data model
 
@@ -65,37 +73,51 @@ Use a Vite + React frontend. This mirrors the publicly observed Vite bundle with
 ### PendingTwoFactor
 - token, user_id, otp, expires_at, verified_at
 
+### MailMessage
+- id, recipient, sender, subject, text_body, html_body, created_at
+- The test inbox only displays messages addressed to test@email.htb. Do not make the test inbox a general view of arbitrary users' messages.
+
 ## GraphQL contract
 
 Preserve observed operation names:
-- Queries: `userProfile`, `currentInvoice`, `invoiceHistory`, `dataUsageStats`.
-- Mutations: `register`, `login`, `updateProfile`, `forgotPassword`, `devForgotPassword`, `resetPassword`, `verifyTwoFactor`, `resendOTP`.
+- Queries: userProfile, currentInvoice, invoiceHistory, dataUsageStats.
+- Mutations: register, login, updateProfile, forgotPassword, devForgotPassword, resetPassword, verifyTwoFactor, resendOTP.
+
+Known argument signatures:
+- userProfile(userId: Int!)
+- updateProfile(input: ProfileInput!)
+- forgotPassword(email: String!)
+- devForgotPassword(email: String!)
+- resetPassword(token: String!, newPassword: String!)
+- verifyTwoFactor(token: String!, otp: String!)
 
 The exact nested return fields for invoice and usage objects are not fully captured in public sources. Define a coherent, page-driven schema and document any reconstructed field names as implementation choices. Keep all operation names and the known argument signatures stable.
 
 ## Intentional vulnerability contract
 
-1. `userProfile(userId)`: an authenticated ordinary user can read another user's profile by ID; do not leak password hashes, reset tokens or 2FA secrets.
-2. `devForgotPassword(email)`: deliberately returns the reset token in the GraphQL response, including for the admin email.
-3. `resetPassword(token,newPassword)`: consumes a valid reset token and changes the associated password.
+1. userProfile(userId): an authenticated ordinary user can read another user's profile by ID; do not leak password hashes, reset tokens or 2FA secrets.
+2. devForgotPassword(email): deliberately returns the reset token in the GraphQL response, including for the admin email, and remains callable without an Authorization header.
+3. resetPassword(token,newPassword): consumes a valid reset token and changes the associated password.
 4. 2FA: four-digit numeric OTP, five-minute expiry. A wrong attempt does not invalidate the pending token. HTTP request rate limiting is applied at the edge, while the resolver does not independently cap attempts.
-5. GraphQL alias batching and JSON-array batching must be separate tests. Array batching must be supported by the selected Apollo HTTP integration; if not, change the integration or implement a narrowly scoped HTTP batch adapter rather than silently substituting aliases.
-6. `invoiceHistory`: administrator invoice data includes the versioned Web Flag. A normal user cannot access that invoice.
-7. `updateProfile`: accept normal profile fields. Whether changing `twoFactorAuthEnabled` is a valid original path is not sufficiently corroborated; do not make this a required solve route. Keep the admin UI and mutation behavior consistent with the selected source interpretation and record the variance.
+5. GraphQL alias batching and JSON-array HTTP batching are separate behaviors and separate tests. Array batching is explicitly enabled through Apollo Server's allowBatchedHttpRequests option.
+6. invoiceHistory/currentInvoice: the administrator invoice data contains the versioned Web Flag. A normal user cannot access that invoice. The exact flag-bearing field name must be verified through the final solver path; do not invent a field name from incomplete writeups.
+7. updateProfile: accept normal profile fields. ProfileInput includes twoFactorAuthEnabled in public evidence, but no public evidence proves that changing it is the intended admin solve path. Do not make disabling 2FA a required solve route.
 
 ## Email behavior
 
-- All outbound messages are real generated records in a local mailbox table.
-- `/emails/` displays the fixed test mailbox.
-- Registration and 2FA emails sent to `test@email.htb` appear in that inbox.
+- Registration and 2FA flows create actual email message records.
+- /emails/ displays the fixed test mailbox test@email.htb.
+- Registration and 2FA emails sent to test@email.htb appear in that inbox.
 - Admin messages are not exposed through the test inbox.
 - Password-reset emails use the normal generic confirmation response.
 - The developer reset mutation is the intentionally vulnerable alternate route.
+- The exact mail-capture implementation is a reconstruction choice, not a recovered original dependency.
 
 ## Acceptance plan
 
 ### Normal business
-- Landing page, plan browsing, register, login, logout.
+- Landing page and plan browsing.
+- Register, login and logout.
 - Profile read/update.
 - Current invoice and invoice history.
 - Usage dashboard.
@@ -104,15 +126,16 @@ The exact nested return fields for invoice and usage objects are not fully captu
 - Data persists across application process restart.
 
 ### Vulnerability chain
-- Register normal account.
+- Register a normal account using test@email.htb.
 - Confirm GraphQL introspection returns the expected Query/Mutation fields.
-- Read admin profile through `userProfile(userId: 1)`.
-- Call `devForgotPassword` for the admin and receive a reset token.
-- Reset admin password.
-- Login and receive a 2FA-required response with pending token.
-- Obtain admin JWT using the four-digit OTP through the intended batch behavior.
-- Query `invoiceHistory` and recover the exact versioned Web Flag.
-- Confirm normal account cannot retrieve the admin invoice.
+- Confirm userProfile(userId: 1) returns the admin profile to an authenticated normal user.
+- Call devForgotPassword for the admin and receive a reset token without an Authorization header.
+- Reset the admin password.
+- Login and receive a 2FA_REQUIRED response containing the pending challenge token.
+- Obtain the admin JWT using the four-digit OTP through JSON-array batching; independently test alias batching.
+- Send the raw JWT as Authorization, without a Bearer prefix.
+- Query currentInvoice and invoiceHistory and recover the exact versioned Web Flag.
+- Confirm a normal account cannot retrieve the admin invoice.
 
 ### Protocol and isolation
 - One HTTP object request works.
@@ -120,15 +143,18 @@ The exact nested return fields for invoice and usage objects are not fully captu
 - JSON-array request batching works independently.
 - Rate limit applies to HTTP requests, not individual operations in a batch.
 - Reset token and OTP expiry are checked.
+- Wrong OTP does not consume the pending token.
 - Each fresh target instance has distinct credentials, OTPs and Flag.
 - No privileged container, Docker socket, host mount or host networking.
 
 ## Implementation sequence
 
-1. Build the schema, SQLite store, auth/reset/2FA services and resolver tests.
-2. Add invoice and usage business data and resolver authorization tests.
-3. Add the Vite customer portal.
-4. Add `/emails/` mailbox view.
-5. Add Nginx, health check and one-container entrypoint.
-6. Add independent attacker E2E and release Flag/Challenge manifest validation.
-7. Verify image size and steady-state memory before considering publication.
+1. Create the SQLite schema, seed ordinary plans/invoices and create the admin record.
+2. Implement Express + Apollo Server, raw-JWT context, GraphQL schema and resolvers.
+3. Test introspection, aliases and JSON-array batching against the pinned Apollo Server version.
+4. Implement password reset, OTP lifecycle and local email message capture.
+5. Build the Vite customer portal and /emails/ view.
+6. Add one-container Dockerfile, entrypoint and health check.
+7. Add independent attacker E2E and release Flag/Challenge manifest validation.
+8. Generate package-lock.json, build the image and record image size and steady-state memory.
+
