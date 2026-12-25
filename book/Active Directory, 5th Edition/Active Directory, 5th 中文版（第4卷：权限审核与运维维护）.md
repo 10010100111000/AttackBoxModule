@@ -4,13 +4,13 @@ summary: 《Active Directory》第4卷围绕目录安全与运维展开，涵盖
 
 ## 第 16 章 Active Directory 安全：权限与审核
 
-在 Active Directory 中配置权限，与为文件系统对象设置权限有相似之处。普通用户能够读取其他用户的电话号码，通常不是什么问题；但目录中也可能保存敏感信息，因此必须限制对这些信息的访问。除了读取权限，还需要考虑创建、修改和删除等操作。管理员尤其需要防止权限配置不当，导致心怀不满或权限过高的员工删除某个组织单位中的大量用户对象。
+在 Active Directory 中配置权限，与为文件系统对象设置权限有相似之处。普通用户通常可以读取其他用户的电话号码，但目录中的敏感信息需要受到访问权限的限制。除了读取权限，还需要考虑创建、修改和删除等操作。管理员应避免因委派范围过大或权限配置不当，使员工能够批量删除组织单位中的用户对象。
 
 Active Directory 权限管理并不一定复杂。只要遵循有关继承和复杂度的基本原则，就可以设计出易于维护的权限方案。Microsoft 提供的图形用户界面（GUI）适合执行简单任务，但处理复杂权限时可能显得繁琐。Active Directory 服务接口（Active Directory Service Interfaces，ADSI）也支持权限管理，因此可以编写脚本来检查问题并调整访问权限。此外，Windows PowerShell 和 `DSACLS` 实用工具也允许管理员通过命令行管理权限。
 
-不过，权限只是安全管理的一部分。如果允许某个用户修改特定 OU 分支中所有用户的详细信息，还可以配置审核条目，监视该分支内对象和属性的创建、删除及修改。实际上，审核机制可以监视 Active Directory 中的各种更改。系统会将审核事件写入日志，管理员可以定期检查这些记录，也可以使用脚本或第三方工具，在发生异常更改时及时收到警报。
+不过，权限只是安全管理的一部分。如果允许某个用户修改特定 OU 分支中所有用户的详细信息，还可以配置审核条目，监视该分支内对象和属性的创建、删除及修改。目录服务审核可以记录符合审核策略及审核条件的目录变更。系统会将审核事件写入日志，管理员可以定期检查这些记录，也可以使用脚本或第三方工具，在发生异常更改时及时收到警报。
 
-动态访问控制（Dynamic Access Control，DAC）是 Windows Server 引入的重要功能，Active Directory 为其提供了必要支持。要让林支持基于声明的资源授权、复合身份和中央访问策略等功能，Active Directory 管理员需要与 IT 组织中的其他团队以及业务部门密切协作。
+Windows Server 2012 引入了动态访问控制（Dynamic Access Control，DAC），Active Directory 为其提供声明及中央访问策略等支持。要让林支持基于声明的资源授权、复合身份和中央访问策略等功能，Active Directory 管理员需要与 IT 组织中的其他团队以及业务部门密切协作。
 
 ### 16.1 权限基础
 
@@ -24,7 +24,7 @@ DACL（Discretionary Access Control List）描述对目录对象及其相关操�
 
 Windows 自主访问检查对 NULL DACL 和空 DACL（Empty DACL）采用不同的处理方式。缺失或为 NULL 的 DACL 不限制自主访问；空 DACL 存在但没有 ACE，因此通过 DACL 授予的访问权为空。所有者隐含权利、特权及其他独立授权规则仍按各自的机制处理。AD DS 对安全描述符的修改和目录操作另有相应的授权约束。
 
-在域 Kerberos 登录中，经验证的 PAC 提供用户和组等授权数据，但 PAC 本身不是访问令牌。Windows 会根据 PAC、账户信息和本机安全策略建立可用于访问检查的安全上下文；目录对象的访问检查再结合该安全上下文、请求的访问掩码，以及对象 DACL 中适用的 ACE 进行判断。PAC 的结构、签名与跨域处理参见《Active Directory》第 2 卷第 10 章。 跨林访问还涉及信任边界上的 SID Filtering 和 Claims Transformation；这些机制决定哪些外部授权数据可以进入资源域的安全上下文，而目录对象 DACL 仍负责判断请求的访问权。AD FS 信赖方令牌的声明处理属于独立机制，参见第 5 卷第 21 章。
+在域 Kerberos 登录中，经验证的 PAC 提供用户和组等授权数据，但 PAC 本身不是访问令牌。Windows 会根据 PAC、账户信息和本机安全策略建立可用于访问检查的安全上下文；目录对象的访问检查再结合该安全上下文、请求的访问掩码，以及对象 DACL 中适用的 ACE 进行判断。PAC 的结构、签名与跨域处理参见《Active Directory》第 2 卷第 10 章。跨林访问还涉及信任边界上的 SID Filtering 和 Claims Transformation；这些机制决定哪些外部授权数据可以进入资源域的安全上下文，而目录对象 DACL 仍负责判断请求的访问权。AD FS 信赖方令牌的声明处理属于独立机制，参见第 5 卷第 21 章。
 
 本章以 AD DS 的目录对象访问控制为重点，介绍属性读取与写入、子对象创建、对象特定 GUID、验证写入和扩展权限。访问令牌的构造、SID 属性及 SRM 的通用访问检查机制参见《Windows Security Internals》第 2 卷第 4—7 章和第 3 卷第 12、14 章。
 
@@ -45,7 +45,7 @@ ACE 中的受托主体（Trustee）使用 SID 表示，可以是用户、组或�
 
 - **对象类型（Object Type）**
 
-`ObjectType` 是对象特定 ACE 中的可选 GUID 字段。其含义由 Access Mask 中的权限位决定：对于 Read Property 或 Write Property，可以指向属性或属性集；对于 Create Child 或 Delete Child，可以指向子对象类；对于 SELF 或 Control Access，可以分别指向验证写入或扩展权限。属性与对象类通常通过 `schemaIDGUID` 标识，属性集、验证写入和扩展权限则使用相应的 `rightsGuid`。Delete Child 与直接删除对象自身的 Delete 权限不能混为一谈。 对象特定 ACE 未设置 ObjectType 时，相应权限位不受该 GUID 限制。验证写入（SELF）允许调用者执行符合目录服务特定值约束的写入操作，与普通 Write Property 权限不同；SELF 权限位也不同于安全描述符中代表对象自身的 PRINCIPAL SELF SID。扩展权限（Control Access）则由具体目录操作定义其检查对象及语义。属性集、验证写入和扩展权限虽然均可通过 controlAccessRight 对象描述，但不能仅凭 rightsGuid 判断应使用哪个访问掩码；还应结合 validAccesses 和实际操作的访问检查规则。
+`ObjectType` 是对象特定 ACE 中的可选 GUID 字段。其含义由 Access Mask 中的权限位决定：对于 Read Property 或 Write Property，可以指向属性或属性集；对于 Create Child 或 Delete Child，可以指向子对象类；对于 SELF 或 Control Access，可以分别指向验证写入或扩展权限。属性与对象类通常通过 `schemaIDGUID` 标识，属性集、验证写入和扩展权限则使用相应的 `rightsGuid`。Delete Child 与直接删除对象自身的 Delete 权限不能混为一谈。对象特定 ACE 未设置 ObjectType 时，相应权限位不受该 GUID 限制。验证写入（SELF）允许调用者执行符合目录服务特定值约束的写入操作，与普通 Write Property 权限不同；SELF 权限位也不同于安全描述符中代表对象自身的 PRINCIPAL SELF SID。扩展权限（Control Access）则由具体目录操作定义其检查对象及语义。属性集、验证写入和扩展权限虽然均可通过 controlAccessRight 对象描述，但不能仅凭 rightsGuid 判断应使用哪个访问掩码；还应结合 validAccesses 和实际操作的访问检查规则。
 
 - **继承对象类型（Inherited Object Type）**
 
