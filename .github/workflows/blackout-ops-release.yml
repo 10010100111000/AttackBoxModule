@@ -113,7 +113,7 @@ jobs:
                       payload = json.load(response)
                       tags.extend(payload.get("tags") or [])
                       link = response.headers.get("Link", "")
-                  match = re.search(r'<([^>]+)>;\\s*rel="next"', link)
+                  match = re.search(r'<([^>]+)>;\s*rel="next"', link)
                   url = urljoin(url, match.group(1)) if match else None
           except HTTPError as error:
               if error.code == 404 and not tags:
@@ -151,7 +151,7 @@ jobs:
           image = f"ghcr.io/{repository}:{slug}-v{version}"
           sha_image = f"ghcr.io/{repository}:{sha_tag}"
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write("\\n".join([
+              output.write("\n".join([
                   f"version={version}",
                   f"image={image}",
                   f"sha_image={sha_image}",
@@ -272,7 +272,7 @@ jobs:
           machine.pop("image_migration_status", None)
           machine.pop("image_migration_evidence", None)
           machine.pop("image_migration_error", None)
-          path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY
             python3 scripts/validate_lab_image_catalog.py
             git add catalog/lab-images.json
