@@ -2110,11 +2110,11 @@ C:\> ntdsutil "authoritative restore" "restore subtree OU=Sales,DC=corp,DC=examp
 
 ### 18.4 使用快照
 
-Active Directory 数据库快照（Snapshot）利用卷影复制服务（VSS）保存某个时间点的目录数据库视图。该功能自 Windows Server 2008 引入，快照依赖底层卷影复制存储，并不必然形成独立的完整数据库文件副本。管理员可以挂载快照，并通过 LDAP 客户端读取其中的历史数据，与当前目录进行比较。
+Active Directory 数据库快照（Snapshot）利用卷影复制服务（VSS）保存某个时间点的目录数据库视图。该功能自 Windows Server 2008 引入，快照的数据仍依赖底层卷影复制存储，而非独立的完整数据库副本。管理员可以挂载快照，并通过 LDAP 客户端读取其中的历史数据，与当前目录进行比较。
 
-快照最适合用于**查看和比较历史目录状态**，例如确认某个用户在修改前的属性值、检查 OU 的历史结构，或找回需要重新录入的属性。它不是系统状态备份的替代品，也不应被当作可以直接回滚生产 AD DS 的按钮。
+快照的主要用途是**查看和比较历史目录状态**，例如确认某个用户在修改前的属性值、检查 OU 的历史结构，或查找需要恢复的属性值。生产 AD DS 的还原仍须采用受支持的恢复流程及相应备份。
 
-可以使用 `ntdsutil` 管理 AD DS 快照：
+在具有相应管理权限的域控制器上，使用 `ntdsutil` 创建、列出并挂载 AD DS 快照：
 
 ~~~text
 C:\> ntdsutil
@@ -2125,15 +2125,15 @@ snapshot: list all
 snapshot: mount <Snapshot-GUID>
 ~~~
 
-挂载后，使用 `dsamain` 将快照中的数据库作为独立的只读 LDAP 端点提供服务。`dsamain` 使用指定的数据库文件和 LDAP 端口，不会将快照实例加入生产目录复制拓扑：
+挂载后，使用 `dsamain` 打开快照中的目录数据库，并通过独立的只读 LDAP 端点提供查询服务。`dsamain` 使用指定的数据库文件和 LDAP 端口，不会将快照实例加入生产目录复制拓扑：
 
 ~~~text
 C:\> dsamain -dbpath "<MountedSnapshotPath>\Windows\NTDS\ntds.dit" -ldapport 51389
 ~~~
 
-随后，可以使用 LDP 或其他 LDAP 客户端连接到本机的 51389 端口，读取快照中的目录对象。示例路径需要替换为实际挂载点及数据库在快照卷中的相对路径；端口必须未被其他服务占用。快照包含敏感目录数据，应限制访问，并避免将该 LDAP 端点暴露给不受信任的网络。需要将历史属性恢复到生产目录时，应先比较当前对象和快照对象，再通过受控的 LDAP 或 PowerShell 操作修改目标属性；不要直接覆盖生产数据库文件。
+随后，可以使用 LDP 或其他 LDAP 客户端连接到本机的 51389 端口，读取快照中的目录对象。示例路径需要替换为实际挂载点及数据库在快照卷中的相对路径；端口必须未被其他服务占用。快照包含敏感目录数据，应限制访问，并避免将该 LDAP 端点暴露给不受信任的网络。需要将历史属性恢复到生产目录时，应先比较当前对象和快照对象，再通过受控的 LDAP 或 PowerShell 操作修改目标属性；历史属性值应通过目录服务接口写入，而非直接覆盖生产数据库文件。
 
-使用完成后，停止 `dsamain`，再通过 `ntdsutil snapshot` 卸载快照；确认不再需要该历史状态后，可以使用 `ntdsutil` 的快照删除操作释放相关存储。卸载仅移除挂载点，不等同于删除快照。快照保存的是某个时间点的本地数据库状态，不能代替独立、可验证的系统状态备份。
+使用完成后，停止 `dsamain`，再通过 `ntdsutil snapshot` 卸载快照；确认不再需要该历史状态后，可以使用 `ntdsutil` 的快照删除操作释放相关存储。卸载仅移除挂载点，快照仍然保留；删除快照才会释放其占用的相关存储资源。
 
 参考：[Microsoft Learn：VSS Backup and Restore of the Active Directory](https://learn.microsoft.com/en-us/windows/win32/vss/vss-backup-and-restore-of-the-active-directory)。
 
