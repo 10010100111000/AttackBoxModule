@@ -6926,7 +6926,7 @@ Kerberos 的跨 Realm 服务定位不等同于普通 DNS 解析，也不同于 L
 
 #### 补充原理：S4U2Self 与 S4U2Proxy 的跨 Realm 消息顺序
 
-跨 Realm S4U2Self 的前提是 Service 1 已经向自己的 KDC 完成身份验证并持有 TGT，而且已经识别用户账户所属 Realm。Service 1 首先向自己的 TGS 请求一张面向用户 Realm TGS 的跨 Realm TGT；这个请求只证明 Service 1 的身份，不携带 S4U2Self 数据。取得该 TGT 后，Service 1 才向用户 Realm TGS 发送 S4U2Self TGS-REQ，并在 `PA-FOR-USER` 或 `PA-S4U-X509-USER` 中声明被代表的用户。用户 Realm TGS 构造包含用户授权信息的 PAC，并返回 Referral TGT；由于该 TGS 不掌握 Service 1 的账户信息，它不能直接签发最终面向 Service 1 的服务票据。Service 1 随后沿 Referral 回到自己的 Realm，再次携带 S4U2Self 信息，请求最终面向自身的用户服务票据。若中间还有其他 Realm，则按相同方式继续追踪 Referral。
+跨 Realm S4U2Self 的前提是 Service 1 已经向自己的 KDC 完成身份验证并持有 TGT，而且已经识别用户账户所属 Realm。Service 1 首先向自己的 TGS 请求一张面向用户 Realm TGS 的跨 Realm TGT；这个请求只证明 Service 1 的身份，不携带 S4U2Self 数据。取得该 TGT 后，Service 1 才向用户 Realm TGS 发送 S4U2Self TGS-REQ。对于多 Realm Referral 链，MS-SFU 要求服务在沿途每个 TGS 的 S4U2Self 请求中使用 `PA-FOR-USER`（类型 129）声明被代表的用户；证书式 `PA-S4U-X509-USER` 是另一种 S4U2Self 身份声明形式，不应直接替换本图所示的跨 Realm Referral padata。如果返回的服务票据还要作为后续 S4U2Proxy 的证据票据，服务必须请求可转发票据。用户 Realm TGS 构造包含用户授权信息的 PAC，并返回 Referral TGT；由于该 TGS 不掌握 Service 1 的账户信息，它不能直接签发最终面向 Service 1 的服务票据。Service 1 随后沿 Referral 回到自己的 Realm，再次使用 `PA-FOR-USER` 请求最终面向自身的用户服务票据。若中间还有其他 Realm，则沿 Referral 路径重复相应交换。
 
 跨 Realm S4U2Proxy 则需要同时区分服务身份凭据与用户证据票据。初始请求由 Service 1 使用自己的 TGT 发起，`additional-tickets` 携带用户面向 Service 1 的证据票据，并设置 `CNAME-IN-ADDL-TKT`。如果 Service 2 位于其他 Realm，Service 1 收到 Referral 后，应继续向每个 Referral KDC 发送面向用户的 TGS-REQ：请求所用的 TGT 是 **Service 1 自己的 Referral TGT**，而 `additional-tickets` 携带的是 **用户的 Referral TGT**；请求中的 `sname` 与 Realm 始终指向 Service 2。两张 Referral TGT 不能合并理解为一张，也不能把用户 Referral TGT 当作 Service 1 的服务身份凭据。
 
