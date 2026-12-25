@@ -34,6 +34,16 @@ a2enmod php8.1 >/dev/null
 a2ensite 000-default >/dev/null
 ssh-keygen -A
 usermod -a -G adm www-data
+for service in "exec 512" "login 513" "shell 514"; do
+  name="${service%% *}"
+  port="${service##* }"
+  if ! getent services "$name" tcp >/dev/null 2>&1; then
+    printf '%s %s/tcp\n' "$name" "$port" >> /etc/services
+  fi
+done
+getent services exec tcp >/dev/null
+getent services login tcp >/dev/null
+getent services shell tcp >/dev/null
 sed -i '/imklog/d' /etc/rsyslog.conf
 install -d -o root -g adm -m 0755 /var/log/apache2
 touch /var/log/apache2/access.log /var/log/apache2/error.log /var/log/syslog /var/log/auth.log
