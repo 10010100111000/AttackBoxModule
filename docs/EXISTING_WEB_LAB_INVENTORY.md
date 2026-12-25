@@ -9,28 +9,29 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **98 台 Lab**
+- **99 台 Lab**
 - **30 台统一 E2E 通过**
-- **61 台专用完整攻击链 CI 通过**
+- **62 台专用完整攻击链 CI 通过**
 - **6 台专用分段利用 E2E 通过**
 - **1 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：96 台 `full_chain_ci`、2 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：97 台 `full_chain_ci`、2 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、223 个细分技能**，以 Lab 为单位统计。
-- **91 / 94 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **92 / 95 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **4 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **104 / 223 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **308 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 28 / 31 个主题。
+- **105 / 223 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
+- **314 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 28 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
 <!-- END GENERATED WEB COVERAGE SUMMARY -->
 
 ## 已通过 E2E（统一或 Lab 专用）
+| Pandora | [AttackBox 默认权限隔离网络完整 E2E（CI #51801136201）](https://github.com/10010100111000/AttackBoxModule/actions/runs/51801136201) | 官方 Pandora Console / Server 与 MySQL 5.7.42 本地发行包及依赖锁定；无额外 Capability、无 Privileged、内部隔离 Bridge 与独立客户端网络命名空间验证。SNMP → Daniel → Console，Events 与 File Manager 两条原版 Web RCE 分别完成 Matt SSH、User 和 SUID PATH Root。Web NoNewPrivs 阻止 SUID，普通 SSH 保留原题提权；浏览器业务和重启持久性通过。镜像 1054709040 bytes，301.9 MiB / 50 PIDs。GHCR 尚未发布。 |
 | Pilgrimage | [main 完整链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51469818945) / [GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/51470992350) | **已合并 main**（commit `9098c2360c5494b3057206f10cf5c179cf642e03`）并发布 v1.0.1。HTB Pilgrimage 单容器复刻；ImageMagick 7.1.0-49 beta / Binwalk 2.3.2。公开 Git 信息披露 → PNG Raw Profile 本地文件读取 → SQLite 凭据复用 → SSH Emily/User → root 文件监控触发 PFS 路径穿越与 Binwalk 插件加载。User/Root Flag、Manifest、Challenge 答案一致；重启健康检查通过。GHCR pilgrimage-v1.0.1；不可变标签 pilgrimage-sha-a67823f7d5c7；Digest sha256:d4627abbc137e0c62644a1f6be1e055a0a5aa0e94c4d72ae0f03014d43f28cee。v1.0.0 保留在发布历史。 |
 | Shoppy | [PR #400 merged](https://github.com/10010100111000/AttackBoxModule/pull/400) / [PR-head full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51302249149) / [GHCR 发布 #51303376038](https://github.com/10010100111000/AttackBoxModule/actions/runs/51303376038) | Web-only fidelity revision；G3.5 PASS。原版 Beta 首页/四层视差、Admin 登录、六项商品、用户搜索/导出；真实 MongoDB `$where` NoSQLi 登录绕过 → 用户数据导出 → TTP Web Flag。HTTP、Chromium 攻击链、正常业务、Healthcheck 与容器重启持久性全部通过。GHCR `shoppy-v1.0.2`；不可变标签 `shoppy-sha-d212d7782126`；digest `sha256:00c5bfcffdd32f0a950c0b56938e19a93dc759f74e1bc0847fdd8928ec2e09a0`。原始 backend source 与 Express/Mongoose 精确补丁版本不可得，重建差异已披露。 |
 | Networked | [main 完整 Web → User → Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970551) / [GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/51076970282) | **已合并 PR #390 并发布。** 真实 PHP `.php.gif` Handler 差异、guly Cron 文件名命令注入、sudo `PROXY_METHOD` / 原生 `ifup` Root；三枚 Manifest Flag 一致，桌面 Chromium 正常上传/图库和完整独立玩家链均通过。GHCR `networked-v1.0.0`；不可变标签 `networked-sha-b1791bbcf58a`；digest `sha256:2b5513481fd13047c58c4a1f888cb5ff8ebd1cf3d1404609461cd3ac6173e302`。 |

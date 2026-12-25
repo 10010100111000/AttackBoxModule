@@ -1,0 +1,27 @@
+name: Pandora public landing page checks
+
+on:
+  push:
+    branches: [lab/htb-pandora]
+    paths:
+      - 'labs/pandora/public/**'
+      - 'labs/pandora/tests/public_site_check.py'
+      - '.github/workflows/pandora-public.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'labs/pandora/public/**'
+      - 'labs/pandora/tests/public_site_check.py'
+      - '.github/workflows/pandora-public.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-site:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate public landing page and local assets
+        run: python3 labs/pandora/tests/public_site_check.py

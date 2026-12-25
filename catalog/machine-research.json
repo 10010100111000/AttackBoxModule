@@ -73,10 +73,10 @@
         "unknown": 1
       },
       "by_status": {
-        "candidate_recorded": 65,
+        "candidate_recorded": 64,
         "merged_main_ghcr_published": 83,
         "existing_lab": 1,
-        "e2e_passed_pending_merge": 0,
+        "e2e_passed_pending_merge": 1,
         "docker_web_stage_verified": 0
       }
     },
@@ -110,7 +110,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": null,
-    "note": "TwoMillion Docker Web stage is published as GHCR v1.0.0. Its SSH/User and CVE-2023-0386 Root stages remain deferred to a VM. No next Lab is preselected."
+    "note": "TwoMillion Docker Web stage is published as GHCR v1.0.0. Its SSH/User and CVE-2023-0386 Root stages remain deferred to a VM. No next Lab is preselected. Pandora full-chain default-capability E2E passed on its isolated branch, integration is staged and publication is pending."
   },
   "inventories": {
     "htb_linux": [
@@ -3287,7 +3287,7 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "08 Jan 2022",
-        "status": "candidate_recorded",
+        "status": "e2e_passed_pending_merge",
         "tags": [
           "feroxbuster",
           "vhosts",
@@ -3313,9 +3313,13 @@
           "apache",
           "youtube",
           "oscp-like-v2",
-          "oscp-like-v3"
+          "oscp-like-v3",
+          "cve-2020-7935"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2022/05/21/htb-pandora.html"
+        "writeup_url": "https://0xdf.gitlab.io/2022/05/21/htb-pandora.html",
+        "branch": "lab/htb-pandora",
+        "note": "Branch lab/htb-pandora. Release candidate on c4b318f3edee1a71a770872b321a041242107475; official Pandora FMS 7.0NG.742 Console and FIX_PERL2020 Server with MySQL 5.7.42 fully vendored. https://github.com/10010100111000/AttackBoxModule/actions/runs/51801136201 passed Docker-default-capability (no added capabilities, no privileged mode) isolated-bridge peer-network E2E for both original Events/File Manager RCE -> Matt SSH -> User -> Root chains, browser business, version/package/hash checks, and restart persistence. Image 1054709040 bytes, steady state 301.9 MiB / 50 PIDs. No main merge or GHCR publication.",
+        "existing_lab_id": null
       },
       {
         "id": "brainfuck",

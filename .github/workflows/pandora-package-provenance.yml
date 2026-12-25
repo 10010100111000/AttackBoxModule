@@ -1,0 +1,218 @@
+name: Pandora official package provenance
+
+on:
+  push:
+    branches: [lab/htb-pandora]
+    paths:
+      - '.github/workflows/pandora-package-provenance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify-official-packages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: lab/htb-pandora
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          repository: pandorafms/pandorafms
+          ref: 2447514c414d873cfa398f27db76f589926b23d7
+          path: pandora-upstream
+
+      - name: Vendor and verify official Pandora 7.0NG.742 packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          vendor="$GITHUB_WORKSPACE/labs/pandora/vendor"
+          archives="$vendor/upstream"
+          licenses="$vendor/licenses"
+          mkdir -p "$archives" "$licenses"
+
+          fetch_sourceforge() {
+            url="$1"
+            output="$2"
+            expected="$3"
+            attempt=1
+            : > "$output"
+            while [ "$attempt" -le 5 ]; do
+              if curl --fail --location --connect-timeout 30 --max-time 900 --continue-at - --output "$output" "$url"; then
+                if echo "$expected  $output" | sha256sum -c - >/dev/null 2>&1; then
+                  return 0
+                fi
+                rm -f "$output"
+                : > "$output"
+              elif [ -f "$output" ] && echo "$expected  $output" | sha256sum -c - >/dev/null 2>&1; then
+                return 0
+              fi
+              sleep "$attempt"
+              attempt=$((attempt + 1))
+            done
+            echo "Failed to fetch verified SourceForge archive: $output" >&2
+            return 1
+          }
+
+          if [ ! -s "$archives/pandorafms_console-7.0NG.742.tar.gz" ]; then
+            fetch_sourceforge \
+              "https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742/Tarball/pandorafms_console-7.0NG.742.tar.gz/download?use_mirror=netactuate" \
+              "$archives/pandorafms_console-7.0NG.742.tar.gz" "aed9252129e153e60ec421b82d4c7d5e6eadf1b666e2471f38bd84f2cae3e79c"
+          fi
+          if [ ! -s "$archives/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz" ]; then
+            fetch_sourceforge \
+              "https://sourceforge.net/projects/pandora/files/Pandora%20FMS%207.0NG/742_FIX_PERL2020/Tarball/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz/download?use_mirror=netactuate" \
+              "$archives/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz" "e043ce647d2c2137b06f8a2c86bd10d4bf534b0b3269fd320f4a19bd562110fb"
+          fi
+
+          cat > "$RUNNER_TEMP/pandora-SHA256SUMS.expected" <<'SUMS'
+          aed9252129e153e60ec421b82d4c7d5e6eadf1b666e2471f38bd84f2cae3e79c  pandorafms_console-7.0NG.742.tar.gz
+          e043ce647d2c2137b06f8a2c86bd10d4bf534b0b3269fd320f4a19bd562110fb  pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz
+          SUMS
+          cmp "$RUNNER_TEMP/pandora-SHA256SUMS.expected" "$archives/SHA256SUMS"
+          (cd "$archives" && sha256sum --check SHA256SUMS)
+
+          for package in "$archives/pandorafms_console-7.0NG.742.tar.gz" "$archives/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz"; do
+            size="$(stat -c '%s' "$package")"
+            if [ "$size" -ge 100000000 ]; then
+              echo "Archive exceeds GitHub's 100 MB single-file limit: $package ($size bytes)" >&2
+              exit 1
+            fi
+            tar -tzf "$package" > "$RUNNER_TEMP/$(basename "$package").files.txt"
+          done
+
+          tar -xOf "$archives/pandorafms_console-7.0NG.742.tar.gz" pandora_console/COPYING > "$licenses/pandora-console-COPYING.txt"
+          tar -xOf "$archives/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz" pandora_server/COPYING > "$licenses/pandora-server-COPYING.txt"
+          grep -Fq 'GNU GENERAL PUBLIC LICENSE' "$licenses/pandora-console-COPYING.txt"
+          grep -Fq 'Version 2' "$licenses/pandora-console-COPYING.txt"
+          grep -Fq 'GNU GENERAL PUBLIC LICENSE' "$licenses/pandora-server-COPYING.txt"
+          grep -Fq 'Version 2' "$licenses/pandora-server-COPYING.txt"
+
+          mysql_dir="$vendor/mysql"
+          keys_dir="$vendor/keys"
+          mkdir -p "$mysql_dir" "$keys_dir"
+          if [ ! -s "$mysql_dir/SHA256SUMS" ] || [ ! -s "$keys_dir/mysql-archive.gpg" ] || [ ! -s "$licenses/mysql-community-GPL-2.0.txt" ]; then
+            export GNUPGHOME="$(mktemp -d)"
+            gpg --batch --keyserver hkps://keyserver.ubuntu.com --recv-keys BCA43417C3B485DD128EC6D4B7B3B788A8D3785C
+            test "$(gpg --batch --with-colons --fingerprint BCA43417C3B485DD128EC6D4B7B3B788A8D3785C | awk -F: '$1 == "fpr" {print $10; exit}')" = 'BCA43417C3B485DD128EC6D4B7B3B788A8D3785C'
+            gpg --batch --export BCA43417C3B485DD128EC6D4B7B3B788A8D3785C > "$keys_dir/mysql-archive.gpg"
+            sudo install -m 0644 "$keys_dir/mysql-archive.gpg" /usr/share/keyrings/pandora-mysql.gpg
+            rm -rf "$GNUPGHOME"
+            echo 'deb [signed-by=/usr/share/keyrings/pandora-mysql.gpg] https://repo.mysql.com/apt/debian/ buster mysql-5.7' | sudo tee /etc/apt/sources.list.d/pandora-mysql.list >/dev/null
+            sudo apt-get update
+            apt-cache madison mysql-community-server | grep -F '5.7.42-1debian10'
+            mysql_work="$RUNNER_TEMP/pandora-mysql-packages"
+            mkdir -p "$mysql_work"
+            (
+              cd "$mysql_work"
+              apt-get download \
+                mysql-community-server=5.7.42-1debian10 \
+                mysql-community-client=5.7.42-1debian10 \
+                mysql-client=5.7.42-1debian10
+            )
+            rm -f "$mysql_dir"/*.deb
+            cp "$mysql_work"/*.deb "$mysql_dir/"
+            for mysql_deb in "$mysql_dir"/*.deb; do
+              package_name="$(dpkg-deb -f "$mysql_deb" Package)"
+              package_version="$(dpkg-deb -f "$mysql_deb" Version)"
+              test "$package_version" = '5.7.42-1debian10'
+              size="$(stat -c '%s' "$mysql_deb")"
+              if [ "$size" -ge 100000000 ]; then
+                echo "MySQL package exceeds GitHub's 100 MB single-file limit: $mysql_deb ($size bytes)" >&2
+                exit 1
+              fi
+              printf 'MySQL package: %s %s (%s bytes)\\n' "$package_name" "$package_version" "$size"
+            done
+            (cd "$mysql_dir" && sha256sum *.deb > SHA256SUMS && sha256sum --check SHA256SUMS)
+            cp "$licenses/pandora-console-COPYING.txt" "$licenses/mysql-community-GPL-2.0.txt"
+            grep -Fq 'Version 2' "$licenses/mysql-community-GPL-2.0.txt"
+          else
+            (cd "$mysql_dir" && sha256sum --check SHA256SUMS)
+            gpg --batch --no-default-keyring --keyring "$keys_dir/mysql-archive.gpg" --with-colons --fingerprint | grep -Fq 'BCA43417C3B485DD128EC6D4B7B3B788A8D3785C'
+          fi
+
+          git -C "$GITHUB_WORKSPACE" config user.name 'github-actions[bot]'
+          git -C "$GITHUB_WORKSPACE" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C "$GITHUB_WORKSPACE" add \
+            labs/pandora/vendor/upstream/pandorafms_console-7.0NG.742.tar.gz \
+            labs/pandora/vendor/upstream/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz \
+            labs/pandora/vendor/licenses/pandora-console-COPYING.txt \
+            labs/pandora/vendor/licenses/pandora-server-COPYING.txt \
+            labs/pandora/vendor/licenses/mysql-community-GPL-2.0.txt \
+            labs/pandora/vendor/keys/mysql-archive.gpg \
+            labs/pandora/vendor/mysql/
+          if ! git -C "$GITHUB_WORKSPACE" diff --cached --quiet; then
+            git -C "$GITHUB_WORKSPACE" commit -m "vendor(pandora): pin official 7.0NG.742 packages"
+            git -C "$GITHUB_WORKSPACE" push origin HEAD:refs/heads/lab/htb-pandora
+          else
+            echo 'Vendored Pandora packages and licenses are already present.'
+          fi
+
+      - name: Compare package source with the pinned upstream Git commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/pandora-official-packages"
+          upstream="$GITHUB_WORKSPACE/pandora-upstream"
+          archives="$GITHUB_WORKSPACE/labs/pandora/vendor/upstream"
+          mkdir -p "$work/extracted-console" "$work/extracted-fixed" "$work/diffs"
+          tar -xzf "$archives/pandorafms_console-7.0NG.742.tar.gz" -C "$work/extracted-console"
+          tar -xzf "$archives/pandorafms_server-7.0NG.742_FIX_PERL2020.tar.gz" -C "$work/extracted-fixed"
+
+          report="$work/source-comparison.txt"
+          echo "Pinned upstream commit: $(git -C "$upstream" rev-parse HEAD)" > "$report"
+          compare_file() {
+            label="$1"
+            package_file="$2"
+            git_file="$3"
+            safe_label="$(printf '%s' "$label" | tr ' /' '__')"
+            if [ ! -f "$package_file" ] || [ ! -f "$git_file" ]; then
+              echo "MISSING $label package=$package_file git=$git_file" | tee -a "$report"
+            elif cmp -s "$package_file" "$git_file"; then
+              echo "MATCH $label" | tee -a "$report"
+            else
+              echo "DIFF $label" | tee -a "$report"
+              sha256sum "$package_file" "$git_file" | tee -a "$report"
+              diff -u --label "git/$label" --label "package/$label" "$git_file" "$package_file" > "$work/diffs/$safe_label.patch" || true
+            fi
+          }
+
+          console="$work/extracted-console/pandora_console"
+          fixed="$work/extracted-fixed/pandora_server"
+          compare_file "Console database schema" "$console/pandoradb.sql" "$upstream/pandora_console/pandoradb.sql"
+          compare_file "Console database seed" "$console/pandoradb_data.sql" "$upstream/pandora_console/pandoradb_data.sql"
+          compare_file "Console config_process.php" "$console/include/config_process.php" "$upstream/pandora_console/include/config_process.php"
+          compare_file "Console chart_generator.php" "$console/include/chart_generator.php" "$upstream/pandora_console/include/chart_generator.php"
+          compare_file "Console User.php" "$console/include/lib/User.php" "$upstream/pandora_console/include/lib/User.php"
+          compare_file "Console Events AJAX" "$console/include/ajax/events.php" "$upstream/pandora_console/include/ajax/events.php"
+          compare_file "Console File Manager page" "$console/godmode/setup/file_manager.php" "$upstream/pandora_console/godmode/setup/file_manager.php"
+          compare_file "Console File Manager handler" "$console/include/functions_filemanager.php" "$upstream/pandora_console/include/functions_filemanager.php"
+          compare_file "Console load_session.php" "$console/include/load_session.php" "$upstream/pandora_console/include/load_session.php"
+          compare_file "Server installer FIX_PERL2020" "$fixed/pandora_server_installer" "$upstream/pandora_server/pandora_server_installer"
+          compare_file "Server Core.pm FIX_PERL2020" "$fixed/lib/PandoraFMS/Core.pm" "$upstream/pandora_server/lib/PandoraFMS/Core.pm"
+          compare_file "Server DataServer.pm FIX_PERL2020" "$fixed/lib/PandoraFMS/DataServer.pm" "$upstream/pandora_server/lib/PandoraFMS/DataServer.pm"
+          compare_file "Server PluginTools.pm FIX_PERL2020" "$fixed/lib/PandoraFMS/PluginTools.pm" "$upstream/pandora_server/lib/PandoraFMS/PluginTools.pm"
+          compare_file "Server Tools.pm FIX_PERL2020" "$fixed/lib/PandoraFMS/Tools.pm" "$upstream/pandora_server/lib/PandoraFMS/Tools.pm"
+
+          echo 'Package/source comparison summary:'
+          cat "$report"
+
+      - name: Upload package verification evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: pandora-official-package-provenance
+          path: |
+            labs/pandora/vendor/upstream/SHA256SUMS
+            labs/pandora/vendor/mysql/SHA256SUMS
+            labs/pandora/vendor/keys/mysql-archive.gpg
+            labs/pandora/vendor/licenses/*.txt
+            ${{ runner.temp }}/pandora-official-packages/*.files.txt
+            ${{ runner.temp }}/pandora-official-packages/source-comparison.txt
+            ${{ runner.temp }}/pandora-official-packages/diffs/*.patch
+          if-no-files-found: error
+          retention-days: 30
+
