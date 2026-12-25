@@ -132,7 +132,7 @@ try:
     child.expect(r"Command to execute:", timeout=12)
     child.sendline("reset; exec sh -i </dev/tty >/dev/tty 2>&1")
     time.sleep(0.8)
-    child.sendline("printf '__RESET_ROOT_UID__'; id -u; printf '__RESET_ROOT_FLAG__'; cat /root/root_279e22f8.txt; printf '__RESET_ROOT_E2E_END__\\n'")
+    child.sendline("printf '__RESET_ROOT_UID__'; id -u; printf '__RESET_ROOT_FLAG__'; cat /root/root_279e22f8.txt; printf '__RESET_ROOT_E2E_END__'")
     child.expect(r"__RESET_ROOT_UID__0", timeout=12)
     child.expect(re.escape(FLAGS["root"]), timeout=12)
     child.expect(r"__RESET_ROOT_E2E_END__", timeout=12)
