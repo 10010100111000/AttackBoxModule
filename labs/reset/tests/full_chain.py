@@ -133,27 +133,42 @@ try:
     sudo_output = child.before
     require("nano /etc/firewall.sh" in sudo_output, "recovered sadm password did not authorize nano /etc/firewall.sh")
 
-    # The tmux command history discloses the password, but nano exits
-    # after sudo consumes the piped stdin. Re-open the allowed file as sadm.
-    child.sendline("sudo -S /usr/bin/nano /etc/firewall.sh")
-    result = child.expect([
-        r"\[sudo\] password for sadm:",
-        r"GNU nano",
-        pexpect.EOF,
-        pexpect.TIMEOUT
-    ], timeout=12)
-    if result == 0:
-        child.sendline(sadm_password)
-        child.expect(r"GNU nano", timeout=12)
-    elif result != 1:
-        raise AssertionError(
-            f"sudo nano did not open (expect_index={result}, output={child.before[-1000:]!r})"
-        )
+    # The original tmux pane is already running nano as root. Verify the
+    # process identity, then use that exact editor to read the Root Flag.
+    child.sendline(
+        "ps -eo uid=,comm= | awk '$2 == \"nano\" && $1 == \"0\" "
+        "{ print \"__RESET_ROOT_NANO__\"; found=1 } END { if (!found) exit 1 }'; "
+        "printf '__RESET_NANO_CHECK_END__'"
+    )
+    child.expect(r"__RESET_NANO_CHECK_END__", timeout=12)
+    require("__RESET_ROOT_NANO__" in child.before, "tmux nano process is not running as UID 0")
+    child.expect(prompt)
 
-    child.sendcontrol("r")
-    child.expect(r"File to insert", timeout=12)
-    child.sendline("/root/root_279e22f8.txt")
-    child.expect(re.escape(FLAGS["root"]), timeout=12)
+    child.sendline("tmux send-keys -t sadm_session C-r")
+    child.expect(prompt, timeout=12)
+    file_prompt = False
+    for _ in range(20):
+        child.sendline("tmux capture-pane -p -t sadm_session")
+        child.expect(prompt, timeout=12)
+        pane = child.before
+        if "File to insert" in pane:
+            file_prompt = True
+            break
+        time.sleep(0.2)
+    require(file_prompt, "root nano did not open the Read File prompt")
+
+    child.sendline("tmux send-keys -t sadm_session /root/root_279e22f8.txt C-m")
+    child.expect(prompt, timeout=12)
+    root_visible = False
+    for _ in range(30):
+        child.sendline("tmux capture-pane -p -t sadm_session")
+        child.expect(prompt, timeout=12)
+        pane = child.before
+        if FLAGS["root"] in pane:
+            root_visible = True
+            break
+        time.sleep(0.2)
+    require(root_visible, "root nano could not read the Root Flag file")
 
 finally:
     try:
