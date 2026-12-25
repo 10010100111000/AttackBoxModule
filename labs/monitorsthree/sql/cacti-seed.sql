@@ -2,7 +2,7 @@ UPDATE version SET cacti='1.2.26';
 UPDATE settings SET value='1' WHERE name='auth_method';
 UPDATE user_auth
 SET password='$2y$10$tjPSsSP6UovL3OTNeam4Oe24TSRuSRRApmqf5vPinSer3mDuyG90G',
-    email_address='marcus@monitorsthree.htb',
+    email_address='marcus@monitorsthree.ttp',
     must_change_password='',
     password_change='',
     show_tree='on', show_list='on', show_preview='on', graph_settings='on',
@@ -18,7 +18,7 @@ INSERT INTO user_auth (
 ) VALUES (
  4, 'marcus',
  '$2y$10$Fq8wGXvlM3Le.5LIzmM9weFs9s6W2i1FLg3yrdNGmkIaxo79IBjtK',
- 0, 'Marcus', 'marcus@monitorsthree.htb',
+ 0, 'Marcus', 'marcus@monitorsthree.ttp',
  '', 'on', 'on', 'on', 'on', '', 1, 1, 1, 1, 1, 'on',
  -1, -1, '-1', '', 0, 0, 0
 )
