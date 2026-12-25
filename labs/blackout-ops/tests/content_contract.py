@@ -31,6 +31,10 @@ def main():
     require("Puppeteer browser binary missing" in docker and "p.executablePath()" in docker and
             "runuser -u blackout-web" in docker and "HOME=/home/blackout-web" in docker and
             "PATH=/usr/local/bin:/usr/bin:/bin" in docker and "http_proxy=http://127.0.0.1:9999" in docker and
+            "https_proxy=http://127.0.0.1:9999" in docker and
+            "HTTP_PROXY=http://127.0.0.1:9999" in docker and
+            "HTTPS_PROXY=http://127.0.0.1:9999" in docker and
+            "no_proxy=127.0.0.1,localhost" in docker and
             "NO_PROXY=127.0.0.1,localhost" in docker and "p.launch(" in docker and "browser.close()" in docker,
             "Docker build must verify downloaded browser binary")
 
@@ -69,7 +73,11 @@ def main():
     entrypoint = read("labs/blackout-ops/scripts/entrypoint.sh")
     require("FLAG_PATH=/flag.txt" in entrypoint and "/opt/blackout/flags/web.txt" not in entrypoint and
             "HOME=/home/blackout-web" in entrypoint and "PATH=/usr/local/bin:/usr/bin:/bin" in entrypoint and
-            "http_proxy=http://127.0.0.1:9999" in entrypoint and "NO_PROXY=127.0.0.1,localhost" in entrypoint,
+            "http_proxy=http://127.0.0.1:9999" in entrypoint and
+            "https_proxy=http://127.0.0.1:9999" in entrypoint and
+            "HTTP_PROXY=http://127.0.0.1:9999" in entrypoint and
+            "HTTPS_PROXY=http://127.0.0.1:9999" in entrypoint and
+            "no_proxy=127.0.0.1,localhost" in entrypoint and "NO_PROXY=127.0.0.1,localhost" in entrypoint,
             "runtime Flag path and non-root process environment must match Dockerfile")
 
     proxy = read("labs/blackout-ops/config/openresty.conf")
