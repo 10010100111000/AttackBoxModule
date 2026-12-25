@@ -2404,7 +2404,9 @@
           "root_cve_2023_4911": "compiled_not_runtime_verified",
           "full_chain": "pending",
           "ghcr_publication": "not_published",
-          "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51735782788"
+          "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51737824002",
+          "admin_vpn_profile_generation": "passed",
+          "vpn_command_injection_source_shape": "passed"
         }
       },
       {
