@@ -160,6 +160,15 @@ def main() -> None:
     require("ZMSESSID" in zm_sqli_test and "removetag" in zm_sqli_test and "SLEEP(2)" in zm_sqli_test, "live CVE-2024-51482 SQL injection test")
     require('BASE = os.environ.get("CCTV_BASE_URL"' in zm_sqli_test and 'CCTV_BASE_URL="$BASE_URL" python3' in read("labs/cctv/tests/smoke.sh"), "SQLi verification uses the external HTTP player entry")
     require("0 UNION SELECT 1,2,3,4" in zm_sqli_test and "Event_Data" in zm_sqli_test and FLAGS["web"] in zm_sqli_test, "live boolean SQLi extraction of the Web Flag")
+    require(
+        "def response_for_tid(tid: str) -> tuple[int, bytes]:" in zm_sqli_test
+        and "status, body = response_for_tid(" in zm_sqli_test
+        and 'if "response" not in payload:' in zm_sqli_test
+        and 'if payload.get("response") == 0:' in zm_sqli_test
+        and "true_status != 1 or false_status != 0" in zm_sqli_test
+        and "true_status != 200 or false_status != 500" not in zm_sqli_test,
+        "ZoneMinder boolean SQLi oracle distinguishes JSON response bodies, not HTTP status codes",
+    )
     require("def extract_sql_value(expression: str" in zm_sqli_test and "LENGTH({expression}) > {middle}" in zm_sqli_test and "ASCII(SUBSTRING({expression},{position},1)) > {middle}" in zm_sqli_test, "boolean SQLi extracts the Web Flag length and each character")
     require("extracted_web_flag = extract_sql_value(FLAG_QUERY)" in zm_sqli_test and "extracted_web_flag != WEB_FLAG" in zm_sqli_test and "WEB_FLAG=" in zm_sqli_test and "flag_status = boolean_status" not in zm_sqli_test, "character-by-character Web Flag extraction is compared with the Flag Manifest")
     require("assert_orphan_flag_not_exposed" in zm_sqli_test and "view=events" in zm_sqli_test and "/zm/api/events.json" in zm_sqli_test, "orphan Event_Data Web Flag is checked against the normal Events UI and API before SQLi")
