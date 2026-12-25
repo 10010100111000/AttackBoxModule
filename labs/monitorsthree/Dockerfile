@@ -12,11 +12,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
  && test "$(git -C /tmp/cacti rev-parse HEAD)" = "$CACTI_COMMIT" \
  && rm -rf /tmp/cacti/.git \
  && mkdir -p /opt/duplicati /tmp/monitorsthree-export /tmp/monitorsthree-backups \
- && curl -fsSL "https://updates.duplicati.com/beta/duplicati-$DUPLICATI_VERSION.zip" -o /tmp/duplicati.zip \
+ && curl --retry 3 --retry-delay 2 -fsSL "https://updates.duplicati.com/beta/duplicati-$DUPLICATI_VERSION.zip" -o /tmp/duplicati.zip \
  && echo "$DUPLICATI_SHA256  /tmp/duplicati.zip" | sha256sum -c - \
  && unzip -q /tmp/duplicati.zip -d /opt/duplicati \
  && test -f /opt/duplicati/Duplicati.Server.exe \
- && curl -fsSL "https://raw.githubusercontent.com/Gianlush/Workspace_Ethical_Hacking/$MONITORSTHREE_EXPORT_COMMIT/hack_the_box/htb_machines/monitors_three/export/monitorsthree.htb%3A6666.zip" -o /tmp/monitorsthree-export.zip \
+ && curl --retry 3 --retry-delay 2 -fsSL "https://raw.githubusercontent.com/Gianlush/Workspace_Ethical_Hacking/$MONITORSTHREE_EXPORT_COMMIT/hack_the_box/htb_machines/monitors_three/export/monitorsthree.htb%3A6666.zip" -o /tmp/monitorsthree-export.zip \
  && test "$(git hash-object /tmp/monitorsthree-export.zip)" = "$MONITORSTHREE_EXPORT_BLOB" \
  && unzip -q /tmp/monitorsthree-export.zip -d /tmp/monitorsthree-export \
  && cp "/tmp/monitorsthree-export/monitorsthree.htb:6666/Duplicati-server.sqlite" /tmp/Duplicati-server.sqlite \
