@@ -51,6 +51,34 @@ The key distinction is not an SVG MIME-type trick. The Lua validator and Node up
 - tests/admin_bot_smoke.py: starts from registration, login and verification; submits a report; verifies the admin browser reads the protected h4 Flag, uploads it through the normal same-origin upload route, and makes it retrievable anonymously. The expected value comes from the release manifest.
 - tests/Dockerfile.attacker: runs the parser, HTML-bot and exact-Flag player smoke tests against the target.
 
+## Local Docker acceptance
+
+Run these commands from the repository root. They build the target and the independent player image without adding or invoking a GitHub Actions workflow.
+
+```sh
+docker network create blackout-ops-test
+
+docker build -t ttp-blackout-ops:local \
+  -f labs/blackout-ops/Dockerfile labs/blackout-ops
+
+docker run -d --name blackout-ops-target \
+  --network blackout-ops-test \
+  --network-alias blackout-ops-target \
+  -p 1337:1337 \
+  ttp-blackout-ops:local
+
+docker build -t ttp-blackout-ops-attacker:local \
+  -f labs/blackout-ops/tests/Dockerfile.attacker labs/blackout-ops
+
+docker run --rm --network blackout-ops-test \
+  ttp-blackout-ops-attacker:local
+
+docker rm -f blackout-ops-target
+docker network rm blackout-ops-test
+```
+
+The attacker image runs the parser differential smoke, LAC malformed-header HTML-to-admin-browser smoke, and exact Web Flag stored-XSS acceptance in sequence. The target exposes port 1337; Node remains bound to loopback port 3000.
+
 ## Reconstruction boundaries
 
 - The original source ZIP and package lock are not publicly mirrored in the repositories searched. Exact transitive package versions and original admin seed details therefore remain reconstruction choices.
