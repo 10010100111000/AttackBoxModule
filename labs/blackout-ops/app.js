@@ -46,7 +46,7 @@ app.get('/healthz', async (_req, res) => {
 });
 
 async function start() {
-  const server = new ApolloServer({ typeDefs, resolvers });
+  const server = new ApolloServer({ typeDefs, resolvers, introspection: true });
   await server.start();
 
   app.use(
