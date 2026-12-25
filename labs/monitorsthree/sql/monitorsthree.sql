@@ -27,7 +27,9 @@ CREATE TABLE IF NOT EXISTS changelog (
 );
 INSERT INTO users VALUES
 (2,'1978-04-25','marcus@monitorsthree.ttp','Marcus Higgins',320800.00,'31a181c8372e3afc59dab863430610e8','admin','Super User','2021-01-12'),
-(5,'1990-08-16','mwatson@monitorsthree.ttp','Mark Watson',52000.00,'d41d8cd98f00b204e9800998ecf8427e','mwatson','Employee','2021-03-01')
+(5,'1985-02-15','mwatson@monitorsthree.ttp','Michael Watson',75000.00,'c585d01f2eb3e6e1073e92023088a3dd','mwatson','Website Administrator','2021-05-10'),
+(6,'1990-07-30','janderson@monitorsthree.ttp','Jennifer Anderson',68000.00,'1e68b6eb86b45f6d92f8f292428f77ac','janderson','Network Engineer','2021-06-20'),
+(7,'1982-11-23','dthompson@monitorsthree.ttp','David Thompson',83000.00,'633b683cc128fe244b00f176c8a950f5','dthompson','Database Manager','2022-09-15')
 ON DUPLICATE KEY UPDATE email=VALUES(email),name=VALUES(name),password=VALUES(password);
 INSERT INTO customers VALUES
 (1,'Northbridge Logistics','Olivia Grant','olivia@northbridge.example','+1-202-555-0101','Active','2023-08-12'),
