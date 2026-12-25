@@ -17,15 +17,26 @@ RUN printf '%s\n' \
  ca-certificates curl git unzip zip autoconf automake build-essential libtool libtool-bin pkg-config mono-devel \
  && git clone --depth 1 --branch "$CACTI_REF" https://github.com/Cacti/cacti.git /tmp/cacti \
  && test "$(git -C /tmp/cacti rev-parse HEAD)" = "$CACTI_COMMIT" \
- && git clone --depth 1 --branch main https://github.com/mono/xsp.git /tmp/xsp \
+ && git init /tmp/xsp \
+ && git -C /tmp/xsp remote add origin https://github.com/mono/xsp.git \
+ && git -C /tmp/xsp fetch --depth 1 origin "$XSP_COMMIT" \
+ && git -C /tmp/xsp checkout --detach FETCH_HEAD \
  && test "$(git -C /tmp/xsp rev-parse HEAD)" = "$XSP_COMMIT" \
  && cd /tmp/xsp \
  && NOCONFIGURE=1 ./autogen.sh \
  && ./configure --prefix=/usr --disable-maintainer-mode --disable-docs \
- && make -j2 \
- && make install DESTDIR=/tmp/xsp-install \
- && test -x /tmp/xsp-install/usr/bin/xsp4 \
- && find /tmp/xsp-install/usr/lib/mono -name xsp4.exe -print -quit | grep -q . \
+ && make -C src/Mono.WebServer 4.0/Mono.WebServer2.dll \
+ && make -C src/Mono.WebServer.XSP xsp4.exe \
+ && mkdir -p /tmp/xsp-install/usr/bin \
+ && gacutil -package 4.5 -root /tmp/xsp-install/usr/lib -i /tmp/xsp/src/Mono.WebServer/4.0/Mono.WebServer2.dll \
+ && gacutil -package 4.5 -root /tmp/xsp-install/usr/lib -i /tmp/xsp/src/Mono.WebServer.XSP/xsp4.exe \
+ && sed -e 's,@plat_bindir@,/usr/lib/mono/4.5,g' \
+        -e 's,@exe_file@,xsp4.exe,g' \
+        -e 's,@RUNTIME@,mono,g' \
+        /tmp/xsp/scripts/script.in > /tmp/xsp-install/usr/bin/xsp4 \
+ && chmod 0755 /tmp/xsp-install/usr/bin/xsp4 \
+ && test -e /tmp/xsp-install/usr/lib/mono/4.5/xsp4.exe \
+ && test -e /tmp/xsp-install/usr/lib/mono/4.5/Mono.WebServer2.dll \
  && cd / \
  && rm -rf /tmp/xsp/.git /tmp/cacti/.git \
  && mkdir -p /opt/duplicati /tmp/monitorsthree-export /tmp/monitorsthree-backups \

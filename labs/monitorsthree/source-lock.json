@@ -211,8 +211,8 @@
       "version": "4.8",
       "upstream_commit": "3330ff0790eaa48b0b54174edc0736b9b6006841",
       "reason": "Replace Ubuntu Jammy mono-xsp4 4.2-2.3, which crashes at startup with Mono.Security.Protocol.Tls.PrivateKeySelectionCallback TypeLoadException.",
-      "build": "Built in the upstream Docker stage with mono-devel and autotools, installed into a staging root, then copied into the runtime image without build dependencies.",
-      "validation": "Pending Docker build and MonoDoc 127.0.0.1:8084 health check."
+      "build": "Pinned XSP source checkout; run autogen/configure, compile only Mono.WebServer2.dll and xsp4.exe, install both into a staged Mono 4.5 GAC, and generate the xsp4 wrapper directly. Do not build unrelated XSP docs, tests, FastCGI, or Apache modules.",
+      "validation": "Pending Docker build and MonoDoc 127.0.0.1:8084 health check after narrowing the build to the two required assemblies."
     }
   },
   "validation": {
@@ -231,7 +231,7 @@
     "healthcheck": "not-run",
     "browser_review": "not-run",
     "player_path": "Automated harness covers Duplicati nonce authentication, ordinary backup/restore, the player-controlled public-key restore to root authorized_keys followed by root SSH and exact Root Flag comparison, plus a benign signed Cacti Package Import that writes a selected resource file. A separate HTTP smoke confirms PHP execution from Cacti resource/. Runtime pending.",
-    "note": "The first runtime health run exposed the known Ubuntu Jammy XSP 4.2 / Mono.Security API incompatibility. Dockerfile now builds upstream XSP 4.8 at a pinned commit and disables optional documentation generation. Rebuild and health validation pending. Duplicati root SSH restore and signed Cacti Package Import tests are implemented but have not yet run in CI.",
+    "note": "The previous full make -j2 and make install XSP build was unnecessarily broad and stalled in CI. Dockerfile now builds only the Mono.WebServer2 and XSP4 targets and stages their GAC entries. Rebuild and runtime health validation pending. Duplicati player-key restore and Cacti signed-package import tests are implemented but not yet run in CI.",
     "duplicati_auth_smoke": "Existing authentication smoke validates the per-instance nonce exchange and original backup profile. A separate live backup/restore smoke now exercises the API end-to-end using a benign file.",
     "cacti_admin_smoke": "smoke.sh authenticates with recovered Cacti admin credentials, confirms Package Import access, then runs cacti-package-import-smoke.php to upload a benign RSA-signed package, select its resource file, and verify the exact file contents were written. It also confirms the pinned 1.2.26 resource/ write branch and PHP execution through the Cacti virtual host. Runtime pending.",
     "cacti_rce": "The smoke now validates both prerequisites independently: a real signed package import writes a benign resource file, and a separately created PHP probe executes through the Cacti resource URL. It does not upload executable PHP in the signed package test. Full player exploit path remains runtime-pending.",
@@ -241,7 +241,7 @@
     "duplicati_auth_smoke_php": "The existing authentication PHP script remains unchanged; the new backup/restore PHP smoke needs php -l and live runtime validation.",
     "duplicati_passphrase_rotation": "passed isolated test: generate random passphrase and salt, reproduce the Duplicati SHA-256(password_bytes || salt_bytes) Base64 format with PHP, and update/verify the two Option rows in SQLite. Full image startup remains untested.",
     "duplicati_backup_restore": "tests/duplicati-backup-restore-smoke.php performs an authenticated API backup and restore round trip, then repeats with a Marcus-owned attacker public key, restores it to root authorized_keys, and verifies root SSH plus the exact Root Flag. Runtime pending.",
-    "mono_xsp4": "Ubuntu Jammy mono-xsp4 4.2-2.3 failed with TypeLoadException for Mono.Security.Protocol.Tls.PrivateKeySelectionCallback. The runtime now builds XSP 4.8 from mono/xsp commit 3330ff0790eaa48b0b54174edc0736b9b6006841; build and port 8084 validation pending.",
+    "mono_xsp4": "Pinned upstream XSP 4.8 contains the Mono.Security TLS API removal. Build is narrowed to Mono.WebServer2.dll and xsp4.exe, with staged GAC links and a generated xsp4 wrapper; Docker build and port 8084 validation pending.",
     "cacti_package_import": "tests/cacti-package-import-smoke.php logs in as the Cacti administrator, creates a temporary RSA keypair, signs a benign resource file and package manifest, uploads the gzip package, selects the resource checkbox in the preview, imports it, and verifies the file contents. The test uses no executable payload. php -l passed; runtime pending."
   }
 }
