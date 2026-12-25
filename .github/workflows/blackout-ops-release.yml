@@ -1,0 +1,291 @@
+name: Blackout Ops immutable image release
+
+on:
+  push:
+    branches:
+      - lab/htb-blackout-ops
+    paths:
+      - '.github/workflows/blackout-ops-release.yml'
+      - 'labs/blackout-ops/Dockerfile'
+      - 'labs/blackout-ops/package.json'
+      - 'labs/blackout-ops/*.js'
+      - 'labs/blackout-ops/**/*.js'
+      - 'labs/blackout-ops/config/**'
+      - 'labs/blackout-ops/graphql/**'
+      - 'labs/blackout-ops/routes/**'
+      - 'labs/blackout-ops/scripts/entrypoint.sh'
+      - 'labs/blackout-ops/public/**'
+      - 'labs/blackout-ops/views/**'
+      - 'labs/blackout-ops/flags/**'
+      - 'labs/blackout-ops/vendor/**'
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: blackout-ops-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out release source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Allocate immutable version without overwriting existing tags
+        id: release
+        env:
+          REGISTRY_USER: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+          SLUG: blackout-ops
+        run: |
+          set -euo pipefail
+          python3 <<'PY'
+          import base64
+          import json
+          import os
+          import re
+          from urllib.error import HTTPError
+          from urllib.parse import urlencode, urljoin
+          from urllib.request import Request, urlopen
+
+          repository = f'{os.environ["OWNER"].lower()}/attackbox-labs'
+          slug = os.environ["SLUG"]
+          sha_tag = f'{slug}-sha-{os.environ["GITHUB_SHA"][:12]}'
+          credentials = base64.b64encode(
+              (os.environ["REGISTRY_USER"] + ":" + os.environ["REGISTRY_TOKEN"]).encode()
+          ).decode()
+          query = urlencode({"service": "ghcr.io", "scope": f"repository:{repository}:pull"})
+          request = Request(
+              "https://ghcr.io/token?" + query,
+              headers={"Authorization": "Basic " + credentials},
+          )
+          with urlopen(request, timeout=30) as response:
+              auth = json.load(response)
+          token = auth.get("token") or auth.get("access_token")
+          if not token:
+              raise SystemExit("GHCR did not provide a read token; refusing to allocate a version")
+
+          def manifest_digest(tag):
+              request = Request(
+                  f"https://ghcr.io/v2/{repository}/manifests/{tag}",
+                  method="HEAD",
+                  headers={
+                      "Authorization": "Bearer " + token,
+                      "Accept": ", ".join([
+                          "application/vnd.oci.image.index.v1+json",
+                          "application/vnd.oci.image.manifest.v1+json",
+                          "application/vnd.docker.distribution.manifest.list.v2+json",
+                          "application/vnd.docker.distribution.manifest.v2+json",
+                      ]),
+                  },
+              )
+              try:
+                  with urlopen(request, timeout=30) as response:
+                      return response.headers.get("Docker-Content-Digest")
+              except HTTPError as error:
+                  if error.code == 404:
+                      return None
+                  raise
+
+          tags = []
+          url = f"https://ghcr.io/v2/{repository}/tags/list?n=1000"
+          try:
+              while url:
+                  request = Request(url, headers={"Authorization": "Bearer " + token})
+                  with urlopen(request, timeout=30) as response:
+                      payload = json.load(response)
+                      tags.extend(payload.get("tags") or [])
+                      link = response.headers.get("Link", "")
+                  match = re.search(r'<([^>]+)>;\\s*rel="next"', link)
+                  url = urljoin(url, match.group(1)) if match else None
+          except HTTPError as error:
+              if error.code == 404 and not tags:
+                  tags = []
+              else:
+                  raise SystemExit(f"GHCR tag lookup failed (HTTP {error.code}); refusing to guess a version")
+
+          pattern = re.compile(rf"^{re.escape(slug)}-v(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$")
+          versions = [
+              (tuple(map(int, match.groups())), tag)
+              for tag in tags
+              if (match := pattern.fullmatch(tag))
+          ]
+          sha_digest = manifest_digest(sha_tag)
+          matching = []
+          if sha_digest:
+              for version_tuple, tag in versions:
+                  if manifest_digest(tag) == sha_digest:
+                      matching.append((version_tuple, tag))
+
+          if matching:
+              version_tuple, _ = max(matching)
+              version = ".".join(map(str, version_tuple))
+              reuse_sha = "true"
+              print(f"Reusing {slug} v{version} for this exact source commit.")
+          else:
+              if versions:
+                  major, minor, patch = max(item[0] for item in versions)
+                  version = f"{major}.{minor}.{patch + 1}"
+              else:
+                  version = "1.0.0"
+              reuse_sha = "true" if sha_digest else "false"
+              print(f"Allocated {slug} v{version}; existing commit image: {reuse_sha}")
+
+          image = f"ghcr.io/{repository}:{slug}-v{version}"
+          sha_image = f"ghcr.io/{repository}:{sha_tag}"
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write("\\n".join([
+                  f"version={version}",
+                  f"image={image}",
+                  f"sha_image={sha_image}",
+                  f"reuse_sha={reuse_sha}",
+                  "",
+              ]))
+          PY
+
+      - name: Build and publish the immutable image
+        if: steps.release.outputs.reuse_sha != 'true'
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: labs/blackout-ops
+          file: labs/blackout-ops/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ steps.release.outputs.image }}
+            ${{ steps.release.outputs.sha_image }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.release.outputs.version }}
+          cache-from: type=gha,scope=lab-blackout-ops
+          cache-to: type=gha,mode=max,scope=lab-blackout-ops
+
+      - name: Add immutable version tag to an existing commit image
+        if: steps.release.outputs.reuse_sha == 'true'
+        env:
+          IMAGE: ${{ steps.release.outputs.image }}
+          SHA_IMAGE: ${{ steps.release.outputs.sha_image }}
+        run: |
+          set -euo pipefail
+          docker buildx imagetools create --prefer-index=false --tag "$IMAGE" "$SHA_IMAGE"
+
+      - name: Verify both immutable tags resolve to the same manifest
+        id: verify
+        env:
+          IMAGE: ${{ steps.release.outputs.image }}
+          SHA_IMAGE: ${{ steps.release.outputs.sha_image }}
+        run: |
+          set -euo pipefail
+          version_digest="$(docker buildx imagetools inspect "$IMAGE" | awk '/^Digest:/ {print $2; exit}')"
+          sha_digest="$(docker buildx imagetools inspect "$SHA_IMAGE" | awk '/^Digest:/ {print $2; exit}')"
+          test -n "$version_digest"
+          test "$version_digest" = "$sha_digest"
+          echo "digest=$version_digest" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Blackout Ops image published"
+            echo
+            echo "- Image: `$IMAGE`"
+            echo "- Commit tag: `$SHA_IMAGE`"
+            echo "- Version: `v${{ steps.release.outputs.version }}`"
+            echo "- Manifest digest: `$version_digest`"
+            echo
+            echo "Deploy using the immutable version tag or digest, not a floating tag."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Record published image in this branch's catalog
+        env:
+          BRANCH: ${{ github.ref_name }}
+          SLUG: blackout-ops
+          IMAGE: ${{ steps.release.outputs.image }}
+          SHA_IMAGE: ${{ steps.release.outputs.sha_image }}
+          VERSION: ${{ steps.release.outputs.version }}
+          DIGEST: ${{ steps.verify.outputs.digest }}
+          SOURCE_COMMIT: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+10010100111000@users.noreply.github.com"
+
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "$BRANCH"
+            git reset --hard "origin/$BRANCH"
+            python3 <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          path = Path("catalog/lab-images.json")
+          catalog = json.loads(path.read_text(encoding="utf-8"))
+          matches = [item for item in catalog["images"] if item.get("slug") == os.environ["SLUG"]]
+          if len(matches) != 1:
+              raise SystemExit("Expected exactly one Blackout Ops image catalog entry")
+          machine = matches[0]
+
+          image = os.environ["IMAGE"]
+          digest = os.environ["DIGEST"]
+          commit = os.environ["SOURCE_COMMIT"]
+          version = os.environ["VERSION"]
+          previous_image = machine.get("published_image")
+          previous_digest = machine.get("published_image_digest")
+          if previous_image and previous_digest and (previous_image != image or previous_digest != digest):
+              history = machine.setdefault("published_image_history", [])
+              previous = {
+                  "image": previous_image,
+                  "immutable_tag": machine.get("published_image_immutable_tag") or previous_image,
+                  "commit": machine.get("published_commit"),
+                  "digest": previous_digest,
+                  "version": machine.get("published_image_version") or "legacy-unversioned",
+                  "evidence": machine.get("image_publish_evidence"),
+              }
+              identity = (previous["image"], previous["digest"], previous["commit"])
+              if not any((item.get("image"), item.get("digest"), item.get("commit")) == identity for item in history):
+                  history.append(previous)
+
+          machine["published_image"] = image
+          machine["published_image_immutable_tag"] = image
+          machine["published_image_digest"] = digest
+          machine["published_image_version"] = version
+          machine["published_commit"] = commit
+          machine["image_publish_evidence"] = os.environ["RUN_URL"]
+          machine["status"] = "versioned"
+          machine.pop("image_migration_status", None)
+          machine.pop("image_migration_evidence", None)
+          machine.pop("image_migration_error", None)
+          path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          PY
+            python3 scripts/validate_lab_image_catalog.py
+            git add catalog/lab-images.json
+            if git diff --cached --quiet; then
+              echo "Blackout Ops image metadata is already current."
+              exit 0
+            fi
+            git commit -m "chore(catalog): record Blackout Ops image release"
+            if git push origin "HEAD:$BRANCH"; then
+              exit 0
+            fi
+            echo "Catalog push raced; retrying against the latest branch (attempt $attempt/5)."
+          done
+
+          echo "Could not record Blackout Ops image metadata after five attempts." >&2
+          exit 1
