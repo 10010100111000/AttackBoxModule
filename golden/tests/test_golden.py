@@ -234,6 +234,18 @@ class BurpProfileTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'did not persist'):
                 self.burp.retain_seed_preferences(home)
 
+    def test_find_burp_jar_prefers_current_name_with_legacy_fallback(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            current = root / 'burpsuite.jar'
+            legacy = root / 'burpsuite_community.jar'
+            with self.assertRaises(FileNotFoundError):
+                self.burp.find_burp_jar((current, legacy))
+            legacy.write_bytes(b'legacy')
+            self.assertEqual(self.burp.find_burp_jar((current, legacy)), legacy)
+            current.write_bytes(b'current')
+            self.assertEqual(self.burp.find_burp_jar((current, legacy)), current)
+
 
 class SourceTests(unittest.TestCase):
     def test_packages_are_unique_concrete_names(self):

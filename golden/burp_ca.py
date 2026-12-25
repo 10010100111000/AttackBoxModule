@@ -21,13 +21,23 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
-JAR = Path('/usr/share/burpsuite/burpsuite_community.jar')
+JAR_CANDIDATES = (
+    Path('/usr/share/burpsuite/burpsuite.jar'),
+    Path('/usr/share/burpsuite/burpsuite_community.jar'),
+)
 USER_CONFIG = Path('/usr/share/attackbox/burp-user-config.json')
 PUBLIC_CA = Path('/usr/share/attackbox/burp-ca.der')
 POLICY_PATH = Path('/etc/chromium/policies/managed/attackbox.json')
 HOME_CA = Path('.local/share/attackbox/burp-ca.der')
 FOXYPROXY_EXTENSION_ID = 'gcknhkkoolaabfmlnjonogaaifnjlfnp'
 PAGE_TITLE = 'AttackBox Chromium OK'
+
+
+def find_burp_jar(candidates=JAR_CANDIDATES):
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    raise FileNotFoundError(f'Burp JAR not found in {[str(path) for path in candidates]}')
 
 
 def stop(process):
@@ -52,8 +62,9 @@ def proxy(home, initialize=False):
     with socket.socket() as probe:
         probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         probe.bind(('127.0.0.1', 8080))
+    jar = find_burp_jar()
     arguments = ['/usr/bin/java', '-Djava.awt.headless=true', f'-Duser.home={home}',
-                 f'-Djava.util.prefs.userRoot={home}', '-jar', str(JAR),
+                 f'-Djava.util.prefs.userRoot={home}', '-jar', str(jar),
                  '--disable-auto-update', f'--user-config-file={USER_CONFIG}']
     if initialize:
         arguments.append('--use-defaults')

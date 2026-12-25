@@ -24,8 +24,8 @@ assert (root / 'home/box/Desktop/chromium.desktop').is_file()
 assert (root / 'home/box/Desktop/mate-terminal.desktop').is_file()
 assert (root / 'home/box/.config/user-dirs.locale').read_text().strip() == 'en_US'
 assert (root / 'home/box/Public').is_dir()
-assert (root / 'usr/share/burpsuite/BurpSuiteCommunity').is_file()
-assert (root / 'usr/share/burpsuite/.install4j/BurpSuiteCommunity.png').is_file()
+assert (root / 'usr/share/burpsuite/BurpSuite').is_file() or (root / 'usr/share/burpsuite/BurpSuiteCommunity').is_file()
+assert (root / 'usr/share/burpsuite/.install4j/BurpSuite.png').is_file() or (root / 'usr/share/burpsuite/.install4j/BurpSuiteCommunity.png').is_file()
 assert (root / 'usr/local/bin/burpsuite').stat().st_mode & 0o111
 ca_der = (root / 'usr/share/attackbox/burp-ca.der').read_bytes()
 assert len(ca_der) > 0

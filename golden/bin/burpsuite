@@ -3,4 +3,7 @@ set -euo pipefail
 # The distribution wrapper discards arguments; invoke the installed launcher.
 export INSTALL4J_ADD_VM_PARAMS="${INSTALL4J_ADD_VM_PARAMS:-} -Duser.home=${HOME} -Djava.util.prefs.userRoot=${HOME}"
 cd /usr/share/burpsuite
+if [[ -x ./BurpSuite ]]; then
+  exec ./BurpSuite --disable-auto-update --user-config-file=/usr/share/attackbox/burp-user-config.json "$@"
+fi
 exec ./BurpSuiteCommunity --disable-auto-update --user-config-file=/usr/share/attackbox/burp-user-config.json "$@"
