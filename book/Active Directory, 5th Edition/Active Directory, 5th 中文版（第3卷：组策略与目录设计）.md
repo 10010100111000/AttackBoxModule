@@ -933,8 +933,7 @@ Windows Server 2008 R2 和 Windows Server 2012 附带的 PowerShell cmdlet 使�
 | *Get-GPInheritance* | 显示 OU 的组策略继承设置。 |
 | *Get-GPO* | 显示有关组策略对象的信息。 |
 | *Get-GPOReport* | 生成 HTML 或 XML 格式的报告，详细说明 GPO 的内容。 |
-| *Get-GPPermission* | 列出 GPO 上访问控制列表( Access Control List ,ACL)中的权限条目。 |
-| *Get-GPPermissions* | 列出 GPO 上指定的权限（例如，用于安全筛选或编辑委派）。 |
+| *Get-GPPermission* | 查询一个或多个用户、组或计算机在指定 GPO 上的权限级别；使用 `-All` 可列出该 GPO 上具有权限的所有安全主体。 |
 | *Get-GPPrefRegistryValue* | 显示 GPO 中指定的组策略首选项( Group Policy Preferences ,GPP)注册表设置。 |
 | *Get-GPRegistryValue* | 显示基于注册表的组策略设置。实际上，这等同于 GPO 中管理模板( Administrative Templates )部分的所有设置。 |
 | *Get-GPResultantSetOfPolicy* | 运行策略结果集( Resultant Set of Policy ,RSoP)，并显示用户和/或计算机的结果。 |
@@ -952,8 +951,7 @@ Windows Server 2008 R2 和 Windows Server 2012 附带的 PowerShell cmdlet 使�
 | *Restore-GPO* | 还原使用 *Backup-GPO* 备份的一个或多个 GPO。 |
 | *Set-GPInheritance* | 切换 OU 的组策略继承设置。 |
 | *Set-GPLink* | 修改 OU、域或站点上组策略链接的链接顺序（优先级）、“强制”标志或链接状态（启用/禁用）。 |
-| *Set-GPPermission* | 修改 GPO 上的权限（例如，用于安全筛选或编辑委派）。 |
-| *Set-GPPermissions* | 修改 GPO 上指定的权限（例如，用于安全筛选或编辑委派）。 |
+| *Set-GPPermission* | 为指定用户、组或计算机授予某个 GPO 的权限级别；使用 `-All` 可对域中的所有 GPO 设置权限。 |
 | *Set-GPPrefRegistryValue* | 修改 GPO 中的一个或多个组策略首选项注册表设置。 |
 | *Set-GPRegistryValue* | 修改组策略中的一个或多个注册表设置。实际上，这等同于 GPO 中管理模板部分中的任何设置。 |
 
