@@ -1,0 +1,66 @@
+{
+  "lab": "monitorsthree",
+  "version": "1.0.0",
+  "upstream_machine": {
+    "platform": "Hack The Box",
+    "name": "MonitorsThree",
+    "os": "Linux",
+    "difficulty": "Medium"
+  },
+  "sources": [
+    {
+      "name": "Primary technical writeup",
+      "url": "https://0xdf.gitlab.io/2025/01/18/htb-monitorsthree.html"
+    },
+    {
+      "name": "Cacti upstream",
+      "url": "https://github.com/Cacti/cacti",
+      "ref": "release/1.2.26",
+      "commit": "73d9a60e24d6d826e6343b94d833b48c28b68643",
+      "cve": "CVE-2024-25641"
+    },
+    {
+      "name": "Cacti advisory",
+      "url": "https://github.com/Cacti/cacti/security/advisories/GHSA-7cmj-g5qc-pj88"
+    },
+    {
+      "name": "Duplicati upstream",
+      "url": "https://github.com/duplicati/duplicati",
+      "ref": "v2.0.8.1-2.0.8.1_beta_2024-05-07",
+      "archive_sha256": "516d83a78123f876a85e012d8adfccb31e77cdaf9bf85d527ce30b5541094675"
+    }
+  ],
+  "research_status": {
+    "complete_rebuild_repository_found": false,
+    "original_custom_php_source_found": false,
+    "reconstruction_basis": "Public route names, database identifiers and schema, observed credentials, service topology, and the original Cacti/ Duplicati upstream source.",
+    "note": "The custom PHP application is a reconstruction, not a byte-for-byte copy of the original source."
+  },
+  "runtime": {
+    "base": "Ubuntu 22.04",
+    "public_ports": [
+      22,
+      80
+    ],
+    "loopback_services": [
+      "MariaDB 127.0.0.1:3306",
+      "MonoDoc 127.0.0.1:8084",
+      "Duplicati 127.0.0.1:8200"
+    ],
+    "services": [
+      "Nginx",
+      "PHP-FPM",
+      "MariaDB",
+      "Cacti 1.2.26",
+      "OpenSSH",
+      "Mono XSP4",
+      "Duplicati 2.0.8.1"
+    ]
+  },
+  "validation": {
+    "build": "not-run",
+    "healthcheck": "not-run",
+    "browser_review": "not-run",
+    "player_path": "not-run"
+  }
+}
