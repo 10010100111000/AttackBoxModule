@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-12-23",
+  "updated_on": "2026-12-25",
   "purpose": "Curated source-machine candidates and main-Lab identity links. Do not duplicate current Lab verification or image publication state here.",
   "policy": {
     "source_priority": [
@@ -76,7 +76,8 @@
         "candidate_recorded": 67,
         "merged_main_ghcr_published": 81,
         "existing_lab": 1,
-        "implementation_in_progress": 1
+        "implementation_in_progress": 0,
+        "e2e_passed_pending_merge": 1
       }
     },
     "offsec_pg_linux": {
@@ -4987,7 +4988,7 @@
         "difficulty": "Easy",
         "release_date": "07 Mar 2026",
         "retire_date": "11 Jul 2026",
-        "status": "implementation_in_progress",
+        "status": "e2e_passed_pending_merge",
         "existing_lab_id": "cctv",
         "priority": "P1",
         "product_fit": "high",
@@ -5020,7 +5021,7 @@
           "motion_source": "https://github.com/Motion-Project/motion/tree/release-4.7.1",
           "evidence_note": "HTB confirms retired Linux Easy machine, release 07 Mar 2026, retire 11 Jul 2026, creator holdthefort. Public primary writeup identifies Ubuntu 24.04.4, Apache 2.4.58, ZoneMinder 1.37.63, motionEye 0.43.1b4 and Motion 4.7.1. Official advisories confirm ZoneMinder 1.37.63 is within CVE-2024-51482 range and motionEye 0.43.1b4 is before the CVE-2025-60787 fixed release. The original target also runs internal Docker-network services; TTP implementation must preserve the packet-capture learning objective without adding a container-escape objective."
         },
-        "note": "Implementation started on lab/htb-cctv. No E2E has been run. G3.5 must pass before any formal E2E. Original multi-container network topology and custom plaintext management protocol require evidence-backed single-Lab reconstruction; do not silently replace the packet-capture stage with a hardcoded credential."
+        "note": "2026-12-25: 单容器复刻已在 lab/htb-cctv 通过 GitHub Actions Build & Smoke #181（run 51762430269，commit c9ebbce43f4d）：真实 ZoneMinder 时间盲注取得 Web Flag 和 mark bcrypt，John 离线破解、mark SSH、TCP/5000 实时抓包、sa_mark SSH 取得 User Flag，motionEye CVE-2025-60787 取得 Root Flag；三枚 Flag 与 Manifest 精确匹配，镜像构建及健康检查、权限边界和清理通过。G3.5 PASS。尚未进入 main，GHCR 尚未发布；原始 Motion 控制接口的额外路径未单独执行 E2E。"
       }
     ],
     "offsec_pg_linux": [
