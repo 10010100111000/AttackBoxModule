@@ -19,8 +19,8 @@ text{font-family:system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:
 <path class="w" d="M312 170H352"/>
 <rect class="box teal" x="352" y="112" width="270" height="116" rx="8"/>
 <text class="h" x="372" y="145">客户端身份上下文</text>
-<text class="b" x="372" y="176">QuerySecurityContextToken</text>
-<text class="n" x="372" y="202">取得独立 Token B 句柄</text>
+<text class="b" x="372" y="176">SSPI: QuerySecurityContextToken</text>
+<text class="n" x="372" y="202">IPC/RPC 可直接将客户端身份附着到线程</text>
 <path class="w" d="M622 170H662"/>
 <rect class="box teal" x="662" y="112" width="270" height="116" rx="8"/>
 <text class="h" x="682" y="145">请求工作线程</text>
