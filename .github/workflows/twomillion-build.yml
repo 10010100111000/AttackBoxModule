@@ -1,0 +1,21 @@
+name: TwoMillion Docker build
+
+on:
+  push:
+    branches:
+      - feat/htb-twomillion
+    paths:
+      - "labs/twomillion/**"
+      - ".github/workflows/twomillion-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the TwoMillion target image
+        run: docker build --progress=plain --file labs/twomillion/Dockerfile --tag ttp-twomillion:ci labs/twomillion
