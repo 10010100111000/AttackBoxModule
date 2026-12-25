@@ -1205,7 +1205,7 @@ ADAC 的 Dynamic Access Control 节点集中管理声明类型、资源属性、
 
 图 16-26. 中央访问策略应用
 
-**补充原理：策略标识符。** 文件系统对象的安全描述符通过 SACL 中的 `SYSTEM_SCOPED_POLICY_ID_ACE` 引用中央访问策略。该 ACE 的 SID 标识 CAP，访问检查所在计算机根据该 SID 查找已部署的 CAP。按照 MS-DTYP §2.5.3.1.4，若本地存在中央访问策略配置但找不到匹配的策略，则返回实现相关的本地恢复策略；若本地没有中央访问策略配置，则返回 NULL。参见 [GetCentralizedAccessPolicy](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/42b7ff23-b8be-44d2-80ed-ff1a1ef5f316)。策略定义的部署与资源上的策略引用因此是两个独立步骤。参见 [MS-DTYP §2.4.4.16](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/aa0c0f62-4b4c-44f0-9718-c266a6accd9f)。
+**补充原理：策略标识符。** 文件系统对象的安全描述符通过 SACL 中的 `SYSTEM_SCOPED_POLICY_ID_ACE` 引用中央访问策略。该 ACE 的 SID 标识 CAP，访问检查所在计算机根据该 SID 查找已部署的 CAP。按照 MS-DTYP §2.5.3.1.4，若本地存在中央访问策略配置但找不到匹配的策略，则返回实现相关的本地恢复策略；若本地没有中央访问策略配置，或资源 SACL 中没有作用域策略 SID，则不返回适用的 CAP。恢复策略路径以存在作用域策略 SID 但查找失败为前提。参见 [GetCentralizedAccessPolicy](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/42b7ff23-b8be-44d2-80ed-ff1a1ef5f316)。策略定义的部署与资源上的策略引用因此是两个独立步骤。参见 [MS-DTYP §2.4.4.16](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/aa0c0f62-4b4c-44f0-9718-c266a6accd9f)。
 
 此时，文件服务器在检查访问请求时，会同时考虑文件/文件夹原有的 NTFS DACL 和已应用的中央访问策略。CAP 不会简单替换 NTFS DACL：两者共同参与访问判断。用户必须通过 NTFS DACL 的访问检查，也必须满足适用的中央访问策略要求，才能获得相应访问权限。CAP 不能用来绕过原有 DACL 授予访问。
 
@@ -1354,7 +1354,7 @@ DAC 的条件表达式可以组合多个用户或设备组，而不必为每一�
 
 这里的 `Resource.PII` 和 `Resource.Impact` 是文件或文件夹上的资源属性，不是用户声明。它们由文件分类或管理流程写入资源元数据，再由文件服务器在访问检查时读取。
 
-**条件表达式的三值逻辑。** Windows 条件 ACE 的求值结果包括 TRUE、FALSE 和 UNKNOWN。关系运算引用不存在的声明时，求值结果为 UNKNOWN；对 UNKNOWN 取逻辑非仍得到 UNKNOWN。AND 运算中 FALSE 与 UNKNOWN 的组合为 FALSE，OR 运算中 TRUE 与 UNKNOWN 的组合为 TRUE。因此，单个属性缺失并不必然使整个表达式得到 UNKNOWN。对于条件允许 ACE，只有条件为 TRUE 才能据此授予权限；对于条件拒绝 ACE，UNKNOWN 也按匹配处理。因而，不能将缺少声明解释为已经证明用户不是供应商。若业务要求仅允许已确认的员工类型，应明确检查所需声明及其允许值，并验证完整 DACL 的访问结果。
+**条件表达式的三值逻辑。** Windows 条件 ACE 的求值结果包括 TRUE、FALSE 和 UNKNOWN。关系运算引用不存在的声明时，求值结果为 UNKNOWN；对 UNKNOWN 取逻辑非仍得到 UNKNOWN。AND 运算中 FALSE 与 UNKNOWN 的组合为 FALSE，OR 运算中 TRUE 与 UNKNOWN 的组合为 TRUE。因此，单个属性缺失并不必然使整个表达式得到 UNKNOWN。对于条件允许 ACE，只有条件为 TRUE 才能据此授予权限；对于普通条件拒绝回调 ACE，UNKNOWN 也按匹配处理。MS-DTYP §2.4.4.17.3 对对象型条件回调 ACE 的 UNKNOWN 行为使用 SHOULD 级别的规范要求：允许型不应授予权限，拒绝型应拒绝对应权限。因而，不能将缺少声明解释为已经证明用户不是供应商。若业务要求仅允许已确认的员工类型，应明确检查所需声明及其允许值，并验证完整 DACL 的访问结果。
 
 参考：[MS-DTYP §2.4.4.17.3：Conditional ACE Applicability](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/a7a7c600-5a5f-4391-b6fe-d073ce8e8a77)、[条件 ACE 的 SDDL 表达式与三值逻辑](https://learn.microsoft.com/en-us/windows/win32/secauthz/security-descriptor-definition-language-for-conditional-aces)。
 
