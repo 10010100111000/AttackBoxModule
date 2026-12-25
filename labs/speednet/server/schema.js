@@ -6,7 +6,7 @@ import { addMail, getPublicUser, seedCustomerBusinessData } from './database.js'
 
 const typeDefs = parse([
   'type User {',
-  '  id: ID!',
+  '  id: Int!',
   '  email: String!',
   '  firstName: String!',
   '  lastName: String!',

@@ -56,7 +56,7 @@ test('customer registration, profile, billing and usage use persistent business 
   );
 
   const session = registration.register;
-  assert.equal(session.user.id, '2');
+  assert.equal(session.user.id, 2);
   assert.equal(session.user.email, 'customer@example.test');
   assert.ok(session.token);
 
