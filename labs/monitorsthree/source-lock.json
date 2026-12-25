@@ -116,18 +116,19 @@
   },
   "validation": {
     "static_checks": {
-      "shell_syntax": "pending after latest filesystem path changes",
+      "shell_syntax": "passed: bootstrap, entrypoint, Duplicati wrapper, and smoke.sh checked with sh -n",
       "php_syntax": "pending after adding Duplicati auth smoke test",
       "md5_admin_password": "verified against portal admin hash",
       "cacti_admin_password": "bcrypt verification passed",
       "cacti_marcus_password": "bcrypt verification passed",
-      "smoke_script_syntax": "pending after adding Duplicati auth smoke test"
+      "smoke_script_syntax": "passed: sh -n",
+      "duplicati_auth_smoke_php": "passed: php -l"
     },
     "build": "not-run",
     "healthcheck": "not-run",
     "browser_review": "not-run",
     "player_path": "not-run",
-    "note": "Docker/Podman is unavailable in the current execution environment. The Duplicati nonce-auth smoke test is now included in the image and will verify the stored server-passphrase against the running 2.0.8.1 server when the image is built and smoke tests are executed.",
+    "note": "Static shell and PHP syntax checks passed for the latest scripts. Docker/Podman is unavailable in the current execution environment, so image build, service startup, HTTP behavior, Duplicati nonce authentication, and the full player path remain unverified.",
     "duplicati_auth_smoke": "implemented; runtime-not-run"
   }
 }
