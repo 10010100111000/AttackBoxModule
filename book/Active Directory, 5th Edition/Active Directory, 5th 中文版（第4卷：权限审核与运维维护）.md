@@ -1046,7 +1046,7 @@ Windows 文件服务器通过“Microsoft network server: Attempt S4U2Self to ob
 
 设备声明还可以通过复合身份验证参与资源访问判断。例如，组织可以要求访问敏感文件的用户必须从受管理的公司计算机发起连接。此时，授权条件不只检查用户是谁，还会检查请求来自哪台设备。
 
-文件和文件夹本身也可以具有资源属性。这些属性可由管理员手动分类，也可以由文件分类基础结构（File Classification Infrastructure，FCI）等机制根据文件内容或位置进行分类。DAC 因而把用户、设备和资源三个维度放进同一套授权模型。
+文件和文件夹本身也可以具有资源属性。这些属性可由管理员手动分类，也可以由文件分类基础结构（File Classification Infrastructure，FCI）等机制根据文件内容或位置进行分类。DAC 由此在同一授权模型中结合用户身份、设备身份和资源属性。
 
 **DAC 的组成部分**
 
@@ -1061,7 +1061,7 @@ Windows 文件服务器通过“Microsoft network server: Attempt S4U2Self to ob
 
 中央访问策略的生效范围由文件服务器上的策略应用设置确定。策略需要先发布到文件服务器，再明确应用到目标文件夹；对于依赖特定资源属性值的规则，还应在文件或文件夹上设置相应属性；属性缺失时的结果取决于条件表达式。
 
-DAC 的部署横跨 AD、Kerberos、组策略和文件服务器。本文重点解释 AD 侧的声明与策略对象，以及它们如何与文件服务器授权衔接；文件服务器的完整分类和存储治理方案不在本节展开。
+DAC 的部署横跨 AD、Kerberos、组策略和文件服务器。本节重点解释 AD 侧的声明与策略对象，以及它们如何与文件服务器授权衔接；文件服务器的完整分类和存储治理方案不在本节展开。
 
 #### 为动态访问控制配置 Active Directory
 
@@ -1073,7 +1073,7 @@ ADAC 的 Dynamic Access Control 节点集中管理声明类型、资源属性、
 
 ##### 配置声明类型（Claim Type）
 
-声明类型（Claim Type）定义一类可用于访问控制判断的声明，并指定声明值从哪里取得。对于用户声明，来源通常是 AD 用户对象上的某个属性；对于设备声明，来源则是计算机对象或设备身份相关属性。声明类型本身只定义“读取哪个属性、以什么类型和值表示”，不会自动把该属性值写入每个用户的访问令牌。 声明来源属性的写入权限也是授权设计的一部分：如果受访问限制的主体可以自行修改决定其授权结果的目录属性，则后续签发的声明可能反映该主体自行选择的值。因此应结合第 16 章属性级委派和第 17 章架构设计，检查声明来源属性的有效写入权限。
+声明类型（Claim Type）定义一类可用于访问控制判断的声明，并指定声明值从哪里取得。对于用户声明，来源通常是 AD 用户对象上的某个属性；对于设备声明，来源则是计算机对象或设备身份相关属性。声明类型定义属性来源、值类型及其表示方式，不会自动把该属性值写入每个用户的访问令牌。声明来源属性的写入权限也是授权设计的一部分：如果受访问限制的主体可以自行修改决定其授权结果的目录属性，则后续签发的声明可能反映该主体自行选择的值。因此应结合第 16 章属性级委派和第 17 章架构设计，检查声明来源属性的有效写入权限。
 
 例如，组织希望根据员工类型限制文件访问，可以创建名为 `Employee Type` 的声明类型，并将其来源映射到用户对象的 `employeeType` 属性。用户对象中存储的值，例如 `FullTime`、`Contractor` 或 `Vendor`，会成为声明值，供后续访问规则使用。
 
@@ -1178,7 +1178,7 @@ ADAC 的 Dynamic Access Control 节点集中管理声明类型、资源属性、
 
 **补充原理：策略标识符。** 文件系统对象的安全描述符通过 SACL 中的 `SYSTEM_SCOPED_POLICY_ID_ACE` 引用中央访问策略。该 ACE 的 SID 标识 CAP，访问检查所在计算机根据该 SID 查找已部署的 CAP。按照 MS-DTYP §2.5.3.1.4，若本地存在中央访问策略配置但找不到匹配的策略，则返回实现相关的本地恢复策略；若本地没有中央访问策略配置，或资源 SACL 中没有作用域策略 SID，则不返回适用的 CAP。恢复策略路径以存在作用域策略 SID 但查找失败为前提。参见 [GetCentralizedAccessPolicy](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/42b7ff23-b8be-44d2-80ed-ff1a1ef5f316)。策略定义的部署与资源上的策略引用因此是两个独立步骤。参见 [MS-DTYP §2.4.4.16](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/aa0c0f62-4b4c-44f0-9718-c266a6accd9f)。
 
-此时，文件服务器在检查访问请求时，会同时考虑文件/文件夹原有的 NTFS DACL 和已应用的中央访问策略。CAP 不会简单替换 NTFS DACL：两者共同参与访问判断。用户必须通过 NTFS DACL 的访问检查，也必须满足适用的中央访问策略要求，才能获得相应访问权限。CAP 不能用来绕过原有 DACL 授予访问。 对于 SMB 文件访问，还需满足共享权限等独立的访问限制；这里的联合检查描述的是文件系统对象授权，而不是整个网络访问路径的全部检查。
+此时，文件服务器在检查访问请求时，会同时考虑文件/文件夹原有的 NTFS DACL 和已应用的中央访问策略。CAP 不会简单替换 NTFS DACL：两者共同参与访问判断。用户必须通过 NTFS DACL 的访问检查，也必须满足适用的中央访问策略要求，才能获得相应访问权限。CAP 不能用来绕过原有 DACL 授予访问。对于 SMB 文件访问，还需满足共享权限等独立的访问限制；这里的联合检查描述的是文件系统对象授权，而不是整个网络访问路径的全部检查。
 
 当一个 CAP 包含多条中央访问规则时，应先根据各规则的目标资源条件确定适用规则，再检查这些规则的当前权限。请求的访问权必须同时满足所有适用规则的约束，而不是从多条规则中任选一条允许规则即可获得访问权。目标资源条件不匹配的规则不参与该资源的权限限制。中央访问规则的适用性条件与规则 DACL 内的条件 ACE 应分别理解：前者决定是否评估该规则，后者决定具体访问权是否获准。若规则定义了例外表达式（Exception Expression），且该表达式求值为真，则该规则不约束本次请求；其他适用规则与资源本地 DACL 仍然有效。例外的作用范围限于对应规则，最终访问权仍由资源 DACL 与其余适用规则共同确定。
 
@@ -1188,10 +1188,10 @@ ADAC 的 Dynamic Access Control 节点集中管理声明类型、资源属性、
 
 创建中央访问规则时，可以选择以建议（Staging）方式评估规则，或将规则作为实际访问控制要求执行。
 
-- **建议模式（Staging）**：在中央访问规则中配置 Proposed Permissions（建议权限），并与当前生效的 Current Permissions（当前权限）比较。系统仍按当前权限执行访问检查，建议权限仅用于评估如果未来启用新规则，哪些访问结果会改变；相应差异可通过暂存审核事件分析。
+- **暂存模式（Staging）**：在中央访问规则中配置 Proposed Permissions（拟议权限），并与当前生效的 Current Permissions（现行权限）比较。系统仍按当前权限执行访问检查，拟议权限仅用于评估如果未来启用新规则，哪些访问结果会改变；相应差异可通过暂存审核事件分析。
 - **强制模式（Enforced）**：把确认后的规则配置为 Current Permissions，使其正式参与访问检查。请求必须同时满足适用的 NTFS DACL 和 CAP 条件；若 CAP 限制某项访问，即使 NTFS DACL 允许，该项访问仍不会获得。
 
-部署新 CAP 时，应先使用建议模式收集实际访问数据，确认资源分类、声明值和规则条件正确，再切换到强制模式。建议模式的审核结果必须结合事件中的主体、资源和策略信息分析，不能仅凭出现事件就认定用户已经被拒绝访问。
+部署新 CAP 时，应先使用暂存模式收集实际访问数据，确认资源分类、声明值和规则条件正确，再切换到强制模式。暂存审核结果必须结合事件中的主体、资源和策略信息分析，不能仅凭出现事件就认定用户已经被拒绝访问。
 
 **暂存审核与普通文件访问审核应分别配置。** 要记录 Proposed Permissions 与 Current Permissions 的访问结果差异，在执行访问检查的文件服务器上启用高级审核子类别 **Audit Central Access Policy Staging**；发生差异时可生成安全事件 **4818**。这一类暂存差异审核不以额外配置文件 SACL 审核 ACE 为前提。若还需要记录普通文件访问事件（如 4663），则另外启用 **Audit File System**，并在相关文件或文件夹的 SACL 中设置匹配的审核 ACE。两类事件回答的问题不同：4818 用于比较拟议与现行中央策略，文件访问事件用于记录实际发生的受审核访问。
 
@@ -1238,7 +1238,7 @@ Kerberos FAST（Flexible Authentication Secure Tunneling）使用装甲密钥保
 
 在协议层面，MS-KILE §3.2.5.7 和 §3.3.5.7.4 将复合身份请求描述为使用计算机 TGT 显式 Armoring 的 TGS-REQ。收到复合身份 TGS-REQ 且目标服务账户设置 Compound-Identity-supported 位时，KDC 按协议 SHOULD 将设备组信息与设备声明分别放入 PAC_DEVICE_INFO 和 PAC_DEVICE_CLAIMS_INFO；在该复合身份处理过程中，KDC 在用户验证信息的 ExtraSids 中加入 COMPOUNDED_AUTHENTICATION SID。客户端通过目标服务所在领域的 TGT 获知协议能力。当 EnableCBACandArmor 为 TRUE 时，客户端在 TGS-REQ 的 PA-PAC-OPTIONS 中设置 Claims 位；若该领域支持 FAST，客户端按规范 SHOULD 使用 FAST；若领域 TGT 所携带的 PA-SUPPORTED-ENCTYPES 还设置了 Compound Identity 位，客户端按规范 SHOULD 使用计算机 TGT 显式装甲 TGS-REQ。
 
-**补充原理：设备授权数据的来源。** KDC 从计算机 TGT 的 KERB_VALIDATION_INFO 提取账户标识和账户域组信息，并计算资源域的域本地组成员关系，形成 PAC_DEVICE_INFO。计算机 TGT 中的 PAC_CLIENT_CLAIMS_INFO 则提供 PAC_DEVICE_CLAIMS_INFO 的声明数据。用户和计算机的授权信息在服务票据 PAC 中分别保存。该 SID 标识复合身份验证状态。设备账户自身的 SID 由设备授权信息表示，资源访问权限则由资源服务器的访问检查确定。
+**补充原理：设备授权数据的来源。** KDC 从计算机 TGT 的 KERB_VALIDATION_INFO 提取账户标识和账户域组信息，并计算资源域的域本地组成员关系，形成 PAC_DEVICE_INFO。计算机 TGT 中的 PAC_CLIENT_CLAIMS_INFO 则提供 PAC_DEVICE_CLAIMS_INFO 的声明数据。用户和计算机的授权信息在服务票据 PAC 中分别保存。COMPOUNDED_AUTHENTICATION SID 标识复合身份验证状态。设备账户自身的 SID 由设备授权信息表示，资源访问权限则由资源服务器的访问检查确定。
 
 服务端处理有效 PAC 时，还需要区分用户声明、设备组和设备声明的接收条件：用户声明对应用户验证信息中的 CLAIMS_VALID SID；设备组对应 COMPOUNDED_AUTHENTICATION SID；设备声明还要求设备信息中的 CLAIMS_VALID SID。MS-KILE §3.4.5.3 对满足条件的用户声明和设备 SID 填充使用 SHOULD；设备声明则要求同时满足用户验证信息中的 COMPOUNDED_AUTHENTICATION SID 和设备信息中的 CLAIMS_VALID SID。用户声明、设备 SID 与设备声明分别对应安全上下文中的不同字段，而不是合并为普通用户组 SID。参见 [MS-KILE §3.4.5.3](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/4ad7ed1f-0bfa-4b5f-bda3-fedbc549a6c0)。参见 [MS-KILE：Compound Identity](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/ee7826f5-d985-4a6b-a167-0df0525daea0) 及 [TGS Exchange](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/2c42487d-2572-4090-999d-0a2d73d8c946)。
 
@@ -1285,7 +1285,7 @@ Kerberos FAST（Flexible Authentication Secure Tunneling）使用装甲密钥保
 
 #### 在文件服务器上使用动态访问控制
 
-虽然我们已经探讨了如何通过中央访问策略应用访问控制列表，但也可以直接开始使用声明以及动态访问控制带来的新 ACL 功能，而不必经过中央访问策略流程。
+文件服务器可以直接在本地 DACL 和 SACL 中使用条件 ACE，引用组成员关系、声明及资源属性。此类配置独立于中央访问策略的部署和应用流程。
 
 ##### 使用组成员关系构建复合条件
 
@@ -1354,7 +1354,7 @@ DAC 不仅能为文件访问配置条件授权，也可以为审核设置条件�
 要使条件审核生成事件，需要完成三项配置：
 
 1. 在文件或文件夹 SACL 中添加审核 ACE，指定需要审核的操作、成功/失败以及 DAC 条件。
-2. 在文件服务器上启用与目标相符的高级审核子类别：文件访问的条件 SACL 对应 **Audit File System**；要额外评估中央访问策略建议权限与当前权限的差异，则独立启用 **Audit Central Access Policy Staging**。
+2. 在文件服务器上启用与目标相符的高级审核子类别：文件访问的条件 SACL 对应 **Audit File System**；要额外评估中央访问策略拟议权限与现行权限的差异，则独立启用 **Audit Central Access Policy Staging**。
 3. 确保文件服务器安全日志有足够容量，并将事件转发到集中日志系统，便于关联主体、资源路径、访问类型和策略条件。
 
 对于**普通文件访问审核**，SACL 决定审核的主体、操作和条件，高级审核策略决定相应事件类别是否启用；只配置一端不能获得预期的文件访问审核事件。对于**中央访问策略暂存审核**，则由系统比较拟议与当前 CAP 的授权结果，在启用对应审核子类别并发生差异时记录 4818；不能误把普通文件 SACL 当作所有暂存差异事件的必要条件。暂存规则只用于部署前验证，并不实际拒绝请求。
