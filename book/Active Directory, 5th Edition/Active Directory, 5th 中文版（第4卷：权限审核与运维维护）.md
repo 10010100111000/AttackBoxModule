@@ -1048,7 +1048,7 @@ AD DS 允许通过配置命名上下文中的 `CN=Directory Service,CN=Windows N
 
 传统 Windows 文件访问控制主要依赖用户和组的 SID。假设财务部门的一份文件只能由“财务部员工”中的“经理”读取，传统做法通常需要创建一个“财务经理”组，再把符合条件的用户加入该组。若组织还要区分地区、雇佣类型、数据级别和设备归属，权限组合会越来越多，组成员关系也需要持续维护。
 
-动态访问控制（DAC）为文件服务器增加了基于声明和资源属性的授权方式。它并不是取代 NTFS DACL，而是在原有访问检查基础上增加一套可集中管理的条件规则。授权条件可以同时引用：
+动态访问控制（DAC）为文件服务器增加了基于声明和资源属性的授权方式。它在 NTFS DACL 的访问检查基础上增加可集中管理的条件规则。授权条件可以同时引用：
 
 - **用户声明（User Claims）**：描述用户的属性，例如部门、员工类型、工作地点或安全级别。
 - **设备声明（Device Claims）**：描述发起访问的计算机，例如设备是否属于受管理的公司设备。
@@ -1088,7 +1088,7 @@ Windows 文件服务器通过“Microsoft network server: Attempt S4U2Self to ob
 | 组策略部署 | 哪些文件服务器可以使用这些中央访问策略？ | GPMC / GPO |
 | 文件夹应用 | 哪个文件夹树实际应用哪项中央访问策略？ | 文件服务器的高级安全设置 |
 
-需要注意，创建中央访问策略并不意味着它会自动作用于文件服务器上的所有文件。策略需要先发布到文件服务器，再明确应用到目标文件夹；对于依赖特定资源属性值的规则，还应在文件或文件夹上设置相应属性；属性缺失时的结果取决于条件表达式。
+中央访问策略的生效范围由文件服务器上的策略应用设置确定。策略需要先发布到文件服务器，再明确应用到目标文件夹；对于依赖特定资源属性值的规则，还应在文件或文件夹上设置相应属性；属性缺失时的结果取决于条件表达式。
 
 DAC 的部署横跨 AD、Kerberos、组策略和文件服务器。本文重点解释 AD 侧的声明与策略对象，以及它们如何与文件服务器授权衔接；文件服务器的完整分类和存储治理方案不在本节展开。
 
@@ -1261,7 +1261,9 @@ DAC 的用户声明和设备声明通过 Kerberos 身份验证链路到达文件
 
 Kerberos FAST（Flexible Authentication Secure Tunneling）为 Kerberos 预身份验证及相关协议交换提供受保护的通道。复合身份验证则使服务端能够在用户身份之外获得设备身份相关的授权信息。二者可以在同一认证流程中协作，但 Armoring 本身不会授予文件访问权限，也不能单凭请求使用 FAST 就认定服务票据包含设备声明。设备身份的 SID、设备组成员关系和设备声明也属于不同的授权数据。
 
-在协议层面，MS-KILE §3.2.5.7 和 §3.3.5.7.4 将复合身份请求描述为使用计算机 TGT 显式 Armoring 的 TGS-REQ。收到复合身份 TGS-REQ 且目标服务账户设置 Compound-Identity-supported 位时，KDC 按协议 SHOULD 将设备组信息与设备声明分别放入 PAC_DEVICE_INFO 和 PAC_DEVICE_CLAIMS_INFO；在该复合身份处理过程中，KDC 在用户验证信息的 ExtraSids 中加入 COMPOUNDED_AUTHENTICATION SID。客户端是否发送此类请求，还取决于 EnableCBACandArmor 和目标服务所在领域 TGT 的 PA-SUPPORTED-ENCTYPES 中的 Compound Identity 位。该 SID 表示复合身份验证状态，而不是设备账户自身的 SID，也不代表资源访问已经获得授权。 服务端处理有效 PAC 时，还需要区分用户声明、设备组和设备声明的接收条件：用户声明对应用户验证信息中的 CLAIMS_VALID SID；设备组对应 COMPOUNDED_AUTHENTICATION SID；设备声明还要求设备信息中的 CLAIMS_VALID SID。MS-KILE §3.4.5.3 对满足条件的用户声明和设备 SID 填充使用 SHOULD；设备声明则要求同时满足用户验证信息中的 COMPOUNDED_AUTHENTICATION SID 和设备信息中的 CLAIMS_VALID SID。用户声明、设备 SID 与设备声明分别对应安全上下文中的不同字段，而不是合并为普通用户组 SID。参见 [MS-KILE §3.4.5.3](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/4ad7ed1f-0bfa-4b5f-bda3-fedbc549a6c0)。参见 [MS-KILE：Compound Identity](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/ee7826f5-d985-4a6b-a167-0df0525daea0) 及 [TGS Exchange](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/2c42487d-2572-4090-999d-0a2d73d8c946)。
+在协议层面，MS-KILE §3.2.5.7 和 §3.3.5.7.4 将复合身份请求描述为使用计算机 TGT 显式 Armoring 的 TGS-REQ。收到复合身份 TGS-REQ 且目标服务账户设置 Compound-Identity-supported 位时，KDC 按协议 SHOULD 将设备组信息与设备声明分别放入 PAC_DEVICE_INFO 和 PAC_DEVICE_CLAIMS_INFO；在该复合身份处理过程中，KDC 在用户验证信息的 ExtraSids 中加入 COMPOUNDED_AUTHENTICATION SID。客户端是否发送此类请求，还取决于 EnableCBACandArmor 和目标服务所在领域 TGT 的 PA-SUPPORTED-ENCTYPES 中的 Compound Identity 位。该 SID 标识复合身份验证状态。设备账户自身的 SID 由设备授权信息表示，资源访问权限则由资源服务器的访问检查确定。
+
+服务端处理有效 PAC 时，还需要区分用户声明、设备组和设备声明的接收条件：用户声明对应用户验证信息中的 CLAIMS_VALID SID；设备组对应 COMPOUNDED_AUTHENTICATION SID；设备声明还要求设备信息中的 CLAIMS_VALID SID。MS-KILE §3.4.5.3 对满足条件的用户声明和设备 SID 填充使用 SHOULD；设备声明则要求同时满足用户验证信息中的 COMPOUNDED_AUTHENTICATION SID 和设备信息中的 CLAIMS_VALID SID。用户声明、设备 SID 与设备声明分别对应安全上下文中的不同字段，而不是合并为普通用户组 SID。参见 [MS-KILE §3.4.5.3](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/4ad7ed1f-0bfa-4b5f-bda3-fedbc549a6c0)。参见 [MS-KILE：Compound Identity](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/ee7826f5-d985-4a6b-a167-0df0525daea0) 及 [TGS Exchange](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/2c42487d-2572-4090-999d-0a2d73d8c946)。
 
 参考：[RFC 6113：A Generalized Framework for Kerberos Pre-Authentication](https://www.rfc-editor.org/rfc/rfc6113)。
 
@@ -1283,7 +1285,7 @@ Kerberos FAST（Flexible Authentication Secure Tunneling）为 Kerberos 预身�
 - 资源服务器策略：决定服务端计算机账户是否支持复合身份验证。
 - KDC 策略：决定域控制器是否支持相关协议，以及是否主动请求复合身份验证。
 
-不要把“客户端发送复合身份请求”“资源服务器声明支持”和“KDC 请求复合身份”当成同一个开关。KDC 请求复合身份并不是每次复合身份验证的必要前提；关键是客户端实际发送复合身份 TGS-REQ，且目标服务账户声明支持复合身份。
+复合身份验证的协议处理以客户端实际发送复合身份 TGS-REQ、目标服务账户声明支持复合身份为条件。KDC 主动请求复合身份是独立的策略行为，并非每次复合身份验证的必要前提。
 
 **部署顺序与检查重点**
 
@@ -1296,7 +1298,7 @@ Kerberos FAST（Flexible Authentication Secure Tunneling）为 Kerberos 预身�
 5. 按设计决定是否启用 KDC 的 Request compound authentication。
 6. 使用实际文件访问请求检查 Kerberos 服务票据、PAC 和资源访问结果，确认用户声明与设备身份确实参与了访问判断。
 
-不要仅凭 GPO 显示“已启用”就认定 DAC 已经正常工作。真正的判断依据是目标服务获得的 Kerberos 身份信息，以及文件服务器在访问检查中是否按预期使用用户声明、设备身份和资源属性。
+部署验收以目标服务实际获得的 Kerberos 授权信息和文件服务器的访问检查结果为依据。GPO 的启用状态用于核对配置，实际访问测试用于验证用户声明、设备身份和资源属性是否参与授权。
 
 参考：[Microsoft Learn：Dynamic Access Control Overview](https://learn.microsoft.com/en-us/windows-server/identity/solution-guides/dynamic-access-control-overview)、[Kerberos Policy CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-kerberos)、[ADMX_Kerberos Policy CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-kerberos)、[Microsoft：Compound authentication and AD DS claims](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/ad-fs-compound-authentication-and-ad-ds-claims)。
 
@@ -1356,7 +1358,7 @@ DAC 的条件表达式可以组合多个用户或设备组，而不必为每一�
 - **资源属性**：由文件分类或管理员写入文件/文件夹。
 - **组成员关系**：由 AD 安全组及其嵌套成员关系提供。
 
-不要把三种数据源混为一谈。条件表达式只是引用这些数据进行判断；它不会自动填充员工类型、识别供应商，也不会自动给文件分类。
+条件表达式引用这三类既有数据进行判断。员工类型由身份数据维护流程提供，文件分类由资源管理流程完成。
 
 ##### 使用 DAC 条件配置审核
 
