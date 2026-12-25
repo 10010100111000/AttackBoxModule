@@ -2270,6 +2270,16 @@ Active Directory 使用多主机复制，让多个 DC 能够同时处理大多�
 
 FSMO 角色持有者故障，并不意味着整个域会立即停止工作。许多目录操作仍可由其他 DC 处理；但依赖特定角色的管理操作可能无法完成。因此，管理员需要知道角色当前由谁持有，并在维护或故障时决定是否转移角色。
 
+| 角色 | 持有者不可用时的主要影响 |
+| --- | --- |
+| Schema Master | 无法正常提交架构扩展；现有架构仍可用于目录操作 |
+| Domain Naming Master | 添加或删除域及相关目录分区的操作受到影响 |
+| RID Master | DC 无法补充 RID 池；已有可用 RID 的 DC 仍可创建安全主体 |
+| PDC Emulator | 密码更新的优先复制、密码验证转介、域时间层次及其他 PDC 专属职责受到影响；其他 DC 仍可处理常规身份验证 |
+| Infrastructure Master | 跨域对象引用的维护受到影响；实际影响取决于 GC 部署及回收站启用状态 |
+
+角色所有权通过相应目录对象上的 `fSMORoleOwner` 属性表示，其值引用角色持有者的 NTDS Settings 对象。角色所有权信息通过目录复制传播；能够查询到角色持有者并不意味着该服务器当前在线或能够履行角色职责。
+
 #### 转移与夺取的区别
 
 **转移（Transfer）**适用于原角色持有者仍然可用的情况。管理员可以在计划维护、服务器替换或角色重新布局时，将角色正常交给另一台健康 DC。
@@ -2298,9 +2308,9 @@ PS C:\> Move-ADDirectoryServerOperationMasterRole -Identity "DC02" -OperationMas
 PS C:\> Move-ADDirectoryServerOperationMasterRole -Identity "DC02" -OperationMasterRole SchemaMaster,DomainNamingMaster -Force
 ~~~
 
-\`-Force\` 用于强制夺取角色。执行前应再次确认目标 DC 健康、目录复制正常，并确认原角色持有者确实无法恢复。角色被夺取后，不应让原 DC 以旧状态重新上线；应按故障 DC 的重建流程处理，完成元数据清理并重新部署。
+`-Force` 允许在正常转移失败时夺取角色；该 cmdlet 仍会先尝试正常转移。RID Master 夺取还涉及 RID 分配状态的调整，以降低重复分配 RID 的风险。执行前应再次确认目标 DC 健康、目录复制正常，并确认原角色持有者确实无法恢复。角色被夺取后，不应让原 DC 以旧状态重新上线；应按故障 DC 的重建流程处理，完成元数据清理并重新部署。
 
-角色操作完成后，再次查询 FSMO 角色持有者，并检查复制状态：
+角色操作完成后，再次查询 FSMO 角色持有者，并检查复制状态。还应确认新持有者满足相应角色的初始化条件，并验证实际角色职责，而不仅是检查所有权属性：
 
 ~~~powershell
 PS C:\> netdom query fsmo
