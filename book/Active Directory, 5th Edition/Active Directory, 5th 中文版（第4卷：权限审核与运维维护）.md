@@ -395,7 +395,7 @@ ADUC 和 ADAC 提供了“防止对象被意外删除”（Protect object from a
 
 ![Permission Entry for an object](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663510.webp)
 
-图16-8. 对象的权限项
+图 16-8. 对象的权限项
 
 > **注意**：在你完全清楚自己在权限方面要做什么之前，我们建议你先用一个测试林来试验权限设置。最不希望发生的事情，就是因为对某个内置组或用户犯了一个简单的错误，结果把自己挡在目录树之外。如果你创建两个测试用户和三个测试组，让每个用户分别属于一个独立的组，再把这两个用户都加入第三个组，就搭建起了一个测试系统的基础。
 
@@ -409,29 +409,29 @@ ADUC 和 ADAC 提供了“防止对象被意外删除”（Protect object from a
 ![Permission Entry window showing the large number of targets to which permissions can be applied](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663511.webp)
 
 
-图 16-9. “权限条目”窗口显示了可以应用权限的大量目标对象
+图 16-9. 权限项窗口中的应用范围选项
 
 #### 还原为默认权限
 
-在图 16-7中，您可能已经注意到屏幕底部的“还原默认值( Restore defaults )”按钮。此按钮允许您将当前权限集还原为默认值，这些默认值由对象的 `objectClass` 的架构( Schema )定义。如果对未修改过权限的对象点击“还原默认值”，您可能会注意到列表仍然会发生变化。如果您仔细观察，会发现被移除的是继承权限( Inherited permissions )。这是因为继承权限并未定义为对象默认安全( Default security )的一部分。即使您随后点击“确定”以应用权限，只要未按下“禁用继承( Disable inheritance )”按钮，继承权限仍将适用。能够应用默认权限( Default permissions )是一项有用的功能，尤其对于试图确定默认安装( Default installation )后发生了哪些更改的管理员而言。
+图 16-7 底部的“还原默认值”（Restore defaults）按钮用于恢复对象类在 Schema 中定义的默认权限。即使对象的权限从未被手动修改，执行还原后，列表也可能发生变化，因为类默认安全描述符与父容器继承的 ACE 来自不同的权限来源。保存设置后，只要对象仍启用继承，适用的父级 ACE 就会继续生效。管理员可以利用这一功能分析对象当前权限与类默认权限之间的差异。
 
 #### 查看用户或组的有效权限
 
-有效访问( Effective Access )选项卡(在某些 Windows 版本中也称为有效权限( Effective Permissions ))可从对象的高级安全设置( Advanced Security Settings )界面访问(在 Active Directory 用户和计算机( Active Directory Users and Computers ,ADUC)中查看对象属性、选择“安全”选项卡并单击“高级”按钮即可打开)。通过此界面，你可以选择一个用户或组，并在考虑组成员身份和权限继承的情况下，确定其对对象的有效(或实际)访问权限。图 16-10显示了经过身份验证的用户( Authenticated Users )对 People 组织单位( Organizational Unit ,OU)对象的有效权限。如你所见，经过身份验证的用户拥有“列出内容”、“读取所有属性”和“读取权限”权限。该结果仅描述所选 People OU 对象的有效访问权。后代对象是否获得相应权限，还取决于实际 ACE 的继承标志、对象类限定、继承保护以及目标对象上的其他 ACE；不能据此推断整个林的权限。正如你可能想到的，这是一项重要功能，可大大简化权限问题的故障排除。不过，需要注意一些限制。
+在 ADUC 中打开对象的“高级安全设置”，选择“有效访问”（Effective Access，部分 Windows 版本称为 Effective Permissions）选项卡，即可查看指定用户或组对该对象的有效访问权。工具结合组成员身份及对象权限进行计算。图 16-10 中，Authenticated Users 对 People OU 具有列出内容、读取所有属性和读取权限的访问权。该结果适用于 People OU 本身；后代对象的有效权限由其实际 DACL、继承标志、对象类限定及继承保护状态共同决定。
 
 ![Viewing the effective permissions for Authenticated Users on the People OU object](./image/16.%20Active%20Directory%20Security%20Permissions%20and%20Auditing/httpatomoreillycomsourceoreillyimages1663512.webp)
 
 图 16-10. 查看经过身份验证的用户( Authenticated Users )对 People OU 对象的有效权限
 
-有效权限工具仅提供用户或组实际权限的近似值，并未考虑许多众所周知的安全主体( Well-Known Security Principal )，例如匿名登录( Anonymous Logon )和网络( Network )。另一个需要注意的潜在问题是，运行有效权限工具的用户必须有权读取目标用户或组的组成员身份。默认情况下，经过身份验证的用户组具有此权限。
+有效访问工具提供权限估算，其计算范围不包含某些与登录上下文相关的众所周知安全主体，例如 Anonymous Logon 和 Network。运行工具的账户还需要读取目标主体的组成员身份；默认情况下，Authenticated Users 具有相应读取权限。
 
-#### 使用控制委派向导( Delegation of Control Wizard )
+#### 使用控制委派向导（Delegation of Control Wizard）
 
-为了帮助委派 Active Directory 中对象的权限，Active Directory 用户和计算机( Active Directory Users and Computers )自带一个称为*控制委派向导*的*向导*。它旨在允许管理员将某些类型对象的管理委派给组织中的关键人员或组。通过右键单击树中的几乎任何容器( Container )，然后从弹出菜单中选择该向导即可启动它。默认情况下，该向导对 Builtin 和 LostAndFound 这两个容器不起作用。
+ADUC 提供控制委派向导（Delegation of Control Wizard），用于将指定类型目录对象的管理任务委派给用户或组。在目录树中右键单击支持委派的容器，即可从快捷菜单启动向导。默认情况下，Builtin 和 LostAndFound 容器不支持此操作。
 
-该向导仅适用于需要明确向容器下的一个或多个对象类型应用常规允许权限( Allow Permissions )的情况。如果要指定拒绝权限( Deny Permissions )(它不支持此操作)、删除以前委派的控制、委派对单个对象的控制，或者对树的分支应用特殊权限，则它并不适用。该向导的最大优势在于，能够设置权限并同时将其应用于多个用户和组。我们使用该向导来设置这类权限，但频率远低于使用标准图形用户界面( Graphical User Interface ,GUI )，因为它的功能要有限得多。使用 Active Directory 服务接口( Active Directory Service Interfaces ,ADSI )编写脚本也提供了一种更适应管理员自身需求的解决方案。
+向导适用于在容器范围内为一个或多个对象类型配置常规允许权限，并可一次向多个用户或组委派任务。拒绝权限、撤销既有委派、单个对象的权限调整及复杂的分支授权，应通过高级安全设置或 ADSI 脚本完成。
 
-该向导提供多个屏幕供你导航浏览。第一个是欢迎屏幕，说明该向导的作用。第二个是对象选取器( Object Picker )，用于选择要委派给哪些用户或组。第三个屏幕询问你希望为该容器中的哪项任务委派控制。图 16-11 显示了此窗口。
+向导首先显示欢迎页面，随后通过对象选取器（Object Picker）选择受托用户或组，再选择需要委派的管理任务。图 16-11 展示了任务选择页面。
 
 
 
@@ -477,7 +477,7 @@ ADUC 和 ADAC 提供了“防止对象被意外删除”（Protect object from a
 
 该窗口最初打开时,只有第一个复选框处于选中状态。随着你逐个选中其他复选框,可委派的具体权限列表会变得非常庞大,因为它囊括了所有可能委派的权限。最后,向导的最后一个屏幕会汇总前面的各项选择,用户可以返回、取消,或者完成并授予权限。
 
-然而，就像对象的"安全"属性中列出的权限（参见图 16-6）会发生变化一样，访问权限框中列出的权限也会根据权限所应用到的对象而有所不同。要很好地演示这一点，可以打开任一用户的安全属性，滚动浏览显示的权限列表。接着，在任一容器上打开该向导，选择"创建自定义任务委派"（参见图 16-11 所示的界面），并仅选择用户对象（参见图 16-12）。随后，图 16-13 所示的界面应显示与图 16-6 中界面相同的权限列表。这合乎情理——单个用户可用的权限应当与所有用户可用的权限相同——不过，能亲眼看到这种对应关系，也算是件好事。
+访问权限列表随所选对象类型而变化。以用户对象为例，可先查看单个用户的安全属性，再在容器上启动向导，选择“创建自定义任务委派”（图 16-11），并将对象类型限定为用户（图 16-12）。图 16-13 中的权限列表与图 16-6 中用户对象的权限列表相对应，因为两者均依据用户对象类提供相应的访问权选项。
 
 ### 16.3 使用图形界面检查审计
 
