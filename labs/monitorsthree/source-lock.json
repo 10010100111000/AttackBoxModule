@@ -1,0 +1,198 @@
+{
+  "lab": "monitorsthree",
+  "version": "1.0.0",
+  "upstream_machine": {
+    "platform": "Hack The Box",
+    "name": "MonitorsThree",
+    "os": "Linux",
+    "difficulty": "Medium"
+  },
+  "sources": [
+    {
+      "name": "Primary technical writeup",
+      "url": "https://0xdf.gitlab.io/2025/01/18/htb-monitorsthree.html"
+    },
+    {
+      "name": "Cacti upstream",
+      "url": "https://github.com/Cacti/cacti",
+      "ref": "release/1.2.26",
+      "commit": "73d9a60e24d6d826e6343b94d833b48c28b68643",
+      "cve": "CVE-2024-25641"
+    },
+    {
+      "name": "Cacti advisory",
+      "url": "https://github.com/Cacti/cacti/security/advisories/GHSA-7cmj-g5qc-pj88"
+    },
+    {
+      "name": "Duplicati upstream",
+      "url": "https://github.com/duplicati/duplicati",
+      "ref": "v2.0.8.1-2.0.8.1_beta_2024-05-07",
+      "archive_sha256": "516d83a78123f876a85e012d8adfccb31e77cdaf9bf85d527ce30b5541094675"
+    },
+    {
+      "name": "Public Duplicati 2.0.8.1 nonce-login exploit fragment",
+      "url": "https://github.com/Er2oneousbit/obsidian/blob/main/CTF%20Notes/HTB/Boxes/MonitorsThree/exploits/duplicati_login.py",
+      "note": "Confirms the root redirect sets xsrf-token, the client URL-decodes it for X-XSRF-Token, and login.cgi uses the server-passphrase hash with a nonce."
+    },
+    {
+      "name": "Original MonitorsThree Duplicati export",
+      "url": "https://github.com/Gianlush/Workspace_Ethical_Hacking/blob/9465e4c55a290db44bdc34a66d6fefe08847a59a/hack_the_box/htb_machines/monitors_three/export/monitorsthree.htb%3A6666.zip",
+      "commit": "9465e4c55a290db44bdc34a66d6fefe08847a59a",
+      "git_blob_sha": "13f8a24d2ec29d96b2a21b46a5943519521b5d14",
+      "contents": [
+        "Duplicati-server.sqlite (90,112 bytes)",
+        "CTADPNHLTC.sqlite (2,461,696 bytes)",
+        "3 original dlist volume directories",
+        "3 original dblock volume directories",
+        "3 original dindex volume directories"
+      ]
+    },
+    {
+      "name": "Original Duplicati server database mirror",
+      "url": "https://github.com/Martinez03/HTB/blob/28505880055ab53cdba5841a2205234880405ed9/MonitorsThree/Duplicati-server.sqlite",
+      "blob_sha": "08f01e5ba56608bed32f71bf4cf8a7c619147533"
+    },
+    {
+      "name": "Alternate Duplicati nonce script reference",
+      "url": "https://github.com/Martinez03/HTB/blob/28505880055ab53cdba5841a2205234880405ed9/MonitorsThree/passDupl.js",
+      "note": "Contains a different salt value; it is not used. The imported Duplicati-server.sqlite is the authoritative source for the actual server-passphrase-salt."
+    },
+    {
+      "name": "Original Cacti exploit-generation helper",
+      "url": "https://github.com/Gianlush/Workspace_Ethical_Hacking/blob/9465e4c55a290db44bdc34a66d6fefe08847a59a/hack_the_box/htb_machines/monitors_three/generate_vuln_xml.php",
+      "note": "Public original helper retained as a research reference; not copied into the player image."
+    },
+    {
+      "name": "Original Cacti vulnerability XML",
+      "url": "https://github.com/Gianlush/Workspace_Ethical_Hacking/blob/9465e4c55a290db44bdc34a66d6fefe08847a59a/hack_the_box/htb_machines/monitors_three/vuln.xml.gz",
+      "note": "Public original exploit-related XML artifact retained as a research reference; not copied into the player image."
+    },
+    {
+      "name": "Original SQL injection helper",
+      "url": "https://github.com/Gianlush/Workspace_Ethical_Hacking/blob/9465e4c55a290db44bdc34a66d6fefe08847a59a/hack_the_box/htb_machines/monitors_three/sqli.py"
+    },
+    {
+      "name": "Original reverse shell helper",
+      "url": "https://github.com/Gianlush/Workspace_Ethical_Hacking/blob/9465e4c55a290db44bdc34a66d6fefe08847a59a/hack_the_box/htb_machines/monitors_three/reverse_shell.py"
+    }
+  ],
+  "research_status": {
+    "complete_rebuild_repository_found": false,
+    "original_custom_php_source_found": false,
+    "reconstruction_basis": "Public route names, database identifiers and schema, observed credentials, service topology, and the original Cacti/ Duplicati upstream source.",
+    "note": "No complete public repository containing the custom MonitorsThree PHP application was found. The original forgot_password.php file was recovered and reused, the admin/db.php connection was recovered from a public writeup code block, and remaining portal/admin pages are reconstructed from observed routes and database schema.",
+    "partial_original_php_source_found": true,
+    "original_php_fragment": {
+      "path": "forgot_password.php",
+      "url": "https://github.com/Gianlush/Workspace_Ethical_Hacking/blob/9465e4c55a290db44bdc34a66d6fefe08847a59a/hack_the_box/htb_machines/monitors_three/export/forgot_password.php",
+      "reused_behavior": [
+        "original forgot_password.php request/response flow and raw username interpolation",
+        "success message: Successfully sent password reset request!",
+        "false result: Unable to process request, try again!",
+        "redirect back to forgot_password.php",
+        "original page title and password recovery form"
+      ]
+    },
+    "original_duplicati_export_found": true,
+    "duplicati_export": {
+      "url": "https://github.com/Gianlush/Workspace_Ethical_Hacking/blob/9465e4c55a290db44bdc34a66d6fefe08847a59a/hack_the_box/htb_machines/monitors_three/export/monitorsthree.htb%3A6666.zip",
+      "git_blob_sha": "13f8a24d2ec29d96b2a21b46a5943519521b5d14",
+      "status": "Docker build recipe configured to download the immutable export, verify its Git blob SHA, extract the original SQLite databases, and repackage the exported dlist, dblock, and dindex directory contents as their original .zip volume names. The build has not yet been run."
+    },
+    "original_duplicati_database_found": true,
+    "duplicati_auth_material": "The imported Duplicati-server.sqlite is authoritative: server-passphrase=Wb6e855L3sN9LTaCuwPXuautswTIQbekmMAr7BrK2Ho= and server-passphrase-salt=xTfykWV1dATpFZvPhClEJLJzYA5A4L74hX7FK8XmY0I=. A separate passDupl.js writeup contains a different salt; it is not used because it does not match the imported server database. The login smoke test now follows the original nonce protocol: base64-decode server-passphrase, then submit base64(SHA256(nonce_bytes || decoded_server_passphrase)). It does not re-hash a guessed plaintext password with the returned Salt.",
+    "original_duplicati_database_import_configured": true,
+    "original_local_backup_database_import_configured": true,
+    "original_backup_volume_repack_configured": true,
+    "root_flag_mode_evidence": {
+      "mode": "0644",
+      "owner": "root:root",
+      "evidence": "Public MonitorsThree shell listing shows root.txt as -rw-r--r--; the original root directory remains private, so Marcus cannot read it in place.",
+      "source": "https://github.com/pointedsec/pointedsec.github.io/blob/7e30fefff6fad1b4b2da5a337b5ed4b353a38372/content/writeups/MonitorsThree%20-%20HackTheBox/index.md"
+    }
+  },
+  "runtime": {
+    "base": "Ubuntu 22.04",
+    "public_ports": [
+      22,
+      80
+    ],
+    "loopback_services": [
+      "MariaDB 127.0.0.1:3306",
+      "MonoDoc 127.0.0.1:8084",
+      "Duplicati 127.0.0.1:8200"
+    ],
+    "services": [
+      "Nginx",
+      "PHP-FPM",
+      "MariaDB",
+      "Cacti 1.2.26",
+      "OpenSSH",
+      "Mono XSP4",
+      "Duplicati 2.0.8.1"
+    ],
+    "source_layout": "/source/root, /source/home/marcus, /source/opt, /source/etc/cron.d, /source/var, and /source/tmp are real directories. The target's conventional /root, /home/marcus, /opt, /etc/cron.d, /var, and /tmp paths point into that tree so Duplicati can browse and restore the same filesystem paths as the original host bind mount.",
+    "duplicati": {
+      "program": "/usr/lib/duplicati/Duplicati.Server.exe",
+      "config_database": "/config/Duplicati-server.sqlite (host path /opt/duplicati/config/Duplicati-server.sqlite)",
+      "backup_database": "/config/CTADPNHLTC.sqlite (host path /opt/duplicati/config/CTADPNHLTC.sqlite)",
+      "server_passphrase": "Wb6e855L3sN9LTaCuwPXuautswTIQbekmMAr7BrK2Ho=",
+      "server_passphrase_salt": "xTfykWV1dATpFZvPhClEJLJzYA5A4L74hX7FK8XmY0I=",
+      "backup_destination": "/source/opt/backups/cacti",
+      "root_backup_source": "/source/root/root.txt (or /source/root/)",
+      "root_ssh_restore_target": "/source/root/.ssh/authorized_keys",
+      "cron_restore_target": "/source/etc/cron.d",
+      "compose_volumes": [
+        "/opt/duplicati/config:/config",
+        "/:/source"
+      ],
+      "backup_profile": {
+        "name": "Cacti 1.2.26 Backup",
+        "source": "/source/var/www/html/cacti/",
+        "target_url": "file:///source/opt/backups/cacti/",
+        "destination": "/source/opt/backups/cacti",
+        "db_path": "/config/CTADPNHLTC.sqlite",
+        "created_via": "Configured Docker build-stage import of original Duplicati-server.sqlite and CTADPNHLTC.sqlite from the public MonitorsThree export; dlist, dblock, and dindex directory contents are repacked into their original .zip volume names.",
+        "original_volume_sets": [
+          "3 dlist",
+          "3 dblock",
+          "3 dindex"
+        ],
+        "schedule": "Original Duplicati daily schedule retained; it may create additional volume sets after service startup."
+      },
+      "note": "The original Duplicati 2.0.8.1 server database is used directly. The container's /config symlink points to /opt/duplicati/config to preserve the original compose bind-mount path. The server binds to loopback and the runtime allowed-hostnames override is '*' for local/SSH-forwarded UI access.",
+      "original_volume_sets": {
+        "dlist": "3 original directory contents repacked as .dlist.zip",
+        "dblock": "3 original directory contents, including the hash-named block files and manifest, repacked as .dblock.zip",
+        "dindex": "3 original directory contents, including their list/manifest and nested vol entries, repacked as .dindex.zip",
+        "note": "All nine archives are checked with unzip -t during the Docker build. The original scheduled backup may append additional volume sets at runtime."
+      },
+      "root_flag_restore_target": "/source/tmp/root.txt (host-visible as /tmp/root.txt; Marcus can read the restored 0644 file)",
+      "root_backup_target_example": "file:///source/tmp/root/"
+    },
+    "flags": {
+      "web": "monitorsthree_db.changelog.internal_reference",
+      "user": "/home/marcus/user.txt (root:marcus, 0640)",
+      "root": "/root/root.txt (root:root, 0644; /root remains 0700)"
+    }
+  },
+  "validation": {
+    "static_checks": {
+      "shell_syntax": "passed: latest entrypoint, healthcheck, Duplicati wrapper, bootstrap, smoke script, and Dockerfile shell fragments checked with sh -n",
+      "php_syntax": "passed: recovered forgot_password.php, admin/db.php, login.php, and Duplicati auth smoke PHP linted",
+      "md5_admin_password": "verified against portal admin hash",
+      "cacti_admin_password": "bcrypt verification passed",
+      "cacti_marcus_password": "bcrypt verification passed",
+      "smoke_script_syntax": "passed: latest portal, Boolean SQLi, Cacti login, Duplicati, Flag mode, restore path, and SSH key assertions checked with sh -n",
+      "duplicati_auth_smoke_php": "passed: php -l"
+    },
+    "build": "not-run",
+    "healthcheck": "not-run",
+    "browser_review": "not-run",
+    "player_path": "not-run",
+    "note": "Static shell and PHP syntax checks passed. The image build, Cacti authenticated package-import execution, Duplicati nonce authentication, backup creation/restore, and root SSH key restoration remain unverified because Docker/Podman is unavailable in this execution environment.",
+    "duplicati_auth_smoke": "implemented using original stored-hash nonce formula and cookie-jar persistence; runtime-not-run",
+    "cacti_admin_smoke": "implemented in smoke.sh: login with original Cacti admin credentials and verify authenticated package-import page; runtime-not-run",
+    "cacti_rce": "not runtime-verified"
+  }
+}
