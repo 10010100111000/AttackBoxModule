@@ -1240,6 +1240,8 @@ Kerberos FAST（Flexible Authentication Secure Tunneling）使用装甲密钥保
 
 **补充原理：设备授权数据的来源。** KDC 从计算机 TGT 的 KERB_VALIDATION_INFO 提取账户标识和账户域组信息，并计算资源域的域本地组成员关系，形成 PAC_DEVICE_INFO。计算机 TGT 中的 PAC_CLIENT_CLAIMS_INFO 则提供 PAC_DEVICE_CLAIMS_INFO 的声明数据。用户和计算机的授权信息在服务票据 PAC 中分别保存。COMPOUNDED_AUTHENTICATION SID 标识复合身份验证状态。设备账户自身的 SID 由设备授权信息表示，资源访问权限则由资源服务器的访问检查确定。
 
+服务端处理授权数据时，还需要区分 PAC 缓冲区与访问令牌中的字段。按照 MS-KILE 的 Processing Authorization Data 规定，用户声明的接收涉及 PAC_CLIENT_CLAIMS_INFO 和 CLAIMS_VALID SID；设备 SID 集合的构造涉及 PAC_DEVICE_INFO 和 COMPOUNDED_AUTHENTICATION SID。设备账户 SID 由 AccountDomainId 与 UserId（设备账户 RID）组合得到，设备组 SID 与用户组 SID 分别进入相应的安全上下文。条件表达式中的用户属性和设备属性因此具有不同的来源。参见 [MS-KILE：Processing Authorization Data](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/4ad7ed1f-0bfa-4b5f-bda3-fedbc549a6c0) 和 [MS-PAC §2.12](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/31405771-207a-4855-aba8-b785beaa9d6c)。
+
 服务端处理有效 PAC 时，还需要区分用户声明、设备组和设备声明的接收条件：用户声明对应用户验证信息中的 CLAIMS_VALID SID；设备组对应 COMPOUNDED_AUTHENTICATION SID；设备声明还要求设备信息中的 CLAIMS_VALID SID。MS-KILE §3.4.5.3 对满足条件的用户声明和设备 SID 填充使用 SHOULD；设备声明则要求同时满足用户验证信息中的 COMPOUNDED_AUTHENTICATION SID 和设备信息中的 CLAIMS_VALID SID。用户声明、设备 SID 与设备声明分别对应安全上下文中的不同字段，而不是合并为普通用户组 SID。参见 [MS-KILE §3.4.5.3](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/4ad7ed1f-0bfa-4b5f-bda3-fedbc549a6c0)。参见 [MS-KILE：Compound Identity](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/ee7826f5-d985-4a6b-a167-0df0525daea0) 及 [TGS Exchange](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/2c42487d-2572-4090-999d-0a2d73d8c946)。
 
 参考：[RFC 6113：A Generalized Framework for Kerberos Pre-Authentication](https://www.rfc-editor.org/rfc/rfc6113)。
@@ -1285,7 +1287,7 @@ Kerberos FAST（Flexible Authentication Secure Tunneling）使用装甲密钥保
 
 #### 在文件服务器上使用动态访问控制
 
-文件服务器可以直接在本地 DACL 和 SACL 中使用条件 ACE，引用组成员关系、声明及资源属性。此类配置独立于中央访问策略的部署和应用流程。
+文件服务器可以直接在本地 DACL 和 SACL 中使用条件 ACE，引用组成员关系、声明及资源属性。 在二进制安全描述符中，条件 ACE 属于回调 ACE，其 ApplicationData 以字节序列 61 72 74 78（十六进制）标识条件表达式格式；后续数据编码表达式。SDDL 是该结构的文本表示方式。参见 [MS-DTYP §2.4.4.17](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/10dc22eb-788d-4343-b556-0b6969fe58ca)。此类配置独立于中央访问策略的部署和应用流程。
 
 ##### 使用组成员关系构建复合条件
 
