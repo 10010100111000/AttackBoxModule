@@ -6926,7 +6926,7 @@ Kerberos 的跨 Realm 服务定位不等同于普通 DNS 解析，也不同于 L
 
 #### 补充原理：S4U2Self 与 S4U2Proxy 的跨 Realm 消息顺序
 
-跨 Realm S4U2Self 的前提是 Service 1 已经向自己的 KDC 完成身份验证并持有 TGT，而且已经识别用户账户所属 Realm。Service 1 首先向自己的 TGS 请求一张面向用户 Realm TGS 的跨 Realm TGT；这个请求只证明 Service 1 的身份，不携带 S4U2Self 数据。取得该 TGT 后，Service 1 才向用户 Realm TGS 发送 S4U2Self TGS-REQ。对于多 Realm Referral 链，MS-SFU 要求服务在沿途每个 TGS 的 S4U2Self 请求中使用 `PA-FOR-USER`（类型 129）声明被代表的用户；证书式 `PA-S4U-X509-USER` 是另一种 S4U2Self 身份声明形式，不应直接替换本图所示的跨 Realm Referral padata。如果返回的服务票据还要作为后续 S4U2Proxy 的证据票据，服务必须请求可转发票据。用户 Realm TGS 构造包含用户授权信息的 PAC，并返回 Referral TGT；由于该 TGS 不掌握 Service 1 的账户信息，它不能直接签发最终面向 Service 1 的服务票据。Service 1 随后沿 Referral 回到自己的 Realm，再次使用 `PA-FOR-USER` 请求最终面向自身的用户服务票据。若中间还有其他 Realm，则沿 Referral 路径重复相应交换。
+跨 Realm S4U2Self 的前提是 Service 1 已经向自己的 KDC 完成身份验证并持有 TGT，而且已经识别用户账户所属 Realm。Service 1 首先向自己的 TGS 请求一张面向用户 Realm TGS 的跨 Realm TGT；这个请求只证明 Service 1 的身份，不携带 S4U2Self 数据。取得该 TGT 后，Service 1 才向用户 Realm TGS 发送 S4U2Self TGS-REQ。按用户名和 Realm 声明用户时，服务在多 Realm Referral 链的每个 TGS 请求中使用 `PA-FOR-USER`（类型 129）。服务也可以在初始 S4U2Self 请求中单独使用 `PA-S4U-X509-USER`（类型 130）声明证书身份；此时 KDC 必须在响应中返回该 padata，并提供规范化后的用户 `cname`。Service 1 继续追踪 Referral 时，必须使用响应中的规范化 `cname` 更新后续 `PA-FOR-USER.userName`；证书字段不会沿 Referral 链重复发送。多 Realm Referral 的后续请求仍按 MS-SFU §3.1.5.1.1.2 使用 `PA-FOR-USER`。如果返回的服务票据还要作为后续 S4U2Proxy 的证据票据，服务必须请求可转发票据。用户 Realm TGS 构造包含用户授权信息的 PAC，并返回 Referral TGT；由于该 TGS 不掌握 Service 1 的账户信息，它不能直接签发最终面向 Service 1 的服务票据。Service 1 随后沿 Referral 回到自己的 Realm，再次使用 `PA-FOR-USER` 请求最终面向自身的用户服务票据。若中间还有其他 Realm，则沿 Referral 路径重复相应交换。
 
 跨 Realm S4U2Proxy 则需要同时区分服务身份凭据与用户证据票据。初始请求由 Service 1 使用自己的 TGT 发起，`additional-tickets` 携带用户面向 Service 1 的证据票据，并设置 `CNAME-IN-ADDL-TKT`。如果 Service 2 位于其他 Realm，Service 1 收到 Referral 后，应继续向每个 Referral KDC 发送面向用户的 TGS-REQ：请求所用的 TGT 是 **Service 1 自己的 Referral TGT**，而 `additional-tickets` 携带的是 **用户的 Referral TGT**；请求中的 `sname` 与 Realm 始终指向 Service 2。两张 Referral TGT 不能合并理解为一张，也不能把用户 Referral TGT 当作 Service 1 的服务身份凭据。
 
@@ -7313,12 +7313,16 @@ RBCD 的资源端授权不要求前端账户必须设置 `TRUSTED_TO_AUTH_FOR_DE
 
 ###### 证据票据的 FORWARDABLE 条件
 
-S4U2Proxy 请求必须附带一张代表用户、面向前端服务自身的证据票据。当前 Windows KDC 要求这张证据票据带有 `FORWARDABLE` 标志；当前 [MS-SFU 26.0 §3.2.5.2.3](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/dd1b47f9-580c-4c4e-8f34-4485b9728331) 明确规定，如果附加票据没有设置该标志，KDC 必须返回 `KRB-ERR-BADOPTION` 与 `STATUS_ACCOUNT_RESTRICTION`。该要求也适用于资源型委派分支，不能把早期版本曾允许的非可转发 RBCD 证据票据当作当前通用行为。
+S4U2Proxy 请求在 `additional-tickets` 中附带代表用户、面向前端服务自身的证据票据。票据可转发性需要区分客户端发送规则与 KDC 的委派策略检查。MS-SFU §3.1.5.2.1 的客户端规则允许服务继续发送两类证据票据：带有 `FORWARDABLE` 标志的用户服务票据，或由 S4U2Self 生成、且用户 PAC 中未设置 `USER_NOT_DELEGATED` 的非转发票据；使用后一种票据时，客户端 SHOULD 选择支持相应行为的 Windows Server 2012 或更高版本 DC。该客户端规则只决定客户端是否继续发起请求，不保证 KDC 会签发后端服务票据。
 
-- **第一跳使用 Kerberos**：客户端向前端服务提交的 Kerberos 服务票据必须可转发；用户账户的禁止委派设置仍会影响 KDC 是否签发可转发票据。
+在 KDC 端，传统 KCD 与 RBCD 分别按各自分支检查证据票据。传统 KCD 分支在请求未设置 `PA-PAC-OPTIONS` 的 RBCD 位时，若 `additional-tickets` 中的服务票据没有 `FORWARDABLE` 标志，KDC 必须返回 `KRB-ERR-BADOPTION` 和 `STATUS_NO_MATCH`。如果传统 KCD 策略未满足并进入 RBCD 的 `ServicesAllowedToReceiveForwardedTicketsFrom` 分支，非转发证据票据会被 KDC 以 `KRB-ERR-BADOPTION` 和 `STATUS_ACCOUNT_RESTRICTION` 拒绝。两种错误状态对应不同的 KDC 检查分支，不能合并为一个通用返回值。
+
+- **第一跳使用 Kerberos**：客户端向前端服务提交的 Kerberos 服务票据通常需要可转发；用户账户的禁止委派设置仍会影响 KDC 是否签发可转发票据。
 - **第一跳使用 NTLM 等其他协议**：前端通过 S4U2Self 向 KDC 获取用户证据票据。MS-SFU §3.2.5.1.2 规定，`TrustedToAuthenticationForDelegation=TRUE` 时 KDC 必须设置 `FORWARDABLE`；若该值为 FALSE 且传统 KCD 的 `ServicesAllowedToSendForwardedTicketsTo`（`msDS-AllowedToDelegateTo`）列表非空，KDC 不得设置该标志。RBCD-only 配置的传统 KCD 列表可能为空，因此不能仅凭 RBCD ACL 或 UAC 位推断最终票据标志；应检查实际 S4U2Self 返回的票据。
 
-这也说明两个检查必须分开：RBCD 的资源端安全描述符决定前端服务是否获准代表用户访问后端；S4U2Proxy 仍要求提交满足当前 KDC 规则的可转发证据票据。当前 MS-SFU 的证据票据要求见 [§3.2.5.2.3：Using ServicesAllowedToReceiveForwardedTicketsFrom](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/dd1b47f9-580c-4c4e-8f34-4485b9728331)，S4U2Self 的标志规则见 [§3.2.5.1.2：KDC Replies with Service Ticket](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/ad98268b-f75b-42c3-b09b-959282770642)。
+Windows 的 `NonForwardableDelegation` 强制检查还会影响上述协议分支。CVE-2020-16996 的强制阶段将 RBCD 的非转发票据保护与传统约束委派逻辑统一；在启用强制检查的域控制器上，非转发服务票据不能用于协议委派。MS-SFU 的客户端兼容规则不覆盖 KDC 的强制策略。Windows Server 2012 及更高版本的域控制器在 2021 年 3 月 9 日强制阶段更新后默认启用该检查，除非 `HKLM\System\CurrentControlSet\Services\Kdc\NonForwardableDelegation` 显式设为 `1`。该值设为 `0` 时启用强制检查。所有参与委派的域控制器必须保持更新和配置一致。参见 [Microsoft KB4577252：CVE-2020-16996 的 RBCD / Protected Users 保护部署](https://support.microsoft.com/en-us/servicing/os/windows-server/2020/12/kb4577252-managing-deployment-of-rbcd-protected-user-changes-for-cve-2020-16996)。
+
+因此，RBCD 的资源端安全描述符决定前端服务是否获准代表用户访问后端，但不会覆盖用户禁止委派状态或域控制器的非转发票据强制检查。当前 KDC 的分支行为见 [§3.2.5.2.1：Using ServicesAllowedToSendForwardedTicketsTo](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/6d76bf10-3c48-4e14-9992-df1bd456455e) 与 [§3.2.5.2.3：Using ServicesAllowedToReceiveForwardedTicketsFrom](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/dd1b47f9-580c-4c4e-8f34-4485b9728331)；客户端的证据票据选择规则见 [§3.1.5.2.1：Sends S4U2proxy KRB_TGS_REQ](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/ddb2cafd-1f01-4834-b52a-d4a5b34cd960)。
 
 CVE-2020-16996 的 `NonForwardableDelegation` 强制检查进一步落实了这一要求。注册表位置为 `HKLM\System\CurrentControlSet\Services\Kdc`：显式设置为 `0` 启用强制检查，设置为 `1` 则禁用。更新安装本身不会创建该注册表值；Windows Server 2012 及更高版本的域控制器在 2021-03-09 强制阶段更新后默认进入强制模式，除非存在值为 `1` 的显式兼容覆盖。涉及委派的所有域控制器必须保持一致更新和模式，否则会出现间歇性委派失败。参见 [Microsoft KB4577252：CVE-2020-16996 的 RBCD / Protected Users 保护部署](https://support.microsoft.com/en-us/servicing/os/windows-server/2020/12/kb4577252-managing-deployment-of-rbcd-protected-user-changes-for-cve-2020-16996)。
 
