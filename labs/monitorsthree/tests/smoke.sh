@@ -10,6 +10,12 @@ curl -fsSL -H 'Host: cacti.monitorsthree.ttp' http://127.0.0.1/cacti/ | grep -qi
 curl -fsSL http://127.0.0.1:8200/ | grep -qi 'Duplicati' || fail 'Duplicati web UI'
 pass 'main site, Cacti and Duplicati respond'
 
+portal_cookie=$(mktemp)
+trap 'rm -f "$false_cookie" "$true_cookie" "$portal_cookie"' EXIT
+portal_body=$(curl -fsSL -c "$portal_cookie" -b "$portal_cookie" -H 'Host: monitorsthree.ttp' --data-urlencode 'username=admin' --data-urlencode 'password=greencacti2001' http://127.0.0.1/login.php)
+printf '%s' "$portal_body" | grep -q 'Operations Console' || fail 'recovered portal admin credentials'
+pass 'portal login with recovered admin credentials'
+
 false_cookie=$(mktemp)
 true_cookie=$(mktemp)
 trap 'rm -f "$false_cookie" "$true_cookie"' EXIT
