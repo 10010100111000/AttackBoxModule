@@ -1312,6 +1312,14 @@ WS-Federation 是 Microsoft 在其应用程序和软件开发工具包（Softwar
 
 如果你与使用 Windows Identity Foundation（WIF）或 .NET Framework 4.5 中相关类库的开发人员合作，会发现他们构建的 .NET 应用程序通常会使用 WS-Fed 与身份提供方交互。
 
+#### 补充原理：OAuth 2.0 与 OpenID Connect
+
+原书主要介绍 SAML 2.0 和 WS-Federation，这是 AD FS 早期联合身份验证部署中的两类核心协议。后续 AD FS 版本还增加了现代应用程序常用的协议支持：Windows Server 2012 R2 中的 AD FS 引入了 OAuth 2.0 支持；Windows Server 2016 的 AD FS 增加了 OpenID Connect 登录支持，后续版本继续扩展相关能力。
+
+OAuth 2.0 是授权框架，主要解决客户端如何在获得授权后访问资源服务器；它本身并不定义用户身份验证结果的标准化 ID Token。OpenID Connect 在 OAuth 2.0 之上增加身份层，通过 ID Token 向客户端传递经过签名的身份声明。访问令牌（Access Token）用于访问 API，ID Token 用于向客户端表达认证结果，二者的受众、用途和验证方式不同，不能混为一谈。AD FS 2016 及后续版本支持 OpenID Connect；实际可用的授权流程、客户端类型和协议扩展应按目标 AD FS 版本核对。参见 [Microsoft：AD FS OAuth 2.0 与 OpenID Connect 概念](https://learn.microsoft.com/windows-server/identity/ad-fs/development/ad-fs-openid-connect-oauth-concepts)、[AD FS OAuth/OIDC 流程与应用场景](https://learn.microsoft.com/en-gb/windows-server/identity/ad-fs/overview/ad-fs-openid-connect-oauth-flows-scenarios)。
+
+> **当前部署注意**：AD FS 仍适用于本地身份联合、既有应用兼容和特定混合身份场景；但对于新的云优先身份项目，Microsoft 当前明确建议评估迁移到 Microsoft Entra ID，而不是单纯升级或新建 AD FS。参见 [Microsoft：AD FS Overview](https://learn.microsoft.com/windows-server/identity/active-directory-federation-services)。
+
 
 ### 21.2. 了解活动目录联合身份验证服务( Active Directory Federation Services ,ADFS)组件
 
@@ -1337,7 +1345,7 @@ SAML 工件（Artifact）是用于引用相应协议消息的短标识，而不�
 
 #### 联合服务器代理( Federation Server Proxy )
 
-在本书所讨论的版本中，联合服务器代理（Federation Server Proxy）用于在外部网络与内部联合服务之间提供发布和隔离层。较新的 Windows Server 版本使用 Web Application Proxy 等组件承担相应的外部发布职责。部署外部访问时，应根据实际 AD FS 版本选择受支持的代理拓扑。
+在本书所讨论的 AD FS 2.0 / Windows Server 2012 版本中，联合服务器代理（Federation Server Proxy）用于在外部网络与内部联合服务之间提供发布和隔离层。从 Windows Server 2012 R2 开始，这一代理角色由远程访问（Remote Access）服务器角色中的 Web Application Proxy（WAP）取代。WAP 不仅承担 AD FS 外部预身份验证代理功能，也提供通用反向代理能力，可发布内部 Web 应用并选择 AD FS 预身份验证或直通身份验证。当前部署应使用与目标 Windows Server 版本相匹配的 WAP 文档，而不是继续安装旧版 AD FS Federation Server Proxy 角色。参见 [Microsoft：Web Application Proxy](https://learn.microsoft.com/en-us/windows-server/remote/remote-access/web-application-proxy/web-app-proxy-windows-server) 和 [AD FS 代理部署说明](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/deployment/deploying-federation-server-proxies-w2k12r2)。
 
 联合服务器代理开箱即用即可支持的主要场景,是能够为内部用户和外部用户采用不同的身份验证机制。在内部,当用户在企业网络上连接到联合服务器以获取令牌时,可以依靠 Windows 集成身份验证( Windows Integrated Authentication )(Kerberos 和 NTLM),让用户无需任何额外提示即可通过 ADFS 的身份验证。而在外部,用户可能正在使用家用电脑,或在咖啡店之类的地方连接。此时,你很可能希望显示一个友好的 HTML 表单来进行身份验证。
 
