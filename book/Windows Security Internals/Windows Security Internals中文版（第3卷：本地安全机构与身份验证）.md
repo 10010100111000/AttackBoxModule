@@ -4530,6 +4530,19 @@ SCM 启动的服务通常通过令牌中的 Service 组取得 `SeImpersonatePriv
 最后，服务身份只是授权决策的一部分。服务仍受 `SeServiceLogonRight`、`SeDenyServiceLogonRight`、服务对象 DACL、服务配置权限、进程令牌中的组和特权，以及服务自身对客户端的模拟行为影响。即使某个服务进程具有 `SeImpersonatePrivilege`，也不意味着攻击者仅凭该特权就能直接获得 SYSTEM；还必须存在可被利用的客户端模拟路径、可访问的服务接口及满足系统模拟检查的条件。
 
 参考：[Windows 服务账户与虚拟账户](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-service-accounts)、[服务 SID 类型](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_sid_info)、[组托管服务账户概述](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts)。
+##### 线程模拟与服务停止：令牌引用的完整生命周期
+
+服务线程模拟客户端时，进程主令牌与线程模拟令牌同时存在。线程访问检查优先使用线程令牌；没有线程令牌时才使用进程主令牌。模拟只改变当前线程的有效身份，不会把客户端令牌替换为整个服务进程的主令牌，也不会自动创建一个新的登录会话。
+
+典型请求处理顺序是：服务通过认证或 IPC/RPC 路径取得客户端令牌；调用 `ImpersonateNamedPipeClient`、`RpcImpersonateClient` 或 `ImpersonateSecurityContext` 将其附加到当前线程；在线程模拟期间执行请求所需的本机访问；最后调用 `RevertToSelf` 或 `RevertSecurityContext` 恢复线程身份；再关闭应用自己持有的 Token 句柄。在线程池中，恢复身份必须发生在工作线程返回池之前，否则下一项任务可能继承前一请求的安全上下文。若恢复失败，线程不得继续处理其他请求。
+
+`CloseHandle` 只释放调用者持有的句柄引用，不会代替 `RevertToSelf` 清除线程令牌。若应用调用 `DuplicateTokenEx` 创建副本，或把令牌用于子进程的主令牌，这些对象各自持有独立引用；关闭最初的句柄不会撤销副本、线程模拟或子进程令牌。它们的 `AuthenticationId` 仍然指向原登录会话 LUID。
+
+服务生命周期也必须分层理解。共享宿主中的某个服务报告 `SERVICE_STOPPED`，并不意味着承载它的 `svchost.exe` 已退出；只要同一宿主还有其他服务，进程主令牌和服务登录会话就继续存在。即使宿主进程退出，只要其他进程、线程或令牌句柄仍引用某个登录会话，该会话也会继续存在。只有当引用该 LUID 的令牌对象全部释放后，LSA 才能结束登录会话并记录相应注销事件。
+
+![服务线程模拟令牌与 LSA 登录会话的生命周期](./image/diagrams/service-thread-impersonation-lifecycle.svg)
+
+*补充示意图：线程模拟、句柄关闭、服务停止、宿主退出和登录会话删除是不同事件，必须按各自对象的引用关系判断。*
 
 对于这些内置服务身份，调用者无需提供普通用户密码，但这不意味着任何进程只要知道账户名称或 SID 就能取得相应令牌。服务控制管理器通过受保护的服务配置和系统登录路径启动服务；直接通过 LSA 请求这些特殊身份则涉及受信任的 LSA 调用路径及相应权限检查。`SeTcbPrivilege`（Act as part of the operating system）是高度敏感的系统特权，可用于建立受信任的 LSA 登录进程及执行特定受信任登录操作；它不是普通的“服务登录权限”，也不是进程创建 API 的通用要求。`LsaLogonUser` 并非所有调用都要求该特权：Microsoft 文档列出的特定情况包括使用子身份验证包、以特定方式使用 `KERB_S4U_LOGON`，以及传入非空 `LocalGroups` 参数。是否能请求某个内置服务身份，还必须结合调用所使用的 LSA 句柄、认证包及系统对该身份的专门处理判断，不能把 `SeTcbPrivilege` 简化为“防止服务账户在服务之外使用”的唯一安全边界。
 
@@ -5924,6 +5937,17 @@ NTLM 认证完成后，客户端和服务器各自保留一份本地 SSPI 安全
 **令牌引用决定 LSA 登录会话的存续。** NTLM 网络认证成功时，服务器侧建立 Network 登录会话，访问令牌的 `AuthenticationId` 指向该会话的 LUID。删除 SSPI 上下文会释放协议上下文资源；关闭凭据句柄会释放凭据集合引用；关闭访问令牌句柄则释放相应的 Token 对象引用。这些操作分别作用于不同对象。只要仍有进程主令牌、线程模拟令牌或复制令牌引用该登录会话，LSA 就继续保留该会话；当令牌引用计数归零时，登录会话才会删除。第 12 章“登录会话的引用生命周期”介绍了这套 LSA 引用计数规则。
 
 在代码清单 13-5 中，`Use-NtObject` 只在读取 `$token.User` 时暂时持有 `Get-LsaAccessToken` 返回的令牌对象，并在代码块结束时释放该句柄。这个示例用于检查已认证用户身份，并未把客户端令牌长期保留为服务线程的模拟令牌。若服务需要实际模拟客户端，应在请求处理期间显式管理令牌句柄和线程模拟状态，在请求结束时先撤销模拟，再释放自己持有的令牌句柄。
+#### 认证失败与应用拒绝：两个清理分支
+
+如果 `AcceptSecurityContext` 在令牌交换中返回终止错误，或者应用决定放弃尚未完成的交换，服务器应删除已经创建的部分 `CtxtHandle`；只有当所有使用该凭据句柄的上下文都已结束，才释放对应 `CredHandle`。此时没有向应用交付可用的客户端 Access Token。域账户的 NTLM 凭据验证可能在凭据权威计算机留下 4776；目标计算机是否记录 4625，则取决于失败是否进入本机登录审计路径及相应审核策略。
+
+另一种情况是 NTLM 认证已经成功，但应用随后拒绝请求。例如，本书服务器示例在认证完成后还会比较 `ClientTargetName` 与应用配置的预期 SPN。若目标名称不匹配，或应用自己的授权规则拒绝请求，协议认证已经完成，服务器可能已经建立 Network 登录会话并取得客户端 Token。此时应先撤销线程模拟（`RevertSecurityContext` 或 `RevertToSelf`），再关闭应用持有的 Token 句柄，随后删除 `CtxtHandle`；当不再有上下文引用时释放 `CredHandle`。不能把这种业务层拒绝描述成 NTLM 认证失败。
+
+若线程模拟令牌、复制令牌或子进程主令牌仍引用该登录会话，关闭一个 Token 句柄并不会结束对应 LUID。登录会话仍按第 12 章介绍的引用生命周期保留，直到所有令牌引用释放。
+
+![NTLM 身份验证失败与访问令牌清理](./image/diagrams/ntlm-authentication-failure-cleanup.svg)
+
+*补充示意图：认证失败时清理未完成上下文；认证成功后应用拒绝请求时，还必须单独撤销模拟并释放客户端令牌。*
 
 
 
@@ -6160,6 +6184,19 @@ Kerberos 服务认证完成后，服务器得到的是一个与远端客户端�
 
 - **服务进程主令牌**：由 SCM 在 Service 登录阶段为服务账户建立，代表服务进程本身。它通常在服务整个进程生命周期内保持不变；共享宿主中的服务还共用宿主进程主令牌。
 - **客户端访问令牌**：由服务器 LSA 根据 AP-REQ 中验证通过的票据、认证器、PAC 和本地策略建立，代表远端用户。代码清单 14-4 显示该登录会话的类型为 `Network`。服务可以通过 `QuerySecurityContextToken` 取得独立的 Token 句柄；如果要让当前工作线程以客户端身份访问本机资源，应调用 `ImpersonateSecurityContext` 或相应模拟 API，并在请求结束时调用 `RevertSecurityContext`。单纯取得 Token 句柄并不会自动把它设置为线程令牌。参见 [Microsoft：QuerySecurityContextToken](https://learn.microsoft.com/en-us/windows/win32/api/sspi/nf-sspi-querysecuritycontexttoken) 和 [ImpersonateSecurityContext](https://learn.microsoft.com/en-us/windows/win32/api/sspi/nf-sspi-impersonatesecuritycontext)。
+#### Kerberos 认证失败与安全上下文清理
+
+Kerberos 的失败位置决定目标端是否已经建立 Windows 登录会话。若错误发生在客户端 AS / TGS 阶段，例如预身份验证失败、目标 SPN 无法定位、账户限制或 KDC 拒绝签发服务票据，则客户端不会向目标服务发送可用的 AP-REQ。此时目标服务不会因这次请求建立该用户的 Network 登录会话或访问令牌。客户端应结束本次失败的 SSPI 上下文；但原有登录会话中的 TGT 或其他已缓存票据属于客户端自己的 LUID，不会因为本次 `CtxtHandle` 删除而自动清空。
+
+若客户端已经取得服务票据并发送 AP-REQ，失败可能发生在目标服务解密票据、验证认证器、重放检查或适用的 PAC Validation 阶段。`AcceptSecurityContext` 返回终止错误时，服务不应向应用交付可用的客户端 Token；若本地已经取得临时 Token 句柄，应独立关闭；随后删除部分 `CtxtHandle`，并在相关上下文全部结束后释放 `CredHandle`。若失败发生在 LSA 登录会话建立之后，身份验证路径还必须释放失败路径持有的令牌引用，使失败会话不会因遗留引用而长期存续。
+
+认证成功后，应用仍可能因资源 DACL、业务角色或应用策略拒绝请求。这是授权拒绝，不是 Kerberos 认证失败。若工作线程正在模拟客户端，应先调用 `RevertSecurityContext` 或相应恢复 API，再关闭应用持有的 Token 句柄，删除 `CtxtHandle`，并在不再需要时释放 `CredHandle`。其他线程、复制令牌或子进程仍引用同一 LUID 时，Network 登录会话继续存在；上下文删除不会清空客户端原有的 Kerberos 票据缓存。
+
+审计也应按阶段解释：DC 的 4768 / 4771 / 4772 对应 AS 请求及其失败；4769 / 4773 对应 TGS 服务票据请求及其失败；目标端 4624 / 4625 记录本机登录会话创建结果；PAC Validation 的 Security-Kerberos 与 Netlogon 专用事件记录另一条验证路径。任何一个事件都不能单独证明资源访问授权成功。
+
+![Kerberos 认证失败与 SSPI 上下文、票据缓存和访问令牌的生命周期](./image/diagrams/kerberos-authentication-failure-cleanup.svg)
+
+*补充示意图：KDC 票据失败、目标端 AP-REQ 验证失败和认证成功后的应用授权拒绝，分别对应不同的令牌与清理结果。*
 
 普通 AP-REQ 建立的客户端网络登录会话，不等于服务已经取得用户的 TGT。应区分以下几条路径：
 
@@ -6870,6 +6907,19 @@ Kerberos 的跨 Realm 服务定位不等同于普通 DNS 解析，也不同于 L
 快捷信任可能减少引用次数。林信任的路径还受对方林名称后缀及域信息的约束。成功发现对端 DC、存在可用的 TDO 与成功完成跨 Realm 的票据交换是不同条件。判断失败原因时，应区别服务名称定位、信任路径、密钥及票据验证、安全边界策略和资源 ACL，不应把所有跨域失败都归因于 DNS。
 
 参考：[RFC 4120，第 1.2 节和第 3.3.3.2 节](https://www.rfc-editor.org/rfc/rfc4120.html)、[RFC 6806，第 8、9 节](https://www.rfc-editor.org/rfc/rfc6806.html)、[MS-KILE：Cross-Domain Trust and Referrals](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/bac4dc69-352d-416c-a9f4-730b81ababb3)。
+#### 补充原理：S4U2Self 与 S4U2Proxy 的跨 Realm 消息顺序
+
+跨 Realm S4U2Self 的前提是 Service 1 已经向自己的 KDC 完成身份验证并持有 TGT，而且已经识别用户账户所属 Realm。Service 1 首先向自己的 TGS 请求一张面向用户 Realm TGS 的跨 Realm TGT；这个请求只证明 Service 1 的身份，不携带 S4U2Self 数据。取得该 TGT 后，Service 1 才向用户 Realm TGS 发送 S4U2Self TGS-REQ，并在 `PA-FOR-USER` 或 `PA-S4U-X509-USER` 中声明被代表的用户。用户 Realm TGS 构造包含用户授权信息的 PAC，并返回 Referral TGT；由于该 TGS 不掌握 Service 1 的账户信息，它不能直接签发最终面向 Service 1 的服务票据。Service 1 随后沿 Referral 回到自己的 Realm，再次携带 S4U2Self 信息，请求最终面向自身的用户服务票据。若中间还有其他 Realm，则按相同方式继续追踪 Referral。
+
+跨 Realm S4U2Proxy 则需要同时区分服务身份凭据与用户证据票据。初始请求由 Service 1 使用自己的 TGT 发起，`additional-tickets` 携带用户面向 Service 1 的证据票据，并设置 `CNAME-IN-ADDL-TKT`。如果 Service 2 位于其他 Realm，Service 1 收到 Referral 后，应继续向每个 Referral KDC 发送面向用户的 TGS-REQ：请求所用的 TGT 是 **Service 1 自己的 Referral TGT**，而 `additional-tickets` 携带的是 **用户的 Referral TGT**；请求中的 `sname` 与 Realm 始终指向 Service 2。两张 Referral TGT 不能合并理解为一张，也不能把用户 Referral TGT 当作 Service 1 的服务身份凭据。
+
+到达 Service 2 所在 Realm 后，目标 KDC 才依据适用的 KCD / RBCD 策略、证据票据的可转发性、用户禁止委派状态及 PAC 规则决定是否签发最终服务票据。目标 KDC 返回的 TGS-REP 先交给 Service 1；Service 1 再使用最终票据与认证器向 Service 2 发送 AP-REQ。若请求相互认证，Service 2 才会返回 AP-REP。Service 2 长期密钥保护最终服务票据；票据内的客户端—服务会话密钥由 Service 1 与 Service 2 持有，用户本人不会因为被代表就取得该会话密钥。
+
+![S4U2Self 与 S4U2Proxy 的跨 Realm Referral 消息顺序](./image/diagrams/s4u-cross-realm-message-sequence.svg)
+
+*补充示意图：分别标出 Service 1 的 Referral TGT、用户 Referral TGT、最终服务票据，以及 TGS-REP 与 AP-REQ 的实际发送方向。*
+
+协议依据：[MS-SFU：S4U2self Multiple Realm Example](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/f35b6902-6f5e-4cd0-be64-c50bbaaf54a5)、[Sending the S4USelf KRB_TGT_REQ](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/36a72c74-7995-4cba-a2d2-6c9471a2a6af)、[Sends S4U2proxy KRB_TGS_REQ](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/ddb2cafd-1f01-4834-b52a-d4a5b34cd960) 和 [Receives Referral](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/b2f8745f-5bd9-4c93-8a2b-ff4b95ed63eb)。
 
 #### 补充原理：PAC 的结构与域间授权边界
 
@@ -8086,6 +8136,19 @@ Schannel 的 `CertificateMappingMethods` 与域控制器的强证书绑定验证
 ![Schannel 客户端证书映射与 S4U2Self](./image/diagrams/schannel-client-cert-s4u-mapping.svg)
 
 *补充示意图：证书先由应用验证，再映射到账户；S4U2Self 票据提供用户授权数据，Access Token 用于 Windows 本机访问检查。*
+#### Schannel TLS 安全上下文的关闭与失败清理
+
+Schannel 的 `CredHandle`、`CtxtHandle` 与 TLS 传输连接是三个不同层次。TCP 连接关闭只结束字节传输；它不会自动通知 TLS 对端，也不会替应用删除 SSPI 上下文。正常关闭时，应用先调用 `ApplyControlToken` 并提交 `SCHANNEL_SHUTDOWN`，然后调用客户端的 `InitializeSecurityContext` 或服务器的 `AcceptSecurityContext`，使用空缓冲区让 Schannel 生成关闭输出。应用应发送最终输出；当 `DecryptMessage` 收到对端的 `close_notify` 并返回 `SEC_I_CONTEXT_EXPIRED` 时，也应按 Schannel 的关闭流程处理。完成 TLS 关闭后，应用调用 `DeleteSecurityContext` 释放该连接上下文；当不再有其他上下文使用凭据句柄时，再调用 `FreeCredentialsHandle`。
+
+若握手返回致命错误、收到致命 TLS Alert，或应用在手动证书验证后决定拒绝对端，则停止继续推进该上下文并进入失败清理：关闭传输资源、删除已经创建的 `CtxtHandle`，并在不再有上下文引用时释放 `CredHandle`。`SEC_I_CONTINUE_NEEDED` 表示握手仍需继续，不是失败状态。
+
+TLS 握手成功本身不会创建 Windows 登录会话。只有在客户端证书映射等后续身份路径成功后，服务器应用才可能取得映射账户的 Token。若应用已经调用 `ImpersonateSecurityContext`，应先调用 `RevertSecurityContext`，再关闭自己持有的 Token 句柄。删除 TLS `CtxtHandle` 不会自动关闭 Token 句柄、撤销其他令牌副本或结束其关联 LUID。
+
+![Schannel TLS 安全上下文的创建、失败清理与正常关闭](./image/diagrams/schannel-context-lifecycle.svg)
+
+*补充示意图：close_notify、TCP 关闭、SSPI 上下文删除、凭据句柄释放和 Windows 登录会话结束是不同动作。*
+
+协议依据：[Microsoft：Shutting Down an Schannel Connection](https://learn.microsoft.com/en-us/windows/desktop/SecAuthN/shutting-down-an-schannel-connection) 与 [ApplyControlToken](https://learn.microsoft.com/en-us/windows/win32/api/sspi/nf-sspi-applycontroltoken)。
 
 #### CredSSP
 
@@ -8138,6 +8201,22 @@ CredSSP 虽然最初是为远程桌面连接设计的，但也可用于其他需
 CredSSP 的凭据委派默认关闭。管理员必须通过组策略明确指定允许接收凭据的服务器，相关设置位于“计算机配置 → 管理模板 → 系统 → 凭据委派”，并通过目标服务器的 SPN 限定委派范围。策略可以分别控制默认凭据、提示输入的新凭据和凭据管理器中保存的凭据。即使启用了这些策略，CredSSP 仍然是完整凭据委派，而不是 Kerberos 约束委派；只有在目标服务器可信且经过管理时，才应允许它接收用户凭据。若任务只需要远程管理而不需要将可重用凭据交给目标主机，应优先评估 Remote Credential Guard 或 Restricted Admin 等模式；它们的能力和兼容性并不相同，不能视为 CredSSP 的简单别名。
 
 相关资料：[MS-CSSP：Introduction](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/e59164fc-93c5-4c01-b43f-47fcaa7de4c7)、[MS-CSSP：Relationship to Other Protocols](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/78e0d50f-5a99-45e8-9f8b-d8a2bd67d4eb)、[MS-CSSP：Processing Events and Sequencing Rules](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/385a7489-d46b-464c-b224-f7340e308a5c)、[MS-CSSP：TSRequest](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/6aac4dea-08ef-47a6-8747-22ea7f6d8685)、[MS-CSSP：Security Considerations for Implementors](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/57c0f867-a053-4c11-b47f-dff91c647405)、[MS-CSSP：Appendix A Product Behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/0b458a93-de59-44af-82f1-ebedb585f5c6)、[MS-AUTHSOD：Remote Desktop and Web Services](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-authsod/32f5a0b9-21d9-4b9c-b7d1-e80d72db47a7)、[Microsoft：CredSSP Group Policy Settings](https://learn.microsoft.com/en-us/windows/win32/secauthn/credssp-group-policy-settings)、[Microsoft：Credential Security Support Provider](https://learn.microsoft.com/en-us/windows/win32/secauthn/credential-security-support-provider)、[Microsoft：4622 安全包加载事件](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4622)。接下来，我们讨论其他尚未涉及的身份验证机制。
+
+#### CredSSP 凭据委派与登录会话的失败清理
+
+CredSSP 的清理边界由协议阶段决定。TLS 握手或 SPNEGO 交换失败、以及 `pubKeyAuth` 公钥绑定验证失败时，客户端尚未发送 `authInfo`，因此本次交换中的 `TSCredentials` 尚未委派给目标服务器。双方应终止本次交换，分别删除已经创建的 TLS / SPNEGO `CtxtHandle`，并在相关上下文结束后释放各自的 `CredHandle`。不能因为 TLS 通道已经建立，就把它解释为用户身份验证成功。
+
+如果 `pubKeyAuth` 已验证，客户端已经发送 `authInfo`，那么目标服务器就是凭据材料的预期接收方。即使目标服务器随后在 LSA 登录阶段因密码错误、账户限制或登录权利不足而失败，也不能再说凭据尚未委派：凭据材料已经到达目标服务器。登录失败路径不应向 RDP 会话管理器交付可用 Token；若身份验证包在失败前创建了临时登录会话或令牌引用，必须按相应登录路径清理。服务器还应释放临时凭据缓冲区、删除 TLS 与 SPNEGO 上下文，并在不再需要时释放凭据句柄。
+
+登录成功后，RDP 会话、进程主令牌、线程模拟令牌和 LSA 登录会话分别拥有自己的生命周期。断开 TLS 或 RDP 连接不代表所有这些对象立即消失。若工作线程正在模拟用户，应先恢复线程身份，再关闭应用持有的 Token 句柄；只有当所有令牌引用释放后，登录会话才会结束。
+
+普通 CredSSP、Remote Credential Guard 与 Restricted Admin 的清理对象也不同。普通 CredSSP 把可重用凭据材料交给目标端，目标端后续可建立自己的登录会话；Remote Credential Guard 保留客户端参与 Kerberos 操作的通道，关闭 RDPEAR 通道会阻止新的客户端协助请求，但已签发的服务票据和已建立的资源连接仍有独立寿命；Restricted Admin 使用目标主机的计算机账户身份访问后续网络资源。不能用一个 CredSSP 断开事件概括这三种模式的所有状态清理。
+
+![CredSSP 凭据委派、登录令牌与失败清理生命周期](./image/diagrams/credssp-credential-lifecycle.svg)
+
+*补充示意图：TSCredentials 的交付时点、LSA 登录会话创建、RDP 进程令牌和 SSPI 句柄释放是不同阶段。*
+
+协议依据：[MS-CSSP：Processing Events and Sequencing Rules](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/385a7489-d46b-464c-b224-f7340e308a5c)、[MS-CSSP：TSRequest](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cssp/6aac4dea-08ef-47a6-8747-22ea7f6d8685) 和 [Microsoft：Credential Security Support Provider](https://learn.microsoft.com/en-us/windows/win32/secauthn/credential-security-support-provider)。
 
 ### 远程凭据保护与受限管理模式
 
@@ -8611,6 +8690,26 @@ CVE-2020-1509 的修复之后，代理目标检查仍存在 SPN 解析缺陷。S
 ![Windows 身份验证审计事件的机器位置与协议阶段](./image/diagrams/authentication-audit-event-locations.svg)
 
 *补充示意图：KDC、资源服务器、凭据权威计算机和显式凭据调用方分别记录不同阶段的事件。*
+#### 跨协议失败路径与对象清理对照
+
+以下对照把协议认证、Windows 登录会话、SSPI 上下文和应用授权放在同一层次上。表中的失败结果描述的是相应阶段，不表示所有系统版本和审核策略都会产生完全相同的事件。
+
+| 协议 / 阶段 | 失败时是否已有目标端 Token | 必须清理的对象 | 不应误判的状态 |
+| --- | --- | --- | --- |
+| NTLM：质询响应验证或 SSPI 交换失败 | 通常没有向应用交付可用客户端 Token | 部分 `CtxtHandle`；上下文结束后释放 `CredHandle`；关闭传输资源 | 4776 是凭据权威计算机上的验证记录；目标端 4625 取决于失败是否进入本机登录审计路径 |
+| NTLM：认证成功后应用拒绝请求 | 可能已有 Network 登录会话和客户端 Token | 先 `RevertSecurityContext` / `RevertToSelf`，再 `CloseHandle`；删除 `CtxtHandle`，随后释放不再使用的 `CredHandle` | 这是授权或业务拒绝，不是 NTLM 密码验证失败 |
+| Kerberos：AS / TGS 阶段失败 | 目标服务尚未收到可用 AP-REQ，不会因该请求创建目标端 Network Token | 删除客户端失败的 `CtxtHandle`；释放不再使用的 `CredHandle` | 原有 TGT 与票据缓存属于客户端原 LUID，不会随单次上下文删除而自动清空 |
+| Kerberos：目标端 AP-REQ / PAC Validation 失败 | 不应向应用交付可用客户端 Token | 删除目标端部分 `CtxtHandle`；关闭已取得的临时 Token 句柄；释放不再使用的 `CredHandle` | 4769 成功不等于 AP-REQ 被接受；PAC Validation 也不等于资源 ACL 授权 |
+| Schannel：TLS 握手或证书验证失败 | 仅 TLS 握手不会创建 Windows 用户 Token | 删除 TLS `CtxtHandle`；不再有上下文使用时释放 `CredHandle`；关闭传输资源 | TLS Alert / 368xx 是 TLS 层诊断，不是 Windows 登录会话事件 |
+| Schannel：客户端证书映射成功后应用拒绝 | 可能已经取得映射账户 Token | 先 `RevertSecurityContext`，再 `CloseHandle`；独立删除 TLS `CtxtHandle` | 证书链验证、账户映射、Token 创建和资源授权是连续但不同的步骤 |
+| CredSSP：`authInfo` 之前失败 | 本次凭据尚未委派；不会由该次委派创建用户登录 Token | 分别删除 TLS 与 SPNEGO `CtxtHandle`；释放各自 `CredHandle` | TLS 已建立或 SPNEGO 已开始，不代表 `TSCredentials` 已发送 |
+| CredSSP：`authInfo` 已发送后登录失败 | 凭据材料已到达目标端；LSA 登录失败时不应交付可用 Token | 清理临时凭据缓冲区、TLS / SPNEGO 上下文及任何临时 Token / 会话引用 | 不能把凭据描述为尚未委派；RDP 会话尚未建立也不代表凭据未送达 |
+
+对所有 SSPI 安全包，`SEC_I_CONTINUE_NEEDED` 等继续状态都意味着按协议继续处理，不应提前删除上下文。只有终止错误或应用明确放弃交换时，才进入失败清理。正常结束时也应区分 `DeleteSecurityContext`、`FreeCredentialsHandle`、`CloseHandle`、线程模拟恢复和登录会话最终删除；它们针对不同对象，不能互相替代。
+
+审计事件同样有边界：4624 / 4625 记录本机登录结果；4634 记录登录会话结束；4768 / 4769 记录 KDC 的 AS / TGS 阶段；4776 记录 NTLM 凭据权威验证；Schannel 368xx 记录 TLS / 证书层状态；Kdcsvc 39 / 40 / 41 记录适用的强证书映射问题；RDP 1149 记录 RDP 身份验证阶段。任何单个事件都不能代表从网络认证到资源授权的完整链路。
+
+
 
 下面来看这些事件记录了哪些信息。代码清单 15-23 首先查询安全事件日志中的成功登录事件（事件 ID 4624）。请以管理员身份运行该命令。
 
