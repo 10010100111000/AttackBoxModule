@@ -1,0 +1,11 @@
+{
+  "lab": "armaxis",
+  "version": "1.0.0",
+  "flags": [
+    {
+      "id": "web",
+      "value": "TTP{armaxis_web_mailbox_9c41d7e2}",
+      "location": "/flag.txt"
+    }
+  ]
+}

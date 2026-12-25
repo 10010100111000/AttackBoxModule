@@ -1,0 +1,11 @@
+--- a/lanserv/lanserv_ipmi.c
++++ b/lanserv/lanserv_ipmi.c
+@@ -439,1 +439,3 @@
+-    if (session && session->rmcpplus) {
++    if ((session && session->rmcpplus)
++        || (!session && msg->sid == 0
++            && msg->authtype == IPMI_AUTHTYPE_RMCP_PLUS)) {
+@@ -784,1 +786,2 @@
+-    if (msg->authtype != IPMI_AUTHTYPE_NONE) {
++    if (msg->authtype != IPMI_AUTHTYPE_NONE
++        && msg->authtype != IPMI_AUTHTYPE_RMCP_PLUS) {
