@@ -1681,7 +1681,12 @@ C:\> ldifde -i -f schema-extension.ldf -c "cn=schema,cn=configuration,dc=x" "#sc
 
 在 `mayContain` 中引用属性 OID `1.2.3.4.111.1`，可以避免依赖新属性的 LDAP Display Name 进行名称解析，但不能把这一点解释为新架构已立即在所有 DC 上生效。后续使用该属性创建或修改目录对象之前，仍须确认处理请求的 DC 已收到 Schema NC 更新并完成架构缓存刷新。
 
-**辅助类的定义与应用是两步。** 示例仅创建 `myCorp-ITUser` 辅助类，并把新属性列为该类的可选属性；它尚未把辅助类赋给 `user` 对象。若要让用户对象实际保存该字段，需要在相应结构类的架构定义中关联该辅助类，或者在支持动态辅助类的林功能级别下，按目录服务规则将辅助类加入目标对象的 `objectClass`。辅助类自身不能单独实例化为普通目录对象。参见 [Microsoft Learn：Structural, Abstract, and Auxiliary Classes](https://learn.microsoft.com/en-us/windows/win32/ad/structural-abstract-and-auxiliary-classes) 和 [Updating the Schema Cache](https://learn.microsoft.com/en-us/windows/win32/ad/updating-the-schema-cache)。
+**辅助类的定义与应用是两步。** 示例仅创建 `myCorp-ITUser` 辅助类，并把新属性列为该类的可选属性；它尚未把辅助类赋给 `user` 对象。若要让用户对象实际保存该字段，有两种不同的关联方式：
+
+- **静态关联**：将辅助类加入 `user` 类的 `classSchema!auxiliaryClass`，使该类的现有和新建实例均获得辅助类的可选属性。这是对整个结构类的架构修改，不会把辅助类名称自动写入已有对象的 `objectClass`；对已存在的类新增静态辅助类时，也不能借此引入新的必需属性。
+- **动态关联**：当林功能级别至少为 Windows Server 2003 时，可通过 LDAP Modify 将辅助类加入指定用户对象的 `objectClass`，只影响这个对象。如果辅助类定义了 `mustContain` 必需属性，必须在同一修改操作中提供这些值；解除动态关联前，也要先清除该辅助类的属性值。
+
+辅助类不能单独实例化为普通目录对象。静态关联和动态关联在作用范围、`objectClass` 返回值及必需属性约束上不同，不能视为同一种操作。参见 [MS-ADTS：Auxiliary Classes](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/b24cec6c-170a-4c58-832a-a031cd9a58ea)、[Microsoft Learn：Adding an Auxiliary Class to an Object Instance](https://learn.microsoft.com/en-us/windows/win32/ad/adding-an-auxiliary-class-to-an-object-instance)。
 
 使用 LDIF 实施架构扩展有两个主要优势。首先，LDIF 是人类可读且语法明确的格式，管理员可以审查实际将要执行的操作。如果使用管理员无法查看源代码的程序进行修改，就很难了解其具体变更。其次，LDIF 文件本身也可以作为架构扩展的文档。由于它只是文本文件，架构管理员可以将其归档，以便以后准确查看某个应用程序曾经实施过哪些修改。
 
