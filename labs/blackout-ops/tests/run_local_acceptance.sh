@@ -29,6 +29,7 @@ docker network create "$NETWORK_NAME"
 docker run -d --name "$TARGET_NAME" \
   --network "$NETWORK_NAME" \
   --network-alias blackout-ops-target \
+  --memory 2g --cpus 2 --pids-limit 256 \
   -p "$HOST_PORT:1337" \
   ttp-blackout-ops:local >/dev/null
 
