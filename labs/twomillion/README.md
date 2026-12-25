@@ -43,8 +43,8 @@ Keep the vulnerable application on an isolated lab network; do not expose it to 
 
 ## Verification status
 
-The previous Docker smoke run verified the image build, healthcheck, landing page, API route map, invite generation and verification, registration, login, application role behavior, and VPN profile generation. This Web-stage cleanup removes the unused SSH, User and Root runtime components.
+The Docker Web-stage acceptance passed on Run 51750185804. It verified the image build, healthcheck, landing page, unauthenticated API denial, authenticated API route discovery, invite generation and verification, registration, login, account-specific dashboard and Access rendering, Rules and Change Log routes, administrator role type confusion, stale-session behavior, VPN profile generation, and the complete command-injection-to-Web-Flag path as www-data.
 
-Runtime command-injection execution and retrieval of the Web Flag still require a dedicated external acceptance run. GHCR publication has not yet occurred.
+The Web stage is verified on this branch. GHCR publication has not yet occurred.
 
 The VM edition remains a separate follow-up: restore the SSH/admin credential-reuse path, then reproduce the original CVE-2023-0386 Root stage inside an isolated Guest Kernel.
