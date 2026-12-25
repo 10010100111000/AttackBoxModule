@@ -128,9 +128,10 @@ daniel_password="$(docker exec "$container" cat /etc/pandora/daniel-password)"
 docker exec "$container" snmpwalk -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.25.4.2.1.5 | grep -Fq -- "-u daniel -p $daniel_password"
 docker exec "$container" snmpwalk -v2c -c public -On 127.0.0.1 .1.3.6.1.2.1.25.4.2.1.5 | grep -Fq -- "sleep 30; /bin/bash -c '/usr/bin/host_check -u daniel -p $daniel_password'"
 
-echo '[7/9] Pandora server and Apache mpm-itk are active'
+echo '[7/9] Pandora server and Apache mpm-itk use the no-extra-capability mode'
 docker exec "$container" pgrep -f '[p]andora_server' >/dev/null
 docker exec "$container" apache2ctl -M 2>/dev/null | grep -F mpm_itk
+docker exec "$container" grep -Fx 'EnableCapabilities off' /etc/apache2/conf-available/pandora-itk.conf
 
 echo '[8/9] mpm-itk web execution cannot use the SUID backup helper'
 docker exec "$container" rm -f /root/.backup/pandora-backup.tar.gz
