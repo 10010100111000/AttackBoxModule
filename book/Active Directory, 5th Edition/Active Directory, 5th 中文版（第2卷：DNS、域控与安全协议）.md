@@ -2695,6 +2695,10 @@ MS-PAC 进一步将 SID 分为不同处理类别：
 
 SID Filtering 对不允许通过的 SID 执行筛除；当 PAC 的关键域标识或授权结构违反协议要求时，KDC 会拒绝跨域身份验证。处理结果由信任边界和 SID 类别决定。
 
+**限时成员资格与授权信息有效期**
+
+AD DS 的 PAM 可选功能同时支持限时成员链接与 Shadow Principal 扩展。`msDS-ShadowPrincipal` 表示外部林主体，`msDS-ShadowPrincipalSid` 保存对应的外部 SID。MS-ADTS 的 GetUserLogonInfo 将普通成员资格扩展与影子主体扩展的结果汇总，并处理两者的 MaxValidityTimeHint。该提示表示授权信息的有效性时间边界，不是访问令牌的过期字段，也不直接等同于 Kerberos 票据的 EndTime。KDC 的票据期限处理与资源服务的会话管理仍属于不同层次。跨林授权仍需考虑信任策略与资源访问检查。参见第1卷 PAM 可选功能，以及 [MS-ADTS §3.1.1.13.3](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/2a1025fe-23a7-4320-b79a-001f99c28ed8) 和 [MS-ADSC §2.151](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adsc/5e4a3007-10de-479e-b0a4-3a96271e2640)。
+
 **Claims Transformation（声明转换）**
 
 声明转换与 SID Filtering 有联系，但不是同一种机制。
