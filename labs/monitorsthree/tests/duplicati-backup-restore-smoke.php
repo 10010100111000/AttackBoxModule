@@ -69,7 +69,7 @@ function duplicatiCookie(string $name): string
 function duplicatiJson(string $body, string $context): array
 {
     try {
-        $value = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
+        $value = json_decode(preg_replace('/^\\xEF\\xBB\\xBF/', '', $body), true, 512, JSON_THROW_ON_ERROR);
     } catch (Throwable $error) {
         throw new RuntimeException("Invalid JSON from $context: " . substr($body, 0, 500), 0, $error);
     }

@@ -104,7 +104,7 @@ try {
         $headers
     );
     try {
-        $nonceData = json_decode($nonceResponse, true, 512, JSON_THROW_ON_ERROR);
+        $nonceData = json_decode(preg_replace('/^\\xEF\\xBB\\xBF/', '', $nonceResponse), true, 512, JSON_THROW_ON_ERROR);
     } catch (JsonException $error) {
         throw new RuntimeException('Duplicati nonce endpoint did not return JSON; body prefix: ' . substr($nonceResponse, 0, 200), 0, $error);
     }
@@ -142,7 +142,7 @@ try {
     ];
     $backupResponse = httpRequest('GET', '/api/v1/backups', null, $apiHeaders);
     try {
-        $backups = json_decode($backupResponse, true, 512, JSON_THROW_ON_ERROR);
+        $backups = json_decode(preg_replace('/^\\xEF\\xBB\\xBF/', '', $backupResponse), true, 512, JSON_THROW_ON_ERROR);
     } catch (JsonException $error) {
         throw new RuntimeException('Duplicati backup list did not return JSON; body prefix: ' . substr($backupResponse, 0, 200), 0, $error);
     }
