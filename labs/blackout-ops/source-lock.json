@@ -197,6 +197,13 @@
       "url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51754443233",
       "result": "success"
     },
-    "outbound_http": "no synthetic proxy restriction is configured; the official author writeup demonstrates webhook-based XSS exfiltration. The E2E suite uses same-origin upload for deterministic Flag proof; public Internet webhook delivery is not separately tested."
+    "outbound_http": "no synthetic proxy restriction is configured; the official author writeup demonstrates webhook-based XSS exfiltration. The E2E suite uses same-origin upload for deterministic Flag proof; public Internet webhook delivery is not separately tested.",
+    "published_image": "GHCR publication passed in workflow run #51755458546; immutable version and commit tags resolve to the same manifest digest",
+    "published_image_version": "1.0.0",
+    "published_image_ref": "ghcr.io/10010100111000/attackbox-labs:blackout-ops-v1.0.0",
+    "published_image_commit_tag": "ghcr.io/10010100111000/attackbox-labs:blackout-ops-sha-06ef0b70e30c",
+    "published_image_digest": "sha256:4daf4f9d69d17ee4788463ff05ac598eb2b88e6d520a90c34f68ce6a618443d1",
+    "published_image_commit": "06ef0b70e30cc07a48604c0e89aa60f490e66a52",
+    "published_image_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51755458546"
   }
 }
