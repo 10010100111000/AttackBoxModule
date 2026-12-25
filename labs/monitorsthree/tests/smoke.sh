@@ -14,7 +14,8 @@ portal_cookie=$(mktemp)
 false_cookie=$(mktemp)
 true_cookie=$(mktemp)
 cacti_cookie=$(mktemp)
-trap 'rm -f "$false_cookie" "$true_cookie" "$portal_cookie" "$cacti_cookie"' EXIT
+cacti_probe=/var/www/html/cacti/resource/monitorsthree-resource-smoke.php
+trap 'rm -f "$false_cookie" "$true_cookie" "$portal_cookie" "$cacti_cookie" "$cacti_probe"' EXIT
 portal_body=$(curl -fsSL -c "$portal_cookie" -b "$portal_cookie" -H 'Host: monitorsthree.ttp' --data-urlencode 'username=admin@monitorsthree.ttp' --data-urlencode 'password=greencacti2001' http://127.0.0.1/login.php)
 printf '%s' "$portal_body" | grep -q 'Operations Console' || fail 'recovered portal admin credentials'
 pass 'portal login with recovered admin credentials'
@@ -46,6 +47,12 @@ grep -Fq "if (strpos(\$name, 'scripts/') !== false || strpos(\$name, 'resource/'
 grep -Fq "\$file = fopen(\$filename, 'wb');" /var/www/html/cacti/lib/import.php || fail 'Cacti resource file write primitive'
 su -s /bin/sh www-data -c 'test -w /var/www/html/cacti/resource' || fail 'Cacti resource directory is not writable by www-data'
 pass 'Cacti admin import permission and 1.2.26 resource-write preconditions'
+
+su -s /bin/sh www-data -c "printf '%s\\n' '<?php echo \"MONITORSTHREE_CACTI_RESOURCE_OK\"; ?>' > '$cacti_probe'" || fail 'www-data could not create a PHP resource probe'
+cacti_probe_body=$(curl -fsSL -H 'Host: cacti.monitorsthree.ttp' http://127.0.0.1/cacti/resource/monitorsthree-resource-smoke.php) || fail 'Cacti resource PHP request'
+test "$cacti_probe_body" = 'MONITORSTHREE_CACTI_RESOURCE_OK' || fail 'Cacti resource PHP did not execute'
+rm -f "$cacti_probe"
+pass 'Cacti resource PHP execution over HTTP'
 
 # The original Duplicati configuration is intentionally readable to Marcus,
 # while SQL seed material and immutable flag sources remain root-only.
