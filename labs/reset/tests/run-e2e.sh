@@ -14,6 +14,7 @@ cleanup() {
     docker exec "$TARGET" getent hosts reset-e2e-attacker >&2 || true
     docker exec "$TARGET" stat -c '%U:%G:%a' /home/sadm/.rhosts >&2 || true
     docker exec "$TARGET" cat /home/sadm/.rhosts /etc/hosts.equiv /etc/pam.d/rlogin >&2 || true
+    docker exec --user sadm "$TARGET" env HOME=/home/sadm tmux capture-pane -p -S -1000 -t sadm_session >&2 || true
     docker exec "$TARGET" tail -n 80 /var/log/auth.log /var/log/syslog >&2 || true
   fi
   docker rm -f "$TARGET" >/dev/null 2>&1 || true
