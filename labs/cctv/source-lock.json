@@ -577,7 +577,7 @@
       "Original proc hidepid=invisible is not reproduced because the target runtime does not grant CAP_SYS_ADMIN; process-environment access remains separately permission-checked."
     ],
     "blockers": [],
-    "gate_note": "G3.5 static reproduction-fidelity review: PASS. The ZoneMinder boolean SQLi oracle parses the upstream JSON response shape; the motionEye player test follows the public 0.43.1b4 interval-snapshot reproduction with a 10-second interval, timestamp suffix and scheduled trigger; the upstream config conversion, Motion restart and relayevent hook have been source-checked. The user approved proceeding to runtime validation. First run the build-and-normal-service workflow with g35_passed=false; the full player-chain E2E is reserved for the later staged validation.",
+    "gate_note": "G3.5 static reproduction-fidelity review remains PASS. Build & Health #177 passed. The first full player-chain run #178 rebuilt and started the image successfully, then failed at the first ZoneMinder boolean UNION probe with HTTP 500 and an empty response body. Upstream Events_Tags schema shows four columns and column 3 is AssignedDate TIMESTAMP; the prior UNION used integer 3 in that column. The player payload is corrected to use NOW() for the timestamp column, and failure diagnostics now collect Apache, ZoneMinder and MySQL logs. The next branch push reruns the staged chain; no Flag has yet been runtime-verified.",
     "build_validation": {
       "workflow": "CCTV build and normal-service smoke",
       "run_number": 171,
@@ -594,7 +594,23 @@
         "isolated_container_start": "PASS",
         "container_healthcheck": "PASS"
       },
-      "player_attack_chain_e2e": "NOT_RUN: user approved G3.5 and the staged runtime plan. Begin with build and normal-service validation only; player-chain E2E is deferred until the image passes."
+      "player_attack_chain_e2e": "NOT_RUN: user approved G3.5 and the staged runtime plan. Begin with build and normal-service validation only; player-chain E2E is deferred until the image passes.",
+      "latest_player_chain_attempt": {
+        "workflow": "CCTV build and normal-service smoke",
+        "run_number": 178,
+        "run_id": 51744838058,
+        "commit": "c7b46d451136fbd19f110189057a5b33635fce0e",
+        "result": "FAIL",
+        "checks": {
+          "docker_build": "PASS",
+          "image_size_budget": "PASS",
+          "container_start": "PASS",
+          "healthcheck": "PASS",
+          "normal_service_and_player_step": "FAIL at first ZoneMinder boolean UNION probe",
+          "error": "ZoneMinder boolean oracle returned HTTP 500 with an empty response body."
+        },
+        "first_failure": "The Events_Tags four-column UNION used integer 3 in column 3, which is AssignedDate TIMESTAMP in the upstream schema. The probe now uses NOW() for that column; the exact database exception was not captured in #178, so this is a schema-grounded correction to be verified on rerun."
+      }
     },
     "player_side_checks": {
       "orphan_web_flag_visibility": {
@@ -612,11 +628,11 @@
       },
       "sql_injection_web_flag_extraction": {
         "test": "labs/cctv/tests/zoneminder-sqli-smoke.py",
-        "oracle": "Authenticated boolean SQLi oracle using ZoneMinder's JSON response shape; both branches return HTTP 200, true omits response and false includes response: 0.",
+        "oracle": "Authenticated boolean SQLi oracle using the ZoneMinder JSON response shape. Events_Tags column 3 is AssignedDate TIMESTAMP; UNION probes must use NOW() in that position. Both branches return HTTP 200, true omits response and false includes response: 0.",
         "method": "Binary-search LENGTH(expression), then binary-search ASCII(SUBSTRING(expression, position, 1)) for each character.",
         "expected": "The reconstructed value exactly matches the Web Flag in labs/cctv/flags/releases/1.0.0.json and is printed as WEB_FLAG=...",
-        "implementation_status": "CODED: character-by-character extraction and JSON-body true/false classification are implemented. Static contract passed on commit 74e86cb; runtime SQLi and exact Flag/hash extraction remain pending.",
-        "runtime_status": "NOT_RUN: G3.5-gated player-chain E2E."
+        "implementation_status": "CODED: the first full runtime attempt #178 reached the boolean probe but returned HTTP 500 with an empty body. The Events_Tags schema confirms the third UNION column is TIMESTAMP; the probe now uses NOW() rather than numeric 3, and the static contract enforces the type-correct shape. Runtime extraction remains pending.",
+        "runtime_status": "FAILED at the first boolean UNION probe in run #178: HTTP 500, empty body. Corrected the timestamp column expression to NOW(); rerun pending."
       },
       "live_credential_chain": {
         "test": "labs/cctv/tests/smoke.sh",
@@ -634,8 +650,7 @@
       }
     },
     "pending_runtime_validation": [
-      "Build the current CCTV image and verify image-size budget, startup, healthcheck and normal services.",
-      "Run the corrected ZoneMinder JSON boolean oracle against the built image; verify true/false response shapes, Web Flag extraction and mark bcrypt hash extraction.",
+      "Verify the type-correct ZoneMinder JSON boolean oracle: true returns {result: Ok}; false returns {result: Ok, response: 0}. Then extract and compare the exact Web Flag and recover mark's bcrypt hash.",
       "Run pinned RockYou-10 John cracking and verify the recovered mark password authenticates over SSH.",
       "Verify live TCP/5000 packet capture recovers the sa_mark password and that it retrieves the exact User Flag.",
       "Run the SSH-forwarded motionEye interval-snapshot exploit and compare the exact Root Flag with the Flag Manifest.",
