@@ -1534,13 +1534,15 @@ ADFS 要在服务器场环境中运行,还需要一个服务账户( Service Acco
 
 第二个问题是证书过期。与你建立信任关系的各方必须在本地保留一份令牌签名证书公钥的副本，因此当该证书过期时，他们还需要一种机制来更新该公钥。目前有一种协议，允许依赖方( Relying Party )在令牌签名证书公钥可用时自动获取新公钥，但许多联合身份验证平台（及应用程序）并未实现该协议。因此，当证书过期时，信任关系将失效，对联合应用程序的访问将受到影响。
 
-由于用于令牌签名的证书非常重要，而且日后很难更改，因此我们建议你获取一张商业颁发的令牌签名证书( Token Signing Certificate )，其到期时间尽可能晚。考虑到一两年后轮换证书的成本，预先购买具有三年(或更久)有效期的证书所增加的支出是非常值得的。令牌签名证书上的使用者名称完全不重要。我们通常会在服务证书( Service Certificate )所用的完全限定域名( Fully Qualified Domain Name ,FQDN)后附加“-signing”(例如 *sts-signing.cohovines.com*)。此外，你购买证书的证书颁发机构( Certification Authority ,CA)必须在证书的授权信息访问( Authority Information Access ,AIA)字段中包含证书颁发机构颁发者 OID (有关示例，请参见图 21-13)。这是一项鲜为人知的要求，购买证书前你需要向你的 CA 了解清楚。在本书出版时，我们知道 DigiCert (前文提到过) 和 Entrust 会在其证书中包含这些字段。
+原书建议为令牌签名用途购买有效期较长的商业 CA 证书，这是其出版时期的一种部署建议。对于当前受支持的 AD FS 版本，Microsoft 推荐优先使用 AD FS 自动生成的自签名令牌签名证书，并通过 AutoCertificateRollover 完成证书生成和提升。只有在组织的 PKI 或合规要求明确规定必须使用外部 CA 证书时，才应改用外部签发证书；此时 AD FS 不会替管理员自动完成外部证书的续订与轮换，管理员必须安排私钥部署、证书切换，并确保所有信赖方及时更新受信任的签名公钥。无论采用哪种方案，令牌签名证书的私钥都必须受到严格保护，不能把“有效期越长越好”当作唯一的选型标准。参见 [Microsoft：AD FS 要求与证书建议](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/design/ad-fs-requirements)、[配置令牌签名和令牌解密证书](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/configure-ts-td-certs-ad-fs)。
 
 ![Certificate details](./image/21.%20Active%20Directory%20Federation%20Services/httpatomoreillycomsourceoreillyimages1663594.webp)
 
 图 21-13. 证书详细信息
 
-我们已经提到过令牌加密证书( Token Encryption Certificate )，但到目前为止尚未讨论它。不讨论它的原因很简单——我们不建议你在任何信任关系( Trust Relationship )中启用令牌加密。ADFS 与最终用户或联合方( Federated Party )之间的任何事务(包括令牌)内容，在浏览器中已通过 SSL 受到保护。启用令牌加密后，令牌本身会使用令牌加密证书进行加密。如果你需要对 ADFS 与另一方之间的交互进行故障排除，那么令牌加密会让你几乎无法做到这一点。
+这里讨论的令牌加密，是指在某个信赖方（Relying Party，RP）信任上配置 RP 提供的加密证书：AD FS 使用该证书的公钥加密发给该 RP 的声明令牌，RP 再使用对应私钥解密。它与 AD FS 自身的 Token-Decrypting Certificate（用于解密其他声明提供方发给 AD FS 的入站令牌）不是同一个证书角色。
+
+不能因为浏览器与 AD FS、RP 之间使用 TLS，就认为令牌加密没有价值。TLS 保护各段网络连接，但令牌在浏览器中转、被客户端处理或经过其他中间组件时，并不会因此始终对这些端点保持不可见。令牌加密可以降低中间环节读取令牌声明内容的风险。Microsoft 当前的 AD FS 安全部署建议明确建议使用令牌加密，尤其是在支持 SAML Artifact Resolution 的场景中；是否启用应结合声明敏感程度、RP 是否支持解密、加密证书的私钥保护与轮换流程决定，而不是一律禁用。启用后，必须确保 RP 持有相应私钥，并在证书更换时同步更新信任配置。参见 [Microsoft：AD FS 安全规划与部署最佳实践](https://learn.microsoft.com/en-ca/windows-server/identity/ad-fs/design/best-practices-for-secure-planning-and-deployment-of-ad-fs)、[Add-AdfsRelyingPartyTrust：EncryptionCertificate / EncryptClaims](https://learn.microsoft.com/en-us/powershell/module/adfs/add-adfsrelyingpartytrust)。
 
 #### 联合服务器代理（ Federation Server Proxy ）
 
