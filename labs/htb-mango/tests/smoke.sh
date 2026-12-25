@@ -13,14 +13,13 @@ curl -fsS -H 'Host: staging-order.mango.ttp' "$http_target/vendor/composer/insta
 
 curl -kfsS -H 'Host: mango.ttp' "$https_target/" | grep -q 'Mango'
 curl -kfsS -H 'Host: mango.ttp' "$https_target/analytics.php" | grep -q 'Startup Density'
-curl -kfsS -H 'Host: mango.ttp' "$https_target/analytics.php" | grep -q 'cdn.flexmonster.com/2.7.17/flexmonster.js'
-curl -kfsS -H 'Host: mango.ttp' "$https_target/analytics.php" | grep -q 'cdn.flexmonster.com/2.7.17/theme/default/flexmonster.min.css'
-curl -kfsS -H 'Host: mango.ttp' "$https_target/analytics.php" | grep -q 'cdn.flexmonster.com/codepen.key'
+curl -kfsS -H 'Host: mango.ttp' "$https_target/analytics.php" | grep -q '/assets/analytics.js'
+curl -kfsS -H 'Host: mango.ttp' "$https_target/analytics.php" | grep -q 'startup-pie'
+curl -kfsS -H 'Host: mango.ttp' "$https_target/analytics.php" | grep -q 'chart-year'
+curl -kfsS -H 'Host: m.ttp' "$https_target/analytics.php" | grep -q '/assets/analytics.js'
+curl -kfsS -H 'Host: m.ttp' "$https_target/assets/analytics.js" | grep -q 'renderChart'
 curl -kfsS -H 'Host: mango.ttp' "$https_target/analytics.php" | grep -q '265.6'
 curl -kfsS -H 'Host: mango.ttp' "$https_target/analytics.php" | grep -q '284.8'
-
-# The original Flexmonster CodePen key validates on a codepen.io hostname.
-curl -kfsS -H 'Host: m.ttp.codepen.io' "$https_target/analytics.php" | grep -q 'grid_charts'
 
 curl -kfsS -H 'Host: staging-order.mango.ttp' "$https_target/" | grep -q 'Search Results: 0 results found'
 
