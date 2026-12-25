@@ -11,6 +11,12 @@ package = json.loads((LAB / "package.json").read_text(encoding="utf-8"))
 assert manifest["version"] == "0.1.0"
 assert manifest["format"] == "TTP{16-lowercase-base32}"
 assert manifest["flag"] == flag
+challenge = LAB.parents[1] / "challenges/speednet/SpeedNet.md"
+challenge_text = challenge.read_text(encoding="utf-8")
+assert "category: Web Security" in challenge_text
+assert "lab: speednet" in challenge_text
+assert "  - IDOR" in challenge_text
+assert 'answer: "' + flag + '"' in challenge_text
 assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
 
 expected = {
