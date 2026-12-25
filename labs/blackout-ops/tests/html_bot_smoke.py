@@ -109,10 +109,10 @@ fetch('/upload', {{method:'POST', body:form}}).then(() => {{
 
 svg_boundary = "----BlackoutSvg" + uuid.uuid4().hex
 svg_multipart = (
-    f"--{svg_boundary}\\r\\n"
-    f'Content-Disposition: form-data; name="file"; filename="evidence.png"; filename*=UTF-8\\'\\'{svg_name}\\r\\n'
-    "Content-Type: image/svg+xml\\r\\n\\r\\n"
-).encode() + svg + f"\\r\\n--{svg_boundary}--\\r\\n".encode()
+    f"--{svg_boundary}\r\n"
+    f"Content-Disposition: form-data; name=\"file\"; filename=\"evidence.png\"; filename*=UTF-8''{svg_name}\r\n"
+    "Content-Type: image/svg+xml\r\n\r\n"
+).encode() + svg + f"\r\n--{svg_boundary}--\r\n".encode()
 svg_uploaded = session.post(
     BASE + "/upload",
     data=svg_multipart,
