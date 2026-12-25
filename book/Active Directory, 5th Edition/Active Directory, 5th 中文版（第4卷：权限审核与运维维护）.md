@@ -852,7 +852,7 @@ Active Directory 的交互式登录统计信息功能通过用户对象上的四
 
 ### 16.6. 实际环境中的 Active Directory 委派( Delegation )示例
 
-现在似乎适合将本章所阐述的内容付诸实践。我们将使用一系列在日常管理员工作中可能遇到的任务。我们提出的解决方案可能并非这些问题的唯一解决方案。Active Directory 往往就是如此；同一个问题有多种解决方式。
+下面通过三个目录委派案例说明如何从访问需求确定属性权限、对象范围和继承方式。每个案例先核对权限来源，再选择影响范围最小的更改；最终授权由目标对象的实际 DACL 和适用的目录权限规则决定。
 
 #### 对组隐藏组织单位( Organizational Unit ,OU )中所有用户的特定个人详细信息
 
@@ -865,19 +865,19 @@ Active Directory 的交互式登录统计信息功能通过用户对象上的四
 我们要做的第一件事是，在 Hardware Support Staff 下创建一个名为 Engineers 的子组织单位( Organizational Unit ,OU )，并将所有工程师用户对象移动到该 OU 中。我们也可以尝试在父 OU 中逐个锁定工程师用户对象，但这会引入一层不必要的复杂性，应当避免。现在所有工程师都已隔离在自己的 OU 中，我们需要决定使用前面讨论过的哪种机制来锁定对 `pager` 和 `mobile` 属性的访问。这些选项同样包括：
 
 1. 从个人信息属性集中删除 `pager` 和 `mobile` 属性。
-2. 更改用户对象类( User Object Class )的 `defaultSD`，以移除个人信息属性集。
+2. 更改用户对象类（`user`）的 `defaultSecurityDescriptor`，影响以后创建的用户对象的默认权限。
 3. 从每个工程师对象中剥离个人信息 ACE，并为 `mobile` 和 `pager` 属性添加继承的拒绝 ACE。
 4. 在每个工程师对象上为 `mobile` 和 `pager` 属性添加显式拒绝 ACE。
 
-选项 1 和 2 可以使用，但我们必须回头遍历林( Forest )中的其余部分，并为经过身份验证的用户添加继承 ACE，以授予其对 `pager` 和 `mobile` 属性的 RP 访问权限。为了达到仅对目标 OU 更改权限的最终效果，所有这些额外工作都是必要的。如果你认为还需要为更多 OU 锁定这些属性，或者可能需要为林中的所有用户锁定这些属性，那么这些选项就会变得更容易接受。
+选项 1 修改属性的林级 Schema 定义，会影响其他组织单位和应用程序对个人信息属性集的权限解释；选项 2 修改 `user` 类的创建默认安全描述符，影响新建用户对象，但不会自动修改已有用户的 DACL。这两种操作都超出了只限制 Engineers OU 内两个属性的目标范围，不作为本例的实施方案。
 
-使用选项 3 时，您仅针对工程师对象。当您剥离个人信息访问控制项( Personal Information Access Control Entry ,ACE)时，不仅会影响到对 `mobile` 和 `pager` 属性的访问，还会影响到对个人信息属性集( Personal Information property set )中所有其他属性的访问，该属性集在默认的 Windows Server 2008 林( Windows Server 2008 forest )中包含 46 个属性。
+选项 3 删除的是个人信息属性集的广泛读取 ACE，不只影响 `mobile` 与 `pager`，还会影响该属性集中的其他属性。属性集成员由架构定义决定，不能把某个历史默认林中的属性数量当成所有环境的固定值。
 
-对于所有这三个选项，如果域处于 Windows 2000 之前兼容模式( Pre-Windows 2000 Compatible mode )，用户仍将通过授予 Windows 2000 之前兼容访问组( Pre-Windows 2000 Compatible Access group )的继承 ACE 访问所有属性。为了锁定这两个目标属性，我们还需要在 Engineers OU 上为每个属性添加一个继承的拒绝 ACE。这样做效果很好，大家都会满意，直到后来——可能是一两年后——当您已经完全忘记这个更改时，您决定“我们不再需要处于 Windows 2000 之前兼容模式”，并将经过身份验证的用户组( Authenticated Users group )从 Windows 2000 之前兼容访问组中移除。一旦这样做，选项 1、2 和 3 中移除的权限会突然影响到您，禁止访问个人信息属性集中的所有属性。显然，这可能会非常令人意外！您可能认为这是因为您仍然需要处于 Windows 2000 之前兼容模式，但实际上这只是一个委派问题。
+还需要检查其他允许读取的 ACE，包括对 `Pre-Windows 2000 Compatible Access` 等组授予的广泛权限，以及通过嵌套组成员关系取得的读取权。删除一条个人信息属性集 ACE，并不保证调用者不能通过其他 ACE 读取目标属性。添加拒绝 ACE 时必须核对 Trustee、属性 GUID、显式与继承顺序，确保拒绝范围不会覆盖有正当业务访问需求的人员。改变历史兼容组成员会影响其他目录读取行为，因此不能依赖该组未来的成员状态维持本例的授权边界。
 
-最后一个选项，选项 4，将仅针对工程师用户对象，并且以后不会因其他域更改而产生意外的副作用。在这种情况下，这可能是最佳解决方案，尽管它需要大量的初始工作以及随着新工程师用户的添加而进行的持续维护。最好专门构建一个脚本来执行此工作。
+本例优先采用选项 4：在 Engineers OU 内的用户对象上配置针对 `pager` 和 `mobile` 的对象特定拒绝 ACE，将受托主体限定为不应读取这些字段的用户组。这样不必修改全林属性集或 `user` 类默认安全描述符。应检查实际对象 DACL 中显式拒绝与现有允许 ACE 的顺序和效果。新用户创建、对象移入或移出 OU 时，由受控预配流程应用或清理相应对象级规则，避免授权配置随对象生命周期发生偏差。
 
-您可能想知道，“这不是使用机密位( confidential bit )的好地方吗？”很遗憾，不是，这不是一个好的例子，因为它会影响林中的所有用户；更重要的是，`mobile` 和 `pager` 属性都是类别 1 属性( Category 1 attributes )，因此您无法修改它们使其机密。
+机密属性标志位于属性的 Schema 定义中，影响林内使用该属性的所有对象，不适合只限制 Engineers OU 内两个字段的读取。带有 `FLAG_SCHEMA_BASE_OBJECT` 标志的基础架构属性也不能通过此标志实现机密读取检查。本例的授权边界应由目标用户对象的 DACL 实现，而不是修改内置属性的林级语义。
 
 #### 仅允许特定用户组访问新发布的资源
 
@@ -1631,6 +1631,7 @@ LDIF 的常见 `changetype` 包括 `add`、`modify`、`modrdn` 和 `delete`。�
 ~~~
 dn: cn=myCorp-ITUserBuilding,cn=schema,cn=configuration,dc=X
 changetype: add
+cn: myCorp-ITUserBuilding
 attributeID: 1.2.3.4.111.1
 attributeSyntax: 2.5.5.12
 oMSyntax: 64
@@ -1646,7 +1647,8 @@ schemaUpdateNow: 1
 
 dn: cn=myCorp-ITUser,cn=schema,cn=configuration,dc=X
 changetype: add
-objectclass: classSchema
+objectClass: classSchema
+cn: myCorp-ITUser
 description: Class for MyCorp Employees
 lDAPDisplayName: myCorp-ITUser
 governsID: 1.2.3.4.111.2
@@ -1667,7 +1669,7 @@ schemaUpdateNow: 1
 C:\> ldifde -i -f schema-extension.ldf -c "cn=schema,cn=configuration,dc=x" "#schemaNamingContext"
 ~~~
 
-前面已经提到，创建 `attributeSchema` 和 `classSchema` 对象时，必须提供所有必需属性，而且创建顺序也很重要。由于新类需要引用新属性，因此必须先创建属性。
+创建 `attributeSchema` 和 `classSchema` 对象时，必须满足各自的必需字段及唯一性约束。示例显式给出了 `cn`，与 DN 中的 RDN 一致；省略的 `schemaIDGUID` 可由 DC 按规范生成。由于辅助类的 `mayContain` 引用了新属性，必须先创建属性，再创建辅助类。
 
 此外，在通过 `lDAPDisplayName` 引用新属性之前，还需要刷新架构缓存。否则，系统可能无法根据名称查找到新属性。为此，需要对 RootDSE（空 DN）执行修改操作，并写入 `schemaUpdateNow` 属性。
 
