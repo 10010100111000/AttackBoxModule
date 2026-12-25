@@ -20,7 +20,7 @@
 <text x="472" y="165" text-anchor="middle" font-size="19" font-weight="700">先检查回收站状态</text>
 <text x="472" y="199" text-anchor="middle" font-size="17">Recycle Bin 已启用？</text>
 <text x="472" y="226" text-anchor="middle" font-size="17">对象仍是 Deleted Object？</text>
-<text x="472" y="267" text-anchor="middle" font-size="15" fill="#52667a">两项都满足才走左侧路径</text>
+<text x="472" y="267" text-anchor="middle" font-size="15" fill="#52667a">两项都满足才走上方路径</text>
 <path d="M612 177H650" stroke="#398267" stroke-width="2" marker-end="url(#arr)"/>
 <text x="630" y="164" text-anchor="middle" font-size="15" fill="#398267">是</text>
 <rect x="652" y="126" width="448" height="76" rx="10" fill="#e5f2ec" stroke="#398267" stroke-width="2"/>
@@ -30,8 +30,8 @@
 <text x="630" y="241" text-anchor="middle" font-size="15" fill="#a97730">否</text>
 <rect x="652" y="216" width="448" height="88" rx="10" fill="#fff3dc" stroke="#a97730" stroke-width="2"/>
 <text x="876" y="245" text-anchor="middle" font-size="18" font-weight="700">从包含删除前对象的系统状态备份恢复</text>
-<text x="876" y="271" text-anchor="middle" font-size="16">进入 DSRM → ntdsutil restore object / subtree</text>
-<text x="876" y="292" text-anchor="middle" font-size="15">提高目标对象版本，再让它复制到其他 DC</text>
+<text x="876" y="271" text-anchor="middle" font-size="16">DSRM：还原系统状态，再执行权威还原</text>
+<text x="876" y="292" text-anchor="middle" font-size="15">ntdsutil 提高目标属性版本，再进行复制</text>
 <!-- scenario 2 -->
 <rect x="30" y="338" width="1100" height="132" rx="14" fill="#f7fafc" stroke="#8b9eaf" stroke-width="1.5"/>
 <rect x="48" y="356" width="250" height="96" rx="12" fill="#e8f0f8" stroke="#557ca5" stroke-width="2"/>
