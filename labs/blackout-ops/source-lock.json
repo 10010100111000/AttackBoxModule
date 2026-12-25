@@ -165,10 +165,11 @@
   ],
   "runtime_verification": {
     "static_contract": "pending execution against a checked-out worktree",
-    "parser_behavior": "source-level parser simulation confirms filename*, duplicate filename and malformed quoted parameter produce different Lua/Busboy interpretations",
+    "parser_behavior": "passed source-level simulation of Busboy 0.3.1 parseParams against the upstream Lua filename regex for filename*, duplicate filename and the exact LAC malformed quoted parameter; real HTTP smoke remains pending",
     "player_parser_smoke": "implemented; runtime pending",
     "admin_browser_smoke": "implemented; runtime pending",
     "docker_build": "pending",
-    "clean_startup": "pending"
+    "clean_startup": "pending",
+    "python_syntax": "passed in local container for parser_diff_smoke.py and admin_bot_smoke.py"
   }
 }
