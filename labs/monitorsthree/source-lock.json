@@ -180,7 +180,13 @@
         "note": "All nine archives are checked with unzip -t during the Docker build. The original scheduled backup may append additional volume sets at runtime."
       },
       "root_flag_restore_target": "/source/tmp/root_output/root.txt (host-visible as /tmp/root_output/root.txt; restore directory is owned by Marcus)",
-      "root_backup_target_example": "file:///source/tmp/root/"
+      "root_backup_target_example": "file:///source/tmp/root/",
+      "config_permissions": {
+        "directory": "root:marcus 0750",
+        "databases": "root:marcus 0640",
+        "purpose": "Marcus can read the original Duplicati server and backup databases after the Linux user pivot; www-data cannot read them, preserving the Web-to-User progression in the single-container implementation.",
+        "wal_shm": "The Duplicati wrapper reapplies root:marcus 0640 to SQLite database, WAL and SHM files while the server runs."
+      }
     },
     "flags": {
       "web": "monitorsthree_db.changelog.internal_reference",
@@ -190,19 +196,19 @@
   },
   "validation": {
     "static_checks": {
-      "shell_syntax": "passed: latest entrypoint, healthcheck, Duplicati wrapper, bootstrap, smoke script, and Dockerfile final RUN block checked with sh -n",
+      "shell_syntax": "pending after tightening Duplicati config permissions",
       "php_syntax": "passed: recovered forgot_password.php, admin/db.php, login.php, and Duplicati auth smoke PHP linted",
       "md5_admin_password": "verified against portal admin hash",
       "cacti_admin_password": "bcrypt verification passed",
       "cacti_marcus_password": "bcrypt verification passed",
-      "smoke_script_syntax": "passed: latest portal login, Boolean SQLi, Cacti login/package-import access, Duplicati database, Flag permissions, restore paths, and SSH key assertions checked with sh -n",
+      "smoke_script_syntax": "pending after adding www-data access denial assertions",
       "duplicati_auth_smoke_php": "passed: php -l"
     },
     "build": "not-run",
     "healthcheck": "not-run",
     "browser_review": "not-run",
     "player_path": "not-run",
-    "note": "Static shell and PHP syntax checks passed. Docker/Podman is unavailable in this execution environment, so the image build, Cacti authenticated package-import execution, Duplicati nonce authentication, root backup creation/restore, and root SSH key restoration remain unverified.",
+    "note": "The single-container implementation now restricts Duplicati configuration databases to root and Marcus so a Cacti www-data shell cannot skip the intended Linux user pivot. Runtime permissions and the complete chain still require an image build.",
     "duplicati_auth_smoke": "implemented using original stored-hash nonce formula and Netscape cookie-jar persistence; runtime-not-run",
     "cacti_admin_smoke": "implemented in smoke.sh: authenticate with recovered Cacti admin credentials and verify authenticated package-import page access; runtime-not-run",
     "cacti_rce": "not runtime-verified",
