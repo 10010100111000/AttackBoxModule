@@ -182,7 +182,7 @@
     "parser_behavior": "passed source-level simulation of Busboy 0.3.1 parseParams against the upstream Lua filename regex for filename*, duplicate filename and the exact LAC malformed quoted parameter; real HTTP smoke remains pending",
     "player_parser_smoke": "implemented; runtime pending",
     "admin_browser_smoke": "implemented; runtime pending",
-    "docker_build": "pending",
+    "docker_build": "pending; Dockerfile now checks Puppeteer executable and launches/closes Chromium as blackout-web during build, but the build has not been run",
     "clean_startup": "pending",
     "html_bot_smoke": "implemented; Python syntax checked; LAC HTML and HTB filename* SVG browser runtime and exact-Flag E2E pending",
     "schema_migration": "passed local SQLite simulation for both a fresh database and migration from the earlier scaffold upload table, including index recreation",
