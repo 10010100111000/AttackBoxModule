@@ -1226,7 +1226,7 @@ AD FS 允许管理员自定义登录页面的主题，包括组织标识、说�
 
 #### 检查 Federation Service 和证书
 
-首先查看 AD FS 服务配置及当前使用的证书。以下 PowerShell 命令可以分别显示服务属性、SSL 证书、令牌签名证书和令牌解密证书：
+首先确认故障发生在内部访问、外部代理访问还是两者共有的联合服务路径。检查 DNS 解析、负载均衡、TCP 443 连通性及服务状态，再查看 AD FS 服务配置及当前使用的证书。以下命令在具有相应权限的联合服务器上执行；SSL 绑定查询适用于 Windows Server 2012 R2 及后续版本。以下 PowerShell 命令可以分别显示服务属性、SSL 证书、令牌签名证书和令牌解密证书：
 
 ~~~powershell
 PS C:\> Get-AdfsProperties
@@ -1238,6 +1238,8 @@ PS C:\> Get-AdfsCertificate -CertificateType Token-Signing
 PS C:\> Get-AdfsCertificate -CertificateType Token-Decrypting
 ~~~
 
+检查证书时应分别核对 HTTPS 绑定、令牌签名及解密证书的用途、有效期和私钥可用性。签名证书轮换后，还应核对 RP 是否已取得新公钥；上游令牌加密失败则需核对上游使用的 AD FS 加密公钥。证书轮换与 TLS 绑定更新是不同操作。
+
 检查 Relying Party Trust 时，可以列出应用标识和协议配置：
 
 ~~~powershell
@@ -1245,7 +1247,7 @@ PS C:\> Get-AdfsRelyingPartyTrust |
     Select-Object Name,Identifier,ProtocolProfile
 ~~~
 
-检查 Web Application Proxy 时，可以查看代理配置：
+检查 Web Application Proxy 时，在 WAP 服务器上查看代理配置：
 
 ~~~powershell
 PS C:\> Get-WebApplicationProxyConfiguration
@@ -1259,7 +1261,7 @@ AD FS 的运行事件记录在事件查看器的“应用程序和服务日志 �
 PS C:\> Get-WinEvent -LogName "AD FS/Admin" -MaxEvents 30
 ~~~
 
-浏览器显示登录错误时，页面通常会提供 Correlation ID（关联 ID）。可以用这个 ID 在 AD FS 事件日志中查找对应请求，再结合事件详细信息判断故障原因。
+浏览器显示 AD FS 登录错误时，错误页面可能提供 Activity ID（活动 ID）、时间和其他诊断信息。应记录这些信息，在对应联合服务器的 Admin 日志中查找相同活动 ID 的事件；负载均衡环境中需要检查实际处理请求的节点。应用程序自身的 Correlation ID 不一定与 AD FS Activity ID 相同。事件 364 常见于被动联合请求处理失败，应结合事件中的异常信息定位原因，而不是仅凭事件编号判断。
 
 需要更详细信息时，可以在受控排查窗口中临时启用相关诊断日志。诊断日志可能包含用户标识、请求上下文和声明信息，收集后应限制访问并及时清理。
 
@@ -1270,7 +1272,7 @@ PS C:\> Get-WinEvent -LogName "AD FS/Admin" -MaxEvents 30
 - 登录过程中发生了哪些 HTTP 302 重定向；
 - 请求是否到达正确的 Federation Service；
 - SAML Response 或其他令牌是否成功返回；
-- RP 是否因 Identifier、Audience、Reply URL 或签名不匹配而拒绝令牌；
+- 令牌返回后 RP 是否显示错误；具体拒绝原因需要结合 RP 日志及令牌验证配置判断，浏览器网络记录本身通常不能证明签名或受众验证失败；
 - 是否出现 TLS 证书验证、DNS 或网络连接错误。
 
 SAML Response 和其他安全令牌可能包含个人信息，也可能是可重放的 Bearer Token。不要把完整令牌直接贴到公开论坛、工单或普通日志中。若必须在授权测试环境中检查令牌，应先脱敏，并在完成分析后安全处理原始数据。
@@ -1281,13 +1283,18 @@ SAML Response 和其他安全令牌可能包含个人信息，也可能是可重
 | --- | --- |
 | TLS 连接失败 | 证书有效期、SAN、证书链、客户端信任和 HTTPS 绑定 |
 | Federation Service 无法访问 | DNS、服务名称、网络端口、负载均衡和服务状态 |
-| WAP 无法连接 AD FS | WAP 信任、证书指纹、服务名称、SPN 和内部网络连通性 |
+| WAP 无法连接 AD FS | 代理信任证书、联合服务 TLS 证书信任、内部 DNS 和 HTTPS 连通性；SPN 仅在涉及相应 Kerberos 身份验证时检查 |
 | 上游令牌不被接受 | Claims Provider Trust、Issuer、签名证书、协议端点和 Acceptance Transform Rules |
 | 用户无法获得 RP 令牌 | Relying Party Identifier、授权规则、用户组声明和请求上下文 |
-| RP 拒绝令牌 | Audience、Recipient、签名公钥、令牌有效期、协议绑定和声明格式 |
+| RP 拒绝令牌 | Issuer、Audience、Recipient（适用时）、签名公钥、令牌有效期、时钟同步、协议绑定和声明格式 |
 | 用户属性或角色缺失 | LDAP 属性映射、外部属性存储、Claim Rule 顺序和 Issuance Transform Rules |
 
 完成上述检查后，根据失败阶段回到相应组件核对配置。例如，TLS 错误应检查证书和 HTTPS 绑定；上游令牌验证失败应检查 Claims Provider Trust；RP 拒绝令牌则应核对应用标识、端点和令牌验证配置。
+
+**补充：** 排查声明缺失时，应分别检查接受转换规则的输出、签发授权结果和签发转换规则的输出。成功签发令牌不代表应用已经完成授权。修改配置前记录当前状态，每次只改变一个相关条件，并使用相同测试账户和应用复测。
+
+参考：[AD FS troubleshooting](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/troubleshooting/ad-fs-tshoot)、[AD FS logging and auditing](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/troubleshooting/ad-fs-tshoot-logging)。
+
 
 ### 21.8 本章小结
 
