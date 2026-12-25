@@ -80,16 +80,17 @@
     "complete_rebuild_repository_found": false,
     "original_custom_php_source_found": false,
     "reconstruction_basis": "Public route names, database identifiers and schema, observed credentials, service topology, and the original Cacti/ Duplicati upstream source.",
-    "note": "The custom PHP application is a reconstruction, not a byte-for-byte copy of the original source.",
+    "note": "No complete public repository containing the custom MonitorsThree PHP application was found. The original forgot_password.php file was recovered and reused, the admin/db.php connection was recovered from a public writeup code block, and remaining portal/admin pages are reconstructed from observed routes and database schema.",
     "partial_original_php_source_found": true,
     "original_php_fragment": {
       "path": "forgot_password.php",
       "url": "https://github.com/Gianlush/Workspace_Ethical_Hacking/blob/9465e4c55a290db44bdc34a66d6fefe08847a59a/hack_the_box/htb_machines/monitors_three/export/forgot_password.php",
       "reused_behavior": [
-        "raw username interpolation into SELECT",
+        "original forgot_password.php request/response flow and raw username interpolation",
         "success message: Successfully sent password reset request!",
         "false result: Unable to process request, try again!",
-        "redirect back to forgot_password.php"
+        "redirect back to forgot_password.php",
+        "original page title and password recovery form"
       ]
     },
     "original_duplicati_export_found": true,
@@ -102,7 +103,13 @@
     "duplicati_auth_material": "The imported Duplicati-server.sqlite is authoritative: server-passphrase=Wb6e855L3sN9LTaCuwPXuautswTIQbekmMAr7BrK2Ho= and server-passphrase-salt=xTfykWV1dATpFZvPhClEJLJzYA5A4L74hX7FK8XmY0I=. A separate passDupl.js writeup contains a different salt; it is not used because it does not match the imported server database. The login smoke test now follows the original nonce protocol: base64-decode server-passphrase, then submit base64(SHA256(nonce_bytes || decoded_server_passphrase)). It does not re-hash a guessed plaintext password with the returned Salt.",
     "original_duplicati_database_import_configured": true,
     "original_local_backup_database_import_configured": true,
-    "original_backup_volume_repack_configured": true
+    "original_backup_volume_repack_configured": true,
+    "root_flag_mode_evidence": {
+      "mode": "0644",
+      "owner": "root:root",
+      "evidence": "Public MonitorsThree shell listing shows root.txt as -rw-r--r--; the original root directory remains private, so Marcus cannot read it in place.",
+      "source": "https://github.com/pointedsec/pointedsec.github.io/blob/7e30fefff6fad1b4b2da5a337b5ed4b353a38372/content/writeups/MonitorsThree%20-%20HackTheBox/index.md"
+    }
   },
   "runtime": {
     "base": "Ubuntu 22.04",
@@ -159,29 +166,30 @@
         "dblock": "3 original directory contents, including the hash-named block files and manifest, repacked as .dblock.zip",
         "dindex": "3 original directory contents, including their list/manifest and nested vol entries, repacked as .dindex.zip",
         "note": "All nine archives are checked with unzip -t during the Docker build. The original scheduled backup may append additional volume sets at runtime."
-      }
+      },
+      "root_flag_restore_target": "/source/tmp/root.txt (host-visible as /tmp/root.txt; Marcus can read the restored 0644 file)"
     },
     "flags": {
       "web": "monitorsthree_db.changelog.internal_reference",
       "user": "/home/marcus/user.txt (root:marcus, 0640)",
-      "root": "/root/root.txt (root:root, 0400)"
+      "root": "/root/root.txt (root:root, 0644; /root remains 0700)"
     }
   },
   "validation": {
     "static_checks": {
-      "shell_syntax": "pending after correcting dblock volume packaging",
-      "php_syntax": "previous php -l passed; recheck pending after switching the smoke test to the original stored-hash nonce formula",
+      "shell_syntax": "pending after Root Flag permissions and restore-path tests",
+      "php_syntax": "passed: recovered forgot_password.php, db.php, login.php, and Duplicati auth smoke PHP linted",
       "md5_admin_password": "verified against portal admin hash",
       "cacti_admin_password": "bcrypt verification passed",
       "cacti_marcus_password": "bcrypt verification passed",
-      "smoke_script_syntax": "passed: smoke.sh checked with sh -n",
+      "smoke_script_syntax": "pending after Root Flag restore-path tests",
       "duplicati_auth_smoke_php": "passed: php -l"
     },
     "build": "not-run",
     "healthcheck": "not-run",
     "browser_review": "not-run",
     "player_path": "not-run",
-    "note": "The Docker build recipe now reconstructs all three original volume classes from the exported directories. The build and Duplicati restore remain unverified because this execution environment has no Docker/Podman.",
-    "duplicati_auth_smoke": "implemented against the imported original server-passphrase using the original stored-hash nonce formula; runtime-not-run"
+    "note": "Static PHP and shell syntax checks passed before the latest Root Flag permission update. Docker/Podman is unavailable in the current execution environment, so image build, Duplicati restore permissions, root.txt recovery, and root SSH key restoration remain unverified.",
+    "duplicati_auth_smoke": "implemented using original stored-hash nonce formula and cookie-jar persistence; runtime-not-run"
   }
 }
