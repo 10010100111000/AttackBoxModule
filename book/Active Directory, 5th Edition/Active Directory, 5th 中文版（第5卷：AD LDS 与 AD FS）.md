@@ -1119,7 +1119,7 @@ member: CN=Administrators,CN=Roles,CN=AddressBook
 
 以下示例将删除之前创建的组和容器对象。
 
-创建一个名为 *remove_ objs.ldf* 的 LDIF 文件,内容如下:
+创建一个名为 *remove_objs.ldf* 的 LDIF 文件,内容如下:
 
 
 
