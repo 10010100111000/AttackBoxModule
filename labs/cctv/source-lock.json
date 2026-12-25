@@ -521,8 +521,8 @@
         "area": "ZoneMinder SQL injection",
         "original_evidence": "CVE-2024-51482 affects event.php removetag tid in ZoneMinder versions through 1.37.64; original machine runs 1.37.63.",
         "implementation": "ZoneMinder source commit a24fbe4574b42804167fc9686d7d96d8091c67f0; labs/cctv/tests/zoneminder-sqli-smoke.py",
-        "verification": "Upstream ZoneMinder 1.37.63 source confirms web/ajax/event.php interpolates removetag tid into the Events_Tags query; web/skins/classic/views/events.php builds the normal Events list from an INNER JOIN with Events; web/api/app/Controller/EventsController.php lists Event models; and web/api/app/Controller/AppController.php rejects API requests when APIEnabled != 1. The player test checks the orphan Event_Data row is absent from the normal Events page and valid Events API, then uses the authenticated boolean oracle to recover the Web Flag character by character and the mark bcrypt hash. Runtime checks remain pending G3.5.",
-        "result": "UPSTREAM_PATH_AND_STATIC_TEST_REVIEWED; live UI/API visibility and SQLi extraction remain runtime-pending."
+        "verification": "Upstream ZoneMinder 1.37.63 source confirms web/ajax/event.php interpolates removetag tid into the Events_Tags query; web/skins/classic/views/events.php builds the normal Events list from an INNER JOIN with Events; web/api/app/Controller/EventsController.php lists Event models; and web/api/app/Controller/AppController.php rejects API requests when APIEnabled != 1. The Events_Tags table has four columns. In the removetag branch, a true UNION result skips the deletion branch and calls ajaxResponse() with the default result; a false UNION result enters the bound DELETE FROM Tags path and calls ajaxResponse(array('response'=>0)). Both branches can return HTTP 200, so the player oracle now preserves and parses the JSON body instead of expecting HTTP 200/500. Runtime SQLi and extraction remain pending G3.5.",
+        "result": "UPSTREAM_PATH_STATICALLY_CONFIRMED; JSON-body boolean oracle corrected in the player test and guarded by Content Contract; live UI/API visibility and extraction remain runtime-pending."
       },
       {
         "area": "mark password cracking",
@@ -569,12 +569,13 @@
       "Original proc hidepid=invisible is not reproduced because the target runtime does not grant CAP_SYS_ADMIN; process-environment access remains separately permission-checked."
     ],
     "blockers": [
+      "Run the corrected ZoneMinder boolean SQLi oracle against a clean image; confirm the true branch returns {result: Ok} and the false branch returns {result: Ok, response: 0}, then verify Web Flag and bcrypt hash extraction.",
       "Align motioneye-cve-smoke.py with the public CVE reproduction: use interval-snapshots with a 10-second interval and a timestamp suffix, wait for the scheduled snapshot, and remove the extra manual Snapshot API trigger.",
       "Run the SQLi hash extraction and pinned RockYou-10 John cracking only after G3.5 PASS; verify the recovered password is used for SSH.",
       "Run the external motionEye test in the authorized player-chain validation and verify the exact /root/root.txt value against the Root Flag Manifest.",
       "Execute the pre-SQLi Events UI/API visibility checks and the character-by-character boolean SQLi Web Flag extraction; confirm the recovered value exactly matches the Web Flag Manifest."
     ],
-    "gate_note": "Static review only. Content Contract #68 passed. Upstream ZoneMinder 1.37.63 source was checked for the removetag injection, normal Events query, APIEnabled gate and the Events_Tags four-column UNION shape. Upstream motionEye 0.43.1b4 source was checked for signed-request authentication, multi-camera config updates, filename mapping and Motion restart behavior. The public CVE reproduction uses interval snapshots; the current player test still uses manual mode plus an explicit Snapshot API call, so trigger fidelity remains an open static-review finding. Build & Health #171 passed target health and a decoded MJPEG frame. No Docker build, vendor workflow, or player-chain E2E was run in this review. The player chain remains gated by G3.5.",
+    "gate_note": "Static review only. Content Contract #69 passed on the previous candidate. The ZoneMinder boolean SQLi oracle has since been corrected to parse JSON bodies because upstream ajaxResponse returns HTTP 200 for both branches. Upstream source review also confirmed the Events_Tags four-column UNION shape and bound DELETE behavior. The motionEye player test still differs from the public CVE PoC trigger (manual mode plus explicit Snapshot API rather than 10-second interval snapshots). Build & Health #171 passed target health and a decoded MJPEG frame on an older commit. No Docker build, vendor workflow, or player-chain E2E was run. G3.5 remains BLOCKED.",
     "build_validation": {
       "workflow": "CCTV build and normal-service smoke",
       "run_number": 171,
@@ -612,7 +613,7 @@
         "oracle": "Authenticated boolean SQLi oracle using the HTTP response distinction for true and false predicates.",
         "method": "Binary-search LENGTH(expression), then binary-search ASCII(SUBSTRING(expression, position, 1)) for each character.",
         "expected": "The reconstructed value exactly matches the Web Flag in labs/cctv/flags/releases/1.0.0.json and is printed as WEB_FLAG=...",
-        "implementation_status": "CODED: character-by-character extraction and Manifest comparison; static content contract passed in run #67. Runtime SQLi remains unexecuted.",
+        "implementation_status": "CODED: character-by-character extraction remains implemented. Boolean true/false classification now parses the ZoneMinder JSON response body rather than assuming different HTTP status codes. Content Contract for this correction is pending; runtime SQLi remains unexecuted.",
         "runtime_status": "NOT_RUN: G3.5-gated player-chain E2E."
       },
       "live_credential_chain": {
