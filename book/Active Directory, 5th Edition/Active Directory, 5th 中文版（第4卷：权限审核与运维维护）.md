@@ -2589,29 +2589,31 @@ dfsrmig /getglobalstate
 
 ### 19.4 升级中的常见风险
 
-升级 AD DS 时，影响最大的往往是新旧 DC 之间的目录依赖和基础服务衔接。以下项目应纳入升级前检查：
+AD DS 升级涉及目录复制、基础服务、身份验证和应用程序兼容性。以下项目应纳入升级前检查：
 
 - **目录复制**：新 DC 通过复制获得目录数据。部署前应修复现有复制错误；部署后应确认新 DC 与伙伴之间的入站、出站复制均正常。
-- **DNS**：客户端通过 DNS 中的 SRV 记录定位域控制器。新 DC 应使用正确的域 DNS，并确认主机记录和服务定位记录已经注册。
-- **SYSVOL**：引入 Windows Server 2019 或更新版本 DC 前，必须完成 SYSVOL 的 DFSR 迁移。仍使用 FRS 的旧环境，应先完成 SYSVOL 迁移。
-- **架构准备**：ADPREP 需要联系当前 Schema Master，并由具备相应权限的账户执行。执行前应检查角色持有者、复制状态和架构变更审批。
+- **DNS**：客户端通过 DNS 中的 SRV 记录定位域控制器。新 DC 的 DNS 客户端应指向能够解析 AD DS 域及林相关记录的 DNS 服务器，并验证主机记录和服务定位记录的注册与解析。
+- **SYSVOL**：引入 Windows Server 2019 或更新版本 DC 前，必须完成 SYSVOL 的 DFSR 迁移。仍使用 FRS 的旧环境应先完成迁移，并确认域内所有 DC 均已达到 Eliminated 状态。
+- **架构准备**：林级架构准备依赖 Schema Master，域级准备依赖目标域的 Infrastructure Master；各项操作均须由具备相应权限的账户执行。执行前应检查角色持有者、复制状态和架构变更审批。
 - **功能级别**：DFL 和 FFL 应在所有 DC 完成替换、环境满足目标版本要求后再提升。提升前还要确认没有仍需旧功能级别的 DC 或应用。
 - **应用程序兼容性**：目录集成应用可能依赖特定 LDAP 属性、身份验证方式、加密类型或 DC 行为。升级前应根据应用供应商文档和实际使用方式进行兼容性测试。
 
 #### 身份验证兼容性（现代 Windows Server 补充）
 
-升级前应盘点应用实际使用的 LDAP Bind 类型、TLS、SASL 保护方式和 Kerberos 加密类型，而不是仅检查应用是否能够连接 TCP 389 或 636。
+升级前应盘点应用实际使用的 LDAP Bind 类型、TLS、SASL 保护方式和 Kerberos 加密类型，TCP 389 或 636 的连通性检查只能验证传输连接，不能证明绑定和身份验证能够成功。
 
 | 检查项目 | 兼容性边界 |
 | --- | --- |
-| LDAP Signing | Windows Server 2025 新部署默认要求签名；升级时保留已有策略，未配置策略的环境也需检查新的默认行为。非 TLS 的简单绑定和缺少完整性保护的 SASL 绑定可能被拒绝 |
-| LDAP Channel Binding | Windows Server 2025 新部署默认采用 When supported；该机制针对 TLS 上的 SASL 身份验证，不等同于 LDAP Signing，也不适用于简单绑定 |
+| LDAP 签名（LDAP Signing） | Windows Server 2025 新部署默认要求签名；升级时保留已有策略，未配置策略的环境也需检查新的默认行为。非 TLS 的简单绑定和缺少完整性保护的 SASL 绑定可能被拒绝 |
+| LDAP 通道绑定（LDAP Channel Binding） | Windows Server 2025 新部署默认采用支持时启用（When supported）；该机制针对 TLS 上的 SASL 身份验证，不等同于 LDAP Signing，也不适用于简单绑定 |
 | Kerberos | Windows Server 2025 KDC 不再使用 RC4 加密 TGT；服务票据的加密类型及 RC4 依赖需要单独检查 |
 | NTLM | 应审计仍依赖 NTLM 的应用，区分 NTLM 的弃用状态与具体版本、策略下的实际可用性 |
 
 检查 LDAP 签名相关事件 2887、2889（后者需要相应诊断日志配置），以及通道绑定相关事件 3039–3041、3074–3075；具体事件可用性取决于系统更新及审计配置。Kerberos 兼容性检查应结合安全日志中的 4768、4769 事件、账户实际密钥及加密类型策略，不能仅依据 `msDS-SupportedEncryptionTypes` 的值判断 AES 密钥是否存在。对旧服务账户应在受控变更中验证密钥更新及应用兼容性。
 
 参考：[LDAP Signing](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-signing)、[LDAP Channel Binding](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-channel-binding)、[Windows Server 2025 新功能](https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2025/)、[Kerberos RC4 审计与修复](https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos)。
+
+#### 功能级别降低与升级回退
 
 功能级别提升后能否降低，以及可以降低到哪个级别，取决于当前功能级别、域控制器操作系统版本和已经启用的 AD DS 功能。降低功能级别与撤销架构扩展是不同操作：前者不会将 Schema 命名上下文恢复到升级前的状态，也不会自动撤销应用程序安装时新增的类和属性。规划升级时，应先查阅目标 Windows Server 版本对应的 Microsoft 功能级别说明，确认可用的回退范围。对于已经启用且无法撤销的功能，回退功能级别并不能恢复原来的目录状态。因此，升级计划应包含系统状态备份、应用回退安排和目录恢复方案，而不能只把降低功能级别作为回滚步骤。
 
