@@ -1,51 +1,18 @@
 #!/bin/sh
 set -eu
-DB=/opt/duplicati/config/Duplicati-server.sqlite
+DB=/config/Duplicati-server.sqlite
+LOCALDB=/config/CTADPNHLTC.sqlite
 SERVER=/usr/lib/duplicati/Duplicati.Server.exe
-mkdir -p /opt/duplicati/config
+
+test -s "$DB"
+test -s "$LOCALDB"
 test -f "$SERVER"
 
-if [ "${1:-}" = "--initialize" ]; then
-  if [ ! -s "$DB" ]; then
-    mono "$SERVER" \
-      --server-datafolder=/opt/duplicati/config \
-      --webservice-port=8200 \
-      --webservice-interface=loopback \
-      --webservice-password=bootstrap-only \
-      --webservice-allowed-hostnames='*' &
-    child=$!
-    i=0
-    while [ "$i" -lt 90 ]; do
-      if [ -s "$DB" ] && sqlite3 "$DB" "SELECT 1 FROM sqlite_master WHERE type='table' AND name='Option'" 2>/dev/null | grep -q 1; then
-        break
-      fi
-      i=$((i+1))
-      sleep 1
-    done
-    i=0
-    while [ "$i" -lt 90 ]; do
-      if curl -fsS http://127.0.0.1:8200/login.html >/dev/null 2>&1; then break; fi
-      i=$((i+1))
-      sleep 1
-    done
-    php /usr/local/sbin/monitorsthree-duplicati-seed.php || true
-    kill "$child" 2>/dev/null || true
-    wait "$child" 2>/dev/null || true
-  fi
-
-  test -s "$DB"
-  sqlite3 "$DB" "UPDATE Option SET Value='Wb6e855L3sN9LTaCuwPXuautswTIQbekmMAr7BrK2Ho=' WHERE BackupID=-2 AND Name='server-passphrase';"
-  sqlite3 "$DB" "UPDATE Option SET Value='xTfykWV1dATpFZvPhClEJLJzYA5A4L74hX7FK8XmY0I=' WHERE BackupID=-2 AND Name='server-passphrase-salt';"
-  sqlite3 "$DB" "INSERT OR REPLACE INTO Option (BackupID, Filter, Name, Value) VALUES (-2, '', 'allowed-hostnames', '*');"
-  chmod 0644 "$DB" "$DB-wal" "$DB-shm" 2>/dev/null || chmod 0644 "$DB"
-  exit 0
-fi
-
-mono "$SERVER" --server-datafolder=/opt/duplicati/config --webservice-port=8200 --webservice-interface=loopback &
+mono "$SERVER" --server-datafolder=/config --webservice-port=8200 --webservice-interface=loopback &
 child=$!
 (
   while :; do
-    chmod 0644 "$DB" "$DB-wal" "$DB-shm" 2>/dev/null || true
+    chmod 0644 "$DB" "$DB-wal" "$DB-shm" "$LOCALDB" "$LOCALDB-wal" "$LOCALDB-shm" 2>/dev/null || true
     sleep 2
   done
 ) &
