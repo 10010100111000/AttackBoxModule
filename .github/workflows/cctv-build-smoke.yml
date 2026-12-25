@@ -95,7 +95,7 @@ jobs:
           if [ "$ready" != 1 ]; then docker logs cctv; exit 1; fi
 
       - name: Install attack-chain verification tools
-        if: github.event_name == 'workflow_dispatch' && inputs.g35_passed == true
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.g35_passed == true)
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends sshpass john
@@ -103,12 +103,12 @@ jobs:
           echo "2d001167e20f3a8c27c8eada9dc606b50c15eb3a5dfc3822d41da2234c058956  $RUNNER_TEMP/rockyou-10.txt" | sha256sum -c -
           echo "CCTV_ROCKYOU_WORDLIST=$RUNNER_TEMP/rockyou-10.txt" >> "$GITHUB_ENV"
 
-      - name: Verify normal services, CVEs, Seed, permissions and live packet capture
-        if: github.event_name == 'workflow_dispatch' && inputs.g35_passed == true
+      - name: Verify normal services and complete Web-to-Root player chain
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.g35_passed == true)
         run: bash labs/cctv/tests/smoke.sh
 
       - name: Verify SSH account authentication
-        if: github.event_name == 'workflow_dispatch' && inputs.g35_passed == true
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.g35_passed == true)
         run: |
           set -euo pipefail
           mark_password="$(cat /tmp/cctv-mark-password)"
