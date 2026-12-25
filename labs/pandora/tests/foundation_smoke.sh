@@ -59,6 +59,7 @@ mysql_root -Nse "SELECT COUNT(*) FROM pandora.tevent_response WHERE id=1 AND typ
 mysql_root -Nse "SELECT value FROM pandora.tconfig WHERE token='auditdir'" | grep -Fx '/var/www/pandora/pandora_console'
 mysql_root -Nse "SELECT value FROM pandora.tconfig WHERE token='initial_wizard'" | grep -Fx '1'
 mysql_root -Nse "SELECT value FROM pandora.tconfig WHERE token='welcome_state'" | grep -Fx -- '-1'
+# Match the original Cancel registration / Cancel newsletter states; these are explicit opt-outs, not successful registration.
 mysql_root -Nse "SELECT value FROM pandora.tconfig WHERE token='autoupdate'" | grep -Fx '0'
 mysql_root -Nse "SELECT value FROM pandora.tconfig WHERE token='pandora_uid'" | grep -Fx 'OFFLINE'
 mysql_root -Nse "SELECT middlename FROM pandora.tusuario WHERE id_user='admin'" | grep -Fx -- '-1'
