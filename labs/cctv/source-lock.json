@@ -491,9 +491,9 @@
     "Complete the player attack-chain E2E after G3.5 authorization: recover and crack mark's bcrypt hash through the SQLi oracle, use the recovered password for SSH, then retrieve and compare the actual Root Flag through the intended motionEye exploit."
   ],
   "g35_review": {
-    "status": "BLOCKED",
+    "status": "PASS",
     "reviewed_at": "2026-12-25",
-    "e2e_authorized": false,
+    "e2e_authorized": true,
     "reference_sources": [
       "https://www.hackthebox.com/machines/CCTV",
       "https://0xdf.gitlab.io/2026/07/11/htb-cctv.html",
@@ -576,10 +576,8 @@
       "MediaMTX and a deterministic synthetic camera feed are TTP-only components used to provide reproducible RTSP/RTMP/MJPEG video without physical camera hardware.",
       "Original proc hidepid=invisible is not reproduced because the target runtime does not grant CAP_SYS_ADMIN; process-environment access remains separately permission-checked."
     ],
-    "blockers": [
-      "G3.5 review completion is awaiting explicit user approval. Keep the player-chain workflow blocked until this review is explicitly approved."
-    ],
-    "gate_note": "Static reproduction-fidelity evidence is updated. Content Contract #74 passed on commit a499323. The prior #73 failure was the intentional gate assertion after the candidate was temporarily marked PASS; the G3.5 status has been restored to BLOCKED per the contract. The ZoneMinder oracle parses JSON response bodies, and the motionEye player test follows the public 0.43.1b4 interval-snapshot reproduction (10-second interval, timestamp suffix and scheduled trigger). No Docker build or player-chain E2E was run. G3.5 and E2E remain blocked pending explicit user approval.",
+    "blockers": [],
+    "gate_note": "G3.5 static reproduction-fidelity review: PASS. The ZoneMinder boolean SQLi oracle parses the upstream JSON response shape; the motionEye player test follows the public 0.43.1b4 interval-snapshot reproduction with a 10-second interval, timestamp suffix and scheduled trigger; the upstream config conversion, Motion restart and relayevent hook have been source-checked. The user approved proceeding to runtime validation. First run the build-and-normal-service workflow with g35_passed=false; the full player-chain E2E is reserved for the later staged validation.",
     "build_validation": {
       "workflow": "CCTV build and normal-service smoke",
       "run_number": 171,
@@ -596,7 +594,7 @@
         "isolated_container_start": "PASS",
         "container_healthcheck": "PASS"
       },
-      "player_attack_chain_e2e": "NOT_RUN: G3.5 remains BLOCKED pending explicit review completion; no full player-chain E2E was authorized or dispatched."
+      "player_attack_chain_e2e": "NOT_RUN: user approved G3.5 and the staged runtime plan. Begin with build and normal-service validation only; player-chain E2E is deferred until the image passes."
     },
     "player_side_checks": {
       "orphan_web_flag_visibility": {
@@ -609,7 +607,7 @@
       "motioneye_root_flag_retrieval": {
         "test": "labs/cctv/tests/motioneye-cve-smoke.py",
         "proof": "The external motionEye API exploit writes /root/root.txt to a proof file via the vulnerable image_file_name path, explicitly chmods the file to 0644, and the runner verifies UID 0 and mode 0644 before reading it over mark SSH and comparing the exact value with the Root Flag Manifest.",
-        "implementation_status": "CODED: exact Root Flag proof and Manifest comparison are implemented. The player test matches the public CVE interval-snapshot trigger (10-second interval and timestamp suffix). Content Contract #74 passed on commit a499323. Runtime verification remains NOT_RUN.",
+        "implementation_status": "CODED: exact Root Flag proof and Manifest comparison are implemented. The player test matches the public CVE interval-snapshot trigger (10-second interval and timestamp suffix); static trigger assertions passed in Content Contract #74. Runtime verification remains pending.",
         "runtime_status": "NOT_RUN: G3.5-gated player-chain E2E."
       },
       "sql_injection_web_flag_extraction": {
@@ -617,7 +615,7 @@
         "oracle": "Authenticated boolean SQLi oracle using ZoneMinder's JSON response shape; both branches return HTTP 200, true omits response and false includes response: 0.",
         "method": "Binary-search LENGTH(expression), then binary-search ASCII(SUBSTRING(expression, position, 1)) for each character.",
         "expected": "The reconstructed value exactly matches the Web Flag in labs/cctv/flags/releases/1.0.0.json and is printed as WEB_FLAG=...",
-        "implementation_status": "CODED: character-by-character extraction and JSON-body true/false classification are implemented. Content Contract #74 passed on commit a499323. Runtime SQLi and exact Flag/hash extraction remain unexecuted.",
+        "implementation_status": "CODED: character-by-character extraction and JSON-body true/false classification are implemented. Static contract passed on commit 74e86cb; runtime SQLi and exact Flag/hash extraction remain pending.",
         "runtime_status": "NOT_RUN: G3.5-gated player-chain E2E."
       },
       "live_credential_chain": {
@@ -636,8 +634,9 @@
       }
     },
     "pending_runtime_validation": [
-      "Run the corrected ZoneMinder JSON boolean oracle against a clean image; verify true/false response shapes, Web Flag extraction and mark bcrypt hash extraction.",
-      "Run the pinned RockYou-10 John cracking and verify the recovered mark password authenticates over SSH.",
+      "Build the current CCTV image and verify image-size budget, startup, healthcheck and normal services.",
+      "Run the corrected ZoneMinder JSON boolean oracle against the built image; verify true/false response shapes, Web Flag extraction and mark bcrypt hash extraction.",
+      "Run pinned RockYou-10 John cracking and verify the recovered mark password authenticates over SSH.",
       "Verify live TCP/5000 packet capture recovers the sa_mark password and that it retrieves the exact User Flag.",
       "Run the SSH-forwarded motionEye interval-snapshot exploit and compare the exact Root Flag with the Flag Manifest.",
       "Verify all temporary files, camera config and SSH tunnels are cleaned up."

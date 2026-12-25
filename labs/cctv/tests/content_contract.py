@@ -278,7 +278,7 @@ def main() -> None:
 
     source = json.loads((LAB / "source-lock.json").read_text(encoding="utf-8"))
     g35 = source["g35_review"]
-    require(g35["status"] == "BLOCKED" and g35["e2e_authorized"] is False, "G3.5 remains blocked until explicit review completion")
+    require(g35["status"] == "PASS" and g35["e2e_authorized"] is True, "G3.5 static review passed and runtime validation is authorized")
     workflow = read(".github/workflows/cctv-build-smoke.yml")
     require("g35_passed" in workflow and "inputs.g35_passed == true" in workflow, "player E2E workflow requires explicit G3.5 approval")
     require('captured_password="$(cat /tmp/cctv-captured-password)"' in workflow and 'sshpass -p "$captured_password"' in workflow and "sshpass -p 'X1l9fx1ZjS7RZb'" not in workflow, "sa_mark SSH verification reuses the password recovered from live packet capture")
