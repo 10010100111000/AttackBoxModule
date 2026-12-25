@@ -42,6 +42,8 @@ dockerfile = (LAB / "Dockerfile").read_text(encoding="utf-8")
 assert "node:26.15.1-bookworm-slim" in dockerfile
 assert "FROM nginx:1.28.0-bookworm AS runtime" in dockerfile
 assert "flags/web.txt" in dockerfile
+nginx_conf = (LAB / "nginx.conf").read_text(encoding="utf-8")
+assert "proxy_set_header Host $http_host;" in nginx_conf
 app_source = (LAB / "server/app.js").read_text(encoding="utf-8")
 schema_source = (LAB / "server/schema.js").read_text(encoding="utf-8")
 database_source = (LAB / "server/database.js").read_text(encoding="utf-8")

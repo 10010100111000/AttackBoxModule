@@ -127,6 +127,7 @@ test('health endpoint verifies the live database', async (t) => {
   const { baseUrl } = await startTestApp(t);
   const response = await fetch(baseUrl + '/healthz');
   assert.equal(response.status, 200);
+  assert.equal(response.headers.get('x-powered-by'), 'Express');
   assert.deepEqual(await response.json(), { status: 'ok', database: 'ok' });
 });
 
@@ -159,6 +160,10 @@ test('registration welcome, normal password recovery and own-account 2FA work th
   assert.ok(resetMessage, 'normal password recovery should actually deliver a reset message');
   const tokenMatch = resetMessage.body.match(/\/reset-password\?token=([a-f0-9-]{36})/i);
   assert.ok(tokenMatch, 'reset email should contain the actual recovery URL');
+  assert.ok(
+    resetMessage.body.includes(baseUrl + '/reset-password?token='),
+    'password reset link must retain the external origin and port'
+  );
   const result = await graph(
     baseUrl,
     'mutation($token:String!,$password:String!){resetPassword(token:$token,newPassword:$password)}',
