@@ -86,9 +86,9 @@ def main():
 
     smoke = read("labs/blackout-ops/tests/parser_diff_smoke.py")
     require("user(email" in smoke and "query{me" in smoke and "filename*=" in smoke and
-            "duplicate-" in smoke and "filename=" in smoke and '("jpg", "png", "gif")' in smoke and
-            '".jpeg"' in smoke,
-            "duplicate-" in smoke and "filename=" in smoke and "query{uploads" in smoke and "uploadDate" in smoke and '("jpg", "png", "gif")' in smoke and
+            "duplicate-" in smoke and "filename=" in smoke and "query{uploads" in smoke and
+            "uploadDate" in smoke and '("jpg", "png", "gif")' in smoke and '".jpeg"' in smoke,
+            "GraphQL, multipart differential, upload metadata and exact LAC allow-list smoke")
 
     html_smoke = read("labs/blackout-ops/tests/html_bot_smoke.py")
     require('a="hoge.png"' in html_smoke and '"filename=' in html_smoke and "BLACKOUT_HTML_BOT_CANARY" in html_smoke and "filename*=" in html_smoke and "BLACKOUT_SVG_BOT_CANARY" in html_smoke and "location.href = '/dashboard'" in html_smoke,
