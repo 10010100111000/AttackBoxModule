@@ -94,9 +94,7 @@ ACE 头部中的 `AceFlags` 用于描述继承、仅继承、已继承等行为�
 
 AD 通过属性集（Property Set）、验证写入（Validated Write）与扩展权限（Extended Right）支持更加细粒度的目录访问控制。三者虽然都可通过对象特定 ACE 引用，却代表不同类型的操作。
 
-这些权限定义以 `controlAccessRight` 对象保存在配置命名上下文的 `CN=Extended-Rights` 容器中。ACE 可以通过相应的 `rightsGuid` 引用这些定义，同时通过访问掩码表达实际请求的操作类型。
-
-> **如何区分这三类定义？** 属性集、验证写入和扩展权限都可以通过 `controlAccessRight` 对象在配置命名上下文的 `CN=Extended-Rights` 容器中表示。管理员工具会读取该对象的 `validAccesses`、`rightsGuid`、`displayName` 和 `appliesTo` 等属性，以显示权限名称并帮助配置 ACE。这里的目录对象主要承担权限定义和管理工具识别的作用；真正执行访问检查时，AD DS 依据 ACE 中的访问掩码、GUID 和自身支持的操作语义作出判断。
+这三类定义均可通过配置命名上下文中 `CN=Extended-Rights` 容器内的 `controlAccessRight` 对象表示。管理工具读取 `validAccesses`、`rightsGuid`、`displayName` 和 `appliesTo` 等属性，显示权限名称并辅助配置 ACE。AD DS 执行访问检查时，根据 ACE 的访问掩码、GUID 及相应操作的语义进行判断。
 
 常见的 `validAccesses` 值如下：
 
@@ -106,7 +104,7 @@ AD 通过属性集（Property Set）、验证写入（Validated Write）与扩�
 | 验证写入（Validated Write） | `8` | `0x08` | `SELF / RIGHT_DS_WRITE_PROPERTY_EXTENDED` |
 | 扩展权限（Extended Right） | `256` | `0x100` | `Control Access` |
 
-例如，`0x30` 并不是一个新的独立访问权，而是两个位的组合：`0x10 + 0x20`。属性集因此可以让一条对象 ACE 同时控制某一组属性的读取和写入；管理员仍可根据需要分别授予读取或写入。检查 `validAccesses` 时，应把数值当作位掩码理解，而不是把 48、8、256 当作权限名称。
+`validAccesses` 是位掩码。例如，`0x30` 由读取属性位 `0x10` 和写入属性位 `0x20` 组成。一条引用属性集的对象 ACE 可以同时控制该组属性的读取和写入，也可以分别授予其中一种访问权。
 
 属性集将多个目录属性组织在一个权限集合中。属性架构对象的 `attributeSecurityGUID` 指向属性集的 `rightsGuid`；对象 ACE 的 `ObjectType` 也可以引用该属性集 GUID。访问检查由此知道这条 RP/WP ACE 针对的是哪一组属性，而不是整个对象的全部属性。要判断一个属性属于哪个属性集，应查看其 `attributeSchema` 对象上的 `attributeSecurityGUID`，再与配置分区中相应 `controlAccessRight` 对象的 `rightsGuid` 对照。
 
@@ -118,25 +116,25 @@ AD 通过属性集（Property Set）、验证写入（Validated Write）与扩�
 
 验证写入允许主体在满足 AD DS 定义的额外语义检查后执行特定更新。它与普通的 Write Property 不同：普通写入主要检查调用者是否具有写属性权限以及值是否符合架构约束；验证写入还会执行与该操作相关的额外规则。例如，允许计算机账户更新自己的 DNS 主机名或 SPN，并不意味着它可以任意把这些属性改成指向其他计算机或不符合该计算机身份的值。
 
-验证写入在 ACE 中使用 `SELF`（`RIGHT_DS_WRITE_PROPERTY_EXTENDED`，`0x08`）访问权，并可在 `ObjectType` 中放置具体验证写入的 GUID。 此处的 `SELF` 是访问掩码中的权限位，与 ACE 受托主体中的 Principal Self SID（`S-1-5-10`）不同。后者是安全主体占位标识，在适用的目录对象访问检查中代表该对象所对应的安全主体；它本身不指定验证写入权限。AD DS 根据预定义的验证规则检查请求值。常见的验证写入包括：
+验证写入在 ACE 中使用 `SELF`（`RIGHT_DS_WRITE_PROPERTY_EXTENDED`，`0x08`）访问权，并可在 `ObjectType` 中放置具体验证写入的 GUID。此处的 `SELF` 是访问掩码中的权限位，与 ACE 受托主体中的 Principal Self SID（`S-1-5-10`）不同。后者是安全主体占位标识，在适用的目录对象访问检查中代表该对象所对应的安全主体；它本身不指定验证写入权限。AD DS 根据预定义的验证规则检查请求值。常见的验证写入包括：
 
 - **Validated-DNS-Host-Name**：允许计算机对象在满足计算机名称与域名一致性规则时更新 DNS 主机名。
 - **Validated-SPN**：允许计算机对象在满足其 DNS 主机名等一致性规则时更新 SPN。
 - **Self-Membership**：允许主体将自身添加到某个组，或从该组中移除自身；它不允许主体替其他账户修改组成员关系。
 
-验证写入的规则由 AD DS 实现，并非管理员创建一个新的 `controlAccessRight` 对象就能扩展。Microsoft 明确指出，应用程序开发者不能通过自行添加定义对象来创建新的内置验证写入语义。自定义目录应用若需要额外的值验证，应由应用服务实现并执行相应的授权和验证逻辑，不能误以为增加一个 GUID 就会让 AD DS 自动验证数据。
+AD DS 实现内置验证写入的规则，`controlAccessRight` 对象负责描述相应权限。自定义目录应用所需的额外值验证由应用服务实现，并由该服务执行相应的授权检查与数据验证。
 
 **扩展权限（Extended Right）**
 
 扩展权限用于控制标准目录访问权无法完整表达的特殊操作。它通常使用 `Control Access`（`CR`，`0x100`）访问权，并在对象 ACE 的 `ObjectType` 中指定扩展权限的 `rightsGuid`。例如，Change Password 和 Reset Password 是不同的扩展权限，分别对应用户自行更改密码与其他主体重置用户密码的操作语义。拥有其中一种权限，不应被解释为自动拥有另一种权限。
 
-扩展权限定义对象本身并不会凭空创建新的目录服务功能。对于 AD DS 已经实现并检查的操作，权限定义用于标识相应操作并供管理工具配置；如果应用程序定义自有扩展权限，则应用程序必须在执行操作时主动检查该权限。仅在 `CN=Extended-Rights` 中添加一个对象，不会让 AD DS 自动产生新的服务端操作或验证逻辑。
+扩展权限的定义与操作实现分属两个层次。对于 AD DS 内置操作，权限定义提供操作标识和管理工具所需的信息，AD DS 负责执行操作及权限检查。对于应用程序自定义的扩展权限，应用程序负责实现相应操作，并在执行时检查该权限。
 
 参考：[Microsoft Learn：Control Access Rights (AD DS)](https://learn.microsoft.com/en-us/windows/win32/ad/control-access-rights)、[MS-ADTS：Access Rights](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/990fb975-ab31-4bc1-8b75-5da132cd4584)、[MS-ADTS：Validated Writes](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/20504d60-43ec-458f-bc7a-754eb64446df)、[Microsoft Learn：Creating a Control Access Right](https://learn.microsoft.com/en-us/windows/win32/ad/creating-a-control-access-right)。
 
 #### 继承权限与显式权限
 
-在 AD 中为 OU 配置权限时，管理员经常会遇到一个问题：为什么在父 OU 上授予的权限，有些会出现在子 OU、用户或计算机对象上，有些却没有？关键在于区分**显式 ACE**与**继承 ACE**，并理解 ACE 的继承标志。
+OU 上配置的 ACE 根据继承标志和目标对象类传播到子 OU、用户或计算机对象。目录对象 DACL 中的 ACE 按其形成方式分为**显式 ACE**与**继承 ACE**。
 
 - **显式 ACE（Explicit ACE）**：直接配置在当前对象安全描述符中的 ACE。它可能来自管理员手动设置，也可能来自对象创建时应用的类默认安全描述符。
 - **继承 ACE（Inherited ACE）**：从父容器传播到当前对象的 ACE。它会出现在子对象自己的 DACL 中，并带有 INHERITED_ACE 标志（该标志不记录来源容器的 DN）；它不是访问检查时临时回到父 OU 查询的一条规则。
@@ -160,9 +158,9 @@ Windows ACE 头部的 `AceFlags` 包含多个继承控制位。理解 AD 委派�
 
 *补充示意图：父 OU 上的 ACE 根据继承标志和目标对象类型传播。子对象若启用了继承保护，则不会继续接收父级继承 ACE；最终权限应以对象自身实际 DACL 为准。*
 
-**InheritedObjectType 与继承标志不是一回事**
+**InheritedObjectType 与继承标志的分工**
 
-前面介绍的 `InheritedObjectType` 只回答“哪些对象类可以继承这条 ACE”，并不负责启动继承，也不决定 ACE 是否作用于当前对象。是否传播以及是否只作用于后代对象，由 AD DS 使用的 `ADS_ACEFLAG_ENUM` 中的继承标志控制。不要把文件系统 ACL 常用的 `CI`、`OI` 缩写直接当作 AD DS 的目录服务继承标志。换句话说：
+对象特定 ACE 通过以下三个字段共同描述授权范围与继承行为：
 
 - `ObjectType`：权限针对什么属性、属性集、子对象类或扩展权限。
 - `InheritedObjectType`：哪些对象类可以继承这条 ACE。
@@ -172,7 +170,7 @@ Windows ACE 头部的 `AceFlags` 包含多个继承控制位。理解 AD 委派�
 
 例如，在父 OU 上配置仅针对后代 `user` 类的属性写入 ACE 时，中间 OU 可以承担继承传播的作用，而该 ACE 不必在中间 OU 上产生有效的属性写入授权。判断时应区分 ACE 是否存在于对象的 ACL 中、是否仅用于继承，以及是否实际参与当前对象的访问检查。不能仅凭中间容器的对象类与 `InheritedObjectType` 不匹配，就推断整个下级分支都无法获得该继承权限。
 
-**阻止继承会发生什么？**
+**DACL 继承保护**
 
 对象可以设置继承保护（在 Windows 安全描述符控制标志中体现为 DACL 继承受保护状态）。启用后，该对象不再接收来自父容器的新继承 ACE。管理工具通常会询问如何处理已经继承到对象上的 ACE：可以将现有继承 ACE 转换为显式 ACE 并保留，也可以移除这些继承 ACE。两种选择会产生不同结果，不能把“阻止继承”简单理解为“清空所有权限”。
 
