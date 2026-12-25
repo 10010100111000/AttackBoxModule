@@ -12,7 +12,7 @@ def main() -> None:
         browser = p.chromium.launch(headless=True, args=['--host-resolver-rules=MAP pandora.panda.ttp 127.0.0.1'])
         page = browser.new_page(viewport={'width': 1440, 'height': 1000})
         observed_requests = []
-        page.on('request', lambda request: observed_requests.append(request.url))
+        page.on('request', lambda request: observed_requests.append({'url': request.url, 'method': request.method, 'post_data': request.post_data or ''}))
         response = page.goto(BASE + '/', wait_until='domcontentloaded')
         print('LOGIN HTTP STATUS:', response.status if response else None)
         print('LOGIN FINAL URL:', page.url)
@@ -254,7 +254,11 @@ def main() -> None:
             except Exception as error:
                 frame_evidence.append({'url': frame.url, 'error': str(error)})
         print('REPORT FRAME EVIDENCE:', frame_evidence)
-        print('REPORT UPDATE MANAGER REQUESTS:', [url for url in observed_requests if any(term in url.lower() for term in ('update_manager', 'um_client', 'register', 'registration'))][-40:])
+        print('REPORT UPDATE MANAGER REQUESTS:', [request for request in observed_requests if any(term in (request['url'] + ' ' + request['post_data']).lower() for term in ('update_manager', 'um_client', 'register', 'registration'))][-80:])
+        print('REPORT UM ASSETS:', {
+            'scripts': page.locator('script[src]').evaluate_all("(nodes) => nodes.map(n => n.src).filter(src => /umc|update.manager|register/i.test(src))"),
+            'styles': page.locator('link[rel="stylesheet"]').evaluate_all("(nodes) => nodes.map(n => n.href).filter(href => /um|update.manager|register/i.test(href))"),
+        })
         if page.locator('#registration_wizard').count():
             print('REPORT REGISTRATION HTML:', page.locator('#registration_wizard').evaluate('(el) => el.outerHTML.slice(0, 5000)'))
         page.screenshot(path='/artifacts/pandora-console-acceptance.png', full_page=True)
