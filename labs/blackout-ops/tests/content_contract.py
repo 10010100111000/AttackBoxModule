@@ -24,7 +24,8 @@ def main():
     require(package["dependencies"]["nunjucks"] == "3.2.4", "Nunjucks version")
 
     docker = read("labs/blackout-ops/Dockerfile")
-    for needle in ("openresty", "lua-resty-multipart-parser", "COPY flags/web.txt", "EXPOSE 1337"):
+    for needle in ("openresty", "lua-resty-multipart-parser", "COPY flags/web.txt /flag.txt",
+                   "FLAG_PATH=/flag.txt", "EXPOSE 1337"):
         require(needle in docker, "Dockerfile missing " + needle)
 
     parser = read("labs/blackout-ops/vendor/lua-resty-multipart-parser/lib/resty/multipart/parser.lua")
@@ -35,29 +36,41 @@ def main():
             "Lua validator must preserve the original nil-filename and body-forwarding behavior")
 
     routes = read("labs/blackout-ops/routes/pages.js")
-    require("new Busboy(" in routes and "file, filename, encoding, mimeType" in routes,
+    require("new Busboy(" in routes and "bb.on('file'" in routes,
             "legacy Busboy API")
+    require("path.join(UPLOAD_DIR, filename)" in routes and "INSERT INTO uploads(filename,size,uploadDate,uploadedBy)" in routes,
+            "original upload storage and metadata shape")
     require("express.static(UPLOAD_DIR" in routes, "public uploaded-file serving")
 
     resolvers = read("labs/blackout-ops/graphql/resolvers.js")
-    require("inviteCode" in resolvers and "submitIncidentReport" in resolvers and "visitReport" in resolvers,
+    require("inviteCode" in resolvers and "user:" in resolvers and "submitIncidentReport" in resolvers and "visitReport" in resolvers,
             "GraphQL invite-code disclosure and admin reviewer")
+    require("SELECT id,filename,size,uploadDate,uploadedBy FROM uploads" in resolvers,
+            "upload metadata query")
+
+    seed = read("labs/blackout-ops/seed.js")
+    require("crypto.randomBytes(32)" in seed and "adminEmail" in seed,
+            "random administrator password generation")
 
     admin = read("labs/blackout-ops/views/admin.html")
     require("{{ flag }}" in admin and "reports-container" in admin and "container.innerHTML" in admin,
             "Nunjucks admin template and client-side report rendering")
 
     bot = read("labs/blackout-ops/bot.js")
-    require("puppeteer.launch" in bot and "page.goto(target.href" in bot,
-            "real administrator browser")
+    require("puppeteer.launch" in bot and "page.goto(target.href" in bot and "waitForNavigation" in bot,
+            "real administrator browser and review wait")
 
     challenge = read("challenges/blackout-ops/Blackout Ops.md")
     require(FLAG in challenge and "File Upload" in challenge and "XSS" in challenge,
             "Challenge metadata and Flag")
 
     smoke = read("labs/blackout-ops/tests/parser_diff_smoke.py")
-    require("filename*=" in smoke and "duplicate-" in smoke and "BLACKOUT_MULTIPART_PARSER_PROOF" in smoke,
-            "multipart differential smoke coverage")
+    require("filename*=" in smoke and "duplicate-" in smoke and '"filename"' in smoke,
+            "official, duplicate and malformed multipart differential smoke")
+
+    admin_smoke = read("labs/blackout-ops/tests/admin_bot_smoke.py")
+    require("ADMIN_BROWSER_CANARY" in admin_smoke and "/admin" in admin_smoke and "/files/" in admin_smoke,
+            "end-to-end admin browser stored-XSS smoke")
 
     print("Blackout Ops static content contract: PASS")
 
