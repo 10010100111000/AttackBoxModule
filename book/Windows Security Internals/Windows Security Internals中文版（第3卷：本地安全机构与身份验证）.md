@@ -3462,6 +3462,22 @@ SeEnableDelegationPrivilege = *S-1-5-32-544
 
 在代码清单 11-44 中，我们检索默认域控制器策略 ❹，以检查其中对这两项用户权利的配置。域控制器通常还会继承域级别及站点级别的其他 GPO；这里检查的是指定策略文件中的设置，并不代表它是该域控制器实际处理的唯一 GPO。要确定最终生效的用户权利分配，还必须结合 LSDOU 顺序、链接顺序、强制链接、继承阻止及安全筛选等因素。然后，我们使用简单的字符串选择从该策略文件中提取所声明的 SID。在此示例中，我们找到默认配置：*Authenticated Users* 获得 `SeMachineAccountPrivilege`，而 *BUILTIN\Administrators* 获得 `SeEnableDelegationPrivilege` ❺。
 
+
+
+##### 线程模拟与服务停止：令牌引用的完整生命周期
+
+服务线程模拟客户端时，进程主令牌与线程模拟令牌同时存在。线程访问检查优先使用线程令牌；没有线程令牌时才使用进程主令牌。模拟只改变当前线程的有效身份，不会把客户端令牌替换为整个服务进程的主令牌，也不会自动创建一个新的登录会话。
+
+典型请求处理顺序是：服务通过认证或 IPC/RPC 路径取得客户端令牌；调用 `ImpersonateNamedPipeClient`、`RpcImpersonateClient` 或 `ImpersonateSecurityContext` 将其附加到当前线程；在线程模拟期间执行请求所需的本机访问；最后调用 `RevertToSelf` 或 `RevertSecurityContext` 恢复线程身份；再关闭应用自己持有的 Token 句柄。在线程池中，恢复身份必须发生在工作线程返回池之前，否则下一项任务可能继承前一请求的安全上下文。若恢复失败，线程不得继续处理其他请求。
+
+`CloseHandle` 只释放调用者持有的句柄引用，不会代替 `RevertToSelf` 清除线程令牌。若应用调用 `DuplicateTokenEx` 创建副本，或把令牌用于子进程的主令牌，这些对象各自持有独立引用；关闭最初的句柄不会撤销副本、线程模拟或子进程令牌。它们的 `AuthenticationId` 仍然指向原登录会话 LUID。
+
+服务生命周期也必须分层理解。共享宿主中的某个服务报告 `SERVICE_STOPPED`，并不意味着承载它的 `svchost.exe` 已退出；只要同一宿主还有其他服务，进程主令牌和服务登录会话就继续存在。即使宿主进程退出，只要其他进程、线程或令牌句柄仍引用某个登录会话，该会话也会继续存在。只有当引用该 LUID 的令牌对象全部释放后，LSA 才能结束登录会话并记录相应注销事件。
+
+![服务线程模拟令牌与 LSA 登录会话的生命周期](./image/diagrams/service-thread-impersonation-lifecycle.svg)
+
+*补充示意图：线程模拟、句柄关闭、服务停止、宿主退出和登录会话删除是不同事件，必须按各自对象的引用关系判断。*
+
 ### 工作示例
 
 在本章唯一的工作示例中，我们将逐步讲解一个脚本，该脚本用于检查用户对本地 Active Directory 服务器中所有可查找对象的访问权限。此过程相当复杂，因此我将其分为多个部分。
@@ -4530,19 +4546,7 @@ SCM 启动的服务通常通过令牌中的 Service 组取得 `SeImpersonatePriv
 最后，服务身份只是授权决策的一部分。服务仍受 `SeServiceLogonRight`、`SeDenyServiceLogonRight`、服务对象 DACL、服务配置权限、进程令牌中的组和特权，以及服务自身对客户端的模拟行为影响。即使某个服务进程具有 `SeImpersonatePrivilege`，也不意味着攻击者仅凭该特权就能直接获得 SYSTEM；还必须存在可被利用的客户端模拟路径、可访问的服务接口及满足系统模拟检查的条件。
 
 参考：[Windows 服务账户与虚拟账户](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-service-accounts)、[服务 SID 类型](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_sid_info)、[组托管服务账户概述](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts)。
-##### 线程模拟与服务停止：令牌引用的完整生命周期
 
-服务线程模拟客户端时，进程主令牌与线程模拟令牌同时存在。线程访问检查优先使用线程令牌；没有线程令牌时才使用进程主令牌。模拟只改变当前线程的有效身份，不会把客户端令牌替换为整个服务进程的主令牌，也不会自动创建一个新的登录会话。
-
-典型请求处理顺序是：服务通过认证或 IPC/RPC 路径取得客户端令牌；调用 `ImpersonateNamedPipeClient`、`RpcImpersonateClient` 或 `ImpersonateSecurityContext` 将其附加到当前线程；在线程模拟期间执行请求所需的本机访问；最后调用 `RevertToSelf` 或 `RevertSecurityContext` 恢复线程身份；再关闭应用自己持有的 Token 句柄。在线程池中，恢复身份必须发生在工作线程返回池之前，否则下一项任务可能继承前一请求的安全上下文。若恢复失败，线程不得继续处理其他请求。
-
-`CloseHandle` 只释放调用者持有的句柄引用，不会代替 `RevertToSelf` 清除线程令牌。若应用调用 `DuplicateTokenEx` 创建副本，或把令牌用于子进程的主令牌，这些对象各自持有独立引用；关闭最初的句柄不会撤销副本、线程模拟或子进程令牌。它们的 `AuthenticationId` 仍然指向原登录会话 LUID。
-
-服务生命周期也必须分层理解。共享宿主中的某个服务报告 `SERVICE_STOPPED`，并不意味着承载它的 `svchost.exe` 已退出；只要同一宿主还有其他服务，进程主令牌和服务登录会话就继续存在。即使宿主进程退出，只要其他进程、线程或令牌句柄仍引用某个登录会话，该会话也会继续存在。只有当引用该 LUID 的令牌对象全部释放后，LSA 才能结束登录会话并记录相应注销事件。
-
-![服务线程模拟令牌与 LSA 登录会话的生命周期](./image/diagrams/service-thread-impersonation-lifecycle.svg)
-
-*补充示意图：线程模拟、句柄关闭、服务停止、宿主退出和登录会话删除是不同事件，必须按各自对象的引用关系判断。*
 
 对于这些内置服务身份，调用者无需提供普通用户密码，但这不意味着任何进程只要知道账户名称或 SID 就能取得相应令牌。服务控制管理器通过受保护的服务配置和系统登录路径启动服务；直接通过 LSA 请求这些特殊身份则涉及受信任的 LSA 调用路径及相应权限检查。`SeTcbPrivilege`（Act as part of the operating system）是高度敏感的系统特权，可用于建立受信任的 LSA 登录进程及执行特定受信任登录操作；它不是普通的“服务登录权限”，也不是进程创建 API 的通用要求。`LsaLogonUser` 并非所有调用都要求该特权：Microsoft 文档列出的特定情况包括使用子身份验证包、以特定方式使用 `KERB_S4U_LOGON`，以及传入非空 `LocalGroups` 参数。是否能请求某个内置服务身份，还必须结合调用所使用的 LSA 句柄、认证包及系统对该身份的专门处理判断，不能把 `SeTcbPrivilege` 简化为“防止服务账户在服务之外使用”的唯一安全边界。
 
@@ -5937,6 +5941,17 @@ NTLM 认证完成后，客户端和服务器各自保留一份本地 SSPI 安全
 **令牌引用决定 LSA 登录会话的存续。** NTLM 网络认证成功时，服务器侧建立 Network 登录会话，访问令牌的 `AuthenticationId` 指向该会话的 LUID。删除 SSPI 上下文会释放协议上下文资源；关闭凭据句柄会释放凭据集合引用；关闭访问令牌句柄则释放相应的 Token 对象引用。这些操作分别作用于不同对象。只要仍有进程主令牌、线程模拟令牌或复制令牌引用该登录会话，LSA 就继续保留该会话；当令牌引用计数归零时，登录会话才会删除。第 12 章“登录会话的引用生命周期”介绍了这套 LSA 引用计数规则。
 
 在代码清单 13-5 中，`Use-NtObject` 只在读取 `$token.User` 时暂时持有 `Get-LsaAccessToken` 返回的令牌对象，并在代码块结束时释放该句柄。这个示例用于检查已认证用户身份，并未把客户端令牌长期保留为服务线程的模拟令牌。若服务需要实际模拟客户端，应在请求处理期间显式管理令牌句柄和线程模拟状态，在请求结束时先撤销模拟，再释放自己持有的令牌句柄。
+
+
+
+
+![NTLM 安全上下文、凭据句柄与令牌的生命周期](./image/diagrams/ntlm-sspi-token-lifecycle.svg)
+
+*补充示意图：客户端与服务器分别管理本地 SSPI 上下文；服务器取得的客户端 Token 句柄及其副本，则继续影响 LSA 登录会话的引用计数。*
+
+
+
+
 #### 认证失败与应用拒绝：两个清理分支
 
 如果 `AcceptSecurityContext` 在令牌交换中返回终止错误，或者应用决定放弃尚未完成的交换，服务器应删除已经创建的部分 `CtxtHandle`；只有当所有使用该凭据句柄的上下文都已结束，才释放对应 `CredHandle`。此时没有向应用交付可用的客户端 Access Token。域账户的 NTLM 凭据验证可能在凭据权威计算机留下 4776；目标计算机是否记录 4625，则取决于失败是否进入本机登录审计路径及相应审核策略。
@@ -5948,13 +5963,6 @@ NTLM 认证完成后，客户端和服务器各自保留一份本地 SSPI 安全
 ![NTLM 身份验证失败与访问令牌清理](./image/diagrams/ntlm-authentication-failure-cleanup.svg)
 
 *补充示意图：认证失败时清理未完成上下文；认证成功后应用拒绝请求时，还必须单独撤销模拟并释放客户端令牌。*
-
-
-
-![NTLM 安全上下文、凭据句柄与令牌的生命周期](./image/diagrams/ntlm-sspi-token-lifecycle.svg)
-
-*补充示意图：客户端与服务器分别管理本地 SSPI 上下文；服务器取得的客户端 Token 句柄及其副本，则继续影响 LSA 登录会话的引用计数。*
-
 
 #### NTLM身份验证测试
 
@@ -6184,19 +6192,7 @@ Kerberos 服务认证完成后，服务器得到的是一个与远端客户端�
 
 - **服务进程主令牌**：由 SCM 在 Service 登录阶段为服务账户建立，代表服务进程本身。它通常在服务整个进程生命周期内保持不变；共享宿主中的服务还共用宿主进程主令牌。
 - **客户端访问令牌**：由服务器 LSA 根据 AP-REQ 中验证通过的票据、认证器、PAC 和本地策略建立，代表远端用户。代码清单 14-4 显示该登录会话的类型为 `Network`。服务可以通过 `QuerySecurityContextToken` 取得独立的 Token 句柄；如果要让当前工作线程以客户端身份访问本机资源，应调用 `ImpersonateSecurityContext` 或相应模拟 API，并在请求结束时调用 `RevertSecurityContext`。单纯取得 Token 句柄并不会自动把它设置为线程令牌。参见 [Microsoft：QuerySecurityContextToken](https://learn.microsoft.com/en-us/windows/win32/api/sspi/nf-sspi-querysecuritycontexttoken) 和 [ImpersonateSecurityContext](https://learn.microsoft.com/en-us/windows/win32/api/sspi/nf-sspi-impersonatesecuritycontext)。
-#### Kerberos 认证失败与安全上下文清理
 
-Kerberos 的失败位置决定目标端是否已经建立 Windows 登录会话。若错误发生在客户端 AS / TGS 阶段，例如预身份验证失败、目标 SPN 无法定位、账户限制或 KDC 拒绝签发服务票据，则客户端不会向目标服务发送可用的 AP-REQ。此时目标服务不会因这次请求建立该用户的 Network 登录会话或访问令牌。客户端应结束本次失败的 SSPI 上下文；但原有登录会话中的 TGT 或其他已缓存票据属于客户端自己的 LUID，不会因为本次 `CtxtHandle` 删除而自动清空。
-
-若客户端已经取得服务票据并发送 AP-REQ，失败可能发生在目标服务解密票据、验证认证器、重放检查或适用的 PAC Validation 阶段。`AcceptSecurityContext` 返回终止错误时，服务不应向应用交付可用的客户端 Token；若本地已经取得临时 Token 句柄，应独立关闭；随后删除部分 `CtxtHandle`，并在相关上下文全部结束后释放 `CredHandle`。若失败发生在 LSA 登录会话建立之后，身份验证路径还必须释放失败路径持有的令牌引用，使失败会话不会因遗留引用而长期存续。
-
-认证成功后，应用仍可能因资源 DACL、业务角色或应用策略拒绝请求。这是授权拒绝，不是 Kerberos 认证失败。若工作线程正在模拟客户端，应先调用 `RevertSecurityContext` 或相应恢复 API，再关闭应用持有的 Token 句柄，删除 `CtxtHandle`，并在不再需要时释放 `CredHandle`。其他线程、复制令牌或子进程仍引用同一 LUID 时，Network 登录会话继续存在；上下文删除不会清空客户端原有的 Kerberos 票据缓存。
-
-审计也应按阶段解释：DC 的 4768 / 4771 / 4772 对应 AS 请求及其失败；4769 / 4773 对应 TGS 服务票据请求及其失败；目标端 4624 / 4625 记录本机登录会话创建结果；PAC Validation 的 Security-Kerberos 与 Netlogon 专用事件记录另一条验证路径。任何一个事件都不能单独证明资源访问授权成功。
-
-![Kerberos 认证失败与 SSPI 上下文、票据缓存和访问令牌的生命周期](./image/diagrams/kerberos-authentication-failure-cleanup.svg)
-
-*补充示意图：KDC 票据失败、目标端 AP-REQ 验证失败和认证成功后的应用授权拒绝，分别对应不同的令牌与清理结果。*
 
 普通 AP-REQ 建立的客户端网络登录会话，不等于服务已经取得用户的 TGT。应区分以下几条路径：
 
@@ -6223,6 +6219,22 @@ Kerberos 的失败位置决定目标端是否已经建立 Windows 登录会话�
 
 *补充示意图：服务主令牌、AP-REQ 客户端令牌与可用于后续网络认证的委派凭据处于不同的身份和凭据层次。*
 
+
+
+
+#### Kerberos 认证失败与安全上下文清理
+
+Kerberos 的失败位置决定目标端是否已经建立 Windows 登录会话。若错误发生在客户端 AS / TGS 阶段，例如预身份验证失败、目标 SPN 无法定位、账户限制或 KDC 拒绝签发服务票据，则客户端不会向目标服务发送可用的 AP-REQ。此时目标服务不会因这次请求建立该用户的 Network 登录会话或访问令牌。客户端应结束本次失败的 SSPI 上下文；但原有登录会话中的 TGT 或其他已缓存票据属于客户端自己的 LUID，不会因为本次 `CtxtHandle` 删除而自动清空。
+
+若客户端已经取得服务票据并发送 AP-REQ，失败可能发生在目标服务解密票据、验证认证器、重放检查或适用的 PAC Validation 阶段。`AcceptSecurityContext` 返回终止错误时，服务不应向应用交付可用的客户端 Token；若本地已经取得临时 Token 句柄，应独立关闭；随后删除部分 `CtxtHandle`，并在相关上下文全部结束后释放 `CredHandle`。若失败发生在 LSA 登录会话建立之后，身份验证路径还必须释放失败路径持有的令牌引用，使失败会话不会因遗留引用而长期存续。
+
+认证成功后，应用仍可能因资源 DACL、业务角色或应用策略拒绝请求。这是授权拒绝，不是 Kerberos 认证失败。若工作线程正在模拟客户端，应先调用 `RevertSecurityContext` 或相应恢复 API，再关闭应用持有的 Token 句柄，删除 `CtxtHandle`，并在不再需要时释放 `CredHandle`。其他线程、复制令牌或子进程仍引用同一 LUID 时，Network 登录会话继续存在；上下文删除不会清空客户端原有的 Kerberos 票据缓存。
+
+审计也应按阶段解释：DC 的 4768 / 4771 / 4772 对应 AS 请求及其失败；4769 / 4773 对应 TGS 服务票据请求及其失败；目标端 4624 / 4625 记录本机登录会话创建结果；PAC Validation 的 Security-Kerberos 与 Netlogon 专用事件记录另一条验证路径。任何一个事件都不能单独证明资源访问授权成功。
+
+![Kerberos 认证失败与 SSPI 上下文、票据缓存和访问令牌的生命周期](./image/diagrams/kerberos-authentication-failure-cleanup.svg)
+
+*补充示意图：KDC 票据失败、目标端 AP-REQ 验证失败和认证成功后的应用授权拒绝，分别对应不同的令牌与清理结果。*
 
 #### Silver Ticket 与 PAC 验证
 
