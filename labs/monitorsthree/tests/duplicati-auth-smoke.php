@@ -2,8 +2,9 @@
 declare(strict_types=1);
 
 $passphrase = getenv('DUPLICATI_SERVER_PASSPHRASE');
-if (!is_string($passphrase) || $passphrase === '') {
-    fwrite(STDERR, "Missing DUPLICATI_SERVER_PASSPHRASE\n");
+$passphraseSalt = getenv('DUPLICATI_SERVER_PASSPHRASE_SALT');
+if (!is_string($passphrase) || $passphrase === '' || !is_string($passphraseSalt) || $passphraseSalt === '') {
+    fwrite(STDERR, "Missing Duplicati passphrase or salt environment value\n");
     exit(1);
 }
 
@@ -102,6 +103,9 @@ try {
     $nonceData = json_decode($nonceResponse, true, 512, JSON_THROW_ON_ERROR);
     if (empty($nonceData['Nonce'])) {
         throw new RuntimeException('Duplicati did not return a nonce');
+    }
+    if (!isset($nonceData['Salt']) || !hash_equals($passphraseSalt, (string)$nonceData['Salt'])) {
+        throw new RuntimeException('Duplicati nonce response salt does not match the rotated database salt');
     }
 
     $saltedPassphrase = base64_decode($passphrase, true);
