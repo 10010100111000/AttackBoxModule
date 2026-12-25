@@ -5,6 +5,11 @@ concurrency:
   cancel-in-progress: false
 
 on:
+  push:
+    branches:
+      - lab/htb-cctv
+    paths:
+      - ".github/workflows/cctv-build-smoke.yml"
   pull_request:
     branches:
       - main
