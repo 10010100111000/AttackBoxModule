@@ -2393,7 +2393,7 @@ Event 43/44 由 KDC 在处理票据并执行 Full PAC Signature 验证时记录�
 
 传统 PAC 验证通过 Netlogon 传递 PAC 签名相关数据，而 Network Ticket Logon 使用 NETLOGON_TICKET_LOGON_INFO 请求及 NETLOGON_VALIDATION_TICKET_LOGON 响应，将票据验证与授权数据提取纳入 DC 的处理流程。应区分 RPC 调用成功与票据验证成功：MS-APDS §3.2.5.3 允许调用正常返回但验证结果标记登录失败，因此调用方仍须检查返回的验证状态。参见 [MS-APDS §3.2.5.3](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-apds/c496d33c-2828-4702-8267-5b40f9b26047) 和 [MS-NRPC §3.2.4.2](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrpc/6e6a6d1b-465a-458a-9f37-ccf2b2cdddb7)。
 
-服务账户与接收身份验证的计算机账户位于不同域时，Network Ticket Logon 请求沿信任路径转发到服务账户所在域。路径中的每个域控制器都会按本域信任边界筛选授权数据，因此这项更新同时影响 PAC 签名验证和跨域授权数据过滤。
+服务账户与接收身份验证的计算机账户位于不同域时，Network Ticket Logon 请求沿信任路径转发到服务账户所在域。在适用的跨域返回路径中，Netlogon 按信任边界处理授权数据。筛除部分组 SID 或移除复合身份不一定导致登录失败；用户身份未通过信任边界检查则可能导致登录失败。响应结构中的 Results、KerberosStatus、NetlogonStatus 和 SourceOfStatus 分别提供结果标志、KDC 验证状态、Netlogon 传递状态及状态来源。票据验证与授权数据提取也是不同操作：MS-APDS §3.2.5.3 允许仅返回验证结果而不提取授权数据。因此不能假定每次成功验证都返回完整的用户、设备和声明信息。参见 [MS-NRPC §2.2.1.4.20](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrpc/97ff55d3-6bf3-4123-8d41-d419275ecd3d)。
 
 相关事件不再只出现在域控制器的 KDC 日志中：
 
