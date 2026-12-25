@@ -50,6 +50,7 @@ The key distinction is not an SVG MIME-type trick. The Lua validator and Node up
 - tests/html_bot_smoke.py: starts from registration, login and verification; uploads a harmless HTML file using the exact LAC malformed quoted-filename header; submits that file as evidence; verifies the admin bot executes it and creates a harmless public canary file.
 - tests/admin_bot_smoke.py: starts from registration, login and verification; submits a report; verifies the admin browser reads the protected h4 Flag, uploads it through the normal same-origin upload route, and makes it retrievable anonymously. The expected value comes from the release manifest.
 - tests/Dockerfile.attacker: runs the parser, HTML-bot and exact-Flag player smoke tests against the target.
+- tests/run_local_acceptance.sh: one-command local Docker build, health wait, player acceptance and cleanup; it does not invoke GitHub Actions.
 
 ## Local Docker acceptance
 
