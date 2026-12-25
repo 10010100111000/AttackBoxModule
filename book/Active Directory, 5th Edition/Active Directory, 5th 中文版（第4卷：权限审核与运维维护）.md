@@ -2178,6 +2178,12 @@ C:\> ntdsutil "authoritative restore" "restore subtree OU=Sales,DC=corp,DC=examp
 
 ### 18.4 使用快照
 
+历史界面：使用 LDP 和 ADUC 连接已挂载的目录快照。
+
+![Connecting to a mounted snapshot](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663549.webp)
+
+![Connecting to a mounted snapshot with ADUC](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663550.webp)
+
 Active Directory 数据库快照（Snapshot）利用卷影复制服务（VSS）保存某个时间点的目录数据库视图。该功能自 Windows Server 2008 引入，快照的数据仍依赖底层卷影复制存储，而非独立的完整数据库副本。管理员可以挂载快照，并通过 LDAP 客户端读取其中的历史数据，与当前目录进行比较。
 
 快照的主要用途是**查看和比较历史目录状态**，例如确认某个用户在修改前的属性值、检查 OU 的历史结构，或查找需要恢复的属性值。生产 AD DS 的还原仍须采用受支持的恢复流程及相应备份。
@@ -2268,6 +2274,10 @@ PS C:\> Enable-ADOptionalFeature -Identity 'Recycle Bin Feature' -Scope ForestOr
 
 #### 查找并恢复已删除对象
 
+原有对象恢复层次示意图。
+
+![Hierarchy for object recovery](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663553.webp)
+
 使用 `Get-ADObject` 时，需要指定 `-IncludeDeletedObjects`，才能查询已删除对象。LDAP 客户端通常使用 Show Deleted 控制（OID `1.2.840.113556.1.4.417`）访问删除状态对象；查询 Recycled Object 则涉及 Show Recycled 控制（OID `1.2.840.113556.1.4.2064`）。这些控制改变搜索可见范围，不会绕过目录访问控制。下面先查找被删除的用户，再检查其对象标识和原父容器：
 
 ~~~powershell
@@ -2355,6 +2365,10 @@ PS C:\> repadmin /replsummary
 
 ### 18.7 可重启的目录服务
 
+历史界面：停止 AD DS 时的依赖服务确认。
+
+![Stopping dependent services](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663554.webp)
+
 Windows Server 支持在操作系统正常运行期间单独停止和启动 Active Directory 域服务（Active Directory Domain Services，AD DS），从而在无需重启服务器的情况下执行部分目录维护任务。这种能力称为可重启的目录服务（Restartable AD DS），自 Windows Server 2008 起提供。AD DS 由服务控制管理器（SCM）管理，服务名称为 `NTDS`，其目录服务组件运行在 LSASS 进程中。停止 NTDS 服务后，LSASS 进程及 Windows 本地安全子系统仍然运行。
 
 当 AD DS 服务停止时，这台服务器暂时不能作为正常的域控制器处理目录请求。Kerberos 密钥分发中心（KDC）、Netlogon 等依赖目录服务的组件也会受到影响；AD 集成 DNS 区域的可用性同样依赖目录服务状态。因此，在生产环境停止 AD DS 前，应确认其他 DC 能够提供所需的身份验证、目录查询及 DNS 服务，并评估本机承担的 FSMO 角色等职责。
@@ -2386,6 +2400,10 @@ C:\> net start ntds
 
 #### 在线碎片整理与脱机碎片整理
 
+历史界面：数据库可用空间的事件记录。
+
+![Available space in the database](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663555.webp)
+
 AD DS 的垃圾回收负责清理达到保留期限的删除状态对象；在线碎片整理负责整理数据库内部空间，使已释放的页面能够被后续目录操作重新使用。前者处理目录对象的生命周期，后者管理数据库内部存储空间。在线碎片整理不会缩小磁盘上的 `ntds.dit` 文件；即使数据库内部出现大量可用空间，文件系统看到的文件大小也可能保持不变。
 
 脱机碎片整理（Offline Defragmentation）则会创建一份新的、空间布局更紧凑的数据库文件，并重建索引。它可能缩小 `ntds.dit` 在磁盘上占用的空间，但需要停止 AD DS 或进入 DSRM，并准备足够的临时磁盘空间。
@@ -2411,6 +2429,12 @@ ESE 完整性检查与 AD DS 语义数据库分析分别验证存储结构和目
 参考：[Microsoft：Offline defragmentation of Active Directory database](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/ad-database-offline-defragmentation)、[Microsoft：Semantic database analysis](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/complete-semantic-database-analysis-ad-db)。
 
 #### 更改目录服务还原模式管理员密码
+
+历史界面：通过计划任务同步 DSRM 密码的示例。现代管理方式参见本节正文。
+
+![Creating the scheduled task](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663556.webp)
+
+![DSRM Password Sync scheduled task](./image/18.%20Backup,%20Recovery,%20and%20Maintenance/httpatomoreillycomsourceoreillyimages1663557.webp)
 
 DSRM 管理员账户是域控制器进入目录服务还原模式时使用的本地维护账户。该账户独立于域管理员账户，凭据保存在本机 SAM 中。各 DC 分别维护自己的 DSRM 密码，AD DS 不复制这些密码；域用户密码的常规更改也不会自动更新 DSRM 密码。支持相应功能的现代环境还可以评估使用 Windows LAPS 管理 DSRM 密码，并确保灾难恢复时能够取得所需凭据。应将 DSRM 密码纳入特权凭据管理，限制知悉人员，并按组织的凭据轮换策略定期更改。
 
