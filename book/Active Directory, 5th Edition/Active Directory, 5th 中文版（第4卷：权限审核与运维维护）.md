@@ -108,7 +108,7 @@ AD 通过属性集（Property Set）、验证写入（Validated Write）与扩�
 
 属性集将多个目录属性组织在一个权限集合中。属性架构对象的 `attributeSecurityGUID` 指向属性集的 `rightsGuid`；对象 ACE 的 `ObjectType` 也可以引用该属性集 GUID。访问检查由此知道这条 RP/WP ACE 针对的是哪一组属性，而不是整个对象的全部属性。要判断一个属性属于哪个属性集，应查看其 `attributeSchema` 对象上的 `attributeSecurityGUID`，再与配置分区中相应 `controlAccessRight` 对象的 `rightsGuid` 对照。
 
-默认林中包含多个预定义属性集，例如个人信息（Personal Information）、公共信息（Public Information）、Web 信息（Web Information）和账户限制（Account Restrictions）。管理员也可以为自定义目录属性设计属性集。创建属性集时，需要创建相应的 `controlAccessRight` 定义，并将相关自定义属性的 `attributeSecurityGUID` 设置为该属性集的 GUID。属性集的成员关系由架构属性关联，而不是通过把属性对象加入某个普通 AD 组来建立。
+默认林中包含多个预定义属性集，例如个人信息（Personal Information）、公共信息（Public Information）、Web 信息（Web Information）和账户限制（Account Restrictions）。管理员也可以为自定义目录属性设计属性集。创建属性集时，需要创建相应的 `controlAccessRight` 定义，并将相关自定义属性的 `attributeSecurityGUID` 设置为该属性集的 GUID。属性集的成员关系由架构属性关联，而不是通过把属性对象加入某个普通 AD 组来建立。将新属性纳入已有属性集时，应审查既有引用该属性集 GUID 的 ACE：即使对象 DACL 未发生变化，属性集成员变化也可能扩大既有授权的实际覆盖范围。
 
 一个属性的 `attributeSecurityGUID` 是单值属性，因此一个属性在同一时刻只能关联一个属性集。修改现有内置属性的归属可能影响依赖原权限模型的系统组件和应用程序。对于自定义架构，通常更稳妥的做法是提前规划属性集；除非充分评估兼容性，不要随意移动已有系统属性。
 
@@ -208,7 +208,7 @@ ACE 的排列顺序会影响访问检查结果。Windows 管理工具通常维�
 
 AD DS 创建目录对象时，需要为对象建立安全描述符。对象类的默认安全描述符保存在架构分区中对应 `classSchema` 对象的 `defaultSecurityDescriptor` 属性内，内容采用 SDDL（Security Descriptor Definition Language，安全描述符定义语言）表示。它是**对象类的创建默认值**，不是每个用户对象实例都单独保存的一份架构属性。
 
-创建对象时，如果请求未提供安全描述符，AD DS 使用对象类默认安全描述符，并结合父容器上适用的继承 ACE 建立对象的安全描述符。创建请求提供安全描述符时，则按目录服务的安全描述符构造规则处理。默认 DACL 中的 ACE 按创建时的显式 ACE 处理。参见 [Microsoft Learn：Default Security Descriptor](https://learn.microsoft.com/en-us/windows/win32/ad/default-security-descriptor)。因此，不能仅凭 `defaultSecurityDescriptor` 的内容，就断言新建对象最终 DACL 中的所有 ACE。
+创建对象时，如果请求未提供安全描述符，AD DS 使用对象类默认安全描述符，并结合父容器上适用的继承 ACE 建立对象的安全描述符。创建请求提供安全描述符时，则按目录服务的安全描述符构造规则处理。默认 DACL 中的 ACE 按创建时的显式 ACE 处理。修改类的 `defaultSecurityDescriptor` 不会自动重写既有对象的 DACL；既有对象的权限变更需要独立实施，并评估继承和显式 ACE。参见 [Microsoft Learn：Default Security Descriptor](https://learn.microsoft.com/en-us/windows/win32/ad/default-security-descriptor)。因此，不能仅凭 `defaultSecurityDescriptor` 的内容，就断言新建对象最终 DACL 中的所有 ACE。
 
 理解默认权限时，至少要区分三个来源：
 
@@ -291,7 +291,7 @@ Exchange 等目录集成应用可能依赖特定属性集和目录对象权限�
 
 **Control Access 应尽量限定到具体属性**
 
-如果把通用的 `All Extended Rights` 授予某个用户或组，可能会赋予其远超单个机密属性所需的控制访问权限。更精确的方式是使用对象特定 ACE，将 Control Access 限定到目标属性或属性集的 GUID。这样授予的权限只适用于指定属性范围，而不是目录对象上的所有扩展权限。
+如果把通用的 `All Extended Rights` 授予某个用户或组，可能会赋予其远超单个机密属性所需的控制访问权限。更精确的方式是使用对象特定 ACE，将 Control Access 限定到目标属性或属性集的 GUID。对于机密属性，Control Access 检查与 Read Property 检查均须满足；仅授予 Control Access 不等于授予读取权限。属性集授权还可能覆盖同一集合中的其他属性，因此应同时检查属性集成员及实际 DACL。
 
 配置这类对象特定 Control Access ACE 时，需要确保 ACE 的 `ObjectType` 指向正确的属性 GUID 或属性集 GUID，并确认继承标志和 `InheritedObjectType` 使权限到达真正存放该属性值的对象。对于大量对象，通常可以在上级 OU 上配置适当的可继承 ACE，而不是逐个对象设置；但必须检查受保护对象是否阻止继承。
 
