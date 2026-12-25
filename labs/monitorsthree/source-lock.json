@@ -139,7 +139,7 @@
       "server_passphrase": "Wb6e855L3sN9LTaCuwPXuautswTIQbekmMAr7BrK2Ho=",
       "server_passphrase_salt": "xTfykWV1dATpFZvPhClEJLJzYA5A4L74hX7FK8XmY0I=",
       "backup_destination": "/source/opt/backups/cacti",
-      "root_backup_source": "/source/root",
+      "root_backup_source": "/source/root (or /source/root/root.txt)",
       "root_ssh_restore_target": "/source/root/.ssh/authorized_keys",
       "cron_restore_target": "/source/etc/cron.d",
       "compose_volumes": [
@@ -167,7 +167,8 @@
         "dindex": "3 original directory contents, including their list/manifest and nested vol entries, repacked as .dindex.zip",
         "note": "All nine archives are checked with unzip -t during the Docker build. The original scheduled backup may append additional volume sets at runtime."
       },
-      "root_flag_restore_target": "/source/tmp/root.txt (host-visible as /tmp/root.txt; Marcus can read the restored 0644 file)"
+      "root_flag_restore_target": "/source/tmp/root.txt (host-visible as /tmp/root.txt; Marcus can read the restored 0644 file)",
+      "root_backup_target_example": "file:///source/tmp/root/"
     },
     "flags": {
       "web": "monitorsthree_db.changelog.internal_reference",
