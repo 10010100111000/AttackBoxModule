@@ -8,7 +8,8 @@ RUN printf '%s\n' \
   "deb [check-valid-until=no] http://snapshot.ubuntu.com/ubuntu/$UBUNTU_SNAPSHOT/ jammy-security main restricted universe multiverse" \
   > /etc/apt/sources.list \
   && apt-get -o Acquire::Check-Valid-Until=false update \
-  && apt-get install -y --no-install-recommends \
+  && apt-get -o Acquire::Check-Valid-Until=false --allow-downgrades install -y --no-install-recommends \
+     libc6=2.35-0ubuntu3.3 libc-bin=2.35-0ubuntu3.3 \
      ca-certificates curl nginx mariadb-server mariadb-client \
      php8.1-cli php8.1-fpm php8.1-mysql php8.1-mbstring php8.1-curl \
      openssh-server openssl procps iproute2 iputils-ping netcat-openbsd less \
