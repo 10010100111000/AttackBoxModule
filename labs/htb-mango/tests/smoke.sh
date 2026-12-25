@@ -7,10 +7,18 @@ https_target="${2:-https://127.0.0.1:18443}"
 test "$(curl -sS -o /dev/null -w '%{http_code}' "$http_target/")" = "403"
 
 curl -fsS -H 'Host: staging-order.mango.ttp' "$http_target/" | grep -q 'Welcome Back!'
-curl -fsS -H 'Host: staging-order.mango.ttp' "$http_target/vendor/composer/installed.json" | python3 -c 'import json,sys; data=json.load(sys.stdin); packages=data if isinstance(data,list) else data.get("packages",[]); assert any(p.get("name")=="mongodb/mongodb" and p.get("version")=="1.5.1" for p in packages)' 
+curl -fsS -H 'Host: staging-order.mango.ttp' "$http_target/vendor/composer/installed.json" | python3 -c 'import json,sys; data=json.load(sys.stdin); packages=data if isinstance(data,list) else data.get("packages",[]); versions={p.get("name"):p.get("version") for p in packages}; assert versions.get("mongodb/mongodb")=="1.5.1"; assert versions.get("alcaeus/mongo-php-adapter")=="1.1.9"; assert versions.get("psr/log")=="1.1.0"'
 
 curl -kfsS -H 'Host: mango.ttp' "$https_target/" | grep -q 'Mango'
 curl -kfsS -H 'Host: mango.ttp' "$https_target/analytics.php" | grep -q 'Startup Density'
+curl -kfsS -H 'Host: mango.ttp' "$https_target/analytics.php" | grep -q 'cdn.flexmonster.com/2.7.9/flexmonster.js'
+curl -kfsS -H 'Host: mango.ttp' "$https_target/analytics.php" | grep -q 'cdn.flexmonster.com/codepen.key'
+curl -kfsS -H 'Host: mango.ttp' "$https_target/analytics.php" | grep -q '265.6'
+curl -kfsS -H 'Host: mango.ttp' "$https_target/analytics.php" | grep -q '284.8'
+
+# The original Flexmonster CodePen key validates on a codepen.io hostname.
+curl -kfsS -H 'Host: mango.ttp.codepen.io' "$https_target/analytics.php" | grep -q 'grid_charts'
+
 curl -kfsS -H 'Host: staging-order.mango.ttp' "$https_target/" | grep -q 'Search Results: 0 results found'
 
-echo "Mango HTTP/HTTPS smoke passed"
+echo "Mango HTTP/HTTPS, Composer disclosure, and Flexmonster analytics smoke passed"
