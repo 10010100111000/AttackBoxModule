@@ -599,7 +599,7 @@ WMI 筛选由 Windows XP、Windows Server 2003 及更新版本的组策略客户
 - ACL 可用于限制 GPO 仅应用于某些单个用户或计算机，或者用户组或计算机组。具体而言，在 GPO 上设置 ACL 以拒绝或允许访问，意味着您可以调整策略的影响范围，而不必采用将 GPO 应用于容器中所有用户或计算机的常规方法。
 - 慢速链路检测阈值可以通过组策略配置。慢速链路上的实际处理范围由客户端版本、各 CSE 的默认行为及对应策略决定；Windows Server 2003 时代的扩展默认值不能直接套用于现代 Windows。需要异步处理时，应评估 `SlowlinkDefaultToAsync` 对软件安装、文件夹重定向等前台同步扩展的影响。
 
-### 11.3. 管理组策略
+### 11.3 管理组策略
 
 组策略管理控制台（Group Policy Management Console，GPMC）是管理域 GPO 的主要工具。它用于查看 GPO 的链接范围、创建和编辑 GPO、管理筛选与权限、备份和还原策略，并运行组策略建模（Group Policy Modeling）和组策略结果（Group Policy Results）向导。建模功能模拟指定用户和计算机的策略结果；结果功能则报告目标计算机实际应用的策略。
 
@@ -1026,7 +1026,7 @@ GPO 备份与还原可以通过组策略管理控制台（Group Policy Managemen
 
 除 Windows 内置工具外，还有第三方工具可以补充 GPO 报告、健康检查、变更管理和故障排查。例如，SDM Software 提供 WMI Filter Validation、Group Policy Health Reporter、Registry.pol Viewer，以及扩展 GPMC 功能的 PowerShell cmdlet。此类工具属于可选的第三方辅助产品，并非 Windows GroupPolicy 模块的依赖；部署前应检查系统要求、版本兼容性和具体功能范围。参见 [SDM Software：Free Tools for Group Policy and Intune](https://sdmsoftware.com/free-tools/)。
 
-### 11.4. 组策略故障排除
+### 11.4 组策略故障排除
 
 如果任何时候需要调试组策略,有多种可选方案。这里我们将介绍其中几种,包括策略结果集( Resultant Set of Policy ,RSoP )工具。此外,我们还将了解如何强制更新组策略,并探究各种可用的日志记录选项——具体取决于客户端计算机所运行的 Windows 版本。
 
@@ -1209,7 +1209,7 @@ Windows Vista、Windows Server 2008 及更新版本通过 Windows 事件跟踪�
 
 Darren Mar-Elia（常用称呼为 GPOGuy）及 SDM Software 团队也持续发布组策略相关技术文章和工具。可从 [SDM Software 官方网站](https://sdmsoftware.com/)及其博客获取最新资料。
 
-### 11.5. 小结
+### 11.5 小结
 
 组策略通过组策略对象（Group Policy Object，GPO）将配置应用于 Active Directory 环境中的用户和计算机。每个 GPO 由 Active Directory 域服务（AD DS）中的组策略容器（Group Policy Container，GPC）和 SYSVOL 中的组策略模板（Group Policy Template，GPT）组成：GPC 保存目录侧的对象元数据和安全描述符，GPT 保存策略文件与设置。客户端处理 GPO 时需要读取两部分数据；AD DS 复制和 SYSVOL 复制分别分发各自的数据，版本号用于判断两部分内容是否同步。
 
@@ -1233,7 +1233,7 @@ GPO 进入适用范围并不代表其中的设置已经生效。客户端还必�
 
 Windows Server 2008 的 Active Directory 域服务（AD DS）引入了细粒度密码策略（Fine-Grained Password Policies，FGPP）。在此之前，一个域中的域账户通常共用同一套密码和账户锁定策略；如果需要对不同用户群体实施差异化要求，管理员往往只能借助自定义密码筛选器或拆分为多个域。FGPP 允许管理员在同一个域内，为不同用户或全局安全组指定不同的密码和账户锁定策略。
 
-### 12.1. 了解密码设置对象
+### 12.1 了解密码设置对象
 
 在 AD DS 中，细粒度密码策略由密码设置对象（Password Settings Object，PSO）表示。PSO 存储在域命名上下文的 `CN=Password Settings Container,CN=System` 容器中，对应的架构对象类为 `msDS-PasswordSettings`。
 
@@ -1243,7 +1243,7 @@ FGPP 由域控制器根据目录中的 PSO、对象关联关系和组成员关�
 
 > **注意**：如果您不熟悉 ADAC，请参阅《Active Directory》第 1 卷第 3 章。
 
-### 12.2. 细粒度密码策略的应用场景
+### 12.2 细粒度密码策略的应用场景
 
 在未部署 FGPP 的情况下，域用户的密码和账户锁定策略由域级账户策略统一控制。PSO 可以为符合适用条件的域用户覆盖域默认密码和账户锁定策略。PSO 不包含 Kerberos 策略；例如，Kerberos 票据的有效期等设置仍由域级 Kerberos 策略控制，不能通过为单个用户分配 PSO 来修改。
 
@@ -1338,7 +1338,7 @@ PSO 可以直接应用于用户对象，也可以通过全局安全组间接应�
 
 参考：[MS-ADTS：msDS-ResultantPSO 的构造算法](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/ad735d45-ba6a-42fc-a41c-e91ced8e72d9)、[Microsoft：Get-ADUserResultantPasswordPolicy](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-aduserresultantpasswordpolicy)。
 
-### 12.3. 创建密码设置对象
+### 12.3 创建密码设置对象
 
 创建 PSO 前，应先明确它所针对的用户范围、密码规则和账户锁定规则。PSO 位于域根目录下 System 容器中的 Password Settings Container。查看该容器时，若使用 Active Directory 用户和计算机（ADUC），需要启用“查看 → 高级功能”。
 
@@ -1385,7 +1385,7 @@ PS C:\> New-ADFineGrainedPasswordPolicy @policyParams
 
 创建 PSO 只完成对象定义，还没有指定它适用于哪些用户或组。下一节会介绍如何通过 ADAC 或 PowerShell 管理关联关系。
 
-### 12.4. 管理密码设置对象
+### 12.4 管理密码设置对象
 
 ADAC 提供管理 PSO 的图形界面，可用于配置密码和账户锁定设置、关联用户与全局安全组，以及查看指定用户最终生效的策略。对于批量管理和自动化场景，可以使用 Active Directory PowerShell 模块提供的相应 cmdlet。
 
@@ -1533,7 +1533,7 @@ PDC Emulator 负责域内的账户锁定处理，并参与跨 DC 的密码验证
 密码过期、账户到期、账户被禁用和账户被锁定是彼此独立的状态。即使用户提供了正确密码，也可能因为其中某项限制或其他身份验证条件而无法完成新的认证。还应区分“新认证失败”和“现有会话被终止”：Windows 登录会话、访问令牌、服务安全上下文、Kerberos 票据和应用连接都有各自的生命周期。密码修改、账户禁用或账户锁定不会自动重写所有已签发的令牌和票据，也不保证立即断开每一个已经建立的连接。需要立即撤销访问时，应针对实际资源和协议执行相应的会话终止、票据失效或凭据轮换措施，而不能只依赖账户状态变化。
 
 参考：[Microsoft：User Security Attributes](https://learn.microsoft.com/en-us/windows/win32/ad/security-properties)、[MS-ADTS：msDS-User-Account-Control-Computed](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/b80798ae-1f8c-4d30-9d80-a1f3281e96e2)、[MS-ADTS：msDS-UserPasswordExpiryTimeComputed](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f9e9b7e2-c7ac-4db6-ba38-71d9696981e9)、[MS-ADTS：Urgent Replication](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/2613d001-9c92-4190-8493-70748d33c2c0)、[Microsoft：PDC Emulator FSMO Role](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-fsmo-roles)、[Microsoft：Account lockout duration](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/account-lockout-duration)。
-### 12.5. 委派 PSO 的管理权限
+### 12.5 委派 PSO 的管理权限
 
 规划 FGPP 时，需要明确由哪个团队或系统负责创建、配置和关联 PSO。常见的责任主体包括 Active Directory 管理团队、信息安全团队，以及负责账户预配的身份管理系统。
 
@@ -1563,7 +1563,7 @@ PDC Emulator 负责域内的账户锁定处理，并参与跨 DC 的密码验证
 如果使用身份管理系统（Identity Management System）或预配工具（Provisioning Tool）管理 PSO，应向该工具运行所用的服务账户授予维护关联关系所需的权限。具体而言，可以按实际流程授予其修改 PSO 的 `msDS-PSOAppliesTo` 属性，和/或管理相应全局安全组成员身份的权限。应遵循最小权限原则，只委派自动化流程实际需要的对象和属性权限，不要因此授予不必要的域管理权限。
 
 > **注意**：有关 Active Directory 权限和委派的详细信息，请参阅《Active Directory》第 4 卷第 16 章。
-### 12.6. 小结
+### 12.6 小结
 
 细粒度密码策略（Fine-Grained Password Policies，FGPP）允许管理员通过密码设置对象（Password Settings Object，PSO），在同一个域内为不同用户群体设置不同的密码和账户锁定策略。PSO 可以直接关联到用户，也可以关联到全局安全组。当多个 PSO 可能适用于同一用户时，域控制器会先根据直接关联或组关联确定候选集合，再按优先级和 `objectGUID` 选择唯一的有效 PSO；不同 PSO 的设置不会逐项合并。如果没有适用的 PSO，则使用域默认密码和账户锁定策略。
 
@@ -1586,7 +1586,7 @@ Windows 2000 初期的 AD 部署往往包含大量域，但随着目录服务和
 - 一台 DC 只承载其所属域的完整域命名上下文，不会同时承载其他域的完整域分区。全局编录（Global Catalog，GC）可以保存林中其他域对象的部分属性，但这不是其他域的完整可写副本。假设美国的林根域下有三个分别对应业务部门的子域，而东欧或拉丁美洲某办事处的员工分别属于这三个域。如果需要在当地为三个域分别提供 DC，就必须部署三个 DC 实例；这些实例可以是运行在同一物理主机上的虚拟机，并不一定需要三台独立物理服务器，但每个 DC 实例仍需分别更新、管理和监控。
 - GPO 的数量、配置内容及处理方式都会影响启动与登录性能。GPO 可链接到站点、域和 OU。若十层 OU 的每一层都链接了适用的 GPO，处理工作可能多于仅有五层的结构；但若两个结构都只有两层链接了 GPO，则不能仅凭 OU 深度推断实际处理开销。
 
-### 13.1. 设计的复杂性
+### 13.1 设计的复杂性
 
 Active Directory（AD）是一项复杂的目录服务，其逻辑结构设计需要同时考虑组织管理、网络拓扑、复制和安全边界。先看图 13-1：它展示了一家名为 PetroCorp 的虚构跨国公司的网络环境。
 
@@ -1612,7 +1612,7 @@ Active Directory（AD）是一项复杂的目录服务，其逻辑结构设计�
 
 图 13-2 展示了域内 OU 的层次结构，以及链接到不同 OU 的组策略对象（Group Policy Object，GPO，图中以梯形表示）。用户和计算机对象放置在不同的 OU 中，使不同的 GPO 可以作用于相应范围。接下来的设计原则和流程，将帮助你根据组织自身的管理需求规划类似的结构。
 
-### 13.2. 从何处着手
+### 13.2 从何处着手
 
 开始设计前，应先收集组织、网络和现有目录环境的信息。至少需要准备：
 
@@ -1623,7 +1623,7 @@ Active Directory（AD）是一项复杂的目录服务，其逻辑结构设计�
 
 收集完这些信息后，你就可以着手规划设计了。
 
-### 13.3. 设计过程概述
+### 13.3 设计过程概述
 
 命名空间设计过程分两个阶段进行：
 
@@ -1845,7 +1845,7 @@ AD DS 通常以林作为目录服务的安全边界，以域作为账户管理�
 
 例如，如果我们以 *cohovines.com* 作为域树根，且北美、欧洲和亚太地区都需要单独的域，可以分别将其命名为 *northamerica.cohovines.com*、*europe.cohovines.com* 和 *asiapacific.cohovines.com*。如果亚太地区需要为日本单独设置一个域，我们会将此域排列在 *AsiaPacific* 之下，即 *japan.asiapacific.cohovines.com*。
 
-### 13.5. 内部域结构的设计
+### 13.5 内部域结构的设计
 
 完成林与域的逻辑结构规划后，就可以分别设计各域的内部结构。可先从林根域开始，再按域树逐一处理子域和其他树根域。
 
@@ -1986,7 +1986,7 @@ UPN 的用户名部分也不必与 `sAMAccountName` 相同。如果通过 LDAP �
 
 如果计划委派组的创建和管理，建议使用身份治理或身份预配工具集中管理组对象，并为每个组记录用途、所有者、审批流程、审核记录和生命周期。这有助于减少目录中用途或所有者不明的组无序增长。Microsoft Forefront Identity Manager（FIM）是历史上的产品示例；实际部署时，应根据当前产品支持状态和组织需求选择仍受支持的身份治理或预配平台。
 
-### 13.6. 其他设计注意事项
+### 13.6 其他设计注意事项
 
 在许多情况下，你可能需要多次修订设计。当然，组策略对象( Group Policy Object ,GPO)会影响你组织用户和计算机对象的方式，因此我们不认为走一遍设计流程就足够了。
 
@@ -1999,7 +1999,7 @@ UPN 的用户名部分也不必与 `sAMAccountName` 相同。如果通过 LDAP �
 - AD DS 通常适合保存相对稳定、需要作为目录信息长期查询的数据。数据变更频率如果高于复制延迟所能接受的范围，频繁写入可能造成复制开销，并使不同副本在一段时间内呈现不同状态。对于变化频繁、生命周期较短的数据，应评估应用程序分区（Application Directory Partition）、AD LDS 或动态对象等方案。应用程序分区允许管理员控制副本放置范围；动态对象则通过 TTL 控制对象的有效期。两者解决的问题不同，不能把动态对象本身理解为复制范围控制机制。
 - GC 并不会保存林中每个对象的全部属性。它包含林中各域的对象条目，但通常只复制架构中标记为属于部分属性集（Partial Attribute Set，PAS）的属性。扩展架构或将自定义属性加入 GC 前，应评估其搜索价值、复制成本和数据敏感性。对于计划存储在 AD DS 中的每种对象类型，应查看架构定义，确认哪些属性会复制到 GC。参见 [Microsoft：Including Attributes in the Global Catalog](https://learn.microsoft.com/en-us/windows/win32/ad/attributes-included-in-the-global-catalog) 和 [About Application Directory Partitions](https://learn.microsoft.com/en-us/windows/win32/ad/about-application-directory-partitions)。
 
-### 13.7. 设计示例
+### 13.7 设计示例
 
 在探讨了命名空间和OU结构的设计之后，接下来应当展示一些实际的设计示例。我们虚构了几家组织，它们将作为演示设计流程的良好范例。虽然这里没有详尽介绍这些组织的所有细节，但所提供的信息足以让你尝试进行合理的设计。在后续章节中，我们将根据设计的不同部分需求，逐步展开每家公司的相关信息。
 
@@ -2326,7 +2326,7 @@ Fabrikam 正在使用桌面管理解决方案跟踪其所有台式机和笔记�
 
 组由中央组管理系统创建。创建流程应根据用途生成组的显示名称和 `sAMAccountName`，并检查域内唯一性及命名长度。
 
-### 13.8. 识别理想设计的潜在问题
+### 13.8 识别理想设计的潜在问题
 
 可以说，设计活动目录( Active Directory )的“最佳”方法有很多种，具体取决于你咨询的对象是谁。我们建议采用迭代式方法，而由于众多相互竞争的因素交织在一起，这种迭代过程往往也是不可避免的。在本章第一遍阅读时，你将获得命名空间( Namespace )的草案设计。在第14章中，你将获得站点和复制设计的草案。随后你会遇到一个问题：基于新的站点和复制设计草案，你的命名空间设计可能需要调整，尤其是在我们刚刚讨论过的域复制和服务器放置方面。修改完命名空间设计之后，你可以坐下来从宏观层面审视组策略对象( Group Policy Object ,GPO )设计（参见第11章和第15章），因为这会影响你之前在命名空间设计中起草的组织单位( Organizational Unit ,OU )结构。
 
@@ -2336,7 +2336,7 @@ Fabrikam 正在使用桌面管理解决方案跟踪其所有台式机和笔记�
 
 请不要认为本节中看到的设计就是在指示你应该如何设计自己的目录。我们认为它们是极好的起点，但你需要根据自己的需求，制定最适合你组织的设计方案。
 
-### 13.9. 总结
+### 13.9 总结
 
 本章介绍了 Active Directory 逻辑结构设计的五个主要步骤：
 
@@ -2361,7 +2361,7 @@ AD 复制需要从两个相互关联、但职责不同的过程来理解：
 
 本章重点讨论第一个过程，介绍如何将企业网络映射为 AD 站点拓扑，并通过站点链接控制跨站点复制路径、优先级和时间窗口。
 
-### 14.1. 站点内与站点间拓扑
+### 14.1 站点内与站点间拓扑
 
 AD DS 使用站点内（Intrasite）和站点间（Intersite）两种模型构造复制拓扑。KCC 是运行在每台域控制器上的内置进程：在站点内，它根据同一站点中各 DC 所持有的目录分区副本生成连接；在站点间，它根据管理员配置的站点链接、开销、计划和传输方式计算复制路径。每个站点的站点间拓扑生成器（ISTG）负责协调该站点的站点间拓扑计算。
 
@@ -2648,7 +2648,7 @@ KCC 的拓扑计算周期、站点内变更通知延迟、站点间复制间隔�
 
 参考：[Active Directory Replication Concepts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/replication/active-directory-replication-concepts)、[Setting Site Link Properties](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/setting-site-link-properties)。
 
-### 14.2. 为复制设计站点和链接
+### 14.2 为复制设计站点和链接
 
 设计复制拓扑时，应同时考虑 WAN 带宽、复制数据量和允许的目录同步延迟。站点的用途也不限于目录复制：客户端可借助站点定位合适的域控制器、DFS 资源及其他支持站点感知的应用服务。原书举出的例子还包括 System Center Configuration Manager 分发点和 Exchange 邮件路由。本节介绍站点及站点链接的规划过程。
 
@@ -2743,7 +2743,7 @@ AD DS 站点由一个或多个 TCP/IP 子网组成，这些子网之间应具有
 
 如果底层网络并非完全可路由，或组织需要控制跨防火墙、隔离网络区域的复制流量，则应先禁用自动桥接，再根据真实网络可达性和预期复制边界创建明确的站点链接桥。这样可以避免 KCC 根据逻辑传递关系计算出物理网络无法支持的 DC 复制连接。创建桥接时，桥中的站点链接必须通过共同站点形成可传递路径；若链接之间没有共同站点，就无法组成有效的桥接路径。创建桥接前，还应核对桥接范围内站点之间是否存在端到端网络路由，以及相应目录分区的副本是否位于预期的 DC 上。
 
-### 14.3. 设计示例
+### 14.3 设计示例
 
 在考虑了这五个步骤之后，让我们再次审视上一章中的三个示例，看看它们的站点拓扑将需要哪些要素。
 
@@ -2880,11 +2880,11 @@ Fabrikam 在整个企业中部署了大量可感知 Active Directory 的应用�
 
 图 14-8. 站点链路开销的平方根反比公式
 
-### 14.4. 其他资源
+### 14.4 其他资源
 
 Microsoft 曾发布《Windows Server 2003 Active Directory Branch Office Guide》，用于指导拥有大量 WAN 站点、且需要在各站点部署 Active Directory 本地副本的组织规划分支机构环境。例如，大型零售连锁企业可能设有一个总部和数百家门店，所有门店都连接到同一个林。该指南包含当时针对 DC、复制拓扑和分支机构运维的设计经验，可作为理解历史架构的参考；但其中的操作步骤、工具和 Windows Server 2003 特定建议不能直接套用到现代 AD DS 环境。该指南属于历史资料，原 Microsoft Download Center 下载入口可能已归档。现代部署应优先参考 Microsoft 当前的 [Creating a Site Link Design](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/creating-a-site-link-design) 和 [Determining the Cost](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/determining-the-cost)。
 
-### 14.5. 总结
+### 14.5 总结
 
 本章介绍了如何根据企业网络结构设计 Active Directory 站点拓扑，以及如何判断哪些站点需要部署域控制器（Domain Controller，DC）。AD 站点信息不仅影响复制拓扑，也用于 DC Locator 和客户端资源定位；DFS 等支持站点感知的服务同样可以利用站点信息选择合适的服务端点。
 
@@ -2902,7 +2902,7 @@ KCC 根据目录分区的副本位置自动生成和维护复制拓扑：站点�
 
 本章深入探讨组策略对象( Group Policy Object ,GPO)，重点介绍如何有效地使用组织单位( Organizational Unit ,OU)和组来构建 Active Directory 部署，以便充分利用组织中所需的 GPO。
 
-### 15.1. 使用 GPO 辅助设计组织单位结构
+### 15.1 使用 GPO 辅助设计组织单位结构
 
 第 13 章介绍了如何设计 Active Directory（AD）组织单位（Organizational Unit，OU）层次结构。本章进一步讨论组策略对象（Group Policy Object，GPO）如何影响 OU 设计。影响 OU 结构的两个关键因素是管理权限委派和 GPO 的链接范围。
 
@@ -2989,7 +2989,7 @@ KCC 根据目录分区的副本位置自动生成和维护复制拓扑：站点�
 
   虽然建议将相似设置，或与同一管理事项相关的设置，放在同一个 GPO 中，但也可以只使用少量包含大量设置的大型 GPO，而不是拆分为许多较小的 GPO。单体式设计需要处理的 GPO 数量较少，通常更有利于缩短处理时间；但由于单个 GPO 包含大量设置，权限委派会更加困难。分段式 GPO 更便于按职责委派管理，但策略数量增加也可能影响性能。实际设计应结合网络环境和管理需求，在两种方式之间取得平衡。
 
-### 15.2. 设计示例
+### 15.2 设计示例
 
 本节回顾第 13 章介绍的三个组织案例，并根据各自的业务特点和管理需求，讨论相应的组策略（Group Policy）设计方案。
 
@@ -3061,7 +3061,7 @@ Fabrikam 的组策略需求主要来自两个方面：
 
 图 15-3. Fabrikam 组策略设计
 
-### 15.3. 本章小结
+### 15.3 本章小结
 
 组策略（Group Policy）是 Active Directory 管理与配置控制的重要机制。本章在第 11 章介绍的 GPO 处理流程、作用域、筛选和继承机制基础上，进一步说明如何根据 OU 结构、权限委派、用户与计算机的管理边界规划 GPO。设计时需要同时考虑策略适用范围、处理性能、可维护性和安全管理要求，并在单体式与分段式 GPO 设计之间作出权衡。
 
