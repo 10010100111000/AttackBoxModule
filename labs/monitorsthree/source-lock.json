@@ -78,7 +78,8 @@
     "original_duplicati_database_found": true,
     "original_duplicati_database_reused_in_build": true,
     "original_local_backup_database_reused_in_build": true,
-    "original_backup_volumes_repacked_in_build": true
+    "original_backup_volumes_repacked_in_build": true,
+    "duplicati_auth_material": "The imported Duplicati-server.sqlite is authoritative: server-passphrase=Wb6e855L3sN9LTaCuwPXuautswTIQbekmMAr7BrK2Ho= and server-passphrase-salt=xTfykWV1dATpFZvPhClEJLJzYA5A4L74hX7FK8XmY0I=. A separate passDupl.js writeup contains a different salt; it is not used because it does not match the imported server database."
   },
   "runtime": {
     "base": "Ubuntu 22.04",
