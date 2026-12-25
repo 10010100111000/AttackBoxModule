@@ -907,9 +907,11 @@ Active Directory 需要防止普通 OU 管理委派意外影响域内高权限�
 
 该对象的 `nTSecurityDescriptor` 保存受保护账户和组使用的安全描述符模板。它本身也受到继承保护，避免父容器权限变化影响模板。
 
-**SDProp 是定期执行模板维护的过程**
+**受保护账户的周期性模板维护**
 
 SDProp（Security Descriptor Propagator）默认每隔 60 分钟在该域 PDC Emulator 所在的域控制器上运行。它枚举当前域中属于受保护范围的安全主体，将其安全描述符与 AdminSDHolder 模板进行比较；如果需要修正，就把模板中的安全描述符应用到受保护对象，并禁用该对象的 DACL 继承。
+
+这里所说的 SDProp 是 Microsoft 管理文档中与 AdminSDHolder 相关的周期性保护任务。它与目录服务在父对象安全描述符发生变化时重新计算子对象继承权限的普通安全描述符传播机制应分别理解：前者维护受保护主体的模板权限，后者维护目录层级中的安全描述符继承。
 
 因此，AdminSDHolder 和 SDProp 的分工是：
 
@@ -1176,6 +1178,8 @@ ADAC 的 Dynamic Access Control 节点集中管理声明类型、资源属性、
 
 此时，文件服务器在检查访问请求时，会同时考虑文件/文件夹原有的 NTFS DACL 和已应用的中央访问策略。CAP 不会简单替换 NTFS DACL：两者共同参与访问判断。用户必须通过 NTFS DACL 的访问检查，也必须满足适用的中央访问策略要求，才能获得相应访问权限。CAP 不能用来绕过原有 DACL 授予访问。
 
+当一个 CAP 包含多条中央访问规则时，应先根据各规则的目标资源条件确定适用规则，再检查这些规则的当前权限。请求的访问权必须同时满足所有适用规则的约束，而不是从多条规则中任选一条允许规则即可获得访问权。目标资源条件不匹配的规则不参与该资源的权限限制。
+
 **建议模式与强制模式**
 
 创建中央访问规则时，可以选择以建议（Staging）方式评估规则，或将规则作为实际访问控制要求执行。
@@ -1223,6 +1227,12 @@ DAC 的用户声明和设备声明通过 Kerberos 身份验证链路到达文件
 `计算机配置 → 策略 → 管理模板 → 系统 → Kerberos`
 
 启用 **Kerberos client support for claims, compound authentication and Kerberos armoring**。启用后，支持这些扩展的客户端会与 KDC 协商声明、设备身份材料和 Armoring。未启用时，客户端不会主动使用这些 Kerberos 扩展；但 KDC 在 `Always provide claims` 模式下仍可为适用账户提供用户声明，不能因此推断资源服务器一定拿不到用户声明。设备声明则需要复合身份验证及相应的服务端支持。
+
+**Kerberos Armoring 与复合身份验证的区别**
+
+Kerberos FAST（Flexible Authentication Secure Tunneling）为 Kerberos 预身份验证及相关协议交换提供受保护的通道。复合身份验证则使服务端能够在用户身份之外获得设备身份相关的授权信息。二者可以在同一认证流程中协作，但 Armoring 本身不会授予文件访问权限，也不能单凭请求使用 FAST 就认定服务票据包含设备声明。设备身份的 SID、设备组成员关系和设备声明也属于不同的授权数据。
+
+参考：[RFC 6113：A Generalized Framework for Kerberos Pre-Authentication](https://www.rfc-editor.org/rfc/rfc6113)。
 
 **资源服务器：声明是否接受复合身份**
 
