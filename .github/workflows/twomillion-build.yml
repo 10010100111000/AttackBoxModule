@@ -1,4 +1,4 @@
-name: TwoMillion Docker build
+name: TwoMillion Docker Web-stage build
 
 on:
   push:
@@ -34,7 +34,6 @@ jobs:
             --network twomillion-ci \
             --network-alias twomillion-target \
             -p 127.0.0.1:18080:80 \
-            -p 127.0.0.1:10022:22 \
             ttp-twomillion:ci
           for attempt in $(seq 1 90); do
             status="$(docker inspect --format '{{.State.Health.Status}}' twomillion-ci)"
@@ -65,22 +64,15 @@ jobs:
             --output /tmp/twomillion-api-v1.json \
             http://127.0.0.1:18080/api/v1
           grep -q 'admin' /tmp/twomillion-api-v1.json
-          nc -z 127.0.0.1 10022
-          echo "Landing page, API route map and SSH listener are reachable."
+          echo "Landing page and API route map are reachable."
 
       - name: Install application test dependencies
-        run: python3 -m pip install --disable-pip-version-check requests==2.32.3 paramiko==3.5.1
+        run: python3 -m pip install --disable-pip-version-check requests==2.32.3
 
       - name: Validate invite, registration, login and application roles
         env:
           TWOMILLION_TARGET: http://127.0.0.1:18080
         run: python3 labs/twomillion/tests/app_acceptance.py
-
-      - name: Validate SSH credential reuse and User Flag
-        env:
-          TWOMILLION_SSH_HOST: 127.0.0.1
-          TWOMILLION_SSH_PORT: "10022"
-        run: python3 labs/twomillion/tests/host_acceptance.py
 
       - name: Show target logs on failure
         if: failure()

@@ -1,17 +1,16 @@
 ---
-category: Linux Privilege Escalation
+category: Web Security
 tags:
-  - Web 安全
-  - Linux 基础
-  - Linux 提权
+  - Authentication Bypass
+  - Command Injection
 summary: 两百万用户纪念活动重新开放注册。邀请码、账户设置与连接配置都交给了同一套 API。
 level: easy
 lab: twomillion
 ---
 
-TwoMillion 的周年活动正在进行，平台邀请访客通过邀请码完成注册。登录后，用户可以访问旧版控制面板和连接配置页面。最近一次后台更新似乎没有经过完整验证，运维团队也留下了一些尚未处理的系统维护记录。
+TwoMillion 的周年活动正在进行，平台邀请访客通过邀请码完成注册。登录后，用户可以访问旧版控制面板和连接配置页面。最近一次后台更新似乎没有经过完整验证，管理员接口与连接配置流程之间也存在值得调查的权限边界。
 
-将 2million.trytopwn.test 解析到目标地址后开始调查。沿着 Web 应用、账户身份与主机权限之间的关系推进，最终取得目标系统的 root 权限。
+从公开入口开始检查应用的正常业务和 API 行为，沿着账户权限与 VPN 配置生成流程推进，最终取得 Web 服务上下文中的检查点。
 
 ~~~quiz
 title: Web Flag
@@ -21,27 +20,5 @@ prompt: |
 answer: "TTP{m2w3b7q5n4c6v2kp}"
 match: trim
 hint: |
-  从管理员 API 的行为入手，确认服务端如何处理账户权限更新与连接配置请求。
-~~~
-
-~~~quiz
-title: User Flag
-kind: flag
-prompt: |
-  取得本地 admin 用户的访问权限后，提交其主目录中的 User Flag。
-answer: "TTP{m2u3s7r5q4n6c2kp}"
-match: trim
-hint: |
-  检查 Web 应用配置中的数据库凭据，并验证它们是否在主机账户中重复使用。
-~~~
-
-~~~quiz
-title: Root Flag
-kind: flag
-prompt: |
-  完成最后的本地权限提升后，提交 root 用户保存的 Root Flag。
-answer: "TTP{m2r3t7x5p4q6n2kc}"
-match: trim
-hint: |
-  阅读 admin 用户的本地邮件，检查当前 glibc 版本，并对照动态加载器的环境变量处理行为。
+  从管理员 API 的权限判断入手，再跟踪 VPN 配置生成接口如何处理用户提供的用户名。
 ~~~

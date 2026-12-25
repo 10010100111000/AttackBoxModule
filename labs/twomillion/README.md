@@ -1,59 +1,48 @@
-# TwoMillion — Docker-only HTB reconstruction
+# TwoMillion — Docker Web-stage reconstruction
 
-TwoMillion reconstructs the retired HTB Linux/Easy machine as one target container. The original public HTML and JavaScript capture is reused; the private PHP backend is reconstructed from independently published source fragments and public route observations.
+This is the first delivery of the TwoMillion reconstruction: a Web-only Docker target. It reproduces the original application's public pages, invite and account flows, administrator authorization flaw, and VPN command-injection path. It is not presented as a complete reproduction of the original HTB machine.
 
 ## Target stack
 
-- Ubuntu 22.04 userspace from the official `jammy-20230624` base image, upgraded against the September 29, 2023 package snapshot.
-- Nginx, PHP 8.1 FPM, MariaDB and OpenSSH.
-- One target container exposes HTTP/80 and SSH/22.
-- The application database is htb_prod. The database account and local admin account reuse the original public credential.
+- Ubuntu 22.04 userspace from the official jammy-20230624 base image, using the September 29, 2023 package snapshot.
+- Nginx, PHP 8.1 FPM and MariaDB.
+- One target container exposes HTTP/80 only.
 - Required player hostname: 2million.trytopwn.test.
+- The original captured public HTML and JavaScript are reused; the private PHP backend is reconstructed from independently published source fragments and observed API contracts.
 
-## Reconstructed behavior
+## Reconstructed Web behavior
 
-The application implements the observed invite, registration, login, dashboard, Access and API routes. The original authorization type bug is retained: AdminController::is_admin() returns a JSON string, while update_settings() treats that non-empty string as a boolean. A logged-in non-admin can therefore update the account role. The administrator VPN route passes the supplied username unchanged into the VPN regeneration helper, where it is interpolated into the shell command that runs gen.sh; the same raw value is then interpolated into a shell_exec command that reads the generated profile. Only the session-derived normal-user VPN path sanitizes the stored username. This preserves the original www-data command-injection foothold.
+The application implements the observed invite, registration, login, dashboard, Access, Rules, Change Log and API routes.
 
-The .env file contains the database credential reused by the local admin account. The Web Flag is an additional TryToPwn objective stored in that same configuration file.
+The original AdminController authorization type bug is retained: is_admin() returns a JSON string, while update_settings() treats that non-empty string as a boolean. A logged-in non-admin can therefore update the account role. After re-login, the administrator VPN route accepts a user-controlled name and passes it unchanged into both the VPN generation command and the profile-read shell command. This preserves the original www-data command-injection path.
 
-## Docker-only Root adaptation
+The application configuration remains at /var/www/html/.env, owned by root:www-data with mode 0640. Nginx blocks direct HTTP access to /.env; the Web Flag is intended to be retrieved through the server-side command-execution path.
 
-The original HTB machine used CVE-2023-0386 in the shared Linux kernel. Docker containers share the host kernel, so running that kernel exploit inside a target container would cross the intended isolation boundary. This Lab does not run CVE-2023-0386.
+## Docker-stage scope
 
-The Root stage instead uses the genuine glibc dynamic-loader vulnerability CVE-2023-4911 (Looney Tunables) in the pinned Ubuntu 22.04 userspace. The public PoC is compiled in a build stage, and its patched libc is included in /opt/looney. This is a deliberate Docker adaptation, not a claim that the original HTB target used CVE-2023-4911.
+The Docker edition contains one objective: the Web Flag.
 
-## Flags
+The original User step is a short credential-reuse path: read the database password from .env, reuse it for SSH as the local admin account, and read the User Flag. It does not add a separate local enumeration or privilege-boundary exercise, so this stage is intentionally omitted from the Docker edition.
 
-- Web: /var/www/html/.env (root:www-data, 0640).
-- User: /home/admin/user.txt (root:admin, 0640).
-- Root: /root/root.txt (root:root, 0600).
+The Docker image therefore does not include the local admin account, OpenSSH service, User Flag or Root Flag. The original SSH credential-reuse stage and the original CVE-2023-0386 OverlayFS Root stage are deferred to the VM edition, where the target can run its own Guest Kernel. No CVE-2023-4911 substitute is included in this Docker image.
 
-Release 1.0.0 values are immutable in flags/releases/1.0.0.json and baked into the image. The target does not rotate Flags at startup.
+The Web Flag is an additional TryToPwn objective in the original-style application configuration. Its release value is fixed in flags/releases/1.0.0.json; the manifest is build metadata and is not copied into the runtime image.
 
 ## Local build
 
-```sh
-docker build -f labs/twomillion/Dockerfile -t ttp-twomillion:dev labs/twomillion
-docker run --rm -d --name twomillion-dev -p 127.0.0.1:18080:80 -p 127.0.0.1:10022:22 ttp-twomillion:dev
-```
+~~~sh
+docker build -f labs/twomillion/Dockerfile -t ttp-twomillion:web labs/twomillion
+docker run --rm -d --name twomillion-web -p 127.0.0.1:18080:80 ttp-twomillion:web
+~~~
 
-Add 127.0.0.1 2million.trytopwn.test to the player's hosts file, then open http://2million.trytopwn.test:18080/. The published Lab uses the allocated target address.
+Add 127.0.0.1 2million.trytopwn.test to the player's hosts file, then open http://2million.trytopwn.test:18080/.
 
-Keep the vulnerable services on an isolated lab network; do not expose them to the public Internet.
+Keep the vulnerable application on an isolated lab network; do not expose it to the public Internet.
 
 ## Verification status
 
-The isolated Docker build and runtime smoke passed on 2026-12-25. The target passed health checks, landing-page and API-route checks, invite generation/verification, registration, email login, the AdminController authorization type-confusion path, stale-session behavior, normal user VPN generation, normal admin VPN profile generation, SSH credential reuse and exact User Flag retrieval.
+The previous Docker smoke run verified the image build, healthcheck, landing page, API route map, invite generation and verification, registration, login, application role behavior, and VPN profile generation. This Web-stage cleanup removes the unused SSH, User and Root runtime components.
 
-GitHub Actions run: https://github.com/10010100111000/AttackBoxModule/actions/runs/51737824002
+Runtime command-injection execution and retrieval of the Web Flag still require a dedicated external acceptance run. GHCR publication has not yet occurred.
 
-Still pending:
-- Runtime verification of shell metacharacter execution through the raw admin VPN username. The source-level data flow and normal admin VPN output path are verified; command execution itself remains untested.
-- Runtime execution of the container-local CVE-2023-4911 PoC and retrieval of the exact Root Flag. The PoC is compiled into the image, but compilation is not runtime exploitation.
-- Final full-chain acceptance and GHCR publication.
-
-The Lab remains in progress. These successful build and partial runtime checks do not mark the machine complete.
-
-## Target build and runtime validation
-
-The feature-branch workflow validates the release manifest and vulnerability source shape, builds this Lab image, starts one isolated container, checks its health, exercises the application and API, and verifies SSH credential reuse and the User Flag. It does not publish to GHCR or run the broader repository workflow matrix.
+The VM edition remains a separate follow-up: restore the SSH/admin credential-reuse path, then reproduce the original CVE-2023-0386 Root stage inside an isolated Guest Kernel.

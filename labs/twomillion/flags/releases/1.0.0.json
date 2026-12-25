@@ -4,19 +4,13 @@
   "version": "1.0.0",
   "format": "TTP{16-lowercase-base32}",
   "flags": {
-    "web": "TTP{m2w3b7q5n4c6v2kp}",
-    "user": "TTP{m2u3s7r5q4n6c2kp}",
-    "root": "TTP{m2r3t7x5p4q6n2kc}"
+    "web": "TTP{m2w3b7q5n4c6v2kp}"
   },
   "locations": {
-    "web": "/var/www/html/.env",
-    "user": "/home/admin/user.txt",
-    "root": "/root/root.txt"
+    "web": "/var/www/html/.env"
   },
   "permissions": {
-    "web": "root:www-data 0640",
-    "user": "root:admin 0640",
-    "root": "root:root 0600"
+    "web": "root:www-data 0640"
   },
-  "notes": "Three distinct Flags are baked into one target image. The Web Flag is a TryToPwn-added objective in the original-style application configuration. Root uses a container-local glibc adaptation rather than the original host-kernel CVE."
+  "notes": "Docker Web-stage release: one Web Flag only. The original SSH credential-reuse/User stage and CVE-2023-0386 Root stage are deferred to the VM edition."
 }

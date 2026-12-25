@@ -42,18 +42,6 @@
       "use": "Observed route methods, invite API semantics, registration/login flow, command-injection behavior and original kernel-root path."
     },
     {
-      "id": "looney-tunables-poc",
-      "repository": "leesh3288/CVE-2023-4911",
-      "commit": "acf0d3a8bd4c437475a7c4c83f5790e53e8103cb",
-      "paths": [
-        "exp.c",
-        "gen_libc.py",
-        "Makefile",
-        "README.md"
-      ],
-      "use": "The upstream exp.c runner is retained. gen_libc.py is a local standalone rewrite that assembles equivalent setuid/setgid/execve shellcode with GNU as and objcopy, avoiding a pwntools package dependency."
-    },
-    {
       "id": "bootstrap-3.3.6",
       "repository": "twbs/bootstrap",
       "ref": "v3.3.6",
@@ -92,20 +80,40 @@
     "The original private PHP source was not located in the reviewed public repositories. Backend logic is reconstructed from source fragments and observed API contracts.",
     "The original CSS assets were not present in the captured repository; the page styling will be recreated locally.",
     "The original CVE-2023-0386 exploit is not run inside Docker because it targets the shared host kernel. Root uses a genuine vulnerable glibc userspace path instead.",
-    "The published VPNController fragments show that the admin-supplied username is passed unchanged into both the VPN generator exec() call and the subsequent shell_exec() profile-read command. Only the session-derived normal-user path applies remove_special_chars()."
+    "The published VPNController fragments show that the admin-supplied username is passed unchanged into both the VPN generator exec() call and the subsequent shell_exec() profile-read command. Only the session-derived normal-user path applies remove_special_chars().",
+    "The Docker edition is deliberately scoped to the Web objective. The original local admin SSH credential-reuse/User stage and CVE-2023-0386 OverlayFS Root stage are deferred to the VM edition.",
+    "The Web Flag is stored only in the protected application .env at runtime. The versioned release manifest and flags/web.txt are build/test metadata and are not copied into the Docker image."
   ],
   "runtime": {
     "base_image": "ubuntu:jammy-20230624",
     "snapshot": "20230929T000000Z",
-    "architecture": "amd64",
     "libc6": "2.35-0ubuntu3.3",
-    "cve": "CVE-2023-4911",
-    "reason": "Ubuntu USN-6409-1 identifies 2.35-0ubuntu3.4 as fixed; the pinned 2.35-0ubuntu3.3 package is the pre-fix build.",
-    "base_image_note": "Official Ubuntu Jammy image dated 2023-06-24; package state predates the 2023-09-29 APT snapshot so snapshot packages upgrade consistently instead of downgrading newer packages already baked into the rolling 22.04 tag.",
-    "build_dependencies": [
-      "gcc",
-      "binutils",
-      "python3"
-    ]
+    "reason": "Pinned to preserve the September 2023 Ubuntu 22.04 package baseline used for the reconstructed application; this Docker edition does not rely on a glibc vulnerability.",
+    "base_image_note": "Official Ubuntu Jammy image dated 2023-06-24; package state predates the 2023-09-29 APT snapshot so snapshot packages upgrade consistently instead of downgrading newer packages already baked into the rolling 22.04 tag."
+  },
+  "delivery_scope": {
+    "docker": {
+      "objective": "web",
+      "flags": [
+        "web"
+      ],
+      "services": [
+        "nginx",
+        "php-fpm",
+        "mariadb"
+      ],
+      "omitted": [
+        "OpenSSH and local admin account",
+        "User Flag",
+        "Root Flag"
+      ]
+    },
+    "vm": {
+      "status": "planned",
+      "deferred": [
+        "original SSH credential reuse and User stage",
+        "original CVE-2023-0386 OverlayFS Root stage"
+      ]
+    }
   }
 }
