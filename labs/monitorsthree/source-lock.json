@@ -39,7 +39,29 @@
     "complete_rebuild_repository_found": false,
     "original_custom_php_source_found": false,
     "reconstruction_basis": "Public route names, database identifiers and schema, observed credentials, service topology, and the original Cacti/ Duplicati upstream source.",
-    "note": "The custom PHP application is a reconstruction, not a byte-for-byte copy of the original source."
+    "note": "The custom PHP application is a reconstruction, not a byte-for-byte copy of the original source.",
+    "partial_original_php_source_found": true,
+    "original_php_fragment": {
+      "path": "forgot_password.php",
+      "url": "https://github.com/Gianlush/Workspace_Ethical_Hacking/blob/9465e4c55a290db44bdc34a66d6fefe08847a59a/hack_the_box/htb_machines/monitors_three/export/forgot_password.php",
+      "reused_behavior": [
+        "raw username interpolation into SELECT",
+        "success message: Successfully sent password reset request!",
+        "false result: Unable to process request, try again!",
+        "redirect back to forgot_password.php"
+      ]
+    },
+    "original_duplicati_export_found": true,
+    "duplicati_export": {
+      "url": "https://github.com/Gianlush/Workspace_Ethical_Hacking/blob/9465e4c55a290db44bdc34a66d6fefe08847a59a/hack_the_box/htb_machines/monitors_three/export/monitorsthree.htb%3A6666.zip",
+      "observed_contents": [
+        "/opt/duplicati/config/Duplicati-server.sqlite",
+        "Duplicati .dlist.zip archives",
+        "Duplicati .dblock.zip archives",
+        "Duplicati .dindex.zip archives"
+      ],
+      "status": "identified in public ZIP central directory; not yet imported into the target image. Current implementation creates the Cacti backup profile through the original Duplicati REST API during first boot."
+    }
   },
   "runtime": {
     "base": "Ubuntu 22.04",
