@@ -16,7 +16,9 @@ async function visitReport(url, adminEmail, adminPassword) {
       '--disable-dev-shm-usage',
       '--disable-background-networking',
       '--no-first-run',
-      '--no-default-browser-check'
+      '--no-default-browser-check',
+      '--proxy-server=http://127.0.0.1:9999',
+      '--proxy-bypass-list=127.0.0.1;localhost'
     ]
   });
 
