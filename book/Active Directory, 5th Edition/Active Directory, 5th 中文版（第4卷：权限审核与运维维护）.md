@@ -2132,7 +2132,16 @@ C:\> ntdsutil "authoritative restore" "restore subtree OU=Sales,DC=corp,DC=examp
 
 完整权威还原会影响非常大范围的目录对象，可能覆盖大量在备份之后产生的有效更改。它不是常规的单对象恢复方式，也不应被用作一般的“撤销操作”。
 
-如果整个林受到破坏，应采用 Active Directory 林恢复（Forest Recovery）流程。先确定可信备份并隔离不可信的可写 DC，再从备份恢复各域至少一台可写 DC。初始恢复阶段对 AD DS 执行非权威还原，并为各域首台恢复的可写 DC 建立权威 SYSVOL 副本；随后按林恢复计划处理 DNS、GC、FSMO 角色、信任关系及其余 DC。参见 [Microsoft Learn：Determine how to recover the forest](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-determine-how-to-recover)。
+如果整个林受到破坏，应采用 Active Directory 林恢复（Forest Recovery）流程。先确定可信备份并隔离不可信的可写 DC，再从备份恢复各域至少一台可写 DC。初始恢复阶段对 AD DS 执行非权威还原，并为各域首台恢复的可写 DC 建立权威 SYSVOL 副本；恢复过程应按域之间的依赖关系分阶段实施（以下为依据现代 Windows Server 林恢复指南补充的运维说明）：
+
+1. 选择故障发生前经过验证的可信备份，隔离旧的可写 DC。每个域选择一台可写 DC 作为初始恢复节点；RODC 备份不能用于恢复可写 DC。
+2. 首先恢复林根域，再恢复其他域；父域先于子域恢复。初始节点在隔离环境中验证目录数据及 SYSVOL。
+3. 确立恢复后的 FSMO 角色持有者：林根域处理林级及本域角色，其他域处理各自的域级角色。清理不再恢复的旧可写 DC 元数据，并检查 DNS 定位记录。
+4. 按林恢复指南调整域的 RID 分配状态，避免重新分配备份时间之后已经使用的 RID；同时根据故障性质处理凭据与信任关系。
+5. 将已恢复的节点接入共同的隔离网络，验证跨域复制、DNS 和 GC 初始化状态。GC 完成所需目录分区同步后才能正常通告其服务。
+6. 验证恢复环境后，重新建立备份并逐步部署其余 DC，恢复站点冗余及业务服务。备份之后丢失的对象、密码变更和配置需要另行核对；外部信任也可能需要重新建立。
+
+上述阶段是恢复规划的概览，具体执行顺序及版本相关操作应以 [Microsoft Learn：Perform the initial recovery](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-perform-initial-recovery) 和 [恢复后清理](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/ad-forest-recovery-cleanup) 为准。参见 [Microsoft Learn：Determine how to recover the forest](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-determine-how-to-recover)。
 
 参考：[Microsoft Learn：Perform a nonauthoritative restore of AD DS](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-perform-nonauthoritative-restore)、[Microsoft：Restore user accounts and groups in AD](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/retore-deleted-accounts-and-groups-in-ad)、[wbadmin start systemstaterecovery](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wbadmin-start-systemstaterecovery)。
 
