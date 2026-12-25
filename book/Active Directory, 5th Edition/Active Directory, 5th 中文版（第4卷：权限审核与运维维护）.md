@@ -2453,7 +2453,7 @@ Active Directory 架构（Schema）定义目录中可以存储哪些对象类和
 
 两者之间有一个重要约束：**域功能级别不能低于林功能级别，但可以高于林功能级别。** 因此，在多域林中，不同域的 DFL 可以不同，而 FFL 必须满足整个林的最低兼容要求。
 
-功能级别只影响域控制器如何协同工作，不会限制加入域的工作站或成员服务器可以运行哪个 Windows 版本。提升功能级别也不会自动启用所有可选功能；某些功能仍需管理员单独启用，例如 Active Directory Recycle Bin 或 Windows Server 2025 的 32 KB 数据库页功能。
+功能级别规定域或林可使用的 AD DS 功能及域控制器版本兼容范围，并不直接规定成员服务器或工作站的操作系统版本。成员计算机能否正常加入域和访问资源，还取决于身份验证协议、安全策略及客户端自身的兼容性。提升功能级别也不会自动启用所有可选功能；某些功能仍需管理员单独启用，例如 Active Directory Recycle Bin 或 Windows Server 2025 的 32 KB 数据库页功能。
 
 32 KB 数据库页功能还涉及 ESE 数据库格式。Windows Server 2025 新安装的 DC 具备 32 KB 页能力，但默认使用 8 KB 页模拟模式；原地升级的 DC 则保留原有 8 KB 数据库格式。启用该功能前，整个林必须达到 2025 功能级别，且所有 DC 的 DSA 对象均通过 `msDS-JetDBPageSize` 声明 32 KB 页能力（32768）。`msDS-JetDBPageSize` 表示数据库页能力，而非当前是否已退出模拟模式；8192 表示 8 KB 格式，32768 表示具备 32 KB 能力。启用前还应验证备份软件支持新格式并完成恢复演练。该功能在林范围内启用，启用后不能禁用，也不能通过降低功能级别恢复原模拟模式。启用后，旧 8 KB 数据库备份不能用于常规 DC 还原；若必须使用此类备份，需要执行完整的权威林恢复。参见 [MS-ADTS §3.1.1.9.3](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/f153eaeb-add8-457c-8a67-21402867fa09) 和 [Database 32k pages for Active Directory](https://learn.microsoft.com/windows-server/identity/ad-ds/32k-pages-optional-feature) 及 [启用 32 KB 页功能](https://learn.microsoft.com/windows-server/identity/ad-ds/enable-32k-pages-optional-feature)。
 
@@ -2647,7 +2647,7 @@ ADPREP 包含林级和域级准备操作：
 
 参考：[LDAP Signing](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-signing)、[LDAP Channel Binding](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-channel-binding)、[Windows Server 2025 新功能](https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2025/)、[Kerberos RC4 审计与修复](https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos)。
 
-功能级别提升后能否降低，以及可以降低到哪个级别，取决于当前功能级别、域控制器操作系统版本和已经启用的 AD DS 功能。规划升级时，应先查阅目标 Windows Server 版本对应的 Microsoft 功能级别说明，确认可用的回退范围。对于已经启用且无法撤销的功能，回退功能级别并不能恢复原来的目录状态。因此，升级计划应包含系统状态备份、应用回退安排和目录恢复方案，而不能只把降低功能级别作为回滚步骤。
+功能级别提升后能否降低，以及可以降低到哪个级别，取决于当前功能级别、域控制器操作系统版本和已经启用的 AD DS 功能。降低功能级别与撤销架构扩展是不同操作：前者不会将 Schema 命名上下文恢复到升级前的状态，也不会自动撤销应用程序安装时新增的类和属性。规划升级时，应先查阅目标 Windows Server 版本对应的 Microsoft 功能级别说明，确认可用的回退范围。对于已经启用且无法撤销的功能，回退功能级别并不能恢复原来的目录状态。因此，升级计划应包含系统状态备份、应用回退安排和目录恢复方案，而不能只把降低功能级别作为回滚步骤。
 
 ### 19.5 本章小结
 
