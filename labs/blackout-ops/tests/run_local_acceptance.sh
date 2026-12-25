@@ -6,7 +6,7 @@ cd "$ROOT"
 
 NETWORK_NAME="blackout-ops-acceptance-$$"
 TARGET_NAME="blackout-ops-target-$$"
-HOST_PORT="\${HOST_PORT:-1337}"
+HOST_PORT="${HOST_PORT:-1337}"
 
 cleanup() {
   docker rm -f "$TARGET_NAME" >/dev/null 2>&1 || true
