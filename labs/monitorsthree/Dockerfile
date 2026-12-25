@@ -18,7 +18,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 
 FROM ubuntu:22.04
 ENV DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN printf '%s\\n' \\
+ 'deb http://archive.ubuntu.com/ubuntu jammy universe' \\
+ 'deb http://archive.ubuntu.com/ubuntu jammy-updates universe' \\
+ 'deb http://security.ubuntu.com/ubuntu jammy-security universe' \\
+ > /etc/apt/sources.list.d/monitorsthree-universe.list \\
+ && apt-get update && apt-get install -y --no-install-recommends \
  ca-certificates curl tini supervisor cron sqlite3 jq iproute2 procps net-tools \
  nginx mariadb-server mariadb-client openssh-server \
  php8.1-cli php8.1-fpm php8.1-mysql php8.1-gd php8.1-xml php8.1-mbstring \
