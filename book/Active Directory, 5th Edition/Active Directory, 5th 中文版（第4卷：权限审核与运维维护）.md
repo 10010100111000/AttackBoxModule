@@ -503,19 +503,19 @@ ADUC 提供控制委派向导（Delegation of Control Wizard），用于将指�
 
 目录服务审核由两项配置共同控制：
 
-1. **高级审核策略启用审核类别**：域控制器上的“目录服务访问”或“目录服务更改”子类别决定系统是否记录对应类型的目录活动。
+1. **高级审核策略启用审核子类别**：域控制器上的“目录服务访问”或“目录服务更改”子类别决定系统是否记录对应类型的目录活动。
 2. **对象 SACL 指定审核范围**：SACL 中的审核 ACE 指定要监控的用户或组、目标对象或属性，以及记录成功访问、失败访问或两者。
 
-只有操作属于已启用的审核类别，并且目标对象 SACL 中存在匹配该主体、操作和结果的审核 ACE，域控制器才会写入对应的安全事件。例如，要记录某个管理组成功修改用户对象的 `telephoneNumber`，需要在域控制器 GPO 中启用“目录服务更改”的成功审核，并在目标用户对象或其父 OU 上配置针对该组及该属性的成功写入审核 ACE。完成修改后，执行写入的域控制器会在 Security 日志中生成相应的 5136 事件。
+域控制器依据已启用的审核子类别及相关对象 SACL 中匹配主体、操作和结果的审核 ACE 生成安全事件。目录服务更改审核还受架构相关设置约束，部分对象或属性的更改不会生成相应事件。例如，要记录某个管理组成功修改用户对象的 `telephoneNumber`，需要在域控制器 GPO 中启用“目录服务更改”的成功审核，并在目标用户对象或其父 OU 上配置针对该组及该属性的成功写入审核 ACE。在满足事件生成条件时，处理写入的域控制器会在 Security 日志中记录 5136 事件。替换已有属性值时，通常分别记录旧值删除（Value Deleted）和新值添加（Value Added），可通过 Correlation ID 关联同一次操作的事件。参见 [Microsoft Learn：事件 5136](https://learn.microsoft.com/windows/security/threat-protection/auditing/event-5136)。
 
-审核策略决定记录的活动类别，SACL 决定具体记录范围。两项配置必须同时满足相应事件的生成条件。
+审核策略决定记录的活动类别，SACL 决定具体记录范围。目录服务访问子类别支持成功与失败审核；目录服务更改子类别仅生成成功事件。调查因权限不足而失败的修改尝试时，应配置目录服务访问的失败审核。
 
 还要区分监控目标：
 
-- **读取或访问尝试**：启用“目录服务访问”，并在 SACL 中配置对应的读取或访问审核 ACE。相关事件通常为 4662。
-- **对象或属性更改**：启用“目录服务更改”，并配置匹配的更改审核 ACE。常见事件包括 5136、5137、5138、5139 和 5141。
+- **读取或访问尝试**：启用“目录服务访问”，并在 SACL 中配置对应的读取或访问审核 ACE。主要事件为 4662，可结合访问掩码、对象名称及属性 GUID 判断访问内容。参见 [Microsoft Learn：事件 4662](https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4662)。
+- **对象或属性更改**：启用“目录服务更改”，并配置匹配的更改审核 ACE。对应事件分别为 5136（修改）、5137（创建）、5138（恢复已删除对象）、5139（移动）和 5141（删除）。
 
-审核范围应围绕具体调查目标设置。例如，调查谁修改员工电话号码，就把 SACL 限定在用户对象的 `telephoneNumber` 属性及相关管理主体，而不是对整个域的所有读取和写入操作进行无差别审核。这样既能获得与调查问题直接相关的事件，也能控制安全日志的事件量。
+审核范围应围绕具体调查目标设置。例如，调查谁修改员工电话号码，就把 SACL 限定在用户对象的 `telephoneNumber` 属性及相关管理主体，而不是对整个域的所有读取和写入操作进行无差别审核。这样既能获得与调查问题直接相关的事件，也能控制安全日志的事件量。实际运维中，应检查处理请求的 DC 上生效的审核策略和目标对象的实际 SACL，并集中收集各 DC 的安全日志。
 
 参考：[Microsoft Learn：Audit Directory Service Access](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-directory-service-access)、[Microsoft Learn：Audit Directory Service Changes](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-directory-service-changes)、[Microsoft Learn：Configure the Audit Directory Service Access setting](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/configure-the-audit-directory-service-access-setting)。
 
