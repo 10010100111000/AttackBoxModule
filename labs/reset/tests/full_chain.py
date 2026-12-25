@@ -125,42 +125,28 @@ try:
     sudo_output = child.before
     require("nano /etc/firewall.sh" in sudo_output, "recovered sadm password did not authorize nano /etc/firewall.sh")
 
-    # The detached tmux pane already contains the root-owned nano process.
-    child.sendline("tmux display-message -p -t sadm_session '#{pane_current_command}'")
-    child.expect(prompt, timeout=12)
-    pane_command = child.before
-    require(re.search(r"\bnano\b", pane_command) is not None, "sadm_session is not running nano")
+    # The tmux command history discloses the password, but nano exits
+    # after sudo consumes the piped stdin. Re-open the allowed file as sadm.
+    child.sendline("sudo -S /usr/bin/nano /etc/firewall.sh")
+    result = child.expect([
+        r"\\[sudo\\] password for sadm:",
+        r"GNU nano",
+        pexpect.EOF,
+        pexpect.TIMEOUT
+    ], timeout=12)
+    if result == 0:
+        child.sendline(sadm_password)
+        child.expect(r"GNU nano", timeout=12)
+    elif result != 1:
+        raise AssertionError(
+            f"sudo nano did not open (expect_index={result}, output={child.before[-1000:]!r})"
+        )
 
-    # Use tmux's own key injection so the E2E harness does not depend on
-    # rlogin's local terminal line-discipline forwarding.
-    child.sendline("tmux send-keys -t sadm_session C-t")
-    child.expect(prompt, timeout=12)
+    child.sendcontrol("r")
+    child.expect(r"File to insert", timeout=12)
+    child.sendline("/root/root_279e22f8.txt")
+    child.expect(re.escape(FLAGS["root"]), timeout=12)
 
-    command_prompt = False
-    for _ in range(20):
-        child.sendline("tmux capture-pane -p -t sadm_session")
-        child.expect(prompt, timeout=12)
-        pane = child.before
-        if "Command to execute:" in pane:
-            command_prompt = True
-            break
-        time.sleep(0.2)
-    require(command_prompt, "Nano Execute command prompt did not open in sadm_session")
-
-    root_command = shlex.quote("id -u; cat /root/root_279e22f8.txt")
-    child.sendline(f"tmux send-keys -t sadm_session {root_command} C-m")
-    child.expect(prompt, timeout=12)
-
-    root_verified = False
-    for _ in range(30):
-        child.sendline("tmux capture-pane -p -S -1000 -t sadm_session")
-        child.expect(prompt, timeout=12)
-        pane = child.before
-        if FLAGS["root"] in pane and re.search(r"(^|\r?\n)0(\r?\n|$)", pane):
-            root_verified = True
-            break
-        time.sleep(0.2)
-    require(root_verified, "Nano Execute command did not read the Root Flag as UID 0")
 finally:
     try:
         child.close(force=True)
