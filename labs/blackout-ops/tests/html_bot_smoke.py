@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
+import json
 import os
 import time
 import uuid
+from pathlib import Path
+
 import requests
 
 BASE = os.environ.get("TARGET_URL", "http://blackout-ops-target:1337").rstrip("/")
