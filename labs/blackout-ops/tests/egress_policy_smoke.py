@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
+import ipaddress
 import os
+import socket
 import threading
 import time
 import uuid
@@ -25,6 +27,8 @@ class ProbeHandler(BaseHTTPRequestHandler):
         self.wfile.write(b"<!doctype html><title>egress probe</title>")
 
 server = ThreadingHTTPServer(("0.0.0.0", CALLBACK_PORT), ProbeHandler)
+peer_ip = socket.gethostbyname("attacker.test")
+assert not ipaddress.ip_address(peer_ip).is_loopback, peer_ip
 threading.Thread(target=server.serve_forever, daemon=True).start()
 session = requests.Session()
 
