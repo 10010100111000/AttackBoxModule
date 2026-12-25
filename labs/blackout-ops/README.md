@@ -36,7 +36,7 @@ The key distinction is not an SVG MIME-type trick. The Lua validator and Node up
 ## Reconstructed behavior
 
 1. Registration creates a user and returns that user's inviteCode. Login creates the session; verifyAccount accepts the returned code. The user(email) query also exposes the user's inviteCode.
-2. OpenResty reads multipart request bodies and checks the ordinary filename extension against its allow-list. Busboy 0.3.1 interprets extended, repeated and malformed quoted parameters differently. The Node route stores the filename and bytes without content inspection.
+2. OpenResty reads multipart request bodies and checks the ordinary filename extension against its allow-list. Its case-insensitive upload location also covers Express's case-insensitive and non-strict route aliases. Busboy 0.3.1 interprets extended, repeated and malformed quoted parameters differently. The Node route stores the filename and bytes without content inspection.
 3. Uploaded files are served publicly under /files/. The database records filename, byte size, upload time and uploader.
 4. A verified user submits an incident report. The resolver accepts an evidence URL based on its http:// or https:// prefix, stores the report, obtains the randomly generated admin credentials and asks the Puppeteer bot to visit it. The bot waits for the report payload's follow-up navigation to /dashboard, matching the observed bot contract.
 5. The admin route reads the Web Flag from /flag.txt. The Nunjucks template renders the page, then the browser fetches reports and concatenates attacker-controlled report fields into innerHTML.
