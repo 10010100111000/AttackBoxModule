@@ -165,7 +165,7 @@ try:
         time.sleep(0.2)
     require(nano_open, f"sudo nano did not open inside sadm_session: {pane[-1200:]!r}")
 
-   
+
     # Original Nano escape: Ctrl+R -> Ctrl+X.
     child.sendline("tmux send-keys -t sadm_session C-r")
     child.expect(prompt, timeout=12)
@@ -203,27 +203,6 @@ try:
     )
 
     tmux_send(root_probe)
-
-    root_verified = False
-    pane = ""
-
-    for _ in range(30):
-        pane = tmux_capture()
-        if "__RESET_ROOT_E2E_END__" in pane:
-            root_verified = (
-                "__RESET_ROOT_UID__0" in pane
-                and FLAGS["root"] in pane
-            )
-            break
-        time.sleep(0.2)
-
-    safe_pane = re.sub(
-        r"(echo\s+)[A-Za-z0-9]+",
-        r"\1[REDACTED]",
-        pane[-1600:]
-    )
-
-    require(root_verified, f"Root verification failed: {safe_pane!r}")
 
 
     root_verified = False
