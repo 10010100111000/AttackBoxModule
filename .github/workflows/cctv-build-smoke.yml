@@ -5,11 +5,6 @@ concurrency:
   cancel-in-progress: false
 
 on:
-  push:
-    branches:
-      - lab/htb-cctv
-    paths:
-      - ".github/workflows/cctv-build-smoke.yml"
   pull_request:
     branches:
       - main
@@ -95,7 +90,7 @@ jobs:
           if [ "$ready" != 1 ]; then docker logs cctv; exit 1; fi
 
       - name: Install attack-chain verification tools
-        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.g35_passed == true)
+        if: github.event_name == 'workflow_dispatch' && inputs.g35_passed == true
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends sshpass john
@@ -104,11 +99,11 @@ jobs:
           echo "CCTV_ROCKYOU_WORDLIST=$RUNNER_TEMP/rockyou-10.txt" >> "$GITHUB_ENV"
 
       - name: Verify normal services and complete Web-to-Root player chain
-        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.g35_passed == true)
+        if: github.event_name == 'workflow_dispatch' && inputs.g35_passed == true
         run: bash labs/cctv/tests/smoke.sh
 
       - name: Verify SSH account authentication
-        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.g35_passed == true)
+        if: github.event_name == 'workflow_dispatch' && inputs.g35_passed == true
         run: |
           set -euo pipefail
           mark_password="$(cat /tmp/cctv-mark-password)"
@@ -122,7 +117,7 @@ jobs:
           sshpass -p "$captured_password" ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ConnectTimeout=5 -p 12222 sa_mark@127.0.0.1 'test -r /home/sa_mark/user.txt && test ! -r /root/root.txt'
           echo "CCTV SSH password authentication and account permissions: PASS"
       - name: Verify Motion 4.7.1 alternate Root path
-        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.g35_passed == true)
+        if: github.event_name == 'workflow_dispatch' && inputs.g35_passed == true
         run: |
           set -euo pipefail
 
