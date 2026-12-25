@@ -18,7 +18,7 @@ NO_MATCH = "__ttp_no_matching_value__"
 def parse_args():
     parser = argparse.ArgumentParser(description="Verify the complete Mango player path.")
     parser.add_argument("--target", default="http://127.0.0.1:18080")
-    parser.add_argument("--host-header", default="staging-order.mango.ttp")
+    parser.add_argument("--host-header", default="order.ttp")
     parser.add_argument("--ssh-host", default="127.0.0.1")
     parser.add_argument("--ssh-port", type=int, default=18022)
     parser.add_argument("--root-key", required=True, help="Private key whose public half is installed by jjs")
