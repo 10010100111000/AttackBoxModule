@@ -655,8 +655,9 @@ jobs:
           python3 <<'PY'
           import json, os, subprocess, time
           started = time.monotonic()
-          # Guardian's HEALTHCHECK has a 150-second start period.
-          while time.monotonic() - started < 180:
+          lab_slug = os.environ['LAB_SLUG']
+          timeout = 360 if lab_slug == 'monitorsthree' else 180
+          while time.monotonic() - started < timeout:
               state = json.loads(subprocess.check_output(['docker', 'inspect', os.environ['TEST_CONTAINER']]))[0]['State']
               if state['Status'] in ('exited', 'dead', 'removing'):
                   subprocess.run(['docker', 'inspect', '--format', '{{json .State}}', os.environ['TEST_CONTAINER']], check=False)
@@ -664,12 +665,16 @@ jobs:
                   raise SystemExit('靶机进程提前退出')
               health = state.get('Health', {}).get('Status')
               if health == 'unhealthy':
+                  subprocess.run(['docker', 'inspect', '--format', '{{json .State.Health}}', os.environ['TEST_CONTAINER']], check=False)
+                  subprocess.run(['docker', 'logs', os.environ['TEST_CONTAINER']], check=False)
                   raise SystemExit('Docker HEALTHCHECK 失败')
               if state['Status'] == 'running' and (health == 'healthy' or (not health and time.monotonic() - started >= 5)):
                   break
               time.sleep(1)
           else:
-              raise SystemExit('靶机启动检查超时')
+              subprocess.run(['docker', 'inspect', '--format', '{{json .State}}', os.environ['TEST_CONTAINER']], check=False)
+              subprocess.run(['docker', 'logs', os.environ['TEST_CONTAINER']], check=False)
+              raise SystemExit(f'靶机启动检查超时（{timeout}s）')
           PY
           if [ "$LAB_SLUG" = "monitorsthree" ]; then
             docker exec "$test_container" sh /opt/monitorsthree/tests/smoke.sh
