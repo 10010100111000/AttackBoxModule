@@ -6244,7 +6244,7 @@ Kerberos 的失败位置决定目标端是否已经建立 Windows 登录会话�
 
 Silver Ticket（银票）是使用目标服务账户长期密钥伪造的服务票据。与 Golden Ticket 使用 `krbtgt` 密钥伪造 TGT 不同，Silver Ticket 的伪造范围受目标服务账户及其密钥控制：攻击者需要掌握 SPN 所属账户的服务密钥，才能构造能够被目标服务解密的票据。伪造票据可以携带攻击者自行构造的 PAC，从而声明任意用户 SID、组 SID 或其他授权数据；但这不等于自动获得域内所有资源的权限，最终结果仍取决于目标服务接受票据的方式、PAC 验证路径和资源授权。
 
-服务端通常能够使用自己持有的服务密钥验证 PAC 的 Server Signature。它无法仅凭这把服务密钥验证由 `krbtgt` 密钥生成的 KDC 签名、Extended KDC Signature 或 Ticket Signature。若 Windows 服务操作系统需要对 PAC 执行域端验证，会通过 Netlogon 安全通道把验证请求转交域控制器，再由 KDC 检查相应签名并返回身份与设备信息。这个过程称为 PAC Validation / Network Ticket Logon；它不是每个应用都无条件执行的额外网络往返。
+服务端通常能够使用自己持有的服务密钥验证 PAC 的 Server Signature。它无法仅凭这把服务密钥验证由 `krbtgt` 密钥生成的 KDC 签名、Extended KDC Signature 或 Ticket Signature。若 Windows 服务操作系统需要对 PAC 执行域端验证，会通过 Netlogon 安全通道把验证请求转交域控制器，再由 KDC 检查相应签名并返回身份与设备信息。传统 PAC Validation 与 Network Ticket Logon 是不同的域端验证请求形式；后者可按请求条件返回授权信息。RPC 调用成功不等于票据验证成功，调用方仍需检查响应中的验证结果。返回的授权信息也不是本地访问令牌：LSA 仍需结合本地登录策略和授权上下文建立令牌。相关目录与跨域协议机制参见《Active Directory》第 2 卷第 10 章。
 
 Windows 的入站 Kerberos 服务认证通常需要 PAC Validation。Network Ticket Logon 是对传统 PAC Validation 的更新请求格式，不只是旧流程换了一个名称。它适用于服务进程不可信，或服务账户与计算机账户处于不同域等场景；是否执行仍受服务令牌与启动路径中的明确跳过条件影响。微软列出的跳过情形包括服务拥有 `SeTcbPrivilege`，或服务由 Task Scheduler 启动。判断依据是实际服务进程令牌和启动路径，而不是只看账户名称是否为 `LocalSystem`。
 
