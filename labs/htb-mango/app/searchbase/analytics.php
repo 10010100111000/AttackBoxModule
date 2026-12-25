@@ -29,7 +29,7 @@ $records = $dataset['records'] ?? [];
             componentFolder: "https://cdn.flexmonster.com/2.7.9/",
             licenseFilePath: "https://cdn.flexmonster.com/codepen.key",
             width: "100%",
-            height: "760px",
+            height: "100%",
             toolbar: true,
             report: {
                 dataSource: {
