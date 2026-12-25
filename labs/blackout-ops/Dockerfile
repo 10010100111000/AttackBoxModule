@@ -64,7 +64,7 @@ RUN set -eux; \
     node --check /opt/blackout/graphql/schema.js; \
     node --check /opt/blackout/graphql/resolvers.js; \
     node --check /opt/blackout/routes/pages.js; \
-    node -e 'const fs=require("fs"); const p=require("puppeteer"); if(!fs.existsSync(p.executablePath())) throw new Error("Puppeteer browser binary missing");'; \
+    runuser -u blackout-web -- env PUPPETEER_CACHE_DIR=/opt/puppeteer-cache sh -c 'cd /opt/blackout && node -e "const fs=require(\"fs\"); const p=require(\"puppeteer\"); if(!fs.existsSync(p.executablePath())) throw new Error(\"Puppeteer browser binary missing\");"'; \
     openresty -t
 
 WORKDIR /opt/blackout
