@@ -2437,9 +2437,9 @@ Windows Server 2003、2008、2008 R2、2012 和 2012 R2 的功能级别仍可能
 
 参考：[Microsoft Learn：Active Directory Domain Services functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-functional-levels)、[Windows Server 2025 中的新增功能](https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2025)。
 
-### 19.2. 查看和提升功能级别
+### 19.2 查看和提升功能级别
 
-提升功能级别之前，必须先确认所有域控制器都运行在目标功能级别所要求的 Windows Server 版本上，并确认目录复制正常。不能仅因为已经安装了一台新版本 DC，就直接提升整个林的功能级别。
+提升域功能级别前，应检查该域所有 DC 的版本兼容性；提升林功能级别前，应检查整个林的 DC 和各域功能级别。两种操作均要求目录复制正常。
 
 #### 查看当前功能级别
 
@@ -2470,7 +2470,7 @@ PS C:\> (Get-ADForest).Domains | ForEach-Object {
 
 #### 功能级别在目录中的表示
 
-`msDS-Behavior-Version` 在不同对象上具有不同作用：域命名上下文根对象记录 DFL，配置命名上下文的 `CN=Partitions` 对象记录 FFL，各 DC 的 `nTDSDSA`（NTDS Settings）对象记录该 DC 支持的功能级别。常见数值为 6（2012 R2）、7（2016）、10（2025）；2019 和 2022 DC 仍使用 7。参见 [MS-ADTS：DC Functional Level](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/8f0d9838-d9f2-44b8-b018-b41b62c0580c) 和 [Forest Functional Level](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/564dc969-6db3-49b3-891a-f2f8d0a68a7f)。
+`msDS-Behavior-Version` 的含义取决于其所在的目录对象：域命名上下文根对象记录 DFL，配置命名上下文的 `CN=Partitions` 对象记录 FFL，各 DC 的 `nTDSDSA`（NTDS Settings）对象记录该 DC 支持的功能级别。常见数值为 6（2012 R2）、7（2016）、10（2025）；Windows Server 2019 和 2022 DC 的该属性值仍为 7。参见 [MS-ADTS：DC Functional Level](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/8f0d9838-d9f2-44b8-b018-b41b62c0580c) 和 [Forest Functional Level](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/564dc969-6db3-49b3-891a-f2f8d0a68a7f)。
 
 #### 提升前的条件
 
@@ -2482,7 +2482,7 @@ PS C:\> (Get-ADForest).Domains | ForEach-Object {
 4. 已确认所有 FSMO 角色持有者，并完成可验证的系统状态备份。
 5. 依赖旧功能级别或旧 DC 行为的应用程序已经完成兼容性测试。
 
-对于计划部署 Windows Server 2019 或更新版本 DC 的环境，必须先完成 SYSVOL 从 FRS 到 DFSR 的迁移。应将新 DC 的部署兼容性要求与功能级别本身的提升条件分别检查。提升域功能级别通常使用 Domain Admins 或等效权限，提升林功能级别使用 Enterprise Admins 或等效权限。
+对于计划部署 Windows Server 2019 或更新版本 DC 的环境，必须先完成 SYSVOL 从 FRS 到 DFSR 的迁移。应将新 DC 的部署兼容性要求与功能级别本身的提升条件分别检查。默认情况下，提升域功能级别使用目标域的 Domain Admins 成员账户，提升林功能级别使用 Enterprise Admins 成员账户；也可以使用具备相应授权的账户。
 
 #### 提升域和林功能级别
 
@@ -2508,9 +2508,9 @@ PS C:\> Set-ADDomainMode -Identity "corp.example" -DomainMode Windows2016Domain
 PS C:\> Set-ADForestMode -Identity "corp.example" -ForestMode Windows2016Forest
 ~~~
 
-命令执行时会要求确认操作。提升后，应重新查询 DomainMode 和 ForestMode，并检查目录复制状态。功能级别降低属于有条件的操作；存在 Windows Server 2025 DC 时最低可降至 2016，且不得存在依赖较高功能级别的已启用功能。降低 DFL 不得低于当前 FFL。参见 [Microsoft Learn：Lower domain and forest functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/lower-domain-forest-functional-levels)。
+命令执行时会要求确认操作。提升后，应重新查询 `DomainMode` 和 `ForestMode`，在多域林中逐域确认结果，并检查目录复制状态。功能级别降低属于有条件的操作；存在 Windows Server 2025 DC 时最低可降至 2016，且不得存在依赖较高功能级别的已启用功能。降低 DFL 不得低于当前 FFL。参见 [Microsoft Learn：Lower domain and forest functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/lower-domain-forest-functional-levels)。
 
-> **重要**：不要把“安装了新版本 Windows Server”与“提升了功能级别”当成同一件事。可以先在较低功能级别的环境中逐步替换 DC；只有当所有 DC 都满足要求、且确认需要启用相应功能时，才提升 DFL 和 FFL。
+> **重要**：DC 操作系统升级与功能级别提升是独立操作。在目标操作系统支持现有功能级别的前提下，可以逐步替换 DC，再根据兼容性和功能需求提升 DFL 与 FFL。
 
 参考：[Microsoft Learn：Raise domain and forest functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/raise-domain-forest-functional-levels)、[Set-ADDomainMode](https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-addomainmode)、[Set-ADForestMode](https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-adforestmode)。
 
