@@ -15,6 +15,10 @@
 - MongoDB 4.0.12 original `local.startup_log` dump: https://github.com/ivanitlearning/CTF-Repos/blob/b5364388a861fc7457409d494a9d075d73e7867e/HTB/Mango/mongodb-local-db.txt
 - Original Apache virtual-host configuration capture: https://github.com/ivanitlearning/CTF-Repos/blob/b5364388a861fc7457409d494a9d075d73e7867e/HTB/Mango/vhost-config.txt
 - MongoDB 4.0.12 transcript and original PHP query: https://ivanitlearning.wordpress.com/2020/11/03/hackthebox-mango/
+- Original Flexmonster host-alias discovery (`mango.htb.codepen.io`) and Elasticsearch clue: https://github.com/0xPThree/0xpthree.github.io/blob/915bcf2c08f079694e2eff56e1b0fc9d4dbe75eb/posts/2019-11-14-htb-writeup-mango/2019-11-14-Mango.qmd
+- Original Mango Analytics screenshot: https://0xdfimages.gitlab.io/img/1572119554875.png
+- Kauffman Index 2015 Metro Trends report (BDS/BEA Startup Density): https://www.kauffman.org/wp-content/uploads/2019/09/kauffman_index_startup_activity_metro_trends_2015.pdf
+- Flexmonster 2.7 release notes: https://www.flexmonster.com/release-notes/page/5/?v=2.7
 - OpenJDK 11.0.4 package evidence: https://lists.ubuntu.com/archives/foundations-bugs/2019-December/403992.html
 - MongoDB PHP extension release history: https://pecl.php.net/package/mongodb
 
@@ -29,9 +33,9 @@
 | HTTPS | Apache 2.4.29 on TCP/443; default SSL vhost uses `/var/www/live` and the Apache certificate/key paths | Search Base is served over HTTPS for both the default host and staging-order host |
 | TLS certificate | CN staging-order.mango.htb; organization Mango Prv Ltd.; email admin@mango.htb | Generate local certificate using corresponding .ttp names; certificate remains a discovery clue |
 | Search Base | Sparse Google-like page; search returns zero results; most links are dead; Analytics is the only useful link | Preserve page and zero-result behavior; do not invent a search backend |
-| Analytics | /analytics.php presents a Flexmonster-style pivot table and pie chart; its remote Connect/Open options are a dead end | Preserve this rabbit hole without adding an unrelated backend or attack path |
-| Login application | 0xdf's public analysis shows the original PHP query uses `$users->find(array("username"=>$_POST['username'], "password"=>$_POST['password']))`; successful authentication redirects 302 to `/home.php` | Preserve the form POST and `find()` query. The private source does not expose the exact cursor iteration/session-selection loop; the reconstruction iterates the cursor and uses the last matching username as an explicit implementation choice |
-| Composer disclosure | /vendor/composer/installed.json is publicly reachable and reveals MongoDB dependencies | Keep public Composer metadata path and a real MongoDB PHP library |
+| Analytics | The original /analytics.php is a Flexmonster pivot grid + pie chart. The 0xdf screenshot shows the 1977–1983 columns, `STATES` and `CITY` row hierarchy, and a 1978 pie chart with ten metro groups. The 0xPThree writeup confirms `https://cdn.flexmonster.com/codepen.key` and the `mango.htb.codepen.io` host alias. The 2015 Kauffman Metro Trends report confirms the same metro/state labels and defines Startup Density as startup firms per 100,000 resident population using BDS and BEA | Use the real Flexmonster component from a period-appropriate 2.7.9 CDN pin and the CodePen key. Serve the analytics route through `mango.ttp.codepen.io` so the key validates. The local dataset contains only exact screenshot-visible 1977–1982 cells for eight groups plus the two exact 1978 chart values for Portland and Seattle; do not claim a full source-data recovery |
+| Login application | Ivan's target-host transcript exposes `require 'vendor/autoload.php'`, `new MongoDB\\Client("mongodb://localhost:27017")`, `$client->mango->users`, the raw `find(array("username"=>$_POST['username'],"password"=>$_POST['password']))` query, and `foreach($user as $obj)` assigning `$_SESSION['username'] = $obj['username']` before `header('location: home.php')` | Preserve raw POST values, native cursor iteration, BSONDocument array access, session assignment inside the loop, and the relative redirect. The remaining source and request guard are not publicly exposed; the reconstruction retains a POST-method guard |
+| Composer disclosure | `/vendor/composer/installed.json` is publicly reachable; the target scan records adapter source reference `93b81ebef1b3a4d3ceb72f13a35057fe08a5048f` | Keep the public Composer metadata path and pin `alcaeus/mongo-php-adapter` 1.1.9, `mongodb/mongodb` 1.5.1, and `psr/log` 1.1.0; verify release commit references during image build |
 | Database | MongoDB Server and Shell 4.0.12; original startup log records `/etc/mongod.conf`, `127.0.0.1:27017`, journaling enabled, and `/var/log/mongodb/mongod.log` | Run genuine MongoDB 4.0.12 bound to loopback with the original config path, journal setting and log path; seed `mango.users` |
 | NoSQL injection | Request arrays are used directly in MongoDB query filters; $ne bypass and $regex extraction are documented | Preserve nested operator values as BSON documents; do not coerce to strings or strip operators |
 | Credentials | admin password is t9KcS3>!0B#2; mango password is h3mXK8RhU~f{]f5H | Use these exact publicly verified credentials, not arbitrary replacements |
@@ -54,7 +58,7 @@
 | PHP | PHP 7.2 on Bionic | PHP patch version not established by inspected public evidence; record actual installed package version |
 | MongoDB server and shell | Official MongoDB Bionic 4.0 HTTPS package artifacts, version 4.0.12 | Original shell/server both report 4.0.12; Dockerfile downloads the two exact .deb files and verifies SHA256 before installation |
 | PHP MongoDB extension | Prebuilt `mongodb.so`, PECL mongodb 1.6.0, PHP 7.2.24, PHP API 20170718, Ubuntu 18.04 amd64; checked into `build/php/ubuntu18.04-amd64/php7.2-api-20170718/` | Binary is SHA256-pinned and loaded at image build; no PECL compiler/toolchain runs in the image build |
-| Composer library | mongodb/mongodb 1.5.1 and psr/log 1.1.0 reconstruction pins | Period-correct packages available before the machine release; exact original installed.json package versions are not confirmed |
+| Composer library | `alcaeus/mongo-php-adapter` 1.1.9, `mongodb/mongodb` 1.5.1, and `psr/log` 1.1.0 | Adapter 1.1.9 is directly confirmed by the target's installed.json source reference `93b81ebef1b3a4d3ceb72f13a35057fe08a5048f`, which resolves to its 1.1.9 release tag. The other two are period-correct reconstruction pins, not confirmed original package versions |
 
 MongoDB 4.0.12 server and shell are downloaded directly from the official HTTPS Bionic repository. The Dockerfile pins their SHA256 values: server `fc027075f993a4be55c18827c556ff790f82833a45c0a596990ee9101efd9587`, shell `305ab2a694e49e828bb9c5e1f547fbe67236ae8f41e1db5847c1209c73c1ca46`. The Ubuntu CA bundle is installed before either download; no unsigned MongoDB APT repository is configured.
 
@@ -64,7 +68,7 @@ Do not describe reconstructed package revisions as original host facts when the 
 
 - TCP/22: OpenSSH.
 - TCP/80: default host returns 403; staging-order.mango.ttp serves the login application.
-- TCP/443: Search Base is served for both the default host and staging-order.mango.ttp.
+- TCP/443: Search Base is served for `mango.ttp`, `staging-order.mango.ttp`, and `mango.ttp.codepen.io`. The last name is an additional player-side hosts alias discovered from the Flexmonster CodePen key; it resolves to the same target and uses the default SSL vhost.
 - MongoDB startup: `/etc/mongod.conf`, bind IP `127.0.0.1`, port `27017`, journal enabled, log `/var/log/mongodb/mongod.log`.
 - The TLS certificate's staging-order hostname is a real discovery clue.
 - MongoDB listens only on 127.0.0.1:27017 and is not exposed as a target port.
@@ -81,9 +85,9 @@ Do not describe reconstructed package revisions as original host facts when the 
 
 ## Reconstruction boundaries and unresolved evidence
 
-1. The original PHP source for the staging application and Search Base is not publicly available in the inspected sources. 0xdf documents the `find()` query shape, but not the exact cursor iteration/session-selection loop. Rebuild observed behavior and page structure; do not claim byte-for-byte source identity.
+1. The original PHP source is only partially recovered. Ivan's target-host transcript exposes the staging login's MongoDB client, collection, raw `find()` filter, cursor iteration, BSONDocument array access, session assignment, and redirect. The remainder of staging `index.php`, `home.php`, and Search Base source is still unavailable. Do not claim byte-for-byte source identity.
 2. MongoDB Server and Shell 4.0.12 are directly observed. Exact original PHP patch release, PHP extension version and Composer library set are not established by public writeups; record reconstruction pins without claiming they are original.
-3. Analytics is a documented dead end. Preserve the visible pivot-table/chart route, but do not add a server-side analytics backend.
+3. Analytics is a documented dead end. The original Flexmonster component is now restored using its 2.7.9 CDN build and CodePen license file on the discovered `*.codepen.io` alias. The available screenshot supports a partial dataset only: exact 1977–1982 values for eight visible metro groups and exact 1978 chart values for Portland and Seattle. The full original report/data file and original Flexmonster report JSON remain unrecovered; no other values are inferred.
 4. Do not use a fake MongoDB service, hard-coded login bypass, or test-only credential endpoint. Authentication must query the real local MongoDB collection.
 5. Do not replace jjs with a script or fake SUID executable. The Root path must use the actual OpenJDK 11 jjs binary with the original ownership and permission boundary.
 6. Do not add .dbshell or other visible files to mango's home; the original writeup describes it as empty.
@@ -97,8 +101,8 @@ Do not describe reconstructed package revisions as original host facts when the 
 | TCP/80 default host returns 403 | config/000-default.conf | tests/smoke.sh | Pending runtime |
 | HTTP staging-order host shows login form | config/001-staging-order.conf; app/staging/index.php | tests/smoke.sh | Pending runtime |
 | HTTPS default and staging-order hosts show Search Base | config/default-ssl.conf; app/searchbase/index.php | tests/smoke.sh | Pending runtime |
-| Search Base returns zero results; Analytics is a spreadsheet/pie-chart dead end | app/searchbase/index.php; app/searchbase/analytics.php; app/searchbase/assets/searchbase.css | Browser/page inspection; tests/smoke.sh checks both routes | Pending runtime; Analytics is a local visual reconstruction, not the original Flexmonster library |
-| Composer metadata publicly identifies MongoDB dependencies | app/staging/composer.json; Composer 2.2.24 build | tests/smoke.sh parses vendor/composer/installed.json and checks mongodb/mongodb 1.5.1 | Pending runtime |
+| Search Base returns zero results; Analytics is a Flexmonster pivot grid and pie chart | app/searchbase/index.php; app/searchbase/analytics.php; app/searchbase/data/startup-density.json; app/searchbase/assets/searchbase.css | tests/smoke.sh checks analytics markup, the 2.7.9 CDN reference, CodePen key, screenshot-backed values, and `mango.ttp.codepen.io` vhost | Runtime pending; Flexmonster is the real component, while the complete original report dataset is not recovered |
+| Composer metadata publicly identifies MongoDB dependencies | app/staging/composer.json; Composer 2.2.24 build | Docker build verifies package versions and source references; tests/smoke.sh parses vendor/composer/installed.json and checks all three packages | Pending runtime |
 | Login form uses request values directly in MongoDB filters | app/staging/index.php; database/seed.js; config/mongod.conf | `tests/nosqli-smoke.sh` checks broad `$ne`, deterministic admin-scoped `$regex` + `$ne` Web Flag access, and positive/negative password `$regex` behavior; no cursor-order assumption | Runtime pending |
 | Login success redirects to home.php | app/staging/index.php; app/staging/home.php | tests/normal-business.sh | Pending runtime |
 | Mango and admin credentials and password reuse | database/seed.js; Dockerfile | `tests/player-path.py` performs external regex enumeration, recovers both credentials, then uses the recovered mango password for SSH and admin password for su | Player-path test authored; runtime pending |
@@ -112,8 +116,8 @@ Do not describe reconstructed package revisions as original host facts when the 
 
 ### Known reconstruction differences
 
-- The original staging/Search Base PHP source is not public. Pages and routes are rebuilt from observed behavior; byte-for-byte source identity is not claimed.
-- The Analytics page is a visual local reconstruction of the documented Flexmonster-style dead end. It does not load the original commercial Flexmonster library or reproduce its remote Connect/Open integration.
+- The original staging/Search Base PHP source is only partially public. The top of staging `index.php` is recovered from a target-host transcript; the remaining page source is reconstructed from visible behavior and screenshots.
+- Analytics loads the real Flexmonster 2.7.9 component from its CDN and uses the public CodePen key through `mango.ttp.codepen.io`. The dataset is a screenshot-backed partial slice, not the original full Kauffman export; remote Connect/Open data integrations are not configured.
 - The Web Flag is a TryToPwn-only service_reference field on the existing admin document, displayed on the authenticated home page. It is explicitly not an original HTB field.
 - Composer 2.2.24 generates a newer installed.json wrapper than Composer 1. The public package disclosure is preserved, but the exact legacy metadata shape is a documented reconstruction difference.
 - MongoDB 4.0.12 server/shell packages are pinned by SHA256. The original Bionic OpenJDK 11.0.4 package metadata is preserved, but its `.deb` is not retrievable from checked official mirrors; the current build uses Bionic 11.0.19 with a documented jjs size variance. Exact original PHP patch, PHP extension version, Composer package set and private application source remain unestablished.
@@ -148,4 +152,15 @@ Reference identity, ports, virtual-host behavior, visible pages, MongoDB 4.0.12 
 - The original Composer metadata contains the adapter source reference `93b81ebef1b3a4d3ceb72f13a35057fe08a5048f`; Git tag `1.1.9` resolves to that commit. The project dependency declaration now includes `alcaeus/mongo-php-adapter: 1.1.9`, alongside existing pins for `mongodb/mongodb: 1.5.1` and `psr/log: 1.1.0`.
 - Docker build-time checks now verify the installed package versions and source references, and confirm the adapter's legacy `Mongo/Mongo.php` file is present.
 - The login form restores the observed `form-field animation a3/a4` classes and staggered `a1`–`a6` animation timing from the upstream animated login template.
-- Analytics remains a separate recovery task. The available screenshot and Kauffman methodology are useful evidence, but the complete original report data and Flexmonster configuration have not yet been recovered. Existing hand-entered values must not be represented as verified source data.
+- The 0xdf Analytics screenshot has been transcribed into `app/searchbase/data/startup-density.json`: 1977–1982 values for eight visible groups, plus 1978 values for Oregon-Washington (320) and Washington (284.8). The 1983 column is clipped and those values remain omitted.
+- The screenshot's ten labels map to official 2015 Kauffman metro profiles: Phoenix-Mesa-Glendale (Arizona), Denver-Aurora-Broomfield (Colorado), Miami-Fort Lauderdale-Pompano Beach (Florida), Atlanta-Sandy Springs-Marietta (Georgia), St. Louis (Missouri-Illinois), Las Vegas-Paradise (Nevada), New York-Northern New Jersey-Long Island (New York-New Jersey-Pennsylvania), Charlotte-Gastonia-Rock Hill (North Carolina-South Carolina), Portland-Vancouver-Hillsboro (Oregon-Washington), and Seattle-Tacoma-Bellevue (Washington).
+- The original 0xPThree writeup records that the Analytics key is valid for `*.codepen.io` and that mapping `mango.htb.codepen.io` to the target makes the page render. The TTP equivalent is `mango.ttp.codepen.io`; the default SSL vhost now serves that alias. The browser/player still needs that alias mapped to the target IP.
+- Analytics now uses Flexmonster 2.7.9, which is period-appropriate for the 2019 target. The exact original Flexmonster patch version and complete original report JSON remain unverified.
+
+## Analytics source recovery — 2026-12-25
+
+- The 0xdf screenshot shows Flexmonster's native toolbar, classic pivot grid, row fields `STATES` and `CITY`, column field `YEAR`, measure `Average of Startup Density`, and a pie chart filtered to 1978. The visible 1978 labels and values are: Arizona 265.6; Colorado 293.5; Florida 254.5; Georgia 262.7; Missouri-Illinois 327.8; Nevada 268.3; New York-New Jersey-Pennsylvania 219.5; North Carolina-South Carolina 246.3; Oregon-Washington 320; Washington 284.8.
+- The exact visible table values for 1977–1982 are recorded for the first eight metro groups. The Oregon-Washington row's numeric cells are hidden by the horizontal scrollbar, and Washington's row is below the visible table viewport. Their exact 1978 values are visible in the pie chart. The 1983 column is clipped at the right edge. All other cells are intentionally omitted.
+- The 2015 Kauffman Metro Trends report identifies the corresponding metro/state pairs and describes Startup Density as startup firms per 100,000 resident population, based on Census BDS and BEA population data. This confirms the measure and metro identities; the exact cells above are transcribed from the original Mango screenshot, not calculated from the report charts.
+- The local page now embeds the actual Flexmonster 2.7.9 CDN component with `viewType: grid_charts`, a pie chart, `pieDataIndex: 1` (1978), and the original `https://cdn.flexmonster.com/codepen.key` license file. The discovered CodePen hostname is reproduced as `mango.ttp.codepen.io`; the same HTTPS vhost serves it. This mirrors the original license-host behavior rather than drawing a fake table or SVG chart.
+- The original full CSV and original report JSON remain unavailable. The checked-in JSON is a 50-record screenshot-backed slice and must not be described as the full Kauffman data export.
