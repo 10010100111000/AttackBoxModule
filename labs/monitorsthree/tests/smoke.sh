@@ -28,8 +28,8 @@ test "$(mariadb -uroot -Nse "SELECT password FROM cacti.user_auth WHERE username
 test "$(mariadb -uroot -Nse "SELECT internal_reference FROM monitorsthree_db.changelog WHERE id=1")" = 'TTP{monitorsweb4h2qx}' || fail 'Web Flag database mapping'
 pass 'portal and Cacti seed data'
 
-# The Duplicati configuration is intentionally readable to Marcus, while its
-# seed script and immutable flag source remain root-only.
+# The original Duplicati configuration is intentionally readable to Marcus,
+# while SQL seed material and immutable flag sources remain root-only.
 test -r /opt/duplicati/config/Duplicati-server.sqlite || fail 'Duplicati server database missing'
 test -r /opt/duplicati/config/CTADPNHLTC.sqlite || fail 'Duplicati backup database missing'
 su -s /bin/sh marcus -c 'test -r /opt/duplicati/config/CTADPNHLTC.sqlite' || fail 'Marcus cannot read Duplicati backup database'
