@@ -32,7 +32,7 @@ pass 'portal and Cacti seed data'
 # while SQL seed material and immutable flag sources remain root-only.
 test -r /opt/duplicati/config/Duplicati-server.sqlite || fail 'Duplicati server database missing'
 test -r /opt/duplicati/config/CTADPNHLTC.sqlite || fail 'Duplicati backup database missing'
-su -s /bin/sh marcus -c 'test -r /opt/duplicati/config/CTADPNHLTC.sqlite' || fail 'Marcus cannot read Duplicati backup database'
+su -s /bin/sh marcus -c 'test -r /opt/duplicati/config/Duplicati-server.sqlite && test -r /opt/duplicati/config/CTADPNHLTC.sqlite' || fail 'Marcus cannot read original Duplicati databases'
 test "$(sqlite3 /opt/duplicati/config/Duplicati-server.sqlite "SELECT DBPath FROM Backup WHERE ID=4")" = '/config/CTADPNHLTC.sqlite' || fail 'original Duplicati DBPath'
 test "$(sqlite3 /opt/duplicati/config/Duplicati-server.sqlite "SELECT Name FROM Backup WHERE Name='Cacti 1.2.26 Backup'")" = 'Cacti 1.2.26 Backup' || fail 'Cacti 1.2.26 Backup profile'
 test -f /source/var/www/html/cacti/include/config.php || fail 'Cacti backup source path'
