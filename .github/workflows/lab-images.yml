@@ -11,7 +11,7 @@ on:
       - "scripts/generate_shocker_release.py"
       - ".github/workflows/lab-images.yml"
   push:
-    branches: [main]
+    branches: [main, "feat/lab-monitorsthree-20261225"]
     paths:
       - "labs/**"
       - "catalog/lab-images.json"
@@ -116,7 +116,10 @@ jobs:
           if event == 'pull_request':
               base = os.environ.get('PR_BASE_SHA', '')
               head = os.environ['HEAD_SHA']
-          elif event == 'push' and os.environ.get('GITHUB_REF') == 'refs/heads/main':
+          elif event == 'push' and os.environ.get('GITHUB_REF') in (
+              'refs/heads/main',
+              'refs/heads/feat/lab-monitorsthree-20261225',
+          ):
               base = os.environ.get('PUSH_BEFORE_SHA', '')
               head = os.environ['HEAD_SHA']
               if not base or set(base) == {'0'}:
@@ -128,7 +131,7 @@ jobs:
               ['git', 'diff', '--name-only', '--diff-filter=ACMRT', f'{base}...{head}'],
               text=True
           ).splitlines()
-          if event == 'push':
+          if event == 'push' and os.environ.get('GITHUB_REF') == 'refs/heads/main':
               subprocess.run(['git', 'fetch', 'origin', 'main'], check=True)
               catalog_ref = 'origin/main'
           else:
@@ -162,9 +165,12 @@ jobs:
               'scripts/migrate_legacy_lab_images.py',
               '.github/workflows/lab-images.yml',
           )):
-              for entry in catalog['images']:
-                  if entry.get('status') == 'unpublished':
-                      selected_dirs.add((repo / entry['path']).resolve())
+              if event == 'push' and os.environ.get('GITHUB_REF') == 'refs/heads/feat/lab-monitorsthree-20261225':
+                  selected_dirs.add((repo / 'labs/monitorsthree').resolve())
+              else:
+                  for entry in catalog['images']:
+                      if entry.get('status') == 'unpublished':
+                          selected_dirs.add((repo / entry['path']).resolve())
           for name in changed:
               path = Path(name)
               try:
@@ -551,7 +557,9 @@ jobs:
           docker pull "$SHA_IMAGE"
           docker tag "$SHA_IMAGE" "$IMAGE"
       - name: Check startup and health
-        if: github.event_name == 'pull_request'
+        if: >-
+          github.event_name == 'pull_request' ||
+          (github.event_name == 'push' && github.ref == 'refs/heads/feat/lab-monitorsthree-20261225')
         env:
           IMAGE: ${{ steps.release-version.outputs.image || matrix.image }}
           LAB_SLUG: ${{ matrix.slug }}
