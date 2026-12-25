@@ -8,7 +8,7 @@ ARG DUPLICATI_SHA256=516d83a78123f876a85e012d8adfccb31e77cdaf9bf85d527ce30b55410
 ARG MONITORSTHREE_EXPORT_COMMIT=9465e4c55a290db44bdc34a66d6fefe08847a59a
 ARG MONITORSTHREE_EXPORT_BLOB=13f8a24d2ec29d96b2a21b46a5943519521b5d14
 ARG XSP_COMMIT=3330ff0790eaa48b0b54174edc0736b9b6006841
-RUN printf '%s\\n' \
+RUN printf '%s\n' \
  'deb http://archive.ubuntu.com/ubuntu jammy universe' \
  'deb http://archive.ubuntu.com/ubuntu jammy-updates universe' \
  'deb http://security.ubuntu.com/ubuntu jammy-security universe' \
