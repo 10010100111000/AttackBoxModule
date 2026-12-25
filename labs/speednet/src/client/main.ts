@@ -262,7 +262,7 @@ function invoiceRows(invoices: Invoice[]): string {
       <td>${escapeHtml(invoice.date)}</td>
       <td class="amount-cell">${new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(invoice.amount)}</td>
       <td><span class="status-pill ${invoice.status.toLowerCase() === "paid" ? "paid" : "pending"}">${escapeHtml(invoice.status.toUpperCase())}</span></td>
-      <td><button class="icon-button" type="button" title="Download invoice" data-download="${escapeHtml(invoice.invoiceNumber)}" data-date="${escapeHtml(invoice.date)}" data-amount="${invoice.amount}" data-status="${escapeHtml(invoice.status)}">${icon("download", 19)}</button></td>
+      <td><button class="icon-button" type="button" title="Download invoice" data-download="${escapeHtml(invoice.id)}">${icon("download", 19)}</button></td>
     </tr>`).join("");
 }
 
@@ -377,20 +377,29 @@ document.addEventListener("click", (event) => {
 
   const download = target.closest<HTMLButtonElement>("button[data-download]");
   if (download) {
-    const text = [
-      "SpeedNet ISP invoice",
-      `Invoice number: ${download.dataset.download}`,
-      `Date: ${download.dataset.date}`,
-      `Amount: $${download.dataset.amount}`,
-      `Status: ${download.dataset.status}`,
-    ].join("\n");
-    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = `${download.dataset.download || "invoice"}.txt`;
-    anchor.click();
-    URL.revokeObjectURL(url);
+    const session = getSession();
+    if (!session) {
+      navigate("/login");
+      return;
+    }
+    const invoiceId = download.dataset.download || "";
+    void (async () => {
+      try {
+        const response = await fetch("/api/invoices/" + encodeURIComponent(invoiceId) + "/download", {
+          headers: { Authorization: session.token },
+        });
+        if (!response.ok) throw new Error("Unable to download this invoice.");
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = "invoice-" + invoiceId + ".csv";
+        anchor.click();
+        URL.revokeObjectURL(url);
+      } catch (error) {
+        window.alert(error instanceof Error ? error.message : "Invoice download failed.");
+      }
+    })();
   }
 });
 
