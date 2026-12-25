@@ -82,7 +82,7 @@ assert "EXPOSE 22 80 512 513 514" in dockerfile
 assert "jammy main restricted universe multiverse" in dockerfile
 assert "jammy-updates main restricted universe multiverse" in dockerfile
 assert "reset.trytopwn.test" in (LAB / "config/000-default.conf").read_text(encoding="utf-8")
-assert "rsh-redone-client" in (LAB / "tests/attacker.Dockerfile").read_text(encoding="utf-8")
+assert "rsh-redone-client=85-3" in attacker_apt_lock
 
 # Reproducible Ubuntu base, repository snapshot and explicit package versions.
 base_ref = "ubuntu:jammy-20261214.1@sha256:a0b716734eb8e9685ff19798fd8a66c14d38b58ecc58a297e15adf5e10af012d"
