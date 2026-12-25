@@ -24,7 +24,7 @@ test "$http_code" = "403"
 
 wget --timeout=5 --tries=1 -qO- --header='Host: staging-order.mango.ttp' http://127.0.0.1/ | grep -q 'Welcome Back!'
 wget --no-check-certificate --timeout=5 --tries=1 -qO- --header='Host: mango.ttp' https://127.0.0.1/ | grep -q 'Search Results: 0 results found'
-wget --no-check-certificate --timeout=5 --tries=1 -qO- --header='Host: m.ttp.codepen.io' https://127.0.0.1/analytics.php | grep -q '2.7.17/flexmonster.js'
+wget --no-check-certificate --timeout=5 --tries=1 -qO- --header='Host: m.ttp' https://127.0.0.1/analytics.php | grep -q '/assets/analytics.js'
 openssl x509 -in /etc/ssl/certs/apache.crt -noout -ext subjectAltName | grep -q 'DNS:m.ttp.codepen.io'
 
 stat -c '%U:%G:%a' /usr/lib/jvm/java-11-openjdk-amd64/bin/jjs | grep -qx 'root:admin:6754'
