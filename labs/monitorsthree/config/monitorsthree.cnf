@@ -1,0 +1,9 @@
+[mysqld]
+user=mysql
+bind-address=127.0.0.1
+port=3306
+skip-name-resolve
+character-set-server=utf8mb4
+collation-server=utf8mb4_unicode_ci
+innodb_buffer_pool_size=128M
+max_allowed_packet=64M
