@@ -32,6 +32,7 @@ The key distinction is not an SVG MIME-type trick. The Lua validator and Node up
 - The upstream lua-resty-multipart-parser, vendored at the pinned source revision.
 - SQLite and a target-local Puppeteer administrator browser.
 - The administrator password is generated randomly during first database initialization; it is not a fixed challenge credential.
+- Outbound HTTP(S) from the target/Bot is directed to the intentionally unavailable `127.0.0.1:9999` proxy; `127.0.0.1` and `localhost` remain in `NO_PROXY` for the local admin flow.
 
 ## Reconstructed behavior
 
