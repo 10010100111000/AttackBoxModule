@@ -33,10 +33,13 @@ a2enmod php8.1 >/dev/null
 a2ensite 000-default >/dev/null
 ssh-keygen -A
 usermod -a -G adm www-data
+sed -i '/imklog/d' /etc/rsyslog.conf
 install -d -o root -g adm -m 0755 /var/log/apache2
 touch /var/log/apache2/access.log /var/log/apache2/error.log /var/log/syslog /var/log/auth.log
-chown root:adm /var/log/apache2/access.log /var/log/apache2/error.log /var/log/syslog /var/log/auth.log
-chmod 0640 /var/log/apache2/access.log /var/log/apache2/error.log /var/log/syslog /var/log/auth.log
+chown root:adm /var/log/apache2/access.log /var/log/apache2/error.log
+chmod 0640 /var/log/apache2/access.log /var/log/apache2/error.log
+chown syslog:adm /var/log/syslog /var/log/auth.log
+chmod 0640 /var/log/syslog /var/log/auth.log
 cat > /etc/firewall.sh <<'SCRIPT'
 #!/bin/bash
 # Legacy firewall maintenance script.
