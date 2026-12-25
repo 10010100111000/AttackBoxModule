@@ -3114,7 +3114,7 @@ Windows Failover Cluster 的集群服务账户不支持 gMSA。运行在集群�
 
 #### 准备组托管服务账户
 
-使用 gMSA 前，需要确保林和域的功能级别至少为 Windows Server 2012。运行 gMSA 的客户端或服务主机需要 Windows 8、Windows Server 2012 或更高版本。域中还必须至少有一台运行 Windows Server 2012 或更高版本的域控制器，以提供 KDS 密码管理功能；gMSA 可以向域内其他域控制器完成身份验证，Windows Server 2012 或更高版本的域控制器主要负责密码生成与分发。管理 gMSA 的 PowerShell 命令属于 Active Directory 模块；如果从非域控制器管理，可以安装相应的远程服务器管理工具（Remote Server Administration Tools，RSAT）。
+gMSA 本身不要求域或林功能级别至少为 Windows Server 2012；目录架构必须支持 gMSA 对象及相关属性，并具备可用的 KDS 根密钥。Microsoft 当前部署指南建议将域和林功能级别设为 Windows Server 2012 或更高，以支持所有设备上的相关功能，但这不是 gMSA 基础机制的强制功能级别门槛。参见 [Windows Server 2012 gMSA Overview](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-R2-and-2012/hh831782%28v%3Dws.11%29)、[Windows 容器 gMSA 部署要求](https://learn.microsoft.com/virtualization/windowscontainers/manage-containers/manage-serviceaccounts) 和 [当前 gMSA 管理指南](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts)。运行 gMSA 的客户端或服务主机需要 Windows 8、Windows Server 2012 或更高版本。域中还必须至少有一台运行 Windows Server 2012 或更高版本的域控制器，以提供 KDS 密码管理功能；gMSA 可以向域内其他域控制器完成身份验证，Windows Server 2012 或更高版本的域控制器主要负责密码生成与分发。管理 gMSA 的 PowerShell 命令属于 Active Directory 模块；如果从非域控制器管理，可以安装相应的远程服务器管理工具（Remote Server Administration Tools，RSAT）。
 
 gMSA 密码由密钥分发服务（Key Distribution Service，KDS）根据林级 KDS 根密钥和账户信息派生。KDS 根密钥存储在林的 Configuration 命名上下文中；每个林使用一套根密钥，不按域或 gMSA 分别创建。域控制器取得该根密钥后，才能为 gMSA 生成托管密码。
 
