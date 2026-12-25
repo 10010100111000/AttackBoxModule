@@ -116,7 +116,18 @@ jobs:
           test "$sa_uid" = "2001"
           sshpass -p "$captured_password" ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ConnectTimeout=5 -p 12222 sa_mark@127.0.0.1 'test -r /home/sa_mark/user.txt && test ! -r /root/root.txt'
           echo "CCTV SSH password authentication and account permissions: PASS"
+      - name: Verify Motion 4.7.1 alternate Root path
+        if: github.event_name == 'workflow_dispatch' && inputs.g35_passed == true
+        run: |
+          set -euo pipefail
 
+          mark_password="$(cat /tmp/cctv-mark-password)"
+          test -n "$mark_password"
+
+          CCTV_MARK_PASSWORD="$mark_password" \
+          CCTV_SSH_HOST="127.0.0.1" \
+          CCTV_SSH_PORT="12222" \
+          python3 labs/cctv/tests/motion-control-root-smoke.py
 
       - name: Collect target logs on failure
         if: failure()
