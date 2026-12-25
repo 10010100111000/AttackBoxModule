@@ -88,7 +88,9 @@ def main():
 
     bot = read("labs/blackout-ops/bot.js")
     require("127.0.0.1:1337" in bot and "waitForNavigation" in bot and
-            "puppeteer.launch" in bot and "page.goto(target.href" in bot,
+            "puppeteer.launch" in bot and "page.goto(target.href" in bot and
+            "--proxy-server=http://127.0.0.1:9999" in bot and
+            "--proxy-bypass-list=127.0.0.1;localhost" in bot,
             "admin bot origin, browser launch and navigation contract")
 
     healthcheck = read("labs/blackout-ops/healthcheck.js")
@@ -138,7 +140,8 @@ def main():
 
     runner = read("labs/blackout-ops/tests/run_local_acceptance.sh")
     require("content_contract.py" in runner and "docker build" in runner and
-            "trap cleanup EXIT" in runner and "ttp-blackout-ops-attacker:local" in runner,
+            "trap cleanup EXIT" in runner and "--network-alias attacker" in runner and
+            "ttp-blackout-ops-attacker:local" in runner,
             "one-command local Docker acceptance runner")
 
     print("Blackout Ops static content contract: PASS")
