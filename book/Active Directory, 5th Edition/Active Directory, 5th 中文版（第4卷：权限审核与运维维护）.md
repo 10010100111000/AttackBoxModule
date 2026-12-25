@@ -1205,7 +1205,7 @@ ADAC 的 Dynamic Access Control 节点集中管理声明类型、资源属性、
 
 图 16-26. 中央访问策略应用
 
-**补充原理：策略标识符。** 文件系统对象的安全描述符通过 SACL 中的 `SYSTEM_SCOPED_POLICY_ID_ACE` 引用中央访问策略。该 ACE 的 SID 标识 CAP，访问检查所在计算机的中央访问策略集合中须存在与之匹配的 CAPID。策略定义的部署与资源上的策略引用因此是两个独立步骤。参见 [MS-DTYP §2.4.4.16](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/aa0c0f62-4b4c-44f0-9718-c266a6accd9f)。
+**补充原理：策略标识符。** 文件系统对象的安全描述符通过 SACL 中的 `SYSTEM_SCOPED_POLICY_ID_ACE` 引用中央访问策略。该 ACE 的 SID 标识 CAP，访问检查所在计算机根据该 SID 查找已部署的 CAP。按照 MS-DTYP §2.5.3.1.4，若本地存在中央访问策略配置但找不到匹配的策略，则返回实现相关的本地恢复策略；若本地没有中央访问策略配置，则返回 NULL。参见 [GetCentralizedAccessPolicy](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/42b7ff23-b8be-44d2-80ed-ff1a1ef5f316)。策略定义的部署与资源上的策略引用因此是两个独立步骤。参见 [MS-DTYP §2.4.4.16](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/aa0c0f62-4b4c-44f0-9718-c266a6accd9f)。
 
 此时，文件服务器在检查访问请求时，会同时考虑文件/文件夹原有的 NTFS DACL 和已应用的中央访问策略。CAP 不会简单替换 NTFS DACL：两者共同参与访问判断。用户必须通过 NTFS DACL 的访问检查，也必须满足适用的中央访问策略要求，才能获得相应访问权限。CAP 不能用来绕过原有 DACL 授予访问。
 
@@ -1261,9 +1261,11 @@ DAC 的用户声明和设备声明通过 Kerberos 身份验证链路到达文件
 
 **Kerberos Armoring 与复合身份验证的区别**
 
-Kerberos FAST（Flexible Authentication Secure Tunneling）为 Kerberos 预身份验证及相关协议交换提供受保护的通道。复合身份验证则使服务端能够在用户身份之外获得设备身份相关的授权信息。二者可以在同一认证流程中协作，但 Armoring 本身不会授予文件访问权限，也不能单凭请求使用 FAST 就认定服务票据包含设备声明。设备身份的 SID、设备组成员关系和设备声明也属于不同的授权数据。
+Kerberos FAST（Flexible Authentication Secure Tunneling）使用装甲密钥保护 Kerberos 请求中的内部协议数据，为 AS 和 TGS 交换提供受保护的协议通道。复合身份验证则使服务端能够在用户身份之外获得设备身份相关的授权信息。二者可以在同一认证流程中协作，但 Armoring 本身不会授予文件访问权限，也不能单凭请求使用 FAST 就认定服务票据包含设备声明。设备身份的 SID、设备组成员关系和设备声明也属于不同的授权数据。
 
-在协议层面，MS-KILE §3.2.5.7 和 §3.3.5.7.4 将复合身份请求描述为使用计算机 TGT 显式 Armoring 的 TGS-REQ。收到复合身份 TGS-REQ 且目标服务账户设置 Compound-Identity-supported 位时，KDC 按协议 SHOULD 将设备组信息与设备声明分别放入 PAC_DEVICE_INFO 和 PAC_DEVICE_CLAIMS_INFO；在该复合身份处理过程中，KDC 在用户验证信息的 ExtraSids 中加入 COMPOUNDED_AUTHENTICATION SID。客户端是否发送此类请求，还取决于 EnableCBACandArmor 和目标服务所在领域 TGT 的 PA-SUPPORTED-ENCTYPES 中的 Compound Identity 位。该 SID 标识复合身份验证状态。设备账户自身的 SID 由设备授权信息表示，资源访问权限则由资源服务器的访问检查确定。
+在协议层面，MS-KILE §3.2.5.7 和 §3.3.5.7.4 将复合身份请求描述为使用计算机 TGT 显式 Armoring 的 TGS-REQ。收到复合身份 TGS-REQ 且目标服务账户设置 Compound-Identity-supported 位时，KDC 按协议 SHOULD 将设备组信息与设备声明分别放入 PAC_DEVICE_INFO 和 PAC_DEVICE_CLAIMS_INFO；在该复合身份处理过程中，KDC 在用户验证信息的 ExtraSids 中加入 COMPOUNDED_AUTHENTICATION SID。客户端通过目标服务所在领域的 TGT 获知协议能力。当 EnableCBACandArmor 为 TRUE 时，客户端在 TGS-REQ 的 PA-PAC-OPTIONS 中设置 Claims 位；若该领域支持 FAST，客户端按规范 SHOULD 使用 FAST；若领域 TGT 所携带的 PA-SUPPORTED-ENCTYPES 还设置了 Compound Identity 位，客户端按规范 SHOULD 使用计算机 TGT 显式装甲 TGS-REQ。
+
+**补充原理：设备授权数据的来源。** KDC 从计算机 TGT 的 KERB_VALIDATION_INFO 提取账户标识和账户域组信息，并计算资源域的域本地组成员关系，形成 PAC_DEVICE_INFO。计算机 TGT 中的 PAC_CLIENT_CLAIMS_INFO 则提供 PAC_DEVICE_CLAIMS_INFO 的声明数据。用户和计算机的授权信息在服务票据 PAC 中分别保存。该 SID 标识复合身份验证状态。设备账户自身的 SID 由设备授权信息表示，资源访问权限则由资源服务器的访问检查确定。
 
 服务端处理有效 PAC 时，还需要区分用户声明、设备组和设备声明的接收条件：用户声明对应用户验证信息中的 CLAIMS_VALID SID；设备组对应 COMPOUNDED_AUTHENTICATION SID；设备声明还要求设备信息中的 CLAIMS_VALID SID。MS-KILE §3.4.5.3 对满足条件的用户声明和设备 SID 填充使用 SHOULD；设备声明则要求同时满足用户验证信息中的 COMPOUNDED_AUTHENTICATION SID 和设备信息中的 CLAIMS_VALID SID。用户声明、设备 SID 与设备声明分别对应安全上下文中的不同字段，而不是合并为普通用户组 SID。参见 [MS-KILE §3.4.5.3](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/4ad7ed1f-0bfa-4b5f-bda3-fedbc549a6c0)。参见 [MS-KILE：Compound Identity](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/ee7826f5-d985-4a6b-a167-0df0525daea0) 及 [TGS Exchange](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/2c42487d-2572-4090-999d-0a2d73d8c946)。
 
