@@ -186,7 +186,7 @@
     "clean_startup": "pending",
     "html_bot_smoke": "implemented; Python syntax checked; LAC HTML and HTB filename* SVG browser runtime and exact-Flag E2E pending",
     "schema_migration": "passed local SQLite simulation for both a fresh database and migration from the earlier scaffold upload table, including index recreation",
-    "runtime_topology": "passed static cross-file consistency checks for /flag.txt, Node loopback:3000, OpenResty:1337, admin bot origin, healthcheck and challenge entry port",
+    "runtime_topology": "passed static cross-file checks for /flag.txt, Node loopback:3000, OpenResty:1337, admin bot origin, healthcheck, challenge entry port and case-insensitive/trailing-slash upload guard",
     "local_runner": "implemented; shell syntax checked; Docker execution pending",
     "syntax_checks": "Python, JavaScript and shell syntax checks passed in the earlier local validation pass; latest allow-list and source-prefix edits have static source checks but have not been rerun through py_compile"
   }
