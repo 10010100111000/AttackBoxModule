@@ -37,6 +37,10 @@ find /source/opt/backups/cacti -maxdepth 1 -name 'duplicati-*.dlist.zip' -print 
 su -s /bin/sh marcus -c 'test -r /opt/duplicati/config/Duplicati-server.sqlite' || fail 'Marcus cannot read Duplicati database'
 test "$(sqlite3 /opt/duplicati/config/Duplicati-server.sqlite "SELECT Value FROM Option WHERE BackupID=-2 AND Name='server-passphrase'")" = 'Wb6e855L3sN9LTaCuwPXuautswTIQbekmMAr7BrK2Ho=' || fail 'Duplicati server passphrase'
 test "$(sqlite3 /opt/duplicati/config/Duplicati-server.sqlite "SELECT Value FROM Option WHERE BackupID=-2 AND Name='server-passphrase-salt'")" = 'xTfykWV1dATpFZvPhClEJLJzYA5A4L74hX7FK8XmY0I=' || fail 'Duplicati server passphrase salt'
+DUPLICATI_SERVER_PASSPHRASE=$(sqlite3 /opt/duplicati/config/Duplicati-server.sqlite "SELECT Value FROM Option WHERE BackupID=-2 AND Name='server-passphrase'")
+export DUPLICATI_SERVER_PASSPHRASE
+php /opt/monitorsthree/tests/duplicati-auth-smoke.php || fail 'Duplicati passphrase authentication'
+unset DUPLICATI_SERVER_PASSPHRASE
 su -s /bin/sh www-data -c 'test ! -r /opt/monitorsthree/sql/cacti-seed.sql' || fail 'Cacti seed SQL is readable by www-data'
 su -s /bin/sh www-data -c 'test ! -r /usr/local/sbin/monitorsthree-duplicati' || fail 'Duplicati seed wrapper is readable by www-data'
 pass 'Duplicati database permissions and root-only seed files'
