@@ -3,13 +3,28 @@ require_once __DIR__ . '/BaseController.php';
 
 class APIController extends BaseController
 {
+    private function require_api_login(): bool
+    {
+        if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
+            http_response_code(401);
+            return false;
+        }
+        return true;
+    }
+
     public function get_version($router): string
     {
+        if (!$this->require_api_login()) {
+            return '';
+        }
         return $this->json(['msg' => 'UHC API Version 1.0']);
     }
 
     public function get_routes($router): string
     {
+        if (!$this->require_api_login()) {
+            return '';
+        }
         return $this->json([
             'v1' => [
                 'user' => [

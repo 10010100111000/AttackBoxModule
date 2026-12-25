@@ -51,7 +51,7 @@ jobs:
           echo "Target did not become healthy in time." >&2
           exit 1
 
-      - name: Validate public landing page and API routes
+      - name: Validate public landing page
         run: |
           set -euo pipefail
           curl --fail --silent --show-error \
@@ -59,12 +59,7 @@ jobs:
             --output /tmp/twomillion-landing.html \
             http://127.0.0.1:18080/
           grep -q 'Hack The Box' /tmp/twomillion-landing.html
-          curl --fail --silent --show-error \
-            -H 'Host: 2million.trytopwn.test' \
-            --output /tmp/twomillion-api-v1.json \
-            http://127.0.0.1:18080/api/v1
-          grep -q 'admin' /tmp/twomillion-api-v1.json
-          echo "Landing page and API route map are reachable."
+          echo "Public landing page is reachable."
 
       - name: Install application test dependencies
         run: python3 -m pip install --disable-pip-version-check requests==2.32.3

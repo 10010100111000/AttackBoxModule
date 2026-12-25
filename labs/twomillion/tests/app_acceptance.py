@@ -80,9 +80,21 @@ def main() -> None:
     check(registered.status_code == 302 and registered.headers.get("Location", "").startswith("/login"),
           "Invite-backed registration creates a normal account")
 
+    api_unauth = call("GET", "/api")
+    routes_unauth = call("GET", "/api/v1")
+    check(api_unauth.status_code == 401 and routes_unauth.status_code == 401,
+          "API version and route discovery require an authenticated session")
+
     login = call("POST", "/api/v1/user/login", data={"email": email, "password": password})
     check(login.status_code == 302 and login.headers.get("Location") == "/home",
           "Email-based login creates an authenticated session")
+
+    api_version = call("GET", "/api").json()
+    api_routes = call("GET", "/api/v1").json()
+    check(api_version.get("msg") == "UHC API Version 1.0",
+          "Authenticated API version endpoint returns the expected version")
+    check("/api/v1/admin/vpn/generate" in api_routes["v1"]["admin"]["POST"],
+          "Authenticated API route map discloses the administrator endpoints")
 
     dashboard = call("GET", "/home")
     access = call("GET", "/home/access")
@@ -90,6 +102,18 @@ def main() -> None:
           "Authenticated dashboard is available")
     check(access.status_code == 200 and "/api/v1/user/vpn/generate" in access.text,
           "Access page exposes the VPN connection-pack routes")
+
+    check(username in dashboard.text and "Control Panel: " + username in dashboard.text,
+          "Dashboard renders the authenticated account name")
+    check("openvpn " + username + ".ovpn" in access.text,
+          "Access page renders the account-specific connection-pack filename")
+
+    rules = call("GET", "/home/rules")
+    changelog = call("GET", "/home/changelog")
+    check(rules.status_code == 200 and "Rules" in rules.text,
+          "Rules page is available to authenticated users")
+    check(changelog.status_code == 200 and "Changelog" in changelog.text,
+          "Change Log page is available to authenticated users")
 
     auth = call("GET", "/api/v1/user/auth").json()
     check(auth.get("loggedin") is True and auth.get("is_admin") == 0,

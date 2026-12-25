@@ -74,6 +74,27 @@
       "commit": "faac7d45ecf9e238bd9a6054c8682885952f9c43",
       "path": "content/posts/htb-twomillion.md",
       "use": "Independent vulnerability analysis for the AdminController type-confusion authorization bug, VPN command injection, credential reuse and original CVE-2023-0386 root path."
+    },
+    {
+      "id": "miosp-authenticated-route-recon",
+      "repository": "Miosp/two-million-hackthebox",
+      "commit": "69e412ffdeae2910eccdb6b1f5d755246a6d96d2",
+      "path": "2026-11-18-22:16-authed-recon.md",
+      "use": "Independent authenticated recon confirms the dashboard navigation links to Access, Rules and Change Log, and records the normal Access page VPN endpoints."
+    },
+    {
+      "id": "mr007-api-authentication-observation",
+      "repository": "0xMR007/Write-ups",
+      "commit": "bf475e9ee192d50a0017d4d7e1e8c6c72077f622",
+      "path": "HackTheBox/TwoMillion/TwoMillion.md",
+      "use": "Documents an unauthenticated GET /api returning 401 before the authenticated API discovery step."
+    },
+    {
+      "id": "0x7377-route-map",
+      "repository": "0x7377/Hack-The-Box-Machines",
+      "commit": "898052ca2c694d9e837c929ef15bd1bbf3c2bf00",
+      "path": "Linux/TwoMillion/TWOMILLION.md",
+      "use": "Independent route map confirms HomeController routes for dashboard, Rules, Change Log and Access, and APIController routes."
     }
   ],
   "reconstruction_notes": [
@@ -82,7 +103,10 @@
     "The original CVE-2023-0386 exploit is not run inside Docker because it targets the shared host kernel. Root uses a genuine vulnerable glibc userspace path instead.",
     "The published VPNController fragments show that the admin-supplied username is passed unchanged into both the VPN generator exec() call and the subsequent shell_exec() profile-read command. Only the session-derived normal-user path applies remove_special_chars().",
     "The Docker edition is deliberately scoped to the Web objective. The original local admin SSH credential-reuse/User stage and CVE-2023-0386 OverlayFS Root stage are deferred to the VM edition.",
-    "The Web Flag is stored only in the protected application .env at runtime. The versioned release manifest and flags/web.txt are build/test metadata and are not copied into the Docker image."
+    "The Web Flag is stored only in the protected application .env at runtime. The versioned release manifest and flags/web.txt are build/test metadata and are not copied into the Docker image.",
+    "G3.5 evidence cross-check: h4r1337 source fragments and independent WOVY/johndinglasan analyses confirm the JSON-string authorization check and raw username command flow; Miosp recon confirms the invite and authenticated dashboard/Access flows; 0xMR007 documents unauthenticated /api returning 401.",
+    "The original public page capture includes landing, invite, login, registration, dashboard and Access. Rules and Change Log routes are independently confirmed, but their original full page bodies were not recovered; their low-value informational copy is simplified and this difference is disclosed.",
+    "The dashboard and Access HTML captures replace the original sample account name with a runtime member placeholder; HomeController now renders the authenticated account name in the profile, modal and OpenVPN filename."
   ],
   "runtime": {
     "base_image": "ubuntu:jammy-20230624",

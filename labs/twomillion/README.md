@@ -12,7 +12,7 @@ This is the first delivery of the TwoMillion reconstruction: a Web-only Docker t
 
 ## Reconstructed Web behavior
 
-The application implements the observed invite, registration, login, dashboard, Access, Rules, Change Log and API routes.
+The application implements the observed invite, registration, login, dashboard, Access, Rules, Change Log and API routes. The API version and route-discovery endpoints require an authenticated session; the invite endpoints remain available before registration. Dashboard and Access pages render the authenticated account name and its connection-pack filename.
 
 The original AdminController authorization type bug is retained: is_admin() returns a JSON string, while update_settings() treats that non-empty string as a boolean. A logged-in non-admin can therefore update the account role. After re-login, the administrator VPN route accepts a user-controlled name and passes it unchanged into both the VPN generation command and the profile-read shell command. This preserves the original www-data command-injection path.
 
@@ -27,6 +27,8 @@ The original User step is a short credential-reuse path: read the database passw
 The Docker image therefore does not include the local admin account, OpenSSH service, User Flag or Root Flag. The original SSH credential-reuse stage and the original CVE-2023-0386 OverlayFS Root stage are deferred to the VM edition, where the target can run its own Guest Kernel. No CVE-2023-4911 substitute is included in this Docker image.
 
 The Web Flag is an additional TryToPwn objective in the original-style application configuration. Its release value is fixed in flags/releases/1.0.0.json; the manifest is build metadata and is not copied into the runtime image.
+
+The Rules and Change Log routes are retained as ancillary informational pages. Their original full page copy was not present in the recovered public capture, so only this low-value page content is simplified; the routes remain authenticated and are covered by the application acceptance test.
 
 ## Local build
 

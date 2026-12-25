@@ -31,6 +31,15 @@ for page in [*(LAB / "site/views").glob("*.html"), *(LAB / "site/css").glob("*.c
     for asset in set(references):
         assert (LAB / "site" / asset.lstrip("/")).is_file(), f"{page.name}: missing {asset}"
 
+assert "2million.trytopwn.test" in CHALLENGE
+assert "Business Logic" in CHALLENGE and "Command Injection" in CHALLENGE
+
+api_source = (LAB / "site/controllers/APIController.php").read_text(encoding="utf-8")
+assert api_source.count("$this->require_api_login()") == 2
+
+home_source = (LAB / "site/controllers/HomeController.php").read_text(encoding="utf-8")
+assert "function user_view" in home_source and "str_replace(" in home_source
+
 dockerfile = (LAB / "Dockerfile").read_text(encoding="utf-8")
 assert "FROM ubuntu:jammy-20230624 AS base" in dockerfile
 assert "openssh-server" not in dockerfile
