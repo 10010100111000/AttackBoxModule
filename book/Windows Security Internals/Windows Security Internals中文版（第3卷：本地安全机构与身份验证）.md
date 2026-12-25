@@ -6936,7 +6936,7 @@ Kerberos 的跨 Realm 服务定位不等同于普通 DNS 解析，也不同于 L
 
 *补充示意图：分别标出 Service 1 的 Referral TGT、用户 Referral TGT、最终服务票据，以及 TGS-REP 与 AP-REQ 的实际发送方向。*
 
-协议依据：[MS-SFU：S4U2self Multiple Realm Example](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/f35b6902-6f5e-4cd0-be64-c50bbaaf54a5)、[Sending the S4USelf KRB_TGT_REQ](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/36a72c74-7995-4cba-a2d2-6c9471a2a6af)、[Sends S4U2proxy KRB_TGS_REQ](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/ddb2cafd-1f01-4834-b52a-d4a5b34cd960) 和 [Receives Referral](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/b2f8745f-5bd9-4c93-8a2b-ff4b95ed63eb)。
+协议依据：[MS-SFU：S4U2self Multiple Realm Example](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/f35b6902-6f5e-4cd0-be64-c50bbaaf54a5)、[Sending the S4USelf KRB_TGT_REQ](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/36a72c74-7995-4cba-a2d2-6c9471a2a6af)、[Service Receives S4U2self KRB_TGS_REP](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/e0bd7475-d420-466b-9e6d-a8321297fc96)、[Sends S4U2proxy KRB_TGS_REQ](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/ddb2cafd-1f01-4834-b52a-d4a5b34cd960) 和 [Receives Referral](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/b2f8745f-5bd9-4c93-8a2b-ff4b95ed63eb)。
 
 #### 补充原理：PAC 的结构与域间授权边界
 
