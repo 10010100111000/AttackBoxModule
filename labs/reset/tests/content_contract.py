@@ -13,6 +13,9 @@ sudoers = (LAB / "config/sudoers-reset-sadm").read_text(encoding="utf-8")
 setup = (LAB / "scripts/build-setup.sh").read_text(encoding="utf-8")
 entrypoint = (LAB / "scripts/entrypoint.sh").read_text(encoding="utf-8")
 dockerfile = (LAB / "Dockerfile").read_text(encoding="utf-8")
+apt_lock = (LAB / "apt-packages.lock").read_text(encoding="utf-8")
+attacker_dockerfile = (LAB / "tests/attacker.Dockerfile").read_text(encoding="utf-8")
+attacker_apt_lock = (LAB / "tests/attacker-packages.lock").read_text(encoding="utf-8")
 chain = (LAB / "tests/full_chain.py").read_text(encoding="utf-8")
 REPO = LAB.parents[1]
 machine_challenge = (REPO / "challenges/reset/Reset.md").read_text(encoding="utf-8")
@@ -80,6 +83,34 @@ assert "Components: main restricted universe multiverse" in dockerfile
 assert "main universe" in dockerfile
 assert "reset.trytopwn.test" in (LAB / "config/000-default.conf").read_text(encoding="utf-8")
 assert "rsh-redone-client" in (LAB / "tests/attacker.Dockerfile").read_text(encoding="utf-8")
+
+# Reproducible Ubuntu base, repository snapshot and explicit package versions.
+base_ref = "ubuntu:jammy-20261214.1@sha256:a0b716734eb8e9685ff19798fd8a66c14d38b58ecc58a297e15adf5e10af012d"
+snapshot = "20261225T093200Z"
+assert base_ref in dockerfile and base_ref in attacker_dockerfile
+assert f"ARG UBUNTU_SNAPSHOT={snapshot}" in dockerfile
+assert f"ARG UBUNTU_SNAPSHOT={snapshot}" in attacker_dockerfile
+assert "[snapshot=%s]" in dockerfile and "[snapshot=%s]" in attacker_dockerfile
+assert "dpkg --compare-versions" in dockerfile and "ge 2.4.11" in dockerfile
+assert "xargs -r apt-get install -y --no-install-recommends" in dockerfile
+assert "xargs -r apt-get install -y --no-install-recommends" in attacker_dockerfile
+assert all("=" in line for line in apt_lock.splitlines())
+assert all("=" in line for line in attacker_apt_lock.splitlines())
+for package in (
+    "apache2=2.4.52-1ubuntu4.29",
+    "openssh-server=1:8.9p1-3ubuntu0.18",
+    "nano=6.2-1ubuntu0.3",
+    "tmux=3.2a-4ubuntu0.4",
+    "sqlite3=3.37.2-2ubuntu0.10",
+    "php-cli=2:8.1+92ubuntu1",
+):
+    assert package in apt_lock
+for package in (
+    "python3=3.10.6-1~22.04.1",
+    "python3-pexpect=4.8.0-2ubuntu1",
+    "rsh-redone-client=85-3",
+):
+    assert package in attacker_apt_lock
 
 # Keep the challenge entries aligned with the single Reset lab.
 assert "lab: reset" in machine_challenge and "lab: reset" in web_challenge

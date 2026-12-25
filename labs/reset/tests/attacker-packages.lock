@@ -1,0 +1,5 @@
+python3=3.10.6-1~22.04.1
+python3-pexpect=4.8.0-2ubuntu1
+rsh-redone-client=85-3
+curl=7.81.0-1ubuntu1.32
+ca-certificates=20261130ubuntu0.22.04.1

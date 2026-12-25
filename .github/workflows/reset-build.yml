@@ -5,6 +5,7 @@ on:
     branches: [main, lab/htb-reset]
     paths:
       - "labs/reset/Dockerfile"
+      - "labs/reset/apt-packages.lock"
       - "labs/reset/app/**"
       - "labs/reset/config/**"
       - "labs/reset/scripts/**"
@@ -19,6 +20,7 @@ on:
     branches: [main]
     paths:
       - "labs/reset/Dockerfile"
+      - "labs/reset/apt-packages.lock"
       - "labs/reset/app/**"
       - "labs/reset/config/**"
       - "labs/reset/scripts/**"
