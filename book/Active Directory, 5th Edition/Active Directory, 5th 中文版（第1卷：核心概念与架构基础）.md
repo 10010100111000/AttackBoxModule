@@ -2239,6 +2239,10 @@ Microsoft 的 `user` 类并不只是 X.500 标准中相关类的简单组合。�
 
 AD 站点拓扑（Site Topology）是对网络连接关系的逻辑描述，用于规划目录复制，并帮助客户端定位林中的分布式资源。其主要组件包括站点（Site）、子网（Subnet）、站点链接（Site Link）、站点链接桥（Site Link Bridge）和连接对象（Connection Object）。这些组件都是存储在配置命名上下文中的目录对象，其定义会复制到林中的域控制器，使各 DC 能够据此建立复制连接并定位资源。
 
+![Active Directory 站点内与站点间复制拓扑](./image/diagrams/ad-site-replication-topology.svg)
+
+*补充示意图：站点链接、桥头服务器与 KCC/ISTG 在站点间复制拓扑中的关系。站点链接描述复制拓扑的逻辑成本和计划，不等于物理网络路由；图中成本仅为示例。*
+
 #### 站点和复制管理工具
 
 Microsoft 提供了 Active Directory 站点和服务 MMC 管理单元（`dssite.msc`），用于管理复制拓扑。通过该管理单元，可以浏览站点容器（Sites Container），查看其中的站点拓扑对象和连接对象。站点容器位于配置命名上下文（Configuration Naming Context）的 Configuration 容器之下。管理员可以使用该工具创建站点、子网、站点链接、站点链接桥和连接对象，也可以配置复制计划及站点链接的成本等参数。
