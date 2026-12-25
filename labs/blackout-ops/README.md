@@ -60,4 +60,4 @@ The key distinction is not an SVG MIME-type trick. The Lua validator and Node up
 
 ## Current status
 
-The application, original parser differential behavior, random admin initialization and player-side tests are in the branch. Python syntax checks pass, and a local source-level simulation of Busboy 0.3.1 against the Lua filename regex confirms the filename*, duplicate and LAC malformed-header interpretations. The actual Docker image, target startup, network parser smoke and browser Flag E2E still require runtime execution; no container runtime pass is claimed.
+The application, original parser differential behavior, random admin initialization and player-side tests are in the branch. Python/JavaScript/shell syntax checks pass. A local source-level simulation confirms the filename*, duplicate and LAC malformed-header interpretations; a SQLite simulation confirms fresh initialization and migration from the earlier scaffold schema; cross-file checks confirm the Flag path and Node/OpenResty/Bot port topology. The actual Docker image, target startup, network parser smoke and browser Flag E2E still require runtime execution; no container runtime pass is claimed.
