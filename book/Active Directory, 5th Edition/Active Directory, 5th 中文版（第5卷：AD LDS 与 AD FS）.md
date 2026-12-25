@@ -964,7 +964,7 @@ deleteoldrdn: 1
 
 
 ```
-> ldifde -i -f create_groups.ldf -s <server>:<ldap_port>
+> ldifde -i -f rename_users.ldf -s <server>:<ldap_port>
 ```
 
 
@@ -1005,7 +1005,7 @@ objectClass: group
 
 
 ```
-> ldifde -i -f rename_users.ldf -s <server>:<ldap_port>
+> ldifde -i -f create_groups.ldf -s <server>:<ldap_port>
 ```
 
 
