@@ -32,6 +32,7 @@ for page in [*(LAB / "site/views").glob("*.html"), *(LAB / "site/css").glob("*.c
         assert (LAB / "site" / asset.lstrip("/")).is_file(), f"{page.name}: missing {asset}"
 
 dockerfile = (LAB / "Dockerfile").read_text(encoding="utf-8")
+assert "FROM --platform=linux/amd64 ubuntu:jammy-20230624 AS base" in dockerfile
 assert "2.35-0ubuntu3.3" in dockerfile
 assert "chmod 4755 /usr/bin/su" in dockerfile
 assert "stat -c '%a' /usr/bin/su" in dockerfile

@@ -1,4 +1,4 @@
-FROM ubuntu:jammy-20230624 AS base
+FROM --platform=linux/amd64 ubuntu:jammy-20230624 AS base
 ARG UBUNTU_SNAPSHOT=20230929T000000Z
 ENV DEBIAN_FRONTEND=noninteractive TZ=UTC
 
@@ -80,6 +80,7 @@ RUN chown -R root:root /var/www/html \
   && /usr/sbin/sshd -t \
   && echo '[check] pinned runtime versions' \
   && test "$(dpkg --print-architecture)" = "amd64" \
+  && test "$(uname -m)" = "x86_64" \
   && test "$(ldd --version | head -n1 | awk '{print $NF}')" = "2.35" \
   && test "$(dpkg-query -W -f='${Version}' libc6)" = "2.35-0ubuntu3.3" \
   && echo '[check] SUID su prerequisite' \
