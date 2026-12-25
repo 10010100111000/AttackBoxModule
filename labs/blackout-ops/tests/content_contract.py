@@ -44,6 +44,7 @@ def main():
 
     app = read("labs/blackout-ops/app.js")
     require("introspection: true" in app, "GraphQL introspection must remain enabled")
+    require("app.listen(PORT, '127.0.0.1'" in app, "Node must bind to loopback")
 
     resolvers = read("labs/blackout-ops/graphql/resolvers.js")
     require("inviteCode" in resolvers and "user:" in resolvers and "submitIncidentReport" in resolvers and "visitReport" in resolvers,
@@ -59,12 +60,10 @@ def main():
     require("listen 1337" in proxy and "proxy_pass http://127.0.0.1:3000" in proxy,
             "OpenResty and Node proxy ports must match")
 
-    app = read("labs/blackout-ops/app.js")
-    require("app.listen(PORT, '127.0.0.1'" in app, "Node must bind to loopback")
-
     bot = read("labs/blackout-ops/bot.js")
-    require("127.0.0.1:1337" in bot and "waitForNavigation" in bot,
-            "admin bot origin and navigation contract")
+    require("127.0.0.1:1337" in bot and "waitForNavigation" in bot and
+            "puppeteer.launch" in bot and "page.goto(target.href" in bot,
+            "admin bot origin, browser launch and navigation contract")
 
     healthcheck = read("labs/blackout-ops/healthcheck.js")
     require("check(3000)" in healthcheck and "check(1337)" in healthcheck,
@@ -77,10 +76,6 @@ def main():
     admin = read("labs/blackout-ops/views/admin.html")
     require("{{ flag }}" in admin and "reports-container" in admin and "container.innerHTML" in admin,
             "Nunjucks admin template and client-side report rendering")
-
-    bot = read("labs/blackout-ops/bot.js")
-    require("puppeteer.launch" in bot and "page.goto(target.href" in bot and "waitForNavigation" in bot,
-            "real administrator browser and review wait")
 
     challenge = read("challenges/blackout-ops/Blackout Ops.md")
     require(FLAG in challenge and "File Upload" in challenge and "XSS" in challenge,
