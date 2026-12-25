@@ -55,7 +55,18 @@
       "OpenSSH",
       "Mono XSP4",
       "Duplicati 2.0.8.1"
-    ]
+    ],
+    "source_layout": "/source/root, /source/home/marcus, /source/opt, and /source/etc/cron.d are real directories. The target's conventional /root, /home/marcus, /opt, and /etc/cron.d paths point into that tree so Duplicati can browse and restore the same filesystem paths as the original host bind mount.",
+    "duplicati": {
+      "config_database": "/opt/duplicati/config/Duplicati-server.sqlite",
+      "server_passphrase": "Wb6e855L3sN9LTaCuwPXuautswTIQbekmMAr7BrK2Ho=",
+      "server_passphrase_salt": "xTfykWV1dATpFZvPhClEJLJzYA5A4L74hX7FK8XmY0I=",
+      "backup_destination": "/source/opt/backups/cacti",
+      "root_backup_source": "/source/root",
+      "root_ssh_restore_target": "/source/root/.ssh/authorized_keys",
+      "cron_restore_target": "/source/etc/cron.d",
+      "note": "Duplicati runs as root inside the isolated target container. Marcus can read the server database, but cannot read the root-only seed script."
+    }
   },
   "validation": {
     "build": "not-run",
