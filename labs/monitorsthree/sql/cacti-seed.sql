@@ -3,6 +3,9 @@ UPDATE settings SET value='1' WHERE name='auth_method';
 UPDATE user_auth
 SET password='$2y$10$tjPSsSP6UovL3OTNeam4Oe24TSRuSRRApmqf5vPinSer3mDuyG90G',
     email_address='marcus@monitorsthree.htb',
+    must_change_password='',
+    password_change='',
+    show_tree='on', show_list='on', show_preview='on', graph_settings='on',
     enabled='on'
 WHERE username='admin';
 
@@ -16,7 +19,7 @@ INSERT INTO user_auth (
  4, 'marcus',
  '$2y$10$Fq8wGXvlM3Le.5LIzmM9weFs9s6W2i1FLg3yrdNGmkIaxo79IBjtK',
  0, 'Marcus', 'marcus@monitorsthree.htb',
- 'on', 'on', 'on', 'on', 'on', 'on', 1, 1, 1, 1, 1, 'on',
+ '', 'on', 'on', 'on', 'on', '', 1, 1, 1, 1, 1, 'on',
  -1, -1, '-1', '', 0, 0, 0
 )
 ON DUPLICATE KEY UPDATE
