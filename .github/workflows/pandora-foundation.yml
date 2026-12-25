@@ -59,10 +59,17 @@ jobs:
         run: |
           set -euo pipefail
           network=pandora-ci-net
+          client_container=""
           docker network create --driver bridge --internal "$network" >/dev/null
-          trap 'docker logs pandora-ci || true; docker rm -f pandora-ci >/dev/null 2>&1 || true; docker network rm "$network" >/dev/null 2>&1 || true' EXIT
+          cleanup() {
+            docker logs pandora-ci || true
+            docker rm -f pandora-ci >/dev/null 2>&1 || true
+            if [ -n "$client_container" ]; then docker rm -f "$client_container" >/dev/null 2>&1 || true; fi
+            docker network rm "$network" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
           docker build --pull -t pandora-lab:foundation labs/pandora
-          docker run -d --name pandora-ci --network "$network" -p 127.0.0.1:18080:80 -p 127.0.0.1:12222:22 -p 127.0.0.1:1161:161/udp pandora-lab:foundation
+          docker run -d --name pandora-ci --network "$network" pandora-lab:foundation
           test "$(docker network inspect --format '{{.Driver}}' "$network")" = bridge
           test "$(docker network inspect --format '{{.Internal}}' "$network")" = true
           test "$(docker inspect --format '{{.HostConfig.Privileged}}' pandora-ci)" = false
@@ -85,13 +92,27 @@ jobs:
           test "$(docker inspect --format '{{.State.Health.Status}}' pandora-ci)" = healthy
           docker exec -i pandora-ci bash -s < labs/pandora/tests/component_versions.sh
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends sshpass snmp
-          bash labs/pandora/tests/foundation_smoke.sh pandora-ci
-          bash labs/pandora/tests/attack_chain_e2e.sh pandora-ci
+          sudo apt-get install -y --no-install-recommends sshpass snmp socat
+          # A separate container network namespace acts as the AttackBox peer.
+          # The loopback proxy is CI-only and forwards over the internal bridge.
+          # No target ports are published to the Docker host.
+          client_container="$(docker run -d --name pandora-e2e-client --network "$network" busybox:1.36.1 sleep 1800)"
+          client_pid="$(docker inspect --format '{{.State.Pid}}' "$client_container")"
+          target_ip="$(docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' pandora-ci)"
+          test "$client_pid" -gt 1
+          [[ "$target_ip" =~ ^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+$ ]]
+          sudo nsenter -t "$client_pid" -n -- socat TCP4-LISTEN:18080,bind=127.0.0.1,reuseaddr,fork "TCP4:$target_ip:80" &
+          sudo nsenter -t "$client_pid" -n -- socat TCP4-LISTEN:12222,bind=127.0.0.1,reuseaddr,fork "TCP4:$target_ip:22" &
+          sudo nsenter -t "$client_pid" -n -- socat UDP4-RECVFROM:1161,bind=127.0.0.1,reuseaddr,fork "UDP4-SENDTO:$target_ip:161" &
+          sleep 2
+          sudo nsenter -t "$client_pid" -n -- curl -fsS -H 'Host: panda.ttp' http://127.0.0.1:18080/ -o /dev/null
+          sudo nsenter -t "$client_pid" -n -- bash labs/pandora/tests/foundation_smoke.sh pandora-ci
+          sudo nsenter -t "$client_pid" -n -- bash labs/pandora/tests/attack_chain_e2e.sh pandora-ci
           mkdir -p "$RUNNER_TEMP"
           PANDORA_ADMIN_PASSWORD="$(docker exec pandora-ci cat /etc/pandora/admin-password)"
           export PANDORA_ADMIN_PASSWORD
-          if ! docker run --rm --init --ipc=host --network container:pandora-ci -e PANDORA_ADMIN_PASSWORD -v "$GITHUB_WORKSPACE/labs/pandora/tests:/tests:ro" -v "$RUNNER_TEMP:/artifacts" mcr.microsoft.com/playwright/python:v1.50.0-noble bash -lc "python -m pip install --disable-pip-version-check playwright==1.50.0 && python /tests/browser_acceptance.py"; then
+          docker build -f labs/pandora/tests/Dockerfile.browser -t pandora-browser-acceptance:ci labs/pandora/tests
+          if ! docker run --rm --init --ipc=host --network container:pandora-ci -e PANDORA_ADMIN_PASSWORD -v "$GITHUB_WORKSPACE/labs/pandora/tests:/tests:ro" -v "$RUNNER_TEMP:/artifacts" pandora-browser-acceptance:ci python /tests/browser_acceptance.py; then
             unset PANDORA_ADMIN_PASSWORD
             echo '--- Pandora Console application log ---'
             docker exec pandora-ci sh -lc 'tail -n 120 /var/www/pandora/pandora_console/pandora_console.log 2>&1 || true'

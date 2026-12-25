@@ -57,12 +57,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP"
           PANDORA_ADMIN_PASSWORD="$(docker exec pandora-browser cat /etc/pandora/admin-password)"
           export PANDORA_ADMIN_PASSWORD
+          docker build -f labs/pandora/tests/Dockerfile.browser -t pandora-browser-acceptance:ci labs/pandora/tests
           if ! docker run --rm --init --ipc=host --network container:pandora-browser \
             -e PANDORA_ADMIN_PASSWORD \
             -v "$GITHUB_WORKSPACE/labs/pandora/tests:/tests:ro" \
             -v "$RUNNER_TEMP:/artifacts" \
-            mcr.microsoft.com/playwright/python:v1.50.0-noble \
-            bash -lc "python -m pip install --disable-pip-version-check playwright==1.50.0 && python /tests/browser_acceptance.py"; then
+            pandora-browser-acceptance:ci python /tests/browser_acceptance.py; then
             unset PANDORA_ADMIN_PASSWORD
             docker logs pandora-browser || true
             exit 1
