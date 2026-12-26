@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "format": "TTP{16-lowercase-alphanumeric}",
+  "flags": {
+    "catalog_review": "TTP{r5q2m8k4v7n3p6xa}"
+  },
+  "storage": {
+    "catalog_review": "northstar.catalog_review_notes.note_text (id=1)"
+  }
+}
