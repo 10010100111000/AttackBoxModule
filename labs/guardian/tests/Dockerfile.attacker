@@ -1,5 +1,5 @@
 FROM ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
-ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 GUARDIAN_DOMAIN=trytopwn.test HOME=/tmp TMPDIR=/tmp PYTHONDONTWRITEBYTECODE=1 HOME=/tmp TMPDIR=/tmp PYTHONDONTWRITEBYTECODE=1
+ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 GUARDIAN_DOMAIN=ttp HOME=/tmp TMPDIR=/tmp PYTHONDONTWRITEBYTECODE=1 HOME=/tmp TMPDIR=/tmp PYTHONDONTWRITEBYTECODE=1
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates python3 python3-requests python3-openpyxl gcc apache2-dev openssh-client sshpass \
  && rm -rf /var/lib/apt/lists/*

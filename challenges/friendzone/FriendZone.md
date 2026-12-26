@@ -41,7 +41,7 @@ title: 门户管理站点的主机名
 kind: question
 prompt: |
   DNS 信息中，哪个完整主机名对应 FriendZone 的管理门户？
-answer: "administrator1.friendzone.red"
+answer: "administrator1.friendzone.ttp"
 match: ignore-case
 hint: |
   将区域信息中发现的主机名与 HTTPS 站点的实际响应对应起来。

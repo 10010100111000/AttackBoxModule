@@ -46,7 +46,7 @@ grep -Fq 'hostname expressway' ciscortr.cfg
 grep -Fq 'domain expressway.ttp' ciscortr.cfg
 
 echo "[5/7] Discover the host alias from the inactive Squid access log"
-HOSTNAME_CLUE="$(remote "grep -o 'offramp\.expressway\.trytopwn\.test' /var/log/squid/access.log.1 | head -n 1")"
+HOSTNAME_CLUE="$(remote "grep -o 'off\.expressway\.ttp' /var/log/squid/access.log.1 | head -n 1")"
 test "$HOSTNAME_CLUE" = "off.expressway.ttp"
 
 echo "[6/7] Verify CVE-2025-32462 host-option policy on both sudo binaries"

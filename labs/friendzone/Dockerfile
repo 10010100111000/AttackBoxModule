@@ -44,15 +44,15 @@ RUN apk add --no-cache \
              /var/run/vsftpd/empty \
  && ssh-keygen -A \
  && openssl req -x509 -nodes -days 3650 -newkey rsa:2048 \
-      -subj "/C=JO/ST=CODERED/L=CODERED/O=CODERED/CN=friendzone.red" \
+      -subj "/C=JO/ST=CODERED/L=CODERED/O=CODERED/CN=friendzone.ttp" \
       -keyout /etc/ssl/private/friendzone.key \
       -out /etc/ssl/certs/friendzone.crt
 
 COPY config/apache/000-default.conf /etc/apache2/conf.d/000-default.conf
 COPY config/apache/friendzone-ssl.conf /etc/apache2/conf.d/friendzone-ssl.conf
 COPY config/bind/named.conf /etc/bind/named.conf
-COPY config/bind/db.friendzone.red /etc/bind/zones/db.friendzone.red
-COPY config/bind/db.friendzoneportal.red /etc/bind/zones/db.friendzoneportal.red
+COPY config/bind/db.friendzone.ttp /etc/bind/zones/db.friendzone.ttp
+COPY config/bind/db.friendzoneportal.ttp /etc/bind/zones/db.friendzoneportal.ttp
 COPY config/samba/smb.conf /etc/samba/smb.conf
 COPY config/vsftpd.conf /etc/vsftpd/vsftpd.conf
 
@@ -90,8 +90,8 @@ RUN set -eux; \
     httpd -t; \
     find /var/www -name '*.php' -exec php83 -l {} \; ; \
     named-checkconf /etc/bind/named.conf; \
-    named-checkzone friendzone.red /etc/bind/zones/db.friendzone.red; \
-    named-checkzone friendzoneportal.red /etc/bind/zones/db.friendzoneportal.red
+    named-checkzone friendzone.ttp /etc/bind/zones/db.friendzone.ttp; \
+    named-checkzone friendzoneportal.ttp /etc/bind/zones/db.friendzoneportal.ttp
 
 EXPOSE 21 22 53/tcp 53/udp 80 139 443 445
 

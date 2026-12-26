@@ -26,7 +26,7 @@ SKIP_PARTS = {"node_modules", "vendor", "dist", "build", "__pycache__", ".git",
 BASES = set("""
 2million alert altered armaxis artificial boardlight bountyhunter broscience
 cat cctv collect conversor cozyhosting cronos crossfit delivery devvortex
-django dog editorial environment era expressway facts finops forge forgot
+django dog editorial environment era expressway facts finops forge forgot friendzone friendzoneportal
 funnel gavel goodgames graph greenhorn guardian hacknet heal health horizontall
 ironpulse ledger linkvortex mailroom metapress metatwo nibbles nocturnal
 oouch openadmin outbound panda pandora photobomb pilgrimage pollution
@@ -56,7 +56,7 @@ OVERRIDES = {
 # are not accidentally replaced. The entire DNS name is matched.
 HOST = re.compile(
     r"(?<![A-Za-z0-9_.-])(?:[A-Za-z0-9_-]+\.)+"
-    r"(?:test|ttp|htb|vl|local|internal)(?![A-Za-z0-9_-])",
+    r"(?:test|ttp|htb|vl|local|internal|red)(?![A-Za-z0-9_-])",
     re.I,
 )
 TEST_DOMAINS = {"example.test", "unconfigured.example.test", "normal.example.test",
@@ -80,7 +80,7 @@ def convert(name):
         new = original[:-len(".trytopwn.test")] + ".ttp"
     elif original == "trytopwn.test":
         new = "ttp"
-    elif labels[-1] in {"test", "htb", "vl", "local"} and labels[-2] in BASES:
+    elif labels[-1] in {"test", "htb", "vl", "local", "red"} and labels[-2] in BASES:
         new = ".".join(labels[:-1] + ["ttp"])
     else:
         return name
