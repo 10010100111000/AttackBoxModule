@@ -43,17 +43,17 @@ jobs:
           root = pathlib.Path(".")
           flags = json.loads((root / "labs/pollution/flags/releases/0.1.0.json").read_text())["flags"]
           checks = {
-              "challenges/pollution-web/员工权限复核.md": {
+              "challenges/pollution-web/Pollution Web.md": {
                   "answers": [flags["web"]],
                   "category": "Web Security",
                   "tags": ["XXE", "Business Logic", "Password Cracking"],
               },
-              "challenges/pollution-user/开发平台值班.md": {
+              "challenges/pollution-user/Pollution User.md": {
                   "answers": [flags["web"], flags["user"]],
                   "category": "Linux Fundamentals",
                   "tags": ["XXE", "Business Logic", "Password Cracking", "LFI"],
               },
-              "challenges/pollution/集成平台事故复盘.md": {
+              "challenges/pollution/Pollution.md": {
                   "answers": [flags["web"], flags["user"], flags["root"]],
                   "category": "Linux Privilege Escalation",
                   "tags": ["XXE", "Business Logic", "Password Cracking", "LFI", "Prototype Pollution"],
@@ -69,7 +69,7 @@ jobs:
               tags = re.findall(r"(?m)^  - (.+)$", meta)
               assert tags == expected["tags"], (filename, tags)
               brief = content.split("~~~quiz", 1)[0]
-              if filename == "challenges/pollution-web/员工权限复核.md":
+              if filename == "challenges/pollution-web/Pollution Web.md":
                   assert "**访问入口：** `http://<靶机 IP>:80/`" in brief, filename
               else:
                   assert not re.search(r"https?://|靶机 IP|<靶机 IP>|Redis/TCP\s*6379", brief, re.I), filename

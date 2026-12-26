@@ -78,8 +78,8 @@ The AttackBox parser recognizes one challenge Markdown document at `challenges/<
 Code has three parser-compatible Challenge directories, all bound by `lab: code` to this one Docker image:
 
 - `challenges/code/最后一份备份.md` and `challenges/code/writeup.md` — the cumulative User/Root objective.
-- `challenges/code-editor/一行不差.md` and `challenges/code-editor/writeup.md` — the focused User objective.
-- `challenges/code-night-shift/夜班守则.md` and `challenges/code-night-shift/writeup.md` — the cumulative User/Root objective.
+- `challenges/code-editor/Code Editor.md` and `challenges/code-editor/writeup.md` — the focused User objective.
+- `challenges/code-night-shift/Night Shift.md` and `challenges/code-night-shift/writeup.md` — the cumulative User/Root objective.
 
 Player stories use concise hints that point to observable execution and backup-path boundaries without exposing the exploit sequence. The Root-focused Challenge cumulatively submits both the editor execution Flag and the root-owned Flag; it starts from the initial target and independently covers the full path. The standardized authoring rules live in `docs/CHALLENGE_AUTHORING_STANDARD.md`. `scripts/verify_code_challenges.py` checks layout, title targets, Flag answers, and sibling writeups against the current parser contract.
 

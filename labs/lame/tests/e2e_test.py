@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
 MANIFEST_PATH = ROOT_DIR / "labs" / "lame" / "flags" / "manifest.json"
-CHALLENGE_PATH = ROOT_DIR / "challenges" / "lame" / "Lame FTP 与 SMB 服务漏洞.md"
+CHALLENGE_PATH = ROOT_DIR / "challenges" / "lame" / "Lame.md"
 
 TARGET_HOST = os.environ.get("LAME_HOST", "127.0.0.1")
 FTP_PORT = int(os.environ.get("LAME_FTP_PORT", "21"))

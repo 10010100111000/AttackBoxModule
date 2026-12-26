@@ -33,8 +33,8 @@ jobs:
           python3 scripts/generate_codify_release.py --version 1.0.0 --check
           python3 - <<'PY'
           from pathlib import Path
-          web = Path("challenges/codify-web/在线代码实验.md").read_text(encoding="utf-8")
-          root = Path("challenges/codify-root/备份任务.md").read_text(encoding="utf-8")
+          web = Path("challenges/codify-web/Codify Web.md").read_text(encoding="utf-8")
+          root = Path("challenges/codify-root/Backup Task.md").read_text(encoding="utf-8")
           assert "http://<靶机IP>/" in web
           assert "Joshua" not in web and "Joshua" not in root
           assert "http://" not in root and "靶机IP" not in root and ":80" not in root

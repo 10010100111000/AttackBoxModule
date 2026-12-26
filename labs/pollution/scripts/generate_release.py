@@ -10,9 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = ROOT.parents[1]
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGE_FLAGS = {
-    "web": (REPO_ROOT / "challenges/pollution-web/员工权限复核.md", ("web",)),
-    "user": (REPO_ROOT / "challenges/pollution-user/开发平台值班.md", ("web", "user")),
-    "root": (REPO_ROOT / "challenges/pollution/集成平台事故复盘.md", ("web", "user", "root")),
+    "web": (REPO_ROOT / "challenges/pollution-web/Pollution Web.md", ("web",)),
+    "user": (REPO_ROOT / "challenges/pollution-user/Pollution User.md", ("web", "user")),
+    "root": (REPO_ROOT / "challenges/pollution/Pollution.md", ("web", "user", "root")),
 }
 
 

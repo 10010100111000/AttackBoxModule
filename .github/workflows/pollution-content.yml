@@ -48,19 +48,19 @@ jobs:
               assert Path(f"labs/pollution/flags/{name}.txt").read_text().strip() == value
 
           checks = {
-              "challenges/pollution-web/员工权限复核.md": {
+              "challenges/pollution-web/Pollution Web.md": {
                   "answers": [flags["web"]],
                   "category": "Web Security",
                   "tags": ["XXE", "Business Logic", "Password Cracking"],
                   "web": True,
               },
-              "challenges/pollution-user/开发平台值班.md": {
+              "challenges/pollution-user/Pollution User.md": {
                   "answers": [flags["web"], flags["user"]],
                   "category": "Linux Fundamentals",
                   "tags": ["XXE", "Business Logic", "Password Cracking", "LFI"],
                   "web": False,
               },
-              "challenges/pollution/集成平台事故复盘.md": {
+              "challenges/pollution/Pollution.md": {
                   "answers": [flags["web"], flags["user"], flags["root"]],
                   "category": "Linux Privilege Escalation",
                   "tags": ["XXE", "Business Logic", "Password Cracking", "LFI", "Prototype Pollution"],

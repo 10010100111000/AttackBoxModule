@@ -5037,9 +5037,9 @@
         "writeup_url": "https://0xdf.gitlab.io/2023/04/08/htb-broscience.html",
         "branch": "lab/htb-broscience",
         "challenge_slugs": [
-          "challenges/broscience-web/健身社区的图片服务.md",
-          "challenges/broscience-user/社区账户与主机访问.md",
-          "challenges/broscience-root/证书维护任务审查.md"
+          "challenges/broscience-web/BroScience Web.md",
+          "challenges/broscience-user/BroScience User.md",
+          "challenges/broscience-root/BroScience Root.md"
         ],
         "merge_status": "merged_main_ghcr_published",
         "pr_number": 377,

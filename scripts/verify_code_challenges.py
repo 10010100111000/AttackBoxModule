@@ -8,8 +8,8 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PAGES = {
     "challenges/code/Code.md": ("Linux Privilege Escalation", ("user", "root")),
-    "challenges/code-editor/一行不差.md": ("Web Security", ("user",)),
-    "challenges/code-night-shift/夜班守则.md": ("Linux Privilege Escalation", ("user", "root")),
+    "challenges/code-editor/Code Editor.md": ("Web Security", ("user",)),
+    "challenges/code-night-shift/Night Shift.md": ("Linux Privilege Escalation", ("user", "root")),
 }
 STAGE_TARGETS = {
     "user": ("编辑器执行环境的访问标记", "请提交在线编辑器执行环境能够读取的完整 Flag。"),
@@ -48,14 +48,14 @@ def main() -> None:
             answers.append(answer)
         tags = re.findall(r"(?m)^  - (.+)$", meta)
         assert 1 <= len(tags) <= 8 and len(set(tags)) == len(tags), (relative, tags)
-        if relative.endswith("一行不差.md"):
+        if relative.endswith("Code Editor.md"):
             assert tags == ["Sandbox Escape"], (relative, tags)
             assert "http://<靶机IP>:5000/" in body, relative
         else:
             assert not re.search(r"https?://|靶机IP|:5000", body), (relative, "non-Web entry disclosed")
             for required in ("Sandbox Escape", "Password Cracking", "Credential Reuse", "SSH", "Sudo", "Path Traversal"):
                 assert required in tags, (relative, required, tags)
-        if relative.endswith("夜班守则.md"):
+        if relative.endswith("Night Shift.md"):
             assert answers == [FLAGS["user"], FLAGS["root"]], relative
         print("PASS: parser-compatible player content and cumulative Flag sequence:", relative)
     print("PASS: Code contract; cumulative User/Root Flags, neutral disclosure, taxonomy and hints")

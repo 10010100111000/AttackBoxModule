@@ -46,9 +46,9 @@ def main() -> None:
 
     repo = ROOT.parents[1]
     expected_challenges = {
-        "challenges/cozyhosting-web/云端主机管理控制台.md": ["web"],
-        "challenges/cozyhosting-user/维护服务账户.md": ["web", "user"],
-        "challenges/cozyhosting-root/远程维护权限.md": ["web", "user", "root"],
+        "challenges/cozyhosting-web/CozyHosting Web.md": ["web"],
+        "challenges/cozyhosting-user/CozyHosting User.md": ["web", "user"],
+        "challenges/cozyhosting-root/CozyHosting Root.md": ["web", "user", "root"],
     }
     for relative, stages in expected_challenges.items():
         challenge = repo / relative
@@ -59,12 +59,12 @@ def main() -> None:
 
     # Enforce the player-facing Challenge contract, not only Flag string presence.
     challenge_specs = {
-        "challenges/cozyhosting-web/云端主机管理控制台.md": {
+        "challenges/cozyhosting-web/CozyHosting Web.md": {
             "category": "Web Security",
             "tags": ["Session Hijacking"],
             "quizzes": [("question", "kanderson"), ("flag", flags["web"])],
         },
-        "challenges/cozyhosting-user/维护服务账户.md": {
+        "challenges/cozyhosting-user/CozyHosting User.md": {
             "category": "Linux Fundamentals",
             "tags": ["Command Injection", "Password Cracking", "Credential Reuse", "SSH"],
             "quizzes": [
@@ -74,7 +74,7 @@ def main() -> None:
                 ("flag", flags["user"]),
             ],
         },
-        "challenges/cozyhosting-root/远程维护权限.md": {
+        "challenges/cozyhosting-root/CozyHosting Root.md": {
             "category": "Linux Privilege Escalation",
             "tags": ["Sudo", "SSH"],
             "quizzes": [

@@ -11,8 +11,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 FLAGS = ROOT / "labs/code/flags"
 PATHS = {
     ROOT / "challenges/code/Code.md": ("user", "root"),
-    ROOT / "challenges/code-editor/一行不差.md": ("user",),
-    ROOT / "challenges/code-night-shift/夜班守则.md": ("user", "root"),
+    ROOT / "challenges/code-editor/Code Editor.md": ("user",),
+    ROOT / "challenges/code-night-shift/Night Shift.md": ("user", "root"),
 }
 
 def fresh():

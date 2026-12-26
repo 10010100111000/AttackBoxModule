@@ -4,8 +4,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-WEB = ROOT / 'challenges/pandora-web/Pandora FMS 内部控制台.md'
-FULL = ROOT / 'challenges/pandora/Pandora 从监控服务到 Root.md'
+WEB = ROOT / 'challenges/pandora-web/Pandora Web.md'
+FULL = ROOT / 'challenges/pandora/Pandora.md'
 SEED = ROOT / 'labs/pandora/database/seed.sql'
 FLAGS = {
     'web': 'TTP{pandora_console_event_6d3a91b8e4c2750f}',
