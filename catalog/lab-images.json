@@ -1823,10 +1823,10 @@
       "path": "labs/shared",
       "dockerfile": "labs/shared/Dockerfile",
       "status": "versioned",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:shared-v1.0.0",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shared-v1.0.0",
-      "published_image_digest": "sha256:5f7cc8b2076ca51d2b60fc4c74f96c18afbe3b271834307c723bcbcca9aa2e16",
-      "published_image_version": "1.0.0",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:shared-v1.0.1",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shared-sha-a919dec1f39d",
+      "published_image_digest": "sha256:dafa58defdd023e6d5477d6a9c91c7dc9a58bec317995ccf38509bbf97af6982",
+      "published_image_version": "1.0.1",
       "published_image_history": [
         {
           "image": "ghcr.io/10010100111000/attackbox-labs:shared-latest",
@@ -1835,11 +1835,19 @@
           "digest": "sha256:5f7cc8b2076ca51d2b60fc4c74f96c18afbe3b271834307c723bcbcca9aa2e16",
           "version": "legacy-unversioned",
           "evidence": null
+        },
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:shared-v1.0.0",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shared-v1.0.0",
+          "commit": "ade9ecc54cc42d8c68be0e02a6656f5bb60b888f",
+          "digest": "sha256:5f7cc8b2076ca51d2b60fc4c74f96c18afbe3b271834307c723bcbcca9aa2e16",
+          "version": "1.0.0",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561"
         }
       ],
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456558561",
-      "published_commit": "ade9ecc54cc42d8c68be0e02a6656f5bb60b888f"
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51935587107",
+      "published_commit": "a919dec1f39da2d484b2190c251098abad029ec6"
     },
     {
       "slug": "shocker",
