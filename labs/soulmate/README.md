@@ -98,12 +98,12 @@ The Lab contains one integrated five-Flag Challenge plus five focused Challenges
 
 | Challenge | Scope | Flag checkpoints |
 |---|---|---|
-| [社区平台安全审计](../../challenges/soulmate-full-chain/社区平台安全审计.md) | 完整 Web → User → Root 路径 | Admin、Web、Credential、User、Root |
-| [文件门户权限审查](../../challenges/soulmate-crushftp-admin-access/文件门户权限审查.md) | 文件门户管理区访问 | Admin |
-| [文件写入边界审查](../../challenges/soulmate-php-webshell-upload/文件写入边界审查.md) | 文件门户写入影响社区应用 | Admin、Web |
-| [服务身份资料审查](../../challenges/soulmate-erlang-credentials/服务身份资料审查.md) | 服务运行配置中的身份资料 | Admin、Web、Credential |
-| [主机账户访问审查](../../challenges/soulmate-ssh-foothold/主机账户访问审查.md) | 主机普通账户访问 | Admin、Web、Credential、User |
-| [系统服务权限审查](../../challenges/soulmate-erlang-ssh/系统服务权限审查.md) | 主机最高权限 | Admin、Web、Credential、User、Root |
+| [社区平台安全审计](../../challenges/soulmate-full-chain/Soulmate Full Chain.md) | 完整 Web → User → Root 路径 | Admin、Web、Credential、User、Root |
+| [文件门户权限审查](../../challenges/soulmate-crushftp-admin-access/File Portal Admin.md) | 文件门户管理区访问 | Admin |
+| [文件写入边界审查](../../challenges/soulmate-php-webshell-upload/File Upload.md) | 文件门户写入影响社区应用 | Admin、Web |
+| [服务身份资料审查](../../challenges/soulmate-erlang-credentials/Service Credentials.md) | 服务运行配置中的身份资料 | Admin、Web、Credential |
+| [主机账户访问审查](../../challenges/soulmate-ssh-foothold/Host Account Access.md) | 主机普通账户访问 | Admin、Web、Credential、User |
+| [系统服务权限审查](../../challenges/soulmate-erlang-ssh/System Service Access.md) | 主机最高权限 | Admin、Web、Credential、User、Root |
 
 The integrated Challenge starts from the default public IP entry. The two Web-focused Challenges provide the actual virtual-host URLs they need; the non-Web Challenges do not disclose HTTP entry points.
 

@@ -29,7 +29,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           full = Path("challenges/variatype/VariaType.md").read_text()
-          web = Path("challenges/variatype-web/字体交付.md").read_text()
+          web = Path("challenges/variatype-web/VariaType Web.md").read_text()
           assert not any(value in full for value in (
               "http://", "https://", "<TARGET_IP>", "variatype.ttp", "TCP 80", "TCP 22"
           )), "non-Web integrated Challenge must not disclose a service entry"

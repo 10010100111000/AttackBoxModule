@@ -17,7 +17,7 @@ assert full_text.count("title: 获取 Root Flag") == 1
 for value in expected.values():
     assert full_text.count(value) == 1
 
-web_challenge = repo / "challenges/variatype-web/字体交付.md"
+web_challenge = repo / "challenges/variatype-web/VariaType Web.md"
 web_text = web_challenge.read_text()
 assert "category: Web Security" in web_text
 assert "kind: question" in web_text

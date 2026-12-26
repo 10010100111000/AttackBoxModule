@@ -48,8 +48,8 @@ jobs:
               assert re.fullmatch(r"TTP\{[a-z0-9_]+\}", value)
               assert (root / "flags" / (name + ".txt")).read_text().strip() == value
               print("::add-mask::" + value)
-          web = pathlib.Path("challenges/updown-web/UpDown PHP 部署与文件处理.md").read_text()
-          full = pathlib.Path("challenges/updown/UpDown 从 Web 到系统权限.md").read_text()
+          web = pathlib.Path("challenges/updown-web/UpDown Web.md").read_text()
+          full = pathlib.Path("challenges/updown/UpDown.md").read_text()
           assert flags["web"] in web and flags["web"] in full
           assert flags["user"] not in web and flags["root"] not in web
           assert flags["user"] in full and flags["root"] in full

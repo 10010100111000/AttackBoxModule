@@ -35,8 +35,8 @@ def check_manifest_and_challenges() -> dict[str, str]:
     flags = {item["id"]: item["value"] for item in manifest["flags"]}
     assert "user" in flags and "root" in flags, "Manifest missing user/root flags"
 
-    user_md = (CHALLENGES_DIR / "postman-user" / "Postman 服务枚举与用户访问.md").read_text(encoding="utf-8")
-    root_md = (CHALLENGES_DIR / "postman-root" / "Postman 主机权限提升.md").read_text(encoding="utf-8")
+    user_md = (CHALLENGES_DIR / "postman-user" / "Postman User.md").read_text(encoding="utf-8")
+    root_md = (CHALLENGES_DIR / "postman-root" / "Postman Root.md").read_text(encoding="utf-8")
 
     assert f'answer: "{flags["user"]}"' in user_md, "User flag mismatch in postman-user challenge"
     assert f'answer: "{flags["user"]}"' in root_md, "User flag mismatch in postman-root challenge"

@@ -73,12 +73,12 @@ jobs:
           assert not (root / "labs/soulmate/flags/web.txt").exists()
           assert not (root / "labs/soulmate/flags/credential.txt").exists()
           expected = {
-              "challenges/soulmate-crushftp-admin-access/文件门户权限审查.md": [flags["admin"]],
-              "challenges/soulmate-php-webshell-upload/文件写入边界审查.md": [flags["admin"], flags["web"]],
-              "challenges/soulmate-erlang-credentials/服务身份资料审查.md": [flags["admin"], flags["web"], flags["credential"]],
-              "challenges/soulmate-ssh-foothold/主机账户访问审查.md": [flags["admin"], flags["web"], flags["credential"], flags["user"]],
-              "challenges/soulmate-erlang-ssh/系统服务权限审查.md": [flags[n] for n in ("admin", "web", "credential", "user", "root")],
-              "challenges/soulmate-full-chain/社区平台安全审计.md": [flags[n] for n in ("admin", "web", "credential", "user", "root")],
+              "challenges/soulmate-crushftp-admin-access/File Portal Admin.md": [flags["admin"]],
+              "challenges/soulmate-php-webshell-upload/File Upload.md": [flags["admin"], flags["web"]],
+              "challenges/soulmate-erlang-credentials/Service Credentials.md": [flags["admin"], flags["web"], flags["credential"]],
+              "challenges/soulmate-ssh-foothold/Host Account Access.md": [flags["admin"], flags["web"], flags["credential"], flags["user"]],
+              "challenges/soulmate-erlang-ssh/System Service Access.md": [flags[n] for n in ("admin", "web", "credential", "user", "root")],
+              "challenges/soulmate-full-chain/Soulmate Full Chain.md": [flags[n] for n in ("admin", "web", "credential", "user", "root")],
           }
           for filename, answers in expected.items():
               content = (root / filename).read_text()
@@ -87,12 +87,12 @@ jobs:
               assert re.search(r"(?m)^tags:", content), filename
               assert re.search(r"(?m)^summary:", content), filename
               assert re.search(r"(?m)^level:", content), filename
-              if filename == "challenges/soulmate-full-chain/社区平台安全审计.md":
+              if filename == "challenges/soulmate-full-chain/Soulmate Full Chain.md":
                   assert "**初始访问入口：**" in content and "http://<靶机 IP>:80/" in content, f"{filename}: integrated Challenge must start at the public IP entry"
                   assert "soulmate.ttp" not in content and "ftp.soulmate.ttp" not in content, f"{filename}: integrated Challenge must not disclose later VHosts"
-              elif filename == "challenges/soulmate-crushftp-admin-access/文件门户权限审查.md":
+              elif filename == "challenges/soulmate-crushftp-admin-access/File Portal Admin.md":
                   assert "http://ftp.soulmate.ttp/" in content and "映射到靶机 IP" in content, f"{filename}: direct file-portal Web entry/mapping missing"
-              elif filename == "challenges/soulmate-php-webshell-upload/文件写入边界审查.md":
+              elif filename == "challenges/soulmate-php-webshell-upload/File Upload.md":
                   assert "http://ftp.soulmate.ttp/" in content and "http://soulmate.ttp/" in content and "映射到靶机 IP" in content, f"{filename}: required file and community Web entries missing"
               else:
                   assert "http://" not in content and "https://" not in content and "soulmate.ttp" not in content, f"{filename}: non-Web Challenge must not expose an HTTP entry or hidden VHost"

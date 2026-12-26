@@ -2,7 +2,7 @@
 
 > **Scope: User stage only.** This Lab intentionally ends at the `puma` user and `/home/puma/user.txt`. It does not implement or claim the original systemd/Pager Root stage.
 
-**AttackBox Challenge:** [回调转发审查](../../challenges/sau-user-foothold/回调转发审查.md)（Web Security）
+**AttackBox Challenge:** [回调转发审查](../../challenges/sau-user-foothold/Callback Forwarder.md)（Web Security）
 
 ## Player path
 

@@ -818,9 +818,9 @@
       "e2e_ci_workflow": ".github/workflows/broscience-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51049878274",
       "challenge_slugs": [
-        "challenges/broscience-web/健身社区的图片服务.md",
-        "challenges/broscience-user/社区账户与主机访问.md",
-        "challenges/broscience-root/证书维护任务审查.md"
+        "challenges/broscience-web/BroScience Web.md",
+        "challenges/broscience-user/BroScience User.md",
+        "challenges/broscience-root/BroScience Root.md"
       ],
       "staged_flag_e2e": {
         "status": "passed",
@@ -834,9 +834,9 @@
       "skill_mapping_stage": "single_target_cumulative_web_user_root_player_e2e_and_restart_persistence_passed",
       "e2e_ci_commit": "89fecd703e766fb61122522f73798053864016f7",
       "challenge_categories": {
-        "challenges/broscience-web/健身社区的图片服务.md": "Web Security",
-        "challenges/broscience-user/社区账户与主机访问.md": "Linux Fundamentals",
-        "challenges/broscience-root/证书维护任务审查.md": "Linux Privilege Escalation"
+        "challenges/broscience-web/BroScience Web.md": "Web Security",
+        "challenges/broscience-user/BroScience User.md": "Linux Fundamentals",
+        "challenges/broscience-root/BroScience Root.md": "Linux Privilege Escalation"
       }
     },
     {
@@ -1062,8 +1062,8 @@
       "ci_smoke_workflow": ".github/workflows/code-business.yml",
       "challenge_slugs": [
         "challenges/code/Code.md",
-        "challenges/code-editor/一行不差.md",
-        "challenges/code-night-shift/夜班守则.md"
+        "challenges/code-editor/Code Editor.md",
+        "challenges/code-night-shift/Night Shift.md"
       ],
       "e2e_ci_type": "dedicated_lab_full_chain"
     },
@@ -1156,8 +1156,8 @@
       "e2e_ci_commit": "6da3e9cc882b64faafa5aa352b73373589aafdc7",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
-        "challenges/codify-web/在线代码实验.md",
-        "challenges/codify-root/备份任务.md"
+        "challenges/codify-web/Codify Web.md",
+        "challenges/codify-root/Backup Task.md"
       ],
       "image_digest": "sha256:416d86a8c395601298fc88819a46a6e415d0f7aa86fc11d0e41f5ed623cb39f1",
       "image_size_bytes": 358927710
@@ -2356,14 +2356,14 @@
       "e2e_ci_workflow": ".github/workflows/cozyhosting-e2e.yml",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
-        "challenges/cozyhosting-web/云端主机管理控制台.md",
-        "challenges/cozyhosting-user/维护服务账户.md",
-        "challenges/cozyhosting-root/远程维护权限.md"
+        "challenges/cozyhosting-web/CozyHosting Web.md",
+        "challenges/cozyhosting-user/CozyHosting User.md",
+        "challenges/cozyhosting-root/CozyHosting Root.md"
       ],
       "challenge_categories": {
-        "challenges/cozyhosting-web/云端主机管理控制台.md": "Web Security",
-        "challenges/cozyhosting-user/维护服务账户.md": "Linux Fundamentals",
-        "challenges/cozyhosting-root/远程维护权限.md": "Linux Privilege Escalation"
+        "challenges/cozyhosting-web/CozyHosting Web.md": "Web Security",
+        "challenges/cozyhosting-user/CozyHosting User.md": "Linux Fundamentals",
+        "challenges/cozyhosting-root/CozyHosting Root.md": "Linux Privilege Escalation"
       },
       "source_lock": "labs/htb-cozyhosting/SOURCE-LOCK.md",
       "source_url": "https://www.hackthebox.com/machines/cozyhosting",
@@ -2450,10 +2450,10 @@
       "e2e_ci_commit": "12e92c9f50d5dc70fb55c8cc9792d5f638ec55c1",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
-        "challenges/time-web/在线 JSON 验证服务.md"
+        "challenges/time-web/Time Web.md"
       ],
       "challenge_categories": {
-        "challenges/time-web/在线 JSON 验证服务.md": "Web Security"
+        "challenges/time-web/Time Web.md": "Web Security"
       },
       "source_lock": "labs/htb-time/SOURCE-LOCK.md",
       "source_url": "https://www.hackthebox.com/machines/time",
@@ -3366,8 +3366,8 @@
         "pandora"
       ],
       "challenge_categories": {
-        "challenges/pandora-web/Pandora FMS 内部控制台.md": "Web Security",
-        "challenges/pandora/Pandora 从监控服务到 Root.md": "Linux Privilege Escalation"
+        "challenges/pandora-web/Pandora Web.md": "Web Security",
+        "challenges/pandora/Pandora.md": "Linux Privilege Escalation"
       },
       "release_version": "0.1.0",
       "release_manifest": "labs/pandora/flags/releases/0.1.0.json",
@@ -3689,14 +3689,14 @@
       "e2e_ci_commit": "82e511624ef9100560fa20f3f51d180f3e15abec",
       "e2e_ci_type": "dedicated_lab_segmented",
       "challenge_slugs": [
-        "challenges/pollution-web/员工权限复核.md",
-        "challenges/pollution-user/开发平台值班.md",
-        "challenges/pollution/集成平台事故复盘.md"
+        "challenges/pollution-web/Pollution Web.md",
+        "challenges/pollution-user/Pollution User.md",
+        "challenges/pollution/Pollution.md"
       ],
       "challenge_categories": {
-        "challenges/pollution-web/员工权限复核.md": "Web Security",
-        "challenges/pollution-user/开发平台值班.md": "Linux Fundamentals",
-        "challenges/pollution/集成平台事故复盘.md": "Linux Privilege Escalation"
+        "challenges/pollution-web/Pollution Web.md": "Web Security",
+        "challenges/pollution-user/Pollution User.md": "Linux Fundamentals",
+        "challenges/pollution/Pollution.md": "Linux Privilege Escalation"
       }
     },
     {
@@ -4865,11 +4865,11 @@
       "e2e_ci_type": "dedicated_lab_full_chain",
       "ci_smoke_workflow": ".github/workflows/variatype-lab.yml",
       "challenge_slugs": [
-        "challenges/variatype-web/字体交付.md",
+        "challenges/variatype-web/VariaType Web.md",
         "challenges/variatype/VariaType.md"
       ],
       "challenge_categories": {
-        "challenges/variatype-web/字体交付.md": "Web Security",
+        "challenges/variatype-web/VariaType Web.md": "Web Security",
         "challenges/variatype/VariaType.md": "Linux Privilege Escalation"
       },
       "release_version": "0.1.0",

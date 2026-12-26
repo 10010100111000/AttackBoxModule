@@ -47,8 +47,8 @@ jobs:
               "user": "TTP{stocker_user_6c2e9a41}",
               "root": "TTP{stocker_root_91d4b7e3}",
           }
-          user = pathlib.Path("challenges/stocker-user/Stocker 商店订单与服务器端文档.md").read_text()
-          root_challenge = pathlib.Path("challenges/stocker-root/Stocker Linux 权限边界.md").read_text()
+          user = pathlib.Path("challenges/stocker-user/Stocker User.md").read_text()
+          root_challenge = pathlib.Path("challenges/stocker-root/Stocker Root.md").read_text()
           assert flags["user"] in user and flags["user"] in root_challenge
           assert flags["root"] in root_challenge
           assert "stocker.ttp" in user and "stocker.ttp" in root_challenge

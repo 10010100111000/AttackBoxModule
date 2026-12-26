@@ -39,7 +39,7 @@ def fetch(opener, url: str, method: str = "GET", data: bytes | None = None, head
 def main() -> None:
     base_url = os.environ.get("SHOPPY_URL", "http://127.0.0.1:18080").rstrip("/")
     manifest_path = Path(os.environ.get("MANIFEST_PATH", "labs/shoppy/flags/manifest.json"))
-    challenge_path = Path(os.environ.get("CHALLENGE_PATH", "challenges/shoppy/Shoppy 电商后台.md"))
+    challenge_path = Path(os.environ.get("CHALLENGE_PATH", "challenges/shoppy/Shoppy.md"))
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     release_path = Path("labs/shoppy/flags/releases") / (manifest["version"] + ".json")
