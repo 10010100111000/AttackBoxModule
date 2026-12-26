@@ -945,10 +945,10 @@
       "path": "labs/guardian",
       "dockerfile": "labs/guardian/Dockerfile",
       "status": "versioned",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:guardian-v1.0.1",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:guardian-sha-cf8e698b37a3",
-      "published_image_digest": "sha256:b6c16518bc9dd041de5baac6bcbdf18e3d96f7d0adaf476c821a8d04023e2bc2",
-      "published_image_version": "1.0.1",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:guardian-v1.0.2",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:guardian-sha-30d803f84626",
+      "published_image_digest": "sha256:ce28b5eb0e528d13c50330c2f0c3f6bc674aac08f239948d7da036e43f259f73",
+      "published_image_version": "1.0.2",
       "published_image_history": [
         {
           "image": "ghcr.io/10010100111000/attackbox-labs:guardian-latest",
@@ -965,12 +965,20 @@
           "digest": "sha256:6419d390353e9ac808ee1f76d342de897c3f0d79d6b59dbc7693d17dccdac857",
           "version": "1.0.0",
           "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+        },
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:guardian-v1.0.1",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:guardian-sha-cf8e698b37a3",
+          "commit": "cf8e698b37a34cf79d530cc9107bea6473f2f6d9",
+          "digest": "sha256:b6c16518bc9dd041de5baac6bcbdf18e3d96f7d0adaf476c821a8d04023e2bc2",
+          "version": "1.0.1",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51969514327"
         }
       ],
       "image_migration_status": "complete",
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51969514327",
-      "published_commit": "cf8e698b37a34cf79d530cc9107bea6473f2f6d9"
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51973156265",
+      "published_commit": "30d803f84626278ea1082d7fd88dc49f73559558"
     },
     {
       "slug": "hacknet",
