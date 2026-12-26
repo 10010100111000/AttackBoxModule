@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Exercise the desktop on a disposable snapshot; never persist test profiles.
-set -euo pipefail
+set -Eeuo pipefail
 SOURCE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 if [[ ${1:-} == --session ]]; then
   [[ $(id -u) == 1001 ]] || { echo 'Desktop must run as box' >&2; exit 1; }
   stage='VNC startup'
   result=0
-  trap 'result=$?; printf "Desktop acceptance failed at %s (exit %s): %s\n" "$stage" "$result" "$BASH_COMMAND" >&2; python3 /tmp/desktop_check.py snapshot /var/log/attackbox-check/state.json || true; exit "$result"' ERR
+  trap 'result=$?; printf "::error::Desktop session failed at %s (exit %s): %s\n" "$stage" "$result" "$BASH_COMMAND" >&2; date -u >&2; ps -ef >&2 || true; python3 /tmp/desktop_check.py snapshot /var/log/attackbox-check/state.json || true; for f in /var/log/attackbox-check/*.log; do [[ -f $f ]] && { echo "--- $f" >&2; tail -n 120 "$f" >&2 || true; }; done; exit "$result"' ERR
   export DISPLAY=:99 XDG_RUNTIME_DIR=/tmp/runtime-box XDG_CURRENT_DESKTOP=MATE XDG_SESSION_TYPE=x11
   Xtigervnc :99 -rfbunixpath /run/attackbox/gui.sock -rfbunixmode 0600 \
     -rfbport -1 -nolisten tcp -SecurityTypes None -AlwaysShared \
@@ -52,7 +52,9 @@ fi
 if [[ ${1:-} == --inside ]]; then
   ROOT=$2
   source "$SOURCE/mounts.sh"
+  echo '========== DESKTOP ACCEPTANCE: mount disposable rootfs =========='
   mount_rootfs "$ROOT"
+  echo '========== DESKTOP ACCEPTANCE: prepare isolated X11/VNC runtime =========='
   chroot "$ROOT" /usr/bin/dbus-uuidgen > "$ROOT/etc/machine-id"
   cp "$ROOT/etc/machine-id" "$ROOT/var/lib/dbus/machine-id"
   mount_image -t tmpfs -o nosuid,nodev,mode=1777 tmpfs "$ROOT/tmp"
@@ -62,6 +64,7 @@ if [[ ${1:-} == --inside ]]; then
   install -m 0644 "$SOURCE/burp_ca.py" "$SOURCE/desktop_check.py" "$SOURCE/desktop_defaults.py" "$SOURCE/desktop_smoke.py" "$ROOT/tmp/"
   # A private PID namespace guarantees all browser/desktop children are reaped
   # on exit, including D-Bus services that outlive their launching shell.
+  echo '========== DESKTOP ACCEPTANCE: launch MATE, Chromium and Burp tests =========='
   chroot "$ROOT" /usr/sbin/runuser -u box -- /usr/bin/env -i \
     HOME=/home/box USER=box LOGNAME=box PATH=/usr/local/bin:/usr/bin:/bin \
     LANG=en_US.UTF-8 DISPLAY=:99 XDG_RUNTIME_DIR=/tmp/runtime-box \
@@ -76,6 +79,13 @@ WORK="$(mktemp -d "$(dirname "$ROOT")/.desktop-check.XXXXXX")"
 CREATED=0
 cleanup() {
   local code=$?
+  if ((code != 0 && CREATED && -n ${ATTACKBOX_DIAG_DIR:-})); then
+    mkdir -p "$ATTACKBOX_DIAG_DIR/desktop-check"
+    if [[ -d "$WORK/rootfs/var/log/attackbox-check" ]]; then
+      cp -a "$WORK/rootfs/var/log/attackbox-check/." "$ATTACKBOX_DIAG_DIR/desktop-check/" || true
+    fi
+    printf 'desktop acceptance exit=%s\n' "$code" > "$ATTACKBOX_DIAG_DIR/desktop-check/result.txt"
+  fi
   if ((CREATED)); then btrfs subvolume delete "$WORK/rootfs" || code=1; fi
   rmdir "$WORK" || code=1
   exit "$code"
@@ -90,6 +100,7 @@ timeout --signal=TERM --kill-after=10 300 \
 RESULT=$?
 set -e
 if ((RESULT != 0)); then
+  echo "::error::Disposable desktop acceptance failed with exit $RESULT"
   for logfile in vnc.log vncconfig.log mate.log chromium.log windows.log state.json; do
     file="$WORK/rootfs/var/log/attackbox-check/$logfile"
     if [[ -f $file ]]; then
