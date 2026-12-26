@@ -10,7 +10,7 @@ $guardianDomain = getenv('GUARDIAN_DOMAIN');
 if (!$adminPassword || !$lecturerPassword || !$crinPassword || !$guardianDomain) {
     throw new RuntimeException('Guardian staff account bootstrap settings and GUARDIAN_DOMAIN are required');
 }
-if (!preg_match('/\\A(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\z/', $guardianDomain)) {
+if (!preg_match('/\\A(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)*[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\z/', $guardianDomain)) {
     throw new RuntimeException('GUARDIAN_DOMAIN must be a valid DNS domain');
 }
 $emailDomain = 'guardian.' . strtolower($guardianDomain);
