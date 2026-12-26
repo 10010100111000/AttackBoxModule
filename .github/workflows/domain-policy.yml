@@ -1,0 +1,34 @@
+name: Lab hostname policy
+
+on:
+  push:
+    paths:
+      - "AGENTS.md"
+      - "docs/LAB_PRODUCTION_PLAYBOOK.md"
+      - "labs/**"
+      - "challenges/**"
+      - "catalog/**"
+      - "scripts/audit_lab_hosts.py"
+      - ".github/workflows/domain-policy.yml"
+  pull_request:
+    paths:
+      - "AGENTS.md"
+      - "docs/LAB_PRODUCTION_PLAYBOOK.md"
+      - "labs/**"
+      - "challenges/**"
+      - "catalog/**"
+      - "scripts/audit_lab_hosts.py"
+      - ".github/workflows/domain-policy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hostname-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan all local hostname references
+        run: python3 scripts/audit_lab_hosts.py

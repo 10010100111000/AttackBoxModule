@@ -32,7 +32,14 @@
 8. **Category 与 Tag 分层**：`category` 是一个较大的学习方向（如 `Web Security`、`Linux Fundamentals`、`Linux Privilege Escalation`）；`tags` 是更细的实际漏洞、权限机制、协议或技能点。Web 题使用 `Web Security` 作为 Category，不能用一个泛化的 `Web` Tag 代替；应按真实考点选择 `SQLi`、`Path Traversal`、`SSTI`、`SSRF`、`File Upload` 等细分 Tag。其他类别同样按实际考点细分，遵循 `docs/CHALLENGE_TAXONOMY.md`。
 
 
-**域名与 Host/hosts 映射（强制）**：只有原版依赖 Host/VHost、服务回调或玩家路径确实需要时才新增映射；能直接通过 IP:端口访问的，不为形式增加域名。默认使用短、易记、容易手工输入的主机名：单个标签尽量不超过 12 个字符，完整主机名优先控制在 20 个字符以内（不含端口），例如 `saturn.test`、`app.test`、`mail.test`。避免长句式、过多层级、重复项目名，或把服务用途、端口和攻击步骤拼成长域名。同一主机不同端口可复用同一主机名；只有原版确有多个 VHost/Host 路由差异时才增加多个映射。若上游确实要求较长 Host，先确认其参与 Host 校验或业务逻辑，保留必要兼容并说明原因；不得为缩短域名而改变原版行为。题面、DNS/hosts、服务配置和测试夹具必须保持一致，题面只提供玩家初始阶段必须知道的短域名。
+**域名与 Host/hosts 映射（强制硬门禁）**
+
+- **默认不用域名**：凡玩家能直接用平台提供的靶机 IP（必要时加端口）访问且完成完整攻击路径的，禁止让玩家手工配 hosts/DNS；单站点 default_server/default VirtualHost 必须允许 IP。不能为了好看、模拟真实网站或测试方便强加域名。
+- **映射须有真实技术理由**：仅 Host/VHost 路由、DNS/AXFR 教学、服务回调/绝对 URL 或 Host 校验确实需要时增加名称。先验证配置和玩家路径；容器内部 loopback 名称不等于玩家必须映射的名称。
+- **长度硬限制**：本项目自定义、玩家须输入或枚举发现的域名，所有主机及子域标签均不得超过 **3 个 ASCII 字符**，优先 `app.test`、`dev.test`、`api.x.test` 这样的短名。一个 Lab 需要多个虚拟主机时，用短基础域和最多一级子域区分；不得创造冗长多级 Host、无关外部域名或 `*.htb`。
+- **完整一致性**：改名须同步 DNS zone、Web Server Host、回调 URL、重定向/Cookie、Seed/配置、测试/CI、题面和 Writeup；已存在的隐藏 VHost 仍须由侦察发现，不能在题面提前曝光。确因上游协议强制保留长别名，须在审核证据中单独声明并由门禁识别；不得无理由例外。
+- **判定门禁**：通过静态检查加关键入口正常业务、Host 区分、DNS/AXFR/回调及完整玩家路径的相关验收；不必要的映射与无依据的长子域阻断交付。
+
 ## 镜像、清单与发布门禁（强制）
 
 - **PR 阶段**：先完成 G3.5 复刻真实性复盘并 PASS，再对受影响 Lab 构建测试镜像，完成启动/Healthcheck、Seed 与正常业务检查、Flag/Manifest/Quiz 一致性检查，以及覆盖每个独立 Flag 目标的端到端验收测试。未通过 G3.5 不得启动 E2E；全部通过后方可合并。
