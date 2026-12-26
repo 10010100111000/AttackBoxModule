@@ -5,7 +5,7 @@ PHASE=preflight
 on_error() {
   local rc=$1 line=$2 command=$3
   trap - ERR
-  printf '\\n::error::golden/configure.sh failed: phase=%s line=%s exit=%s\\nCommand: %s\\n' "$PHASE" "$line" "$rc" "$command" >&2
+  printf '\n::error::golden/configure.sh failed: phase=%s line=%s exit=%s\nCommand: %s\n' "$PHASE" "$line" "$rc" "$command" >&2
   id >&2 || true
   df -h / /home >&2 || true
   for f in /var/log/apt/term.log /var/log/apt/history.log /var/log/dpkg.log; do
@@ -24,7 +24,7 @@ PY
   exit "$rc"
 }
 trap 'on_error "$?" "$LINENO" "$BASH_COMMAND"' ERR
-phase() { PHASE=$1; printf '\\n========== GOLDEN CONFIGURE: %s ==========\\n' "$PHASE"; }
+phase() { PHASE=$1; printf '\n========== GOLDEN CONFIGURE: %s ==========\n' "$PHASE"; }
 PAYLOAD=/tmp/attackbox-build
 [[ -r "$PAYLOAD/packages.txt" && -r "$PAYLOAD/chromium-policy.json" && -r "$PAYLOAD/mate-defaults.ini" && -r "$PAYLOAD/attackbox.layout" ]] || {
   echo 'Run this script through golden/build.sh inside the build rootfs' >&2
