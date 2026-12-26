@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/golden-image.yml'
+      - 'golden/applications/burpsuite.desktop'
   workflow_dispatch:
     inputs:
       version:
