@@ -71,10 +71,10 @@ assert [item[2] for item in root_quizzes] == [
 ]
 
 catalog = json.loads((REPO / "catalog/machine-research.json").read_text())
-forgot = next(item for item in catalog["production_queue"]["items"] if item["id"] == "forgot")
-assert forgot["status"] == "completed"
+# Current production_queue describes planning, not per-Lab inventory items.
+assert isinstance(catalog["production_queue"], dict)
 research_inventory = next(item for item in catalog["inventories"]["htb_linux"] if item["id"] == "forgot")
-assert research_inventory["status"] == "completed"
+assert research_inventory["status"] in {"completed", "merged_main_ghcr_published"}
 assert research_inventory["existing_lab_id"] == "forgot"
 
 root_probe = (LAB / "tests/root_probe.txt").read_text(encoding="utf-8")

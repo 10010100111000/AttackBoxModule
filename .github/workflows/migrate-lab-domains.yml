@@ -1,11 +1,8 @@
 name: Normalize lab domains to .ttp
 
+# Historical one-time migration; future changes are rejected by
+# domain-policy.yml rather than auto-rewritten on every push.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "scripts/migrate_lab_domains.py"
-      - ".github/workflows/migrate-lab-domains.yml"
   workflow_dispatch:
 
 permissions:
