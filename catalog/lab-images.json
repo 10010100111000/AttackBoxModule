@@ -264,10 +264,10 @@
       "path": "labs/cat",
       "dockerfile": "labs/cat/Dockerfile",
       "status": "versioned",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:cat-v1.0.1",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:cat-v1.0.1",
-      "published_image_digest": "sha256:00352368287be72b9a1877ba7f3c31a236bc4fe7f8f64f00afc692315c0281f9",
-      "published_image_version": "1.0.1",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:cat-v1.0.2",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:cat-sha-a783473b18e4",
+      "published_image_digest": "sha256:4471490861b900b72d408c383b0a8caba8f7e15e8c843ba15e7b8882f2d4bfff",
+      "published_image_version": "1.0.2",
       "published_image_history": [
         {
           "image": "ghcr.io/10010100111000/attackbox-labs:cat-v1.0.0",
@@ -284,12 +284,20 @@
           "digest": "sha256:00352368287be72b9a1877ba7f3c31a236bc4fe7f8f64f00afc692315c0281f9",
           "version": "legacy-unversioned",
           "evidence": null
+        },
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:cat-v1.0.1",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:cat-v1.0.1",
+          "commit": "f998c71f31841a4dc8461effdafb04ff27b356c1",
+          "digest": "sha256:00352368287be72b9a1877ba7f3c31a236bc4fe7f8f64f00afc692315c0281f9",
+          "version": "1.0.1",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457440724"
         }
       ],
       "image_migration_status": "complete",
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457440724",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457440724",
-      "published_commit": "f998c71f31841a4dc8461effdafb04ff27b356c1"
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51973913812",
+      "published_commit": "a783473b18e46c216fa91f2d96effd750148dc7a"
     },
     {
       "slug": "cctv",
@@ -506,10 +514,10 @@
       "path": "labs/delivery",
       "dockerfile": "labs/delivery/Dockerfile",
       "status": "versioned",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:delivery-v1.0.0",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:delivery-v1.0.0",
-      "published_image_digest": "sha256:94cd696402f2af9c25f7bf8a3ebcda9395176ce4b00cea8489cc45c68e2d170a",
-      "published_image_version": "1.0.0",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:delivery-v1.0.1",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:delivery-sha-a783473b18e4",
+      "published_image_digest": "sha256:71a0d4bd92e42dd5ed9bcd1dc8d45e6c534efca3c7ed877e7eb08bd011790e79",
+      "published_image_version": "1.0.1",
       "published_image_history": [
         {
           "image": "ghcr.io/10010100111000/attackbox-labs:delivery-latest",
@@ -518,12 +526,20 @@
           "digest": "sha256:94cd696402f2af9c25f7bf8a3ebcda9395176ce4b00cea8489cc45c68e2d170a",
           "version": "legacy-unversioned",
           "evidence": null
+        },
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:delivery-v1.0.0",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:delivery-v1.0.0",
+          "commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9",
+          "digest": "sha256:94cd696402f2af9c25f7bf8a3ebcda9395176ce4b00cea8489cc45c68e2d170a",
+          "version": "1.0.0",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
         }
       ],
       "image_migration_status": "complete",
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
-      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51973913812",
+      "published_commit": "a783473b18e46c216fa91f2d96effd750148dc7a"
     },
     {
       "slug": "devvortex",
