@@ -94,7 +94,7 @@ jobs:
           set -Eeuo pipefail
           trap 'rc=$?; echo "::error::Desktop/browser acceptance failed at line $LINENO (exit $rc): $BASH_COMMAND"; df -h; sudo tail -n 100 /mnt/golden/base_rootfs/var/log/attackbox-check/chromium.log 2>/dev/null || true; exit "$rc"' ERR
           echo '========== GOLDEN ACCEPTANCE: desktop, Chromium and Burp HTTPS =========='
-          sudo bash golden/check-desktop.sh /mnt/golden/base_rootfs
+          sudo env ATTACKBOX_DIAG_DIR="$RUNNER_TEMP/golden-diagnostics" bash golden/check-desktop.sh /mnt/golden/base_rootfs
 
       - name: Export versioned artifact
         run: |
