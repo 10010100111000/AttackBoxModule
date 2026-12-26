@@ -3,7 +3,7 @@
 <!-- TTP-WRITEUP:COMMON:BEGIN -->
 ## 原题与运行环境
 
-Codify 是一台 HTB Linux / Easy 靶机。TryToPwn 使用单个 Linux Docker 目标重建其主要攻击链，入口域名为 `codify.test`。请先将域名映射到靶机 IP。
+Codify 是一台 HTB Linux / Easy 靶机。TryToPwn 使用单个 Linux Docker 目标重建其主要攻击链，HTTP 入口直接使用靶机 IP，不要求 hosts 映射。
 
 主要服务：
 
@@ -15,7 +15,7 @@ Codify 是一台 HTB Linux / Easy 靶机。TryToPwn 使用单个 Linux Docker �
 先进行常规服务枚举：
 
 ~~~sh
-nmap -sC -sV -p22,80,3000 codify.test
+nmap -sC -sV -p22,80,3000 <TARGET_IP>
 ~~~
 
 浏览器访问首页，检查 About、Limitations 和 Editor 页面。编辑器支持有限的 Node.js 内置模块，并通过 vm2 执行提交的 JavaScript。About 页面显示 vm2 版本为 3.9.16。这个版本处于真实漏洞影响范围内；不要把它误认为普通 Node.js 命令注入或 Docker 容器逃逸。
@@ -82,7 +82,7 @@ hashcat -m 3200 joshua.hash /usr/share/wordlists/rockyou.txt
 根据实际恢复结果使用凭据登录 SSH：
 
 ~~~sh
-ssh joshua@codify.test
+ssh joshua@<TARGET_IP>
 id
 whoami
 cat /home/joshua/user.txt

@@ -233,13 +233,13 @@ jobs:
       - name: Start isolated Yummy target
         run: |
           docker run -d --name yummy-frontend --memory 1536m --cpus 2 --pids-limit 256 -p 127.0.0.1:80:80 ttp-yummy:frontend
-          echo "127.0.0.1 yummy.trytopwn.test" | sudo tee -a /etc/hosts
+          echo "127.0.0.1 yummy.ttp" | sudo tee -a /etc/hosts
           ready=0
           for _ in $(seq 1 120); do
             state=$(docker inspect -f '{{.State.Status}}' yummy-frontend)
             health=$(docker inspect -f '{{.State.Health.Status}}' yummy-frontend)
             if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs yummy-frontend; exit 1; fi
-            if [ "$health" = healthy ] && curl -fsS http://yummy.trytopwn.test/healthz >/dev/null; then
+            if [ "$health" = healthy ] && curl -fsS http://yummy.ttp/healthz >/dev/null; then
               ready=1
               break
             fi
@@ -248,7 +248,7 @@ jobs:
           test "$ready" = 1
       - name: Run Yummy desktop Chromium review
         env:
-          YUMMY_BASE_URL: http://yummy.trytopwn.test
+          YUMMY_BASE_URL: http://yummy.ttp
           ARTIFACT_DIR: artifacts
         run: python labs/yummy/tests/browser_acceptance.py
       - name: Upload Yummy screenshots and report
@@ -284,13 +284,13 @@ jobs:
       - name: Start isolated Titanic target
         run: |
           docker run -d --name titanic-frontend --memory 1536m --cpus 2 --pids-limit 256 -p 127.0.0.1:80:80 ttp-titanic:frontend
-          echo "127.0.0.1 titanic.trytopwn.test dev.titanic.trytopwn.test" | sudo tee -a /etc/hosts
+          echo "127.0.0.1 titanic.ttp dev.titanic.ttp" | sudo tee -a /etc/hosts
           ready=0
           for _ in $(seq 1 150); do
             state=$(docker inspect -f '{{.State.Status}}' titanic-frontend)
             health=$(docker inspect -f '{{.State.Health.Status}}' titanic-frontend)
             if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs titanic-frontend; exit 1; fi
-            if [ "$health" = healthy ] && curl -fsS http://titanic.trytopwn.test/ >/dev/null && curl -fsS http://dev.titanic.trytopwn.test/explore/repos >/dev/null; then
+            if [ "$health" = healthy ] && curl -fsS http://titanic.ttp/ >/dev/null && curl -fsS http://dev.titanic.ttp/explore/repos >/dev/null; then
               ready=1
               break
             fi
@@ -299,8 +299,8 @@ jobs:
           test "$ready" = 1
       - name: Run Titanic desktop Chromium review
         env:
-          TITANIC_BASE_URL: http://titanic.trytopwn.test
-          GITEA_BASE_URL: http://dev.titanic.trytopwn.test
+          TITANIC_BASE_URL: http://titanic.ttp
+          GITEA_BASE_URL: http://dev.titanic.ttp
           ARTIFACT_DIR: artifacts
         run: python labs/titanic/tests/browser_acceptance.py
       - name: Upload Titanic screenshots and report
@@ -336,13 +336,13 @@ jobs:
       - name: Start isolated Facts target
         run: |
           docker run -d --name facts-frontend --memory 1600m --cpus 2 --pids-limit 256 -p 127.0.0.1:80:80 ttp-facts:frontend
-          echo "127.0.0.1 facts.trytopwn.test" | sudo tee -a /etc/hosts
+          echo "127.0.0.1 facts.ttp" | sudo tee -a /etc/hosts
           ready=0
           for _ in $(seq 1 240); do
             state=$(docker inspect -f '{{.State.Status}}' facts-frontend)
             health=$(docker inspect -f '{{.State.Health.Status}}' facts-frontend)
             if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs facts-frontend; exit 1; fi
-            if [ "$health" = healthy ] && curl -fsS http://facts.trytopwn.test/ >/dev/null; then
+            if [ "$health" = healthy ] && curl -fsS http://facts.ttp/ >/dev/null; then
               ready=1
               break
             fi
@@ -351,7 +351,7 @@ jobs:
           test "$ready" = 1
       - name: Run Facts normal-business desktop review
         env:
-          FACTS_BASE_URL: http://facts.trytopwn.test
+          FACTS_BASE_URL: http://facts.ttp
           ARTIFACT_DIR: artifacts
         run: python labs/facts/tests/browser_frontend_review.py
       - name: Upload Facts screenshots and report

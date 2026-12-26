@@ -64,7 +64,7 @@ jobs:
                   for forbidden in ("http://", "https://", "公开 HTTP 入口", "访问入口：", "从全新靶机实例开始", "不依赖其他 Challenge"):
                       if forbidden in text:
                           raise SystemExit(f"{name}: non-Web Challenge leaks an entry or developer instruction: {forbidden}")
-              for forbidden in ("系统管理员", "www-data", "reviewbot", "ftp.trytopwn.test", "development-test.trytopwn.test", "php-shellcommand", "CVE-2019-10774", "root.txt", "user.txt"):
+              for forbidden in ("系统管理员", "www-data", "reviewbot", "ftp.ttp", "dev.ironpulse.ttp", "php-shellcommand", "CVE-2019-10774", "root.txt", "user.txt"):
                   if forbidden in text:
                       raise SystemExit(f"{name}: player-facing disclosure: {forbidden}")
               for block in blocks:

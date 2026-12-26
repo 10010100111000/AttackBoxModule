@@ -35,7 +35,7 @@ Same target container (HTTP 80, SSH 22)
    └─ SSH larissa, local SUID Enlightenment helper, user/root flags
 ```
 
-The corporate domain is a fictional `.test` domain and intentionally differs from the original HTB domain. It must be resolved on the **player** machine using `hosts`; the second host is meant to be discovered, not announced in Challenge text.
+The public company site is the default Apache VirtualHost and works through the allocated target IP without a hosts entry. Only the hidden CRM VHost needs its name resolved after the learner discovers it; it must not be announced in Challenge text.
 
 ## Challenge mapping
 
@@ -84,7 +84,7 @@ docker run --rm -d --name boardlight-dev \
 docker inspect -f '{{.State.Health.Status}}' boardlight-dev
 ```
 
-Map `boardlight.ttp` and `crm.boardlight.ttp` to `127.0.0.1` for local development; for an actual Lab point them to the allocated target IP. Do not publish this old vulnerable application to the public internet. The local CI workflow uses a disposable container without a persistent database volume.
+For local development browse to `http://127.0.0.1:18080/` directly, discover the CRM VHost through Host enumeration, then map only `crm.boardlight.ttp` to `127.0.0.1` if using a browser. For a deployed Lab use the allocated target IP. Do not publish this old vulnerable application to the public internet. The local CI workflow uses a disposable container without a persistent database volume.
 
 ## Reproduction constraints and differences
 

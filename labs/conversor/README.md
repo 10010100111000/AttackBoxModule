@@ -42,7 +42,7 @@ docker run --rm -d --name conversor \
 docker inspect -f '{{.State.Health.Status}}' conversor
 ```
 
-Browse to `http://127.0.0.1:8080`. The original virtual host name is `conversor.ttp`; add it to the AttackBox hosts file when following the Challenge.
+Browse to `http://127.0.0.1:8080`. The only Apache HTTP site is the default site; browsing by IP needs no hosts mapping.
 
 ## Ordinary report management and example workflow
 

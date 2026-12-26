@@ -60,7 +60,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo "127.0.0.1 mail.outbound.test" | sudo tee -a /etc/hosts
+          echo "127.0.0.1 mail.outbound.ttp" | sudo tee -a /etc/hosts
 
           start_target() {
             docker rm -f outbound-ci 2>/dev/null || true
@@ -98,7 +98,7 @@ jobs:
           echo "=== Fresh Outbound normal-business instance ==="
           start_target
           /tmp/ttp-outbound-venv/bin/python labs/outbound/tests/business.py \
-            --base-url http://mail.outbound.test:18080
+            --base-url http://mail.outbound.ttp:18080
           python3 labs/outbound/tests/engineering_checks.py \
             --container outbound-ci --manifest labs/outbound/flags/releases/0.1.0.json
           docker stats --no-stream --format='normal-business memory={{.MemUsage}} pids={{.PIDs}}' outbound-ci
@@ -110,7 +110,7 @@ jobs:
             echo "=== Fresh Outbound Challenge instance: $stage ==="
             start_target
             /tmp/ttp-outbound-venv/bin/python labs/outbound/tests/attack_chain.py \
-              --base-url http://mail.outbound.test:18080 \
+              --base-url http://mail.outbound.ttp:18080 \
               --poc /tmp/CVE-2025-49113.php \
               --callback-port 18081 --ssh-port 12222 \
               --through "$stage"

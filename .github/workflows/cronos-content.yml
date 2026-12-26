@@ -84,7 +84,7 @@ jobs:
               ),
           }
           hidden = (
-              "admin.cronos.test",
+              "admin.cronos.ttp",
               "admin.notices.message",
               "noulis",
               "user.txt",

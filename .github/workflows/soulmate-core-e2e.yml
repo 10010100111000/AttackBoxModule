@@ -89,13 +89,13 @@ jobs:
               assert re.search(r"(?m)^level:", content), filename
               if filename == "challenges/soulmate-full-chain/社区平台安全审计.md":
                   assert "**初始访问入口：**" in content and "http://<靶机 IP>:80/" in content, f"{filename}: integrated Challenge must start at the public IP entry"
-                  assert "soulmate.trytopwn.test" not in content and "ftp.soulmate.trytopwn.test" not in content, f"{filename}: integrated Challenge must not disclose later VHosts"
+                  assert "soulmate.ttp" not in content and "ftp.soulmate.ttp" not in content, f"{filename}: integrated Challenge must not disclose later VHosts"
               elif filename == "challenges/soulmate-crushftp-admin-access/文件门户权限审查.md":
-                  assert "http://ftp.soulmate.trytopwn.test/" in content and "映射到靶机 IP" in content, f"{filename}: direct file-portal Web entry/mapping missing"
+                  assert "http://ftp.soulmate.ttp/" in content and "映射到靶机 IP" in content, f"{filename}: direct file-portal Web entry/mapping missing"
               elif filename == "challenges/soulmate-php-webshell-upload/文件写入边界审查.md":
-                  assert "http://ftp.soulmate.trytopwn.test/" in content and "http://soulmate.trytopwn.test/" in content and "映射到靶机 IP" in content, f"{filename}: required file and community Web entries missing"
+                  assert "http://ftp.soulmate.ttp/" in content and "http://soulmate.ttp/" in content and "映射到靶机 IP" in content, f"{filename}: required file and community Web entries missing"
               else:
-                  assert "http://" not in content and "https://" not in content and "soulmate.trytopwn.test" not in content, f"{filename}: non-Web Challenge must not expose an HTTP entry or hidden VHost"
+                  assert "http://" not in content and "https://" not in content and "soulmate.ttp" not in content, f"{filename}: non-Web Challenge must not expose an HTTP entry or hidden VHost"
               assert content.count('answer: "') == len(answers), filename
               for answer in answers:
                   assert f'answer: "{answer}"' in content, filename
@@ -167,14 +167,14 @@ jobs:
           docker exec soulmate test -s /opt/crushftp/CrushFTP.jar
           docker exec soulmate test -f /opt/crushftp/.ttp-ready
           docker exec soulmate java -version
-          status="$(curl -sS -L -o /tmp/soulmate-crushftp.html -w '%{http_code}' --max-time 20 -H 'Host: ftp.soulmate.trytopwn.test' http://127.0.0.1:18080/)"
+          status="$(curl -sS -L -o /tmp/soulmate-crushftp.html -w '%{http_code}' --max-time 20 -H 'Host: ftp.soulmate.ttp' http://127.0.0.1:18080/)"
           test "$status" = "200" || { echo "CrushFTP virtual host returned HTTP $status after redirects"; exit 1; }
           test -s /tmp/soulmate-crushftp.html
           echo "PASS: real CrushFTP 10.8.0 build 4 is running behind the FTP virtual host"
       - name: Verify PHP syntax in the built target
         run: |
           set -euo pipefail
-          docker exec soulmate bash -lc "find /var/www/soulmate.htb -type f -name '*.php' -print0 | xargs -0 -n1 php -l"
+          docker exec soulmate bash -lc "find /var/www/soulmate.ttp -type f -name '*.php' -print0 | xargs -0 -n1 php -l"
           docker cp labs/soulmate/tests/webshell-probe.php soulmate:/tmp/webshell-probe.php
           docker exec soulmate php -l /tmp/webshell-probe.php
       - name: Verify all five independent Challenge paths from fresh targets

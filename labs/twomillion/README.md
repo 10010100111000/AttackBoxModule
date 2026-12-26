@@ -7,7 +7,7 @@ This is the first delivery of the TwoMillion reconstruction: a Web-only Docker t
 - Ubuntu 22.04 userspace from the official jammy-20230624 base image, using the September 29, 2023 package snapshot.
 - Nginx, PHP 8.1 FPM and MariaDB.
 - One target container exposes HTTP/80 only.
-- Required player hostname: 2million.trytopwn.test.
+- Required player hostname: 2million.ttp.
 - The original captured public HTML and JavaScript are reused; the private PHP backend is reconstructed from independently published source fragments and observed API contracts.
 
 ## Reconstructed Web behavior

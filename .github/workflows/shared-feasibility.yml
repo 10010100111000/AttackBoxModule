@@ -55,8 +55,8 @@ jobs:
           docker network create --internal shared-lab-net
           docker run -d --name shared-target \
             --network shared-lab-net \
-            --network-alias shared.trytopwn.test \
-            --network-alias checkout.shared.trytopwn.test \
+            --network-alias shared.ttp \
+            --network-alias checkout.shared.ttp \
             ttp-shared-prototype
 
       - name: Wait for health

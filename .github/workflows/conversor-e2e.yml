@@ -122,12 +122,12 @@ jobs:
             for service in apache2 sshd cron; do
               grep -qlx "$service" /proc/[0-9]*/comm
             done
-            test -f /var/www/conversor.htb/instance/users.db
-            test -f /var/www/conversor.htb/web.txt
+            test -f /var/www/conversor.ttp/instance/users.db
+            test -f /var/www/conversor.ttp/web.txt
             test -f /home/labuser/user.txt
             test -f /root/root.txt
           '
-          cmp labs/conversor/flags/web.txt <(docker exec conversor-smoke cat /var/www/conversor.htb/web.txt)
+          cmp labs/conversor/flags/web.txt <(docker exec conversor-smoke cat /var/www/conversor.ttp/web.txt)
           cmp labs/conversor/flags/user.txt <(docker exec conversor-smoke cat /home/labuser/user.txt)
           cmp labs/conversor/flags/root.txt <(docker exec conversor-smoke cat /root/root.txt)
 
@@ -215,9 +215,9 @@ jobs:
           # The hourly cron cleaner must reconcile deleted HTML with SQLite
           # so the dashboard never links to a report that no longer exists.
           docker exec -u www-data conversor-smoke touch -d '2 hours ago' \
-            "/var/www/conversor.htb/uploads/$report_id.html"
+            "/var/www/conversor.ttp/uploads/$report_id.html"
           docker exec -u www-data conversor-smoke python3 \
-            /var/www/conversor.htb/scripts/cleanup_uploads.py
+            /var/www/conversor.ttp/scripts/cleanup_uploads.py
           final_dashboard=$(curl -fsS -b "$cookies" "$base/")
           if printf '%s' "$final_dashboard" | grep -Fq "$report_id"; then
             echo 'Expired report is still listed after cleanup' >&2

@@ -91,8 +91,8 @@ jobs:
           start_target() {
             docker run -d --name shared-release-target \
               --network shared-release-net \
-              --network-alias shared.trytopwn.test \
-              --network-alias checkout.shared.trytopwn.test \
+              --network-alias shared.ttp \
+              --network-alias checkout.shared.ttp \
               ttp-shared-release >/dev/null
             for _attempt in $(seq 1 90); do
               state="$(docker inspect --format '{{.State.Health.Status}}' shared-release-target 2>/dev/null || true)"

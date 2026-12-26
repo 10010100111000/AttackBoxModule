@@ -17,7 +17,17 @@ for path in sources():
                 violations.append(f"{rel}:{n} {domain} (>3 layers)")
     if migrate(text, path) != text:
         violations.append(f"{rel}: stale project hostname; run scripts/migrate_lab_domains.py --apply")
-print(f"Scanned {scanned} files for .ttp hierarchy and stale lab host references.")
+# GitHub workflow YAML cannot be auto-pushed by the CI bot; check it
+# separately so connector-authored workflow edits are also gate-enforced.
+for path in sorted((ROOT / ".github/workflows").glob("*.yml")):
+    text = path.read_text(encoding="utf-8", errors="replace")
+    for n, line in enumerate(text.splitlines(), 1):
+        for domain in HOST.findall(line):
+            if domain.lower().endswith(".ttp") and len(domain.split(".")) > 3:
+                violations.append(f"{path.relative_to(ROOT)}:{n} {domain} (>3 layers)")
+    if migrate(text, path) != text:
+        violations.append(f"{path.relative_to(ROOT)}: stale project hostname")
+print(f"Scanned {scanned} content files and GitHub workflows for .ttp hostname policy.")
 for issue in violations[:100]:
     print("FAIL", issue)
 if violations:

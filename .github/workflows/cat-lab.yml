@@ -102,7 +102,7 @@ jobs:
               if spec["entry"] == "web":
                   assert "**访问入口：** `http://<靶机IP>/`" in content and ":80/" not in content and "无需 hosts 映射" not in content
               else:
-                  assert "http://" not in content and "cat.trytopwn.test" not in content
+                  assert "http://" not in content and "cat.ttp" not in content
                   assert "hosts" not in content.lower()
               if filename.endswith("Competition Security Review.md"):
                   assert "系统管理员" not in content and "从全新靶机实例开始" not in content
@@ -140,7 +140,7 @@ jobs:
         run: |
           set -euo pipefail
           docker network create --internal cat-e2e
-          docker run -d --name cat-target --network cat-e2e --network-alias cat-target --network-alias cat.trytopwn.test \
+          docker run -d --name cat-target --network cat-e2e --network-alias cat-target --network-alias cat.ttp \
             --memory 1g --cpus 2 --pids-limit 256 \
             -p 127.0.0.1:8080:80 -p 127.0.0.1:2222:22 \
             ttp-cat:e2e
@@ -160,15 +160,15 @@ jobs:
       - name: Verify original PHP business routes and exposed Git history
         run: |
           set -euo pipefail
-          docker exec cat-target curl --fail --silent --show-error --resolve cat.trytopwn.test:80:127.0.0.1 \
-            http://cat.trytopwn.test/ | grep -q 'Best Cat Competition'
-          docker exec cat-target curl --fail --silent --show-error --resolve cat.trytopwn.test:80:127.0.0.1 \
-            http://cat.trytopwn.test/join.php | grep -q 'Join the Best Cat Community'
+          docker exec cat-target curl --fail --silent --show-error --resolve cat.ttp:80:127.0.0.1 \
+            http://cat.ttp/ | grep -q 'Best Cat Competition'
+          docker exec cat-target curl --fail --silent --show-error --resolve cat.ttp:80:127.0.0.1 \
+            http://cat.ttp/join.php | grep -q 'Join the Best Cat Community'
           code=$(docker exec cat-target curl --silent --output /dev/null --write-out '%{http_code}' \
-            --resolve cat.trytopwn.test:80:127.0.0.1 http://cat.trytopwn.test/contest.php)
+            --resolve cat.ttp:80:127.0.0.1 http://cat.ttp/contest.php)
           test "$code" = 302
-          docker exec cat-target curl --fail --silent --show-error --resolve cat.trytopwn.test:80:127.0.0.1 \
-            http://cat.trytopwn.test/.git/HEAD | grep -q 'refs/heads/master'
+          docker exec cat-target curl --fail --silent --show-error --resolve cat.ttp:80:127.0.0.1 \
+            http://cat.ttp/.git/HEAD | grep -q 'refs/heads/master'
           echo "PASS: original home, registration/login, contest gate and exposed Git metadata"
 
       - name: Run real desktop Chromium player-facing acceptance
@@ -185,7 +185,7 @@ jobs:
           test -n "$CAT_ADMIN_PASSWORD"
           docker run --name cat-browser --network cat-e2e \
             --memory 512m --cpus 1 --pids-limit 128 \
-            -e CAT_BASE_URL=http://cat.trytopwn.test \
+            -e CAT_BASE_URL=http://cat.ttp \
             -e CAT_ADMIN_USERNAME=axel \
             -e CAT_ADMIN_PASSWORD="$CAT_ADMIN_PASSWORD" \
             ttp-cat-browser:e2e
@@ -264,7 +264,7 @@ jobs:
           for stage in web user root; do
             echo "=== Fresh Cat target for $stage Challenge ==="
             docker rm -f cat-player-target >/dev/null 2>&1 || true
-            docker run -d --name cat-player-target --network cat-e2e --network-alias cat-target --network-alias cat.trytopwn.test \
+            docker run -d --name cat-player-target --network cat-e2e --network-alias cat-target --network-alias cat.ttp \
               --memory 1g --cpus 2 --pids-limit 256 ttp-cat:e2e >/dev/null
             ready=0
             for _ in $(seq 1 120); do
@@ -285,7 +285,7 @@ jobs:
             esac
             docker run --rm --network cat-e2e --network-alias cat-attacker \
               --memory 512m --cpus 1 --pids-limit 128 \
-              -e TARGET_HOST=cat.trytopwn.test \
+              -e TARGET_HOST=cat.ttp \
               -e EXPECTED_WEB_FLAG="$WEB_FLAG" \
               -e EXPECTED_USER_FLAG="$USER_FLAG" \
               -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \

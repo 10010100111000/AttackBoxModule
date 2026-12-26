@@ -4,7 +4,7 @@
 
 ## 1. 公开业务站点与 CRM
 
-从 `http://boardlight.ttp/` 开始浏览普通公司站点。HTTP 虚拟主机枚举发现 `crm.boardlight.ttp`。将新主机名映射到靶机 IP 后，可识别真实的 Dolibarr 17.0.0。验证原题的弱默认登录 `admin / admin`，接着审计 Website 内容管理模块。
+从 `http://<TARGET_IP>/` 开始浏览普通公司站点。HTTP 虚拟主机枚举发现 `crm.boardlight.ttp`。将新主机名映射到靶机 IP 后，可识别真实的 Dolibarr 17.0.0。验证原题的弱默认登录 `admin / admin`，接着审计 Website 内容管理模块。
 
 Dolibarr 17.0.0 的 CVE-2023-30253 与 PHP 标签过滤绕过有关。玩家必须在 Dolibarr 原生业务流程中创建、编辑并预览动态网站页面；本地训练环境未增加模仿该漏洞的额外 PHP 接口。得到 `www-data` 的执行权限后，读取 `/var/lib/boardlight/web.txt`。
 

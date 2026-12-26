@@ -29,7 +29,7 @@ jobs:
         run: |
           docker network create --internal soccer-frontend-net
           docker run -d --name soccer-frontend --network soccer-frontend-net \
-            --network-alias soccer.trytopwn.test --network-alias soc-player.soccer.trytopwn.test \
+            --network-alias soccer.ttp --network-alias soc.soccer.ttp \
             --memory 1g --cpus 1.5 --pids-limit 220 --security-opt no-new-privileges \
             soccer-frontend
           ready=0

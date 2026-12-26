@@ -54,7 +54,7 @@ OVERRIDES = {
 # are not accidentally replaced. The entire DNS name is matched.
 HOST = re.compile(
     r"(?<![A-Za-z0-9_.-])(?:[A-Za-z0-9_-]+\.)+"
-    r"(?:test|ttp|htb|vl|local|internal)(?![A-Za-z0-9_.-])",
+    r"(?:test|ttp|htb|vl|local|internal)(?![A-Za-z0-9_-])",
     re.I,
 )
 TEST_DOMAINS = {"example.test", "unconfigured.example.test", "normal.example.test",

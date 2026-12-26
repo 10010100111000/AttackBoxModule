@@ -41,10 +41,10 @@ jobs:
           seed = Path("labs/guardian/app/portal/scripts/seed.php").read_text()
           manifest = json.loads(Path("labs/guardian/flags/releases/0.1.0.json").read_text())
           assert "http://" not in challenge and ":80/" not in challenge
-          assert "guardian.trytopwn.test" not in challenge
-          assert "portal.guardian.trytopwn.test" not in challenge
-          assert "gitea.guardian.trytopwn.test" not in challenge
-          assert "http://portal.guardian.trytopwn.test/login.php" in landing
+          assert "guardian.ttp" not in challenge
+          assert "portal.guardian.ttp" not in challenge
+          assert "gitea.guardian.ttp" not in challenge
+          assert "http://portal.guardian.ttp/login.php" in landing
           assert "password for Gitea:" in seed
           assert 'LANDING = "http://guardian"' in player
           assert "def discover_portal()" in player

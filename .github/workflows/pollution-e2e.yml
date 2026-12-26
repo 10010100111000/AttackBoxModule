@@ -50,9 +50,9 @@ jobs:
           set -euo pipefail
           docker run -d --name pollution-target --network pollution-ci-net \
             --network-alias pollution-target \
-            --network-alias collect.trytopwn.test \
-            --network-alias forum.collect.trytopwn.test \
-            --network-alias developers.collect.trytopwn.test \
+            --network-alias collect.ttp \
+            --network-alias forum.collect.ttp \
+            --network-alias dev.collect.ttp \
             --memory 1536m --cpus 1.5 --pids-limit 256 \
             --security-opt no-new-privileges \
             ttp-pollution:ci

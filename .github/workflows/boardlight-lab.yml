@@ -58,7 +58,7 @@ jobs:
             docker logs --tail 100 boardlight-ci 2>/dev/null || true
             docker rm -f boardlight-browser boardlight-ci 2>/dev/null || true
             docker network rm boardlight-e2e 2>/dev/null || true
-            sudo sed -i '/crm.boardlight.trytopwn.test/d' /etc/hosts || true
+            sudo sed -i '/crm.boardlight.ttp/d' /etc/hosts || true
             rm -f /tmp/boardlight-ssh-password /tmp/boardlight-crm-host
           }
           trap cleanup EXIT
@@ -66,15 +66,15 @@ jobs:
           for stage in web user root; do
             echo "=== Fresh BoardLight target: $stage Challenge ==="
             docker rm -f boardlight-ci 2>/dev/null || true
-            sudo sed -i '/crm.boardlight.trytopwn.test/d' /etc/hosts || true
+            sudo sed -i '/crm.boardlight.ttp/d' /etc/hosts || true
             rm -f /tmp/boardlight-ssh-password /tmp/boardlight-crm-host
 
             docker run -d --name boardlight-ci --network boardlight-e2e \
-              --network-alias boardlight.trytopwn.test \
-              --network-alias crm.boardlight.trytopwn.test \
+              --network-alias boardlight.ttp \
+              --network-alias crm.boardlight.ttp \
               -p 127.0.0.1:18080:80 \
               -p 127.0.0.1:10022:22 \
-              -e DOLI_URL_ROOT=http://crm.boardlight.trytopwn.test \
+              -e DOLI_URL_ROOT=http://crm.boardlight.ttp \
               boardlight:ci >/dev/null
 
             ready=0
@@ -95,7 +95,7 @@ jobs:
             # company domain from the contact page, then enumerate the CRM vhost.
             python3 labs/boardlight/tests/test_discover_crm.py
             crm_host="$(cat /tmp/boardlight-crm-host)"
-            test "$crm_host" = "crm.boardlight.trytopwn.test"
+            test "$crm_host" = "crm.boardlight.ttp"
             echo "127.0.0.1 $crm_host" | sudo tee -a /etc/hosts >/dev/null
 
             docker exec boardlight-ci grep -q "define('DOL_VERSION', '17.0.0')" /var/www/html/filefunc.inc.php
@@ -153,7 +153,7 @@ jobs:
 
             docker stats --no-stream boardlight-ci --format "BoardLight $stage memory={{.MemUsage}} pids={{.PIDs}}"
             docker rm -f boardlight-browser boardlight-ci 2>/dev/null || true
-            sudo sed -i '/crm.boardlight.trytopwn.test/d' /etc/hosts
+            sudo sed -i '/crm.boardlight.ttp/d' /etc/hosts
             rm -f /tmp/boardlight-ssh-password /tmp/boardlight-crm-host
           done
 
@@ -180,5 +180,5 @@ jobs:
         run: |
           docker rm -f boardlight-browser boardlight-ci 2>/dev/null || true
           docker network rm boardlight-e2e 2>/dev/null || true
-          sudo sed -i '/crm.boardlight.trytopwn.test/d' /etc/hosts || true
+          sudo sed -i '/crm.boardlight.ttp/d' /etc/hosts || true
           docker image rm ttp-boardlight-browser:e2e 2>/dev/null || true

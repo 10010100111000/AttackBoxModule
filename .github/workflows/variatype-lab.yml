@@ -28,7 +28,7 @@ jobs:
       - name: Start target and configure virtual hosts
         run: |
           docker run -d --name variatype-ci --add-host=host.docker.internal:host-gateway -p 18080:80 -p 12222:22 variatype-lab:ci
-          echo "127.0.0.1 variatype.test portal.variatype.test" | sudo tee -a /etc/hosts >/dev/null
+          echo "127.0.0.1 variatype.ttp portal.variatype.ttp" | sudo tee -a /etc/hosts >/dev/null
 
       - name: Wait for healthy services
         shell: bash
@@ -60,7 +60,7 @@ jobs:
       - name: Verify ordinary Web workflows and portal hardening
         env:
           VARIATYPE_BASE: http://127.0.0.1:18080
-          VARIATYPE_PORTAL_BASE: http://portal.variatype.test:18080
+          VARIATYPE_PORTAL_BASE: http://portal.variatype.ttp:18080
         run: python3 labs/variatype/tests/smoke.py
 
       - name: Prepare attacker-side font and browser test environment
@@ -86,15 +86,15 @@ jobs:
       - name: Verify scheduled processing preserves generated deliveries
         env:
           VARIATYPE_BASE: http://127.0.0.1:18080
-          VARIATYPE_PORTAL_BASE: http://portal.variatype.test:18080
+          VARIATYPE_PORTAL_BASE: http://portal.variatype.ttp:18080
           EXPECT_GENERATED_DELIVERY: "1"
         run: python3 labs/variatype/tests/smoke.py
 
       - name: Verify public and client portal browser workflows
         env:
           PYTHON: .venv-variatype-e2e/bin/python
-          VARIATYPE_PUBLIC_URL: http://variatype.test:18080
-          VARIATYPE_PORTAL_URL: http://portal.variatype.test:18080
+          VARIATYPE_PUBLIC_URL: http://variatype.ttp:18080
+          VARIATYPE_PORTAL_URL: http://portal.variatype.ttp:18080
           VARIATYPE_SCREENSHOT_DIR: variatype-browser-screenshots
         run: .venv-variatype-e2e/bin/python labs/variatype/tests/browser_acceptance.py
 

@@ -46,7 +46,7 @@ jobs:
           for challenge in user root; do
             echo "=== Fresh Expressway target for $challenge Challenge ==="
             docker rm -f expressway-target >/dev/null 2>&1 || true
-            docker run -d --name expressway-target --hostname expressway.trytopwn.test \
+            docker run -d --name expressway-target --hostname expressway.ttp \
               --network expressway-manual-net --network-alias expressway-target --cap-add=NET_ADMIN \
               --memory 768m --cpus 1.5 --pids-limit 256 \
               ttp-expressway:manual

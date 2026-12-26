@@ -72,8 +72,8 @@ jobs:
                   hint = re.search(r"(?ms)^hint:\s*(?:\|\s*\n((?:[ \t].*\n?)+)|(\S.*))", block)
                   assert hint and any(group and group.strip() for group in hint.groups()), (path, index, "missing Hint")
               if path.endswith("Artificial Web.md"):
-                  assert "artificial.trytopwn.test" in content
-                  assert "<TARGET_IP> artificial.trytopwn.test" in content
+                  assert "artificial.ttp" in content
+                  assert "<TARGET_IP> artificial.ttp" in content
                   assert "Root Flag" not in content and "SSH" not in content
           print("PASS: Artificial Web/Integrated category, tags, Easy difficulty, cumulative Flag answers and every Quiz Hint")
           PY

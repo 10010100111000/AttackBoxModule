@@ -31,22 +31,22 @@ jobs:
           echo "=== WordPress state ==="
           docker exec metatwo-diagnostic test -f /var/lib/metatwo/wordpress-ready
           echo "Seed marker exit: $?"
-          docker exec metatwo-diagnostic runuser -u www-data -- wp --path=/var/www/metapress.htb/blog plugin is-active bookingpress-appointment-booking
+          docker exec metatwo-diagnostic runuser -u www-data -- wp --path=/var/www/metapress.ttp/blog plugin is-active bookingpress-appointment-booking
           echo "Plugin exit: $?"
           echo "=== Runtime checks ==="
           docker exec metatwo-diagnostic /usr/local/sbin/metatwo-runtime-checks
           echo "Runtime checks exit: $?"
           echo "=== WordPress dynamic URL context ==="
-          docker exec metatwo-diagnostic php -r '$_SERVER["HTTP_HOST"]="127.0.0.1:18080"; require "/var/www/metapress.htb/blog/wp-load.php"; echo "HTTP_HOST=" . $_SERVER["HTTP_HOST"] . "\\nHOME=" . home_url("/thank-you/") . "\\nSITE=" . site_url("/thank-you/") . "\\n";'
+          docker exec metatwo-diagnostic php -r '$_SERVER["HTTP_HOST"]="127.0.0.1:18080"; require "/var/www/metapress.ttp/blog/wp-load.php"; echo "HTTP_HOST=" . $_SERVER["HTTP_HOST"] . "\\nHOME=" . home_url("/thank-you/") . "\\nSITE=" . site_url("/thank-you/") . "\\n";'
           echo "=== BookingPress option names ==="
-          docker exec metatwo-diagnostic runuser -u www-data -- wp --path=/var/www/metapress.htb/blog option list --search=bookingpress --fields=option_name --format=csv
+          docker exec metatwo-diagnostic runuser -u www-data -- wp --path=/var/www/metapress.ttp/blog option list --search=bookingpress --fields=option_name --format=csv
           echo "=== BookingPress redirect-related option values ==="
-          docker exec metatwo-diagnostic runuser -u www-data -- wp --path=/var/www/metapress.htb/blog db query "SELECT option_name, LEFT(option_value, 1200) AS option_value FROM wp_options WHERE option_value LIKE '%thank-you%' OR option_value LIKE '%redirect%';"
+          docker exec metatwo-diagnostic runuser -u www-data -- wp --path=/var/www/metapress.ttp/blog db query "SELECT option_name, LEFT(option_value, 1200) AS option_value FROM wp_options WHERE option_value LIKE '%thank-you%' OR option_value LIKE '%redirect%';"
           echo "=== BookingPress tables and thank-you pages ==="
-          docker exec metatwo-diagnostic runuser -u www-data -- wp --path=/var/www/metapress.htb/blog db query "SELECT TABLE_NAME FROM information_schema.tables WHERE table_schema = DATABASE() AND TABLE_NAME LIKE '%bookingpress%';"
-          docker exec metatwo-diagnostic runuser -u www-data -- wp --path=/var/www/metapress.htb/blog db query "SELECT ID, post_name, post_title, guid, post_type FROM wp_posts WHERE post_name LIKE '%thank%' OR post_title LIKE '%thank%';"
+          docker exec metatwo-diagnostic runuser -u www-data -- wp --path=/var/www/metapress.ttp/blog db query "SELECT TABLE_NAME FROM information_schema.tables WHERE table_schema = DATABASE() AND TABLE_NAME LIKE '%bookingpress%';"
+          docker exec metatwo-diagnostic runuser -u www-data -- wp --path=/var/www/metapress.ttp/blog db query "SELECT ID, post_name, post_title, guid, post_type FROM wp_posts WHERE post_name LIKE '%thank%' OR post_title LIKE '%thank%';"
           echo "=== BookingPress redirect source references ==="
-          docker exec metatwo-diagnostic sh -lc "grep -R -n -C 3 -E 'redirect_data|thank-you|thank_you|redirect_url' /var/www/metapress.htb/blog/wp-content/plugins/bookingpress-appointment-booking --include='*.php' --include='*.js' | head -n 120"
+          docker exec metatwo-diagnostic sh -lc "grep -R -n -C 3 -E 'redirect_data|thank-you|thank_you|redirect_url' /var/www/metapress.ttp/blog/wp-content/plugins/bookingpress-appointment-booking --include='*.php' --include='*.js' | head -n 120"
           echo "=== Container logs ==="
           docker logs metatwo-diagnostic
           docker rm -f metatwo-diagnostic

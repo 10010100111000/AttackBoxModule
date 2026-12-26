@@ -140,7 +140,7 @@ jobs:
               assert response.status_code == 200, (path, response.status_code)
           git = requests.get(base + "/api/v1/repos/matthew/staffroom", headers={"Host": "git.mailroom.ttp"}, timeout=20)
           assert git.status_code == 200 and git.json().get("full_name") == "matthew/staffroom", git.text
-          staff = requests.get(base + "/index.php", headers={"Host": "staff-review-panel.mailroom.ttp"}, timeout=20)
+          staff = requests.get(base + "/index.php", headers={"Host": "rev.mailroom.ttp"}, timeout=20)
           assert staff.status_code == 403, staff.status_code
           print("[PASS] Public pages, Gitea repository and external staff-panel access boundary persist after restart")
           '

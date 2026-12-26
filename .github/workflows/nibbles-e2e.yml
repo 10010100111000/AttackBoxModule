@@ -101,7 +101,7 @@ jobs:
             docker run -d \
               --name nibbles-target \
               --network nibbles-e2e \
-              --network-alias nibbles-target --network-alias nibbles.trytopwn.test \
+              --network-alias nibbles-target --network-alias nibbles.ttp \
               --memory 160m --cpus 1 --pids-limit 128 \
               ttp-nibbles:ci >/dev/null
 
@@ -122,7 +122,7 @@ jobs:
             docker run --rm \
               --network nibbles-e2e \
               -e TARGET_HOST=nibbles-target \
-              -e CMS_BASE_URL=http://nibbles.trytopwn.test \
+              -e CMS_BASE_URL=http://nibbles.ttp \
               -e CHALLENGE_MODE="$mode" \
               -e EXPECTED_USER_FLAG="$USER_FLAG" \
               -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \

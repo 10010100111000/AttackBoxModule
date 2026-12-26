@@ -62,12 +62,12 @@ jobs:
           user = user_path.read_text()
           root = root_path.read_text()
           assert "category: Web Security" in web
-          assert "http://hacknet.trytopwn.test/" in web and "/etc/hosts" in web
+          assert "http://hacknet.ttp/" in web and "/etc/hosts" in web
           assert "category: Linux Fundamentals" in user
           assert "category: Linux Privilege Escalation" in root
           for source, path in ((user, user_path), (root, root_path)):
               assert "http://" not in source and "/etc/hosts" not in source
-              assert "hacknet.trytopwn.test" not in source and "Access:" not in source
+              assert "hacknet.ttp" not in source and "Access:" not in source
           assert "system administrator" not in root.lower()
           assert answers(web_path) == [flags["web"]]
           assert answers(user_path) == [flags["web"], flags["user"]]

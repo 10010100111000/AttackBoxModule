@@ -31,11 +31,11 @@ jobs:
           full = Path("challenges/variatype/VariaType.md").read_text()
           web = Path("challenges/variatype-web/字体交付.md").read_text()
           assert not any(value in full for value in (
-              "http://", "https://", "<TARGET_IP>", "variatype.test", "TCP 80", "TCP 22"
+              "http://", "https://", "<TARGET_IP>", "variatype.ttp", "TCP 80", "TCP 22"
           )), "non-Web integrated Challenge must not disclose a service entry"
           assert "**公开入口：** `http://<TARGET_IP>:80/`" in web
-          assert "<TARGET_IP> variatype.test" in web
+          assert "<TARGET_IP> variatype.ttp" in web
           assert "TCP 22" not in web
-          assert "portal.variatype.test" not in web
+          assert "portal.variatype.ttp" not in web
           print("PASS: VariaType Web-only entry and integrated non-Web no-entry contract")
           PY

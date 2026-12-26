@@ -27,7 +27,7 @@ Debian 12-slim Docker target
 - 不启用 privileged，不挂载 Docker socket，不共享宿主机 namespace。
 - 不涉及容器逃逸；vm2 逃逸后的身份是容器内的低权限 `svc`。
 - Docker 只发布 22、80、3000 端口；3306 不发布。
-- Apache 只有一个 HTTP VirtualHost，玩家可直接通过靶机 IP 的 TCP/80 访问；不需要配置 `codify.test` hosts 映射。
+- Apache 只有一个 HTTP VirtualHost，玩家可直接通过靶机 IP 的 TCP/80 访问；不需要 hosts 映射。
 
 ## 攻击路径与 Flag
 

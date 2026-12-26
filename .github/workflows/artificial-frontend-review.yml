@@ -44,7 +44,7 @@ jobs:
         run: |
           docker run -d --name artificial-target \
             --network artificial-frontend-net \
-            --network-alias artificial.trytopwn.test \
+            --network-alias artificial.ttp \
             --memory 2g --cpus 2 --pids-limit 256 \
             ttp-artificial:frontend
 
@@ -79,7 +79,7 @@ jobs:
           docker run --rm --shm-size=1g \
             --network artificial-frontend-net \
             --memory 2g --cpus 2 --pids-limit 512 \
-            -e ARTIFICIAL_BASE_URL=http://artificial.trytopwn.test \
+            -e ARTIFICIAL_BASE_URL=http://artificial.ttp \
             -v "$PWD/artifacts:/home/pwuser/artificial/artifacts" \
             ttp-artificial-browser
 

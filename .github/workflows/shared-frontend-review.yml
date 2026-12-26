@@ -26,7 +26,7 @@ jobs:
         run: docker network create --internal shared-frontend-net
       - name: Start target
         run: |
-          docker run -d --name shared-target             --network shared-frontend-net             --network-alias shared.trytopwn.test             --network-alias www.shared.trytopwn.test             --network-alias checkout.shared.trytopwn.test             --memory 1g --cpus 2 --pids-limit 192             ttp-shared:frontend
+          docker run -d --name shared-target             --network shared-frontend-net             --network-alias shared.ttp             --network-alias www.shared.ttp             --network-alias checkout.shared.ttp             --memory 1g --cpus 2 --pids-limit 192             ttp-shared:frontend
       - name: Wait for multi-service health
         run: |
           set -euo pipefail
@@ -45,7 +45,7 @@ jobs:
         run: |
           mkdir -p artifacts
           chmod 0777 artifacts
-          docker run --rm --shm-size=1g --network shared-frontend-net             -e SHARED_BASE_URL=https://shared.trytopwn.test             -e SHARED_CHECKOUT_URL=https://checkout.shared.trytopwn.test             -v "$PWD/artifacts:/home/pwuser/shared/artifacts"             ttp-shared-browser
+          docker run --rm --shm-size=1g --network shared-frontend-net             -e SHARED_BASE_URL=https://shared.ttp             -e SHARED_CHECKOUT_URL=https://checkout.shared.ttp             -v "$PWD/artifacts:/home/pwuser/shared/artifacts"             ttp-shared-browser
       - name: Upload screenshots and report
         if: always()
         uses: actions/upload-artifact@v4

@@ -64,7 +64,7 @@ jobs:
           set -euo pipefail
           docker network create hacknet-smoke
           docker run -d --name hacknet-smoke-target --network hacknet-smoke \
-            --network-alias hacknet.trytopwn.test \
+            --network-alias hacknet.ttp \
             --memory 1024m --cpus 2 --pids-limit 256 \
             -p 127.0.0.1:18080:80 \
             ttp-hacknet:smoke
@@ -144,7 +144,7 @@ jobs:
         run: |
           docker run --name hacknet-browser --network hacknet-smoke \
             --memory 512m --cpus 1 --pids-limit 128 --shm-size 256m \
-            -e HACKNET_BASE=http://hacknet.trytopwn.test \
+            -e HACKNET_BASE=http://hacknet.ttp \
             ttp-hacknet-browser:smoke
 
       - name: Collect desktop browser evidence

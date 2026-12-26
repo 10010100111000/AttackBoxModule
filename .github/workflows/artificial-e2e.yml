@@ -120,12 +120,12 @@ jobs:
 
           echo "=== Web Challenge: two Flags, fresh target, no SSH ==="
           docker run -d --name artificial-web-target --network "$network" \
-            --network-alias artificial.trytopwn.test --network-alias artificial-web-target \
+            --network-alias artificial.ttp --network-alias artificial-web-target \
             --memory 2g --cpus 2 --pids-limit 256 ttp-artificial:player-e2e >/dev/null
           wait_healthy artificial-web-target
           docker run --rm --name artificial-player-web --network "$network" \
             --network-alias artificial-attacker --memory 2g --cpus 2 --pids-limit 256 \
-            -e TARGET=artificial.trytopwn.test -e ARTIFICIAL_STAGE=web \
+            -e TARGET=artificial.ttp -e ARTIFICIAL_STAGE=web \
             -e EXPECTED_WEB_FLAG -e EXPECTED_DATABASE_FLAG -e EXPECTED_USER_FLAG \
             -e EXPECTED_BACKREST_JWT_FLAG -e EXPECTED_BACKREST_SNAPSHOT_FLAG -e EXPECTED_ROOT_FLAG \
             -e EXPECTED_FLASK_SECRET_KEY -e EXPECTED_BACKREST_JWT_SECRET \
@@ -135,12 +135,12 @@ jobs:
 
           echo "=== Integrated Challenge: six Flags, separate fresh target ==="
           docker run -d --name artificial-full-target --network "$network" \
-            --network-alias artificial.trytopwn.test --network-alias artificial-full-target \
+            --network-alias artificial.ttp --network-alias artificial-full-target \
             --memory 2g --cpus 2 --pids-limit 256 ttp-artificial:player-e2e >/dev/null
           wait_healthy artificial-full-target
           docker run --rm --name artificial-player-full --network "$network" \
             --network-alias artificial-attacker --memory 2g --cpus 2 --pids-limit 256 \
-            -e TARGET=artificial.trytopwn.test -e ARTIFICIAL_STAGE=full \
+            -e TARGET=artificial.ttp -e ARTIFICIAL_STAGE=full \
             -e EXPECTED_WEB_FLAG -e EXPECTED_DATABASE_FLAG -e EXPECTED_USER_FLAG \
             -e EXPECTED_BACKREST_JWT_FLAG -e EXPECTED_BACKREST_SNAPSHOT_FLAG -e EXPECTED_ROOT_FLAG \
             -e EXPECTED_FLASK_SECRET_KEY -e EXPECTED_BACKREST_JWT_SECRET \
@@ -149,7 +149,7 @@ jobs:
           docker restart artificial-full-target >/dev/null
           wait_healthy artificial-full-target
           docker run --rm --network "$network" --memory 512m --cpus 1 --pids-limit 128 \
-            --entrypoint python3.8 -e TARGET=artificial.trytopwn.test \
+            --entrypoint python3.8 -e TARGET=artificial.ttp \
             ttp-artificial-player:player-e2e /tmp/attacker/business_after_restart.py
 
           docker stats --no-stream artificial-full-target --format 'FULL_TARGET_MEMORY={{.MemUsage}} PIDS={{.PIDs}}'

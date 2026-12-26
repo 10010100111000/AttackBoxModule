@@ -75,10 +75,10 @@ jobs:
           assert manifest.get("format") == "TTP{16-lowercase-base32}", "unexpected version Manifest format"
           assert len(questions) == 8, f"expected 8 guided Questions, got {len(questions)}"
           assert len(flags) == 1 and flag_answers == [flag], "target Flag and Challenge Flag answer differ"
-          assert vhost_answers == ["dev.devvortex.test"], "hidden vhost Question answer differs from the target"
+          assert vhost_answers == ["dev.devvortex.ttp"], "hidden vhost Question answer differs from the target"
           assert access_answers == ["public"], "API access-control Question answer differs from Joomla behavior"
           assert bound == ["challenges/devvortex/Devvortex.md"], f"unexpected Challenges bound to Devvortex: {bound}"
-          assert "dev.devvortex.test" not in visible and "devvortex.test" not in visible, "entry hostname leaked into the player-visible Challenge"
+          assert "dev.devvortex.ttp" not in visible and "devvortex.ttp" not in visible, "entry hostname leaked into the player-visible Challenge"
           assert "http://<靶机IP>:80/" in visible, "direct IP:80 entry is required for this Web Challenge"
           assert not re.search(r"TTP\{[a-z2-7]{16}\}", visible), "actual Flag leaked into player-visible Challenge text"
           assert "category: Web Security" in challenge and "level: easy" in challenge, "Challenge category or difficulty is incorrect"
@@ -98,14 +98,14 @@ jobs:
         run: |
           set -euo pipefail
           ! git grep -nE 'devvortex\.trytopwn\.test|dev\.devvortex\.trytopwn\.test' -- labs/devvortex challenges/devvortex .github/workflows/devvortex-e2e.yml
-          grep -Fq 'server_name devvortex.test' labs/devvortex/config/nginx.conf
-          grep -Fq 'server_name dev.devvortex.test' labs/devvortex/config/nginx.conf
+          grep -Fq 'server_name devvortex.ttp' labs/devvortex/config/nginx.conf
+          grep -Fq 'server_name dev.devvortex.ttp' labs/devvortex/config/nginx.conf
           python3 - <<'PY'
           import pathlib, re
           challenge = pathlib.Path("challenges/devvortex/Devvortex.md").read_text()
           visible = re.sub(r"(?m)^answer:[^\r\n]*", "", challenge)
-          assert "dev.devvortex.test" not in visible
-          assert "devvortex.test" not in visible
+          assert "dev.devvortex.ttp" not in visible
+          assert "devvortex.ttp" not in visible
           PY
 
       - name: Build real Joomla 4.2.6 target
@@ -156,7 +156,7 @@ jobs:
             -e PYTHONDONTWRITEBYTECODE=1 \
             -v "$GITHUB_WORKSPACE/labs/devvortex/tests/vhost-discovery.py:/vhost-discovery.py:ro" \
             python:3.12-alpine python /vhost-discovery.py --url "http://$TARGET_IP")
-          test "$host" = "dev.devvortex.test"
+          test "$host" = "dev.devvortex.ttp"
           echo "host=$host" >> "$GITHUB_OUTPUT"
 
       - name: Verify normal agency pages, assets and contact forms
@@ -180,7 +180,7 @@ jobs:
             -e EXPECTED_FLAG -e TARGET_IP -e DISCOVERED_HOST \
             python:3.12-alpine python /exploit.py \
               --url "http://$TARGET_IP" \
-              --public-host "devvortex.test" \
+              --public-host "devvortex.ttp" \
               --discovered-host "$DISCOVERED_HOST" \
               --expected-flag "$EXPECTED_FLAG"
 

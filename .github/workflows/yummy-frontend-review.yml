@@ -32,7 +32,7 @@ jobs:
       - name: Start isolated target
         run: |
           docker run -d --name yummy-frontend --memory 1536m --cpus 2 --pids-limit 256 -p 127.0.0.1:80:80 ttp-yummy:frontend
-          echo "127.0.0.1 yummy.trytopwn.test" | sudo tee -a /etc/hosts
+          echo "127.0.0.1 yummy.ttp" | sudo tee -a /etc/hosts
           ready=0
           for _ in $(seq 1 120); do
             state=$(docker inspect -f '{{.State.Status}}' yummy-frontend)

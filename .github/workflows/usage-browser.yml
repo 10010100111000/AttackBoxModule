@@ -58,11 +58,11 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
-          echo "127.0.0.1 usage.trytopwn.test" | sudo tee -a /etc/hosts >/dev/null
+          echo "127.0.0.1 usage.ttp" | sudo tee -a /etc/hosts >/dev/null
       - name: Review public, member and discovered admin flows in Chromium
         env:
           TARGET_IP: 127.0.0.1
-          TARGET_URL: http://usage.trytopwn.test
+          TARGET_URL: http://usage.ttp
         run: /tmp/usage-browser/bin/python labs/usage/tests/browser_ui.py
       - name: Cleanup
         if: always()

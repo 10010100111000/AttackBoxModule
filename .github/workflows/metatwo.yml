@@ -51,9 +51,9 @@ jobs:
           docker build --pull --progress=plain -t metatwo:ci labs/metatwo
           docker image inspect metatwo:ci --format 'METATWO_IMAGE_BYTES={{.Size}}'
           docker run --rm --entrypoint php metatwo:ci -v | grep -F 'PHP 8.0.24'
-          docker run --rm --entrypoint sh metatwo:ci -lc "grep -F '\$wp_version = '\''5.6.2' /var/www/metapress.htb/blog/wp-includes/version.php"
-          docker run --rm --entrypoint test metatwo:ci -d /var/www/metapress.htb/blog/wp-content/plugins/bookingpress-appointment-booking
-          docker run --rm --entrypoint test metatwo:ci -f /var/www/metapress.htb/blog/wp-content/themes/twentytwentyone/style.css
+          docker run --rm --entrypoint sh metatwo:ci -lc "grep -F '\$wp_version = '\''5.6.2' /var/www/metapress.ttp/blog/wp-includes/version.php"
+          docker run --rm --entrypoint test metatwo:ci -d /var/www/metapress.ttp/blog/wp-content/plugins/bookingpress-appointment-booking
+          docker run --rm --entrypoint test metatwo:ci -f /var/www/metapress.ttp/blog/wp-content/themes/twentytwentyone/style.css
           docker run --rm --entrypoint passpie metatwo:ci --version | grep -F '1.6.1'
       - name: Boot and verify seeded runtime data
         run: |
@@ -77,10 +77,10 @@ jobs:
           docker exec metatwo-ci curl -fsS http://127.0.0.1/events/ | grep -F 'Startup meeting'
           # The WordPress page can display a static description while the
           # actual BookingPress service catalog remains empty. Verify both.
-          docker exec metatwo-ci sh -lc "runuser -u www-data -- wp --path=/var/www/metapress.htb/blog db query \"SELECT bookingpress_service_id, bookingpress_service_name FROM wp_bookingpress_services\""
+          docker exec metatwo-ci sh -lc "runuser -u www-data -- wp --path=/var/www/metapress.ttp/blog db query \"SELECT bookingpress_service_id, bookingpress_service_name FROM wp_bookingpress_services\""
           docker exec metatwo-ci sh -lc "curl -fsS http://127.0.0.1/events/ | grep -Eo '.{0,80}Startup meeting.{0,80}' | head -n 3"
 
-          docker exec metatwo-ci sh -lc "curl -fsS --user 'metapress.htb:9NYS_ii@FyL_p5M2NvJ' ftp://127.0.0.1/mailer/send_email.php" | grep -F 'jnelson@metapress.htb'
+          docker exec metatwo-ci sh -lc "curl -fsS --user 'metapress.ttp:9NYS_ii@FyL_p5M2NvJ' ftp://127.0.0.1/mailer/send_email.php" | grep -F 'jnelson@metapress.ttp'
           # Passpie list prints login and name in separate table columns, not 'root@ssh'.
           # Verify the actual decrypted root credential instead of grepping display text.
           docker exec metatwo-ci sh -lc "runuser -u jnelson -- env HOME=/home/jnelson passpie --database=/home/jnelson/.passpie copy root@ssh --passphrase=blink182 --to=stdout" | grep -Fxq 'p7qfAZt4_A1xo_0x'
@@ -120,7 +120,7 @@ jobs:
           case "$appointment_id" in
             ''|*[!0-9]*) echo "Invalid appointment ID from player-side test" >&2; exit 1 ;;
           esac
-          appointment_count=$(docker exec metatwo-external-ci sh -lc "runuser -u www-data -- wp --path=/var/www/metapress.htb/blog db query \"SELECT COUNT(*) FROM wp_bookingpress_appointment_bookings WHERE bookingpress_entry_id = ${appointment_id}\" --skip-column-names")
+          appointment_count=$(docker exec metatwo-external-ci sh -lc "runuser -u www-data -- wp --path=/var/www/metapress.ttp/blog db query \"SELECT COUNT(*) FROM wp_bookingpress_appointment_bookings WHERE bookingpress_entry_id = ${appointment_id}\" --skip-column-names")
           [ "$appointment_count" = "1" ] || { echo "Created appointment row missing before restart" >&2; exit 1; }
           restart_started=$(date +%s)
           docker restart metatwo-external-ci >/dev/null
@@ -134,7 +134,7 @@ jobs:
           restart_ready=$(date +%s)
           echo "METATWO_RESTART_SECONDS=$((restart_ready - restart_started))"
           docker stats --no-stream --format 'METATWO_POST_RESTART_MEMORY={{.MemUsage}} METATWO_POST_RESTART_PIDS={{.PIDs}}' metatwo-external-ci
-          appointment_count_after=$(docker exec metatwo-external-ci sh -lc "runuser -u www-data -- wp --path=/var/www/metapress.htb/blog db query \"SELECT COUNT(*) FROM wp_bookingpress_appointment_bookings WHERE bookingpress_entry_id = ${appointment_id}\" --skip-column-names")
+          appointment_count_after=$(docker exec metatwo-external-ci sh -lc "runuser -u www-data -- wp --path=/var/www/metapress.ttp/blog db query \"SELECT COUNT(*) FROM wp_bookingpress_appointment_bookings WHERE bookingpress_entry_id = ${appointment_id}\" --skip-column-names")
           [ "$appointment_count_after" = "1" ] || { echo "Appointment row did not survive container restart" >&2; exit 1; }
           echo "PASS: BookingPress appointment row survives container restart"
       - name: Upload MetaTwo browser evidence

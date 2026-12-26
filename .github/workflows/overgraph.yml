@@ -48,7 +48,7 @@ jobs:
               --network overgraph-ci \
               --network-alias graph.ttp \
               --network-alias internal.graph.ttp \
-              --network-alias internal-api.graph.ttp \
+              --network-alias api.graph.ttp \
               --memory 3g --cpus 2 --pids-limit 512 \
               --cap-drop ALL \
               --cap-add AUDIT_WRITE --cap-add CHOWN --cap-add DAC_OVERRIDE \

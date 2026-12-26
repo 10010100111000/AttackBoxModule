@@ -69,9 +69,9 @@ jobs:
           }
 
           hidden_hosts = (
-              "collect.trytopwn.test",
-              "forum.collect.trytopwn.test",
-              "developers.collect.trytopwn.test",
+              "collect.ttp",
+              "forum.collect.ttp",
+              "dev.collect.ttp",
           )
           for filename, expected in checks.items():
               content = Path(filename).read_text(encoding="utf-8")

@@ -85,7 +85,7 @@ jobs:
           trap 'if [ -n "${SSH_PID:-}" ]; then kill "$SSH_PID" 2>/dev/null || true; fi; echo "===== target logs ====="; docker logs horizontall-ci || true; echo "===== fullchain target Laravel log tail (hex) ====="; docker exec horizontall-fullchain sh -lc "tail -c 4096 /home/developer/myproject/storage/logs/laravel.log 2>/dev/null | od -An -tx1c" 2>/dev/null || true; echo "===== fullchain target Laravel log metadata ====="; docker exec horizontall-fullchain sh -lc "stat /home/developer/myproject/storage/logs/laravel.log 2>/dev/null || true; python3 -c \"import re; p=\\\"/home/developer/myproject/storage/logs/laravel.log\\\"; d=open(p,\\\"rb\\\").read(); bad=[m.start() for m in re.finditer(rb\\\"=(?![0-9A-Fa-f]{2}|\\\\r?\\\\n)\\\",d)]; print(\\\"BYTES=\\\",len(d),\\\"INVALID_QP_EQUALS=\\\",len(bad),\\\"CONTEXT=\\\",[d[max(0,i-60):i+80] for i in bad[:80]])\" " 2>/dev/null || true; docker rm -f horizontall-ci horizontall-stage-one horizontall-fullchain >/dev/null 2>&1 || true; docker network rm horizontall-e2e >/dev/null 2>&1 || true' EXIT
           docker network create horizontall-e2e
           docker run -d --name horizontall-ci --network horizontall-e2e --network-alias target -p 127.0.0.1:18080:80 -p 127.0.0.1:80:80 -p 127.0.0.1:18022:22 horizontall-lab:ci
-          printf '127.0.0.1 horizontall.test api-prod.horizontall.test\n' | sudo tee -a /etc/hosts >/dev/null
+          printf '127.0.0.1 horizontall.ttp api-prod.horizontall.ttp\n' | sudo tee -a /etc/hosts >/dev/null
 
           for attempt in $(seq 1 180); do
             state="$(docker inspect --format '{{.State.Status}}' horizontall-ci)"
@@ -97,11 +97,11 @@ jobs:
           test "$(docker inspect --format '{{.State.Health.Status}}' horizontall-ci)" = healthy
 
           python3 labs/horizontall/tests/smoke.py http://127.0.0.1:18080
-          NODE_PATH="$RUNNER_TEMP/horizontall-browser/node_modules" node labs/horizontall/tests/browser_smoke.js http://horizontall.test
+          NODE_PATH="$RUNNER_TEMP/horizontall-browser/node_modules" node labs/horizontall/tests/browser_smoke.js http://horizontall.ttp
           python3 labs/horizontall/tests/admin_login_smoke.py http://127.0.0.1:18080
-          test -z "$(docker exec horizontall-ci mariadb --protocol=socket -uroot strapi -Nse "SELECT IFNULL(resetPasswordToken, '') FROM strapi_administrator WHERE email='admin@horizontall.test'")"
+          test -z "$(docker exec horizontall-ci mariadb --protocol=socket -uroot strapi -Nse "SELECT IFNULL(resetPasswordToken, '') FROM strapi_administrator WHERE email='admin@horizontall.ttp'")"
           python3 labs/horizontall/tests/admin_reset_negative_smoke.py http://127.0.0.1:18080
-          test -z "$(docker exec horizontall-ci mariadb --protocol=socket -uroot strapi -Nse "SELECT IFNULL(resetPasswordToken, '') FROM strapi_administrator WHERE email='admin@horizontall.test'")"
+          test -z "$(docker exec horizontall-ci mariadb --protocol=socket -uroot strapi -Nse "SELECT IFNULL(resetPasswordToken, '') FROM strapi_administrator WHERE email='admin@horizontall.ttp'")"
           docker cp labs/horizontall/tests/vulnerable_source_fingerprint.sh horizontall-ci:/tmp/vulnerable_source_fingerprint.sh
           docker exec horizontall-ci sh /tmp/vulnerable_source_fingerprint.sh
           docker cp labs/horizontall/tests/bookshelf_object_filter_smoke.js horizontall-ci:/tmp/bookshelf_object_filter_smoke.js

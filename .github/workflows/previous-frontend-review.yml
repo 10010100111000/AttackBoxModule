@@ -26,7 +26,7 @@ jobs:
         run: docker network create --internal previous-frontend-net
       - name: Start target
         run: |
-          docker run -d --name previous-target --network previous-frontend-net --network-alias previous.test --memory 512m --cpus 2 --pids-limit 160 ttp-previous:frontend
+          docker run -d --name previous-target --network previous-frontend-net --network-alias previous.ttp --memory 512m --cpus 2 --pids-limit 160 ttp-previous:frontend
       - name: Wait for target health
         run: |
           set -euo pipefail
@@ -45,7 +45,7 @@ jobs:
         run: |
           mkdir -p artifacts
           chmod 0777 artifacts
-          docker run --rm --shm-size=1g --network previous-frontend-net -e PREVIOUS_BASE_URL=http://previous.test -v "$PWD/artifacts:/home/pwuser/previous/artifacts" ttp-previous-browser
+          docker run --rm --shm-size=1g --network previous-frontend-net -e PREVIOUS_BASE_URL=http://previous.ttp -v "$PWD/artifacts:/home/pwuser/previous/artifacts" ttp-previous-browser
       - name: Upload screenshots and report
         if: always()
         uses: actions/upload-artifact@v4

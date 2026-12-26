@@ -2,7 +2,7 @@
 
 ## 1. Reconnaissance
 
-The target exposes HTTP and SSH. The web service uses the `conversor.ttp` virtual host. Add the target address to the AttackBox hosts file, visit the site, register an account and sign in. The dashboard accepts an Nmap XML document and an XSLT stylesheet. Confirm normal conversion before investigating the source.
+The target exposes HTTP and SSH. The single Apache HTTP site is reachable directly by the target IP without hosts mapping. Visit the site, register an account and sign in. The dashboard accepts an Nmap XML document and an XSLT stylesheet. Confirm normal conversion before investigating the source.
 
 ## 2. Source discovery
 

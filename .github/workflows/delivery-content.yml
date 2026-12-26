@@ -69,8 +69,8 @@ jobs:
           }
           hidden = (
               "maildeliverer",
-              "helpdesk.delivery.trytopwn.test",
-              "delivery.trytopwn.test",
+              "helpdesk.delivery.ttp",
+              "delivery.ttp",
               "Mattermost",
               "Postfix",
               "user.txt",
