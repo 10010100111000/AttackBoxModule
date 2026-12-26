@@ -4601,7 +4601,7 @@
         "ssti.object-access",
         "deserialization.unsafe-parse",
         "deserialization.magic-methods",
-        "command_injection.shellshock",
+        "command_injection.escape-context",
         "file_upload.parser-mismatch"
       ],
       "lab_ci_status": "unverified",
