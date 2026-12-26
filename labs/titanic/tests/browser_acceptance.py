@@ -5,7 +5,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("TITANIC_BASE_URL", "http://127.0.0.1").rstrip("/")
-GITEA = os.environ.get("GITEA_BASE_URL", "http://dev.titanic.trytopwn.test").rstrip("/")
+GITEA = os.environ.get("GITEA_BASE_URL", "http://dev.titanic.ttp").rstrip("/")
 OUT = Path(os.environ.get("ARTIFACT_DIR", "artifacts"))
 OUT.mkdir(parents=True, exist_ok=True)
 expected_download_paths = set()

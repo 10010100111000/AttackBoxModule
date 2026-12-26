@@ -8,7 +8,7 @@ import urllib.error
 import urllib.request
 
 base = sys.argv[1].rstrip("/")
-host = "api-prod.horizontall.test"
+host = "api-prod.horizontall.ttp"
 
 
 def request(path: str, method: str = "GET", body: dict | None = None, token: str | None = None):
@@ -31,7 +31,7 @@ status, raw = request(
     "/admin/auth/local",
     method="POST",
     body={
-        "identifier": "admin@horizontall.test",
+        "identifier": "admin@horizontall.ttp",
         "password": "HorizontallAdmin2026!",
     },
 )
@@ -39,7 +39,7 @@ if status != 200:
     raise SystemExit(f"Strapi admin login failed: HTTP {status}: {raw[:400]}")
 payload = json.loads(raw)
 token = payload.get("jwt")
-if not token or payload.get("user", {}).get("email") != "admin@horizontall.test":
+if not token or payload.get("user", {}).get("email") != "admin@horizontall.ttp":
     raise SystemExit("Strapi admin login returned an unexpected response")
 
 status, raw = request("/admin/plugins", token=token)

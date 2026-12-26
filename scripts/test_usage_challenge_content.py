@@ -57,7 +57,7 @@ INTERNAL_DETAILS = (
     "1.8.19",
     "dash",
     "xander",
-    "admin.usage.trytopwn.test",
+    "admin.usage.ttp",
 )
 
 
@@ -117,11 +117,11 @@ def main() -> None:
         if expected["web"]:
             if player_body.count(WEB_ENTRY) != 1:
                 fail(f"{relative}: must expose the direct IP:80 entry exactly once")
-            if "<TARGET_IP> usage.trytopwn.test" not in player_body:
+            if "<TARGET_IP> usage.ttp" not in player_body:
                 fail(f"{relative}: must disclose the required initial hosts mapping")
             if "TCP 80" not in player_body:
                 fail(f"{relative}: must identify the Web service port")
-            if "admin.usage.trytopwn.test" in player_body:
+            if "admin.usage.ttp" in player_body:
                 fail(f"{relative}: hidden admin vhost was disclosed before discovery")
         else:
             if re.search(

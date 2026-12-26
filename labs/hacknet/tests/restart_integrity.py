@@ -17,8 +17,8 @@ def require(condition: bool, message: str) -> None:
         raise AssertionError(message)
 
 
-alice = SocialUser.objects.get(email="smoke-alice@trytopwn.test")
-bob = SocialUser.objects.get(email="smoke-bob@trytopwn.test")
+alice = SocialUser.objects.get(email="smoke-alice@ttp")
+bob = SocialUser.objects.get(email="smoke-bob@ttp")
 require(alice.pk == 27 and alice.username == "smoke-alice-updated", "Alice's profile changes did not survive restart")
 require(bob.pk == 28, "Bob's account did not survive restart")
 

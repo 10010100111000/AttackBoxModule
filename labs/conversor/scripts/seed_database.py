@@ -2,7 +2,7 @@
 import sqlite3
 from pathlib import Path
 
-root = Path("/var/www/conversor.htb")
+root = Path("/var/www/conversor.ttp")
 database = root / "instance" / "users.db"
 database.parent.mkdir(parents=True, exist_ok=True)
 with sqlite3.connect(database) as connection:

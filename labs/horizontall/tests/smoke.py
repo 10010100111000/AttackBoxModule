@@ -22,7 +22,7 @@ def get(path: str, host: str, origin: str | None = None):
         return error.code, error.read().decode(errors="replace"), error.headers
 
 
-status, body, _ = get("/admin/init", "api-prod.horizontall.test")
+status, body, _ = get("/admin/init", "api-prod.horizontall.ttp")
 if status != 200:
     raise SystemExit(f"Strapi admin init failed: HTTP {status}")
 version = json.loads(body)["data"]["strapiVersion"]
@@ -31,14 +31,14 @@ if version != "3.0.0-beta.17.4":
 
 # The default public role must not gain blanket access to all content types.
 # A 403 on the ungranted collection is an expected authorization boundary.
-status, body, _ = get("/users", "api-prod.horizontall.test")
+status, body, _ = get("/users", "api-prod.horizontall.ttp")
 if status != 403:
     raise SystemExit(
         "Expected the real users-permissions route to deny anonymous enumeration, "
         f"got HTTP {status}: {body[:300]}"
     )
 
-status, page, _ = get("/", "horizontall.test")
+status, page, _ = get("/", "horizontall.ttp")
 if status != 200 or "horizontall" not in page.lower():
     raise SystemExit("Public landing page failed")
 for anchor in ('href="#about"', 'href="#services"', 'href="#reviews"'):
@@ -47,25 +47,25 @@ for anchor in ('href="#about"', 'href="#services"', 'href="#reviews"'):
 if '/assets/vue.min.js' not in page or '/assets/app.js' not in page:
     raise SystemExit("Public page is missing its local Vue runtime or application bundle")
 
-status, script, _ = get("/assets/app.js", "horizontall.test")
+status, script, _ = get("/assets/app.js", "horizontall.ttp")
 if (
     status != 200
-    or "api-prod.horizontall.test/reviews" not in script
+    or "api-prod.horizontall.ttp/reviews" not in script
     or "new Vue" not in script
     or "fetch(" not in script
 ):
     raise SystemExit("Public Vue bundle does not fetch the real reviews API")
-status, vue_runtime, _ = get("/assets/vue.min.js", "horizontall.test")
+status, vue_runtime, _ = get("/assets/vue.min.js", "horizontall.ttp")
 if status != 200 or "Vue.js v2.6.14" not in vue_runtime:
     raise SystemExit("Pinned local Vue 2.6.14 runtime failed to load")
-status, stylesheet, _ = get("/assets/site.css", "horizontall.test")
+status, stylesheet, _ = get("/assets/site.css", "horizontall.ttp")
 if status != 200 or ".review-grid" not in stylesheet:
     raise SystemExit("Public stylesheet failed")
 
 status, reviews_body, cors_headers = get(
     "/reviews",
-    "api-prod.horizontall.test",
-    origin="http://horizontall.test",
+    "api-prod.horizontall.ttp",
+    origin="http://horizontall.ttp",
 )
 if status != 200:
     raise SystemExit(f"Public Strapi reviews API failed: HTTP {status}: {reviews_body[:300]}")
@@ -86,13 +86,13 @@ for name, review in expected.items():
     if actual.get(name) != review:
         raise SystemExit(f"Public reviews API returned unexpected data for {name}")
 allowed_origin = cors_headers.get("Access-Control-Allow-Origin")
-if allowed_origin not in ("*", "http://horizontall.test"):
+if allowed_origin not in ("*", "http://horizontall.ttp"):
     raise SystemExit(
         "Strapi reviews API does not allow the public site's browser origin: "
         + str(allowed_origin)
     )
 
-status, admin_page, _ = get("/admin", "api-prod.horizontall.test")
+status, admin_page, _ = get("/admin", "api-prod.horizontall.ttp")
 if status != 200 or "<html" not in admin_page.lower():
     raise SystemExit(f"Strapi administration UI failed: HTTP {status}: {admin_page[:300]}")
 

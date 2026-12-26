@@ -5,14 +5,14 @@ import paramiko
 import requests
 from urllib.parse import urlparse
 
-BASE = os.environ.get("TARGET_URL", "http://previous.test").rstrip("/")
+BASE = os.environ.get("TARGET_URL", "http://previous.ttp").rstrip("/")
 EXPECTED = {
     "web": os.environ["EXPECTED_WEB_FLAG"],
     "file": os.environ["EXPECTED_FILE_FLAG"],
     "user": os.environ["EXPECTED_USER_FLAG"],
     "root": os.environ["EXPECTED_ROOT_FLAG"],
 }
-TARGET_HOST = os.environ.get("TARGET_HOST", urlparse(BASE).hostname or "previous.test")
+TARGET_HOST = os.environ.get("TARGET_HOST", urlparse(BASE).hostname or "previous.ttp")
 PASSWORD = "MyNameIsJeremyAndILovePancakes"
 PREVIOUS_MODE = os.environ.get("PREVIOUS_MODE", "root")
 if PREVIOUS_MODE not in {"web", "file", "user", "root", "integrated"}:

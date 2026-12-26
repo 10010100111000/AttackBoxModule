@@ -14,9 +14,9 @@ ARG PHPMAILER_COMMIT=9400f305a898f194caff5521f64e5dfa926626f3
 ENV DEBIAN_FRONTEND=noninteractive \
     METATWO_JNELSON_PASSWORD=Cb4_JmWM8zUZWMu@Ys \
     METATWO_ROOT_PASSWORD=p7qfAZt4_A1xo_0x \
-    METATWO_FTP_USER=metapress.htb \
+    METATWO_FTP_USER=metapress.ttp \
     METATWO_FTP_PASSWORD=9NYS_ii@FyL_p5M2NvJ \
-    METATWO_MAILER_USER=jnelson@metapress.htb \
+    METATWO_MAILER_USER=jnelson@metapress.ttp \
     METATWO_MAILER_PASSWORD=Cb4_JmWM8zUZWMu@Ys \
     METATWO_PASSPIE_PASSWORD=blink182 \
     METATWO_WP_ADMIN_PASSWORD=MetaTwoAdmin-LocalOnly-2026 \
@@ -39,18 +39,18 @@ RUN set -eux; \
     echo "${WORDPRESS_SHA1}  /tmp/wp.tgz" | sha1sum -c -; \
     echo "${WORDPRESS_SHA512}  /tmp/wp.tgz" | sha512sum -c -; \
     tar -xzf /tmp/wp.tgz -C /var/www; \
-    mkdir -p /var/www/metapress.htb; \
-    mv /var/www/wordpress /var/www/metapress.htb/blog; \
+    mkdir -p /var/www/metapress.ttp; \
+    mv /var/www/wordpress /var/www/metapress.ttp/blog; \
     rm /tmp/wp.tgz; \
     curl -fsSL "https://downloads.wordpress.org/plugin/bookingpress-appointment-booking.${BOOKINGPRESS_VERSION}.zip" -o /tmp/bookingpress.zip; \
     echo "${BOOKINGPRESS_SHA256}  /tmp/bookingpress.zip" | sha256sum -c -; \
-    unzip -q /tmp/bookingpress.zip -d /var/www/metapress.htb/blog/wp-content/plugins; \
+    unzip -q /tmp/bookingpress.zip -d /var/www/metapress.ttp/blog/wp-content/plugins; \
     rm /tmp/bookingpress.zip; \
     curl -fsSL "https://downloads.wordpress.org/theme/twentytwentyone.${TWENTY_TWENTYONE_VERSION}.zip" -o /tmp/twentytwentyone.zip; \
     echo "${TWENTY_TWENTYONE_SHA256}  /tmp/twentytwentyone.zip" | sha256sum -c -; \
-    unzip -oq /tmp/twentytwentyone.zip -d /var/www/metapress.htb/blog/wp-content/themes; \
+    unzip -oq /tmp/twentytwentyone.zip -d /var/www/metapress.ttp/blog/wp-content/themes; \
     rm /tmp/twentytwentyone.zip; \
-    test -f /var/www/metapress.htb/blog/wp-content/themes/twentytwentyone/style.css
+    test -f /var/www/metapress.ttp/blog/wp-content/themes/twentytwentyone/style.css
 
 # WordPress media uploads must accept realistic WAV files. Keep PHP and nginx
 # upload limits aligned so the genuine media-processing path is reachable.
@@ -87,7 +87,7 @@ COPY scripts/runtime_checks.sh /usr/local/sbin/metatwo-runtime-checks
 COPY scripts/seed.sh /usr/local/sbin/metatwo-seed
 RUN chmod 0755 /usr/local/sbin/metatwo-entrypoint /usr/local/sbin/metatwo-healthcheck /usr/local/sbin/metatwo-seed /usr/local/sbin/metatwo-runtime-checks \
  && mkdir -p /run/sshd /run/php /var/run/mysqld \
- && chown -R www-data:www-data /var/www/metapress.htb/blog \
+ && chown -R www-data:www-data /var/www/metapress.ttp/blog \
  && chown mysql:mysql /var/run/mysqld
 
 # ProFTPD uses a fixed passive data-port range; publish it alongside FTP control.

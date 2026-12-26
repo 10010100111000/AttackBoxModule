@@ -5,7 +5,7 @@ session_name('shared_store');
 session_set_cookie_params([
     'lifetime' => 0,
     'path' => '/',
-    'domain' => 'shared.trytopwn.test',
+    'domain' => 'shared.ttp',
     'secure' => true,
     'httponly' => true,
     'samesite' => 'Lax'
@@ -134,7 +134,7 @@ if ($controller === 'home') {
         foreach ($items as $item) {
             echo '<div class="cart-row"><span><strong>' . h($item['name']) . '</strong><small>' . h($item['code']) . '</small></span><span>' . money($item['price']) . '</span><span><input class="qty-input" type="number" min="0" max="99" name="quantity[' . (int)$item['id'] . ']" value="' . (int)$item['quantity'] . '"></span><span>' . money((float)$item['price'] * (int)$item['quantity']) . '</span><span><a class="remove-link" href="/index.php?controller=cart&action=remove&id_product=' . (int)$item['id'] . '">移除</a></span></div>';
         }
-        echo '</div><div class="cart-summary"><button class="button button-secondary" type="submit">更新购物车</button><div><span>商品总额</span><strong>' . money($total) . '</strong><a class="button" href="https://checkout.shared.trytopwn.test/">前往结算</a></div></div></form>';
+        echo '</div><div class="cart-summary"><button class="button button-secondary" type="submit">更新购物车</button><div><span>商品总额</span><strong>' . money($total) . '</strong><a class="button" href="https://checkout.shared.ttp/">前往结算</a></div></div></form>';
     }
 } elseif ($controller === 'help') {
     echo '<section class="page-heading"><p class="eyebrow">HELP CENTER</p><h1>帮助中心</h1><p>关于购物、订单与演示支付的常见问题。</p></section><div class="content-panel"><h2>如何下单？</h2><p>在商品详情页选择数量并加入购物车，然后进入独立结算站填写订单信息。</p><h2>可以修改购物车吗？</h2><p>可以。打开购物车后修改数量，输入 0 可移除对应商品。</p><h2>支付会真实扣款吗？</h2><p>不会。本网站是安全训练环境，结算表单仅用于演示订单流程。</p><h2>如何联系商店？</h2><p>可以通过联系我们页面提交留言。</p></div>';

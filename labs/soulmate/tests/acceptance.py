@@ -11,7 +11,7 @@ from erlang_cve_2025_32433 import verify as verify_erlang_cve
 
 TARGET = os.environ.get("TARGET_HOST", "soulmate")
 BASE = os.environ.get("BASE_URL", "http://" + TARGET)
-SITE_HOST = "soulmate.trytopwn.test"
+SITE_HOST = "soulmate.ttp"
 SSH_PORT = int(os.environ.get("SSH_PORT", "22"))
 DEFAULT_BEN_PASSWORD = "HouseH0ldings998"
 WEB_SHELL_URL = os.environ.get("WEB_SHELL_URL")

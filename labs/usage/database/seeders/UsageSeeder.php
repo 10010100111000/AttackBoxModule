@@ -36,7 +36,7 @@ class UsageSeeder extends Seeder
         ]);
 
         DB::table('users')->updateOrInsert(
-            ['email' => 'member@usage.trytopwn.test'],
+            ['email' => 'member@usage.ttp'],
             [
                 'name' => 'Community Member',
                 'password' => Hash::make(Str::random(48)),

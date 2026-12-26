@@ -11,7 +11,7 @@ Independent corroboration:
 - https://blog.raw.pm/en/HackTheBox-Delivery-write-up/
 - https://ilias1988.me/writeups/hackthebox/machines/delivery/
 
-The original machine exposes SSH, an Nginx landing/HelpDesk pair and Mattermost on TCP 8065. The reconstruction uses `delivery.trytopwn.test` for the landing page and Mattermost, and `helpdesk.delivery.trytopwn.test` for osTicket. Players map both names to the target IP in their hosts file.
+The original machine exposes SSH, an Nginx landing/HelpDesk pair and Mattermost on TCP 8065. The reconstruction uses `delivery.ttp` for the landing page and Mattermost, and `helpdesk.delivery.ttp` for osTicket. Players map both names to the target IP in their hosts file.
 
 The original Mattermost version is identified as 5.30.0 by its response header. MariaDB 10.3.27 was observed on Debian 10. The primary write-up does not identify the exact osTicket patch release; the selected osTicket source commit is a period reconstruction candidate, not a confirmed original version.
 
@@ -28,7 +28,7 @@ The local Postfix adapter reconstructs the observed per-ticket email alias integ
 ## Verified player path
 
 1. Enumerate the public landing page, HelpDesk and Mattermost.
-2. Open a guest osTicket ticket and observe its generated `<ticket-id>@delivery.trytopwn.test` reply identity.
+2. Open a guest osTicket ticket and observe its generated `<ticket-id>@delivery.ttp` reply identity.
 3. Register a Mattermost account using that alias. Mattermost sends a genuine verification message through SMTP.
 4. Read the message in the same ticket's real osTicket status thread and verify the account.
 5. Join the public Delivery team and Internal channel. The channel contains the Web Flag, an operational SSH credential and the password-pattern clue.

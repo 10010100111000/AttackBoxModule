@@ -147,7 +147,7 @@ def check_mass_assignment_and_www_data(opener):
         data=urllib.parse.urlencode({
             "firstName": "Aaron",
             "lastName": "Smith",
-            "email": "aaron@timing.htb",
+            "email": "aaron@timing.ttp",
             "company": "Timing Corp",
             "role": "1",
         }).encode(),

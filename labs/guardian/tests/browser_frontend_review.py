@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
-DOMAIN = os.environ.get("GUARDIAN_DOMAIN", "trytopwn.test")
+DOMAIN = os.environ.get("GUARDIAN_DOMAIN", "ttp")
 LANDING = "http://guardian." + DOMAIN
 PORTAL = "http://portal.guardian." + DOMAIN
 GITEA = "http://gitea.guardian." + DOMAIN
@@ -57,13 +57,13 @@ def main() -> None:
         page.on(
             "requestfailed",
             lambda request: errors.append("requestfailed: " + request.url)
-            if "guardian.trytopwn.test" in request.url
+            if "guardian.ttp" in request.url
             else None,
         )
         page.on(
             "response",
             lambda response: errors.append("HTTP " + str(response.status) + " " + response.url)
-            if response.status >= 500 and "guardian.trytopwn.test" in response.url
+            if response.status >= 500 and "guardian.ttp" in response.url
             else None,
         )
 
@@ -237,14 +237,14 @@ def main() -> None:
         # service. The private portal-source repository must remain undiscoverable.
         goto(page, GITEA + "/explore/repos", "Gitea public repository explorer")
         repo_listing = page.locator("body").inner_text()
-        passed("guardian.trytopwn.test" in repo_listing, "Public university landing-source repository appears in Gitea")
-        passed("portal.guardian.trytopwn.test" not in repo_listing, "Private portal-source repository is not listed anonymously")
+        passed("guardian.ttp" in repo_listing, "Public university landing-source repository appears in Gitea")
+        passed("portal.guardian.ttp" not in repo_listing, "Private portal-source repository is not listed anonymously")
         capture(page, "gitea-public-repositories")
-        public_repo_link = page.locator('a[href="/Guardian/guardian.trytopwn.test"]').first
+        public_repo_link = page.locator('a[href="/Guardian/guardian.ttp"]').first
         passed(public_repo_link.count() == 1, "Gitea exposes a clickable link to the public landing-source repository")
         with page.expect_navigation(wait_until="networkidle"):
             public_repo_link.click()
-        passed(page.url.endswith("/Guardian/guardian.trytopwn.test"), "Public Gitea repository link opens the repository")
+        passed(page.url.endswith("/Guardian/guardian.ttp"), "Public Gitea repository link opens the repository")
         passed("index.html" in page.locator("body").inner_text(), "Public repository displays its landing-page source files")
         capture(page, "gitea-public-landing-repository")
 

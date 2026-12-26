@@ -9,7 +9,7 @@ app = Flask(__name__)
 app.secret_key = "7e052f614c5f9d5da3249cc4c6d9a950053aed370b8464d2e8a81d41ff0e3371"
 
 UPLOAD_FOLDER = "/tmp/variabype_uploads"
-DOWNLOAD_FOLDER = "/var/www/portal.variatype.test/public/files"
+DOWNLOAD_FOLDER = "/var/www/portal.variatype.ttp/public/files"
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(DOWNLOAD_FOLDER, exist_ok=True)
 

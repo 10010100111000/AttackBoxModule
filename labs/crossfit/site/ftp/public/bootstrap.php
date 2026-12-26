@@ -1,7 +1,7 @@
 <?php
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if ($origin === 'http://gym.trytopwn.test') {
-    header('Access-Control-Allow-Origin: http://gym.trytopwn.test');
+if ($origin === 'http://gym.ttp') {
+    header('Access-Control-Allow-Origin: http://gym.ttp');
     header('Access-Control-Allow-Credentials: true');
     header('Vary: Origin');
 }

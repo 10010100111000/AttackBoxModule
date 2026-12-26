@@ -11,9 +11,9 @@ lab: outbound
 
 Outbound 的员工 Webmail 保存着邮件与账户会话。检查账户设置流程和会话数据之间的关系，确认是否能够恢复另一名员工的邮箱访问能力，并取得相关审计记录。
 
-**访问入口：** `http://mail.outbound.test/`
+**访问入口：** `http://mail.outbound.ttp/`
 
-将靶机 IP 映射到 `mail.outbound.test` 后访问。
+将靶机 IP 映射到 `mail.outbound.ttp` 后访问。
 
 **初始凭据：** `tyler` / `LhKL1o9Nm3X2`。
 

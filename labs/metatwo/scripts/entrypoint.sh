@@ -2,7 +2,7 @@
 set -eu
 
 STATE=/var/lib/metatwo
-mkdir -p "$STATE" /run/sshd /var/run/mysqld /var/log/metatwo /var/www/metapress.htb
+mkdir -p "$STATE" /run/sshd /var/run/mysqld /var/log/metatwo /var/www/metapress.ttp
 ssh-keygen -A
 
 # Bootstrap credentials are supplied by the image runtime configuration.
@@ -41,9 +41,9 @@ if ! id jnelson >/dev/null 2>&1; then
   useradd -m -s /bin/bash jnelson
 fi
 if ! id "$METATWO_FTP_USER" >/dev/null 2>&1; then
-  useradd -M -d /var/www/metapress.htb -s /usr/sbin/nologin "$METATWO_FTP_USER"
+  useradd -M -d /var/www/metapress.ttp -s /usr/sbin/nologin "$METATWO_FTP_USER"
 fi
-usermod -d /var/www/metapress.htb -s /usr/sbin/nologin "$METATWO_FTP_USER"
+usermod -d /var/www/metapress.ttp -s /usr/sbin/nologin "$METATWO_FTP_USER"
 
 # Initialize operating-system credentials and flags exactly once. A normal
 # container restart must not reset player passwords or restore deleted flags.
@@ -60,17 +60,17 @@ if [ ! -f "$STATE/accounts-initialized" ]; then
   touch "$STATE/accounts-initialized"
 fi
 
-chown root:root /var/www/metapress.htb
-chmod 0755 /var/www/metapress.htb
-if [ ! -d /var/www/metapress.htb/mailer ]; then
-  install -d -o "$METATWO_FTP_USER" -g "$METATWO_FTP_USER" -m 0755 /var/www/metapress.htb/mailer
+chown root:root /var/www/metapress.ttp
+chmod 0755 /var/www/metapress.ttp
+if [ ! -d /var/www/metapress.ttp/mailer ]; then
+  install -d -o "$METATWO_FTP_USER" -g "$METATWO_FTP_USER" -m 0755 /var/www/metapress.ttp/mailer
 fi
-if [ ! -d /var/www/metapress.htb/mailer/PHPMailer ]; then
-  cp -a /opt/metatwo/PHPMailer /var/www/metapress.htb/mailer/PHPMailer
-  chown -R "$METATWO_FTP_USER:$METATWO_FTP_USER" /var/www/metapress.htb/mailer/PHPMailer
+if [ ! -d /var/www/metapress.ttp/mailer/PHPMailer ]; then
+  cp -a /opt/metatwo/PHPMailer /var/www/metapress.ttp/mailer/PHPMailer
+  chown -R "$METATWO_FTP_USER:$METATWO_FTP_USER" /var/www/metapress.ttp/mailer/PHPMailer
 fi
-if [ ! -f /var/www/metapress.htb/mailer/send_email.php ]; then
-  cat > /var/www/metapress.htb/mailer/send_email.php <<PHP
+if [ ! -f /var/www/metapress.ttp/mailer/send_email.php ]; then
+  cat > /var/www/metapress.ttp/mailer/send_email.php <<PHP
 <?php
 /*
  * This script will be used to send an email to all our users when ready for launch.
@@ -86,7 +86,7 @@ require 'PHPMailer/src/SMTP.php';
 \$mail = new PHPMailer(true);
 \$mail->SMTPDebug = 3;
 \$mail->isSMTP();
-\$mail->Host = "mail.metapress.htb";
+\$mail->Host = "mail.metapress.ttp";
 \$mail->SMTPAuth = true;
 \$mail->Username = "$METATWO_MAILER_USER";
 \$mail->Password = "$METATWO_MAILER_PASSWORD";
@@ -94,10 +94,10 @@ require 'PHPMailer/src/SMTP.php';
 \$mail->Port = 587;
 \$mail->From = "$METATWO_MAILER_USER";
 \$mail->FromName = "James Nelson";
-\$mail->addAddress("users@metapress.htb");
+\$mail->addAddress("users@metapress.ttp");
 \$mail->isHTML(true);
 \$mail->Subject = "Startup";
-\$mail->Body = "<i>We just started our new blog metapress.htb!</i>";
+\$mail->Body = "<i>We just started our new blog metapress.ttp!</i>";
 
 try {
     \$mail->send();
@@ -106,13 +106,13 @@ try {
     echo "Mailer Error: " . \$mail->ErrorInfo;
 }
 PHP
-  chown "$METATWO_FTP_USER:$METATWO_FTP_USER" /var/www/metapress.htb/mailer/send_email.php
-  chmod 0644 /var/www/metapress.htb/mailer/send_email.php
+  chown "$METATWO_FTP_USER:$METATWO_FTP_USER" /var/www/metapress.ttp/mailer/send_email.php
+  chmod 0644 /var/www/metapress.ttp/mailer/send_email.php
 fi
 
 # The recovered FTP hostname is part of the original wp-config.php. Resolve it
 # locally inside the single-container reconstruction.
-grep -q 'ftp.metapress.htb' /etc/hosts || echo '127.0.0.1 ftp.metapress.htb' >> /etc/hosts
+grep -q 'ftp.metapress.ttp' /etc/hosts || echo '127.0.0.1 ftp.metapress.ttp' >> /etc/hosts
 chown mysql:mysql /var/run/mysqld
 
 # Create the original-style Passpie vault once; preserve it on container restarts.

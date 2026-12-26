@@ -93,17 +93,17 @@ if ! grep -q "OSTINSTALLED" /var/www/osticket/include/ost-config.php 2>/dev/null
     chown www-data:www-data /var/www/osticket/include/ost-config.php
     chmod 0666 /var/www/osticket/include/ost-config.php
     COOKIE=/tmp/osticket-install.cookies
-    HOST='helpdesk.delivery.trytopwn.test'
+    HOST='helpdesk.delivery.ttp'
     curl -fsS -H "Host: $HOST" -c "$COOKIE" http://127.0.0.1/setup/install.php -o /tmp/osticket-prereq.html
     curl -fsS -H "Host: $HOST" -b "$COOKIE" -c "$COOKIE" -d 's=prereq' http://127.0.0.1/setup/install.php -o /tmp/osticket-config.html
     curl -fsS -H "Host: $HOST" -b "$COOKIE" -c "$COOKIE" -d 's=config' http://127.0.0.1/setup/install.php -o /tmp/osticket-install-form.html
     curl -fsS -H "Host: $HOST" -b "$COOKIE" -c "$COOKIE" -d 's=install' \
       --data-urlencode 'name=Delivery HelpDesk' \
-      --data-urlencode 'email=support@delivery.trytopwn.test' \
+      --data-urlencode 'email=support@delivery.ttp' \
       --data-urlencode 'lang_id=en_US' \
       --data-urlencode 'fname=Support' \
       --data-urlencode 'lname=Administrator' \
-      --data-urlencode 'admin_email=admin@delivery.trytopwn.test' \
+      --data-urlencode 'admin_email=admin@delivery.ttp' \
       --data-urlencode 'username=supportadmin' \
       --data-urlencode 'passwd=HelpdeskAdmin-2021' \
       --data-urlencode 'passwd2=HelpdeskAdmin-2021' \
@@ -126,12 +126,12 @@ fi
 
 if ! mysql --protocol=socket -uroot mattermost -Nse "SELECT 1 FROM Users WHERE Username='root' LIMIT 1" | grep -q 1; then
     runuser -u mattermost -- /opt/mattermost/bin/mattermost --config=/opt/mattermost/config/config.json \
-      user create --email root@delivery.trytopwn.test --username root --password 'PleaseSubscribe!21' --system_admin
+      user create --email root@delivery.ttp --username root --password 'PleaseSubscribe!21' --system_admin
 fi
 mysql --protocol=socket -uroot mattermost -e "UPDATE Users SET EmailVerified=1 WHERE Username='root';"
 if ! mysql --protocol=socket -uroot mattermost -Nse "SELECT 1 FROM Teams WHERE Name='delivery' LIMIT 1" | grep -q 1; then
     runuser -u mattermost -- /opt/mattermost/bin/mattermost --config=/opt/mattermost/config/config.json \
-      team create --name delivery --display_name 'Delivery' --email root@delivery.trytopwn.test
+      team create --name delivery --display_name 'Delivery' --email root@delivery.ttp
 fi
 # Mattermost 5.30 creates open teams with AllowOpenInvite=false by default.
 # Explicitly enable open membership so a verified new user can discover and join

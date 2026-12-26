@@ -4,7 +4,7 @@
 
 ## Setup
 
-Map the lab IP to `era.test` and `file.era.test` in your hosts file. A real Nginx instance routes the studio page and PHP file portal using these two virtual hosts. External services are HTTP and FTP; SSH is intentionally bound to the loopback interface for the internal PHP SSH2 feature.
+Map the lab IP to `era.ttp` and `file.era.ttp` in your hosts file. A real Nginx instance routes the studio page and PHP file portal using these two virtual hosts. External services are HTTP and FTP; SSH is intentionally bound to the loopback interface for the internal PHP SSH2 feature.
 
 ## 1. File access control and source archive
 

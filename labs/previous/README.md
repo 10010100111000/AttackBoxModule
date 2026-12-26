@@ -32,7 +32,7 @@ Flag 2 is intentionally a separate `flag2.txt`. It is adjacent to the compiled a
 - OpenSSH TCP/22 provides the real `jeremy` account.
 - No database, Chromium, second target, nested Docker or Worker changes.
 - Next.js is pinned to 15.2.2 and NextAuth to 4.24.11. Terraform is pinned to 1.8.5. The Terraform provider is a real Plugin SDK executable.
-- The app hostname is `previous.test`, not the original HTB hostname. The player must map the target IP to `previous.test` in the local hosts file.
+- The app hostname is `previous.ttp`, not the original HTB hostname. The player must map the target IP to `previous.ttp` in the local hosts file.
 
 ## Ordinary Web behavior
 
@@ -43,7 +43,7 @@ The public landing page, sign-in page, Docs overview, Getting Started guide, Exa
     docker build --pull -t ttp-previous:local -f labs/previous/Dockerfile labs/previous
     docker run --rm -d --name previous --memory 512m --cpus 2 --pids-limit 160 -p 127.0.0.1:8080:80 -p 127.0.0.1:2222:22 ttp-previous:local
 
-Add `127.0.0.1 previous.test` to the local hosts file when testing the published ports.
+Add `127.0.0.1 previous.ttp` to the local hosts file when testing the published ports.
 
 ## CI acceptance
 

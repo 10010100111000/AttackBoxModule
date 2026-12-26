@@ -38,7 +38,7 @@ class Client:
             if error.code in (301, 302, 303, 307, 308):
                 location = error.headers.get("Location", "")
                 parsed = urlsplit(location)
-                if parsed.hostname in ("health.test", "127.0.0.1", None):
+                if parsed.hostname in ("health.ttp", "127.0.0.1", None):
                     next_path = parsed.path or "/"
                     if parsed.query:
                         next_path += "?" + parsed.query

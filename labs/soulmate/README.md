@@ -18,7 +18,7 @@ The target OS family is Ubuntu 22.04, matching the source machine's reported dis
 | Erlang/OTP SSH daemon | loopback TCP/2222 | Erlang Shell running in the daemon's root process |
 | EPMD | TCP/4369, all container interfaces | Erlang node discovery; not Docker-published |
 
-Only TCP/22 and TCP/80 are exposed by the target. The FTP management host is \`ftp.soulmate.trytopwn.test\`; the main site is \`soulmate.trytopwn.test\`. Add both names to the player's hosts file, pointing at the assigned target IP.
+Only TCP/22 and TCP/80 are exposed by the target. The FTP management host is \`ftp.soulmate.ttp\`; the main site is \`soulmate.ttp\`. Add both names to the player's hosts file, pointing at the assigned target IP.
 
 The PHP dating application is a functional reconstruction of the public behavior described in the source write-up. It is not claimed to be the unavailable original source tree.
 

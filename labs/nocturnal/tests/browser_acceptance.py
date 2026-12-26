@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from playwright.sync_api import sync_playwright
 
-TARGET_URL = os.environ.get("TARGET_URL", "http://nocturnal.htb").rstrip("/")
+TARGET_URL = os.environ.get("TARGET_URL", "http://nocturnal.ttp").rstrip("/")
 parsed_target = urlsplit(TARGET_URL)
 TARGET_IP = socket.gethostbyname(parsed_target.hostname)
 BASE = f"{parsed_target.scheme}://{TARGET_IP}" if parsed_target.port in (None, 80) else f"{parsed_target.scheme}://{TARGET_IP}:{parsed_target.port}"

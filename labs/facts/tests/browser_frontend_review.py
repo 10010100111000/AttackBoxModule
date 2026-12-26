@@ -120,7 +120,7 @@ def main():
         checks.append("Both editorial thumbnails are served through the Nginx-to-MinIO route")
 
         username = "ttp" + str(os.getpid())
-        email = username + "@facts.trytopwn.test"
+        email = username + "@facts.ttp"
         password = "FactsDesktopPass123!"
 
         response = page.goto(BASE + "/admin/register", wait_until="networkidle")

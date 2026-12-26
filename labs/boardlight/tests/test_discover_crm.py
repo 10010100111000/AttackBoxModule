@@ -30,7 +30,7 @@ assert status == 200
 match = re.search(r"info@([a-z0-9.-]+)", contact, re.I)
 assert match, "public contact page did not disclose the company's base domain"
 base_domain = match.group(1).lower()
-assert base_domain == "boardlight.trytopwn.test", base_domain
+assert base_domain == "boardlight.ttp", base_domain
 print(f"PASS: public contact details disclose the base domain {base_domain}")
 
 discovered = None
@@ -41,7 +41,7 @@ for candidate in ("www", "mail", "dev", "crm", "portal"):
         discovered = host
         break
 
-assert discovered == "crm.boardlight.trytopwn.test", f"CRM vhost not discovered: {discovered!r}"
+assert discovered == "crm.boardlight.ttp", f"CRM vhost not discovered: {discovered!r}"
 assert "17.0.0" in body, "the discovered CRM does not expose the expected Dolibarr version"
 Path("/tmp/boardlight-crm-host").write_text(discovered + "\n", encoding="utf-8")
 print(f"PASS: Host enumeration discovered {discovered} and identified Dolibarr 17.0.0")

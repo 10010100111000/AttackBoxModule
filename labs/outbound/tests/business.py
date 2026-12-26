@@ -132,7 +132,7 @@ def main() -> int:
         # Exercise the real Roundcube compose form and Postfix SMTP submission.
         page.locator("#taskmenu a.compose").click()
         page.locator("#_to").wait_for(state="visible", timeout=20000)
-        page.locator("#_to").fill("jacob@outbound.test")
+        page.locator("#_to").fill("jacob@outbound.ttp")
         page.locator("#compose-subject").fill("Outbound SMTP smoke")
         page.locator("#composebody").fill("This message confirms that Roundcube can submit mail through SMTP.")
         page.locator("button.send").click()

@@ -85,7 +85,7 @@ def main() -> None:
             "flags": flags,
             "locations": {
                 "admin": "/opt/crushftp/flags/admin.txt",
-                "web": "sqlite:/var/www/soulmate.htb/data/soulmate.db#app_settings.web_flag",
+                "web": "sqlite:/var/www/soulmate.ttp/data/soulmate.db#app_settings.web_flag",
                 "credential": "/usr/local/lib/erlang_login/start.escript#TTP_CREDENTIAL_FLAG",
                 "user": "/home/ben/user.txt",
                 "root": "/root/root.txt",
@@ -102,7 +102,7 @@ def main() -> None:
 
     manifest["locations"] = {
         "admin": "/opt/crushftp/flags/admin.txt",
-        "web": "sqlite:/var/www/soulmate.htb/data/soulmate.db#app_settings.web_flag",
+        "web": "sqlite:/var/www/soulmate.ttp/data/soulmate.db#app_settings.web_flag",
         "credential": "/usr/local/lib/erlang_login/start.escript#TTP_CREDENTIAL_FLAG",
         "user": "/home/ben/user.txt",
         "root": "/root/root.txt",

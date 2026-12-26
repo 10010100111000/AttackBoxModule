@@ -8,7 +8,7 @@
       "password": "H3xHunt3r!"
     },
     {
-      "email": "mikey@hacknet.trytopwn.test",
+      "email": "mikey@hacknet.ttp",
       "username": "backdoor_bandit",
       "about": "Specializes in creating and exploiting backdoors in systems. Always leaves a way back in after an attack.",
       "linux_user": "mikey",
@@ -104,7 +104,7 @@
       "password": "P@ck3tP!rat3"
     },
     {
-      "email": "deepdive@hacknet.trytopwn.test",
+      "email": "deepdive@hacknet.ttp",
       "username": "deepdive",
       "about": "Specializes in deep web exploration and data extraction. Always looking for hidden gems in the darkest corners of the web.",
       "id": 22,

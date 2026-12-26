@@ -2,7 +2,7 @@ const fs = require('fs');
 const { chromium } = require('playwright-core');
 
 const SPA = 'http://internal.graph.ttp';
-const API = 'http://internal-api.graph.ttp';
+const API = 'http://api.graph.ttp';
 const ADMIN_EMAIL = process.env.OVERGRAPH_ADMIN_EMAIL || 'larry@graph.ttp';
 const ADMIN_PASSWORD = fs.readFileSync(
   process.env.OVERGRAPH_ADMIN_PASSWORD_FILE || '/var/lib/overgraph/admin-password',

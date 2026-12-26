@@ -19,7 +19,7 @@ if [[ ! "$target_ip" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; then
   exit 1
 fi
 IFS=. read -r oct1 oct2 oct3 oct4 <<< "$target_ip"
-sed -i "s/192\\.0\\.2\\.10/$target_ip/" /var/bind/trick.test.zone
+sed -i "s/192\\.0\\.2\\.10/$target_ip/" /var/bind/trick.ttp.zone
 cat > /var/bind/reverse.zone <<EOF
 \$TTL 60
 @ IN SOA trick.test. root.trick.test. (
@@ -40,7 +40,7 @@ chown named:named /var/bind/reverse.zone
 printf '%s\n' "$target_ip" > /run/trick-target-ip
 chmod 0644 /run/trick-target-ip
 named-checkconf /etc/bind/named.conf
-named-checkzone trick.test /var/bind/trick.test.zone
+named-checkzone trick.ttp /var/bind/trick.ttp.zone
 named-checkzone "$oct3.$oct2.$oct1.in-addr.arpa" /var/bind/reverse.zone
 
 # Per-boot database and SSH credentials are not baked into the image.

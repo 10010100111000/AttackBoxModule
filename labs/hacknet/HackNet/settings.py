@@ -3,8 +3,8 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = "django-insecure-hacknet-reconstruction-key-2026"
 DEBUG = False
-ALLOWED_HOSTS = ["hacknet.trytopwn.test", "localhost", "127.0.0.1"]
-CSRF_TRUSTED_ORIGINS = ["http://hacknet.trytopwn.test"]
+ALLOWED_HOSTS = ["hacknet.ttp", "localhost", "127.0.0.1"]
+CSRF_TRUSTED_ORIGINS = ["http://hacknet.ttp"]
 ROOT_URLCONF = "HackNet.urls"
 WSGI_APPLICATION = "HackNet.wsgi.application"
 

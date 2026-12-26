@@ -10,7 +10,7 @@ import zlib
 import requests
 
 BASE = os.environ.get("HACKNET_BASE", "http://127.0.0.1:18080").rstrip("/")
-HOST = "hacknet.trytopwn.test"
+HOST = "hacknet.ttp"
 
 
 def require(condition: bool, message: str) -> None:
@@ -100,10 +100,10 @@ def main() -> None:
 
     alice = session()
     bob = session()
-    register(alice, "smoke-alice@trytopwn.test", "smoke-alice", "0xdf")
-    register(bob, "smoke-bob@trytopwn.test", "smoke-bob", "0xdf2")
-    login(alice, "smoke-alice@trytopwn.test", "0xdf")
-    login(bob, "smoke-bob@trytopwn.test", "0xdf2")
+    register(alice, "smoke-alice@ttp", "smoke-alice", "0xdf")
+    register(bob, "smoke-bob@ttp", "smoke-bob", "0xdf2")
+    login(alice, "smoke-alice@ttp", "0xdf")
+    login(bob, "smoke-bob@ttp", "0xdf2")
 
     mikey_profile = alice.get(BASE + "/profile/18", timeout=15)
     require(mikey_profile.status_code == 200 and "moderation_note" not in mikey_profile.text, "The private moderation note leaked through the normal profile page")
@@ -137,7 +137,7 @@ def main() -> None:
         BASE + "/profile/edit",
         data={
             "csrfmiddlewaretoken": token(bob, "/profile/edit"),
-            "email": "smoke-bob@trytopwn.test",
+            "email": "smoke-bob@ttp",
             "username": "smoke-bob",
             "about": "A public community profile.",
             "is_public": "on",
@@ -291,7 +291,7 @@ def main() -> None:
         BASE + "/profile/edit",
         data={
             "csrfmiddlewaretoken": token(alice, "/profile/edit"),
-            "email": "smoke-alice@trytopwn.test",
+            "email": "smoke-alice@ttp",
             "username": "smoke-alice-updated",
             "about": "Profile updates persist.",
             "is_public": "on",

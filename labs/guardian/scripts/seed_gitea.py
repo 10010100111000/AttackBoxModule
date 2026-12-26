@@ -16,8 +16,8 @@ PASSWORD = "DHsNnk3V503"
 SOURCE_PORTAL = Path("/var/www/portal")
 SOURCE_LANDING = Path("/var/www/guardian")
 DOMAIN = os.environ.get("GUARDIAN_DOMAIN", "").strip().lower()
-if DOMAIN != "trytopwn.test":
-    raise RuntimeError("GUARDIAN_DOMAIN must be trytopwn.test")
+if DOMAIN != "ttp":
+    raise RuntimeError("GUARDIAN_DOMAIN must be ttp")
 PORTAL_REPO = "portal.guardian." + DOMAIN
 LANDING_REPO = "guardian." + DOMAIN
 

@@ -25,7 +25,7 @@ MetaTwo 的利用链由多份独立公开 Writeup 交叉确认：BookingPress 1.
 | ProFTPD | ProFTPD Debian banner；公开扫描指向 1.3.7a | Bullseye 软件包，仍需核对实际版本 |
 | Passpie | 原版 PGP vault 格式与流程已确认，精确包版本未确认 | 当前暂用 1.6.1，属于兼容性选择，不宣称与原版包版本一致 |
 
-原版 WordPress 根目录为 `/var/www/metapress.htb/blog`，数据库名为 `blog`；FTP 用户根目录包含 `blog/` 与 `mailer/`，WordPress 配置使用 `ftp.metapress.htb`、`FTP_BASE=blog/`。当前重建已按这些公开证据调整目录、数据库与 FTP 布局。 原版 `wp-config.php` 的 `DB_HOST` 为 `localhost`；由于本重建将 PHP-FPM 与 Debian MariaDB 放在同一容器但使用不同发行镜像默认 socket 配置，Seed 将其适配为 `127.0.0.1` loopback TCP。这是容器集成差异，不改变 SQLi 或后续攻击链。原版 mailer 文件名在公开 Writeup 中存在文字差异：两份 FTP 目录清单直接显示 `send_email.php`，另有 Writeup 在正文中写作 `send_mail.php`。重建优先采用目录清单所显示的 `send_email.php`；这项来源冲突已保留，不把有歧义的文字记为确定事实。
+原版 WordPress 根目录为 `/var/www/metapress.ttp/blog`，数据库名为 `blog`；FTP 用户根目录包含 `blog/` 与 `mailer/`，WordPress 配置使用 `ftp.metapress.ttp`、`FTP_BASE=blog/`。当前重建已按这些公开证据调整目录、数据库与 FTP 布局。 原版 `wp-config.php` 的 `DB_HOST` 为 `localhost`；由于本重建将 PHP-FPM 与 Debian MariaDB 放在同一容器但使用不同发行镜像默认 socket 配置，Seed 将其适配为 `127.0.0.1` loopback TCP。这是容器集成差异，不改变 SQLi 或后续攻击链。原版 mailer 文件名在公开 Writeup 中存在文字差异：两份 FTP 目录清单直接显示 `send_email.php`，另有 Writeup 在正文中写作 `send_mail.php`。重建优先采用目录清单所显示的 `send_email.php`；这项来源冲突已保留，不把有歧义的文字记为确定事实。
 
 首页额外文章与 About 页面属于本平台的合理业务重建，不声称是原站逐字复刻。Events 业务使用真实 BookingPress 1.0.10，预置服务为 Startup meeting（30 分钟、免费）；工作日可预约时间为 09:00–17:00 UTC。公开预约接口已完成真实提交、时段占用和数据库记录验证；最新 CI 还会重启整个容器并确认同一预约记录仍存在。
 
@@ -46,10 +46,10 @@ MetaTwo 的利用链由多份独立公开 Writeup 交叉确认：BookingPress 1.
 
 ## 运行结构
 
-- WordPress 根目录：`/var/www/metapress.htb/blog`。
+- WordPress 根目录：`/var/www/metapress.ttp/blog`。
 - MariaDB 数据库：`blog`。
-- FTP 根目录：`/var/www/metapress.htb`；`blog/` 指向真实 WordPress 文件树，`mailer/` 提供 `send_email.php`。
-- FTP 主机名：`ftp.metapress.htb`，容器内解析到 loopback。
+- FTP 根目录：`/var/www/metapress.ttp`；`blog/` 指向真实 WordPress 文件树，`mailer/` 提供 `send_email.php`。
+- FTP 主机名：`ftp.metapress.ttp`，容器内解析到 loopback。
 - Nginx、PHP-FPM、MariaDB、ProFTPD、OpenSSH 在一个隔离 Docker 容器内运行；不使用 privileged、宿主机挂载或容器逃逸。
 - `scripts/seed.sh` 负责幂等初始化 WordPress、BookingPress、业务数据和受限 manager 用户。
 - 首次 Seed 完成后写入实例级状态标记；容器重启只执行运行契约检查，不重置账户密码、Flag、文章或预约业务数据。CI 通过真实 BookingPress 公共接口创建预约，随后重启整个容器，并按 `bookingpress_entry_id` 验证同一预约记录仍存在。

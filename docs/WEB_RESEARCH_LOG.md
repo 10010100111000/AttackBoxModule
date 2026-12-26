@@ -862,7 +862,7 @@ Round 18–22 的 VulnHub 候选和组合设计保留为历史资料，不删除
 ### 实施边界与验收
 
 - 保留用户名写入 Django 模板源码、QuerySet 数据读取、真实 MySQL 数据、真实 FileBasedCache/Pickle、真实 GPG 私钥与加密 SQL 备份的机制。
-- 使用 TryToPwn 自有测试域名 `hacknet.trytopwn.test`，玩家需按题面说明配置 hosts；不在题面使用 HTB 的 `.htb` 域名。
+- 使用 TryToPwn 自有测试域名 `hacknet.ttp`，玩家需按题面说明配置 hosts；不在题面使用 HTB 的 `.htb` 域名。
 - 两个复用同一镜像的 Challenge：Web Security 题取得 mikey User Flag；Linux Privilege Escalation 题复用 User Flag 并取得 Root Flag。最终映射在业务实现和阶段 E2E 完成后定稿。
 - 独立非特权攻击端必须真实完成 HTTP SSTI、SSH mikey、缓存 Pickle 反序列化到 sandy、GPG 私钥离线口令恢复、SQL 备份差异分析和 root SSH/Flag 读取；不得使用 docker exec、目标文件挂载或直接读数据库/Flag。
 - 不涉及 Worker 部署、容器逃逸、第二目标容器或额外服务伪装。

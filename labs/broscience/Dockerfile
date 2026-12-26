@@ -60,5 +60,5 @@ RUN set -eux; \
     apache2ctl configtest
 
 EXPOSE 22 80 443
-HEALTHCHECK --interval=15s --timeout=6s --start-period=90s --retries=10 CMD bash -ec 'curl -kfsS --resolve broscience.trytopwn.test:443:127.0.0.1 https://broscience.trytopwn.test/health.php | grep -qx ok && pg_isready -h 127.0.0.1 -p 5432 && pgrep -x sshd >/dev/null && pgrep -x cron >/dev/null'
+HEALTHCHECK --interval=15s --timeout=6s --start-period=90s --retries=10 CMD bash -ec 'curl -kfsS --resolve broscience.ttp:443:127.0.0.1 https://broscience.ttp/health.php | grep -qx ok && pg_isready -h 127.0.0.1 -p 5432 && pgrep -x sshd >/dev/null && pgrep -x cron >/dev/null'
 ENTRYPOINT ["/usr/local/bin/broscience-entrypoint"]

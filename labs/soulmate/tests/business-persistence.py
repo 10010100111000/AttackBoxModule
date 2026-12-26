@@ -9,7 +9,7 @@ import re
 import requests
 
 BASE = os.environ.get("BASE_URL", "http://127.0.0.1:18080").rstrip("/")
-SITE_HOST = "soulmate.trytopwn.test"
+SITE_HOST = "soulmate.ttp"
 USERNAME = os.environ["CI_TEST_USERNAME"]
 PASSWORD = os.environ["CI_TEST_PASSWORD"]
 EXPECTED_IMAGE = base64.b64decode(

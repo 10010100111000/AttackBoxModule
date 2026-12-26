@@ -96,7 +96,7 @@ def main() -> None:
             "format": "TTP{16-lowercase-hex}",
             "flags": flags,
             "locations": {
-                "web": "/var/www/conversor.htb/web.txt",
+                "web": "/var/www/conversor.ttp/web.txt",
                 "user": "/home/labuser/user.txt",
                 "root": "/root/root.txt",
             },

@@ -3,7 +3,7 @@ from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 import os
 
-BASE=os.environ.get("PREVIOUS_BASE_URL","http://previous.test").rstrip("/")
+BASE=os.environ.get("PREVIOUS_BASE_URL","http://previous.ttp").rstrip("/")
 OUT=Path("artifacts"); OUT.mkdir(exist_ok=True)
 CHECKS=[]; ERRORS=[]
 def ok(value,label):

@@ -8,13 +8,13 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
-BASE = os.environ.get("HACKNET_BASE", "http://hacknet.trytopwn.test").rstrip("/")
+BASE = os.environ.get("HACKNET_BASE", "http://hacknet.ttp").rstrip("/")
 ARTIFACTS = Path("artifacts")
 ARTIFACTS.mkdir(exist_ok=True)
 
-ALICE_EMAIL = "browser-review-alice@trytopwn.test"
+ALICE_EMAIL = "browser-review-alice@ttp"
 ALICE_USERNAME = "browser-review-alice"
-BOB_EMAIL = "browser-review-bob@trytopwn.test"
+BOB_EMAIL = "browser-review-bob@ttp"
 BOB_USERNAME = "browser-review-bob"
 PASSWORD = "BrowserReview!2026"
 POST_TEXT = "Browser review: a real community note from Alice."

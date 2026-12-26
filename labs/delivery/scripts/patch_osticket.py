@@ -29,7 +29,7 @@ patch(
         ['type' => 'P']
     );
     echo '<p class="ticket-reply-address">Reply address: <strong>' .
-        Format::htmlchars($ticket->getNumber().'@delivery.trytopwn.test') .
+        Format::htmlchars($ticket->getNumber().'@delivery.ttp') .
         '</strong></p>';""",
     "ticket-reply-address",
     "ticket reply alias confirmation",

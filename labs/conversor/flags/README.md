@@ -1,7 +1,7 @@
 # Conversor Flag seeds
 
 Release manifests are immutable per version. Release `0.2.0` activates three stages:
-- `web`: `/var/www/conversor.htb/web.txt`
+- `web`: `/var/www/conversor.ttp/web.txt`
 - `user`: `/home/labuser/user.txt`
 - `root`: `/root/root.txt`
 

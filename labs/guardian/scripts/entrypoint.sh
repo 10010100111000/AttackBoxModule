@@ -4,7 +4,7 @@ umask 027
 
 : "${GUARDIAN_DOMAIN:?Set GUARDIAN_DOMAIN to a valid internal DNS suffix}"
 GUARDIAN_DOMAIN="${GUARDIAN_DOMAIN,,}"
-if [[ "$GUARDIAN_DOMAIN" != "trytopwn.test" ]]; then
+if [[ "$GUARDIAN_DOMAIN" != "ttp" ]]; then
   echo "Guardian: GUARDIAN_DOMAIN must be a valid internal DNS suffix" >&2
   exit 64
 fi

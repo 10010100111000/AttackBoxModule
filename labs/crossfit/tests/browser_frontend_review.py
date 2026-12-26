@@ -129,8 +129,8 @@ def main():
         expect(page.locator(".comment-list")).to_contain_text("The warm-up notes were clear and useful.")
         capture(page, "journal-comment-submitted")
 
-        ftp_response = page.request.get(BASE + "/accounts/", headers={"Host": "ftp.trytopwn.test"})
-        development_response = page.request.get(BASE + "/", headers={"Host": "development-test.trytopwn.test"})
+        ftp_response = page.request.get(BASE + "/accounts/", headers={"Host": "ftp.ttp"})
+        development_response = page.request.get(BASE + "/", headers={"Host": "dev.ironpulse.ttp"})
         passed(ftp_response.status == 403, "Internal FTP account portal denies external desktop access")
         passed(development_response.status == 403, "Development test vhost denies external desktop access")
 

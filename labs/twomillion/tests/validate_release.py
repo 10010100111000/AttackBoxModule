@@ -31,7 +31,7 @@ for page in [*(LAB / "site/views").glob("*.html"), *(LAB / "site/css").glob("*.c
     for asset in set(references):
         assert (LAB / "site" / asset.lstrip("/")).is_file(), f"{page.name}: missing {asset}"
 
-assert "2million.trytopwn.test" in CHALLENGE
+assert "2million.ttp" in CHALLENGE
 assert "Business Logic" in CHALLENGE and "Command Injection" in CHALLENGE
 
 api_source = (LAB / "site/controllers/APIController.php").read_text(encoding="utf-8")

@@ -32,7 +32,7 @@ COPY flags/file-disclosure.txt /etc/nginx/audit/payroll-audit.txt
 COPY user_flag.txt /home/michael/user.txt
 COPY root_flag.txt /root/root.txt
 COPY config/named.conf /etc/bind/named.conf
-COPY config/trick.test.zone /var/bind/trick.test.zone
+COPY config/trick.ttp.zone /var/bind/trick.ttp.zone
 COPY config/nginx.conf /etc/nginx/nginx.conf
 COPY config/trick.conf /etc/nginx/http.d/trick.conf
 COPY config/mysql.cnf /etc/my.cnf.d/trick.cnf
@@ -66,13 +66,13 @@ RUN set -eu; \
     chmod 0770 /etc/fail2ban/action.d; \
     chown root:root /etc/fail2ban/action.d/iptables-multiport.conf; \
     chmod 0644 /etc/fail2ban/action.d/iptables-multiport.conf; \
-    chown named:named /var/bind /var/bind/trick.test.zone /run/named; \
+    chown named:named /var/bind /var/bind/trick.ttp.zone /run/named; \
     chown mysql:mysql /run/mysqld /var/lib/mysql; \
     visudo -cf /etc/sudoers; \
     php-fpm84 -t; \
     nginx -t; \
     named-checkconf /etc/bind/named.conf; \
-    named-checkzone trick.test /var/bind/trick.test.zone
+    named-checkzone trick.ttp /var/bind/trick.ttp.zone
 
 EXPOSE 22/tcp 53/tcp 53/udp 80/tcp
 HEALTHCHECK --interval=15s --timeout=8s --start-period=90s --retries=4 \

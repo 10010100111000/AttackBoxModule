@@ -15,13 +15,13 @@ login_account() {
   cookie_jar="$(mktemp)"
   login_page="$(mktemp)"
   headers="$(mktemp)"
-  curl -fsS -c "$cookie_jar" -H 'Host: mail.outbound.test' http://127.0.0.1/ -o "$login_page"
+  curl -fsS -c "$cookie_jar" -H 'Host: mail.outbound.ttp' http://127.0.0.1/ -o "$login_page"
   token="$(grep -oP '"request_token":"\K[^"]+' "$login_page" | head -n1)"
   test -n "$token"
 
   status="$(
     curl -sS -b "$cookie_jar" -c "$cookie_jar" -D "$headers" -o /dev/null \
-      -H 'Host: mail.outbound.test' \
+      -H 'Host: mail.outbound.ttp' \
       --data-urlencode "_token=$token" \
       --data-urlencode '_task=login' \
       --data-urlencode '_action=login' \

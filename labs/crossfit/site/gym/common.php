@@ -47,6 +47,6 @@ function site_footer(): void
 {
     echo '</main><footer class="site-footer"><div><strong>IRONPULSE</strong><p>Train with intent. Measure what matters.</p></div>';
     echo '<div><span>Opening hours</span><p>Mon–Fri 06:00–22:00<br>Sat–Sun 08:00–18:00</p></div>';
-    echo '<div><span>Contact</span><p>hello@ironpulse.trytopwn.test<br>18 Foundry Lane</p></div>';
+    echo '<div><span>Contact</span><p>hello@ironpulse.ttp<br>18 Foundry Lane</p></div>';
     echo '<div class="footer-bottom">IronPulse Performance Club · Training is a practice.</div></footer></body></html>';
 }

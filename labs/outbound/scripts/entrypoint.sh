@@ -76,9 +76,9 @@ fi
 
 if [ ! -f /var/lib/mysql/.outbound-mail-seeded ]; then
   mail_flag="$(cat /opt/outbound/flags/mail.txt)"
-  sed "1a Date: $(date -R)" /opt/outbound/mail/log-access-approval.eml | /usr/sbin/sendmail -i -f mel@outbound.test -t
-  sed -e "s|__JACOB_SSH_PASSWORD__|$OUTBOUND_JACOB_SSH_PASSWORD|g" -e "1a Date: $(date -R)" /opt/outbound/mail/ssh-credential-rotation.eml | /usr/sbin/sendmail -i -f mel@outbound.test -t
-  sed -e "s|__MAIL_FLAG__|$mail_flag|g" -e "1a Date: $(date -R)" /opt/outbound/mail/mailbox-migration-receipt.eml | /usr/sbin/sendmail -i -f mailroom@outbound.test -t
+  sed "1a Date: $(date -R)" /opt/outbound/mail/log-access-approval.eml | /usr/sbin/sendmail -i -f mel@outbound.ttp -t
+  sed -e "s|__JACOB_SSH_PASSWORD__|$OUTBOUND_JACOB_SSH_PASSWORD|g" -e "1a Date: $(date -R)" /opt/outbound/mail/ssh-credential-rotation.eml | /usr/sbin/sendmail -i -f mel@outbound.ttp -t
+  sed -e "s|__MAIL_FLAG__|$mail_flag|g" -e "1a Date: $(date -R)" /opt/outbound/mail/mailbox-migration-receipt.eml | /usr/sbin/sendmail -i -f mailroom@outbound.ttp -t
   unset mail_flag
   for _ in $(seq 1 30); do
     count="$(find /home/jacob/Maildir/new -maxdepth 1 -type f | wc -l)"
@@ -123,7 +123,7 @@ sshd_pid=$!
 
 ready=0
 for _ in $(seq 1 60); do
-  if curl --max-time 5 -fsS -H 'Host: mail.outbound.test' http://127.0.0.1/ -o /tmp/outbound-http-body 2>/tmp/outbound-http-error     && grep -q 'rcversion' /tmp/outbound-http-body; then
+  if curl --max-time 5 -fsS -H 'Host: mail.outbound.ttp' http://127.0.0.1/ -o /tmp/outbound-http-body 2>/tmp/outbound-http-error     && grep -q 'rcversion' /tmp/outbound-http-body; then
     ready=1
     break
   fi
@@ -146,7 +146,7 @@ web_flag="$(cat /opt/outbound/flags/web.txt)"
 mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot roundcube <<SQL
 INSERT INTO identities
   (user_id, changed, del, standard, name, organization, email, signature, html_signature)
-SELECT u.user_id, NOW(), 0, 1, 'Jacob', 'Outbound Support', 'jacob@outbound.test',
+SELECT u.user_id, NOW(), 0, 1, 'Jacob', 'Outbound Support', 'jacob@outbound.ttp',
        'Outbound support signature.', 0
 FROM users u
 WHERE u.username = 'jacob'

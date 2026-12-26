@@ -31,7 +31,7 @@ CrossFit 是一台基于 Debian 12 的 Linux Docker 靶机。场景围绕 IronPu
 
 ~~~bash
 $ curl -i \
-  -H 'Host: gym.trytopwn.test' \
+  -H 'Host: gym.ttp' \
   -H 'User-Agent: <script>/* browser-side test */</script>' \
   --data-urlencode 'name=Member' \
   --data-urlencode 'email=member@example.test' \
@@ -46,7 +46,7 @@ $ curl -i \
 reviewbot 会持续读取本地队列，将报告编号取出后访问：
 
 ~~~text
-http://gym.trytopwn.test/security_threat/report.php?rid=<REPORT_ID>
+http://gym.ttp/security_threat/report.php?rid=<REPORT_ID>
 ~~~
 
 report.php 只允许本地请求访问，因此外部客户端直接访问会被拒绝。这个限制并不能保护页面免受存储型 XSS：真正访问页面的是靶机内部的 Chromium 浏览器。
@@ -57,11 +57,11 @@ report.php 只允许本地请求访问，因此外部客户端直接访问会被
 
 ### 利用浏览器会话访问内部账户门户
 
-浏览器执行脚本时所在的源是 gym.trytopwn.test。门户位于 ftp.trytopwn.test，两者是不同 Origin，但属于同一站点下的子域。
+浏览器执行脚本时所在的源是 gym.ttp。门户位于 ftp.ttp，两者是不同 Origin，但属于同一站点下的子域。
 
-检查门户的 bootstrap.php，可以看到它只允许来自 http://gym.trytopwn.test 的 Origin，并返回：
+检查门户的 bootstrap.php，可以看到它只允许来自 http://gym.ttp 的 Origin，并返回：
 
-- Access-Control-Allow-Origin: http://gym.trytopwn.test
+- Access-Control-Allow-Origin: http://gym.ttp
 - Access-Control-Allow-Credentials: true
 
 门户还使用会话 Cookie 和 CSRF Token。SameSite=Lax 并不等于阻止所有跨 Origin 请求：这里两个子域仍属于同站点，而 CORS 又允许 gym Origin 携带凭据并读取响应。因此，存储型 XSS 可以在浏览器中完成以下操作：
@@ -100,7 +100,7 @@ $ curl --ssl-reqd --insecure \
 再次提交一条会创建安全报告的留言，并在 User-Agent 中放入浏览器端请求，使 reviewbot 访问：
 
 ~~~text
-http://development-test.trytopwn.test/review.php?cmd=<URL_ENCODED_COMMAND>
+http://dev.ironpulse.ttp/review.php?cmd=<URL_ENCODED_COMMAND>
 ~~~
 
 该请求由靶机内部 Chromium 发起。Apache 将上传文件作为 PHP 解析，system() 在 www-data 权限下执行命令。先用 id 等无破坏性命令确认执行身份，再读取该身份能够访问的 Web Flag 文件，并通过受控回传通道接收结果。

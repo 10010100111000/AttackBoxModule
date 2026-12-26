@@ -6,7 +6,7 @@ import uuid
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
-API = os.environ.get("OVERGRAPH_API_URL", "http://internal-api.graph.ttp").rstrip("/")
+API = os.environ.get("OVERGRAPH_API_URL", "http://api.graph.ttp").rstrip("/")
 SPA = os.environ.get("OVERGRAPH_SPA_URL", "http://internal.graph.ttp").rstrip("/")
 PUBLIC = os.environ.get("OVERGRAPH_PUBLIC_URL", "http://graph.ttp").rstrip("/")
 ADMIN_TOKEN = os.environ["OVERGRAPH_TEST_ADMIN_TOKEN"]

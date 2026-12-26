@@ -30,7 +30,7 @@ INSERT INTO users(username,email,password) VALUES
 ('peter','peterCC456@gmail.com','e41ccefa439fc454f7eadbf1f139ed8a'),
 ('angel','angel234g@gmail.com','24a8ec003ac2e1b3c5953a6f95f8f565'),
 ('jobert','jobert2020@gmail.com','88e4dceccd48820cf77b5cf6c08698ad'),
-('0xdf','0xdf@cat.htb','465e929fc1e0853025faad58fc8cb47d');
+('0xdf','0xdf@cat.ttp','465e929fc1e0853025faad58fc8cb47d');
 
 INSERT INTO accepted_cats(name) VALUES('Misti');
 INSERT INTO accepted_cats(name) VALUES('Nixie');

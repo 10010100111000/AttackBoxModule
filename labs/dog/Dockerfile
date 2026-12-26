@@ -16,10 +16,10 @@ RUN set -eu; \
     password="$(cat /tmp/dog-shared-password)"; \
     git -C /src switch -c master; \
     git -C /src config user.name 'Dog Blog Maintenance'; \
-    git -C /src config user.email 'maintenance@dog.test'; \
+    git -C /src config user.email 'maintenance@dog.ttp'; \
     printf '\n$database = "mysql://dog_blog:%s@localhost/dog_blog";\n' "$password" >> /src/settings.php; \
     mkdir -p /src/files/config_dog_blog/active; \
-    printf '{"email":"tiffany@dog.test","notification_email":"support@dog.test"}\n' > /src/files/config_dog_blog/active/update.settings.json; \
+    printf '{"email":"tiffany@dog.ttp","notification_email":"support@dog.ttp"}\n' > /src/files/config_dog_blog/active/update.settings.json; \
     git -C /src add -f settings.php files/config_dog_blog/active/update.settings.json; \
     git -C /src commit -m 'todo: customize site aliases' >/dev/null; \
     cp /tmp/dog-pristine-settings.php /src/settings.php; \

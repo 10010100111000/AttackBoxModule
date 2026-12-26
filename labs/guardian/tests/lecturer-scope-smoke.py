@@ -8,7 +8,7 @@ from pathlib import Path
 import requests
 from openpyxl import Workbook
 
-DOMAIN = "trytopwn.test"
+DOMAIN = "ttp"
 PORTAL = "http://portal.guardian." + DOMAIN
 
 

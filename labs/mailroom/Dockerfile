@@ -81,7 +81,7 @@ RUN a2enmod headers proxy proxy_http rewrite \
 
 EXPOSE 22 80
 HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=6 \
-    CMD curl -fsS -H 'Host: mailroom.trytopwn.test' http://127.0.0.1/health.php >/dev/null && curl -fsS -H 'Host: git.mailroom.trytopwn.test' http://127.0.0.1:3000/ >/dev/null || exit 1
+    CMD curl -fsS -H 'Host: mailroom.ttp' http://127.0.0.1/health.php >/dev/null && curl -fsS -H 'Host: git.mailroom.ttp' http://127.0.0.1:3000/ >/dev/null || exit 1
 
 ENTRYPOINT ["/opt/mailroom/scripts/entrypoint.sh"]
 

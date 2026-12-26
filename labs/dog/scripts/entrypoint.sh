@@ -31,7 +31,7 @@ SQL
     chown www-data:www-data settings.php
     chmod 0600 settings.php
     chown -R www-data:www-data files modules themes layouts
-    runuser -u www-data -- php core/scripts/install.sh --db-url="mysql://dog_blog:$dbpass@localhost/dog_blog" --account-name=tiffany --account-pass="$dbpass" --account-mail=tiffany@dog.test --site-mail=support@dog.test --site-name="Dog Blog"
+    runuser -u www-data -- php core/scripts/install.sh --db-url="mysql://dog_blog:$dbpass@localhost/dog_blog" --account-name=tiffany --account-pass="$dbpass" --account-mail=tiffany@dog.ttp --site-mail=support@dog.ttp --site-name="Dog Blog"
     runuser -u www-data -- php /opt/dog/seed.php
     chown root:www-data settings.php
     chmod 0640 settings.php

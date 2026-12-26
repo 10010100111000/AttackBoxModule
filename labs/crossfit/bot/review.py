@@ -13,7 +13,7 @@ from selenium.webdriver.chrome.service import Service
 QUEUE = Path("/run/crossfit/queue")
 READY = Path("/run/crossfit/reviewbot.ready")
 LOG = Path("/var/log/crossfit/review.log")
-BASE = "http://gym.trytopwn.test"
+BASE = "http://gym.ttp"
 
 
 def log(message: str) -> None:

@@ -1,11 +1,11 @@
 #!/bin/bash
 # Variatype Font Processing Pipeline
-# Author: Steve Rodriguez <steve@variatype.test>
+# Author: Steve Rodriguez <steve@variatype.ttp>
 # Only client-prefixed submissions and the validation-job archive are processed; generated deliveries stay in the portal.
 # Only outer filenames with letters, digits, dots, hyphens, and underscores are accepted.
 set -euo pipefail
 
-UPLOAD_DIR="/var/www/portal.variatype.test/public/files"
+UPLOAD_DIR="/var/www/portal.variatype.ttp/public/files"
 PROCESSED_DIR="/home/steve/processed_fonts"
 QUARANTINE_DIR="/home/steve/quarantine"
 LOG_FILE="/home/steve/logs/font_pipeline.log"

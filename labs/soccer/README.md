@@ -6,7 +6,7 @@
 
 1. Open the public City League sports homepage directly at `http://<TARGET_IP>:8080/`, then enumerate the `/tiny/` manager.
 2. Reach upstream **Tiny File Manager 2.4.3**, pinned to commit `1dbe7c5339ad955fcb08d01d256f591a3c83d713`. Its genuine vendor-default account and native `move_uploaded_file` handling create a PHP foothold in the writable uploads directory.
-3. Read the actual Nginx virtual-host configuration as the PHP service account, revealing `soc-player.soccer.trytopwn.test`. The PHP foothold cannot read the MariaDB initialization seed or Node service source.
+3. Read the actual Nginx virtual-host configuration as the PHP service account, revealing `soc.soccer.ttp`. The PHP foothold cannot read the MariaDB initialization seed or Node service source.
 4. Discover the ticket office and its JSON WebSocket protocol on TCP 9091.
 5. The Node `ws` service interpolates the supplied ticket ID into a genuine MariaDB query. Ticket-exists responses form a Boolean oracle.
 6. Blind-extract the versioned Flag from the reconstruction's real `accounts.goal` field for `player`. This field is an explicit Web-only adaptation; the original machine's SQLi path exposes the player's password for SSH. No simulated SQL interpreter or hardcoded answer endpoint is used.
@@ -58,7 +58,7 @@ docker run -d --name soccer-lab --security-opt no-new-privileges \
 docker inspect -f '{{.State.Health.Status}}' soccer-lab
 ```
 
-The public site is the default Nginx VirtualHost and does not require a hostname mapping. After the PHP foothold reveals `soc-player.soccer.trytopwn.test`, send that value in the HTTP `Host` header (or map it to the target IP if using a browser) to reach the supporter site. Keep port 9091 on the private lab network; the browser connects directly to its WebSocket.
+The public site is the default Nginx VirtualHost and does not require a hostname mapping. After the PHP foothold reveals `soc.soccer.ttp`, send that value in the HTTP `Host` header (or map it to the target IP if using a browser) to reach the supporter site. Keep port 9091 on the private lab network; the browser connects directly to its WebSocket.
 
 ## Acceptance and delivery
 

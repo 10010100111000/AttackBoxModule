@@ -19,9 +19,9 @@ if ($statement->rowCount() !== 1) {
 }
 '
 
-printf 'ENVIRONMENT.HTB -> %s\n' "$hish_password" \
+printf 'environment.ttp -> %s\n' "$hish_password" \
     | gpg --batch --homedir /home/hish/.gnupg --trust-model always \
-        --encrypt --recipient 'hish@environment.test' \
+        --encrypt --recipient 'hish@environment.ttp' \
         --output /home/hish/backup/keyvault.gpg
 
 chown hish:hish /home/hish/backup/keyvault.gpg

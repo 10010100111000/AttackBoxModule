@@ -2,7 +2,7 @@
   "use strict";
 
   // The API hostname is intentionally discoverable in this public bundle.
-  var reviewsEndpoint = "http://api-prod.horizontall.test/reviews";
+  var reviewsEndpoint = "http://api-prod.horizontall.ttp/reviews";
 
   new Vue({
     el: "#app",

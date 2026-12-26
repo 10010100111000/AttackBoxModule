@@ -13,7 +13,7 @@ from pathlib import Path
 
 import requests
 
-DOMAIN = "trytopwn.test"
+DOMAIN = "ttp"
 GITEA = "http://gitea.guardian." + DOMAIN
 PORTAL = "http://portal.guardian." + DOMAIN
 HOST = "guardian." + DOMAIN

@@ -24,7 +24,7 @@ openssl req -x509 -newkey rsa:2048 -nodes \
         'client' \
         'dev tun' \
         'proto udp' \
-        'remote edge-eu-free-1.2million.trytopwn.test 1337' \
+        'remote cdn.2million.ttp 1337' \
         'resolv-retry infinite' \
         'nobind' \
         'persist-key' \

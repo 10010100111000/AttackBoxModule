@@ -16,9 +16,9 @@ FLAGS = MANIFEST["flags"]
 import requests
 from openpyxl import Workbook
 
-DOMAIN = os.environ.get("GUARDIAN_DOMAIN", "trytopwn.test").strip().lower()
-if DOMAIN != "trytopwn.test":
-    raise RuntimeError("Smoke tests require GUARDIAN_DOMAIN=trytopwn.test")
+DOMAIN = os.environ.get("GUARDIAN_DOMAIN", "ttp").strip().lower()
+if DOMAIN != "ttp":
+    raise RuntimeError("Smoke tests require GUARDIAN_DOMAIN=ttp")
 PORTAL = "http://portal.guardian." + DOMAIN
 LANDING = "http://guardian." + DOMAIN
 GITEA = "http://gitea.guardian." + DOMAIN

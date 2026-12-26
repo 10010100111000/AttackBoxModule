@@ -56,7 +56,7 @@ install -d -o sandy -g sandy -m 0700 /home/sandy/.gnupg
 chown -R sandy:sandy /home/sandy/.gnupg
 
 if ! su -s /bin/bash sandy -c 'gpg --batch --with-colons --list-secret-keys 2>/dev/null | grep -q "^sec:"'; then
-    su -s /bin/bash sandy -c "gpg --batch --pinentry-mode loopback --passphrase '${GPG_KEY_PASSPHRASE}' --quick-generate-key 'Sandy (My key for backups) <sandy@hacknet.trytopwn.test>' rsa1024 sign 0"
+    su -s /bin/bash sandy -c "gpg --batch --pinentry-mode loopback --passphrase '${GPG_KEY_PASSPHRASE}' --quick-generate-key 'Sandy (My key for backups) <sandy@hacknet.ttp>' rsa1024 sign 0"
     FPR="$(su -s /bin/bash sandy -c 'gpg --batch --with-colons --list-secret-keys 2>/dev/null' | awk -F: '$1 == "fpr" { print $10; exit }')"
     test -n "$FPR"
     su -s /bin/bash sandy -c "gpg --batch --pinentry-mode loopback --passphrase '${GPG_KEY_PASSPHRASE}' --quick-add-key '${FPR}' rsa1024 encr 0"

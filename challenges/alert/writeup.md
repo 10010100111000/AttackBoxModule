@@ -129,10 +129,10 @@ Contact 表单会将消息保存到靶机的 messages 目录，并向本地队�
 $ curl -i -X POST "$TARGET/contact.php" \
   -H 'Content-Type: application/x-www-form-urlencoded' \
   --data-urlencode 'email=reviewer@example.com' \
-  --data-urlencode "message=Please review http://alert.htb$SHARE_PATH"
+  --data-urlencode "message=Please review http://alert.ttp$SHARE_PATH"
 ~~~
 
-应用应返回 HTTP 303，并跳转到 Contact 页面。这里的 alert.htb 是 Bot 链接识别规则接受的主机名；Bot 实际打开时只提取 URL 的路径和查询参数，再访问靶机内部的 127.0.0.1:8080，因此不要求攻击沙箱解析该主机名。
+应用应返回 HTTP 303，并跳转到 Contact 页面。这里的 alert.ttp 是 Bot 链接识别规则接受的主机名；Bot 实际打开时只提取 URL 的路径和查询参数，再访问靶机内部的 127.0.0.1:8080，因此不要求攻击沙箱解析该主机名。
 
 等待管理员审阅。Bot 每秒检查队列，打开分享页面后，页面脚本会在管理员浏览器上下文中执行。
 

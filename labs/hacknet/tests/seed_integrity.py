@@ -49,7 +49,7 @@ users = list(SocialUser.objects.order_by("pk"))
 require({user.pk: user.username for user in users} == expected_users, "Original SocialUser IDs/names differ from the SQL reference")
 mikey = SocialUser.objects.get(pk=18)
 require(
-    mikey.email == "mikey@hacknet.trytopwn.test"
+    mikey.email == "mikey@hacknet.ttp"
     and mikey.username == "backdoor_bandit"
     and not mikey.is_public
     and not mikey.is_hidden

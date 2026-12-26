@@ -23,7 +23,7 @@ The original public site is deliberately small. The references and directory enu
 | Newsletter | Explains that delivery is not connected; does not pretend to subscribe anyone |
 | Submission status | TTP teaching extension: checks a real locally stored submission by private receipt |
 
-The original contact address is represented with the reserved editorial.test domain rather than an .htb hostname. The submission-status page is an explicitly documented TTP extension, not a claim about the original HTB site. Unknown or malformed receipt IDs return the normal status page with a helpful message instead of an error page.
+The original contact address is represented with the reserved editorial.ttp domain rather than an .htb hostname. The submission-status page is an explicitly documented TTP extension, not a claim about the original HTB site. Unknown or malformed receipt IDs return the normal status page with a helpful message instead of an error page.
 
 ## Real publishing workflow
 

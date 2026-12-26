@@ -20,7 +20,7 @@ The Admin Console is a TryToPwn teaching extension using the existing SPA and se
 ## Player DNS / hosts
 - `graph.ttp` — public company site and redirect.
 - `internal.graph.ttp` — Graph Management SPA.
-- `internal-api.graph.ttp` — GraphQL and application API.
+- `api.graph.ttp` — GraphQL and application API.
 
 Add all three names to the player's hosts file, pointing to the target IP. The `.test` suffix requires no public DNS record.
 
@@ -55,7 +55,7 @@ The independent attacker in `tests/Dockerfile.attacker` and `tests/player_e2e.py
 | Surface | Entry | Expected behavior |
 |---|---|---|
 | Public company site | `graph.ttp/` | Landing page, section navigation and employee-portal link |
-| GraphQL API Explorer | `internal-api.graph.ttp/graphql` | Runs a live introspection query against the real GraphQL schema |
+| GraphQL API Explorer | `api.graph.ttp/graphql` | Runs a live introspection query against the real GraphQL schema |
 | Employee SPA | `internal.graph.ttp/` | Registration request, login, profile read/update and persistence, Tasks query, Inbox rendering |
 | Management SPA | `/admin`, `/admin/notices`, `/admin/notices/new`, `/admin/reports` | Server-authorized overview, notice create/delete and report retrieval |
 | Upload interfaces | `/uploads`, `/admin/media` | Upload forms render; the independent player path exercises the actual media-processing endpoint |

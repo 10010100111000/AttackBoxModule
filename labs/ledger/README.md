@@ -14,7 +14,7 @@
 - HTTP: TCP 8000
 - Health: `GET /healthz`
 - One Docker image and one target container; SQLite persists at `/var/lib/ledger/ledger.sqlite3`.
-- Demo seller: `alex@ledger.local / ledger2026`.
+- Demo seller: `alex@ledger.ttp / ledger2026`.
 - Demo admin: `admin@admin.com / admin`.
 - Build: `docker build -t ttp-ledger -f labs/ledger/Dockerfile labs/ledger`.
 

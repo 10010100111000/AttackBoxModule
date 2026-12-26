@@ -12,7 +12,7 @@ from http.cookiejar import CookieJar
 from urllib.parse import urlencode, urljoin
 from urllib.request import HTTPCookieProcessor, Request, build_opener
 
-BASE = os.environ.get("BOARDLIGHT_BASE", "http://crm.boardlight.trytopwn.test:18080").rstrip("/") + "/"
+BASE = os.environ.get("BOARDLIGHT_BASE", "http://crm.boardlight.ttp:18080").rstrip("/") + "/"
 STAGE = os.environ.get("BOARDLIGHT_STAGE", "full").lower()
 if STAGE not in {"web", "full"}:
     raise SystemExit("BOARDLIGHT_STAGE must be web or full")

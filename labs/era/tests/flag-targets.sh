@@ -4,7 +4,7 @@
 set -euo pipefail
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-host='Host: file.era.test'
+host='Host: file.era.ttp'
 base='http://127.0.0.1'
 expected() { tr -d '\r\n' < "/opt/era/flags/$1.txt"; }
 confirm() {

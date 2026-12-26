@@ -4,7 +4,7 @@ from http.cookiejar import CookieJar
 from urllib.parse import urlencode, urljoin
 from urllib.request import build_opener, HTTPCookieProcessor, Request
 
-BASE = os.environ.get("BOARDLIGHT_BASE", "http://crm.boardlight.trytopwn.test/").rstrip("/") + "/"
+BASE = os.environ.get("BOARDLIGHT_BASE", "http://crm.boardlight.ttp/").rstrip("/") + "/"
 opener = build_opener(HTTPCookieProcessor(CookieJar()))
 
 class LoginForm(HTMLParser):

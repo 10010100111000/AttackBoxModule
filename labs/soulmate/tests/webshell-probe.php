@@ -7,7 +7,7 @@ $account = $euid >= 0 && function_exists('posix_getpwuid')
     ? (posix_getpwuid($euid)['name'] ?? 'unknown')
     : 'unknown';
 
-$dbPath = '/var/www/soulmate.htb/data/soulmate.db';
+$dbPath = '/var/www/soulmate.ttp/data/soulmate.db';
 $startupPath = '/usr/local/lib/erlang_login/start.escript';
 
 foreach ([$dbPath, $startupPath] as $path) {

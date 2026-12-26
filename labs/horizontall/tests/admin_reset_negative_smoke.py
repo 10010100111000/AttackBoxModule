@@ -8,7 +8,7 @@ import urllib.error
 import urllib.request
 
 BASE = sys.argv[1].rstrip("/")
-HOST = "api-prod.horizontall.test"
+HOST = "api-prod.horizontall.ttp"
 
 
 request = urllib.request.Request(
@@ -54,7 +54,7 @@ login = urllib.request.Request(
     BASE + "/admin/auth/local",
     data=json.dumps(
         {
-            "identifier": "admin@horizontall.test",
+            "identifier": "admin@horizontall.ttp",
             "password": "HorizontallAdmin2026!",
         }
     ).encode(),

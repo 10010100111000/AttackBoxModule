@@ -20,7 +20,7 @@ import xml.etree.ElementTree as ET
 
 import requests
 
-TARGET_HOST = os.environ.get("TARGET", "nocturnal.htb")
+TARGET_HOST = os.environ.get("TARGET", "nocturnal.ttp")
 TARGET = socket.gethostbyname(TARGET_HOST)
 BASE = "http://" + TARGET
 CALLBACK = "http://nocturnal-attacker:8000"

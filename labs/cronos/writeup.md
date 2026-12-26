@@ -2,8 +2,8 @@
 
 Not a player-facing answer page. Source: https://0xdf.gitlab.io/2020/04/14/htb-cronos.html ; https://davidhamann.de/2020/02/02/htb-writeup-cronos/
 
-1. **Recon:** TCP 22, 53 and 80; UDP 53. IP address shows Apache default. Reverse PTR returns `ns1.cronos.test`; `dig axfr cronos.test @TARGET` produces real authoritative zone including `www`, `admin` and independent DNS TXT Flag. Addresses reflect Docker current target address.
-2. **Discovery:** Add the discovered names to local hosts if not using target DNS. The `cronos.test` and `www.cronos.test` hostnames serve genuine Laravel; `admin.cronos.test` shows separate login.
+1. **Recon:** TCP 22, 53 and 80; UDP 53. IP address shows Apache default. Reverse PTR returns `ns1.cronos.ttp`; `dig axfr cronos.ttp @TARGET` produces real authoritative zone including `www`, `admin` and independent DNS TXT Flag. Addresses reflect Docker current target address.
+2. **Discovery:** Add the discovered names to local hosts if not using target DNS. The `cronos.ttp` and `www.cronos.ttp` hostnames serve genuine Laravel; `admin.cronos.ttp` shows separate login.
 3. **SQLi:** admin PHP uses original `md5(password)` with unsafe `mysqli_query` concatenation. Because the DB has one user, a classic `' or 1=1-- -` login bypass leads to Net Tool. The SQL stage Flag lives as a real DB notice, not an endpoint with hardcoded success.
 4. **Command:** Net Tool supports real `ping`/`traceroute`. The original source concatenates request `command` and `host` without shell-safe argument separation and passes them to PHP `exec()`. The www-data process can execute code and read `/home/noulis/user.txt`.
 5. **Root:** the system crontab runs `php /var/www/laravel/artisan schedule:run` as UID 0 every minute. The script is a **real Laravel Artisan** from Composer, but its file is owned/writable by www-data. After legitimate lower privilege access, altering its contents causes actual root cron to execute modified PHP. `/root/root.txt` is only readable by root. No fake SUID helper, Worker injection or host root.

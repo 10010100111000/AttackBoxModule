@@ -11,8 +11,8 @@
 
 ## 发现路径
 
-1. 首先访问 `boardlight.trytopwn.test`，正常浏览 `index.php`、`about.php`、`do.php` 和 `contact.php`，确认该入口是企业宣传站点。提交咨询表单只会写入业务消息，不是攻击入口。
-2. 通过首页域名和 HTTP Host 虚拟主机枚举发现 `crm.boardlight.trytopwn.test`，在本地 hosts 中加入同一靶机地址。它的 Apache 虚拟主机指向真正的 Dolibarr Web 应用。
+1. 首先访问 `boardlight.ttp`，正常浏览 `index.php`、`about.php`、`do.php` 和 `contact.php`，确认该入口是企业宣传站点。提交咨询表单只会写入业务消息，不是攻击入口。
+2. 通过首页域名和 HTTP Host 虚拟主机枚举发现 `crm.boardlight.ttp`，在本地 hosts 中加入同一靶机地址。它的 Apache 虚拟主机指向真正的 Dolibarr Web 应用。
 3. 查看 CRM 的公开版本信息，确认它运行原始 Dolibarr 17.0.0，而非后来的 24.x 预览版本。使用原题公开的默认凭据 `admin / admin` 登录，在系统的原生业务页面与 Website 模块中正常浏览。
 4. 研究 CVE-2023-30253。这是 Website 模块 PHP 标签大小写检查问题：其过滤机制阻止部分小写标签形式，却未等价处理大小写变体。通过原生网站/页面编辑与动态内容功能验证 PHP 服务端执行（执行身份为 Apache 的 `www-data`，不使用模拟漏洞路由）。
 5. 在对应 Web 服务权限下读取 `/var/lib/boardlight/web.txt`，提交 Web Flag。

@@ -10,8 +10,8 @@ import time
 import urllib.parse
 import urllib.request
 
-MAIN = os.environ.get("MAIN_HOST", "shared.trytopwn.test")
-CHECKOUT = os.environ.get("CHECKOUT_HOST", "checkout.shared.trytopwn.test")
+MAIN = os.environ.get("MAIN_HOST", "shared.ttp")
+CHECKOUT = os.environ.get("CHECKOUT_HOST", "checkout.shared.ttp")
 WEB_PROBE = os.environ["EXPECTED_WEB_PROBE"]
 USER_PROBE = os.environ["EXPECTED_USER_PROBE"]
 ROOT_PROBE = os.environ["EXPECTED_ROOT_PROBE"]

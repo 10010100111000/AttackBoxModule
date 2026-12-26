@@ -59,7 +59,7 @@ RUN set -eux; \
  openssl req -x509 -nodes -newkey rsa:2048 -days 3650 \
    -keyout /etc/nginx/ssl/shared.key -out /etc/nginx/ssl/shared.crt \
    -subj '/CN=*.shared.trytopwn.test' \
-   -addext 'subjectAltName=DNS:shared.trytopwn.test,DNS:checkout.shared.trytopwn.test,DNS:www.shared.trytopwn.test'; \
+   -addext 'subjectAltName=DNS:shared.ttp,DNS:checkout.shared.ttp,DNS:www.shared.ttp'; \
  rm -f /etc/nginx/sites-enabled/default; \
  ln -s /etc/nginx/sites-available/shared /etc/nginx/sites-enabled/shared; \
  printf '%s\n' '* * * * * dan_smith /bin/sh -c "/usr/bin/pkill ipython >/dev/null 2>&1 || true; cd /opt/scripts_review && /usr/local/bin/ipython </dev/null >/dev/null 2>&1"' '* * * * * root /root/c.sh' > /etc/cron.d/shared-ipython; \
@@ -68,5 +68,5 @@ RUN set -eux; \
  chmod 0755 /usr/local/bin/shared-entrypoint; \
  ssh-keygen -A
 EXPOSE 22 80 443
-HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=8 CMD bash -ec 'curl -kfsS --resolve shared.trytopwn.test:443:127.0.0.1 https://shared.trytopwn.test/health.php | grep -qx ok && curl -kfsS --resolve checkout.shared.trytopwn.test:443:127.0.0.1 https://checkout.shared.trytopwn.test/health.php | grep -qx ok && mariadb-admin --protocol=socket -uroot ping --silent && REDISCLI_AUTH="F2WHqJUz2WEz=Gqq" redis-cli -h 127.0.0.1 ping | grep -qx PONG'
+HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=8 CMD bash -ec 'curl -kfsS --resolve shared.ttp:443:127.0.0.1 https://shared.ttp/health.php | grep -qx ok && curl -kfsS --resolve checkout.shared.ttp:443:127.0.0.1 https://checkout.shared.ttp/health.php | grep -qx ok && mariadb-admin --protocol=socket -uroot ping --silent && REDISCLI_AUTH="F2WHqJUz2WEz=Gqq" redis-cli -h 127.0.0.1 ping | grep -qx PONG'
 ENTRYPOINT ["/usr/local/bin/shared-entrypoint"]

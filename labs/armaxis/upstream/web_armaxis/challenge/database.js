@@ -51,7 +51,7 @@ async function initializeDatabase() {
       const runInsertUser = promisify(insertUser.run.bind(insertUser));
 
       await runInsertUser(
-        "admin@armaxis.htb",
+        "admin@armaxis.ttp",
         `${crypto.randomBytes(69).toString("hex")}`,
         "admin",
       );

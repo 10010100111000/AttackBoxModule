@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-BASE = os.environ.get("CAT_BASE_URL", "http://cat.trytopwn.test").rstrip("/")
+BASE = os.environ.get("CAT_BASE_URL", "http://cat.ttp").rstrip("/")
 ADMIN_USERNAME = os.environ.get("CAT_ADMIN_USERNAME", "axel")
 ADMIN_PASSWORD = os.environ["CAT_ADMIN_PASSWORD"]
 CAT_IMAGE = Path("cat1.jpg")
@@ -83,7 +83,7 @@ with sync_playwright() as playwright:
                 "Toggle did not return to Register")
 
         username = "frontend-review"
-        email = "frontend-review@trytopwn.test"
+        email = "frontend-review@ttp"
         password = "CatFrontendReview!2026"
         page.locator("#username").fill(username)
         page.locator("#email").fill(email)

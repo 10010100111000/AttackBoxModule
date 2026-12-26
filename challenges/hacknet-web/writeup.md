@@ -9,10 +9,10 @@ HackNet 是一台 Debian 12 Linux 单靶机，运行真实 Django 社交网络�
 将目标映射到本地 hosts：
 
 ```text
-<TARGET_IP> hacknet.trytopwn.test
+<TARGET_IP> hacknet.ttp
 ```
 
-访问 `http://hacknet.trytopwn.test/`。目标仅对玩家提供 HTTP 和 SSH；MariaDB 只监听本机回环地址。正常社交功能包括注册、登录、资料编辑、图片上传、帖子、搜索、Explore、点赞、评论、联系人和私信。
+访问 `http://hacknet.ttp/`。目标仅对玩家提供 HTTP 和 SSH；MariaDB 只监听本机回环地址。正常社交功能包括注册、登录、资料编辑、图片上传、帖子、搜索、Explore、点赞、评论、联系人和私信。
 
 本重建使用 Django 4.2.16 与 MariaDB 10.11。公开资料未给出原机 Django、Python 和 MySQL Server 的精确版本，因此这些属于明确披露的兼容性选择。漏洞机制使用 Django 原生模板引擎、ORM、FileBasedCache 和 Python pickle，不使用模拟服务。
 
@@ -45,7 +45,7 @@ CI 的独立玩家路径使用普通攻击端通过 HTTP、SSH 和 SFTP 完成�
 打开 `/likes/23`。如果当前账户尚未出现在该帖子的点赞集合中，先正常点赞再重新请求。响应会渲染该帖子的真实 QuerySet。检查输出中的 Mikey 账户记录：
 
 - 用户名：`backdoor_bandit`
-- 邮箱：`mikey@hacknet.trytopwn.test`
+- 邮箱：`mikey@hacknet.ttp`
 - 账户凭据：用于后续 Mikey SSH 登录
 - `moderation_note`：本阶段 Web 检查点
 

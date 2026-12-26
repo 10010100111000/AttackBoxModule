@@ -117,7 +117,7 @@ class Command(BaseCommand):
             # Reserve and remove ID 26 without shifting the original accounts.
             reserved = SocialUser.objects.create(
                 pk=26,
-                email="reserved-id-26@hacknet.trytopwn.test",
+                email="reserved-id-26@hacknet.ttp",
                 username="reserved-id-26",
                 password="reserved",
                 picture="avatar.svg",

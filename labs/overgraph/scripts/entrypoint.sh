@@ -61,8 +61,8 @@ chmod 0600 /home/user/user.txt
 chmod 0600 /root/root.txt
 ssh-keygen -A
 
-if ! grep -q 'graph.trytopwn.test' /etc/hosts; then
-  printf '%s\n' '127.0.0.1 graph.ttp internal.graph.ttp internal-api.graph.ttp' >> /etc/hosts
+if ! grep -q 'graph.ttp' /etc/hosts; then
+  printf '%s\n' '127.0.0.1 graph.ttp internal.graph.ttp api.graph.ttp' >> /etc/hosts
 fi
 
 mongo_pid=""

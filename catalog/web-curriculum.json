@@ -721,7 +721,7 @@
       "note": "Dolibarr 17.0.0 BoardLight Lab, with three independent fresh target instances verified by run #50232100473. The Web target starts from literal IP:80 without a Host override, reads the public contact domain, enumerates crm.<domain>, maps the discovered CRM host only afterward, and passes the normal public website, CRM business and desktop Chromium checks. The Web-only player path uses the native Dolibarr Website editor and CVE-2023-30253 PHP code injection to retrieve the exact www-data Web Flag, verifies that www-data cannot read larissa or root Flags, and stops before credential extraction. A separate User target repeats Web discovery/exploitation, extracts the real Dolibarr database credential, authenticates over SSH as larissa, retrieves the exact User Flag and confirms Root Flag denial. A third clean Root target repeats the entire path, uses the genuine Enlightenment 0.23.1 SUID helper / CVE-2022-37706 to obtain root and retrieves the exact Root Flag; services also pass restart/health checks. Public Home/About/Services/Contact and the CRM customer/product/order/invoice/Website workflows are verified. The original runtime image is unchanged; this audit branch adds stage-specific acceptance and direct-IP CRM discovery checks, and no new GHCR publication was made.",
       "variant_profile": {
         "technology": "Ubuntu 20.04, Apache/PHP 7.4, Dolibarr 17.0.0, MariaDB, OpenSSH, Enlightenment SUID",
-        "initial_discovery": "Literal target IP:80 -> public BoardLight company website -> contact page discloses boardlight.trytopwn.test -> HTTP Host enumeration discovers crm.boardlight.trytopwn.test",
+        "initial_discovery": "Literal target IP:80 -> public BoardLight company website -> contact page discloses boardlight.ttp -> HTTP Host enumeration discovers crm.boardlight.ttp",
         "key_constraint_or_mechanism": "Original Dolibarr Website module case-sensitive PHP tag filter, local application credential reuse, genuine vulnerable SUID helper",
         "attack_path": "IP:80 public website -> contact-domain discovery -> CRM vhost enumeration -> Dolibarr 17.0.0 Website PHP Code Injection / CVE-2023-30253 -> www-data Web Flag and config.php database credential -> SSH larissa/User Flag -> Enlightenment SUID / CVE-2022-37706 -> Root Flag",
         "incremental_learning_value": "Website CMS code injection plus honest normal web business workflows, credential reuse, SSH and local permissions in one target",
@@ -1399,7 +1399,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48989964868",
-      "note": "官方 Joomla 4.2.6 / CVE-2023-23752 Web-only 复现。独立非特权攻击端从唯一初始信息——目标 IP——访问默认公开站点，从 Contact 邮箱提取 devvortex.test，再通过 HTTP Host 枚举发现 dev.devvortex.test；随后完成匿名 API 身份验证绕过与配置泄露、数据库/CMS 凭据复用、Super User 登录、Cassiopeia 模板编辑、www-data 命令执行并读取唯一 Web Flag。最新 PR-head E2E #48989964868 验证已提交 release.json、版本 Manifest、目标 Flag seed 和 Challenge 答案一致，并从 IP 起点完成完整攻击链。无 SSH、Apport 或 Root 阶段。",
+      "note": "官方 Joomla 4.2.6 / CVE-2023-23752 Web-only 复现。独立非特权攻击端从唯一初始信息——目标 IP——访问默认公开站点，从 Contact 邮箱提取 devvortex.ttp，再通过 HTTP Host 枚举发现 dev.devvortex.ttp；随后完成匿名 API 身份验证绕过与配置泄露、数据库/CMS 凭据复用、Super User 登录、Cassiopeia 模板编辑、www-data 命令执行并读取唯一 Web Flag。最新 PR-head E2E #48989964868 验证已提交 release.json、版本 Manifest、目标 Flag seed 和 Challenge 答案一致，并从 IP 起点完成完整攻击链。无 SSH、Apport 或 Root 阶段。",
       "variant_profile": {
         "technology": "Ubuntu 22.04, nginx, PHP 8.1-FPM, MariaDB, official Joomla 4.2.6",
         "initial_discovery": "Public contact email reveals the base domain; HTTP Host enumeration discovers the Joomla vhost; robots.txt exposes standard administrator and API paths",
@@ -1664,7 +1664,7 @@
       "note": "Era 最新 IP-first 六阶段验收 Run #50346488813 全绿。五个 focused Challenge（Archive、Identity、FTP、User、Root）与综合 Challenge 均在独立全新目标上从字面目标 IPv4 开始；Root/Integrated 连续路径从公开 IP:80 进入文件平台，完成注册、IDOR 备份下载、bcrypt 离线恢复、FTP、账户恢复、管理员会话、PHP SSH2 preview、eric User Flag、签名 ELF 替换及真实 root cron。Root proof callback 明确回传并断言 geteuid()==0、/root/root.txt 可读及精确 Root Flag，玩家再通过 SSH2 preview 取回 Flag。该 Run 后 labs/era/** 与 Era Challenge 内容无变化，可复用证据。",
       "variant_profile": {
         "technology": "Debian 12, Nginx, PHP 8.2-FPM, SQLite, PHP SSH2, vsftpd, loopback OpenSSH, OpenSSL CMS, objcopy, cron",
-        "initial_discovery": "Static Era landing vhost and separate file.era.test storage application; numeric file IDs and real ZIP backup",
+        "initial_discovery": "Static Era landing vhost and separate file.era.ttp storage application; numeric file IDs and real ZIP backup",
         "key_constraint_or_mechanism": "Record lookup without user_id authorization; security-question reset uses untrusted username; admin preview accepts PHP stream wrappers; group-writable ELF executed by privileged cron",
         "attack_path": "Register -> file IDOR/source+SQLite ZIP -> arbitrary security-question update -> administrator session -> FTP or PHP SSH2 -> ordinary user -> signed ELF monitor/cron privilege boundary",
         "incremental_learning_value": "Real PHP/SQLite file IDOR and backup disclosure, account recovery authorization, genuine FTP and SSH2 services, and a group-writable signed ELF executed by root cron. Five distinct Flag targets have stage-specific CI proofs and explicit Challenge locations; avoid claiming one continuous full attack-chain E2E.",
@@ -1769,7 +1769,7 @@
       "note": "One target image backs five Challenges and four distinct Flags: Internal Portal (first-stage public URL import redirect SSRF -> localhost-only admin announcements -> SSRF Flag), FTP File Read (second-stage urllib FTP fetch -> ftp.txt Flag), SSH Foothold (FTP key backup -> real OpenSSH login -> /home/user/user.txt Flag), Remote Manage (sudo Python pdb.post_mortem -> Root Flag), plus integrated Forge. FTP is chrooted to /home/user/ftp so the User Flag remains a post-SSH objective. All four versioned Flags are baked into the image and synchronized with five Challenge answers; no runtime injection. Full single-target E2E and generic build/start/health passed. Image 92,356,422 bytes; runtime 35.96 MiB; 61 PIDs.",
       "variant_profile": {
         "technology": "Debian 12, Python 3, Flask 2.2.5, Werkzeug 2.2.3, Requests 2.31.0, urllib FTP handler, vsftpd, OpenSSH, sudo, pdb",
-        "initial_discovery": "Forge Gallery -> Upload an image -> Upload from URL -> enumerate vhosts for admin.forge.test",
+        "initial_discovery": "Forge Gallery -> Upload an image -> Upload from URL -> enumerate vhosts for admin.forge.ttp",
         "key_constraint_or_mechanism": "Public URL fetcher validates only the submitted URL and follows redirects; admin vhost is localhost-only and exposes a second FTP-capable URL fetcher",
         "attack_path": "Recon -> public Upload from URL -> Requests redirect SSRF -> internal admin announcements -> first SSRF Flag -> admin urllib FTP fetch -> ftp.txt second Flag and SSH key backup -> real SSH user foothold -> user.txt third Flag -> sudo remote-manage.py -> invalid menu input -> pdb.post_mortem as root -> fourth Root Flag",
         "incremental_learning_value": "Four independently completable learning stages: SSRF and internal vhost access; protocol pivot and FTP file read; SSH key-based foothold; Python debugger privilege escalation. Five Challenges share one target image, and the Web learner can stop after the SSRF Flag without completing FTP, SSH or Root.",
@@ -1967,7 +1967,7 @@
       "note": "四枚版本化 Flag 的单靶机独立非 root 攻击端 Full E2E #727 通过（run 49448879117，commit 8027195）。玩家链依次完成公开 .git 元数据、PDO emulated-prepare sort/user_id SQLi、auctioneer bcrypt 恢复、真实 Runkit 出价规则以 www-data 执行、正确密码被 sshd DenyUsers 拒绝、同一凭据通过 PTY-backed su 切换 auctioneer、gavel-util/gaveld Unix Socket 与 SO_PEERCRED、RULE_PATH 自定义 PHP ini 下的 root 规则执行。新增 SSH 负向网络认证测试证明远程拒绝/本地 su 成功边界；四枚精确 Flag 均通过 callback。真实正常出价、过期拍卖拒绝、库存渲染、Flag Manifest 与累计 Challenge 答案同步通过。原始 PHP/MySQL patch 未完全确认，原生二进制为行为/协议重建而非原 ELF 复制；Flag 01/02 为明确披露的 TryToPwn 扩展。",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Apache 2.4, PHP 8.1, PECL runkit7 4.0.0a6, MySQL 8.0, OpenSSH, native C Unix-socket client/daemon",
-        "initial_discovery": "HTTP/SSH enumeration, gavel.htb vhost, exposed application .git metadata",
+        "initial_discovery": "HTTP/SSH enumeration, gavel.ttp vhost, exposed application .git metadata",
         "key_constraint_or_mechanism": "PDO emulated-prepares placeholder desynchronization through the backtick-wrapped sort identifier; dynamic PHP rule execution via Runkit; local su transition despite SSH DenyUsers; root daemon trusts a caller-supplied readable RULE_PATH PHP ini",
         "attack_path": "exposed Git -> PDO sort/user_id SQLi -> auctioneer bcrypt recovery -> Runkit bid-rule execution as www-data -> su auctioneer -> gavel-util/gaveld Unix-socket protocol -> RULE_PATH PHP CLI sandbox override -> root",
         "incremental_learning_value": "One coherent PHP-to-root chain combines a non-obvious PDO emulated-prepare SQLi, real dynamic PHP function creation, a local-user pivot, and native Unix-socket peer-credential/protocol analysis with a PHP CLI configuration trust-boundary flaw. Four cumulative Challenges share one target.",
@@ -4359,7 +4359,7 @@
       "note": "Soulmate 已由 PR #221 合并 main，并由 PR #223 启用 GHCR 发布。PR-head 完整玩家侧 E2E #47482320587 通过：真实 CrushFTP CVE/VFS/PHP 上传、SQLite/Erlang 配置检查点、OpenSSH User、CVE-2025-32433 Root 与 Erlang REPL 替代路径；正常 dating-site 业务和重启持久化也通过。最新 GHCR #47485113569 发布 ghcr.io/10010100111000/attackbox-labs:soulmate-latest 与 ghcr.io/10010100111000/attackbox-labs:soulmate-sha-be515a39d8f3，digest sha256:f90026587b82a6ac922b126d620b97448d2b48ad05229e5c8f79ad5e894a5136.",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Nginx, PHP 8.1, SQLite, CrushFTP 10.8.0 build 4, OpenSSH, Erlang/OTP 27.3.2 SSH 5.2.9",
-        "initial_discovery": "ftp.soulmate.trytopwn.test 的 CrushFTP WebInterface 与 soulmate.trytopwn.test 的 PHP dating site",
+        "initial_discovery": "ftp.soulmate.ttp 的 CrushFTP WebInterface 与 soulmate.ttp 的 PHP dating site",
         "key_constraint_or_mechanism": "CVE-2025-31161 认证绕过创建 CrushFTP 管理账户；VFS 将文件服务目录映射到 PHP 文档根目录；Erlang 启动配置暴露凭据；loopback-only Erlang SSH 受 CVE-2025-32433 影响",
         "attack_path": "CrushFTP authentication bypass -> VFS Admin Flag -> PHP upload / SQLite Web Flag -> Erlang credential -> OpenSSH ben / User Flag -> SSH tunnel -> CVE-2025-32433 / Root Flag",
         "incremental_learning_value": "真实文件传输管理服务与 Web 应用共享宿主文件系统的边界：认证绕过、VFS 映射、PHP 上传、服务配置凭据复用、SSH 隧道与 Erlang SSH 预认证 RCE。",
@@ -4602,12 +4602,12 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402",
-      "note": "One Trick target image backs four independently completable Challenges: Payroll Records (real MariaDB Boolean-blind SQLi database Flag), File Disclosure (real LOAD_FILE file Flag), Marketing Access (PHP nested traversal, SSH and User Flag), and Service Recovery (real Fail2ban action Root Flag). All four Flags are versioned, baked into the image and synchronized with their own Challenge answers. Reserved trick.test DNS namespace; players add only the initial hostname to /etc/hosts, then add Payroll and Marketing as discovered. Full single-target E2E passed. Target image 105895687 bytes; runtime 109.3 MiB, 45 PIDs. Only the target image is a deliverable; the temporary test client is not published.",
+      "note": "One Trick target image backs four independently completable Challenges: Payroll Records (real MariaDB Boolean-blind SQLi database Flag), File Disclosure (real LOAD_FILE file Flag), Marketing Access (PHP nested traversal, SSH and User Flag), and Service Recovery (real Fail2ban action Root Flag). All four Flags are versioned, baked into the image and synchronized with their own Challenge answers. Reserved trick.ttp DNS namespace; players add only the initial hostname to /etc/hosts, then add Payroll and Marketing as discovered. Full single-target E2E passed. Target image 105895687 bytes; runtime 109.3 MiB, 45 PIDs. Only the target image is a deliverable; the temporary test client is not published.",
       "variant_profile": {
         "technology": "Alpine 3.22, Nginx, PHP 8.4, MariaDB, BIND, OpenSSH, Fail2ban, iptables",
-        "initial_discovery": "Learner maps only trick.test to the supplied target IP in /etc/hosts, then uses BIND AXFR to discover preprod-payroll.trick.test; preprod-marketing.trick.test is discovered later from the real Nginx config via SQLi/FILE.",
+        "initial_discovery": "Learner maps only trick.ttp to the supplied target IP in /etc/hosts, then uses BIND AXFR to discover pay.trick.ttp; mkt.trick.ttp is discovered later from the real Nginx config via SQLi/FILE.",
         "key_constraint_or_mechanism": "MariaDB FILE access is limited by the mysql Unix identity; Marketing PHP-FPM runs as michael; a one-pass ../ removal is bypassed with nested ....//; Fail2ban action directory is group-writable and service restart is narrowly allowed by sudo",
-        "attack_path": "trick.test /etc/hosts setup -> DNS PTR/AXFR -> Payroll SQLi -> extract database Flag -> MariaDB LOAD_FILE extracts file Flag and reveals Marketing vhost -> nested PHP include -> michael SSH key and User Flag -> Fail2ban action replacement -> Root Flag",
+        "attack_path": "trick.ttp /etc/hosts setup -> DNS PTR/AXFR -> Payroll SQLi -> extract database Flag -> MariaDB LOAD_FILE extracts file Flag and reveals Marketing vhost -> nested PHP include -> michael SSH key and User Flag -> Fail2ban action replacement -> Root Flag",
         "incremental_learning_value": "Adds a file-read/LFI path with a real Unix service-account boundary, nested traversal filter bypass, DNS reconnaissance and a genuine Fail2ban root action; SQLi is a discovery mechanism rather than the main learning objective",
         "confidence": "single_target_four_challenge_four_flag_full_chain_e2e_passed"
       },
@@ -4775,7 +4775,7 @@
       "note": "Usage 0.1.0 versioned Flag release and independent network E2E passed. Four Challenge mappings share one image: Blind Recovery extracts a Flag from the native admin_users.remember_token column through boolean/time blind SQLi; Admin Avatar Upload uses the genuine Laravel-admin 1.8.19 Image field and executable GIF/PHP polyglot as dash; integrated Usage continues through SSH/Monit credential reuse to xander and sudo p7zip 16.02 @listfile Root Flag; 7za Listfile focuses the Linux privilege boundary. The avatar upload is authenticated and constrained to an image field, so it is not classified as unrestricted upload or a generic extension-filter bypass. Normal password reset is the SQLi input workflow, not a password-reset-token vulnerability.",
       "variant_profile": {
         "technology": "PHP 8.1, Laravel 10.18.0, MySQL 8.0.46, Laravel-admin 1.8.19, nginx, OpenSSH, Monit, p7zip 16.02",
-        "initial_discovery": "Daily Blogs registration and password-recovery form; admin.usage.trytopwn.test vhost",
+        "initial_discovery": "Daily Blogs registration and password-recovery form; admin.usage.ttp vhost",
         "key_constraint_or_mechanism": "POST /forget-password email parameter, Laravel CSRF/session, genuine MySQL boolean and time conditions; real vulnerable Laravel-admin Image upload polyglot",
         "attack_path": "register -> blind SQLi -> extract admin bcrypt -> crack -> admin Laravel-admin login -> avatar upload PHP execution as dash -> SSH key -> Monit credential reuse -> xander -> sudo 7za @listfile root flag read",
         "incremental_learning_value": "Password-recovery parameter as a genuine MySQL boolean/time blind-SQLi oracle, followed by a vulnerable Laravel-admin Image field accepting an executable image/PHP polyglot; Linux credential pivot is a separate downstream Challenge path.",
@@ -6166,7 +6166,7 @@
             "healthcheck and clean reset",
             "no dependency on external callback services outside the isolated test network"
           ],
-          "initial_entry": "Adapt the HTTP entry to work directly by target IP:port; do not preserve a forced metapress.htb hosts mapping unless a real application behavior makes it unavoidable. Deeper User/Root scope starts with ordinary service reconnaissance as required by the original path.",
+          "initial_entry": "Adapt the HTTP entry to work directly by target IP:port; do not preserve a forced metapress.ttp hosts mapping unless a real application behavior makes it unavoidable. Deeper User/Root scope starts with ordinary service reconnaissance as required by the original path.",
           "measured": {
             "image_bytes": 315775414,
             "idle_memory_mib": 143.3,

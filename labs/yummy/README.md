@@ -18,7 +18,7 @@ One Linux Docker image and one container:
 | OpenSSH | TCP/22 | qa and dev account stages |
 | cron | local | MySQL and www-data scheduled jobs |
 
-Player access: use the platform-assigned target IP over HTTP on TCP/80. Caddy accepts the IP directly; no custom hostname or hosts-file entry is required. The old yummy.trytopwn.test name remains an optional test alias only.
+Player access: use the platform-assigned target IP over HTTP on TCP/80. Caddy accepts the IP directly; no custom hostname or hosts-file entry is required. The old yummy.ttp name remains an optional test alias only.
 
 No Docker socket, privileged mode, host bind mount, nested virtualization, multi-container dependency, host root or container escape is used.
 

@@ -10,7 +10,7 @@ IFS=. read -r a b c d <<<"$target_ip"
 reverse_zone="$c.$b.$a.in-addr.arpa"
 serial="$(date +%Y%m%d%H)"
 mkdir -p /etc/bind/zones /var/cache/bind
-cat > /etc/bind/zones/db.cronos.test <<EOF
+cat > /etc/bind/zones/db.cronos.ttp <<EOF
 \$TTL 3600
 @ IN SOA ns1.cronos.test. admin.cronos.test. ($serial 3600 900 604800 600)
 @ IN NS ns1.cronos.test.
@@ -35,9 +35,9 @@ options {
   listen-on-v6 { none; };
   dnssec-validation no;
 };
-zone "cronos.test" {
+zone "cronos.ttp" {
   type master;
-  file "/etc/bind/zones/db.cronos.test";
+  file "/etc/bind/zones/db.cronos.ttp";
   allow-transfer { any; };
 };
 zone "$reverse_zone" {
@@ -46,7 +46,7 @@ zone "$reverse_zone" {
   allow-transfer { any; };
 };
 EOF
-chmod 0644 /etc/bind/zones/db.cronos.test /etc/bind/zones/db.cronos.reverse /etc/bind/named.conf
+chmod 0644 /etc/bind/zones/db.cronos.ttp /etc/bind/zones/db.cronos.reverse /etc/bind/named.conf
 named-checkconf /etc/bind/named.conf
-named-checkzone cronos.test /etc/bind/zones/db.cronos.test
+named-checkzone cronos.ttp /etc/bind/zones/db.cronos.ttp
 named-checkzone "$reverse_zone" /etc/bind/zones/db.cronos.reverse

@@ -6,9 +6,9 @@ from pathlib import Path
 from urllib.parse import urljoin
 from playwright.sync_api import sync_playwright
 
-LANDING = os.environ.get("DELIVERY_LANDING_URL", "http://delivery.trytopwn.test").rstrip("/")
-HELPDESK = os.environ.get("DELIVERY_HELPDESK_URL", "http://helpdesk.delivery.trytopwn.test").rstrip("/")
-MATTERMOST = os.environ.get("DELIVERY_MATTERMOST_URL", "http://delivery.trytopwn.test:8065").rstrip("/")
+LANDING = os.environ.get("DELIVERY_LANDING_URL", "http://delivery.ttp").rstrip("/")
+HELPDESK = os.environ.get("DELIVERY_HELPDESK_URL", "http://helpdesk.delivery.ttp").rstrip("/")
+MATTERMOST = os.environ.get("DELIVERY_MATTERMOST_URL", "http://delivery.ttp:8065").rstrip("/")
 TICKET_NUMBER = os.environ["DELIVERY_TICKET_NUMBER"]
 TICKET_EMAIL = os.environ["DELIVERY_TICKET_EMAIL"]
 MATTERMOST_USERNAME = os.environ["DELIVERY_MATTERMOST_USERNAME"]
@@ -62,11 +62,11 @@ with sync_playwright() as playwright:
         require(page.get_by_role("heading", name="Moving your business forward.").is_visible(),
                 "Landing page heading is missing")
         require(page.get_by_role("link", name="Visit HelpDesk").get_attribute("href") ==
-                "http://helpdesk.delivery.trytopwn.test/", "HelpDesk navigation is incorrect")
+                "http://helpdesk.delivery.ttp/", "HelpDesk navigation is incorrect")
         require(page.get_by_role("link", name="Open Team Workspace").get_attribute("href") ==
-                "http://delivery.trytopwn.test:8065/", "Mattermost navigation is incorrect")
+                "http://delivery.ttp:8065/", "Mattermost navigation is incorrect")
         require(page.get_by_role("link", name="Check Ticket Status").get_attribute("href") ==
-                "http://helpdesk.delivery.trytopwn.test/view.php", "Ticket status navigation is incorrect")
+                "http://helpdesk.delivery.ttp/view.php", "Ticket status navigation is incorrect")
         require(page.locator('a[href="#"]').count() == 0, "Landing page contains a dead placeholder link")
         page.screenshot(path=str(ARTIFACTS / "delivery-landing-desktop.png"), full_page=True)
 

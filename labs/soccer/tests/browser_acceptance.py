@@ -8,8 +8,8 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from playwright.sync_api import sync_playwright, expect
 
-PUBLIC = os.environ.get('SOCCER_PUBLIC_URL', 'http://soccer.trytopwn.test:8080').rstrip('/')
-PORTAL = os.environ.get('SOCCER_PORTAL_URL', 'http://soc-player.soccer.trytopwn.test:8080').rstrip('/')
+PUBLIC = os.environ.get('SOCCER_PUBLIC_URL', 'http://soccer.ttp:8080').rstrip('/')
+PORTAL = os.environ.get('SOCCER_PORTAL_URL', 'http://soc.soccer.ttp:8080').rstrip('/')
 OUT = Path(os.environ.get('ARTIFACT_DIR', 'artifacts'))
 OUT.mkdir(parents=True, exist_ok=True)
 checks = []

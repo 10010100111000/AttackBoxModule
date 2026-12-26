@@ -1,6 +1,6 @@
 {
   "ServiceSettings": {
-    "SiteURL": "http://delivery.trytopwn.test:8065",
+    "SiteURL": "http://delivery.ttp:8065",
     "ListenAddress": ":8065",
     "EnableEmailInvitations": false,
     "EnableOnlyAdminIntegrations": false,
@@ -33,8 +33,8 @@
     "RequireEmailVerification": true,
     "SendEmailNotifications": true,
     "FeedbackName": "Mattermost",
-    "FeedbackEmail": "no-reply@delivery.trytopwn.test",
-    "ReplyToAddress": "no-reply@delivery.trytopwn.test",
+    "FeedbackEmail": "no-reply@delivery.ttp",
+    "ReplyToAddress": "no-reply@delivery.ttp",
     "EnableSMTPAuth": false,
     "SMTPUsername": "",
     "SMTPPassword": "",

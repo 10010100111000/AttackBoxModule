@@ -21,7 +21,7 @@
 - The retired machine's internal index.php/main.php source was not published. The small internal PHP application is an explicit behavior-based reconstruction of the observed login/hash/private-key flow, not HTB's original source.
 - The internal application runs through a dedicated PHP-FPM pool as internalapp, bound only to target loopback TCP/9001. This reconstruction-specific process boundary lets the internal app read Joanna's encrypted private key while the public ONA www-data process cannot read that key, the User Flag, or the internal PHP source. Its session directory is private to internalapp.
 - Joanna's home and .ssh directory are traversable by Joanna and the internal app only. user.txt is joanna:joanna 0600; root.txt is root:root 0600.
-- The target uses Ubuntu 18.04, PHP 7.2, MySQL 5.7, Apache and OpenSSH. Package fingerprints may differ from the original host. The default ONA DNS domain is openadmin.test; the original .htb hostname is not used.
+- The target uses Ubuntu 18.04, PHP 7.2, MySQL 5.7, Apache and OpenSSH. Package fingerprints may differ from the original host. The default ONA DNS domain is openadmin.ttp; the original .htb hostname is not used.
 
 ## Normal application workflow
 

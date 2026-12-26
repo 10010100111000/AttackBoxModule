@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
-curl --fail --silent --show-error --resolve cat.trytopwn.test:80:127.0.0.1 \
-    http://cat.trytopwn.test/ >/dev/null
+curl --fail --silent --show-error --resolve cat.ttp:80:127.0.0.1 \
+    http://cat.ttp/ >/dev/null
 curl --fail --silent --show-error http://127.0.0.1:3000/api/v1/version >/dev/null
 ss -ltn | grep -q ':22 '
 ss -ltn | grep -q '127.0.0.1:25'

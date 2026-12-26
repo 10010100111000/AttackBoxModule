@@ -10,7 +10,7 @@ from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 
-CAT_URL = "http://cat.trytopwn.test"
+CAT_URL = "http://cat.ttp"
 GITEA_URL = "http://localhost:3000"
 GITEA_ADMIN = "administrator"
 GITEA_ADMIN_PASSWORD = "CatAdmin-2026!"

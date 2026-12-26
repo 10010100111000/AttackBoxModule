@@ -8,7 +8,7 @@ Expressway 是一台以 Linux 网络服务和本地权限边界为核心的靶�
 
 本重建使用 Debian 13 Trixie 容器、真实 strongSwan、tftpd-hpa、OpenSSH，以及从 sudo-project 上游固定提交编译的两份 sudo。原机观察到的是 Debian 14 系列系统和 OpenSSH 10.0p2；容器中的 SSH 包版本略有差异，这一差异不影响本题的凭据复用路径。IKE 守护进程的具体原版实现没有可靠证据，因此靶机使用真实 strongSwan 重建相同的协议行为，而不是伪造 UDP 响应。
 
-目标主机名为 `expressway.trytopwn.test`。如果攻击机没有 DNS 解析，需要将目标 IP 映射到该名称。后续发现的 `offramp.expressway.trytopwn.test` 是 sudo 主机策略中的另一个名称，不是第二台主机，也不需要将它映射到另一个地址。
+目标主机名为 `expressway.ttp`。如果攻击机没有 DNS 解析，需要将目标 IP 映射到该名称。后续发现的 `off.expressway.ttp` 是 sudo 主机策略中的另一个名称，不是第二台主机，也不需要将它映射到另一个地址。
 
 本题有两个独立 Flag 阶段：普通 Linux 用户 `ike` 的 User Flag，以及容器 root 的 Root Flag。TFTP 中的 Cisco 配置和 Squid 历史日志提供额外枚举线索，不额外设置 Flag。容器 root 与宿主机 root 是不同的权限边界；靶机不依赖 Docker Socket、特权容器或宿主机挂载。
 
@@ -29,7 +29,7 @@ ike-scan -A <TARGET_IP>
 目标的身份为：
 
 ```text
-ID(Type=ID_USER_FQDN, Value=ike@expressway.trytopwn.test)
+ID(Type=ID_USER_FQDN, Value=ike@expressway.ttp)
 ```
 
 这说明对端使用的 IKE 身份与 Linux 账户名称 `ike` 有关联。它还不是 SSH 登录凭据，但为后续检查提供了明确线索。
@@ -86,7 +86,7 @@ tftp <TARGET_IP> -c get ciscortr.cfg
 grep -r 'expressway' /var/log/squid/ 2>/dev/null
 ```
 
-其中的 `offramp.expressway.trytopwn.test` 会在下一阶段发挥作用。这里应把“日志中出现某个主机名”视为枚举线索，而不是证明该主机当前在线或存在第二个网络节点。
+其中的 `off.expressway.ttp` 会在下一阶段发挥作用。这里应把“日志中出现某个主机名”视为枚举线索，而不是证明该主机当前在线或存在第二个网络节点。
 
 ### 阶段验证与防护
 

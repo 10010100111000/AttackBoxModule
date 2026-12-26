@@ -30,7 +30,7 @@ echo "CHECK real PS process list exposes active backup credentials"
 /usr/local/bin/secure-cron-runner.sh >/tmp/race-backup-e2e.log 2>&1 &
 runner_pid=$!
 cleanup_process_probe() {
-    pkill -f "^/usr/bin/curl .*offsite-backup.race.vl" 2>/dev/null || true
+    pkill -f "^/usr/bin/curl .*offsite-backup.race.ttp" 2>/dev/null || true
     kill "$runner_pid" 2>/dev/null || true
 }
 trap cleanup_process_probe EXIT

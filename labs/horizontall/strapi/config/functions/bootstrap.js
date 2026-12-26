@@ -2,7 +2,7 @@
 
 module.exports = async () => {
   const existing = await strapi.query('administrator', 'admin').findOne({
-    email: 'admin@horizontall.test',
+    email: 'admin@horizontall.ttp',
   });
 
   if (!existing) {
@@ -13,7 +13,7 @@ module.exports = async () => {
 
     const account = {
       username: 'admin',
-      email: 'admin@horizontall.test',
+      email: 'admin@horizontall.ttp',
       password: await strapi.admin.services.auth.hashPassword(seedPassword),
       blocked: false,
     };

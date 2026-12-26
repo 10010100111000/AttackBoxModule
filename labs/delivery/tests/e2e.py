@@ -18,9 +18,9 @@ import paramiko
 import requests
 from bs4 import BeautifulSoup
 
-LANDING = os.environ.get("DELIVERY_LANDING_URL", "http://delivery.trytopwn.test")
-HELPDESK = os.environ.get("DELIVERY_HELPDESK_URL", "http://helpdesk.delivery.trytopwn.test")
-MATTERMOST = os.environ.get("DELIVERY_MATTERMOST_URL", "http://delivery.trytopwn.test:8065")
+LANDING = os.environ.get("DELIVERY_LANDING_URL", "http://delivery.ttp")
+HELPDESK = os.environ.get("DELIVERY_HELPDESK_URL", "http://helpdesk.delivery.ttp")
+MATTERMOST = os.environ.get("DELIVERY_MATTERMOST_URL", "http://delivery.ttp:8065")
 SSH_PORT = int(os.environ.get("DELIVERY_SSH_PORT", "2222"))
 TICKET_EMAIL = "delivery-e2e@example.net"
 MM_USER = "deliverye2e"
@@ -61,8 +61,8 @@ def check_public_business():
     soup = BeautifulSoup(landing.text, "html.parser")
     require(soup.select_one("h1") is not None, "public landing page heading missing")
     links = [urljoin(LANDING + "/", item.get("href", "")) for item in soup.select("a[href]")]
-    require(any("helpdesk.delivery.trytopwn.test" in item for item in links), "landing page HelpDesk navigation missing")
-    require(any("delivery.trytopwn.test:8065" in item for item in links), "landing page workspace navigation missing")
+    require(any("helpdesk.delivery.ttp" in item for item in links), "landing page HelpDesk navigation missing")
+    require(any("delivery.ttp:8065" in item for item in links), "landing page workspace navigation missing")
 
     workspace = wait_for(MATTERMOST + "/")
     require("mattermost" in workspace.text.lower(), "Mattermost browser application shell missing")

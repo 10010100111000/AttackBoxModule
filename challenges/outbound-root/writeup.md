@@ -19,10 +19,10 @@ nmap -sC -sV -p22,80 TARGET_IP
 将目标地址映射到本 Lab 使用的主机名：
 
 ```text
-TARGET_IP mail.outbound.test
+TARGET_IP mail.outbound.ttp
 ```
 
-访问 `http://mail.outbound.test/`，确认 Roundcube 版本为 **1.6.10**。该版本处于 CVE-2025-49113 的受影响范围（1.6.x 中低于 1.6.11 的版本）。Roundcube 通过 Nginx/PHP-FPM 提供 Webmail，MariaDB 保存用户与 Session 数据。
+访问 `http://mail.outbound.ttp/`，确认 Roundcube 版本为 **1.6.10**。该版本处于 CVE-2025-49113 的受影响范围（1.6.x 中低于 1.6.11 的版本）。Roundcube 通过 Nginx/PHP-FPM 提供 Webmail，MariaDB 保存用户与 Session 数据。
 
 ## 重建边界与服务布局
 
@@ -100,7 +100,7 @@ php -l CVE-2025-49113.php
 
 ```bash
 php CVE-2025-49113.php \
-  http://mail.outbound.test \
+  http://mail.outbound.ttp \
   tyler 'LhKL1o9Nm3X2' \
   'id'
 ```
@@ -187,7 +187,7 @@ cd /var/www/roundcube
 使用浏览器访问：
 
 ```text
-http://mail.outbound.test/
+http://mail.outbound.ttp/
 ```
 
 以 Jacob 身份登录：

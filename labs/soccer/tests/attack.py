@@ -212,55 +212,55 @@ assert status == 200 and 'success' in response.lower(), response[:500]
 
 print('[4/10] PHP foothold reads real nginx vhost config, not the goal')
 _, leaked = get('/tiny/uploads/' + name)
-assert 'soc-player.soccer.trytopwn.test' in leaked and '127.0.0.1:3000' in leaked, leaked
+assert 'soc.soccer.ttp' in leaked and '127.0.0.1:3000' in leaked, leaked
 assert 'FLAG_FILE=ABSENT' in leaked and 'DB_SEED=UNREADABLE' in leaked and 'NODE_SOURCE=UNREADABLE' in leaked
 
 print('[5/10] Secondary vhost mirrors the club site and exposes Match')
-_, second = get('/', host='soc-player.soccer.trytopwn.test')
+_, second = get('/', host='soc.soccer.ttp')
 assert 'Every match starts here.' in second and 'href="/matches"' in second
 assert 'href="/register"' in second and 'href="/login"' in second
-_, matches_page = get('/matches', host='soc-player.soccer.trytopwn.test')
+_, matches_page = get('/matches', host='soc.soccer.ttp')
 assert 'Matches' in matches_page and '/api/matches' in matches_page
-_, matches_json = get('/api/matches', host='soc-player.soccer.trytopwn.test')
+_, matches_json = get('/api/matches', host='soc.soccer.ttp')
 matches = json.loads(matches_json)
 assert len(matches) >= 2
 assert any(match['status'] == 'completed' for match in matches)
 assert all(match['status'] == 'completed' for match in matches) and all(match['home_score'] is not None for match in matches)
-_, registration_page = get('/register', host='soc-player.soccer.trytopwn.test')
+_, registration_page = get('/register', host='soc.soccer.ttp')
 assert 'Create your account' in registration_page
-_, login_screen = get('/check', host='soc-player.soccer.trytopwn.test')
+_, login_screen = get('/check', host='soc.soccer.ttp')
 assert 'Supporter sign in' in login_screen and 'Check your ticket' not in login_screen
 
 print('[6/10] MariaDB-backed registration issues a unique complimentary ticket')
 fan = 'fan_' + uuid.uuid4().hex[:8]
 fan_password = 'strong-local-password'
-_, registered = post_form('/register', {'username':fan,'password':fan_password}, host='soc-player.soccer.trytopwn.test')
+_, registered = post_form('/register', {'username':fan,'password':fan_password}, host='soc.soccer.ttp')
 assert 'Check your ticket.' in registered and 'Your complimentary match ticket' in registered
-_, profile = get('/api/me', host='soc-player.soccer.trytopwn.test')
+_, profile = get('/api/me', host='soc.soccer.ttp')
 profile_data = json.loads(profile)
 assert profile_data['username'] == fan
 ticket_id = int(profile_data['ticket_id'])
 assert 100000 <= ticket_id <= 999999
 try:
-    post_form('/register', {'username':fan,'password':fan_password}, host='soc-player.soccer.trytopwn.test')
+    post_form('/register', {'username':fan,'password':fan_password}, host='soc.soccer.ttp')
     raise AssertionError('Duplicate supporter registration was accepted')
 except urllib.error.HTTPError as err:
     assert err.code == 409
 try:
-    post_form('/login', {'username':fan,'password':'incorrect-password'}, host='soc-player.soccer.trytopwn.test')
+    post_form('/login', {'username':fan,'password':'incorrect-password'}, host='soc.soccer.ttp')
     raise AssertionError('Incorrect supporter password was accepted')
 except urllib.error.HTTPError as err:
     assert err.code == 401
 fan_two = 'fan_' + uuid.uuid4().hex[:8]
-_, registered_two = post_form('/register', {'username':fan_two,'password':fan_password}, host='soc-player.soccer.trytopwn.test')
+_, registered_two = post_form('/register', {'username':fan_two,'password':fan_password}, host='soc.soccer.ttp')
 assert 'Check your ticket.' in registered_two
-_, profile_two = get('/api/me', host='soc-player.soccer.trytopwn.test')
+_, profile_two = get('/api/me', host='soc.soccer.ttp')
 ticket_id_two = int(json.loads(profile_two)['ticket_id'])
 assert 100000 <= ticket_id_two <= 999999 and ticket_id_two != ticket_id
-post_form('/logout', {}, host='soc-player.soccer.trytopwn.test')
-_, logged_back = post_form('/login', {'username':fan,'password':fan_password}, host='soc-player.soccer.trytopwn.test')
+post_form('/logout', {}, host='soc.soccer.ttp')
+_, logged_back = post_form('/login', {'username':fan,'password':fan_password}, host='soc.soccer.ttp')
 assert 'Check your ticket.' in logged_back
-_, profile_after_registration = get('/api/me', host='soc-player.soccer.trytopwn.test')
+_, profile_after_registration = get('/api/me', host='soc.soccer.ttp')
 assert int(json.loads(profile_after_registration)['ticket_id']) == ticket_id
 cookies = '; '.join(c.name + '=' + c.value for c in jar if c.name == 'soccer.sid')
 assert 'soccer.sid=' in cookies, 'No signed supporter session cookie'
@@ -300,18 +300,18 @@ try:
     raise AssertionError('Flag is publicly reachable')
 except urllib.error.HTTPError as err:
     assert err.code == 404
-_, signed_out = post_form('/logout', {}, host='soc-player.soccer.trytopwn.test')
+_, signed_out = post_form('/logout', {}, host='soc.soccer.ttp')
 assert 'Supporter sign in' in signed_out
-_, after_logout = get('/check', host='soc-player.soccer.trytopwn.test')
+_, after_logout = get('/check', host='soc.soccer.ttp')
 assert 'Supporter sign in' in after_logout and 'Check your ticket' not in after_logout
 try:
-    get('/api/me', host='soc-player.soccer.trytopwn.test')
+    get('/api/me', host='soc.soccer.ttp')
     raise AssertionError('Unauthenticated API returned supporter details')
 except urllib.error.HTTPError as err:
     assert err.code == 401
-_, logged_in = post_form('/login', {'username':fan,'password':fan_password}, host='soc-player.soccer.trytopwn.test')
+_, logged_in = post_form('/login', {'username':fan,'password':fan_password}, host='soc.soccer.ttp')
 assert 'Check your ticket.' in logged_in, 'Persisted supporter login failed'
-_, profile_after_login = get('/api/me', host='soc-player.soccer.trytopwn.test')
+_, profile_after_login = get('/api/me', host='soc.soccer.ttp')
 assert int(json.loads(profile_after_login)['ticket_id']) == ticket_id
 print('PASS: real supporter logout, login and assigned ticket persistence')
 print('PASS: upstream file manager -> PHP foothold -> vhost -> MariaDB WebSocket SQLi -> ' + found)

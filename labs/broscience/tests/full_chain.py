@@ -297,7 +297,7 @@ def verify_root_stage(password: str) -> None:
     with tempfile.TemporaryDirectory(prefix="broscience-e2e-") as temp:
         cert = pathlib.Path(temp) / "broscience.crt"
         key = pathlib.Path(temp) / "broscience.key"
-        subject = f"/C=US/ST=CA/L=LA/O=BroScience/OU=Ops/CN={cn}/emailAddress=bill@broscience.htb"
+        subject = f"/C=US/ST=CA/L=LA/O=BroScience/OU=Ops/CN={cn}/emailAddress=bill@broscience.ttp"
         run([
             "openssl", "req", "-x509", "-sha256", "-nodes", "-newkey", "rsa:2048",
             "-keyout", str(key), "-out", str(cert), "-days", "1", "-subj", subject,

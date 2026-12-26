@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS messages (
     message TEXT NOT NULL
 ) ENGINE=InnoDB;
 
-INSERT IGNORE INTO users (email) VALUES ('member@ironpulse.test');
+INSERT IGNORE INTO users (email) VALUES ('member@ironpulse.ttp');
 
 USE ftphosting;
 CREATE TABLE IF NOT EXISTS accounts (

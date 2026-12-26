@@ -10,10 +10,10 @@ Health 是一台 HTB Linux / Medium 机器。玩家可见入口为 HTTP（TCP 80
 将目标 IP 加入 AttackBox 的 hosts 文件：
 
 ~~~text
-TARGET_IP health.test
+TARGET_IP health.ttp
 ~~~
 
-浏览器访问 http://health.test/。HTTP Monitoring Tool 提供一个 Webhook 表单，字段包括：
+浏览器访问 http://health.ttp/。HTTP Monitoring Tool 提供一个 Webhook 表单，字段包括：
 
 - webhookUrl：监控结果发送到的接收地址
 - monitoredUrl：服务器需要检查的 URL

@@ -4,8 +4,8 @@ from html.parser import HTMLParser
 
 import requests
 
-CONSUMER = "http://consumer.oouch.test:5000"
-AUTH = "http://auth.oouch.test:8000"
+CONSUMER = "http://consumer.oouch.ttp:5000"
+AUTH = "http://auth.oouch.ttp:8000"
 
 
 class Inputs(HTMLParser):
@@ -39,7 +39,7 @@ def main():
     require(page.status_code == 200 and token, "Consumer registration page failed")
     response = consumer.post(
         CONSUMER + "/register",
-        data={"username": "normal-check", "email": "normal-check@oouch.test",
+        data={"username": "normal-check", "email": "normal-check@oouch.ttp",
               "password": "NormalCheck!2026", "csrf_token": token},
         allow_redirects=False,
         timeout=10,
@@ -92,7 +92,7 @@ def main():
     require(page.status_code == 200 and token, "Authorization registration page failed")
     response = authorization.post(
         AUTH + "/register/",
-        data={"username": "normal-auth-check", "email": "normal-auth@oouch.test",
+        data={"username": "normal-auth-check", "email": "normal-auth@oouch.ttp",
               "password": "NormalAuth!2026", "ssh_host": "normal.example.test",
               "ssh_username": "normal", "csrfmiddlewaretoken": token},
         headers={"Referer": AUTH + "/register/"},
@@ -108,7 +108,7 @@ def main():
     response = authorization.post(
         profile_url,
         data={"csrfmiddlewaretoken": token, "first_name": "Normal",
-              "last_name": "Check", "email": "normal-auth@oouch.test",
+              "last_name": "Check", "email": "normal-auth@oouch.ttp",
               "ssh_host": "updated.example.test", "ssh_username": "normal"},
         headers={"Referer": profile_url},
         allow_redirects=False,

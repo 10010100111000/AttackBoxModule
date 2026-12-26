@@ -32,11 +32,11 @@ Release date: 2014-04-01
 
 当前运行的是 Nibbleblog 4.0.3。
 
-当前重建的 CMS 会生成指向 `nibbles.trytopwn.test` 的绝对链接。若使用浏览器访问，发现页面链接跳转到该主机名时，将目标 IP 加入本地 hosts：
+当前重建的 CMS 会生成指向 `nibbles.ttp` 的绝对链接。若使用浏览器访问，发现页面链接跳转到该主机名时，将目标 IP 加入本地 hosts：
 
 ~~~bash
 $ TARGET_IP='<TARGET_IP>'
-$ printf '%s nibbles.trytopwn.test\n' "$TARGET_IP" | sudo tee -a /etc/hosts
+$ printf '%s nibbles.ttp\n' "$TARGET_IP" | sudo tee -a /etc/hosts
 ~~~
 
 ## 2. 识别管理员账户并取得初始访问
@@ -48,7 +48,7 @@ $ curl -fsS http://<TARGET_IP>/nibbleblog/content/private/users.xml | grep -o 'u
 username="admin"
 ~~~
 
-站点配置中包含 `Nibbles` 站点名称和 `nibbles@nibbles.local` 通知邮箱。这些内容不是明文凭据，但为管理员口令提供了上下文线索。原题使用弱口令 `nibbles`；这是一次人工猜测，不是从配置文件中读取的密码。用户资料还包含登录失败/黑名单相关信息，因此不应采用暴力破解。
+站点配置中包含 `Nibbles` 站点名称和 `nibbles@nibbles.ttp` 通知邮箱。这些内容不是明文凭据，但为管理员口令提供了上下文线索。原题使用弱口令 `nibbles`；这是一次人工猜测，不是从配置文件中读取的密码。用户资料还包含登录失败/黑名单相关信息，因此不应采用暴力破解。
 
 登录管理后台：
 

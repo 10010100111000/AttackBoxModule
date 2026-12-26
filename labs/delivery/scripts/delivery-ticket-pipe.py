@@ -16,7 +16,7 @@ from email.parser import BytesParser
 import pymysql
 
 ALIAS_RE = re.compile(r"^([0-9]+)@delivery\.trytopwn\.test$", re.IGNORECASE)
-SUPPORT_ADDRESS = "support@delivery.trytopwn.test"
+SUPPORT_ADDRESS = "support@delivery.ttp"
 OSTICKET_PIPE = "/var/www/osticket/api/pipe.php"
 DB = {
     "read_default_file": "/etc/delivery-ticket-router.cnf",

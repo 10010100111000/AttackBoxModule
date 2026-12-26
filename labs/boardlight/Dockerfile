@@ -30,7 +30,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     DOLI_AUTH=dolibarr DOLI_CRON=0 DOLI_DB_SSL=false \
     DOLI_COMPANY_NAME="BoardLight Cybersecurity" DOLI_COMPANY_COUNTRYCODE=US \
     DOLI_ENABLE_MODULES=Societe,Product,Commande,Facture,Stock,Website \
-    DOLI_URL_ROOT=http://crm.boardlight.trytopwn.test \
+    DOLI_URL_ROOT=http://crm.boardlight.ttp \
     WWW_USER_ID=33 WWW_GROUP_ID=33
 RUN apt-get update && apt-get install -y --no-install-recommends \
     apache2 libapache2-mod-php7.4 php7.4-cli php7.4-mysql php7.4-gd \

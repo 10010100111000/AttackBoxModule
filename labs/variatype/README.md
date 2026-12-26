@@ -4,7 +4,7 @@ VariaType is a single-container Linux reconstruction of the retired HTB VariaTyp
 
 ## Player entry points
 
-- TCP/80 — Nginx virtual hosts variatype.test and portal.variatype.test.
+- TCP/80 — Nginx virtual hosts variatype.ttp and portal.variatype.test.
 - TCP/22 — OpenSSH; password authentication is disabled.
 - The public application accepts DesignSpace documents and TTF/OTF master fonts.
 - The client portal provides sign-in, a dashboard, delivery listing, file review and download.
@@ -12,7 +12,7 @@ VariaType is a single-container Linux reconstruction of the retired HTB VariaTyp
 Initially add only the public hostname to the player's hosts file:
 
 ~~~text
-<TARGET_IP> variatype.test
+<TARGET_IP> variatype.ttp
 ~~~
 
 The client portal is a separate virtual host and should be discovered during reconnaissance. Add its hostname only after it has been identified.
@@ -30,7 +30,7 @@ The Web question is not backed by an artificial intermediate Flag. Both real acc
 
 - Nginx serves the PHP portal and proxies the main site to Gunicorn/Flask on loopback.
 - Flask runs as variatype; PHP-FPM runs as www-data.
-- Both applications share /var/www/portal.variatype.test/public/files.
+- Both applications share /var/www/portal.variatype.ttp/public/files.
 - Cron runs /home/steve/bin/process_client_submissions.sh as steve every two minutes.
 - The worker processes designated client submissions from the shared queue; generated font deliveries remain available in the Portal.
 - FontForge is compiled headlessly from the pinned upstream commit.

@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-mkdir -p /run/sshd /run/php /home/ben/.ssh /var/www/soulmate.htb/data /var/www/soulmate.htb/public/assets/images/profiles
+mkdir -p /run/sshd /run/php /home/ben/.ssh /var/www/soulmate.ttp/data /var/www/soulmate.ttp/public/assets/images/profiles
 chown ben:ben /home/ben/.ssh
 chmod 0700 /home/ben/.ssh
-chmod 0750 /var/www/soulmate.htb/data
-chown -R www-data:www-data /var/www/soulmate.htb/data /var/www/soulmate.htb/public/assets/images/profiles
+chmod 0750 /var/www/soulmate.ttp/data
+chown -R www-data:www-data /var/www/soulmate.ttp/data /var/www/soulmate.ttp/public/assets/images/profiles
 
-runuser -u www-data -- php /var/www/soulmate.htb/scripts/init-db.php
+runuser -u www-data -- php /var/www/soulmate.ttp/scripts/init-db.php
 ssh-keygen -A >/dev/null 2>&1
 /opt/erlang/bin/epmd -daemon
 

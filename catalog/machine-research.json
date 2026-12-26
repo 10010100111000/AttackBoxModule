@@ -2475,7 +2475,7 @@
             }
           ],
           "known_differences": [
-            "The original 2million.htb hostname is replaced with 2million.trytopwn.test and documented in the Challenge.",
+            "The original 2million.ttp hostname is replaced with 2million.ttp and documented in the Challenge.",
             "Captured logo and favicon assets are replaced by local SVG assets; external avatar URLs are localized to the lab host.",
             "Private PHP backend source was not found; handlers are reconstructed from published source fragments and observed API contracts.",
             "Rules and Change Log page copy is simplified because the original full page bodies were not included in the reviewed public capture."
@@ -2906,7 +2906,7 @@
         "release_date": "20 Aug 2022",
         "status": "merged_main_ghcr_published",
         "existing_lab_id": "health",
-        "selection_note": "Existing Lab merged into main via PR #198. Original three-Flag player chain and main GHCR publication passed. Latest desktop Chromium + normal-business + full Web-to-Root revalidation #47684062468 passed. Audit branch now corrects the Root Challenge to start independently from the initial HTTP entry, adds the health.test mapping to the Web Challenge, adds stage-specific Hints to all three Challenge Quiz blocks, and corrects Root terminology. Composer reproducibility remains a separate engineering gap: Dockerfile runs composer update without a committed composer.lock.",
+        "selection_note": "Existing Lab merged into main via PR #198. Original three-Flag player chain and main GHCR publication passed. Latest desktop Chromium + normal-business + full Web-to-Root revalidation #47684062468 passed. Audit branch now corrects the Root Challenge to start independently from the initial HTTP entry, adds the health.ttp mapping to the Web Challenge, adds stage-specific Hints to all three Challenge Quiz blocks, and corrects Root terminology. Composer reproducibility remains a separate engineering gap: Dockerfile runs composer update without a committed composer.lock.",
         "tags": [
           "feroxbuster",
           "laravel",

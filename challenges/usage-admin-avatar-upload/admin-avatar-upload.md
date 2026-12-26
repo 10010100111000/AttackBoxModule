@@ -14,7 +14,7 @@ Daily Blogs 为站点管理人员提供独立的账户管理界面。管理员�
 **访问入口：** `http://<TARGET_IP>:80/`。公开 Web 服务开放在 TCP 80。将目标 IP 添加到本机 hosts 文件：
 
 ```text
-<TARGET_IP> usage.trytopwn.test
+<TARGET_IP> usage.ttp
 ```
 
 管理后台使用独立虚拟主机；请从公开站点开始，通过正常的资产枚举发现其入口，不要预先添加未发现的主机名。

@@ -18,13 +18,13 @@ RUN set -eux; \
     sed -i '/imklog/d' /etc/rsyslog.conf; \
     grep -q '^smtp      inet  n       -       n       -       -       smtpd$' /etc/postfix/master.cf; \
     rm -rf /var/lib/apt/lists/*; \
-    mkdir -p /run/sshd /var/www/cat.trytopwn.test/uploads /var/www/flags /databases \
+    mkdir -p /run/sshd /var/www/cat.ttp/uploads /var/www/flags /databases \
       /etc/gitea /var/lib/gitea/custom/conf /var/lib/gitea/data /var/lib/gitea/log \
       /var/lib/gitea/repositories /var/mail /opt/cat
 COPY --from=gitea-binary /app/gitea/gitea.xz /opt/gitea.xz
 COPY --from=gitea-binary /lib/ld-musl-x86_64.so.1 /lib/ld-musl-x86_64.so.1
 COPY --from=gitea-binary /lib/libc.musl-x86_64.so.1 /lib/libc.musl-x86_64.so.1
-COPY site/ /var/www/cat.trytopwn.test/
+COPY site/ /var/www/cat.ttp/
 COPY config/apache-cat.conf /etc/apache2/sites-available/000-default.conf
 COPY config/php-cat.ini /etc/php/7.4/apache2/conf.d/99-cat.ini
 COPY config/sshd_config /etc/ssh/sshd_config
@@ -43,9 +43,9 @@ RUN set -eu; \
     groupadd --gid 1003 reviewer; useradd --uid 1002 --create-home --groups mail,reviewer --shell /bin/bash jobert; \
     useradd --system --uid 114 --home-dir /home/git --create-home --shell /bin/bash git; \
     chown -R git:git /var/lib/gitea; \
-    chown -R www-data:www-data /var/www/cat.trytopwn.test /databases; \
-    chmod 0755 /var/www/cat.trytopwn.test; \
-    chmod 0775 /var/www/cat.trytopwn.test/uploads; \
+    chown -R www-data:www-data /var/www/cat.ttp /databases; \
+    chmod 0755 /var/www/cat.ttp; \
+    chmod 0775 /var/www/cat.ttp/uploads; \
     a2enmod rewrite headers; \
     chmod 0600 /opt/cat/schema.sql; \
     chmod 0700 /opt/cat/scripts/entrypoint.sh /opt/cat/scripts/init-gitea.sh /opt/cat/scripts/seed-access-log.sh /opt/cat/scripts/healthcheck.sh; \

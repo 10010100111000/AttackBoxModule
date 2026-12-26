@@ -83,7 +83,7 @@ RUN set -eux; \
     test -s /opt/era/template.sqlite
 EXPOSE 21 80 30000-30010
 HEALTHCHECK --interval=25s --timeout=7s --start-period=35s --retries=3 \
-  CMD curl -fsS -H 'Host: era.test' http://127.0.0.1/ >/dev/null \
-  && curl -fsS -H 'Host: file.era.test' http://127.0.0.1/login.php >/dev/null \
+  CMD curl -fsS -H 'Host: era.ttp' http://127.0.0.1/ >/dev/null \
+  && curl -fsS -H 'Host: file.era.ttp' http://127.0.0.1/login.php >/dev/null \
   && bash -c 'echo > /dev/tcp/127.0.0.1/21 && echo > /dev/tcp/127.0.0.1/22'
 ENTRYPOINT ["/usr/local/sbin/era-entrypoint"]

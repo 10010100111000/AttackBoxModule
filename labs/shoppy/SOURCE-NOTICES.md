@@ -2,7 +2,7 @@
 
 ## Original Shoppy static assets
 
-The following files are reused from [TomerSitton/CTFs](https://github.com/TomerSitton/CTFs/tree/aee6151d6312295074f35f04f45f1121300198ef/HackTheBox/Shoppy/shoppy.htb), at commit `aee6151d6312295074f35f04f45f1121300198ef`. They are included with permission from the repository owner:
+The following files are reused from [TomerSitton/CTFs](https://github.com/TomerSitton/CTFs/tree/aee6151d6312295074f35f04f45f1121300198ef/HackTheBox/Shoppy/shoppy.ttp), at commit `aee6151d6312295074f35f04f45f1121300198ef`. They are included with permission from the repository owner:
 
 - `main.js`: original Shoppy wait-page behavior (preloader, layout initialization, Parallax startup, and 2030-10-31 countdown rendering).
 - `jquery.js`: jQuery 1.10.2. Copyright 2005, 2013 jQuery Foundation, Inc. and other contributors. MIT license; the original copyright/license header is retained in the file.

@@ -14,9 +14,9 @@ Reset 的维护人员留下了一套旧管理门户。最近一次交接只提�
 
 请从门户入口开始完成检查，并提交管理面板中的维护参考记录。
 
-访问入口：http://reset.trytopwn.test/
+访问入口：http://reset.ttp/
 
-将分配的实例 IP 映射到 hosts：`<靶机 IP> reset.trytopwn.test`。
+将分配的实例 IP 映射到 hosts：`<靶机 IP> reset.ttp`。
 
 ~~~quiz
 title: 管理面板中的维护参考记录

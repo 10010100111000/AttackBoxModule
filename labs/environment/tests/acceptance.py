@@ -63,7 +63,7 @@ def main():
     token = re.search(r'name="_token"\s+value="([^"]+)"', page.text)
     assert token, "login page did not expose a CSRF token"
     login = session.post(f"{base}/login?--env=preprod",
-                         data={"_token": token.group(1), "email": "hish@environment.test",
+                         data={"_token": token.group(1), "email": "hish@environment.ttp",
                                "password": "invalid", "remember": "False"},
                          timeout=timeout)
     assert login.status_code in (200, 302), f"login returned HTTP {login.status_code}"

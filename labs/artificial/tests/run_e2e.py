@@ -25,7 +25,7 @@ from urllib.request import HTTPCookieProcessor, Request, build_opener, urlopen
 import tensorflow as tf
 
 
-TARGET = os.environ.get("TARGET", "artificial.trytopwn.test")
+TARGET = os.environ.get("TARGET", "artificial.ttp")
 STAGE = os.environ.get("ARTIFICIAL_STAGE", "full").lower()
 if STAGE not in {"web", "full"}:
     raise SystemExit("ARTIFICIAL_STAGE must be web or full")
@@ -163,7 +163,7 @@ def model_id_from_dashboard(dashboard: str, filename: str) -> str:
 def upload_and_trigger(opener, model_path: Path):
     credentials = {
         "username": "e2e_learner",
-        "email": "e2e_learner@artificial.trytopwn.test",
+        "email": "e2e_learner@artificial.ttp",
         "password": "e2e-temporary-password"
     }
     register_body = urlencode(credentials).encode("utf-8")

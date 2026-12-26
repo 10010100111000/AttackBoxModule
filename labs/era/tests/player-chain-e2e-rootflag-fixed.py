@@ -125,7 +125,7 @@ def main():
     if not link:
         raise RuntimeError("public landing page did not expose a portal URL")
     host = link.group(1)
-    if host != "file.era.test":
+    if host != "file.era.ttp":
         raise RuntimeError("unexpected portal Host discovered: " + host)
     print("PASS public IP:80 entry and portal hostname discovery")
 

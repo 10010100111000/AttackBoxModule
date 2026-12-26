@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 FROM node:20.18.1-bookworm-slim AS web-build
 # NextAuth middleware is bundled during next build; pin its canonical public URL at build time.
-ENV NEXTAUTH_URL=http://previous.test
+ENV NEXTAUTH_URL=http://previous.ttp
 WORKDIR /src
 COPY package.json ./
 RUN npm install --no-audit --no-fund
@@ -84,13 +84,13 @@ chown root:root /opt/examples/main.tf
 chmod 0644 /opt/examples/main.tf
 chmod 0440 /etc/sudoers.d/previous
 visudo -cf /etc/sudoers.d/previous
-mkdir -p /opt/provider-mirror/previous.test/terraform/examples/0.1.0/linux_amd64
-cp /usr/local/go/bin/terraform-provider-examples /opt/provider-mirror/previous.test/terraform/examples/0.1.0/linux_amd64/terraform-provider-examples_v0.1.0
+mkdir -p /opt/provider-mirror/previous.ttp/terraform/examples/0.1.0/linux_amd64
+cp /usr/local/go/bin/terraform-provider-examples /opt/provider-mirror/previous.ttp/terraform/examples/0.1.0/linux_amd64/terraform-provider-examples_v0.1.0
 cat > /tmp/terraform-init.rc <<'TFR'
 provider_installation {
   filesystem_mirror {
     path = "/opt/provider-mirror"
-    include = ["previous.test/terraform/examples"]
+    include = ["previous.ttp/terraform/examples"]
   }
 }
 TFR
@@ -99,7 +99,7 @@ rm -rf /opt/provider-mirror /tmp/terraform-init.rc
 cat > /home/jeremy/.terraformrc <<'TFR'
 provider_installation {
   dev_overrides {
-    "previous.test/terraform/examples" = "/usr/local/go/bin"
+    "previous.ttp/terraform/examples" = "/usr/local/go/bin"
   }
   direct {}
 }

@@ -37,7 +37,7 @@ docker build -f labs/twomillion/Dockerfile -t ttp-twomillion:web labs/twomillion
 docker run --rm -d --name twomillion-web -p 127.0.0.1:18080:80 ttp-twomillion:web
 ~~~
 
-Add 127.0.0.1 2million.trytopwn.test to the player's hosts file, then open http://2million.trytopwn.test:18080/.
+Add 127.0.0.1 2million.ttp to the player's hosts file, then open http://2million.ttp:18080/.
 
 Keep the vulnerable application on an isolated lab network; do not expose it to the public Internet.
 

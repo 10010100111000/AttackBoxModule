@@ -16,7 +16,7 @@ class AppServiceProvider extends ServiceProvider
         Config::set('filesystems.disks.admin', [
             'driver' => 'local',
             'root' => public_path('uploads'),
-            'url' => rtrim((string) env('APP_URL', 'http://usage.trytopwn.test'), '/') . '/uploads',
+            'url' => rtrim((string) env('APP_URL', 'http://usage.ttp'), '/') . '/uploads',
             'visibility' => 'public',
             'throw' => false,
         ]);

@@ -99,7 +99,7 @@ assert "sudo -S -l" not in entrypoint
 assert "EXPOSE 22 80 512 513 514" in dockerfile
 assert "jammy main restricted universe multiverse" in dockerfile
 assert "jammy-updates main restricted universe multiverse" in dockerfile
-assert "reset.trytopwn.test" in (LAB / "config/000-default.conf").read_text(encoding="utf-8")
+assert "reset.ttp" in (LAB / "config/000-default.conf").read_text(encoding="utf-8")
 assert "rsh-redone-client=85-3" in attacker_apt_lock
 
 # Reproducible Ubuntu base, repository snapshot and explicit package versions.
@@ -142,7 +142,7 @@ for package in (
 assert "lab: reset" in machine_challenge and "lab: reset" in web_challenge
 assert "Credential Disclosure" in web_challenge
 assert "Authentication Bypass" not in web_challenge
-assert "<靶机 IP> reset.trytopwn.test" in web_challenge
+assert "<靶机 IP> reset.ttp" in web_challenge
 assert "Log Poisoning" in machine_challenge and "R-Services" in machine_challenge
 
 # Keep the E2E privilege-escalation test aligned with the documented Nano path.

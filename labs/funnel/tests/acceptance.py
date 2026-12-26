@@ -57,7 +57,7 @@ def read_fixture_documents():
     candidates = []
     for _, address in recipients:
         local, sep, domain = address.rpartition("@")
-        assert sep and domain == "funnel.htb", "Unexpected training email domain"
+        assert sep and domain == "funnel.ttp", "Unexpected training email domain"
         assert re.fullmatch(r"[a-z][a-z0-9_-]{0,31}", local), "Invalid fixture account name"
         if local not in candidates:
             candidates.append(local)

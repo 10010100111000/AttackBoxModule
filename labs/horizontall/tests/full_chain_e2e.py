@@ -58,12 +58,12 @@ def main() -> None:
     require("Horizontall" in home.text, "public HTTP entry did not serve the Horizontall site")
     bundle = session.get(HTTP + "/assets/app.js", timeout=20)
     bundle.raise_for_status()
-    require("api-prod.horizontall.test/reviews" in bundle.text,
+    require("api-prod.horizontall.ttp/reviews" in bundle.text,
             "public JavaScript did not disclose the API virtual host")
     print(f"PASS: direct IP:80 entry {TARGET_IP} and API hostname discovered from the public frontend")
 
     api_headers = {
-        "Host": "api-prod.horizontall.test",
+        "Host": "api-prod.horizontall.ttp",
         "Accept": "application/json",
     }
     init = session.get(HTTP + "/admin/init", headers=api_headers, timeout=20)

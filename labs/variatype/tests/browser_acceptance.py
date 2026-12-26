@@ -10,8 +10,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-PUBLIC_URL = os.environ.get("VARIATYPE_PUBLIC_URL", "http://variatype.test:18080")
-PORTAL_URL = os.environ.get("VARIATYPE_PORTAL_URL", "http://portal.variatype.test:18080")
+PUBLIC_URL = os.environ.get("VARIATYPE_PUBLIC_URL", "http://variatype.ttp:18080")
+PORTAL_URL = os.environ.get("VARIATYPE_PORTAL_URL", "http://portal.variatype.ttp:18080")
 SCREENSHOT_DIR = Path(os.environ.get("VARIATYPE_SCREENSHOT_DIR", "/tmp/variatype-browser-screenshots"))
 PYTHON = os.environ.get("PYTHON", "python3")
 

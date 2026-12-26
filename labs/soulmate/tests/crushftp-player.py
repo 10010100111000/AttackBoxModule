@@ -16,8 +16,8 @@ USERNAME = os.environ.get("CRUSHFTP_CI_USERNAME", "ttp_ci_" + secrets.token_hex(
 PASSWORD = os.environ.get("CRUSHFTP_CI_PASSWORD", "CI-" + secrets.token_urlsafe(18))
 PROBE = Path(__file__).with_name("webshell-probe.php")
 FUNCTION_PATH = "/WebInterface/function/"
-FTP_HOST = "ftp.soulmate.trytopwn.test"
-SITE_HOST = "soulmate.trytopwn.test"
+FTP_HOST = "ftp.soulmate.ttp"
+SITE_HOST = "soulmate.ttp"
 STAGE = os.environ.get("SOULMATE_STAGE", "root")
 VALID_STAGES = {"admin", "web", "credential", "user", "root"}
 if STAGE not in VALID_STAGES:
@@ -76,7 +76,7 @@ def main() -> None:
   <vfs_items_subitem type="properties">
     <name>webProd</name><path>/</path>
     <vfs_item type="vector">
-      <vfs_item_subitem type="properties"><type>DIR</type><url>FILE://var/www/soulmate.htb/public/</url></vfs_item_subitem>
+      <vfs_item_subitem type="properties"><type>DIR</type><url>FILE://var/www/soulmate.ttp/public/</url></vfs_item_subitem>
     </vfs_item>
   </vfs_items_subitem>
 </vfs_items>'''

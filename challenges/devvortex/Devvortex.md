@@ -19,7 +19,7 @@ title: 识别隐藏虚拟主机
 kind: question
 prompt: |
   通过 HTTP Host 枚举发现的 Joomla 站点主机名是什么？
-answer: "dev.devvortex.test"
+answer: "dev.devvortex.ttp"
 hint: |
   从公开页面获得基础域名后，比较同一 IP 对不同 Host 请求的响应差异。
 match: trim

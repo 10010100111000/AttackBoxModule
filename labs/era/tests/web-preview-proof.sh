@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Verify the admin Web preview opens a native internal SSH2 stream.
 set -euo pipefail
-host='Host: file.era.test'
+host='Host: file.era.ttp'
 base='http://127.0.0.1'
 temp="$(mktemp -d)"
 trap 'rm -rf "$temp"' EXIT

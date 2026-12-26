@@ -20,8 +20,8 @@ resolver.timeout=3
 resolver.lifetime=7
 reverse=dns.reversename.from_address(IP)
 ptr=[str(x.target).rstrip(".") for x in resolver.resolve(reverse,"PTR")]
-demand("ns1.cronos.test" in ptr,"Reverse PTR does not identify nameserver")
-zone=dns.zone.from_xfr(dns.query.xfr(IP,"cronos.test",timeout=8))
+demand("ns1.cronos.ttp" in ptr,"Reverse PTR does not identify nameserver")
+zone=dns.zone.from_xfr(dns.query.xfr(IP,"cronos.ttp",timeout=8))
 names={str(x) for x in zone.nodes}
 demand("admin" in names and "www" in names and "_stage" in names,"AXFR missing original vhost or stage TXT")
 txt=zone.find_rdataset("_stage",dns.rdatatype.TXT)
@@ -33,21 +33,21 @@ if STAGE == "dns":
 
 home=requests.get(BASE+"/",timeout=12)
 demand(home.status_code==200 and "Apache" in home.text,"Default IP landing missing")
-laravel=requests.get(BASE+"/",headers={"Host":"cronos.test"},timeout=15)
+laravel=requests.get(BASE+"/",headers={"Host":"cronos.ttp"},timeout=15)
 resource_links=("https://laravel.com/docs","https://laracasts.com","https://laravel-news.com","https://forge.laravel.com","https://github.com/laravel/laravel")
 demand(laravel.status_code==200 and "Cronos" in laravel.text
        and all(x.lower() in laravel.text.lower() for x in ("Documentation","Laracasts","News","Forge","GitHub"))
        and all(x in laravel.text for x in resource_links),
        "Cronos public Laravel landing page or its original resource links are missing")
-css=requests.get(BASE+"/cronos.css",headers={"Host":"cronos.test"},timeout=12)
+css=requests.get(BASE+"/cronos.css",headers={"Host":"cronos.ttp"},timeout=12)
 demand(css.status_code==200 and ".landing" in css.text,"Cronos landing page stylesheet is not served by the Laravel VHost")
-front_controller=requests.get(BASE+"/index.php",headers={"Host":"cronos.test"},timeout=15)
+front_controller=requests.get(BASE+"/index.php",headers={"Host":"cronos.ttp"},timeout=15)
 demand(front_controller.status_code==200 and "Cronos" in front_controller.text,"Laravel index.php front controller is unavailable")
-www=requests.get(BASE+"/",headers={"Host":"www.cronos.test"},timeout=15)
-demand(www.status_code==200 and "Cronos" in www.text,"www.cronos.test does not serve the public Cronos page")
+www=requests.get(BASE+"/",headers={"Host":"www.cronos.ttp"},timeout=15)
+demand(www.status_code==200 and "Cronos" in www.text,"www.cronos.ttp does not serve the public Cronos page")
 
 http=requests.Session()
-http.headers.update({"Host":"admin.cronos.test"})
+http.headers.update({"Host":"admin.cronos.ttp"})
 admin=http.get(BASE+"/",timeout=12)
 demand(admin.status_code==200 and all(x in admin.text for x in ("Login","UserName :","Password :","Submit","Advertisement","offline lab")),
        "Admin login page or original Advertisement slot is missing")

@@ -11,13 +11,13 @@ app = Flask(__name__, template_folder="templates", static_folder="static")
 UPLOADS = Path("/opt/forge/uploads")
 FLAG_DIR = Path("/opt/forge/flags")
 UPLOADS.mkdir(parents=True, exist_ok=True)
-DENYLIST = ["forge.test", "127.0.0.1", "10.10.10.10", "::1", "localhost", "0.0.0.0", "[0:0:0:0:0:0:0:0]"]
+DENYLIST = ["forge.ttp", "127.0.0.1", "10.10.10.10", "::1", "localhost", "0.0.0.0", "[0:0:0:0:0:0:0:0]"]
 ALLOWED_PUBLIC_SCHEMES = {"http", "https"}
 ALLOWED_ADMIN_SCHEMES = {"http", "https", "ftp", "ftps"}
 # FTPS uses explicit TLS via FTP_TLS; the FTP importer above protects the data channel with PROT P.
 
 def is_admin_request():
-    return request.host.split(":")[0].lower() == "admin.forge.test"
+    return request.host.split(":")[0].lower() == "admin.forge.ttp"
 
 def image_mime(data):
     """Classify genuine picture bytes; don't interfere with text/FTP imports."""

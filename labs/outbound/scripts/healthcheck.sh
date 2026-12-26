@@ -5,7 +5,7 @@ echo "CHECK mariadb"
 mariadb-admin --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot ping --silent
 
 echo "CHECK Roundcube HTTP"
-curl --max-time 5 -fsS -H 'Host: mail.outbound.test' http://127.0.0.1/ | grep -q '"rcversion":10610'
+curl --max-time 5 -fsS -H 'Host: mail.outbound.ttp' http://127.0.0.1/ | grep -q '"rcversion":10610'
 
 echo "CHECK player and internal service ports"
 nc -z 127.0.0.1 22

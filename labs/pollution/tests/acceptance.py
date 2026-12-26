@@ -10,8 +10,8 @@ import time
 import requests
 
 BASE = "http://pollution-target"
-FORUM = "http://forum.collect.trytopwn.test"
-DEVELOPERS = "http://developers.collect.trytopwn.test"
+FORUM = "http://forum.collect.ttp"
+DEVELOPERS = "http://dev.collect.ttp"
 WEB_FLAG = os.environ["EXPECTED_WEB_FLAG"]
 ROLE_TOKEN = os.environ.get("EXPECTED_ROLE_TOKEN", "")
 TOKEN = os.environ.get("REDIS_PASSWORD", "COLLECTR3D1SPASS")

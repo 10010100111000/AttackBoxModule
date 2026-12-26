@@ -36,20 +36,20 @@ with app.app_context():
     db.create_all()
     if Seller.query.count():
         # Preserve business changes on container restart; never rewrite Flags.
-        assert Seller.query.filter_by(s_email="alex@ledger.local").first()
+        assert Seller.query.filter_by(s_email="alex@ledger.ttp").first()
     else:
-        make_seller("S001", "Alex Morgan", "alex@ledger.local",
+        make_seller("S001", "Alex Morgan", "alex@ledger.ttp",
                     "24 Maple Road", "ledger2026")
-        make_seller("S002", "Finance Operations", "finance@ledger.local",
+        make_seller("S002", "Finance Operations", "finance@ledger.ttp",
                     "Private finance office", "finance-local-only")
-        make_seller("S003", "Compliance Office", "compliance@ledger.local",
+        make_seller("S003", "Compliance Office", "compliance@ledger.ttp",
                     "Corporate archive reference " + flags["office"],
                     "compliance-local-only")
         make_customer("C001", "Northwind Workshop", "billing@northwind.test", "S001")
         # Stage 1 is in an ordinary confidential client record, not an API.
         make_customer("C002", "Quarterly reconciliation " + flags["invoice"],
-                      "audits@finops.test", "S002")
-        make_customer("C003", "Operations Review", "ops@ledger.test", "S003")
+                      "audits@finops.ttp", "S002")
+        make_customer("C003", "Operations Review", "ops@ledger.ttp", "S003")
         make_product("P001", "Website Maintenance", "S001", "180.00")
         make_product("P002", "Quarterly Review", "S002", "260.00")
         # Stage 2 is an inventory item invisible in the seller's catalogue.

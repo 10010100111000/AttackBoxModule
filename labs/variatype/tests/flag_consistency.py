@@ -32,8 +32,8 @@ for path in (repo / "challenges/variatype/writeup.md", repo / "challenges/variat
     assert "TTP{vty4m6q2p7k3d5wx}" not in content
     assert "TTP{r7d2k5m9x4q6v3pz}" not in content
 
-assert "http://variatype.test" not in full_text
-assert "http://portal.variatype.test" not in full_text
+assert "http://variatype.ttp" not in full_text
+assert "http://portal.variatype.ttp" not in full_text
 
 web_writeup = (repo / "challenges/variatype-web/writeup.md").read_text()
 assert "www-data" in web_writeup

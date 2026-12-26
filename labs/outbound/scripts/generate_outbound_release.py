@@ -89,7 +89,7 @@ def sync_challenge(path: Path, expected_keys: tuple[str, ...], entry_kind: str, 
             raise SystemExit(f"{path.relative_to(REPO_ROOT)}: missing {field} metadata")
     brief = body.split("~~~quiz", 1)[0]
     if entry_kind == "web":
-        if "http://mail.outbound.test/" not in brief or "将靶机 IP 映射到" not in brief:
+        if "http://mail.outbound.ttp/" not in brief or "将靶机 IP 映射到" not in brief:
             raise SystemExit(f"{path.relative_to(REPO_ROOT)}: missing explicit Webmail entry or host mapping")
     elif re.search(r"https?://|mail\.outbound\.test|映射到靶机 IP|SSH 服务.{0,20}:\d+", brief, re.I):
         raise SystemExit(f"{path.relative_to(REPO_ROOT)}: non-Web Challenge must not disclose an HTTP/SSH entry or Host")

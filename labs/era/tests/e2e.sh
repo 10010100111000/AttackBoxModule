@@ -4,7 +4,7 @@ set -euo pipefail
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 site='http://127.0.0.1'
-host='Host: file.era.test'
+host='Host: file.era.ttp'
 curl -fsS -H "$host" "$site/register.php" | grep -Fq 'Create an account'
 home="$(curl -fsS -H "$host" "$site/")"
 printf '%s' "$home" | grep -Fq 'href="/register.php">Create an account</a>'

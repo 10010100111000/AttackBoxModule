@@ -13,7 +13,7 @@ PROJECT_DIR = BASE_DIR.parent
 GAME_DIR = BASE_DIR / "game" if (BASE_DIR / "game").is_dir() else PROJECT_DIR / "game"
 DATA_DIR = Path(os.environ.get("DATA_DIR", "/data"))
 DB_PATH = DATA_DIR / "goodgames.sqlite3"
-ADMIN_HOST = "internal-administration.goodgames.trytopwn.test"
+ADMIN_HOST = "adm.goodgames.ttp"
 
 app = Flask(
     __name__,
@@ -82,11 +82,11 @@ def init_db():
         )
         conn.execute(
             "INSERT OR IGNORE INTO user (username, email, password) VALUES (?, ?, ?)",
-            ("admin", "admin@goodgames.trytopwn.test", md5_hex("superadministrator")),
+            ("admin", "admin@goodgames.ttp", md5_hex("superadministrator")),
         )
         conn.execute(
             "INSERT OR IGNORE INTO user (username, email, password) VALUES (?, ?, ?)",
-            ("james", "james@goodgames.trytopwn.test", md5_hex("james123")),
+            ("james", "james@goodgames.ttp", md5_hex("james123")),
         )
         conn.execute(
             """CREATE TABLE IF NOT EXISTS contact_requests (
@@ -327,11 +327,11 @@ def admin_settings():
     if request.method == "POST":
         raw_name = request.form.get("name", "")
         with database() as conn:
-            conn.execute("UPDATE user SET username = ? WHERE email = ?", (raw_name, "admin@goodgames.trytopwn.test"))
+            conn.execute("UPDATE user SET username = ? WHERE email = ?", (raw_name, "admin@goodgames.ttp"))
         return redirect(url_for("admin_settings"))
 
     with database() as conn:
-        row = conn.execute("SELECT username, email FROM user WHERE email = ?", ("admin@goodgames.trytopwn.test",)).fetchone()
+        row = conn.execute("SELECT username, email FROM user WHERE email = ?", ("admin@goodgames.ttp",)).fetchone()
     raw_name = row["username"] if row else "admin"
     # INTENTIONAL LAB VULNERABILITY: stored user input is compiled as a Jinja template.
     rendered_name = render_template_string(raw_name)
@@ -340,7 +340,7 @@ def admin_settings():
         segment="settings",
         parent="pages",
         profile_name=rendered_name,
-        profile_email=row["email"] if row else "admin@goodgames.trytopwn.test",
+        profile_email=row["email"] if row else "admin@goodgames.ttp",
     )
 
 

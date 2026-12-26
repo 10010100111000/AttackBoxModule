@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 curl -fsS --max-time 3 http://127.0.0.1/health.php | grep -qx ok
-curl -fsS --max-time 3 -H 'Host: soulmate.trytopwn.test' http://127.0.0.1/ | grep -q 'Meet someone'
+curl -fsS --max-time 3 -H 'Host: soulmate.ttp' http://127.0.0.1/ | grep -q 'Meet someone'
 ss -lnt | grep -q '0.0.0.0:22'
 ss -lnt | grep -q '0.0.0.0:80'
 ss -lnt | grep -q '127.0.0.1:2222'
@@ -18,7 +18,7 @@ grep -Fq '{vsn, "5.2.9"}' /opt/erlang/lib/erlang/lib/ssh-5.2.9/ebin/ssh.app
 
 if [ -f /opt/crushftp/CrushFTP.jar ]; then
     test -f /opt/crushftp/.ttp-ready
-    status="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 5 -H 'Host: ftp.soulmate.trytopwn.test' http://127.0.0.1/ || true)"
+    status="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 5 -H 'Host: ftp.soulmate.ttp' http://127.0.0.1/ || true)"
     case "$status" in
         200|301|302|401|403) ;;
         *) echo "CrushFTP WebInterface unavailable (HTTP $status)" >&2; exit 1 ;;

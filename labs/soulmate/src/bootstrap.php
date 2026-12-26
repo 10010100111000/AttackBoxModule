@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const SOULMATE_ROOT = '/var/www/soulmate.htb';
+const SOULMATE_ROOT = '/var/www/soulmate.ttp';
 const SOULMATE_DB = SOULMATE_ROOT . '/data/soulmate.db';
 
 if (session_status() !== PHP_SESSION_ACTIVE) {
@@ -113,5 +113,5 @@ function render_header(string $title): void
 
 function render_footer(): void
 {
-    echo '</main><footer class="site-footer"><span>Good conversations start somewhere.</span><span><a href="mailto:hello@soulmate.trytopwn.test">hello@soulmate.trytopwn.test</a> · Soulmate community</span></footer></body></html>';
+    echo '</main><footer class="site-footer"><span>Good conversations start somewhere.</span><span><a href="mailto:hello@soulmate.ttp">hello@soulmate.ttp</a> · Soulmate community</span></footer></body></html>';
 }

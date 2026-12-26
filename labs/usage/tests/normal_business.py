@@ -10,13 +10,13 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-BASE = "http://usage.trytopwn.test"
+BASE = "http://usage.ttp"
 TARGET_IP = os.environ.get("TARGET_IP")
 if not TARGET_IP:
     raise RuntimeError("TARGET_IP must be supplied by the isolated E2E runner")
 with open("/etc/hosts", "a", encoding="utf-8") as hosts:
-    hosts.write("\n" + TARGET_IP + "\tusage.trytopwn.test\n")
-assert socket.gethostbyname("usage.trytopwn.test") == TARGET_IP
+    hosts.write("\n" + TARGET_IP + "\tusage.ttp\n")
+assert socket.gethostbyname("usage.ttp") == TARGET_IP
 
 
 def client():
@@ -58,7 +58,7 @@ def main():
     guest = client()
     status, home, _ = request(guest, "/")
     assert status == 200 and "Latest articles" in home and "Backups that are actually useful" in home
-    assert "admin.usage.trytopwn.test" not in home, "Public navigation must not directly disclose the admin vhost"
+    assert "admin.usage.ttp" not in home, "Public navigation must not directly disclose the admin vhost"
     status, filtered, _ = request(guest, "/?q=backups")
     assert status == 200 and "Backups that are actually useful" in filtered
     assert "Finding time for deep work" not in filtered
@@ -73,7 +73,7 @@ def main():
 
     status, register, _ = request(guest, "/registration")
     assert status == 200
-    email = "daily-" + uuid.uuid4().hex[:12] + "@usage.trytopwn.test"
+    email = "daily-" + uuid.uuid4().hex[:12] + "@usage.ttp"
     password = "DailyBlogs2026!Good"
     status, created, dest = request(guest, "/registration", {
         "_token": csrf(register), "name": "Blog Tester",
@@ -113,7 +113,7 @@ def main():
     token = csrf(forgot)
     status, true_case, _ = request(visitor, "/forget-password", {"_token": token, "email": email})
     status2, false_case, _ = request(visitor, "/forget-password", {
-        "_token": token, "email": "missing-" + uuid.uuid4().hex + "@usage.trytopwn.test"
+        "_token": token, "email": "missing-" + uuid.uuid4().hex + "@usage.ttp"
     })
     assert status == status2 == 200
     assert "If this address is registered" in true_case

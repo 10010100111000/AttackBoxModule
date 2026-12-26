@@ -3,7 +3,7 @@
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 
-const baseUrl = process.argv[2] || "http://horizontall.test";
+const baseUrl = process.argv[2] || "http://horizontall.ttp";
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
@@ -20,7 +20,7 @@ const baseUrl = process.argv[2] || "http://horizontall.test";
     });
   });
   page.on("response", (response) => {
-    if (response.url().includes("api-prod.horizontall.test/reviews")) {
+    if (response.url().includes("api-prod.horizontall.ttp/reviews")) {
       apiResponses.push({ url: response.url(), status: response.status() });
     }
   });

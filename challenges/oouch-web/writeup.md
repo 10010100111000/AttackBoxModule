@@ -51,18 +51,18 @@ Django -> Authorization Server
 
 通过 `http://<靶机IP>:5000/` 访问 Consumer，注册并登录一个普通账户。Web 阶段直接从已提供的站点入口开始，不需要先枚举其他服务。
 
-在个人资料页打开 OAuth Connections，点击 Connect account。浏览器会收到来自 Consumer 的重定向响应。检查该响应的 `Location` Header：授权服务的主机名会出现在目标 URL 中，`redirect_uri` 参数则会暴露 Consumer 的回调主机名。当前重建环境使用 `auth.oouch.test:8000` 和 `consumer.oouch.test:5000`。
+在个人资料页打开 OAuth Connections，点击 Connect account。浏览器会收到来自 Consumer 的重定向响应。检查该响应的 `Location` Header：授权服务的主机名会出现在目标 URL 中，`redirect_uri` 参数则会暴露 Consumer 的回调主机名。当前重建环境使用 `auth.oouch.ttp:8000` 和 `consumer.oouch.ttp:5000`。
 
 将发现的两个名称映射到靶机 IP：
 
 ~~~bash
-$ printf '%s consumer.oouch.test auth.oouch.test\n' '<靶机IP>' | sudo tee -a /etc/hosts
+$ printf '%s consumer.oouch.ttp auth.oouch.ttp\n' '<靶机IP>' | sudo tee -a /etc/hosts
 ~~~
 
 配置完成后，使用对应主机名重新访问两个应用，并注册一个自己控制的 Authorization 账户。随后再次启动 Consumer 的外部账户连接流程；浏览器会跳转到 Authorization 的授权页面。完成授权后，Consumer 会收到类似下面的回调：
 
 ~~~text
-http://consumer.oouch.test:5000/oauth/connect/token?code=<一次性授权码>&state=<随机状态>
+http://consumer.oouch.ttp:5000/oauth/connect/token?code=<一次性授权码>&state=<随机状态>
 ~~~
 
 不要让自己的浏览器先完成这个回调。授权码应当保持未使用，因为它稍后要由管理员访问器在 qtc 的 Consumer 会话中提交。

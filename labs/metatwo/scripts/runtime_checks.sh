@@ -2,7 +2,7 @@
 # Engineering-only runtime checks. Player exploitation is tested separately.
 set -eu
 
-WP=/var/www/metapress.htb/blog
+WP=/var/www/metapress.ttp/blog
 STATE=/var/lib/metatwo
 SECRET_DIR=/run/metatwo-secrets
 METATWO_FTP_USER="$(cat "$SECRET_DIR/ftp-user")"
@@ -54,9 +54,9 @@ php -l "$WP/wp-config.php" >/dev/null
 wp_config_bytes=$(wc -c < "$WP/wp-config.php")
 [ "$wp_config_bytes" -le 2800 ] || { echo "wp-config.php exceeds XXE callback budget: $wp_config_bytes bytes" >&2; exit 1; }
 runuser -u www-data -- test -w "$WP/wp-content/uploads"
-runuser -u www-data -- php -r '$p="/var/www/metapress.htb/blog/wp-config.php"; $v=@file_get_contents("php://filter/read=convert.base64-encode/resource=".$p); if (!is_string($v) || !$v || strpos(base64_decode($v), "FTP_PASS") === false) {fwrite(STDERR, "PHP filter cannot read wp-config\n"); exit(1);} echo "PHP filter stream can read wp-config\n";'
+runuser -u www-data -- php -r '$p="/var/www/metapress.ttp/blog/wp-config.php"; $v=@file_get_contents("php://filter/read=convert.base64-encode/resource=".$p); if (!is_string($v) || !$v || strpos(base64_decode($v), "FTP_PASS") === false) {fwrite(STDERR, "PHP filter cannot read wp-config\n"); exit(1);} echo "PHP filter stream can read wp-config\n";'
 runuser -u www-data -- php -r '
-$p = "/var/www/metapress.htb/blog/wp-config.php";
+$p = "/var/www/metapress.ttp/blog/wp-config.php";
 $xml = "<!DOCTYPE root [<!ENTITY x SYSTEM \"php://filter/read=convert.base64-encode/resource=" . $p . "\">]><root>&x;</root>";
 $doc = simplexml_load_string($xml, "SimpleXMLElement", LIBXML_NOENT);
 if (!$doc || strpos(base64_decode((string) $doc), "FTP_PASS") === false) {
@@ -67,11 +67,11 @@ echo "SimpleXML external PHP entity can read wp-config\n";
 '
 
 check "FTP jail and original mailer tree"
-test -f /var/www/metapress.htb/mailer/send_email.php
-test -f /var/www/metapress.htb/mailer/PHPMailer/src/PHPMailer.php
-test -f /var/www/metapress.htb/mailer/PHPMailer/LICENSE
-test "$(cat /var/www/metapress.htb/mailer/PHPMailer/VERSION)" = '6.6.3'
-test -f /var/www/metapress.htb/blog/wp-includes/version.php
+test -f /var/www/metapress.ttp/mailer/send_email.php
+test -f /var/www/metapress.ttp/mailer/PHPMailer/src/PHPMailer.php
+test -f /var/www/metapress.ttp/mailer/PHPMailer/LICENSE
+test "$(cat /var/www/metapress.ttp/mailer/PHPMailer/VERSION)" = '6.6.3'
+test -f /var/www/metapress.ttp/blog/wp-includes/version.php
 curl -fsS --max-time 8 --user "$METATWO_FTP_USER:$METATWO_FTP_PASSWORD" ftp://127.0.0.1/ >/dev/null
 
 check "bootstrap secret isolation"

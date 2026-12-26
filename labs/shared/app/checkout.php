@@ -73,12 +73,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>订单结算 - Shared Market</title><link rel="stylesheet" href="/style.css"></head>
 <body class="checkout-page">
-<header class="checkout-header"><a class="brand" href="https://shared.trytopwn.test/"><span class="brand-mark">S</span><span>Shared Market<small>SECURE CHECKOUT</small></span></a><a href="https://shared.trytopwn.test/index.php?controller=cart">返回购物车</a></header>
+<header class="checkout-header"><a class="brand" href="https://shared.ttp/"><span class="brand-mark">S</span><span>Shared Market<small>SECURE CHECKOUT</small></span></a><a href="https://shared.ttp/index.php?controller=cart">返回购物车</a></header>
 <main class="container checkout-layout">
 <section><p class="eyebrow">CHECKOUT / ORDER REVIEW</p><h1>确认订单</h1><p class="muted">请核对商品与数量。结算服务由独立子站提供。</p>
 <?php if ($orderMessage !== ''): ?><div class="notice"><?= h($orderMessage) ?></div><?php endif; ?>
 <?php if ($cartError): ?><div class="notice notice-error">部分购物车商品无法加载，请返回商店重新添加。</div><?php endif; ?>
-<?php if (!$items): ?><div class="empty-state"><h2>当前没有可结算的商品</h2><p>返回商店添加商品后，再来完成结算。</p><a class="button" href="https://shared.trytopwn.test/">返回商店</a></div>
+<?php if (!$items): ?><div class="empty-state"><h2>当前没有可结算的商品</h2><p>返回商店添加商品后，再来完成结算。</p><a class="button" href="https://shared.ttp/">返回商店</a></div>
 <?php else: ?>
 <div class="cart-table checkout-items"><div class="cart-row cart-head"><span>商品货号</span><span>数量</span><span>单价</span></div>
 <?php foreach ($items as $item): ?><div class="cart-row"><span><strong><?= h($item['code']) ?></strong></span><span><?= (int)$item['quantity'] ?></span><span><?= money($item['price']) ?></span></div><?php endforeach; ?>
@@ -90,5 +90,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="form-row"><label>有效期<input name="expiry" placeholder="12/30"></label><label>CVV<input name="cvv" inputmode="numeric" required placeholder="123"></label></div>
 <p class="muted small">仅接受演示数据。不会连接真实支付网关，不会保存完整卡号或 CVV。</p><button class="button" type="submit">提交测试订单</button></form>
 <?php endif; ?></section>
-<aside class="checkout-aside"><p class="eyebrow">ORDER SUPPORT</p><h2>需要帮助？</h2><p>查看帮助中心了解购物车、订单与演示支付说明。</p><a class="small-link" href="https://shared.trytopwn.test/index.php?controller=help">打开帮助中心 →</a><hr><p class="muted small">订单数据保存在本地数据库，不连接真实支付服务。</p></aside>
+<aside class="checkout-aside"><p class="eyebrow">ORDER SUPPORT</p><h2>需要帮助？</h2><p>查看帮助中心了解购物车、订单与演示支付说明。</p><a class="small-link" href="https://shared.ttp/index.php?controller=help">打开帮助中心 →</a><hr><p class="muted small">订单数据保存在本地数据库，不连接真实支付服务。</p></aside>
 </main></body></html>

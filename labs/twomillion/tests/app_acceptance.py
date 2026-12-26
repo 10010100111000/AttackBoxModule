@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[3]
 FLAGS = json.loads((ROOT / "labs/twomillion/flags/releases/1.0.0.json").read_text(encoding="utf-8"))["flags"]
 BASE = os.environ.get("TWOMILLION_TARGET", "http://twomillion-target").rstrip("/")
 session = requests.Session()
-session.headers.update({"Host": "2million.trytopwn.test"})
+session.headers.update({"Host": "2million.ttp"})
 
 
 def check(condition: bool, message: str) -> None:

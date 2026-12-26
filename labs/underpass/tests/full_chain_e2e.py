@@ -47,7 +47,7 @@ def discover_services():
     require(result.returncode == 0, "SNMP system walk failed: " + result.stderr[-500:])
     for oid in (".1.3.6.1.2.1.1.1.0", ".1.3.6.1.2.1.1.4.0", ".1.3.6.1.2.1.1.5.0"):
         require(oid in result.stdout, "SNMP system walk omitted expected system metadata OID " + oid)
-    require("operations@underpass.test" in result.stdout and "UnDerPass.internal" in result.stdout,
+    require("operations@underpass.ttp" in result.stdout and "UnDerPass.internal" in result.stdout,
             "SNMP metadata clues did not match the published target service")
     print("PASS: initial UDP SNMP discovery retrieved real sysDescr/sysContact/sysName", flush=True)
 

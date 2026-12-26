@@ -8,7 +8,7 @@
 
 ## 1. 侦察与版本识别
 
-扫描目标，确认 HTTP 80 与 SSH 22。浏览站点并访问 /ona/，识别 OpenNetAdmin 18.1.1。默认 DNS domain 使用 openadmin.test，不使用原题 .htb 域名。
+扫描目标，确认 HTTP 80 与 SSH 22。浏览站点并访问 /ona/，识别 OpenNetAdmin 18.1.1。默认 DNS domain 使用 openadmin.ttp，不使用原题 .htb 域名。
 
 OpenNetAdmin 是一个真实的网络资产管理应用。正常使用者可以通过 standalone login 进入桌面界面并退出。CI 通过原生 xajax 登录流程验证 admin/admin 登录、桌面页面与 logout；这与后续漏洞测试是分开的。
 

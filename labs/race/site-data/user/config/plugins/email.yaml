@@ -1,5 +1,5 @@
 enabled: true
-from: noreply@race.vl
+from: noreply@race.ttp
 to:
 mailer:
   engine: smtp

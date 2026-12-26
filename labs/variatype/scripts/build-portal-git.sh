@@ -3,7 +3,7 @@ set -eu
 cd /portal/public
 git init -q -b master
 git config user.name "VariaType Dev Team"
-git config user.email "dev@variatype.test"
+git config user.email "dev@variatype.ttp"
 
 cp auth.php /tmp/auth.php.final
 cp index.php /tmp/index.php.final

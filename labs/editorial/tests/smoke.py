@@ -41,8 +41,8 @@ with urllib.request.urlopen(newsletter_req, timeout=8) as response:
     assert response.status == 200 and b"Newsletter delivery is not connected" in response.read()
 about_html = get("/about")
 assert b"ideas" in about_html
-assert b"submissions@editorial.test" in about_html
-assert b"mailto:submissions@editorial.test" in about_html
+assert b"submissions@editorial.ttp" in about_html
+assert b"mailto:submissions@editorial.ttp" in about_html
 for path in ("/", "/about", "/upload", "/submission-status", "/static/site.css", "/static/cover-placeholder.svg"):
     assert get(path), path
 upload_html = get("/upload").decode()

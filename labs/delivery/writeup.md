@@ -6,10 +6,10 @@
 Delivery 是一台多服务 Linux 主机。公开入口包括物流公司的介绍页、客户 HelpDesk 和 Mattermost 团队协作平台；SSH 则提供主机维护访问。重建环境将三个 Web 名称映射到同一目标：
 
 ```text
-TARGET_IP delivery.trytopwn.test helpdesk.delivery.trytopwn.test
+TARGET_IP delivery.ttp helpdesk.delivery.ttp
 ```
 
-其中 `delivery.trytopwn.test` 对应公开首页，`helpdesk.delivery.trytopwn.test` 对应 osTicket，Mattermost 运行在 TCP 8065。开始枚举时应同时检查 TCP 22、80 和 8065，而不是只把首页当成唯一入口。
+其中 `delivery.ttp` 对应公开首页，`helpdesk.delivery.ttp` 对应 osTicket，Mattermost 运行在 TCP 8065。开始枚举时应同时检查 TCP 22、80 和 8065，而不是只把首页当成唯一入口。
 
 本题的核心不是某个单独的 CVE，而是两个业务系统对“电子邮件地址所有权”的信任关系。访客可以在 osTicket 中创建工单；工单确认页面会显示一个由工单编号生成的回复地址。Mattermost 则通过向注册邮箱发送验证邮件，确认新账户是否真正控制该地址。如果一个访客能够通过自己可访问的工单线程读取发往该回复地址的验证邮件，那么 Mattermost 所依赖的邮箱验证就不再能证明注册者控制一个独立邮箱。
 
@@ -31,12 +31,12 @@ Mattermost 使用真实 MariaDB 数据库和 bcrypt 口令哈希。后续阶段�
 nmap -sC -sV -p22,80,8065 TARGET_IP
 ```
 
-访问 `http://delivery.trytopwn.test/`，首页提供 Customer HelpDesk 和 Team Workspace 的入口。HelpDesk 使用 osTicket，访客不需要先拥有员工账户即可提交支持请求。浏览普通页面和表单时，应留意工单确认页面返回的联系信息，而不只是记录工单编号。
+访问 `http://delivery.ttp/`，首页提供 Customer HelpDesk 和 Team Workspace 的入口。HelpDesk 使用 osTicket，访客不需要先拥有员工账户即可提交支持请求。浏览普通页面和表单时，应留意工单确认页面返回的联系信息，而不只是记录工单编号。
 
 创建一张普通访客工单后，确认页会显示类似下面的回复地址：
 
 ```text
-<ticket-number>@delivery.trytopwn.test
+<ticket-number>@delivery.ttp
 ```
 
 它不是用户最初填写的外部邮箱，而是由工单编号生成的地址。这个差异非常关键：工单编号是业务记录的标识，并不能证明访客控制一个独立邮箱。

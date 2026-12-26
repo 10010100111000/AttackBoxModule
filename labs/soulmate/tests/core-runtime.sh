@@ -8,17 +8,17 @@ set -Eeuo pipefail
 : "$EXPECTED_ROOT_FLAG"
 
 test "$(cat /opt/crushftp/flags/admin.txt)" = "$EXPECTED_ADMIN_FLAG"
-web_flag="$(sqlite3 /var/www/soulmate.htb/data/soulmate.db "SELECT setting_value FROM app_settings WHERE setting_key = 'web_flag';")"
+web_flag="$(sqlite3 /var/www/soulmate.ttp/data/soulmate.db "SELECT setting_value FROM app_settings WHERE setting_key = 'web_flag';")"
 test "$web_flag" = "$EXPECTED_WEB_FLAG"
 grep -Fqx "%% TTP_CREDENTIAL_FLAG: $EXPECTED_CREDENTIAL_FLAG" /usr/local/lib/erlang_login/start.escript
 test "$(cat /home/ben/user.txt)" = "$EXPECTED_USER_FLAG"
 test "$(cat /root/root.txt)" = "$EXPECTED_ROOT_FLAG"
 
-test ! -e /var/www/soulmate.htb/data/web.txt
+test ! -e /var/www/soulmate.ttp/data/web.txt
 test ! -e /usr/local/lib/erlang_login/credential.flag
 test "$(stat -c '%U:%G:%a' /opt/crushftp/flags/admin.txt)" = "crushftp:crushftp:640"
-test "$(stat -c '%U:%G:%a' /var/www/soulmate.htb/data/soulmate.db)" = "www-data:www-data:640"
-test "$(stat -c '%U:%G:%a' /var/www/soulmate.htb/public)" = "root:webupload:2775"
+test "$(stat -c '%U:%G:%a' /var/www/soulmate.ttp/data/soulmate.db)" = "www-data:www-data:640"
+test "$(stat -c '%U:%G:%a' /var/www/soulmate.ttp/public)" = "root:webupload:2775"
 test "$(stat -c '%U:%G:%a' /usr/local/lib/erlang_login/start.escript)" = "root:www-data:640"
 test "$(stat -c '%U:%G:%a' /home/ben/user.txt)" = "root:ben:640"
 test "$(stat -c '%U:%G:%a' /root/root.txt)" = "root:root:600"
@@ -26,18 +26,18 @@ test "$(stat -c '%U:%G:%a' /root/root.txt)" = "root:root:600"
 runuser -u crushftp -- test -r /opt/crushftp/flags/admin.txt
 runuser -u www-data -- test ! -r /opt/crushftp/flags/admin.txt
 runuser -u ben -- test ! -r /opt/crushftp/flags/admin.txt
-runuser -u www-data -- test -r /var/www/soulmate.htb/data/soulmate.db
+runuser -u www-data -- test -r /var/www/soulmate.ttp/data/soulmate.db
 runuser -u www-data -- test -r /usr/local/lib/erlang_login/start.escript
 runuser -u www-data -- test ! -r /home/ben/user.txt
 runuser -u crushftp -- test ! -r /usr/local/lib/erlang_login/start.escript
-runuser -u crushftp -- test ! -r /var/www/soulmate.htb/data/soulmate.db
+runuser -u crushftp -- test ! -r /var/www/soulmate.ttp/data/soulmate.db
 runuser -u crushftp -- test ! -r /home/ben/user.txt
 runuser -u crushftp -- test ! -r /root/root.txt
-runuser -u crushftp -- test -w /var/www/soulmate.htb/public
-runuser -u www-data -- test -w /var/www/soulmate.htb/public/assets/images/profiles
-runuser -u crushftp -- test ! -w /var/www/soulmate.htb/public/assets/images/profiles
+runuser -u crushftp -- test -w /var/www/soulmate.ttp/public
+runuser -u www-data -- test -w /var/www/soulmate.ttp/public/assets/images/profiles
+runuser -u crushftp -- test ! -w /var/www/soulmate.ttp/public/assets/images/profiles
 runuser -u ben -- test -r /home/ben/user.txt
-runuser -u ben -- test ! -r /var/www/soulmate.htb/data/soulmate.db
+runuser -u ben -- test ! -r /var/www/soulmate.ttp/data/soulmate.db
 runuser -u ben -- test ! -r /usr/local/lib/erlang_login/start.escript
 runuser -u ben -- test ! -r /root/root.txt
 runuser -u www-data -- test ! -r /root/root.txt

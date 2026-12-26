@@ -96,7 +96,7 @@ def main():
         player = requests.Session()
         reg = player.get(BASE + "/join.php", params={
             "username": XSS_USER,
-            "email": "cat-e2e@trytopwn.test",
+            "email": "cat-e2e@ttp",
             "password": "CatEntry-E2E!",
             "registerForm": "Register",
         }, timeout=20)

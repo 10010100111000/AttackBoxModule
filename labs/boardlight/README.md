@@ -23,12 +23,12 @@
 
 ```text
 Same target container (HTTP 80, SSH 22)
-   ├─ default vhost boardlight.trytopwn.test
+   ├─ default vhost boardlight.ttp
    │    ├─ index.php (company homepage)
    │    ├─ about.php (company information)
    │    ├─ do.php (services and three in-page anchors)
    │    └─ contact.php (validated local message submission)
-   ├─ named vhost crm.boardlight.trytopwn.test
+   ├─ named vhost crm.boardlight.ttp
    │    ├─ original Dolibarr 17.0.0 login and CMS
    │    ├─ native Website/Customers/Products/Orders/Invoices
    │    └─ local MariaDB, not reachable from outside
@@ -79,12 +79,12 @@ No fake-success routes, no direct links from homepage to the hidden CRM. The pub
 docker build -t boardlight:dev ./labs/boardlight
 docker run --rm -d --name boardlight-dev \
   -p 127.0.0.1:18080:80 -p 127.0.0.1:10022:22 \
-  -e DOLI_URL_ROOT=http://crm.boardlight.trytopwn.test:18080 \
+  -e DOLI_URL_ROOT=http://crm.boardlight.ttp:18080 \
   boardlight:dev
 docker inspect -f '{{.State.Health.Status}}' boardlight-dev
 ```
 
-Map `boardlight.trytopwn.test` and `crm.boardlight.trytopwn.test` to `127.0.0.1` for local development; for an actual Lab point them to the allocated target IP. Do not publish this old vulnerable application to the public internet. The local CI workflow uses a disposable container without a persistent database volume.
+Map `boardlight.ttp` and `crm.boardlight.ttp` to `127.0.0.1` for local development; for an actual Lab point them to the allocated target IP. Do not publish this old vulnerable application to the public internet. The local CI workflow uses a disposable container without a persistent database volume.
 
 ## Reproduction constraints and differences
 

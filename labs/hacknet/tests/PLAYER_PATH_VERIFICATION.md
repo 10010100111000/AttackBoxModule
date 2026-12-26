@@ -12,11 +12,11 @@ This is the independent player-path acceptance procedure for an isolated HackNet
 
 ## 1. Web: SSTI and the Web checkpoint
 
-1. Add `<TARGET_IP> hacknet.trytopwn.test` to the attacker's hosts file and open `http://hacknet.trytopwn.test/`.
+1. Add `<TARGET_IP> hacknet.ttp` to the attacker's hosts file and open `http://hacknet.ttp/`.
 2. Register a normal player account and sign in.
 3. Open the profile editor and change the player's username to a Django template expression, prefixed by a short unique marker so the rendered result can be identified in the `title` attribute. Use the expression `{{ users.values }}` to enumerate the real likes QuerySet.
 4. Open `/likes/23`. If the player is not yet in that likes QuerySet, like Post #23 and request the likes fragment again.
-5. Confirm the output contains the Mikey record (`backdoor_bandit`, email `mikey@hacknet.trytopwn.test`) and its plaintext account password. The same record contains the Web checkpoint value in `moderation_note`.
+5. Confirm the output contains the Mikey record (`backdoor_bandit`, email `mikey@hacknet.ttp`) and its plaintext account password. The same record contains the Web checkpoint value in `moderation_note`.
 6. Submit the Web checkpoint Flag. Do not read the database or use the root-only seed file to obtain it.
 
 Expected behavior: the payload is evaluated by Django's real template engine because the username is concatenated into the template source. The result comes from the real `SocialUser` QuerySet passed as `users`.
@@ -56,7 +56,7 @@ Expected behavior: GPG decryption must use the recovered private-key passphrase.
 The repository includes `tests/player_path.py` and the `tests/run_player_path.py` compatibility launcher. Together they automate the player-side HTTP, SSH, SFTP, GPG and John Jumbo sequence. From an AttackBox with `requests`, `paramiko`, `gpg`, `gpg2john`, `john` (Jumbo) and a local RockYou wordlist installed, run the launcher against a disposable instance:
 
 ```sh
-python3 labs/hacknet/tests/run_player_path.py --base-url http://<TARGET_IP> --ssh-host <TARGET_IP> --ssh-port 22 --http-host hacknet.trytopwn.test --wordlist /usr/share/wordlists/rockyou.txt
+python3 labs/hacknet/tests/run_player_path.py --base-url http://<TARGET_IP> --ssh-host <TARGET_IP> --ssh-port 22 --http-host hacknet.ttp --wordlist /usr/share/wordlists/rockyou.txt
 ```
 
 The launcher accepts a reachable target address, while the isolated workflow uses the internal Docker hostname `hacknet-target`. It prints stage results but never prints recovered Flag values. It temporarily modifies the target cache and Sandy's `authorized_keys`; never run it against a shared or production instance.

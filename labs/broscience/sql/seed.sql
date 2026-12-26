@@ -29,11 +29,11 @@ CREATE TABLE IF NOT EXISTS comments (
 
 INSERT INTO users (id, username, password, email, activation_code, is_activated, is_admin)
 VALUES
-(1, 'administrator', '15657792073e8a843d4f91fc403454e1', 'administrator@broscience.trytopwn.test', 'OjYUyL9R4NpM9LOFP0T4Q4NUQ9PNpLHf', TRUE, TRUE),
-(2, 'bill', '13edad4932da9dbb57d9cd15b66ed104', 'bill@broscience.trytopwn.test', 'WLHPyj7NDRx10BYHRJPPgnRAYlMPTkp4', TRUE, FALSE),
-(3, 'michael', 'bd3dad50e2d578ecba87d5fa15ca5f85', 'michael@broscience.trytopwn.test', 'zgXkcmKip9J5MwJjt8SZt5datKVri9n3', TRUE, FALSE),
-(4, 'john', 'a7eed23a7be6fe0d765197b1027453fe', 'john@broscience.trytopwn.test', 'oGKsaSbjocXb3jwmnx5CmQLEjwZwESt6', TRUE, FALSE),
-(5, 'dmytro', '5d15340bded5b9395d5d14b9c21bc82b', 'dmytro@broscience.trytopwn.test', '43p9iHX6cWjr9YhaUNtWxEBNtpneNMYm', TRUE, FALSE)
+(1, 'administrator', '15657792073e8a843d4f91fc403454e1', 'administrator@broscience.ttp', 'OjYUyL9R4NpM9LOFP0T4Q4NUQ9PNpLHf', TRUE, TRUE),
+(2, 'bill', '13edad4932da9dbb57d9cd15b66ed104', 'bill@broscience.ttp', 'WLHPyj7NDRx10BYHRJPPgnRAYlMPTkp4', TRUE, FALSE),
+(3, 'michael', 'bd3dad50e2d578ecba87d5fa15ca5f85', 'michael@broscience.ttp', 'zgXkcmKip9J5MwJjt8SZt5datKVri9n3', TRUE, FALSE),
+(4, 'john', 'a7eed23a7be6fe0d765197b1027453fe', 'john@broscience.ttp', 'oGKsaSbjocXb3jwmnx5CmQLEjwZwESt6', TRUE, FALSE),
+(5, 'dmytro', '5d15340bded5b9395d5d14b9c21bc82b', 'dmytro@broscience.ttp', '43p9iHX6cWjr9YhaUNtWxEBNtpneNMYm', TRUE, FALSE)
 ON CONFLICT (username) DO NOTHING;
 
 INSERT INTO exercises (id, author_id, title, image, content)

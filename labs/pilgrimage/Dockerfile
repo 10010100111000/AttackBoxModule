@@ -60,16 +60,16 @@ RUN set -eux; \
     chown www-data:www-data /var/log/pilgrimage-php.log; \
     chmod 0640 /var/log/pilgrimage-php.log; \
     mkdir -p \
-      /var/www/pilgrimage.htb/tmp /var/www/pilgrimage.htb/shrunk \
+      /var/www/pilgrimage.ttp/tmp /var/www/pilgrimage.ttp/shrunk \
       /opt/pilgrimage/flags /root/.ssh; \
     chmod 0700 /root/.ssh; \
-    chmod 0755 /var/www /var/www/pilgrimage.htb; \
-    chmod 0750 /var/www/pilgrimage.htb/tmp; \
-    chmod 0775 /var/www/pilgrimage.htb/shrunk; \
+    chmod 0755 /var/www /var/www/pilgrimage.ttp; \
+    chmod 0750 /var/www/pilgrimage.ttp/tmp; \
+    chmod 0775 /var/www/pilgrimage.ttp/shrunk; \
     rm -f /etc/nginx/sites-enabled/default; \
     php -v | grep -q '^PHP 7[.]4[.]'; \
     binwalk --help >/dev/null
-COPY --from=pilgrimage-source /src/ /var/www/pilgrimage.htb/
+COPY --from=pilgrimage-source /src/ /var/www/pilgrimage.ttp/
 COPY config/nginx.conf /etc/nginx/sites-available/pilgrimage
 COPY config/php-fpm-pool.conf /etc/php/7.4/fpm/pool.d/www.conf
 COPY config/sshd_config /etc/ssh/sshd_config
@@ -82,17 +82,17 @@ COPY scripts/healthcheck.sh /usr/local/sbin/pilgrimage-healthcheck
 COPY scripts/malwarescan.sh /usr/sbin/malwarescan.sh
 RUN set -eux; \
     ln -s /etc/nginx/sites-available/pilgrimage /etc/nginx/sites-enabled/pilgrimage; \
-    chown -R www-data:www-data /var/www/pilgrimage.htb; \
-    find /var/www/pilgrimage.htb -type d -exec chmod 0755 {} \;; \
-    find /var/www/pilgrimage.htb -type f -exec chmod 0644 {} \;; \
-    chmod 0755 /var/www/pilgrimage.htb/magick; \
-    chown root:root /var/www/pilgrimage.htb/magick; \
-    chown root:root /var/www/pilgrimage.htb/.git; \
-    chmod -R a+rX /var/www/pilgrimage.htb/.git; \
-    chown www-data:www-data /var/www/pilgrimage.htb/tmp /var/www/pilgrimage.htb/shrunk; \
-    chmod 0750 /var/www/pilgrimage.htb/tmp; \
-    chown www-data:emily /var/www/pilgrimage.htb/shrunk; \
-    chmod 2775 /var/www/pilgrimage.htb/shrunk; \
+    chown -R www-data:www-data /var/www/pilgrimage.ttp; \
+    find /var/www/pilgrimage.ttp -type d -exec chmod 0755 {} \;; \
+    find /var/www/pilgrimage.ttp -type f -exec chmod 0644 {} \;; \
+    chmod 0755 /var/www/pilgrimage.ttp/magick; \
+    chown root:root /var/www/pilgrimage.ttp/magick; \
+    chown root:root /var/www/pilgrimage.ttp/.git; \
+    chmod -R a+rX /var/www/pilgrimage.ttp/.git; \
+    chown www-data:www-data /var/www/pilgrimage.ttp/tmp /var/www/pilgrimage.ttp/shrunk; \
+    chmod 0750 /var/www/pilgrimage.ttp/tmp; \
+    chown www-data:emily /var/www/pilgrimage.ttp/shrunk; \
+    chmod 2775 /var/www/pilgrimage.ttp/shrunk; \
     sqlite3 /var/db/pilgrimage < /opt/pilgrimage/schema.sql; \
     chown www-data:www-data /var/db/pilgrimage; \
     chmod 0640 /var/db/pilgrimage; \
@@ -101,15 +101,15 @@ RUN set -eux; \
     chmod 0755 /usr/local/sbin/pilgrimage-entrypoint /usr/local/sbin/pilgrimage-healthcheck; \
     printf '%s\n' 'emily:abigchonkyboi123' | chpasswd; \
     cd /tmp; \
-    /var/www/pilgrimage.htb/magick --appimage-extract >/dev/null; \
+    /var/www/pilgrimage.ttp/magick --appimage-extract >/dev/null; \
     if ldd /tmp/squashfs-root/usr/bin/magick | grep -q 'not found'; then ldd /tmp/squashfs-root/usr/bin/magick; exit 1; fi; \
     rm -rf /tmp/squashfs-root; \
     cd /; \
-    APPIMAGE_EXTRACT_AND_RUN=1 /var/www/pilgrimage.htb/magick -version | grep -F 'ImageMagick 7.1.0-49 beta'; \
+    APPIMAGE_EXTRACT_AND_RUN=1 /var/www/pilgrimage.ttp/magick -version | grep -F 'ImageMagick 7.1.0-49 beta'; \
     test -x /usr/local/bin/binwalk; \
     php -r 'exit(function_exists("exif_imagetype") && function_exists("mime_content_type") ? 0 : 1);'; \
     php-fpm7.4 -i | grep -qi 'exif support => enabled'; \
-    php -l /var/www/pilgrimage.htb/index.php; \
+    php -l /var/www/pilgrimage.ttp/index.php; \
     nginx -t; \
     php-fpm7.4 -t
 EXPOSE 22/tcp 80/tcp

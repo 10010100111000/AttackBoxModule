@@ -2,7 +2,7 @@
 set -euo pipefail
 umask 027
 
-for host in gym.trytopwn.test ftp.trytopwn.test development-test.trytopwn.test; do
+for host in gym.ttp ftp.ttp dev.ironpulse.ttp; do
     if ! grep -q " $host" /etc/hosts; then
         printf '127.0.0.1 %s\n' "$host" >> /etc/hosts
     fi
@@ -88,8 +88,8 @@ if [ ! -s /etc/ssl/private/vsftpd.key ] || [ ! -s /etc/ssl/certs/vsftpd.crt ]; t
     openssl req -x509 -nodes -newkey rsa:2048 -days 3650 \
         -keyout /etc/ssl/private/vsftpd.key \
         -out /etc/ssl/certs/vsftpd.crt \
-        -subj "/CN=ftp.trytopwn.test" \
-        -addext "subjectAltName=DNS:ftp.trytopwn.test" >/dev/null 2>&1
+        -subj "/CN=ftp.ttp" \
+        -addext "subjectAltName=DNS:ftp.ttp" >/dev/null 2>&1
 fi
 chmod 0600 /etc/ssl/private/vsftpd.key
 chmod 0644 /etc/ssl/certs/vsftpd.crt

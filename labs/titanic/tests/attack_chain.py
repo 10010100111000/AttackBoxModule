@@ -53,7 +53,7 @@ def read_gitea_content(http, dev_headers, path, auth=None):
 def main():
     http = requests.Session()
     public = {"Host": urlparse(TARGET).netloc}
-    dev = {"Host": "dev.titanic.trytopwn.test"}
+    dev = {"Host": "dev.titanic.ttp"}
 
     home = http.get(TARGET + "/", headers=public, timeout=10)
     assert home.status_code == 200 and "Titanic Ocean Lines" in home.text

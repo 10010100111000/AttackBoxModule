@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Optional
 
 BASE = "http://127.0.0.1:8065/api/v4"
-ROOT_EMAIL = "root@delivery.trytopwn.test"
+ROOT_EMAIL = "root@delivery.ttp"
 ROOT_USER = "root"
 ROOT_PASSWORD = os.environ.get("MM_ROOT_PASSWORD", "PleaseSubscribe!21")
 WEB_FLAG_PATH = Path(os.environ.get("DELIVERY_WEB_FLAG", "/opt/delivery/flags/web.txt"))

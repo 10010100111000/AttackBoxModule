@@ -9,9 +9,9 @@ OverGraph 是一套企业 Graph Management 门户。一个 Linux Docker 目标�
 将以下名称解析到靶机 IP：
 
 ```text
-graph.trytopwn.test
-internal.graph.trytopwn.test
-internal-api.graph.trytopwn.test
+graph.ttp
+internal.graph.ttp
+api.graph.ttp
 ```
 
 玩家侧开放 HTTP/80 和 SSH/22。API 主机的 GraphQL 页面是 OneGraph API Explorer：它是本 Lab 自建的查询界面，后端使用真实 GraphQL.js schema、resolver 和 introspection，并非第三方 GraphQL IDE。
@@ -25,7 +25,7 @@ internal-api.graph.trytopwn.test
 先检查公开网站和员工门户：
 
 ```bash
-$ curl -i http://graph.trytopwn.test/
+$ curl -i http://graph.ttp/
 HTTP/1.1 200 OK
 Content-Type: text/html
 
@@ -35,7 +35,7 @@ Content-Type: text/html
 公开站点提供进入员工门户的链接。API 主机的 `/graphql` 页面是 OneGraph API Explorer；直接调用 GraphQL endpoint 也能确认后端 schema：
 
 ```bash
-$ curl -sS http://internal-api.graph.trytopwn.test/graphql \
+$ curl -sS http://api.graph.ttp/graphql \
   -H 'Content-Type: application/json' \
   --data-binary '{"query":"query Schema { __schema { queryType { name } mutationType { name } } }"}'
 {"data":{"__schema":{"queryType":{"name":"Query"},"mutationType":{"name":"Mutation"}}}}
@@ -48,27 +48,27 @@ Introspection 可进一步列出 `me`、`tasks`、`inbox` 等 Query，以及 `lo
 注册流程先请求邮箱验证码：
 
 ```bash
-$ curl -sS -X POST http://internal-api.graph.trytopwn.test/api/code \
+$ curl -sS -X POST http://api.graph.ttp/api/code \
   -H 'Content-Type: application/json' \
-  -d '{"email":"student@graph.trytopwn.test"}'
+  -d '{"email":"student@graph.ttp"}'
 {"result":"Code sent"}
 ```
 
 提交普通错误验证码会被拒绝：
 
 ```bash
-$ curl -sS -X POST http://internal-api.graph.trytopwn.test/api/verify \
+$ curl -sS -X POST http://api.graph.ttp/api/verify \
   -H 'Content-Type: application/json' \
-  -d '{"email":"student@graph.trytopwn.test","code":"wrong-code"}'
+  -d '{"email":"student@graph.ttp","code":"wrong-code"}'
 {"result":"Invalid Code"}
 ```
 
 进一步检查请求体的数据类型。验证接口把 JSON 中的 `code` 值直接放进 MongoDB 查询条件；它没有先确认该值是普通字符串。因此，发送一个对象时，MongoDB 会把对象中的键解释为查询运算符，而不是把它当作验证码文本：
 
 ```bash
-$ curl -sS -X POST http://internal-api.graph.trytopwn.test/api/verify \
+$ curl -sS -X POST http://api.graph.ttp/api/verify \
   -H 'Content-Type: application/json' \
-  -d '{"email":"student@graph.trytopwn.test","code":{"$ne":"not-the-issued-code"}}'
+  -d '{"email":"student@graph.ttp","code":{"$ne":"not-the-issued-code"}}'
 {"result":"Email verified"}
 ```
 
@@ -79,9 +79,9 @@ $ curl -sS -X POST http://internal-api.graph.trytopwn.test/api/verify \
 邮箱验证状态建立后，继续使用正常注册接口创建账户：
 
 ```bash
-$ curl -sS -X POST http://internal-api.graph.trytopwn.test/api/register \
+$ curl -sS -X POST http://api.graph.ttp/api/register \
   -H 'Content-Type: application/json' \
-  -d '{"email":"student@graph.trytopwn.test","username":"student","password":"GraphLab!2026-Student","confirmPassword":"GraphLab!2026-Student"}'
+  -d '{"email":"student@graph.ttp","username":"student","password":"GraphLab!2026-Student","confirmPassword":"GraphLab!2026-Student"}'
 {"result":"Registration complete"}
 ```
 
@@ -131,7 +131,7 @@ query Tasks($username: String!) {
 
 ```javascript
 var xhr = new XMLHttpRequest();
-xhr.open('POST', 'http://internal-api.graph.trytopwn.test/graphql', true);
+xhr.open('POST', 'http://api.graph.ttp/graphql', true);
 xhr.withCredentials = true;
 xhr.setRequestHeader('Content-Type', 'text/plain');
 xhr.send(JSON.stringify({

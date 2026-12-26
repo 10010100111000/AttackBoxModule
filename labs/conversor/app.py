@@ -11,7 +11,7 @@ from pathlib import Path
 from flask import Flask, abort, redirect, render_template, request, send_from_directory, session, url_for
 
 BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = Path("/var/www/conversor.htb/instance/users.db")
+DB_PATH = Path("/var/www/conversor.ttp/instance/users.db")
 UPLOAD_DIR = BASE_DIR / "uploads"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 

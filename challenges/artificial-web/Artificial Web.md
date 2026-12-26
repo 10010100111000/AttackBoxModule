@@ -11,10 +11,10 @@ Artificial 团队正在开放模型评估平台，研究人员可以注册账户
 
 你受邀参与这次上线前评估。请从公开平台开始，完成本题目标。
 
-目标主机使用训练域名 `artificial.trytopwn.test`。请先将目标 IP 映射到该域名：
+目标主机使用训练域名 `artificial.ttp`。请先将目标 IP 映射到该域名：
 
 ```text
-<TARGET_IP> artificial.trytopwn.test
+<TARGET_IP> artificial.ttp
 ```
 
 ~~~quiz

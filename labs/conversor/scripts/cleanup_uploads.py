@@ -2,7 +2,7 @@
 from pathlib import Path
 import time
 
-root = Path("/var/www/conversor.htb/uploads")
+root = Path("/var/www/conversor.ttp/uploads")
 cutoff = time.time() - 3600
 if root.exists():
     for item in root.iterdir():
@@ -19,7 +19,7 @@ if root.exists():
 # handling and cron execution semantics remain unchanged.
 import sqlite3
 
-db_path = Path("/var/www/conversor.htb/instance/users.db")
+db_path = Path("/var/www/conversor.ttp/instance/users.db")
 if db_path.is_file():
     with sqlite3.connect(db_path, timeout=10) as db:
         rows = db.execute("SELECT id, filename FROM files").fetchall()

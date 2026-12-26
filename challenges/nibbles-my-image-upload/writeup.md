@@ -32,11 +32,11 @@ Release date: 2014-04-01
 
 这确认了当前运行的是 Nibbleblog 4.0.3。
 
-当前重建的 CMS 会生成指向 `nibbles.trytopwn.test` 的绝对链接。若使用浏览器访问，发现页面链接跳转到该主机名时，将目标 IP 加入本地 hosts：
+当前重建的 CMS 会生成指向 `nibbles.ttp` 的绝对链接。若使用浏览器访问，发现页面链接跳转到该主机名时，将目标 IP 加入本地 hosts：
 
 ~~~bash
 $ TARGET_IP='<TARGET_IP>'
-$ printf '%s nibbles.trytopwn.test\n' "$TARGET_IP" | sudo tee -a /etc/hosts
+$ printf '%s nibbles.ttp\n' "$TARGET_IP" | sudo tee -a /etc/hosts
 ~~~
 
 ## 2. 找到后台账户与登录线索
@@ -54,7 +54,7 @@ username="admin"
 $ curl -fsS http://<TARGET_IP>/nibbleblog/content/private/config.xml | grep -iE 'Nibbles|nibbles'
 ~~~
 
-当前站点名称为 `Nibbles`，通知邮箱为 `nibbles@nibbles.local`。这些配置值不等于密码，但提供了一个与机器名称一致的弱口令线索。
+当前站点名称为 `Nibbles`，通知邮箱为 `nibbles@nibbles.ttp`。这些配置值不等于密码，但提供了一个与机器名称一致的弱口令线索。
 
 原题管理员口令为 `nibbles`。这里使用的是基于上下文的一次人工猜测，而不是从配置文件中读取明文密码。不要通过大量密码尝试来替代对公开信息的分析。
 

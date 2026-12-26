@@ -2,8 +2,8 @@
 set -eu
 
 mysqladmin --protocol=socket -uroot ping --silent >/dev/null
-curl -fsS -H 'Host: delivery.trytopwn.test' http://127.0.0.1/ | grep -q 'DELIVERY'
-curl -fsS -H 'Host: helpdesk.delivery.trytopwn.test' http://127.0.0.1/ | grep -qi 'osticket'
+curl -fsS -H 'Host: delivery.ttp' http://127.0.0.1/ | grep -q 'DELIVERY'
+curl -fsS -H 'Host: helpdesk.delivery.ttp' http://127.0.0.1/ | grep -qi 'osticket'
 curl -fsS http://127.0.0.1:8065/api/v4/system/ping | grep -q 'OK'
 test -s /var/www/osticket/include/ost-config.php
 grep -q "OSTINSTALLED" /var/www/osticket/include/ost-config.php

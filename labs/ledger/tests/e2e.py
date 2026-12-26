@@ -25,7 +25,7 @@ class Client:
 
 seller = Client()
 dashboard = seller.request(
-    "/login", {"email": "alex@ledger.local", "password": "ledger2026"}
+    "/login", {"email": "alex@ledger.ttp", "password": "ledger2026"}
 )
 assert "Welcome back, Alex Morgan" in dashboard
 print("Normal login/dashboard: PASS")

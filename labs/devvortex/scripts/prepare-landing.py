@@ -19,7 +19,7 @@ for page in pages:
     content = file.read_text(encoding="utf-8")
     assert "Esigned" in content and 'href="contact.html"' in content, page
     content = content.replace("Esigned", "DevVortex")
-    content = content.replace("demo@gmail.com", "hello@devvortex.test")
+    content = content.replace("demo@gmail.com", "hello@devvortex.ttp")
     content = content.replace("<title>DevVortex</title>", "<title>DEVVORTEX | Digital Studio</title>")
     content = content.replace(
         "https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css",
@@ -86,7 +86,7 @@ for page in pages:
   </script></body>""")
     assert "DEVVORTEX" in content and "html.design" in content
     if page == "contact.html":
-        assert "hello@devvortex.test" in content, "public contact email must reveal the company domain"
+        assert "hello@devvortex.ttp" in content, "public contact email must reveal the company domain"
     assert 'href=""' not in content and 'action=""' not in content
     assert 'js/owl.carousel.min.js' in content
     file.write_text(content, encoding="utf-8")

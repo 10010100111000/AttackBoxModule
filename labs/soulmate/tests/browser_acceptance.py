@@ -6,8 +6,8 @@ import zlib
 import os
 import secrets
 
-BASE=os.environ.get("SOULMATE_BASE_URL","http://soulmate.trytopwn.test").rstrip("/")
-FTP=os.environ.get("SOULMATE_FTP_URL","http://ftp.soulmate.trytopwn.test").rstrip("/")
+BASE=os.environ.get("SOULMATE_BASE_URL","http://soulmate.ttp").rstrip("/")
+FTP=os.environ.get("SOULMATE_FTP_URL","http://ftp.soulmate.ttp").rstrip("/")
 OUT=Path("artifacts"); OUT.mkdir(exist_ok=True)
 CHECKS=[]; ERRORS=[]
 def make_png():

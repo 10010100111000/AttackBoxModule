@@ -8,7 +8,7 @@ Strutted 是一套图片托管服务。访客可以上传 JPEG、PNG 或 GIF，�
 
 本 Lab 使用一台 Ubuntu 22.04 容器，HTTP 80 由 Nginx 反向代理至仅监听 loopback 的 Tomcat 8080，SSH 22 由 OpenSSH 提供。应用使用 Java 17、Apache Struts 6.3.0.1 和 SQLite。不要把 Tomcat 8080 或数据库端口映射到宿主机。
 
-将 strutted.trytopwn.test 解析到靶机 IP 后访问站点。正常上传流程是浏览器向 upload.action 发送 multipart/form-data；Struts Filter 将请求交给 Upload Action，Action 校验 MIME 类型和图片 magic bytes，创建带时间戳的目录，保存文件，再将短 ID 与图片路径写入 URL_MAPPING 表。
+将 strutted.ttp 解析到靶机 IP 后访问站点。正常上传流程是浏览器向 upload.action 发送 multipart/form-data；Struts Filter 将请求交给 Upload Action，Action 校验 MIME 类型和图片 magic bytes，创建带时间戳的目录，保存文件，再将短 ID 与图片路径写入 URL_MAPPING 表。
 
 这台机器有三个独立 Flag 阶段：
 - Web 服务账户：Tomcat 进程的权限边界，Flag 存放在应用 SQLite 数据库的 APP_CONFIG 表。
@@ -95,7 +95,7 @@ Java 的 File(parent, child) 并不会自动保证 child 始终位于 parent 目
 
 从 Tomcat 进程上下文读取配置后，使用发现的口令通过 OpenSSH 登录 james：
 
-    ssh james@strutted.trytopwn.test
+    ssh james@strutted.ttp
 
 登录成功后确认当前身份，并读取该用户权限范围内的 Flag：
 

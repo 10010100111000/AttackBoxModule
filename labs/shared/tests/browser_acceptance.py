@@ -5,8 +5,8 @@ import json
 import os
 import re
 
-BASE=os.environ.get("SHARED_BASE_URL","https://shared.trytopwn.test").rstrip("/")
-CHECKOUT=os.environ.get("SHARED_CHECKOUT_URL","https://checkout.shared.trytopwn.test").rstrip("/")
+BASE=os.environ.get("SHARED_BASE_URL","https://shared.ttp").rstrip("/")
+CHECKOUT=os.environ.get("SHARED_CHECKOUT_URL","https://checkout.shared.ttp").rstrip("/")
 OUT=Path("artifacts"); OUT.mkdir(exist_ok=True)
 CHECKS=[]; ERRORS=[]
 
@@ -92,7 +92,7 @@ with sync_playwright() as p:
     ok(cookie is not None and "USBC7721" in cookie["value"] and "3" in cookie["value"],"Secure cross-subdomain cart cookie contains the updated product")
     shot(page,"shared-cart-updated-desktop.png")
 
-    checkout_link=page.locator('a[href="https://checkout.shared.trytopwn.test/"]')
+    checkout_link=page.locator('a[href="https://checkout.shared.ttp/"]')
     ok(checkout_link.count()==1,"Cart exposes the separate checkout host")
     go(page,CHECKOUT+"/","Separate checkout host")
     ok("确认订单" in page.locator("h1").inner_text(),"Checkout heading renders")

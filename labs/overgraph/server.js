@@ -596,7 +596,7 @@ app.get('*', (req, res) => {
   if (host === 'graph.ttp') {
     return res.sendFile(path.join(PUBLIC_ROOT, 'graph', 'index.html'));
   }
-  if (host === 'internal-api.graph.ttp') {
+  if (host === 'api.graph.ttp') {
     return res.sendFile(path.join(PUBLIC_ROOT, 'api', 'playground.html'));
   }
   if (host === 'internal.graph.ttp') {

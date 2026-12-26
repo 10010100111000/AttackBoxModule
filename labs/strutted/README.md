@@ -19,7 +19,7 @@ One Ubuntu 22.04 target container:
 - Local SQLite database for share-link metadata and the Web Flag.
 - Tomcat 8080 and SQLite are not published. Only HTTP and SSH are exposed.
 - No second target container, Docker socket, host access or container escape is part of the Lab.
-- Nginx listens as `default_server`; the supported initial entry is `http://<靶机IP>:80/`. No `strutted.trytopwn.test` hosts mapping is required.
+- Nginx listens as `default_server`; the supported initial entry is `http://<靶机IP>:80/`. No `strutted.ttp` hosts mapping is required.
 
 ## Learning stages and Flags
 

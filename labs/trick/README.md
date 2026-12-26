@@ -17,9 +17,9 @@ This Lab backs four Challenges: **Payroll Records** (SQL injection and a databas
 
 ## Observable attack path
 
-1. Add only the initial `trick.test` name to the AttackBox `/etc/hosts` file using the target IP shown by the platform.
-2. Query the target's reverse DNS record and request an AXFR transfer for `trick.test`.
-3. Discover `preprod-payroll.trick.test` from the transferred zone, then add that discovered name to `/etc/hosts`.
+1. Add only the initial `trick.ttp` name to the AttackBox `/etc/hosts` file using the target IP shown by the platform.
+2. Query the target's reverse DNS record and request an AXFR transfer for `trick.ttp`.
+3. Discover `pay.trick.ttp` from the transferred zone, then add that discovered name to `/etc/hosts`.
 4. Inspect the normal payroll login request and identify the unsafe SQL query.
 5. Use boolean conditions against LOAD_FILE('/etc/nginx/http.d/trick.conf') and follow its audit-artifact path to `/etc/nginx/audit/payroll-audit.txt` to discover the separate Marketing virtual host. The test proves both true and false responses and also proves MariaDB cannot read michael's mode-0600 SSH private key.
 6. Browse the Marketing site and inspect its page parameter. The PHP application removes ../ once, so a nested ....// path reaches real files.
@@ -58,7 +58,7 @@ The lab uses the reserved `.test` namespace. It does not use `trytopwn.com`, a p
 When the platform starts the target, it displays the target IP. On the Linux AttackBox, add only the initial hostname:
 
 ```sh
-echo '<TARGET_IP> trick.test' | sudo tee -a /etc/hosts
+echo '<TARGET_IP> trick.ttp' | sudo tee -a /etc/hosts
 ```
 
 Replace `<TARGET_IP>` with the actual target IP. Do not add the Payroll or Marketing names yet. Discover Payroll with AXFR and add it only after enumeration. Discover Marketing later through the SQLi/FILE stage and then add it to `/etc/hosts`. The Challenge instructions repeat this setup so learners do not have to guess how name-based virtual hosting works.
@@ -71,7 +71,7 @@ The `/etc/hosts` file provides local name-to-IP resolution only. It does not imp
 
     docker network create --internal trick-lab
     docker run -d --name trick-target --network trick-lab \
-      --network-alias trick.test \
+      --network-alias trick.ttp \
       --cap-add NET_ADMIN --memory 512m --cpus 2 --pids-limit 256 \
       ttp-trick:dev
 

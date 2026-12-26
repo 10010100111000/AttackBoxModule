@@ -8,23 +8,23 @@
 
 ## Web surface and page inventory
 
-Cronos is intentionally a sparse website; the correct reconstruction is not to invent a generic About/Blog/Contact site. The public 0xdf walkthrough records that the IP address and ns1.cronos.test show the Apache default page, while cronos.test and www.cronos.test show the same minimal Cronos wordmark with five external Laravel-resource links. Its directory enumeration found only /css, /js and index.php, not additional business pages. See the [original walkthrough](https://0xdf.gitlab.io/2020/04/14/htb-cronos.html).
+Cronos is intentionally a sparse website; the correct reconstruction is not to invent a generic About/Blog/Contact site. The public 0xdf walkthrough records that the IP address and ns1.cronos.ttp show the Apache default page, while cronos.ttp and www.cronos.ttp show the same minimal Cronos wordmark with five external Laravel-resource links. Its directory enumeration found only /css, /js and index.php, not additional business pages. See the [original walkthrough](https://0xdf.gitlab.io/2020/04/14/htb-cronos.html).
 
 | Host / route | Expected page or behavior |
 |---|---|
-| Target IP / ns1.cronos.test | Apache default page |
-| cronos.test / www.cronos.test | Minimal Cronos wordmark and Laravel Documentation, Laracasts, News, Forge and GitHub links |
-| admin.cronos.test/ | PHP login form and Advertisement panel, discovered through DNS |
-| admin.cronos.test/welcome.php | Authenticated Net Tool v0.1 with real ping/traceroute controls |
-| admin.cronos.test/logout.php | Ends the PHP session and returns to the login page |
+| Target IP / ns1.cronos.ttp | Apache default page |
+| cronos.ttp / www.cronos.ttp | Minimal Cronos wordmark and Laravel Documentation, Laracasts, News, Forge and GitHub links |
+| admin.cronos.ttp/ | PHP login form and Advertisement panel, discovered through DNS |
+| admin.cronos.ttp/welcome.php | Authenticated Net Tool v0.1 with real ping/traceroute controls |
+| admin.cronos.ttp/logout.php | Ends the PHP session and returns to the login page |
 
 The original admin login included a third-party Carbon advertisement slot. Its creative is dynamic and is not redistributed; the reconstruction preserves the visible Advertisement panel and uses a clearly labeled offline placeholder rather than loading a remote ad or presenting a dead link. The Net Tool retains the original simple form, default host, Execute! control and Sign Out link. The SQL learning Flag is presented as a normal service notice.
 
 Because the original public site is deliberately minimal and its known enumeration did not reveal further business pages, no unrelated marketing pages or artificial rabbit holes are added. The hidden admin VHost, login, Net Tool and normal logout flow already provide the intended exploration path.
 
 ## Target services
-- **BIND9**, authoritative DNS on both TCP/UDP 53. Dynamic `cronos.test` forward zone and matching reverse /24 PTR zone assembled from the **actual Docker address**, AXFR allowed.
-- **Apache** on port 80: default IP page, `cronos.test`/ `www.cronos.test` real Laravel website, and `admin.cronos.test` PHP authentication portal.
+- **BIND9**, authoritative DNS on both TCP/UDP 53. Dynamic `cronos.ttp` forward zone and matching reverse /24 PTR zone assembled from the **actual Docker address**, AXFR allowed.
+- **Apache** on port 80: default IP page, `cronos.ttp`/ `www.cronos.ttp` real Laravel website, and `admin.cronos.ttp` PHP authentication portal.
 - **MariaDB** on local Unix socket; real `mysqli_query` concatenated-auth SQL injection (not fake authentication). One user row mirrors the original authentication count condition.
 - **Actual** `ping`/`traceroute` command execution through PHP; original source-confirmed unsafe concatenation of `command` and `host`.
 - **Real Laravel 13 app and Artisan**, installed using Composer in build stage. The original PHP cron task runs as root every minute, while `/var/www/laravel/artisan` is owned by www-data (actual file permissions).
@@ -38,7 +38,7 @@ Four independently seeded `0.1.0` Flags, in a single Lab container, reused acros
 
 | Stage | Source/location | Purpose |
 |---|---|---|
-| DNS | real zone TXT `_stage.cronos.test` | Zone transfer/asset discovery |
+| DNS | real zone TXT `_stage.cronos.ttp` | Zone transfer/asset discovery |
 | SQL | actual `admin.notices` MariaDB row, rendered inside authenticated admin page | SQL auth bypass |
 | User | `/home/noulis/user.txt`, readable by www-data | actual command execution |
 | Root | `/root/root.txt` (root only) | root cron execution of writable Laravel artisan |
@@ -46,7 +46,7 @@ Four independently seeded `0.1.0` Flags, in a single Lab container, reused acros
 The extra DNS and SQL Flags are TryToPwn learning objectives; not part of the original two-Flag HTB scoring. No invented mock endpoints or technical unlock gates. Generator: `python3 scripts/generate_cronos_release.py --version 0.1.0`. It creates or reuses an immutable manifest and synchronizes exact image seeds + five quiz documents. Flags are **not generated when the container starts**.
 
 ## Player DNS/hosts
-Every Challenge starts from the target IP and independently performs the DNS/HTTP discovery needed for its objective. The target DNS server resolves `cronos.test` and its subdomains and supports AXFR. Players may configure local DNS to use the target for this zone, or add only **discovered** names to hosts. The Challenge does not give away `admin.cronos.test`. Do not use original `.htb` domains. Container IP is discovered dynamically at each startup and written to the real BIND zone before it starts.
+Every Challenge starts from the target IP and independently performs the DNS/HTTP discovery needed for its objective. The target DNS server resolves `cronos.ttp` and its subdomains and supports AXFR. Players may configure local DNS to use the target for this zone, or add only **discovered** names to hosts. The Challenge does not give away `admin.cronos.ttp`. Do not use original `.htb` domains. Container IP is discovered dynamically at each startup and written to the real BIND zone before it starts.
 
 ## Commands
 

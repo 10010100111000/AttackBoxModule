@@ -25,17 +25,17 @@ COPY --from=needrestart-build /out/ /
 
 RUN useradd --create-home --uid 1000 --shell /bin/bash labuser \
     && echo 'labuser:ConversorLab!2026' | chpasswd \
-    && mkdir -p /var/www/conversor.htb/instance /var/www/conversor.htb/scripts \
-       /var/www/conversor.htb/static /var/www/conversor.htb/templates /var/www/conversor.htb/uploads \
+    && mkdir -p /var/www/conversor.ttp/instance /var/www/conversor.ttp/scripts \
+       /var/www/conversor.ttp/static /var/www/conversor.ttp/templates /var/www/conversor.ttp/uploads \
        /run/sshd /run/apache2 /var/lock/apache2
-WORKDIR /var/www/conversor.htb
+WORKDIR /var/www/conversor.ttp
 
-COPY app.py /var/www/conversor.htb/app.py
-COPY app.wsgi /var/www/conversor.htb/app.wsgi
-COPY install.md /var/www/conversor.htb/install.md
-COPY templates/ /var/www/conversor.htb/templates/
-COPY static/ /var/www/conversor.htb/static/
-COPY scripts/cleanup_uploads.py /var/www/conversor.htb/scripts/cleanup_uploads.py
+COPY app.py /var/www/conversor.ttp/app.py
+COPY app.wsgi /var/www/conversor.ttp/app.wsgi
+COPY install.md /var/www/conversor.ttp/install.md
+COPY templates/ /var/www/conversor.ttp/templates/
+COPY static/ /var/www/conversor.ttp/static/
+COPY scripts/cleanup_uploads.py /var/www/conversor.ttp/scripts/cleanup_uploads.py
 COPY scripts/seed_database.py /tmp/seed_database.py
 COPY scripts/entrypoint.sh /usr/local/bin/conversor-entrypoint
 COPY config/apache-conversor.conf /etc/apache2/sites-available/conversor.conf
@@ -43,15 +43,15 @@ COPY config/sshd_config /etc/ssh/sshd_config
 COPY config/supervisord.conf /etc/supervisor/conf.d/conversor.conf
 COPY config/sudoers-conversor /etc/sudoers.d/conversor
 COPY config/cron-conversor /etc/cron.d/conversor
-COPY flags/web.txt /var/www/conversor.htb/web.txt
+COPY flags/web.txt /var/www/conversor.ttp/web.txt
 COPY flags/user.txt /home/labuser/user.txt
 COPY flags/root.txt /root/root.txt
 
 RUN set -eux; \
     python3 /tmp/seed_database.py; \
     rm -f /tmp/seed_database.py; \
-    chown -R www-data:www-data /var/www/conversor.htb; \
-    chmod 0400 /var/www/conversor.htb/web.txt; \
+    chown -R www-data:www-data /var/www/conversor.ttp; \
+    chmod 0400 /var/www/conversor.ttp/web.txt; \
     chown labuser:labuser /home/labuser/user.txt; \
     chmod 0400 /home/labuser/user.txt; \
     chown root:root /root/root.txt; \
@@ -64,13 +64,13 @@ RUN set -eux; \
     a2enmod wsgi; \
     a2ensite conversor; \
     mkdir -p /tmp/conversor-source/instance /tmp/conversor-source/scripts /tmp/conversor-source/uploads; \
-    cp /var/www/conversor.htb/app.py /var/www/conversor.htb/app.wsgi /var/www/conversor.htb/install.md /tmp/conversor-source/; \
-    cp -a /var/www/conversor.htb/templates /var/www/conversor.htb/static /tmp/conversor-source/; \
-    cp /var/www/conversor.htb/scripts/cleanup_uploads.py /tmp/conversor-source/scripts/; \
+    cp /var/www/conversor.ttp/app.py /var/www/conversor.ttp/app.wsgi /var/www/conversor.ttp/install.md /tmp/conversor-source/; \
+    cp -a /var/www/conversor.ttp/templates /var/www/conversor.ttp/static /tmp/conversor-source/; \
+    cp /var/www/conversor.ttp/scripts/cleanup_uploads.py /tmp/conversor-source/scripts/; \
     sqlite3 /tmp/conversor-source/instance/users.db 'CREATE TABLE users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE, password TEXT); CREATE TABLE files (id TEXT PRIMARY KEY, user_id INTEGER, filename TEXT, FOREIGN KEY(user_id) REFERENCES users(id));'; \
     touch /tmp/conversor-source/scripts/.keep /tmp/conversor-source/uploads/.keep; \
-    tar -czf /var/www/conversor.htb/source_code.tar.gz -C /tmp/conversor-source .; \
-    chown www-data:www-data /var/www/conversor.htb/source_code.tar.gz; \
+    tar -czf /var/www/conversor.ttp/source_code.tar.gz -C /tmp/conversor-source .; \
+    chown www-data:www-data /var/www/conversor.ttp/source_code.tar.gz; \
     rm -rf /tmp/conversor-source; \
     /usr/sbin/needrestart --version | grep -q 'needrestart 3.7'
 

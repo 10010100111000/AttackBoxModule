@@ -20,7 +20,7 @@ One Debian 12 Docker target
   local     Django FileBasedCache, GPG keyring and encrypted SQL backups
 ```
 
-The database listens only on loopback. The target exposes HTTP and SSH only. The real sudo client and `.sudo_as_admin_successful` marker are present, but Mikey is not granted sudo privileges. Application source and settings are root:www-data mode 0755/0644 and readable by Mikey, including the original `sandy` database password; Mikey can connect to the local `hacknet` database. The root-only seed and archive-source directories remain inaccessible. The MySQL-compatible service is bound to loopback and is not published. The player hostname is `hacknet.trytopwn.test`; the Challenge instructions require adding the target IP to the AttackBox hosts file. No HTB `.htb` hostname is used.
+The database listens only on loopback. The target exposes HTTP and SSH only. The real sudo client and `.sudo_as_admin_successful` marker are present, but Mikey is not granted sudo privileges. Application source and settings are root:www-data mode 0755/0644 and readable by Mikey, including the original `sandy` database password; Mikey can connect to the local `hacknet` database. The root-only seed and archive-source directories remain inaccessible. The MySQL-compatible service is bound to loopback and is not published. The player hostname is `hacknet.ttp`; the Challenge instructions require adding the target IP to the AttackBox hosts file. No HTB `.htb` hostname is used.
 
 ## Application behavior
 
@@ -77,7 +77,7 @@ docker run -d --name hacknet --network hacknet-local hacknet:local
 docker inspect --format '{{.State.Health.Status}}' hacknet
 ```
 
-Add `<target-ip> hacknet.trytopwn.test` to the AttackBox `/etc/hosts`, then browse to `http://hacknet.trytopwn.test/`. Do not publish the database port or expose the target services directly to the public Internet.
+Add `<target-ip> hacknet.ttp` to the AttackBox `/etc/hosts`, then browse to `http://hacknet.ttp/`. Do not publish the database port or expose the target services directly to the public Internet.
 
 ## Current verification — 2026-12-06
 

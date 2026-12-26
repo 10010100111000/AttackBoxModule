@@ -85,7 +85,7 @@ if [[ ! -s /opt/gogs/data/gogs.db ]]; then
         --data-urlencode "app_url=http://127.0.0.1:3000/" \
         --data-urlencode "admin_name=susanne" --data-urlencode "admin_pwd=february15" \
         --data-urlencode "confirm_passwd=february15" \
-        --data-urlencode "admin_email=susanne@health.test" >/dev/null
+        --data-urlencode "admin_email=susanne@health.ttp" >/dev/null
     GOGS_USER_READY=0
     for i in $(seq 1 30); do
         if curl -fsS 'http://127.0.0.1:3000/api/v1/users/search?q=susanne' | grep -q susanne; then GOGS_USER_READY=1; break; fi

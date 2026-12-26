@@ -35,7 +35,7 @@ $ docker inspect --format '{{.State.Health.Status}}' goodgames-lab
 
 The container is not privileged and does not receive the Docker socket or host filesystem mounts. Do not publish the vulnerable service directly to the public Internet.
 
-Browse the public portal directly at `http://127.0.0.1:8080/`; no workstation hosts entry or Docker network alias is required. The recovered administrator account page contains the internal administration link, matching the original GoodGames discovery path. Inspect the link or page source to recover `internal-administration.goodgames.trytopwn.test`, then map that hostname to the target IP for browser access (or send it as the HTTP `Host` header). The application routes the internal dashboard by that Host value.
+Browse the public portal directly at `http://127.0.0.1:8080/`; no workstation hosts entry or Docker network alias is required. The recovered administrator account page contains the internal administration link, matching the original GoodGames discovery path. Inspect the link or page source to recover `adm.goodgames.ttp`, then map that hostname to the target IP for browser access (or send it as the HTTP `Host` header). The application routes the internal dashboard by that Host value.
 
 ## Health and diagnostics
 

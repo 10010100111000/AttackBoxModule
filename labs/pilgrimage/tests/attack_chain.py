@@ -182,7 +182,7 @@ def main() -> None:
     print("PASS: SSH authentication, privilege boundary and User Flag")
 
     print("[4/5] Confirm Emily can write to the original watched directory")
-    writable = ssh_emily(password, "test -w /var/www/pilgrimage.htb/shrunk && echo writable")
+    writable = ssh_emily(password, "test -w /var/www/pilgrimage.ttp/shrunk && echo writable")
     if writable != "writable":
         raise AssertionError("Emily cannot write to the root-watched shrunk directory")
 
@@ -217,7 +217,7 @@ def main() -> None:
         uploaded = subprocess.run(
             [
                 "sshpass", "-p", password, "scp", *SSH_OPTIONS,
-                str(payload), "emily@pilgrimage.ttp:/var/www/pilgrimage.htb/shrunk/ttp-pfs-plugin.png",
+                str(payload), "emily@pilgrimage.ttp:/var/www/pilgrimage.ttp/shrunk/ttp-pfs-plugin.png",
             ],
             text=True, capture_output=True, timeout=30,
         )

@@ -176,7 +176,7 @@ RUN set -eux; \
     find /var/www/portal -type f -name '*.php' -print0 | xargs -0 -n1 php -l; \
     find /opt/guardian /opt/scripts -type f -name '*.py' -print0 | xargs -0 /usr/bin/python3 -m py_compile; \
     bash -n /usr/local/sbin/guardian-entrypoint /usr/local/sbin/guardian-healthcheck
-ENV GUARDIAN_DOMAIN=trytopwn.test \
+ENV GUARDIAN_DOMAIN=ttp \
     GUARDIAN_LECTURER_USERNAME=sammy.treat \
     GUARDIAN_LECTURER_PASSWORD=SammyLecturer2026! \
     GUARDIAN_CRIN_PASSWORD=CrinLecturer2026! \

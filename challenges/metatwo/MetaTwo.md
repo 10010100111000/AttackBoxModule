@@ -65,7 +65,7 @@ title: 配置中的 FTP 主机
 kind: question
 prompt: |
   从 WordPress 配置中恢复的 FTP 主机名是什么？
-answer: "ftp.metapress.htb"
+answer: "ftp.metapress.ttp"
 match: trim
 hint: |
   检查配置文件中的 FTP 连接设置，区分主机名、账户名和密码。
@@ -76,7 +76,7 @@ title: 邮件脚本中的 SMTP 用户名
 kind: question
 prompt: |
   FTP 邮件脚本配置的 SMTP 用户名是什么？
-answer: "jnelson@metapress.htb"
+answer: "jnelson@metapress.ttp"
 match: trim
 hint: |
   检查邮件脚本中的 SMTP 身份配置，注意用户名的完整格式。

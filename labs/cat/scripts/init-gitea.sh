@@ -72,10 +72,10 @@ chmod 0640 "$APP_INI"
 runuser -u git -- "$GITEA" --config "$APP_INI" migrate
 runuser -u git -- "$GITEA" --config "$APP_INI" admin user create \
     --username "$ADMIN_USER" --password "$ADMIN_PASSWORD" \
-    --email administrator@cat.trytopwn.test --admin --must-change-password=false
+    --email administrator@cat.ttp --admin --must-change-password=false
 runuser -u git -- "$GITEA" --config "$APP_INI" admin user create \
     --username axel --password "$AXEL_PASSWORD" \
-    --email axel@cat.trytopwn.test --must-change-password=false
+    --email axel@cat.ttp --must-change-password=false
 
 runuser -u git -- "$GITEA" --config "$APP_INI" web >/tmp/gitea-init.log 2>&1 &
 GITEA_PID=$!

@@ -39,11 +39,11 @@ Release date: 2014-04-01
 
 由此确认目标运行的是 Nibbleblog 4.0.3。它不是一个只展示欢迎信息的静态页面，后续需要检查 CMS 的管理功能和公开数据目录。
 
-当前重建的 CMS 会生成指向 `nibbles.trytopwn.test` 的绝对链接。若使用浏览器访问，发现页面链接跳转到该主机名时，将目标 IP 加入本地 hosts：
+当前重建的 CMS 会生成指向 `nibbles.ttp` 的绝对链接。若使用浏览器访问，发现页面链接跳转到该主机名时，将目标 IP 加入本地 hosts：
 
 ~~~bash
 $ TARGET_IP='<TARGET_IP>'
-$ printf '%s nibbles.trytopwn.test\n' "$TARGET_IP" | sudo tee -a /etc/hosts
+$ printf '%s nibbles.ttp\n' "$TARGET_IP" | sudo tee -a /etc/hosts
 ~~~
 
 ## 2. 枚举 CMS 用户与站点配置
@@ -63,7 +63,7 @@ username="admin"
 $ curl -fsS http://<TARGET_IP>/nibbleblog/content/private/config.xml | grep -iE 'Nibbles|nibbles'
 ~~~
 
-当前重建的站点名称为 `Nibbles`，通知邮箱为 `nibbles@nibbles.local`。这些值并不是明文密码，但与机器名称形成了明显的上下文线索。
+当前重建的站点名称为 `Nibbles`，通知邮箱为 `nibbles@nibbles.ttp`。这些值并不是明文密码，但与机器名称形成了明显的上下文线索。
 
 在原题中，管理员使用了弱口令 `nibbles`。这是基于站点名称和配置线索进行的一次有依据的人工猜测，不是从 XML 文件中直接读取到的凭据，也不应通过暴力破解来获得。
 

@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 from business import login, verify_identity_edit_roundtrip, read_message
 import os
 
-BASE=os.environ.get("OUTBOUND_BASE_URL","http://mail.outbound.test").rstrip("/")
+BASE=os.environ.get("OUTBOUND_BASE_URL","http://mail.outbound.ttp").rstrip("/")
 OUT=Path("artifacts"); OUT.mkdir(exist_ok=True)
 CHECKS=[]; ERRORS=[]
 def ok(value,label):
@@ -48,7 +48,7 @@ with sync_playwright() as p:
     print("[2/3] Compose, SMTP and Sent folder",flush=True)
     page.locator("#taskmenu a.compose").click()
     page.locator("#_to").wait_for(state="visible",timeout=20000)
-    page.locator("#_to").fill("jacob@outbound.test")
+    page.locator("#_to").fill("jacob@outbound.ttp")
     page.locator("#compose-subject").fill("Outbound desktop browser review")
     page.locator("#composebody").fill("This message verifies the real Roundcube compose interface and SMTP delivery.")
     ok(page.locator("button.send").is_visible(),"Compose screen exposes Send")

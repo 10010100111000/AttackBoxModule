@@ -8,7 +8,7 @@
     "root": "TTP{e5e7214e87ce8ded}"
   },
   "locations": {
-    "web": "/var/www/conversor.htb/web.txt",
+    "web": "/var/www/conversor.ttp/web.txt",
     "user": "/home/labuser/user.txt",
     "root": "/root/root.txt"
   },

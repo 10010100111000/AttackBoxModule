@@ -9,8 +9,8 @@ from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 
 TARGET_IP = os.environ["TARGET_IP"]
-BASE = os.environ.get("TARGET_URL", "http://usage.trytopwn.test:18080").rstrip("/")
-ADMIN_HOST = "admin.usage.trytopwn.test"
+BASE = os.environ.get("TARGET_URL", "http://usage.ttp:18080").rstrip("/")
+ADMIN_HOST = "admin.usage.ttp"
 errors = []
 server_errors = []
 
@@ -62,7 +62,7 @@ with sync_playwright() as p:
     page.wait_for_load_state("networkidle")
     check(page.get_by_text("No articles found").is_visible(), "empty search state is understandable")
 
-    email = "browser-" + uuid.uuid4().hex[:12] + "@usage.trytopwn.test"
+    email = "browser-" + uuid.uuid4().hex[:12] + "@usage.ttp"
     password = "BrowserTest!2026"
     page.goto(BASE + "/registration", wait_until="networkidle")
     page.locator('input[name="name"]').fill("Browser Reviewer")
@@ -107,7 +107,7 @@ with sync_playwright() as p:
     page.wait_for_load_state("networkidle")
     check(page.get_by_text("If this address is registered").is_visible(),
           "password recovery gives a registered-account response")
-    page.locator("#email").fill("missing-" + uuid.uuid4().hex + "@usage.trytopwn.test")
+    page.locator("#email").fill("missing-" + uuid.uuid4().hex + "@usage.ttp")
     page.get_by_role("button", name="Send recovery email").click()
     page.wait_for_load_state("networkidle")
     check(page.get_by_text("Email address does not match").is_visible(),
@@ -117,7 +117,7 @@ with sync_playwright() as p:
     # then and only then add its name to the browser runner's hosts file.
     ip_base = "http://" + TARGET_IP
     unknown = page.request.get(ip_base + "/auth/login",
-                               headers={"Host": "unknown.usage.trytopwn.test"},
+                               headers={"Host": "unknown.usage.ttp"},
                                max_redirects=0)
     check(unknown.status in (301, 302), "unrecognized Host follows the default-vhost redirect")
     discovered = None

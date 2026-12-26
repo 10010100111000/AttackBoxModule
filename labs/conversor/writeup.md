@@ -2,7 +2,7 @@
 
 ## 1. Reconnaissance
 
-The target exposes HTTP and SSH. The web service uses the `conversor.htb` virtual host. Add the target address to the AttackBox hosts file, visit the site, register an account and sign in. The dashboard accepts an Nmap XML document and an XSLT stylesheet. Confirm normal conversion before investigating the source.
+The target exposes HTTP and SSH. The web service uses the `conversor.ttp` virtual host. Add the target address to the AttackBox hosts file, visit the site, register an account and sign in. The dashboard accepts an Nmap XML document and an XSLT stylesheet. Confirm normal conversion before investigating the source.
 
 ## 2. Source discovery
 
@@ -14,13 +14,13 @@ The XML parser disables external entity resolution and network access. This is n
 
 ## 3. Discover the execution boundary
 
-The deployment notes describe a cron entry that executes every Python file in `/var/www/conversor.htb/scripts/` as `www-data`. Use either the absolute-filename upload behavior or the EXSLT file-write behavior to place a Python script in that directory. The cron job executes it on its next run.
+The deployment notes describe a cron entry that executes every Python file in `/var/www/conversor.ttp/scripts/` as `www-data`. Use either the absolute-filename upload behavior or the EXSLT file-write behavior to place a Python script in that directory. The cron job executes it on its next run.
 
 The Web Flag is readable by the resulting `www-data` process. The two file-write primitives are independent; one is sufficient for the foothold.
 
 ## 4. Recover the SSH credential
 
-The source identifies the SQLite database at `/var/www/conversor.htb/instance/users.db`. The application stores unsalted MD5 password hashes. Recover the lab account's password from the database and verify the same credential over SSH as `labuser`. The username/password are intentionally authored for this reconstruction rather than copied from the original HTB machine.
+The source identifies the SQLite database at `/var/www/conversor.ttp/instance/users.db`. The application stores unsalted MD5 password hashes. Recover the lab account's password from the database and verify the same credential over SSH as `labuser`. The username/password are intentionally authored for this reconstruction rather than copied from the original HTB machine.
 
 Retrieve the User Flag from `/home/labuser/user.txt`.
 

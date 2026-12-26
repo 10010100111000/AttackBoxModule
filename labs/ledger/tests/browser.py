@@ -62,7 +62,7 @@ def main():
         assert seller.request.get(BASE + js.get_attribute("src")).status == 200
         print("Login page and upstream CSS/JS: PASS")
 
-        login(seller, "alex@ledger.local", "ledger2026", "/seller")
+        login(seller, "alex@ledger.ttp", "ledger2026", "/seller")
         assert seller.get_by_text("Welcome back, Alex Morgan").is_visible()
         print("Seller dashboard: PASS")
 

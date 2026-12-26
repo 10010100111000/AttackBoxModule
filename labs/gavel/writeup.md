@@ -7,10 +7,10 @@
 Enumerate the target and add the discovered virtual host to the attacker's hosts file:
 
 ```text
-gavel.htb
+gavel.ttp
 ```
 
-The web application exposes its Git metadata. Recover the repository from `http://gavel.htb/.git/` and inspect the inventory query, authentication logic, admin panel and bid handler.
+The web application exposes its Git metadata. Recover the repository from `http://gavel.ttp/.git/` and inspect the inventory query, authentication logic, admin panel and bid handler.
 
 The vulnerable inventory query interpolates a user-controlled sort identifier inside backticks while using PDO emulated prepares for the `user_id` value. The backtick identifier and placeholder parser can be made to disagree.
 

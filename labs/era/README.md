@@ -17,7 +17,7 @@ The reference machine's public marketing page used a Bootstrap 3-era static desi
 
 ## Domains
 
-Start at `http://<靶机IP>:80/`; the landing page links to the file portal. The portal uses the `file.era.test` Host virtual host, so after discovering that hostname, map only `file.era.test` to the target IP. The landing page is the default HTTP virtual host and is reachable directly by IP. Never use the original HTB domain.
+Start at `http://<靶机IP>:80/`; the landing page links to the file portal. The portal uses the `file.era.ttp` Host virtual host, so after discovering that hostname, map only `file.era.ttp` to the target IP. The landing page is the default HTTP virtual host and is reachable directly by IP. Never use the original HTB domain.
 
 ## Five progressive Flag objectives
 

@@ -6,7 +6,7 @@
 
 Open the public IronPulse site directly at `http://<TARGET_IP>:80/`. The public site is the first Apache VirtualHost, so players do not need a hosts entry for the initial visit.
 
-The target-local Chromium reviewer still uses `gym.trytopwn.test` as its origin and resolves the internal names to loopback inside the container. Those mappings are required for the CORS/CSRF and local-only VirtualHost stages; they are not player-side setup.
+The target-local Chromium reviewer still uses `gym.ttp` as its origin and resolves the internal names to loopback inside the container. Those mappings are required for the CORS/CSRF and local-only VirtualHost stages; they are not player-side setup.
 
 ## Services
 

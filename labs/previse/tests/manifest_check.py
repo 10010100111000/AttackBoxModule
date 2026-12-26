@@ -73,12 +73,12 @@ assert root_questions == root_questions_expected, root_questions
 # describe their learning goals without giving away HTTP endpoints.
 web_body = web_path.read_text(encoding="utf-8")
 assert "http://<靶机IP>/" in web_body
-assert "previse.trytopwn.test" not in web_body
+assert "previse.ttp" not in web_body
 for challenge_path in (web_path, user_path, root_path):
     body = challenge_path.read_text(encoding="utf-8")
     if challenge_path != web_path:
         assert "http://" not in body and "访问入口" not in body, challenge_path
-    assert "previse.trytopwn.test" not in body, challenge_path
+    assert "previse.ttp" not in body, challenge_path
     flag_blocks = re.findall(r"~~~quiz\n(.*?)\n~~~", body, flags=re.S)
     for block in flag_blocks:
         if re.search(r"(?m)^kind:\s*flag\s*$", block):

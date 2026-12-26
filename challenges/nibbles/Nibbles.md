@@ -13,7 +13,7 @@ lab: nibbles
 
 **访问入口：** `http://<靶机 IP>/`
 
-站点首页可直接通过靶机 IP 访问。发现博客目录后，Nibbleblog 的规范 URL 使用 `nibbles.trytopwn.test`；请将该域名映射到同一靶机 IP，以保证 CMS 生成的绝对链接、Feed 和 Sitemap 正常工作。
+站点首页可直接通过靶机 IP 访问。发现博客目录后，Nibbleblog 的规范 URL 使用 `nibbles.ttp`；请将该域名映射到同一靶机 IP，以保证 CMS 生成的绝对链接、Feed 和 Sitemap 正常工作。
 
 请从公开服务开始调查，确认博客系统的实际用途与运行身份，并判断主机上的维护权限是否存在边界问题。最终目标是取得这台主机的最高权限。
 

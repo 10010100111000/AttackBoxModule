@@ -1,8 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
-grep -q 'cat.trytopwn.test' /etc/hosts || printf '127.0.0.1 cat.trytopwn.test\n' >> /etc/hosts
-mkdir -p /var/www/cat.trytopwn.test/uploads /var/www/flags /databases /var/mail \
+grep -q 'cat.ttp' /etc/hosts || printf '127.0.0.1 cat.ttp\n' >> /etc/hosts
+mkdir -p /var/www/cat.ttp/uploads /var/www/flags /databases /var/mail \
     /run/sshd /run/supervisor /var/log/apache2 /var/log/supervisor \
     /home/jobert/.cache/cat-reviewer
 chown -R jobert:jobert /home/jobert/.cache
@@ -18,9 +18,9 @@ if [ ! -s /databases/cat.db ]; then
 fi
 chown www-data:www-data /databases/cat.db
 chmod 0660 /databases/cat.db
-chown -R www-data:www-data /var/www/cat.trytopwn.test
-chmod 0755 /var/www/cat.trytopwn.test
-chmod 0775 /var/www/cat.trytopwn.test/uploads
+chown -R www-data:www-data /var/www/cat.ttp
+chmod 0755 /var/www/cat.ttp
+chmod 0775 /var/www/cat.ttp/uploads
 
 install -o root -g www-data -m 0440 /opt/cat/flags/web.txt /var/www/flags/web.txt
 install -o axel -g axel -m 0400 /opt/cat/flags/user.txt /home/axel/user.txt
@@ -34,10 +34,10 @@ ssh-keygen -A
 passwd -l jobert >/dev/null 2>&1 || true
 
 cat > /var/mail/axel <<'MAIL'
-From rosa@cat.trytopwn.test Sat Sep 28 04:51:50 2024
-Return-Path: <rosa@cat.trytopwn.test>
-From: rosa@cat.trytopwn.test
-To: axel@cat.trytopwn.test
+From rosa@cat.ttp Sat Sep 28 04:51:50 2024
+Return-Path: <rosa@cat.ttp>
+From: rosa@cat.ttp
+To: axel@cat.ttp
 Subject: New cat services
 
 Hi Axel,
@@ -46,10 +46,10 @@ We are planning to launch new cat-related web services, including a cat care web
 
 Important note: Be sure to include a clear description of the idea so that I can understand it properly. I will review the whole repository.
 
-From rosa@cat.trytopwn.test Sat Sep 28 05:05:28 2024
-Return-Path: <rosa@cat.trytopwn.test>
-From: rosa@cat.trytopwn.test
-To: axel@cat.trytopwn.test
+From rosa@cat.ttp Sat Sep 28 05:05:28 2024
+Return-Path: <rosa@cat.ttp>
+From: rosa@cat.ttp
+To: axel@cat.ttp
 Subject: Employee management
 
 We are currently developing an employee management system. Each sector administrator will be assigned a specific role, while each employee will be able to consult their assigned tasks. The project is still under development and is hosted in our private Gitea. You can visit the repository at: http://localhost:3000/administrator/Employee-management/. In addition, you can consult the README file, highlighting updates and other important details, at: http://localhost:3000/administrator/Employee-management/raw/branch/main/README.md.
@@ -67,16 +67,16 @@ chown root:adm /var/log/apache2/*.log
 chmod 0750 /var/log/apache2
 chmod 0640 /var/log/apache2/*.log
 
-if [ ! -d /var/www/cat.trytopwn.test/.git ]; then
-    runuser -u www-data -- git -C /var/www/cat.trytopwn.test init -b master
+if [ ! -d /var/www/cat.ttp/.git ]; then
+    runuser -u www-data -- git -C /var/www/cat.ttp init -b master
 fi
-runuser -u www-data -- git -C /var/www/cat.trytopwn.test config user.name Axel
-runuser -u www-data -- git -C /var/www/cat.trytopwn.test config user.email axel2017@gmail.com
-runuser -u www-data -- git -C /var/www/cat.trytopwn.test add -A
-if ! runuser -u www-data -- git -C /var/www/cat.trytopwn.test rev-parse --verify HEAD >/dev/null 2>&1; then
-    runuser -u www-data -- git -C /var/www/cat.trytopwn.test commit -m "Cat v1"
+runuser -u www-data -- git -C /var/www/cat.ttp config user.name Axel
+runuser -u www-data -- git -C /var/www/cat.ttp config user.email axel2017@gmail.com
+runuser -u www-data -- git -C /var/www/cat.ttp add -A
+if ! runuser -u www-data -- git -C /var/www/cat.ttp rev-parse --verify HEAD >/dev/null 2>&1; then
+    runuser -u www-data -- git -C /var/www/cat.ttp commit -m "Cat v1"
 fi
-chmod -R a+rX /var/www/cat.trytopwn.test/.git
+chmod -R a+rX /var/www/cat.ttp/.git
 
 /opt/cat/scripts/init-gitea.sh
 exec /usr/bin/supervisord -n -c /etc/supervisor/supervisord.conf

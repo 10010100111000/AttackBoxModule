@@ -115,7 +115,7 @@ su -s /bin/bash -g www-data sandy -c 'cd /var/www/HackNet && exec /opt/venv/bin/
 
 ready=0
 for _ in $(seq 1 60); do
-    if curl --unix-socket /run/gunicorn/gunicorn.sock -fsS -H 'Host: hacknet.trytopwn.test' http://localhost/login >/dev/null; then
+    if curl --unix-socket /run/gunicorn/gunicorn.sock -fsS -H 'Host: hacknet.ttp' http://localhost/login >/dev/null; then
         ready=1
         break
     fi

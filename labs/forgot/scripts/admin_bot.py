@@ -11,7 +11,7 @@ DB = {
     "user": "diego",
     "password": "dCb#1!x0%gjq",
 }
-BASE_URL = "http://forgot.trytopwn.test"
+BASE_URL = "http://forgot.ttp"
 PRIVATE_CALLBACK_NETWORKS = tuple(
     ipaddress.ip_network(network)
     for network in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
@@ -41,7 +41,7 @@ def is_helpdesk_link(url):
     parsed = urlparse(url)
     return (
         parsed.scheme == "http"
-        and parsed.hostname in {"forgot.trytopwn.test", "127.0.0.1", "localhost"}
+        and parsed.hostname in {"forgot.ttp", "127.0.0.1", "localhost"}
         and parsed.port is None
     )
 

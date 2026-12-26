@@ -18,7 +18,7 @@ from urllib.parse import parse_qs, urlsplit
 import requests
 from openpyxl import Workbook
 
-DOMAIN = "trytopwn.test"
+DOMAIN = "ttp"
 LANDING = "http://guardian"
 PORTAL = ""
 GITEA = ""

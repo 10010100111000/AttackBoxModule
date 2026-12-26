@@ -6,7 +6,7 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 
-$directory = '/var/www/soulmate.htb/data';
+$directory = '/var/www/soulmate.ttp/data';
 if (!is_dir($directory) && !mkdir($directory, 0750, true) && !is_dir($directory)) {
     throw new RuntimeException('Unable to create application data directory');
 }

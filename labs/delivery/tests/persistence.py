@@ -10,8 +10,8 @@ import paramiko
 import requests
 from bs4 import BeautifulSoup
 
-HELPDESK = os.environ.get("DELIVERY_HELPDESK_URL", "http://helpdesk.delivery.trytopwn.test")
-MATTERMOST = os.environ.get("DELIVERY_MATTERMOST_URL", "http://delivery.trytopwn.test:8065")
+HELPDESK = os.environ.get("DELIVERY_HELPDESK_URL", "http://helpdesk.delivery.ttp")
+MATTERMOST = os.environ.get("DELIVERY_MATTERMOST_URL", "http://delivery.ttp:8065")
 SSH_PORT = int(os.environ.get("DELIVERY_SSH_PORT", "2222"))
 MM_PASSWORD = "E2E-Player-Password-2026!"
 SSH_USER_PASSWORD = "Youve_G0t_Mail!"

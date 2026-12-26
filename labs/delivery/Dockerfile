@@ -20,7 +20,7 @@ RUN groupadd --system mattermost \
 RUN printf '%s\n' 'deb http://archive.debian.org/debian buster main' 'deb http://archive.debian.org/debian-security buster/updates main' > /etc/apt/sources.list \
  && printf '%s\n' 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99archive \
  && echo 'postfix postfix/main_mailer_type select Internet Site' | debconf-set-selections \
- && echo 'postfix postfix/mailname string delivery.trytopwn.test' | debconf-set-selections \
+ && echo 'postfix postfix/mailname string delivery.ttp' | debconf-set-selections \
  && apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl nginx \
       php7.3-cli php7.3-fpm php7.3-mysql php7.3-gd php7.3-mbstring php7.3-xml php7.3-curl php7.3-intl php7.3-zip php7.3-gettext php7.3-imap \

@@ -179,7 +179,7 @@ messages = []
 for attempt in range(20):
     response = mail_client.get(
         urljoin(MAIL_BASE, "api/v1/search"),
-        params={"query": "to:tiffany@dog.test"},
+        params={"query": "to:tiffany@dog.ttp"},
         timeout=20,
     )
     response.raise_for_status()

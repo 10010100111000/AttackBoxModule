@@ -55,7 +55,7 @@ for challenge, stage_ids in expected_challenges.items():
         assert "映射到靶机 IP" in brief, f"{challenge}: initial public Host mapping instructions missing"
     else:
         assert not re.search(r"https?://|graph\.ttp|靶机 IP|映射到靶机 IP", brief, re.I), f"{challenge}: non-Web Challenge discloses an HTTP entry or Host"
-    assert "internal.graph.ttp" not in brief and "internal-api.graph.ttp" not in brief, f"{challenge}: later virtual hosts must be discovered, not pre-disclosed"
+    assert "internal.graph.ttp" not in brief and "api.graph.ttp" not in brief, f"{challenge}: later virtual hosts must be discovered, not pre-disclosed"
     assert not re.search(r"继续从上一|前一阶段|previous stage|same target and the access established|Continue from the previous", brief, re.I), f"{challenge}: depends on previous Challenge state"
     quiz_blocks = re.findall(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", body)
     assert len(quiz_blocks) == len(stage_ids), f"{challenge}: quiz block count mismatch"

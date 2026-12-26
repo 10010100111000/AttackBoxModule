@@ -53,12 +53,12 @@ Detailed discovery-led solution: [writeup.md](writeup.md).
 
 ## Player discovery path
 
-1. Add the target IP to `/etc/hosts` as `usage.trytopwn.test` and `admin.usage.trytopwn.test`.
+1. Add the target IP to `/etc/hosts` as `usage.ttp` and `admin.usage.ttp`.
 2. Browse the normal Daily Blogs site; register a normal user.
 3. Discover the password recovery form and submit an email address.
 4. Compare true/false responses and use the real `POST /forget-password` `email` parameter for blind extraction. The form has Laravel's genuine CSRF token.
 5. Extract and crack the `admin_users.password` bcrypt hash.
-6. Visit `http://admin.usage.trytopwn.test/auth/login` and authenticate to the actual Laravel-admin package.
+6. Visit `http://admin.usage.ttp/auth/login` and authenticate to the actual Laravel-admin package.
 7. Use the built-in `/auth/setting` avatar Image field. The vulnerable upstream package accepts the image/PHP polyglot under the original filename and stores it below the public uploads directory.
 8. Obtain a shell as the real `dash` PHP-FPM user, retrieve its SSH key and User Flag.
 9. Read `/home/dash/.monitrc`; the Monit password is reused by the real `xander` system account.
@@ -87,7 +87,7 @@ python3 scripts/generate_usage_release.py --version 0.1.0
 docker build -f labs/usage/Dockerfile -t ttp-usage:dev labs/usage
 docker network create --internal usage-lab
 docker run -d --name usage-target --network usage-lab \
-  --network-alias usage.trytopwn.test --network-alias admin.usage.trytopwn.test \
+  --network-alias usage.ttp --network-alias admin.usage.ttp \
   --memory 768m --cpus 1 --pids-limit 256 \
   ttp-usage:dev
 docker inspect -f '{{.State.Health.Status}}' usage-target
@@ -136,4 +136,4 @@ Laravel 10.18.0 requires the Carbon 2.x dependency line. Package/version pins, p
 
 ## Project lab hostnames
 
-The reconstructed target uses `usage.trytopwn.test` and its separately discovered administration vhost. Nginx routing/default redirects, Laravel domain routes and APP_URL, seeded member addresses, health checks, network aliases and normal-business checks use the same reserved test namespace. Challenge setup supplies only the public entry point; the administration hostname remains an in-Lab discovery. Public navigation does not add an admin link.
+The reconstructed target uses `usage.ttp` and its separately discovered administration vhost. Nginx routing/default redirects, Laravel domain routes and APP_URL, seeded member addresses, health checks, network aliases and normal-business checks use the same reserved test namespace. Challenge setup supplies only the public entry point; the administration hostname remains an in-Lab discovery. Public navigation does not add an admin link.

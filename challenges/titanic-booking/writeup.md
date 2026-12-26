@@ -8,8 +8,8 @@ Titanic 是 TryToPwn 的邮轮预订与开发运维安全评估 Lab。单个 Ubu
 
 公开入口：
 
-- `titanic.trytopwn.test`：邮轮预订应用，HTTP TCP/80
-- `dev.titanic.trytopwn.test`：开发用 Gitea，仍通过 Apache TCP/80 的独立 VHost 访问
+- `titanic.ttp`：邮轮预订应用，HTTP TCP/80
+- `dev.titanic.ttp`：开发用 Gitea，仍通过 Apache TCP/80 的独立 VHost 访问
 - SSH：TCP/22，凭据恢复后登录 `developer`
 
 Ubuntu 22.04 是基于服务版本指纹及公开资料确定的复现基线。原机的 `/etc/os-release` 未独立取回，因此不声称发行版镜像逐字节一致。原始 Flask 源码仓库当前无法独立下载；预订应用依据公开源码片段和观察到的业务行为重建。Gitea 使用官方 1.22.1 二进制和真实 SQLite 数据库；MySQL Compose 文件仅保留为公开仓库内容，不启动 MySQL 守护进程，因为实际攻击链读取的是 Gitea SQLite。
@@ -46,8 +46,8 @@ public Gitea docker-config repository
 先访问开发用 Gitea VHost，浏览公开的 `docker-config` 仓库。仓库中除了服务 Compose 配置，还包含 `backup/booking-export.env.example`。这是内部预订对账导出的部署配置样例，其中记录了档案位置：
 
 ```sh
-$ curl -s -H 'Host: dev.titanic.trytopwn.test' \
-  'http://titanic.trytopwn.test/api/v1/repos/developer/docker-config/contents/backup/booking-export.env.example?ref=main' \
+$ curl -s -H 'Host: dev.titanic.ttp' \
+  'http://titanic.ttp/api/v1/repos/developer/docker-config/contents/backup/booking-export.env.example?ref=main' \
   | jq -r '.content' | base64 -d
 # Internal booking-reconciliation export configuration.
 BOOKING_ARCHIVE_PATH=/var/backups/titanic/booking-archive.json
@@ -69,7 +69,7 @@ Python 的 `os.path.join` 有一个关键语义：当后续参数是绝对路径
 
 ```sh
 $ curl --get --data-urlencode 'ticket=/var/backups/titanic/booking-archive.json' \
-  -H 'Host: titanic.trytopwn.test' http://titanic.trytopwn.test/download
+  -H 'Host: titanic.ttp' http://titanic.ttp/download
 ```
 
 `/var/backups/titanic/booking-archive.json` 是真实的 JSON 业务档案，不是接口根据参数拼接的模拟响应。它位于 Web 静态目录之外，目录权限为 `root:www-data 0750`，文件为 `root:www-data 0440`：Flask 的 `www-data` 服务账户可以读取它，但普通 HTTP 静态路由不会直接公开它。漏洞使玩家能够借用应用进程的文件读取权限，跨越原本的下载目录边界。

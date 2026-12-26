@@ -17,7 +17,7 @@ from Crypto.PublicKey import RSA
 
 
 BASE_URL = os.environ.get("BASE_URL", "http://127.0.0.1:18080").rstrip("/")
-HOST = os.environ.get("TARGET_HOST", "yummy.trytopwn.test")
+HOST = os.environ.get("TARGET_HOST", "yummy.ttp")
 
 
 def require(condition: bool, message: str) -> None:

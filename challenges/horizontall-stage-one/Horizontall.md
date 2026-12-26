@@ -20,7 +20,7 @@ title: 识别公开评价数据的来源
 kind: question
 prompt: |
   提交首页加载评价数据时使用的主机名。
-answer: "api-prod.horizontall.test"
+answer: "api-prod.horizontall.ttp"
 match: trim
 hint: |
   检查首页加载的 JavaScript 文件，留意其中请求评价数据所使用的主机名。

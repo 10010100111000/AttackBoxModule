@@ -63,7 +63,7 @@ MAILROOM_GITEA_ADMIN_PASSWORD="$MAILROOM_GITEA_ADMIN_PASSWORD" \
   /opt/mailroom/venv/bin/python /opt/mailroom/scripts/create_keepass.py
 
 if ! grep -q 'mailroom.ttp' /etc/hosts; then
-  printf '127.0.0.1 mailroom.ttp git.mailroom.ttp staff-review-panel.mailroom.ttp gitea\n' >> /etc/hosts
+  printf '127.0.0.1 mailroom.ttp git.mailroom.ttp rev.mailroom.ttp gitea\n' >> /etc/hosts
 fi
 ssh-keygen -A
 

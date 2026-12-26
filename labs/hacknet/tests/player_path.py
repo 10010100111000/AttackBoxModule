@@ -98,7 +98,7 @@ def register_and_login(
     timeout: int,
 ) -> tuple[str, str]:
     suffix = hashlib.sha256(os.urandom(24)).hexdigest()[:12]
-    email = f"player-{suffix}@trytopwn.test"
+    email = f"player-{suffix}@ttp"
     username = f"ttp-player-{suffix}"
     password = "0xdf"
 
@@ -208,7 +208,7 @@ def cache_header_path(mikey: paramiko.SSHClient, http_host: str) -> str:
     code = (
         "import django; django.setup(); "
         "from django.conf import settings; "
-        "from django.test import RequestFactory; "
+        "from django.ttp import RequestFactory; "
         "from django.utils.cache import _generate_cache_header_key; "
         "from django.core.cache import caches; "
         f"request=RequestFactory().get('/explore', HTTP_HOST={http_host!r}); "

@@ -39,17 +39,17 @@ RUN useradd --system --home /opt/crushftp --shell /usr/sbin/nologin crushftp \
  && usermod -a -G webupload crushftp \
  && printf 'ben:HouseH0ldings998\n' | chpasswd \
  && install -d -o root -g root -m 0755 /run/sshd \
- && install -d -o root -g www-data -m 0775 /var/www/soulmate.htb \
- && install -d -o root -g webupload -m 0775 /var/www/soulmate.htb/public \
- && install -d -o www-data -g www-data -m 0750 /var/www/soulmate.htb/data \
- && install -d -o www-data -g www-data -m 0775 /var/www/soulmate.htb/public/assets/images/profiles \
+ && install -d -o root -g www-data -m 0775 /var/www/soulmate.ttp \
+ && install -d -o root -g webupload -m 0775 /var/www/soulmate.ttp/public \
+ && install -d -o www-data -g www-data -m 0750 /var/www/soulmate.ttp/data \
+ && install -d -o www-data -g www-data -m 0775 /var/www/soulmate.ttp/public/assets/images/profiles \
  && install -d -o root -g www-data -m 0750 /usr/local/lib/erlang_login \
  && install -d -o crushftp -g crushftp -m 0750 /opt/crushftp /opt/crushftp/flags \
  && install -d -o ben -g ben -m 0750 /home/ben \
  && install -d -o ben -g ben -m 0700 /home/ben/.ssh
-COPY src/ /var/www/soulmate.htb/src/
-COPY public/ /var/www/soulmate.htb/public/
-COPY scripts/init-db.php /var/www/soulmate.htb/scripts/init-db.php
+COPY src/ /var/www/soulmate.ttp/src/
+COPY public/ /var/www/soulmate.ttp/public/
+COPY scripts/init-db.php /var/www/soulmate.ttp/scripts/init-db.php
 COPY erlang/start.escript /usr/local/lib/erlang_login/start.escript
 COPY config/nginx.conf /etc/nginx/sites-available/default
 COPY config/sshd_config /etc/ssh/sshd_config
@@ -62,7 +62,7 @@ RUN --mount=type=bind,source=flags,target=/tmp/soulmate-flags,readonly \
     --mount=type=bind,from=crushftp,source=.,target=/tmp/crushftp-source,ro \
     set -eu; \
     install -D -o crushftp -g crushftp -m 0640 /tmp/soulmate-flags/admin.txt /opt/crushftp/flags/admin.txt; \
-    runuser -u www-data -- env FLAG_RELEASE="$FLAG_RELEASE" php -r '$m=json_decode(file_get_contents("/tmp/soulmate-flags/releases/".getenv("FLAG_RELEASE").".json"),true,512,JSON_THROW_ON_ERROR); putenv("SOULMATE_WEB_FLAG=".$m["flags"]["web"]); require "/var/www/soulmate.htb/scripts/init-db.php";'; \
+    runuser -u www-data -- env FLAG_RELEASE="$FLAG_RELEASE" php -r '$m=json_decode(file_get_contents("/tmp/soulmate-flags/releases/".getenv("FLAG_RELEASE").".json"),true,512,JSON_THROW_ON_ERROR); putenv("SOULMATE_WEB_FLAG=".$m["flags"]["web"]); require "/var/www/soulmate.ttp/scripts/init-db.php";'; \
     install -D -o root -g ben -m 0640 /tmp/soulmate-flags/user.txt /home/ben/user.txt; \
     install -D -o root -g root -m 0600 /tmp/soulmate-flags/root.txt /root/root.txt; \
     credential_flag="$(FLAG_RELEASE="$FLAG_RELEASE" php -r '$m=json_decode(file_get_contents("/tmp/soulmate-flags/releases/".getenv("FLAG_RELEASE").".json"),true,512,JSON_THROW_ON_ERROR); echo $m["flags"]["credential"];')"; \
@@ -77,12 +77,12 @@ RUN --mount=type=bind,source=flags,target=/tmp/soulmate-flags,readonly \
     if [ "$jar_dir" != "/opt/crushftp" ]; then cp -a "$jar_dir"/. /opt/crushftp/; fi; \
     chown -R crushftp:crushftp /opt/crushftp; \
     printf "%s\n" "10.8.0_4" > /opt/crushftp/.ttp-version; \
-    chown -R root:root /var/www/soulmate.htb/src; \
-    chown -R root:webupload /var/www/soulmate.htb/public; \
-    find /var/www/soulmate.htb/src /var/www/soulmate.htb/public -type f -exec chmod 0644 {} \;; \
-    find /var/www/soulmate.htb/public -type d -exec chmod 2775 {} \;; \
-    chown -R www-data:www-data /var/www/soulmate.htb/data /var/www/soulmate.htb/public/assets/images/profiles; \
-    chmod 0750 /var/www/soulmate.htb/data; \
+    chown -R root:root /var/www/soulmate.ttp/src; \
+    chown -R root:webupload /var/www/soulmate.ttp/public; \
+    find /var/www/soulmate.ttp/src /var/www/soulmate.ttp/public -type f -exec chmod 0644 {} \;; \
+    find /var/www/soulmate.ttp/public -type d -exec chmod 2775 {} \;; \
+    chown -R www-data:www-data /var/www/soulmate.ttp/data /var/www/soulmate.ttp/public/assets/images/profiles; \
+    chmod 0750 /var/www/soulmate.ttp/data; \
     chown root:www-data /usr/local/lib/erlang_login/start.escript; chmod 0640 /usr/local/lib/erlang_login/start.escript; \
     chown root:root /usr/local/bin/soulmate-entrypoint /usr/local/bin/soulmate-healthcheck /usr/local/bin/soulmate-provision-crushftp; \
     chmod 0755 /usr/local/bin/soulmate-entrypoint /usr/local/bin/soulmate-healthcheck /usr/local/bin/soulmate-provision-crushftp; \

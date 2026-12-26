@@ -11,9 +11,9 @@ lab: outbound
 
 Outbound 为员工提供内部 Webmail 服务。检查应用版本、账户设置流程与服务端对用户数据的处理方式，评估该服务的安全边界。
 
-**访问入口：** `http://mail.outbound.test/`
+**访问入口：** `http://mail.outbound.ttp/`
 
-将靶机 IP 映射到 `mail.outbound.test` 后访问。
+将靶机 IP 映射到 `mail.outbound.ttp` 后访问。
 
 **初始凭据：** `tyler` / `LhKL1o9Nm3X2`。
 

@@ -27,7 +27,7 @@ function safevalue($value) { return htmlspecialchars($value, ENT_QUOTES, 'UTF-8'
 boardlight_start('Contact', 'contact.php');
 ?>
 <section class="page-hero"><div class="frame"><span class="eyebrow">GET IN TOUCH</span><h1>Let's talk security.</h1><p>Have a question about our services? Send a message and the team will review your inquiry.</p></div></section>
-<section class="section"><div class="frame contact-grid"><div><h2>Contact BoardLight</h2><p>Reach our team with details about your organization, systems, or project.</p><div class="contact-note"><strong>Email</strong><p>info@boardlight.trytopwn.test</p><strong>Office</strong><p>Remote consulting team</p></div><p class="fine-print">This demonstration stores inquiries locally. External email delivery is not configured.</p></div>
+<section class="section"><div class="frame contact-grid"><div><h2>Contact BoardLight</h2><p>Reach our team with details about your organization, systems, or project.</p><div class="contact-note"><strong>Email</strong><p>info@boardlight.ttp</p><strong>Office</strong><p>Remote consulting team</p></div><p class="fine-print">This demonstration stores inquiries locally. External email delivery is not configured.</p></div>
 <div class="form-panel">
 <?php if ($sent): ?><div class="notice success" role="status">Thank you. Your inquiry has been saved for review.</div><?php endif; ?>
 <?php if ($errors): ?><div class="notice error" role="alert"><?php foreach ($errors as $error) echo '<p>'.safevalue($error).'</p>'; ?></div><?php endif; ?>

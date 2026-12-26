@@ -7,7 +7,7 @@ cookies=/tmp/race-web-flow.cookies
 echo "CHECK recover backup credential from the real phpSysInfo process tree"
 runner_pid=""
 cleanup_process_probe() {
-    pkill -f "^/usr/bin/curl .*offsite-backup.race.vl" 2>/dev/null || true
+    pkill -f "^/usr/bin/curl .*offsite-backup.race.ttp" 2>/dev/null || true
     if [ -n "$runner_pid" ]; then kill "$runner_pid" 2>/dev/null || true; fi
 }
 trap cleanup_process_probe EXIT
@@ -73,7 +73,7 @@ forgot_cookies=/tmp/race-forgot.cookies
 curl -fsS -c "$forgot_cookies" "$base/racers/forgot_password" -o /tmp/race-forgot.html
 grep -oE '<input[^>]*>' /tmp/race-forgot.html
 mapfile -t nonce < <(get_nonce /tmp/race-forgot.html)
-curl -sS -b "$forgot_cookies" -c "$forgot_cookies" -D /tmp/race-forgot.headers -o /tmp/race-forgot.response     --data-urlencode 'email=patrick@race.vl'     --data-urlencode 'task=login.forgot'     --data-urlencode "${nonce[0]}=${nonce[1]}"     "$base/racers/forgot_password"
+curl -sS -b "$forgot_cookies" -c "$forgot_cookies" -D /tmp/race-forgot.headers -o /tmp/race-forgot.response     --data-urlencode 'email=patrick@race.ttp'     --data-urlencode 'task=login.forgot'     --data-urlencode "${nonce[0]}=${nonce[1]}"     "$base/racers/forgot_password"
 echo "Forgot request response headers:"
 grep -E '^HTTP/|^Location:' /tmp/race-forgot.headers
 curl -fsS -b "$forgot_cookies" "$base/racers/login" -o /tmp/race-login-after-forgot.html

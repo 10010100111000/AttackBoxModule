@@ -9,9 +9,9 @@ import urllib.request
 TARGET_HOST = os.environ.get("TARGET_HOST", "nibbles-target")
 TARGET_IP = socket.gethostbyname(TARGET_HOST)
 BASE = f"http://{TARGET_IP}"
-CMS_BASE = os.environ.get("CMS_BASE_URL", "http://nibbles.trytopwn.test").rstrip("/")
+CMS_BASE = os.environ.get("CMS_BASE_URL", "http://nibbles.ttp").rstrip("/")
 assert urllib.parse.urlsplit(BASE).hostname == TARGET_IP, "initial Web request must use the literal target IP"
-assert urllib.parse.urlsplit(CMS_BASE).hostname == "nibbles.trytopwn.test", "CMS canonical hostname mapping is missing"
+assert urllib.parse.urlsplit(CMS_BASE).hostname == "nibbles.ttp", "CMS canonical hostname mapping is missing"
 EXPECTED_USER_FLAG = os.environ["EXPECTED_USER_FLAG"]
 EXPECTED_ROOT_FLAG = os.environ["EXPECTED_ROOT_FLAG"]
 CHALLENGE_MODE = os.environ.get("CHALLENGE_MODE", "integrated")
@@ -82,9 +82,9 @@ assert status == 200 and "admin" in users
 status, login = req("/nibbleblog/admin.php")
 assert status == 200 and "Nibbleblog" in login
 status, feed = req("/nibbleblog/feed.php")
-assert status == 200 and "nibbles.trytopwn.test" in feed and "127.0.0.1" not in feed
+assert status == 200 and "nibbles.ttp" in feed and "127.0.0.1" not in feed
 status, sitemap = req("/nibbleblog/sitemap.php")
-assert status == 200 and "nibbles.trytopwn.test" in sitemap and "127.0.0.1" not in sitemap
+assert status == 200 and "nibbles.ttp" in sitemap and "127.0.0.1" not in sitemap
 
 
 status, dashboard = req(

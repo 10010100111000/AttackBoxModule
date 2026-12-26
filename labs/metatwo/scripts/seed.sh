@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-WP=/var/www/metapress.htb/blog
+WP=/var/www/metapress.ttp/blog
 STATE=/var/lib/metatwo
 SECRET_DIR=/run/metatwo-secrets
 METATWO_FTP_USER="$(cat "$SECRET_DIR/ftp-user")"
@@ -49,8 +49,8 @@ wp_cmd config set DB_HOST 127.0.0.1 --type=constant
 wp_cmd config set FS_METHOD ftpext --type=constant
 wp_cmd config set FTP_USER "$METATWO_FTP_USER" --type=constant
 wp_cmd config set FTP_PASS "$METATWO_FTP_PASSWORD" --type=constant >/dev/null
-wp_cmd config set FTP_HOST ftp.metapress.htb --type=constant
-# The FTP account is jailed at /var/www/metapress.htb; WordPress lives in blog/.
+wp_cmd config set FTP_HOST ftp.metapress.ttp --type=constant
+# The FTP account is jailed at /var/www/metapress.ttp; WordPress lives in blog/.
 wp_cmd config set FTP_BASE 'blog/' --type=constant
 wp_cmd config set FTP_SSL false --raw --type=constant
 if ! wp_cmd core is-installed >/dev/null 2>&1; then
@@ -61,7 +61,7 @@ if ! wp_cmd core is-installed >/dev/null 2>&1; then
     --url="http://${METATWO_HOST:-127.0.0.1}" \
     --title="MetaTwo Booking" --admin_user=admin \
     --admin_password="$METATWO_WP_ADMIN_PASSWORD" \
-    --admin_email=admin@metatwo.local --skip-email --quiet
+    --admin_email=admin@metatwo.ttp --skip-email --quiet
 fi
 wp_cmd config set WP_AUTO_UPDATE_CORE false --raw --type=constant
 wp_cmd config set AUTOMATIC_UPDATER_DISABLED true --raw --type=constant
@@ -128,7 +128,7 @@ done
 [ "$(wp_cmd db query "SELECT COUNT(*) FROM wp_bookingpress_services WHERE bookingpress_service_name = 'Startup meeting';" --skip-column-names)" -ge 1 ] || { echo 'BookingPress service seed failed' >&2; exit 1; }
 : "${METATWO_WP_MANAGER_PASSWORD:?First boot requires METATWO_WP_MANAGER_PASSWORD}"
 if ! wp_cmd user get manager --field=ID >/dev/null 2>&1; then
-  wp_cmd user create manager manager@metatwo.local --role=author --user_pass="$METATWO_WP_MANAGER_PASSWORD" >/dev/null
+  wp_cmd user create manager manager@metatwo.ttp --role=author --user_pass="$METATWO_WP_MANAGER_PASSWORD" >/dev/null
 fi
 wp_cmd option update users_can_register 0
 wp_cmd option update permalink_structure '/%postname%/'

@@ -381,7 +381,7 @@ def rewrite_yummy_copy(html, filename):
     if filename == "blog-details.html":
         html = rewrite_blog_detail(html)
 
-    html = html.replace("info@dinepro.com", "hello@yummy.trytopwn.test")
+    html = html.replace("info@dinepro.com", "hello@yummy.ttp")
     html = html.replace("123 Gourmet Avenue", "14 Market Lane")
     html = html.replace("Culinary District, NY 10001", "Market Quarter")
     html = html.replace("+1 (555) 123-4567", "+1 (555) 010-0199")

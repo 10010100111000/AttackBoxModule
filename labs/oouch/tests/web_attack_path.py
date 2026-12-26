@@ -13,9 +13,9 @@ import sys
 sys.path.insert(0, "/opt/oouch/consumer")
 from app import User, app, db
 
-CONSUMER = "http://consumer.oouch.test:5000"
-AUTH = "http://auth.oouch.test:8000"
-CALLBACK = "http://callback.oouch.test:9001/callback"
+CONSUMER = "http://consumer.oouch.ttp:5000"
+AUTH = "http://auth.oouch.ttp:8000"
+CALLBACK = "http://callback.oouch.ttp:9001/callback"
 CALLBACK_LOG = "/tmp/oouch-callback-code.json"
 
 
@@ -138,7 +138,7 @@ def main():
     require(bool(token), "consumer registration CSRF token missing")
     response = consumer.post(
         CONSUMER + "/register",
-        data={"username": player_name, "email": "e2e-player@oouch.test",
+        data={"username": player_name, "email": "e2e-player@oouch.ttp",
               "password": player_password, "csrf_token": token},
         allow_redirects=False,
         timeout=10,
@@ -162,7 +162,7 @@ def main():
     require(bool(token), "authorization registration CSRF token missing")
     response = authorization.post(
         AUTH + "/register/",
-        data={"username": auth_name, "email": "e2e-oauth@oouch.test",
+        data={"username": auth_name, "email": "e2e-oauth@oouch.ttp",
               "password": auth_password, "ssh_host": "player.example.test",
               "ssh_username": "player", "csrfmiddlewaretoken": token},
         headers={"Referer": AUTH + "/register/"},
@@ -180,7 +180,7 @@ def main():
     first_callback = authorize_normally(authorization, authorization_url)
     parsed = urlparse(first_callback)
     first_code = parse_qs(parsed.query).get("code", [""])[0]
-    require(first_code and parsed.hostname == "consumer.oouch.test",
+    require(first_code and parsed.hostname == "consumer.oouch.ttp",
             "OAuth connection did not produce the consumer callback")
     post_contact(consumer, first_callback)
     require(wait_for_qtc_link(auth_name), "administrator did not link qtc to the player's OAuth identity")

@@ -2,5 +2,5 @@ Original Pandora public landing page reconstruction.
 
 Page snapshot: https://github.com/ZZIDZZ/CTFs/blob/316203a86c3c701778526f8e0d57402712da27c8/HTB/linux_pandora/httpreq.txt
 Template assets: https://github.com/uideck/play-bootstrap/tree/4ed5b13fb33dae7fe191e2e66258746c75ab9438
-The original panda.htb namespace is changed to panda.ttp to match the TryToPwn lab namespace.
+The original panda.ttp namespace is changed to panda.ttp to match the TryToPwn lab namespace.
 The original contact form remains a normal GET form without a server-side submission handler.

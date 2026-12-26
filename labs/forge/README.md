@@ -30,9 +30,9 @@ The integrated Forge Challenge contains all four stages. Each focused Challenge 
 
 ## Host routing
 
-The public gallery is the first/default Apache VirtualHost and is reachable directly through the target IP on TCP/80; players do not need a `forge.test` hosts entry.
+The public gallery is the first/default Apache VirtualHost and is reachable directly through the target IP on TCP/80; players do not need a `forge.ttp` hosts entry.
 
-`admin.forge.test` is intentionally internal-only. The target container resolves it to loopback so the SSRF request reaches the local-only admin VirtualHost. Adding it to the player's hosts file is unnecessary and does not make it directly accessible.
+`admin.forge.ttp` is intentionally internal-only. The target container resolves it to loopback so the SSRF request reaches the local-only admin VirtualHost. Adding it to the player's hosts file is unnecessary and does not make it directly accessible.
 
 ## Flags and release lifecycle
 
