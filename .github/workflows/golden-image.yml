@@ -38,13 +38,18 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check source and release version
         run: |
-          python3 -m unittest discover -s golden/tests
+          set -Eeuo pipefail
+          trap 'rc=$?; echo "::error::Source validation failed at line $LINENO (exit $rc): $BASH_COMMAND"; exit "$rc"' ERR
+          echo '========== GOLDEN SOURCE: unit tests =========='
+          python3 -m unittest discover -v -s golden/tests
+          echo '========== GOLDEN SOURCE: validate release version =========='
           python3 -c 'import sys; sys.path.insert(0,"golden"); from artifact import validate_version; import os; validate_version(os.environ["VERSION"])'
           git ls-remote --tags origin "refs/tags/golden-v$VERSION" > "$RUNNER_TEMP/version-tag"
           if [[ -s "$RUNNER_TEMP/version-tag" ]]; then
             echo 'Golden version already exists; use a new version' >&2
             exit 1
           fi
+          echo "Source tests passed; release version $VERSION is available."
 
       - name: Prepare build host
         run: |
@@ -153,8 +158,8 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: golden-failure-diagnostics-\${{ github.run_id }}
-          path: \${{ runner.temp }}/golden-diagnostics/
+          name: golden-failure-diagnostics-${{ github.run_id }}
+          path: ${{ runner.temp }}/golden-diagnostics/
           if-no-files-found: warn
           retention-days: 14
 
