@@ -5,8 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/golden-image.yml'
-      - 'golden/applications/burpsuite.desktop'
-      - 'golden/check.sh'
+      - 'golden/**'
   workflow_dispatch:
     inputs:
       version:
@@ -49,32 +48,54 @@ jobs:
 
       - name: Prepare build host
         run: |
+          set -Eeuo pipefail
+          trap 'rc=$?; echo "::error::Prepare build host failed at line $LINENO (exit $rc): $BASH_COMMAND"; df -h; df -i; exit "$rc"' ERR
+          echo '========== GOLDEN HOST: cleanup and install prerequisites =========='
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/share/boost
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends btrfs-progs debootstrap zstd curl ca-certificates gnupg
+          echo '========== GOLDEN HOST: capacity before Btrfs image =========='
           df -h
+          df -i
+          free -h
           python3 - <<'PY'
           import shutil
           if shutil.disk_usage('/').free < 24 * 1024**3:
               raise SystemExit('At least 24 GiB free space is required')
           PY
+          echo '========== GOLDEN HOST: create 32 GiB Btrfs build workspace =========='
           truncate -s 32G "$RUNNER_TEMP/golden.btrfs"
           mkfs.btrfs -f "$RUNNER_TEMP/golden.btrfs"
           sudo mkdir -p /mnt/golden
           sudo mount -o loop,compress=zstd:3,noatime "$RUNNER_TEMP/golden.btrfs" /mnt/golden
+          findmnt /mnt/golden
+          sudo btrfs filesystem usage -T /mnt/golden
 
       - name: Build golden rootfs
         run: |
-          sudo bash golden/build.sh --target /mnt/golden/base_rootfs
+          set -Eeuo pipefail
+          trap 'rc=$?; echo "::error::Golden build/check step failed at line $LINENO (exit $rc): $BASH_COMMAND"; df -h; findmnt -R /mnt/golden || true; sudo btrfs filesystem usage -T /mnt/golden || true; exit "$rc"' ERR
+          mkdir -p "$RUNNER_TEMP/golden-diagnostics"
+          echo '========== GOLDEN PIPELINE: build rootfs =========='
+          sudo env ATTACKBOX_DIAG_DIR="$RUNNER_TEMP/golden-diagnostics" bash golden/build.sh --target /mnt/golden/base_rootfs
+          echo '========== GOLDEN PIPELINE: offline rootfs checks =========='
           sudo bash golden/check.sh /mnt/golden/base_rootfs
+          echo '========== GOLDEN PIPELINE: Btrfs usage =========='
           sudo btrfs filesystem du -s /mnt/golden/base_rootfs
+          sudo btrfs subvolume show /mnt/golden/base_rootfs
 
       - name: Verify desktop and browser
-        run: sudo bash golden/check-desktop.sh /mnt/golden/base_rootfs
+        run: |
+          set -Eeuo pipefail
+          trap 'rc=$?; echo "::error::Desktop/browser acceptance failed at line $LINENO (exit $rc): $BASH_COMMAND"; df -h; sudo tail -n 100 /mnt/golden/base_rootfs/var/log/attackbox-check/chromium.log 2>/dev/null || true; exit "$rc"' ERR
+          echo '========== GOLDEN ACCEPTANCE: desktop, Chromium and Burp HTTPS =========='
+          sudo bash golden/check-desktop.sh /mnt/golden/base_rootfs
 
       - name: Export versioned artifact
         run: |
-          set -o pipefail
+          set -Eeuo pipefail
+          trap 'rc=$?; echo "::error::Artifact export failed at line $LINENO (exit $rc): $BASH_COMMAND"; df -h; sudo btrfs filesystem usage -T /mnt/golden || true; ls -lah golden-dist 2>/dev/null || true; exit "$rc"' ERR
+          echo '========== GOLDEN EXPORT: btrfs send and zstd split =========='
           mkdir golden-dist
           sudo btrfs send --proto 1 /mnt/golden/base_rootfs \
             | zstd -10 -T2 \
@@ -82,20 +103,43 @@ jobs:
           sudo cp /mnt/golden/base_rootfs/usr/share/attackbox/packages.tsv /mnt/golden/base_rootfs/usr/share/attackbox/cleanup-report.json golden-dist/
           sudo chown "$USER" golden-dist/packages.tsv golden-dist/cleanup-report.json
           python3 golden/artifact.py create golden-dist --version "$VERSION" --revision "$GITHUB_SHA"
+          echo '========== GOLDEN EXPORT: manifest and part inventory =========='
+          ls -lh golden-dist
+          cat golden-dist/attackbox-golden-manifest.json
 
       - name: Verify and receive exported parts
         run: |
-          set -o pipefail
+          set -Eeuo pipefail
+          trap 'rc=$?; echo "::error::Btrfs receive/round-trip verification failed at line $LINENO (exit $rc): $BASH_COMMAND"; df -h; ls -lah golden-dist; sudo btrfs filesystem usage -T /mnt/golden || true; exit "$rc"' ERR
+          echo '========== GOLDEN ROUND TRIP: verify manifest and checksums =========='
           python3 golden/artifact.py verify golden-dist/attackbox-golden-manifest.json > "$RUNNER_TEMP/parts.list"
           mapfile -t parts < "$RUNNER_TEMP/parts.list"
           sudo mkdir /mnt/golden/received
           cat -- "${parts[@]}" | zstd -dc | sudo btrfs receive /mnt/golden/received
+          echo '========== GOLDEN ROUND TRIP: receive into Btrfs and re-check =========='
           sudo bash golden/check.sh /mnt/golden/received/base_rootfs
+          sudo btrfs subvolume show /mnt/golden/received/base_rootfs
+          ls -lh golden-dist
           {
             printf '### Golden %s\n\n' "$VERSION"
             printf '构建、CLI、桌面、Chromium 扩展、Burp HTTPS、分卷校验和 Btrfs 回读通过。\n\n'
             printf '完整软件包清单随产物提供。\n'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Capture failure diagnostics
+        if: failure()
+        run: |
+          mkdir -p "$RUNNER_TEMP/golden-diagnostics"
+          echo '========== CAPTURE GOLDEN FAILURE DIAGNOSTICS =========='
+          if sudo test -d /mnt/golden/base_rootfs; then
+            sudo bash golden/diagnose.sh /mnt/golden/base_rootfs "$RUNNER_TEMP/golden-diagnostics"
+          else
+            sudo bash golden/diagnose.sh "" "$RUNNER_TEMP/golden-diagnostics"
+          fi
+          df -h > "$RUNNER_TEMP/golden-diagnostics/host-df.txt"
+          df -i > "$RUNNER_TEMP/golden-diagnostics/host-inodes.txt"
+          findmnt -R /mnt/golden > "$RUNNER_TEMP/golden-diagnostics/host-mounts.txt" 2>&1 || true
+          ls -lah "$RUNNER_TEMP/golden-diagnostics"
 
       - name: Unmount build workspace
         if: always()
@@ -104,6 +148,15 @@ jobs:
             sudo umount /mnt/golden
           fi
           rm -f "$RUNNER_TEMP/golden.btrfs"
+
+      - name: Upload failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-failure-diagnostics-\${{ github.run_id }}
+          path: \${{ runner.temp }}/golden-diagnostics/
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Upload draft release
         uses: softprops/action-gh-release@v2
