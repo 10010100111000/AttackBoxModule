@@ -4576,35 +4576,55 @@
       "provisional_difficulty": "beginner",
       "primary_category": "sqli",
       "secondary_categories": [
-        "xxe",
         "file_read",
-        "deserialization",
+        "xxe",
         "ssti",
+        "deserialization",
         "command_injection",
-        "file_upload"
+        "file_upload",
+        "auth_session"
       ],
       "validated_skills": [],
       "implemented_skills": [
-        "sqli.union"
+        "sqli.auth-bypass",
+        "sqli.union",
+        "sqli.boolean-blind",
+        "sqli.time-blind",
+        "sqli.error-based",
+        "sqli.second-order",
+        "file_read.path-traversal",
+        "file_read.lfi",
+        "xxe.file-read",
+        "xxe.blind-oob",
+        "xxe.parser-config",
+        "ssti.expression",
+        "ssti.object-access",
+        "deserialization.unsafe-parse",
+        "deserialization.magic-methods",
+        "command_injection.shellshock",
+        "file_upload.parser-mismatch"
       ],
       "lab_ci_status": "unverified",
       "evidence": "",
-      "note": "Self-authored Northstar storefront training scenario (not a reconstruction of a named upstream machine). First independent public catalog SQL injection checkpoint is seeded in the real MariaDB catalog_review_notes table; manifest and player quiz agree. Additional source-level injection exercises exist but are not yet promoted to validated skills. G3.5 and external non-privileged player E2E are pending; no passing CI or release is claimed.",
+      "note": "Self-authored Northstar PHP/MariaDB/Apache training application, not an upstream named machine or claimed CVE reproduction as a whole. Four distinct seeded business checkpoint records/paths have versioned Manifest and Challenge contracts (catalog SQLi, document traversal, supplier XXE, legacy Twig template preview). The HTTP-only player script is committed but not run. Other listed mechanisms are evidenced by source and smoke assertions only, not external Flag E2E. Admin-account prerequisite and potential cross-mechanism file-read paths require review before G3.5 PASS. No validated skill or release is claimed.",
       "variant_profile": {
         "technology": "PHP 7.4, Apache 2.4.54 Bullseye package, MariaDB 10.11.18",
         "initial_discovery": "Public product listing and normal category/search controls",
         "key_constraint_or_mechanism": "SQL expression concatenation in public catalog query, with legacy scoped catalog account retaining SELECT on an internal catalog review note",
-        "attack_path": "Public storefront category query -> SQL UNION -> internal catalog review record",
+        "attack_path": "Four proposed standalone checkpoints: public catalog SQLi -> internal review note; document preview traversal -> archive note; admin XML import entity expansion -> receiving note; admin legacy Twig object access -> internal email preview note.",
         "incremental_learning_value": "Investigating a normal product catalog query and retrieving an otherwise unpublished business review record via genuine database query behavior",
         "confidence": "source_integrated_not_runtime_verified"
       },
-      "skill_mapping_stage": "initial_flag_seed_and_quiz_source_integrated_g3_5_pending",
+      "skill_mapping_stage": "four_seeded_checkpoint_contracts_external_player_validation_pending",
       "e2e_ci_status": "pending",
       "e2e_ci_workflow": ".github/workflows/web-injection-teaching-lab.yml",
       "e2e_ci_evidence": "",
       "e2e_ci_commit": "",
       "challenge_slugs": [
-        "northstar-catalog-review"
+        "northstar-catalog-review",
+        "northstar-document-review",
+        "northstar-supplier-xml",
+        "northstar-email-template"
       ]
     },
     {
