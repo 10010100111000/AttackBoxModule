@@ -7,7 +7,7 @@ $context = [
     'order_reference' => 'NS-2026-0142',
     'delivery_date' => 'December 30, 2026',
     'support_email' => 'support@northstar.example',
-    'order' => new LabOrderPreview('Supplier rebate: USD 41.20 per unit. Internal use only.'),
+    'order' => new LabOrderPreview('Supplier rebate: USD 41.20 per unit. Internal use only. Review token: TTP{t9k4m2v7q5p8n3ra}'),
 ];
 
 $templateSource = (string) file_get_contents(APP_ROOT . '/views/email/order-confirmation.twig');
