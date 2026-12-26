@@ -46,7 +46,7 @@ capture_rootfs_diagnostics() {
 import sys, xml.etree.ElementTree as ET
 from pathlib import Path
 p=Path(sys.argv[1]); root=ET.parse(p).getroot()
-Path(sys.argv[2]).write_text('\\n'.join(f"{e.get('key')} present={bool(e.get('value'))} length={len(e.get('value') or '')}" for e in root.findall('entry'))+'\\n')
+Path(sys.argv[2]).write_text('\n'.join(f"{e.get('key')} present={bool(e.get('value'))} length={len(e.get('value') or '')}" for e in root.findall('entry'))+'\n')
 PY
   fi
 }
