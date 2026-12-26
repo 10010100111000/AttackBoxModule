@@ -1985,10 +1985,10 @@
       "path": "labs/shoppy",
       "dockerfile": "labs/shoppy/Dockerfile",
       "status": "versioned",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:shoppy-v1.0.2",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shoppy-sha-d212d7782126",
-      "published_image_digest": "sha256:00c5bfcffdd32f0a950c0b56938e19a93dc759f74e1bc0847fdd8928ec2e09a0",
-      "published_image_version": "1.0.2",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:shoppy-v1.0.3",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shoppy-sha-6b3ec731b2fd",
+      "published_image_digest": "sha256:bf7a5d86a421a7bb846c70844cbdcda47c4b10a79f8b64792912e8f632597c97",
+      "published_image_version": "1.0.3",
       "published_image_history": [
         {
           "image": "ghcr.io/10010100111000/attackbox-labs:shoppy-v1.0.0",
@@ -2005,11 +2005,19 @@
           "digest": "sha256:4eb63f0004bf7d16947034e2a03cabe5225836a34a5bd425ab81e5d03ad562e8",
           "version": "1.0.1",
           "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51127462518"
+        },
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:shoppy-v1.0.2",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shoppy-sha-d212d7782126",
+          "commit": "d212d7782126e108513d19a36726e7c2d0ce8128",
+          "digest": "sha256:00c5bfcffdd32f0a950c0b56938e19a93dc759f74e1bc0847fdd8928ec2e09a0",
+          "version": "1.0.2",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51303376038"
         }
       ],
       "image_migration_status": "pending",
-      "published_commit": "d212d7782126e108513d19a36726e7c2d0ce8128",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51303376038"
+      "published_commit": "6b3ec731b2fd350acf732e2c63bfecdb96ffc933",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51978197086"
     },
     {
       "slug": "soccer",
