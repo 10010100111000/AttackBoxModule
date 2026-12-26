@@ -6,6 +6,8 @@ SOURCE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [[ ${1:-} == --session ]]; then
   [[ $(id -u) == 1001 ]] || { echo 'Desktop must run as box' >&2; exit 1; }
   stage='VNC startup'
+  mark() { stage=$1; printf '\n========== DESKTOP SESSION: %s ==========\n' "$stage"; }
+  mark "$stage"
   result=0
   trap 'result=$?; printf "::error::Desktop session failed at %s (exit %s): %s\n" "$stage" "$result" "$BASH_COMMAND" >&2; date -u >&2; ps -ef >&2 || true; python3 /tmp/desktop_check.py snapshot /var/log/attackbox-check/state.json || true; for f in /var/log/attackbox-check/*.log; do [[ -f $f ]] && { echo "--- $f" >&2; tail -n 120 "$f" >&2 || true; }; done; exit "$result"' ERR
   export DISPLAY=:99 XDG_RUNTIME_DIR=/tmp/runtime-box XDG_CURRENT_DESKTOP=MATE XDG_SESSION_TYPE=x11
@@ -23,15 +25,15 @@ if [[ ${1:-} == --session ]]; then
   mate-session > /var/log/attackbox-check/mate.log 2>&1 &
   python3 /tmp/desktop_check.py watch /var/log/attackbox-check/windows.done > /var/log/attackbox-check/windows.log 2>&1 &
   window_check=$!
-  stage='Chromium and Burp HTTPS'
+  mark 'Chromium and Burp HTTPS'
   python3 /tmp/burp_ca.py verify-browser
-  stage='desktop operations'
+  mark 'desktop operations'
   python3 /tmp/desktop_smoke.py
   touch /var/log/attackbox-check/windows.done
-  stage='startup dialogs'
+  mark 'startup dialogs'
   wait "$window_check"
   head -n 1 /var/log/attackbox-check/windows.log
-  stage='VNC protocol'
+  mark 'VNC protocol'
   python3 - <<'PY_SOCKET'
 import socket
 with socket.socket(socket.AF_UNIX) as connection:
@@ -41,7 +43,7 @@ with socket.socket(socket.AF_UNIX) as connection:
         greeting = stream.read(12)
     assert len(greeting) == 12 and greeting.startswith(b'RFB '), greeting
 PY_SOCKET
-  stage='desktop process liveness'
+  mark 'desktop process liveness'
   pgrep -u box -x mate-session
   pgrep -u box -x mate-panel
   pgrep -u box -x marco
@@ -51,6 +53,7 @@ fi
 
 if [[ ${1:-} == --inside ]]; then
   ROOT=$2
+  echo '========== DESKTOP ACCEPTANCE: prepare disposable snapshot =========='
   source "$SOURCE/mounts.sh"
   echo '========== DESKTOP ACCEPTANCE: mount disposable rootfs =========='
   mount_rootfs "$ROOT"
@@ -91,6 +94,7 @@ cleanup() {
   exit "$code"
 }
 trap cleanup EXIT
+echo '========== DESKTOP ACCEPTANCE: snapshot read-only golden =========='
 btrfs subvolume snapshot "$ROOT" "$WORK/rootfs"
 CREATED=1
 set +e
