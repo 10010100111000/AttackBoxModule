@@ -5,7 +5,7 @@ CHECK_STAGE=preflight
 on_error() {
   local rc=$1 line=$2 command=$3
   trap - ERR
-  printf '\\n::error::golden/check.sh failed: stage=%s line=%s exit=%s\\nCommand: %s\\nRootfs: %s\\n' "$CHECK_STAGE" "$line" "$rc" "$command" "${ROOT:-unset}" >&2
+  printf '\n::error::golden/check.sh failed: stage=%s line=%s exit=%s\nCommand: %s\nRootfs: %s\n' "$CHECK_STAGE" "$line" "$rc" "$command" "${ROOT:-unset}" >&2
   df -h >&2 || true
   if [[ -n ${ROOT:-} && -d ${ROOT:-} ]]; then
     btrfs property get "$ROOT" ro >&2 || true
@@ -17,7 +17,7 @@ on_error() {
   exit "$rc"
 }
 trap 'on_error "$?" "$LINENO" "$BASH_COMMAND"' ERR
-stage() { CHECK_STAGE=$1; printf '\\n========== GOLDEN CHECK: %s ==========\\n' "$CHECK_STAGE"; }
+stage() { CHECK_STAGE=$1; printf '\n========== GOLDEN CHECK: %s ==========\n' "$CHECK_STAGE"; }
 [[ $# == 1 ]] || { echo 'Usage: check.sh ROOTFS' >&2; exit 1; }
 SOURCE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(realpath "$1")"
@@ -32,40 +32,71 @@ python3 - "$ROOT" <<'PY'
 import base64, json, sys
 from pathlib import Path
 root = Path(sys.argv[1])
-assert json.loads((root / 'etc/.attackbox_golden_ready').read_text()) == {'format': 1, 'uid': 1001, 'gid': 1013}
-assert 'box:x:1001:1013:' in (root / 'etc/passwd').read_text()
-assert not (root / 'etc/resolv.conf').is_symlink()
+
+def require(condition, label):
+    if not condition:
+        print(f"[FAIL] {label}", file=sys.stderr, flush=True)
+        raise SystemExit(1)
+    print(f"[PASS] {label}", flush=True)
+
+def file(rel):
+    path = root / rel
+    require(path.is_file(), f"required file exists: {rel}")
+    return path
+
+def directory(rel):
+    path = root / rel
+    require(path.is_dir(), f"required directory exists: {rel}")
+    return path
+
+ready = json.loads(file('etc/.attackbox_golden_ready').read_text())
+require(ready == {'format': 1, 'uid': 1001, 'gid': 1013}, 'golden ready manifest has expected identity')
+require('box:x:1001:1013:' in file('etc/passwd').read_text(), 'box account UID/GID')
+require(not (root / 'etc/resolv.conf').is_symlink(), 'resolv.conf is not a host symlink')
 for name in ['etc/machine-id', 'var/lib/dbus/machine-id']:
-    assert (root / name).read_text() == '', name
-for directory in ['boot', 'usr/lib/modules', 'usr/lib/firmware']:
-    assert not any((root / directory).iterdir()), directory
-assert (root / 'usr/share/mate-panel/layouts/default.layout').is_file()
-assert (root / 'usr/share/mate-panel/layouts/attackbox.layout').is_file()
-assert (root / 'usr/share/applications/burpsuite.desktop').is_file()
-assert (root / 'home/box/Desktop/chromium.desktop').is_file()
-assert (root / 'home/box/Desktop/mate-terminal.desktop').is_file()
-assert (root / 'home/box/.config/user-dirs.locale').read_text().strip() == 'en_US'
-assert (root / 'home/box/Public').is_dir()
-assert (root / 'usr/share/burpsuite/BurpSuite').is_file() or (root / 'usr/share/burpsuite/BurpSuiteCommunity').is_file()
-assert (root / 'usr/share/burpsuite/.install4j/BurpSuite.png').is_file() or (root / 'usr/share/burpsuite/.install4j/BurpSuiteCommunity.png').is_file()
-assert (root / 'usr/local/bin/burpsuite').stat().st_mode & 0o111
-ca_der = (root / 'usr/share/attackbox/burp-ca.der').read_bytes()
-assert len(ca_der) > 0
-assert (root / 'home/box/.java/.userPrefs/burp/prefs.xml').stat().st_mode & 0o077 == 0
-assert (root / 'home/box/.local/share/pki/nssdb/cert9.db').is_file()
-assert (root / 'home/box/.pki/nssdb/cert9.db').is_file()
-burp_pem = (root / 'usr/local/share/ca-certificates/attackbox-burp.crt').read_text().strip()
-assert burp_pem in (root / 'etc/ssl/certs/ca-certificates.crt').read_text()
-policy = json.loads((root / 'etc/chromium/policies/managed/attackbox.json').read_text())
-assert policy['BackgroundModeEnabled'] is False
-assert len(policy['ExtensionInstallForcelist']) == 3
-assert policy['CACertificates'] == [base64.b64encode(ca_der).decode('ascii')]
-assert policy['ExtensionSettings']['gcknhkkoolaabfmlnjonogaaifnjlfnp']['toolbar_pin'] == 'default_pinned'
-foxy_store = root / 'home/box/.config/chromium/Default/Local Extension Settings/gcknhkkoolaabfmlnjonogaaifnjlfnp'
+    require(file(name).read_text() == '', f'{name} is reset for cloning')
+for rel in ['boot', 'usr/lib/modules', 'usr/lib/firmware']:
+    require(not any(directory(rel).iterdir()), f'{rel} contains no host-specific boot/kernel payload')
+for rel in ['usr/share/mate-panel/layouts/default.layout',
+            'usr/share/mate-panel/layouts/attackbox.layout',
+            'usr/share/applications/burpsuite.desktop',
+            'home/box/Desktop/chromium.desktop',
+            'home/box/Desktop/mate-terminal.desktop']:
+    file(rel)
+require(file('home/box/.config/user-dirs.locale').read_text().strip() == 'en_US',
+        'user directory locale is en_US')
+directory('home/box/Public')
+burp_root = root / 'usr/share/burpsuite'
+require((burp_root / 'BurpSuite').is_file() or (burp_root / 'BurpSuiteCommunity').is_file(),
+        'Parrot Burp native launcher installed')
+require((burp_root / '.install4j/BurpSuite.png').is_file() or
+        (burp_root / '.install4j/BurpSuiteCommunity.png').is_file(),
+        'Burp application icon installed')
+require(file('usr/local/bin/burpsuite').stat().st_mode & 0o111,
+        'AttackBox Burp wrapper is executable')
+ca_der = file('usr/share/attackbox/burp-ca.der').read_bytes()
+require(len(ca_der) > 0, 'Burp CA DER is non-empty')
+prefs = file('home/box/.java/.userPrefs/burp/prefs.xml')
+require(prefs.stat().st_mode & 0o077 == 0, 'Burp Java preferences are private')
+file('home/box/.local/share/pki/nssdb/cert9.db')
+file('home/box/.pki/nssdb/cert9.db')
+burp_pem = file('usr/local/share/ca-certificates/attackbox-burp.crt').read_text().strip()
+require(burp_pem in file('etc/ssl/certs/ca-certificates.crt').read_text(),
+        'Burp CA installed in system trust bundle')
+policy = json.loads(file('etc/chromium/policies/managed/attackbox.json').read_text())
+require(policy['BackgroundModeEnabled'] is False, 'Chromium background mode disabled')
+require(len(policy['ExtensionInstallForcelist']) == 3, 'three managed Chromium extensions configured')
+require(policy['CACertificates'] == [base64.b64encode(ca_der).decode('ascii')],
+        'Chromium managed CA matches generated Burp CA')
+require(policy['ExtensionSettings']['gcknhkkoolaabfmlnjonogaaifnjlfnp']['toolbar_pin'] == 'default_pinned',
+        'FoxyProxy toolbar pin policy')
+foxy_store = directory('home/box/.config/chromium/Default/Local Extension Settings/gcknhkkoolaabfmlnjonogaaifnjlfnp')
 for name in ['CURRENT', 'MANIFEST-000001', '000003.log']:
-    stat_info = (foxy_store / name).stat()
-    assert stat_info.st_size > 0, name
-    assert stat_info.st_uid == 1001 and stat_info.st_gid == 1013, name
+    path = file(str(foxy_store.relative_to(root) / name))
+    stat_info = path.stat()
+    require(stat_info.st_size > 0, f'FoxyProxy LevelDB file {name} is non-empty')
+    require(stat_info.st_uid == 1001 and stat_info.st_gid == 1013,
+            f'FoxyProxy LevelDB file {name} owned by box')
 PY
 echo '[PASS] rootfs metadata, Burp CA, Chromium policy and FoxyProxy seed'
 stage 'package-inventory'
@@ -115,7 +146,7 @@ echo '[PASS] en_US.UTF-8 and zh_CN.UTF-8 locales'
 stage 'file-capability-inventory'
 expected_caps="$(cat "$ROOT/usr/share/attackbox/file-capabilities.txt")"
 actual_caps="$(chroot "$ROOT" /usr/bin/env LC_ALL=C /usr/sbin/getcap -r /usr | LC_ALL=C sort)"
-[[ $expected_caps == "$actual_caps" ]] || { echo 'File capabilities differ from recorded image inventory' >&2; diff -u <(printf '%s\\n' "$expected_caps") <(printf '%s\\n' "$actual_caps") >&2 || true; exit 1; }
+[[ $expected_caps == "$actual_caps" ]] || { echo 'File capabilities differ from recorded image inventory' >&2; diff -u <(printf '%s\n' "$expected_caps") <(printf '%s\n' "$actual_caps") >&2 || true; exit 1; }
 echo '[PASS] file capabilities match recorded inventory'
 stage 'nss-ca-and-cli-version-checks'
 chroot "$ROOT" /usr/sbin/runuser -u box -- certutil -L -d sql:/home/box/.local/share/pki/nssdb -n AttackBox-Burp > /dev/null
