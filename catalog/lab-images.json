@@ -1932,12 +1932,12 @@
       "path": "labs/sau",
       "dockerfile": "labs/sau/Dockerfile",
       "status": "versioned",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:sau-v1.0.0",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:sau-v1.0.0",
-      "published_commit": "14469635624854287f1005beb88cbc4205f86120",
-      "published_image_digest": "sha256:d0311336e5e9c911d9b6d1da02a53211d80b502d5da78d5584f995003369d9c7",
-      "published_image_version": "1.0.0",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47488248014",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:sau-v1.0.1",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:sau-sha-10b5554ec769",
+      "published_commit": "10b5554ec769c1e6786fe2fa2bf7225d75e81458",
+      "published_image_digest": "sha256:1dbba48dc0adb80750691db46ab1155d0a35f1e25cc85230aeaf0b4548574439",
+      "published_image_version": "1.0.1",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51994286545",
       "published_image_history": [
         {
           "image": "ghcr.io/10010100111000/attackbox-labs:sau-latest",
@@ -1945,6 +1945,14 @@
           "commit": "14469635624854287f1005beb88cbc4205f86120",
           "digest": "sha256:d0311336e5e9c911d9b6d1da02a53211d80b502d5da78d5584f995003369d9c7",
           "version": "legacy-unversioned",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47488248014"
+        },
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:sau-v1.0.0",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:sau-v1.0.0",
+          "commit": "14469635624854287f1005beb88cbc4205f86120",
+          "digest": "sha256:d0311336e5e9c911d9b6d1da02a53211d80b502d5da78d5584f995003369d9c7",
+          "version": "1.0.0",
           "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47488248014"
         }
       ],
