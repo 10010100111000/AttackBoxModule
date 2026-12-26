@@ -514,10 +514,10 @@
       "path": "labs/delivery",
       "dockerfile": "labs/delivery/Dockerfile",
       "status": "versioned",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:delivery-v1.0.1",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:delivery-sha-a783473b18e4",
-      "published_image_digest": "sha256:71a0d4bd92e42dd5ed9bcd1dc8d45e6c534efca3c7ed877e7eb08bd011790e79",
-      "published_image_version": "1.0.1",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:delivery-v1.0.2",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:delivery-sha-480f7d2d742d",
+      "published_image_digest": "sha256:8f1774342ee8e04fbd154d1d089720af4ab849368bf7e8855ae7f6042a3faf73",
+      "published_image_version": "1.0.2",
       "published_image_history": [
         {
           "image": "ghcr.io/10010100111000/attackbox-labs:delivery-latest",
@@ -534,12 +534,20 @@
           "digest": "sha256:94cd696402f2af9c25f7bf8a3ebcda9395176ce4b00cea8489cc45c68e2d170a",
           "version": "1.0.0",
           "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
+        },
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:delivery-v1.0.1",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:delivery-sha-a783473b18e4",
+          "commit": "a783473b18e46c216fa91f2d96effd750148dc7a",
+          "digest": "sha256:71a0d4bd92e42dd5ed9bcd1dc8d45e6c534efca3c7ed877e7eb08bd011790e79",
+          "version": "1.0.1",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51973913812"
         }
       ],
       "image_migration_status": "complete",
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51973913812",
-      "published_commit": "a783473b18e46c216fa91f2d96effd750148dc7a"
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51976221028",
+      "published_commit": "480f7d2d742dc0a087599f71cc99be01ce0138c3"
     },
     {
       "slug": "devvortex",
