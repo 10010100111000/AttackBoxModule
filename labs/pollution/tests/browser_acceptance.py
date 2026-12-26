@@ -43,7 +43,7 @@ with sync_playwright() as p:
     email_link=page.locator('a[href^="mailto:"]').first.get_attribute("href") or ""
     ok(email_link.startswith("mailto:support@"),"Collect Contact exposes a support email domain")
     domain=email_link.split("@",1)[1].lower()
-    FORUM=f"http://forum.{domain}"; DEV=f"http://developers.{domain}"
+    FORUM=f"http://forum.{domain}"; DEV=f"http://dev.{domain}"
     ok(domain.startswith("collect."),"Collect Contact reveals the base domain for later vhost discovery")
     form=page.locator("form").filter(has=page.locator('input[name="action"][value="contact"]'))
     form.locator('input[name="name"]').fill("Desktop Review"); form.locator('input[name="email"]').fill("review@example.test")
