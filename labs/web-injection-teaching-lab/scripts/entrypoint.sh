@@ -49,6 +49,16 @@ for seed in coupons.json users.json; do
     fi
 done
 
+# Versioned private operational records are seeded on first startup only.
+mkdir -p "$DATA_DIR/audit"
+for seed_file in /opt/web-injection-lab/seed/audit/*; do
+    [ -f "$seed_file" ] || continue
+    target_file="$DATA_DIR/audit/$(basename "$seed_file")"
+    if [ ! -e "$target_file" ]; then
+        cp "$seed_file" "$target_file"
+    fi
+done
+
 for seed_file in /opt/web-injection-lab/seed/documents/*; do
     [ -f "$seed_file" ] || continue
     target_file="$DATA_DIR/documents/$(basename "$seed_file")"
