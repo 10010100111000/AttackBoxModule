@@ -13,7 +13,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-AREAS = ("labs", "challenges", ".github/workflows", "docs", "catalog", "scripts")
+AREAS = ("labs", "challenges", "docs", "catalog", "scripts")
 SUFFIXES = {".md", ".txt", ".py", ".sh", ".conf", ".cnf", ".ini",
             ".json", ".yaml", ".yml", ".rb", ".php", ".js", ".ts", ".html",
             ".htm", ".xml", ".zone", ".cfg", ".java", ".go", ".c",
