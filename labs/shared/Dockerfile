@@ -58,7 +58,7 @@ RUN set -eux; \
  chown root:root /var/lib/redis; chmod 0755 /var/lib/redis; \
  openssl req -x509 -nodes -newkey rsa:2048 -days 3650 \
    -keyout /etc/nginx/ssl/shared.key -out /etc/nginx/ssl/shared.crt \
-   -subj '/CN=*.shared.trytopwn.test' \
+   -subj '/CN=*.shared.ttp' \
    -addext 'subjectAltName=DNS:shared.ttp,DNS:checkout.shared.ttp,DNS:www.shared.ttp'; \
  rm -f /etc/nginx/sites-enabled/default; \
  ln -s /etc/nginx/sites-available/shared /etc/nginx/sites-enabled/shared; \

@@ -92,7 +92,7 @@ def discover_admin_vhost():
     assert unknown.status_code == 301 and unknown.headers.get("Location", "").startswith(MAIN)
     discovered = None
     for prefix in ("portal", "admin", "manage", "dev", "staging", "internal"):
-        candidate = prefix + ".usage.trytopwn.test"
+        candidate = prefix + ".usage.ttp"
         response = session.get(
             "http://" + TARGET_IP + "/auth/login",
             headers={"Host": candidate},

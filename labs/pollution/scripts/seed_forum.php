@@ -19,7 +19,7 @@ $db->query("UPDATE mybb_settings SET value='Collect Employee Forum' WHERE name='
 $db->query("UPDATE mybb_settings SET value='http://forum.collect.ttp' WHERE name='bburl'");
 $db->query("UPDATE mybb_settings SET value='Collect' WHERE name='websitename'");
 $db->query("UPDATE mybb_settings SET value='http://collect.ttp' WHERE name='websiteurl'");
-$db->query("UPDATE mybb_settings SET value='.collect.trytopwn.test' WHERE name='cookiedomain'");
+$db->query("UPDATE mybb_settings SET value='.collect.ttp' WHERE name='cookiedomain'");
 $db->query("UPDATE mybb_settings SET value='/' WHERE name='cookiepath'");
 $db->query("UPDATE mybb_settings SET value='support@collect.ttp' WHERE name='contactemail'");
 $settings = '';

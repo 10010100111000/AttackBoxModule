@@ -46,7 +46,7 @@ def main():
         "bburl": "http://forum.collect.ttp",
         "websitename": "Collect",
         "websiteurl": "http://collect.ttp",
-        "cookiedomain": ".collect.trytopwn.test",
+        "cookiedomain": ".collect.ttp",
         "cookiepath": "/",
         "contactemail": "support@collect.ttp",
     }
@@ -57,7 +57,7 @@ def main():
         "bburl": "http://forum.collect.ttp",
         "websitename": "Collect",
         "websiteurl": "http://collect.ttp",
-        "cookiedomain": ".collect.trytopwn.test",
+        "cookiedomain": ".collect.ttp",
         "cookiepath": "/",
         "contactemail": "support@collect.ttp",
         "adminuser": "forumadmin",

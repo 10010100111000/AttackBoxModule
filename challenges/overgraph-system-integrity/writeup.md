@@ -145,7 +145,7 @@ xhr.send(JSON.stringify({
 }));
 ```
 
-请求中的 `Content-Type: text/plain` 是浏览器 CORS safelisted 类型之一，可避免这条请求因自定义 JSON Content-Type 而先触发预检；服务端的 GraphQL handler 同时接受 text/plain JSON。API CORS allowlist 又明确允许公开站点 origin 携带凭据。认证 Cookie 的 Domain 为 `.graph.trytopwn.test`，SameSite 为 Lax；这些子域在浏览器看来属于同一 site，因此跨 origin 请求仍可能携带会话 Cookie。
+请求中的 `Content-Type: text/plain` 是浏览器 CORS safelisted 类型之一，可避免这条请求因自定义 JSON Content-Type 而先触发预检；服务端的 GraphQL handler 同时接受 text/plain JSON。API CORS allowlist 又明确允许公开站点 origin 携带凭据。认证 Cookie 的 Domain 为 `.graph.ttp`，SameSite 为 Lax；这些子域在浏览器看来属于同一 site，因此跨 origin 请求仍可能携带会话 Cookie。
 
 更新 Mutation 本身只允许用户更新自己的资料。此处并未绕过该 resolver：请求由已登录的管理员浏览器发出，目标 ID 也就是管理员自己的 ID，所以正常的“只能修改本人资料”检查会通过。真正的问题是攻击者可以诱导受害者浏览器执行该更新。
 

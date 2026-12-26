@@ -122,7 +122,7 @@ with sync_playwright() as p:
     check(unknown.status in (301, 302), "unrecognized Host follows the default-vhost redirect")
     discovered = None
     for prefix in ("portal", "admin", "manage", "dev", "staging", "internal"):
-        candidate = prefix + ".usage.trytopwn.test"
+        candidate = prefix + ".usage.ttp"
         probe = page.request.get(ip_base + "/auth/login", headers={"Host": candidate}, max_redirects=0)
         if probe.status == 200 and 'name="username"' in probe.text():
             discovered = candidate
