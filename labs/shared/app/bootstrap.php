@@ -50,7 +50,7 @@ function set_checkout_cookie(): void {
     setcookie('custom_cart', json_encode($refs), [
         'expires' => time() + 86400,
         'path' => '/',
-        'domain' => '.shared.trytopwn.test',
+        'domain' => '.shared.ttp',
         'secure' => true,
         'httponly' => true,
         'samesite' => 'Lax'

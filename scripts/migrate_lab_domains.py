@@ -118,6 +118,13 @@ def migrate(content, path):
     def sub(m):
         return convert(m.group(0))
     result = HOST.sub(sub, content)
+    # Cookie Domain attributes commonly start with a leading dot, unlike
+    # plain hostnames; rewrite those as well or cross-subdomain cart/login
+    # flows silently lose their cookies after a domain migration.
+    result = re.sub(
+        r"(?<![A-Za-z0-9_-])\\.([A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*)\\.trytopwn\\.test\\b",
+        lambda match: "." + match.group(1) + ".ttp", result, flags=re.I,
+    )
     # Original DNS zone filename isn't a player-visible domain but migrate it
     # consistently with Docker COPY and BIND setup configuration.
     if "trick.test.zone" in result:

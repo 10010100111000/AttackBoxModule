@@ -59,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $itemStmt->execute();
             }
             $connection->commit();
-            setcookie('custom_cart', '', time() - 3600, '/', '.shared.trytopwn.test', true, true);
+            setcookie('custom_cart', '', time() - 3600, '/', '.shared.ttp', true, true);
             $orderMessage = '订单已提交，订单编号 #' . $orderId . '。这是本地测试订单，不会产生真实扣款。';
             $items = [];
         } catch (Throwable $error) {
