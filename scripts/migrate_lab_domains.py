@@ -122,7 +122,7 @@ def migrate(content, path):
     # plain hostnames; rewrite those as well or cross-subdomain cart/login
     # flows silently lose their cookies after a domain migration.
     result = re.sub(
-        r"(?<![A-Za-z0-9_-])\\.([A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*)\\.trytopwn\\.test\\b",
+        r"(?<![A-Za-z0-9_-])\.([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)\.trytopwn\.test\b",
         lambda match: "." + match.group(1) + ".ttp", result, flags=re.I,
     )
     # Original DNS zone filename isn't a player-visible domain but migrate it
