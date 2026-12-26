@@ -1,0 +1,61 @@
+name: Normalize lab domains to .ttp
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/migrate_lab_domains.py"
+      - ".github/workflows/migrate-lab-domains.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: migrate-domains-main
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply synchronized hostname and writeup migration
+        run: python3 scripts/migrate_lab_domains.py --apply
+      - name: Enforce hostname contract
+        run: |
+          python3 scripts/migrate_lab_domains.py --check
+          python3 scripts/audit_lab_hosts.py
+          python3 scripts/validate_challenge_layout.py
+          python3 scripts/validate_lab_image_catalog.py
+          ruby scripts/validate_ci_isolation.rb
+      - name: Show migration summary and whitespace errors
+        run: |
+          git status --short
+          git diff --stat
+          git diff --check
+      - name: Commit actual changes directly to main
+        run: |
+          set -euo pipefail
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -A
+            git commit -m 'refactor: migrate lab domain contracts and writeups to short .ttp hosts'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          else
+            echo 'No hostname changes remain.'
+          fi
+      - name: Run policy and workflow lint against migrated main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh workflow run domain-policy.yml --ref main
+          gh workflow run workflow-lint.yml --ref main

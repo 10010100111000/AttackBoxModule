@@ -11,6 +11,7 @@ GLOBAL_WORKFLOWS = {
   "lab-images.yml" => "repository-wide image planner; build matrix selects changed Lab Dockerfiles only",
   "web-curriculum.yml" => "repository-wide curriculum/catalog consistency; does not build or exploit targets",
   "workflow-lint.yml" => "repository-wide GitHub Actions syntax and reference checks",
+  "domain-policy.yml" => "repository-wide static hostname and mapping policy; never builds target images",
   "challenge-layout.yml" => "repository-wide Challenge directory layout contract",
   "challenge-progressive-content.yml" => "multi-Lab Challenge contract; individual groups are gated by changed paths"
 }.freeze

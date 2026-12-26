@@ -9,6 +9,7 @@ on:
       - "challenges/**"
       - "catalog/**"
       - "scripts/audit_lab_hosts.py"
+      - "scripts/migrate_lab_domains.py"
       - ".github/workflows/domain-policy.yml"
   pull_request:
     paths:
@@ -18,6 +19,7 @@ on:
       - "challenges/**"
       - "catalog/**"
       - "scripts/audit_lab_hosts.py"
+      - "scripts/migrate_lab_domains.py"
       - ".github/workflows/domain-policy.yml"
   workflow_dispatch:
 
@@ -30,5 +32,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Scan all local hostname references
-        run: python3 scripts/audit_lab_hosts.py
+      - name: Verify .ttp hostname migration and hierarchy
+        run: |
+          python3 scripts/migrate_lab_domains.py --check
+          python3 scripts/audit_lab_hosts.py
