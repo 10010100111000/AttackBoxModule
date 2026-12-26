@@ -89,10 +89,10 @@ def main():
     print("== DNS reconnaissance ==")
     target_ip = TARGET_IP
     reverse = run(["dig", "-x", target_ip, "@" + target_ip, "+short"]).stdout.strip()
-    assert reverse == "trick.test.", f"unexpected PTR: {reverse!r}"
+    assert reverse == "trick.ttp.", f"unexpected PTR: {reverse!r}"
     axfr = run(["dig", "axfr", "trick.ttp", "@" + target_ip]).stdout
-    assert "preprod-payroll.trick.test." in axfr
-    assert "preprod-marketing.trick.test." not in axfr
+    assert "pay.trick.ttp." in axfr
+    assert "mkt.trick.ttp." not in axfr
     print("PASS: real PTR response and transferable authoritative zone")
 
     print("== Virtual-host discovery ==")

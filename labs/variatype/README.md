@@ -4,7 +4,7 @@ VariaType is a single-container Linux reconstruction of the retired HTB VariaTyp
 
 ## Player entry points
 
-- TCP/80 — Nginx virtual hosts variatype.ttp and portal.variatype.test.
+- TCP/80 — Nginx virtual hosts variatype.ttp and portal.variatype.ttp.
 - TCP/22 — OpenSSH; password authentication is disabled.
 - The public application accepts DesignSpace documents and TTF/OTF master fonts.
 - The client portal provides sign-in, a dashboard, delivery listing, file review and download.

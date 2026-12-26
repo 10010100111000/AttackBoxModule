@@ -1,11 +1,11 @@
 $TTL 60
-@ IN SOA trick.test. root.trick.test. (
+@ IN SOA trick.ttp. root.trick.ttp. (
     2026112901
     3600
     900
     1209600
     60
 )
-@ IN NS trick.test.
+@ IN NS trick.ttp.
 @ IN A 192.0.2.10
-pay IN CNAME trick.test.
+pay IN CNAME trick.ttp.

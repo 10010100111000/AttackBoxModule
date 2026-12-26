@@ -12,8 +12,8 @@ serial="$(date +%Y%m%d%H)"
 mkdir -p /etc/bind/zones /var/cache/bind
 cat > /etc/bind/zones/db.cronos.ttp <<EOF
 \$TTL 3600
-@ IN SOA ns1.cronos.test. admin.cronos.test. ($serial 3600 900 604800 600)
-@ IN NS ns1.cronos.test.
+@ IN SOA ns1.cronos.ttp. admin.cronos.ttp. ($serial 3600 900 604800 600)
+@ IN NS ns1.cronos.ttp.
 @ IN A $target_ip
 ns1 IN A $target_ip
 www IN A $target_ip
@@ -22,9 +22,9 @@ _stage IN TXT "$(cat /etc/cronos/dns.flag)"
 EOF
 cat > /etc/bind/zones/db.cronos.reverse <<EOF
 \$TTL 3600
-@ IN SOA ns1.cronos.test. admin.cronos.test. ($serial 3600 900 604800 600)
-@ IN NS ns1.cronos.test.
-$d IN PTR ns1.cronos.test.
+@ IN SOA ns1.cronos.ttp. admin.cronos.ttp. ($serial 3600 900 604800 600)
+@ IN NS ns1.cronos.ttp.
+$d IN PTR ns1.cronos.ttp.
 EOF
 cat > /etc/bind/named.conf <<EOF
 options {

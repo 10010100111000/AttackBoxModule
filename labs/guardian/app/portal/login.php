@@ -39,7 +39,7 @@ renderHeader('Student Portal Login');
   </div>
   <aside class="panel side-panel"><h2>Welcome to Guardian</h2><p>Access your academic information and communicate with teaching staff from one place.</p>
     <ul><li>Course registration and schedules</li><li>Assignment submissions</li><li>Grades and lecturer feedback</li><li>Student support and announcements</li></ul>
-    <p class="muted">For account assistance contact support@guardian.trytopwn.test.</p>
+    <p class="muted">For account assistance contact support@guardian.ttp.</p>
   </aside>
 </section>
 <?php renderFooter(); ?>

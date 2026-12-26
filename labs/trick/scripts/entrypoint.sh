@@ -22,11 +22,11 @@ IFS=. read -r oct1 oct2 oct3 oct4 <<< "$target_ip"
 sed -i "s/192\\.0\\.2\\.10/$target_ip/" /var/bind/trick.ttp.zone
 cat > /var/bind/reverse.zone <<EOF
 \$TTL 60
-@ IN SOA trick.test. root.trick.test. (
+@ IN SOA trick.ttp. root.trick.ttp. (
   2026112901 60 60 3600 60
 )
-@ IN NS trick.test.
-$oct4 IN PTR trick.test.
+@ IN NS trick.ttp.
+$oct4 IN PTR trick.ttp.
 EOF
 cat >> /etc/bind/named.conf <<EOF
 

@@ -3,7 +3,7 @@ TryToPwn reconstruction of HTB Reset (Linux).
 
 - Ubuntu 22.04, Apache/PHP/SQLite, OpenSSH and netkit R-services.
 - TCP ports 22, 80, 512, 513, 514.
-- Web hostname: reset.trytopwn.test.
+- Web hostname: reset.ttp.
 - HTB User Flag: /home/sadm/user.txt.
 - HTB Root Flag: /root/root_279e22f8.txt.
 

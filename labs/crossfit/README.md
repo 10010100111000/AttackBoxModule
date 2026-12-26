@@ -17,7 +17,7 @@ The target-local Chromium reviewer still uses `gym.ttp` as its origin and resolv
 | FTPS passive data | TCP/60000-60010 | Limited passive range |
 | OpenSSH | TCP/22 | Hank password and root public-key authentication |
 
-The FTP certificate is self-signed for ftp.trytopwn.test. Use an FTPS client that supports explicit TLS and trust the certificate for the isolated lab, or disable certificate verification only for this target.
+The FTP certificate is self-signed for ftp.ttp. Use an FTPS client that supports explicit TLS and trust the certificate for the isolated lab, or disable certificate verification only for this target.
 
 ## Developer provenance and runtime boundary
 

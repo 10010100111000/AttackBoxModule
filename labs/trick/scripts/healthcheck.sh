@@ -5,10 +5,10 @@ mariadb-admin --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot ping --s
 curl -fsS -H 'Host: trick.ttp' http://127.0.0.1/ | grep -Fq 'Coming Soon'
 curl -fsS -H 'Host: pay.trick.ttp' http://127.0.0.1/ | grep -Fq 'Payroll Management System'
 curl -fsS -H 'Host: mkt.trick.ttp' http://127.0.0.1/ | grep -Fq 'Technology that moves your business forward'
-dig @127.0.0.1 trick.ttp SOA +short | grep -Fq 'trick.test.'
-dig @127.0.0.1 axfr trick.ttp | grep -Fq 'preprod-payroll.trick.test.'
+dig @127.0.0.1 trick.ttp SOA +short | grep -Fq 'trick.ttp.'
+dig @127.0.0.1 axfr trick.ttp | grep -Fq 'pay.trick.ttp.'
 target_ip="$(cat /run/trick-target-ip)"
-dig -x "$target_ip" @127.0.0.1 +short | grep -Fxq 'trick.test.'
+dig -x "$target_ip" @127.0.0.1 +short | grep -Fxq 'trick.ttp.'
 fail2ban-client ping >/dev/null
 fail2ban-client status sshd >/dev/null
 kill -0 "$(cat /run/mysqld/mysqld.pid)"
