@@ -98,8 +98,10 @@ def proxy(home, initialize=False):
         process = subprocess.Popen(arguments, stdin=subprocess.PIPE, stdout=log,
                                    stderr=subprocess.STDOUT, start_new_session=True, env=environment)
         try:
-            # The owner explicitly authorizes license acceptance for CI builds.
-            process.stdin.write(b'y\n' if initialize else b'')
+            # Burp 2026.11 may request EULA acceptance again even after
+            # initialization. The owner authorizes acceptance in this image.
+            # Keep the input available for both seed and restart verification.
+            process.stdin.write(b'y\n')
             process.stdin.close()
             client = urllib.request.build_opener(urllib.request.ProxyHandler(
                 {'http': 'http://127.0.0.1:8080'}))
@@ -142,7 +144,7 @@ def retain_seed_preferences(home):
     required = {'caCert'}
     if not required <= entries.keys() or any(not entries[key].get('value') for key in required):
         raise RuntimeError(f'Burp did not persist its CA certificate; preference keys: {sorted(entries)}')
-    if not entries.get('eulacommunity') or not entries['eulacommunity'].get('value'):
+    if entries.get('eulacommunity') is None or not entries['eulacommunity'].get('value'):
         print('Burp did not persist EULA acceptance; interactive acceptance may be required', file=sys.stderr)
     for entry in list(root):
         if entry.get('key') not in required | {'eulacommunity', 'free.suite.feedbackReportingEnabled'}:
