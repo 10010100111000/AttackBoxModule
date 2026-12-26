@@ -50,6 +50,8 @@ OVERRIDES = {
     "internal-api.graph.trytopwn.test": "api.graph.ttp",
     "internal-api.graph.ttp": "api.graph.ttp",
 }
+# Absolute DNS FQDNs can end in a dot; retain the whole hostname while
+# allowing a trailing dot in zone records, logs and prose.
 # Domain strings are bounded so fragments of URLs, paths, emails or other names
 # are not accidentally replaced. The entire DNS name is matched.
 HOST = re.compile(
