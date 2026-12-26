@@ -64,7 +64,7 @@ if [[ ${1:-} == --inside ]]; then
   install -d -m 1777 "$ROOT/tmp/.ICE-unix" "$ROOT/tmp/.X11-unix"
   install -d -m 0700 -o 1001 -g 1013 "$ROOT/run/attackbox" "$ROOT/tmp/runtime-box" "$ROOT/var/log/attackbox-check"
   install -m 0755 "$0" "$ROOT/tmp/check-desktop.sh"
-  install -m 0644 "$SOURCE/burp_ca.py" "$SOURCE/desktop_check.py" "$SOURCE/desktop_defaults.py" "$SOURCE/desktop_smoke.py" "$ROOT/tmp/"
+  install -m 0644 "$SOURCE/burp_ca.py" "$SOURCE/browser_seed.py" "$SOURCE/desktop_check.py" "$SOURCE/desktop_defaults.py" "$SOURCE/desktop_smoke.py" "$ROOT/tmp/"
   # A private PID namespace guarantees all browser/desktop children are reaped
   # on exit, including D-Bus services that outlive their launching shell.
   echo '========== DESKTOP ACCEPTANCE: launch MATE, Chromium and Burp tests =========='
