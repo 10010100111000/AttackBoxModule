@@ -1,32 +1,7 @@
-FROM ubuntu:jammy-20261214.1@sha256:a0b716734eb8e9685ff19798fd8a66c14d38b58ecc58a297e15adf5e10af012d
-ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC
-ARG UBUNTU_SNAPSHOT=20261225T093200Z
-COPY apt-packages.lock /tmp/apt-packages.lock
-RUN set -eux; \
-    rm -f /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list; \
-    printf 'deb [snapshot=%s] http://archive.ubuntu.com/ubuntu jammy main restricted universe multiverse\n' "$UBUNTU_SNAPSHOT" > /etc/apt/sources.list; \
-    printf 'deb [snapshot=%s] http://archive.ubuntu.com/ubuntu jammy-updates main restricted universe multiverse\n' "$UBUNTU_SNAPSHOT" >> /etc/apt/sources.list; \
-    printf 'deb [snapshot=%s] http://archive.ubuntu.com/ubuntu jammy-backports main restricted universe multiverse\n' "$UBUNTU_SNAPSHOT" >> /etc/apt/sources.list; \
-    printf 'deb [snapshot=%s] http://security.ubuntu.com/ubuntu jammy-security main restricted universe multiverse\n' "$UBUNTU_SNAPSHOT" >> /etc/apt/sources.list; \
-    dpkg --compare-versions "$(dpkg-query -W -f='${Version}' apt)" ge 2.4.11; \
-    printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d; \
-    chmod 0755 /usr/sbin/policy-rc.d; \
-    apt-get update -o Acquire::https::Verify-Peer=false; \
-    apt-get install -o Acquire::https::Verify-Peer=false -y --no-install-recommends ca-certificates=20261130ubuntu0.22.04.1; \
-    apt-get update; \
-    xargs -r apt-get install -y --no-install-recommends < /tmp/apt-packages.lock; \
-    while IFS='=' read -r package expected; do \
-      actual="$(dpkg-query -W -f='${Version}' "$package")"; \
-      if [ "$actual" != "$expected" ]; then \
-        printf 'Package version mismatch: %s expected %s got %s\n' "$package" "$expected" "$actual" >&2; \
-        exit 1; \
-      fi; \
-    done < /tmp/apt-packages.lock; \
-    rm -f /tmp/apt-packages.lock; \
-    rm -f /usr/sbin/policy-rc.d; \
-    rm -f /etc/ssh/ssh_host_*; \
-    apt-get clean; \
-    rm -rf /var/lib/apt/lists/*
+# reset training lab: code/config layer on the frozen dependency base image.
+# Dependencies live in Dockerfile.base, published to GHCR and pinned by digest;
+# rebuilding this file never reinstalls packages from upstream.
+FROM ghcr.io/10010100111000/reset-base@sha256:cbd33184e9a5e3652c83f7a851496275e48ff9dbe304801605566e9f5da98ca9 AS runtime
 COPY app/ /var/www/html/
 COPY config/ /opt/reset/config/
 COPY scripts/ /opt/reset/scripts/
