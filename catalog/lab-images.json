@@ -1864,10 +1864,10 @@
       "path": "labs/reset",
       "dockerfile": "labs/reset/Dockerfile",
       "status": "versioned",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:reset-v1.0.1",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:reset-sha-70ecfe0f03d7",
-      "published_image_digest": "sha256:df50fb542884991e787a5d677345f520d3bc209dd9a4201e706953d9ccfda73f",
-      "published_image_version": "1.0.1",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:reset-v1.0.2",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:reset-sha-51e38488a619",
+      "published_image_digest": "sha256:fca7f26883d0d5acd463e30a564a8c1281b02079467d3d551a340619288723da",
+      "published_image_version": "1.0.2",
       "published_image_history": [
         {
           "image": "ghcr.io/10010100111000/attackbox-labs:reset-v1.0.0",
@@ -1876,10 +1876,18 @@
           "digest": "sha256:1fcc8f72b1619102dfdf698b2e127c547bf233a3be1c3157f45416681775ed8d",
           "version": "1.0.0",
           "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51800394519"
+        },
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:reset-v1.0.1",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:reset-sha-70ecfe0f03d7",
+          "commit": "70ecfe0f03d7418881a5a610811c4fbb48737c75",
+          "digest": "sha256:df50fb542884991e787a5d677345f520d3bc209dd9a4201e706953d9ccfda73f",
+          "version": "1.0.1",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51977996396"
         }
       ],
-      "published_commit": "70ecfe0f03d7418881a5a610811c4fbb48737c75",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51977996396"
+      "published_commit": "51e38488a619513d8f2e83b856ed5e13e1e951f7",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51978086095"
     },
     {
       "slug": "saturn",
