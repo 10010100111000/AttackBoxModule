@@ -206,6 +206,15 @@ class BurpProfileTests(unittest.TestCase):
             self.assertFalse((directory / 'community').exists())
             self.assertIn('<!DOCTYPE map SYSTEM', prefs.read_text())
 
+    def test_burp_restart_and_desktop_launcher_handle_eula_prompt(self):
+        # Burp 2026.11 can ask again after its CA has been persisted.
+        import inspect
+        source = inspect.getsource(self.burp.proxy)
+        self.assertIn("process.stdin.write(b'y\\n')", source)
+        launcher = (ROOT / 'bin/burpsuite').read_text()
+        self.assertEqual(launcher.count('< <(printf "y\\n")'), 2)
+        self.assertIn('INSTALL4J_ADD_VM_PARAMS', launcher)
+
     def test_tls_context_only_trusts_selected_ca(self):
         with tempfile.TemporaryDirectory() as temp:
             temp = Path(temp)
