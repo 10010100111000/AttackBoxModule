@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/golden-image.yml'
       - 'golden/applications/burpsuite.desktop'
+      - 'golden/check.sh'
   workflow_dispatch:
     inputs:
       version:
