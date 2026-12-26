@@ -62,7 +62,7 @@ read_packages "$ROOT/usr/share/attackbox/remove-packages.txt" removed
 for package in "${removed[@]}"; do
   [[ ${installed[$package]:-} != 1 ]] || { echo "Removed package still installed: $package" >&2; exit 1; }
 done
-chroot "$ROOT" /usr/bin/env -i PATH=/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin /bin/bash -euc '
+chroot "$ROOT" /usr/bin/env -i PATH=/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin /bin/bash -euxc '
 desktop-file-validate /usr/share/applications/burpsuite.desktop
 for command in bash sudo nmap python3 Xtigervnc vncconfig mate-session mate-panel marco caja chromium dbus-run-session burpsuite msfconsole xfreerdp3 mate-screenshot mate-search-tool mate-calc eom engrampa geany xdg-open xdg-mime gio xclip desktop-file-validate enum4linux enum4linux-ng secretsdump.py secretsdump impacket-secretsdump psexec.py psexec GetNPUsers.py GetNPUsers; do
   command -v "$command" >/dev/null
