@@ -729,7 +729,7 @@
       "path": "labs/expressway",
       "dockerfile": "labs/expressway/Dockerfile",
       "status": "versioned",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:expressway-v1.0.2",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:expressway-v1.0.3",
       "published_image_history": [
         {
           "image": "ghcr.io/10010100111000/attackbox-labs:expressway-v1.0.0",
@@ -754,15 +754,23 @@
           "digest": "sha256:80ee8c728d438716c8c927ffeed36fe8468c8565ddef7ca407fba376d1a6bbac",
           "version": "1.0.1",
           "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51968013106"
+        },
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:expressway-v1.0.2",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:expressway-sha-d3246b169264",
+          "commit": "d3246b169264921c8afbd3097683ec84e8f85408",
+          "digest": "sha256:e7122edc2af65d6ee00b87a5bb6c3277afa103685e2203bf73c83a6c35985207",
+          "version": "1.0.2",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51977772424"
         }
       ],
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:expressway-sha-d3246b169264",
-      "published_image_digest": "sha256:e7122edc2af65d6ee00b87a5bb6c3277afa103685e2203bf73c83a6c35985207",
-      "published_image_version": "1.0.2",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:expressway-sha-c9a7437051d4",
+      "published_image_digest": "sha256:1838cb107ae399e68bd4b612e934cc5f7826aa4d5e62c3120e38ed89ae096817",
+      "published_image_version": "1.0.3",
       "image_migration_status": "complete",
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457764040",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51977772424",
-      "published_commit": "d3246b169264921c8afbd3097683ec84e8f85408"
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51977871710",
+      "published_commit": "c9a7437051d408292a24c43e7c3a4a894b55efca"
     },
     {
       "slug": "facts",
