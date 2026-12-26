@@ -1864,13 +1864,22 @@
       "path": "labs/reset",
       "dockerfile": "labs/reset/Dockerfile",
       "status": "versioned",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:reset-v1.0.0",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:reset-sha-5d79326898da",
-      "published_image_digest": "sha256:1fcc8f72b1619102dfdf698b2e127c547bf233a3be1c3157f45416681775ed8d",
-      "published_image_version": "1.0.0",
-      "published_image_history": [],
-      "published_commit": "5d79326898da91037f3907c2dc21200f81495fc9",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51800394519"
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:reset-v1.0.1",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:reset-sha-70ecfe0f03d7",
+      "published_image_digest": "sha256:df50fb542884991e787a5d677345f520d3bc209dd9a4201e706953d9ccfda73f",
+      "published_image_version": "1.0.1",
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:reset-v1.0.0",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:reset-sha-5d79326898da",
+          "commit": "5d79326898da91037f3907c2dc21200f81495fc9",
+          "digest": "sha256:1fcc8f72b1619102dfdf698b2e127c547bf233a3be1c3157f45416681775ed8d",
+          "version": "1.0.0",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51800394519"
+        }
+      ],
+      "published_commit": "70ecfe0f03d7418881a5a610811c4fbb48737c75",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51977996396"
     },
     {
       "slug": "saturn",
