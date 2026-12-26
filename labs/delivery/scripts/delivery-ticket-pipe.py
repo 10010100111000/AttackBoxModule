@@ -15,7 +15,7 @@ from email.parser import BytesParser
 
 import pymysql
 
-ALIAS_RE = re.compile(r"^([0-9]+)@delivery\.trytopwn\.test$", re.IGNORECASE)
+ALIAS_RE = re.compile(r"^([0-9]+)@delivery\.ttp$", re.IGNORECASE)
 SUPPORT_ADDRESS = "support@delivery.ttp"
 OSTICKET_PIPE = "/var/www/osticket/api/pipe.php"
 DB = {

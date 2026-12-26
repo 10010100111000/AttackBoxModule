@@ -44,7 +44,7 @@ newaliases
 
 postfix check
 if [[ ! -f /etc/postfix/transport-regexp ]]; then
-    echo '/^[0-9]+@delivery\.trytopwn\.test$/ osticket:' > /etc/postfix/transport-regexp
+    echo '/^[0-9]+@delivery\.ttp$/ osticket:' > /etc/postfix/transport-regexp
 fi
 
 /usr/bin/supervisord -c /etc/supervisor/supervisord.conf &

@@ -144,7 +144,7 @@ def create_ticket():
     alias = soup.select_one(".ticket-reply-address strong")
     require(alias is not None, "ticket alias missing: " + soup.get_text(" ", strip=True)[-1000:])
     address = alias.get_text(strip=True)
-    match = re.fullmatch(r"([0-9]+)@delivery\.trytopwn\.test", address, re.I)
+    match = re.fullmatch(r"([0-9]+)@delivery\.ttp", address, re.I)
     require(match is not None, "unexpected generated ticket alias: %s" % address)
     return session, match.group(1), address
 
