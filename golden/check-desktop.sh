@@ -79,7 +79,7 @@ WORK="$(mktemp -d "$(dirname "$ROOT")/.desktop-check.XXXXXX")"
 CREATED=0
 cleanup() {
   local code=$?
-  if ((code != 0 && CREATED && -n ${ATTACKBOX_DIAG_DIR:-})); then
+  if [[ $code -ne 0 && $CREATED -eq 1 && -n ${ATTACKBOX_DIAG_DIR:-} ]]; then
     mkdir -p "$ATTACKBOX_DIAG_DIR/desktop-check"
     if [[ -d "$WORK/rootfs/var/log/attackbox-check" ]]; then
       cp -a "$WORK/rootfs/var/log/attackbox-check/." "$ATTACKBOX_DIAG_DIR/desktop-check/" || true
