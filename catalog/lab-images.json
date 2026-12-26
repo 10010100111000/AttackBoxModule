@@ -1496,10 +1496,10 @@
       "path": "labs/pebbles",
       "dockerfile": "labs/pebbles/Dockerfile",
       "status": "versioned",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:pebbles-v1.0.0",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:pebbles-v1.0.0",
-      "published_image_digest": "sha256:9c6d06ccfc6091c2cc6759601ea538476f7cfd6a39001a9045eaca4245dfdc48",
-      "published_image_version": "1.0.0",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:pebbles-v1.0.1",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:pebbles-sha-bd5e8e2f3620",
+      "published_image_digest": "sha256:9faf559ae19bedd9a7adde54e8169fb71e4e17e255e66ca1e07f81e6bf23ba5b",
+      "published_image_version": "1.0.1",
       "published_image_history": [
         {
           "image": "ghcr.io/10010100111000/attackbox-labs:pebbles-latest",
@@ -1508,12 +1508,20 @@
           "digest": "sha256:9c6d06ccfc6091c2cc6759601ea538476f7cfd6a39001a9045eaca4245dfdc48",
           "version": "legacy-unversioned",
           "evidence": null
+        },
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:pebbles-v1.0.0",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:pebbles-v1.0.0",
+          "commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9",
+          "digest": "sha256:9c6d06ccfc6091c2cc6759601ea538476f7cfd6a39001a9045eaca4245dfdc48",
+          "version": "1.0.0",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205"
         }
       ],
       "image_migration_status": "complete",
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50456879205",
-      "published_commit": "fe47650e7c5bcefe5fc8bea95d3de08b3265c2f9"
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51936294976",
+      "published_commit": "bd5e8e2f3620e49c967270d2d4ddd11bcbebccd1"
     },
     {
       "slug": "perfection",
@@ -1738,13 +1746,22 @@
       "path": "labs/quackerjack",
       "dockerfile": "labs/quackerjack/Dockerfile",
       "status": "versioned",
-      "published_image_history": [],
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:quackerjack-v1.0.0",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:quackerjack-sha-a2088dfaf92a",
-      "published_commit": "a2088dfaf92a046809249a2b1d1859a8d7f38762",
-      "published_image_digest": "sha256:70090e12d68d5d47bf98115a4c42fb867388ecaa1b9e1ee451e280182e71ae09",
-      "published_image_version": "1.0.0",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51430517772"
+      "published_image_history": [
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:quackerjack-v1.0.0",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:quackerjack-sha-a2088dfaf92a",
+          "commit": "a2088dfaf92a046809249a2b1d1859a8d7f38762",
+          "digest": "sha256:70090e12d68d5d47bf98115a4c42fb867388ecaa1b9e1ee451e280182e71ae09",
+          "version": "1.0.0",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51430517772"
+        }
+      ],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:quackerjack-v1.0.1",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:quackerjack-sha-bd5e8e2f3620",
+      "published_commit": "bd5e8e2f3620e49c967270d2d4ddd11bcbebccd1",
+      "published_image_digest": "sha256:b9631d19787e733d07f7a241ee333e0307ccaec205eeb9ded34fe2ae79195545",
+      "published_image_version": "1.0.1",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51936294976"
     },
     {
       "slug": "race",
