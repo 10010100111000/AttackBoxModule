@@ -3,6 +3,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import signal
 from pathlib import Path
 import socket
 import struct
@@ -487,7 +488,7 @@ class BrowserSeedTests(unittest.TestCase):
                 '--remote-debugging-port=0', f'--user-data-dir={profile}',
                 f'--disable-extensions-except={ext}', f'--load-extension={ext}',
                 'about:blank',
-            ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
             try:
                 deadline = time.monotonic() + 20
                 port = None
@@ -527,8 +528,23 @@ class BrowserSeedTests(unittest.TestCase):
                 self.assertEqual(result['after']['mode'], '127.0.0.1:8080')
                 self.assertNotIn('managed', result['after'])
             finally:
-                process.terminate()
-                process.wait(timeout=10)
+                # Chromium has renderer/extension helper processes. Waiting only
+                # for the browser PID leaves writers racing TemporaryDirectory's
+                # deletion of Default/ (observed Errno 39 on GitHub runners).
+                try:
+                    os.killpg(process.pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+                try:
+                    process.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    os.killpg(process.pid, signal.SIGKILL)
+                    process.wait(timeout=5)
+                # A parent exit does not imply its helper processes have exited.
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
 
 
 class CdpWebSocketTests(unittest.TestCase):
