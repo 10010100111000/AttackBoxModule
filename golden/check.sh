@@ -134,16 +134,23 @@ echo '[CHECK] Impacket secretsdump -h'
 secretsdump -h >/dev/null
 echo '[PASS] secretsdump help'
 enum4linux_path="$(command -v enum4linux)"
-echo "[CHECK] legacy enum4linux Perl syntax: $enum4linux_path"
+enum4linux_script=/usr/share/enum4linux/enum4linux.pl
+echo "[CHECK] enum4linux launcher: $enum4linux_path"
 file "$enum4linux_path"
-perl --version | head -n 2
-perl -c "$enum4linux_path" || {
+test -f "$enum4linux_script"
+echo "[CHECK] legacy enum4linux Perl source: $enum4linux_script"
+file "$enum4linux_script"
+perl -c "$enum4linux_script" || {
   rc=$?
-  echo "[FAIL] perl syntax check failed for $enum4linux_path (exit $rc)" >&2
-  head -n 35 "$enum4linux_path" >&2 || true
+  echo "[FAIL] Perl syntax check failed for $enum4linux_script (exit $rc)" >&2
+  head -n 35 "$enum4linux_script" >&2 || true
   exit "$rc"
 }
-echo '[PASS] legacy enum4linux Perl syntax'
+echo '[PASS] legacy enum4linux Perl source syntax'
+echo '[CHECK] enum4linux actual CLI help'
+enum4linux -h 2>&1 | tee /tmp/enum4linux-help.txt
+grep -F 'Usage:' /tmp/enum4linux-help.txt >/dev/null
+echo '[PASS] enum4linux CLI help'
 for backend in /usr/libexec/gvfsd-sftp /usr/libexec/gvfsd-smb; do
   test -x "$backend"
 done'
