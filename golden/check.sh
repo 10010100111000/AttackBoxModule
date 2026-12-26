@@ -127,9 +127,23 @@ for command in bash sudo nmap python3 Xtigervnc vncconfig mate-session mate-pane
 done
 test "$(command -v ping)" = /usr/bin/ping
 test "$(command -v smbclient)" = /usr/bin/smbclient
+echo '[CHECK] Impacket secretsdump.py -h'
 secretsdump.py -h >/dev/null
+echo '[PASS] secretsdump.py help'
+echo '[CHECK] Impacket secretsdump -h'
 secretsdump -h >/dev/null
-perl -c "$(command -v enum4linux)" >/dev/null 2>&1
+echo '[PASS] secretsdump help'
+enum4linux_path="$(command -v enum4linux)"
+echo "[CHECK] legacy enum4linux Perl syntax: $enum4linux_path"
+file "$enum4linux_path"
+perl --version | head -n 2
+perl -c "$enum4linux_path" || {
+  rc=$?
+  echo "[FAIL] perl syntax check failed for $enum4linux_path (exit $rc)" >&2
+  head -n 35 "$enum4linux_path" >&2 || true
+  exit "$rc"
+}
+echo '[PASS] legacy enum4linux Perl syntax'
 for backend in /usr/libexec/gvfsd-sftp /usr/libexec/gvfsd-smb; do
   test -x "$backend"
 done'
