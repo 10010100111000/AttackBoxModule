@@ -705,7 +705,7 @@
       "path": "labs/expressway",
       "dockerfile": "labs/expressway/Dockerfile",
       "status": "versioned",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:expressway-v1.0.0",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:expressway-v1.0.1",
       "published_image_history": [
         {
           "image": "ghcr.io/10010100111000/attackbox-labs:expressway-v1.0.0",
@@ -724,13 +724,13 @@
           "evidence": null
         }
       ],
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:expressway-v1.0.0",
-      "published_image_digest": "sha256:af084dd9a0ed2c750c567057df7f4cb1edb8cf5c1b4ac68d6e6b50a77b2bcc3e",
-      "published_image_version": "1.0.0",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:expressway-sha-2fc56953db3f",
+      "published_image_digest": "sha256:80ee8c728d438716c8c927ffeed36fe8468c8565ddef7ca407fba376d1a6bbac",
+      "published_image_version": "1.0.1",
       "image_migration_status": "complete",
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457764040",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457764040",
-      "published_commit": "e4528d751cb58f7518a7d5f0dcd0ab17059b2215"
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51968013106",
+      "published_commit": "2fc56953db3f67b2e033b258ebda40de9494f2bd"
     },
     {
       "slug": "facts",
