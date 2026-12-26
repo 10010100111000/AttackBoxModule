@@ -2,9 +2,15 @@
   "version": "1.0.0",
   "format": "TTP{16-lowercase-alphanumeric}",
   "flags": {
-    "catalog_review": "TTP{r5q2m8k4v7n3p6xa}"
+    "catalog_review": "TTP{r5q2m8k4v7n3p6xa}",
+    "document_archive": "TTP{d8m3q5v2k7p4n6ra}",
+    "supplier_import": "TTP{x7v2p5m9n3q6k4ra}",
+    "email_preview": "TTP{t9k4m2v7q5p8n3ra}"
   },
   "storage": {
-    "catalog_review": "northstar.catalog_review_notes.note_text (id=1)"
+    "catalog_review": "northstar.catalog_review_notes.note_text (id=1)",
+    "document_archive": "/var/lib/web-injection-lab/audit/archive-review.txt",
+    "supplier_import": "/var/lib/web-injection-lab/audit/receiving-review.txt",
+    "email_preview": "LabOrderPreview internalNote in authenticated email preview"
   }
 }
