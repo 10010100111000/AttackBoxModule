@@ -19,6 +19,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Verify versioned checkpoint and challenge contracts
+        run: python3 labs/web-injection-teaching-lab/tests/contract-check.py
+
       - name: Build the single-container PHP 7.4 lab
         run: docker build --pull --tag web-injection-teaching-lab:ci labs/web-injection-teaching-lab
 
@@ -77,6 +80,12 @@ jobs:
           HANDLER_IMAGE: /tmp/lab-handler.gif
           CONTAINER_NAME: web-injection-teaching-lab-ci
         run: sh labs/web-injection-teaching-lab/tests/smoke.sh
+
+      # Execute only when a reviewer has explicitly passed G3.5 and dispatched this workflow.
+      - name: Verify player-facing business checkpoints
+        env:
+          BASE_URL: http://127.0.0.1:18080
+        run: sh labs/web-injection-teaching-lab/tests/business-checkpoints-player.sh
 
       - name: Verify the constrained Apache rewrite configuration
         env:
