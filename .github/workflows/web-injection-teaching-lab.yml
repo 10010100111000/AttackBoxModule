@@ -1,11 +1,8 @@
 name: Web Injection Teaching Lab
 
+# The workflow includes offensive-path checks and is manually gated by G3.5.
+# Do not trigger full acceptance on each implementation commit.
 on:
-  push:
-    branches: [feat/web-injection-teaching-lab]
-    paths:
-      - "labs/web-injection-teaching-lab/**"
-      - ".github/workflows/web-injection-teaching-lab.yml"
   workflow_dispatch:
 
 permissions:
