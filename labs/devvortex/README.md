@@ -31,13 +31,13 @@ docker build --pull -t devvortex-lab .
 docker run --rm -d --name devvortex-lab -p 127.0.0.1:8080:80 devvortex-lab
 ```
 
-For local browser access, add this line to the host's hosts file:
+The public Nginx default site is accessible at `http://127.0.0.1:8080/` without a hosts mapping. Once the separate Joomla VHost has been discovered by HTTP Host enumeration, map only its name to use the browser:
 
 ```text
-127.0.0.1 devvortex.ttp dev.devvortex.ttp
+127.0.0.1 dev.devvortex.ttp
 ```
 
-Then browse to `http://devvortex.ttp:8080/` or `http://dev.devvortex.ttp:8080/administrator/`.
+Then open `http://dev.devvortex.ttp:8080/administrator/`. With curl or ffuf, the target IP and an explicit Host header work without hosts changes.
 
 Do not publish this intentionally vulnerable service to a public interface. Use an isolated machine or private lab network.
 

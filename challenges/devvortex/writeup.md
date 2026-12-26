@@ -29,16 +29,7 @@ $ curl -sS http://<TARGET>/contact.html | grep -Eo '[[:alnum:]._%+-]+@[[:alnum:]
 hello@devvortex.ttp
 ~~~
 
-联系邮箱给出了公司使用的域名。先在攻击沙箱中将公开站点映射到目标 IP，并验证解析结果：
-
-~~~bash
-$ printf '%s %s\n' '<TARGET_IP>' 'devvortex.ttp' | sudo tee -a /etc/hosts
-<TARGET_IP> devvortex.ttp
-$ getent hosts devvortex.ttp
-<TARGET_IP> devvortex.ttp
-~~~
-
-这里的域名来自公开业务页面，而不是题目预先提供的网络配置。它只是侦察线索；仍需通过 HTTP Host 请求确认目标是否承载其他虚拟主机。
+业务邮箱中的 `devvortex.ttp` 是猜测虚拟主机的线索，不是访问公开站点的前置条件：Nginx 默认站点通过靶机 IP 即可访问，无须修改 hosts。发现独立的 Joomla VHost 之后，才在浏览器中映射它。
 
 这里需要区分 DNS 解析与 HTTP 虚拟主机选择：
 
@@ -48,10 +39,10 @@ $ getent hosts devvortex.ttp
 
 因此，虚拟主机枚举并不等同于 DNS 子域名枚举。这里测试的是同一个目标 IP 对不同 HTTP Host 值的响应。
 
-使用公开网站作为固定请求入口，枚举可能的虚拟主机名称：
+以靶机 IP 为固定请求入口，枚举可能的虚拟主机名称：
 
 ~~~bash
-$ ffuf -ac -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt -u http://devvortex.ttp/ -H 'Host: fuzz.devvortex.ttp'
+$ ffuf -ac -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt -u http://<TARGET>/ -H 'Host: FUZZ.devvortex.ttp'
 ~~~
 
 `-u` 指定固定的目标 URL，`-H` 让 ffuf 在每次请求中替换 Host 请求头里的 `FUZZ`。当某个值匹配到另一个虚拟主机时，页面内容、响应长度或状态通常会与默认站点不同；`-ac` 可以帮助过滤统一的默认响应。

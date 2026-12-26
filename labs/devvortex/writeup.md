@@ -18,19 +18,12 @@ $ curl -sS http://<TARGET>/contact.html | grep -Eo '[[:alnum:]._%+-]+@[[:alnum:]
 hello@devvortex.ttp
 ```
 
-联系邮箱给出了公司使用的基础域名。先在攻击沙箱中将公开站点映射到目标 IP，并验证解析结果：
-
-~~~bash
-$ printf '%s %s\n' '<TARGET_IP>' 'devvortex.ttp' | sudo tee -a /etc/hosts
-<TARGET_IP> devvortex.ttp
-$ getent hosts devvortex.ttp
-<TARGET_IP> devvortex.ttp
-~~~
+联系邮箱提供了猜测虚拟主机的基础域名，但公开网站是 Nginx 默认站点，通过靶机 IP 即可访问，**无需为公开站点配置 hosts 映射**。发现其他 VHost 后，只有使用浏览器访问该隐藏主机名时才需映射。
 
 hosts 文件只负责名称解析。Nginx 可以让多个站点共用同一个 IP 和 TCP 端口，再根据 HTTP 请求中的 `Host` 请求头选择对应的虚拟主机。因此，发现隐藏站点时不需要预先把它写入 hosts 文件；枚举器只需对同一个目标发送不同的 Host 值。
 
 ```bash
-$ ffuf -ac -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt -u http://devvortex.ttp/ -H 'Host: fuzz.devvortex.ttp'
+$ ffuf -ac -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt -u http://<TARGET>/ -H 'Host: FUZZ.devvortex.ttp'
 ```
 
 发现不同响应后，使用目标 IP 和 Host 头确认：
