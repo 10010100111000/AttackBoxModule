@@ -2094,10 +2094,10 @@
       "path": "labs/stocker",
       "dockerfile": "labs/stocker/Dockerfile",
       "status": "versioned",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:stocker-v1.0.1",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:stocker-sha-03321fdd8d71",
-      "published_image_digest": "sha256:1899a4037be8e14b4ebca11716ae6954ea21977d5ab7746bf04ba91ea6beedc4",
-      "published_image_version": "1.0.1",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:stocker-v1.0.2",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:stocker-sha-57b0f3684ca0",
+      "published_image_digest": "sha256:f5d4aa7a73b895530dc2396715dad8fdc33de2374c63cccf87d7d97ab7384ccb",
+      "published_image_version": "1.0.2",
       "published_image_history": [
         {
           "image": "ghcr.io/10010100111000/attackbox-labs:stocker-v1.0.0",
@@ -2106,6 +2106,14 @@
           "digest": "sha256:cc6bb5022c4a3286db7e9893aaac096c67ac6465d1fc0f9405fc097a57a43ec9",
           "version": "1.0.0",
           "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51056686091"
+        },
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:stocker-v1.0.1",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:stocker-sha-03321fdd8d71",
+          "commit": "03321fdd8d71005fd98fefd011f44ae56e6d704d",
+          "digest": "sha256:1899a4037be8e14b4ebca11716ae6954ea21977d5ab7746bf04ba91ea6beedc4",
+          "version": "1.0.1",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51978405274"
         }
       ],
       "image_migration_status": "pending",
@@ -2113,8 +2121,8 @@
       "release_gate_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51055655194",
       "release_gate_commit": "611af13237039fa67c962c69bb63f1b64c5ea439",
       "note": "PR #383 merged into main as 3ef40f08e3e9ffb194e23df6419d27bdc690a0b9. Final PR-head external player-path E2E, Docker build/startup/Healthcheck, curriculum validation and Challenge content contract passed. GHCR v1.0.0 published successfully; immutable tag stocker-sha-3ef40f08e3e9; digest sha256:cc6bb5022c4a3286db7e9893aaac096c67ac6465d1fc0f9405fc097a57a43ec9. Worker deployment remains separate.",
-      "published_commit": "03321fdd8d71005fd98fefd011f44ae56e6d704d",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51978405274"
+      "published_commit": "57b0f3684ca03dcd3023bc10bc9ec60c44a76faf",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51978488373"
     },
     {
       "slug": "strutted",
