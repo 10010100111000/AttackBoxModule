@@ -1576,14 +1576,22 @@
           "digest": "sha256:cae0d35eb4ff2dd51891db51e9349d9b6973c2e64d72f5d7bdc2c332949a028e",
           "version": "1.0.0",
           "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51470227896"
+        },
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:pilgrimage-v1.0.1",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:pilgrimage-sha-a67823f7d5c7",
+          "commit": "a67823f7d5c79438fa7658f64ac246899cd40041",
+          "digest": "sha256:d4627abbc137e0c62644a1f6be1e055a0a5aa0e94c4d72ae0f03014d43f28cee",
+          "version": "1.0.1",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51470992350"
         }
       ],
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:pilgrimage-v1.0.1",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:pilgrimage-sha-a67823f7d5c7",
-      "published_commit": "a67823f7d5c79438fa7658f64ac246899cd40041",
-      "published_image_digest": "sha256:d4627abbc137e0c62644a1f6be1e055a0a5aa0e94c4d72ae0f03014d43f28cee",
-      "published_image_version": "1.0.1",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51470992350",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:pilgrimage-v1.0.2",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:pilgrimage-sha-38d41912bb7b",
+      "published_commit": "38d41912bb7bbef30b9145a29dd68f183d435a7b",
+      "published_image_digest": "sha256:694f2eaa242770681d8de73c9e12ea1d8aa96167626944ec40813411dd2090ec",
+      "published_image_version": "1.0.2",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51935427432",
       "e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/51469818945",
       "e2e_verified_commit": "9098c2360c5494b3057206f10cf5c179cf642e03",
       "release_gate": "merged_main_ghcr_published",
