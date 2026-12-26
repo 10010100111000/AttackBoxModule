@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     env:
-      GUARDIAN_DOMAIN: trytopwn.test
+      GUARDIAN_DOMAIN: ttp
     steps:
       - uses: actions/checkout@v4
 

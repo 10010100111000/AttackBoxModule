@@ -252,7 +252,7 @@ jobs:
           for tag in ("IDOR", "XSS", "CSRF", "LFI", "Password Cracking", "SSH", "Sudo"):
               assert "  - " + tag in frontmatter
           assert "http://" not in challenge and ":80/" not in challenge
-          assert "guardian.trytopwn.test" not in challenge
+          assert "guardian.ttp" not in challenge
           blocks = [item.split(chr(10) + "~~~", 1)[0] for item in challenge.split("~~~quiz" + chr(10))[1:]]
           answers = []
           for block in blocks:
