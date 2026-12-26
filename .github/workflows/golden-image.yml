@@ -161,8 +161,8 @@ jobs:
       - name: Upload draft release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: golden-v${{ inputs.version }}
-          name: "Golden ${{ inputs.version }}"
+          tag_name: golden-v${{ env.VERSION }}
+          name: "Golden ${{ env.VERSION }}"
           target_commitish: ${{ github.sha }}
           draft: true
           make_latest: false
