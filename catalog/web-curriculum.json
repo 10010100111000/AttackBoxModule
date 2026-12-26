@@ -4570,6 +4570,44 @@
       }
     },
     {
+      "id": "web-injection-teaching-lab",
+      "path": "labs/web-injection-teaching-lab",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "sqli",
+      "secondary_categories": [
+        "xxe",
+        "file_read",
+        "deserialization",
+        "ssti",
+        "command_injection",
+        "file_upload"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "sqli.union"
+      ],
+      "lab_ci_status": "unverified",
+      "evidence": "",
+      "note": "Self-authored Northstar storefront training scenario (not a reconstruction of a named upstream machine). First independent public catalog SQL injection checkpoint is seeded in the real MariaDB catalog_review_notes table; manifest and player quiz agree. Additional source-level injection exercises exist but are not yet promoted to validated skills. G3.5 and external non-privileged player E2E are pending; no passing CI or release is claimed.",
+      "variant_profile": {
+        "technology": "PHP 7.4, Apache 2.4.54 Bullseye package, MariaDB 10.11.18",
+        "initial_discovery": "Public product listing and normal category/search controls",
+        "key_constraint_or_mechanism": "SQL expression concatenation in public catalog query, with legacy scoped catalog account retaining SELECT on an internal catalog review note",
+        "attack_path": "Public storefront category query -> SQL UNION -> internal catalog review record",
+        "incremental_learning_value": "Investigating a normal product catalog query and retrieving an otherwise unpublished business review record via genuine database query behavior",
+        "confidence": "source_integrated_not_runtime_verified"
+      },
+      "skill_mapping_stage": "initial_flag_seed_and_quiz_source_integrated_g3_5_pending",
+      "e2e_ci_status": "pending",
+      "e2e_ci_workflow": ".github/workflows/web-injection-teaching-lab.yml",
+      "e2e_ci_evidence": "",
+      "e2e_ci_commit": "",
+      "challenge_slugs": [
+        "northstar-catalog-review"
+      ]
+    },
+    {
       "id": "wondercms-xss",
       "path": "labs/wondercms-xss",
       "track": "web",
