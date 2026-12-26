@@ -1,4 +1,4 @@
-myhostname = cat.trytopwn.test
+myhostname = cat.ttp
 myorigin = $myhostname
 mydestination = $myhostname, localhost.$mydomain, localhost
 inet_interfaces = loopback-only

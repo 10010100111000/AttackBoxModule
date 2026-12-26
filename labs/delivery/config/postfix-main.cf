@@ -1,6 +1,6 @@
 compatibility_level = 2
-myhostname = delivery.trytopwn.test
-mydomain = trytopwn.test
+myhostname = delivery.ttp
+mydomain = ttp
 myorigin = $mydomain
 inet_interfaces = loopback-only
 inet_protocols = ipv4
