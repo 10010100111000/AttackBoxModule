@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # The distribution wrapper discards arguments; invoke the installed launcher.
+# Current Parrot Burp may prompt for EULA acceptance even after a seeded launch.
+# This lab image's owner has explicitly authorized acceptance during provisioning.
 export INSTALL4J_ADD_VM_PARAMS="${INSTALL4J_ADD_VM_PARAMS:-} -Duser.home=${HOME} -Djava.util.prefs.userRoot=${HOME}"
 cd /usr/share/burpsuite
 if [[ -x ./BurpSuite ]]; then
-  exec ./BurpSuite --disable-auto-update --user-config-file=/usr/share/attackbox/burp-user-config.json "$@"
+  exec ./BurpSuite --disable-auto-update --user-config-file=/usr/share/attackbox/burp-user-config.json "$@" < <(printf "y\n")
 fi
-exec ./BurpSuiteCommunity --disable-auto-update --user-config-file=/usr/share/attackbox/burp-user-config.json "$@"
+exec ./BurpSuiteCommunity --disable-auto-update --user-config-file=/usr/share/attackbox/burp-user-config.json "$@" < <(printf "y\n")
