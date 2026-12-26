@@ -1,0 +1,54 @@
+name: Guardian dependency base image
+
+# Publishes labs/guardian/Dockerfile.base to GHCR so the lab Dockerfile can
+# build on a frozen dependency layer by digest instead of reinstalling apt
+# packages from upstream on every rebuild. Rebuilds only when dependency
+# inputs change; application code changes do not trigger this workflow.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "labs/guardian/Dockerfile.base"
+      - "labs/guardian/app/portal/composer.json"
+      - "labs/guardian/app/portal/composer.lock"
+      - "labs/guardian/scripts/safeapache2ctl.c"
+      - ".github/workflows/guardian-base.yml"
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: guardian-base-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push dependency base image
+        uses: docker/build-push-action@v6
+        with:
+          context: labs/guardian
+          file: labs/guardian/Dockerfile.base
+          target: base
+          push: true
+          tags: |
+            ghcr.io/10010100111000/guardian-base:latest
+            ghcr.io/10010100111000/guardian-base:${{ github.sha }}
+
+      - name: Report published digest
+        run: |
+          docker buildx imagetools inspect ghcr.io/10010100111000/guardian-base:${{ github.sha }}
