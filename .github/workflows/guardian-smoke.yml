@@ -73,10 +73,10 @@ jobs:
         run: docker build --pull --progress=plain --target runtime -f labs/guardian/Dockerfile -t ttp-guardian:ci labs/guardian
 
       - name: Verify vulnerable PhpSpreadsheet behavior
-        run: docker build --pull --progress=plain --target php-vulnerable-control -f labs/guardian/Dockerfile -t ttp-guardian-php-vulnerable-control:ci labs/guardian
+        run: docker build --pull --progress=plain --target php-vulnerable-control -f labs/guardian/Dockerfile.base -t ttp-guardian-php-vulnerable-control:ci labs/guardian
 
       - name: Verify patched PhpSpreadsheet control
-        run: docker build --pull --progress=plain --target php-patched-control -f labs/guardian/Dockerfile -t ttp-guardian-php-control:ci labs/guardian
+        run: docker build --pull --progress=plain --target php-patched-control -f labs/guardian/Dockerfile.base -t ttp-guardian-php-control:ci labs/guardian
 
       - name: Build independent smoke client
         run: docker build --pull -f labs/guardian/tests/Dockerfile.attacker -t ttp-guardian-attacker:ci labs/guardian
