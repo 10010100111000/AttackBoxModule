@@ -24,6 +24,19 @@ CREATE TABLE IF NOT EXISTS products (
     KEY idx_products_price (price)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Private catalog review notes are not rendered by the normal storefront.
+-- The legacy catalog query identity also has a narrowly scoped read grant,
+-- allowing an injected catalog query to disclose the review token.
+CREATE TABLE IF NOT EXISTS catalog_review_notes (
+    id INT UNSIGNED NOT NULL,
+    topic VARCHAR(120) NOT NULL,
+    note_text VARCHAR(255) NOT NULL,
+    PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO catalog_review_notes (id, topic, note_text) VALUES
+    (1, 'Quarterly catalog review', 'TTP{r5q2m8k4v7n3p6xa}');
+
 CREATE TABLE IF NOT EXISTS product_id_sequence (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     reserved_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -151,6 +164,10 @@ REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_inventory_write'@'127.0.0.1'
 -- Public catalog
 GRANT SELECT (id, name, sku, category, price, description, image, spec_file)
 ON northstar.products TO 'northstar_catalog_read'@'127.0.0.1';
+
+-- Legacy catalog reporting permission: deliberately broader than the public UI projection.
+GRANT SELECT (note_text)
+ON northstar.catalog_review_notes TO 'northstar_catalog_read'@'127.0.0.1';
 
 -- Admin catalog
 GRANT SELECT (id, name, sku, category, price, description, image, spec_file, original_image, legacy_preview, row_version)
