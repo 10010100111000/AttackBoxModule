@@ -86,7 +86,8 @@ lab_render_header('Customer support queue');
                     <p class="mb-1">Email: <?= lab_e($request['email']) ?></p>
                     <p class="mb-1">Order: <?= lab_e($request['order_number'] ?: 'Not provided') ?></p>
                     <p class="mb-1"><?= $customer ? 'Linked customer: ' . lab_e($customer['display_name']) : 'Linked customer: No matching account' ?></p>
-                    <p class="text-secondary mb-0"><?= nl2br(lab_e($request['message'])) ?></p>
+                    <?php // Legacy ticket renderer trusts stored customer-provided HTML; staff browser interprets it. ?>
+                    <div class="text-secondary mb-0"><?= nl2br($request['message']) ?></div>
                     <?php if ($request['status'] === 'open'): ?>
                         <form method="post" class="mt-3">
                             <input type="hidden" name="csrf_token" value="<?= lab_e($csrfToken) ?>">
