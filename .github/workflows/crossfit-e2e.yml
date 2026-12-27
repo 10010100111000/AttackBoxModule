@@ -46,7 +46,7 @@ jobs:
           set -euo pipefail
           cleanup() {
             docker logs crossfit-target 2>/dev/null || true
-            docker exec crossfit-target sh -c 'echo "=== dbmsg ==="; cat /var/log/crossfit/dbmsg.log; echo "=== authorized_keys ==="; stat -c "%U:%G %a %s" /root/.ssh/authorized_keys 2>/dev/null || true; ssh-keygen -lf /root/.ssh/authorized_keys 2>/dev/null || true; echo "=== apache error log ==="; tail -n 100 /var/log/apache2/error.log 2>/dev/null || true; echo "=== php errors ==="; tail -n 50 /var/log/apache2/*error* 2>/dev/null || true' 2>/dev/null || true
+            docker exec crossfit-target sh -c 'echo "=== dbmsg ==="; cat /var/log/crossfit/dbmsg.log; echo "=== authorized_keys ==="; stat -c "%U:%G %a %s" /root/.ssh/authorized_keys 2>/dev/null || true; ssh-keygen -lf /root/.ssh/authorized_keys 2>/dev/null || true; echo "=== apache error log ==="; tail -n 100 /var/log/apache2/error.log 2>/dev/null || true; echo "=== php errors ==="; tail -n 50 /var/log/apache2/*error* 2>/dev/null || true; echo "=== apache access logs ==="; tail -n 50 /var/log/apache2/*access* 2>/dev/null || true; echo "=== mariadb ==="; tail -n 50 /var/log/mysql/* 2>/dev/null || true; ls -la /var/lib/php/sessions 2>/dev/null || true' 2>/dev/null || true
             docker rm -f crossfit-target 2>/dev/null || true
             docker network rm crossfit-e2e 2>/dev/null || true
           }
