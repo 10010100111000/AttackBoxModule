@@ -4584,8 +4584,7 @@
         "file_upload",
         "auth_session",
         "xss",
-        "idor",
-        "open_redirect"
+        "idor"
       ],
       "validated_skills": [],
       "implemented_skills": [
