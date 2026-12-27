@@ -38,6 +38,18 @@ injected_card="$(printf '%s' "$support_html" | sed -n '/Stored email association
 printf '%s' "$normal_card" | grep -Fq 'Linked customer: No matching account'
 printf '%s' "$injected_card" | grep -Fq 'Linked customer: Taylor Reed'
 
+echo 'Verify normal and injected staff-directory XPath query results'
+normal_staff="$(curl --fail --silent --show-error --get --cookie "$ADMIN_COOKIES" \
+  --data-urlencode 'q=Avery Chen' "$BASE_URL/admin/staff-directory.php")"
+printf '%s' "$normal_staff" | grep -Fq '1 contacts'
+printf '%s' "$normal_staff" | grep -Fq 'Avery Chen'
+xpath_staff="$(curl --fail --silent --show-error --get --cookie "$ADMIN_COOKIES" \
+  --data-urlencode "q=' or '1'='1" "$BASE_URL/admin/staff-directory.php")"
+printf '%s' "$xpath_staff" | grep -Fq '3 contacts'
+for person in 'Avery Chen' 'Morgan Lee' 'Riley Park'; do
+    printf '%s' "$xpath_staff" | grep -Fq "$person"
+done
+
 echo 'Verify unserialize alters dashboard state through the real restore form'
 php -r 'class DashboardPreferences {public $theme; public $widgets;} $p = new DashboardPreferences; $p->theme = "contrast"; $p->widgets = ["orders", "internal-audit"]; echo serialize($p);' > "$BACKUP"
 restore_html="$(curl --fail --silent --show-error \
@@ -54,4 +66,4 @@ printf '%s\n' '{"theme":"contrast","widgets":["orders","internal-audit"]}' > "$j
 json_status="$(curl -sS -o /dev/null -w '%{http_code}' --cookie "$CUSTOMER_COOKIES" \
   --form "backup_file=@$json_file;filename=preferences.json" "$BASE_URL/account/preferences.php")"
 test "$json_status" = 400
-echo 'Second-order SQL query and unsafe preference restore are externally observable.'
+echo 'Second-order SQL, XPath and unsafe preference restore are externally observable.'
