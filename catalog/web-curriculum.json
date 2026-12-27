@@ -4606,7 +4606,7 @@
       ],
       "lab_ci_status": "unverified",
       "evidence": "",
-      "note": "Northstar is a self-authored PHP/MariaDB/Apache teaching application, not a named upstream machine. Four seeded versioned Flag targets cover public catalog SQLi, document traversal, XXE and Twig object access; three additional player-visible question targets cover stored SQLi in support account linking, unsafe serialized preference state restoration and thumbnail filename command substitution. Independent HTTP scripts are committed but have not been executed; all validated_skills remain empty pending G3.5 and fresh-image player E2E. Other source-level mechanisms (Apache rewrite/CGI, upload parser confusion, XPath and formula evaluation) are not yet promoted to independent Challenge evidence.",
+      "note": "Northstar is a self-authored PHP/MariaDB/Apache teaching application, not a named upstream machine. Four seeded versioned Flag targets cover public catalog SQLi, document traversal, XXE and Twig object access; four additional player-visible question targets cover stored SQLi in support account linking, unsafe serialized preference state restoration, thumbnail filename command substitution and employee directory XPath query bypass. Independent HTTP scripts are committed but have not been executed; all validated_skills remain empty pending G3.5 and fresh-image player E2E. Other source-level mechanisms (Apache rewrite/CGI, upload parser confusion and formula evaluation) are not yet promoted to independent Challenge evidence.",
       "variant_profile": {
         "technology": "PHP 7.4, Apache 2.4.54 Bullseye package, MariaDB 10.11.18",
         "initial_discovery": "Public product listing and normal category/search controls",
@@ -4615,7 +4615,7 @@
         "incremental_learning_value": "Investigating a normal product catalog query and retrieving an otherwise unpublished business review record via genuine database query behavior",
         "confidence": "source_integrated_not_runtime_verified"
       },
-      "skill_mapping_stage": "seven_source_integrated_player_objectives_g3_5_and_e2e_pending",
+      "skill_mapping_stage": "eight_source_integrated_player_objectives_g3_5_and_e2e_pending",
       "e2e_ci_status": "pending",
       "e2e_ci_workflow": ".github/workflows/web-injection-teaching-lab.yml",
       "e2e_ci_evidence": "",
@@ -4627,7 +4627,8 @@
         "northstar-email-template",
         "northstar-support-lookup",
         "northstar-preferences-restore",
-        "northstar-image-processing"
+        "northstar-image-processing",
+        "northstar-staff-search"
       ]
     },
     {
