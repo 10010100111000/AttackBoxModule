@@ -22,6 +22,14 @@ staff_login="$(curl --silent --show-error -o /dev/null -w '%{http_code}' \
 test "$staff_login" = 302
 queue="$(curl --fail --silent --show-error --cookie "$STAFF" "$BASE_URL/admin/support-queue.php")"
 printf '%s' "$queue" | grep -Fq "$html"
+# An ordinary formatting element exercises the same raw-HTML boundary.
+formatted="$(curl --silent --show-error -o /dev/null -w '%{http_code}' \
+  --data-urlencode 'email=reader@example.test' \
+  --data-urlencode 'subject=Formatted support note' \
+  --data-urlencode 'message=<strong>review-marker</strong>' "$BASE_URL/support.php")"
+test "$formatted" = 302
+formatted_queue="$(curl --fail --silent --show-error --cookie "$STAFF" "$BASE_URL/admin/support-queue.php")"
+printf '%s' "$formatted_queue" | grep -Fq '<strong>review-marker</strong>'
 # This establishes unescaped markup in the response, NOT browser JavaScript execution.
 
 echo 'Compare order detail results across two authenticated customer sessions'
