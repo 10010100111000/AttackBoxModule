@@ -97,6 +97,643 @@ body {
     color: #344054;
     font-size: .875rem;
 }
+.sql-lab {
+    max-width: 1160px;
+    padding-top: .5rem;
+}
+.sql-lab-heading {
+    margin: .25rem 0 1.35rem;
+}
+.sql-lab-heading-meta,
+.sql-lab-mission-label {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    color: #526173;
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .075em;
+}
+.sql-lab-heading-meta > span + span::before {
+    content: "";
+    display: inline-block;
+    width: 3px;
+    height: 3px;
+    margin: 0 .7rem .18rem 0;
+    background: #9aa6b2;
+    border-radius: 50%;
+}
+.sql-lab-difficulty {
+    color: #3f6b55;
+}
+.sql-lab-heading h1 {
+    margin: .45rem 0 .3rem;
+    font-size: 1.8rem;
+    font-weight: 650;
+    letter-spacing: -.035em;
+}
+.sql-lab-heading p {
+    max-width: 730px;
+    margin: 0;
+    color: var(--ns-muted);
+}
+.sql-lab-browser {
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #cfd7e0;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(16, 24, 40, .04);
+}
+.sql-lab-browser-bar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 52px;
+    padding: .55rem .8rem;
+    background: #e9edf1;
+    border-bottom: 1px solid #d8dfe6;
+}
+.sql-lab-browser-dots {
+    display: flex;
+    gap: .35rem;
+    flex: 0 0 auto;
+}
+.sql-lab-browser-dots i {
+    width: 9px;
+    height: 9px;
+    background: #b3bec9;
+    border-radius: 50%;
+}
+.sql-lab-browser-dots i:first-child {
+    background: #c66b62;
+}
+.sql-lab-browser-dots i:nth-child(2) {
+    background: #c3a452;
+}
+.sql-lab-address-form {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: .65rem;
+    min-width: 0;
+}
+.sql-lab-address-form > label {
+    flex: 0 0 auto;
+    color: #667085;
+    font-size: .73rem;
+}
+.sql-lab-address {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 0;
+    padding-left: .65rem;
+    background: #fff;
+    border: 1px solid #d4dbe3;
+    border-radius: 4px;
+}
+.sql-lab-address > span {
+    overflow: hidden;
+    color: #5a6d80;
+    font-family: var(--tblr-font-sans-serif, sans-serif);
+    font-size: .79rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.sql-lab-address input {
+    width: min(100%, 360px);
+    min-width: 70px;
+    padding: .32rem .1rem;
+    color: #155ea4;
+    font-family: var(--tblr-font-monospace, monospace);
+    font-size: .79rem;
+    border: 0;
+    outline: 0;
+}
+.sql-lab-address button {
+    align-self: stretch;
+    padding: 0 .8rem;
+    color: #344054;
+    background: #f7f8fa;
+    border: 0;
+    border-left: 1px solid #d4dbe3;
+    font-size: .78rem;
+}
+.sql-lab-address button:hover {
+    background: #edf1f5;
+}
+.sql-lab-storefront {
+    padding: 0 1.25rem 1.4rem;
+}
+.sql-lab-storefront-brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .95rem 0;
+    color: #687586;
+    border-bottom: 1px solid #edf0f3;
+    font-size: .75rem;
+}
+.sql-lab-storefront-brand a {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    color: #27384b;
+    font-size: .76rem;
+    font-weight: 700;
+    letter-spacing: .035em;
+    text-decoration: none;
+}
+.sql-lab-storefront-brand .brand-mark {
+    width: 25px;
+    height: 25px;
+    font-size: .72rem;
+}
+.sql-lab-product-view {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 2rem;
+    min-height: 144px;
+    padding: 1.25rem .15rem .25rem;
+}
+.sql-lab-product-copy {
+    max-width: 760px;
+}
+.sql-lab-product-meta {
+    color: #687586;
+    font-size: .73rem;
+    text-transform: uppercase;
+    letter-spacing: .045em;
+}
+.sql-lab-product-meta span {
+    padding: 0 .25rem;
+    color: #9aa5b1;
+}
+.sql-lab-product-copy h2,
+.sql-lab-product-empty h2 {
+    margin: .35rem 0 .3rem;
+    color: #202c39;
+    font-size: 1.42rem;
+    font-weight: 650;
+    letter-spacing: -.025em;
+}
+.sql-lab-product-copy p,
+.sql-lab-product-empty p {
+    max-width: 700px;
+    margin: 0;
+    color: #566476;
+    font-size: .91rem;
+    line-height: 1.55;
+}
+.sql-lab-product-price {
+    margin-top: .7rem;
+    color: #253b52;
+    font-size: 1.1rem;
+    font-weight: 650;
+}
+.sql-lab-product-id {
+    flex: 0 0 auto;
+    padding: .4rem .55rem;
+    color: #637184;
+    background: #f5f7f9;
+    border: 1px solid #e4e9ee;
+    border-radius: 3px;
+    font-size: .71rem;
+}
+.sql-lab-product-id strong {
+    color: #34445a;
+    font-family: var(--tblr-font-monospace, monospace);
+}
+.sql-lab-product-empty {
+    display: grid;
+    grid-template-columns: 9px 1fr;
+    column-gap: .6rem;
+    align-items: center;
+    max-width: 760px;
+    padding-top: .5rem;
+}
+.sql-lab-product-empty h2,
+.sql-lab-product-empty p {
+    grid-column: 2;
+}
+.sql-lab-product-empty h2 {
+    margin-top: 0;
+    font-size: 1.1rem;
+}
+.sql-lab-status-dot {
+    width: 8px;
+    height: 8px;
+    background: #81909e;
+    border-radius: 50%;
+}
+.sql-lab-status-error {
+    background: #b65d50;
+}
+.sql-lab-workbench {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(285px, .75fr);
+    gap: 1rem;
+    margin-top: 1rem;
+    align-items: start;
+}
+.sql-lab-trace,
+.sql-lab-mission {
+    min-width: 0;
+    background: #fff;
+    border: 1px solid var(--ns-line);
+    border-radius: 5px;
+}
+.sql-lab-trace {
+    padding: 1rem;
+}
+.sql-lab-section-topline {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .8rem;
+    margin-bottom: .85rem;
+}
+.sql-lab-eyebrow,
+.sql-lab-code-label {
+    color: #677689;
+    font-size: .64rem;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+}
+.sql-lab-section-topline h2 {
+    margin: .2rem 0 0;
+    font-size: 1.05rem;
+    font-weight: 650;
+    letter-spacing: -.015em;
+}
+.sql-lab-runtime {
+    flex: 0 0 auto;
+    color: #5b6e83;
+    font-family: var(--tblr-font-monospace, monospace);
+    font-size: .68rem;
+}
+.sql-lab-query {
+    overflow: auto;
+    margin: .35rem 0 .8rem;
+    padding: .75rem .8rem;
+    color: #d9e3ec;
+    background: #202a35;
+    border: 1px solid #17212b;
+    border-radius: 3px;
+    font-size: .75rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.sql-lab-result-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .8rem;
+    margin-bottom: .45rem;
+    color: #435267;
+    font-size: .76rem;
+    font-weight: 650;
+}
+.sql-lab-result-heading > span:last-child {
+    color: #778497;
+    font-size: .69rem;
+    font-weight: 500;
+}
+.sql-lab-result-heading .sql-lab-error-label {
+    color: #a0483e;
+}
+.sql-lab-db-error,
+.sql-lab-no-rows {
+    overflow-wrap: anywhere;
+    padding: .7rem .75rem;
+    color: #783b36;
+    background: #fbf4f2;
+    border: 1px solid #eedbd7;
+    border-radius: 3px;
+    font-size: .73rem;
+    line-height: 1.5;
+}
+.sql-lab-no-rows {
+    color: #667085;
+    background: #f7f8fa;
+    border-color: #e5e9ef;
+}
+.sql-lab-db-error code {
+    color: inherit;
+    white-space: pre-wrap;
+}
+.sql-lab-table-wrap {
+    border: 1px solid #e6ebf0;
+    border-radius: 3px;
+}
+.sql-lab-table {
+    min-width: 650px;
+    margin: 0;
+    font-size: .7rem;
+}
+.sql-lab-table th {
+    color: #667085;
+    background: #f7f8fa;
+    font-family: var(--tblr-font-monospace, monospace);
+    font-size: .66rem;
+    font-weight: 600;
+}
+.sql-lab-table td {
+    max-width: 250px;
+    color: #344054;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+.sql-lab-request {
+    margin-top: .65rem;
+    color: #788597;
+    font-size: .66rem;
+    overflow-wrap: anywhere;
+}
+.sql-lab-request code {
+    color: #516176;
+}
+.sql-lab-mission {
+    padding: 1rem 1rem .9rem;
+}
+.sql-lab-mission-label {
+    justify-content: space-between;
+    color: #3d6590;
+}
+.sql-lab-mission h2 {
+    margin: .55rem 0 .5rem;
+    color: #202c39;
+    font-size: 1.14rem;
+    font-weight: 650;
+    letter-spacing: -.02em;
+}
+.sql-lab-mission > p {
+    margin: 0 0 .7rem;
+    color: #5f6d7d;
+    font-size: .79rem;
+    line-height: 1.55;
+}
+.sql-lab-mission > p.sql-lab-task {
+    margin-top: .75rem;
+    padding-left: .65rem;
+    color: #344054;
+    border-left: 2px solid #7d9dbd;
+    font-weight: 550;
+}
+.sql-lab-answer-form {
+    display: grid;
+    gap: .45rem;
+    margin-top: .75rem;
+}
+.sql-lab-answer-form label {
+    color: #475467;
+    font-size: .72rem;
+    font-weight: 600;
+}
+.sql-lab-answer-form .form-control {
+    min-height: 36px;
+    border-radius: 3px;
+    font-family: var(--tblr-font-monospace, monospace);
+    font-size: .76rem;
+}
+.sql-lab-answer-form .btn {
+    justify-self: start;
+    min-width: 122px;
+    margin-top: .1rem;
+    border-radius: 3px;
+    font-size: .76rem;
+}
+.sql-lab-answer-feedback {
+    margin-top: .75rem;
+    padding: .65rem .7rem;
+    border: 1px solid #ead8d3;
+    border-radius: 3px;
+    color: #8a463b;
+    background: #fbf4f2;
+    font-size: .73rem;
+    line-height: 1.45;
+}
+.sql-lab-answer-feedback.is-correct {
+    color: #335f46;
+    background: #f1f7f3;
+    border-color: #d6e6db;
+}
+.sql-lab-hint {
+    margin-top: .8rem;
+    padding-top: .65rem;
+    border-top: 1px solid #e9edf1;
+    color: #536174;
+    font-size: .73rem;
+}
+.sql-lab-hint summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+.sql-lab-hint p {
+    margin: .5rem 0 0;
+    color: #697789;
+    line-height: 1.5;
+}
+.sql-intro-backdrop {
+    position: fixed;
+    z-index: 1050;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 1.25rem;
+    background: rgba(24, 36, 49, .46);
+}
+.sql-intro-dialog {
+    width: min(100%, 510px);
+    padding: 1.4rem 1.5rem 1.2rem;
+    color: var(--ns-ink);
+    background: #fff;
+    border: 1px solid #d5dce4;
+    border-radius: 6px;
+    box-shadow: 0 12px 36px rgba(16, 24, 40, .2);
+}
+.sql-intro-kicker {
+    margin-bottom: .6rem;
+    color: #4b6b8a;
+    font-size: .65rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+}
+.sql-intro-dialog h2 {
+    max-width: 430px;
+    margin: 0 0 .55rem;
+    font-size: 1.35rem;
+    font-weight: 650;
+    letter-spacing: -.025em;
+}
+.sql-intro-dialog > p {
+    margin: 0;
+    color: #5f6e7f;
+    font-size: .86rem;
+    line-height: 1.55;
+}
+.sql-intro-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .55rem;
+    margin-top: 1.1rem;
+}
+.sql-intro-actions form {
+    margin: 0;
+}
+.sql-intro-actions .btn {
+    min-height: 36px;
+    border-radius: 3px;
+    font-size: .78rem;
+}
+.sql-intro-footnote {
+    margin-top: .85rem;
+    padding-top: .7rem;
+    color: #768394;
+    border-top: 1px solid #e8ecf0;
+    font-size: .69rem;
+}
+.sql-lab-static-address {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: .35rem .65rem;
+    color: #5a6d80;
+    background: #fff;
+    border: 1px solid #d4dbe3;
+    border-radius: 4px;
+    font-size: .76rem;
+}
+.sql-lab-lock {
+    color: #578264;
+    font-size: .5rem;
+}
+.sql-login-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 330px);
+    align-items: center;
+    gap: 2rem;
+    max-width: 900px;
+    min-height: 275px;
+    margin: 0 auto;
+    padding: 1.6rem 0 .4rem;
+}
+.sql-login-story {
+    max-width: 500px;
+}
+.sql-login-kicker {
+    color: #54728f;
+    font-size: .65rem;
+    font-weight: 700;
+    letter-spacing: .075em;
+}
+.sql-login-story > h2 {
+    max-width: 440px;
+    margin: .45rem 0 .5rem;
+    color: #263748;
+    font-size: 1.55rem;
+    font-weight: 650;
+    letter-spacing: -.035em;
+    line-height: 1.2;
+}
+.sql-login-story > p {
+    max-width: 440px;
+    margin: 0;
+    color: #657386;
+    font-size: .83rem;
+    line-height: 1.55;
+}
+.sql-login-card {
+    padding: 1.05rem;
+    background: #fbfcfd;
+    border: 1px solid #dfe5eb;
+    border-radius: 4px;
+}
+.sql-login-card-heading h3 {
+    margin: 0;
+    color: #263748;
+    font-size: 1rem;
+    font-weight: 650;
+}
+.sql-login-card-heading p {
+    margin: .25rem 0 .8rem;
+    color: #738093;
+    font-size: .72rem;
+}
+.sql-login-form {
+    display: grid;
+    gap: .4rem;
+}
+.sql-login-form label {
+    margin-top: .15rem;
+    color: #45556a;
+    font-size: .71rem;
+    font-weight: 600;
+}
+.sql-login-form .form-control {
+    min-height: 36px;
+    border-radius: 3px;
+    font-size: .78rem;
+}
+.sql-login-form .btn {
+    justify-self: stretch;
+    min-height: 36px;
+    margin-top: .45rem;
+    border-radius: 3px;
+    font-size: .78rem;
+}
+.sql-login-smallprint {
+    margin-top: .75rem;
+    padding-top: .65rem;
+    color: #778496;
+    border-top: 1px solid #e7ebef;
+    font-size: .65rem;
+    line-height: 1.4;
+}
+.sql-login-denied {
+    margin-top: .8rem;
+    padding: .55rem .6rem;
+    color: #8a463b;
+    background: #fbf4f2;
+    border: 1px solid #ead8d3;
+    border-radius: 3px;
+    font-size: .71rem;
+    line-height: 1.4;
+}
+.sql-login-welcome {
+    margin-top: .85rem;
+    padding: .75rem .8rem;
+    background: #f6f8fa;
+    border-left: 2px solid #7897b3;
+}
+.sql-login-success-label {
+    color: #426c55;
+    font-size: .62rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+}
+.sql-login-welcome h3 {
+    margin: .28rem 0 .55rem;
+    color: #263748;
+    font-size: .95rem;
+    font-weight: 650;
+}
+.sql-login-welcome .sql-login-note-label {
+    margin: 0 0 .15rem;
+    color: #657386;
+    font-size: .65rem;
+    font-weight: 650;
+}
+.sql-login-welcome .sql-login-note {
+    color: #46576b;
+    font-size: .75rem;
+}
 .footer {
     border-top: 1px solid var(--ns-line);
     margin-top: 2.5rem;
@@ -109,5 +746,69 @@ body {
     }
     .product-detail-title {
         font-size: 1.55rem;
+    }
+    .sql-lab-heading h1 {
+        font-size: 1.5rem;
+    }
+    .sql-lab-browser-bar {
+        align-items: flex-start;
+        gap: .6rem;
+        padding: .6rem;
+    }
+    .sql-lab-browser-dots {
+        padding-top: .55rem;
+    }
+    .sql-lab-address-form {
+        display: block;
+    }
+    .sql-lab-address-form > label {
+        display: block;
+        margin-bottom: .25rem;
+    }
+    .sql-lab-address > span {
+        font-size: .68rem;
+    }
+    .sql-lab-address input {
+        min-width: 48px;
+        font-size: .72rem;
+    }
+    .sql-lab-storefront {
+        padding-right: .85rem;
+        padding-left: .85rem;
+    }
+    .sql-lab-storefront-brand > span {
+        text-align: right;
+    }
+    .sql-lab-product-view {
+        display: block;
+        min-height: 0;
+    }
+    .sql-lab-product-id {
+        display: inline-block;
+        margin-top: .7rem;
+    }
+    .sql-lab-workbench {
+        grid-template-columns: 1fr;
+    }
+    .sql-login-layout {
+        grid-template-columns: 1fr;
+        gap: 1.2rem;
+        padding-top: 1.2rem;
+    }
+    .sql-login-story > h2 {
+        font-size: 1.3rem;
+    }
+    .sql-login-card {
+        max-width: none;
+    }
+    .sql-intro-dialog {
+        padding: 1.2rem 1rem 1rem;
+    }
+    .sql-intro-dialog h2 {
+        font-size: 1.2rem;
+    }
+    .sql-lab-trace,
+    .sql-lab-mission {
+        padding: .85rem;
     }
 }

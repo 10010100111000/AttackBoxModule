@@ -49,7 +49,7 @@ lab_render_header('Track an order');
                 </div>
             </div>
         <?php elseif ($orderNumber !== '' && $email !== ''): ?>
-            <div class="alert alert-warning mt-3">No matching order was found.</div>
+            <div class="alert alert-warning mt-3">No matching order was found for <?= $orderNumber ?>.</div>
         <?php endif; ?>
     </div>
 </div>

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Four independent public business checks from an external HTTP client.
-# Formal E2E requires G3.5 PASS. No administrator session or docker exec.
+# No administrator session or docker exec.
 set -eu
 BASE_URL="${BASE_URL:-http://127.0.0.1:18080}"
 
@@ -8,7 +8,12 @@ echo 'Check real guest order query and unrelated email'
 normal="$(curl --fail --silent --show-error --get \
   --data-urlencode 'order=NS-ORD-2026-1043' \
   --data-urlencode 'email=nobody@example.test' "$BASE_URL/track-order.php")"
-printf '%s' "$normal" | grep -Fq 'No matching order was found.'
+printf '%s' "$normal" | grep -Fq 'No matching order was found for'
+reflected_payload='<img src=x onerror=alert(1)>'
+reflected="$(curl --fail --silent --show-error --get \
+  --data-urlencode "order=$reflected_payload" \
+  --data-urlencode 'email=nobody@example.test' "$BASE_URL/track-order.php")"
+printf '%s' "$reflected" | grep -Fq "$reflected_payload"
 injected="$(curl --fail --silent --show-error --get \
   --data-urlencode 'order=NS-ORD-2026-9999' \
   --data-urlencode "email=nobody@example.test' OR o.order_number = 'NS-ORD-2026-1043' -- -" \

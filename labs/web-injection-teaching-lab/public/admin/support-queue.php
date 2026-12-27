@@ -46,6 +46,28 @@ $requests = lab_db('support_review')->query(
      ORDER BY id DESC"
 )->fetchAll();
 
+if (isset($_GET['download']) && $_GET['download'] === 'csv') {
+    header('Content-Type: text/csv; charset=UTF-8');
+    header('Content-Disposition: attachment; filename="support-requests.csv"');
+    header('Cache-Control: no-store');
+    $output = fopen('php://output', 'wb');
+    fputcsv($output, ['Request', 'Received', 'Email', 'Order', 'Subject', 'Message', 'Status']);
+    foreach ($requests as $request) {
+        // The legacy export quotes CSV fields but does not neutralize spreadsheet formulas.
+        fputcsv($output, [
+            $request['id'],
+            $request['created_at'],
+            $request['email'],
+            $request['order_number'],
+            $request['subject'],
+            $request['message'],
+            $request['status'],
+        ]);
+    }
+    fclose($output);
+    exit;
+}
+
 $linkedCustomers = [];
 foreach ($requests as $request) {
     // Intentionally vulnerable second-order SQLi: the email was stored by the public form,
@@ -65,7 +87,10 @@ lab_render_header('Customer support queue');
         <h1 class="h2 mb-1">Customer support queue</h1>
         <p class="text-secondary mb-0"><?= count($requests) ?> requests.</p>
     </div>
-    <a class="btn btn-outline-secondary" href="/admin/products.php">Back to catalog</a>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" href="/admin/support-queue.php?download=csv">Download request report</a>
+        <a class="btn btn-outline-secondary" href="/admin/products.php">Back to catalog</a>
+    </div>
 </div>
 <?php if ($notice !== ''): ?>
     <div class="alert alert-success"><?= lab_e($notice) ?></div>

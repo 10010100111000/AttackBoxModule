@@ -37,6 +37,21 @@ CREATE TABLE IF NOT EXISTS catalog_review_notes (
 INSERT IGNORE INTO catalog_review_notes (id, topic, note_text) VALUES
     (1, 'Quarterly catalog review', 'TTP{r5q2m8k4v7n3p6xa}');
 
+-- A separate, synthetic account dataset for the standalone SQL injection lesson.
+CREATE TABLE IF NOT EXISTS sql_lesson_accounts (
+    id INT UNSIGNED NOT NULL,
+    username VARCHAR(80) NOT NULL,
+    password_hash CHAR(64) NOT NULL,
+    display_name VARCHAR(120) NOT NULL,
+    access_role VARCHAR(80) NOT NULL,
+    access_note VARCHAR(255) NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_sql_lesson_username (username)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO sql_lesson_accounts (id, username, password_hash, display_name, access_role, access_note) VALUES
+    (1, 'catalog-admin', SHA2('partner-demo-81', 256), 'Riley Morgan', 'catalog administrator', 'Internal: partner launch review is scheduled for Friday at 08:30.');
+
 CREATE TABLE IF NOT EXISTS product_id_sequence (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     reserved_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -140,6 +155,7 @@ DROP USER IF EXISTS 'northstar_app'@'127.0.0.1';
 
 CREATE USER IF NOT EXISTS 'northstar_catalog_read'@'127.0.0.1' IDENTIFIED BY 'northstar-catalog-read-74';
 CREATE USER IF NOT EXISTS 'northstar_catalog_write'@'127.0.0.1' IDENTIFIED BY 'northstar-catalog-write-74';
+CREATE USER IF NOT EXISTS 'northstar_sql_lesson'@'127.0.0.1' IDENTIFIED BY 'northstar-sql-lesson-74';
 CREATE USER IF NOT EXISTS 'northstar_customer_auth'@'127.0.0.1' IDENTIFIED BY 'northstar-customer-auth-74';
 CREATE USER IF NOT EXISTS 'northstar_customer_orders'@'127.0.0.1' IDENTIFIED BY 'northstar-customer-orders-74';
 CREATE USER IF NOT EXISTS 'northstar_order_lookup'@'127.0.0.1' IDENTIFIED BY 'northstar-order-lookup-74';
@@ -151,6 +167,7 @@ CREATE USER IF NOT EXISTS 'northstar_inventory_write'@'127.0.0.1' IDENTIFIED BY 
 
 REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_catalog_read'@'127.0.0.1';
 REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_catalog_write'@'127.0.0.1';
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_sql_lesson'@'127.0.0.1';
 REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_customer_auth'@'127.0.0.1';
 REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_customer_orders'@'127.0.0.1';
 REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'northstar_order_lookup'@'127.0.0.1';
@@ -168,6 +185,10 @@ ON northstar.products TO 'northstar_catalog_read'@'127.0.0.1';
 -- Legacy catalog reporting permission: deliberately broader than the public UI projection.
 GRANT SELECT (note_text)
 ON northstar.catalog_review_notes TO 'northstar_catalog_read'@'127.0.0.1';
+
+-- Isolated login lesson account. It cannot read or modify unrelated application data.
+GRANT SELECT (id, username, password_hash, display_name, access_role, access_note)
+ON northstar.sql_lesson_accounts TO 'northstar_sql_lesson'@'127.0.0.1';
 
 -- Admin catalog
 GRANT SELECT (id, name, sku, category, price, description, image, spec_file, original_image, legacy_preview, row_version)

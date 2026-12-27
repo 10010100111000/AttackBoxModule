@@ -14,6 +14,10 @@ function lab_db(string $profile = 'catalog_read'): PDO
         'LAB_DB_CATALOG_WRITE_USER', 'LAB_DB_CATALOG_WRITE_PASSWORD',
         'northstar_catalog_write', 'northstar-catalog-write-74'
     ],
+    'sql_lesson' => [
+        'LAB_DB_SQL_LESSON_USER', 'LAB_DB_SQL_LESSON_PASSWORD',
+        'northstar_sql_lesson', 'northstar-sql-lesson-74'
+    ],
     'customer_auth' => [
         'LAB_DB_CUSTOMER_AUTH_USER', 'LAB_DB_CUSTOMER_AUTH_PASSWORD',
         'northstar_customer_auth', 'northstar-customer-auth-74'

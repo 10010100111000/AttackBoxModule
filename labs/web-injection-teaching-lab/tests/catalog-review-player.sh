@@ -1,5 +1,5 @@
 #!/bin/sh
-# External, unauthenticated player-path test. Run only after the G3.5 review passes.
+# External, unauthenticated player-path test.
 set -eu
 
 BASE_URL="${BASE_URL:-http://127.0.0.1:18080}"

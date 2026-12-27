@@ -1,6 +1,5 @@
 #!/bin/sh
-# Non-privileged external client checks for two standalone teaching mechanisms.
-# Requires G3.5 PASS before running as part of formal acceptance.
+# Non-privileged external client checks for standalone teaching mechanisms.
 set -eu
 BASE_URL="${BASE_URL:-http://127.0.0.1:18080}"
 ADMIN_COOKIES="$(mktemp)"
@@ -51,7 +50,7 @@ for person in 'Avery Chen' 'Morgan Lee' 'Riley Park'; do
 done
 
 echo 'Verify unserialize alters dashboard state through the real restore form'
-php -r 'class DashboardPreferences {public $theme; public $widgets;} $p = new DashboardPreferences; $p->theme = "contrast"; $p->widgets = ["orders", "internal-audit"]; echo serialize($p);' > "$BACKUP"
+printf '%s' 'O:20:"DashboardPreferences":2:{s:5:"theme";s:8:"contrast";s:7:"widgets";a:2:{i:0;s:6:"orders";i:1;s:14:"internal-audit";}}' > "$BACKUP"
 restore_html="$(curl --fail --silent --show-error \
   --cookie "$CUSTOMER_COOKIES" --cookie-jar "$CUSTOMER_COOKIES" \
   --form "backup_file=@$BACKUP;filename=preferences.prefs" "$BASE_URL/account/preferences.php")"

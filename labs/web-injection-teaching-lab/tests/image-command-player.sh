@@ -1,5 +1,5 @@
 #!/bin/sh
-# G3.5-gated external player proof: shell expansion in a supplier image filename.
+# External player proof: shell expansion in a supplier image filename.
 set -eu
 BASE_URL="${BASE_URL:-http://127.0.0.1:18080}"
 SMOKE_IMAGE="${SMOKE_IMAGE:?A legitimate image fixture is required}"

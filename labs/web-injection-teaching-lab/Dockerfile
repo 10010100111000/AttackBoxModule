@@ -53,7 +53,7 @@ RUN set -eux; \
     rm -f /usr/sbin/policy-rc.d /tmp/mariadb_repo_setup; \
     docker-php-ext-install pdo_mysql; \
     rm -rf /var/lib/apt/lists/*; \
-    a2enmod rewrite headers cgi status proxy proxy_http; \
+    a2enmod rewrite headers cgi status proxy proxy_http autoindex; \
     apache2 -v; \
     dpkg-query -W -f='${binary:Package}=${Version}\n' apache2-bin apache2-data apache2-utils; \
     APACHE_BIN_VERSION="$(dpkg-query -W -f='${Version}' apache2-bin)"; \
@@ -72,9 +72,10 @@ COPY tests/database-privileges.php /opt/web-injection-lab/tests/database-privile
 COPY tests/catalog-transaction.php /opt/web-injection-lab/tests/catalog-transaction.php
 COPY scripts/recover-catalog-files.php /usr/local/bin/web-injection-recover-catalog-files
 COPY composer.json /var/www/html/composer.json
+COPY composer.lock /var/www/html/composer.lock
 RUN set -eux; \
     cd /var/www/html; \
-    COMPOSER_ALLOW_SUPERUSER=1 composer update --no-dev --prefer-dist --no-interaction --no-progress --no-scripts; \
+    COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --prefer-dist --no-interaction --no-progress --no-scripts --optimize-autoloader; \
     rm -f /usr/local/bin/composer; \
     rm -rf /root/.composer/cache
 COPY app/ /var/www/html/app/
@@ -88,6 +89,8 @@ COPY scripts/reset-lab.sh /usr/local/bin/web-injection-reset
 COPY scripts/seed-products.php /usr/local/bin/web-injection-seed-products
 
 RUN set -eux; \
+    find /var/www/html/app /var/www/html/public /var/www/html/internal-backend -type d -exec chmod 0755 {} +; \
+    find /var/www/html/app /var/www/html/public /var/www/html/internal-backend -type f -exec chmod 0644 {} +; \
     a2dissite 000-default; \
     a2ensite web-injection-lab; \
     mkdir -p /var/lib/web-injection-lab/documents \

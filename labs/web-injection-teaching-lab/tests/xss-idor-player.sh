@@ -1,6 +1,6 @@
 #!/bin/sh
 # External HTTP contract for stored staff-side HTML and customer order IDOR.
-# Browser execution of XSS must be separately verified after G3.5 PASS.
+# This HTTP check verifies stored markup; browser execution is a separate check.
 set -eu
 BASE_URL="${BASE_URL:-http://127.0.0.1:18080}"
 STAFF="$(mktemp)"

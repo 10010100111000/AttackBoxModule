@@ -1,5 +1,5 @@
 #!/bin/sh
-# Source-integrated login flow check. Formal player E2E requires G3.5 PASS.
+# Source-integrated login flow check.
 set -eu
 BASE_URL="${BASE_URL:-http://127.0.0.1:18080}"
 COOKIE_JAR="$(mktemp)"
