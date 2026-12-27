@@ -4,6 +4,14 @@ require __DIR__ . '/../../app/bootstrap.php';
 $email = isset($_POST['email']) && is_string($_POST['email']) ? trim($_POST['email']) : '';
 $password = isset($_POST['password']) && is_string($_POST['password']) ? trim($_POST['password']) : '';
 $error = '';
+// Legacy return-to flow: the supplied destination is preserved without
+// checking whether it belongs to the customer portal's own origin.
+$returnTo = isset($_POST['next']) && is_string($_POST['next'])
+    ? trim($_POST['next'])
+    : (isset($_GET['next']) && is_string($_GET['next']) ? trim($_GET['next']) : '');
+if ($returnTo === '') {
+    $returnTo = '/account/index.php';
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Legacy customer portal: credentials are checked inside a concatenated SQL expression.
@@ -20,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         session_regenerate_id(true);
         $_SESSION['customer_id'] = (int) $account['id'];
         $_SESSION['customer_name'] = (string) $account['display_name'];
-        header('Location: /account/index.php', true, 302);
+        header('Location: ' . $returnTo, true, 302);
         exit;
     }
 
@@ -39,6 +47,7 @@ lab_render_header('Customer sign in');
                     <div class="alert alert-warning"><?= lab_e($error) ?></div>
                 <?php endif; ?>
                 <form method="post">
+                        <input type="hidden" name="next" value="<?= lab_e($returnTo) ?>">
                     <div class="mb-3">
                         <label class="form-label" for="email">Email address</label>
                         <input class="form-control" id="email" name="email" type="email" value="<?= lab_e($email) ?>" required>
