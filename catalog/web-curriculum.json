@@ -4606,7 +4606,7 @@
       ],
       "lab_ci_status": "unverified",
       "evidence": "",
-      "note": "Self-authored Northstar teaching application (not a named upstream machine). Eleven independent authored player objectives now include four versioned Flags (catalog SQLi, directory traversal, XXE, Twig template) and seven observable questions (stored SQLi, PHP deserialization, image processing command injection, XPath, Apache authorization, CGI handler confusion, legacy formula parser). Existing business code and external HTTP assertions have been committed, but no fresh-image G3.5 PASS, player E2E or runtime release evidence exists; validated_skills remains empty. Apache proxy request splitting and some upload parser variants remain smoke-only and are not claimed as independently validated.",
+      "note": "Self-authored Northstar teaching application, not a named upstream machine. Fifteen independent authored player objectives: four versioned Flag challenges (catalog SQLi, document traversal, XXE, Twig template) and eleven question challenges (stored support SQLi, PHP serialization, image filename command injection, XPath, Apache authorization, CGI handler confusion, legacy formula, guest order SQLi, PHP 7.4 type juggling, help-center LFI, Boolean SQLi on product detail). Source-integrated, with HTTP test scripts committed but fresh-image player E2E not executed. G3.5 pending; validated_skills intentionally empty. Remaining specialized paths such as proxy request splitting are smoke-only.",
       "variant_profile": {
         "technology": "PHP 7.4, Apache 2.4.54 Bullseye package, MariaDB 10.11.18",
         "initial_discovery": "Public product listing and normal category/search controls",
@@ -4615,7 +4615,7 @@
         "incremental_learning_value": "A self-contained PHP/MariaDB/Apache teaching environment with eleven distinct source-integrated objectives; all pending external E2E and visual/functional acceptance.",
         "confidence": "source_integrated_not_runtime_verified"
       },
-      "skill_mapping_stage": "eleven_source_integrated_player_objectives_g3_5_and_e2e_pending",
+      "skill_mapping_stage": "fifteen_source_integrated_player_objectives_g3_5_and_e2e_pending",
       "e2e_ci_status": "pending",
       "e2e_ci_workflow": ".github/workflows/web-injection-teaching-lab.yml",
       "e2e_ci_evidence": "",
@@ -4631,7 +4631,11 @@
         "northstar-staff-search",
         "northstar-file-access",
         "northstar-cgi-preview",
-        "northstar-commission-formula"
+        "northstar-commission-formula",
+        "northstar-order-lookup",
+        "northstar-coupon-legacy",
+        "northstar-help-include",
+        "northstar-product-blind"
       ]
     },
     {
