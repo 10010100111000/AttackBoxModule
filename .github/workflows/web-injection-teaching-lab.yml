@@ -100,6 +100,11 @@ jobs:
         run: sh labs/web-injection-teaching-lab/tests/smoke.sh
 
       # Execute only when a reviewer has explicitly passed G3.5 and dispatched this workflow.
+      - name: Verify Apache CGI handler and supplier file access over external HTTP
+        env:
+          BASE_URL: http://127.0.0.1:18080
+        run: sh labs/web-injection-teaching-lab/tests/apache-access-player.sh
+
       - name: Verify player-facing business checkpoints
         env:
           BASE_URL: http://127.0.0.1:18080
