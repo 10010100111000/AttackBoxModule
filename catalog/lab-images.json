@@ -458,7 +458,7 @@
       "path": "labs/crossfit",
       "dockerfile": "labs/crossfit/Dockerfile",
       "status": "versioned",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:crossfit-v1.0.1",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:crossfit-v1.0.2",
       "published_image_history": [
         {
           "image": "ghcr.io/10010100111000/attackbox-labs:crossfit-v1.0.0",
@@ -475,15 +475,23 @@
           "digest": "sha256:917bd4cced88ef46172dc778f88d0d36feca465dd598977f542afc2cc6a9683d",
           "version": "legacy-unversioned",
           "evidence": null
+        },
+        {
+          "image": "ghcr.io/10010100111000/attackbox-labs:crossfit-v1.0.1",
+          "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:crossfit-sha-315aa43efdda",
+          "commit": "315aa43efddaf97cc6893bd292d0a93be3f39688",
+          "digest": "sha256:caba0b445bb84cddd9a6ab1d5c2ab76bb5aac625fcc5987c7645200c0d3e5a41",
+          "version": "1.0.1",
+          "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/52068039473"
         }
       ],
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:crossfit-sha-315aa43efdda",
-      "published_image_digest": "sha256:caba0b445bb84cddd9a6ab1d5c2ab76bb5aac625fcc5987c7645200c0d3e5a41",
-      "published_image_version": "1.0.1",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:crossfit-sha-ba7e7ddb6eb2",
+      "published_image_digest": "sha256:0a0c92323119dd676cd8a4b7e10f9d332c0b1c4d79ccdc35cd736fbab64d25c8",
+      "published_image_version": "1.0.2",
       "image_migration_status": "complete",
       "image_migration_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/50457764040",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/52068039473",
-      "published_commit": "315aa43efddaf97cc6893bd292d0a93be3f39688"
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/52072063869",
+      "published_commit": "ba7e7ddb6eb2d24fc68984426c9ad4e6427a09cd"
     },
     {
       "slug": "cursed-stale-policy",
