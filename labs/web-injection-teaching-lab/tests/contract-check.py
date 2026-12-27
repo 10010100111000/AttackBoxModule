@@ -35,6 +35,9 @@ questions = {
     "northstar-preferences-restore/偏好备份中的意外状态.md": "contrast",
     "northstar-image-processing/图片文件名背后的命令.md": "www-data",
     "northstar-staff-search/员工目录的异常匹配.md": "3",
+    "northstar-file-access/仓库价格表为何公开.md": "41.20",
+    "northstar-cgi-preview/标签预览中的处理器切换.md": "APACHE_HANDLER",
+    "northstar-commission-formula/佣金公式的旧规则.md": "100.00",
 }
 for relative_path, answer in questions.items():
     challenge = (repo / "challenges" / relative_path).read_text(encoding="utf-8")
@@ -43,5 +46,5 @@ for relative_path, answer in questions.items():
     assert "kind: question" in challenge, relative_path
     assert challenge.count(f'answer: "{answer}"') == 1, relative_path
     assert challenge.count("~~~quiz") == 2, relative_path
-print("Four Flag / Seed and four Question / Challenge contracts passed.")
+print("Four Flag / Seed and seven Question / Challenge contracts passed.")
 
