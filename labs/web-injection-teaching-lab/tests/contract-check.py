@@ -44,6 +44,7 @@ questions = {
     "northstar-product-blind/商品详情的真假分支.md": "404",
     "northstar-support-xss/一条客服消息如何进入后台浏览器.md": "strong",
     "northstar-order-idor/登录后仍能查看别人的订单.md": "89.00",
+    "northstar-login-redirect/登录成功后的外部跳转.md": "https://training.example/portal-return",
 }
 for relative_path, answer in questions.items():
     challenge = (repo / "challenges" / relative_path).read_text(encoding="utf-8")
@@ -52,7 +53,7 @@ for relative_path, answer in questions.items():
     assert "kind: question" in challenge, relative_path
     assert challenge.count(f'answer: "{answer}"') == 1, relative_path
     assert challenge.count("~~~quiz") == 1 and challenge.count("\n~~~\n") == 1, relative_path
-print("Four Flag / Seed and thirteen Question / Challenge contracts passed.")
+print("Four Flag / Seed and fourteen Question / Challenge contracts passed.")
 # The curriculum is the authoritative inventory: reject orphaned questions,
 # missing challenge files and accidental duplicate challenge identifiers.
 curriculum = json.loads((repo / "catalog/web-curriculum.json").read_text(encoding="utf-8"))
@@ -75,6 +76,6 @@ assert machine["lab_ci_status"] == "unverified", "G3.5/E2E evidence has not been
 for slug in actual_slugs:
     files = list((repo / "challenges" / slug).glob("*.md"))
     assert len(files) == 1, (slug, "Expected exactly one challenge file")
-print("Catalog and all seventeen Challenge file contracts are consistent.")
+print("Catalog and all eighteen Challenge file contracts are consistent.")
 
 
