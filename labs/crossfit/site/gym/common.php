@@ -2,7 +2,7 @@
 require_once __DIR__ . '/db.php';
 
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if ($origin !== '' && preg_match('~^https?://[a-z0-9-]+\.trytopwn\.test$~i', $origin)) {
+if ($origin !== '' && preg_match('~^https?://[a-z0-9-]+(\.[a-z0-9-]+)?\.ttp$~i', $origin)) {
     header('Access-Control-Allow-Origin: ' . $origin);
     header('Access-Control-Allow-Credentials: true');
     header('Vary: Origin');
