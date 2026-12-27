@@ -47,4 +47,28 @@ for relative_path, answer in questions.items():
     assert challenge.count(f'answer: "{answer}"') == 1, relative_path
     assert challenge.count("~~~quiz") == 2, relative_path
 print("Four Flag / Seed and seven Question / Challenge contracts passed.")
+# The curriculum is the authoritative inventory: reject orphaned questions,
+# missing challenge files and accidental duplicate challenge identifiers.
+curriculum = json.loads((repo / "catalog/web-curriculum.json").read_text(encoding="utf-8"))
+entries = [machine for machine in curriculum["machines"] if machine["id"] == "web-injection-teaching-lab"]
+assert len(entries) == 1, "Expected exactly one Northstar curriculum entry"
+machine = entries[0]
+expected_slugs = {
+    path.parent.name for path in challenges.values()
+} | {
+    relative_path.split("/", 1)[0] for relative_path in questions
+}
+actual_slugs = machine["challenge_slugs"]
+assert len(actual_slugs) == len(set(actual_slugs)), "Duplicate challenge slugs"
+assert set(actual_slugs) == expected_slugs, (
+    "Catalog and checked challenge inventory disagree",
+    sorted(set(actual_slugs) ^ expected_slugs),
+)
+assert machine["validated_skills"] == [], "Unverified lab cannot claim validated skills"
+assert machine["lab_ci_status"] == "unverified", "G3.5/E2E evidence has not been approved"
+for slug in actual_slugs:
+    files = list((repo / "challenges" / slug).glob("*.md"))
+    assert len(files) == 1, (slug, "Expected exactly one challenge file")
+print("Catalog and all eleven Challenge file contracts are consistent.")
+
 
