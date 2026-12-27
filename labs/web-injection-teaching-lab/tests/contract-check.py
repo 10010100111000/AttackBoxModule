@@ -29,7 +29,7 @@ for key, flag in flags.items():
     assert challenge.count(f'answer: "{flag}"') == 1, key
     assert "lab: web-injection-teaching-lab" in challenge, key
     assert "kind: flag" in challenge, key
-    assert challenge.count("~~~quiz") == 2, key
+    assert challenge.count("~~~quiz") == 1 and challenge.count("\n~~~\n") == 1, key
 questions = {
     "northstar-support-lookup/客服记录的第二次查询.md": "Taylor Reed",
     "northstar-preferences-restore/偏好备份中的意外状态.md": "contrast",
@@ -45,7 +45,7 @@ for relative_path, answer in questions.items():
     assert "lab: web-injection-teaching-lab" in challenge, relative_path
     assert "kind: question" in challenge, relative_path
     assert challenge.count(f'answer: "{answer}"') == 1, relative_path
-    assert challenge.count("~~~quiz") == 2, relative_path
+    assert challenge.count("~~~quiz") == 1 and challenge.count("\n~~~\n") == 1, relative_path
 print("Four Flag / Seed and seven Question / Challenge contracts passed.")
 # The curriculum is the authoritative inventory: reject orphaned questions,
 # missing challenge files and accidental duplicate challenge identifiers.
