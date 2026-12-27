@@ -91,6 +91,11 @@ jobs:
           SMOKE_IMAGE: /tmp/lab-smoke.png
         run: sh labs/web-injection-teaching-lab/tests/image-command-player.sh
 
+      - name: Verify legacy commission formula and restricted parser
+        env:
+          BASE_URL: http://127.0.0.1:18080
+        run: sh labs/web-injection-teaching-lab/tests/formula-parser-player.sh
+
       - name: Verify normal PHP business paths and image processing
         env:
           BASE_URL: http://127.0.0.1:18080
