@@ -1,0 +1,35 @@
+name: Web Injection Static Contracts
+
+# This job never builds or starts a vulnerable target and never executes an
+# exploit. G3.5 remains mandatory for the separate runtime E2E workflow.
+on:
+  push:
+    branches: [feat/web-injection-teaching-lab]
+    paths:
+      - "labs/web-injection-teaching-lab/tests/**"
+      - "labs/web-injection-teaching-lab/flags/**"
+      - "labs/web-injection-teaching-lab/seed/**"
+      - "labs/web-injection-teaching-lab/database/**"
+      - "labs/web-injection-teaching-lab/public/admin/email-preview.php"
+      - "challenges/northstar-*/**"
+      - "catalog/web-curriculum.json"
+      - ".github/workflows/web-injection-contracts.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Flag, Question, Seed, and Catalog mapping
+        run: python3 labs/web-injection-teaching-lab/tests/contract-check.py
+      - name: Check player scripts parse without running target
+        run: |
+          set -eu
+          for script in labs/web-injection-teaching-lab/tests/*-player.sh; do
+            sh -n "$script"
+          done
