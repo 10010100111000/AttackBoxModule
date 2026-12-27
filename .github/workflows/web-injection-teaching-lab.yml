@@ -4,6 +4,12 @@ name: Web Injection Teaching Lab
 # Do not trigger full acceptance on each implementation commit.
 on:
   workflow_dispatch:
+    inputs:
+      g35_review_passed:
+        description: 'Confirm G3.5 source-to-implementation review passed for this exact commit'
+        type: boolean
+        required: true
+        default: false
 
 permissions:
   contents: read
@@ -14,6 +20,7 @@ concurrency:
 
 jobs:
   build-and-smoke:
+    if: ${{ inputs.g35_review_passed == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
