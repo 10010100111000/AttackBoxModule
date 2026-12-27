@@ -81,6 +81,11 @@ jobs:
           BASE_URL: http://127.0.0.1:18080
         run: sh labs/web-injection-teaching-lab/tests/xss-idor-player.sh
 
+      - name: Verify customer login return-to redirect boundary
+        env:
+          BASE_URL: http://127.0.0.1:18080
+        run: sh labs/web-injection-teaching-lab/tests/login-redirect-player.sh
+
       - name: Verify stored-query and preference-restore player paths
         env:
           BASE_URL: http://127.0.0.1:18080
