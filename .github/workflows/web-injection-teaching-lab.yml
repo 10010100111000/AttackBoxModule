@@ -85,6 +85,12 @@ jobs:
           docker exec web-injection-teaching-lab-ci sh -c "printf '%s' '<?php echo strtoupper("apache")."_".strtoupper("handler"); ?>' >> /tmp/lab-handler.gif"
           docker cp web-injection-teaching-lab-ci:/tmp/lab-handler.gif /tmp/lab-handler.gif
 
+      - name: Verify image filename command substitution from external HTTP
+        env:
+          BASE_URL: http://127.0.0.1:18080
+          SMOKE_IMAGE: /tmp/lab-smoke.png
+        run: sh labs/web-injection-teaching-lab/tests/image-command-player.sh
+
       - name: Verify normal PHP business paths and image processing
         env:
           BASE_URL: http://127.0.0.1:18080
