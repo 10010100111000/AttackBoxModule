@@ -4,7 +4,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     http_response_code(405);
     exit('Method not allowed');
 }
-csrf_check();
 $username = trim($_POST['username'] ?? '');
 $password = (string)($_POST['pass'] ?? '');
 if (!preg_match('/^[A-Za-z0-9_-]{3,32}$/', $username) || strlen($password) < 8 || strlen($password) > 72) {
