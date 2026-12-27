@@ -37,7 +37,7 @@ lab_render_header('Your account');
             <tbody>
                 <?php foreach ($orders as $order): ?>
                     <tr>
-                        <td><?= lab_e($order['order_number']) ?></td>
+                        <td><a href="/account/order-detail.php?order=<?= rawurlencode((string) $order['order_number']) ?>"><?= lab_e($order['order_number']) ?></a></td>
                         <td><?= lab_e($order['status']) ?></td>
                         <td><?= lab_e($order['placed_at']) ?></td>
                         <td class="text-end"><?= lab_money($order['total']) ?></td>
