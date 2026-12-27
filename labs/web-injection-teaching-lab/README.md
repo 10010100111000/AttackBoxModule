@@ -27,6 +27,9 @@
 | Apache 文件访问控制 | `config/000-default.conf`、`seed/product-files/private/` | `tests/apache-access-player.sh` |
 | CGI 响应处理器 | `cgi-bin/supplier-label-preview.cgi`、Apache 原始预览配置 | `tests/apache-access-player.sh`，由正常后台上传准备预览 |
 | 旧版公式行为 | `app/ReportFormulaCalculator.php`、`public/admin/sales-report.php` | `tests/formula-parser-player.sh` |
+| 存储型 XSS | `public/support.php`、`public/admin/support-queue.php` | `tests/xss-idor-player.sh`（HTTP 中原始标记，浏览器执行仍待验收） |
+| 对象级越权 IDOR | `public/account/index.php`、`public/account/order-detail.php` | `tests/xss-idor-player.sh`（独立账户比较） |
+| 登录跳转 Open Redirect | `public/account/login.php` 的 return-to 参数 | `tests/login-redirect-player.sh` |
 
 此外，`tests/smoke.sh` 覆盖旧版 Apache 代理请求拆分、上传处理差异、PHAR、SQL 时间/布尔盲注及多项数据库最小权限边界。现有 smoke 有目标容器内部检查，**不能据此宣布这些技能已由独立攻击端验收**。
 
@@ -38,7 +41,7 @@
 - 每次修改 `Dockerfile`、运行时源码、Seed、Flag 或漏洞行为后，应重新核对 G3.5，不沿用上一提交的结论。
 - 正式玩家验证必须从一个全新实例的外部非特权客户端运行；原有 smoke 中的 `docker exec` 只用于工程内部检查，不作为玩家 Flag 取证。
 - 前端和导航还须在实际浏览器中审查，当前**无浏览器视觉验收**。
-- 当前未有该分支对应的新鲜构建、运行、E2E 或发布镜像证据，`catalog/web-curriculum.json` 的 `validated_skills` 必须保持空，`catalog/lab-images.json` 保持 `unpublished`。
+- 当前新增三项机制仅完成源码与测试脚本接入；存储型 XSS 尚无真实浏览器脚本执行证据。当前未有该分支对应的新鲜构建、运行、E2E 或发布镜像证据，`catalog/web-curriculum.json` 的 `validated_skills` 必须保持空，`catalog/lab-images.json` 保持 `unpublished`。
 
 ## 最小复现入口（仅用于 G3.5 放行后的正式验收）
 
