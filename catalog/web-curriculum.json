@@ -4582,7 +4582,9 @@
         "deserialization",
         "command_injection",
         "file_upload",
-        "auth_session"
+        "auth_session",
+        "xss",
+        "idor"
       ],
       "validated_skills": [],
       "implemented_skills": [
@@ -4602,11 +4604,13 @@
         "deserialization.unsafe-parse",
         "deserialization.magic-methods",
         "command_injection.escape-context",
-        "file_upload.parser-mismatch"
+        "file_upload.parser-mismatch",
+        "xss.stored",
+        "idor.horizontal"
       ],
       "lab_ci_status": "unverified",
       "evidence": "",
-      "note": "Self-authored Northstar teaching application, not a named upstream machine. Fifteen independent authored player objectives: four versioned Flag challenges (catalog SQLi, document traversal, XXE, Twig template) and eleven question challenges (stored support SQLi, PHP serialization, image filename command injection, XPath, Apache authorization, CGI handler confusion, legacy formula, guest order SQLi, PHP 7.4 type juggling, help-center LFI, Boolean SQLi on product detail). Source-integrated, with HTTP test scripts committed but fresh-image player E2E not executed. G3.5 pending; validated_skills intentionally empty. Remaining specialized paths such as proxy request splitting are smoke-only.",
+      "note": "Original Northstar PHP/MariaDB/Apache teaching application. Seventeen authored player objectives: four versioned Flag goals and thirteen question goals. New distinct browser and authorization mechanisms: support message stored HTML reaching staff queue (XSS browser execution remains unverified) and customer order detail without session ownership check (IDOR). All evidence is source-level with HTTP player scripts prepared but not executed; G3.5, browser and independent player E2E remain pending. No validated skills or release claimed.",
       "variant_profile": {
         "technology": "PHP 7.4, Apache 2.4.54 Bullseye package, MariaDB 10.11.18",
         "initial_discovery": "Public product listing and normal category/search controls",
@@ -4615,7 +4619,7 @@
         "incremental_learning_value": "A self-contained PHP/MariaDB/Apache teaching environment with eleven distinct source-integrated objectives; all pending external E2E and visual/functional acceptance.",
         "confidence": "source_integrated_not_runtime_verified"
       },
-      "skill_mapping_stage": "fifteen_source_integrated_player_objectives_g3_5_and_e2e_pending",
+      "skill_mapping_stage": "seventeen_source_integrated_player_objectives_g3_5_and_e2e_pending",
       "e2e_ci_status": "pending",
       "e2e_ci_workflow": ".github/workflows/web-injection-teaching-lab.yml",
       "e2e_ci_evidence": "",
@@ -4635,7 +4639,9 @@
         "northstar-order-lookup",
         "northstar-coupon-legacy",
         "northstar-help-include",
-        "northstar-product-blind"
+        "northstar-product-blind",
+        "northstar-support-xss",
+        "northstar-order-idor"
       ]
     },
     {
