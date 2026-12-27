@@ -4606,7 +4606,7 @@
       ],
       "lab_ci_status": "unverified",
       "evidence": "",
-      "note": "Self-authored Northstar PHP/MariaDB/Apache training application, not an upstream named machine or claimed CVE reproduction as a whole. Four distinct seeded business checkpoint records/paths have versioned Manifest and Challenge contracts (catalog SQLi, document traversal, supplier XXE, legacy Twig template preview). The HTTP-only player script is committed but not run. Other listed mechanisms are evidenced by source and smoke assertions only, not external Flag E2E. Admin-account prerequisite and potential cross-mechanism file-read paths require review before G3.5 PASS. No validated skill or release is claimed.",
+      "note": "Northstar is a self-authored PHP/MariaDB/Apache teaching application, not a named upstream machine. Four seeded versioned Flag targets cover public catalog SQLi, document traversal, XXE and Twig object access; two additional player-visible question targets cover stored SQLi in support account linking and unsafe serialized preference state restoration. Independent HTTP scripts are committed but have not been executed; all validated_skills remain empty pending G3.5 and fresh-image player E2E. Other source-level mechanisms (Apache rewrite/CGI, file upload, command injection, XPath and formula evaluation) are not yet promoted to independent Challenge evidence.",
       "variant_profile": {
         "technology": "PHP 7.4, Apache 2.4.54 Bullseye package, MariaDB 10.11.18",
         "initial_discovery": "Public product listing and normal category/search controls",
@@ -4615,7 +4615,7 @@
         "incremental_learning_value": "Investigating a normal product catalog query and retrieving an otherwise unpublished business review record via genuine database query behavior",
         "confidence": "source_integrated_not_runtime_verified"
       },
-      "skill_mapping_stage": "four_seeded_checkpoint_contracts_external_player_validation_pending",
+      "skill_mapping_stage": "six_player_objectives_source_integrated_g3_5_and_e2e_pending",
       "e2e_ci_status": "pending",
       "e2e_ci_workflow": ".github/workflows/web-injection-teaching-lab.yml",
       "e2e_ci_evidence": "",
@@ -4624,7 +4624,9 @@
         "northstar-catalog-review",
         "northstar-document-review",
         "northstar-supplier-xml",
-        "northstar-email-template"
+        "northstar-email-template",
+        "northstar-support-lookup",
+        "northstar-preferences-restore"
       ]
     },
     {
