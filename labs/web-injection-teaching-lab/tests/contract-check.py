@@ -36,7 +36,7 @@ questions = {
     "northstar-image-processing/图片文件名背后的命令.md": "www-data",
     "northstar-staff-search/员工目录的异常匹配.md": "3",
     "northstar-file-access/仓库价格表为何公开.md": "41.20",
-    "northstar-cgi-preview/标签预览中的处理器切换.md": "APACHE_HANDLER",
+    "northstar-cgi-preview/标签预览中的处理器切换.md": "Apache Server Status",
     "northstar-commission-formula/佣金公式的旧规则.md": "100.00",
 }
 for relative_path, answer in questions.items():
