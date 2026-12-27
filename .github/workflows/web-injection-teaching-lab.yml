@@ -71,6 +71,11 @@ jobs:
           docker logs web-injection-teaching-lab-ci
           exit 1
 
+      - name: Verify four public web lessons from external client
+        env:
+          BASE_URL: http://127.0.0.1:18080
+        run: sh labs/web-injection-teaching-lab/tests/public-lessons-player.sh
+
       - name: Verify stored-query and preference-restore player paths
         env:
           BASE_URL: http://127.0.0.1:18080
