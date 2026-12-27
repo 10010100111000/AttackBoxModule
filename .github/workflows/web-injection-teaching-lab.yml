@@ -76,6 +76,11 @@ jobs:
           BASE_URL: http://127.0.0.1:18080
         run: sh labs/web-injection-teaching-lab/tests/public-lessons-player.sh
 
+      - name: Verify support HTML and customer object-authorization boundaries
+        env:
+          BASE_URL: http://127.0.0.1:18080
+        run: sh labs/web-injection-teaching-lab/tests/xss-idor-player.sh
+
       - name: Verify stored-query and preference-restore player paths
         env:
           BASE_URL: http://127.0.0.1:18080
