@@ -4606,16 +4606,16 @@
       ],
       "lab_ci_status": "unverified",
       "evidence": "",
-      "note": "Northstar is a self-authored PHP/MariaDB/Apache teaching application, not a named upstream machine. Four seeded versioned Flag targets cover public catalog SQLi, document traversal, XXE and Twig object access; four additional player-visible question targets cover stored SQLi in support account linking, unsafe serialized preference state restoration, thumbnail filename command substitution and employee directory XPath query bypass. Independent HTTP scripts are committed but have not been executed; all validated_skills remain empty pending G3.5 and fresh-image player E2E. Other source-level mechanisms (Apache rewrite/CGI, upload parser confusion and formula evaluation) are not yet promoted to independent Challenge evidence.",
+      "note": "Self-authored Northstar teaching application (not a named upstream machine). Eleven independent authored player objectives now include four versioned Flags (catalog SQLi, directory traversal, XXE, Twig template) and seven observable questions (stored SQLi, PHP deserialization, image processing command injection, XPath, Apache authorization, CGI handler confusion, legacy formula parser). Existing business code and external HTTP assertions have been committed, but no fresh-image G3.5 PASS, player E2E or runtime release evidence exists; validated_skills remains empty. Apache proxy request splitting and some upload parser variants remain smoke-only and are not claimed as independently validated.",
       "variant_profile": {
         "technology": "PHP 7.4, Apache 2.4.54 Bullseye package, MariaDB 10.11.18",
         "initial_discovery": "Public product listing and normal category/search controls",
         "key_constraint_or_mechanism": "SQL expression concatenation in public catalog query, with legacy scoped catalog account retaining SELECT on an internal catalog review note",
         "attack_path": "Four proposed standalone checkpoints: public catalog SQLi -> internal review note; document preview traversal -> archive note; admin XML import entity expansion -> receiving note; admin legacy Twig object access -> internal email preview note.",
-        "incremental_learning_value": "Investigating a normal product catalog query and retrieving an otherwise unpublished business review record via genuine database query behavior",
+        "incremental_learning_value": "A self-contained PHP/MariaDB/Apache teaching environment with eleven distinct source-integrated objectives; all pending external E2E and visual/functional acceptance.",
         "confidence": "source_integrated_not_runtime_verified"
       },
-      "skill_mapping_stage": "eight_source_integrated_player_objectives_g3_5_and_e2e_pending",
+      "skill_mapping_stage": "eleven_source_integrated_player_objectives_g3_5_and_e2e_pending",
       "e2e_ci_status": "pending",
       "e2e_ci_workflow": ".github/workflows/web-injection-teaching-lab.yml",
       "e2e_ci_evidence": "",
@@ -4628,7 +4628,10 @@
         "northstar-support-lookup",
         "northstar-preferences-restore",
         "northstar-image-processing",
-        "northstar-staff-search"
+        "northstar-staff-search",
+        "northstar-file-access",
+        "northstar-cgi-preview",
+        "northstar-commission-formula"
       ]
     },
     {
