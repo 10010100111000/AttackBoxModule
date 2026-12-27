@@ -85,12 +85,6 @@ jobs:
           docker exec web-injection-teaching-lab-ci sh -c "printf '%s' '<?php echo strtoupper("apache")."_".strtoupper("handler"); ?>' >> /tmp/lab-handler.gif"
           docker cp web-injection-teaching-lab-ci:/tmp/lab-handler.gif /tmp/lab-handler.gif
 
-      - name: Verify image filename command substitution from external HTTP
-        env:
-          BASE_URL: http://127.0.0.1:18080
-          SMOKE_IMAGE: /tmp/lab-smoke.png
-        run: sh labs/web-injection-teaching-lab/tests/image-command-player.sh
-
       - name: Verify legacy commission formula and restricted parser
         env:
           BASE_URL: http://127.0.0.1:18080
@@ -103,6 +97,12 @@ jobs:
           HANDLER_IMAGE: /tmp/lab-handler.gif
           CONTAINER_NAME: web-injection-teaching-lab-ci
         run: sh labs/web-injection-teaching-lab/tests/smoke.sh
+
+      - name: Verify image filename command substitution from external HTTP
+        env:
+          BASE_URL: http://127.0.0.1:18080
+          SMOKE_IMAGE: /tmp/lab-smoke.png
+        run: sh labs/web-injection-teaching-lab/tests/image-command-player.sh
 
       # Execute only when a reviewer has explicitly passed G3.5 and dispatched this workflow.
       - name: Verify Apache CGI handler and supplier file access over external HTTP
