@@ -4584,7 +4584,8 @@
         "file_upload",
         "auth_session",
         "xss",
-        "idor"
+        "idor",
+        "open_redirect"
       ],
       "validated_skills": [],
       "implemented_skills": [
@@ -4610,7 +4611,7 @@
       ],
       "lab_ci_status": "unverified",
       "evidence": "",
-      "note": "Original Northstar PHP/MariaDB/Apache teaching application. Seventeen authored player objectives: four versioned Flag goals and thirteen question goals. New distinct browser and authorization mechanisms: support message stored HTML reaching staff queue (XSS browser execution remains unverified) and customer order detail without session ownership check (IDOR). All evidence is source-level with HTTP player scripts prepared but not executed; G3.5, browser and independent player E2E remain pending. No validated skills or release claimed.",
+      "note": "Original Northstar PHP/MariaDB/Apache teaching application. Eighteen authored source-integrated player objectives: four versioned Flags plus fourteen Questions. Newly introduced distinct mechanisms: staff support stored HTML/XSS, cross-account order-detail IDOR, customer login Open Redirect. External HTTP checks are authored but not run, browser-side script execution remains unverified, and G3.5/clean-image player E2E remain pending. validated_skills stays empty.",
       "variant_profile": {
         "technology": "PHP 7.4, Apache 2.4.54 Bullseye package, MariaDB 10.11.18",
         "initial_discovery": "Public product listing and normal category/search controls",
@@ -4619,7 +4620,7 @@
         "incremental_learning_value": "A self-contained PHP/MariaDB/Apache teaching environment with eleven distinct source-integrated objectives; all pending external E2E and visual/functional acceptance.",
         "confidence": "source_integrated_not_runtime_verified"
       },
-      "skill_mapping_stage": "seventeen_source_integrated_player_objectives_g3_5_and_e2e_pending",
+      "skill_mapping_stage": "eighteen_source_integrated_player_objectives_g3_5_and_e2e_pending",
       "e2e_ci_status": "pending",
       "e2e_ci_workflow": ".github/workflows/web-injection-teaching-lab.yml",
       "e2e_ci_evidence": "",
@@ -4641,7 +4642,8 @@
         "northstar-help-include",
         "northstar-product-blind",
         "northstar-support-xss",
-        "northstar-order-idor"
+        "northstar-order-idor",
+        "northstar-login-redirect"
       ]
     },
     {
