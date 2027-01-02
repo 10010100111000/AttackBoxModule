@@ -21,6 +21,11 @@ require_once __DIR__ . '/../../app/config/configuration.php';
 if (!function_exists('api_get_path')) {
     function api_get_path(string $path): string
     {
+        // The pinned BigUpload component passes the already-resolved
+        // SYS_CODE_PATH and WEB_CODE_PATH values to this API.
+        if (in_array($path, [SYS_PATH, SYS_CODE_PATH, SYS_ARCHIVE_PATH, WEB_PATH, WEB_CODE_PATH], true)) {
+            return $path;
+        }
         return defined($path) ? (string) constant($path) : '';
     }
 }
