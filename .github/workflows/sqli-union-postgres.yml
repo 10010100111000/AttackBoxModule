@@ -1,0 +1,87 @@
+name: Northgate Books PostgreSQL UNION player E2E
+
+on:
+  push:
+    branches:
+      - lab/sqli-union-postgres
+    paths:
+      - "labs/sqli-union-postgres/**"
+      - "challenges/sqli-union-postgres*/**"
+      - ".github/workflows/sqli-union-postgres.yml"
+  pull_request:
+    paths:
+      - "labs/sqli-union-postgres/**"
+      - "challenges/sqli-union-postgres*/**"
+      - ".github/workflows/sqli-union-postgres.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  player-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check manifest and challenge answers
+        run: python3 scripts/generate_sqli_union_postgres_release.py --version 0.1.0 --check
+
+      - name: Build target and independent attacker
+        run: |
+          docker build --pull -t northgate:ci labs/sqli-union-postgres
+          docker build --pull -t northgate-attacker:ci -f labs/sqli-union-postgres/tests/Dockerfile.attacker labs/sqli-union-postgres/tests
+
+      - name: Verify normal business and each independent player path
+        run: |
+          set -euo pipefail
+          docker network create northgate-ci
+          trap 'docker rm -f northgate-target >/dev/null 2>&1 || true; docker network rm northgate-ci >/dev/null 2>&1 || true' EXIT
+          eval "$(python3 - <<'PY'
+          import json, shlex
+          with open('labs/sqli-union-postgres/flags/releases/0.1.0.json', encoding='utf-8') as stream:
+              flags = json.load(stream)['flags']
+          for key in ('web', 'user', 'root'):
+              print('export EXPECTED_' + key.upper() + '_FLAG=' + shlex.quote(flags[key]))
+          PY
+          )"
+          for value in "$EXPECTED_WEB_FLAG" "$EXPECTED_USER_FLAG" "$EXPECTED_ROOT_FLAG"; do
+            echo "::add-mask::$value"
+          done
+          start_target() {
+            docker rm -f northgate-target >/dev/null 2>&1 || true
+            docker run -d --name northgate-target --network northgate-ci northgate:ci >/dev/null
+            for attempt in $(seq 1 60); do
+              state="$(docker inspect --format '{{.State.Health.Status}}' northgate-target)"
+              if [ "$state" = healthy ]; then return 0; fi
+              if [ "$state" = unhealthy ]; then docker logs northgate-target; return 1; fi
+              sleep 2
+            done
+            docker logs northgate-target
+            return 1
+          }
+          run_attacker() {
+            docker run --rm --network northgate-ci \
+              -e TARGET_URL=http://northgate-target:8080 -e SSH_HOST=northgate-target -e SSH_PORT=2222 \
+              -e EXPECTED_WEB_FLAG -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
+              northgate-attacker:ci python3 "/attack/$1"
+          }
+          start_target
+          run_attacker business_check.py
+          run_attacker player_path.py
+          start_target
+          run_attacker player_path.py
+          docker restart northgate-target >/dev/null
+          for attempt in $(seq 1 60); do
+            state="$(docker inspect --format '{{.State.Health.Status}}' northgate-target)"
+            if [ "$state" = healthy ]; then break; fi
+            if [ "$state" = unhealthy ]; then docker logs northgate-target; exit 1; fi
+            sleep 2
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' northgate-target)" = healthy
+          run_attacker business_check.py
+
+      - name: Show target logs on failure
+        if: failure()
+        run: docker logs northgate-target || true
