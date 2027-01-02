@@ -12,7 +12,7 @@
 
 ## 源码与玩家侧核对地图
 
-以下“玩家验证”是**待执行的测试设计**，不能当成已通过的 E2E 证据。
+下表列出源码与玩家侧验证入口。最新专项 CI 已运行这些脚本；各脚本的断言范围仍以其实际实现为准。
 
 | 学习目标 | 现有实现 | 玩家侧检查 |
 | --- | --- | --- |
@@ -36,18 +36,16 @@
 ## 交付与真实性门禁
 
 - `tests/contract-check.py` 只验证 Flag/Seed/Quiz 静态一致性，以及 Question 的路径和答案契约；不验证真实利用。
-- `.github/workflows/web-injection-teaching-lab.yml` 需手动触发，且显式输入 `g35_review_passed=true`，否则构建和攻击路径工作不会启动。
-- **G3.5 当前未 PASS**：尚需用独立证据确认组件固定版本、正常商品/订单/库存和后台操作、Apache 处理器条件、数据与权限、全部开放目标的首次启动可达性，以及镜像无额外权限/服务依赖。
-- 每次修改 `Dockerfile`、运行时源码、Seed、Flag 或漏洞行为后，应重新核对 G3.5，不沿用上一提交的结论。
-- 正式玩家验证必须从一个全新实例的外部非特权客户端运行；原有 smoke 中的 `docker exec` 只用于工程内部检查，不作为玩家 Flag 取证。
-- 前端和导航还须在实际浏览器中审查，当前**无浏览器视觉验收**。
-- 当前新增三项机制仅完成源码与测试脚本接入；存储型 XSS 尚无真实浏览器脚本执行证据。当前未有该分支对应的新鲜构建、运行、E2E 或发布镜像证据，`catalog/web-curriculum.json` 的 `validated_skills` 必须保持空，`catalog/lab-images.json` 保持 `unpublished`。
-
+- `.github/workflows/web-injection-teaching-lab.yml` 使用手动触发；当前 workflow 没有 `g35_review_passed` 输入项。提交 `c41a628` 的专项构建与测试 [run 52152588845](https://github.com/10010100111000/AttackBoxModule/actions/runs/52152588845) 通过；静态契约 [run 52152579554](https://github.com/10010100111000/AttackBoxModule/actions/runs/52152579554) 通过。
+- 专项 CI 检查固定 Apache/MariaDB 版本、单容器启动与健康、正常业务、部分外部 HTTP 玩家路径以及容器内工程检查。它没有覆盖全部开放目标的独立攻击端完整取证，也没有提供浏览器视觉验收；存储型 XSS 脚本只检查 HTTP 输出，尚未以真实浏览器证明执行。
+- G3.5 的正式审查结论尚未记录为 PASS。修改 Dockerfile、运行时源码、Seed、Flag 或漏洞行为后，需要按新提交重新核对组件、业务、权限、目标可达性和部署约束。
+- 启动时的文件操作恢复会输出 JSON 摘要；恢复失败会报错并阻止服务启动。尚需规定运维日志保留、故障处理步骤，以及序列分配器和 journal 表的长期生命周期。
+- 当前分支尚未合并或发布正式镜像；不得将专项 CI 成功写成生产发布或完整玩家验收。
 ## 最小复现入口（仅用于 G3.5 放行后的正式验收）
 
 ```sh
 python3 labs/web-injection-teaching-lab/tests/contract-check.py
-# 手动确认 G3.5 PASS 后再执行 workflows 中的 Docker 构建与玩家 E2E。
+# 手动触发专项 workflow，并核对本次提交的 G3.5 证据与玩家侧结果。
 ```
 
 不要在生产环境暴露这些故意保留的不安全功能。
